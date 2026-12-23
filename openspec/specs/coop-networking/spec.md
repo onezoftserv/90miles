@@ -29,7 +29,7 @@ A player SHALL host a session through the active platform backend (net-platform)
 - **THEN** all three players spawn on the beach on every peer, and none was spawned before
 
 ### Requirement: Host authority
-All world state (meters, inventory, creature positions, weather, patrol state) SHALL live on the host. Clients send input intents; the host validates and applies them and runs every interaction. The host's state of each player (position, energy, movement state) reaches clients 20 times per second. Each client predicts its own player from its own intents and, when host state arrives, takes it and re-applies the intents the host has not processed yet. Other players are drawn 100 ms behind the newest host state, interpolated between host states. The host's own player, and so the solo player, is simulated from its input on the same frame and is never predicted or corrected.
+All world state (meters, inventory, creature positions, weather, patrol state) SHALL live on the host. Clients send input intents; the host validates and applies them and runs every interaction. The host's state of each player (position, energy, movement state) reaches clients 20 times per second. Each client predicts its own player from its own intents and, when host state arrives, takes it and re-applies the intents the host has not processed yet. Other players are drawn between the host's states, a moment behind them (see "What the host moves is drawn by the host's clock"). The host's own player, and so the solo player, is simulated from its input on the same frame and is never predicted or corrected.
 
 #### Scenario: Client claims an item it is not near
 - GIVEN a client whose player is 10 tiles from a coconut
@@ -47,8 +47,8 @@ All world state (meters, inventory, creature positions, weather, patrol state) S
 - **THEN** the client's player is at the host's position plus the movement of the intents the host has not processed yet, and once the host has processed all of them the client's player is exactly where the host has it
 
 #### Scenario: Teammate drawn between host states
-- **GIVEN** host states for a teammate at x = 0 tiles and, 50 ms later, at x = 1 tile
-- **WHEN** a client draws the teammate 25 ms after the first state's time (100 ms behind a clock that reads 125 ms)
+- **GIVEN** host states for a teammate at x = 0 tiles and, 50 ms later in the host's time, at x = 1 tile
+- **WHEN** a client draws the teammate at the host's time 25 ms after the first
 - **THEN** the teammate is drawn at x = 0.5 tiles
 
 #### Scenario: Solo player moves without networking delay
@@ -151,7 +151,7 @@ Difficulty SHALL be counted from the living, connected players when each island 
 - **THEN** it holds the same pick-ups, palms and coconuts as for one player, and no patrol
 
 ### Requirement: Quick chat
-Players SHALL have a radial quick-chat, opened by holding the quick-chat button, with 8 phrases (¡Dale!, ¡Agua!, ¡Pa'llá no!, ¡Tiburón!, ¡Patrulla!, ¡Ayuda!, ¡Comida aquí!, ¡Vámonos!). With a gamepad the right stick alone points at a phrase, never the mouse beside it, and with the stick at its centre nothing is picked; with "Un toque en vez de mantener la tecla" the phrase it pointed at stays picked for 1.5 s after the stick springs back. The phrases are content data. A picked phrase goes through the host, which shows it to every player as a speech bubble over the speaker. Each phrase also plays its short voice clip once that clip exists; recorded voice lines arrive with Milestone G. In solo the wheel is hidden: the button does nothing and no bubble shows (decided 2026-11-05).
+Players SHALL have a radial quick-chat, opened by holding the quick-chat button, with 8 phrases (¡Dale!, ¡Agua!, ¡Pa'llá no!, ¡Tiburón!, ¡Patrulla!, ¡Ayuda!, ¡Comida aquí!, ¡Vámonos!). With a gamepad the right stick alone points at a phrase, never the mouse beside it, and with the stick at its centre nothing is picked; with "Un toque en vez de mantener la tecla" the phrase it pointed at stays picked for 1.5 s after the stick springs back. The phrases are content data. A picked phrase goes through the host, which shows it to every player as a speech bubble over the speaker. Each phrase also plays its short voice clip once that clip exists; recorded voice lines arrive with Milestone G. The wheel is a dial round the player's place on the HUD: a disc whose arrow points at the phrase that would be picked, and each phrase in a small window of its own as wide as its words, none touching another, with the world showing between them; the picked phrase has the selected slot's look, and a mouse over a phrase picks it. While it is open the interact prompt is hidden and a hold under way goes on. In solo the wheel is hidden: the button does nothing and no bubble shows (decided 2026-11-05).
 
 #### Scenario: Shark warning
 - GIVEN a player with the radial quick-chat open
@@ -171,6 +171,11 @@ Players SHALL have a radial quick-chat, opened by holding the quick-chat button,
 - **GIVEN** a player on a gamepad whose mouse rests over ¡Agua!
 - **WHEN** they hold the quick-chat button and let it go without touching the stick
 - **THEN** nothing is said
+
+#### Scenario: Room between the phrases
+- **GIVEN** a player with the wheel open, in Spanish or English, with normal or large letters
+- **WHEN** it is drawn
+- **THEN** no phrase's window touches another's, the disc or the hint under them, and all lie inside the 640×360 view
 
 #### Scenario: One hand
 - **GIVEN** a player on a gamepad with one press instead of a hold
@@ -224,12 +229,12 @@ The pause button SHALL open the run menu (ui-shell "Run menu") in every mode, un
 - **THEN** the run menu shows with the "Menú" tab and the clock keeps going
 
 ### Requirement: Per-peer rate limits
-The host SHALL limit each client to 90 intents per second with a burst of 90, and to 1 s of simulated movement per second of real time with 1.25 s of slack, each intent counting at least one 1/60 s frame and at most 0.1 s. An intent counts once, when the host first applies it; repeats of it cost nothing. Every player, solo included, gets 3 quick-chat phrases in a burst, then one every 2 s. Over-limit messages are dropped. The host's own (solo) player's intents are never limited.
+The host SHALL limit each client to 90 intents per second with a burst of 150, and to 1 s of simulated movement per second of real time with 2.5 s of slack, each intent counting at least one 1/60 s frame and at most 0.1 s. An intent counts once, when the host first applies it; repeats of it cost nothing. Every player, solo included, gets 3 quick-chat phrases in a burst, then one every 2 s. Over-limit messages are dropped. The host's own (solo) player's intents are never limited.
 
 #### Scenario: Client claims extra time
 - **GIVEN** a client whose player is walking east
 - **WHEN** it sends, within 1 s, 60 intents that each claim 0.1 s
-- **THEN** the host moves that player at most 9 tiles (2.25 s of walking at 4 tiles/s)
+- **THEN** the host moves that player at most 14 tiles (3.5 s of walking at 4 tiles/s)
 
 #### Scenario: Client after a host hitch
 - **GIVEN** a client walking east whose host has been sending states every frame
@@ -252,7 +257,7 @@ The host SHALL limit each client to 90 intents per second with a burst of 90, an
 - **THEN** 3 bubbles are shown and the next phrase is accepted 2 s later
 
 ### Requirement: Removed player's cause
-A player removed after their 90 s SHALL count as dead with the cause `removed`, unless their meters had already died while they were away, in which case that cause stays. Every peer keeps the causes with the removed names, in removal order, and a client that joins later receives both. Solo has no client to remove, so this never applies with 1 player.
+A player removed after their 90 s SHALL count as dead with the cause `removed`, unless their meters had already died while they were away, in which case that cause stays. Every peer keeps the causes with the removed names, in removal order, and a client that joins later receives both. When a kept run goes on, every client that waited in the lobby SHALL receive both too, as the run kept them. Solo has no client to remove, so this never applies with 1 player.
 
 #### Scenario: Removed after 90 s
 - **GIVEN** a host, Dayana and Papo in a run
@@ -268,6 +273,11 @@ A player removed after their 90 s SHALL count as dead with the cause `removed`, 
 - **GIVEN** a run in which Papo was removed
 - **WHEN** Yuni joins
 - **THEN** Yuni's session lists Papo as removed with the cause `removed`
+
+#### Scenario: Going on another day
+- **GIVEN** a host Yuni, Papo and Marta, whose run was left for another day after Marta was removed
+- **WHEN** Yuni goes on with it with Papo in the lobby, and that run ends
+- **THEN** both summaries have a row for Marta
 
 ### Requirement: Player identity
 Each install SHALL keep a random player id and a separate secret, made on first launch and kept across launches. A client's join request carries both. For the run, the host remembers which player each id belongs to and a hash of its secret, and never sends ids or secrets to other clients. Solo sends no join request; its one player is always the host's own.
@@ -383,12 +393,32 @@ A client SHALL apply a structure message only when the host sent it, and only to
 - **THEN** the palm shows 2, or 0
 
 ### Requirement: Intent delivery
-Each intent message a client sends SHALL carry its newest movement intent and the intents before it that the host has not acknowledged, up to 8. The message SHALL NOT depend on ordered or reliable delivery. The host SHALL apply each intent once, the first time it arrives, and ignore older and repeated ones. The host's own player, and so the solo player, sends one intent per frame and applies it on that frame, with no copies.
+Each intent message a client sends SHALL carry its newest movement intent and the intents before it that the host has not acknowledged, equal ones in a row told once: up to 16 such runs, and all of them once the host has acknowledged nothing new for 0.1 s and until it has what was walked meanwhile. A client SHALL keep every unacknowledged intent, up to 150 (2.5 s); its player stands still while there is room for no more, and is told so as with a silent host. After 10 s of that while the host is heard and hears them, the client gives those intents up and goes on from where the host has its player. The message SHALL NOT depend on ordered or reliable delivery. The host SHALL apply each intent once, the first time it arrives, and ignore older and repeated ones, and those made before the player was last set down on an island; a message that is not whole or holds an invalid intent is dropped whole. The host's own player, and so the solo player, sends one intent per frame and applies it on that frame, with no copies.
 
 #### Scenario: A lost message costs no movement
 - **GIVEN** a client walking east whose host has acknowledged nothing for its last 3 frames
 - **WHEN** the messages of 2 of those frames are lost and the third arrives
 - **THEN** the host moves the player for all 3 frames, and once the host's state arrives the client's player is exactly where the host has it, with no correction
+
+#### Scenario: The line is cut for two seconds
+- **GIVEN** a client whose player walks on, turning, while nothing passes either way for just under 2 s
+- **WHEN** the line is back
+- **THEN** the host walks the player along every step taken in the cut, and the client's player is never moved by the host's states
+
+#### Scenario: Only the way to the host is dead
+- **GIVEN** a client that hears the host while nothing of its own gets there
+- **WHEN** its player has walked for 2.5 s
+- **THEN** the player stands still, their notice row says the signal is gone, and when the host has their steps they are where it has them and walk on
+
+#### Scenario: Only the way to the host is cut for a second
+- **GIVEN** a client on a stick that turns all the time, which hears the host while nothing of its own gets there for a second
+- **WHEN** the way is back
+- **THEN** the host walks the player along every step taken, and the client's player is never moved by the host's states
+
+#### Scenario: The raft lands during a cut
+- **GIVEN** a client whose player walks on the raft's deck while its line is cut, and a host that sets the party down on the next island meanwhile
+- **WHEN** the line is back
+- **THEN** the player stands on their landing cell until the client has landed too, however many steps it made before, and then walks its own steps on the island
 
 #### Scenario: A repeated intent is applied once
 - **GIVEN** a host that has applied a client's intents up to number 40
@@ -442,12 +472,12 @@ When a join request takes back a player whose old connection the host still hold
 - **THEN** it is ignored, nothing is taken over, and the player keeps their own body
 
 ### Requirement: Rematch with the same party
-A co-op host's rematch SHALL start a new run with every client still connected, on the connections they already have. The host opens a new lobby. Each connected client ends its run and sends its join request again with the same name and player id, so the host knows each player as before. Nobody reconnects and the port stays open. Solo has no rematch: its "Otra vez" starts a solo run at once (endings-progression "Restart from the summary").
+A co-op host's rematch SHALL start a new run with every client still connected, on the connections they already have. The host opens a new lobby. Each connected client ends its run and sends its join request again with the same name and player id, so the host knows each player as before. Nobody reconnects and the port stays open. A client still on its summary joins the new lobby the same way, behind it, and tells the host once that its player is reading and once when they are done (endings-progression "Rematch from a co-op summary"); the host takes either only from a player in its lobby. Solo has no rematch: its "Otra vez" starts a solo run at once (endings-progression "Restart from the summary").
 
 #### Scenario: Two players again
 - **GIVEN** a host Yuni and a client Papo, both on their run summaries
 - **WHEN** Yuni picks "Otra vez"
-- **THEN** both lobbies list Yuni (anfitrión) and Papo, Papo's client opened no new connection, and the host knows Papo by the same player id as in the run that ended
+- **THEN** once Papo picks "Al bote", both lobbies list Yuni (anfitrión) and Papo, Papo's client opened no new connection, and the host knows Papo by the same player id as in the run that ended
 
 #### Scenario: A client still in its run
 - **GIVEN** a host whose run has ended and a client whose summary has not shown yet
@@ -546,7 +576,7 @@ With exactly 1 player there is no teammate: a request can only name the player t
 - **THEN** the host refuses, the player still has 2 coconuts and no hand-over is announced
 
 ### Requirement: Rest on every peer
-Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep, a bed or a wait for the dark), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep, and one in a siesta or a wait reads "X de N descansando". Solo has no client: nothing is sent, and no count is shown for a party of one.
+Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep, a bed or a wait for the dark), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep, and one in a siesta or a wait reads "X de N descansando". While the party sleeps and the host's world runs faster, the host SHALL still count in real seconds what waits on a person or a line: how long since a client was last heard, how long someone at the door has to come in, how long a dropped or away player has to come back, how long a speech bubble stays up, and the steps of a dead friend's crab. While a friend is out on a crossing, whoever lies down reads "Hay gente en la mar: el tiempo va a su paso" in place of the count, and whoever is up is not called to lie down. Solo has no client: nothing is sent, and no count is shown for a party of one.
 
 #### Scenario: A client lies down
 - **GIVEN** a host and a client at night by a lit fire
@@ -554,7 +584,7 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 - **THEN** the host has the client's player asleep, the client's own body lies still, both peers draw the mark over that body and the client reads "1 de 2 durmiendo"
 
 #### Scenario: A threat wakes both
-- **GIVEN** both players asleep and the pace at 6
+- **GIVEN** both players asleep and the pace at 20
 - **WHEN** a raid is warned
 - **THEN** both are awake on both peers, the pace is 1 and the client reads what woke it
 
@@ -562,6 +592,21 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 - **GIVEN** a host and a client, both awake
 - **WHEN** the client marks both players asleep in its own keeper
 - **THEN** the host has nobody asleep and the pace is 1
+
+#### Scenario: A good line is not taken for a silent one
+- **GIVEN** a host and a client asleep, the pace 20
+- **WHEN** a quarter of a real second passes between two of the client's signs of life
+- **THEN** the host does not show the client's player as silent
+
+#### Scenario: Dropped while the others sleep
+- **GIVEN** a dead player's line drops while the living sleep and the pace is 20
+- **WHEN** one real second passes
+- **THEN** one second of their time to come back is gone
+
+#### Scenario: A client's own bar
+- **GIVEN** a host and a client asleep by a fire
+- **WHEN** the host gives the client's player energy
+- **THEN** the bar over the client's closed eyes rises with it
 
 #### Scenario: Solo sends nothing
 - **GIVEN** one offline player
@@ -571,7 +616,7 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 #### Scenario: A client sleeps a day in the bed
 - **GIVEN** a host and a client on the storm key after the hurricane, both in the family's house
 - **WHEN** the client holds interact on the bed, then the host's player does too
-- **THEN** both are in the bed on both peers, the client read "1 de 2 durmiendo" until the host lay down, the pace is 6, and after a whole day both get up restored, each reading the waking line
+- **THEN** both are in the bed on both peers, the client read "1 de 2 durmiendo" until the host lay down, the pace is 20, and after a whole day both get up restored, each reading the waking line
 
 #### Scenario: A joiner sees the bed
 - **GIVEN** a host asleep in the family's bed
@@ -582,7 +627,7 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 A dead player in a run with at least one other player alive and in play MAY ask the host to do one of three things at a spot: point, warn, or nudge. The host SHALL answer only when the asker's player is dead, the spot is within 9 tiles of a living player in play, that act's cooldown (6 s, 20 s, 30 s) has run out for that player, and 2 s have passed since that player's last answered ask; the limits are data. An answered ask is shown on every peer; an unanswered one changes nothing and costs nothing.
 - Point: every peer shows a faint mark at the spot for a short time.
 - Warn: only when a hostile creature or a patrol is within 6 tiles of the spot, every peer shows a cold gust at the spot blowing from that threat. With no threat there the ask is not answered.
-- Nudge: the nearest loose pick-up within 1.5 tiles of the spot that weighs 1 or less, is a stack of 3 or fewer, takes no hold and is not concealed moves 12 px toward the nearest living player in play, on every peer and for any later joiner. It never moves onto water or onto ground nobody walks on, and an item already at that player's feet does not move.
+- Nudge: the nearest loose pick-up within 1.5 tiles of the spot that weighs 1 or less, is a stack of 3 or fewer, takes no hold and is not concealed moves 12 px toward the nearest living player in play, on every peer and for any later joiner. It never moves onto water or onto ground nobody walks on, and an item already at that player's feet does not move. The moved item keeps its uses and its freshness, and a set trap goes on counting its night.
 An ánima SHALL NOT change anything else: no player's meters, inventory or position, no creature, no structure, no noise. Clients never decide any of it. Solo: with exactly 1 player a dead player's run is over; every ask is refused, nothing is sent and nothing changes.
 
 #### Scenario: A dead player points
@@ -614,6 +659,16 @@ An ánima SHALL NOT change anything else: no player's meters, inventory or posit
 - **GIVEN** one offline player who has died
 - **WHEN** any of the three is asked
 - **THEN** it is refused, no mark is shown and nothing was sent
+
+#### Scenario: A nudged snare still catches
+- **GIVEN** a set snare that has noted a crab during the night
+- **WHEN** a dead teammate nudges it
+- **THEN** it is still a set trap with the same night and the same visitors
+
+#### Scenario: A nudge does not freshen food
+- **GIVEN** a rotten raw crab lying on the ground
+- **WHEN** a dead teammate nudges it
+- **THEN** it lies 12 px nearer and is still rotten
 
 ### Requirement: Every peer reads a player's own voice
 When the host sets a background that has a `voice_dialogue_id`, it SHALL tell every other peer that player's peer id and the dialogue id, and tell them again whenever a peer joins; the player's background itself stays between the host and its owner. A receiver SHALL accept the message only from the host, drop an id that is not a dialogue file, keep it until that player's body has spawned if it has not yet, and use it only to pick that player's spoken lines. With exactly one player, offline, nothing is sent.
@@ -656,7 +711,7 @@ A speech bubble SHALL show its words in the HUD's font, cream on a dark plate wi
 - **THEN** it stays 2.5 s
 
 ### Requirement: Run flags on every peer
-Each run flag the host sets or clears SHALL reach every client in the run, and a client that joins the run, or rejoins and takes back its player, SHALL get the host's whole set, so the ending and every flag-gated line read the same flags on every peer. A client never sets or clears a run flag itself; a message not from the host, or naming an empty or overlong flag, changes nothing. Exactly 1 player, offline, is their own host: their flags work as before and nothing is sent.
+Each run flag the host sets or clears SHALL reach every client in the run, and a client that joins the run, or rejoins and takes back its player, SHALL get the host's whole set, before the world state that builds its island or crossing, so the ending and every flag-gated line read the same flags on every peer. A client never sets or clears a run flag itself; a message not from the host, or naming an empty or overlong flag, changes nothing. Exactly 1 player, offline, is their own host: their flags work as before and nothing is sent.
 
 #### Scenario: A solo player's flags
 - **GIVEN** one offline player who crosses in the almendrón
@@ -677,6 +732,11 @@ Each run flag the host sets or clears SHALL reach every client in the run, and a
 - **GIVEN** a host and a client who land together with `almendron_a_bordo` set on the host
 - **WHEN** each shows its summary
 - **THEN** both cards show the almendrón line
+
+#### Scenario: The island and the crossing are built with them
+- **GIVEN** a host whose run has `almendron_hundido` set on an island that rolled the almendrón, or `caridad_lamp` set on the final crossing
+- **WHEN** a client joins, or drops and rejoins
+- **THEN** the client's island offers no car and draws none, or its crossing draws the beam and rides the host's current
 
 ### Requirement: Set pieces on every peer
 The host SHALL decide every set piece: a client's pick is an ask the host checks (the player can act, stands within 3 tiles of the site, the piece is open, the choice's needs hold for them with the players within the piece's party radius of them who could lend a hand, alive, standing and not captive, as the party) and applies once; anything else changes nothing and is not answered. Once a choice is taken, every peer SHALL show the piece closed and drawn as that choice left it, with its line, and a client that joins or rejoins while the island stands SHALL get the piece's state once the world state that loads its island has gone to it, drawn the same, with no line. Run flags carry the taken choice to later visits. One player offline: nothing is sent.
@@ -1152,7 +1212,7 @@ The host alone SHALL decide that a plate gives. It SHALL send each broken cell, 
 - **THEN** the joiner's copy of the ground has the same two holes
 
 ### Requirement: A teammate's work is shown
-The host SHALL send each player's timed hold to every peer with that player's state: the work's prompt id, where the worked thing stands, the seconds held and the seconds the hold takes, or nothing when no timed hold is under way (none started, released, done, or on a thing gone or disabled). It SHALL be sent at the player's spawn, so a joiner has it. A client SHALL keep the newest such state and run its seconds on by its own clock until the next one, and SHALL show nothing for a state that is malformed, not finite, longer than 120 s or held past its length. A client SHALL NOT use, finish or cancel anything because of it; the host still runs every hold. With exactly one player, offline, the hold runs as before and nothing is sent.
+The host SHALL send each player's timed hold to every peer with that player's state: the work's prompt id, where the worked thing stands, the seconds held and the seconds the hold takes, or nothing when no timed hold is under way (none started, released, done, or on a thing gone or disabled). While a player holds nothing and crafts at a bench, the same state SHALL carry the craft: the bench's prompt id, where the bench stands, the seconds worked, the seconds it takes and, as a fifth value, the id of the recipe. While they work a build's site or a raft job, it SHALL carry that they do and where, and nothing else: the site sends its own progress. It SHALL be sent at the player's spawn, so a joiner has it. A client SHALL keep the newest such state and run its seconds on by its own clock until the next one, and SHALL show nothing for a state that is malformed, not finite, longer than 120 s, held past its length, or whose fifth value is not a short id. A craft or a build SHALL show no ring over anybody (inventory-hud "A teammate's hold ring"): the thing filling on the bench says it (art-pass "What is made shows on the bench"), and the site its own progress. A client SHALL NOT use, finish or cancel anything because of it; the host still runs every hold. With exactly one player, offline, the hold runs as before and nothing is sent.
 
 #### Scenario: A client sees the host's take-down
 - **GIVEN** a host and a client, and the host's player holding interact on a rain catcher's take-down point
@@ -1168,6 +1228,26 @@ The host SHALL send each player's timed hold to every peer with that player's st
 - **GIVEN** a client
 - **WHEN** a player state names a hold of 500 s, or a hold held past its length, or a position that is not finite
 - **THEN** the client shows that player working on nothing
+
+#### Scenario: A client sees what the host makes
+- **GIVEN** a host and a client, and the host's player making a snare at a bench
+- **WHEN** the client has the host's next player state
+- **THEN** on the client that player is shown working at the bench, the recipe is known to be the snare's, how far along it is rises, and nothing is shown once the host's player stops or is done
+
+#### Scenario: A client sees who works a build
+- **GIVEN** a host and a client, and a fire's site on the sand
+- **WHEN** the host's player works it, and then the client's own player, whose work only the host runs
+- **THEN** on the client each is drawn with both hands at work, turned to the site, with no ring, until they stop
+
+#### Scenario: A bad recipe
+- **GIVEN** a client
+- **WHEN** a player state names a craft whose fifth value is a number, or an id longer than 32 letters, or has a sixth value
+- **THEN** the client shows that player working on nothing
+
+#### Scenario: Solo at the bench
+- **GIVEN** exactly 1 player, offline, making a snare at a bench
+- **WHEN** the work goes on
+- **THEN** the same is read from their own work, and nothing is sent
 
 ### Requirement: The trail on every peer
 The machete's trail SHALL be kept on every peer by a keeper at the same path in the session, furnished with the island where its ground has mangrove. The host decides every cut and sends each physics frame's new cells to every client with a player in the run in one reliable message. A player who joins or comes back during a stay SHALL be sent the whole trail after the join state. Each peer reads its own copy for its players' steps, so a client predicts its own walk on the trail and, with a cutting tool in hand, on uncut roots. Solo: nothing is sent.
@@ -1201,7 +1281,7 @@ When a player rejoins under a new peer id, the host SHALL hold as theirs what it
 #### Scenario: Slept before the drop
 - **GIVEN** Papo has slept a full night's seconds by a fire, before dawn
 - **WHEN** his connection drops, he rejoins, and dawn comes
-- **THEN** he gets the full night's energy
+- **THEN** he keeps the energy he slept back, and if he is asleep he reads that he slept the night through
 
 #### Scenario: Read before the drop
 - **GIVEN** Papo has read the diary and gained its Ánimo
@@ -1277,13 +1357,19 @@ The host SHALL send the seconds the run has lasted with the world state a joiner
 
 ### Requirement: Speech over names
 
-A speech bubble SHALL be drawn over every name tag, so a teammate standing against the speaker never covers a word. A solo player has no name tags on screen.
+No name tag SHALL be seen over what somebody else says: while a speech bubble covers any of a teammate's name, or of the health strip under it, that one SHALL not be drawn, and it SHALL come back as soon as the bubble goes or moves off it. The speaker's own name stands under their own bubble. A solo player has no name tags on screen.
 
 #### Scenario: Two shoulder to shoulder on a raft
 
 - **GIVEN** a player who speaks beside a hurt teammate whose name tag shows
 - **WHEN** the bubble and the tag overlap on screen
-- **THEN** the bubble is drawn over the tag
+- **THEN** every word of the bubble is read, and the name is back when the bubble goes
+
+#### Scenario: One player offline
+
+- **GIVEN** a run with exactly 1 player
+- **WHEN** they speak
+- **THEN** no name tag shows, and the bubble is drawn as it always was
 
 ### Requirement: Pointing for the party
 A living player ashore, downed or not, SHALL be able to point at a spot. The host SHALL pass it to every peer only when that player is alive and on the island, the spot is within 24 tiles of them, and the quick chat's rate limit allows it. Only the spot is sent. Pointing changes nothing in the run. With exactly 1 player nothing is sent or shown.
@@ -1314,6 +1400,11 @@ When a joining player's cleaned name is one somebody aboard already has, the hos
 - **WHEN** one player named Balsero starts a solo run, offline
 - **THEN** they are Balsero
 
+#### Scenario: A removed friend joins again
+- **GIVEN** a run in which Papo dropped and was removed
+- **WHEN** Papo joins it again
+- **THEN** every peer lists them as Papo, with no number
+
 ### Requirement: A silent host is given up
 A client that has heard nothing from the host for 30 seconds SHALL close the connection itself, and what follows is what follows when the host leaves: the lost-connection screen, with the way back in. The time does not depend on how the line behaved before. Solo has no host to wait for.
 
@@ -1332,7 +1423,7 @@ A client that has heard nothing from the host for 30 seconds SHALL close the con
 - **THEN** no connection is ever given up
 
 ### Requirement: The party's run kept by its host
-The host's game SHALL keep the co-op run in a file apart from the solo run's, by the rules of the solo one (core-services "Going on undoes nothing"), with each identified player's part under their player id. What the party brought SHALL be counted together: a thing handed to a teammate or laid down is not lost. The file SHALL go when the run ends or the host abandons it. Clients keep nothing.
+The host's game SHALL keep the co-op run in a file apart from the solo run's, by the rules of the solo one (core-services "Going on undoes nothing"), with each identified player's part under their player id. What the party brought SHALL be counted together: a thing handed to a teammate or laid down is not lost. The file SHALL go at once when the host abandons the run, and when the run ends as the solo one does: once the end is in the host's profile and the summary is left (core-services "The solo run kept in a file"). Clients keep nothing.
 
 #### Scenario: Handed over
 - **GIVEN** Papo brought 3 ropes to the island and gave Yeny one
@@ -1347,7 +1438,7 @@ The host's game SHALL keep the co-op run in a file apart from the solo run's, by
 #### Scenario: Everybody dies
 - **GIVEN** a host and a client in a run
 - **WHEN** both die
-- **THEN** no run is offered for hosting
+- **THEN** no run is offered for hosting, and the file goes when the host leaves the summary
 
 ### Requirement: Coming back to the party's run
 A run gone on with SHALL begin with whoever is in the lobby, the host alone included. A player who joins with the id and secret of one of its players, at the start or later, SHALL take back that player's part on the shore of the island the party is on. The dead SHALL come back dead, and whether they have already returned once in the run is kept. The part of somebody who has not come SHALL wait in the file, and they are not counted as dead. A host dead in the run SHALL not start it until somebody alive has joined.
@@ -1366,6 +1457,11 @@ A run gone on with SHALL begin with whoever is in the lobby, the host alone incl
 - **GIVEN** a run kept with Papo in it
 - **WHEN** somebody joins with Papo's id and another secret
 - **THEN** they are a new player and Papo's part still waits
+
+#### Scenario: A companion who crossed without the host
+- **GIVEN** a run kept after Marisol crossed with Papo alone and landed
+- **WHEN** the host goes on with it, with or without Papo
+- **THEN** Marisol stands alive on the shore with the party
 
 ### Requirement: The host leaves a run for later
 Before a host who leaves a run for later goes, each client SHALL be told, and its host-lost screen SHALL say that the host saved the run and how to go on with it, instead of a lost connection. The host SHALL wait at most 3 s for the clients to answer.
@@ -1412,3 +1508,374 @@ A player who is dead while others play on SHALL be alive again when the party la
 - **GIVEN** a solo run, offline, with exactly 1 player
 - **WHEN** the player dies
 - **THEN** the run is over and nobody comes back
+
+### Requirement: The yachts on every peer
+The keeper of the yachts SHALL stand on every peer at the same path, reading the same yachts from the built island with nothing sent. The host alone counts dives, with the bodies as it has them; when a yacht opens it hands the goods to the diver's inventory and tells every client in the run how the six stand, and each client tells its player which opened and how many are left. A player who joins or comes back SHALL receive how they stand after the world state that loads the island, told as no news. The notes about shut yachts are each peer's own. Solo: nothing is sent.
+
+#### Scenario: A client dives
+- **GIVEN** a host and a client on a yacht graveyard
+- **WHEN** the client's player dives 3.5 s at the *Segunda Hipoteca* and the host's player at two others
+- **THEN** the 8 nails are in the client's bag, and on both peers the same three are open and the other three buried
+
+### Requirement: A part taken back is whole
+A player who takes back their part of a kept run SHALL have the downed seconds they had bought. A player who was down when the run was kept SHALL come back down with the seconds they had. With exactly 1 player hosting, the host's own part is kept the same way; a solo run has no downed state.
+
+#### Scenario: Aguante
+- **GIVEN** a friend who bought longer downed time, back in the party's kept run
+- **WHEN** they go down
+- **THEN** they last as long as before
+
+#### Scenario: Down when it closed
+- **GIVEN** a teammate down with 2 s left when the host's game closed
+- **WHEN** the run is gone on with
+- **THEN** they are down with 2 s left
+
+#### Scenario: One player hosting
+- **GIVEN** exactly 1 player hosting who is down with 2 s left
+- **WHEN** the game closes and they go on with the run
+- **THEN** they are down with 2 s left
+
+### Requirement: Back as a crab
+A dead player MAY ask to go on as a crab while a teammate lives ashore, and to stop. The host SHALL keep and move every crab and tell all peers where it is and what it carries, ten times a second. It walks on land and in the shallows, at 4.5 tiles a second, or 3 with a load, within 14 tiles of the nearest living player ashore, and turns up beside them when left more than 20 behind.
+- Carry: it takes the loose thing an ánima could nudge, and lays it down, on dry ground, as it was.
+- Warn: the ánima's warning at the crab's place, on the same cooldown.
+- Joke: every 25 s; the living within 6 tiles gain 3 Ánimo, each at most once in 120 s.
+
+It SHALL change nothing else, and nothing in the world reacts to it. It ends, laying its load down, when its player lives again, drops or leaves, or when nobody living is ashore; a load does not travel to another island. Solo: a dead player's run is over, so there is never a crab.
+
+#### Scenario: Bringing a coconut
+- **GIVEN** a dead client walking as a crab beside a loose coconut, and the host's player alive
+- **WHEN** they carry it, walk to the host's player and lay it down
+- **THEN** on every peer the coconut leaves the ground, rides on the crab and lies by the host's player, as fresh as it was
+
+#### Scenario: A joke
+- **GIVEN** a living player with 40 Ánimo 1 tile from the crab
+- **WHEN** it jokes twice, 25 s apart
+- **THEN** both jokes are read by everybody and the player has 43 Ánimo
+
+#### Scenario: The next island
+- **GIVEN** a crab whose player has already come back once this run, carrying a coconut
+- **WHEN** the party lands on the next island
+- **THEN** the crab is beside a living player there, with nothing on it
+
+#### Scenario: The living, and solo
+- **WHEN** a living client asks to be a crab, or a lone player dies offline
+- **THEN** there is no crab
+
+### Requirement: Looks in the lobby
+While the lobby is open the host SHALL send everybody aboard how each one looks, a look slot and a pinta per peer, inside the roster and under a key that is no peer, and send it again when somebody picks another look, at most once every 0.25 s. The slots SHALL be the ones the run's spawns will give: the slot kept from the run that ended, otherwise the lowest free one, the host first and then in join order. A client SHALL check every look it receives (a slot from 0 to 3, a valid pinta, a peer in the roster) and drop the rest. A copy of the game that knows nothing of looks still reads the names. Solo sends nothing.
+
+#### Scenario: Three aboard
+- **GIVEN** a host with a look of their own and two clients in the lobby
+- **WHEN** one client picks another look
+- **THEN** all three know the three looks, and when the run begins each player spawns in the slot the lobby showed
+
+#### Scenario: Somebody runs through the looks
+- **WHEN** a client picks forty looks in a second
+- **THEN** the others receive a handful of rosters and end with the last look picked
+
+#### Scenario: A look that is not one
+- **GIVEN** a roster whose looks name slot 99, a text that is no pinta and a peer who is not aboard
+- **WHEN** a client reads it
+- **THEN** the slot is brought to 3, the text becomes the slot's own look, and the stranger is dropped
+
+#### Scenario: A host alone
+- **GIVEN** exactly 1 player hosting
+- **WHEN** they pick a look
+- **THEN** their own lobby shows it and nothing is sent
+
+### Requirement: Rock, paper, scissors
+A player on their feet ashore MAY dare another within 3 tiles; a dare stands for 10 s, and the same player dares again no sooner than 4 s later. When the dared one takes it, both have 5 s to choose a hand. The host SHALL keep each hand to itself until both are chosen or the time is up, give one by chance to whoever did not choose, and show both to every peer at once. A draw is played again, up to three rounds. The loser then says a line; after a third draw, both go. Each of the two gains 4 Ánimo, at most once in 240 s. It ends with nothing said when one of them walks more than 3 tiles off, leaves, goes down or is hurt. It decides nothing else. Solo: there is nobody to dare, and nothing takes its place.
+
+#### Scenario: Paper beats rock
+- **GIVEN** a client who dared the host's player beside them, and the dare taken
+- **WHEN** the client chooses paper and then the host rock
+- **THEN** nobody sees the paper before the rock is chosen, every peer then sees both, and the host's player says a loser's line
+
+#### Scenario: Interrupted
+- **GIVEN** two players choosing a hand
+- **WHEN** a crab bites one of them
+- **THEN** the game is over and the keys do what they did
+
+#### Scenario: Solo
+- **GIVEN** exactly 1 player, offline
+- **WHEN** they press the give key with an empty hand
+- **THEN** nothing happens
+
+### Requirement: Throwing to a teammate
+A player ashore SHALL be able to throw one unit of an item to a teammate farther than arm's reach and up to 6 tiles away. The client names only its own slot and the teammate's peer; the host applies the hand-over's checks over that range, with 1 tile more for the steps taken since, and refuses when a wall stands between or the thing is being worn. The teammate catches it unless they are at a timed job or resting; somebody in deep water always does. One not caught lies at their feet with its uses and freshness.
+
+Every peer SHALL be told who threw what to whom and whether it was caught. The thrower calls out a line, at most once in 20 s, and a teammate who did not catch it says one. It never hurts. The numbers and the lines are data (`toss_tuning.tres`), in Spanish and English. Solo there is nobody to throw to, and the host refuses it.
+
+#### Scenario: Caught
+- **GIVEN** a client's player with 2 coconuts and the host's player 4 tiles away with free hands
+- **WHEN** the client throws one
+- **THEN** the host's player has it, the client keeps one, and both peers see it fly
+
+#### Scenario: Hands full
+- **GIVEN** a teammate climbing a palm 4 tiles away
+- **WHEN** a knife with 7 uses left is thrown to them
+- **THEN** it lies at their feet with 7 uses, they go on climbing unhurt, and they say something about it
+
+#### Scenario: Out of range
+- **GIVEN** a teammate 8 tiles away
+- **WHEN** a client asks to throw them something
+- **THEN** nothing moves and the host answers why
+
+#### Scenario: Solo
+- **GIVEN** exactly 1 player, offline
+- **WHEN** a throw to themself is asked for
+- **THEN** it is refused and nothing moves
+
+### Requirement: A newcomer goes where the party is
+When a new player joins a run under way and every other living, connected player has left the island by a route, the host SHALL put the newcomer with them on every peer before they play: aboard the first vessel under way that is shared, afloat and has fewer than 4 riders, as a rider like the rest; with none, waiting on the next shore, out of play, as a rider whose crossing has ended. In both cases they count as gone from the island, so nothing waits for them there, and they land with the others. The crossing's plan does not change. With a living, connected player still on the island, the newcomer appears on the island as before. A player who takes back their own body is not a newcomer. Solo: nobody joins.
+
+#### Scenario: Joining at sea
+- **GIVEN** a host and a client on their raft at sea, and nobody on the island
+- **WHEN** a third player joins
+- **THEN** on all three screens there are three riders aboard, and the three land on the next island together
+
+#### Scenario: No place aboard
+- **GIVEN** the same two in the water beside a broken raft
+- **WHEN** a third player joins
+- **THEN** they wait ahead out of play, nobody waits for them, and they land with the others
+
+#### Scenario: Somebody stayed
+- **GIVEN** the host at sea and a client still on the island
+- **WHEN** a third player joins
+- **THEN** they appear on the island
+
+### Requirement: A newcomer is announced and brings their share
+When a new player joins a run under way, every other player SHALL read one line with their name, by how they came (on the island, aboard, ahead), and the newcomer one line on where they are. From the second island the party has reached they SHALL also carry the units a raft asks for one more player (2 driftwood, 1 rope) and read so; once in a run for each player id, and never a player whose part of a saved run is given back. Solo: no line and nothing given.
+
+#### Scenario: On the third island
+- **GIVEN** a party of two on the third island of a run
+- **WHEN** a friend joins for the first time
+- **THEN** both read who came, and the friend has 2 driftwood and 1 rope and reads it
+
+#### Scenario: In and out
+- **GIVEN** a friend who brought their share, left and was removed
+- **WHEN** they join again
+- **THEN** they bring nothing
+
+#### Scenario: Solo
+- **GIVEN** exactly 1 player, offline
+- **WHEN** their run begins
+- **THEN** no line is read and nothing is given
+
+### Requirement: A phone that leaves says so
+A phone whose game is about to be stopped by a call or another app SHALL say so to its party before it falls silent, and SHALL say when it is back. A friend's player SHALL then be treated as a dropped one at once, for 180 s, and every other peer SHALL read that they are on the phone, and that they are back. A player alone SHALL notice nothing of this.
+
+#### Scenario: A friend is called
+- **GIVEN** a run with a host and two friends, one of them on a phone
+- **WHEN** that phone goes to a call of a minute
+- **THEN** the other two read that they are on the phone, creatures leave their body alone, and after the call they are in the same body and it is said that they are back
+
+#### Scenario: One player
+- **GIVEN** exactly 1 player on a phone, with no network
+- **WHEN** a call of ten minutes comes and goes
+- **THEN** the run is where it was, with no window and nobody down
+
+### Requirement: The run waits for the host's phone
+When the phone that leaves is the host's, every other peer SHALL see a window that says so, over the run or the lobby, and SHALL wait up to 180 s before giving the host up. The run SHALL go on where it was when the phone is back.
+
+#### Scenario: The host is called
+- **GIVEN** a run hosted on a phone
+- **WHEN** it is away for 100 s
+- **THEN** the friends see the window at once, nobody is thrown out, and with the host back the next thing a friend does is seen without waiting
+
+#### Scenario: Pressing by habit
+- **WHEN** the window opens while a friend is pressing the button that works, attacks or cancels
+- **THEN** they do not leave the run
+
+#### Scenario: Nobody hangs up
+- **WHEN** the 180 s are over
+- **THEN** a friend's player leaves the run as a dropped one does, and a host is given up with the way back in sight
+
+### Requirement: Batting
+A ball (data: a coconut, a noni, the old baseball) thrown to a teammate on dry land with free hands and a stick (data: driftwood, hardwood, the shovel oar) in hand SHALL be a pitch that takes 0.9 s to arrive. The first press of the attack button by that player before it is settled is a swing at the ball and strikes no creature. The host measures how far the press was from the arrival, less the time that player's connection takes (at most 0.4 s): within 0.07 s it flies 10 tiles, within 0.18 s 6 tiles, pulled up to 40 degrees to one side when early and to the other when late, within 0.28 s it is a foul of 3 tiles, and otherwise a strike that lies behind them. A coconut goes 65% of that and a noni 80%. Without a swing they catch it as they would any throw.
+
+A batted ball comes down on ground a player can reach, never in the water. A teammate within 1.25 tiles of that place, hands free and with room, has it; otherwise it lies there. A hit gives the batter and the pitcher 4 Ánimo, and a catch gives it to who caught it, each at most once in 240 s; the hit is heard 4 tiles around. Every peer SHALL see the pitch, the ball in the air and where it will come down, and read the lines, in Spanish and English. The give key's line says when a throw will be a pitch.
+
+#### Scenario: Not swung at
+- **GIVEN** a teammate 5 tiles away with driftwood in hand
+- **WHEN** a coconut is thrown to them and they press nothing
+- **THEN** they have the coconut
+
+#### Scenario: Right on it
+- **GIVEN** the same pitch, and a third player standing where the ball will come down
+- **WHEN** the batter presses the attack button as it arrives
+- **THEN** it flies past the pitcher, the third player has it and calls the out, and all three gain 4 Ánimo
+
+#### Scenario: Three strikes
+- **GIVEN** a batter with two strikes
+- **WHEN** they swing far too early
+- **THEN** they say that they are struck out, and the ball lies behind them
+
+#### Scenario: Over a connection
+- **GIVEN** a client's player with a stick in hand and a pitch from the host's player
+- **WHEN** they press the attack button as the ball arrives on their own screen
+- **THEN** the host counts it as on time
+
+#### Scenario: Solo
+- **GIVEN** exactly 1 player, offline, with a stick in hand and a coconut
+- **WHEN** they press the attack button
+- **THEN** they swing as before, and nothing is pitched
+
+### Requirement: Everybody from the lobby hears what already stands
+When a run begins, the host SHALL tell every player who was in the lobby whatever it tells a player who joins a run that is going: who stands on the island and the state of everything on it. A thing told twice SHALL stand once. With exactly 1 player, offline, there is nobody to tell and nothing is sent.
+
+#### Scenario: Two friends on the first island
+- **GIVEN** a host and a friend in the lobby, and a first island with the lady of the cayo and Marisol on it
+- **WHEN** the host starts the run
+- **THEN** the friend sees both, on the same spots as the host, and may talk to them
+
+#### Scenario: One more joins later
+- **GIVEN** that run, going
+- **WHEN** a third player joins
+- **THEN** they see both too, and each stands once on every screen
+
+#### Scenario: A lone player
+- **GIVEN** exactly 1 player, offline
+- **WHEN** they start a run whose first island has both
+- **THEN** both stand there, once each, and no join state is sent
+
+### Requirement: The raft's name and what flies, for everybody
+The host SHALL mark the run with the name its raft carries, and every client and joiner SHALL hear it as they hear the run's other flags, in the lobby too. What a player flies SHALL travel as the last part of their look, checked by the host: a part it does not know SHALL be dropped and the rest of the look kept. It SHALL be sent as it is picked, also from a summary still being read or a Recuerdos page still open when the host starts the run. A client SHALL not be able to name the raft. With exactly 1 player, offline, nothing is sent.
+
+#### Scenario: A made-up thing
+- **GIVEN** a client that sends a look whose last part names nothing on the list
+- **WHEN** the host checks it
+- **THEN** the player keeps their body, skin and hair and flies nothing
+
+#### Scenario: Picked while still reading
+- **GIVEN** a friend who reads the summary of the last run after the host called everybody to the next lobby
+- **WHEN** they buy something to fly, and the host starts the run
+- **THEN** it flies on the raft of that run on every screen
+
+#### Scenario: Solo
+- **GIVEN** exactly one player offline with a name and a thing on
+- **WHEN** the run begins
+- **THEN** both are on their raft, with no session and no port
+
+### Requirement: A friend walks at the pace of their own steps
+The figure of a player who joined SHALL be drawn, on the host and on every other client, at the pace their steps were made in their own game: the number of the last intent the host has taken tells its time, and the drawing stays as far behind the newest as that friend's line needs to have four of five in time (from 0.02 s on the host and 0.075 s on a client, at most 0.25 s). On the host their body SHALL take each step when it comes, every rule SHALL read the body's place, and only the figure, what hangs over or under it (name, bubble, marks, floats, swing, a creature on the head), the sound of its steps, the light in its hand, the load it drags and the camera of whoever watches it are drawn off it, together and never over 3 tiles. A friend who is down, led, dropped or whose steps have not come for 0.4 s SHALL be drawn where the host has them, on every peer, and so SHALL one whose line was cut that long until the host has run through the steps of the cut; the figure SHALL NOT turn round nor walk as it goes there, nor as it comes back to where they stopped. The same goes for a soldier on a client's screen, who while he stands SHALL be drawn looking where the host has him looking, and for an animal's legs. One's own player, and so the solo player, SHALL be drawn in its place.
+
+#### Scenario: Steps that come in clumps
+- **GIVEN** a host and a friend walking east whose steps stop coming for 0.1 s and then come seven at once, over and over
+- **WHEN** the host's screen is drawn for five seconds
+- **THEN** the body stands still and leaps, and the figure goes on in every frame at between half and one and a half times a walk's pace
+
+#### Scenario: Another client sees the same friend
+- **GIVEN** the same friend and a second client
+- **WHEN** the host's states of the friend come to it every 0.05 s
+- **THEN** the friend is drawn walking as evenly there
+
+#### Scenario: The friend's line is cut
+- **GIVEN** a friend who walks when their line is cut
+- **WHEN** 0.4 s have passed with no step
+- **THEN** on the host and on every other client their figure settles where their body stands, still facing the way it went, and goes wherever the host puts the body meanwhile
+
+#### Scenario: Back from a long cut
+- **GIVEN** a friend whose line comes back after half a second, one, two or five, with up to 2.5 s of steps not told yet
+- **WHEN** the host runs through them, eight a frame
+- **THEN** on the host and on the other clients the figure runs with the body, never leaps ahead or goes back, and from then on walks at the friend's own pace
+
+#### Scenario: A lamp at night
+- **GIVEN** a friend with a lit torch whose steps come in clumps to the host
+- **WHEN** the host's screen is drawn
+- **THEN** the flame stays in the figure's hand and its pool of light around it, and what sees or fears the light reads the body's place
+
+#### Scenario: Solo
+- **GIVEN** one offline player who walks
+- **WHEN** each frame is drawn
+- **THEN** the figure is in the body's place
+
+#### Scenario: A friend stops on an uneven line
+- **GIVEN** a friend who walks east, on whose line nothing comes for 3 frames as they stop
+- **WHEN** the steps come, and the figure had gone on past where they stand
+- **THEN** it comes back to their place still facing east, and its legs stand still
+
+#### Scenario: A soldier stops on an uneven line
+- **GIVEN** a client on whose line nothing comes for 0.3 s as a soldier who walks east stops to look round
+- **WHEN** his drawing, which had gone on past the place, comes back to it
+- **THEN** he is drawn standing and looking east all the while
+
+#### Scenario: A friend drags a drum
+- **GIVEN** a friend who drags a drum alone, whose steps come to the host in clumps
+- **WHEN** the host's screen is drawn
+- **THEN** the drum stays as far behind their figure as it is behind them for the rules, and lies in its place once they let go
+
+### Requirement: The bag is sent when it changes
+The host SHALL send what each player carries in a message apart from the rest of their state: 20 times a second while it changes and for 0.4 s after, and twice a second while it does not. A change SHALL go out at once. A player who joins SHALL have everybody's bag with their first state. With one player nothing is sent.
+
+#### Scenario: Two friends walk
+- **GIVEN** a client and a host whose bags have not changed for a second
+- **WHEN** two more seconds pass
+- **THEN** the client is told of its bag about four times, and of its place about forty
+
+#### Scenario: A mango is picked up
+- **GIVEN** three players whose bags have not changed for a while
+- **WHEN** one of them picks up a mango
+- **THEN** that player and the others see it in the bag without waiting for the next half second
+
+#### Scenario: The packet with the mango is lost
+- **GIVEN** a player who picks up a mango
+- **WHEN** the first message that tells of it is lost
+- **THEN** the next one, a twentieth of a second later, tells it again
+
+#### Scenario: One player alone
+- **GIVEN** a run with exactly one player
+- **WHEN** they pick something up
+- **THEN** it is in their bag on that same frame and nothing is sent
+
+### Requirement: What the host moves is drawn by the host's clock
+Every state of a player, a creature and a companion SHALL say at which of the host's physics steps it was true, and a client SHALL draw them all at one moment of the host's time, on every frame, between the states around it. That moment is behind the quickest state the line has brought lately by no more than the line needs for most states to be in hand: 0.075 s on an even line, never over 0.25 s. Past the newest state a drawn thing SHALL carry on along its way for up to 0.15 s and then hold, and an error SHALL be let go of over several frames. A step no walk explains (over 3 tiles, at over 20 tiles a second) SHALL be a jump, never a glide. What an animal does (its windup, a blow, a bark) SHALL show when it arrives and not wait. With one player nothing is drawn behind.
+
+#### Scenario: A dog runs on a phone's line
+- **GIVEN** a client on a line of 30 ms with 60 ms of jitter that loses 2 packets in 100, and a dog running at 5 tiles a second on the host
+- **WHEN** the client draws it for 20 s
+- **THEN** no frame moves it more than half again an even step, and none less than half of one
+
+#### Scenario: Two states lost in a row
+- **GIVEN** a dog running straight on the host and an even line that loses two of its states in a row
+- **WHEN** the client draws it
+- **THEN** it runs on at the same pace
+
+#### Scenario: A landing
+- **GIVEN** a teammate drawn on one beach
+- **WHEN** the host sets them down 30 tiles away
+- **THEN** the client draws them at the one place and then at the other, never on the way
+
+#### Scenario: The host stood still
+- **GIVEN** a host whose game froze for 3 s
+- **WHEN** its states come again
+- **THEN** what was moving goes on from where the client had it drawn, with no throw forth nor back
+
+#### Scenario: The client's own line stood still
+- **GIVEN** a client on an even line that holds everything back for a second and a half and then lets it all through at once
+- **WHEN** the next few states come
+- **THEN** everything is drawn 0.075 s behind again, not later for seconds
+
+#### Scenario: A solo player's animals
+- **GIVEN** a run with exactly one player
+- **WHEN** an animal is moved
+- **THEN** it is drawn where it is on that same frame
+
+### Requirement: What stands still costs little
+The host SHALL send a creature's and a companion's state 20 times a second while anything a client shows of it changes and for 0.4 s after, and twice a second at rest. A change SHALL go out at once. A patrol boat on its loop, which every peer runs from the boat's clock, SHALL count as resting while its heading, its light, its level and its calls stay as they are and the host's time runs at the clients' pace. With one player nothing is sent.
+
+#### Scenario: A crab at rest is struck
+- **GIVEN** a crab that has stood still for a minute
+- **WHEN** a player strikes it
+- **THEN** every client sees the blow without waiting for the next half second
+
+#### Scenario: A patrol on its lap
+- **GIVEN** a patrol boat with a clear sea on one side of its loop, by day
+- **WHEN** it runs along that side for 10 s
+- **THEN** it is sent twice a second, and 20 times a second only round a corner
+
+#### Scenario: Somebody joins beside a crab at rest
+- **GIVEN** a crab that walked away from where it was born and rests
+- **WHEN** a player joins
+- **THEN** their first frame shows the crab where it rests

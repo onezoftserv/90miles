@@ -184,7 +184,7 @@ A free player who holds interact for 1 s on a captive while no soldier is within
 - **THEN** the hold is cancelled and the captive stays a captive
 
 ### Requirement: Capture outcome
-On a whole-party capture on an island (solo: the only player), `la_captura` SHALL play with Rodríguez. If the persuasion check passes, the party is released at the next island. Otherwise the party restarts the previous island, each player keeping their items except fire sources (items that can light a fire); keepsakes are always kept. On an island visit that a whole-party capture began (a restart or a release) and that no crossing has left since, a capture whose check fails does not send the party back again: it follows A second capture on one visit. A whole-party capture during the final crossing follows Capture on the final crossing instead. A captive taken while a player is still free follows Taken captives. Every outcome ends with Rodríguez saying he is off to port, and The patrol stands off after a capture follows. (Changes docs/GAME_DESIGN.md §9.)
+On a whole-party capture on an island (solo: the only player), `la_captura` SHALL play with Rodríguez. If the persuasion check passes, the party is released at the next island. Otherwise the party restarts the previous island, each player keeping their items except fire sources (items that can light a fire); keepsakes are always kept. Whoever `la_captura` sends back SHALL have been fed at the station: each living player lands there with thirst at least 70 and hunger at least 50, a jabita of 2 milordos and 1 compote (the data of Taken captives) in their bag or, with no room, at their feet, and a line that says so; it is that island's jabita for them. Their energy and health stay as they were. A party released onward, set down where it was caught or sent back by the Americans gets none of this. On an island visit that a whole-party capture began (a restart or a release) and that no crossing has left since, a capture whose check fails does not send the party back again: it follows A second capture on one visit. A whole-party capture during the final crossing follows Capture on the final crossing instead. A captive taken while a player is still free follows Taken captives. Every outcome ends with Rodríguez saying he is off to port, and The patrol stands off after a capture follows. (Changes docs/GAME_DESIGN.md §9.)
 
 #### Scenario: Persuasion succeeds
 - **GIVEN** every player is captured, and a captured Médico has morale 65
@@ -210,6 +210,26 @@ On a whole-party capture on an island (solo: the only player), `la_captura` SHAL
 - **GIVEN** a 1-player run restarted on the sandbar by a capture, whose player is now a Médico with morale 65
 - **WHEN** a soldier captures the player again on that visit
 - **THEN** the check passes and the player is released on the coast cay
+
+#### Scenario: Solo, sent back with something to drink
+- **GIVEN** a 1-player run caught on the sandbar with morale 40, thirst 40, hunger 30, energy 18 and a lighter
+- **WHEN** `la_captura` sends the player back
+- **THEN** they stand on the sandbar's beach with thirst 70, hunger 50, energy as it was, 2 milordos and a compote, without the lighter and with no raft, and they read what the station gave them
+
+#### Scenario: Caught again before a crossing
+- **GIVEN** that player, caught again on the same visit with thirst 40 and the check failing
+- **WHEN** the scene sets them down on the beach
+- **THEN** their thirst is still 40 and they are given no jabita
+
+#### Scenario: A bag with no room
+- **GIVEN** a 1-player run whose bag is full
+- **WHEN** `la_captura` sends the player back
+- **THEN** the 2 milordos and the compote lie at their feet on the island they are sent to
+
+#### Scenario: Each with their own
+- **GIVEN** a host and a client caught together on the coast cay
+- **WHEN** `la_captura` sends them back to the sandbar
+- **THEN** both have drunk, each carries a jabita, both peers are told, and a friend rowed away later on the sandbar is set ashore there with no second one
 
 ### Requirement: Fade with distance
 A mid-chain island (the mangrove, reef, rocky key and lighthouse families) SHALL get its patrol boats with a 30% chance, rolled once per island from the run seed, and then as many as a coast-chain island gets. A far-chain island (storm key, shipwreck reef) SHALL get none. The final crossing has exactly one patrol, which comes with the final crossing. Chain-specific limits (the mangrove's spit, the lighthouse's dawn pass) come with those chains. One player gets the base count. (Changes docs/ISLANDS.md "Chains and distance": "fewer patrols" is a 30% chance.)
@@ -368,7 +388,7 @@ The host SHALL run every patrol boat, spot meter and trigger; a client never dec
 - **THEN** the host still fills that player's meter and spots them at 2 s
 
 ### Requirement: Patrol cues
-Every peer SHALL show three cues. During each boat's 20 s horizon warning, a 9×7 outlined boat chip blinks on the HUD horizon band: a lit hull at night, a grey hull by day. While a player's spot meter is above 0, an 11×7 open-eye mark on a dark plate shows over them, drawn by the HUD like the hidden mark, with a bar under it filling with the meter. When an alert starts and ends, the loudhailer's line shows in a call window over the boat, in formal Spanish when the language is Spanish.
+Every peer SHALL show three cues. During each boat's 20 s horizon warning, a 17×10 outlined boat in a small window of its own blinks along the top of the HUD, its bow to the view's middle, clear of the screen's edges and of every top window: a lit hull at night, a grey hull by day. While a player's spot meter is above 0, an 11×7 open-eye mark on a dark plate shows over them, drawn by the HUD like the hidden mark, with a bar under it filling with the meter. When an alert starts and ends, the loudhailer's line shows in a call window over the boat, in formal Spanish when the language is Spanish.
 
 #### Scenario: A solo player sees the warning
 - **GIVEN** a solo player on the sandbar at night
@@ -378,7 +398,12 @@ Every peer SHALL show three cues. During each boat's 20 s horizon warning, a 9×
 #### Scenario: The chip by day
 - **GIVEN** a solo player on the sandbar by day
 - **WHEN** the boat starts its horizon warning
-- **THEN** the chip is a grey hull 9 px wide and 7 px tall with its outline, and it blinks faster in the last 5 s of the warning
+- **THEN** the chip is a grey hull 17 px wide and 10 px tall with its outline, and it blinks faster in the last 5 s of the warning
+
+#### Scenario: Solo, between two windows with no room
+- **GIVEN** a solo player with the tide's window and the clock's 6 px apart
+- **WHEN** the boat's bearing falls on either
+- **THEN** its window stands to one side of both and overlaps neither
 
 #### Scenario: The eye opens while lit
 - **GIVEN** a host and a client at night
@@ -465,7 +490,7 @@ A launch that would be seen SHALL first be a warning: the first press refuses wi
 - **THEN** neither player leaves, the alert names the client's player, and both peers see the boat dock
 
 ### Requirement: Boat chase at sea
-A boat in sight that spots a swimmer SHALL leave its lap and chase them at twice the base swim speed (6 tiles/s) through deep water only. After 2 s within 1 tile it hauls them aboard, which captures them. The chase breaks when the swimmer dives, reaches shallows or land, or gets 10 tiles away; the alert then searches as usual, and a swimmer who reached land brings the squad. With 1 player a haul is a whole-party capture.
+A boat in sight that spots a swimmer SHALL leave its lap and chase them at twice the base swim speed (6 tiles/s) through deep water only. After 2 s within 1 tile it hauls them aboard, which captures them; nobody can free them there, so 10 s later (data) they are taken, if somebody is still free, while the boat goes on with its search or lap. The chase breaks when the swimmer dives, reaches shallows or land, or gets 10 tiles away; the alert then searches as usual, and a swimmer who reached land brings the squad. With 1 player a haul is a whole-party capture.
 
 #### Scenario: Solo swimmer hauled aboard
 - **GIVEN** a solo player swimming in deep water 6 tiles from a boat in sight, by day
@@ -486,6 +511,11 @@ A boat in sight that spots a swimmer SHALL leave its lap and chase them at twice
 - **GIVEN** a swimmer chased by a boat
 - **WHEN** they reach land before being hauled aboard
 - **THEN** the boat lands its squad, with the place they came ashore as the last known position
+
+#### Scenario: Not kept aboard for the whole lap
+- **GIVEN** a host and a client, the client's player hauled aboard a boat in sight and the host's player free ashore
+- **WHEN** 10 s have passed
+- **THEN** the client's player is taken, and the 60 s until they are set ashore begin
 
 ### Requirement: Soldier sight
 Each soldier SHALL see in a cone ahead of it: 6 tiles and 120° by day, and a 5-tile, 60° flashlight at night. A player inside a soldier's cone who is not hidden fills their spot meter as a searchlight does. A spotted player is chased at 5 tiles/s while they stay visible within the cone's length. Hidden players are never seen, and in weather that disables sight no soldier sees anyone. One player is seen by the same rules.
@@ -547,7 +577,7 @@ The last known position SHALL be where a spotted player was last seen by a boat'
 - **THEN** both pick the same random-walk cells in the same order
 
 ### Requirement: The squad leaves
-The squad SHALL leave when its 180 s search ends, but never sooner than 60 s after its latest capture. It leaves at once when no free player is left on the island, or when a squall comes. Leaving soldiers walk back to the dinghy, call their give-up line and row out with their captives, and the boat resumes its lap. With 1 player, a squad that caught nobody leaves after 180 s. (Changes docs/BESTIARY.md "Shore squad".)
+The squad SHALL leave when its 180 s search ends, but never sooner than 60 s after its latest capture. It leaves at once when no free player is left on the island, or when a squall comes. While its squad is out the boat SHALL stay docked whatever it sees: a player in the water turns its light on them and calls a line, and never starts a new alert or a chase. Leaving soldiers walk back to the dinghy, call their give-up line and row out with their captives, and the boat resumes its lap. With 1 player, a squad that caught nobody leaves after 180 s. (Changes docs/BESTIARY.md "Shore squad".)
 
 #### Scenario: A solo player outlasts the squad
 - **GIVEN** a solo player hidden away from every search point when a squad lands
@@ -564,8 +594,18 @@ The squad SHALL leave when its 180 s search ends, but never sooner than 60 s aft
 - **WHEN** a squall starts
 - **THEN** the soldiers walk back and row out with any captives, and the boat leaves sight
 
+#### Scenario: A captive still being led
+- **GIVEN** a soldier leading a caught player to the dinghy, a teammate still free
+- **WHEN** a squall sends the squad away
+- **THEN** the soldier goes on to the dinghy with them, seats them and rows out with them
+
+#### Scenario: A swimmer while the squad is ashore
+- **GIVEN** a solo player and a squad 10 s into its search
+- **WHEN** the boat sees the player swimming beside it, and they hide again
+- **THEN** the boat stays docked with its light on them, and the squad still leaves when its 180 s are up
+
 ### Requirement: Captives
-A captured player SHALL be a captive: they cannot move, use, craft or pick up, but keep quick chat, and their meters run as usual. Their soldier leads them at walking pace to the dinghy, then returns to the search; a soldier leading a captive does not search. The captive sits in the dinghy until freed or taken. A soldier never captures a downed or dropped body, and the touch count resets when contact breaks. With 1 player the first capture is a whole-party capture.
+A captured player SHALL be a captive: they cannot move, use, craft or pick up, but keep quick chat, and their meters run as usual. Their soldier leads them at walking pace to the dinghy, then returns to the search; a soldier leading a captive does not search. The captive sits in the dinghy until freed or taken. A captive or taken player SHALL NOT board a launch or a route, the last tide's included; only the stolen dinghy (escape-routes `chalupa`) takes its captives along, and frees them. A soldier never captures a downed or dropped body, and the touch count resets when contact breaks. With 1 player the first capture is a whole-party capture.
 
 #### Scenario: Led to the dinghy
 - **GIVEN** a host and a client, and a soldier that captures the client's player 12 tiles from the landing
@@ -581,6 +621,11 @@ A captured player SHALL be a captive: they cannot move, use, craft or pick up, b
 - **GIVEN** a solo player whom a soldier has touched for 1.5 s
 - **WHEN** the player runs out of reach and the soldier touches them again 3 s later
 - **THEN** the player is captured only after a fresh 2 s of touch
+
+#### Scenario: A teammate launches past the dinghy
+- **GIVEN** a host and a client, the client's player sitting captive within boarding reach of the raft
+- **WHEN** the host's player launches it
+- **THEN** only the host's player leaves, and the captive is still in the dinghy for the squad
 
 ### Requirement: Whole-party capture
 A player SHALL count as free while living, connected, standing (not downed and not in a last stand) and not a captive, wherever they are, a rider in a crossing or waiting on the next shore included. When no free player is left and at least one player is a captive or taken, it is a whole-party capture, checked before Split parties loads an island: Capture outcome follows at once, and the downed and dropped bodies on the island go along. With 1 player, the first capture is one.
@@ -606,11 +651,11 @@ A player SHALL count as free while living, connected, standing (not downed and n
 - **THEN** no island loads; it is a whole-party capture and `la_captura` plays with the taken player
 
 ### Requirement: Taken captives
-When the squad leaves with captives while a free player is left, each captive SHALL be taken: out of play like a rider waiting on the next shore (hidden, unhurt, meters frozen), with every item gone except keepsakes, and with their secret items laid on the landing beach. A taken captive has left the island for Split parties. They land with the party on the next island loaded and join a later whole-party capture. Solo never gets here. (Changes docs/BESTIARY.md "Shore squad".)
+When the squad leaves with captives, or the cutter rams a vessel, while a free player is left, each captive SHALL be taken: out of play like a rider waiting on the next shore (hidden, unhurt, meters frozen), with every item gone except keepsakes, and with their secret items laid on the landing beach (for a rammed rider, the beach of the island they left). A taken captive has left the island for Split parties. A player a squad rowed away SHALL be set ashore again on that island 60 s later (data), on every peer: on a landing cell nobody stands on, in play and free, with the bag they were left, thirst at least 70 and hunger at least 50 (data), and, the first time that player is set ashore on that island, a jabita of 2 milordos and 1 compote (data). The host waits past that time while no free, connected player is on the island, while a squad is out or a raid is warned or marching there, and while the taken player is disconnected. The others read that they were taken; until they are back their own HUD counts the time left; when they are back, everybody reads it. If the party leaves first they land with it on the next island loaded, as a rammed rider always does, and they join a later whole-party capture. No landing SHALL leave a player captive. Solo never gets here: a lone rider rammed is a whole-party capture. (Changes docs/BESTIARY.md "Shore squad".)
 
 #### Scenario: Taken, and back on the next island
 - **GIVEN** a host and a client, the client's player taken with a knife, 2 rope and the Foto de la familia keepsake
-- **WHEN** the host's player later crosses to the coast cay
+- **WHEN** the host's player crosses to the coast cay within those 60 s
 - **THEN** both players land on the coast cay, and the client's player holds only the Foto
 
 #### Scenario: The compass stays behind
@@ -622,6 +667,31 @@ When the squad leaves with captives while a free player is left, each captive SH
 - **GIVEN** a 2-player run whose first player waits on the coast cay's shore, and whose second player is taken on the sandbar
 - **WHEN** the squad has left
 - **THEN** the coast cay loads, and both players land on it
+
+#### Scenario: Rammed while a teammate is ashore
+- **GIVEN** a host and a client, the client's player rammed with rope and the broken compass while the host's player is on the island
+- **WHEN** the host's player later crosses
+- **THEN** no scene played at the ram, the compass was laid on the beach left behind, and the client's player lands on the next island free, without the rope
+
+#### Scenario: No gas for the transfer
+- **GIVEN** a host and a client, the client's player rowed away with 2 rope 60 s ago, the host's player on their feet on the island and no squad out
+- **WHEN** the time is up
+- **THEN** both peers show the client's player on the landing beach, in play, without the rope and with 2 milordos and a compote, and both read that they are back
+
+#### Scenario: One jabita an island
+- **GIVEN** a player who has been set ashore once on this island
+- **WHEN** they are rowed away and set ashore there again
+- **THEN** they come back with an empty bag; on another island they are given a jabita again
+
+#### Scenario: Nobody to come back to
+- **GIVEN** a 3-player run on one island: one player waits on the next shore, one is downed, and one was rowed away more than 60 s ago
+- **WHEN** nothing changes
+- **THEN** the player rowed away stays out of play, and is set ashore once the downed player is back on their feet
+
+#### Scenario: One player alone
+- **GIVEN** a solo run
+- **WHEN** a soldier captures the player
+- **THEN** it is a whole-party capture and `la_captura` plays, and nobody is rowed away or waits
 
 ### Requirement: The capture scene
 Every whole-party capture on an island SHALL play `la_captura` on every peer. Rodríguez reads the interception act in formal Spanish and speaks Baracoa Spanish in person. After the act's heading he reads how the party was found: what began the alert that brought the boat, not what a soldier saw later. Lines address one captured player in the singular and two or more in the plural, and a party captured before in the run hears the second-capture opening. The host paces the lines, and every player is out of play while the scene plays. One player plays it alone.
@@ -652,7 +722,7 @@ Every whole-party capture on an island SHALL play `la_captura` on every peer. Ro
 - **THEN** its second line says "Medio de localización: humo en la costa, visible desde la embarcación."
 
 ### Requirement: Persuasion check
-The host SHALL decide `la_captura` by one check: it passes when a captured, standing player has the Maestro or Médico background and morale 60 or more, and then that player's plea is shown. A player with no background never passes. A party that used the almendrón and fails gets the car variant (escape-routes "Almendrón capture"). In a run that stole a guard's dinghy a check that passes still shows the plea but releases nobody (guardacostas-stealth "Rodríguez remembers the dinghy"). With 1 player, only that player is checked.
+The host SHALL decide `la_captura` by one check: it passes when a captured, standing player has the Maestro or Médico background and morale 60 or more, and then that player's plea is shown. A player with no background never passes. A party that used the almendrón and fails gets the car variant (escape-routes "Almendrón capture"). In a run that stole a guard's dinghy a check that passes still shows the plea but releases nobody (guardacostas-stealth "Rodríguez remembers the dinghy"). The check SHALL release the party once a run (the run flag `captura_suelta`, set by that release, for the whole party whoever speaks), and the captain says so as he lets them go. A later check that passes still shows the plea; Rodríguez then answers «Un favor es como el pollo de la libreta: toca uno, y ya te lo di. Pa'trás, pa'l cayo de antes.» and the scene ends as when it fails. Caridad's letter (el-trato) speaks for a party whose favour is spent. With 1 player, only that player is checked.
 
 #### Scenario: No background, no way out
 - **GIVEN** a solo player with no background and morale 90
@@ -674,6 +744,16 @@ The host SHALL decide `la_captura` by one check: it passes when a captured, stan
 - **WHEN** they are captured
 - **THEN** the check passes and the Maestro's plea is shown, but the party is sent back as when it fails
 
+#### Scenario: One favour a run
+- **GIVEN** a solo Médico with morale 70 who was released once in this run
+- **WHEN** they are captured on a later island, with no letter
+- **THEN** their plea is shown, Rodríguez turns it down, and they restart the previous island without their fire sources
+
+#### Scenario: The letter after the favour
+- **GIVEN** a solo Médico with morale 70 whose favour is spent, carrying Caridad's letter, the letter's deal unspent
+- **WHEN** they are captured
+- **THEN** Rodríguez lets them go for the letter
+
 ### Requirement: Release at the next island
 When the check passes, the party SHALL land on the next island its current island leads to, on the landing cells within 5 tiles of each other, keeping every item and meter, with no vessel beached. Downed players taken along stand at 30 health. That island counts as reached. When no island follows the current one (the journey's last island), the party SHALL instead be set down on the current island's landing cells, keeping every item and meter, with the island's patrol standing off as after any capture, and the run goes on; a second capture on that visit is el-acta's. The same holds for every outcome that releases the party (Marisol's, the letter's). With 1 player, they land alone on the first landing cell.
 
@@ -693,7 +773,7 @@ When the check passes, the party SHALL land on the next island its current islan
 - **THEN** the player stands on that island's first landing cell with the letter, and the run goes on
 
 ### Requirement: Island history
-The host SHALL keep the run's island history: each island the party has stood on, in order, with its index. The previous island is the last on-graph island before the current one: on island 1 it is island 1, and the secret cay is never it. Islands reached is the highest index reached, so a restart or a second arrival never counts an island twice (Experiencia points included). Every peer counts the same islands reached. The same holds with 1 player.
+The host SHALL keep the run's island history: each island the party has stood on, in order, with its index. The previous island is the last on-graph island before the current one: on island 1 it is island 1, and the secret cay is never it. Islands reached is the highest index reached, so a restart or a second arrival never counts an island twice (Experiencia points included). Every peer counts the same islands reached. The same holds with 1 player. A client that joins or rejoins SHALL get the host's history with the world state and hold it before its island is built (each island and index once, at its latest stay); it takes only indexes of the journey with an id. With exactly 1 player, offline, the history is their own and nothing is sent.
 
 #### Scenario: Counted once
 - **GIVEN** a 1-player run captured on island 3, restarted on island 2, and arriving on island 3 again
@@ -704,6 +784,11 @@ The host SHALL keep the run's island history: each island the party has stood on
 - **GIVEN** a host and a client whose whole party was captured on the coast cay and restarted the sandbar
 - **WHEN** the run ends there
 - **THEN** both peers' run summaries show 2 islands reached
+
+#### Scenario: A friend who was not there
+- **GIVEN** a party that has stood on the secret cay and sailed on, and passed a fork
+- **WHEN** a friend joins, or drops and rejoins, on a later island
+- **THEN** their history holds the islands the party stood on: the needle is not offered again, and the libreta inks the island taken at the fork
 
 ### Requirement: Capture on every peer
 The host SHALL decide every chase, touch, capture, rescue, check and outcome, and a client never captures or frees by claiming it. Every peer SHALL see the soldiers, the dinghy, each captive and the scene's current line, a client that joins while the squad is ashore included. One offline player is the host, and nothing goes over a network.
@@ -788,7 +873,7 @@ A loudhailer line, a squad call or a word from a companion ("Word gets round") S
 - **THEN** the window shows under the raft, to the west of the prompt, covering neither the prompt nor the sea ahead
 
 ### Requirement: Capture staging
-While `la_captura` plays, every peer SHALL stage it: black bars slide in at the top and bottom, and the run HUD hides all but the scene panel. The panel shows the speaker's 32×32 portrait, from the NPC's data, or for a player's plea that player's own figure in their clothing colours. Each peer's view frames the boat that made the capture, and its landing while its squad is ashore. With no boat in sight the view stays. A capture by a cutter's ram at sea stands before the open sea instead, in the light of the hour, with that cutter (the guardacostas' or the American one) lying in the middle: the island the crossing left is not seen until the scene ends. The host tells every peer, and a joiner, which backdrop it is. A solo player sees the same staging.
+While `la_captura` plays, every peer SHALL stage it: black bars slide in at the top and bottom, and the run HUD hides all but the scene panel. The panel shows the speaker's 32×32 portrait, from the NPC's data, or for a player's plea that player's own figure, in the look they picked and their clothing colours. Each peer's view frames the boat that made the capture, and its landing while its squad is ashore. With no boat in sight the view stays. A capture by a cutter's ram at sea stands before the open sea instead, in the light of the hour, with that cutter (the guardacostas' or the American one) lying in the middle: the island the crossing left is not seen until the scene ends. The host tells every peer, and a joiner, which backdrop it is. A solo player sees the same staging.
 
 #### Scenario: A solo player's capture is staged
 - **GIVEN** a solo player caught by a soldier on the sandbar
@@ -809,6 +894,11 @@ While `la_captura` plays, every peer SHALL stage it: black bars slide in at the 
 - **GIVEN** a solo player whose raft the American cutter rams
 - **WHEN** Lieutenant Delgado's scene plays
 - **THEN** behind it is the open sea with the white cutter, and no island and no other boat
+
+#### Scenario: Solo, a picked look
+- **GIVEN** exactly one offline player who picked a woman's body, caught by the coast guard
+- **WHEN** a line of hers shows
+- **THEN** its portrait is her figure, not the first seat's man
 
 ### Requirement: Capture advance cue
 Once the current line of `la_captura` is fully shown, a blinking arrow with the interact key's glyph SHALL show in the panel on every peer whose press skips the line: the host and a solo player. Every other peer shows a thin bar under the line that drains over the line's hold. The glyph follows the device the player last used.
@@ -878,12 +968,12 @@ While a patrol boat's squad rows in to its landing, every peer SHALL be warned i
 - **THEN** nothing plays; when the row reaches 0.7 the third step plays
 
 ### Requirement: The landing warning is drawn on the horizon band
-While a squad rows in, the HUD's horizon band SHALL show the patrol's boat chip (the day or night hull, steady, not blinking) at the bearing of the landing cell from the viewing player, slid clear of the top windows as the horizon chip is, with a row of pips under it, one per step of the landing warning; the pips for the steps the row has reached are lit and the rest are dim. The mark is gone when the squad is ashore and while a screen is over the run. It has no text and adds no HUD panel.
+While a squad rows in, the HUD's horizon band SHALL show the patrol's boat chip (the day or night hull, steady, not blinking) at the bearing of the landing cell from the viewing player, slid clear of the top windows as the horizon chip is, with a row of pips under it in the same small window, one per step of the landing warning; the pips for the steps the row has reached are lit and the rest are dim. The mark is gone when the squad is ashore and while a screen is over the run. It has no text.
 
 #### Scenario: Pips count the steps for a solo player
 - **GIVEN** one offline player and a squad rowing in 8 tiles east of them
 - **WHEN** the row is at 0, 0.36, 0.66 and 0.9
-- **THEN** the band shows one more mark, a 9×7 chip in its right half with four pips under it, and 1, 2, 3 and 4 of them are lit
+- **THEN** the band shows one more mark, a boat in its right half with four pips under it, and 1, 2, 3 and 4 of them are lit
 
 #### Scenario: Ashore
 - **GIVEN** that mark
@@ -1015,7 +1105,7 @@ At midday, under a weather at least as hot as `min_heat_mult` that does not put 
 - **THEN** nothing starts
 
 ### Requirement: Vigilance rises with the stay
-Each island SHALL have a vigilance level that rises with the party's stay there while a raft is on its beach (`CreatureWorld.stay_s`, every island, the first included): level 1 at the patrol data's first `vigil_after_s`, level 2 at the second. The stay holds while a launch from the raft would wait for the dark (a boat would see it and its searchlight is off in this phase, the rule the objective row reads), so waiting as the row says is not counted; at night and in a squall it runs. No level rises inside the landing grace. The host decides it; each patrol boat carries it as its synced `vigilance`. With exactly 1 player the same holds.
+Each island SHALL have a vigilance level that rises with the party's stay there while a raft is on its beach (`CreatureWorld.stay_s`, every island, the first included): level 1 at the patrol data's first `vigil_after_s`, level 2 at the second. The stay holds while a launch from the raft would wait for the dark (a boat would see it and its searchlight is off in this phase, the rule the objective row reads), so waiting as the row says is not counted; at night and in a squall it runs. It holds as well while the island's hurricane is warned or blowing (weather-daynight "Hurricane boss"), when nothing can leave. No level rises inside the landing grace. The host decides it; each patrol boat carries it as its synced `vigilance`. With exactly 1 player the same holds.
 
 #### Scenario: Solo, a long stay
 - **GIVEN** a run with exactly 1 player, offline, on an island with one patrol boat and a raft on the beach
@@ -1036,6 +1126,11 @@ Each island SHALL have a vigilance level that rises with the party's stay there 
 - **GIVEN** an island reached by a crossing, with a stay past both thresholds
 - **WHEN** less than `landing_squad_grace_s` has passed since the landing
 - **THEN** the vigilance is 0
+
+#### Scenario: Solo waits out the hurricane
+- **GIVEN** a solo player, offline, just landed on the storm key with the raft on its beach
+- **WHEN** the hurricane is warned, blows and passes
+- **THEN** the stay is 0 when it has passed and grows from then on
 
 ### Requirement: What each vigilance level changes
 At each level the boat SHALL use its patrol data's per-level numbers: a shorter away stretch (`vigil_away_cut_s`, never under 10 s away), a longer searchlight reach (`vigil_range_add_tiles`), a longer squad search (`vigil_search_add_s`) and a faster spot fill (`vigil_spot_fill_mult`). A boat away past the shorter period starts its horizon warning at once.
@@ -1135,6 +1230,11 @@ After a whole-party capture's outcome, the patrol boats SHALL stay in port for t
 - **GIVEN** a 1-player run captured on the sandbar with the check passing
 - **WHEN** the player lands on the coast cay
 - **THEN** none of the coast cay's patrol boats is there until its stand-off ends
+
+#### Scenario: Called while in port
+- **GIVEN** one offline player on an island whose patrol is in port
+- **WHEN** an informer or a set piece calls the patrol
+- **THEN** no boat comes and the time left in port does not change
 
 ### Requirement: A second capture on one visit
 On an island visit that a whole-party capture began and no crossing has left since (the host's run flag `ya_hay_acta`, set when a capture moves the party and cleared when a crossing ends or lands it), a whole-party capture whose check fails SHALL set the party down where it was caught: `la_captura` plays its staying outcome (Rodríguez won't sign two actas so close together), the fire sources are taken as on a return, and every living player stands on the island's landing cells, held no longer, with the island as it is (no island is loaded: its raft site, fires and pick-ups stay). It counts no island and sets `captura_previa`. The scene's end leaves nobody held at any moment, so no travel and no landing follows it. Every peer sets the same players down on the same cells. The same holds with 1 player.
@@ -1245,7 +1345,7 @@ The coast guard SHALL see a beacon (escape-routes "The cliff fire calls the fish
 - **THEN** the flag is set
 
 ### Requirement: The guard busy at someone else's fire
-While the squad of a boat that docked for someone else's signal fire (island-generation "Someone else's signal fire": the boat raised its alert for that fire's smoke) is out, from the dock to the moment the dinghy is back aboard (rowing in, searching, rowing out), the guard SHALL watch the point and not the sea: no boat of the island sees a launch at a point more than 12 tiles (data) from the fire, by day or by night, whatever "Launch in view" says. A launch within 12 tiles of the fire is seen as that rule says. It holds whether the fire still burns or not once the boat has docked for it, and ends with the squad back aboard; a squad out for any other cause (another fire, a spot, a launch, a sweep, a flare) opens no such window. The launch prompt's warning, the objective row and the stay clock read the same rule. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar.») and when it ends («La guardia volvió a la lancha: ya miran el mar otra vez.»). The soldiers ashore are not blinded: they see, chase and capture by their own rules, and the boat's own light and water rule are as they were. A fire still burning when the squad has gone is smoke again on the boat's next lap, as any fire is, and a new dock for it opens a new window. Solo: the lone player launches alone in the window by the same rule.
+While the squad of a boat that docked for someone else's signal fire (island-generation "Someone else's signal fire": the boat raised its alert for that fire's smoke) is out, from the dock to the moment the dinghy is back aboard (rowing in, searching, rowing out), the guard SHALL watch the point and not the sea: no boat of the island sees a launch at a point more than 12 tiles (data) from the fire, by day or by night, whatever "Launch in view" says. A launch within 12 tiles of the fire is seen as that rule says. It holds whether the fire still burns or not once the boat has docked for it, and ends with the squad back aboard; a squad out for any other cause opens no window by this rule ("The guard drawn by your own fire" has its own for the players' smoke and noise). The launch prompt's warning, the objective row and the stay clock read the same rule. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar.») and when it ends («La guardia volvió a la lancha: ya miran el mar otra vez.»). The soldiers ashore are not blinded: they see, chase and capture by their own rules, and the boat's own light and water rule are as they were. A fire still burning when the squad has gone is smoke again on the boat's next lap, as any fire is, and a new dock for it opens a new window. Solo: the lone player launches alone in the window by the same rule.
 
 #### Scenario: Solo launch while they search the point
 - **GIVEN** a 1-player run, offline, on the coast cay at 14:00 in calm weather, a built raft 40 tiles from the signal fire, and a patrol boat docked for the fire with its squad ashore
@@ -1263,7 +1363,7 @@ While the squad of a boat that docked for someone else's signal fire (island-gen
 - **THEN** the launch is seen, and the player has read that the guard watches the sea again
 
 #### Scenario: Another cause opens nothing
-- **GIVEN** the same island with the signal fire burning and a boat docked for the player's own fire by the raft
+- **GIVEN** the same island with the signal fire burning and a boat docked for a launch it saw
 - **WHEN** the player asks to launch 40 tiles from the signal fire
 - **THEN** the launch is seen
 
@@ -1471,3 +1571,57 @@ A capture scene SHALL not repeat itself while it has other words. Entries of one
 - **GIVEN** a solo player with a lighter whose check fails
 - **WHEN** they are sent back with the second or the third way
 - **THEN** they lose the lighter and restart the previous island, as with the first
+
+### Requirement: A captive is not chased
+
+A patrol boat SHALL end its chase of a swimmer once they are captive, whoever captured them, and SHALL NOT start one on a captive. With one player offline a haul ends the only chase there is.
+
+#### Scenario: Another boat hauls the swimmer first
+- **GIVEN** two boats chasing one swimmer, with teammates free ashore
+- **WHEN** the first boat hauls the swimmer aboard
+- **THEN** the second ends its chase and does not haul them
+
+#### Scenario: A captive in deep water
+- **WHEN** a captive aboard one boat is within another boat's water spot
+- **THEN** that boat starts no chase
+
+### Requirement: The guard drawn by your own fire
+When a patrol boat lands its squad for smoke or a noise the players made and had nobody in sight, the guard SHALL look there and not at the sea: from the dock until the dinghy is back aboard, no boat of the island sees a launch at a point more than 12 tiles (data on the patrol boat; 0 turns it off) from where that smoke or noise was, by day or by night, whatever "Launch in view" says. A launch within that distance is seen as that rule says. It SHALL end at once when a soldier, the boat's light or another boat spots a player. A squad out for any other cause (a spot, a seen launch, the crew's alarm, a sweep, a flare) hides no launch. Every peer judges by the boat's synced state, so the launch prompt, the objective row, lying down until dark and the stay clock agree with the host. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar.», or for a noise «La guardia viene a ver qué fue esa bulla. Mientras buscan allá, nadie mira el mar.»), when the squad is back aboard («La guardia volvió a la lancha: ya miran el mar otra vez.») and when a sighting ended it («Ya vieron gente: la lancha vuelve a mirar el mar.»); with a built raft within the distance they read «La guardia viene a registrar, y desde ahí se ve la balsa. Más lejos, no la mirarían.» instead. The soldiers ashore see, chase and capture by their own rules. Solo: the lone player lights the fire, walks back and launches by the same rule.
+
+#### Scenario: Solo, a fire far from the raft
+- **GIVEN** a 1-player run, offline, on the sandbar at 14:00 in calm weather, its patrol boat on its lap, a fire lit by the player near the shore more than 12 tiles from the raft
+- **WHEN** the boat sees the smoke and lands its squad
+- **THEN** a launch of the raft is not seen, the objective row does not ask to wait for dark, and the player reads that nobody watches the sea
+
+#### Scenario: Solo, a fire by the raft
+- **GIVEN** the same run with the fire within 12 tiles of the raft
+- **WHEN** the squad lands for it
+- **THEN** a launch of the raft is seen as "Launch in view" says
+
+#### Scenario: Solo, spotted
+- **GIVEN** the first run with the squad ashore for the fire
+- **WHEN** a soldier spots the player
+- **THEN** a launch is seen again, and the player reads why
+
+#### Scenario: The squad back aboard
+- **GIVEN** the first run, nobody spotted
+- **WHEN** the dinghy is back aboard the boat
+- **THEN** a launch is seen again, and the player reads that the guard watches the sea
+
+#### Scenario: On a client
+- **GIVEN** a host and a client on the island, and a squad ashore for a fire the client's player lit far from the raft
+- **WHEN** the client's player stands at the raft
+- **THEN** their prompt warns of nothing and their notice row reads that nobody watches the sea
+
+### Requirement: A call waits for the picture
+A call said while the shell's fade covers this peer's picture SHALL start its time when the picture is back, or 3 s after it was said, whichever comes first. A call said with a clear picture is timed as ever. Solo: the same.
+
+#### Scenario: The greeting on the next shore
+- **GIVEN** 1 player landing beside other balseros, with the picture still dark
+- **WHEN** they call out and the picture comes back 2.3 s later
+- **THEN** the call can be read for its whole 3 s
+
+#### Scenario: Asleep
+- **GIVEN** 1 player asleep, with the picture dark
+- **WHEN** a call is said and 7 s go by
+- **THEN** it is gone and waking shows no old call

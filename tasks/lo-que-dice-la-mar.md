@@ -1,3 +1,0 @@
-## 9. Milestone G — Polish
-- [x] `lo-que-dice-la-mar`: about twenty promises of the crossing and the routes are kept (2026-12-23): a paid tow and the raft's motor really shorten the crossing, every call can be obeyed on the vessel it is read on, a crew shares what the Gulf Stream asks for, what is given at sea with a full bag floats beside the deck, the raft's lamp burns out there and shows the rock sooner, and the fogón keeps its pot
-- [ ] Balance after `lo-que-dice-la-mar`: weigh the smugglers' tow (60 % of the crossing), Yoyo's and the motor's (35 %) and Caridad's light on the Gulf Stream route now that they do what they say

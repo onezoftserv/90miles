@@ -338,7 +338,7 @@ The boatman SHALL leave his island when dusk starts, or at once if it is already
 - **THEN** he is still there; one second later he leaves
 
 ### Requirement: Traders
-A standing NPC with a trader file SHALL trade. The file lists his offers (an item and count, or a favour applied as effects to the buyer), each offer's worth and stock, how wary he starts, and his reach. When a player's talk with a trader ends, that player's trade panel SHALL open and list the offers with their price in units of the item the player holds out. Ramón (rope, fishing line), Mirta (island 4) and Tito (island 5, the last reef, since island 6 became the final bar) are the first three; their lines are handwritten in Spanish and English. One offline player trades alone; no rule needs a teammate.
+A standing NPC with a trader file SHALL trade. The file lists his offers (an item and count, or a favour applied as effects to the buyer), each offer's worth and stock, how wary he starts, and his reach. When a player's talk with a trader ends, that player's trade panel SHALL open and list the offers with their price in units of the item the player holds out, and show at its right, in slots like the strip's, that item with the highlighted offer's price and under it what the offer gives. Ramón (rope, fishing line), Mirta (island 4) and Tito (island 5, the last reef, since island 6 became the final bar) are the first three; their lines are handwritten in Spanish and English. One offline player trades alone; no rule needs a teammate.
 
 #### Scenario: Solo, the panel follows the talk
 - **GIVEN** one offline player who has done Ramón's favour and holds coconuts
@@ -538,7 +538,7 @@ The host SHALL walk a companion after the nearest living player on its island al
 - **THEN** Papo stays on the island
 
 ### Requirement: Papo's flask
-A companion MAY carry a flask (Papo 100 units, Dayana and El Chino 60), full when it joins. Papo's thirst SHALL drain at the players' base rate ×1.5, the others' at the base rate. At or under thirst 60 a companion takes a 20-unit swig from its flask, at 0 thirst it loses health, and at 0 health it dies and lies where it fell. A player holding something its flask takes (rain, still or well water, a coconut, suero; rum only for Papo) SHALL get a prompt to fill it, and the hold pours one unit in, never past the flask's size. A flask MAY carry a full and a dry aura: while Papo's flask holds a drink he keeps players near him company, and while it is dry he sinks the Ánimo of every player within 6 tiles by 0.1 a second. A flask with no aura of its own SHALL leave the companion's own aura on (Dayana's and El Chino's company), and a fear aura SHALL still come first. A dry flask SHALL make the badge say "El pomo vacío" unless thirst is at or under its line.
+A companion MAY carry a flask (Papo 100 units, Dayana and El Chino 60), full when it joins. Papo's thirst SHALL drain at the players' base rate ×1.5, the others' at the base rate. At or under thirst 60 a companion takes a 20-unit swig from its flask, at 0 thirst it loses health, and at 0 health it dies and lies where it fell. A player holding something its flask takes (every fresh water: rain, still or well water, boiled water and the water pouch, these two for as much as a cup of rain; a coconut, suero; rum only for Papo) SHALL get a prompt to fill it, and the hold pours one unit in, never past the flask's size. A flask MAY carry a full and a dry aura: while Papo's flask holds a drink he keeps players near him company, and while it is dry he sinks the Ánimo of every player within 6 tiles by 0.1 a second. A flask with no aura of its own SHALL leave the companion's own aura on (Dayana's and El Chino's company), and a fear aura SHALL still come first. A dry flask SHALL make the badge say "El pomo vacío" unless thirst is at or under its line.
 
 #### Scenario: A dry flask
 - **GIVEN** one offline player beside Papo, whose flask is empty
@@ -564,6 +564,11 @@ A companion MAY carry a flask (Papo 100 units, Dayana and El Chino 60), full whe
 - **GIVEN** one offline player holding a coconut beside Dayana, whose flask is full
 - **WHEN** they hold interact on her
 - **THEN** the prompt does not offer water, the coconut stays in hand and she says her flask is full
+
+#### Scenario: Solo, boiled water
+- **GIVEN** one offline player holding a cup of boiled water, or a water pouch, beside El Chino with a dry flask
+- **WHEN** they hold interact on him
+- **THEN** the prompt read "Darle agua a El Chino", it is gone and his flask has 50 units
 
 ### Requirement: Papo's skill
 A raft built, fitted or mended by a player within 4 tiles of a living Papo SHALL take half its time, on the host and in every peer's progress ring. The wreck's bailing hold SHALL also take half its time while he stands within 4 tiles of the launch.
@@ -628,12 +633,12 @@ A companion's active statuses SHALL be synced from the host to every peer. While
 - **THEN** she stays, and with no other player on the island she is left behind
 
 ### Requirement: Dayana heals the resting party
-A player resting (siesta or night sleep) within 6 tiles of a living Dayana SHALL gain health at her HEAL_PER_NIGHT (30) divided by the full night's length per second of rest, so a full night beside her gives 30. A player resting out of her reach SHALL gain nothing from her. Every peer SHALL read her reach from the synced body.
+A player resting (siesta or night sleep) within 6 tiles of a living Dayana SHALL gain health at her HEAL_PER_NIGHT (30) divided by the full night's length per second of rest, so a full night beside her gives 30, on top of what the rest itself gives back and at no cost in food (survival-meters "Food turns into health"). A player resting out of her reach SHALL gain nothing from her. Every peer SHALL read her reach from the synced body.
 
 #### Scenario: A night beside her
 - **GIVEN** one offline player asleep by a fire with Dayana a tile away
 - **WHEN** ten seconds of the night pass
-- **THEN** they have gained a fifteenth of 30 health per ten seconds of a 150-second night
+- **THEN** they have gained a fifteenth of 30 health from her, besides the rest's own
 
 ### Requirement: El Chino on the coast cay
 El Chino SHALL stand on island 2, the coast cay, when the companion lot picks him (chance 0.6), on the nearest scrub cell a player can walk to from the landing, at most once a run. A spawn rule MAY name terrains to stand on, and then the NPC SHALL stand only on a cell of those terrains. The first talk SHALL play his greeting and joining lines which end with the question of taking him along ("Taking a companion along"), and on a yes he SHALL join the party. His lines, spawn rule, skill, fear and ending roles SHALL be data (`resources/npcs/el_chino.tres`, `dialogue/el_chino_*.tres`).
@@ -713,7 +718,7 @@ At 0 hunger a companion SHALL lose its block's `starved_health_per_s` (0.1) each
 - **THEN** its health is 49
 
 ### Requirement: Feeding a companion
-A player holding food at a living companion's talk point SHALL get the prompt "Darle de comer a <name>" ("Feed <name>"), unless a cure or its pill is in hand; what its flask takes (a coconut) is drink, never food. The hold SHALL, on the host, take one unit from the held slot and raise the companion's hunger by the hunger it gives a player, capped at 100; the companion says a `fed` line and nothing else of the food applies to it. Solo: a lone player feeds from their own bag.
+A player holding food at a living companion's talk point SHALL get the prompt "Darle de comer a <name>" ("Feed <name>"), unless a cure or its pill is in hand; what its flask takes (a coconut) is drink, never food. Food from a can is handed over by a player who carries what opens it (crafting-inventory "What opens a can"); without it there is no such prompt, the row over the companion says what is missing and nobody turns the can down. The hold SHALL, on the host, take one unit from the held slot and raise the companion's hunger by the hunger it gives a player, capped at 100; the companion says a `fed` line and nothing else of the food applies to it. What the food leaves (the empty can, the conch's shell) is the player's. Solo: a lone player feeds from their own bag.
 
 #### Scenario: A cooked fish for Papo
 - **GIVEN** one offline player holding a cooked fish beside Papo at hunger 20
@@ -730,8 +735,13 @@ A player holding food at a living companion's talk point SHALL get the prompt "D
 - **WHEN** one offline player holds a coconut out to him
 - **THEN** the coconut stays in the bag, his hunger stays 20 and he says his flask is full
 
+#### Scenario: Solo, a can for El Chino
+- **GIVEN** one offline player holding a can of meat beside El Chino at hunger 20
+- **WHEN** they carry no opener and look, and then carry a knife and hold interact on him
+- **THEN** first the prompt is the talk's, with "Te falta con qué abrir la lata."; then the can is gone, his hunger is 50, he says a fed line, the knife wore by one use and the empty can is the player's
+
 ### Requirement: What a companion will not eat
-A companion SHALL take nothing and say a line when it is fed: at or over its block's `fed_full_at` (90) hunger, a `food_full` line; food that is spoiled (podrido), an unknown plant the party has not named, or food whose use can poison or hurt (an `APPLY_STATUS` effect, or a `METER_ADD` that lowers health: raw fish, raw crab), a `food_refused` line. Solo: the same.
+A companion SHALL take nothing and say a line when it is fed: at or over its block's `fed_full_at` (90) hunger, a `food_full` line; food that is spoiled (podrido), an unknown plant the party has not named, or food whose use can poison or hurt (an `APPLY_STATUS` effect, or a `METER_ADD` that lowers health: raw fish, raw crab; never what comes out of a can), a `food_refused` line. A refusal SHALL be true of what was held out: a `food_refused` line speaks of raw, rotten or unknown food only, never of food that is just turning, which they eat; and good food of the sea turned down for the red tide gets the `food_red_tide` line each of them has. Solo: the same.
 
 #### Scenario: Full
 - **GIVEN** Dayana at hunger 95
@@ -747,6 +757,11 @@ A companion SHALL take nothing and say a line when it is fed: at or over its blo
 - **GIVEN** a hungry companion and a player holding a noni the party has not named
 - **WHEN** they hold it out
 - **THEN** it stays in the bag and the companion turns it down
+
+#### Scenario: Solo, the red tide
+- **GIVEN** one offline player on an island with the red tide, holding a fresh roasted fish out to El Chino
+- **WHEN** he turns it down
+- **THEN** he speaks of the red tide, and says nothing of raw or rotten
 
 ### Requirement: A hungry companion says so
 At hunger at or under the badge tuning's `hunger_need_at` (30), a companion's need SHALL be food ("Tiene hambre"), and the host SHALL have it call out one of its `hungry` lines over its head, on every peer, once each time its hunger falls through that line; a talk while it is hungry plays its `hungry` lines. Each of the ten companions SHALL have its own `hungry` (4 lines or more), `fed` (5), `food_full` (2) and `food_refused` (2) lines in Spanish and English, which take turns; a companion with a flask SHALL have 3 or more `flask_filled` lines and 2 or more `flask_empty`. A `fed` or `flask_filled` line SHALL NOT say that the belly or the flask is full, and each `food_refused` line SHALL let the player guess all three reasons: raw, spoiled or unknown. Solo: the same.
@@ -804,6 +819,11 @@ A companion whose follow mode is FIRST_FEEDER SHALL walk after the player who fe
 - **GIVEN** Yunior ashore, the player who fed him at sea on a crossing and a teammate still on the island
 - **WHEN** the teammate walks away from him
 - **THEN** he walks after the teammate
+
+#### Scenario: The party's run is gone on with
+- **GIVEN** a co-op run in which Papo fed Yunior first, left for later by its host
+- **WHEN** the host goes on with it and Papo comes back
+- **THEN** Yunior walks after Papo, not the host
 
 ### Requirement: Yunior's needs
 Yunior SHALL eat half rations (hunger at the players' rate ×0.5) and start at hunger 15, with 60 health and a flask of 40. He SHALL take no seat on any vessel, so he rides any vessel the riders fit on, a full turtle included. A swimmers' route longer than 12 tiles SHALL leave him behind, and he says so as it leaves. Left behind, every living player SHALL lose 20 morale.
@@ -1207,7 +1227,7 @@ While Doctor Alfredo is with the party, the talk that gives the letter SHALL add
 - **THEN** no choice opens and neither flag is set
 
 ### Requirement: Choices in a talk
-A dialogue state MAY end with one to three choices, each with words in Spanish and English, conditions, effects and the state whose lines follow. When a talk with a standing NPC runs to its last line on the peer of the player who talked, and the state that holds that line has choices whose conditions hold for that player, a choice panel SHALL open on that player's HUD at the NPC: the NPC's name, one row per choice, and the keys. Up and down move the highlight, interact asks the host for the highlighted choice, pause closes the panel and picks nothing; it also closes as the trade panel does (out of reach, downed, the HUD taken). The host SHALL accept the ask only from a player who can act, has met the NPC, stands within 3 tiles of it, and whose last talk with that NPC ended on that line, for a choice of that line's state whose conditions hold for them; then it applies the choice's effects to that player and the NPC says the choice's next lines to them alone, and that offer is spent (the last of those lines is what a later choice may answer). Any other ask changes nothing. An NPC that trades keeps its trade panel after a talk and opens no choices. Solo: the ask is a local call and the one player picks. Co-op: only the player who talked picks; run flags the choice sets reach every peer.
+A dialogue state MAY end with one to three choices, each with words in Spanish and English, conditions, effects and the state whose lines follow. When a talk with a standing NPC runs to its last line on the peer of the player who talked, and the state that holds that line has choices whose conditions hold for that player, a choice panel SHALL open on that player's HUD at the NPC: the NPC's portrait and name, one row per choice, and the keys, in a window as wide as its words centred where the talk's card stood. Up and down move the highlight, interact asks the host for the highlighted choice, pause closes the panel and picks nothing; it also closes as the trade panel does (out of reach, downed, the HUD taken). The host SHALL accept the ask only from a player who can act, has met the NPC, stands within 3 tiles of it, and whose last talk with that NPC ended on that line, for a choice of that line's state whose conditions hold for them; then it applies the choice's effects to that player and the NPC says the choice's next lines to them alone, and that offer is spent (the last of those lines is what a later choice may answer). Any other ask changes nothing. An NPC that trades keeps its trade panel after a talk and opens no choices. Solo: the ask is a local call and the one player picks. Co-op: only the player who talked picks; run flags the choice sets reach every peer.
 
 #### Scenario: Solo, a pick
 - **GIVEN** one offline player whose talk ended on a line whose state has two choices that hold for them
@@ -1565,6 +1585,11 @@ When a companion that cannot swim, or must be carried, lands from a crossing who
 - **WHEN** the next island loads
 - **THEN** she is dead, and her ending role is the one for a lost companion
 
+#### Scenario: Somebody left on an earlier island
+- **GIVEN** a lone player, Marisol left behind after an earlier crossing, and Dayana, who must be carried, on a raft that broke with one inner tube left over
+- **WHEN** the next island loads
+- **THEN** Dayana takes the tube and lands beside the player
+
 ### Requirement: The captain softens toward Marisol
 A whole-party capture scene SHALL open, once a run, with the captain softening when Marisol travels with the party (`companion_marisol_alive`): he sees she is pregnant, she speaks, and he releases the party at the next island with nothing taken, writing in formal Spanish that the boat was empty. It SHALL set `captura_previa` and `captura_marisol`, and a later capture SHALL play as before.
 
@@ -1747,7 +1772,7 @@ No companion SHALL board a board route: a board carries only the player who rigg
 - **THEN** Tomás calls out his board refusal and is left behind
 
 ### Requirement: A skipper talks at his moored boat
-An NPC standing beside the carrier of a route he carries on that island SHALL talk from states named after the route: `<route>_greet` on a player's first talk with him there, `<route>_ready` while the talker meets the route's requirements, `<route>_chat` otherwise. Who met him at the boat SHALL be kept apart from his ordinary talk. When his boat sails he SHALL leave the island with it, on every peer. Solo alternative: none needed.
+An NPC standing beside the carrier of a route he carries on that island SHALL talk from states named after the route: `<route>_greet` on a player's first talk with him there, `<route>_ready` while the talker meets the route's requirements, `<route>_chat` otherwise. Who met him at the boat SHALL be kept apart from his ordinary talk, and SHALL count as having met him, on that island, for his trade and for the choices his lines offer. When his boat sails he SHALL leave the island with it, on every peer. Solo alternative: none needed.
 
 #### Scenario: Ramón at the cove, then on the reef
 - **GIVEN** exactly one offline player who talked to Ramón at his boat in the cove and then rode it
@@ -1759,6 +1784,11 @@ An NPC standing beside the carrier of a route he carries on that island SHALL ta
 - **WHEN** they talk to him again carrying three nails
 - **THEN** he says his ready line instead of his chat: by day to wait for the dark, at night to climb aboard
 
+#### Scenario: Solo buys his rope at the cove
+- **GIVEN** exactly one offline player who has only talked to Ramón by his boat and holds what the rope costs
+- **WHEN** they pick the rope in his trade panel
+- **THEN** the rope is theirs and he answers with his `trade_ok` line
+
 ### Requirement: An NPC rule may name a handmade island
 An NPC's spawn rule SHALL be able to name handmade islands (`layout_ids`) beside chains (`chain_ids`); the rule holds on an island either list names, and on any island when both are empty. The content check SHALL refuse a name that is not an island.
 
@@ -1768,7 +1798,7 @@ An NPC's spawn rule SHALL be able to name handmade islands (`layout_ids`) beside
 - **THEN** the rule holds there, and on no reef and no other island
 
 ### Requirement: Clean variants of swearing lines
-Every shipped dialogue line and found text whose Spanish or English holds a swear word SHALL carry a hand-written clean variant in the same language that holds none. No other shipped text field (descriptions, tuning lines, signs) SHALL hold a swear word. A line with no clean variant shows its normal text in both settings.
+Every shipped dialogue line and found text whose Spanish or English holds a swear word SHALL carry a hand-written clean variant in the same language that holds none. No other shipped text field (descriptions, tuning lines, signs) SHALL hold a swear word, the milder "cagá" and "hell" included. A line with no clean variant shows its normal text in both settings.
 
 #### Scenario: A swearing line ships with its clean form
 - **GIVEN** the shipped content
@@ -1779,6 +1809,11 @@ Every shipped dialogue line and found text whose Spanish or English holds a swea
 - **GIVEN** the shipped content
 - **WHEN** every field with no clean variant is scanned
 - **THEN** none holds a swear word
+
+#### Scenario: Alone with the setting on
+- **GIVEN** exactly 1 player, offline, with "Sin malas palabras" ticked
+- **WHEN** they drown and the summary shows any of the drowning lines
+- **THEN** the line holds no swear word
 
 ### Requirement: Ramón on the rocky key
 When island 3 of a run is the rocky key (`rock_colony`) instead of the first reef, Ramón SHALL stand on it as he does on the first reef: on the free dry cell beside the flotsam line (`flotsam_line`) that a player can walk to from the landing, and on no other rocky key island number. *Las nasas* SHALL work there exactly as on the first reef, with his four `nasa_de_ramon` laid in the shallows beside deep water, the reef flat or coral within 14 tiles of him, 4 apart, and a moray 2 tiles from each of the first two, all only once the favour is asked; when too few such cells fit, the traps SHALL still go down, first without the water beside them and then without the spacing. His first reef and his mangrove key keep their own placement and traps. A rocky key at island 4 and a mangrove key at island 4 have no Ramón. Solo: one player mends his trap, hauls the four and rides La Esperanza II from the rocky key.
@@ -2053,7 +2088,7 @@ On islands 2 to 5, never the last, at most once a run and on 20% of them by the 
 - **THEN** the three call out their lines in turn
 
 ### Requirement: Starting their motor
-Their favour SHALL be paid by a player talking to them again with a Mecánico or Papo in the party, or with four nails, which are taken only when there is neither. As they ask for it, the nails the island and the party are short of four SHALL be laid on dry ground within 12 tiles of them (`only_short`, "What a favour lays"), and their ask SHALL say that nails turn up about there. It SHALL give that player the two tubes and 10 Ánimo, mend their raft, end the argument and put them in the credits of every ending with an arrival.
+Their favour SHALL be paid by a player talking to them again with a Mecánico or Papo in the party, or with four nails, which are taken only when there is neither. The Mecánico MAY be any player of the party on their feet, not only the one who talks; one who is down or dead does not count. As they ask for it, the nails the island and the party are short of four SHALL be laid on dry ground within 12 tiles of them (`only_short`, "What a favour lays"), and their ask SHALL say that nails turn up about there. It SHALL give that player the two tubes and 10 Ánimo, mend their raft, end the argument and put them in the credits of every ending with an arrival.
 
 #### Scenario: A lone player with four nails
 - **GIVEN** one offline player who is no Mecánico and carries four nails
@@ -2074,6 +2109,11 @@ Their favour SHALL be paid by a player talking to them again with a Mecánico or
 - **GIVEN** one offline Mecánico on an island with no nails
 - **WHEN** the crew ask
 - **THEN** no nail is laid
+
+#### Scenario: A Mecánico beside the one who talks
+- **GIVEN** a party of two on that island, the host with four nails and no trade of motors, the client a Mecánico
+- **WHEN** the host talks to them again
+- **THEN** the motor starts and the host keeps the four nails
 
 ### Requirement: Robbing the other raft
 Their tubes SHALL be robbed as any balseros' pile: a 2 s hold gives both, every living player on the island loses 20 Ánimo, and their favour closes. It SHALL NOT turn the other balseros' camp against the party.
@@ -2571,3 +2611,124 @@ A companion's call whose lines take turns SHALL pick its line by the same rule. 
 - **GIVEN** a lone player who puts to sea after the informer saw them, on their first run
 - **WHEN** he shouts his warnings at an empty beach
 - **THEN** the next run's informer still warns them in the plain words
+
+### Requirement: Who lives in a house stands before it
+When the host chooses the cell of a standing NPC, and when a role chooses a free cell for a box, a sign or a pick-up, the ground an island's building hides SHALL count as taken: the four rows behind each roof's back row and a cell past each of its sides. So a person placed at a house stands on its porch or beside it, where they can be seen and talked to. The cells are read from the island's layout alone, the same on every ask. Solo: the same rule with exactly 1 player.
+
+#### Scenario: Caridad at home
+- **GIVEN** one offline player on the lighthouse key
+- **WHEN** the host stands Caridad at the keeper's house
+- **THEN** she stands within 2 tiles of the house's cell and not behind its wall
+
+#### Scenario: An island with no roof
+- **GIVEN** a reef cay with no roofed cell
+- **WHEN** the host stands somebody on it
+- **THEN** they stand where they always did
+
+### Requirement: Nobody follows the party to another island
+
+An NPC placed on an island SHALL stand on that island only, known by its number and its layout together: the secret cay, which keeps the number of the island it was reached from, SHALL NOT stand that island's NPCs. This holds on every peer, for a player who joins later and for a run gone on with, and the same with one player offline.
+
+#### Scenario: A lone player reaches the cay
+- **GIVEN** one player offline on an island with NPCs
+- **WHEN** they leave it for the secret cay
+- **THEN** none of those NPCs stands on the cay
+
+#### Scenario: A player joins on the cay
+- **GIVEN** a host and a client on the secret cay
+- **WHEN** another player joins
+- **THEN** none of the three sees an NPC of the island left
+
+### Requirement: A favour that would give nothing
+
+The host SHALL refuse a favour whose only effect is to teach or lend a recipe the buyer already knows for good, before anything is taken and without using up its stock; the trader says so and the buyer's panel dims the row. The same with one player offline.
+
+#### Scenario: The lashing is already known
+- **GIVEN** a player, alone or with a team, who has learned `raft_amarre`
+- **WHEN** they ask Tito for "Te tiro un cabo"
+- **THEN** nothing leaves their hand, the one in stock is not sold, and Tito says they know it already
+
+#### Scenario: The lashing is not known
+- **GIVEN** a player who does not know `raft_amarre`
+- **WHEN** they pay for "Te tiro un cabo"
+- **THEN** they are lent it as before
+
+### Requirement: A wary trader is told in words right for one and for many
+The trade panel's line for a wary trader SHALL read right for one person and for a group ("Ramón: poca confianza, to' más caro", "Los balseros: poca confianza, to' más caro"; "Ramón: wary, costs more") and fit its row at both sizes of letters. Solo the same.
+
+#### Scenario: Solo, a group that trades
+- **GIVEN** exactly one player trading with a wary raft of balseros
+- **WHEN** the panel shows
+- **THEN** its second row reads "Los balseros: poca confianza, to' más caro"
+
+### Requirement: A trader's answer ends before the pictures
+The trader's answer in the trade panel SHALL wrap before the slots at the panel's right, in at most two rows, for every trader's every answer in Spanish and English and at both sizes of letters. Solo the same.
+
+#### Scenario: Solo, refused
+- **GIVEN** exactly one player who offers too little
+- **WHEN** the trader answers
+- **THEN** the whole answer is read and no word lies under the pictures
+
+### Requirement: What a companion gives
+Every companion SHALL give the party something a player can feel, held as data in its companion block, and the same with exactly one player:
+
+- **Papo** aboard SHALL plug the shared deck's oldest open leak 4 s after it opens, with nobody pressing (each later one 4 s after he is done with the last), and the landing's wear on the raft SHALL be ×0.6 (crossing "Lashing wear on arrival"). He still builds and mends twice as fast.
+- **Dayana** SHALL give 0.1 health a second to a living player who is up within her 6 tiles, and **Doctor Alfredo** 0.2; the best one near counts, on top of what the player mends by themself and at no cost in food. A resting player gains the night's rest instead, never both. They still heal the night's rest.
+- **Ramón** SHALL bring a pescado salao or a coconut, **Yusnavy** a coconut, **Marisol** two, and **Yunior** a driftwood, a coconut, nails, a rag, a coconut or a rope, in turns ("What a companion brings").
+- **El Chino**'s patrols that take longer to spot a player, **Tania**'s forecast of the boat and her second found page, **Yusnavy**'s stones and rope, **Tomás**'s routes and **Alfredo**'s plants SHALL stay as they are.
+
+#### Scenario: Solo, Papo and the leak
+- **GIVEN** one offline player on a raft with Papo aboard
+- **WHEN** debris opens a leak and nobody touches it for 5 s
+- **THEN** the leak is plugged
+
+#### Scenario: Solo, a leak without him
+- **GIVEN** the same crossing with Papo left ashore
+- **WHEN** nobody touches the leak for 5 s
+- **THEN** it is still open
+
+#### Scenario: Solo, up beside the nurse
+- **GIVEN** one offline player at 50 health, up, hungry, a tile from Dayana
+- **WHEN** 20 s pass
+- **THEN** they have gained 2 from her, and twenty tiles from her they would have gained nothing from her
+
+### Requirement: What a companion brings
+A companion whose block names things it brings SHALL, on the host, toss one of them (as many as its block says, one unless it does) to the nearest living player standing on dry ground within 4 tiles, 45 s after it stands on an island with its badge asking for nothing, or for nothing but a refill of a dry flask, and another each 180 s after that (Marisol 300 s), six an island at the most. The time SHALL not run while it asks for anything else (thirst, hunger, a cure, its health). Every peer SHALL see the thing fly from the companion to the player's feet, where it is a pick-up like any other. The run's claims SHALL remember each one by the island's number and its turn, so an island begun again or a run gone on with gives none of them a second time. The things SHALL come in the block's order, beginning at the island's number. With exactly one player offline it works the same.
+
+#### Scenario: Solo, one as an island begins and another on a long stay
+- **GIVEN** one offline player with Yusnavy beside them, his flask full
+- **WHEN** 45 s pass, and then 180 s more with him looked after
+- **THEN** one coconut flies to the player's feet, then another, and never more than six on that island
+
+#### Scenario: Solo, first things first
+- **GIVEN** one offline player with a thirsty Yusnavy, his flask dry
+- **WHEN** 50 s pass
+- **THEN** he brings nothing, and once he has been given a drink he does
+
+### Requirement: Taking one along does not cost the run
+The run bot SHALL be able to travel with companions (`--companions=<id>[:<island>],...`), handing them drinks, food and cures out of its own bag as their badges ask, through the same path a player's hold takes. Over the same seeds, the careful player alone with any one companion from the first island SHALL win within 10 points of the same player with nobody.
+
+#### Scenario: Papo along
+- **GIVEN** the careful player alone (`--policies=attentive --sight=11 --party=1`) on seeds 1 to 40
+- **WHEN** the table is run with nobody and with `--companions=papo`
+- **THEN** the two win rates are within 10 points
+
+### Requirement: A joke has one owner
+A line that a person says SHALL be theirs: two people SHALL NOT end a line on the same four words, in Spanish or in English, unless the words are everyday ones (an order, a request, a year, a place) or belong to two crews of one trade; each exception is listed with its reason. A person MAY come back to a joke of their own.
+
+What a line says SHALL be true under the conditions it is said: nobody SHALL offer shade at a place that has none, and what a second capture in the same run says of the first SHALL NOT put days or weeks between them. A word a person uses to address others SHALL keep to that person's voice as `docs/CHARACTERS.md` gives it. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, two people end on the same words
+- **GIVEN** every line a lone player can hear in every talk
+- **WHEN** a new line of one person ends on the same four words as a line of another
+- **THEN** the check names both, unless the words are listed with a reason
+
+#### Scenario: Solo, caught twice in one run
+- **GIVEN** a lone player caught for the second time in the same run
+- **WHEN** Rodríguez opens the scene, in any of its ways
+- **THEN** he speaks of the first capture as something of today
+
+#### Scenario: Solo, the lady of the cay in the heat
+- **GIVEN** a lone player who talks with the lady of the cay beside her palm, on a day of heat
+- **WHEN** she says what to do about the sun
+- **THEN** every way sends them under a roof, and none to the shade beside her
