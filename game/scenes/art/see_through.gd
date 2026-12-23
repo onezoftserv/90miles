@@ -10,10 +10,8 @@ extends Node
 
 const SHADER: Shader = preload("res://scenes/art/see_through.gdshader")
 const NODE: StringName = &"SeeThrough"
-## los-trastos-del-monte: the group of what lies in plain sight and is used where it lies: a sign, a chest,
-## a box of dominoes, a heavy find. Each joins it by this name alone and nothing here names their classes:
-## a tall picture stands in half the scenes, and a ring of loads can leave one of them empty.
-const PLAIN_SIGHT: StringName = &"in_plain_sight"
+## los-trastos-del-monte: what lies in plain sight and is used where it lies; the trees open for it too.
+const PLAIN_SIGHT: StringName = GrowthView.PLAIN_SIGHT
 ## A picture lower than this hides no more than a head: it needs none.
 const TALL_PX: float = 40.0
 ## los-trastos-del-monte: one lower than that, but not than this, still hides what lies on the ground.
