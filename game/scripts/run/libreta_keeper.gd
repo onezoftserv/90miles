@@ -253,11 +253,11 @@ func party_landed() -> bool:
 
 ## tu-parte-del-viaje: a guest's part of the run goes in their profile, so it is theirs if they come back into
 ## it: as each island is reached, and when they leave the run or lose it. Nothing for solo, the host, a lobby
-## or a run already closed.
+## or a run already closed. se-acabo-pa-todos: a run its host gave up leaves none.
 func put_aside() -> void:
 	if not _guest or not _taken_up or _closed or perfil == null:
 		return
-	perfil.guest_run = GuestBook.take(travel)
+	perfil.guest_run = GuestBook.take(travel) if not session.called_off else {}
 	give_up()
 
 
@@ -323,8 +323,9 @@ func close_run(summary: RunSummary) -> void:
 		if perfil.keep_win():
 			summary.prizes.append_array(_opened_backgrounds())
 	var kept: Libreta = book()
-	# lo-prometido-es-deuda: whoever did not come out of it reads first what they left promised.
-	if _local_dead() and not summary.cut:
+	# lo-prometido-es-deuda: whoever did not come out of it reads first what they left promised. a-las-claras: so does
+	# everybody in a run that was given up; any other run cut short may still go on.
+	if (not summary.goes_on()) if summary.cut else _local_dead():
 		var owed: Dictionary = kept.promise_owed(locale)
 		if not owed.is_empty():
 			summary.libreta.append(owed)
@@ -339,7 +340,7 @@ func close_run(summary: RunSummary) -> void:
 		summary.landing.append(_page(kept.landing, locale))
 		var answer := kept.promise_kept()
 		if answer != null:
-			summary.landing.append({"header": "", "text": DeathLines.text(answer, locale)})
+			summary.landing.append({"header": Libreta.KEPT_EN if locale.begins_with("en") else Libreta.KEPT_ES, "text": DeathLines.text(answer, locale)})
 	# la-misma-piedra, ese-ya-me-lo-se: what the summary says is remembered with the libreta's lines.
 	var before: Dictionary = perfil.run_log[0] if not perfil.run_log.is_empty() else {}
 	var ended_before: String = before.get("end", "")

@@ -181,7 +181,8 @@ func _under_a_sign(words: Rect2) -> bool:
 		var drawn := Rect2(from, (prompt.to_hud.call(words.end) as Vector2) - from)
 		if prompt.is_visible_in_tree() and prompt.modulate.a > 0.0 and prompt.prompt_rect().grow(-TOUCH_PX).intersects(drawn):
 			return true
-		for plate: Rect2 in prompt.plates.call():
+		# una-vuelta-mas: nor is half a name left out at the side of the clock or of the meters.
+		for plate: Rect2 in prompt.plates.call() + prompt.avoid.call():
 			if plate.grow(-TOUCH_PX).intersects(drawn):
 				return true
 	return false

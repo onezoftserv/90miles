@@ -40,7 +40,12 @@ signal raft_changed
 
 const HOST_LEFT_NOTE: String = "Quien hospeda cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
-const CUT_NOTE: String = "Si fue tu línea, entra ya. Si se le cerró el juego a quien hospeda, entra cuando lo abra y sigues con lo tuyo."
+const CUT_NOTE: String = "Si fue tu conexión, entra ya. Si se le cerró el juego a quien hospeda, cuando lo abra empiezas en la orilla."
+## a-las-claras: the same when the host left it for later.
+const SAVED_NOTE: String = "Cuando quien hospeda reabra el viaje, empiezas en la orilla, y lo que hiciste en la última isla no vuelve."
+## The same for whoever had died (el-que-vuelve).
+const SAVED_NOTE_DEAD: String = "Cuando quien hospeda reabra el viaje, puedes entrar a mirar."
+const CUT_NOTE_DEAD: String = "Si el viaje sigue, puedes entrar a mirar."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 ## irse-tambien-cuenta: the same for the last one alive, whose place is kept for as long as their body waits.
 const LEFT_LAST_NOTE: String = "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
@@ -48,6 +53,9 @@ const CUT_HEADING: String = "Se cayó la conexión"
 ## irse-tambien-cuenta: the headings of a run its player left on their feet, and of one given up.
 const LEFT_HEADING: String = "Hasta aquí por hoy"
 const GIVEN_UP_HEADING: String = "Aquí lo dejaste"
+## se-acabo-pa-todos: the heading and the note of a run whose host gave it up.
+const CALLED_OFF_HEADING: String = "Hasta aquí llegó el viaje"
+const CALLED_OFF_NOTE: String = "Quien hospeda lo dio por terminado. Lo que ganaste es tuyo."
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando a quien hospeda…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
@@ -105,6 +113,8 @@ const POINTS_LEFT: String = "Puntos: te quedan %d."
 const POINTS_SPEND: String = "Gástalos en Recuerdos."
 const POINTS_SAVE: String = "Ve juntando: en Recuerdos lo más barato vale %d."
 const POINTS_RAFT_NAME: String = "Te alcanza pa' ponerle a la balsa «%s», en Recuerdos."
+## a-las-claras: the names stay in Spanish, so English says what they mean, as the raft's own page does.
+const POINTS_RAFT_NAME_GLOSS: String = "Te alcanza pa' ponerle a la balsa «%s» (%s), en Recuerdos."
 const POINTS_RAFT: String = "Ya compraste todo lo que ayuda. Ve juntando: los puntos también sirven pa' ponerle nombre a la balsa, en Recuerdos."
 ## guardado-entero: the profile could not be written.
 const UNSAVED: String = "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
@@ -122,6 +132,9 @@ var inset_cap_px: float = INSET_CAP_PX
 ## siempre-a-la-vista: the most a row of the goal takes; a phone's stands beside the foot's buttons and has less.
 const GOAL_PX: float = 520.0
 var goal_px: float = GOAL_PX
+## a-las-claras: how many rows it may have, here and on a phone.
+const GOAL_ROWS: int = 2
+const GOAL_ROWS_PHONE: int = 3
 ## en-que-paro: what is left between the window and the screen's edge, above and below.
 const EDGE_PX: float = 6.0
 const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
@@ -509,7 +522,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 		if not is_own(entry, local_peer):
 			_show_entry(entry, tipped, false)
 	_show_libreta(shown)
-	_show_goal(shown.closest)
+	_show_goal(shown.closest, shown.closest_full)
 	_show_doors()
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
@@ -597,7 +610,10 @@ func show_all_prizes() -> void:
 
 
 # siempre-a-la-vista: what is closest to win, on its own plate, as wide as its words; no plate with nothing to say.
-func _show_goal(words: String) -> void:
+# a-las-claras: `full` in its place when that fits too.
+func _show_goal(brief: String, full: String = "") -> void:
+	var fits: bool = not full.is_empty() and HudStyle.rows_in(goal, full, goal_px) <= (GOAL_ROWS if goal_px >= GOAL_PX else GOAL_ROWS_PHONE)
+	var words: String = full if fits else brief
 	goal.text = words
 	# A Label counts the space after a row's last word too. A phone's letters are the large ones.
 	var font: Font = goal.get_theme_font(&"font")
@@ -703,7 +719,7 @@ static func experiencia_text(shown: RunSummary, died: bool = false) -> String:
 	if shown.experiencia_after > shown.experiencia_before:
 		text = Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, line]
 	if shown.experiencia_after > 0:
-		text += " " + (Habla.t(EXPERIENCIA_GUEST) if shown.guest else RecuerdosScreen.short_easing_text(shown.experiencia_after))
+		text += " " + (Habla.t(EXPERIENCIA_GUEST) if shown.guest else RecuerdosScreen.short_easing_text(shown.experiencia_after, shown.experiencia_after == shown.experiencia_before))
 	return text
 
 
@@ -833,7 +849,11 @@ static func points_line(shown: RunSummary) -> String:
 		return bank
 	if not shown.points_open_raft:
 		return bank + " " + (Habla.t(POINTS_SAVE) % shown.points_short_of if shown.points_short_of > 0 else Habla.t(POINTS_SPEND))
-	return bank + " " + (Habla.t(POINTS_RAFT_NAME) % shown.points_raft_name if not shown.points_raft_name.is_empty() else Habla.t(POINTS_RAFT))
+	if shown.points_raft_name.is_empty():
+		return bank + " " + Habla.t(POINTS_RAFT)
+	if Habla.locale.begins_with("en") and not shown.points_raft_gloss.is_empty():
+		return bank + " " + Habla.t(POINTS_RAFT_NAME_GLOSS) % [shown.points_raft_name, shown.points_raft_gloss]
+	return bank + " " + Habla.t(POINTS_RAFT_NAME) % shown.points_raft_name
 
 
 # A heading of the list, and a line to the list's edge.
@@ -910,12 +930,15 @@ func _on_ending_finished() -> void:
 ## "Llegaste" when `local_peer`'s entry is alive and left by a route, else "Fin del viaje" (also
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
-	if shown.cut and not _is_dead(shown, local_peer):
+	# Whoever had died may still go in again: what ends a run is not that.
+	if shown.cut and (shown.goes_on() or not _is_dead(shown, local_peer)):
 		match shown.cut_by:
 			RunSummary.CutBy.LEAVING, RunSummary.CutBy.SAVED:
 				return LEFT_HEADING
 			RunSummary.CutBy.GIVING_UP:
 				return GIVEN_UP_HEADING
+			RunSummary.CutBy.CALLED_OFF:
+				return CALLED_OFF_HEADING
 		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:

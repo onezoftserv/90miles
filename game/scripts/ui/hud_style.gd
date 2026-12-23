@@ -140,6 +140,12 @@ static func even(label: Label, width: float) -> void:
 	label.custom_minimum_size.x = snug_px(_words_in(label), room, label.get_theme_font(&"font"), label.get_theme_font_size(&"font_size")) + width - room
 
 
+## a-las-claras: how many rows `text` would take in `label` if it may be `width` wide.
+static func rows_in(label: Label, text: String, width: float) -> int:
+	var edges: float = label.get_theme_stylebox(&"normal").get_minimum_size().x
+	return _row_count(text, width - edges - _space_px(label), label.get_theme_font(&"font"), label.get_theme_font_size(&"font_size"))
+
+
 ## con-ojos-frescos: how much of `width` `text` takes so that no paragraph of it ends in a row shorter than
 ## LAST_ROW_LEAST of the others: all of it, unless a last row holds one short word.
 static func kept_px(text: String, width: float, font: Font = FONT, font_px: int = FONT_PX) -> float:

@@ -47,28 +47,30 @@ func _script_texts() -> PackedStringArray:
 	var texts := PackedStringArray()
 	texts.append_array(PackedStringArray(TitleScreen.DESCRIPTIONS))
 	texts.append_array(PackedStringArray(PauseMenu.ABANDON_LINES.values() + PauseMenu.COUNTED_LINES.values()))
+	texts.append_array(PackedStringArray(RunPrize.SIGHTS_MANY + RunPrize.SIGHTS_MOST))
 	texts.append_array(PackedStringArray([
-		PauseMenu.ABANDON_QUESTION, PauseMenu.ABANDON_ACTION, GameShell.HOST_FAILED,
+		PauseMenu.ABANDON_QUESTION, PauseMenu.ABANDON_ACTION, GameShell.HOST_FAILED, LobbyScreen.MISSING_LINE, LobbyScreen.MISSING_ONE, LobbyScreen.CLOSE_LINE, HostLostScreen.PUT_AWAY_NEXT, HostLostScreen.PUT_AWAY_NEXT_DEAD, HostLostScreen.DEAD_NEXT, HostLostScreen.RETURNS_NEXT,
 		SummaryScreen.LANDED_HEADING, SummaryScreen.LIBRETA_HEADING, SummaryScreen.EXPERIENCIA_HEADING,
 		SummaryScreen.EXPERIENCIA_UP, SummaryScreen.EXPERIENCIA_DOWN, SummaryScreen.EXPERIENCIA_SAME,
-		SummaryScreen.EXPERIENCIA_DOWN_WITHOUT, SummaryScreen.EXPERIENCIA_GUEST, RecuerdosScreen.EASING_SHORT, RecuerdosScreen.LEVEL_OF_HOST, RecuerdosScreen.POINTS_DONE,
+		SummaryScreen.EXPERIENCIA_DOWN_WITHOUT, SummaryScreen.EXPERIENCIA_GUEST, RecuerdosScreen.EASING_SHORT, RecuerdosScreen.EASING_SAME, RecuerdosScreen.LEVEL_OF_HOST, RecuerdosScreen.POINTS_DONE,
 		RecuerdosScreen.COST_SHORT, RecuerdosScreen.COST_SHORT_ONE, RecuerdosScreen.COST_OWNED, RecuerdosScreen.LOG_LANDED_WITHOUT, Recuerdos.FIRST_ENDING,
 		Recuerdos.UNREAD_ENDING, Recuerdos.GOAL_FIRST_ENDING, Recuerdos.GOAL_UNREAD_ENDING, Recuerdos.GOAL_DONE,
 		SummaryScreen.CARRIED, SummaryScreen.POINTS, SummaryScreen.POINTS_UP_FULL, SummaryScreen.POINTS_FULL, SummaryScreen.POINTS_HAVE,
-		SummaryScreen.POINTS_LEFT, SummaryScreen.POINTS_SPEND, SummaryScreen.POINTS_SAVE, SummaryScreen.POINTS_RAFT_NAME, SummaryScreen.POINTS_RAFT,
+		SummaryScreen.POINTS_LEFT, SummaryScreen.POINTS_SPEND, SummaryScreen.POINTS_SAVE, SummaryScreen.POINTS_RAFT_NAME, SummaryScreen.POINTS_RAFT_NAME_GLOSS, SummaryScreen.POINTS_RAFT,
 		RecuerdosScreen.LEVEL_LINE, RecuerdosScreen.LEVEL_STEPS, RecuerdosScreen.POINTS_LINE_FULL, RecuerdosScreen.POINTS_RAFT_FULL, RecuerdosScreen.POINTS_RAFT_SAVE, SummaryScreen.PRIZES_HEADING,
 		RunPrize.ENDING, RunPrize.ENDINGS_READ, RunPrize.OFICIO, RunPrize.OFICIO_WHERE, RunPrize.KEEPSAKE, RunPrize.KEEPSAKE_COMES,
 		RunPrize.KEEPSAKE_WAITS, RunPrize.LOOK, RunPrize.LOOK_WHERE, RunPrize.PLANTS, RunPrize.PLANTS_KEPT, RunPrize.RECIPE,
-		RunPrize.RECIPE_KEPT, RunPrize.SIGHTS, RunPrize.SIGHTS_KEPT, RunPrize.SIGHTS_MANY, RunPrize.SIGHTS_MOST, RunPrize.PEOPLE, RunPrize.PEOPLE_KEPT, RunPrize.PEOPLE_MANY, RunPrize.PEOPLE_MOST, RunPrize.PEOPLE_ALL, RunPrize.SIGHTS_ALL, RunPrize.WAYS,
-		RunPrize.WAYS_KEPT, RunPrize.WAYS_MANY, RunPrize.WAYS_MOST, RunPrize.WAYS_ALL, Recuerdos.UNTRIED_WAY, Recuerdos.GOAL_UNTRIED_WAY, Recuerdos.UNSURE_WAY, Recuerdos.GOAL_UNSURE_WAY, RecuerdosScreen.SEEN_HEADING, LoVistoPage.ISLES_HEADING,
+		RunPrize.RECIPE_KEPT, RunPrize.SIGHTS, RunPrize.SIGHTS_KEPT, RunPrize.PEOPLE, RunPrize.PEOPLE_KEPT, RunPrize.PEOPLE_MANY, RunPrize.PEOPLE_MOST, RunPrize.PEOPLE_ALL, RunPrize.SIGHTS_ALL, RunPrize.WAYS,
+		RunPrize.WAYS_KEPT, RunPrize.WAYS_MANY, RunPrize.WAYS_MOST, RunPrize.WAYS_ALL, Recuerdos.UNTRIED_WAY, Recuerdos.GOAL_UNTRIED_WAY, Recuerdos.UNSURE_WAY, Recuerdos.GOAL_UNSURE_WAY, Recuerdos.UNTRIED_WAY_HINT, Recuerdos.UNSURE_WAY_HINT, RecuerdosScreen.SEEN_HEADING, LoVistoPage.ISLES_HEADING,
 		LoVistoPage.WAYS_HEADING, LoVistoPage.UNSEEN_AT, LoVistoPage.NOTE, LoVistoPage.NOTE_ALL, LoVisto.NOT_SEEN_AT, LoVisto.NOT_SEEN_FORK,
 		LoVisto.OTHER_FACE, LoVisto.WAY_FROM, LoVisto.WAY_FROM_SOMETIMES, LoVisto.WAY_FROM_UNSEEN, LoVisto.OR, LoVisto.ISLE_TIMES, LoVisto.ISLE_ONCE, LoVisto.WAY_TIMES,
 		LoVisto.WAY_ONCE, SummaryScreen.BOAT_NOTE, SummaryScreen.BOAT_TEXT, LobbyScreen.READING_TAG,
 		JourneyStrip.LANDED_WITH_PEOPLE, JourneyStrip.LANDED_SHORTEST, JourneyStrip.LANDED_LONGER, LobbyScreen.PARTY_LANDED_TIMES,
 		RunPrize.LANDED_AS, RunPrize.LANDED_AS_WITHOUT, RunPrize.LANDED_LEFT, RunPrize.LANDED_LEFT_ONE, RunPrize.LANDED_LEFT_NONE,
-		SummaryScreen.CUT_NOTE, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS, HostLostScreen.NEXT_STEP_IN_RUN,
+		SummaryScreen.CUT_NOTE, SummaryScreen.SAVED_NOTE, SummaryScreen.SAVED_NOTE_DEAD, SummaryScreen.CUT_NOTE_DEAD, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS, HostLostScreen.NEXT_STEP_IN_RUN,
 		SummaryScreen.LEFT_HEADING, SummaryScreen.GIVEN_UP_HEADING, RecuerdosKeeper.LEFT_CAUSE, RecuerdosKeeper.SAVED_CAUSE, PauseMenu.ABANDON_LINE_DEAD, PauseMenu.ABANDON_LINE_HELD, PauseMenu.ABANDON_LINE_LAST, PauseMenu.ABANDON_LINE_END,
-		PauseMenu.TAKE_LINE, PauseMenu.SAVE_INSTEAD, SummaryScreen.LEFT_LAST_NOTE, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
+		PauseMenu.TAKE_LINE, PauseMenu.SAVE_INSTEAD, SummaryScreen.LEFT_LAST_NOTE, SummaryScreen.CALLED_OFF_HEADING, SummaryScreen.CALLED_OFF_NOTE, RecuerdosKeeper.CALLED_OFF_CAUSE,
+		HostLostScreen.CALLED_OFF_TITLE, HostLostScreen.CALLED_OFF, HostLostScreen.CALLED_OFF_NEXT, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.NEVER_LANDED, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")

@@ -222,7 +222,7 @@ func test_a_host_who_closes_the_window_leaves_nobody_unpaid() -> void:
 	assert_eq(_perfil(papo).puntos, _per_island(2))
 
 
-# While Papo is reading the question, Yuni closes the game for everybody.
+# While Papo is reading the question, Yuni closes the game for everybody. se-acabo-pa-todos: he is told that it is over.
 func test_a_host_who_gives_the_run_up_is_paid_and_nobody_twice() -> void:
 	await _to_island(2)
 	papo.hud.pause_menu.open()
@@ -232,9 +232,8 @@ func test_a_host_who_gives_the_run_up_is_paid_and_nobody_twice() -> void:
 	menu.ask_abandon()
 	assert_string_starts_with((menu.view as ConfirmBox).line.text, PauseMenu.COUNTED_LINES[PauseMenu.Role.HOST])
 	(menu.view as ConfirmBox).confirm_button.pressed.emit()
-	shells._close.call_deferred(shells.apis[0])
-	await wait_process_frames(2)
-	assert_eq(host.flow, GameShell.Flow.SUMMARY)
+	assert_true(await shells.wait(func() -> bool: return host.flow == GameShell.Flow.SUMMARY, SYNC_S), "once Papo has heard")
+	shells._close(shells.apis[0])
 	var summary := host.screen as SummaryScreen
 	assert_eq(summary.heading.text, SummaryScreen.GIVEN_UP_HEADING)
 	assert_false(summary.restart_button.visible, "the party is gone: only the way home")
@@ -243,12 +242,70 @@ func test_a_host_who_gives_the_run_up_is_paid_and_nobody_twice() -> void:
 	assert_eq(_perfil(host).puntos, _per_island(2))
 	assert_false(_perfil(host).run_log[0].has(Perfil.LOG_CUT))
 	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S), "Papo sees the host go")
+	assert_eq(papo.host_lost_screen.title.text, HostLostScreen.CALLED_OFF_TITLE)
+	assert_eq(papo.host_lost_screen.message.text, HostLostScreen.CALLED_OFF)
+	assert_false(papo.host_lost_screen.return_button.visible, "there is nowhere to go back to")
 	papo._leave_host_lost()
 	assert_eq(papo.flow, GameShell.Flow.SUMMARY)
 	assert_eq(_perfil(papo).runs, 1)
 	assert_eq(_perfil(papo).puntos, _per_island(2))
-	assert_eq((papo.screen as SummaryScreen).heading.text, SummaryScreen.CUT_HEADING)
+	var his := papo.screen as SummaryScreen
+	assert_eq(his.heading.text, SummaryScreen.CALLED_OFF_HEADING)
+	assert_eq(his.note.text, SummaryScreen.CALLED_OFF_NOTE)
+	assert_eq(his.rows(), ["Papo: Llegó hasta aquí", "Yuni: Llegó hasta aquí"] as Array[String], "nobody is still on the way")
+	assert_eq(_perfil(papo).run_log[0]["end"], RecuerdosKeeper.CALLED_OFF_CAUSE)
+	assert_false(_perfil(papo).run_log[0].has(Perfil.LOG_CUT), "and no later end takes its place")
+	assert_true(_perfil(papo).guest_run.is_empty(), "his title does not speak of it")
 	assert_false(host.go_on_group(), "and nobody opens it again")
+
+
+# On the first island there is nothing to count, and still nothing to wait for.
+func test_a_run_called_off_on_the_first_island_leaves_nothing_behind() -> void:
+	assert_eq(_perfil(papo).guest_run.get("run"), 7, "his part of it was kept as he went in")
+	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+	host._abandon()
+	assert_true(await shells.wait(func() -> bool: return host.flow == GameShell.Flow.TITLE, SYNC_S))
+	shells._close(shells.apis[0])
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S), "Papo sees the host go")
+	assert_eq(papo.host_lost_screen.title.text, HostLostScreen.CALLED_OFF_TITLE)
+	assert_false(papo.host_lost_screen.return_button.visible)
+	papo._leave_host_lost()
+	await wait_physics_frames(2)
+	assert_eq(papo.flow, GameShell.Flow.TITLE)
+	assert_eq(_perfil(papo).runs, 0)
+	assert_true(_perfil(papo).guest_run.is_empty())
+
+
+# A guest who does not answer: the host waits as long as for a run left for later, and goes.
+func test_a_host_does_not_wait_for_ever_to_be_heard() -> void:
+	await _to_island(2)
+	var now: Array[float] = [100.0]
+	host.clock = func() -> float: return now[0]
+	host.session._unaware[shells.peer_id(papo)] = 5
+	host._abandon()
+	await wait_seconds(0.3)
+	assert_eq(host.flow, GameShell.Flow.RUN)
+	now[0] += GameShell.PUT_AWAY_S + 0.1
+	await wait_process_frames(3)
+	assert_eq(host.flow, GameShell.Flow.SUMMARY)
+	shells._close(shells.apis[0])
+
+
+# Two words on their way at once: the last one is what happens, on both screens.
+func test_saving_it_after_all_is_what_counts() -> void:
+	await _to_island(2)
+	host._abandon()
+	assert_eq(host.flow, GameShell.Flow.RUN, "waiting to be heard")
+	host._leave_for_later()
+	assert_true(await shells.wait(func() -> bool: return host.flow != GameShell.Flow.RUN, SYNC_S))
+	assert_eq(host.flow, GameShell.Flow.TITLE)
+	await wait_process_frames(4)
+	assert_eq(host.flow, GameShell.Flow.TITLE, "and it stays")
+	assert_eq(_perfil(host).runs, 0)
+	assert_false(host.group_save().read().is_empty(), "the run is kept")
+	shells._close(shells.apis[0])
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))
+	assert_eq(papo.host_lost_screen.message.text, HostLostScreen.PUT_AWAY)
 
 
 # "Guardar y salir": the host, who is in it whenever it goes on, waits for its end. A guest may miss that evening.
@@ -262,15 +319,19 @@ func test_a_guest_of_a_run_left_for_later_goes_home_paid() -> void:
 	papo._leave_host_lost()
 	var summary := papo.screen as SummaryScreen
 	assert_eq(summary.heading.text, SummaryScreen.LEFT_HEADING)
-	assert_eq(summary.note.text, SummaryScreen.CUT_NOTE)
+	assert_eq(summary.note.text, SummaryScreen.SAVED_NOTE)
 	assert_false(summary.summary.entries.any(func(entry: Dictionary) -> bool: return entry["left"]), "everybody is still on the way")
 	assert_eq(_perfil(host).runs, 0)
 	assert_eq(_perfil(papo).runs, 1)
 	assert_eq(_perfil(papo).puntos, _per_island(2))
 	assert_eq(_perfil(papo).run_log[0]["end"], RecuerdosKeeper.SAVED_CAUSE)
-	# Another evening.
+	# Another evening. a-las-claras: the way back in is under his hand.
 	summary.home_requested.emit()
+	var join := (papo.screen as TitleScreen)._menu.get_node(^"Join") as Button
+	assert_true(join.has_focus())
+	assert_eq((papo.screen as TitleScreen)._guest_waits, Habla.t(TitleScreen.GUEST_WAITS) % ["Yuni", 2])
 	shells.go_on_group()
+	assert_string_contains((host.screen as LobbyScreen).rematch_line.text, Habla.t(LobbyScreen.MISSING_ONE) % "Papo")
 	shells.rejoin(papo)
 	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.LOBBY and host.session.roster.has(shells.peer_id(papo)), SYNC_S))
 	assert_true(await shells.begin_run())
@@ -307,11 +368,73 @@ func test_giving_up_a_run_while_it_is_put_away_shows_its_summary() -> void:
 	host._leave_for_later()
 	assert_eq(host.flow, GameShell.Flow.RUN, "waiting to be heard")
 	host._abandon()
-	shells._close(shells.apis[0])
+	assert_true(await shells.wait(func() -> bool: return host.flow != GameShell.Flow.RUN, SYNC_S))
 	assert_eq(host.flow, GameShell.Flow.SUMMARY)
+	shells._close(shells.apis[0])
 	await wait_process_frames(4)
 	assert_eq(host.flow, GameShell.Flow.SUMMARY, "and it stays")
 	assert_eq(_perfil(host).runs, 1)
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))
+	assert_eq(papo.host_lost_screen.message.text, HostLostScreen.CALLED_OFF)
+
+
+# The same on the first island, where nothing is counted: nobody is offered a run that is over.
+func test_giving_up_what_was_just_put_away_leaves_no_run() -> void:
+	host._leave_for_later()
+	assert_false(host.group_save().read().is_empty())
+	host._abandon()
+	assert_true(await shells.wait(func() -> bool: return host.flow != GameShell.Flow.RUN, SYNC_S))
+	assert_eq(host.flow, GameShell.Flow.TITLE)
+	assert_true(host.group_save().read().is_empty())
+	shells._close(shells.apis[0])
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))
+	assert_eq(papo.host_lost_screen.message.text, HostLostScreen.CALLED_OFF)
+
+
+# Papo may have read that it is over, and Yuni does not wait for the rest to hear it: it is over.
+func test_closing_the_window_while_it_is_told_gives_the_run_up() -> void:
+	await _to_island(2)
+	host._abandon()
+	assert_eq(host.flow, GameShell.Flow.RUN, "waiting to be heard")
+	host.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_eq(_perfil(host).runs, 1)
+	assert_eq(_perfil(host).run_log[0]["end"], RecuerdosKeeper.LEFT_CAUSE)
+	host._end_run()
+	assert_true(host.group_save().read().is_empty() or host.group_save().has_ended(host.group_save().read(), _perfil(host).run_log), "and nobody is offered it")
+
+
+# a-las-claras: nothing starts over for whoever had died. They are told what they go back to.
+func test_the_dead_are_not_promised_a_shore() -> void:
+	await _to_island(2)
+	_his().meters.dead = true
+	assert_true(await shells.wait(func() -> bool: return papo.session.body(shells.peer_id(papo)).meters.dead, SYNC_S))
+	host._leave_for_later()
+	assert_true(await shells.wait(func() -> bool: return host.flow == GameShell.Flow.TITLE, SYNC_S))
+	shells._close(shells.apis[0])
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))
+	assert_eq(papo.host_lost_screen.next_step.text, "%s %s" % [Habla.t(HostLostScreen.PUT_AWAY_NEXT_DEAD), Habla.t(HostLostScreen.RETURNS_NEXT)])
+	papo._leave_host_lost()
+	var summary := papo.screen as SummaryScreen
+	assert_eq(summary.note.text, "%s %s" % [Habla.t(SummaryScreen.SAVED_NOTE_DEAD), Habla.t(HostLostScreen.RETURNS_NEXT)])
+	summary.home_requested.emit()
+	assert_true(((papo.screen as TitleScreen)._menu.get_node(^"Join") as Button).has_focus(), "he is back on the next island")
+
+
+# And if the line falls, whoever has come back once already is promised no more.
+func test_the_dead_who_came_back_once_only_watch() -> void:
+	await _to_island(2)
+	for body: PlayerBody in [_his(), papo.session.body(shells.peer_id(papo))]:
+		body.meters.came_back = true
+	_his().meters.dead = true
+	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+	assert_true(await shells.wait(func() -> bool: return papo.session.body(shells.peer_id(papo)).meters.dead, SYNC_S))
+	host.back_to_title()
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))
+	assert_eq(papo.host_lost_screen.next_step.text, HostLostScreen.DEAD_NEXT)
+	assert_true(papo.host_lost_screen.return_button.visible, "he may still go and watch")
+	papo._leave_host_lost()
+	assert_eq((papo.screen as SummaryScreen).note.text, SummaryScreen.CUT_NOTE_DEAD)
+	assert_eq((papo.screen as SummaryScreen).heading.text, SummaryScreen.CUT_HEADING, "the run is not over")
 
 
 # Nothing can be written to Papo's profile, or it can again (the folder in the way has another in it, or the first

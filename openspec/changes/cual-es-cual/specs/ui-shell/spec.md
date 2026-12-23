@@ -64,7 +64,7 @@ The lobby SHALL show four seats, the host first and marked, then the others by t
 #### Scenario: The host closes the lobby
 - **GIVEN** a host's lobby with a joined client
 - **WHEN** the host picks "Cerrar partida"
-- **THEN** "¿Cerrar la partida? Los demás vuelven al inicio." shows with "Cancelar" focused; "Cancelar" keeps the lobby, and "Cerrar" returns the host to the title and the client to the host-lost screen
+- **THEN** "¿Cerrar la partida? Quien esté a bordo vuelve al inicio." shows with "Cancelar" focused; "Cancelar" keeps the lobby, and "Cerrar" returns the host to the title and the client to the host-lost screen
 
 #### Scenario: A host alone closes at once
 - **GIVEN** exactly 1 player hosting, with nobody joined

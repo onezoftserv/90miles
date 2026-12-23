@@ -108,7 +108,7 @@ func test_solo_the_last_of_everybody_is_the_big_prize() -> void:
 
 
 func test_the_count_has_other_words_every_third_of_the_way() -> void:
-	var lines: Array[String] = [RunPrize.SIGHTS_KEPT, RunPrize.SIGHTS_MANY, RunPrize.SIGHTS_MOST, RunPrize.SIGHTS_ALL]
+	var lines: Array[String] = [RunPrize.PEOPLE_KEPT, RunPrize.PEOPLE_MANY, RunPrize.PEOPLE_MOST, RunPrize.PEOPLE_ALL]
 	for seen: int in 19:
 		var expected: String = lines[0] if seen < 6 else (lines[1] if seen < 12 else lines[2])
 		assert_eq(RunPrize.how_many(Vector2i(seen, 18), lines), expected % [seen, 18] if seen < 18 else lines[3])
