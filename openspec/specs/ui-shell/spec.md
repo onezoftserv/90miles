@@ -71,7 +71,7 @@ Every screen SHALL use one theme. The big font (Noventa Grande), at 32 px for th
 - **THEN** each space between two words of the heading is at least 5 px wide at 16 px
 
 #### Scenario: Focus keeps the corner
-- **GIVEN** the title screen with "Jugar solo" focused
+- **GIVEN** the title screen with "Jugar a solas" focused
 - **WHEN** the button is drawn
 - **THEN** its sun-yellow focus ring follows the button's stepped corner and no backdrop pixel shows between the ring and the button
 
@@ -90,7 +90,7 @@ The game SHALL open on the title screen. Solo goes straight to a run, with no lo
 
 #### Scenario: Solo from the title
 - **GIVEN** the title screen
-- **WHEN** the player picks "Jugar solo"
+- **WHEN** the player picks "Jugar a solas"
 - **THEN** a run starts with their player on the beach, no network port is open and no lobby is shown
 
 #### Scenario: Host and start
@@ -134,7 +134,7 @@ The game SHALL open on the title screen. Solo goes straight to a run, with no lo
 - **THEN** the host's lobby shows at once; the client's summary stays and offers "Al bote", which shows their lobby, listing both players
 
 ### Requirement: Title screen
-The title screen SHALL show the logo over an animated sea, the buttons "Jugar solo", "Hospedar partida", "Unirse", "Ajustes", "Controles", "Créditos" and "Salir", a panel describing the focused button, and the game version. The first button has focus on arrival, unless the first-launch name window is open over the menu. While a solo run waits (core-services "The solo run kept in a file") "Seguir el viaje" SHALL stand first, its line naming the island and the day.
+The title screen SHALL show the logo over an animated sea, the buttons "Jugar a solas", "Hospedar partida", "Unirse", "Ajustes", "Controles", "Créditos" and "Salir", a panel describing the focused button, and the game version. The first button has focus on arrival, unless the first-launch name window is open over the menu. While a solo run waits (core-services "The solo run kept in a file") "Seguir el viaje" SHALL stand first, its line naming the island and the day.
 
 #### Scenario: Focus describes the option
 - **GIVEN** the title screen
@@ -158,7 +158,7 @@ The title screen SHALL show the logo over an animated sea, the buttons "Jugar so
 
 #### Scenario: A new run over the one that waits
 - **GIVEN** a solo player with a run waiting
-- **WHEN** they pick "Jugar solo"
+- **WHEN** they pick "Jugar a solas"
 - **THEN** the game asks "¿Empezar otro viaje?", saying the other is lost, with "Cancelar" focused
 
 ### Requirement: Join screen
@@ -192,7 +192,7 @@ The lobby SHALL show four seats, the host first and marked, then the others in j
 #### Scenario: Two players meet
 - **GIVEN** a host named Yuni in the lobby
 - **WHEN** a client named Papo joins
-- **THEN** both lobbies read "A bordo (2/4)" over the seats Yuni (anfitrión), Papo, Libre and Libre, and only Yuni's has "Empezar viaje"
+- **THEN** both lobbies read "A bordo (2/4)" over the seats Yuni (hospeda), Papo, Libre and Libre, and only Yuni's has "Empezar viaje"
 
 #### Scenario: Host on another port
 - **GIVEN** a host that opened UDP port 7780
@@ -255,7 +255,7 @@ During a run the HUD SHALL keep to a 640×360 budget. The meters sit in one wind
 #### Scenario: Teammate down
 - **GIVEN** a co-op run with Papo downed
 - **WHEN** a teammate looks at the HUD
-- **THEN** Papo's block reads "Caído" beside his health bar, and his name and health strip show over his head
+- **THEN** Papo's block reads "Cayó" beside his health bar, and his name and health strip show over his head
 
 #### Scenario: The sign note keeps clear
 - **GIVEN** a co-op run with three teammates listed and a sign note open showing the longest coast cay line
@@ -275,7 +275,7 @@ During a run the HUD SHALL keep to a 640×360 budget. The meters sit in one wind
 #### Scenario: The longest teammate block
 - **GIVEN** a host with three clients, one named with 16 characters whose client is disconnected
 - **WHEN** the host's HUD is drawn
-- **THEN** the teammate list lies inside x 526 to 636 and y 4 to 90, shows that whole name and "Desconectado", and overlaps neither the clock row, the objective row, the needle's place nor the sign note's place
+- **THEN** the teammate list lies inside x 526 to 636 and y 4 to 90, shows that whole name and "Sin conexión", and overlaps neither the clock row, the objective row, the needle's place nor the sign note's place
 
 #### Scenario: The top band holds together
 - **GIVEN** a solo run, offline, with exactly 1 player in a squall carrying the broken compass, with the objective row showing its longest line in Spanish and in English
@@ -283,7 +283,7 @@ During a run the HUD SHALL keep to a 640×360 budget. The meters sit in one wind
 - **THEN** the meters window, the clock row, the objective row, the weather window, the needle and the note label's place overlap none of each other, nor the teammate list's place (x 526 to 636), nor the crossing strip's places ((220,68) to (420,80) and (160,81) to (480,91))
 
 ### Requirement: Settings
-The settings screen SHALL hold the player name, fullscreen, the scale (automatic or 1× to 4×), the pixel filter, "Reducir destellos" (reduce flashes, off by default) and "Volumen" (0 to 100 % in steps of 10, default 80 %; audio "Volume level"), and keep them per install across launches. A volume change is heard at once. Esc and the gamepad back button return to the previous screen from every menu screen, except the host's lobby: closing it ends the lobby for everyone, so only "Cerrar partida" does that, after a question while anyone else is aboard.
+The settings screen SHALL hold the player name, fullscreen, the scale (automatic or 1× to 4×), the pixel filter, "Reducir destellos" (reduce flashes, off by default) and "Volumen" (0 to 100 % in steps of 10, default 80 %; audio "Volume level"), and keep them per install across launches. A volume change is heard at once. Esc and the gamepad back button return to the previous screen from every menu screen; in the host's lobby, which closes for everyone, they do what its leave button does, with its question while anyone else is aboard. The screen SHALL open with the language chosen, never with the name being typed. Pressing or dragging along the volume's bar, here and in the sound window, SHALL pick that level.
 
 #### Scenario: Name kept
 - **GIVEN** a player who sets the name "Dayana" and closes the game
@@ -293,7 +293,7 @@ The settings screen SHALL hold the player name, fullscreen, the scale (automatic
 #### Scenario: Esc in the host's lobby
 - **GIVEN** a host in the lobby with a joined player
 - **WHEN** the host presses Esc
-- **THEN** the lobby stays open; a client pressing Esc in its lobby leaves it
+- **THEN** they are asked whether to close it, and the lobby stays while they have not said yes; a client pressing Esc in its lobby leaves it, and so does a host with nobody aboard
 
 #### Scenario: Reduce flashes kept
 - **GIVEN** a player who ticks "Reducir destellos" and closes the game
@@ -304,6 +304,11 @@ The settings screen SHALL hold the player name, fullscreen, the scale (automatic
 - **GIVEN** a solo player, offline, on a fresh install, whose "Volumen" reads 80 %
 - **WHEN** they step it down three times to 50 % and close the game
 - **THEN** the game starts again at 50 %, and the level was applied to the sound as each step was taken
+
+#### Scenario: The volume by its bar, solo
+- **GIVEN** a solo player whose volume reads 80 %
+- **WHEN** they click the bar's third cell
+- **THEN** it reads 30 % and is heard at once
 
 ### Requirement: Player name
 The player name SHALL be at most 16 characters, default "Balsero". Cleaning removes control characters and the marks that change text direction or draw nothing (zero-width characters, bidi overrides and isolates). A blank or unprintable name falls back to "Balsero".
@@ -349,27 +354,27 @@ During a run the HUD's bottom band (y 306 to 360) SHALL hold the local player's 
 - **THEN** the strip and its lines lie inside y 306 to 360 and overlap neither the meters, the clock row nor the teammate list
 
 ### Requirement: Teammate state word
-In co-op, a teammate's row SHALL end with one state word, the first that applies: "Muerto" when dead, "Desconectado" while disconnected with their body waiting, "Caído" when downed, "Sin señal" while silent (coop-networking "A silent teammate is said"), "Descansa" while they lie down to rest (not at the dominoes table), else none. "Desconectado", "Sin señal" and "Descansa" are grey. Every peer, a later joiner included, reads the same word for a teammate. Solo has no teammate rows.
+In co-op, a teammate's row SHALL end with one state word, the first that applies: "Murió" when dead, "Sin conexión" while disconnected with their body waiting, "Cayó" when downed, "Preso" while the coast guard has them, on the island or rowed away (followed by the seconds left, "Preso 54 s", while they wait to be set ashore again), "Sin señal" while silent (coop-networking "A silent teammate is said"), "Descansa" while they lie down to rest (not at the dominoes table), else none. "Sin conexión", "Sin señal" and "Descansa" are grey. Every peer, a later joiner included, reads the same word for a teammate. Solo has no teammate rows.
 
 #### Scenario: A dropped teammate on a client
 - **GIVEN** a host and two clients, Dayana and Papo, in a run
 - **WHEN** Papo's client disconnects
-- **THEN** Papo's row reads "Desconectado" on the host's HUD and on Dayana's, not "Caído"
+- **THEN** Papo's row reads "Sin conexión" on the host's HUD and on Dayana's, not "Cayó"
 
 #### Scenario: A late joiner sees the same word
 - **GIVEN** Papo's client disconnected and his body waits on the sandbar
 - **WHEN** another client joins the run during his 90 s
-- **THEN** Papo's row on the joiner's HUD reads "Desconectado"
+- **THEN** Papo's row on the joiner's HUD reads "Sin conexión"
 
 #### Scenario: Back from a drop
-- **GIVEN** Papo's client disconnected and Dayana's HUD shows his row as "Desconectado"
+- **GIVEN** Papo's client disconnected and Dayana's HUD shows his row as "Sin conexión"
 - **WHEN** Papo joins again within 90 s from the same install
-- **THEN** Papo's row on Dayana's HUD and on the host's shows no state word, and if his meters had him downed it reads "Caído"
+- **THEN** Papo's row on Dayana's HUD and on the host's shows no state word, and if his meters had him downed it reads "Cayó"
 
 #### Scenario: Dead comes first
 - **GIVEN** Papo's client disconnected and his body waits
 - **WHEN** his meters kill him before he is removed
-- **THEN** his row reads "Muerto" on every peer
+- **THEN** his row reads "Murió" on every peer
 
 #### Scenario: Solo has no rows
 - **GIVEN** a solo run, offline
@@ -385,6 +390,11 @@ In co-op, a teammate's row SHALL end with one state word, the first that applies
 - **GIVEN** a host and a client on an island
 - **WHEN** the client's player lies down to rest, then gets up
 - **THEN** their row on the host reads "Descansa", then nothing
+
+#### Scenario: A friend rowed away
+- **GIVEN** a host and a client on an island, and the coast guard has just rowed the client's player away
+- **WHEN** the host looks at the crew list
+- **THEN** the client's row reads "Preso" and the seconds until they are set ashore again, in the alert red, and nothing once they are back
 
 ### Requirement: Spectating a teammate
 In co-op, a player whose meters say dead SHALL watch a living teammate instead of their own body: their view follows that teammate's body and stays inside that body's view limits, on the island or on a crossing's sea. A rider waiting on the next island's shore watches the same way until the party lands. The run summary still shows when every player still in the run is dead. Solo has no teammate to watch: a solo death goes straight to the run summary.
@@ -430,7 +440,7 @@ A teammate SHALL be watchable while they are not dead and not waiting out of pla
 #### Scenario: Only a disconnected teammate left
 - **GIVEN** Yuni is dead and the only other player, Papo, has a disconnected client whose body waits on the sandbar
 - **WHEN** Yuni's view picks a teammate
-- **THEN** it follows Papo's body and the line reads "Mirando a: Papo (desconectado)"
+- **THEN** it follows Papo's body and the line reads "Mirando a: Papo (sin conexión)"
 
 #### Scenario: A connected teammate comes before a disconnected one
 - **GIVEN** Yuni is dead, Papo's client is disconnected and Dayana is connected and alive
@@ -484,12 +494,16 @@ When the watched teammate dies, is removed, or leaves play, the spectator's view
 - **THEN** Yuni's view never points at a body that is gone: it follows a watchable teammate or goes back to Yuni's own body
 
 ### Requirement: The HUD while watching
-While a player watches a teammate, the HUD's bottom band SHALL read "Mirando a: <name>" with the keys that switch. The meters panel shows the watched teammate's meters. The inventory strip and the interact prompt are hidden, and quick chat still works. The notices SHALL still show, over the ánima's keys and never on them; what the item in the player's own hand would do SHALL not. When watching ends, the HUD shows the player's own meters again. The line's text is HUD text data. A dead player SHALL also read, above the ánima keys, whether they come back at the next landing or no more this run; 5 s after a teammate dies who can still come back, the living SHALL read that they do if the party reaches the next island; and at that landing everyone SHALL read who is back. Solo never shows any of these lines.
+While a player watches a teammate, the HUD's bottom band SHALL read "Mirando a: <name>" with the keys that switch while there is somebody else to watch. The meters panel shows the watched teammate's meters. The inventory strip and the interact prompt are hidden, and quick chat still works. The notices SHALL still show, over the ánima's keys and never on them; what the item in the player's own hand would do SHALL not. When watching ends, the HUD shows the player's own meters again. The line's text is HUD text data. A dead player SHALL also read, above the ánima keys, whether they come back at the next landing or no more this run; 5 s after a teammate dies who can still come back, the living SHALL read that they do if the party reaches the next island; and at that landing everyone SHALL read who is back. Solo never shows any of these lines.
 
 #### Scenario: The line and the meters
 - **GIVEN** Yuni is dead and watches Papo, whose thirst is 30
 - **WHEN** Yuni looks at the HUD
 - **THEN** the bottom band reads "Mirando a: Papo" with the switch keys, the thirst bar reads 30, and Yuni's inventory strip is hidden
+
+#### Scenario: Only one friend alive
+- **GIVEN** a run of two in which Yuni is dead
+- **THEN** the line reads "Mirando a: Papo" without the switch keys
 
 #### Scenario: Quick chat from the dead
 - **GIVEN** Yuni is dead and watches Papo
@@ -617,7 +631,7 @@ HUD and menu text SHALL have a contrast of at least 4.5:1 against the fill it is
 
 #### Scenario: Alert words
 - **GIVEN** a co-op HUD showing a downed teammate and its own player bleeding
-- **WHEN** "Caído" and "Sangrando" are drawn
+- **WHEN** "Cayó" and "Sangrando" are drawn
 - **THEN** each is in the alert red at 4:1 or more on the dark window
 
 ### Requirement: Pause and host-lost windows
@@ -690,12 +704,17 @@ The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ma
 - **THEN** the menu closes and the run goes on from where it stopped
 
 ### Requirement: Abandoning a run
-"Abandonar viaje" SHALL ask "¿Abandonar el viaje?" with "Cancelar" focused beside "Abandonar", and a line for the player's role. Confirming ends this player's run with no summary, except for a client whose own player is dead, who sees what the run was worth to them (endings-progression "A run that goes on without its player"), and the line says so. Solo returns to the title, offline. A host closes the game for everyone, and their clients show the host-lost screen. A client leaves as a disconnect does: its player waits 90 s for a rejoin (coop-networking "Disconnect handling"). "Cancelar", Esc and the gamepad back button return to the menu.
+"Abandonar viaje" SHALL ask "¿Abandonar el viaje?" with "Cancelar" focused beside "Abandonar", and a line for the player's role. Confirming ends this player's run. From the second island on, or with their own player dead, they SHALL see what it was worth to them before the title (endings-progression "A run that goes on without its player"), and the line SHALL say that it counts; before that a lone player is told that the run is lost, and it goes to the title with no summary. Solo ends offline. A host closes the game for everyone, and the line says so and, while the run can be left for later, names "Guardar y salir"; their clients show the host-lost screen. For a client the button reads "Salir de la partida", the question "¿Salir de la partida?" and the action "Salir", and the line says that the run goes on without them, that the body waits up to 90 s (30 once the others have crossed), that what is theirs then stays with the run, and that the host is who saves when everybody stops; one who is caught or down SHALL read that, if they still are when the wait ends, they come back without what is theirs, and the last one playing (whoever else is not dead has gone and only their body waits) that the run ends if they do not come back, or that it ends at once if they are down. A client leaves as a disconnect does (coop-networking "Disconnect handling"). "Cancelar", Esc and the gamepad back button return to the menu.
 
 #### Scenario: Solo abandons
-- **GIVEN** a solo run, offline, with exactly 1 player
+- **GIVEN** a solo run, offline, with exactly 1 player, on its first island
 - **WHEN** the player picks "Abandonar viaje" and then "Abandonar"
-- **THEN** the title shows, no summary was shown, the game is offline, and the simulation is no longer frozen
+- **THEN** the question said "Este viaje se pierde.", the title shows, no summary was shown, the game is offline, and the simulation is no longer frozen
+
+#### Scenario: Solo abandons further on
+- **GIVEN** a solo run, offline, with exactly 1 player, on its second island
+- **WHEN** the player picks "Abandonar viaje" and then "Abandonar"
+- **THEN** the question said "El viaje se acaba aquí. Te llevas lo que ganaste.", and the summary shows before the title
 
 #### Scenario: Cancel keeps the run
 - **GIVEN** a solo run with the confirm showing
@@ -703,18 +722,33 @@ The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ma
 - **THEN** "Cancelar" was focused, so the menu shows again and the run is kept
 
 #### Scenario: The host abandons
-- **GIVEN** a host with a client in a run
+- **GIVEN** a host with a client in a run, on the first island
 - **WHEN** the host confirms "Abandonar"
-- **THEN** the host shows the title and the client shows the host-lost screen
+- **THEN** the question said that the run is lost for everyone, and how to go on with it another day where that can be done, the host shows the title and the client shows the host-lost screen
 
 #### Scenario: A client abandons
-- **GIVEN** a host with a client named Papo in a run
-- **WHEN** Papo confirms "Abandonar"
-- **THEN** Papo's game shows the title, and the host's HUD lists Papo as "Desconectado" while his player waits
+- **GIVEN** a host with a client named Papo in a run, on the first island
+- **WHEN** Papo picks "Salir de la partida" and confirms "Salir"
+- **THEN** Papo's game shows the title, and the host's HUD lists Papo as "Sin conexión" while his player waits
+
+#### Scenario: A client abandons further on
+- **GIVEN** that client on the second island
+- **WHEN** Papo picks "Salir de la partida"
+- **THEN** the line says that he takes what he won, that his body waits up to 90 s and that what is his then stays with the run, and "Salir" shows the summary with "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+
+#### Scenario: A caught client abandons
+- **GIVEN** that client on the second island, in the guard's hands
+- **WHEN** Papo picks "Salir de la partida"
+- **THEN** the line reads "Te llevas lo que ganaste. El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, vuelves sin tus cosas."
+
+#### Scenario: The last one alive abandons
+- **GIVEN** a host who is dead and Papo, a client, alive on the second island
+- **WHEN** Papo picks "Salir de la partida" and "Salir"
+- **THEN** the line said "Te llevas lo que ganaste. No queda nadie más en pie. Tu cuerpo te espera 90 s; si no vuelves, el viaje se acaba.", and his summary says "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
 
 #### Scenario: A dead client abandons
 - **GIVEN** a client whose player is dead in a run that goes on
-- **WHEN** they pick "Abandonar viaje" and "Abandonar"
+- **WHEN** they pick "Salir de la partida" and "Salir"
 - **THEN** the confirm said that what they won so far counts, and the run summary shows with their end and "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 
 ### Requirement: Controles card
@@ -756,7 +790,7 @@ While the player name is "Balsero" and this install has never been asked, the ti
 #### Scenario: A name given
 - **GIVEN** the name window on a first launch
 - **WHEN** the player types "Dayana" and presses Enter
-- **THEN** the name is "Dayana" and saved, the window closes, "Jugar solo" has the focus, and the next launch opens no window
+- **THEN** the name is "Dayana" and saved, the window closes, "Jugar a solas" has the focus, and the next launch opens no window
 
 #### Scenario: Skipped
 - **GIVEN** the name window on a first launch
@@ -844,7 +878,7 @@ The objective row SHALL name the local player's current goal in the session's la
 - **THEN** the objective row reads "Build the raft: 0/6 wood"
 
 ### Requirement: Objective while building the raft
-While the raft is not built, the objective row SHALL read the level's raft site and the local player's synced inventory. On a site with build stages it reads only what the stage being worked still needs (with every earlier stage's), the same items the site's prompt names; on a site without stages, the whole recipe. For the first such input, in recipe order, whose count in the site plus the inventory is below the need: "Arma la balsa: N/M <noun>" (N that sum, M the need, the noun the item's short name). Once all are covered: "Lleva to' pa' la balsa" until the site holds them, then "Dale a la balsa: P%", the build's progress. Solo, the counts are the player's own.
+While the raft is not built, the objective row SHALL read the level's raft site and the local player's synced inventory. On a site with build stages it reads only what the stage being worked still needs (with every earlier stage's), the same items the site's prompt names; on a site without stages, the whole recipe. For the first such input, in recipe order, whose count in the site plus the inventory is below the need: "Arma la balsa: N/M <noun>" (N that sum, M the need, the noun the item's short name). Once all are covered: "Lleva to' pa' la balsa" until the site holds them, then "Dale a la balsa: P%", the build's progress. Solo, the counts are the player's own. In co-op this is the first player's row, and "The raft is everyone's" says what the others read.
 
 #### Scenario: The first stage first
 - **GIVEN** a solo player, offline, on the sandbar with an empty raft site, carrying nothing
@@ -873,11 +907,11 @@ While the raft is not built, the objective row SHALL read the level's raft site 
 
 #### Scenario: A client's row follows the host's site
 - **GIVEN** a host and a client on the sandbar, the client carrying nothing
-- **WHEN** the host deposits 6 driftwood in the raft site
-- **THEN** the client's objective row reads "Arma la balsa: 0/2 cámaras"
+- **WHEN** the host deposits 1 rope in the raft site
+- **THEN** the client's objective row goes from "Arma la balsa: 0/3 sogas" to "Arma la balsa: 1/3 sogas"
 
 ### Requirement: Objective at launch and at sea
-While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Hold on till land"). Otherwise, while the island's built raft stands under the line its launch is warned at (50), it reads "Remienda la balsa: 18/100" ("Mend the raft: 18/100") with the raft's integrity and maximum, by day and by night. Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
+While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Hold on till land"). Otherwise, while the island's built raft stands under the line its launch is warned at (50), it reads "Remienda la balsa: 18/100" ("Mend the raft: 18/100") with the raft's integrity and maximum, by day and by night. One at 30 or more, which may leave, is told so only where it can be mended: on an island that keeps a rope only for a raft too worn to leave (`ChainData.loose_raft_kit`, the last bar), and while neither the player nor a mate standing there carries a rope, or the cloth that braids one (or that a mechanic caulks with), the row goes on to the lines after it. Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
 
 #### Scenario: Built, then at sea
 - **GIVEN** a solo player, offline, on the sandbar at night with the raft built
@@ -893,6 +927,11 @@ While the local player has left the island on a crossing, the objective row SHAL
 - **GIVEN** a solo player, offline, on an island by day whose beached raft is at 18 of 100
 - **WHEN** the HUD is drawn, and again with the raft mended to 53
 - **THEN** the row reads "Remienda la balsa: 18/100", then "Espera la noche pa' zarpar" while a patrol boat would see the launch
+
+#### Scenario: The last bar has no rope for a raft that may leave
+- **GIVEN** a solo player, offline, on the last bar at night with an empty bag and a raft at 40 of 100
+- **WHEN** the HUD is drawn, and again with a rope in the bag
+- **THEN** the row reads the launch line, then "Remienda la balsa: 40/100"
 
 ### Requirement: Objective waits for the dark
 While the island's raft is built, a patrol boat is out on the island and the day phase is one in which that boat's searchlight is off (dawn, day, dusk), the objective row SHALL read "Espera la noche pa' zarpar" ("Wait for dark to set off"), unless a squall or a weather that blinds sight is falling. It matches island-pressure's launch rule (owner, 2026-11-23): by day the patrol sees every launch; a squall keeps it in port. Solo, offline, the same.
@@ -921,7 +960,7 @@ The objective row SHALL never name the island the party stands on, and never nam
 - **THEN** the objective row reads "Arma la balsa: 0/6 madera" and names neither the cay, the chest, the map nor the compass
 
 ### Requirement: Raft-site arrow
-While the current island's raft site or built raft has its centre outside the view, the local player's HUD SHALL draw one small arrow pointing at it, where the line from the view's centre to the site crosses the frame (8,96) to (632,300), which keeps it off the HUD's windows, the horizon band and the bottom band. It points at the level's site by its name, never at another build site or anything secret. Solo, it points from the player's own view.
+While the current island's raft site or built raft has its centre outside the view, the local player's HUD SHALL draw one small arrow pointing at it, where the line from the view's centre to the site crosses the frame (8,96) to (632,300), which keeps it off the HUD's windows, the horizon band and the bottom band. It points at the level's site by its name, never at another build site or anything secret. While the objective row sends the player under a roof against the hurricane, the arrow points at that roof instead, by the same rules. Solo, it points from the player's own view.
 
 #### Scenario: A solo player walks off
 - **GIVEN** a solo run, offline, with exactly 1 player on the sandbar
@@ -938,8 +977,13 @@ While the current island's raft site or built raft has its centre outside the vi
 - **WHEN** the client's HUD is drawn
 - **THEN** the client's arrow points at the site from the client's own view, and the host's HUD shows no arrow while the site is in the host's view
 
+#### Scenario: Solo, the hurricane is a minute away
+- **GIVEN** a solo player, offline, in the open on the storm key, with the objective row reading "Busca techo al sureste" and the raft site out of view to the north
+- **WHEN** the HUD is drawn
+- **THEN** the arrow points at the roof in the south-east, and at the raft again once the hurricane has passed
+
 ### Requirement: When the raft-site arrow hides
-The raft-site arrow SHALL be hidden while the site is on screen, while the local player has left the island on a crossing, while the crafting list or a sign note is open while a screen is over the run, and while it would touch a window of the HUD or what the local player is saying. With exactly 1 player, offline, the same holds.
+The raft-site arrow SHALL be hidden while what it points at (the site, or the roof while the goal is one) is on screen, while the local player has left the island on a crossing, while the crafting list or a sign note is open, while a screen is over the run, while it would touch a window of the HUD, a speech bubble, whoever is speaking, or a call of the guard, and while the player waits for the hurricane to pass under cover or has only a pit to dig. With exactly 1 player, offline, the same holds.
 
 #### Scenario: No arrow at sea
 - **GIVEN** a solo player, offline, on a crossing
@@ -949,6 +993,11 @@ The raft-site arrow SHALL be hidden while the site is on screen, while the local
 #### Scenario: Solo speaks where the arrow is
 - **GIVEN** a solo player, offline, with the raft site off the top of the screen
 - **WHEN** they say a line whose window reaches the arrow
+- **THEN** the arrow is hidden until the line goes
+
+#### Scenario: A friend speaks where the arrow is
+- **GIVEN** two players side by side with the raft site off the top of the screen
+- **WHEN** the other one says a line whose window reaches the arrow
 - **THEN** the arrow is hidden until the line goes
 
 ### Requirement: Journey row
@@ -1127,7 +1176,7 @@ In co-op each teammate block SHALL show, under the health bar and inside the sam
 #### Scenario: A dead teammate
 - **GIVEN** a co-op run with Papo dead
 - **WHEN** a teammate's HUD is drawn
-- **THEN** Papo's block reads "Muerto" and shows no thirst bar
+- **THEN** Papo's block reads "Murió" and shows no thirst bar
 
 #### Scenario: Solo has none
 - **GIVEN** a solo run, offline, with exactly 1 player
@@ -1227,7 +1276,7 @@ While the local player is hallucinating, alive, not downed and no screen is over
 - **THEN** the body's position, health, energy, thirst and statuses and the session's children are as they were
 
 ### Requirement: A teammate who is seeing things
-Each client SHALL draw a small mark (three dots drifting over the head) over every other living player whose synced `hallucinating` flag is on, and never that player's phantoms. No mark is drawn over the local player, whose own cue is the Ánimo row and the veil; so in a solo run there is no mark and nothing is lost.
+Each client SHALL draw a small mark (three dots drifting over the head) over every other living player whose synced `hallucinating` flag is on, and never that player's phantoms. The mark is not drawn where it would cross what somebody is saying. No mark is drawn over the local player, whose own cue is the Ánimo row and the veil; so in a solo run there is no mark and nothing is lost.
 
 #### Scenario: Host and client
 - **GIVEN** a host and a client, and the host forces visions on the client's player
@@ -1240,7 +1289,7 @@ Each client SHALL draw a small mark (three dots drifting over the head) over eve
 - **THEN** no mark is drawn
 
 ### Requirement: Spoken meter lines
-When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or below 25, or their Calor rises above 50 or above 75, their character SHALL say one short handwritten line in the speech bubble over their head. When their thirst or hunger reaches 0 they SHALL say a line that names it as what is killing them (at least two lines each), and while either is at 0 that line is said in place of any Salud line. The heat lines name a roof or the water, and never a palm as shade. The lines are content (`game/resources/dialogue/meter_voices.tres`): at least eight per meter and step and at least three for each wound, cure and swim, in Spanish with the spoken contractions and in English, some of them hints about what to do. Each set of lines SHALL start a run where a run's worth of them in a row (four) is what the host's player has not read, in the order they are written, or read the longest ago when all were, by the host's profile; every joiner gets those places, and how many times each player has spoken from each set, with the state of the run. The nth time a player speaks from a set, the variant is (the set's start + the player's look slot + n) modulo the number of variants, a wound's set too, so the same line is never said twice running. In a run with no such places the start is the run seed. Every peer works this out from the meters the host replicates and shows the line over the speaker, so teammates see it; nothing is sent for a line and it never changes the simulation. Each peer keeps the lines its screen showed, its own player's and the others', in its profile when the run ends, is given up or is replaced by a new one. A solo player, offline, sees their own lines the same way, by their own profile.
+When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or below 25, or their Calor rises above 50 or above 75, their character SHALL say one short handwritten line in the speech bubble over their head. When their thirst or hunger reaches 0 they SHALL say a line that names it as what is killing them (at least two lines each), and while either is at 0 that line is said in place of any Salud line. The heat lines name a roof or the water, and never a palm as shade. The lines are content (`game/resources/dialogue/meter_voices.tres`): at least eight per meter and step, and for a sunstroke and a sun burn, and at least three for each other wound, cure and swim, in Spanish with the spoken contractions and in English, some of them hints about what to do. Each set of lines SHALL start a run where a run's worth of them in a row (four) is what the host's player has not read, in the order they are written, or read the longest ago when all were, by the host's profile; every joiner gets those places, and how many times each player has spoken from each set, with the state of the run. The nth time a player speaks from a set, the variant is (the set's start + the slot's distance + n) modulo the number of variants, a wound's set too, so the same line is never said twice running. The slot's distance is 0, a half, a quarter and three quarters of the number of variants, rounded down, for the look slots 0 to 3, so in a set of four variants or more friends who speak of the same thing at the same time, as many times each, do not say the same words; in a set of eight or more neither do they when one of them has spoken of it once more, which in a set of four to seven holds between the look slots 0 and 1 and between 2 and 3. In a set of fewer than four variants the distance is the look slot, and lines may meet. In a run with no such places the start is the run seed. Every peer works this out from the meters the host replicates and shows the line over the speaker, so teammates see it; nothing is sent for a line and it never changes the simulation. Each peer keeps the lines its screen showed, its own player's and the others', in its profile when the run ends, is given up or is replaced by a new one. A solo player, offline, sees their own lines the same way, by their own profile.
 
 #### Scenario: A solo player gets thirsty
 - **GIVEN** a solo run, offline, with exactly 1 player whose meters are full
@@ -1274,7 +1323,7 @@ When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or
 
 #### Scenario: Solo, a run given up
 - **GIVEN** a solo player, offline, who said the first two `thirst_50` lines
-- **WHEN** they give the run up, start another and get thirsty
+- **WHEN** they give the run up on its first island, start another and get thirsty
 - **THEN** they say the third, and the run given up is not counted
 
 #### Scenario: A guest, alone the next day
@@ -1291,6 +1340,11 @@ When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or
 - **GIVEN** one offline player
 - **WHEN** the sun burns them, aloe cures it, and it burns them again
 - **THEN** the second `burnt` line is not the first one
+
+#### Scenario: One friend has it for the second time
+- **GIVEN** two friends, one of whom has had a sunstroke before in this run
+- **WHEN** both get one now
+- **THEN** they say it in different words, and both screens show the same words over the same friend
 
 ### Requirement: Spoken meter lines never spam
 A step SHALL be said once and not again until the meter has climbed at least the re-arm margin above it. At least the cooldown SHALL pass between any two lines of one player, and at least the repeat time before the same player says the same step again; a step that falls due meanwhile waits and is said afterwards only if the meter is still below it, the lowest step first. A player who is downed, in a last stand, hidden, already under a speech bubble, or whose HUD shows a full screen says no line until that ends; a dead player says none. A meter already below a step when the player is first seen is not spoken about. The steps, the margin, both times, the settle time, the show time and the wrap width are data (`game/resources/meter_voice_tuning.tres`). Solo, the rule is the same.
@@ -1531,7 +1585,7 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 - **THEN** the row shows, its bar reads 85 or less and its label reads "De luto"; after the rite the label reads "Ánimo" again
 
 ### Requirement: Choosing a background
-"Jugar solo" SHALL first open a window headed "¿Qué oficio llevas?" listing every background file by its Spanish name, the saved one marked and focused; choosing one there saves it with the install, closes the window and starts the solo run, and Esc or "Volver" closes it, starts nothing and gives "Jugar solo" the focus back. The lobby SHALL have a row "Tu oficio: <name>", for the host and for every client, that opens the same window over the lobby; choosing there saves it and the row shows it. Ajustes SHALL keep a row "Oficio: <name>" that opens the same window. In every window the focused background shows its description, its skill line, the recipes only it knows ("Sabe hacer: …"), what it starts the run with ("Lleva: …", each item by its Spanish name with its count past one; "Lleva: lo que tiene puesto" for none) and its manía. Choosing one saves it with the install at once and closes the window; Esc or "Volver" closes it keeping the one it had. A fresh install plays the Pescador; a malformed saved value falls back to it. When a run starts, each peer's own player takes the background its install saved: the host checks that the sender owns the player and that the id names a background, keeps the first choice of the run and tells that peer. Inside a run the Ajustes row is hidden, as the name is. Each skill line SHALL name only what the game does for that background. A solo player chooses and plays the same way, offline, with nothing sent.
+"Jugar a solas" SHALL first open a window headed "¿Qué oficio llevas?" listing every background file by its Spanish name, the saved one marked and focused; choosing one there saves it with the install, closes the window and starts the solo run, and Esc or "Volver" closes it, starts nothing and gives "Jugar a solas" the focus back. The lobby SHALL have a row "Tu oficio: <name>", for the host and for every client, that opens the same window over the lobby; choosing there saves it and the row shows it. Ajustes SHALL keep a row "Oficio: <name>" that opens the same window. In every window the focused background shows its description, its skill line, the recipes only it knows ("Sabe hacer: …"), what it starts the run with ("Lleva: …", each item by its Spanish name with its count past one; "Lleva: lo que tiene puesto" for none) and its manía. Choosing one saves it with the install at once and closes the window; Esc or "Volver" closes it keeping the one it had. A fresh install plays the Pescador; a malformed saved value falls back to it. When a run starts, each peer's own player takes the background its install saved: the host checks that the sender owns the player and that the id names a background, keeps the first choice of the run and tells that peer. Inside a run the Ajustes row is hidden, as the name is. Each skill line SHALL name only what the game does for that background. A solo player chooses and plays the same way, offline, with nothing sent.
 
 #### Scenario: Picking the Médico
 - **GIVEN** a fresh install with Ajustes open
@@ -1540,13 +1594,13 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 
 #### Scenario: Jugar solo asks the oficio first
 - **GIVEN** an install that saved the Pescador, at the title
-- **WHEN** the player presses "Jugar solo", focuses "Mecánico" and presses it
+- **WHEN** the player presses "Jugar a solas", focuses "Mecánico" and presses it
 - **THEN** the window read "¿Qué oficio llevas?" with the Pescador focused and "Lleva: Alicate, Clavos ×4" on the Mecánico, no run had started before the pick, and the run that starts is a Mecánico's, saved with the install
 
 #### Scenario: Volver keeps the title
 - **GIVEN** an install that saved the Médico, at the title
-- **WHEN** the player presses "Jugar solo", then "Volver"
-- **THEN** no run starts, "Jugar solo" has the focus and the Médico is still saved
+- **WHEN** the player presses "Jugar a solas", then "Volver"
+- **THEN** no run starts, "Jugar a solas" has the focus and the Médico is still saved
 
 #### Scenario: A client picks in the lobby
 - **GIVEN** a client in the lobby whose install saved the Pescador
@@ -1577,7 +1631,7 @@ While this peer's own player rests, its screen SHALL be covered by the screen fa
 - **THEN** the cover closes, and over it, on the same screen, they read the hour, "Durmiendo…", their energy and "Cualquier tecla pa' levantarte"; when they get up the lines go and the cover clears
 
 ### Requirement: Rest button and hint
-The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" (the siesta and the sleep followed by the energy they give now, "(+60 de energía)", when there is any to gain: survival-meters "What a night's sleep pays is said") with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] a la sombra"; a player awake at night with nowhere to sleep reads "Fogatica y [R] al lado: la noche vuela" once a night, for `night_tip_s` (10) after `night_tip_after_s` (8) of it, while at least `night_tip_left_s` (90) of night is left, the island's raft is not built and no threat is known; otherwise no hint. A line too wide for the room beside the meters window goes under it. A solo player sees the same hint.
+The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" (the siesta and the sleep followed by the energy they give now, "(+60 de energía)", when there is any to gain: survival-meters "What a night's sleep pays is said") with the button's label for the device in use; within `wait_hint_tiles` (6) of a ready raft that waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] bajo techo" (a palm's shadow is no shade by the rules); a player awake at night with nowhere to sleep reads "Fogatica y [R] al lado: la noche vuela" once a night, for `night_tip_s` (10) after `night_tip_after_s` (8) of it, while at least `night_tip_left_s` (90) of night is left, the island's raft is not built, no threat is known and no friend is out on a crossing; with more than one living player on the island it reads "Fogatica y [R] to's: la noche vuela" ("Small fire, everyone [R]: the night flies"), since the night flies only when all of them lie down; otherwise no hint. A line too wide for the room beside the meters window goes under it. A solo player sees the same hint.
 
 #### Scenario: The hint follows the place
 - **GIVEN** one offline player at 12:40 with energy 40
@@ -1588,6 +1642,11 @@ The input map SHALL have a `rest` action (R on the keyboard, the right stick's b
 - **GIVEN** one offline player on their feet at nightfall, with no fire or roof near and the raft not built
 - **WHEN** 9 s pass, then 10 more
 - **THEN** the strip reads "Fogatica y [R] al lado: la noche vuela", then nothing for the rest of that night
+
+#### Scenario: Two friends, told how the night goes by
+- **GIVEN** a host and a client on their feet at nightfall, with no fire or roof near and the raft not built
+- **WHEN** 9 s pass
+- **THEN** both read "Fogatica y [R] to's: la noche vuela"; with the friend out at sea instead, the one ashore reads nothing
 
 ### Requirement: Ánima keys
 While the local player is dead and watches a living teammate in co-op, the HUD SHALL show one hint line above the watching line naming three keys (interact: Señalar, use: Avisar, give: Arrimar) for the device in use, each drawn as a key cap, and pressing one SHALL ask the host to do it at the spot the player looks at: the mouse's place in the world on a keyboard, the walk stick's lean from the watched teammate on a gamepad, kept within reach of that teammate. The local player sees a faint cursor at that spot; nobody else does. A player who only waits on the shore has no such keys. The hint line, and the line over it that says whether they come back, SHALL stand together in one window as wide as the longer of them, apart from the watching line, inside the screen in both languages, and marks of the world keep off it. Solo: the HUD has no ánima keys, hint or cursor.
@@ -1721,7 +1780,7 @@ While the local player is on an island, the HUD SHALL show a tide mark in the ga
 - **THEN** the mark is hidden
 
 ### Requirement: Spoken water know-how
-A player SHALL say, in the meter lines' bubble, how to make water when they hold what it takes: thirsty (under 50) with a nailon and a plastic jug and no still standing on the island; thirsty within 3 tiles of a lit fire with a plastic jug and the pot (in the bag or standing on that fire); and in the squall's warning with a packed catcher (a tarp alone makes no catcher off the bench). Each is said once per island (the rain line once per warning), and only when the player is free to speak, like the meter lines; a peer that does not know a teammate's bag does not say it for them.
+A player SHALL say, in the meter lines' bubble, how to make water when they hold what it takes: thirsty (under 50) with a nailon and a plastic jug, no still standing on the island and sun for one (ashore and out of the water, by day, with no rain, fog or norte's grey sky: what a still counts, its shade aside); thirsty within 3 tiles of a lit fire with a plastic jug and the pot (in the bag or standing on that fire); and ashore, in the squall's warning, with a packed catcher (a tarp alone makes no catcher off the bench). A tip whose time has not come waits: it is not counted as said. Each is said once per island (the rain line once per warning), and only when the player is free to speak, like the meter lines; a peer that does not know a teammate's bag does not say it for them.
 
 #### Scenario: Solo, thirsty with the still's parts
 - **GIVEN** a solo run, offline, with exactly 1 player on a reef carrying a nailon and a plastic jug, and no still on the island
@@ -1737,6 +1796,16 @@ A player SHALL say, in the meter lines' bubble, how to make water when they hold
 - **GIVEN** a solo player carrying a packed rain catcher
 - **WHEN** the squall's warning starts
 - **THEN** a rain line shows over them once
+
+#### Scenario: Solo, thirsty at night
+- **GIVEN** a solo run, offline, with exactly 1 player on a reef at night, thirsty, carrying a nailon and a plastic jug
+- **WHEN** the night passes and the sun comes up on them still thirsty
+- **THEN** no still line shows at night, and one shows in the morning
+
+#### Scenario: Solo, not in the rain, in the water or at sea
+- **GIVEN** the same player by day in a squall, in fog, under the norte's grey sky, swimming, or aboard the raft
+- **WHEN** their thirst is under 50
+- **THEN** no still line shows; aboard the raft a squall's warning with a packed catcher shows no rain line either
 
 ### Requirement: The map page
 The run menu's "Mapa" SHALL open a paper page inside the 640×360 view with the island this peer's player stands on, north up: seen cells in full ink, cells only the charts showed lighter, nothing where the map knows nothing; the landmarks it knows; this player in red and the other living players on the island in ink; a line with the island's name and how it was drawn, or "En el mar" at sea; a legend. Solo: one offline player sees the same page, the run frozen under it.
@@ -2227,12 +2296,17 @@ A change of body SHALL bring the hair that body usually has in the four seats' l
 - **THEN** the window shows her, and changing the body twice shows her again
 
 ### Requirement: Spoken water lines
-A player SHALL say, in the meter lines' bubble, a "swimming tires" line the first time they swim in a run, and a "winded" line when they become winded in the water, again only after they had their breath back. The lines are handwritten data in the meter voices' dialogue (states `swim_first` and `winded`) and are said like the meter lines: not while down, hidden or already speaking. With exactly 1 player, offline, the player says them over themself.
+A player SHALL say, in the meter lines' bubble, a "swimming tires" line the first time in a run that they swim off an island with nothing to stand on, land or shallows, within three tiles (never on a crossing), and a "winded" line when they become winded in the water, again only after they had their breath back. The lines are handwritten data in the meter voices' dialogue (states `swim_first` and `winded`) and are said like the meter lines: not while down, hidden or already speaking. With exactly 1 player, offline, the player says them over themself.
 
 #### Scenario: Solo, the first swim
 - **GIVEN** a solo run, offline, with exactly 1 player who has not swum yet
-- **WHEN** they start swimming
+- **WHEN** they swim more than three tiles from the land and its shallows
 - **THEN** a "swimming tires" line shows over them, and swimming again later says nothing more
+
+#### Scenario: Solo, beside the beach
+- **GIVEN** one offline player who has not said the line yet
+- **WHEN** they swim two tiles from the sand, or from water they can stand in
+- **THEN** nothing is said until they swim farther out
 
 ### Requirement: Every cause of death has English
 With English chosen, the label of every fixed cause of death SHALL show in English, the hurricane's and the lightning's included.
@@ -2309,7 +2383,7 @@ Every menu SHALL work with a gamepad alone: the D-pad or the left stick moves th
 
 #### Scenario: A solo run with the gamepad
 - **GIVEN** exactly 1 player, offline, on the title with only a gamepad
-- **WHEN** they press A on "Jugar solo" and choose an oficio with A
+- **WHEN** they press A on "Jugar a solas" and choose an oficio with A
 - **THEN** the run starts, Start opens the menu, and A on "Seguir" goes on
 
 #### Scenario: A window on top
@@ -2475,7 +2549,7 @@ A run's HUD SHALL name the inputs of the device the player used last from its fi
 
 #### Scenario: A solo run begun with a gamepad
 - **GIVEN** exactly 1 player, offline, on the title
-- **WHEN** they press A on "Jugar solo" and the run starts
+- **WHEN** they press A on "Jugar a solas" and the run starts
 - **THEN** the first prompt and the item line name gamepad buttons, and no pointer shows
 
 ### Requirement: Writing with a gamepad
@@ -2503,7 +2577,7 @@ The join screen SHALL open with the address this install tried last, kept with i
 The headings' and the large text's font SHALL draw "fi", "fl" and "ff" as separate letters.
 
 #### Scenario: Anfitrión
-- **WHEN** a heading reads "IP del anfitrión"
+- **WHEN** a heading reads "IP de quien hospeda"
 - **THEN** its "f" and its "i" are two letters
 
 ### Requirement: Sound window
@@ -2563,7 +2637,7 @@ The "Picao" row SHALL show the sting's synced time left out of the tuned sting t
 - **THEN** the "Envenenao" bar is full again and empties over 30 s
 
 ### Requirement: The way back into a run
-When a client loses the host during a run, the host-lost screen SHALL say that the player's body waits 90 seconds if the game is still open, and SHALL offer "Volver a entrar", with the focus, above "Volver". It joins the same host again through the join screen, which says how the try goes and keeps the address for another. With no host to go back to, or outside a run, the screen is as before. Solo never shows it.
+When a client loses the host during a run, the host-lost screen SHALL say that the player's body waits up to 90 seconds (30 once the others have crossed) if the game is still open, that a host whose game closed can open the run again with the player's things in it, and that a run the host gave up is over; and it SHALL offer "Volver a entrar", with the focus, above "Volver". It joins the same host again through the join screen, which says how the try goes and keeps the address for another. With no host to go back to, or outside a run, the screen is as before. Solo never shows it.
 
 #### Scenario: One press back
 - **GIVEN** a client that lost its host during a run
@@ -2669,32 +2743,51 @@ A quick-chat phrase said by a teammate ashore who is out of view SHALL show at t
 - **THEN** Yuni reads "Papo: ¡Ayuda!" at the east edge
 
 ### Requirement: The raft is everyone's
-In co-op, the counts of "Objective while building the raft" SHALL also include what teammates carry who are standing, connected, free and on the same island. When they cover everything still missing and the local player carries none of it, the row reads "Otros traen lo que falta" ("The others have the rest"). With exactly 1 player the counts are the player's own.
+In co-op, the counts of "Objective while building the raft" SHALL also include what teammates carry who are standing, connected, free and on the same island (the hands). Each hand has a place. The host deals the places once an island, when the party has landed, so that together they walk the least to what lies near where each one stands (a step in the water counts as 4 ashore), and tells every peer; the deal stays as people walk. Whoever was not in it, and any deal in which no order is shorter, goes by peer id. The first place reads what the stage being worked lacks. Every other place, and the first once the stage lacks nothing it could bring, reads one input the whole build still lacks: the inputs are dealt to the places in the order the stages ask for them, then again to the ones with the most units for each player, and a place whose input is covered reads the next one short. A player who carries something the stage waits for, once all of it is in somebody's hands, reads "Lleva to' pa' la balsa". When nothing is short and they carry none of it, the row reads "Otros traen lo que falta" ("The others have the rest"), or with one other hand "<name> trae lo que falta" with that friend's name. With exactly 1 player the counts are the player's own and the row follows the stage.
+
+#### Scenario: Four friends on the sand
+- **GIVEN** four players with empty bags and an empty raft site that asks for 2 tubes, 3 ropes and 6 pieces of wood
+- **WHEN** each HUD is drawn
+- **THEN** the rows read "Arma la balsa: 0/2 cámaras", "Arma la balsa: 0/3 sogas", and twice "Arma la balsa: 0/6 madera"
 
 #### Scenario: A teammate has a tube
-- **GIVEN** an empty raft site, Papo carrying 1 inner tube and Yuni nothing
-- **WHEN** the HUD is drawn on either screen
-- **THEN** both rows read "Arma la balsa: 1/2 cámaras"
+- **GIVEN** an empty raft site, Papo (second place) carrying 1 inner tube and Yuni nothing
+- **WHEN** the HUDs are drawn
+- **THEN** Yuni's row reads "Arma la balsa: 1/2 cámaras" and Papo's "Arma la balsa: 0/3 sogas"
+
+#### Scenario: Somebody finishes their errand
+- **WHEN** Yuni finds the last tube
+- **THEN** Papo's row goes on asking for rope
 
 #### Scenario: Nothing left to fetch
-- **GIVEN** Papo carries all the current stage still needs and Yuni none of it
-- **THEN** Yuni's row reads "Otros traen lo que falta" and Papo's "Lleva to' pa' la balsa"
+- **GIVEN** Papo carries all the build still needs and Yuni none of it
+- **THEN** Yuni's row names Papo as the one who has the rest, and Papo's "Lleva to' pa' la balsa"
 
 #### Scenario: Papo goes down
 - **WHEN** Papo is downed
 - **THEN** what he carries no longer counts
+
+#### Scenario: Whoever lands beside the tubes
+- **GIVEN** two friends landing far apart, the second beside the two tubes and the first beside the rope
+- **WHEN** their goals are drawn
+- **THEN** the second is asked for tubes and the first for rope, on both screens
 
 #### Scenario: Alone
 - **GIVEN** exactly 1 player, offline, carrying 1 inner tube
 - **THEN** the row reads "Arma la balsa: 1/2 cámaras"
 
 ### Requirement: Friends who rest say so
-While teammates rest and the local player is on their feet and free to rest, the hint row SHALL read how many of the party rest and how to join them, or what is missing where they stand (shade, a fire, a roof in the hurricane). While teammates only take a siesta, a player who cannot take one there reads nothing. A resting player whose party has one player up reads that player's name after the count. Solo shows none of it.
+While teammates rest and the local player is on their feet and free to rest, the hint row SHALL read how many of the party rest and how to join them, or what is missing where they stand (shade, a fire, a roof in the hurricane). It SHALL say that time flies only to the last one up, whose rest makes it so; to the others it says how to join. While teammates only take a siesta, a player who cannot take one there reads nothing. A resting player whose party has one player up reads that player's name after the count. Solo shows none of it.
 
 #### Scenario: One waits, one works
 - **GIVEN** a host and a client by day beside a raft that waits for the dark, the client resting in shade
 - **WHEN** the host's player stands in shade, then in the sun
 - **THEN** the host reads "1 de 2 descansan. [R] y el tiempo vuela", then "1 de 2 descansan. [R] a la sombra", and the client reads "1 de 2 descansando. Falta" and the host's name
+
+#### Scenario: One of three rests
+- **GIVEN** three players by day beside a raft that waits for the dark, one of them resting in shade
+- **WHEN** a second one stands in shade, and then lies down
+- **THEN** the second reads "1 de 3 descansan. [R] pa' sumarte", and then the third, in shade, "2 de 3 descansan. [R] y el tiempo vuela"
 
 #### Scenario: Alone
 - **GIVEN** exactly 1 player, offline, in shade beside a raft that waits for the dark
@@ -2776,7 +2869,7 @@ While a co-op run waits, "Hospedar partida" SHALL say so and ask "¿Seguir el vi
 
 #### Scenario: Solo is not asked
 - **GIVEN** a solo player, offline, with a co-op run waiting and no solo one
-- **WHEN** they pick "Jugar solo"
+- **WHEN** they pick "Jugar a solas"
 - **THEN** the oficio window opens with no question
 
 ### Requirement: A window over the settings dims them
@@ -2789,7 +2882,7 @@ While a co-op run waits, "Hospedar partida" SHALL say so and ask "¿Seguir el vi
 
 #### Scenario: Solo, the oficio over the title
 - **GIVEN** exactly 1 player, offline, on the title
-- **WHEN** they pick "Jugar solo"
+- **WHEN** they pick "Jugar a solas"
 - **THEN** the oficio window stands over the sea alone, and the title is whole again if they go back
 
 ### Requirement: Opening the game to the internet
@@ -3066,7 +3159,7 @@ From an install's first finished run on, the title screen SHALL show, under the 
 #### Scenario: Solo, back another day
 - **GIVEN** exactly one player offline whose last summary ended on "Pa' la próxima: Medalla de la Caridad."
 - **WHEN** the game is opened again
-- **THEN** the title shows the same line, over "Jugar solo" or "Seguir el viaje"
+- **THEN** the title shows the same line, over "Jugar a solas" or "Seguir el viaje"
 
 #### Scenario: A new install
 - **GIVEN** an install that has finished no run
@@ -3124,7 +3217,7 @@ The title SHALL show the game's name as a drawn logo at the screen's own pixels.
 - **THEN** the logo is over the nine buttons, each with its own picture and its words whole, and the last ends over the version's row
 
 #### Scenario: The hint follows the focus
-- **WHEN** the focus moves from "Jugar solo" to "Salir"
+- **WHEN** the focus moves from "Jugar a solas" to "Salir"
 - **THEN** the panel moves level with it, inside the view and clear of the raft
 
 #### Scenario: Walking it with a gamepad
@@ -3241,7 +3334,7 @@ While the local player is downed or in a last stand the objective row SHALL say 
 - **THEN** the row reads "En el suelo: pide agua · 90 s"
 
 ### Requirement: The libreta says what can be won in this run
-From the second run of an install on, the libreta page SHALL have a block headed "Pa' ganarte esta vez" ("To win this time") after what people asked for, ashore and at sea. It holds the thing to try next that the title named, without "Pa' la próxima", with how far the record is counting what this run has done so far (crossings by route, getting up, the coast guard's capture, islands reached and creatures killed). A thing this run cannot give, because it asks to land with another oficio, SHALL give its place to the next one. A closed keepsake whose record the run has completed, or that a favour done in it opens, reads "Ya está: al acabar el viaje, <nombre> entra en tus recuerdos." ("Done: <name> joins your keepsakes when the run ends."), and the next thing to try comes under it. The page still changes nothing: the profile hears of it when the run ends. In co-op each peer reads its own profile's.
+From the second run of an install on, the libreta page SHALL have a block headed "Lo que hay pa' ganar" ("What there is to win") after what people asked for, ashore and at sea. It holds the thing to try next that the title named, without "Pa' la próxima", with how far the record is counting what this run has done so far (crossings by route, getting up, the coast guard's capture, islands reached and creatures killed). A thing this run cannot give, because it asks to land with another oficio, SHALL give its place to the next one. Nothing else is left out: the heading and the lines SHALL be true of a goal that only a later run can give, as landing alone is for a party. A closed keepsake whose record the run has completed, or that a favour done in it opens, reads "Ya está: al acabar el viaje, <nombre> entra en tus recuerdos." ("Done: <name> joins your keepsakes when the run ends."), and the next thing to try comes under it. The page still changes nothing: the profile hears of it when the run ends. In co-op each peer reads its own profile's.
 
 #### Scenario: Solo, the knot is one crossing away
 - **GIVEN** exactly one player, offline, with two raft crossings on record and the knot closed
@@ -3267,6 +3360,11 @@ From the second run of an install on, the libreta page SHALL have a block headed
 - **GIVEN** a player who has never finished a run
 - **WHEN** they open the libreta
 - **THEN** there is no such block
+
+#### Scenario: A goal for another day
+- **GIVEN** exactly one player, offline, on the fourth island, whose turn is on another way off the sandbar
+- **WHEN** they open the libreta
+- **THEN** the block is headed "Lo que hay pa' ganar" and names it, as the title did
 
 ### Requirement: What was won waits with a badge
 A keepsake opened or an ending read for the first time SHALL carry a badge on the Recuerdos page until that side of the page has been shown, across sessions. Its button there, the button that turns to its side and the title's "Recuerdos" show the badge, and the side opens with the focus on the first thing that has one; with none, on the first that is open. The badge has a shape and a sign, not only a colour. Two copies of the game on one profile agree on it.
@@ -3308,15 +3406,15 @@ Every list of the shell that holds more than its frame shows SHALL have the kit'
 - **THEN** the bar stands at the right of the list
 
 ### Requirement: The page of what has been seen
-The Recuerdos page SHALL have a third side, "Lo visto", behind a button of its own, with two lists: the journey's cays, each variant apart, and the ways off a cay, each heading with how many of how many. A row seen SHALL show its name; one not seen SHALL read "¿?", a cay with its first mile, paler and still able to take the focus. Beside the lists the focused row SHALL say what it is and how many times, or where to look for it, and never the name of what was not seen. The page SHALL open on its first heading with the focus on the first row not seen. It works with keys, pad and mouse, the same with exactly 1 player, offline.
+The Recuerdos page SHALL have a third side, "Lo visto", behind a button of its own, with two lists: the journey's cays, each variant apart, and the ways off a cay, each heading with how many of how many. A row seen SHALL show its name; one not seen SHALL read "¿?", a cay with its first mile, paler and still able to take the focus. Beside the lists the focused row SHALL say what it is and how many times, or where to look for it, and never the name of what was not seen. Under the page, in view wherever the lists are scrolled, one line SHALL say how many of how many cays, ways off and people the player has seen, used and met; the people are the ones who remember a player from one run to the next and wait on some cay, and whoever waits on none counts only once met. The page SHALL open on its first heading with the focus on the first row not seen. It works with keys, pad and mouse, the same with exactly 1 player, offline.
 
 #### Scenario: Solo, first look
 - **GIVEN** exactly one player offline who has only stood on the sandbar and left by raft
 - **WHEN** they press "Lo visto"
-- **THEN** the first list reads "Cayos: 1 de 18" with *El banco de arena* by name and the rest as "¿? · milla N", the second "Maneras de salir: 1 de 15", and the focus is on the first "¿?"
+- **THEN** the first list reads "Cayos: 1 de 18" with *El banco de arena* by name and the rest as "¿? · milla N", the second "Maneras de salir: 1 de 15", the focus is on the first "¿?", and the line under the page reads "Cayos: 1 de 18 · Maneras de salir, más abajo: 1 de 15 · Gente conocida: 0 de 25"
 
 #### Scenario: All of it
-- **GIVEN** a profile that has seen every cay and every way off
+- **GIVEN** a profile that has seen every cay and every way off and met everybody
 - **WHEN** the page opens
 - **THEN** no row reads "¿?" and the note is "Ya lo viste todo. Ahora te toca contarlo."
 
@@ -3413,7 +3511,7 @@ The lobby's heading SHALL say whose raft it is by name when the host's has one, 
 - **THEN** their heading has the same name with "(2/4)"
 
 ### Requirement: What the group has behind it
-The lobby that follows "Otra vez" SHALL say, in place of "Otro viaje con el mismo grupo.", which trip of this group is about to start and the furthest mile it got to: "Viaje 3 de este grupo. Lo más lejos: milla 45." ("Trip 3 for this group. Farthest: mile 45."); for a group that never left the first cay, "Viaje 2 de este grupo. Lo más lejos: todavía se ve Cuba." ("Trip 2 for this group. Farthest: Cuba is still in sight."); once the group has reached land, "Viaje 4 de este grupo, que ya sabe llegar." ("Trip 4 for this group. They know the way by now."). The host counts the runs that ended with them as host, in memory only, and tells it to everybody who comes into that lobby, so every lobby says the same, that of somebody who came late or back included; whoever goes back to the title forgets it. The last mile is told only of a landing: a raft lost in the breakers got to the one before it, here, on the summary and in the profile, also one that kept mile 90 before this rule and never landed. A lobby with no run behind it says neither. Solo: exactly 1 player, offline, has no lobby and counts nothing.
+The lobby that follows "Otra vez" SHALL say, in place of "Otro viaje con el mismo grupo.", which trip of this group is about to start and the furthest mile it got to: "Viaje 3 de este grupo. Lo más lejos: milla 45." ("Trip 3 for this group. Farthest: mile 45."); for a group that never left the first cay, "Viaje 2 de este grupo. Lo más lejos: todavía se ve Cuba." ("Trip 2 for this group. Farthest: Cuba is still in sight."); once the group has reached land, "Viaje 4 de este grupo, que ya sabe llegar.", and from its second landing on how many there are, "Viaje 6 de este grupo. Ya llegaron 2 veces." The host counts the runs that ended with them as host, in memory only, and tells it to everybody who comes into that lobby, so every lobby says the same, that of somebody who came late or back included; whoever goes back to the title forgets it. The last mile is told only of a landing: a raft lost in the breakers got to the one before it, here, on the summary and in the profile, also one that kept mile 90 before this rule and never landed. A lobby with no run behind it says neither. Solo: exactly 1 player, offline, has no lobby and counts nothing.
 
 #### Scenario: The second trip
 - **GIVEN** a host and a client whose first run ended on the first cay
@@ -3439,6 +3537,11 @@ The lobby that follows "Otra vez" SHALL say, in place of "Otro viaje con el mism
 - **GIVEN** exactly 1 player, offline, whose run has ended
 - **WHEN** they pick "Otra vez"
 - **THEN** the next run starts, and no trip was counted
+
+#### Scenario: A group that keeps making it
+- **GIVEN** a host and a client who have landed together twice in five runs
+- **WHEN** the host picks "Otra vez" and the client "Al bote"
+- **THEN** both lobbies read "Viaje 6 de este grupo. Ya llegaron 2 veces."
 
 ### Requirement: The game opens as its window was
 From its second start on, the program SHALL open on the whole screen or in a window as the game last sized it, at the same size and place, before the title is ready, and the picture it waits with SHALL have the title's own size there, enlarged by whole pixels, so that nothing moves when the title comes. On the first start, after a window on another screen, or when what was kept cannot be read, it SHALL open as a new game does and the settings size it as the title comes. The player's settings SHALL still decide. Nothing of this on a phone. The same with exactly 1 player, offline.
@@ -3468,7 +3571,7 @@ The oficio window SHALL show, beside the focused oficio's words, a picture of th
 
 #### Scenario: Alone, choosing an oficio
 - **GIVEN** exactly 1 player, offline, who picked a woman's look in "Tu pinta"
-- **WHEN** they press "Jugar solo" and go down the list
+- **WHEN** they press "Jugar a solas" and go down the list
 - **THEN** that same figure stands in each oficio's place, the Médico's lines have the aloe, the cloth and the serum beside them, and the window never moves
 
 #### Scenario: A closed oficio
@@ -3658,7 +3761,7 @@ The mouse's pointer SHALL be drawn in the master palette at the whole number the
 
 #### Scenario: Alone on the title
 - **GIVEN** exactly 1 player, offline, in a 1920×1080 window
-- **WHEN** they move the mouse over "Jugar solo"
+- **WHEN** they move the mouse over "Jugar a solas"
 - **THEN** the pointer is the glove, three screen pixels to each of its own
 
 #### Scenario: Walking with the keys
@@ -3859,7 +3962,7 @@ The crossing's strip SHALL show the shore left behind, the shore ahead (a cay, o
 - **THEN** the shore ahead is a coast with its lights on
 
 ### Requirement: Who sleeps is seen
-While this peer's own player rests with their eyes closed, a picture SHALL stand over the lines of "Eyes closed": every member of the party who rests, this player first, sat asleep in their own look and pinta at twice the size they have on the island. By the picture's people SHALL stand the fire when this player sleeps by one, a palm in a siesta or a wait for the dark in the shade, or the family's bed with its net down, which holds its sleepers, for whoever lies in it. Under them SHALL run the day's strip of the clock, its marker at the hour now. The "z" SHALL rise from this player's head. The fire, the breath and the "z" SHALL keep their own pace however fast the rest makes the world run. Nothing of the island outside SHALL be told by it. Somebody who lies down or gets up SHALL come into it or leave it at once. One offline player sees themselves.
+While this peer's own player rests with their eyes closed, a picture SHALL stand over the lines of "Eyes closed": every member of the party who rests, this player first, sat asleep in their own look and pinta at twice the size they have on the island. By the picture's people SHALL stand the fire when this player sleeps by one, a roof of palm leaves on two posts, over all of them, in a siesta or a wait for the dark in the shade, or the family's bed with its net down, which holds its sleepers, for whoever lies in it. Under them SHALL run the day's strip of the clock, its marker at the hour now. The "z" SHALL rise from this player's head. The fire, the breath and the "z" SHALL keep their own pace however fast the rest makes the world run. Nothing of the island outside SHALL be told by it. Somebody who lies down or gets up SHALL come into it or leave it at once. One offline player sees themselves.
 
 #### Scenario: One player by their fire
 - **GIVEN** one offline player who lies down at night by a lit fire
@@ -3870,6 +3973,11 @@ While this peer's own player rests with their eyes closed, a picture SHALL stand
 - **GIVEN** three players, one of them asleep by a fire
 - **WHEN** a second one lies down
 - **THEN** the sleeper sees both, one on each side of the fire, and "2 de 3 durmiendo. Falta" with the third one's name
+
+#### Scenario: Solo, a siesta
+- **GIVEN** exactly one offline player who lies down in the shade by day
+- **WHEN** their eyes are closed
+- **THEN** they see their own figure asleep under a roof, with no fire and no palm
 
 ### Requirement: The lines of the dominoes table stand in a window
 While this peer's own player sits at the dominoes table, what they do, the count and how to get up SHALL stand in one window as wide as its words, under the objective's row and off the middle of the screen, and under any window of the HUD that already stands there (a friend's note, a boss's bar). A short line shown meanwhile SHALL stand under that window.
@@ -3929,3 +4037,452 @@ On a client, the fade that ends a crossing SHALL stay covered from the moment it
 - **GIVEN** the same two players
 - **WHEN** a third joins before the island is built
 - **THEN** all three land on it together
+
+### Requirement: The crew list says who is after what
+While a teammate's goal row names a thing to find, their block in the crew list SHALL show that thing's short name in grey in the state word's place. A state word ("Cayó", "Descansa" and the rest) takes that place whenever there is one. Solo has no crew list.
+
+#### Scenario: Two friends
+- **GIVEN** Yuni and Papo beside an empty raft site
+- **THEN** Yuni's list reads "sogas" by Papo, and Papo's "cámaras" by Yuni
+
+#### Scenario: Papo falls
+- **WHEN** Papo is downed
+- **THEN** his block reads "Cayó"
+
+### Requirement: Free hands ashore are told a job
+While the local player stands on an island, free and awake, and the goal row leaves them nothing to do (the others bring what is missing; another hand mends or works the raft; the launch waits for the dark; or the ready raft waits for a teammate who is away from it), the notice row SHALL name one job after a quiet spell, then another after a pause (both data). In order: a drink for the thirstiest teammate, when the player carries one and they do not; then drinks for the trip, a spare plank and rope once the raft is built, food, and watching the patrol boat, each player beginning one further on by their place in the party; then, with the raft ready, a fire on the shore, far from it, to draw the guard; the fishing line, for whoever has one; and a coconut thrown to a friend to bat. A drink is what gives at least `drink_gain` (10) of thirst once it has taken back what it takes, so neither sea water, rum nor beer is one. A job already covered by what the party carries is skipped. Each is said once an island. Nothing is said over another line, an open paper or a screen, while a raid comes or while soldiers are ashore. It changes nothing in the run. With exactly 1 player, offline, the jobs that take a friend are never named.
+
+#### Scenario: Four friends, the raft in the making
+- **GIVEN** four players and a raft site that has everything
+- **WHEN** a quiet spell passes
+- **THEN** the first reads only the goal row, and each of the others a job
+
+#### Scenario: Somebody has work
+- **GIVEN** a player whose goal row asks for wood
+- **THEN** no job is named, however long they stand
+
+#### Scenario: A thirsty friend
+- **GIVEN** Papo's thirst at 20 with nothing to drink, and Yuni with free hands and a coconut
+- **THEN** Yuni's next job is to take Papo something to drink
+
+#### Scenario: Alone
+- **GIVEN** exactly 1 player, offline, by day with the raft built and a patrol boat out
+- **WHEN** they wait on their feet
+- **THEN** they read, one after another, of drinks, spares and food, and never of a friend, a lookout or the decoy fire
+
+### Requirement: Friends complain one at a time
+On each peer's screen, a teammate's spoken meter line (steps, wounds, what is killing them, swimming and water know-how) SHALL wait while another player within the tuning's turn distance (7 tiles, `game/resources/meter_voice_tuning.tres`) has a speech bubble, and SHALL be said once nobody near them is speaking, if what it speaks of still holds. The line of the screen's own player SHALL never wait for a teammate. Nothing is sent and the simulation never changes. Solo there is no teammate, so every line shows as soon as it is due.
+
+#### Scenario: Two friends get thirsty at once
+- **GIVEN** a host and a client standing side by side
+- **WHEN** the thirst of both falls to 45 in the same frame
+- **THEN** each screen shows only its own player's line, and the friend's line once that one is gone
+
+#### Scenario: Far apart
+- **GIVEN** a host and a client more than 7 tiles from each other
+- **WHEN** the thirst of both falls to 45 in the same frame
+- **THEN** both lines show at once
+
+#### Scenario: Solo
+- **GIVEN** a solo run, offline, with exactly 1 player
+- **WHEN** their thirst falls to 45
+- **THEN** their line shows at once
+
+### Requirement: Who knocked at the lobby
+The host's lobby SHALL say, on a line of its own, who could not come in: the other version and its own, with who has to download the game again; another copy of the same version; or the name of whoever found it full. The line SHALL go when somebody boards or leaves. A client's lobby shows none.
+
+#### Scenario: A friend with last week's game
+- **GIVEN** a host of version 0.1.900 in the lobby
+- **WHEN** a friend with 0.1.850 tries to join
+- **THEN** the host reads "Alguien quiso entrar con la versión 0.1.850 y la tuya es la 0.1.900. El del número más bajo tiene que bajar el juego nuevo."
+
+#### Scenario: The fifth
+- **GIVEN** four players in the lobby
+- **WHEN** Quinto tries to join
+- **THEN** the host reads "Quinto quiso entrar, pero ya son cuatro." and Quinto reads "La partida está llena: ya van cuatro. Cuando alguien se baje, prueba otra vez."
+
+### Requirement: A lobby nobody reaches
+After 45 seconds with nobody else aboard, the note of a host on a computer SHALL say where Windows keeps the permission it asks for only once, and that everybody needs the same version. The usual note SHALL come back when somebody boards. The run can start with one player all the while.
+
+#### Scenario: One player waits
+- **GIVEN** one player hosting, alone for 45 seconds
+- **THEN** the note reads "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión." and "Empezar viaje" still starts the run
+
+### Requirement: A host who has not opened yet
+When nobody answers at the game this copy was in when its host left, the join screen SHALL say that the host does not answer, to press "Conectar" again at once if the game is still open (a line that dropped, and a body that waits), and to wait for them if it closed, instead of the advice for an address nobody answers at. For an address outside this house it SHALL add that a game opened again needs "Abrir por internet" pressed again. For a house's address while this device is on no network like it, it SHALL add to check the network first, because it has to be the host's. An answer (another version, a full game) is told as it is.
+
+#### Scenario: Back too soon
+- **GIVEN** a friend whose host closed the game
+- **WHEN** they press "Volver a entrar" before the host hosts again
+- **THEN** the join screen reads "Quien hospeda no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
+
+#### Scenario: On another network
+- **GIVEN** a friend who was playing at 192.168.0.20 and whose device is now on no network like it
+- **WHEN** they press "Volver a entrar" and nobody answers
+- **THEN** the line ends "Antes mira tu red: tiene que ser la misma que la de quien hospeda."
+
+### Requirement: What a stop costs
+"Guardar y salir" SHALL say first how many whole minutes this island has been played since it was reached or gone back to, or, under 3 minutes, that there is no better moment. A player who has played 25 minutes since they sat down, or since they last read it, SHALL read once, 8 seconds after an island begins, that it is a good moment to stop: the host and a solo player that everything up to there is saved, a guest that the host is who saves.
+
+#### Scenario: Solo, 22 minutes in
+- **GIVEN** exactly 1 player, offline, 22 minutes into an island
+- **WHEN** they pick "Guardar y salir"
+- **THEN** the window begins "Llevas 22 minutos en esta isla."
+
+#### Scenario: Just landed
+- **GIVEN** a host whose party landed a minute ago
+- **WHEN** they pick "Guardar y salir"
+- **THEN** the window begins "Acaban de llegar a esta isla: es el mejor momento."
+
+### Requirement: Whose computer has the run
+The title of a player who left a run as a guest SHALL say beside "Unirse" who hosted it and on which island it was, and that the host opens it, for 30 days or until that run ends in front of them. Picking "Hospedar partida" SHALL say so once, with "Cancelar" focused, before a new run is hosted. A party run of their own that waits is asked about instead.
+
+#### Scenario: The wrong one hosts
+- **GIVEN** one player whose last run was as Yuni's guest, on island 3
+- **WHEN** they pick "Hospedar partida"
+- **THEN** a window says that the run they share, if Yuni saved it, is in Yuni's game, and "Viaje nuevo" opens a lobby and is not asked again
+
+### Requirement: Eyes close together
+While this peer's own player rests (asleep, in a siesta, waiting or in the family's bed) and somebody of the party on the island is still up, the screen SHALL not be covered: the player sees the island and the HUD, and a small window under the goal reads "Con un ojo abierto…", the party count with who is missing, and how to get up. Once the whole party rests the cover closes as "Eyes closed" says, and it clears again if somebody gets up. No action prompt shows over a player who rests. Drawing only: what the rest gives, what ends it and the pace of the clock do not change. Solo the whole party is one player, so the cover closes at once.
+
+#### Scenario: One friend still works
+- **GIVEN** a host on their feet and a client who lies down to sleep
+- **WHEN** the client's player is asleep
+- **THEN** the client's screen shows the island and reads "Con un ojo abierto…" and "1 de 2 durmiendo. Falta" with the host's name
+
+#### Scenario: The last one lies down
+- **GIVEN** that client, asleep with one eye open
+- **WHEN** the host's player lies down too
+- **THEN** both screens are covered and read "Durmiendo…", and the night runs faster
+
+#### Scenario: Solo
+- **GIVEN** a solo run, offline, with exactly 1 player under the hut at night
+- **WHEN** they lie down to sleep
+- **THEN** the screen is covered at once and reads "Durmiendo…"
+
+### Requirement: A palm is no roof
+When a heat line falls due for a player who stands on an island's sand, under no shade, within 2.5 tiles of a palm (`palm_tiles` in the meter voices' tuning), their character SHALL say in its place that a palm gives coconuts and no shade, and name a roof or the water; where the island has no shade, the water alone. Each player says it once a run; every other heat line is the usual one. A palm gives no shade. Every peer works it out as it does the other lines. Solo the same.
+
+#### Scenario: Solo, waiting out the heat by a palm
+- **GIVEN** one offline player on the first island two tiles from a palm
+- **WHEN** their Calor passes 50
+- **THEN** the bubble over them says a palm line, for example "La mata de coco da coco, pero sombra na'. Un techo, o pa'l agua."
+
+#### Scenario: Once is enough
+- **GIVEN** the same player, still by the palm
+- **WHEN** their Calor passes 75
+- **THEN** they say a `heat_25` line
+
+#### Scenario: Away from the palms
+- **GIVEN** one offline player with no palm within 2.5 tiles
+- **WHEN** their Calor passes 50
+- **THEN** they say a `heat_50` line, and the palm's line is still theirs to say
+
+### Requirement: News on the summary's buttons
+A button of the run summary SHALL have the "!" badge while something new waits behind it: "Recuerdos" while the profile holds something won and not looked at, or its points buy a boost, or the raft's page has opened and sold nothing yet; "Tu oficio" and "Tu pinta" after a run that opened an oficio or a look, until that window has been opened from this summary. Each reads this install's own profile; nothing is sent. Under "Para el próximo viaje" the summary SHALL leave out a level that was 0 and is 0, and the heading with it when no line is left.
+
+#### Scenario: Solo, a new keepsake
+- **GIVEN** exactly one player offline whose run opened a keepsake
+- **WHEN** the summary shows
+- **THEN** "Recuerdos" has the badge, and loses it when the player comes back from that page with no points that buy anything
+
+#### Scenario: Solo, the hard oficio
+- **GIVEN** exactly one player offline whose first landing opened *El Recomendado*
+- **WHEN** the summary shows, and the player opens "Tu oficio" and closes it
+- **THEN** the button had the badge before and has none after
+
+#### Scenario: Landing at level 0
+- **GIVEN** a player at level 0 who lands
+- **WHEN** the summary shows
+- **THEN** no line speaks of the level
+
+### Requirement: A red rag inland
+While the thing somebody left far inland stands with nothing taken from it, out of the view, and this peer's player has not yet been within `seen_tiles` (9) of it with it in view, the player's HUD SHALL show a red rag waving on a pole at the view's edge, where the line from the view's centre to it leaves the band the smoke keeps to, in a small window with an arrow beside it that points the way, as the smoke's. Once an island, `line_delay_s` (9 s) after it stands and never over something the player is saying, the player SHALL say which way it lies from where they are ("Allá pa'l norte hay un trapo rojo en un palo. Alguien dejó algo."), in a bubble only that peer sees. What hides the smoke inland hides the rag: a screen, fog, a squall, a player at sea, held or taken. It SHALL never cover a HUD window, an arrow or the smoke. Each peer draws its own; nothing is sent and the simulation never changes.
+
+#### Scenario: Solo, on landing
+- **GIVEN** one offline player landing on island 3 with the suitcase 50 tiles north
+- **WHEN** 9 s pass and they are saying nothing
+- **THEN** a red rag waves at the top edge of the view and they say it is to the north
+
+#### Scenario: Solo, seen and left
+- **GIVEN** that player
+- **WHEN** they walk up to it, take nothing and go back to the raft
+- **THEN** the rag does not come back
+
+#### Scenario: Two players
+- **GIVEN** a host and a client, both far from it
+- **WHEN** the host's player takes something from it
+- **THEN** the rag goes on both screens
+
+### Requirement: Red edges on the brink
+While the body whose meters the HUD shows is alive with 25 Salud or less, or 40 or less while a drain is taking it, the screen edges SHALL stay red under the HUD's windows, deeper the less is left. The red SHALL breathe slowly and never go out while it lasts, and hold steady with "Reducir destellos" on. It SHALL clear within a second once there is more. The numbers are `hurt_cue_tuning.tres`'s (`brink_*`). Solo shows it the same way with exactly 1 player, offline.
+
+#### Scenario: Solo, dying of thirst
+- **GIVEN** one offline player with no water left in them and Salud falling
+- **WHEN** it reaches 40
+- **THEN** the edges turn red and stay, deeper each second, until they drink or fall
+
+#### Scenario: A remedy clears it
+- **GIVEN** a player at 20 Salud with red edges
+- **WHEN** a remedy takes them to 60
+- **THEN** the edges are clear within a second
+
+#### Scenario: Hurt and safe
+- **GIVEN** a player at 38 Salud whom nothing is draining
+- **THEN** the edges are clear
+
+#### Scenario: Reduce flashes
+- **GIVEN** a player with "Reducir destellos" on at 10 Salud
+- **THEN** the edges are red and do not change from one frame to the next
+
+### Requirement: Low in the water
+The spoken lines for energy and health at 50 and at 25 SHALL have words of their own for a player who is swimming, said in their place: they ask for something that floats or a way out of the water, and never speak of sitting, resting or a remedy. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, the raft gone
+- **GIVEN** one offline player swimming where their raft came apart
+- **WHEN** their energy falls under 50
+- **THEN** their character asks for something that floats, and does not say they will sit down
+
+### Requirement: Work without a ring says to hold
+A tap on work that lasts while the button is held and shows no ring (a paddle, a rope, a brace, a drag) SHALL say to hold the button, also to a player who has filled a ring before. In the one-press mode it says nothing, since a press is enough.
+
+#### Scenario: Solo, a tap on the paddle
+- **GIVEN** one offline player at a paddle
+- **WHEN** they tap the button
+- **THEN** the notice says "Mantén [E] apretá."
+
+### Requirement: The landing says what it took
+When the raft lands with fewer points than it had at sea, the notice row SHALL say once how many and that it can be mended, as soon as the row is free.
+
+#### Scenario: Solo, a hard landing
+- **GIVEN** one offline player whose raft had 52 points at sea
+- **WHEN** it lands with 22
+- **THEN** the notice says the landing took 30
+
+### Requirement: Rest at sea says why not
+The rest key on a crossing SHALL say that nobody sleeps at sea, not that it is not the hour.
+
+#### Scenario: Solo, the rest key on the raft
+- **GIVEN** one offline player on a crossing
+- **WHEN** they press the rest key
+- **THEN** the notice reads "En el mar no se duerme: aguanta hasta tierra."
+
+### Requirement: Pages wait for trouble to pass
+No page of the libreta SHALL show while the viewer lies on the ground or swims on a crossing. The page on show steps aside with the time it has left and comes back after.
+
+#### Scenario: Solo, falling with a page open
+- **GIVEN** one offline player reading a page
+- **WHEN** they fall to the ground and drink something in time
+- **THEN** the page was away meanwhile and comes back with its time
+
+### Requirement: The raft's list stays where it opened
+The list of the raft's jobs SHALL stay open from every spot along the raft where its press is answered, and SHALL shut when the player walks off.
+
+#### Scenario: Solo, at the raft's far end
+- **GIVEN** one offline player at the end of the raft away from its jobs' own point
+- **WHEN** they press to put something on it
+- **THEN** the list opens and stays
+
+### Requirement: The page with the keys follows the hand
+The page that says how to play SHALL name the buttons of the device in use when it comes out, and SHALL be written again when the player changes device while it shows, keeping the time it has left.
+
+#### Scenario: Solo, a controller picked up
+- **GIVEN** one offline player who reads the page after starting on the keyboard
+- **WHEN** they press a button of a controller
+- **THEN** the page names the controller's buttons and goes on with its time
+
+#### Scenario: Solo, before it comes out
+- **GIVEN** one offline player whose page still waits behind the promise
+- **WHEN** they change to a controller and the page comes out
+- **THEN** it names the controller's buttons
+
+### Requirement: The hurricane says what it took
+When the hurricane comes in, each player on the island SHALL read on the notice row, as soon as it is free, that it took a raft that was not tied down, that its remains lie on the shore and that the sea is coming for them, or how many points it shook off a tied one; and that it tore up the stills and rain catchers, if any stood.
+
+#### Scenario: Solo, an untied raft
+- **GIVEN** one offline player with an untied raft and a solar still on the storm key
+- **WHEN** the hurricane comes in
+- **THEN** they read that it took the raft because it was not tied, and then that it tore up what was making water
+
+#### Scenario: Solo, a tied raft
+- **GIVEN** one offline player whose tied raft has 60 points
+- **WHEN** the hurricane comes in
+- **THEN** they read that it shook 25 off it and that it held
+
+### Requirement: The raft's list opens on the tie
+While the hurricane is on its way and the raft can still be tied down, the raft's list SHALL open on the tie, before the mend.
+
+#### Scenario: Solo, a worn raft before the storm
+- **GIVEN** one offline player with an untied raft of 60 points and the hurricane warned
+- **WHEN** they open the raft's list
+- **THEN** the tie is highlighted, with the rope it needs
+
+### Requirement: The player finishes what they are saying
+A line that the weather, a squall felt coming, the tide, the red tide, the norte, the hurricane, the wind on something worn, smoke or a rag seen far off or a landing makes the local player say SHALL wait while there is a line over their head that has not had its reading time (1.5 s and 0.07 s a glyph), and be said after it, in the order they came. A line that cannot wait (a danger, a wound, an answer, a chat phrase, the water entering the cave they are in) SHALL be said at once (a wound waits only for a line that could not wait either, and for a friend beside them who is speaking); one of the first kind that it cuts before it was up for six tenths of its reading time, all its times together, SHALL be said again after it. A line that has waited 15 s, or whose speaker can no longer speak, SHALL be dropped. When a player is taken to sea or set down on a beach, what is over their head and what waits behind it SHALL go, on every screen. This holds the same with exactly 1 player, offline.
+
+#### Scenario: Rain while the sun's line is up
+- **GIVEN** one offline player who has just said what cures a sunstroke
+- **WHEN** fog comes in
+- **THEN** the sunstroke's line stays its whole reading time, and then the player says the fog's
+
+#### Scenario: A danger cuts in
+- **GIVEN** a player half a second into a line about the sky
+- **WHEN** they see a shark
+- **THEN** the shark's line shows at once, and the sky's is said again after it
+
+#### Scenario: Old news
+- **GIVEN** a line that has waited 15 s behind others
+- **WHEN** its turn would come
+- **THEN** it is not said
+
+#### Scenario: Said at sea
+- **GIVEN** one offline player in the water at the end of a crossing, saying that swimming tires and there is nowhere to catch one's breath
+- **WHEN** they land on the next island
+- **THEN** nothing is over their head until they say something of the new beach
+
+#### Scenario: A wound cuts in
+- **GIVEN** one offline player who has just begun to say what the sky is up to
+- **WHEN** something bites them and they bleed
+- **THEN** what cures it is said at once, and the sky's line after it
+
+### Requirement: Leaving a text field with the keyboard
+In every text field of the menus (the name on the first launch and in "Ajustes", the address in "Unirse" and in the invitation), while it is being written in, Down and Up SHALL move the focus to what is under or over the field, if anything is, and what is written SHALL stay. Coming back to the field with an arrow key, it SHALL be written in again at once, after what was there. Esc SHALL go back from the window at the first press, as in every other window. A word that an input method is still composing keeps its keys. Solo: the one player meets it on the first launch.
+
+#### Scenario: Solo, an English speaker on the first launch
+- **GIVEN** one offline player at the window that asks for a name, the caret in the field
+- **WHEN** they press Down and then Right
+- **THEN** the button of the other language is focused and what they had written is still there
+
+#### Scenario: Esc in "Ajustes"
+- **GIVEN** "Ajustes" opened from the title, the caret in the name
+- **WHEN** Esc is pressed once
+- **THEN** the window closes and the name written is kept
+
+### Requirement: What the guard calls out is read whole
+The arrow to the raft, the arrows and names of the other players and the smoke inland SHALL keep clear of every call window on show, by the same rule they follow for a speech bubble. A call window SHALL be placed clear of every speech bubble on show, whoever is speaking, where the view has room for both. The same holds for exactly 1 player, offline.
+
+#### Scenario: A call beside somebody who speaks
+- **GIVEN** exactly 1 player, offline, somebody on the island who is speaking, and a soldier beside them
+- **WHEN** the soldier calls out
+- **THEN** neither the call nor the line covers any of the other
+
+#### Scenario: The arrow to the raft
+- **GIVEN** exactly 1 player, offline, and a call at the view's edge
+- **WHEN** the arrow to the raft would be drawn over it
+- **THEN** it waits until the call is gone
+
+### Requirement: Marks at the view's edge keep clear of what is said
+The arrow to the raft, the arrows to the other players and the smoke inland SHALL not be drawn over any speech bubble on show, whoever is speaking: the player, a friend or somebody on the island. An arrow to another player and the smoke SHALL slide along the view's edge until they are clear, and wait where there is no room; the arrow to the raft keeps its place and SHALL be hidden until the line is gone. The same holds for exactly 1 player, offline.
+
+#### Scenario: Somebody else speaks beside a lone player
+- **GIVEN** exactly 1 player, offline, who says nothing, and somebody beside them who speaks
+- **WHEN** the arrow to the raft or the smoke inland would be drawn over that line
+- **THEN** the arrow to the raft is hidden until the line goes, and the smoke stands clear of it or waits
+
+### Requirement: A boss stays behind with its island
+A boss's bar and the boss music SHALL go as soon as this screen's player has left the boss's island, however near the shore they left from, also while the island's creatures are at rest because nobody is ashore. A friend still ashore near the boss keeps both. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, off with the dolphins beside the crocodile
+- **GIVEN** one offline player near El Viejo, whose bar is up
+- **WHEN** they leave with the dolphins
+- **THEN** the bar and his music go, and the crossing's own bar is in plain sight
+
+### Requirement: A language changed during a run reaches the screen at once
+When the language is changed from a run's pause menu, the HUD's lines, the selected item's line, the objective and every row of the pause menu, the skills' levels included, SHALL be in the new language at once, with no need to move, pick anything, open the menu again or close it: at sea the crossing's strip and its line too, the companions, the storm and a boss by name, the libreta's card with the pages that wait behind it, and the quick-chat wheel. Whatever people, boxes, trades, set pieces and the capture's scene say from then on SHALL be in the new language. What was already said (a notice, a bubble, a note) SHALL keep the words it was said in. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, from Spanish to English
+- **GIVEN** exactly one player offline with the pause menu open in Spanish
+- **WHEN** they pick English in the settings
+- **THEN** the menu's levels, the objective and the line of what is in their hand read in English
+
+#### Scenario: Solo, at sea
+- **GIVEN** exactly one player offline on a crossing, with "¡Amárrate, que ahí viene!" on the sea's row and the game paused
+- **WHEN** they pick English in the settings
+- **THEN** the row reads "Tie down, here it comes!" with the menu still open
+
+#### Scenario: Solo, on the first page
+- **GIVEN** exactly one player offline on their first run, with the promise on the libreta's card and "Cómo se juega" waiting behind it
+- **WHEN** they pick English in the settings
+- **THEN** the promise reads in English at once, and the page after it is "How to play"
+
+#### Scenario: Solo, Ramón afterwards
+- **GIVEN** exactly one player offline who changed Spanish for English in the middle of a run
+- **WHEN** they talk to Ramón
+- **THEN** he answers in English, and what he trades is listed in English
+
+### Requirement: The logbook fills its page
+The logbook of Recuerdos SHALL list the last seven runs, or as many as there are when they are fewer. Beside the keepsakes, where a long cause of death takes two rows, the oldest SHALL be left out so that every line shown is whole; where the page scrolls all seven show. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, ten runs
+- **GIVEN** exactly one player with ten runs in their profile, each told in one row
+- **WHEN** they open the logbook
+- **THEN** the seven newest are listed, newest first, and none is cut
+
+### Requirement: The picture always fits its window
+Whatever word of the window's size is lost on the way to the engine, the picture SHALL be at the largest whole scale the window it is in allows within a second, in a paused game too, with no touch of the player's, and a line of it SHALL be left for a fault report. A window that was mended SHALL still not go under 640x360. The same with exactly 1 player, offline.
+
+#### Scenario: The whole screen opens on a busy computer
+- **GIVEN** a game kept on the whole screen of 1920x1080, and the last change of size as it opens lost, so the picture is fitted to 1920x1056
+- **WHEN** the title has been on the screen for a second
+- **THEN** the picture is three times the view and reaches the four edges
+
+#### Scenario: Solo, the whole screen from the pause menu
+- **GIVEN** exactly one player offline who switches the whole screen on from the paused game's settings, and the last change of size lost
+- **WHEN** a second has gone by, the menu still open
+- **THEN** the picture reaches the edges there too
+
+### Requirement: The goal while a friend is on the ground
+While a friend lies downed on the same island, the objective row of the one who is to go SHALL read "Dale agua a <name> · N s" when something in their bag would stand the friend up, and "Búscale agua a <name> · N s" when nothing would, N the seconds the friend has left, in the color of a warning. One player goes for each fallen friend: somebody with such a drink before somebody without, then the nearest. The others keep their own goal. A hurricane's own goal comes first. With exactly 1 player nobody else can fall, and the row while they are down themselves is unchanged.
+
+#### Scenario: Two friends and no drink
+- **GIVEN** a run of two, Mari with an empty bag
+- **WHEN** Yuni goes down with 87 s left
+- **THEN** Mari's row reads "Búscale agua a Yuni · 87 s"
+
+#### Scenario: A cup in hand
+- **WHEN** Mari picks up a cup of clean water
+- **THEN** her row reads "Dale agua a Yuni" with the seconds left, and once Yuni is up it goes back to the raft
+
+#### Scenario: One of three goes
+- **GIVEN** three friends, one down, the farther of the other two with a cup
+- **THEN** the one with the cup reads that goal and the other goes on with the raft
+
+#### Scenario: Alone
+- **GIVEN** exactly 1 player, offline
+- **THEN** the row never names a friend
+
+### Requirement: The game speaks to who the player is
+Each screen SHALL read its texts for its own player: a woman when their body, or before a run the look picked in the seat they sit in, is a woman's. A change of body in "Tu pinta" SHALL change the words at once, and changing it back SHALL change them back. It works the same with exactly 1 player, offline.
+
+Whoever gave no name SHALL be shown as "Balsera" when she is a woman and "Balsero" when he is a man, with the same number, on every screen; the name in the settings and in the party's list stays "Balsero". Where a run writes down somebody who is no longer there (a kept co-op run, a guest's own part of one, a player removed after a drop), it keeps the name as it was shown. A name somebody wrote stays as it is.
+
+In the run's summary, each player's nickname and the line of how they arrived or were lost SHALL be in that player's form, and the title of the ending where only one arrived SHALL be in the form of the one who did.
+
+The window where a trade is picked, and the endings kept in "Recuerdos", SHALL draw the player's own seat's look when they picked none.
+
+#### Scenario: Solo, there and back
+- **GIVEN** exactly one offline player with no name of their own, in the title's Ajustes
+- **WHEN** they pick a woman in "Tu pinta", and later a man
+- **THEN** the name reads "Balsera", and later "Balsero"
+
+#### Scenario: A man and a woman in one raft
+- **GIVEN** a run with a man and a woman
+- **WHEN** her character says she is soaked
+- **THEN** both screens read it in her form
+
+#### Scenario: The only one who arrived
+- **GIVEN** a run where only a woman landed
+- **WHEN** the summary opens on a man's screen
+- **THEN** the ending is called "Sola"
+
+### Requirement: Labels for everybody
+The menus SHALL name no player in one gender. The title's row for one player reads "Jugar a solas" (it was "Jugar solo"), and whoever hosts is "quien hospeda" (it was "el anfitrión"). A teammate's state word reads "Murió" (it was "Muerto"), "Sin conexión" (it was "Desconectado"), "Cayó" (it was "Caído"), and "Preso" or "Presa" in that teammate's own form. The radio contest offers its prize to "the first raft that calls in" (it was "the first balsero who calls").
+
+#### Scenario: The title
+- **WHEN** the title screen opens in Spanish
+- **THEN** its row for one player reads "Jugar a solas"
+
+#### Scenario: A teammate's state
+- **GIVEN** a run with a man and a woman
+- **WHEN** she is downed, and later the coast guard has her
+- **THEN** his crew list reads "Cayó", and later "Presa"
