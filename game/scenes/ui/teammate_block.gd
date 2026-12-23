@@ -23,6 +23,9 @@ const AWAY_WORD: String = "Al teléfono"
 const SILENT_WORD: String = "Sin señal"
 ## te-esperan: a teammate lying down to rest, whom the rest of the party can join.
 const RESTING_WORD: String = "Descansa"
+## donde-se-metio: the coast guard has them, or rowed them away; in the alert red, with the seconds until they
+## are set ashore again when that is known ("Preso 54 s").
+const TAKEN_WORD: String = "Preso"
 
 static var _ramps: Image = null
 

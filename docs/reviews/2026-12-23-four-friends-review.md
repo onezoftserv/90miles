@@ -38,3 +38,16 @@ Joined on island 3 beside three friends, with the raft not begun. In the first h
 
 ## Joined with the night's other changes
 Four real windows with PRs 580, 585 and 597 joined in, islands 1, 4, 5 and 6 and the last two crossings: errands, jobs and goals agree on every screen, and every rider at sea has something to press. One thing showed: friends in the same sun complained all at once and their bubbles covered the goal. They now take turns, and your own line never waits (`de-uno-en-uno`).
+
+## A whole run with four, and again with two
+From the lobby to the ending, the summary, "Otra vez" and the next run's first beach, with PRs 580, 585, 597 and 619 joined in.
+
+| Moment | What was seen | What was done |
+| --- | --- | --- |
+| A night with three asleep and one at work | Three dark screens, up to five minutes at the ordinary pace | `con-un-ojo-abierto`: they see the island until the last one lies down |
+| A friend rowed away | They read the seconds; whoever stayed read nothing | `donde-se-metio`: "Preso 54 s" in the crew list |
+| The last crossing | 247 script errors after a warned shark was gone | `la-aleta-se-fue` |
+| Down, dead, swimming beside a lost raft | Each has a line that says what comes and which keys work | Nothing |
+| Ending, libreta, summary, "Otra vez" | Each reads at their own pace; the host starts the next one | Nothing |
+
+Islands were reached by command and the raft was laid ready, so the time spent building is the bots', above.

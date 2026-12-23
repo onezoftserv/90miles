@@ -847,6 +847,9 @@ msgstr "Skin: Dark"
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host forwards UDP port 7777 on their router."
 
+msgid "Preso"
+msgstr "Caught"
+
 msgid "Primera llegada de %s."
 msgstr "First landing as %s."
 

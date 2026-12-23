@@ -258,7 +258,7 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Sin señal", "Descansa" or "" for a
+## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Preso", "Sin señal", "Descansa" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
@@ -267,6 +267,8 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
 		return "Caído"
+	if player.taken or player.captive:
+		return TeammateBlock.TAKEN_WORD
 	if silent:
 		return TeammateBlock.SILENT_WORD
 	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
@@ -909,9 +911,12 @@ func refresh() -> void:
 	while _teammates.get_child_count() < others.size():
 		_teammates.add_child(TEAMMATE_SCENE.instantiate())
 	var errands: Dictionary[int, String] = _mates_errands(locale)
+	var gasoline := session.get_node_or_null(NodePath(SinGasolina.NODE_NAME)) as SinGasolina
 	for i: int in others.size():
 		var player := session.body(others[i])
 		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
+		if state == TeammateBlock.TAKEN_WORD and gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
+			state = "%s %d s" % [Habla.t(TeammateBlock.TAKEN_WORD), ceili(gasoline.left_s(player))]
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
