@@ -188,8 +188,22 @@ func accepts_presses() -> bool:
 	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S and not (in_the_dark.is_valid() and in_the_dark.call())
 
 
+## de-una-pantalla-a-otra: the game is still in view and the dark closes on it: nothing of this screen shows before
+## `seen` is emitted, and the time before it takes a press begins there.
+func stay_unseen(seen: Signal) -> void:
+	modulate.a = 0.0
+	seen.connect(_on_seen, CONNECT_ONE_SHOT)
+
+
+func _on_seen() -> void:
+	modulate.a = 1.0
+	shown_at_s = clock.call()
+
+
 func _process(delta: float) -> void:
-	step_prizes(delta)
+	# What was won is counted out where it can be seen.
+	if not (in_the_dark.is_valid() and in_the_dark.call()):
+		step_prizes(delta)
 	if _lost_tune_in_s > 0.0:
 		_lost_tune_in_s -= delta
 		if _lost_tune_in_s <= 0.0:

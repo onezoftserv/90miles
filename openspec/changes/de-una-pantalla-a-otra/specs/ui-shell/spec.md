@@ -69,12 +69,27 @@ The shell SHALL own one screen fade, drawn over the HUD and the screens and unde
 - **THEN** the screen is clear 0.2 s later, no button was picked, and the next press works
 
 ### Requirement: Fade at the run's end
-When the run ends, the screen SHALL fade to white on a peer whose player landed at the journey's end and to black on every other peer and for every other ending (death, the cutter); with "Reducir destellos" on, the landing's fade is a soft tone from the data, never full-screen white. An end that is no landing SHALL hold its last moment first: the still of it stands for 0.35 s, one step dimmer from its first frame, and then the dark falls over 0.8 s, slower than a walk to the next island; a run that ends while a fade is already falling goes on from there with no such breath. The summary or the landing card is shown at once, as before, and the fade clears over it, 1.7 s after the run ended and never later than 2 s. A press skips all of it as it skips any fade.
+When the run ends, the screen SHALL fade to white on a peer whose player landed at the journey's end and to black on every other peer and for every other ending (death, the cutter); with "Reducir destellos" on, the landing's fade is a soft tone from the data, never full-screen white. A run that ends on a death SHALL close on whoever fell last, on every screen that has them in view: the game itself stays in view for 0.6 s with no HUD, bubble or crossing bar over it, then the dark closes round them in a circle over 0.75 s, rests at 44 px for 0.75 s and shuts, in at most 12 whole pictures a second, and the circle follows them if they drift. Nothing of the summary shows before the dark has shut, although it is the screen on show from the first frame; its 0.8 s before it takes a press, and what was won, begin when it can be seen. A press skips it once those 0.6 s have passed, and it is clear 3 s after the death at the latest. Any other end that is no landing, and a death out of the picture, SHALL hold its last moment instead: the still of it stands for 0.35 s, one step dimmer from its first frame, and then the dark falls over 0.8 s, slower than a walk to the next island; a run that ends while a fade is already falling goes on from there with no such breath. That fade clears 1.7 s after the run ended and never later than 2 s, and a press skips it as it skips any fade. The cross of somebody who has just fallen SHALL be drawn 2.4 s after they fell, dropping into the sand with a little dust, and never over them in the frame they die; it stands and can be read from the first frame.
 
 #### Scenario: A solo death
 - **GIVEN** one offline player who dies of thirst
 - **WHEN** the run ends
-- **THEN** the summary is the screen on show in that frame, their last moment stands dimmed for 0.35 s, the screen is black 0.8 s after that, and it is clear on the summary 1.7 s after they died
+- **THEN** the summary is the screen on show in that frame and cannot be seen, the island stays in view for 0.6 s, the dark closes round them and shuts 2.3 s after they died, and the screen is clear on the summary within 3 s
+
+#### Scenario: Solo, a death at sea
+- **GIVEN** one offline player who dies swimming beside the raft
+- **WHEN** the run ends
+- **THEN** the circle closes on them and not on the raft, with no bar and no line of the crossing in it
+
+#### Scenario: The last of four
+- **GIVEN** four players, three of them dead, and all four screens on the same beach
+- **WHEN** the last one falls
+- **THEN** each screen closes on that player
+
+#### Scenario: Taken by the cutter
+- **GIVEN** a run that ends with everybody sent back
+- **WHEN** the run ends
+- **THEN** the still of the last moment stands dimmed for 0.35 s and the screen is black 0.8 s after that
 
 #### Scenario: A solo landing
 - **GIVEN** one offline player leaving the journey's last island alive

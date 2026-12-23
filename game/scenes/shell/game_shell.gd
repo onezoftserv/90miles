@@ -45,6 +45,8 @@ const HOST_LOST_SCENE: PackedScene = preload("res://scenes/ui/host_lost_screen.t
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const TINT_SCENE: PackedScene = preload("res://scenes/world/day_night_tint.tscn")
 const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
+## de-una-pantalla-a-otra: from a player's feet to their middle, in pixels of the world.
+const MIDDLE_PX: Vector2 = Vector2(0.0, -10.0)
 ## A run's first morning: the clock reads 06:00, the start of dawn (docs/GAME_DESIGN.md §5).
 const RUN_START_TIME_S: float = 0.0
 ## The title's line when hosting failed and the backend table has no line for the reason (an
@@ -1169,7 +1171,7 @@ func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:
 
 
 func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
-	body.meters.died.connect(_check_run_over)
+	body.meters.died.connect(_check_run_over.bind(body))
 	# la-experiencia: the run's easing on this player's meters (only the host's meters tick).
 	Experiencia.apply_to(body)
 	# The camera stays over the island, never past its edge.
@@ -1287,7 +1289,8 @@ func _on_island_loaded(loaded: SandbarIsland) -> void:
 # The run ends when nobody is left playing and no island is next: every player is dead, or has
 # left by a route on an island that names no next one. A dropped player keeps it open until they
 # are removed (they may come back); the removal checks again.
-func _check_run_over() -> void:
+# de-una-pantalla-a-otra: `fell` is whoever has just died, when that is why it is asked.
+func _check_run_over(fell: PlayerBody = null) -> void:
 	if flow != Flow.RUN or session == null:
 		return
 	if travel.check() != IslandTravel.Outcome.OVER:
@@ -1312,9 +1315,12 @@ func _check_run_over() -> void:
 	made.unsaved = run_perfil.unsaved
 	# travel-fade: white for this peer's landing, black for every other ending. The summary is
 	# already up under it.
-	# de-una-pantalla-a-otra: any end but a landing holds its last moment for a breath first.
+	# de-una-pantalla-a-otra: any end but a landing holds its last moment for a breath first, and a death closes, on
+	# every screen, on the last one to fall.
 	if made.ending:
 		fade.cover(fade.ending_colour(true))
+	elif fell != null and not travel.devuelto:
+		fade.close_on(fade.ending_colour(false), _middle_of.bind(fell.get_instance_id()))
 	else:
 		fade.cover_ending(fade.ending_colour(false))
 	WeatherManager.stop()
@@ -1334,6 +1340,13 @@ func _check_run_over() -> void:
 	if turns_pages():
 		summary.in_the_dark = fade.is_dark
 		summary.turn_page = turn_page
+	if fade.phase == ScreenFade.Phase.CLOSE:
+		summary.stay_unseen(fade.uncovering)
+		# Nobody's last words are cut by the edge of the dark, nor the crossing's own bar and lines.
+		get_tree().call_group(SpeechBubble.GROUP, &"hide")
+		for crossing: Node in crossings:
+			if is_instance_valid(crossing) and crossing.has_node(^"Hud"):
+				(crossing.get_node(^"Hud") as CanvasLayer).hide()
 	summary.show_summary(made, "Otra vez" if solo or hosting else "", session.multiplayer.get_unique_id())
 	if not solo and not hosting:
 		summary.show_waiting_for_host()
@@ -1344,6 +1357,14 @@ func _check_run_over() -> void:
 		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
 	summary.restart_requested.connect(_restart_solo if solo else _rematch)
+
+
+# de-una-pantalla-a-otra: where the middle of the player `body_id` is on this screen, INF once they are gone.
+func _middle_of(body_id: int) -> Vector2:
+	var body := instance_from_id(body_id) as PlayerBody
+	if body == null or not body.is_inside_tree():
+		return Vector2.INF
+	return world_view.get_global_transform() * (body.get_global_transform_with_canvas().origin + MIDDLE_PX)
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was

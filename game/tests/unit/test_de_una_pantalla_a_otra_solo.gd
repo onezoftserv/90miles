@@ -339,6 +339,116 @@ func test_a_death_on_a_fade_already_falling_takes_no_breath() -> void:
 	assert_true(fade.is_opaque())
 
 
+# --- The dark closes on whoever fell last (ui-shell "Fade at the run's end") ---
+
+
+# A shell in a run whose fade believes it is on a screen, and its player dead.
+func _dead_in_view() -> GameShell:
+	var shell := _shell()
+	_start(shell)
+	_run(shell.fade, _page_s(shell.fade))
+	shell.fade.draws = true
+	watch_signals(shell.fade)
+	_kill(shell.session.body(1))
+	return shell
+
+
+func test_solo_the_dark_closes_round_whoever_fell() -> void:
+	var shell := _dead_in_view()
+	var fade: ScreenFade = shell.fade
+	var tuning: FadeTuning = fade.tuning
+	var summary := shell.screen as SummaryScreen
+	assert_eq(shell.flow, GameShell.Flow.SUMMARY, "the summary is up at once, as before")
+	assert_eq(fade.phase, ScreenFade.Phase.CLOSE)
+	assert_signal_emit_count(fade, "breath_held", 1)
+	assert_eq(summary.modulate.a, 0.0, "and nobody sees it yet")
+	assert_eq(fade._at, shell._middle_of(shell.session.body(1).get_instance_id()).round())
+	assert_gt(fade.hole_px(), 360.0, "the whole picture stays in view")
+	var drawn: Dictionary[float, bool] = {}
+	var last: float = INF
+	for i: int in roundi((tuning.still_s + tuning.close_s + tuning.rest_s) / STEP_S) - 1:
+		fade.advance(STEP_S)
+		assert_lte(fade.hole_px(), last, "it only ever closes")
+		last = fade.hole_px()
+		drawn[last] = true
+	assert_eq(last, tuning.rest_px, "and rests on them")
+	assert_lte(drawn.size(), ceili(tuning.close_s * ScreenFade.CIRCLE_HZ) + 1, "in whole pictures, 12 a second at most")
+	_run(fade, tuning.shut_s + 2.0 * STEP_S)
+	assert_eq(fade.phase, ScreenFade.Phase.HOLD, "shut")
+	assert_eq(fade.shade.color.a, 1.0)
+	assert_eq(fade.hole_px(), -1.0)
+	_run(fade, tuning.bare_hold_s + STEP_S)
+	assert_eq(summary.modulate.a, 1.0, "the summary comes up out of it")
+	_run(fade, tuning.in_s + STEP_S)
+	assert_false(fade.is_busy())
+	assert_lte(tuning.still_s + tuning.close_s + tuning.rest_s + tuning.shut_s + tuning.bare_hold_s + tuning.in_s, 3.0)
+
+
+func test_a_press_skips_the_circle_but_not_the_last_moment() -> void:
+	var shell := _dead_in_view()
+	var fade: ScreenFade = shell.fade
+	var summary := shell.screen as SummaryScreen
+	_run(fade, fade.tuning.still_s - STEP_S)
+	assert_false(fade.skip(), "hands are still fighting")
+	_run(fade, 2.0 * STEP_S)
+	now_s = 10.0
+	assert_true(fade.skip())
+	assert_eq(summary.modulate.a, 1.0)
+	_run(fade, fade.tuning.skip_in_s)
+	assert_false(fade.is_busy())
+	assert_false(summary.accepts_presses(), "the press that skipped it picks nothing")
+	now_s += SummaryScreen.ACCEPT_DELAY_S
+	assert_true(summary.accepts_presses())
+
+
+func test_out_of_the_picture_it_is_the_breath_and_a_new_fade_shuts_the_circle() -> void:
+	var fade := FADE_SCENE.instantiate() as ScreenFade
+	add_child_autofree(fade)
+	fade.set_process(false)
+	fade.draws = true
+	for gone: Vector2 in [Vector2.INF, Vector2(-40.0, 100.0)] as Array[Vector2]:
+		fade.close_on(Color.BLACK, func() -> Vector2: return gone)
+		assert_eq(fade.phase, ScreenFade.Phase.OUT)
+		fade._finish()
+	var at: Array[Vector2] = [Vector2(100.0, 100.0)]
+	fade.close_on(Color.BLACK, func() -> Vector2: return at[0])
+	at[0] = Vector2(120.0, 100.0)
+	_run(fade, STEP_S)
+	assert_eq(fade._at, Vector2(120.0, 100.0), "it follows a swimmer who drifts")
+	at[0] = Vector2.INF
+	_run(fade, STEP_S)
+	assert_eq(fade._at, Vector2(120.0, 100.0), "and stays where they were last seen")
+	fade.cover(Color.BLACK)
+	assert_true(fade.is_opaque(), "a page asked for meanwhile finds it dark")
+
+
+func test_the_cross_is_planted_once_the_dark_has_shut() -> void:
+	var shell := _dead_in_view()
+	var keeper := AnimoPlaces.of(shell.session)
+	assert_eq(keeper.crosses.size(), 1, "it stands from the first frame, for whoever asks")
+	if keeper.crosses.is_empty():
+		return
+	var cross: AnimoPlace = keeper.crosses[0]
+	var look := cross.get_node(NodePath(StructureLook.NODE_NAME)) as Node2D
+	var rise: CrossRise = null
+	for child: Node in cross.get_children():
+		rise = child as CrossRise if child is CrossRise else rise
+	assert_not_null(rise)
+	if rise == null:
+		return
+	rise.set_process(false)
+	assert_false(look.visible, "but not over the body in the frame they die")
+	var tuning: FadeTuning = shell.fade.tuning
+	assert_gt(CrossRise.AFTER_S, tuning.still_s + tuning.close_s + tuning.rest_s + tuning.shut_s)
+	rise.step(CrossRise.AFTER_S + 0.01)
+	assert_true(look.visible)
+	assert_lt(look.position.y, 0.0, "it comes from above")
+	rise.step(0.25)
+	assert_eq(look.position.y, 0.0, "into the sand")
+	rise.step(1.0)
+	assert_true(rise.is_queued_for_deletion())
+
+
 func test_a_fade_that_covers_again_takes_the_still_it_finds() -> void:
 	var fade: ScreenFade = _shell().fade
 	fade.cover(Color.BLACK)

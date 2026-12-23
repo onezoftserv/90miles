@@ -32,6 +32,8 @@ func test_nobody_waits_for_a_teammates_page() -> void:
 		return
 	host.with_pages = true
 	papo.with_pages = true
+	# de-una-pantalla-a-otra: the client's fade believes it is on a screen.
+	papo.fade.draws = true
 	# The host's page never moves: its screen stays as it was when each one began.
 	host.fade.set_process(false)
 	assert_true(await shells.begin_run(), "both are in the run")
@@ -42,6 +44,7 @@ func test_nobody_waits_for_a_teammates_page() -> void:
 	assert_eq(papo.flow, GameShell.Flow.RUN)
 	assert_true(await shells.end_run(), "each has its summary at once, whatever its fade does")
 	assert_true(papo.fade.is_busy(), "the client's own breath")
+	assert_eq(papo.fade.phase, ScreenFade.Phase.CLOSE, "its dark closes on whoever fell last")
 	assert_true(await shells.wait(func() -> bool: return not papo.fade.is_busy()))
 	var old_session: int = papo.session.get_instance_id()
 	host.fade._finish()

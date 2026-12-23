@@ -6,7 +6,7 @@ The owner asked for a full pass over the art and its motion (2026-12-22). In the
 
 - **A run begins and ends on a page turned**: menu to run, summary to run, run or summary to title or lobby go through the fade that travel has. The next screen is there and works at once; a press skips the page. From menu to menu there is none.
 - **What is read first waits** for the first picture with all its time: the libreta's first page and the first line somebody says.
-- **Death is held for a breath**: the last moment stands one step dimmer for 0.35 s, then the dark falls over 0.8 s. The summary is clear 1.7 s after the run ends, within the 2 s the spec had.
+- **A death closes on whoever fell last**: the game stays in view for 0.6 s, the dark closes round them in a circle, rests on them and shuts, and the summary comes up out of it within 3 s. Any other end that is no landing stands one step dimmer for 0.35 s, then the dark falls over 0.8 s. The cross of the fallen is planted after that, not on top of them in the same frame.
 - **Every fade goes in 8 even steps** instead of a smooth ramp.
 - **A press in the dark picks nothing** on a menu or a summary that nobody can see yet; it only clears the screen.
 - **The endings' pictures live**: people breathe out of step, palms lean, a lamp goes out for a moment, a gull crosses with its shadow, the cutter's deck rides the swell. The album's photos stay still.

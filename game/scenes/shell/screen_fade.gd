@@ -20,6 +20,8 @@ extends CanvasLayer
 ## de-una-pantalla-a-otra: the shade goes over in SHADE_STEPS even steps, as everything drawn here
 ## moves in steps. `cover_ending` is a run's end that is no landing: the still is held for a breath,
 ## one step dimmer, and then the dark falls slower.
+## `close_on` is a run's end on a death (an idea and first sketch of the between-runs pass): the game itself stays in
+## view, with no HUD on it, and the dark closes in a circle on whoever fell last, rests round them and shuts.
 
 ## The screen is fully covered (every time it gets there).
 signal covered
@@ -29,6 +31,8 @@ signal cleared
 signal timed_out
 ## de-una-pantalla-a-otra: a run ended with no landing, and the still of its last moment stands for a breath.
 signal breath_held
+## de-una-pantalla-a-otra: what is under the fade begins to show: it starts to clear, or is clear at once.
+signal uncovering
 
 enum Phase {
 	## Clear: nothing drawn.
@@ -39,6 +43,8 @@ enum Phase {
 	HOLD,
 	## Clearing.
 	IN,
+	## de-una-pantalla-a-otra: the game in view, and the dark closing on a point of it.
+	CLOSE,
 }
 
 const TUNING: FadeTuning = preload("res://resources/fade_tuning.tres")
@@ -46,11 +52,15 @@ const TUNING: FadeTuning = preload("res://resources/fade_tuning.tres")
 const EPSILON_S: float = 0.0001
 ## de-una-pantalla-a-otra: how many even steps the shade is drawn in, clear to covered.
 const SHADE_STEPS: float = 8.0
+## The circle is drawn this many times a second, as everything that moves here.
+const CIRCLE_HZ: float = 12.0
 # The widest a row of the libreta line gets, and the middle of the picture it stands on.
 const LINE_PX: float = 400.0
 const MIDDLE_PX: float = 320.0
 
 var tuning: FadeTuning = TUNING
+## Whether anybody can see it: false in a run with no display.
+var draws: bool = DisplayServer.get_name() != "headless"
 var phase: Phase = Phase.IDLE
 ## How covered the screen is, from 0 (clear) to 1.
 var alpha: float = 0.0
@@ -75,6 +85,11 @@ var _in_s: float = 0.0
 var _unclear_s: float = 0.0
 # Seconds since the fade left IDLE (a press skips only after `skip_after_s`).
 var _busy_s: float = 0.0
+# `close_on`: who it closes on (a Callable giving their middle on this screen, INF once they are gone), the last
+# place it gave, and how far from there the farthest corner of the screen is.
+var _where: Callable = Callable()
+var _at: Vector2 = Vector2.ZERO
+var _reach_px: float = 0.0
 
 @onready var frozen: TextureRect = $Frozen
 @onready var shade: ColorRect = $Shade
@@ -127,7 +142,7 @@ func is_opaque() -> bool:
 
 ## de-una-pantalla-a-otra: whether what is under the fade cannot be seen yet: it still covers, or holds.
 func is_dark() -> bool:
-	return phase == Phase.OUT or phase == Phase.HOLD
+	return phase == Phase.OUT or phase == Phase.HOLD or phase == Phase.CLOSE
 
 
 ## de-una-pantalla-a-otra: whether a run's first picture is still on its way in on `node`'s screen.
@@ -187,6 +202,49 @@ func cover_ending(to: Color) -> void:
 	_draw_state()
 
 
+## de-una-pantalla-a-otra: the end of a run in which somebody has just fallen. `where` gives their middle on this
+## screen, asked anew at every picture (a swimmer drifts, a raft rides). The game stays in view `still_s`, and no press
+## skips that, because hands are still fighting; then `to` closes round them, rests and shuts, and the screen clears as
+## after a `cover`. With another fade under way, with them out of the picture or with no display it is `cover_ending`.
+func close_on(to: Color, where: Callable) -> void:
+	var at: Vector2 = where.call() if where.is_valid() else Vector2.INF
+	if phase != Phase.IDLE or not draws or not Rect2(Vector2.ZERO, shade.size).has_point(at):
+		cover_ending(to)
+		return
+	_clear_line()
+	_auto = true
+	_in_s = tuning.in_s
+	_unclear_s = 0.0
+	_busy_s = 0.0
+	colour = to
+	_where = where
+	_aim()
+	breath_held.emit()
+	_enter(Phase.CLOSE, tuning.still_s + tuning.close_s + tuning.rest_s + tuning.shut_s)
+
+
+## How much of the game `close_on` leaves in view, as a radius in pixels; under 0 with no circle at all.
+func hole_px() -> float:
+	if phase != Phase.CLOSE:
+		return -1.0
+	var at_s: float = floorf((_phase_s - tuning.still_s) * CIRCLE_HZ + EPSILON_S) / CIRCLE_HZ
+	if at_s < tuning.close_s:
+		# It comes in fast and slows down on them.
+		return roundf(lerpf(tuning.rest_px, _reach_px, pow(1.0 - clampf(at_s / maxf(tuning.close_s, EPSILON_S), 0.0, 1.0), 2.0)))
+	var shut: float = (at_s - tuning.close_s - tuning.rest_s) / maxf(tuning.shut_s, EPSILON_S)
+	return roundf(tuning.rest_px * (1.0 - clampf(shut, 0.0, 1.0)))
+
+
+# Where whoever fell is on the screen now, and how far the farthest corner is from there, its own pixel too.
+func _aim() -> void:
+	var at: Vector2 = _where.call() if _where.is_valid() else Vector2.INF
+	if at.is_finite():
+		_at = at.round()
+	_reach_px = 0.0
+	for corner: Vector2 in [Vector2.ZERO, Vector2(shade.size.x, 0.0), Vector2(0.0, shade.size.y), shade.size] as Array[Vector2]:
+		_reach_px = maxf(_reach_px, _at.distance_to(corner) + 1.0)
+
+
 ## The libreta line read on the covered screen: `body` under `header`. Only a `cover` that has not
 ## begun to clear takes it; the hold then lasts `line_hold_s` from now.
 func set_line(header: String, body: String) -> void:
@@ -219,7 +277,7 @@ func line_shown() -> String:
 ## A press: a `cover` still covering or holding clears now, quickly. A fade a caller holds
 ## (`fade_out`) is not the player's to skip. Returns whether it skipped.
 func skip() -> bool:
-	if not _auto or _busy_s < tuning.skip_after_s or (phase != Phase.OUT and phase != Phase.HOLD):
+	if not _auto or not is_dark() or _busy_s < (tuning.still_s if phase == Phase.CLOSE else tuning.skip_after_s):
 		return false
 	alpha = 1.0
 	_drop_frozen()
@@ -259,6 +317,10 @@ func advance(delta: float) -> void:
 			alpha = _ramp(1.0)
 			if _phase_s >= _length_s - EPSILON_S:
 				_reach_cover()
+		Phase.CLOSE:
+			_aim()
+			if _phase_s >= _length_s - EPSILON_S:
+				_reach_cover()
 		Phase.HOLD:
 			if _auto and _phase_s >= _length_s - EPSILON_S:
 				_enter(Phase.IN, _in_s)
@@ -291,6 +353,10 @@ func _start_out(to: Color, seconds: float) -> void:
 	if phase == Phase.HOLD:
 		_draw_state()
 		return
+	# A new threshold while the dark was closing on somebody: it is shut at once, and never opens again to fall.
+	if phase == Phase.CLOSE:
+		_reach_cover()
+		return
 	if seconds <= 0.0 or alpha >= 1.0:
 		_reach_cover()
 		_draw_state()
@@ -315,10 +381,13 @@ func _enter(next: Phase, length_s: float) -> void:
 	_length_s = length_s
 	_from = alpha
 	_draw_state()
+	if next == Phase.IN:
+		uncovering.emit()
 
 
 func _finish() -> void:
 	var was_busy: bool = phase != Phase.IDLE
+	var unseen: bool = is_dark()
 	phase = Phase.IDLE
 	alpha = 0.0
 	opening = false
@@ -328,6 +397,8 @@ func _finish() -> void:
 	_drop_frozen()
 	_clear_line()
 	_draw_state()
+	if unseen:
+		uncovering.emit()
 	if was_busy:
 		cleared.emit()
 
@@ -368,5 +439,11 @@ func _draw_state() -> void:
 	var shown: float = roundf(alpha * SHADE_STEPS) / SHADE_STEPS
 	# A still that has a shade of its own on it takes only what is missing.
 	shade.color = Color(colour, clampf((shown - _still_alpha) / (1.0 - _still_alpha), 0.0, 1.0) if _still_alpha < 1.0 else 1.0)
+	var circle := shade.material as ShaderMaterial
+	circle.set_shader_parameter(&"radius_px", hole_px())
+	if phase == Phase.CLOSE:
+		shade.color.a = 1.0
+		circle.set_shader_parameter(&"size_px", shade.size)
+		circle.set_shader_parameter(&"at_px", _at)
 	header_label.modulate.a = shown
 	text_label.modulate.a = shown

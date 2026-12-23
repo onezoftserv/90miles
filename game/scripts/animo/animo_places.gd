@@ -466,9 +466,19 @@ func _raise(at: Vector2, line_id: StringName, kind: CrossKind) -> AnimoPlace:
 		cross.visit_pool = CRUZ_BEFORE if cross.remembered else CRUZ_VISIT
 		cross.visit_key = StringName("%s_%d_%d" % [cross.visit_pool, index, crosses.size()])
 	add_child(cross)
+	if kind == CrossKind.FALLEN:
+		CrossRise.over(cross, _bodies())
 	crosses.append(cross)
 	cross_raised.emit(cross)
 	return cross
+
+
+func _bodies() -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
+	if _session != null:
+		for peer_id: int in _session.peer_ids():
+			found.append(_session.body(peer_id))
+	return found
 
 
 func _stand_piece(piece: SetPieceData, rng: RandomNumberGenerator, layout: IslandLayoutData, shore: Vector2i) -> void:
