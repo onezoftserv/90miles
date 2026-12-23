@@ -30,7 +30,7 @@ const SHIPPED: Array[String] = [
 	"hair_gorra_roja", "hair_lanchero", "hair_lanchero_rojo", "hair_marisol", "hair_mirta", "hair_novia",
 	"hair_novio", "hair_papo", "hair_ramon", "hair_rosita", "hair_senora_del_cayo", "hair_suset", "hair_tania",
 	"hair_tito", "hair_tomas", "hair_turista", "hair_yamile", "hair_yarey", "hair_yoyo", "hair_yunior",
-	"hair_yusnavy", "item_flask_papo", "outfit_bata", "outfit_delantal", "outfit_enfermera", "outfit_farera",
+	"hair_yusnavy", "item_flask_papo", "outfit_bata", "outfit_delantal", "outfit_delantal_azul", "outfit_enfermera", "outfit_farera",
 	"outfit_futbol", "outfit_guayabera", "outfit_harapos", "outfit_hawaiana", "outfit_inspector", "outfit_jean",
 	"outfit_lanchero", "outfit_marinera", "outfit_merolico", "outfit_mono", "outfit_novia", "outfit_pelota",
 	"outfit_pescador", "outfit_sayon", "outfit_tee_saya", "outfit_tee_shorts", "outfit_tee_shorts_boy", "outfit_tee_shorts_panza",
