@@ -35,6 +35,10 @@ const PATH: String = "res://resources/norte_tuning.tres"
 ## What the local player says as each level comes, one per level; es and en pair by index.
 @export var lines_es: PackedStringArray
 @export var lines_en: PackedStringArray
+## de-noche-no-hay-sol: what they say instead when the sky closes over (`cloud_from_level`) at night, with no
+## sun to lose until the morning.
+@export var night_line_es: String
+@export var night_line_en: String
 ## The weather window's short text while each level holds, one per level.
 @export var hints_es: PackedStringArray
 @export var hints_en: PackedStringArray
@@ -103,6 +107,16 @@ func clouds(level: int) -> bool:
 ## What the local player says as `level` comes, in `locale` (English falls back to Spanish); "" at 0.
 func line(level: int, locale: String = Habla.locale) -> String:
 	return _pick(lines_es, lines_en, level, locale)
+
+
+## Whether `level` closes the sky over a player who sees no sun now, at night: said in other words.
+func closes_at_night(level: int, night: bool) -> bool:
+	return night and level == cloud_from_level and not night_line_es.is_empty()
+
+
+## The first of those words, in `locale`.
+func night_line(locale: String = Habla.locale) -> String:
+	return night_line_en if locale == "en" and not night_line_en.is_empty() else night_line_es
 
 
 ## The weather window's text while `level` holds, in `locale`; "" at 0.

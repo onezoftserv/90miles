@@ -65,6 +65,9 @@ const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
 const POT_ID: StringName = &"caldero"
 const CATCHER_KIT_ID: StringName = &"rain_catcher_kit"
+## de-noche-no-hay-sol: the recipes whose ground the still's and the catcher's tips ask for.
+const STILL_RECIPE_ID: StringName = &"destilador"
+const CATCHER_RECIPE_ID: StringName = &"rain_catcher_kit"
 
 var session: CoopSession = null
 ## The player of this screen: their own body never waits for a friend to finish (de-uno-en-uno).
@@ -337,8 +340,8 @@ func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
 	if _quiet(player) or player.inventory == null:
 		return &""
 	var bag: Inventory = player.inventory
-	# A catcher stands on sand too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.
-	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0 and not session.off_island(peer_id):
+	# A catcher stands on the ground too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.
+	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0 and not session.off_island(peer_id) and _ground_takes(player, CATCHER_RECIPE_ID):
 		_rain_said[peer_id] = true
 		return RAIN_HINT_KEY
 	if player.meters.thirst >= tuning.hint_thirst or bag.count_id(JUG_ID) <= 0:
@@ -377,12 +380,23 @@ func _said(peer_id: int, key: StringName, island: int) -> bool:
 
 
 # el-destilador-a-su-hora: whether a still set up here and now would drip: ashore and out of the water, by day,
-# with no rain, fog or grey sky. Until then the tip waits, and is said once it does (still thirsty, that is).
+# with no rain, fog or grey sky, and none on its way, on ground that takes one (not the buoy's steel). Until then
+# the tip waits, and is said once it does (still thirsty, that is).
 func _sun_for_a_still(peer_id: int, player: PlayerBody) -> bool:
 	if session.off_island(peer_id) or player.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT, MovementStep.Move.DIVE]:
 		return false
+	if _squall_warned() or not _ground_takes(player, STILL_RECIPE_ID):
+		return false
 	var level: int = session.sky.norte if session.sky != null else 0
 	return SolarStill.sun_out(session.climate, level, NorteTuning.standard())
+
+
+# Whether what the recipe `id` builds may stand where `player` does.
+func _ground_takes(player: PlayerBody, id: StringName) -> bool:
+	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
+	if recipe == null or player.terrain == null:
+		return true
+	return SitePlacer.ground_fits(player.cell(), recipe, player.terrain, [] as Array[Vector2])
 
 
 # Whether a solar still stands on the island now.
