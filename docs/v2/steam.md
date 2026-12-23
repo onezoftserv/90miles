@@ -179,7 +179,7 @@ A game about Cubans has players there and family on both sides, so nothing may d
 - **The profile belongs to the computer's user and not to the Steam account.** It remembers which account it is mirrored to, and asks before giving everything to another one.
 - **Every one can be earned alone** and none asks for a second player. In a group a landing counts for whoever died on the way too: that is what v1 keeps.
 - A typed seed (clave) adds nothing to the counts, so it earns none, except that a creature first seen in one stays in the album. The daily's first try earns like any run. The secret cay stays a secret: no achievement names it.
-- Steam allows 100 at first. Each needs a name and a line in every language (Spanish twice, for Spain and Latin America, which are separate on Steam and get the same Cuban text) and one picture of 256×256, made from the game's own art (Steamworks makes the grey one).
+- Steam allows 100 at first. Each needs a name and a line in every language (Spanish twice, for Spain and Latin America, which are separate on Steam and get the same Cuban text) and two pictures of 256×256, won and not won, made from the game's own drawings (`docs/v2/art/los-logros.md`).
 
 The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what each reads, both languages, and what the player says of each. A profile from v1 gets on the first day whatever it already answers.
 

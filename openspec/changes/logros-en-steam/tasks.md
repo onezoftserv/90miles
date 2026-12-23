@@ -26,6 +26,6 @@
 
 ## 5. By hand, with an account, and documents
 
-- [ ] 5.1 On Steam's site, before the upload: English and both kinds of Spanish set up, and "Automatically generate unachieved icons" ticked; `docs/release/steam.md` says where. With the lists uploaded and published on the game's own number: (1) one logro won in a run shows Steam's pop-up in the copy uploaded to Steam; (2) a profile with 20 of them, how the first start looks; (3) Steam offline and back; (4) two accounts on one computer; (5) the longest name and text in the pop-up, in English and in Spanish.
+- [ ] 5.1 On Steam's site, before the upload: English and both kinds of Spanish set up, and "Automatically generate unachieved icons" not ticked (each logro brings both of its pictures); `docs/release/steam.md` says where. With the lists uploaded and published on the game's own number: (1) one logro won in a run shows Steam's pop-up in the copy uploaded to Steam; (2) a profile with 20 of them, how the first start looks; (3) Steam offline and back; (4) two accounts on one computer; (5) the longest name and text in the pop-up, in English and in Spanish.
 - [ ] 5.2 `docs/v2/steam.md` (built), `tasks/logros-en-steam.md`.
 - [ ] 5.3 Import twice, smoke, GUT, the Python tool suites, `openspec validate`.

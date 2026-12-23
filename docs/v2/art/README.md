@@ -24,7 +24,7 @@ Drawn before anything is built, so that whoever builds a change of v2 decides no
 | `y-la-balsa-otra-vez` | [y-la-balsa-otra-vez.md](y-la-balsa-otra-vez.md), [the booby](boba.md) | `vara`, `carnada`, `rolos`, `rastro`, `boba`, `nido_boba`, `seagull_laugh`; one look |
 | `mas-letra-chiquita` | [mas-letra-chiquita.md](mas-letra-chiquita.md) | `rompientes` |
 | `un-pasito-al-fondo` | [un-pasito-al-fondo.md](un-pasito-al-fondo.md) | `bultos`, `bultos_flota`, `maletin`, `recado`, `raya`; four looks |
-| `los-logros` | [los-logros.md](los-logros.md) | `logros` |
+| `los-logros`, `logros-en-steam` | [los-logros.md](los-logros.md) | `logros`, `logros_sello` |
 
 Each page has its boards, a table of cells (where in the sheet, what it stands on, frames, what goes over and under, whether it may be flipped), the rows that copy it into the game, what the code has to give, what is easy to undo by mistake, and what was decided. A sheet's PNG is in `sheets/`, a person's heads and clothes in `sheets/people/`, the `.tres` files in `data/`.
 
@@ -45,6 +45,7 @@ Each page has its boards, a table of cells (where in the sheet, what it stands o
 | A row of `mood_fx.json` | The list of targets in `tools/art/test_mood.py`, in alphabetical order |
 | A row of `creature_sheets.json` | The ids in `tools/art/test_creatures.py`, in alphabetical order |
 | An icon | The two counts in `tools/art/test_items.py`, together with its `game/resources/items/<id>.tres` |
+| A picture of the interface (`ui/`), as `"kind": "painted"` in `ui_kit.json` | `tools/art/test_ui.py`: its size in `test_sizes`, and its name in `test_outer_corners_transparent` if its corners are filled |
 | A gesture that plays once (`el-amarillo`'s `stop`) | `ONCE` in `tools/art/test_gestures.py` |
 | A row with `loose` (water, sand or cord that has no outline) | `LOOSE` in `game/tests/unit/test_art_tracked.gd`, with the same rows and colours. And once, by the first change built: `tools/art/test_boats.py` asks that every `loose` of the recipes be one of `boats.py`'s; it has to ask it only of what `boats.py` paints (`if "loose" in entry and name in self.painted`) |
 
