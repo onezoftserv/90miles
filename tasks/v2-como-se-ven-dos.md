@@ -1,3 +1,0 @@
-## v2 (after 1.5; decided by the owner on 2026-11-08)
-- [x] How the rest of v2's new content looks, drawn before anybody builds it (2026-12-23): thirteen more pages in `docs/v2/art/` for `se-vende-balsa`, `y-la-balsa-otra-vez`, `vecinos-que-vuelven`, `el-frio-y-el-merengue`, `hay-puesto`, `un-pasito-al-fondo`, `otros-cuatro-sitios` and `mas-letra-chiquita`, with finished sheets, looks and data files, boards by day, at night and in fog, and every row tried in a copy of the game's art tools. Their task lists say to take them as they are. Nothing is in the game
-- [ ] How the hotel of v2 looks (`veintiseis-palmas`, `se-te-nota`, `doblando-turno`): being drawn, in `docs/v2/art/` as the others

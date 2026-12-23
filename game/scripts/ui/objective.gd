@@ -34,7 +34,8 @@ extends RefCounted
 ##              cada-cual-lo-suyo: on a staged site the first of the party reads what the stage lacks and
 ##              each of the others a different thing the rest of the build does.
 ##   DELIVER    everything is in hand: "Lleva to' pa' la balsa".
-##   AWAITED    everything is in the teammates' hands, nothing in this player's: "Otros traen lo que falta".
+##   AWAITED    everything is in the teammates' hands, nothing in this player's: "Otros traen lo que falta",
+##              or with one friend "Papo trae lo que falta".
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
@@ -81,24 +82,35 @@ static func fallen(session: CoopSession, peer: int, text: HudText, locale: Strin
 	return Goal.new(Step.FALLEN, text.objective_line(key, locale) % ceili(maxf(body.meters.downed_time_left_s, 0.0)))
 
 
-## de-a-dos: the goal of whoever goes to a friend on the ground, or null: with nobody down, or when another
-## friend goes. One goes for each: somebody with a drink before somebody without, then the nearest. The row is
-## where a new player reads that a drink is what stands a friend up.
+## de-a-dos: the goal of whoever goes to a friend on the ground, or null: with nobody down, or when others go.
+## Whoever has the least time left comes first, and each gets a friend of their own while there are enough on
+## their feet: somebody with a drink before somebody without, then the nearest. The row is where a new player
+## reads that a drink is what stands a friend up.
 static func raise(session: CoopSession, peer: int, text: HudText, locale: String) -> Goal:
-	var able: Array[int] = hands(session)
-	if not able.has(peer):
+	var free: Array[int] = hands(session)
+	if not free.has(peer):
 		return null
+	var fallen_ones: Array[int] = []
 	for other: int in session.peer_ids():
 		var friend := session.body(other)
-		if other == peer or friend == null or friend.captive or friend.meters.dead or not friend.meters.downed or session.off_island(other):
-			continue
-		var goes: int = able[0]
-		for hand: int in able:
+		if friend != null and not friend.captive and not friend.meters.dead and friend.meters.downed and not session.off_island(other):
+			fallen_ones.append(other)
+	fallen_ones.sort_custom(func(one: int, two: int) -> bool:
+		var one_s: float = session.body(one).meters.downed_time_left_s
+		var two_s: float = session.body(two).meters.downed_time_left_s
+		return one_s < two_s or (one_s == two_s and one < two))
+	for other: int in fallen_ones:
+		if free.is_empty():
+			return null
+		var friend := session.body(other)
+		var goes: int = free[0]
+		for hand: int in free:
 			if _goes_before(session.body(hand), session.body(goes), friend):
 				goes = hand
 		if goes == peer:
 			var key: StringName = &"raise" if UsePlan.friend_cup_slot(session.body(peer), friend) >= 0 else &"raise_dry"
 			return Goal.new(Step.RAISE, text.objective_line(key, locale) % [session.player_name(other), ceili(maxf(friend.meters.downed_time_left_s, 0.0))])
+		free.erase(goes)
 	return null
 
 
@@ -151,7 +163,8 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	return goal
 
 
-# The others have the rest; de-a-dos: with one friend it is that friend, by name.
+# The others have the rest; de-a-dos: with one friend it is that friend, by name. Whoever looks on is no hand
+# themself.
 static func _awaited(session: CoopSession, peer: int, text: HudText, locale: String) -> String:
 	var others: Array[int] = hands(session)
 	others.erase(peer)

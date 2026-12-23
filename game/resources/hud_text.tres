@@ -720,6 +720,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"rest_hint_storm": PackedStringArray("[%s] Echarte a aguantar", "[%s] Lie down and ride it out"),
 &"rest_wait_storm": PackedStringArray("Aquí afuera el viento te lleva: busca un techo o un hueco.", "Out here the wind will take you: find a roof or a pit."),
 &"rest_hint_wait_shade": PackedStringArray("Pa' esperar la noche, [%s] bajo techo", "To wait for dark, [%s] under a roof"),
+&"let_go": PackedStringArray("Mantén [%s] y hasta aquí llegaste", "Hold [%s] to call it a day"),
 &"rest_party_here": PackedStringArray("%d de %d descansan. [%s] y el tiempo vuela", "%d of %d resting. [%s] and time flies"),
 &"rest_party_shade": PackedStringArray("%d de %d descansan. [%s] bajo techo", "%d of %d resting. [%s] under a roof"),
 &"rest_party_fire": PackedStringArray("%d de %d descansan. [%s] con candela", "%d of %d resting. [%s] by a fire"),
