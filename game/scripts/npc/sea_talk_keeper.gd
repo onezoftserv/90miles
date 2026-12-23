@@ -255,5 +255,13 @@ func call_at_sea(serial: int, npc_id: String, line_id: String) -> void:
 		recuerdos.note_said([words.id])
 	var look := crossing.get_node_or_null(^"Companions") as CrossingCompanionsLook
 	var sprite: Sprite2D = look.sprites.get(StringName(npc_id)) if look != null else null
-	if sprite != null and sprite.visible:
-		session().call_shown.emit(sprite, DeathLines.text(words, CoopSession.locale_of(session())))
+	if sprite == null or not sprite.visible:
+		return
+	# mijo-y-mija: a shout to the one who fell in is in their form on every deck; a swimmer reads it as their own.
+	var her: bool = Habla.woman
+	if words.slot == OVERBOARD and crossing.rider_state(multiplayer.get_unique_id()) != Crossing.Rider.IN_WATER:
+		for peer: int in crossing.peers():
+			if crossing.rider_state(peer) == Crossing.Rider.IN_WATER:
+				her = session().is_woman(peer)
+				break
+	session().call_shown.emit(sprite, DeathLines.text(words, CoopSession.locale_of(session()), false, her))

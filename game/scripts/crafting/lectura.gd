@@ -114,8 +114,7 @@ static func pages_for(text: TextData, reader: PlayerBody, seen: Array, rng: Rand
 static func page_text(entry: TextEntryData, locale: String) -> String:
 	if entry == null:
 		return ""
-	var english: bool = locale.begins_with("en")
-	var heading: String = entry.heading_en if english and not entry.heading_en.is_empty() else entry.heading_es
+	var heading: String = Habla.both(entry.heading_es, entry.heading_en, locale)
 	var body: String = entry.body_in(locale)
 	return body if heading.is_empty() else "%s\n%s" % [heading, body]
 

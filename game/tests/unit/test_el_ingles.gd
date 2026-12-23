@@ -66,9 +66,9 @@ func _script_texts() -> PackedStringArray:
 		LoVisto.WAY_ONCE, SummaryScreen.BOAT_NOTE, SummaryScreen.BOAT_TEXT, LobbyScreen.READING_TAG,
 		JourneyStrip.LANDED_WITH_PEOPLE, JourneyStrip.LANDED_SHORTEST, JourneyStrip.LANDED_LONGER, LobbyScreen.PARTY_LANDED_TIMES,
 		RunPrize.LANDED_AS, RunPrize.LANDED_AS_WITHOUT, RunPrize.LANDED_LEFT, RunPrize.LANDED_LEFT_ONE, RunPrize.LANDED_LEFT_NONE,
-		SummaryScreen.CUT_NOTE, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS,
+		SummaryScreen.CUT_NOTE, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS, HostLostScreen.NEXT_STEP_IN_RUN,
 		SummaryScreen.LEFT_HEADING, SummaryScreen.GIVEN_UP_HEADING, RecuerdosKeeper.LEFT_CAUSE, RecuerdosKeeper.SAVED_CAUSE, PauseMenu.ABANDON_LINE_DEAD, PauseMenu.ABANDON_LINE_HELD, PauseMenu.ABANDON_LINE_LAST, PauseMenu.ABANDON_LINE_END,
-		PauseMenu.TAKE_LINE, SummaryScreen.LEFT_LAST_NOTE, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
+		PauseMenu.TAKE_LINE, PauseMenu.SAVE_INSTEAD, SummaryScreen.LEFT_LAST_NOTE, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.NEVER_LANDED, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")
@@ -146,9 +146,9 @@ func test_formatted_menu_lines_read_in_english() -> void:
 
 func test_data_reads_its_english_field_and_falls_back_to_spanish() -> void:
 	var pescador := GameState.content.get_entry(&"backgrounds", &"pescador") as BackgroundData
-	assert_eq(Habla.field(pescador, "name"), pescador.name_es)
+	assert_eq(Habla.field(pescador, "name"), "Pescador")
 	Habla.set_locale("en")
-	assert_eq(Habla.field(pescador, "name"), pescador.name_en)
+	assert_eq(Habla.field(pescador, "name"), "Pescador (fisher)")
 	var bare := BackgroundData.new()
 	bare.name_es = "Pescador"
 	assert_eq(Habla.field(bare, "name"), "Pescador", "no English: the Spanish")

@@ -111,7 +111,7 @@ func flood_line(step: int, locale: String = Habla.locale) -> String:
 ## (a step's hint) or, with none, the tide's own: "Marea 6:00".
 func flood_window(word: String, left_s: float, locale: String = Habla.locale) -> String:
 	var seconds: int = maxi(0, ceili(left_s - 0.0001))
-	var own: String = flood_window_en if locale.begins_with("en") else flood_window_es
+	var own: String = Habla.both(flood_window_es, flood_window_en, locale)
 	return "%s %d:%02d" % [word if not word.is_empty() else own, seconds / 60, seconds % 60]
 
 
@@ -126,10 +126,7 @@ func flood_hint(step: int, locale: String = Habla.locale) -> String:
 static func pick_flood_text(es: PackedStringArray, en: PackedStringArray, step: int, locale: String) -> String:
 	if step <= 0 or es.is_empty():
 		return ""
-	var at: int = mini(step, es.size()) - 1
-	if locale == "en" and at < en.size() and not en[at].is_empty():
-		return en[at]
-	return es[at]
+	return Habla.of_lists(es, en, mini(step, es.size()) - 1, locale)
 
 
 ## `rolls` different rows of the cache's loot, by weight.

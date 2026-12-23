@@ -140,7 +140,7 @@ func test_the_ending_counts_companions() -> void:
 	assert_true(EndingScene.fills(EndingRoleData.NpcEndState.LOST, EndingRoleData.NpcEndState.DIED))
 	assert_false(EndingScene.fills(EndingRoleData.NpcEndState.LOST, EndingRoleData.NpcEndState.ARRIVED))
 	var todos := EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "en", {PAPO: EndingRoleData.NpcEndState.ARRIVED} as Dictionary[StringName, int])
-	assert_eq(todos[2]["text"], "Papo turns back and pats whatever got us here, twice, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\"", "his beach line, in English too")
+	assert_eq(todos[2]["text"], "Papo turns back and gives Florida two pats, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\"", "his beach line, in English too")
 	var left := EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {PAPO: EndingRoleData.NpcEndState.LEFT_BEHIND} as Dictionary[StringName, int])
 	# los-finales (2026-12-13): 5 -> 6, the piling line ("Pisamos arena...") is on every landing card.
 	assert_eq(left.size(), 6, "left behind, his chair is empty too")

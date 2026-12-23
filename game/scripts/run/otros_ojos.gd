@@ -23,8 +23,8 @@ static func ways() -> DeathLines:
 
 
 ## What this peer's player says about `key` now, in `locale`: `first`, its first way, or another one. It
-## counts as said, so ask only when it shows.
-static func say(session: CoopSession, key: StringName, first: String, locale: String) -> String:
+## counts as said, so ask only when it shows. `her`: whoever says it, when a teammate does.
+static func say(session: CoopSession, key: StringName, first: String, locale: String, her: bool = Habla.woman) -> String:
 	if first.is_empty() or ways().count(key) == 0:
 		return first
 	var others: Array[DialogueLineData] = ways().pool(key)
@@ -33,7 +33,7 @@ static func say(session: CoopSession, key: StringName, first: String, locale: St
 		ids.append(line.id)
 	var at: int = next_of(session, ids)
 	keep(session, ids[at])
-	return first if at == 0 else DeathLines.text(others[at - 1], locale)
+	return first if at == 0 else DeathLines.text(others[at - 1], locale, false, her)
 
 
 ## Which of `ids` this peer's player says next: one never said, else the one said longest ago, looking from

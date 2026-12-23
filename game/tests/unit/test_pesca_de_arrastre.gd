@@ -140,6 +140,23 @@ func test_solo_reeling_through_its_runs_parts_the_line() -> void:
 	assert_eq(crossing.troll.sharks_drawn, 0, "no fish, no blood")
 
 
+# sin-soga-pero-zarpa: "hold it" alone would part the line: with a fish on, the answer to a tap says when to ease.
+func test_solo_a_tap_with_a_fish_on_says_to_hold_and_when_to_ease() -> void:
+	var crossing := _fishing()
+	var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(crossing.session(), 1, true)
+	hud.prompt.set_physics_process(false)
+	hud.prompt.target = crossing.troll.point
+	hud._say_hold()
+	assert_eq(hud.notice.shown_text(), "Mantén [E] apretá.", "paying it out is a plain hold")
+	_cast(crossing)
+	CrossingRig.run(crossing, 12.0)
+	assert_eq(crossing.troll.state, S.BITE)
+	hud._say_hold()
+	assert_eq(hud.notice.shown_text(), "Mantén [E] y afloja cuando tire.")
+
+
 func test_solo_a_fish_nobody_reels_gets_away() -> void:
 	var crossing := _fishing(120.0)
 	var body := crossing.body_of(1)

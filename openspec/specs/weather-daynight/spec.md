@@ -162,7 +162,7 @@ When it passes (the trade wind comes in), the host lays again every pick-up of t
 ### Requirement: Weather sync
 Weather state and phase SHALL be host-authoritative and synced to clients on change and on join.
 
-The host sends the time of day, day, weather, the squall warning, the time left on the current weather and whether a squall is forecast to every client when it joins, whenever the phase or weather changes, a squall is warned or a forecast begins, and every 10 s in between. A client's clock runs between messages but never rolls weather and never builds pressure; it takes the host's values when they arrive, and ignores clock messages not sent by the host and values out of range. A state with no forecast value reads as no forecast. The pressure itself is never sent. With exactly 1 player (solo, offline) nothing is sent and the host's clock is the only one.
+The host sends the time of day, day, weather, the squall warning, the time left on the current weather and whether a squall is forecast to every client when it joins, whenever the phase or weather changes, a squall is warned or a forecast begins, and every 10 s in between. A client's clock runs between messages but never rolls weather and never builds pressure; it takes the host's values when they arrive, except that a phase or a weather that began on the client up to 3 s before the host's stays begun, and a weather that ended there up to 3 s before the host's stays ended (each change is told once), and ignores clock messages not sent by the host and values out of range. A state with no forecast value reads as no forecast. The pressure itself is never sent. With exactly 1 player (solo, offline) nothing is sent and the host's clock is the only one.
 
 #### Scenario: Join during fog
 - GIVEN the host's weather is fog and the phase is night
@@ -183,6 +183,16 @@ The host sends the time of day, day, weather, the squall warning, the time left 
 - **GIVEN** two clients connected to a host
 - **WHEN** one client sends the other a clock message
 - **THEN** the other client's time and weather do not change
+
+#### Scenario: A client a moment ahead
+- **GIVEN** a client whose own count brought the hurricane in one second before the host's
+- **WHEN** the host's message arrives with the hurricane still a second away
+- **THEN** the hurricane goes on blowing on the client, which is told once that it came in and never that it passed
+
+#### Scenario: A client far ahead
+- **GIVEN** a client whose own count brought the hurricane in twenty seconds before the host's
+- **WHEN** the host's message arrives
+- **THEN** the client's sky goes back to the warning, its player does not say that the hurricane passed, and says it once when it does
 
 ### Requirement: Calm and squall data
 Calm and squall SHALL be `WeatherData` files in `game/resources/weather/` that pass the content validator. Every number of the clock's presentation, the roll and the squall pressure SHALL be read from data (`day_cycle.tres`, the weather files, `squall_pressure.tres`), so retuning never needs a script edit. Calm is scorching (heat ×2, clear sky); squall is a storm triggered by the pressure, warned 60 s early by the horizon line, lasting 120 s, followed by the trade wind (`brisa`, tarp-sail), which lasts 180 s and is followed by calm. The squall keeps a roll weight, which only the crossing reads for its own squall. The pressure's numbers and tint colours are provisional until a playtest (`docs/GAME_DESIGN.md` §5). The same data applies with exactly 1 player.
@@ -704,7 +714,7 @@ On reef islands only, by day, the weather roll SHALL sometimes bring the heat do
 - **THEN** the heat dome is never the roll
 
 ### Requirement: The red tide
-On about one run in five, decided by the run seed, the reef islands SHALL carry a red tide for the party's stay: eating oysters, fish (raw or cooked), lobster or conch there SHALL poison on a 60% roll, while crabs, eggs, coconuts and fruit stay safe. Each player SHALL hear once that the water smells of it. Any other island SHALL be clear of it.
+On about one run in five, decided by the run seed, the reef islands SHALL carry a red tide for the party's stay: eating oysters, fish (raw or cooked), lobster or conch there SHALL poison on a 60% roll, while crabs, eggs, coconuts and fruit stay safe. Each player SHALL hear, once on each island that has it, that the water smells of it: the words SHALL name fish, oysters, conch and lobster and speak of this cay, not of a day. Any other island SHALL be clear of it, and nothing SHALL be said there.
 
 #### Scenario: A lone player lands on a red reef
 - **GIVEN** one offline player on a red-tide run reaching a reef island
@@ -715,6 +725,11 @@ On about one run in five, decided by the run seed, the reef islands SHALL carry 
 - **GIVEN** the same run, the party lands on an island that is not a reef
 - **WHEN** they eat a cooked fish
 - **THEN** the tide's poison never rolls
+
+#### Scenario: Two red reefs, one after the other
+- **GIVEN** one offline player who heard of the red tide on a reef and lands on another reef
+- **WHEN** they come ashore
+- **THEN** they say it again, for this cay
 
 ### Requirement: The king tide
 On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from midday to dusk (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player SHALL hear it coming once before each king tide. Any other island and any other run SHALL be unchanged.
@@ -930,3 +945,24 @@ Going on with a kept run SHALL not be a restart of the island. A squall SHALL co
 - **GIVEN** a solo player on the storm key who tied the family's boat down, or left it loose when the hurricane came in
 - **WHEN** they close the game, during the storm or after it, and go on
 - **THEN** the tied boat is still tied and carries them once the storm has passed, and the lost one is still gone
+
+### Requirement: Rain with the sun out
+When a squall's first drops are drawn while the noon sun is still out, a peer's own player who stands in it (in the open, on land or on a deck) SHALL say one of the data's handwritten lines, once a run, in turn after whatever they are saying: that it rains with sun and that the sun burns as before. It SHALL be the one this player has not heard, or heard longest ago. In the shade, in the water, outside 10:00 to 16:00 or with a screen over the run nothing is said. No meter changes. With exactly 1 player, offline, the one player says it.
+
+#### Scenario: Solo, drops at noon
+- **GIVEN** one offline player in the open at 11:00 with a squall 40 s away
+- **WHEN** it is 29 s away and the first drops fall
+- **THEN** they say one of the lines, and nothing more of it for the rest of the run
+
+#### Scenario: Solo under a roof
+- **GIVEN** one offline player in the shade at noon
+- **WHEN** the first drops fall
+- **THEN** they say nothing of the sun
+
+### Requirement: The first picture is as dark as its hour
+The first picture a player sees of a run SHALL be as dark as the clock and the sky say, with no change of its own before or after. Only what changes afterwards SHALL come little by little. The same with exactly 1 player, offline.
+
+#### Scenario: Solo at dawn
+- **GIVEN** exactly one player offline whose run begins at dawn
+- **WHEN** the island is first drawn
+- **THEN** it is as dark as that hour asks for, and from there it only clears

@@ -40,7 +40,7 @@ effects = Array[ExtResource("c_effect")]([SubResource("Heal"), SubResource("Sick
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_pastillas")
-description_es = "Un pomito de pastillas pa'l corazón, vencidas hace años. La etiqueta 'tá en inglés. A veces te levantan, a veces no hacen na' y alguna vez caen mal. Si eres médico, sabes leer la etiqueta y mal no te caen. A Alfredo le hacen falta más que a ti."
+description_es = "Un pomito de pastillas pa'l corazón, vencidas hace años. La etiqueta 'tá en inglés. A veces te levantan, a veces no hacen na' y alguna vez caen mal. Si eres {médico|médica}, sabes leer la etiqueta y mal no te caen. A Alfredo le hacen falta más que a ti."
 description_en = "A little bottle of heart pills, expired years ago. The label is in English. Sometimes they pick you up, sometimes they do nothing and now and then they make you sick. If you're a doctor, you can read the label and they never do. Alfredo needs them more than you."
 category = 6
 tags = Array[int]([11])

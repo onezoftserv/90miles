@@ -197,7 +197,7 @@ func test_the_question_fits_in_both_languages() -> void:
 	var menu: PauseMenu = shell.hud.pause_menu
 	for locale: String in ["es", "en"]:
 		Habla.set_locale(locale)
-		var lines: Array[String] = [Habla.t(PauseMenu.COUNTED_LINES[PauseMenu.Role.SOLO]), Habla.t(PauseMenu.COUNTED_LINES[PauseMenu.Role.HOST])]
+		var lines: Array[String] = [Habla.t(PauseMenu.COUNTED_LINES[PauseMenu.Role.SOLO]), "%s %s" % [Habla.t(PauseMenu.COUNTED_LINES[PauseMenu.Role.HOST]), Habla.t(PauseMenu.SAVE_INSTEAD)]]
 		for guests: String in [PauseMenu.ABANDON_LINES[PauseMenu.Role.CLIENT], PauseMenu.ABANDON_LINE_HELD, PauseMenu.ABANDON_LINE_LAST, PauseMenu.ABANDON_LINE_END]:
 			lines.append("%s %s" % [Habla.t(PauseMenu.TAKE_LINE), Habla.t(guests)])
 		for line: String in lines:

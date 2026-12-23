@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "La tabla de alquiler, un palo de madera dura de mástil, la lona de vela y dos sogas pa' amarrarlo to'. Una tabla, un balsero."
-description_en = "The rental board, a hardwood pole for a mast, the tarp for a sail and two ropes to lash it all. One board, one balsero."
+description_es = "La tabla de alquiler, un palo de madera dura de mástil, la lona de vela y dos sogas pa' amarrarlo to'. Una tabla, {un balsero|una balsera}, y solo sale de un cayo con caseta de tablas."
+description_en = "The rental board, a hardwood pole for a mast, the tarp for a sail and two ropes to lash it all. One board, one {balsero|balsera}, and it only sails from a cay with a board shack."
 inputs = Dictionary[StringName, int]({
 &"hardwood": 1,
 &"rope": 2,

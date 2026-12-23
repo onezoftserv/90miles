@@ -103,8 +103,8 @@ func test_the_next_fork_lists_its_islands_and_its_heading_is_in_ink() -> void:
 		ys.append(label.position.y)
 	assert_eq(ys.size(), 2)
 	if ys.size() == 2:
-		assert_almost_eq(ys[0], float(marks[3]["y"]) + LibretaPage.LINE_HEIGHT / 2.0, 1.0, "the first name one line under island 4's miles")
-		assert_almost_eq(ys[1] - ys[0], LibretaPage.LINE_HEIGHT, 0.5, "the second under it")
+		assert_almost_eq(ys[0], float(marks[3]["y"]) + page.line_px / 2.0, 1.0, "the first name one line under island 4's miles")
+		assert_almost_eq(ys[1] - ys[0], page.line_px, 0.5, "the second under it")
 
 
 func test_a_passed_fork_inks_the_island_taken() -> void:
@@ -178,8 +178,8 @@ func test_every_fork_fits_the_route_in_both_languages() -> void:
 			for fork: Dictionary in page.fork_marks():
 				var stop: int = fork["index"]
 				# The names stay clear of the stop below them (Cuba is at the bottom).
-				var below: float = float(marks[stop - 2]["y"]) - LibretaPage.LINE_HEIGHT / 2.0
-				var bottom: float = float(fork["y"]) + LibretaPage.LINE_HEIGHT / 2.0 + LibretaPage.LINE_HEIGHT * (fork["options"] as Array).size()
+				var below: float = float(marks[stop - 2]["y"]) - page.line_px / 2.0
+				var bottom: float = float(fork["y"]) + page.line_px / 2.0 + page.line_px * (fork["options"] as Array).size()
 				assert_lte(bottom, below, "seed %d %s: island %d's names clear of the stop below" % [seed_value, locale, stop])
 			for label: Label in page.fork_labels():
 				assert_true(page.track_rect().encloses(label.get_global_rect()), "seed %d %s: '%s' inside the route: %s in %s" % [seed_value, locale, label.text, label.get_global_rect(), page.track_rect()])

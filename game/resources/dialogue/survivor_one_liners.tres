@@ -446,7 +446,7 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_wrecked_3"
 speaker_id = &"narrator"
-text_es = "La embarcación terminó en seis pedazos, y el que venía arriba, en uno. Salió ganando."
+text_es = "La embarcación terminó en seis pedazos, y quien venía arriba, en uno. Salió ganando."
 text_en = "The ride ended up in six pieces, the rider in one. Call it a win."
 emotion = 5
 

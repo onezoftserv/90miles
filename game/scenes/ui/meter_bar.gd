@@ -165,7 +165,7 @@ func show_value(new_value: float) -> void:
 	bar.value = new_value
 	value_label.text = "%d" % roundi(new_value)
 	show_trend(_trend)
-	label.add_theme_color_override(&"font_color", step_color(step_of(meter, new_value)))
+	HudStyle.paint(label, step_color(step_of(meter, new_value)))
 	pulsing = is_critical(meter, new_value)
 	if not pulsing:
 		_pulse_s = 0.0
@@ -340,9 +340,10 @@ func _style_bar() -> void:
 # The pulse at `amount` (0: steady, 1: full alert) on the outline and the value, never the label.
 # A drain's glow shows in the outline's place when no pulse runs.
 func _show_alert(amount: float) -> void:
-	if _outline_style != null:
-		_outline_style.border_color = HudStyle.OUTLINE.lerp(PULSE_COLOR, amount)
-	value_label.add_theme_color_override(&"font_color", HudStyle.CREAM.lerp(PULSE_COLOR, amount))
+	var edge: Color = HudStyle.OUTLINE.lerp(PULSE_COLOR, amount)
+	if _outline_style != null and _outline_style.border_color != edge:
+		_outline_style.border_color = edge
+	HudStyle.paint(value_label, HudStyle.CREAM.lerp(PULSE_COLOR, amount))
 
 
 # The lost part holds, then shrinks: linearly over loss_drain_s from where it stood when the hold

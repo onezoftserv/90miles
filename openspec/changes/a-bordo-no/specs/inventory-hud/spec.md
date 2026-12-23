@@ -1,12 +1,12 @@
 ## MODIFIED Requirements
 
 ### Requirement: The launch's strength warning
-The launch prompt of a built raft or of a carrier ready to ride SHALL add the line "Flojo: si caes, nadas poco." ("Weak: fall in, you won't last.") while the player reading it has less than 30 energy: a fall into the sea costs 10, and under 20 a swimmer is the sharks' first choice. Each peer reads its own player. While the player reading it has less Sed or Hambre than a body needs to mend (50) and carries something that really gives it (not what has rotted, nor sea water or rum, nor what they lack the tool to open, nor a plant the party has not named), the prompt SHALL also add "Come y toma antes de zarpar." ("Eat and drink before you sail."), since nothing in the bag can be used at sea. Neither line refuses the launch. With exactly 1 player, offline, the rule is the same.
+The launch prompt of a built raft or of a carrier ready to ride SHALL add the line "Débil: si caes, nadas poco." ("Weak: fall in, you won't last.") while the player reading it has less than 30 energy: a fall into the sea costs 10, and under 20 a swimmer is the sharks' first choice. Each peer reads its own player. While the player reading it has less Sed or Hambre than a body needs to mend (50) and carries something that really gives it (not what has rotted, nor sea water or rum, nor what they lack the tool to open, nor a plant the party has not named), the prompt SHALL also add "Come y toma antes de zarpar." ("Eat and drink before you sail."), since nothing in the bag can be used at sea. Neither line refuses the launch. With exactly 1 player, offline, the rule is the same.
 
 #### Scenario: Solo, straight from the build
 - **GIVEN** one offline player with 12 energy beside their built raft
 - **WHEN** the prompt is drawn
-- **THEN** its lines include "Flojo: si caes, nadas poco."; with 30 energy it does not
+- **THEN** its lines include "Débil: si caes, nadas poco."; with 30 energy it does not
 
 #### Scenario: Solo, thirsty with a coconut in the bag
 - **GIVEN** one offline player with 40 thirst and a coconut beside their built raft

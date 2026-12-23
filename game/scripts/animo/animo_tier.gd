@@ -28,8 +28,8 @@ extends Resource
 
 
 func display_name(locale: String = Habla.locale) -> String:
-	return name_en if locale == "en" and not name_en.is_empty() else name_es
+	return Habla.both(name_es, name_en, locale)
 
 
 func means(locale: String = Habla.locale) -> String:
-	return means_en if locale == "en" and not means_en.is_empty() else means_es
+	return Habla.both(means_es, means_en, locale)

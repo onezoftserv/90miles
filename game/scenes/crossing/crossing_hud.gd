@@ -500,9 +500,14 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 			CrossingBeat.Kind.SHARK_PASS:
 				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
 				var fin_s: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
-				if now >= fin_s - Crossing.EPSILON_S and not crossing.is_shooed(beat):
+				# cada-tabla-su-aleta: a client on a board waits for the host to say whose it circles.
+				if now >= fin_s - Crossing.EPSILON_S and not crossing.is_shooed(beat) and (not crossing.is_board_route() or crossing.fins.has(index)):
+					var mine: bool = CrossingCalls.footing(crossing, _viewer()) != CrossingCalls.Footing.BOARD or crossing.fin_is_at(index, _viewer())
+					# One that somebody else has to shoo asks nothing, so it is said once.
+					if not mine and not _showing(now, fin_s):
+						continue
 					# la-jefa-avisa: the tiger's pass is named as hers.
-					var words: PackedStringArray = CrossingCalls.fin(crossing, _viewer(), beat.side() == CrossingBeat.Side.EAST, crossing.is_boss_pass(index), text)
+					var words: PackedStringArray = CrossingCalls.fin(crossing, _viewer(), beat.side() == CrossingBeat.Side.EAST, crossing.is_boss_pass(index), text, mine)
 					calls.append(Call.new(fin_s, beat.time_s, HudText.pick(words, locale)))
 			CrossingBeat.Kind.SWELL:
 				var swell_s: float = maxf(beat.time_s - crossing.swell.lead_s(crossing), 0.0)

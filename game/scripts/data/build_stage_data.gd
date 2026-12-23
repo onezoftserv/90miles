@@ -16,9 +16,7 @@ extends DataPart
 
 ## The name in `locale`: English when asked for and present, else Spanish.
 func get_display_name(locale: String = Habla.locale) -> String:
-	if locale.begins_with("en") and not name_en.is_empty():
-		return name_en
-	return name_es
+	return Habla.both(name_es, name_en, locale)
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

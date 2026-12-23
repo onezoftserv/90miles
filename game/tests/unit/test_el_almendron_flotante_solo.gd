@@ -7,6 +7,7 @@ extends GutTest
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CAR: StringName = &"almendron"
+const SUNK: StringName = &"almendron_hundido"
 var settings_path: String = UserTmp.path("test_el_almendron_flotante_solo_settings.cfg")
 
 
@@ -111,6 +112,42 @@ func test_a_whole_car_lies_off_the_next_landing() -> void:
 	await wait_process_frames(1)
 	assert_eq(sighting.fed, route.care_units(), "fuelled")
 	assert_true(sighting.ready_to_ride(), "ready to take the party on")
+	assert_true(shell.hud.way_out_lines().has(route.beached_ready_es), "cada-tabla-su-aleta: and the libreta asks for no more")
+	assert_false(shell.hud.way_out_lines().has(route.beached_line_es))
+
+
+# cada-tabla-su-aleta: the libreta told the party to look for "another way off" with their own car afloat beside them,
+# and never named it.
+func test_the_libreta_writes_the_car_that_brought_them() -> void:
+	var shell := _shell()
+	await _land_after(shell, _result(CAR, 90.0))
+	var car := GameState.content.get_entry(&"routes", CAR) as RouteData
+	var routes := _routes(shell)
+	assert_true(shell.hud.way_out_lines().has(car.beached_line_es))
+	assert_false(shell.hud.way_out_lines().has(routes.hint_of(CAR, "es")), "not the hint of one that never floated")
+	routes.reveal_all()
+	assert_false(routes.has_untold(), "every other way found, the car is not one to look for")
+	assert_eq(routes.beached_line("en"), car.beached_line_en)
+	(routes.sightings[CAR] as RouteSighting).gone = true
+	assert_eq(routes.beached_line("es"), "", "gone with its riders")
+
+
+# cada-tabla-su-aleta: the guard said that they sank a car the party had seen go down two islands before.
+func test_what_the_sea_took_nobody_else_sinks() -> void:
+	var shell := _shell()
+	var record: RunRecord = shell.session.run_record
+	var caught := _result(CAR, 0.0, true)
+	caught.caught = true
+	shell.travel.crossing_ended(caught)
+	assert_false(record.has_flag(SUNK), "one the cutter rammed is theirs to tell")
+	shell.travel._results.clear()
+	shell.travel.crossing_ended(_result(&"raft", 0.0, true))
+	assert_false(record.has_flag(SUNK), "a raft is no car")
+	shell.travel._results.clear()
+	shell.travel.crossing_ended(_result(CAR, 0.0, true))
+	assert_true(record.has_flag(SUNK), "on the bottom")
+	var rows: Array[ChainRouteEntryData] = []
+	assert_true(IslandRoutes.closed_by_run(record, &"reef_traps", rows).has(CAR), "and no island offers it again")
 
 
 func test_a_sunk_car_beaches_nothing() -> void:
@@ -138,6 +175,7 @@ func test_the_car_goes_no_further_than_the_last_island() -> void:
 	assert_false(_routes(shell).sightings.has(CAR), "and none floats there")
 	assert_gt(_routes(shell).offered.size(), 0, "there is another way out")
 	assert_eq(shell.travel.spent_carrier().id, CAR)
+	assert_true(shell.session.run_record.has_flag(SUNK), "it went down at the shore, and nobody else sank it")
 	var words := shell.hud.rumbo_words
 	for locale: String in ["es", "en"]:
 		shell.session.locale = locale

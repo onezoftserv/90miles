@@ -17,7 +17,7 @@
 - [ ] 3.2 `Finales.close_run` behind `counts`; `AnimoPlaces._remember` behind `brings`, and in `visited` only its `clear_cruz()`: the line that a visited cross writes in the libreta stays in every kind (a teammate who fell in this run has a cross too).
 - [ ] 3.3 `Herencia.keep(perfil, body, landed, brought)`; `seed` in `Perfil.LOG_NUMBERS` and `RecuerdosKeeper.log_details`.
 - [ ] 3.4 `RunSummary.counted: bool = true`; `SummaryScreen` shows the one line instead of the box, the prizes and the points; `JourneyStrip` compares with nothing (design D11); its English in `en_menus.json`, `build_po.py`, and the const in `test_el_ingles.gd`'s list.
-- [ ] 3.5 `LibretaKeeper.counts_now` is false in a run that does not count, so the question of the run menu and `GameShell._add_up_cut` (`irse-tambien-cuenta`) take it for one on its first island.
+- [ ] 3.5 `LibretaKeeper.counts_now` is false in a run that does not count, so the question of the run menu and `GameShell._add_up_cut` (`irse-tambien-cuenta`) take it for one on its first island. A dead guest's line does not look at it: for them, when `counted` is false, `PauseMenu._guest_line` returns «Sales de la partida. Este viaje no suma.» / "You leave the game. This run doesn't count." (with its English and a case in 5.3).
 - [ ] 3.6 Import, smoke and GUT pass.
 
 ## 4. Kept

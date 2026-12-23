@@ -9,7 +9,7 @@ enum Kind { ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LAND
 const ENDING: String = "Final nuevo: %s."
 const ENDINGS_READ: String = "Llevas %d de %d. La estampa quedó en Recuerdos."
 const OFICIO: String = "Oficio nuevo: %s."
-const OFICIO_WHERE: String = "El más duro de to's, pa'l que ya cruzó una vez. Escógelo en Tu oficio."
+const OFICIO_WHERE: String = "El más duro de to's, pa' quien ya cruzó una vez. Escógelo en Tu oficio."
 const KEEPSAKE: String = "Recuerdo nuevo: %s."
 const KEEPSAKE_COMES: String = "Ya va en tu bulto."
 const KEEPSAKE_WAITS: String = "Escógelo en Recuerdos."

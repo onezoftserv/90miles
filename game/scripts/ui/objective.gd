@@ -14,8 +14,11 @@ extends RefCounted
 ##              "Amarra la balsa ya". Out in the open with the storm near or in: "Busca techo al norte".
 ##              Sheltered then: "Aguanta aquí a que pase". Before that the goals below go on, and a
 ##              raft ready to leave reads "Espera que pase el ciclón", for the sea is closed.
+##   RAISE      de-a-dos: a friend is on the ground and this player is the one to go: "Dale agua a Papo · 80 s",
+##              or "Búscale agua a Papo · 80 s" with none in the bag.
 ##   MEND       the raft is built and too worn to set out on (its launch is refused or warned):
-##              "Remienda la balsa: 18/100" (primero-remienda).
+##              "Remienda la balsa: 18/100" (primero-remienda). sin-soga-pero-zarpa: one that may leave
+##              with a warning is let go where the island has nothing to mend it with (`mend_first`).
 ##   WAIT_DARK  the raft is built and a patrol boat would see the launch: "Espera la noche pa' zarpar".
 ##   LAUNCH     the raft is built: the island's launch line, else "Zarpa pa'l norte".
 ##   GATHER     the first input, in recipe order, the site and the bag still lack: "Arma la balsa: 0/6 madera".
@@ -26,16 +29,19 @@ extends RefCounted
 ##              cada-cual-lo-suyo: on a staged site the first of the party reads what the stage lacks and
 ##              each of the others a different thing the rest of the build does.
 ##   DELIVER    everything is in hand: "Lleva to' pa' la balsa".
-##   AWAITED    everything is in the teammates' hands, nothing in this player's: "Otros traen lo que falta".
+##   AWAITED    everything is in the teammates' hands, nothing in this player's: "Otros traen lo que falta",
+##              or with one friend "Papo trae lo que falta".
 ##   WORK       everything is in: "Dale a la balsa: 40%".
-##   RAISE      de-a-dos: a friend is on the ground and this player is the one to go: "Dale agua a Papo · 80 s",
-##              or "Búscale agua a Papo · 80 s" with none in the bag.
 ##   NONE       no raft site on this level: the row hides.
 
 enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, RAISE }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
+## What a mend is tied with, the recipe that braids one, and the mechanic's mend, which takes neither.
+const ROPE: StringName = &"rope"
+const BRAID: StringName = &"rope_braid"
+const CAULK: StringName = &"raft_calafateo"
 
 
 ## no-ha-pasado: the steps that are about getting under cover: the arrow to the raft waits meanwhile.
@@ -69,24 +75,35 @@ static func fallen(session: CoopSession, peer: int, text: HudText, locale: Strin
 	return Goal.new(Step.FALLEN, text.objective_line(key, locale) % ceili(maxf(body.meters.downed_time_left_s, 0.0)))
 
 
-## de-a-dos: the goal of whoever goes to a friend on the ground, or null: with nobody down, or when another
-## friend goes. One goes for each: somebody with a drink before somebody without, then the nearest. The row is
-## where a new player reads that a drink is what stands a friend up.
+## de-a-dos: the goal of whoever goes to a friend on the ground, or null: with nobody down, or when others go.
+## Whoever has the least time left comes first, and each gets a friend of their own while there are enough on
+## their feet: somebody with a drink before somebody without, then the nearest. The row is where a new player
+## reads that a drink is what stands a friend up.
 static func raise(session: CoopSession, peer: int, text: HudText, locale: String) -> Goal:
-	var able: Array[int] = hands(session)
-	if not able.has(peer):
+	var free: Array[int] = hands(session)
+	if not free.has(peer):
 		return null
+	var fallen_ones: Array[int] = []
 	for other: int in session.peer_ids():
 		var friend := session.body(other)
-		if other == peer or friend == null or friend.captive or friend.meters.dead or not friend.meters.downed or session.off_island(other):
-			continue
-		var goes: int = able[0]
-		for hand: int in able:
+		if friend != null and not friend.captive and not friend.meters.dead and friend.meters.downed and not session.off_island(other):
+			fallen_ones.append(other)
+	fallen_ones.sort_custom(func(one: int, two: int) -> bool:
+		var one_s: float = session.body(one).meters.downed_time_left_s
+		var two_s: float = session.body(two).meters.downed_time_left_s
+		return one_s < two_s or (one_s == two_s and one < two))
+	for other: int in fallen_ones:
+		if free.is_empty():
+			return null
+		var friend := session.body(other)
+		var goes: int = free[0]
+		for hand: int in free:
 			if _goes_before(session.body(hand), session.body(goes), friend):
 				goes = hand
 		if goes == peer:
 			var key: StringName = &"raise" if UsePlan.friend_cup_slot(session.body(peer), friend) >= 0 else &"raise_dry"
 			return Goal.new(Step.RAISE, text.objective_line(key, locale) % [session.player_name(other), ceili(maxf(friend.meters.downed_time_left_s, 0.0))])
+		free.erase(goes)
 	return null
 
 
@@ -116,7 +133,7 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	var help: Goal = raise(session, peer, text, locale)
 	if help != null:
 		return help
-	if raft != null and raft.max_integrity > 0.0 and IslandRoutes.loose(raft.integrity):
+	if raft != null and mend_first(session, peer, raft, layout):
 		return Goal.new(Step.MEND, text.objective_line(&"mend", locale) % [ceili(raft.integrity), roundi(raft.max_integrity)])
 	if raft != null or (site != null and site.built):
 		if hurricane != null and hurricane.sea_closed():
@@ -126,12 +143,47 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 		return Goal.new()
 	var body := session.body(peer)
 	var goal: Goal = for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer), seat_of(session, peer))
-	var able: Array[int] = hands(session)
-	if goal.step == Step.AWAITED and able.size() == 2:
-		# de-a-dos: with one friend it is that friend who has the rest.
-		able.erase(peer)
-		goal.line = text.objective_line(&"awaited_one", locale) % session.player_name(able[0])
+	if goal.step == Step.AWAITED:
+		# de-a-dos: with one friend it is that friend who has the rest. Whoever looks on is no hand themself.
+		var others: Array[int] = hands(session)
+		others.erase(peer)
+		if others.size() == 1:
+			goal.line = text.objective_line(&"awaited_one", locale) % session.player_name(others[0])
 	return goal
+
+
+## sin-soga-pero-zarpa: whether mending `raft` comes before anything else for `peer`'s player. One too worn to
+## be let go: always. One that may leave with a warning: also, except on an island that keeps a rope only for
+## the first (`ChainData.loose_raft_kit`, the last bar) while nobody there has what a mend takes. "Mend the
+## raft" stood there until the tide took the sand, over a raft that could leave.
+static func mend_first(session: CoopSession, peer: int, raft: Raft, layout: IslandLayoutData) -> bool:
+	if raft.max_integrity <= 0.0 or not IslandRoutes.loose(raft.integrity):
+		return false
+	if IslandRoutes.too_loose(raft.integrity) or not _bare_of_rope(layout):
+		return true
+	var body := session.body(peer)
+	if body != null and (_holds_a_mend(body.inventory) or (body.crafter != null and body.crafter.recipe_for(CAULK) != null and _covers(body.inventory, CAULK))):
+		return true
+	return mates_bags(session, peer).any(_holds_a_mend)
+
+
+# Whether the island `layout` lays a rope only beside a raft too worn to leave.
+static func _bare_of_rope(layout: IslandLayoutData) -> bool:
+	var id: StringName = layout.get_meta(IslandLayoutWriter.CHAIN_META, &"") if layout != null else &""
+	if id.is_empty() or not GameState.content.has_entry(&"chains", id):
+		return false
+	return not (GameState.content.get_entry(&"chains", id) as ChainData).loose_raft_kit.is_empty()
+
+
+# Whether `bag` holds the rope of a mend, or the cloth that braids one. The driftwood lies on every beach.
+static func _holds_a_mend(bag: Inventory) -> bool:
+	return bag.count_id(ROPE) > 0 or _covers(bag, BRAID)
+
+
+# Whether `bag` holds everything the recipe `id` takes.
+static func _covers(bag: Inventory, id: StringName) -> bool:
+	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
+	return recipe != null and recipe.inputs.keys().all(func(item: StringName) -> bool: return bag.count_id(item) >= recipe.inputs[item])
 
 
 # What the hurricane asks of `peer`'s player now, or null while there is still time for the usual goals

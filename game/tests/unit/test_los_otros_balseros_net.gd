@@ -4,7 +4,7 @@ extends GutTest
 ## the coast cay with the camp there; Papo sees the same people at the same spots with the same pile; a
 ## mate's walk shows on Papo's screen and what it brings shows in Papo's pile; Papo's hold on the pile
 ## robs it on the host, both lose the Ánimo and both read the notice; Tito, joining after, finds the
-## camp robbed with no line read. The 1-player cases are in test_los_otros_balseros_solo.gd.
+## camp robbed with no line read, and whoever of it is out gathering out there. The 1-player cases are in test_los_otros_balseros_solo.gd.
 
 const GROUP: StringName = &"otros_balseros"
 const PIECE: StringName = &"balseros_camp"
@@ -119,12 +119,21 @@ func test_the_camp_a_find_a_robbery_and_a_joiner() -> void:
 			and papo.session.body(papo_id).inventory.count_id(TUBE) == 2
 	assert_true(await shells.wait(told, SYNC_S), "the pile gone, the notice read and the tubes in Papo's bag on Papo's screen")
 	assert_false(hosts.last_notice.is_empty())
-	# Tito joins after.
+	# con-algo-en-la-mano: Tito joins after, with one of them out.
+	camp.wait_s = 0.0
+	hosts.step(0.1)
+	assert_not_null(camp.trip, "another goes for a coconut")
+	var out: int = camp.trip.mate
 	var tito := shells.add_client("Tito")
 	var joined := func() -> bool: return _camped(tito) and tito.session.body(shells.peer_id(tito)) != null and _group(tito).was_robbed(GROUP)
 	assert_true(await shells.wait(joined, LAND_S), "Tito is on the coast cay and has the camp")
 	assert_false(_group(tito).pile_of(GROUP).enabled, "with no pile")
 	assert_eq(_group(tito).last_notice, "", "a joiner reads no notice")
+	var same_way := func() -> bool:
+		var theirs := _group(tito).mate_of(GROUP, out)
+		return not theirs.is_walking() and theirs.position.distance_to(hosts.mate_of(GROUP, out).position) < 1.0
+	assert_true(await shells.wait(same_way, LAND_S), "who is out is out on Tito's screen")
+	assert_false(_group(tito).mate_of(GROUP, out).is_home(), "and not at home")
 
 
 func test_a_malformed_message_is_ignored() -> void:

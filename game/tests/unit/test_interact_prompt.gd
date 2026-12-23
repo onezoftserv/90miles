@@ -216,6 +216,8 @@ func test_the_sandbars_prompts() -> void:
 	assert_eq(_first_line(), "[E] Trepar la mata de coco (Energía -5)")
 	_stand(body, session.get_node("HutWorkbench").global_position)
 	assert_eq(_first_line(), "[E] Fabricar en el banco")
+	# la-que-falta: with a rope to put in; without one, a rope that lies on the site goes first.
+	body.inventory.add(&"rope", 1)
 	_stand(body, session.get_node("RaftSite").global_position)
 	assert_eq(_first_line(), "[E] Construir Balsa")
 	var fire := _place(FIRE_SCENE, sand) as Fire

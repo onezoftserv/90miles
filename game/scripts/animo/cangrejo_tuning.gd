@@ -40,7 +40,6 @@ static func standard() -> CangrejoTuning:
 	return _standard
 
 
-## The joke `index` in `locale`; empty for one that is not there.
-func joke(index: int, locale: String = Habla.locale) -> String:
-	var lines: PackedStringArray = jokes_en if locale.begins_with("en") else jokes_es
-	return lines[index] if index >= 0 and index < lines.size() else ""
+## The joke `index` in `locale`; empty for one that is not there. `her`: the player who came back as the crab.
+func joke(index: int, locale: String = Habla.locale, her: bool = Habla.woman) -> String:
+	return Habla.of_lists(jokes_es, jokes_en, index, locale, her)

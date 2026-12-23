@@ -42,8 +42,8 @@ text_en = "Papo had me listen to the boat's new noise. It's the same noise. I di
 script = ExtResource("3_line")
 id = &"papo_libreta_known_3"
 speaker_id = &"player"
-text_es = "Papo dice que mi balsa suena a rodamiento. Las balsas no llevan rodamientos. Ahora lo oigo yo también."
-text_en = "Papo says my raft sounds like a bad bearing. Rafts don't have bearings. Now I hear it too."
+text_es = "Papo dice que yo sueno a rodamiento. La gente no lleva rodamientos. Ahora lo oigo yo también."
+text_en = "Papo says I sound like a bad bearing. People don't have bearings. Now I hear it too."
 
 [sub_resource type="Resource" id="State_known"]
 script = ExtResource("2_state")

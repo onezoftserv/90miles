@@ -12,6 +12,9 @@ extends RefCounted
 ## SnapshotInterpolator carries on along the way for a moment, which costs less than drawing everything
 ## later all the time (a bite seen late is a bite taken).
 
+## telefono-humilde: every copy tells the time by steps of a sixtieth of a second. A phone whose world takes 30 a
+## second, each twice as long, counts two for each.
+const STEPS_PER_S: int = 60
 ## Never less than this behind: a state every 0.05 s, and the frames of both peers it falls between.
 const DELAY_MIN_S: float = 0.075
 ## Never more: past this, a body is better drawn a little wrong than any later.
@@ -44,6 +47,11 @@ var least_s: float = DELAY_MIN_S
 ## How long each of the two spans is that the quickest state is looked for in.
 var span_s: float = QUICKEST_SPAN_S
 
+# This peer's count: the steps up to the engine's frame `_counted_at`, and how many each has counted since.
+static var _counted: int = 0
+static var _counted_at: int = 0
+static var _each: int = 1
+
 # The quickest state (its arrival minus its own time) of this span and of the last one; INF before one.
 var _quickest_s: float = INF
 var _quickest_before_s: float = INF
@@ -58,14 +66,24 @@ var _drawn_s: float = NAN
 var _drawn_at_s: float = 0.0
 
 
-## The physics step the host is on now, sent with each of its states.
+## The step the host is on now, sent with each of its states: on a computer, the engine's own count.
 static func step_now() -> int:
-	return Engine.get_physics_frames()
+	var frames: int = Engine.get_physics_frames()
+	if in_one() != _each:
+		_counted += (frames - _counted_at) * _each
+		_counted_at = frames
+		_each = in_one()
+	return _counted + (frames - _counted_at) * _each
 
 
-## The host's time of a physics step, in seconds.
+## The host's time of a step, in seconds.
 static func seconds(step: int) -> float:
-	return float(step) / float(Engine.physics_ticks_per_second)
+	return float(step) / float(Engine.physics_ticks_per_second * in_one())
+
+
+## How many steps this peer counts, and its own player walks, in one of the world's.
+static func in_one() -> int:
+	return maxi(STEPS_PER_S / Engine.physics_ticks_per_second, 1)
 
 
 ## `source`'s state of `sent_s` (the host's time) came at `now_s` (this peer's time). One no newer than

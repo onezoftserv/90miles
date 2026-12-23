@@ -10,6 +10,9 @@ signal interacted(by: Node)
 const GROUP: StringName = &"interactables"
 ## Seconds the button must stay held, unless the interactable sets another time.
 const DEFAULT_HOLD_TIME_S: float = 2.0
+## Nothing is drawn farther than this from its own point: the raft is six tiles long and three deep, and is worked
+## from a tile beside it (RaftBed, RaftPoint).
+const LONGEST_PX: float = 120.0
 
 ## Seconds of holding needed; 0 means instant.
 @export var hold_time_s: float = DEFAULT_HOLD_TIME_S
@@ -89,7 +92,7 @@ func use(by: Node) -> void:
 	interacted.emit(by)
 	used_verb = null
 	if is_inside_tree():
-		TakeWatch.show(by, carried, global_position)
+		TakeWatch.show(by, carried, spot_for((by as Node2D).global_position) if by is Node2D and by.is_inside_tree() else global_position)
 	if verb != null and is_inside_tree() and multiplayer.is_server():
 		ToolVerbs.wear(verb, by)
 
@@ -135,6 +138,18 @@ func width_distance(from: Vector2) -> float:
 	var off: Vector2 = from - global_position
 	off.x = signf(off.x) * maxf(absf(off.x) - half_width_px, 0.0)
 	return off.length()
+
+
+## con-algo-en-la-mano: where on it whoever stands at `from` (global) is, for the prompt to go over that spot: its
+## own, unless it is more than one figure (TalkPoint).
+func spot_for(_from: Vector2) -> Vector2:
+	return global_position
+
+
+## telefono-humilde: whether `from` is `within_px` of it. An island has a hundred of them and more, asked in every
+## step: whether it is a long thing is asked only of one that could be near.
+func reaches(from: Vector2, within_px: float) -> bool:
+	return from.distance_squared_to(global_position) <= (within_px + LONGEST_PX) * (within_px + LONGEST_PX) and distance_from(from) <= within_px
 
 
 ## The prompt id the HUD shows `by` (inventory-hud "Prompt verbs and targets"): `prompt_id`,

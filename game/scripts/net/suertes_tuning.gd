@@ -37,11 +37,11 @@ static func standard() -> SuertesTuning:
 	return _standard
 
 
-## What the row `index` of the pair `es`, `en` says in `locale`; empty for one that is not there.
-static func pick(es: PackedStringArray, en: PackedStringArray, index: int, locale: String) -> String:
-	var lines: PackedStringArray = en if locale.begins_with("en") else es
-	return lines[index] if index >= 0 and index < lines.size() else ""
+## What the row `index` of the pair `es`, `en` says in `locale`; empty for one that is not there. `her`: the
+## player who says it.
+static func pick(es: PackedStringArray, en: PackedStringArray, index: int, locale: String, her: bool = Habla.woman) -> String:
+	return Habla.of_lists(es, en, index, locale, her)
 
 
-static func pair(line: PackedStringArray, locale: String) -> String:
-	return "" if line.size() < 2 else line[1 if locale.begins_with("en") else 0]
+static func pair(line: PackedStringArray, locale: String, her: bool = Habla.woman) -> String:
+	return Habla.of_pair(line, locale, her)

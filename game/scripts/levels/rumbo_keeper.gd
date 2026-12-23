@@ -11,9 +11,12 @@ extends Node
 
 const NODE_NAME: StringName = &"Rumbos"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
-## The post stands at least this many cells from the raft site (clear of the raft's drawing) and as
-## near as that allows.
+## The post stands at least this many cells from the raft site and as near as that allows.
 const SITE_GAP: int = 3
+## la-flecha-aparte: and this many from every cell the raft is drawn over, so it never stands up through her deck
+## and whoever is aboard has her under the button and not the post (InteractionPicker.REACH_PX is less).
+const RAFT_GAP: int = 2
+const EDGES: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 ## seguir-la-aguja: seconds between looks at whether the choices ahead changed (a piece picked up or
 ## dropped changes them with no signal of the travel keeper).
 const CHECK_S: float = 0.5
@@ -51,8 +54,9 @@ static func of(of_session: CoopSession) -> RumboKeeper:
 
 
 ## The cell the post stands on for the island `on` is on: the free dry cell nearest the raft site
-## (the solo spawn, else the landing, on an island with none) at least SITE_GAP cells from it, ties
-## to the upper, then the left cell; NO_CELL with no fork ahead or no such cell. Pure: every peer
+## (the solo spawn, else the landing, on an island with none) at least SITE_GAP cells from it, RAFT_GAP
+## from the raft as she is drawn there and with no water beside it (where no cell is all three, one clear
+## of the raft, else any), ties to the upper, then the left cell; NO_CELL with no fork ahead or no such cell. Pure: every peer
 ## (and the NPC keeper, which never stands anyone there) gets the same cell.
 static func cell_on(on: IslandTravel) -> Vector2i:
 	if on == null or on.island == null or on.island.built == null or not on.choice_ahead():
@@ -70,17 +74,30 @@ static func cell_near_site(built: IslandLayout) -> Vector2i:
 		if landings.is_empty():
 			return NO_CELL
 		goal = landings[0]
+	var by_raft: Dictionary[Vector2i, bool] = {}
+	for under: Vector2i in RaftBed.under(built.terrain, built.raft_site):
+		for x: int in range(1 - RAFT_GAP, RAFT_GAP):
+			for y: int in range(1 - RAFT_GAP, RAFT_GAP):
+				by_raft[under + Vector2i(x, y)] = true
 	var best: Vector2i = NO_CELL
 	var best_distance: int = -1
+	var best_fault: int = 0
 	# free_cells lists upper rows first, then left to right, so the first of equals wins.
 	for cell: Vector2i in NpcPlacement.free_cells(built):
 		var offset: Vector2i = cell - goal
 		var distance: int = offset.x * offset.x + offset.y * offset.y
 		if distance < SITE_GAP * SITE_GAP:
 			continue
-		if best_distance < 0 or distance < best_distance:
+		# On the water's edge it takes the beach in front of a boat, which nobody could then hail with dry feet.
+		var fault: int = 2 if by_raft.has(cell) else 0
+		for step: Vector2i in EDGES:
+			if TerrainQuery.is_water(built.terrain.terrain_at(cell + step)):
+				fault += 1
+				break
+		if best_distance < 0 or fault < best_fault or (fault == best_fault and distance < best_distance):
 			best = cell
 			best_distance = distance
+			best_fault = fault
 	return best
 
 
@@ -97,6 +114,19 @@ func clear_of_post(at: Vector2) -> Vector2:
 		return at
 	var beside: Vector2i = cell_beside(built, _post_cell)
 	return IslandLayout.cell_center(beside) if beside != NO_CELL else at
+
+
+## la-flecha-aparte: where a fixed thing drawn on `cell` of `built` lies: there, or when that is the post's cell on
+## the nearest of `free` (the cells it may lie on) that is not, since one of the two would never have its press.
+## Asked after an island's draws, so nothing else of it moves. Pure: every peer gets the same.
+static func off_post(built: IslandLayout, cell: Vector2i, free: Array[Vector2i]) -> Vector2i:
+	if cell == NO_CELL or cell != cell_near_site(built):
+		return cell
+	var best: Vector2i = cell
+	for other: Vector2i in free:
+		if other != cell and (best == cell or (other - cell).length_squared() < (best - cell).length_squared()):
+			best = other
+	return best
 
 
 ## The dry cell beside `cell` of `built` nearest to it with nothing standing on it, or NO_CELL. Pure.

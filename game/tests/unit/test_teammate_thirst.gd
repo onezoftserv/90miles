@@ -77,11 +77,11 @@ func test_a_sliver_of_thirst_never_reads_as_empty() -> void:
 
 func test_a_dead_teammate_shows_no_thirst() -> void:
 	var block := _block()
-	block.show_teammate("Papo", 0.0, "Muerto", 0)
+	block.show_teammate("Papo", 0.0, "Murió", 0)
 	block.show_thirst(40.0, false)
 	assert_false(block.thirst_box.visible)
 	assert_false(block.thirst_shown)
-	assert_eq(block.summary(), "Papo 0 Muerto", "the row text is unchanged")
+	assert_eq(block.summary(), "Papo 0 Murió", "the row text is unchanged")
 
 
 func test_a_client_reads_the_hosts_thirst_and_the_host_the_clients() -> void:

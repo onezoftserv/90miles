@@ -1,9 +1,9 @@
 extends GutTest
 ## coop-networking "Disconnect handling" and ui-shell "Teammate state word" over ENet on localhost
 ## (NetHarness): when Papo's client drops, the host, Dayana's client and a client that joins
-## during his 90 s all hold him as disconnected, and every HUD's row for him reads "Desconectado"
-## (not "Caído"); when he rejoins within the 90 s the word clears everywhere, under his new peer.
-## "Muerto" comes first; a body the meters downed reads "Caído" once he is back.
+## during his 90 s all hold him as disconnected, and every HUD's row for him reads "Sin conexión"
+## (not "Cayó"); when he rejoins within the 90 s the word clears everywhere, under his new peer.
+## "Murió" comes first; a body the meters downed reads "Cayó" once he is back.
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]
@@ -59,7 +59,7 @@ func _row(hud: RunHud, player_name: String) -> String:
 # The state word ending `row` ("" when the row is only a name and a number).
 func _word(row: String) -> String:
 	var parts := row.split(" ")
-	return parts[parts.size() - 1] if parts.size() > 2 else ""
+	return " ".join(parts.slice(2))
 
 
 # A host, Dayana and Papo, everyone on every peer. Returns [host, dayana, papo].
@@ -144,9 +144,9 @@ func test_a_dropped_teammates_row_reads_desconectado_on_the_host_and_a_client() 
 	var dayana_hud := _hud(dayana)
 	assert_eq(_word(_row(dayana_hud, "Papo")), "", "standing: no word")
 	await _papo_drops(host, trio[2])
-	assert_eq(_word(_row(host_hud, "Papo")), "Desconectado", "on the host")
-	var word_on_dayana := func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Desconectado"
-	assert_true(await wait_until(word_on_dayana, TIMEOUT_S), "on Dayana's client, not 'Caído': %s" % _row(dayana_hud, "Papo"))
+	assert_eq(_word(_row(host_hud, "Papo")), "Sin conexión", "on the host")
+	var word_on_dayana := func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Sin conexión"
+	assert_true(await wait_until(word_on_dayana, TIMEOUT_S), "on Dayana's client, not 'Cayó': %s" % _row(dayana_hud, "Papo"))
 
 
 func test_a_late_joiners_row_reads_desconectado() -> void:
@@ -160,7 +160,7 @@ func test_a_late_joiners_row_reads_desconectado() -> void:
 	if yuni == null:
 		return
 	var yuni_hud := _hud(yuni)
-	var word_on_yuni := func() -> bool: return _word(_row(yuni_hud, "Papo")) == "Desconectado"
+	var word_on_yuni := func() -> bool: return _word(_row(yuni_hud, "Papo")) == "Sin conexión"
 	assert_true(await wait_until(word_on_yuni, TIMEOUT_S), "on the joiner's HUD: %s" % _row(yuni_hud, "Papo"))
 
 
@@ -173,7 +173,7 @@ func test_back_within_90_s_the_row_has_no_word() -> void:
 	var host_hud := _hud(host)
 	var dayana_hud := _hud(dayana)
 	await _papo_drops(host, trio[2])
-	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Desconectado", TIMEOUT_S))
+	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Sin conexión", TIMEOUT_S))
 	var back := await net.join(_as(papo, "Papo"))
 	assert_not_null(back)
 	if back == null:
@@ -197,15 +197,15 @@ func test_downed_by_the_meters_reads_caido_once_back() -> void:
 	meters.downed_time_left_s = 60.0
 	meters.health = 0.0
 	meters.downed = true
-	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Caído", TIMEOUT_S))
+	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Cayó", TIMEOUT_S))
 	await _papo_drops(host, trio[2])
-	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Desconectado", TIMEOUT_S), "dropped outranks downed")
+	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Sin conexión", TIMEOUT_S), "dropped outranks downed")
 	var back := await net.join(_as(papo, "Papo"))
 	assert_not_null(back)
 	if back == null:
 		return
 	assert_true(host.body(net.peer_id(back)).downed, "the meters keep him down")
-	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Caído", TIMEOUT_S), "Dayana's row: %s" % _row(dayana_hud, "Papo"))
+	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Cayó", TIMEOUT_S), "Dayana's row: %s" % _row(dayana_hud, "Papo"))
 
 
 func test_dead_comes_first() -> void:
@@ -216,7 +216,7 @@ func test_dead_comes_first() -> void:
 		return
 	var dayana_hud := _hud(dayana)
 	var papo_id := await _papo_drops(host, trio[2])
-	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Desconectado", TIMEOUT_S))
+	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Sin conexión", TIMEOUT_S))
 	host.body(papo_id).meters.dead = true
-	assert_eq(_word(_row(_hud(host), "Papo")), "Muerto", "on the host")
-	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Muerto", TIMEOUT_S), "on Dayana's client")
+	assert_eq(_word(_row(_hud(host), "Papo")), "Murió", "on the host")
+	assert_true(await wait_until(func() -> bool: return _word(_row(dayana_hud, "Papo")) == "Murió", TIMEOUT_S), "on Dayana's client")

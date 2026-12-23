@@ -21,14 +21,27 @@ const FILL_SIZE: Vector2 = Vector2(30.0, 5.0)
 @onready var _fill: ColorRect = $Cell/Box/Fill
 
 var _ratio: float = 0.0
+var _her: bool = false
 
 
 func _ready() -> void:
 	icon.texture = icon_texture
-	word.text = word_text
+	say_of()
 	_fill.color = fill_color
 	set_active(false)
 	show_fill(0.0)
+
+
+## mijo-y-mija: the word for whoever the meters are of, a woman (`her`) or a man.
+func say_of(her: bool = Habla.woman) -> void:
+	_her = her
+	word.text = Habla.t(word_text, her)
+
+
+# The language changed in the middle of a run.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		say_of(_her)
 
 
 ## Shows or hides the row; its word hides with it, so MetersHud.bleeding_tag() still reads the state.

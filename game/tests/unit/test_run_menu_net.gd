@@ -3,7 +3,7 @@ extends GutTest
 ## windows" with a host and a client (run-menu design D2, D5, D8): real shells over ENet on
 ## localhost (ShellHarness). The client's menu pauses nothing and holds only its own player; the
 ## host's "Abandonar" sends the client to the host-lost screen; a client's leaves the host listing it
-## "Desconectado". GUT fails any case that logs an engine error. The solo cases are in
+## "Sin conexión". GUT fails any case that logs an engine error. The solo cases are in
 ## test_run_menu.gd and test_game_shell.gd.
 
 const HOLD_S: float = 0.2
@@ -117,8 +117,8 @@ func test_a_client_abandoning_leaves_its_player_waiting_on_the_host() -> void:
 	var papo: GameShell = pair[1]
 	_confirm_abandon(papo)
 	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.TITLE), "Papo is on the title")
-	var dropped := func() -> bool: return _row(host.hud, "Papo").ends_with("Desconectado")
-	assert_true(await shells.wait(dropped), "the host lists Papo as Desconectado: %s" % _row(host.hud, "Papo"))
+	var dropped := func() -> bool: return _row(host.hud, "Papo").ends_with("Sin conexión")
+	assert_true(await shells.wait(dropped), "the host lists Papo as Sin conexión: %s" % _row(host.hud, "Papo"))
 	assert_eq(host.flow, GameShell.Flow.RUN, "the host's run goes on")
 
 

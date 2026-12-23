@@ -3,8 +3,9 @@ extends Resource
 ## net-platform "Backend choice" and "Failure reasons": every backend's profile and the failure
 ## lines, in game/resources/net_backends.tres at the top of res://resources (beside
 ## hud_text.tres, so ContentCatalog.unregistered_folders() never sees a new folder). Lines are
-## Spanish first with English beside, [es, en], read with HudText.pick(). Anything missing or
+## Spanish first with English beside, [es, en], read with Habla.of_pair(). Anything missing or
 ## unreadable falls back to ENet.
+## se-ve-que-abre: NetManager reads it as the program begins, so it names nothing of the island or of the HUD.
 
 const PATH: String = "res://resources/net_backends.tres"
 const ENET_ID: StringName = &"enet"
@@ -85,14 +86,14 @@ func create(chosen: NetBackendProfile) -> NetBackend:
 func failure_text(reason: NetFailure.Reason, args: Array = [], locale: String = Habla.locale) -> String:
 	if reason == NetFailure.Reason.NONE or reason == NetFailure.Reason.CANCELLED:
 		return ""
-	return _format(HudText.pick(failure_texts.get(reason, PackedStringArray()), locale), args)
+	return _format(Habla.of_pair(failure_texts.get(reason, PackedStringArray()), locale), args)
 
 
 ## `chosen`'s lobby note in `locale` with the port opened; "" when the profile has none.
 func lobby_note(chosen: NetBackendProfile, port: int, locale: String = Habla.locale) -> String:
 	if chosen == null:
 		return ""
-	return _format(HudText.pick(chosen.lobby_note, locale), [port])
+	return _format(Habla.of_pair(chosen.lobby_note, locale), [port])
 
 
 func _enet() -> NetBackendProfile:

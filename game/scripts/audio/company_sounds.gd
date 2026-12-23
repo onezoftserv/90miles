@@ -339,6 +339,7 @@ func _step_sleepers(own: PlayerBody, delta: float) -> void:
 			continue
 		_snores[peer] = _dice.randf_range(tuning.snore_gap_s.x, tuning.snore_gap_s.y)
 		var pitch: float = tuning.snore_pitch + tuning.snore_pitch_step * float(posmod(body.look_slot, 4))
+		pitch *= HabladeraTuning.standard().body_pitch(body.look_slot, body.is_woman())
 		if body == own:
 			out.play(tuning.snore_id, tuning.own_snore_db, 0.0, pitch)
 		else:

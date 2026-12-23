@@ -1,7 +1,7 @@
 extends Node
 ## con-los-dedos: the phone's version played by fingers on a computer, with a picture of each step:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_tour.tscn -- --out=<folder> [--lang=en] [--trial]
+##     --resolution 2400x1080 res://tests/manual/phone_tour.tscn -- --out=<folder> [--lang=en] [--trial] [--left]
 ## Prints "PHONE ok|BAD <what>" for each thing checked and "PHONE done <bad>".
 
 const FRAME: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
@@ -30,6 +30,7 @@ func _ready() -> void:
 	settings.name_asked = false
 	settings.text_size = Letra.Size.LARGE
 	settings.one_press = true
+	settings.left_handed = "--left" in OS.get_cmdline_user_args()
 	settings.save()
 	frame = FRAME.instantiate() as PhoneFrame
 	frame.settings_path = path
@@ -151,7 +152,7 @@ func tour() -> void:
 	await tap_button(title.buttons()[0])
 	await wait(0.3)
 	await shot("oficio")
-	check(title.oficio_screen != null, "a tap on Jugar solo asks the oficio")
+	check(title.oficio_screen != null, "a tap on Jugar a solas asks the oficio")
 	for node: Node in title.find_children("*", "BaseButton", true, false):
 		if title.oficio_screen != null and title.oficio_screen.is_ancestor_of(node) and (node as BaseButton).is_visible_in_tree():
 			await tap_button(node as BaseButton)

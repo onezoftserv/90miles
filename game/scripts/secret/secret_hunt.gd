@@ -55,7 +55,7 @@ static func map_text(hunt_tuning: SecretTuning, kind: StringName, locale: String
 	if map == null:
 		return ""
 	var english: bool = locale.begins_with("en")
-	var text: String = map.description_en if english and not map.description_en.is_empty() else map.description_es
+	var text: String = Habla.both(map.description_es, map.description_en, locale)
 	return text.replace(SLOT, hunt_tuning.hint_for(kind, "en" if english else "es"))
 
 

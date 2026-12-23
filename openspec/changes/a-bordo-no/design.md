@@ -7,7 +7,7 @@
 - **D3. What to do, not what is wrong.** "¡Súbete ya!" with a deck; "¡Agárrate de lo que sea!" to whoever is drowning with none. The warning with none can only say what is coming: "Casi sin fuerza. En cero, te ahogas."
 - **D4. The friends are not told about each other's strength here.** They see the swimmer, and the rescue prompts are there (`Every rider reads the rescue prompts`).
 - **D5. The wood is counted for a rider alone.** With friends in the water one of them may carry it, and a client knows only its own bag, so there the line says how a raft floats again, as before.
-- **D6. The launch keeps two short rows.** "Flojo: si caes, nadas poco." says the risk, "Come y toma antes de zarpar." what to do about it: true on every vessel, also on a raft with a stove, where the pot is eaten from at sea and the bag is not. The second only for whoever would need it and has it.
+- **D6. The launch keeps two short rows.** "Débil: si caes, nadas poco." says the risk, "Come y toma antes de zarpar." what to do about it: true on every vessel, also on a raft with a stove, where the pot is eaten from at sea and the bag is not. The second only for whoever would need it and has it.
 - **D7. Nothing for whoever is down, dead or floats in a vest.** They are not drowning, or cannot climb.
 - **Solo.** The lone rider is the case this is for: nobody throws them a line. All of it is tested with one.
 

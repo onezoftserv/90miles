@@ -59,7 +59,7 @@ The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/
 - AND holding a direction moves them 1 tile/s
 
 ### Requirement: Interaction
-The player SHALL interact with one interactable within reach (1.5 tiles, "The interact reach") via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within reach that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within reach and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
+The player SHALL interact with one interactable within reach (1.5 tiles, "The interact reach") via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within reach that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest, but for a person to talk to: they SHALL be chosen before a fixed thing of the same priority (a palm, the bench, a post, a sign, a site) unless that thing is nearer by more than 10 px, so the thing still answers from its other side. A creature, a pick-up, a heavy find, a teammate and a way off the island give way to nobody. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within reach and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
 
 #### Scenario: Drag a downed teammate
 - GIVEN a downed teammate adjacent to the player
@@ -85,6 +85,21 @@ The player SHALL interact with one interactable within reach (1.5 tiles, "The in
 - **GIVEN** the same player after the gull has fled out of reach
 - **WHEN** the player holds interact for the palm's hold time
 - **THEN** the player climbs the palm and gets a coconut
+
+#### Scenario: Solo, the person before the palm
+- **GIVEN** one offline player between a person and a palm that stand a tile apart
+- **WHEN** they press interact halfway between the two, and again at the palm's foot with the person behind it
+- **THEN** the first talks to the person and the second climbs the palm
+
+#### Scenario: Solo, a find at your feet
+- **GIVEN** one offline player with a coconut lying nearer than the person beside it
+- **WHEN** they press interact
+- **THEN** the coconut is picked up
+
+#### Scenario: Solo, a drum set down beside somebody
+- **GIVEN** one offline player who let go of a heavy find that lies nearer than the person beside it
+- **WHEN** they press interact
+- **THEN** they lift it again
 
 ### Requirement: Camera and viewport
 The game SHALL render the world at 640×360 with integer scaling. The enlarged picture uses nearest filtering by default; the optional pixel filter setting (ui-shell "Pixel filter") smooths it instead, keeping the 640×360 base and the integer scale. In co-op each client follows its own player; the host sees the same.
@@ -337,12 +352,12 @@ A rotten plate SHALL hold a player who crouches or crawls for as long as they li
 - **THEN** both plates are whole
 
 ### Requirement: A heavy find already at the site
-When a player presses at an unfinished build site or raft job to put in what they have, every heavy find it still needs that lies within a hold's reach of it, in nobody's hands or in the presser's, SHALL go in too, the nearest first, as that player's deposit. It SHALL wait for that press, and a find in another player's hands SHALL stay there. One offline player needs nobody else for it.
+When a player presses at an unfinished build site or raft job to put in what they have, or chooses a job in the raft's list, every heavy find it still needs that lies within a hold's reach of it (of any spot along the raft, for the raft's site and jobs), in nobody's hands or in the presser's, SHALL go in too, the nearest first, as that player's deposit. It SHALL wait for that press or choice, and a find in another player's hands SHALL stay there. One offline player needs nobody else for it.
 
 #### Scenario: Solo, the motor was there first
-- **GIVEN** one offline player with two ropes who dragged an outboard up to the built raft and then opened *Motor en la popa*
-- **WHEN** they press at the job
-- **THEN** the ropes and the motor are in and the work has started; a second motor out of reach and a drum beside the first stay where they lie
+- **GIVEN** one offline player with two ropes who dragged an outboard up to the built raft
+- **WHEN** they choose *Motor en la popa* in the raft's list
+- **THEN** the ropes and the motor are in, and one press starts the work; a second motor out of reach and a drum beside the first stay where they lie
 
 #### Scenario: Solo, a launch lays it back
 - **GIVEN** a job that took a motor with a press
@@ -355,8 +370,8 @@ When a player presses at an unfinished build site or raft job to put in what the
 - **THEN** the motor stays in its carrier's hands
 
 #### Scenario: A client's press
-- **GIVEN** a host and a client, and an outboard lying by the raft before its job is opened
-- **WHEN** the client, with the ropes, presses at the job
+- **GIVEN** a host and a client, and an outboard lying by the raft
+- **WHEN** the client, with the ropes, chooses *Motor en la popa*
 - **THEN** the job has all it needs on both peers and the motor is gone from both
 
 ### Requirement: One press instead of a hold
@@ -437,12 +452,22 @@ A player's hands SHALL reach 1.5 tiles, from the player's position to the thing'
 - **THEN** no prompt shows and nothing happens
 
 ### Requirement: A long thing answers along its length
-A thing drawn along several cells SHALL be within reach from the nearest spot of the line it lies along, not from one point: the raft's building site from its cell to the raft's far end, and the finished raft's jobs along its land side. The launch stays at the raft's own cell. The prompt, the hold, the materials laid down and the work all use the same measure. Which of two things within reach is the nearer ("Interaction") SHALL be told from each thing's own spot, so what stands beside a long thing or under its far end gets the press of whoever stands at it. Exactly 1 player, offline, the same.
+A thing drawn along several cells SHALL be within reach from the nearest of the cells its picture covers, not from one point: the raft's building site, and the finished raft's work (its list, or the job laid on it), from anywhere on the raft as she is drawn, six tiles long and three deep, on whichever side of her cell and however many rows south of it she lies (art-pass "Raft site and raft"), and from a hand past any side of her; her work also from its work point's own spot. The launch stays at the raft's own cell. Where the raft's work comes before the launch (escape-routes "Raft work comes before the launch") the raft's own cell counts as the work's spot too. The prompt, the hold, the materials laid down and the work all use the same measure. Which of two things within reach is the nearer ("Interaction") SHALL be told from each thing's own spot, so what stands beside a long thing or under its far end gets the press of whoever stands at it. Exactly 1 player, offline, the same.
 
 #### Scenario: Solo, at the raft's far end
 - **GIVEN** one offline player carrying the first stage's materials, beside the end of the raft away from the water
 - **WHEN** they hold interact
 - **THEN** the prompt names the raft, the materials are laid down and the work goes on
+
+#### Scenario: Solo, on the raft's deck
+- **GIVEN** one offline player and a beached raft that will not sail, on a shore where she leans west on her own row, and on one where she leans east two rows south of her cell
+- **WHEN** they stand anywhere on her picture, the deck's far side included, or half a tile past its edge
+- **THEN** the raft's list has the button, and before she was built her site had it
+
+#### Scenario: Solo, the raft's list from the bow
+- **GIVEN** one offline player at the end of a beached raft away from its cell, on the side its work point is not on
+- **WHEN** they press interact and walk one step along the raft
+- **THEN** the raft's list opens and stays open
 
 #### Scenario: Solo, at a palm under the raft
 - **GIVEN** one offline player at the foot of a palm that stands two tiles along the raft's site
@@ -540,3 +565,11 @@ A client SHALL see and hear its own player's swing on the frame of the press, by
 - **GIVEN** a run with exactly one player
 - **WHEN** they press attack
 - **THEN** the swing is drawn once, on that frame
+
+### Requirement: A sign yields to what is used
+While something wide (a bench) is in reach too, a sign SHALL count as 12 px farther than it is in telling which of two things is the nearer, so the bench gets the press unless the player is plainly at the sign. Anywhere else a sign counts as near as it is, so a find beside it does not take the press of whoever reads it. The rule reads only where things stand, so the host and the prompt agree. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, between a bench and its sign
+- **GIVEN** one offline player halfway between a workbench and a sign two tiles below it
+- **WHEN** they press interact
+- **THEN** the bench's list opens; at the sign's foot, the sign is read

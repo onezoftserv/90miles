@@ -16,7 +16,7 @@ A row shows a number, a bar and an arrow for how fast it moves (`trend marks`), 
 - **D8. Three rules are said and not changed**: mending needs both meters at 50; standing still in the sea costs what swimming does; nobody lies down between 15:00 and 20:00. They are balance, and the final difficulty check is about to run.
 - **D9. The advice looks at the clock.** "Come o duerme" at four in the afternoon would send the player to a key that refuses them, so at those hours the word is "come".
 - **D10. At sea the balsero has other lines**, and they hold aboard, on a board and in the water alike: which of the three it is changes faster than a line is read.
-- **Solo.** Every word and lesson is about one's own body and needs nobody. With friends, "hay un caído" and "compañía" join in.
+- **Solo.** Every word and lesson is about one's own body and needs nobody. With friends, "cayó alguien" and "compañía" join in.
 
 ## Reference games
 

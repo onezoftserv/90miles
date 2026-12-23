@@ -1,7 +1,8 @@
 class_name MareaWatch
 extends Node
-## la-marea-roja: this peer's own player says once that the water smells of the red tide, when the
-## run flag MareaRoja.FLAG turns on (the host sets it on a covered reef; it reaches every client),
+## la-marea-roja: this peer's own player says that the water smells of the red tide, once on each island
+## that has it (palabra-de-balsero): the run flag MareaRoja.FLAG is on (the host sets it on a covered reef;
+## it reaches every client), and stays on from one reef to the next,
 ## and (la-marea-viva) once before each king tide comes in on this peer's island (TideKeeper).
 ## la-cueva-avisa (weather-daynight "The cave's tide is told"): near a cave with an inner chamber the
 ## player says, once an island each, that it is under water or that the low tide opened it; in there, that
@@ -22,7 +23,8 @@ var screen_shown: bool = false
 ## The line said last ("" before the first), for tests.
 var last_line: String = ""
 
-var _was_on: bool = false
+## The island the smell was told on last (its terrain's instance id), 0 before the first.
+var _smelled: int = 0
 var _viva_was: bool = false
 ## la-cueva-avisa: the island's keeper heard now, and what was said of its cave.
 var _keeper: TideKeeper = null
@@ -45,21 +47,15 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	session = run_session
 	local_peer = peer_id
 	notice = row
-	_was_on = false
+	_smelled = 0
 	step()
 
 
-## One frame of reading: says the line on the frame the flag turns on.
+## One frame of reading.
 func step() -> void:
 	if not is_instance_valid(session) or session.run_record == null:
 		return
-	var on: bool = session.run_record.has_flag(MareaRoja.FLAG)
-	if on and not _was_on:
-		var player: PlayerBody = session.body(local_peer)
-		if player == null:
-			return
-		_say(player, text.line(&"marea_roja_smell", CoopSession.locale_of(session)), &"marea_roja_smell")
-	_was_on = on
+	_smell()
 	# la-marea-viva: once before each king tide comes in, on this peer's island.
 	var keeper := TideKeeper.of(session)
 	var coming: bool = keeper != null and keeper.king_coming()
@@ -69,6 +65,22 @@ func step() -> void:
 			_say(body, text.line(&"marea_viva_coming", CoopSession.locale_of(session)), &"marea_viva_coming")
 	_viva_was = coming
 	_follow_cave(keeper)
+
+
+# A client may stand on a clean island for a moment before the host's word that the tide is over: the island's own
+# family tells.
+func _smell() -> void:
+	if not session.run_record.has_flag(MareaRoja.FLAG) or session.terrain == null or session.off_island(local_peer):
+		return
+	var island: int = session.terrain.get_instance_id()
+	var player: PlayerBody = session.body(local_peer)
+	if player == null or island == _smelled:
+		return
+	var family: int = ConditionCheck.chain_family_of(player)
+	if family != WeatherCycle.NO_FAMILY and not MareaRoja.standard().families.has(family):
+		return
+	_smelled = island
+	_say(player, text.line(&"marea_roja_smell", CoopSession.locale_of(session)), &"marea_roja_smell")
 
 
 func _follow_cave(keeper: TideKeeper) -> void:

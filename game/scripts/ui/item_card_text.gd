@@ -120,7 +120,7 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 		card._wrap(_led(tuning.word(&"makes", locale), names), LIST, Tone.PLAIN, width)
 	if item.stack_size > 1:
 		card._add(tuning.word(&"stack", locale) % item.stack_size, Tone.DIM, width)
-	var about: String = item.description_en if locale.begins_with("en") and not item.description_en.is_empty() else item.description_es
+	var about: String = Habla.both(item.description_es, item.description_en, locale)
 	# cada-cosa-sirve: a keepsake has no notes; what it does for its holder is said instead.
 	var keepsake := item as KeepsakeData
 	if about.is_empty() and keepsake != null:

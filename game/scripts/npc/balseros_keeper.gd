@@ -12,6 +12,8 @@ extends NpcRole
 ## - Host: a completed hold on the pile robs the group: its goods to the robber, Ánimo off every living
 ##   player on the island, and the run flag they remember it by. From then on they trade nothing, ask
 ##   nothing and say so, and a later island shows no pile.
+## - con-algo-en-la-mano: nobody walks off from a player beside them (the talk goes on there), and a joiner is told
+##   of the trip under way, so who is out does not stand at home on their screen.
 ## - Every peer: the pile shows the trade's stock, so nothing more is sent for it.
 ## - la-balsa-del-motor: a group may have its raft beside it, broken until its favour is done, not trade,
 ##   and argue: its people call its lines out in turn while a player is near (`bicker`).
@@ -46,6 +48,8 @@ const PILE_CLEAR_TILES: float = 2.5
 const SAND: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE]
 ## Sanity bounds on a host message.
 const MAX_MATES: int = 6
+## No mate can set out: a player is beside each.
+const NOBODY: int = -1
 ## la-balsa-de-verdad: the ground their beached raft's picture lies on, in tiles round its middle; where the camp
 ## has no such place, a row less.
 const RAFT_TILES: Vector2i = Vector2i(5, 3)
@@ -60,7 +64,7 @@ var last_notice: String = ""
 var last_argued: StringName = &""
 # Host: NPC id -> its camp on the island the host is on.
 var _camps: Dictionary[StringName, Camp] = {}
-# Every peer: NPC id -> {index, looks, spots, pile}, as the host said.
+# Every peer: NPC id -> {index, looks, spots, pile}, as the host said, and the "walk" that came before its people.
 var _told: Dictionary[StringName, Dictionary] = {}
 # Host: the walking grid of the island the camps are on.
 var _grid: AStarGrid2D = null
@@ -193,6 +197,12 @@ func tell_joiner(peer_id: int) -> void:
 	for id: StringName in _camps:
 		var camp := _camps[id]
 		set_camp.rpc_id(peer_id, String(id), camp.index, _packed(camp.looks), camp.spots, camp.pile, camp.raft)
+		var figure := mate_of(id, camp.trip.mate) if camp.trip != null else null
+		if figure != null:
+			var way: PackedVector2Array = PackedVector2Array()
+			for point: Vector2 in figure.way_left():
+				way.append(point + keeper.body_of(id).position)
+			walk.rpc_id(peer_id, String(id), camp.trip.mate, way, String(camp.trip.item_id) if camp.trip.got else "")
 
 
 # Host: the mates' and the pile's places round the talker: free dry cells within the camp's reach, the
@@ -349,6 +359,10 @@ func _show(id: StringName) -> void:
 		raft.position = spot - body.position
 		body.add_child(raft)
 	_show_raft(id)
+	if camp.has("walk"):
+		var under_way: Array = camp["walk"]
+		camp.erase("walk")
+		_walk(id, under_way[0], under_way[1], under_way[2], true)
 	camp_set.emit(id)
 
 
@@ -407,9 +421,10 @@ func step(delta: float) -> void:
 			_step_trip(id, data, camp, delta)
 		elif not camp.looks.is_empty() and not (storm != null and storm.is_blowing()) and data.gather_phases.has(sky().clock.phase()):
 			camp.wait_s -= delta
-			if camp.wait_s <= 0.0:
+			var mate: int = _next_out(camp, data) if camp.wait_s <= 0.0 else NOBODY
+			if mate != NOBODY:
 				camp.wait_s = data.gather_every_s
-				_set_out(id, data, camp)
+				_set_out(id, data, camp, mate)
 
 
 # Host: they go on arguing while somebody they see is near, each line the next one's turn.
@@ -444,9 +459,8 @@ func bicker(npc_id: String, turn: int) -> void:
 	session().call_shown.emit(body if who == 0 else mate_of(id, who - 1), DeathLines.text(said, CoopSession.locale_of(session())))
 
 
-# Host: a mate sets out for the nearest thing worth the walk, if there is one.
-func _set_out(id: StringName, data: BalserosData, camp: Camp) -> void:
-	var mate: int = _mates_out(camp) % camp.looks.size()
+# Host: `mate` sets out for the nearest thing worth the walk, if there is one.
+func _set_out(id: StringName, data: BalserosData, camp: Camp, mate: int) -> void:
 	var from: Vector2 = camp.spots[mate]
 	var best: Trip = null
 	var best_px: float = data.gather_tiles * IslandLayout.TILE
@@ -467,11 +481,17 @@ func _set_out(id: StringName, data: BalserosData, camp: Camp) -> void:
 	walk.rpc(String(id), mate, best.path, "")
 
 
-func _mates_out(camp: Camp) -> int:
+# Host: whose turn it is to go: one after another, as they bring things. con-algo-en-la-mano: whoever has a player
+# beside them lets the next one go; NOBODY while they all do.
+func _next_out(camp: Camp, data: BalserosData) -> int:
 	var count: int = 0
 	for item_id: StringName in camp.taken:
 		count += camp.taken[item_id]
-	return count
+	for off: int in camp.looks.size():
+		var mate: int = (count + off) % camp.looks.size()
+		if not _guarded(camp.spots[mate], data):
+			return mate
+	return NOBODY
 
 
 # Host: a trip to each palm with coconuts to spare and each thing the island laid that the group takes
@@ -589,6 +609,16 @@ func walk(npc_id: String, mate: int, path: PackedVector2Array, item_id: String) 
 	var id := StringName(npc_id)
 	if not _is_from_host() or balseros_of(id) == null or path.size() > MAX_PATH or not _all_valid(path):
 		return
+	if mate_of(id, mate) != null:
+		_walk(id, mate, path, StringName(item_id))
+	elif _told.has(id) and mate >= 0 and mate < (_told[id]["looks"] as PackedStringArray).size():
+		# con-algo-en-la-mano: a joiner hears of the trip before the group stands on their screen.
+		_told[id]["walk"] = [mate, path, StringName(item_id)]
+
+
+# This peer: figure `mate` of group `id` walks `path` (session coordinates), from its first point when `there`,
+# or from where it stands.
+func _walk(id: StringName, mate: int, path: PackedVector2Array, item_id: StringName, there: bool = false) -> void:
 	var figure := mate_of(id, mate)
 	if figure == null:
 		return
@@ -596,8 +626,10 @@ func walk(npc_id: String, mate: int, path: PackedVector2Array, item_id: String) 
 	for point: Vector2 in path:
 		own.append(point - keeper.body_of(id).position)
 	var item: ItemData = null
-	if balseros_of(id).gather_items.has(StringName(item_id)):
-		item = GameState.content.get_entry(&"items", StringName(item_id)) as ItemData
+	if balseros_of(id).gather_items.has(item_id):
+		item = GameState.content.get_entry(&"items", item_id) as ItemData
+	if there and not own.is_empty():
+		figure.position = own[0]
 	figure.walk(own, balseros_of(id).walk_tiles_s, item.sprite if item != null else null)
 
 

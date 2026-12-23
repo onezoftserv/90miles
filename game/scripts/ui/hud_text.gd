@@ -45,7 +45,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink"
 ## prompt) and a craft does ("Toma %d s", in the list), and the word of visions that Ánimo did not bring.
 ## primero-el-remiendo adds what the player already has of a missing input ("%s (traes %d)") and what a press put
 ## in a build ("Pusiste: %s"), with how many more kinds when they do not all fit ("y %d más").
-const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more", &"stage_price", &"hold_wet"]
+const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more", &"raft_board", &"stage_price", &"hold_wet"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").
@@ -104,11 +104,9 @@ static func load_default() -> HudText:
 
 
 ## The text of `pair` in `locale`: English when the locale is English and the text exists,
-## else Spanish; "" when there is none.
+## else Spanish; "" when there is none. mijo-y-mija: as it is said to this install's own player.
 static func pick(pair: PackedStringArray, locale: String) -> String:
-	if locale.begins_with("en") and pair.size() > 1 and not pair[1].is_empty():
-		return pair[1]
-	return pair[0] if pair.size() > 0 else ""
+	return Habla.of_pair(pair, locale)
 
 
 ## The content's name for item `id` in `locale`, which the HUD shows; "" for an id the content

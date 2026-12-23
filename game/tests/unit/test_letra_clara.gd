@@ -103,6 +103,8 @@ func test_the_rest_hint_steps_under_the_libreta_card_solo() -> void:
 	var texts := HudText.load_default()
 	for locale: String in ["es", "en"]:
 		lines.append(texts.line(&"rest_night_tip", locale) % "R")
+		lines.append(texts.line(&"rest_night_tip_party", locale) % "R")
+		lines.append(texts.line(&"rest_party_more", locale) % [2, 4, "R"])
 		for hint: StringName in [&"rest_hint_sleep", &"rest_hint_siesta"]:
 			lines.append(texts.line(hint, locale) % "R" + SleepLines.offer(100.0, texts, locale))
 	for line: String in lines:

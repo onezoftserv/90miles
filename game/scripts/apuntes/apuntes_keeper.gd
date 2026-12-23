@@ -30,6 +30,8 @@ var apuntes: Apuntes = null
 var watching: Array[Creature] = []
 var aware_marks: Array[Vector2] = []
 var landing_marks: Array[Vector2] = []
+# telefono-humilde: whether the last picture had anything of this: nothing after nothing is not drawn again.
+var _drew: bool = false
 
 
 ## Makes the notes keeper of `keeper`'s run, beside it.
@@ -88,7 +90,10 @@ func step(delta: float) -> void:
 			kinds.append(row.creature_id)
 	for id: StringName in apuntes.observe(kinds, delta):
 		_write(id)
-	queue_redraw()
+	var draws: bool = not (watching.is_empty() and aware_marks.is_empty() and landing_marks.is_empty())
+	if draws or _drew:
+		queue_redraw()
+	_drew = draws
 
 
 ## Whether `watcher` can watch at all now: in play, on their feet, and still or crouched.
