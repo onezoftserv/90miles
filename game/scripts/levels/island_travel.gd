@@ -1195,6 +1195,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			fresh.restock_raft(cargo)
 			# fogon-a-bordo: the stove and its pot as the crossing left them.
 			fresh.restove_raft(_beached_stove())
+			# la-soga-que-quedaba: what mends a raft too loose to launch, where the island has none.
+			fresh.lay_loose_raft_kit(raft_integrity)
 		elif not salvage.is_empty():
 			# los-restos: the raft came ashore and the landing took it apart: what was left of it on
 			# the site, its cajón's load round it, and every peer told.

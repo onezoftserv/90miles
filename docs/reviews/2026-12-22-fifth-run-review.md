@@ -39,6 +39,7 @@ Nothing here was changed. Careful bot, alone, seeds 1 to 40, `--sea=1` unless it
 
 - **Thirst.** The words are there (a line at 50, at 25 and when it starts to kill; a heart that beats; a tip on the end card that says what to do next time). The picture was not: 50 seconds from full health to dead, on a sunny beach like any other. `en-un-hilo` keeps the edges red.
 - **Drowning.** The raft breaking says what to do about it. After that, energy runs out in about 45 s and health in 20 more, and the character spent them saying they would sit down and wanted an aloe. `en-un-hilo` gives the swimmer their own words.
+- **A dead end on the last bar.** A raft that landed there at 10 of 100 could not be launched (30 is the line) nor mended (a mend takes a rope, and the bar has none), while the goal row said to mend it. A raft worn to nothing was better off. `la-soga-que-quedaba` leaves one rope beside it.
 - Not changed, for whoever holds the difficulty: from a lost raft at mile 78 a rested swimmer with nothing in the bag dies at mile 88.
 
 ## A mild trick left in
