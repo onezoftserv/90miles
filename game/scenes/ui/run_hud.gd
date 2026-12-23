@@ -223,6 +223,7 @@ var rag: InlandSign = null
 var craft_work: CraftWork = null
 ## a-la-primera: what the last landing cost the raft, for the notice row.
 var landing_wear: LandingWear = LandingWear.new()
+var storm_toll: StormToll = StormToll.new()
 ## mira-pa-lla: what teammates point at, and the words of those out of view; null in solo.
 var party_marks: PartyMarks = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
@@ -1240,8 +1241,10 @@ func refresh_raft(locale: String) -> void:
 	raft_chip.show_readout(readout, source[0] if not source.is_empty() else null, Vector2(window.position.x, window.end.y + RAFT_CHIP_GAP_PX), window.size.x)
 	var no_raft: bool = readout == null and not screen_shown and not screen_covered() and not session.has_left(local_peer) and session.get_node_or_null(RaftChip.RAFT_NAME) == null
 	landing_wear.step(get_process_delta_time(), readout, not source.is_empty(), no_raft)
+	storm_toll.step(get_process_delta_time(), session, local_peer)
 	if not screen_shown and not screen_covered():
 		landing_wear.say(notice, _text, locale)
+		storm_toll.say(notice, _text, locale)
 	if companion_badges != null:
 		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
 		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
