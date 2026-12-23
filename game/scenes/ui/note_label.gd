@@ -101,6 +101,11 @@ func cover(value: bool) -> void:
 	label.modulate.a = self_modulate.a
 
 
+## los-menus-contestan: whether another window lies over it now.
+func is_covered() -> bool:
+	return _covered
+
+
 ## The text on show, or "" while hidden.
 func shown_text() -> String:
 	return label.text if visible else ""

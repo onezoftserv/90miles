@@ -8,6 +8,8 @@ extends Control
 
 ## It is done with and going.
 signal closed
+## los-menus-contestan: a letter was written or taken back, with whichever button.
+signal typed
 
 enum Kind { NAME, ADDRESS }
 
@@ -131,10 +133,13 @@ func _neighbours(of: Button, left: Button, right: Button, top: Button, bottom: B
 func write(text: String) -> void:
 	if field.max_length <= 0 or field.text.length() + text.length() <= field.max_length:
 		field.text += text
+		typed.emit()
 	_show()
 
 
 func delete() -> void:
+	if not field.text.is_empty():
+		typed.emit()
 	field.text = field.text.left(-1)
 	_show()
 

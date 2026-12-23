@@ -236,16 +236,16 @@ static func portrait_for(capture: CaptureScene, session: CoopSession) -> Texture
 		return null
 	if capture.current_speaker_id == CaptureScene.PLAYER_SPEAKER:
 		var body: PlayerBody = session.body(capture.current_speaker_peer) if session != null else null
-		return player_portrait(body.look_slot) if body != null else null
+		return player_portrait(body.look_slot, body.pinta) if body != null else null
 	var npc := GameState.content.get_entry(&"npcs", capture.current_speaker_id) as NpcData
 	return npc.portrait if npc != null else null
 
 
-## A player's figure for a plea: the slot's look, frame 0 of `idle_down`, the key ramp swapped to the
-## slot's row (row 0 of player_ramps.png is the key ramp, slot n's row n + 1). Cached per look and slot.
-static func player_portrait(slot: int) -> Texture2D:
-	var art: BodyArt = BodyArt.standard()
-	var look: PlayerLookData = art.look_for_slot(slot)
+## A player's figure for a plea: the look they picked (`pinta`) or the slot's, frame 0 of `idle_down`, the key
+## ramp swapped to the slot's row (row 0 of player_ramps.png is the key ramp, slot n's row n + 1). Cached per
+## look and slot.
+static func player_portrait(slot: int, pinta: String = "") -> Texture2D:
+	var look: PlayerLookData = Pinta.apply(BodyArt.standard().look_for_slot(slot), pinta)
 	var key: String = "%s|%d" % [look.cache_key() if look != null else "", slot]
 	if _player_portraits.has(key):
 		return _player_portraits[key]

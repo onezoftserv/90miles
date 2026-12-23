@@ -376,6 +376,8 @@ func toggle(id: StringName) -> bool:
 	_refresh()
 	if now != was:
 		AudioManager.play_sfx(PICK_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	if not was and not now and perfil.has_keepsake(id):
 		note.text = Habla.t(FULL_NOTE) % Recuerdos.MAX_CHOSEN
 	return now
@@ -449,6 +451,8 @@ func buy_boost(boost: StringName) -> bool:
 	_refresh()
 	if bought:
 		AudioManager.play_sfx(PICK_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	return bought
 
 
@@ -459,6 +463,8 @@ func refund_boost(boost: StringName) -> bool:
 	_refresh()
 	if given:
 		AudioManager.play_sfx(PAGE_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	return given
 
 

@@ -27,7 +27,7 @@ Two pull requests (design D20): sections 1 to 4 with the clerk, sections 5 to 7 
 - [ ] 3.4 The chain: two rows `raft_chain` in `tool_verbs.tres`, for pliers and machete, whose `wear` is more than any tool lasts (60); the launch point's prompt while held; the noise as `DominoKeeper.step` makes it.
 - [ ] 3.5 `el_funcionario.tres` (name, voice, ending roles as `el_ahogado.tres`'s, `remembers_across_runs` false), `resources/dialogue/balsa.tres`, his part of `lines.md` in both languages, said by `CoopSession.show_call`; `HablaVoice.of` learns the walker's voice.
 - [ ] 3.6 `LibretaKeeper.note` at each door; for `dejada`, on the island right after, by the peers that rode (`travel.landed_results`). Ramón's two lines in `ramon_talk.tres` among his `noticias`.
-- [ ] 3.7 The clerk with three caps, the window, the umbrella, the chain and its seal; `tools/art` lists; `CREDITS.md` if anything is not ours. A capture on each kind of island, by day and by night, in both sizes of letters, looked at one by one.
+- [ ] 3.7 The clerk's four looks, the windows, the umbrella with its shade, the chain and its seal: the sheets, looks, recipe and tool rows of `docs/v2/art/y-la-balsa.md` as they are, and the `License.txt` of each folder. What the code has to give for them (the page's list): `CallWindows.top_of` asks the speaker (-30; -46 at a window; -50 under his umbrella); a window's prompt 30 px under its place in `InteractPrompt`, without moving off a body; `SeeThrough.over` with `foot_px` 0 on the windows and on the cloth; the look with its cap and the open window in one frame, and back; the folded windows as `BalseroMate.walk`'s icon. A capture on each kind of island, by day and by night, in both sizes of letters, looked at one by one.
 - [ ] 3.8 Import, smoke and GUT pass.
 
 ## 4. Tests, measure and documents of the first
@@ -53,7 +53,7 @@ Two pull requests (design D20): sections 1 to 4 with the clerk, sections 5 to 7 
 - [ ] 6.1 His card in the deck, the share at one run in two, what he will not take (`seawater_cup`).
 - [ ] 6.2 `EnVenta`: the price in trade value, what is owed, giving in parts, the two questions judged on the host as `LeccionRole` does, 20 s, one player at a time, `soltada` with `storm_damage(25, 30)`; right and wrong answers as flags in `kept_flags`.
 - [ ] 6.3 `VentaPanel` on `HudHoldPanel`, open after a pick; coconuts said to the half; the rows follow the hand; it is used with a gamepad and on a phone.
-- [ ] 6.4 `el_vendedor.tres`, his part of `lines.md`, the customer, Ramón's line, the libreta and the last page; the seller and the customer drawn, captures looked at one by one.
+- [ ] 6.4 `el_vendedor.tres`, his part of `lines.md`, the customer, Ramón's line, the libreta and the last page; the seller, the customer and their two gestures as `docs/v2/art/y-la-balsa.md` has them, captures looked at one by one. `NpcLookData` gets `gestures: Array[StringName]`, empty by default, which `walking()` keeps besides `idle_*` and `walk_*` (or a change of v2 built before this one gave it already), with a test that `BalseroMate.stand(&"vende_down")` really changes the animation: today it does nothing and says nothing. The seller's picture stands 3 px nearer the raft than his cell while he sells; with no free cell there, `idle_down`.
 - [ ] 6.5 Import, smoke and GUT pass.
 
 ## 7. Tests, measure and documents of the second

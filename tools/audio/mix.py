@@ -44,14 +44,13 @@ def load_mix(path=MIX):
 
 def bank_entries(text):
     """{id: {"path": res path, "volume_db": float}} from the bank's text."""
-    ext = {m.group(2): m.group(1) for m in re.finditer(r'path="res://([^"]+)" id="([^"]+)"', text)}
     found = {}
     for block in text.split("[sub_resource")[1:]:
         sid = re.search(r'^id = &"([^"]+)"', block, re.M)
-        stream = re.search(r'^stream = ExtResource\("([^"]+)"\)', block, re.M)
+        file = re.search(r'^file = "res://([^"]+)"', block, re.M)
         vol = re.search(r"^volume_db = (-?[0-9.]+)", block, re.M)
-        if sid and stream and vol:
-            found[sid.group(1)] = {"path": ext[stream.group(1)], "volume_db": float(vol.group(1))}
+        if sid and file and vol:
+            found[sid.group(1)] = {"path": file.group(1), "volume_db": float(vol.group(1))}
     return found
 
 
