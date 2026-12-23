@@ -116,14 +116,15 @@ enum Note {
 	WAIT_SUN,
 	WOKE_NIGHT,
 	WOKE_CLEAR,
-	## la-misma-noche: no waiting for the dark with the hurricane on its way, or no more of it.
-	WAIT_WARNED,
 	## aguantar-el-ciclon: no waiting the hurricane out in the open.
 	WAIT_STORM,
 	## el-sueno-que-paga: the only fire in reach burns low and the sleeper carries wood for it.
 	WOKE_LOW,
 	## a-la-primera: out on a crossing, where no hour nor fire makes it a bed.
 	AT_SEA,
+	## la-misma-noche: no waiting for the dark with the hurricane on its way, or no more of it. (A new note goes
+	## last: hand_sounds.tres keeps the ones that say no by their numbers.)
+	WAIT_WARNED,
 }
 
 const NODE_NAME: StringName = &"Rest"

@@ -50,7 +50,7 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 **Ya jugando.**
 
 - La balsa se lleva a los que estén al lado y de pie cuando uno zarpa. Al que esté en el suelo, levántenlo antes. El que ande lejos se queda, y tiene que buscar en qué irse.
-- El que cae al suelo se levanta si alguien le da agua con la F, antes de 90 segundos. Si juegas solo, tómatela tú, y rápido. Un coco sirve, pero solo con cuchillo. Eso es en tierra. En el mar nadie puede dar agua: el que cae tiene que aguantar hasta llegar. Si va solo, aguanta los segundos que le dé su experiencia, y en el primer viaje son cero: ahí se acaba.
+- El que cae al suelo se levanta si alguien le da agua con la F, antes de 90 segundos. Si juegas solo, tómatela tú, y rápido. Un coco sirve, pero solo con cuchillo. Eso es en tierra. En el mar nadie puede dar agua: el que cae tiene que aguantar hasta llegar. Si va solo, aguanta los segundos que le den la ayuda del mar y el Aguante (los dos en «Recuerdos»), y en el primer viaje son cero: ahí se acaba.
 - Se puede entrar a mitad de viaje: el que hospeda abre el menú con Esc y le da a «Invitar». El que está en su misma casa entra con la primera invitación: guárdenla.
 - Si a uno se le cae la línea, su balsero lo espera 90 segundos, o 30 si los demás ya cruzaron: que le dé rápido a «Volver a entrar». Pasado eso, lo suyo queda con el viaje, si estaba de pie y libre: que entre cuando pueda. Si se le cae al que hospeda, salen los demás y la partida sigue: entren otra vez en cuanto puedan, que lo de ustedes se guarda igual. Que hospede el de la mejor conexión.
 
