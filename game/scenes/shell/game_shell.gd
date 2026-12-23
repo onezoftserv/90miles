@@ -1162,6 +1162,14 @@ func _enter_run() -> void:
 	var guard_sounds := GuardSounds.new()
 	hud.add_child(guard_sounds)
 	guard_sounds.bind(session, session.multiplayer.get_unique_id())
+	# los-pasos-ajenos: everybody else's steps, and whoever sleeps; freed with the HUD.
+	var company_sounds := CompanySounds.new()
+	hud.add_child(company_sounds)
+	company_sounds.bind(session, session.multiplayer.get_unique_id())
+	# los-rincones: the small things of an island, what is put on, and the name of the next act; freed with the HUD.
+	var corner_sounds := CornerSounds.new()
+	hud.add_child(corner_sounds)
+	corner_sounds.bind(session, session.multiplayer.get_unique_id(), hud.journey_row)
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
@@ -1187,6 +1195,8 @@ func _enter_run() -> void:
 	work_fx.ticked.connect(radio.note_work)
 	# el-monte-suena: this peer's surf, inland and lagoon beds, from the ground around its player.
 	var monte := MonteAmbience.new()
+	if travel != null:
+		monte.island_source = func() -> Array[StringName]: return [travel.history.current_id(), travel.chain_variant()]
 	hud.add_child(monte)
 	monte.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()

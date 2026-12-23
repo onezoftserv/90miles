@@ -27,6 +27,9 @@ const STANDARD_PATH: String = "res://resources/monte_tuning.tres"
 @export var surf_near_tiles: float = 1.5
 @export var surf_far_tiles: float = 11.0
 @export_range(0.0, 1.0, 0.01) var surf_level: float = 1.0
+## los-rincones: what of the surf reaches a listener who stands on one of these grounds, 0 to 1: inside a hull it
+## comes through the plates, and no wave breaks on a buoy's deck. A ground not listed lets all of it through.
+@export var surf_shares: Dictionary[DataEnums.Terrain, float] = {}
 ## The sea this far to one side (the pull of every sea tile in reach, nearer ones more) is heard
 ## fully from that side, at `pan_max`.
 @export_range(0.05, 1.0, 0.01) var pan_full_lean: float = 0.6
@@ -54,6 +57,11 @@ func surf_at(tiles: float) -> float:
 	if not is_finite(tiles):
 		return 0.0
 	return surf_level * clampf(inverse_lerp(surf_far_tiles, surf_near_tiles, tiles), 0.0, 1.0)
+
+
+## What is left of the surf for a listener who stands on `ground`.
+func surf_through(ground: DataEnums.Terrain) -> float:
+	return surf_shares.get(ground, 1.0)
 
 
 ## The side the surf is heard from for the sea's `lean` (ShoreEar.Reading.sea_lean), in steps.
@@ -88,9 +96,12 @@ func problems() -> PackedStringArray:
 		found.append("each far distance must be beyond its near distance")
 	if surf_far_tiles > float(reach_tiles) or lagoon_far_tiles > float(reach_tiles):
 		found.append("a bed is heard no further than the reach read")
+	for share: float in surf_shares.values():
+		if share < 0.0 or share > 1.0:
+			found.append("what a ground lets through of the surf is a share")
 	for bed: PlaceBed in beds:
-		if bed == null or bed.id == &"" or bed.terrains.is_empty():
-			found.append("a ground's bed needs a loop and a ground")
+		if bed == null or bed.id == &"" or (bed.terrains.is_empty() and bed.only_on.is_empty()):
+			found.append("a ground's bed needs a loop, and a ground or an island")
 		elif bed.far_tiles <= bed.near_tiles or bed.far_tiles > float(reach_tiles):
 			found.append("%s must fade out beyond its near distance and within the reach read" % bed.id)
 	return found

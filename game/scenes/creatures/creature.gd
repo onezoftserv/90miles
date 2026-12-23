@@ -59,7 +59,8 @@ var perch_peer: int = 0
 var route_t: float = 0.0
 var beam: float = 0.0
 var alert_serial: int = 0
-## por-que-vinieron: what the last alert line is about, an index into PatrolData.ALERT_CAUSES (0: nothing).
+## por-que-vinieron: what the last alert line is about, an index into PatrolData.ALERT_CAUSES (0: nothing);
+## PatrolData.TAKEN as a boat gives up with somebody it caught aboard.
 var alert_cause: int = 0
 var light_on: bool = false
 ## Synced, patrol boats (la-vigilancia): the island's vigilance level the boat runs at (0 calm; each
@@ -473,7 +474,7 @@ func _die() -> void:
 				piece += 1
 		carried.clear()
 		# coop-full-run: a counted kill is counted by every client too (its album).
-		session.show_kill(global_position, data.id if world != null else &"")
+		session.show_kill(global_position, data.id if world != null else CoopSession.UNCOUNTED_KILL)
 		# la-hazana: a kill worth a libreta line (a boss, the first moray) is written by every peer.
 		session.tell_feat(StringName("kill_%s" % data.id))
 	if world != null:

@@ -35,9 +35,10 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	made.name = NODE_NAME
 	made.session = keeper.session
 	made.perfil = keeper.perfil
+	made.session.next_way = made.turn
 	keeper.travel.add_child(made)
 	keeper.travel.island_loaded.connect(made._on_island_loaded)
-	made.reached(keeper.travel.chain_family())
+	made._stand_on(keeper.travel.island)
 	made._opening.assign(made.run_counts.keys())
 	made.session.world_state_received.connect(func(_state: Dictionary) -> void: made._opening.clear())
 	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
@@ -98,9 +99,24 @@ func watch(body: PlayerBody) -> void:
 		body.meters.last_stand_changed.connect(_on_downed_changed)
 
 
+## la-medalla-avisa: what this peer's player can win in this run, for their libreta page (which asks by name).
+func goal_lines() -> PackedStringArray:
+	var now: Dictionary = {}
+	now.merge(run_counts)
+	if is_instance_valid(session):
+		for id: StringName in session.run_record.kills:
+			now[Recuerdos.KILLED_NOW % id] = 1
+		for keepsake: KeepsakeData in Recuerdos.all():
+			if session.run_record.has_flag(Recuerdos.unlock_flag(keepsake.id)):
+				now[String(Recuerdos.unlock_flag(keepsake.id))] = 1
+	if is_instance_valid(_body) and not _body.background_id.is_empty():
+		now[Recuerdos.OFICIO_NOW] = String(_body.background_id)
+	return Recuerdos.goal_lines(perfil, now)
+
+
 ## Counts one more `key` this run (a test, or the shell).
 func count(key: String, amount: int = 1) -> void:
-	if amount > 0:
+	if amount > 0 and not key.is_empty():
 		run_counts[key] = run_counts.get(key, 0) + amount
 
 
@@ -111,11 +127,33 @@ func met(id: StringName) -> void:
 		count(Conocidos.COUNT_KEY % id)
 
 
-## nadie-empieza-de-cero: somebody said `lines` to this peer's player.
+## nadie-empieza-de-cero: somebody said `lines` to this peer's player (con-otros-ojos: or they said them
+## themselves). One said again is the last said.
 func note_said(lines: Array[StringName]) -> void:
 	for id: StringName in lines:
-		if not _heard.has(String(id)):
-			_heard.append(String(id))
+		_heard.erase(String(id))
+		_heard.append(String(id))
+
+
+## con-otros-ojos: how lately line `id` was said, this run's after every other run's: 0 for never.
+func said_place(id: StringName) -> int:
+	var at: int = _heard.find(String(id))
+	if at >= 0:
+		return YaDicho.MAX_LINES + at + 1
+	return perfil.heard_lines.find(String(id)) + 1 if perfil != null else 0
+
+
+## atencion-atencion: which of `count` ways of a line kept in a list (the coast guard's) this peer shows now:
+## one never shown, looking from `from` on, else the one shown longest ago. It counts as said. They are
+## remembered as `<stem>_<place>`, so new ways go at the end of their list.
+func turn(stem: String, count: int, from: int = 0) -> int:
+	var ids: Array[StringName] = []
+	for n: int in count:
+		ids.append(StringName("%s_%d" % [stem, n + 1]))
+	var at: int = OtrosOjos.next_of(session, ids, from)
+	if not ids.is_empty():
+		note_said([ids[at]])
+	return at
 
 
 ## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its
@@ -141,8 +179,14 @@ func _on_island_loaded(loaded: SandbarIsland) -> void:
 		for key: String in _opening:
 			run_counts.erase(key)
 	_opening.clear()
+	_stand_on(loaded)
+
+
+# The party is on `loaded`: its cay and its family count, but the secret cay's never do.
+func _stand_on(loaded: SandbarIsland) -> void:
 	if loaded != null and loaded.layout != null and not loaded.layout.off_graph:
 		reached(loaded.layout.chain_family)
+		count(LoVisto.key_of(loaded.layout))
 
 
 # The run landed: who this peer's player was, and which companions came ashore with the party.
@@ -167,8 +211,9 @@ func close_run(summary: RunSummary) -> void:
 	for key: String in LifetimeCounts.of_run(summary, session.multiplayer.get_unique_id(), session.run_record.kills, GameState.content):
 		count(key)
 	_count_landing(summary)
-	# el-premio-en-la-mano: the islands and people this profile had never met, before they are counted.
-	var sights: RunPrize = RunPrize.sights(_new_families()) if perfil.runs > 1 else null
+	# el-premio-en-la-mano: the cays, ways off and people this profile had never met, before they are counted.
+	var isles_new: Array[Sight] = _new_sights(LoVisto.isles()) if perfil.runs > 1 else ([] as Array[Sight])
+	var ways_new: Array[Sight] = _new_sights(LoVisto.ways())
 	var people: RunPrize = RunPrize.people(_new_people())
 	# antes-de-zarpar: the first landing with this oficio, right after the ending.
 	var landed_as: RunPrize = _first_landing_as()
@@ -218,7 +263,9 @@ func close_run(summary: RunSummary) -> void:
 	# pelos-ganados: the hairs and hats this run won (a hat anyone wore reaches every peer as a flag).
 	for part: LookPart in Estrenos.newly_won(perfil, summary.flags):
 		summary.prizes.append(RunPrize.look(part))
-	for learned: RunPrize in [plants, recipes, sights, people]:
+	var ways: RunPrize = RunPrize.ways(ways_new, LoVisto.count(LoVisto.ways(), perfil))
+	var sights: RunPrize = RunPrize.sights(isles_new, LoVisto.count(LoVisto.isles(), perfil))
+	for learned: RunPrize in [plants, recipes, ways, sights, people]:
 		if learned != null:
 			summary.prizes.append(learned)
 
@@ -235,14 +282,11 @@ func _first_landing_as() -> RunPrize:
 	return null
 
 
-# The island families this run reached that no run before it had, in the journey's own order.
-func _new_families() -> Array[int]:
-	var found: Array[int] = []
-	for family: int in DataEnums.ChainFamily.values():
-		var key: String = Perfil.FAMILY_COUNT % family
-		if run_counts.has(key) and perfil.count_of(key) == 0:
-			found.append(family)
-	return found
+# lo-visto: what of `all` this run saw that no run before it had, in the journey's own order. The raft's way off
+# is nobody's discovery.
+func _new_sights(all: Array[Sight]) -> Array[Sight]:
+	return all.filter(func(sight: Sight) -> bool:
+		return not sight.known_from_start and not LoVisto.seen(sight, perfil) and Array(sight.keys).any(func(key: String) -> bool: return run_counts.has(key)))
 
 
 # The people this run met who had never met this player.

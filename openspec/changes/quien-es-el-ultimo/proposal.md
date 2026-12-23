@@ -4,7 +4,7 @@
 
 "¿Quién es el último?" is what a Cuban asks on reaching a line. Here the cays are the ones waiting.
 
-A new run takes any number as its seed, and the game does not remember what the last one brought. On paper, 31% of runs open with the same two drawings on islands 1 and 2 as the run before, and 47% of what a run holds was also in the run before it. Meanwhile the wedding, which stands in 1 village of 5, comes to 1 run in 16. The six new pieces of v2 (parts 1 to 6 of `docs/v2/new-content.md`: neighbours at sea, whoever has your raft, Felo, the man in yellow, the places to land and what you buried) also need somebody to give them their turn. Nothing does.
+A new run takes any number as its seed, and the game does not remember what the last one brought. On paper, 31% of runs open with the same two drawings on islands 1 and 2 as the run before, and 47% of what a run holds was also in the run before it. Meanwhile the wedding, which stands in 1 village of 5, comes to 1 run in 16. The six new pieces of v2 (parts 1 to 6 of `docs/v2/new-content.md`: neighbours at sea, whoever has your raft, Felo, the man in yellow, the places to land and the tin) also need somebody to give them their turn. Nothing does.
 
 ## What Changes
 

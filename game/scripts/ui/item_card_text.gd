@@ -114,7 +114,7 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	# cada-cosa-sirve: a keepsake has no notes; what it does for its holder is said instead.
 	var keepsake := item as KeepsakeData
 	if about.is_empty() and keepsake != null:
-		about = keepsake.effect_en if locale.begins_with("en") and not keepsake.effect_en.is_empty() else keepsake.effect_es
+		about = keepsake.effect_text(locale, body != null and body.meters != null and body.meters.free_revive_spent)
 	if not about.is_empty() and tuning.description_rows > 0:
 		# la-ficha-entera: the words take the rows the numbers leave, so what they teach is read whole.
 		var room: int = clampi(tuning.max_rows - card.size(), 0, tuning.description_rows)

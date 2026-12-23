@@ -185,18 +185,18 @@ func _on_fell(point: Vector2, strike: int) -> void:
 		_canvas.queue_redraw()
 
 
-# Whether `point` (session space) is within the thunder's near reach of this peer's own player; with
-# no player of its own, the far level.
+# Whether `point` (session space) is within the thunder's near reach of this peer's ears (EarSpot); with
+# none, the far level.
 func _near_viewer(point: Vector2) -> bool:
 	if keeper == null:
 		return false
 	var session := CoopSession.of(keeper)
 	if session == null:
 		return false
-	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
-	if body == null:
+	var ear: Variant = EarSpot.at(session, session.multiplayer.get_unique_id())
+	if ear == null:
 		return false
-	return body.position.distance_to(point) <= tuning.thunder_near_tiles * TILE
+	return session.to_local(ear as Vector2).distance_to(point) <= tuning.thunder_near_tiles * TILE
 
 
 func _out() -> Node:

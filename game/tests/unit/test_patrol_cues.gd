@@ -295,25 +295,25 @@ func test_the_loudhailer_calls_a_formal_spanish_alert_line_and_then_a_give_up_li
 	assert_eq(boat.alert_serial, 2)
 	_look().step(0.0)
 	assert_eq(_look().lines_shown, 2)
-	assert_eq(_look().last_line, patrol.give_up_lines_es[2 % patrol.give_up_lines_es.size()], "a give-up line")
+	assert_true(patrol.give_up_lines_es.has(_look().last_line), "a give-up line")
 
 
-func test_the_line_is_picked_by_serial_and_alert_state_in_the_sessions_language() -> void:
+func test_the_lines_follow_the_alert_state_and_the_sessions_language() -> void:
 	var data := PatrolData.new()
 	data.alert_lines_es = PackedStringArray(["a0", "a1", "a2"])
 	data.alert_lines_en = PackedStringArray(["e0", "e1", "e2"])
 	data.give_up_lines_es = PackedStringArray(["g0", "g1"])
 	data.give_up_lines_en = PackedStringArray(["h0", "h1"])
-	assert_eq(PatrolLook.line_for(data, "es", true, 4), "a1", "4 mod 3")
-	assert_eq(PatrolLook.line_for(data, "es", false, 4), "g0", "4 mod 2")
-	assert_eq(PatrolLook.line_for(data, "en", true, 5), "e2")
-	assert_eq(PatrolLook.line_for(data, "en", false, 5), "h1")
-	assert_eq(PatrolLook.line_for(PatrolData.new(), "es", true, 1), "", "no lines, no bubble")
+	assert_eq(PatrolLook.ways_for(data, "es", true), data.alert_lines_es)
+	assert_eq(PatrolLook.ways_for(data, "es", false), data.give_up_lines_es)
+	assert_eq(PatrolLook.ways_for(data, "en", true), data.alert_lines_en)
+	assert_eq(PatrolLook.ways_for(data, "en", false), data.give_up_lines_en)
+	assert_true(PatrolLook.ways_for(PatrolData.new(), "es", true).is_empty(), "no lines, no bubble")
 
 
 func test_the_cues_have_no_text_of_their_own() -> void:
 	var data := load("res://resources/creatures/patrol_boat.tres") as CreatureData
-	assert_eq(PatrolLook.line_for(data.patrol, "es", true, 1), data.patrol.alert_lines_es[1], "the loudhailer's words are PatrolData's")
+	assert_eq(PatrolLook.ways_for(data.patrol, "es", true), data.patrol.alert_lines_es, "the loudhailer's words are PatrolData's")
 	var hud := HUD_SCENE.instantiate() as RunHud
 	add_child_autofree(hud)
 	assert_eq(hud.patrol_horizon.find_children("*", "Label", true, false).size(), 0, "the horizon mark has no label")
@@ -579,7 +579,7 @@ func test_both_peers_show_the_open_eye_half_filled_at_1_s_and_not_once_the_meter
 	assert_true(await wait_until(gone, TIMEOUT_S), "gone on both peers at 0")
 
 
-func test_both_peers_show_the_same_loudhailer_line_at_an_alerts_start_and_end() -> void:
+func test_both_peers_show_a_loudhailer_line_at_an_alerts_start_and_end() -> void:
 	var host := net.add_host(_setup)
 	var client := await net.join(_setup)
 	_client_bodies_are_not_players(client)

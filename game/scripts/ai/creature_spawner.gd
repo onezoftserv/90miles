@@ -166,14 +166,21 @@ func _physics_process(delta: float) -> void:
 		# la-vigilancia: the wait that counts is the one with a raft on the beach (built, or beached on
 		# landing): the time it takes to build one is not waiting. primera-hora: nor is the wait the
 		# game asks for: while a boat would see a launch from the raft (by day), the clock holds.
+		# la-espera-del-ciclon: nor the hurricane's, which keeps every raft ashore until it has passed.
 		var beached: Array[Node2D] = world.rafts()
-		if not beached.is_empty() and not LaunchSight.waits_for_dark(session, beached[0].global_position):
+		if not beached.is_empty() and not _storm_holds() and not LaunchSight.waits_for_dark(session, beached[0].global_position):
 			world.stay_s += maxf(delta, 0.0)
 		# el-norte: on the reefs the sea builds with that same stay.
 		_write_norte(norte_tuning.level_for(world.stay_s, stage, norte_party))
 		watch.step(delta)
 		raid.step(delta)
 		_tick_port(delta)
+
+
+# Whether the island's hurricane keeps every route ashore now.
+func _storm_holds() -> bool:
+	var hurricane := HurricaneKeeper.of(session)
+	return hurricane != null and hurricane.sea_closed()
 
 
 ## The island's living creatures of `id` (all of them when empty). A passing creature (the
