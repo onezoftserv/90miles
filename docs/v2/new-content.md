@@ -158,7 +158,7 @@ And if you left a raft behind, by any way, also in a run where nobody had taken 
 - With two cards it comes in one run of two, not four of five, or the same clerk would be there every other time. The share goes up with the other three cards.
 - Nobody comes for a party that landed without a raft. He says that it came in by sea today, and one built on that beach did not.
 - Three doors turned out to be free, and a card with a free door is a toll. A bare raft now pays with two planks, the chain breaks the tool that cuts it, and untying it behind the seller's back leaves it loose.
-- Waiting does not build the norte. Measured with the bot, it took a third of the landings with it; with the stay's clock stopped the wait costs nothing on island 3 and about 6 landings in 40 on island 4, all of them thirst. That is the price of waiting, and both say so in their first words: the shade is free, the water is not.
+- Waiting does not build the norte. Measured with the bot, it took a third of the landings with it; with the stay's clock stopped the wait still costs about 4 to 7 landings in 40, most of them thirst, and hardly less if it is half as long. That is the price of waiting, and both say so in their first words: the shade is free, the water is not.
 - Cutting the chain brings nobody. A patrol called to the beach would have kept the freed raft there until night, so the quick door would have been the slowest.
 - The seller asks two things and not three: what it last ran into, and how many times it ran into something. Where you built it is island 1 in nearly every run, and who was aboard has one answer for a lone player.
 - He counts his price in coconuts, "the only currency that never drops", and takes it in as many goes as you need.
