@@ -380,6 +380,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"need_sun": PackedStringArray("Sin sol no carga: eso es de día y con el cielo claro.", "No sun, no charge: by day, under a clear sky."),
 &"need_fire": PackedStringArray("Hace falta un fuego al lado.", "You need a fire close by."),
 &"down": PackedStringArray("'Tás en el suelo.", "You're down."),
+&"down_drink": PackedStringArray("En el suelo na' más te levanta algo de tomar.", "On the ground, only a drink gets you up."),
 &"empty": PackedStringArray("No tienes na' ahí.", "There's nothing there."),
 &"give_full": PackedStringArray("%s no tiene dónde meterlo.", "%s has no room for it."),
 &"give_heavy": PackedStringArray("%s no puede con más peso.", "%s can't carry any more."),

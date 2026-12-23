@@ -458,6 +458,9 @@ func use_reason(plan: UsePlan, slot: int) -> ItemUser.Reason:
 ## A use that would do nothing names why (wasted_line).
 func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: PlayerBody = null) -> String:
 	var locale := _locale()
+	# con-el-mando-en-la-mano: on the ground with nobody to help, a sábila is no use and a drink is all.
+	if (reason == ItemUser.Reason.NO_USE or reason == ItemUser.Reason.DOWN) and UsePlan.may_stand_self(body, session):
+		return text.refusal(&"down_drink", locale)
 	if reason == ItemUser.Reason.NOTHING_TO_DO:
 		var item := ItemUser.item_at(body, slot)
 		# jaba-amarra: a bundle that cannot be opened has nowhere to put what is inside (la-nevera: in
@@ -1128,10 +1131,13 @@ func _show_line() -> void:
 	notice.show_rest("" if list_open.call() or hands_taken else effects)
 
 
-## Whether slot `index` holds an item with a use the use button would refuse now (dimmed).
+## Whether slot `index` holds an item with a use the use button would refuse now (dimmed). On the ground with
+## nobody to help, everything that would not stand the player up is.
 func refused_now(index: int) -> bool:
 	if not _has_body() or ItemUser.item_at(body, index) == null:
 		return false
+	if UsePlan.may_stand_self(body, session):
+		return not UsePlan.stands_up(body, index)
 	var plan := UsePlan.choose(body, index, session)
 	if plan.use_index < 0:
 		return false
@@ -1157,7 +1163,7 @@ func _show_dimming(force: bool) -> void:
 ## la-cura: whether slot `index` holds an item one of whose uses cures a status the player has now
 ## (the sábila while they bleed or are burnt). It reads the statuses every peer has synced.
 func cures_now(index: int) -> bool:
-	if not _has_body():
+	if not _has_body() or UsePlan.may_stand_self(body, session):
 		return false
 	var item: ItemData = ItemUser.item_at(body, index)
 	if item == null:
