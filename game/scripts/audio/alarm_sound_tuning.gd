@@ -69,12 +69,14 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 ## The feats that are a boss beaten, and what those sound like.
 @export var boss_feats: Array[StringName] = []
 @export var boss_id: StringName = &"boss_won"
-## recien-llegao: the run has done all that a closed keepsake asks for: soft, `record_after_s` after the deed, whose own
-## sound goes first; nothing when that sound was a feat's, a boss's or a favour's. Looked for every `record_every_s`.
+## recien-llegao: the run has done all that a closed keepsake asks for: soft, `record_after_s` after the deed or after what
+## kept it waiting, whose own sounds go first; nothing when a feat, a boss or a favour was celebrated for it, nor from
+## `mourn_s` after a death on. Looked for every `record_every_s`.
 @export var record_id: StringName = &"feat_done"
 @export_range(-24.0, 0.0, 0.5) var record_db: float = -5.0
 @export var record_after_s: float = 2.0
 @export var record_every_s: float = 0.5
+@export var mourn_s: float = 10.0
 ## Seconds of a run before news counts as news: a run gone on with, or joined, tells what it already had.
 @export var settle_s: float = 2.0
 
@@ -96,6 +98,8 @@ func problems() -> PackedStringArray:
 		found.append("the seconds of a whole party on the ground must be heard, and louder at the end")
 	if record_id.is_empty() or record_after_s <= record_every_s or record_every_s <= 0.0:
 		found.append("a keepsake's record needs a sound, looked for sooner than it is told")
+	if mourn_s < 0.0:
+		found.append("nobody cheers just after a death")
 	if gap_s < 0.0 or settle_s < 0.0:
 		found.append("its times must not be below 0")
 	for key: StringName in boss_feats:

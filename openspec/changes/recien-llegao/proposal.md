@@ -1,6 +1,6 @@
 ## Why
 
-Much came into the game this week, and some of it says nothing. A fire of one's own draws the squad away and nobody watches the sea: that is the best news a launch can have, and it stands on the notice row in silence. When the squad comes back the ear is even told the all-clear, just as the sea stops being open. The same all-clear rings while the boat rows a friend away. A whole party on the ground has up to a minute and a half to drink a cup and hears nothing. The motor that four hands dragged along the beach goes aboard without a sound. And at sea people have nine times as many lines as before, and no voice, while everybody ashore speaks with an instrument.
+Much came into the game this week, and some of it says nothing. A fire of one's own draws the squad away and nobody watches the sea: that is the best news a launch can have, and it stands on the notice row in silence. When the squad comes back the ear is even told the all-clear, just as the sea stops being open. The same all-clear rings while the boat rows a friend away. A whole party on the ground has up to a minute and a half to drink a cup and hears nothing. The motor that four hands dragged along the beach goes aboard without a sound. And what people say at sea stands on the strip and has no voice, while everybody ashore speaks with an instrument.
 
 ## What Changes
 

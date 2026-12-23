@@ -39,7 +39,8 @@ class Later:
 	var left_s: float = 0.0
 
 
-## recien-llegao: what a crab no longer carries, and how long it may take to be seen on the ground beside it.
+## recien-llegao: what a crab carries (empty for nothing) and where it is; and, once it no longer does, how long it may
+## take to be seen on the ground there.
 class Laid:
 	extends RefCounted
 	var item_id: StringName = &""
@@ -113,7 +114,7 @@ var _here := ChangeWatch.new()
 var _meals := MealWatch.new()
 var _own_blow_s: float = -INF
 # recien-llegao: what each crab carries, by its player's peer, and what was just put down.
-var _loads: Dictionary[int, StringName] = {}
+var _loads: Dictionary[int, Laid] = {}
 var _laid: Array[Laid] = []
 var _now_s: float = 0.0
 var _bound: bool = false
@@ -276,20 +277,24 @@ func _walk(walker: Walker, ear: Vector2) -> void:
 		out.play(walker.id, walker.db + float(lost) + (ground.other_foot_db if other else 0.0), side, ground.other_foot_pitch if other else 1.0, CueOut.others(walker.id))
 
 
-# recien-llegao: a crab that carries nothing any more has put it down, once it is seen lying there: the host says the two
-# by different ways, and what it carried to another island is nowhere.
+# recien-llegao: a crab that carries nothing any more, or that went away loaded, has put it down, once it is seen lying
+# there: the host says the two by different ways, and what it carried to another island is nowhere.
 func _step_crabs(delta: float) -> void:
 	var crabs: Cangrejos = _crabs()
-	var now: Dictionary[int, StringName] = {}
+	var now: Dictionary[int, Laid] = {}
 	if crabs != null:
 		for peer: int in crabs.looks:
-			now[peer] = crabs.looks[peer].item_id
-			if now[peer].is_empty() and not _loads.get(peer, &"").is_empty():
-				var laid := Laid.new()
-				laid.item_id = _loads[peer]
-				laid.at = crabs.looks[peer].target
-				laid.left_s = tuning.laid_within_s
-				_laid.append(laid)
+			now[peer] = Laid.new()
+			now[peer].item_id = crabs.looks[peer].item_id
+			now[peer].at = crabs.looks[peer].target
+	for peer: int in _loads:
+		var was: Laid = _loads[peer]
+		if was.item_id.is_empty() or (now.has(peer) and not now[peer].item_id.is_empty()):
+			continue
+		if now.has(peer):
+			was.at = now[peer].at
+		was.left_s = tuning.laid_within_s
+		_laid.append(was)
 	_loads = now
 	for laid: Laid in _laid.duplicate():
 		var item: WorldItem = _lying(laid)

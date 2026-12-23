@@ -56,6 +56,8 @@ var sounds: RunSounds
 ## Whoever else listens, stepped with it.
 var others: Array[RunSounds] = []
 var raft_px: Vector2
+## Somebody else's signal fire, stepped with the rest once it stands.
+var keeper: Humareda = null
 
 
 func before_each() -> void:
@@ -81,6 +83,7 @@ func before_each() -> void:
 	ear = Ear.new()
 	add_child_autofree(ear)
 	others.clear()
+	keeper = null
 	sounds = _listen(HOST)
 
 
@@ -115,6 +118,8 @@ func _listen(peer: int, settle_s: float = 0.0) -> RunSounds:
 
 func _run(seconds: float) -> void:
 	for i: int in roundi(seconds / STEP_S):
+		if keeper != null:
+			keeper.step(STEP_S)
 		watch.step()
 		sounds.step(STEP_S)
 		for other: RunSounds in others:
@@ -167,6 +172,9 @@ func test_every_sound_it_names_is_in_the_bank() -> void:
 		assert_false(sound.caption_es.is_empty() or sound.caption_en.is_empty(), "%s is read too" % id)
 	for key: StringName in GUARDS.open_lines + ([GUARDS.shut_line, GUARDS.spotted_line] as Array[StringName]):
 		assert_false(HudText.load_default().line(key, "es").is_empty(), "%s is a line of the game" % key)
+	# Whoever only reads has the same words from the caption and from the line that stands beside it.
+	for pair: Array in [[GUARDS.sea_open_id, LureWatch.SMOKE_LINE], [GUARDS.sea_shut_id, LureWatch.WATCHING_LINE]]:
+		assert_string_contains(HudText.load_default().line(pair[1], "es").to_lower(), ear.bank.entry(pair[0]).caption_es.to_lower())
 	assert_true(GUARDS.open_lines.has(LureWatch.SMOKE_LINE) and GUARDS.open_lines.has(LureWatch.NOISE_LINE))
 	assert_eq([GUARDS.shut_line, GUARDS.spotted_line], [LureWatch.WATCHING_LINE, LureWatch.SPOTTED_LINE])
 	assert_eq(GUARDS.sea_after_s, 1.2)
@@ -243,7 +251,7 @@ func test_solo_a_fire_by_the_raft_opens_nothing() -> void:
 	assert_eq(_heard(), [&"patrol_alert", &"patrol_calm"] as Array[StringName], "too near: the alarm is heard at that instant")
 
 
-func test_solo_a_line_that_a_screen_covered_opens_nothing() -> void:
+func test_solo_a_line_that_a_screen_covered_opens_nothing_and_so_shuts_nothing() -> void:
 	for covered_to_the_end: bool in [true, false]:
 		watch.screen_shown = true
 		if covered_to_the_end:
@@ -255,7 +263,8 @@ func test_solo_a_line_that_a_screen_covered_opens_nothing() -> void:
 		watch.screen_shown = covered_to_the_end
 		brain._squad_gone()
 		_run(3.0)
-		assert_eq(_heard(), [&"patrol_calm" if covered_to_the_end else &"sea_shut"] as Array[StringName], "the sound goes with its line")
+		assert_eq(watch.said.has(LureWatch.WATCHING_LINE), not covered_to_the_end)
+		assert_eq(_heard(), [&"patrol_calm"] as Array[StringName], "no door shuts that was not heard to open")
 
 
 func test_solo_what_was_heard_to_open_is_heard_to_shut_under_a_screen() -> void:
@@ -263,7 +272,7 @@ func test_solo_what_was_heard_to_open_is_heard_to_shut_under_a_screen() -> void:
 	watch.screen_shown = true
 	brain._squad_gone()
 	_run(3.0)
-	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "the bag is open, and the ear still knows")
+	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "the eye is on a screen, and the ear still knows")
 
 
 func test_solo_once_away_from_the_island_the_sea_is_no_news() -> void:
@@ -276,39 +285,118 @@ func test_solo_once_away_from_the_island_the_sea_is_no_news() -> void:
 	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName])
 
 
-func test_solo_somebody_elses_fire_has_the_same_two_sounds() -> void:
+func test_solo_whoever_leaves_as_a_soldier_shouts_hears_no_door_at_sea() -> void:
+	_open_the_sea()
+	brain.soldier_spotted(boat)
+	_run(0.5)
+	me.left_island = true
+	_run(3.0)
+	assert_eq(_heard(), NONE)
+
+
+# --- somebody else's signal fire ------------------------------------------------------------------
+
+# Their fire on the far point, burning, with its keeper beside it; no frames of its own.
+func _others_fire() -> Humareda:
 	var other := Humareda.new()
 	other.name = String(Humareda.NAME)
 	session.add_child(other)
 	other.set_physics_process(false)
-	autofree(other)
+	other.setup(session, Vector2i(80, 80), CreatureNav.cell_of(raft_px), 1, RUN_SEED)
+	assert_true(other.light_now(), "lit")
 	_run(0.1)
-	other._say(&"humareda_busy")
+	assert_eq(_heard(), NONE)
+	return other
+
+
+# The boat sees their smoke and lands its squad for it.
+func _dock_for(other: Humareda) -> void:
+	brain.enter(PatrolRoute.State.LAP)
+	brain._raise(&"smoke", other.fire.global_position, null)
+	assert_true(brain.squad_ashore(), "the smoke brought the squad")
+	assert_not_null(LaunchSight.lured_boat(session))
+
+
+func test_solo_somebody_elses_fire_has_the_same_two_sounds() -> void:
+	keeper = _others_fire()
+	_dock_for(keeper)
 	_run(2.0)
-	assert_eq(_heard(), [&"sea_open"] as Array[StringName])
-	other._say(&"humareda_watching")
-	boat.alert_serial += 1
+	assert_eq(_heard(), [&"patrol_alert", &"sea_open"] as Array[StringName])
+	brain._squad_gone()
 	_run(3.0)
 	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "one sound for the line and the boat")
 
 
+# The guard is busy at that fire until its squad is back aboard, whoever is seen meanwhile.
+func test_solo_at_somebody_elses_fire_the_sea_stays_open_though_somebody_is_seen() -> void:
+	keeper = _others_fire()
+	_dock_for(keeper)
+	_run(2.0)
+	_heard()
+	brain.soldier_spotted(boat)
+	_run(3.0)
+	assert_null(LaunchSight.lured_boat(session))
+	assert_null(LaunchSight.seen_in(session, raft_px), "still nobody watches the sea")
+	assert_eq(_heard(), NONE, "so nothing shuts")
+	brain._docked_spot(me, &"sight")
+	_run(3.0)
+	assert_null(LaunchSight.seen_in(session, raft_px))
+	assert_eq(_heard(), [&"patrol_alert"] as Array[StringName], "the boat's alarm is the alarm")
+	brain._squad_gone()
+	_run(3.0)
+	assert_not_null(LaunchSight.seen_in(session, raft_px), "now they do")
+	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "once, and only at the end")
+
+
+# Its line stands on the note, which waits under a sign and is read when that is put away.
+func test_solo_the_note_of_somebody_elses_fire_waits_under_a_sign_and_is_heard_at_once() -> void:
+	keeper = _others_fire()
+	shell.hud.note_label.cover(true)
+	_dock_for(keeper)
+	_run(2.0)
+	assert_eq(_heard(), [&"patrol_alert", &"sea_open"] as Array[StringName], "it is so now")
+	shell.hud.note_label.step(60.0)
+	shell.hud.note_label.cover(false)
+	assert_eq(shell.hud.note_label.shown_text(), HudText.load_default().line(Humareda.BUSY_LINE, "es"), "and its words are still there")
+
+
 # A guest has the line from the keeper and the boat's state from its own packet, in either order.
 func test_a_line_and_its_boat_by_two_ways_are_one_moment() -> void:
-	for line_first: bool in [true, false]:
-		sounds.guard.told(LureWatch.SMOKE_LINE)
-		_run(2.0)
-		assert_eq(_heard(), [&"sea_open"] as Array[StringName])
-		if line_first:
-			sounds.guard.told(LureWatch.WATCHING_LINE)
-		else:
-			boat.alert_serial += 1
-		_run(0.2)
-		if line_first:
-			boat.alert_serial += 1
-		else:
-			sounds.guard.told(LureWatch.WATCHING_LINE)
-		_run(3.0)
-		assert_eq(_heard().size(), 1, "one sound, the line first: %s" % line_first)
+	var tita := _friend(TITA)
+	var other := _others_fire()
+	for friend: bool in [false, true]:
+		for line_first: bool in [true, false]:
+			_dock_for(other)
+			other.set_busy(true)
+			_run(2.0)
+			if friend:
+				_row_off(tita)
+			assert_eq(_heard(), [&"patrol_alert", &"sea_open"] as Array[StringName])
+			if line_first:
+				other.set_busy(false)
+			else:
+				brain._squad_gone()
+			_run(0.2)
+			if line_first:
+				brain._squad_gone()
+			else:
+				other.set_busy(false)
+			_run(3.0)
+			var word: StringName = &"rowed_off" if friend else &"sea_shut"
+			assert_eq(_heard(), [word] as Array[StringName], "one word, the line first: %s" % line_first)
+			_set_free(tita)
+
+
+# The line alone, with a boat whose word never comes.
+func test_a_line_with_no_word_of_its_boat_is_heard_by_itself() -> void:
+	var other := _others_fire()
+	_dock_for(other)
+	other.set_busy(true)
+	_run(2.0)
+	_heard()
+	other.set_busy(false)
+	_run(3.0)
+	assert_eq(_heard(), [&"sea_shut"] as Array[StringName])
 
 
 func test_solo_the_whole_party_caught_is_a_scene_and_nobody_is_rowed_off() -> void:
@@ -347,6 +435,14 @@ func _row_off(body: PlayerBody) -> void:
 	brain._row_out()
 	assert_true(body.taken, "gone with them")
 	_run(1.0)
+
+
+# The next island: whoever was taken lands with the rest.
+func _set_free(body: PlayerBody) -> void:
+	body.captive = false
+	body.taken = false
+	body.left_island = false
+	_run(0.2)
 
 
 func test_a_friend_rowed_off_is_no_all_clear() -> void:
@@ -421,11 +517,7 @@ func test_a_friend_set_free_can_be_taken_again() -> void:
 		brain._squad_gone()
 		_run(1.0)
 		assert_eq(_heard(), [&"patrol_alert", &"rowed_off"] as Array[StringName], "time %d" % (i + 1))
-		# The next island: she lands with the rest.
-		tita.captive = false
-		tita.taken = false
-		tita.left_island = false
-		_run(0.2)
+		_set_free(tita)
 
 
 func test_whoever_comes_later_is_told_nothing_old() -> void:
@@ -441,12 +533,86 @@ func test_whoever_comes_later_is_told_nothing_old() -> void:
 	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName], "she was gone before they came")
 
 
-func test_listening_changes_nothing() -> void:
+func test_whoever_comes_while_a_friend_is_still_ashore_hears_her_go() -> void:
+	var tita := _friend(TITA)
+	_light(_fire_cell(false))
+	_run(1.0)
+	brain.capture(tita, boat)
+	assert_true(tita.captive and not tita.taken, "in their hands, on the sand")
+	sounds = _listen(HOST, RunSounds.CLIENT_SETTLE_S)
+	_run(RunSounds.CLIENT_SETTLE_S + 0.5)
+	assert_eq(_heard(), NONE)
+	_row_off(tita)
+	brain._squad_gone()
+	_run(3.0)
+	assert_eq(_heard(), [&"rowed_off"] as Array[StringName], "they saw her go, and that is no all-clear")
+
+
+# The coast cay may have two boats, and a big party more.
+func _second_boat() -> Creature:
+	var spawner := session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	var second := spawner.spawn_at(boat.data, boat.position)
+	spawner.watch.boats.append(second)
+	second.set_physics_process(false)
+	second.advance(0.0)
+	second.brain.enter(PatrolRoute.State.LAP)
+	second.state_id = second.brain.state
+	second.position = boat.position + Vector2(-20.0 * TILE, 0.0)
+	_run(0.2)
+	assert_eq(LaunchSight.boats_of(session).size(), 2)
+	return second
+
+
+func test_solo_another_boats_all_clear_does_not_shut_the_sea() -> void:
+	var second := _second_boat()
 	_open_the_sea()
-	var rng: int = boat.rng.state if "rng" in boat and boat.rng != null else 0
-	var before: Array = [boat.alert_serial, boat.squad_state, boat.position, session.run_record.flags.duplicate() if "flags" in session.run_record else 0]
+	second.alert_serial += 1
+	_run(2.0)
+	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName], "she has nothing to report, and the sea is still open")
+	assert_null(LaunchSight.seen_in(session, raft_px))
+	brain._squad_gone()
+	_run(3.0)
+	assert_eq(_heard(), [&"sea_shut"] as Array[StringName])
+
+
+func test_with_two_boats_a_friend_is_heard_to_go_with_the_one_that_took_them() -> void:
+	var second := _second_boat()
+	var tita := _friend(TITA)
+	var pepe := _friend(PEPE)
+	_light(_fire_cell(false))
+	_run(1.0)
+	_row_off(tita)
+	_heard()
+	second.alert_serial += 1
+	_run(1.0)
+	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName], "she is not aboard this one")
+	pepe.global_position = second.global_position
+	(second.brain as PatrolRoute)._haul(pepe)
+	_run(1.0)
+	brain._squad_gone()
+	_run(1.0)
+	assert_eq(_heard(), [&"rowed_off"] as Array[StringName], "Tita, with the first")
+	second.brain.enter(PatrolRoute.State.LAP)
+	second.state_id = second.brain.state
+	second.alert_serial += 1
+	_run(1.0)
+	assert_eq(_heard(), [&"rowed_off"] as Array[StringName], "and Pepe, with the other")
+
+
+func test_listening_changes_nothing() -> void:
+	var spawner := session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	_open_the_sea()
+	var seen: Callable = func() -> Array:
+		return [boat.alert_serial, boat.squad_state, boat.called_to, boat.position, session.run_record.flags.duplicate(),
+			spawner.world.rng.state, spawner._patrol_dice().state]
+	var before: Array = seen.call()
+	# The engine's own dice, which much of the game throws.
+	seed(RUN_SEED)
+	var next: int = randi()
+	seed(RUN_SEED)
 	sounds.guard.told(LureWatch.SPOTTED_LINE)
 	for i: int in 30:
 		sounds.step(STEP_S)
-	assert_eq([boat.alert_serial, boat.squad_state, boat.position, session.run_record.flags.duplicate() if "flags" in session.run_record else 0], before)
-	assert_eq(boat.rng.state if "rng" in boat and boat.rng != null else 0, rng)
+	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "it had something to say")
+	assert_eq(seen.call(), before)
+	assert_eq(randi(), next, "and threw no dice")

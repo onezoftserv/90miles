@@ -30,14 +30,14 @@ const STANDARD_PATH: String = "res://resources/guard_sounds.tres"
 @export var shut_line: StringName = &"humareda_watching"
 @export var spotted_line: StringName = &"lure_spotted"
 ## The sea open for a launch, `sea_after_s` after the alarm that sent the guard elsewhere; shut again, in place of the
-## boat's all-clear, or `sea_after_s` after the shout at whoever was seen.
+## boat's all-clear, or `sea_after_s` after the shout at whoever was seen. What was not heard to open does not shut.
 @export var sea_open_id: StringName = &"sea_open"
 @export var sea_shut_id: StringName = &"sea_shut"
 @export var sea_after_s: float = 1.2
 ## The boat goes on its way with a friend aboard: in place of its all-clear, once for each friend.
 @export var rowed_off_id: StringName = &"rowed_off"
-## Two words this close, in seconds, are about the same moment, and only the first is heard: a line and the boat it is
-## about reach a guest by two ways.
+## Two words this close, in seconds, are about the same moment, and only one is heard: a line and the boat it is about
+## reach a guest by two ways, so a line waits this long for its boat.
 @export var one_moment_s: float = 0.5
 
 ## Seconds after a player is first seen before a change in them is news: whoever joins a run, or goes on with one,

@@ -308,7 +308,7 @@ func test_with_others_whoever_is_near_hears_it_and_one_still_carried_is_put_down
 	session._add_player(TITA)
 	session.body(TITA).player_input.enabled = false
 	session.body(TITA).global_position = session.body(HOST).global_position
-	_hands(TITA)
+	var hands := _hands(TITA)
 	var keeper := HeavyLoads.of(session)
 	var raft := session.get_node(NodePath(SandbarIsland.RAFT_NAME)) as Raft
 	ear.shots.clear()
@@ -319,8 +319,13 @@ func test_with_others_whoever_is_near_hears_it_and_one_still_carried_is_put_down
 	assert_eq(_heard(), NONE, "from the other end of the island nobody does")
 	session.body(TITA).global_position = session.body(HOST).global_position
 	keeper.cargo_for(raft)[0].carriers.append(HOST)
+	hands.step(STEP_S)
+	assert_eq(_heard(), [&"heavy_lift"] as Array[StringName], "the host has it")
+	# As the island does it at the launch: told, and loaded at once.
 	keeper.tell_aboard(raft)
-	assert_eq(_heard(), NONE, "one in somebody's hands is heard put down")
+	keeper.load_cargo(raft)
+	hands.step(STEP_S)
+	assert_eq(_heard(), [&"heavy_drop"] as Array[StringName], "one in somebody's hands is heard put down, and not lifted as well")
 
 
 # --- the prizes and what is closed ------------------------------------------------------------------
@@ -435,19 +440,67 @@ func test_solo_a_run_gone_on_with_had_its_record_already() -> void:
 	assert_eq(ear.count(&"feat_done"), 0)
 
 
-func test_the_record_waits_for_whoever_lies_on_the_ground() -> void:
+# The same run with Tita in it, and nothing heard yet.
+func _third_crossing_with_a_friend() -> void:
 	_third_crossing()
 	session._add_player(TITA)
 	session.body(TITA).player_input.enabled = false
-	_run(1.0)
+	_run(ALARMS.settle_s + 1.0)
 	ear.shots.clear()
+
+
+func test_the_record_waits_for_whoever_lies_on_the_ground() -> void:
+	_third_crossing_with_a_friend()
 	session.body(TITA).meters.downed = true
 	RecuerdosKeeper.of(session).count("route_raft")
 	_run(6.0)
 	assert_eq(ear.count(&"feat_done"), 0, "nobody cheers over a friend who is down")
 	session.body(TITA).meters.downed = false
-	_run(0.5)
+	_run(1.5)
+	assert_eq([ear.count(&"back_up"), ear.count(&"feat_done")], [1, 0], "her getting up is heard first")
+	_run(1.0)
 	assert_eq(ear.count(&"feat_done"), 1)
+	_run(5.0)
+	assert_eq(ear.count(&"feat_done"), 1)
+
+
+# The Pluma's record is the scene itself: it is counted as the scene starts, and the scene's end has sounds of its own.
+func test_solo_the_record_waits_a_breath_after_the_guards_scene() -> void:
+	_third_crossing()
+	var scene := CaptureScene.of(session)
+	scene.playing = true
+	RecuerdosKeeper.of(session).count("route_raft")
+	_run(8.0)
+	assert_eq(ear.count(&"feat_done"), 0)
+	scene.playing = false
+	_run(1.5)
+	assert_eq(ear.count(&"feat_done"), 0, "free again first")
+	_run(1.0)
+	assert_eq(ear.count(&"feat_done"), 1)
+
+
+func test_nobody_cheers_over_a_death() -> void:
+	_third_crossing_with_a_friend()
+	session.body(TITA).meters.downed = true
+	RecuerdosKeeper.of(session).count("route_raft")
+	_run(3.0)
+	session.body(TITA).meters._die(DeathCause.OTHER)
+	_run(ALARMS.mourn_s + 5.0)
+	assert_eq([ear.count(&"died"), ear.count(&"feat_done")], [1, 0], "the record that waited for her is let go")
+
+
+func test_a_record_completed_just_after_a_death_is_not_cheered_and_a_later_one_is() -> void:
+	for after_s: float in [1.0, ALARMS.mourn_s + 1.0]:
+		_forget()
+		NetManager.start_solo()
+		_third_crossing_with_a_friend()
+		session.body(TITA).meters._die(DeathCause.OTHER)
+		_run(after_s)
+		RecuerdosKeeper.of(session).count("route_raft")
+		_run(6.0)
+		assert_eq(ear.count(&"feat_done"), 1 if after_s > ALARMS.mourn_s else 0, "%.0f s after" % after_s)
+		alarms.free()
+		NetManager.leave()
 
 
 # --- people at sea ---------------------------------------------------------------------------------
@@ -477,8 +530,8 @@ func _ride(crossing: Crossing, seconds: float) -> void:
 		signs.step(CrossingRig.STEP_S)
 
 
-func _encounter(id: StringName, lane: int = 3) -> CrossingBeat:
-	return CrossingBeat.create(10.0, K.FLOTSAM, lane, CrossingTuning.standard().flotsam_items.find(id))
+func _encounter(id: StringName, lane: int = 3, at_s: float = 10.0) -> CrossingBeat:
+	return CrossingBeat.create(at_s, K.FLOTSAM, lane, CrossingTuning.standard().flotsam_items.find(id))
 
 
 # The notes somebody's instrument played since the last look.
@@ -504,15 +557,22 @@ func test_solo_the_fisherman_plays_his_harmonica_a_phrase_a_page() -> void:
 	_ride(crossing, 99.5)
 	assert_eq(_notes(), [] as Array[Array], "not before he comes")
 	_ride(crossing, 4.0)
-	assert_eq(hud.shown_line, strait.fisherman_pages[0])
+	assert_true(hud.shown_line.contains("«"), hud.shown_line)
 	var first: Array[Array] = _notes()
 	assert_between(first.size(), 2, HabladeraTuning.standard().call_notes + 2, "a phrase, not the whole page")
 	for note: Array in first:
 		assert_eq(note[0], &"habla_armonica")
 		assert_lt(float(note[1]), 0.0, "under the calls of the sea")
-	_ride(crossing, 4.0)
-	assert_eq(hud.shown_line, strait.fisherman_pages[2])
-	assert_between(_notes().size(), 2, HabladeraTuning.standard().call_notes + 2, "and again for what he says as he lets go")
+		assert_eq(float(note[2]), 0.0, "straight ahead, where he tows")
+	var pans: Array[float] = []
+	for i: int in 40:
+		_ride(crossing, CrossingRig.STEP_S)
+		for note: Array in _notes():
+			pans.append(note[2])
+			assert_almost_eq(float(note[2]), FishermanTow.motor_pan(crossing, ear.bank), 0.0001, "from his boat")
+	assert_true(hud.shown_line.contains("«"), hud.shown_line)
+	assert_between(pans.size(), 2, HabladeraTuning.standard().call_notes + 2, "and again for what he says as he lets go")
+	assert_gt(pans.back(), 0.0, "already on his way east")
 	_ride(crossing, 6.0)
 	assert_eq(_notes(), [] as Array[Array], "then he is gone")
 
@@ -579,14 +639,37 @@ func test_solo_a_danger_called_hushes_whoever_was_talking() -> void:
 
 
 func test_solo_the_loudhailer_covers_everybody_and_has_no_other_voice() -> void:
-	var crossing := _sea([CrossingBeat.create(20.0, K.CUTTER, 0, CrossingBeat.Side.EAST), _encounter(&"otra_balsa", 6)])
-	_ride(crossing, 8.0)
-	crossing.take_flotsam(0, 1)
-	_ride(crossing, 20.0)
-	var while_it_comes: int = 0
-	for note: Array in _notes():
-		while_it_comes += 1 if hud.cutter_bears_down() else 0
-	assert_eq(while_it_comes, 0)
+	# The other raft's hail is still heard as the cutter is called out, and their words are due right after it.
+	var crossing := _sea([CrossingBeat.create(20.0, K.CUTTER, 0, CrossingBeat.Side.EAST), _encounter(&"otra_balsa", 6, 13.0)])
+	_ride(crossing, 11.0)
+	assert_true(crossing.take_flotsam(0, 1))
+	_ride(crossing, 0.5)
+	assert_true(hud.shown_line.contains("«"), "their words are up")
+	assert_false(hud.cutter_bears_down())
+	assert_eq(_notes(), [] as Array[Array])
+	var steps: int = 0
+	for i: int in 200:
+		_ride(crossing, CrossingRig.STEP_S)
+		if not hud.cutter_bears_down():
+			continue
+		steps += 1
+		assert_eq(_notes(), [] as Array[Array], "%.1f s" % crossing.elapsed_s)
+		assert_false(hud.shown_line.contains("«"), "the strip is the cutter's: %s" % hud.shown_line)
+	assert_gt(steps, 100, "from its call to the end of its pass")
+
+
+# lo-que-trae-el-mar gives a castaway nobody reached words to shout as he drifts off.
+func test_solo_whoever_is_left_behind_has_no_voice() -> void:
+	var crossing := _sea([_encounter(&"naufrago")])
+	for encounter: CrossingEncounter in crossing.encounters:
+		encounter.tuning = encounter.tuning.duplicate() as EncounterTuning
+		encounter.tuning.lost_line = PackedStringArray(["Se fue quedando lejos, gritando «¡sin apuro!».", "He drifted out of reach, yelling \"no rush!\""])
+	var up: int = 0
+	for i: int in 250:
+		_ride(crossing, CrossingRig.STEP_S)
+		up += 1 if hud.shown_line.contains("«¡sin apuro!»") else 0
+	assert_gt(up, 20, "nobody pulled him up")
+	assert_eq(_notes(), [] as Array[Array], "too far off by then, and no tune for that")
 
 
 func test_whoever_joins_under_way_hears_no_old_words_and_each_rider_hears_the_new() -> void:
@@ -646,6 +729,35 @@ func test_what_a_dead_friends_crab_brings_is_heard_put_down() -> void:
 	crabs.leave_loads()
 	_crab_step(crabs, company, 1.0)
 	assert_eq(ear.count(&"put_down"), 1, "what stayed on the last island is put down nowhere")
+
+
+func test_a_crab_that_goes_away_loaded_is_heard_putting_it_down() -> void:
+	_party([TITA])
+	var crabs := Cangrejos.of(session)
+	crabs.set_physics_process(false)
+	var tita := session.body(TITA).meters
+	var company := _company()
+	for how: String in ["goes back to watching", "is alive again", "had nothing", "left it on the last island"]:
+		tita._die(DeathCause.OTHER)
+		assert_true(crabs.answer(TITA, Cangrejos.Ask.COME, HOST))
+		_crab_step(crabs, company, 0.3)
+		if how != "had nothing":
+			session.spawn_pickup(&"rope", 1, crabs._crabs[TITA].at)
+			assert_true(crabs.answer(TITA, Cangrejos.Ask.CARRY))
+		_crab_step(crabs, company, 0.5)
+		ear.shots.clear()
+		if how == "left it on the last island":
+			crabs.leave_loads()
+		if how == "is alive again":
+			tita.dead = false
+		else:
+			assert_true(crabs.answer(TITA, Cangrejos.Ask.GO))
+		_crab_step(crabs, company, 1.0)
+		assert_false(crabs.has(TITA), "gone")
+		var laid: bool = how == "goes back to watching" or how == "is alive again"
+		assert_eq(ear.count(&"put_down"), 1 if laid else 0, how)
+		for node: Node in session.pickups.get_children():
+			node.free()
 
 
 func test_solo_there_is_never_a_crab() -> void:

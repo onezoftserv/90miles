@@ -70,11 +70,14 @@ var _news_s: float = -INF
 var _page_in: bool = false
 var _promise_s: float = -INF
 # recien-llegao: the keepsakes whose record this run had completed when last looked at, when they are looked at next, when
-# one was completed that is still to be told (INF for none), and when a deed was last celebrated by itself.
+# one was completed that is still to be told (INF for none), since when nothing keeps it waiting, and when a deed was last
+# celebrated by itself and somebody last died.
 var _records: Array[StringName] = []
 var _look_s: float = 0.0
-var _record_s: float = INF
+var _deed_s: float = INF
+var _clear_s: float = INF
 var _cheered_s: float = -INF
+var _mourned_s: float = -INF
 var _bound: bool = false
 
 
@@ -316,6 +319,7 @@ func _tell_standing(peer: int, body: PlayerBody, now: int) -> void:
 			if change > 0:
 				out.play(tuning.self_down_id if own else tuning.mate_down_id, 0.0, side)
 		Standing.DEAD:
+			_mourned_s = _now_s
 			out.play(tuning.died_id, 0.0 if own else tuning.mate_db, side)
 		Standing.UP:
 			if not own or _now_s - _promise_s > PROMISE_S:
@@ -435,21 +439,25 @@ func _on_page(_header: String, _text: String) -> void:
 
 
 # recien-llegao: the libreta says from now on that a keepsake is won ("Ya está"), and nothing else tells. It waits for the
-# deed's own sound, for whoever is on the ground and for the guards' scene.
+# deed's own sound, for whoever is on the ground and for the guards' scene, and then for the sound that ends those.
+# Nobody cheers over a death: a record that falls on one is left to the libreta.
 func _step_record() -> void:
 	if _now_s >= _look_s:
 		_look_s = _now_s + tuning.record_every_s
 		var keeper: RecuerdosKeeper = RecuerdosKeeper.of(session)
 		var now: Array[StringName] = keeper.completed() if keeper != null else ([] as Array[StringName])
 		if _settled() and now.any(func(id: StringName) -> bool: return not _records.has(id)):
-			_record_s = _now_s
+			_deed_s = _now_s
+			_clear_s = _now_s
 		_records = now
-	if _now_s - _record_s < tuning.record_after_s or _record_s == INF:
+	if _deed_s == INF:
 		return
-	if _cheered_s >= _record_s - tuning.record_after_s:
-		_record_s = INF
-	elif not _somebody_lies(false) and not _in_scene():
-		_record_s = INF
+	if _cheered_s >= _deed_s - tuning.record_after_s or _mourned_s >= _deed_s - tuning.mourn_s:
+		_deed_s = INF
+	elif _somebody_lies(false) or _in_scene():
+		_clear_s = _now_s
+	elif _now_s - _clear_s >= tuning.record_after_s:
+		_deed_s = INF
 		out.play(tuning.record_id, tuning.record_db)
 
 

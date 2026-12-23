@@ -287,7 +287,7 @@ func _step_thunder(delta: float) -> void:
 func _hear_humareda() -> void:
 	var fire := Humareda.of(session)
 	if fire != null and not fire.told.is_connected(guard.told):
-		fire.told.connect(guard.told)
+		fire.told.connect(guard.told.bind(true))
 
 
 func _say(id: StringName) -> void:

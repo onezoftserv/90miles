@@ -254,7 +254,7 @@ func _beat_of(crossing: Crossing, encounter: CrossingEncounter) -> CrossingBeat:
 
 
 # recien-llegao: whoever's words come up on the strip says them, and is quiet as soon as another line has it: a danger
-# that is called, or the cutter's loudhailer.
+# that is called, or the cutter, whose loudhailer has the strip for as long as it bears down.
 func _step_talk(crossing: Crossing, delta: float, fresh: bool) -> void:
 	var hud := crossing.get_node_or_null(HUD) as CrossingHud
 	var strip: String = hud.shown_line if hud != null else ""
@@ -266,9 +266,6 @@ func _step_talk(crossing: Crossing, delta: float, fresh: bool) -> void:
 		elif not _said.has(strip):
 			_talk = _talk_of(crossing, strip)
 	if _talk == null:
-		return
-	if hud.cutter_bears_down():
-		_talk = null
 		return
 	var note: Habladera.Syllable = _talk.line.due(_talk.chars)
 	_talk.chars += delta * CaptureScene.REVEAL_CHARS_PER_S
@@ -285,7 +282,8 @@ func _step_talk(crossing: Crossing, delta: float, fresh: bool) -> void:
 		_talk = null
 
 
-# Whoever says the strip's line `strip`, ready to start; null when it is nobody's own words.
+# Whoever says the strip's line `strip`, ready to start; null when it is nobody's own words, or those of somebody left
+# behind, who is out of earshot by then: no tune goes with that.
 func _talk_of(crossing: Crossing, strip: String) -> Talk:
 	var words: String = own_words(strip)
 	if words.is_empty():
@@ -300,7 +298,7 @@ func _talk_of(crossing: Crossing, strip: String) -> Talk:
 		talk.voice = HablaVoice.new(strait.fisherman_talk_sound_id, strait.fisherman_talk_pitch)
 	else:
 		for encounter: CrossingEncounter in crossing.encounters:
-			if encounter.line_for(crossing, session.locale) == strip:
+			if encounter.state != CrossingEncounter.LOST and encounter.line_for(crossing, session.locale) == strip:
 				talk.who = encounter
 				talk.voice = voice_of(encounter.tuning)
 				after_s = encounter.tuning.talk_after_s

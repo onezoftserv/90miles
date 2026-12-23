@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The sea is heard to open and to shut
-When a line of `open_lines` tells this peer's player that nobody watches the sea, their own lure or somebody else's signal fire, this peer SHALL hear `sea_open_id` once, `sea_after_s` later. When the sea is watched again it SHALL hear `sea_shut_id` once, in place of the all-clear of the boat. When it is because somebody was seen, the boat's alarm SHALL be heard alone, or `sea_shut_id` `sea_after_s` later if the boat gives none. If it is over before it was heard to open, neither SHALL be heard. A line that is not shown, because a screen is over the run or the player is off the island, SHALL open nothing. Like all the sounds of this change, it SHALL write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and be the same solo and offline.
+When a line of `open_lines` tells this peer's player that nobody watches the sea, their own lure or somebody else's signal fire, this peer SHALL hear `sea_open_id` once, `sea_after_s` later. When the sea is watched again it SHALL hear `sea_shut_id` once, in place of the all-clear of the boat whose squad was away. After the party's own smoke or noise that is also as soon as somebody is seen: the boat's alarm SHALL then be heard alone, or `sea_shut_id` `sea_after_s` later if the boat gives none. At somebody else's signal fire it SHALL be only when the squad is back aboard, whoever is seen meanwhile. What was not heard to open SHALL NOT be heard to shut, and the boat's own call is heard then. A line of the notice row that is not shown, because a screen is over the run or the player is off the island, SHALL open nothing. The line of somebody else's signal fire waits under a sign that is being read, and SHALL be heard at once. Once the player is off the island, nothing more of it SHALL be heard. Like all the sounds of this change, it SHALL write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and be the same solo and offline.
 
 #### Scenario: Solo, smoke draws the squad away
 - **GIVEN** one offline player whose fire burns far from their raft
@@ -18,18 +18,38 @@ When a line of `open_lines` tells this peer's player that nobody watches the sea
 - **WHEN** the squad goes ashore after it and comes back
 - **THEN** only `patrol_alert` and `patrol_calm` are heard
 
+#### Scenario: Solo, somebody else's signal fire
+- **GIVEN** one offline player who heard the sea open because the squad went to somebody else's fire
+- **WHEN** a soldier sees them, and later the squad is back aboard
+- **THEN** nothing is heard to shut at the sighting, and `sea_shut` is heard once at the end
+
+#### Scenario: Solo, the words were covered
+- **GIVEN** one offline player with a screen over the run as the squad goes ashore after their smoke
+- **WHEN** they close it, and the squad is back aboard
+- **THEN** `patrol_alert` and `patrol_calm` are heard, and neither `sea_open` nor `sea_shut`
+
+#### Scenario: Solo, another boat
+- **GIVEN** one offline player on a cay with two boats, one of them drawn away
+- **WHEN** the other one gives its all-clear
+- **THEN** `patrol_calm` is heard, and `sea_shut` only when the squad of the first is back
+
 #### Scenario: By two ways
-- **GIVEN** a guest whom the line and the call of the boat reach some frames apart
+- **GIVEN** a guest whom the line and the call of the boat reach some frames apart, in either order
 - **WHEN** the sea is watched again
-- **THEN** `sea_shut` or `patrol_calm` is heard, and not both
+- **THEN** one sound is heard: `rowed_off` if a friend is aboard, and else `sea_shut`
 
 ### Requirement: A friend rowed off is no all-clear
-When a patrol boat goes on its way with a player aboard, rowed out by its squad or hauled from the water, every peer on the island SHALL hear `rowed_off_id` in place of the all-clear, once for each player taken and boat, and once for all who go in the same boat. It SHALL be heard in place of `sea_shut_id` too. While the scene of a party that was caught plays, the boat's going SHALL NOT be heard. A peer that joins later SHALL NOT hear it for whoever was taken before.
+When a patrol boat goes on its way with a player aboard, rowed out by its squad or hauled from the water, every peer on the island SHALL hear `rowed_off_id` in place of the all-clear, once for each player taken and boat, and once for all who go in the same boat. It SHALL be heard in place of `sea_shut_id` too. While the scene of a party that was caught plays, the boat's going SHALL NOT be heard. A peer that joins later SHALL NOT hear it for whoever was taken or hauled aboard before, and SHALL hear it for whoever was still in the soldiers' hands ashore.
 
 #### Scenario: A friend is taken
 - **GIVEN** two players on an island, one of them in the squad's hands
 - **WHEN** the squad is back aboard and the boat goes on its way
 - **THEN** both peers hear `rowed_off` once, and `patrol_calm` is not heard
+
+#### Scenario: Joining between the two
+- **GIVEN** a player who joins while a soldier leads a friend to the dinghy
+- **WHEN** the boat goes on its way with that friend
+- **THEN** they hear `rowed_off`, as everybody does
 
 #### Scenario: Solo, caught
 - **GIVEN** one offline player who is caught
@@ -86,7 +106,7 @@ A prize of the summary that is the last of its kind (every cay, every way off, a
 - **THEN** `refuse` is heard, and `ui_press` is not
 
 ### Requirement: A keepsake's record is heard
-When a run completes the record of a keepsake that this player has not opened, this peer SHALL hear `record_id` at `record_db`, once, `record_after_s` after the deed. It SHALL NOT be heard when a feat, a boss or a favour was celebrated at that time, nor for what was so when the run was joined or gone on with. It SHALL wait while anybody is on the ground.
+When a run completes the record of a keepsake that this player has not opened, this peer SHALL hear `record_id` at `record_db`, once, `record_after_s` after the deed. It SHALL wait while anybody is on the ground or the scene of a capture plays, and be heard `record_after_s` after that ends. It SHALL NOT be heard when a feat, a boss or a favour was celebrated at the time of the deed or while it waited, when somebody dies while it waits or died less than `mourn_s` before the deed, nor for what was so when the run was joined or gone on with.
 
 #### Scenario: Solo, the third crossing
 - **GIVEN** one offline player with two of the three crossings that a keepsake asks for
@@ -98,13 +118,23 @@ When a run completes the record of a keepsake that this player has not opened, t
 - **WHEN** the deed that completes the record is a feat too
 - **THEN** the feat's sound is heard, and nothing after it
 
+#### Scenario: Solo, the first capture
+- **GIVEN** one offline player whose capture completes a record
+- **WHEN** the scene ends and they are free
+- **THEN** what the end of the scene sounds like is heard first, and `feat_done` two seconds later
+
+#### Scenario: A friend who does not get up
+- **GIVEN** two players, one of them on the ground, and a record that waits
+- **WHEN** that player dies
+- **THEN** `died` is heard, and `feat_done` is not, then or later
+
 ### Requirement: People at sea speak with an instrument
-When a line comes up on the strip of a crossing with words in quotes, this peer SHALL hear a phrase of those words on the instrument of whoever says them, by the same rules as ashore, at `voice_db` and from their side, once for each line, `talk_after_s` after it comes up. A line without quotes SHALL NOT be spoken. Any other line that takes the strip SHALL hush it, and so SHALL a cutter that bears down with its loudhailer. A line that was already up when a peer joined SHALL NOT be spoken.
+When a line comes up on the strip of a crossing with words in quotes, this peer SHALL hear a phrase of those words on the instrument of whoever says them, by the same rules as ashore, at `voice_db` and from where they are, once for each line, `talk_after_s` after it comes up. A line without quotes SHALL NOT be spoken. The words of somebody who was left behind SHALL NOT be spoken. Any other line that takes the strip SHALL hush it, and so SHALL a cutter that bears down, whose loudhailer has the strip. A line that was already up when a peer joined SHALL NOT be spoken.
 
 #### Scenario: Solo, the fisherman of channel 68
 - **GIVEN** one offline player on the last crossing
 - **WHEN** the fisherman comes and calls to them
-- **THEN** `habla_armonica` plays a phrase from his side, below the calls of the sea
+- **THEN** `habla_armonica` plays a phrase from where his boat tows, straight ahead, below the calls of the sea
 
 #### Scenario: Solo, the other raft
 - **GIVEN** one offline player beside another raft
@@ -116,18 +146,33 @@ When a line comes up on the strip of a crossing with words in quotes, this peer 
 - **WHEN** a danger is called on the strip
 - **THEN** no further note of the talk is heard
 
+#### Scenario: Solo, the cutter
+- **GIVEN** one offline player to whom the other raft has just called something
+- **WHEN** the cutter is called out before the first note
+- **THEN** no note of theirs is heard while it bears down
+
+#### Scenario: Solo, left behind
+- **GIVEN** one offline player who does not reach a castaway
+- **WHEN** what he shouts as he drifts off comes up on the strip
+- **THEN** no instrument is heard
+
 #### Scenario: Solo, a turtle
 - **GIVEN** one offline player who comes upon a turtle
 - **WHEN** its lines come up
 - **THEN** no instrument is heard
 
 ### Requirement: A dead friend's crab is heard putting its load down
-When the crab of a dead player puts down what it carried, each peer within hearing SHALL hear `laid_id` from the thing, once, as it is seen on the ground beside the crab. A load that is not laid down there SHALL NOT be heard.
+When the crab of a dead player puts down what it carried, or goes away and leaves it, each peer within hearing SHALL hear `laid_id` from the thing, once, as it is seen on the ground beside the crab. A load that is not laid down there SHALL NOT be heard.
 
 #### Scenario: A lemon for the living
 - **GIVEN** two players, one of them dead and a crab
 - **WHEN** the crab lays a thing beside the living one
 - **THEN** `put_down` is heard once
+
+#### Scenario: Back to watching
+- **GIVEN** two players, one of them dead and a crab with a rope on its back
+- **WHEN** that player goes back to watching, or is alive again
+- **THEN** `put_down` is heard once, from the rope
 
 #### Scenario: Solo, no crab
 - **GIVEN** one offline player

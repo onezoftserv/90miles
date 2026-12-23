@@ -5300,7 +5300,7 @@ pitch_spread = 0.02
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
-caption_es = "Nadie vigila"
+caption_es = "Nadie mira"
 caption_en = "Nobody watches"
 
 [sub_resource type="Resource" id="Resource_sea_shut"]
@@ -5314,7 +5314,7 @@ pitch_spread = 0.02
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
-caption_es = "Vigilan el mar"
+caption_es = "Miran el mar"
 caption_en = "Sea is watched"
 
 [sub_resource type="Resource" id="Resource_rowed_off"]

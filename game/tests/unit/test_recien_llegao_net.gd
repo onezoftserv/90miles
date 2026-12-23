@@ -151,6 +151,57 @@ func test_the_guest_hears_the_host_rowed_off_and_no_all_clear() -> void:
 	assert_eq(ears[1].ids.count(&"rowed_off"), 1)
 
 
+# Somebody else's signal fire, as `session`'s peer has it; the test says when the guard is busy with it.
+func _keeper(session: CoopSession) -> Humareda:
+	var keeper := Humareda.new()
+	keeper.name = String(Humareda.NAME)
+	session.add_child(keeper)
+	keeper.set_physics_process(false)
+	keeper.setup(session, Vector2i(80, 80), Humareda.NO_CELL, 1)
+	return keeper
+
+
+# The keeper's word comes by RPC and the boat's by its synchroniser, a few frames later.
+func test_at_somebody_elses_fire_the_guest_hears_one_word_for_both_ways() -> void:
+	var guest: CoopSession = await _pair()
+	var host: CoopSession = net.sessions[0]
+	var boat := _boat(host)
+	if not await _soon(func() -> bool: return guest.entities.has_node(NodePath(boat.name)), "the boat on the guest's screen"):
+		return
+	var theirs := guest.entities.get_node(NodePath(boat.name)) as Creature
+	var keeper := _keeper(host)
+	var copy := _keeper(guest)
+	var at := Vector2(400.0, 400.0)
+	keeper.receive_lit.rpc_id(net.peer_id(guest), at)
+	keeper._lit_at(at, true)
+	await _soon(func() -> bool: return copy.was_lit(), "the fire on the guest's screen")
+	var ear := _listen(RunSounds.new(), guest)
+	await wait_seconds(RunSounds.CLIENT_SETTLE_S + 0.3)
+	for friend: bool in [false, true]:
+		boat.state_id = PatrolRoute.State.DOCKED
+		boat.squad_state = PatrolRoute.Squad.ASHORE
+		boat.alert_serial += 1
+		keeper.set_busy(true)
+		await _soon(func() -> bool: return ear.ids.has(&"sea_open"), "nobody watches the sea")
+		if friend:
+			var taken := host.body(HOST)
+			CaptureRules.capture(taken, host.body(net.peer_id(guest)), boat.data.patrol)
+			taken.seat_captive(taken.global_position)
+			CaptureScene.of(host).on_rowed_out([taken] as Array[PlayerBody], taken.global_position)
+			boat.squad_state = PatrolRoute.Squad.ROWING_OUT
+			await _soon(func() -> bool: return guest.body(HOST).taken and theirs.squad_state == PatrolRoute.Squad.ROWING_OUT, "the guest sees them go")
+		ear.ids.clear()
+		# The line first, as an RPC mostly is.
+		keeper.set_busy(false)
+		await _soon(func() -> bool: return not copy.busy, "the line on the guest's screen")
+		boat.squad_state = PatrolRoute.Squad.NONE
+		boat.state_id = PatrolRoute.State.LAP
+		boat.alert_serial += 1
+		await wait_seconds(1.5)
+		var said: Array[StringName] = ear.ids.filter(func(id: StringName) -> bool: return [&"sea_shut", &"rowed_off", &"patrol_calm"].has(id))
+		assert_eq(said, [&"rowed_off" if friend else &"sea_shut"] as Array[StringName])
+
+
 func test_the_guest_hears_what_the_crab_puts_down() -> void:
 	var guest: CoopSession = await _pair()
 	var host: CoopSession = net.sessions[0]
@@ -172,6 +223,14 @@ func test_the_guest_hears_what_the_crab_puts_down() -> void:
 	await _soon(func() -> bool: return ear.ids.has(&"put_down"), "and down again, heard")
 	await wait_seconds(0.8)
 	assert_eq(ear.ids.count(&"put_down"), 1, "once")
+	# Loaded again, it goes back to watching: the thing stays with the living.
+	assert_true(crabs.answer(HOST, Cangrejos.Ask.CARRY))
+	await _soon(func() -> bool: return Cangrejos.of(guest).carries(HOST), "on its back again")
+	await wait_seconds(0.3)
+	assert_true(crabs.answer(HOST, Cangrejos.Ask.GO))
+	await _soon(func() -> bool: return not Cangrejos.of(guest).has(HOST), "the crab is gone")
+	await wait_seconds(0.8)
+	assert_eq(ear.ids.count(&"put_down"), 2, "and is heard as it is left")
 
 
 func test_the_guest_hears_the_find_go_aboard_at_the_launch() -> void:

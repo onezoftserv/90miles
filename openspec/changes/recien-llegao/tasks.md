@@ -10,7 +10,7 @@
 - [x] 2.4 `SeaSigns`: people at sea speak; the instruments in the data of who they are.
 - [x] 2.5 `MenuSounds`: the big prize for the last of a kind, the no of an unread ending and an unseen cay, and the host's phone in the lobby.
 - [x] 2.6 `CompanySounds`: what a dead friend's crab puts down.
-- [x] 2.7 The changes merged on 2026-12-22 and 2026-12-23 gone through for what is seen and not heard (design.md, D11 and D12).
+- [x] 2.7 The changes merged on 2026-12-22 and 2026-12-23 gone through for what is seen and not heard (design.md, D12 and D13).
 
 ## 3. Checks
 
