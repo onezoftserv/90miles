@@ -14,6 +14,8 @@ const SNAP_S: float = 0.6
 const STILL_PX: float = 0.4
 
 var target: Vector2 = Vector2.ZERO
+## Its player's place in the party (PlayerBody.look_slot): whose voice it has (HablaVoice).
+var look_slot: int = 0
 var item_id: StringName = &""
 var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
 var camera: Camera2D = null

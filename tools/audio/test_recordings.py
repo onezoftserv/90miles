@@ -185,6 +185,12 @@ SPEC_IDS = {
     "croc_snap", "pack_howl", "dog_huff", "dog_wag", "nest_stir", "crab_quit", "crabs_march",
     "colony_stir", "colony", "gull_laugh", "pelican_plunge", "gulp_wings", "bird_chirp", "booby_honk",
     "manchineel", "squeeze", "informer_call", "lost_them", "hidden",
+    # 2026-12-22, change los-pasos-ajenos: whoever else walks or sleeps near: a soldier's boot, the small feet of the friend who came back as a crab, and a snore.
+    "boot_step", "crab_feet", "snore",
+    # 2026-12-22, change los-rincones: the corners: the air of a reef, a hull, a river, a lighthouse, an old garden and the cay where no compass settles; a loose door, a rocking chair and the pebbles of a quarry; a cup ready, a trap full, a box that lands, the view from the tower, the next act, a crew that swims, something put on; and a thing taken down or taken by the storm.
+    "reef_crackle", "hull_groan", "no_north", "river_run", "tower_moan", "bees", "loose_door",
+    "rocking_chair", "quarry_pebbles", "box_lands", "cup_ready", "look_out", "act_change", "swim_party",
+    "trap_full", "wear_on", "take_apart", "washed_off",
 }
 
 

@@ -24,7 +24,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
-		&"promise_health", &"free_revives", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
+		&"promise_health", &"free_revives", &"free_revive_spent", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
 		&"heat", &"energy", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
 		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed",
 		&"status_flags", &"downed_time_left_s", &"downed", &"last_stand", &"came_back"],
@@ -108,7 +108,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"FoundPages": [&"travel", &"session", &"table"],
 	&"Lectura": [&"travel", &"session", &"sign_note", &"sent_count", &"_queue", &"_paper"],
 	&"Botella": [&"travel", &"session", &"tuning", &"sign_note", &"sent_count", &"_marker", &"_paper"],
-	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen"],
+	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen", &"_post_on", &"_post_cell"],
 	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"_closed", &"_reading",
 		&"_guest", &"_begun", &"_taken_up"],
 	&"Apuntes": [&"libreta_keeper", &"session", &"table", &"apuntes", &"watching", &"aware_marks", &"landing_marks"],

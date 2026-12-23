@@ -1,0 +1,120 @@
+class_name LoVistoPage
+extends HBoxContainer
+## lo-visto: the third side of the Recuerdos page: on the left the cays of the journey and the ways off one,
+## the ones this player has seen by name and the others as "¿?", a cay with the mile it stands at; on the
+## right what the focused one is, or where to look for it (LoVisto). A list longer than the page scrolls
+## with the focus. The same with exactly one player offline; in co-op each peer reads its own profile.
+
+const ISLES_HEADING: String = "Cayos: %d de %d"
+const WAYS_HEADING: String = "Maneras de salir: %d de %d"
+const UNSEEN_NAME: String = "¿?"
+const UNSEEN_AT: String = "¿? · milla %d"
+## Rows that fit under the first heading.
+const ROWS_ON_SHOW: int = 10
+const NOTE: String = "Los que faltan dicen por dónde quedan."
+const NOTE_ALL: String = "Ya lo viste todo. Ahora te toca contarlo."
+
+## What the rows show, top to bottom, cays first.
+var sights: Array[Sight] = []
+
+var _perfil: Perfil = null
+var _isles: Array[Sight] = []
+var _ways: Array[Sight] = []
+
+@onready var scroll: ScrollContainer = %SightsScroll
+@onready var about: Label = %SightAbout
+@onready var words: Label = %SightWords
+@onready var title: Label = %SightTitle
+@onready var _list: VBoxContainer = %Sights
+
+
+## Lists what `perfil` has seen and has not.
+func show_profile(perfil: Perfil) -> void:
+	_perfil = perfil
+	for child: Node in _list.get_children():
+		_list.remove_child(child)
+		child.queue_free()
+	_isles = LoVisto.isles()
+	_ways = LoVisto.ways()
+	sights.clear()
+	_add_group(ISLES_HEADING, _isles)
+	_add_group(WAYS_HEADING, _ways)
+	scroll.scroll_vertical = 0
+
+
+func _add_group(heading: String, group: Array[Sight]) -> void:
+	var label := Label.new()
+	label.theme_type_variation = &"PanelLabel"
+	var so_far: Vector2i = LoVisto.count(group, _perfil)
+	label.text = Habla.t(heading) % [so_far.x, so_far.y]
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_list.add_child(label)
+	for sight: Sight in group:
+		sights.append(sight)
+		var button := Button.new()
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.clip_text = true
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		button.text = _row_text(sight)
+		button.theme_type_variation = &"" if LoVisto.seen(sight, _perfil) else RecuerdosScreen.LOCKED_LOOK
+		button.focus_entered.connect(describe.bind(sight))
+		button.mouse_entered.connect(button.grab_focus)
+		_list.add_child(button)
+
+
+func _row_text(sight: Sight) -> String:
+	if LoVisto.seen(sight, _perfil):
+		return sight.name
+	var mile: int = LoVisto.first_mile(sight)
+	return Habla.t(UNSEEN_AT) % mile if sight.family >= 0 else Habla.t(UNSEEN_NAME)
+
+
+## The rows, one per entry of `sights`.
+func buttons() -> Array[Button]:
+	var found: Array[Button] = []
+	for child: Node in _list.get_children():
+		if child is Button and not child.is_queued_for_deletion():
+			found.append(child as Button)
+	return found
+
+
+## Shows what `sight` is, or where to look for it.
+func describe(sight: Sight) -> void:
+	var seen: bool = LoVisto.seen(sight, _perfil)
+	title.text = sight.name if seen else Habla.t(UNSEEN_NAME)
+	about.text = sight.about if seen else ""
+	about.visible = seen
+	words.text = LoVisto.words(sight, _perfil, _isles)
+
+
+## The focus goes to the first one still to see, or to the first of all.
+func take_focus() -> void:
+	var shown: Array[Button] = buttons()
+	if shown.is_empty():
+		return
+	var at: int = maxi(sights.find_custom(func(sight: Sight) -> bool: return not LoVisto.seen(sight, _perfil)), 0)
+	shown[at].grab_focus()
+	# From the top when it fits, heading included.
+	if at < ROWS_ON_SHOW:
+		scroll.set_deferred(&"scroll_vertical", 0)
+	else:
+		_bring_into_view(shown[at])
+
+
+# The rows have their places only once the page has been laid out. A press comes before the frame's own signal,
+# and the layout after it, so it takes two of them.
+func _bring_into_view(row: Button) -> void:
+	var tree := get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	if is_instance_valid(row) and row.has_focus():
+		scroll.ensure_control_visible(row)
+
+
+## The line under the page.
+func note() -> String:
+	for group: Array[Sight] in [_isles, _ways] as Array[Array]:
+		var so_far: Vector2i = LoVisto.count(group, _perfil)
+		if so_far.x < so_far.y:
+			return NOTE
+	return NOTE_ALL

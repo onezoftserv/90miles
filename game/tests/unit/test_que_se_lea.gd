@@ -119,3 +119,17 @@ func test_solo_the_night_leaves_what_is_said_clear() -> void:
 	assert_almost_eq(tails[0].x, (bubble.get_global_transform_with_canvas() * Vector2(0.5, 0.0)).x, 0.01, "over the speaker")
 	bubble.hide()
 	assert_eq(dark.said_plates().size(), 0)
+
+
+# la-noche-no-parpadea: every line said at night ended in a window of daylight a quarter of a second long.
+func test_solo_the_night_closes_as_the_line_fades() -> void:
+	var bubble: SpeechBubble = session.show_bubble(session.body(1), LINE)
+	var dark := NightDarkness.make(session)
+	add_child_autofree(dark)
+	assert_gt(dark.process_priority, bubble.process_priority, "it looks at the lines once they are in their places")
+	assert_eq(dark.said_seen(), PackedFloat32Array([1.0]))
+	bubble._process(bubble._left_s - SpeechBubble.FADE_S / 2.0)
+	assert_almost_eq(bubble.modulate.a, 0.5, 0.01, "half gone")
+	assert_between(dark.said_seen()[0], 0.05, 0.5, "and the night is closing behind it")
+	bubble._process(SpeechBubble.FADE_S)
+	assert_almost_eq(dark.said_seen()[0], 0.0, 0.001, "nothing is left lit when the line goes")

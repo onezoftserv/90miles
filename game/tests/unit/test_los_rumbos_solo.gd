@@ -152,3 +152,37 @@ func test_a_heading_a_stop_cannot_hold_is_dropped() -> void:
 	assert_eq(shell.travel.heading_for(2), offers[1])
 	assert_false(shell.travel.heading_locked())
 	assert_eq(shell.travel.headings_text(), PackedStringArray(["", String(offers[1])]))
+
+
+# al-pie-de-la-flecha: a plank lying on the post's own cell took its press until somebody carried it off.
+func test_solo_what_comes_to_rest_on_the_posts_cell_lies_beside_it() -> void:
+	Journey.use(ForkJourney.make([&"chain_b", &"chain_c"] as Array[StringName], &"chain_a"))
+	var shell := _shell()
+	var post := _post(shell)
+	assert_not_null(post)
+	var plank := shell.session.spawn_pickup(&"driftwood", 1, post.position)
+	var step: Vector2 = (plank.position - post.position).abs()
+	assert_eq(maxf(step.x, step.y), float(IslandLayout.TILE), "on the next cell")
+	assert_true(NpcPlacement.free_cells(shell.island.built).has(CreatureNav.cell_of(plank.position)), "dry, with nothing on it")
+	var things: Array[Interactable] = []
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		things.append(node as Interactable)
+	var body := shell.session.body(1)
+	assert_eq(InteractionPicker.pick(post.position, things, body), post, "at the post the press turns the arrow")
+	assert_eq(InteractionPicker.pick(plank.position, things, body).get_parent(), plank, "over the plank it takes it")
+	var elsewhere: Vector2 = post.position + Vector2(64.0, 0.0)
+	assert_eq(shell.session.spawn_pickup(&"driftwood", 1, elsewhere).position, elsewhere, "nothing else moves")
+
+
+func test_no_cache_lies_under_the_post() -> void:
+	var table := BuriedCacheTable.standard()
+	var caches: int = 0
+	for run: int in 12:
+		var data: IslandLayoutData = IslandSource.resolve(&"reef_traps", 3, 300 + run)["layout"]
+		var built := IslandLayout.build(data)
+		var post: Vector2i = RumboKeeper.cell_near_site(built)
+		for roll: int in 40:
+			var cells: Array[Vector2i] = BuriedCaches.pick_cells(built, table, roll)
+			caches += cells.size()
+			assert_false(cells.has(post), "run %d, roll %d" % [300 + run, roll]) if cells.has(post) else null
+	assert_gt(caches, 100)
