@@ -672,6 +672,36 @@ def check(image, name, outlined, open_edge):
         raise SystemExit("\n".join(found[:20]))
 
 
+## What names the three sheets in the game: a node of the crossing, as every sheet of sea/ is on one. Light mode 1 is
+## CanvasItemMaterial.LIGHT_MODE_UNSHADED.
+IN_THE_CROSSING = """; The coast's nodes, for game/scenes/crossing/crossing.tscn. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Script" path="res://scenes/crossing/coast_view.gd" id="41_coast"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/costa.png" id="42_costa"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/costa_luces.png" id="43_costa_luces"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/costa_marca.png" id="44_costa_marca"]
+
+; 2. After those and before the first [node]:
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_coast_lamps"]
+light_mode = 1
+
+; 3. After the last [node]:
+[node name="Coast" type="Node2D" parent="." groups=["art_view"]]
+z_index = -37
+z_as_relative = false
+script = ExtResource("41_coast")
+strip_texture = ExtResource("42_costa")
+places_texture = ExtResource("43_costa_luces")
+mark_texture = ExtResource("44_costa_marca")
+
+[node name="Lamps" type="Node2D" parent="Coast"]
+material = SubResource("CanvasItemMaterial_coast_lamps")
+z_index = -36
+z_as_relative = false
+"""
+
+
 def main():
     sheets = {"costa": coast(), "costa_luces": lights_sheet(), "costa_marca": mark()}
     # Open on purpose: the haze's loose top, the water, and "7", the far land and its two towers, which are too far
@@ -682,6 +712,8 @@ def main():
     check(sheets["costa_marca"], "costa_marca", ("n",), ())
     for name, image in sheets.items():
         kit.write(image, name)
+    (kit.OUT / "data").mkdir(parents=True, exist_ok=True)
+    (kit.OUT / "data" / "crossing_costa.txt").write_text(IN_THE_CROSSING, encoding="utf-8", newline="\n")
     kit.write(strip_board(), "luces_tira", kit.BOARDS)
     kit.write(groups_board(), "luces_grupos", kit.BOARDS)
     kit.write(out_board(), "luces_apagarse", kit.BOARDS)

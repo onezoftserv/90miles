@@ -111,8 +111,8 @@ func test_a_host_alone_invites_from_another_house() -> void:
 	lobby.invite_button.pressed.emit()
 	var invite: InviteScreen = lobby.invite_screen
 	invite.copy = _keep
-	assert_string_contains(invite.steps.text, "suele ser 192.168.1.1")
-	assert_string_contains(invite.steps.text, "UDP 7780 para 192.168.1.70")
+	assert_string_contains(invite.help.text, "suele ser 192.168.1.1")
+	assert_string_contains(invite.help.text, "UDP 7780 para 192.168.1.70")
 	for wrong: Array in [["", InviteScreen.BLANK], ["1.2.3", InviteScreen.WRONG], ["2001:db8::1", InviteScreen.WRONG], ["192.168.1.70", InviteScreen.INSIDE]]:
 		invite.field.text = wrong[0]
 		invite.copy_button.pressed.emit()
@@ -158,7 +158,7 @@ func test_a_host_alone_invites_in_the_middle_of_a_run() -> void:
 	menu.invite_button.pressed.emit()
 	var invite := menu.view as InviteScreen
 	assert_not_null(invite)
-	assert_string_contains(invite.steps.text, "UDP %d" % NetManager.host_info().port)
+	assert_string_contains(invite.help.text, "UDP %d" % NetManager.host_info().port)
 	invite.back_requested.emit()
 	assert_null(menu.view)
 	assert_true(menu.visible)

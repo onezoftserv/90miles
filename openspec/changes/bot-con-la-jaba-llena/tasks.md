@@ -1,0 +1,3 @@
+- [x] 1.1 The bot goes back for a raft part it left with a full bag, and for what mends a raft too loose to set out; a test for each, solo, offline.
+- [x] 1.2 172 runs played with the first half of the rule: one still stood, for the second half, which its own test covers.
+- [x] 1.3 `openspec validate bot-con-la-jaba-llena --strict`; the full suite in the pull request's CI.

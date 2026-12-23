@@ -84,7 +84,7 @@ func _is_for_a_finger(screen: Control, what: String) -> void:
 
 func test_on_a_computer_every_window_is_the_one_its_scene_draws() -> void:
 	assert_false(TouchNames.on)
-	for path: String in ["name_prompt", "oficio_screen", "pinta_screen", "invite_screen", "recuerdos_screen"]:
+	for path: String in ["name_prompt", "oficio_screen", "pinta_screen", "invite_screen", "toc_toc_screen", "recuerdos_screen"]:
 		var made := (load("res://scenes/shell/%s.tscn" % path) as PackedScene).instantiate() as Control
 		assert_true(FingerMenus.knows(made), path)
 		var panel := made.get_node(^"Panel") as Control
@@ -186,6 +186,16 @@ func test_the_looks_and_the_invitation_fit_a_finger() -> void:
 			invite._show_router()
 			await _is_for_a_finger(invite, "the invitation with the router's line %d, %s" % [said, language])
 		invite._router.state = RouterPort.State.CLOSED
+		invite.free()
+		var knock := (load("res://scenes/shell/toc_toc_screen.tscn") as PackedScene).instantiate() as TocTocScreen
+		root.add_child(knock)
+		knock.bind(frame.shell.settings, HouseNote.of(HouseNote.Kind.INVITES, "203.0.113.5", [], 7777), "203.0.113.5")
+		for said: RouterPort.State in TocTocScreen.ROUTER_LINES:
+			knock._router.state = said
+			knock._show_router()
+			knock.show_failed(NetManager.failure_text(NetFailure.Reason.NOBODY_CALLED, [], language))
+			await _is_for_a_finger(knock, "toc, toc with the router's line %d, %s" % [said, language])
+		knock._router.state = RouterPort.State.CLOSED
 		frame.free()
 
 

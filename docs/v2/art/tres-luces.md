@@ -2,7 +2,7 @@
 
 Design only: nothing here is in the game yet. Painter: `docs/v2/art/painters/luces.py`. Spec: `openspec/changes/tres-luces/`.
 
-The sheets are finished: copy the bytes. All positions are pixels of the 640x360 view; on a crossing the camera does not move, so world and screen share one ruler (the deck's middle is at 320, 180 and the sea's top edge at y 4).
+The sheets are finished: copy the bytes. The painter also writes the nodes that hold them. All positions are pixels of the 640x360 view; on a crossing the camera does not move, so world and screen share one ruler (the deck's middle is at 320, 180 and the sea's top edge at y 4).
 
 ## The boards
 
@@ -51,7 +51,7 @@ Going out is lit 0.12 s, ember 0.12 s, afterglow 0.12 s, then only what stands t
 
 ### How they get into the game
 
-Copy the three sheets to `tools/art/fixes/mood/` and add these rows to `tools/art/mood_fx.json`; `mood.py` writes them to `game/assets/art/sea/`. Tried with these very rows: it takes all three, and the bytes stay the same.
+Copy the three sheets to `tools/art/fixes/mood/` and add these rows to `tools/art/mood_fx.json`; `mood.py` writes them to `game/assets/art/sea/`. Tried with these very rows: it takes all three, and the bytes stay the same. `"sea/costa.png"`, `"sea/costa_luces.png"` and `"sea/costa_marca.png"` go into the list of `tools/art/test_mood.py`, between `sea/cardumen.png` and `sea/crests.png`. It is our own work, to name in the `License.txt` of `tools/art/fixes/mood/` and of `game/assets/art/sea/`.
 
 ```json
 {"source": "costa.png", "to": "sea/costa.png", "frame": [640, 24], "frames": 1, "colours": ["#222034", "#2a5578", "#2b93bd", "#306082", "#323c39", "#3bb8cf", "#3f3f74", "#45a9cf", "#4b692f", "#4fc7d1", "#8be8e0", "#8fe0f0", "#cbdbfc"]},
@@ -60,6 +60,8 @@ Copy the three sheets to `tools/art/fixes/mood/` and add these rows to `tools/ar
 ```
 
 `costa_luces.png` goes in as one frame of 240x96 because `mood.py` only knows frames side by side in one row; the cells are the table's.
+
+What names the three is `scenes/crossing/crossing.tscn`: `data/crossing_costa.txt` has the lines of its two new nodes, `Coast` with the sheets and its child `Lamps`, ready to paste. The mark is drawn by the HUD, which has no scene of its own, so `CrossingHud` takes that texture from `Coast` (`mark_texture`).
 
 ### One place more
 
@@ -122,7 +124,7 @@ The strip fits between the goal's row (y 32 to 42) and the progress strip (y 68)
 
 ## What the code has to give
 
-- `CoastView`, with its lamps in a node of their own, its slide and its `glints()`.
+- `CoastView` (`scenes/crossing/coast_view.gd`), with its lamps in a node of their own, its slide and its `glints()`. Its three exported textures are `strip_texture`, `places_texture` and `mark_texture`.
 - In `CrossingHud`: the mark, the words under it, and the drop of the strip and the row.
 - In `EndingArtData`: `coast_pools`.
 - In `FalseShoreView`: `HORIZON_INSET_PX` 56 (its lights' line at y 60, its mark at y 64) and `LINE_DROP_PX` -16 (its words at y 44 to 53), and nothing drawn from 1 s into the slide. The progress strip does not move for it.

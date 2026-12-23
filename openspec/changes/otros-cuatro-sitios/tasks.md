@@ -9,8 +9,8 @@ One pull request, any time after `tres-luces`.
 
 ## 2. The pictures
 
-- [ ] 2.1 The four sheets, their `.tres` and their rows in `structure_sheets.json` exactly as `docs/v2/art/donde-caimos-{piscina,cola,pelicula,quince}.md` give them: nothing about them is left to draw. Whoever leans, swims, lies, throws, counts or dances is painted in them and named by the prop's `host`. The lawn (the golf course's sheet) and the sidewalk (the coffee window's) are the regions `donde-caimos` 4.2 leaves apart, and the birthday's radio is the wedding's. Each page's "What the code has to give" is made by `donde-caimos` 4.1 and `tres-luces`; check that it is there.
-- [ ] 2.2 The two looks, `el_de_las_toallas` and `la_de_la_lista`, with their six parts and their entries in `companions.json`, as the pages of the pool and of the line give them. Nobody wears a named person's head (`test_cada_cual_con_lo_suyo.gd`).
+- [ ] 2.1 The four sheets, their `.tres` and their rows in `structure_sheets.json` exactly as `docs/v2/art/donde-caimos-{piscina,cola,pelicula,quince}.md` give them: nothing about them is left to draw. Whoever leans, swims, lies, throws, counts or dances is painted in them and named by the prop's `host`. The lawn (the golf course's sheet) and the sidewalk (the coffee window's) are the regions `donde-caimos` 4.2 leaves apart, and the birthday's radio is the wedding's. Each page's "What the code has to give" is made by `donde-caimos` 4.1 and `tres-luces`; check that it is there. The credits as each page says: the `License.txt` of the two folders, and the pool's sheet also in `game/assets/CREDITS.md`.
+- [ ] 2.2 The two looks, `el_de_las_toallas` and `la_de_la_lista`, with their six parts and their entries in `companions.json`, as the pages of the pool and of the line give them, the new ids in the lists of `tools/art/test_companions.py` and `test_look_parts.gd`, and their credits. Nobody wears a named person's head (`test_cada_cual_con_lo_suyo.gd`).
 - [ ] 2.3 The four pictures, looked at at 2x with 1, 4 and 9 people, beside the first four: no two are confused at the size of a thumbnail.
 - [ ] 2.4 Import, smoke and GUT pass.
 

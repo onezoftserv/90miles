@@ -47,11 +47,13 @@ Every cell of `tareco.png` and `tareco_soga.png` is 40×40 and stands on the sam
 | File | Becomes | Copied by |
 | --- | --- | --- |
 | `sheets/tareco.png`, `tareco_soga.png`, `tareco_flota.png`, `cartel_felo.png` | the same names in `tools/art/fixes/structures/`, then `game/assets/art/structures/` | `structure_sheets.json`, "sheets": the rows below |
+| `data/tareco_frames.tres`, which names the first three | the same folder | by hand |
+| `data/cartel_felo.txt`: the sign's six cells as `AtlasTexture`s and their keys in `sign_looks` | `structure_art.tres` | pasted |
 | `sheets/people/hair_felo.png`, `outfit_felo.png` | `game/assets/art/characters/parts/` | `companions.json`: the "parts" and the "clothes" of `docs/v2/art/painters/people_felo.json`, pasted as they are |
 | `hair_felo.tres`, `outfit_felo.tres` beside them | the same folder | by hand |
 | `data/felo.tres` | `game/scenes/npc/looks/felo.tres` | by hand |
 
-The two ids also go into the lists of `tools/art/test_companions.py` and `game/tests/unit/test_look_parts.gd`. Tried with both tools: they give back the same bytes.
+The two ids also go into the [closed lists](README.md): `hair_felo` (`COMPANION_PARTS`), `outfit_felo` (`CLOTHES`), and both in `SHIPPED`. Tried with both tools: they give back the same bytes.
 
 One row a sheet, one frame a cell: `{"out": "structures/tareco.png", "frame": [40, 40], "frames": [[{"hand": "tareco.png", "rect": [0, 0, 40, 40]}], ...]}`, 13 frames; `tareco_soga.png` the same with 6 and `tareco_flota.png` with 12; `cartel_felo.png` with `"frame": [26, 30]` and 6. Two of them also need their `loose`, or the tool paints a dark line on the pump's water, on the bare mattress over the blanket and on the foam. For `tareco.png`:
 
@@ -66,7 +68,19 @@ and for `tareco_flota.png`:
 "loose": [{"rows": [28, 35], "colours": ["#ffffff", "#cbdbfc", "#8be8e0", "#45a9cf", "#1f649c"]}]
 ```
 
-The sign's six cells go into `structure_art.tres`, `sign_looks`, as `AtlasTexture` regions like the `consigna_*` ones.
+With the same rows and colours both go into `LOOSE` of `test_art_tracked.gd`.
+
+**The looks of `tareco_frames.tres`.** One file serves the beach, the deck and the sea:
+
+- Each cell of `tareco.png` has the name it has in the table. `bicicleta_delante` and `colchon_manta` are one look each, of two frames: `_1` and `_2` in the table are its first and its second.
+- A rope is `sillon_soga`, `bicicleta_soga`, `colchon_soga`, `taza_soga`, `telon_soga` or `busto_soga`.
+- A thing in the sea is `sillon_mar`, `bicicleta_mar`, `colchon_mar`, `taza_mar`, `telon_mar` or `busto_mar`, of two frames.
+
+The two frames of a look have their seconds in the file. The clock is the crossing's or the legs', so `TarecoLook` takes the frame by its number and does not play the look.
+
+**The keys of the signs** in `sign_looks` are `cartel_sillon`, `cartel_bicicleta`, `cartel_colchon`, `cartel_taza`, `cartel_telon` and `cartel_busto`.
+
+**Credits.** It is our own work, to name in the `License.txt` of `tools/art/fixes/structures/`, and of `structures/` and `characters/parts/` in `game/assets/art/`. Only `outfit_felo` is cut from MetroCity's, so in `characters/parts/` it goes in its block.
 
 **Shadows.** On the beach: `DropShadow.Size.LYING` (23×5) under a thing, the sign's own (`island_sign`), and the usual one under Felo. On the deck none.
 
@@ -139,7 +153,7 @@ What a swell or a squall takes, and the toilet that somebody throws over, is see
 - A height of its own for a prompt, where `InteractPrompt` has one for all: `el-amarillo` asks for it too, and the first one built adds it.
 - `picture_rect` of each thing for the holes of `SeeThrough`: `Rect2(-12, -31, 24, 32)`, and `Rect2(-16, -31, 32, 32)` for the open backdrop.
 - The ground bare under a thing and its sign ("On the beach"): `GrowthView.LAID_GROUP` for both, and in `TerrainView` the cells of `Brush` under a thing that lies there.
-- A sign look an id: `cartel_felo` 0 to 5 in `sign_looks`.
+- A sign look for each thing's id: `cartel_` and the id, in `sign_looks`.
 
 ## Easy to undo by mistake
 
@@ -178,7 +192,7 @@ What a swell or a squall takes, and the toilet that somebody throws over, is see
 
 ## Decided here
 
-- **A sheet of thirteen cells.** The six, the rolled backdrop, the three parts that go over whoever uses a thing (five cells) and the wet mattress. A thing that comes later adds its cells at the end, so no number moves. The file now goes on with the fridge's and the cake's (`el-frio-y-el-merengue.md`); the rows here read the first thirteen.
+- **A sheet of thirteen cells.** The six, the rolled backdrop, the three parts that go over whoever uses a thing (five cells) and the wet mattress. A thing that comes later adds its cells at the end, so no number moves. The file now goes on with the fridge's and the cake's (`el-frio-y-el-merengue.md`); the rows and the looks here read the first thirteen.
 - **"The rope that ties a thing down" is one rope of the game and one drawing a thing,** fitted. Its ends are short and stay by the knot; they do not reach the planks, because under a thing there are only riders' heads.
 - **On the mattress they lie down.** Ashore people nap sitting up (`nap_*`), except in the family's bed. On a mattress that would be a joke lost, so it is the lying cell and a blanket.
 - **The leaks' drops over whoever uses the thing.** The things hide no drop; whoever sits down does.

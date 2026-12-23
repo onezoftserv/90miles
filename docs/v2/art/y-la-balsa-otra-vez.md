@@ -62,6 +62,14 @@ Everything is a child of one node, the **boat**, whose point is the middle of th
 {"out": "structures/carnada.png", "frame": [24, 12], "frames": [[{"hand": "carnada.png", "rect": [0, 0, 24, 12]}]]}
 ```
 
+- **What names them**: `data/vara_frames.tres`, for `game/assets/art/structures/` as it is. `cork` is the rod's clock (seven frames, 2.4 s still and 0.4 s under, for ever), `bite` what bites, `bait` the bait with yesterday's flip-flop.
+- **The rod's line in `LOOSE`** of `game/tests/unit/test_art_tracked.gd`:
+
+```gdscript
+const ROD: PackedStringArray = ["d9a066", "663931", "fae8c4", "ffffff", "cbdbfc", "8fe0f0"]
+"res://assets/art/structures/vara.png": [[0, 47, ROD]],
+```
+
 - **The gesture `vara`**: paste `docs/v2/art/painters/gestures_venta.txt` at the end of `tools/art/gestures.txt` and run `gestures.py`.
 - **The five looks** `balsera_trenza`, `balsera_rubia`, `balsero_gorra`, `balsero_flaco` and `balsero_viejo` get `gestures = Array[StringName]([&"vara", &"sit", &"row"])` in their files of `game/scenes/npc/looks/` (`NpcLookData.gestures`, in the [README](README.md)).
 
@@ -121,9 +129,10 @@ They face the raft: behind it on its way they push, before it they pull, at a si
 {"out": "structures/rolos.png", "frame": [104, 72], "frames": [[{"hand": "rolos.png", "rect": [0, 0, 104, 72]}], [{"hand": "rolos.png", "rect": [104, 0, 104, 72]}], [{"hand": "rolos.png", "rect": [208, 0, 104, 72]}], [{"hand": "rolos.png", "rect": [312, 0, 104, 72]}], [{"hand": "rolos.png", "rect": [416, 0, 104, 72]}], [{"hand": "rolos.png", "rect": [520, 0, 104, 72]}], [{"hand": "rolos.png", "rect": [624, 0, 104, 72]}], [{"hand": "rolos.png", "rect": [728, 0, 104, 72]}]]}
 ```
 
-- **`rastro`**: to `tools/art/fixes/terrain/`, and in the `copies` of `tools/art/terrain_tiles.json` `{"from": "rastro.png", "to": "decals/rastro.png"}`; `terrain.py --only decals/rastro.png` writes it. Tried: the same bytes.
-- **The man**: the entries of `docs/v2/art/painters/people_venta.json` go into `tools/art/companions.json`; it makes `hair_perro` and `item_correa`, whose `.tres` are beside them in `sheets/people/`. The new ids go into the lists of `tools/art/test_companions.py` and `game/tests/unit/test_look_parts.gd`. His look is `data/el_que_busca_al_perro.tres`, for `game/scenes/npc/looks/`.
-- All of it, on both halves of this page, is our own work: say so in the `License.txt` of each folder.
+- **What names them**: `data/rolos_frames.tres`, for `game/assets/art/structures/` as it is: `down` for a way up or down, `side` for a way to a side, four frames each. The code sets the frame by the way; the animation is never played.
+- **`rastro`**: to `tools/art/fixes/terrain/`, and in the `copies` of `tools/art/terrain_tiles.json` `{"from": "rastro.png", "to": "decals/rastro.png"}`; `terrain.py --only decals/rastro.png` writes it. Tried: the same bytes. `data/rastro_tiles.tres` goes to `game/assets/art/decals/` as it is and names it: a `TileSet` with the 48 pieces at their (column, row).
+- **The man**: the entries of `docs/v2/art/painters/people_venta.json` go into `tools/art/companions.json`; it makes `hair_perro` and `item_correa`, whose `.tres` are beside them in `sheets/people/`. The two ids go into the [closed lists](README.md) (`COMPANION_PARTS` and `SHIPPED`). His look is `data/el_que_busca_al_perro.tres`, for `game/scenes/npc/looks/`.
+- All of it, on both halves of this page, is our own work: say so in the `License.txt` of `tools/art/fixes/structures/` and `fixes/terrain/`, and of `structures/`, `decals/` and `characters/parts/` in `game/assets/art/`.
 
 # For both
 
@@ -135,7 +144,7 @@ They face the raft: behind it on its way they push, before it they pull, at a si
 4. **Where words and prompts go**, by the field every speaker and target of v2 has: words 40 and 62 px over the boat's point, 30 over the man's and over whoever finds the raft; the prompts of the raft in the bushes 14 px under its work point.
 5. **`RaftPush` tells the look how far it has come**, in px, for the logs' frame; and the body its pose, `carry` when it moves and `work` when it does not, and which of the nine places its picture has. The body is not moved by it: for a player it is an offset of the look, as `PlayerLook.ride_px` is for whoever stands on a deck that rocks; for the man, of his sprite and his shadow.
 6. **The logs drawn with the raft**: a node before `raft_bed.gd`'s picture that moves with it.
-7. **The trail**: a node of flat pieces laid with the island on every peer, from the site, the way and its length. Nothing to sync.
+7. **The trail**: a `TileMapLayer` with `rastro_tiles.tres` at z `DecorView.FLAT_Z`, laid with the island on every peer, from the site, the way and its length. Nothing to sync.
 8. **Two `glints()` in the group `night_glints`** (`WindowLights.GROUP`): the lamp's, with a `PointLight2D`, and the raft's in the bushes, with none. Neither is a `LightSpot`.
 9. **The site's `side` and drop** while the raft is dry (design D15): the logs, the trail and the shadow hang from the same corner.
 

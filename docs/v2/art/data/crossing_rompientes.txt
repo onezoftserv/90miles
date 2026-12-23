@@ -1,0 +1,20 @@
+; The breakers' nodes, for game/scenes/crossing/crossing.tscn. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Script" path="res://scenes/crossing/crossing_breakers_look.gd" id="46_breakers"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/rompientes.png" id="47_rompientes"]
+
+; 2. After the last [node]:
+[node name="Breakers" type="Node2D" parent="." groups=["art_view"]]
+z_index = -37
+z_as_relative = false
+script = ExtResource("46_breakers")
+texture = ExtResource("47_rompientes")
+
+[node name="AtTheHull" type="Node2D" parent="Breakers"]
+z_index = -17
+z_as_relative = false
+
+[node name="RoundSwimmers" type="Node2D" parent="Breakers"]
+z_index = 1
+z_as_relative = false
