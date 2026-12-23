@@ -158,8 +158,12 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.get_parent().add_child(left)
 	for part: StringName in [&"%List", &"%Boosts", &"%EndingsSide"]:
 		_move(screen.get_node(NodePath(part)) as Control, left)
-	about.get_parent().move_child(scrolled(left), 0)
+	var lists: ScrollContainer = scrolled(left)
+	about.get_parent().move_child(lists, 0)
 	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
+	# "Lo visto" and "La balsa" bring lists of their own, with the whole width for them.
+	for page: Control in [screen.seen_page, screen.raft_page]:
+		page.visibility_changed.connect(func() -> void: lists.visible = not (screen.seen_page.visible or screen.raft_page.visible))
 	left.custom_minimum_size.x = 264.0
 	# The button that gives a point back is a "-" and no wider.
 	screen.get_node(^"%Boosts").child_entered_tree.connect(func(row: Node) -> void:

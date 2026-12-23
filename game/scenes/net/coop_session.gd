@@ -557,6 +557,9 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
 	if phase == Phase.LOBBY and group.x > 0:
 		receive_group.rpc_id(sender, group.x, group.y)
+	# la-balsa-con-nombre: the lobby says which raft they are getting on.
+	if phase == Phase.LOBBY and not LaBalsa.painted_on(run_record).is_empty():
+		_send_run_flags(sender)
 	receive_lobby.rpc_id(sender, CrewLooks.with_roster(roster, looks_aboard()), phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
 	# After the reply, whose owner map puts every body under its current peer (crossing-late-join).
 	if _started and phase == Phase.RUN:

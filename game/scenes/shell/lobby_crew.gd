@@ -3,7 +3,8 @@ extends TextureRect
 ## cuatro-en-la-balsa (ui-shell "Lobby"): the lobby's picture: the raft at sea with everybody aboard standing
 ## on it, each at their own place and in the look the run will give them (their slot's clothes and the look
 ## they picked), breathing as on the island, and nobody where a seat is free. Drawing only: it reads the
-## looks it is given, and the lobby writes the names under it.
+## looks it is given, and the lobby writes the names under it. la-balsa-con-nombre: what each one flies waves from
+## a pole behind them.
 
 const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
 const ANIMATION: StringName = &"idle_down"
@@ -14,6 +15,8 @@ const FEET_Y: float = 45.0
 ## A shade on the planks under their feet.
 const SHADE: Rect2 = Rect2(-7.0, -1.0, 14.0, 3.0)
 const SHADE_COLOR: Color = Color(0.13333333, 0.1254902, 0.20392157, 0.4)
+## The foot of a player's pole, from their feet: on the far log, and what flies over nobody's face.
+const POLE: Vector2 = Vector2(-19.0, -13.0)
 
 # Who stands at each seat, left to right: "slot|pinta", empty where nobody does.
 var _shown: PackedStringArray = []
@@ -31,8 +34,14 @@ func show_crew(looks: Array[Array]) -> void:
 		remove_child(child)
 		child.queue_free()
 	for seat: int in looks.size():
-		if looks[seat].size() == 2:
-			add_child(_figure(seat, looks[seat][0], looks[seat][1]))
+		if looks[seat].size() != 2:
+			continue
+		var flown: StringName = RaftFlagsLook.look_of(looks[seat][1])
+		if RaftFlagsLook.art().has_animation(flown):
+			var pole := RaftFlagsLook.pole(flown, feet_of(seat) + POLE, seat)
+			pole.name = "Pole%d" % (seat + 1)
+			add_child(pole)
+		add_child(_figure(seat, looks[seat][0], looks[seat][1]))
 	queue_redraw()
 
 
@@ -40,7 +49,17 @@ func show_crew(looks: Array[Array]) -> void:
 func figures() -> Array[AnimatedSprite2D]:
 	var found: Array[AnimatedSprite2D] = []
 	for child: Node in get_children():
-		found.append(child as AnimatedSprite2D)
+		if String(child.name).begins_with("Seat"):
+			found.append(child as AnimatedSprite2D)
+	return found
+
+
+## What flies behind each figure that has something, left to right.
+func poles() -> Array[AnimatedSprite2D]:
+	var found: Array[AnimatedSprite2D] = []
+	for child: Node in get_children():
+		if String(child.name).begins_with("Pole"):
+			found.append(child as AnimatedSprite2D)
 	return found
 
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## played together (the same seed: the owner's two windows, host and client) counts once.
 
 ## Ids kept for good, or put on and off: what one side added is added, what it took out goes.
-const LISTS: Array[StringName] = [&"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen"]
+const LISTS: Array[StringName] = [&"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen", &"raft_wares"]
 ## Lines that take turns: the order is when each was last read or heard (la-misma-piedra).
 const TURNS: Array[StringName] = [&"read_lines", &"heard_lines"]
 const COUNTS: Array[StringName] = [&"runs", &"landings", &"puntos", &"experiencia_level"]

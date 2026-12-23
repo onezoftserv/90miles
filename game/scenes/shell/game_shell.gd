@@ -568,9 +568,11 @@ func show_lobby(is_host: bool) -> void:
 	lobby.settings = settings
 	# al-bote: what they have won, to pick from before the run.
 	lobby.perfil_source = func() -> Perfil: return Perfil.load_from(Perfil.path_beside(settings_path))
-	lobby.pinta_changed.connect(func(pinta: String) -> void:
+	lobby.pinta_changed.connect(func(_pinta: String) -> void:
 		if is_instance_valid(session):
-			session.change_pinta(pinta))
+			session.change_pinta(_own_pinta()))
+	lobby.raft_changed.connect(_on_raft_changed)
+	lobby.follow_raft(session.run_record)
 	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
@@ -585,6 +587,22 @@ func show_lobby(is_host: bool) -> void:
 			lobby.note.text = note
 		lobby.start_requested.connect(_begin_party_run)
 	lobby.back_requested.connect(back_to_title)
+
+
+# la-balsa-con-nombre: this player's look with what they fly on the raft.
+func _own_pinta() -> String:
+	return Pinta.with_flag(settings.pinta, RaftShop.flown_by(Perfil.load_from(Perfil.path_beside(settings_path))))
+
+
+# la-balsa-con-nombre: the raft's page changed what this player flies or, the host's, the name. A client may be on
+# it with its summary still up, already in the next lobby (al-bote).
+func _on_raft_changed() -> void:
+	if not is_instance_valid(session):
+		return
+	var own := Perfil.load_from(Perfil.path_beside(settings_path))
+	session.change_pinta(Pinta.with_flag(session.local_pinta, RaftShop.flown_by(own)))
+	if session.multiplayer.is_server() and _going_on.is_empty():
+		LaBalsa.call_raft(session.run_record, RaftShop.painted_by(own))
 
 
 # los-viajes-del-grupo: which trip of the group is about to start, once this peer knows.
@@ -1069,7 +1087,7 @@ func _build_run(as_client: bool = false) -> void:
 	_world.add_child(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
 	session.locale = Habla.locale
-	session.local_pinta = _going_on.get("pinta", settings.pinta)
+	session.local_pinta = _going_on.get("pinta", _own_pinta())
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky
@@ -1090,6 +1108,11 @@ func _build_run(as_client: bool = false) -> void:
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
 		sea_mile = _going_on.get("mile", 0)
 		session.world_state[CoopSession.SEA_MILE_KEY] = sea_mile
+		# la-balsa-con-nombre: the run's raft carries its host's name. A run gone on with keeps its own.
+		if _going_on.is_empty():
+			LaBalsa.call_raft(session.run_record, RaftShop.painted_by(own))
+		else:
+			LaBalsa.call_as_kept(session.run_record, _going_on["state"].get(RunSnapshot.RECORD, {}).get(&"flags", {}))
 	else:
 		GameState.experiencia_level = 0
 		session.world_state_received.connect(_on_world_state)
@@ -1511,6 +1534,7 @@ func _check_run_over() -> void:
 	summary.show_summary(made, "Otra vez" if solo or hosting else "", session.multiplayer.get_unique_id())
 	if not solo and not hosting:
 		summary.show_waiting_for_host()
+		summary.raft_changed.connect(_on_raft_changed)
 	# antes-de-zarpar: a lone player goes again with no lobby in between, so the summary has its windows.
 	if solo:
 		summary.settings = settings

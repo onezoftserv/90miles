@@ -83,6 +83,9 @@ var origin: Vector2 = Vector2.ZERO
 var serial: int = 0
 ## Host, la-misma-mar: the seed of this crossing's dice (SeaDice), which its creatures are dealt from too.
 var sea_seed: int = 0
+## la-balsa-con-nombre: which of the run's rafts this is, if it is one (LaBalsa.name_in): the last one built when
+## it left, whatever those ashore build after it. 0 on a peer that joined since: the last one built.
+var raft_number: int = 0
 ## The vessel's lateral position and its paddlers (crossing "Paddling").
 var steer: CrossingSteer = CrossingSteer.new()
 ## The open leaks (crossing "Leaks").
@@ -185,6 +188,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 	var crossing := SCENE.instantiate() as Crossing
 	crossing.name = node_name_for(number)
 	crossing.sea_seed = rng.seed if rng != null else 0
+	crossing.raft_number = LaBalsa.number(session.run_record)
 	session.add_child(crossing)
 	var rolled: CrossingPlan = null
 	if session.multiplayer.is_server():

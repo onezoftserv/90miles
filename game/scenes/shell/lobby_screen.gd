@@ -25,6 +25,8 @@ const FREE_SEAT: String = "Libre"
 const SEAT_WIDTH: float = LobbyCrew.STEP_X
 const HEADING: String = "A bordo"
 const HEADING_COUNT: String = "A bordo (%d/%d)"
+## la-balsa-con-nombre: the host's raft has a name.
+const HEADING_NAMED: String = "A bordo de %s (%d/%d)"
 const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
 ## los-viajes-del-grupo: what the group has behind it, in place of the line above.
 const PARTY_LINE: String = "Viaje %d de este grupo. Lo más lejos: milla %d."
@@ -89,6 +91,11 @@ var perfil_source: Callable = Callable():
 	set(value):
 		perfil_source = value
 		_refresh_oficio()
+## la-balsa-con-nombre: the name of the raft they are getting on, "" for none (`follow_raft`).
+var raft_name: String = "":
+	set(value):
+		raft_name = value
+		_refresh_heading()
 ## al-bote: the Recuerdos page while it is open, else null.
 var recuerdos: RecuerdosScreen = null
 
@@ -182,7 +189,26 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		return
 	for i: int in range(_aboard, SEATS):
 		_add_row(FREE_SEAT, true)
-	heading.text = Habla.t(HEADING_COUNT) % [_aboard, SEATS]
+	_refresh_heading()
+
+
+## la-balsa-con-nombre: the heading says the name of `record`'s raft, and goes on saying it as it changes.
+func follow_raft(record: RunRecord) -> void:
+	raft_name = LaBalsa.name_in(record)
+	record.flag_changed.connect(_on_flag_changed.bind(record))
+
+
+func _on_flag_changed(_id: StringName, _now: bool, record: RunRecord) -> void:
+	raft_name = LaBalsa.name_in(record)
+
+
+func _refresh_heading() -> void:
+	if not is_node_ready() or _opening:
+		return
+	if raft_name.is_empty():
+		heading.text = Habla.t(HEADING_COUNT) % [_aboard, SEATS]
+	else:
+		heading.text = Habla.t(HEADING_NAMED) % [raft_name, _aboard, SEATS]
 
 
 ## The host's lobby while a slower backend opens the session: nobody listed, no "Empezar viaje",
@@ -322,6 +348,10 @@ func _add_row(text: String, free: bool = false) -> void:
 signal pinta_changed(pinta: String)
 
 
+## la-balsa-con-nombre: the player changed on the Recuerdos page what their raft is called or what they fly on it
+## (already saved). At once: the host may start the run with the page still open.
+signal raft_changed
+
 ## la-pinta: opens the look window over the lobby.
 func ask_pinta() -> void:
 	if _window_open() or settings == null:
@@ -372,6 +402,7 @@ func ask_recuerdos() -> void:
 	panel.visible = false
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_on_recuerdos_closed)
+	recuerdos.raft_changed.connect(raft_changed.emit)
 	recuerdos.pinta = settings.pinta if settings != null else ""
 	recuerdos.show_profile(perfil_source.call())
 

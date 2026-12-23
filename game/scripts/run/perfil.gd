@@ -54,7 +54,7 @@ const MAX_LOG: int = 100
 ## la-bitacora-en-tu-idioma: died_of: the id of what ended this peer's player (DeathCause), so the page names
 ##   it in the language of now; "end" stays the word of then, for a run written before and an id since gone.
 const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
-const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of"]
+const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of", "raft"]
 ## aunque-se-caiga: the run went on without this player when it was counted (their host was lost, or they left
 ## it dead). Should they come back into it and see it end, that count takes this one's place.
 const LOG_CUT: String = "cut"
@@ -91,9 +91,11 @@ const MAX_LOOKS: int = 64
 const MAX_COUNT_KEY: int = 48
 ## tu-parte-del-viaje: this player's part of the last run they were a guest in and did not see end (GuestBook).
 const GUEST_SECTION: String = "viaje_ajeno"
+## la-balsa-con-nombre: what was bought for the raft, and what is on.
+const BALSA_SECTION: String = "balsa"
 ## guardado-entero: the sections this build writes; any other one in the file is a newer build's and is
 ## saved back as it was. A new section of the profile goes here too.
-const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION, GUEST_SECTION]
+const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION, GUEST_SECTION, BALSA_SECTION]
 ## dos-ventanas: what the profile keeps, by name (PerfilMerge says how each is put together). A new field of
 ## the profile goes here too.
 const FIELDS: Array[StringName] = [
@@ -102,6 +104,7 @@ const FIELDS: Array[StringName] = [
 	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
 	&"run_log", &"plants", &"looks", &"endings", &"unseen", &"run_key", &"guest_run",
+	&"raft_wares", &"raft_name", &"raft_flag",
 ]
 
 var path: String
@@ -165,6 +168,11 @@ var unsaved: bool = false
 var run_key: int = 0
 ## tu-parte-del-viaje: see GUEST_SECTION; empty with none.
 var guest_run: Dictionary = {}
+## la-balsa-con-nombre: what was bought for the raft (RaftShop), in the order bought, and what is on: the name painted
+## and the thing that flies ("" for none).
+var raft_wares: PackedStringArray = []
+var raft_name: String = ""
+var raft_flag: String = ""
 # The file as it was read, for what this build does not know in it.
 var _read_file: ConfigFile = null
 # dos-ventanas: this profile as last read or saved (its fields by name), and which save that was. Empty for
@@ -271,6 +279,11 @@ static func _load(file_path: String) -> Perfil:
 	made.run_key = key_value if key_value is int else 0
 	var guest: Variant = config.get_value(GUEST_SECTION, "part", {})
 	made.guest_run = guest if guest is Dictionary else {}
+	made.raft_wares = _ids(config.get_value(BALSA_SECTION, "bought", PackedStringArray())).slice(0, MAX_LOOKS)
+	var painted: Variant = config.get_value(BALSA_SECTION, "name", "")
+	made.raft_name = painted if painted is String else ""
+	var flown: Variant = config.get_value(BALSA_SECTION, "flag", "")
+	made.raft_flag = flown if flown is String else ""
 	made._base = made._fields()
 	return made
 
@@ -531,6 +544,10 @@ func _to_config() -> ConfigFile:
 			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
 	if not guest_run.is_empty():
 		config.set_value(GUEST_SECTION, "part", guest_run)
+	if not raft_wares.is_empty():
+		config.set_value(BALSA_SECTION, "bought", raft_wares)
+		config.set_value(BALSA_SECTION, "name", raft_name)
+		config.set_value(BALSA_SECTION, "flag", raft_flag)
 	SafeConfig.keep_unknown(_read_file, config, SECTIONS)
 	return config
 

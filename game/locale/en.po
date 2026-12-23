@@ -67,6 +67,9 @@ msgstr "%s: delete · %s: space · %s: done"
 msgid "%s: borrar · %s: listo"
 msgstr "%s: delete · %s: done"
 
+msgid "%s: milla %d de %d. %s"
+msgstr "%s: mile %d of %d. %s"
+
 msgid "(%d de %d)"
 msgstr "(%d of %d)"
 
@@ -87,6 +90,9 @@ msgstr "Aboard"
 
 msgid "A bordo (%d/%d)"
 msgstr "Aboard (%d/%d)"
+
+msgid "A bordo de %s (%d/%d)"
+msgstr "Aboard %s (%d/%d)"
 
 msgid "Abajo"
 msgstr "Down"
@@ -283,6 +289,12 @@ msgstr "Body: %s"
 msgid "Cuerpo: Hombre"
 msgstr "Body: Man"
 
+msgid "Cuesta %d puntos y es tuyo para siempre."
+msgstr "Costs %d points and it's yours for good."
+
+msgid "Cuesta %d puntos."
+msgstr "Costs %d points."
+
 msgid "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 msgstr "Costs %d points. What you buy stays; you can return it whenever you like."
 
@@ -291,6 +303,9 @@ msgstr "Costs %d points. You need one more."
 
 msgid "Cuesta %d puntos. Te faltan %d."
 msgstr "Costs %d points. You need %d more."
+
+msgid "Cuesta %d puntos. Tócalo otra vez y es tuyo."
+msgstr "Costs %d points. Tap it again and it's yours."
 
 msgid "Cómo se abre: %s"
 msgstr "How it opens: %s"
@@ -414,6 +429,9 @@ msgstr "Join a friend's game with their IP address."
 
 msgid "Envenenao"
 msgstr "Poisoned"
+
+msgid "Es tuyo. Dale y va en tu balsa."
+msgstr "It's yours. Press to put it on your raft."
 
 msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
@@ -583,6 +601,9 @@ msgstr "Play solo"
 msgid "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE"
 msgstr "THE LAST TIME THE GAME CLOSED SUDDENLY"
 
+msgid "La balsa"
+msgstr "The raft"
+
 msgid "La de siempre"
 msgstr "The usual look"
 
@@ -663,6 +684,9 @@ msgstr "What you learned stays. You now set out with: %s."
 
 msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
+
+msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
+msgstr "It's on your raft. Press again to take it off."
 
 msgid "Lo que ganaste"
 msgstr "What you won"
@@ -760,6 +784,9 @@ msgstr "It could not be saved. Use \"Copy.\""
 msgid "Nombre"
 msgstr "Name"
 
+msgid "Nombres: %d de %d"
+msgstr "Names: %d of %d"
+
 msgid "Normal"
 msgstr "Normal"
 
@@ -816,6 +843,9 @@ msgstr "Fullscreen"
 
 msgid "Pantalla completa (F11)"
 msgstr "Fullscreen (F11)"
+
+msgid "Para el palo: %d de %d"
+msgstr "For the pole: %d of %d"
 
 msgid "Para el próximo viaje"
 msgstr "For the next run"
@@ -874,6 +904,9 @@ msgstr "First mark: now there's someone to beat."
 msgid "Primera vez en: %s."
 msgstr "First time at: %s."
 
+msgid "Primero lo que ayuda: cuando compres todas las ventajas, los puntos son para la balsa."
+msgstr "First the things that help: once you've bought every boost, the points are for the raft."
+
 msgid "Pruébatela en Tu pinta."
 msgstr "Try it on in Your look."
 
@@ -898,8 +931,14 @@ msgstr "Experience points: you have %d left."
 msgid "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
 msgstr "Experience points: you have %d and there's no room for more. Spend them in Recuerdos."
 
+msgid "Puntos de experiencia: tienes %d. Ya compraste todo lo que ayuda: ahora le ponen nombre a la balsa, en Recuerdos."
+msgstr "Experience points: you have %d. You've bought everything that helps: now they name your raft, in Recuerdos."
+
 msgid "Puntos: %d"
 msgstr "Points: %d"
+
+msgid "Puntos: %d. Gástalos en la balsa."
+msgstr "Points: %d. Spend them on the raft."
 
 msgid "Puntos: %d. Ya lo compraste todo."
 msgstr "Points: %d. You've bought it all."
@@ -1066,6 +1105,9 @@ msgstr "Olive"
 msgid "Tu IP pública"
 msgstr "Your public IP"
 
+msgid "Tu balsa lleva un nombre y una cosa en el palo. No ayudan en nada: dan gusto."
+msgstr "Your raft takes one name and one thing on its pole. They're no help at all, just a pleasure."
+
 msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo."
 msgstr "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host."
 
@@ -1176,6 +1218,9 @@ msgstr "And if it closed, the host can open the run again with your things in it
 
 msgid "Ya conoces: %s."
 msgstr "Now you know: %s."
+
+msgid "Ya es la balsa mejor puesta del Estrecho."
+msgstr "She's the best-dressed raft in the Straits."
 
 msgid "Ya es tuyo. Con − te devuelven %d puntos."
 msgstr "It's yours. Press − to get %d points back."

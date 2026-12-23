@@ -21,6 +21,8 @@ var islands_reached: int = 1
 ## hand), and the furthest this install's player had been before it (0: this was the first run).
 var mile: int = -1
 var best_mile_before: int = 0
+## la-balsa-con-nombre: the raft's name with its number, "" for none.
+var raft_name: String = ""
 var days: int = 1
 var length_s: float = 0.0
 ## papo: companions who reached land with the party, and those met and lost (dead, left behind, or
@@ -67,6 +69,8 @@ var points_banked: int = 0
 ## lo-ganado: whether the bank holds no more, and whether a boost is still for sale.
 var points_full: bool = false
 var points_useful: bool = true
+## la-balsa-con-nombre: every boost is bought and nothing for the raft yet: the points have a new use.
+var points_open_raft: bool = false
 ## el-premio-en-la-mano: some were spent on the Recuerdos page since the run ended.
 var points_spent: bool = false
 var entries: Array[Dictionary] = []
@@ -133,6 +137,8 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	if companions != null:
 		made.set_companions(companions.fates())
 	made.flags = session.run_record.flags.duplicate()
+	# A run that built no raft had none to name.
+	made.raft_name = LaBalsa.name_in(session.run_record) if LaBalsa.number(session.run_record) > 0 else ""
 	var removed: Array[String] = session.removed_names()
 	var causes: Array[StringName] = session.removed_causes()
 	for index: int in removed.size():
@@ -165,11 +171,12 @@ func take_in(unread: RunSummary) -> void:
 
 ## el-premio-en-la-mano: what is left in `perfil`'s bank now, some of it spent since the run ended.
 func count_points_left(perfil: Perfil) -> void:
-	if points_banked == perfil.puntos and points_useful == Puntos.left_to_buy(perfil):
+	points_open_raft = RaftShop.can_start(perfil)
+	if points_banked == perfil.puntos and points_useful == Puntos.anything_left(perfil):
 		return
 	points_banked = perfil.puntos
 	points_full = perfil.puntos >= Puntos.tuning().max_banked
-	points_useful = Puntos.left_to_buy(perfil)
+	points_useful = Puntos.anything_left(perfil)
 	points_spent = true
 
 

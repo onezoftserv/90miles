@@ -22,6 +22,7 @@ extends Node2D
 ## and the integrity it brought.
 signal job_done(recipe: RecipeData, gained: float)
 
+const NAMED_LABEL: String = "%s.named"
 const LAUNCH_HOLD_S: float = 1.0
 const WORK_POINT_NAME: StringName = &"WorkPoint"
 const JOB_NAME: StringName = &"Job"
@@ -98,6 +99,17 @@ func reach_span(point: Interactable) -> Vector2:
 	var session := CoopSession.of(self)
 	var far: Vector2 = length_from(session.terrain if session != null else TerrainQuery.new(), Vector2i((position / float(IslandLayout.TILE)).floor()))
 	return far - work_point.position if signf(work_point.position.x) == signf(far.x) and is_zero_approx(work_point.position.y) else Vector2.ZERO
+
+
+## la-balsa-con-nombre: a raft with a name is named by its prompts ("Zarpar en La Ya Casi"); "" keeps the plain
+## words.
+func prompt_target_at(point: Interactable, locale: String) -> String:
+	var session := CoopSession.of(self)
+	var called: String = LaBalsa.name_in(session.run_record) if session != null else ""
+	var words := HudText.load_default()
+	if called.is_empty() or words == null:
+		return ""
+	return words.prompt_label(StringName(NAMED_LABEL % point.prompt_id), locale) % called
 
 
 func _ready() -> void:

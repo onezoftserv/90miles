@@ -244,7 +244,8 @@ func close_run(summary: RunSummary) -> void:
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached - summary.islands_paid)
 	summary.points_banked = perfil.puntos
 	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
-	summary.points_useful = Puntos.left_to_buy(perfil)
+	summary.points_useful = Puntos.anything_left(perfil)
+	summary.points_open_raft = RaftShop.can_start(perfil)
 	perfil.save()
 	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).
 	var opened: Array[StringName] = Recuerdos.open_from_flags(perfil, summary.flags)
@@ -315,6 +316,8 @@ func log_details(summary: RunSummary) -> Dictionary:
 	}
 	if _body != null and is_instance_valid(_body):
 		details["oficio"] = String(_body.background_id)
+	if not summary.raft_name.is_empty():
+		details["raft"] = summary.raft_name
 	if summary.cut:
 		details[Perfil.LOG_CUT] = true
 		details[Perfil.LOG_PAID] = summary.paid

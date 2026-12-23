@@ -21,7 +21,7 @@ func after_each() -> void:
 func test_a_pinta_is_three_parts_from_the_lists_or_nothing() -> void:
 	assert_eq(Pinta.make(&"body_woman", 1, &"hair_3"), "body_woman:1:hair_3")
 	assert_eq(Pinta.checked("body_woman:1:hair_3"), "body_woman:1:hair_3")
-	for bad: String in ["", "body_woman:3:hair_3", "body_woman:-1:hair_3", "body_dog:0:hair_0", "body_man:0:hair_papo", "body_man:0", "body_man:x:hair_0", "body_man:0:hair_0:extra", "body_man:0:outfit_uniform"]:
+	for bad: String in ["", "body_woman:3:hair_3", "body_woman:-1:hair_3", "body_dog:0:hair_0", "body_man:0:hair_papo", "body_man:0", "body_man:x:hair_0", "body_man:0:hair_0::extra", "body_man:0:outfit_uniform"]:
 		assert_eq(Pinta.checked(bad), "", bad)
 	assert_eq(Pinta.body_of("body_woman:2:hair_7"), &"body_woman")
 	assert_eq(Pinta.skin_of("body_woman:2:hair_7"), 2)

@@ -27,6 +27,8 @@ extends Control
 
 signal home_requested
 signal restart_requested
+## la-balsa-con-nombre: the player changed on the Recuerdos page what their raft is called or what they fly on it.
+signal raft_changed
 
 const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
@@ -85,6 +87,8 @@ const SCROLL_STEP_PX: int = 32
 const RECUERDOS_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 ## el-premio-en-la-mano: the kinds of creature seen first in this run, after the album's total.
 const ALBUM_NEW: String = " (+%d)"
+## la-balsa-con-nombre: every boost bought, and nothing for the raft yet.
+const POINTS_RAFT: String = "Puntos de experiencia: tienes %d. Ya compraste todo lo que ayuda: ahora le ponen nombre a la balsa, en Recuerdos."
 const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
@@ -231,6 +235,7 @@ func open_recuerdos() -> void:
 	recuerdos = RECUERDOS_SCENE.instantiate() as RecuerdosScreen
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_close_recuerdos)
+	recuerdos.raft_changed.connect(raft_changed.emit)
 	recuerdos.pinta = _pinta
 	recuerdos.show_profile(perfil)
 
@@ -556,14 +561,16 @@ func sets_out_with() -> String:
 
 ## lo-ganado: the lines under "Para el próximo viaje", top to bottom: an ending read before, the points,
 ## the skills raised and the level, and last the closest thing left to win. The points say nothing once
-## every boost is bought.
+## they buy nothing (la-balsa-con-nombre: every boost and everything for the raft).
 static func won_lines(shown: RunSummary, died: bool = false) -> Array[String]:
 	var lines: Array[String] = []
 	if shown.unsaved:
 		lines.append(Habla.t(UNSAVED))
 	if not shown.ending_name.is_empty() and not shown.ending_new:
 		lines.append(Habla.t(ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total])
-	if shown.points_useful and shown.points_spent:
+	if shown.points_open_raft:
+		lines.append(Habla.t(POINTS_RAFT) % shown.points_banked)
+	elif shown.points_useful and shown.points_spent:
 		if shown.points_banked > 0:
 			lines.append(Habla.t(POINTS_LEFT) % shown.points_banked)
 	elif shown.points_useful and shown.points_full:

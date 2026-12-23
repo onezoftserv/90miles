@@ -26,6 +26,9 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## line when it floats again.
 @export var broke_refloat: PackedStringArray
 @export var refloated: PackedStringArray
+## la-balsa-con-nombre: the same two for a raft with a name.
+@export var broke_named: PackedStringArray
+@export var refloated_named: PackedStringArray
 ## coop-hands "Vigía": the line when a lookout takes the bow.
 @export var lookout_on: PackedStringArray
 ## piedra-al-frente: a rock or debris on the vessel's course, with the way to paddle, and the word after

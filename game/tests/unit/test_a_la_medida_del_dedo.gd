@@ -224,6 +224,9 @@ func test_recuerdos_and_every_ending_fit_a_finger() -> void:
 			for id: StringName in screen.ending_ids:
 				screen.describe_ending(id)
 				await _is_for_a_finger(screen, "%s, %s" % [id, language])
+			for side: RecuerdosScreen.PageSide in [RecuerdosScreen.PageSide.SEEN, RecuerdosScreen.PageSide.RAFT]:
+				screen.show_side(side)
+				await _is_for_a_finger(screen, "%s, %s" % [RecuerdosScreen.PageSide.find_key(side), language])
 			screen.free()
 		frame.free()
 
