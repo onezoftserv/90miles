@@ -407,10 +407,10 @@ msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
 
 msgid "El router dijo que no. No importa, hay otra manera:"
-msgstr "The router said no. No matter, there is another way:"
+msgstr "The router said no. No matter, there's another way:"
 
 msgid "El router no contesta: puede que tenga eso apagado (se llama UPnP). No importa, hay otra manera:"
-msgstr "No answer from the router: it may have this turned off (it's called UPnP). No matter, there is another way:"
+msgstr "No answer from the router: it may have this turned off (it's called UPnP). No matter, there's another way:"
 
 msgid "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 msgstr "The party's run is saved: island %d, day %d. Continue it here."
@@ -680,7 +680,7 @@ msgid "La balsa"
 msgstr "The raft"
 
 msgid "La conexión no ha vuelto. Si la partida sigue abierta, dale a «Conectar» otra vez: entras por donde mismo entraste."
-msgstr "The connection is not back. If the game is still open, press \"Connect\" again: you go in the same way you did before."
+msgstr "Still no connection. If the game is still open, press \"Connect\" again: you get back in the way you came."
 
 msgid "La de siempre"
 msgstr "The usual look"
@@ -1307,7 +1307,7 @@ msgid "Tu router está detrás de otro. Busca tu IP y prueba: a veces entra y a 
 msgstr "Your router is behind another one. Look up your IP and try: sometimes it works and sometimes it doesn't."
 
 msgid "Tu router está detrás de otro: el de tu compañía, o uno que comparten varias casas. Abrir este no basta, pero hay otra manera:"
-msgstr "Your router is behind another one: your provider's, or one that several homes share. Opening this one isn't enough, but there is another way:"
+msgstr "Your router is behind another one: your provider's, or one that several homes share. Opening this one isn't enough, but there's another way:"
 
 msgid "Tu router no contesta. No importa: con tu IP basta."
 msgstr "No answer from your router. No matter: your IP is enough."
@@ -1424,10 +1424,10 @@ msgid "Vuelve al inicio para unirte otra vez o jugar a solas."
 msgstr "Go back to the title to join again or play solo."
 
 msgid "Windows deja entrar a tus amigos en unas redes y en otras no. Si no entra nadie, ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas."
-msgstr "Windows lets your friends in on some networks and not on others. If nobody can get in, go to \"Allow an app through firewall\" and tick both boxes of 90 Millas."
+msgstr "Windows lets your friends in on some networks and not on others. If nobody can get in, go to \"Allow an app through firewall\" and check both boxes for 90 Millas."
 
 msgid "Windows no deja entrar a nadie a este juego. Ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas."
-msgstr "Windows lets nobody into this game. Go to \"Allow an app through firewall\" and tick both boxes of 90 Millas."
+msgstr "Windows is blocking everybody from this game. Go to \"Allow an app through firewall\" and check both boxes for 90 Millas."
 
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
@@ -1451,7 +1451,7 @@ msgid "Ya es tuyo. Con − te devuelven %d puntos."
 msgstr "It's yours. Press − to get %d points back."
 
 msgid "Ya está adentro."
-msgstr "They are in."
+msgstr "They're in."
 
 msgid "Ya está: al acabar el viaje, %s entra en tus recuerdos."
 msgstr "Done: %s joins your keepsakes when the run ends."

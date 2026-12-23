@@ -40,7 +40,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 
 1. That the addresses are today's, because they change. The window keeps the last one you typed.
 2. That everybody has the same version: the number is in the corner of the first screen. If somebody knocks with another one, the host reads it on theirs. And four is the most that fit.
-3. That the host's Windows, and their antivirus, let the game through. Windows asks only once. If somebody pressed "Cancel," the "From another house" window tells you and takes you there: go to "Allow an app through firewall," press "Change settings" and tick both boxes of 90 Millas. The same goes for the antivirus.
+3. That the host's Windows, and their antivirus, let the game through. Windows asks only once. If somebody pressed "Cancel," the "From another house" window tells you and takes you there: go to "Allow an app through firewall," press "Change settings" and check both boxes for 90 Millas. The same goes for the antivirus.
 4. That nobody has a VPN on, like the one from work.
 5. That anybody in the host's house uses the first invitation, the one under "Host a game," and not the one from "From another house."
 

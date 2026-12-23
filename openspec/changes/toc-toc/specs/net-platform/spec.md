@@ -79,7 +79,7 @@ Every failed host or join SHALL carry one reason (unreachable, timed out, full, 
 #### Scenario: Full session
 - **GIVEN** a backend that refuses a join because the session is full
 - **WHEN** the player joins
-- **THEN** the join screen says "La partida está llena." and the game is offline
+- **THEN** the join screen says "La partida está llena: ya van cuatro. Cuando alguien se baje, prueba otra vez." and the game is offline
 
 #### Scenario: Every reason has a line
 - **GIVEN** the shipped table
