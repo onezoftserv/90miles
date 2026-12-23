@@ -76,6 +76,16 @@ func _ready() -> void:
 	interactable.hold_time_s = 0.0
 	interactable.interacted.connect(_on_interacted)
 	ask_for_state()
+	var session := CoopSession.of(self)
+	if session != null:
+		session.player_rebound.connect(_on_player_rebound)
+
+
+# uno-pa-cada-uno: a friend who dropped comes back with a new peer id and takes their own place again.
+func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void:
+	var place: int = turns.find(old_peer)
+	if place >= 0:
+		turns[place] = new_peer
 
 
 ## The interact prompt names what is being built: the recipe.
@@ -346,6 +356,42 @@ func work_room() -> float:
 ## player has none (inventory-hud "Sin fuerzas").
 func needs_strength(player: PlayerBody) -> bool:
 	return recipe != null and recipe.work_energy_per_s > 0.0 and player != null and player.meters.energy <= SurvivalMeters.EMPTY_EPSILON
+
+
+## la-que-falta: whether a press by `player` does nothing here: the site waits for things and they have none.
+func waits_for_more(player: PlayerBody) -> bool:
+	if built or recipe == null or player == null or work_room() > STAGE_EPSILON:
+		return false
+	for id: StringName in missing_items():
+		if player.inventory.count_id(id) > 0:
+			return false
+	for tag: int in missing_tags():
+		if player.inventory.count_tag(tag as DataEnums.ItemTag) > 0:
+			return false
+	return true
+
+
+## la-que-falta: what `player`'s press at `from` (global) goes to instead of `own`, this site's interactable: with
+## the site waiting for more, the nearest of `things` that is a find it lacks and fits their bag. Every peer
+## picks alike.
+func first_wanted(own: Interactable, things: Array[Interactable], from: Vector2, player: PlayerBody) -> Interactable:
+	if not waits_for_more(player):
+		return own
+	var wanted: Interactable = null
+	for thing: Interactable in things:
+		var find := thing.get_parent() as WorldItem
+		if find == null or not _lacks(find.item_id) or not BagRoom.row_key(thing, player).is_empty():
+			continue
+		if wanted == null or thing.spot_distance(from, player) < wanted.spot_distance(from, player):
+			wanted = thing
+	return wanted if wanted != null else own
+
+
+func _lacks(id: StringName) -> bool:
+	if missing_items().has(id):
+		return true
+	var item := GameState.content.get_entry(&"items", id) as ItemData
+	return item != null and missing_tags().keys().any(func(tag: int) -> bool: return item.tags.has(tag))
 
 
 ## sin-apretar: whether `by`'s held press still works here: a staged site with work left in the stage it is
