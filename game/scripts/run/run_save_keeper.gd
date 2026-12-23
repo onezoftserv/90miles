@@ -5,7 +5,7 @@ extends Node
 ## goes on while the game is paused, so the other window knows this one is here.
 
 const NODE_NAME: StringName = &"Guardado"
-const AT_SEA: String = "En alta mar no hay dónde parar."
+const AT_SEA: String = "En alta mar no hay dónde parar. En tierra sí."
 const CAUGHT: String = "Con la patrulla encima no se puede."
 const FALLEN: String = "Así no: primero levántate."
 const REFUSED: String = "El viaje no se pudo guardar. ¿Queda espacio en el disco?"

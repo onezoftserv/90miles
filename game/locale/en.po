@@ -382,8 +382,8 @@ msgstr "There's another way off %s, and you haven't tried it."
 msgid "En %s hay otra manera de salir."
 msgstr "There's another way off %s."
 
-msgid "En alta mar no hay dónde parar."
-msgstr "There is nowhere to stop on the open sea."
+msgid "En alta mar no hay dónde parar. En tierra sí."
+msgstr "You can't stop on the open sea. On land you can."
 
 msgid "En este viaje te moriste: espera a que entre alguien vivo."
 msgstr "You died in this run: wait for somebody alive to join."
@@ -470,7 +470,7 @@ msgid "Faltan: %s. Pueden entrar después."
 msgstr "Missing: %s. They can join later."
 
 msgid "Ficha del objeto"
-msgstr "Item card"
+msgstr "Item info"
 
 msgid "Filtro de píxeles"
 msgstr "Pixel filter"

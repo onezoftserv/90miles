@@ -63,8 +63,19 @@ const USE_ACTION: StringName = &"use_item"
 ## selected item to the nearest standing teammate within 1 tile (`HandOver`). With no such teammate
 ## (solo always) it does nothing and the line names no give key.
 const GIVE_ACTION: StringName = &"give_item"
+## la-primera-pagina: the key that hits, which the line names for a weapon in hand.
+const HIT_ACTION: StringName = &"attack"
 ## item-card: held, it shows the selected item's card.
 const CARD_ACTION: StringName = &"item_card"
+## la-primera-pagina: let go sooner than this it was a tap, and the card stays until the next press, a key
+## that does something, a step or two away, or a danger.
+const CARD_TAP_S: float = 0.35
+const CARD_STEPS_PX: float = 24.0
+## Health lost at once by this much is a blow, not a thirst.
+const CARD_BLOW: float = 3.0
+const CARD_CLOSERS: Array[StringName] = [
+	&"interact", USE_ACTION, GIVE_ACTION, HIT_ACTION, &"rest", &"map", &"quick_chat", &"list_up", &"list_down", &"pause",
+]
 ## The card hint's rect, from the strip row's top-right corner.
 const HINT_RISE: float = 3.0
 const SLOT_ACTION_FORMAT: String = "slot_%d"
@@ -101,6 +112,8 @@ var screen_shown: bool = false
 var watching: bool = false
 ## Whether the crafting list holds the input, so the use button does nothing; RunHud answers.
 var list_open: Callable = func() -> bool: return false
+## la-primera-pagina: whether a danger is called at sea now; RunHud answers.
+var danger_called: Callable = func() -> bool: return false
 # Typed with the base class: a typed array of one of our own classes can leak at exit.
 var _views: Array[Control] = []
 var _inventory: Inventory = null
@@ -118,6 +131,14 @@ var _use_press: PressLatch = PressLatch.new()
 var hands_taken: bool = false
 var _give_press: PressLatch = PressLatch.new()
 var _card_press: PressLatch = PressLatch.new()
+# la-primera-pagina: how long the card button has been down, and, for a card a tap keeps open, where the
+# player stood, their health, and the danger that was already known.
+var _card_s: float = 0.0
+var _card_was_down: bool = false
+var _card_from: Vector2 = Vector2.ZERO
+var _card_health: float = 0.0
+var _card_alert: String = ""
+var _card_danger: bool = false
 # en-el-suelo: whether the hand already went to the cup this time on the ground.
 var _reached_for_cup: bool = false
 # The use being held, with its slot and that slot's item when the hold began; null for none.
@@ -126,6 +147,7 @@ var _use_slot: int = -1
 var _use_item_id: StringName = &""
 var _party: PartyTuning = PartyTuning.standard()
 var _give_key: String = ""
+var _hit_key: String = ""
 var _give_timer: PressTimer = PressTimer.new()
 var _give_latched: bool = false
 # The hand-over being held: its slot, that slot's item and the teammate; -1 and null for none.
@@ -348,6 +370,7 @@ func refresh() -> void:
 	visible = not body.left_island and not screen_shown and not watching
 	_use_key = InputLabels.label_for(USE_ACTION, device, text, _locale())
 	_give_key = InputLabels.label_for(GIVE_ACTION, device, text, _locale()) if InputMap.has_action(GIVE_ACTION) else ""
+	_hit_key = InputLabels.label_for(HIT_ACTION, device, text, _locale())
 	_card_key = InputLabels.label_for(CARD_ACTION, device, text, _locale()) if InputMap.has_action(CARD_ACTION) else ""
 	_show_slots()
 	_show_selection()
@@ -372,7 +395,7 @@ func _process(delta: float) -> void:
 	_hold_selected()
 	_update_use(delta)
 	_update_give(delta)
-	_update_card()
+	_update_card(delta)
 	# A downed teammate may have come into reach, which changes the use the line names.
 	_show_line()
 	_show_dimming(false)
@@ -531,12 +554,42 @@ func _use_down() -> bool:
 
 
 # sin-apretar: the card button's hold; one press keeps the card open until the next, while there is
-# something to read about.
-func _card_down(holds_item: bool) -> bool:
+# something to read about. la-primera-pagina: so does a tap for a player who holds, until they go on with
+# something else (`_puts_card_away`); a longer press is a hold, and ends as it comes up.
+func _card_down(holds_item: bool, delta: float) -> bool:
 	if card_on_glass:
 		return true
 	var down: bool = InputMap.has_action(CARD_ACTION) and Input.is_action_pressed(CARD_ACTION)
-	return _card_press.read(PlayerInput.one_press, down, holds_item and accepts_input())
+	var goes_on: bool = holds_item and accepts_input()
+	if not PlayerInput.one_press:
+		goes_on = goes_on and _card_s < CARD_TAP_S and not _puts_card_away()
+	if down and not _card_was_down:
+		_card_s = 0.0
+		_card_from = body.global_position
+		_card_health = body.meters.health
+		_card_alert = notice.shown_text()
+		_card_danger = danger_called.call()
+	elif down:
+		_card_s += delta
+	_card_was_down = down
+	return _card_press.update(down, goes_on)
+
+
+# la-primera-pagina: whether the player has gone on with something else since the tap that opened the card:
+# a key that acts, a step or two, or a danger they did not know of then (a blow, a grip, a new alert on the
+# notice row, a call at sea).
+func _puts_card_away() -> bool:
+	for action: StringName in CARD_CLOSERS:
+		if InputMap.has_action(action) and Input.is_action_just_pressed(action):
+			return true
+	var blow: bool = _card_health - body.meters.health >= CARD_BLOW
+	_card_health = body.meters.health
+	if blow or body.gripped or body.global_position.distance_to(_card_from) > CARD_STEPS_PX:
+		return true
+	if notice.shown_priority() == HudNotice.Priority.ALERT and notice.shown_text() != _card_alert:
+		return true
+	_card_danger = _card_danger and danger_called.call()
+	return not _card_danger and danger_called.call()
 
 
 # One frame of the use button: a fresh press picks and checks the use, a held one times it.
@@ -828,12 +881,12 @@ func _make_card() -> void:
 
 # One frame of the card button: held on a slot that holds an item, the card shows; the rows are
 # built again only when what they read changes.
-func _update_card() -> void:
+func _update_card(delta: float) -> void:
 	if card == null:
 		return
 	var holds_item: bool = ItemUser.item_at(body, selected) != null
-	_show_card_hint(holds_item)
-	var wanted: bool = _card_down(holds_item)
+	var wanted: bool = _card_down(holds_item, delta)
+	_show_card_hint(holds_item, wanted and _card_press.holds())
 	if not holds_item or not wanted or not accepts_input():
 		_hide_card()
 		return
@@ -859,11 +912,13 @@ func _hide_card() -> void:
 	_card_inputs = []
 
 
-# "[V] Ficha" right of the strip, above the weight, while the selected slot holds an item.
-func _show_card_hint(holds_item: bool) -> void:
+# "[V] Ficha" right of the strip, above the weight, while the selected slot holds an item; "[V] Cerrar" while
+# a press keeps the card open with the key up.
+func _show_card_hint(holds_item: bool, stays: bool = false) -> void:
+	var line: String = text.line(&"close_note", _locale()) if stays else card_tuning.word(&"hint", _locale())
 	# On a phone's glass the card has its own button in sight.
 	var named: bool = holds_item and not _card_key.is_empty() and not row_on_glass.has_area()
-	var line: String = card_tuning.word(&"hint", _locale()) % _card_key if named else ""
+	line = line % _card_key if named else ""
 	if card_hint.text != line:
 		card_hint.text = line
 		_place_side(card_hint_panel, card_hint, -HINT_RISE)
@@ -1020,6 +1075,9 @@ func _show_line() -> void:
 		# suelta-algo: with nobody in reach the same key sets the stack down.
 		var droppable: bool = to == null and is_instance_valid(session) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 		line = item_line_text(shown_name, _use_key, verb, teammate)
+		# la-primera-pagina: the key that hits, for a weapon in hand; at sea nobody swings.
+		if item.weapon_damage > 0.0 and not at_sea():
+			line = with_give(line, _hit_key, text.line(&"hit", locale), "")
 		if to != null:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif far != null:

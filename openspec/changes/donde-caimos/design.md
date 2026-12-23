@@ -39,6 +39,7 @@ What is there today (read at `584c9b20`; the reading is in the project files, `v
 - **Brogue CE** (`RogueMain.c`, `victory`): one line, then what everything in the pack is worth, then the feats. Rejected: here nobody asks what you carry, except at the marina.
 - **DCSS** (`end.cc`, `end_game`): a win is a line in the scores and a file with the whole story. The libreta is that file already.
 - **Don't Starve Together** has no landing: a world goes on, or a fresh one is made when everybody dies (our `docs/REFERENCE_DST.md`, the notes on Survival and Endless). Nothing to take.
+- **D14. How it looks is drawn already.** `docs/v2/art/donde-caimos-*.md` have the four pictures, with 1, 4 and 9 people, and the files the game takes. What matters most in them: whoever leans, bends or argues is a still in the sheet, because no pose does that, so only the man of the cart and the man with the clipboard are looks; the ground is quieter than the people (one green in soft bands, a sidewalk a step darker) and the light of the coffee window is a piece apart; one tint for the four, `Color(0.86, 0.80, 0.92)`; and no line of anybody hangs over a head: all of it is on the caption, which starts at y 116 at the earliest.
 
 ## Risks / Trade-offs
 

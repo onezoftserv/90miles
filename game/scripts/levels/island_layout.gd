@@ -331,12 +331,16 @@ func _read(layout: IslandLayoutData, catalog: ContentCatalog) -> void:
 	terrain.default_terrain = DataEnums.Terrain.DEEP
 	size = Vector2i(layout.rows[0].length() if not layout.rows.is_empty() else 0, layout.rows.size())
 	var spawns: Dictionary[String, Vector2i] = {}
+	var ground: Dictionary[String, DataEnums.Terrain] = _bare_glyphs()
 	for y: int in layout.rows.size():
 		var row: String = layout.rows[y]
 		if row.length() != size.x:
 			_problems.append("row %d has %d cells, not %d" % [y, row.length(), size.x])
 		for x: int in row.length():
-			_read_cell(Vector2i(x, y), row[x], spawns)
+			if ground.has(row[x]):
+				terrain.set_cell(Vector2i(x, y), ground[row[x]])
+			else:
+				_read_cell(Vector2i(x, y), row[x], spawns)
 	_shade_back_rows()
 	_share_coconuts()
 	for glyph: String in layout.coop_spawn_glyphs:
@@ -437,6 +441,24 @@ func _read_starts() -> void:
 	if not route_starts.is_empty():
 		decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return _reading_order(a["cell"], b["cell"]) or a["cell"] == b["cell"] and String(a["decor_id"]) < String(b["decor_id"]))
+
+
+# The glyphs that say what the ground is and nothing else (the sea, the sand): most of a map, so they
+# are told apart once and not cell by cell.
+func _bare_glyphs() -> Dictionary[String, DataEnums.Terrain]:
+	var marks: Array = [
+		_layout.palm_glyph, _layout.workbench_glyph, _layout.tide_pool_glyph, _layout.raft_site_glyph,
+		_layout.drink_glyph, _layout.solo_spawn_glyph, _layout.chest_glyph,
+	]
+	marks.append_array(_layout.decor_glyphs.keys())
+	marks.append_array(_layout.creature_glyphs.keys())
+	marks.append_array(_layout.signs.map(func(sign_data: IslandSignData) -> String: return sign_data.glyph))
+	marks.append_array(_layout.pickups.map(func(entry: IslandGlyphData) -> String: return entry.glyph))
+	var bare: Dictionary[String, DataEnums.Terrain] = {}
+	for glyph: String in _layout.terrain_glyphs:
+		if not marks.has(glyph) and not _layout.shade_glyphs.contains(glyph) and not _layout.coop_spawn_glyphs.contains(glyph):
+			bare[glyph] = _layout.terrain_glyphs[glyph]
+	return bare
 
 
 func _read_cell(cell: Vector2i, glyph: String, spawns: Dictionary[String, Vector2i]) -> void:
