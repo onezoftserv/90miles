@@ -419,6 +419,19 @@ func cell() -> Vector2i:
 	return Vector2i(floori(position.x / TILE_SIZE), floori(position.y / TILE_SIZE))
 
 
+## por-que-se-mueve: the same, for whoever says why a meter moves (MeterWhy), on every peer.
+func meter_context() -> MeterContext:
+	return _meter_context()
+
+
+## lo-que-cuesta: whether crouching now would do nothing because this body, in an island's water, is too tired to
+## go under.
+func dive_refused() -> bool:
+	if downed or terrain == null or _departed() or movement_state == MovementStep.Move.DIVE:
+		return false
+	return MovementModel.too_tired_to_dive(terrain.terrain_at(cell()), meters.energy)
+
+
 ## What the meters need to know about this body right now.
 func _meter_context() -> MeterContext:
 	var here := cell()

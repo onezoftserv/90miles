@@ -43,12 +43,17 @@ const ROOF_DOWN_PX: float = 32.0
 const ROW_PX: float = 18.0
 const LAST_ROW_PX: float = 6.0
 const TABLE_ROW_PX: float = 12.0
+## al-despertar: what is told under the title breaks in two rows rather than run off the screen, this far from it.
+const COUNT_MARGIN_PX: float = 8.0
 const Z_RISE: Vector2 = Vector2(14.0, -40.0)
 const Z_COLOR: Color = Color(0.86, 0.92, 1.0)
 ## el-sueno-cunde: the energy bar over closed eyes, the HUD's own (which the fade covers), in a row of its
 ## own between the count and how to get up, this far under the row's top.
 const ENERGY_SCENE: PackedScene = preload("res://scenes/ui/energy_bar.tscn")
 const ENERGY_DOWN_PX: float = 2.0
+## al-despertar: the Salud bar stands before it in the same row, this far apart.
+const HEALTH_SCENE: PackedScene = preload("res://scenes/ui/health_bar.tscn")
+const BARS_APART_PX: float = 12.0
 
 ## el-sueno-claro: the session whose HUD the line steps under; found up the tree when not given (the
 ## keeper gives it when it moves this overlay beside the shell's fade, out of the session).
@@ -69,7 +74,10 @@ var _clock: Label
 var _zs: Array[Label] = []
 var _z_s: float = 0.0
 var _count: Label
+# al-despertar: its words in one row, as told.
+var _count_line: String = ""
 var _energy: MeterBar
+var _health: MeterBar
 var _wake: Label
 var _line: Label
 var _line_panel: PanelContainer
@@ -94,6 +102,9 @@ func _init() -> void:
 	_energy = ENERGY_SCENE.instantiate() as MeterBar
 	add_child(_energy)
 	_energy.size = _energy.get_combined_minimum_size()
+	_health = HEALTH_SCENE.instantiate() as MeterBar
+	add_child(_health)
+	_health.size = _health.get_combined_minimum_size()
 	_wake = _centred(DIM_COLOR)
 	_line_panel = PanelContainer.new()
 	_line_panel.theme_type_variation = &"HudPanelThin"
@@ -150,8 +161,11 @@ func _place_line() -> void:
 	var windows: Array[Rect2] = _hud_windows()
 	if _table.visible:
 		windows.append(table_rect())
+	# al-despertar: a page or a note lies over the strip's middle. The meters window and its words stand beside
+	# it: under them the hint is read all the same.
+	var pages: Array[Rect2] = windows.filter(func(window: Rect2) -> bool: return window.end.x > LINE_RECT.get_center().x)
+	_under_page = _under(rect, pages).position.y > rect.position.y
 	rect = _under(rect, windows)
-	_under_page = rect.position.y > LINE_RECT.position.y
 	_line_panel.position = rect.position
 	_line_panel.visible = _line_wanted()
 
@@ -199,7 +213,7 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 	if not _title.visible:
 		_z_s = 0.0
 	_title.text = title
-	_count.text = count
+	_count_line = count
 	_wake.text = wake
 	_title.visible = true
 	_count.visible = not count.is_empty()
@@ -207,6 +221,7 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 	_eyes_open = eyes_open
 	if eyes_open:
 		_energy.visible = false
+		_health.visible = false
 	_picture.visible = _picture.visible and not eyes_open
 	_place_rows()
 	_draw_zs()
@@ -242,45 +257,60 @@ func table_rect() -> Rect2:
 func _place_rows() -> void:
 	var rows: Array[Label] = []
 	var wide: float = 0.0
+	var told: PackedStringArray = Letra.wrap(_count_line, VIEW.x - 2.0 * COUNT_MARGIN_PX)
+	_count.text = "\n".join(told)
+	var more: int = maxi(told.size() - 1, 0) if _count.visible else 0
 	for row: Label in [_clock, _title, _count, _wake] as Array[Label]:
 		if row.visible:
 			rows.append(row)
-			wide = maxf(wide, Letra.width_px(row.text))
+			wide = maxf(wide, Letra.widest_px(told) if row == _count else Letra.width_px(row.text))
 	_table.visible = _eyes_open
 	var step: float = maxf(TABLE_ROW_PX if _eyes_open else ROW_PX, Letra.row_px() + 1.0)
 	var y: float = ROWS_Y + _down_px
 	if _eyes_open:
-		var room := Vector2(wide + 2.0 * HudStyle.WORDS_PAD, step * rows.size() + 2.0)
+		var room := Vector2(wide + 2.0 * HudStyle.WORDS_PAD, step * rows.size() + Letra.row_px() * more + 2.0)
 		var at: Rect2 = _under(Rect2(Vector2(floorf((VIEW.x - room.x) * 0.5), LINE_RECT.position.y), room), _hud_windows())
 		_table.position = at.position
 		_table.size = at.size
 		y = at.position.y + 1.0
 	for row: Label in rows:
 		if row == _wake and _energy.visible:
-			_energy.position = Vector2(floorf((VIEW.x - _energy.size.x) * 0.5), y + ENERGY_DOWN_PX)
+			var both: float = _energy.size.x + (_health.size.x + BARS_APART_PX if _health.visible else 0.0)
+			_health.position = Vector2(floorf((VIEW.x - both) * 0.5), y + ENERGY_DOWN_PX)
+			_energy.position = Vector2(_health.position.x + both - _energy.size.x, y + ENERGY_DOWN_PX)
 			y += step
-		_place_row(row, y + (LAST_ROW_PX if row == _wake and not _eyes_open else 0.0))
-		y += step
+		var under: int = more if row == _count else 0
+		_place_row(row, y + (LAST_ROW_PX if row == _wake and not _eyes_open else 0.0), 1 + under)
+		y += step + Letra.row_px() * under
 
 
-func _place_row(row: Label, y: float) -> void:
+func _place_row(row: Label, y: float, lines: int) -> void:
 	Letra.dress(row)
 	row.position = Vector2(0.0, y)
-	row.size = Vector2(VIEW.x, Letra.row_px() + 1.0)
+	row.size = Vector2(VIEW.x, Letra.row_px() * lines + 1.0)
 
 
-## el-sueno-cunde: with the eyes closed, the energy the player has now, `rising` while the rest still gives
-## more.
-func show_energy(energy: float, rising: bool) -> void:
+## el-sueno-cunde: with the eyes closed, the energy the player has now and its arrow.
+func show_energy(energy: float, mark: MeterTrend.Mark) -> void:
 	_energy.visible = _title.visible and not _eyes_open
 	_energy.show_value(energy)
-	_energy.show_trend(MeterTrend.Mark.UP if rising else MeterTrend.Mark.NONE)
+	_energy.show_trend(mark)
 	_place_rows()
 
 
-## Eyes open: the lines, the hour, the energy and the "z" go.
+## al-despertar: with the eyes closed, the Salud of a player who is `hurt`, and its arrow. Once on show it stays
+## until they get up, so one sees it reach the end.
+func show_health(health: float, hurt: bool, mark: MeterTrend.Mark) -> void:
+	_health.visible = _title.visible and not _eyes_open and (hurt or _health.visible)
+	_health.show_value(health)
+	_health.show_trend(mark)
+	_place_rows()
+
+
+## Eyes open: the lines, the hour, the bars and the "z" go.
 func show_awake() -> void:
 	_energy.visible = false
+	_health.visible = false
 	_clock.visible = false
 	_title.visible = false
 	_count.visible = false
@@ -337,8 +367,13 @@ func energy_shown() -> float:
 	return _energy.bar.value if _energy.visible else -1.0
 
 
+## al-despertar: the Salud on show while the eyes are closed, or -1.
+func health_shown() -> float:
+	return _health.bar.value if _health.visible else -1.0
+
+
 func count_shown() -> String:
-	return _count.text if _count.visible else ""
+	return _count_line if _count.visible else ""
 
 
 ## The short line or hint on show, or "".

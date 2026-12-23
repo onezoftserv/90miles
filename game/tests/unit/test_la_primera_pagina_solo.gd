@@ -261,7 +261,8 @@ func test_solo_the_fogatica_says_its_seconds_and_a_lighter_takes_them_off() -> v
 		if hud.prompt.target == point:
 			break
 	assert_eq(hud.prompt.target, point, "a clear bit of sand to light it on")
-	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Armar Fogatica (12 s)"]))
+	# Changed 2026-12-23 (lo-que-cuesta): and the energy that rubbing two sticks takes.
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Armar Fogatica (12 s, Energía -10)"]))
 	body.inventory.add(&"lighter", 1)
 	hud.prompt.tick(0.1)
 	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Armar Fogatica"]), "a second is not worth saying")
@@ -360,7 +361,7 @@ func test_solo_the_list_says_how_long_the_work_takes_these_hands() -> void:
 			rows.append(line[0])
 		return rows
 	assert_eq(body.crafter.seconds_now(twist), body.crafter.recipe_time(twist))
-	assert_true(said.call().has("Toma %d s" % ceili(body.crafter.recipe_time(twist))), "%s" % said.call())
+	assert_true(said.call().has("Toma %d s · Energía -10" % ceili(body.crafter.recipe_time(twist))), "%s" % said.call())
 	body.meters.energy = 0.0
 	assert_true(said.call().has("Toma %d s" % ceili(body.crafter.recipe_time(twist) / twist.exhausted_work_factor)), "worn out, it says so: %s" % said.call())
 	# What is built on the spot says it too: the fire is the first row of the list and the longest work there.

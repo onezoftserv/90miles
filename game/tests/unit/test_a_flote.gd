@@ -105,6 +105,21 @@ func test_solo_without_the_wood_nothing_is_offered() -> void:
 	assert_false(crossing.refloat_by(1), "the host refuses it too")
 
 
+func test_a_crew_without_the_wood_reads_how_much_floats_it() -> void:
+	# Of a mate's bag this screen knows nothing: it says what it takes, never what is missing.
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 120.0)
+	assert_eq(crossing.peers().size(), 2)
+	for peer: int in crossing.peers():
+		for slot: InventorySlot in crossing.body_of(peer).inventory.slots:
+			slot.clear()
+	CrossingRig.run(crossing, 1.0)
+	var hud := crossing.get_node("Hud") as CrossingHud
+	hud._refresh()
+	crossing.integrity.hit(crossing.integrity.value)
+	hud._refresh()
+	assert_string_contains(hud.current_line("es"), "Con 2 maderas se reflota")
+
+
 func test_solo_driftwood_fished_from_the_sea_counts() -> void:
 	# A driftwood piece (flotsam index 1) drifting down the rider's lane at 3 s.
 	var tuning := CrossingTuning.standard()
@@ -161,9 +176,12 @@ func test_solo_the_line_says_how_and_then_that_it_floats() -> void:
 	var crossing := _broken()
 	var hud := crossing.get_node("Hud") as CrossingHud
 	hud._refresh()
+	# Changed 2026-12-23 (a-bordo-no): alone without the wood it told them of a way out they did not have.
+	assert_eq(hud.current_line("es"), "¡Se desbarató la balsa! Te falta madera pa' reflotarla (2). ¡A nadar!")
+	assert_eq(hud.current_line("en"), "The raft came apart! Too little driftwood to refloat her (2 short). Swim!")
+	crossing.body_of(1).inventory.add(&"driftwood", 2)
 	assert_eq(hud.current_line("es"), "¡Se desbarató la balsa! Con 2 maderas se reflota, una vez na' más.")
 	assert_eq(hud.current_line("en"), "The raft came apart! 2 pieces of driftwood float her again, just once.")
-	crossing.body_of(1).inventory.add(&"driftwood", 2)
 	_lash(crossing)
 	hud._refresh()
 	assert_eq(hud.current_line("es"), "¡Flota otra vez! Súbete, que no aguanta mucho.")

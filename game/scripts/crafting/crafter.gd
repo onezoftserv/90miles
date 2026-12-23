@@ -169,11 +169,35 @@ func mend_factor() -> float:
 	return own_factor(mend) if mend != null else 1.0
 
 
-## la-primera-pagina: the seconds the craft takes this player as they are now: `recipe_time`, slower with no
-## energy left. What a list says before the work begins, and what the ring counts.
+## la-primera-pagina: the seconds the craft takes this player as they are now: `recipe_time`, slower from where
+## their energy runs out (lo-que-cuesta). What a list says before the work begins, and what the ring counts.
 func seconds_now(recipe: RecipeData) -> float:
-	var speed: float = _speed(recipe)
-	return recipe_time(recipe) / speed if speed > 0.0 else recipe_time(recipe)
+	var held: Vector2 = _held_seconds(recipe, recipe_time(recipe))
+	return held.x + held.y
+
+
+## lo-que-cuesta: what `share` of `recipe` takes from this body, on top of what the day itself takes: its energy
+## in x and its thirst in y. Work is charged by the second at this player's own pace, and what is made on the
+## ground in one go, unless a fast tool does it. Nobody pays energy they do not have: a body with less than the
+## job asks pays what it has, and the slower work that is left takes only thirst.
+func price_of(recipe: RecipeData, share: float = 1.0) -> Vector2:
+	if recipe == null:
+		return Vector2.ZERO
+	if recipe.has_work_cost():
+		var held: Vector2 = _held_seconds(recipe, recipe_time(recipe) * share)
+		return Vector2(recipe.work_energy_per_s * held.x, recipe.work_thirst_per_s * (held.x + held.y))
+	return Vector2(minf(recipe.ground_energy, body.meters.energy) if _fast_slot(recipe) < 0 else 0.0, 0.0)
+
+
+# lo-que-cuesta: how long this body holds `work_s` seconds' worth of `recipe` with the energy it has: x with
+# strength, y with none left, at the slow-work pace (`_pay_for_work`'s own rule).
+func _held_seconds(recipe: RecipeData, work_s: float) -> Vector2:
+	if recipe.work_energy_per_s <= 0.0 or recipe.exhausted_work_factor <= 0.0:
+		return Vector2(work_s, 0.0)
+	var strong_s: float = 0.0
+	if body.meters.energy > SurvivalMeters.EMPTY_EPSILON:
+		strong_s = minf(work_s, body.meters.energy / recipe.work_energy_per_s)
+	return Vector2(strong_s, (work_s - strong_s) / recipe.exhausted_work_factor)
 
 
 # empapao: wet hands light a fire slower (SoakTuning.wet_hands_factor, on the recipes it names).
@@ -182,6 +206,11 @@ func _wet_hands(recipe: RecipeData, seconds: float) -> float:
 	if body == null or body.meters == null or body.meters.soak == null:
 		return seconds
 	return body.meters.soak.lighting_time(recipe.id, seconds, body.meters.has_status(DataEnums.Status.SOAKED))
+
+
+## lo-que-cuesta: whether wet hands make `recipe` take longer now, so the time can say why.
+func wet_hands(recipe: RecipeData) -> bool:
+	return recipe != null and _wet_hands(recipe, 1.0) > 1.0
 
 
 # The recipe's speed-up for this player's background skill, 1 without one.

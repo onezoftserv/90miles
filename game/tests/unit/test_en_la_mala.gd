@@ -82,7 +82,7 @@ func test_solo_the_animo_row_keeps_its_name_and_the_notice_says_the_mark() -> vo
 	await wait_process_frames(3)
 	assert_eq(hud.meters.animo_veil().mark_text(), "Bajón", "the tier's word")
 	assert_eq(row.label.text, "Ánimo", "the row still says what it is")
-	assert_eq(hud.notice.shown_text(), "Ánimo: Bajón", "the notice row says the new mark")
+	assert_eq(hud.notice.shown_text(), "Ánimo: Bajón. Enciende candela o busca compañía.", "the notice row says the new mark, and what lifts it")
 	assert_eq(hud.notice.shown_priority(), P.NEWS, "as news")
 	hud.notice.clear()
 	me.meters.morale = 100.0

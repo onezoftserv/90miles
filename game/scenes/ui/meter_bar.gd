@@ -41,6 +41,8 @@ const SHAKE_STEP_S: float = 1.0 / 30.0
 ## The bar's fill area, inside the box's 1 px outline.
 const FILL_SIZE: Vector2 = Vector2(48.0, 5.0)
 
+## A row's height.
+const ROW_PX: float = 10.0
 ## A value of this many digits leaves no room for the trend mark.
 const TREND_MAX_DIGITS: int = 3
 

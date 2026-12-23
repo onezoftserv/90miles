@@ -1,0 +1,49 @@
+## MODIFIED Requirements
+
+### Requirement: What a night's sleep pays is said
+The hint to lie down SHALL say how much energy doing it now gives, and how much Salud to whoever is hurt, as every price is written and in whole points rounded down: what is missing, or what the hours left of the night (or of the siesta) have time for, or with no roof overhead what the last fire in reach has left to burn, or the Sed, which gets a sleeper up when it is gone and which a siesta takes faster; and nothing when there is none to gain. The Salud counts no further than the stomach pays for, less what a wound or a poison has yet to take. Where nobody else is near it SHALL also say the Ánimo that the hours with no fire will take ("Ánimo -25 a oscuras"): under a roof with none, the whole night left; with one that dies before dawn, the hours after it. A client does not know a fire's seconds, only that it burns low, and then counts its whole last minute (`fire_low_s`, 60). The wait for the dark promises no number, since nobody knows when the sky will clear. Over closed eyes the energy bar shows it filling (ui-shell "Eyes closed"); once the energy of a sleeper or a siesta has nothing left to gain one line says so, and that the Salud still rises when it does. A hurt sleeper too hungry for the rest to heal reads that, and one with an empty stomach that hunger is eating their Salud and to get up and eat; one asleep, or waiting, inside a cloud of mosquitoes or sand flies reads that the insects are feasting on them, and to light a fire or lie down elsewhere. In co-op these lines follow the party's count, in two rows where one is too narrow, and are read the same with an eye open while a friend is still up. In a bed that cares for its sleeper none is said. The line does not send them off: health and the night go on. Dawn says how many hours were slept when it was less than a whole night's sleep, or that it was hardly any when it was less than one. Hours in that line are the game's (30 s each) and round down; each peer SHALL know its own player's: the host tells it when the player lies down, gets up or joins, and the clock adds the rest. With exactly one player, offline, all of this is the same.
+
+#### Scenario: Solo, what lying down gives
+- **GIVEN** one offline player with energy 40 by a lit fire at nightfall
+- **WHEN** they stand there
+- **THEN** the hint reads "[R] Acostarte a dormir (Energía +60)"; with one hour of night left it reads "(Energía +21)", with 70 health "(Energía +60, Salud +30)", and with energy 100 only "[R] Acostarte a dormir"
+
+#### Scenario: Solo, a dying fire
+- **GIVEN** one offline player with energy 0 at midnight, with no roof and a fire that has 30 s left
+- **WHEN** they read the hint and lie down
+- **THEN** it reads "[R] Acostarte a dormir (Energía +21)", and they wake with 21 as the fire goes out
+
+#### Scenario: Solo, thirsty at nightfall
+- **GIVEN** one offline player with 5 energy and 4 Sed by a fire that lasts the night
+- **WHEN** they read the hint and lie down
+- **THEN** it names the energy of the time that Sed lasts, and they get up with it
+
+#### Scenario: Solo, nothing left to gain
+- **GIVEN** one offline player asleep by a fire
+- **WHEN** their energy reaches 100
+- **THEN** the screen says "Pilas cargadas: energía completa" and they sleep on; with Salud still coming back it says "Pilas cargadas. La Salud sigue subiendo"
+
+#### Scenario: Solo, asleep and hungry
+- **GIVEN** one offline player asleep with 60 health and hunger 20
+- **WHEN** they read the screen
+- **THEN** the Salud bar stands still and the line says "Con esta hambre la Salud no sube"; at hunger 0 it falls and says "El hambre te 'tá comiendo la Salud: levántate y come"
+
+#### Scenario: Solo, a bed in the dark
+- **GIVEN** one offline player with energy 40 under the hut's roof at nightfall with no fire
+- **WHEN** they stand there
+- **THEN** the hint reads "[R] Acostarte a dormir (Energía +60, Ánimo -25 a oscuras)"; with a fire near that lasts until dawn it names no Ánimo
+
+#### Scenario: Solo, asleep among mosquitoes
+- **GIVEN** one offline player lying in the shade at dusk to wait for the dark, with the raft built, inside a cloud of mosquitoes and with no fire
+- **WHEN** they read the screen
+- **THEN** the energy's arrow points the way the number goes, and a line says that the insects are feasting on them
+
+#### Scenario: Short of a full night
+- **GIVEN** one offline player who has slept 70 s of the night
+- **WHEN** dawn begins
+- **THEN** they read "Amaneció. Dormiste 2 h: algo es algo."
+
+#### Scenario: A client's own count
+- **GIVEN** a host and one client asleep by a fire
+- **WHEN** the client's player gets up
+- **THEN** the client knows the same seconds slept as the host counted

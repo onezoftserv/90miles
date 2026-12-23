@@ -612,6 +612,6 @@ func test_a_recipe_named_for_the_work_says_what_comes_out() -> void:
 	var list := hud.craft_list
 	_tap(KEY_DOWN)
 	_tap(KEY_DOWN)
-	assert_eq(list.detail_texts(), PackedStringArray(["0/2 Hierba seca", "Sale: 1 Soga", "Toma 20 s"]))
+	assert_eq(list.detail_texts(), PackedStringArray(["0/2 Hierba seca", "Sale: 1 Soga", "Toma 20 s · Energía -10"]))
 	_tap(KEY_UP)
 	assert_eq(list.detail_texts(), PackedStringArray(["0/4 Madera de la costa", "0/1 Lona", "Toma 20 s"]), "the rain catcher's name already says what it is")

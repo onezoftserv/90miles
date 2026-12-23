@@ -9,6 +9,8 @@ id = &"company"
 morale_per_s = 0.03333333333333333
 radius_tiles = 5.0
 keeps_company = true
+why_es = "compañía"
+why_en = "company"
 
 [sub_resource type="Resource" id="Aura_fire"]
 script = ExtResource("2_aura")
@@ -16,6 +18,8 @@ id = &"fire"
 morale_per_s = 0.06666666666666667
 radius_tiles = 5.0
 keeps_company = true
+why_es = "candela"
+why_en = "fire"
 
 [sub_resource type="Resource" id="Aura_virgen"]
 script = ExtResource("2_aura")
@@ -23,6 +27,8 @@ id = &"virgen"
 morale_per_s = 0.1
 radius_tiles = 4.0
 keeps_company = true
+why_es = "la Virgen"
+why_en = "the Virgin"
 
 [sub_resource type="Resource" id="Aura_balsa_rota"]
 script = ExtResource("2_aura")
@@ -30,6 +36,8 @@ id = &"balsa_rota"
 morale_per_s = -0.1
 radius_tiles = 4.0
 keeps_company = false
+why_es = "balsa rota"
+why_en = "broken raft"
 
 [sub_resource type="Resource" id="Aura_cruz"]
 script = ExtResource("2_aura")
@@ -37,6 +45,8 @@ id = &"cruz"
 morale_per_s = 0.03333333333333333
 radius_tiles = 3.0
 keeps_company = true
+why_es = "la cruz"
+why_en = "the cross"
 
 [sub_resource type="Resource" id="Aura_miedo"]
 script = ExtResource("2_aura")
@@ -44,6 +54,8 @@ id = &"miedo"
 morale_per_s = -0.1
 radius_tiles = 5.0
 keeps_company = false
+why_es = "miedo"
+why_en = "fear"
 
 [sub_resource type="Resource" id="Aura_pomo_vacio"]
 script = ExtResource("2_aura")
@@ -51,6 +63,8 @@ id = &"pomo_vacio"
 morale_per_s = -0.1
 radius_tiles = 6.0
 keeps_company = false
+why_es = "Papo sin trago"
+why_en = "Papo out of rum"
 
 [sub_resource type="Resource" id="Aura_candela_de_noche"]
 script = ExtResource("2_aura")
@@ -58,6 +72,8 @@ id = &"candela_de_noche"
 morale_per_s = -0.1
 radius_tiles = 6.0
 keeps_company = false
+why_es = "El Chino"
+why_en = "El Chino"
 
 [resource]
 script = ExtResource("1_table")

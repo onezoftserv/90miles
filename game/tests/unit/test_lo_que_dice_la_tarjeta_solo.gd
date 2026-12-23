@@ -176,8 +176,9 @@ func test_solo_a_poison_kept_with_the_run_can_still_be_cured_after() -> void:
 func test_solo_the_pills_and_the_mushroom_promise_only_a_maybe() -> void:
 	await _land()
 	_fill(40.0)
-	assert_eq(_line(&"pastillas_vencidas"), "A veces Salud +30 · A veces veneno")
-	assert_eq(_line(&"pastillas_vencidas", 0, "en"), "Sometimes Health +30 · Sometimes poison")
+	# Changed 2026-12-23 (lo-que-cuesta): with what the poison takes; the card also says how often.
+	assert_eq(_line(&"pastillas_vencidas"), "A veces Salud +30 · A veces veneno (Salud -20 en 30 s)")
+	assert_eq(_line(&"pastillas_vencidas", 0, "en"), "Sometimes Health +30 · Sometimes poison (Health -20 over 30 s)")
 	var eat: int = _eating(&"hongo_playa")
 	assert_eq(_line(&"hongo_playa", eat), "A veces visiones · A veces Hambre +10 y Energía +10")
 	assert_eq(_line(&"hongo_playa", eat, "en"), "Sometimes visions · Sometimes Hunger +10 and Energy +10")
@@ -185,7 +186,7 @@ func test_solo_the_pills_and_the_mushroom_promise_only_a_maybe() -> void:
 	body.inventory.add(&"hongo_playa", 1)
 	body.inventory.add(&"pastillas_vencidas", 2)
 	for id: StringName in [&"hongo_playa", &"pastillas_vencidas"]:
-		assert_string_contains(_card(id).replace("\n  ", " "), _line(id, eat if id == &"hongo_playa" else 0), "%s: the card and the row" % id)
+		assert_string_contains(_card(id).replace("\n  ", " ").replace("(10 %: ", "("), _line(id, eat if id == &"hongo_playa" else 0), "%s: the card and the row" % id)
 	# And a maybe is what they are.
 	EffectApplier.roll = func() -> float: return 0.75
 	assert_true(_use(&"pastillas_vencidas"))
@@ -202,7 +203,7 @@ func test_solo_a_maybe_says_how_much_of_it_would_land() -> void:
 	_fill(40.0)
 	body.meters.health = 90.0
 	body.meters.hunger = 96.0
-	assert_eq(_line(&"pastillas_vencidas"), "A veces Salud +30 (+10 útil) · A veces veneno")
+	assert_eq(_line(&"pastillas_vencidas"), "A veces Salud +30 (+10 útil) · A veces veneno (Salud -20 en 30 s)")
 	assert_eq(_line(&"hongo_playa", _eating(&"hongo_playa")), "A veces visiones · A veces Hambre +10 (+4 útil) y Energía +10")
 
 

@@ -40,6 +40,19 @@ func bag_item(_by: Node) -> StringName:
 	return COCONUT_ID if coconuts > 0 else &""
 
 
+## lo-que-cuesta: what climbing it takes from `by`, as far as they have it; nothing for whoever knocks the coconut
+## down from the ground.
+func energy_for(by: Node) -> float:
+	if coconuts <= 0 or interactable.tool_verb_for(by) != null:
+		return 0.0
+	var energy: float = 0.0
+	for effect: EffectData in climb_effects:
+		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.ENERGY:
+			energy -= effect.amount
+	var climber := by as PlayerBody
+	return clampf(energy, 0.0, climber.meters.energy if climber != null else INF)
+
+
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or coconuts <= 0 or player.inventory.add(COCONUT_ID, 1) <= 0:

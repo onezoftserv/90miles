@@ -26,7 +26,7 @@ func _each_device(check: Callable) -> void:
 
 
 func test_the_page_with_the_keys_fits_its_card_and_names_the_one_that_hits() -> void:
-	for said: Array in [["es", "[W][A][S][D]: caminar. [Mayús]: correr.", "[Espacio]: pegar. Nadar cansa."], ["en", "[W][A][S][D]: walk. [Shift]: run.", "[Space]: hit. Swimming tires you."]]:
+	for said: Array in [["es", "[W][A][S][D]: caminar. [Mayús]: correr.", "[Espacio]: pegar. [R]: dormir. Nadar cansa."], ["en", "[W][A][S][D]: walk. [Shift]: run.", "[Space]: hit. [R]: sleep. Swimming tires you."]]:
 		Habla.set_locale(said[0])
 		var page: String = LibretaKeeper.how_to_play_text(text, said[0], InputLabels.Device.KEYBOARD)
 		assert_string_starts_with(page, said[1])

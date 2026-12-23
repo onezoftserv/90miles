@@ -158,11 +158,21 @@ static func claimed(effect: EffectData, subject: PlayerBody) -> bool:
 	var session := CoopSession.of(subject)
 	if session == null:
 		return true
+	if finds_no_room(effect, subject):
+		return false
 	var day: int = WeatherManager.sky.clock.day
 	if not session.run_record.claim(limit_key(effect, subject), effect.limit, day):
 		return false
 	subject.meters.note_gain(number_of(effect), day if effect.limit == EffectData.Limit.ONCE_PER_DAY else SurvivalMeters.FOR_THE_RUN)
 	return true
+
+
+## lo-que-cuesta: whether `effect` is a gain at once that `subject` has no room for now. Its once a day is not
+## spent on it: with the Ánimo full, the milordo's cheer waits for the next one that does some good.
+static func finds_no_room(effect: EffectData, subject: PlayerBody) -> bool:
+	if effect.kind != EffectData.Kind.METER_ADD or effect.meter == DataEnums.Meter.HUNGER or effect.amount <= 0.0 or effect.delay_s > 0.0 or effect.duration_s > 0.0:
+		return false
+	return subject.meters.room_for(effect.meter) < UseOutcome.MIN_CHANGE
 
 
 ## lo-que-dice-la-tarjeta: who `effect`, used now by `actor` on `target`, would land on: its subject, or

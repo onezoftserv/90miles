@@ -41,7 +41,7 @@ func _rows() -> Dictionary[String, PackedStringArray]:
 
 func test_each_thing_has_three_ways_in_both_languages_and_no_two_are_the_same() -> void:
 	var lists: Dictionary[String, PackedStringArray] = _rows()
-	assert_eq(lists.size(), 16)
+	assert_eq(lists.size(), 18)
 	for sight: SeaSightData in SeaSightTable.standard().sights:
 		lists["sight %s" % sight.id] = sight.line
 	for what: String in lists:

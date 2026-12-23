@@ -89,6 +89,16 @@ func can_interact(_creature: Creature) -> bool:
 	return true
 
 
+## lo-que-cuesta: the energy its own verb takes from `by`, which the prompt says before they press.
+func energy_for(_creature: Creature, _by: Node) -> float:
+	return 0.0
+
+
+## lo-que-cuesta: the line that says why its own verb would do nothing for `by` now, or &"".
+func wait_key(_creature: Creature, _by: Node) -> StringName:
+	return &""
+
+
 ## Its shoo prompt's interaction priority: 1 beats the ground's 0 (a gull over its palm); a
 ## machine that stays by a rider ranks itself lower (creature-perch-ride).
 func interact_priority() -> int:

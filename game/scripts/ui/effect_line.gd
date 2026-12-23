@@ -12,6 +12,7 @@ extends RefCounted
 ## The room of one row of the notice (HudNotice.TEXT_PX, held equal by a test).
 const MAX_PX: float = 392.0
 const SEPARATOR: String = " · "
+const SURVIVAL: SurvivalTuning = preload("res://resources/survival_tuning.tres")
 ## Comma between all but the last two cured statuses.
 const LIST_COMMA: String = ", "
 const HANDLED: Array[EffectData.Kind] = [
@@ -31,6 +32,8 @@ static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wor
 	var line: String = SEPARATOR.join(parts(action, actor, target, words, locale))
 	if HudStyle.text_px(line) > MAX_PX:
 		line = SEPARATOR.join(parts(action, actor, target, words, locale, false, true))
+	if HudStyle.text_px(line) > MAX_PX:
+		line = SEPARATOR.join(parts(action, actor, target, words, locale, false, true, false))
 	return cut(line)
 
 
@@ -40,8 +43,9 @@ static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wor
 ## `brief` (detalles-de-la-fauna: a line too long for the notice row) names one cured status, the
 ## first the taker has or else the first of all, and "y más" for the rest; and it says the harm first
 ## (el-ingles-al-dia), and what the use takes from you (lo-que-dice-la-tarjeta), so what a raw or a
-## rotten fish does to you is never the part the row cuts.
-static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale, plain: bool = false, brief: bool = false) -> PackedStringArray:
+## rotten fish does to you is never the part the row cuts. lo-que-cuesta: `how_bad` says what a harm takes
+## ("veneno (Salud -20 en 30 s)"), and the card how often it comes; a row with no room for it leaves it out.
+static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale, plain: bool = false, brief: bool = false, how_bad: bool = true) -> PackedStringArray:
 	if action == null:
 		return PackedStringArray()
 	var gains: Array[Vector2] = UseOutcome.useful_gains(action, actor, target)
@@ -49,6 +53,8 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 	var cures: Array[DataEnums.Status] = []
 	var cure_at: int = -1
 	var harms := PackedStringArray()
+	# lo-que-cuesta: the harms told, so a second way to the same one is not told again.
+	var harm_told: Dictionary[String, bool] = {}
 	var losses := PackedStringArray()
 	# la-botija: the part of each meter's gain at once, and its (amount, useful) so far.
 	var gain_at: Dictionary[int, int] = {}
@@ -146,9 +152,15 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 					if visions and effect.count > 1:
 						status = words.line(&"effect_doses", locale) % [effect.count, status]
 					var harm: String = words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status
-					var told: PackedStringArray = harms if brief else parts
-					if not told.has(harm):
-						told.append(harm)
+					if harm_told.has(harm):
+						continue
+					harm_told[harm] = true
+					if how_bad and not visions:
+						harm = _with_cost(harm, effect, _odds(action, effect.status, taker) if plain else 1.0, words, locale)
+					if brief:
+						harms.append(harm)
+					else:
+						parts.append(harm)
 	if cure_at >= 0:
 		var cured: String = _list(cures, words, locale)
 		if brief and cures.size() > 1:
@@ -159,6 +171,34 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 			losses.append(parts[cure_at])
 			parts.remove_at(cure_at)
 	return harms + losses + parts
+
+
+# lo-que-cuesta: `harm` with what `effect` takes while it lasts, and how often it comes when `odds` is under 1
+# (a card says it): "A veces veneno (Salud -20 en 30 s)", "A veces veneno (30 %: Salud -20 en 30 s)". A cut with
+# no drain of its own takes what any wound does.
+static func _with_cost(harm: String, effect: EffectData, odds: float, words: HudText, locale: String) -> String:
+	var meter: DataEnums.Meter = effect.meter
+	var takes: float = effect.amount
+	var lasts_s: float = effect.duration_s
+	if effect.status == DataEnums.Status.BLEEDING and takes == 0.0:
+		meter = DataEnums.Meter.HEALTH
+		lasts_s = lasts_s if lasts_s > 0.0 else SURVIVAL.bleeding_s
+		takes = -SURVIVAL.bleeding_health_per_s * lasts_s
+	if meter == DataEnums.Meter.NONE or takes == 0.0 or lasts_s <= 0.0:
+		return harm
+	var cost: String = words.line(&"effect_over", locale) % [_signed(meter, takes, words, locale), roundi(lasts_s)]
+	if odds < 1.0:
+		cost = "%s: %s" % [words.line(&"percent", locale) % roundi(odds * 100.0), cost]
+	return "%s (%s)" % [harm, cost]
+
+
+# How likely `action` is to give `status` to `taker`, by every way there is to it now (raw fish, and the red tide).
+static func _odds(action: ItemUseData, status: DataEnums.Status, taker: PlayerBody) -> float:
+	var spared: float = 1.0
+	for effect: EffectData in action.effects:
+		if effect != null and effect.kind == EffectData.Kind.APPLY_STATUS and effect.status == status and (taker == null or ConditionCheck.all_hold(effect.conditions, taker)):
+			spared *= 1.0 - clampf(effect.chance, 0.0, 1.0)
+	return 1.0 - spared
 
 
 static func _first_borne(cures: Array[DataEnums.Status], taker: PlayerBody) -> DataEnums.Status:
@@ -197,6 +237,11 @@ static func _change(meter: DataEnums.Meter, amount: float, useful: float, words:
 	if roundi(useful) < roundi(amount):
 		part = words.line(&"effect_useful", locale) % [part, maxi(roundi(useful), 0)]
 	return part
+
+
+## lo-que-cuesta: what something does to a meter, as every use says it: "Energía -10".
+static func change(meter: DataEnums.Meter, amount: float, words: HudText, locale: String = Habla.locale) -> String:
+	return _signed(meter, amount, words, locale)
 
 
 static func _signed(meter: DataEnums.Meter, amount: float, words: HudText, locale: String) -> String:

@@ -201,9 +201,10 @@ func test_spoilage_is_read_by_name_and_shows_only_for_an_item_that_says_it() -> 
 	assert_eq(card.tone(row), ItemCardText.Tone.WARN)
 	var slot := KeepingSlot.new()
 	slot.count = 1
-	slot.test_left_s = 90.0
+	# Changed 2026-12-23 (lo-que-cuesta): it counted to when it rots; fresh ends sooner, when it feeds half.
+	slot.test_left_s = 150.0
 	card = ItemCardText.build(item, slot, body, named, words, "es")
-	assert_gt(Array(card.lines).find("Fresco: quedan 90 s de 4 min"), 0, card.text())
+	assert_gt(Array(card.lines).find("Fresco: %d s más, después alimenta la mitad" % roundi(150.0 - Spoilage.tuning().pasado_below * 240.0)), 0, card.text())
 	item.test_keeps_s = 0.0
 	assert_false(ItemCardText.build(item, slot, body, named, words, "es").text().contains("perder"), "an item that never spoils")
 	var plain := ItemData.new()
