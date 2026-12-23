@@ -2,6 +2,7 @@
 caught before the second one is merged, and nothing in the caller's checkout moves."""
 import contextlib
 import io
+import json
 import os
 import pathlib
 import re
@@ -47,6 +48,33 @@ class TheChecks(unittest.TestCase):
         job = re.search(r"^  godot:\n(.*?)^  \w+:\n", workflow, re.MULTILINE | re.DOTALL)
         assert job is not None
         self.assertEqual(sorted(re.findall(r"python3 -I (.+)", job[1].replace("'", ""))), sorted(merge_check.TOOL_TESTS))
+
+    def test_it_wants_every_job_of_ci_green(self) -> None:
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8").split("\njobs:\n")[1]
+        shards = re.findall(r"\d+", re.search(r"^        shard: (.+)$", workflow, re.MULTILINE)[1])
+        names: list[str] = []
+        for name in re.findall(r"^    name: (.+)$", workflow, re.MULTILINE):
+            each = [name.replace("${{ matrix.shard }}", shard).replace("${{ strategy.job-total }}", str(len(shards))) for shard in shards]
+            names += each if "matrix.shard" in name else [name]
+        self.assertEqual(len(re.findall(r"^  \w+:$", workflow, re.MULTILINE)), len(names) - len(shards) + 1, "every job has a name")
+        self.assertEqual(names, merge_check.JOBS)
+
+    def test_a_check_that_has_not_passed_or_is_not_there_is_not_green(self) -> None:
+        def check(number: int, name: str, conclusion: str | None = "success", status: str = "completed") -> dict:
+            return {"id": number, "name": name, "status": status, "conclusion": conclusion}
+
+        jobs = ["Import", "Unit tests"]
+        good = [check(1, "Import"), check(2, "Unit tests"), check(3, "A reviewer's bot", "skipped")]
+        self.assertEqual(merge_check.not_green(good, jobs), [])
+        self.assertEqual(merge_check.not_green(good[:1], jobs), ["Unit tests: not started"])
+        self.assertEqual(merge_check.not_green([], jobs), ["Import: not started", "Unit tests: not started"])
+        self.assertEqual(merge_check.not_green([*good, check(4, "Android", None, "queued")], jobs), ["Android: queued"])
+        self.assertEqual(merge_check.not_green([*good, check(4, "Android", "failure")], jobs), ["Android: failure"])
+        for bad in ("skipped", "cancelled", "failure", "timed_out"):
+            self.assertEqual(merge_check.not_green([good[0], check(2, "Unit tests", bad)], jobs), [f"Unit tests: {bad}"])
+        # Run again: the newer one counts, whichever comes first in the list.
+        self.assertEqual(merge_check.not_green([check(9, "Import"), check(2, "Unit tests"), check(1, "Import", "failure")], jobs), [])
+        self.assertEqual(merge_check.not_green([check(9, "Import", None, "in_progress"), *good], jobs), ["Import: in_progress"])
 
     def test_the_slow_tool_tests_run_when_either_side_changed_their_folder(self) -> None:
         art, audio, *quick = merge_check.TOOL_TESTS
@@ -122,6 +150,43 @@ class InARepository(unittest.TestCase):
         self.assertEqual(sum(int(count) for count in re.findall(r"(\d+) unit test scripts: passed", out)), 3, out)
         self.assertIn("res://tests/smoke.gd", self.calls.read_text())
         self.assertEqual(self.calls.read_text().count("--import"), 2)
+
+    def _pull(self, on_change: dict[str, str], jobs: list[str]) -> tuple[int, str]:
+        """merge_check on a pull request, main one commit further, with these jobs green on GitHub."""
+        self._commit({"game/rule.gd": "10"})
+        main = self._git("rev-parse", "HEAD").strip()
+        self._git("switch", "-q", "change")
+        self._commit(on_change)
+        head = self._git("rev-parse", "HEAD").strip()
+        runs = {"check_runs": [{"id": n, "name": job, "status": "completed", "conclusion": "success"} for n, job in enumerate(jobs)]}
+        gh = self.calls.parent / "gh"
+        gh.write_text(f"#!{sys.executable} -I\nimport sys\nprint({json.dumps(runs)!r} if {head!r} in sys.argv[2] and 'repos/o/r/' in sys.argv[2] else sys.exit(1))\n", encoding="utf-8")
+        gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
+        self._git("remote", "add", "origin", "https://github.com/o/r.git")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out), mock.patch.object(merge_check, "fetch", return_value=(head, main)), \
+                mock.patch.dict(os.environ, PATH=f"{gh.parent}{os.pathsep}{os.environ['PATH']}"):
+            code = merge_check.main(["7", "--godot", str(self.godot)])
+        return code, out.getvalue()
+
+    def test_a_pull_request_with_every_job_green_can_be_merged(self) -> None:
+        code, out = self._pull({"game/items/coco.tres": "un coco"}, merge_check.JOBS)
+        self.assertEqual(code, 0, out)
+        self.assertIn("Merge it now", out)
+
+    def test_a_pull_request_with_a_job_missing_waits(self) -> None:
+        code, out = self._pull({"game/items/coco.tres": "un coco"}, merge_check.JOBS[:-1])
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"{merge_check.JOBS[-1]}: not started", out)
+        self.assertNotIn("Merge it now", out)
+
+    def test_documents_alone_need_only_the_first_job(self) -> None:
+        self.assertEqual(self._pull({"docs/plan.md": "a new plan"}, merge_check.JOBS[:1])[0], 0)
+
+    def test_documents_alone_wait_for_it_too(self) -> None:
+        code, out = self._pull({"docs/plan.md": "a new plan"}, [])
+        self.assertEqual(code, 1, out)
+        self.assertIn(f"{merge_check.JOBS[0]}: not started", out)
 
     def test_a_new_rule_on_main_meets_the_changes_content(self) -> None:
         code, out = self._check({"game/rule.gd": "10", "game/tests/unit/test_card.gd": ""}, {"game/items/coco.tres": "un coco americano"})

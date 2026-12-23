@@ -26,6 +26,37 @@ class Documents(unittest.TestCase):
         self.assertTrue(changed.needs_full_run([]))
 
 
+class InTheWorkflow(unittest.TestCase):
+    """ci.yml: who asks, and what the answer skips."""
+
+    def setUp(self) -> None:
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8").split("\njobs:\n")[1]
+        parts = re.split(r"^  (\w+):\n", workflow, flags=re.MULTILINE)
+        self.jobs = dict(zip(parts[1::2], parts[2::2]))
+
+    def test_no_job_waits_for_another(self) -> None:
+        self.assertEqual(sorted(self.jobs), ["coop", "godot", "gut"])
+        for name, job in self.jobs.items():
+            self.assertNotRegex(job, r"(?m)^    (needs|if):", name)
+
+    def test_the_first_job_skips_nothing(self) -> None:
+        self.assertNotIn("changed.py", self.jobs["godot"])
+        self.assertNotIn("if:", self.jobs["godot"])
+
+    def test_the_long_jobs_ask_first_and_skip_only_for_documents(self) -> None:
+        for name in ("gut", "coop"):
+            checkout, ask, *rest = re.split(r"^      - ", self.jobs[name].split("    steps:\n")[1], flags=re.MULTILINE)[1:]
+            self.assertIn("fetch-depth: 2", checkout, name)
+            self.assertIn("id: changed", ask, name)
+            self.assertIn('python3 -I tools/ci/changed.py --base "$BASE" >> "$GITHUB_OUTPUT"', ask, name)
+            self.assertIn("BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}", ask, name)
+            self.assertNotIn("if:", checkout + ask, name)
+            self.assertGreaterEqual(len(rest), 4, name)
+            for step in rest:
+                self.assertRegex(step, r"(?m)^        if: \$\{\{ (failure\(\) && )?steps\.changed\.outputs\.full != 'false' \}\}$", name)
+            self.assertEqual(len([step for step in rest if "failure()" in step]), 1 if name == "coop" else 0, "only the logs wait for a failure")
+
+
 class InARepository(unittest.TestCase):
     """main() on a scratch repository: a commit on main, then one change on top."""
 
