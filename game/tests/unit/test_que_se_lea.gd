@@ -191,6 +191,34 @@ func test_solo_a_line_under_the_speaker_goes_below_the_prompt() -> void:
 	assert_lt(_drawn(said[1]).position.y, row.end.y + 8.0, "and right below it")
 
 
+# lo-que-hace-el-de-al-lado: a hold ring as it is over a friend `beside` the lone player, on their line.
+func _line_beside_a_ring(beside: Vector2) -> Array[Rect2]:
+	hud.marks.set_process(false)
+	var bubble: SpeechBubble = await _say_at(Vector2(320.0, 200.0))
+	bubble.refresh()
+	var usual: Rect2 = _drawn(bubble)
+	var ring := Rect2(Vector2(roundf(usual.get_center().x), usual.end.y - 14.0) + beside, BodyMarks.RING_SIZE)
+	hud.marks._ring_rects.append(ring)
+	hud.marks._ring_fills.append(0.5)
+	bubble.refresh()
+	return [usual, ring, _drawn(bubble)]
+
+
+func test_solo_what_a_friend_beside_is_doing_is_not_drawn_on_the_words() -> void:
+	await wait_process_frames(2)
+	var seen: Array[Rect2] = await _line_beside_a_ring(Vector2(10.0, 0.0))
+	assert_true(seen[0].intersects(seen[1]), "in its usual place the ring would be on the words")
+	assert_false(seen[2].intersects(seen[1]), "%s is clear of %s" % [seen[2], seen[1]])
+	assert_between(seen[0].end.y - seen[2].end.y, 1.0, SpeechBubble.MARK_LIFT_PX, "and still over its speaker")
+
+
+func test_solo_a_mark_farther_up_the_picture_does_not_take_the_line_from_its_speaker() -> void:
+	await wait_process_frames(2)
+	var seen: Array[Rect2] = await _line_beside_a_ring(Vector2(10.0, -16.0))
+	assert_true(seen[0].intersects(seen[1]))
+	assert_eq(seen[2], seen[0])
+
+
 func test_solo_with_no_room_on_either_side_the_newer_line_stays_over_the_older() -> void:
 	await wait_process_frames(2)
 	var card := Panel.new()

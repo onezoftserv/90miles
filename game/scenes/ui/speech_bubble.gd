@@ -37,6 +37,9 @@ const GROUP: StringName = &"speech_bubbles"
 const CLEAR_GAP_PX: float = 2.0
 ## que-se-lea: the tail's room from the plate's side, when the plate has moved off a window.
 const TAIL_ROOM_PX: float = 6.0
+## lo-que-hace-el-de-al-lado: the most the plate goes up for the mark over somebody beside its speaker: a hold
+## ring over a name tag, and the gaps between them.
+const MARK_LIFT_PX: float = 28.0
 ## que-se-lea: under its speaker's feet the tail's tip is this far down (the speaker's own pixels), clear of
 ## the raft they stand on.
 const UNDER_PX: float = 14.0
@@ -378,17 +381,31 @@ func _place() -> void:
 			bottom = minf(bottom, _from_hud(player, marks.to_hud, marks.marker_rect(player).position.y - STACK_GAP_PX))
 	for node: Node in get_tree().get_nodes_in_group(InteractPrompt.GROUP):
 		var prompt := node as InteractPrompt
-		if prompt != null and prompt.visible and (prompt.over_player() == player or _prompt_in_the_way(player, prompt, bottom)):
+		if prompt != null and prompt.visible and (prompt.over_player() == player or _in_the_way(player, prompt.to_hud, prompt.prompt_rect(), bottom)):
 			bottom = minf(bottom, _from_hud(player, prompt.to_hud, prompt.prompt_rect().position.y - STACK_GAP_PX - PLATE_PAD.y))
+	for node: Node in get_tree().get_nodes_in_group(BodyMarks.GROUP):
+		if node is BodyMarks:
+			bottom = _over_marks(player, node as BodyMarks, bottom)
 	position = Vector2(0.0, bottom - TAIL_ROWS - (label.position.y + label.size.y) + pop_px())
 
 
-# Whether `prompt`, shown over something else, lies where the bubble would be drawn with its bottom
-# at `bottom` (the player's own pixels): the bubble then goes above it instead of under it.
-func _prompt_in_the_way(player: PlayerBody, prompt: InteractPrompt, bottom: float) -> bool:
-	var rect: Rect2 = prompt.prompt_rect()
+# lo-que-hace-el-de-al-lado: the bubble's bottom, clear of the marks over whoever stands beside the speaker (a
+# friend's hold ring was drawn on the words). One mark's height and no more: over somebody standing farther
+# up the picture it would leave its own speaker.
+func _over_marks(player: PlayerBody, marks: BodyMarks, bottom: float) -> float:
+	var clear: float = bottom
+	for rect: Rect2 in marks.marker_rects():
+		var above: float = _from_hud(player, marks.to_hud, rect.position.y - STACK_GAP_PX - PLATE_PAD.y)
+		if bottom - above <= MARK_LIFT_PX and _in_the_way(player, marks.to_hud, rect, bottom):
+			clear = minf(clear, above)
+	return clear
+
+
+# Whether `rect`, a piece of the HUD over something else, lies where the bubble would be drawn with its
+# bottom at `bottom` (the player's own pixels): the bubble then goes above it instead of under it.
+func _in_the_way(player: PlayerBody, to_hud: Callable, rect: Rect2, bottom: float) -> bool:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
-	var centre: Vector2 = prompt.to_hud.call(canvas * Vector2(0.0, bottom))
+	var centre: Vector2 = to_hud.call(canvas * Vector2(0.0, bottom))
 	var mine := Rect2(centre.x - label.size.x / 2.0 - PLATE_PAD.x, centre.y - label.size.y - PLATE_PAD.y, label.size.x + PLATE_PAD.x * 2.0, label.size.y + PLATE_PAD.y * 2.0)
 	return mine.intersects(rect)
 
