@@ -262,6 +262,20 @@ static func landing_line(layout: IslandLayoutData, locale: String, catalog: Cont
 	return family.landing_line(locale) if family != null else ""
 
 
+## con-otros-ojos: the name the landing line of `layout`'s island goes by where its other ways are written
+## (OtrosOjos): its island and variant, its island, or its shape family.
+static func landing_key(layout: IslandLayoutData, catalog: ContentCatalog = null) -> StringName:
+	var source: StringName = IslandSource.source_id(layout)
+	if not variant_id(layout).is_empty():
+		return StringName("llegada_%s_%s" % [source, variant_id(layout)])
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var chain := content.get_entry(&"chains", source) as ChainData if content != null else null
+	var family: IslandShapeRow = IslandShapes.family_of(layout)
+	if family != null and (chain == null or chain.landing_line("es").is_empty()):
+		return StringName("llegada_%s" % family.id)
+	return StringName("llegada_%s" % source)
+
+
 ## cada-cayo-su-nombre: the POI the landing line of `layout`'s island points at: its shape family's when
 ## the line is the family's and names one, else the island's signature POI.
 static func landing_poi(layout: IslandLayoutData, catalog: ContentCatalog = null) -> StringName:

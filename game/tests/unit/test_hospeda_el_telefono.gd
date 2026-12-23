@@ -137,7 +137,7 @@ func test_no_line_of_a_host_on_a_phone_names_a_computer() -> void:
 func test_alone_on_a_phone_the_lobby_follows_the_wifi() -> void:
 	var frame := _frame()
 	(frame.shell.screen as TitleScreen).host_requested.emit()
-	await get_tree().process_frame
+	await FingerChecks.loaded(frame)
 	var lobby := frame.shell.screen as LobbyScreen
 	assert_not_null(lobby)
 	assert_eq(lobby.rows().size(), 1, "one player, who may start alone")
@@ -178,7 +178,7 @@ func test_the_check_on_an_emulated_phone_finds_its_buttons() -> void:
 		await get_tree().process_frame
 	assert_true((title.get_node(^"%Menu/Host") as Control).get_global_rect().has_point(CHECKS_HOST))
 	title.host_requested.emit()
-	await get_tree().process_frame
+	await FingerChecks.loaded(frame)
 	var lobby := frame.shell.screen as LobbyScreen
 	# CI's emulated phone is on two networks at once, and one is what is on most phones.
 	for count: int in [1, 2]:

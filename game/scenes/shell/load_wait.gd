@@ -5,6 +5,11 @@ extends CanvasLayer
 ## con-nombre-y-apellido: the voyage's raft rides over the line, a pixel up and down as the dots come and go, with
 ## its own bit of sea.
 
+## The line is up; what it waited for is there; the picture is the game's again.
+signal covered
+signal made
+signal cleared
+
 ## Spanish, English. One a wait, in turn.
 const LINES: Array[Array] = [
 	["Un momentico, que la isla se está peinando", "One sec, the island is fixing its hair"],
@@ -24,10 +29,10 @@ const RAFT_SCALE: float = 2.0
 ## Where the raft's keel stands: this far over the middle of the screen.
 const SEA_PX: float = 22.0
 
+var shade := ColorRect.new()
 var _up: bool = false
 var _turn: int = 0
 var _dots_s: float = 0.0
-var _shade := ColorRect.new()
 var _line := Label.new()
 var _raft := WaitRaft.new()
 
@@ -65,9 +70,11 @@ func _init() -> void:
 	layer = ON_TOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
-	_shade.color = RenderingServer.get_default_clear_color()
-	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_shade)
+	shade.color = RenderingServer.get_default_clear_color()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	# What is pressed under it is stopped in _input; while it clears, the picture is the game's again.
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(shade)
 	_line.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -77,11 +84,11 @@ func _init() -> void:
 	_line.add_theme_font_override(&"font", Letra.MENU_FONT)
 	_line.add_theme_font_size_override(&"font_size", Letra.LARGE_FONT_PX)
 	_line.add_theme_color_override(&"font_color", HudStyle.CREAM)
-	_shade.add_child(_line)
+	shade.add_child(_line)
 	_raft.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_raft.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_raft.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_shade.add_child(_raft)
+	shade.add_child(_raft)
 	_turn = randi() % LINES.size()
 
 
@@ -109,21 +116,24 @@ func cover(busy: Callable) -> void:
 	_turn += 1
 	_line.text = said[1 if Habla.english() else 0] + DOTS
 	_dots_s = 0.0
-	_shade.modulate.a = 1.0
+	shade.modulate.a = 1.0
 	_up = true
 	visible = true
 	_process(0.0)
+	covered.emit()
 	await _pictures()
 	while busy.call():
 		await get_tree().process_frame
+	made.emit()
 	_uncover.call_deferred()
 
 
 func _uncover() -> void:
 	await _pictures()
 	_up = false
+	cleared.emit()
 	var clearing: Tween = create_tween()
-	clearing.tween_property(_shade, ^"modulate:a", 0.0, CLEAR_S)
+	clearing.tween_property(shade, ^"modulate:a", 0.0, CLEAR_S)
 	await clearing.finished
 	if not _up:
 		visible = false

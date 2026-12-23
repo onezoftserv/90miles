@@ -63,6 +63,9 @@ const PUT_AWAY_S: float = 3.0
 @export var port: int = NetPeers.DEFAULT_PORT
 ## con-los-dedos: this shell is inside a phone's frame (PhoneFrame), which fits the picture to the glass.
 var framed: bool = false
+## un-momentico: every run asked for from the title, or again from the summary, is loaded behind `load_wait`'s line: a
+## phone takes seconds over it (PhoneWait).
+var covers_loads: bool = false
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
 ## me-estan-llamando: the window while the host's phone is away, or null.
@@ -290,8 +293,8 @@ func show_title() -> void:
 	var title := _show(TITLE_SCENE, Flow.TITLE) as TitleScreen
 	# oficio-cierto: "Jugar solo" asks the oficio first and keeps it in these settings.
 	title.settings = settings
-	title.solo_requested.connect(start_solo)
-	title.host_requested.connect(start_host)
+	title.solo_requested.connect(_load.bind(start_solo))
+	title.host_requested.connect(_load.bind(start_host))
 	title.join_requested.connect(show_join)
 	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
@@ -299,7 +302,7 @@ func show_title() -> void:
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
-	title.go_on_group_requested.connect(_on_go_on_group)
+	title.go_on_group_requested.connect(_load.bind(_on_go_on_group))
 	# una-meta-a-tu-alcance: the last run's closing line, for whoever comes back another day.
 	title.show_goal(Perfil.load_from(Perfil.path_beside(settings_path)))
 	title.run_let_go.connect(func(party: bool, at: float) -> void: _may_go[(group_save() if party else run_save()).path] = at)
@@ -317,6 +320,13 @@ func show_title() -> void:
 	# A join from outside the game kept during a lobby or a run (or one from the launch line)
 	# starts now. Deferred: the title may show inside a NetManager signal.
 	_take_outside_join.call_deferred()
+
+
+# un-momentico: loads a run, in this same call unless every load is covered.
+func _load(run: Callable) -> void:
+	if covers_loads:
+		await load_wait.cover(func() -> bool: return false)
+	run.call()
 
 
 func _offer_runs() -> void:
@@ -424,7 +434,7 @@ func _on_go_on() -> void:
 # en-un-dos-por-tres: waits, behind a line, for the islands that going on with `run` builds. Not at all when they are
 # made. False when another screen came meanwhile (a join from outside the game): nobody goes on then.
 func _islands_made(run: Dictionary) -> bool:
-	if not KeptIsland.make(run):
+	if not KeptIsland.make(run) and not covers_loads:
 		return true
 	var asked: int = screen.get_instance_id()
 	var still_here := func() -> bool: return is_instance_valid(screen) and screen.get_instance_id() == asked
@@ -1512,7 +1522,7 @@ func _check_run_over(fell: PlayerBody = null) -> void:
 	if solo:
 		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
-	summary.restart_requested.connect(_restart_solo if solo else _rematch)
+	summary.restart_requested.connect(_load.bind(_restart_solo) if solo else _rematch)
 
 
 # de-una-pantalla-a-otra: where the middle of the player `body_id` is on this screen, INF once they are gone.
@@ -1550,6 +1560,9 @@ func _process(_delta: float) -> void:
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()
+	# guardar-sin-tirones: read at leisure here, not all at once as the first run ends.
+	if flow != Flow.RUN:
+		Pinta.read_one()
 	if _wait_label != null and session != null:
 		var text: String = waiting_text(session)
 		_wait_label.text = text

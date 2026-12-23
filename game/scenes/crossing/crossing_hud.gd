@@ -370,7 +370,10 @@ func current_line(locale: String = Habla.locale) -> String:
 	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
 	var fisherman: CrossingBeat = _fisherman(crossing)
 	if fisherman != null:
-		var his_line: String = EstrechoTuning.standard().fisherman_line(now - fisherman.time_s, locale)
+		var strait: EstrechoTuning = EstrechoTuning.standard()
+		var his_line: String = ""
+		if now >= fisherman.time_s and now < fisherman.time_s + strait.fisherman_line_s:
+			his_line = strait.fisherman_line(now - fisherman.time_s, locale, crossing.words.chosen(crossing.session(), "pescador", strait.fisherman_more.size() + 1))
 		if not his_line.is_empty():
 			return his_line
 	# el-sargazo: a mat on the sea ahead, until it has let go. It asks nothing at once, so it is no call.

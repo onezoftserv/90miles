@@ -1,0 +1,109 @@
+# para-la-tienda: the App Bundle Google Play asks for (docs/release/android.md). By hand (Actions > Android for
+# the store > Run workflow) it is signed with the owner's upload key, when the repository's secrets have it;
+# in a pull request that touches how it is made, with a key made here and thrown away, only to see that it can
+# still be made. Nothing is sent to Google: the file stays 30 days with the run, under "Artifacts".
+name: Android for the store
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/android-store.yml"
+      - "game/export_presets.cfg"
+      - "tools/build/build.py"
+      - "tools/build/bundle.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-store-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The same Godot as ci.yml and the same templates as build.yml (tools/build/test_build.py compares them).
+  GODOT_VERSION: "4.7.2"
+  GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
+  TEMPLATES_SHA512: "ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079"
+
+jobs:
+  bundle:
+    name: Make the bundle for Google Play
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      # The whole history: the version counts its commits.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Cache Godot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
+
+      - name: Cache the Gradle template
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot-templates
+          key: godot-templates-${{ env.GODOT_VERSION }}-android-source-${{ env.TEMPLATES_SHA512 }}
+
+      - name: Install Godot and its Gradle template
+        run: |
+          set -euo pipefail
+          from="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          bin="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          mkdir -p ~/godot ~/godot-templates
+          if [ ! -x ~/godot/"$bin" ]; then
+            curl -fsSL -o godot.zip "$from/${bin}.zip"
+            echo "${GODOT_SHA512}  godot.zip" | sha512sum -c -
+            unzip -q godot.zip -d ~/godot
+            rm godot.zip
+          fi
+          if [ ! -f ~/godot-templates/version.txt ]; then
+            curl -fsSL -o templates.tpz "$from/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+            echo "${TEMPLATES_SHA512}  templates.tpz" | sha512sum -c -
+            unzip -q -j templates.tpz templates/android_source.zip templates/version.txt -d ~/godot-templates
+            rm templates.tpz
+          fi
+          installed="$HOME/.local/share/godot/export_templates"
+          mkdir -p "$installed"
+          ln -s ~/godot-templates "$installed/$(cat ~/godot-templates/version.txt)"
+          echo "GODOT=$HOME/godot/$bin" >> "$GITHUB_ENV"
+          # The versions config.gradle of the template names.
+          unzip -p ~/godot-templates/android_source.zip config.gradle > config.gradle
+          platform="$(sed -nE 's/^ *compileSdk *: *([0-9]+),.*/\1/p' config.gradle)"
+          tools="$(sed -nE "s/^ *buildTools *: *'([0-9.]+)',.*/\1/p" config.gradle)"
+          rm config.gradle
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install platform-tools "platforms;android-$platform" "build-tools;$tools" > sdk.log || { tail -30 sdk.log; exit 1; }
+
+      - name: Build
+        env:
+          UPLOAD_KEYSTORE: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_UPLOAD_KEYSTORE || '' }}
+          UPLOAD_USER: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_UPLOAD_USER || '' }}
+          UPLOAD_PASSWORD: ${{ github.event_name == 'workflow_dispatch' && secrets.ANDROID_UPLOAD_PASSWORD || '' }}
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/upload.keystore"
+          if [ -n "$UPLOAD_KEYSTORE" ]; then
+            printf '%s' "$UPLOAD_KEYSTORE" | base64 -d > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$UPLOAD_USER" GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$UPLOAD_PASSWORD"
+            echo "Signed with the upload key: this one can go to Google Play." >> "$GITHUB_STEP_SUMMARY"
+          else
+            export GODOT_ANDROID_KEYSTORE_RELEASE_USER=trial GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=throwaway
+            "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH" -alias trial -storepass throwaway \
+              -keypass throwaway -keyalg RSA -validity 30 -dname "CN=trial"
+            echo "Signed with a key made here and thrown away: Google Play will not take this one." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          python3 -I tools/build/build.py --for android-store
+          rm -f "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          python3 -I tools/build/bundle.py build/*-android-store.aab
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: android-store
+          path: build/*-android-store.aab
+          retention-days: 30

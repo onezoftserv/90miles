@@ -7,7 +7,8 @@ extends Node2D
 ## says a line about it, unless a danger is called or they are already speaking.
 ##
 ## Every peer works the same ones out from the plan, the run's seed and the island left, so all see the
-## same thing; nothing is sent and the crossing never changes. `Sights` in crossing.tscn. Drawing only.
+## same thing; nothing is sent and the crossing never changes. The words are, on each screen, the ones its
+## player has not read of that thing, or read longest ago (lo-que-trae-el-mar). `Sights` in crossing.tscn. Drawing only.
 
 const SALT: int = 0x51647
 const FOAM: Color = Color("#d9f0f0")
@@ -124,7 +125,8 @@ func _speak(crossing: Crossing) -> void:
 			continue
 		if speaker.has_node(NodePath(CoopSession.BUBBLE_NAME)) or _in_danger(crossing):
 			continue
-		session.show_bubble(speaker, CrossingText.pick((entry["sight"] as SeaSightData).line, CoopSession.locale_of(session)), null, table.line_s)
+		var sight := entry["sight"] as SeaSightData
+		session.show_bubble(speaker, crossing.words.line(session, "sight_%s" % sight.id, sight.line, CoopSession.locale_of(session)), null, table.line_s)
 
 
 # Whether a call has the line row (asked by name, as the run HUD does).
