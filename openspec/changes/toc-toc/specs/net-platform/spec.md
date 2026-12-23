@@ -103,7 +103,7 @@ Every failed host or join SHALL carry one reason (unreachable, timed out, full, 
 #### Scenario: Nobody called back
 - **GIVEN** a friend waiting with "Toc, toc"
 - **WHEN** the wait ends and the host's game never called
-- **THEN** the line says that ten minutes went by and the message is no good now, to ask the router before the next one if the host had pasted it, and that between some houses it cannot be done
+- **THEN** the line says that ten minutes went by and the message is no good now, to ask the router before the next one if the host had pasted it and both addresses are today's, and that between some houses it cannot be done
 
 ### Requirement: Opening the router's port
 On the word of whoever hosts, or of a friend who answers with "Toc, toc", the ENet backend SHALL ask that house's router over UPnP to let in the one UDP port the game uses there, and no other, without stopping the game while it answers. The router is looked for through this computer's home network first, whatever other networks it has. It is opened for two hours and renewed while the game goes on, or for good on a router that knows no other way. An outside port that another computer has SHALL be left to it and the next ones tried. A router without a public address opens nothing. A public address the router tells SHALL be kept even when it opens nothing. The port SHALL be closed when the player says so, leaves the session or quits the game, even when the router was still answering. Solo, and players who did not ask, never speak to the router.

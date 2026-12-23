@@ -1,7 +1,7 @@
 # Proposal: toc-toc
 
 ## Why
-Two friends in different houses depend on one router letting the game in. The host's button asks it, and that covers the routers that listen to programs. For the rest there were only steps by hand, or "let a friend host". A small internet built for this change, with real router software and real copies of the game, showed how far that goes: of eight kinds of house, a friend got into two. It also showed the window saying something untrue in three of them: "open" while Windows shut the door, and "your company shares an address" to somebody with two routers at home.
+Two friends in different houses depend on one router letting the game in. The host's button asks it, and that covers the routers that listen to programs. For the rest there were only steps by hand, or "let a friend host". A small internet built for this change, with real router software and real copies of the game, showed how far that goes: of nine kinds of house, a friend got into two. It also showed the window saying something untrue in three of them: "open" while Windows shut the door, and "your company shares an address" to somebody with two routers at home.
 
 There is a way in that opens nothing in anybody's router. A router lets in the answer to whoever its own house has called. If both games call each other at once, each router takes the other's call for an answer. It needs no server and no service, only that each player tells the other where they live, and they are already sending each other an invitation.
 
