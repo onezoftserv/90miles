@@ -97,7 +97,7 @@ class Measure:
             began = time.monotonic()
             phone.start()
             screen = phone.until("TITLE", "MENU", "the title shows", 240)
-            after = phone.said(OPENS, 60)
+            after = check.last_said(phone.log, OPENS, 60.0)
             self.numbers = NUMBERS.findall(phone.log())[-1]
             tell(f"opens {time_}: {time.monotonic() - began:.0f} s by this computer's clock, the engine's {int(after or 0) / 1000:.1f} s")
             phone.width, phone.height = screen.width, screen.height

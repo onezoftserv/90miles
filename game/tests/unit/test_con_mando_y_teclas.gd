@@ -119,10 +119,15 @@ func test_a_press_of_something_real_counts_and_nothing_else_does() -> void:
 # --- one player -------------------------------------------------------------------------------------
 
 func test_a_gamepad_puts_the_buttons_away_and_is_named() -> void:
+	var arrows: String = HudText.load_default().line(&"sky_arrows_gamepad", "es")
 	await _run()
 	var hud: RunHud = frame.shell.hud
 	assert_true(TouchNames.has(InputLabels.label_for(&"interact", hud.device)))
 	assert_false(hud.strip.slot_view(0).is_visible_in_tree(), "the bag is on the glass")
+	assert_eq(HudText.load_default().line(&"sky_arrows_gamepad", "es"), "Dedo")
+	frame.controls.body().inventory.add(&"coconut")
+	await _frames(2)
+	assert_true(TouchNames.has(hud.strip.item_line.text), hud.strip.item_line.text)
 	_hear(_touch(frame.controls.stick_rest() * frame.fit.scale, true))
 	_hear(_pull(JOY_AXIS_LEFT_X, 1.0))
 	await _frames(2)
@@ -132,6 +137,8 @@ func test_a_gamepad_puts_the_buttons_away_and_is_named() -> void:
 	assert_eq(hud.device, InputLabels.Device.GAMEPAD)
 	assert_eq(InputLabels.label_for(&"interact", hud.device), HudText.load_default().joy_button(JOY_BUTTON_A, "es", InputLabels.pad()))
 	assert_true(hud.strip.slot_view(0).is_visible_in_tree(), "and the strip has its bag back")
+	assert_false(TouchNames.has(hud.strip.item_line.text), hud.strip.item_line.text)
+	assert_eq(HudText.load_default().line(&"sky_arrows_gamepad", "es"), arrows, "the stars are pointed at with its cross")
 	assert_eq(SiteArrow.frame, SiteArrow.FRAME)
 	var body: PlayerBody = frame.controls.body()
 	var from: Vector2 = body.global_position
@@ -166,6 +173,25 @@ func test_the_first_finger_brings_them_back_and_presses_nothing_unseen() -> void
 	_hear(_touch(_hand_at(), false))
 	await _frames(6)
 	assert_true(TouchNames.has(InputLabels.label_for(&"interact", frame.shell.hud.device)))
+
+
+func test_nor_does_it_in_a_window_of_the_run() -> void:
+	await _run()
+	frame.shell.hud.list_open = true
+	await _frames(3)
+	assert_eq(frame.controls.mode, TouchControls.Mode.WINDOW)
+	_hear(_button(JOY_BUTTON_DPAD_DOWN, true))
+	_hear(_button(JOY_BUTTON_DPAD_DOWN, false))
+	await _frames(2)
+	_hear(_touch(_hand_at(), true))
+	assert_false(TouchNames.away)
+	assert_false(frame.controls.button(&"hand").down)
+	_hear(_touch(_hand_at(), false))
+	await _frames(2)
+	_hear(_touch(_hand_at(), true))
+	assert_true(frame.controls.button(&"hand").down)
+	_hear(_touch(_hand_at(), false))
+	await _frames(6)
 
 
 func test_keys_are_named_as_keys_and_the_phones_back_still_opens_the_menu() -> void:
@@ -330,6 +356,18 @@ func test_a_gamepad_reads_your_data_from_the_first_press() -> void:
 	assert_eq(scroll.scroll_vertical, LicencesPage.SCROLL_STEP_PX)
 	await _press(JOY_BUTTON_DPAD_UP)
 	assert_eq(scroll.scroll_vertical, 0)
+
+
+func test_the_row_at_the_titles_foot_is_left_upwards() -> void:
+	var title := _title()
+	if title.name_prompt != null:
+		title.name_prompt.skip()
+	await _press(JOY_BUTTON_DPAD_DOWN)
+	for name_: String in ["Settings", "Controls", "Credits", "Quit"]:
+		var button := title.find_child(name_, true, false) as Button
+		button.grab_focus()
+		await _press(JOY_BUTTON_DPAD_UP)
+		assert_lt(_focused().get_global_rect().end.y, button.get_global_rect().position.y, "up from %s" % name_)
 
 
 func test_after_a_tap_on_nothing_a_gamepad_still_has_a_button_to_start_from() -> void:

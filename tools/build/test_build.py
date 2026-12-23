@@ -316,6 +316,18 @@ Input Reader State:
         self.assertIn(f"const WORTH_FILLING: float = {check_android.WORTH_FILLING}", fit)
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
 
+    def test_the_check_waits_for_what_a_slow_phone_says_late(self):
+        logs = ["", "I/godot: x\n", "I/godot: PHONE NET lo 127.0.0.1\n", "never read"]
+        self.assertEqual(check_android.last_said(lambda: logs.pop(0), check_android.NET_LINE, 5.0, 0.0), "lo 127.0.0.1")
+        self.assertEqual(logs, ["never read"], "and waits no longer than it has to")
+        both = "I/godot: PHONE NET lo 127.0.0.1\nI/godot: PHONE NET wlan0 10.0.2.16\n"
+        self.assertEqual(check_android.last_said(lambda: both, check_android.NET_LINE, 0.0), "wlan0 10.0.2.16")
+        self.assertEqual(check_android.last_said(lambda: "", check_android.NET_LINE, 0.0), "")
+        frame = (ROOT / "game/scenes/phone/phone_frame.gd").read_text(encoding="utf-8")
+        self.assertIn('print("PHONE NET %s"', frame)
+        top = "  topResumedActivity=ActivityRecord{1 u0 com.android.intentresolver/.ChooserActivity t9}"
+        self.assertTrue(check_android.last_said(lambda: top, check_android.CHOOSER, 0.0))
+
     def test_a_check_that_failed_says_what_the_phone_did_with_the_game(self):
         line = "I/godot (9): PHONE TITLE MENU · x @ 1 · 30 fps · 33.0 ms · 100% · 400 MB · (10, 20)"
         told = [f"I/ActivityTaskManager(5): Displayed {check_android.PACKAGE}/com.godot.game.GodotApp", "E/ActivityManager(5): ANR in io.nadie", "I/godot (9): [90] back"]
@@ -331,6 +343,15 @@ Input Reader State:
         self.assertEqual(check_android.own_threads(stacks), ['"v.noventamillas" sysTid=7', "    #00 pc 1  libc.so (syscall+28)",
                                                              '"GLThread 42" sysTid=9', "    #00 pc 3  libEGL.so (eglSwapBuffers+4)"])
         self.assertEqual(check_android.own_threads("denied"), ["denied"])
+
+
+    def test_the_measure_asks_the_check_only_for_what_it_has(self):
+        source = (ROOT / "tools/build/measure_android.py").read_text(encoding="utf-8")
+        phone = check_android.Phone()
+        for name in set(re.findall(r"\bphone\.(\w+)", source)) - {"phone"}:
+            self.assertTrue(hasattr(phone, name), f"check_android.Phone has no {name}")
+        for name in set(re.findall(r"\bcheck\.(\w+)", source)):
+            self.assertTrue(hasattr(check_android, name), f"check_android has no {name}")
 
 
 class Checks(unittest.TestCase):

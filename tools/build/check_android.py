@@ -321,6 +321,17 @@ def edges(phone: Phone) -> None:
     phone.until("RUN", "PLAY", "and there the edge is the phone's back", 10)
 
 
+def last_said(read: Callable[[], str], line: re.Pattern[str], seconds: float, pause: float = 1.0) -> str:
+    """The last `line` in the log that `read` gives, waiting for the first one up to `seconds`; "" for none. A slow
+    emulator draws a picture every two seconds, and what the game says after two seconds of its own comes then."""
+    end = time.monotonic() + seconds
+    while True:
+        found = line.findall(read())
+        if found or time.monotonic() >= end:
+            return found[-1] if found else ""
+        time.sleep(pause)
+
+
 def surfaces_made(log: str) -> int:
     """How many times the phone lost the picture and PhoneSurface brought it back: with none, the leaves prove nothing."""
     return log.count("PHONE SURFACE nothing drawn")
@@ -448,17 +459,15 @@ def hosts(phone: Phone) -> list[str]:
     wrong: list[str] = []
     phone.tap(HOST)
     phone.until("LOBBY", "MENU", "a phone hosts", 30)
-    time.sleep(4.0)
+    networks = last_said(phone.log, NET_LINE, 30.0)
     phone.shot("lobby")
-    found = NET_LINE.findall(phone.log())
-    print(f"PHONE CHECK its networks: {found[-1] if found else 'none'}", flush=True)
-    if not found:
+    print(f"PHONE CHECK its networks: {networks or 'none'}", flush=True)
+    if not networks:
         wrong.append("the phone does not say which networks it is on")
     phone.tap(SEND)
     time.sleep(3.0)
     phone.shot("sending")
-    top = phone.shell("dumpsys", "activity", "activities")
-    if not CHOOSER.search(top):
+    if not last_said(lambda: phone.shell("dumpsys", "activity", "activities"), CHOOSER, 20.0):
         wrong.append("the invitation opens no menu to send it with")
     else:
         phone.shell("input", "keyevent", KEY_BACK)

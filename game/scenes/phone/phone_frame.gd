@@ -36,6 +36,9 @@ const NET_S: float = 2.0
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
+## When the title was first seen whole, in milliseconds since the program began; 0 before that.
+static var opened_ms: int = 0
+
 var shell: GameShell = null
 ## What of the screen the camera hole and the round corners leave, in its pixels; tests answer it.
 var safe_area: Callable = func() -> Rect2: return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
@@ -172,8 +175,11 @@ func _first_choices() -> void:
 ## sin-un-salto: the title comes up out of the ground that the phone has shown since the tap on the icon.
 func open_softly() -> PhoneOpening:
 	var opening := PhoneOpening.new(view)
-	if OS.has_feature(TRIAL_FEATURE):
-		opening.cleared.connect(func() -> void: print("PHONE OPENS after %d ms" % Time.get_ticks_msec()))
+	opening.cleared.connect(func() -> void:
+		if opened_ms == 0:
+			opened_ms = Time.get_ticks_msec()
+		if OS.has_feature(TRIAL_FEATURE):
+			print("PHONE OPENS after %d ms" % Time.get_ticks_msec()))
 	add_child(opening)
 	return opening
 
@@ -425,6 +431,7 @@ func _notification(what: int) -> void:
 			surface.left()
 			if is_node_ready():
 				_down.clear()
+				_showed_by = -1
 				controls.let_all_go()
 				bag.let_go()
 				if _map() != null:
@@ -505,8 +512,8 @@ func _watch_hands(event: InputEvent) -> void:
 		_down.erase(touch.index)
 	if touch != null and touch.pressed and TouchNames.away:
 		put_glass(true)
-		# In play the finger that brings a button back must not press it unseen.
-		_showed_by = touch.index if controls.mode == TouchControls.Mode.PLAY else -1
+		# The finger that brings the buttons back must not press one unseen.
+		_showed_by = touch.index
 	elif not TouchNames.away and PhoneHands.picks_up(event, view.gui_get_focus_owner() is LineEdit):
 		put_glass(false)
 		_name_buttons(InputLabels.device_after(event, InputLabels.current))
@@ -519,6 +526,7 @@ func put_glass(there: bool) -> void:
 	_lift_picture_finger()
 	_lift_panel_finger()
 	TouchNames.away = not there
+	words.in_fingers(there)
 	controls.visible = there
 	SiteArrow.frame = controls.arrow_frame() if there else SiteArrow.FRAME
 	if there:
@@ -529,6 +537,8 @@ func _name_buttons(device: InputLabels.Device) -> void:
 	InputLabels.current = device
 	if _hud() != null:
 		_hud().set_device(device)
+		# The glass and a gamepad are one device to it, and their buttons have other names.
+		_hud().strip.refresh()
 
 
 # A gamepad that is gone, or has no battery left, leaves nobody without buttons.
@@ -538,13 +548,16 @@ func _on_pad_connected(_device: int, connected: bool) -> void:
 
 
 func _land(finger: int, at: Vector2) -> void:
-	if finger == _showed_by:
+	if finger == _showed_by and controls.mode == TouchControls.Mode.PLAY:
 		return
 	if shell.load_wait.is_up():
 		return
 	if is_instance_valid(_found):
 		_found.queue_free()
-	if controls.press(finger, fit.to_units(at)):
+		# What it covered is not what this finger meant.
+		if not readout_numbers().has_point(at):
+			return
+	if finger != _showed_by and controls.press(finger, fit.to_units(at)):
 		return
 	if not _asleep() and not _list_open() and bag.press(finger, _on_picture(at)):
 		return

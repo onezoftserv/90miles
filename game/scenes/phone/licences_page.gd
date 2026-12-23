@@ -24,6 +24,8 @@ const KNOWN_AS: Dictionary[String, String] = {"Expat": "MIT (Expat)"}
 ## its licence.
 const OF_THE_PHONE: Array[Array] = [
 	["AndroidX", "The Android Open Source Project", APACHE],
+	["Guava (ListenableFuture)", "The Guava Authors", APACHE],
+	["JSpecify", "The JSpecify Authors", APACHE],
 	["Kotlin, kotlinx.coroutines", "JetBrains s.r.o. and Kotlin Programming Language contributors", APACHE],
 	["libc++ (LLVM exception)", "LLVM Project contributors", APACHE],
 ]

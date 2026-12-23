@@ -49,6 +49,8 @@ var expected_s: float = GUESS_S
 var _passed_s: float = 0.0
 var _began_ms: int = 0
 var _beat: int = -1
+# The clock went on while nobody saw it: that time says nothing of how long the way is.
+var _left: bool = false
 var _language: String = "es"
 var _before: Dictionary[StringName, Variant] = {}
 
@@ -85,6 +87,11 @@ func _exit_tree() -> void:
 	get_tree().quit_on_go_back = _before[&"back"]
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED:
+		_left = true
+
+
 func _process(_delta: float) -> void:
 	if shown_ms == 0:
 		shown_ms = Time.get_ticks_msec()
@@ -99,9 +106,10 @@ func _process(_delta: float) -> void:
 func _open() -> void:
 	set_process(false)
 	var scene := ResourceLoader.load_threaded_get(game) as PackedScene
-	var config := ConfigFile.new()
-	config.set_value("door", "seconds", snappedf(_passed_s, 0.1))
-	config.save(kept)
+	if not _left:
+		var config := ConfigFile.new()
+		config.set_value("door", "seconds", snappedf(_passed_s, 0.1))
+		config.save(kept)
 	go.call(scene if scene != null else load(game))
 
 

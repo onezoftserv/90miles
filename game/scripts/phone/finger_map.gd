@@ -190,33 +190,26 @@ func _place(at: Vector2) -> void:
 
 # --- the marks --------------------------------------------------------------------------------------
 
-## Where the marks of `kind` are on the chart.
-func spots(kind: StringName) -> Array[Vector2]:
-	var found: Array[Vector2] = []
+## What the marks of `kind` cover on the chart.
+func boxes(kind: StringName) -> Array[Rect2]:
+	return all_boxes().get(kind, [] as Array[Rect2])
+
+
+## The same for every kind there is, where MapPage draws them: a bench or a sign steps aside from what it would cover,
+## and further with marks this large. A player's pin stands on its point.
+func all_boxes() -> Dictionary[StringName, Array]:
+	var found: Dictionary[StringName, Array] = {}
 	if _layout == null or _px <= 0:
 		return found
+	for mark: Array in page.chart_marks(page.chart_origin(_px), _px):
+		(found.get_or_add(mark[0], [] as Array[Rect2]) as Array[Rect2]).append(mark[1])
 	for mark: Array in page.party_marks():
-		if mark[0] == kind:
-			found.append(Vector2(mark[1] as Vector2i))
-	var cells: Array[Vector2i] = []
-	for mark: Dictionary in page.keeper.landmarks():
-		if mark["kind"] == kind:
-			cells.append(mark["cell"])
-	var middles: Array[Vector2] = []
-	if kind == MapKeeper.SHELTER:
-		middles = MapPage.places_of(cells)
-	else:
-		middles.assign(cells)
-	for middle: Vector2 in middles:
-		found.append(page.chart_origin(_px) + (middle + Vector2(0.5, 0.5)) * _px)
+		var art: Texture2D = page.tuning.mark_art.get(mark[0])
+		if art != null:
+			var extent: Vector2 = art.get_size()
+			var box := Rect2((Vector2(mark[1] as Vector2i) - Vector2(extent.x * 0.5, extent.y)).round(), extent)
+			(found.get_or_add(mark[0], [] as Array[Rect2]) as Array[Rect2]).append(box)
 	return found
-
-
-## What the mark at `spot` covers: a pin stands on it, anything else has its middle there.
-func mark_rect(kind: StringName, spot: Vector2) -> Rect2:
-	var art: Texture2D = page.tuning.mark_art.get(kind)
-	var extent: Vector2 = art.get_size() if art != null else Vector2.ZERO
-	return Rect2((spot - Vector2(extent.x * 0.5, extent.y if MapPage.PINS.has(kind) else extent.y * 0.5)).round(), extent)
 
 
 ## Rings every mark of `kind` and lights its name; the one already lit, or none, puts it out.
@@ -229,9 +222,10 @@ func light(kind: StringName) -> void:
 		return
 	var here := Rect2(-chart.position, size)
 	var nearest: Vector2 = Vector2.INF
-	for spot: Vector2 in spots(lit):
-		if here.encloses(mark_rect(lit, spot)):
+	for box: Rect2 in boxes(lit):
+		if here.encloses(box):
 			return
+		var spot: Vector2 = box.get_center()
 		if spot.distance_to(here.get_center()) < nearest.distance_to(here.get_center()):
 			nearest = spot
 	if nearest.is_finite():
@@ -242,8 +236,8 @@ func light(kind: StringName) -> void:
 ## The boxes the lit marks are in: marks that stand together share one, or the rings would hide them.
 func rings() -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	for spot: Vector2 in spots(lit):
-		var box: Rect2 = mark_rect(lit, spot).grow(RING_PX)
+	for mark: Rect2 in boxes(lit):
+		var box: Rect2 = mark.grow(RING_PX)
 		var again: bool = true
 		while again:
 			again = false
@@ -275,15 +269,22 @@ func _buttons() -> Array[Button]:
 func _name_marks() -> void:
 	if names == null or not is_inside_tree():
 		return
-	var kinds: Array[StringName] = MapPage.LEGEND.filter(func(kind: StringName) -> bool: return not spots(kind).is_empty())
+	var here: Dictionary[StringName, Array] = all_boxes()
+	var kinds: Array[StringName] = MapPage.LEGEND.filter(func(kind: StringName) -> bool: return here.has(kind))
 	var said: Array[StringName] = []
 	said.assign(_buttons().map(func(button: Button) -> StringName: return button.name))
 	if said != kinds:
+		# Whoever plays with a gamepad stays where they were in the list.
+		var chosen: Control = get_viewport().gui_get_focus_owner()
+		var was: String = String(chosen.name) if chosen != null and chosen.get_parent() == names else ""
 		for button: Button in _buttons():
 			names.remove_child(button)
 			button.queue_free()
 		for kind: StringName in kinds:
 			names.add_child(_name_of(kind))
+		if not was.is_empty():
+			var again: Control = names.get_node_or_null(was) as Control
+			(again if again != null else page.back_button as Control).grab_focus()
 	for button: Button in _buttons():
 		button.text = page.tuning.word(button.name, page.locale)
 	if not lit.is_empty() and not kinds.has(lit):
@@ -379,9 +380,10 @@ func _middle() -> Vector2:
 func _kind_at(at: Vector2) -> StringName:
 	var best: StringName = &""
 	var least: float = REACH_PX
-	for kind: StringName in MapPage.LEGEND:
-		for spot: Vector2 in spots(kind):
-			var off: float = mark_rect(kind, spot).get_center().distance_to(at)
+	var here: Dictionary[StringName, Array] = all_boxes()
+	for kind: StringName in here:
+		for box: Rect2 in here[kind]:
+			var off: float = box.get_center().distance_to(at)
 			if off < least:
 				least = off
 				best = kind

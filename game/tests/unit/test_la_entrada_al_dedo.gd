@@ -104,6 +104,24 @@ func test_the_title_fits_a_finger_with_all_it_may_say() -> void:
 			await _is_for_a_finger(title, "%s said, %s" % [button.name, language]))
 
 
+# The first thing a new player sees is a window over the title: nothing of the menu stands round it.
+func test_what_the_title_says_goes_out_of_sight_with_its_menu() -> void:
+	get_window().size = WIDE_PHONE
+	var frame := FRAME_SCENE.instantiate() as PhoneFrame
+	frame.settings_path = settings_path
+	add_child_autofree(frame)
+	var title := frame.shell.screen as TitleScreen
+	assert_not_null(title.name_prompt)
+	title.show_error(TitleScreen.CRASHED)
+	await _frames(3)
+	assert_false(title.description.is_visible_in_tree())
+	assert_false(title.status.is_visible_in_tree())
+	title.name_prompt.skip()
+	await _frames(3)
+	assert_true(title.description.is_visible_in_tree())
+	assert_true(title.status.is_visible_in_tree())
+
+
 func test_every_goal_there_is_fits_over_the_menu() -> void:
 	var frame := _frame()
 	var title := frame.shell.screen as TitleScreen

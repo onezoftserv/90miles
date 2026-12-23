@@ -58,6 +58,11 @@ func bar() -> float:
 	return picture().position.x / scale
 
 
+## What an almost square screen leaves over the picture, in units: an open phone that folds, a tablet.
+func over_picture() -> float:
+	return picture().position.y / scale
+
+
 func has_bars() -> bool:
 	return bar() - maxf(inset_left, inset_right) >= WIDE_BAR
 

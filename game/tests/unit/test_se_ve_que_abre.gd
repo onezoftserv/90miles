@@ -136,6 +136,24 @@ func test_alone_the_door_opens_on_the_game_and_puts_everything_back() -> void:
 	next.free()
 
 
+func test_a_start_left_for_another_program_says_nothing_of_how_long_the_way_is() -> void:
+	for left: bool in [false, true]:
+		var door := _door()
+		add_child(door)
+		assert_almost_eq(door.expected_s, 0.5 if left else PhoneDoor.GUESS_S, 0.6)
+		if left:
+			door.notification(NOTIFICATION_APPLICATION_PAUSED)
+			door._began_ms -= 180000
+		var so_far: int = opened.size()
+		assert_true(await wait_until(func() -> bool: return opened.size() > so_far, 10.0))
+		door.free()
+	var next := _door()
+	add_child(next)
+	assert_almost_eq(next.expected_s, 0.5, 0.6, "and not three minutes")
+	assert_true(await wait_until(func() -> bool: return opened.size() == 3, 10.0))
+	next.free()
+
+
 func test_the_small_raft_never_stops_nor_goes_back_nor_arrives_early() -> void:
 	var was: float = -1.0
 	for i: int in 400:

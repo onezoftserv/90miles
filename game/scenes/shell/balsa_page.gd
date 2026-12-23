@@ -150,7 +150,7 @@ func describe(ware: RaftWare) -> void:
 # con-los-dedos: a finger reads a row only by pressing it, so on a phone the first tap on one that can be bought
 # shows it and the second buys it. What is bought goes on and off with one, as everywhere.
 func _on_pressed(ware: RaftWare) -> void:
-	if TouchNames.on and _touched != ware and RaftShop.can_buy(_perfil, ware.id):
+	if TouchNames.glass() and _touched != ware and RaftShop.can_buy(_perfil, ware.id):
 		_touched = ware
 		describe(ware)
 		hint.text = Habla.t(COST_AGAIN) % ware.cost

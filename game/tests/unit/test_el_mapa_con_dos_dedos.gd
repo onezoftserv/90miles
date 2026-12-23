@@ -56,7 +56,11 @@ func _open(screen: Vector2i = SCREENS[0]) -> void:
 
 # A wide reef known whole, as with the charts, in the page that is open.
 func _reef() -> void:
-	var made: Dictionary = IslandSource.resolve(&"reef_traps", 5, SEED)
+	await _show(&"reef_traps", 5)
+
+
+func _show(island: StringName, number: int) -> void:
+	var made: Dictionary = IslandSource.resolve(island, number, SEED)
 	var data := made["layout"] as IslandLayoutData
 	page.keeper.use(IslandLayout.build(data), data)
 	page.keeper.chart()
@@ -234,7 +238,7 @@ func test_a_slow_finger_drags_it_as_far_as_it_goes() -> void:
 func test_a_tap_on_a_mark_says_what_it_is() -> void:
 	await _open()
 	await _reef()
-	var raft: Vector2 = map.chart.global_position + map.mark_rect(&"raft", map.spots(&"raft")[0]).get_center()
+	var raft: Vector2 = map.chart.global_position + map.boxes(&"raft")[0].get_center()
 	await _touch(raft + Vector2(6.0, 4.0), true)
 	await _touch(raft + Vector2(6.0, 4.0), false)
 	assert_eq(map.lit, &"raft")
@@ -256,8 +260,8 @@ func test_a_name_brings_the_nearest_of_its_marks_into_sight() -> void:
 		assert_eq(map.lit, kind)
 		assert_true(button.button_pressed)
 		var seen: bool = false
-		for spot: Vector2 in map.spots(kind):
-			seen = seen or Rect2(-map.chart.position, map.size).encloses(map.mark_rect(kind, spot))
+		for box: Rect2 in map.boxes(kind):
+			seen = seen or Rect2(-map.chart.position, map.size).encloses(box)
 		assert_true(seen, "one %s is in sight" % kind)
 	for other: Button in map.names.get_children():
 		assert_eq(other.button_pressed, other.name == &"sign")
@@ -266,10 +270,50 @@ func test_a_name_brings_the_nearest_of_its_marks_into_sight() -> void:
 func test_the_marks_are_where_the_page_draws_them_and_can_be_told_apart() -> void:
 	await _open()
 	await _reef()
-	assert_eq(map.spots(&"raft")[0], page.chart_origin(map.cell_px()) + (Vector2(page.keeper.layout.raft_site) + Vector2(0.5, 0.5)) * map.cell_px())
-	assert_eq(map.spots(&"you"), [Vector2(page.party_marks()[0][1])] as Array[Vector2])
-	var drawn: Vector2 = map.mark_rect(&"raft", Vector2.ZERO).size
-	assert_eq(drawn, MapTuning.standard().mark_art[&"raft"].get_size() * FingerMap.MARK_SCALE, "twice as large")
+	var raft: Rect2 = map.boxes(&"raft")[0]
+	assert_almost_eq(raft.get_center(), page.chart_origin(map.cell_px()) + (Vector2(page.keeper.layout.raft_site) + Vector2(0.5, 0.5)) * map.cell_px(), Vector2.ONE * 0.5)
+	var you: Rect2 = map.boxes(&"you")[0]
+	assert_almost_eq(Vector2(you.get_center().x, you.end.y), Vector2(page.party_marks()[0][1]), Vector2.ONE * 0.5, "a pin stands on its point")
+	assert_eq(raft.size, MapTuning.standard().mark_art[&"raft"].get_size() * FingerMap.MARK_SCALE, "twice as large")
+
+
+# On the first islands the bench is inside a hut and a sign beside one: MapPage draws them at its side.
+func test_a_mark_that_steps_aside_is_rung_and_pressed_where_it_is_drawn() -> void:
+	await _open()
+	await _show(&"sandbar", 1)
+	var aside: int = 0
+	for px: int in FingerMap.STEPS:
+		map.go_to(px, map.size / 2.0)
+		for mark: Array in page.chart_marks(page.chart_origin(map.cell_px()), map.cell_px()):
+			if mark[0] not in MapPage.STEP_ASIDE:
+				continue
+			var drawn: Rect2 = mark[1]
+			assert_true(map.boxes(mark[0]).has(drawn), "%s at %d" % [mark[0], px])
+			assert_eq(map._kind_at(drawn.get_center()), mark[0], "%s pressed at %d" % [mark[0], px])
+			for landmark: Dictionary in page.keeper.landmarks():
+				if landmark["kind"] == mark[0]:
+					var cell: Vector2 = page.chart_origin(map.cell_px()) + (Vector2(landmark["cell"] as Vector2i) + Vector2(0.5, 0.5)) * map.cell_px()
+					aside += int(cell.distance_to(drawn.get_center()) > 5.0)
+	assert_gt(aside, 0, "some do step aside")
+
+
+func test_a_gamepad_keeps_its_place_in_the_list_when_a_friend_comes_or_goes() -> void:
+	await _open()
+	await _reef()
+	for left: StringName in [&"raft", &"sign"]:
+		_name(left).grab_focus()
+		var gone := map.names.get_child(0) as Button
+		if left == &"raft":
+			map.names.remove_child(gone)
+			gone.free()
+		else:
+			# Its own kind is gone from the chart.
+			page.tuning.mark_art.erase(left)
+		map._name_marks()
+		await _frames(2)
+		var held: Control = frame.view.gui_get_focus_owner()
+		assert_not_null(held)
+		assert_eq(held.name, left if left == &"raft" else page.back_button.name)
 
 
 func test_marks_that_stand_together_share_a_ring() -> void:
@@ -279,8 +323,8 @@ func test_marks_that_stand_together_share_a_ring() -> void:
 	for kind: StringName in [&"palm", &"sign", &"raft"]:
 		map.light(kind)
 		var boxes: Array[Rect2] = map.rings()
-		for spot: Vector2 in map.spots(kind):
-			assert_eq(boxes.filter(func(box: Rect2) -> bool: return box.encloses(map.mark_rect(kind, spot))).size(), 1)
+		for mark: Rect2 in map.boxes(kind):
+			assert_eq(boxes.filter(func(box: Rect2) -> bool: return box.encloses(mark)).size(), 1)
 		for i: int in boxes.size():
 			for j: int in i:
 				assert_false(boxes[i].grow(FingerMap.RING_PX * 2.0).intersects(boxes[j]), "no ring over another")

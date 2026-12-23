@@ -428,8 +428,15 @@ static func _title(screen: TitleScreen) -> void:
 	_move(screen.status, trouble)
 	_put(trouble, TROUBLE_AT)
 	screen.hint.hide()
-	for word: Node in [said, trouble]:
+	for word: Control in [said, trouble]:
 		screen.move_child(word, menu.get_index())
+		# Out of the menu's sight with it: a window over the title has nothing standing round it.
+		word.visible = menu.visible
+		menu.visibility_changed.connect(func() -> void: word.visible = menu.visible)
+	# They were two and two, and are one row now.
+	for button: Control in more.get_children():
+		button.focus_neighbor_top = NodePath()
+		button.focus_neighbor_bottom = NodePath()
 	screen.raft.position = Vector2(roundf((PAGE.end.x + PAGE.position.x - screen.raft.size.x) / 2.0), MIDDLE.end.y - screen.raft.size.y)
 	screen.logo.position.y = LOGO_Y
 	screen.flavour.position.y = FLAVOUR_Y
@@ -586,6 +593,11 @@ static func _middle(panel: Control, width: float) -> void:
 	panel.offset_right = width / 2.0
 	panel.offset_top = 0.0
 	panel.offset_bottom = 0.0
+	# Words that wrap ask for many rows until they know their width, and the engine does not always tell the window
+	# when they need fewer: it stayed as tall as its first moment.
+	for inside: Node in panel.get_children():
+		if inside is Container:
+			(inside as Container).sort_children.connect(panel.update_minimum_size)
 
 
 # A volume's row: its two buttons a finger wide, and its cells as big as they are.

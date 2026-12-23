@@ -97,7 +97,7 @@ No picture may say "new", "free", "best" or "download now", and words may fill a
 | Question | Answer |
 | --- | --- |
 | Does it collect or share the listed kinds of data? | Yes, collects |
-| Which | "Name" (the nickname), "Other actions" (what the figure does) and "Device or other IDs" (a random number that only this copy of the game has, by which a host knows a friend again) |
+| Which | "Name" (the nickname), "Other actions" (what the figure does) and "Device or other IDs" (a random number made by the game on its first start, which the phone's backup takes along, by which a host knows a friend again) |
 | Shared with others? | No: the player sends it to friends on purpose |
 | Kept? | Yes: the phone of whoever hosts keeps each friend's name and things with the run, so that it can go on another day. It is not "processed ephemerally" |
 | Must the player give it? | Optional: a solo run sends nothing |

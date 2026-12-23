@@ -22,8 +22,8 @@ const ROWS_WITH_NO_BARS: Dictionary[StringName, Array] = {
 }
 const WALKS: String = "Moverse"
 const RUNS: String = "Hasta el borde: correr"
-const WALKS_ROW: float = -13.0
-const RUNS_ROW: float = 13.0
+## Each this far over and under the middle of the stick, or as far as their letters need.
+const STICK_ROW: float = 13.0
 ## The button that a tap and a held finger use for two things.
 const CHATS: String = "Señalar; dejando el dedo, chat rápido"
 const TAPS: String = "Lo demás se toca ahí mismo: una casilla de la bolsa, la fila de una lista, el aviso sobre una cosa."
@@ -32,6 +32,8 @@ const TAPS_WITH_BARS: Rect2 = Rect2(300.0, 46.0, 320.0, 124.0)
 const TAPS_WITH_NO_BARS: Rect2 = Rect2(16.0, 138.0, 316.0, 122.0)
 ## la-zurda: the map's words are at that side then.
 const TAPS_WITH_NO_BARS_TURNED: Rect2 = Rect2(308.0, 156.0, 316.0, 104.0)
+## An almost square screen has this much night over the picture, where the words have all its width.
+const OVER_ENOUGH: float = 40.0
 ## From a button to where the column of words begins, and from the words to their line.
 const OFF: float = 14.0
 const LINE_GAP: float = 3.0
@@ -108,14 +110,20 @@ func _read() -> void:
 	for id: StringName in SAYS:
 		if card.shown.has(SAYS[id]):
 			_words[id] = _label(_said(id))
+			_fold(_words[id], _is_left(id))
 	_spread()
 	for id: StringName in _words:
 		_stand(_words[id], _at[id], id)
-	_stand(_walks, glass.stick_rest().y + WALKS_ROW)
-	_stand(_runs, glass.stick_rest().y + RUNS_ROW)
+	_stand(_walks, glass.stick_rest().y - _stick_row())
+	_stand(_runs, glass.stick_rest().y + _stick_row())
 	var free: Rect2 = TAPS_WITH_BARS if _fit.has_bars() else TAPS_WITH_NO_BARS
 	if glass.left_handed:
 		free = Rect2(_fit.size().x - free.end.x, free.position.y, free.size.x, free.size.y) if _fit.has_bars() else TAPS_WITH_NO_BARS_TURNED
+	if _fit.over_picture() >= OVER_ENOUGH:
+		var under: float = _at[&"menu"] - _words[&"menu"].size.y / (2.0 * _px)
+		free = Rect2(OFF, LINE_GAP, _fit.size().x - OFF * 2.0, under - LINE_GAP * 2.0)
+	elif not _fit.has_bars():
+		free.position.y += _fit.over_picture()
 	# By its edges: words that wrap ask for more height than they will have until their first frame.
 	var at := Rect2((_from + free.position * _px).floor(), (free.size * _px).floor())
 	_taps.offset_left = at.position.x
@@ -145,9 +153,33 @@ func _stand(label: Label, row: float, id: StringName = &"") -> void:
 	label.position = Vector2(at if _is_left(id) else at - label.size.x, _from.y + row * _px - label.size.y / 2.0).round()
 
 
+# Words longer than what is left of the glass beside their column go in two rows: on a phone that folds it is
+# almost square.
+func _fold(label: Label, left: bool) -> void:
+	var room: float = _fit.size().x - _column(true) if left else _column(false)
+	label.reset_size()
+	if label.size.x + LINE_GAP <= room * _px:
+		return
+	var words: PackedStringArray = label.text.split(" ")
+	var best: String = label.text
+	var least: float = INF
+	for cut: int in range(1, words.size()):
+		label.text = "%s\n%s" % [" ".join(words.slice(0, cut)), " ".join(words.slice(cut))]
+		label.reset_size()
+		if label.size.x < least:
+			least = label.size.x
+			best = label.text
+	label.text = best
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if left else HORIZONTAL_ALIGNMENT_RIGHT
+
+
 func _is_left(id: StringName) -> bool:
 	var at: Vector2 = glass.stick_rest() if id == &"" else glass.button(id).center
 	return at.x < _fit.size().x / 2.0
+
+
+func _stick_row() -> float:
+	return maxf(STICK_ROW, _walks.size.y / (2.0 * _px))
 
 
 func _rows() -> Dictionary[StringName, Array]:
@@ -169,8 +201,9 @@ func _spread() -> void:
 	for id: StringName in ids:
 		_words[id].reset_size()
 		var side: bool = _is_left(id)
-		_at[id] = maxf(_row_y(id), last.get(side, -INF) + _words[id].size.y / _px)
-		last[side] = _at[id]
+		var half: float = _words[id].size.y / (2.0 * _px)
+		_at[id] = maxf(_row_y(id), last.get(side, -INF) + half)
+		last[side] = _at[id] + half
 
 
 # Clear of every button and the stick on that side.
@@ -198,8 +231,8 @@ func _draw() -> void:
 	if _fit.has_bars():
 		draw_rect(view, HudStyle.BAR.darkened(0.45))
 	_draw_bag()
-	_draw_line(_walks, glass.stick_rest() + Vector2(0.0, WALKS_ROW), glass.stick_rest(), TouchControls.STICK_RADIUS)
-	_draw_line(_runs, glass.stick_rest() + Vector2(0.0, RUNS_ROW), glass.stick_rest(), TouchControls.STICK_RADIUS)
+	_draw_line(_walks, glass.stick_rest() + Vector2(0.0, -_stick_row()), glass.stick_rest(), TouchControls.STICK_RADIUS)
+	_draw_line(_runs, glass.stick_rest() + Vector2(0.0, _stick_row()), glass.stick_rest(), TouchControls.STICK_RADIUS)
 	var rest: Vector2 = _from + glass.stick_rest() * _px
 	draw_circle(rest, TouchControls.STICK_RADIUS * _px, TouchControls.DISC, true, -1.0, true)
 	draw_circle(rest, TouchControls.STICK_RADIUS * _px, HudStyle.CREAM, false, 1.0, true)

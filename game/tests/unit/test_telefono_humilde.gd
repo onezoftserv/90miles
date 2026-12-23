@@ -283,6 +283,38 @@ func test_the_measure_stands_in_places_that_exist_and_in_a_profile_of_its_own() 
 	assert_false(FileAccess.file_exists(PhoneMeasure.PATH))
 
 
+func test_what_a_measure_says_is_the_opening_and_not_how_long_it_was_looked_at() -> void:
+	var frame := _frame()
+	await _frames(2)
+	frame.open_softly().cleared.emit()
+	var opened: int = PhoneFrame.opened_ms
+	assert_gt(opened, 0)
+	await wait_seconds(0.2)
+	frame.open_softly().cleared.emit()
+	assert_eq(PhoneFrame.opened_ms, opened, "once")
+	for said: String in PhoneMeasure.what_it_is():
+		assert_false(said == "0 MB" or said.begins_with("-"), said)
+
+
+func test_the_finger_that_puts_its_page_away_presses_nothing_that_was_under_it() -> void:
+	var frame := _frame()
+	await _frames(2)
+	frame.say_speed()
+	var title := frame.shell.screen as TitleScreen
+	if title.name_prompt != null:
+		title.name_prompt.skip()
+	await _frames(2)
+	frame.show_measure("END")
+	for down: bool in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = frame.picture.position + title.buttons()[0].get_global_rect().get_center() * frame.fit.scale
+		event.pressed = down
+		get_window().push_input(event, true)
+		await _frames(2)
+	assert_null(title.oficio_screen)
+	assert_false(is_instance_valid(frame._found))
+
+
 func test_a_player_s_copy_has_no_measure() -> void:
 	var frame := _frame()
 	await _frames(2)

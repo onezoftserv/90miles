@@ -100,7 +100,7 @@ var pad_names: int = 0:
 	set(value):
 		pad_names = clampi(value, 0, InputLabels.Pad.size())
 ## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
-## leaves this computer.
+## leaves this computer (a phone's own backup takes it along with the rest: telefono-nuevo).
 var last_address: String = ""
 ## la-invitacion: the public address this install's player wrote for friends in other houses, "" before
 ## the first. It leaves this computer only inside the invitation they copy.

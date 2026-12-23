@@ -33,6 +33,10 @@ static var asked: bool = false
 var frame: PhoneFrame = null
 var lines: PackedStringArray = PackedStringArray()
 
+# In millionths of a second: since when the steps before this picture are being made, and how long all of them took.
+var _stepping: int = 0
+var _in_steps: int = 0
+
 
 static func forget_files() -> void:
 	RunSave.new(Perfil.path_beside(PATH)).forget()
@@ -56,12 +60,26 @@ func _init(of: PhoneFrame) -> void:
 
 
 func _ready() -> void:
+	get_tree().physics_frame.connect(_on_step)
+	get_tree().process_frame.connect(_on_picture)
 	_go.call_deferred()
 
 
+func _on_step() -> void:
+	if _stepping == 0:
+		_stepping = Time.get_ticks_usec()
+
+
+func _on_picture() -> void:
+	if _stepping > 0:
+		_in_steps += Time.get_ticks_usec() - _stepping
+		_stepping = 0
+
+
 func _go() -> void:
-	_say("%s, Android %s, %s, %s, %d MB" % [OS.get_model_name(), OS.get_version(), OS.get_processor_name(), RenderingServer.get_video_adapter_name(), int(OS.get_memory_info().get("physical", 0)) / 1048576])
-	_say("opened in %.1f s, screen %s, something moved after %.1f s" % [Time.get_ticks_msec() / 1000.0, DisplayServer.window_get_size(), PhoneDoor.shown_ms / 1000.0])
+	_say(", ".join(what_it_is().filter(func(said: String) -> bool: return not said.is_empty())))
+	var opened_ms: int = PhoneFrame.opened_ms if PhoneFrame.opened_ms > 0 else Time.get_ticks_msec()
+	_say("opened in %.1f s, screen %s, something moved after %.1f s" % [opened_ms / 1000.0, DisplayServer.window_get_size(), PhoneDoor.shown_ms / 1000.0])
 	var shell: GameShell = frame.shell
 	for place: Dictionary in PLACES:
 		if shell.session == null and (place.has("island") or place.has("route")):
@@ -76,6 +94,22 @@ func _go() -> void:
 	_say("END")
 	DisplayServer.clipboard_set("\n".join(lines))
 	frame.show_measure("\n".join(lines))
+
+
+## The phone: its name, its Android, what it thinks and draws with, and its memory. Nothing for what it does not say.
+static func what_it_is() -> Array[String]:
+	var chip: String = OS.get_processor_name()
+	if chip.is_empty():
+		chip = _asked_of("getprop", ["ro.board.platform"])
+	var bytes: int = int(OS.get_memory_info().get("physical", 0))
+	var memory: int = bytes / 1048576 if bytes > 0 else int(_asked_of("grep", ["MemTotal", "/proc/meminfo"]).get_slice(":", 1)) / 1024
+	return [OS.get_model_name(), OS.get_version_alias(), chip, RenderingServer.get_video_adapter_name(), "%d MB" % memory if memory > 0 else ""]
+
+
+# What one of the phone's own small programs answers: the engine reads none of its files outside the game.
+static func _asked_of(program: String, words: PackedStringArray) -> String:
+	var said: Array = []
+	return str(said[0]).strip_edges() if OS.execute(program, words, said) == 0 and not said.is_empty() else ""
 
 
 func _stand(place: Dictionary, shell: GameShell) -> void:
@@ -126,14 +160,16 @@ func _pass(seconds: float, walks: bool) -> Dictionary:
 
 func _measure(place: Dictionary) -> void:
 	var steps: int = Engine.get_physics_frames()
+	_in_steps = 0
 	var main_ms: int = _thread_ms()
 	var all_ms: int = _program_ms()
 	var found: Dictionary = await _pass(MEASURE_S, place.get("walks", false))
 	var passed_s: float = found["seconds"]
-	_say("%s: %.0f fps of %d, worst %d ms, world %d%%, one picture %.1f ms of work, %d%% of a core, %d MB%s" % [
+	steps = Engine.get_physics_frames() - steps
+	_say("%s: %.0f fps of %d, worst %d ms, world %d%%, one picture %.1f ms of work, a step %.1f, %d%% of a core, %d MB%s" % [
 		place["name"], found["pictures"] / passed_s, Engine.max_fps, found["worst"] / 1000,
-		roundi(100.0 * (Engine.get_physics_frames() - steps) / (passed_s * Engine.physics_ticks_per_second)),
-		float(_thread_ms() - main_ms) / found["pictures"], roundi((_program_ms() - all_ms) / (passed_s * 10.0)), PhoneSpeed.memory(),
+		roundi(100.0 * steps / (passed_s * Engine.physics_ticks_per_second)),
+		float(_thread_ms() - main_ms) / found["pictures"], _in_steps / (1000.0 * maxi(1, steps)), roundi((_program_ms() - all_ms) / (passed_s * 10.0)), PhoneSpeed.memory(),
 		", %d mA" % found["milliamps"] if found["milliamps"] > 0.0 else ""])
 
 

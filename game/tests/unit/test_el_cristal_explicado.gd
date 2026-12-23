@@ -7,6 +7,8 @@ const CARD_SCENE: PackedScene = preload("res://scenes/shell/controls_card.tscn")
 const WIDE_PHONE: Vector2i = Vector2i(2400, 1080)
 const PHONE_WITH_NO_BARS: Vector2i = Vector2i(1920, 1080)
 const TABLET: Vector2i = Vector2i(2560, 1600)
+# A Fold open and an older tablet: almost square.
+const SQUARE: Array[Vector2i] = [Vector2i(2176, 1812), Vector2i(2048, 1536)]
 
 var settings_path: String = UserTmp.path("test_el_cristal_explicado.cfg")
 var window_size: Vector2i = Vector2i.ZERO
@@ -91,7 +93,7 @@ func _reads_clear(picture: GlassPicture, what: String) -> void:
 
 
 func test_every_button_of_play_is_explained_where_it_is() -> void:
-	for screen: Vector2i in [WIDE_PHONE, PHONE_WITH_NO_BARS, TABLET]:
+	for screen: Vector2i in [WIDE_PHONE, PHONE_WITH_NO_BARS, TABLET] + SQUARE:
 		for language: String in ["es", "en"]:
 			var frame := _frame(screen)
 			Habla.set_locale(language)

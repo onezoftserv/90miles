@@ -72,6 +72,23 @@ func _controls(fit: PhoneFit, left_handed: bool) -> TouchControls:
 	return controls
 
 
+# --- an almost square screen ------------------------------------------------------------------------
+
+# On a phone that folds, open, and on a tablet the picture has night over it: the buttons of the top corner go by
+# the picture, under its band of windows and the names of the others.
+func test_the_top_corners_buttons_hang_from_the_picture() -> void:
+	var was: TouchControls = _controls(PhoneFit.new(Vector2(1920.0, 1080.0)), false)
+	for screen: Vector2 in [Vector2(2176.0, 1812.0), Vector2(2560.0, 1600.0), Vector2(2048.0, 1536.0)]:
+		var fit := PhoneFit.new(screen)
+		assert_false(fit.has_bars())
+		assert_gt(fit.over_picture(), 10.0)
+		var controls: TouchControls = _controls(fit, false)
+		for id: StringName in [&"menu", &"map", &"rest", &"chat"]:
+			var at: Vector2 = fit.to_picture(controls.button(id).center * fit.scale)
+			assert_almost_eq(at.y, was.button(id).center.y, 1.0, "%s, %s" % [id, screen])
+			assert_gte(at.x, was.button(id).center.x - 1.0, "%s, %s" % [id, screen])
+
+
 # --- the size ---------------------------------------------------------------------------------------
 
 func test_a_screen_between_two_whole_sizes_is_filled() -> void:
