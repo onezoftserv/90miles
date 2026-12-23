@@ -76,6 +76,32 @@ class TheCut(unittest.TestCase):
             self.assertIn(words, found)
 
 
+class ThePhonesListing(unittest.TestCase):
+    """docs/release/play.*.md: what is pasted into Google Play, in its order."""
+    LIMITS = {"name": 30, "short": 80, "full": 4000, "news": 500}
+
+    def setUp(self) -> None:
+        self.texts = {}
+        for language in page.LANGUAGES:
+            written = (page.ROOT / f"docs/release/play.{language}.md").read_text(encoding="utf-8")
+            self.texts[language] = dict(zip(self.LIMITS, re.findall(r"^```text\n(.*?)\n```$", written, re.M | re.S), strict=True))
+
+    def test_each_text_fits(self) -> None:
+        for language, texts in self.texts.items():
+            for name, limit in self.LIMITS.items():
+                self.assertTrue(0 < len(texts[name]) <= limit, f"{language} {name}: {len(texts[name])} of {limit}")
+
+    def test_nothing_reads_as_markdown_or_as_a_shout(self) -> None:
+        for language, texts in self.texts.items():
+            for name, text in texts.items():
+                self.assertNotRegex(text, r"\*\*|\]\(|^#|^- ", f"{language} {name}")
+            # Google Play's own list for a name and a short text.
+            self.assertNotRegex(texts["name"] + texts["short"], r"(?i)\b(gratis|free|new|nuevo|best|mejor|#1|download|descarga)\b")
+
+    def test_the_picture_for_its_top_has_the_size_it_asks(self) -> None:
+        self.assertEqual([cover["size"] for cover in CUT["covers"] if cover["name"] == "play-feature"], [[1024, 500]])
+
+
 class ALog(unittest.TestCase):
     def test_it_says_which_frames_to_keep(self) -> None:
         film = page.read_log(LOG)

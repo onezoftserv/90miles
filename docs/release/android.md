@@ -1,0 +1,105 @@
+# Releasing 1.5 on Android
+
+Nothing here is published and no account exists. The accounts, the key and every "Publish" button are the owner's. The rules below were read on 2026-12-23; look again before paying for anything.
+
+- [play.es.md](play.es.md) and [play.en.md](play.en.md): the listing's text, inside Google Play's limits
+- [privacy.md](privacy.md): what the game does with a player's data. It is the page to link as "privacy policy", and the game shows the same words under "Créditos", "Tus datos"
+
+## Where
+
+| Place | It costs | Wait before it is up | For 1.5 |
+| --- | --- | --- | --- |
+| Google Play | [$25 once](https://support.google.com/googleplay/android-developer/answer/6112435), with an identity check | a new personal account needs [12 testers for 14 days in a row](https://support.google.com/googleplay/android-developer/answer/14151465), then a review | **yes**: it updates by itself, and co-op needs everybody on the same version |
+| itch.io, the page v1 already has | nothing | none | **yes, from the same day**: the APK beside the Windows zip, for phones without Google's store |
+| GitHub Releases | nothing | none | the same APK, as the second door |
+
+The price is not decided, so the listing names none. A game that was once free on Google Play [can never be given a price](https://support.google.com/googleplay/android-developer/answer/6334373): that takes a new listing under another package name.
+
+## A phone that does not know the maker
+
+Android has begun to ask that every program come from a [developer Google has checked](https://developer.android.com/developer-verification/guides), also outside its store.
+
+- **Since September 30, 2026** in Brazil, Indonesia, Singapore and Thailand, and only for programs that come from Google's store and six phone makers' stores. A file from a web page is [not asked yet](https://developer.android.com/developer-verification/guides/faq).
+- **From January 2027** it [spreads to all countries and to every way of installing](https://developer.android.com/blog/posts/android-developer-verification-2027), "over several months". It covers Android 8 and up.
+- **An unchecked file can still be installed** by a player who [turns it on](https://support.google.com/android/answer/17588095): developer options, "Allow apps from unverified developers", a wait of one day, and a warning each time. Few will.
+- **So the $25 account serves both doors.** The program that goes through Google Play is registered by itself, and the APK of the web page is the very one Google signs: see "The key".
+- A free "limited" account exists, without papers, for up to 50 phones that say yes one by one: enough for the testers, not for a release.
+
+## The key
+
+A phone takes an update only from the key that signed what it has. On Google Play [there are two](https://support.google.com/googleplay/android-developer/answer/9842756), and they are not alike:
+
+| Key | Who keeps it | If it is lost |
+| --- | --- | --- |
+| The app's own key signs what players install | Google, which makes it | it is not in our hands to lose |
+| The upload key signs what we hand to Google | the owner | Google changes it for another on request |
+
+- **Let Google make the app's key.** Then the APK for the web page is downloaded from Play Console ("Latest releases and bundles", "Downloads", the signed universal APK), it is the same to a phone as the store's copy, and either one updates the other. It exists from the first test release on, so the web page does not have to wait for the 14 days.
+- The other way is to make that key ourselves and hand Google a copy, before the first open release. It frees us from Google, and losing it ends every update outside the store. Only for somebody who keeps two safe copies.
+- The upload key is made once, and kept with its password outside this repository:
+
+```
+keytool -genkeypair -v -keystore 90-millas-upload.keystore -alias upload -keyalg RSA -keysize 4096 -validity 20000
+```
+
+A copy signed with the threads' throwaway key has to be deleted from a phone before the real one goes in, and the run left halfway goes with it.
+
+## The files
+
+| Copy | How | For |
+| --- | --- | --- |
+| The App Bundle, `.aab` | GitHub: Actions, "Android for the store", "Run workflow" (or `build.py --for android-store` on a computer with Android's tools) | Google Play, which gives each phone its part |
+| The APK of the web page | Play Console, "Downloads", the signed universal APK | itch.io and GitHub Releases |
+| A copy to try, `.apk` | `python3 -I tools/build/build.py --for android --trial`, or `--for android-32` for an old phone whose Android is of 32 bits | the testers, before any account exists |
+
+Before the first "Run workflow", the upload key goes into the repository's secrets (Settings, "Secrets and variables", "Actions"): `ANDROID_UPLOAD_KEYSTORE` is the file as text (`base64 -w0 90-millas-upload.keystore`), `ANDROID_UPLOAD_USER` is `upload`, and `ANDROID_UPLOAD_PASSWORD` its password. Without them the bundle is made with a throwaway key, and Google refuses it.
+
+After an upload to a test track, Google plays the game on real phones by itself and writes what it found (the "pre-launch report"): read it before asking for people.
+
+## The listing's pictures
+
+| What | Size | Where it comes from |
+| --- | --- | --- |
+| Icon | 512×512 PNG | `python3 -I tools/art/phone_icon.py --store build/page/covers/play-icon.png` |
+| Feature graphic | 1024×500, no transparency | `play-feature` of `tools/page/page.py --only covers` |
+| Screenshots | 4 to 8, 1920×1080, with the buttons on the glass | still to be filmed: `tools/page/page.py` films the computer's picture |
+| Video, optional | a YouTube link, no ads | v1's trailer |
+
+No picture may say "new", "free", "best" or "download now", and words may fill at most a fifth of it.
+
+## The answers
+
+**Data safety.** The form is asked even of a game that collects nothing, and for Google "to collect" is to send off the phone. When a player joins a friend, a name, what they do and a number the friend's game knows them by reach the friend's device, so the careful answers are:
+
+| Question | Answer |
+| --- | --- |
+| Does it collect or share the listed kinds of data? | Yes, collects |
+| Which | "Name" (the nickname), "Other actions" (what the figure does) and "Device or other IDs" (a random number that only this copy of the game has, by which a host knows a friend again) |
+| Shared with others? | No: the player sends it to friends on purpose |
+| Kept? | Yes: the phone of whoever hosts keeps each friend's name and things with the run, so that it can go on another day. It is not "processed ephemerally" |
+| Must the player give it? | Optional: a solo run sends nothing |
+| What for | App functionality |
+| Encrypted on the way? | No |
+| Can a player ask for deletion? | No: there is nothing of ours to delete |
+| Accounts | None |
+
+**Content rating.** One questionnaire gives the age of every country. What is in the game: swearing, which a box in Ajustes turns off; cartoon violence, and only animals can be struck, never people; deaths at sea and of hunger, without blood; rum, beer and tobacco; a beach mushroom with visions; smugglers; a 12-year-old boy who may not make it; dominoes for no stakes. Online there are eight fixed phrases, a nickname the player writes, and nothing else; no place on a map, no purchases. We suggest 16 and up. The separate question on [who the game is for](https://support.google.com/googleplay/android-developer/answer/9867159) is answered "Ages 18 and over" alone: "Ages 16-17" can count as children in some countries, and then the rules for children's games apply to the whole game.
+
+**Ads:** none. **Permissions:** the internet and vibration. **Category:** Game, Adventure.
+
+## What is left
+
+In the repository:
+
+- [ ] The phone's screenshots, in both languages
+- [ ] `version/code` and the name of the version on the copy that goes out: a phone takes only a higher number
+
+By a person:
+
+- [ ] The test copy played on a real phone, and two phones together (speed, heat, thumbs)
+- [ ] The price
+- [ ] The Google Play account: $25, an adult, a photo ID and a proof of address, and an email that everybody will see on the listing
+- [ ] 12 people with Android phones who keep the game for 14 days without a gap. Ask 20: some leave
+- [ ] The upload key, and a safe place for it
+- [ ] The listing filled in from this page, then "Apply for production"
+- [ ] The signed universal APK taken from Play Console to the itch.io page and GitHub Releases
