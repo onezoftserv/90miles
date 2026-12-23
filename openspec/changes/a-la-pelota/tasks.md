@@ -1,11 +1,11 @@
 ## 1. The sounds
 
-- [x] 1.1 `bat_crack`, `bat_foul`, `bat_homer`, `ball_out`, `strike_call` and `out_of_gas` in `tools/audio/sounds.json`, rendered and looked at as pictures; bank, mix, licences, credits and captions.
+- [x] 1.1 `bat_crack`, `bat_foul`, `bat_homer`, `ball_out`, `ball_down`, `strike_call` and `out_of_gas` in `tools/audio/sounds.json`, rendered and looked at as pictures; bank, mix, licences, credits and captions.
 
 ## 2. Hearing them
 
 - [x] 2.1 `AlBate`: four local signals where it draws, and the hand-written sounds gone.
-- [x] 2.2 `BallSounds`, stepped by `CompanySounds`: the pitch, the catch, the strikes, the hits, the out and the ball on the sand.
+- [x] 2.2 `BallSounds`, stepped by `CompanySounds`: the pitch, the catch, the strikes, the hits, the out and the ball on the sand; `PitchWatch`, for as many pitches as are on their way.
 - [x] 2.3 `ToldGains`: `RunSounds` and `MetersHud` say nothing of what is told already.
 - [x] 2.4 `GuardSounds`: the launch with no gas, for one friend and for the whole party, and the bag of food.
 - [x] 2.5 `TradePanel`: one deal, one sound.

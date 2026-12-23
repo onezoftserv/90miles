@@ -5220,6 +5220,23 @@
         {"wave": "sine", "freq": 880, "to": 1408.0, "start": 1.943, "length": 0.035, "volume": 0.125, "env": {"attack": 0.004, "decay": 0.01, "sustain": 0.5, "release": 0.02}},
         {"wave": "noise", "freq": 14000, "seed": 7450, "start": 1.773, "length": 0.26, "highpass": 900, "lowpass": 3000, "volume": 0.16, "env": {"attack": 0.03, "decay": 0.06, "sustain": 0.4, "release": 0.15}}
       ]
+    },
+    {
+      "id": "ball_down",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.5,
+      "about": "a-la-pelota: a coconut, a noni or an old baseball comes down on dry sand: a dull pum with no ring in it, two small hops, and a little roll that stops.",
+      "parts": [
+        {"wave": "sine", "freq": 300, "to": 165, "length": 0.09, "volume": 0.8, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.45, "release": 0.055}},
+        {"wave": "triangle", "freq": 430, "to": 310, "length": 0.05, "volume": 0.55, "env": {"attack": 0.001, "decay": 0.014, "sustain": 0.35, "release": 0.03}},
+        {"wave": "noise", "freq": 9000, "seed": 7601, "highpass": 260, "lowpass": 1100, "length": 0.1, "volume": 0.95, "env": {"attack": 0.002, "decay": 0.022, "sustain": 0.35, "release": 0.07}},
+        {"wave": "sine", "freq": 330, "to": 215, "start": 0.165, "length": 0.06, "volume": 0.42, "env": {"attack": 0.002, "decay": 0.016, "sustain": 0.4, "release": 0.038}},
+        {"wave": "noise", "freq": 9000, "seed": 7602, "highpass": 300, "lowpass": 1200, "start": 0.165, "length": 0.065, "volume": 0.42, "env": {"attack": 0.002, "decay": 0.016, "sustain": 0.35, "release": 0.042}},
+        {"wave": "sine", "freq": 350, "to": 250, "start": 0.262, "length": 0.045, "volume": 0.2, "env": {"attack": 0.002, "decay": 0.012, "sustain": 0.4, "release": 0.028}},
+        {"wave": "noise", "freq": 9000, "seed": 7603, "highpass": 300, "lowpass": 1300, "start": 0.262, "length": 0.05, "volume": 0.22, "env": {"attack": 0.002, "decay": 0.012, "sustain": 0.35, "release": 0.032}},
+        {"wave": "noise", "freq": 9000, "seed": 7604, "highpass": 1100, "lowpass": 2600, "start": 0.29, "length": 0.2, "volume": 0.3, "tremolo": {"rate": 15, "depth": 0.7}, "env": {"attack": 0.02, "decay": 0.05, "sustain": 0.5, "release": 0.12}}
+      ]
     }
   ]
 }

@@ -222,12 +222,14 @@ func test_a_friend_set_ashore_is_one_launch_on_both_screens() -> void:
 	station.tuning.wait_s = 0.6
 	var landing: Vector2 = IslandLayout.cell_center(_travel(host).island.built.landing_cells()[0])
 	host.body(HOST).position = landing
+	host.body(id).position = landing + Vector2(24.0, 0.0)
 	host.body(id).meters.thirst = 5.0
 	var ears: Array[Ear] = [_listen(GuardSounds.new(), host), _listen(GuardSounds.new(), guest)]
 	var bag := _listen(RunSounds.new(), guest)
 	await wait_seconds(maxf(GUARDS.settle_s, RunSounds.CLIENT_SETTLE_S) + 0.3)
 	var captive := host.body(id)
 	CaptureRules.capture(captive, host.body(HOST), (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol)
+	await _soon(func() -> bool: return guest.body(id).captive, "led to the dinghy on both screens")
 	captive.seat_captive(landing)
 	CaptureScene.of(host).on_rowed_out([captive] as Array[PlayerBody], landing)
 	await _soon(func() -> bool: return guest.body(id).taken, "rowed away")
@@ -238,6 +240,43 @@ func test_a_friend_set_ashore_is_one_launch_on_both_screens() -> void:
 	assert_eq(ears[0].of(ours), [GUARDS.grab_id, GUARDS.launch_id] as Array[StringName], "the friend on the beach")
 	assert_eq(ears[1].of(ours), [GUARDS.grab_id, GUARDS.launch_id, GUARDS.jabita_id] as Array[StringName], "the one who comes back")
 	assert_eq(bag.ids.count(&"pickup"), 0, "the food is not told again by the bag")
+
+
+func test_whoever_comes_back_hears_the_launch_and_no_drink_over_it() -> void:
+	shells = ShellHarness.new(self)
+	var host := shells.add_host("Yuni", func() -> int: return 21)
+	var guest := await shells.join_lobby("Papo")
+	assert_not_null(guest)
+	if guest == null or not await shells.begin_run():
+		return
+	shells.silence_input()
+	var id: int = shells.peer_id(guest)
+	var body := host.session.body(id)
+	var station := SinGasolina.of(host.session)
+	station.tuning = station.tuning.duplicate() as SinGasolinaTuning
+	station.tuning.wait_s = 1.5
+	body.meters.thirst = 25.0
+	body.meters.hunger = 25.0
+	var ear := Ear.new()
+	add_child(ear)
+	listeners.append(ear)
+	(guest.hud.find_children("*", "RunSounds", true, false)[0] as RunSounds).audio = ear
+	(guest.hud.find_children("*", "GuardSounds", true, false)[0] as GuardSounds).out.audio = ear
+	await wait_seconds(maxf(GUARDS.settle_s, RunSounds.CLIENT_SETTLE_S) + 0.3)
+	CaptureRules.capture(body, body, (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol)
+	var own := guest.session.body(id)
+	assert_true(await shells.wait(func() -> bool: return own.captive), "caught on both screens")
+	CaptureScene.of(host.session).on_rowed_out([body] as Array[PlayerBody], body.position)
+	# Away, their screen shows the friend's meters, and still does as the word comes that they are ashore.
+	assert_true(await shells.wait(func() -> bool: return guest.hud.meters.shown() == guest.session.body(HOST).meters), "Papo watches Yuni")
+	guest.hud.meters.hurt_cued.connect(func(cue: StringName) -> void: ear.ids.append(cue))
+	assert_true(await shells.wait(func() -> bool: return ear.ids.has(GUARDS.launch_id)), "the launch")
+	assert_true(await shells.wait(func() -> bool: return own.meters.thirst > 60.0), "they have drunk")
+	assert_true(await shells.wait(func() -> bool: return ear.ids.has(GUARDS.jabita_id)), "the bag of food")
+	await wait_seconds(0.3)
+	assert_eq(guest.hud.meters.shown(), own.meters, "their own meters again")
+	var ours: Array[StringName] = [GUARDS.free_id, GUARDS.launch_id, GUARDS.jabita_id, &"pickup", &"use_done", &"morale_up"]
+	assert_eq(ear.of(ours), [GUARDS.launch_id, GUARDS.jabita_id] as Array[StringName], "what the station gave them is told once")
 
 
 func test_the_whole_party_sent_back_hears_one_launch_each() -> void:
@@ -321,5 +360,5 @@ func test_a_guests_deal_is_one_sound_on_their_side_and_none_on_the_hosts() -> vo
 	await wait_seconds(0.8)
 	var ours: Array[StringName] = [&"trade_done", &"refuse", &"ui_press", &"pickup", &"use_done", &"morale_up"]
 	var told := func(ids: Array) -> Array: return ids.filter(func(cue: StringName) -> bool: return ours.has(cue))
-	assert_eq(told.call(heard[1]), [&"trade_done"], "the guest's hands clink once")
+	assert_eq(told.call(heard[1]), [&"trade_done"], "the guest's coins clink once")
 	assert_eq(told.call(heard[0]), [], "and it is not the host's deal")

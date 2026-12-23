@@ -72,9 +72,10 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 ## Somebody catches what was batted, in place of a throw's catch; and the third strike.
 @export var ball_out_id: StringName = &"ball_out"
 @export var struck_out_id: StringName = &"strike_call"
-## A ball that comes down with nobody under it: a coconut on the sand, softer than one that falls off a palm.
-@export var ball_falls_id: StringName = &"coco_thud"
-@export_range(-24.0, 0.0) var ball_falls_db: float = -8.0
+## A ball that comes down with nobody under it, whichever of the three it is, and one that was missed. Not the
+## coconut that falls off a palm, which is a warning and written as one.
+@export var ball_falls_id: StringName = &"ball_down"
+@export_range(-24.0, 0.0) var ball_falls_db: float = -6.0
 ## It is that ball when it lies no farther than this from where it was to come down (it may be laid beside a post), and
 ## it is waited for this long after it was due, in seconds: a guest is told of it a little late.
 @export var ball_tiles: float = 2.5

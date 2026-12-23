@@ -3,7 +3,7 @@ extends RefCounted
 ## a-la-pelota: what a game of ball on the beach is to the ear, from where each thing happens (AlBate). CompanySounds
 ## steps it. One moment, one sound:
 ## - The pitch leaves the hand. One nobody swings at is caught as any throw is, and the peers read that off the batter's
-##   bag, for nobody says it. The swing itself is the stick's own (CreatureSounds, SwingArc).
+##   bag, for nobody says it (PitchWatch). The swing itself is the stick's own (CreatureSounds, SwingArc).
 ## - A strike comes down behind the batter; the third one is called in its place.
 ## - A hit is heard as the stick is seen to meet the ball: a foul, a hit, or one that leaves the cay, which is told by
 ##   itself. Then the catch that makes an out, or the ball that falls on the sand with nobody under it.
@@ -13,16 +13,13 @@ extends RefCounted
 const TILE_PX: float = 16.0
 
 
-## A pitch on its way, or a ball that was hit and is still up.
+## A ball that was hit and is still up.
 class Ball:
 	extends RefCounted
 	var item_id: StringName = &""
-	var batter: int = 0
 	## Whose doing it is, for how loud it is told.
 	var players: Array[int] = []
-	var batted: bool = false
-	## How many of it the batter had as it was thrown; and where it comes down (session coordinates).
-	var had: int = 0
+	## Where it comes down (session coordinates).
 	var spot: Vector2 = Vector2.ZERO
 	## Seconds until it is given up.
 	var left_s: float = 0.0
@@ -42,6 +39,7 @@ var tuning: CompanySoundTuning = null
 var _session: CoopSession = null
 var _peer: int = 0
 var _out: CueOut = null
+var _pitches := PitchWatch.new()
 var _balls: Array[Ball] = []
 var _soon: Array[Later] = []
 # What has just come to lie on the ground, not looked at yet.
@@ -53,6 +51,7 @@ func bind(run_session: CoopSession, peer_id: int, cue_out: CueOut) -> void:
 	_session = run_session
 	_peer = peer_id
 	_out = cue_out
+	_pitches.bind(run_session)
 	var bate := AlBate.of(_session)
 	if bate.pitched.is_connected(_on_pitched):
 		return
@@ -75,36 +74,25 @@ func step(delta: float) -> void:
 		if item != null and not item.is_queued_for_deletion():
 			_land(item)
 	_laid.clear()
+	for pitch: PitchWatch.Pitch in _pitches.step(delta):
+		_by(tuning.caught_id, pitch.batter, _part_db([pitch.pitcher, pitch.batter]))
 	for ball: Ball in _balls.duplicate():
 		ball.left_s -= delta
-		if not ball.batted and _is_in_bag(ball):
-			_balls.erase(ball)
-			_by(tuning.caught_id, ball.batter, _part_db(ball.players))
-		elif ball.left_s <= 0.0:
+		if ball.left_s <= 0.0:
 			_balls.erase(ball)
 
 
 func _on_pitched(pitcher: int, batter: int, item_id: StringName) -> void:
-	var body: PlayerBody = _session.body(batter)
-	if body == null:
-		return
-	var ball := Ball.new()
-	ball.item_id = item_id
-	ball.batter = batter
-	ball.players = [pitcher, batter]
-	ball.had = body.inventory.count_id(item_id)
-	ball.left_s = AlBate.of(_session).let_by_s() + tuning.ball_late_s
-	_balls.append(ball)
-	_by(tuning.throw_id, pitcher, _part_db(ball.players))
+	_pitches.add(pitcher, batter, item_id, tuning.ball_late_s)
+	_by(tuning.throw_id, pitcher, _part_db([pitcher, batter]))
 
 
 # It lies behind them already, and is drawn flying there.
 func _on_missed(batter: int, out: bool) -> void:
-	var ball: Ball = _take(batter, false)
+	var db: float = _part_db(_take_swung(batter))
 	var body: PlayerBody = _session.body(batter)
 	if body == null:
 		return
-	var db: float = _part_db(ball.players if ball != null else [batter])
 	if out and not _somebody_lies():
 		_later(tuning.struck_out_id, body.global_position, db, WorldItem.FLY_S)
 	else:
@@ -112,19 +100,15 @@ func _on_missed(batter: int, out: bool) -> void:
 
 
 func _on_batted(batter: int, item_id: StringName, spot: Vector2, fly_s: float, result: AlBate.Result) -> void:
-	var ball: Ball = _take(batter, false)
-	var body: PlayerBody = _session.body(batter)
-	if body == null:
-		return
-	if ball == null:
-		ball = Ball.new()
-		ball.players = [batter]
+	var ball := Ball.new()
 	ball.item_id = item_id
-	ball.batter = batter
-	ball.batted = true
+	ball.players = _take_swung(batter)
 	ball.spot = spot
 	ball.left_s = fly_s + tuning.ball_late_s
 	_balls.append(ball)
+	var body: PlayerBody = _session.body(batter)
+	if body == null:
+		return
 	var id: StringName = tuning.hit_id
 	if result == AlBate.Result.FOUL:
 		id = tuning.foul_id
@@ -133,14 +117,19 @@ func _on_batted(batter: int, item_id: StringName, spot: Vector2, fly_s: float, r
 	_later(id, body.global_position, _part_db(ball.players), SwingArc.until_blow(_session, body.global_position))
 
 
-# The one that was up the longest is the one that came down.
+# Of the balls that are up, the one that came down where `catcher` stands.
 func _on_caught(catcher: int) -> void:
+	var body: PlayerBody = _session.body(catcher)
+	if body == null:
+		return
 	var players: Array[int] = [catcher]
+	var down: Ball = null
 	for ball: Ball in _balls:
-		if ball.batted:
-			players.append_array(ball.players)
-			_balls.erase(ball)
-			break
+		if down == null or ball.spot.distance_to(body.position) < down.spot.distance_to(body.position):
+			down = ball
+	if down != null:
+		players.append_array(down.players)
+		_balls.erase(down)
 	_by(tuning.caught_id if _somebody_lies() else tuning.ball_out_id, catcher, _part_db(players))
 
 
@@ -154,26 +143,34 @@ func _land(item: WorldItem) -> void:
 	if item.fly_from.is_finite() or item.set_down:
 		return
 	for ball: Ball in _balls:
-		var body: PlayerBody = _session.body(ball.batter)
-		var at: Vector2 = ball.spot if ball.batted or body == null else body.position
-		if ball.item_id == item.item_id and item.position.distance_to(at) <= tuning.ball_tiles * TILE_PX:
+		if ball.item_id == item.item_id and _is_near(item, ball.spot):
 			_balls.erase(ball)
-			_out.place(tuning.ball_falls_id, item.global_position, _part_db(ball.players) + tuning.ball_falls_db)
+			_fall(item, ball.players)
+			return
+	# One that was let by with no room for it in the bag.
+	for pitch: PitchWatch.Pitch in _pitches.flying:
+		var body: PlayerBody = _session.body(pitch.batter)
+		if pitch.item_id == item.item_id and body != null and _is_near(item, body.position):
+			_pitches.flying.erase(pitch)
+			_fall(item, [pitch.pitcher, pitch.batter])
 			return
 
 
-# The ball of `batter`'s that is on its way (`batted`: that is up), no longer waited for as that; null for none.
-func _take(batter: int, batted: bool) -> Ball:
-	for ball: Ball in _balls:
-		if ball.batter == batter and ball.batted == batted:
-			_balls.erase(ball)
-			return ball
-	return null
+func _is_near(item: WorldItem, spot: Vector2) -> bool:
+	return item.position.distance_to(spot) <= tuning.ball_tiles * TILE_PX
 
 
-func _is_in_bag(ball: Ball) -> bool:
-	var body: PlayerBody = _session.body(ball.batter)
-	return body != null and body.inventory.count_id(ball.item_id) > ball.had
+func _fall(item: WorldItem, players: Array[int]) -> void:
+	_out.place(tuning.ball_falls_id, item.global_position, _part_db(players) + tuning.ball_falls_db)
+
+
+# Whose doing the ball is that `batter` has just swung at, which is no longer waited for: theirs, and whoever pitched it.
+func _take_swung(batter: int) -> Array[int]:
+	var players: Array[int] = [batter]
+	var pitch: PitchWatch.Pitch = _pitches.swung(batter)
+	if pitch != null:
+		players.append(pitch.pitcher)
+	return players
 
 
 # Whether anybody is down, or fights not to be.

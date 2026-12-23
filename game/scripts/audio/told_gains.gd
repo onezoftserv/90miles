@@ -15,12 +15,7 @@ var _now_s: float = 0.0
 # Until when a gain of the bag's, and one of the meters', is told by another sound.
 var _bag_until_s: float = -INF
 var _meters_until_s: float = -INF
-# The ball on its way to this peer's player, how many they had of it, and until when it can still come.
-var _ball: StringName = &""
-var _had: int = 0
-var _ball_until_s: float = -INF
-# By batter: who threw what is on its way to them.
-var _pitchers: Dictionary[int, int] = {}
+var _pitches := PitchWatch.new()
 var _trade: WeakRef = null
 
 
@@ -28,6 +23,7 @@ var _trade: WeakRef = null
 func bind(run_session: CoopSession, peer_id: int) -> void:
 	_session = run_session
 	_peer = peer_id
+	_pitches.bind(run_session)
 	if _session.item_tossed.is_connected(_on_tossed):
 		return
 	_session.item_tossed.connect(_on_tossed)
@@ -42,15 +38,16 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 
 ## One frame, `now_s` on the listener's clock.
 func step(now_s: float) -> void:
+	var delta: float = now_s - _now_s
 	_now_s = now_s
 	_follow_trade()
+	# A pitch they let by is in their bag now, and that gain is the catch.
+	if _pitches.step(delta).any(func(pitch: PitchWatch.Pitch) -> bool: return pitch.batter == _peer):
+		_tell_bag()
 
 
 ## Whether what has just come into the bag is told by another sound. One word is good for one gain.
 func takes_bag() -> bool:
-	if _ball_came():
-		_ball_until_s = -INF
-		return true
 	var told: bool = _now_s <= _bag_until_s
 	_bag_until_s = -INF
 	return told
@@ -59,13 +56,6 @@ func takes_bag() -> bool:
 ## Whether what the meters gained at once just now is told by another sound.
 func has_meters() -> bool:
 	return _now_s <= _meters_until_s
-
-
-func _ball_came() -> bool:
-	if _now_s > _ball_until_s:
-		return false
-	var body: PlayerBody = _session.body(_peer)
-	return is_instance_valid(body) and body.inventory.count_id(_ball) > _had
 
 
 func _tell_bag() -> void:
@@ -87,24 +77,17 @@ func _on_tossed(_from_peer: int, to_peer: int, _item_id: StringName, caught: boo
 
 
 func _on_pitched(pitcher: int, batter: int, item_id: StringName) -> void:
-	_pitchers[batter] = pitcher
-	var body: PlayerBody = _session.body(_peer)
-	if batter != _peer or not is_instance_valid(body):
-		return
-	_ball = item_id
-	_had = body.inventory.count_id(item_id)
-	_ball_until_s = _now_s + AlBate.of(_session).let_by_s() + TOLD_S
+	_pitches.add(pitcher, batter, item_id, TOLD_S)
 
 
 func _on_missed(batter: int, _out: bool) -> void:
-	if batter == _peer:
-		_ball_until_s = -INF
+	_pitches.swung(batter)
 
 
 # A hit cheers up whoever batted it and whoever threw it.
 func _on_batted(batter: int, _item_id: StringName, _spot: Vector2, _fly_s: float, result: AlBate.Result) -> void:
-	_on_missed(batter, false)
-	if result != AlBate.Result.FOUL and _shows([batter, _pitchers.get(batter, 0)]):
+	var pitch: PitchWatch.Pitch = _pitches.swung(batter)
+	if result != AlBate.Result.FOUL and _shows([batter, pitch.pitcher if pitch != null else 0]):
 		_tell_meters()
 
 
@@ -116,11 +99,12 @@ func _on_set_ashore(peer: int, _nth: int, _jabita: bool) -> void:
 	_on_both(peer)
 
 
-# `peer`'s bag and meters have gained at once.
+# `peer`'s bag and meters have gained at once. One's own meters even while they are not on the screen: whoever is set
+# ashore still watches a friend as word of it comes, and a guest's own rise a moment later, on the screen again.
 func _on_both(peer: int) -> void:
 	if peer == _peer:
-		_tell_bag()
-	if _shows([peer]):
+		_tell_all()
+	elif _shows([peer]):
 		_tell_meters()
 
 

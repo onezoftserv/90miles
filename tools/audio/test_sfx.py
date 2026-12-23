@@ -125,8 +125,8 @@ GENERATED_IDS = {
     "arrow_turn", "fly_visit", "rack_ready", "motor_away",
     # 2026-12-23, change recien-llegao: what the guard's comings and goings mean: nobody watches the sea, somebody does again, and a friend rowed away.
     "sea_open", "sea_shut", "rowed_off",
-    # 2026-12-23, change a-la-pelota: a game of ball on the beach (a hit, a foul, one that leaves the cay, an out and three strikes) and the patrol launch that runs out of gas at the shore with a friend aboard.
-    "bat_crack", "bat_foul", "bat_homer", "ball_out", "strike_call", "out_of_gas",
+    # 2026-12-23, change a-la-pelota: a game of ball on the beach (a hit, a foul, one that leaves the cay, an out, three strikes and a ball that comes down on the sand) and the patrol launch that runs out of gas at the shore with a friend aboard.
+    "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call", "out_of_gas",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -178,7 +178,7 @@ STRUCK = ("hit_flesh", "hit_shell", "hit_fish", "hit_rock", "hit_big", "hit_meta
           "wings_down", "sand_dig", "skid", "box_lands", "find_box", "machete_cut", "net_over", "moray_bite",
           "mate_hurt", "grip_tug", "anima_nudge",
           # 2026-12-23, change a-la-pelota.
-          "bat_crack", "bat_foul", "bat_homer", "ball_out", "strike_call")
+          "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call")
 
 
 class VoiceTest(unittest.TestCase):

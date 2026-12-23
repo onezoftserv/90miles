@@ -8,9 +8,9 @@ Friends can bat coconuts on the beach now, and the coast guard runs out of gas a
 - **The launch with no gas**: a motor that comes near, coughs twice and gives up, and two feet in the shallows. For a friend set ashore, for oneself, and for a whole party sent back from the station. Then the bag of food from the cook, for whoever was given one.
 - **One deal, one sound**: `trade_done` alone.
 - **On a phone** the tap that chooses what is lit is heard, as the key is.
-- Six new sounds, all synthesised here. The rest is said with sounds the game had.
+- Seven new sounds, all synthesised here. The rest is said with sounds the game had.
 
 ## Impact
 
 - Specs: `audio`.
-- Code: `BallSounds`, new, which `CompanySounds` steps; `ToldGains`, new, which says to `RunSounds` and `MetersHud` that what was gained is told already; `GuardSounds` and its numbers; `HudHoldPanel.choose_lit`, which the key and the finger share; `TradePanel`. Four local signals of `AlBate`, at places that already run on every peer. Nothing in the simulation changes and nothing new is sent.
+- Code: `BallSounds`, new, which `CompanySounds` steps; `PitchWatch`, new, which knows the pitches on their way for it and for the next one; `ToldGains`, new, which says to `RunSounds` and `MetersHud` that what was gained is told already; `GuardSounds` and its numbers; `HudHoldPanel.choose_lit`, which the key and the finger share; `TradePanel`. Four local signals of `AlBate`, at places that already run on every peer. Nothing in the simulation changes and nothing new is sent.

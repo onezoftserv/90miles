@@ -119,11 +119,11 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-23, change recien-llegao: re-pinned on purpose, the bank gains what the guard's comings and
 	# goings mean: nobody watches the sea, somebody does again, and a friend rowed away.
 	# 2026-12-23, change a-la-pelota: re-pinned on purpose, the bank gains a game of ball on the beach (a hit,
-	# a foul, one that leaves the cay, an out and three strikes) and the patrol launch that runs out of gas at
-	# the shore with a friend aboard.
+	# a foul, one that leaves the cay, an out, three strikes and a ball that comes down on the sand) and the
+	# patrol launch that runs out of gas at the shore with a friend aboard.
 	"act_change", "album_new", "all_better", "almendron_motor", "almendron_start", "anima_gust", "anima_nudge",
-	"anima_point", "arrival", "arrow_turn", "back_up", "bag_full", "ball_out", "balsa_saluda", "bandage",
-	"bat_crack", "bat_foul", "bat_homer", "bees", "begin_trip", "belly_turn", "bench_rasp", "bench_tap",
+	"anima_point", "arrival", "arrow_turn", "back_up", "bag_full", "ball_down", "ball_out", "balsa_saluda",
+	"bandage", "bat_crack", "bat_foul", "bat_homer", "bees", "begin_trip", "belly_turn", "bench_rasp", "bench_tap",
 	"big_splash", "bird_chirp", "bird_splash", "birds_day", "bleed_start", "boat_horn", "body_drag", "body_fall",
 	"booby_honk", "boot_step", "boss_rage", "boss_sting", "boss_won", "botija_note", "box_lands", "build_done",
 	"campana_boya", "card_in", "care_done", "casuarinas", "caught_small", "cave_drip", "chest_open", "choice_open",
