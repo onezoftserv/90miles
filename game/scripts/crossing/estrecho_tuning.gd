@@ -66,6 +66,9 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## has let go (`fisherman_let_go_s`).
 @export var fisherman_lead_s: float = 8.0
 @export var fisherman_leave_s: float = 6.0
+## recien-llegao: what he talks with, and how high (SeaSigns). Sound only.
+@export var fisherman_talk_sound_id: StringName = &"habla_armonica"
+@export var fisherman_talk_pitch: float = 1.0
 
 static var _standard: EstrechoTuning = null
 

@@ -61,7 +61,8 @@ const CUT_FROM_ISLAND: int = 2
 ## con-los-dedos: this shell is inside a phone's frame (PhoneFrame), which fits the picture to the glass.
 var framed: bool = false
 ## un-momentico: every run asked for from the title, or again from the summary, is loaded behind `load_wait`'s line: a
-## phone takes seconds over it (PhoneWait).
+## phone takes seconds over it (PhoneWait), and a-oscuras-se-carga: so does an old computer. The next island is then
+## built once the screen is dark. Off for a shell that is not the game itself (a test's), and with no window.
 var covers_loads: bool = false
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
@@ -200,8 +201,11 @@ func _ready() -> void:
 	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
+	fade.still_to_come = _is_island_to_come
 	load_wait = LoadWait.new()
 	add_child(load_wait)
+	if get_tree().current_scene == self and DisplayServer.get_name() != "headless":
+		covers_loads = true
 	apply_display()
 	apply_pixel_filter()
 	apply_comfort()
@@ -939,6 +943,9 @@ func _on_host_away() -> void:
 	var away: bool = session != null and session.host_away and flow in [Flow.RUN, Flow.LOBBY]
 	if away == (away_screen != null):
 		return
+	# recien-llegao: in a run it is a signal that goes and comes back (AlarmSounds). In the lobby nobody listens for one.
+	if flow == Flow.LOBBY:
+		MenuSounds.say(MenuSoundTuning.Said.NO_ANSWER if away else MenuSoundTuning.Said.DONE)
 	if not away:
 		_close_away()
 		return
@@ -1199,6 +1206,7 @@ func _build_run(as_client: bool = false) -> void:
 	travel.name = "Travel"
 	session.add_child(travel)
 	travel.setup(session, island)
+	travel.is_dimming = _is_dimming
 	travel.island_loaded.connect(_on_island_loaded)
 	travel.left_the_chain.connect(_check_run_over)
 	# la-travesia: this peer's libreta (its profile sits beside the settings file).
@@ -1277,6 +1285,7 @@ func _enter_run() -> void:
 	var sounds := RunSounds.new()
 	hud.add_child(sounds)
 	sounds.bind(session, session.multiplayer.get_unique_id(), hud.needle)
+	hud.lure_watch.told.connect(sounds.guard.told)
 	# la-musica: the Músico's song for this peer's player; freed with the HUD.
 	var song_music := SaborMusic.new()
 	hud.add_child(song_music)
@@ -1544,6 +1553,23 @@ func _in_crossing(peer_id: int) -> bool:
 		if is_instance_valid(node) and (node as Crossing).peers().has(peer_id):
 			return true
 	return false
+
+
+# a-oscuras-se-carga: whether the travel fade has yet to cover the screen, which begins here for a host who did not
+# ride (a dead one, whose party has just crossed).
+func _is_dimming() -> bool:
+	if not covers_loads:
+		return false
+	if not fade.is_busy():
+		fade.cover(fade.tuning.travel_color)
+	return fade.phase == ScreenFade.Phase.OUT
+
+
+# a-oscuras-se-carga: on a friend's screen, whether the whole party has left and the host's word of the next island is
+# still on its way (it waits for its own dark first). The host builds the island itself and never asks.
+func _is_island_to_come() -> bool:
+	return flow == Flow.RUN and session != null and travel != null and not session.run_over \
+			and not session.multiplayer.is_server() and travel.check() == IslandTravel.Outcome.TRAVEL
 
 
 # The next island is live: this is its node and its routes now.

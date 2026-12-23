@@ -15,6 +15,8 @@ extends Node2D
 ## el-animo-se-oye: one of its animals bolted from `at` (global pixels). WorldSounds, which finds the
 ## views by GROUP, plays `sound_id` for a player near enough.
 signal scattered(at: Vector2, sound_id: StringName)
+## a-su-tiempo: one came down on its spot or began to dig itself into the sand at `at`; `sound_id` is its kind's.
+signal settled(at: Vector2, sound_id: StringName)
 
 const TILE: float = 16.0
 const GROUP: StringName = &"wildlife"
@@ -242,6 +244,8 @@ func _add(critter: WildlifeCritter) -> void:
 	critter.add_to_group(&"art_view")
 	add_child(critter)
 	critter.scattered.connect(scattered.emit)
+	for calm: Signal in [critter.landed, critter.digs]:
+		calm.connect(func() -> void: settled.emit(critter.global_position, critter.kind.settle_sound_id))
 	critters.append(critter)
 
 

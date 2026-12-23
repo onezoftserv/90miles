@@ -35,7 +35,7 @@ Its name, in the middle of a sentence: *el campo de golf* / *the golf course*.
 | what is behind the sand | Cruzando la calle hay una ventana que huele a café, y delante de la ventana, gente discutiendo. Ya uno se siente en su casa. | Across the street there's a window that smells like coffee, and in front of the window, people arguing. It feels like home already. |
 | first scene, 1 | La señora de la ventana no coge el dinero: «Primero dime quién gana la pelota este año». | The lady in the window won't take the money: "First tell me who's taking the pennant this year." |
 | first scene, 2 | Se discutió una hora. El café se enfrió dos veces, y dos veces lo volvieron a colar. | The argument went on for an hour. The coffee went cold twice, and twice they brewed it again. |
-| second scene, 1 | «¿Cuánto es?» «Na'. El primero va por la casa». «¿Y cómo supo que es el primero?» «Por el charco». | "How much is it?" "Nothing. The first one's on the house." "How did you know it's the first one?" "The puddle." |
+| second scene, 1 | «¿Cuánto es?» «Na'. El primero va por la casa». «¿Y cómo sabe que es el primero?» «Por el charco». | "How much is it?" "Nothing. The first one's on the house." "How did you know it's the first one?" "The puddle." |
 | second scene, 2 | Los tres que esperan explican, a la vez, que el café de allá era mejor. Van por el cuarto. | The three people waiting explain, all at once, that the coffee back home was better. They're on their fourth cup. |
 
 ## 4. The dog beach

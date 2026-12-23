@@ -16,11 +16,11 @@ Their names, where one is shown: El funcionario / The clerk; El vendedor / The s
 | again | He calls out | ¡Un momento! ¿Usted otra vez, y con otro medio flotante? | One moment! You again, with yet another flotation device? |
 | held | He puts the chain on | Queda retenido para su propia protección. La de él, no la de usted. | It is being held for protection. Its protection, not yours. |
 | terms | Right after | Son tres cuños. Con el tercero me quedo con %s, de evidencia. | Three stamps. With the third one, I keep %s as evidence. |
-| waiting | Right after, under his umbrella | O espere a que cumpla mis ocho horas. La sombra es gratis; el agua, no. | Or wait out my eight hours. The shade is free. The water is not. |
+| waiting | Right after, under his umbrella | O espere a que cumpla mis ocho horas. Hay sombra. El agua está solicitada. | Or wait out my eight hours. There is shade. The water has been requested. |
 | wrong window | At a window whose turn has not come | Para este cuño falta el de la ventanilla %s. Vaya, que yo lo alcanzo. | This one needs the stamp from window %s first. Go on, I will catch up. |
 | stamp 1 | | Primer cuño. La %s abre cuando cierre esta. Y en esa también estoy yo. | First stamp. Window %s opens when this one closes. That one is also me. |
 | stamp 2 | | Segundo cuño. Falta la %s. Si ve a alguien corriendo, soy yo. | Second stamp. Window %s is left. If you see someone running, it is me. |
-| stamp 3 | | Tercer cuño. Usted ya puede irse. Yo ya puedo almorzar. | Third stamp. You may go now. I may have lunch now. |
+| stamp 3 | | Tercer cuño. Usted ya puede irse. Yo ya puedo almorzar. | Third stamp. You are free to go. And I am free to have lunch. |
 | nobody there | He reaches a window and nobody waits | ¿El próximo? Nadie. Así da gusto trabajar. | Next? Nobody. Now this is what I call a good day at work. |
 | cutting | The first noise of the cut | ¡Oiga! ¡Eso es propiedad del Estado! ¡La cadena, digo! | Hey! That is State property! The chain, I mean! |
 | cut | The chain gives | Muy bien. ¿Y ahora con qué voy a retener la próxima? | Very well. And what am I supposed to hold the next one with? |
@@ -50,12 +50,12 @@ What he keeps, for `%s`:
 | again | To the customer | ¡Mira qué balsa! Mejor que la del otro día, que era del mismo dueño. | Look at this raft! Better than the other day's. Same owner, too. |
 | customer | Right after | ¿Y flota? | Does it float? |
 | guarantee | Right after | Hasta ahora, sí. Te doy garantía hasta la orilla. | So far, yes. It's guaranteed as far as the shoreline. |
-| panel | The words over the choices | ¿Tuya? Mejor, ya la conoces. Son %s, o cosas que lo valgan. El coco es la única moneda que no baja. Bueno, de la mata sí. | Yours? Good, you know it already. That's %s, or the same in goods. Coconuts never drop. Well, off the tree they do. |
+| panel | The words over the choices | ¿Tuya? Mejor, ya la conoces. Son %s, o cosas que lo valgan. El coco es la única moneda que no baja. Bueno, de la mata sí. | Yours? Good, you know it already. That's %s, or the same in goods. Coconuts never drop in value. Only off the tree. |
 | panel, part paid | The same, once he has been given something | Todavía me debes %s. Sigue, que vas bien. | You still owe me %s. Keep going, you're doing fine. |
 | panel, parking | The same, once he was answered right | Es tuya, no hay duda. Entonces me debes el parqueo: %s. | It's yours, no doubt about it. So you owe me for the parking: %s. |
 | row 1 | | Darle: %s x%d | Give him: %s x%d |
 | row 1, too much | It is worth more than is owed | Darle: %s x%d (no da vuelto) | Give him: %s x%d (he has no change) |
-| row 1, dimmed | Nothing in hand he would take | Ponte en la mano algo que valga | Hold something worth paying with |
+| row 1, dimmed | Nothing in hand he would take | Ponte en la mano algo que valga | Hold something he'd take as payment |
 | row 1, dimmed | Seawater in hand | ¿Agua de mar? De eso tengo la playa entera. | Seawater? I've got a whole beach of it. |
 | row 2 | While a question is left | Probarle que es tuya (si fallas, sube el precio) | Prove it's yours (get it wrong and the price goes up) |
 | row 2, dimmed | He is asking somebody else | Le 'tá preguntando a otro | He's busy asking somebody else |
@@ -107,7 +107,7 @@ The answers to `cuantos`: the number, and "Ninguna" / "None" for 0.
 | prompt, chain, no tool | La cadena se corta con machete o alicate. | A machete or pliers will cut the chain. |
 | prompt, chain, tool in hand | Cortar la cadena (se rompe la herramienta) | Cut the chain (it breaks the tool) |
 | prompt, seller | En venta. Se cansa en %d h. | For sale. He gives up in %d h. |
-| prompt, while he asks somebody else | Zafarla mientras pregunta (queda floja) | Untie it while he asks (it comes loose) |
+| prompt, while he asks somebody else | Zafarla mientras pregunta (queda floja) | Untie it while he asks (weakens the lashings) |
 | prompt, another way off is laid here | Las otras salidas 'tán en la libreta. | The other ways off are in the libreta. |
 | goal row, clerk | Retenida: %d/3 cuños, cierra en %d h | Held: %d/3 stamps, office closes in %d h |
 | goal row, seller | En venta: se cansa en %d h | For sale: he gives up in %d h |
@@ -119,21 +119,21 @@ The answers to `cuantos`: the number, and "Ninguna" / "None" for 0.
 | rest, hint in the shade | [%s] Esperar por la balsa | [%s] Wait for the raft |
 | rest, hint out of it, near the raft | Pa' esperar por la balsa, [%s] bajo la sombrilla | To wait for the raft, [%s] under the umbrella |
 | rest, title with the eyes closed | Esperando a que suelten la balsa… | Waiting for them to let the raft go… |
-| rest, the wait's end | Ya soltaron la balsa. ¡Arriba! | They've let the raft go. Up! |
+| rest, the wait's end | Ya soltaron la balsa. ¡Arriba! | They've let the raft go. On your feet! |
 
 ## 4. The libreta
 
 | | Español | English |
 | --- | --- | --- |
-| `retenida:cunos` | Me retuvieron la balsa pa' protegerla y la solté con tres cuños. Ahora tiene más papeles que yo. | They held my raft to protect it, and three stamps got it out. Now it has more papers than I do. |
+| `retenida:cunos` | Me retuvieron la balsa y la solté con tres cuños. Tres ventanillas y un solo funcionario: corrió más él que yo. | They held my raft, and three stamps got it out. Three windows, one clerk: he did more running than I did. |
 | `retenida:cadena` | Le corté la cadena al funcionario. El sello de papel se lo respeté: ese no molestaba a nadie. | I cut the clerk's chain. The paper seal I left alone: it wasn't bothering anybody. |
-| `retenida:hora` | El funcionario cumplió sus ocho horas y se fue. Nunca me había alegrao tanto de un horario de oficina. | The clerk put in his eight hours and left. I've never been so glad of office hours. |
-| `retenida:dejada` | Dejé la balsa retenida y salí en otra cosa. Más protegida que ahí no va a estar nunca. | I left the raft where they held it and took another way. It'll never be better protected than there. |
+| `retenida:hora` | El funcionario cumplió sus ocho horas y se fue. Nunca me había alegrao tanto de un horario de oficina. | The clerk put in his eight hours and left. I've never been so grateful for office hours. |
+| `retenida:dejada` | Dejé la balsa retenida y salí en otra cosa. Más protegida que ahí no va a estar nunca. | I left the raft in the clerk's custody and found another way off. It'll never be better protected. |
 | `venta:pago` | Compré mi propia balsa, de segunda mano. El dueño anterior la tenía bien cuidada. | I bought my own raft, secondhand. The previous owner had taken good care of it. |
 | `venta:parqueo` | Demostré que la balsa era mía, y me cobraron el parqueo. En una playa. Con una sola balsa. | I proved the raft was mine, and got charged for parking. On a beach. With one raft on it. |
 | `venta:soltada` | Mientras uno le contestaba al vendedor, el otro zafó la balsa. Lo que se ha perdido el teatro. | While one of us answered the seller, another untied the raft. The theater has no idea what it's missing. |
 | `venta:hora` | Un hombre se pasó ocho horas vendiendo mi balsa y nadie la quiso. Me ofendí un poco. | A man spent eight hours trying to sell my raft, and nobody wanted it. I took that a little personally. |
-| `venta:dejada` | Dejé la balsa en venta y salí en otra cosa. Si la compran, que me escriban. | I left the raft up for sale and took another way. If it sells, I hope somebody writes. |
+| `venta:dejada` | Dejé la balsa en venta y salí en otra cosa. Si la compran, que me escriban. | I left the raft up for sale and found another way off. If it sells, I hope somebody writes. |
 
 ## 5. The last page
 
@@ -142,12 +142,12 @@ The answers to `cuantos`: the number, and "Ninguna" / "None" for 0.
 | `retenida:cunos` | Allá preguntaron por los papeles de la balsa. Era la única que los tenía. | Over there they asked for the raft's papers. It was the only one who had any. |
 | `retenida:cadena` | La cadena cortada sigue en el inventario. Todos los diciembres la cuentan como dos. | The cut chain is still in the inventory. Every December they count it as two. |
 | `retenida:hora` | El funcionario sigue cumpliendo sus ocho horas. Ahora protege la cadena. | The clerk still puts in his eight hours. Now he protects the chain. |
-| `retenida:dejada` | El expediente de la balsa sigue abierto. Falta el tercer cuño, y el del cuño 'tá almorzando. | The raft's file is still open. It needs its third stamp, and the man with the stamp is at lunch. |
+| `retenida:dejada` | El expediente de la balsa sigue abierto. El funcionario se citó a sí mismo pa'l jueves, y no se presentó. | The raft's file is still open. The clerk gave himself an appointment for Thursday, and didn't show up. |
 | `venta:pago` | La garantía era hasta la orilla. Y hasta la orilla llegó. | It was guaranteed as far as the shoreline. And that's as far as it had to go. |
 | `venta:parqueo` | El recibo del parqueo también cruzó. Allá lo miraron y dijeron: qué barato. | The parking receipt made it across too. People over there looked at it and said: what a bargain. |
 | `venta:soltada` | El vendedor la sigue vendiendo. Dice que la balsa viene en camino. | The seller is still selling it. He says the raft is on its way. |
-| `venta:hora` | El que la vendía jura que no la quería nadie ni regalá. Y mira tú. | The seller swears nobody would have taken it as a gift. And look at it now. |
-| `venta:dejada` | La balsa sigue en venta. Un solo dueño, que salió apurao. | The raft is still for sale. One owner, who left in a hurry. |
+| `venta:hora` | El que la vendía jura que no la quería nadie ni regalá. Y mira tú. | The seller swears he couldn't even give that raft away. And look at it now. |
+| `venta:dejada` | La balsa sigue en venta. El cliente todavía lo 'tá pensando. | The raft is still for sale. The customer is still thinking it over. |
 
 ## 6. Ramón's news
 

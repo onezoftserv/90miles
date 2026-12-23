@@ -87,6 +87,11 @@ func _choose() -> void:
 	choose(highlighted)
 
 
+# que-no-canse: a stack that comes into the bag is heard as any pick-up is (RunSounds).
+func _is_heard() -> bool:
+	return highlighted != PUT_CHOICE and is_instance_valid(locker) and locker.gives(_body(), highlighted - 1)
+
+
 func _bar_width(rect: Rect2) -> float:
 	return super(rect) - COLUMNS * SLOT_STEP_PX - SLOT_GAP_PX
 

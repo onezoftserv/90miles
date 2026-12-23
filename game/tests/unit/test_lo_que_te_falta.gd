@@ -96,6 +96,15 @@ func test_solo_the_first_time_with_somebody_says_how_many_there_are() -> void:
 	var told: Array = made.prizes.filter(func(prize: RunPrize) -> bool: return prize.kind == RunPrize.Kind.PEOPLE)
 	assert_eq(told.size(), 1)
 	assert_eq((told[0] as RunPrize).use, RunPrize.PEOPLE_KEPT % [2, LoVisto.people(null).size()])
+	assert_false((told[0] as RunPrize).completes, "there is more to meet")
+
+
+func test_solo_the_last_of_everybody_is_the_big_prize() -> void:
+	var one: Array[StringName] = [&"marisol"]
+	assert_false(RunPrize.people(one, Vector2i(24, 25)).completes)
+	var last: RunPrize = RunPrize.people(one, Vector2i(25, 25))
+	assert_true(last.completes, "as the last cay and the last way off")
+	assert_eq(last.use, RunPrize.PEOPLE_ALL)
 
 
 func test_the_count_has_other_words_every_third_of_the_way() -> void:

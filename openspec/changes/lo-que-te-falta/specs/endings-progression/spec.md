@@ -32,6 +32,11 @@ The profile SHALL count the cays a player's party stood on by variant, the openi
 - **WHEN** a run in which they met Marisol ends
 - **THEN** the summary's prize reads "Gente nueva: Marisol." and "Llevas 7 de 25. Se van a acordar de ti, pa' bien o pa' mal."
 
+#### Scenario: Solo, everybody
+- **GIVEN** exactly one player offline who has met everybody but Marisol
+- **WHEN** a run in which they met Marisol ends
+- **THEN** the prize says "Ya conoces a to' el mundo. Ahora te toca colar el café." and sounds as the last of its kind, like the last cay
+
 #### Scenario: Solo, further on
 - **GIVEN** exactly one player offline who has seen four of eighteen cays
 - **WHEN** a run in which they first stood on three more ends, and later one that brings the count to thirteen

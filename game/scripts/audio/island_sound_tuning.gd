@@ -36,6 +36,9 @@ const STANDARD_PATH: String = "res://resources/island_sounds.tres"
 @export var gust_id: StringName = &"gust"
 @export var gust_gap_s: Vector2 = Vector2(5.0, 12.0)
 @export var gust_db: Vector2 = Vector2(-9.0, 0.0)
+## a-su-tiempo: the gusts that are drawn: no two heard nearer than the first, and the dice wait the second after one,
+## longer than the next one drawn takes to come.
+@export var gust_drawn_s: Vector2 = Vector2(3.0, 15.0)
 
 @export_group("Lightning")
 ## The ground crackles where the bolt will fall; the grass there burns a moment after it has.

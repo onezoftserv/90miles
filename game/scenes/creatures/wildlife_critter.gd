@@ -20,8 +20,10 @@ enum State {
 
 ## el-animo-se-oye: it bolted from `at` (global pixels); `sound_id` is its kind's sound, empty for none.
 signal scattered(at: Vector2, sound_id: StringName)
-## los-bichos-vivos: a bird came down on its spot; a burrower was all the way in the ground.
+## los-bichos-vivos: a bird came down on its spot; a burrower began to dig (a-su-tiempo), and was all the way in the
+## ground.
 signal landed
+signal digs
 signal dug_in
 
 const TILE: float = 16.0
@@ -66,6 +68,7 @@ var _entry: CreatureArtEntry = null
 var _low: float = 0.0
 ## 0 on the ground to 1 all the way in it.
 var _dug: float = 0.0
+var _digging: bool = false
 ## Where it comes in from, off its spot.
 var _from: Vector2 = Vector2.ZERO
 var _state_s: float = 0.0
@@ -189,6 +192,9 @@ func _flee(delta: float) -> void:
 		if _state_s < dig_from:
 			position += flee_dir * step_px
 		else:
+			if not _digging:
+				_digging = true
+				digs.emit()
 			_dug = clampf((_state_s - dig_from) / maxf(kind.burrow_s, 0.001), 0.0, 1.0)
 		if t < 1.0:
 			return
@@ -216,14 +222,17 @@ func _return() -> void:
 	if left <= 0.0:
 		position = home
 		if at_sea:
+			# Beside the vessel again, in the air: it lands on nothing.
 			_facing = Vector2.UP
-		landed.emit()
+		else:
+			landed.emit()
 		_enter(State.IDLE)
 
 
 func _enter(next: State) -> void:
 	state = next
 	_state_s = 0.0
+	_digging = false
 	if next == State.FLEE or next == State.AWAY:
 		_dug = 0.0
 	if next == State.RETURN:

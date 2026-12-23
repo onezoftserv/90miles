@@ -6,7 +6,7 @@ While the plaster cake lies ashore with a tier left, on whatever island it is, e
 #### Scenario: Solo, coconuts under the palm
 - **GIVEN** one offline player with 4 coconuts in the bag on the crescent by day, 4 tiles from a nest, and the cake where Felo laid it
 - **WHEN** a gull swoops
-- **THEN** it goes to the cake, the player still has 4 coconuts, the row says "La gaviota probó el cake. Se fue a buscar al encargao.", and the gull is away 30 s
+- **THEN** it goes to the cake, the player still has 4 coconuts, the row says "La gaviota probó el cake y se fue. Lo encontró un poco seco.", and the gull is away 30 s
 
 #### Scenario: Solo, dragging it past
 - **GIVEN** the same player dragging the cake to the raft with the coconuts in the bag
@@ -31,7 +31,7 @@ While the plaster cake lies ashore with a tier left, on whatever island it is, e
 #### Scenario: Solo, the last crossing
 - **GIVEN** one offline rider with 3 roasted fish and the cake aboard with two tiers, the galleguito on their head
 - **WHEN** its theft roll comes up
-- **THEN** they still have 3 fish, the cake has two tiers, no theft has been counted, and they say over their head "¡Muerde, muerde! ...Yeso. Míralo repensando su vida."
+- **THEN** they still have 3 fish, the cake has two tiers, no theft has been counted, and they say over their head "¡Muerde, muerde! ...Yeso. Eso te pasa por fresco."
 
 #### Scenario: Four players and one cake
 - **GIVEN** a host and three clients on the crescent, one of them with food in hand 2 tiles from a nest

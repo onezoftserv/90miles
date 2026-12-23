@@ -30,3 +30,5 @@ fisherman_more = Array[PackedStringArray]([PackedStringArray("¡Un diésel viejo
 fisherman_line_s = 8.0
 fisherman_lead_s = 8.0
 fisherman_leave_s = 6.0
+fisherman_talk_sound_id = &"habla_armonica"
+fisherman_talk_pitch = 1.0

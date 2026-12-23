@@ -57,6 +57,8 @@ var icon: Texture2D = null
 var first_sight: Sight = null
 ## cada-oficio-cumple: of a landing this peer's player did not live to see.
 var without: bool = false
+## recien-llegao: it is the last of its kind: every cay, every way off, everybody met, a landing with every oficio.
+var completes: bool = false
 
 
 ## "Recuerdo nuevo: Nudo del pescador."
@@ -90,6 +92,8 @@ static func landed_as(data: BackgroundData, left: int, died: bool = false) -> Ru
 	var words: String = Habla.t(LANDED_LEFT) % left if left > 1 else Habla.t(LANDED_LEFT_ONE if left == 1 else LANDED_LEFT_NONE)
 	var made := _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
 	made.without = died
+	# Nobody cheers over a death: the last of its kind is a small prize for whoever did not live to see it.
+	made.completes = left <= 0 and not died
 	return made
 
 
@@ -129,12 +133,12 @@ static func recipes(ids: PackedStringArray) -> RunPrize:
 ## The cays `seen_now` for the first time, in one prize, with how many there are `of` all (LoVisto.count, this
 ## run's counted); null for none.
 static func sights(seen_now: Array[Sight], of: Vector2i) -> RunPrize:
-	return _first_times(Kind.SIGHTS, &"sights", seen_now, how_many(of, [SIGHTS_KEPT, SIGHTS_MANY, SIGHTS_MOST, SIGHTS_ALL]))
+	return _first_times(Kind.SIGHTS, &"sights", seen_now, of, [SIGHTS_KEPT, SIGHTS_MANY, SIGHTS_MOST, SIGHTS_ALL])
 
 
 ## lo-visto: the ways off used for the first time, the same.
 static func ways(used_now: Array[Sight], of: Vector2i) -> RunPrize:
-	return _first_times(Kind.WAYS, &"ways", used_now, how_many(of, [WAYS_KEPT, WAYS_MANY, WAYS_MOST, WAYS_ALL]))
+	return _first_times(Kind.WAYS, &"ways", used_now, of, [WAYS_KEPT, WAYS_MANY, WAYS_MOST, WAYS_ALL])
 
 
 ## lo-que-te-falta: `of.x` of `of.y` in the words that go with it: `lines` holds the one of each third of the way,
@@ -146,13 +150,14 @@ static func how_many(of: Vector2i, lines: Array[String]) -> String:
 	return Habla.t(lines[of.x * (lines.size() - 1) / of.y]) % [of.x, of.y]
 
 
-static func _first_times(of_kind: Kind, id_made: StringName, sights_new: Array[Sight], words: String) -> RunPrize:
+static func _first_times(of_kind: Kind, id_made: StringName, sights_new: Array[Sight], of: Vector2i, lines: Array[String]) -> RunPrize:
 	var names := PackedStringArray()
 	for sight: Sight in sights_new:
 		names.append(LoVisto.mid_sentence(sight.name))
 	if names.is_empty():
 		return null
-	var made := _make(of_kind, id_made, ", ".join(names), words, null)
+	var made := _make(of_kind, id_made, ", ".join(names), how_many(of, lines), null)
+	made.completes = of.x >= of.y
 	made.first_sight = sights_new[0]
 	return made
 
@@ -167,7 +172,9 @@ static func people(ids: Array[StringName], of: Vector2i) -> RunPrize:
 			names.append(Habla.field(data, "name"))
 	if names.is_empty():
 		return null
-	return _make(Kind.PEOPLE, &"people", ", ".join(names), how_many(of, [PEOPLE_KEPT, PEOPLE_MANY, PEOPLE_MOST, PEOPLE_ALL]), null)
+	var made := _make(Kind.PEOPLE, &"people", ", ".join(names), how_many(of, [PEOPLE_KEPT, PEOPLE_MANY, PEOPLE_MOST, PEOPLE_ALL]), null)
+	made.completes = of.x >= of.y
+	return made
 
 
 static func _items(of_kind: Kind, ids: PackedStringArray, kept: String) -> RunPrize:

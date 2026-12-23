@@ -182,6 +182,25 @@ func test_it_comes_apart_floats_again_and_is_mended() -> void:
 	assert_eq(ear.ids().back(), &"lash_plank")
 
 
+# a-su-tiempo: the weed that lets go and the water that closes over a wreck, as their drawings tell it.
+func test_the_weed_lets_go_and_the_wreck_goes_under_when_they_are_seen_to() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
+	_listen(crossing)
+	ear.shots.clear()
+	var weed := crossing.get_node(^"Weed") as CrossingWeed
+	var wreck := crossing.get_node(^"Wreck") as CrossingWreck
+	weed.loosened.emit(crossing.deck_center())
+	assert_eq(ear.ids(), [&"weed_off"] as Array[StringName])
+	wreck.went_under.emit(crossing.deck_center())
+	assert_eq(ear.ids(), [&"weed_off", &"wreck_under"] as Array[StringName], "each once")
+	assert_almost_eq(float(ear.shots[1][2]), 0.0, 0.2, "from under one's feet")
+	sounds.step(0.1)
+	ear.shots.clear()
+	sounds.session = null
+	weed.loosened.emit(crossing.deck_center())
+	assert_eq(ear.ids(), [] as Array[StringName], "nobody rides it any more")
+
+
 func test_the_rider_falls_in_climbs_back_and_ties_themselves_down() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
 	_listen(crossing)

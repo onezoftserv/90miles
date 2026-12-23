@@ -15,6 +15,8 @@ extends Node2D
 
 ## A find changed on this peer (taken, let go, used up, laid).
 signal load_changed(index: int)
+## recien-llegao, sound only (HandSounds): `find` goes aboard a raft that sails.
+signal went_aboard(find: HeavyLoad)
 
 const NAME: StringName = &"HeavyLoads"
 const LOAD_NAME: String = "Load%d"
@@ -504,6 +506,12 @@ func cargo_for(raft: Raft) -> Array[HeavyLoad]:
 			near.append(find)
 	near.sort_custom(func(a: HeavyLoad, b: HeavyLoad) -> bool: return gaps[a] < gaps[b] or (gaps[a] == gaps[b] and loads.find(a) < loads.find(b)))
 	return near.slice(0, table.raft_cargo)
+
+
+## Every peer: `raft` sails, and what is about to go with it is told. The host takes it right after (`load_cargo`).
+func tell_aboard(raft: Raft) -> void:
+	for find: HeavyLoad in cargo_for(raft):
+		went_aboard.emit(find)
 
 
 ## Host: `raft` sails. The finds left beside it ride with it, up to the table's count. The island calls

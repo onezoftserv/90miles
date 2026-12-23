@@ -27,12 +27,12 @@ In the order of `hay-puesto`: the greeting, where they are going, what they need
 | | Español | English |
 | --- | --- | --- |
 | first, 1 | El paquete de la semana, en nueve bultos. Cabe en un disco, pero así se cobra mejor. | This week's TV, in nine bundles. It all fits on one disk, but this way I can charge more. |
-| first, 1, to whoever met him at sea, in this run or an earlier one | ¿Y esa balsa? Yo era el de la jaba en la cabeza. Ahora viajo en primera: con piso. | Don't I know that raft? I had the bag on my head. I'm in first class now: a floor. |
+| first, 1, to whoever met him at sea, in this run or an earlier one | ¿Y esa balsa? Yo era el de la jaba en la cabeza. Ahora viajo en primera: con piso. | Don't I know that raft? I had the bag on my head. Now I travel first class: with a floor. |
 | first, 2 | Internet hay. Lo que no hay es saldo. Mientras tanto, la internet soy yo, y a pie. | Internet, yes. Money for internet, no. So for now I'm the internet, on foot. |
 | again, 1 | ¡Contigo sí se llega! En tres cayos lloraron con el final. En otro, piden la devolución. | You always get me there! Three cays cried at the ending. A fourth wants its money back. |
-| again, 2 | Esta semana traigo la segunda temporada. La primera 'tá en el fondo. | This week it's season two. Season one's on the bottom. |
-| where | Reparto en %s, en balsa o bote. En carro se me enreda la trama. | I deliver to %s, by raft or boat. Cars put too many twists in the plot. |
-| what he needs | Si remas mucho pa' un lao, la tonga se ladea. Enderézala o amárrala: soga, nylon o trapo. | Go far to one side and the stack leans. Straighten it or tie it: rope, fishing line, rag. |
+| again, 2 | Esta semana traigo la segunda temporada. La primera 'tá en el fondo. | This week it's season two. Season one's at the bottom of the sea. |
+| where | Reparto en %s, en balsa o bote. Carro no: el chofer dice el final. | I deliver to %s, by raft or boat. No cars: drivers spoil the ending. |
+| what he needs | Si remas mucho pa' un lao, la tonga se ladea. Enderézala o amárrala: soga, nylon o trapo. | Paddle far to one side and the stack leans. Straighten or tie it: rope, fishing line, rag. |
 | chat 1 | Yo sé cómo acaban to'as las novelas. Por eso no me invitan a ninguna casa. | I know how every novela ends. That's why nobody ever invites me over. |
 | chat 2 | El capítulo lo vendo yo. El apagón lo pone el Estado, y siempre en lo mejor. | I sell the episode. The State throws in the blackout, always at the best part. |
 | chat 3 | Una abuela me paga adelantao pa' que le diga quién se muere. Le gusta 'tar preparada. | One grandma pays in advance so I'll tell her who dies. She likes to be prepared. |
@@ -63,10 +63,10 @@ She and he take turns; the panel has the name of whoever speaks.
 | | Español | English |
 | --- | --- | --- |
 | first, 1 | Hoy no trabajo: viajo de civil. Tutéame. Digo, tutéeme. Es la costumbre. | I'm off duty, in plain clothes. Relax. That's an order. Sorry. Force of habit. |
-| first, 1, to whoever met him at sea, in this run or an earlier one | Su cara la tengo en un acta. Pero hoy no: hoy viajo de civil. | I have your face on file. But that's work. Today I'm in plain clothes. |
+| first, 1, to whoever met him at sea, in this run or an earlier one | Usted me debe una multa. Pero hoy viajo de civil: hoy me la debe en confianza. | You owe me a fine. But today I'm in plain clothes. Today you owe it to me as a friend. |
 | first, 2 | El maletín no se toca. Son documentos. Si se mueven, es el aire. | Nobody touches the briefcase. It's documents. If they move, it's the wind. |
 | again, 1 | Usted otra vez. Digo, tú. Traigo el mismo maletín, con otros documentos. | You again, citizen. I mean, hi. Same briefcase, different documents. |
-| again, 2 | Me dieron el diploma: ni una irregularidad en toda la costa. Es que no miré. | They gave me the diploma: not one violation on the whole coast. I wasn't looking. |
+| again, 2 | Me dieron el diploma: ni una irregularidad en toda la costa. Es que no miré. | They gave me a diploma: not one violation on the whole coast. I wasn't looking. |
 | where | Destino: %s, en balsa o bote. Asuntos personales. No lo anote. | Destination: %s, by raft or boat. Personal business. Don't write it down. |
 | what he asks | Le pido una sola cosa: lo que flote, déjelo flotar. Eso tiene dueño. | I ask only one thing. Whatever floats by, let it float. It belongs to somebody. |
 | chat 1 | Yo también soy del pueblo. De ocho a cinco no; pero de cinco a ocho, sí. | I'm one of the people too. Not from eight to five. But from five to eight, yes. |
@@ -118,7 +118,7 @@ After a capture on the way, in the place of the greeting:
 | lost 4, *soft* | The same, with clean speech | ¡La novela! ¡Ahora me la tengo que inventar yo! | The novela! Now I've got to make it up myself! |
 | lost 5 | And any other | Otro más. Los tiburones van a 'tar al día. | There goes another. The sharks will be all caught up. |
 | calm 1 | | No me preguntes quién es el padre. No insistas. Bueno, ya: es el jardinero. | Don't ask me who the father is. Stop pushing. All right: it's the gardener. |
-| calm 2 | | Nueve bultos y ni un comercial. Eso no lo tienen ni allá. | Nine bundles and not one commercial. Not even la Yuma has that. |
+| calm 2 | | Nueve bultos y un solo comercial: el del salón de uñas de mi prima. | Nine bundles and only one commercial: my cousin's nail salon. |
 | land | | ¡Tierra! Y le ganamos al lunes. | Land! And we beat Monday. |
 | broken | The raft breaks | ¡Agárrate de un bulto, que la cultura flota! | Grab a bundle! Culture floats! |
 
@@ -171,7 +171,7 @@ And when nobody takes one across, they do speak to each other:
 | | When | Who | Español | English |
 | --- | --- | --- | --- | --- |
 | off | Setting off | she | Yo de este lao y él del otro. Si la balsa se parte, ya 'tá repartía. | I'm on this side, he's on that one. If the raft splits, it's already divided. |
-| calm 1 | | he | El mar 'tá callao. Así se ponía ella justo antes. | The sea's gone quiet. That's how she'd get, right before. |
+| calm 1 | | he | Ella va callá. Nueve años divorciaos, y eso todavía me pone nervioso. | She's gone quiet. Nine years divorced, and that still makes me nervous. |
 | calm 2 | | she | Aquí no hay puerta que tirar. 'Toy perdiendo la práctica. | There's no door to slam out here. I'm getting out of practice. |
 | land | | she | ¡Tierra! Dile que a él le toca la mitad del sol. | Land! Tell him his half's the one in the sun. |
 | broken | The raft breaks | he, to her | ¡Dame la mano! Por hoy na' más. | Give me your hand! Just for today. |
@@ -213,7 +213,7 @@ Aloud, two and a half seconds after you land, with what they owe you.
 | `ex` | good | she | Con tus recaos nos llevamos mejor que casaos. Coge la nevera. | Thanks to you we get along better than when we were married. Take the cooler. |
 | | | he | Mi mitad también. | My half too. |
 | `ex` | fair | he | Una sola pelea. En la casa eso es el desayuno. Toma: un coco de cada uno. | Only one fight. At home that's just breakfast. Here: a coconut from each of us. |
-| `ex` | poor | she | Por fin 'tamos de acuerdo en algo: la culpa es tuya. | We finally agree on something: it's your fault. |
+| `ex` | poor | she | La culpa la partimos en tres. A ti te toca el pedazo grande. | We split the blame three ways. You get the big piece. |
 | | | he | Ven, que lleva abrazo. Uno de cada lao. | Come here. The blame comes with a hug. One from each side. |
 | `civil` | good | | Cero irregularidades. Decomiso a su favor dos mangos y un documento. | Zero violations. I confiscate, in your favor, two mangoes and one document. |
 | `civil` | fair, and somebody looked | | Usted no vio nada y yo tampoco. Tenga: un documento. Con limón mejora. | You saw nothing and neither did I. Here, have a document. It's better with lime. |
@@ -235,7 +235,7 @@ If you talk to them after that, in turns:
 | `civil`, first, when he has paid a lobster on an island where the fisheries inspector stands | | Cómase aquí el documento: en este cayo hay un colega que sí está trabajando. | Eat the document right here: there's a colleague on this cay who is on duty. |
 | `civil` 1 | | Aquí no hay a quién multar. Ya multé mi sombra: exceso de sombra. | There's nobody to ticket here. I already wrote up my shadow: too much shade. |
 | `civil` 2 | | Dejé el maletín abierto. El resto del archivo se fue caminando. | I left the briefcase open. The rest of the archive walked off. |
-| `paquete` and `ex`, somebody missing | | Aquí 'toy. Hazme un cuento suyo, aunque sea mentira. | I'm right here. Tell me a story about them. It can be a lie. |
+| `paquete` and `ex`, somebody missing | | Aquí 'toy. Cuéntame una de las suyas, aunque sea mentira. | I'm right here. Tell me a story about them. It can be a lie. |
 | `civil`, somebody missing | | Aquí estoy. Cuénteme algo de quien falta. No queda en acta. | I'm right here. Tell me a story about them. It's off the record. |
 
 ## 6. The man in yellow
@@ -259,7 +259,7 @@ In the place of his word on the print, as for the other three.
 | `ex` | fair | Crucé con dos divorciaos. Se gritaron una sola vez, y fue casi bonito: a dos voces. | I crossed with two exes. They only yelled once, and it was almost sweet: they did it in harmony. |
 | `ex` | poor | Crucé en el medio de un divorcio. Repartieron la balsa: un lao pa' ella, el otro pa' él, y a mí me tocaron los gritos. | I crossed in the middle of a divorce. They split the raft: one side hers, the other side his. I got the yelling. |
 | `civil` | good | Crucé con un inspector de vacaciones. Vi pasar de to' y no cogí na'. Me dio un documento con antenas. | I crossed with an inspector on vacation. Everything floated by and I took nothing. He gave me a document with antennae. |
-| `civil` | fair, and somebody looked | Le miré el maletín a un inspector. Desde entonces los dos vemos muy mal de lejos. | I looked in an inspector's briefcase. Since then, neither of us can see a thing. |
+| `civil` | fair, and somebody looked | Le miré el maletín a un inspector. Desde entonces los dos padecemos de la vista. | I looked in an inspector's briefcase. Since then, neither of us can see a thing. |
 | `civil` | fair, and nobody looked | Un inspector de vacaciones me puso una sola multa. Dice que se le escapó. | An inspector on vacation gave me just one ticket. He says it slipped out. |
 | `civil` | poor | Un inspector de vacaciones me multó la travesía entera. Le hacía falta: llegó de lo más descansao. | An inspector on vacation ticketed me the whole way across. He needed it. He got there so rested. |
 
@@ -270,5 +270,5 @@ For the last one who rode.
 | | Español | English |
 | --- | --- | --- |
 | `paquete` | El paquete sigue llegando los lunes. En un cayo votaron pa' cambiarle el final a la novela, y ahora se casan to's. | The shows still come on Mondays. One cay voted to change the ending of the novela, and now everybody gets married. |
-| `ex` | Los ex se casaron otra vez. Y otra vez se divorciaron, pa' no perder la segunda libreta. Siguen juntos. | The exes got married again. And divorced again, so as not to lose the second ration book. They're still together. |
+| `ex` | Los ex se casaron otra vez. Y otra vez se divorciaron, pa' no perder la segunda libreta. Siguen juntos. | The exes got married again. And divorced again, to keep the second ration book. They're still together. |
 | `civil` | El inspector volvió de vacaciones y multó a su propio maletín. Es la única multa que ha cobrado en su vida. | The inspector came back from vacation and ticketed his own briefcase. It's the only fine he has ever collected. |

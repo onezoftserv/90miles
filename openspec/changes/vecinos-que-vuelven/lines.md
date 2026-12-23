@@ -10,13 +10,13 @@ She speaks first; he answers two seconds later, over his own head.
 | --- | --- | --- |
 | first, she | ¡El norte es pa'llá! | North is that way! |
 | first, he | ¡Eso dijiste ayer, y amanecimos en casa de tu mamá! | You said that yesterday, and we woke up at your mother's! |
-| again, she | ¡Tú otra vez! Anda, dile quién tiene la razón. | You again! Go on, tell him who's right. |
+| again, she | ¡Volvió el tribunal! Anda, dile quién tiene la razón. | The court is back in session! Go on, tell him who's right. |
 | again, he | Díselo tú a ella, que a mí no me oye. | You tell her. She can't hear me. |
 | prompt 1 | Darle la razón a ella | Side with her |
 | prompt 2 | Darle la razón a él | Side with him |
 | answer 1, she | ¿Oíste? Hasta en el medio del mar me dan la razón. | You hear that? Even out at sea they agree with me. |
 | answer 2, he | ¡Por fin! Once años esperando un testigo. | At last! Eleven years I've waited for a witness. |
-| pass, she | Ni una palabra. Ahí hay años de matrimonio. | Not a word. That one's been married for years. |
+| pass, she | Ni una palabra. Ahí hay años de matrimonio. | Not a word. You've been married for years, haven't you? |
 | libreta, 1 | Dos en un bote, remando cada uno pa' su norte. Le di la razón a ella. Ojalá no me los encuentre más. | Two in a rowboat, each rowing to a different north. I sided with her. I hope I never see them again. |
 | libreta, 2 | Dos en un bote, remando cada uno pa' su norte. Le di la razón a él. Ella se quedó con mi cara. | Two in a rowboat, each rowing to a different north. I sided with him. She won't forget my face. |
 | libreta, pass | Dos en un bote dando vueltas, discutiendo por el norte. No me metí. Así es como he llegado hasta aquí. | Two in a rowboat going in circles, arguing over north. I stayed out of it. That's how I've made it this far. |
@@ -31,7 +31,7 @@ Their names: *La del bote* / *The rowboat woman*, *El del bote* / *The rowboat m
 | --- | --- | --- |
 | **Talking to her, 1** | | |
 | she | ¡Ahí 'tá! La brújula con patas. | There you are! The compass with legs. |
-| she | Remamos pa' donde dijimos tú y yo. Toda la noche. Con una fe... | We rowed where you and I said. All night long. With such faith... |
+| she | Remamos pa' donde dijimos tú y yo. Toda la noche. Con una fe... | We rowed where you and I said. All night long. We had such faith... |
 | he | Y llegamos al mismo cayo que tú, que venías arriba de cuatro tablas. | And we got to the same cay as you, and you came on four planks. |
 | she | Eso no quiere decir que el norte no sea pa'llá. Quiere decir que lo movieron. | That doesn't mean north isn't that way. It means they moved it. |
 | **Talking to her, 2** | | |
@@ -43,7 +43,7 @@ Their names: *La del bote* / *The rowboat woman*, *El del bote* / *The rowboat m
 | choice 1 | Pedirles disculpas | Apologize to them |
 | she | Disculpa aceptada. Toma esta lata: era pa'l primero que se rindiera. | Apology accepted. Take this can: it was for whoever gave in first. |
 | choice 2 | Darles la razón a los dos | Say they're both right |
-| she | ¿A los dos? Eso no se puede. | Both of us? That can't be. |
+| she | ¿A los dos? Eso no se puede. | Both of us? You can't do that. |
 | he | Eso sí que no. | Absolutely not. |
 | she | Mira eso. Once años juntos, y es la primera vez que 'tamos de acuerdo. | Would you look at that. Eleven years together, and it's the first time we've agreed. |
 | **Talking to her again, not settled** (the two choices follow) | | |
@@ -80,7 +80,7 @@ Libreta, after the first talk with each (one of the two, by the run's number):
 | she | Los del bote me 'taban esperando en la arena pa' pedirme cuentas. En este mar no se me pierde ni un problema. | Way out here I can lose everything but my problems: the rowboat pair was waiting on the beach to complain. |
 | she | Llegué y ya 'taban ahí los del bote, discutiendo. Remando al revés, me sacaron ventaja. | I landed and the rowboat pair was already there, arguing. Rowing backwards, and they still beat me here. |
 | he | El del bote me dijo que él sabe dónde queda el norte. Me lo dijo bajito, por algo será. | The rowboat man told me he knows where north is. He told me very quietly. There must be a reason. |
-| he | El del bote dice que lleva once años perdío y que no lo cambia por na'. | The rowboat man says he's been lost for eleven years and wouldn't trade it for anything. |
+| he | El del bote dice que lleva once años perdío, y que perderse solo no tiene gracia. | The rowboat man says he's been lost for eleven years, and that getting lost alone is no fun. |
 
 ## 10. `correo`: a bottle with a form in it
 
@@ -95,9 +95,9 @@ A rider speaks for the paper.
 | answer 1 | Marqué que sí. Si esto llega, llega primero que el correo. | I checked yes. If this gets there, it beats the mail. |
 | answer 2 | Marqué que no. Pa' que no insistan. | I checked no. So they'll stop asking. |
 | pass | Ahí va la planilla. Alguien se va a quedar esperando. | There goes the form. Somebody's going to be waiting on that. |
-| libreta, 1 | Una botella con una planilla: «¿Hay alguien ahí?». Marqué que sí. Es el primer trámite que hago sin cola. | A bottle with a form: "Is anybody there?" I checked yes. First paperwork I ever did without standing in line. |
+| libreta, 1 | Una botella con una planilla: «¿Hay alguien ahí?». Marqué que sí, y hasta busqué la ventanilla pa' entregarla. | A bottle with a form: "Is anybody there?" I checked yes, then looked around for the window where you hand it in. |
 | libreta, 2 | Una botella preguntó si había alguien. Marqué que no. Después me quedé pensando quién se iba a creer eso. | A bottle asked if anybody was there. I checked no. Then I got to wondering who would believe that. |
-| libreta, pass | Pasó una botella con una planilla adentro y la dejé ir. Hasta el mar tiene papeleo. | A bottle with a form inside came by and I let it go. Even the sea has paperwork. |
+| libreta, pass | Pasó una botella con una planilla adentro y la dejé ir. Uno huyéndole al papeleo, y el papeleo sabe nadar. | A bottle with a form inside came by and I let it go. I'm running from the paperwork, and the paperwork can swim. |
 | ending, 1 | A la casa nueva llegó una botella con una planilla: «¿Tienes sal?». A la semana, otra: «Ya apareció la sal. ¿Y azúcar?». | A form came to the new house in a bottle: "Do you have any salt?" A week later, another: "Found the salt. How about sugar?" |
 | ending, 2 | A la casa nueva llegó una botella con una planilla: «¿Y ahora? ¿Hay alguien?». | A bottle reached the new house with a form in it: "How about now? Anybody there?" |
 
@@ -113,5 +113,5 @@ A rider speaks for the paper.
 | second, name | Otra botella pa' ti | Another bottle for you |
 | second, description | Vino sin sello, sin dirección y sin apuro. Y llegó. | No stamp, no address and no hurry. And it got here. |
 | second, heading | La misma letra, con más confianza | The same handwriting, friendlier now |
-| second, yes | Olvídate de la sal: me di cuenta de que aquí lo que sobra es mar. Escribe cuando llegues. Y si allá venden sobres, mejor todavía, que ya se me 'tán acabando las botellas. | Forget the salt: it dawned on me that what I've got plenty of is sea. Write when you get there. If they sell envelopes, even better. I'm running out of bottles. |
+| second, yes | Olvídate de la sal: me di cuenta de que aquí lo que sobra es mar. Escribe cuando llegues. Y si allá venden sobres, mejor todavía, que ya se me 'tán acabando las botellas. | Forget the salt: it dawned on me that I've got a whole sea of it. Write when you get there. If they sell envelopes, even better. I'm running out of bottles. |
 | second, no | Como ahí no hay nadie, te lo cuento con confianza: el vecino del cayo de al lao ronca y dice que es la marea. No se lo digas a nadie. Bueno, ¿a quién se lo vas a decir? | Since nobody's there, I can tell you in confidence: the neighbor one cay over snores, and says it's the tide. Don't tell anyone. Well, who are you going to tell? |
