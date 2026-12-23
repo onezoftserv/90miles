@@ -134,7 +134,7 @@ func test_solo_the_island_carries_slogans_and_a_found_note() -> void:
 	for slot: int in rows.size():
 		var painted := consignas.slogan(slot)
 		assert_not_null(painted, "slogan %d stands" % slot)
-		assert_eq(painted.look, ConsignaKeeper.SLOGAN_LOOK, "drawn as a painted slogan")
+		assert_eq(painted.look, table.slogans[rows[slot]].look, "drawn as its own wall")
 		assert_eq(painted.line("es"), table.sign_text(rows[slot], "es"))
 		assert_eq(painted.line("en"), table.sign_text(rows[slot], "en"))
 		assert_false(taken.has(painted.position), "not on a person")

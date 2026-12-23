@@ -1,12 +1,12 @@
 extends GutTest
 ## art-destilador (art-pass "The solar still is drawn from frames"): the still has a sheet with one
-## 16x13 frame per look (empty, empty_drip, one, one_drip, two); every look it picks from its cups
-## and its drip is a frame of that sheet; its ground row stands where the old drawing stood; and with
+## 30x22 frame per look (empty, empty_drip, one, one_drip, two); every look it picks from its cups
+## and its drip is a frame of that sheet; its feet stand where the old drawing's stood; and with
 ## exactly 1 player, offline, a still in the sun draws from its frames and drawing changes nothing.
 
 const STILL_SCENE: PackedScene = preload("res://scenes/structures/destilador.tscn")
 const LOOKS: Array[StringName] = [&"empty", &"empty_drip", &"one", &"one_drip", &"two"]
-const CELL: Vector2 = Vector2(16, 13)
+const CELL: Vector2 = Vector2(32, 22)
 
 
 func after_each() -> void:
@@ -55,8 +55,8 @@ func test_the_look_follows_the_cups_and_the_drip() -> void:
 
 
 func test_the_frame_stands_where_the_old_drawing_stood() -> void:
-	# The old drawing spanned x -8..8 and y -12..0 from the still's position.
-	assert_eq(PropLook.top_left(CELL, SolarStill.ART_FOOT_PX), Vector2(-8, -12))
+	# The old drawing's feet were 1 px below the still's position, centred on it; the wider one's too.
+	assert_eq(PropLook.top_left(CELL, SolarStill.ART_FOOT_PX), Vector2(-16, -21))
 
 
 func test_solo_offline_a_still_in_the_sun_draws_from_its_frames_and_keeps_its_state() -> void:

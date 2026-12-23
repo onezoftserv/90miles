@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/decked_boat.gd" id="1_boat"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/campo_de_restos.png" id="2_parts"]
+
+[node name="CampoDeRestos" type="Sprite2D"]
+texture = ExtResource("2_parts")
+hframes = 2
+script = ExtResource("1_boat")
+foot_px = -12

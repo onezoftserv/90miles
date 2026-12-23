@@ -19,6 +19,8 @@ const NO_ANIMATION: StringName = &""
 ## el-espejo-brilla: the steps and the directions tried for a carrier that keeps off the beach.
 const SHIFT_STEP_PX: float = 8.0
 const SHIFT_TURNS: int = 8
+## barcos-de-verdad: a boat may cover this much of a dock's picture (px squared) and still lie beside it.
+const DOCK_BRUSH_PX2: float = 160.0
 ## deriva-a-la-vista: a route's own sheet (`route_frames`) plays one look per care stage: half sunk
 ## until bailed (FREE), bailed while its parts go in (FEED), mended once it takes riders (RIDE).
 const WRECK_SUNK: StringName = &"sunk"
@@ -27,7 +29,8 @@ const WRECK_MENDED: StringName = &"mended"
 
 ## Three dolphins arching in turn, 48x16, water line about row 11.
 @export var dolphin_pod: SpriteFrames = null
-## The fishing boat side-on, bow toward +x, 48x32, water line on row 26.
+## The fishing boat side-on, bow toward +x, 96x72 (barcos-de-verdad: a crew of three fits), its water
+## line in `water_rows`.
 @export var fishing_boat: SpriteFrames = null
 ## La Vieja from above, head toward +x, 32x24: netted, freed and swim.
 @export var turtle: SpriteFrames = null
@@ -47,6 +50,13 @@ const WRECK_MENDED: StringName = &"mended"
 ## el-espejo-brilla: the routes whose carrier keeps off the beach (route id -> px): it is drawn up to this
 ## far out from the shore cell it is called from, as far as it takes to lie wholly on water.
 @export var keeps_off: Dictionary[StringName, float] = {}
+## barcos-de-verdad: the frame row of each boat's water line, by route id. A boat is drawn with that row
+## `float_px` under its origin, cut there with the ripple on it, and only its hull has to lie on water:
+## a masthead may stand over the beach behind it. A route this does not name is drawn whole, by `offsets`.
+@export var water_rows: Dictionary[StringName, int] = {}
+@export var float_px: float = 3.0
+## How much of a boat round its water line is the hull: so many rows over it, and a few under.
+@export var hull_rows: Vector2i = Vector2i(8, 4)
 
 @export_group("Mirror")
 ## el-espejo-brilla: the item whose light a carrier is hailed with by day (a route that asks for it shows
@@ -111,30 +121,67 @@ func animation_for_route(route: RouteData, stage: int) -> StringName:
 
 
 ## el-espejo-brilla: how far out from `at` (world pixels) `route`'s carrier is drawn over `terrain`: the
-## shortest whole-pixel step, up to its `keeps_off`, that puts its frame wholly on water, else the one that
-## leaves least of it ashore. None for a carrier that does not keep off (a wreck lies beached).
-func shift_for(route: RouteData, at: Vector2, terrain: TerrainQuery) -> Vector2:
+## shortest whole-pixel step, up to its `keeps_off`, that puts all that floats of it (`afloat_rect`) on
+## water, else the one that leaves least of it ashore. None for a carrier that does not keep off.
+## barcos-de-verdad: among those it takes the first that also leaves the boat clear of `docks` (rects in
+## the same pixels), so a boat tied at a dock lies along it and not under it.
+func shift_for(route: RouteData, at: Vector2, terrain: TerrainQuery, docks: Array[Rect2] = []) -> Vector2:
 	if route == null or terrain == null or not keeps_off.has(route.id):
 		return Vector2.ZERO
-	var frame: Vector2 = frames_for_route(route).get_frame_texture(animation_for_route(route, RouteSighting.Stage.RIDE), 0).get_size()
+	var lies: Rect2 = afloat_rect(route)
+	lies.position += at
+	var size: Vector2 = _frame_size(route)
+	var drawn := Rect2(at + offset_for_route(route) - size * 0.5, size)
 	var best := Vector2.ZERO
-	var best_ashore: int = _ashore(at + offset_for(route.vessel), frame, terrain)
+	var least: float = _cost(lies, drawn, terrain, docks)
 	var out: float = SHIFT_STEP_PX
-	while out <= keeps_off[route.id] and best_ashore > 0:
+	while out <= keeps_off[route.id] and least > 0.0:
 		for turn: int in SHIFT_TURNS:
 			var step: Vector2 = (Vector2.RIGHT.rotated(TAU * float(turn) / float(SHIFT_TURNS)) * out).round()
-			var ashore: int = _ashore(at + step + offset_for(route.vessel), frame, terrain)
-			if ashore < best_ashore:
+			var cost: float = _cost(Rect2(lies.position + step, lies.size), Rect2(drawn.position + step, size), terrain, docks)
+			if cost < least:
 				best = step
-				best_ashore = ashore
+				least = cost
 		out += SHIFT_STEP_PX
 	return best
 
 
-# How many of the cells under a frame of `size` centred on `middle` are not water.
-static func _ashore(middle: Vector2, size: Vector2, terrain: TerrainQuery) -> int:
-	var from := Vector2i(((middle - size * 0.5) / IslandLayout.TILE).floor())
-	var to := Vector2i(((middle + size * 0.5 - Vector2.ONE) / IslandLayout.TILE).floor())
+# What is wrong with a carrier there: every cell of it ashore, and then how much of it a dock and it hide
+# of one another (a brush of DOCK_BRUSH_PX2 is a boat alongside).
+static func _cost(lies: Rect2, drawn: Rect2, terrain: TerrainQuery, docks: Array[Rect2]) -> float:
+	var hidden: float = 0.0
+	for dock: Rect2 in docks:
+		hidden += dock.intersection(drawn).get_area()
+	return float(_ashore(lies, terrain)) + (minf(hidden / (drawn.size.x * drawn.size.y), 0.99) if hidden > DOCK_BRUSH_PX2 else 0.0)
+
+
+## barcos-de-verdad: what has to lie on water of `route`'s carrier as it is drawn, from its origin: a
+## boat's hull round its water line, or a swimmer's whole frame.
+func afloat_rect(route: RouteData) -> Rect2:
+	var size: Vector2 = _frame_size(route)
+	if not water_rows.has(route.id):
+		return Rect2(offset_for(route.vessel) - size * 0.5, size)
+	return Rect2(-size.x * 0.5, float_px - float(hull_rows.x), size.x, float(hull_rows.x + hull_rows.y))
+
+
+func _frame_size(route: RouteData) -> Vector2:
+	return frames_for_route(route).get_frame_texture(animation_for_route(route, RouteSighting.Stage.RIDE), 0).get_size()
+
+
+## Where `route`'s centred frame stands from its origin: a boat's water line `float_px` under it, any
+## other carrier by its vessel's own offset.
+func offset_for_route(route: RouteData) -> Vector2:
+	if route == null:
+		return Vector2.ZERO
+	if not water_rows.has(route.id):
+		return offset_for(route.vessel)
+	return Vector2(0.0, float_px - float(water_rows[route.id]) + _frame_size(route).y * 0.5)
+
+
+# How many of the cells under `rect` (world pixels) are not water.
+static func _ashore(rect: Rect2, terrain: TerrainQuery) -> int:
+	var from := Vector2i((rect.position / IslandLayout.TILE).floor())
+	var to := Vector2i(((rect.end - Vector2.ONE) / IslandLayout.TILE).floor())
 	var count: int = 0
 	for y: int in range(from.y, to.y + 1):
 		for x: int in range(from.x, to.x + 1):

@@ -12,5 +12,5 @@ void vertex() {
 }
 
 void fragment() {
-	COLOR.a *= art_left_over(world, world.y + (1.0 - UV.y) / TEXTURE_PIXEL_SIZE.y);
+	COLOR = art_opened(COLOR, world, world.y + (1.0 - UV.y) / TEXTURE_PIXEL_SIZE.y);
 }

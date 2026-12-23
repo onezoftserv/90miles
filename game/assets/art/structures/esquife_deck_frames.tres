@@ -4,15 +4,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_whole_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 64, 32)
+region = Rect2(0, 0, 96, 80)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_worn_0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_worn_1"]
 atlas = ExtResource("1_sheet")
-region = Rect2(64, 0, 64, 32)
+region = Rect2(96, 0, 96, 80)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_breaking_0"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_breaking_2"]
 atlas = ExtResource("1_sheet")
-region = Rect2(128, 0, 64, 32)
+region = Rect2(192, 0, 96, 80)
 
 [resource]
 animations = [{
@@ -22,21 +22,24 @@ animations = [{
 }],
 "loop": true,
 "name": &"whole",
-"speed": 5.0
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_worn_0")
+"texture": SubResource("AtlasTexture_worn_1")
 }],
 "loop": true,
 "name": &"worn",
-"speed": 5.0
+"speed": 1.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_breaking_0")
+"texture": SubResource("AtlasTexture_breaking_2")
 }],
 "loop": true,
 "name": &"breaking",
-"speed": 5.0
+"speed": 1.0
 }]
+metadata/bow_px = 16.0
+metadata/hull = Rect2(-35, -31, 70, 60)
+metadata/water_row = 66
