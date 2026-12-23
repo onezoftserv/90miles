@@ -16,6 +16,11 @@ const MAX_TELLING: int = (1 << TELLING_BITS) - 1
 ## before one is named as what to try next. The rest wait for a first landing.
 const TRY_FROM: Dictionary[StringName, int] = {&"ending_se_quedaron": 4, &"ending_devuelto": 5}
 
+## algo-que-querer: the ones nobody should be sent after while there is anything else to try: they ask for a loss.
+const LAST_RESORT: Array[StringName] = [&"ending_devuelto", &"ending_los_que_llegamos"]
+## The ones that are somebody's: who has to land.
+const ASKS_FOR: Dictionary[StringName, StringName] = {&"ending_el_nino": &"yunior"}
+
 
 ## Every ending's dialogue id, in DataEnums.Ending order.
 static func ids() -> Array[StringName]:
@@ -41,6 +46,14 @@ static func hint(id: StringName, catalog: ContentCatalog = null) -> String:
 ## a landing first).
 static func try_from_island(id: StringName) -> int:
 	return TRY_FROM.get(id, KeepsakeData.ONCE_LANDED)
+
+
+## algo-que-querer: the companions ending `id` is about, by NPC id.
+static func asks_for(id: StringName) -> Array[StringName]:
+	var found: Array[StringName] = []
+	if ASKS_FOR.has(id):
+		found.append(ASKS_FOR[id])
+	return found
 
 
 ## How many of the endings `perfil` holds.

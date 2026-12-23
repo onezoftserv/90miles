@@ -82,9 +82,11 @@ func reserve(player_id: String, player_secret: String, peer: int) -> void:
 	_entries[player_id] = entry
 
 
-## seguir-juntos: `player_id` is of a player the run kept, away for now: only their secret takes it.
+## seguir-juntos: `player_id` is of a player the run kept, away for now: only their secret takes it. One who
+## is still here is remembered once their peer is released (el-que-se-va-primero).
 func remember(player_id: String, secret_hash: PackedByteArray) -> void:
 	if _entries.has(player_id):
+		_entries[player_id].remembered = _entries[player_id].remembered or _entries[player_id].secret_hash == secret_hash
 		return
 	var entry := Entry.new()
 	entry.secret_hash = secret_hash

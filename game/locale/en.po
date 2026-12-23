@@ -52,6 +52,9 @@ msgstr "%s levels"
 msgid "%s o la %s"
 msgstr "%s or %s"
 
+msgid "%s quiso entrar, pero ya son cuatro."
+msgstr "%s tried to come in, but you are four already."
+
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
@@ -112,6 +115,12 @@ msgstr "Opening the game…"
 msgid "Abrir por internet"
 msgstr "Open to the internet"
 
+msgid "Acaban de llegar a esta isla: es el mejor momento."
+msgstr "You have all just reached this island: there is no better moment."
+
+msgid "Acabas de llegar a esta isla: es el mejor momento."
+msgstr "You have just reached this island: there is no better moment."
+
 msgid "Agacharse y correr con un toque"
 msgstr "Toggle crouch and run"
 
@@ -133,6 +142,12 @@ msgstr "To the boat"
 msgid "Al teléfono"
 msgstr "On the phone"
 
+msgid "Alguien quiso entrar con la versión %s y la tuya es la %s. El del número más bajo tiene que bajar el juego nuevo."
+msgstr "Somebody tried to come in with version %s and yours is %s. Whoever has the lower number needs the new download."
+
+msgid "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
+msgstr "Somebody tried to come in with another copy of the same version. Everybody should use the same zip."
+
 msgid "Ambiente"
 msgstr "Ambience"
 
@@ -151,11 +166,32 @@ msgstr "Not like this: get up first."
 msgid "Automática"
 msgstr "Automatic"
 
+msgid "Ayuda del mar: %d (antes %d). %s"
+msgstr "The sea's help: %d (was %d). %s"
+
+msgid "Ayuda del mar: %d (antes %d). Llegaste, y el mar se picó: eso es respeto."
+msgstr "The sea's help: %d (was %d). You made it, and the sea got choppy about it: that's respect."
+
+msgid "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
+msgstr "The sea's help: %d (was %d). Your people made it, and the sea got choppy about it: that's respect."
+
+msgid "Ayuda del mar: %d de %d. %s"
+msgstr "The sea's help: %d of %d. %s"
+
+msgid "Ayuda del mar: %d. %s"
+msgstr "The sea's help: %d. %s"
+
 msgid "Bitácora"
 msgstr "Logbook"
 
 msgid "Borrar"
 msgstr "Delete"
+
+msgid "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
+msgstr "A good moment to stop, if you need to: everything up to here is saved."
+
+msgid "Buen momento pa' parar, si hace falta: que guarde el anfitrión."
+msgstr "A good moment to stop, if you need to: let the host save."
 
 msgid "Calor"
 msgstr "Heat"
@@ -180,6 +216,9 @@ msgstr "Cancel"
 
 msgid "Cayos: %d de %d"
 msgstr "Cays: %d of %d"
+
+msgid "Cayos: %d de %d · Maneras de salir, más abajo: %d de %d · Gente conocida: %d de %d"
+msgstr "Cays: %d of %d · Ways off, further down: %d of %d · People met: %d of %d"
 
 msgid "Caído"
 msgstr "Down"
@@ -349,6 +388,9 @@ msgstr "The host is on the phone."
 msgid "El anfitrión guardó el viaje."
 msgstr "The host saved the run."
 
+msgid "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
+msgstr "The host has not opened the game yet. Once they do, press \"Connect\" again."
+
 msgid "El mar todavía no te afloja nada."
 msgstr "The sea isn't going easy on you yet."
 
@@ -360,6 +402,9 @@ msgstr "The port must be a number from 1 to 65535."
 
 msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
+
+msgid "El que llevas con %s está guardado en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
+msgstr "The one you share with %s is saved in their game: let them open it there, and press \"Join\" yourself. Here you start a new one."
 
 msgid "El router dijo que no. A mano:"
 msgstr "The router said no. To do it by hand:"
@@ -397,6 +442,12 @@ msgstr "There's another way off %s, and you haven't tried it."
 msgid "En %s hay otra manera de salir."
 msgstr "There's another way off %s."
 
+msgid "En %s hay veces que aparece otra manera de salir, y no la has probao."
+msgstr "There's sometimes another way off %s, and you haven't tried it."
+
+msgid "En %s hay veces que aparece otra manera de salir."
+msgstr "There's sometimes another way off %s."
+
 msgid "En alta mar no hay dónde parar. En tierra sí."
 msgstr "You can't stop on the open sea. On land you can."
 
@@ -406,8 +457,8 @@ msgstr "You died in this run: wait for somebody alive to join."
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
 
-msgid "En la partida de otro cuenta el nivel del anfitrión."
-msgstr "In someone else's game, the host's level counts."
+msgid "En la partida de otro cuenta la ayuda del anfitrión."
+msgstr "In someone else's game, the host's help counts."
 
 msgid "En tu bulto: %s."
 msgstr "In your bag: %s."
@@ -423,6 +474,9 @@ msgstr "Poisoned"
 
 msgid "Es tuyo. Dale y va en tu balsa."
 msgstr "It's yours. Press to put it on your raft."
+
+msgid "Esa ayuda es pa' tus viajes: en bote ajeno vale la del dueño."
+msgstr "That's for your own runs: on someone else's boat, their number counts, not yours."
 
 msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
@@ -454,8 +508,8 @@ msgstr "Show sounds as text"
 msgid "Escógelo en Recuerdos."
 msgstr "Pick it in Recuerdos."
 
-msgid "Eso es pa' tus viajes: en bote ajeno manda el nivel del dueño."
-msgstr "That's for your own runs: on someone else's boat, the owner's level rules."
+msgid "Ese todavía no ha visto la Yuma."
+msgstr "That one hasn't seen la Yuma yet."
 
 msgid "Eso no se olvida ni con ron."
 msgstr "Not even rum makes you forget that."
@@ -487,9 +541,6 @@ msgstr "This one has seen la Yuma %d times."
 msgid "Este ya vio la Yuma una vez."
 msgstr "This one has seen la Yuma once."
 
-msgid "Experiencia %d de %d. %s"
-msgstr "Experience %d of %d. %s"
-
 msgid "Faltan: %s. Pueden entrar después."
 msgstr "Missing: %s. They can join later."
 
@@ -504,9 +555,6 @@ msgstr "End of the run"
 
 msgid "Final nuevo: %s."
 msgstr "New ending: %s."
-
-msgid "Final: %s. Llevas %d de %d."
-msgstr "Ending: %s. You've read %d of %d."
 
 msgid "Finales"
 msgstr "Endings"
@@ -537,6 +585,9 @@ msgstr "Save as a file"
 
 msgid "Guardar y salir"
 msgstr "Save and quit"
+
+msgid "Gástalos en Recuerdos."
+msgstr "Spend them in Recuerdos."
 
 msgid "Hablando con tu router... Puede tardar unos segundos."
 msgstr "Talking to your router... It can take a few seconds."
@@ -673,8 +724,23 @@ msgstr "Carries: %s"
 msgid "Lleva: lo que tiene puesto"
 msgstr "Carries: the clothes on their back"
 
+msgid "Llevan %d minutos en esta isla."
+msgstr "You have all been on this island for %d minutes."
+
+msgid "Llevas %d de %d. Conoces a más gente que el cartero."
+msgstr "That's %d of %d. You know more people than the mailman."
+
 msgid "Llevas %d de %d. La estampa quedó en Recuerdos."
 msgstr "You've read %d of %d. Its picture is in Recuerdos."
+
+msgid "Llevas %d de %d. Se van a acordar de ti, pa' bien o pa' mal."
+msgstr "That's %d of %d. They'll remember you, for better or for worse."
+
+msgid "Llevas %d de %d. Ya hay quien pregunta por ti en los cayos."
+msgstr "That's %d of %d. People on the cays have started asking after you."
+
+msgid "Llevas %d minutos en esta isla."
+msgstr "You have been on this island for %d minutes."
 
 msgid "Lo aprendido se queda. Ya sales con: %s."
 msgstr "What you learned stays. You now set out with: %s."
@@ -688,17 +754,17 @@ msgstr "It's on your raft. Press again to take it off."
 msgid "Lo que ganaste"
 msgstr "What you won"
 
-msgid "Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje."
-msgstr "What you carry from one run to the next: experience, and the keepsakes you pick for it."
+msgid "Lo que te llevas de una travesía a otra: lo aprendido, los puntos y los recuerdos que escoges."
+msgstr "What you carry from one run to the next: what you learned, your points and the keepsakes you pick."
 
 msgid "Lo visto"
 msgstr "What you've seen"
 
+msgid "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión."
+msgstr "The others play on. Your balsero waits 90 s; after that, what is yours stays with the host's run until you come back. If everybody is stopping, let the host save."
+
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
-
-msgid "Los que faltan dicen por dónde quedan."
-msgstr "The ones you're missing say where they are."
 
 msgid "Mandar"
 msgstr "Send"
@@ -753,18 +819,6 @@ msgstr "Music"
 
 msgid "Nada"
 msgstr "None"
-
-msgid "Nivel %d (era %d). %s"
-msgstr "Level %d (was %d). %s"
-
-msgid "Nivel %d (era %d). Llegaste, y el mar se picó: eso es respeto."
-msgstr "Level %d (was %d). You made it, and the sea got choppy about it: that's respect."
-
-msgid "Nivel %d (era %d). Tu gente llegó, y el mar se picó: eso es respeto."
-msgstr "Level %d (was %d). Your people made it, and the sea got choppy about it: that's respect."
-
-msgid "Nivel %d. %s"
-msgstr "Level %d. %s"
 
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
 msgstr "No address has been copied. Copy the invitation the host sent you."
@@ -827,7 +881,10 @@ msgid "Pa' la próxima: %s. %s"
 msgstr "For next time: %s. %s"
 
 msgid "Pa' la próxima: en %s hay otra manera de salir, y no la has probao."
-msgstr "Next time: there's another way off %s, and you haven't tried it."
+msgstr "For next time: there's another way off %s, and you haven't tried it."
+
+msgid "Pa' la próxima: en %s hay veces que aparece otra manera de salir, y no la has probao."
+msgstr "For next time: there's sometimes another way off %s, and you haven't tried it."
 
 msgid "Pa' que no te pase a ti: %s"
 msgstr "So it won't happen to you: %s"
@@ -880,9 +937,6 @@ msgstr "Hair: %s"
 msgid "Pelo: Peinado 1"
 msgstr "Hair: Hairstyle 1"
 
-msgid "Perder sube %s; llegar baja %s."
-msgstr "Losing raises it %s; arriving lowers it %s."
-
 msgid "Picao"
 msgstr "Stung"
 
@@ -894,6 +948,9 @@ msgstr "Skin: Dark"
 
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host forwards UDP port 7777 on their router."
+
+msgid "Preso"
+msgstr "Caught"
 
 msgid "Primer viaje de %s que llega."
 msgstr "First run as %s that landed."
@@ -925,26 +982,38 @@ msgstr "Press to continue"
 msgid "Pulsa para seguir · %s: al resumen"
 msgstr "Press to go on · %s: to the summary"
 
-msgid "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
-msgstr "Experience points: +%d (you have %d). Spend them in Recuerdos."
-
-msgid "Puntos de experiencia: te quedan %d."
-msgstr "Experience points: you have %d left."
-
-msgid "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
-msgstr "Experience points: you have %d and there's no room for more. Spend them in Recuerdos."
-
-msgid "Puntos de experiencia: tienes %d. Ya compraste todo lo que ayuda: ahora le ponen nombre a la balsa, en Recuerdos."
-msgstr "Experience points: you have %d. You've bought everything that helps: now they name your raft, in Recuerdos."
-
 msgid "Puntos: %d"
 msgstr "Points: %d"
 
 msgid "Puntos: %d. Gástalos en la balsa."
 msgstr "Points: %d. Spend them on the raft."
 
+msgid "Puntos: %d. No caben más."
+msgstr "Points: %d. No room for more."
+
+msgid "Puntos: %d. No caben más: gástalos en la balsa."
+msgstr "Points: %d. No room for more: spend them on the raft."
+
+msgid "Puntos: %d. Ve juntando pa' la balsa."
+msgstr "Points: %d. Save up for the raft."
+
 msgid "Puntos: %d. Ya lo compraste todo."
 msgstr "Points: %d. You've bought it all."
+
+msgid "Puntos: +%d (tienes %d y no caben más)."
+msgstr "Points: +%d (you have %d, and there's no room for more)."
+
+msgid "Puntos: +%d (tienes %d)."
+msgstr "Points: +%d (you have %d)."
+
+msgid "Puntos: te quedan %d."
+msgstr "Points: you have %d left."
+
+msgid "Puntos: tienes %d y no caben más."
+msgstr "Points: you have %d, and there's no room for more."
+
+msgid "Puntos: tienes %d."
+msgstr "Points: you have %d."
 
 msgid "Queda por la milla %s."
 msgstr "It's around mile %s."
@@ -985,11 +1054,11 @@ msgstr "You set out as %s."
 msgid "Sales de la partida y se te cuenta lo ganado hasta aquí."
 msgstr "You leave the game, and what you won so far counts."
 
-msgid "Sales de la partida. Tu balsero espera 90 s por si vuelves."
-msgstr "You leave the game. Your balsero waits 90 s in case you come back."
-
 msgid "Salir"
 msgstr "Exit"
+
+msgid "Salir de la partida"
+msgstr "Leave the game"
 
 msgid "Saliste así %d veces."
 msgstr "You've left this way %d times."
@@ -1021,9 +1090,6 @@ msgstr "They stayed"
 msgid "Se sale así de un cayo que todavía no has visto, por la milla %s."
 msgstr "It leaves from a cay you haven't seen yet, around mile %s."
 
-msgid "Se van a acordar de ti, pa' bien o pa' mal."
-msgstr "They'll remember you, for better or for worse."
-
 msgid "Sed"
 msgstr "Thirst"
 
@@ -1039,6 +1105,9 @@ msgstr "Continue the run"
 msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
 
+msgid "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí."
+msgstr "If %s saved the run you share (island %d), let them open it in their game. You come in here."
+
 msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
 
@@ -1050,6 +1119,9 @@ msgstr "If the game is still open, your body waits for you for %d seconds."
 
 msgid "Si no entran con esa: %s"
 msgstr "If that one fails: %s"
+
+msgid "Si pierdes, la ayuda sube %s; si llegas, baja %s."
+msgstr "Lose and the help goes up %s; reach la Yuma and it goes down %s."
 
 msgid "Sigue el viaje: isla %d, día %d."
 msgstr "The run goes on: island %d, day %d."
@@ -1068,6 +1140,9 @@ msgstr "Sound"
 
 msgid "Suave"
 msgstr "Smooth"
+
+msgid "Te alcanza pa' ponerle a la balsa «%s», en Recuerdos."
+msgstr "That's enough to name your raft \"%s\", in Recuerdos."
 
 msgid "Te faltaron %d pa' tu marca."
 msgstr "%d short of your best."
@@ -1141,6 +1216,9 @@ msgstr "Your phone isn't on any Wi-Fi. Join one, or share your own and have the 
 msgid "Tu viaje a medias: isla %d, día %d. Empiezas otra vez en la orilla de esa isla."
 msgstr "The run you left: island %d, day %d. You start again on that island's shore."
 
+msgid "Tu viaje más rápido: %s."
+msgstr "Your fastest run to la Yuma: %s."
+
 msgid "Un final: %s"
 msgstr "An ending: %s"
 
@@ -1168,8 +1246,23 @@ msgstr "Use item"
 msgid "Van %d de %d. La balsa 'tá celosa."
 msgstr "That's %d of %d. The raft is jealous."
 
+msgid "Van %d de %d. La balsa ya 'tá saliendo con otra gente."
+msgstr "That's %d of %d. The raft has started seeing other people."
+
+msgid "Van %d de %d. La balsa ya ni pregunta a qué hora llegas."
+msgstr "That's %d of %d. The raft has stopped waiting up for you."
+
+msgid "Van %d de %d. Los que faltan se 'tán escondiendo de ti."
+msgstr "That's %d of %d. The ones left are hiding from you."
+
 msgid "Van %d de %d. Y todavía queda mar por ver."
 msgstr "That's %d of %d. And there's plenty of sea left to see."
+
+msgid "Van %d de %d. Ya sabes más que el mapa de la escuela."
+msgstr "That's %d of %d. You're ahead of your old school map."
+
+msgid "Ve juntando: en Recuerdos lo más barato vale %d."
+msgstr "Save up: the cheapest thing in Recuerdos costs %d."
 
 msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
@@ -1182,6 +1275,9 @@ msgstr "Run %d for this party. Farthest: mile %d."
 
 msgid "Viaje %d de este grupo. Lo más lejos: todavía se ve Cuba."
 msgstr "Run %d for this party. Farthest: Cuba is still in sight."
+
+msgid "Viaje %d de este grupo. Ya llegaron %d veces."
+msgstr "Run %d for this party. They've made it %d times."
 
 msgid "Viaje guardado"
 msgstr "Run saved"
@@ -1215,6 +1311,12 @@ msgstr "And it's real nice here."
 
 msgid "Y si se cerró, el anfitrión puede abrir el viaje otra vez con lo tuyo dentro."
 msgstr "And if it closed, the host can open the run again with your things in it."
+
+msgid "Ya compraste todo lo que ayuda. Ve juntando: los puntos también sirven pa' ponerle nombre a la balsa, en Recuerdos."
+msgstr "You own everything that helps. Save up: points can also buy your raft a name, in Recuerdos."
+
+msgid "Ya conoces a to' el mundo. Ahora te toca colar el café."
+msgstr "You know everybody now. The coffee's on you."
 
 msgid "Ya conoces: %s."
 msgstr "Now you know: %s."
@@ -1369,6 +1471,12 @@ msgstr "WOOF!"
 msgid "¡Más lejos que nunca! Antes: %d."
 msgstr "Farther than ever! Before: %d."
 
+msgid "¡Primera vez con gente de los cayos!"
+msgstr "Your first landing with somebody from the cays!"
+
+msgid "¡Tu viaje más rápido! Antes: %s."
+msgstr "Your fastest run to la Yuma! Before: %s."
+
 msgid "¿?"
 msgstr "???"
 
@@ -1390,6 +1498,12 @@ msgstr "Leave the run for later?"
 msgid "¿Empezar otro viaje?"
 msgstr "Start another run?"
 
+msgid "¿Hospedar otro viaje?"
+msgstr "Host another run?"
+
+msgid "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
+msgstr "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and tick 90 Millas. And make sure you all have the same version."
+
 msgid "¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "Can't anybody get in? Let a friend host: in some homes it can't be done."
 
@@ -1398,6 +1512,9 @@ msgstr "What were you doing when it happened? When you send it, write it here:"
 
 msgid "¿Qué oficio llevas?"
 msgstr "What's your oficio?"
+
+msgid "¿Salir de la partida?"
+msgstr "Leave the game?"
 
 msgid "¿Seguir el viaje del grupo?"
 msgstr "Continue the party's run?"

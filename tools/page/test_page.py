@@ -2,6 +2,7 @@
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -41,6 +42,14 @@ class TheCut(unittest.TestCase):
             self.assertTrue(6 <= length <= 30, f"{name}: {length:.1f} s")
             self.assertEqual(CUT["trailer"][shots[-1]]["take"], "titulo", name)
 
+    def test_a_shot_can_go_in_two_clips(self) -> None:
+        cut = {"trailer": [{"clip": "a"}, {"clip": ["a", "b"]}, {}, {"clip": "b"}, {}]}
+        self.assertEqual(page.clips_of(cut), {"a": [0, 1, 4], "b": [1, 3, 4]})
+
+    def test_no_take_is_left_that_nothing_shows(self) -> None:
+        shown = {shot["take"] for group in ("trailer", "shots", "moving") for shot in CUT[group]}
+        self.assertEqual(set(re.findall(r"^func _toma_(\w+)\(", TAKES, re.M)) - shown, set())
+
     def test_the_stores_least_number_of_screenshots(self) -> None:
         self.assertGreaterEqual(len(CUT["shots"]), 5)
 
@@ -70,9 +79,9 @@ class TheCut(unittest.TestCase):
 
     def test_a_wrong_cut_is_refused_before_filming(self) -> None:
         cut = {"trailer": [{"take": "nadie", "at": 0, "s": 1}, {"take": "mar", "at": 0, "s": 0, "es": "Hola"}, {"take": "mar", "at": 1, "s": 1, "zoom": 1.5, "clip": "x"}],
-               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie"}], "covers": [], "moving": [{"name": "m", "take": "nadie"}], "music": "assets/audio/loops/nada.ogg"}
+               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie", "zoom": 3}], "covers": [], "moving": [{"name": "m", "take": "nadie"}], "music": "assets/audio/loops/nada.ogg"}
         found = "\n".join(page.problems(cut, TAKES))
-        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "zoom is 1 or 2", "closes every clip", "screenshot a: there is no take nadie", "moving picture m: there is no take nadie", "two are called a", "nada.ogg, is not in the game"):
+        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "shot 3 (mar): zoom is 1 or 2", "screenshot a: zoom is 1 or 2", "closes every clip", "screenshot a: there is no take nadie", "moving picture m: there is no take nadie", "two are called a", "nada.ogg, is not in the game"):
             self.assertIn(words, found)
 
 
@@ -90,6 +99,21 @@ class ALog(unittest.TestCase):
                 page.read_log(log)
 
 
+class TheSound(unittest.TestCase):
+    PEAK = """[Parsed_astats_0 @ 0x5607eaf3dfc0] Overall
+[Parsed_astats_0 @ 0x5607eaf3dfc0] Peak level dB: %s
+"""
+
+    def test_a_click_that_nobody_filmed_is_heard_before_anybody_hears_it(self) -> None:
+        self.assertEqual(page.peak_of(self.PEAK % "-1.523000"), -1.523)
+        with self.assertRaisesRegex(page.PageError, "3.0 dB"):
+            page.peak_of(self.PEAK % "3.024114")
+
+    def test_a_film_without_a_measure_is_an_error(self) -> None:
+        with self.assertRaises(page.PageError):
+            page.peak_of("no such file")
+
+
 class AShot(unittest.TestCase):
     FILM = page.Film(200, 560)
 
@@ -98,11 +122,27 @@ class AShot(unittest.TestCase):
         self.assertEqual(page.crop_of({"zoom": 2}), (320, 180, 160, 90))
         self.assertEqual(page.crop_of({"zoom": 2, "center": [100, 350]}), (320, 180, 0, 180))
 
+    def test_a_screenshot_that_changed_its_number_leaves_no_old_file(self) -> None:
+        with tempfile.TemporaryDirectory() as made:
+            folder = Path(made)
+            for name in ("05-aguanta.png", "05-pelota.png", "10-aguanta.png", "notes.png"):
+                (folder / name).touch()
+            page.drop_old_shots(folder, {"05-pelota.png", "10-aguanta.png"})
+            self.assertEqual(sorted(path.name for path in folder.iterdir()), ["05-pelota.png", "10-aguanta.png", "notes.png"])
+
     def test_it_takes_its_seconds_from_where_the_take_rolls(self) -> None:
         command = page.shot_command({"take": "boda", "at": 1.0, "s": 2.0}, self.FILM, Path("t"), None, Path("o.mkv"))
         self.assertEqual(command[command.index("-start_number") + 1], "260")
         self.assertEqual(command[command.index("-frames:v") + 1], "120")
         self.assertIn("scale=1920:1080:flags=neighbor", command[command.index("-filter_complex") + 1])
+
+    def test_a_take_that_goes_on_in_the_next_shot_keeps_its_sound_whole(self) -> None:
+        shots = [{"take": "ola", "at": 0.6, "s": 1.6, "hud": True}, {"take": "ola", "at": 2.2, "s": 1.8, "hud": True, "zoom": 2},
+                 {"take": "ola", "at": 4.0, "s": 1.0}, {"take": "mar", "at": 5.0, "s": 1.0}]
+        self.assertEqual([page.fades_of(shots, i) for i in range(4)], [(True, False), (False, True), (True, True), (True, True)])
+        command = " ".join(page.shot_command(shots[0], self.FILM, Path("t"), None, Path("o.mkv"), (True, False)))
+        self.assertIn("afade=t=in", command)
+        self.assertNotIn("afade=t=out", command)
 
     def test_it_cannot_ask_for_more_than_was_filmed(self) -> None:
         with self.assertRaisesRegex(page.PageError, "the take has 6.0"):

@@ -321,5 +321,18 @@
     ".kttk...",
     ".kkk....",
     "k......."
+  ]},
+  {"name": "domino_tile", "kind": "picture", "size": [7, 11], "keys": {"g": "#9badb7", "k": "#222034", "s": "#eec39a", "w": "#ffedde"}, "rows": [
+    ".kkkkk.",
+    "kwwwwwk",
+    "kwkwkwk",
+    "kwwwwwk",
+    "kwkwkwk",
+    "kgggggk",
+    "kwkwkwk",
+    "kwwkwwk",
+    "kwkwkwk",
+    "ksssssk",
+    ".kkkkk."
   ]}
 ]}

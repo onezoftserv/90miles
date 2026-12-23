@@ -1769,9 +1769,189 @@ state = &"bleeding_in_water"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_bleeding_in_water_1"), SubResource("Line_bleeding_in_water_2"), SubResource("Line_bleeding_in_water_3"), SubResource("Line_bleeding_in_water_4")])
 
+[sub_resource type="Resource" id="Line_energy_50_in_water_1"]
+script = ExtResource("3_dl")
+id = &"energy_50_in_water_1"
+speaker_id = &"player"
+text_es = "Se me fue media fuerza, y el mar todavía 'tá entero. ¡Algo que flote!"
+text_en = "Half my strength's gone, and the sea's still in one piece. Something that floats!"
+emotion = 6
+
+[sub_resource type="Resource" id="Line_energy_50_in_water_2"]
+script = ExtResource("3_dl")
+id = &"energy_50_in_water_2"
+speaker_id = &"player"
+text_es = "Yo nado y la orilla no pone de su parte. Hay que salir del agua."
+text_en = "I'm doing all the swimming and the shore's not doing its share. I need dry land."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_energy_50_in_water_3"]
+script = ExtResource("3_dl")
+id = &"energy_50_in_water_3"
+speaker_id = &"player"
+text_es = "Ando a media batería, y aquí no hay dónde enchufarse. ¡Algo que flote!"
+text_en = "Half my battery left, and nowhere out here to plug in. Something that floats!"
+emotion = 6
+
+[sub_resource type="Resource" id="State_energy_50_in_water"]
+script = ExtResource("2_ds")
+state = &"energy_50_in_water"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_50_in_water_1"), SubResource("Line_energy_50_in_water_2"), SubResource("Line_energy_50_in_water_3")])
+
+[sub_resource type="Resource" id="Line_energy_25_in_water_1"]
+script = ExtResource("3_dl")
+id = &"energy_25_in_water_1"
+speaker_id = &"player"
+text_es = "Los brazos hacen como que nadan y yo hago como que floto. ¡Algo que flote de verdad!"
+text_en = "My arms pretend to swim and I pretend to float. Something that really floats, now!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_energy_25_in_water_2"]
+script = ExtResource("3_dl")
+id = &"energy_25_in_water_2"
+speaker_id = &"player"
+text_es = "Sin fuerza en el agua no se llega. ¡Tierra, balsa, un palo, lo que sea!"
+text_en = "You don't get far in the water with no strength. Land, a raft, a log, anything!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_energy_25_in_water_3"]
+script = ExtResource("3_dl")
+id = &"energy_25_in_water_3"
+speaker_id = &"player"
+text_es = "Le tengo envidia a un corcho. ¡Un palo, una tabla, la orilla, lo que salga!"
+text_en = "I'm jealous of a cork. A log, a plank, the shore, whatever turns up!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_energy_25_in_water"]
+script = ExtResource("2_ds")
+state = &"energy_25_in_water"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_25_in_water_1"), SubResource("Line_energy_25_in_water_2"), SubResource("Line_energy_25_in_water_3")])
+
+[sub_resource type="Resource" id="Line_health_50_in_water_1"]
+script = ExtResource("3_dl")
+id = &"health_50_in_water_1"
+speaker_id = &"player"
+text_es = "'Toy tragando más mar que aire. ¡Pa' arriba de algo!"
+text_en = "I'm swallowing more sea than air. Get me up on something!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_health_50_in_water_2"]
+script = ExtResource("3_dl")
+id = &"health_50_in_water_2"
+speaker_id = &"player"
+text_es = "El mar me 'tá ganando por puntos. Hay que salir del agua."
+text_en = "The sea's beating me on points. I need to be standing on something."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_health_50_in_water_3"]
+script = ExtResource("3_dl")
+id = &"health_50_in_water_3"
+speaker_id = &"player"
+text_es = "El cuerpo me pide tierra, y no es antojo. ¡Fuera del agua!"
+text_en = "My body's asking for dry land, and this is no whim. Get me ashore!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_health_50_in_water"]
+script = ExtResource("2_ds")
+state = &"health_50_in_water"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_health_50_in_water_1"), SubResource("Line_health_50_in_water_2"), SubResource("Line_health_50_in_water_3")])
+
+[sub_resource type="Resource" id="Line_health_25_in_water_1"]
+script = ExtResource("3_dl")
+id = &"health_25_in_water_1"
+speaker_id = &"player"
+text_es = "Me voy pa'l fondo con to' y chancletas. ¡Algo que flote, ya!"
+text_en = "I'm headed for the bottom, flip-flops and all. Something that floats, now!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_health_25_in_water_2"]
+script = ExtResource("3_dl")
+id = &"health_25_in_water_2"
+speaker_id = &"player"
+text_es = "Virgencita, una tabla. Una. Ni barniz tiene que tener."
+text_en = "Virgencita, a plank. Just one. It doesn't even need varnish."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_health_25_in_water_3"]
+script = ExtResource("3_dl")
+id = &"health_25_in_water_3"
+speaker_id = &"player"
+text_es = "Los peces 'tán haciendo la cola, y lo que vino hoy soy yo. ¡Pa' lo seco, ya!"
+text_en = "The fish are lining up, and today's delivery is me. Dry land, now!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_health_25_in_water"]
+script = ExtResource("2_ds")
+state = &"health_25_in_water"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_health_25_in_water_1"), SubResource("Line_health_25_in_water_2"), SubResource("Line_health_25_in_water_3")])
+
+[sub_resource type="Resource" id="Line_heat_by_palm_1"]
+script = ExtResource("3_dl")
+id = &"heat_by_palm_1"
+speaker_id = &"player"
+text_es = "La mata de coco da coco, pero sombra na'. Un techo, o pa'l agua."
+text_en = "A coconut palm gives you coconuts, not shade. A roof, or into the water."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_heat_by_palm_2"]
+script = ExtResource("3_dl")
+id = &"heat_by_palm_2"
+speaker_id = &"player"
+text_es = "La mata y yo al sol, como dos bobos: sombra no da. Un techo, o pa'l agua."
+text_en = "The palm and me in the sun, like two fools: it gives no shade. A roof, or into the water."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_heat_by_palm_3"]
+script = ExtResource("3_dl")
+id = &"heat_by_palm_3"
+speaker_id = &"player"
+text_es = "Esta mata es como el Estado: mucha altura y sombra pa' nadie. Un techo, o pa'l agua."
+text_en = "This palm is like the State: very tall, and no shade for anybody. A roof, or into the water."
+emotion = 4
+
+[sub_resource type="Resource" id="State_heat_by_palm"]
+script = ExtResource("2_ds")
+state = &"heat_by_palm"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_by_palm_1"), SubResource("Line_heat_by_palm_2"), SubResource("Line_heat_by_palm_3")])
+
+[sub_resource type="Resource" id="Line_heat_by_palm_no_shade_1"]
+script = ExtResource("3_dl")
+id = &"heat_by_palm_no_shade_1"
+speaker_id = &"player"
+text_es = "La mata de coco da coco, pero sombra na', y techo aquí no hay. ¡Pa'l agua!"
+text_en = "A coconut palm gives you coconuts, not shade, and there's no roof here. Into the water!"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_heat_by_palm_no_shade_2"]
+script = ExtResource("3_dl")
+id = &"heat_by_palm_no_shade_2"
+speaker_id = &"player"
+text_es = "Al pie de la mata uno se asa igual, y techo aquí no hay. ¡Pa'l agua!"
+text_en = "You roast just the same under a palm, and there's no roof here. Into the water!"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_heat_by_palm_no_shade_3"]
+script = ExtResource("3_dl")
+id = &"heat_by_palm_no_shade_3"
+speaker_id = &"player"
+text_es = "Abracé la mata buscando fresco y ni sombra me dio, y techo no hay. ¡Pa'l agua!"
+text_en = "I hugged the palm to cool off and didn't even get shade, and there's no roof. Into the water!"
+emotion = 4
+
+[sub_resource type="Resource" id="State_heat_by_palm_no_shade"]
+script = ExtResource("2_ds")
+state = &"heat_by_palm_no_shade"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_by_palm_no_shade_1"), SubResource("Line_heat_by_palm_no_shade_2"), SubResource("Line_heat_by_palm_no_shade_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water"), SubResource("State_energy_50_in_water"), SubResource("State_energy_25_in_water"), SubResource("State_health_50_in_water"), SubResource("State_health_25_in_water"), SubResource("State_heat_by_palm"), SubResource("State_heat_by_palm_no_shade")])
 id = &"meter_voices"

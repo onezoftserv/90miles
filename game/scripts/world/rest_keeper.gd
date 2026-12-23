@@ -18,7 +18,8 @@ extends Node
 ## (`sleep_energy_per_s` asleep, `siesta_energy_per_s` in a siesta or waiting) and stays, however short the
 ## rest was and whatever ended it; dawn pays nothing on top. The eyes-closed screen shows the bar filling.
 ##
-## Each peer draws its own player's closed eyes with the ScreenFade and the RestOverlay, and a mark
+## Each peer draws its own player's closed eyes with the ScreenFade and the RestOverlay (con-un-ojo-abierto:
+## closed only once the whole party rests; until then they see the island), and a mark
 ## over every resting body. Drawing never changes what the host does.
 ##
 ## la-cama (survival-meters "A day in the family's bed"): a bed (a POI's BedData, stood as a Bed) lies a
@@ -119,6 +120,8 @@ enum Note {
 	WAIT_STORM,
 	## el-sueno-que-paga: the only fire in reach burns low and the sleeper carries wood for it.
 	WOKE_LOW,
+	## a-la-primera: out on a crossing, where no hour nor fire makes it a bed.
+	AT_SEA,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -126,6 +129,9 @@ const ACTION: StringName = &"rest"
 const HOST_ID: int = CoopSession.HOST_ID
 const MARK_NAME: StringName = &"RestMark"
 const MARK_OFFSET: Vector2 = Vector2(-2.0, -44.0)
+## la-ficha-en-alto: the tile over a player at the dominoes table, in the mark, and how far over the hair.
+const TILE_NAME: StringName = &"Tile"
+const TILE_GAP_PX: float = 1.0
 const CREATURES_NAME: String = "Creatures"
 ## Seconds between two looks at whether this peer's player could rest here (the hint).
 const HINT_EVERY_S: float = 0.25
@@ -163,8 +169,9 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_NIGHT: &"rest_woke_night",
 	Note.WOKE_CLEAR: &"rest_woke_clear",
 	Note.WAIT_STORM: &"rest_wait_storm",
+	Note.AT_SEA: &"rest_no_bed_at_sea",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -428,6 +435,13 @@ func waiting_text() -> String:
 	return _texts().line(&"rest_party_missing", CoopSession.locale_of(_session)) % [line, _session.player_name(up[0])]
 
 
+## con-un-ojo-abierto (ui-shell "Eyes close together"): whether this peer's own player lies down while somebody
+## of the party on the island is still up. Never alone, and never at the dominoes table.
+func waits_for_friends() -> bool:
+	var state: State = local_state()
+	return state != State.AWAKE and state != State.DOMINO and needed > 1 and asleep < needed
+
+
 ## te-esperan: whether teammates lie down and time would run faster if this peer's own player joined
 ## them. One who only takes a siesta for its energy asks nothing of a player who cannot take one here.
 func party_waits(can_join: bool) -> bool:
@@ -486,7 +500,7 @@ func request_wake() -> void:
 func rest_for(peer: int) -> Note:
 	var body := _body(peer)
 	if body == null or not _can_act(peer, body):
-		return Note.NOT_TIME
+		return Note.AT_SEA if _session.has_left(peer) else Note.NOT_TIME
 	if _states.has(peer):
 		return Note.NONE
 	var why: Note = refusal_for(body)
@@ -687,6 +701,10 @@ func _step_peer(peer: int, delta: float) -> void:
 		return
 	if body.meters.thirst <= 0.0:
 		wake_for(peer, Note.THIRST)
+		return
+	# bajo-techo: the sea came in where they lay (the tide, or the surge, that leaves them out in the wind).
+	if TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
+		wake_for(peer, Note.WAIT_STORM if _blowing() else Note.WET)
 		return
 	if _states[peer] == State.SIESTA:
 		var next: State = kind_for(body)
@@ -1170,12 +1188,36 @@ func _mark(body: PlayerBody, on: bool) -> void:
 		mark.position = MARK_OFFSET
 		mark.z_index = 20
 		mark.add_theme_color_override(&"font_color", tuning.mark_color)
+		var tile := Sprite2D.new()
+		tile.name = TILE_NAME
+		tile.texture = tuning.table_mark
+		tile.centered = false
+		mark.add_child(tile)
 		body.add_child(mark)
 	if on:
-		mark.text = tuning.table_mark_text if body.rest_state == State.DOMINO else tuning.mark_text
+		var plays: bool = body.rest_state == State.DOMINO
+		mark.text = "" if plays else tuning.mark_text
+		var held := mark.get_node(NodePath(TILE_NAME)) as Sprite2D
+		held.visible = plays
+		if plays:
+			held.position = _tile_at(body) - MARK_OFFSET
 	elif not on and mark != null:
 		body.remove_child(mark)
 		mark.free()
+
+
+# la-ficha-en-alto: the corner, in whole pixels, of the tile over `body`, clear of the hair and of a hurt teammate's name.
+func _tile_at(body: PlayerBody) -> Vector2:
+	var look := body.get_node_or_null(NodePath(NameTag.LOOK_NAME)) as BodyLook
+	var tag := body.get_node_or_null(NodePath(BodyMarks.TAG_NAME)) as NameTag
+	var foot: float = NameTag.label_top_over(body) if tag != null and tag.visible else (look.head_anchor_y() if look != null else MARK_OFFSET.y)
+	return (Vector2(0.0, foot - TILE_GAP_PX) - tuning.table_mark.get_size() * Vector2(0.5, 1.0)).ceil()
+
+
+## Whether the tile of the dominoes table is over `body`.
+static func shows_tile(body: PlayerBody) -> bool:
+	var tile := body.get_node_or_null(NodePath("%s/%s" % [MARK_NAME, TILE_NAME])) as Sprite2D if body != null else null
+	return tile != null and tile.visible
 
 
 # This peer's own player: closed eyes while it rests, the lines over them, and the hint.
@@ -1188,6 +1230,13 @@ func _draw_local(delta: float) -> void:
 		# el-domino: awake at the table, the island not darkened: what they do, the count and how to get up.
 		if overlay != null:
 			overlay.show_resting(_texts().line(&"rest_table", locale), table_count_text(), _texts().line(&"rest_table_get_up", locale), "", true)
+			overlay.hint("")
+	elif waits_for_friends():
+		# con-un-ojo-abierto: a friend is still up, so the hours go by at everybody's pace: this player lies there
+		# and sees the island and the friends at work.
+		_clear_cover()
+		if overlay != null:
+			overlay.show_resting(_texts().line(&"rest_one_eye", locale), _sleep_count_text(state, locale), _texts().line(&"rest_get_up", locale), "", true)
 			overlay.hint("")
 	elif state != State.AWAKE:
 		var screen := _fade()
@@ -1329,11 +1378,15 @@ func _tip_due(body: PlayerBody) -> bool:
 
 
 func _open_eyes() -> void:
+	_clear_cover()
+	if is_instance_valid(overlay):
+		overlay.show_awake()
+
+
+func _clear_cover() -> void:
 	if _holding_fade and is_instance_valid(fade):
 		fade.fade_in(tuning.open_eyes_s)
 	_holding_fade = false
-	if is_instance_valid(overlay):
-		overlay.show_awake()
 
 
 # el-sueno-claro: the island (and this keeper with it) lives in the shell's world SubViewport, and a

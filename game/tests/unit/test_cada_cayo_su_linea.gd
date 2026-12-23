@@ -98,7 +98,7 @@ func test_the_raft_and_the_night_are_said_in_eight_ways() -> void:
 func test_the_profile_remembers_every_line_that_takes_turns() -> void:
 	var turning: int = 0
 	for state: DialogueStateData in (load(LINES_PATH) as DialogueData).states:
-		if not [Libreta.PROMISE, Libreta.PROMISE_KEPT, Libreta.LANDED_AGAIN, Libreta.LANDED_OFTEN, Libreta.LEFT_NOTE, Libreta.LEFT_DEFAULT].has(state.state):
+		if not [Libreta.PROMISE, Libreta.PROMISE_KEPT, Libreta.PROMISE_OWED, Libreta.CAPTURED, Libreta.CAPTURED_US, Libreta.LANDED_AGAIN, Libreta.LANDED_OFTEN, Libreta.LEFT_NOTE, Libreta.LEFT_DEFAULT].has(state.state):
 			turning += state.lines.size()
 	assert_lte(turning, Perfil.MAX_READ, "or a line would come back before its turn")
 

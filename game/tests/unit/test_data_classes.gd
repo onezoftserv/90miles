@@ -538,6 +538,9 @@ func _samples(elem_hint: String, depth: int, problems: PackedStringArray, where:
 		TYPE_VECTOR2I:
 			# la-red-fantasma: IslandLayoutData.route_starts holds cells.
 			return [Vector2i(2, 3), Vector2i(4, 5)]
+		TYPE_RECT2I:
+			# bajo-techo: PoiData.inside and ParajeData.inside hold blocks of cells.
+			return [Rect2i(-2, -4, 5, 3), Rect2i(-1, -5, 3, 1)]
 		TYPE_PACKED_STRING_ARRAY:
 			# lo-que-hace-el-jefe: CreatureData.bar_lines holds a line in both languages by state.
 			return [PackedStringArray(["~-.", "río"]), PackedStringArray(["rt_second"])]

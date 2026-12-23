@@ -49,9 +49,13 @@ signal set_piece_pressed(site: SetPieceSite)
 signal tapped_a_hold
 
 const INTERACT_ACTION: StringName = &"interact"
+## a-la-primera: the words of the raft's work point while the raft is whole.
+const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
+## aguanta-abajo: two taps on the same thing within this many seconds ask why nothing happens.
+const AGAIN_S: float = 4.0
 ## la-primera-pagina: a hold this long says its seconds before it begins ("Armar Fogatica (12 s)").
 const SAYS_TIME_S: float = 4.0
 ## bota-algo: the words of a thing the press passes over for want of room, by what the bag says of it.
@@ -102,6 +106,8 @@ const BAR_SPACE: float = 52.0
 const BAR_GAP: float = 4.0
 const NO_BAR: float = -1.0
 const NO_BLOCKER: int = -1
+## primero-el-remiendo: a space a line is never broken at (U+00A0); it is drawn as any other.
+const KEPT_SPACE: String = "\u00a0"
 ## a-bordo: the pixels a launch prompt's stay line may take.
 const STAY_LINE_PX: float = TEXT_PX - 2.0
 ## cabos-sueltos: a raft's fittings take at most this many lines of a prompt or the raft's list.
@@ -137,6 +143,12 @@ var _was_held: bool = false
 var _held_s: float = 0.0
 # They have held a press on something already: a tap of theirs (laying wood down) is no question.
 var _knows_hold: bool = false
+# a-la-primera: and one on work that shows no ring (a paddle, a rope): having filled rings says nothing of it.
+var _knows_ringless: bool = false
+# aguanta-abajo: what was tapped last and the seconds since: the same tapped again is a question after all, however
+# many rings they have filled (a person to talk to looks like one press).
+var _tapped: Interactable = null
+var _tapped_ago_s: float = 0.0
 # sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
 var _pressed_s: float = 0.0
 var _stood: bool = false
@@ -171,6 +183,10 @@ static func head_parts(on: Interactable, by: Node, key: String, words: HudText, 
 	var id: StringName = on.prompt_id_for(by)
 	if id.is_empty():
 		return PackedStringArray([lead, ""])
+	# a-la-primera: with nothing to mend, work at the raft is putting something on it.
+	var raft := on.get_parent() as Raft
+	if raft != null and on == raft.work_point and raft.integrity >= raft.max_integrity:
+		id = RAFT_WHOLE_WORK
 	var verb: String = words.prompt_verb(id, locale)
 	if not verb.is_empty():
 		lead = "%s %s" % [lead, verb]
@@ -210,19 +226,29 @@ static func place(anchor: Vector2, box: Vector2, rise: float, blockers: Array[Re
 
 ## What `site` still needs as this peer has it, one line per missing input or tag in the recipe's
 ## order ("Madera de la costa x4", "Yesca x1"), the first headed "Falta:"; none once all is in. A
-## staged site names what the stage being worked still needs (island-pressure).
-static func site_lines(site: BuildSite, words: HudText, locale: String) -> PackedStringArray:
+## staged site names what the stage being worked still needs (island-pressure). primero-el-remiendo: a line
+## `player` already has some of says how many ("Cámara x2 (traes 1)"): a press puts them in.
+static func site_lines(site: BuildSite, words: HudText, locale: String, player: PlayerBody = null) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	var count_format: String = words.line(&"count", locale)
 	var items := site.stage_missing_items()
 	for id: StringName in items:
-		shown.append(count_format % [HudText.item_name(id, locale), items[id]])
+		shown.append(_with_carried(count_format % [HudText.item_name(id, locale), items[id]], player.inventory.count_id(id) if player != null else 0, words, locale))
 	var tags := site.missing_tags()
 	for tag: int in tags:
-		shown.append(count_format % [words.tag_name(tag as DataEnums.ItemTag, locale), tags[tag]])
+		shown.append(_with_carried(count_format % [words.tag_name(tag as DataEnums.ItemTag, locale), tags[tag]], player.inventory.count_tag(tag as DataEnums.ItemTag) if player != null else 0, words, locale))
 	if not shown.is_empty():
 		shown[0] = "%s %s" % [words.line(&"missing", locale), shown[0]]
 	return shown
+
+
+# "(traes 12)" stays in one piece: a line too wide for the prompt breaks before it (`rows_of`).
+static func _with_carried(line: String, have: int, words: HudText, locale: String) -> String:
+	if have <= 0:
+		return line
+	var said: String = words.line(&"missing_have", locale) % [line, have]
+	var at: int = said.rfind("(")
+	return said.left(at) + said.substr(at).replace(" ", KEPT_SPACE)
 
 
 ## A staged site's stage line as this peer has it: "Etapa 2/4: Armar el piso"; "" without stages.
@@ -244,7 +270,7 @@ static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, loc
 		shown.append(stage)
 	if site.needs_strength(player):
 		shown.append(words.line(&"no_strength", locale))
-	var needs := site_lines(site, words, locale)
+	var needs := site_lines(site, words, locale, player)
 	if needs.is_empty():
 		var value: float = site.stage_progress()
 		bar[0] = value
@@ -573,6 +599,7 @@ func tick(delta: float) -> void:
 	var fresh: bool = held and not _was_held
 	var let_go: bool = _was_held and not held
 	_was_held = held
+	_tapped_ago_s += delta
 	if fresh:
 		_held_s = 0.0
 	elif held:
@@ -588,9 +615,18 @@ func tick(delta: float) -> void:
 		_show_grip()
 		return
 	if not held:
-		_knows_hold = _knows_hold or let_go and _held_s >= TAP_S and is_instance_valid(target)
-		if let_go and not PlayerInput.one_press and not _knows_hold and _held_s < TAP_S and is_instance_valid(target) and _wanted_holding(target):
-			tapped_a_hold.emit()
+		if let_go and is_instance_valid(target):
+			var ringless: bool = _ringless_work(target)
+			if _held_s >= TAP_S:
+				_knows_hold = true
+				_tapped = null
+				_knows_ringless = _knows_ringless or ringless
+			elif not PlayerInput.one_press and (ringless or _wanted_holding(target)):
+				var again: bool = is_instance_valid(_tapped) and _tapped == target and _tapped_ago_s <= AGAIN_S
+				if again or not (_knows_ringless if ringless else _knows_hold):
+					tapped_a_hold.emit()
+				_tapped = target
+				_tapped_ago_s = 0.0
 		_press.reset()
 		target = _pick()
 	elif fresh:
@@ -623,6 +659,10 @@ func tick(delta: float) -> void:
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:
 		var bar: Array[float] = [NO_BAR]
+		# primero-el-remiendo: a job laid on a raft that will not take another trip does not hide that it will not.
+		var laid := site as RaftJob
+		if laid != null and is_instance_valid(laid.raft) and laid.raft.wont_sail():
+			shown.append(CrossingText.pick(CrossingText.standard().raft_refused, _locale()))
 		shown.append_array(build_lines(site, body, text, _locale(), bar))
 		_bar_value = bar[0]
 	# dicho-a-tiempo: a palm that has given its last coconut says so before anybody climbs it.
@@ -637,6 +677,10 @@ func tick(delta: float) -> void:
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
 		shown.append_array(companion_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, raft.global_position, body, session, text, _locale()))
+	# primero-el-remiendo: a raft that will not take another trip offers its work wherever it is touched, and why.
+	elif raft != null and target == raft.work_point and raft.wont_sail():
+		_facts = raft_facts(raft, text, _locale())
+		shown.append_array(raft_lines(raft, text, _locale()))
 	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too;
 	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting
@@ -656,9 +700,14 @@ func tick(delta: float) -> void:
 	# While the local player's hands are on the work (a hold that fills, or a site being built) the
 	# prompt steps out of the way: its first line, and the bar when there is one, under the target,
 	# so the work and its animation are in plain sight (owner's playtest, 2026-12-11).
-	_working = held and target.prompt_player() == null and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
+	# a-la-primera: what the hand does in the water in front of the player stays in sight over their head.
+	_working = held and target.prompt_player() == null and not target is HandWork and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
 	if _working and shown.size() > 1:
-		shown = PackedStringArray([shown[0], shown[shown.size() - 1]]) if _bar_value != NO_BAR else PackedStringArray([shown[0]])
+		# a-la-primera: a staged build's bar is its stage's, not the whole build's, so its stage is named by it.
+		var head: String = shown[0]
+		if site != null and site.stage_count() > 0 and not (body.player_input != null and body.player_input.keeps_press()):
+			head = stage_line(site, text, _locale())
+		shown = PackedStringArray([head, shown[shown.size() - 1]]) if _bar_value != NO_BAR else PackedStringArray([shown[0]])
 	_show(shown)
 
 
@@ -719,6 +768,9 @@ func _goes_on() -> bool:
 func _can_show() -> bool:
 	if not is_instance_valid(body) or body.left_island or body.downed or screen_shown:
 		return false
+	# la-ficha-en-alto: at the dominoes table any key gets the player up, so nothing else is offered on E.
+	if body.rest_state != 0:
+		return false
 	return is_inside_tree() and input_open.call() and not list_open.call()
 
 
@@ -764,6 +816,12 @@ func _wanted_holding(on: Interactable) -> bool:
 	var site := on.get_parent() as BuildSite
 	# suelta-al-caer: only staged work waits for the button. A fire and the raft's jobs go on by themselves.
 	return site != null and site.recipe != null and site.recipe.is_staged() and not site.built and site_lines(site, text, _locale()).is_empty()
+
+
+# a-la-primera: whether the press just let go was on work that lasts as long as the button is held and fills
+# no ring to say so. A build site is judged by `_wanted_holding`.
+func _ringless_work(on: Interactable) -> bool:
+	return on.enabled and not on.get_parent() is BuildSite and on.hold_time_for(body) <= 0.0 and on.lasts_while_held(body, _pressed_s)
 
 
 # What the host's press would reach now: the picker's choice among this peer's interactables.
@@ -856,10 +914,12 @@ func _has_ring(on: Interactable) -> bool:
 ## broken at its words, so what a press costs is never the part cut off. The first line has room for
 ## `first_px` pixels (a hold's ring stands beside it) and the others for `row_px`; a last line with a bar is
 ## short and stays one.
+## primero-el-remiendo: words joined by KEPT_SPACE go to the next row together.
 static func rows_of(said: PackedStringArray, first_px: float, row_px: float = TEXT_PX) -> PackedStringArray:
 	var rows := PackedStringArray()
 	for i: int in said.size():
-		rows.append_array(Letra.wrap(said[i], first_px if i == 0 else row_px))
+		for row: String in Letra.wrap(said[i], first_px if i == 0 else row_px):
+			rows.append(row.replace(KEPT_SPACE, " "))
 	return rows
 
 

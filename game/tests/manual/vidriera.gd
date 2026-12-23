@@ -19,7 +19,6 @@ const FPS: float = 60.0
 const TILE: float = 16.0
 ## Names the players of the pictures go by: common ones, nobody's in particular.
 const NAMES: Array[String] = ["Yuni", "Papito", "Mayra", "El Flaco"]
-const RAFT_BILL: Dictionary[StringName, int] = {&"driftwood": 6, &"inner_tube": 2, &"rope": 3}
 
 var toma: String = ""
 var language: String = "es"
@@ -32,9 +31,11 @@ var crossing: Crossing
 var _failed: bool = false
 var _is_bare: bool = false
 var _said: Array[SpeechBubble] = []
-var _layers: Array[CanvasLayer] = []
+var _layers: Array[Node] = []
 var _settings_path: String = ""
 var _walks: Dictionary[int, MoveIntent] = {}
+## Words of the game that a picture counts on, until they are read on screen.
+var _awaited: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -60,6 +61,9 @@ func _main() -> void:
 	await call("_toma_" + toma)
 	if _failed:
 		return
+	if not _awaited.is_empty():
+		fail("nobody said «%s»" % "» nor «".join(_awaited))
+		return
 	print("VIDRIERA cuts %d" % Engine.get_frames_drawn())
 	_leave(0)
 
@@ -78,27 +82,35 @@ func _leave(code: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _awaited.is_empty() and Engine.get_process_frames() % 10 == 0:
+		_read_the_screen()
 	if not _is_bare or not is_instance_valid(session):
 		return
 	# Both show themselves when they have something to say.
-	for layer: CanvasLayer in _layers:
-		if is_instance_valid(layer):
-			layer.visible = false
+	for each: Node in _layers:
+		if is_instance_valid(each):
+			each.set(&"visible", false)
 	for peer: int in session.peer_ids():
 		var tag := body(peer).get_node_or_null(NodePath(BodyMarks.TAG_NAME)) as CanvasItem
 		if tag != null:
 			tag.visible = false
+			# A name on a layer of its own goes by itself.
+			for layer: Node in tag.find_children("*", "CanvasLayer", true, false):
+				(layer as CanvasLayer).visible = false
 		var bubble := body(peer).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 		if bubble != null and not _said.has(bubble):
 			bubble.visible = false
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	# A body forgets its intent when a network tick reads it, so the one asked for is given every step.
 	for peer: int in _walks:
 		var who := body(peer)
 		if who != null:
 			who.intent = _walks[peer]
+			# The host steps its own player; the others wait for the network, and here there is none.
+			if peer != 1:
+				who.advance(delta)
 
 
 # --- the camera's words --------------------------------------------------------------------------
@@ -194,15 +206,15 @@ func clear_papers() -> void:
 
 
 ## Without the HUD: for the shots that are only a picture. The game's own lines over the players' heads
-## go with it, and only what `say` puts there stays.
+## go with it, and so do their names and the notes taken on an animal; only what `say` puts there stays.
 func bare(is_bare: bool = true) -> void:
 	_is_bare = is_bare
 	shell.hud.visible = not is_bare
 	_layers.clear()
-	for kind: String in ["RestOverlay", "CrossingHud"]:
+	for kind: String in ["RestOverlay", "CrossingHud", "ApuntesKeeper"]:
 		for node: Node in get_tree().root.find_children("*", kind, true, false):
-			_layers.append(node as CanvasLayer)
-			(node as CanvasLayer).visible = not is_bare
+			_layers.append(node)
+			node.set(&"visible", not is_bare)
 
 
 ## Run flags, as the story sets them.
@@ -222,6 +234,13 @@ func fire_at(at: Vector2) -> Fire:
 	session.add_child(fire)
 	fire.light()
 	return fire
+
+
+## Nothing lies loose within `reach` tiles of `at`: a log in the fire or a tin under the cake is luck, not a picture.
+func tidy(at: Vector2, reach: float = 6.0) -> void:
+	for node: Node in session.find_children("*", "WorldItem", true, false):
+		if (node as Node2D).global_position.distance_to(at) <= reach * TILE:
+			node.queue_free()
 
 
 ## A creature of `id` at `at`, as the raid's crabs come.
@@ -284,6 +303,47 @@ func holds(peer: int) -> void:
 ## A line over `peer`'s head, in the language of the pictures.
 func say(peer: int, spanish: String, english: String) -> void:
 	_said.append(session.show_bubble(body(peer), english if language == "en" else spanish))
+
+
+## The guard calls out `words`, one of the `ways` it has of saying `stem` (CoopSession.called). A new profile hears
+## the plain one, and its name is a real institution's: the pictures of the page leave that one out.
+func calls_out(stem: String, ways: PackedStringArray, words: String) -> void:
+	var way: int = ways.find(words)
+	if way < 0:
+		fail("the guard no longer says «%s»" % words)
+		return
+	var others: Callable = session.next_way
+	session.next_way = func(each: String, count: int) -> int:
+		return way if each == stem else (others.call(each, count) as int if others.is_valid() else 0)
+
+
+## The picture counts on these words of the game: the take fails when nobody says them. Lines take turns from run
+## to run, and a new one must not slip into the page unread.
+func expects(spanish: String, english: String) -> void:
+	if with_hud:
+		_awaited.append(english if language == "en" else spanish)
+
+
+## The bubble in which the game itself says these words stays in a picture without a HUD, and somebody has to say them.
+func keeps(spanish: String, english: String) -> void:
+	var words: String = english if language == "en" else spanish
+	_awaited.append(words)
+	session.bubble_shown.connect(func(speaker: Node2D, text: String) -> void:
+		if text == words:
+			_said.append(speaker.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble))
+
+
+func _read_the_screen() -> void:
+	for node: Node in get_tree().root.find_children("*", "", true, false):
+		var item := node as CanvasItem
+		var written: Variant = node.get(&"text")
+		if item == null or not item.is_visible_in_tree() or not written is String:
+			continue
+		# A bubble breaks its words into rows by itself.
+		var line: String = (written as String).replace("\n", " ")
+		for words: String in _awaited.duplicate():
+			if line.contains(words):
+				_awaited.remove_at(_awaited.find(words))
 
 
 ## The middle of the island's cell `cell`.

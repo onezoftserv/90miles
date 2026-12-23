@@ -37,6 +37,13 @@ func is_roofed(_cell: Vector2i) -> bool:
 	return false
 
 
+## bajo-techo: true where a player is seen under a roof: a roofed cell, or the ground behind it that the
+## building's picture stands over, where they are drawn inside, while the sea is not on it. No sun and no
+## rain reach them there.
+func is_indoors(_cell: Vector2i) -> bool:
+	return false
+
+
 ## el-ciclon: true where the hurricane cannot reach a player: under a roof, or down in a dug pit
 ## whose ground the sea has not taken.
 func is_sheltered(_cell: Vector2i) -> bool:

@@ -108,6 +108,10 @@ enum CrossingEvent {
 ## salvage (a swim, a carrier, a release): the site takes each item up to what the party's raft needs.
 ## Empty for every chain but the final bar.
 @export var raftless_kit: Dictionary[StringName, int] = {}
+## la-soga-que-quedaba: what comes ashore beside a raft that lands standing but too loose to launch
+## (under CrossingTuning.launch_refuse_below): what one mend asks and this island does not have. Empty
+## for every chain but the final bar.
+@export var loose_raft_kit: Dictionary[StringName, int] = {}
 ## Min/max arrival spacing between players, in tiles (replaces the 'Scattered landing' POI).
 @export var spawn_scatter_tiles: Vector2i = Vector2i(0, 5)
 ## Players may start on different landmasses.

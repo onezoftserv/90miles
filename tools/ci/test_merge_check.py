@@ -101,6 +101,18 @@ class TheChecks(unittest.TestCase):
         for ours in ("ERROR: cannot read it", "SCRIPT ERROR: Parse Error", "ERROR: [GUT] Invalid version data"):
             self.assertIsNotNone(merge_check._ERROR.search(f"{lookup}\n{ours}"))
 
+    def test_ci_reads_the_imports_errors_the_same_way(self) -> None:
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        command = re.search(r"^ +if (sed .* import\.log \| .*); then$", workflow, re.MULTILINE)[1]
+        lookup = "\x1b[91mERROR: [GUT] Could not get version info, response code:  403 (API rate limit exceeded.)\x1b[0m"
+        with tempfile.TemporaryDirectory() as folder:
+            log = pathlib.Path(folder, "import.log")
+            for said, wrong in ((lookup, False), (f"{lookup}\nERROR: cannot read it", True), (f"SCRIPT ERROR: Parse Error\n{lookup}", True),
+                                ("ERROR: [GUT] Invalid version data", True), ("imported", False)):
+                log.write_text(said + "\n", encoding="utf-8")
+                done = subprocess.run(["bash", "-c", f"set -o pipefail; {command}"], cwd=folder, capture_output=True, text=True)
+                self.assertEqual(done.returncode == 0, wrong, said)
+
     def test_the_test_that_loads_every_script_exists(self) -> None:
         self.assertTrue((ROOT / "game" / merge_check.ALWAYS[len("res://"):]).is_file())
 

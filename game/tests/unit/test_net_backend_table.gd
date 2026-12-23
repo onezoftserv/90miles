@@ -84,7 +84,7 @@ func test_every_reason_but_none_and_cancelled_has_a_spanish_line() -> void:
 func test_each_line_sits_on_its_reason() -> void:
 	var table := NetBackendTable.load_shipped()
 	assert_eq(table.failure_text(NetFailure.Reason.TIMED_OUT), "Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora del anfitrión. Si están en casas distintas, pídele la invitación de «Desde otra casa».")
-	assert_eq(table.failure_text(NetFailure.Reason.FULL), "La partida está llena.")
+	assert_eq(table.failure_text(NetFailure.Reason.FULL), "La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.")
 	assert_eq(table.failure_text(NetFailure.Reason.NOT_FOUND), "Esa partida ya no existe.")
 	assert_eq(table.failure_text(NetFailure.Reason.UNSUPPORTED), "Esta versión del juego no puede hacer eso.")
 	assert_eq(table.failure_text(NetFailure.Reason.PLATFORM_UNAVAILABLE), "La plataforma en línea no está disponible.")
@@ -106,7 +106,7 @@ func test_english_is_picked_when_asked() -> void:
 	var table := NetBackendTable.load_shipped()
 	assert_eq(table.failure_text(NetFailure.Reason.UNREACHABLE, [], "en"), "Could not connect.")
 	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7780], "en"), "Could not open port 7780. If another game is open on this computer, close it and try again.")
-	assert_eq(table.failure_text(NetFailure.Reason.FULL, [], "en_US"), "The game is full.")
+	assert_eq(table.failure_text(NetFailure.Reason.FULL, [], "en_US"), "The game is full: four are already aboard. When one of them leaves, try again.")
 	assert_eq(table.lobby_note(table.profile(&"enet"), 7780, "en"),
 			"That works in the same house. If Windows asks about the network, allow the game.")
 
@@ -115,7 +115,7 @@ func test_a_line_without_its_arguments_is_left_as_written() -> void:
 	var table := NetBackendTable.load_shipped()
 	assert_eq(table.failure_text(NetFailure.Reason.PORT_UNAVAILABLE), "No se pudo abrir el puerto %d. Si hay otra partida abierta en esta computadora, ciérrala y prueba otra vez.",
 			"no arguments: no format error")
-	assert_eq(table.failure_text(NetFailure.Reason.FULL, [3]), "La partida está llena.",
+	assert_eq(table.failure_text(NetFailure.Reason.FULL, [3]), "La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.",
 			"a line with no placeholder ignores extra arguments")
 
 
@@ -185,4 +185,4 @@ func test_each_load_is_a_copy_of_the_shipped_table() -> void:
 	assert_ne(second, first)
 	assert_eq(second.default_id, &"enet", "the shipped table is not changed through a copy")
 	assert_eq(second.profiles.size(), 1)
-	assert_eq(second.failure_text(NetFailure.Reason.FULL), "La partida está llena.")
+	assert_eq(second.failure_text(NetFailure.Reason.FULL), "La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.")

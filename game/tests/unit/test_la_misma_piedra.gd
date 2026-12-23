@@ -157,7 +157,7 @@ func test_a_run_cut_at_sea_reads_nothing_of_the_way_off() -> void:
 func test_a_run_sent_back_reads_nothing_of_the_way_off() -> void:
 	var made := RunSummary.new()
 	made.add_survivor("Balsero", 1, &"raft", 0, DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID), GameState.content, "es")
-	assert_eq(made.speak_anew(1, [], "", GameState.content, "es", true), PackedStringArray())
+	assert_eq(made.speak_anew(1, [], "", GameState.content, "es", true), PackedStringArray(["tip_devuelto_1"]), "only how not to be taken home (lo-prometido-es-deuda)")
 	assert_eq(made.speak_anew(1, [], "", GameState.content, "es"), PackedStringArray(["arrival_raft_1"]))
 
 
@@ -174,7 +174,7 @@ func test_the_profile_remembers_every_line_that_takes_turns() -> void:
 	var turning: int = 0
 	for id: StringName in [Libreta.CONTENT_ID, DeathLines.CONTENT_ID, DeathLines.SURVIVOR_ID, DeathLines.TIPS_ID]:
 		for state: DialogueStateData in (GameState.content.get_entry(&"dialogue", id) as DialogueData).states:
-			if not [Libreta.PROMISE_KEPT, Libreta.LANDED_AGAIN, Libreta.LANDED_OFTEN, Libreta.LEFT_NOTE, Libreta.LEFT_DEFAULT].has(state.state):
+			if not [Libreta.PROMISE_KEPT, Libreta.PROMISE_OWED, Libreta.CAPTURED, Libreta.CAPTURED_US, Libreta.LANDED_AGAIN, Libreta.LANDED_OFTEN, Libreta.LEFT_NOTE, Libreta.LEFT_DEFAULT].has(state.state):
 				turning += state.lines.size()
 	turning += Nombretes.standard().ids().size()
 	assert_lte(turning, Perfil.MAX_READ)

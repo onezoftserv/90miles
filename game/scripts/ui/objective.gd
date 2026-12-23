@@ -23,6 +23,8 @@ extends RefCounted
 ##              same items the site's prompt names: "Arma la balsa: 0/2 cámaras" before any wood.
 ##              entre-todos: what standing teammates on the island carry counts too, so two players
 ##              never fetch the same wood.
+##              cada-cual-lo-suyo: on a staged site the first of the party reads what the stage lacks and
+##              each of the others a different thing the rest of the build does.
 ##   DELIVER    everything is in hand: "Lleva to' pa' la balsa".
 ##   AWAITED    everything is in the teammates' hands, nothing in this player's: "Otros traen lo que falta".
 ##   WORK       everything is in: "Dale a la balsa: 40%".
@@ -34,10 +36,18 @@ const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
 
 
+## no-ha-pasado: the steps that are about getting under cover: the arrow to the raft waits meanwhile.
+const SHELTER_STEPS: Array[Step] = [Step.STORM_ROOF, Step.STORM_HOLD]
+
+
 ## A goal: its step and the line the row shows ("" for NONE).
 class Goal:
 	var step: Step = Step.NONE
 	var line: String = ""
+	## cada-cual-lo-suyo: GATHER's thing by its short name ("sogas"), else "".
+	var thing: String = ""
+	## no-ha-pasado: STORM_ROOF's nearest cell under cover, NO_CELL when there is none or no need of one.
+	var cell: Vector2i = TerrainQuery.NO_CELL
 
 	func _init(goal_step: Step = Step.NONE, goal_line: String = "") -> void:
 		step = goal_step
@@ -82,7 +92,7 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	if site == null or site.recipe == null:
 		return Goal.new()
 	var body := session.body(peer)
-	return for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer))
+	return for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer), seat_of(session, peer))
 
 
 # What the hurricane asks of `peer`'s player now, or null while there is still time for the usual goals
@@ -102,20 +112,36 @@ static func _in_storm(session: CoopSession, peer: int, hurricane: HurricaneKeepe
 		return Goal.new(Step.STORM_HOLD, text.objective_line(&"storm_hold", locale))
 	if roof == TerrainQuery.NO_CELL:
 		return Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_pit", locale))
-	return Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_roof", locale) % text.line(VariantWatch.heading_key(roof - here), locale))
+	var run := Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_roof", locale) % text.line(VariantWatch.heading_key(roof - here), locale))
+	run.cell = roof
+	return run
 
 
 ## entre-todos: what the teammates of `peer`'s player who could bring it carry: standing, connected and
 ## on this island. None for one player.
 static func mates_bags(session: CoopSession, peer: int) -> Array[Inventory]:
 	var bags: Array[Inventory] = []
-	for other: int in session.peer_ids():
-		var mate := session.body(other)
-		if other == peer or mate == null or mate.meters.dead or mate.meters.downed or mate.captive \
-				or session.is_dropped(other) or session.off_island(other):
-			continue
-		bags.append(mate.inventory)
+	for other: int in hands(session):
+		if other != peer:
+			bags.append(session.body(other).inventory)
 	return bags
+
+
+## The players of `session` who can fetch and carry on this island, by peer id: standing, free and connected.
+static func hands(session: CoopSession) -> Array[int]:
+	var able: Array[int] = []
+	for peer: int in session.peer_ids():
+		var body := session.body(peer)
+		if body != null and not body.meters.dead and not body.meters.downed and not body.captive \
+				and not session.is_dropped(peer) and not session.off_island(peer):
+			able.append(peer)
+	return able
+
+
+## cada-cual-lo-suyo: `peer`'s place among those hands, 0 for the first and for anybody alone. Every peer
+## counts the same.
+static func seat_of(session: CoopSession, peer: int) -> int:
+	return maxi(hands(session).find(peer), 0)
 
 
 ## The goal while the raft is built: wait for the dark while a patrol boat would see the launch,
@@ -130,11 +156,12 @@ static func launch(session: CoopSession, layout: IslandLayoutData, text: HudText
 
 
 ## The goal while `site` is not built, counting what it holds, what `inventory` carries and what the
-## teammates' bags in `mates` do.
-static func for_site(site: BuildSite, inventory: Inventory, text: HudText, locale: String, mates: Array[Inventory] = []) -> Goal:
+## teammates' bags in `mates` do. cada-cual-lo-suyo: `seat` is the player's place in the party, so on a
+## staged site each one is sent for something else.
+static func for_site(site: BuildSite, inventory: Inventory, text: HudText, locale: String, mates: Array[Inventory] = [], seat: int = 0) -> Goal:
 	var recipe: RecipeData = site.recipe
 	if site.stage_count() > 0:
-		return _for_stage(site, inventory, text, locale, mates)
+		return _for_stage(site, inventory, text, locale, mates, seat)
 	for id: StringName in recipe.inputs:
 		var need: int = recipe.inputs[id]
 		var carried: int = _own(inventory, id) + _in_bags(mates, id)
@@ -157,20 +184,68 @@ static func for_site(site: BuildSite, inventory: Inventory, text: HudText, local
 # primera-hora: a staged site's goal follows the stage being worked, as its prompt does: the first
 # input in recipe order that stage (with the ones before it) still lacks, counted up to what it needs;
 # all of it in hand, take it to the site; all of it in, work it (the whole build's percent).
-static func _for_stage(site: BuildSite, inventory: Inventory, text: HudText, locale: String, mates: Array[Inventory]) -> Goal:
+# cada-cual-lo-suyo: only the first of the party follows it to the letter. The others look for what the
+# rest of the build lacks, a different thing each, and so does the first with nothing to bring.
+static func _for_stage(site: BuildSite, inventory: Inventory, text: HudText, locale: String, mates: Array[Inventory], seat: int) -> Goal:
 	var missing: Dictionary[StringName, int] = site.stage_missing_items()
+	var stage_short: StringName = &""
 	for id: StringName in missing:
-		var need: int = site.deposited.get(id, 0) + missing[id]
-		var carried: int = _own(inventory, id) + _in_bags(mates, id)
-		var have: int = mini(site.deposited.get(id, 0) + carried, need)
-		if have < need:
-			return Goal.new(Step.GATHER, text.objective_line(&"gather", locale) % [have, need, _noun(id, locale)])
-	if not missing.is_empty():
-		var brings: bool = missing.keys().any(func(id: StringName) -> bool: return _own(inventory, id) > 0)
-		if not brings and not mates.is_empty():
-			return Goal.new(Step.AWAITED, text.objective_line(&"awaited", locale))
+		if _own(inventory, id) + _in_bags(mates, id) < missing[id]:
+			stage_short = id
+			break
+	if seat == 0 and not stage_short.is_empty():
+		var need: int = site.deposited.get(stage_short, 0) + missing[stage_short]
+		return _gather(site, stage_short, need, inventory, mates, text, locale)
+	var brings: bool = missing.keys().any(func(id: StringName) -> bool: return _own(inventory, id) > 0)
+	if stage_short.is_empty() and not missing.is_empty() and (brings or mates.is_empty()):
 		return Goal.new(Step.DELIVER, text.objective_line(&"deliver", locale))
+	if not mates.is_empty() and (seat > 0 or not missing.is_empty()):
+		var share: StringName = share_of(site, inventory, mates, seat)
+		if not share.is_empty():
+			return _gather(site, share, site.recipe.inputs[share], inventory, mates, text, locale)
+	if not missing.is_empty():
+		return Goal.new(Step.DELIVER if brings else Step.AWAITED, text.objective_line(&"deliver" if brings else &"awaited", locale))
 	return Goal.new(Step.WORK, text.objective_line(&"work", locale) % floori(site.progress() * 100.0 + 0.000001))
+
+
+static func _gather(site: BuildSite, id: StringName, need: int, inventory: Inventory, mates: Array[Inventory], text: HudText, locale: String) -> Goal:
+	var have: int = mini(site.deposited.get(id, 0) + _own(inventory, id) + _in_bags(mates, id), need)
+	var goal := Goal.new(Step.GATHER, text.objective_line(&"gather", locale) % [have, need, _noun(id, locale)])
+	goal.thing = _noun(id, locale)
+	return goal
+
+
+## cada-cual-lo-suyo: what the player in place `seat` of the party looks for: of the inputs the whole build
+## of `site` still lacks, counting every bag, their own place's in the order the stages ask for them, or the
+## next one still short. Their place never changes as things are found, so nobody is sent back and forth.
+## "" once nothing is short.
+static func share_of(site: BuildSite, inventory: Inventory, mates: Array[Inventory], seat: int) -> StringName:
+	var order: Array[StringName] = shares(site.recipe, seat + 1)
+	for i: int in order.size():
+		var id: StringName = order[(seat + i) % order.size()]
+		if site.deposited.get(id, 0) + _own(inventory, id) + _in_bags(mates, id) < int(site.recipe.inputs[id]):
+			return id
+	return &""
+
+
+## The inputs of `recipe`, one for each place in the party, `places` at least: each input once, in the
+## order its stages ask for them, then again whichever has the most units for each player on it.
+static func shares(recipe: RecipeData, places: int) -> Array[StringName]:
+	var order: Array[StringName] = []
+	for stage: BuildStageData in recipe.stages:
+		for id: StringName in stage.inputs:
+			if recipe.inputs.has(id) and not order.has(id):
+				order.append(id)
+	for id: StringName in recipe.inputs:
+		if not order.has(id):
+			order.append(id)
+	while not order.is_empty() and order.size() < places:
+		var most: StringName = order[0]
+		for id: StringName in recipe.inputs:
+			if float(recipe.inputs[id]) / order.count(id) > float(recipe.inputs[most]) / order.count(most):
+				most = id
+		order.append(most)
+	return order
 
 
 static func _own(inventory: Inventory, id: StringName) -> int:
@@ -213,6 +288,17 @@ static func launch_point(session: CoopSession) -> Vector2:
 		return raft.global_position
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as Node2D
 	return site.global_position if site != null else Vector2.ZERO
+
+
+## cada-cual-lo-suyo: what each teammate of `peer`'s player is sent for, by peer id, for the crew list: only
+## those who can walk and have a thing to find.
+static func errands(session: CoopSession, peer: int, text: HudText, locale: String) -> Dictionary[int, String]:
+	var found: Dictionary[int, String] = {}
+	for other: int in hands(session):
+		var thing: String = from(session, other, null, text, locale).thing if other != peer else ""
+		if not thing.is_empty():
+			found[other] = thing
+	return found
 
 
 static func _noun(id: StringName, locale: String) -> String:

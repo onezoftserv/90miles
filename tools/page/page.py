@@ -15,7 +15,8 @@ build/page/:
 
 What is shown, in which order and with which words is all in cut.json, beside this file: a shot's `at`
 and `s` are seconds of its take, `zoom` 2 shows the middle half of the view twice as large, `hud` keeps
-the game's own numbers on screen, and `clip` puts it in the clip of that name too. Nothing is drawn by
+the game's own numbers on screen, and `clip` puts it in the clip of that name too, or of each name in
+a list. Nothing is drawn by
 hand, so after the art changes the same command makes everything again.
 
     --only trailer|shots|covers      one of the three (the clips and the moving pictures come with
@@ -55,7 +56,12 @@ MOVING_STEP = 4
 GIF_LIMIT = 3_000_000
 TAKE_LIMIT_S = 900
 LOUDNESS = -14.0
+# ffmpeg's usual way of packing AAC put a click over the thunder that is not in the sound it was given
+# (5 dB above the loudest it may be): the plain one doesn't, and with a few more bits it stays closer too.
+SOUND = ("-c:a", "aac", "-aac_coder", "fast", "-b:a", "320k")
+PEAK_LIMIT_DB = -0.1
 MARK = re.compile(r"^VIDRIERA (\w+) ?(.*)$", re.M)
+PEAK = re.compile(r"Overall\s*\n.*Peak level dB: (-?[\d.]+)")
 ERROR_LINE = re.compile(r"^(?:\x1b\[[0-9;]*m)*(SCRIPT ERROR:.*|USER ERROR:.*)$", re.M)
 
 
@@ -121,14 +127,15 @@ def problems(cut: dict, takes_text: str) -> list[str]:
             found.append(f"{where}: its words are in one language only")
         if shot["s"] <= 0 or shot["at"] < 0:
             found.append(f"{where}: at {shot['at']} for {shot['s']} s")
-        if shot.get("zoom", 1) not in (1, 2):
-            found.append(f"{where}: zoom is 1 or 2, so every game pixel stays whole")
         if shot.get("size", 48) not in (32, 48):
             found.append(f"{where}: its letters are 32 or 48, the title font's sharp sizes")
     if "clip" in cut["trailer"][-1]:
         found.append("the trailer's last shot closes every clip, so it belongs to none")
     for kind, group in (("screenshot", "shots"), ("moving picture", "moving")):
         found += [f"{kind} {shot['name']}: there is no take {shot['take']}" for shot in cut[group] if shot["take"] not in known]
+    for where, shot in [(f"trailer shot {i + 1} ({shot['take']})", shot) for i, shot in enumerate(cut["trailer"])] + [(f"screenshot {shot['name']}", shot) for shot in cut["shots"]]:
+        if shot.get("zoom", 1) not in (1, 2):
+            found.append(f"{where}: zoom is 1 or 2, so every game pixel stays whole")
     for group in ("shots", "covers", "moving"):
         names = [each["name"] for each in cut[group]]
         found += [f"{group}: two are called {name}" for name in sorted(set(names)) if names.count(name) > 1]
@@ -138,12 +145,22 @@ def problems(cut: dict, takes_text: str) -> list[str]:
 
 
 def clips_of(cut: dict) -> dict[str, list[int]]:
-    """Each clip's shots, by their place in the trailer. The title closes them all: a clip travels without its page."""
+    """Each clip's shots, by their place in the trailer: `"clip"` names the one a shot goes in, or a list of them.
+    The title closes them all: a clip travels without its page."""
     found: dict[str, list[int]] = {}
     for i, shot in enumerate(cut["trailer"]):
-        if "clip" in shot:
-            found.setdefault(shot["clip"], []).append(i)
+        names = shot.get("clip", [])
+        for name in [names] if isinstance(names, str) else names:
+            found.setdefault(name, []).append(i)
     return {name: shots + [len(cut["trailer"]) - 1] for name, shots in found.items()}
+
+
+def drop_old_shots(folder: Path, kept: set[str]) -> None:
+    """A screenshot that changed its name or its number leaves the old file behind, and a person who uploads
+    the folder would not know which of the two is good."""
+    for path in folder.glob("[0-9][0-9]-*.png"):
+        if path.name not in kept:
+            path.unlink()
 
 
 def press_files(cut: dict) -> dict[str, str]:
@@ -164,7 +181,17 @@ def crop_of(shot: dict) -> tuple[int, int, int, int]:
     return width, height, min(max(x - width // 2, 0), VIEW[0] - width), min(max(y - height // 2, 0), VIEW[1] - height)
 
 
-def shot_command(shot: dict, film: Film, folder: Path, caption: Path | None, out: Path) -> list[str]:
+def fades_of(shots: list[dict], index: int) -> tuple[bool, bool]:
+    """Whether a shot's sound comes in and goes out: not where the same take goes on in the shot beside it."""
+    def goes_on(before: int) -> bool:
+        if not 0 <= before < len(shots) - 1:
+            return False
+        first, then = shots[before], shots[before + 1]
+        return (first["take"], first.get("hud", False)) == (then["take"], then.get("hud", False)) and round((first["at"] + first["s"]) * FPS) == round(then["at"] * FPS)
+    return not goes_on(index - 1), not goes_on(index)
+
+
+def shot_command(shot: dict, film: Film, folder: Path, caption: Path | None, out: Path, fades: tuple[bool, bool] = (True, True)) -> list[str]:
     """ffmpeg's command for one shot of the trailer: its frames, cut and enlarged, its words and its sound."""
     first = film.rolls + round(shot["at"] * FPS)
     count = round(shot["s"] * FPS)
@@ -180,7 +207,9 @@ def shot_command(shot: dict, film: Film, folder: Path, caption: Path | None, out
     else:
         command += ["-loop", "1", "-framerate", str(FPS), "-i", str(caption)]
         graph = f"{picture}[p];[2:v]scale={size}:flags=neighbor[c];[p][c]overlay=0:0[v]"
-    graph += f";[1:a]volume={shot.get('game', 0.8)},afade=t=in:d=0.04,afade=t=out:st={count / FPS - 0.06:.4f}:d=0.06,apad[a]"
+    comes_in = "afade=t=in:d=0.04," if fades[0] else ""
+    goes_out = f"afade=t=out:st={count / FPS - 0.06:.4f}:d=0.06," if fades[1] else ""
+    graph += f";[1:a]volume={shot.get('game', 0.8)},{comes_in}{goes_out}apad[a]"
     return command + ["-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-frames:v", str(count), "-t", f"{count / FPS:.4f}",
                       "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", "-r", str(FPS),
                       "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)]
@@ -202,6 +231,16 @@ def run(command: list[str], limit_s: float = 600) -> subprocess.CompletedProcess
     if done.returncode != 0:
         raise PageError(f"{command[0]} ended with {done.returncode}: {(done.stderr or done.stdout).strip()[-900:]}")
     return done
+
+
+def peak_of(measured: str, film: str = "the film") -> float:
+    """The loudest a finished film gets, in dB: above zero it clicks, whatever was filmed."""
+    found = PEAK.search(measured)
+    if found is None:
+        raise PageError(f"nobody could measure how loud {film} gets: {measured.strip()[-300:]}")
+    if float(found[1]) > PEAK_LIMIT_DB:
+        raise PageError(f"the sound of {film} goes up to {float(found[1]):.1f} dB: it clicks")
+    return float(found[1])
 
 
 def on_screen(command: list[str]) -> list[str]:
@@ -311,7 +350,7 @@ class Page:
         for i, shot in enumerate(cut["trailer"]):
             take = Take(shot["take"], language, shot.get("hud", False))
             words = self.caption(i, language) if language in shot else None
-            commands.append(shot_command(shot, self.films[take], self.reel / take.folder, words, parts / f"{i:02d}.mkv"))
+            commands.append(shot_command(shot, self.films[take], self.reel / take.folder, words, parts / f"{i:02d}.mkv", fades_of(cut["trailer"], i)))
         with ThreadPoolExecutor(max(1, self.jobs // 2)) as pool:
             list(pool.map(run, commands))
         made = [self._joined(cut, parts, list(range(len(commands))), self.out / f"trailer-{language}.mp4")]
@@ -329,7 +368,9 @@ class Page:
         run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listed), "-stream_loop", "-1",
              "-i", str(ROOT / "game" / cut["music"]), "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-t", f"{length:.3f}",
              "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-             "-c:a", "aac", "-b:a", "256k", str(out)], 1800)
+             *SOUND, str(out)], 1800)
+        peak_of(run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(out), "-vn", "-af",
+                     "astats=measure_perchannel=none:measure_overall=Peak_level", "-f", "null", "-"]).stderr, out.name)
         return out
 
     def shots(self, cut: dict, language: str) -> list[Path]:
@@ -343,9 +384,11 @@ class Page:
             if frame is None:
                 raise PageError(f"screenshot {shot['name']}: {take.name} has no still {shot['still']}")
             with Image.open(self.reel / take.folder / f"f{frame:08d}.png") as picture:
-                large = picture.convert("RGB").resize((VIEW[0] * SCALE, VIEW[1] * SCALE), Image.Resampling.NEAREST)
+                width, height, left, top = crop_of(shot)
+                large = picture.convert("RGB").crop((left, top, left + width, top + height)).resize((VIEW[0] * SCALE, VIEW[1] * SCALE), Image.Resampling.NEAREST)
             made.append(folder / f"{shot['name']}.png")
             large.save(made[-1], optimize=True)
+        drop_old_shots(folder, {path.name for path in made})
         return made
 
     def press(self, cut: dict) -> Path:

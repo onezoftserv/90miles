@@ -34,6 +34,16 @@ const GOAL_FIRST_ENDING: String = "Un final: %s"
 ## lo-visto: a cay the player knows has a way off they have never used.
 const UNTRIED_WAY: String = "Pa' la próxima: en %s hay otra manera de salir, y no la has probao."
 const GOAL_UNTRIED_WAY: String = "En %s hay otra manera de salir, y no la has probao."
+## algo-que-querer: the same where the way off stands in some runs and not in others.
+const UNSURE_WAY: String = "Pa' la próxima: en %s hay veces que aparece otra manera de salir, y no la has probao."
+const GOAL_UNSURE_WAY: String = "En %s hay veces que aparece otra manera de salir, y no la has probao."
+## Their two places among the goals that take turns.
+const WAY_GOALS: Array[StringName] = [&"way_off", &"way_off_sometimes"]
+## algo-que-querer: meeting somebody who has to land is this much of it, for the runs in which it is still fresh.
+const MET_SHARE: float = 0.5
+const MET_RUNS: int = 3
+## The profile's count that says which of its runs first met somebody.
+const MET_IN: String = "first_met_%s"
 ## The island a player must have got to before the game sends them after another way off.
 const TRY_WAYS_FROM: int = 3
 ## A closed keepsake whose record this run has completed.
@@ -136,13 +146,33 @@ static func hint_text(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCa
 	return text
 
 
-## lo-ganado: the closest thing left to win, in one line for the run summary: the closed keepsake whose
-## record is furthest along; with none begun, one closed keepsake or unread ending, a different one each run
-## (the profile's run count picks it), so every run ends on something to try. "" with nothing left.
+## algo-que-querer: one thing left to win: its id, how far it is begun (0 to 1) and its line.
+class Goal:
+	extends RefCounted
+	var id: StringName = &""
+	var share: float = 0.0
+	var line: String = ""
+
+
+## lo-ganado: the closest thing left to win, in one line for the run summary: the closed keepsake whose record is
+## furthest along; with none begun, whatever is in turn (`Perfil.goal`), another each run, so every run ends on
+## something to try. "" with nothing left.
 ## una-meta-a-tu-alcance: only what the player is near enough to try (`in_reach`), or the nearest thing
 ## when nothing is.
 static func closest_text(perfil: Perfil, catalog: ContentCatalog = null) -> String:
-	return _closest(perfil, catalog, {}, CLOSEST, FIRST_ENDING, UNREAD_ENDING, UNTRIED_WAY)
+	return _closest(perfil, catalog, {}, false)
+
+
+## algo-que-querer: a run ended: what was in turn gives way to the next thing left, so none is ever skipped. While
+## something begun is named in its place, it keeps its turn. Once for each run, however often this install closes it
+## (dos-ventanas, aunque-se-caiga). Does not save.
+static func turn_goal(perfil: Perfil, catalog: ContentCatalog = null) -> void:
+	var open: Array[Goal] = _goals(perfil, catalog, {}, false, false)
+	if open.is_empty() or _begun(open) != null or (perfil.run_key != 0 and perfil.goal_run == perfil.run_key):
+		return
+	perfil.goal_run = perfil.run_key
+	var order: Array[StringName] = _order(catalog)
+	perfil.goal = String(_in_turn(open, order, order.find(StringName(perfil.goal)) + 1).id)
 
 
 ## la-medalla-avisa: what this player can win in the run they are on, for the libreta: a line for every closed
@@ -155,7 +185,7 @@ static func goal_lines(perfil: Perfil, now: Dictionary = {}, catalog: ContentCat
 		return lines
 	for keepsake: KeepsakeData in completed(perfil, now, catalog):
 		lines.append(Habla.t(GOAL_DONE) % Habla.field(keepsake, "name"))
-	var next: String = _closest(perfil, catalog, now, GOAL, GOAL_FIRST_ENDING, GOAL_UNREAD_ENDING, GOAL_UNTRIED_WAY)
+	var next: String = _closest(perfil, catalog, now, true)
 	if not next.is_empty():
 		lines.append(next)
 	return lines
@@ -186,60 +216,147 @@ static func _possible(keepsake: KeepsakeData, now: Dictionary) -> bool:
 	return keepsake.unlock != KeepsakeData.UnlockKind.FINISH_WITH_BACKGROUND or playing.is_empty() or keepsake.unlock_ref_ids.has(StringName(playing))
 
 
-# The closest thing left to win, said with `closest` (a keepsake: its name and its hint) or one of the
-# endings' lines, or as the cay whose other ways off nobody has tried; `now` counts too, and what it has
-# completed or cannot win gives its place to the next one.
-static func _closest(perfil: Perfil, catalog: ContentCatalog, now: Dictionary, closest: String, first_ending: String, unread_ending: String, untried_way: String) -> String:
+# The line of the closest thing left to win; `now` counts too, and what it has completed or cannot win gives its
+# place to the next one. `aboard`: as the libreta says it during the run. algo-que-querer: what nobody should go
+# looking for comes when there is nothing else at all.
+static func _closest(perfil: Perfil, catalog: ContentCatalog, now: Dictionary, aboard: bool) -> String:
 	if perfil == null:
 		return ""
-	var best: KeepsakeData = null
-	var best_share: float = 0.0
-	var lines: Array[String] = []
+	var open: Array[Goal] = _goals(perfil, catalog, now, aboard, false)
+	var best: Goal = _begun(open)
+	if best != null:
+		return best.line
+	var order: Array[StringName] = _order(catalog)
+	if not open.is_empty():
+		return _in_turn(open, order, maxi(order.find(StringName(perfil.goal)), 0)).line
 	var nearest: KeepsakeData = null
 	for keepsake: KeepsakeData in all(catalog):
-		if perfil.has_keepsake(keepsake.id):
-			continue
-		var open: bool = now.is_empty() or (not _done(keepsake, perfil, catalog, now) and _possible(keepsake, now))
-		if not in_reach(keepsake.try_from_island, perfil):
-			if not open:
-				continue
-			if nearest == null or keepsake.try_from_island < nearest.try_from_island:
-				nearest = keepsake
-			continue
-		if not open:
-			lines.append("")
-			continue
-		var at: Vector2i = progress(keepsake, perfil, catalog, now)
-		var share: float = float(at.x) / float(maxi(at.y, 1))
-		if share > best_share:
-			best = keepsake
-			best_share = share
-		lines.append(Habla.t(closest) % [Habla.field(keepsake, "name"), hint_text(keepsake, perfil, catalog, now)])
-	if best != null:
-		return Habla.t(closest) % [Habla.field(best, "name"), hint_text(best, perfil, catalog, now)]
+		if _is_open(keepsake, perfil, catalog, now) and not in_reach(keepsake.try_from_island, perfil) and (nearest == null or keepsake.try_from_island < nearest.try_from_island):
+			nearest = keepsake
+	if nearest != null:
+		return _keepsake_line(nearest, perfil, catalog, now, aboard)
+	var last: Array[Goal] = _goals(perfil, catalog, now, aboard, true)
+	return last[perfil.runs % last.size()].line if not last.is_empty() else ""
+
+
+# Everything `perfil` can win and is near enough to try, or (`last`) what is said only when nothing else is left.
+static func _goals(perfil: Perfil, catalog: ContentCatalog, now: Dictionary, aboard: bool, last: bool) -> Array[Goal]:
+	var open: Array[Goal] = []
+	var another: String = (GOAL_FIRST_ENDING if aboard else FIRST_ENDING) if perfil.endings.is_empty() else (GOAL_UNREAD_ENDING if aboard else UNREAD_ENDING)
 	for id: StringName in Finales.ids():
-		if not perfil.endings.has(String(id)) and in_reach(Finales.try_from_island(id), perfil) and not Finales.hint(id, catalog).is_empty():
-			lines.append(Habla.t(first_ending if perfil.endings.is_empty() else unread_ending) % Finales.hint(id, catalog))
-	var leave_from: String = _untried_from(perfil, now, catalog) if in_reach(TRY_WAYS_FROM, perfil) else ""
-	if not leave_from.is_empty():
-		lines.append(Habla.t(untried_way) % leave_from)
-	for i: int in lines.size():
-		var line: String = lines[(perfil.runs + i) % lines.size()]
-		if not line.is_empty():
-			return line
-	return Habla.t(closest) % [Habla.field(nearest, "name"), hint_text(nearest, perfil, catalog, now)] if nearest != null else ""
+		if Finales.LAST_RESORT.has(id) == last and not perfil.endings.has(String(id)) and in_reach(Finales.try_from_island(id), perfil) and not Finales.hint(id, catalog).is_empty():
+			open.append(_goal(id, _met_share(perfil, Finales.asks_for(id), now), Habla.t(another) % Finales.hint(id, catalog)))
+	for keepsake: KeepsakeData in all(catalog):
+		if (keepsake.comes_unasked and perfil.landings > 0) != last or not in_reach(keepsake.try_from_island, perfil) or not _is_open(keepsake, perfil, catalog, now):
+			continue
+		open.append(_goal(keepsake.id, _share(keepsake, perfil, catalog, now), _keepsake_line(keepsake, perfil, catalog, now, aboard)))
+	if not last and in_reach(TRY_WAYS_FROM, perfil):
+		for turn: int in WAY_GOALS.size():
+			var line: String = _untried_line(perfil, now, catalog, aboard, turn)
+			if not line.is_empty():
+				open.append(_goal(WAY_GOALS[turn], 0.0, line))
+	return open
+
+
+static func _goal(id: StringName, share: float, line: String) -> Goal:
+	var made := Goal.new()
+	made.id = id
+	made.share = share
+	made.line = line
+	return made
+
+
+static func _keepsake_line(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog, now: Dictionary, aboard: bool) -> String:
+	return Habla.t(GOAL if aboard else CLOSEST) % [Habla.field(keepsake, "name"), hint_text(keepsake, perfil, catalog, now)]
+
+
+static func _is_open(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog, now: Dictionary) -> bool:
+	return not perfil.has_keepsake(keepsake.id) and not _done(keepsake, perfil, catalog, now) and _possible(keepsake, now)
+
+
+# How far `keepsake` is begun. algo-que-querer: one for somebody who has to land is begun once the player met them.
+static func _share(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog, now: Dictionary) -> float:
+	var at: Vector2i = progress(keepsake, perfil, catalog, now)
+	if at.x <= 0 and keepsake.unlock == KeepsakeData.UnlockKind.NPC_REACHES_LAND:
+		return _met_share(perfil, keepsake.unlock_ref_ids, now)
+	return float(at.x) / float(maxi(at.y, 1))
+
+
+# algo-que-querer: half way to landing with one of `ids`, on the run that met them and the MET_RUNS - 1 after it.
+static func _met_share(perfil: Perfil, ids: Array[StringName], now: Dictionary) -> float:
+	for id: StringName in ids:
+		var key: String = Conocidos.COUNT_KEY % id
+		if perfil.count_of(key) == 0 and int(now.get(key, 0)) > 0:
+			return MET_SHARE
+		var met_in: int = perfil.count_of(MET_IN % id)
+		if met_in > 0 and perfil.runs >= met_in and perfil.runs < met_in + MET_RUNS:
+			return MET_SHARE
+	return 0.0
+
+
+# The one of `open` furthest begun, or null when none is.
+static func _begun(open: Array[Goal]) -> Goal:
+	var best: Goal = null
+	for goal: Goal in open:
+		if goal.share > (best.share if best != null else 0.0):
+			best = goal
+	return best
+
+
+# The order things take turns in: the endings, another way off, the keepsakes and another way off again.
+static func _order(catalog: ContentCatalog) -> Array[StringName]:
+	var order: Array[StringName] = Finales.ids()
+	order.append(WAY_GOALS[0])
+	for keepsake: KeepsakeData in all(catalog):
+		order.append(keepsake.id)
+	order.append(WAY_GOALS[1])
+	return order
+
+
+# The first of `open` (never empty) from place `start` of `order` on, and round again.
+static func _in_turn(open: Array[Goal], order: Array[StringName], start: int) -> Goal:
+	for i: int in order.size():
+		for goal: Goal in open:
+			if goal.id == order[(start + i) % order.size()]:
+				return goal
+	return open[0]
 
 
 # lo-visto: a cay this player has stood on with a way off they have never used, another one each run; "" for none.
-static func _untried_from(perfil: Perfil, now: Dictionary, catalog: ContentCatalog) -> String:
-	var names: Array[String] = []
+# algo-que-querer: the first turn names one where it always stands, while there is any; the second, one where it
+# stands only in some runs, and says so.
+static func _untried_line(perfil: Perfil, now: Dictionary, catalog: ContentCatalog, aboard: bool, turn: int) -> String:
+	var always: Array[String] = []
+	var sometimes: Array[String] = []
 	for way: Sight in LoVisto.ways(catalog):
 		if LoVisto.seen(way, perfil) or Array(way.keys).any(func(key: String) -> bool: return now.has(key)):
 			continue
 		for isle: Sight in way.from:
+			var names: Array[String] = always if way.always_from.has(isle) else sometimes
 			if LoVisto.seen(isle, perfil) and not names.has(isle.name):
 				names.append(isle.name)
-	return LoVisto.mid_sentence(names[perfil.runs % names.size()]) if not names.is_empty() else ""
+	sometimes = sometimes.filter(func(isle: String) -> bool: return not always.has(isle))
+	var pool: Array[String] = always if turn == 0 else sometimes
+	if pool.is_empty():
+		return ""
+	var words: String = (GOAL_UNTRIED_WAY if aboard else UNTRIED_WAY) if turn == 0 else (GOAL_UNSURE_WAY if aboard else UNSURE_WAY)
+	return Habla.t(words) % LoVisto.mid_sentence(pool[perfil.runs % pool.size()])
+
+
+## algo-que-querer: whether `perfil`'s player has landed with some oficio and never with `oficio`.
+static func is_untried_oficio(oficio: StringName, perfil: Perfil) -> bool:
+	return perfil != null and perfil.landings > 0 and not oficio.is_empty() and perfil.count_of(Perfil.LANDED_AS_COUNT % String(oficio)) == 0
+
+
+## algo-que-querer: another oficio for whoever has just played, or is about to play, `playing`: one they have never
+## landed with, a different one each run. Null before a first landing, while `playing` is itself untried, and with
+## none left.
+static func other_oficio(perfil: Perfil, playing: StringName, catalog: ContentCatalog = null) -> BackgroundData:
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	if perfil == null or source == null or perfil.landings <= 0 or is_untried_oficio(playing, perfil):
+		return null
+	var left: Array[StringName] = source.list_ids(&"backgrounds").filter(func(id: StringName) -> bool: return is_untried_oficio(id, perfil))
+	return source.get_entry(&"backgrounds", left[perfil.runs % left.size()]) as BackgroundData if not left.is_empty() else null
 
 
 ## una-meta-a-tu-alcance: whether a player with this profile has got far enough to try something that asks

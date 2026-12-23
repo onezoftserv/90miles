@@ -69,5 +69,6 @@ min_distance_tiles = 10
 anchor_terrain = Array[int]([7, 4])
 stands = true
 rows_behind = 1
+inside = Array[Rect2i]([Rect2i(-1, -2, 3, 3)])
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_drums"), SubResource("Resource_fuel"), SubResource("Resource_botija")])
 generator = SubResource("Resource_generator")

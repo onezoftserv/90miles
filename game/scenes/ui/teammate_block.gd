@@ -23,6 +23,9 @@ const AWAY_WORD: String = "Al teléfono"
 const SILENT_WORD: String = "Sin señal"
 ## te-esperan: a teammate lying down to rest, whom the rest of the party can join.
 const RESTING_WORD: String = "Descansa"
+## donde-se-metio: the coast guard has them, or rowed them away; in the alert red, with the seconds until they
+## are set ashore again when that is known ("Preso 54 s").
+const TAKEN_WORD: String = "Preso"
 
 static var _ramps: Image = null
 
@@ -30,6 +33,8 @@ static var _ramps: Image = null
 var teammate_name: String = ""
 var health: float = 0.0
 var state: String = ""
+## What they are sent for, as shown.
+var errand: String = ""
 ## The teammate's thirst as shown (0-100), and whether its bar shows.
 var thirst: float = 0.0
 var thirst_shown: bool = false
@@ -55,7 +60,8 @@ static func chip_color(slot: int) -> Color:
 
 
 ## Shows one teammate: their name, health (0-100), state word ("" for none) and look slot.
-func show_teammate(shown_name: String, shown_health: float, shown_state: String, look_slot: int) -> void:
+## cada-cual-lo-suyo: with no state to say, what they are looking for ("sogas") in its place.
+func show_teammate(shown_name: String, shown_health: float, shown_state: String, look_slot: int, shown_errand: String = "") -> void:
 	teammate_name = shown_name
 	health = shown_health
 	state = shown_state
@@ -66,10 +72,11 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	if shown_health > 0.0:
 		shown = maxf(shown_health, 100.0 / bar.size.x if bar.size.x > 0.0 else 5.0)
 	bar.value = shown
-	state_label.text = shown_state
+	errand = shown_errand if shown_state.is_empty() else ""
+	state_label.text = shown_state if errand.is_empty() else errand
 	if shown_state.is_empty():
 		state_label.theme_type_variation = &""
-		state_label.remove_theme_color_override(&"font_color")
+		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
 	elif shown_state in [DROPPED_WORD, AWAY_WORD, SILENT_WORD, RESTING_WORD]:
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)

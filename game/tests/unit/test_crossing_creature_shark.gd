@@ -75,3 +75,20 @@ func test_a_fit_swimmer_is_left_alone_and_the_raft_takes_the_hit() -> void:
 	CrossingRig.run(crossing, 1.1)
 	assert_eq(crossing.body_of(1).meters.health, 100.0)
 	assert_eq(crossing.integrity.value, 80.0)
+
+
+# la-aleta-se-fue: every step after it was cut short by a script error.
+func test_solo_a_warned_shark_that_dies_brings_no_pass() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [CrossingRig.beat(5.0, SHARK)])
+	var threats := crossing.threats as CreatureThreats
+	var event: CrossingBeat = crossing.plan.events[0]
+	threats.warn(event, crossing, Vector2(40.0, 40.0))
+	var sharks := _sharks(crossing)
+	assert_eq(sharks.size(), 1)
+	if sharks.is_empty():
+		return
+	sharks[0].free()
+	CrossingRig.run(crossing, 5.1)
+	assert_eq(crossing.integrity.value, 100.0, "nothing left to bite")
+	assert_eq(_sharks(crossing).size(), 0)
+	assert_engine_error_count(0)

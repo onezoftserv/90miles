@@ -39,9 +39,25 @@ static func left_to_buy(perfil: Perfil) -> bool:
 	return is_open(perfil) and LaBalsa.wares().all().any(func(entry: RaftWare) -> bool: return not owns(perfil, entry.id))
 
 
+## cada-cosa-su-nombre: what the cheapest thing the page still sells `perfil` costs; 0 when it sells nothing.
+static func cheapest(perfil: Perfil) -> int:
+	var least: int = 0
+	if is_open(perfil):
+		for entry: RaftWare in LaBalsa.wares().all():
+			if not owns(perfil, entry.id) and (least == 0 or entry.cost < least):
+				least = entry.cost
+	return least
+
+
 ## Whether the page has just opened for `perfil`: it sells, and nothing was bought there yet.
 static func can_start(perfil: Perfil) -> bool:
 	return is_open(perfil) and perfil.raft_wares.is_empty()
+
+
+## cada-cosa-su-nombre: a name `perfil` does not have and can pay for now, another each run; "" for none.
+static func name_in_reach(perfil: Perfil) -> String:
+	var open: Array[RaftWare] = LaBalsa.wares().names.filter(func(entry: RaftWare) -> bool: return can_buy(perfil, entry.id))
+	return open[perfil.runs % open.size()].name_es if not open.is_empty() else ""
 
 
 ## The page's press on `id`: buys it and puts it on; one already bought goes on, or comes off when it was on.

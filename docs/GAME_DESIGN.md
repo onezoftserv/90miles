@@ -90,7 +90,7 @@ What that means for one player starting full at dawn: thirst lasts 1.15 days (�
 - **Status rows** show under the meters only while they apply: "Insolación" (a sun icon and a bar that empties as the player cools from 100 to 60, beside the sunstroke blur) and "Sangrando" (a drop icon and a bar of the bleeding time left, the same on every screen).
 - **The clock row** sits top-centre: the day count ("Día 2", never reset by travel), a strip of the day from dawn to dawn with a marker, the time left before dark beside a moon mark (orange from dusk; at night, the time to dawn beside a sun mark), and the phase word: Amanecer, Mañana, Mediodía, Tarde, Atardecer, Noche.
 - **The journey row** under it (`la-travesia`) is the run's one progress figure: "Milla 20 de 90" and a track of the 90 miles to scale, a pip per stop (cream behind, yellow where the party stands, dark ahead) and a green land mark. At sea the miles advance with the crossing and a marker sails the track. Arriving in a new act shows its name for 4 seconds ("El arrecife").
-- **The objective row** under that names the goal in voice and follows the party: "Arma la balsa: 0/6 madera" (what the raft site holds plus what you carry), "Lleva to' pa' la balsa", "Dale a la balsa: 40%", "Espera la noche pa' zarpar" while a patrol boat would see a daytime launch, the island's launch line ("Zarpa pa'l cayo"), and "Aguanta hasta tierra" at sea. It hides while a note is open and never names anything secret.
+- **The objective row** under that names the goal in voice and follows the party: "Arma la balsa: 0/6 madera" (what the raft site holds plus what you carry), "Lleva to' pa' la balsa", "Dale a la balsa: 40%", "Espera la noche pa' zarpar" while a patrol boat would see a daytime launch, the island's launch line ("Zarpa pa'l cayo"), and "Aguanta hasta tierra" at sea. It hides while a note is open and never names anything secret. With friends, each one is sent for a different part of the raft and the crew list says who is after what; whoever has nothing left to do reads, now and then, of something that helps (`ShoreJobs`).
 - **The raft-site arrow** points at the raft site from the edge of the view while it is off screen.
 - **The hut note** on the sandbar, a sign left by an earlier balsero, says where Florida is, what the raft takes, and to set off at night or in a squall.
 - **The raft chip** (`la-travesia`) sits under the meters whenever the party has a raft, ashore and at sea: "Balsa 70/120", a pip per fitting (clavazón, defensas, toldo) and a thin bar; cream, orange under 50 (the launch warns) and red under 30 (the launch is refused). At sea the crossing's strip leaves the integrity to it and shows only the leg's track.
@@ -160,10 +160,10 @@ It counts as changing nothing only when every meter it raises is within 1 point 
 
 **Building the raft** (`island-pressure`, 2026-11-23). The raft's site is built in four stages of 30 s each, by holding E: "Amarrar las cámaras" (2 inner tubes, 1 rope), "Armar el piso" (4 driftwood, 1 rope), "Amarrar la baranda" (2 driftwood, 1 rope) and "Apretar los nudos" (no inputs). Any input can be deposited at any time, but work stops at a stage whose inputs are missing; letting go keeps the work. Each worker pays 1 energy and 0.25 thirst per second worked, so the build costs 120 energy alone (60 for a Mecánico at 2×), more than a full bar: a solo builder eats coconuts mid-build. With no energy the work goes on at a quarter speed and costs only thirst (owner, 2026-11-24), so a builder who runs out of food is slowed, never stranded. Two players holding finish a stage in half the time, or one builds while the other gathers.
 
-**Mending the raft** (`island-stop`). Any built raft still on the island can be mended at its work point, on its land side. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico, half again with the pliers in hand), gives +35 integrity (`tuning-pass-1`, 2026-12-10; it was +20, and a lone winning run took 13 mends), never goes above the raft's maximum, and can be repeated.
-- There is one job on a raft at a time. Anyone deposits into it and anyone works it.
+**Mending the raft** (`island-stop`). Any built raft still on the island can be mended from any side of it. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico, half again with the pliers in hand), gives +35 integrity (`tuning-pass-1`, 2026-12-10; it was +20, and a lone winning run took 13 mends), never goes above the raft's maximum, and can be repeated.
+- There is one job on a raft at a time. Anyone deposits into it and anyone works it. Choosing it in the raft's list puts in what you carry for it, and while you can take it further it has the button before the launch (`primero-el-remiendo`).
 - A launch ends an unfinished job and gives the deposits back.
-- A raft at 30 integrity or more can always sail on at once. Its prompt shows its integrity and warns below 50; below 30 the launch is refused ("La balsa no aguanta otro viaje.") until it is mended (`la-travesia`).
+- A raft at 30 integrity or more can always sail on at once. Its prompt shows its integrity and warns below 50; below 30 the launch is refused until it is mended (`la-travesia`): the button opens the raft's list instead, and says "La balsa no aguanta otro viaje: primero el remiendo." There a fitting is laid only with all its materials at hand, so nothing ever keeps the mend out.
 - **Fittings** (`island-stop` PR 2) are worked the same way at the work point, once each per raft:
   - **Clavazón:** 4 nails and 20 s. It adds 20 to the raft's maximum and to its integrity, so a worn 70 of 100 becomes 90 of 120.
   - **Defensas:** 1 inner tube, 1 rope and 10 s. Rocks and debris that hit take three quarters of their loss.
@@ -345,13 +345,29 @@ Permadeath per run: a solo death ends it, and in co-op it ends when everybody is
 | --- | --- | --- |
 | Foto de la familia | Morale drains 30% slower | Finish any run |
 | Cuchillo del abuelo | Start with a knife | Kill a shark |
-| Medalla de la Caridad | One free revive per run, solo included (`survival-meters` defines how) | Save La Vieja's quest |
-| Nudo del pescador | Rafts 15% stronger | Cross 3 times by raft |
+| Medalla de la Caridad | One free revive per run, solo included (`survival-meters` defines how) | Get up again after going down, with help or on your own |
+| Nudo del pescador | Rafts 15% stronger | Cross 3 times by raft, or bring Ramón his son's photo |
 | Pedazo de mapa | Once a run, reveals one hidden route (15 s after landing, on the first island that hides one) | Reach the storm key |
 | Casete de son | Plays a *son* without a Músico, once a day | Land as a Músico |
 | Pelota firmada | Ánimo +10 to everyone near when thrown, once a day | Yusnavy reaches land |
-| Llave del almendrón | Building ×1.2 for the holder | Cross once by the almendrón |
-| Pluma de galleguito | Gulls never take what the holder carries (island gulls and the final galleguito); food on the ground is anybody's | Be returned (*Devuelto*) once |
+| Llave del almendrón | Building ×1.2 for the holder | Land once |
+| Pluma de galleguito | Gulls never take what the holder carries (island gulls and the final galleguito); food on the ground is anybody's | Be caught by the coast guard once |
+
+### What a player sees between runs (2026-12-22)
+
+Every run ends on something won, something new to read and a reason to go again. The review is `docs/reviews/2026-12-22-between-runs-review.md`; the rules it left:
+
+- **The summary** says how far the party got on the ninety-mile strip and how far this player had ever got; then the player's own row, with a joke and a tip they have not read before; then what the run won, each thing with its picture and what it is good for. Each player goes home with a nickname for what they got up to, another each run; nobody is ranked.
+- **What was just won comes along.** A new keepsake takes a free place in the bag by itself and never pushes out a chosen one; a new trade can be picked right there, before "Otra vez".
+- **One goal**, something this player can already reach, on a plate over the summary's buttons, on the title screen and in the next run's libreta. What is begun by count comes first ("2 de 3"), then somebody they have just met; the rest take turns, one a run, and what asks for a loss is named only when nothing else is left. Hairs and hats still to win are not named.
+- **A landing is measured too**: the fastest run, the first with people from the cays. After one, the page dares the player to try an oficio that has never landed, in one line of its own for each.
+- **What was promised is not forgotten.** Each run opens on somebody left on the shore; a landing answers them, and a lost run says how things stand back there, laughing at the thing promised and never at the wait.
+- **No two trips tell the same story.** The profile remembers the promise a run opens on, the libreta's lines, the jokes and the tips, and passes over what was read; each cay has lines of its own. With friends every screen says the same joke, one the host has not read.
+- **There is always more to see.** "Lo visto" in Recuerdos lists the cays and the ways off, the ones not seen as "¿?" with where to look for them and what to look for, counts the people met, and never names the secret cay. At a fork the player is told which cay still has another face. A second landing is told as a second one.
+- **Nobody loses an evening.** A guest whose host's game falls is paid for the run at once, a friend who comes back to a run gets back what they had learned in it, and the host's "Otra vez" closes nobody's summary.
+- **Points always buy something.** First what helps, the five boosts; and once those are bought, what is only for the fun of it: a name for the raft, which the whole party reads, and something to fly from its pole, which goes with each player. None of that changes a run.
+- **One name for each thing.** On screen the Experiencia level is "Ayuda del mar" ("The sea's help") and the points are "Puntos": "Experiencia" stood for both, and one goes up when the other goes down. This document keeps the old name.
+- **Never a count of deaths**, and never a table of scores.
 
 ### Difficulty and carry-over ("Experiencia")
 

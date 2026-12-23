@@ -40,6 +40,8 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--stage="):
 			stage_path = arg.trim_prefix("--stage=")
+		if arg.begins_with("--version="):
+			ProjectSettings.set_setting(NetVersion.VERSION_SETTING, arg.trim_prefix("--version="))
 	RunSave.enabled = true
 	shell = SHELL.instantiate() as GameShell
 	add_child(shell)
@@ -68,6 +70,13 @@ func _player(which: String) -> PlayerBody:
 
 
 func _run(words: PackedStringArray) -> bool:
+	if words[0] == "close":
+		# What the engine does when a player presses the window's X, once the answer is written.
+		(func() -> void:
+			await get_tree().create_timer(0.3).timeout
+			get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+			get_tree().quit()).call()
+		return true
 	var session: CoopSession = shell.session
 	if session == null:
 		return false
@@ -132,6 +141,22 @@ func _run(words: PackedStringArray) -> bool:
 			if route == null:
 				return false
 			routes._send_off(route, crew[0].global_position, crew)
+		"ashore":
+			# The crossing ends about a second from now.
+			var last := shell.crossings[0] as Crossing
+			last._fired_to_s = last.plan.length_s
+			last.elapsed_s = last.plan.length_s - 1.0
+			last.touch()
+		"fire":
+			session.spawn_structure(load("res://resources/recipes/small_fire.tres") as RecipeData, who.global_position + Vector2(24.0, 0.0))
+		"cost":
+			print("COST fps %.0f physics %.2f ms, steps a second %d, clock %.0f, now %d" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Engine.physics_ticks_per_second, WeatherManager.sky.clock.time_of_day_s, Time.get_ticks_msec()])
+		"press":
+			for down: bool in [true, false]:
+				var press := InputEventAction.new()
+				press.action = StringName(words[1])
+				press.pressed = down
+				Input.parse_input_event(press)
 		"sea":
 			var sailing := shell.crossings[0] as Crossing
 			var kept: Array[RefCounted] = []
@@ -158,6 +183,10 @@ func _run(words: PackedStringArray) -> bool:
 			WeatherManager.running = true
 		"warn":
 			WeatherManager.sky.weather.warn_weather(StringName(words[1]))
+		"soon":
+			# soon <s>: the warned weather comes in that many seconds from now.
+			WeatherManager.sky.weather.pending_in_s = words[1].to_float()
+			session.send_sky()
 		"weather":
 			WeatherManager.sky.weather.start_weather(StringName(words[1]))
 		"creatures":

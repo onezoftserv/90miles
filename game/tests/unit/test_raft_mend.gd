@@ -141,8 +141,9 @@ func test_a_whole_raft_takes_no_mend() -> void:
 	assert_eq(raft.refusal(GameState.content.get_entry(&"recipes", MEND) as RecipeData), &"raft_whole")
 
 
+# Re-pinned 2026-12-23 (primero-el-remiendo): out of reach of the raft as she is drawn, not of the work point alone.
 func test_a_mend_out_of_reach_of_the_work_point_is_refused() -> void:
-	body.global_position = raft.work_point.global_position + Vector2(0.0, 3.0 * IslandLayout.TILE)
+	body.global_position = raft.work_point.global_position + Vector2(0.0, 5.0 * IslandLayout.TILE)
 	assert_false(session.craft_for(CoopSession.HOST_ID, MEND, _raft_path()))
 	assert_null(raft.job)
 

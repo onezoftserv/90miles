@@ -62,7 +62,9 @@ signal heading_held
 ## another time, and nothing of the landing has happened yet.
 signal landing_due(landing: Dictionary)
 
-const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
+## Loaded when an island is built, not preloaded: half the game names this class, the island's own scripts
+## among them, so a preload here can ask for the scene while it is still loading and keep an empty one.
+const ISLAND_SCENE_PATH: String = "res://scenes/levels/sandbar_island.tscn"
 ## The session's own nodes, which stay when an island's furniture goes. The world event bus is the
 ## session's (guardacostas-stealth decision 8), so it stays too: the next island's spawner and patrol
 ## boats listen to it. The identify game's keeper (fruta-roja) stays as well: the plants the party
@@ -1236,7 +1238,7 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	_pending.clear()
 	var with_creatures: bool = island.with_creatures
 	_clear_level()
-	var fresh := ISLAND_SCENE.instantiate() as SandbarIsland
+	var fresh := (load(ISLAND_SCENE_PATH) as PackedScene).instantiate() as SandbarIsland
 	fresh.layout = next_layout
 	fresh.with_creatures = with_creatures
 	fresh.journey_index = index
@@ -1271,6 +1273,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			fresh.restock_raft(cargo)
 			# fogon-a-bordo: the stove and its pot as the crossing left them.
 			fresh.restove_raft(_beached_stove())
+			# la-soga-que-quedaba: what mends a raft too loose to launch, where the island has none.
+			fresh.lay_loose_raft_kit(raft_integrity)
 		elif not salvage.is_empty():
 			# los-restos: the raft came ashore and the landing took it apart: what was left of it on
 			# the site, its cajón's load round it, and every peer told.
@@ -1396,6 +1400,9 @@ func _on_island_text_received(text: String) -> void:
 # raft, spots, signs and creature spawner). The host also frees the pick-ups and creatures: the
 # spawners take them off every client.
 func _clear_level() -> void:
+	var routes := session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	if routes != null:
+		routes.closing = true
 	island.get_parent().remove_child(island)
 	island.queue_free()
 	for child: Node in session.get_children():

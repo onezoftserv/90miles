@@ -11,6 +11,8 @@ signal coconuts_changed(count: int)
 const COCONUT_ID: StringName = &"coco"
 ## las-manos-en-la-obra: where in its picture the coconuts hang, from its foot.
 const CROWN_PX: Vector2 = Vector2(0.0, -34.0)
+## bajo-techo: every palm of the island, for who stands by one (MeterVoices).
+const GROUP: StringName = &"palms"
 
 ## Changed by the host's climbs. The island's PalmSync sends it to every client, a joiner included
 ## (coop-networking "Structure state on every peer"), where it changes only to the host's count.
@@ -28,6 +30,7 @@ const CROWN_PX: Vector2 = Vector2(0.0, -34.0)
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	interactable.hold_time_s = hold_s
 	interactable.interacted.connect(_on_interacted)
 

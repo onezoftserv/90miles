@@ -17,6 +17,8 @@ const RUNS: Dictionary[int, Array] = {
 }
 const FITTINGS: Array[StringName] = [&"raft_cajon", &"raft_fogon"]
 const BOAT: StringName = &"fishing_boat"
+## primero-el-remiendo: the raft answers from anywhere on its picture, six tiles long and three deep.
+const RAFT_PX: float = (RaftBed.COLUMNS + RaftBed.ROWS) * 16.0
 
 var rig: PeopleRig
 
@@ -78,9 +80,18 @@ func _check_people(shell: GameShell, tag: String) -> void:
 	var keeper := NpcKeeper.of(shell.session)
 	var wanted: Array[Vector2i] = keeper.ways_take()
 	assert_true(wanted.has(shell.travel.island.built.raft_site), tag)
+	var lone: PlayerBody = shell.session.body(1)
+	var things: Array[Interactable] = _things(shell, lone)
 	for id: StringName in keeper.cells_placed():
 		var cell: Vector2i = CreatureNav.cell_of(keeper.body_of(id).position)
 		assert_false(wanted.has(cell), "%s: %s on %s, where the button is wanted" % [tag, id, cell])
+		# con-quien-hablas: whoever comes up to a person there now, from any side, talks to them.
+		var talk: Interactable = keeper.body_of(id).interactable
+		if not things.has(talk):
+			continue
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var at: Vector2 = talk.global_position + Vector2(step) * STEP_PX
+			assert_same(InteractionPicker.pick(at, things, lone), talk, "%s: %s from %s" % [tag, id, step])
 
 
 func _check_all(shell: GameShell, tag: String) -> void:
@@ -89,7 +100,7 @@ func _check_all(shell: GameShell, tag: String) -> void:
 	var things: Array[Interactable] = _things(shell, lone)
 	assert_gt(things.size(), 5, tag)
 	for thing: Interactable in things:
-		var near: Array[Interactable] = things.filter(func(other: Interactable) -> bool: return other.global_position.distance_to(thing.global_position) < 2.0 * InteractionPicker.REACH_PX + Raft.FAR_END_PX)
+		var near: Array[Interactable] = things.filter(func(other: Interactable) -> bool: return other.global_position.distance_to(thing.global_position) < 2.0 * InteractionPicker.REACH_PX + RAFT_PX)
 		var found: Vector2i = _spots_of(built, thing, near, lone)
 		if found.y == 0:
 			continue
@@ -156,7 +167,7 @@ func test_solo_hails_the_boat_from_the_beach_beside_it() -> void:
 func test_solo_what_stands_nearer_than_the_raft_wins() -> void:
 	var shell: GameShell = rig.shell(7)
 	var site := shell.session.get_node(NodePath(Objective.RAFT_SITE_NAME)) as BuildSite
-	var far: Vector2 = site.reach_span(site.interactable)
+	var far: Vector2 = Raft.length_from(shell.session.terrain, Vector2i((site.position / float(IslandLayout.TILE)).floor()))
 	var stick := Interactable.new()
 	shell.session.add_child(stick)
 	stick.global_position = site.global_position + far * (2.0 / 3.0)

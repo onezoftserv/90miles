@@ -13,13 +13,21 @@ const COUNTS: StringName = &"Recuerdos"
 const PARTS: Array[StringName] = [LIBRETA, APUNTES, COUNTS]
 const RUN: String = "run"
 const ISLAND: String = "island"
+## el-que-se-va-primero: whose computer has the run, when it was left, and whether the player was told so as they
+## went to host another.
+const HOST: String = "host"
+const AT: String = "at"
+const TOLD: String = "told"
+## A run nobody has opened for this long is not spoken of any more.
+const STALE_S: float = 30.0 * 24.0 * 3600.0
 
 
 ## This peer's part of `travel`'s run as it is now; empty before the run has a seed.
 static func take(travel: IslandTravel) -> Dictionary:
 	if travel.run_seed() == 0:
 		return {}
-	var out: Dictionary = {RUN: travel.run_seed(), ISLAND: travel.history.current_index()}
+	var out: Dictionary = {RUN: travel.run_seed(), ISLAND: travel.history.current_index(),
+			HOST: travel.session.player_name(CoopSession.HOST_ID), AT: Time.get_unix_time_from_system()}
 	for part: StringName in PARTS:
 		var thing: Object = _part(travel, part)
 		if thing != null:
@@ -30,6 +38,16 @@ static func take(travel: IslandTravel) -> Dictionary:
 ## Whether `kept` is this peer's part of the run `travel` is on.
 static func fits(travel: IslandTravel, kept: Dictionary) -> bool:
 	return not kept.is_empty() and travel.run_seed() != 0 and kept.get(RUN) is int and kept[RUN] == travel.run_seed()
+
+
+## el-que-se-va-primero: {host, island} of the run in `kept`, for a title to speak of; empty with none, with one
+## left too long ago, or with one kept before runs said whose they were.
+static func whose(kept: Dictionary) -> Dictionary:
+	if not (kept.get(HOST) is String and kept.get(AT) is float and kept.get(ISLAND) is int):
+		return {}
+	if (kept[HOST] as String).is_empty() or Time.get_unix_time_from_system() - kept[AT] > STALE_S:
+		return {}
+	return {HOST: kept[HOST], ISLAND: maxi(kept[ISLAND], 1)}
 
 
 ## Puts `kept` back on `travel`'s run. What this peer has counted since it came back in (the island it stands on

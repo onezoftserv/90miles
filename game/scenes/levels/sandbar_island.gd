@@ -249,11 +249,12 @@ func furnish(session: CoopSession) -> void:
 	_place_palm_sync()
 	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
 	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)
-	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof.
+	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof, and
+	# bajo-techo: so is the ground where a building's picture shows them inside it.
 	var rest := RestKeeper.new()
 	rest.name = RestKeeper.NODE_NAME
 	session.add_child(rest)
-	rest.setup(session, built.hut_cells)
+	rest.setup(session, built.hut_cells + built.terrain.indoors.keys())
 	_place_chest()
 	# tool-verbs (island-generation "Buried caches"): rolled after the island is built, by their keeper.
 	BuriedCaches.furnish(session, built, layout, journey_index)
@@ -530,6 +531,22 @@ func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot])
 		item.spoil_left_s = stack.spoil_left_s
 		laid.append(item)
 	return laid
+
+
+## la-soga-que-quedaba, host: beside a beached raft too loose to launch, the chain's loose-raft kit
+## lies on the nearest land, one pick-up per item. Nothing beside a raft that can set out, nor on a
+## chain without the kit. Returns the pick-ups laid.
+func lay_loose_raft_kit(raft_integrity: float) -> Array[WorldItem]:
+	var chain: ChainData = _chain_data()
+	if chain == null or raft_integrity <= 0.0 or not IslandRoutes.too_loose(raft_integrity):
+		return []
+	var stacks: Array[InventorySlot] = []
+	for id: StringName in chain.loose_raft_kit:
+		var stack := InventorySlot.new()
+		stack.item_id = id
+		stack.count = chain.loose_raft_kit[id]
+		stacks.append(stack)
+	return salvage_raft({}, stacks)
 
 
 ## los-restos: up to `wanted` cells to lay what came ashore on: the land cells a player walks to from

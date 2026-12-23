@@ -17,9 +17,6 @@ const LAUNCH_LINE_MAX: int = 27
 @export var terrain_glyphs: Dictionary[String, DataEnums.Terrain] = {}
 ## Glyphs whose cells are shaded (the hut).
 @export var shade_glyphs: String = ""
-## lo-que-se-ve: rows of ground north of the shaded cells that the hut's roof leans over: shade from the
-## sun and out of sight, as they are drawn, though the rain gets in. Data, not art: 1 for the lean-to.
-@export_range(0, 2) var roof_back_rows: int = 0
 
 @export_group("Palms")
 @export var palm_glyph: String = ""

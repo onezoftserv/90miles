@@ -119,8 +119,8 @@ deed = 11
 least = 10
 name_es = "Dedo Largo"
 name_en = "Long Finger"
-why_es = "señaló %d veces. Cargar, lo que se dice cargar, cargó otra gente."
-why_en = "pointed %d times. The carrying was done by others."
+why_es = "señaló %d veces. El dedo ya pidió vacaciones."
+why_en = "pointed %d times. The finger has put in for vacation."
 
 [sub_resource type="Resource" id="nombrete_12"]
 script = ExtResource("2_row")
