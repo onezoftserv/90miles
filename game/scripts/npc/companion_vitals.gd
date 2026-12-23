@@ -55,9 +55,11 @@ static func food_gain(item: ItemData) -> float:
 ## la-jama: whether `item`'s food can poison or hurt whoever eats it: its food use applies a status
 ## (raw fish, raw crab) or lowers health. la-marea-roja: an effect gated on a run flag (the red
 ## tide's poison) counts only while `record` holds that flag; with no record it never counts.
+## lo-que-dice-la-tarjeta: what comes out of a can is neither raw nor rotten nor unknown, so it is eaten
+## as the player eats it, and what may be wrong with it is a player's risk.
 static func harmful_food(item: ItemData, record: RunRecord = null) -> bool:
 	var use: ItemUseData = _food_use(item)
-	if use == null:
+	if use == null or ItemUser.opened_use(item) != null:
 		return false
 	for effect: EffectData in use.effects:
 		if effect == null or not _flags_hold(effect, record):

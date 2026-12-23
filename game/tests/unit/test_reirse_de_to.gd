@@ -70,7 +70,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"duelo_cruz_before_2": "was also told it was right over there",
 	&"duelo_cruz_before_3": "a hard head and an open hand",
 	&"libreta_landed_often_3": "she does not cry any more: she has the shopping list ready",
-	&"libreta_mourning_1": "even the fights over the oar are missed",
+	&"libreta_mourning_1": "even the fights over who got up first are missed",
 	&"libreta_mourning_2": "their water, drunk in their name: wasting it is a sin",
 	&"libreta_mourning_3": "travels without paying the fare",
 }

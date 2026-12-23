@@ -139,6 +139,14 @@ func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void
 			sting(creature, world, by)
 
 
+## lo-armado-cumple: one blow kills it (2 health), and a bare hand is stung for that blow as for any.
+func on_killed(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
+	if by == null or not is_instance_valid(by) or Pelea.weapon_of(by) != null or by.meters.dead:
+		return
+	world.sting(by, creature.data)
+	stings += 1
+
+
 ## Seconds left of its rest (0 while drifting).
 func rest_left_s() -> float:
 	return _rest_left_s if state == State.REST else 0.0

@@ -10,7 +10,7 @@ The same evening showed two sentences that speak to the wrong person. A friend's
 - Everything a summary says is remembered by whoever read it: the friends' jokes too, not only the reader's own.
 - 16 more jokes where they repeat most: four for thirst, four for drowning, two for hunger, four for the raft and two for whoever swims in after losing it.
 - The tip on a friend's row opens with "Pa' que no te pase a ti: " and is one the reader has not read.
-- The prize for a first landing with an oficio says "Tu gente llegó, y te vale de Pescador." to whoever died before the others landed. It counts for them as before.
+- The prize for a first landing with an oficio says so to whoever died before the others landed ("Primer viaje de Pescador que llega.", the words of `cada-oficio-cumple`). It counts for them as before.
 
 ## Impact
 

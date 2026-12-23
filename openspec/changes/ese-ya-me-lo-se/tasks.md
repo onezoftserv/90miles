@@ -5,7 +5,7 @@
 - [x] 1.3 All that a summary said is kept as read by whoever read it
 - [x] 1.4 16 more one-liners, in Spanish and English
 - [x] 1.5 "Pa' que no te pase a ti" on a friend's tip, one the reader has not read
-- [x] 1.6 "Tu gente llegó, y te vale de Pescador." for whoever died before the others landed
+- [x] 1.6 "Primer viaje de Pescador que llega." for whoever died before the others landed
 - [x] 1.7 The profile has room for more lines among the ones read
 
 ## 2. Checks

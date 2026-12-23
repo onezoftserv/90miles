@@ -152,8 +152,8 @@ func _tip(cause: StringName, index: int) -> String:
 func test_the_prize_for_a_landing_says_who_landed() -> void:
 	var pescador := GameState.content.get_entry(&"backgrounds", &"pescador") as BackgroundData
 	assert_eq(RunPrize.landed_as(pescador, 6).title(), "Primera llegada de Pescador.")
-	assert_eq(RunPrize.landed_as(pescador, 6, false).title(), "Tu gente llegó, y te vale de Pescador.")
-	assert_eq(RunPrize.landed_as(pescador, 6, false).use, RunPrize.landed_as(pescador, 6).use)
+	assert_eq(RunPrize.landed_as(pescador, 6, true).title(), "Primer viaje de Pescador que llega.")
+	assert_eq(RunPrize.landed_as(pescador, 6, true).use, RunPrize.landed_as(pescador, 6).use)
 
 
 func test_the_jokes_said_most_have_room_for_an_evening() -> void:

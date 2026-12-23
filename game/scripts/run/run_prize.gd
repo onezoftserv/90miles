@@ -30,8 +30,8 @@ const PEOPLE: String = "Gente nueva: %s."
 const PEOPLE_KEPT: String = "Se van a acordar de ti, pa' bien o pa' mal."
 ## antes-de-zarpar: the first landing with an oficio.
 const LANDED_AS: String = "Primera llegada de %s."
-## ese-ya-me-lo-se: the same for a player who died before the others landed.
-const LANDED_WITHOUT: String = "Tu gente llegó, y te vale de %s."
+## cada-oficio-cumple: the same for a player who had died before the party landed.
+const LANDED_AS_WITHOUT: String = "Primer viaje de %s que llega."
 const LANDED_LEFT: String = "Te quedan %d oficios por pasar al otro lado."
 const LANDED_LEFT_ONE: String = "Te queda un solo oficio por pasar al otro lado."
 const LANDED_LEFT_NONE: String = "Ya pasaste con to's. ¿Y ahora qué vas a inventar?"
@@ -45,13 +45,13 @@ var thing: String = ""
 ## What it is good for.
 var use: String = ""
 var icon: Texture2D = null
-## A landing the party made without this player.
+## cada-oficio-cumple: of a landing this peer's player did not live to see.
 var without: bool = false
 
 
 ## "Recuerdo nuevo: Nudo del pescador."
 func title() -> String:
-	var line: String = [ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_WITHOUT if without else LANDED_AS, WAYS][kind]
+	var line: String = [ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_AS_WITHOUT if without else LANDED_AS, WAYS][kind]
 	return Habla.t(line) % thing
 
 
@@ -74,12 +74,12 @@ static func oficio(data: BackgroundData) -> RunPrize:
 	return _make(Kind.OFICIO, data.id, Habla.field(data, "name"), Habla.t(OFICIO_WHERE), data.portrait)
 
 
-## antes-de-zarpar: the first landing as `data`, with `left` oficios that have not landed yet. `lived`: this player
-## saw it.
-static func landed_as(data: BackgroundData, left: int, lived: bool = true) -> RunPrize:
+## antes-de-zarpar: the first landing as `data`, with `left` oficios that have not landed yet. `died`: this
+## peer's player did not make it to the landing.
+static func landed_as(data: BackgroundData, left: int, died: bool = false) -> RunPrize:
 	var words: String = Habla.t(LANDED_LEFT) % left if left > 1 else Habla.t(LANDED_LEFT_ONE if left == 1 else LANDED_LEFT_NONE)
 	var made := _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
-	made.without = not lived
+	made.without = died
 	return made
 
 

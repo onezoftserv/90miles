@@ -237,6 +237,10 @@ func finish_job(recipe: RecipeData) -> void:
 	_close_job()
 	_fit_base()
 	_push_state()
+	# lo-que-dice-la-mar: the pot the fogón is made with stands on it, to cook in at once.
+	if stove != null and recipe.inputs.has(stove.pot.table.pot_item_id) and VesselFittings.has_flag([recipe.id] as Array[StringName], ModifierData.Stat.VESSEL_STOVE):
+		stove.pot.mounted = true
+		stove.push_now()
 
 
 ## pa-que-sirve: a job's work is done, on every peer (its copy of the job calls it, before the raft's

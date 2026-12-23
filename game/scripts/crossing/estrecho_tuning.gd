@@ -28,7 +28,7 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## la-luz-de-caridad: the other run flag that lights it: the lamp the party lit by itself on the dark
 ## lighthouse, where Caridad has died. Empty: none.
 @export var beam_flag_unkept: StringName = &"faro_prendido"
-## While the beam shows, the Strait's push is `current_tiles_per_s` times this.
+## While the beam shows, the current the vessel rides, the Strait's or its own, is times this.
 @export_range(0.0, 1.0) var beam_current_factor: float = 0.5
 ## While the beam shows, one more page after the opening's (es, en), lasting as long as each of them.
 @export var beam_opening: PackedStringArray = PackedStringArray()

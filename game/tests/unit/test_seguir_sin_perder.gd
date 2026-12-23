@@ -454,3 +454,30 @@ func test_a_run_kept_before_loads() -> void:
 	assert_true(_shell.go_on_solo())
 	assert_eq(_shell.travel.history.current_index(), 2)
 	await wait_process_frames(4)
+
+
+# cada-oficio-cumple: the raw hutía of a run kept before it spoiled has no freshness written down. It begins
+# fresh the day the run goes on, not rotten; what this build kept rotten stays so.
+func test_meat_kept_before_it_spoiled_is_not_rotten_on_going_on() -> void:
+	_shell.start_solo()
+	for id: StringName in [&"hutia_raw", &"fish_raw"]:
+		_body().inventory.add(id, 1, -1, 0.0)
+	RunSaveKeeper.of(_shell.session).begin()
+	assert_true(_keeper().save())
+	_keeper()._done = true
+	_shell.back_to_title()
+	await wait_process_frames(2)
+	var save := _shell.run_save()
+	var kept: Dictionary = save.read()
+	for stack: Dictionary in kept["arrival"]["bag"]:
+		if stack[&"item_id"] == &"hutia_raw":
+			stack.erase(RunSnapshot.SPOILS)
+	assert_true(save.write(kept["arrival"], kept["now"], false))
+	assert_true(_shell.go_on_solo())
+	var found: Dictionary[StringName, float] = {}
+	for slot: InventorySlot in _body().inventory.slots:
+		if not slot.is_empty():
+			found[slot.item_id] = slot.spoil_left_s
+	assert_gt(found[&"hutia_raw"], 890.0, "nobody's meat rots because the game was updated")
+	assert_eq(found[&"fish_raw"], 0.0, "what was rotten is rotten")
+	await wait_process_frames(4)

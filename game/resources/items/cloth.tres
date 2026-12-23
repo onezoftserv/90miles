@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_cloth")
-description_es = "Un trapo: un pulóver viejo, una toalla, lo que haya. Pa' guantes, vendas o un parche en la vela."
-description_en = "A rag: an old T-shirt, a towel, whatever there is. For gloves, bandages or a patch on the sail."
+description_es = "Un trapo: un pulóver viejo, una toalla, lo que haya. Dos trenzaos son una soga; uno da pa' unos guantes, pa' un mechón, pa' la mecha de una chismosa o pa' amarrar una jaba."
+description_en = "A rag: an old T-shirt, a towel, whatever there is. Two braided make a rope; one makes a pair of gloves, a torch or a lamp's wick, or ties up a bundle."
 category = 4
 tags = Array[int]([4])
 stack_size = 5

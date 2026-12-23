@@ -23,7 +23,7 @@ const DARK: StringName = &"apagado"
 const RUN_SEED: int = 3
 const LAND_S: float = 20.0
 const FRAME_S: float = 1.0 / 60.0
-const HINT_ES: String = "Al bote del muelle le faltan los remos. Achícalo y tállale dos de madera dura, o ponle un remo pala; la madera anda tirá por el cayo."
+const HINT_ES: String = "Al bote del muelle le faltan los dos remos. Achícalo y tállalos de madera dura (un remo pala vale por uno); la madera anda tirá por el cayo."
 
 var settings_path: String = UserTmp.path("test_los_remos_solo_settings.cfg")
 var island: SandbarIsland

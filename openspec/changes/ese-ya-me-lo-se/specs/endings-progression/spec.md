@@ -121,7 +121,7 @@ A death's row on the run summary SHALL say what the death could have been met wi
 - **THEN** her own row's tip opens with "Pa' que no te pase otra vez: " and Papo's with "Pa' que no te pase a ti: "
 
 ### Requirement: What the next run sets out with
-"Para el próximo viaje" on the run summary SHALL open with the oficio the next run plays ("Sales de Pescador.", a lone player only, whose "Otra vez" passes no lobby) and the chosen keepsakes ("En tu bulto: Foto de la familia."), and SHALL follow what the player changes from the summary. The first landing of an install with each oficio SHALL be a prize that says how many oficios have not landed yet ("Primera llegada de Pescador."). A party's landing counts for whoever of it died on the way too, and their prize says "Tu gente llegó, y te vale de Pescador." The same with exactly 1 player, offline.
+"Para el próximo viaje" on the run summary SHALL open with the oficio the next run plays ("Sales de Pescador.", a lone player only, whose "Otra vez" passes no lobby) and the chosen keepsakes ("En tu bulto: Foto de la familia."), and SHALL follow what the player changes from the summary. The first landing of an install with each oficio SHALL be a prize that says how many oficios have not landed yet ("Primera llegada de Pescador."). A party's landing counts for whoever of it died on the way too, and their prize says "Primer viaje de Pescador que llega." The same with exactly 1 player, offline.
 
 #### Scenario: Solo, another oficio
 - **GIVEN** exactly one player offline on the summary of a run played as a Pescador
@@ -136,4 +136,4 @@ A death's row on the run summary SHALL say what the death could have been met wi
 #### Scenario: Dead before the others landed
 - **GIVEN** a host who lands and a client who drowned on the way, both on new profiles
 - **WHEN** the summaries show
-- **THEN** the host's prize reads "Primera llegada de" their oficio and the client's "Tu gente llegó, y te vale de" theirs, and "Tu oficio" marks both as landed
+- **THEN** the host's prize reads "Primera llegada de" their oficio and the client's "Primer viaje de" theirs "que llega", and "Tu oficio" marks both as landed

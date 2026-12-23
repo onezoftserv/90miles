@@ -242,7 +242,7 @@ func close_run(summary: RunSummary) -> void:
 	var ways_new: Array[Sight] = _new_sights(LoVisto.ways())
 	var people: RunPrize = RunPrize.people(_new_people())
 	# antes-de-zarpar: the first landing with this oficio, right after the ending.
-	var landed_as: RunPrize = _first_landing_as()
+	var landed_as: RunPrize = _first_landing_as(summary)
 	if landed_as != null:
 		summary.prizes.push_front(landed_as)
 	# aunque-se-caiga: what this same run counted as it stood is there already.
@@ -316,14 +316,18 @@ func _paid_so_far(counts_paid: Dictionary, xp: Dictionary, best_mile: int) -> Di
 
 
 # The prize for landing with an oficio that had never landed on this install; null for anything else.
-func _first_landing_as() -> RunPrize:
+# cada-oficio-cumple: it says so when this peer's player died before their people landed.
+func _first_landing_as(summary: RunSummary) -> RunPrize:
+	# aunque-se-caiga: asked of the body, since a run can be counted once the host is gone and nobody has an id.
+	var peer: int = session.peer_of(own_body())
+	var died: bool = peer != 0 and summary.entries.any(func(entry: Dictionary) -> bool: return entry.get("peer", 0) == peer and entry.get("dead", false))
 	for id: StringName in GameState.content.list_ids(&"backgrounds"):
 		var key: String = Perfil.LANDED_AS_COUNT % String(id)
 		if not run_counts.has(key) or perfil.count_of(key) > 0:
 			continue
 		var left: int = GameState.content.list_ids(&"backgrounds").filter(func(other: StringName) -> bool:
 			return other != id and perfil.count_of(Perfil.LANDED_AS_COUNT % String(other)) == 0).size()
-		return RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", id) as BackgroundData, left, not (is_instance_valid(_body) and _body.meters.dead))
+		return RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", id) as BackgroundData, left, died)
 	return null
 
 

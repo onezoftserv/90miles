@@ -130,7 +130,7 @@ func test_who_died_on_the_way_reads_that_their_people_landed() -> void:
 	assert_true(await shells.wait(func() -> bool: return papo.session.body(shells.peer_id(papo)).meters.dead))
 	assert_true(await shells.land_run())
 	assert_string_starts_with(_landed_as(host), "Primera llegada de ")
-	assert_string_starts_with(_landed_as(papo), "Tu gente llegó, y te vale de ")
+	assert_string_starts_with(_landed_as(papo), "Primer viaje de ")
 	for shell: GameShell in [host, papo] as Array[GameShell]:
 		assert_eq(_perfil(shell).count_of(Perfil.LANDED_AS_COUNT % String(oficio)), 1)
 		assert_eq(_perfil(shell).landings, 1)

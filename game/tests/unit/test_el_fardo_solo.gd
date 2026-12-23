@@ -157,9 +157,14 @@ func test_solo_the_bale_is_taken_at_sea_and_traded_for_the_tow() -> void:
 	assert_true(shell.session.run_record.has_flag(data.met_flag), "met: they come no more")
 	await wait_process_frames(2)
 	assert_null(keeper.body_of(OWNERS), "they shove off")
-	var towed := LancheroTow.applied(CrossingPlan.create(200.0, [CrossingBeat.create(20.0, CrossingBeat.Kind.DEBRIS), CrossingBeat.create(150.0, CrossingBeat.Kind.ROCK)] as Array[RefCounted]), shell.session, CrossingTuning.standard())
-	assert_almost_eq(towed.length_s, 200.0 * (1.0 - data.tow_cut), 0.001, "the next crossing is towed")
-	assert_false(shell.session.run_record.has_flag(data.tow_flag), "once")
+	# A raft crossing the host really rolls off each island they can come to: the bale drifts by from
+	# the first crossing on, so from the second island to the last (lo-que-dice-la-mar).
+	for left: int in range(2, Journey.island_count() + 1):
+		shell.session.run_record.set_flag(data.tow_flag)
+		var rolled := CrossingRig.rolled(&"raft", left, 7)
+		var towed := LancheroTow.applied(rolled, shell.session, CrossingTuning.standard())
+		assert_almost_eq(towed.length_s, maxf(rolled.length_s * (1.0 - data.tow_cut), data.tow_min_left_s), 0.001, "island %d: the next crossing is towed" % left)
+		assert_false(shell.session.run_record.has_flag(data.tow_flag), "once")
 
 
 func test_solo_hidden_all_night_they_come_looking_on_the_next_island() -> void:

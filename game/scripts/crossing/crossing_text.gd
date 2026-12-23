@@ -16,11 +16,25 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var squall_near: PackedStringArray
 ## aguanta-ahi: the same call for a rider who is tied down already.
 @export var squall_near_tied: PackedStringArray
+## lo-que-dice-la-mar (CrossingCalls): on a board, where nobody ties down and everybody goes in; and on a
+## vessel no squall throws riders from (a boat).
+@export var squall_board: PackedStringArray
+@export var squall_boat: PackedStringArray
 @export var fin_west: PackedStringArray
 @export var fin_east: PackedStringArray
 ## la-jefa-avisa: the tiger's pass, by side, in place of a fin's line.
 @export var boss_west: PackedStringArray
 @export var boss_east: PackedStringArray
+## lo-que-dice-la-mar: the same fins to a rider in the water, who cannot shoo: with their vessel afloat
+## beside them, and with nothing left to climb on.
+@export var fin_swim_west: PackedStringArray
+@export var fin_swim_east: PackedStringArray
+@export var fin_adrift_west: PackedStringArray
+@export var fin_adrift_east: PackedStringArray
+@export var boss_swim_west: PackedStringArray
+@export var boss_swim_east: PackedStringArray
+@export var boss_adrift_west: PackedStringArray
+@export var boss_adrift_east: PackedStringArray
 @export var leak: PackedStringArray
 ## a-flote: the line when a raft breaks and can float again (a %d for the wood it takes), and the
 ## line when it floats again.
@@ -29,6 +43,11 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## la-balsa-con-nombre: the same two for a raft with a name.
 @export var broke_named: PackedStringArray
 @export var refloated_named: PackedStringArray
+## lo-que-dice-la-mar: the vessel broke for good under a rider with empty hands (what a hand held has its
+## own line, OverboardTuning.dropped_broken).
+@export var broke_swim: PackedStringArray
+## The same when what carried them is alive (the turtle) and dived.
+@export var dived_swim: PackedStringArray
 ## coop-hands "Vigía": the line when a lookout takes the bow.
 @export var lookout_on: PackedStringArray
 ## piedra-al-frente: a rock or debris on the vessel's course, with the way to paddle, and the word after
@@ -49,6 +68,10 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var squall_swim: PackedStringArray
 @export var cutter_swim_east: PackedStringArray
 @export var cutter_swim_west: PackedStringArray
+## lo-que-dice-la-mar: the cutter has seen the vessel, to a rider in the water beside it.
+@export var cutter_swim_spotted: PackedStringArray
+## The same to a rider whose own board broke: the light is on a mate's.
+@export var cutter_adrift_spotted: PackedStringArray
 ## detalles-de-la-fauna: a navigator aboard reads a jellyfish bloom still beyond the north edge: on the
 ## vessel's own course, to its west, to its east.
 @export var bloom_ahead: PackedStringArray

@@ -36,6 +36,7 @@ weight = 1.0
 uses = Array[ExtResource("5_use")]([SubResource("Resource_eat")])
 cooks_into = &"iguana_cooked"
 cook_time_s = 25.0
+spoil_s = 900.0
 id = &"iguana_raw"
 name_es = "Iguana cruda"
 name_en = "Raw iguana"
