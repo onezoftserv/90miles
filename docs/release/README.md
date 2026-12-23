@@ -70,7 +70,6 @@ In the repository:
 
 - [ ] The credits and the licence texts a player gets, put right (change `las-cuentas-claras`)
 - [ ] The final trailer, screenshots and cover, once the art and music of the last pass are in main
-- [ ] The first start in the computer's own language, so an English speaker does not land in Spanish
 - [ ] The version: `config/version` in `game/project.godot` goes from 0.1 to 1.0 on the build that goes out
 
 By a person:

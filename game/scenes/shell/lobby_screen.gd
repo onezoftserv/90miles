@@ -110,6 +110,8 @@ func _ready() -> void:
 	leave_button.pressed.connect(_on_leave)
 	copy_button.pressed.connect(_on_copy)
 	invite_button.pressed.connect(ask_invite)
+	if TouchNames.on:
+		note.text = PhoneNet.LOBBY_NOTE
 	rematch_line.text = REMATCH_LINE
 	rematch_line.visible = rematch
 	oficio_button.pressed.connect(ask_oficio)
@@ -177,8 +179,8 @@ func set_addresses(list: PackedStringArray, port: int = NetPeers.DEFAULT_PORT) -
 		addresses.text = Habla.t(ADDRESS_TEXT) % _spoken
 	else:
 		# A backend with no port is joined by invite: it has no address to miss.
-		addresses.text = NO_NETWORK if port > 0 else ""
-	copy_button.text = COPY_TEXT
+		addresses.text = (PhoneNet.NO_WIFI if TouchNames.on else NO_NETWORK) if port > 0 else ""
+	copy_button.text = PhoneNet.SEND_TEXT if TouchNames.on else COPY_TEXT
 	copy_button.visible = not _spoken.is_empty()
 	var rest: PackedStringArray = []
 	for address: String in list.slice(1, 1 + MAX_OTHER_ADDRESSES):
@@ -189,6 +191,8 @@ func set_addresses(list: PackedStringArray, port: int = NetPeers.DEFAULT_PORT) -
 
 
 func _on_copy() -> void:
+	if TouchNames.on and PhoneNet.send(NetPeers.invitation(_spoken)):
+		return
 	DisplayServer.clipboard_set(NetPeers.invitation(_spoken))
 	copy_button.text = COPIED_TEXT
 

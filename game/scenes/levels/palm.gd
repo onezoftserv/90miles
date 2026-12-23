@@ -40,6 +40,7 @@ func _on_interacted(by: Node) -> void:
 	if player == null or coconuts <= 0 or player.inventory.add(COCONUT_ID, 1) <= 0:
 		return
 	coconuts -= 1
+	Fechorias.tally(player, Fechorias.Deed.CLIMBED)
 	# tool-verbs: a machete in hand knocks the coconut down from the ground, so nobody climbs
 	# and nobody pays the climb.
 	if interactable.used_verb != null:

@@ -26,7 +26,7 @@ const MAX_HARVEST_HOLD_S: float = 30.0
 ## where it lies, and can be taken, from the first frame.
 const FLY_S: float = 0.35
 const FLY_HOP_PX: float = 10.0
-const FLY_MAX_PX: float = 64.0
+const FLY_MAX_PX: float = 128.0
 ## el-bote (Don't Starve Together's loot that bounces once where it lands): a thrown item hops
 ## this high again, this long, as it lands, in whole pixels. Drawing only.
 const BOUNCE_S: float = 0.14
