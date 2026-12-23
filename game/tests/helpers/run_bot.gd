@@ -1245,8 +1245,9 @@ func _drive(agent: Agent, raid: bool) -> void:
 		body.intent = MoveIntent.new()
 		return
 	# la-huida (2026-12-12): in a solo last stand a body that carries something that stands a downed
-	# player up uses it on itself, as the last stand's prompt says.
-	if body.meters.last_stand and policy != Policy.IDLE:
+	# player up uses it on itself, as the last stand's prompt says. en-el-suelo: and so does one on the
+	# ground with nobody left standing.
+	if UsePlan.may_stand_self(body, session) and policy != Policy.IDLE:
 		_clear(agent)
 		body.intent = MoveIntent.new()
 		_self_revive(agent)

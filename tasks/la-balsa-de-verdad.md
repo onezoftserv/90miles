@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `la-balsa-de-verdad`: the raft drawn as a real home-made balsa at people's size (2026-12-22): tubes, drums, planks and a house door in three states that read at a glance, its build site, fittings, sail and locker, the boats that take its place with their bow to the north, the rafts other people left, the plank, debris and rock of the crossing, and the title screen's raft with its four people; the deck, the seats and the lanes of the rules did not move

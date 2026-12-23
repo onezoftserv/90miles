@@ -48,6 +48,8 @@ const TRACK_DONE: Color = Color("#3a6f92")
 ## taller the strip is (and how much lower the line row) while it shows.
 const DRIFT_HEIGHT_PX: float = 2.0
 const DRIFT_GROW_PX: float = 4.0
+## cada-letrero-en-su-sitio: the sea left between a note and the strip under it.
+const NOTE_GAP_PX: float = 1.0
 ## The integrity steps to orange at this share of the vessel's maximum and to alert red at the next.
 const WARN_SHARE: float = 0.5
 const ALERT_SHARE: float = 0.25
@@ -87,6 +89,8 @@ var _opening_held_s: float = 0.0
 var _struck_line_until_s: float = -1.0
 var _course_seen_s: float = 0.0
 var _seen_s: float = -1.0
+# cada-letrero-en-su-sitio: how far the strip and its line stand down now, under a note.
+var _drop_px: float = 0.0
 
 
 func _ready() -> void:
@@ -143,15 +147,19 @@ func shows_drift() -> bool:
 	return crossing != null and CrossingDrift.cap_of(crossing.route) > 0.0
 
 
-## The strip's rect now: STRIP_RECT, DRIFT_GROW_PX taller while the drift gauge shows.
+## The strip's rect now: STRIP_RECT, DRIFT_GROW_PX taller while the drift gauge shows, and under the note
+## of what goes on ashore while one is up (cada-letrero-en-su-sitio).
 func strip_rect() -> Rect2:
-	return STRIP_RECT.grow_side(SIDE_BOTTOM, DRIFT_GROW_PX) if shows_drift() else STRIP_RECT
+	var rect: Rect2 = STRIP_RECT.grow_side(SIDE_BOTTOM, DRIFT_GROW_PX) if shows_drift() else STRIP_RECT
+	rect.position.y += _drop_px
+	return rect
 
 
 ## The line row's rect now: LINE_RECT, moved down under a grown strip and, letra-entera, a row taller
 ## for each further row the line on show takes.
 func line_rect() -> Rect2:
 	var rect: Rect2 = Rect2(LINE_RECT.position + Vector2(0.0, DRIFT_GROW_PX), LINE_RECT.size) if shows_drift() else LINE_RECT
+	rect.position.y += _drop_px
 	rect.size.y = HudStyle.ROW_PX * clampi(_line_rows, 1, LINE_ROWS)
 	# lo-justo: as wide as its words, about the same middle.
 	if _line_wide > 0.0:
@@ -604,10 +612,27 @@ func _refresh() -> void:
 
 # deriva-a-la-vista: the strip, its track and the line row follow `strip_rect` and `line_rect`.
 func _lay_out() -> void:
+	_drop_px = _note_drop_px()
 	var strip: Rect2 = strip_rect()
-	if _panel.size != strip.size:
+	if _panel.size != strip.size or _panel.position != strip.position:
 		_place(_panel, strip)
+		_track.position = strip.position
 		_track.size = strip.size
+		_label.position.y = strip.position.y
+
+
+# cada-letrero-en-su-sitio: how far the note on this viewer's HUD (a line about the island they have just
+# left) reaches into the strip's place. A note of two rows lay over the strip, and one of three over the
+# line that calls the next danger.
+func _note_drop_px() -> float:
+	var crossing := get_parent() as Crossing
+	var run: CoopSession = crossing.session() if crossing != null else null
+	var drop: float = 0.0
+	for node: Node in get_tree().get_nodes_in_group(NoteLabel.GROUP):
+		var note := node as NoteLabel
+		if note != null and run != null and note.session == run and note.is_visible_in_tree():
+			drop = maxf(drop, ceilf(note.position.y + note.size.y) + NOTE_GAP_PX - STRIP_RECT.position.y)
+	return drop
 
 
 # letra-entera: the line's window and its words follow `line_rect` (under a grown strip, two rows tall

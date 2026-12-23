@@ -13,6 +13,7 @@ import build  # noqa: E402
 import check  # noqa: E402
 import check_android  # noqa: E402
 import log_pictures  # noqa: E402
+import stranger  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CI = ROOT / ".github/workflows/ci.yml"
@@ -103,6 +104,22 @@ class Zips(unittest.TestCase):
         for button in ("Hospedar partida", "Unirse", "Ajustes"):
             self.assertIn(f'text = "{button}"', title)
             self.assertIn(f'"{button}"', guide)
+
+    def test_the_guide_tells_a_stranger_what_windows_may_do_and_how_to_remove_the_game(self):
+        spanish, english = (ROOT / "tools/build/LEAME.txt").read_text(encoding="utf-8").split("\nENGLISH\n")
+        for text, words in ((spanish, ("Ejecutar de todas formas", "Smart App", "F11", "PARA QUITARLO")), (english, ("Run anyway", "Smart App Control", "F11", "To remove the game"))):
+            for word in (*words, "%APPDATA%\\Godot\\app_userdata\\90 Millas"):
+                self.assertIn(word, text)
+
+    def test_the_rehearsal_reads_what_windows_answers(self):
+        self.assertEqual(stranger.running("90 Millas.exe", [(4312, "90 millas.exe"), (77, "notepad.exe")]), [4312])
+        self.assertEqual(stranger.running("90 Millas.exe", [(77, "notepad.exe")]), [])
+        with self.assertRaises(RuntimeError):
+            stranger.running("90 Millas.exe", [])
+        ports = ("  Proto  Local Address  Foreign Address  State  PID\r\n  TCP    10.0.0.4:5000  140.82.112.3:443  ESTABLISHED  4312\r\n"
+                 "  TCP    0.0.0.0:135  0.0.0.0:0  LISTENING  900\r\n  UDP    0.0.0.0:7777  *:*  4312\r\n")
+        self.assertEqual(stranger.network(4312, ports), ["TCP 10.0.0.4:5000 to 140.82.112.3:443", "UDP 0.0.0.0:7777"])
+        self.assertEqual(stranger.network(77, ports), [])
 
     def test_every_font_that_ships_brings_its_licence(self):
         found = build.font_licences(ROOT / "game")

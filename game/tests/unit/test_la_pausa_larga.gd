@@ -164,8 +164,10 @@ func test_another_copy_of_the_game_has_the_run() -> void:
 	RunSave._writer = "another copy"
 	assert_false(_shell.go_on_solo())
 	assert_eq(_shell.flow, GameShell.Flow.TITLE)
+	var played: Dictionary = _shell.run_save().read()
 	_shell.start_solo()
-	assert_null(_kept(), "a new run never takes the place of one being played")
+	assert_false(_kept().save())
+	assert_eq(_shell.run_save().read(), played, "a new run never takes the place of one being played")
 
 
 func test_a_shell_in_a_test_keeps_nothing() -> void:
@@ -180,6 +182,9 @@ func test_a_death_leaves_nothing() -> void:
 	assert_false(_shell.run_save().read().is_empty())
 	_body().meters.dead = true
 	assert_eq(_shell.flow, GameShell.Flow.SUMMARY)
+	assert_false(_kept().save(), "nothing more is written")
+	# aunque-se-vaya-la-luz: the file waits for the profile to be on the disk, and goes with the summary.
+	_shell._end_run()
 	assert_true(_shell.run_save().read().is_empty())
 	_shell.back_to_title()
 	assert_false((_shell.screen as TitleScreen).go_on.visible)

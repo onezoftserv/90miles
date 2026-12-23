@@ -110,6 +110,14 @@ func test_solo_the_cutter_lights_its_hull_and_its_beam() -> void:
 	var lights: Array[Vector3] = darkness.world_lights(crossing.session().body(1), crossing)
 	for glint: Vector3 in glints:
 		assert_true(lights.has(glint), "the darkness clears what the cutter lights")
+	# la-noche-no-parpadea: the beam lies on the sea as a band, not as a string of round pools.
+	var side: float = beam_x + crossing.cutter.tuning.beam_half_tiles * TILE - 6.0
+	var top: float = glints[1].y
+	var shades: Dictionary[float, bool] = {}
+	while top <= glints[-1].y:
+		shades[NightDarkness.shade_at(Vector2(side, top), glints, light.edge_tiles * TILE, light.edge_steps)] = true
+		top += 1.0
+	assert_eq(shades.size(), 1, "as light all the way down its side: %s" % [shades.keys()])
 
 
 func test_solo_the_last_crossing_lights_glint_for_who_sees_them() -> void:

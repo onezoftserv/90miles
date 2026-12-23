@@ -152,3 +152,50 @@ func test_solo_a_run_that_lands_by_the_dolphins_says_so() -> void:
 	assert_false(texts.has("Por costumbre cuentas cabezas. Te da una sola. La cuentas otra vez, por si se apuntó alguien."), "nobody was lost")
 	assert_true(String(made.entries[0]["line_id"]).begins_with("arrival_dolphins_"), "and the dolphins' own arrival line")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
+
+
+# con-los-brazos: the raft fell apart within sight of Florida, and the ending laid it on the beach.
+func test_solo_who_lost_the_raft_and_swam_in_is_told_so() -> void:
+	NetManager.start_solo()
+	var shell := SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	shell.start_solo()
+	await get_tree().process_frame
+	(shell.session.get_node(^"Routes") as IslandRoutes).departed[1] = &"raft"
+	var crossing := CrossingResult.new()
+	crossing.route_id = &"raft"
+	crossing.riders[1] = {"aboard": true, "dead": false}
+	var results: Array[CrossingResult] = shell.travel._results
+	results.append(crossing)
+	var whole := RunSummary.collect(shell.session, 6, 4, 900.0, shell.death_lines, GameState.content, shell.arrival_lines)
+	assert_false(whole.entries[0].has("swam"))
+	assert_eq(EndingScene.vessel_of(whole, GameState.content), DataEnums.Vessel.RAFT, "a raft that held lands on the beach")
+	crossing.broken = true
+	var made := RunSummary.collect(shell.session, 6, 4, 900.0, shell.death_lines, GameState.content, shell.arrival_lines)
+	made.landed = true
+	EndingScene.fill(made, false, GameState.content, "es")
+	assert_eq(made.ending_id, DataEnums.Ending.SOLO)
+	var texts := _texts(made.ending_pages)
+	assert_eq(texts[1], EndingScene.own_lines(_scene(DataEnums.Ending.SOLO), EndingScene.vessel_state(DataEnums.Vessel.SWIMMERS))[0].text_es, "out of the water on all fours")
+	assert_false(" ".join(texts).to_lower().contains("balsa"), "and no raft on the beach")
+	assert_true(String(made.entries[0]["line_id"]).begins_with("arrival_wrecked_"), "nor logs that held, under their name")
+	assert_eq(made.entries[0]["route_id"], &"raft", "they did leave on one")
+	assert_eq(EndingScene.vessel_of(made, GameState.content), DataEnums.Vessel.SWIMMERS, "nor in the picture")
+	# A board is each rider's own.
+	crossing.broken = false
+	crossing.riders[1]["board_broken"] = true
+	assert_true(shell.travel.swam_in(1))
+	assert_false(shell.travel.swam_in(7), "nobody of that crossing")
+
+
+func test_the_party_swims_in_when_most_of_the_boards_broke() -> void:
+	var made := RunSummary.new()
+	var lines := DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID)
+	for index: int in 3:
+		made.add_survivor("Balsero", index + 1, &"tabla", 0, lines, GameState.content, "es", index > 0)
+	assert_eq(EndingScene.vessel_of(made, GameState.content), DataEnums.Vessel.SWIMMERS, "two of three")
+	assert_eq(made.entries[0]["line_id"], &"arrival_tabla_1")
+	assert_ne(made.entries[1]["line_id"], made.entries[2]["line_id"], "each swimmer their own line")
+	made.entries.remove_at(2)
+	assert_ne(EndingScene.vessel_of(made, GameState.content), DataEnums.Vessel.SWIMMERS, "one of two")

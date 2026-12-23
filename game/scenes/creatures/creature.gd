@@ -540,7 +540,7 @@ func _die() -> void:
 				piece += 1
 		carried.clear()
 		# coop-full-run: a counted kill is counted by every client too (its album).
-		session.show_kill(global_position, data.id if world != null else &"")
+		session.show_kill(global_position, data.id if world != null else CoopSession.UNCOUNTED_KILL)
 		# la-hazana: a kill worth a libreta line (a boss, the first moray) is written by every peer.
 		session.tell_feat(StringName("kill_%s" % data.id))
 	if world != null:

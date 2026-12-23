@@ -188,7 +188,7 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	var player := session().body(peer)
 	if trader == null or talk == null or npc_body == null or not NpcRole.can_act(player) or keeper.trade_closed(id):
 		return TradeRules.Answer.NOT_NOW
-	if not talk.has_met(player.get_instance_id()) or offer_index < GIFT or offer_index >= trader.offers.size():
+	if not keeper.has_talked(id, player) or offer_index < GIFT or offer_index >= trader.offers.size():
 		return TradeRules.Answer.NOT_NOW
 	if player.global_position.distance_to(npc_body.global_position) > trader.reach_tiles * IslandLayout.TILE:
 		return TradeRules.Answer.NOT_NOW
