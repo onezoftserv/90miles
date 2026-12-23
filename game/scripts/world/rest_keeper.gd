@@ -921,9 +921,16 @@ func _sleepers() -> int:
 	return count
 
 
-# el-sueno-cunde: every peer: whether anyone of the run is out on a crossing now.
+# el-sueno-cunde: every peer: whether anyone alive is out on a crossing now (a raft drifts on without its dead).
 func _friend_at_sea() -> bool:
-	return _session != null and not Crossing.under_way(_session).is_empty()
+	if _session == null:
+		return false
+	for crossing: Crossing in Crossing.under_way(_session):
+		for peer: int in crossing.peers():
+			var rider := _body(peer)
+			if rider != null and not rider.meters.dead:
+				return true
+	return false
 
 
 func _all_asleep() -> bool:

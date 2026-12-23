@@ -603,6 +603,7 @@ func restore_all() -> void:
 	_wash_off()
 	thirst = MAX_VALUE
 	hunger = MAX_VALUE
+	rested += MAX_ENERGY - energy
 	energy = MAX_ENERGY
 	heat = 0.0
 	sunstroke = false

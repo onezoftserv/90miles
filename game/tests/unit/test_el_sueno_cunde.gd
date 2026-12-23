@@ -293,8 +293,13 @@ func test_a_friend_at_sea_keeps_the_worlds_own_pace() -> void:
 	keeper.rest_for(1)
 	keeper.step(STEP_S)
 	assert_eq(paces, [tuning.sleep_rate] as Array[float])
+	session._add_player(2)
+	var rower: PlayerBody = session.body(2)
+	rower.set_physics_process(false)
+	rower.left_island = true
 	var crossing := Crossing.new()
 	crossing.plan = CrossingPlan.new()
+	crossing._peers = [2]
 	crossing.set_process(false)
 	crossing.set_physics_process(false)
 	session.add_child(crossing)
@@ -303,7 +308,13 @@ func test_a_friend_at_sea_keeps_the_worlds_own_pace() -> void:
 	assert_eq(keeper.waiting_text(), "Hay gente en la mar: el tiempo va a su paso")
 	crossing.finished = true
 	keeper.step(STEP_S)
-	assert_eq(paces, [tuning.sleep_rate, 1.0, tuning.sleep_rate] as Array[float])
+	assert_eq(paces, [tuning.sleep_rate, 1.0, tuning.sleep_rate] as Array[float], "ashore on the other side")
+	assert_eq(keeper.waiting_text(), "")
+	crossing.finished = false
+	keeper.step(STEP_S)
+	rower.meters.dead = true
+	keeper.step(STEP_S)
+	assert_eq(paces, [tuning.sleep_rate, 1.0, tuning.sleep_rate, 1.0, tuning.sleep_rate] as Array[float], "a raft that drifts on alone holds nobody up")
 	assert_eq(keeper.waiting_text(), "")
 	session.remove_child(crossing)
 	crossing.free()
