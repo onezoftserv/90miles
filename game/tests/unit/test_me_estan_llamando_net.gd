@@ -195,7 +195,8 @@ func test_a_line_found_dead_on_waking_is_joined_again_once_the_old_run_is_gone()
 	assert_true(await shells.wait(func() -> bool: return host.is_away(peer), SYNC_S))
 	now[0] += 60.0
 	var before: CoopSession = papo.session
-	host.multiplayer.multiplayer_peer.disconnect_peer(peer)
+	# At once: nothing more is sent to a line that is closing.
+	(host.multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(peer).peer_disconnect_now()
 	host.multiplayer.poll()
 	OS.delay_msec(50)
 	call.come_back(papo)
