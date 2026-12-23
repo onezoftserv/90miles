@@ -5,11 +5,10 @@ extends Sprite2D
 ## is the pole's middle at the knot. It is see-through where the thing it hangs on is. Drawing only: it reads
 ## the sky and never writes it, and every peer sees the same rag.
 
-const SHEET: Texture2D = preload("res://assets/art/structures/trapo.png")
 const NODE: StringName = &"Rag"
 ## Where the pole's middle and the knot's first row are in a picture (tools/art/tierra_adentro.py, RAG_POLE).
 const KNOT := Vector2(15.0, 2.0)
-## The sheet: hanging, stirred, flying, each with its first picture, how many it has, and how many a second.
+## The sheet (`trapo.png`, which the pole's scene names): hanging, stirred, flying, each with its first picture, how many it has, and how many a second.
 const HANGS: int = 0
 const STIRS := Vector2i(1, 2)
 const FLIES := Vector2i(3, 4)
@@ -25,9 +24,10 @@ const STORM_WIND: float = 1.2
 var sky: WorldSky = null
 
 
-## Ties one to `pole` at `knot`, in the pole's own px, and returns it.
-static func tie(pole: Node2D, knot: Vector2) -> RagLook:
+## Ties one of `sheet` to `pole` at `knot`, in the pole's own px, and returns it.
+static func tie(pole: Node2D, knot: Vector2, sheet: Texture2D) -> RagLook:
 	var rag := RagLook.new()
+	rag.texture = sheet
 	rag.name = NODE
 	rag.position = knot
 	pole.add_child(rag)
@@ -35,7 +35,6 @@ static func tie(pole: Node2D, knot: Vector2) -> RagLook:
 
 
 func _init() -> void:
-	texture = SHEET
 	hframes = FLIES.x + FLIES.y
 	centered = false
 	offset = -KNOT

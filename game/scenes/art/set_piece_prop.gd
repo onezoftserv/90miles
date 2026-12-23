@@ -10,13 +10,14 @@ extends Sprite2D
 ## la-tierra-viva: where a rag is knotted (the pole's middle), in each frame's own px from its top left; one for
 ## every frame when it never moves, none for a thing that flies no rag.
 @export var rags: PackedVector2Array = PackedVector2Array()
+@export var rag_sheet: Texture2D
 
 var rag: RagLook = null
 
 
 func _ready() -> void:
 	if not rags.is_empty():
-		rag = RagLook.tie(self, _knot())
+		rag = RagLook.tie(self, _knot(), rag_sheet)
 
 
 ## Every peer: nothing of the island is drawn over a thing of its own.
