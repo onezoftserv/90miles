@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/host_lost_screen.gd" id="1_screen"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_go.png" id="2_go"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_quit.png" id="3_quit"]
 
 [node name="HostLostScreen" type="CanvasLayer"]
 layer = 11
@@ -12,7 +14,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.75)
+color = Color(0, 0, 0, 0.5)
 
 [node name="Frame" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -70,9 +72,11 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Volver a entrar"
+icon = ExtResource("2_go")
 
 [node name="Back" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Volver"
+icon = ExtResource("3_quit")

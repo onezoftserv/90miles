@@ -49,3 +49,11 @@ While a friend dares the player to rock, paper, scissors, or the player has a ha
 - **GIVEN** two players, one of them choosing a hand with a coconut picked in the strip
 - **WHEN** a notice says that the water ran out
 - **THEN** the notice stands over the three hands, each beside its key, and nothing says that a key drinks or gives the coconut
+
+### Requirement: The look of a lost connection
+The window that says the connection with the host was lost SHALL stand over the menus' own sea and sky, darkened, and not over a black screen, and its buttons SHALL have the menus' pictures. A question's window SHALL be as tall as what it says. A solo player loses no host.
+
+#### Scenario: The host's computer goes off
+- **GIVEN** a client in a run
+- **WHEN** the host goes away
+- **THEN** "Conexión perdida" stands over the sea, with "Volver a entrar" and "Volver" under it, each with its picture

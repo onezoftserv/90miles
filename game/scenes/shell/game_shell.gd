@@ -716,6 +716,8 @@ func _on_host_lost() -> void:
 	# An open run menu closes first, so it neither keeps the focus nor holds the input (design D8).
 	if hud != null and hud.pause_menu != null:
 		hud.pause_menu.resume()
+	# con-nombre-y-apellido: the menus' sea behind the window and not a black screen: the run is going.
+	_backdrop.visible = true
 	flow = Flow.HOST_LOST
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
