@@ -107,6 +107,35 @@ func test_solo_a_boat_that_breaks_loses_it() -> void:
 	assert_null(_raft(), "nothing beached")
 
 
+# del-agua-a-la-balsa: seen at sea, it is not gone in a frame.
+func test_solo_a_boat_that_breaks_drags_it_under() -> void:
+	var wreck := await _ashore(90.0)
+	var crossing := _set_off(wreck)
+	var look := crossing.get_node("Tow") as CrossingTowLook
+	var down := crossing.get_node("Wreck") as CrossingWreck
+	for each: Node in [look, down]:
+		each.set_process(false)
+	down.step(0.1)
+	look._process(0.1)
+	var lay: Vector2 = look.position + look.hull.position
+	crossing.integrity.hit(500.0)
+	down.step(0.1)
+	look._process(0.1)
+	assert_false(look.hull.visible)
+	assert_eq(down.losses.size(), 2, "the boat, and the raft behind it")
+	assert_eq(down.losses[1].center, lay, "it goes where it lay")
+	assert_true(look.visible, "its ropes still hold it")
+	var frames: int = 0
+	while down.losses.any(func(loss: CrossingWreck.Loss) -> bool: return not loss.under) and frames < 100:
+		down.step(0.05)
+		look._process(0.05)
+		frames += 1
+	assert_between(frames * 0.05, 2.0, 3.0, "both under in under three seconds")
+	assert_false(look.visible)
+	look._process(0.1)
+	assert_eq(down.losses.filter(func(loss: CrossingWreck.Loss) -> bool: return loss.center == lay).size(), 1, "and only once")
+
+
 func test_solo_with_no_raft_nothing_is_said_or_beached() -> void:
 	var wreck := await _ashore(0.0)
 	assert_eq(RaftTow.line_key(wreck.route, wreck.global_position, body, shell.session), &"")

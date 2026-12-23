@@ -219,3 +219,11 @@ On each peer, a structure (a palm, a fire, a rain catcher, a raft and its site) 
 - **GIVEN** one offline player who comes back to a hut with a crab behind it
 - **WHEN** the hut comes onto the screen
 - **THEN** it is open round the crab in that frame
+
+### Requirement: A raft in tow goes down with its boat
+When a boat breaks that a player has seen towing the party's raft, that player's screen SHALL not lose the raft in a frame: it stays where it lay for 0.9 s while its two ropes shorten, dragged down after the boat, then goes under by one end in 1.6 s, and the water boils where it went. It is drawing only: the raft is lost in the instant the boat breaks, and nobody can climb onto it. A player who comes in after that sees none of it. With exactly 1 player, offline, it is the same.
+
+#### Scenario: Solo, the launch breaks with the raft astern
+- **GIVEN** exactly one player, offline, in the mended launch with their raft in tow
+- **WHEN** the launch breaks
+- **THEN** the launch goes down, the raft is dragged under behind it, both are gone in under three seconds, and no raft lies on the next island

@@ -67,6 +67,8 @@ class Loss:
 	var water_rows: PackedInt32Array = PackedInt32Array()
 	var age_s: float = 0.0
 	var under: bool = false
+	## It goes under whole, dragged by another: no water boils in its middle first.
+	var dragged: bool = false
 
 
 ## One piece afloat: a frame of `restos.png`, where it came up, when, the way it is carried, and when it goes
@@ -161,6 +163,20 @@ func _draw() -> void:
 		_draw_boil(loss)
 	for piece: Piece in afloat:
 		_draw_piece(piece)
+
+
+## del-agua-a-la-balsa: what the broken vessel drags down with it: `texture` centred on `center`, its hull and the row
+## the sea comes up to as it was drawn until now. It goes as `going` says.
+func drag_under(center: Vector2, texture: Texture2D, hull: Rect2, water_row: int, going: Going) -> Loss:
+	var loss := Loss.new()
+	loss.center = center
+	loss.going = going
+	loss.hull = hull
+	loss.dragged = true
+	_add_part(loss, texture, Vector2.ZERO, water_row)
+	losses.append(loss)
+	_sink(loss)
+	return loss
 
 
 # Hull `index` breaks up on this player's screen.
@@ -337,6 +353,8 @@ func _draw_boil(loss: Loss) -> void:
 	if loss.hull.size.x > Crossing.TILE_PX:
 		var out: float = floorf(loss.hull.size.x * 0.29)
 		places = [Vector3(0.0, 6.0, 0.3), Vector3(-out, 9.0, loss.going.wait_s + loss.going.sink_s * 0.7), Vector3(out, 8.0, loss.going.wait_s + loss.going.sink_s * 0.85)]
+	if loss.dragged:
+		places.pop_front()
 	for place: Vector3 in places:
 		var step_now: int = floori((loss.age_s - place.z) / STEP_S)
 		if step_now < 0 or step_now >= BOIL.size() * BOIL_HOLD:
