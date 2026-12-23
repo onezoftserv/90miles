@@ -90,7 +90,7 @@ The last two came from another thread playing the pages by hand. A first run cou
 
 After all of the above, three careers of forty runs each on one profile: one player who does not learn, one who does, and that one again in English. Four readers went through every page and each of their 23 points was checked against the code: 15 were real (`cuarenta-viajes`). The pull holds for twelve to sixteen runs. From there the prizes run out, which v2's daily run and challenges are for, but some of the wear was ours: the libreta's lines about the night came back every eight runs while others were never read, the goal named only the first way off each cay, eleven landings lowered the sea's help with one same sentence, and seven landings were seven equal rows in the logbook. A rule that stays: **pools that turn together have sizes with no common factor** (the raft's joke 8, the line on land 9, the line of landing often 5), or their lines come round arm in arm.
 
-Six of those 120 runs stopped for ever. It was the test player only: its bag was full and it would not put anything down to pick up the last plank.
+Six of those 120 runs stopped for ever. It was the test player only: its bag was full and it would not put anything down to pick up the last plank (mended in `bot-con-la-jaba-llena`).
 
 ## Looked at and left
 

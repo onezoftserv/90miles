@@ -2146,8 +2146,7 @@ func _build(agent: Agent) -> bool:
 			short.append(id)
 	if not short.is_empty():
 		var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return short.has(found.item_id))
-		# cuarenta-viajes: with a full bag, what it carries for the raft goes in first, which makes the room.
-		if item != null and not (carried_here and body.inventory.room_for(item.item_id) != Inventory.Room.ROOM_OK):
+		if item != null:
 			_begin_pickup(agent, item)
 			return true
 	# It lets go ROOM_EPSILON short of a stage's end: what is left then is still work, or the raft is never built.
@@ -2537,7 +2536,7 @@ func _run_task(agent: Agent) -> void:
 					_bad[item.get_instance_id()] = true
 				_clear(agent)
 				return
-			if agent.hold_s <= 0.0 and (_party_can_use(body.inventory.item_for(agent.slot_id), DataEnums.Meter.THIRST) or _raft_lacks(agent.slot_id)):
+			if agent.hold_s <= 0.0 and _party_can_use(body.inventory.item_for(agent.slot_id), DataEnums.Meter.THIRST):
 				_make_room(agent, agent.slot_id)
 			# A press, or the pick-up's hold (a hidden one, a lobster out of its trap).
 			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
@@ -5214,14 +5213,6 @@ func _nearest_pickup(agent: Agent, fits: Callable) -> WorldItem:
 			best = item
 			best_d = d
 	return best
-
-
-# cuarenta-viajes: whether the raft being built still lacks `id`. A full bag (a veteran's keepsakes and what a
-# run leaves in it) could not take the last plank, every plank was given up as bad, and the bot stood by its raft
-# for good.
-func _raft_lacks(id: StringName) -> bool:
-	var site := _site()
-	return site != null and not site.built and site.stage_missing_items().has(id)
 
 
 # vale-la-pena: with no room in the bag for water, whoever can read puts something down for it (the

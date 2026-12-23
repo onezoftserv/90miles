@@ -24,4 +24,3 @@ Three careers of forty runs each, played in a row on one profile (2026-12-23: on
 - Specs: `endings-progression`, `libreta`; one quote of `ui-shell`.
 - Text: `libreta_lines.tres`, `experiencia_tuning.tres` (words only), `death_tips.tres`, `otros_balseros_libreta.tres`, `nombretes.tres`, `raft_wares.tres`, `survivor_one_liners.tres`, two oficios, `tools/text/en_menus.json`.
 - Code: `Libreta.write_arrival`, `Recuerdos` (the goal of a way off, the other oficio), `RunSummary`, `SummaryRow`, `SummaryScreen`, `JourneyStrip`, `RecuerdosScreen`, `LibretaKeeper`. Nothing in the simulation, no difficulty number, no save field and no network message changes.
-- The run bot puts something down to take what the raft lacks: six of the 120 runs had stopped for ever beside a plank, with a full bag. Only the bot did that.

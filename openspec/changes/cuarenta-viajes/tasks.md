@@ -15,5 +15,5 @@
 ## 3. Checks
 
 - [x] 3.1 `test_cuarenta_viajes.gd` with exactly 1 offline player
-- [x] 3.2 The run bot takes what the raft lacks with a full bag; the two careers that stopped, played again
+- [x] 3.2 The two careers in which the run bot stopped with a full bag, played again with its own change, `bot-con-la-jaba-llena`: both land
 - [x] 3.3 The suites of the summary, the goals, the libreta and Recuerdos; the smoke run
