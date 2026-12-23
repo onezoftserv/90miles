@@ -18,4 +18,5 @@ soft_landing_color = Color(0.5, 0.47, 0.4, 1)
 ending_color = Color(0, 0, 0, 1)
 line_color = Color(1, 0.93, 0.87, 1)
 header_color = Color(0.72, 0.66, 0.58, 1)
+words_from = 0.7
 freeze_frame = true
