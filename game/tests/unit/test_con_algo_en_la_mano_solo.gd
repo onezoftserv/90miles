@@ -231,6 +231,22 @@ func test_solo_nothing_of_it_while_the_goal_is_another() -> void:
 	assert_ne(_way_said(), Vector2i.ZERO)
 
 
+# sin-soga-pero-zarpa: the last bar keeps a rope only for a raft too worn to leave, so with nothing to mend a loose
+# one the goal there is to go, and her work says where from as it does for a sound one.
+func test_solo_on_the_last_bar_a_loose_raft_and_no_rope_are_sent_off_too() -> void:
+	_ashore(40.0)
+	var bar := COAST_CAY.duplicate() as IslandLayoutData
+	bar.set_meta(IslandLayoutWriter.CHAIN_META, &"final_sandbar")
+	hud.island_layout = bar
+	_prompt_at(raft.work_point.global_position)
+	assert_same(hud.prompt.target, raft.work_point)
+	assert_eq(Objective.from(session, 1, hud.objective_layout(), HudText.load_default(), "es").step, Objective.Step.LAUNCH, "the goal row")
+	assert_ne(_way_said(), Vector2i.ZERO, "%s" % hud.prompt.lines())
+	body.inventory.add(Objective.ROPE, 1)
+	_prompt_at(raft.work_point.global_position)
+	assert_eq(_way_said(), Vector2i.ZERO, "with a rope in the bag, mend her first")
+
+
 # A fitting laid on her that nothing in the bag goes into holds nobody back, and takes the button from her work.
 func test_solo_a_job_nobody_can_go_on_with_says_it_too() -> void:
 	_ashore(100.0)

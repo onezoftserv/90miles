@@ -7,6 +7,8 @@ The post that turns the party's heading stood three cells from the raft's site, 
 ## What Changes
 
 - The post keeps two cells from every cell the raft is drawn over, besides the three from her site. On an island with no such cell it stands where it did.
+- It stands off the water's edge where it can, so it never takes the beach in front of a boat.
+- A heavy find, a buried cache or the shore's rite point drawn on its cell lies on the nearest other cell where it may, and the soaked manual's stand and pages keep off it.
 - Nothing else about it changes: it is still the nearest free dry cell, the same on every peer, with nothing sent.
 
 ## Capabilities
@@ -17,4 +19,5 @@ The post that turns the party's heading stood three cells from the raft's site, 
 
 ## Impact
 
-- `RumboKeeper.cell_near_site`. Nobody stands on the post's cell, so where it moved a camp's mates and pile, or a boatman, may stand a step or two from where they did. Items, sites, set pieces and creatures are on the same cells (48 islands compared).
+- `RumboKeeper.cell_near_site` and `off_post`, asked by `BuriedCaches`, `HeavyLoads`, `AnimoPlaces` and `ManualPuzzle`. Nobody stands on the post's cell, so where it moved a camp's mates and pile, or a boatman, may stand a step or two from where they did. Items, sites, set pieces and creatures are on the same cells (48 islands compared), but for what was drawn on the post's own.
+- The pending `el-amarillo`, `a-mano-alzada` and `la-lata` restate the requirement; they say the same.

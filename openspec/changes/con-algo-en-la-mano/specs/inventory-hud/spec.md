@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The raft's work says where she sails from
-While this player's goal row says to set off, and the raft's work does not come before her launch for them, the prompt of a built raft's work point, and of a job laid on her, SHALL add the line "Pa' zarpar, párate más al <rumbo>." ("To set off, stand farther <heading>."), where the heading is the way from the player's cell to the raft's own, one of the eight the game names. The launch answers only round that cell. The line is not there while the raft is loose or refuses another trip, while the player has something in the bag for the job on her, while the goal is to wait for the dark or for the hurricane, nor at the launch itself. A player the guard leads away is shown no prompt. Solo the same.
+While this player's goal row says to set off, and the raft's work does not come before her launch for them, the prompt of a built raft's work point, and of a job laid on her, SHALL add the line "Pa' zarpar, párate más al <rumbo>." ("To set off, stand farther <heading>."), where the heading is the way from the player's cell to the raft's own, one of the eight the game names. The launch answers only round that cell. The line is not there while the goal is to mend her or she refuses another trip, while the player has something in the bag for the job on her, while the goal is to wait for the dark or for the hurricane, nor at the launch itself. A player the guard leads away is shown no prompt. Solo the same.
 
 #### Scenario: Solo, ready to go
 - **GIVEN** one offline player at night beside a beached raft at 100 of 100, with the goal to set off
@@ -12,6 +12,11 @@ While this player's goal row says to set off, and the raft's work does not come 
 - **GIVEN** the same player with the raft at 40 of 100, and then at 10
 - **WHEN** the prompt of her work is drawn
 - **THEN** the line is not there
+
+#### Scenario: Solo, a loose raft on the last bar
+- **GIVEN** the same player on the last sandbar with the raft at 40 of 100 and nothing to mend her with, so the goal is to set off
+- **WHEN** the prompt of her work is drawn
+- **THEN** the line is there, and with a rope in the bag, when the goal is to mend her, it is not
 
 #### Scenario: Solo, a job with nothing for it
 - **GIVEN** the same player with the raft at 100, "Toldo" laid on her and nothing for it in the bag

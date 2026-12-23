@@ -125,6 +125,9 @@ var screen_shown: bool = false
 var input_open: Callable = func() -> bool: return true
 ## Whether the crafting list or a sign note holds the input; RunHud answers.
 var list_open: Callable = func() -> bool: return false
+## con-algo-en-la-mano: the island the goal row reads its goal with, so the raft's work says where she sails from
+## exactly while the row says to set off; RunHud answers.
+var layout: Callable = func() -> IslandLayoutData: return null
 ## Maps a point of the world's canvas (the world view's own pixels, camera applied) into the HUD.
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects the prompt keeps clear of; RunHud answers.
@@ -388,12 +391,13 @@ static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, lo
 
 
 ## con-algo-en-la-mano (inventory-hud "The raft's work says where she sails from"): the line the prompt of `raft`'s
-## work, or of a job laid there, adds while the goal is to set off and her launch waits for nothing of `player`'s.
+## work, or of a job laid there, adds while the goal on the island `island` is to set off and her launch waits for
+## nothing of `player`'s.
 ## The launch answers only round her own cell, one end of a raft six tiles long, so the line says which way that is.
-static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, island: IslandLayoutData, words: HudText, locale: String) -> PackedStringArray:
 	if player == null or run_session == null or raft.launch_waits(player):
 		return PackedStringArray()
-	var goal := Objective.from(run_session, run_session.peer_of(player), null, words, locale)
+	var goal := Objective.from(run_session, run_session.peer_of(player), island, words, locale)
 	if goal.step != Objective.Step.LAUNCH:
 		return PackedStringArray()
 	var way: Vector2i = CreatureNav.cell_of(raft.global_position) - CreatureNav.cell_of(player.global_position)
@@ -680,7 +684,7 @@ func tick(delta: float) -> void:
 		if laid != null and is_instance_valid(laid.raft) and laid.raft.wont_sail():
 			shown.append(CrossingText.pick(CrossingText.standard().raft_refused, _locale()))
 		elif laid != null and is_instance_valid(laid.raft):
-			shown.append_array(board_lines(laid.raft, body, session, text, _locale()))
+			shown.append_array(board_lines(laid.raft, body, session, layout.call(), text, _locale()))
 		shown.append_array(build_lines(site, body, text, _locale(), bar))
 		_bar_value = bar[0]
 	# dicho-a-tiempo: a palm that has given its last coconut says so before anybody climbs it.
@@ -700,7 +704,7 @@ func tick(delta: float) -> void:
 		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
 	elif raft != null and target == raft.work_point:
-		shown.append_array(board_lines(raft, body, session, text, _locale()))
+		shown.append_array(board_lines(raft, body, session, layout.call(), text, _locale()))
 	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too;
 	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting

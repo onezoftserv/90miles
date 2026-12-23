@@ -59,6 +59,8 @@ static func _in_the_way(session: CoopSession, built: IslandLayout, layout: Islan
 	var places := AnimoPlaces.of(session)
 	if places != null:
 		cells.append_array(places.cells_taken())
+	# la-flecha-aparte: and the arrow post, whether or not it stands on this run's island.
+	cells.append(RumboKeeper.cell_near_site(built))
 	cells = IslandLayout.with_round(cells)
 	cells.append_array(IslandLayout.with_round(RaftBed.under(built.terrain, built.raft_site), RAFT_HAND_TILES))
 	return cells
