@@ -1,0 +1,59 @@
+## Context
+
+What is there (read at `5b747789` to `0582f1f8`; measures and reading in the project files, `v2-specs/facts/k1`, `k2`, `k4`):
+
+- `felo-y-el-tareco` leaves: a pure deck (`FeloDeck`), the thing as a heavy find, `NpcRole.last_word` (a line added at the end of any talk), choices for somebody who trades, `TarecoBuyers` with one row for Ramón, and the marks `tareco:<id>`, `tareco:atado`, `tareco:gastado`.
+- Islands 3, 4 and 5 are each two roads. What each road offers never depends on what was chosen before, so the number can say who will stand where.
+- The talk of a companion who has not joined always ends in "Vente conmigo" or "Todavía no". A talk whose last line opens choices carries no last word.
+- Over 2,000 run numbers, every road walked, and 732 islands built and measured on foot.
+
+## Goals / Non-Goals
+
+**Goals:** a second decision with the thing, on the arrow; a walk that is worth something; everybody's own way of buying; whole for one player.
+
+**Non-Goals:** a price for each pair of person and thing; a buyer who comes to you; money; a new person; a heading or a skill as payment; anything a player has to remember to be paid; the thing that is worth most to whoever keeps it (that is what it does at sea).
+
+## Decisions
+
+- **D1. The number says who ordered it.** `TarecoBuyerDeck.dealt(run_seed) -> {npc, stop, island}`: empty where `FeloDeck` deals nobody, dice of its own (`IslandSeeds.rng_for`). It asks who stands on each road of islands 3, 4 and 5 with the rules that place them (`NpcPlacement.rule_for`, the island's look), picks the island first and then the person, so Tito, the only one on island 5, does not come half of the time. Counted: nobody in 2 of 100 runs with Felo, and then he names nobody; island 3 in 27, 4 in 39, 5 in 32; Tito 32, the tourist 20, El Loco 19, Mirta 16, Caridad 11.
+- **D2. Only people the number can promise.** The plan named El Chino and Tomás. Neither can be: whether Tomás stands on island 5 depends, in half the runs that have him, on the roads taken before; El Chino may already be sitting on the raft; and both end every talk with their own question. So the five are the ones who are there whenever their island is: El Loco, Mirta, Tito, Caridad and the tourist. Nobody is dealt an island look where they do not stand (Caridad and the dark lighthouse, the tourist and the river mouth).
+- **D3. One at a time.** With the chooser giving each business its turn and the dice this one, ten meetings with Felo have a little over four different people behind the order, and the same one twice running about twice. Buyers are not things a number brings: eight businesses by five people would be due for ever (the precedent is `donde-caimos` D11).
+- **D4. The other four would take it too, for less, and Felo says so.** "Y el que encarga paga más que nadie": without it the choice was made blind, because the balseros offer theirs on island 2 in two runs of three, before any page has spoken of an order on 4 or 5. Whoever leaves it to chance passes the island of the one who ordered it in half of the runs, and somebody of the five in 87 of 100. A man who wants a barber's chair on Monday and has nothing to say about it on Tuesday would be a rule showing. And with two or three offers in a run nobody has to deliver anything: sell now for a little, go looking for the good price, or keep it for what it does at sea and for the last page.
+- **D5. Three tiles, and out of your hands.** Ramón takes it where it lies because he pays nothing for the walk. These pay for it. The reach is Yoyo's for a motor (`BoatmanKeeper.heavy_near`) and the choice panel's, so an offer that opens can always be answered. Whoever drags cannot talk, so it is let go first; and then a press could take hold of it again, because the thing and the person answer the same key. So near somebody with an offer for you, the thing's own press yields to theirs (`HeavyHandle.usable_by` answers no to that player; a lower priority would lose it to every palm and coconut around). After "Ni loco" it does not yield any more and they do not ask again until it has been moved: whoever wants it back lifts it, and whoever came to trade trades.
+- **D6. "Bring it here", once; "a little closer", always.** They stand off the screen, so people find them before the thing. The first talk with it on the beach ends with the first: each says it once a run to each player, and never while somebody has it in their hands. Nothing in the game says three tiles, nor that it has to be let go. So once it is on its way, within ten tiles and away from the raft, every talk ends saying exactly what is missing.
+- **D7. Where there is no dry way.** On 7 of 88 mangroves built and walked there is none to the tourist, and low tide opens none (measured with the band dry). A heavy find never crosses water. There he takes it where it lies. It is one question asked once as the island is built, and it holds for all five.
+- **D8. Where somebody has your raft, nobody ordered it, and they buy all the same.** Islands 3 and 4 may have the clerk, the seller or whoever took it (`RaftDeck`). The order never sends anybody to a beach that already has its scene. But whoever drags the chair there is paid: these speak only when spoken to, and waiting the clerk out is four minutes in which the norte's clock stands still, the best stay of the run for a long drag. A Mirta who goes mute because of a man she never mentions would be a rule showing.
+- **D9. The page, and not the man in yellow.** The plan has him say down which road the buyer is. He is there in one run of two and never where somebody has your raft, so he could say it in a third of the runs that need it. The page after the fork's line works in all of them, for whoever never talked to Felo too, and says the island by the name the arrow uses. The tin's page is said there as well and comes first; both on the same fork is rare. Nothing hangs from the board: the drawing there is the tin's.
+- **D10. What each one gives.** By what a trader would ask for it, so that all are on one scale (Ramón's rope and two salts are 7, and his blessing):
+
+  | | Would take it | Ordered it | Steps from the raft (median, one in ten farther) |
+  | --- | --- | --- | --- |
+  | El Loco | 1 rum, 1 rope: 8 | and a flare: 13 | 24 to 26 (42) |
+  | Mirta | hot food for all near her, 2 salted fish: 10 | and the wetsuit scrap: 15 | 19, or 58 among her sea grapes (114) |
+  | Tito | 8 nails, a sip of coffee: 9 | and a life vest: 15 | 27 (58) |
+  | Caridad | 1 rope, 2 cups of boiled water: 8 | and 2 rags: 14 | 38 (54) |
+  | The tourist | sunglasses, 2 cans of Russian meat (`canned_food`): 12 | and his yarey hat (`straw_hat`): 15 | 55 (95) |
+  | The other balseros | 1 inner tube, 1 coconut: 8 | never | 3 to 60 |
+
+  Each thing is something short where they stand or on the way on: the rocky cay has the least rope, the last bar nothing at all. All of them give more than Ramón, who says himself that nobody pays worse, and the tourist, the farthest on foot, pays best for something he did not order. Only Caridad gives water, 50 of thirst in two cups, and the balseros' coconut is 15: thirst is what ends runs, and it is the one payment that would move the difficulty. No tarp, no pair of flares, no tow, no skill, for the same reason. The plan had the tourist's phone hold the next heading. It is worth nothing: a raft with somebody at the paddle drifts 18 to 28 tiles in a crossing and it starts to matter at 40.
+- **D11. It counts as a favour.** For the three who trade, prices come down as when their own favour is done (`TradeKeeper.favour_done`): it costs nothing and makes sense.
+- **D12. The other balseros, always and little.** `otros_balseros`, the ones with the hairdresser's raft; `los_del_motor` already have a motor that does not work. They are on some island of 94 of 100 runs, usually close to the raft, on whichever road. So they are never the ones who ordered it. Robbed, they say what they say today and ask for nothing.
+- **D13. The three who only talk.** El Chino, Tomás and Garrido get a line of news and not a last word, because news goes in the middle of a talk and their ends are taken. A companion aboard says it over his head by the raft, by the rule there is. Garrido keeps the plan's receipt. His second talk takes the bribe out of your hand, so he must never be a reason to stand in front of him with something in it.
+- **D14. Two rules give way to the drag.** Caridad's offer goes before her lesson, or by night whoever brought her a chair would get the stars and not a word about the chair (`LeccionRole.reword` already steps aside for her favours, and learns to for this). And the seconds in which every living player on the island has the thing in their hands do not count as stay: a careful lone player is 82 s on island 3, the norte's first step comes at 120, and to the tourist and back is 60 s, or 88 if he has to be found first.
+- **D15. A mark for the last page.** `tareco:vendido:<npc>`, Ramón's too, set as the payment is made, kept with the run, and cleared where the thing's other two marks are, as Felo lays it. The last page speaks of it in every ending, also when nobody landed: what you sold did well without you. A run has one line at most, of having it or of having sold it.
+- **D16. A run that is put down.** What was given is gone and what was paid is not recovered, as with everything given to a person; the mark stays, so the last page still knows.
+- **D17. Numbers** for the Duet chat (rule 9 of `docs/v2/new-content.md`; the merge does not wait): the table of D10, the 3 and the 10 tiles, the drop in prices, and the stay that does not grow.
+
+## References
+
+- **Shattered Pixel Dungeon** (`Ghost.java`, `Quest.spawn`; `Wandmaker.java`, `Quest`): who asks and where is decided once, by dice, on one floor of a few, and kept in the save. Borrowed: one person a run, on one of three islands. Rejected: deciding it as the floor is built, because then nobody can tell you on the first island; ours is read from the number.
+- **DCSS** (`shopping.h`, `ShoppingList`): the list of what you want and in which shop it is, so a shop left behind is worth a way back. Borrowed: the page that says who and where as you choose the road. Rejected: a list to open; there is one thing and one person.
+- **Brogue CE** (the vault with cages, `MT_REWARD_MULTI_LIBRARY`; `Items.c`, `checkForMissingKeys`): the thing carried has a place where it belongs, and lies where you leave it. Borrowed: that the world asks for it and not a menu. Rejected: that it goes back by itself when you leave the floor.
+- **Don't Starve Together** (wiki: [Pig King](https://dontstarve.wiki.gg/wiki/Pig_King/DST), [Trinkets](https://dontstarve.wiki.gg/wiki/Trinkets)): useless trinkets that one creature, always in the same place, takes for gold. Borrowed: that somebody wants the useless thing. Rejected: always the same one, always for the same.
+
+## Risks / Trade-offs
+
+- **It may become a delivery.** If everybody always goes to whoever ordered it, the thing's own use at sea is too weak or the price too good. The bot's table with the walk's seconds and the goods against keeping each of the six says which; the ordered price goes down first.
+- **Mirta beside the landing is a gift.** Her sea grapes are there on 14 reefs of 32. Left so: some days it is easy. If it bothers, her sea grapes can be made certain when she is the one who ordered it, which moves that island's dice.
+- **A minute of dragging on the mangrove.** The tourist is the farthest on foot, behind one order in five. The drag itself does not count as stay (D14), but walking back does, and four players have 300 s before the first step where one has 120.
+- **More words at the end of talks** already long. One line a run from each of them while it is far, and the offer only for whoever brought it.
