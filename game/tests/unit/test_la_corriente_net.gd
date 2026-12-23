@@ -8,6 +8,9 @@ extends GutTest
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TIMEOUT_S: float = 6.0
+## Nothing is called in the opening seconds of the crossing this rolls. One roll in 200 calls a waterspout
+## at once, and then its line comes before the Stream's (el-aviso-primero), as it should for a player.
+const SEED: int = 1
 
 
 ## A stand-in for the island keeper: what ConditionCheck and the crossing ask it by method.
@@ -27,6 +30,7 @@ var text: CrossingText = CrossingText.standard()
 
 func before_each() -> void:
 	net = NetHarness.new(self)
+	rng.seed = SEED
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(DayClock.NIGHT_START_S + 10.0)
 
@@ -93,8 +97,9 @@ func test_both_peers_ride_the_stream_and_the_client_drifts_with_the_host() -> vo
 	assert_not_null(on_client)
 	if on_host == null or on_client == null:
 		return
-	# Nothing but the Stream at sea: no beat comes.
+	# Nothing but the Stream at sea, on either peer: no beat comes.
 	on_host.plan = CrossingPlan.create(600.0)
+	on_client.plan = CrossingPlan.create(600.0)
 	assert_eq(on_host.peers().size(), 2, "both ride")
 	assert_true(on_host.in_stream, "the host's crossing rides the Stream")
 	assert_true(on_client.in_stream, "and the client's, from its own island keeper")
