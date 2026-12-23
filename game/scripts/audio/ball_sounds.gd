@@ -89,14 +89,21 @@ func _on_pitched(pitcher: int, batter: int, item_id: StringName) -> void:
 
 # It lies behind them already, and is drawn flying there.
 func _on_missed(batter: int, out: bool) -> void:
-	var db: float = _part_db(_take_swung(batter))
+	var pitch: PitchWatch.Pitch = _pitches.swung(batter)
+	var players: Array[int] = [batter]
+	if pitch != null:
+		players.append(pitch.pitcher)
+	var db: float = _part_db(players)
 	var body: PlayerBody = _session.body(batter)
 	if body == null:
 		return
+	# The old baseball is thrown to hit, and is down sooner than a coconut.
+	var ball: ItemData = GameState.content.get_entry(&"items", pitch.item_id) as ItemData if pitch != null else null
+	var down_s: float = WorldItem.THROW_S if WorldItem.is_thrown_kind(ball) else WorldItem.FLY_S
 	if out and not _somebody_lies():
-		_later(tuning.struck_out_id, body.global_position, db, WorldItem.FLY_S)
+		_later(tuning.struck_out_id, body.global_position, db, down_s)
 	else:
-		_later(tuning.ball_falls_id, body.global_position, db + tuning.ball_falls_db, WorldItem.FLY_S)
+		_later(tuning.ball_falls_id, body.global_position, db + tuning.ball_falls_db, down_s)
 
 
 func _on_batted(batter: int, item_id: StringName, spot: Vector2, fly_s: float, result: AlBate.Result) -> void:

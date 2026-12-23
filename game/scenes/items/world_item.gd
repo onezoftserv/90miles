@@ -100,7 +100,7 @@ func _ready() -> void:
 		shimmer_phase_s = float(hash(String(name)) & 0xffff) / 65536.0 * tuning.shimmer_period_s
 	_apply_hold()
 	set_physics_process(false)
-	thrown = item != null and not set_down and fly_from.is_finite() and item.weapon_class == ItemData.WeaponClass.THROWN and item.throw_mode == ItemData.ThrowMode.LANDS
+	thrown = not set_down and fly_from.is_finite() and is_thrown_kind(item)
 	if fly_from.is_finite() and fly_from.distance_to(position) <= (THROW_MAX_PX if thrown else FLY_MAX_PX) and fly_from != position:
 		fly_left_s = flight_s()
 		if thrown:
@@ -176,6 +176,11 @@ func step(delta: float) -> void:
 	revealed = _player_within()
 	look.set(&"concealed", not revealed)
 	look.set(&"shimmer", shimmering())
+
+
+## Whether `item` is a thrown weapon that lands: out of a hand it goes fast and straight.
+static func is_thrown_kind(item: ItemData) -> bool:
+	return item != null and item.weapon_class == ItemData.WeaponClass.THROWN and item.throw_mode == ItemData.ThrowMode.LANDS
 
 
 ## Seconds its flight takes.
