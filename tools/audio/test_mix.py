@@ -3,6 +3,7 @@ plays within its tolerance, and --apply moves only the ones out of it."""
 import array
 import math
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -144,6 +145,55 @@ class SmallSpeakerTest(unittest.TestCase):
         self.assertEqual(mix.lost_on_a_small_speaker(MIX, bank, self.game), [], "no rule, nothing asked")
 
 
+class AllTheTimeTest(unittest.TestCase):
+    """que-no-canse: what is heard hundreds of times a run has little hiss, in every take."""
+
+    RULE = {"over_hz": 4000, "max_share": 0.3, "takes": 4, "ids": ["a"]}
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.game = pathlib.Path(self.dir.name)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def named(self, rule=RULE):
+        return [row[:2] for row in mix.too_sharp({**MIX, "all_the_time": rule}, BANK, self.game)]
+
+    def test_the_share_is_what_is_over_the_line(self):
+        _write_tone(self.game / "low.wav", 500)
+        _write_tone(self.game / "high.wav", 9000)
+        self.assertLess(mix.share_over(self.game / "low.wav", 4000), 0.01)
+        self.assertGreater(mix.share_over(self.game / "high.wav", 4000), 0.9)
+
+    def test_a_sound_of_the_list_is_named_and_another_is_not(self):
+        for name in ("a.wav", "b.wav"):
+            _write_tone(self.game / name, 7000)
+        self.assertEqual(self.named(), [("a", "a.wav")], "b may be as sharp as it likes: it is not heard all the time")
+        self.assertEqual(mix.too_sharp(MIX, BANK, self.game), [], "no rule, nothing asked")
+
+    def test_one_sharp_take_is_enough(self):
+        for name in ("a.wav", "a_2.wav", "b.wav"):
+            _write_tone(self.game / name, 500)
+        self.assertEqual(self.named(), [])
+        _write_tone(self.game / "a_3.wav", 7000)
+        self.assertEqual(self.named(), [("a", "a_3.wav")])
+
+    def test_a_sound_with_that_many_takes_is_heard_all_the_time(self):
+        _write_tone(self.game / "a.wav", 500)
+        for name in ("b.wav", "b_2.wav", "b_3.wav"):
+            _write_tone(self.game / name, 7000)
+        self.assertEqual(self.named(), [], "three takes, and not on the list")
+        _write_tone(self.game / "b_4.wav", 7000)
+        self.assertEqual([row[0] for row in self.named()], ["b"])
+
+    def test_a_sound_played_higher_is_measured_as_high_as_it_goes(self):
+        _write_tone(self.game / "a.wav", 2500)
+        _write_tone(self.game / "b.wav", 500)
+        self.assertEqual(self.named(), [], "as the file is")
+        self.assertEqual(self.named({**self.RULE, "raised": {"a": 12}}), [("a", "a.wav")], "an octave up it is at 5000")
+
+
 class TrackedMixTest(unittest.TestCase):
     """The tracked bank and files."""
 
@@ -158,6 +208,19 @@ class TrackedMixTest(unittest.TestCase):
 
     def test_a_small_speaker_loses_none(self):
         self.assertEqual(mix.lost_on_a_small_speaker(mix.load_mix(), mix.BANK.read_text(encoding="utf-8")), [])
+
+    def test_what_is_heard_all_the_time_does_not_tire(self):
+        """The limit is 0.3 of a take's energy over 4 kHz, and the sharpest today is a swimming stroke, 0.29. Before
+        que-no-canse five were over it: a page (0.73), a step in the brush (0.36 to 0.52, by take), a tick of
+        harvesting (0.5), the file at the bench (0.37) and a step on the reef flat (0.36). It is a plain measure
+        of hiss, and says nothing of whether a sound is any good."""
+        rule, text = mix.load_mix(), mix.BANK.read_text(encoding="utf-8")
+        self.assertEqual(mix.too_sharp(rule, text), [])
+        self.assertEqual(set(rule["all_the_time"]["ids"]) - set(mix.bank_entries(text)), set(), "each of them is in the bank")
+        for sid in ("footstep", "step_brush", "work_leaf", "page_turn", "pickup", "ui_tick"):
+            self.assertIn(sid, rule["all_the_time"]["ids"])
+        steps = re.search(r"^pickup_steps = PackedFloat32Array\((.*)\)$", text, re.M).group(1).split(", ")
+        self.assertEqual(rule["all_the_time"]["raised"], {"pickup": float(steps[-1])}, "the top of the bank's scale")
 
 
 if __name__ == "__main__":

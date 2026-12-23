@@ -5,8 +5,8 @@ extends Node
 ## session, its bodies, creatures, crossings or the weather, adds no synced property or RPC, and its
 ## random thunder gaps come from its own generator, so sound never changes the simulation.
 ## - Own events (this peer's player only): a bag that gains an item (pickup; lo-callado: not the lamp left
-##   empty in the hand, which HandSounds tells), thirst falling to the
-##   Sed bar's pulse step (thirst_low) and the broken compass's needle rattling (compass_rattle).
+##   empty in the hand, which HandSounds tells; que-no-canse: one after another they climb a scale), thirst
+##   falling to the Sed bar's pulse step (thirst_low) and the broken compass's needle rattling (compass_rattle).
 ##   The hurt and use cues come from MetersHud, which follows the body the meters show.
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
@@ -34,6 +34,7 @@ const FISHERMAN_MOTOR: StringName = &"pesquero_motor"
 ## la-balsa-suena: a party carried past its island comes ashore to the same tune, lower and tired.
 const OVERSHOT_PITCH: float = 0.8
 const OVERSHOT_DB: float = -3.0
+const PICKUP: StringName = &"pickup"
 ## The patrol boats' motor loop, which the cutter shares.
 const PATROL_MOTOR: StringName = &"patrol_motor"
 
@@ -63,6 +64,10 @@ var _bag := InventoryGain.new()
 var _gained: bool = false
 var _spent: Dictionary[StringName, StringName] = {}
 var _thrown_until_s: float = -INF
+# que-no-canse: how many pick-ups came before the last one in its run, when that was, and what the run is tuned to.
+var _climbed: int = 0
+var _picked_s: float = -INF
+var _tuned: float = 1.0
 var _serials := ChangeWatch.new()
 # el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel.
 var _hails := ChangeWatch.new()
@@ -197,7 +202,21 @@ func _step_pickup() -> void:
 	if _now_s <= _thrown_until_s:
 		_thrown_until_s = -INF
 	else:
-		_out().play_sfx(&"pickup")
+		_climb()
+		_out().play_sfx_at(PICKUP, bank.pickup_db(_climbed), 0.0, _tuned * bank.pickup_pitch(_climbed))
+
+
+# Where on the scale the pick-up of now stands. One that comes sooner than the bank lets the sound repeat is not
+# heard, so it takes no step.
+func _climb() -> void:
+	var sound: SoundData = bank.entry(PICKUP)
+	var since_s: float = _now_s - _picked_s
+	if sound != null and since_s < sound.min_interval_s:
+		return
+	_climbed = _climbed + 1 if since_s <= bank.pickup_run_s else 0
+	if _climbed == 0:
+		_tuned = 1.0 + _rng.randf_range(-bank.pickup_spread, bank.pickup_spread)
+	_picked_s = _now_s
 
 
 func _on_tossed(_from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:

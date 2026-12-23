@@ -12,6 +12,13 @@ as AudioBuses' compressor does. The report has the loudness of the run and of ea
 each loop is heard, and for every one-shot how far its clearest band of hearing stands over everything else in its
 loudest moment: under about 3 dB nobody hears it. mix.py says how loud a sound is alone; this says whether it is heard.
 
+Last it says what tires (que-no-canse): how many times a minute each one-shot was heard, how sharp it is, and the ten
+with the most of the two and of loudness together. Sharpness is Zwicker's (DIN 45692), in acum: where along the bands of
+hearing a sound's weight lies. A narrow band at 1 kHz is 1, by definition, and white noise about 3. It is worked out here
+from the energy in each band alone, without what one band hides of the next, so it is good for comparing two of our
+sounds and not for quoting. The list is an order to look at things in. It is not a measure of what people dislike: no ear
+was asked, and it does not know that an alarm is meant to be sharp.
+
 A tool for whoever changes sounds, not for CI: it needs numpy, scipy and ffmpeg, and two minutes for a run of 35.
 """
 from __future__ import annotations
@@ -43,6 +50,8 @@ BANDS_HZ = [100, 200, 300, 400, 510, 630, 770, 920, 1080, 1270, 1480, 1720, 2000
             6400, 7700, 9500, 12000, 15500]
 LOOK = 1024
 LOST_DB = 3.0
+SHARP_LOOK = 2048
+TIRING = 10
 
 
 def read_bank() -> dict[str, dict]:
@@ -103,6 +112,31 @@ def loudness(heard: np.ndarray) -> float:
     return 10 * math.log10(float((heard ** 2).sum(1).mean()) + 1e-12)
 
 
+def _barks(frequencies: np.ndarray) -> np.ndarray:
+    """Where a frequency lies along the 24 bands of hearing (Zwicker and Terhardt)."""
+    return 13 * np.arctan(0.00076 * frequencies) + 3.5 * np.arctan((frequencies / 7500) ** 2)
+
+
+_BARK_OF = np.clip(_barks(np.fft.rfftfreq(SHARP_LOOK, 1 / RATE)).astype(int), 0, 23)
+_BARKS = np.arange(24) + 0.5
+# DIN 45692: from 15.8 Bark (about 3 kHz) up, each band weighs more than the one under it.
+_SHARP_WEIGHT = np.where(_BARKS < 15.8, 1.0, 0.15 * np.exp(0.42 * (_BARKS - 15.8)) + 0.85)
+
+
+def sharpness(wave: np.ndarray) -> float:
+    """How sharp a mono sound is, in acum (see the top of this file). How loud it is played makes no difference."""
+    power = np.zeros(SHARP_LOOK // 2 + 1)
+    for at in range(0, max(1, len(wave) - SHARP_LOOK), SHARP_LOOK // 2):
+        piece = wave[at:at + SHARP_LOOK]
+        power += np.abs(np.fft.rfft(np.pad(piece, (0, SHARP_LOOK - len(piece))) * np.hanning(SHARP_LOOK))) ** 2
+    energy = np.bincount(_BARK_OF, power, 24)
+    if energy.max() <= 0:
+        return 0.0
+    # A band's loudness grows with about the fourth root of its energy; 50 dB under the strongest it counts for nothing.
+    loud = np.where(energy < energy.max() * 1e-5, 0.0, (energy / energy.max()) ** 0.23)
+    return 0.11 * float((loud * _SHARP_WEIGHT * _BARKS).sum() / loud.sum())
+
+
 def by_band(sound: np.ndarray) -> np.ndarray:
     power = (np.abs(np.fft.rfft(sound * _WINDOW, axis=0)) ** 2).sum(1)
     return np.array([power[band].sum() for band in _BANDS]) + 1e-9
@@ -158,6 +192,7 @@ class Mix:
         self.buses: list[list[float]] = []
         self.over: dict[str, list[tuple[float, float]]] = collections.defaultdict(list)  # clearest band, own loudness
         self.on: dict[str, list[tuple[float, float]]] = collections.defaultdict(list)  # seconds, mean gain
+        self.sharp: dict[str, list[float]] = collections.defaultdict(list)  # each time it was played, as it was played
 
     def play(self, start: float, stop: float, out) -> None:
         size, carry = CHUNK_S * RATE, np.zeros((len(BUSES), TAIL, 2), np.float32)
@@ -185,6 +220,7 @@ class Mix:
         if abs(pitch - 1) > 1e-3:
             places = np.arange(0, len(wave) - 1, pitch)
             wave = np.stack([np.interp(places, np.arange(len(wave)), wave[:, side]) for side in (0, 1)], 1).astype(np.float32)
+        self.sharp[event["id"]].append(sharpness(wave[:TAIL].mean(1)))
         wave = wave[:TAIL] * 10 ** ((sound["db"] + event["db"]) / 20) * sides(event["pan"])
         bed[sound["bus"], at:at + len(wave)] += wave
         return event["id"], at, wave
@@ -259,10 +295,19 @@ class Mix:
             alone = loudness(as_heard(samples(self.bank[sound_id]["files"][0])[:20 * RATE]))
             gain_db = 10 * math.log10(sum(span[1] for span in spans) / max(on_s, 1e-6) + 1e-12)
             lines.append(f"  {on_s:6.0f} {alone + gain_db:6.1f}  {sound_id}")
-        lines.append(f"one-shots: clearest band over the rest (dB), own loudness, times, how often lost (under {LOST_DB:.0f} dB)")
-        rows = [(np.median([c for c, _ in v]), np.median([o for _, o in v]), len(v), np.mean([c < LOST_DB for c, _ in v]), k)
-                for k, v in self.over.items()]
-        lines += [f"  {c:6.1f} {o:6.1f} {n:5d} {lost:5.0%}  {sound_id}" for c, o, n, lost, sound_id in sorted(rows)]
+        lines.append(f"one-shots: clearest band over the rest (dB), own loudness, times, how often lost (under {LOST_DB:.0f} dB), "
+                     "times a minute, sharpness (acum)")
+        minutes = len(seconds) / 60
+        rows = [(np.median([c for c, _ in v]), np.median([o for _, o in v]), len(v), np.mean([c < LOST_DB for c, _ in v]),
+                 len(self.sharp[k]) / minutes, np.median(self.sharp[k]), k) for k, v in self.over.items()]
+        lines += [f"  {c:6.1f} {o:6.1f} {n:5d} {lost:5.0%} {often:6.2f} {sharp:5.2f}  {sound_id}"
+                  for c, o, n, lost, often, sharp, sound_id in sorted(rows)]
+        # Ten dB more is twice as loud to an ear.
+        weighed = sorted(((often * 2 ** (own / 10) * sharp, often, own, sharp, k) for _, own, _, _, often, sharp, k in rows),
+                         reverse=True)[:TIRING]
+        lines.append(f"what tires most: times a minute x loudness x sharpness, the first being 100 ({TIRING} of {len(rows)})")
+        lines += [f"  {100 * weight / weighed[0][0]:6.0f} {often:6.2f} {own:6.1f} {sharp:5.2f}  {k}"
+                  for weight, often, own, sharp, k in weighed]
         return "\n".join(lines)
 
 

@@ -37,10 +37,9 @@
       "id": "pickup",
       "folder": "sfx",
       "length_s": 0.18,
-      "about": "Something into the bag: a quick two-note square blip up a fourth.",
+      "about": "que-no-canse: something into the bag: a quick two-note square blip up a fourth, its edge taken off, for it is played up to an octave higher (SoundBank, Pick-up).",
       "parts": [
-        {"wave": "square", "duty": 0.25, "freq": 987.77, "steps": [[0.055, 1318.51]], "volume": 0.6,
-         "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.7, "release": 0.09}}
+        {"wave": "square", "duty": 0.25, "freq": 987.77, "steps": [[0.055, 1318.51]], "lowpass": 1500, "volume": 0.6, "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.7, "release": 0.09}}
       ]
     },
     {
@@ -248,10 +247,12 @@
       "folder": "sfx",
       "takes": 4,
       "length_s": 0.2,
-      "about": "work-wobble, a tick of harvesting: two quick rustles of leaf and a soft snap.",
+      "peak": 0.75,
+      "about": "work-wobble, que-no-canse: a tick of harvesting: two quick rustles of a broad leaf and the stalk's soft snap.",
       "parts": [
-        {"wave": "noise", "freq": 16000, "seed": 195, "highpass": 2400, "lowpass": 6000, "length": 0.07, "volume": 0.6, "env": {"attack": 0.01, "decay": 0.02, "sustain": 0.3, "release": 0.03}, "repeat": {"count": 2, "every_s": 0.08, "decay": 0.7}},
-        {"wave": "triangle", "freq": 900, "to": 500, "start": 0.02, "length": 0.03, "volume": 0.25, "env": {"attack": 0.0, "decay": 0.01, "sustain": 0.2, "release": 0.015}}
+        {"wave": "noise", "freq": 9000, "seed": 195, "start": 0, "length": 0.07, "highpass": 900, "lowpass": 3200, "volume": 0.8, "env": {"attack": 0.01, "decay": 0.02, "sustain": 0.35, "release": 0.03}, "to": 6500, "swell": {"min_s": 0.01, "max_s": 0.03, "floor": 0.35, "rise": 0.4, "seed": 196}, "repeat": {"count": 2, "every_s": 0.08, "decay": 0.7}},
+        {"wave": "triangle", "freq": 760, "to": 430, "start": 0.02, "length": 0.045, "volume": 0.4, "env": {"attack": 0.0008, "decay": 0.014, "sustain": 0.25, "release": 0.022}},
+        {"wave": "noise", "freq": 14000, "seed": 197, "start": 0.02, "length": 0.01, "highpass": 1200, "lowpass": 5000, "volume": 0.35, "env": {"attack": 0.0005, "decay": 0.004, "sustain": 0.3, "release": 0.005}}
       ]
     },
     {
@@ -538,10 +539,12 @@
       "folder": "sfx",
       "takes": 2,
       "length_s": 0.36,
-      "about": "la-bulla, los-recuerdos: a page turned: a papery flick.",
+      "peak": 0.8,
+      "about": "la-bulla, los-recuerdos, que-no-canse: a page turned: thick paper lifts, bends over and lies down with a pat.",
       "parts": [
-        {"wave": "noise", "freq": 22050, "seed": 381, "highpass": 2200, "lowpass": 7500, "length": 0.26, "volume": 0.7, "env": {"attack": 0.06, "decay": 0.05, "sustain": 0.5, "release": 0.12}},
-        {"wave": "noise", "freq": 22050, "seed": 382, "highpass": 1500, "lowpass": 5000, "start": 0.24, "length": 0.05, "volume": 0.5, "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.3, "release": 0.02}}
+        {"wave": "noise", "freq": 7500, "seed": 381, "start": 0, "length": 0.25, "highpass": 900, "lowpass": 3700, "volume": 0.75, "env": {"attack": 0.06, "decay": 0.05, "sustain": 0.5, "release": 0.11}, "to": 13000, "swell": {"min_s": 0.012, "max_s": 0.045, "floor": 0.4, "rise": 0.35, "seed": 383}},
+        {"wave": "noise", "freq": 9000, "seed": 382, "start": 0.235, "length": 0.06, "highpass": 420, "lowpass": 2600, "volume": 0.6, "env": {"attack": 0.001, "decay": 0.018, "sustain": 0.3, "release": 0.035}},
+        {"wave": "triangle", "freq": 330, "to": 250, "start": 0.235, "length": 0.08, "volume": 0.28, "env": {"attack": 0.001, "decay": 0.022, "sustain": 0.3, "release": 0.045}}
       ]
     },
     {
@@ -1059,11 +1062,13 @@
       "folder": "sfx",
       "takes": 4,
       "length_s": 0.2,
-      "about": "los-pasos: one step through grass and dry leaves, a soft pat and three crackles of litter.",
+      "peak": 0.8,
+      "about": "los-pasos, que-no-canse: one step through grass and dry leaves: a soft pat, the stems closing behind the foot and two crackles of litter. Heard hundreds of times a run, so it stays dark and small.",
       "parts": [
-        {"wave": "noise", "freq": 18000, "seed": 321, "highpass": 1500, "lowpass": 6000, "length": 0.13, "volume": 0.42, "env": {"attack": 0.018, "decay": 0.04, "sustain": 0.35, "release": 0.06}},
-        {"wave": "noise", "freq": 5200, "seed": 322, "highpass": 2400, "lowpass": 7000, "start": 0.02, "length": 0.02, "volume": 0.5, "env": {"attack": 0.001, "decay": 0.006, "sustain": 0.2, "release": 0.01}, "repeat": {"count": 3, "every_s": 0.037, "decay": 0.65}},
-        {"wave": "brown", "seed": 323, "lowpass": 700, "length": 0.09, "volume": 0.6, "env": {"attack": 0.003, "decay": 0.03, "sustain": 0.2, "release": 0.05}}
+        {"wave": "noise", "freq": 9000, "seed": 321, "start": 0, "length": 0.14, "highpass": 650, "lowpass": 3000, "volume": 0.6, "env": {"attack": 0.02, "decay": 0.045, "sustain": 0.4, "release": 0.065}, "to": 6500, "swell": {"min_s": 0.012, "max_s": 0.04, "floor": 0.4, "rise": 0.4, "seed": 324}},
+        {"wave": "noise", "freq": 5200, "seed": 322, "start": 0.03, "length": 0.018, "highpass": 1300, "lowpass": 3900, "volume": 0.4, "env": {"attack": 0.0015, "decay": 0.006, "sustain": 0.2, "release": 0.009}, "repeat": {"count": 2, "every_s": 0.052, "decay": 0.6}},
+        {"wave": "brown", "seed": 323, "lowpass": 900, "highpass": 160, "length": 0.09, "volume": 1.25, "env": {"attack": 0.003, "decay": 0.03, "sustain": 0.25, "release": 0.05}},
+        {"wave": "triangle", "freq": 300, "to": 215, "start": 0, "length": 0.07, "volume": 0.15, "env": {"attack": 0.002, "decay": 0.02, "sustain": 0.3, "release": 0.04}}
       ]
     },
     {
@@ -1084,9 +1089,9 @@
       "folder": "sfx",
       "takes": 4,
       "length_s": 0.24,
-      "about": "los-pasos: one step on the reef flat, a slap in a finger of water and one drop falling back.",
+      "about": "los-pasos, que-no-canse: one step on the reef flat, a slap in a finger of water and one drop falling back.",
       "parts": [
-        {"wave": "noise", "freq": 15000, "seed": 341, "highpass": 700, "lowpass": 4800, "length": 0.16, "volume": 0.62, "env": {"attack": 0.004, "decay": 0.045, "sustain": 0.25, "release": 0.09}},
+        {"wave": "noise", "freq": 11500, "seed": 341, "highpass": 600, "lowpass": 3500, "length": 0.16, "volume": 0.62, "env": {"attack": 0.004, "decay": 0.045, "sustain": 0.25, "release": 0.09}},
         {"wave": "brown", "seed": 342, "lowpass": 900, "length": 0.08, "volume": 0.5, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.2, "release": 0.04}},
         {"wave": "sine", "freq": 720, "to": 1180, "start": 0.13, "length": 0.035, "volume": 0.16, "env": {"attack": 0.003, "decay": 0.01, "sustain": 0.4, "release": 0.015}}
       ]
@@ -4722,10 +4727,10 @@
       "folder": "sfx",
       "takes": 3,
       "length_s": 0.3,
-      "about": "a-su-tiempo: at the bench: a file goes out and comes back.",
+      "about": "a-su-tiempo, que-no-canse: at the bench: a file goes out and comes back.",
       "parts": [
-        {"wave": "noise", "freq": 9000, "seed": 4931, "highpass": 1100, "lowpass": 4200, "length": 0.13, "volume": 1.0, "env": {"attack": 0.03, "decay": 0.02, "sustain": 0.8, "release": 0.03}, "to": 14000, "tremolo": {"rate": 95, "depth": 0.6}},
-        {"wave": "noise", "freq": 12000, "seed": 4932, "highpass": 1000, "lowpass": 3600, "start": 0.16, "length": 0.12, "volume": 0.6, "env": {"attack": 0.03, "decay": 0.02, "sustain": 0.8, "release": 0.03}, "to": 8000, "tremolo": {"rate": 85, "depth": 0.6}}
+        {"wave": "noise", "freq": 9000, "seed": 4931, "highpass": 950, "lowpass": 3000, "length": 0.13, "volume": 1.0, "env": {"attack": 0.03, "decay": 0.02, "sustain": 0.8, "release": 0.03}, "to": 11500, "tremolo": {"rate": 95, "depth": 0.6}},
+        {"wave": "noise", "freq": 10500, "seed": 4932, "highpass": 850, "lowpass": 2700, "start": 0.16, "length": 0.12, "volume": 0.6, "env": {"attack": 0.03, "decay": 0.02, "sustain": 0.8, "release": 0.03}, "to": 8000, "tremolo": {"rate": 85, "depth": 0.6}}
       ]
     },
     {
