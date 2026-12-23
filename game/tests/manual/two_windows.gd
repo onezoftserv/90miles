@@ -27,7 +27,8 @@ extends Node
 ##                                client's runs on between the host's words and its night comes and goes)
 ##   creatures                    frees every creature
 ##   island <id>                  takes the party there at once, as its next stop
-##   mate <id>                    that companion joins, a step from the host's player
+##   mate <id> [thirst] [hunger]  that companion joins, a step from the host's player (with an empty flask,
+##                                when told how thirsty and hungry)
 ##   mates                        prints how each companion is
 ## On either side:
 ##   raft                         a whole raft on the beach (ask both sides: it is not sent)
@@ -239,7 +240,12 @@ func _run(words: PackedStringArray) -> bool:
 		"mate":
 			var beside: Vector2 = session.body(CoopSession.HOST_ID).global_position + Vector2(24.0, 0.0)
 			CompanionKeeper.of(session)._join(StringName(words[1]), beside)
-			return CompanionKeeper.of(session).has_joined(StringName(words[1]))
+			var mate: CompanionKeeper.Member = CompanionKeeper.of(session).members.get(StringName(words[1]))
+			if mate == null or words.size() < 4:
+				return mate != null
+			mate.state.thirst = words[2].to_float()
+			mate.state.hunger = words[3].to_float()
+			mate.flask = 0.0
 		"mates":
 			for member: CompanionKeeper.Member in CompanionKeeper.of(session).members.values():
 				var state: CompanionState = member.state
