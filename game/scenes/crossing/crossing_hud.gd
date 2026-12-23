@@ -602,6 +602,9 @@ func _refresh() -> void:
 	_seen_s = crossing.elapsed_s
 	_hold_opening(crossing, locale, passed_s)
 	var said: String = current_line(locale)
+	# por-que-se-puso-triste: how an encounter ended waits while the row is another's.
+	for encounter: CrossingEncounter in crossing.encounters:
+		encounter.wait_turn(crossing, said, locale, passed_s)
 	var job_line: String = jobs.line(locale)
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)

@@ -1,0 +1,2 @@
+- [x] 1.1 Direct sun asks the sky; a test with 1 player, offline, on the island's own sky (squall, fog, trade wind, calm).
+- [ ] 1.2 Bot runs before and after on the same seeds.
