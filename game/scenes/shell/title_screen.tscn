@@ -42,9 +42,9 @@ mouse_filter = 2
 [node name="Raft" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 373.0
+offset_left = 413.0
 offset_top = 236.0
-offset_right = 549.0
+offset_right = 589.0
 offset_bottom = 344.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_raft")
