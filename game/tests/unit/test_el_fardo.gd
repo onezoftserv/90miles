@@ -69,7 +69,7 @@ func test_the_numbers_and_words_live_in_data() -> void:
 	assert_true(item.uses.is_empty(), "it is never opened")
 	assert_not_null(item.sprite, "it has its icon")
 	for pair: PackedStringArray in [tuning.sight_line, tuning.taken_line]:
-		assert_eq(pair.size(), 2, "Spanish then English")
+		assert_eq(pair.size() % 2, 0, "Spanish then English, in each of its ways")
 	# Its words never say what is inside.
 	var words: String = " ".join([item.name_es, item.name_en, item.description_es, item.description_en, piece.description_es, piece.description_en, " ".join(tuning.sight_line), " ".join(tuning.taken_line)]).to_lower()
 	for named: String in ["droga", "drug", "coca", "cocaine", "marihuana", "marijuana", "yerba", "weed", "polvo", "powder", "kilo"]:

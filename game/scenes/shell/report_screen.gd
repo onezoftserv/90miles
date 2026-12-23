@@ -58,6 +58,8 @@ func give() -> void:
 
 ## "Guardar en un archivo". False, saying so, when the disk refuses.
 func keep() -> bool:
+	# guardar-sin-tirones: a save still on its way is whole before the report takes it.
+	RunSave.settle(_run_path)
 	var path: String = FaultReport.save(text.text, _run_path, files)
 	if path.is_empty():
 		_say(NOT_SAVED, ERROR_STYLE)

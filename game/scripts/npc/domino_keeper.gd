@@ -27,6 +27,8 @@ signal scored(in_place: int, out_of_place: int)
 const NODE_NAME: StringName = &"Candados"
 const BOX_NAME: StringName = &"DominoBox"
 const CLUE_NAME: StringName = &"DominoClue"
+## a-la-vista: the clue is scratched on a plank that lies on the ground (StructureArtData.sign_looks).
+const CLUE_LOOK: StringName = &"tabla"
 const NOISE_SOURCE: StringName = &"domino_lock"
 const OPENED_LINE: StringName = &"domino_opened"
 const FORCED_LINE: StringName = &"domino_forced"
@@ -181,6 +183,7 @@ func _show_placed() -> void:
 	note.position = spot["clue"]
 	note.line_es = spot["es"]
 	note.line_en = spot["en"]
+	note.look = CLUE_LOOK
 	session().add_child(note)
 	placed.emit(index)
 

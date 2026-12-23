@@ -54,6 +54,9 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 @export var fisherman_opening: PackedStringArray = PackedStringArray()
 ## His pages from his beat (es, en, ...), in turn, together lasting `fisherman_line_s`.
 @export var fisherman_pages: PackedStringArray = PackedStringArray()
+## lo-que-trae-el-mar: other ways of all his pages, as many of them (add at the end: each player's game
+## remembers by its place which it has shown).
+@export var fisherman_more: Array[PackedStringArray] = []
 @export var fisherman_line_s: float = 8.0
 ## el-bote-del-68: seconds his boat is seen and heard coming before his beat, and leaving once he
 ## has let go (`fisherman_let_go_s`).
@@ -120,13 +123,14 @@ func tow_s() -> float:
 
 
 ## el-canal-68: his page showing `since_s` after his beat, in `locale`, or "" before it, once
-## `fisherman_line_s` has passed, or with no pages.
-func fisherman_line(since_s: float, locale: String = Habla.locale) -> String:
+## `fisherman_line_s` has passed, or with no pages; of way number `way` (0: `fisherman_pages`).
+func fisherman_line(since_s: float, locale: String = Habla.locale, way: int = 0) -> String:
 	var count: int = fisherman_pages.size() / 2
 	if count <= 0 or since_s < 0.0 or since_s >= fisherman_line_s:
 		return ""
 	var page: int = clampi(floori(since_s / (fisherman_line_s / float(count))), 0, count - 1)
-	return CrossingText.pick(fisherman_pages.slice(page * 2, page * 2 + 2), locale)
+	var pages: PackedStringArray = fisherman_more[way - 1] if way > 0 and way <= fisherman_more.size() else fisherman_pages
+	return CrossingText.pick(pages.slice(page * 2, page * 2 + 2), locale)
 
 
 ## el-bote-del-68: seconds after his beat he lets go of the vessel: when the last of his pages, which

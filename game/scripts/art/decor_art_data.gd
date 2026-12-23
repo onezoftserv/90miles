@@ -6,6 +6,10 @@ extends Resource
 
 const STANDARD_PATH: String = "res://assets/art/structures/decor_art.tres"
 
+## a-la-vista: how far (tiles, Chebyshev) from the thing that carries its words a sign is laid (ParajeDresser).
+const WORDS_WITHIN_TILES: int = 2
+const NOWHERE: Vector2i = Vector2i(-1, -1)
+
 @export var looks: Array[DecorLook] = []
 
 
@@ -25,3 +29,23 @@ func look_for(decor_id: StringName, terrain: int) -> DecorLook:
 		if look.terrain < 0 and any == null:
 			any = look
 	return any
+
+
+## a-la-vista (art-pass "Words written on a thing"): the cell of the thing that carries the words of `entry`, one
+## of `built`'s signs: the nearest whose picture says so. NOWHERE for a sign with a look of its own, a POI's, or one
+## with no such thing beside it. The island is not asked how its signs are drawn: what a run is dealt is rolled
+## from the island's text, and a drawing may not move it.
+func words_on(built: IslandLayout, entry: Dictionary) -> Vector2i:
+	var data := entry["sign"] as IslandSignData
+	var from: Vector2i = entry["cell"]
+	var found: Vector2i = NOWHERE
+	if not data.look.is_empty() or not data.poi_id.is_empty():
+		return found
+	for thing: Dictionary in built.decor:
+		var cell: Vector2i = thing["cell"]
+		if maxi(absi(cell.x - from.x), absi(cell.y - from.y)) > WORDS_WITHIN_TILES:
+			continue
+		var look: DecorLook = look_for(thing["decor_id"], built.terrain.terrain_at(cell))
+		if look != null and look.carries_words and (found == NOWHERE or cell.distance_squared_to(from) < found.distance_squared_to(from)):
+			found = cell
+	return found
