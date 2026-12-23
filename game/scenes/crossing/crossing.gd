@@ -1735,8 +1735,10 @@ func _enter_rider(peer: int, index: int) -> void:
 	_apply_flags()
 
 
-# A rider's body swims on this sea, with its camera kept to it.
+# A rider's body swims on this sea, with its camera kept to it. What it was saying was of the beach.
 func _bind_body(body: PlayerBody) -> void:
+	if body.terrain != sea:
+		CoopSession.fall_silent(body)
 	body.terrain = sea
 	body.swim_energy_factor = 0.0
 	body.hold_inside(Rect2i(sea_rect()))

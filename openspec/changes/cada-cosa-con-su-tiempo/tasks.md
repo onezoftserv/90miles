@@ -1,0 +1,3 @@
+- [x] 1.1 `WorldSky.clear_from_above`, asked by the plane and by the drone.
+- [x] 1.2 The patrol boat stops only while the sun gets through.
+- [x] 1.3 Tests, 1 player offline: in fog the boat goes by and stops when it clears; the drone waits through fog, squall and hurricane.

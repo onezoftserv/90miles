@@ -13,7 +13,7 @@ extends Node
 ##   (a joiner during a pass reads nothing) and, when it has flown off with no wave seen, that it went
 ##   north; a player at sea or gone by a route reads neither. Its view draws it and plays its buzz.
 ## - Host: the moment waits while nobody is on the island, so a party that put to sea first never
-##   sees it.
+##   sees it, and while the weather would not let it fly or see (`sees_through_the_sky`).
 ## - Host: a wave held to its end by a player out in the open within sight of the point under the drone
 ##   is seen: the run flag (`DroneTuning.flag`, one of the Strait's fisherman flags), the pass answered
 ##   (nothing more is offered), every client told; every peer's drone blinks green and dips.
@@ -164,14 +164,21 @@ func step(delta: float) -> void:
 	if flight == null:
 		if is_host():
 			come_in_s -= delta
-			# Its moment waits while nobody is on the island (the party put to sea before it came).
-			if come_in_s <= 0.0 and _anyone_on_the_island():
+			# Its moment waits while nobody is on the island (the party put to sea before it came), and for
+			# the weather.
+			if come_in_s <= 0.0 and _anyone_on_the_island() and sees_through_the_sky():
 				start_pass()
 		return
 	flown_s += delta
 	_keep_waves()
 	if flight.over(flown_s):
 		_end()
+
+
+## cada-cosa-con-su-tiempo: whether the weather over the island lets it fly and see, as the plane asks.
+func sees_through_the_sky() -> bool:
+	var sky: WorldSky = _session.sky if _session != null and _session.sky != null else WeatherManager.sky
+	return sky == null or sky.clear_from_above()
 
 
 ## Host: the pass starts now, over the player its dice pick among those out on the island (the island's

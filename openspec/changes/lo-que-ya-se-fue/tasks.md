@@ -1,0 +1,2 @@
+- [x] 1.1 A way off whose carrier has left is not found, named, shown or listed.
+- [x] 1.2 Tests: 1 player offline, the family's boat lost before and after it was found.
