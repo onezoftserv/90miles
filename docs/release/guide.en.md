@@ -49,7 +49,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 
 **Once you're playing.**
 
-- The raft takes whoever is on their feet right beside it when somebody sets off. If somebody is on the ground, get them up first. Anyone farther away stays, and has to find their own way off.
+- The raft takes whoever is on their feet near the end it sets off from. Gather there: the other end can already be too far. If somebody is on the ground, get them up first. Anyone left behind has to find their own way off.
 - Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife. That's on land. At sea nobody can give water: whoever goes down has to hold on until you land. On their own, they hold on for the seconds the sea's help and Grit give them (both under "Recuerdos"), and on a first run that's zero: the run ends right there.
 - Friends can come in halfway through a run: the host opens the menu with Esc and presses "Invite." Anybody in the host's house uses the first invitation, so keep it.
 - If somebody's connection drops, their body waits 90 seconds, or 30 if the others have already crossed: they should press "Rejoin" fast. After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: rejoin as soon as you can, and what is yours is kept the same way. If it keeps happening, let somebody with a steadier connection host.
