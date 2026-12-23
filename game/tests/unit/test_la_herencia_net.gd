@@ -60,6 +60,15 @@ func test_the_host_applies_what_the_clients_profile_carries() -> void:
 	assert_true(await shells.wait(func() -> bool: return papo_here.inventory.count_id(&"foto_familia") == 1), "and sees the photo in its bag")
 	assert_eq(GameState.experiencia_level, 2, "the run plays at the host's level")
 	assert_eq(papo.session.world_state.get(Experiencia.STATE_KEY), 2, "and the client heard it")
+	# la-medalla-avisa: the client's medal stands it up on the host, and only that client is told.
+	host.hud.notice.clear()
+	papo.hud.notice.clear()
+	papo_on_host.meters.harm(500.0, DeathCause.OTHER)
+	assert_eq(papo_on_host.meters.health, 30.0)
+	assert_true(await shells.wait(func() -> bool: return papo_here.meters.free_revive_spent), "the client hears its medal is spent")
+	var saved: String = HudText.load_default().line(&"medal_raised", "es")
+	assert_eq(papo.hud.notice.shown_text(), saved, "on its own screen")
+	assert_ne(host.hud.notice.shown_text(), saved, "and not on the host's")
 
 
 func _write(perfil_path: String) -> void:

@@ -63,8 +63,9 @@ func _process(delta: float) -> void:
 ## Plays the one-shot `id` at its bank level plus `db_offset`. An empty id does nothing; an id the
 ## bank does not list, or a loop's id, does nothing and warns once. Requests inside the id's repeat
 ## interval play once. `take` names one of the sound's takes (0 its own file), for a voice's syllable
-## (Habladera); left out, it is any but the one just heard.
-func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1) -> void:
+## (Habladera); left out, it is any but the one just heard. `guard` counts the repeat interval under another
+## name (los-pasos-ajenos: a friend's step never takes the place of one's own).
+func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1, guard: StringName = &"") -> void:
 	if id == &"":
 		return
 	var sound: SoundData = bank.entry(id) if bank != null else null
@@ -72,9 +73,10 @@ func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1) -> void:
 		_warn_once(id, "is not a one-shot in the sound bank")
 		return
 	var now: float = clock.call()
-	if _last_played_s.has(id) and now - _last_played_s[id] < sound.min_interval_s:
+	var key: StringName = id if guard.is_empty() else guard
+	if _last_played_s.has(key) and now - _last_played_s[key] < sound.min_interval_s:
 		return
-	_last_played_s[id] = now
+	_last_played_s[key] = now
 	var voice: AudioStreamPlayer = _take_voice()
 	voice.stream = _next_take(sound) if take < 0 else _take_of(sound, take)
 	voice.bus = AudioBuses.name_of(sound.bus)
@@ -112,10 +114,10 @@ func _take_of(sound: SoundData, number: int) -> AudioStream:
 ## centre, 1 right) and at `pitch` times its own pitch (its bank spread still applies). A sound off
 ## centre plays on its bus's side bus, whose one panner is turned here, so two sounds of a bus placed at
 ## once share the later side.
-func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0, take: int = -1) -> void:
+func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0, take: int = -1, guard: StringName = &"") -> void:
 	var before: AudioStreamPlayer = _last_voice
 	_last_voice = null
-	play_sfx(id, db_offset, take)
+	play_sfx(id, db_offset, take, guard)
 	var voice: AudioStreamPlayer = _last_voice
 	if voice == null:
 		_last_voice = before

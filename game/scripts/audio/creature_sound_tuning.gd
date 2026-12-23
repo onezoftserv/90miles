@@ -28,6 +28,11 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var swing_id: StringName = &"swing"
 ## Every death puff (DeathPuff).
 @export var death_puff_id: StringName = &"creature_death"
+## los-rincones: what a player took down coming apart, and the same while one of these weathers blows: the
+## hurricane took it.
+@export var take_apart_id: StringName = &"take_apart"
+@export var washed_off_id: StringName = &"washed_off"
+@export var storm_ids: Array[StringName] = [&"huracan"]
 ## A creature that vanished this close to a puff, this many seconds before or after it, is the one
 ## that died there: its data's death sound plays too.
 @export var death_match_px: float = 24.0

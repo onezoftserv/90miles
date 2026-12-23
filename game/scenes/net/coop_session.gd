@@ -131,6 +131,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const SPEECH_BUBBLE_SCENE: PackedScene = preload("res://scenes/ui/speech_bubble.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
 const BUBBLE_NAME: StringName = &"SpeechBubble"
+## los-rincones: the name an animal dies under when nobody counts its death: a puff with no name at all is a thing's.
+const UNCOUNTED_KILL: StringName = &"-"
 ## The entity spawner's payload kinds (creatures-ai's creatures, inventory-hud's sites and
 ## structures); a payload with no kind is a creature.
 const KIND_CREATURE: String = "creature"
@@ -297,6 +299,9 @@ var run_flags_sent: int = 0
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
 var carried_looks: Dictionary[int, int] = {}
+## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
+## This peer's view only: never sent, never read by the simulation.
+var watched: PlayerBody = null
 
 var _bodies: Dictionary[int, PlayerBody] = {}
 ## Host: the island asks already answered ("peer|island|index"); request_island answers each once.
@@ -1865,8 +1870,9 @@ func _is_own(node: Node) -> bool:
 
 
 ## Host: `peer` uses an item from their own slot on `target_peer`'s player (0: themself), who
-## must be within reach. Downed means immobile: only a solo last stand may act, and only to
-## stand themself up (`UsePlan.actor_reason`, the check the HUD runs too).
+## must be within reach. Downed means immobile: only a last stand, or (en-el-suelo) a downed player with
+## nobody left standing to help, may act, and only to stand themself up (`UsePlan.actor_reason`, the check
+## the HUD runs too).
 func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 	var player := _acting_body(peer, true)
 	if player == null:
@@ -1876,7 +1882,7 @@ func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 		target = body(target_peer)
 		if target == null:
 			return false
-	if UsePlan.actor_reason(player, has_left(peer), slot, use_index, target) != ItemUser.Reason.OK:
+	if UsePlan.actor_reason(player, has_left(peer), slot, use_index, target, UsePlan.may_stand_self(player, self)) != ItemUser.Reason.OK:
 		return false
 	var was_downed: bool = target != null and target.meters.downed
 	var used: bool = ItemUser.use(player, slot, use_index, target)
@@ -1942,13 +1948,13 @@ func _sender() -> int:
 
 
 # `peer`'s body if it may act now: alive and on their feet (a downed player or one in a last
-# stand lies still, unless `allow_last_stand`), and not a captive (guardacostas-capture: a captive
+# stand lies still, unless `allow_last_stand` and nobody is left to help them), and not a captive (guardacostas-capture: a captive
 # keeps only quick chat, which does not ask here); the host is trusted, a client is rate limited.
 func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 	var player := body(peer)
-	if player == null or player.meters.dead or player.meters.downed or player.captive or has_left(peer):
+	if player == null or player.meters.dead or player.captive or has_left(peer):
 		return null
-	if player.meters.last_stand and not allow_last_stand:
+	if (player.meters.downed or player.meters.last_stand) and not (allow_last_stand and UsePlan.may_stand_self(player, self)):
 		return null
 	if peer != HOST_ID:
 		var limits: PeerLimits = _limits.get(peer)
@@ -1961,12 +1967,15 @@ func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 ## it to every client and removes it there when it is taken. Returns null on a client.
 ## tuning-pass-1: `hold_s` above 0 is the pick-up's harvest hold (CraftingTuning.harvest_hold).
 ## loot-fling: a finite `from` has every peer draw it flying from there to `at`. el-casco-por-dentro:
-## what would come to rest in a bulkhead lies beside it instead (Bulkheads.clear_of).
+## what would come to rest in a bulkhead lies beside it instead (Bulkheads.clear_of); al-pie-de-la-flecha:
+## and what would on the arrow post's cell, beside the post.
 func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0, from: Vector2 = Vector2.INF) -> WorldItem:
 	if not multiplayer.is_server():
 		return null
 	_pickup_serial += 1
-	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": Bulkheads.clear_of(terrain, at)}
+	var rest: Vector2 = Bulkheads.clear_of(terrain, at)
+	var rumbos := RumboKeeper.of(self)
+	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": rumbos.clear_of_post(rest) if rumbos != null else rest}
 	if hold_s > 0.0:
 		data["hold_s"] = hold_s
 	if from.is_finite():
@@ -2145,7 +2154,7 @@ func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float
 
 ## Host (la-pelea): a creature of `id` died at `at` (global pixels); every peer draws the puff, and
 ## each client counts the kill in its own run record, so its album keeps the run's kills as the
-## host's does (coop-full-run).
+## host's does (coop-full-run). With no `id` it is a thing that came apart (los-rincones).
 func show_kill(at: Vector2, id: StringName = &"") -> void:
 	if multiplayer.is_server():
 		draw_kill.rpc(at, String(id))
@@ -2156,6 +2165,8 @@ func draw_kill(at: Vector2, id: String = "") -> void:
 	if not at.is_finite():
 		return
 	var puff := DeathPuff.new()
+	# los-rincones: with no creature's name it is a thing that came apart, and sounds like one.
+	puff.of_thing = id.is_empty()
 	add_child(puff)
 	puff.global_position = at
 	# The host counted it where it died. A client counts only a kind it knows.
@@ -2881,7 +2892,8 @@ func _on_free_revive_used(raised: PlayerBody) -> void:
 func receive_free_revive() -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
-		own.meters.free_revive_used.emit()
+		# la-medalla-avisa: their card says from now on that it is spent.
+		own.meters.hear_free_revive()
 
 
 @rpc("authority", "call_remote", "reliable")

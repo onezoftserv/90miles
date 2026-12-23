@@ -19,6 +19,10 @@ signal moment_started(peer_id: int, dead: bool)
 
 ## The chevron over a downed teammate: this far over the head, 7 px wide.
 const CUE_RISE_PX: float = 12.0
+## The chevron with its outline: this far either side of its tip, this tall over it, and its bob under it.
+const CHEVRON_HALF_PX: float = 4.0
+const CHEVRON_TALL_PX: float = 9.0
+const CHEVRON_BOB_PX: float = 1.0
 ## The drops start this far right of the raft chip.
 const LEAK_GAP_PX: float = 3.0
 
@@ -154,6 +158,7 @@ func leak_start() -> Vector2:
 
 ## Where the chevron over each downed teammate in view points now (its tip, in HUD pixels), by
 ## peer id order. Empty alone, under a screen and for teammates out of view (their pointer says it).
+## la-mano-al-que-cayo: over what is written there (a speech bubble, the interact prompt), never on it.
 func cue_points() -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	if solo or not is_instance_valid(hud) or not is_instance_valid(session) or hud.screen_shown:
@@ -172,8 +177,23 @@ func cue_points() -> Array[Vector2]:
 		var head_y: float = look.head_y() if look != null else 0.0
 		var point: Vector2 = hud.world_to_hud(body.get_global_transform_with_canvas() * Vector2(0.0, head_y - CUE_RISE_PX))
 		if SiteArrow.VIEW.has_point(point):
-			points.append(point.round() + Vector2(0.0, bob))
+			points.append(_over_written(point.round()) + Vector2(0.0, bob))
 	return points
+
+
+# `tip` moved up over the plates the chevron would be drawn on; where it was when there is no room over them.
+func _over_written(tip: Vector2) -> Vector2:
+	var plates: Array[Rect2] = hud.floats.written() if is_instance_valid(hud.floats) else [] as Array[Rect2]
+	var at: Vector2 = tip
+	# Over one of them the next may be in the way.
+	for _pass: int in plates.size():
+		var mark := Rect2(at - Vector2(CHEVRON_HALF_PX, CHEVRON_TALL_PX), Vector2(CHEVRON_HALF_PX * 2.0 + 1.0, CHEVRON_TALL_PX + CHEVRON_BOB_PX))
+		var covered: Array[Rect2] = plates.filter(func(plate: Rect2) -> bool: return plate.intersects(mark))
+		if covered.is_empty():
+			break
+		for plate: Rect2 in covered:
+			at.y = minf(at.y, floorf(plate.position.y) - CHEVRON_BOB_PX - 1.0)
+	return at if at.y - CHEVRON_TALL_PX >= SiteArrow.VIEW.position.y else tip
 
 
 func _start_moment(peer_id: int, dead: bool) -> void:
