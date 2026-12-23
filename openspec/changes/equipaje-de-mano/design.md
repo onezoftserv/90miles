@@ -39,7 +39,7 @@ One player, seeds 1 to 20 (1 to 10 for eight slots), the careful bot unless said
 | 6 slots | 13 of 20 | 16 of 20 |
 | 6 slots, and what is worn gives a pocket | 10 of 20 | 16 of 20 |
 | 6 slots, the middling bot | 7 of 20 | 7 of 20 |
-| The same with the pocket, the middling bot | EQMID of 20 | 7 of 20 |
+| The same with the pocket, the middling bot | 6 of 20 | 7 of 20 |
 
 The pocket cannot make it harder than six alone, and as many coconuts were drunk (17.2 a run against 17.1); what differs is a capture, two sharks and the time spent dressing, which in twenty runs may be chance. It is harder for a careful player and not hopeless, so grade 2. For the Duet chat (the merge does not wait): six slots, one pocket each, eight more at most.
 
