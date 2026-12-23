@@ -120,6 +120,12 @@ def network(process: int, said: str) -> list[str]:
     return [f"{row[0]} {row[1]}" + (f" to {row[2]}" if row[0] == "TCP" else "") for row in rows if len(row) > 3 and row[0] in ("TCP", "UDP") and row[-1] == str(process)]
 
 
+def trip_of(log: str) -> str:
+    """The seed of the last run alone that the game's log tells of: which run it is. Empty when it tells of none."""
+    told_of = re.findall(r"run: solo, seed (-?\d+)", log)
+    return told_of[-1] if told_of else ""
+
+
 def quoted(path: Path) -> str:
     return "'" + str(path).replace("'", "''") + "'"
 
@@ -349,10 +355,10 @@ class Game:
             time.sleep(0.3)
         return False
 
-    def until(self, words: str, limit_s: float = 60) -> bool:
+    def until(self, words: str, limit_s: float = 60, times: int = 1) -> bool:
         end = time.monotonic() + limit_s
         while time.monotonic() < end:
-            if words in self.log():
+            if self.log().count(words) >= times:
                 return True
             time.sleep(0.3)
         return False
@@ -432,6 +438,12 @@ def seen_from_outside(program: Path, desk: Desk) -> None:
     time.sleep(5)
     desk.picture("the-folder")
     shell("(New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() }")
+    for text in ("LEAME.txt", "GUIDE.txt"):
+        subprocess.Popen(["notepad.exe", str(program.with_name(text))])
+        time.sleep(5)
+        desk.picture(f"reading-{text.removesuffix('.txt')}")
+        # Windows 11's own hands the text over to another process, so it is closed by name.
+        native("taskkill", "/f", "/im", "notepad.exe")
 
 
 def virus(program: Path) -> None:
@@ -536,9 +548,11 @@ def first_evening(game: Game) -> None:
     time.sleep(1)
     Tell.ask(game.close(), f"{game.left_by} closes it in the middle of a run")
     Tell.ask("[90] closed" in game.log(), "and it says goodbye in its log")
+    trip = trip_of(game.log())
     if not Tell.ask(game.start(), "it opens the day after"):
         return None
     opens_as_it_was(game, "the-day-after")
+    goes_on(game, trip)
     desk.front(game.window)
     desk.press("f11")
     time.sleep(1.5)
@@ -550,6 +564,27 @@ def first_evening(game: Game) -> None:
         time.sleep(1)
         game.close()
     return None
+
+
+def goes_on(game: Game, trip: str) -> None:
+    """The run of the evening before, gone on with from the title and then left with the menu's own button."""
+    desk = game.desk
+    desk.front(game.window)
+    desk.press(*WAY["go on"])
+    if not Tell.ask(game.until("screen RUN") and game.until("run: solo, seed"), '"Continue the run" opens it'):
+        desk.picture("no-run-to-go-on-with")
+        return
+    Tell.ask(trip != "" and trip_of(game.log()) == trip, f"and it is the same run ({trip or 'the first one told of none'})")
+    time.sleep(3)
+    desk.picture("the-run-goes-on")
+    for key in WAY["leave for later"]:
+        desk.press(key)
+        time.sleep(0.5)
+        if key == "tab":
+            desk.picture("save-and-quit")
+    Tell.ask(game.until("screen TITLE", times=2), '"Save and quit" goes back to the title')
+    time.sleep(2)
+    desk.picture("saved-for-later")
 
 
 def opens_as_it_was(game: Game, name: str) -> None:

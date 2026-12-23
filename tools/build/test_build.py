@@ -220,6 +220,12 @@ class Zips(unittest.TestCase):
         self.assertEqual(stranger.network(4312, ports), ["TCP 10.0.0.4:5000 to 140.82.112.3:443", "UDP 0.0.0.0:7777"])
         self.assertEqual(stranger.network(77, ports), [])
 
+    def test_the_rehearsal_knows_which_run_the_log_tells_of(self):
+        first = "[90] screen RUN\n[90] run: solo, seed 1500680607, island 1 sandbar_1, day 1 08:00\n"
+        self.assertEqual(stranger.trip_of(first + "[90] run: solo, seed -42, island 1 sandbar_1, day 1 08:00\n"), "-42")
+        self.assertEqual(stranger.trip_of(first), "1500680607")
+        self.assertEqual(stranger.trip_of("[90] screen TITLE, language es\n"), "")
+
     def test_every_font_that_ships_brings_its_licence(self):
         found = build.font_licences(ROOT / "game")
         fonts = (ROOT / "game/assets/art/credits.tres").read_text(encoding="utf-8")

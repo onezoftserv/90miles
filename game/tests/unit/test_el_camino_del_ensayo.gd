@@ -6,12 +6,13 @@ extends GutTest
 ## the host and the friend are looked at each on their own, up to the press that would connect them.
 
 const SHELL: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-const CODES: Dictionary[String, Key] = {"tab": KEY_TAB, "enter": KEY_ENTER, "up": KEY_UP, "down": KEY_DOWN}
+const CODES: Dictionary[String, Key] = {"tab": KEY_TAB, "enter": KEY_ENTER, "up": KEY_UP, "down": KEY_DOWN, "esc": KEY_ESCAPE}
 const LONGEST_S: float = 40.0
 
 var _path: String
 var _way: Dictionary = {}
 var _shell: GameShell
+var _seed: int = 2
 
 
 func before_all() -> void:
@@ -48,7 +49,10 @@ func _open() -> void:
 	_shell = SHELL.instantiate() as GameShell
 	_shell.settings_path = _path
 	_shell.port = 0
-	_shell.seed_source = func() -> int: return 3
+	# Another one each time, so that a run gone on with is not taken for a new one.
+	_shell.seed_source = func() -> int:
+		_seed += 1
+		return _seed
 	add_child(_shell)
 	await wait_process_frames(2)
 
@@ -92,11 +96,21 @@ func test_a_first_evening_alone_and_hosting_the_day_after() -> void:
 	if _shell.flow != GameShell.Flow.RUN:
 		return
 	assert_true(await wait_until(func() -> bool: return RunSaveKeeper.of(_shell.session)._arrival.has("island"), LONGEST_S))
-	_shell._leave_for_later()
+	var trip: int = _shell.travel.run_seed()
+	await _go("leave for later")
+	assert_eq(_shell.flow, GameShell.Flow.TITLE, "saved for another day")
 	_close()
 
 	await _open()
 	assert_eq(_focused(), (_shell.screen as TitleScreen).go_on, "the day after it offers to go on")
+	await _go("go on")
+	assert_eq(_shell.flow, GameShell.Flow.RUN, "and goes on")
+	if _shell.flow != GameShell.Flow.RUN:
+		return
+	assert_eq(_shell.travel.run_seed(), trip, "with that same run")
+	assert_true(await wait_until(func() -> bool: return RunSaveKeeper.of(_shell.session)._arrival.has("island"), LONGEST_S))
+	await _go("leave for later")
+	assert_eq(_focused(), (_shell.screen as TitleScreen).go_on, "saved again, back on the title")
 	await _go("host")
 	assert_eq(_shell.flow, GameShell.Flow.LOBBY, "it hosts")
 	var lobby := _shell.screen as LobbyScreen
