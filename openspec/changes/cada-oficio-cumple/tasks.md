@@ -4,6 +4,7 @@
 - [x] 1.2 An Ex-militar's steps stir animals less; a lock he forces is heard half as far.
 - [x] 1.3 The maracas lift everyone within 5 tiles, and their card says how a song comes out.
 - [x] 1.4 `RepairWork`: a boat's, a well's and a generator's repairs at the pace of the raft's mend.
+- [x] 1.5 The Músico builds at 0.9 (it was 0.8), and the run bot fills his Sabor and plays (`test_la_musica_del_bot.gd`).
 
 ## 2. The tools and the keepsakes
 

@@ -61,8 +61,8 @@ calm_only = true
 [sub_resource type="Resource" id="Apunte_hutia"]
 script = ExtResource("2_row")
 creature_id = &"hutia"
-text_es = "La jutía come tranquila y se queda tiesa cuando oye algo. El que camina suave, come jutía."
-text_en = "The hutía feeds in peace and freezes when it hears something. Whoever walks softly eats hutía."
+text_es = "La jutía come tranquila, pero al que viene corriendo lo ve de lejos. El que camina suave, come jutía."
+text_en = "The hutía feeds in peace, but it sees a runner coming from far off. Whoever walks softly eats hutía."
 aware_states = Array[StringName]([&"FLEE", &"COWER"])
 
 [sub_resource type="Resource" id="Apunte_stray_dog"]

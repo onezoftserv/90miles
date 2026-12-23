@@ -5,6 +5,7 @@ A review of what the game tells the player against what the code does (2026-12-2
 ## What Changes
 
 - **The trades.** A Mecánico anywhere in the party starts the motor of the raft that is not yours. Every repair hold goes at the pace the same player mends the raft (their oficio, its manía, Construcción, a song). An Ex-militar's steps stir animals half as much and a lock he forces is heard half as far. The maracas lift everyone near, as the botija does.
+- **The Músico.** He builds at 0.9 of the base speed instead of 0.8: alone he fell far behind the other oficios (see `design.md`). The run bot plays his maracas now; until this change it never did.
 - **The tools.** The pliers in hand halve the raft's mend too. Of two tools that light a fire, the one in hand lights it, else the quickest carried, and that one spends the use. *Foto de la familia* slows the Ánimo a manía takes.
 - **The words of the tools.** The compass and the charts say that they hold the course together; what wants a knife says a knife; the sunglasses promise the glare and no shade.
 - **The recipes and the food.** Agua de sereno is made at any hour, and Salar la pesca takes fish, lobster or crab with no salt and no sun: the recipe, the page and Ramón say so. Raw hutía and iguana spoil as raw fish does, and the tip on roasting is true of everything that roasts.

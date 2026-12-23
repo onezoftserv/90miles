@@ -9,9 +9,9 @@ The three songs SHALL be data rows named after styles (son at 30, guaguancó at 
 - **THEN** the son plays, his Sabor is 6, and 5 s later his Ánimo is above where the maracas left it
 
 #### Scenario: The guaguancó speeds the work
-- **GIVEN** a Músico (who works at 0.8) with Sabor 60 and a recipe of 100 s
+- **GIVEN** a Músico (who works at 0.9) with Sabor 60 and a recipe of 100 s
 - **WHEN** he plays, and then works the recipe
-- **THEN** it takes him 100 s instead of 125 s while the guaguancó lasts, and 125 s again once it ends
+- **THEN** it takes him 88.9 s instead of 111.1 s while the guaguancó lasts, and 111.1 s again once it ends
 
 #### Scenario: One song at a time
 - **GIVEN** a Músico whose son is playing, with Sabor 100
