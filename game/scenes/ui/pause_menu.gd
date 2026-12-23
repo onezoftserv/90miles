@@ -42,7 +42,7 @@ const ABANDON_ACTION: String = "Abandonar"
 const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.SOLO: "Este viaje se pierde.",
 	Role.HOST: "La partida se cierra y el viaje se pierde para todos.",
-	Role.CLIENT: "Los demás siguen. Tu cuerpo te espera hasta 90 s; luego lo tuyo queda en el viaje hasta que vuelvas. Si paran todos, que guarde quien hospeda.",
+	Role.CLIENT: "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s; luego lo tuyo queda en el viaje hasta que vuelvas. Si paran todos, que guarde quien hospeda.",
 }
 ## irse-tambien-cuenta: the same once the run is worth counting (LibretaKeeper.counts_now). A guest reads TAKE_LINE
 ## before theirs.
@@ -53,7 +53,7 @@ const COUNTED_LINES: Dictionary[Role, String] = {
 const TAKE_LINE: String = "Te llevas lo que ganaste."
 ## irse-tambien-cuenta: a guest who is caught or down, whose things do not wait for them (PartySaveKeeper); the last
 ## one playing, without whom there is no run; and the last one, already down, who has not 90 s left.
-const ABANDON_LINE_HELD: String = "Los demás siguen. Tu cuerpo te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, vuelves sin tus cosas."
+const ABANDON_LINE_HELD: String = "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, vuelves sin tus cosas."
 const ABANDON_LINE_LAST: String = "No queda nadie más en pie. Tu cuerpo te espera 90 s; si no vuelves, el viaje se acaba."
 const ABANDON_LINE_END: String = "No queda nadie más en pie. Si te vas ahora, el viaje se acaba."
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
@@ -68,7 +68,7 @@ const GO_TEXT: String = "Salir de la partida"
 const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
 const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
 ## seguir-juntos: the same for the host of a co-op run.
-const LEAVE_LINE_HOST: String = "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
+const LEAVE_LINE_HOST: String = "El viaje se guarda aquí con lo de cada uno y la partida se cierra para todos. Al abrirlo otra vez, se empieza en la orilla de esta isla, sin lo que se hizo ni se encontró en ella."
 ## el-que-se-va-primero: how much of the evening leaving now takes back, before either line.
 const HERE_NEW: String = "Acabas de llegar a esta isla: es el mejor momento."
 const HERE_NEW_HOST: String = "Acaban de llegar a esta isla: es el mejor momento."

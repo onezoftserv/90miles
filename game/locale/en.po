@@ -409,14 +409,20 @@ msgstr "The run could not be saved. Is there room on the disk?"
 msgid "El viaje se acaba aquí. Te llevas lo que ganaste."
 msgstr "The run ends here. You keep what you won."
 
-msgid "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
-msgstr "The run is saved here with what each player has, and the others leave. When you open it again, you all start on this island's shore, without what you did or found on it."
+msgid "El viaje se guarda aquí con lo de cada uno y la partida se cierra para todos. Al abrirlo otra vez, se empieza en la orilla de esta isla, sin lo que se hizo ni se encontró en ella."
+msgstr "The run is saved here with what each player has, and the game closes for everyone. Opening it again starts on this island's shore, without what was done or found on it."
 
 msgid "El viaje se para hasta que cuelgue. ¿Tú le colgarías a tu mamá?"
 msgstr "The run stops until they hang up. Would you hang up on your mom?"
 
 msgid "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 msgstr "The run goes on without you. If you change your mind, join again."
+
+msgid "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, vuelves sin tus cosas."
+msgstr "The run goes on without you. Your body waits up to 90 s. If by then it is still on the ground or with the guard, you come back without your things."
+
+msgid "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s; luego lo tuyo queda en el viaje hasta que vuelvas. Si paran todos, que guarde quien hospeda."
+msgstr "The run goes on without you. Your body waits up to 90 s; then what is yours stays with the run until you're back. If you all stop, let the host save."
 
 msgid "Elegir objeto"
 msgstr "Pick item"
@@ -753,12 +759,6 @@ msgstr "What you carry from one run to the next: what you learned, your points a
 
 msgid "Lo visto"
 msgstr "What you've seen"
-
-msgid "Los demás siguen. Tu cuerpo te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, vuelves sin tus cosas."
-msgstr "The others play on. Your body waits up to 90 s. If by then it is still on the ground or with the guard, you come back without your things."
-
-msgid "Los demás siguen. Tu cuerpo te espera hasta 90 s; luego lo tuyo queda en el viaje hasta que vuelvas. Si paran todos, que guarde quien hospeda."
-msgstr "The others play on. Your body waits up to 90 s; then what is yours stays with the run until you're back. If you all stop, let the host save."
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
