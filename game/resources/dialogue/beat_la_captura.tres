@@ -477,7 +477,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_singular"
 speaker_id = &"rodriguez"
 text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y da gracias que no es pa' Mariel."
-text_en = "I'm sorry, really. The numbers are the numbers. Back you go, to the cay you came from. And be thankful it's not Mariel."
+text_en = "I'm sorry, really. The numbers are the numbers. One cay back you go. And be thankful it's not Mariel."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 
@@ -491,7 +491,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_plural"
 speaker_id = &"rodriguez"
 text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y den gracias que no es pa' Mariel."
-text_en = "I'm sorry, really. The numbers are the numbers. Back you go, to the cay you came from. And be thankful it's not Mariel."
+text_en = "I'm sorry, really. The numbers are the numbers. One cay back you go. And be thankful it's not Mariel."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 
@@ -799,7 +799,7 @@ script = ExtResource("6_ofart")
 id = &"captura_chalupa_no_singular"
 speaker_id = &"rodriguez"
 text_es = "Muy bonito to' lo que dices, pero la chalupa no me la devuelve nadie. Pa'trás, pa'l cayo de antes."
-text_en = "That's all very nice, but nobody's giving me back that dinghy. Back you go, to the cay you came from."
+text_en = "That's all very nice, but nobody's giving me back that dinghy. One cay back you go."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -808,7 +808,7 @@ script = ExtResource("6_ofart")
 id = &"captura_chalupa_no_plural"
 speaker_id = &"rodriguez"
 text_es = "Muy bonito to' lo que dicen, pero la chalupa no me la devuelve nadie. Pa'trás, pa'l cayo de antes."
-text_en = "That's all very nice, but nobody's giving me back that dinghy. Back you go, to the cay you came from."
+text_en = "That's all very nice, but nobody's giving me back that dinghy. One cay back you go."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 
@@ -825,7 +825,7 @@ script = ExtResource("6_ofart")
 id = &"captura_suelta_no_singular"
 speaker_id = &"rodriguez"
 text_es = "Un favor es como el pollo de la libreta: toca uno, y ya te lo di. Pa'trás, pa'l cayo de antes."
-text_en = "A favor is like chicken on the ration book: one each, and you had yours. Back you go, to the cay you came from."
+text_en = "A favor is like chicken on the ration book: one each, and you had yours. One cay back you go."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -834,7 +834,7 @@ script = ExtResource("6_ofart")
 id = &"captura_suelta_no_plural"
 speaker_id = &"rodriguez"
 text_es = "Un favor es como el pollo de la libreta: toca uno, y ya se los di. Pa'trás, pa'l cayo de antes."
-text_en = "A favor is like chicken on the ration book: one per family, and you had yours. Back you go, to the cay you came from."
+text_en = "A favor is like chicken on the ration book: one per family, and you had yours. One cay back you go."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 
@@ -1464,7 +1464,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_singular_b"
 speaker_id = &"rodriguez"
 text_es = "Mira, si te suelto a ti tengo que soltar a to' el mundo, ¿y entonces quién me firma la gasolina? Pa'trás, pa'l cayo de antes. Y come algo, que 'tás en el hueso."
-text_en = "Look, if I let you go I have to let everybody go, and then who signs for my fuel? Back you go, to the cay you came from. And eat something, you're skin and bones."
+text_en = "Look, if I let you go I have to let everybody go, and then who signs for my fuel? One cay back you go. And eat something, you're skin and bones."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 
@@ -1473,7 +1473,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_plural_b"
 speaker_id = &"rodriguez"
 text_es = "Miren, si los suelto a ustedes tengo que soltar a to' el mundo, ¿y entonces quién me firma la gasolina? Pa'trás, pa'l cayo de antes. Y coman algo, que 'tán en el hueso."
-text_en = "Look, if I let you go I have to let everybody go, and then who signs for my fuel? Back you all go, to the cay you came from. And eat something, you're all skin and bones."
+text_en = "Look, if I let you go I have to let everybody go, and then who signs for my fuel? One cay back you all go. And eat something, you're all skin and bones."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 
@@ -1497,7 +1497,7 @@ script = ExtResource("6_ofart")
 id = &"captura_suelta_no_singular_b"
 speaker_id = &"rodriguez"
 text_es = "El favor de este año ya te lo di. Pa' otro hay lista de espera, y voy yo primero. Pa'trás, pa'l cayo de antes."
-text_en = "You've had this year's favor. There's a waiting list for another one, and I'm first on it. Back you go, to the cay you came from."
+text_en = "You've had this year's favor. There's a waiting list for another one, and I'm first on it. One cay back you go."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -1506,7 +1506,7 @@ script = ExtResource("6_ofart")
 id = &"captura_suelta_no_plural_b"
 speaker_id = &"rodriguez"
 text_es = "El favor de este año ya se los di. Pa' otro hay lista de espera, y voy yo primero. Pa'trás, pa'l cayo de antes."
-text_en = "You've all had this year's favor. There's a waiting list for another one, and I'm first on it. Back you go, to the cay you came from."
+text_en = "You've all had this year's favor. There's a waiting list for another one, and I'm first on it. One cay back you go."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 
@@ -1529,7 +1529,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_singular_d"
 speaker_id = &"rodriguez"
 text_es = "Te tengo que virar. A mí tampoco me gusta, pero me pagan por esto. Bueno, pagar es un decir. Pa'l cayo de antes."
-text_en = "I have to turn you back. I don't like it either, but they pay me for it. Well, \"pay\" is a strong word. Back to the cay you came from."
+text_en = "I have to turn you back. I don't like it either, but they pay me for it. Well, \"pay\" is a strong word. One cay back you go."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 
@@ -1538,7 +1538,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_plural_d"
 speaker_id = &"rodriguez"
 text_es = "Los tengo que virar. A mí tampoco me gusta, pero me pagan por esto. Bueno, pagar es un decir. Pa'l cayo de antes."
-text_en = "I have to turn you all back. I don't like it either, but they pay me for it. Well, \"pay\" is a strong word. Back to the cay you came from."
+text_en = "I have to turn you all back. I don't like it either, but they pay me for it. Well, \"pay\" is a strong word. One cay back you all go."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 
