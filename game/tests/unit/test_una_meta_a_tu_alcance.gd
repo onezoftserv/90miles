@@ -88,7 +88,7 @@ func test_solo_the_title_keeps_the_last_runs_line() -> void:
 	(shell.screen as TitleScreen).solo_requested.emit()
 	shell.session.body(1).meters._die(&"thirst")
 	await wait_until(func() -> bool: return shell.flow == GameShell.Flow.SUMMARY, 5.0)
-	var closest: String = (shell.screen as SummaryScreen).summary.closest
+	var closest: String = (shell.screen as SummaryScreen).summary.closest_full
 	assert_ne(closest, "")
 	shell.back_to_title()
 	assert_eq((shell.screen as TitleScreen).goal.text, closest)

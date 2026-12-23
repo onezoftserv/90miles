@@ -22,8 +22,11 @@ const RECIPE_KEPT: String = "Eso no se olvida ni con ron."
 const SIGHTS: String = "Primera vez en: %s."
 ## lo-que-te-falta: the count's own words change by thirds of the way, so the same line is not read run after run.
 const SIGHTS_KEPT: String = "Van %d de %d. Y todavía queda mar por ver."
-const SIGHTS_MANY: String = "Van %d de %d. Ya sabes más que el mapa de la escuela."
-const SIGHTS_MOST: String = "Van %d de %d. Los que faltan se 'tán escondiendo de ti."
+## a-las-claras: a third of the cays takes several runs, so both have a line for each number that follows another.
+const SIGHTS_MANY: Array[String] = ["Van %d de %d. Ya sabes más que el mapa de la escuela.", "Van %d de %d. Hay quien da clases de geografía con menos.",
+	"Van %d de %d. A este paso te ponen de guía de turismo."]
+const SIGHTS_MOST: Array[String] = ["Van %d de %d. Los que faltan se 'tán escondiendo de ti.", "Van %d de %d. Los que faltan ya se enteraron de que vienes.",
+	"Van %d de %d. Ya las gaviotas te preguntan el camino."]
 const SIGHTS_ALL: String = "Ya no te queda cayo por pisar."
 ## lo-visto: the first time off a cay some other way than the raft.
 const WAYS: String = "Otra manera de salir: %s."
@@ -133,7 +136,7 @@ static func recipes(ids: PackedStringArray) -> RunPrize:
 ## The cays `seen_now` for the first time, in one prize, with how many there are `of` all (LoVisto.count, this
 ## run's counted); null for none.
 static func sights(seen_now: Array[Sight], of: Vector2i) -> RunPrize:
-	return _first_times(Kind.SIGHTS, &"sights", seen_now, of, [SIGHTS_KEPT, SIGHTS_MANY, SIGHTS_MOST, SIGHTS_ALL])
+	return _first_times(Kind.SIGHTS, &"sights", seen_now, of, [SIGHTS_KEPT, SIGHTS_MANY[of.x % SIGHTS_MANY.size()], SIGHTS_MOST[of.x % SIGHTS_MOST.size()], SIGHTS_ALL])
 
 
 ## lo-visto: the ways off used for the first time, the same.

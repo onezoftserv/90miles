@@ -19,6 +19,8 @@ const CUT_CAUSE: String = "se cayó la conexión"
 const LEFT_CAUSE: String = "lo dejaste ahí"
 ## And one the host keeps for another day.
 const SAVED_CAUSE: String = "quedó pa' otro día"
+## se-acabo-pa-todos: and one its host gave up.
+const CALLED_OFF_CAUSE: String = "quien hospeda lo dejó ahí"
 
 var session: CoopSession = null
 var perfil: Perfil = null
@@ -304,7 +306,7 @@ func close_run(summary: RunSummary) -> void:
 	if cause.is_empty() and summary.stayed:
 		cause = STAYED_CAUSE
 	if cause.is_empty() and summary.cut:
-		cause = {RunSummary.CutBy.LINE: CUT_CAUSE, RunSummary.CutBy.SAVED: SAVED_CAUSE}.get(summary.cut_by, LEFT_CAUSE)
+		cause = {RunSummary.CutBy.LINE: CUT_CAUSE, RunSummary.CutBy.SAVED: SAVED_CAUSE, RunSummary.CutBy.CALLED_OFF: CALLED_OFF_CAUSE}.get(summary.cut_by, LEFT_CAUSE)
 	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, details)
 	summary.count_points(perfil)
 	perfil.save()
@@ -391,9 +393,11 @@ func log_details(summary: RunSummary) -> Dictionary:
 	if not summary.raft_name.is_empty():
 		details["raft"] = summary.raft_name
 	# irse-tambien-cuenta: a run given up is over, so no later end takes its place.
-	if summary.cut and summary.cut_by != RunSummary.CutBy.GIVING_UP:
+	if summary.goes_on():
 		details[Perfil.LOG_CUT] = true
 		details[Perfil.LOG_PAID] = summary.paid
+	elif summary.cut and summary.cut_by == RunSummary.CutBy.CALLED_OFF:
+		details[Perfil.LOG_CALLED_OFF] = true
 	return details
 
 
