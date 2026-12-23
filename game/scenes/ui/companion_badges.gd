@@ -56,6 +56,12 @@ func place(top_left: Vector2, width: float) -> void:
 	_layout()
 
 
+## con-ojos-frescos: the badges that one of `windows`, opened over them, would cut in two go whole while it is there.
+func hide_under(windows: Array[Rect2]) -> void:
+	for row: Control in _badges:
+		row.modulate.a = 0.0 if windows.any(func(window: Rect2) -> bool: return window.intersects(row.get_rect())) else 1.0
+
+
 ## The companions of this run now, in tree order, at most `max_badges`.
 func companions() -> Array[CompanionState]:
 	var found: Array[CompanionState] = []
@@ -99,6 +105,7 @@ func refresh() -> void:
 		# tania: with nothing to ask, a companion who reads the patrol's log says when it comes round.
 		if kind == CompanionNeed.Kind.NONE and block != null and block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
 			line = forecast_line(locale)
+		row.figure = NpcBody.portrait_of(npc) if npc != null else null
 		row.show_state(state, shown_name, kind, line)
 	visible = not screen_shown and not states.is_empty()
 	_layout()

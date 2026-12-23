@@ -14,6 +14,22 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_controls.png" id="k_menu_controls"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_credits.png" id="k_menu_credits"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_quit.png" id="k_menu_quit"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/window_thin.png" id="k_window_thin"]
+
+[sub_resource type="StyleBoxTexture" id="goal_plate"]
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 1.0
+texture = ExtResource("k_window_thin")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+expand_margin_bottom = 1.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(1, 1, 1, 0.94)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_raft"]
 atlas = ExtResource("3_raft")
@@ -82,6 +98,7 @@ visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPanelThin"
+theme_override_styles/panel = SubResource("goal_plate")
 
 [node name="Row" type="HBoxContainer" parent="GoalPlace/GoalPlate"]
 layout_mode = 2
@@ -98,7 +115,6 @@ stretch_mode = 2
 [node name="Goal" type="Label" parent="GoalPlace/GoalPlate/Row"]
 unique_name_in_owner = true
 layout_mode = 2
-horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Menu" type="VBoxContainer" parent="."]

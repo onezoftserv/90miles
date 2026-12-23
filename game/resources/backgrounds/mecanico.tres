@@ -1,6 +1,8 @@
 [gd_resource type="Resource" script_class="BackgroundData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/oficio_mecanico.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pliers.png" id="icon"]
 
 [resource]
 script = ExtResource("1_background")
@@ -8,6 +10,8 @@ description_es = "Mantuvo andando un almendrón del 52 con alambre, fe y piezas 
 description_en = "Kept a '52 almendrón running on wire, faith and parts from a Russian washing machine. If it has nuts, he fixes it; if it doesn't, he fixes it anyway."
 skill_summary_es = "Construcción: balsas más rápido, remienda en la mitad del tiempo"
 skill_summary_en = "Building: faster rafts, mends in half the time"
+portrait = ExtResource("portrait")
+icon = ExtResource("icon")
 skills = Array[int]([2])
 starting_items = Dictionary[StringName, int]({
 &"pliers": 1,

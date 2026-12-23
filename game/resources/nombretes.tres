@@ -159,8 +159,8 @@ deed = 15
 least = 3
 name_es = "Siete Vidas"
 name_en = "Nine Lives"
-why_es = "cayó %d veces. Gastó vidas más rápido que la cuota del mes."
-why_en = "went down %d times. Used up lives faster than a month's rations."
+why_es = "cayó %d veces. Ya le debe vidas al gato."
+why_en = "went down %d times. Now borrowing lives from the cat."
 
 [sub_resource type="Resource" id="nombrete_35"]
 script = ExtResource("2_row")
@@ -210,7 +210,7 @@ id = &"nick_buen_diente"
 deed = 17
 least = 6
 name_es = "Buen Diente"
-name_en = "Good Appetite"
+name_en = "Good Eater"
 why_es = "comió %d veces. Y todavía pregunta qué más hay."
 why_en = "ate %d times. And still asks what else there is."
 
@@ -272,7 +272,7 @@ least = 4
 name_es = "Por Si Acaso"
 name_en = "Just in Case"
 why_es = "hizo %d cosas. Lo que sobró no se bota, que algún día hace falta."
-why_en = "made %d things. The spare bits don't get thrown out. You never know."
+why_en = "made %d things. Saved every leftover scrap. You never know."
 
 [sub_resource type="Resource" id="nombrete_27"]
 script = ExtResource("2_row")
@@ -280,7 +280,7 @@ id = &"nick_plato_dia"
 deed = 13
 least = 3
 name_es = "Plato del Día"
-name_en = "Dish of the Day"
+name_en = "Daily Special"
 why_es = "recibió %d mordidas y picadas. Hubo quien repitió."
 why_en = "took %d bites and stings. Some came back for seconds."
 
@@ -322,7 +322,7 @@ least = 3
 name_es = "Pescado por Pescado"
 name_en = "Fish for Fish"
 why_es = "sacó %d veces algo del agua. En la bodega te dan pollo."
-why_en = "pulled something out of the water %d times. The bodega hands out chicken instead."
+why_en = "pulled something out of the water %d times. At the bodega, the fish is chicken."
 
 [sub_resource type="Resource" id="nombrete_32"]
 script = ExtResource("2_row")

@@ -140,7 +140,7 @@ script = ExtResource("3_line")
 id = &"dayana_chat_4"
 speaker_id = &"dayana"
 text_es = "Si te muerde algo, no lo chupes, que eso es de película. Pa'l veneno, noni; la herida me la dejas a mí."
-text_en = "If something bites you, don't suck it, that's from the movies. For venom, noni; the wound you leave to me."
+text_en = "If something bites you, don't go sucking on it, that's for the movies. For venom, noni; the wound you leave to me."
 emotion = 5
 
 [sub_resource type="Resource" id="State_chat"]
@@ -229,7 +229,7 @@ script = ExtResource("3_line")
 id = &"dayana_flask_full"
 speaker_id = &"dayana"
 text_es = "Ya tengo, mi amor. Tómatela tú, que te veo los labios partíos."
-text_en = "I've got enough, love. You drink it; I can see your lips are cracked."
+text_en = "I've got enough, mi amor. You drink it; I can see your lips are cracked."
 
 [sub_resource type="Resource" id="Line_dayana_flask_empty_1"]
 script = ExtResource("3_line")
@@ -256,8 +256,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_prompt_flask")])
 script = ExtResource("3_line")
 id = &"dayana_flask_full_2"
 speaker_id = &"dayana"
-text_es = "No le cabe una gota más, mi amor. Esa dosis es pa' ti, por orden de la enfermera."
-text_en = "It won't hold another drop, love. That dose is for you, nurse's orders."
+text_es = "No le cabe una gota más, mi amor. Esa dosis te toca a ti, y sin hacer muecas."
+text_en = "It won't hold another drop, mi amor. That dose is yours, and don't make a face."
 
 [sub_resource type="Resource" id="State_flask_full"]
 script = ExtResource("2_state")
@@ -288,7 +288,7 @@ script = ExtResource("3_line")
 id = &"dayana_fed_1"
 speaker_id = &"dayana"
 text_es = "Proteína. Con esto se cierra una herida, mi amor. Gracias."
-text_en = "Protein. That's what closes a wound, love. Thanks."
+text_en = "Protein. That's what closes a wound, mi amor. Thanks."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_dayana_fed_2"]
@@ -304,7 +304,7 @@ script = ExtResource("3_line")
 id = &"dayana_food_full"
 speaker_id = &"dayana"
 text_es = "Ya comí, mi amor. Guárdalo, que mañana hace falta y aquí no hay farmacia."
-text_en = "I've eaten, love. Keep it; tomorrow we'll need it and there's no pharmacy out here."
+text_en = "I've eaten, mi amor. Keep it; tomorrow we'll need it and there's no pharmacy out here."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_dayana_food_refused"]
@@ -431,7 +431,7 @@ script = ExtResource("3_line")
 id = &"dayana_greet_otra_vez_c_1"
 speaker_id = &"dayana"
 text_es = "¡Por fin llegó el relevo! Te entrego la guardia: una sola paciente, y soy yo."
-text_en = "Finally, the next shift! Here's the handover: just one patient, and it's me."
+text_en = "Finally, the next shift! Here's the handoff: just one patient, and it's me."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_dayana_greet_otra_vez_c_2"]
@@ -472,7 +472,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_murio"
 speaker_id = &"dayana"
 text_es = "Cuando falta uno no hay gasa que alcance. Pero hombro tengo, y ese no 'tá partío. Arrímate."
-text_en = "When one's missing, no gauze is enough. But I've got a shoulder, and it's not broken. Lean here."
+text_en = "When somebody's missing, no gauze in the world is enough. But I've got a shoulder, and it's not broken. Lean here."
 emotion = 7
 slot = &"murio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
@@ -577,7 +577,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_companero_quedo"
 speaker_id = &"dayana"
 text_es = "Se quedó uno allá, y yo no le di el alta. Eso se lo voy a pelear cuando aparezca."
-text_en = "One stayed back there, and I never signed a discharge. They'll hear about it when they turn up."
+text_en = "One of us stayed behind, and I never signed the discharge. They'll hear about it when they turn up."
 emotion = 7
 slot = &"companero_quedo"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_companero_quedo")])
@@ -592,7 +592,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_acta"
 speaker_id = &"dayana"
 text_es = "Enséñame las muñecas, a ver si te apretaron. Bien. La planilla no se infecta."
-text_en = "Show me your wrists, in case they squeezed too hard. Good. A form doesn't get infected."
+text_en = "Show me your wrists, in case they grabbed too hard. Good. A form doesn't get infected."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
@@ -685,7 +685,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_faro"
 speaker_id = &"dayana"
 text_es = "¿Esa escalera, con este tobillo? Te espero aquí abajo, con la moral en alto."
-text_en = "Those stairs, on this ankle? I'll wait down here, in high spirits."
+text_en = "Those stairs, on this ankle? I'll wait down here and supervise."
 emotion = 5
 slot = &"faro"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
@@ -714,8 +714,8 @@ chain_family = 7
 script = ExtResource("3_line")
 id = &"dayana_noticias_turbonada_b"
 speaker_id = &"dayana"
-text_es = "¡Ducha, por fin! En la beca era un cubito, y con cola. Saca los pomos también."
-text_en = "A shower, finally! At boarding school it was one little bucket, and a line. Get the bottles out too."
+text_es = "Hoy sí me lavo las manos como manda el libro: hasta el codo. Saca los pomos también."
+text_en = "Today I scrub in by the book: up to the elbows. Get the bottles out too."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
@@ -764,8 +764,8 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final
 script = ExtResource("3_line")
 id = &"dayana_noticias_manglar_b"
 speaker_id = &"dayana"
-text_es = "Aquí pica to': el mosquito, el mangle y la conciencia. Rascarse 'tá prohibido."
-text_en = "Everything in here makes you itch: the mosquitoes, the mangrove and your conscience. No scratching."
+text_es = "Aquí pica to': mosquito, jején y mangle. Prohibido rascarse. Yo me rasco a escondidas."
+text_en = "Everything in here itches: mosquitoes, sand flies, mangrove. No scratching. I do it in secret."
 emotion = 5
 slot = &"manglar"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
@@ -775,7 +775,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_faro_b"
 speaker_id = &"dayana"
 text_es = "Un faro apagao es como una farmacia abierta: 'tá ahí, pero no hay."
-text_en = "A dark lighthouse is like an open pharmacy: it's there, but it's out."
+text_en = "A dark lighthouse is like a Cuban pharmacy: it's right there, and it's out."
 emotion = 5
 slot = &"faro"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
@@ -805,8 +805,8 @@ negate = true
 script = ExtResource("3_line")
 id = &"dayana_noticias_naufragio_b"
 speaker_id = &"dayana"
-text_es = "Ese barco tiene enfermería, seguro. Y 'tá vacía, seguro también. Ya yo me sé esa película."
-text_en = "That ship's got a sick bay, for sure. And it's empty, also for sure. I've seen that movie."
+text_es = "Ese barco tiene enfermería, seguro, y seguro 'tá vacía. Me dio hasta nostalgia."
+text_en = "I bet that ship's got a sick bay, and I bet it's empty. I'm almost homesick."
 emotion = 5
 slot = &"naufragio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
@@ -815,8 +815,8 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("3_line")
 id = &"dayana_noticias_naufragio"
 speaker_id = &"dayana"
-text_es = "Hierro oxidao por to's laos. No te cortes, que del tétano aquí na' más hay el nombre."
-text_en = "Rusty iron everywhere. Don't cut yourself: for tetanus, all we've got is the name."
+text_es = "Hierro oxidao por to' los laos. No te cortes: la del tétano no ha llegao. A Holguín tampoco."
+text_en = "Rusty iron everywhere. Don't get cut: the tetanus shots haven't come in. Not in Holguín either."
 emotion = 5
 slot = &"naufragio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
@@ -825,8 +825,8 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("3_line")
 id = &"dayana_noticias_yates"
 speaker_id = &"dayana"
-text_es = "Seis yates y ni un botiquín a la vista. Ron sí hay, seguro. Es pa'l ánimo, que también se cura."
-text_en = "Six yachts and not a first aid kit in sight. There's rum, for sure. It's for morale: that needs treating too."
+text_es = "Seis yates y ni un botiquín a la vista. Ron sí hay, seguro. Bueno, eso desinfecta."
+text_en = "Six yachts and not a first aid kit in sight. There's rum, I bet. Well, it's a disinfectant."
 emotion = 5
 slot = &"naufragio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
@@ -891,7 +891,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_chalupa"
 speaker_id = &"dayana"
 text_es = "La guardia se quedó a pie. Que caminen, que es bueno pa' la circulación."
-text_en = "The guard's on foot now. Let them walk. It's good for the circulation."
+text_en = "The guards are on foot now. Let them walk. It's good for the circulation."
 emotion = 5
 slot = &"chalupa"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_chalupa")])
@@ -931,7 +931,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_robo"
 speaker_id = &"dayana"
 text_es = "A los otros también les suena la barriga, ¿sabes? Yo te curo igual, pero te curo seria."
-text_en = "The others get hungry too, you know. I'll still patch you up, but I won't smile while I do it."
+text_en = "The people you robbed get hungry too, you know. I'll still patch you up, but I won't smile while I do it."
 emotion = 3
 slot = &"robo"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_robo")])
@@ -1016,7 +1016,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_concurso"
 speaker_id = &"dayana"
 text_es = "Yo una vez gané un ventilador por radio. Vino sin motor. Lo fui a buscar igual."
-text_en = "I won a fan on the radio once. It came without a motor. I went and got it anyway."
+text_en = "I won an electric fan on the radio once. No motor in it. I went and picked it up anyway."
 emotion = 5
 slot = &"concurso"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_concurso")])
@@ -1061,7 +1061,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_nevera"
 speaker_id = &"dayana"
 text_es = "Una nevera con dos tiburones en la puerta. Ni la del director del hospital 'taba tan cuidá."
-text_en = "A cooler with two sharks at the door. Not even the hospital director's was that well guarded."
+text_en = "A cooler with two sharks at the door. Not even the hospital director's fridge was guarded like that."
 emotion = 5
 slot = &"nevera"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_nevera")])
@@ -1135,8 +1135,8 @@ ref_id = &"domino_hasta_que_amanezca"
 script = ExtResource("3_line")
 id = &"dayana_noticias_domino"
 speaker_id = &"dayana"
-text_es = "Una noche sin dormir, por dominó. Yo llevo doce años de guardias y nunca me he pegao."
-text_en = "A night without sleep, over dominoes. I've done twelve years of night shifts and never won a hand."
+text_es = "¿Una guardia con dominó? Esa la hago yo gratis. Bueno, gratis las hice to'as."
+text_en = "A night shift with dominoes? That one I'd do for free. Well, I did them all for free."
 emotion = 6
 slot = &"domino"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_domino")])
@@ -1166,7 +1166,7 @@ script = ExtResource("3_line")
 id = &"dayana_fed_3"
 speaker_id = &"dayana"
 text_es = "Come tú también, mi amor, que si te me desmayas el trabajo es mío."
-text_en = "You eat too, love. If you faint on me, the work's all mine."
+text_en = "You eat too, mi amor. If you faint on me, the work's all mine."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_dayana_fed_4"]
@@ -1204,7 +1204,7 @@ script = ExtResource("3_line")
 id = &"dayana_hungry_4"
 speaker_id = &"dayana"
 text_es = "Diagnóstico: hambre. Tratamiento: lo que tengas cocinao. Es urgente, mi amor."
-text_en = "Diagnosis: hunger. Treatment: whatever you've got cooked. It's urgent, love."
+text_en = "Diagnosis: hunger. Treatment: whatever you've got cooked. It's urgent, mi amor."
 emotion = 3
 
 [sub_resource type="Resource" id="State_hungry"]
@@ -1217,8 +1217,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_hungry_1"), SubRe
 script = ExtResource("3_line")
 id = &"dayana_flask_filled_3"
 speaker_id = &"dayana"
-text_es = "Agua en el pomo. Con menos que esto pasé yo guardias enteras."
-text_en = "Water in my flask. I've worked whole shifts on less than this."
+text_es = "Con agua en el pomo ya puedo regañarte sin que se me seque la boca."
+text_en = "With water in my flask I can scold you all day and never go dry."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_dayana_flask_filled_4"]
@@ -1226,7 +1226,7 @@ script = ExtResource("3_line")
 id = &"dayana_flask_filled_4"
 speaker_id = &"dayana"
 text_es = "Gracias, mi amor. Ahora toma tú, que los riñones no hacen cola."
-text_en = "Thanks, love. Now you drink: kidneys don't wait in line."
+text_en = "Thanks, mi amor. Now you drink: kidneys don't wait in line."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_dayana_flask_filled_5"]
@@ -1255,10 +1255,10 @@ emotion = 3
 script = ExtResource("3_line")
 id = &"dayana_flask_empty_4"
 speaker_id = &"dayana"
-text_es = "Pomo vacío. Te lo digo como enfermera y te lo digo como Dayana: agua, coño."
-text_en = "Empty flask. I'm telling you as a nurse and I'm telling you as Dayana: water, coño."
-text_es_soft = "Pomo vacío. Te lo digo como enfermera y te lo digo como Dayana: agua, caramba."
-text_en_soft = "Empty flask. I'm telling you as a nurse and I'm telling you as Dayana: water, caramba."
+text_es = "Pomo vacío. Lo viré, lo sacudí y hasta lo regañé. Agua, coño."
+text_en = "Empty flask. I tipped it, I shook it, I even scolded it. Water, coño."
+text_es_soft = "Pomo vacío. Lo viré, lo sacudí y hasta lo regañé. Agua, caramba."
+text_en_soft = "Empty flask. I tipped it, I shook it, I even scolded it. Water, caramba."
 emotion = 3
 
 [sub_resource type="Resource" id="State_flask_empty"]
@@ -1271,8 +1271,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_empty_1"), 
 script = ExtResource("3_line")
 id = &"dayana_food_full_2"
 speaker_id = &"dayana"
-text_es = "No me cabe, mi amor. Cómetelo tú, es orden médica. Bueno, de enfermería."
-text_en = "No room, love. You eat it, doctor's orders. Well, nurse's."
+text_es = "No me cabe, mi amor. Cómetelo tú, que te 'toy contando las costillas desde aquí."
+text_en = "No room, mi amor. You eat it: I can count your ribs from here."
 emotion = 7
 
 [sub_resource type="Resource" id="State_food_full"]
@@ -1286,7 +1286,7 @@ script = ExtResource("3_line")
 id = &"dayana_food_refused_2"
 speaker_id = &"dayana"
 text_es = "Lo crudo se cocina, lo podrío se entierra y lo desconocido ni se toca, mi amor. Eso es de primer año."
-text_en = "Raw gets cooked, rotten gets buried, and a mystery you don't even touch, love. That's first-year nursing."
+text_en = "Raw gets cooked, rotten gets buried, and a mystery you don't even touch, mi amor. That's first-year nursing."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -1299,8 +1299,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_refused"), S
 script = ExtResource("3_line")
 id = &"dayana_food_red_tide"
 speaker_id = &"dayana"
-text_es = "Con marea roja, na' de la mar, mi amor. Yo atiendo a los intoxicaos; no hago la cola con ellos."
-text_en = "In a red tide, nothing from the sea, love. I treat the poisoned; I don't stand in line with them."
+text_es = "Con marea roja, na' del mar, mi amor. Yo atiendo a los intoxicaos; no hago la cola con ellos."
+text_en = "In a red tide, nothing from the sea, mi amor. I treat the poisoned; I don't stand in line with them."
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_red_tide"]
@@ -1353,7 +1353,7 @@ script = ExtResource("3_line")
 id = &"dayana_join_again_b_1"
 speaker_id = &"dayana"
 text_es = "¿Y entonces, mi amor? Piénsalo rápido, que yo rápido no camino."
-text_en = "So what'll it be, love? Think fast, because I can't walk fast."
+text_en = "So what'll it be, mi amor? Think fast, because I can't walk fast."
 emotion = 5
 
 [sub_resource type="Resource" id="State_join_again_b"]
@@ -1367,7 +1367,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_salida_1"
 speaker_id = &"dayana"
 text_es = "¿Tomaste agua? Entonces dale, mi amor."
-text_en = "Did you drink some water? Then let's go, love."
+text_en = "Did you drink some water? Then let's go, mi amor."
 emotion = 1
 slot = &"salida"
 
@@ -1385,7 +1385,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_salida_3"
 speaker_id = &"dayana"
 text_es = "Si te mareas, pa' ese lao, mi amor."
-text_en = "If you get seasick, use that side, love."
+text_en = "If you get seasick, use that side, mi amor."
 emotion = 1
 slot = &"salida"
 
@@ -1430,7 +1430,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_tiburon_1"
 speaker_id = &"dayana"
 text_es = "Cuéntate los dedos, mi amor. ¿Diez? Seguimos."
-text_en = "Count your fingers, love. Ten? We're good."
+text_en = "Count your fingers, mi amor. Ten? We're good."
 emotion = 5
 slot = &"tiburon"
 
@@ -1457,7 +1457,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_golpe_2"
 speaker_id = &"dayana"
 text_es = "Eso deja morao, mi amor. A nosotros también."
-text_en = "That'll bruise, love. Us too."
+text_en = "The raft'll bruise, mi amor. So will we."
 emotion = 5
 slot = &"golpe"
 
@@ -1466,7 +1466,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_turbonada_1"
 speaker_id = &"dayana"
 text_es = "Aprovecha y lávate esos arañazos, mi amor."
-text_en = "Good time to wash those scratches, love."
+text_en = "Good time to wash those scratches, mi amor."
 emotion = 5
 slot = &"turbonada"
 
@@ -1502,7 +1502,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_yuma_1"
 speaker_id = &"dayana"
 text_es = "Tómate el pulso, mi amor. ¿A mil? Eso es la Yuma."
-text_en = "Take your pulse, love. Racing? That's la Yuma."
+text_en = "Take your pulse, mi amor. Racing? That's la Yuma."
 emotion = 1
 slot = &"yuma"
 
@@ -1511,7 +1511,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_borda_1"
 speaker_id = &"dayana"
 text_es = "¡Nada pa'cá, mi amor! ¡Después te regaño!"
-text_en = "Swim over here, love! I'll scold you later!"
+text_en = "Swim over here, mi amor! I'll scold you later!"
 emotion = 4
 slot = &"borda"
 
@@ -1520,7 +1520,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_borda_2"
 speaker_id = &"dayana"
 text_es = "¡Hoy no tocaba baño, mi amor! ¡Sube!"
-text_en = "It's not bath day, love! Climb up!"
+text_en = "It's not bath day, mi amor! Climb up!"
 emotion = 4
 slot = &"borda"
 
@@ -1529,7 +1529,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_agua_1"
 speaker_id = &"dayana"
 text_es = "¡Coge aire! ¡Con la cabeza afuera, mi amor!"
-text_en = "Breathe! With your head above water, love!"
+text_en = "Breathe! With your head above water, mi amor!"
 emotion = 4
 slot = &"agua"
 
@@ -1538,7 +1538,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_agua_2"
 speaker_id = &"dayana"
 text_es = "En el agua no cojea nadie, mi amor. Mira tú."
-text_en = "Nobody limps in the water, love. How about that."
+text_en = "Nobody limps in the water, mi amor. How about that."
 emotion = 4
 slot = &"agua"
 
@@ -1589,8 +1589,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table_b")])
 script = ExtResource("3_line")
 id = &"dayana_ending_calls_b"
 speaker_id = &"narrator"
-text_es = "Dayana pide un teléfono y manda a los demás a tomar café. Las llamadas difíciles las hace ella, que pa' eso tiene mano de enfermera. Después pide dos cafés."
-text_en = "Dayana asks for a phone and sends the others off for coffee. She makes the hard calls herself: that's what a nurse's steady hands are for. Then she orders two coffees."
+text_es = "Dayana pide un teléfono y manda a los demás a tomar café. Las llamadas difíciles las hace ella sola. Después pide dos cafés, los dos pa' ella."
+text_en = "Dayana asks for a phone and sends the others off for coffee. She makes the hard calls on her own. Then she orders two coffees, both for her."
 
 [sub_resource type="Resource" id="State_ending_calls_b"]
 script = ExtResource("2_state")

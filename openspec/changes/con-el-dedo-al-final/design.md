@@ -6,4 +6,4 @@
 
 **D2. The extras scroll.** Heading, journey and totals are what a player looks for first and stay. Companions, texts and album are the least read and need a whole line in the large letters.
 
-**D3. One size for the libreta.** On a computer the card grows with each line, and the longest libreta just fits. In the large letters it is 420 pixels high. The card has one size from the start, so it does not jump, and the list under it follows the last line. A press writes the next line wherever it lands, as before, so nobody has to scroll it.
+**D3. The libreta turns its own leaves.** It is written down two leaves and turns them when they are full (`la-libreta-de-vuelta`), and it measures what it writes, so in the large letters it only turns more often. The phone gives it nothing but the letters of the line that says to press. A press writes the next line wherever it lands, as before, so nobody has to scroll it.

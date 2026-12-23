@@ -9,7 +9,7 @@ script = ExtResource("3_dl")
 id = &"duelo_epitaph_1"
 speaker_id = &"narrator"
 text_es = "Aquí se quedó alguien que iba pa'l norte. Que la tierra le sea leve, que bastante le pesaron las reuniones."
-text_en = "Someone bound north stayed here. May the earth rest lightly on them. The meetings weighed enough."
+text_en = "Someone bound north stayed here. May the earth lie lighter on them than all those meetings did."
 
 [sub_resource type="Resource" id="Line_duelo_epitaph_2"]
 script = ExtResource("3_dl")
@@ -76,8 +76,8 @@ text_en = "We said our goodbye on the shore. We started out crying and ended up 
 script = ExtResource("3_dl")
 id = &"duelo_luto_rite_2"
 speaker_id = &"player"
-text_es = "Dije su nombre mirando pa'l agua y no contestó. Pa' mí que allá arriba la señal también es de ETECSA."
-text_en = "I said their name facing the water and got no answer. I bet the signal up there is ETECSA's, too."
+text_es = "Dije su nombre mirando pa'l agua y no contestó. Pa' mí que allá arriba tampoco hay cobertura."
+text_en = "I said their name facing the water and got no answer. I bet the reception's no better up there."
 
 [sub_resource type="Resource" id="Line_duelo_luto_rite_3"]
 script = ExtResource("3_dl")
@@ -90,8 +90,8 @@ text_en = "I left something on the shore, for the road. Tomorrow I row for both 
 script = ExtResource("3_dl")
 id = &"duelo_luto_rite_4"
 speaker_id = &"player"
-text_es = "Lloré lo que había que llorar. Después me acordé de lo mal que cantaba y se me salió la risa. Recogí el remo."
-text_en = "I cried all there was to cry. Then I remembered how badly they sang, and a laugh slipped out. I picked up the oar."
+text_es = "Lloré lo que había que llorar. Después me acordé de sus trampas en el dominó y se me salió la risa. Recogí el remo."
+text_en = "I cried what there was to cry. Then I remembered how they cheated at dominoes, and out came a laugh. I picked up the paddle."
 
 [sub_resource type="Resource" id="State_luto_rite"]
 script = ExtResource("2_ds")
@@ -145,7 +145,7 @@ script = ExtResource("3_dl")
 id = &"duelo_cruz_visit_3"
 speaker_id = &"player"
 text_es = "Toqué la cruz antes de irme y le dejé encargao el cayo. Que me lo cuide, y que no fíe."
-text_en = "I touched the cross before I left and put them in charge of the cay. Look after it for me, and no selling on credit."
+text_en = "I touched the cross before I left and put them in charge of the cay. Look after it for me, and no credit for the crabs."
 
 [sub_resource type="Resource" id="State_cruz_visit"]
 script = ExtResource("2_ds")
@@ -164,8 +164,8 @@ text_en = "Someone stayed here before me, with a whole cay to themselves. In Hav
 script = ExtResource("3_dl")
 id = &"duelo_cruz_before_2"
 speaker_id = &"player"
-text_es = "Esta cruz ya 'taba cuando llegué. Hizo el mismo camino que yo, y seguro que también le dijeron: «Eso es ahí mismito». Yo sigo por los dos."
-text_en = "This cross was here when I arrived. They came the same way I did, and I bet somebody told them, too: \"It's right over there.\" I'll keep going for both of us."
+text_es = "Esta cruz ya 'taba cuando llegué. Hizo el mismo camino que yo, y seguro que también le dijeron: «Eso es ahí mismito»."
+text_en = "This cross was here when I arrived. They came the same way I did, and I bet somebody told them, too: \"It's right over there.\""
 
 [sub_resource type="Resource" id="Line_duelo_cruz_before_3"]
 script = ExtResource("3_dl")

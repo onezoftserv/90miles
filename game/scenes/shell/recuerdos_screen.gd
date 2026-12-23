@@ -16,12 +16,20 @@ extends Control
 ## side counts as looked at once it has shown. A keepsake that can come has a check box, one still closed is
 ## a pale row with dark letters. A boost says what is missing to pay it, or what giving it back returns.
 ## lo-visto: "Lo visto" turns it to a third side, the cays and the ways off seen and still to see (LoVistoPage).
+## la-vitrina: every row has its picture (RowPicture, VitrinaArt), what is closed as a dark shape; the one looked
+## at stands in a glass case over its words; the level, the points and the log's heading are drawn, not only said.
 ## la-balsa-con-nombre: "La balsa" turns it to a fourth, the names and the things to fly that points buy once
 ## every boost is bought (BalsaPage); its button has the badge from then until the first one is bought.
 
 signal back_requested
 ## la-balsa-con-nombre: the raft's page changed what the raft is called or what flies on it (already saved).
 signal raft_changed
+
+const ART: VitrinaArt = preload(VitrinaArt.STANDARD_PATH)
+## la-vitrina: how large the thing in the case is drawn, in whole pixels of its own.
+const CASE_SCALE: float = 2.0
+## A keepsake's row, with a check box or without one.
+const ROW_PX: float = 19.0
 
 ## The four sides of the page. "Finales", "Lo visto" and "La balsa" lead to theirs, and on it to "Recuerdos".
 enum PageSide { KEEPSAKES, ENDINGS, SEEN, RAFT }
@@ -74,6 +82,9 @@ const LOG_HEADING: String = "Bitácora"
 const LOG_LANDED: String = "%d · Llegaste en %d días"
 const LOG_LOST: String = "%d · Isla %d, día %d · %s"
 const LOG_SHOWN: int = 4
+## la-vitrina: the most rows the log takes under the glass case, its heading among them, so the page keeps its size;
+## the oldest run goes first.
+const LOG_ROWS: int = 8
 const COST_LINE: String = "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 const COST_SHORT: String = "Cuesta %d puntos. Te faltan %d."
 const COST_SHORT_ONE: String = "Cuesta %d puntos. Te falta uno."
@@ -106,6 +117,15 @@ var ending_ids: Array[StringName] = []
 ## las-estampas-guardadas: the look the player stands in on the endings' pictures ("" for the slot's own);
 ## whoever opens the page sets it before `show_profile`.
 var pinta: String = ""
+## la-vitrina: the room of the log under the glass case, in rows; 0 where it scrolls (FingerMenus).
+var log_rows: int = LOG_ROWS:
+	set(value):
+		log_rows = value
+		_say_log()
+
+# la-vitrina: the cells after the level's line and after the points.
+var _level_bar: LevelBar = null
+var _points_bar: LevelBar = null
 
 # las-paginas-claras: what had not been looked at when each side showed, marked for as long as the page is open.
 var _news: Array[StringName] = []
@@ -126,6 +146,8 @@ var _news: Array[StringName] = []
 @onready var raft_page: BalsaPage = %RaftPage
 @onready var stamp: EndingStamp = %Stamp
 @onready var endings_log: Label = %EndingsLog
+@onready var case_box: Control = %Case
+@onready var case_thing: TextureRect = %CaseThing
 @onready var _endings_side: VBoxContainer = %EndingsSide
 @onready var _endings: VBoxContainer = %Endings
 @onready var _list: VBoxContainer = %List
@@ -134,9 +156,17 @@ var _news: Array[StringName] = []
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	heading.text = HEADING
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(back_requested.emit)
+	_level_bar = LevelBar.small(Experiencia.tuning().max_level)
+	_points_bar = LevelBar.small(Puntos.tuning().max_banked)
+	AfterWords.put(level, _level_bar)
+	AfterWords.put(points, _points_bar)
+	for log_shown: Label in [log_label, endings_log]:
+		var rule := HSeparator.new()
+		AfterWords.put(log_shown, rule, true)
 	turn_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.ENDINGS else PageSide.ENDINGS))
 	seen_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.SEEN else PageSide.SEEN))
 	raft_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.RAFT else PageSide.RAFT))
@@ -153,6 +183,7 @@ func show_profile(shown: Perfil) -> void:
 	var tuning := Experiencia.tuning()
 	level.text = Habla.t(LEVEL_LINE) % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level, Habla.locale, shown.landings > 0)]
 	level.text += "\n" + easing_text(shown.experiencia_level)
+	_level_bar.level = shown.experiencia_level
 	record.text = Habla.t(RECORD_LINE) % [shown.runs, shown.landings, shown.best_mile, Journey.total_miles()] if shown.runs > 0 else RECORD_NONE
 	var album_total: int = AlbumKeeper.total_kinds()
 	if shown.runs > 0 and not shown.album_seen.is_empty() and album_total > 0:
@@ -165,8 +196,8 @@ func show_profile(shown: Perfil) -> void:
 		learned.append(Habla.t(TAUGHT_LINE) % shown.taught_recipes.size())
 	if not learned.is_empty():
 		record.text += "\n" + " · ".join(learned)
-	log_label.text = log_text(shown)
-	endings_log.text = log_label.text
+	endings_log.text = log_text(shown)
+	_say_log()
 	stamp.pinta = pinta
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
@@ -178,6 +209,7 @@ func show_profile(shown: Perfil) -> void:
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		button.clip_text = true
+		button.custom_minimum_size.y = ROW_PX
 		button.pressed.connect(toggle.bind(keepsake.id))
 		button.focus_entered.connect(describe.bind(keepsake.id))
 		button.mouse_entered.connect(button.grab_focus)
@@ -262,6 +294,7 @@ func _list_endings() -> void:
 		button.focus_entered.connect(describe_ending.bind(id))
 		button.mouse_entered.connect(button.grab_focus)
 		_endings.add_child(button)
+		RowPicture.show_on(button, ART.of_ending(id, read))
 
 
 ## lo-ganado: the ending buttons, top to bottom (one per id in `ending_ids`).
@@ -294,10 +327,14 @@ func show_side(to: PageSide) -> void:
 	turn_button.text = HEADING if to == PageSide.ENDINGS else ENDINGS_HEADING
 	seen_button.text = HEADING if to == PageSide.SEEN else SEEN_HEADING
 	raft_button.text = HEADING if to == PageSide.RAFT else RAFT_HEADING
+	turn_button.icon = ART.sides[PageSide.KEEPSAKES if to == PageSide.ENDINGS else PageSide.ENDINGS]
+	seen_button.icon = ART.sides[PageSide.KEEPSAKES if to == PageSide.SEEN else PageSide.SEEN]
+	raft_button.icon = ART.sides[PageSide.KEEPSAKES if to == PageSide.RAFT else PageSide.RAFT]
 	for part: Control in [_list, _boosts, level, record, log_label] as Array[Control]:
 		part.visible = to == PageSide.KEEPSAKES
 	_endings_side.visible = to == PageSide.ENDINGS
 	stamp.visible = to == PageSide.ENDINGS
+	case_box.visible = to == PageSide.KEEPSAKES
 	_about.visible = to == PageSide.KEEPSAKES or to == PageSide.ENDINGS
 	seen_page.visible = to == PageSide.SEEN
 	raft_page.visible = to == PageSide.RAFT
@@ -382,6 +419,14 @@ func describe(id: StringName) -> void:
 	var open: bool = perfil != null and perfil.has_keepsake(id)
 	effect.text = Habla.field(keepsake, "effect")
 	hint.text = Habla.t(HINT_LINE) % Recuerdos.hint_text(keepsake, perfil) if not open else ""
+	_stand_in_case(keepsake.sprite, not open)
+
+
+# la-vitrina: what is looked at stands in the case, its shape alone while it is closed.
+func _stand_in_case(thing: Texture2D, shut: bool) -> void:
+	case_thing.texture = thing
+	case_thing.modulate = Color.BLACK if shut else Color.WHITE
+	case_thing.custom_minimum_size = thing.get_size() * CASE_SCALE if thing != null else Vector2.ZERO
 
 
 ## Chooses `id` for the next run, or puts it back. A closed keepsake, or a third one, is only
@@ -402,12 +447,36 @@ func toggle(id: StringName) -> bool:
 	return now
 
 
-## la-bitacora: the log's text for `shown`: a heading and its last runs, newest first ("" with none).
-static func log_text(shown: Perfil) -> String:
+# The log beside the keepsakes, with as many of the last runs as `log_rows` has room for.
+func _say_log() -> void:
+	if perfil == null or log_label == null:
+		return
+	var runs: int = LOG_SHOWN
+	log_label.text = log_text(perfil, runs)
+	while log_rows > 0 and runs > 1 and _rows_in(log_label) > log_rows:
+		runs -= 1
+		log_label.text = log_text(perfil, runs)
+
+
+# How many rows `label`'s text takes at the least width it is given.
+static func _rows_in(label: Label) -> int:
+	var font: Font = label.get_theme_font(&"font")
+	var tall: int = label.get_theme_font_size(&"font_size")
+	var rows: int = 0
+	for row: String in label.text.split("\n"):
+		var paragraph := TextParagraph.new()
+		paragraph.width = label.custom_minimum_size.x
+		paragraph.add_string(row, font, tall)
+		rows += paragraph.get_line_count()
+	return rows
+
+
+## la-bitacora: the log's text for `shown`: a heading and its last `runs`, newest first ("" with none).
+static func log_text(shown: Perfil, runs: int = LOG_SHOWN) -> String:
 	if shown == null or shown.run_log.is_empty():
 		return ""
 	var lines := PackedStringArray([Habla.t(LOG_HEADING)])
-	for entry: Dictionary in shown.run_log.slice(0, LOG_SHOWN):
+	for entry: Dictionary in shown.run_log.slice(0, runs):
 		var read: String = Finales.title(StringName(entry.get("ending", "")))
 		if not read.is_empty():
 			lines.append(Habla.t(LOG_ENDING) % [entry["number"], read, entry["days"]])
@@ -451,6 +520,7 @@ func boost_text(boost: StringName) -> String:
 func describe_boost(boost: StringName) -> void:
 	var t := Puntos.tuning()
 	effect.text = t.effect_of(boost)
+	_stand_in_case(ART.of_boost(boost, t, GameState.content), false)
 	var cost: int = t.cost.get(boost, 0)
 	var missing: int = cost - (perfil.puntos if perfil != null else 0)
 	if Puntos.rank(perfil, boost) >= t.max_rank.get(boost, 0):
@@ -497,6 +567,7 @@ func _give_back(boost: StringName, buy: Button) -> void:
 func _refresh() -> void:
 	if perfil != null:
 		points.text = Habla.t(POINTS_LINE if Puntos.left_to_buy(perfil) else POINTS_RAFT if RaftShop.left_to_buy(perfil) else POINTS_DONE) % perfil.puntos
+		_points_bar.level = perfil.puntos
 		NewBadge.show_on(raft_button, RaftShop.can_start(perfil) and side != PageSide.RAFT)
 		var boost_list: Array[StringName] = Puntos.tuning().boosts
 		var shown_boosts := boost_buttons()
@@ -505,6 +576,7 @@ func _refresh() -> void:
 			# lo-ganado: a rank the bank can't pay for yet reads dimmed; one owned never does.
 			var owned: bool = Puntos.rank(perfil, boost_list[i]) > 0
 			shown_boosts[i].theme_type_variation = &"" if owned or Puntos.can_buy(perfil, boost_list[i]) else LOCKED_LOOK
+			RowPicture.show_on(shown_boosts[i], ART.of_boost(boost_list[i], Puntos.tuning(), GameState.content))
 			var give_back := shown_boosts[i].get_parent().get_child(1) as Button
 			give_back.disabled = not owned
 			give_back.focus_mode = Control.FOCUS_ALL if owned else Control.FOCUS_NONE
@@ -513,6 +585,7 @@ func _refresh() -> void:
 		shown_buttons[i].text = Habla.field(Recuerdos.data(ids[i]), "name")
 		var open: bool = perfil != null and perfil.has_keepsake(ids[i])
 		shown_buttons[i].theme_type_variation = &"" if open else LOCKED_LOOK
+		RowPicture.show_on(shown_buttons[i], Recuerdos.data(ids[i]).sprite, not open)
 		shown_buttons[i].icon = get_theme_icon(&"checked" if perfil.chosen().has(ids[i]) else &"unchecked", CHECK_THEME) if open else null
 	if side == PageSide.SEEN:
 		note.text = seen_page.note()

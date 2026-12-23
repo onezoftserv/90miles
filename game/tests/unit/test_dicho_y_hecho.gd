@@ -97,7 +97,7 @@ func test_the_sharks_fin_rises_before_it_strikes() -> void:
 	assert_true(fin_up_first, "the fin was up when it left the circle")
 
 
-# "El cangrejo o el pescao que se le tire al lao": what the note names is all the crocodile takes.
+# "El cangrejo o el pescao que le tires al lao": what the note names is all the crocodile takes.
 func test_the_crocodiles_note_names_what_it_eats() -> void:
 	var data := GameState.content.get_entry(&"creatures", &"cocodrilo") as CreatureData
 	var counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.ITEM_DROPPED)

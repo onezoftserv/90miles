@@ -54,7 +54,7 @@ func show_card(card: ItemCardText, picture: Texture2D = null) -> void:
 		var label := Label.new()
 		label.name = "Row%d" % _rows.size()
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		add_child(label)
 		_rows.append(label)

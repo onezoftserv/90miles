@@ -136,7 +136,7 @@ func test_the_numbers_are_data() -> void:
 	assert_eq(block.start_hunger, 100.0)
 	assert_eq(block.fed_full_at, 90.0)
 	assert_eq(tuning.hunger_need_at, 30.0)
-	assert_eq(tuning.hunger_color, Color(0.85098039, 0.62745098, 0.4), "the Hambre ramp's base colour")
+	assert_eq(tuning.hunger_ramp.resource_path, "res://assets/art/ui/ramp_hunger.png", "the Hambre bar's own ramp")
 	assert_true(tuning.problems().is_empty(), "\n".join(tuning.problems()))
 	var hud_text := HudText.load_default()
 	assert_eq(hud_text.line(CompanionKeeper.FEED_PROMPT, "es") % "Papo", "Darle de comer a Papo")

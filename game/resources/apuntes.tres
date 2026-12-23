@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/apuntes/apuntes_table.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/apuntes/apunte.gd" id="2_row"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/note_scrap.png" id="3_scrap"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/note_pencil.png" id="4_pencil"]
 
 [sub_resource type="Resource" id="Apunte_land_crab"]
 script = ExtResource("2_row")
@@ -9,7 +11,7 @@ creature_id = &"land_crab"
 text_es = "El cangrejo de noche va pa' la comida que dejaste tirá; la que cargas no le importa. Pero al que se le queda al lao le levanta las muelas: ese no cree en nadie."
 text_en = "At night the crab goes for the food you left lying around; what you carry doesn't interest it. But stand next to it and up go its claws: that one respects nobody."
 perk = 1
-perk_es = "Marca al cangrejo que va a pellizcar a alguien o lo persigue."
+perk_es = "Marca al cangrejo que persigue a alguien o que lo va a pellizcar."
 perk_en = "Marks a crab about to pinch someone, or chasing them."
 aware_states = Array[StringName]([&"STEAL", &"PINCH", &"CHASE"])
 mark_states = Array[StringName]([&"PINCH", &"CHASE"])
@@ -36,8 +38,8 @@ calm_only = true
 [sub_resource type="Resource" id="Apunte_reef_shark"]
 script = ExtResource("2_row")
 creature_id = &"reef_shark"
-text_es = "El tiburón no ataca de una: da vueltas, como inspector buscando la multa. Cuando levanta la aleta, ya viene."
-text_en = "The shark doesn't strike right away: it circles, like an inspector looking for the fine. When the fin rises, here it comes."
+text_es = "El tiburón no ataca de una: da vueltas, como vecino que olió café. Cuando levanta la aleta, ya viene."
+text_en = "The shark doesn't strike right away: it circles, like a neighbor who smelled coffee. When the fin rises, here it comes."
 perk = 1
 perk_es = "Marca al tiburón cuando empieza a rondar."
 perk_en = "Marks the shark when it starts to prowl."
@@ -146,8 +148,8 @@ mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 [sub_resource type="Resource" id="Apunte_cocodrilo"]
 script = ExtResource("2_row")
 creature_id = &"cocodrilo"
-text_es = "El cocodrilo caza de noche y pegao a la orilla. El cangrejo o el pescao que se le tire al lao se lo come primero, y mientras traga no agarra a nadie."
-text_en = "The crocodile hunts at night and hugs the bank. A crab or a fish thrown right beside it, it eats first, and while it swallows it grabs nobody."
+text_es = "El cocodrilo caza de noche y pegao a la orilla. El cangrejo o el pescao que le tires al lao se lo come primero, y mientras traga no agarra a nadie."
+text_en = "The crocodile hunts at night and hugs the bank. Throw a crab or a fish right beside it and it eats that first, and while it swallows it grabs nobody."
 perk = 1
 perk_es = "Marca los ojitos del cocodrilo en el canal."
 perk_en = "Marks the crocodile's eyes in the channel."
@@ -179,7 +181,7 @@ mark_states = Array[StringName]([&"DRIFT"])
 script = ExtResource("2_row")
 creature_id = &"erizos"
 text_es = "Los erizos no se mueven: el que se pincha es porque no miró. Pa' cruzar el bajo, chancletas de goma: nadando te pinchas igual."
-text_en = "Urchins don't move: whoever gets pricked didn't look. To cross the shallows, tire sandals: swimming, you get pricked all the same."
+text_en = "Urchins don't move: whoever gets pricked wasn't looking. Cross the shallows in tire sandals: swim and you get pricked all the same."
 perk = 1
 perk_es = "Marca los erizos en la orilla."
 perk_en = "Marks the urchins in the shallows."
@@ -221,7 +223,7 @@ mark_states = Array[StringName]([&"HIDDEN"])
 script = ExtResource("2_row")
 creature_id = &"raya"
 text_es = "La raya se esconde en el bajo. Agachao y arrastrando los pies no te pica, pero de ahí no hay quien la mueva."
-text_en = "The stingray hides in the shallows. Crouched and shuffling your feet, it won't sting you, but nobody gets it to move."
+text_en = "The stingray hides in the shallows. Crouch and shuffle your feet and it won't sting you, but nobody's getting it to move."
 perk = 1
 perk_es = "Marca las rayas en el bajo."
 perk_en = "Marks the stingrays in the shallows."
@@ -425,10 +427,13 @@ sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
 rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro"), SubResource("Apunte_tiburon_toro"), SubResource("Apunte_pez_leon"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado"), SubResource("Apunte_lancha_de_las_seis"), SubResource("Apunte_jet_ski"), SubResource("Apunte_remora"), SubResource("Apunte_medusas"), SubResource("Apunte_agujon"), SubResource("Apunte_cornuda"), SubResource("Apunte_cachalote"), SubResource("Apunte_rata"), SubResource("Apunte_pajarito"), SubResource("Apunte_pajaro_bobo"), SubResource("Apunte_galleguito"), SubResource("Apunte_cocodrilo")])
-bar_size = Vector2(12, 2)
-bar_lift_px = 20.0
-bar_back = Color(0.133, 0.125, 0.204, 1)
-bar_fill = Color(0.96, 0.93, 0.8, 1)
+scrap = ExtResource("3_scrap")
+pencil = ExtResource("4_pencil")
+scrap_lift_px = 24.0
+line_color = Color(0.24705882, 0.24705882, 0.45490196, 1)
+line_at = Vector2(3, 4)
+line_px = 14
+line_hand = PackedInt32Array(0, -1, 0, 1, 0, -1, -1, 0, 1, 0, 0, -1, 0, 1)
 mark_px = 3.0
 mark_lift_px = 22.0
 mark_color = Color(0.98, 0.95, 0.21, 1)

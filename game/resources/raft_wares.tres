@@ -141,7 +141,7 @@ name_es = "Aquí Todo Bien"
 name_en = "Aquí Todo Bien"
 gloss_en = "All Good Here"
 line_es = "Se dice por teléfono, con una mano. Con la otra se achica."
-line_en = "You say it into the phone, with one hand. The other hand is bailing."
+line_en = "You say it with the phone in one hand. The other hand is bailing."
 
 [sub_resource type="Resource" id="name_puerta"]
 script = ExtResource("2_ware")
@@ -161,7 +161,7 @@ name_es = "La Ya Casi"
 name_en = "La Ya Casi"
 gloss_en = "Almost There"
 line_es = "Lleva veinte años llegando."
-line_en = "It's been arriving for twenty years."
+line_en = "Has been for twenty years."
 
 [sub_resource type="Resource" id="name_croqueta"]
 script = ExtResource("2_ware")
@@ -208,7 +208,7 @@ script = ExtResource("2_ware")
 id = &"flag_frazada"
 cost = 4
 name_es = "La frazada de piso"
-name_en = "The floor cloth"
+name_en = "The mop rag"
 line_es = "En mi barrio, con una de estas se pide matrimonio."
 line_en = "So hard to find that in my neighborhood you can propose with one."
 look = &"frazada"
@@ -248,7 +248,7 @@ script = ExtResource("2_ware")
 id = &"flag_media"
 cost = 4
 name_es = "La media sin pareja"
-name_en = "The odd sock"
+name_en = "The lone sock"
 line_es = "La otra se fue alante y ya le 'tá haciendo los papeles."
 line_en = "The other one went on ahead, and it's filing the papers to bring this one over."
 look = &"media"

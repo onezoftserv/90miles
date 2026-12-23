@@ -22,11 +22,9 @@ const PATH: String = "res://resources/map_tuning.tres"
 @export var terrain_inks: Dictionary[DataEnums.Terrain, Color] = {}
 ## A cell the charts showed but the player has not seen is drawn at this share of its ink.
 @export_range(0.0, 1.0) var charted_alpha: float = 0.45
-## The marks: the local player, a teammate, the raft's site, the bench, a shelter or hut, fresh
-## water to drink, a tide pool, a palm, a sign.
-@export var mark_inks: Dictionary[StringName, Color] = {}
-## The marks' sizes (pixels, square), by the same names.
-@export var mark_px: Dictionary[StringName, int] = {}
+## The marks, drawn by tools/art/libreta.py: the local player, a teammate, the raft's site, the bench, a
+## shelter or hut, fresh water to drink, a tide pool, a palm, a sign.
+@export var mark_art: Dictionary[StringName, Texture2D] = {}
 ## la-gente-del-cayo: chain id -> the run flag that says someone showed the party that whole island.
 @export var guide_flags: Dictionary[StringName, StringName] = {}
 ## The page's words, [es, en] by key.

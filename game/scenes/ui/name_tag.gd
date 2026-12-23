@@ -3,14 +3,24 @@ extends Node2D
 ## ui-shell "HUD layout": a teammate's name and a thin health strip over their head, shown only
 ## while their health is not full (Shattered Pixel Dungeon and DCSS overhead bars). Every frame it
 ## follows its player's head anchor (art-pass "Head anchor"; design.md P4): its origin 2 px above
-## the anchor, so the 1 px strip under the origin ends on the anchor and covers no hair.
+## the anchor, so the strip ends on the anchor and covers no hair.
+## con-nombre-y-apellido: the name has the game's dark line around it and the strip a frame, two pixels of
+## health in it that turn orange and red where the teammate's own Salud row does. The night and the rain do
+## not dim them: a hurt friend is found by them. They are drawn on a layer of their own that goes with the
+## world, over the dark (NightDarkness) and the sky's tint and under the HUD. Friends hurt side by side have
+## their names one over another, never one on another, and none over what somebody says.
 
 ## The origin sits this far above the player's head anchor.
 const ANCHOR_GAP_PX: float = 2.0
 ## The label's top below the origin, as name_tag.tscn places it.
-const LABEL_TOP_PX: float = -9.0
+const LABEL_TOP_PX: float = -12.0
 const STRIP_WIDTH: float = 16.0
 const LOOK_NAME: StringName = &"BodyLook"
+const GROUP: StringName = &"name_tags"
+## Clear pixels between two names side by side, their dark lines among them.
+const BETWEEN_NAMES_PX: float = 3.0
+## con-ojos-frescos: a sign this far into a name only touches it.
+const TOUCH_PX: float = 2.0
 
 ## Set again when the name reaches the host after the spawn (a join during the run).
 var player_name: String = "":
@@ -20,8 +30,11 @@ var player_name: String = "":
 			label.text = player_name
 var meters: SurvivalMeters
 
-@onready var label: Label = $Label
-@onready var _fill: ColorRect = $Strip/Fill
+## A layer takes neither its parent's place nor its being shown: `refresh` gives it both.
+@onready var over: CanvasLayer = $Over
+@onready var label: Label = $Over/Label
+@onready var strip: ColorRect = $Over/Strip
+@onready var _fill: ColorRect = $Over/Strip/Fill
 
 
 ## The top of the label of `player`'s tag as placed on its current anchor, in the player's own
@@ -33,6 +46,7 @@ static func label_top_over(player: Node) -> float:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	label.text = player_name
 	refresh()
 
@@ -46,7 +60,114 @@ func refresh() -> void:
 		var body := get_parent() as PlayerBody
 		position = Vector2(0.0, label_top_over(get_parent()) - LABEL_TOP_PX) + (body.drawn_off if body != null else Vector2.ZERO)
 	if meters == null:
+		_carry()
 		return
 	var health: float = meters.health
 	visible = health < SurvivalMeters.MAX_VALUE
-	_fill.size.x = STRIP_WIDTH * clampf(health / SurvivalMeters.MAX_VALUE, 0.0, 1.0)
+	label.position.y = LABEL_TOP_PX - _raise_px()
+	_carry()
+	_give_way()
+	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
+	_fill.size.x = clampf(ceilf(STRIP_WIDTH * health / SurvivalMeters.MAX_VALUE), 0.0, STRIP_WIDTH)
+	_fill.color = color_at(health)
+
+
+## con-nombre-y-apellido: how far the name stands over its own place, clear of another's.
+func raised_px() -> float:
+	return LABEL_TOP_PX - label.position.y
+
+
+## con-nombre-y-apellido: where the words of the name are, in world pixels, with the name raised `up` pixels.
+func name_rect(up: float = 0.0) -> Rect2:
+	var wide: float = HudStyle.text_px(label.text)
+	return Rect2(global_position + Vector2(-wide / 2.0, LABEL_TOP_PX - up), Vector2(wide, HudStyle.ROW_PX))
+
+
+# How far the name goes up so it covers no other: whoever stands nearest the viewer keeps their place, and the
+# others go over them, a row at a time.
+func _raise_px() -> float:
+	if not is_visible_in_tree():
+		return 0.0
+	var tags: Array[NameTag] = []
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var tag := node as NameTag
+		if tag != null and tag.is_visible_in_tree() and tag.get_viewport() == get_viewport():
+			tags.append(tag)
+	tags.sort_custom(_stands_before)
+	var taken: Array[Rect2] = []
+	for tag: NameTag in tags:
+		var up: float = 0.0
+		var moved: bool = true
+		while moved:
+			moved = false
+			for other: Rect2 in taken:
+				# Only ever higher: rounded, a name can touch the one it has just been set on, for good.
+				var over_it: float = tag.name_rect().position.y - other.position.y + HudStyle.ROW_PX
+				if over_it > up and other.grow_individual(BETWEEN_NAMES_PX, 0.0, BETWEEN_NAMES_PX, 0.0).intersects(tag.name_rect(up)):
+					up = over_it
+					moved = true
+		if tag == self:
+			return up
+		taken.append(tag.name_rect(up))
+	return 0.0
+
+
+static func _stands_before(a: NameTag, b: NameTag) -> bool:
+	if a.global_position.y != b.global_position.y:
+		return a.global_position.y > b.global_position.y
+	return a.global_position.x < b.global_position.x
+
+
+# The layer where the tag is, and shown only while it is.
+func _carry() -> void:
+	over.visible = is_visible_in_tree()
+	over.offset = global_position
+
+
+# una-sola-cuenta: what somebody says is read whole. A name on its own layer would be drawn over the words, so what
+# a bubble covers of it goes while they last. con-ojos-frescos: under a sign of the HUD (the prompt, the plate of
+# what a friend points at) name and strip go together: half a name read as a smudge, and the strip as the sign's.
+func _give_way() -> void:
+	var name_free: bool = true
+	var strip_free: bool = true
+	if over.visible:
+		var here: Transform2D = get_global_transform_with_canvas()
+		var words: Rect2 = here * Rect2(name_rect(raised_px()).position - global_position, name_rect().size)
+		var bar: Rect2 = here * strip.get_rect()
+		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+			var bubble := node as SpeechBubble
+			# Their own words stand over their name already.
+			if bubble == null or bubble.get_parent() == get_parent() or not bubble.is_visible_in_tree() or bubble.get_viewport() != get_viewport():
+				continue
+			name_free = name_free and not bubble.screen_rect().intersects(words)
+			strip_free = strip_free and not bubble.screen_rect().intersects(bar)
+		if name_free and _under_a_sign(words):
+			name_free = false
+			strip_free = false
+	label.visible = name_free
+	strip.visible = strip_free
+
+
+# Whether the prompt or a plate of the HUD this player is seen under covers `words`, a rect on the screen of the
+# world. A sign that only touches them takes nothing.
+func _under_a_sign(words: Rect2) -> bool:
+	var mine: CoopSession = CoopSession.of(self)
+	for node: Node in get_tree().get_nodes_in_group(InteractPrompt.GROUP):
+		var prompt := node as InteractPrompt
+		if prompt == null or mine == null or prompt.session != mine:
+			continue
+		var from: Vector2 = prompt.to_hud.call(words.position)
+		var drawn := Rect2(from, (prompt.to_hud.call(words.end) as Vector2) - from)
+		if prompt.is_visible_in_tree() and prompt.modulate.a > 0.0 and prompt.prompt_rect().grow(-TOUCH_PX).intersects(drawn):
+			return true
+		for plate: Rect2 in prompt.plates.call():
+			if plate.grow(-TOUCH_PX).intersects(drawn):
+				return true
+	return false
+
+
+## con-nombre-y-apellido: the strip's colour at `health`, by the steps of the meters' rows.
+static func color_at(health: float) -> Color:
+	if health <= MeterBar.CRITICAL_LOW:
+		return HudStyle.ALERT
+	return HudStyle.ORANGE if health <= MeterBar.WARN_LOW else HudStyle.GREEN

@@ -190,7 +190,8 @@ func test_a_bubble_over_a_teammate_sits_on_the_anchor_or_above_the_tag() -> void
 	_refresh(papo)
 	var label: Rect2 = _hud_rect(bubble.label)
 	var anchor: Vector2 = _hud_point(papo, Vector2(0.0, _anchor(1, &"walk")))
-	assert_almost_eq(label.end.y, anchor.y, 0.5, "on the head anchor")
+	# lo-chiquito: with the pixel its plate keeps under the tails of the letters.
+	assert_almost_eq(label.end.y + SpeechBubble.FOOT_PX, anchor.y, 0.5, "on the head anchor")
 	papo.meters.health = 40.0
 	_refresh(papo)
 	var tag_label: Rect2 = _hud_rect(_tag(papo).label)

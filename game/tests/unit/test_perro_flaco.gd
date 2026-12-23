@@ -190,6 +190,11 @@ func test_the_bark_is_drawn_on_any_peer_from_the_synced_count() -> void:
 	assert_gt(mood.bark_left_s, 0.0)
 	mood.step(CreatureMood.BARK_S)
 	assert_eq(mood.bark_left_s, 0.0)
+	# lo-chiquito: the word whole on its plate, about the dog's middle and over its head.
+	var plate: Rect2 = CreatureMood.bark_plate(CreatureMood.BARK_TEXT)
+	assert_gte(plate.size.x, HudStyle.text_px(CreatureMood.BARK_TEXT) + 4.0)
+	assert_almost_eq(plate.get_center().x, 0.0, 1.0)
+	assert_lte(plate.end.y, CreatureMood.HEAD_Y - 6.0)
 
 
 func test_posts_are_rolled_per_island_from_the_run_seed_and_never_on_the_first_island() -> void:

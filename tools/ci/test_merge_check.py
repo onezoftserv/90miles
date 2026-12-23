@@ -18,7 +18,8 @@ import merge_check
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 # Stands in for Godot. A unit test "passes" when every item in the project is as short as the
-# project's rule says; the import logs an error for an item with "broken" in it.
+# project's rule says; the import logs an error for an item with "broken" in it, and GUT's own when GitHub does
+# not say which version is the newest, which fails nothing.
 FAKE_GODOT = f"""#!{sys.executable} -I
 import json, os, pathlib, sys
 with open(os.environ["CALLS"], "a") as calls:
@@ -27,6 +28,7 @@ game = pathlib.Path(sys.argv[sys.argv.index("--path") + 1])
 items = [file.read_text() for file in (game / "items").glob("*.tres")]
 if "--import" in sys.argv:
     print("ERROR: cannot read it" if any("broken" in item for item in items) else "imported")
+    print("ERROR: [GUT] Could not get version info, response code:  403 (API rate limit exceeded)")
 for config in [a for a in sys.argv if a.startswith("-gconfig=")]:
     longest = int((game / "rule.gd").read_text())
     for path in json.load(open(config[len("-gconfig="):]))["tests"]:

@@ -2,17 +2,30 @@ class_name SmokeSigns
 extends Control
 ## el-humito (ui-shell "Smoke inland"): people on the island keep a fire, and its smoke is seen from
 ## anywhere on it. While somebody this peer's player has not met yet stands out of view, one wisp of
-## smoke climbs at the view's edge, where the line from the view's centre to them leaves the raft-site
-## arrow's FRAME: the nearest first, then the next. People standing together share one. It says that
-## somebody is there, never who. The first times in a run the player remarks on it.
+## smoke climbs at the view's edge, where the line from the view's centre to them leaves FRAME: the
+## nearest first, then the next. People standing together share one. It says that somebody is there, never who. The first times in a run the player remarks on it.
 ## No smoke for somebody who hides (NpcData.shows_smoke), none in a weather that blinds sight, none for
 ## a player at sea, and it never covers a HUD window or an arrow. Each peer draws its own from the people
 ## every peer already has: nothing is sent and the simulation never changes. The same with 1 player.
+## el-humo-se-ve: puffs that leave a small fire, grow, lean and come apart, painted by tools/art/smoke.py, in
+## a small window of the HUD's with the raft arrow's own arrow beside it: on the bare sand of the view's edge
+## it was taken for a fire standing there.
 
+## lejos-de-la-boca: the band the sign keeps to, right under the rows at the top. The raft arrow's starts as low as
+## the windows at the sides end, and a sign this tall hung from there over the player's head and what they said.
+const FRAME: Rect2 = Rect2(8.0, 48.0, 624.0, 252.0)
+## Where four rows of large letters stand over the player's head: they reach up into the band, so with those a sign
+## to the north starts beside them, and does not step aside each time somebody speaks.
+const LARGE_WORDS: Rect2 = Rect2(234.0, 80.0, 172.0, 100.0)
 const LINE_KEY: StringName = &"smoke_sign"
 ## Steps of 8 px along the frame's edge the smoke tries each way to get clear of a window (the libreta's
 ## card is 240 px wide).
-const SLIDE_TRIES: int = 16
+const SLIDE_TRIES: int = 20
+## The window's edge round the smoke, and how far out of the window the arrow's middle stands.
+const PAD_PX: float = 2.0
+const ARROW_OUT_PX: float = 6.0
+const STRAIGHT: Texture2D = preload("res://assets/art/ui/arrow_straight.png")
+const DIAGONAL: Texture2D = preload("res://assets/art/ui/arrow_diagonal.png")
 
 var tuning: SmokeSignTuning = SmokeSignTuning.standard()
 var session: CoopSession = null
@@ -31,6 +44,7 @@ var _layout_id: int = 0
 var _stood_s: float = 0.0
 var _said_here: bool = false
 var _rect: Rect2 = Rect2()
+var _octant: int = 0
 var _t: float = 0.0
 var _text: HudText = HudText.load_default()
 
@@ -59,9 +73,28 @@ func shown() -> bool:
 	return _rect.has_area()
 
 
-## The smoke's rect in HUD pixels; empty while hidden.
+## The whole sign's rect in HUD pixels, window and arrow; empty while hidden.
 func smoke_rect() -> Rect2:
 	return _rect
+
+
+## The window's rect in it.
+func window_rect() -> Rect2:
+	return _rect.grow(-_arrow_room()) if shown() else Rect2()
+
+
+## How big the whole sign is: the smoke, its window's edge, and room for the arrow on any side.
+func sign_px() -> Vector2:
+	return tuning.size_px + Vector2.ONE * 2.0 * (PAD_PX + _arrow_room())
+
+
+## The way the sign points, one of SiteArrow.DIRECTIONS.
+func direction() -> Vector2i:
+	return SiteArrow.DIRECTIONS[_octant]
+
+
+func _arrow_room() -> float:
+	return ARROW_OUT_PX + floorf(SiteArrow.ARROW_SIZE.x * 0.5)
 
 
 ## The people this peer's player has yet to meet, the nearest first.
@@ -104,12 +137,17 @@ func _place(delta: float) -> Rect2:
 	var point: Vector2 = _at(people[0])
 	if SiteArrow.VIEW.has_point(point):
 		return Rect2()
-	var frame: Rect2 = SiteArrow.frame
-	var half: Vector2 = tuning.size_px / 2.0
-	var centre: Vector2 = SiteArrow.place(point).get_center().clamp(frame.position + half, frame.end - half)
+	var room: Vector2 = sign_px()
+	var half: Vector2 = room / 2.0
+	# la-jaba-en-la-mano: on a phone, what the buttons leave of it.
+	var frame: Rect2 = SiteArrow.free_of(FRAME)
+	_octant = SiteArrow.octant_of(point)
+	var centre: Vector2 = SiteArrow.place(point, frame).get_center().clamp(frame.position + half, frame.end - half)
 	var blocked: Array[Rect2] = []
 	blocked.assign(avoid.call())
-	return TeammatePointers.clear_place(Rect2((centre - half).floor(), tuning.size_px), blocked, 8.0, SLIDE_TRIES)
+	if Letra.is_large():
+		blocked.append(LARGE_WORDS)
+	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES, frame)
 
 
 # The whole camp is met with the first of its people.
@@ -153,25 +191,17 @@ func _remark() -> void:
 	session.show_bubble(player, OtrosOjos.say(session, LINE_KEY, _text.line(LINE_KEY, locale), locale), null, tuning.line_s)
 
 
+## Which cell of the loop shows now.
+func cell() -> int:
+	return int(_t / tuning.cell_s) % maxi(int(tuning.sheet.get_width() / tuning.size_px.x), 1)
+
+
 func _draw() -> void:
 	if not shown():
 		return
-	var foot := Vector2(roundf(_rect.get_center().x), _rect.end.y - 2.0)
-	var climb: float = _rect.size.y - tuning.puff_px - 4.0
-	# Puffs grow as they climb and shrink away at the top; every outline first, then the shaded side, then
-	# the lit one, so the column reads as one.
-	for coat: int in 3:
-		for i: int in tuning.puffs:
-			var t: float = fmod(_t / tuning.rise_s + float(i) / float(tuning.puffs), 1.0)
-			var at := foot - Vector2(roundf(sin((t * 1.5 + 0.1) * TAU) * tuning.sway_px * t), roundf(2.0 + climb * t))
-			var radius: float = roundf(lerpf(1.0, tuning.puff_px, minf(t * 1.4, 1.0)) * minf((1.0 - t) * 5.0, 1.0))
-			if radius < 1.0:
-				continue
-			match coat:
-				0:
-					draw_circle(at, radius + 1.0, tuning.outline_color)
-				1:
-					draw_circle(at, radius, tuning.shade_color)
-				2:
-					draw_circle(at + Vector2(1.0, -1.0), radius - 1.0, tuning.smoke_color)
-	draw_rect(Rect2(foot - Vector2(2.0, 0.0), Vector2(4.0, 2.0)), tuning.ember_color)
+	var window: Rect2 = window_rect()
+	draw_style_box(get_theme_stylebox(&"panel", &"HudPanelThin"), window)
+	draw_texture_rect_region(tuning.sheet, window.grow(-PAD_PX), Rect2(Vector2(tuning.size_px.x * cell(), 0.0), tuning.size_px))
+	var out := Vector2(direction())
+	var at: Vector2 = window.get_center().floor() + (out * (window.size * 0.5 + Vector2.ONE * ARROW_OUT_PX)).round()
+	SiteArrow.draw_arrow(self, _octant, at, STRAIGHT, DIAGONAL)

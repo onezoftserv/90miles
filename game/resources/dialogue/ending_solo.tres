@@ -315,8 +315,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_solo_shore_turtle_2"
 speaker_id = &"narrator"
-text_es = "La Vieja te suelta en lo bajito, resopla y da la vuelta. El viaje no lo cobra: hoy anda generosa."
-text_en = "La Vieja lets you off in the shallows, snorts and turns around. No charge for the ride: she's feeling generous today."
+text_es = "La Vieja te suelta en lo bajito, resopla y da la vuelta. Eso fue un «cuídate», en tortuga."
+text_en = "La Vieja lets you off in the shallows, snorts and turns around. That was \"take care,\" in turtle."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_shore_turtle_3"]
@@ -355,8 +355,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_solo_shore_dolphin_pod_3"
 speaker_id = &"narrator"
-text_es = "Los delfines se van sin esperar propina. Tú te sacudes la arena, como si siempre se llegara así."
-text_en = "The dolphins leave without waiting for a tip. You brush off the sand, as if this were how people always arrive."
+text_es = "Los delfines te dejan en lo bajito y arrancan sin esperar propina. Seguro tienen otra carrera."
+text_en = "The dolphins drop you in the shallows and take off without waiting for a tip. They must have another fare."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_shore_any_2"]
@@ -379,8 +379,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_solo_count_2"
 speaker_id = &"narrator"
-text_es = "Por costumbre guardas un puesto a tu lado en la arena. Un cangrejo lo mira y sigue: hasta él respeta la cola."
-text_en = "Out of habit you save a spot beside you on the sand. A crab looks at it and moves on: even he respects the line."
+text_es = "Les guardas un puesto en la arena a los que faltan. Un cangrejo lo mira, lo piensa y sigue de largo."
+text_en = "You save a spot in the sand for the ones who are missing. A crab looks it over, thinks about it, and moves along."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_count_3"]
@@ -427,8 +427,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_pilote_2"
 speaker_id = &"narrator"
-text_es = "Pisamos arena: lo difícil ya pasó. Lo que queda es hacer cola, y pa' eso sobra entrenamiento."
-text_en = "We're on the sand: the hard part's over. All that's left is standing in line, and we've trained for that."
+text_es = "Pisamos arena, y con los dos pies. Los pilotes, pa' los pelícanos."
+text_en = "We're standing on sand, both feet. The pilings out there are for pelicans."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_pilote_3"]

@@ -237,7 +237,7 @@ func test_a_solo_run_builds_launches_and_reads_the_chip_at_sea() -> void:
 	assert_true(sea_hud.chip_covers())
 	assert_false((sea_hud.get_node("Integrity") as Label).visible, "the strip leaves its integrity words to the chip")
 	assert_eq(sea_hud.integrity_text("es"), run_hud.raft_chip.words(), "which reads the same words")
-	assert_eq(sea_hud.track_rect().position.x, CrossingHud.TRACK_RIGHT_PX, "and the track takes the whole strip")
+	assert_eq(sea_hud.track_rect().position.x, CrossingHud.TRACK_END_PX, "and the crossing takes the whole strip")
 	assert_true(run_hud.journey_row.at_sea())
 	assert_eq(run_hud.journey_row.mile(), Journey.mile_between(1, sea_hud.progress()))
 

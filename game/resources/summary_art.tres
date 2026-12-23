@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="SummaryArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/summary_art.gd" id="1_art"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/journey_strait.png" id="strait"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/journey_isles.png" id="isles"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/journey_raft.png" id="raft"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/journey_flag.png" id="flag"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/journey_marks.png" id="marks"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/journey_ends.png" id="ends"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_host.png" id="company"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/mark_knows.png" id="learned"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/mark_landed.png" id="next"]
+
+[sub_resource type="AtlasTexture" id="mark_islands"]
+atlas = ExtResource("marks")
+region = Rect2(0, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_days"]
+atlas = ExtResource("marks")
+region = Rect2(11, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_time"]
+atlas = ExtResource("marks")
+region = Rect2(22, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_texts"]
+atlas = ExtResource("marks")
+region = Rect2(33, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_album"]
+atlas = ExtResource("marks")
+region = Rect2(44, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_bag"]
+atlas = ExtResource("marks")
+region = Rect2(55, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_points"]
+atlas = ExtResource("marks")
+region = Rect2(66, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_sea"]
+atlas = ExtResource("marks")
+region = Rect2(77, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_ending"]
+atlas = ExtResource("marks")
+region = Rect2(88, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="mark_unsaved"]
+atlas = ExtResource("marks")
+region = Rect2(99, 0, 11, 11)
+
+[sub_resource type="AtlasTexture" id="end_thirst"]
+atlas = ExtResource("ends")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_hunger"]
+atlas = ExtResource("ends")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_drowning"]
+atlas = ExtResource("ends")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_removed"]
+atlas = ExtResource("ends")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_other"]
+atlas = ExtResource("ends")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_rock"]
+atlas = ExtResource("ends")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_debris"]
+atlas = ExtResource("ends")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_rotten"]
+atlas = ExtResource("ends")
+region = Rect2(112, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_poison"]
+atlas = ExtResource("ends")
+region = Rect2(128, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_fall"]
+atlas = ExtResource("ends")
+region = Rect2(144, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_hurricane"]
+atlas = ExtResource("ends")
+region = Rect2(160, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_lightning"]
+atlas = ExtResource("ends")
+region = Rect2(176, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_waterspout"]
+atlas = ExtResource("ends")
+region = Rect2(192, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="end_guard"]
+atlas = ExtResource("ends")
+region = Rect2(208, 0, 16, 16)
+
+[resource]
+script = ExtResource("1_art")
+strait = ExtResource("strait")
+isles = ExtResource("isles")
+raft = ExtResource("raft")
+flag = ExtResource("flag")
+marks = Dictionary[StringName, Texture2D]({
+&"islands": SubResource("mark_islands"),
+&"days": SubResource("mark_days"),
+&"time": SubResource("mark_time"),
+&"company": ExtResource("company"),
+&"texts": SubResource("mark_texts"),
+&"album": SubResource("mark_album"),
+&"bag": SubResource("mark_bag"),
+&"points": SubResource("mark_points"),
+&"learned": ExtResource("learned"),
+&"sea": SubResource("mark_sea"),
+&"ending": SubResource("mark_ending"),
+&"next": ExtResource("next"),
+&"unsaved": SubResource("mark_unsaved")
+})
+ends = Dictionary[StringName, Texture2D]({
+&"thirst": SubResource("end_thirst"),
+&"hunger": SubResource("end_hunger"),
+&"drowning": SubResource("end_drowning"),
+&"removed": SubResource("end_removed"),
+&"other": SubResource("end_other"),
+&"rock": SubResource("end_rock"),
+&"debris": SubResource("end_debris"),
+&"rotten": SubResource("end_rotten"),
+&"poison": SubResource("end_poison"),
+&"fall": SubResource("end_fall"),
+&"hurricane": SubResource("end_hurricane"),
+&"lightning": SubResource("end_lightning"),
+&"waterspout": SubResource("end_waterspout"),
+&"el_ciclon": SubResource("end_hurricane"),
+&"patrol_boat": SubResource("end_guard"),
+&"lancha_de_las_seis": SubResource("end_guard"),
+&"jet_ski": SubResource("end_guard"),
+&"shore_soldier": SubResource("end_guard")
+})

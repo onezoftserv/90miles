@@ -113,8 +113,10 @@ var fade: ScreenFade
 var load_wait: LoadWait
 ## contar-un-fallo: what the game's log keeps of this launch.
 var trail: RunTrail
-## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
-var pointer_hidden: bool = false
+## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays or the mouse rests.
+var pointer_hidden: bool:
+	get:
+		return pointer.out_of_sight
 var _run_started_s: float = 0.0
 # la-pausa-larga: the kept run that is being gone on with, while its session is made.
 var _going_on: Dictionary = {}
@@ -158,6 +160,8 @@ var _party_mile: int = 0
 @onready var _world: Node2D = $WorldView/Viewport/World
 @onready var _screens: Control = $Screens/Root
 @onready var _backdrop: ColorRect = $Screens/Root/Backdrop
+## desde-que-abre: the mouse's pointer, drawn as the game is.
+@onready var pointer: GamePointer = $Pointer
 
 
 func _init() -> void:
@@ -171,7 +175,6 @@ func _exit_tree() -> void:
 	IslandSource.give_up()
 	GameState.experiencia_level = 0
 	InputLabels.forget()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 # aunque-se-caiga: closing the window is leaving the run too.
@@ -188,6 +191,7 @@ func _ready() -> void:
 		if not settings.fullscreen_stored:
 			settings.fullscreen = _screen_is_small()
 		settings.save()
+	_come_home()
 	NetManager.join_failed.connect(_on_join_failed)
 	NetManager.host_failed.connect(_on_host_failed)
 	NetManager.outside_join_requested.connect(_on_outside_join)
@@ -221,10 +225,7 @@ func _ready() -> void:
 # goes while the gamepad plays and comes back as the mouse moves.
 func _input(event: InputEvent) -> void:
 	InputLabels.note(event)
-	pointer_hidden = InputLabels.current == InputLabels.Device.GAMEPAD and not event is InputEventMouse
-	var wanted: Input.MouseMode = Input.MOUSE_MODE_HIDDEN if pointer_hidden else Input.MOUSE_MODE_VISIBLE
-	if Input.mouse_mode != wanted:
-		Input.mouse_mode = wanted
+	pointer.heard(event)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -244,6 +245,8 @@ func apply_display() -> void:
 		return
 	if settings.fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		var screen := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
+		_leave_window(BootWindow.whole_lines(screen), BootWindow.own_scale(screen))
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	# el-mando-entero: below 640×360 the whole-number scale has no size left and cuts the view.
@@ -252,13 +255,40 @@ func apply_display() -> void:
 	var usable := DisplayServer.screen_get_usable_rect(screen_index)
 	var bar := _title_bar_px()
 	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size, bar))
+	var corner := DisplayFit.window_corner(usable, size, bar)
 	DisplayServer.window_set_size(size)
-	DisplayServer.window_set_position(DisplayFit.window_corner(usable, size, bar))
+	DisplayServer.window_set_position(corner)
+	_leave_window(BootWindow.window_lines(size, corner))
+
+
+# abre-como-se-cerro: how the window is now, for the next time the game opens. The engine opens on the first
+# screen, so a window on another one leaves nothing.
+func _leave_window(lines: String, scale: int = 0) -> void:
+	if settings_path != GameSettings.DEFAULT_PATH:
+		return
+	if DisplayServer.window_get_current_screen() == DisplayServer.get_primary_screen():
+		BootWindow.keep(lines, scale)
+	else:
+		BootWindow.forget()
+
+
+# abre-como-se-cerro: a place is counted from the corner of all the screens together. With another screen plugged in or
+# gone since then it can lie on the wrong one, and the window would stay there; the engine always opens on the first.
+func _come_home() -> void:
+	if framed or DisplayServer.get_name() == "headless" or settings_path != GameSettings.DEFAULT_PATH:
+		return
+	var kept: bool = int(ProjectSettings.get_setting("display/window/size/initial_position_type", 1)) == 0
+	if kept and DisplayServer.window_get_current_screen() != DisplayServer.get_primary_screen():
+		DisplayServer.window_set_current_screen(DisplayServer.get_primary_screen())
 
 
 func _screen_is_small() -> bool:
 	if framed or DisplayServer.get_name() == "headless":
 		return false
+	# abre-como-se-cerro: the settings can be gone and the window's own lines not. On the whole screen it has no bar
+	# to measure.
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	var screen_index := DisplayServer.window_get_current_screen()
 	return DisplayFit.wants_whole_screen(DisplayServer.screen_get_size(screen_index), DisplayServer.screen_get_usable_rect(screen_index).size, _title_bar_px())
 
@@ -892,6 +922,8 @@ func _on_host_lost() -> void:
 	# An open run menu closes first, so it neither keeps the focus nor holds the input (design D8).
 	if hud != null and hud.pause_menu != null:
 		hud.pause_menu.resume()
+	# con-nombre-y-apellido: the menus' sea behind the window and not a black screen: the run is going.
+	_backdrop.visible = true
 	flow = Flow.HOST_LOST
 	if in_run and session != null and not session.put_away:
 		_add_up_cut(SummaryScreen.CUT_NOTE)
@@ -1713,6 +1745,7 @@ func _on_libreta_line(entry: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
+	pointer.in_run = flow == Flow.RUN
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()

@@ -22,6 +22,9 @@ extends Control
 ## lo-ganado: "Para el próximo viaje" says what the next run is like: the points while they buy something,
 ## the skills this run raised, the level, and the closest thing left to win. "Recuerdos" opens that page
 ## over the summary, so the points are spent before "Otra vez". Up and down scroll the list.
+## en-que-paro: every total has its picture and they stand in one row while they fit, a line runs beside each
+## heading, a picture stands before each line about the next run, and the libreta's pages read as a list, the
+## day and the mile on the left. The window never leaves the screen: the list gives way first.
 ## antes-de-zarpar: it opens with what the next run sets out with, the oficio and the keepsakes. A lone
 ## player's "Otra vez" passes no lobby, so "Tu oficio" and "Tu pinta" open those windows here.
 
@@ -99,6 +102,9 @@ const LOST_TUNE_AFTER_S: float = 2.4
 const INSET_CAP_PX: float = 200.0
 ## con-el-dedo-al-final: a phone's page gives the list all the room there is, and it needs no more than this.
 var inset_cap_px: float = INSET_CAP_PX
+## en-que-paro: what is left between the window and the screen's edge, above and below.
+const EDGE_PX: float = 6.0
+const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
 
 ## The RunSummary on show, or null before show_summary.
 var summary: RunSummary
@@ -135,8 +141,6 @@ var strip: JourneyStrip = JourneyStrip.new()
 var _prizes: Array[PrizeRow] = []
 var _prizes_shown: int = 0
 var _prize_left_s: float = 0.0
-# el-album: "Álbum: 5 de 13" beside the other totals, made once from the texts label.
-var _album: Label = null
 # una-meta-a-tu-alcance: this peer's own player died, whatever became of the party.
 var _died: bool = false
 # las-estampas-guardadas: this player's look, for the pictures on the Finales page.
@@ -145,12 +149,16 @@ var _pinta: String = ""
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = %Heading
 @onready var extras: HBoxContainer = %ExtrasRow
+## con-ojos-frescos: the paper the list is on; the list scrolls inside its edge, never over it.
+@onready var inset: PanelContainer = %Inset
 @onready var scroll: ScrollContainer = %Scroll
 @onready var islands: Label = %Islands
 @onready var days: Label = %Days
 @onready var run_length: Label = %Length
 @onready var companions: Label = %Companions
 @onready var texts: Label = %Texts
+## el-album: "Álbum: 5 de 13" beside the other totals.
+@onready var album: Label = %Album
 @onready var note: Label = %Note
 @onready var restart_button: Button = %Restart
 @onready var home_button: Button = %Home
@@ -179,8 +187,13 @@ static func format_texts(found: int) -> String:
 
 
 func _ready() -> void:
-	heading.add_sibling(strip)
+	(heading.get_parent().get_node(^"Rule") as Control).add_sibling(strip)
 	strip.visible = false
+	var totals: Dictionary[StringName, Label] = {
+		&"islands": islands, &"days": days, &"time": run_length, &"company": companions, &"texts": texts, &"album": album,
+	}
+	for mark: StringName in totals:
+		(totals[mark].get_parent().get_node(^"Mark") as TextureRect).texture = ART.marks[mark]
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
 	recuerdos_button.pressed.connect(open_recuerdos)
@@ -310,7 +323,7 @@ func _refill_experiencia() -> void:
 	if box == null or summary == null:
 		return
 	for child: Node in box.get_children():
-		if child.has_meta(&"experiencia_text"):
+		if child.has_meta(&"experiencia_row"):
 			box.remove_child(child)
 			child.queue_free()
 	_fill_experiencia(box, summary)
@@ -368,7 +381,9 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	companions.visible = shown.companions_saved > 0 or shown.companions_lost > 0
 	texts.visible = shown.texts_found > 0
 	_show_album(shown)
-	extras.visible = companions.visible or texts.visible or (_album != null and _album.visible)
+	extras.visible = companions.visible or texts.visible or album.visible
+	for total: Label in [companions, texts, album]:
+		(total.get_parent() as Control).visible = total.visible
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -403,7 +418,7 @@ static func is_own(entry: Dictionary, local_peer: int) -> bool:
 func _show_entry(entry: Dictionary, tipped: Dictionary[StringName, bool], own: bool) -> void:
 	var made := SummaryRow.new()
 	_rows.add_child(made)
-	made.show_entry(entry, own)
+	made.show_entry(entry, summary.looks.get(entry.get("peer", 0), {}), own)
 	var cause: StringName = entry.get("cause", &"")
 	if tipped.has(cause):
 		made.set_tip("")
@@ -423,7 +438,7 @@ func _show_prizes(shown: RunSummary) -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override(&"separation", 3)
 	_rows.add_child(box)
-	box.add_child(_libreta_label(PRIZES_HEADING, &"PanelHeading"))
+	box.add_child(_heading(PRIZES_HEADING))
 	for prize: RunPrize in shown.prizes:
 		var row := PrizeRow.new(prize)
 		row.modulate.a = 0.0
@@ -459,11 +474,19 @@ func prizes_shown() -> int:
 ## The libreta's lines on show under the rows, top to bottom ("" lines never show).
 func libreta_lines() -> Array[String]:
 	var found: Array[String] = []
-	var box := _rows.get_node_or_null(NodePath(LIBRETA_BOX))
+	for label: Label in _said(LIBRETA_BOX, &"libreta_text"):
+		found.append(label.text)
+	return found
+
+
+# The labels that say something under the heading of `box_name`, top to bottom: the ones marked `kind`.
+func _said(box_name: StringName, kind: StringName) -> Array[Label]:
+	var found: Array[Label] = []
+	var box := _rows.get_node_or_null(NodePath(box_name))
 	if box != null:
-		for child: Node in box.get_children():
-			if child.has_meta(&"libreta_text"):
-				found.append((child as Label).text)
+		for child: Node in box.find_children("*", "Label", true, false):
+			if child.has_meta(kind):
+				found.append(child as Label)
 	return found
 
 
@@ -475,18 +498,28 @@ func _show_libreta(shown: RunSummary) -> void:
 	var box := VBoxContainer.new()
 	box.name = LIBRETA_BOX
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override(&"separation", 1)
+	box.add_theme_constant_override(&"separation", 3)
 	_rows.add_child(box)
-	box.add_child(_libreta_label(LIBRETA_HEADING, &"PanelHeading"))
+	box.add_child(_heading(LIBRETA_HEADING))
+	var heads: Array[Label] = []
 	for page: Dictionary in pages:
-		var header: String = page.get("header", "")
-		if not header.is_empty():
-			var head := _libreta_label(header)
-			head.modulate.a = 0.7
-			box.add_child(head)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", 8)
+		box.add_child(row)
+		var head := Label.new()
+		head.theme_type_variation = &"PanelQuiet"
+		head.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		head.text = page.get("header", "")
+		row.add_child(head)
+		heads.append(head)
 		var line := _libreta_label(page.get("text", ""))
 		line.set_meta(&"libreta_text", true)
-		box.add_child(line)
+		row.add_child(line)
+	var widest: float = 0.0
+	for head: Label in heads:
+		widest = maxf(widest, head.get_combined_minimum_size().x)
+	for head: Label in heads:
+		head.custom_minimum_size.x = widest
 
 
 ## la-experiencia: the line under "La experiencia", or "" when the run was not counted.
@@ -509,11 +542,8 @@ static func experiencia_text(shown: RunSummary, died: bool = false) -> String:
 ## la-experiencia, los-recuerdos: the lines on show under "La experiencia", top to bottom.
 func experiencia_lines() -> Array[String]:
 	var found: Array[String] = []
-	var box := _rows.get_node_or_null(NodePath(EXPERIENCIA_BOX))
-	if box != null:
-		for child: Node in box.get_children():
-			if child.has_meta(&"experiencia_text"):
-				found.append((child as Label).text)
+	for label: Label in _said(EXPERIENCIA_BOX, &"experiencia_text"):
+		found.append(label.text)
 	return found
 
 
@@ -527,7 +557,7 @@ func _show_experiencia(shown: RunSummary) -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override(&"separation", 3)
 	_rows.add_child(box)
-	box.add_child(_libreta_label(EXPERIENCIA_HEADING, &"PanelHeading"))
+	box.add_child(_heading(EXPERIENCIA_HEADING))
 	_fill_experiencia(box, shown)
 
 
@@ -537,9 +567,35 @@ func _fill_experiencia(box: Node, shown: RunSummary) -> void:
 	if not sets_out.is_empty():
 		lines.push_front(sets_out)
 	for won: String in lines:
+		var row := HBoxContainer.new()
+		row.set_meta(&"experiencia_row", true)
+		row.add_theme_constant_override(&"separation", 6)
+		box.add_child(row)
+		var mark := TextureRect.new()
+		mark.texture = ART.marks[&"bag" if won == sets_out else mark_of(won, shown)]
+		mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(mark)
 		var label := _libreta_label(won)
+		label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		label.set_meta(&"experiencia_text", true)
-		box.add_child(label)
+		row.add_child(label)
+
+
+## en-que-paro: which of SummaryArt's marks stands before `line`, one of `won_lines(shown)`; the level's is the
+## sea, that gets rougher or calmer.
+static func mark_of(line: String, shown: RunSummary) -> StringName:
+	if line == Habla.t(UNSAVED):
+		return &"unsaved"
+	if line == shown.closest:
+		return &"next"
+	if not shown.carried.is_empty() and line == Habla.t(CARRIED) % shown.carried:
+		return &"learned"
+	if line == Habla.t(ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total]:
+		return &"ending"
+	if line in [Habla.t(POINTS_LEFT) % shown.points_banked, Habla.t(POINTS_FULL) % shown.points_banked, Habla.t(POINTS) % [shown.points_earned, shown.points_banked]]:
+		return &"points"
+	return &"sea"
 
 
 ## antes-de-zarpar: what the next run sets out with: "Sales de Pescador. En tu bulto: Foto de la familia."
@@ -587,12 +643,29 @@ static func won_lines(shown: RunSummary, died: bool = false) -> Array[String]:
 	return lines
 
 
+# A heading of the list, and a line to the list's edge.
+func _heading(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 6)
+	var label := Label.new()
+	label.theme_type_variation = &"PanelHeading"
+	label.text = text
+	row.add_child(label)
+	var rule := HSeparator.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(rule)
+	return row
+
+
 func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Label:
 	var label := Label.new()
 	label.theme_type_variation = variation
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.text = text
+	HudStyle.keep_rows(label)
 	return label
 
 
@@ -608,7 +681,8 @@ func _play_ending(shown: RunSummary) -> void:
 	# el-estrecho: the ending's scene first; a landing then reads the libreta back.
 	ending.known = shown.ending_known()
 	if shown.ending:
-		ending.play(shown.ending_pages + shown.again + shown.libreta + shown.landing, scene_pages, picture)
+		var before: Array[Dictionary] = shown.ending_pages + shown.again + shown.libreta
+		ending.play(before + shown.landing, scene_pages, picture, before.size())
 	else:
 		ending.play(shown.ending_pages, scene_pages, picture)
 
@@ -665,9 +739,12 @@ static func _is_dead(shown: RunSummary, local_peer: int) -> bool:
 func _fit_inset() -> void:
 	if not is_node_ready():
 		return
-	# The inset's own border sits inside its size, so the rows get its height less the border.
-	var border: float = scroll.get_theme_stylebox(&"panel").get_minimum_size().y
-	var fitted: float = minf(_rows.get_combined_minimum_size().y + border, inset_cap_px)
+	# The inset's own border sits round the scroll, so the rows get its height less the border.
+	var border: float = inset.get_theme_stylebox(&"panel").get_minimum_size().y
+	# en-que-paro: and never so tall that the window leaves the screen.
+	var others: float = panel.get_combined_minimum_size().y - inset.get_combined_minimum_size().y
+	var cap: float = minf(inset_cap_px, size.y - EDGE_PX * 2.0 - others)
+	var fitted: float = minf(_rows.get_combined_minimum_size().y, cap - border)
 	if not is_equal_approx(scroll.custom_minimum_size.y, fitted):
 		scroll.custom_minimum_size.y = fitted
 
@@ -742,16 +819,8 @@ func row(index: int) -> SummaryRow:
 	return found[index] if index >= 0 and index < found.size() else null
 
 
-
 func _show_album(shown: RunSummary) -> void:
-	if _album == null and texts != null and texts.get_parent() != null:
-		_album = texts.duplicate() as Label
-		_album.unique_name_in_owner = false
-		_album.name = "Album"
-		texts.get_parent().add_child(_album)
-	if _album == null:
-		return
-	_album.text = Habla.t("Álbum: %d de %d") % [shown.album_seen, shown.album_total]
+	album.text = Habla.t("Álbum: %d de %d") % [shown.album_seen, shown.album_total]
 	if shown.album_new > 0:
-		_album.text += ALBUM_NEW % shown.album_new
-	_album.visible = shown.album_total > 0 and shown.album_seen > 0
+		album.text += ALBUM_NEW % shown.album_new
+	album.visible = shown.album_total > 0 and shown.album_seen > 0

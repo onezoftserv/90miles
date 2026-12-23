@@ -320,7 +320,7 @@ func test_someone_never_met_is_remembered_by_a_flag() -> void:
 	var lit := _pages(DataEnums.Ending.TODOS, papo, [LAMP])
 	assert_true(lit.has(CREDIT_ES), "the lamp was lit: the credit line")
 	assert_eq(lit.find(CREDIT_ES), lit.find(PILOTE_ES) + 1, "in the credits, after the epilogue")
-	assert_true(lit.any(func(text: String) -> bool: return text.begins_with("Papo se baja")), "Papo's line still shows")
+	assert_true(lit.any(func(text: String) -> bool: return text.begins_with("Papo vira pa'trás")), "Papo's line still shows")
 	assert_false(_pages(DataEnums.Ending.TODOS, papo).has(CREDIT_ES), "unlit: nothing")
 	for ending: int in SCENES:
 		var with_lamp := _pages(ending, {}, [LAMP], DataEnums.Vessel.RAFT, 1)
@@ -335,7 +335,7 @@ func test_a_role_needs_conditions_and_any_fate_to_fill_for_someone_never_met() -
 	var open := _pages(DataEnums.Ending.TODOS, papo, [LAMP])
 	assert_false(open.has(CREDIT_ES), "a role with no conditions is for those met")
 	assert_eq(open, before, "nothing added")
-	assert_true(open.any(func(text: String) -> bool: return text.begins_with("Papo se baja")), "and Papo's line still shows")
+	assert_true(open.any(func(text: String) -> bool: return text.begins_with("Papo vira pa'trás")), "and Papo's line still shows")
 	_remembered(EndingRoleData.NpcEndState.ARRIVED, [_flag(LAMP)] as Array[ConditionData])
 	assert_false(_pages(DataEnums.Ending.TODOS, papo, [LAMP]).has(CREDIT_ES), "nor one for a fate, which needs someone met")
 	# Met, the same role fills by the fate and the flag together.
@@ -359,7 +359,7 @@ func test_a_companions_role_can_wait_for_a_flag() -> void:
 	var plain := _pages(DataEnums.Ending.TODOS, papo)
 	var flagged := _pages(DataEnums.Ending.TODOS, papo, [&"ramon_photo"])
 	assert_eq(flagged.size(), plain.size() + 1, "the gated role adds his line once more")
-	assert_true(flagged[flagged.find(PILOTE_ES) + 1].begins_with("Papo se baja"), "in the credits slot")
+	assert_true(flagged[flagged.find(PILOTE_ES) + 1].begins_with("Papo vira pa'trás"), "in the credits slot")
 
 
 func test_fill_reads_the_summarys_flags_and_the_kids_arrival() -> void:

@@ -1,0 +1,3 @@
+- [x] 1. `tools/art/smoke.py` and `smoke_sign.png`.
+- [x] 2. `SmokeSigns` draws the loop; the circles' numbers leave the tuning.
+- [x] 3. Tests with exactly 1 player, offline; seen in the running game over sand and sea (`capture_hud_pieces.tscn -- --only=smoke`).

@@ -12,6 +12,8 @@ extends HudHoldPanel
 ## strip's own slots.
 
 const ANSWER_LINES: int = 2
+## con-ojos-frescos: the trader's answer has a colour of its own, or it reads as one more offer of the list.
+const ANSWER_COLOR: Color = Color("#d9a066")
 const SLOT_GAP_PX: float = 8.0
 const ARROW_GAP_PX: float = 2.0
 
@@ -151,6 +153,7 @@ func _refresh() -> void:
 	var answer_rows: PackedStringArray = wrapped(_answer)
 	for index: int in mini(answer_rows.size(), ANSWER_LINES):
 		_set_row(least_rows - ANSWER_LINES + index, answer_rows[index])
+		_rows[least_rows - ANSWER_LINES + index].self_modulate = ANSWER_COLOR
 	_show_slots(body, held, unit)
 
 

@@ -17,7 +17,7 @@ const PATH: String = "res://resources/ropes_tuning.tres"
 @export var priority: int = 0
 ## How long the line about a hit the ropes took shows.
 @export var line_s: float = 3.5
-## Spanish then English, in turn from one hit to the next.
+## In as many ways, the same ones in Spanish and in English: another from one hit to the next (LineWays).
 @export var held_es: PackedStringArray = PackedStringArray()
 @export var held_en: PackedStringArray = PackedStringArray()
 

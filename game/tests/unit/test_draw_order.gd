@@ -3,8 +3,8 @@ extends GutTest
 ## T6), with exactly 1 player, offline: through the game shell, a solo player one tile north of a
 ## palm is drawn under it and, after walking to one tile south, over it, and no node changes its
 ## parent; ground layers sit below 0, the trees and plants on them at the players' own level, the
-## crossing's sea at -40 and its deck at -20 under the riders, and the name tag and speech bubble at
-## 20 over any crown; after travelling to the coast cay, a player on its land is drawn over its
+## crossing's sea at -40 and its deck at -20 under the riders, the speech bubble at 21 over any crown and
+## the name tag on a layer over the world and its night; after travelling to the coast cay, a player on its land is drawn over its
 ## terrain. The order is read from the tree by Godot's 2D rules (DrawOrder; a headless run renders
 ## nothing), whose own reading is checked first.
 
@@ -18,9 +18,7 @@ const TILE: float = 16.0
 const COAST: StringName = &"coast_cay"
 const CROSSING_SEA_Z: int = -40
 const CROSSING_DECK_Z: int = -20
-const OVERHEAD_Z: int = 20
-## una-sola-cuenta: speech over every name, so a teammate standing close covers no word.
-const SPEECH_Z: int = OVERHEAD_Z + 1
+const SPEECH_Z: int = 21
 ## Frames a two-tile walk may take at walking speed, with room to spare.
 const WALK_FRAMES: int = 240
 ## The session's own containers, filled by its spawners.
@@ -215,20 +213,15 @@ func test_ground_is_under_the_player_and_overhead_text_over_a_crown() -> void:
 	tag.name = "NameTag"
 	body.add_child(tag)
 	var bubble := shell.session.show_bubble(body, "¡Ayuda!")
-	assert_eq(tag.z_index, OVERHEAD_Z, "the name tag's z")
+	assert_gt(tag.over.layer, 0, "a tag over a player behind a palm shows over the crown")
 	assert_eq(bubble.z_index, SPEECH_Z, "the speech bubble's z")
-	assert_true(DrawOrder.drawn_after(tag, _crown(palm)), "a tag over a player behind a palm shows over the crown")
 	assert_true(DrawOrder.drawn_after(bubble, _crown(palm)), "so does a bubble")
 
 
-func test_the_name_tag_draws_at_20_and_the_speech_bubble_over_it() -> void:
-	var tag := NAME_TAG_SCENE.instantiate() as Node2D
+func test_the_speech_bubble_draws_at_21() -> void:
 	var bubble := SPEECH_BUBBLE_SCENE.instantiate() as Node2D
-	assert_eq(tag.z_index, OVERHEAD_Z)
-	assert_true(tag.z_as_relative)
 	assert_eq(bubble.z_index, SPEECH_Z)
 	assert_true(bubble.z_as_relative)
-	tag.free()
 	bubble.free()
 
 

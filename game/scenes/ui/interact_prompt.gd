@@ -123,6 +123,9 @@ var list_open: Callable = func() -> bool: return false
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects the prompt keeps clear of; RunHud answers.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## con-ojos-frescos: the other signs of this HUD over the world (PartyMarks' plates), which a name under them gives
+## way to, like to this prompt; RunHud sets it.
+var plates: Callable = func() -> Array[Rect2]: return []
 ## The hidden marks, which a prompt over a player sits above; RunHud sets it.
 var marks: BodyMarks = null
 ## The interactable the prompt is over, or null.
@@ -904,7 +907,7 @@ func _show(said: PackedStringArray) -> void:
 	panel.position = Vector2.ZERO
 	panel.size = rect.size
 	ring.visible = _has_ring(target)
-	ring.position = Vector2(PAD_PX, 0.0)
+	ring.position = Vector2(PAD_PX, floorf((Letra.row_px() - HudRing.SIZE.y) / 2.0))
 	ring.set_value(_press.progress() if _press.target == target else 0.0)
 	_show_bar(shown.size() - 1)
 	_set_lines(shown, indents)
@@ -989,7 +992,9 @@ func _draw() -> void:
 func _over_player(player: PlayerBody) -> Vector2:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
 	var origin: Vector2 = (to_hud.call(canvas.origin) as Vector2).round()
-	var label_top: Vector2 = to_hud.call(canvas * Vector2(0.0, NameTag.label_top_over(player)))
+	var tag := player.get_node_or_null(^"NameTag") as NameTag
+	var raised: float = tag.raised_px() if tag != null and tag.visible else 0.0
+	var label_top: Vector2 = to_hud.call(canvas * Vector2(0.0, NameTag.label_top_over(player) - raised))
 	var bottom: float = roundf(label_top.y) - PLAYER_GAP_PX
 	if is_instance_valid(marks) and marks.has_marker(player):
 		bottom = minf(bottom, marks.marker_rect(player).position.y - PLAYER_GAP_PX)
@@ -1054,7 +1059,7 @@ func _set_lines(shown: PackedStringArray, indents: Array[float]) -> void:
 		var label := Label.new()
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 		add_child(label)
 		_labels.append(label)
 	for i: int in _labels.size():
