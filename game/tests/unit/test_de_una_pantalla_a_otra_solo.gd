@@ -582,6 +582,7 @@ func test_the_summary_of_a_run_cut_short_waits_for_the_dark_too() -> void:
 	var made := RunSummary.new()
 	made.entries = [{"name": "Yuni", "dead": false, "cause": &"", "cause_label": "", "line": "", "line_id": &"", "peer": 1, "route": "", "route_id": &""}] as Array[Dictionary]
 	shell._cut = made
+	shell._cut_perfil = Perfil.load_from(Perfil.path_beside(settings_path))
 	shell.fade.cover(Color.BLACK)
 	shell._show_cut()
 	var summary := shell.screen as SummaryScreen

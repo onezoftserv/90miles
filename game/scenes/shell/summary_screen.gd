@@ -52,8 +52,8 @@ const WAITING_NOTE: String = "Esperando al anfitrión…"
 ## the way there.
 const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo con calma."
 const BOAT_TEXT: String = "Al bote"
-## de-una-pantalla-a-otra: what moves the focus along the row of buttons.
-const FOCUS_ACTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]
+## de-una-pantalla-a-otra: what moves the focus along the row of buttons, or the list.
+const DIRECTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_focus_next", &"ui_focus_prev"]
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
@@ -291,8 +291,8 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return
-	# de-una-pantalla-a-otra: whoever dies walking still pushes the stick: that moves no focus nobody can see.
-	var turns: bool = waits and FOCUS_ACTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
+	# de-una-pantalla-a-otra: whoever dies walking still pushes the stick: that moves nothing nobody can see.
+	var turns: bool = waits and DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
 	if click == null and not turns and not event.is_action(&"ui_accept"):
 		return
 	var drags: bool = click != null and panel.is_visible_in_tree() and scroll.get_global_rect().has_point(click.position)
@@ -430,9 +430,7 @@ func _refill_experiencia() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if recuerdos != null or window != null or ending != null:
 		return
-	if _is_unseen() and (event.is_action(&"ui_down") or event.is_action(&"ui_up")):
-		pass
-	elif event.is_action_pressed(&"ui_down", true):
+	if event.is_action_pressed(&"ui_down", true):
 		scroll.scroll_vertical += SCROLL_STEP_PX
 	elif event.is_action_pressed(&"ui_up", true):
 		scroll.scroll_vertical -= SCROLL_STEP_PX
