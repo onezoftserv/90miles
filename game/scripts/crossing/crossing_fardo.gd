@@ -107,11 +107,12 @@ func rebind(old_peer: int, new_peer: int) -> void:
 
 
 ## The line every rider reads now in `locale`, or "": the taken line for `line_s` from the take; the
-## sighting line for `line_s` from when the bale comes on the sea, while nobody has taken it.
+## sighting line for `line_s` from when the bale comes on the sea, while nobody has taken it. Each of its ways
+## the one this peer's player has not read or read longest ago (lo-que-trae-el-mar).
 func line_for(crossing: Crossing, locale: String) -> String:
 	var now: float = crossing.elapsed_s
 	if taken_at_s >= 0.0 and now >= taken_at_s - Crossing.EPSILON_S and now < taken_at_s + tuning.line_s:
-		return CrossingText.pick(tuning.taken_line, locale)
+		return crossing.words.line(crossing.session(), "fardo_taken", tuning.taken_line, locale)
 	if taker != 0 or crossing.plan == null:
 		return ""
 	var index: int = piece(crossing.tuning, tuning)
@@ -120,7 +121,7 @@ func line_for(crossing: Crossing, locale: String) -> String:
 		return ""
 	var shows: float = crossing.plan.beat_at(at).time_s - crossing.tuning.hazard_lead_s
 	if now >= shows - Crossing.EPSILON_S and now < shows + tuning.line_s:
-		return CrossingText.pick(tuning.sight_line, locale)
+		return crossing.words.line(crossing.session(), "fardo_sight", tuning.sight_line, locale)
 	return ""
 
 

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Somebody has your raft
-In a run whose number deals it, somebody SHALL come once for the raft the party landed with, on island 3 or on island 4, each as likely, whichever heading they took: the clerk ("The clerk and his three windows") or the seller ("The man who sells your raft"). The number alone deals whether (one run in two, data), which island and who, with dice of its own, and deals nothing at run number 0; who comes is the highest of one roll for each card there is, so a card added later takes its share of the runs and every other run keeps the one it had. He SHALL call out 20 s (data) after the party lands, or at once when a player before that opens a mend or a fitting on the raft or presses to launch it. The run is marked `balsa:vino` at that call, and with that mark set nobody comes again. The raft is held from the call ("A held raft"). He walks up from a free cell 10 to 16 steps away, the farthest from any player, and what he does begins when he stands at the raft, under the beach umbrella he plants beside it: the free cells next to its pole are shade until he goes. Nobody comes to a party that landed there without a raft (another way off, a raft that broke or was carried past, a capture or its release), nor on the secret cay. On an island with no room for the card that was dealt the other SHALL come, and with room for neither, nobody. He cannot be hurt, robbed or pushed, and creatures and patrols take no notice of him. With exactly 1 player, offline, it is the same.
+In a run whose number deals it, somebody SHALL come once for the raft the party landed with, on island 3 or on island 4, each as likely, whichever heading they took: the clerk ("The clerk and his three windows") or the seller ("The man who sells your raft"). The number alone deals whether (one run in two, data), which island and who, with dice of its own, and deals nothing at run number 0; who comes is the highest of one roll for each card there is, so a card added later takes its share of the runs and every other run keeps the one it had. He SHALL call out 20 s (data) after the party lands, or at once when a player before that opens a mend or a fitting on the raft or presses to launch it. The run is marked `balsa:vino` at that call, and with that mark set nobody comes again. The raft is held from the call ("A held raft"). He walks up from a free cell 10 to 16 steps away, the farthest from any player, and what he does begins when he stands at the raft, under the beach umbrella he plants beside it: the free cells next to its pole are shade until he goes. A raft that came in tow ("A boat tows the raft") was landed with like any other. Nobody comes to a party that landed there without a raft (left behind, broken or carried past, a capture or its release), nor on the secret cay. On an island with no room for the card that was dealt the other SHALL come, and with room for neither, nobody. He cannot be hurt, robbed or pushed, and creatures and patrols take no notice of him. With exactly 1 player, offline, it is the same.
 
 #### Scenario: Solo, the shout
 - **GIVEN** one offline player on a run whose number deals the clerk to island 3, who landed there with a raft at 58 of 100
@@ -14,7 +14,7 @@ In a run whose number deals it, somebody SHALL come once for the raft the party 
 - **THEN** nobody leaves, nothing is spent, the same shout is heard, and the raft is held
 
 #### Scenario: Solo, no raft, nobody
-- **GIVEN** the same run, whose player reaches island 3 in the skiff
+- **GIVEN** the same run, whose player reaches island 3 with the dolphins
 - **WHEN** they build a raft there and launch it
 - **THEN** nobody came and it sails
 
@@ -65,12 +65,17 @@ Whoever holds the raft SHALL leave by himself 240 s (data; eight hours of the ga
 - **THEN** the norte and the vigilance stand as 60 s after the landing, and thirst fell as on any beach
 
 ### Requirement: Leaving the raft to them
-When the party travels on by another way while the raft is held, the run SHALL be marked `balsa:<card>:dejada`; the raft, its fittings and whatever is in its box and on its stove stay behind, as with any raft left on a beach. A capture or its release marks nothing: nobody chose to leave it. The raft's prompt SHALL say that the other ways off are in the libreta only while the island offers a route that is not the raft's. A part of a party that leaves another way changes nothing for whoever stays. With exactly 1 player, offline, the same.
+When the party travels on by another way while the raft is held, the run SHALL be marked `balsa:<card>:dejada`; the raft, its fittings and whatever is in its box and on its stove stay behind, as with any raft left on a beach, also when the way off is a boat that tows ("A boat tows the raft"), whose prompt says so before it is boarded. A capture or its release marks nothing: nobody chose to leave it. The raft's prompt SHALL say that the other ways off are in the libreta only while the island offers a route that is not the raft's. A part of a party that leaves another way changes nothing for whoever stays. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo takes the skiff
 - **GIVEN** one offline player on the mangrove whose raft the clerk holds, with the skiff mended
-- **WHEN** they leave in it with 40 s of his hours to go, and land on the next island
-- **THEN** the run is marked `balsa:retenida:dejada`, and they landed without a raft
+- **WHEN** they read its prompt, leave in it with 40 s of his hours to go, and land on the next island
+- **THEN** the prompt said "Tu balsa se queda aquí.", nothing was drawn astern, the run is marked `balsa:retenida:dejada`, and they landed without a raft
+
+#### Scenario: Solo, let go and towed
+- **GIVEN** the same player, who cuts the chain and then leaves in the skiff
+- **WHEN** they land
+- **THEN** the raft came in tow, and the run is marked `balsa:retenida:cadena` and nothing else
 
 #### Scenario: Solo, no other way
 - **GIVEN** one offline player on a reef that offers no route but the raft's
@@ -89,3 +94,33 @@ Going on with a run that was put down on that island begins the island again fro
 - **GIVEN** one offline player who gave the seller one wrong answer and put the run down
 - **WHEN** they go on and he comes again
 - **THEN** he asks for six coconuts and not four, and has one question left
+
+## MODIFIED Requirements
+
+### Requirement: A boat tows the raft
+A route whose vessel is a boat (`RouteData.tows_raft`) SHALL bring the party's finished raft along: when the party lands by a crossing, a boat that tows ended it whole (not broken, not rammed, not carried past the island) and a finished raft still stands on the island left, that raft lands as "Beaching by vessel" says. Swimmers, the board, La Vieja, the dolphins and the almendrón tow nothing, and no boat tows a raft that somebody has ("A held raft") when the last of the party leaves. While a finished raft stands on the island, a carrier ready to ride SHALL say in its prompt "Tu balsa va a remolque." ("Your raft comes in tow.") when it tows and "Tu balsa se queda aquí." ("Your raft stays behind.") when it does not or while somebody has the raft, unless a living player ashore would not board. With exactly 1 player the same holds.
+
+#### Scenario: Solo, the mended launch
+- **GIVEN** exactly one player, offline, with a finished raft at 90 with a cajón holding 3 nails, beside the mended launch
+- **WHEN** they read its prompt, sail and land
+- **THEN** the prompt said "Tu balsa va a remolque." and the raft lies on the next island at 60 with its cajón and the 3 nails
+
+#### Scenario: Solo, the boat breaks
+- **GIVEN** exactly one player, offline, towing a finished raft
+- **WHEN** the boat breaks and they swim ashore
+- **THEN** no raft is beached
+
+#### Scenario: Solo, on La Vieja
+- **GIVEN** exactly one player, offline, with a finished raft on the island, beside La Vieja, fed
+- **WHEN** they read her prompt
+- **THEN** it says "Tu balsa se queda aquí."
+
+#### Scenario: Somebody stays
+- **GIVEN** three players, a finished raft, and Ramón's boat with two of them beside it
+- **WHEN** one of the two reads its prompt
+- **THEN** it says neither line, and if the third later sails the raft it lands as any raft does
+
+#### Scenario: Solo, a raft on a chain
+- **GIVEN** exactly one player, offline, with a finished raft that the clerk holds, beside Ramón's boat, theirs to ride
+- **WHEN** they read its prompt, ride and land
+- **THEN** it said "Tu balsa se queda aquí.", and no raft is beached

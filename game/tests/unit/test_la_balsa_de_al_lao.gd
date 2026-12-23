@@ -51,9 +51,9 @@ func test_the_words_fit_and_are_in_both_languages() -> void:
 		for gift: StringName in mood.gifts:
 			assert_not_null(GameState.content.get_entry(&"items", gift), String(gift))
 	for pair: PackedStringArray in pairs:
-		assert_eq(pair.size(), 2, "Spanish then English")
+		assert_eq(pair.size() % 2, 0, "Spanish then English, in each of its ways")
 		for line: String in pair:
-			assert_lte(line.length(), 64, "the crossing's line fits: %s" % line)
+			assert_lte(HudStyle.wrap(line, CrossingHud.line_width()).size(), CrossingHud.LINE_ROWS, "the crossing's line fits: %s" % line)
 
 
 func test_its_own_dice_move_nothing_else_in_the_plan() -> void:

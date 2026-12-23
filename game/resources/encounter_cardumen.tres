@@ -17,5 +17,5 @@ line_s = 3.5
 sight_sound_id = &"dolphin_talk"
 taken_sound_id = &"dolphin_chatter"
 piece_name = PackedStringArray("los delfines", "the dolphins")
-taken_line = PackedStringArray("¡Los delfines vinieron a saludar! Eso es buena suerte.", "The dolphins came to say hello! That's good luck.")
-lost_line = PackedStringArray("Los delfines siguieron su camino.", "The dolphins went on their way.")
+taken_line = PackedStringArray("¡Los delfines vinieron a saludar! Eso es buena suerte.", "The dolphins came to say hello! That's good luck.", "¡Delfines! Uno nos miró como diciendo: ¿y en eso piensan llegar?", "Dolphins! One looked us over, as if to say: you plan to get there in that?", "¡Los delfines! Saltan aquí de gratis. En Varadero eso se cobra.", "The dolphins! They jump for free out here. In Varadero they charge for that.")
+lost_line = PackedStringArray("Los delfines siguieron su camino.", "The dolphins went on their way.", "Se fueron los delfines. Ellos sí tienen visa.", "The dolphins are gone. Nobody asks them for a visa.", "Los delfines siguieron alante. A esta velocidad, cualquiera.", "The dolphins went on ahead. At our speed, who wouldn't?")

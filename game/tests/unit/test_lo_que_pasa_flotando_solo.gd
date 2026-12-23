@@ -31,7 +31,8 @@ func test_every_sight_has_its_picture_and_both_languages() -> void:
 	for sight: SeaSightData in table.sights:
 		assert_not_null(sight.texture, sight.id)
 		assert_true(Rect2(Vector2.ZERO, sight.texture.get_size()).encloses(sight.region), "%s: its region is in its picture" % sight.id)
-		assert_eq(sight.line.size(), 2, sight.id)
+		assert_eq(sight.line.size() % 2, 0, sight.id)
+		assert_gte(LineWays.count(sight.line), 1, sight.id)
 
 
 func test_one_on_a_short_crossing_and_two_on_a_long_one_none_twice() -> void:
