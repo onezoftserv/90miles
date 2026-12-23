@@ -305,6 +305,8 @@ func _process(delta: float) -> void:
 	if _session == null:
 		return
 	_draw_local(delta)
+	for peer: int in _states:
+		_clear_mark(_body(peer))
 
 
 func _input(event: InputEvent) -> void:
@@ -1222,6 +1224,16 @@ func _mark(body: PlayerBody, on: bool) -> void:
 	elif not on and mark != null:
 		body.remove_child(mark)
 		mark.free()
+
+
+# una-vuelta-mas: a sleeper's own words stand where the mark is, and it showed under their plate as a scrap of a
+# letter: one thing over their head at a time.
+func _clear_mark(body: PlayerBody) -> void:
+	var mark := body.get_node_or_null(NodePath(MARK_NAME)) as Label if body != null else null
+	if mark == null:
+		return
+	var says := body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as CanvasItem
+	mark.visible = says == null or not says.visible
 
 
 # la-ficha-en-alto: the corner, in whole pixels, of the tile over `body`, clear of the hair and of a hurt teammate's name.

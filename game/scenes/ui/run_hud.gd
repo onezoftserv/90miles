@@ -511,6 +511,7 @@ func _ready() -> void:
 	notice.covered = screen_covered
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
+	meters.window_resized.connect(_stack_under_meters)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
 	strip.danger_called = danger_called
@@ -1336,9 +1337,7 @@ func refresh_raft(locale: String) -> void:
 	if not screen_shown and not screen_covered():
 		landing_wear.say(notice, _text, locale)
 		storm_toll.say(notice, _text, locale)
-	if companion_badges != null:
-		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
-		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
+	_stack_under_meters()
 	# con-ojos-frescos: what a window opened over the left column would cut in two goes whole while it is open. Its
 	# place stays, or the next one would move up into the cut.
 	var windows: Array[Rect2] = _opened_windows()
@@ -1351,6 +1350,16 @@ func refresh_raft(locale: String) -> void:
 	notice.low_foot_y = strip.item_line_foot() if cut and strip != null else 0.0
 	if strip != null:
 		strip.hide_item_line(notice.stands_low())
+
+
+# The raft's window under the meters' one, and the companions' under both. una-vuelta-mas: again when the meters'
+# window changes, which takes its rows after this HUD has looked: the raft's window covered a new row for a frame.
+func _stack_under_meters() -> void:
+	var window: Rect2 = meters.panel_rect()
+	raft_chip.position = Vector2(window.position.x, window.end.y + RAFT_CHIP_GAP_PX)
+	if companion_badges != null:
+		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
+		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
 
 
 # The windows open over the run: the crafting list, a trade, a set piece, a raft's locker, a choice.

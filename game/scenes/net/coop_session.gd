@@ -303,6 +303,8 @@ var group: Vector3i = Vector3i.ZERO
 var kept_ids: Dictionary[String, bool] = {}
 ## seguir-juntos, client: the host left the run for later before it went away.
 var put_away: bool = false
+## se-acabo-pa-todos, client: the host gave the run up before it went away, so nobody will open it again.
+var called_off: bool = false
 ## Where creature ids are read from (the game's content unless a test sets another).
 var creature_catalog: ContentCatalog = null
 ## Host time in seconds for the rate limits. Tests replace it.
@@ -366,8 +368,8 @@ var _removed: Array[String] = []
 var _removed_causes: Array[StringName] = []
 # seguir-juntos, host: the peers whose player was given back the part the run kept.
 var _returned: Dictionary[int, bool] = {}
-# seguir-juntos, host: the peers who have not said that they heard the run is kept.
-var _unaware: Dictionary[int, bool] = {}
+# seguir-juntos, host: how many of its last words (`tell_put_away`) each peer has not said that it heard.
+var _unaware: Dictionary[int, int] = {}
 var _joined: int = 0
 ## Host: numbers the pick-ups it spawns, so every peer gives a node the same name.
 var _pickup_serial: int = 0
@@ -693,13 +695,14 @@ func _drop_removed(removed_name: String) -> void:
 		_removed_causes.remove_at(at)
 
 
-## seguir-juntos, host: every client hears that the run is kept, before the host goes.
-func tell_put_away() -> void:
+## seguir-juntos, host: every client hears that the run is kept, before the host goes. se-acabo-pa-todos: or, not
+## `kept`, that it is over.
+func tell_put_away(kept: bool = true) -> void:
 	for peer_id: int in multiplayer.get_peers():
-		_unaware[peer_id] = true
+		_unaware[peer_id] = _unaware.get(peer_id, 0) + 1
 	if _unaware.is_empty():
 		return
-	receive_put_away.rpc()
+	receive_put_away.rpc(kept)
 
 
 ## seguir-juntos, host: whether somebody still connected has not heard it yet.
@@ -711,16 +714,20 @@ func waits_to_be_heard() -> bool:
 
 
 @rpc("authority", "call_remote", "reliable")
-func receive_put_away() -> void:
+func receive_put_away(kept: bool) -> void:
 	if _is_from_host():
-		put_away = true
+		put_away = kept
+		called_off = not kept
 		note_put_away.rpc_id(HOST_ID)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func note_put_away() -> void:
 	if multiplayer.is_server():
-		_unaware.erase(multiplayer.get_remote_sender_id())
+		var peer_id: int = multiplayer.get_remote_sender_id()
+		_unaware[peer_id] = _unaware.get(peer_id, 0) - 1
+		if _unaware[peer_id] <= 0:
+			_unaware.erase(peer_id)
 
 
 @rpc("authority", "call_remote", "reliable")
