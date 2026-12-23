@@ -668,7 +668,7 @@ func _play_ending(shown: RunSummary) -> void:
 	var scene_pages: int = shown.ending_pages.size() if picture != null else 0
 	# el-estrecho: the ending's scene first; a landing then reads the libreta back.
 	if shown.ending:
-		ending.play(shown.ending_pages + shown.libreta + shown.landing, scene_pages, picture)
+		ending.play(shown.ending_pages + shown.libreta + shown.landing, scene_pages, picture, shown.ending_pages.size() + shown.libreta.size())
 	else:
 		ending.play(shown.ending_pages, scene_pages, picture)
 

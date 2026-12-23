@@ -4,7 +4,9 @@ extends Node
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --resolution 640x360 res://tests/manual/capture_summary.tscn -- --out=<dir>
 ## Saves first (a first run lost on the second island), record (a lone player who beat their best, with
 ## prizes), record_down (the same list scrolled to its end), four (a party of four, two of them dead),
-## landed (a win) and near (six miles from land). `--locale=en` for the English.
+## landed (a win) and near (six miles from land); then the landing card before the summary: scene_0 to
+## scene_5 (each ending's scene on its picture) and readback_0 to readback_5 (the libreta read back).
+## `--locale=en` for the English, `--large` for the large letters.
 
 const SUMMARY_SCENE: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
 const SETTINGS_PATH: String = "user://capture_summary_settings.cfg"
@@ -22,6 +24,8 @@ func _ready() -> void:
 			_out_dir = arg.trim_prefix("--out=")
 		elif arg.begins_with("--locale="):
 			Habla.set_locale(arg.trim_prefix("--locale="))
+		elif arg == "--large":
+			Letra.size = Letra.Size.LARGE
 	RenderingServer.set_default_clear_color(SEA)
 	_settings = GameSettings.new(SETTINGS_PATH)
 	_perfil = Perfil.load_from(Perfil.path_beside(SETTINGS_PATH))
@@ -35,6 +39,8 @@ func _ready() -> void:
 	await _show("four", _four(), false)
 	await _show("landed", _landed(), true)
 	await _show("near", _near(), true)
+	for id: int in EndingScene.IDS:
+		await _show_card(id)
 	get_tree().quit()
 
 
@@ -54,6 +60,50 @@ func _show(file: String, made: RunSummary, solo: bool) -> void:
 	_screen.strip.step(30.0)
 	await _frames(12)
 	_save(file)
+
+
+# The landing card of ending `id`, once its scene is written and then (once) with the libreta read back.
+func _show_card(id: int) -> void:
+	if _screen != null:
+		_screen.queue_free()
+		await _frames(2)
+	var made: RunSummary = _landed()
+	made.ending_id = id
+	made.ending_pages = EndingScene.pages(id, GameState.content, Habla.locale)
+	made.libreta.clear()
+	made.landing.clear()
+	_read_back(made)
+	_screen = SUMMARY_SCENE.instantiate() as SummaryScreen
+	add_child(_screen)
+	_screen.perfil = _perfil
+	_screen.show_summary(made, Habla.t("Otra vez"), 1)
+	var card: LibretaEnding = _screen.ending
+	if card == null:
+		return
+	card.set_process(false)
+	while card.shown_count() < card.scene_count:
+		card.advance(0.5)
+	await _frames(30)
+	_save("scene_%d" % id)
+	while card.shown_count() < made.ending_pages.size() + made.libreta.size() + made.landing.size():
+		card.advance(0.5)
+	card.advance(1.0)
+	await _frames(12)
+	_save("readback_%d" % id)
+
+
+# Five stops, the landing and the promise's answer, as the libreta of a whole run reads them back.
+func _read_back(made: RunSummary) -> void:
+	var libreta: Libreta = Libreta.open(7, 0)
+	var entries: Array[Dictionary] = []
+	for index: int in range(2, 7):
+		entries.append(libreta.write_arrival(index, index))
+	for entry: Dictionary in entries:
+		if not entry.is_empty():
+			made.libreta.append({"header": Libreta.header(entry), "text": Libreta.text(entry)})
+	var last: Dictionary = libreta.write_landing(7)
+	made.landing.append({"header": Libreta.header(last), "text": Libreta.text(last)})
+	made.landing.append({"header": "", "text": DeathLines.text(libreta.promise_kept(), Habla.locale)})
 
 
 func _run(mile: int, best: int, islands: int, days: int, length_s: float) -> RunSummary:

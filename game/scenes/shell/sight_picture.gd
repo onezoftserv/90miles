@@ -33,3 +33,13 @@ func show_sight(sight: Sight, seen: bool, scene: Texture2D, postales: Postales) 
 	picture.stretch_mode = TextureRect.STRETCH_SCALE if not cay or postcard != null else TextureRect.STRETCH_KEEP_CENTERED
 	blank.visible = cay and not seen
 	mount.empty = blank.visible
+
+
+## la-libreta-de-vuelta: shows `photo` as it is, a pixel for a pixel.
+func show_photo(photo: Texture2D) -> void:
+	picture.texture = photo
+	picture.stretch_mode = TextureRect.STRETCH_SCALE
+	custom_minimum_size = photo.get_size() + Vector2.ONE * EDGE_PX * 2.0
+	picture.visible = true
+	blank.visible = false
+	mount.empty = false
