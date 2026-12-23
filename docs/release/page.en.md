@@ -71,7 +71,7 @@ There is swearing in Spanish and English; Settings has a "No swearing" box. Ther
 
 ## Your data
 
-The game collects nothing, asks for no account and calls no server of ours. When you play with others you connect straight to the host, so the two of you can see each other's IP address: play with people you know.
+The game sends us nothing, asks for no account and calls no server of ours. When you play with others, your name and what you do go straight to the host, and the two of you can see each other's IP address: play with people you know.
 
 ## How it was made
 

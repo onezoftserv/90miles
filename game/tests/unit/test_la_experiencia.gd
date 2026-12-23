@@ -191,7 +191,7 @@ func test_the_recuerdos_page_says_what_the_level_eases_and_how_it_moves() -> voi
 	assert_string_contains(at_3, "30 s más")
 	assert_string_contains(at_3, "aguantas 15 s más")
 	assert_string_contains(at_3, "pierde 15% menos con cada golpe y 30% menos al llegar")
-	assert_string_contains(at_3, "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles.")
+	assert_string_contains(at_3, "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles; si lo dejas a medias, igual.")
 	var at_8: String = RecuerdosScreen.easing_text(8)
 	assert_string_contains(at_8, "Sed y hambre −22%")
 	assert_string_contains(at_8, "coco y madera +200% por isla")
@@ -200,7 +200,7 @@ func test_the_recuerdos_page_says_what_the_level_eases_and_how_it_moves() -> voi
 	assert_string_contains(at_8, "pierde 40% menos con cada golpe y 80% menos al llegar")
 	var at_0: String = RecuerdosScreen.easing_text(0)
 	assert_false(at_0.contains("%"), "level 0 eases nothing")
-	assert_string_contains(at_0, "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles.")
+	assert_string_contains(at_0, "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles; si lo dejas a medias, igual.")
 	var perfil := Perfil.load_from(perfil_path)
 	perfil.experiencia_level = 3
 	var page := PAGE_SCENE.instantiate() as RecuerdosScreen

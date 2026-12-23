@@ -58,6 +58,16 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## When a boss's bar first shows for this peer, and when it turns enraged.
 @export var boss_sting_id: StringName = &"boss_sting"
 @export var boss_rage_id: StringName = &"boss_rage"
+## con-el-oido-puesto: seconds a boss's bar must have been away before it comes in with its sting again: whoever walks
+## the edge of its ground has met it already.
+@export var boss_again_s: float = 60.0
+
+@export_group("Asleep")
+## con-el-oido-puesto: a creature put to sleep whose data names a snore (CreatureData.asleep_sound_id): the first so many
+## seconds after it nods off, and then one every so many, and how much softer than a player's.
+@export var asleep_after_s: float = 1.0
+@export var asleep_every_s: float = 9.0
+@export_range(-24.0, 0.0, 0.5) var asleep_db: float = -2.0
 
 @export_group("Sightings and care")
 ## Route id -> the cue its carrier makes as it shows off the beach (RouteSighting.shown()).
@@ -100,6 +110,9 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var bolt_hiss_id: StringName = &"stove_hiss"
 
 @export_group("People")
+## con-el-oido-puesto: whoever calls out while the shell's fade is over the picture is heard once it is gone, or this
+## long after: as long as the window with their words waits (CallWindows.COVER_WAIT_S).
+@export var call_cover_wait_s: float = 3.0
 ## el-griterio: a boatman's motor fixed (BoatmanKeeper.fixed_of turning true): it catches.
 @export var motor_catch_id: StringName = &"motor_catch"
 ## lo-callado: he leaves the island (BoatmanKeeper.left), from where he was last seen: on the motor somebody mended,
@@ -152,6 +165,20 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 
 static func standard() -> CreatureSoundTuning:
 	return load(STANDARD_PATH) as CreatureSoundTuning
+
+
+## con-el-oido-puesto: what is wrong with it, one line each.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	if call_cover_wait_s < 0.0:
+		found.append("a voice under the fade cannot wait less than nothing")
+	if boss_again_s <= 0.0 or asleep_after_s < 0.0 or asleep_every_s <= 0.0:
+		found.append("a boss's sting and a sleeper's snores need times above 0")
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for id: StringName in [boss_sting_id, boss_rage_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
+	return found
 
 
 ## How a cue at `at` is heard by a listener at `ear` (global pixels): x the dB offset, y the side

@@ -47,7 +47,7 @@ static func landed() -> RunSummary:
 	made.libreta.clear()
 	for index: int in range(Libreta.FIRST_STOP, Journey.island_count() + 1):
 		made.libreta.append({"header": "Día 30 · Milla 66", "text": _longest(StringName(Libreta.STOP_STATE % index))})
-	made.landing = [{"header": "Día 30 · Milla 90", "text": _longest(Libreta.LANDING)}, {"header": "", "text": _longest(Libreta.PROMISE_KEPT)}]
+	made.landing = [{"header": "Día 30 · Milla 90", "text": _longest(Libreta.LANDING)}, {"header": Libreta.KEPT_ES, "text": _longest(Libreta.PROMISE_KEPT)}]
 	return made
 
 

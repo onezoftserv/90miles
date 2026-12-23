@@ -3,7 +3,7 @@
 ## The references
 
 - **Shattered Pixel Dungeon**: a gamepad does not walk its menus. `ControllerHandler` moves a pointer with the stick, and `WndKeyBindings` answers clicks. Rejected: the arrows are how our menus are played (change `el-mando-entero`), so they must be right.
-- **Brogue CE**: `buttonInputLoop` in `Buttons.c` gives each button of a menu its own key, and the focus follows the mouse only. Rejected for the same reason: eighteen actions with two buttons each have no letters to spare.
+- **Brogue CE**: `buttonInputLoop` in `Buttons.c` gives each button of a menu its own key, and the focus follows the mouse only. Rejected for the same reason: eighteen actions, ten of them with a gamepad button too, have no letters to spare.
 - **Shattered Pixel Dungeon** on telling a fault: `DesktopCrashHandler` speaks only of an error, as it happens. Borrowed nothing: what broke is often not a crash, and it is told an hour later from a browser.
 - **DCSS** and **Don't Starve Together** were not consulted: nothing here changes how the game is played.
 

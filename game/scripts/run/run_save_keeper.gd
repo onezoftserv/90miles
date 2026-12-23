@@ -186,12 +186,12 @@ func leave() -> bool:
 	return true
 
 
-## The run is given up.
+## The run is given up, maybe just after it was left for later (se-acabo-pa-todos): its file goes, unless it is another
+## window's.
 func over() -> void:
-	if not _done:
-		_done = true
-		if not is_free.is_valid():
-			file.forget()
+	if not is_free.is_valid() and _ended_in == null and (not _done or file.read().get("writer") == RunSave.writer()):
+		file.forget()
+	_done = true
 
 
 ## aunque-se-vaya-la-luz: the run ended, and `profile` has just been given its end. The file goes when the

@@ -147,22 +147,22 @@ text_en = "First thing, call your vieja. She'll say she knew all along."
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_2"
 speaker_id = &"player"
-text_es = "Lo primero, las tejas. Ese techo ya tuvo bastante paciencia."
-text_en = "First thing, the roof tiles. That roof's been patient enough."
+text_es = "Lo primero, las tejas de tu hermano. Ese techo ya tuvo bastante paciencia."
+text_en = "First thing, your brother's roof tiles. That roof's been patient enough."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_3"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_3"
 speaker_id = &"player"
-text_es = "Falta pa' marzo. Da tiempo pa' la muñeca y pa'l cake."
-text_en = "March is a way off. There's time for the doll and for the cake."
+text_es = "Tu hija cumple en marzo: da tiempo pa' la muñeca y pa'l cake."
+text_en = "Your daughter's birthday is in March: there's time for the doll and the cake."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_4"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_4"
 speaker_id = &"player"
-text_es = "Lo primero, una farmacia. Dicen que aquí las pastillas 'tán en el estante, sin cola."
-text_en = "First thing, a pharmacy. They say the pills here just sit on the shelf, no line."
+text_es = "Lo primero, las pastillas de tu abuelo. Dicen que aquí 'tán en el estante, sin cola."
+text_en = "First thing, your abuelo's pills. Word is they just sit on the shelf here, no line."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_5"]
 script = ExtResource("3_dl")
@@ -182,8 +182,8 @@ text_en = "First thing, the photo for the neighbor. Make it show plainly that it
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_7"
 speaker_id = &"player"
-text_es = "Llegaste por los dos. La gorra llegó también, con más sal que tela."
-text_en = "You made it for both of you. The cap made it too, more salt than cloth."
+text_es = "Lo primero, los tenis de tu amigo. Su gorra llegó, con más sal que tela."
+text_en = "First thing, your friend's sneakers. His cap made it, more salt than cloth."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_8"]
 script = ExtResource("3_dl")
@@ -217,36 +217,36 @@ text_en = "First thing, the sunflowers. A big bunch. Your godmother's going to a
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_12"
 speaker_id = &"player"
-text_es = "Comprar la postal y ponerle por detrás: «Ya salí del baño»."
-text_en = "Buy the postcard and write on the back: \"I'm out of the bathroom.\""
+text_es = "La postal pa' la compañera del trabajo. Por detrás: «Ya salí del baño»."
+text_en = "The postcard for your coworker. On the back: \"I'm out of the bathroom.\""
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_13"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_13"
 speaker_id = &"player"
-text_es = "Lo primero, una pila de reloj. Tantos años parao, y ahora sí va a tener qué contar."
-text_en = "First thing, a watch battery. Stopped all those years, and now it'll finally have something to tell."
+text_es = "Lo primero, una pila. El reloj de tu primo lleva años parao, y ahora sí va a tener qué contar."
+text_en = "First thing, a battery for your cousin's watch. Stopped all those years, and now it'll finally have something to tell."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_14"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_14"
 speaker_id = &"player"
-text_es = "Lo primero, unas botas. Nuevas, como dijo él. Las viejas llegaron, una más que la otra."
-text_en = "First thing, a pair of boots. New, like he said. The old ones made it here: all of the left, most of the right."
+text_es = "Lo primero, unas botas. Nuevas, como dijo tu padre. Las viejas llegaron, una más que la otra."
+text_en = "First thing, a pair of boots. New, like your father said. The old ones made it here: all of the left, most of the right."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_15"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_15"
 speaker_id = &"player"
-text_es = "Lo primero, una pelota de las buenas y un bolígrafo. Después, a practicar la firma."
-text_en = "First thing, a real baseball and a pen. After that, practice your signature."
+text_es = "Lo primero, la pelota buena pa' los muchachos de la cuadra, y un bolígrafo. Después, a practicar la firma."
+text_en = "First thing, a real baseball for the kids on your block, and a pen. After that, practice your signature."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_16"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_16"
 speaker_id = &"player"
-text_es = "Entrar a un supermercado y contarlo to'. Va a hacer falta más papel."
-text_en = "Walk into a supermarket and write it all down. You're going to need more paper."
+text_es = "Entrar a un supermercado y escribírselo to' al bodeguero. Va a hacer falta más papel."
+text_en = "Walk into a supermarket and write the man at the bodega all about it. You're going to need more paper."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_17"]
 script = ExtResource("3_dl")
@@ -259,7 +259,7 @@ text_en = "First thing, the refrigerator. One with so much ice your mother-in-la
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_18"
 speaker_id = &"player"
-text_es = "Lo primero, un trabajo. La mitad del primer sueldo ya tiene dueña, y 'tá apuntao."
+text_es = "Lo primero, un trabajo. La mitad del primer sueldo ya tiene dueña: tu abuela, que lo apuntó."
 text_en = "First thing, a job. Half of the first paycheck is already spoken for, and your abuela has it in writing."
 
 [sub_resource type="Resource" id="State_promise_kept"]

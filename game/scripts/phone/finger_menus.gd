@@ -290,6 +290,8 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 # doors stand at its right, where the thumb is; the foot has the two that end it.
 static func _summary(screen: SummaryScreen) -> void:
 	_page(screen.panel)
+	# In large letters the longest notes are wider than the page.
+	screen.note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	screen.inset_cap_px = TALL
 	var list := screen.get_node(^"%Rows") as Control
 	var inset := _rows()
