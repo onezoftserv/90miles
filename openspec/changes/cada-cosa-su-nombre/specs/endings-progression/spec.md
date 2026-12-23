@@ -64,7 +64,7 @@ Each lost run (every player dead, or returned) SHALL add one Experiencia level (
 - **THEN** the summary reads "Ayuda del mar: 3 (antes 5). Tu gente llegó, y el mar se picó: eso es respeto." and the log "Tu gente llegó", with the day
 
 ### Requirement: Experiencia points
-Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. Every page SHALL call them points ("Puntos"). The run summary SHALL name the points a run banked and how many there are, say when the bank holds no more (as the Recuerdos page does), and what they are for: while they pay for no boost yet, what the cheapest one left costs; with every boost bought and nothing for the raft yet, a name for it that the bank pays for now, another each run, or that it is worth saving for one when it pays for none. It SHALL say nothing of points once they buy nothing at all. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. Every page SHALL call them points ("Puntos"). The run summary SHALL name the points a run banked and how many there are, say when the bank holds no more (as the Recuerdos page does), and what they are for: while they pay for nothing yet, what the cheapest thing left costs, a boost or something for the raft; with every boost bought and nothing for the raft yet, a name for it that the bank pays for now, another each run, or that it is worth saving for one when it pays for none. It SHALL say nothing of points once they buy nothing at all. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
 #### Scenario: Bank cap
 - GIVEN a player with 9 banked points
@@ -90,6 +90,11 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - **GIVEN** exactly one player offline whose first run ends on the first island, with no boost bought
 - **WHEN** the summary shows
 - **THEN** it reads "Puntos: +1 (tienes 1). Ve juntando: en Recuerdos lo más barato vale 2.", and "Gástalos en Recuerdos." once they have 2
+
+#### Scenario: Solo, two points and every boost
+- **GIVEN** exactly one player, offline, with every boost, one name for the raft and an empty bank
+- **WHEN** a run that banked 2 points ends
+- **THEN** it reads "Puntos: +2 (tienes 2). Ve juntando: en Recuerdos lo más barato vale 3.", and the Recuerdos page "Puntos: 2. Ve juntando pa' la balsa."
 
 #### Scenario: Solo, every boost bought
 - **GIVEN** exactly one player offline who owns every rank of every boost and nothing for the raft

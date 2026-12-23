@@ -80,7 +80,25 @@ func test_solo_points_that_buy_nothing_yet_are_saved_up() -> void:
 	for boost: StringName in [&"aguante", &"pomo", &"soga"] as Array[StringName]:
 		perfil.boost_ranks[String(boost)] = Puntos.tuning().max_rank[boost]
 	assert_string_contains(SummaryScreen.points_line(_told(perfil, 1)), "lo más barato vale %d." % Puntos.tuning().cost[&"cuero"])
-	assert_eq(Puntos.cheapest(_veteran(0)), 0, "with all bought there is no such price")
+
+
+## With every boost bought it is the raft's prices that count, and a boost given back is weighed against them.
+func test_solo_points_that_name_no_raft_yet_are_saved_up_too() -> void:
+	var perfil := _veteran(2)
+	perfil.raft_wares.append(String(LaBalsa.wares().names[0].id))
+	assert_false(RaftShop.can_start(perfil), "the page is not new")
+	assert_string_ends_with(SummaryScreen.points_line(_told(perfil, 2)), "Puntos: +2 (tienes 2). Ve juntando: en Recuerdos lo más barato vale 3.")
+	assert_eq(_page(perfil).points.text, "Puntos: 2. Ve juntando pa' la balsa.")
+	perfil.puntos = 3
+	assert_string_ends_with(SummaryScreen.points_line(_told(perfil, 2)), "Gástalos en Recuerdos.")
+	assert_eq(_page(perfil).points.text, "Puntos: 3. Gástalos en la balsa.")
+	perfil.boost_ranks.erase("chispa")
+	assert_gt(Puntos.tuning().cost[&"chispa"], 3)
+	assert_eq(Puntos.cheapest(perfil), 3, "a name costs less than the boost given back")
+	assert_eq(RaftShop.cheapest(null), 0)
+	for ware: RaftWare in LaBalsa.wares().all():
+		perfil.raft_wares.append(String(ware.id))
+	assert_eq(RaftShop.cheapest(perfil), 0, "nothing left there")
 
 
 func test_solo_a_player_who_landed_is_not_told_the_sea_has_not_eased_yet() -> void:

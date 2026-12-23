@@ -75,6 +75,8 @@ const POINTS_LINE: String = "Puntos: %d"
 const POINTS_DONE: String = "Puntos: %d. Ya lo compraste todo."
 ## la-balsa-con-nombre: every boost bought, and the raft's page still sells.
 const POINTS_RAFT: String = "Puntos: %d. Gástalos en la balsa."
+## cada-cosa-su-nombre: while they pay for nothing there.
+const POINTS_RAFT_SAVE: String = "Puntos: %d. Ve juntando pa' la balsa."
 ## cada-cosa-su-nombre: both when the bank holds no more.
 const POINTS_LINE_FULL: String = "Puntos: %d. No caben más."
 const POINTS_RAFT_FULL: String = "Puntos: %d. No caben más: gástalos en la balsa."
@@ -584,7 +586,7 @@ func _refresh() -> void:
 		if Puntos.left_to_buy(perfil):
 			words = POINTS_LINE_FULL if full else POINTS_LINE
 		elif RaftShop.left_to_buy(perfil):
-			words = POINTS_RAFT_FULL if full else POINTS_RAFT
+			words = POINTS_RAFT_FULL if full else (POINTS_RAFT if perfil.puntos >= RaftShop.cheapest(perfil) else POINTS_RAFT_SAVE)
 		points.text = Habla.t(words) % perfil.puntos
 		_points_bar.level = perfil.puntos
 		NewBadge.show_on(raft_button, RaftShop.can_start(perfil) and side != PageSide.RAFT)

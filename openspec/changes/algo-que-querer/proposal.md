@@ -15,10 +15,11 @@ The same second look (2026-12-23) read the line that says what to try next over 
 - **Somebody met comes first**, for three runs from the one that met them: Yusnavy's ball and Yunior's ending count as half way there.
 - **A way off that comes and goes says so**: "hay veces que aparece otra manera de salir". The ones that always stand are named first.
 - **Another oficio.** After a landing, "Para el próximo viaje" has a line about an oficio that has never landed and what it can do, another each run, and "Tu oficio" opens on it. If the one set out with is such a one: "Ese todavía no ha visto la Yuma."
-- Three hints say how, not only what: who Yusnavy is and on which cay, that the people for *Todos* are found on the cays, that *Los que llegamos* takes a companion.
+- Three hints say how, not only what: who Yusnavy is and on which cay, that the people for *Todos* are found on the cays, that *Los que llegamos* is for friends with nobody from the cays, or with them when somebody is missing.
+- **The libreta's heading** over the same goal said "Pa' ganarte esta vez", also when the run could not give it: land alone, said to a party, or a way off a cay left behind. It is the goal of the title, for this run or a later one, so it now reads "Lo que hay pa' ganar".
 
 ## Impact
 
-- Specs: `endings-progression` "The closest thing to win", "What the next run sets out with".
+- Specs: `endings-progression` "The closest thing to win", "What the next run sets out with"; `ui-shell` "The libreta says what can be won in this run".
 - Code: `recuerdos.gd`, `finales.gd`, `lo_visto.gd`, `sight.gd`, `recuerdos_keeper.gd`, `summary_screen.gd`; data: `BackgroundData.dare_es/en`, `KeepsakeData.comes_unasked`.
 - The profile gains two fields (`goal`, `goal_run`); a profile without them starts at the first thing left. Nothing is sent between players. No difficulty number changes.

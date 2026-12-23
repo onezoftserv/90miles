@@ -39,6 +39,16 @@ static func left_to_buy(perfil: Perfil) -> bool:
 	return is_open(perfil) and LaBalsa.wares().all().any(func(entry: RaftWare) -> bool: return not owns(perfil, entry.id))
 
 
+## cada-cosa-su-nombre: what the cheapest thing the page still sells `perfil` costs; 0 when it sells nothing.
+static func cheapest(perfil: Perfil) -> int:
+	var least: int = 0
+	if is_open(perfil):
+		for entry: RaftWare in LaBalsa.wares().all():
+			if not owns(perfil, entry.id) and (least == 0 or entry.cost < least):
+				least = entry.cost
+	return least
+
+
 ## Whether the page has just opened for `perfil`: it sells, and nothing was bought there yet.
 static func can_start(perfil: Perfil) -> bool:
 	return is_open(perfil) and perfil.raft_wares.is_empty()

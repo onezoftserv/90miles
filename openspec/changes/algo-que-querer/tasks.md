@@ -5,6 +5,7 @@
 - [x] 1.3 Somebody met counts as half way for three runs
 - [x] 1.4 A way off that does not always stand says so, and comes after the ones that do
 - [x] 1.5 Hints of *Todos*, *Los que llegamos* and *Pelota firmada*
+- [x] 1.6 The libreta's heading does not promise the goal for this run
 
 ## 2. Another oficio
 

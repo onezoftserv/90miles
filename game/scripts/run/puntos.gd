@@ -58,10 +58,11 @@ static func left_to_buy(perfil: Perfil) -> bool:
 	return false
 
 
-## cada-cosa-su-nombre: what the cheapest boost `perfil` has left to buy costs; 0 with none left.
+## cada-cosa-su-nombre: what the cheapest thing `perfil` has left to buy costs, a boost or something for the raft;
+## 0 with nothing left.
 static func cheapest(perfil: Perfil) -> int:
 	var t := tuning()
-	var least: int = 0
+	var least: int = RaftShop.cheapest(perfil)
 	if perfil == null or t == null:
 		return least
 	for boost: StringName in t.boosts:

@@ -955,6 +955,9 @@ msgstr "Points: %d. No room for more."
 msgid "Puntos: %d. No caben más: gástalos en la balsa."
 msgstr "Points: %d. No room for more: spend them on the raft."
 
+msgid "Puntos: %d. Ve juntando pa' la balsa."
+msgstr "Points: %d. Save up for the raft."
+
 msgid "Puntos: %d. Ya lo compraste todo."
 msgstr "Points: %d. You've bought it all."
 

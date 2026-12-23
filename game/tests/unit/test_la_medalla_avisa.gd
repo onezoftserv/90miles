@@ -88,7 +88,7 @@ func test_a_run_kept_for_later_remembers_the_medal_is_spent() -> void:
 func test_solo_the_libreta_says_what_can_be_won_this_time() -> void:
 	var shell := _shell(["foto_familia"], [], 3, {"route_raft": 2})
 	var page := await _libreta(shell)
-	assert_has(_section(page, "Pa' ganarte esta vez"), Recuerdos.goal_lines(_perfil())[0])
+	assert_has(_section(page, "Lo que hay pa' ganar"), Recuerdos.goal_lines(_perfil())[0])
 	assert_string_contains(page.goals[0], "Nudo del pescador.")
 	assert_string_contains(page.goals[0], "(2 de 3)")
 	# The third raft crossing is this one: it is done, and the next goal comes up.
@@ -103,7 +103,7 @@ func test_solo_the_libreta_says_what_can_be_won_this_time() -> void:
 func test_solo_a_first_run_has_no_goal_yet() -> void:
 	var page := await _libreta(_shell([], [], 0))
 	assert_eq(page.goals, PackedStringArray())
-	assert_eq(_section(page, "Pa' ganarte esta vez"), PackedStringArray())
+	assert_eq(_section(page, "Lo que hay pa' ganar"), PackedStringArray())
 
 
 func test_the_libretas_goal_is_the_one_the_title_named() -> void:

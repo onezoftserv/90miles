@@ -56,7 +56,7 @@ func _script_texts() -> PackedStringArray:
 		Recuerdos.UNREAD_ENDING, Recuerdos.GOAL_FIRST_ENDING, Recuerdos.GOAL_UNREAD_ENDING, Recuerdos.GOAL_DONE,
 		SummaryScreen.CARRIED, SummaryScreen.POINTS, SummaryScreen.POINTS_UP_FULL, SummaryScreen.POINTS_FULL, SummaryScreen.POINTS_HAVE,
 		SummaryScreen.POINTS_LEFT, SummaryScreen.POINTS_SPEND, SummaryScreen.POINTS_SAVE, SummaryScreen.POINTS_RAFT_NAME, SummaryScreen.POINTS_RAFT,
-		RecuerdosScreen.LEVEL_LINE, RecuerdosScreen.LEVEL_STEPS, RecuerdosScreen.POINTS_LINE_FULL, RecuerdosScreen.POINTS_RAFT_FULL, SummaryScreen.PRIZES_HEADING,
+		RecuerdosScreen.LEVEL_LINE, RecuerdosScreen.LEVEL_STEPS, RecuerdosScreen.POINTS_LINE_FULL, RecuerdosScreen.POINTS_RAFT_FULL, RecuerdosScreen.POINTS_RAFT_SAVE, SummaryScreen.PRIZES_HEADING,
 		RunPrize.ENDING, RunPrize.ENDINGS_READ, RunPrize.OFICIO, RunPrize.OFICIO_WHERE, RunPrize.KEEPSAKE, RunPrize.KEEPSAKE_COMES,
 		RunPrize.KEEPSAKE_WAITS, RunPrize.LOOK, RunPrize.LOOK_WHERE, RunPrize.PLANTS, RunPrize.PLANTS_KEPT, RunPrize.RECIPE,
 		RunPrize.RECIPE_KEPT, RunPrize.SIGHTS, RunPrize.SIGHTS_KEPT, RunPrize.SIGHTS_MANY, RunPrize.SIGHTS_MOST, RunPrize.PEOPLE, RunPrize.PEOPLE_KEPT, RunPrize.PEOPLE_MANY, RunPrize.PEOPLE_MOST, RunPrize.PEOPLE_ALL, RunPrize.SIGHTS_ALL, RunPrize.WAYS,
