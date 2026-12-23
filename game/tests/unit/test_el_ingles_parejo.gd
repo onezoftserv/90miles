@@ -30,7 +30,7 @@ const NEVER: Dictionary[String, String] = {
 	"^—": "speech goes in double quotes, not after a dash",
 	"(?i)\\b(go|goes|way|all|look) round\\b": "US: around",
 	"(?i)\\bthe guard's boat\\b": "la lancha is the patrol boat (the dinghy is the guard's)",
-	"(?i)\\bthe guard (caught|asked|came|goes|has)\\b": "la guardia is the guards (one guard is a guard)",
+	"(?i)\\bthe guard (caught|asked|came|goes|has|is|left|gets|can)\\b|\\b(bring|brings|dodged) the guard\\b": "la guardia is the guards (one guard is a guard)",
 	"(?i)\\b(abandon|start|end of) the trip\\b": "a whole game is a run",
 }
 ## The dialogue files' own names, which no screen shows.

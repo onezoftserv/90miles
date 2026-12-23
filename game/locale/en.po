@@ -227,7 +227,7 @@ msgid "Cayos: %d de %d"
 msgstr "Cays: %d of %d"
 
 msgid "Cayos: %d de %d · Maneras de salir, más abajo: %d de %d · Gente conocida: %d de %d"
-msgstr "Cays: %d of %d · Ways off (below): %d of %d · People met: %d of %d"
+msgstr "Cays: %d of %d · Ways off, down the list: %d of %d · People met: %d of %d"
 
 msgid "Cayó"
 msgstr "Down"

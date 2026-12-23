@@ -387,7 +387,7 @@ script = ExtResource("3_dl")
 id = &"death_debris_2"
 speaker_id = &"narrator"
 text_es = "Esquivó la guardia, la sed y el tiburón, y un tronco viejo tuvo la última palabra."
-text_en = "Dodged the guard, the thirst and the shark, and an old log got the last word."
+text_en = "Dodged the guards, the thirst and the shark, and an old log got the last word."
 emotion = 2
 
 [sub_resource type="Resource" id="State_debris"]

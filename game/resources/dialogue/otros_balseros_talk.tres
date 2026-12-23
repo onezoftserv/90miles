@@ -876,7 +876,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_call_hail_c_1"
 speaker_id = &"otros_balseros"
 text_es = "¡Eh! ¡Ven, que no es la guardia! ¡Es peor: es familia!"
-text_en = "Hey! Come here, it's not the guard! It's worse: it's family!"
+text_en = "Hey! Come here, it's not the guards! It's worse: it's family!"
 emotion = 1
 
 [sub_resource type="Resource" id="State_call_hail_c"]
