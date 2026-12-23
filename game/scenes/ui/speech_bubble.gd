@@ -107,9 +107,11 @@ func _height_for(width: float) -> float:
 
 
 func _process(delta: float) -> void:
-	_age_s += delta
+	# el-sueno-cunde: a dead host reads it while the living sleep and their world races.
+	var real_s: float = EarClock.s(delta)
+	_age_s += real_s
 	refresh()
-	_left_s -= delta
+	_left_s -= real_s
 	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
 	if _left_s <= 0.0:
 		queue_free()

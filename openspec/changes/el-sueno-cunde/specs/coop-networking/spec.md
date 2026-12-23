@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Rest on every peer
-Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep, a bed or a wait for the dark), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep, and one in a siesta or a wait reads "X de N descansando". While the party sleeps and the host's world runs faster, the host SHALL still count in real seconds what waits on a person or a line: how long since a client was last heard, how long someone at the door has to come in, and the steps of a dead friend's crab. Solo has no client: nothing is sent, and no count is shown for a party of one.
+Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep, a bed or a wait for the dark), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep, and one in a siesta or a wait reads "X de N descansando". While the party sleeps and the host's world runs faster, the host SHALL still count in real seconds what waits on a person or a line: how long since a client was last heard, how long someone at the door has to come in, how long a dropped or away player has to come back, how long a speech bubble stays up, and the steps of a dead friend's crab. While a friend is out on a crossing, whoever lies down reads "Hay gente en la mar: el tiempo va a su paso" in place of the count, and whoever is up is not called to lie down. Solo has no client: nothing is sent, and no count is shown for a party of one.
 
 #### Scenario: A client lies down
 - **GIVEN** a host and a client at night by a lit fire
@@ -22,6 +22,11 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 - **GIVEN** a host and a client asleep, the pace 20
 - **WHEN** a quarter of a real second passes between two of the client's signs of life
 - **THEN** the host does not show the client's player as silent
+
+#### Scenario: Dropped while the others sleep
+- **GIVEN** a dead player's line drops while the living sleep and the pace is 20
+- **WHEN** one real second passes
+- **THEN** one second of their time to come back is gone
 
 #### Scenario: A client's own bar
 - **GIVEN** a host and a client asleep by a fire

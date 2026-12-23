@@ -895,16 +895,17 @@ func _physics_process(delta: float) -> void:
 	_resync_sky(delta)
 	_share_looks(delta)
 	_step_line(EarClock.s(delta))
+	# el-sueno-cunde: who is at the door, dropped or away waits in real seconds, however fast the sleepers' night runs.
+	var real_s: float = EarClock.s(delta)
 	for peer_id: int in _awaiting.keys():
-		# el-sueno-cunde: who is at the door waits in real seconds, however fast the sleepers' night runs.
-		var waiting: float = _awaiting[peer_id] - EarClock.s(delta)
+		var waiting: float = _awaiting[peer_id] - real_s
 		if waiting > 0.0:
 			_awaiting[peer_id] = waiting
 		else:
 			_awaiting.erase(peer_id)
 			_close_peer(peer_id)
 	for peer_id: int in _dropped.keys():
-		var left: float = _dropped[peer_id] - delta
+		var left: float = _dropped[peer_id] - real_s
 		if left > 0.0:
 			_dropped[peer_id] = left
 		else:

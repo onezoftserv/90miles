@@ -107,6 +107,8 @@ var heat: float = 0.0:
 		heat = clamped
 		meter_changed.emit(DataEnums.Meter.HEAT, heat)
 
+## el-sueno-cunde: all the energy lying down has given over the run: what a kept run may keep of it (RunSave).
+var rested: float = 0.0
 var energy: float = MAX_ENERGY:
 	set(value):
 		var clamped := _clamped(value)
@@ -667,7 +669,9 @@ func stand_again() -> void:
 func rest(delta: float, energy_per_s: float, thirst_per_s: float) -> void:
 	if dead or delta <= 0.0:
 		return
+	var before: float = energy
 	gain_energy(energy_per_s * delta)
+	rested += energy - before
 	if thirst_per_s > 0.0:
 		thirst -= thirst_per_s * delta
 	_snap_empty()

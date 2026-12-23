@@ -20,12 +20,14 @@ var keeper: RestKeeper
 var body: PlayerBody
 var fade: ScreenFade
 var waits: bool = false
+var paces: Array[float] = []
 
 
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	waits = false
+	paces.clear()
 	var ground := GridTerrain.new()
 	ground.set_shaded(Rect2i(SHADE, Vector2i.ONE))
 	var holder := Node.new()
@@ -190,7 +192,7 @@ func test_solo_the_closed_eyes_show_the_energy_going_up() -> void:
 	_lie(60.0, fire)
 	keeper._process(0.016)
 	assert_eq(keeper.overlay.energy_shown(), 100.0)
-	assert_eq(keeper.overlay.count_shown(), "Ya descansaste. Párate cuando quieras")
+	assert_eq(keeper.overlay.count_shown(), "Pilas cargadas: energía completa")
 	keeper.ask_wake()
 	keeper._process(0.016)
 	assert_eq(keeper.overlay.energy_shown(), -1.0, "eyes open: the HUD's own bar")
@@ -204,6 +206,38 @@ func test_solo_the_hint_says_what_lying_down_gives() -> void:
 	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (+21 de energía)", "an hour of night left")
 	body.meters.energy = 100.0
 	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir")
+
+
+func test_solo_the_hint_counts_only_the_fire_there_is() -> void:
+	var fire := _small_fire()
+	fire.advance(fire.burn_left_s - 30.0)
+	body.meters.energy = 0.0
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (+21 de energía)", "half a minute of wood, a whole night ahead")
+	assert_eq(keeper.rest_for(1), N.NONE)
+	_lie(60.0, fire)
+	assert_eq(keeper.state_of(1), S.AWAKE, "the fire went out")
+	assert_almost_eq(body.meters.energy, 21.0, 0.5, "as it said")
+
+
+func test_solo_the_bars_pulse_keeps_the_eyes_own_time() -> void:
+	var meter := (load("res://scenes/ui/energy_bar.tscn") as PackedScene).instantiate() as MeterBar
+	add_child_autofree(meter)
+	meter.set_process(false)
+	meter.show_value(5.0)
+	assert_true(meter.pulsing)
+	RestKeeper._set_engine_rate(tuning.sleep_rate)
+	meter._process(tuning.sleep_rate / 60.0)
+	assert_almost_eq(meter._pulse_s, 1.0 / 60.0, 0.0001, "one frame, not a third of a second")
+
+
+func test_a_friends_words_last_what_they_last_while_all_sleep() -> void:
+	var bubble := (load("res://scenes/ui/speech_bubble.tscn") as PackedScene).instantiate() as SpeechBubble
+	add_child_autofree(bubble)
+	bubble.set_process(false)
+	bubble._left_s = 4.0
+	RestKeeper._set_engine_rate(tuning.sleep_rate)
+	bubble._process(tuning.sleep_rate * 1.0)
+	assert_almost_eq(bubble._left_s, 3.0, 0.001)
 
 
 # --- the pace -----------------------------------------------------------------------------------------
@@ -242,3 +276,34 @@ func test_someone_at_the_door_has_their_whole_time_to_come_in() -> void:
 	session._physics_process(tuning.sleep_rate * 1.0)
 	assert_almost_eq(float(session._awaiting.get(7, 0.0)), CoopSession.JOIN_TIMEOUT_S - 1.0, 0.01)
 	session._awaiting.clear()
+
+
+func test_whoever_dropped_has_their_whole_time_to_come_back() -> void:
+	session._dropped[7] = CoopSession.DISCONNECT_DOWNED_S
+	RestKeeper._set_engine_rate(tuning.sleep_rate)
+	session._physics_process(tuning.sleep_rate * 1.0)
+	assert_almost_eq(float(session._dropped.get(7, 0.0)), CoopSession.DISCONNECT_DOWNED_S - 1.0, 0.01)
+	session._dropped.clear()
+
+
+## Whoever rows steers with their own hands: the sleepers' night waits for them, and says so.
+func test_a_friend_at_sea_keeps_the_worlds_own_pace() -> void:
+	keeper.rate_sink = func(rate: float) -> void: paces.append(rate)
+	_small_fire()
+	keeper.rest_for(1)
+	keeper.step(STEP_S)
+	assert_eq(paces, [tuning.sleep_rate] as Array[float])
+	var crossing := Crossing.new()
+	crossing.plan = CrossingPlan.new()
+	crossing.set_process(false)
+	crossing.set_physics_process(false)
+	session.add_child(crossing)
+	keeper.step(STEP_S)
+	assert_eq(paces, [tuning.sleep_rate, 1.0] as Array[float])
+	assert_eq(keeper.waiting_text(), "Hay gente en la mar: el tiempo va a su paso")
+	crossing.finished = true
+	keeper.step(STEP_S)
+	assert_eq(paces, [tuning.sleep_rate, 1.0, tuning.sleep_rate] as Array[float])
+	assert_eq(keeper.waiting_text(), "")
+	session.remove_child(crossing)
+	crossing.free()

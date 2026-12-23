@@ -8,8 +8,7 @@ extends RefCounted
 const FILE_NAME: String = "viaje.cfg"
 const SECTION: String = "viaje"
 const FORMAT: int = 1
-## What is good to have much of: the least of the two is kept. el-sueno-cunde: energy is not here, it is what
-## it was when the game closed: a night's sleep is paid in hours, thirst and hunger, and those stay spent.
+## What is good to have much of: the least of the two is kept. Energy has its own rule (`_own_worst`).
 const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
 ## el-cuerpo-no-se-repite: the part of the state that holds the lines read (RecuerdosKeeper.NODE_NAME).
 const HEARD_PART: StringName = &"Recuerdos"
@@ -138,6 +137,10 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 	var after: Dictionary = (now["meters"] as Dictionary).duplicate(true)
 	for meter: StringName in GOOD_METERS:
 		after[meter] = minf(before[meter], after[meter]) if before[meter] is float else mini(before[meter], after[meter])
+	# el-sueno-cunde: what lying down gave since the landing is kept: its hours, thirst and hunger stay spent. What
+	# a meal gave is not, for the meal is on the island again.
+	var slept_back: float = maxf(after.get(&"rested", 0.0) - before.get(&"rested", 0.0), 0.0)
+	after[&"energy"] = minf(before[&"energy"] + slept_back, after[&"energy"])
 	# lo-que-dice-la-tarjeta: the run's claims are the arrival's, and so is what the player's line reads of them.
 	after[&"gains_taken"] = before.get(&"gains_taken", PackedInt32Array())
 	state[RunSnapshot.METERS] = after

@@ -212,17 +212,22 @@ While the island's hurricane blows, a player on a sheltered land cell (a roof, o
 - **THEN** they stay down, now waiting it out
 
 ### Requirement: What a night's sleep pays is said
-The hint to lie down SHALL say how much energy doing it now gives, in whole points rounded down: what is missing, or what the hours left of the night (or of the siesta) have time for, and nothing when there is none to gain. The wait for the dark promises no number, since nobody knows when the sky will clear. Over closed eyes the energy bar shows it filling (ui-shell "Eyes closed"); once a sleeper or a siesta has nothing left to gain one line says so: rested, or held down by an empty stomach. Dawn says how many hours were slept when it was less than a whole night's sleep, or that it was hardly any when it was less than one. Hours in that line are the game's (30 s each) and round down; each peer SHALL know its own player's: the host tells it when the player lies down, gets up or joins, and the clock adds the rest. With exactly one player, offline, all of this is the same.
+The hint to lie down SHALL say how much energy doing it now gives, in whole points rounded down: what is missing, or what the hours left of the night (or of the siesta) have time for, or with no roof overhead what the last fire in reach has left to burn; and nothing when there is none to gain. A client does not know a fire's seconds, only that it burns low, and then counts its whole last minute (`fire_low_s`, 60). The wait for the dark promises no number, since nobody knows when the sky will clear. Over closed eyes the energy bar shows it filling (ui-shell "Eyes closed"); once the energy of a sleeper or a siesta has nothing left to gain one line says so: it is full, or held down by an empty stomach. The line does not send them off: health and the night go on. Dawn says how many hours were slept when it was less than a whole night's sleep, or that it was hardly any when it was less than one. Hours in that line are the game's (30 s each) and round down; each peer SHALL know its own player's: the host tells it when the player lies down, gets up or joins, and the clock adds the rest. With exactly one player, offline, all of this is the same.
 
 #### Scenario: Solo, what lying down gives
 - **GIVEN** one offline player with energy 40 by a lit fire at nightfall
 - **WHEN** they stand there
 - **THEN** the hint reads "[R] Acostarte a dormir (+60 de energía)"; with one hour of night left it reads "(+21 de energía)", and with energy 100 only "[R] Acostarte a dormir"
 
+#### Scenario: Solo, a dying fire
+- **GIVEN** one offline player with energy 0 at midnight, with no roof and a fire that has 30 s left
+- **WHEN** they read the hint and lie down
+- **THEN** it reads "[R] Acostarte a dormir (+21 de energía)", and they wake with 21 as the fire goes out
+
 #### Scenario: Solo, nothing left to gain
 - **GIVEN** one offline player asleep by a fire
 - **WHEN** their energy reaches 100
-- **THEN** the screen says "Ya descansaste. Párate cuando quieras" and they sleep on; on an empty stomach it stops at 50 and says "Con el estómago vacío no pasas de ahí"
+- **THEN** the screen says "Pilas cargadas: energía completa" and they sleep on; on an empty stomach it stops at 50 and says "Con el estómago vacío no pasas de ahí"
 
 #### Scenario: Short of a full night
 - **GIVEN** one offline player who has slept 70 s of the night

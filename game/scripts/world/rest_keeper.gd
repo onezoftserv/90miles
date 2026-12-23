@@ -162,7 +162,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_CLEAR: &"rest_woke_clear",
 	Note.WAIT_STORM: &"rest_wait_storm",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -412,7 +412,10 @@ func count_text() -> String:
 
 ## te-esperan: the count over closed eyes, with the name of the one player still up when it is only one
 ## ("2 de 3 descansando. Falta Papo").
+## el-sueno-cunde: while a friend is at sea, why the time does not race.
 func waiting_text() -> String:
+	if _friend_at_sea():
+		return _texts().line(&"rest_at_sea", CoopSession.locale_of(_session))
 	var line: String = count_text()
 	var up: Array[int] = []
 	for peer: int in _party():
@@ -426,7 +429,7 @@ func waiting_text() -> String:
 ## te-esperan: whether teammates lie down and time would run faster if this peer's own player joined
 ## them. One who only takes a siesta for its energy asks nothing of a player who cannot take one here.
 func party_waits(can_join: bool) -> bool:
-	if needed <= 1 or asleep <= 0 or asleep >= needed or local_state() != State.AWAKE:
+	if needed <= 1 or asleep <= 0 or asleep >= needed or local_state() != State.AWAKE or _friend_at_sea():
 		return false
 	if can_join:
 		return true
@@ -437,7 +440,10 @@ func party_waits(can_join: bool) -> bool:
 
 
 ## el-domino: "2 de 3 jugando o durmiendo" for a player at the table, or "" for a party of one.
+## el-sueno-cunde: and while a friend is at sea, why the time does not race.
 func table_count_text() -> String:
+	if _friend_at_sea():
+		return waiting_text()
 	if needed <= 1:
 		return ""
 	return _texts().line(&"rest_table_count", CoopSession.locale_of(_session)) % [asleep, needed]
@@ -449,7 +455,7 @@ func bed_text(locale: String) -> String:
 	var parts: PackedStringArray = []
 	if bed_until_s >= 0.0:
 		parts.append(_texts().line(&"rest_bed_until", locale) % clock_text(bed_until_s))
-	var count: String = count_text()
+	var count: String = waiting_text() if _friend_at_sea() else count_text()
 	if not count.is_empty():
 		parts.append(count)
 	return " · ".join(parts)
@@ -637,9 +643,10 @@ func step(delta: float) -> void:
 	_set_rate(_rate_now())
 
 
-# el-sueno-cunde: a table being played is watched, so its night keeps a pace the eye can follow.
+# el-sueno-cunde: a table being played is watched, so its night keeps a pace the eye can follow. Whoever
+# crosses the sea meanwhile steers with their own hands, and gets the world's ordinary pace to do it in.
 func _rate_now() -> float:
-	if not _all_asleep():
+	if not _all_asleep() or _friend_at_sea():
 		return 1.0
 	return tuning.sleep_rate if table_peers().is_empty() else tuning.table_rate
 
@@ -912,6 +919,11 @@ func _sleepers() -> int:
 		if _states.has(peer):
 			count += 1
 	return count
+
+
+# el-sueno-cunde: every peer: whether anyone of the run is out on a crossing now.
+func _friend_at_sea() -> bool:
+	return _session != null and not Crossing.under_way(_session).is_empty()
 
 
 func _all_asleep() -> bool:
@@ -1215,16 +1227,33 @@ func hint_text() -> String:
 
 
 # el-sueno-cunde: the energy lying down here would still give this peer's player: what is missing, or
-# what the hours left of the night or the siesta have time for. The wait ends when nobody can say, so it
-# promises nothing.
+# what the hours left of the night or the siesta, or the only fire's wood, have time for. The wait ends when
+# nobody can say, so it promises nothing.
 func _gain_here(body: PlayerBody) -> float:
 	var now_s: float = body.climate.time_of_day_s
 	match kind_for(body) if refusal_for(body) == Note.NONE else State.AWAKE:
 		State.SLEEP:
-			return SleepLines.gain(body.meters, SleepLines.night_left_s(now_s), tuning.sleep_energy_per_s)
+			return SleepLines.gain(body.meters, minf(SleepLines.night_left_s(now_s), _bed_left_s(body)), tuning.sleep_energy_per_s)
 		State.SIESTA:
 			return SleepLines.gain(body.meters, tuning.siesta_end_s - now_s, tuning.siesta_energy_per_s)
 	return 0.0
+
+
+# el-sueno-cunde: how long `body` could sleep where it stands before the last fire in reach dies: no end under
+# a roof. Only the host counts a fire's seconds; a client knows that it burns low, and takes it at its longest.
+func _bed_left_s(body: PlayerBody) -> float:
+	if _has_roof(body):
+		return INF
+	var left_s: float = 0.0
+	for node: Node2D in _fires_near(body):
+		var fire := node as Fire
+		if fire == null:
+			return INF
+		if _is_host():
+			left_s = maxf(left_s, fire.burn_left_s)
+		else:
+			left_s = maxf(left_s, fire.tuning.fire_low_s if fire.low else INF)
+	return left_s
 
 
 # el-sueno-cunde: the energy of this peer's own player, over their closed eyes.
