@@ -15,7 +15,7 @@ It is named "El hotel todo incluido" ("The all-inclusive hotel") with its own de
 #### Scenario: The hotel loads
 - **GIVEN** the hotel's layout
 - **WHEN** the island is built
-- **THEN** no problem is reported and no walkable cell is out of reach of the landing; it has 5 palms with 10 coconuts, the pick-ups listed above, 7 signs, one drinking place at (23,15), the bench at (16,39), the raft's place at (19,45), and a roof on four bungalows
+- **THEN** no problem is reported and no walkable cell is out of reach of the landing; it has 5 palms with 10 coconuts, the pick-ups listed above, 7 signs, one drinking place at (23,15), the bench at (16,39), the raft's place at (19,45) with the raft on rows 45 to 47, the arrow post at (18,40), and a roof on four bungalows
 
 #### Scenario: Solo, a raft from nothing
 - **GIVEN** exactly one offline player who reached the hotel without a raft
@@ -40,10 +40,10 @@ It is named "El hotel todo incluido" ("The all-inclusive hotel") with its own de
 #### Scenario: Dressing keeps off the hotel
 - **GIVEN** the hotel dressed for run seeds 1 to 200
 - **WHEN** each is compared with the hotel as drawn
-- **THEN** every one has an island hash and three small places, no cell of the paved walk, a roof, a sign or a pick-up is another, and nothing was laid within 5 tiles of a roof, a sign or a pick-up
+- **THEN** every one has an island hash and three small places, no cell of the paved walk, a roof, a sign or a pick-up is another, and nothing was laid within 5 tiles of a roof, a sign, a pick-up or a place by name
 
 ### Requirement: Paved ground
-`PAVED` SHALL be a terrain kind appended to the terrain list, so every saved terrain number stays the same. It is dry, walkable land and not water: a body walks on it and never swims there, a person, a point of interest or a set piece may stand on it, and a fire may be lit on it. Nothing grows on it, nothing is dug there and nothing is dressed over it, the tide does not start from it, and a roof over it is no sea cave. The arrow post of a fork ahead never stands on it, nor on the raft's bed beside it. It has its own tiles and the step sound of a hard floor. In an island's text it has a glyph of its own. With exactly 1 player nothing differs.
+`PAVED` SHALL be a terrain kind appended to the terrain list, so every saved terrain number stays the same. It is dry, walkable land and not water: a body walks on it and never swims there, a person, a point of interest or a set piece may stand on it, and a fire may be lit on it. Nothing grows on it, nothing is dug there and nothing is dressed over it, the tide does not start from it, and a roof over it is no sea cave. The arrow post of a fork ahead never stands on it, nor on the raft's bed beside it; a drawn island may name the post's cell among its own (`flecha` in `poi_cells`), and then it stands there. It has its own tiles and the step sound of a hard floor. In an island's text it has a glyph of its own. With exactly 1 player nothing differs.
 
 #### Scenario: Solo, down the causeway
 - **GIVEN** exactly one offline player on the hotel's paved walk
@@ -69,7 +69,7 @@ A variant drawn whole SHALL be able to name the creatures (`absent_creature_ids`
 - **THEN** they are the same
 
 ### Requirement: A pick-up's look
-A pick-up's row on a drawn island SHALL be able to name a `look`: the picture it is drawn with, and the name its prompt gives it with the item's own in brackets (`lines.md`), while it lies where the island laid it. The look goes with the thing's spawn, so every peer and every joiner sees the same. In the bag, in a recipe, dropped again or in anybody's hand it is the plain item, with its own picture and name. A row with no look, or a look the art does not have, is drawn as its item. A pick-up that has a look and is taken in part keeps it. With exactly 1 player the same.
+A pick-up's row on a drawn island SHALL be able to name a `look`: the picture it is drawn with, and the name its prompt gives it with the item's own in brackets (`lines.md`), while it lies where the island laid it. The look goes with the thing's spawn, so every peer and every joiner sees the same. In the bag, in a recipe, dropped again or in anybody's hand it is the plain item, with its own picture and name. A row with no look, or a look the art does not have, is drawn as its item, and a look with no name in `lines.md` keeps the item's. A tall picture in front of it opens round what is drawn of the look and no more. A pick-up that has a look and is taken in part keeps it. With exactly 1 player the same.
 
 #### Scenario: Solo, an umbrella pole
 - **GIVEN** one offline player beside a beach umbrella

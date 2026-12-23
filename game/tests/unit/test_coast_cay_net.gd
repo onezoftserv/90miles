@@ -359,6 +359,10 @@ func test_the_waiting_line_marks_a_dropped_teammate() -> void:
 	_end_crossing(host, 1, 90.0, 40.0, 60.0)
 	_end_crossing(host, net.peer_id(dayana), 80.0, 50.0, 0.0)
 	assert_eq(GameShell.waiting_text(dayana), "En la orilla. Esperando a: Papo", "Papo still plays")
+	# con-la-patrulla-encima: whoever the cutter rammed on the way reached no shore.
+	dayana.body(net.peer_id(dayana)).taken = true
+	assert_eq(GameShell.waiting_text(dayana), "Te tiene la patrulla. Esperando a: Papo")
+	dayana.body(net.peer_id(dayana)).taken = false
 	net.drop(client)
 	var marked := func() -> bool: return GameShell.waiting_text(dayana) == "En la orilla. Esperando a: Papo (desconectado)"
 	assert_true(await wait_until(marked, TIMEOUT_S), "Dayana's line: %s" % GameShell.waiting_text(dayana))

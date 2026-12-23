@@ -11,7 +11,7 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota` and `doblando-turno` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez` and `un-pasito-al-fondo` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The first two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. The third comes after the daily's. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota`, `doblando-turno`, `dos-casas-una-libreta`, `sacar-del-grupo`, `te-invitan-a-otra` and `tu-gente-en-steam` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez`, `un-pasito-al-fondo`, `la-copia-de-steam` and `mas-de-una-entrada` (three each) and `mas-letra-chiquita` and `por-steam` (four each); their task lists say where each one ends. The tables do not wait for each other, but for two things: the daily's first three go in before `la-lata`, because it needs `que-viaje-es`, and the challenges come after the daily's ten. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
 
@@ -76,6 +76,31 @@ Ten changes, after the ten of the daily. The first builds the window, the rubber
 | 8 | `ya-tienes-expediente` | The plane and the drone come for photos. Each photo is a cutter on the next crossing with a log before it, and two come one from each side. They have the one on your ID card already | `las-medidas` |
 | 9 | `el-encargo` | Your aunt gives you a box for your cousin. It weighs like a stove, it clucks, and you may not open it. Lose it and it gets to the next island before you do. What was in it is told when you land | `las-medidas`, `felo-y-el-tareco` |
 | 10 | `el-sabado-con-medida` | On Saturdays the day's trip brings one, the same for everybody | At least four of the eight |
+
+### Through Steam
+
+What the owner has to do first, and what it costs, is in `docs/v2/steam.md`. All of it can be written and tested with a pretend Steam before there is an account, but for `la-cola-en-steam`, which wants one evening with the account first.
+
+**The copy and what it remembers.** The logros go in every copy and do not wait for the store. The rest is the copy that Steam sells, and stands on `la-copia-de-steam`.
+
+| Order | Change | What a player notices | Needs |
+| --- | --- | --- | --- |
+| 1 | `los-logros` | 27 feats with a name and a laugh, on a side of their own in Recuerdos. Whoever comes from v1 has some won already | `que-viaje-es`; three of the 27 read `vecinos-de-mar`, `las-medidas` and `lo-que-toca-hoy` |
+| 2 | `la-copia-de-steam` | The game from Steam, which plays the same with Steam closed. How the copy is made, checked and sent | Nothing |
+| 3 | `logros-en-steam` | What they have won shows on Steam too, the past included. Another account on the computer is asked once whose it is | `los-logros`, `la-copia-de-steam` |
+| 4 | `la-cola-en-steam` | The day's line has friends in it | `la-cola-de-hoy`, `la-copia-de-steam`, `logros-en-steam` |
+| 5 | `dos-casas-una-libreta` | One libreta on every computer: runs, points, keepsakes and album, with nothing lost and nothing twice. Its first part, inside the profile, is worth having in the first v2 that goes out | `la-copia-de-steam`, `logros-en-steam`, `lo-que-toca-hoy`. It joins what `lo-que-toca-al-grupo`, `la-cola-de-hoy`, `quien-es-el-ultimo` and `la-lata` keep too: whichever is built last adds its rule |
+
+**Getting in with a friend.** The first four need nothing of Steam's: they serve every copy, and they do not wait for the table above. What they stand on, `la-firma` (whoever has hosted you once can no longer pass for you at somebody else's), was built for v1, before anybody had a kept trip to bring along.
+
+| Order | Change | What a player notices | Needs |
+| --- | --- | --- | --- |
+| 1 | `sacar-del-grupo` | Whoever hosts can put somebody out, in the lobby and in the run menu, and they cannot come back that evening | Nothing |
+| 2 | `mas-de-una-entrada` | Nothing in the copies without Steam. Inside, one party can have several ways in at once | `sacar-del-grupo` |
+| 3 | `te-invitan-a-otra` | An invitation in the middle of a trip asks, instead of being kept without a word | `mas-de-una-entrada` |
+| 4 | `lo-dicho-tarde` | Nothing by address. Through Steam, one lost message does not hold up the ones behind it | Nothing |
+| 5 | `por-steam` | "Invitar amigos": somebody in any house comes in with one press. No release goes out with it and without the next one, which takes Steam's numbers out of a fault report | 1 to 4, `la-copia-de-steam`, an account |
+| 6 | `tu-gente-en-steam` | "Unirse" lists the friends who are playing; your Steam name; what you are doing in the friends list; the game waits under Steam's window | `por-steam` |
 
 ## Things every change of v2 keeps
 

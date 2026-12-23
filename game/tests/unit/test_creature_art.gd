@@ -395,7 +395,9 @@ func test_a_solo_sandbar_shark_heading_north_plays_patrol_up_then_side_when_it_t
 	shark.state_id = PATROL
 	for case: Array in [[Vector2(0.3, -1.0), &"patrol_up", false], [Vector2(1.0, 0.2), &"patrol_side", false], [Vector2(-1.0, 0.1), &"patrol_side", true]]:
 		shark.facing = case[0]
-		_step(shark)
+		# del-agua-a-la-balsa: a long animal turns by its up or down view before it shows its other side.
+		for i: int in 20:
+			_step(shark)
 		assert_eq(_sprite(shark).animation, case[1], "facing %s" % case[0])
 		assert_eq(_sprite(shark).flip_h, case[2], "facing %s: mirrored %s" % [case[0], case[2]])
 
@@ -513,7 +515,7 @@ func test_a_perched_gull_stands_in_the_crown_on_the_host_and_a_client() -> void:
 		palm.position = at
 		session.add_child(palm)
 		palms.append(palm)
-	await wait_frames(3)
+	await wait_process_frames(3)
 	assert_eq(theirs.state_id, PERCH)
 	_assert_perched(gull, at, palms[0] as Palm, "host")
 	_assert_perched(theirs, at, palms[1] as Palm, "client")

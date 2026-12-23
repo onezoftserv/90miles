@@ -5,6 +5,12 @@ extends CanvasLayer
 ## peer's player is near it. The boss creature adds it as its child; drawing only, it reads the
 ## synced creature (`health_left`, the state) and changes nothing. la-cara-del-jefe: drawn in a window of the
 ## HUD's with the boss's face (`BossPlate`).
+## la-pantalla-responde: the bar arrives, takes a blow, shakes when the boss is enraged and thins out
+## (BigBarCue). A boss that dies leaves its bar behind for that last moment.
+
+## la-pantalla-responde: the bar has just come up, and the boss has just been enraged. For a sound.
+signal arrived
+signal raged
 
 const NODE_NAME: StringName = &"BossBar"
 ## Above the run HUD (layer 3), under menus.
@@ -28,6 +34,8 @@ const DEFAULT: StringName = &"default"
 const WARNINGS: Array[StringName] = [ENRAGED, WINDUP, &"rise", &"circle", &"strike"]
 ## la-cara-del-jefe: the lines of a boss that is out of the fight for now.
 const OUT: Array[StringName] = [ASLEEP, &"driven_off"]
+## la-pantalla-responde: how long the bar shakes when the boss is enraged.
+const RAGE_S: float = 0.3
 
 ## What is drawn now (tests read these).
 var shown: bool = false
@@ -48,6 +56,7 @@ func _init() -> void:
 	# boss would stay up, as it was, the whole crossing.
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	plate.theme_type_variation = BossPlate.HEALTH_BAR
+	plate.visible = false
 	add_child(plate)
 
 
@@ -59,8 +68,58 @@ func _ready() -> void:
 		plate.notch = TigerHunt.RAGE_SHARE if creature.data.bar_lines.has(ENRAGED) else -1.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	var was_shown: bool = shown
+	var was_drawn: bool = plate.visible
+	var was_raging: bool = _raging()
 	step()
+	_answer(delta, was_shown, was_drawn, was_raging)
+
+
+func _raging() -> bool:
+	return plate.notch >= 0.0 and share < plate.notch
+
+
+# la-pantalla-responde: what the window draws follows what it reads in its own time.
+func _answer(delta: float, was_shown: bool, was_drawn: bool, was_raging: bool) -> void:
+	plate.answer(delta, shown)
+	if shown and not was_shown:
+		# One that comes back before its bar had gone has not come up again.
+		if not was_drawn:
+			arrived.emit()
+	elif shown and _raging() and not was_raging:
+		HudPop.jolt(plate, RAGE_S)
+		raged.emit()
+	elif not shown and not plate.visible and not get_parent() is Creature:
+		queue_free()
+
+
+# la-pantalla-responde: the boss is slain or gone, and its bar with it. Another one, on its own, shows the
+# last blow and thins out where the boss was.
+func _exit_tree() -> void:
+	var creature := get_parent() as Creature
+	if creature == null or creature.data == null or not shown or creature.get_parent() == null:
+		return
+	var left: float = 0.0 if creature.slain else clampf(creature.health_left / maxf(float(creature.data.health), 1.0), 0.0, 1.0)
+	var last_plate: BossPlate = plate.twin()
+	last_plate.say(plate.title, line if left > 0.0 else "", left, plate.mood if left > 0.0 else BossPlate.Mood.OUT, false)
+	_say_goodbye.call_deferred(creature.get_parent().get_instance_id(), last_plate)
+
+
+static func _say_goodbye(where_id: int, last_plate: BossPlate) -> void:
+	var where := instance_from_id(where_id) as Node
+	if where == null or not where.is_inside_tree() or where.is_queued_for_deletion():
+		last_plate.free()
+		return
+	var last := BossBar.new()
+	last.plate.free()
+	last.plate = last_plate
+	last.add_child(last_plate)
+	last.share = last_plate.share
+	last.line = last_plate.line
+	where.add_child(last, false, Node.INTERNAL_MODE_BACK)
+	# Now, not a frame later: the blow's part is drawn from the first.
+	last_plate.answer(0.0, false)
 
 
 ## Reads the boss and this peer's player and redraws.

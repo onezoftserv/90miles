@@ -39,6 +39,10 @@ const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 const FLAT_Z: int = -8
 const LOOK_UP: StringName = &"up"
 const LOOK_DOWN: StringName = &"down"
+## la-candela-viva: the bucket on its way between the two, a picture every WAY_S: over the water, and going
+## under. Drawing only: the cup and the wait are the bucket's own. Frames without them (the pit's) skip them.
+const WAY: Array[StringName] = [LOOK_UP, &"hangs", &"dips", LOOK_DOWN]
+const WAY_S: float = 0.14
 ## el-faro-apagado: the pulley with a frayed rope end and no bucket.
 const LOOK_BROKEN: StringName = &"broken"
 ## la-cantera: a well with a capacity drawn to its last cup, and its prompt.
@@ -72,6 +76,8 @@ var cups_left: int = 0
 
 var _session: CoopSession = null
 var _drawn_look: StringName = &""
+# Seconds since the picture changed.
+var _way_s: float = 0.0
 # It stood broken when the island was built: a joiner, whose island builds it broken, hears the fix.
 var _started_broken: bool = false
 
@@ -106,14 +112,31 @@ func setup(session: CoopSession, data: PoiData, starts_broken: bool = false) -> 
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
-	var now: StringName = look()
+	_way_s += delta
+	var now: StringName = next_look()
 	if now != _drawn_look:
 		_drawn_look = now
+		_way_s = 0.0
 		queue_redraw()
 
 
 func _draw() -> void:
-	PropLook.draw(self, frames(), look(), ART_FOOT_PX)
+	PropLook.draw(self, frames(), _drawn_look if not _drawn_look.is_empty() else look(), ART_FOOT_PX)
+
+
+## la-candela-viva: the picture drawn now ("" before the first).
+func drawn_look() -> StringName:
+	return _drawn_look
+
+
+## la-candela-viva: the picture after the one drawn now: the look's own, or the next one of the bucket's way
+## to it. A rope just mended brings its bucket up from the bottom.
+func next_look() -> StringName:
+	var goal: int = WAY.find(look())
+	var at: int = WAY.find(_drawn_look if _drawn_look != LOOK_BROKEN else LOOK_DOWN)
+	if goal < 0 or at < 0 or goal == at or not frames().has_animation(WAY[1]):
+		return look()
+	return WAY[at + signi(goal - at)] if _way_s >= WAY_S else _drawn_look
 
 
 ## Where its picture is round it, for it to open round whoever stands behind (SeeThrough.PICTURE).

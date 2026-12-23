@@ -65,6 +65,31 @@ static func swap_rows(image: Image, ramps: Image, from_row: int, to_row: int) ->
 	return Image.create_from_data(source.get_width(), source.get_height(), false, Image.FORMAT_RGBA8, data)
 
 
+## la-gente-tambien: `swap_rows` for a whole sheet of a composed look, whose texels are opaque or clear:
+## several times quicker, because it reads each texel as one number. RGBA8 only.
+static func swap_sheet(image: Image, ramps: Image, from_row: int, to_row: int) -> Image:
+	var mapping: Dictionary[int, int] = {}
+	var pair := PackedByteArray()
+	pair.resize(2 * CHANNELS)
+	for shade: int in SHADES:
+		for side: int in 2:
+			var color: Color = ramps.get_pixel(shade, to_row if side == 1 else from_row)
+			var at: int = side * CHANNELS
+			pair[at] = color.r8
+			pair[at + 1] = color.g8
+			pair[at + 2] = color.b8
+			pair[at + ALPHA] = 0xff
+		var texels: PackedInt32Array = pair.to_int32_array()
+		if not mapping.has(texels[0]):
+			mapping[texels[0]] = texels[1]
+	var data: PackedInt32Array = image.get_data().to_int32_array()
+	for i: int in data.size():
+		var texel: int = data[i]
+		if texel != 0 and mapping.has(texel):
+			data[i] = mapping[texel]
+	return Image.create_from_data(image.get_width(), image.get_height(), false, Image.FORMAT_RGBA8, data.to_byte_array())
+
+
 ## A colour's 8-bit RGB as one int, alpha ignored.
 static func rgb_key(color: Color) -> int:
 	return (color.r8 << 16) | (color.g8 << 8) | color.b8

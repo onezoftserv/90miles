@@ -47,6 +47,8 @@ signal sign_pressed(sign_node: IslandSign)
 signal set_piece_pressed(site: SetPieceSite)
 ## dicho-a-tiempo: the local player tapped a thing whose work asks for the button held: the HUD says so.
 signal tapped_a_hold
+## la-pantalla-responde: a timed hold was seen through on this screen. For a sound.
+signal hold_finished
 ## aqui-no: a press with nothing in reach to take it: the HUD says why the thing in hand is not set up here.
 signal pressed_on_nothing
 
@@ -176,6 +178,9 @@ var _facts: PackedStringArray = []
 var _seconds_px: float = 0.0
 var _mark_at: Vector2 = NO_MARK
 var _mark_s: float = 0.0
+# la-pantalla-responde: what the prompt is shown over, and how its drawing follows its place.
+var _shown_on: Node2D = null
+var _motion: PromptMotion = PromptMotion.new()
 
 @onready var panel: PanelContainer = $Panel
 @onready var ring: HudRing = $Ring
@@ -623,6 +628,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	tick(delta)
+	_motion.follow(self, _shown_on, _hud_place(_shown_on))
+
+
+# Where `on` stands in the HUD now.
+func _hud_place(on: Node2D) -> Vector2:
+	return (to_hud.call(on.get_global_transform_with_canvas().origin) as Vector2).round() if is_instance_valid(on) else Vector2.ZERO
 
 
 ## Follows `player` from now on.
@@ -691,7 +702,9 @@ func tick(delta: float) -> void:
 			_hide()
 		return
 	if held:
-		_press.advance(delta)
+		if _press.advance(delta) and _press.duration_s > 0.0:
+			RingFinish.leave(ring)
+			hold_finished.emit()
 		_pressed_s += delta
 		body.hud_keeps_press = _goes_on()
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
@@ -1032,6 +1045,7 @@ func _show(said: PackedStringArray) -> void:
 	_show_bar(shown.size() - 1)
 	_set_lines(shown, indents)
 	visible = true
+	_shown_on = target
 	_mark_s += get_physics_process_delta_time()
 	queue_redraw()
 
@@ -1056,6 +1070,7 @@ func _show_grip() -> void:
 	_show_bar(0)
 	_set_lines(shown, [0.0] as Array[float])
 	visible = true
+	_shown_on = body
 	queue_redraw()
 
 
@@ -1084,6 +1099,7 @@ func _show_waiting(point: Interactable) -> void:
 	bar.visible = false
 	_set_lines(shown, indents)
 	visible = true
+	_shown_on = point
 	queue_redraw()
 
 
@@ -1096,8 +1112,9 @@ func mark_position() -> Vector2:
 func _draw() -> void:
 	if _mark_at == NO_MARK:
 		return
-	# A down-pointing 5x3 chevron with a 1 px dark edge, its tip on the mark, bobbing 1 px.
-	var tip: Vector2 = _mark_at - position + Vector2(0.0, -1.0 if fmod(_mark_s, MARK_BOB_S * 2.0) < MARK_BOB_S else 0.0)
+	# A down-pointing 5x3 chevron with a 1 px dark edge, its tip on the mark, bobbing 1 px. It stays on
+	# its target while the prompt's drawing walks.
+	var tip: Vector2 = _mark_at - position - HudPop.offset_of(self) + Vector2(0.0, -1.0 if fmod(_mark_s, MARK_BOB_S * 2.0) < MARK_BOB_S else 0.0)
 	for row: int in 3:
 		var half: float = 2.0 - row
 		draw_rect(Rect2(tip + Vector2(-half - 1.0, row - 3.0), Vector2(half * 2.0 + 3.0, 2.0)), HudStyle.OUTLINE)
@@ -1203,6 +1220,7 @@ func _hide() -> void:
 	_bar_value = NO_BAR
 	ring.set_value(0.0)
 	visible = false
+	_shown_on = null
 
 
 func _locale() -> String:

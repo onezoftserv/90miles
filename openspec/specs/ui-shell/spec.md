@@ -1780,7 +1780,7 @@ While the local player is on an island, the HUD SHALL show a tide mark in the ga
 - **THEN** the mark is hidden
 
 ### Requirement: Spoken water know-how
-A player SHALL say, in the meter lines' bubble, how to make water when they hold what it takes: thirsty (under 50) with a nailon and a plastic jug, no still standing on the island and sun for one (ashore and out of the water, by day, with no rain, fog or norte's grey sky: what a still counts, its shade aside); thirsty within 3 tiles of a lit fire with a plastic jug and the pot (in the bag or standing on that fire); and ashore, in the squall's warning, with a packed catcher (a tarp alone makes no catcher off the bench). A tip whose time has not come waits: it is not counted as said. Each is said once per island (the rain line once per warning), and only when the player is free to speak, like the meter lines; a peer that does not know a teammate's bag does not say it for them.
+A player SHALL say, in the meter lines' bubble, how to make water when they hold what it takes: thirsty (under 50) with a nailon and a plastic jug, no still standing on the island and sun for one (ashore and out of the water, by day, with no rain, fog or norte's grey sky: what a still counts, its shade aside); thirsty within 3 tiles of a lit fire (the raft's stove aside) with a plastic jug and the pot (in the bag or standing on that fire); and ashore and out of the water, in the squall's warning, with a packed catcher (a tarp alone makes no catcher off the bench). A tip whose time has not come waits: it is not counted as said. Each is said once per island (the rain line once per warning), and only when the player is free to speak, like the meter lines; a peer that does not know a teammate's bag does not say it for them.
 
 #### Scenario: Solo, thirsty with the still's parts
 - **GIVEN** a solo run, offline, with exactly 1 player on a reef carrying a nailon and a plastic jug, and no still on the island
@@ -1805,7 +1805,7 @@ A player SHALL say, in the meter lines' bubble, how to make water when they hold
 #### Scenario: Solo, not in the rain, in the water or at sea
 - **GIVEN** the same player by day in a squall, in fog, under the norte's grey sky, swimming, or aboard the raft
 - **WHEN** their thirst is under 50
-- **THEN** no still line shows; aboard the raft a squall's warning with a packed catcher shows no rain line either
+- **THEN** no still line shows; in the water or aboard the raft a squall's warning with a packed catcher shows no rain line either
 
 ### Requirement: The map page
 The run menu's "Mapa" SHALL open a paper page inside the 640×360 view with the island this peer's player stands on, north up: seen cells in full ink, cells only the charts showed lighter, nothing where the map knows nothing; the landmarks it knows; this player in red and the other living players on the island in ink; a line with the island's name and how it was drawn, or "En el mar" at sea; a legend. Solo: one offline player sees the same page, the run frozen under it.
@@ -4037,6 +4037,19 @@ On a client, the fade that ends a crossing SHALL stay covered from the moment it
 - **GIVEN** the same two players
 - **WHEN** a third joins before the island is built
 - **THEN** all three land on it together
+
+### Requirement: The map costs nothing to keep open
+The map page SHALL work out the island's drawing only when what the map knows of it changes. A player walking on it, a page of another size or another language SHALL not work it out again. What the page shows SHALL be the same either way.
+
+#### Scenario: A friend walks, two players
+- **GIVEN** the host with the map open while a friend walks along the beach
+- **WHEN** the friend's pin moves
+- **THEN** only the pins are drawn elsewhere, and the island's drawing is the one made before
+
+#### Scenario: More of the island seen, exactly 1 player, offline
+- **GIVEN** a solo player's map
+- **WHEN** they have seen more of the island
+- **THEN** the page shows it
 
 ### Requirement: The crew list says who is after what
 While a teammate's goal row names a thing to find, their block in the crew list SHALL show that thing's short name in grey in the state word's place. A state word ("Cayó", "Descansa" and the rest) takes that place whenever there is one. Solo has no crew list.

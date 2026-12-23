@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/domino_table.gd" id="1_table"]
+[ext_resource type="Texture2D" path="res://assets/art/fx/domino_table.png" id="2_board"]
+
+[node name="DominoTable" type="Sprite2D" groups=["art_view"]]
+visible = false
+texture = ExtResource("2_board")
+centered = false
+offset = Vector2(-15, -12)
+script = ExtResource("1_table")

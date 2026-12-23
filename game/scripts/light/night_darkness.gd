@@ -20,6 +20,8 @@ const MAX_SAID: int = 8
 const TILE: float = 16.0
 ## Above the world (0), below the run's HUD (3).
 const LAYER: int = 1
+## la-candela-viva: how far a flare in the air opens the night round it.
+const FLYING_PX: float = 22.0
 ## la-noche-no-parpadea: after the camera, the bodies and what they say have moved in this frame, or a line's
 ## first picture is dark and its plate is followed a step behind.
 const PRIORITY: int = 10
@@ -37,7 +39,12 @@ var level: float = 0.0
 # clear again.
 var _begun: bool = false
 
-# What was clear in the last frame drawn (world_lights).
+# la-candela-viva: the clear places as they are drawn, opening and closing over a moment; and, from the last
+# `world_lights`, how deep each light's edge breathes and where its lights end and the sea's glints begin.
+var _ease: NightEase = NightEase.new()
+var _breaths: PackedByteArray = []
+var _lights_end: int = 0
+# cual-es-cual: what was clear in the last frame drawn (drawn_lights).
 var _lit: Array[Vector3] = []
 var _rect: ColorRect = ColorRect.new()
 var _material: ShaderMaterial = ShaderMaterial.new()
@@ -91,7 +98,7 @@ func _process(delta: float) -> void:
 	if not _rect.visible:
 		return
 	var to_screen: Transform2D = get_viewport().get_canvas_transform()
-	_lit = world_lights(body, crossing)
+	_lit = drawn_lights(delta, body, crossing)
 	var packed: PackedVector3Array = screen_lights(_lit, to_screen, get_viewport().get_visible_rect())
 	var count: int = packed.size()
 	packed.resize(MAX_LIGHTS)
@@ -112,6 +119,12 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"said_seen", seen)
 	_material.set_shader_parameter(&"said", plates)
 	_material.set_shader_parameter(&"view_size", get_viewport().get_visible_rect().size)
+
+
+## de-una-pantalla-a-otra: what a fade covered comes up as dark as its hour too, as a run's first picture does
+## (DayNightTint.snap): no night is seen falling behind it.
+func settle() -> void:
+	_begun = false
 
 
 ## que-se-lea: the plates of what is said in this session as they are drawn now, in screen pixels (left, top,
@@ -171,12 +184,32 @@ func ridden(body: PlayerBody) -> Crossing:
 	return Crossing.ridden_by(session, session.peer_of(body))
 
 
+## la-candela-viva: what is clear as it is drawn, `delta` seconds on (INF: settled): `world_lights`, each light
+## opening and closing over a moment, its edge breathing with its flame; the player's own sight and the sea's
+## glints as they are.
+func drawn_lights(delta: float, body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]:
+	var lights: Array[Vector3] = world_lights(body, crossing)
+	# A flare in the air opens the night round itself, not yet where it will burn.
+	for spot: LightSpot in LightSpot.all(session):
+		var there: Vector2 = FlareLook.in_the_air(spot)
+		var i: int = lights.find(Vector3(spot.global_position.x, spot.global_position.y, spot.light_radius_tiles * TILE)) if there != Vector2.INF else -1
+		if i >= 0:
+			lights[i] = Vector3(there.x, there.y, FLYING_PX)
+	var lingering: Array[Vector3] = []
+	for spot: LightSpot in LightSpot.lingering(session):
+		lingering.append(Vector3(spot.global_position.x, spot.global_position.y, spot.light_radius_tiles * TILE))
+	var own: int = 1 if body != null and is_instance_valid(body) else 0
+	return _ease.step(delta, lights, own, _lights_end, _breaths, lingering)
+
+
 ## What is clear now, in world pixels: (x, y, radius) for the local player's own night sight (at sea
 ## the moonlit one), each lit fire and each lit light of the session, then what glints on the sea of
 ## `crossing`.
 func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]:
 	var found: Array[Vector3] = []
+	_breaths = []
 	if body != null and is_instance_valid(body):
+		_breaths.append(0)
 		var sight: float = tuning.sea_night_sight_tiles if crossing != null else tuning.night_sight_tiles
 		if sky != null:
 			sight = NightFall.sight_tiles(sky.clock, tuning, sight, TILE)
@@ -191,12 +224,15 @@ func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]
 				continue
 			var at: Vector2 = (node as Node2D).global_position
 			found.append(Vector3(at.x, at.y, fire_tiles * TILE))
+			_breaths.append(2)
 		for spot: LightSpot in LightSpot.all(session):
+			_breaths.append(0 if spot.source == LightSpot.Source.FIXED else 1)
 			var lit: Vector2 = spot.global_position + spot.drawn_off()
 			found.append(Vector3(lit.x, lit.y, spot.light_radius_tiles * TILE))
 		# hay-gente: lit windows and the lighthouse's lantern.
 		for node: Node in get_tree().get_nodes_in_group(WindowLights.GROUP):
 			found.append_array(node.call(&"glints"))
+	_lights_end = found.size()
 	# mar-de-luna: the glints last, so the shader's cap drops a glint before a fire or a lamp.
 	if crossing != null:
 		found.append_array(sea_glints(crossing, tuning))

@@ -137,12 +137,24 @@ func test_a_companion_aboard_sits_on_the_deck_then_swims_once_it_breaks() -> voi
 	# The deck breaks: they are in the water beside it, cut at the water line.
 	crossing.hit_vessel(1000.0)
 	keeper.ids = [&"papo"] as Array[StringName]
-	look.step()
+	watch_signals(look)
+	look.step(0.1)
+	assert_signal_emitted_with_parameters(look, "fell_in", [&"papo"])
 	assert_false(look.seated(&"papo"), "swimming once the deck is gone")
 	assert_true(sprite.visible)
-	assert_eq(sprite.texture, NpcLookData.pose_frame_of(&"papo", CrossingCompanionsLook.SWIMMING))
 	assert_not_null(sprite.material, "cut at the water line")
+	assert_true(crossing.deck_rect().grow(8.0).has_point(sprite.global_position), "la-gente-tambien: from where he sat")
+	for i: int in 40:
+		look.step(0.1)
+	assert_eq(sprite.texture, NpcLookData.frames_of(&"papo").get_frame_texture(CrossingCompanionsLook.SWIMMING, look.lives[&"papo"].life.frame), "swimming to keep up")
 	assert_gt(sprite.global_position.x, crossing.deck_rect().end.x, "beside where the deck was")
+	var strokes: Array[Texture2D] = []
+	for tick: int in CrossingCompanionsLook.STROKES * 2:
+		crossing.elapsed_s = tick / CrossingCompanionsLook.STROKE_FPS + 0.01
+		look.step()
+		if not strokes.has(sprite.texture):
+			strokes.append(sprite.texture)
+	assert_eq(strokes.size(), CrossingCompanionsLook.STROKES, "his arms go, on the crossing's clock")
 	assert_false(look.sprites[&"dayana"].visible, "one no longer aboard is not drawn")
 	# The crossing ends: nobody is drawn.
 	crossing.finished = true

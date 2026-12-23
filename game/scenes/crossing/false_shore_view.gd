@@ -109,9 +109,14 @@ func shore_rect(center: Vector2) -> Rect2:
 
 
 ## Which of the false lights are lit at this view's clock: `lights` flags, changing `flicker_hz`
-## times a second. The true lights are always all lit.
+## times a second. The true lights are always all lit. la-candela-viva: with "Reducir destellos" they do not
+## blink: once a second one of them goes out and the one before comes back, so they are still told apart.
 func false_lit(tuning: FeTuning) -> Array[bool]:
 	var flags: Array[bool] = []
+	if HurtCues.reduce_flashes:
+		for nth: int in maxi(tuning.lights, 0):
+			flags.append(nth != posmod(floori(clock_s) * 2, maxi(tuning.lights, 1)))
+		return flags
 	var tick: int = int(floorf(clock_s * tuning.flicker_hz))
 	for nth: int in maxi(tuning.lights, 0):
 		var roll: float = float(hash(Vector2i(tick, nth)) & 0xffff) / 65536.0

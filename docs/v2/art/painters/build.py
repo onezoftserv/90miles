@@ -14,9 +14,15 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROUNDS = (
     ("vecinos", "balsa", "felo", "amarillo", "lata", "caimos_golf", "caimos_marina", "caimos_ventanita",
      "caimos_perros", "luces", "vuelven", "pasajeros", "caimos_piscina", "caimos_cola", "caimos_pelicula",
-     "caimos_quince", "luces_a", "luces_b", "rompientes"),
+     "caimos_quince", "luces_a", "luces_b", "rompientes", "logros"),
     ("venta", "animales", "merengue", "pasito", "sitios_a"),
     ("todos",),
+    # The hotel of v2. Its people one after another, because their boards read the heads the others paint; what does not
+    # move last, side by side, with the ground and the picture of the whole island among them.
+    ("hotel_gente",),
+    ("hotel_huesped",),
+    ("hotel_turno",),
+    ("hotel_playa", "hotel_casas", "hotel_piso"),
 )
 
 
@@ -26,7 +32,7 @@ def paint(name):
 
 def told(name, done):
     print(f"{name}: {'done' if not done.returncode else 'BROKEN'}")
-    if done.returncode:
+    if done.returncode or done.stderr.strip():  # a painter of the hotel that could not be asked says so there, and goes on
         print(done.stdout[-2000:], done.stderr[-2000:])
     return done.returncode != 0
 

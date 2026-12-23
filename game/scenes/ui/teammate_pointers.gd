@@ -11,6 +11,7 @@ extends Control
 ## away where no step is. All of them go while the local player is at sea or a screen, the crafting
 ## list or a sign note is up. Alone there is no teammate and nothing is drawn (no companion NPC
 ## exists yet). Drawing only: it reads the positions and states every peer already has.
+## la-pantalla-responde: a pointer nudges once the way it points when its teammate leaves the view.
 
 const TUNING_PATH: String = "res://resources/teammate_pointer_tuning.tres"
 const FONT_SIZE: int = 8
@@ -40,6 +41,9 @@ var _blink_on: bool = true
 ## emphasised pointer is drawn.
 var _emphasis: Dictionary[int, float] = {}
 var _emphasis_scale: float = 2.0
+# la-pantalla-responde: how long each teammate out of view has been so, up to the nudge's end.
+var _away_s: Dictionary[int, float] = {}
+const NUDGE: PackedFloat32Array = [1.0, 2.0, 2.0, 1.0]
 
 
 ## One pointer on show.
@@ -57,6 +61,8 @@ class Mark:
 	var name_rect: Rect2 = Rect2()
 	## body-tells: drawn larger for the moment after the teammate went down.
 	var emphasised: bool = false
+	## la-pantalla-responde: how far along its way the arrow is drawn from its rect.
+	var nudge_px: float = 0.0
 
 	func direction() -> Vector2i:
 		return SiteArrow.DIRECTIONS[octant] if octant >= 0 else Vector2i.ZERO
@@ -64,7 +70,7 @@ class Mark:
 	func same(other: Mark) -> bool:
 		return peer_id == other.peer_id and rect == other.rect and octant == other.octant \
 			and downed == other.downed and player_name == other.player_name and name_rect == other.name_rect \
-			and emphasised == other.emphasised and ink == other.ink
+			and emphasised == other.emphasised and ink == other.ink and nudge_px == other.nudge_px
 
 
 func _ready() -> void:
@@ -89,7 +95,9 @@ func tick(delta: float = 0.0) -> void:
 			var player := session.body(peer_id)
 			var point: Vector2 = to_hud.call(player.get_global_transform_with_canvas().origin)
 			if SiteArrow.VIEW.has_point(point):
+				_away_s.erase(peer_id)
 				continue
+			_away_s[peer_id] = minf(_away_s.get(peer_id, -maxf(delta, 0.0)) + maxf(delta, 0.0), 1.0)
 			var rect: Rect2 = clear_place(SiteArrow.place(point), blocked, tuning.slide_step_px, tuning.slide_tries)
 			if not rect.has_area():
 				continue
@@ -97,6 +105,8 @@ func tick(delta: float = 0.0) -> void:
 			mark.peer_id = peer_id
 			mark.rect = rect
 			mark.octant = SiteArrow.octant_of(point)
+			var nudged: int = floori(_away_s[peer_id] / SiteArrow.NUDGE_STEP_S + 0.01)
+			mark.nudge_px = NUDGE[nudged] if nudged < NUDGE.size() else 0.0
 			mark.downed = player.meters.downed
 			mark.emphasised = mark.downed and _emphasis.has(peer_id)
 			blocked.append(rect)
@@ -279,7 +289,7 @@ func _draw() -> void:
 				colour = tuning.downed_tint if _blink_on else Color.WHITE
 			# body-tells: an emphasised pointer is the same arrow at a whole multiple of its size.
 			var grown: Vector2 = Vector2.ONE * (roundf(_emphasis_scale) if mark.emphasised else 1.0)
-			draw_set_transform(mark.rect.position + SiteArrow.ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, grown)
+			draw_set_transform(mark.rect.position + SiteArrow.ARROW_SIZE / 2.0 + Vector2(mark.direction()) * mark.nudge_px, float(quarter_turns) * PI / 2.0, grown)
 			draw_texture(texture, -SiteArrow.ARROW_SIZE / 2.0, colour)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if mark.name_rect.has_area() and font != null:

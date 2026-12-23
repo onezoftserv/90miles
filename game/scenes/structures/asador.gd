@@ -24,6 +24,8 @@ const POT_NODE: NodePath = ^"Caldero"
 const ART_FOOT_PX: float = 3.0
 const ART_STEP_PX: float = 8.0
 const ART_RISE_PX: float = -14.0
+## la-candela-viva: how far over the bar a piece reaches, where its smoke starts.
+const PIECE_TOP_PX: float = 6.0
 
 var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 ## What is on the sticks, how many, and whether it is roasted.
@@ -37,6 +39,9 @@ var spoil_left_s: float = -1.0
 
 var interactable: FoodPoint = null
 var _drawn: Array = []
+## la-candela-viva: what is on the sticks smokes while it roasts, and jumps with a puff when it is done.
+var _roasting: RoastSmoke = null
+var _hop_px: float = 0.0
 
 
 ## The sticks of `fire`: the ones it has, else new ones added to it.
@@ -62,6 +67,9 @@ func _ready() -> void:
 	interactable.priority = POINT_PRIORITY
 	add_child(interactable)
 	interactable.interacted.connect(_on_interacted)
+	_roasting = RoastSmoke.new()
+	_roasting.position = Vector2(0.0, ART_RISE_PX - PIECE_TOP_PX)
+	add_child(_roasting)
 
 
 ## Whether the fire under the sticks burns.
@@ -214,6 +222,10 @@ func _physics_process(delta: float) -> void:
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
+	_roasting.show_state(count > 0, cooked, fire_lit())
+	if _roasting.hop() != _hop_px:
+		_hop_px = _roasting.hop()
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -229,7 +241,7 @@ func _draw() -> void:
 		return
 	var left: float = -(pieces - 1) * ART_STEP_PX / 2.0
 	for index: int in pieces:
-		draw_texture(icon, (Vector2(left + index * ART_STEP_PX, ART_RISE_PX) - icon.get_size() / 2.0).floor())
+		draw_texture(icon, (Vector2(left + index * ART_STEP_PX, ART_RISE_PX - _hop_px) - icon.get_size() / 2.0).floor())
 
 
 func _clear() -> void:

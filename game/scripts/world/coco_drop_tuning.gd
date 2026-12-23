@@ -37,7 +37,8 @@ const PATH: String = "res://resources/coco_drops.tres"
 @export var shadow_color: Color
 @export var shadow_radius_px: float
 @export var shadow_steps: int
-## The coconut is drawn falling for the last `fall_s` of the warning, from `fall_px` up.
+## The coconut is drawn falling for the last `fall_s` of the warning, from the crown it hung in, or from
+## `fall_px` up when its palm draws none.
 @export var fall_s: float
 @export var fall_px: float
 ## The cue as it lands, how far below its own level, and how near (in tiles) the viewer's player

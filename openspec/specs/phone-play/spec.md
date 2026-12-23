@@ -7,11 +7,20 @@ TBD - created by archiving change con-los-dedos. Update Purpose after archive.
 ## Requirements
 
 ### Requirement: A phone gets a frame and a computer does not
-On a phone the program SHALL start in a frame that holds the same shell a computer runs, in a picture of exactly 640×360 at a whole-number scale, centred, with the touch controls drawn at the screen's own resolution. On a computer the frame SHALL NOT be loaded, and nothing it brings SHALL change how the game looks, sounds or plays.
+On a phone the program SHALL start in a frame that holds the same shell a computer runs, in a picture of exactly 640×360, centred, with the touch controls drawn at the screen's own resolution. The picture SHALL have the largest whole-number scale that fits, or all of the screen where that is a tenth larger or more, with its dots kept even. On a computer the frame SHALL NOT be loaded, and nothing it brings SHALL change how the game looks, sounds or plays.
 
 #### Scenario: A wide phone
 - **GIVEN** a screen of 2400×1080
 - **THEN** the picture is drawn three times as big in the middle and 80 of its pixels are free at each side for the controls
+
+#### Scenario: A screen between two whole numbers
+- **GIVEN** a screen of 2992×1344
+- **THEN** the picture is as tall as the screen, about 80 of its pixels are free at each side, and a tap lands on what is under the finger
+
+#### Scenario: Alone on such a phone
+- **GIVEN** exactly 1 player on it, with no network
+- **WHEN** they start a run, walk and pick a slot with fingers
+- **THEN** each does what it does on any other phone
 
 #### Scenario: A computer
 - **WHEN** the game starts on Windows
@@ -116,15 +125,17 @@ On a phone with a bar at each side the glass's back button SHALL be off the pict
 - **THEN** no button of the glass covers any part of it, and the phone's back gesture leaves it
 
 ### Requirement: The phone shows the game's own face
-The Android copy SHALL carry a layered icon drawn from the game's icon, whose sail, sun and balsero are whole in every shape a phone cuts, and the same shape in one colour. From the tap on it to the title, the phone SHALL show the game's own picture and SHALL NOT show the engine's logo. The game's icon and start on Windows SHALL stay as they are.
+The Android copy SHALL carry a layered icon drawn from the game's icon, whose sail, sun and balsero are whole in every shape a phone cuts, and the same shape in one colour. From the tap on it to the title, every phone SHALL show the game's own icon on the game's dark blue, never the phone's light ground nor the engine's logo, and the title SHALL come up out of that blue. The game's icon and start on Windows SHALL stay as they are.
 
 #### Scenario: A round icon
 - **WHEN** a phone cuts the icon into a circle
 - **THEN** the sail, the sun and the balsero are inside it
 
 #### Scenario: The start
-- **WHEN** a player taps the icon
-- **THEN** they see the raft at sunset, and next the title
+- **GIVEN** exactly 1 player, no network and a phone in its light colours
+- **WHEN** they tap the icon
+- **THEN** they see the raft at sunset on the game's dark blue, then that blue alone for a moment at most
+- **AND** the title comes up out of it in under half a second
 
 ### Requirement: A phone hosts
 A phone that hosts SHALL offer only addresses that somebody near it can reach: its Wi-Fi's, or that of the Wi-Fi it shares, and never one of the mobile network. With none it SHALL say how to get one, and it SHALL offer the new address by itself when the phone joins or shares a Wi-Fi while the lobby is open. The lobby SHALL say that the run stops for everybody while its phone is in another app. A computer SHALL offer the addresses and the lines it did.
@@ -152,7 +163,7 @@ On a phone the button for the invitation SHALL open the phone's own menu for sen
 - **THEN** the friend gets the text that "Unirse" takes pasted whole
 
 ### Requirement: The phone shakes
-On a phone, each sound that shakes a gamepad SHALL shake the phone instead, for no longer than it would shake the gamepad, and a softer one for less time. The box in Comodidad SHALL turn it off and on and SHALL name the phone. A computer SHALL shake only a gamepad in use.
+On a phone played with fingers, each sound that shakes a gamepad SHALL shake the phone instead, for no longer than it would shake the gamepad, and a softer one for less time. With a gamepad in hand the gamepad SHALL shake and not the phone, and with keys nothing. The box in Comodidad SHALL turn it off and on for both. A computer SHALL shake only a gamepad in use.
 
 #### Scenario: A blow
 - **WHEN** a player on a phone is hit
@@ -163,11 +174,16 @@ On a phone, each sound that shakes a gamepad SHALL shake the phone instead, for 
 - **THEN** nothing shakes
 
 ### Requirement: Words for a phone
-On a phone no menu line and no HUD line that can be shown SHALL name a key, a keyboard, a gamepad, a mouse or this computer, in Spanish or in English. A computer SHALL read the same lines as before.
+On a phone played with fingers no menu line and no HUD line that can be shown SHALL name a key, a keyboard, a gamepad, a mouse or this computer, in Spanish or in English. With a gamepad or keys in hand the lines of play and "Controles" SHALL name theirs. A computer SHALL read the same lines as before.
 
 #### Scenario: Asleep
 - **WHEN** a player on a phone sleeps, alone
 - **THEN** the line says to tap to get up, and a tap anywhere does it without pressing what is under the finger
+
+#### Scenario: A trade with a gamepad
+- **GIVEN** exactly 1 player on a phone with a gamepad in hand
+- **WHEN** a trade opens
+- **THEN** the line on what is held out names the gamepad's buttons and nothing to tap
 
 ### Requirement: Time away is not played
 The time a phone was away from the game SHALL NOT count in the length of a run it plays alone or hosts.
@@ -275,7 +291,7 @@ On a phone the ending's scene and the libreta SHALL be read in the large letters
 - **THEN** each line is in sight as it is written, to the last one
 
 ### Requirement: A bag for a finger
-On a phone, the slots of the player's bag SHALL be drawn between the stick and the right thumb's buttons, each as wide as that room allows and at most 34 of the picture's pixels, clear of every button and of the stick, with 12, 14 or 16 slots. On a computer the bag SHALL look and work as before.
+On a phone played with fingers, the slots of the player's bag SHALL be drawn between the stick and the other thumb's buttons, each as wide as that room allows and at most 34 of the picture's pixels, clear of every button and of the stick, with 12, 14 or 16 slots. On a computer the bag SHALL look and work as before.
 
 #### Scenario: Fourteen slots on a wide phone
 - **WHEN** a player alone wears the belt on a 20:9 phone
@@ -319,3 +335,302 @@ On a phone "Contar un fallo" SHALL take the whole picture, in the large letters,
 #### Scenario: Nothing to send with
 - **WHEN** the phone has no program that takes a text
 - **THEN** the text is copied, and the window says where to paste it
+
+### Requirement: Settings, joining and credits for a finger
+On a phone Ajustes, Sonido, Comodidad, Unirse, the credits and the lost connection SHALL be read in the large letters, with whatever is pressed at least 32 pixels of the picture high and wide and nothing cut, whatever they say, in Spanish and in English, from the title and in a run. On a computer they SHALL stay as their scenes draw them.
+
+#### Scenario: Alone in a run
+- **GIVEN** exactly 1 player in a run on a phone, with no network
+- **WHEN** they open Ajustes from the pause menu and tap "-" beside the volume
+- **THEN** the volume goes down one step, its cells show it, and "Volver" is in sight
+
+#### Scenario: The longest reason
+- **WHEN** joining fails for any reason the game knows
+- **THEN** all of its line is in the window, and "Conectar" and "Volver" are still in it
+
+#### Scenario: A computer
+- **WHEN** Ajustes opens on Windows
+- **THEN** its place, its letters and its buttons are the ones they were
+
+### Requirement: The title, the lobby and the pause menu for a finger
+On a phone the title SHALL have what is played alone under the left thumb and with others under the right one, and the title, the lobby and the pause menu SHALL have whatever is pressed at least 32 pixels of the picture high and wide, with none over another and nothing cut, however much they hold, in Spanish and in English. On a computer they SHALL stay as their scenes draw them.
+
+#### Scenario: Alone, out of a run and back
+- **GIVEN** exactly 1 player in a run on a phone, with no network
+- **WHEN** they tap "Guardar y salir" in the pause menu, answer yes, and tap "Seguir el viaje" on the title
+- **THEN** the same run goes on
+
+#### Scenario: Everything at once
+- **GIVEN** a player with a run waiting whose game was closed suddenly the last time
+- **WHEN** the title opens
+- **THEN** the run's line, the goal and what went wrong are read whole, and none of them is over a button
+
+#### Scenario: A computer
+- **WHEN** the title opens on Windows
+- **THEN** its menu is one column where it was, with its hint beside the focused button
+
+### Requirement: The glass explained
+On a phone played with fingers "Controles" SHALL show the glass of that phone in small, with every button that play has on it in its place and what it does in words, with no words over a button, and SHALL say how to walk, how to run and what is tapped where it is, in Spanish and in English. Opened with a gamepad or keys in hand, and on a computer, it SHALL be the list of keys and gamepad buttons.
+
+#### Scenario: Alone in a run
+- **GIVEN** exactly 1 player in a run on a phone, with no network
+- **WHEN** they open "Controles" from the pause menu
+- **THEN** each button they have on the glass is there with what it does, and the chat's, which they do not have, is not
+
+#### Scenario: A phone with no bars
+- **GIVEN** a screen of 1920×1080
+- **WHEN** "Controles" opens
+- **THEN** the buttons in the picture stand where that phone has them, over the island and not at its sides
+
+#### Scenario: A computer
+- **WHEN** "Controles" opens on Windows
+- **THEN** it is the list of keys and gamepad buttons that it was
+
+### Requirement: The licences on a phone
+A phone's copy SHALL show, from its credits and with no network, the whole text of every licence it carries of other people's work, with what each one is for and whose it is: the engine, its libraries, the fonts and what only a phone's program is built with. A computer's copy SHALL keep them as files beside the program.
+
+#### Scenario: Alone with no network
+- **GIVEN** exactly 1 player on a phone with no network
+- **WHEN** they open the credits, tap "Licencias" and tap "Apache-2.0"
+- **THEN** they read everything that is under it, whose it is, and its text to the end
+
+#### Scenario: Back
+- **WHEN** the phone's back gesture is made on that page
+- **THEN** the credits are there again
+
+#### Scenario: A computer
+- **WHEN** the credits open on Windows
+- **THEN** they are as they were, with only "Volver" at their foot
+
+#### Scenario: Looking for another one
+- **GIVEN** a long licence read halfway
+- **WHEN** a finger drags the list at its side
+- **THEN** the text stays where it was, and changes only when a name is tapped
+
+### Requirement: What the game knows of a player
+A phone's copy SHALL say, from its credits and with no network, what it keeps on the phone and that the phone's own backup may take it along, what leaves it when playing with others and to whom, what a report carries, which permissions it has, and where to ask, in Spanish and English. The same text SHALL stand in `docs/release/privacy.md`. The copy SHALL ask for no permission that the text does not name, and SHALL call no web address.
+
+#### Scenario: Alone with no network
+- **GIVEN** exactly 1 player on a phone with no network
+- **WHEN** they open the credits and tap "Tus datos"
+- **THEN** they read all of it, and the phone's back gesture leaves them in the credits
+
+#### Scenario: A computer
+- **WHEN** the credits open on Windows
+- **THEN** they are as they were, with only "Volver" at their foot
+
+### Requirement: An even pace on every phone
+A phone SHALL be asked for 60 pictures a second, or for 30: until the game is closed once it has drawn fewer than 50 a second for 8 seconds in a row of play, while "Gastar menos batería" is ticked, and while nobody touches it (`telefono-humilde`). Menus and loads SHALL NOT count. The world SHALL move at the same speed at either. A computer SHALL draw as it did.
+
+#### Scenario: A phone that cannot, alone
+- **GIVEN** exactly 1 player in a run on a phone, with no network
+- **WHEN** it draws 33 pictures a second for 10 seconds of play
+- **THEN** it is asked for 30, and for no more in that launch
+
+#### Scenario: One long picture
+- **WHEN** a landing takes 0.7 seconds on a phone that holds 60
+- **THEN** it goes on being asked for 60
+
+### Requirement: A phone that spends less battery
+On a phone Comodidad SHALL have a box, "Gastar menos batería", kept with the settings, that asks for 30 pictures a second at once and from every start. On a computer the box SHALL NOT be there.
+
+#### Scenario: Turned on and off
+- **WHEN** a player ticks the box and later clears it
+- **THEN** the phone is asked for 30 at once, and then for 60 again
+
+### Requirement: Every tap counts on a slow phone
+However few pictures a phone draws, two taps on a button of the glass SHALL be two presses for the game: the second one waits until the game has had a whole picture with the button up. A press that is still waiting when its button leaves the glass SHALL do nothing.
+
+#### Scenario: Two quick taps
+- **GIVEN** exactly 1 player on a phone that draws 15 pictures a second
+- **WHEN** they tap the card's button twice in a third of a second
+- **THEN** the card opens and closes
+
+### Requirement: A glass for the left hand
+On a phone Comodidad SHALL have a box, "Modo zurdo", kept with the settings. While it is ticked the stick SHALL be under the right thumb and the buttons of play under the left one, on the glass at once, clear of the camera hole, of each other and of the bag's row. "Controles" SHALL show that glass. On a computer the box SHALL NOT be there.
+
+#### Scenario: Walking alone with the right thumb
+- **GIVEN** exactly 1 player in a run on a phone, with no network, and the box ticked
+- **WHEN** they put the right thumb on the stick and push it to the left
+- **THEN** the player walks to the left
+
+#### Scenario: Ticked in the middle of a run
+- **WHEN** a player ticks the box from the pause menu and goes back to the run
+- **THEN** the buttons have changed sides, and clearing it puts them back
+
+#### Scenario: A phone with no bars
+- **GIVEN** a phone of 16:9 with the box ticked
+- **WHEN** a window with rows opens at the left of the picture
+- **THEN** none of its buttons stands on the rows
+
+### Requirement: A real gamepad or keyboard puts the glass's buttons away
+On a phone, a press of a real gamepad, or of a key bound to an action while no text field has the focus, SHALL hide the buttons on the glass, give the bag back to the game's own strip, and make every line name that device's buttons. The first finger SHALL bring the buttons back, pressing none of them. A gamepad that disconnects SHALL bring them back too. A drifting stick, a volume key and the phone's own keyboard SHALL change nothing.
+
+#### Scenario: Alone with a gamepad
+- **GIVEN** exactly 1 player on a phone, with no network, in a run
+- **WHEN** they push the stick of a gamepad
+- **THEN** they walk, no button is drawn on the glass, and the prompt names the gamepad's button
+
+#### Scenario: Back to the fingers
+- **GIVEN** that player
+- **WHEN** a finger lands where the hand's button was
+- **THEN** the buttons are there again and nothing was pressed, and the next tap presses it
+
+#### Scenario: No battery left
+- **WHEN** the gamepad in use disconnects
+- **THEN** the buttons are on the glass again
+
+#### Scenario: Writing a name
+- **WHEN** a name is written on the phone's own keyboard
+- **THEN** the glass stays as it was
+
+#### Scenario: A menu without a finger
+- **GIVEN** exactly 1 player on a phone with only a gamepad
+- **WHEN** they open the credits
+- **THEN** a button has the focus, "Licencias" is reached and opened, and up and down read its text to the end
+
+#### Scenario: A stick that drifts
+- **GIVEN** exactly 1 player who left the phone on the title with a gamepad paired
+- **WHEN** its stick trembles at rest for three minutes
+- **THEN** the phone may put its screen out, as with no gamepad
+
+### Requirement: The screen's edges are the game's while it is played
+On a phone whose "back" is a slide from the edge, the game SHALL ask for both side edges of the screen while a player plays on the glass, and SHALL give them back in a menu, in a window, on the title and with a gamepad or keyboard in hand.
+
+#### Scenario: Alone, walking from the edge
+- **GIVEN** exactly 1 player in a run on such a phone, with no network
+- **WHEN** they slide a thumb in from the edge by the stick, twice in a row
+- **THEN** they walk and no menu opens
+
+#### Scenario: In the menu
+- **GIVEN** the pause menu open
+- **WHEN** they slide in from the edge until the phone takes it as "back"
+- **THEN** the menu closes
+
+### Requirement: A new phone brings the player's memories along
+On Android the game SHALL let the phone's own backup keep its files, so that a copy installed on another phone of the same player, or again on the same one, starts with their name, settings, profile and the run they left. "Tus datos" SHALL say that the phone may do this.
+
+#### Scenario: Alone, on a new phone
+- **GIVEN** exactly 1 player who left a run halfway, on a phone with the backup turned on
+- **WHEN** the game is installed on their next phone and opened, with no network
+- **THEN** it knows their name and the title offers the run they left
+
+#### Scenario: A phone with no backup
+- **GIVEN** a phone whose backup is off
+- **WHEN** the player plays
+- **THEN** their files stay on that phone alone, as before
+
+### Requirement: A phone left on a menu may put its screen out
+On a phone the game SHALL keep the screen lit in play, with other players in the run and in a lobby. On any menu, alone, it SHALL let the phone put the screen out after 3 minutes with no touch, key or gamepad, and SHALL ask for it lit again at the next one.
+
+#### Scenario: Alone, the phone is put down
+- **GIVEN** exactly 1 player with the pause menu open and no network
+- **WHEN** 3 minutes pass with no touch
+- **THEN** the phone may put its screen out, and the run is there when they come back
+
+#### Scenario: Waiting behind a bush
+- **GIVEN** a player in play who touches nothing
+- **WHEN** 3 minutes pass
+- **THEN** the screen stays lit
+
+### Requirement: The map under fingers
+On a phone, the map page SHALL open with all that is known of the island in sight, as near as that allows. One finger SHALL drag it, never past its edge. Two fingers SHALL bring it nearer or farther round what is between them, and "+" and "-" round the middle, from the whole island in sight to 12 pixels a cell. Each cell SHALL always take a whole number of pixels. On a computer the page SHALL be as before.
+
+#### Scenario: Just landed, exactly 1 player, offline
+- **GIVEN** a player alone on a phone who has just landed
+- **WHEN** they open the map
+- **THEN** the ground they have seen fills the middle of the chart, and "-" shows how much is left
+
+#### Scenario: Two fingers
+- **WHEN** two fingers land on the chart and move apart to twice as far
+- **THEN** the cells are twice as large, and the place that was between the fingers still is
+
+#### Scenario: A slow finger
+- **WHEN** one finger drags the chart by less than a pixel at a time
+- **THEN** the chart goes as far as the finger does
+
+### Requirement: What the marks are
+On a phone, the map's list SHALL name in large letters each kind of mark that is on the chart, and no other. A tap on a name or on a mark SHALL ring every mark of its kind and light its name, and the same tap again SHALL put them out. When none of that kind is in sight, the nearest to the middle SHALL come into sight.
+
+#### Scenario: Where was the raft
+- **GIVEN** a player alone with the map near and the raft out of sight
+- **WHEN** they tap "Balsa"
+- **THEN** the chart moves to the raft, with a ring round it
+
+### Requirement: The libreta under a finger
+On a phone, every word of the libreta SHALL be in large letters, the route's too, with no word over another whatever the run was dealt. Its writing SHALL move under a finger, and each note and the way out SHALL be at least 32 of the picture's pixels high. On a computer the page SHALL be as before.
+
+#### Scenario: Four islands in, exactly 1 player, offline
+- **GIVEN** a player alone on a phone, on the fourth island, who saw the way ahead from a lookout
+- **WHEN** they open the libreta
+- **THEN** the route shows all six stops and what every fork offers, in large letters and apart
+
+#### Scenario: A note
+- **WHEN** they drag the writing up to the notes and tap one
+- **THEN** it is in use
+
+### Requirement: A phone at 30 works half as often
+While a phone is asked for 30 pictures a second, its world SHALL take 30 steps a second of twice the length, at the same speed and by the same rules, alone and with friends. While the night runs fast it SHALL take as many as the night needs. What only tells the player something and waits for no button SHALL be brought up to date at least every second picture, with no time lost. A computer SHALL step and look as it did.
+
+#### Scenario: Alone on a slow phone
+- **GIVEN** exactly 1 player in a run on a phone that draws 30, with no network
+- **WHEN** they walk east for a second
+- **THEN** they are as far as they would be at 60, and the world has taken 30 steps
+
+#### Scenario: Joined to a friend's computer
+- **WHEN** a player on a phone that draws 30 walks east for a second
+- **THEN** the host is told 60 steps of a sixtieth of a second, as by a computer, and their figure walks as evenly
+
+#### Scenario: A phone that hosts
+- **WHEN** a phone that draws 30 hosts a friend on a computer
+- **THEN** its animals and its player are drawn there at the pace they walked, by a time that counts 60 steps a second
+
+#### Scenario: Asleep, alone
+- **GIVEN** exactly 1 player who sleeps on a phone that draws 30
+- **WHEN** the night runs at its fastest
+- **THEN** no step of the world is longer than a tenth of a second of its own time
+
+### Requirement: What has not changed is not drawn again
+A bar, the clock, a palm in still air, a creature with no mood to show and the buttons and the bag on a phone's glass SHALL NOT be drawn again while they look the same, and SHALL be drawn in the first picture in which they do not. On a computer nothing SHALL look different.
+
+#### Scenario: Standing still, alone
+- **GIVEN** exactly 1 player in a run on a phone, with no finger on the glass
+- **WHEN** ten pictures go by
+- **THEN** the buttons and the bag are not drawn again, and a thumb on the stick is seen in the next one
+
+### Requirement: Nobody's hand, half the pictures
+A phone that nobody has touched for 6 seconds SHALL be asked for 30 pictures a second, in play and in menus, and for its own pace again at the next touch, key or button of a gamepad. A finger that stays on the glass SHALL count as a touch.
+
+#### Scenario: Waiting for the night, alone
+- **GIVEN** exactly 1 player on a phone that holds 60
+- **WHEN** they stand still for 10 seconds and then push the stick
+- **THEN** the phone is asked for 30 after 6 seconds and for 60 at the push
+
+### Requirement: A copy to try measures its phone
+On the title of a copy made to be tried, a press on its numbers SHALL measure the phone in the title, on the first island, on the last reef at night alone and with four players, and at sea in a squall, and then show each one's pictures a second, work for a picture, and memory, and write them to the phone's log. The player's own profile, settings and kept run SHALL stay as they were. A player's copy SHALL have no such measure.
+
+#### Scenario: One phone, one person
+- **GIVEN** a copy made to be tried, with a kept run of exactly 1 player
+- **WHEN** they press the numbers on the title and wait
+- **THEN** a page says what each place cost, and a second press brings back the title with the kept run
+
+### Requirement: A phone shows that the game is opening
+On a phone the first picture SHALL come before the game is made ready, and something in it SHALL move until the title comes: the game's raft where the phone's own start had it, a small raft that sails nine marks under it, and a line in the player's language. The services that are always there SHALL NOT bring the island, the session or the HUD with them. On Windows the start SHALL stay as it is.
+
+#### Scenario: Opening alone on a slow phone
+- **GIVEN** exactly 1 player and no network
+- **WHEN** they tap the icon on a phone that takes half a minute to make the game ready
+- **THEN** within a few seconds the small raft moves under the big one
+- **AND** the title comes when the game is ready, with nothing to press
+
+#### Scenario: The second time
+- **WHEN** the same phone opens the game again
+- **THEN** the small raft arrives about when the title does
+
+#### Scenario: Every scene is whole, on a phone and on a computer
+- **WHEN** the game has been made ready, in the order of either
+- **THEN** no scene that a script holds is empty
+
+#### Scenario: Somebody names the island in a service
+- **WHEN** a script that an autoload brings with it names the session, a player's body or the HUD
+- **THEN** a test fails and says by which scripts it got there

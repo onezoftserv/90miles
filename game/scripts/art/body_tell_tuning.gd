@@ -16,9 +16,6 @@ const STANDARD_PATH: String = "res://resources/body_tell_tuning.tres"
 @export var heat_share_above: float = 0.6
 ## A need on show stays at least this long, so two close needs do not swap every frame.
 @export var need_hold_s: float = 2.0
-## Beats per second of the fanning hand, and of the slow moves (a swallow, a rub, a breath).
-@export var fan_hz: float = 3.0
-@export var slow_hz: float = 0.8
 
 ## --- Death moment --------------------------------------------------------------------------
 ## Seconds the figure takes to fall, and how long it then lies still.

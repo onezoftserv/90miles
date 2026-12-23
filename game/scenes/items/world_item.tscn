@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
 [ext_resource type="Script" path="res://scenes/items/world_item_look.gd" id="3_look"]
 [ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="4_shadow"]
+[ext_resource type="Texture2D" path="res://assets/art/life/item_sparkle.png" id="5_sparkle"]
 
 [node name="WorldItem" type="Node2D"]
 script = ExtResource("1_main")
@@ -15,6 +16,7 @@ tool_kind = &"harvest"
 
 [node name="Look" type="Node2D" parent="." groups=["art_view"]]
 script = ExtResource("3_look")
+sparkle_art = ExtResource("5_sparkle")
 
 [node name="Shadow" parent="Look" instance=ExtResource("4_shadow")]
 position = Vector2(0, 4)

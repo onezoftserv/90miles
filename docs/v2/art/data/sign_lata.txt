@@ -1,0 +1,18 @@
+; The sign of la-lata, the tin at its right and at its left.
+; For game/assets/art/structures/structure_art.tres. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Texture2D" path="res://assets/art/structures/sign_lata.png" id="sign_lata"]
+
+; 2. After the last [sub_resource], before [resource]:
+[sub_resource type="AtlasTexture" id="AtlasTexture_lata"]
+atlas = ExtResource("sign_lata")
+region = Rect2(0, 0, 24, 34)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lata_izquierda"]
+atlas = ExtResource("sign_lata")
+region = Rect2(24, 0, 24, 34)
+
+; 3. Inside sign_looks, among those there in alphabetical order:
+&"lata": SubResource("AtlasTexture_lata"),
+&"lata_izquierda": SubResource("AtlasTexture_lata_izquierda"),
