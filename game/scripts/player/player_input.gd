@@ -34,6 +34,8 @@ var _stood_s: float = 0.0
 var _was_gripped: bool = false
 # What the press was on, as the HUD last said: work that lasts, not a hold that fills.
 var _lasted: bool = false
+# hasta-aqui: how long interact has been held on the ground to end the wait; -1 until it comes up.
+var _let_go_s: float = -1.0
 
 
 func _init() -> void:
@@ -137,12 +139,33 @@ func _run_wanted(direction: Vector2) -> bool:
 	return _run.read(toggles_pace and not TouchNames.on, down, _stood_s < RUN_REST_S)
 
 
-func _physics_process(_delta: float) -> void:
+## hasta-aqui: a player on the ground whom nobody can help, with nothing to drink, ends the wait by holding interact
+## (UsePlan.may_let_go); the host is asked, for a player who is down sends no intents. The button must come up
+## first, so a press from before the fall ends nothing.
+func count_let_go(body: PlayerBody, delta: float) -> void:
+	if not body.intent.interact_held:
+		_let_go_s = 0.0
+		return
+	if _let_go_s < 0.0 or not body.downed:
+		_let_go_s = -1.0
+		return
+	var session := CoopSession.of(body)
+	if not UsePlan.may_let_go(body, session):
+		_let_go_s = -1.0
+		return
+	_let_go_s += delta
+	if _let_go_s >= PartyTuning.standard().let_go_hold_s:
+		_let_go_s = -1.0
+		session.let_go()
+
+
+func _physics_process(delta: float) -> void:
 	if not enabled:
 		return
 	var body := get_parent() as PlayerBody
 	if body != null:
 		body.intent = build_intent()
+		count_let_go(body, delta)
 		if not body.menu_holds_input and InputMap.has_action(ATTACK_ACTION) and Input.is_action_just_pressed(ATTACK_ACTION):
 			var session := CoopSession.of(body)
 			if session != null:

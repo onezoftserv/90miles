@@ -30,8 +30,9 @@ func step(delta: float, session: CoopSession, peer: int) -> void:
 		due.clear()
 		return
 	var raft := session.get_node_or_null(NodePath(RaftChip.RAFT_NAME)) as Raft
-	if not keeper.is_blowing():
-		_coming = keeper.is_warned()
+	if not keeper.has_broken():
+		# uno-pa-cada-uno: a client's sky may blow before the host's word breaks anything here.
+		_coming = keeper.is_warned() or (_coming and keeper.is_blowing())
 		_blown_s = 0.0
 		_had_raft = raft != null
 		_points = raft.integrity if raft != null else 0.0

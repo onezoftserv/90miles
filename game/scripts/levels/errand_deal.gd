@@ -1,6 +1,6 @@
 class_name ErrandDeal
 extends RefCounted
-## de-a-dos (ui-shell "Each friend looks for something else"): who takes which place in the
+## de-a-dos (ui-shell "The raft is everyone's"): who takes which place in the
 ## party (`Objective.seat_of`, whose place picks what the goal row asks of them), dealt once as the party
 ## lands so that together they walk the least: whoever lands beside the tubes brings the tubes. The host
 ## deals (`SandbarIsland`) and the raft site tells every peer (`BuildSite.turns`), so no two screens differ,
