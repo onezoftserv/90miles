@@ -11,10 +11,14 @@ const SEED: int = 1
 const SETTLE_S: float = 2.0
 const MEASURE_S: float = 8.0
 const TURN_S: float = 1.0
+## Longer than PhonePace takes to find out that a phone cannot draw 60.
+const FOUND_OUT_S: float = 10.0
+## Whoever films the screen has this long to do it before the next place.
+const SHOWN_S: float = 2.0
 const WALK: Array[StringName] = [&"move_right", &"move_down", &"move_left", &"move_up"]
 const PLACES: Array[Dictionary] = [
 	{"name": "title", "wait": 6.0},
-	{"name": "first island", "island": &"sandbar", "number": 1, "hour": 11.0, "walks": true},
+	{"name": "first island", "island": &"sandbar", "number": 1, "hour": 11.0, "walks": true, "wait": FOUND_OUT_S},
 	{"name": "first island, untouched", "wait": 6.0},
 	{"name": "last reef at night", "island": &"reef_traps", "number": 6, "hour": 22.0, "walks": true},
 	{"name": "sea in a squall", "route": &"raft", "weather": &"squall", "walks": true},
@@ -69,6 +73,7 @@ func _go() -> void:
 				await get_tree().process_frame
 		await _stand(place, shell)
 		await _measure(place)
+		await get_tree().create_timer(SHOWN_S, true, false, true).timeout
 	shell.back_to_title()
 	_say("END")
 	DisplayServer.clipboard_set("\n".join(lines))
@@ -94,42 +99,45 @@ func _stand(place: Dictionary, shell: GameShell) -> void:
 		WeatherManager.sky.advance(fposmod((float(place["hour"]) - DayClock.DAWN_HOUR) * DayClock.HOUR_S - WeatherManager.time_of_day_s(), DayClock.DAY_S))
 	if place.has("weather"):
 		WeatherManager.sky.weather.start_weather(place["weather"])
-	await get_tree().create_timer(SETTLE_S + float(place.get("wait", 0.0)), true, false, true).timeout
+	await _pass(SETTLE_S + float(place.get("wait", 0.0)), place.get("walks", false))
 
 
-func _measure(place: Dictionary) -> void:
-	var walks: bool = place.get("walks", false)
+# So many seconds of play: how many pictures were drawn, the longest of them in millionths, how long it was in all, and
+# what the battery gave.
+func _pass(seconds: float, walks: bool) -> Dictionary:
 	var began: int = Time.get_ticks_usec()
 	var last: int = began
-	var worst: int = 0
-	var pictures: int = 0
-	var steps: int = Engine.get_physics_frames()
-	var main_ms: int = _thread_ms()
-	var all_ms: int = _program_ms()
+	var found: Dictionary = {"pictures": 0, "worst": 0, "milliamps": 0.0}
 	var turn: int = -1
-	var current: PackedInt64Array = PackedInt64Array()
-	while last - began < int(MEASURE_S * 1000000.0):
+	while last - began < int(seconds * 1000000.0):
 		var now_turn: int = int((last - began) / (TURN_S * 1000000.0))
 		if walks and now_turn != turn:
 			_walk(turn, false)
 			turn = now_turn
 			_walk(turn, true)
-			current.append(_battery())
+			found["milliamps"] += absi(_battery()) / 1000.0
 		await get_tree().process_frame
 		var now: int = Time.get_ticks_usec()
-		worst = maxi(worst, now - last)
+		found["worst"] = maxi(found["worst"], now - last)
 		last = now
-		pictures += 1
+		found["pictures"] += 1
 	_walk(turn, false)
-	var passed_s: float = (last - began) / 1000000.0
-	var milliamps: int = 0
-	for one: int in current:
-		milliamps += int(absi(one) / 1000.0 / current.size())
+	found["milliamps"] /= maxi(1, turn + 1)
+	found["seconds"] = (last - began) / 1000000.0
+	return found
+
+
+func _measure(place: Dictionary) -> void:
+	var steps: int = Engine.get_physics_frames()
+	var main_ms: int = _thread_ms()
+	var all_ms: int = _program_ms()
+	var found: Dictionary = await _pass(MEASURE_S, place.get("walks", false))
+	var passed_s: float = found["seconds"]
 	_say("%s: %.0f fps of %d, worst %d ms, world %d%%, one picture %.1f ms of work, %d%% of a core, %d MB%s" % [
-		place["name"], pictures / passed_s, Engine.max_fps, worst / 1000,
+		place["name"], found["pictures"] / passed_s, Engine.max_fps, found["worst"] / 1000,
 		roundi(100.0 * (Engine.get_physics_frames() - steps) / (passed_s * Engine.physics_ticks_per_second)),
-		float(_thread_ms() - main_ms) / pictures, roundi((_program_ms() - all_ms) / (passed_s * 10.0)), PhoneSpeed.memory(),
-		", %d mA" % milliamps if milliamps > 0 else ""])
+		float(_thread_ms() - main_ms) / found["pictures"], roundi((_program_ms() - all_ms) / (passed_s * 10.0)), PhoneSpeed.memory(),
+		", %d mA" % found["milliamps"] if found["milliamps"] > 0.0 else ""])
 
 
 func _walk(turn: int, on: bool) -> void:

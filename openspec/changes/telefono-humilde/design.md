@@ -1,0 +1,17 @@
+# Design
+
+**Reference games.** Shattered Pixel Dungeon runs on very old phones because its world moves only when the player does; Brogue CE and DCSS likewise. Nothing in our notes on Don't Starve Together speaks of it. Borrowed: the idea that what nobody steers need not be worked out at full pace (D3). Rejected: a world that waits, because ours is real time.
+
+**D1. Steps and pictures together.** With 30 pictures and 60 steps every picture shows two steps at once, and the first of them is never seen. Everything of the world already counts in seconds, because the night runs several times faster while the party sleeps, with far longer steps than these. Two counts were in steps (the taps that get a held player loose, and the rest after a long press) and are now scaled.
+
+**D2. Whoever hosts keeps 60.** A friend's copy reads the host's time from the number of its step. That number now always means sixtieths, whatever the reader's own steps are, so a phone that joined may take 30. The host's own steps may not change, or the copies already out there would read its time wrong.
+
+**D3. Untouched for six seconds.** Shorter, and a thought between two taps would change the pace; longer, and most of a wait is over. A thumb resting on the stick is a touch, and so is anything held on a gamepad. The change is not seen because nobody is steering: what trembles at an uneven pace is the player's own walk.
+
+**D4. What only tells.** A list by name, not a rule for every node: what moves on the screen (people, creatures, birds, a speech bubble over a head) and what waits for a press is looked at in every picture. A test reads the listed scripts and fails if one of them starts to ask for a button. Each hears of the two pictures' time at once, so nothing it counts goes slower.
+
+**D5. Rejected: fewer creatures, or no night light, on a weak phone.** The same seed must be the same island for everybody.
+
+**D6. A measure by the phone itself.** An emulated phone draws with a computer's processor, so its pictures a second say nothing. The copy made to be tried asks Android how long the game's own thread worked for each picture, which says how much is left even where the pace is held at 30, and what the battery gives. It plays in a profile of its own that is erased after.
+
+**Solo.** Everything here is for 1 player first; a phone that hosts only gains D4.

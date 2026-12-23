@@ -23,6 +23,8 @@ const READOUT_S: float = 0.5
 const READOUT_BAR_Y: float = 52.0
 const READOUT_Y: float = 12.0
 const READOUT_NUMBERS: Vector2 = Vector2(80.0, 48.0)
+const MEASURE_LETTERS: float = 16.0
+const MEASURE_GROUND: Color = Color("14203a")
 ## Such a build also writes a line in the phone's log this often, and whenever the screen changes.
 const LOG_S: float = 2.0
 ## How often the phone is asked where its camera hole is: turned round, the other bar has it.
@@ -258,6 +260,8 @@ func _lay_out() -> void:
 	readout.position = Vector2(readout_numbers().end.x - readout.size.x * readout.scale.x, readout_numbers().position.y)
 	controls.lay_out(fit)
 	bag.lay_out(fit, controls.bag_room(TouchBag.TOP_PX))
+	if _speed != null:
+		print("PHONE NUMBERS %s" % Vector2i(readout_numbers().get_center()))
 	SiteArrow.frame = SiteArrow.FRAME if TouchNames.away else controls.arrow_frame()
 	_place_picture()
 
@@ -348,8 +352,10 @@ func show_measure(text: String) -> void:
 	page.text = text
 	page.label_settings = null
 	page.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	page.add_theme_font_size_override(&"font_size", roundi(8.0 * floorf(fit.scale)))
-	page.add_theme_stylebox_override(&"normal", StyleBoxFlat.new())
+	page.add_theme_font_size_override(&"font_size", roundi(MEASURE_LETTERS * floorf(fit.scale)))
+	var ground := StyleBoxFlat.new()
+	ground.bg_color = MEASURE_GROUND
+	page.add_theme_stylebox_override(&"normal", ground)
 	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	page.offset_left = fit.left() * fit.scale + 20.0
 	page.offset_right = -page.offset_left - READOUT_NUMBERS.x * fit.scale

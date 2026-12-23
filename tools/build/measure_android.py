@@ -27,11 +27,8 @@ import check_android as check  # noqa: E402
 
 OPENS = re.compile(r"PHONE OPENS after (\d+) ms")
 MEASURED = re.compile(r"PHONE MEASURE (.*)")
-# PhoneFrame.readout_numbers: the middle of the numbers, in units from the glass's right edge and from its top with
-# bars at the sides and without.
-NUMBERS_LEFT = 40
-NUMBERS_TOP, NUMBERS_TOP_BARE = 76, 36
-BAR = 40
+# Where the copy to try has its numbers (PhoneFrame._lay_out).
+NUMBERS = re.compile(r"PHONE NUMBERS \((\d+), (\d+)\)")
 # What somebody looks at when a message comes; one the phone lacks is left out.
 OTHERS = [
     ("messages", ["-a", "android.intent.action.SENDTO", "-d", "sms:5550100"]),
@@ -43,13 +40,6 @@ OTHERS = [
 ]
 FILLED = "/data/local/tmp/filled"
 FILL_MB = 100
-
-
-def numbers_at(width: int, height: int) -> tuple[int, int]:
-    """Where the trial copy's numbers are on a screen with no camera hole."""
-    scale = check.picture_scale(width, height)
-    bars = (width - check.PICTURE[0] * scale) / 2 >= BAR * scale
-    return int(width - NUMBERS_LEFT * scale), int((NUMBERS_TOP if bars else NUMBERS_TOP_BARE) * scale)
 
 
 def worked_s(stat: str) -> float:
@@ -71,6 +61,7 @@ class Measure:
     def __init__(self, phone: check.Phone, emulator: bool) -> None:
         self.phone = phone
         self.emulator = emulator
+        self.numbers = ("0", "0")
 
     def what_it_is(self) -> None:
         def prop(name: str) -> str:
@@ -78,7 +69,8 @@ class Measure:
         memory = self.phone.shell("cat", "/proc/meminfo")
         total = re.search(r"MemTotal:\s+(\d+) kB", memory)
         size = " ".join(self.phone.shell("wm", "size").split())
-        cores = self.phone.shell("nproc").strip()
+        # The oldest phones have no `nproc`.
+        cores = self.phone.shell("cat", "/proc/cpuinfo").count("processor\t")
         tell(f"{prop('ro.product.model')}, Android {prop('ro.build.version.release')}, {prop('ro.product.cpu.abilist')}, {cores} cores, "
              f"{int(total.group(1)) // 1024 if total else 0} MB, {available_mb(memory)} MB free, {size}")
 
@@ -96,6 +88,7 @@ class Measure:
             phone.start()
             screen = phone.until("TITLE", "MENU", "the title shows", 240)
             after = phone.said(OPENS, 60)
+            self.numbers = NUMBERS.findall(phone.log())[-1]
             tell(f"opens {time_}: {time.monotonic() - began:.0f} s by this computer's clock, the engine's {int(after or 0) / 1000:.1f} s")
             phone.width, phone.height = screen.width, screen.height
             if time_ == "the first time":
@@ -104,8 +97,7 @@ class Measure:
                 time.sleep(3.0)
 
     def tap_numbers(self) -> None:
-        x, y = numbers_at(self.phone.width, self.phone.height)
-        self.phone.shell("input", "tap", str(x), str(y))
+        self.phone.shell("input", "tap", *self.numbers)
         time.sleep(3.0)
 
     def places(self) -> None:
@@ -140,6 +132,9 @@ class Measure:
         phone.tap(check.NAME_DONE)
         phone.tap(check.SOLO)
         time.sleep(2.0)
+        # The first tap tells about it and the second takes it.
+        phone.tap(check.OFICIO)
+        time.sleep(1.0)
         phone.tap(check.OFICIO)
         phone.until("RUN", "PLAY", "a run", 240)
         time.sleep(5.0)

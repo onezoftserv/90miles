@@ -676,10 +676,13 @@ func test_only_a_copy_to_try_says_how_fast_it_goes() -> void:
 		for made: TouchButton in frame.controls.buttons:
 			assert_false(numbers.intersects(Rect2(made.center, Vector2.ZERO).grow(made.radius)), "%s is under the numbers at %s" % [made.id, glass])
 	assert_true(Rect2(Vector2.ZERO, frame.fit.screen).encloses(frame.readout.get_global_rect()))
+	# On the title they start the measure instead (telefono-humilde).
+	(frame.shell.screen as TitleScreen).solo_requested.emit()
+	assert_true(await wait_until(func() -> bool: return frame.shell.session != null and not frame.shell.load_wait.is_up(), 10.0))
 	for fps: int in [PhonePace.EVEN, PhonePace.FULL]:
 		for down: bool in [true, false]:
 			get_window().push_input(_touch_event(top, down), true)
-		await _frames(1)
+		await _frames(2)
 		assert_eq(Engine.max_fps, fps, "a tap on the numbers changes how many pictures it asks for")
 	var speed := PhoneSpeed.new()
 	var at_us: int = 5_000_000
