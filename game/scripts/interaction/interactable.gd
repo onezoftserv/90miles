@@ -27,6 +27,12 @@ const DEFAULT_HOLD_TIME_S: float = 2.0
 ## table (game/resources/tool_verbs.tres); empty takes no tool. A tool in the player's hand with a
 ## verb for this kind changes the prompt's verb and the hold, and wears when the hold completes.
 @export var tool_kind: StringName = &""
+## a-la-primera (player-movement "A wide thing answers along its width"): half of how wide the thing is
+## drawn, in pixels, its point in the middle: whoever stands at its end stands at it. 0 for a thing on one spot.
+var half_width_px: float = 0.0
+## a-la-primera (player-movement "Words give way to work"): how much farther than it is this thing counts
+## when what is nearer is told: words beside something one works at do not take the press of who stands at it.
+var yields_px: float = 0.0
 ## Disabled interactables are skipped by the picker and cannot be used.
 var enabled: bool = true
 ## The tool verb the use being reported was done with, or null for this interactable's own verb.
@@ -99,11 +105,18 @@ func walks_while_held() -> bool:
 func distance_from(from: Vector2) -> float:
 	var whole: Node = get_parent()
 	if whole == null or not whole.has_method(&"reach_span"):
-		return from.distance_to(global_position)
+		return width_distance(from)
 	var span: Vector2 = whole.call(&"reach_span", self)
 	if span.is_zero_approx():
-		return from.distance_to(global_position)
+		return width_distance(from)
 	return from.distance_to(Geometry2D.get_closest_point_to_segment(from, global_position, global_position + span))
+
+
+## a-la-primera: how far `from` (global) is from the nearest spot of this thing's width.
+func width_distance(from: Vector2) -> float:
+	var off: Vector2 = from - global_position
+	off.x = signf(off.x) * maxf(absf(off.x) - half_width_px, 0.0)
+	return off.length()
 
 
 ## The prompt id the HUD shows `by` (inventory-hud "Prompt verbs and targets"): `prompt_id`,

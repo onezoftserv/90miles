@@ -155,12 +155,13 @@ func _ready() -> void:
 	_refresh_role()
 
 
-# Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that; on a phone
-# the back button and gesture press it (con-los-dedos).
+# Esc leaves the lobby, as Salir does: a host with somebody aboard is asked first, since it closes for
+# everyone (a-la-primera: it sounded like a button and did nothing). On a phone the back button and gesture
+# press it (con-los-dedos).
 func _unhandled_input(event: InputEvent) -> void:
 	if _window_open():
 		return
-	if event.is_action_pressed(&"ui_cancel") and (not is_host or TouchNames.on):
+	if event.is_action_pressed(&"ui_cancel"):
 		_on_leave()
 		if is_inside_tree():
 			get_viewport().set_input_as_handled()

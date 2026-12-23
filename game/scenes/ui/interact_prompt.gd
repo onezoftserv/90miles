@@ -49,6 +49,8 @@ signal set_piece_pressed(site: SetPieceSite)
 signal tapped_a_hold
 
 const INTERACT_ACTION: StringName = &"interact"
+## a-la-primera: the words of the raft's work point while the raft is whole.
+const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
@@ -137,6 +139,8 @@ var _was_held: bool = false
 var _held_s: float = 0.0
 # They have held a press on something already: a tap of theirs (laying wood down) is no question.
 var _knows_hold: bool = false
+# a-la-primera: and one on work that shows no ring (a paddle, a rope): having filled rings says nothing of it.
+var _knows_ringless: bool = false
 # sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
 var _pressed_s: float = 0.0
 var _stood: bool = false
@@ -171,6 +175,10 @@ static func head_parts(on: Interactable, by: Node, key: String, words: HudText, 
 	var id: StringName = on.prompt_id_for(by)
 	if id.is_empty():
 		return PackedStringArray([lead, ""])
+	# a-la-primera: with nothing to mend, work at the raft is putting something on it.
+	var raft := on.get_parent() as Raft
+	if raft != null and on == raft.work_point and raft.integrity >= raft.max_integrity:
+		id = RAFT_WHOLE_WORK
 	var verb: String = words.prompt_verb(id, locale)
 	if not verb.is_empty():
 		lead = "%s %s" % [lead, verb]
@@ -588,9 +596,13 @@ func tick(delta: float) -> void:
 		_show_grip()
 		return
 	if not held:
-		_knows_hold = _knows_hold or let_go and _held_s >= TAP_S and is_instance_valid(target)
-		if let_go and not PlayerInput.one_press and not _knows_hold and _held_s < TAP_S and is_instance_valid(target) and _wanted_holding(target):
-			tapped_a_hold.emit()
+		if let_go and is_instance_valid(target):
+			var ringless: bool = _ringless_work(target)
+			if _held_s >= TAP_S:
+				_knows_hold = true
+				_knows_ringless = _knows_ringless or ringless
+			elif not PlayerInput.one_press and not (_knows_ringless if ringless else _knows_hold) and (ringless or _wanted_holding(target)):
+				tapped_a_hold.emit()
 		_press.reset()
 		target = _pick()
 	elif fresh:
@@ -656,9 +668,14 @@ func tick(delta: float) -> void:
 	# While the local player's hands are on the work (a hold that fills, or a site being built) the
 	# prompt steps out of the way: its first line, and the bar when there is one, under the target,
 	# so the work and its animation are in plain sight (owner's playtest, 2026-12-11).
-	_working = held and target.prompt_player() == null and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
+	# a-la-primera: what the hand does in the water in front of the player stays in sight over their head.
+	_working = held and target.prompt_player() == null and not target is HandWork and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
 	if _working and shown.size() > 1:
-		shown = PackedStringArray([shown[0], shown[shown.size() - 1]]) if _bar_value != NO_BAR else PackedStringArray([shown[0]])
+		# a-la-primera: a staged build's bar is its stage's, not the whole build's, so its stage is named by it.
+		var head: String = shown[0]
+		if site != null and site.stage_count() > 0 and not (body.player_input != null and body.player_input.keeps_press()):
+			head = stage_line(site, text, _locale())
+		shown = PackedStringArray([head, shown[shown.size() - 1]]) if _bar_value != NO_BAR else PackedStringArray([shown[0]])
 	_show(shown)
 
 
@@ -764,6 +781,12 @@ func _wanted_holding(on: Interactable) -> bool:
 	var site := on.get_parent() as BuildSite
 	# suelta-al-caer: only staged work waits for the button. A fire and the raft's jobs go on by themselves.
 	return site != null and site.recipe != null and site.recipe.is_staged() and not site.built and site_lines(site, text, _locale()).is_empty()
+
+
+# a-la-primera: whether the press just let go was on work that lasts as long as the button is held and fills
+# no ring to say so. A build site is judged by `_wanted_holding`.
+func _ringless_work(on: Interactable) -> bool:
+	return on.enabled and not on.get_parent() is BuildSite and on.hold_time_for(body) <= 0.0 and on.lasts_while_held(body, _pressed_s)
 
 
 # What the host's press would reach now: the picker's choice among this peer's interactables.

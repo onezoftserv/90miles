@@ -197,6 +197,9 @@ func _is_held() -> bool:
 		return false
 	if hud.has_method(&"danger_called") and hud.call(&"danger_called") == true:
 		return true
+	# lo-que-falta-por-decir: nor while the viewer lies on the ground or swims out at sea.
+	if hud.has_method(&"viewer_in_trouble") and hud.call(&"viewer_in_trouble") == true:
+		return true
 	return hud.has_method(&"opened_over") and hud.call(&"opened_over", card_rect()) == true
 
 

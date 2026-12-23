@@ -61,8 +61,8 @@ func test_solo_falling_in_drops_the_item_in_hand_astern() -> void:
 	assert_gt(at.y, crossing.deck_rect().end.y, "astern of the deck")
 	assert_almost_eq(at.x, body.global_position.x, 0.01, "in the lane the rider fell in")
 	assert_true(crossing.sea_rect().has_point(at))
-	assert_eq(crossing.overboard.line_for(crossing, 1, "es"), tuning.dropped[0])
-	assert_eq(crossing.overboard.line_for(crossing, 1, "en"), tuning.dropped[1])
+	assert_eq(crossing.overboard.line_for(crossing, 1, "es"), "%s (Soga)." % tuning.dropped[0].trim_suffix("."), "and says what it was")
+	assert_eq(crossing.overboard.line_for(crossing, 1, "en"), "%s (Rope)." % tuning.dropped[1].trim_suffix("."))
 
 
 func test_solo_it_sinks_after_its_time_if_the_swimmer_climbs_back() -> void:

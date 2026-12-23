@@ -9,6 +9,9 @@ extends RefCounted
 ## gets the press of whoever stands at it: the fishing boat two tiles off the site, a palm, a balsero.
 ## And a loose find on the very spot of something fixed (cigars at the generator, wood on a palm's foot)
 ## comes first, or nobody could ever take it: once it is in the bag the other answers.
+## a-la-primera: a thing drawn wide (the bench) is as near as the nearest spot of its width, and words (a
+## sign, a page under a stone) count a little farther than they are, so a sign planted in front of the first
+## bench no longer takes the press of whoever stands at the bench. The host and every client pick alike.
 
 const REACH_PX: float = 24.0
 ## cada-cosa-a-mano: two things this close to equally near are on the same spot.
@@ -30,7 +33,7 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 			continue
 		if candidate.distance_from(origin) > REACH_PX:
 			continue
-		var distance: float = origin.distance_to(candidate.global_position)
+		var distance: float = candidate.width_distance(origin) + candidate.yields_px
 		var fits: bool = _fits(candidate, exclude_parent)
 		var outranks: bool = best == null or (fits and not best_fits) or (fits == best_fits and candidate.priority > best.priority)
 		if outranks or (fits == best_fits and candidate.priority == best.priority and _nearer(candidate, distance, best, best_distance)):
