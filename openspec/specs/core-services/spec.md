@@ -127,7 +127,7 @@ Copies of the game open on one computer SHALL not undo each other's saves of the
 - **THEN** the profile has them in the order B, C, A
 
 ### Requirement: The solo run kept in a file
-The game SHALL keep the solo run being played in one file beside the profile, at least every 3 seconds of play and at once when health is lost, a last stand begins, the player is caught or an island is reached. The file SHALL go when the run ends or is abandoned. A co-op run has its own file (coop-networking "The party's run kept by its host"). A run that another copy of the game is playing SHALL be neither offered nor written over.
+The game SHALL keep the solo run being played in one file beside the profile, at least every 3 seconds of play and at once when health is lost, a last stand begins, the player is caught or an island is reached. A run that is abandoned SHALL take its file with it at once. A run that ends SHALL be in the profile before its file goes: the file goes when the summary is left, and stays if the profile can't be saved, until a new run begins here. A profile that could not be saved SHALL be saved once more when the summary is left, for every player, whether or not the run has a file. Nothing is written to it after the end. A kept run whose end the profile's log already has SHALL be neither offered nor gone on with, and its file goes. A co-op run has its own file, by the same rules (coop-networking "The party's run kept by its host"). A run that another copy of the game is playing SHALL be neither offered nor written over.
 
 #### Scenario: The program dies
 - **GIVEN** a solo run, offline, with exactly 1 player, on its third island
@@ -139,13 +139,37 @@ The game SHALL keep the solo run being played in one file beside the profile, at
 - **WHEN** the player dies
 - **THEN** no run is offered on the title
 
+#### Scenario: The power goes at the summary
+- **GIVEN** a solo player, offline, who has just died, with the summary up
+- **WHEN** the computer loses power before the profile is on the disk
+- **THEN** the title offers the run as it was last kept
+- **WHEN** it loses power after the profile is on the disk
+- **THEN** no run is offered, and the run is counted once
+
+#### Scenario: No room on the disk
+- **GIVEN** a solo player, offline, who dies with a disk so full that the profile can't be saved
+- **WHEN** they leave the summary
+- **THEN** the title offers the run as it was last kept
+- **WHEN** they make room first and then leave it
+- **THEN** the run is in the profile, once, also if the disk was full before the run began and it was never kept
+
 ### Requirement: Going on undoes nothing
-A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger, energy and Ánimo SHALL be the lower of the arrival's and the last ones. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. What was gained on the island SHALL not be kept.
+A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones. Energy SHALL be the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and those stay spent, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. Nothing else gained on the island SHALL be kept. A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
 
 #### Scenario: A bad stay
 - **GIVEN** a solo player who landed with 80 health, 2 coconuts and 3 ropes
 - **WHEN** they eat a coconut, fall to 30 health, find a rope, close the game and go on
 - **THEN** they stand on the same island's shore with 30 health, 1 coconut and 3 ropes, no earlier than when they closed it
+
+#### Scenario: Solo, closed after a night's sleep
+- **GIVEN** a solo player who landed with 20 energy and slept it back to 85
+- **WHEN** they close the game and go on
+- **THEN** they stand on the shore the same morning with 85 energy
+
+#### Scenario: Solo, closed after a meal
+- **GIVEN** a solo player who landed with 20 energy and ate on the island up to 50
+- **WHEN** they close the game and go on
+- **THEN** they stand on the shore with 20 energy, and the food is on the island again
 
 #### Scenario: Put down, not lost
 - **GIVEN** a solo player who brought 3 ropes and laid them on the ground
@@ -157,6 +181,16 @@ A run gone on with SHALL begin its island again from the shore. Of what the play
 - **WHEN** they close the game and go on
 - **THEN** the capture goes on
 
+#### Scenario: A heavy find that sailed
+- **GIVEN** a solo player whose outboard motor rode with the raft to this island
+- **WHEN** they close the game and go on
+- **THEN** the motor lies beside the raft site, once
+
+#### Scenario: A heavy find used up
+- **GIVEN** a solo player who used up the motor they brought
+- **WHEN** they close the game and go on
+- **THEN** no motor comes back
+
 ### Requirement: What was read stays read
 A run left for later SHALL keep the lines its player has read or said until then, those of the stay on the island it begins again included, so what is said after going on is what they have not read. This changes words only: what was gained on the island is still not kept ("Going on undoes nothing"). A run kept by an older version goes on with the lines it had on arrival. With exactly 1 player, offline, it is the same.
 
@@ -164,3 +198,133 @@ A run left for later SHALL keep the lines its player has read or said until then
 - **GIVEN** a solo player, offline, who said the first two `thirst_50` lines on an island
 - **WHEN** they leave the run for later, go on with it, and get thirsty again
 - **THEN** they say the third
+
+### Requirement: Going on puts things back where they were
+Going on with a run SHALL count as still the player's: what a landing laid round a raft that came apart, the heavy finds and cajón load of a raft lost since the landing, raw food on a drying rack or a fire's sticks, and a set pot with what is in it. A stack that finds no room in the bag SHALL be laid at the player's feet and stay theirs. A run kept before SHALL still load. The same holds with exactly 1 player, offline.
+
+#### Scenario: The cajón round a broken raft
+- **GIVEN** a solo player whose raft came apart on landing, its cajón's machete lying by the site
+- **WHEN** they close the game before picking it up and go on
+- **THEN** there is one machete, lying or in the bag
+
+#### Scenario: No room
+- **GIVEN** a solo player with more stacks still theirs than the bag has slots
+- **WHEN** they go on with the run
+- **THEN** the rest lie at their feet, and are still theirs the next time
+
+#### Scenario: Fish on the line
+- **GIVEN** a solo player who brought 2 raw fish and hung them on a rack
+- **WHEN** they close the game and go on
+- **THEN** the 2 fish are in the bag
+
+#### Scenario: A raft since lost
+- **GIVEN** a solo player whose raft brought a motor and its cajón's machete, and was smashed by the hurricane after the landing
+- **WHEN** they close the game and go on, once or twice
+- **THEN** there is one motor by the raft site and one machete, lying or in the bag
+
+### Requirement: Going on gives back nothing gone
+Of the stew that crossed on the raft's stove, only what is still about SHALL come back, and a carrier that brought the party and has left the shore SHALL not be there again. The same holds with exactly 1 player, offline.
+
+#### Scenario: A stew eaten
+- **GIVEN** a solo player who cooked and ate the 2 fish that crossed in the stove's pot
+- **WHEN** they close the game and go on
+- **THEN** the pot is on the stove and empty
+
+#### Scenario: The car that left
+- **GIVEN** a solo player who left in the almendrón that brought them
+- **WHEN** they close the game at sea and go on
+- **THEN** no car floats off that shore
+
+### Requirement: Going on keeps what came with a raft
+Going on with a run SHALL count as still the player's the cloth or the empty cooler left by a bundle of a raft's cajón that has been opened, as long as one is still about. What a raft smashed by the hurricane left, and nobody has picked up, SHALL lie by the raft site again and SHALL NOT count as the player's. A run kept before SHALL still load. The same holds with exactly 1 player, offline.
+
+#### Scenario: A jaba of a broken raft
+- **GIVEN** a solo player whose raft came apart on landing, or was smashed by the hurricane later, with a jaba and a cooler in its cajón
+- **WHEN** they close the game and go on, once or twice
+- **THEN** what was tied up in them, the cloth and the empty cooler are there, each once
+
+#### Scenario: What the storm left
+- **GIVEN** a solo player whose raft the hurricane smashed, its driftwood and rope lying by the site
+- **WHEN** they close the game and go on
+- **THEN** as much driftwood and rope lie there again
+
+#### Scenario: A rope already used
+- **GIVEN** a solo player who landed with 1 rope, used it, and lost the raft to the hurricane, which left 1 rope
+- **WHEN** they close the game without picking it up and go on
+- **THEN** there is no rope in the bag and the storm's rope lies by the site
+
+### Requirement: Going on keeps what a bundle of the bag left
+Going on with a run SHALL count as still the player's the cloth or the empty cooler left by a bundle brought in the bag and opened by hand, as long as one is still about, and SHALL NOT give any of them twice. In a party it SHALL go to the player whose bag held the bundle. The same holds with exactly 1 player, offline.
+
+#### Scenario: A jaba and a cooler opened by hand
+- **GIVEN** a solo player who landed with a full jaba and a cooler in the bag and opened both
+- **WHEN** they close the game and go on, once or twice
+- **THEN** what was tied up in them, the cloth and the empty cooler are there, each once
+
+#### Scenario: A cloth already used
+- **GIVEN** a solo player who opened the jaba and used up its cloth
+- **WHEN** they close the game and go on
+- **THEN** there is no cloth from it
+
+#### Scenario: A cloth set down
+- **GIVEN** a solo player who opened the jaba and set its cloth on the ground
+- **WHEN** they close the game and go on
+- **THEN** they have that cloth once
+
+#### Scenario: One in the bag and one in the cajón
+- **GIVEN** a solo player or a host alone with a jaba opened out of the bag and another out of the cajón
+- **WHEN** they close the game and go on
+- **THEN** there are two cloths
+
+#### Scenario: A guest who came back
+- **GIVEN** a guest aboard again with a jaba opened and a host with a jaba still sealed
+- **WHEN** the host goes on with the party
+- **THEN** the guest gets the one cloth and the host gets none
+
+### Requirement: No kept run is lost unasked
+A new run, solo or hosted, SHALL ask "¿Empezar otro viaje?" before it takes the place of a kept one: also while it is not clear yet whether another window plays that one, as in the seconds after a crash, and when the run turns up while the oficio is being picked. A yes SHALL count only for that run as it was last saved. A new run that asked nothing ("Otra vez", a rematch) SHALL never be written over a run that another window or an earlier launch kept; it takes the place of the one that has just ended here, also if that one's end could not be saved.
+
+#### Scenario: Right after a crash, solo
+- **GIVEN** a solo player, offline, whose game died 3 s ago in the middle of a run
+- **WHEN** they open it again and pick "Jugar solo"
+- **THEN** the game asks "¿Empezar otro viaje?", and after "Cancelar" the title offers the run within seconds
+
+#### Scenario: Another window left it
+- **GIVEN** two windows on the title, and a run played in one of them and left for later
+- **WHEN** the player picks "Jugar solo" in the other
+- **THEN** the game asks "¿Empezar otro viaje?"
+
+#### Scenario: Played on after the yes
+- **GIVEN** a player who answered "Empezar" and is picking an oficio
+- **WHEN** the run asked about is played on in another window and left for later
+- **THEN** the game asks again before the new run begins
+
+#### Scenario: Again from the summary
+- **GIVEN** a solo summary on the screen, and a run that another window began and left for later meanwhile
+- **WHEN** the player picks "Otra vez"
+- **THEN** a new run begins, and the other window's run stays in the file
+
+#### Scenario: Hosting right after a crash
+- **GIVEN** a host whose game died 3 s ago in the middle of a co-op run
+- **WHEN** they open it again and pick "Hospedar partida"
+- **THEN** the game asks "¿Empezar otro viaje?"
+
+### Requirement: A new run waits for its file
+A new run whose file another run still has SHALL be kept from the moment the file is free, as if it had been from its start, and "Guardar y salir" SHALL not be offered before that. The title SHALL take back its offer of a run that is over or is being played in another window.
+
+#### Scenario: Yes at once
+- **GIVEN** a solo player, offline, whose game died 3 s ago in the middle of a run
+- **WHEN** they pick "Jugar solo", answer "Empezar" and play for 15 s
+- **THEN** the new run is in the file
+
+#### Scenario: Another window plays it
+- **GIVEN** a solo run being played in another window
+- **WHEN** the player picks "Jugar solo" here and an oficio
+- **THEN** the run begins here, and the other window's run stays in the file
+- **WHEN** that run ends and its summary is left
+- **THEN** the run played here is in the file, on the island it is on
+
+#### Scenario: The run on offer is gone
+- **GIVEN** a title that offers a run, and the same run gone on with and ended in another window
+- **WHEN** the player picks "Jugar solo"
+- **THEN** nothing is asked, and the offer is no longer there

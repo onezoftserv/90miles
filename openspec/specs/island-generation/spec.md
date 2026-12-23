@@ -879,7 +879,7 @@ A generated island's growth SHALL depend only on the chain's template, the growt
 - **THEN** its island is the template's size and its hash differs from the host's
 
 ### Requirement: Buried caches
-After an island is built, its keeper SHALL roll buried caches from `game/resources/buried_caches.tres` without changing the island's layout or hash: with the table's chance (0.6) the island gets up to the table's count (1) of caches, each on a beach cell reachable on foot from the first landing cell, at least 8 tiles of walking from it and more than 2 tiles from every spawn, palm, pick-up, tide pool, drinking spot, sign, hut cell, the workbench, the raft's site, the chest and the decor. The roll's seed is the layout's rows and the island's place in the journey, so every peer places the same caches with nothing sent. An off-graph layout (the secret cay) gets none. A cache shows as a patch of turned sand with two crossed sticks and takes interact: with nothing that digs in hand the hold is 6 s and costs the digger 5 energy; with a digging tool in hand it follows the tool's row (player-movement "The tool in hand"). The first completed hold opens it, on the host: two different rows of the table, picked by weight from a roll that depends only on the island and the cache, are laid beside the hole as ordinary pick-ups; the cache shows as an open hole, takes no more holds, and every client and every later joiner sees it open. A client never opens a cache by itself. Solo: one offline player finds and opens a cache alone, with or without a tool.
+After an island is built, its keeper SHALL roll buried caches from `game/resources/buried_caches.tres` without changing the island's layout or hash: with the table's chance (0.6) the island gets up to the table's count (1) of caches, each on a beach cell reachable on foot from the first landing cell, at least 8 tiles of walking from it and more than 2 tiles from every spawn, palm, pick-up, tide pool, drinking spot, sign, hut cell, the workbench, the raft's site, the chest and the decor. A cache rolled on the arrow post's cell (journey "The arrow post") SHALL lie on the free dry cell beside it instead, and no other cache moves. The roll's seed is the layout's rows and the island's place in the journey, so every peer places the same caches with nothing sent. An off-graph layout (the secret cay) gets none. A cache shows as a patch of turned sand with two crossed sticks and takes interact: with nothing that digs in hand the hold is 6 s and costs the digger 5 energy; with a digging tool in hand it follows the tool's row (player-movement "The tool in hand"). The first completed hold opens it, on the host: two different rows of the table, picked by weight from a roll that depends only on the island and the cache, are laid beside the hole as ordinary pick-ups; the cache shows as an open hole, takes no more holds, and every client and every later joiner sees it open. A client never opens a cache by itself. Solo: one offline player finds and opens a cache alone, with or without a tool.
 
 #### Scenario: Solo, bare hands
 - **GIVEN** one offline player with 80 energy and nothing that digs, beside a buried cache
@@ -948,7 +948,7 @@ On each island the box table names, the host SHALL stand one locked box on a fre
 - **THEN** it has no box and no clue
 
 ### Requirement: Trying the lock
-A tap on a closed box SHALL open the dial panel for the player who tapped. Setting the dials is an intent: the host checks that the player is alive, standing and within the table's reach, that the guess has the lock's shape and that the player's last try was at least the table's gap ago, then scores it and answers that player alone with how many faces are in place and how many are in the code but out of place. A guess equal to the code SHALL open the box on every peer and make no noise. One offline player opens it alone, with the clue or from the scores.
+A tap on a closed box SHALL open the dial panel for the player who tapped, its dials drawn as faces of dominoes with their pips, the one in hand in the ring. Setting the dials is an intent: the host checks that the player is alive, standing and within the table's reach, that the guess has the lock's shape and that the player's last try was at least the table's gap ago, then scores it and answers that player alone with how many faces are in place and how many are in the code but out of place. A guess equal to the code SHALL open the box on every peer and make no noise. One offline player opens it alone, with the clue or from the scores.
 
 #### Scenario: Solo dials what the note says
 - **GIVEN** one offline player who read the clue
@@ -971,7 +971,7 @@ A tap on a closed box SHALL open the dial panel for the player who tapped. Setti
 - **THEN** the host ignores it
 
 ### Requirement: Forcing the lock
-A player holding a tool the tool-verb table lets force the lock (pliers, 8 s; a machete, 10 s) SHALL be offered that hold on a closed box instead of the tap, worded as loud. While the hold runs the host SHALL make a noise at the box of the table's radius every `force_noise_every_s` seconds, which patrols hear by the existing noise trigger. Letting go opens nothing; the noises already made stand. The finished hold opens the box, spends the tool's wear and drops the same contents the code would have. A lone player forces it by the same rule.
+A player holding a tool the tool-verb table lets force the lock (pliers, 8 s; a machete, 10 s) SHALL be offered that hold on a closed box instead of the tap, worded as loud. While the hold runs the host SHALL make a noise at the box of the table's radius, times how much noise the one who forces it makes (the Ex-militar's half; the loudest of two), every `force_noise_every_s` seconds, which patrols hear by the existing noise trigger (it heeds no noise under 8 tiles, so none comes for an Ex-militar's). Letting go opens nothing; the noises already made stand. The finished hold opens the box, spends the tool's wear and drops the same contents the code would have. A lone player forces it by the same rule.
 
 #### Scenario: Solo forces it with pliers
 - **GIVEN** one offline player holding pliers at the closed box
@@ -982,6 +982,11 @@ A player holding a tool the tool-verb table lets force the lock (pliers, 8 s; a 
 - **GIVEN** the same player 4 s into the hold
 - **WHEN** they let go
 - **THEN** the box is shut and the noises made so far were made
+
+#### Scenario: Solo, the Ex-militar forces it
+- **GIVEN** one offline Ex-militar holding pliers at the closed box
+- **WHEN** they hold interact for 1 s
+- **THEN** the noise made at the box reaches 5 tiles, not 10
 
 ### Requirement: What the box holds
 The contents of a box SHALL come from the box table: the table's number of picks, each drawn by weight from its entries (an item id and a count) with a generator seeded from the run seed and the island's number, skipping ids the game does not have. The host drops them as pick-ups at the box when it opens, once per run, however it was opened. Changing the contents SHALL need no code change.
@@ -1046,7 +1051,7 @@ After an island is furnished the host SHALL lay, as ordinary pick-ups, up to the
 - **THEN** 1 or 2 salt crusts lie on it, each taken with a 3 s hold for 2 salt
 
 ### Requirement: The bottle's wreck
-When the party is owed a wreck (crossing "Bottle with a note"), the host SHALL lay it on the next island that loads and has room: on a free sand cell reachable on foot, at least the buried caches' minimum walk from the first landing cell and clear of everything that stands on the island and of its buried caches, picked from the run's seed and the island's index. The wreck is the tuning's heavy find and pick-ups laid beside that cell after the island is furnished (never while it is built), so every peer and every late joiner gets them through their own keepers. The host tells every peer in the run the wreck's island and cell, and a joiner once its island has loaded; a peer applies only an index of 1 or more and a cell inside the map. On the wreck's island every peer draws a pole with a rag at the cell, and each peer's libreta writes once, a few seconds after landing, which way the pole lies from the landing (north, south, east or west). An island that loads again gets its wreck again on the same cell. An island with no such cell gets none and the wreck stays owed. Solo: one offline player finds the pole, the heavy find and the pick-ups, and nothing is sent.
+When the party is owed a wreck (crossing "Bottle with a note"), the host SHALL lay it on the next island that loads and has room: on a free sand cell reachable on foot, at least the buried caches' minimum walk from the first landing cell and clear of everything that stands on the island and of its buried caches, picked from the run's seed and the island's index. The wreck is the tuning's heavy find and pick-ups laid beside that cell after the island is furnished (never while it is built), so every peer and every late joiner gets them through their own keepers. The host tells every peer in the run the wreck's island (journey index and layout) and cell, and a joiner once its island has loaded; a peer applies only an index of 1 or more and a cell inside the map. On the wreck's island every peer draws a pole with a rag at the cell, and each peer's libreta writes once, a few seconds after landing, which way the pole lies from the landing (north, south, east or west). An island that loads again gets its wreck again on the same cell; another layout under the same index, such as the secret cay reached from it, gets none. An island with no such cell gets none and the wreck stays owed. Solo: one offline player finds the pole, the heavy find and the pick-ups, and nothing is sent.
 
 #### Scenario: Solo lands on the wreck's island
 - **GIVEN** a solo run offline that fished a bottle out
@@ -1057,6 +1062,11 @@ When the party is owed a wreck (crossing "Bottle with a note"), the host SHALL l
 - **GIVEN** a client's keeper
 - **WHEN** it is told of a wreck on island 0 or at a cell off the map
 - **THEN** it keeps no wreck
+
+#### Scenario: On to the secret cay
+- **GIVEN** a solo run offline on the wreck's island
+- **WHEN** the party leaves it for the secret cay
+- **THEN** the cay has no pole, no heavy find and no pick-ups of the wreck
 
 ### Requirement: Coconuts in the wind
 From the moment a squall is warned until it ends, the host SHALL now and then shake one coconut loose from a palm that still holds one, has dry walkable ground beside it and stands within the tuning's distance of a living player, at most the tuning's number per squall on an island and never two at once from one palm. Every peer SHALL see a shadow on the landing cell for the tuning's warning time before it lands. When it lands the host takes one coconut from the palm and lays one coconut pick-up there through the session's pick-up spawner; nothing is ever laid when the island is furnished, and a client lays and takes nothing. A palm stripped while the coconut fell lands nothing. In still air, with bare palms or with nobody near, nothing falls. Every number is in `coco_drops.tres`. It works the same with exactly 1 player, offline, where nothing is sent.
@@ -1190,7 +1200,7 @@ After an island is built (handmade or generated), its tide band SHALL be worked 
 - **THEN** the cell reads as shallows, and the player's energy and morale are what they were
 
 ### Requirement: The low-tide chamber
-An island whose layout has shaded cells on rock (the reef's limestone cave) SHALL get an inner chamber: up to `chamber_cells` (3) joined rock cells, each 2 to 4 tiles from the cave's shade, outside the shade, reachable on foot from the first landing cell and clear of everything that stands on the island, picked from the layout's rows and the island's place in the journey so every peer picks the same cells. At low tide the chamber is dry rock and its cache, a crevice on its first cell, can be searched with a `cache_hold_s` (4 s) hold, once: the host lays `cache_rolls` (2) different rows of `cache_loot` beside it, the same whoever searches, and every client and any later joiner sees it searched. At high tide the chamber is deep water and the cache cannot be searched. When the chamber floods, the host charges each living player standing in it: `caught_meters` (energy -12, morale -8) at once and, with chance `sweep_chance` (0.5), `sweep_units` (1) of what is in their hand, which is left as a pick-up in the chamber. A tide mark stands on a rock cell beside the chamber and shows the waterline and the warning steps. An island with no such cave (the sandbar, the coast cay, the journey's first reef) has no chamber. All of it works for exactly 1 player offline: one player searches alone and, caught, swims out alone.
+An island whose layout has shaded cells on rock (the reef's limestone cave) SHALL get an inner chamber: up to `chamber_cells` (3) joined rock cells, each 2 to 4 tiles from the cave's shade, outside the shade, reachable on foot from the first landing cell and clear of everything that stands on the island, picked from the layout's rows and the island's place in the journey so every peer picks the same cells. At low tide the chamber is dry rock and its cache, a crevice on its first cell, can be searched with a `cache_hold_s` (4 s) hold, once: the host lays `cache_rolls` (2) different rows of `cache_loot` beside it, the same whoever searches, and every client and any later joiner sees it searched. At high tide the chamber is deep water and the cache cannot be searched. When the chamber floods, the host charges each living player standing in it: `caught_meters` (energy -12, morale -8) at once and, with chance `sweep_chance` (0.5), `sweep_units` (1) of what is in their hand, which is left as a pick-up in the chamber with the uses and the freshness it had. What is worn is on the body, not in the hand, and stays; a sealed bundle stays in the hand, since no pick-up carries what is inside. A tide mark stands on a rock cell beside the chamber and shows the waterline and the warning steps. An island with no such cave (the sandbar, the coast cay, the journey's first reef) has no chamber. All of it works for exactly 1 player offline: one player searches alone and, caught, swims out alone.
 
 #### Scenario: Reef chambers
 - **GIVEN** generated reefs at island 4 for run seeds 1 to 12
@@ -1216,6 +1226,16 @@ An island whose layout has shaded cells on rock (the reef's limestone cave) SHAL
 - **GIVEN** a host whose cache was searched
 - **WHEN** a player joins
 - **THEN** the cache is searched on the joiner's peer
+
+#### Scenario: What was in hand floats as it was, solo
+- **GIVEN** 1 player, offline, in the chamber with a machete of 2 uses or a rotten raw crab in hand, and a sweep roll of 0
+- **WHEN** the tide turns high
+- **THEN** the pick-up in the chamber has 2 uses, or is rotten
+
+#### Scenario: A jaba and worn gear stay, solo
+- **GIVEN** 1 player, offline, in the chamber with a tied jaba, or the worn military belt, in the selected slot, and a sweep roll of 0
+- **WHEN** the tide turns high
+- **THEN** they still have it, the jaba with what is inside, and nothing is left floating
 
 ### Requirement: Consumables per extra player
 An island's consumables (coconuts and food pick-ups) SHALL be laid at ×(1 + 1.0 per extra living, connected player): ×2 for two, ×3 for three, ×4 for four, a full share a head (`party_tuning.tres` `consumable_per_extra_player`; it was 0.8 from tuning-pass-2 until `la-sequia`, 2026-12-12, whose thinner reefs left four careful players dead of hunger in half their runs at 0.8, and 0.6 before tuning-pass-2). This replaces the 0.6 in la-travesia "Per head"; the seep's cups, the raft's extra inputs, the rounding, the floor and the thinning by stage are unchanged. One player gets the base numbers. (Changes docs/GAME_DESIGN.md §10 "Co-op rules".)
@@ -1512,7 +1532,7 @@ The `TIDAL_SANDBAR` layout rule SHALL be painted by `FinalBarPainter`: the reef'
 - **THEN** every island generates within the attempts, its terrain holds only deep water, shallows and beach, every water cell within 6 tiles of the sand is shallows, and its land count is within the chain's `land_cells`
 
 ### Requirement: Final approach contents
-The `final_sandbar` chain (family final, band final, the run's last slot) SHALL hold: the flotsam on the sand `resaca_del_banco` (always: six pieces of driftwood, nothing else, never refilled); the piling `el_pilote` (chance 0.5, an offshore POI carrying a sign); the raft as its only way off (the raft, the raft under sail and the raft on the Gulf Stream, all guaranteed); no palms, no drinking water, no shade and no creatures. Its land is submerged at high tide and its time limit is 360 s (weather-daynight "The last tide"). Its build site holds two inner tubes, six ropes and six pieces of driftwood, each up to what the party's raft needs, when the party lands with no raft ("A kit for a landing with no raft").
+The `final_sandbar` chain (family final, band final, the run's last slot) SHALL hold: the flotsam on the sand `resaca_del_banco` (always: six pieces of driftwood, nothing else at Experiencia level 0, never refilled; at a level the party's rope lies beside it, endings-progression "Experiencia levels"); the piling `el_pilote` (chance 0.5, an offshore POI carrying a sign); the raft as its only way off (the raft, the raft under sail and the raft on the Gulf Stream, all guaranteed); no palms, no drinking water, no shade and no creatures. Its land is submerged at high tide and its time limit is 360 s (weather-daynight "The last tide"). Its build site holds two inner tubes, six ropes and six pieces of driftwood, each up to what the party's raft needs, when the party lands with no raft ("A kit for a landing with no raft").
 
 #### Scenario: What the bar holds
 - **GIVEN** `final_sandbar` and seeds 1 to 40
@@ -1647,7 +1667,7 @@ The lighthouse key `lighthouse_caridad` SHALL list the variant `apagado`, the da
 - **THEN** Caridad stands nowhere on the island, the keeper's house shelters the player, and the well gives no cup when used
 
 ### Requirement: Fixing the broken well
-A broken well SHALL give no water. A player with a rope in their inventory holds interact at it for 6 s to fix it: the rope is spent and the well works as the lighthouse well from then on (one cup up every 20 s, never dry). A companion who mends faster standing within their skill range of the well (Papo, ×2) divides the hold by that factor. A player with no rope gets nothing and keeps nothing spent. The host keeps the well broken or fixed; every client in the run hears the fix, and a joiner reads it with the join state. This changes docs/ISLANDS.md "Chain variants" ("pump broken; Papo fixes it"): any player fixes it, and Papo only shortens the hold. With exactly 1 player, offline, the lone player fixes it the same way.
+A broken well SHALL give no water. A player with a rope in their inventory holds interact at it for 6 s to fix it: the rope is spent and the well works as the lighthouse well from then on (one cup up every 20 s, never dry). The hold SHALL go at the player's own pace (escape-routes "A repair goes at the mender's pace"): their oficio, their level of Construcción, the pliers in hand, and a companion who mends faster standing within their skill range of the well (Papo, ×2) each divide or lengthen it. A player with no rope gets nothing and keeps nothing spent. The host keeps the well broken or fixed; every client in the run hears the fix, and a joiner reads it with the join state. This changes docs/ISLANDS.md "Chain variants" ("pump broken; Papo fixes it"): any player fixes it, and Papo only shortens the hold. With exactly 1 player, offline, the lone player fixes it the same way.
 
 #### Scenario: Solo fixes the well with the house's rope
 - **GIVEN** a 1-player run, offline, on the dark lighthouse, the player carrying the rope from the keeper's house
@@ -1673,6 +1693,11 @@ A broken well SHALL give no water. A player with a rope in their inventory holds
 - **GIVEN** a host who fixed the well on the dark lighthouse
 - **WHEN** a client joins the run on that island
 - **THEN** the joiner's well is fixed and shows the host's bucket
+
+#### Scenario: Solo, a Mecánico and a Médico
+- **GIVEN** one offline player with a rope at the broken well, with no level of Construcción and nothing in hand
+- **WHEN** they are a Mecánico, and then a Médico
+- **THEN** the hold takes 3 s for the one and 8 s for the other
 
 ### Requirement: A starter the island already stands
 When a route's starter POI is one the island has already placed (a guaranteed standing POI such as the lighthouse's dock), the generator SHALL start the route at that POI's cell and place no second copy: no cells are taken and nothing is laid again. The island text SHALL name the start, and the island SHALL draw the POI once and list it once for the creatures' posts. With exactly 1 player nothing differs.
@@ -2175,7 +2200,7 @@ A POI that names a generator SHALL stand one on its cell on every peer: the reso
 - **THEN** no light stands on the hotel, and the fuel still burns
 
 ### Requirement: El apagón
-The apagón (`el_apagon`) SHALL be a set piece anchored at the generator's POI that stands on a stay at the resort when its roll holds (its `chance` 0.5 on dice of its own from the run seed, the island's number and its id; never at run seed 0). On such a stay, the first moment the generator runs at night and either a creature of the island's pack hunts a player or the piece's trigger holds (the night from midnight), the host applies its start effect `LIGHTS_OUT`: the generator is cut, its light goes out on every peer, and every player on the island reads that the power went. A cut generator burns no fuel and starts with nothing but a fix: a player holds interact 10 s at it (divided by the best repair speed of a companion near it), and it runs again on the fuel it had. Once a stay. One player offline: the same.
+The apagón (`el_apagon`) SHALL be a set piece anchored at the generator's POI that stands on a stay at the resort when its roll holds (its `chance` 0.5 on dice of its own from the run seed, the island's number and its id; never at run seed 0). On such a stay, the first moment the generator runs at night and either a creature of the island's pack hunts a player or the piece's trigger holds (the night from midnight), the host applies its start effect `LIGHTS_OUT`: the generator is cut, its light goes out on every peer, and every player on the island reads that the power went. A cut generator burns no fuel and starts with nothing but a fix: a player holds interact 10 s at it (at the pace that player mends the raft, escape-routes "A repair goes at the mender's pace", and divided by the best repair speed of a companion near it), and it runs again on the fuel it had. Once a stay. One player offline: the same.
 
 #### Scenario: The pack sets out and the light goes
 - **GIVEN** one offline player on the resort at night with the apagón standing, the generator running, the player 20 tiles from the hotel
@@ -2189,13 +2214,18 @@ The apagón (`el_apagon`) SHALL be a set piece anchored at the generator's POI t
 
 #### Scenario: Fixed in the dark
 - **GIVEN** a cut generator with 150 s of fuel
-- **WHEN** a player holds interact 10 s at it
+- **WHEN** a player with no oficio that mends and nothing in hand holds interact 10 s at it
 - **THEN** it runs with 150 s of fuel, the hotel's light is back, and it is not cut again that stay
 
 #### Scenario: A stay without it
 - **GIVEN** a stay whose roll leaves the apagón out, or run seed 0
 - **WHEN** the generator runs through the night with dogs hunting
 - **THEN** it is never cut
+
+#### Scenario: Solo, a Mecánico in the dark
+- **GIVEN** a cut generator and one offline Mecánico with no level of Construcción and nothing in hand
+- **WHEN** they hold interact 5 s at it
+- **THEN** it runs again
 
 ### Requirement: The buoy's lamp
 On the buoy (the final approach's variant `boya`), the mast SHALL stand as a fitting whose lamp burns fuel, as the resort's generator does ("The resort's generator"), with these differences:
@@ -2235,7 +2265,7 @@ The coast cay's fishing village (`el-caserio`) SHALL lay the VHF handset in its 
 - **THEN** one VHF handset lies on a roofed cell of the middle house
 
 ### Requirement: The next island is ready before the travel
-The game SHALL start generating the island the party will sail to next as soon as the party is on the island before it, away from the frame the players are in, and the island it makes SHALL be the same island, hash for hash, as one generated at the travel.
+The game SHALL start generating the island the party will sail to next as soon as the party is on the island before it, away from the frame the players are in, and the island it makes SHALL be the same island, hash for hash, as one generated at the travel. Making it ahead SHALL read and fill its own copy of the content catalog, never the game's.
 
 #### Scenario: A late reef
 - **WHEN** the party lands on island 4 of a run
@@ -2248,6 +2278,11 @@ The game SHALL start generating the island the party will sail to next as soon a
 #### Scenario: Solo
 - **WHEN** one player plays offline
 - **THEN** the next island is made ahead of time the same way
+
+#### Scenario: The game's catalog is left alone
+- **GIVEN** one player offline
+- **WHEN** an island with standing POIs is made ahead of time
+- **THEN** the game's catalog holds no entry it did not hold before
 
 ### Requirement: The last reef's tour
 Island 6's far arms SHALL lay 6 hicaco and 12 dry grass (each as many as fit, at least one) at least 80% of the walk from the first landing cell to the island's farthest land, 12 and 11 tiles apart, as "monte" pieces: a hicaco there takes a 1 s hold and a dry grass a 1.5 s hold (`crafting_tuning.tres`), as island 5's far arms do. Over run seeds 1 to 10 the median collect-everything tour of island 6, walking plus holds, SHALL be 220 to 280 s. Islands 1 to 4 are unchanged. With exactly 1 player the same holds: the tour is a lone arrival's.
@@ -3305,12 +3340,12 @@ An effect of a set piece's choice that names conditions SHALL be done only while
 - **THEN** they get the letters and no watch
 
 ### Requirement: The fallen shack
-The rental shack SHALL be drawn at its workbench as a fallen hut that lies on the ground, under every find and every player. Solo: the same.
+The rental shack SHALL be drawn at its workbench as a kiosk that still stands, its counter open and its roof half gone, at the size of the people beside it. It sorts with whoever stands by it, and turns see-through round every find and every player behind it (art-pass "Nobody is lost behind a building"). Solo: the same.
 
 #### Scenario: Solo, a reef that rolls the board
 - **GIVEN** a 1-player reef that offers the board
 - **WHEN** it is built
-- **THEN** one shack lies at the bench and no find is hidden by it
+- **THEN** one shack stands at the bench and no find is hidden by it
 
 ### Requirement: The tour boat's board
 The tour boat SHALL hold one surfboard within 3 tiles with a chance of 30%, rolled on dice of its own, so an island's other finds lie where they would without it. Solo: the same chance.
@@ -3534,3 +3569,98 @@ The first time ever that a player on their feet comes within 6 tiles of a place 
 #### Scenario: The well without a rope
 - **WHEN** a player comes near the well of the dark lighthouse
 - **THEN** the well is not told there
+
+### Requirement: The yacht flat's painter
+The painter of layout rule `YACHT_FLAT` SHALL paint the reef painter's ground and then lay one flat of shallows off the island's long north or south coast: the water within 18 columns and 14 rows of the flat's middle and 13 cells of the land (one less a column past the eleventh), at least 4 cells from the grid's edge, the middle lying 8 cells from the land and at least 28 columns from the middle of the lee beach. Only deep water becomes shallows: the land, its count and every distance to water are the reef painter's. It SHALL mark six berths on the flat, within 14 columns and 10 rows of its middle so that all lie off one coast, each 6 to 10 cells from the land, the first at 6, and at least 6 tiles from every other, and an attempt with no such coast or no room for six paints nothing and fails. A POI whose placement is `BERTH` stands on one of the berths the painter marked, and nowhere else. The party's size changes nothing.
+
+#### Scenario: Only the sea changes
+- **GIVEN** the same dice handed to the reef painter and to the yacht flat's painter
+- **WHEN** both paint
+- **THEN** every cell that differs was deep water and is shallows, the land counts are equal, and six berths lie in the shallows six or more tiles apart
+
+#### Scenario: No room
+- **GIVEN** a chain whose island is too short for a flat 28 columns from its beach
+- **WHEN** the painter runs
+- **THEN** it paints nothing and gives one reason
+
+### Requirement: The yacht graveyard
+The shipwreck reef SHALL list the variant `yates` (weight 0.5 against the freighter's 1.0), named "El cementerio de yates", painted with the yacht flat. It places the six yachts on the berths, the flotsam line, the palms and Ramón's son's raft, and no freighter: no hull, galley, ship rats or nailed plates. It offers the chain's routes, its wreck row with a hint of its own, and the board at weight 0.5, whose starter, the yacht club's shed (`caseta_club`: a workbench under a 3×3 roof with a tarp, a hardwood and 2 rope, and no board), stands only when the board is offered. Run seed 0 gives the freighter, whose text and hash are what they were. Exactly 1 player can build a raft from what lies ashore, with no dive.
+
+#### Scenario: A solo graveyard
+- **GIVEN** island 5 of a 1-player run with the yachts drawn, for each of twenty run seeds
+- **WHEN** it is generated
+- **THEN** no island is the fallback, each holds six yachts in the shallows 6 to 10 tiles from the land and more than 14 from the landing, the blue raft, and at least 6 driftwood, 2 inner tubes and 3 rope ashore
+
+#### Scenario: The board
+- **GIVEN** a yacht graveyard that offers the board
+- **WHEN** its pick-ups ashore are read
+- **THEN** the club's shed stands with its tarp, hardwood and rope, and no surfboard lies ashore
+
+### Requirement: The six yachts
+Each yacht SHALL be a standing POI that is a vault under water, holding: *Miss Hialeah* a surfboard; *Dulce Vida* 3 cans of food, a sugar and 2 beers; *Segunda Hipoteca* 8 nails, 2 resin and pliers; *Viento Prestao* a tarp, 2 rope and 2 cloth; *Pulmón Libre* fins and a wetsuit scrap; *Cero Impuestos* binoculars, 2 flares and a bottle of rum. Its goods are seen from outside: a player who comes within 9 tiles of a shut yacht reads what it holds, once a stay each, nearest first and one note at a time, after one note that says how a yacht is opened and that the bank takes three. Nothing is read once no more may be opened.
+
+#### Scenario: Read from the shore
+- **GIVEN** one offline player standing on the dry ground nearest a yacht 6 tiles out
+- **WHEN** they stay there
+- **THEN** they read how a yacht is opened, and then what that yacht holds, without swimming
+
+### Requirement: Three yachts of six
+A dive that spends 3 s within 2.5 tiles of the middle of a shut yacht SHALL open it: its goods go into the diver's bag and what does not fit floats up where they dive, on the host. A dive opens one yacht at most; coming up first, or swimming off to another, starts from nothing; swimming on top does nothing. The party's dives add up, and with the third yacht open the sand buries the rest for the stay. Exactly 1 player makes all three dives.
+
+#### Scenario: Three dives alone
+- **GIVEN** one offline player with 30 energy or more
+- **WHEN** they dive 3.5 s at three yachts in turn
+- **THEN** the three are open, their goods are the player's or afloat beside them, the other three are buried, and a fourth dive opens nothing
+
+#### Scenario: Four divers at once
+- **GIVEN** four players diving at four yachts in the same three seconds
+- **WHEN** the time is up
+- **THEN** three yachts are open and three are buried
+
+#### Scenario: A solo diver beside the bow
+- **GIVEN** one offline player diving two tiles from the middle of a shut yacht, beside its bow
+- **WHEN** they stay down 3 s
+- **THEN** its hatch is forced
+
+### Requirement: The cay has no box and no slogans
+
+The secret cay SHALL have no domino box, no clue, no painted slogans and no found note, whatever number it carries. The island that had them SHALL keep them: the party that comes to it again finds them, an opened box still open. The same with one player offline.
+
+#### Scenario: A lone player goes to the cay and comes back
+- **GIVEN** one player offline who opened island 4's box and left for the secret cay
+- **WHEN** they look about the cay, and later stand on island 4 again
+- **THEN** the cay has no box and no clue, and island 4 has its box, open
+
+#### Scenario: A client on the cay
+- **GIVEN** a host and a client who leave island 5 for the secret cay
+- **WHEN** the cay loads
+- **THEN** neither sees a slogan or the note
+
+### Requirement: A big building hides more ground
+A place whose building is bigger than a house SHALL say how many cells past each side of its roof and how many rows behind it the picture hides. Nobody SHALL be stood on that ground and no box, clue or slogan put there; for every other building the ground is a house's. What the generator lays SHALL NOT move.
+
+#### Scenario: Solo, the slogans of the hotel's key
+- **GIVEN** a 1-player run on the storm key's hotel
+- **WHEN** the island's five slogans are put
+- **THEN** all five stand and none is behind the hotel
+
+### Requirement: Faster ways make the same island
+A shorter way of working out an island SHALL give what the plain rule gives: a ring is the Chebyshev distance to the nearest source, a walk is the shortest there is over the ground's costs, and a map read by its bare ground glyphs at once is the map read cell by cell. For a run seed, a chain and an index the layout, its hash, its attempts and their failures SHALL be the same before and after such a change. With exactly 1 player, offline, it is the same.
+
+#### Scenario: The rings and the walks
+- **GIVEN** small grids of every share of sources and of ground, one of a single row among them
+- **WHEN** the rings and the walk are worked out
+- **THEN** each equals the one found by trying every source and every step
+
+#### Scenario: A map read at once
+- **GIVEN** every handmade island
+- **WHEN** it is read
+- **THEN** its ground, palms, animals, signs and what lies about are those of reading each cell by itself
+
+### Requirement: The hollow is not behind the cave
+The cave's inner chamber (The low-tide chamber) and its tide mark SHALL NOT lie on ground that the cave's rock hides (four rows up from the back of its roof and a cell past each side) while the island has other cells that will do. Every peer works out the same cells from the island alone. With exactly 1 player, offline, it is the same.
+
+#### Scenario: Reefs and rocky keys
+- **GIVEN** reefs and rocky keys at islands 3 to 5 for several run seeds
+- **WHEN** each chamber is worked out
+- **THEN** its first cell, which holds the find, is on ground the cave's rock does not hide, and there is a chamber wherever there was one

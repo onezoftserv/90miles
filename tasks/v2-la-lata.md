@@ -1,2 +1,0 @@
-## v2 (after 1.5
-- [x] The OpenSpec change for Lo guardao, written and not built (2026-12-23): `la-lata` (one thing left in an old tin on island 3 or 4 waits for your next trip, unless somebody got there first and left a note), with every line in both languages. It needs the daily's first three changes before it (`que-viaje-es` and what that stands on). With it, the first seven pieces of `docs/v2/new-content.md` have theirs written

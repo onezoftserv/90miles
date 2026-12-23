@@ -131,12 +131,12 @@ The broken compass SHALL never steer a vessel, cancel or cut drift, or count as 
 - **THEN** it is the same as for a player carrying neither
 
 ### Requirement: Needle on the carrier's HUD
-While the local player carries an item with the point-to-secret capability, their HUD SHALL show a 24×24 px needle at the top centre, at (384,20) to (408,44): right of the objective row and under the weather window's place, inside the 640×360 HUD budget and clear of the meters, the clock row, the objective row, the teammate list, the centre and the bottom band. Other players' screens do not show it. A solo player sees it on their own HUD.
+While the local player carries an item with the point-to-secret capability, their HUD SHALL show a 24×24 px needle at the top, at (438,20) to (462,44): right of the clock's window and the objective row and under the weather window's place, inside the 640×360 HUD budget and clear of the meters, the clock row, the objective row, the teammate list, the centre and the bottom band. Other players' screens do not show it. A solo player sees it on their own HUD.
 
 #### Scenario: A solo player picks up the compass
 - **GIVEN** one offline player with no compass and no needle on screen
 - **WHEN** they pick up the broken compass
-- **THEN** a 24×24 px needle shows at (384,20) to (408,44), clear of the objective row
+- **THEN** a 24×24 px needle shows at (438,20) to (462,44), clear of the objective row
 
 #### Scenario: Only the carrier sees it
 - **GIVEN** a host and a client, the client's player carrying the compass
@@ -244,6 +244,11 @@ The host SHALL decide the opening and pick the note's entry once, and every peer
 - **WHEN** a client joins afterwards
 - **THEN** the client's chest is open with entry `ni_el_norte`, and no second note appears
 
+#### Scenario: A rejoined player sees it open
+- **GIVEN** a client who dropped before the host opened the chest
+- **WHEN** they rejoin while the party is on the cay
+- **THEN** their chest is open with the host's entry, and no second note appears
+
 ### Requirement: Note on the HUD until the reading panel
 When the chest opens, each peer whose player is in the run SHALL show the chosen entry's body in that peer's language (Spanish unless English is set; its soft variant once a profanity setting exists) on a HUD label below the needle's place at the top centre, for 6 s plus 50 ms per character. The reading panel replaces this later. A solo player sees it on their own HUD.
 
@@ -319,7 +324,7 @@ Once the party carries both pieces between them, the crossing out of any journey
 - **THEN** they land on the secret cay, and the crossing from there lands on island 4
 
 ### Requirement: Seguir la aguja
-While the party carries both pieces between them on a journey island that is not the last and has not been to the cay this run, the arrow post SHALL stand on that island, fork or not, and its first choice SHALL be *Seguir la aguja*, followed by the islands the stop ahead offers (or the next island alone). Unchosen, the needle is followed. A hold at the post turns the departure to the next choice, wrapping; the host turns it and every peer hears it, and once a crossing has left the island the choice holds for every crossing after it. The post's prompt, the fork's line and the turn and held lines SHALL call the cay "seguir la aguja" ("follow the needle") and never by its name. A departure turned away from the needle lands on the journey, and the needle is offered again on the next island. A joiner hears the turned-away departures in the world state (`needle_declined`: island indexes from 1 to the highest island index). With exactly 1 player the lone player turns the post and every rule is the same.
+While the party carries both pieces between them on a journey island that is not the last and has not been to the cay this run, the arrow post SHALL stand on that island, fork or not, and its first choice SHALL be *Seguir la aguja*, followed by the islands the stop ahead offers (or the next island alone). Unchosen, the needle is followed. A hold at the post turns the departure to the next choice, wrapping; the host turns it and every peer hears it, and once a crossing has left the island the choice holds for every crossing after it, whether a piece is then lost or found. The post's prompt, the fork's line and the turn and held lines SHALL call the cay "seguir la aguja" ("follow the needle") and never by its name. A departure turned away from the needle lands on the journey, and the needle is offered again on the next island. A joiner hears the turned-away departures in the world state (`needle_declined`: island indexes from 1 to the highest island index), and whether a choice that holds is the needle (`heading_needle`). With exactly 1 player the lone player turns the post and every rule is the same.
 
 #### Scenario: A lone player turns away from the needle
 - **GIVEN** one offline player on island 3 holding the map and the compass
@@ -330,6 +335,21 @@ While the party carries both pieces between them on a journey island that is not
 - **GIVEN** a host whose party turned island 3's departure away from the needle
 - **WHEN** a client joins
 - **THEN** its world state carries `needle_declined` [3] and its crossing out of island 3 leads to the journey's island
+
+#### Scenario: The compass is lost after leaving
+- **GIVEN** one offline player who left island 3 by raft bound for the cay
+- **WHEN** they fall in and the compass floats away
+- **THEN** the crossing still lands on the secret cay
+
+#### Scenario: A piece is found after leaving
+- **GIVEN** a party whose crossing left island 3 carrying only the map
+- **WHEN** a player still ashore finds the compass
+- **THEN** every crossing from island 3 still leads where the first one did
+
+#### Scenario: A joiner hears a held needle
+- **GIVEN** a host whose crossing left for the cay and whose party no longer carries the compass
+- **WHEN** a client joins
+- **THEN** its crossing out of this island leads to the secret cay
 
 ### Requirement: The needle at sea
 While the carrier of the broken compass rides a crossing under way whose departure follows the needle, their needle SHALL show and hold still dead ahead, up the screen (the way every vessel heads), with no wobble. On any other crossing, and once a crossing has ended, it SHALL not show at sea. Back ashore it points as on any island. With exactly 1 player it is the same.
