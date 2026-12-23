@@ -76,11 +76,11 @@ msgstr "(%d more lines here)"
 msgid "(no hay registro)"
 msgstr "(there is no log)"
 
-msgid "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y pégalo aquí."
-msgstr "1. Search the web for \"what is my IP\" and type it here. It can change.\n2. Copy the invitation and send it.\n3. Somebody can't get in? Have them send you the \"Knock, knock\" their game gives them. Copy it and paste it here."
+msgid "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y dale a «Pegar toc, toc»."
+msgstr "1. Search the web for \"what is my IP\" and type it here. It can change.\n2. Copy the invitation and send it.\n3. Somebody can't get in? Have them send you the \"Knock, knock\" their game gives them. Copy it and press \"Paste knock, knock.\""
 
-msgid "1. Tu IP pública: que la diga tu router, o búscala en internet («cuál es mi IP») y escríbela aquí.\n2. Copia el «Toc, toc», mándaselo a quien hospeda y espera sin cerrar esta ventana. En cuanto lo pegue, entras."
-msgstr "1. Your public IP: have your router say it, or search the web for \"what is my IP\" and type it here.\n2. Copy the \"Knock, knock,\" send it to the host and wait without closing this window. As soon as they paste it, you are in."
+msgid "1. Tu IP pública: que la diga tu router, o búscala en internet («cuál es mi IP») y escríbela aquí.\n2. Copia el «Toc, toc», mándaselo solo a quien hospeda y espera sin cerrar esta ventana. En cuanto lo pegue, entras."
+msgstr "1. Your public IP: have your router say it, or search the web for \"what is my IP\" and type it here.\n2. Copy the \"Knock, knock,\" send it to the host only and wait without closing this window. As soon as they paste it, you are in."
 
 msgid "90 MILLAS %s, FALLO"
 msgstr "90 MILLAS %s, PROBLEM"
@@ -135,6 +135,9 @@ msgstr "Now: the usual look."
 
 msgid "Ahora: tu pinta. La ropa lleva el color de tu puesto."
 msgstr "Now: your own look. Your clothes keep your player color."
+
+msgid "Ahí no hay ningún «Toc, toc» entero. Copia todo el mensaje, o que te lo manden otra vez."
+msgstr "There is no whole \"Knock, knock\" in there. Copy all of the message, or have them send it again."
 
 msgid "Ajustes"
 msgstr "Settings"
@@ -292,8 +295,8 @@ msgstr "Copied"
 msgid "Copiada. Mándasela a tu gente: se pega entera en «Unirse»."
 msgstr "Copied. Send it to your friend: they paste all of it under \"Join.\""
 
-msgid "Copiado. Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso."
-msgstr "Copied. Send it to the host and wait here: as soon as they paste it, you are in. If Windows asks about the network, allow it."
+msgid "Copiado. Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras. Sirve diez minutos. Si Windows pregunta por la red, dale permiso."
+msgstr "Copied. Send it to the host and wait here: as soon as they paste it, you are in. It is good for ten minutes. If Windows asks about the network, allow it."
 
 msgid "Copiado. Pégalo en la página del juego o mándaselo a quien te lo dio."
 msgstr "Copied. Paste it on the game's page, or send it to whoever gave you the game."
@@ -448,9 +451,6 @@ msgstr "You died in this run: wait for somebody alive to join."
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
 
-msgid "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandaron."
-msgstr "There is no \"Knock, knock\" in what you copied. Copy the whole message they sent you."
-
 msgid "En partida ajena cuenta la ayuda de quien hospeda."
 msgstr "In someone else's game, the host's help counts."
 
@@ -471,6 +471,9 @@ msgstr "That's for your own runs: on someone else's boat, their number counts, n
 
 msgid "Esa casa tiene tu misma dirección. Si es la tuya, manda la primera invitación, la de «Hospedar partida»."
 msgstr "That house has the same address as yours. If it is yours, send the first invitation, the one under \"Host a game.\""
+
+msgid "Esa casa tiene tu misma dirección. Si es la tuya, que escriban %s en «Unirse»."
+msgstr "That house has the same address as yours. If it is yours, have them type %s under \"Join.\""
 
 msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
@@ -826,8 +829,8 @@ msgstr "Music"
 msgid "Nada"
 msgstr "None"
 
-msgid "Nadie contesta. Si allá siguen esperando, entre esas dos casas no hay paso: que hospede alguien más, o abran el puerto a mano."
-msgstr "Nobody answers. If they are still waiting over there, there is no way through between those two houses: let somebody else host, or forward the port by hand."
+msgid "Nadie contesta. Que allá le den a «Volver», revisen su IP, le pregunten a su router y te manden otro «Toc, toc». Si ni así, que hospede alguien más."
+msgstr "Nobody answers. Have them go back, check their IP, ask their router and send you another \"Knock, knock.\" If that fails, let somebody else host."
 
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandaron."
 msgstr "No address has been copied. Copy the invitation the host sent you."
@@ -1195,8 +1198,8 @@ msgstr "Texts: %s"
 msgid "Toc, toc"
 msgstr "Knock, knock"
 
-msgid "Toc, toc. Copia este mensaje entero y, en tu juego, entra en «Desde otra casa» (si ya están de viaje, «Invitar» en el menú) y dale a «Pegar toc, toc»: %s"
-msgstr "Knock, knock. Copy this whole message and, in your game, go to \"From another house\" (\"Invite\" in the menu if the run is on) and press \"Paste knock, knock\": %s"
+msgid "Toc, toc. Sirve diez minutos: copia este mensaje entero y, en tu juego, entra en «Desde otra casa» (si ya están de viaje, «Invitar» en el menú) y dale a «Pegar toc, toc»: %s"
+msgstr "Knock, knock. Good for ten minutes: copy this whole message and, in your game, go to \"From another house\" (\"Invite\" in the menu if the run is on) and press \"Paste knock, knock\": %s"
 
 msgid "Toca otra vez para elegirlo"
 msgstr "Tap again to pick it"

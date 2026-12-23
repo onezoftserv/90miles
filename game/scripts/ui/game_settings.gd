@@ -102,7 +102,7 @@ var last_address: String = ""
 ## toc-toc: what the last invitation said of that host's house (HouseNote), "" for an address alone.
 var last_house: String = ""
 ## la-invitacion: the public address this install's player wrote for friends in other houses, "" before
-## the first. It leaves this computer only inside the invitation they copy.
+## the first. It leaves this computer only inside the invitation or the "Toc, toc" they copy.
 var public_address: String = ""
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.

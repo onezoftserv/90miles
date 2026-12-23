@@ -134,7 +134,7 @@ static func invitation(spoken: String, word: String = "") -> String:
 
 
 ## toc-toc: a friend's answer to the host.
-const KNOCK: String = "Toc, toc. Copia este mensaje entero y, en tu juego, entra en «Desde otra casa» (si ya están de viaje, «Invitar» en el menú) y dale a «Pegar toc, toc»: %s"
+const KNOCK: String = "Toc, toc. Sirve diez minutos: copia este mensaje entero y, en tu juego, entra en «Desde otra casa» (si ya están de viaje, «Invitar» en el menú) y dale a «Pegar toc, toc»: %s"
 
 
 static func knock(word: String) -> String:

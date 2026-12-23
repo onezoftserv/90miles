@@ -8,7 +8,7 @@ extends Control
 
 signal back_requested
 
-const STEPS: String = "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y pégalo aquí."
+const STEPS: String = "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y dale a «Pegar toc, toc»."
 ## Where most routers answer when this computer's address does not tell; and what this computer is called
 ## when it has no address of its own to show.
 const USUAL_ROUTER: String = "192.168.1.1"
@@ -41,11 +41,13 @@ const WINDOWS_LINES: Dictionary[int, String] = {
 const CALL_LINES: Dictionary[int, String] = {
 	HostCalls.State.CALLING: "Llamando a la otra casa. Que allá no cierren la ventana: suele ser un segundo, pero hay routers que tardan tres minutos.",
 	HostCalls.State.INSIDE: "Ya está adentro.",
-	HostCalls.State.UNANSWERED: "Nadie contesta. Si allá siguen esperando, entre esas dos casas no hay paso: que hospede alguien más, o abran el puerto a mano.",
+	HostCalls.State.UNANSWERED: "Nadie contesta. Que allá le den a «Volver», revisen su IP, le pregunten a su router y te manden otro «Toc, toc». Si ni así, que hospede alguien más.",
 }
-const NO_KNOCK: String = "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandaron."
+const NO_KNOCK: String = "Ahí no hay ningún «Toc, toc» entero. Copia todo el mensaje, o que te lo manden otra vez."
 const THAT_INVITES: String = "Eso es una invitación. Aquí va el «Toc, toc» que te manden."
 const SAME_ADDRESS: String = "Esa casa tiene tu misma dirección. Si es la tuya, manda la primera invitación, la de «Hospedar partida»."
+## The same where this computer's address at home is known: in a run there is no first invitation to copy.
+const SAME_ADDRESS_HERE: String = "Esa casa tiene tu misma dirección. Si es la tuya, que escriban %s en «Unirse»."
 const ERROR_STYLE: StringName = &"ErrorLabel"
 
 var settings: GameSettings = null
@@ -61,6 +63,11 @@ var _calls: HostCalls = null
 var _house: HostCalls.House = null
 # The router was asked and has not answered yet.
 var _asking: bool = false
+# What the field said before the last change, and when the router was asked.
+var _text_before: String = ""
+var _text_asked: String = ""
+# This computer's address at home, "" when unknown.
+var _home_address: String = ""
 # The status line's look when it is not an error: paper's, or the run's.
 var _calm_style: StringName = &"PanelLabel"
 
@@ -86,6 +93,7 @@ func _ready() -> void:
 	windows_button.pressed.connect(WindowsDoor.open_its_page)
 	windows.changed.connect(_show_windows)
 	field.text_submitted.connect(func(_text: String) -> void: give())
+	field.text_changed.connect(_on_text_changed)
 	back_button.pressed.connect(back_requested.emit)
 	NetManager.turned_away.connect(_on_turned_away)
 	PadKeyboard.serve(field, PadKeyboard.Kind.ADDRESS, ASKS)
@@ -110,10 +118,11 @@ func _notification(what: int) -> void:
 func bind(source: GameSettings, open_port: int, home_address: String) -> void:
 	settings = source
 	port = open_port if open_port > 0 else NetPeers.DEFAULT_PORT
+	_home_address = home_address
 	_calm_style = status.theme_type_variation
 	var router: String = USUAL_ROUTER if home_address.is_empty() else home_address.get_slice(".", 0) + "." + home_address.get_slice(".", 1) + "." + home_address.get_slice(".", 2) + ".1"
 	help.text = Habla.t(PhoneNet.HELP if TouchNames.on else HELP) % [port, home_address if not home_address.is_empty() else Habla.t(PhoneNet.THIS_PHONE if TouchNames.on else THIS_COMPUTER), router]
-	field.text = settings.public_address if settings != null else ""
+	_write(settings.public_address if settings != null else "")
 	windows.look()
 	_calls = NetManager.backend.host_calls() if NetManager.backend != null else null
 	knock_button.visible = _calls != null
@@ -136,6 +145,7 @@ func _on_router_pressed() -> void:
 		_router.close()
 	else:
 		_say("", _calm_style)
+		_text_asked = field.text
 		_router.open(port)
 
 
@@ -146,9 +156,10 @@ func _show_router() -> void:
 	# It answers seconds after the press, when nobody may be looking.
 	if _asking and now != RouterPort.State.ASKING and now != RouterPort.State.CLOSED:
 		MenuSounds.say(MenuSoundTuning.Said.DONE if open else MenuSoundTuning.Said.REFUSED)
-		# A router that opens nothing may still know this house's address.
-		if not open and not _router.told_address.is_empty():
-			field.text = _router.told_address
+		# A router that opens nothing may still know this house's address. By now they may have written it themselves,
+		# or it was there already with the port they opened by hand.
+		if not open and not _router.told_address.is_empty() and field.text == _text_asked and NetPeers.read_address(field.text)["address"] != _router.told_address:
+			_write(_router.told_address)
 	_asking = now == RouterPort.State.ASKING
 	router_line.text = OPEN_BLIND if open and _router.address.is_empty() else ROUTER_LINES[now]
 	router_button.text = CLOSE_IT if open else OPEN_IT
@@ -158,7 +169,7 @@ func _show_router() -> void:
 	if not open:
 		return
 	if not _router.address.is_empty():
-		field.text = _router.address if _router.outside_port == port else NetPeers.spoken_address(_router.address, _router.outside_port)
+		_write(_router.address if _router.outside_port == port else NetPeers.spoken_address(_router.address, _router.outside_port))
 	(field if field.text.is_empty() else copy_button).grab_focus()
 
 
@@ -205,7 +216,7 @@ func give() -> bool:
 		outside = read["port"]
 	elif _router != null and _router.state == RouterPort.State.OPEN:
 		outside = _router.outside_port
-	field.text = NetPeers.spoken_address(address, read["port"]) if read["has_port"] else address
+	_write(NetPeers.spoken_address(address, read["port"]) if read["has_port"] else address)
 	if settings != null:
 		settings.public_address = field.text
 		settings.save()
@@ -228,9 +239,29 @@ func take_knock() -> bool:
 	if note == null or note.kind != HouseNote.Kind.KNOCKS:
 		_refuse(NO_KNOCK if note == null and NetPeers.find_address(copied).is_empty() else THAT_INVITES)
 		return false
+	_call(note)
+	return true
+
+
+func _call(note: HouseNote) -> void:
 	_house = _calls.add(note)
 	_show_call()
-	return true
+
+
+# Pasted into the field, the friend's message is taken all the same, and the address that was there stays.
+func _on_text_changed(text: String) -> void:
+	var note: HouseNote = HouseNote.find(text) if _calls != null else null
+	if note == null or note.kind != HouseNote.Kind.KNOCKS:
+		_text_before = text
+		return
+	_write(_text_before)
+	field.caret_column = field.text.length()
+	_call(note)
+
+
+func _write(text: String) -> void:
+	field.text = text
+	_text_before = text
 
 
 # Two games behind one router seldom reach each other by its public address, however long they call.
@@ -238,7 +269,10 @@ func _show_call() -> void:
 	if _house == null or not _calls.houses.has(_house):
 		return
 	var same: bool = not _house.note.four.is_empty() and _house.note.four == NetPeers.read_address(field.text)["address"]
-	_say(SAME_ADDRESS if same and _house.state != HostCalls.State.INSIDE else CALL_LINES[_house.state], _calm_style)
+	if not same or _house.state == HostCalls.State.INSIDE:
+		_say(CALL_LINES[_house.state], _calm_style)
+	else:
+		_say(SAME_ADDRESS if _home_address.is_empty() else Habla.t(SAME_ADDRESS_HERE) % NetPeers.spoken_address(_home_address, port), _calm_style)
 
 
 # They got as far as the game, which would not have them: "adentro" would be no more than the half of it.

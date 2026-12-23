@@ -33,7 +33,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 
 1. The host presses "Host a game," then "From another house," then "Open to the internet." If it says "Open," their router left the door open for as long as you play. If it says no, never mind: search the web for "what is my IP" and type in that window the one made of four numbers and dots, not the long one with letters.
 2. Copy the invitation and send it. Only to your friends: it has your home's internet address in it (not your street address) and asks for no password. Your friend pastes all of it under "Join," and if the door is open, they're in.
-3. Your friend didn't get in? After ten seconds their game offers them "Knock, knock." There they press "Ask my router," type their own IP if the router didn't say it, copy the message, send it to the host and wait without closing that window. If Windows asks about the network, they say yes too.
+3. Your friend didn't get in? After ten seconds their game offers them "Knock, knock." There they press "Ask my router," type their own IP if the router didn't say it, copy the message, send it to the host only, because it has their home's internet address in it too, and wait without closing that window. The message works for ten minutes, and only while that window is open: after that, they copy another. If Windows asks about the network, they say yes too.
 4. The host copies that message and presses "Paste knock, knock," under "From another house." The two games call each other at the same time, and each router opens up thinking it was its own idea. It usually takes a second; some routers take three minutes. Do the same with every friend who doesn't get in the first time.
 
 **If nobody can get in**, check in this order:

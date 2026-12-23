@@ -16,7 +16,8 @@ const NOW_AND_THEN_S: float = 8.0
 ## Some routers answer whoever knocks, and remember them: after that, their own house's call to the same place
 ## goes out by another port and nobody hears it. There the host has to call before the friend does. So of every
 ## TURN_S seconds of the clock, which both computers have alike, the first ones are the host's: both go quiet
-## until such a router forgets (30 s), the host calls again at FORGOTTEN_S and the friend at FRIEND_AGAIN_S.
+## until such a router forgets (30 s), the host calls again at FORGOTTEN_S and the friend at FRIEND_AGAIN_S. It goes
+## on like that until the friend is in.
 const TURN_S: float = 120.0
 const FORGOTTEN_S: float = 38.0
 const FRIEND_AGAIN_S: float = 46.0
@@ -33,6 +34,9 @@ class House:
 	var state: State = State.CALLING
 	var since_s: float = 0.0
 	var next_s: float = 0.0
+	## Where the friend came in from last, "" before that.
+	var in_from: String = ""
+	var in_port: int = 0
 
 
 var houses: Array[House] = []
@@ -40,6 +44,8 @@ var houses: Array[House] = []
 var send: Callable = Callable()
 ## The clock of the turns, in seconds. Tests replace it.
 var clock: Callable = Time.get_unix_time_from_system
+## Whether a line from (address, port) is still held.
+var is_line_held: Callable = Callable()
 
 
 ## The packet that says `secret`.
@@ -52,11 +58,12 @@ static func is_quiet(clock_s: float, until_s: float, since_s: float) -> bool:
 	return since_s >= AT_ONCE_S and fposmod(clock_s, TURN_S) < until_s
 
 
-## Starts calling at the house `note` tells of. The same note again starts it afresh, unless its friend is in.
+## Starts calling at the house `note` tells of. The same note again starts it afresh, unless its friend is in now:
+## who was in may have left, or been turned away.
 func add(note: HouseNote) -> House:
 	for house: House in houses:
 		if house.note.secret == note.secret:
-			if house.state == State.INSIDE:
+			if _is_in(house):
 				return house
 			houses.erase(house)
 			break
@@ -81,7 +88,7 @@ func poll(delta: float) -> void:
 		house.next_s -= delta
 		if house.state == State.CALLING and house.since_s >= OFTEN_FOR_S:
 			_become(house, State.UNANSWERED)
-		if house.next_s > 0.0 or (house.state == State.CALLING and is_quiet(clock.call(), FORGOTTEN_S, house.since_s)):
+		if house.next_s > 0.0 or (house.state != State.INSIDE and is_quiet(clock.call(), FORGOTTEN_S, house.since_s)):
 			continue
 		house.next_s = OFTEN_S if house.state == State.CALLING else NOW_AND_THEN_S
 		if send.is_valid():
@@ -90,20 +97,29 @@ func poll(delta: float) -> void:
 
 
 ## Somebody came in `from` an address and a port: the house they belong to is not called so often any more. It is
-## the one with that very port, and for a router that gave the friend another the last one pasted with that address.
+## the one with that very port, there or the last time, and for a router that gave the friend another the last one
+## pasted with that address and with nobody in.
 func came_in(from: String, from_port: int) -> void:
 	var address: String = NetPeers.plain_address(from)
 	var theirs: House = null
 	for house: House in houses:
 		if not _is_same(house.note, address):
 			continue
-		if house.note.port == from_port:
+		if from_port in [house.note.port, house.in_port]:
 			theirs = house
 			break
-		if house.state != State.INSIDE:
+		if not _is_in(house):
 			theirs = house
-	if theirs != null and theirs.state != State.INSIDE:
+	if theirs == null:
+		return
+	theirs.in_from = from
+	theirs.in_port = from_port
+	if theirs.state != State.INSIDE:
 		_become(theirs, State.INSIDE)
+
+
+func _is_in(house: House) -> bool:
+	return house.state == State.INSIDE and is_line_held.is_valid() and is_line_held.call(house.in_from, house.in_port)
 
 
 static func _is_same(note: HouseNote, address: String) -> bool:

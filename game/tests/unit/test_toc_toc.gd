@@ -109,6 +109,13 @@ func test_a_word_comes_back_whole_from_whatever_was_around_it() -> void:
 				for i: int in six.size():
 					assert_eq(HouseNote.bytes_of(read.six[i]), HouseNote.bytes_of(six[i]))
 			assert_not_null(HouseNote.find(word.to_lower()), "typed in small letters")
+			var groups: PackedStringArray = []
+			for at: int in range(0, word.length(), 4):
+				groups.append(word.substr(at, 4))
+			for cut: String in [" ", "\r\n", "\n  "]:
+				var pieces: HouseNote = HouseNote.find("%s. Yuni" % cut.join(groups))
+				assert_not_null(pieces, "in groups of four, or cut by a program")
+				assert_eq([pieces.four, pieces.port, pieces.secret], [OUTSIDE, 21345, note.secret])
 
 
 func test_a_word_cut_short_or_changed_is_none() -> void:
@@ -248,6 +255,8 @@ func test_how_often_a_house_is_called() -> void:
 	var sent: Array[Array] = []
 	calls.send = func(address: String, to_port: int, bytes: PackedByteArray) -> void: sent.append([address, to_port, bytes])
 	calls.clock = func() -> float: return HostCalls.FORGOTTEN_S
+	var lines: Dictionary[int, bool] = {21345: true, 40000: true}
+	calls.is_line_held = func(_address: String, from_port: int) -> bool: return lines.has(from_port)
 	calls.poll(1.0)
 	assert_eq(sent.size(), 0, "nobody to call")
 	var note: HouseNote = HouseNote.of(HouseNote.Kind.KNOCKS, OUTSIDE, [SIX], 21345)
@@ -274,6 +283,10 @@ func test_how_often_a_house_is_called() -> void:
 	assert_eq(other.state, HostCalls.State.INSIDE, "late is not never, whatever port their router gave them")
 	calls.add(note)
 	assert_eq(calls.houses.size(), 2, "the same message twice is one house")
+	lines.erase(21345)
+	var again: HostCalls.House = calls.add(note)
+	assert_ne(again, house)
+	assert_eq([again.state, calls.houses.size()], [HostCalls.State.CALLING, 2], "whoever was in is gone: the same message calls them again")
 	for i: int in HostCalls.MAX_HOUSES + 3:
 		calls.add(HouseNote.of(HouseNote.Kind.KNOCKS, OUTSIDE, [], 22000 + i))
 	assert_eq(calls.houses.size(), HostCalls.MAX_HOUSES)
@@ -282,16 +295,21 @@ func test_how_often_a_house_is_called() -> void:
 # The first message got nobody in, so the friend sent another: it is the second house they come in from.
 func test_the_house_that_came_in_is_the_one_of_that_port() -> void:
 	var calls := HostCalls.new()
+	var held: Array[int] = []
+	calls.is_line_held = func(_address: String, port: int) -> bool: return held.has(port)
 	var houses: Array[HostCalls.House] = []
 	for from_port: int in [21345, 21346, 21347]:
 		houses.append(calls.add(HouseNote.of(HouseNote.Kind.KNOCKS, OUTSIDE, [], from_port)))
 	var states: Callable = func() -> Array: return houses.map(func(house: HostCalls.House) -> HostCalls.State: return house.state)
+	held.append(21346)
 	calls.came_in(OUTSIDE, 21346)
 	assert_eq(states.call(), [HostCalls.State.CALLING, HostCalls.State.INSIDE, HostCalls.State.CALLING])
 	calls.came_in(OUTSIDE, 21346)
 	assert_eq(states.call(), [HostCalls.State.CALLING, HostCalls.State.INSIDE, HostCalls.State.CALLING], "back after a cut they are nobody else")
 	calls.came_in(OUTSIDE, 40000)
 	assert_eq(states.call(), [HostCalls.State.CALLING, HostCalls.State.INSIDE, HostCalls.State.INSIDE], "by a port nobody told of, the last message")
+	calls.came_in(OUTSIDE, 40000)
+	assert_eq(states.call(), [HostCalls.State.CALLING, HostCalls.State.INSIDE, HostCalls.State.INSIDE], "and back by that port, the same one")
 
 
 # A router that answers strangers remembers the friend who called first, and gives the host's own call another
@@ -332,6 +350,18 @@ func test_the_host_calls_first_once_every_turn() -> void:
 	for _i: int in 60:
 		calls.poll(0.1)
 	assert_between(host_sent.size(), 8, 14, "a message just pasted is called at once all the same, for three seconds")
+	# Nobody came in for minutes. Whoever still waits is let in by the same turns.
+	calls.houses.pop_front()
+	calls.poll(HostCalls.OFTEN_FOR_S)
+	assert_eq(calls.houses[0].state, HostCalls.State.UNANSWERED)
+	turn_starts += HostCalls.TURN_S * 2.0
+	now[0] = turn_starts
+	host_sent.clear()
+	while now[0] < turn_starts + 60.0:
+		calls.poll(0.1)
+		now[0] += 0.1
+	assert_between(host_sent[0] - turn_starts, 35.0, 40.0, "the first call of the turn is still the host's, before the friend's")
+	assert_between(host_sent.size(), 2, 4, "though not so often any more")
 
 
 # --- addresses ----------------------------------------------------------------------------------------

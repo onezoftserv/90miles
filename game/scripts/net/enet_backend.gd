@@ -27,6 +27,7 @@ var _six: PackedStringArray = []
 
 func _init() -> void:
 	_calls.send = _send_from_the_game
+	_calls.is_line_held = _is_line_held
 
 
 ## OK for an address target the join screen would accept (not blank, port 1 to 65535).
@@ -128,6 +129,14 @@ func _send_from_the_game(address: String, port: int, bytes: PackedByteArray) -> 
 	var enet: ENetMultiplayerPeer = _hosting.get_ref() as ENetMultiplayerPeer if _hosting != null else null
 	if enet != null and enet.host != null and (not address.contains(":") or not _six.is_empty()):
 		enet.host.socket_send(address, port, bytes)
+
+
+func _is_line_held(address: String, port: int) -> bool:
+	var enet: ENetMultiplayerPeer = _hosting.get_ref() as ENetMultiplayerPeer if _hosting != null else null
+	if enet == null or enet.host == null:
+		return false
+	return enet.host.get_peers().any(func(line: ENetPacketPeer) -> bool:
+		return line.is_active() and line.get_remote_port() == port and line.get_remote_address() == address)
 
 
 func _on_friend_in(peer_id: int) -> void:

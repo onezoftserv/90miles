@@ -55,7 +55,7 @@ Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás l
 
 Quien hospeda le da permiso al juego cuando Windows pregunte por la red, estén en la misma casa o no. Desde casas distintas, entra además en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, no importa: a quien no entre, su juego le ofrece «Toc, toc», un mensaje que se pega en esa misma ventana. Entre algunas casas ni así: entonces, que hospede alguien más. Y sí, sabemos que es un trámite.
 
-Que hospede quien tenga la computadora más rápida, que es la que más trabaja. Pa' tres socios, su internet tiene que subir más o menos 1 Mbit/s. Los demás se unen con cualquier internet de casa o con los datos del teléfono. Donde mejor va es hasta unos 150 ms de ping con quien hospeda, y hasta 300 se deja jugar.
+Que hospede quien tenga la computadora más rápida, que es la que más trabaja. Pa' tres socios, su internet tiene que subir más o menos 1 Mbit/s. A los demás les basta la velocidad de cualquier internet de casa, o la de los datos del teléfono, aunque con los datos no siempre se puede entrar. Donde mejor va es hasta unos 150 ms de ping con quien hospeda, y hasta 300 se deja jugar.
 
 ## Si algo se rompe
 

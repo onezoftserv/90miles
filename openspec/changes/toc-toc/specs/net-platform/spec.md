@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Both ends call
-A friend whom no router lets in SHALL still be able to join when the host's game and theirs send to each other at the same time. The friend's game opens one UDP port, sends small packets from it to every address the host gave, and listens. The host's game, once it has the friend's message, sends the same from the port it listens on, several times a second for the first minutes and then every few seconds while the session lasts. In every turn of two minutes of the clock both ends SHALL go quiet once, long enough for a router to forget a stranger, and then the host's SHALL call before the friend's; whoever has just copied or pasted a message calls at once whatever the clock says. The first packet that carries the friend's own secret tells the friend's game which address and port really reach the host, and it joins there from the same port. Packets without that secret SHALL be ignored, and no packet of this kind SHALL reach the session. Coming back to the same game after a lost connection uses the same port and needs no new message, for as long as the player's body waits and however many tries it takes; the host SHALL drop the old connection from that port in silence when the new one arrives. Solo and games in one house send none.
+A friend whom no router lets in SHALL still be able to join when the host's game and theirs send to each other at the same time. The friend's game opens one UDP port, sends small packets from it to every address the host gave, and listens. The host's game, once it has the friend's message, sends the same from the port it listens on, several times a second for the first minutes and then every few seconds while the session lasts. Until the friend is in, in every turn of two minutes of the clock both ends SHALL go quiet once, long enough for a router to forget a stranger, and then the host's SHALL call before the friend's; whoever has just copied or pasted a message calls at once whatever the clock says. The first packet that carries the friend's own secret tells the friend's game which address and port really reach the host, and it joins there from the same port. Packets without that secret SHALL be ignored, and no packet of this kind SHALL reach the session. Coming back to the same game after a lost connection uses the same port and needs no new message, for as long as the player's body waits and however many tries it takes; the host SHALL drop the old connection from that port in silence when the new one arrives. Solo and games in one house send none.
 
 #### Scenario: Two shut routers, exactly 1 player hosting
 - **GIVEN** exactly 1 player hosting behind a router with no port open, and a friend behind another
@@ -37,7 +37,7 @@ A friend whom no router lets in SHALL still be able to join when the host's game
 - **THEN** nothing is sent
 
 ### Requirement: What a message says about a house
-An invitation for another house SHALL carry the public IPv4 in plain figures, as before, and, when the host's computer has IPv6 addresses that work outside, one word that holds them. The friend's answer SHALL be one word that holds their public address, IPv6 addresses, port and secret. A word with an address that is not one house's on the internet is read as no word. The words use only capital letters, figures and one hyphen, so no chat turns part of them into a picture, and end in a check that tells a word cut short or changed. A text with anything around the word is read for the word.
+An invitation for another house SHALL carry the public IPv4 in plain figures, as before, and, when the host's computer has IPv6 addresses that work outside, one word that holds them. The friend's answer SHALL be one word that holds their public address, IPv6 addresses, port and secret. A word with an address that is not one house's on the internet is read as no word. The words use only capital letters, figures and one hyphen, so no chat turns part of them into a picture, are read across the blanks and line breaks a program may have put inside, and end in a check that tells a word cut short or changed. A text with anything around the word is read for the word.
 
 #### Scenario: Pasted with the chat around it
 - **GIVEN** the friend's message with a name, an hour and other words around it
@@ -98,12 +98,12 @@ Every failed host or join SHALL carry one reason (unreachable, timed out, full, 
 
 #### Scenario: A public address with the router closed
 - **WHEN** a join to a public address on port 7780 times out
-- **THEN** the join screen says it is the host's router, and that there is "Toc, toc", or UDP port 7780 for the host to open by hand
+- **THEN** the join screen says that, with the game open and today's invitation, it is the router or the Windows of the host's house, and that there is "Toc, toc", or UDP port 7780 for the host to open by hand
 
 #### Scenario: Nobody called back
 - **GIVEN** a friend waiting with "Toc, toc"
 - **WHEN** the wait ends and the host's game never called
-- **THEN** the line says to check that the host pasted it, and that between some houses it cannot be done
+- **THEN** the line says that ten minutes went by and the message is no good now, to ask the router before the next one if the host had pasted it, and that between some houses it cannot be done
 
 ### Requirement: Opening the router's port
 On the word of whoever hosts, or of a friend who answers with "Toc, toc", the ENet backend SHALL ask that house's router over UPnP to let in the one UDP port the game uses there, and no other, without stopping the game while it answers. The router is looked for through this computer's home network first, whatever other networks it has. It is opened for two hours and renewed while the game goes on, or for good on a router that knows no other way. An outside port that another computer has SHALL be left to it and the next ones tried. A router without a public address opens nothing. A public address the router tells SHALL be kept even when it opens nothing. The port SHALL be closed when the player says so, leaves the session or quits the game, even when the router was still answering. Solo, and players who did not ask, never speak to the router.

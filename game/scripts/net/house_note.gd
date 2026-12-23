@@ -11,6 +11,7 @@ enum Kind { INVITES, KNOCKS }
 const PREFIXES: Dictionary[int, String] = {Kind.INVITES: "VEN-", Kind.KNOCKS: "TOC-"}
 ## No I, L, O or U: whoever has to type it by hand cannot take one for another.
 const LETTERS: String = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+const BLANKS: String = " \t\r\n"
 const LOOKALIKES: Dictionary[String, String] = {"I": "1", "L": "1", "O": "0"}
 ## A computer may hold several IPv6 addresses and cannot tell which one its packets leave with.
 const MAX_SIX: int = 4
@@ -71,13 +72,16 @@ static func find(text: String) -> HouseNote:
 	return best
 
 
-# From the first letter after the prefix to the first character that cannot be part of the word. One that names no
-# house on the internet is none: whoever made it by hand would choose where this computer writes to.
+# From the first letter after the prefix to the first character that cannot be part of the word. A program that cuts
+# long lines, or whoever types it in groups, leaves blanks inside. One that names no house on the internet is none:
+# whoever made it by hand would choose where this computer writes to.
 static func _read(from: String, as_kind: Kind) -> HouseNote:
 	var bytes: PackedByteArray = []
 	var held: int = 0
 	var bits: int = 0
 	for letter: String in from:
+		if BLANKS.contains(letter):
+			continue
 		var value: int = LETTERS.find(LOOKALIKES.get(letter, letter))
 		if value < 0:
 			break

@@ -16,12 +16,14 @@ var _shell: GameShell
 var _other: EnetBackend
 var _line: MultiplayerPeer
 var _copied: Array[String] = []
+var _send: Callable
 
 
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	_copied.clear()
+	_send = NetManager.backend.host_calls().send
 	_shell = SHELL_SCENE.instantiate() as GameShell
 	_shell.settings_path = settings_path
 	_shell.port = 0
@@ -38,6 +40,7 @@ func after_each() -> void:
 	_shell._end_run()
 	_shell.free()
 	NetManager.leave()
+	NetManager.backend.host_calls().send = _send
 	NetManager.backend.router_port().finish()
 	NetManager.backend.router_port().make_client = func() -> Object: return UPNP.new()
 	WeatherManager.stop()
@@ -116,15 +119,68 @@ func test_a_host_alone_pastes_it_and_the_friend_comes_in() -> void:
 
 func test_the_same_address_is_told_and_called_all_the_same() -> void:
 	var invite: InviteScreen = _open_invite()
+	invite.bind(null, NetManager.host_info().port, "192.168.1.70")
 	invite.field.text = OUTSIDE
 	NetManager.backend.host_calls().send = func(_address: String, _port: int, _bytes: PackedByteArray) -> void: pass
 	invite.clipboard = func() -> String: return HouseNote.of(HouseNote.Kind.KNOCKS, OUTSIDE, [], 21345).word()
 	assert_true(invite.take_knock())
-	assert_eq(invite.status.text, InviteScreen.SAME_ADDRESS)
+	assert_eq(invite.status.text, InviteScreen.SAME_ADDRESS_HERE % NetPeers.spoken_address("192.168.1.70", NetManager.host_info().port))
 	assert_eq(NetManager.backend.host_calls().houses.size(), 1)
 	NetManager.backend.host_calls().poll(HostCalls.OFTEN_FOR_S)
 	assert_eq(NetManager.backend.host_calls().houses[0].state, HostCalls.State.UNANSWERED)
-	assert_eq(invite.status.text, InviteScreen.SAME_ADDRESS, "still what is wrong")
+	assert_string_contains(invite.status.text, "192.168.1.70", "still what is wrong")
+	invite.bind(null, NetManager.host_info().port, "")
+	invite.field.text = OUTSIDE
+	assert_true(invite.take_knock())
+	assert_eq(invite.status.text, InviteScreen.SAME_ADDRESS, "a computer that knows no address of its own")
+
+
+# "Pégalo aquí" was once what the window said, and there was a field right there.
+func test_the_message_pasted_into_the_field_is_taken_and_the_address_stays() -> void:
+	var invite: InviteScreen = _open_invite()
+	NetManager.backend.host_calls().send = func(_address: String, _port: int, _bytes: PackedByteArray) -> void: pass
+	invite.field.grab_focus()
+	_type_over(invite.field, OUTSIDE)
+	assert_eq(invite.field.text, OUTSIDE)
+	_type_over(invite.field, OUTSIDE + "[21:04] Yuni: " + NetPeers.knock(HouseNote.of(HouseNote.Kind.KNOCKS, HOST_OUTSIDE, [], 21345).word()))
+	assert_eq(invite.field.text, OUTSIDE)
+	assert_eq(invite.status.text, InviteScreen.CALL_LINES[HostCalls.State.CALLING])
+	assert_eq(NetManager.backend.host_calls().houses.size(), 1)
+	_type_over(invite.field, NetPeers.invitation(OUTSIDE))
+	assert_eq(NetManager.backend.host_calls().houses.size(), 1, "an invitation calls nobody")
+
+
+# What a paste over the whole field does.
+func _type_over(field: LineEdit, text: String) -> void:
+	field.select_all()
+	field.delete_text(0, field.text.length())
+	field.insert_text_at_caret(text)
+	field.text_changed.emit(field.text)
+
+
+func test_a_friend_who_left_is_called_again_with_the_same_message() -> void:
+	var invite: InviteScreen = _open_invite()
+	var door: FriendDoor = FriendDoor.open(HouseNote.of(HouseNote.Kind.INVITES, HERE, [], NetManager.host_info().port))
+	door.write(OUTSIDE, 0, [])
+	var asked := NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_door(door, "casa"))
+	_other.join(asked)
+	var message: String = NetPeers.knock(door.note.word())
+	invite.clipboard = func() -> String: return message
+	assert_true(invite.take_knock())
+	NetManager.backend.host_calls().houses[0].note.four = HERE
+	assert_true(await wait_until(func() -> bool:
+		_poll_other()
+		_line = asked.peer
+		return invite.status.text == InviteScreen.CALL_LINES[HostCalls.State.INSIDE], 5.0), "in")
+	assert_true(invite.take_knock())
+	assert_eq(invite.status.text, InviteScreen.CALL_LINES[HostCalls.State.INSIDE], "while they are, nobody is called")
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	_line.close()
+	_line = null
+	assert_true(await wait_until(func() -> bool:
+		return enet.host.get_peers().all(func(line: ENetPacketPeer) -> bool: return not line.is_active()), 5.0), "gone")
+	assert_true(invite.take_knock())
+	assert_eq(invite.status.text, InviteScreen.CALL_LINES[HostCalls.State.CALLING])
 
 
 func test_a_friend_alone_sends_theirs_and_waits_until_the_host_calls() -> void:

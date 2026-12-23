@@ -33,7 +33,7 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 
 1. Quien hospeda entra en «Hospedar partida», le da a «Desde otra casa» y después a «Abrir por internet». Si dice «Abierto», su router dejó la puerta abierta mientras jueguen. Si dice que no, no importa: que busque en internet «cuál es mi IP» y escriba en la ventana la de cuatro números con puntos, no la larga con letras.
 2. Copia la invitación y la manda. Solo a sus socios: lleva la dirección de internet de su casa (no la de la calle) y no pide contraseña. Se pega entera en «Unirse», y si la puerta está abierta, ya están adentro.
-3. ¿Alguien no entró? A los diez segundos su juego le ofrece «Toc, toc». Ahí le da a «Preguntarle a mi router», pone su IP si el router no la dijo, copia el mensaje, se lo manda a quien hospeda y espera sin cerrar esa ventana. Si Windows pregunta por la red, ahí también se le dice que sí.
+3. ¿Alguien no entró? A los diez segundos su juego le ofrece «Toc, toc». Ahí le da a «Preguntarle a mi router», pone su IP si el router no la dijo, copia el mensaje, se lo manda solo a quien hospeda, porque también lleva la dirección de internet de su casa, y espera sin cerrar esa ventana. El mensaje sirve diez minutos, y solo con la ventana abierta: si no, que copie otro. Si Windows pregunta por la red, ahí también se le dice que sí.
 4. Quien hospeda copia ese mensaje y le da a «Pegar toc, toc», en «Desde otra casa». Los dos juegos se llaman a la vez, y cada router abre creyendo que fue idea suya. Suele ser un segundo; hay routers que tardan tres minutos. Lo mismo con cada persona que no entre a la primera.
 
 **Si no entra nadie**, mira en este orden:
