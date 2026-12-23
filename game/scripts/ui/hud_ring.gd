@@ -16,8 +16,9 @@ const DRAIN_S: float = 0.1
 
 ## How much of the hold has passed, 0 to 1.
 var value: float = 0.0
-# What a hold let go still shows of itself.
+# What a hold let go still shows of itself, and how much of it goes in a second.
 var _draining: float = 0.0
+var _drain_per_s: float = 0.0
 
 
 func _init() -> void:
@@ -33,13 +34,14 @@ func set_value(next: float) -> void:
 	if clamped == value:
 		return
 	_draining = value if clamped == 0.0 and value < 1.0 and is_visible_in_tree() else 0.0
+	_drain_per_s = _draining / DRAIN_S
 	set_process(_draining > 0.0)
 	value = clamped
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
-	_draining = maxf(_draining - delta / DRAIN_S, 0.0)
+	_draining = maxf(_draining - delta * _drain_per_s, 0.0)
 	set_process(_draining > 0.0)
 	queue_redraw()
 

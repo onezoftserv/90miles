@@ -141,6 +141,9 @@ func _ready() -> void:
 	_place(_line, LINE_RECT)
 	_danger.name = "Danger"
 	add_child(_danger)
+	# The row has said nothing yet, so it has no line to thin out.
+	_line_panel.visible = false
+	_line.visible = false
 	_refresh()
 
 

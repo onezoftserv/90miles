@@ -238,6 +238,7 @@ func test_solo_a_fin_has_the_edge_and_no_chevrons() -> void:
 
 func test_solo_a_rock_that_hit_is_news_and_the_row_thins_out() -> void:
 	var sea := _sea([CrossingBeat.create(6.0, K.ROCK, 0)])
+	assert_eq(_ghosts(sea).size(), 0, "a crossing that begins has no line to thin out")
 	_sail(sea, 6.3)
 	assert_eq(sea.current_line("es"), CrossingText.standard().rock_struck[0])
 	assert_false(_mark(sea).visible, "nothing to do about it any more")
@@ -299,6 +300,21 @@ func test_solo_a_blow_holds_and_drains_and_a_leak_only_trails() -> void:
 	hud.refresh()
 	assert_signal_emit_count(chip, "raft_hit", 1, "nor is a repair")
 	assert_gt(cue._gain_left_s, 0.0, "its gained part shows")
+
+
+func test_solo_what_a_landing_wears_off_is_no_blow() -> void:
+	_run()
+	var chip := hud.raft_chip
+	hud.set_process(false)
+	watch_signals(chip)
+	var sea := Node.new()
+	add_child_autofree(sea)
+	chip.show_readout(RaftReadout.of_vessel("Balsa 52/100", 52.0, 100.0, [] as Array[StringName], true), sea, Vector2(4.0, 52.0), 132.0)
+	chip.show_readout(RaftReadout.of_vessel("Balsa 22/100", 22.0, 100.0, [] as Array[StringName], true), null, Vector2(4.0, 52.0), 132.0)
+	assert_eq(chip.words(), "Balsa 22/100")
+	assert_signal_not_emitted(chip, "raft_hit", "the raft on the beach is not the one at sea")
+	assert_eq(_offset(chip), Vector2.ZERO)
+	assert_false(chip._cue.trail.is_running())
 
 
 func test_solo_a_blow_with_reduced_flashes_shakes_nothing() -> void:
@@ -531,6 +547,12 @@ func test_solo_a_bosss_bar_arrives_takes_a_blow_and_shakes_in_rage() -> void:
 	assert_eq(absf(_offset(bar._panel).x), 1.0)
 	bar._process(FRAME_S)
 	assert_signal_emit_count(bar, "raged", 1)
+	var near: Vector2 = tiger.global_position
+	for spot: Vector2 in [near + Vector2(900.0, 0.0), near] as Array[Vector2]:
+		tiger.global_position = spot
+		bar._process(FRAME_S)
+	assert_signal_emit_count(bar, "arrived", 1, "a bar that had not gone yet does not come up again")
+	assert_eq(bar._cue.alpha(), 1.0)
 
 
 func test_solo_a_slain_bosss_bar_says_goodbye_and_leaves_nothing() -> void:
@@ -628,6 +650,26 @@ func test_solo_the_arrow_nudges_when_the_site_leaves_the_view_and_only_then() ->
 	assert_eq(_offset(arrow), Vector2(-1, 0))
 
 
+func test_solo_the_arrow_nudges_once_the_screen_is_clear() -> void:
+	_run()
+	hud.set_process(false)
+	var site := Node2D.new()
+	site.name = "RaftSite"
+	session.add_child(site)
+	var arrow := hud.site_arrow
+	var dark: Array[bool] = [true]
+	arrow.to_hud = func(_point: Vector2) -> Vector2: return Vector2(900.0, 180.0)
+	arrow.avoid = func() -> Array[Rect2]: return []
+	arrow.covered = func() -> bool: return dark[0]
+	watch_signals(arrow)
+	arrow.tick()
+	assert_true(arrow.shown(), "it is in its place under the fade")
+	assert_signal_not_emitted(arrow, "arrow_appeared", "and says nothing there")
+	dark[0] = false
+	arrow.tick()
+	assert_signal_emit_count(arrow, "arrow_appeared", 1, "it nudges where it can be seen")
+
+
 func test_solo_a_status_that_begins_hops_and_one_bound_does_not() -> void:
 	var body := _run()
 	var row := hud.meters.status_row(&"bleeding")
@@ -689,7 +731,9 @@ func test_solo_a_hold_seen_through_has_a_finish_and_one_let_go_drains() -> void:
 	prompt.tick(HOLD_STEP_S)
 	assert_eq(prompt.ring.value, 0.0, "the hold is over at once")
 	assert_gt(prompt.ring._draining, 0.0, "its ring drains")
-	prompt.ring._process(HudRing.DRAIN_S)
+	prompt.ring._process(HudRing.DRAIN_S * 0.75)
+	assert_gt(prompt.ring._draining, 0.0, "in the same 0.1 s when it was only half full, or nobody would see it")
+	prompt.ring._process(HudRing.DRAIN_S * 0.25 + 0.001)
 	assert_eq(prompt.ring._draining, 0.0)
 	assert_false(prompt.ring.is_processing())
 	assert_signal_not_emitted(prompt, "hold_finished")
@@ -707,6 +751,19 @@ func test_solo_a_hold_seen_through_has_a_finish_and_one_let_go_drains() -> void:
 
 func _finishes(prompt: InteractPrompt) -> int:
 	return prompt.get_parent().get_children(true).filter(func(node: Node) -> bool: return node is RingFinish).size()
+
+
+func test_solo_a_plate_with_a_long_way_to_go_is_there_as_soon() -> void:
+	var body := _run()
+	var bubble := session.show_bubble(body, "Ahora sí.")
+	bubble.set_process(false)
+	bubble._age_s = 1.0
+	bubble._was_at = bubble.position + bubble.label.position + Vector2(0.0, -72.0)
+	bubble._walk(FRAME_S)
+	assert_between(HudPop.offset_of(bubble.label).y, -71.0, -1.0, "its drawing is on the way")
+	for i: int in 6:
+		bubble._walk(FRAME_S)
+	assert_eq(HudPop.offset_of(bubble.label), Vector2.ZERO, "and there within 0.15 s")
 
 
 func test_solo_a_cost_floats_clear_of_the_prompt() -> void:

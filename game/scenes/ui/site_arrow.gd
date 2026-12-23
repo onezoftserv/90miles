@@ -42,6 +42,9 @@ var held: bool = false
 ## The rects the arrow never covers (RunHud.panel_rects): where its place would touch one, as under
 ## the libreta's card while a page is on show, it stays away until the rect goes.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## la-pantalla-responde: whether a fade is over the screen (RunHud.screen_covered): on a new island
+## the nudge waits for a clear one, where it can be seen.
+var covered: Callable = func() -> bool: return false
 
 var _rect: Rect2 = Rect2()
 var _octant: int = -1
@@ -78,7 +81,7 @@ func tick() -> void:
 		_rect = rect
 		_octant = octant
 		queue_redraw()
-	if _untold and octant >= 0:
+	if _untold and octant >= 0 and not covered.call():
 		_untold = false
 		_told_ms = Time.get_ticks_msec()
 		HudPop.play(self, HudPop.NOD, Vector2(DIRECTIONS[octant]), NUDGE_STEP_S)

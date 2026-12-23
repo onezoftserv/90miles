@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: What changes on the screen says so
-A piece of the HUD or of the run menu that changes SHALL say so with one small motion or one held colour, and then be still. A motion SHALL move the drawing only, in whole pixels: the piece's rect, its size, its words, how long they show and the press it takes are the final ones from the first frame, and a piece that leaves is gone for the game at once while a copy of its picture thins out within 0.15 s. Words SHALL move at most 4 px and be at rest within 0.15 s; the interact prompt, which goes from one place to another, is at rest within 0.15 s too. One change SHALL have one motion, a value shown for the first time is no change, and no motion repeats for something that did not change: with nothing happening, nothing on the HUD moves but what a rule names (a critical meter, a cure a player needs, the chevrons of a called danger). Motions go on while a solo run is paused, so its menu moves too. With "Reducir destellos" on, blows do not shake and no colour blinks; slides, pops and held colours stay. Drawing only, on this peer only.
+A piece of the HUD or of the run menu that changes SHALL say so with one small motion or one held colour, and then be still. A motion SHALL move the drawing only, in whole pixels: the piece's rect, its size, its words, how long they show and the press it takes are the final ones from the first frame, and a piece that leaves is gone for the game at once while a copy of its picture thins out within 0.15 s. Words SHALL move at most 4 px and be at rest within 0.15 s; what goes from one place to another (the interact prompt, a speech bubble, a card or a line that makes room) goes the whole way, and is at rest within 0.15 s too. One change SHALL have one motion, a value shown for the first time is no change, and no motion repeats for something that did not change: with nothing happening, nothing on the HUD moves but what a rule names (a critical meter, a cure a player needs, the chevrons of a called danger). Motions go on while a solo run is paused, so its menu moves too. With "Reducir destellos" on, blows do not shake and no colour blinks; slides, pops and held colours stay. Drawing only, on this peer only.
 
 #### Scenario: Solo, at rest
 - **GIVEN** a solo run, offline, with exactly 1 player who stands still for 2 s after the last change
@@ -27,7 +27,7 @@ The libreta's card and a sign's note SHALL slide in 4 px from under the top rows
 - **THEN** the note is closed on that frame, the player can walk on, and its paper thins out behind
 
 ### Requirement: The raft's bar takes a blow
-When the vessel on the raft chip loses 3 points or more at once, the chip's bar SHALL show the lost part in the alert red (in cream over a red bar), hold it 0.4 s and drain it over 0.5 s, as the health bar does, and the chip SHALL shake 1 px for 0.2 s. A slower loss only trails. A repair of 3 points or more SHALL show its gained part in green for a moment, and the pip of a piece just fitted SHALL drop into its place in the sun yellow. The words and the filled part SHALL be the true value from the first frame. Another vessel, another maximum, or a chip that was hidden is no blow. With "Reducir destellos" on the chip does not shake. Each peer draws it from the state it holds. Solo the same.
+When the vessel on the raft chip loses 3 points or more at once, the chip's bar SHALL show the lost part in the alert red (in cream over a red bar), hold it 0.4 s and drain it over 0.5 s, as the health bar does, and the chip SHALL shake 1 px for 0.2 s. A slower loss only trails. A repair of 3 points or more SHALL show its gained part in green for a moment, and the pip of a piece just fitted SHALL drop into its place in the sun yellow. The words and the filled part SHALL be the true value from the first frame. Another vessel, another maximum, or a chip that was hidden is no blow; the raft on the beach after a landing is another vessel than the one that crossed, so what the landing wore off is none. With "Reducir destellos" on the chip does not shake. Each peer draws it from the state it holds. Solo the same.
 
 #### Scenario: Solo, a rock hits
 - **GIVEN** a solo player, offline, on a raft at 100 of 100
@@ -38,6 +38,11 @@ When the vessel on the raft chip loses 3 points or more at once, the chip's bar 
 - **GIVEN** a solo player, offline, whose raft is hidden behind a screen at 90 and is at 60 when the screen goes
 - **WHEN** the chip shows again
 - **THEN** it reads 60 with no lost part and no shake
+
+#### Scenario: Solo, the next island
+- **GIVEN** a solo player, offline, whose raft reaches the next island at 52 and is beached at 22
+- **WHEN** the chip goes from the sea's reading to the beach's
+- **THEN** it reads 22 with no lost part and no shake
 
 ### Requirement: The goal and the hour are felt
 A new goal in the objective row SHALL pop in and be sun yellow for 1.5 s; a goal whose count moved SHALL only pop; the same goal back after a paper or a screen covered it SHALL do neither. While the screen fades the row waits, and says it once the screen is clear. A new word for the part of the day SHALL pop, and be orange for 3 s at dusk and at night; at dawn it is sun yellow for 3 s and still, beside the day's number that turns. The weather's window SHALL drop into its place when it comes up, pop when it names something else, stand still while it counts down, and thin out when it goes. The first goal, day and part of the day shown after the HUD is bound are no change, and nor is the same goal, day or part of the day in another language. Solo the same.
@@ -81,7 +86,7 @@ A boss's bar and the hurricane's SHALL grow from their middle to their whole len
 - **THEN** its bar shows the lost part in cream, thins out and is gone within a second, and leaves nothing behind
 
 ### Requirement: An arrow that comes up nudges
-The raft-site arrow SHALL nudge 2 px the way it points, twice within half a second, when it comes up because the site left the view (or was out of it when the run's screen came up), and then stand still. It SHALL not nudge when it comes back from under a window, a screen or a list, nor again within 4 s of the last time. A teammate's pointer SHALL nudge once when that teammate leaves the view. Their rects SHALL not move. Solo, the raft-site arrow does all of this and there are no pointers.
+The raft-site arrow SHALL nudge 2 px the way it points, twice within half a second, when it comes up because the site left the view (or was out of it when the run's screen came up), and then stand still. While the screen fades it waits, and nudges once the screen is clear. It SHALL not nudge when it comes back from under a window, a screen or a list, nor again within 4 s of the last time. A teammate's pointer SHALL nudge once when that teammate leaves the view. Their rects SHALL not move. Solo, the raft-site arrow does all of this and there are no pointers.
 
 #### Scenario: Solo, walking off
 - **GIVEN** a solo player, offline, with the raft site in view

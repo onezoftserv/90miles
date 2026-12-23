@@ -32,6 +32,7 @@ var _pips: Control = Control.new()
 var _bar: Control = Control.new()
 var _known: Array[StringName] = []
 var _shown_key: String = ""
+var _source_id: int = 0
 var _cue: ChipCue = ChipCue.new(_bar, _pips)
 
 
@@ -74,7 +75,10 @@ func _ready() -> void:
 
 ## Shows `next` at `top_left`, `width` wide; null hides the chip.
 func show_readout(next: RaftReadout, source: Node, top_left: Vector2, width: float) -> void:
-	var before: RaftReadout = readout
+	# The raft on the beach and the one at sea are two vessels to the chip: what a landing wore off is no blow.
+	var source_id: int = source.get_instance_id() if source != null else 0
+	var before: RaftReadout = readout if source_id == _source_id else null
+	_source_id = source_id
 	readout = next
 	sea_source = source if next != null else null
 	visible = next != null

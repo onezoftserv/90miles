@@ -52,6 +52,7 @@ func _ready() -> void:
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.draw.connect(_draw_panel)
+	_panel.visible = false
 	add_child(_panel)
 	var creature := get_parent() as Creature
 	if creature != null:
@@ -62,9 +63,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var was_shown: bool = shown
+	var was_drawn: bool = _panel.visible
 	var was_raging: bool = _raging()
 	step()
-	_answer(delta, was_shown, was_raging)
+	_answer(delta, was_shown, was_drawn, was_raging)
 
 
 func _raging() -> bool:
@@ -72,12 +74,14 @@ func _raging() -> bool:
 
 
 # la-pantalla-responde: what the panel draws follows what it reads in its own time.
-func _answer(delta: float, was_shown: bool, was_raging: bool) -> void:
+func _answer(delta: float, was_shown: bool, was_drawn: bool, was_raging: bool) -> void:
 	_panel.visible = _cue.step(delta, shown, share, line)
 	_panel.self_modulate.a = _cue.alpha()
 	_panel.queue_redraw()
 	if shown and not was_shown:
-		arrived.emit()
+		# One that comes back before its bar had gone has not come up again.
+		if not was_drawn:
+			arrived.emit()
 	elif shown and _raging() and not was_raging:
 		HudPop.jolt(_panel, RAGE_S)
 		raged.emit()

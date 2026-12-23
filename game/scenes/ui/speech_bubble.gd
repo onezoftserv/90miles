@@ -41,9 +41,10 @@ const UNDER_PX: float = 14.0
 ## que-se-lea: the side it hangs on is settled after this long; the HUD's pieces take a frame or two to
 ## find their own places.
 const SETTLE_S: float = 0.25
-## la-pantalla-responde: a plate that has to move (the prompt came or went under it) walks this many
-## pixels each sixtieth of a second, on its drawing only.
+## la-pantalla-responde: a plate that has to move (the prompt came or went under it) walks at this speed,
+## on its drawing only, and faster when the way is long, to be there in WALK_S.
 const WALK_PX_PER_S: float = 240.0
+const WALK_S: float = 0.1
 const LOOK_NAME: StringName = &"BodyLook"
 const TAG_NAME: StringName = &"NameTag"
 
@@ -64,6 +65,7 @@ var _under: bool = false
 # la-pantalla-responde: where the plate was on the last frame, and how far behind its place it is drawn.
 var _was_at: Vector2 = Vector2.INF
 var _behind: Vector2 = Vector2.ZERO
+var _walk_px_per_s: float = WALK_PX_PER_S
 var _waits: bool = false
 
 @onready var label: Label = $Label
@@ -91,12 +93,17 @@ func _ready() -> void:
 	label.size = Vector2(width, _height_for(width))
 	# Its last row stays where a short line's is: a long one grows upwards, off its speaker.
 	label.position = Vector2(-roundf(width / 2.0), -label.size.y)
-	if voice != null:
-		voice_player.stream = voice
-		voice_player.play()
 	refresh()
 	_waits = ScreenFade.opens_over(self)
+	_come_up()
+
+
+# It is seen and heard at once, or both wait (`_waits`).
+func _come_up() -> void:
 	visible = not _waits
+	if visible and voice != null:
+		voice_player.stream = voice
+		voice_player.play()
 
 
 # la-mar-dibujada: as tall as its rows at `width` and no taller. The label itself only counts them a frame
@@ -114,7 +121,7 @@ func _process(delta: float) -> void:
 	# de-una-pantalla-a-otra: a line said while the run's first picture is still coming in waits for it.
 	if _waits:
 		_waits = ScreenFade.opens_over(self)
-		visible = not _waits
+		_come_up()
 		return
 	_age_s += delta
 	refresh()
@@ -130,7 +137,11 @@ func _process(delta: float) -> void:
 func _walk(delta: float) -> void:
 	var at: Vector2 = position + label.position
 	if _was_at != Vector2.INF and _age_s > POP_S:
-		_behind = (_behind + _was_at - at).move_toward(Vector2.ZERO, WALK_PX_PER_S * delta)
+		var before: Vector2 = _behind
+		_behind += _was_at - at
+		if before == Vector2.ZERO or _behind.length() > before.length():
+			_walk_px_per_s = maxf(WALK_PX_PER_S, _behind.length() / WALK_S)
+		_behind = _behind.move_toward(Vector2.ZERO, _walk_px_per_s * delta)
 	_was_at = at
 	label.offset_transform_enabled = _behind.round() != Vector2.ZERO
 	label.offset_transform_position = _behind.round()
@@ -152,6 +163,7 @@ func _draw() -> void:
 	# el-globo: a tail under the plate's middle points at the speaker (DST's speech sits over the
 	# head; the tail says whose line it is when two players stand close). que-se-lea: it stays over the
 	# speaker when the plate has moved aside.
+	draw_set_transform(Vector2(0.0, roundf(_behind.y)))
 	var edge: float = plate.position.y if _under else plate.end.y - 1.0
 	var down: float = -1.0 if _under else 1.0
 	for row: int in TAIL_ROWS:
