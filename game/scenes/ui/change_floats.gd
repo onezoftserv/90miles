@@ -61,10 +61,12 @@ func _process(delta: float) -> void:
 func bind(run_session: CoopSession) -> void:
 	if is_instance_valid(session) and session.item_handed.is_connected(_on_item_handed):
 		session.item_handed.disconnect(_on_item_handed)
+		session.item_sipped.disconnect(_on_item_sipped)
 		session.item_tossed.disconnect(_on_item_tossed)
 	session = run_session
 	if is_instance_valid(session):
 		session.item_handed.connect(_on_item_handed)
+		session.item_sipped.connect(_on_item_sipped)
 		session.item_tossed.connect(_on_item_tossed)
 	for followed: _Followed in _bodies.values():
 		followed.free_floats()
@@ -152,6 +154,17 @@ func _on_item_handed(from_peer: int, to_peer: int, item_id: StringName) -> void:
 		return
 	float_over(session.body(from_peer), _text.line(&"gave_float", locale) % item_name, HudStyle.CREAM)
 	float_over(session.body(to_peer), _text.line(&"give_float", locale) % item_name, HudStyle.CREAM)
+
+
+# la-cama-de-verdad: the friend drank it there and carries nothing: the cup leaves one, and the other says so.
+func _on_item_sipped(from_peer: int, to_peer: int, item_id: StringName) -> void:
+	if not is_instance_valid(session):
+		return
+	var item_name: String = PlantLooks.name_of(item_id, session, locale)
+	if item_name.is_empty():
+		return
+	float_over(session.body(from_peer), _text.line(&"gave_float", locale) % item_name, HudStyle.CREAM)
+	float_over(session.body(to_peer), _text.line(&"sip_float", locale), HudStyle.CREAM)
 
 
 # ahi-te-va: only whoever caught it reads "+1 <item>"; over the thrower stands what they call out.

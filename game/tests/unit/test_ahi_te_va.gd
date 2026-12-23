@@ -174,3 +174,21 @@ func test_the_lines_come_in_both_languages() -> void:
 	assert_eq(tuning.calls_es.size(), tuning.calls_en.size())
 	assert_eq(tuning.missed_es.size(), tuning.missed_en.size())
 	assert_ne(TossTuning.pick(tuning.calls_es, tuning.calls_en, 3, "en"), TossTuning.pick(tuning.calls_es, tuning.calls_en, 3, "es"))
+
+
+# sin-llamada: a cup for a friend with a full bag who cannot catch it stays with whoever offers it.
+func test_a_cup_only_their_mouth_has_room_for_is_not_thrown_at_their_feet() -> void:
+	var session := _session()
+	var yuni := session.body(CoopSession.HOST_ID)
+	var papo := session.body(PAPO)
+	yuni.inventory.add(&"rain_cup", 2)
+	for index: int in papo.inventory.slots.size():
+		papo.inventory.slots[index].item_id = &"knife"
+		papo.inventory.slots[index].count = 1
+	papo.meters.thirst = 20.0
+	papo.rest_state = 1
+	assert_ne(session.toss_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.OK)
+	assert_eq(yuni.inventory.count_id(&"rain_cup"), 2)
+	papo.rest_state = 0
+	assert_eq(session.toss_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.OK, "awake, they drink it as it lands")
+	assert_almost_eq(papo.meters.thirst, 45.0, 0.01)

@@ -42,6 +42,8 @@ const ARROW_STRAIGHT: Texture2D = preload("res://assets/art/ui/arrow_straight.pn
 const ARROW_DIAGONAL: Texture2D = preload("res://assets/art/ui/arrow_diagonal.png")
 ## Said under the open wheel.
 const TAP_HINT: String = "Un toque: señalar"
+## The same with "Un toque en vez de mantener la tecla", whose single press opens the wheel.
+const TAP_HINT_ONE: String = "Dos toques: señalar"
 ## How long one press keeps the phrase a stick pointed at after the stick springs back.
 const KEEP_S: float = 1.5
 ## The selected phrase in the kit's sun yellow, the others in the HUD cream (hud-window-kit design D9).
@@ -50,6 +52,9 @@ const IDLE_COLOR: Color = HudStyle.CREAM
 
 ## Set before the wheel enters the tree (or call rebuild()).
 var phrases: QuickChatPhrases = QuickChatPhrases.new()
+## sin-llamada: whether a quick press would point now. At sea, for the dead and with no friend
+## connected it would not, and the hint is not shown.
+var can_point: Callable = func() -> bool: return true
 ## The slot that would be picked now, or -1.
 var selected: int = -1
 var _labels: Array[Label] = []
@@ -143,7 +148,7 @@ func area() -> Rect2:
 	var whole := Rect2(global_position, Vector2.ZERO).grow(_disc_px())
 	for chip: PanelContainer in _chips:
 		whole = whole.merge(chip.get_global_rect())
-	return whole.merge(_hint.get_global_rect()) if _hint != null else whole
+	return whole.merge(_hint.get_global_rect()) if _hint != null and _hint.visible else whole
 
 
 ## The phrase whose window holds `point` (HUD pixels), or -1.
@@ -189,6 +194,8 @@ func slot_label(slot: int) -> Label:
 func open() -> void:
 	selected = -1
 	visible = true
+	_hint.visible = can_point.call()
+	(_hint.get_child(0) as Label).text = TAP_HINT_ONE if twice() else TAP_HINT
 	lay_out()
 	_highlight()
 
@@ -211,6 +218,11 @@ func aim_stick(stick: Vector2, delta: float) -> void:
 	aim(stick)
 
 
+## Whether pointing takes two presses: one alone opens the wheel.
+static func twice() -> bool:
+	return PlayerInput.one_press and not TouchNames.glass()
+
+
 ## Closes the wheel and returns the picked slot (-1 for none), emitting phrase_picked.
 func release() -> int:
 	var picked: int = selected
@@ -229,7 +241,7 @@ func _process(delta: float) -> void:
 	var off: bool = typing or _menu_open()
 	# sin-apretar: one press opens the wheel and the next picks what it points at.
 	# con-los-dedos: a finger that slides to a phrase picks it by leaving the glass.
-	var one: bool = PlayerInput.one_press and not TouchNames.glass()
+	var one: bool = twice()
 	var held: bool = _press.read(one, Input.is_action_pressed(ACTION), not off) and not off
 	if off:
 		# The menu came over the wheel: nothing was picked.

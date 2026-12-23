@@ -27,6 +27,9 @@ extends Node
 ##                                client's runs on between the host's words and its night comes and goes)
 ##   creatures                    frees every creature
 ##   island <id>                  takes the party there at once, as its next stop
+##   mate <id> [thirst] [hunger]  that companion joins, a step from the host's player (with an empty flask,
+##                                when told how thirsty and hungry)
+##   mates                        prints how each companion is
 ## On either side:
 ##   raft                         a whole raft on the beach (ask both sides: it is not sent)
 ##   tell <n> <words>             player n says the words, in this window only
@@ -233,6 +236,20 @@ func _run(words: PackedStringArray) -> bool:
 			for node: Node in shell.find_children("*", "", true, false):
 				if node is WorldItem and (words.size() < 2 or String((node as WorldItem).item_id).contains(words[1])):
 					print("THING %s x%d at %s" % [(node as WorldItem).item_id, (node as WorldItem).count, Vector2i(((node as Node2D).position / 16.0).floor())])
+			return true
+		"mate":
+			var beside: Vector2 = session.body(CoopSession.HOST_ID).global_position + Vector2(24.0, 0.0)
+			CompanionKeeper.of(session)._join(StringName(words[1]), beside)
+			var mate: CompanionKeeper.Member = CompanionKeeper.of(session).members.get(StringName(words[1]))
+			if mate == null or words.size() < 4:
+				return mate != null
+			mate.state.thirst = words[2].to_float()
+			mate.state.hunger = words[3].to_float()
+			mate.flask = 0.0
+		"mates":
+			for member: CompanionKeeper.Member in CompanionKeeper.of(session).members.values():
+				var state: CompanionState = member.state
+				print("MATE %s where %d health %.0f thirst %.0f hunger %.0f flask %.1f alive %s has %s" % [state.npc_id, member.where, state.health, state.thirst, state.hunger, member.flask, state.alive, ", ".join(state.statuses)])
 			return true
 		"tell":
 			if who == null:
