@@ -26,6 +26,8 @@ func _go_down() -> void:
 
 
 func test_poison_takes_20_health_over_30_s() -> void:
+	# bien-comio-y-dormio: hungry, so nothing mends and the poison alone moves the health.
+	meters.hunger = 40.0
 	meters.add_over_time(M.HEALTH, -20.0, 30.0)
 	_run(15.0)
 	assert_almost_eq(meters.health, 90.0, 0.01)

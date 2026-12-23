@@ -16,6 +16,12 @@ const PATH: String = "res://resources/rest_tuning.tres"
 ## Thirst lost per second of siesta, on top of the ordinary drain.
 @export var siesta_thirst_per_s: float
 
+@export_group("Healing")
+## bien-comio-y-dormio: health back per second of a siesta or a night's sleep, and the hunger at or
+## under which a resting body heals nothing. What it costs is SurvivalTuning.heal_hunger_per_point.
+@export var heal_health_per_s: float
+@export var heal_hunger_min: float
+
 @export_group("Night")
 ## Lying down at night needs a lit fire within this many tiles, or a roof (a hut cell).
 @export var sleep_fire_radius_tiles: float
