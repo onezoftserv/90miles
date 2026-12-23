@@ -454,7 +454,8 @@ func use_reason(plan: UsePlan, slot: int) -> ItemUser.Reason:
 
 
 ## The refusal line for `reason` about slot `slot`'s use `use_index`: a missing tool is named by
-## its phrase ("Te falta con qué abrir el coco."), any other failed condition reads "not now".
+## its phrase ("Te falta con qué abrir el coco."), a thing missing from the bag by its name and a weather by its
+## own line (que-le-falta); only what has no line of its own reads "not now".
 ## A use that would do nothing names why (wasted_line).
 func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: PlayerBody = null) -> String:
 	var locale := _locale()

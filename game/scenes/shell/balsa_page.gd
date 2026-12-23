@@ -168,6 +168,9 @@ func press(ware: RaftWare) -> bool:
 	if done:
 		AudioManager.play_sfx(BUY_SOUND if bought or RaftShop.is_on(_perfil, ware.id) else SHUT_SOUND)
 		changed.emit()
+	else:
+		# cada-cosa-a-su-hora: a name that cannot be paid for says no, as a boost beside it does.
+		RecuerdosScreen.refuse()
 	return done
 
 

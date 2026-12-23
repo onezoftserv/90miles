@@ -2,7 +2,7 @@ class_name Objective
 extends RefCounted
 ## hud-clarity, ui-shell "Objective row" and the requirements after it: the local player's current
 ## goal as one line. It reads only state every peer holds: the level's raft site or built raft by
-## name (never another build site, nothing secret), the synced deposits and progress, the local
+## name and the carriers somebody has begun to tend (never another build site, nothing secret), the synced deposits and progress, the local
 ## body's synced inventory, whether the local player has left on a crossing, the climate and the
 ## patrol boats. Steps, in the order they are decided:
 ##   FALLEN     en-el-suelo: the local player lies on the ground: what gets them up, and the seconds left. With
@@ -23,6 +23,11 @@ extends RefCounted
 ##              with a warning is let go where the island has nothing to mend it with (`mend_first`).
 ##   WAIT_DARK  the raft is built and a patrol boat would see the launch: "Espera la noche pa' zarpar".
 ##   LAUNCH     the raft is built: the island's launch line, else "Zarpa pa'l norte".
+##   WAY_FIX    la-otra-salida: no raft begun, and another way off already worked on (the stranded launch
+##              bailed out, La Vieja cut loose): what it still takes, "La lancha: 1/4 clavos", or with that
+##              in hand "Lleva to' pa' la lancha". Its cell leads the arrow.
+##              A friend with all of it: "Otros traen lo que falta".
+##   WAY_LEAVE  no raft that can leave, and such a way ready: "Vete en la lancha".
 ##   GATHER     the first input, in recipe order, the site and the bag still lack: "Arma la balsa: 0/6 madera".
 ##              On a staged site, only what the stage being worked still needs (primera-hora), the
 ##              same items the site's prompt names: "Arma la balsa: 0/2 cámaras" before any wood.
@@ -36,10 +41,11 @@ extends RefCounted
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, RAISE }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, RAISE, WAY_FIX, WAY_LEAVE }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
+const ROUTES_NAME: NodePath = ^"Routes"
 ## What a mend is tied with, the recipe that braids one, and the mechanic's mend, which takes neither.
 const ROPE: StringName = &"rope"
 const BRAID: StringName = &"rope_braid"
@@ -56,7 +62,8 @@ class Goal:
 	var line: String = ""
 	## cada-cual-lo-suyo: GATHER's thing by its short name ("sogas"), else "".
 	var thing: String = ""
-	## no-ha-pasado: STORM_ROOF's nearest cell under cover, NO_CELL when there is none or no need of one.
+	## Where the arrow leads instead of the raft: no-ha-pasado's nearest cell under cover for STORM_ROOF,
+	## la-otra-salida's other way off. NO_CELL when there is none or no need of one.
 	var cell: Vector2i = TerrainQuery.NO_CELL
 	## la-cama-de-verdad: RAISE's friend, and whether what stands them up is already in the bag.
 	var friend: PlayerBody = null
@@ -141,7 +148,8 @@ static func _help_first(session: CoopSession, help: Goal, hurricane: HurricaneKe
 
 
 ## The goal of `peer`'s player in `session`, on the island `layout` (null: no launch line), in `locale`.
-static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text: HudText, locale: String) -> Goal:
+## Without `other_ways` only the raft counts (the libreta's raft line).
+static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text: HudText, locale: String, other_ways: bool = true) -> Goal:
 	if session == null or not is_instance_valid(session):
 		return Goal.new()
 	var down: Goal = fallen(session, peer, text, locale)
@@ -152,30 +160,43 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite
 	var raft := session.get_node_or_null(RAFT_NAME) as Raft
 	var hurricane: HurricaneKeeper = HurricaneKeeper.of(session)
-	var help: Goal = raise(session, peer, text, locale)
+	var help: Goal = raise(session, peer, text, locale) if other_ways else null
 	if hurricane != null and hurricane.sea_closed() and not _help_first(session, help, hurricane):
 		var storm: Goal = _in_storm(session, peer, hurricane, raft, text, locale)
 		if storm != null:
 			return storm
 	if help != null:
 		return help
+	var closed: bool = hurricane != null and hurricane.sea_closed()
+	var way: RouteSighting = other_way(session, site) if other_ways else null
+	# A raft too worn to be let go is no way off yet; a boat that is ready is.
+	if raft != null and way != null and way.ready_to_ride() and raft.max_integrity > 0.0 and IslandRoutes.too_loose(raft.integrity):
+		return _by_way(way, session, peer, closed, text, locale)
 	if raft != null and mend_first(session, peer, raft, layout):
 		return Goal.new(Step.MEND, text.objective_line(&"mend", locale) % [ceili(raft.integrity), roundi(raft.max_integrity)])
 	if raft != null or (site != null and site.built):
-		if hurricane != null and hurricane.sea_closed():
+		if closed:
 			return Goal.new(Step.STORM_WAIT, text.objective_line(&"storm_wait", locale))
 		return launch(session, layout, text, locale)
+	if way != null:
+		return _by_way(way, session, peer, closed, text, locale)
 	if site == null or site.recipe == null:
 		return Goal.new()
 	var body := session.body(peer)
 	var goal: Goal = for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer), seat_of(session, peer))
 	if goal.step == Step.AWAITED:
-		# de-a-dos: with one friend it is that friend who has the rest. Whoever looks on is no hand themself.
-		var others: Array[int] = hands(session)
-		others.erase(peer)
-		if others.size() == 1:
-			goal.line = text.objective_line(&"awaited_one", locale) % session.player_name(others[0])
+		goal.line = _awaited(session, peer, text, locale)
 	return goal
+
+
+# The others have the rest; de-a-dos: with one friend it is that friend, by name. Whoever looks on is no hand
+# themself.
+static func _awaited(session: CoopSession, peer: int, text: HudText, locale: String) -> String:
+	var others: Array[int] = hands(session)
+	others.erase(peer)
+	if others.size() == 1:
+		return text.objective_line(&"awaited_one", locale) % session.player_name(others[0])
+	return text.objective_line(&"awaited", locale)
 
 
 ## sin-soga-pero-zarpa: whether mending `raft` comes before anything else for `peer`'s player. One too worn to
@@ -210,6 +231,79 @@ static func _holds_a_mend(bag: Inventory) -> bool:
 static func _covers(bag: Inventory, id: StringName) -> bool:
 	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
 	return recipe != null and recipe.inputs.keys().all(func(item: StringName) -> bool: return bag.count_id(item) >= recipe.inputs[item])
+
+
+## la-otra-salida: the way off that takes the raft's place in the goal while the raft is not built, or null: a
+## carrier someone has begun to free, feed or mend and that takes everybody alive on the island. One ready to
+## leave comes before one half done, and one half done counts only while nothing is laid on `site` and the party
+## does not carry its whole first stage.
+static func other_way(session: CoopSession, site: BuildSite) -> RouteSighting:
+	var routes := session.get_node_or_null(ROUTES_NAME) as IslandRoutes
+	if routes == null:
+		return null
+	var half: RouteSighting = null
+	for way: RouteSighting in routes.sightings.values():
+		if not is_instance_valid(way) or way.route == null or not way.route.needs_care() or way.spurned or way.gone or not (way.freed or way.fed > 0):
+			continue
+		if way.route.capacity_mode == RouteData.CapacityMode.FIXED and _ashore(session) > way.route.capacity:
+			continue
+		if way.ready_to_ride():
+			return way
+		if half == null:
+			half = way
+	return null if half != null and _raft_begun(session, site) else half
+
+
+# Whether the party is on the raft already: something laid on `site`, or its stage whole in the bags ashore.
+static func _raft_begun(session: CoopSession, site: BuildSite) -> bool:
+	return site != null and (site.progress() > 0.0 or not site.deposited.is_empty() or not site.tags_deposited.is_empty() or _stage_in_hand(session, site))
+
+
+# Whether the bags ashore hold together all that the stage under way of `site` still takes.
+static func _stage_in_hand(session: CoopSession, site: BuildSite) -> bool:
+	if site.recipe == null:
+		return false
+	var bags: Array[Inventory] = mates_bags(session, 0)
+	var missing: Dictionary[StringName, int] = site.stage_missing_items()
+	return not missing.is_empty() and missing.keys().all(func(id: StringName) -> bool: return _in_bags(bags, id) >= missing[id])
+
+
+# How many are alive on the island, whoever is on the ground or held by the guard included: each needs a seat.
+static func _ashore(session: CoopSession) -> int:
+	return session.peer_ids().filter(func(peer: int) -> bool: return CoopSession.is_alive(session.body(peer)) and not session.is_dropped(peer) and not session.off_island(peer)).size()
+
+
+# The goal at `way`: leave in it (once the hurricane has passed, once the patrol cannot see it), go back to
+# it with what it takes next, or find that. Its cell leads the arrow.
+static func _by_way(way: RouteSighting, session: CoopSession, peer: int, sea_closed: bool, text: HudText, locale: String) -> Goal:
+	var name: String = text.prompt_label(StringName("route_%s" % way.route.id), locale)
+	var goal := Goal.new(Step.WAY_LEAVE, text.objective_line(&"way_leave", locale) % name)
+	if way.ready_to_ride():
+		if sea_closed:
+			goal = Goal.new(Step.STORM_WAIT, text.objective_line(&"storm_wait", locale))
+		elif way.route.seen_at_launch and LaunchSight.waits_for_dark(session, way.global_position):
+			goal = Goal.new(Step.WAIT_DARK, text.objective_line(&"wait_dark", locale))
+	else:
+		var takes: Array[StringName] = way.route.care_items_at(way.fed)
+		var step: Vector2i = way.route.care_step_progress(way.fed)
+		var body := session.body(peer)
+		var mine: int = 0
+		var have: int = step.x
+		for id: StringName in takes:
+			mine += _own(body.inventory if body != null else null, id)
+			have += _in_bags(mates_bags(session, peer), id)
+		have += mine
+		if have >= step.y and mine == 0 and have > step.x:
+			goal = Goal.new(Step.AWAITED, _awaited(session, peer, text, locale))
+		elif have >= step.y or takes.is_empty():
+			goal = Goal.new(Step.WAY_FIX, (text.objective_line(&"way_back", locale) % name).replace("pa' el ", "pa'l "))
+		else:
+			var things := PackedStringArray()
+			for id: StringName in takes:
+				things.append(_noun(id, locale).to_lower())
+			goal = Goal.new(Step.WAY_FIX, text.objective_line(&"way_fix", locale) % [name.left(1).to_upper() + name.substr(1), have, step.y, (" or " if locale.begins_with("en") else " o ").join(things)])
+	goal.cell = CreatureNav.cell_of(session.to_local(way.global_position))
+	return goal
 
 
 # What the hurricane asks of `peer`'s player now, or null while there is still time for the usual goals
@@ -395,6 +489,37 @@ static func launch_waits(session: CoopSession) -> bool:
 ## the row reads WAIT_DARK then, and the RestKeeper lets the party wait lying down.
 static func raft_waits(session: CoopSession) -> bool:
 	return raft_built(session) and launch_waits(session)
+
+
+## la-otra-salida: whether what the party would leave on now must wait for the dark: the raft, or another way off
+## that is ready with no raft that can leave. The row reads WAIT_DARK then, and the RestKeeper lets the party wait.
+static func leaving_waits(session: CoopSession) -> bool:
+	var way: RouteSighting = ready_way(session)
+	if way != null:
+		return way.route.seen_at_launch and LaunchSight.waits_for_dark(session, way.global_position)
+	return raft_waits(session)
+
+
+## Whether there is something to leave on: the raft, or another way off that is ready.
+static func can_leave(session: CoopSession) -> bool:
+	return raft_built(session) or ready_way(session) != null
+
+
+## Where the party leaves from: the way off that is ready, else the raft (`launch_point`).
+static func leave_point(session: CoopSession) -> Vector2:
+	var way: RouteSighting = ready_way(session)
+	return way.global_position if way != null else launch_point(session)
+
+
+## The way off that is ready to leave on while no raft can, or null.
+static func ready_way(session: CoopSession) -> RouteSighting:
+	if session == null or not is_instance_valid(session):
+		return null
+	var raft := session.get_node_or_null(RAFT_NAME) as Raft
+	if raft_built(session) and (raft == null or raft.max_integrity <= 0.0 or not IslandRoutes.too_loose(raft.integrity)):
+		return null
+	var way: RouteSighting = other_way(session, session.get_node_or_null(RAFT_SITE_NAME) as BuildSite)
+	return way if way != null and way.ready_to_ride() else null
 
 
 ## Whether the raft of `session`'s island is built.

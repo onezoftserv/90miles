@@ -15,6 +15,8 @@ extends Node
 ## - lo-callado: what did not fit in somebody's bag as it lands at their feet, a flare that burns out, a lamp that runs
 ##   dry on the ground or in this player's own hand, and the no to a player who asks to lie down.
 ## - recien-llegao: the heavy find beside a raft that sails, lifted aboard (HeavyLoads.went_aboard).
+## - con-el-oido-puesto: what this player hands an animal, as it eats it; and a weapon that breaks does so as its blow is
+##   seen to land (SwingArc), not at the press.
 ## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
 ## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
@@ -43,13 +45,17 @@ class Held extends RefCounted:
 
 
 # What the prompt offered, as last seen with the button up: on what, its prompt, how long it asks for, the row of a bag
-# with no room (BagRoom.row_key), and where.
+# with no room (BagRoom.row_key), and where. con-el-oido-puesto: and for an animal that takes what is in the hand, which
+# it is, what it takes and how much of that the bag held.
 class Offer extends RefCounted:
 	var target: Interactable = null
 	var prompt_id: StringName = &""
 	var hold_s: float = 0.0
 	var room_key: StringName = &""
 	var at: Vector2 = Vector2.ZERO
+	var eater: Creature = null
+	var food_id: StringName = &""
+	var food_count: int = 0
 
 
 # By peer: the hold under way, the way they last moved (MovementStep.Move) and rested (RestKeeper.State).
@@ -74,6 +80,11 @@ var _pressed: bool = false
 var _offer: Offer = null
 # The press under way did its work at a tap.
 var _tapped: bool = false
+# con-el-oido-puesto: what was handed to an animal and may still be refused (null: nothing), and until when; and the
+# seconds until a broken weapon is heard (below 0: none is).
+var _handed: Offer = null
+var _handed_until_s: float = -INF
+var _break_in_s: float = -1.0
 # Each heavy find's carriers and place, and how far it has been dragged since its last scrape.
 var _loads: Dictionary[int, Dictionary] = {}
 var _cuts: int = -1
@@ -160,7 +171,9 @@ func step(delta: float) -> void:
 				marks.erase(peer)
 	_seen.keep_only(here.keys())
 	_follow_rest()
+	_step_break(EarClock.s(delta))
 	_step_bag()
+	_step_fed()
 	_step_lamps()
 	_step_falls()
 	_step_loads()
@@ -379,6 +392,8 @@ func _follow_body() -> void:
 	_body = body
 	_slots.clear()
 	_fish = -1
+	_handed = null
+	_break_in_s = -1.0
 	if is_instance_valid(_body):
 		_body.fished.connect(_on_fished)
 		_body.fed_site.connect(_on_fed_site)
@@ -402,12 +417,55 @@ func _step_bag() -> void:
 	if _slots.size() == now.size() and _slots != now and _now_s - _left_hand_s > 1.0:
 		for i: int in now.size():
 			if _worn_out(bag, _slots[i], now):
-				out.play(tuning.broke_id)
+				_break_in_s = _blow_in_s()
+				if _break_in_s <= 0.0:
+					_crack()
 				break
 			if _burnt_out(bag, _slots[i], now):
 				out.play(tuning.light_out_id)
 				break
 	_slots = now
+
+
+# con-el-oido-puesto: how long the blow this player is striking still takes to land, as it is drawn: what breaks in the
+# hand breaks on what it struck. 0 with none: a tool worn out at work, or a guest told of it after the stroke.
+func _blow_in_s() -> float:
+	var left_s: float = 0.0
+	for node: Node in _body.get_children():
+		var arc := node as SwingArc
+		if arc != null and not arc.is_queued_for_deletion():
+			left_s = maxf(left_s, arc.blow_in_s())
+	return left_s
+
+
+func _step_break(delta: float) -> void:
+	if _break_in_s < 0.0:
+		return
+	_break_in_s -= delta
+	if _break_in_s <= 0.0:
+		_crack()
+
+
+func _crack() -> void:
+	_break_in_s = -1.0
+	out.play(tuning.broke_id)
+
+
+# con-el-oido-puesto: an animal eats what it was handed once that has left the bag, on the host at once and for a guest
+# when the host's word comes. One that would not have it (the old crocodile just driven off) says nothing, nor does it
+# when the player then does something else with the food: eats it, sets it down, gives it to a friend.
+func _step_fed() -> void:
+	if _handed == null:
+		return
+	if _now_s > _handed_until_s or not is_instance_valid(_handed.eater) or not is_instance_valid(_body) or _body.inventory == null:
+		_handed = null
+	elif _body.inventory.count_id(_handed.food_id) < _handed.food_count:
+		var data: CreatureData = _handed.eater.data
+		out.place(data.fed_sound_id, _handed.eater.global_position, 0.0, 0.0, data.fed_pitch)
+		_handed = null
+	elif local_peer == CoopSession.HOST_ID:
+		# Here the press has been answered by now: what leaves the bag later goes somewhere else.
+		_handed = null
 
 
 # Whether a tool can go from this player's bag now without wearing out: at a window (the raft's locker, a trade), in
@@ -450,6 +508,7 @@ func _on_fished(line_key: StringName) -> void:
 
 
 func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
+	_handed = null
 	if not is_instance_valid(_body) or slot < 0 or slot >= _slots.size():
 		return
 	# The host may have spent it already: what was in the slot is what was used.
@@ -464,6 +523,7 @@ func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
 
 func _on_set_down(_slot: int) -> void:
 	_left_hand_s = _now_s
+	_handed = null
 	# bota-algo: at sea it falls in the water, which SeaSigns plays for everybody.
 	if not strip.at_sea():
 		out.play(tuning.set_down_id)
@@ -478,6 +538,7 @@ func _on_fed_site(units: Dictionary[StringName, int]) -> void:
 
 func _on_give_sent(_slot: int, _target_peer: int) -> void:
 	_left_hand_s = _now_s
+	_handed = null
 
 
 # Every peer: one player handed something to another.
@@ -504,6 +565,9 @@ func _step_press() -> void:
 		return
 	if not fresh or _offer == null or not is_instance_valid(prompt):
 		return
+	if _offer.eater != null:
+		_handed = _offer
+		_handed_until_s = _now_s + tuning.fed_within_s
 	# It may be gone with the press, but it is not another thing.
 	if is_instance_valid(prompt.target) and prompt.target != _offer.target:
 		return
@@ -530,6 +594,11 @@ func _offer_now() -> Offer:
 	offer.hold_s = offer.target.hold_time_for(_body)
 	offer.room_key = BagRoom.row_key(offer.target, _body)
 	offer.at = offer.target.global_position
+	var food: ItemData = ToolVerbs.held_item(_body) if tuning.fed_prompts.has(offer.prompt_id) else null
+	if food != null:
+		offer.eater = offer.target.get_parent() as Creature
+		offer.food_id = food.id
+		offer.food_count = _body.inventory.count_id(food.id)
 	return offer
 
 

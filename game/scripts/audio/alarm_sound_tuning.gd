@@ -22,6 +22,8 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 ## al-lado: a friend's signal is lost, silent first or gone at once, and is back; for a guest, the host's too.
 @export var signal_gone_id: StringName = &"signal_gone"
 @export var signal_back_id: StringName = &"signal_back"
+## con-el-oido-puesto: a guest's own line must have been good this long before it is back.
+@export var signal_good_s: float = 0.8
 
 @export_group("The meters")
 ## Falling to `low_at` plays it once, and it can play again once the meter has been over `rearm_above`.
@@ -60,8 +62,17 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 ## lo-callado: the party knows what a plant is now: something learnt, like a recipe.
 @export var plant_id: StringName = &"recipe_new"
 @export var animal_id: StringName = &"album_new"
+## con-el-oido-puesto: this long after the player's own word on it, which is heard first (AlbumKeeper.first_seen).
+@export var animal_after_s: float = 1.5
 @export var way_id: StringName = &"way_found"
 @export var page_id: StringName = &"fresh_page"
+## con-el-oido-puesto: the note on an animal being watched (ApuntesKeeper) gets on: the first stroke of the pencil so many
+## seconds in, then one every so many, and none in its last seconds, where the page comes.
+@export var note_id: StringName = &"pencil_line"
+@export_range(-24.0, 0.0, 0.5) var note_db: float = -8.0
+@export var note_after_s: float = 1.5
+@export var note_every_s: float = 3.0
+@export var note_end_s: float = 1.0
 @export var favour_id: StringName = &"favour_done"
 @export var joined_id: StringName = &"party_join"
 @export var lost_id: StringName = &"party_gone"
@@ -106,7 +117,9 @@ func problems() -> PackedStringArray:
 		if not FeatLines.standard().has_feat(key):
 			found.append("%s is no feat" % key)
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	for id: StringName in [signal_gone_id, signal_back_id]:
+	if signal_good_s <= 0.0 or animal_after_s < 0.0 or note_after_s <= 0.0 or note_every_s <= 0.0 or note_end_s < 0.0:
+		found.append("a line that holds, a new animal and a note need times that run forward")
+	for id: StringName in [signal_gone_id, signal_back_id, animal_id, note_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
 	return found
