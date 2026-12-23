@@ -691,13 +691,18 @@ func _compare(label: String) -> void:
 ## Host: while the views are taken no creature acts. A bite between the host's view and a client's is
 ## a race of the two views, not a replication fault: a night landing on the island 4 reef among land
 ## crabs (5 a bite, every second) bit a player standing still through both takes. A creature's last
-## move has the views' wait to reach the clients; released, each goes on as it was.
+## move has the views' wait to reach the clients; released, each goes on as it was. It is sent at the
+## quick pace meanwhile: a patrol's clock runs on by itself on a client and each state brings it back to
+## the host's stopped one, so at a resting creature's pace (sin-brincos) a jet-ski ran 100 px ahead.
 func _hold_creatures(on: bool) -> void:
 	if on:
 		for creature: Creature in _creatures():
 			if not _held_creatures.has(creature):
 				_held_creatures[creature] = creature.process_mode
 				creature.process_mode = Node.PROCESS_MODE_DISABLED
+				var sync := creature.get_node_or_null(String(Creature.SYNC_NAME)) as MultiplayerSynchronizer
+				if sync != null:
+					sync.replication_interval = SyncPace.FAST_S
 		return
 	# Untyped, over a copy of the keys: a creature freed while it was held (one whose lifetime ran
 	# out) is an invalid key, and stepping a typed dictionary onto it is an engine error.
