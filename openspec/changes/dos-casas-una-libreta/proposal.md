@@ -36,4 +36,4 @@ And two computers that have not talked are no rare case. One evening without int
 - On Steam's site, by hand: how much room each player has, one switch left off, and publishing it (`docs/release/steam.md`).
 - No network message, no change to a run.
 - Documents: `docs/v2/steam.md`, `docs/release/faq.es.md` and `faq.en.md`, `docs/release/steam.md`, `docs/PLAYTEST.md`.
-- LINES
+- About 2,700 lines: 1,200 of code, 1,400 of tests, 100 of documents (the trial of design's Context came to 760 of the first and 1,300 of the second without the shell, the box and the windows). Two pull requests: group 1, about 900 of them, and the rest.

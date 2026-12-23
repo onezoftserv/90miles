@@ -67,7 +67,7 @@ Words: a **lobby** is Steam's meeting room, where invitations point to. The **ba
 | 6 | `los-logros`, in every copy, and `logros-en-steam`, their copy there | L and M | Only to see the second work |
 | 7 | `la-cola-en-steam`: the daily's table on Steam (after the ten changes of the daily) | M | To see it work |
 | 8 | Two houses, the list by hand, with real people; a Deck | M | Yes, and people |
-| 9 | `dos-casas-una-libreta`: one profile on two computers | M | Yes, and two computers |
+| 9 | `dos-casas-una-libreta`: one profile on two computers | L | Yes, and two computers |
 
 S, M and L are small, medium and large. 1, 2, 3 and 6 can be built and tested without an account, and so can the code of 7 and 9, with a pretend Steam. So v2 can start before the owner has one.
 
