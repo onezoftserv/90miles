@@ -41,6 +41,10 @@ var local_peer: int = CoopSession.HOST_ID
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## Whether the HUD wants the arrow away (a screen, the crafting list or a sign note).
 var held: bool = false
+## no-ha-pasado: the goal is a roof against the hurricane: the arrow points at `shelter` (session pixels made
+## global), and at nothing when that is not finite: a pit to dig, or a player already under cover.
+var sheltering: bool = false
+var shelter: Vector2 = Vector2.INF
 ## The rects the arrow never covers (RunHud.panel_rects): where its place would touch one, as under
 ## the libreta's card while a page is on show, it stays away until the rect goes.
 var avoid: Callable = func() -> Array[Rect2]: return []
@@ -50,8 +54,9 @@ var covered: Callable = func() -> bool: return false
 
 var _rect: Rect2 = Rect2()
 var _octant: int = -1
-# la-pantalla-responde: the site was off screen last frame, the arrow has still to say so, and when it did.
+# la-pantalla-responde: what the arrow leads to was off screen last frame, the arrow has still to say so, and when it did.
 var _away: bool = false
+var _was_sheltering: bool = false
 var _untold: bool = false
 var _told_ms: int = -QUIET_MS
 
@@ -66,9 +71,12 @@ func tick() -> void:
 	var rect := Rect2()
 	var octant: int = -1
 	var target := site()
-	_see_leave(target)
-	if not held and target != null and is_instance_valid(session) and not session.has_left(local_peer):
-		var point: Vector2 = to_hud.call(target.get_global_transform_with_canvas().origin)
+	var leads: bool = is_instance_valid(session) and (shelter.is_finite() if sheltering else target != null)
+	var point := CENTRE
+	if leads:
+		point = to_hud.call(session.get_canvas_transform() * shelter if sheltering else target.get_global_transform_with_canvas().origin)
+	_see_leave(leads and not VIEW.has_point(point))
+	if not held and leads and not session.has_left(local_peer):
 		if not VIEW.has_point(point):
 			rect = place(point)
 			octant = octant_of(point)
@@ -90,13 +98,14 @@ func tick() -> void:
 		arrow_appeared.emit()
 
 
-func _see_leave(target: Node2D) -> void:
-	var away: bool = target != null and not VIEW.has_point(to_hud.call(target.get_global_transform_with_canvas().origin))
-	if away and not _away:
+func _see_leave(away: bool) -> void:
+	# Another thing to point at is news, though both are off the screen.
+	if away and (not _away or sheltering != _was_sheltering):
 		_untold = Time.get_ticks_msec() - _told_ms >= QUIET_MS
 	elif not away:
 		_untold = false
 	_away = away
+	_was_sheltering = sheltering
 
 
 ## The level's raft site, or the raft built on it, or null.

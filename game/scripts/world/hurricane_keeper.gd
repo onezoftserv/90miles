@@ -166,7 +166,8 @@ func _on_weather_changed(weather_id: StringName) -> void:
 			came = true
 			came_in.emit()
 		return
-	if came and not gone:
+	# no-ha-pasado: a client's sky put right by the host's, which still has the storm ahead: not its end.
+	if came and not gone and not is_warned():
 		gone = true
 		if is_host():
 			_session.run_record.set_flag(PASSED_FLAG)

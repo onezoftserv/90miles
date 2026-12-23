@@ -395,6 +395,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	aparecidos.to_hud = world_to_hud
 	aparecidos.arrow_source = site_arrow
 	aparecidos.avoid = top_window_rects
+	aparecidos.said = bubble_rects
 	aparecidos.screen_shown = screen_shown
 	aparecidos.bind(session, local_peer_id)
 	# island-threats: the night raid's warning on the notice row.
@@ -780,12 +781,10 @@ func top_window_rects() -> Array[Rect2]:
 
 
 ## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what the
-## player is saying, whose first row it was drawn over.
+## player is saying, whose first row it was drawn over; no-ha-pasado: and what anybody else is.
 func arrow_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
-	var bubble: Rect2 = local_bubble_rect()
-	if bubble.has_area():
-		rects.append(bubble)
+	rects.append_array(bubble_rects())
 	return rects
 
 
@@ -794,10 +793,8 @@ func pointer_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
 	if site_arrow.shown():
 		rects.append(site_arrow.arrow_rect())
-	# dicho-a-tiempo: nor over what the player is saying.
-	var bubble: Rect2 = local_bubble_rect()
-	if bubble.has_area():
-		rects.append(bubble)
+	# dicho-a-tiempo: nor over what the player is saying, nor anybody else.
+	rects.append_array(bubble_rects())
 	return rects
 
 
@@ -879,8 +876,20 @@ func local_bubble_rect() -> Rect2:
 	if not is_instance_valid(_local_body) or not _local_body.is_inside_tree() or _local_body.left_island:
 		return Rect2()
 	var bubble := _local_body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
-	if bubble == null or bubble.label == null:
-		return Rect2()
+	return _bubble_on_hud(bubble) if bubble != null and bubble.label != null else Rect2()
+
+
+## no-ha-pasado: every speech bubble of this session on show, in HUD pixels, whoever speaks.
+func bubble_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+		var bubble := node as SpeechBubble
+		if bubble != null and bubble.label != null and bubble.is_visible_in_tree() and CoopSession.of(bubble) == session:
+			rects.append(_bubble_on_hud(bubble))
+	return rects
+
+
+func _bubble_on_hud(bubble: SpeechBubble) -> Rect2:
 	var drawn: Rect2 = bubble.screen_rect()
 	var from: Vector2 = world_to_hud(drawn.position)
 	return Rect2(from, world_to_hud(drawn.end) - from)
@@ -1054,9 +1063,18 @@ func _say_fall(key: StringName, seconds: float, locale: String) -> void:
 ## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
 	var goal := Objective.Goal.new()
-	if not screen_shown and not paper_over_rows():
+	if not screen_shown:
 		goal = Objective.from(session, local_peer, objective_layout(), _text, locale)
+	_guide_arrow(goal)
+	if paper_over_rows():
+		goal = Objective.Goal.new()
 	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
+
+
+# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft.
+func _guide_arrow(goal: Objective.Goal) -> void:
+	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step)
+	site_arrow.shelter = session.to_global(IslandLayout.cell_center(goal.cell)) if goal.cell != TerrainQuery.NO_CELL else Vector2.INF
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
