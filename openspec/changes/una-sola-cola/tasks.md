@@ -7,6 +7,7 @@
 
 - [x] `merge_check.py` asks GitHub for the pull request's checks and wants every job of `ci.yml` green; documents alone need the first
 - [x] `test_merge_check.py`: its list of jobs is `ci.yml`'s, and one missing, cancelled, skipped, red or still running stops the merge
+- [x] It wants the step that runs the tests to have passed in each long job, so a green run that saw documents alone never stands for one with code
 - [x] `CLAUDE.md` says so
 
 ## 3. Seen on GitHub

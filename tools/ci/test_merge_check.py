@@ -59,6 +59,17 @@ class TheChecks(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^  \w+:$", workflow, re.MULTILINE)), len(names) - len(shards) + 1, "every job has a name")
         self.assertEqual(names, merge_check.JOBS)
 
+    def test_it_knows_the_step_that_does_the_work_of_each_long_job(self) -> None:
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        jobs = dict(re.findall(r"^  (\w+):\n(.*?)(?=^  \w+:\n|\Z)", workflow.split("\njobs:\n")[1], re.MULTILINE | re.DOTALL))
+        work = {"gut": "tools/ci/gut_run.py --shard", "coop": "tools/net/coop_full_run.sh"}
+        self.assertEqual(set(jobs), {"godot", *work})
+        for (job, command), step in zip(work.items(), merge_check.WORK, strict=True):
+            block = [part for part in jobs[job].split("      - ") if part.startswith(f"name: {step}\n")]
+            self.assertEqual(len(block), 1, step)
+            self.assertIn(command, block[0])
+            self.assertEqual(jobs[job].count(command), 1, "nothing else runs them")
+
     def test_a_check_that_has_not_passed_or_is_not_there_is_not_green(self) -> None:
         def check(number: int, name: str, conclusion: str | None = "success", status: str = "completed") -> dict:
             return {"id": number, "name": name, "status": status, "conclusion": conclusion}
@@ -151,16 +162,21 @@ class InARepository(unittest.TestCase):
         self.assertIn("res://tests/smoke.gd", self.calls.read_text())
         self.assertEqual(self.calls.read_text().count("--import"), 2)
 
-    def _pull(self, on_change: dict[str, str], jobs: list[str]) -> tuple[int, str]:
-        """merge_check on a pull request, main one commit further, with these jobs green on GitHub."""
+    def _pull(self, on_change: dict[str, str], jobs: list[str], work: str = "success") -> tuple[int, str]:
+        """merge_check on a pull request, main one commit further, with these jobs green on GitHub.
+        `work` is how their long step ended."""
         self._commit({"game/rule.gd": "10"})
         main = self._git("rev-parse", "HEAD").strip()
         self._git("switch", "-q", "change")
         self._commit(on_change)
         head = self._git("rev-parse", "HEAD").strip()
         runs = {"check_runs": [{"id": n, "name": job, "status": "completed", "conclusion": "success"} for n, job in enumerate(jobs)]}
+        answers = {f"repos/o/r/commits/{head}/check-runs?per_page=100": runs}
+        for n in range(len(jobs)):
+            answers[f"repos/o/r/actions/jobs/{n}"] = {"steps": [{"name": "Install Godot", "conclusion": "success"},
+                                                               {"name": merge_check.WORK[0], "conclusion": work}]}
         gh = self.calls.parent / "gh"
-        gh.write_text(f"#!{sys.executable} -I\nimport sys\nprint({json.dumps(runs)!r} if {head!r} in sys.argv[2] and 'repos/o/r/' in sys.argv[2] else sys.exit(1))\n", encoding="utf-8")
+        gh.write_text(f"#!{sys.executable} -I\nimport json, sys\nprint(json.dumps({answers!r}[sys.argv[2]]))\n", encoding="utf-8")
         gh.chmod(gh.stat().st_mode | stat.S_IXUSR)
         self._git("remote", "add", "origin", "https://github.com/o/r.git")
         out = io.StringIO()
@@ -178,6 +194,14 @@ class InARepository(unittest.TestCase):
         code, out = self._pull({"game/items/coco.tres": "un coco"}, merge_check.JOBS[:-1])
         self.assertEqual(code, 1, out)
         self.assertIn(f"{merge_check.JOBS[-1]}: not started", out)
+        self.assertNotIn("Merge it now", out)
+
+    def test_green_jobs_that_ran_no_test_do_not_count_for_code(self) -> None:
+        # The run of the same commit against the branch below it, where only documents differ.
+        code, out = self._pull({"game/items/coco.tres": "un coco"}, merge_check.JOBS, work="skipped")
+        self.assertEqual(code, 1, out)
+        for job in merge_check.JOBS[1:]:
+            self.assertIn(f"{job}: green without running its tests", out)
         self.assertNotIn("Merge it now", out)
 
     def test_documents_alone_need_only_the_first_job(self) -> None:

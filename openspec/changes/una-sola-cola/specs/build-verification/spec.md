@@ -30,7 +30,7 @@ Every push to `main` and every pull request SHALL run the import, the smoke run 
 ## ADDED Requirements
 
 ### Requirement: Only a green pull request is called ready
-The check a developer runs just before merging a pull request SHALL read the pull request's own checks and SHALL call it ready only when every job of the CI workflow is there and has passed and no other check of it has failed or is still running. A pull request of documents alone needs the job that runs for every change, and none of its other checks failed or running.
+The check a developer runs just before merging a pull request SHALL read the pull request's own checks and SHALL call it ready only when every job of the CI workflow is there and has passed, the unit tests and the co-op run really ran in theirs, and no other check of it has failed or is still running. A pull request of documents alone needs the job that runs for every change, and none of its other checks failed or running.
 
 #### Scenario: Every job green
 - **WHEN** the check is run on a pull request that works with main and whose jobs have all passed
@@ -39,6 +39,10 @@ The check a developer runs just before merging a pull request SHALL read the pul
 #### Scenario: One job missing
 - **WHEN** one of the unit test jobs was cancelled, failed, is still waiting or never started
 - **THEN** the check names it, does not call the pull request ready and ends with a failure
+
+#### Scenario: Green, and nothing ran
+- **WHEN** a pull request changes code and the newest unit test jobs of its commit are green because that run saw documents alone (it was run against the branch below it)
+- **THEN** the check says that they are green without running their tests, does not call the pull request ready and ends with a failure
 
 #### Scenario: GitHub does not answer
 - **WHEN** the pull request's checks cannot be read

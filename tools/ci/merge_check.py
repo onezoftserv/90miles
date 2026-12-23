@@ -58,6 +58,9 @@ TOOL_TESTS = [
 # ci.yml's jobs, as GitHub names their checks (test_merge_check.py compares the two): the first runs
 # for every change, the rest for any that is not documents alone.
 JOBS = ["Import, smoke and tool tests", *(f"Unit tests (GUT {shard} of 4)" for shard in (1, 2, 3, 4)), "Co-op full run (host + three clients)"]
+# The step that does the work of each job after the first. For documents alone it is skipped and the job
+# ends green all the same, so only this step tells whether the tests ran (test_merge_check.py compares).
+WORK = ["Unit tests (GUT, one process a core)", "Four players play a whole run"]
 UNKNOWN_S = 5.0
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 _ERROR = re.compile(r"^(ERROR|SCRIPT ERROR):", re.MULTILINE)
@@ -102,17 +105,34 @@ def not_green(checks: list[dict], jobs: list[str]) -> list[str]:
     return problems
 
 
-def own_checks(head: str, jobs: list[str]) -> None:
-    """Raises Failed unless GitHub says that every check of the pull request's commit `head` passed."""
+def github(path: str) -> dict:
+    """What GitHub's API answers about `path` of this repository."""
     repository = re.sub(r"(\.git)?/?$", "", git("remote", "get-url", REMOTE)).replace(":", "/").split("/")[-2:]
-    command = ["gh", "api", f"repos/{'/'.join(repository)}/commits/{head}/check-runs?per_page=100"]
     try:
-        done = subprocess.run(command, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        done = subprocess.run(["gh", "api", f"repos/{'/'.join(repository)}/{path}"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
     except FileNotFoundError:
         raise Failed("gh is not installed, so nobody asked GitHub whether its own checks are green") from None
-    if done.returncode != 0:
+    try:
+        answer = json.loads(done.stdout) if done.returncode == 0 else None
+    except ValueError:
+        answer = None
+    if not isinstance(answer, dict):
         raise Failed(f"GitHub did not say whether its own checks are green:\n{done.stdout}{done.stderr}")
-    problems = not_green(json.loads(done.stdout)["check_runs"], jobs)
+    return answer
+
+
+def own_checks(head: str, jobs: list[str]) -> None:
+    """Raises Failed unless GitHub says that every check of the pull request's commit `head` passed, and
+    that the jobs after the first ran their tests. One commit can have two runs, against two bases: green
+    jobs of a run that saw documents alone say nothing about the code, and hide the red ones of the other."""
+    checks = github(f"commits/{head}/check-runs?per_page=100").get("check_runs", [])
+    problems = not_green(checks, jobs)
+    if not problems:
+        newest = {one["name"]: one["id"] for one in sorted(checks, key=lambda one: one["id"])}
+        for job in jobs[1:]:
+            steps = github(f"actions/jobs/{newest[job]}").get("steps", [])  # a job's check has the job's id
+            if not any(step["name"] in WORK and step["conclusion"] == "success" for step in steps):
+                problems.append(f"{job}: green without running its tests, as for documents alone. Merge main into it and push")
     if problems:
         raise Failed("\n".join(["its own checks are not all green:", *problems]))
 
