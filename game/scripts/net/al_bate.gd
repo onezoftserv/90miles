@@ -9,6 +9,13 @@ extends Node
 
 ## Host: a pitch was settled for `batter`'s player.
 signal settled(batter: int, result: Result)
+## a-la-pelota, sound only: every peer, as it is drawn: a pitch is on its way to `batter`; they swung and missed (`out`:
+## the third time); they hit it, and it flies to `spot` (session coordinates); and `catcher` has it, out. A pitch that
+## was let by is told to nobody: it is in the batter's bag.
+signal pitched(pitcher: int, batter: int, item_id: StringName)
+signal missed(batter: int, out: bool)
+signal batted(batter: int, item_id: StringName, spot: Vector2, fly_s: float, result: Result)
+signal caught(catcher: int)
 
 enum Result { TAKEN, STRIKE, FOUL, HIT, HOMER }
 
@@ -140,6 +147,11 @@ func _round_trip_s(peer_id: int) -> float:
 		return 0.0
 	var line: ENetPacketPeer = peer.get_peer(peer_id)
 	return 0.0 if line == null else clampf(line.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) / 1000.0, 0.0, MOST_LAG_S)
+
+
+## The longest a pitch nobody swings at can take to be in the batter's bag, in seconds.
+func let_by_s() -> float:
+	return tuning.pitch_s + tuning.foul_s + MOST_LAG_S
 
 
 ## What a swing `off_s` seconds from the ball's arrival does.
@@ -326,7 +338,7 @@ func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
 			held = GameState.content.get_entry(&"items", ANY_BAT) as ItemData
 		fly.stance = BattingStance.take(fly.batter, giver.position - to.position, held)
 	_pitches[batter] = fly
-	AudioManager.play_sfx(&"swing")
+	pitched.emit(pitcher, batter, StringName(item_id))
 	if batter == multiplayer.get_unique_id():
 		_coming_until_s = session.clock.call() + tuning.pitch_s + tuning.foul_s + Pelea.LINE_SLACK_S
 		session.leave_swings_to_host()
@@ -337,7 +349,7 @@ func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
 func show_strike(batter: int, bat_id: String, out: bool, nth: int) -> void:
 	_end_pitch(batter)
 	_swing(batter, Vector2.ZERO, bat_id, false)
-	AudioManager.play_sfx(&"swing")
+	missed.emit(batter, out)
 	if out:
 		var look := _look_of(batter)
 		if look != null:
@@ -353,7 +365,7 @@ func show_batted(batter: int, item_id: String, from: Vector2, spot: Vector2, fly
 		return
 	_end_pitch(batter)
 	_swing(batter, from.direction_to(spot), bat_id, true)
-	AudioManager.play_sfx(&"hit_shell")
+	batted.emit(batter, StringName(item_id), spot, fly_s, result as Result)
 	_draw_fly(StringName(item_id), from, spot, fly_s, tuning.hop_px * (2.0 if result == Result.HOMER else 1.0), null, true).trail = TRAILS.get(result, 0)
 	match result:
 		Result.HOMER:
@@ -370,6 +382,7 @@ func show_batted(batter: int, item_id: String, from: Vector2, spot: Vector2, fly
 
 @rpc("authority", "call_local", "reliable")
 func show_out(catcher: int, nth: int) -> void:
+	caught.emit(catcher)
 	_say(catcher, tuning.out_es, tuning.out_en, nth)
 	var look: Node = null if session.body(catcher) == null else session.body(catcher).get_node_or_null(^"Look")
 	if look != null and look.has_method(&"bounce_take"):

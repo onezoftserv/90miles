@@ -308,14 +308,19 @@ func _input(event: InputEvent) -> void:
 		moved.emit()
 	elif event.is_action_pressed(INTERACT_ACTION):
 		if _open_s >= SKIP_AFTER_S:
-			# que-no-canse: asked first, while what the row gives is still there.
-			var heard: bool = _is_heard()
-			_choose()
-			if not heard:
-				chosen.emit()
+			choose_lit()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Does the row in hand, for the key and for a finger alike (a-la-pelota: a finger's was not heard).
+func choose_lit() -> void:
+	# que-no-canse: asked first, while what the row gives is still there.
+	var heard: bool = _is_heard()
+	_choose()
+	if not heard:
+		chosen.emit()
 
 
 ## The rows' texts and colours, from the state now.
