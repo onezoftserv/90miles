@@ -3,6 +3,17 @@
 [ext_resource type="Script" path="res://scenes/shell/title_screen.gd" id="1_title"]
 [ext_resource type="Material" path="res://scenes/shell/sea_material.tres" id="2_sea"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/title_raft.png" id="3_raft"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/title_logo.png" id="k_title_logo"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/goal_mark.png" id="k_goal_mark"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_go.png" id="k_menu_go"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_solo.png" id="k_menu_solo"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_host.png" id="k_menu_host"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_join.png" id="k_menu_join"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_recuerdos.png" id="k_menu_recuerdos"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_settings.png" id="k_menu_settings"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_controls.png" id="k_menu_controls"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_credits.png" id="k_menu_credits"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_quit.png" id="k_menu_quit"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_raft"]
 atlas = ExtResource("3_raft")
@@ -38,17 +49,15 @@ offset_bottom = 344.0
 mouse_filter = 2
 texture = SubResource("AtlasTexture_raft")
 
-[node name="Logo" type="Label" parent="."]
+[node name="Logo" type="TextureRect" parent="."]
 unique_name_in_owner = true
 layout_mode = 0
-offset_top = 40.0
-offset_right = 640.0
-offset_bottom = 80.0
-scale = Vector2(2, 2)
-pivot_offset = Vector2(320, 20)
-theme_type_variation = &"TitleLabel"
-text = "90 Millas"
-horizontal_alignment = 1
+offset_left = 160.0
+offset_top = 14.0
+offset_right = 480.0
+offset_bottom = 96.0
+mouse_filter = 2
+texture = ExtResource("k_title_logo")
 
 [node name="Flavour" type="Label" parent="."]
 unique_name_in_owner = true
@@ -59,15 +68,38 @@ offset_bottom = 110.0
 text = "De Cuba a la Florida: 90 millas de mar."
 horizontal_alignment = 1
 
-[node name="Goal" type="Label" parent="."]
-unique_name_in_owner = true
+[node name="GoalPlace" type="CenterContainer" parent="."]
 layout_mode = 0
-offset_left = 80.0
-offset_top = 116.0
-offset_right = 560.0
-offset_bottom = 138.0
+offset_left = 60.0
+offset_top = 114.0
+offset_right = 580.0
+offset_bottom = 142.0
+mouse_filter = 2
+
+[node name="GoalPlate" type="PanelContainer" parent="GoalPlace"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanelThin"
+
+[node name="Row" type="HBoxContainer" parent="GoalPlace/GoalPlate"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Flag" type="TextureRect" parent="GoalPlace/GoalPlate/Row"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+texture = ExtResource("k_goal_mark")
+stretch_mode = 2
+
+[node name="Goal" type="Label" parent="GoalPlace/GoalPlate/Row"]
+unique_name_in_owner = true
+layout_mode = 2
 horizontal_alignment = 1
-autowrap_mode = 3
+autowrap_mode = 2
 
 [node name="Menu" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -76,77 +108,121 @@ offset_left = 72.0
 offset_top = 168.0
 offset_right = 248.0
 offset_bottom = 342.0
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 
 [node name="GoOn" type="Button" parent="Menu"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
 text = "Seguir el viaje"
+icon = ExtResource("k_menu_go")
+alignment = 0
 
 [node name="Solo" type="Button" parent="Menu"]
-layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
 text = "Jugar solo"
+icon = ExtResource("k_menu_solo")
+alignment = 0
 
 [node name="Host" type="Button" parent="Menu"]
-layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
 text = "Hospedar partida"
+icon = ExtResource("k_menu_host")
+alignment = 0
 
 [node name="Join" type="Button" parent="Menu"]
-layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
 text = "Unirse"
+icon = ExtResource("k_menu_join")
+alignment = 0
 
 [node name="Recuerdos" type="Button" parent="Menu"]
-layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+focus_neighbor_bottom = NodePath("../More/Settings")
 text = "Recuerdos"
+icon = ExtResource("k_menu_recuerdos")
+alignment = 0
 
-[node name="Settings" type="Button" parent="Menu"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 20)
-text = "Ajustes"
-
-[node name="Controls" type="Button" parent="Menu"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 20)
-text = "Controles"
-
-[node name="Credits" type="Button" parent="Menu"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 20)
-text = "Créditos"
-
-[node name="Quit" type="Button" parent="Menu"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 20)
-text = "Salir"
-
-[node name="DescriptionPanel" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 300.0
-offset_top = 168.0
-offset_right = 568.0
-offset_bottom = 224.0
-
-[node name="Description" type="Label" parent="DescriptionPanel"]
+[node name="More" type="GridContainer" parent="Menu"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 3
+columns = 2
+
+[node name="Settings" type="Button" parent="Menu/More"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../../Recuerdos")
+focus_neighbor_right = NodePath("../Controls")
+focus_neighbor_bottom = NodePath("../Credits")
+text = "Ajustes"
+icon = ExtResource("k_menu_settings")
+alignment = 0
+
+[node name="Controls" type="Button" parent="Menu/More"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../../Recuerdos")
+focus_neighbor_left = NodePath("../Settings")
+focus_neighbor_bottom = NodePath("../Quit")
+text = "Controles"
+icon = ExtResource("k_menu_controls")
+alignment = 0
+
+[node name="Credits" type="Button" parent="Menu/More"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_top = NodePath("../Settings")
+focus_neighbor_right = NodePath("../Quit")
+text = "Créditos"
+icon = ExtResource("k_menu_credits")
+alignment = 0
+
+[node name="Quit" type="Button" parent="Menu/More"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../Credits")
+focus_neighbor_top = NodePath("../Controls")
+text = "Salir"
+icon = ExtResource("k_menu_quit")
+alignment = 0
+
+[node name="Hint" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 256.0
+offset_top = 168.0
+offset_right = 412.0
+offset_bottom = 224.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="DescriptionPanel" type="PanelContainer" parent="Hint"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Description" type="Label" parent="Hint/DescriptionPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(138, 0)
 layout_mode = 2
 theme_type_variation = &"PanelLabel"
 autowrap_mode = 2
 
-[node name="Status" type="Label" parent="."]
+[node name="Status" type="Label" parent="Hint"]
 unique_name_in_owner = true
 visible = false
-layout_mode = 0
-offset_left = 300.0
-offset_top = 232.0
-offset_right = 568.0
-offset_bottom = 248.0
+custom_minimum_size = Vector2(138, 0)
+layout_mode = 2
 theme_type_variation = &"ErrorLabel"
 autowrap_mode = 2
 

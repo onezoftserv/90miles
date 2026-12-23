@@ -1,0 +1,82 @@
+class_name LobbyCrew
+extends TextureRect
+## cuatro-en-la-balsa (ui-shell "Lobby"): the lobby's picture: the raft at sea with everybody aboard standing
+## on it, each at their own place and in the look the run will give them (their slot's clothes and the look
+## they picked), breathing as on the island, and nobody where a seat is free. Drawing only: it reads the
+## looks it is given, and the lobby writes the names under it.
+
+const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
+const ANIMATION: StringName = &"idle_down"
+## Where a player's feet stand on the picture: the first seat's middle, the next one's step and the plank.
+const FIRST_X: float = 46.0
+const STEP_X: float = 92.0
+const FEET_Y: float = 45.0
+## A shade on the planks under their feet.
+const SHADE: Rect2 = Rect2(-7.0, -1.0, 14.0, 3.0)
+const SHADE_COLOR: Color = Color(0.13333333, 0.1254902, 0.20392157, 0.4)
+
+# Who stands at each seat, left to right: "slot|pinta", empty where nobody does.
+var _shown: PackedStringArray = []
+
+
+## Shows `looks` left to right, each [look slot, pinta]; an empty Array leaves its seat free.
+func show_crew(looks: Array[Array]) -> void:
+	var asked := PackedStringArray()
+	for look: Array in looks:
+		asked.append("%d|%s" % [look[0], look[1]] if look.size() == 2 else "")
+	if asked == _shown:
+		return
+	_shown = asked
+	for child: Node in get_children():
+		remove_child(child)
+		child.queue_free()
+	for seat: int in looks.size():
+		if looks[seat].size() == 2:
+			add_child(_figure(seat, looks[seat][0], looks[seat][1]))
+	queue_redraw()
+
+
+## The figures aboard, left to right.
+func figures() -> Array[AnimatedSprite2D]:
+	var found: Array[AnimatedSprite2D] = []
+	for child: Node in get_children():
+		found.append(child as AnimatedSprite2D)
+	return found
+
+
+## Where the feet of whoever sits at `seat` (from 0) stand, in the picture's pixels.
+static func feet_of(seat: int) -> Vector2:
+	return Vector2(FIRST_X + STEP_X * seat, FEET_Y)
+
+
+func _draw() -> void:
+	for seat: int in _shown.size():
+		if not _shown[seat].is_empty():
+			var feet: Vector2 = feet_of(seat)
+			draw_rect(Rect2(SHADE.position + feet + Vector2(1.0, 0.0), SHADE.size - Vector2(2.0, 0.0)), SHADE_COLOR)
+			draw_rect(Rect2(SHADE.position + feet + Vector2(0.0, 1.0), SHADE.size - Vector2(0.0, 2.0)), SHADE_COLOR)
+
+
+func _figure(seat: int, slot: int, pinta: String) -> AnimatedSprite2D:
+	var figure := AnimatedSprite2D.new()
+	figure.name = "Seat%d" % (seat + 1)
+	figure.centered = false
+	figure.offset = PlayerPose.OFFSET
+	figure.position = feet_of(seat) - Vector2(0.0, PlayerLook.FEET_PX)
+	figure.sprite_frames = LookComposer.compose(Pinta.apply(BodyArt.standard().look_for_slot(slot), pinta)).frames
+	figure.material = clothes_of(slot)
+	figure.play(ANIMATION)
+	# Nobody breathes in step with the next one.
+	figure.set_frame_and_progress(seat % maxi(figure.sprite_frames.get_frame_count(ANIMATION), 1), 0.25 * seat)
+	return figure
+
+
+## The player look's own shader with the clothes of look slot `slot`, dry.
+static func clothes_of(slot: int) -> ShaderMaterial:
+	var look: Node = (load(LOOK_SCENE) as PackedScene).instantiate()
+	var sprite := look.get_node(^"Sprite") as AnimatedSprite2D
+	var clothes := (sprite.material as ShaderMaterial).duplicate() as ShaderMaterial
+	clothes.set_shader_parameter(&"slot_row", clampi(slot, 0, NetPeers.MAX_PLAYERS - 1) + 1)
+	clothes.set_shader_parameter(&"water_line_on", false)
+	look.free()
+	return clothes

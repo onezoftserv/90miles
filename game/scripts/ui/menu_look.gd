@@ -9,11 +9,16 @@ extends RefCounted
 const LABELS: Dictionary[StringName, StringName] = {
 	&"PanelLabel": &"",
 	&"PanelHeading": &"HeadingLabel",
+	&"PanelQuiet": &"HudQuiet",
 	&"CreditsLabel": &"",
 }
-const PANEL: StringName = &"HudPanel"
+## a-la-entrada: the HUD's dark window with a menu window's room round what it holds.
+const PANEL: StringName = &"HudWindow"
 const INSET: StringName = &"HudPanelTight"
 const CHECK_BOX: StringName = &"HudCheckBox"
+const LEVEL: StringName = &"HudLevel"
+const RULE: StringName = &"HudRule"
+const BANDS: StringName = &"HudBands"
 
 
 ## Turns `root` and everything under it to the run look.
@@ -39,6 +44,17 @@ static func _swap(node: Node) -> void:
 	if check != null:
 		if check.theme_type_variation == &"":
 			check.theme_type_variation = CHECK_BOX
+		return
+	var bar := node as LevelBar
+	if bar != null:
+		bar.theme_type_variation = LEVEL
+		return
+	var rule := node as HSeparator
+	if rule != null:
+		rule.theme_type_variation = RULE
+		return
+	if node is GridContainer and (node as GridContainer).theme_type_variation == &"PaperBands":
+		(node as GridContainer).theme_type_variation = BANDS
 		return
 	var panel := node as PanelContainer
 	if panel != null:

@@ -10,6 +10,8 @@ extends Control
 ## oficio-cierto: "Tu oficio: <name>" opens the oficio window over the lobby, so each player picks
 ## what they start the run as right before it starts; the pick is kept in the install's settings
 ## and sent to the host as the run begins.
+## cuatro-en-la-balsa: the seats are places on a raft (LobbyCrew), each name under its player, who stands
+## there in the look the run will give them; `looks` are read from the session (CoopSession.looks_aboard).
 
 signal start_requested
 signal back_requested
@@ -19,6 +21,8 @@ const HOST_TAG: String = " (anfitrión)"
 const OPENING: String = "Abriendo la partida…"
 const SEATS: int = 4
 const FREE_SEAT: String = "Libre"
+## A seat's share of the picture, as wide as LobbyCrew's step from one player to the next.
+const SEAT_WIDTH: float = LobbyCrew.STEP_X
 const HEADING: String = "A bordo"
 const HEADING_COUNT: String = "A bordo (%d/%d)"
 const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
@@ -88,12 +92,15 @@ var _aboard: int = 0
 @onready var note: Label = %Note
 @onready var addresses: Label = %Addresses
 @onready var address_row: Control = %AddressRow
+@onready var note_row: Control = %NoteRow
+@onready var _yours_rule: Control = %YoursRule
 @onready var copy_button: Button = %Copy
 @onready var invite_button: Button = %Invite
 @onready var other_addresses: Label = %OtherAddresses
 @onready var heading: Label = %Heading
 @onready var rematch_line: Label = %RematchLine
-@onready var _rows: VBoxContainer = %Rows
+@onready var crew: LobbyCrew = %Crew
+@onready var _rows: HBoxContainer = %Rows
 @onready var oficio_button: Button = %Oficio
 @onready var pinta_button: Button = %Pinta
 
@@ -123,18 +130,25 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Four seats: the host first, then the others in join order, then "Libre"; the heading counts
-## who is aboard. While the session opens there are no seats.
-func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOST_ID) -> void:
+## who is aboard. While the session opens there are no seats. `looks` is each peer's [look slot, pinta]
+## (CoopSession.looks_aboard); a peer without one stands in the look of their seat.
+func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOST_ID, looks: Dictionary[int, Array] = {}) -> void:
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
 	_aboard = 0
+	var standing: Array[Array] = []
+	var order: Array[int] = []
 	if roster.has(host_id):
-		_add_row(roster[host_id] + Habla.t(HOST_TAG))
+		order.append(host_id)
 	for peer_id: int in roster:
 		if peer_id != host_id:
-			_add_row(roster[peer_id])
+			order.append(peer_id)
+	for peer_id: int in order:
+		_add_row(roster[peer_id] + (Habla.t(HOST_TAG) if peer_id == host_id else ""))
+		standing.append(looks.get(peer_id, [standing.size(), ""]))
 	_aboard = _rows.get_child_count()
+	crew.show_crew(standing)
 	if _opening:
 		heading.text = HEADING
 		return
@@ -253,7 +267,10 @@ func _close_confirm() -> void:
 
 func _add_row(text: String, free: bool = false) -> void:
 	var row := Label.new()
-	row.theme_type_variation = &"PanelLabel"
+	row.theme_type_variation = &"PanelQuiet" if free else &"PanelLabel"
+	row.custom_minimum_size.x = SEAT_WIDTH
+	row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.text = text
 	if free:
 		row.set_meta(&"free", true)
@@ -315,6 +332,7 @@ func _refresh_oficio() -> void:
 	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name") if data != null else String(GameSettings.DEFAULT_BACKGROUND))
 	oficio_button.visible = settings != null and not _opening
 	pinta_button.visible = oficio_button.visible
+	_yours_rule.visible = oficio_button.visible
 
 
 func _refresh_role() -> void:
@@ -327,6 +345,7 @@ func _refresh_role() -> void:
 	other_addresses.visible = host_view and _has_others
 	# A backend with no port is joined by invite of its own: no router to open.
 	invite_button.visible = host_view and _port > 0 and not _spoken.is_empty()
+	note_row.visible = host_view
 	waiting.visible = not host_view
 	leave_button.text = CLOSE_TEXT if host_view else LEAVE_TEXT
 	if _opening:

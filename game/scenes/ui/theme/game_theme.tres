@@ -3,6 +3,7 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/menu_font.tres" id="1_menu"]
 [ext_resource type="FontFile" path="res://assets/fonts/NoventaChica.ttf" id="2_small"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_dark.png" id="k_window_dark"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/window_alert.png" id="k_window_alert"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_thin.png" id="k_window_thin"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/tab_dark.png" id="k_tab_dark"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_paper.png" id="k_window_paper"]
@@ -362,13 +363,42 @@ axis_stretch_vertical = 1
 bg_color = Color(0.18823529, 0.37647059, 0.50980392, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="error_band"]
-content_margin_left = 4.0
-content_margin_top = 1.0
-content_margin_right = 4.0
-content_margin_bottom = 1.0
-bg_color = Color(0.6745098, 0.19607843, 0.19607843, 1)
-anti_aliasing = false
+[sub_resource type="StyleBoxTexture" id="error_band"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+texture = ExtResource("k_window_alert")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
+[sub_resource type="StyleBoxTexture" id="hud_window"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("k_window_dark")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(1, 1, 1, 0.94)
+
+[sub_resource type="StyleBoxLine" id="paper_rule"]
+color = Color(0.56078431, 0.3372549, 0.23137255, 1)
+grow_begin = 0.0
+grow_end = 0.0
+
+[sub_resource type="StyleBoxLine" id="hud_rule"]
+color = Color(0.24705882, 0.24705882, 0.45490196, 1)
+grow_begin = 0.0
+grow_end = 0.0
 
 [resource]
 default_font = ExtResource("2_small")
@@ -381,6 +411,7 @@ Button/colors/font_focus_color = Color(0.98431373, 0.94901961, 0.21176471, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_pressed_color = Color(0.98431373, 0.94901961, 0.21176471, 1)
 Button/colors/font_pressed_color = Color(0.98431373, 0.94901961, 0.21176471, 1)
+Button/constants/h_separation = 6
 Button/font_sizes/font_size = 8
 Button/fonts/font = ExtResource("2_small")
 Button/styles/disabled = SubResource("button_disabled")
@@ -395,6 +426,8 @@ CheckBox/colors/font_focus_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 CheckBox/colors/font_hover_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 CheckBox/colors/font_hover_pressed_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 CheckBox/colors/font_pressed_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
+CheckBox/constants/check_v_offset = 3
+CheckBox/constants/h_separation = 3
 CheckBox/font_sizes/font_size = 8
 CheckBox/fonts/font = ExtResource("2_small")
 CheckBox/icons/checked = ExtResource("k_check_on")
@@ -420,9 +453,13 @@ ErrorLabel/colors/font_shadow_color = Color(0, 0, 0, 0)
 ErrorLabel/font_sizes/font_size = 8
 ErrorLabel/fonts/font = ExtResource("2_small")
 ErrorLabel/styles/normal = SubResource("error_band")
+HSeparator/constants/separation = 3
+HSeparator/styles/separator = SubResource("paper_rule")
 HeadingLabel/base_type = &"Label"
 HeadingLabel/font_sizes/font_size = 16
 HeadingLabel/fonts/font = ExtResource("1_menu")
+HudBands/base_type = &"GridContainer"
+HudBands/colors/band = Color(0.24705882, 0.24705882, 0.45490196, 0.4)
 HudCall/base_type = &"PanelContainer"
 HudCall/styles/panel = SubResource("hud_panel_thin")
 HudCheckBox/base_type = &"CheckBox"
@@ -473,6 +510,18 @@ HudSlotSelectedEmpty/base_type = &"Panel"
 HudSlotSelectedEmpty/styles/panel = SubResource("slot_selected_empty")
 HudTab/base_type = &"PanelContainer"
 HudTab/styles/panel = SubResource("hud_tab")
+HudLevel/base_type = &"Control"
+HudLevel/colors/edge = Color(0.24705882, 0.24705882, 0.45490196, 1)
+HudLevel/colors/glint = Color(0.6, 0.89803922, 0.31372549, 1)
+HudLevel/colors/lit = Color(0.41568627, 0.74509804, 0.18823529, 1)
+HudLevel/colors/shade = Color(0.21568627, 0.58039216, 0.43137255, 1)
+HudLevel/colors/unlit = Color(0.13333333, 0.1254902, 0.20392157, 1)
+HudQuiet/base_type = &"Label"
+HudQuiet/colors/font_color = Color(0.60784314, 0.67843137, 0.71764706, 1)
+HudRule/base_type = &"HSeparator"
+HudRule/styles/separator = SubResource("hud_rule")
+HudWindow/base_type = &"PanelContainer"
+HudWindow/styles/panel = SubResource("hud_window")
 Label/colors/font_color = Color(1, 0.92941176, 0.87058824, 1)
 Label/colors/font_shadow_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
 Label/constants/line_spacing = 2
@@ -504,14 +553,25 @@ OptionButton/styles/pressed = SubResource("button_pressed")
 OptionButton/icons/arrow = ExtResource("k_arrow_down")
 Panel/styles/panel = SubResource("paper")
 PanelContainer/styles/panel = SubResource("paper")
+PaperLevel/base_type = &"Control"
+PaperLevel/colors/edge = Color(0.27058824, 0.15686275, 0.23529412, 1)
+PaperLevel/colors/glint = Color(0.6, 0.89803922, 0.31372549, 1)
+PaperLevel/colors/lit = Color(0.41568627, 0.74509804, 0.18823529, 1)
+PaperLevel/colors/shade = Color(0.21568627, 0.58039216, 0.43137255, 1)
+PaperLevel/colors/unlit = Color(0.85098039, 0.62745098, 0.4, 1)
 PanelHeading/base_type = &"HeadingLabel"
 PanelHeading/colors/font_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 PanelHeading/colors/font_shadow_color = Color(0, 0, 0, 0)
+PaperBands/base_type = &"GridContainer"
+PaperBands/colors/band = Color(0.85098039, 0.62745098, 0.4, 0.4)
 PaperInset/base_type = &"ScrollContainer"
 PaperInset/styles/panel = SubResource("hud_note")
 PanelLabel/base_type = &"Label"
 PanelLabel/colors/font_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
 PanelLabel/colors/font_shadow_color = Color(0, 0, 0, 0)
+PanelQuiet/base_type = &"PanelLabel"
+PanelQuiet/colors/font_color = Color(0.4, 0.22352941, 0.19215686, 1)
+PanelQuiet/colors/font_shadow_color = Color(0, 0, 0, 0)
 PopupMenu/colors/font_color = Color(1, 0.92941176, 0.87058824, 1)
 PopupMenu/colors/font_hover_color = Color(0.98431373, 0.94901961, 0.21176471, 1)
 PopupMenu/font_sizes/font_size = 8

@@ -20,6 +20,7 @@ Piece kinds ("pieces" is a list of objects with a "name" and a "kind"):
 - icon: {size, layers: [{colour, rows: ["#..", ...]}, ...]}: ASCII masks drawn in order, "#" paints.
 - painted: {size, source}: a picture whole in tools/art/fixes/ui/ (the title screen's raft, painted by
   title_raft.py), copied when its size, its colours and its alpha are right.
+- picture: {size, keys: {letter: colour}, rows: ["..k", ...]}: one letter a pixel, "." for none.
 - ramp: {highlight, base, shade}: a 1x5 strip, rows [highlight, base, base, base, shade].
 - digits: {colours: [...], outline, glyphs?: {char: [5 rows of 3]}}: a strip of 12 cells (the glyph
   order "0123456789-=") of 5x7 pixels, one row of cells per colour. The 3x5 glyph sits at the
@@ -218,6 +219,22 @@ def draw_painted(piece):
     return image
 
 
+def draw_picture(piece):
+    w, h = size_of(piece)
+    rows, keys = need(piece, "rows"), need(piece, "keys")
+    if len(rows) != h or any(len(row) != w for row in rows):
+        raise UiError(f"{piece['name']}: the rows are not {w}x{h}")
+    image = png.blank(w, h)
+    for y, row in enumerate(rows):
+        for x, key in enumerate(row):
+            if key == ".":
+                continue
+            if key not in keys:
+                raise UiError(f"{piece['name']}: no colour for {key!r}")
+            image.set(x, y, rgba(keys[key]))
+    return image
+
+
 def draw_ramp(piece):
     highlight, base, shade = (rgba(need(piece, k)) for k in ("highlight", "base", "shade"))
     image = png.blank(1, 5)
@@ -252,7 +269,7 @@ def draw_digits(piece):
 
 DRAWERS = {
     "window": draw_window, "tab": draw_tab, "selected": draw_selected, "focus": draw_focus,
-    "box": draw_box, "icon": draw_icon, "painted": draw_painted, "ramp": draw_ramp, "digits": draw_digits,
+    "box": draw_box, "icon": draw_icon, "painted": draw_painted, "picture": draw_picture, "ramp": draw_ramp, "digits": draw_digits,
 }
 
 
