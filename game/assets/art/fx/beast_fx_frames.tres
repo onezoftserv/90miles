@@ -1,0 +1,138 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/fx/beast_fx.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Cell_puff_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_puff_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_puff_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_puff_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 0, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_splash_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 16, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_splash_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 16, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_splash_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 16, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_splash_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 16, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_ring_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 32, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_ring_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 32, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_ring_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 32, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_ring_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 32, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_skid_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 48, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_skid_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 48, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_skid_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 48, 24, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_skid_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 48, 24, 16)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Cell_puff_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_puff_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_puff_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_puff_3")
+}],
+"loop": false,
+"name": &"puff",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Cell_splash_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_splash_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_splash_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_splash_3")
+}],
+"loop": false,
+"name": &"splash",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Cell_ring_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_ring_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_ring_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_ring_3")
+}],
+"loop": false,
+"name": &"ring",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Cell_skid_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_skid_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_skid_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_skid_3")
+}],
+"loop": false,
+"name": &"skid",
+"speed": 12.0
+}]

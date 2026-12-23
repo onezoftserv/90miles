@@ -208,7 +208,7 @@ func test_the_client_draws_the_dog_lying_growling_crouching_and_darting_and_its_
 	assert_ne(side, 0.0, "facing a side")
 	var growling := func() -> bool: return _state(copy) == &"GROWL" and _sprite(copy).animation == &"growl" and signf(copy.facing.x) == side and _sprite(copy).flip_h == (side < 0.0)
 	assert_true(await shells.wait(growling, SYNC_S), "Papo draws it growling, facing him (mirrored when left)")
-	# By night Papo is hunted: the dog that crouches to spring is drawn `set`, with the tell.
+	# By night Papo is hunted: the dog that crouches to spring is drawn in its warning (con-dientes), with the tell.
 	_to_phase(host, DayClock.NIGHT_START_S)
 	assert_eq(SOLO._world(host).phase, PHASE.NIGHT, "nightfall on the host")
 	var hunt: Vector2i = SOLO._hunt_spot(host)
@@ -228,13 +228,13 @@ func test_the_client_draws_the_dog_lying_growling_crouching_and_darting_and_its_
 		return
 	var springer: Creature = crouched[0]
 	var theirs := _copy(papo, springer.name)
-	assert_true(await shells.wait(func() -> bool: return _state(theirs) == &"SET" and _sprite(theirs).animation == &"set" and theirs.windup > 0.0, SYNC_S), "Papo draws it crouched, with the tell")
-	# The dart runs live on the host: Papo draws it moving, and the bite lands on his body there.
+	assert_true(await shells.wait(func() -> bool: return _state(theirs) == &"SET" and _sprite(theirs).animation == &"windup" and theirs.windup > 0.0, SYNC_S), "Papo draws it crouched, with the tell")
+	# The dart runs live on the host: Papo draws it leaping, and the bite lands on his body there.
 	# bien-comio-y-dormio: hungry, so his health moves by the bite alone.
 	on_host.meters.hunger = 40.0
 	var health: float = on_host.meters.health
 	springer.set_physics_process(true)
-	assert_true(await shells.wait(func() -> bool: return _state(theirs) == &"DART" and _sprite(theirs).animation == &"move", SYNC_S), "then darting, drawn moving")
+	assert_true(await shells.wait(func() -> bool: return _state(theirs) == &"DART" and _sprite(theirs).animation == &"dart", SYNC_S), "then darting, drawn in its leap")
 	assert_true(await shells.wait(func() -> bool: return SOLO._brain(springer).bites >= 1, SYNC_S), "it bites")
 	springer.set_physics_process(false)
 	assert_almost_eq(on_host.meters.health, health - 6.0, 0.01, "6 off Papo's health on the host")

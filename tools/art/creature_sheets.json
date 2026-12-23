@@ -6,7 +6,7 @@
   "sheets": [
     {
       "id": "reef_shark",
-      "size": [128, 112],
+      "size": [128, 140],
       "cell": [32, 28],
       "layers": [
         {"hand": "reef_shark.png"}
@@ -202,7 +202,7 @@
     },
     {
       "id": "hutia",
-      "size": [352, 24],
+      "size": [416, 24],
       "cell": [32, 24],
       "layers": [
         {"hand": "hutia.png"}
@@ -212,7 +212,7 @@
     },
     {
       "id": "stray_dog",
-      "size": [468, 26],
+      "size": [540, 26],
       "cell": [36, 26],
       "layers": [
         {"hand": "stray_dog.png"}
@@ -242,7 +242,7 @@
     },
     {
       "id": "morena",
-      "size": [196, 28],
+      "size": [280, 28],
       "cell": [28, 28],
       "layers": [
         {"hand": "morena.png"}
@@ -272,7 +272,7 @@
     },
     {
       "id": "el_tigre",
-      "size": [288, 208],
+      "size": [288, 260],
       "cell": [72, 52],
       "layers": [
         {"hand": "el_tigre.png"}
@@ -311,26 +311,6 @@
       "outline": "#000000"
     },
     {
-      "id": "mosquitos",
-      "size": [64, 16],
-      "cell": [16, 16],
-      "layers": [
-        {"hand": "mosquitos.png"}
-      ],
-      "rim": true,
-      "outline": "#000000"
-    },
-    {
-      "id": "jejenes",
-      "size": [64, 16],
-      "cell": [16, 16],
-      "layers": [
-        {"hand": "jejenes.png"}
-      ],
-      "rim": true,
-      "outline": "#000000"
-    },
-    {
       "id": "manzanillo_arbol",
       "size": [224, 60],
       "cell": [56, 60],
@@ -342,7 +322,7 @@
     },
     {
       "id": "cocodrilo",
-      "size": [280, 56],
+      "size": [280, 84],
       "cell": [56, 28],
       "layers": [
         {"hand": "cocodrilo.png"}
@@ -352,7 +332,7 @@
     },
     {
       "id": "el_viejo",
-      "size": [440, 88],
+      "size": [440, 132],
       "cell": [88, 44],
       "layers": [
         {"hand": "el_viejo.png"}
@@ -373,7 +353,7 @@
     },
     {
       "id": "serpiente",
-      "size": [196, 28],
+      "size": [280, 28],
       "cell": [28, 28],
       "layers": [
         {"hand": "serpiente.png"}
@@ -383,7 +363,7 @@
     },
     {
       "id": "boa",
-      "size": [288, 30],
+      "size": [396, 30],
       "cell": [36, 30],
       "layers": [
         {"hand": "boa.png"}
@@ -403,7 +383,7 @@
     },
     {
       "id": "iguana",
-      "size": [252, 20],
+      "size": [432, 20],
       "cell": [36, 20],
       "layers": [
         {"hand": "iguana.png"}
@@ -413,7 +393,7 @@
     },
     {
       "id": "perro_jibaro",
-      "size": [684, 26],
+      "size": [828, 26],
       "cell": [36, 26],
       "layers": [
         {"hand": "perro_jibaro.png"}
@@ -423,7 +403,7 @@
     },
     {
       "id": "tiburon_toro",
-      "size": [160, 144],
+      "size": [160, 180],
       "cell": [40, 36],
       "layers": [
         {"hand": "tiburon_toro.png"}
@@ -443,7 +423,7 @@
     },
     {
       "id": "pelican",
-      "size": [352, 32],
+      "size": [572, 32],
       "cell": [44, 32],
       "layers": [
         {"hand": "pelican.png"}
@@ -453,7 +433,7 @@
     },
     {
       "id": "rabihorcado",
-      "size": [352, 32],
+      "size": [572, 32],
       "cell": [44, 32],
       "layers": [
         {"hand": "rabihorcado.png"}
@@ -493,7 +473,7 @@
     },
     {
       "id": "cornuda",
-      "size": [176, 64],
+      "size": [176, 96],
       "cell": [44, 32],
       "layers": [
         {"hand": "cornuda.png"}
@@ -533,7 +513,7 @@
     },
     {
       "id": "rata",
-      "size": [260, 16],
+      "size": [416, 16],
       "cell": [26, 16],
       "layers": [
         {"hand": "rata.png"}

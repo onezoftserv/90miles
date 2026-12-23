@@ -225,6 +225,37 @@ func test_a_lone_player_drinks_is_hurt_and_swings_with_their_arms() -> void:
 	assert_eq(_shown(me), "cheer_side")
 
 
+func test_a_sip_on_the_way_is_over_by_the_next_stop() -> void:
+	var session := _session()
+	var me: PlayerBody = session.body(CoopSession.HOST_ID)
+	me.meters.thirst = 40.0
+	_step(me, 0.2)
+	me.meters.thirst = 70.0
+	for i: int in 90:
+		me.position += Vector2(1.0, 0.0)
+		_look(me).step(STEP_S)
+		assert_ne(_shown(me).get_slice("_", 0), "use", "the feet go on")
+	var seen: Dictionary[String, bool] = {}
+	for i: int in 90:
+		_look(me).step(STEP_S)
+		seen[_shown(me).get_slice("_", 0)] = true
+	assert_false(seen.has("use"), "a second and a half later it is long drunk: %s" % [seen.keys()])
+
+
+func test_no_need_shows_over_the_bed_they_sleep_in() -> void:
+	var session := _session()
+	var me: PlayerBody = session.body(CoopSession.HOST_ID)
+	me.meters.thirst = 1.0
+	_step(me, 0.5)
+	assert_true(_look(me).need_mark.visible, "parched on their feet")
+	me.rest_state = PlayerBody.REST_BED
+	_step(me, 0.5)
+	assert_false(_look(me).need_mark.visible, "asleep under the net, nobody is there to show it")
+	me.rest_state = 0
+	_step(me, 0.5)
+	assert_true(_look(me).need_mark.visible, "up again, still parched")
+
+
 func test_a_swing_at_nothing_goes_the_way_they_face() -> void:
 	var session := _session()
 	var me: PlayerBody = session.body(CoopSession.HOST_ID)
@@ -260,6 +291,27 @@ func test_a_lone_rider_rows_with_an_oar_on_the_side_they_paddle() -> void:
 	CrossingRig.release(crossing, body)
 	_step(body, 0.1)
 	assert_ne(_shown(body), "row_side")
+
+
+func test_the_second_crossing_under_way_rows_its_own_riders() -> void:
+	# A squad can split over two vessels: each body is asked of the one it rides.
+	var session := CrossingRig.make_session(self, 2)
+	var crossings: Array[Crossing] = []
+	for id: int in [1, 2]:
+		var crossing := CrossingRig.launch_on(session, &"raft", [id] as Array[int], 100.0, 60.0)
+		crossing.set_physics_process(false)
+		crossings.append(crossing)
+	for id: int in [1, 2]:
+		var crossing := crossings[id - 1]
+		var body := crossing.body_of(id)
+		_look(body).set_process(false)
+		var deck := crossing.deck_rect()
+		body.global_position = Vector2(deck.position.x + 6.0, deck.get_center().y)
+		CrossingRig.release(crossing, body)
+		CrossingRig.hold(crossing, body, 0.3)
+		assert_eq(crossing.paddling_side(id), CrossingSteer.WEST, "rider %d paddles" % id)
+		_step(body, 0.1)
+		assert_eq(_shown(body), "row_side", "and is seen to, on crossing %d" % id)
 
 
 func test_a_tied_rider_sits_and_a_napper_sleeps_sitting() -> void:

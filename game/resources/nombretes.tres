@@ -194,7 +194,7 @@ id = &"nick_reserva_estado"
 name_es = "Reserva del Estado"
 name_en = "State Reserve"
 why_es = "guardando fuerzas pa' cuando haga falta. Que avisen."
-why_en = "saving strength for when it's needed. Let them know."
+why_en = "saving strength for when it's needed. Somebody give a shout."
 
 [sub_resource type="Resource" id="nombrete_19"]
 script = ExtResource("2_row")
