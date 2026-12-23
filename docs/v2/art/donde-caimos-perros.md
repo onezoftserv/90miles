@@ -14,7 +14,7 @@ Painter: `python3 -I docs/v2/art/painters/caimos_perros.py` (with `caimos.py`, w
 
 ## The drawings
 
-One sheet, `sheets/landfall_perros.png` (192×92), which becomes `game/assets/art/endings/landfall_perros.png`. The data, `data/landfall_perros.tres`, goes beside it as it is. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
+One sheet, `sheets/landfall_perros.png` (192×92), which becomes `game/assets/art/endings/landfall_perros.png`. The data, `data/landfall_perros.tres`, goes beside it as it is, and names it. Its credit, as our own work, goes in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/endings/`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
 
 | What | Cell (x, y, w, h) | Stands on | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |

@@ -79,6 +79,51 @@ func test_away_for_long_a_friend_joins_again_by_itself() -> void:
 	assert_false(_shell.join_again())
 
 
+# al-alcance-del-dedo: with the host's phone away too there is nobody to answer a join.
+func test_away_for_long_with_the_host_away_too_it_waits_and_joins_once() -> void:
+	_shell.start_solo()
+	_shell._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+	var session: CoopSession = _shell.session
+	session.host_away = true
+	session.host_away_changed.emit()
+	var call := _call()
+	for time: int in 2:
+		call.leave(_shell)
+		_now += PhoneCall.SHORT_S
+		call.come_back(_shell)
+		assert_eq(_shell.flow, GameShell.Flow.RUN, "it waits with the others")
+		assert_not_null(_shell.away_screen)
+	assert_eq(_shell.session, session)
+	session.host_away = false
+	session.host_away_changed.emit()
+	assert_eq(_shell.session, session, "not inside the session's own signal")
+	await wait_process_frames(1)
+	assert_null(_shell.away_screen)
+	assert_not_null(_shell.screen as JoinScreen, "and then it joins again")
+	assert_eq(_shell._was_in, "127.0.0.1:1", "nobody answering is not taken for a firewall")
+
+
+func test_a_run_the_host_kept_or_gave_up_is_not_joined_again() -> void:
+	for word: StringName in [&"put_away", &"called_off"]:
+		_shell.back_to_title()
+		await wait_process_frames(2)
+		_shell.start_solo()
+		_shell._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+		_shell.session.set(word, true)
+		var call := _call()
+		call.leave(_shell)
+		_now += 600.0
+		call.come_back(_shell)
+		assert_eq(_shell.flow, GameShell.Flow.RUN, "%s: heard, and the line is about to go" % word)
+		_shell._on_host_lost()
+		assert_not_null(_shell.host_lost_screen)
+		call.leave(_shell)
+		_now += 600.0
+		call.come_back(_shell)
+		assert_eq(_shell.flow, GameShell.Flow.HOST_LOST, "%s: the window that says so stays" % word)
+		assert_not_null(_shell.host_lost_screen)
+
+
 func test_the_phone_says_it_leaves_and_that_it_is_back() -> void:
 	var frame := FRAME_SCENE.instantiate() as PhoneFrame
 	frame.settings_path = settings_path

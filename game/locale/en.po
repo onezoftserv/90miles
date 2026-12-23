@@ -82,8 +82,11 @@ msgstr "(%d more lines here)"
 msgid "(no hay registro)"
 msgstr "(there is no log)"
 
-msgid "1. Abre la página de tu router en el navegador (suele ser %s) y abre el puerto UDP %d para %s.\n2. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces."
-msgstr "1. Open your router's page in the browser (usually %s) and forward UDP port %d to %s.\n2. Search the web for \"what is my IP\" and type it here. It can change."
+msgid "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y dale a «Pegar toc, toc»."
+msgstr "1. Search the web for \"what is my IP\" and type it here. It can change.\n2. Copy the invitation and send it.\n3. Somebody can't get in? Have them send you the \"Knock, knock\" their game gives them. Copy it and press \"Paste knock, knock.\""
+
+msgid "1. Tu IP pública: que la diga tu router, o búscala en internet («cuál es mi IP») y escríbela aquí.\n2. Copia el «Toc, toc», mándaselo solo a quien hospeda y espera sin cerrar esta ventana. En cuanto lo pegue, entras."
+msgstr "1. Your public IP: have your router say it, or search the web for \"what is my IP\" and type it here.\n2. Copy the \"Knock, knock,\" send it to the host only and wait without closing this window. As soon as they paste it, you are in."
 
 msgid "90 MILLAS %s, FALLO"
 msgstr "90 MILLAS %s, PROBLEM"
@@ -138,6 +141,9 @@ msgstr "Now: the usual look."
 
 msgid "Ahora: tu pinta. La ropa lleva el color de tu puesto."
 msgstr "Now: your own look. Your clothes keep your player color."
+
+msgid "Ahí no hay ningún «Toc, toc» entero. Copia todo el mensaje, o que te lo manden otra vez."
+msgstr "There is no whole \"Knock, knock\" in there. Copy all of the message, or have them send it again."
 
 msgid "Ajustes"
 msgstr "Settings"
@@ -301,6 +307,9 @@ msgstr "Copied"
 msgid "Copiada. Mándasela a tu gente: se pega entera en «Unirse»."
 msgstr "Copied. Send it to your friend: they paste all of it under \"Join.\""
 
+msgid "Copiado. Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras. Sirve diez minutos. Si Windows pregunta por la red, dale permiso."
+msgstr "Copied. Send it to the host and wait here: as soon as they paste it, you are in. It is good for ten minutes. If Windows asks about the network, allow it."
+
 msgid "Copiado. Pégalo en la página del juego o mándaselo a quien te lo dio."
 msgstr "Copied. Paste it on the game's page, or send it to whoever gave you the game."
 
@@ -309,6 +318,9 @@ msgstr "Copy"
 
 msgid "Copiar invitación"
 msgstr "Copy invitation"
+
+msgid "Copiar toc, toc"
+msgstr "Copy knock, knock"
 
 msgid "Correr"
 msgstr "Run"
@@ -409,11 +421,11 @@ msgstr "The port must be a number from 1 to 65535."
 msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
 
-msgid "El router dijo que no. A mano:"
-msgstr "The router said no. To do it by hand:"
+msgid "El router dijo que no. No importa, hay otra manera:"
+msgstr "The router said no. No matter, there's another way:"
 
-msgid "El router no contesta: puede que tenga eso apagado (se llama UPnP). A mano:"
-msgstr "No answer from the router: it may have this turned off (it's called UPnP). To do it by hand:"
+msgid "El router no contesta: puede que tenga eso apagado (se llama UPnP). No importa, hay otra manera:"
+msgstr "No answer from the router: it may have this turned off (it's called UPnP). No matter, there's another way:"
 
 msgid "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 msgstr "The party's run is saved: island %d, day %d. Continue it here."
@@ -487,6 +499,12 @@ msgstr "It's yours. Press to put it on your raft."
 msgid "Esa ayuda es pa' tus viajes: en bote ajeno vale la de quien lo puso."
 msgstr "That's for your own runs: on someone else's boat, their number counts, not yours."
 
+msgid "Esa casa tiene tu misma dirección. Si es la tuya, manda la primera invitación, la de «Hospedar partida»."
+msgstr "That house has the same address as yours. If it is yours, send the first invitation, the one under \"Host a game.\""
+
+msgid "Esa casa tiene tu misma dirección. Si es la tuya, que escriban %s en «Unirse»."
+msgstr "That house has the same address as yours. If it is yours, have them type %s under \"Join.\""
+
 msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
 
@@ -519,6 +537,12 @@ msgstr "Pick it in Recuerdos."
 
 msgid "Ese todavía no ha visto la Yuma."
 msgstr "That one hasn't seen la Yuma yet."
+
+msgid "Ese «Toc, toc» lo pega quien hospeda, en «Desde otra casa». Aquí va su invitación."
+msgstr "That \"Knock, knock\" is for the host to paste, under \"From another house.\" Their invitation goes here."
+
+msgid "Eso es una invitación. Aquí va el «Toc, toc» que te manden."
+msgstr "That is an invitation. The \"Knock, knock\" your friend sends you goes here."
 
 msgid "Eso no se olvida ni con ron."
 msgstr "Not even rum makes you forget that."
@@ -577,6 +601,9 @@ msgstr "Endings"
 msgid "Fuentes"
 msgstr "Fonts"
 
+msgid "Fuera del aro: correr"
+msgstr "Past the ring: run"
+
 msgid "Gastar menos batería"
 msgstr "Use less battery"
 
@@ -621,9 +648,6 @@ msgstr "This is as far as it went"
 
 msgid "Hasta aquí por hoy"
 msgstr "That's it for today"
-
-msgid "Hasta el borde: correr"
-msgstr "To the edge: run"
 
 msgid "Hay pelos y sombreros que se ganan en el camino."
 msgstr "There are hairstyles and hats to win along the way."
@@ -681,6 +705,9 @@ msgstr "THE LAST TIME YOU PLAYED"
 
 msgid "La balsa"
 msgstr "The raft"
+
+msgid "La conexión no ha vuelto. Si la partida sigue abierta, dale a «Conectar» otra vez: entras por donde mismo entraste."
+msgstr "Still no connection. If the game is still open, press \"Connect\" again: you get back in the way you came."
 
 msgid "La de siempre"
 msgstr "The usual look"
@@ -751,6 +778,9 @@ msgstr "List: left"
 msgid "Listo"
 msgstr "Done"
 
+msgid "Llamando a la otra casa. Que allá no cierren la ventana: suele ser un segundo, pero hay routers que tardan tres minutos."
+msgstr "Calling the other house. They shouldn't close their window: it usually takes a second, but some routers take three minutes."
+
 msgid "Llegaste"
 msgstr "You made it"
 
@@ -788,7 +818,7 @@ msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
 
 msgid "Lo demás se toca ahí mismo: una casilla de la bolsa, la fila de una lista, el aviso sobre una cosa."
-msgstr "Everything else is tapped right there: a slot of your bag, a row of a list, the notice over a thing."
+msgstr "For anything else, tap it right where it is: a bag slot, a row in a list, the notice over a thing."
 
 msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
 msgstr "It's on your raft. Press again to take it off."
@@ -807,6 +837,9 @@ msgstr "Send"
 
 msgid "Mandar invitación"
 msgstr "Send invitation"
+
+msgid "Mandar toc, toc"
+msgstr "Send knock, knock"
 
 msgid "Mando"
 msgstr "Gamepad"
@@ -832,6 +865,9 @@ msgstr "Menu"
 msgid "Milla %d de %d. %s"
 msgstr "Mile %d of %d. %s"
 
+msgid "Modo zurdo"
+msgstr "Left-handed"
+
 msgid "Morena"
 msgstr "Dark"
 
@@ -853,6 +889,9 @@ msgstr "Music"
 msgid "Nada"
 msgstr "None"
 
+msgid "Nadie contesta. Que allá le den a «Volver», revisen su IP, le pregunten a su router y te manden otro «Toc, toc». Si ni así, que hospede alguien más."
+msgstr "Nobody answers. Have them go back, check their IP, ask their router and send you another \"Knock, knock.\" If that fails, let somebody else host."
+
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandaron."
 msgstr "No address has been copied. Copy the invitation the host sent you."
 
@@ -864,6 +903,9 @@ msgstr "Nobody else is left standing. Your body waits 90 s; if you're not back, 
 
 msgid "No se pudo abrir el puerto %d."
 msgstr "Could not open port %d."
+
+msgid "No se pudo abrir un puerto. Prueba otra vez."
+msgstr "Could not open a port. Try again."
 
 msgid "No se pudo conectar."
 msgstr "Could not connect."
@@ -946,6 +988,9 @@ msgstr "Fullscreen"
 msgid "Pantalla completa (F11)"
 msgstr "Fullscreen (F11)"
 
+msgid "Para abrirlo a mano: el puerto UDP %d para %s, en la página de tu router, que suele ser %s."
+msgstr "To open it by hand: UDP port %d to %s, on your router's page, usually %s."
+
 msgid "Para el palo: %d de %d"
 msgstr "For the pole: %d of %d"
 
@@ -957,9 +1002,6 @@ msgstr "To pick it up another day: \"Save and quit.\""
 
 msgid "Para unirse: %s"
 msgstr "To join: %s"
-
-msgid "Para zurdos"
-msgstr "Left-handed"
 
 msgid "Pasaste por ahí %d veces."
 msgstr "You've been there %d times."
@@ -979,6 +1021,9 @@ msgstr "Paste the invitation or type the host's IP."
 msgid "Pegar"
 msgstr "Paste"
 
+msgid "Pegar toc, toc"
+msgstr "Paste knock, knock"
+
 msgid "Peinado %d"
 msgstr "Hairstyle %d"
 
@@ -996,6 +1041,9 @@ msgstr "Skin: Dark"
 
 msgid "Por internet, quien hospeda abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host forwards UDP port 7777 on their router."
+
+msgid "Preguntarle a mi router"
+msgstr "Ask my router"
 
 msgid "Primer viaje de %s que llega."
 msgstr "First run as %s that landed."
@@ -1175,7 +1223,7 @@ msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
 
 msgid "Señalar; dejando el dedo, chat rápido"
-msgstr "Point; keeping your finger down, quick chat"
+msgstr "Tap to point; hold for quick chat"
 
 msgid "Si %s guardó el que llevan juntos, está en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
 msgstr "If %s saved the one you share, it's in their game: have them open it there, then you press \"Join.\" Here you start a new one."
@@ -1183,8 +1231,8 @@ msgstr "If %s saved the one you share, it's in their game: have them open it the
 msgid "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí."
 msgstr "If %s saved the run you share (island %d), have them open it in their game. You join from here."
 
-msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede alguien más: hay casas donde no se puede."
-msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
+msgid "Si Windows pregunta por la red, dale permiso al juego. Para abrirlo a mano: el puerto UDP %d para %s, en la página de tu router, que suele ser %s."
+msgstr "If Windows asks about the network, allow the game. To open it by hand: UDP port %d to %s, on your router's page, usually %s."
 
 msgid "Si el viaje sigue, entras como estabas: a mirar y a opinar."
 msgstr "If the run goes on, you rejoin as you were: watching, with plenty of opinions."
@@ -1264,6 +1312,12 @@ msgstr "Screen shake"
 msgid "Textos: %s"
 msgstr "Texts: %s"
 
+msgid "Toc, toc"
+msgstr "Knock, knock"
+
+msgid "Toc, toc. Sirve diez minutos: copia este mensaje entero y, en tu juego, entra en «Desde otra casa» (si ya están de viaje, «Invitar» en el menú) y dale a «Pegar toc, toc»: %s"
+msgstr "Knock, knock. Good for ten minutes: copy this whole message and, in your game, go to \"From another house\" (\"Invite\" in the menu if the run is on) and press \"Paste knock, knock\": %s"
+
 msgid "Toca otra vez para elegirlo"
 msgstr "Tap again to pick it"
 
@@ -1281,9 +1335,6 @@ msgstr "Olive"
 
 msgid "Tu IP pública"
 msgstr "Your public IP"
-
-msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede alguien más."
-msgstr "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host."
 
 msgid "Tu gente llegó. Que te guarden café."
 msgstr "Your people made it. They'd better save you some coffee."
@@ -1306,6 +1357,21 @@ msgstr "Your oficio: %s"
 msgid "Tu pinta"
 msgstr "Your look"
 
+msgid "Tu router dijo que no. No importa: con tu IP basta."
+msgstr "Your router said no. No matter: your IP is enough."
+
+msgid "Tu router dijo que sí."
+msgstr "Your router said yes."
+
+msgid "Tu router está detrás de otro. Busca tu IP y prueba: a veces entra y a veces no."
+msgstr "Your router is behind another one. Look up your IP and try: sometimes it works and sometimes it doesn't."
+
+msgid "Tu router está detrás de otro: el de tu compañía, o uno que comparten varias casas. Abrir este no basta, pero hay otra manera:"
+msgstr "Your router is behind another one: your provider's, or one that several homes share. Opening this one isn't enough, but there's another way:"
+
+msgid "Tu router no contesta. No importa: con tu IP basta."
+msgstr "No answer from your router. No matter: your IP is enough."
+
 msgid "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella."
 msgstr "Your phone isn't on any Wi-Fi. Join one, or share your own and have the others connect to it."
 
@@ -1327,11 +1393,17 @@ msgstr "One moment"
 msgid "Un nombre y una cosa en el palo: no ayudan, dan gusto. En partida ajena, el nombre lo pone quien hospeda."
 msgstr "One name and one thing on the pole: no help, just for fun. In someone else's game, the host names the raft."
 
+msgid "Un router no le abre a cualquiera, pero sí a quien él llamó primero. Así que los dos juegos se llaman a la vez, y cada router se cree que fue idea suya."
+msgstr "A router won't open to just anybody, but it will to somebody it called first. So the two games call each other at once, and each router thinks it was its own idea."
+
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"
 
 msgid "Un toque: el juego le pide al router que deje entrar a tus amigos, y lo cierra cuando acabe la partida."
 msgstr "One press: the game asks your router to let your friends in, and closes it when the game ends."
+
+msgid "Un toque: el juego le pregunta tu IP y le pide que le abra a la otra casa mientras jueguen."
+msgstr "One press: the game asks it for your IP and to open to the other house while you play."
 
 msgid "Un toque: señalar"
 msgstr "Quick press: point"
@@ -1381,6 +1453,9 @@ msgstr "Save up: the cheapest thing in Recuerdos costs %d."
 msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
 
+msgid "Verlo en Windows"
+msgstr "Show me in Windows"
+
 msgid "Viaje %d de este grupo, que ya sabe llegar."
 msgstr "Run %d for this party. They know the way by now."
 
@@ -1423,6 +1498,12 @@ msgstr "Go back to the title to join again or play solo."
 msgid "Vuelves a la vida en la próxima isla."
 msgstr "You come back to life on the next cay."
 
+msgid "Windows deja entrar a tus amigos en unas redes y en otras no. Si no entra nadie, ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas."
+msgstr "Windows lets your friends in on some networks and not on others. If nobody can get in, go to \"Allow an app through firewall\" and check both boxes for 90 Millas."
+
+msgid "Windows no deja entrar a nadie a este juego. Ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas."
+msgstr "Windows is blocking everybody from this game. Go to \"Allow an app through firewall\" and check both boxes for 90 Millas."
+
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
@@ -1443,6 +1524,9 @@ msgstr "She's the best-dressed raft in the Straits."
 
 msgid "Ya es tuyo. Con − te devuelven %d puntos."
 msgstr "It's yours. Press − to get %d points back."
+
+msgid "Ya está adentro."
+msgstr "They're in."
 
 msgid "Ya está: al acabar el viaje, %s entra en tus recuerdos."
 msgstr "Done: %s joins your keepsakes when the run ends."
@@ -1621,6 +1705,9 @@ msgstr "Your first landing with somebody from the cays!"
 msgid "¡Tu viaje más rápido! Antes: %s."
 msgstr "Your fastest run to la Yuma! Before: %s."
 
+msgid "«Atrás» del teléfono"
+msgstr "the phone's Back"
+
 msgid "¿?"
 msgstr "???"
 
@@ -1647,9 +1734,6 @@ msgstr "Host another run?"
 
 msgid "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
 msgstr "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and check 90 Millas. And make sure you all have the same version."
-
-msgid "¿No entra nadie? Que hospede alguien más: hay casas donde no se puede."
-msgstr "Can't anybody get in? Let a friend host: in some homes it can't be done."
 
 msgid "¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:"
 msgstr "What were you doing when it happened? When you send it, write it here:"

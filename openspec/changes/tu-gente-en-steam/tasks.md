@@ -1,0 +1,71 @@
+**What can be built and merged before there is an account: groups 1 to 7.** Groups 1 to 4 do not even need `por-steam`: with a pretend platform they need only `te-invitan-a-otra`, and group 3 and tasks 4.1 and 4.3 also the `SteamLink` of `la-copia-de-steam`. Group 8 is the evening with two accounts.
+
+Two pull requests: groups 1 to 4, and groups 5 to 7. After the first one the plain copy plays and reads as before, and the Steam copy has the name and the wait but no list yet, because no backend that ships knows any friends. A third only if group 8 finds something to mend.
+
+New here: `FriendsPlaying`, `FriendParty`, `FriendList`, `GivenName`, `FriendsText`, and every member and test a task calls new. `remember_target()` and `FakePartyBackend` come from `mas-de-una-entrada`; `NetLook`, `look()`, `own_party()`, `InviteWords`, `offer_return()` and the shell's question about a body that waits from `te-invitan-a-otra`; `SteamBackend` and `test_steam_*` from `por-steam`; `SteamLink`, `fake_steam.gd` and `steam_names.json` from `la-copia-de-steam`. The rest exists.
+
+## 1. The list, with nothing to draw it
+
+- [ ] 1.1 `NetLook`: `host: String`, `island: int` and `day: int`, "" and 0 until somebody fills them (design D2).
+- [ ] 1.2 `FriendParty` (`game/scripts/net/friend_party.gd`, `RefCounted`): `target: NetJoinTarget` (the party's `token`, its `host`, and `friend_name` as `label`), `friend_name: String` (cleaned, "" when nothing is left of it), `hosts: bool`, `look: NetLook`, `ended: bool`, and `can_enter(waits_there: Callable) -> bool`: not ended, no reason in the look, and with room or with a body of one's own in it.
+- [ ] 1.3 `FriendsPlaying` (`game/scripts/net/friends_playing.gd`, `RefCounted`, design D1, D3 and D4): `who: Callable` (null when the platform cannot say, which changes nothing), `look: Callable`, `clean: Callable` (from 3.1 on the shell's; until it is set a name stays as it came), `watch(on: bool)`, `stir()` (the platform says that something changed), `poll(delta: float)`, `open_page() -> Array[FriendParty]` (drops the ended ones and orders the rest), `parties`, `in_focus: FriendParty`, `names_seen: PackedStringArray` (as they came and cleaned, kept until the game closes) and the signals `came(party)` and `changed(party)`. `WALK_S` 10, `STIR_S` 1, `LOOK_S` 5. A look that says gone the first time lists nothing; one that says it later ends the party; one that cannot tell changes nothing. A walk with no friend in a party ends it too, and one with a friend back in it opens it again where it is (`ended` is false). `watch(true)` twice is once. `watch(false)` forgets the parties and does not hear the looks under way.
+- [ ] 1.4 `NetBackend.friends_playing() -> FriendsPlaying`, null by default. `NetManager._process` already calls `backend.poll()`: whoever has a list calls its `poll()` from there. `FakePartyBackend`: a list whose friends and looks the test writes.
+- [ ] 1.5 `test_tu_gente.gd` (new, no shell): "The parties of one's friends", all but what is Steam's; the order; one name twice; a host on the list whom the platform shows in no party; a party of two friends when the one it is named after leaves, when the other leaves too, and when one comes back; `who` that cannot say, with rows and without; a look that never answers does not stop the others; `stir()` twenty times in a second reads once; the list and its backend are freed (`weakref`). `test_net_backend_contract.gd`: a bare `NetBackend` and `EnetBackend` answer null. `test_se_ve_que_abre.gd` still passes: no file of this group names `GameSettings` nor a screen.
+- [ ] 1.6 Import, smoke and GUT pass.
+
+## 2. The list in "Unirse"
+
+- [ ] 2.1 `FriendList` (`game/scenes/shell/friend_list.gd/.tscn`, a `VBoxContainer`, design D5): the heading, a `ScrollContainer` and the rows, as `LoVistoPage` makes them, `RecuerdosScreen.ROW_PX` high, four in view, save for the mouse (design D5). `show_parties(list: FriendsPlaying, waits_there: Callable)`, `first_open() -> Button`, `let_go(on: bool)` for a join under way, the signals `picked(target: NetJoinTarget)` and `said(line: String)`. Its constants are the texts of "Friends who are playing"; the row and the line are static functions, `row_text(party)` and `line_of(party)`, and the second uses `InviteWords`, save for its own three: a row that can be entered, one with "Con" (with no name left, «alguien de tu lista»), and one that ended with its last look still seeing it.
+- [ ] 2.2 `JoinScreen`: `%Friends` between the rule and the hint, hidden with nobody; `show_friends(list: FriendsPlaying, waits_there: Callable)`, which gives the focus to `first_open()` if there is one. The line by design D6, the top of the window by D7. A press, by D8; with no name left the field reads "Alguien", which `por-steam` (7.4) asks for too: whoever comes first writes it. `show_connecting()` and `_try()` let go of the rows and `show_failed()` gives them back, still with the focus where it puts it today, on "Conectar" or "Toc, toc", or on "Volver a entrar" where `offer_return()` does.
+- [ ] 2.3 `GameShell`: `watch()` in `_show()`, on for `Flow.TITLE` and `Flow.JOIN` and off for the rest, and off in `_enter_run()`, which does not go through `_show()`; `show_join()` calls `show_friends()` after `remember()`, when the backend has a list.
+- [ ] 2.4 `test_tu_gente_solo.gd` (new, exactly 1 player, offline, through the shell with `ShellHarness` and a `FakePartyBackend`): every scenario of "Friends who are playing", "The list of friends stays still" and "The last address", by keyboard, by gamepad and by mouse; a row that appears under a still pointer; a list whose platform closes half way, and a press after that; a failure of five rows, up to a row and back; Esc from a row goes to the title; "Volver" during the join, and the list again; a run played alone afterwards asks the platform nothing.
+- [ ] 2.5 `test_shell_join_rules.gd` and `test_shell_platform.gd` (with no list, as before), `test_letras_con_el_mando.gd`, `test_del_campo_se_sale_solo.gd` (Up from the field goes to the last row, and Down comes back to write), `test_el_mando_entero.gd` (the list with a gamepad alone, down to the field and back), `test_menu_windows.gd` ("Everything at once", in both languages and with large letters).
+- [ ] 2.6 Import, smoke and GUT pass.
+
+## 3. The name
+
+- [ ] 3.1 `GivenName.clean(raw: String) -> String` (`game/scripts/ui/given_name.gd`, static, design D11). `_show()` gives it to the list as `clean`, before the first `watch(true)`; "[unknown]" is no name.
+- [ ] 3.2 `GameSettings.name_or(given: String) -> String` and `GameShell.own_name() -> String` (design D10), which asks `SteamLink.player_name()` each time and gives it cleaned. `_on_hosting()`, `_on_joining()` and `_begin_solo()` read it.
+- [ ] 3.3 `TitleScreen.ask_name(source, given = "")`, `NamePrompt.ask(source, given = "")`; `SettingsScreen.given_name`, set by the shell before `bind()` (design D12). The name window selects the text again after its language button, which gives the focus back to the field, while the text is still the one given. With "" the three do what they do today.
+- [ ] 3.4 `test_given_name.gd` (new): the scenarios of "The name a platform gives" about letters; a name of 40 letters; one that is all emoji; a loose accent; a space at each end; every letter kept is drawn by both fonts, asked as `test_fonts.gd` does. `test_mijo_y_mija_solo.gd` still passes. `test_first_launch_name.gd`: the new scenarios, with the field left as it came, changed, emptied and with Esc, after the language button, after Down and Up, and with a gamepad (A and Start; X held, and another name), and the settings file read back each time; Ajustes in and out. `test_tu_gente_solo.gd`: alone and hosting. `test_dos_tocayos.gd`: a host and a guest with one Steam name are "Papo" and "Papo 2". A test that reads `game_shell.gd` and finds `settings.player_name` in no line that sets `local_name`.
+- [ ] 3.5 Import, smoke and GUT pass.
+
+## 4. The wait, and the report
+
+- [ ] 4.1 `GameShell` hears `SteamLink.window_changed` (design D13): `_steam_over: bool` beside `_looks_away`, `hud.pause_menu.pause_alone()` when it opens in a run, and `_wait_for_eyes()` for a run that was loading.
+- [ ] 4.2 `test_mirando_pa_otro_lado.gd` (exactly 1 player): "Steam's window" in a run, while it loads (a new one and one gone on with, each with its own map and day behind the menu), with the run menu already open, with a page open, asleep; hosting alone, nothing stops; closed twice or never opened, nothing happens.
+- [ ] 4.3 `FaultReport` (design D16): `ACCOUNT_MARK` "(cuenta)", never translated, as `NAME_MARK`; the shapes in `clean()`; the names in `names_of()`, with a backend that knows no friends and with none at all.
+- [ ] 4.4 `test_contar_un_fallo.gd`: the new scenario; an account that begins with 7656120; the numbers in the log of the last session that died; a seed, a day and a version stay whole; the run in the file opens again; the plain copy's report letter for letter as before.
+- [ ] 4.5 The texts of `FriendList` with their English in `tools/text/en_menus.json`, `python3 -I tools/text/build_po.py`, the constants in the list of `test_el_ingles.gd`; `test_el_ingles_parejo.gd`.
+- [ ] 4.6 Import, smoke and GUT pass. **First pull request.**
+
+## 5. Steam behind the list
+
+- [ ] 5.1 `steam_names.json`: the names of design.md that no other change has put there yet (`la-cola-en-steam` brings two of the five). `steam.yml` compares them with the real add-on in this pull request, with no account: what it complains about is mended here. `fake_steam.gd`: a friend who plays, alone or in a lobby; a name that comes late; -1 friends; the three calls and the two signals.
+- [ ] 5.2 `SteamBackend`: `friends_playing()`, null until Steam has started well and then the same one until the game closes. `who` walks the account's list as "The parties of one's friends" says, with 0x04 in both calls, and cannot say with -1 friends or with Steam closed since. The two signals call `stir()`, and `lobby_data_update` answers these looks as it answers those of an invitation. `look()` fills the three new fields of `NetLook`. Lobby and account numbers are texts outside the backend.
+- [ ] 5.3 `test_steam_backend.gd`: what is Steam's in "The parties of one's friends", and a friend's lobby whose data is asked for twice before the first answer. The three readers of `steam_names.json` pass with the new names. `test_por_steam_net.gd`: a friend comes in by pressing the row; one who was put out presses it, and reads why not; a full party with one's own body in it.
+- [ ] 5.4 `net_backends.tres`: the hint of "Unirse" in the row `steam`. `test_net_backend_table.gd`, `test_title_screen.gd`. The shipped row does not move.
+- [ ] 5.5 Import, smoke and GUT pass.
+
+## 6. What Steam's friends list says
+
+- [ ] 6.1 A function of `SteamLink` that takes a dictionary of texts, clears what was there and sets each key, does nothing with Steam closed, and answers whether Steam took them all.
+- [ ] 6.2 `FriendsText` (`game/scripts/store/friends_text.gd`, a `Node`, design D14): `attach(to: GameShell)`, the five tokens and the two keys as constants, `static func of(shell: GameShell) -> Dictionary`.
+- [ ] 6.3 `tools/build/friends_list/`: `english.txt`, `spanish.txt` and `latam.txt`, in the format Valve's page gives, read before writing them (design D15). `tools/build/test_friends_list.py`, which says at its top which page that is and what day it was read: the same tokens in the three, the two in Spanish equal, and tokens and keys against the constants of `friends_text.gd`.
+- [ ] 6.4 `test_friends_text.gd` (new, exactly 1 player, through the shell with the pretend Steam): alone, from the title to the summary; hosting alone; a Steam that does not take a key, and takes it a second later; with the run menu open; with Steam closed. `test_por_steam_net.gd`: "Two in one party", and a guest by address.
+- [ ] 6.5 Import, smoke, GUT and the Python tool suites pass.
+
+## 7. Documents and checks
+
+- [ ] 7.1 `docs/v2/steam.md` ("Join" in "What the player sees", "Small things"): built, and what came out different. `docs/v2/README.md`, its row. `docs/GAME_DESIGN.md` §17. `docs/REFERENCE_DST.md`, "Server browser, visibility and passwords": what we took. `docs/release/steam.md`: the three texts have to be uploaded again whenever one changes. `tasks/tu-gente-en-steam.md`.
+- [ ] 7.2 Looked at in both languages at 640×360, with letters normal and large: "Unirse" with nobody, one, four and seven parties; the focus on a full one and on one that ended; a failed join under four rows; the name window and Ajustes with a name of Steam's.
+- [ ] 7.3 Import twice, smoke, GUT, the Python tool suites, `openspec validate`. **Second pull request.**
+
+## 8. With an account
+
+- [ ] 8.1 The three texts uploaded, by the owner. Then Steam's test page for them, and the list seen from an account in Spanish of Spain, one of Latin America, one in English and one in a language with no text: what the last one reads is written down.
+- [ ] 8.2 Two accounts, on two computers. A friend in the lobby, in a run and at sea: what the row says and how long it takes to appear with "Unirse" already open. The party that fills up and the one that closes. How long it takes to walk the longest list of friends at hand.
+- [ ] 8.3 With a third account: a party where only a guest is a friend ("Con"): whether it is listed, and whether it lets anybody in without an invitation (case 14 of `docs/v2/steam.md`). Somebody put out who tries by "Unirse" (case 12). A fifth who presses a row that has just filled up (case 6): the seats may be filled by address.
+- [ ] 8.4 Steam's window over the game (case 8), with the normal picture and with the one for old graphics cards, on a run alone: whether it is seen, whether the run stops, and what the Esc and the gamepad button that close it do to the menu under it. If they close the menu, that is mended here: the menu takes no press for the first moment after the window closes.
+- [ ] 8.5 The text of "Contar un fallo" read whole after that evening, looking for a name or a number of anybody.
+- [ ] 8.6 If something was mended: import, smoke and GUT pass. **Third pull request.** `tasks/tu-gente-en-steam.md` gets whatever stays open.

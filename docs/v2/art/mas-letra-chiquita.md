@@ -38,11 +38,13 @@ Nothing in the sheet has an outline, and `kit.problems()` is told so: it is all 
 
 ### How it gets into the game
 
-Copy the sheet to `tools/art/fixes/mood/` and add this row to `tools/art/mood_fx.json`. Tried with this very row: `mood.py` takes it and the bytes stay the same. It goes in as one frame because `mood.py` only knows frames side by side in one row; the cells are the table's.
+Copy the sheet to `tools/art/fixes/mood/` and add this row to `tools/art/mood_fx.json`. Tried with this very row: `mood.py` takes it and the bytes stay the same. It goes in as one frame because `mood.py` only knows frames side by side in one row; the cells are the table's. `"sea/rompientes.png"` goes into the list of `tools/art/test_mood.py`, after `"sea/rock_surf.png"`.
 
 ```json
 {"source": "rompientes.png", "to": "sea/rompientes.png", "frame": [192, 144], "frames": 1, "colours": ["#1f649c", "#2a5578", "#2b93bd", "#45a9cf", "#8fe0f0", "#9badb7", "#cbdbfc", "#ffffff"]}
 ```
+
+**What names it** is `game/scenes/crossing/crossing.tscn`: the lines to add there, the node `Breakers` with its two children, are in `data/crossing_rompientes.txt`.
 
 ## Where each crest goes
 
@@ -151,10 +153,10 @@ Each was read for something the game cannot show. There is no sheet to paint.
 
 ## What the code has to give
 
-- `CrossingBreakersLook` (`scenes/crossing/crossing_breakers_look.gd`): a `Node2D` in the group `art_view`, `z_as_relative` off, z -37, on a crossing that slides; the rule above from `elapsed_s`; `modulate` by the night's share; nothing once the crossing is finished. Two children of its own, `z_as_relative` off: the water at the hull (z -17) and round each swimmer (z 1).
+- `CrossingBreakersLook` (`scenes/crossing/crossing_breakers_look.gd`): a `Node2D` in the group `art_view`, `z_as_relative` off, z -37, on a crossing that slides; the rule above from `elapsed_s`; `modulate` by the night's share; nothing once the crossing is finished. It is the node `Breakers` of `data/crossing_rompientes.txt`, with the sheet as its exported `texture`. Two children of its own, `z_as_relative` off: `AtTheHull`, the water at the hull (z -17), and `RoundSwimmers`, round each swimmer (z 1).
 - It draws to the view's edge, and not only inside `sea_rect()`, which ends at x 512.
 - In `CrossingHazards`: the lookout's marks over the fog, by the line above, with four rows and the night's `modulate`, when `Crossing.sight_tiles()` answers. The marks at the sea's edge keep their three.
-- In `tools/art/mood_fx.json`: the row. In `game/assets/art/sea/License.txt`: `rompientes.png` in a block of our own work, painted by `docs/v2/art/painters/rompientes.py`.
+- In `tools/art/mood_fx.json`: the row. In the `License.txt` of `tools/art/fixes/mood/` and of `game/assets/art/sea/`: `rompientes.png` in a block of our own work, painted by `docs/v2/art/painters/rompientes.py`.
 
 ## Easy to undo by mistake
 

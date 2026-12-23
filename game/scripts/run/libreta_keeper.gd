@@ -486,7 +486,8 @@ func _show_how_to_play() -> void:
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move
 ## keys run together ("[W][A][S][D]"), or one name when they share it (a stick). con-ojos-frescos: between brackets,
-## so each is drawn as the key it is, as on every sign of the run.
+## so each is drawn as the key it is, as on every sign of the run. On a phone's glass nothing is pressed to run: the
+## thumb goes past the ring.
 static func how_to_play_text(text: HudText, locale: String, device: InputLabels.Device) -> String:
 	var move: PackedStringArray = []
 	for action: StringName in MOVE_ACTIONS:
@@ -494,9 +495,15 @@ static func how_to_play_text(text: HudText, locale: String, device: InputLabels.
 		if not label.is_empty() and not move.has(label):
 			move.append(label)
 	var keys: Array = ["".join(Array(move).map(func(key: String) -> String: return "[%s]" % key)) if move.size() == 4 and move[0].length() == 1 else "[%s]" % "/".join(move)]
+	var on_glass: bool = TouchNames.glass()
 	for action: StringName in HOW_TO_PLAY_ACTIONS:
-		keys.append(InputLabels.label_for(action, device, text, locale))
-	return text.line(&"controls_page", locale) % keys
+		if not (on_glass and action == &"run"):
+			keys.append(InputLabels.label_for(action, device, text, locale))
+	# al-alcance-del-dedo: a phone is set to "one press" from its first launch, and there letting go stops nothing.
+	var page: StringName = &"controls_page"
+	if on_glass:
+		page = &"controls_page_touch_once" if PlayerInput.one_press else &"controls_page_touch"
+	return text.line(page, locale) % keys
 
 
 func _show(entry: Dictionary) -> void:

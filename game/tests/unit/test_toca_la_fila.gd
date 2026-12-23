@@ -211,6 +211,32 @@ func test_a_tap_on_a_talk_goes_on_and_on_a_note_closes_it() -> void:
 	assert_false(note.is_open())
 
 
+# al-alcance-del-dedo: the capture's card reaches into where the thumb may put the stick, at either side.
+func test_a_tap_anywhere_on_the_captures_card_goes_on_with_either_hand_and_the_bag_is_away() -> void:
+	await _run()
+	var shell: GameShell = frame.shell
+	var body := shell.session.body(1)
+	assert_not_null(frame.bag.strip())
+	CaptureRules.capture(body, body, (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol)
+	var scene := CaptureScene.of(shell.session)
+	scene.on_captured(body, null)
+	await _frames(3)
+	var card: ScenePanel = shell.hud.scene_panel
+	assert_true(card.visible)
+	assert_null(frame.bag.strip(), "the scene has the picture to itself")
+	assert_false(frame.bag.takes(Vector2(320.0, TouchBag.TOP_PX + 8.0)))
+	for left_handed: bool in [false, true]:
+		shell.settings.left_handed = left_handed
+		await _frames(2)
+		assert_eq(frame.controls.left_handed, left_handed)
+		# What is at the end where the thumb of that hand puts the stick.
+		for part: Rect2 in [card.arrow_rect(), card.key_rect()] if left_handed else [card.portrait_rect()]:
+			await get_tree().create_timer(FingerPanels.JUST_OPENED_MS / 1000.0 + 0.05).timeout
+			var before: int = scene.current_serial
+			await _tap(part.get_center())
+			assert_gt(scene.current_serial, before, "%s, left-handed %s" % [part, left_handed])
+
+
 func test_the_dominoes_turn_under_a_finger() -> void:
 	await _run()
 	var dials := await _open("dials") as DominoDialPanel

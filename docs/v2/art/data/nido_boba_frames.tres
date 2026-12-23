@@ -1,0 +1,66 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/nido_boba.png" id="nido_boba"]
+
+[sub_resource type="AtlasTexture" id="step_0_0"]
+atlas = ExtResource("nido_boba")
+region = Rect2(0, 0, 36, 24)
+
+[sub_resource type="AtlasTexture" id="step_1_0"]
+atlas = ExtResource("nido_boba")
+region = Rect2(36, 0, 36, 24)
+
+[sub_resource type="AtlasTexture" id="step_2_0"]
+atlas = ExtResource("nido_boba")
+region = Rect2(72, 0, 36, 24)
+
+[sub_resource type="AtlasTexture" id="step_3_0"]
+atlas = ExtResource("nido_boba")
+region = Rect2(108, 0, 36, 24)
+
+[sub_resource type="AtlasTexture" id="rim_0"]
+atlas = ExtResource("nido_boba")
+region = Rect2(144, 0, 36, 24)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("step_0_0")
+}],
+"loop": false,
+"name": &"step_0",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("step_1_0")
+}],
+"loop": false,
+"name": &"step_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("step_2_0")
+}],
+"loop": false,
+"name": &"step_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("step_3_0")
+}],
+"loop": false,
+"name": &"step_3",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("rim_0")
+}],
+"loop": false,
+"name": &"rim",
+"speed": 1.0
+}]
