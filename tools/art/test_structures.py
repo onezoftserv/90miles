@@ -219,6 +219,16 @@ class BuildTests(unittest.TestCase):
         listed = {path.name for path in structures.DEFAULT_FIXES.glob("*.png")}
         self.assertEqual(listed - names, set(), "every hand source is used")
 
+    def test_naming_sheets_builds_those_alone_and_reads_no_pack_for_the_others(self):
+        recipe = {"sheets": [{"out": "structures/a.png", "frame": [4, 4], "frames": [[{"cut": "nowhere", "rect": [0, 0, 4, 4], "map": "x"}]]},
+                             {"out": "structures/b.png", "frame": [4, 4], "frames": [[{"hand": "block.png"}]]}]}
+        self.fixture.hand("block.png", filled(WOOD, 2, 2))
+        self.assertEqual(list(self.fixture.build(structures.only(recipe, ["structures/b.png"]))), ["structures/b.png"])
+        self.assertEqual(list(self.fixture.build(structures.only(recipe, ["b"]))), ["structures/b.png"], "by its file name too")
+        self.assertIs(structures.only(recipe, None), recipe, "no name: every sheet")
+        with self.assertRaisesRegex(structures.StructureError, "structures/c.png"):
+            structures.only(recipe, ["structures/c.png"])
+
     def test_a_recipe_without_sheets_is_refused(self):
         path = pathlib.Path(self.scratch.name) / "recipe.json"
         path.write_text(json.dumps({"sources": {}}), encoding="utf-8")

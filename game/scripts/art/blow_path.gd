@@ -18,6 +18,10 @@ const ASIDE_S: float = 0.5
 const CATCH_UP_S: float = 0.85
 ## The px between a rock gone by and the hull's side.
 const CLEAR_PX: float = 2.0
+## A piece that goes by is back in its own place this long after it has been level with the hull; from
+## `BESIDE_S` on it is going back.
+const BESIDE_S: float = 1.4
+const BY_S: float = 2.6
 ## Debris that has struck: its two halves are gone after this long.
 const APART_S: float = 0.75
 
@@ -33,6 +37,14 @@ static func overlap_px(apart_px: float, half_px: float, hull_half_px: float) -> 
 static func held_px(since_s: float, overlap: float, reach_px: float) -> float:
 	var near: float = clampf(1.0 + since_s / APPROACH_S, 0.0, 1.0)
 	return reach_px * near * clampf(overlap / GRIP_PX, 0.0, 1.0)
+
+
+## How far aside of its place a piece is drawn that goes by a hull or only grazes it (`overlap`, what the rules'
+## lane has over the rules' deck): `apart_px` from the hull's middle, it needs `clear_px` to be clear of the
+## picture. It drifts out as it comes, slowly, and back once it has gone by.
+static func aside_px(since_s: float, overlap: float, apart_px: float, clear_px: float) -> float:
+	var near: float = clampf(1.0 + since_s / APPROACH_S, 0.0, 1.0) if since_s < BESIDE_S else clampf((BY_S - since_s) / (BY_S - BESIDE_S), 0.0, 1.0)
+	return signf(apart_px) * maxf(clear_px - absf(apart_px), 0.0) * near * (1.0 - clampf(overlap / GRIP_PX, 0.0, 1.0))
 
 
 ## Where a rock that struck is drawn from its own place `since_s` after it: thrown back off the bow, then round

@@ -52,6 +52,13 @@ const LAMP_OUTLINE: Color = Color("222034")
 const LAMP_BRASS: Color = Color("d9a066")
 const LAMP_GLASS: Color = Color("847e87")
 const LAMP_LIT: Color = Color("fbf236")
+## lo-que-se-prende: the node its light is drawn on, the shed's bulb as the engine beats, and the two
+## smokes of its chimney.
+const GLOW_NODE: StringName = &"Glow"
+const BULB_LIT: Color = Color("f6dcb4")
+const BULB_BRIGHT: Color = Color("ffffff")
+const EXHAUST: Color = Color("9badb7", 0.9)
+const CUT_SMOKE: Color = Color("222034", 0.9)
 
 ## Append-only: sent.
 enum State {
@@ -96,6 +103,16 @@ var _session: CoopSession = null
 var _light_local: Vector2 = Vector2.ZERO
 var _clock_s: float = 0.0
 var _drawn: int = -1
+var _glow: Node2D = null
+
+
+func _init() -> void:
+	_glow = Node2D.new()
+	_glow.name = GLOW_NODE
+	_glow.material = CanvasItemMaterial.new()
+	(_glow.material as CanvasItemMaterial).light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_glow.draw.connect(_draw_glow)
+	add_child(_glow)
 
 
 ## Every peer, with this node in the session at its POI's cell: follows `of_poi`'s generator; its light
@@ -143,6 +160,7 @@ func _process(delta: float) -> void:
 	if state != State.OFF or _drawn != state:
 		_drawn = state
 		queue_redraw()
+		_glow.queue_redraw()
 
 
 ## `delta` seconds pass: a running generator burns them; the host stops it at none left and cuts it at
@@ -418,28 +436,51 @@ func _is_host() -> bool:
 	return not is_inside_tree() or multiplayer.is_server()
 
 
-# Drawing only, over the shed: running, a lit bulb by the door and exhaust puffs; cut, a wisp of black
-# smoke. el-canal-68: the bulb (a lamp's flame) glows at the data's `lamp_offset`; a lamp has no exhaust
-# and its flame flickers taller. el-farol-del-carguero: one that draws its lamp hangs it there first.
+# Drawing only, over the shed: running, its bulb lit and puffs out of its chimney; cut, a wisp of black
+# smoke. el-farol-del-carguero: one that draws its lamp hangs it first.
 func _draw() -> void:
 	if data != null and data.draws_lamp:
 		_draw_lamp(data.lamp_offset)
-	var exhaust: bool = data == null or data.exhaust
-	var lamp: Vector2 = data.lamp_offset if data != null else Vector2(0.0, -14.0)
+	if data != null and not data.exhaust:
+		return
 	if state == State.RUNNING:
-		var beat: bool = fposmod(_clock_s, 0.5) < 0.25
-		if exhaust:
-			draw_rect(Rect2(lamp.x - 1.0, lamp.y - 1.0, 2.0, 2.0), Color(1.0, 0.95, 0.7, 1.0) if beat else Color(1.0, 0.85, 0.5, 1.0))
-			for k: int in 3:
-				var rise: float = fposmod(_clock_s * 6.0 + float(k) * 4.0, 12.0)
-				draw_rect(Rect2(5.0 + float(k % 2), -16.0 - rise, 2.0, 2.0), Color(0.55, 0.55, 0.55, 1.0 - rise / 12.0))
-		else:
-			draw_rect(Rect2(lamp.x - 2.0, lamp.y - 2.0, 4.0, 4.0), Color(1.0, 0.8, 0.4, 0.35))
-			draw_rect(Rect2(lamp.x - 1.0, lamp.y - (2.0 if beat else 1.0), 2.0, 3.0 if beat else 2.0), Color(1.0, 0.9, 0.55, 1.0))
-	elif state == State.CUT and exhaust:
-		for k: int in 3:
-			var rise: float = fposmod(_clock_s * 3.0 + float(k) * 5.0, 15.0)
-			draw_rect(Rect2(4.0 + float(k % 2) * 2.0, -14.0 - rise, 2.0, 2.0), Color(0.13, 0.13, 0.2, 1.0 - rise / 15.0))
+		_draw_smoke(EXHAUST, 6.0, 14.0)
+	elif state == State.CUT:
+		_draw_smoke(CUT_SMOKE, 3.0, 18.0)
+
+
+# What burns, at the data's `lamp_offset`, on a node of its own that the night's tint does not darken: the
+# bulb of the shed, or (el-canal-68) a lamp's flame, which flickers taller.
+func _draw_glow() -> void:
+	if state != State.RUNNING:
+		return
+	var lamp: Vector2 = data.lamp_offset if data != null else Vector2(0.0, -14.0)
+	var beat: bool = fposmod(_clock_s, 0.5) < 0.25
+	if data == null or data.exhaust:
+		_glow.draw_rect(Rect2(lamp - Vector2(4.0, 2.0), Vector2(8.0, 4.0)), Color(BULB_LIT, 0.2))
+		_glow.draw_rect(Rect2(lamp - Vector2(3.0, 3.0), Vector2(6.0, 6.0)), Color(BULB_LIT, 0.2))
+		_glow.draw_rect(Rect2(lamp - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), BULB_BRIGHT if beat else BULB_LIT)
+	else:
+		_glow.draw_rect(Rect2(lamp.x - 2.0, lamp.y - 2.0, 4.0, 4.0), Color(1.0, 0.8, 0.4, 0.35))
+		_glow.draw_rect(Rect2(lamp.x - 1.0, lamp.y - (2.0 if beat else 1.0), 2.0, 3.0 if beat else 2.0), Color(1.0, 0.9, 0.55, 1.0))
+
+
+# Three puffs one behind the other out of the chimney's mouth, up to `high` px at `speed` px a second: each
+# leaves small, swells, leans with the breeze and fades. Whole pixels only.
+func _draw_smoke(color: Color, speed: float, high: float) -> void:
+	var mouth: Vector2 = data.exhaust_offset if data != null else Vector2(0.0, -16.0)
+	for k: int in 3:
+		var rise: float = fposmod(_clock_s * speed + float(k) * high / 3.0, high)
+		var age: float = rise / high
+		var tint := Color(color, color.a * (1.0 - age))
+		var at: Vector2 = (mouth + Vector2(roundf(age * 4.0), -rise)).floor()
+		if age < 0.3:
+			draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), tint)
+			continue
+		var half: float = 2.0 if age < 0.65 else 3.0
+		draw_rect(Rect2(at - Vector2(half, half - 1.0), Vector2(half * 2.0, half * 2.0 - 2.0)), tint)
+		draw_rect(Rect2(at - Vector2(half - 1.0, half), Vector2(half * 2.0 - 2.0, 1.0)), tint)
+		draw_rect(Rect2(at + Vector2(1.0 - half, half - 1.0), Vector2(half * 2.0 - 2.0, 1.0)), tint)
 
 
 # A ship's lamp on its bracket, its glass round `at` (dark, or warm while it burns).

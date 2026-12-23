@@ -294,10 +294,13 @@ func test_the_houses_hold_their_things_and_the_parts_lie_behind_them() -> void:
 			shaded_signs += 1
 	assert_eq(shaded_signs, 3, "a slogan in each house; the crossed sticks outside")
 	# Each slogan has a reply written under it, in both tongues.
+	var replied: int = 0
 	for sign_data: IslandSignData in _drawn().signs:
-		if sign_data.look == &"slogan":
+		if [&"slogan", &"muro_avanzada", &"muro_plan"].has(sign_data.look):
+			replied += 1
 			assert_true(sign_data.text_es.contains("y debajo"), "%s: a reply under the slogan" % sign_data.glyph)
 			assert_true(sign_data.text_en.contains("under it"), "%s: in English too" % sign_data.glyph)
+	assert_eq(replied, 3, "three walls, each with a word of its own")
 
 
 func test_three_roofs_three_blocks() -> void:
@@ -334,8 +337,8 @@ func test_the_well_and_the_dock() -> void:
 	for id: StringName in [&"pozo_oxidado", &"muelle"]:
 		var look: DecorLook = looks.look_for(id, built.terrain.terrain_at(decor[id]))
 		assert_true(look != null and look.texture != null, "%s is drawn" % id)
-		# las-cosas-del-caserio: the dock is a wreck lying over the water.
-		assert_eq(look.upright, id != &"muelle", "%s stands, the dock lies flat" % id)
+		# barcos-de-verdad: the dock stands on its piles over the water, its land end flat on the ground (Pier).
+		assert_true(look.upright, "%s stands" % id)
 
 
 func test_the_coast_matches_the_standards() -> void:

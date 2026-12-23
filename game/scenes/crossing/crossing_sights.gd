@@ -86,7 +86,13 @@ static func _is_quiet(plan: CrossingPlan, at_s: float, from: SeaSightTable) -> b
 ## position and down the sea at the speed of everything else that floats.
 func spot_of(entry: Dictionary, crossing: Crossing) -> Vector2:
 	var deck: Vector2 = crossing.deck_center()
-	return Vector2(deck.x + (float(entry["lane"]) - crossing.steer.position) * Crossing.TILE_PX, deck.y - (float(entry["time_s"]) - crossing.elapsed_s) * crossing.beat_speed_px())
+	var since: float = crossing.elapsed_s - float(entry["time_s"])
+	var x: float = deck.x + (float(entry["lane"]) - crossing.steer.position) * Crossing.TILE_PX
+	# la-balsa-de-verdad: a crew that steers over to it goes by it, not over it.
+	var hits := CrossingHits.of(crossing)
+	if hits != null:
+		x += hits.aside_of(crossing, x, (entry["sight"] as SeaSightData).region.size.x / 2.0, since)
+	return Vector2(x, deck.y + since * crossing.beat_speed_px())
 
 
 ## The entries on the sea now.

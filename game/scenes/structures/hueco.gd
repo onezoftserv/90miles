@@ -19,7 +19,7 @@ const POINT_PRIORITY: int = 2
 ## Its look: the open pit, and the pit with something showing at its bottom.
 ## It lies flat on its cell (the frame's bottom on the cell's), over the terrain's decals and under
 ## every actor, as flat decor does.
-const ART: SpriteFrames = preload("res://assets/art/structures/hueco_frames.tres")
+const ART: SpriteFrames = preload("res://assets/art/decals/hueco_frames.tres")
 const ART_FOOT_PX: float = 8.0
 const LOOK_OPEN: StringName = &"open"
 const LOOK_STASH: StringName = &"stash"

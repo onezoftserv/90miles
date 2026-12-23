@@ -22,9 +22,9 @@ const COMITE_PATH: String = "res://resources/npc_comite_fefa.tres"
 ## The fallback floor lies under everything, the objects that lie flat on the sand (z -1) too.
 const FLOOR_Z: int = -50
 const SETTLE_FRAMES: int = 45
-## Cells of each gallery, and the pixels each cell is (a cell is two tiles wide so a dog or an eel
+## Cells of each gallery, and the pixels each cell is (a cell is three tiles wide so a rack or an eel
 ## has room).
-const CELL_PX: Vector2i = Vector2i(40, 40)
+const CELL_PX: Vector2i = Vector2i(48, 48)
 const COLUMNS: int = 8
 
 var _zoom: int = 4

@@ -94,9 +94,13 @@ const VIGIL_EPSILON: float = 0.000001
 @export var route_lap_s: float = 0.0
 ## Tiles the loop keeps from the island's convex hull.
 @export var route_offshore_tiles: float = 4.0
-## la-moto: the hull the patrol look draws (`move` and `idle`, centred on the creature's position);
-## null draws the coast guard launch of GuardacostasArt. Art only: it never changes the simulation.
+## la-moto: the hull the patrol look draws (`move` and `idle`); null draws the coast guard launch of
+## GuardacostasArt. Art only: it never changes the simulation.
 @export var hull_frames: SpriteFrames = null
+## barcos-de-verdad: the pixel of those frames on the creature's position (bow toward +x, not mirrored),
+## the middle of the hull and not of its riders, and the row the sea comes up to. (0, 0) centres the frame.
+@export var hull_middle_px: Vector2i = Vector2i.ZERO
+@export var hull_water_row: int = 0
 ## Range in degrees over which the beam's centre swings (+/- half of it) round the island.
 @export var searchlight_arc_deg: float = 0.0
 ## Spot meter seconds gained per second while lit and not hidden.

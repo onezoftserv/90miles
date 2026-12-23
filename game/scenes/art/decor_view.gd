@@ -129,7 +129,8 @@ func _upright(look: DecorLook, cell: Vector2i) -> Node2D:
 	elif node is AnimatedSprite2D:
 		(node as AnimatedSprite2D).offset += look.offset
 	node.add_to_group(&"art_view")
-	SeeThrough.over(node)
+	if SeeThrough.over(node) == null:
+		SeeThrough.over_finds(node)
 	if look.foot != null:
 		var foot := Sprite2D.new()
 		foot.name = FOOT_NAME

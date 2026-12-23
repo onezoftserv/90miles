@@ -133,7 +133,7 @@ func test_on_the_sandbar_the_nest_shows_on_palms_4_and_5_and_a_solo_climb_leaves
 	var look := _drawn(palm)
 	assert_true(look.nest.visible, "the nest stays")
 	assert_eq(look.coconuts_drawn(), 1, "1 coconut left")
-	assert_eq(look.nest_point(), palm.global_position + Vector2(0.0, -34.0), "the crown's nest point")
+	assert_eq(look.nest_point(), palm.global_position + data.perch_point(look.palm_look), "the crown's nest point")
 	WeatherManager.stop()
 	NetManager.leave()
 
@@ -162,7 +162,7 @@ func _palm_looks(shell: GameShell) -> Array[int]:
 
 
 ## art-prop-polish D4 (QP1 (a)): a palm off an island draws today's look; a look shown draws its own
-## frame with the coconut and nest overlays on it, every look keeping the nest point.
+## frame with the coconut and nest overlays on its own crown (las-matas-de-verdad).
 func test_a_palm_look_draws_its_own_frame_under_the_coconuts() -> void:
 	var palm := PALM_SCENE.instantiate() as Palm
 	arena.add_child(palm)
@@ -176,9 +176,9 @@ func test_a_palm_look_draws_its_own_frame_under_the_coconuts() -> void:
 			look.step()
 			assert_eq(look.still.texture, data.palm_texture(index), "look %d: its own frame" % index)
 			assert_eq(look.coconuts_drawn(), coconuts, "look %d: %d coconuts drawn" % [index, coconuts])
-			assert_eq(look.coconuts.offset, look.still.offset, "look %d: the overlay on the frame" % index)
+			assert_eq(look.coconuts.offset, look.still.offset + data.palm_crown(index), "look %d: the coconuts on its crown" % index)
 		_assert_stands_on_origin(look, "palm look %d" % index)
-		assert_eq(look.nest_point(), palm.global_position + Vector2(0.0, -34.0), "look %d: the nest point holds" % index)
+		assert_eq(look.nest_point(), palm.global_position + data.nest_point + data.palm_crown(index), "look %d: the nest point on its crown" % index)
 
 
 ## The 1-player test of art-prop-polish 4.1: the sandbar built twice for one offline player uses
@@ -245,8 +245,8 @@ func test_the_rain_catcher_wears_a_tarp_funnel_whose_mouth_shows_the_water() -> 
 					tarp[hex] += 1
 		assert_gt(tarp["5b6ee1"], 8, "the tarp's blue over the barrel's rim")
 		assert_gt(tarp["3f3f74"], 4, "and its shade, where it dips into the mouth")
-	assert_eq(empty.get_pixel(8, 7).to_html(false), "222034", "an empty funnel's mouth is dark")
-	assert_eq(water.get_pixel(8, 7).to_html(false), "5fcde4", "at one cup, water shows in its mouth")
+	assert_eq(empty.get_pixel(16, 12).to_html(false), "222034", "an empty funnel's mouth is dark")
+	assert_eq(water.get_pixel(16, 9).to_html(false), "5fcde4", "at one cup, water shows in its mouth")
 
 
 func test_a_rain_catcher_look_shows_water_while_it_holds_a_cup() -> void:
@@ -307,7 +307,7 @@ func test_a_solo_build_shows_every_site_stage_then_the_raft_in_its_place() -> vo
 	assert_eq(_drawn(site).frame(), StructureArt.SITE_MARKED)
 	_assert_rests_toward_land(_look(site), StructureArt.KIND_RAFT_SITE, -1, "the raft site")
 	_assert_wide_shadow(_look(site), false, "a marked site")
-	assert_eq(StructureArt.foot_rect(at + lean, Vector2(64, 32)), Rect2(at + _look(site).sprite.offset, Vector2(64, 32)), "beside the B cell, toward land")
+	assert_eq(StructureArt.foot_rect(at + lean, Vector2(96, 64)), Rect2(at + _look(site).sprite.offset, Vector2(96, 64)), "beside the B cell, toward land")
 	body.inventory.add(&"driftwood", 6)
 	body.inventory.add(&"inner_tube", 2)
 	body.inventory.add(&"rope", 3)
@@ -338,10 +338,10 @@ func test_a_bench_placed_site_hides_its_stake_marker_once_built() -> void:
 	site.spawned = true
 	arena.add_child(site)
 	assert_eq(_drawn(site).frame(), StructureArt.KIND_STAKE, "the stake marker")
-	assert_true(_look(site).shadow.visible)
+	assert_false(_look(site).shadow.visible, "a plot pegged out on the ground throws none")
 	site.built = true
 	assert_eq(_drawn(site).frame(), StructureArt.NO_FRAME, "hidden once built (design.md T10)")
-	assert_false(_look(site).shadow.visible, "its shadow with it")
+	assert_false(_look(site).shadow.visible, "and still no shadow")
 
 
 func test_a_raft_look_follows_integrity_set_after_it_enters_the_tree_every_frame() -> void:

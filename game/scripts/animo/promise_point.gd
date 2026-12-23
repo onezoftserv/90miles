@@ -25,8 +25,8 @@ var lit: bool = false:
 func _init() -> void:
 	prompt_id = PROMPT
 	hides_contents = true
-	# Flat on the sand: under the players and the things that stand up.
-	z_index = -1
+	# los-trastos-del-monte: before the shrine's stones, sorted with it and the people by its foot. Flat on the
+	# sand it was under the shrine, and nobody saw whether it burned.
 
 
 func usable_by(by: Node) -> bool:

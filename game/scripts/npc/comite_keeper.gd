@@ -199,6 +199,8 @@ func _on_placed(id: StringName) -> void:
 	post.sky = sky()
 	post.alarmed = alarmed(id)
 	body.add_child(post)
+	# The keeper stands before the porch.
+	body.move_child(post, 0)
 
 
 func _post_node(id: StringName) -> ComitePost:
