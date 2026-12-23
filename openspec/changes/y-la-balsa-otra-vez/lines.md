@@ -88,6 +88,7 @@ She calls (`la`), he answers (`el`).
 | prompt, nest, nothing to give | Lleva palo, hierba seca, plumas o un periódico | It takes driftwood, dry grass, feathers or a newspaper |
 | prompt, gull | Decirle cuatro cosas | Give it a piece of your mind |
 | prompt, bushes | En seco, a %d pasos. En %d h pasa alguien. | High and dry, %d steps up. Somebody comes by in %d h. |
+| prompt, bushes, from when the man is on the island | En seco, a %d pasos. | High and dry, %d steps up. |
 | prompt, bushes, driftwood in hand and two in all | Ponerle dos palos debajo | Put two pieces of driftwood under it |
 | prompt, bushes, rollers under | Empujar | Push |
 | prompt, bushes, nothing of that in hand and somebody else beside it | Empujar a pulso (se raspa) | Push it by hand (it'll scrape) |

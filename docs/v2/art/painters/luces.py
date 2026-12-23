@@ -647,7 +647,7 @@ def real_size_board(folder):
                    lines=("Rema pa' la que más te guste. Al frente también se llega.",))
     right = screen(folder, ("marina", "perros", "ventanita"), "norte", 2, 2.0, large=True)
     out = screen(folder, three, "night", 1, 0.5, ("ember", "chosen", "ember"), share=0.95,
-                 lines=("Se apagaron las otras dos. Eso ya lo hemos visto antes.",))
+                 lines=("Se apagaron las otras dos. Uno ya viene acostumbrao.",))
     second = screen(folder, ("", "ventanita", ""), "day", 1, -1.0, ("", "chosen", ""), share=0.93,
                     lines=("Una sola luz: pa'llá fueron los tuyos.",))
     reef = screen(folder, three, "day", 1, 0.0, ("stands", "chosen", "stands"), rocks=44, share=0.97)
