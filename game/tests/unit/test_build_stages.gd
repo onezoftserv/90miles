@@ -180,7 +180,7 @@ func test_solo_stage_at_dawn() -> void:
 	_hold(30.0)
 	assert_eq(site.stage_index(), 1, "the first stage is done")
 	assert_almost_eq(body.meters.energy, 70.0, 0.01)
-	assert_almost_eq(body.meters.thirst, 69.5, 0.01)
+	assert_almost_eq(body.meters.thirst, 68.9, 0.01)
 
 
 # owner Q4 (a): at 0 energy the work goes on at a quarter speed and costs thirst only.
@@ -192,7 +192,7 @@ func test_out_of_strength() -> void:
 	_hold(10.0)
 	assert_almost_eq(_work_s(), 6.25, 0.03, "5 s, then 5 s at a quarter speed")
 	assert_almost_eq(body.meters.energy, 0.0, 0.0001)
-	assert_almost_eq(body.meters.thirst, 76.5, 0.03, "the thirst of every second held, and the rest drain")
+	assert_almost_eq(body.meters.thirst, 76.3, 0.03, "the thirst of every second held, and the rest drain")
 	assert_true(site.needs_strength(body), "the prompt asks for food")
 
 
@@ -230,7 +230,7 @@ func test_building_the_raft_in_the_sun() -> void:
 	body.meters.thirst = 80.0
 	_carry(6, 2, 3)
 	_hold(20.0)
-	assert_almost_eq(body.meters.thirst, 71.0, 0.01, "0.2/s in the sun and 0.25/s of work")
+	assert_almost_eq(body.meters.thirst, 70.2, 0.01, "0.24/s in the sun, alone, and 0.25/s of work")
 
 
 func test_a_raft_stage_costs_30_energy() -> void:

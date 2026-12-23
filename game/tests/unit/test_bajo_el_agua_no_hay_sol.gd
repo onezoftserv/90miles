@@ -58,7 +58,7 @@ func test_solo_a_noon_squall_cools_and_the_sun_after_it_heats_again() -> void:
 	assert_lt(body.meters.heat, 80.0, "the rain cools")
 	assert_false(body.meters.sunstroke)
 	assert_false(body.meters.has_status(DataEnums.Status.SUNBURN))
-	assert_almost_eq(body.meters.thirst, 80.0 - body.meters.tuning.thirst_per_s * 20.0, 0.05, "and thirst runs as at rest")
+	assert_almost_eq(body.meters.thirst, 80.0 - body.meters.tuning.thirst_per_s * body.meters.tuning.thirst_lone_factor * 20.0, 0.05, "and thirst runs as at rest")
 	var cooled: float = body.meters.heat
 	_weather(&"brisa")
 	_let_pass(10.0)
