@@ -243,6 +243,7 @@ func test_solo_a_shark_bites_the_one_it_strikes_and_not_the_open_sea() -> void:
 func test_a_shark_that_waits_for_a_friends_line_bites_once_and_at_once() -> void:
 	rig = CreatureRig.make(self)
 	var body := rig.player(Vector2i(6, 10))
+	body.movement_state = MovementStep.Move.SWIM
 	for id: StringName in [&"reef_shark", &"tiburon_toro", &"el_tigre"]:
 		var shark := rig.creature(id, Vector2i(8, 10))
 		var look := _look(shark)

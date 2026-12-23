@@ -64,9 +64,9 @@ JOBS = ["Import, smoke and tool tests", *(f"Unit tests (GUT {shard} of 4)" for s
 WORK = ["Unit tests (GUT, one process a core)", "Four players play a whole run"]
 UNKNOWN_S = 5.0
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
-# GUT asks GitHub for its newest version when the editor starts. With no answer (a rate limit, no network) it logs
-# an error, which says nothing about the project.
-_ERROR = re.compile(r"^(ERROR|SCRIPT ERROR):(?! \[GUT\] .*\bversion\b)", re.MULTILINE)
+# GUT asks GitHub for its newest version as the editor opens, once a day and always in this check's fresh home;
+# GitHub refuses when the address has asked too often, which says nothing about either side.
+_ERROR = re.compile(r"^(ERROR|SCRIPT ERROR):(?! \[GUT\] Could not get version info)", re.MULTILINE)
 
 
 class Failed(Exception):
