@@ -322,6 +322,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		party_marks.spare = shout_spare_rects
 		prompt.plates = party_marks.plate_rects
 		party_marks.bind(session, local_peer_id)
+		party_marks.said_elsewhere.connect(func(line: String) -> void: notice.show_line(line, PartyMarks.SHOUT_S, HudNotice.Priority.ALERT))
+		wheel.can_point = party_marks.can_point
 		wheel.pointed.connect(func() -> void: party_marks.point(device))
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
 	pause_menu.session = session

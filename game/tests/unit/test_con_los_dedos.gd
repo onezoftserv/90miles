@@ -795,3 +795,23 @@ func _touch_event(at: Vector2, down: bool) -> InputEventScreenTouch:
 	touch.position = at
 	touch.pressed = down
 	return touch
+
+
+# hasta-aqui: the row asks a fallen player to hold the hand, so the hand is bright.
+func test_the_hand_is_bright_when_it_ends_the_wait_on_the_ground() -> void:
+	var frame := await _alone()
+	var session: CoopSession = frame.shell.session
+	var body := session.body(CoopSession.HOST_ID)
+	session._add_player(7)
+	var friend := session.body(7)
+	for one: PlayerBody in [body, friend]:
+		one.meters.solo = false
+		for slot: InventorySlot in one.inventory.slots:
+			slot.clear()
+	body.meters.add(DataEnums.Meter.HEALTH, -100.0)
+	await _frames(2)
+	assert_false(frame.controls.button(&"hand").useful, "a friend on their feet may still come")
+	friend.meters.add(DataEnums.Meter.HEALTH, -100.0)
+	await _frames(2)
+	assert_true(UsePlan.may_let_go(body, session))
+	assert_true(frame.controls.button(&"hand").useful)

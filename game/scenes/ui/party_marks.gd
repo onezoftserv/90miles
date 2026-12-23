@@ -8,6 +8,9 @@ extends Control
 ## One of each a player, the newest. It sends only this player's own pointing and changes nothing of the run.
 ## Solo has none.
 
+## sin-llamada: a friend in another place said `line`, their name in it.
+signal said_elsewhere(line: String)
+
 ## Seconds a mark stays, and a phrase from out of view.
 const MARK_S: float = 6.0
 const SHOUT_S: float = 4.0
@@ -73,14 +76,22 @@ func bind(run_session: CoopSession, local_peer_id: int) -> void:
 	session.quick_chat_shown.connect(_on_phrase)
 
 
+## Whether a quick press would point now: ashore, alive and with a friend connected.
+func can_point() -> bool:
+	var body := session.body(local_peer) if is_instance_valid(session) else null
+	if body == null or body.meters.dead or session.off_island(local_peer):
+		return false
+	return session.peer_ids().any(func(peer: int) -> bool: return peer != local_peer and not session.is_dropped(peer))
+
+
 ## This player points: at the mouse, or with a gamepad at the thing nearest where the walk stick leans
 ## (nearest the player with the stick at rest).
 func point(device: InputLabels.Device) -> void:
 	if not is_instance_valid(session):
 		return
-	var body := session.body(local_peer)
-	if body == null or body.meters.dead or session.off_island(local_peer):
+	if not can_point():
 		return
+	var body := session.body(local_peer)
 	var at: Vector2 = session.to_local(body.get_global_mouse_position())
 	if device != InputLabels.Device.KEYBOARD:
 		var lean: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
@@ -113,9 +124,18 @@ func _on_pointed(peer_id: int, at: Vector2) -> void:
 
 
 func _on_phrase(peer_id: int, _slot: int) -> void:
-	var speaker := session.body(peer_id)
-	var bubble := speaker.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble if speaker != null else null
+	if session.body(peer_id) == null:
+		return
+	# Whoever walks as a crab speaks from the crab, not from where they fell.
+	var speaker: Node2D = Cangrejos.figure_of(session, peer_id)
+	var bubble := speaker.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 	if peer_id == local_peer or bubble == null:
+		return
+	# Somebody in another place (at sea, on the island left behind, waiting on the next shore) is heard with no
+	# bubble in sight: whoever watches a friend sees with that friend's eyes.
+	var eyes: int = session.peer_of(session.watched) if is_instance_valid(session.watched) else local_peer
+	if not speaker.is_visible_in_tree() or session.off_island(peer_id) != session.off_island(eyes):
+		said_elsewhere.emit("%s: %s" % [session.player_name(peer_id), bubble.text])
 		return
 	var shout: Shout = _add(peer_id, false, bubble.text, SHOUT_S)
 	if shout != null:

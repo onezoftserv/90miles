@@ -340,7 +340,7 @@ func _read_use() -> void:
 		_by_id[&"hand"].useful = true
 		return
 	var hud: RunHud = shell.hud
-	_by_id[&"hand"].useful = is_instance_valid(hud.prompt.target) or (hud.scene_panel != null and hud.scene_panel.visible)
+	_by_id[&"hand"].useful = is_instance_valid(hud.prompt.target) or (hud.scene_panel != null and hud.scene_panel.visible) or UsePlan.may_let_go(player, hud.session)
 	var carries: bool = false
 	if player != null and hud.strip.selected < player.inventory.slots.size():
 		carries = not player.inventory.slots[hud.strip.selected].is_empty()

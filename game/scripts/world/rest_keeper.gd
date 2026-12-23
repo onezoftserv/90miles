@@ -190,7 +190,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.MATE_FADING: &"rest_mate_fading",
 	Note.MATE_GONE: &"rest_mate_gone",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -250,6 +250,9 @@ var _health: Dictionary[int, float] = {}
 ## and starts again from 0), and the bed each bed sleeper lies in.
 var _bed_s: Dictionary[int, float] = {}
 var _bed_of: Dictionary[int, BedData] = {}
+# la-cama-de-verdad: Host: who still holds the button that lay them down in a bed; it gets them up once it has
+# been let go and pressed again.
+var _bed_press: Dictionary[int, bool] = {}
 ## el-domino: Host: the seconds of this night each player at the table has played; while the table is
 ## being got up, so that one waking does not raise another (DCSS's interrupt_block).
 var _played_s: Dictionary[int, float] = {}
@@ -568,6 +571,7 @@ func wake_for(peer: int, why: Note) -> void:
 	_states.erase(peer)
 	_health.erase(peer)
 	_bed_of.erase(peer)
+	_bed_press.erase(peer)
 	_saw_low.erase(peer)
 	_dirty = true
 	if why != Note.NONE:
@@ -598,6 +602,7 @@ func lie_in_bed(peer: int, bed: BedData) -> Note:
 		return why
 	_states[peer] = State.BED
 	_bed_of[peer] = bed
+	_bed_press[peer] = body.intent.interact_held
 	_health[peer] = body.meters.health
 	_dirty = true
 	_tell_until(peer)
@@ -748,7 +753,9 @@ func _step_peer(peer: int, delta: float) -> void:
 	if body.meters.health < before - tuning.hit_epsilon:
 		wake_for(peer, Note.WOKE_HIT)
 		return
-	if body.intent.direction != Vector2.ZERO or body.intent.interact_held or body.intent.run:
+	if not body.intent.interact_held:
+		_bed_press.erase(peer)
+	if body.intent.direction != Vector2.ZERO or (body.intent.interact_held and not _bed_press.get(peer, false)) or body.intent.run:
 		wake_for(peer, Note.NONE)
 		return
 	if _states[peer] == State.BED:
@@ -1344,7 +1351,8 @@ func _draw_local(delta: float) -> void:
 		return
 	_hint_left_s = HINT_EVERY_S
 	var local := _local_body()
-	overlay.hint(hint_text(), local != null and _tip_due(local))
+	# la-cama-de-verdad: the hurricane's own bar lies on the strip for as long as there is something to wait out.
+	overlay.hint(hint_text(), local != null and (_tip_due(local) or _blowing()))
 
 
 ## el-sueno-claro: the hour on this peer's clock ("02:40"), shown over closed eyes so the night is seen
@@ -1362,7 +1370,9 @@ func hint_text() -> String:
 	var body := _local_body()
 	if UsePlan.may_let_go(body, _session):
 		# hasta-aqui: down with nobody to come and nothing to drink.
-		return _texts().line(&"let_go", CoopSession.locale_of(_session)) % InputLabels.label_for(&"interact", _device, _texts(), CoopSession.locale_of(_session))
+		# hasta-aqui: with a promise still owed, letting go is what gets them up.
+		var let_go: StringName = &"let_go_promise" if body.meters.promise == SurvivalMeters.Promise.OWED else &"let_go"
+		return _texts().line(let_go, CoopSession.locale_of(_session)) % InputLabels.label_for(&"interact", _device, _texts(), CoopSession.locale_of(_session))
 	if body == null or not InputMap.has_action(ACTION) or not _can_act(_local_id(), body):
 		return ""
 	var why: Note = refusal_for(body)

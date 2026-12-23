@@ -81,11 +81,22 @@ func _ready() -> void:
 		session.player_rebound.connect(_on_player_rebound)
 
 
-# uno-pa-cada-uno: a friend who dropped comes back with a new peer id and takes their own place again.
+# uno-pa-cada-uno: a friend who dropped comes back with a new peer id and takes their own place again. Whoever the
+# deal does not know went by their number: that order is written down first, or the new number would change it.
 func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void:
-	var place: int = turns.find(old_peer)
-	if place >= 0:
-		turns[place] = new_peer
+	# The site of an island taken down for the host's is out of the tree before it is freed, and still hears this.
+	var session := CoopSession.of(self)
+	if session == null or turns.has(new_peer):
+		return
+	var rest: Array[int] = []
+	for peer: int in session.peer_ids():
+		var was: int = old_peer if peer == new_peer else peer
+		if not turns.has(was):
+			rest.append(was)
+	rest.sort()
+	turns.append_array(rest)
+	if turns.has(old_peer):
+		turns[turns.find(old_peer)] = new_peer
 
 
 ## The interact prompt names what is being built: the recipe.
@@ -358,17 +369,12 @@ func needs_strength(player: PlayerBody) -> bool:
 	return recipe != null and recipe.work_energy_per_s > 0.0 and player != null and player.meters.energy <= SurvivalMeters.EMPTY_EPSILON
 
 
-## la-que-falta: whether a press by `player` does nothing here: the site waits for things and they have none.
+## la-que-falta: whether a press by `player` does nothing here: the site waits for things, they have none and no
+## heavy find it needs lies by it.
 func waits_for_more(player: PlayerBody) -> bool:
 	if built or recipe == null or player == null or work_room() > STAGE_EPSILON:
 		return false
-	for id: StringName in missing_items():
-		if player.inventory.count_id(id) > 0:
-			return false
-	for tag: int in missing_tags():
-		if player.inventory.count_tag(tag as DataEnums.ItemTag) > 0:
-			return false
-	return true
+	return not takes_from(player)
 
 
 ## la-que-falta: what `player`'s press at `from` (global) goes to instead of `own`, this site's interactable: with

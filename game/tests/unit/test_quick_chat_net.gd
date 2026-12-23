@@ -2,7 +2,7 @@ extends GutTest
 ## coop-networking "Quick chat" over ENet on localhost (NetHarness): a phrase goes through the
 ## host to every player; only the host may show one.
 
-const SHARK: int = 3
+const COME: int = 3
 const TIMEOUT_S: float = 5.0
 
 var net: NetHarness
@@ -34,11 +34,11 @@ func test_shark_warning() -> void:
 		return
 	assert_true(await net.settle())
 	var a_id: int = net.peer_id(a)
-	a.say(SHARK)
+	a.say(COME)
 	var everyone_sees_it := func() -> bool:
-		return _bubble_text(host, a_id) == "¡Tiburón!" and _bubble_text(a, a_id) == "¡Tiburón!" \
-			and _bubble_text(b, a_id) == "¡Tiburón!"
-	assert_true(await wait_until(everyone_sees_it, TIMEOUT_S), "a ¡Tiburón! bubble over A on every peer")
+		return _bubble_text(host, a_id) == "¡Ven pa'cá!" and _bubble_text(a, a_id) == "¡Ven pa'cá!" \
+			and _bubble_text(b, a_id) == "¡Ven pa'cá!"
+	assert_true(await wait_until(everyone_sees_it, TIMEOUT_S), "a ¡Ven pa'cá! bubble over A on every peer")
 	assert_eq(_bubble_text(b, net.peer_id(b)), "", "not over anyone else")
 
 
@@ -52,7 +52,7 @@ func test_client_forges_a_quick_chat_bubble() -> void:
 		return
 	assert_true(await net.settle())
 	var b_id: int = net.peer_id(b)
-	a.show_quick_chat.rpc(b_id, SHARK)
+	a.show_quick_chat.rpc(b_id, COME)
 	await wait_seconds(0.3)
 	for session: CoopSession in [host, a, b]:
 		assert_eq(_bubble_text(session, b_id), "", "no bubble on any peer")
