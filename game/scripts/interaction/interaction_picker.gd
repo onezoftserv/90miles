@@ -12,6 +12,8 @@ extends RefCounted
 ## a-la-primera: a thing drawn wide (the bench) is as near as the nearest spot of its width, and words (a
 ## sign, a page under a stone) beside one count a little farther than they are, so a sign planted in front of the first
 ## bench no longer takes the press of whoever stands at the bench. The host and every client pick alike.
+## la-que-falta: a building site that waits for something the player has not got gives the press to the piece of
+## it lying within reach.
 ## con-quien-hablas: someone to talk to goes before a fixed thing (a palm, a bench, a post, a sign) that is
 ## not clearly nearer: by PERSON_LEAD_PX at least, so the thing still answers from its other side. An animal, a
 ## find (a heavy one too, or set down beside somebody it could not be lifted again), a teammate and a way off
@@ -51,6 +53,8 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 			best = candidate
 			best_fits = fits
 			best_distance = distance
+	if best != null and best.get_parent() is BuildSite:
+		best = (best.get_parent() as BuildSite).first_wanted(best, answering, origin, exclude_parent as PlayerBody)
 	if person != null and person.priority == best.priority and _gives_way(best) and person_distance <= best_distance + PERSON_LEAD_PX:
 		return person
 	return best

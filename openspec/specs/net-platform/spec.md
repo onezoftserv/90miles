@@ -15,7 +15,7 @@ The game SHALL reach other players only through one active platform backend, whi
 
 #### Scenario: Solo without a platform
 - **GIVEN** exactly 1 player, offline, and a backend that failed to start and refuses to host and to join
-- **WHEN** the player picks "Jugar solo"
+- **WHEN** the player picks "Jugar a solas"
 - **THEN** a run starts with one player on the offline peer, no network port is open, and the backend received no host, join or leave call
 
 #### Scenario: Transport stays in the seam
@@ -72,7 +72,7 @@ Leaving, going solo or a new host or join request SHALL cancel a pending host or
 
 #### Scenario: Going solo during a pending join
 - **GIVEN** exactly 1 player whose join is still waiting on the backend
-- **WHEN** they go back and pick "Jugar solo"
+- **WHEN** they go back and pick "Jugar a solas"
 - **THEN** the solo run is on the offline peer, and a peer the backend delivers later is closed, not used
 
 #### Scenario: Asking again
@@ -104,7 +104,7 @@ Every failed host or join SHALL carry one reason (unreachable, timed out, full, 
 #### Scenario: Full session
 - **GIVEN** a backend that refuses a join because the session is full
 - **WHEN** the player joins
-- **THEN** the join screen says "La partida está llena." and the game is offline
+- **THEN** the join screen says "La partida está llena: ya van cuatro. Cuando alguien se baje, prueba otra vez." and the game is offline
 
 #### Scenario: Every reason has a line
 - **GIVEN** the shipped table
@@ -185,7 +185,7 @@ Two copies of the game SHALL compare their version number and a stamp of their n
 - **THEN** it reaches the lobby as before
 
 #### Scenario: Alone
-- **GIVEN** exactly 1 player who picks "Jugar solo"
+- **GIVEN** exactly 1 player who picks "Jugar a solas"
 - **WHEN** the run starts
 - **THEN** no port is opened and no version is compared
 
@@ -235,3 +235,18 @@ The stamp two copies compare SHALL include every value the player's scene synchr
 - **GIVEN** two copies that differ in a creature's health
 - **WHEN** they compare stamps
 - **THEN** the stamps are the same
+
+### Requirement: The host hears who could not come in
+On a host, NetManager SHALL emit `turned_away(reason, who)` when a copy whose version or content differs knocks (`who` is its version, at most 16 characters) and when a player is refused because the party is full (`who` is their cleaned name). Nothing more is sent over the network for it.
+
+#### Scenario: An older copy
+- **GIVEN** one player hosting version 0.1.900
+- **WHEN** a copy of version 0.1.850 connects
+- **THEN** `turned_away` carries VERSION_DIFFERS and "0.1.850", and the copy joins nothing
+
+### Requirement: An address typed with commas
+`NetPeers.read_address` SHALL read a text made only of digits, dots, commas, colons and semicolons with its commas as dots and its semicolons as colons. Any other text is read as typed.
+
+#### Scenario: A Spanish number pad
+- **WHEN** a player types "192,168,1,20:7780"
+- **THEN** the game joins 192.168.1.20 on port 7780

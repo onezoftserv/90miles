@@ -2013,6 +2013,27 @@ func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 	return used
 
 
+## hasta-aqui: this peer's player, down with nobody to come and nothing to drink, asks to end the wait.
+func let_go() -> void:
+	request_let_go.rpc_id(HOST_ID)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_let_go() -> void:
+	if multiplayer.is_server():
+		let_go_for(_sender())
+
+
+## Host, hasta-aqui: `peer`'s seconds on the ground run out now, if nothing is left to wait for
+## (UsePlan.may_let_go); what a timer that ran out does follows. Returns whether they did.
+func let_go_for(peer: int) -> bool:
+	var player := _acting_body(peer, true)
+	if not UsePlan.may_let_go(player, self):
+		return false
+	player.meters.downed_time_left_s = 0.0
+	return true
+
+
 ## This peer's player asks to start the route `route_id`; the host decides and picks the riders.
 func start_route(route_id: StringName) -> void:
 	request_start_route.rpc_id(HOST_ID, route_id)

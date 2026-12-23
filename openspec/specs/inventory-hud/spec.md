@@ -248,7 +248,7 @@ Pressing interact when this peer's candidate is a workbench SHALL open the craft
 - **THEN** the list opens on the press and closes when they leave reach, and the clock kept running
 
 ### Requirement: Crafting list contents
-The list SHALL have two columns, the names at the left and the highlighted recipe's own at the right, past a thin rule. The names SHALL show every known workbench recipe and every known build-site recipe whose output is a structure, sorted by each recipe's list order from its recipe file (lower first), within one order what the player can make as the list opens first, and then by Spanish name; nothing changes place while it is open. The structures a new player needs first carry the lowest orders (the fire, the rain catcher, then the two ropes the raft needs), so the list opens with "Fogata" highlighted however many item recipes the bench offers; a recipe that sets no order sorts after them. The highlighted row lies on a blue bar. Its recipe's column opens with the picture and name of what it makes and lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido con: <tool>", the first item by Spanish name that has the capability. Each of these stands beside its picture in a slot of the strip's, lit for what is carried and dark for what is short, and a line with no picture stands under the others' words. The picture and name on top are left out where the lines need their room. Anything carried fewer times than needed is dimmed; the speed-up tool never is. An item recipe whose name is not that of what it makes ends with "Sale: <count> <item>". While recipes lie above or below the rows on show, the first or last row carries how many at its right end ("↑ 2", "↓ 5"). A workbench recipe missing anything is dimmed; a build-site row never is. The panel's last line names the keys that move the highlight and make the recipe, for the device in use ("[↑/↓] Mover  [E] Hacer"). Every recipe the lists offer SHALL have a picture, and its column SHALL fit whole in Spanish and English at both sizes of letters. Solo the same.
+The list SHALL have two columns, the names at the left and the highlighted recipe's own at the right, past a thin rule. The names SHALL show every known workbench recipe and every known build-site recipe whose output is a structure, sorted by each recipe's list order from its recipe file (lower first), within one order what the player can make as the list opens first, and then by Spanish name; nothing changes place while it is open. The structures a new player needs first carry the lowest orders (the fire, the rain catcher, then the two ropes the raft needs), so the list opens with "Fogata" highlighted however many item recipes the bench offers; a recipe that sets no order sorts after them. The highlighted row lies on a blue bar. Its recipe's column opens with the picture and name of what it makes and lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido con: <tool>", the first item by Spanish name that has the capability. Each of these stands beside its picture in a slot of the strip's, lit for what is carried and dark for what is short, and a line with no picture stands under the others' words. The picture and name on top are left out where the lines need their room. Anything carried fewer times than needed is dimmed; the speed-up tool never is. An item recipe whose name is not that of what it makes ends with "Sale: <count> <item>". While recipes lie above or below the rows on show, the first or last row carries how many at its right end ("↑ 2", "↓ 5"). A workbench recipe missing anything is dimmed; a build-site row is dimmed with none of its materials in the bag, or while its site lies unfinished ("Choosing a recipe"). The panel's last line names the keys that move the highlight and make the recipe, for the device in use ("[↑/↓] Mover  [E] Hacer"). Every recipe the lists offer SHALL have a picture, and its column SHALL fit whole in Spanish and English at both sizes of letters. Solo the same.
 
 #### Scenario: The sandbar's list
 - **GIVEN** a solo player at the hut's workbench carrying 3 driftwood and no tinder
@@ -280,7 +280,7 @@ The list SHALL have two columns, the names at the left and the highlighted recip
 - **THEN** "Mechón" is the first row after the two ropes, and "Torcer soga" highlighted shows "Sale: 1 Soga"
 
 ### Requirement: Choosing a recipe
-The list's highlight SHALL move with the up and down arrows, D-pad up and down, the mouse wheel and the pointer; interact (E, gamepad A) or a click chooses the highlighted row. Choosing sends the craft request for that recipe and bench to the host, which starts the craft or places the site, and closes the list. A dimmed row, or a build-site recipe whose site is still unfinished on the island, is refused on this peer with a Spanish reason: nothing is sent and the list stays open. Solo the same.
+The list's highlight SHALL move with the up and down arrows, D-pad up and down, the mouse wheel and the pointer; interact (E, gamepad A) or a click chooses the highlighted row. Choosing sends the craft request for that recipe and bench to the host, which starts the craft or places the site, and closes the list. At the bench a row is dimmed exactly when choosing it now would be refused: an item recipe missing an input or a tool, a build-site recipe with none of its materials in the player's bag, and a build-site recipe whose site is still unfinished on the island. A build with some of its materials carried is not dimmed: its site takes them bit by bit. A dimmed row at the bench is refused on this peer with a Spanish reason: nothing is sent and the list stays open. Solo the same.
 
 #### Scenario: Missing materials
 - **GIVEN** a solo player at a workbench missing one input of a workbench recipe
@@ -288,19 +288,24 @@ The list's highlight SHALL move with the up and down arrows, D-pad up and down, 
 - **THEN** "Te faltan materiales." shows, nothing is sent, nothing is consumed and the list stays open
 
 #### Scenario: Solo places a fire site
-- **GIVEN** a solo player at the hut's workbench with nothing in hand, standing on the centre of a free land cell that is not the bench's
+- **GIVEN** a solo player at the hut's workbench with 1 driftwood in the bag, standing on the centre of a free land cell that is not the bench's
 - **WHEN** they open the list, highlight "Fogata" and press E
 - **THEN** the list closes, an empty fire site lies on their cell and the prompt reads "[E] Construir Fogata"
 
+#### Scenario: Solo, nothing for a fire
+- **GIVEN** a solo player at the hut's workbench with an empty bag
+- **WHEN** they open the list and choose "Fogata", and then "Recogedor de lluvia"
+- **THEN** both rows are dimmed, "Te faltan materiales." shows each time, no site appears and the list stays open with what each one takes in sight
+
 #### Scenario: A client places a site
-- **GIVEN** a host and a client at the workbench
+- **GIVEN** a host and a client at the workbench, the client with 1 driftwood in the bag
 - **WHEN** the client chooses "Recogedor de lluvia"
 - **THEN** the host places the site, and both peers show it at the same place
 
 #### Scenario: A second fire site
 - **GIVEN** a solo player who placed a fire site and has not finished it
 - **WHEN** they choose "Fogata" again
-- **THEN** "Eso ya está en obra." shows, no craft request is sent, no second site appears and the list stays open
+- **THEN** its row was dimmed, "Eso ya está en obra." shows, no craft request is sent, no second site appears and the list stays open
 
 ### Requirement: Interact prompt
 While the local player can act and holds no interact press, the HUD SHALL show one prompt over the interactable that the interaction picker would choose for them now (among the enabled ones within 1 tile that they may use, the highest interact priority, then the nearest; player-movement "Interaction"), as the interact key, a verb and a target: "[E] Recoger Coco". It shows nothing with no candidate in reach, while the player is down or out of play, while the crafting list is open or while a screen is shown. This peer computes it; the host still decides. Solo the same.
@@ -390,12 +395,22 @@ For a candidate with a hold time above 0, a 10 px ring left of the prompt's key 
 - **THEN** the prompt stays on the palm, the ring keeps filling and the coconut arrives at 2 s
 
 ### Requirement: Build site prompt
-A build site's prompt SHALL add lines from the site's state as this peer has it: while inputs are missing, one line per missing input or tag as "<Spanish name> x<count>", the first headed "Falta:"; once every input is in, the shared build progress as a bar with a percentage. A staged build first adds the stage line, "Etapa 2/4: Armar el piso"; its "Falta:" lines name what that stage still needs and its bar shows that stage's own progress. While the local player has no energy for a build that costs energy (the work then goes on slowly), a line reads "Sin fuerzas: come algo." Deposited items, deposited tags and progress reach every peer, later joiners included, so every peer reads the same state. Solo the same.
+A build site's prompt SHALL add lines from the site's state as this peer has it: while inputs are missing, one line per missing input or tag as "<Spanish name> x<count>", the first headed "Falta:", and ending "(traes N)" ("(you have N)") when the local player carries N of it, so they know a press puts it in, that end of the line whole on the next row when the prompt has no room for it; once every input is in, the shared build progress as a bar with a percentage. A staged build first adds the stage line, "Etapa 2/4: Armar el piso"; its "Falta:" lines name what that stage still needs and its bar shows that stage's own progress. While the local player has no energy for a build that costs energy (the work then goes on slowly), a line reads "Sin fuerzas: come algo." Deposited items, deposited tags and progress reach every peer, later joiners included, so every peer reads the same state. Solo the same.
 
 #### Scenario: The raft site
 - **GIVEN** a solo player next to the raft site holding 2 driftwood, with nothing deposited
 - **WHEN** they press E
 - **THEN** the lines under the prompt read "Etapa 1/4: Amarrar las cámaras", "Falta: Cámara x2" and "Soga x1"
+
+#### Scenario: Solo, one of the two tubes
+- **GIVEN** one offline player at the raft's site with nothing in it, carrying 1 inner tube and no rope
+- **WHEN** they read the prompt
+- **THEN** its lines read "Falta: Cámara x2 (traes 1)" and "Soga x1"; in English, "Needs: Inner tube x2 (you have 1)" and "Rope x1"
+
+#### Scenario: Solo, the large letters
+- **GIVEN** the letters set to large and one offline player carrying 12 driftwood at a site that lacks 4
+- **WHEN** they read the prompt
+- **THEN** "Falta: Madera de la costa x4" is one row and "(traes 12)" the next, whole
 
 #### Scenario: A fire site on a client
 - **GIVEN** a host and a client next to a fire site placed at the bench, with nothing deposited
@@ -793,12 +808,22 @@ A built raft's launch prompt SHALL add a line with its integrity and maximum as 
 - **THEN** the fittings read "Cajón · Clavazón · Defensas · Farol" and "Fogón de lata · Relleno de goma · +3"
 
 ### Requirement: Raft work list
-Pressing interact at a built raft's work point with no job open SHALL open the raft's list where the crafting list opens: the raft's state line (and its fittings' lines in quiet gray when it has any) across both columns, then every known mend and fitting recipe by Spanish name, the mend first and highlighted while the raft is under its maximum, with carried/needed counts as on the workbench list. A row the raft cannot take now (at its maximum, a fitting it has) is dimmed, and choosing it shows a Spanish reason and sends nothing; another starts that job. Solo the same.
+Pressing interact at a built raft's work with no job open (from any side of it, player-movement "A long thing answers along its length") SHALL open the raft's list where the crafting list opens: the raft's state line (and its fittings' lines in quiet gray when it has any) across both columns, then every known mend and fitting recipe by Spanish name, the mend first and highlighted while the raft is under its maximum, except that while the hurricane is on its way and the raft can still be tied down (escape-routes "Tying the raft down") the tie comes first and is highlighted, before the mend, with carried/needed counts as on the workbench list; a heavy find that lies by the raft and would go in counts as carried. A row is dimmed when the player does not have all it needs, by the workbench list's rule, or when the raft cannot take it now (at its maximum, a fitting it has). Choosing a row the raft cannot take shows a Spanish reason and sends nothing. On a raft under 30 a row dimmed for its materials shows "Te faltan materiales." and sends nothing, but for the mend (escape-routes "A raft too loose to sail keeps her mend free"). Any other row, dimmed or not, starts that job, which then says what to bring. Solo the same.
 
 #### Scenario: Solo opens the raft's list on the coast cay
 - **GIVEN** a solo player at the work point of a beached raft at 48 of 100 with no fittings, carrying 4 nails, 1 driftwood and 1 rope
 - **WHEN** they press E
 - **THEN** the list's head reads "Balsa 48/100", the mend is its first row and highlighted, "Clavazón", "Defensas" and "Toldo" follow in that order, and with "Clavazón" highlighted it shows "4/4 Clavos"
+
+#### Scenario: Solo, what can be done now stands out
+- **GIVEN** a solo player at a beached raft at 48 of 100, carrying 1 driftwood, 1 rope and 3 nails
+- **WHEN** they open the raft's list
+- **THEN** "Remiendo" is lit and "Clavazón", which takes 4 nails, is dimmed; with a fourth nail it is lit too
+
+#### Scenario: Solo, a dimmed row can still be laid
+- **GIVEN** a solo player with nothing in the bag at the same raft
+- **WHEN** they choose "Remiendo"
+- **THEN** the mend lies on the raft and its prompt reads "Falta: Madera de la costa x1" and "Soga x1"
 
 #### Scenario: A whole raft refuses a mend
 - **GIVEN** a solo player at the work point of a raft at 100 of 100
@@ -816,12 +841,17 @@ Pressing interact at a built raft's work point with no job open SHALL open the r
 - **THEN** the host opens the mend on the raft and both peers show it
 
 ### Requirement: Raft jobs in the prompt
-While a raft has an open job, its work point's prompt SHALL name the job and add the build-site lines (inventory-hud "Build site prompt"): a "Falta:" line for each missing input, then the shared progress bar. Interact there deposits and works as at a build site. Every peer, joiners included, reads the same state. Solo the same.
+While a raft has an open job, the prompt of its work SHALL name the job and add the build-site lines (inventory-hud "Build site prompt"): a "Falta:" line for each missing input, then the shared progress bar. While the raft is under 30 integrity the line "La balsa no aguanta otro viaje: primero el remiendo." comes before them. Interact there deposits and works as at a build site. Every peer, joiners included, reads the same state. Solo the same.
 
 #### Scenario: Solo mend missing its rope
-- **GIVEN** a solo player who opened a mend on the raft and carries 1 driftwood and no rope
-- **WHEN** they press E at the work point
+- **GIVEN** a solo player at the raft's list who carries 1 driftwood and no rope
+- **WHEN** they choose "Remiendo"
 - **THEN** the driftwood is deposited, the prompt reads "[E] Trabajar en Remiendo" and its line reads "Falta: Soga x1"
+
+#### Scenario: Solo, the reason stays while the mend lacks its rope
+- **GIVEN** one offline player with nothing in the bag at a raft at 10 of 100 with a mend laid
+- **WHEN** they read the prompt at any side of her
+- **THEN** under "[E] Trabajar en Remiendo" it reads "La balsa no aguanta otro viaje: primero el remiendo.", then what is missing
 
 #### Scenario: A joiner reads a half-done fitting
 - **GIVEN** a host whose raft's toldo has every input in and half its work done
@@ -1092,7 +1122,7 @@ A raft's launch prompt SHALL add the line "Entera: las amarras aguantan." ("Whol
 - **THEN** the line shows at 100 and at 90 and not at 89 or 40
 
 ### Requirement: The prompt steps aside while the player works
-While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds. On release it returns over the target with all its lines.
+While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's) and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds. What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. On release it returns over the target with all its lines.
 
 #### Scenario: One player climbs a palm
 - **GIVEN** one player offline at a palm, the prompt over the palm
@@ -1104,6 +1134,11 @@ While the local player holds a timed interaction on a target that is not a playe
 - **GIVEN** a downed teammate being revived
 - **WHEN** the reviver holds interact
 - **THEN** the prompt stays above the teammate's head
+
+#### Scenario: Solo, at the raft's second stage
+- **GIVEN** one offline player with all of the second stage's materials in
+- **WHEN** they hold interact
+- **THEN** the prompt reads the stage ("Etapa 2/4: …") and that stage's percentage
 
 ### Requirement: The launch names who stays
 A launch prompt SHALL add one line naming each companion who joined the party and whom the launch would leave on the island. This covers a built raft's launch prompt and the prompt of a carrier ready to take riders. A companion stays when it stands beyond the route's boarding radius of the launch point, or when the vessel would have no room for it after the players who would ride and the companions before it (the boarding rule). The line comes from the HUD text file and fits one line of the prompt:
@@ -1305,12 +1340,12 @@ The item's description SHALL take the rows the card's other rows leave, up to th
 - **THEN** the numbers show and the description does not
 
 ### Requirement: The launch's strength warning
-The launch prompt of a built raft or of a carrier ready to ride SHALL add the line "Flojo: si caes, nadas poco." ("Weak: fall in, you won't last.") while the player reading it has less than 30 energy: a fall into the sea costs 10, and under 20 a swimmer is the sharks' first choice. Each peer reads its own player. The line never refuses the launch. With exactly 1 player, offline, the rule is the same.
+The launch prompt of a built raft or of a carrier ready to ride SHALL add the line "Débil: si caes, nadas poco." ("Weak: fall in, you won't last.") while the player reading it has less than 30 energy: a fall into the sea costs 10, and under 20 a swimmer is the sharks' first choice. Each peer reads its own player. The line never refuses the launch. With exactly 1 player, offline, the rule is the same.
 
 #### Scenario: Solo, straight from the build
 - **GIVEN** one offline player with 12 energy beside their built raft
 - **WHEN** the prompt is drawn
-- **THEN** its lines include "Flojo: si caes, nadas poco."; with 30 energy it does not
+- **THEN** its lines include "Débil: si caes, nadas poco."; with 30 energy it does not
 
 ### Requirement: A gamepad's buttons by its maker's names
 Every gamepad button the game names SHALL read as the gamepad used last prints it: Xbox names, PlayStation shapes and names, or Nintendo names, told by the gamepad itself; any other gamepad reads as Xbox. "Cambiar teclas" SHALL let the player pick one of the three instead, kept across launches. The place of each action on the gamepad does not change. Solo the same.
@@ -1381,7 +1416,7 @@ The crafting list and the raft's list SHALL show what the highlighted recipe ask
 - **THEN** each row it points at is highlighted and stays under the pointer, no row moves, and with the long recipe highlighted all five of its lines show
 
 ### Requirement: A tap on work that is held says so
-When the local player lets go of interact within 0.5 s of pressing it on something that takes a hold and would have accepted it, the HUD SHALL show the notice "Mantén [E] apretá." with the key or button in use. The same notice shows for a tap of the use button on an item whose use takes time. A press that finished, one held longer, one on a site still missing materials, and one on work that goes on by itself after a press (a fire, the raft's jobs) show nothing new, and once the player has held a press for that long no tap of theirs brings it again. Solo the same.
+When the local player lets go of interact within 0.5 s of pressing it on something that takes a hold and would have accepted it, the HUD SHALL show the notice "Mantén [E] apretá." with the key or button in use. The same notice shows for a tap of the use button on an item whose use takes time. A press that finished, one held longer, one on a site still missing materials, and one on work that goes on by itself after a press (a fire, the raft's jobs) show nothing new, and once the player has held a press for that long, one tap of theirs does not bring it again, but two taps within 4 s on the same thing do. With a fish on the stern line it says to hold and when to ease: "Mantén [E] y afloja cuando tire." When the same tap put materials in ("What a press put in is said"), this notice comes after that one instead of replacing it. Solo the same.
 
 #### Scenario: Solo, a tap on a palm
 - **GIVEN** one offline player at the foot of a palm with coconuts
@@ -1396,6 +1431,16 @@ When the local player lets go of interact within 0.5 s of pressing it on somethi
 - **GIVEN** one offline player at a fire site with its wood and tinder in
 - **WHEN** they tap interact
 - **THEN** no such notice shows and the fire is built with the button up
+
+#### Scenario: Solo, somebody to talk to
+- **GIVEN** one offline player who has filled rings before
+- **WHEN** they tap twice within 4 s on something that must be held
+- **THEN** the notice reads "Mantén [E] apretá."
+
+#### Scenario: Solo, a fish on
+- **GIVEN** one offline player at sea with a fish on the stern line
+- **WHEN** they tap interact at the line
+- **THEN** the notice reads "Mantén [E] y afloja cuando tire."
 
 ### Requirement: A thief is named
 When a creature takes an item out of a player's bag, the HUD of that player alone SHALL show on the notice row, as an alert, which creature took it and what it took ("Gaviota te llevó: Coco."). The first theft of each kind of thief in a run adds how to keep the next one, from the creature's data (`theft_tip`), when it has one. The host tells the robbed player's peer; a theft from the ground shows nothing. Solo the same.
@@ -1464,12 +1509,12 @@ When a mend, a fitting or the tie is finished, every peer SHALL say so on its no
 - **THEN** the raft is at 100 and the notice row reads "Listo: Remiendo (Balsa +17)"
 
 ### Requirement: A launch says what work it loses
-While a raft that can launch has an unfinished job with work done on it, its launch prompt SHALL say that the work would be lost. It never refuses the launch. A job with only materials in it adds no line, because they come back. The same with exactly 1 player, offline.
+While a raft that can launch has an unfinished job with work done on it, and the launch has the button (the player cannot take the job further, escape-routes "Raft work comes before the launch"), its launch prompt SHALL say that the work would be lost. It never refuses the launch. A job with only materials in it adds no line, because they come back. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, half a mend
 - **GIVEN** one offline player whose raft at 48 of 100 has a mend half worked
-- **WHEN** they stand at the launch
-- **THEN** the prompt adds "El arreglo a medias se pierde."
+- **WHEN** the lines of the launch's prompt are drawn
+- **THEN** they include "El arreglo a medias se pierde."
 
 ### Requirement: The list says what a recipe is for
 While the crafting list is open, at a bench or at a raft, it SHALL show the highlighted recipe's description whole, in the player's language, in a window beside the list that follows the highlight. Every recipe SHALL have a description in Spanish and in English that fits the screen at either letter size. Drawing only. The same with exactly 1 player, offline.
@@ -1595,3 +1640,205 @@ The foot of every window whose rows are chosen with the arrows (a talk's choices
 - **GIVEN** exactly one player who has just met a trader
 - **WHEN** the trade panel opens
 - **THEN** its foot reads "[↑/↓] Mover  [E] Cambiar  [Esc] Salir"
+
+### Requirement: What a press put in is said
+When a player's press on a build site or a raft's job, or their choice in the raft's list, puts materials in, that player's notice row SHALL say what went in, in the recipe's order, with the sound of a thing set down: "Pusiste: Madera de la costa x4, Cámara x1, Soga x3". A heavy find that goes in from their hands is said the same way. In co-op the host tells only the player who pressed. Solo the same.
+
+#### Scenario: Solo, at the raft's site
+- **GIVEN** one offline player with 4 driftwood, 1 inner tube and 1 rope at the raft's empty site
+- **WHEN** they press interact
+- **THEN** the row reads "Pusiste: Madera de la costa x4, Cámara x1, Soga x1" ("Put in: Driftwood x4, Inner tube x1, Rope x1") and a thing set down is heard
+
+#### Scenario: Solo, too much for one row
+- **GIVEN** a press that puts in more kinds than the notice row can hold at the letters' size in use
+- **WHEN** the line is drawn
+- **THEN** it takes the short names of the objective row, and if that is still too long ends "y 2 más" ("and 2 more"), inside the row
+
+#### Scenario: Only who pressed
+- **GIVEN** a host and two clients at a raft's mend, the first client with a rope
+- **WHEN** the first client presses
+- **THEN** its row says the rope went in, and the host's and the other client's rows say nothing
+
+### Requirement: A press with nothing it needs says so
+When a player presses at a build site or a raft's job that has no work ready and nothing of theirs goes in, their notice row SHALL say "No traes na' de lo que falta." ("You have nothing it needs.") with the refuse sound. A press that goes on with work says nothing. In co-op only the player who pressed reads it. Solo the same.
+
+#### Scenario: Solo, an empty bag
+- **GIVEN** one offline player with an empty bag at the raft's site, which still lacks a tube
+- **WHEN** they press interact
+- **THEN** the row reads "No traes na' de lo que falta." and the refuse sound is heard
+
+### Requirement: No prompt for who rests
+The HUD SHALL show no interact prompt while the local player rests (a siesta, the night, a bed, the wait in the shade) or sits at the dominoes table: any key gets them up, E among them, so E does nothing else. The prompt is back as soon as they are on their feet. Each peer decides this for its own player, and solo is the same.
+
+#### Scenario: Solo, at the dominoes table
+- **GIVEN** a solo player at the dominoes table with a companion, within 1 tile of the box
+- **WHEN** the HUD is drawn
+- **THEN** no prompt shows, and it shows again once they are on their feet
+
+### Requirement: What the hands are making at the bench
+While this peer's own player makes something at a workbench, a small window at their feet SHALL show the recipe's name, a bar and its percentage, with the crafting list closed or open. When the work ends with the player out of the bench's reach, the notice row SHALL say "Te fuiste del banco: eso se empieza de nuevo.". A finished work says nothing of that. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, walking off
+- **GIVEN** one offline player halfway through a rope at the bench, the window at 50 %
+- **WHEN** they walk three tiles off
+- **THEN** the window goes and the notice says the work was left
+
+### Requirement: A ring for what the hand does
+The hold ring SHALL fill for every hold whose time is above 0 for this player, whoever sets that time: the thing, the tool in hand, or what the hand does by itself. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, at a line
+- **GIVEN** one offline player fishing from the shore with a line
+- **WHEN** half its wait has passed
+- **THEN** the ring by the prompt's key is half full
+
+### Requirement: A tap that sets nothing down says so
+When the give button is let go in under 0.5 s with something selected, the notice row SHALL say to hold it, and nothing is put down. With "one press" on, a press does it as before. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo
+- **GIVEN** one offline player with a coconut selected
+- **WHEN** they tap G
+- **THEN** the coconut stays and the notice says to hold G
+
+### Requirement: No use points at the card
+Pressing use on an item that has no use SHALL say so and name the card button ("Eso no se usa así: mira su ficha, [V]."); on a phone, where the card opens by touch, only that it has no use. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, using driftwood
+- **GIVEN** one offline player with driftwood selected
+- **WHEN** they press F
+- **THEN** the notice points at V
+
+### Requirement: A whole raft's work point
+While the beached raft is at its maximum its work point SHALL read "Ponerle algo a la balsa" instead of "Arreglar la balsa", and its list SHALL open on the first row the raft can still take. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, with a chest already on it
+- **GIVEN** one offline player at a whole raft that has the first fitting of the list
+- **WHEN** they open its list
+- **THEN** the row highlighted is one the raft does not have
+
+### Requirement: A fire underfoot is seen
+A fire a player stands on SHALL be drawn over that player's body, on every peer. In front of it (nearer the bottom of the screen) the player covers it, as they cover anything. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, lighting one where they stand
+- **GIVEN** one offline player who lights a small fire where they stand
+- **WHEN** it catches
+- **THEN** its flames are seen before they take a step
+
+### Requirement: A long use says its seconds
+The item line SHALL add the seconds of the use it offers when the use takes 4 seconds or more: "Coco · [F] Beber (6 s)". A shorter use says none.
+
+#### Scenario: Solo, a coconut in hand
+- **GIVEN** one offline player with a coconut and something to open it
+- **WHEN** they hold it
+- **THEN** the line says it takes 6 seconds
+
+### Requirement: Nobody hits from the ground
+While the player lies on the ground the item line SHALL NOT offer to hit with a weapon in hand.
+
+#### Scenario: Solo, down with a machete
+- **GIVEN** one offline player who falls with a machete in hand
+- **WHEN** they read the line
+- **THEN** it names the machete and offers no blow
+
+### Requirement: On the ground the bag shows what gets you up
+While the player lies on the ground with nobody to help, every slot whose item would not stand them up SHALL be dimmed and no slot SHALL be marked as a cure. Trying to use such an item SHALL say that only a drink gets them up.
+
+#### Scenario: Solo, a sábila and a cup
+- **GIVEN** one offline player on the ground, bleeding, with a sábila and a cup of rainwater
+- **WHEN** they look at the bag
+- **THEN** only the cup is lit
+
+#### Scenario: Solo, the sábila tried anyway
+- **WHEN** that player tries to use the sábila
+- **THEN** the notice reads "En el suelo na' más te levanta algo de tomar."
+
+### Requirement: A notice waits for the picture
+While the shell's fade covers a player's screen (an arrival's black, a sleeper's closed eyes), the time of the line on their notice row, and of the line that waits behind it, SHALL not run, nor SHALL a line of several pages turn its page. A theft's tip SHALL stay with the line of the next theft by the same kind of animal while the line that first carried it is on the row or waiting, and SHALL not be said again in the run after that. This holds the same with exactly 1 player, offline.
+
+#### Scenario: The fork, on arrival
+- **GIVEN** one offline player whose raft reaches an island where the way splits ahead
+- **WHEN** the black lifts
+- **THEN** the line that says so has its whole reading time
+
+#### Scenario: Two gulls
+- **GIVEN** a player no gull has robbed in this run
+- **WHEN** two gulls take food at the same moment
+- **THEN** the line on show names the second theft and still says how to keep the food
+
+### Requirement: Pages wait their turn
+What takes one or more pages to say on the notice row (a found route's hint, the fork ahead and what is still to be seen beyond it, what a lookout shows) SHALL be shown 6 s a page, in the order it was said, each once the row has no alert on it. No page's time SHALL run while the screen is covered. An alert SHALL still go over a page at once; a page covered so before it was on show for 3 s SHALL be shown again, once. The answer to what a player just did SHALL go over what is on show, and the rest after it. What no longer holds SHALL be dropped: the fork's pages when the heading is turned or held, and every page once the player is away from the island. Each player's own screen, the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a way off in sight and a fork ahead
+- **GIVEN** one offline player landing on an island with a stranded almendrón in sight and a fork ahead
+- **WHEN** the picture comes
+- **THEN** they read all of the almendrón's hint, and then all of the fork's line
+
+#### Scenario: Solo, crabs in the middle of a hint
+- **GIVEN** one offline player whose row has shown a hint for a second
+- **WHEN** the crabs come
+- **THEN** the row says so at once, and says the hint again after it, once
+
+### Requirement: A use that waits for something names it
+When the use button is refused because of a condition of the item in hand, the notice row SHALL say what the use waits for, and SHALL NOT read a bare "Ahora no se puede.". A use that takes other things from the bag names those still missing, by the items' own names, for each use of the item that waits only for things from the bag ("Te falta: chismosa seca, o madera de la costa y trapo."). A use that waits for a weather names the weather, unless it starts a way off that this island does not have: then it says that it is no good here. The words are worked out on the player's own screen, and nothing is sent. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, sugar with nothing to stir it into
+- **GIVEN** one offline player with sugar in hand and no cup of rainwater
+- **WHEN** they press the use button
+- **THEN** the notice reads "Te falta: vaso de agua de lluvia." and the sugar stays
+
+#### Scenario: Only what is still missing
+- **GIVEN** a player with the fuel drum in hand and a rag in the bag
+- **WHEN** they press the use button
+- **THEN** the notice names the empty chismosa, or the driftwood, and not the rag
+
+#### Scenario: Every item of the game
+- **GIVEN** one offline player on dry land by day
+- **WHEN** each item of the game, alone in the bag, is used
+- **THEN** none of them answers "Ahora no se puede."
+
+### Requirement: A use that leaves the island says so and is held
+An item whose use starts a way off the island SHALL name it on the bag line by where it takes the player ("Irse a nado" for the binoculars, "Zarpar" for the sail board), and the use SHALL be a hold of 1.5 s, as the other ways off are. A tap changes nothing and reads that the key is held. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, a tap to look through the binoculars
+- **GIVEN** one offline player, rested, on a clear day, with the binoculars in hand
+- **WHEN** they tap the use button
+- **THEN** they are still on the island, and the notice says to hold it
+
+#### Scenario: Solo, held
+- **WHEN** they hold it for 1.5 s
+- **THEN** they swim for the next cay
+
+### Requirement: A notice of two rows is not cut by an open window
+While a window open over the run reaches down to where the first row of a notice of two rows stands, such a notice SHALL stand lower, on the selected item's line, which waits until the notice goes. A notice of one row, and one with no window over it, SHALL stand where it did. The same with exactly 1 player, offline.
+
+#### Scenario: Solo with the crafting list open
+- **GIVEN** exactly one player offline with the crafting list open
+- **WHEN** a notice of two rows comes
+- **THEN** both rows are read whole under the list, the item's line is not drawn meanwhile, and it is back when the notice goes
+
+### Requirement: The raft's work says where she sails from
+While this player's goal row says to set off, and the raft's work does not come before her launch for them, the prompt of a built raft's work point, and of a job laid on her, SHALL add the line "Pa' zarpar, párate más al <rumbo>." ("To set off, stand farther <heading>."), where the heading is the way from the player's cell to the raft's own, one of the eight the game names. The launch answers only round that cell. The line is not there while the goal is to mend her or she refuses another trip, while the player has something in the bag for the job on her, while the goal is to wait for the dark or for the hurricane, nor at the launch itself. A player the guard leads away is shown no prompt. Solo the same.
+
+#### Scenario: Solo, ready to go
+- **GIVEN** one offline player at night beside a beached raft at 100 of 100, with the goal to set off
+- **WHEN** they stand on any cell she is drawn on where her work has the button, and walk the way the line says, cell by cell
+- **THEN** the prompt becomes "[E] Zarpar en la balsa", without that line
+
+#### Scenario: Solo, she needs mending
+- **GIVEN** the same player with the raft at 40 of 100, and then at 10
+- **WHEN** the prompt of her work is drawn
+- **THEN** the line is not there
+
+#### Scenario: Solo, a loose raft on the last bar
+- **GIVEN** the same player on the last sandbar with the raft at 40 of 100 and nothing to mend her with, so the goal is to set off
+- **WHEN** the prompt of her work is drawn
+- **THEN** the line is there, and with a rope in the bag, when the goal is to mend her, it is not
+
+#### Scenario: Solo, a job with nothing for it
+- **GIVEN** the same player with the raft at 100, "Toldo" laid on her and nothing for it in the bag
+- **WHEN** the prompt of the job is drawn
+- **THEN** the line is there, and once they carry one of its materials it is not
+
+#### Scenario: Led away
+- **GIVEN** a player a soldier leads past the raft
+- **WHEN** their HUD is drawn
+- **THEN** it shows no prompt
