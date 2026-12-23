@@ -37,6 +37,9 @@ const LAST_PRINTED_KEY: int = 0xFFFF
 ## con-su-dibujo: the keys whose own names are long or are arrows, as the HUD writes them.
 const SHORT_KEYS: Dictionary[int, String] = {KEY_ESCAPE: "Esc", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→"}
 
+## al-bate: the one key with a long name that prompts ask for.
+const SPACE_ES: String = "Espacio"
+
 ## The device this install's player used last, from the title on: what a HUD starts with. The shell keeps
 ## it (GameShell) and forgets it as it goes.
 static var current: Device = Device.KEYBOARD
@@ -166,6 +169,8 @@ static func forget() -> void:
 static func key_label(physical: Key) -> String:
 	if SHORT_KEYS.has(physical):
 		return SHORT_KEYS[physical]
+	if physical == KEY_SPACE and not Habla.locale.begins_with("en"):
+		return SPACE_ES
 	var printed: int = physical
 	if DisplayServer.get_name() != "headless" and not TouchNames.on:
 		printed = DisplayServer.keyboard_get_label_from_physical(physical)

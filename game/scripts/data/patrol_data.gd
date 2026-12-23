@@ -149,6 +149,9 @@ const LURE_CAUSES: Array[StringName] = [&"smoke", &"noise"]
 @export var haul_tiles: float = 1.0
 ## Seconds within haul_tiles, without a break, that haul a swimmer aboard (a captive).
 @export var haul_s: float = 2.0
+## sin-gasolina: seconds a swimmer hauled aboard is held on the boat before being taken; 0: until the boat
+## leaves sight.
+@export var haul_hold_s: float = 0.0
 ## The chase breaks when the swimmer is more than this many tiles from the boat.
 @export var chase_break_tiles: float = 10.0
 

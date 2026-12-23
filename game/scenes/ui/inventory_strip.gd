@@ -985,7 +985,7 @@ func _show_line() -> void:
 		if to != null:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif far != null:
-			line = with_give(line, _give_key, text.line(&"toss", locale), session.player_name(session.peer_of(far)))
+			line = with_give(line, _give_key, text.line(&"pitch" if AlBate.of(session).would_pitch(item.id, far) else &"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop", locale), "")
 	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0:
