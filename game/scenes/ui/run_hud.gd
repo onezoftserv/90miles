@@ -131,6 +131,8 @@ var marea_watch: MareaWatch
 var weather_watch: WeatherWatch
 ## candela-lejos: the guard drawn by the players' own smoke or noise, on the notice row.
 var lure_watch: LureWatch
+## manos-en-la-orilla: a job for the local player's free hands ashore.
+var shore_jobs: ShoreJobs
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -217,6 +219,10 @@ var companion_badges: CompanionBadges = null
 ## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
 ## the leak drops by the raft chip, one layer under the windows.
 var body_tells: BodyTells = null
+# cada-cual-lo-suyo: what each teammate is sent for, by peer id, and when it was last read.
+const ERRANDS_EVERY_MS: int = 400
+var _errands: Dictionary[int, String] = {}
+var _errands_at_ms: int = -1
 # la-piedra: the local body's falls already told.
 var _falls_seen: int = 0
 # el-casco-por-dentro: the deck keeper read last (its instance id, 0 for none) and the local player's
@@ -428,6 +434,12 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	lure_watch = LureWatch.new()
 	add_child(lure_watch)
 	lure_watch.bind(session, local_peer_id, notice)
+	shore_jobs = ShoreJobs.new()
+	shore_jobs.layout = objective_layout
+	shore_jobs.busy = func() -> bool: return paper_over_rows() or list_open or not input_open()
+	add_child(shore_jobs)
+	shore_jobs.bind(session, local_peer_id, notice)
+	shore_jobs.device = device
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -543,6 +555,8 @@ func set_device(value: InputLabels.Device) -> void:
 	sign_note.set_device(device)
 	if scene_panel != null:
 		scene_panel.device = device
+	if shore_jobs != null:
+		shore_jobs.device = device
 
 
 # Before the GUI: the last device, and the wheel, which a slot under the pointer would swallow.
@@ -613,6 +627,8 @@ func set_screen_shown(value: bool) -> void:
 		weather_watch.screen_shown = value
 	if lure_watch != null:
 		lure_watch.screen_shown = value
+	if shore_jobs != null:
+		shore_jobs.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:
@@ -891,13 +907,23 @@ func refresh() -> void:
 		extra.queue_free()
 	while _teammates.get_child_count() < others.size():
 		_teammates.add_child(TEAMMATE_SCENE.instantiate())
+	var errands: Dictionary[int, String] = _mates_errands(locale)
 	for i: int in others.size():
 		var player := session.body(others[i])
 		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
 		var block := _teammates.get_child(i) as TeammateBlock
-		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
+		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
 		block.show_thirst(player.meters.thirst, not player.meters.dead)
+
+
+# cada-cual-lo-suyo: what each teammate is sent for, read again every ERRANDS_EVERY_MS.
+func _mates_errands(locale: String) -> Dictionary[int, String]:
+	var now: int = Time.get_ticks_msec()
+	if _errands_at_ms < 0 or now - _errands_at_ms >= ERRANDS_EVERY_MS:
+		_errands_at_ms = now
+		_errands = Objective.errands(session, local_peer, _text, locale)
+	return _errands
 
 
 # la-piedra (player-movement "Falling off a cliff"): the local player fell off a cliff since the last

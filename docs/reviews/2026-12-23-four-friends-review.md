@@ -1,0 +1,37 @@
+# Four friends, minute by minute, 2026-12-23
+
+The questions: what does the third and the fourth player have to do on every island and crossing, where do they only watch, and what happens to a newcomer who joins three friends who know the game? Method: four careful run-bots on seeds 1 to 9, what each was doing written down twice a second; then four real windows, one of them joining late. No people played: a bot does not talk, explore or play, so its free time is the most a player can have.
+
+## Where the time goes
+
+Each player spends about eight hours ashore over these nine runs, not counting time dead, captive or rowed away. The four look alike: the third and the fourth are not worse off than the first.
+
+| Ashore | Share |
+| --- | --- |
+| Doing something (looking for things, building, eating, hiding) | 54 to 59% |
+| Everybody waits together, nearly always for the dark. Lying down makes it six times faster, and the screen says so; these bots stay on their feet | 18 to 20% |
+| Beside a friend who is still working | 14 to 17% |
+| Out of breath | 6 to 8% |
+
+The longest spells beside a working friend were 410, 302, 290 and 233 s, all on island 5. On the first islands they reach two to three minutes. They come once the raft is ready or mended: in the 290 and the 233 s one friend fished alone for the trip while another stood by the raft; in the others somebody still gathered food, took down a solar still or was down. Finding food and drink together is what the new lines ask of whoever stands there.
+
+At sea riders have nothing asked of them 61 to 73% of the time, about two minutes in a row at most. The bots pull the ropes, and neither fish nor keep watch.
+
+## Findings, worst first
+
+| # | What happens | What was done |
+| --- | --- | --- |
+| 1 | All four goal rows ask for the same two tubes. Two people run for nothing, and nobody hears that the raft also wants wood and rope | `cada-cual-lo-suyo`: a different errand for each |
+| 2 | Whoever has nothing to bring reads "Otros traen lo que falta", and with the raft ready nothing at all | `manos-en-la-orilla`: jobs ashore, as there are at sea |
+| 3 | A newcomer cannot see who is after what | The crew list says it |
+| 4 | Three identical arrows at the edge of the screen | `por-donde-anda` |
+| 5 | A leak, a fin or a squall calls all four at once | Left alone: whoever is nearest answers, and the ropes, the bow and the hand line are for the others |
+
+## The newcomer
+
+Joined on island 3 beside three friends, with the raft not begun. In the first half minute they read that their friends are on this island, that they bring their part of the raft (wood and rope, in the bag), the keys, and an errand of their own. The others read that they came. Joining while the others are at sea was fixed before (`el-polizon`).
+
+## Not answered
+
+- Whether anybody follows the errands. They are suggestions, and only people can say if they help or nag.
+- The wait for the dark is the largest piece of idle time left. A shorter day or a second way out by day would move the difficulty numbers. `candela-lejos` already gives one to those who know it, and a party is now told of it.
