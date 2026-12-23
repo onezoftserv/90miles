@@ -58,7 +58,7 @@ var last_heard: Array[StringName] = []
 var offers_heard: Dictionary[StringName, bool] = {}
 ## This peer: the id of the line an NPC last called out over its head.
 var last_call: StringName = &""
-# Every peer: NPC id -> {index: int, position: Vector2}, as the host said.
+# Every peer: NPC id -> {index: int, position: Vector2, layout: StringName}, as the host said.
 var _placements: Dictionary[StringName, Dictionary] = {}
 # Host: NPC id -> the island indices it has stood on this run (NpcData.max_per_run).
 var _stood_on: Dictionary[StringName, Array] = {}
@@ -407,7 +407,7 @@ func _place_all() -> void:
 		if not stood.has(index):
 			stood.append(index)
 		_stood_on[id] = stood
-		place.rpc(String(id), index, IslandLayout.cell_center(cell), talk_of(id).quest_done)
+		place.rpc(String(id), index, IslandLayout.cell_center(cell), talk_of(id).quest_done, travel.history.current_id())
 		for role: NpcRole in roles:
 			role.npc_placed(id, index, cell)
 		# las-nasas: the island loaded anew keeps the route his favour granted on it.
@@ -468,9 +468,9 @@ func _pois(island_id: StringName, index: int) -> Array[Dictionary]:
 
 
 ## Every peer, from the host: NPC `npc_id` stands at `at` (session coordinates) on island number
-## `index`, its favour done or not. Anything not from the host, or not shaped like this, is ignored.
+## `index` of layout `layout` (empty: any), its favour done or not. Anything not from the host, or not shaped like this, is ignored.
 @rpc("authority", "call_local", "reliable")
-func place(npc_id: String, index: int, at: Vector2, quest_done: bool) -> void:
+func place(npc_id: String, index: int, at: Vector2, quest_done: bool, layout: StringName = &"") -> void:
 	var id := StringName(npc_id)
 	if not _is_from_host() or not at.is_finite() or index < 1 or index > CoopSession.MAX_ISLAND_INDEX:
 		return
@@ -478,15 +478,22 @@ func place(npc_id: String, index: int, at: Vector2, quest_done: bool) -> void:
 	if talk == null:
 		return
 	talk.quest_done = quest_done
-	_placements[id] = {"index": index, "position": at}
+	_placements[id] = {"index": index, "position": at, "layout": layout}
 	_show_placed()
+
+
+## Every peer: whether what the host put on island number `index` of layout `layout` is on the island
+## this peer is on. The number alone does not say: the secret cay keeps the number of the island it
+## was reached from. An empty `layout` is any.
+func stands_here(index: int, layout: StringName) -> bool:
+	return index == travel.history.current_index() and (layout.is_empty() or layout == travel.history.current_id())
 
 
 # Stands every NPC placed on the island this peer is on that is not standing yet.
 func _show_placed() -> void:
 	for id: StringName in _placements:
 		var spot: Dictionary = _placements[id]
-		if spot["index"] != travel.history.current_index():
+		if not stands_here(spot["index"], spot["layout"]):
 			continue
 		# lo-que-si-hay: what this island has nothing for is neither asked nor kept in the libreta here.
 		talks[id].set_not_here(FavourLays.laid_elsewhere(talks[id].npc, favour_lays.rule_here(talks[id].npc, spot["index"])))
@@ -507,7 +514,7 @@ func _tell_joiner(peer_id: int) -> void:
 		return
 	for id: StringName in _placements:
 		var spot: Dictionary = _placements[id]
-		place.rpc_id(peer_id, String(id), spot["index"], spot["position"], talks[id].quest_done)
+		place.rpc_id(peer_id, String(id), spot["index"], spot["position"], talks[id].quest_done, spot["layout"])
 	# la-foto: and which later favours are done, standing NPC or not (Ramón walks with the party once
 	# his is done).
 	for id: StringName in talks:
