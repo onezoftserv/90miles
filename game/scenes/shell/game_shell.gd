@@ -1045,8 +1045,17 @@ func start_solo() -> void:
 # mirando-pa-otro-lado: a solo run that is there when the player has gone to another window waits on its menu, as
 # one they leave does (PauseMenu): it had no menu to stop it yet when they went.
 func _wait_for_eyes() -> void:
-	if _looks_away and hud != null:
-		hud.pause_menu.pause_alone()
+	if not _looks_away or hud == null:
+		return
+	# sin-soga-pero-zarpa: nothing of this run has had a frame: the map has no island yet, and the clock, the miles and the light
+	# are those of a first dawn, also in one gone on with. They are brought up to it before it stops.
+	MapKeeper.of(session).step()
+	hud.clock.shown_day = 0
+	hud.journey_row.forget()
+	hud.refresh()
+	tint.snap()
+	tint.step(0.0)
+	hud.pause_menu.pause_alone()
 
 
 ## la-pausa-larga: goes on with the solo run kept beside the profile. False, with nothing changed, when

@@ -214,8 +214,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_down_any")])
 script = ExtResource("3_dl")
 id = &"ending_todos_hint"
 speaker_id = &"narrator"
-text_es = "Encuentra gente por los cayos y llega con to' los que se montaron contigo, sin perder a nadie."
-text_en = "Find people on the cays and land with everyone who came along with you, without losing anybody."
+text_es = "Encuentra gente por los cayos, ningún chama, y llega con to' los que se montaron contigo, sin perder a nadie."
+text_en = "Find people on the cays, no kids, and land with everyone who came along with you, without losing anybody."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")

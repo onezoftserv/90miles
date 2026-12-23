@@ -276,3 +276,38 @@ func test_a_worn_raft_is_mended_first() -> void:
 	assert_eq(_goal(shell).step, Objective.Step.MEND, "before the wait for the dark")
 	raft.integrity = CrossingTuning.standard().launch_warn_below
 	assert_ne(_goal(shell).step, Objective.Step.MEND, "good enough to go")
+
+
+func _empty(bag: Inventory) -> void:
+	for i: int in bag.slots.size():
+		bag.take_whole(i)
+
+
+# sin-soga-pero-zarpa: the last bar keeps a rope only for a raft too worn to leave. One that may leave with a
+# warning is told to go, not to mend with what nobody has; with a rope, or the cloth for one, it is mended.
+func test_solo_on_the_last_bar_a_raft_that_may_leave_is_not_told_to_mend_with_nothing() -> void:
+	var shell := _shell(NIGHT_S)
+	_fill(_site(shell), 1.0)
+	await wait_process_frames(1)
+	var raft := shell.session.get_node_or_null(^"Raft") as Raft
+	assert_not_null(raft)
+	if raft == null:
+		return
+	_empty(_bag(shell))
+	var bar := shell.island.layout.duplicate() as IslandLayoutData
+	bar.set_meta(IslandLayoutWriter.CHAIN_META, &"final_sandbar")
+	var step: Callable = func(layout: IslandLayoutData) -> Objective.Step:
+		return Objective.from(shell.session, CoopSession.HOST_ID, layout, text, "es").step
+	raft.integrity = 40.0
+	assert_eq(step.call(bar), Objective.Step.LAUNCH, "no rope on the bar, and she can leave")
+	assert_eq(step.call(shell.island.layout), Objective.Step.MEND, "anywhere else there is rope to find")
+	_bag(shell).add(&"rope", 1)
+	assert_eq(step.call(bar), Objective.Step.MEND, "with a rope in the bag")
+	_empty(_bag(shell))
+	_bag(shell).add(&"cloth", 1)
+	assert_eq(step.call(bar), Objective.Step.LAUNCH, "one cloth braids nothing")
+	_bag(shell).add(&"cloth", 1)
+	assert_eq(step.call(bar), Objective.Step.MEND, "two cloths are a rope")
+	_empty(_bag(shell))
+	raft.integrity = 20.0
+	assert_eq(step.call(bar), Objective.Step.MEND, "too worn to leave: the bar has laid a rope")

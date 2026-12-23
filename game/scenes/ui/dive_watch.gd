@@ -9,11 +9,18 @@ extends Node
 ## news. It writes nothing to the run, and is the same on the host, a client and a solo player.
 ## aguanta-abajo (island-generation "The dive says how it is done"): a viewer who swims over what lies there is
 ## told which button takes them down and to hold it, and one who came up before it gave is told that; the same at
-## a yacht's shut hatch (SunkenVaults).
+## a yacht's shut hatch (SunkenVaults). sin-soga-pero-zarpa: whoever goes down with one press is told to press
+## once; whoever has not the strength, to float first; and whoever stayed until the air ran out, to go down again.
 
 const LINE_S: float = 3.0
 const HOW_LINE: StringName = &"dive_how"
 const SHORT_LINE: StringName = &"dive_short"
+const NO_AIR_LINE: StringName = &"dive_out_of_air"
+const TIRED_LINE: StringName = &"dive_tired"
+## What the lines that name the button end in where one press keeps the player down.
+const ONCE: String = "_once"
+## A dive this close to the longest one ended because the air did, not the player's hand.
+const AIR_SPARE_S: float = 0.15
 const DIVE_ACTION: StringName = &"crouch"
 ## Seconds before a viewer who stays, or comes back, is told again how to go down, until a dive has worked here.
 const HOW_AGAIN_S: float = 12.0
@@ -30,6 +37,8 @@ var last_line: String = ""
 var _how_wait_s: float = 0.0
 var _down: bool = false
 var _done_before: int = 0
+# The seconds the viewer's dive has lasted, wherever it began.
+var _under_s: float = 0.0
 
 
 func _init() -> void:
@@ -67,12 +76,15 @@ func guide(delta: float) -> void:
 	var body: PlayerBody = session.body(peer_id) if is_instance_valid(session) and session.is_inside_tree() else null
 	if body == null or body.meters.dead or body.downed or body.left_island:
 		_down = false
+		_under_s = 0.0
 		return
 	var under: bool = body.movement_state == MovementStep.Move.DIVE
+	var stayed_s: float = _under_s
+	_under_s = _under_s + delta if under else 0.0
 	if _down and not under:
 		_down = false
 		if _waits_under(body.global_position) and _done_so_far() == _done_before:
-			_tell(SHORT_LINE)
+			_tell(TIRED_LINE if _worn_out(body) else NO_AIR_LINE if stayed_s >= MovementModel.DIVE_MAX_S - AIR_SPARE_S else SHORT_LINE)
 		return
 	if not _waits_under(body.global_position):
 		_down = false
@@ -81,7 +93,12 @@ func guide(delta: float) -> void:
 		_down = true
 		_done_before = _done_so_far()
 	elif not under and _how_wait_s <= 0.0 and _done_so_far() == 0 and body.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT]:
-		_tell(HOW_LINE)
+		_tell(TIRED_LINE if _worn_out(body) else HOW_LINE)
+
+
+# Whether `body` has not the strength a dive starts with.
+func _worn_out(body: PlayerBody) -> bool:
+	return body.winded or body.meters.energy - MovementModel.DIVE_ENERGY_COST <= MovementModel.EXHAUSTED_EPSILON
 
 
 # Whether a dive at `position` (the session's) would work at something: a prize still down, or a shut hatch.
@@ -103,7 +120,11 @@ func _done_so_far() -> int:
 func _tell(key: StringName) -> void:
 	_how_wait_s = HOW_AGAIN_S
 	var locale: String = CoopSession.locale_of(session)
-	_show(words.line(key, locale) % InputLabels.label_for(DIVE_ACTION, InputLabels.current, words, locale))
+	if key == TIRED_LINE:
+		_show(words.line(key, locale))
+		return
+	var said: StringName = StringName(key + ONCE) if PlayerInput.toggles_pace or TouchNames.on else key
+	_show(words.line(said, locale) % InputLabels.label_for(DIVE_ACTION, InputLabels.current, words, locale))
 
 
 ## The counted-dive line of `dive` in `locale`, with the count.
@@ -130,7 +151,7 @@ func _on_prize_raised(_item_id: StringName, dive: HoleDive) -> void:
 func _show(line: String) -> void:
 	last_line = line
 	if is_instance_valid(notice):
-		notice.show_line(line, LINE_S, HudNotice.Priority.NEWS)
+		notice.show_line(line, maxf(LINE_S, HudNotice.read_s(line)), HudNotice.Priority.NEWS)
 
 
 # The POI's own words for `key` (`<key>.<poi id>`), else the general line.
