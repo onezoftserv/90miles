@@ -472,7 +472,7 @@ func _tick_alert(delta: float, weather: WeatherData) -> void:
 	_search_s += delta
 	_return_to_loop(delta)
 	if _search_s >= _patrol.alert_s - EPSILON:
-		_creature.alert_serial += 1
+		_call_off(not aboard.is_empty())
 		locked = null
 		enter(State.LAP)
 
@@ -489,6 +489,14 @@ func _lock_holds(weather: WeatherData) -> bool:
 # por-que-vinieron: the next loudhailer line, and what it is about, on every peer.
 func _call_out(cause: StringName) -> void:
 	_creature.alert_cause = maxi(PatrolData.ALERT_CAUSES.find(cause), 0)
+	_creature.alert_serial += 1
+
+
+# The alert is over: the next loudhailer line on every peer, and atencion-atencion: whether it goes on its
+# way with somebody it caught (`taken`), whose friends do not read that nobody was found.
+func _call_off(taken: bool) -> void:
+	if taken:
+		_creature.alert_cause = PatrolData.TAKEN
 	_creature.alert_serial += 1
 
 
@@ -991,10 +999,10 @@ func _squad_gone() -> void:
 	_creature.squad_state = Squad.NONE
 	_creature.dinghy_t = 0.0
 	plan = null
+	_call_off(not aboard.is_empty() or not seated.is_empty())
 	seated.clear()
 	locked = null
 	_leaving = false
-	_creature.alert_serial += 1
 	enter(State.LAP)
 	_creature.state_id = state
 

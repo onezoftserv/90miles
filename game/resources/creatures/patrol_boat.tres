@@ -72,8 +72,28 @@ cause_lines_en = Dictionary[StringName, String]({
 &"flare": "Attention! Flare in the sector. Proceeding to verify.",
 &"sweep": "Attention! Routine search of the shore. No one is to leave the area."
 })
-give_up_lines_es = PackedStringArray("Sector sin novedad. Continuamos el recorrido.")
-give_up_lines_en = PackedStringArray("Sector all clear. We continue the patrol.")
+cause_more_es = Dictionary[StringName, PackedStringArray]({
+&"sight": PackedStringArray("¡Alto! Quédese donde está. Esconderse requiere autorización previa.", "¡Alto! No se mueva. El combustible está contado y no es para perseguirle.", "¡Alto! Lo que está haciendo queda anotado. Lo que iba a hacer, también.", "¡Alto! Tenga listos los documentos. Si no tiene, tenga lista la explicación.", "¡Alto! Sonría, que esto va para el expediente."),
+&"water": PackedStringArray("¡Atención! Persona en el agua. Regrese: el mar está cerrado por inventario.", "¡Atención! Persona en el agua. Se le recuerda que usted no es una embarcación.", "¡Atención! Persona en el agua. El carné no flota. Regrese a la orilla.", "¡Atención! Salga del agua. Para bañarse hay que hacer la cola."),
+&"launch": PackedStringArray("¡Atención! Embarcación sin chapa, sin permiso y sin vergüenza. ¡Deténganse!", "¡Atención! Eso que flota no está inscrito. Detengan la salida.", "¡Atención! La salida de hoy está suspendida, igual que la de ayer. ¡Deténganse!"),
+&"smoke": PackedStringArray("¡Atención! Humo en la costa. Se procede a verificar qué cocinan y con qué.", "¡Atención! Humo en la costa. Toda comida será inspeccionada con cuchara.", "¡Atención! Humo sin declarar en la costa. Se procede a verificar.", "¡Atención! Humo en la costa, y hoy no toca fumigar. Se procede a verificar."),
+&"noise": PackedStringArray("¡Atención! Ruidos en la costa fuera del horario de ruidos. Se procede a verificar.", "¡Atención! Ruidos en la costa. Si es fiesta, no nos invitaron. Se verificará.", "¡Atención! Ruidos en la costa. Aquí el ruido lo pone el altavoz. Se verificará.", "¡Atención! Se escucharon ruidos. Si fue un cangrejo, que se identifique."),
+&"flare": PackedStringArray("¡Atención! Fuegos artificiales sin permiso en el sector. Se procede a verificar.", "¡Atención! Bengala en el sector. Gracias por la luz. Se procede a verificar."),
+&"sweep": PackedStringArray("¡Atención! Registro sorpresa de la costa. Está planificado desde enero.", "¡Atención! Se registra la costa. Quien no esté haciendo nada, siga sin hacerlo.", "¡Atención! Registro de la costa. Formen una fila, aunque sea de una persona.")
+})
+cause_more_en = Dictionary[StringName, PackedStringArray]({
+&"sight": PackedStringArray("Halt! Stay where you are. Hiding requires prior authorization.", "Halt! Do not move. Fuel is rationed, and none of it is for chasing you.", "Halt! What you are doing has been noted. So has what you were about to do.", "Halt! Have your papers ready. If you have none, have your excuse ready.", "Halt! Smile, this is going in your file."),
+&"water": PackedStringArray("Attention! Person in the water. Turn back: the sea is closed for inventory.", "Attention! Person in the water. You are reminded that you are not a vessel.", "Attention! Person in the water. ID cards do not float. Return to shore.", "Attention! Out of the water. There is a line for swimming."),
+&"launch": PackedStringArray("Attention! Vessel with no plates, no permit and no shame. Stop!", "Attention! That floating object is not registered. Do not set sail.", "Attention! Today's departure is canceled, like yesterday's. Stop!"),
+&"smoke": PackedStringArray("Attention! Smoke on the shore. We will verify what is cooking, and with what.", "Attention! Smoke on the shore. All food will be inspected with a spoon.", "Attention! Undeclared smoke on the shore. Proceeding to verify.", "Attention! Smoke on the shore, and it is not fumigation day. Proceeding to verify."),
+&"noise": PackedStringArray("Attention! Noises on the shore outside noise hours. Proceeding to verify.", "Attention! Noises on the shore. If it is a party, we were not invited. Verifying.", "Attention! Noises on the shore. Noise is this loudspeaker's job. We will verify.", "Attention! Noises were heard. If it was a crab, it must identify itself."),
+&"flare": PackedStringArray("Attention! Unauthorized fireworks in the sector. Proceeding to verify.", "Attention! Flare in the sector. Thank you for the light. Proceeding to verify."),
+&"sweep": PackedStringArray("Attention! Surprise search of the shore. It has been planned since January.", "Attention! The shore is being searched. Anyone doing nothing, please continue.", "Attention! Shore search. Form a line, even if it is a line of one.")
+})
+give_up_lines_es = PackedStringArray("Sector sin novedad. Continuamos el recorrido.", "Sector sin novedad. Se anota que no hubo nada que anotar.", "No se ve a nadie. Se informará que se cumplió el plan.", "Fue un pelícano. En el informe pondremos que eran dos.", "Búsqueda suspendida por ahorro de combustible. Si aparece alguien, que avise.", "Continuamos el recorrido. El cangrejo queda libre por falta de pruebas.")
+give_up_lines_en = PackedStringArray("Sector all clear. We continue the patrol.", "Sector all clear. Let it be noted that there was nothing to note.", "Nobody in sight. We will report that the target was met.", "It was a pelican. The report will say there were two.", "Search suspended to save fuel. Anyone who turns up, kindly let us know.", "Continuing the patrol. The crab is free to go, for lack of evidence.")
+taken_lines_es = PackedStringArray("Detención efectuada. Continuamos el recorrido.", "Detención efectuada. Quien falte, que vaya sacando número.", "Detención efectuada. Las quejas se atienden de cuatro a cuatro y diez.", "Detención efectuada. Se ofrecerá un vaso de agua, si aparece el vaso.")
+taken_lines_en = PackedStringArray("Arrest made. Continuing the patrol.", "Arrest made. Anyone still at large, please take a number.", "Arrest made. Complaints are handled from four to ten past four.", "Arrest made. A glass of water will be offered, if we find the glass.")
 haul_tiles = 1.0
 haul_s = 2.0
 chase_break_tiles = 10.0
@@ -92,12 +112,12 @@ soldier_night_sight_tiles = 6.0
 soldier_chase_tiles_s = 6.5
 capture_touch_tiles = 1.0
 free_hold_s = 1.0
-squad_land_lines_es = PackedStringArray("¡Tropas Guardafronteras! Todo el mundo quieto donde está.", "Se procede a la inspección del cayo. Colaboren con la autoridad.")
-squad_land_lines_en = PackedStringArray("Border Guard troops! Everyone stay where you are.", "The inspection of the cay is under way. Cooperate with the authorities.")
-squad_spot_lines_es = PackedStringArray("¡Alto! Ciudadano, deténgase.")
-squad_spot_lines_en = PackedStringArray("Halt! Citizen, stop right there.")
-squad_leave_lines_es = PackedStringArray("Sector sin novedad. Regresamos a la embarcación.")
-squad_leave_lines_en = PackedStringArray("Sector all clear. Returning to the vessel.")
+squad_land_lines_es = PackedStringArray("¡Tropas Guardafronteras! Todo el mundo quieto donde está.", "Se procede a la inspección del cayo. Colaboren con la autoridad.", "¡Tropas Guardafronteras! Esto es una inspección. No hace falta que recojan.", "Desembarque efectuado. Quien se esconda, haga el favor de decir dónde.", "¡Tropas Guardafronteras! Traemos las planillas. ¿Alguien tiene un bolígrafo?", "Comienza la inspección. Se contarán hasta los cocos.")
+squad_land_lines_en = PackedStringArray("Border Guard troops! Everyone stay where you are.", "The inspection of the cay is under way. Cooperate with the authorities.", "Border Guard troops! This is an inspection. No need to tidy up.", "Landing complete. Anyone in hiding, kindly say where.", "Border Guard troops! We have brought the forms. Does anyone have a pen?", "The inspection has begun. Even the coconuts will be counted.")
+squad_spot_lines_es = PackedStringArray("¡Alto! Ciudadano, deténgase.", "¡Alto! No corra, que hay que llenar una planilla.", "¡Alto! ¡Usted! ¡Sí, usted!", "¡Deténgase! Correr es un agravante.", "¡Alto! ¡Que estas botas no son para correr!", "¡Alto, en nombre del acta!")
+squad_spot_lines_en = PackedStringArray("Halt! Citizen, stop right there.", "Halt! Do not run, there is a form to fill out.", "Halt! You! Yes, you!", "Stop! Running makes it worse.", "Halt! These boots are not made for running!", "Halt, in the name of the paperwork!")
+squad_leave_lines_es = PackedStringArray("Sector sin novedad. Regresamos a la embarcación.", "Cayo inspeccionado. Faltan dos cocos: se abrirá una investigación.", "Terminó el tiempo reglamentario. Quien se escondió, se escondió.", "Nos retiramos. Gracias por su cooperación, si la hubo.", "Operativo concluido con éxito. El éxito se aprobó ayer.")
+squad_leave_lines_en = PackedStringArray("Sector all clear. Returning to the vessel.", "Cay inspected. Two coconuts are missing: an investigation will be opened.", "Regulation time is up. Ready or not, we are leaving.", "We are withdrawing. Thank you for your cooperation, if there was any.", "Operation concluded successfully. The success was approved yesterday.")
 light_sight_factor = 1.0
 soldier_light_sight_factor = 0.75
 decoy_sight_tiles = 18.0
@@ -108,8 +128,10 @@ vigil_away_cut_s = Array[float]([30.0, 50.0])
 vigil_range_add_tiles = Array[float]([2.0, 4.0])
 vigil_search_add_s = Array[float]([60.0, 120.0])
 vigil_spot_fill_mult = Array[float]([1.0, 1.5])
-vigil_lines_es = PackedStringArray("Atención. Por disposición del mando, se refuerza la vigilancia en este sector.", "Aviso a la población: el sector queda bajo vigilancia permanente. Se procederá a registrar la costa.")
-vigil_lines_en = PackedStringArray("Attention. By order of command, surveillance of this sector is reinforced.", "Notice to the population: this sector is under permanent surveillance. The coast will be searched.")
+vigil_lines_es = PackedStringArray("Atención. Por disposición del mando, se refuerza la vigilancia en este sector.", "Aviso: el sector queda bajo vigilancia permanente. Se procederá a registrar la costa.")
+vigil_lines_en = PackedStringArray("Attention. By order of command, surveillance of this sector is reinforced.", "Notice: this sector is under permanent surveillance. The coast will be searched.")
+vigil_more_es = Array[PackedStringArray]([PackedStringArray("Atención. Se refuerza la vigilancia por su tranquilidad, que es obligatoria.", "Atención. Se refuerza la vigilancia. A partir de ahora miramos con los dos ojos."), PackedStringArray("Aviso: la vigilancia se queda. Se va a registrar la costa, grano a grano.", "Aviso: vigilancia permanente. Se va a registrar la costa y se agradece el café.")])
+vigil_more_en = Array[PackedStringArray]([PackedStringArray("Attention. Surveillance is increased for your peace of mind, which is mandatory.", "Attention. Surveillance is reinforced. From now on we are using both eyes."), PackedStringArray("Notice: surveillance is here to stay. The coast will be searched, grain by grain.", "Notice: permanent surveillance. The coast will be searched. Coffee is welcome.")])
 
 [resource]
 script = ExtResource("1_creature")
