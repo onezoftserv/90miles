@@ -230,8 +230,14 @@ class Phone:
         self.shot("icon")
 
     def pid(self) -> str:
-        done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
-        return done.stdout.decode().strip()
+        """The game's process, "" when it has closed. An old Android now and then finds none though it runs."""
+        for _ask in range(3):
+            done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
+            found = done.stdout.decode().strip()
+            if found:
+                return found
+            time.sleep(0.5)
+        return ""
 
     def stacks(self) -> str:
         """What every thread of the game is doing now, to tell a slow picture from one that will never come.

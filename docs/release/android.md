@@ -45,7 +45,7 @@ How it was worked out:
 - **Somebody writes in the middle of a run.** On both, the run was still there after opening the messages, the contacts, the settings, a web page, the calendar and the camera, one after another. Android 10 closed the game only when other programs asked for 1,700 MB more. If Android does close it, "Seguir el viaje" begins the same island again from its shore.
 - **Out of sight** it works 0.2% of one core. Nobody touching it for six seconds, 30 pictures a second and no more.
 
-To measure a real phone, take a copy to try and press the numbers in the corner of the title: a minute and a half later it shows its own table, and has copied it. By cable: `python3 -I tools/build/measure_android.py <the apk>`. On GitHub: Actions, "Android", "Run workflow" with `measure` ticked, for the three emulated phones.
+To measure a real phone, take a copy to try and press the numbers in the corner of the title: a minute and a half later it shows its own table, and has copied it. By cable: `python3 -I tools/build/measure_android.py <the apk>`. On GitHub: Actions, "Android", "Run workflow" with `measure` ticked, for the three emulated phones. With `newest` ticked instead, the usual check is played on Android 16.
 
 Google Play can [hide the game from phones with less memory](https://support.google.com/googleplay/android-developer/answer/7353455) ("Reach and devices", "Device catalog", "Manage exclusion rules", RAM). It counts what Android says it has, which on a phone of 3 GB is about 2,800 MB. Leave it open while it is tested and then hide it below 2,500 MB, or it will be judged by the phones that cannot run it.
 

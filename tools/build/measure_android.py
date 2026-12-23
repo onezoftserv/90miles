@@ -123,8 +123,10 @@ class Measure:
                 told += 1
             if found and found[-1].strip() == "END":
                 break
-            if time.monotonic() > end or not self.phone.pid():
-                raise check.CheckError("the measure does not end" if self.phone.pid() else "the game closed while it was measured")
+            if not self.phone.pid():
+                raise check.CheckError("the game closed while it was measured")
+            if time.monotonic() > end:
+                raise check.CheckError("the measure does not end")
             time.sleep(1.0)
         time.sleep(2.0)
         self.phone.shot("measured")
