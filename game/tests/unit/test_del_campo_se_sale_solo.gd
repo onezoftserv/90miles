@@ -92,6 +92,9 @@ func test_one_escape_goes_back_from_a_window_with_the_caret_in_a_field() -> void
 	settings.bind(GameSettings.new(settings_path))
 	watch_signals(settings)
 	await wait_process_frames(1)
+	# a-la-primera: the window opens on the languages; whoever changes the name goes to it.
+	settings.name_field.grab_focus()
+	settings.name_field.edit()
 	assert_true(settings.name_field.is_editing())
 	settings.name_field.text = "Yuni"
 	await _press(KEY_ESCAPE)
