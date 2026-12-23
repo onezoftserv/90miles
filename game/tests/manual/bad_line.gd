@@ -6,7 +6,7 @@ extends "res://tests/manual/coop_full_run.gd"
 ## Every program writes `trace_<who>.csv` in the shared folder, on the machine's one clock (ms):
 ##   F,<ms>,<who or what>,<x>,<y>,<note>   where a player or a creature is DRAWN here, every frame
 ##   E,<ms>,<what>,<json>                  something this player saw or did
-## The host hands out the acts (`--acts=walk,chase,press,fight,cuts,stalls,sea,back`) and tells the relay
+## The host hands out the acts (`--acts=walk,chase,press,fight,dodge,cuts,stalls,sea,back,alive`) and tells the relay
 ## (`--control=<port>`) when the line is cut. Nothing here is checked: it measures.
 
 const LEG_S: float = 1.2
@@ -19,10 +19,16 @@ const FIGHTS: int = 6
 const ARM_TILES: float = 1.3
 ## How long a person takes to answer what they see.
 const REACT_S: float = 0.25
+## The steps back of `dodge`, each a little later than the one before: some in time, some not.
+const DODGES: int = 10
+const DODGE_FROM_S: float = 0.05
+const DODGE_LATER_S: float = 0.04
 ## The pace of the dog that chases, and how wide it goes round.
 const DOG_TILES_S: float = 5.0
 const DOG_ROUND_TILES: float = 2.0
 const SEA_S: float = 70.0
+## The island `alive` plays: the first one with a night raid and a patrol.
+const ALIVE_ISLAND: int = 3
 const CUTTER_AT_S: float = 25.0
 
 const MY_ACTS: Array[String] = ["walk", "take", "eat", "give", "say", "swing", "tempt", "strike", "row", "back"]
@@ -39,7 +45,7 @@ class Tracer:
 		hook.call()
 
 
-var acts: PackedStringArray = ["walk", "chase", "press", "fight", "cuts", "stalls", "sea", "back"]
+var acts: PackedStringArray = ["walk", "chase", "press", "fight", "dodge", "cuts", "stalls", "sea", "back"]
 var control_port: int = 0
 var _relay: PacketPeerUDP = null
 var _trace: FileAccess = null
@@ -104,7 +110,7 @@ func _trace_frame() -> void:
 		_watch("silent_" + who, session.is_silent(peer))
 		_watch("dropped_" + who, session.is_dropped(peer))
 		var note: String = "%d" % int(peer == _me() and player.intent.direction != Vector2.ZERO)
-		_trace.store_line("F,%.1f,%s,%.2f,%.2f,%s" % [at, who, player.global_position.x, player.global_position.y, note])
+		_trace.store_line("F,%.1f,%s,%.2f,%.2f,%s" % [at, who, player.global_position.x + player.drawn_off.x, player.global_position.y + player.drawn_off.y, note])
 	for creature: Creature in _creatures():
 		var drawn: Vector2 = creature.global_position
 		_trace.store_line("F,%.1f,%s,%.2f,%.2f,%.2f" % [at, creature.name, drawn.x, drawn.y, creature.windup])
@@ -197,7 +203,7 @@ func _do(act: String, data: Dictionary) -> Dictionary:
 		"swing":
 			return await _swing(int(data.n))
 		"tempt":
-			return await _tempt(str(data.name), int(data.n))
+			return await _tempt(str(data.name), int(data.n), float(data.get("react_s", REACT_S)))
 		"strike":
 			return await _strike(str(data.name), int(data.n))
 		"row":
@@ -297,8 +303,8 @@ func _arcs(player: PlayerBody) -> int:
 	return player.get_children().filter(func(node: Node) -> bool: return node is SwingArc).size()
 
 
-## Walks up to a hidden moray and steps back the way it came, REACT_S after its head shows here.
-func _tempt(creature_name: String, n: int) -> Dictionary:
+## Walks up to a hidden moray and steps back the way it came, `react_s` after its head shows here.
+func _tempt(creature_name: String, n: int, react_s: float) -> Dictionary:
 	if not await _wait_for("the moray here", func() -> bool: return _creature(creature_name) != null, 10.0, true):
 		return {}
 	var moray := _creature(creature_name)
@@ -309,7 +315,7 @@ func _tempt(creature_name: String, n: int) -> Dictionary:
 		_intent(toward)
 		await get_tree().physics_frame
 	var saw: bool = is_instance_valid(moray) and moray.windup > 0.0
-	var turn: float = _game_s() + REACT_S
+	var turn: float = _game_s() + react_s
 	while _game_s() < turn:
 		_intent(toward)
 		await get_tree().physics_frame
@@ -493,6 +499,24 @@ func _act_chase() -> void:
 	dog.queue_free()
 
 
+## The last act, on a later island with everything that lives on it, at night: every player walks up and
+## down where they landed. What it says is how much the line carries and how the animals are drawn.
+func _act_alive() -> void:
+	var travel := _travel()
+	for hop: int in ALIVE_ISLAND - 1:
+		travel.travel(travel.next_id())
+		var there := func() -> bool: return _island_index() == hop + 2 and _live_slots().size() == party - 1
+		if not await _wait_for("everybody on island %d" % (hop + 2), there, 60.0):
+			return
+		await _seconds(4.0)
+	WeatherManager.sky.start_at(DayClock.NIGHT_START_S + 10.0)
+	await _seconds(1.0)
+	_line("stats")
+	_mark("alive", {"creatures": _creatures().size(), "island": String(_island_id())})
+	await _act_walk()
+	_mark("alive_end", {"line": _line("stats")})
+
+
 func _act_press() -> void:
 	for which: int in [0, 1]:
 		var peer: int = _me() if which == 0 else _peer_of(which)
@@ -554,6 +578,27 @@ func _act_fight() -> void:
 			pass_by.call()
 			await _by(which, "strike", {"name": String(dog.name), "n": n})
 			_mark("swung_at_dog", {"by": which, "n": n, "yes": dog.health_left < 1000.0})
+			_clear_creatures()
+			await _seconds(0.5)
+
+
+## Stepping back from a moray later and later, by the host's player and by client 1's. What counts is who
+## was bitten though they were out of its reach when they saw it strike (the reader works that out).
+func _act_dodge() -> void:
+	for which: int in [0, 1]:
+		var peer: int = _me() if which == 0 else _peer_of(which)
+		for n: int in DODGES:
+			_stand_apart()
+			await _seconds(0.8)
+			var player := _body(peer)
+			for other: int in _live_peers():
+				if other != peer:
+					_body(other).global_position = player.global_position + Vector2(0.0, TILE * 10.0)
+			var moray := _spawn(&"morena", "moray", player.global_position + Vector2(TILE * 4.0, 0.0))
+			await _by(which, "tempt", {"name": String(moray.name), "n": n, "react_s": DODGE_FROM_S + DODGE_LATER_S * n})
+			_mark("dodged", {"by": which, "n": n, "name": String(moray.name), "reach": moray.data.attack_range_tiles * TILE,
+				"at": [moray.global_position.x, moray.global_position.y], "bitten": (moray.brain as HiddenAmbush).bites > 0})
+			player.meters.health = 90.0
 			_clear_creatures()
 			await _seconds(0.5)
 

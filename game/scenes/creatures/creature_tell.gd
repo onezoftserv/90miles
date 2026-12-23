@@ -2,8 +2,10 @@ class_name CreatureTell
 extends Node2D
 ## creature-tells ("Drawn windups", "Se cansan y se van"): the `Tell` child of creature.tscn, in
 ## `art_view`, on every peer. It reads its creature's synced `windup` and `state_id` and draws:
-## - the windup before a hit, timed by the host: a land creature raises two claws that redden and
-##   blink just before the bite; a water creature's fin rises, then dips as it lunges;
+## - the windup before a hit, timed by the host. A creature whose own body gives the warning
+##   (CreatureArtEntry.tell BODY, los-bichos-vivos) has only a small mark over its head, yellow then red,
+##   from its entry's `mark_from`; for any other, a land creature raises two claws that redden and
+##   blink just before the bite, and a water creature's fin rises, then dips as it lunges;
 ## - the give-up tell while the creature's state is `give_up`: three dots over it, one after the
 ##   other across the data's `give_up_s`, with the data's give-up sound once as it starts (only for a
 ##   creature on this peer's screen).
@@ -44,9 +46,19 @@ var give_ups: int = 0
 var sounds_played: int = 0
 ## True when the windup is drawn as a fin (a creature that never walks on land).
 var fin: bool = false
+## True when the creature's own body gives the warning, and whether its mark shows now.
+var by_body: bool = false
+var marked: bool = false
 
+var _head := Vector2(0.0, HEAD_Y)
 var _clock_s: float = 0.0
 var _give_up_s: float = 0.0
+# Whether the last step had something to draw.
+var _shown: bool = false
+# The state last read, of which brain, and whether it is the giving up.
+var _read_brain: CreatureBrain = null
+var _read_state: int = -1
+var _read_gives_up: bool = false
 
 
 func _ready() -> void:
@@ -64,9 +76,11 @@ func step(delta: float) -> void:
 	if creature == null or creature.data == null:
 		return
 	_clock_s += delta
-	fin = not creature.data.domains.has(CreatureData.Domain.LAND)
-	windup_shown = clampf(creature.windup, 0.0, 1.0)
-	var now: bool = state_of(creature) == GIVE_UP_STATE
+	fin = not creature.data.domains.has(CreatureData.Domain.LAND) and not creature.data.domains.has(CreatureData.Domain.AIR)
+	var entry: CreatureArtEntry = _entry_of(creature)
+	windup_shown = shown_of(creature, entry)
+	_read_body(creature, entry)
+	var now: bool = _is_giving_up(creature)
 	if now and not giving_up:
 		give_ups += 1
 		_give_up_s = 0.0
@@ -77,17 +91,52 @@ func step(delta: float) -> void:
 	var length_s: float = creature.data.give_up_s
 	give_up_t = clampf(_give_up_s / length_s, 0.0, 1.0) if now and length_s > 0.0 else (1.0 if now else 0.0)
 	_tint(creature)
-	queue_redraw()
+	# noche-con-cuatro: with nothing to draw, now or just before, there is nothing to draw again.
+	var shows: bool = windup_shown > 0.0 or giving_up
+	if shows or _shown:
+		queue_redraw()
+	_shown = shows
+
+
+# noche-con-cuatro: `state_of` is GIVE_UP_STATE, asked again only when the state is another one: it makes a
+# list and two strings each time.
+func _is_giving_up(creature: Creature) -> bool:
+	if creature.brain != _read_brain or creature.state_id != _read_state:
+		_read_brain = creature.brain
+		_read_state = creature.state_id
+		_read_gives_up = state_of(creature) == GIVE_UP_STATE
+	return _read_gives_up
+
+
+## lo-esquivaste: how much of a windup is drawn. At 1 the strike is on its way: it is drawn as let go of,
+## though the host may hold its harm for the line of a friend it strikes at (CreatureWorld.line_wait_s), so
+## that whoever was out of reach when they saw it strike is not hurt. Two have let go of nothing yet and are held
+## at the end of their warning: one that runs in to bite (`entry`'s `bite_states`), until it runs, and a bird
+## that has watched long enough to take the fish on a line, until it dives.
+static func shown_of(creature: Creature, entry: CreatureArtEntry = null) -> float:
+	if creature.windup < 1.0:
+		return maxf(creature.windup, 0.0)
+	var runs_in: bool = entry != null and not entry.bite_states.is_empty()
+	return 1.0 if runs_in or creature.data.behavior == CreatureData.Behavior.CATCH_THIEF else 0.0
 
 
 ## The creature's synced state as its brain names it, in lower case.
 static func state_of(creature: Creature) -> StringName:
 	if creature.brain == null:
 		return &""
-	var names: Array[StringName] = creature.brain.names()
-	if creature.state_id < 0 or creature.state_id >= names.size():
+	return _lower_name(creature.brain, creature.state_id)
+
+
+## lo-esquivaste: the state it is drawn in: past a strike it has let go of (CreatureBrain.shown_state).
+static func shown_state_of(creature: Creature) -> StringName:
+	if creature.brain == null:
 		return &""
-	return StringName(String(names[creature.state_id]).to_lower())
+	return _lower_name(creature.brain, creature.brain.shown_state(creature.state_id, creature.windup))
+
+
+static func _lower_name(brain: CreatureBrain, state_id: int) -> StringName:
+	var names: Array[StringName] = brain.names()
+	return StringName(String(names[state_id]).to_lower()) if state_id >= 0 and state_id < names.size() else &""
 
 
 ## True in the blinking end of a windup, on the frames that blink.
@@ -104,14 +153,36 @@ func dots() -> int:
 
 ## How high the fin stands now, in pixels: it rises through the windup and dips at its end.
 func fin_height() -> float:
-	if windup_shown < BLINK_FROM:
-		return FIN_MAX_PX * windup_shown / BLINK_FROM
-	return FIN_MAX_PX * (1.0 - (windup_shown - BLINK_FROM) / (1.0 - BLINK_FROM) * 0.6)
+	return FIN_MAX_PX * rise_share(windup_shown)
+
+
+## How much of its rise a fin (or a back, los-bichos-vivos) has made at `windup`, 0 to 1.
+static func rise_share(windup: float) -> float:
+	if windup < BLINK_FROM:
+		return windup / BLINK_FROM
+	return 1.0 - (windup - BLINK_FROM) / (1.0 - BLINK_FROM) * 0.6
+
+
+# How its sheet is drawn; null without one.
+static func _entry_of(creature: Creature) -> CreatureArtEntry:
+	var look := creature.get_node_or_null(^"Look") as CreatureLook
+	return look.art.entry(creature.data.id) if look != null and look.art != null and creature.data.sprite_frames != null else null
+
+
+# Where the drawn head is, and whether its body gives the warning (los-bichos-vivos).
+func _read_body(creature: Creature, entry: CreatureArtEntry) -> void:
+	by_body = entry != null and entry.tell == CreatureArtEntry.Tell.BODY
+	marked = by_body and windup_shown > 0.0 and windup_shown >= entry.mark_from
+	position = Vector2(0.0, SORT_PX) + CreatureLook.offset_of(creature)
+	_head = Vector2(0.0, entry.foot_px - entry.head_px - 2.0 if by_body else HEAD_Y)
 
 
 func _draw() -> void:
-	var top := Vector2(0.0, HEAD_Y - SORT_PX)
-	if windup_shown > 0.0:
+	var top := _head - Vector2(0.0, SORT_PX)
+	if by_body:
+		if marked:
+			_draw_mark(top)
+	elif windup_shown > 0.0:
 		if fin:
 			_draw_fin(top)
 		else:
@@ -121,6 +192,14 @@ func _draw() -> void:
 			var at := top + Vector2((index - 1) * DOT_GAP_PX, 0.0)
 			draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
 			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), DOT)
+
+
+# A small mark over the head: a bar and a dot, yellow, red from the last part on, blinking white.
+func _draw_mark(top: Vector2) -> void:
+	var colour: Color = BLINK if blinking() and not HurtCues.reduce_flashes else (DANGER if windup_shown >= BLINK_FROM else CALM)
+	draw_rect(Rect2(top + Vector2(-1.5, -7.0), Vector2(3.0, 7.0)), OUTLINE)
+	draw_rect(Rect2(top + Vector2(-0.5, -6.0), Vector2(1.0, 3.0)), colour)
+	draw_rect(Rect2(top + Vector2(-0.5, -2.0), Vector2(1.0, 1.0)), colour)
 
 
 # Two claws lifting over the creature: yellow, then red, blinking white before the bite.

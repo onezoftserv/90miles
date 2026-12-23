@@ -117,7 +117,7 @@ Each install SHALL keep its last 100 runs, newest first, in its profile: run num
 - **THEN** it says "Has caído en la marina (1 de 4)." over their last three trips
 
 ### Requirement: What the run won
-The run summary SHALL show, under the reader's own row and the heading "Lo que ganaste", one prize for each thing the run won for this install: its picture (a star when it has none), its name and what it is good for or where it is picked. In order: an ending read for the first time, a place landed at for the first time ("The places you know"), an oficio, keepsakes, hairs and hats, the plants and the recipes kept for good, the journey's islands reached for the first time (never on an install's first run), and the people met for the first time. The prizes SHALL come out one after another with a sound, or all at once with "Reducir destellos". A run that won nothing SHALL show no heading. Under it, "Para el próximo viaje" SHALL hold the points, the skills whose carried level this run raised, the level and the closest thing to win. After the Recuerdos page closes, the points SHALL be the ones left. The album's total SHALL say how many kinds were seen first in this run. In co-op each player reads their own. The secret cay is never named. The same with exactly 1 player, offline.
+The run summary SHALL show, under the reader's own row and the heading "Lo que ganaste", one prize for each thing the run won for this install: its picture (a star when it has none), its name and what it is good for or where it is picked. In order: an ending read for the first time, a place landed at for the first time ("The places you know"), an oficio, keepsakes, hairs and hats, the plants and the recipes kept for good, the ways off crossed by for the first time (the raft is never one) and the journey's cays reached for the first time, each variant apart (never on an install's first run), both with how many of how many the player has now, and the people met for the first time. The prizes SHALL come out one after another with a sound, or all at once with "Reducir destellos". A run that won nothing SHALL show no heading. Under it, "Para el próximo viaje" SHALL hold the points, the skills whose carried level this run raised, the level and the closest thing to win. After the Recuerdos page closes, the points SHALL be the ones left. The album's total SHALL say how many kinds were seen first in this run. In co-op each player reads their own. The secret cay is never named. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a keepsake won
 - **GIVEN** exactly one player offline whose run opens *Pluma de galleguito*
@@ -143,3 +143,8 @@ The run summary SHALL show, under the reader's own row and the heading "Lo que g
 - **GIVEN** a solo player whose summary reads "+3 (tienes 5)"
 - **WHEN** they buy Soga for 2 points on the Recuerdos page and come back
 - **THEN** the summary reads "Puntos de experiencia: te quedan 3."
+
+#### Scenario: Solo, a new way off
+- **GIVEN** exactly one player offline who had only left by raft and now rode the turtle
+- **WHEN** the summary shows
+- **THEN** "Lo que ganaste" reads "Otra manera de salir: la Vieja." and "Van 2 de 15."

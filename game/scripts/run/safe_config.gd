@@ -29,8 +29,10 @@ const LOCK: String = ".turno"
 const LOCK_WAIT_MS: int = 300
 const LOCK_STEP_MS: int = 3
 
-## The files already saved since the game was started.
+## The files already saved since the game was started. guardar-sin-tirones: a run is saved on a thread, so it is
+## read and written under `_saved_lock`.
 static var _saved: Dictionary[String, bool] = {}
+static var _saved_lock := Mutex.new()
 
 
 ## The config at `path`; when it can't be read, or a save was cut short before it took its place, the
@@ -56,22 +58,31 @@ static func open(path: String, reads: Callable) -> ConfigFile:
 ## if not. When anything fails (a full disk), what was there can still be read.
 ## `writer`: who saves, for `stamp`.
 static func save(config: ConfigFile, path: String, reads: Callable, writer: String = "") -> Error:
+	return save_text(config.encode_to_text(), path, reads, writer)
+
+
+## guardar-sin-tirones: the same, from a config already made text (`ConfigFile.encode_to_text`). It touches nothing
+## but the files, so it may run on a thread; `reads` must be a static function.
+static func save_text(body: String, path: String, reads: Callable, writer: String = "") -> Error:
 	var there := _read(path, reads)
 	var number: int = 0
 	for copy: ConfigFile in [there, _read(path + BACKUP, reads), _read(path + SESSION, reads)]:
 		if copy != null:
 			number = maxi(number, _number(copy))
-	var text: String = "[%s]\n\nnumber=%d\nwriter=%s\n\n%s\n[%s]\n\nwhole=true\n" % [HEAD_SECTION, number + 1, var_to_str(writer), config.encode_to_text(), TAIL_SECTION]
+	var text: String = "[%s]\n\nnumber=%d\nwriter=%s\n\n%s\n[%s]\n\nwhole=true\n" % [HEAD_SECTION, number + 1, var_to_str(writer), body, TAIL_SECTION]
 	var written: Error = _write(path + TMP, text)
 	if written != OK:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(_whole(path + TMP))
 		return written
+	_saved_lock.lock()
+	var again: bool = _saved.has(path)
+	_saved[path] = true
+	_saved_lock.unlock()
 	if there != null:
-		DirAccess.rename_absolute(_whole(path), _whole(path + (BACKUP if _saved.has(path) else SESSION)))
+		DirAccess.rename_absolute(_whole(path), _whole(path + (BACKUP if again else SESSION)))
 	elif _length(path) > 0:
 		DirAccess.copy_absolute(_whole(path), _whole(path + ASIDE))
-	_saved[path] = true
 	return DirAccess.rename_absolute(_whole(path + TMP), _whole(path))
 
 

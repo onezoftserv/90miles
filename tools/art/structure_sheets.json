@@ -662,6 +662,34 @@
       ]
     },
     {
+      "out": "structures/sign_papel.png",
+      "frame": [
+        20,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_papel.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/sign_tabla.png",
+      "frame": [
+        30,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_tabla.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_pilote.png",
       "frame": [
         26,
@@ -3038,6 +3066,20 @@
         [
           {
             "hand": "cueva_radio.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/cueva_caliza.png",
+      "frame": [
+        96,
+        72
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cueva_caliza.png"
           }
         ]
       ]

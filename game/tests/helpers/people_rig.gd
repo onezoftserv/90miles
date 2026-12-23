@@ -29,6 +29,7 @@ func before() -> void:
 func after() -> void:
 	test.get_tree().paused = false
 	WeatherManager.stop()
+	WeatherManager.sky.set_norte(0)
 	NetManager.leave()
 	forget()
 
@@ -131,7 +132,9 @@ func check_dialogue(id: StringName, speaker: StringName) -> int:
 					continue
 				test.assert_null(digits.search(text), "%s says no number in digits: %s" % [line.id, text])
 				if named.begins_with("call_"):
-					test.assert_lte(CallWindows.rows(text).size(), CallWindows.MAX_ROWS, "%s fits a call window: %s" % [line.id, text])
+					for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+						Letra.size = size
+						test.assert_lte(CallWindows.rows(text).size(), CallWindows.MAX_ROWS, "%s fits a call window, %s: %s" % [line.id, Letra.LABELS[size], text])
 				elif named.begins_with("trade_"):
 					test.assert_lte(TradePanel.wrapped(text).size(), TradePanel.ANSWER_LINES, "%s fits the trade panel: %s" % [line.id, text])
 				elif named.ends_with("_notice"):

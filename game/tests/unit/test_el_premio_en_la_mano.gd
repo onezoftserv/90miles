@@ -131,6 +131,7 @@ func test_solo_plants_and_places_and_people_are_prizes_once() -> void:
 	var keeper := RecuerdosKeeper.of(shell.session)
 	assert_true(IdentifyKeeper.of(shell.session).identify(&"noni"))
 	keeper.reached(DataEnums.ChainFamily.REEF)
+	keeper.count(Perfil.ISLE_COUNT % "reef_traps")
 	keeper.met(&"ramon")
 	var made := _end(shell)
 	assert_eq(made.prize_names(RunPrize.Kind.PLANTS), ["noni"] as Array[String])
@@ -140,6 +141,7 @@ func test_solo_plants_and_places_and_people_are_prizes_once() -> void:
 	(shell.screen as TitleScreen).solo_requested.emit()
 	keeper = RecuerdosKeeper.of(shell.session)
 	keeper.reached(DataEnums.ChainFamily.REEF)
+	keeper.count(Perfil.ISLE_COUNT % "reef_traps")
 	keeper.met(&"ramon")
 	made = _end(shell)
 	for kind: RunPrize.Kind in [RunPrize.Kind.PLANTS, RunPrize.Kind.PEOPLE, RunPrize.Kind.SIGHTS] as Array[RunPrize.Kind]:

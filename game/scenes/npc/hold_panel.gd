@@ -67,6 +67,8 @@ var _panel: PanelContainer = PanelContainer.new()
 var _rows: Array[Label] = []
 var _rule: ColorRect = ColorRect.new()
 var _bar: ColorRect = ColorRect.new()
+# toca-la-fila: how much taller than its rows a choice is, for a finger; 0 on a computer.
+var _finger_px: float = 0.0
 
 
 func _init() -> void:
@@ -117,6 +119,7 @@ static func tallest() -> Rect2:
 # The window round the rows it shows now, and the rows, the rule and the bar in it.
 func _lay_out() -> void:
 	var line_px: float = Letra.list_row_px()
+	_finger_px = _spare_px()
 	var rect: Rect2 = panel_rect()
 	_panel.position = rect.position
 	_panel.size = rect.size
@@ -130,7 +133,7 @@ func _lay_out() -> void:
 		row.position = rect.position + PADDING + Vector2(left, at)
 		row.size = Vector2(rect.size.x - 2.0 * PADDING.x - left, line_px)
 		if row.self_modulate == HIGHLIGHT and index < FOOT_ROW and not row.text.is_empty():
-			var under := Rect2(rect.position.x + PADDING.x + left - BAR_PX, row.position.y, _bar_width(rect) - left, line_px)
+			var under := Rect2(rect.position.x + PADDING.x + left - BAR_PX, row.position.y, _bar_width(rect) - left, line_px).grow_individual(0.0, floorf(_finger_px / 2.0), 0.0, ceilf(_finger_px / 2.0))
 			lit = under if lit.size.y <= 0.0 else lit.merge(under)
 	_bar.visible = lit.size.y > 0.0
 	_bar.position = lit.position
@@ -154,12 +157,53 @@ func _row_top(index: int, used: int) -> float:
 	var line_px: float = Letra.list_row_px()
 	if index >= FOOT_ROW:
 		return _inner_px() - line_px
-	return minf(index, used) * line_px + (gap_px() if head_rows > 0 and index >= head_rows else 0.0)
+	var over: float = _choices_over(mini(index, used)) * _finger_px + (floorf(_finger_px / 2.0) if choice_at(index) >= 0 else 0.0)
+	return minf(index, used) * line_px + (gap_px() if head_rows > 0 and index >= head_rows else 0.0) + over
 
 
 func _inner_px() -> float:
 	var used: int = _used_rows()
-	return (used + 1) * Letra.list_row_px() + gap_px() * (2.0 if head_rows > 0 and used > head_rows else 1.0)
+	return (used + 1) * Letra.list_row_px() + gap_px() * (2.0 if head_rows > 0 and used > head_rows else 1.0) + _choices_over(used) * _finger_px
+
+
+## How many rows can be chosen.
+func choice_count() -> int:
+	return 0
+
+
+## toca-la-fila: the choice that row `index` belongs to, or -1 for a row that only says something. A finger
+## presses the choice, which on a phone is as tall as there is room for.
+func choice_at(_index: int) -> int:
+	return -1
+
+
+## Where choice `index` is in the HUD, its bar and all; an empty rectangle for one that is not on show.
+func choice_rect(index: int) -> Rect2:
+	var found := Rect2()
+	for at: int in FOOT_ROW:
+		if choice_at(at) == index and not _rows[at].text.is_empty():
+			var row := Rect2(_rows[at].position, Vector2(_rows[at].size.x, Letra.list_row_px()))
+			found = row if found.size.y <= 0.0 else found.merge(row)
+	return found.grow_individual(BAR_PX, floorf(_finger_px / 2.0), BAR_PX, ceilf(_finger_px / 2.0)) if found.size.y > 0.0 else found
+
+
+# How many whole choices lie over row `index`.
+func _choices_over(index: int) -> int:
+	if choice_at(index) >= 0:
+		return choice_at(index)
+	for at: int in range(mini(index, FOOT_ROW) - 1, -1, -1):
+		if choice_at(at) >= 0:
+			return choice_at(at) + 1
+	return 0
+
+
+# How much taller than its rows a choice can be on a phone.
+func _spare_px() -> float:
+	if not TouchNames.on:
+		return 0.0
+	var choices: int = _choices_over(FOOT_ROW)
+	var bare: float = _inner_px() - choices * _finger_px
+	return FingerPanels.spare_px(choices, bare + 2.0 * PADDING.y + Letra.tail_px())
 
 
 # How far row `index` starts from the window's padding: a window with a picture keeps its words clear of it.
@@ -297,6 +341,11 @@ func _clear_rows(from: int = 0) -> void:
 
 func _key(action: StringName) -> String:
 	return InputLabels.label_for(action, _device(), text, locale)
+
+
+# la-primera-pagina: "[↑/↓]", the keys that move the highlight, as every window's foot begins.
+func _move_keys() -> Array[String]:
+	return [InputLabels.arrow_label(UP_ACTION, _device(), text, locale), InputLabels.arrow_label(DOWN_ACTION, _device(), text, locale)]
 
 
 # The key the window's foot says closes it.

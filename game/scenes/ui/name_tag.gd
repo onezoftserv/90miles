@@ -43,7 +43,8 @@ func _process(_delta: float) -> void:
 
 func refresh() -> void:
 	if get_parent() != null:
-		position = Vector2(0.0, label_top_over(get_parent()) - LABEL_TOP_PX)
+		var body := get_parent() as PlayerBody
+		position = Vector2(0.0, label_top_over(get_parent()) - LABEL_TOP_PX) + (body.drawn_off if body != null else Vector2.ZERO)
 	if meters == null:
 		return
 	var health: float = meters.health

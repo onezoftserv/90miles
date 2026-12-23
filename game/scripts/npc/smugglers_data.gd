@@ -27,9 +27,9 @@ const PATH: String = "res://resources/npc_smugglers_%s.tres"
 @export var tow_flag: StringName = &"lancheros_tow"
 ## The share of the next crossing's length the tow covers (its start is skipped).
 @export_range(0.0, 0.9) var tow_cut: float = 0.6
-## A crossing is never towed shorter than this many seconds; one that would be loses its worst
-## beat instead.
-@export var tow_min_left_s: float = 60.0
+## A crossing is never towed shorter than this many seconds: the tow covers what this leaves of its
+## share, and only a crossing already this short loses its worst beat instead.
+@export var tow_min_left_s: float = 20.0
 ## el-fardo (npcs-dialogue "The bale's owners come looking"): a crew with this run flag turns up only
 ## in a run where the flag is set (the bale taken), instead of rolling `chance`. Empty: the roll.
 @export var comes_for_flag: StringName = &""

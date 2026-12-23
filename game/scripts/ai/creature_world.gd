@@ -106,6 +106,17 @@ func can_spawn() -> bool:
 	return spawner.is_valid()
 
 
+## lo-esquivaste (creatures-ai "A dodge counts on every line"): how long a strike at `body` waits at full
+## tell, for the time a friend's line takes to show it and to bring their answer. 0 for the host's own
+## player, and so alone. `quarry` is a PlayerBody, null, or one that has been freed since it was chosen (a
+## friend whose place was given up): untyped, for a freed one never reaches a typed argument.
+func line_wait_s(quarry: Variant) -> float:
+	if not is_instance_valid(quarry):
+		return 0.0
+	var body := quarry as PlayerBody
+	return body.net.line.wait_s() if body != null and body.net != null else 0.0
+
+
 ## Puts a creature of `data` at `at` (pixels) through the spawner, or null.
 func spawn_creature(data: CreatureData, at: Vector2) -> Creature:
 	if not spawner.is_valid() or data == null:
@@ -135,9 +146,11 @@ func players() -> Array[PlayerBody]:
 			if rider != null and CoopSession.is_alive(rider) and crossing.rider_state(peer) != Crossing.Rider.DEAD:
 				found.append(rider)
 		return found
+	# noche-con-cuatro: with no crossing anywhere, nobody rides one.
+	var at_sea: bool = Crossing.is_any()
 	for node: Node in _tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
-		if body != null and CoopSession.is_alive(body) and not body.left_island and Crossing.ridden_by(CoopSession.of(body), peer_of(body)) == null:
+		if body != null and CoopSession.is_alive(body) and not body.left_island and (not at_sea or Crossing.ridden_by(CoopSession.of(body), peer_of(body)) == null):
 			found.append(body)
 	return found
 

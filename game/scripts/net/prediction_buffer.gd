@@ -4,9 +4,9 @@ extends RefCounted
 ## predicts is kept until the host acknowledges it, so a correction from the host can be
 ## followed by a replay of the intents the host has not processed yet.
 
-## About 2 s at 60 Hz. If the host stops acknowledging, the oldest are dropped; the next host
-## state corrects whatever they would have replayed.
-const MAX_PENDING: int = 120
+## 2.5 s at 60 Hz: the 2 s a player walks on without a word from the host (PlayerNet.SILENCE_S) and what
+## was on its way. A player whose steps fill it stands still (PlayerNet), so none is dropped.
+const MAX_PENDING: int = 150
 
 ## The seq of the newest pushed intent (0 before the first).
 var last_seq: int = 0
@@ -38,14 +38,18 @@ func pending() -> Array[PendingIntent]:
 	return _pending.duplicate()
 
 
-## The newest `count` unacknowledged intents (fewer if fewer are pending), oldest first: what
-## the client's next intent message carries (intent-delivery "Intent delivery").
-func newest(count: int) -> Array[PendingIntent]:
-	return _pending.slice(maxi(_pending.size() - count, 0))
-
-
 func size() -> int:
 	return _pending.size()
+
+
+## donde-ibas: whether one more step could not be kept, nor told.
+func is_full() -> bool:
+	return _pending.size() >= MAX_PENDING
+
+
+## donde-ibas: leaves `count` numbers out: the next intent is numbered that much later.
+func skip(count: int) -> void:
+	last_seq += count
 
 
 func clear() -> void:

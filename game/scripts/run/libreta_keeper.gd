@@ -18,11 +18,15 @@ const NODE_NAME: StringName = &"Libreta"
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
 ## The note a run before left, on the sandbar (island 1), beside the hut note.
 const NOTE_NAME: StringName = &"LibretaNote"
+## a-la-vista: the last run's note is a page under a stone, as it says (StructureArtData.sign_looks).
+const NOTE_LOOK: StringName = &"papel"
 const NOTE_OFFSET: Vector2i = Vector2i(2, 0)
 const SANDBAR_INDEX: int = 1
 ## A beached raft under this integrity is badly worn (the launch warning's line).
 const WORN_BELOW: float = 50.0
 const RAFT_NAME: StringName = &"Raft"
+## la-hazana: the note of a feat, by its key.
+const FEAT_NOTE: String = "feat_%s"
 const LANDED_SIGNAL: StringName = &"journey_landed"
 const LANDED_FLAG: StringName = &"landed"
 ## los-que-se-quedan: the travel's word that the party chose to stay.
@@ -30,7 +34,7 @@ const STAYED_FLAG: StringName = &"stayed"
 ## primera-vez: a profile's first this many runs get the "how to play" page after the promise.
 const HOW_TO_PLAY_RUNS: int = 2
 ## primera-vez: the actions the page names, in the order its line takes them.
-const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item"]
+const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item", &"attack"]
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 
 var travel: IslandTravel
@@ -47,6 +51,8 @@ var _closed: bool = false
 var _guest: bool = false
 var _begun: bool = false
 var _taken_up: bool = false
+# la-pagina-de-hoy: the card has yet to open on the page of a run gone on with.
+var _opening: bool = false
 # la-cruz: the sign whose note is open, so its visit is written once the note closes.
 var _reading: Node = null
 
@@ -105,17 +111,31 @@ func open(hud: Node) -> void:
 	_take_up()
 	card = CARD_SCENE.instantiate() as LibretaCard
 	hud.add_child(card)
-	# One paper note at a time: a sign note opened by the player takes the card's place.
+	# One paper note at a time: the card waits under a sign note opened by the player (LibretaCard.held).
 	var note := hud.get(&"sign_note") as SignNote
 	if note != null:
-		note.opened.connect(card.clear)
 		# la-cruz: a cross read by the player writes its line once its note is put away.
 		note.opened.connect(_on_note_opened.bind(note))
 		note.closed.connect(_on_note_closed)
 	if _local_body() != null:
-		_show_promise()
+		_open_book()
 	else:
 		session.player_spawned.connect(_on_player_spawned)
+
+
+## la-pagina-de-hoy: what this peer had of the run before is back on it (a kept run, or a guest who comes
+## back): the card opens on the last page written, once the island they are on has its own, and not on the
+## promise again. A run left before any page was written still opens on the promise.
+func go_on() -> void:
+	_opening = true
+	if card != null and is_instance_valid(card):
+		card.clear()
+		_open_again.call_deferred()
+
+
+func _open_again() -> void:
+	if _opening and _local_body() != null:
+		_open_book()
 
 
 ## The libreta, made on first use from the run seed and this peer's player slot.
@@ -138,7 +158,8 @@ func arrive() -> Dictionary:
 	var entry: Dictionary = book().write_arrival(travel.history.current_index(), _day(), _facts())
 	if entry.is_empty():
 		return entry
-	_show(entry)
+	if not _opening:
+		_show(entry)
 	line_written.emit(entry)
 	return entry
 
@@ -154,6 +175,28 @@ func note(key: StringName, line: DialogueLineData) -> Dictionary:
 		return entry
 	_show(entry)
 	line_written.emit(entry)
+	return entry
+
+
+## la-hazana: the party did the feat `key`: its line, once a run, otra-vez-en-la-libreta: in the words
+## this peer's player has not read, in this run or an earlier one.
+func feat(key: StringName) -> void:
+	var ids: Array[StringName] = []
+	for way: int in FeatLines.standard().ways(key):
+		ids.append(FeatLines.standard().line_for(key, way).id)
+	note_fresh(StringName(FEAT_NOTE % key), ids, func(way: int) -> DialogueLineData: return FeatLines.standard().line_for(key, way))
+
+
+## otra-vez-en-la-libreta: the note `key` in one of several ways, whose ids are `ids` and whose lines
+## `line_of` gives by place: the first this peer's player has not read, looking from `from` on, else the
+## one read longest ago. What is written is remembered with the run. Returns what `note` does.
+func note_fresh(key: StringName, ids: Array[StringName], line_of: Callable, from: int = 0) -> Dictionary:
+	if ids.is_empty():
+		return {}
+	var at: int = OtrosOjos.next_of(session, ids, from)
+	var entry: Dictionary = note(key, line_of.call(at) as DialogueLineData)
+	if not entry.is_empty():
+		OtrosOjos.keep(session, ids[at])
 	return entry
 
 
@@ -183,6 +226,17 @@ func put_aside() -> void:
 	if not _guest or not _taken_up or _closed or perfil == null:
 		return
 	perfil.guest_run = GuestBook.take(travel)
+	give_up()
+
+
+## el-cuerpo-no-se-repite: the run is given up, or left for later. Nothing of it counts yet, but what was read in it
+## was read, so the next one goes on from there.
+func give_up() -> void:
+	if _closed or perfil == null:
+		return
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.keep_words()
 	perfil.save()
 
 
@@ -198,6 +252,7 @@ func _take_up() -> void:
 	_taken_up = true
 	if perfil != null and GuestBook.fits(travel, perfil.guest_run):
 		GuestBook.put(travel, perfil.guest_run)
+		go_on()
 		arrive()
 
 
@@ -324,25 +379,29 @@ func _on_note_closed() -> void:
 func _on_player_spawned(peer_id: int, _body: PlayerBody) -> void:
 	if peer_id == session.multiplayer.get_unique_id():
 		session.player_spawned.disconnect(_on_player_spawned)
-		_show_promise()
+		_open_book()
 
 
-func _show_promise() -> void:
-	_show(book().promise_entry())
+# The first page of this peer's run, or the last one written of a run gone on with.
+func _open_book() -> void:
+	var last: Dictionary = book().last_entry() if _opening else {}
+	_opening = false
+	_show(last if not last.is_empty() else book().promise_entry())
 	_show_how_to_play()
 
 
 # primera-vez (first-time player review, 2026-12-12): nothing on screen said how to move, hide or
 # pick things up; only the title's Controls page did. On this peer's first runs the card's next page
 # names the bound keys (the gamepad's when one is plugged in). It waits its turn behind the promise
-# and leaves like any page, or at once on an interact press. It sits low (lo-de-la-mano): the first
-# minute is when the balsero talks, and at the top it covered the bubble over their head.
+# and stays its whole reading time (la-primera-pagina: the first sign read threw away the only page with
+# the keys). It sits low (lo-de-la-mano): the first minute is when the balsero talks, and at the top it
+# covered the bubble over their head.
 func _show_how_to_play() -> void:
 	if card == null or not is_instance_valid(card) or perfil == null or perfil.runs >= HOW_TO_PLAY_RUNS:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var text := HudText.load_default()
-	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.current), -1.0, true)
+	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.current), -1.0, true, true)
 
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move
@@ -393,6 +452,7 @@ func _place_note() -> void:
 	marker.position = IslandLayout.cell_center(cell)
 	marker.line_es = Libreta.left_note(lines, "es", perfil.last_line_es, perfil.last_line_en)
 	marker.line_en = Libreta.left_note(lines, "en", perfil.last_line_es, perfil.last_line_en)
+	marker.look = NOTE_LOOK
 	session.add_child(marker)
 
 

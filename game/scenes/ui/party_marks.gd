@@ -165,7 +165,7 @@ func _place(shout: Shout, blocked: Array[Rect2]) -> void:
 		return
 	shout.octant = SiteArrow.octant_of(shout.point)
 	size.x += SiteArrow.ARROW_SIZE.x + PAD_PX
-	var frame: Rect2 = SiteArrow.FRAME
+	var frame: Rect2 = SiteArrow.frame
 	var from: Vector2 = SiteArrow.place(shout.point).get_center() - size / 2.0
 	var rect := Rect2(from.clamp(frame.position, frame.end - size).floor(), size)
 	shout.plate = TeammatePointers.clear_place(rect, blocked, SLIDE_STEP_PX, SLIDE_TRIES)

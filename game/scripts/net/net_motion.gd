@@ -12,6 +12,9 @@ const SETTLED_PX: float = 0.1
 const TIME_JUMP_S: float = 0.1
 
 var states: SnapshotInterpolator = SnapshotInterpolator.new()
+## camina-parejo: all the errors let go of so far. The drawing goes that way without anybody having walked it,
+## so whoever reads a walk from where it is drawn takes this off first.
+var let_go: Vector2 = Vector2.ZERO
 
 # How far off its path it is drawn, and the host's time, this peer's and the place of the last drawing.
 var _off: Vector2 = Vector2.ZERO
@@ -47,7 +50,9 @@ func drawn(clock: HostClock, now_s: float, fallback: Vector2) -> Vector2:
 		# The clock went elsewhere at once (the host stood still a while): the drawing does not.
 		_set_off(_place - path)
 	elif _off != Vector2.ZERO:
+		var before: Vector2 = _off
 		_set_off(_off * exp(-passed_s / SETTLE_S))
+		let_go += _off - before
 	_host_s = host_s
 	_now_s = now_s
 	_place = path + _off

@@ -60,6 +60,18 @@ func _night_with_them() -> GameShell:
 	return null
 
 
+# Whether the journey's island `left` can be one of theirs: a chain of its stop whose family their
+# spawn rules name.
+func _come_to(left: int) -> bool:
+	var npc := GameState.content.get_entry(&"npcs", LANCHEROS) as NpcData
+	for chain_id: StringName in Journey.pool(left):
+		var chain := GameState.content.get_entry(&"chains", chain_id) as ChainData
+		for rule: NpcSpawnRuleData in npc.spawn_rules:
+			if chain != null and rule.chain_families.has(int(chain.family)):
+				return true
+	return false
+
+
 func _carry(body: PlayerBody) -> void:
 	PeopleRig.empty_hands(body)
 	body.inventory.add(&"coco", 3)
@@ -175,6 +187,15 @@ func test_solo_their_boat_lies_beached_beside_them_and_goes_with_them() -> void:
 	body.stealth_state = MovementStep.Stealth.HIDDEN
 	smugglers.step(0.1)
 	assert_true(look.is_visible_in_tree(), "by night it is there")
+	# en-la-misma-fila: whoever stands on their very row, where the boat came to lie, is seen through it.
+	var through := look.sprite.get_node(NodePath(SeeThrough.NODE)) as SeeThrough
+	var opens_at := func(at: Vector2) -> bool:
+		return Array(through.points_behind()).any(func(point: Vector3) -> bool: return Vector2(point.x, point.y).is_equal_approx(at))
+	body.global_position = crew.global_position + Vector2(look.side * 50.0, 0.0)
+	assert_true(opens_at.call(body.global_position), "under their boat, on their row: it opens round the player")
+	assert_false(opens_at.call(crew.global_position), "and not round them, whose boat it is")
+	body.global_position += Vector2(0.0, 6.0)
+	assert_false(opens_at.call(body.global_position), "in front of it nothing opens")
 	clock.set_time(DayClock.MIDDAY_START_S + 10.0, clock.day)
 	smugglers.step(0.1)
 	assert_false(look.is_visible_in_tree(), "by day it is out at sea with them")
@@ -298,13 +319,21 @@ func test_solo_the_deal_takes_all_but_keepsakes_and_tows_the_next_crossing() -> 
 	assert_signal_emitted_with_parameters(smugglers, "left", [LANCHEROS, true])
 	await wait_process_frames(2)
 	assert_null(keeper.body_of(LANCHEROS), "they shove off")
-	# The next crossing is towed a long way, once.
+	# The next crossing is towed a long way, once: a raft crossing the host really rolls off each island
+	# they can come to (lo-que-dice-la-mar).
 	var tuning := CrossingTuning.standard()
-	var plan := CrossingPlan.create(200.0, [CrossingBeat.create(20.0, CrossingBeat.Kind.DEBRIS), CrossingBeat.create(150.0, CrossingBeat.Kind.ROCK)] as Array[RefCounted])
-	var towed := LancheroTow.applied(plan, shell.session, tuning)
-	assert_almost_eq(towed.length_s, 200.0 * (1.0 - data.tow_cut), 0.001, "their tow cuts the crossing by their share")
-	assert_false(shell.session.run_record.has_flag(data.tow_flag), "the tow is spent")
-	assert_same(LancheroTow.applied(plan, shell.session, tuning), plan, "one tow, one crossing")
+	var islands: int = 0
+	for left: int in range(1, Journey.island_count() + 1):
+		if not _come_to(left):
+			continue
+		islands += 1
+		shell.session.run_record.set_flag(data.tow_flag)
+		var plan := CrossingRig.rolled(&"raft", left, 7)
+		var towed := LancheroTow.applied(plan, shell.session, tuning)
+		assert_almost_eq(towed.length_s, maxf(plan.length_s * (1.0 - data.tow_cut), data.tow_min_left_s), 0.001, "island %d: their tow cuts the crossing by their share" % left)
+		assert_false(shell.session.run_record.has_flag(data.tow_flag), "the tow is spent")
+		assert_same(LancheroTow.applied(plan, shell.session, tuning), plan, "one tow, one crossing")
+	assert_gt(islands, 2, "they come to several islands")
 
 
 func test_solo_a_musico_always_gets_the_deal() -> void:

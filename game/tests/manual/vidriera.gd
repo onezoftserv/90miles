@@ -226,7 +226,11 @@ func fire_at(at: Vector2) -> Fire:
 
 ## A creature of `id` at `at`, as the raid's crabs come.
 func creature_at(id: StringName, at: Vector2) -> Creature:
-	return session.spawn_creature(GameState.content.get_entry(&"creatures", id) as CreatureData, session.to_local(at))
+	var made: Creature = session.spawn_creature(GameState.content.get_entry(&"creatures", id) as CreatureData, session.to_local(at))
+	# It thinks once it has an island to think of, and a home there.
+	made.world = spawner().world
+	made.nest = made.position
+	return made
 
 
 ## The creatures the island drew for itself.

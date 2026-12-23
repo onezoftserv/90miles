@@ -116,6 +116,37 @@ func test_a_line_that_gets_longer_is_taken_as_it_is_now() -> void:
 	assert_almost_eq(clock.delay_s(), HostClock.DELAY_MIN_S, 0.0001)
 
 
+# camina-parejo: steps that were never made leave the clock ahead of all it has heard; it does not take
+# seconds to come back from there.
+func test_a_clock_that_is_ahead_of_all_it_heard_goes_back_at_half_pace() -> void:
+	_hear(0.0, 5.0, func(_i: int) -> float: return 0.04)
+	for frame: int in 300:
+		clock.drawn_s(100.0 + frame / 60.0)
+	var ahead: int = 0
+	for i: int in 160:
+		clock.hear(DAYANA, 5.0 + i * EVERY_S, 105.0 + i * EVERY_S + 0.54)
+		for frame: int in 3:
+			ahead += int(clock.drawn_s(105.5 + i * EVERY_S + frame / 60.0) > 5.0 + i * EVERY_S)
+	assert_lt(ahead / 60.0, 2.0 * HostClock.QUICKEST_SPAN_S + 1.5, "half a second is gone in one, once it is noticed")
+	assert_almost_eq(clock.drawn_s(113.5), 113.5 - 100.54 - clock.delay_s(), 0.02, "and it ends where it should")
+
+
+# el-sueno-cunde: while everybody sleeps the host makes 200 steps a second, so its time as told runs 3.3 times faster.
+func test_after_a_night_that_raced_by_it_is_drawn_as_before() -> void:
+	const FASTER: float = 200.0 / 60.0
+	var now_s: float = 0.0
+	var host_s: float = 0.0
+	for state: int in 700:
+		now_s += EVERY_S
+		host_s += EVERY_S * (FASTER if state >= 100 and state < 500 else 1.0)
+		clock.hear(DAYANA, host_s, now_s + 0.03)
+		clock.hear(PAPO, host_s, now_s + 0.03)
+		var drawn: float = clock.drawn_s(now_s + 0.03)
+		assert_between(host_s - drawn, 0.0, HostClock.JUMP_S + HostClock.DELAY_MAX_S + 0.01, "state %d" % state)
+	assert_almost_eq(clock.delay_s(), HostClock.DELAY_MIN_S, 0.001, "ten seconds after they wake")
+	assert_almost_eq(host_s - clock.drawn_s(now_s + 0.03), HostClock.DELAY_MIN_S, 0.01)
+
+
 func test_a_repeated_or_older_state_changes_nothing() -> void:
 	_hear(0.0, 1.0, func(_i: int) -> float: return 0.04)
 	var quickest: float = clock.quickest_s()

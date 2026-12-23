@@ -56,8 +56,9 @@ static func is_landing(outcome: Outcome) -> bool:
 
 
 ## One step of `delta` seconds: the boat at `boat`, the swimmer at `target` on a cell of
-## `target_terrain`, `submerged` while they dive. `is_deep(cell: Vector2i) -> bool` answers the sea.
-func step(boat: Vector2, target: Vector2, target_terrain: DataEnums.Terrain, submerged: bool, delta: float, is_deep: Callable) -> Step:
+## `target_terrain`, `submerged` while they dive. `is_deep(cell: Vector2i) -> bool` answers the sea. The
+## haul takes `line_s` longer (lo-esquivaste: CreatureWorld.line_wait_s).
+func step(boat: Vector2, target: Vector2, target_terrain: DataEnums.Terrain, submerged: bool, delta: float, is_deep: Callable, line_s: float = 0.0) -> Step:
 	var result := Step.new()
 	result.position = boat
 	result.outcome = _broken(boat, target, target_terrain, submerged)
@@ -67,7 +68,7 @@ func step(boat: Vector2, target: Vector2, target_terrain: DataEnums.Terrain, sub
 	result.position = BoatChase.move_toward(boat, target, speed_tiles_s * delta, is_deep)
 	if result.position.distance_to(target) <= haul_tiles + EPSILON:
 		touch_s += delta
-		if touch_s >= haul_s - EPSILON:
+		if touch_s >= haul_s + line_s - EPSILON:
 			result.outcome = Outcome.HAULED
 	else:
 		touch_s = 0.0

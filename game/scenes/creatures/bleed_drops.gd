@@ -32,6 +32,7 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if not _on:
 		return
+	position = CreatureLook.offset_of(creature)
 	_age_s += delta
 	if _age_s >= DRIP_S:
 		_age_s = fmod(_age_s, DRIP_S)

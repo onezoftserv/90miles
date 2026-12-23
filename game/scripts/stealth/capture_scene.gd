@@ -17,6 +17,9 @@ extends Node
 ## - Host (art-guardacostas D13): around the outcome's effects it records what each player lost, item
 ##   by item kind in slot order, and sends each peer its own list (`show_confiscated`); a release, which
 ##   takes nothing, sends nothing.
+## - otra-planilla: entries of one state with the same priority and the same conditions are ways to say the
+##   same; the host plays the one its player has not heard, in this run or an earlier one, else the one heard
+##   longest ago, so every peer reads the same scene.
 ## - Every peer: `current_*` hold the line the scene panel draws; a joiner is sent it on arrival.
 
 ## Host: a whole-party capture in the final crossing (el-estrecho: the island keeper answers it).
@@ -82,6 +85,9 @@ var in_final_crossing: Callable = Callable()
 ## it names a next island). Unset reads true. An outcome that sends the party on with no island ahead
 ## sets it down where it was caught instead.
 var has_next_island: Callable = Callable()
+## otra-planilla: `(line id) -> int`, how lately this peer's player heard a line, 0 for never (RecuerdosKeeper, which
+## keeps it with the run: a scene can not name it, as CoopSession loads this one). Unset, the body's row is asked.
+var heard_place: Callable = Callable()
 ## Every peer (el-estrecho): the run ended as `devuelto`; nothing more is checked or held.
 var returned: bool = false
 
@@ -251,6 +257,14 @@ static func goes_on(outcome: DialogueStateData) -> bool:
 	return false
 
 
+## agua-con-azucar: whether `outcome` sends the party back to the island before (a restart).
+static func goes_back(outcome: DialogueStateData) -> bool:
+	for effect: EffectData in outcome.on_enter_effects:
+		if effect.kind == EffectData.Kind.TRAVEL_PREVIOUS_ISLAND:
+			return true
+	return false
+
+
 ## Host (el-trato D8): whether `outcome` would send the party on although no island follows this one (the
 ## journey's last island): then the party is set down where it was caught.
 func stays_for_want_of_an_island(outcome: DialogueStateData) -> bool:
@@ -292,6 +306,8 @@ static func losses(before: Dictionary[StringName, int], after: Dictionary[String
 func _finish() -> void:
 	var outcome := _outcome
 	var party := _party.duplicate()
+	# agua-con-azucar: only Rodríguez takes them by the station; the Americans feed them aboard.
+	var by_the_station: bool = outcome != null and _scene_id == DEFAULT_SCENE_ID and goes_back(outcome)
 	# la-avioneta: a scene of the cutter's own plays once.
 	_scene_id = DEFAULT_SCENE_ID
 	_next_backdrop = Backdrop.ISLAND
@@ -320,12 +336,19 @@ func _finish() -> void:
 		if is_instance_valid(body):
 			before[body] = item_counts(body.inventory)
 	var actor: PlayerBody = party[0] if not party.is_empty() else null
+	# agua-con-azucar: before the travel, so that a kept run lands with it in the bag.
+	var station := SinGasolina.of(_session)
+	var no_room: Dictionary[PlayerBody, Dictionary] = {}
+	if by_the_station:
+		no_room = station.share_with_the_party()
 	for effect: EffectData in outcome.on_enter_effects:
 		if stays and effect.kind == EffectData.Kind.TRAVEL_NEXT_ISLAND:
 			continue
 		if actor != null:
 			EffectApplier.apply(effect, actor, actor)
 	_report(before)
+	if by_the_station:
+		station.on_party_sent_back(no_room)
 
 
 # Host: each player's losses to the outcome, sent to that player's peer after the travel's own message
@@ -400,9 +423,32 @@ func _entry(scene: DialogueData, state: StringName, actor: PlayerBody) -> Dialog
 	for entry: DialogueStateData in scene.states:
 		if entry.state != state or not ConditionCheck.all_hold(entry.conditions, actor, _party):
 			continue
-		if best == null or entry.priority > best.priority:
+		if best == null or entry.priority > best.priority or _fresher(entry, best, actor):
 			best = entry
 	return best
+
+
+# otra-planilla: whether `entry` says what `best` would in words the host's player heard less lately.
+func _fresher(entry: DialogueStateData, best: DialogueStateData, actor: PlayerBody) -> bool:
+	if entry.priority != best.priority or entry.conditions != best.conditions or entry.lines.is_empty() or best.lines.is_empty():
+		return false
+	return _place(_first_line(entry, actor)) < _place(_first_line(best, actor))
+
+
+# The id of the first line of `entry` this party hears: a way is known by it.
+func _first_line(entry: DialogueStateData, actor: PlayerBody) -> StringName:
+	for line: DialogueLineData in entry.lines:
+		if ConditionCheck.all_hold(line.conditions, actor, _party):
+			return line.id
+	return &""
+
+
+# How lately the host's player heard line `id`: 0 for never, this run's after every other run's.
+func _place(id: StringName) -> int:
+	if heard_place.is_valid():
+		return heard_place.call(id)
+	var host := _session.body(CoopSession.HOST_ID)
+	return YaDicho.place_for(host.get_instance_id(), id) if host != null else 0
 
 
 # The standing player who passes the entry's ANY_PLAYER condition (the plea's speaker), or null.

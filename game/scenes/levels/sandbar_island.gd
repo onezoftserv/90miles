@@ -114,6 +114,8 @@ func _place_shelter() -> void:
 	# el-faro: by the layout's id, else its chain's (the lighthouse's keeper's house).
 	var scene: PackedScene = ShelterArtData.standard().shelter_of(layout)
 	var cells: Array[Vector2i] = shelter_block(built)
+	if ShelterArtData.standard().caves.get(IslandSource.source_id(layout), false):
+		cells = TideBand.cave_roof(built)
 	if scene == null or cells.is_empty():
 		return
 	# el-caserio (island-generation "A building over each roof"): one building over each block of
@@ -405,6 +407,9 @@ func _place_water_and_signs() -> void:
 		marker.look = data.look
 		# el-fallo: a POI's sign knows its POI, whose read effects the host lands on its reader.
 		marker.poi_id = data.poi_id
+		var thing: Vector2i = DecorArtData.standard().words_on(built, built.signs[index])
+		if thing != DecorArtData.NOWHERE:
+			marker.write_on_thing(IslandLayout.cell_center(thing))
 		_session.add_child(marker)
 
 
@@ -562,7 +567,9 @@ func _place_creatures() -> void:
 func _place_raft_site() -> void:
 	if built.raft_site.x < 0:
 		return
-	var site := preload("res://scenes/structures/build_site.tscn").instantiate() as BuildSite
+	# Loaded here, not with the script: a site and an island name each other, and a scene preloaded in that ring
+	# can come out empty.
+	var site := (load("res://scenes/structures/build_site.tscn") as PackedScene).instantiate() as BuildSite
 	site.name = RAFT_SITE_NAME
 	site.recipe = GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
 	site.party_scaled = true

@@ -30,6 +30,10 @@ const STICK_REACH: float = 148.0
 const STICK_TOP: float = 0.36
 ## A finger that lands this far off a button still means it.
 const SLACK: float = 8.0
+## la-jaba-en-la-mano: free between the bag's row and what stands at its ends.
+const BAG_GAP: float = 4.0
+## The buttons that a player on their feet never has on the glass.
+const NOT_IN_PLAY: Array[StringName] = [&"back", &"up", &"down", &"left", &"right"]
 ## How far a finger slides from the chat button to pick a phrase.
 const WHEEL_REACH: float = 34.0
 const DISC: Color = Color(HudStyle.OUTLINE, 0.55)
@@ -50,6 +54,8 @@ const RUN_BUTTON: JoyButton = JOY_BUTTON_LEFT_SHOULDER
 ## Set by PhoneFrame.
 var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
 var shell: GameShell = null
+## The bag on the glass, whose row a tap picks from before the stick has it; PhoneFrame sets it.
+var bag: TouchBag = null
 var mode: Mode = Mode.MENU
 var buttons: Array[TouchButton] = []
 ## Every event sent, for whoever wants to hear them; PhoneFrame hands them to the engine.
@@ -107,25 +113,30 @@ func lay_out(to: PhoneFit) -> void:
 	var l: float = fit.left()
 	var b: float = fit.bottom()
 	_put(&"hand", Vector2(r - 27.0, b - 34.0), 27.0)
-	_put(&"use", Vector2(r - 78.0, b - 24.0), 20.0)
 	_put(&"attack", Vector2(r - 22.0, b - 88.0), 22.0)
-	_put(&"crouch", Vector2(r - 68.0, b - 74.0), 19.0)
 	_put(&"give", Vector2(r - 18.0, b - 134.0), 17.0)
 	_put(&"card", Vector2(r - 18.0, b - 174.0), 17.0)
 	_put_back()
 	if fit.has_bars():
+		_put(&"use", Vector2(r - 78.0, b - 24.0), 20.0)
+		_put(&"crouch", Vector2(r - 68.0, b - 74.0), 19.0)
+		_put(&"up", Vector2(l + 30.0, b - 92.0), 22.0)
+		_put(&"down", Vector2(l + 30.0, b - 34.0), 22.0)
 		_put(&"menu", Vector2(l + 17.0, 26.0), 17.0)
 		_put(&"map", Vector2(l + 17.0, 66.0), 17.0)
 		_put(&"rest", Vector2(l + 17.0, 106.0), 17.0)
 		_put(&"chat", Vector2(r - 18.0, 26.0), 17.0)
 	else:
-		# With no bars they stand along the right edge, under the windows of the top band.
+		# With no bars they stand over the picture: clear of the bag's row at its foot, of a window's rows at
+		# its left, and along the right edge, under the windows of the top band.
+		_put(&"use", Vector2(r - 70.0, b - 57.0), 20.0)
+		_put(&"crouch", Vector2(r - 66.0, b - 100.0), 19.0)
+		_put(&"up", Vector2(r - 20.0, b - 130.0), 20.0)
+		_put(&"down", Vector2(r - 20.0, b - 86.0), 20.0)
 		_put(&"menu", Vector2(r - 16.0, 84.0), 16.0)
 		_put(&"map", Vector2(r - 16.0, 120.0), 16.0)
 		_put(&"rest", Vector2(r - 54.0, 84.0), 16.0)
 		_put(&"chat", Vector2(r - 54.0, 120.0), 16.0)
-	_put(&"up", Vector2(l + 30.0, b - 92.0), 22.0)
-	_put(&"down", Vector2(l + 30.0, b - 34.0), 22.0)
 	_put_sideways()
 	queue_redraw()
 
@@ -138,7 +149,10 @@ func _put(id: StringName, at: Vector2, radius: float) -> void:
 # Back is beside the hand while a window is open, and in the bar, off the picture, in a menu: smaller where
 # the camera hole leaves little of the bar.
 func _put_back() -> void:
-	if mode != Mode.MENU or not fit.has_bars():
+	if not fit.has_bars():
+		_put(&"back", Vector2(fit.right() - 70.0, fit.bottom() - 57.0), 20.0)
+		return
+	if mode != Mode.MENU:
 		_put(&"back", Vector2(fit.right() - 78.0, fit.bottom() - 24.0), 20.0)
 		return
 	var free: float = fit.right() - fit.bar() - PhoneFit.BASE.x
@@ -152,9 +166,44 @@ func _put_sideways() -> void:
 	if _watching:
 		_put(&"left", Vector2(fit.bar() + 176.0, b - 22.0), 20.0)
 		_put(&"right", Vector2(fit.bar() + 464.0, b - 22.0), 20.0)
-	else:
+	elif fit.has_bars():
 		_put(&"left", Vector2(fit.left() + 80.0, b - 34.0), 22.0)
 		_put(&"right", Vector2(fit.left() + 130.0, b - 34.0), 22.0)
+	else:
+		_put(&"left", Vector2(fit.left() + 18.0, b - 34.0), 18.0)
+		_put(&"right", Vector2(fit.left() + 56.0, b - 34.0), 18.0)
+
+
+## la-jaba-en-la-mano: from where to where, in the picture, the bag's row has the glass to itself: between
+## the stick at rest and the first button of the right thumb that reaches down to it.
+func bag_room(row_top: float) -> Vector2:
+	var free: Rect2 = _free_of(Rect2(0.0, row_top, PhoneFit.BASE.x, PhoneFit.BASE.y - row_top), BAG_GAP)
+	return Vector2(free.position.x, free.end.x)
+
+
+## Where the arrows at the picture's edge go (SiteArrow.frame), so that none is under a button or a thumb.
+func arrow_frame() -> Rect2:
+	return _free_of(SiteArrow.FRAME, 0.0)
+
+
+# `band` of the picture without its ends that the stick at rest and the buttons of play cover, `gap` clear of
+# them. Whatever is in the picture's right half is the right thumb's.
+func _free_of(band: Rect2, gap: float) -> Rect2:
+	var from: float = band.position.x
+	var to: float = band.end.x
+	var discs: Array[Rect2] = [Rect2(stick_rest(), Vector2.ZERO).grow(STICK_RADIUS)]
+	for made: TouchButton in buttons:
+		if made.id not in NOT_IN_PLAY:
+			discs.append(Rect2(made.center, Vector2.ZERO).grow(made.radius))
+	for disc: Rect2 in discs:
+		var at := Rect2(fit.to_picture(disc.position * fit.scale), disc.size)
+		if at.end.y <= band.position.y or at.position.y >= band.end.y:
+			continue
+		if at.get_center().x < PhoneFit.BASE.x / 2.0:
+			from = maxf(from, ceilf(at.end.x + gap))
+		else:
+			to = minf(to, floorf(at.position.x - gap))
+	return Rect2(from, band.position.y, to - from, band.size.y)
 
 
 ## Where the stick rests while no thumb is on it.
@@ -178,7 +227,9 @@ func _mode_now() -> Mode:
 	if not shell.hud.input_open():
 		return Mode.MENU
 	var player := body()
-	return Mode.WINDOW if shell.hud.list_open or (player != null and player.hud_holds_interact) else Mode.PLAY
+	# At rock, paper, scissors the hand is held too, and no window is open: its three keys are these buttons.
+	var held: bool = player != null and player.hud_holds_interact and not shell.hud.strip.hands_taken
+	return Mode.WINDOW if shell.hud.list_open or held else Mode.PLAY
 
 
 ## This phone's own player, or null outside a run.
@@ -238,6 +289,10 @@ func _sky_open() -> bool:
 func _read_use() -> void:
 	var player := body()
 	_by_id[&"crouch"].lit = player != null and player.player_input.keeps_crouch()
+	# a-quien-le-toca: at rock, paper, scissors these three are the hands.
+	var hands: bool = mode == Mode.PLAY and shell.hud.strip.hands_taken
+	for id: StringName in [&"hand", &"use", &"give"]:
+		_by_id[id].lit = hands
 	if mode != Mode.PLAY:
 		_by_id[&"hand"].useful = true
 		return
@@ -248,6 +303,8 @@ func _read_use() -> void:
 		carries = not player.inventory.slots[hud.strip.selected].is_empty()
 	for id: StringName in [&"use", &"give", &"card"]:
 		_by_id[id].useful = carries
+	# With an empty hand it dares whoever stands beside the player, or takes their dare.
+	_by_id[&"give"].useful = carries or (hud.strip.give_receiver() != null and not hud.strip.at_sea())
 
 
 # --- fingers ----------------------------------------------------------------------------------------
@@ -333,12 +390,17 @@ func _under(at: Vector2) -> TouchButton:
 		if made.shown and made.finger < 0 and made.distance(at) <= least:
 			nearest = made
 			least = made.distance(at)
-	return nearest
+	# Beside a button and on a slot, the slot has it.
+	return null if least > 0.0 and _on_bag(at) else nearest
+
+
+func _on_bag(at: Vector2) -> bool:
+	return bag != null and bag.takes(fit.to_picture(at * fit.scale))
 
 
 func _is_sticks(at: Vector2) -> bool:
-	# With no bars the first slots are within its reach, and a tap there picks one.
-	if is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.strip.strip_rect().has_point(fit.to_picture(at * fit.scale)):
+	# The first slots may be within its reach, and a tap there picks one.
+	if _on_bag(at):
 		return false
 	return at.x <= fit.bar() + STICK_REACH and at.y >= fit.size().y * STICK_TOP
 

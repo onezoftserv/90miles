@@ -1,9 +1,9 @@
 class_name SyncPace
 extends RefCounted
-## sin-brincos (coop-networking "What stands still costs little"): how often the host sends one creature
-## or companion. FAST_S while anything of it changes and for REST_S after, so the last state of a walk is
-## said several times over; SLOW_S once it rests. A change goes out at once: the synchronizer reads the
-## new interval the same frame.
+## sin-brincos (coop-networking "What stands still costs little"): how often the host sends one creature,
+## companion or player's bag (la-jaba-aparte). FAST_S while anything of it changes and for REST_S after, so
+## the last state of a walk is said several times over; SLOW_S once it rests. A change goes out at once: the
+## synchronizer reads the new interval the same frame.
 
 const FAST_S: float = 0.05
 const SLOW_S: float = 0.5

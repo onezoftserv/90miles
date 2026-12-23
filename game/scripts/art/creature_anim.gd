@@ -109,8 +109,12 @@ func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, faci
 	if state_name != _state:
 		var first_seen: bool = _state.is_empty()
 		_state = state_name
-		_one_shot = &"" if first_seen else StringName(art.one_shots.get(state_name, &""))
-		_one_shot_left_s = length_s(frames, _one_shot) if names.has(String(_one_shot)) else 0.0
+		var next: StringName = &"" if first_seen else StringName(art.one_shots.get(state_name, &""))
+		# lo-esquivaste: two states in a row with the same one-shot (a strike, and the turn away from it) play it
+		# once.
+		if next.is_empty() or next != _one_shot:
+			_one_shot = next
+			_one_shot_left_s = length_s(frames, _one_shot) if names.has(String(_one_shot)) else 0.0
 	if _one_shot_left_s > 0.0:
 		animation = _one_shot
 		return animation

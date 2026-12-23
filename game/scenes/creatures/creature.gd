@@ -70,7 +70,8 @@ var perch_peer: int = 0
 var route_t: float = 0.0
 var beam: float = 0.0
 var alert_serial: int = 0
-## por-que-vinieron: what the last alert line is about, an index into PatrolData.ALERT_CAUSES (0: nothing).
+## por-que-vinieron: what the last alert line is about, an index into PatrolData.ALERT_CAUSES (0: nothing);
+## PatrolData.TAKEN as a boat gives up with somebody it caught aboard.
 var alert_cause: int = 0
 var light_on: bool = false
 ## Synced, patrol boats (la-vigilancia): the island's vigilance level the boat runs at (0 calm; each
@@ -264,6 +265,12 @@ func _process(_delta: float) -> void:
 	position = _motion.drawn(_host_clock, now_s, position)
 
 
+## camina-parejo D10: how far its drawing was let go without its having walked there; ZERO on the host. Whoever
+## reads a walk from where it is drawn takes this off first.
+func let_go_px() -> Vector2:
+	return _motion.let_go
+
+
 # Host: what a client sees of it, for the pace it is sent at. A patrol on its loop is drawn from its
 # clock, which every peer runs, so its place says nothing new; but while everybody at the dominoes
 # lets the night run, only the host's clock runs faster, and it is said as anything that moves.
@@ -438,6 +445,9 @@ func struck(amount: float, by: Node2D) -> bool:
 			brain.on_struck(self, world, by as PlayerBody)
 			state_id = brain.state
 		return false
+	# lo-armado-cumple: a last answer to the blow that killed it.
+	if brain != null and world != null and by is PlayerBody:
+		brain.on_killed(self, world, by as PlayerBody)
 	_die()
 	return true
 
@@ -540,7 +550,7 @@ func _die() -> void:
 				piece += 1
 		carried.clear()
 		# coop-full-run: a counted kill is counted by every client too (its album).
-		session.show_kill(global_position, data.id if world != null else CoopSession.UNCOUNTED_KILL)
+		session.show_kill(global_position, data.id if world != null else CoopSession.UNCOUNTED_KILL, name)
 		# la-hazana: a kill worth a libreta line (a boss, the first moray) is written by every peer.
 		session.tell_feat(StringName("kill_%s" % data.id))
 	if world != null:

@@ -7,6 +7,7 @@ const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const GUARDS: GuardSoundTuning = preload("res://resources/guard_sounds.tres")
 const TILE: float = 16.0
 const STEP_S: float = 0.1
+const FRAME_S: float = 1.0 / 60.0
 const NONE: Array[StringName] = []
 
 ## Stands in for the AudioManager: what was asked for.
@@ -135,6 +136,47 @@ func test_no_animal_is_mute_and_none_rattles_like_a_compass() -> void:
 			assert_ne(data.stir.swarm_sound_id, &"compass_rattle", id)
 
 
+# lo-esquivaste: an animal that lies in wait bites a friend at full tell and only then goes under, once their
+# line has had its time. It is seen and heard to bite at once, as it does at somebody with no line, and once.
+func test_a_bite_is_seen_and_heard_as_the_jaws_shut_however_long_the_line() -> void:
+	for id: StringName in [&"morena", &"serpiente", &"cocodrilo", &"el_viejo"]:
+		var alone: Array = _bite_of(id, 0)
+		assert_eq((alone[0] as Array).size(), 1, "%s: one snap" % id)
+		for wait_frames: int in [6, 12, 21]:
+			var at_a_friend: Array = _bite_of(id, wait_frames)
+			assert_eq(at_a_friend[0], alone[0], "%s with %d frames of line: heard" % [id, wait_frames])
+			assert_eq(at_a_friend[1], alone[1], "%s with %d frames of line: drawn" % [id, wait_frames])
+
+
+# The bite of `id` whose harm waits `wait_frames` at full tell: what is heard and at which frame of the bite, and the
+# picture of each of its first 24 frames.
+func _bite_of(id: StringName, wait_frames: int) -> Array:
+	var beast := _creature(id, &"RISE")
+	var look := beast.get_node(^"Look") as CreatureLook
+	look.set_process(false)
+	for frame: int in 60:
+		beast.windup = float(frame) / 60.0
+		look.step(FRAME_S)
+		beasts.step(FRAME_S)
+	_heard()
+	var snaps: Array = []
+	var pictures: Array = []
+	for frame: int in 60:
+		beast.windup = 1.0 if frame < wait_frames else 0.0
+		if frame >= wait_frames:
+			_state(beast, &"SINK")
+		look.step(FRAME_S)
+		beasts.step(FRAME_S)
+		for sound: StringName in _heard():
+			snaps.append([sound, frame])
+		if frame < 24:
+			pictures.append("%s%d" % [look.sprite.animation, look.sprite.frame])
+	beast.free()
+	_run(STEP_S)
+	_heard()
+	return [snaps, pictures]
+
+
 # --- the hunt -----------------------------------------------------------------------------------
 
 func test_the_eye_over_your_head_is_heard_filling() -> void:
@@ -216,7 +258,20 @@ func test_a_shark_is_heard_as_its_fin_rises_and_as_it_strikes() -> void:
 	shark.windup = 0.0
 	_state(shark, &"RETREAT")
 	_run(STEP_S)
-	assert_eq(_heard(), [&"shark_lunge"] as Array[StringName], "the only state a strike leaves to be seen")
+	assert_eq(_heard(), [&"shark_lunge"] as Array[StringName], "alone, the only state a strike leaves to be seen")
+
+
+# lo-esquivaste: at a friend its jaws are out for as long as their line takes, and it is heard as they come out.
+func test_a_sharks_lunge_at_a_friend_is_heard_with_its_jaws_and_once() -> void:
+	for id: StringName in [&"reef_shark", &"tiburon_toro", &"el_tigre"]:
+		for after: StringName in [&"RETREAT", &"GIVE_UP"]:
+			var shark := _creature(id, &"CIRCLE")
+			_state(shark, &"STRIKE")
+			_run(STEP_S)
+			assert_eq(_heard(), [&"shark_lunge"] as Array[StringName], "%s: with its jaws" % id)
+			_state(shark, after)
+			_run(STEP_S)
+			assert_eq(_heard(), NONE, "%s: and not again as it turns to %s" % [id, after])
 
 
 func test_a_crocodile_rises_snaps_and_squeezes() -> void:

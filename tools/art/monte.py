@@ -633,6 +633,8 @@ def antena():
         dot(image, 45, y + 1, "6")
     for y in (82, 84):
         rect(image, 43, y, 4, 1, "p")
+    # the paper in its nylon bag, tied to the pole at the height of the eyes
+    stamp(image, ("CwwwwC", "wddddw", "wwwwww", "wdddww", "wwwwww", "wddddw", "wwwwwC", "C8888s"), 23, 54)
     # stones that keep the pole up
     ball(image, 21, 91, 4.5, 3, "DdaF")
     ball(image, 14, 92, 3, 2, "DdaF")
@@ -686,6 +688,8 @@ def faro_muerto():
         rect(tube, 21, y, 3, 5, "n")
         rect(tube, 21, y - 1, 3, 1, "s")
     over(image, outline(tube, "n"))
+    # the plate riveted over its door
+    stamp(image, ("nnnnnnnnn", "nCwwwwwCn", "nwdddddwn", "nwwwwwwwn", "nCdddwwsn", "nnnnnnnnn"), 17, 79)
     # the near legs, slate, the rust only at the joints
     legs = canvas(44, 104)
     for row in range(top, foot + 1):
@@ -2263,6 +2267,110 @@ def cueva_radio():
     return image
 
 
+def cueva_caliza():
+    """The reef's limestone cave: a wide low mouth under a ledge of dogtooth rock, stone teeth along its lip, two
+    bats asleep in the dark and the drip that falls to the floor before it (suelo_cueva)."""
+    image = canvas(96, 72)
+    boulder(image, 25, 3, 44, 32, 0.26, crack=[(48, 17), (45, 21), (47, 26)])
+    boulder(image, 4, 15, 36, 40, 0.24, crack=[(14, 36), (17, 40), (13, 46)])
+    boulder(image, 55, 13, 37, 42, 0.24, crack=[(80, 32), (77, 37), (80, 43)])
+    # the ledge over the mouth, one long slab
+    boulder(image, 13, 24, 70, 30, 0.14, crack=[(62, 40), (59, 43)])
+    # the mouth, its far wall lost in the dark, its floor
+    for y in range(37, 71):
+        for x in range(16, 81):
+            t = (y + 0.5 - 71) / 34.0
+            reach = 28 * max(0.0, 1 - abs(t) ** 2.6) ** 0.5 + (noise(y // 3, 7) - 0.5) * 2
+            far = abs(x + 0.5 - 48)
+            if far <= reach:
+                key = "n" if y < 62 else "p"
+                if far > reach - 2.6 and y < 64:
+                    key = "q" if x > 48 else "D"
+                dot(image, x, y, key)
+    for x in range(20, 77):
+        for y in (69, 70, 71):
+            if key_at(image, x, y) in "np":
+                dot(image, x, y, "D" if noise(x // 3, y) < 0.6 else "d")
+    # what the water left in a thousand years: teeth along the lip, two stumps on the floor
+    for x, long, wide in ((27, 6, 3), (32, 9, 3), (38, 5, 2), (43, 12, 4), (50, 6, 3), (55, 10, 3), (61, 5, 2), (66, 8, 3)):
+        top = next(y for y in range(30, 60) if key_at(image, x + 1, y) in "npDq")
+        for row in range(long):
+            left = max(1, round(wide * (1 - row / long)))
+            for col in range(left):
+                dot(image, x + (wide - left) // 2 + col, top + row, "E" if col == 0 and row < long - 2 else "F" if col < left - 1 or left == 1 else "a")
+    for x, y, tall in ((25, 68, 6), (69, 68, 8)):
+        for row in range(tall):
+            half = 1 + row // 3
+            for col in range(-half, half + 1):
+                dot(image, x + col, y - tall + row, "F" if col < 0 else "a" if col < half else "d")
+    # two bats, folded, that see whoever comes in
+    for x, y in ((37, 47), (62, 49)):
+        stamp(image, ("i.i", "iii", "ypy", ".i."), x, y)
+    # the drip off the longest tooth, and the thread it runs out by
+    for y, key in ((53, "c"), (57, "C"), (58, "c"), (63, "l")):
+        dot(image, 45, y, key)
+    for x, y, wide in ((42, 66, 7), (43, 67, 5), (44, 68, 3), (44, 69, 3), (45, 70, 2), (45, 71, 2)):
+        rect(image, x, y, wide, 1, "u")
+        dot(image, x + 1, y, "c" if y == 66 else "9")
+    # the boulders at each side of the mouth, and the rubble that joins them, all on one line
+    boulder(image, 1, 46, 20, 25, 0.22, crack=[(8, 60), (10, 64)])
+    boulder(image, 76, 48, 19, 23, 0.22)
+    boulder(image, 17, 61, 9, 10, 0.24)
+    boulder(image, 71, 62, 9, 9, 0.24)
+    # the sharp little holes of the dogtooth, on what the sun lights
+    for x, y in ((36, 7), (43, 10), (51, 7), (57, 11), (17, 20), (23, 24), (68, 18), (75, 22), (27, 28), (39, 30), (58, 28), (69, 30)):
+        if key_at(image, x, y) == "E":
+            rect(image, x, y, 2, 1, "a")
+            dot(image, x, y + 1, "F")
+    # what grows where a little earth stays
+    for x, y, rows in (
+        (28, 20, (".G..g.", "GgG.Ge", ".eGGe.", "..ee..")), (64, 10, (".g.G..", "GeGgG.", ".GeGe.", "..e...")),
+        (20, 23, ("G.g", "eGe", ".e.")), (77, 11, ("g.G", "GeG", ".e.")),
+    ):
+        stamp(image, rows, x, y)
+    for x, y, long in ((22, 34, 7), (25, 34, 4), (73, 33, 8), (70, 34, 5)):
+        for row in range(long):
+            dot(image, x + (row // 3) % 2, y + row, "e" if row % 3 else "G")
+    stamp(image, (".g...G", "gGgeG.", "GeGGeG"), 0, 69)
+    stamp(image, ("G..g..", "eG.GgG", "GeGeGe"), 89, 69)
+    return outline(image, "n")
+
+
+def suelo_cueva():
+    """The cave's floor, three tiles by three: damp stone worn smooth, dark at the back, with the thread of water
+    out of the mouth and the hollow it fills."""
+    image = canvas(48, 48)
+    for y in range(48):
+        for x in range(48):
+            aside, down = abs(x + 0.5 - 24) / 23.5, max(0.0, y - 20) / 27.0
+            if (aside ** 4 + down ** 4) ** 0.25 > 0.99 - soft_noise(x, y, 5, 31) * 0.15:
+                continue
+            tone = soft_noise(x, y, 8, 12) * 0.8 + (0.42 if y < 6 else 0.22 if y < 14 else 0.0)
+            dot(image, x, y, "D" if tone > 0.94 else "d" if tone > 0.56 else "a")
+    # the joints of the rock
+    for points in (((2, 17), (13, 14), (20, 17), (31, 12), (46, 15)), ((9, 46), (12, 34), (7, 24), (13, 14)), ((31, 12), (37, 24), (34, 37), (39, 46)), ((12, 34), (22, 38), (34, 37))):
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            for i in range(17):
+                x, y = round(x0 + (x1 - x0) * i / 16), round(y0 + (y1 - y0) * i / 16)
+                if key_at(image, x, y) != ".":
+                    dot(image, x, y, "D")
+                    if key_at(image, x, y + 1) in "ad":
+                        dot(image, x, y + 1, "F" if y > 17 else "a")
+    # the thread of water, and the hollow where a cup fits
+    for y in range(20):
+        x = 21 + round(math.sin(y / 3.1) * 1.4 + y / 9)
+        rect(image, x - 1, y, 4, 1, "D")
+        rect(image, x, y, 2, 1, "u")
+        if y % 5 < 2:
+            dot(image, x, y, "9")
+    ellipse(image, 24, 27, 10, 6, "D")
+    ellipse(image, 24, 27.5, 8.6, 4.8, "u")
+    ellipse(image, 23, 28, 6.4, 3.2, "8")
+    for x, y, wide, key in ((19, 26, 4, "9"), (24, 29, 5, "9"), (20, 27, 2, "c"), (27, 30, 2, "c")):
+        rect(image, x, y, wide, 1, key)
+    return image
+
+
 PINE_POST = ("p", "b", "6", "t")
 RUST_POST = ("p", "b", "B", "3")
 
@@ -2361,10 +2469,10 @@ def crab_nest():
 # name -> (the folder under fixes/, the painter)
 THINGS = {paint.__name__: ("structures", paint) for paint in (
     car, parada, valla, antena, faro_muerto, palo_de_los_nombres, planta_electrica, comite_post, pozo_faro, pozo_oxidado,
-    colonia_de_aves, cueva_radio, cangrejal, escondite, red_fantasma, boda_arco, boda_mesa, boda_radio, cola_lista, animo_places, ahogado)}
+    colonia_de_aves, cueva_radio, cueva_caliza, cangrejal, escondite, red_fantasma, boda_arco, boda_mesa, boda_radio, cola_lista, animo_places, ahogado)}
 # What lies in the ground has no line round it: the ground ends where it begins.
 THINGS.update({paint.__name__: ("terrain", paint) for paint in (
-    piscina, cantera, pocetas, turtle_nest, tide_pool, tide_chamber, trocha)})
+    piscina, cantera, pocetas, turtle_nest, tide_pool, tide_chamber, trocha, suelo_cueva)})
 THINGS["crab_nest"] = ("creatures", crab_nest)
 
 

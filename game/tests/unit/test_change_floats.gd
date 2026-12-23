@@ -210,3 +210,45 @@ func test_a_float_at_the_edge_of_the_picture_is_read_whole() -> void:
 	assert_eq(ChangeFloats.left_of(320.0, 100.0), 270.0, "centred while there is room")
 	assert_eq(ChangeFloats.left_of(630.0, 176.0), 464.0, "moved in from the right edge")
 	assert_eq(ChangeFloats.left_of(-20.0, 100.0), -70.0, "a body off the picture keeps its floats there")
+
+
+# cada-uno-en-su-renglon: "-9 Energía" over two riders side by side, one written on the other.
+func _beside(way: Vector2) -> PlayerBody:
+	session._add_player(7)
+	var friend: PlayerBody = session.body(7)
+	friend.player_input.enabled = false
+	friend.global_position = me.global_position + way
+	floats.step(FRAME)
+	_steps(tuning.float_s + 0.1)
+	return friend
+
+
+func test_two_bodies_side_by_side_float_on_rows_of_their_own() -> void:
+	var friend: PlayerBody = _beside(Vector2(12.0, 0.0))
+	for body: PlayerBody in [me, friend] as Array[PlayerBody]:
+		floats.float_over(body, "-9 Energía", Color.WHITE)
+		floats.float_over(body, "+1 Coco", Color.WHITE)
+	for look: int in 6:
+		_steps(tuning.float_s / 8.0)
+		var rows: Array[float] = []
+		for body: PlayerBody in [me, friend] as Array[PlayerBody]:
+			for text: String in ["-9 Energía", "+1 Coco"] as Array[String]:
+				rows.append(floats.rect_of(body, text).position.y)
+		rows.sort()
+		for i: int in range(1, rows.size()):
+			assert_gte(rows[i] - rows[i - 1], tuning.float_stack_px - 0.01, "a row each: %s" % [rows])
+
+
+func test_a_friend_farther_off_moves_no_float() -> void:
+	var friend: PlayerBody = _beside(Vector2(80.0, 0.0))
+	for body: PlayerBody in [me, friend] as Array[PlayerBody]:
+		floats.float_over(body, "-9 Energía", Color.WHITE)
+	_steps(tuning.float_s / 4.0)
+	assert_almost_eq(floats.rect_of(friend, "-9 Energía").position.y, floats.rect_of(me, "-9 Energía").position.y, tuning.float_stack_px / 2.0, "a name tag's height apart at most")
+
+
+func test_solo_nobody_beside_leaves_the_floats_over_the_head() -> void:
+	floats.float_over(me, "-9 Energía", Color.WHITE)
+	floats.step(FRAME)
+	var head: Vector2 = hud.world_to_hud(me.get_global_transform_with_canvas() * Vector2(0.0, floats._top_of(me)))
+	assert_between(head.y - floats.rect_of(me, "-9 Energía").end.y, 0.0, tuning.float_stack_px / 2.0, "right over the head")

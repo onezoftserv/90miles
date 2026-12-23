@@ -34,6 +34,7 @@ What is there today (read at `584c9b20`; the reading is in the project files, `v
 - **D14. A tin on the arrow and not more words.** The post's prompt has the island and its small print already, four rows on a phone. So the board gets a drawing, and the row one page. That page names the thing: "a tin" cannot be weighed against a price, and "your compass" can.
 - **D15. Nobody is told that it was swapped,** neither the fork nor the last page. "Si nadie llegó primero" is all, in both.
 - **D16. The libreta thanks you, and Ramón does not hear of it.** Three lines, the host's. Ramón trades in things and has an opinion on every one of them: if he knew of a tin he would have opened it, and the note would be his.
+- **D17. How it looks is drawn already.** `docs/v2/art/la-lata.md` has the finished sheets, the tool rows and every place in pixels; nobody has to draw or decide anything. The choices that matter: the sign has a picture of its own, because the two voices are the joke and it has to be got from afar with no words: a clean official plate with a red ring and a bar, and under it a torn piece of cardboard whose arrow comes down to the tin; so it has two looks, for a tin at its right and at its left; and open means empty, so the tin has two and not three.
 
 ## References
 
@@ -44,7 +45,7 @@ What is there today (read at `584c9b20`; the reading is in the project files, `v
 
 ## Risks / Trade-offs
 
-- **One thing more for whoever is winning already.** A careful player with everything may not pass 65%. Whoever fills the tin went without the thing in the run before, but the table does not see that. A first measure on the game as it is (careful, alone, everything bought, 60 numbers, the thing put in the bag on landing on island 3): 32 won with nothing and 34 with a rope, which is chance. Task 3.5 measures the five likeliest things on the finished one, and task 3.6 says what to do if one passes: it goes on the list of the refused.
+- **One thing more for whoever is winning already.** A careful player with everything may not pass 65%. Whoever fills the tin went without the thing in the run before, but the table does not see that. A first measure on the game as it is (careful, alone, everything bought, 60 numbers, the thing put in the bag on landing on island 3): 32 won with nothing, 34 with a rope, 29 with a ration and 28 with a lighter, which is chance; and 37 with four cups of clean water, which D3 refuses. Task 3.5 measures the five likeliest things on the finished one, and task 3.6 says what to do if one passes: it goes on the list of the refused.
 - **Something found today, left, and the game closed.** On going on the island is built again with that thing in it, and the tin has it too. One thing, one time, for doing the island again. Closing that hole would mean not writing at once, which is worse for whoever loses power. Accepted.
 - **Junk at the last second.** A guest can leave a broken bottle as the raft goes out, and then the host has no other tin until they pass by it. The host's row says so at once; what is left of it is one detour. Accepted.
 - **The sign on two islands of a run** where nothing is left. It is one sentence, and the joke does not need to be read twice.

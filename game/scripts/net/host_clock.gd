@@ -32,15 +32,25 @@ const RESTART_S: float = 0.75
 ## How much faster or slower than the host's the drawn time runs while the delay changes: nobody sees a
 ## body walk a tenth faster.
 const SLEW: float = 0.1
+## camina-parejo: how much slower when it is past the newest state and has to go back: whoever sent them lost
+## steps for good, and what is drawn there is a guess that runs ahead.
+const SLEW_BACK: float = 0.5
 ## Farther off than this, the drawn time goes to its place at once.
 const JUMP_S: float = 0.5
+
+## Never less than this behind. camina-parejo: a clock that hears a state every frame, not every 0.05 s,
+## may stay nearer.
+var least_s: float = DELAY_MIN_S
+## How long each of the two spans is that the quickest state is looked for in.
+var span_s: float = QUICKEST_SPAN_S
 
 # The quickest state (its arrival minus its own time) of this span and of the last one; INF before one.
 var _quickest_s: float = INF
 var _quickest_before_s: float = INF
 var _span_from_s: float = -INF
-# Each source's newest state, in the host's time.
+# Each source's newest state, in the host's time, and the newest of all.
 var _newest_s: Dictionary[int, float] = {}
+var _heard_s: float = -INF
 var _waits: PackedFloat64Array = PackedFloat64Array()
 var _next_wait: int = 0
 var _delay_s: float = DELAY_MIN_S
@@ -65,13 +75,14 @@ func hear(source: int, sent_s: float, now_s: float) -> void:
 		return
 	var took_s: float = now_s - sent_s
 	if known() and absf(took_s - quickest_s()) > RESTART_S:
-		_start_again()
+		start_again()
 	var before_s: float = _newest_s.get(source, NAN)
 	if sent_s <= before_s:
 		return
 	_newest_s[source] = sent_s
-	if now_s - _span_from_s >= QUICKEST_SPAN_S:
-		_quickest_before_s = _quickest_s if now_s - _span_from_s < 2.0 * QUICKEST_SPAN_S else INF
+	_heard_s = maxf(_heard_s, sent_s)
+	if now_s - _span_from_s >= span_s:
+		_quickest_before_s = _quickest_s if now_s - _span_from_s < 2.0 * span_s else INF
 		_quickest_s = INF
 		_span_from_s = now_s
 	_quickest_s = minf(_quickest_s, took_s)
@@ -85,7 +96,7 @@ func known() -> bool:
 
 
 ## The host's time to draw at `now_s`, NAN before the first state. It runs at the host's pace, or a
-## tenth off it while the delay changes, and jumps only when it is JUMP_S off or starts again.
+## tenth off it while the delay changes (half, going back from where nothing is known), and jumps only when it is JUMP_S off or starts again.
 func drawn_s(now_s: float) -> float:
 	if not known():
 		return NAN
@@ -95,7 +106,8 @@ func drawn_s(now_s: float) -> float:
 		_drawn_s = due_s
 	else:
 		_drawn_s += passed_s
-		_drawn_s += clampf(due_s - _drawn_s, -passed_s * SLEW, passed_s * SLEW)
+		var back: float = SLEW_BACK if _drawn_s > _heard_s else SLEW
+		_drawn_s += clampf(due_s - _drawn_s, -passed_s * back, passed_s * SLEW)
 	_drawn_at_s = maxf(now_s, _drawn_at_s)
 	return _drawn_s
 
@@ -110,12 +122,13 @@ func delay_s() -> float:
 	return _delay_s
 
 
-# The host's time starts again; what is known of the line (its waits) stays.
-func _start_again() -> void:
+## The time starts again from the next state; what is known of the line (its waits) stays.
+func start_again() -> void:
 	_quickest_s = INF
 	_quickest_before_s = INF
 	_span_from_s = -INF
 	_newest_s.clear()
+	_heard_s = -INF
 	_drawn_s = NAN
 
 
@@ -132,4 +145,4 @@ func _count_wait(wait_s: float) -> void:
 	var in_order: PackedFloat64Array = _waits.duplicate()
 	in_order.sort()
 	var last_in_time: int = mini(ceili(in_order.size() * IN_TIME_SHARE), in_order.size()) - 1
-	_delay_s = clampf(in_order[last_in_time], DELAY_MIN_S, DELAY_MAX_S)
+	_delay_s = clampf(in_order[last_in_time], least_s, DELAY_MAX_S)

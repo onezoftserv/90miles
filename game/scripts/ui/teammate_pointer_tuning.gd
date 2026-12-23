@@ -14,6 +14,10 @@ extends Resource
 @export var name_gap_px: float = 2.0
 ## The most glyphs of a name shown.
 @export var name_glyphs: int = 12
+## por-donde-anda: the most glyphs of the name of a teammate on their feet, shown while there are two or
+## more to tell apart, and how far their crew list colour goes towards white so it reads over the sea.
+@export var standing_glyphs: int = 8
+@export_range(0.0, 1.0) var name_lighten: float = 0.6
 ## How far a pointer steps along the frame's edge to get clear of a window, the raft-site arrow or
 ## another pointer, and how many steps each way it tries before staying away.
 @export var slide_step_px: float = 11.0

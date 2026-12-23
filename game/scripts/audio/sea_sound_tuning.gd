@@ -47,6 +47,19 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 ## How far to its side a stroke is heard.
 @export_range(0.0, 1.0, 0.01) var paddle_pan: float = 0.35
 
+@export_group("Ropes and the tow")
+## Hands on a rope of the raft take it in, a pull every so often, sooner with a second pair; it comes tight and is
+## made fast; and tight ropes take part of a blow and go slack.
+@export var rope_haul_id: StringName = &"rope_haul"
+@export var haul_every_s: float = 1.3
+@export var haul_together_s: float = 0.7
+@export var rope_tight_id: StringName = &"rope_tight"
+@export var ropes_held_id: StringName = &"ropes_held"
+## The rope of a raft in tow takes its weight: this long after leaving, and then after a gap within these.
+@export var tow_id: StringName = &"tow_creak"
+@export var tow_after_s: float = 3.0
+@export var tow_gap_s: Vector2 = Vector2(7.0, 13.0)
+
 @export_group("What to dodge")
 ## A waterspout on its way, and the water breaking on a rock the vessel is headed for: loops, from these levels
 ## when each is first called to full as it comes.
@@ -115,4 +128,8 @@ func problems() -> PackedStringArray:
 		found.append("its times and its least hit must be above 0")
 	if lane_tiles <= 0.0 or creak_fast_s <= 0.0 or creak_slow_s < creak_fast_s or lunge_lead_s < 0.0 or plop_after_s < 0.0:
 		found.append("its lanes, creaks and leads must run forward")
+	if haul_every_s <= 0.0 or haul_together_s <= 0.0 or haul_together_s > haul_every_s:
+		found.append("two pull a rope no slower than one")
+	if tow_after_s < 0.0 or tow_gap_s.x <= 0.0 or tow_gap_s.y < tow_gap_s.x:
+		found.append("the pause between two creaks of the tow must be above 0 and rise")
 	return found

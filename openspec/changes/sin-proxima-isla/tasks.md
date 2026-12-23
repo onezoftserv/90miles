@@ -1,0 +1,1 @@
+- [x] 1.1 The final crossing's plan loses its bottle; a test with 1 player.

@@ -1,0 +1,2 @@
+- [x] 1.1 The bubble goes over the marks beside its speaker; two tests with 1 player.
+- [x] 1.2 Looked at in two real windows, one player climbing aboard while the other speaks.

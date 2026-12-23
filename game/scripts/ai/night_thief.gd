@@ -2,8 +2,8 @@ class_name NightThief
 extends CreatureBrain
 ## The land crab's machine (creatures-ai "Land crab night theft"): WANDER the beach, SEEK the
 ## nearest food on the ground, STEAL one item per `steal_interval_s`, FLEE carrying it, PINCH a
-## player who stays next to it. A lit fire's light overrides everything: LIGHT_FLEE, and a crab
-## never steps into the light. tuning-pass-1: it pinches at most ThreatTuning.thief_bites times in
+## player who stays next to it. A light it minds overrides everything: LIGHT_FLEE, and a crab never
+## steps into it (a lit fire's; lo-armado-cumple: a lamp's too). tuning-pass-1: it pinches at most ThreatTuning.thief_bites times in
 ## its life (one night: it is gone by day), runs off after the last and then leaves players alone,
 ## and it never pinches a player a squad holds.
 ## creature-tells "Se cansan y se van": a pinch that lands is a fight picked: the crab and the crabs
@@ -19,6 +19,9 @@ extends CreatureBrain
 ## next to, for as long as it has somewhere to go, and leaves the food for when they are gone: it bites
 ## whoever walks up to it and stays, never comes to be stepped on. One with `shunned_terrain` never sets
 ## foot on that ground (the land crab and a ship's plates).
+## lo-armado-cumple: one whose data `fears_lamps` (the land crab) takes a lit lamp, torch or flare as it
+## takes a fire, out of the light's own crab radius (RaidLights, as the raid's crabs do). The rats mind
+## only a fire.
 
 enum State {
 	WANDER,
@@ -62,18 +65,26 @@ func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> b
 		var next: float = fire.global_position.distance_to(position)
 		if next < world.light_radius_px() and next <= fire.global_position.distance_to(creature.position):
 			return false
-	return true
+	return not (creature.data.fears_lamps and RaidLights.blocks(world, creature.position, position))
+
+
+# The light it will not stand in that reaches `position`: a lit fire's, or a lamp's when it fears them.
+func _light_at(creature: Creature, world: CreatureWorld, position: Vector2) -> Node2D:
+	var fire := world.fire_covering(position)
+	if fire == null and creature.data.fears_lamps:
+		fire = RaidLights.covering(world, position)
+	return fire
 
 
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	var data := creature.data
-	var fire := world.fire_covering(creature.position)
-	if fire != null:
+	var light := _light_at(creature, world, creature.position)
+	if light != null:
 		enter(State.LIGHT_FLEE)
 		forget_path()
 		end_chase()
 		give_up_phase = GiveUp.NONE
-		_run(creature, world, creature.position - fire.global_position, delta)
+		_run(creature, world, creature.position - light.global_position, delta)
 		return
 	if state == State.FLEE:
 		_flee_left_s -= delta
@@ -112,8 +123,9 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 		enter(State.PINCH)
 		_adjacent_s += delta
 		creature.windup = windup_of(creature.data, _adjacent_s)
-		if _adjacent_s >= creature.data.attack_cooldown_s:
-			_adjacent_s -= creature.data.attack_cooldown_s
+		var due_s: float = creature.data.attack_cooldown_s + world.line_wait_s(body)
+		if _adjacent_s >= due_s:
+			_adjacent_s -= due_s
 			creature.windup = 0.0
 			world.pinch(body, creature.data)
 			bites += 1
@@ -156,8 +168,8 @@ func _chase(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	if bites >= world.threat.thief_bites or not world.prey().has(chase_target):
 		end_chase()
 		return false
-	# A player in a fire's light, or on ground it shuns, is as far out of its reach as one in the water.
-	if must_give_up(creature, world) or world.fire_covering(chase_target.global_position) != null or _shuns(creature, world, chase_target.global_position):
+	# A player in a light it minds, or on ground it shuns, is as far out of its reach as one in the water.
+	if must_give_up(creature, world) or _light_at(creature, world, chase_target.global_position) != null or _shuns(creature, world, chase_target.global_position):
 		start_give_up(creature)
 		give_up_step(creature, world, 0.0, chase_origin, _ground(creature, world), State.GIVE_UP, State.HOME)
 		return true
@@ -246,7 +258,7 @@ func can_interact(_creature: Creature) -> bool:
 	return not caught
 
 
-# The nearest food a crab can reach without stepping into a fire's light. los-ratones: none it
+# The nearest food a crab can reach without stepping into a light it minds. los-ratones: none it
 # spares, and with `prowl_tiles` only food within that many tiles of its nest. cada-cual-en-su-cubierta:
 # none on ground it shuns.
 func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
@@ -255,19 +267,25 @@ func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 	var reach_px: float = world.light_radius_px() + ADJACENT_TILES * CreatureNav.TILE
 	var prowl_px: float = creature.data.prowl_tiles * CreatureNav.TILE
 	var fires := world.lit_fires()
+	var lamps: Array[LightSpot] = []
+	if creature.data.fears_lamps:
+		lamps = RaidLights.holding(world)
 	for item: WorldItem in world.food_pickups():
+		# noche-con-cuatro: how far first; every crab asks this of every piece of food, every step.
+		var dist: float = creature.position.distance_to(item.position)
+		if dist >= best_dist:
+			continue
 		if creature.data.spared_item_ids.has(item.item_id):
 			continue
 		if prowl_px > 0.0 and item.position.distance_to(creature.nest) > prowl_px:
 			continue
 		if _shuns(creature, world, item.position):
 			continue
-		var dist: float = creature.position.distance_to(item.position)
-		if dist >= best_dist:
-			continue
 		var lit := false
 		for fire: Node2D in fires:
 			lit = lit or fire.global_position.distance_to(item.position) < reach_px
+		for lamp: LightSpot in lamps:
+			lit = lit or lamp.global_position.distance_to(item.position) < (lamp.crab_radius_tiles + ADJACENT_TILES) * CreatureNav.TILE
 		if not lit:
 			best = item
 			best_dist = dist

@@ -28,6 +28,8 @@ const HEADING_COUNT: String = "A bordo (%d/%d)"
 const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
 ## seguir-juntos: a lobby that goes on with a run left for later.
 const KEPT_LINE: String = "Sigue el viaje: isla %d, día %d."
+## sigue-no-empieza: its host's button, where a new run reads "Empezar viaje".
+const GO_ON: String = "Seguir el viaje"
 const MISSING_LINE: String = "Faltan: %s. Pueden entrar después."
 const NOBODY_ALIVE: String = "En este viaje te moriste: espera a que entre alguien vivo."
 const LEAVE_TEXT: String = "Salir"
@@ -73,6 +75,10 @@ var oficio_screen: OficioScreen = null
 var invite_screen: InviteScreen = null
 ## la-pinta: the look window while it is open, else null.
 var pinta_screen: PintaScreen = null
+## se-ve-el-cambio: this window's own peer id (the shell sets it) and the look slot dealt to it, which the look
+## window shows.
+var own_id: int = CoopSession.HOST_ID
+var _own_slot: int = 0
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -82,8 +88,9 @@ var _has_others: bool = false
 # la-invitacion: this computer's address at home and the port opened, for the window about other houses.
 var _home_address: String = ""
 var _port: int = 0
-# How many seats are filled.
+# How many seats are filled, and by whom.
 var _aboard: int = 0
+var _seated: Array[int] = []
 
 @onready var panel: Control = $Panel
 @onready var start_button: Button = %Start
@@ -149,6 +156,11 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 	for peer_id: int in order:
 		_add_row(roster[peer_id] + (Habla.t(HOST_TAG) if peer_id == host_id else ""))
 		standing.append(looks.get(peer_id, [standing.size(), ""]))
+		if peer_id == own_id and standing.back()[0] != _own_slot:
+			_own_slot = standing.back()[0]
+			if pinta_screen != null:
+				pinta_screen.sit(_own_slot)
+	_seated = order
 	_aboard = _rows.get_child_count()
 	crew.show_crew(standing)
 	if _opening:
@@ -214,6 +226,11 @@ func _on_invite_closed() -> void:
 		invite_screen.queue_free()
 		invite_screen = null
 	invite_button.grab_focus()
+
+
+## los-menus-contestan: this peer's own seat, or -1 while it has none.
+func own_seat() -> int:
+	return _seated.find(multiplayer.get_unique_id())
 
 
 ## The filled seats' names, top to bottom.
@@ -294,7 +311,7 @@ func ask_pinta() -> void:
 	MenuLook.hold_behind(panel, true)
 	pinta_screen.changed.connect(pinta_changed.emit)
 	pinta_screen.closed.connect(_on_pinta_closed)
-	pinta_screen.ask(settings)
+	pinta_screen.ask(settings, _own_slot)
 
 
 func _on_pinta_closed() -> void:

@@ -41,6 +41,7 @@ func add_host(player_name: String, seeds: Callable) -> GameShell:
 	apis[0].multiplayer_peer = peer
 	# As EnetBackend does for the game's host, and NetHarness for its own.
 	EnetBackend.keep_throttle_open(peer)
+	NetHarness.wait_for_a_busy_machine(peer)
 	shell._on_hosting()
 	return shell
 
@@ -54,6 +55,7 @@ func go_on_group() -> void:
 	port = NetPeers.bound_port(peer)
 	apis[0].multiplayer_peer = peer
 	EnetBackend.keep_throttle_open(peer)
+	NetHarness.wait_for_a_busy_machine(peer)
 	shell._on_hosting()
 
 
@@ -61,6 +63,7 @@ func go_on_group() -> void:
 func add_client(player_name: String) -> GameShell:
 	var shell := _add_shell("Client%d" % branches.size(), player_name, Callable())
 	apis[apis.size() - 1].multiplayer_peer = NetPeers.create_client("127.0.0.1", port)
+	NetHarness.wait_for_a_busy_machine(peer_of(shell))
 	shell._on_joining()
 	return shell
 
@@ -144,6 +147,7 @@ func drop(shell: GameShell) -> void:
 ## (the same settings, so the same name and player id). It does not wait.
 func rejoin(shell: GameShell) -> void:
 	apis[shells.find(shell)].multiplayer_peer = NetPeers.create_client("127.0.0.1", port)
+	NetHarness.wait_for_a_busy_machine(peer_of(shell))
 	shell._on_joining()
 
 

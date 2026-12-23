@@ -49,4 +49,13 @@ func test_the_look_picked_in_ajustes_walks_the_solo_run() -> void:
 	look.step(0.0)
 	assert_eq(look.look_data.body_id, Pinta.body_of(picked))
 	assert_eq(look.look_data.hair_id, Pinta.hair_of(picked))
-	assert_eq(look.look_data.outfit_id, BodyArt.standard().look_for_slot(0).outfit_id, "the clothes stay the slot's")
+	assert_eq(look.look_data.outfit_id, Pinta.CLOTHES[&"body_woman"], "the clothes in a woman's cut (se-ve-el-cambio)")
+	assert_eq((look.sprite.material as ShaderMaterial).get_shader_parameter(&"slot_row"), 1, "in the slot's colour")
+	# se-ve-el-cambio: the card of what they say to the coast guard shows the same person.
+	var capture := CaptureScene.of(shell.session)
+	capture.current_speaker_id = CaptureScene.PLAYER_SPEAKER
+	capture.current_speaker_peer = CoopSession.HOST_ID
+	var portrait: Texture2D = ScenePanel.portrait_for(capture, shell.session)
+	assert_same(portrait, ScenePanel.player_portrait(0, picked), "the portrait of the picked look")
+	assert_ne(portrait.get_image().get_data(), ScenePanel.player_portrait(0).get_image().get_data(), "not the seat's man")
+	assert_same(ScenePanel.player_portrait(0, "nadie"), ScenePanel.player_portrait(0), "a look off the lists is the seat's")

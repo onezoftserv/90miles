@@ -5,7 +5,8 @@ traces they wrote. Manual, never in CI.
 usage, from the repository root:
   python3 -I tools/net/bad_line.py --godot godot --lines casa,movil --party 2 [--acts walk,chase] [--out DIR]
   python3 -I tools/net/bad_line.py --read DIR        only reads the traces of an earlier run
-Each line is one of LINES below or "delay/jitter/loss" in ms, ms and %. One table a line goes to DIR/<line>.md
+Each line is one of LINES below or "delay/jitter/loss" in ms, ms and %; "casa+movil+cuba" gives each client
+its own. One table a line goes to DIR/<line>.md
 and all of them side by side to DIR/all.md.
 """
 import argparse, bisect, json, os, pathlib, shutil, signal, statistics, subprocess, sys, time
@@ -29,12 +30,12 @@ JUMP_PX = 4.0
 
 # --- playing ------------------------------------------------------------------------------------
 
-def play(godot, line, party, acts, out, port, seed, limit_s, extra):
+def play(godot, line, party, acts, out, port, seed, limit_s, extra, relay_extra=()):
     """One session over `line`; its traces and logs go to `out`."""
     shutil.rmtree(out, ignore_errors=True)
     shared = out / "shared"
     shared.mkdir(parents=True)
-    numbers = LINES.get(line) or tuple(line.split("/"))
+    lines = [LINES.get(each) or tuple(each.split("/")) for each in line.split("+")]
     started = []
 
     def start(name, command, home=None):
@@ -53,12 +54,15 @@ def play(godot, line, party, acts, out, port, seed, limit_s, extra):
                             "--deadline=%d" % limit_s, *args, *extra], "home_" + name)
 
     try:
-        start("relay", [sys.executable, "-I", "tools/net/udp_relay.py", str(port + 1), str(port), *numbers[:3],
-                        str(limit_s + 60), "0", "--control=%d" % (port + 2), "--seed=%d" % seed, *numbers[3:]])
+        # One relay for all, or one each when every client has a line of its own; the host cuts the first's.
+        for i, numbers in enumerate(lines):
+            start("relay%s" % (i + 1 if i else ""), [
+                sys.executable, "-I", "tools/net/udp_relay.py", str(port + 1 + 2 * i), str(port), *numbers[:3],
+                str(limit_s + 60), "0", "--control=%d" % (port + 2 + 2 * i), "--seed=%d" % (seed + i), *numbers[3:], *relay_extra])
         host = program("host", port, "--mode=host", "--party=%d" % party, "--control=%d" % (port + 2))
         time.sleep(5)
         for slot in range(1, party):
-            program("client%d" % slot, port + 1, "--mode=client", "--slot=%d" % slot)
+            program("client%d" % slot, port + 1 + 2 * ((slot - 1) % len(lines)), "--mode=client", "--slot=%d" % slot)
             time.sleep(1)
         host.wait(limit_s + 30)
         for name, proc in started:
@@ -156,6 +160,24 @@ def behind(shown, true):
     return None if best is None else {"ms": best[1], "off_px": best[0] ** 0.5}
 
 
+def dodges(host, viewer, who, by):
+    """Every step back from a moray by `who`, as (out of its reach when they saw it strike, bitten)."""
+    out = []
+    for at, data in host.of("dodged"):
+        if data["by"] != by:
+            continue
+        rows = viewer.frames.get(data["name"], [])
+        risen = next((i for i, r in enumerate(rows) if r[3] > 0.0), None)
+        if risen is None:
+            continue
+        struck = next((r[0] for r in rows[risen:] if r[3] >= 0.999 or r[3] <= 0.0), None)
+        own = viewer.between(who, 0.0, struck) if struck else []
+        if own:
+            gap = ((own[-1][1] - data["at"][0]) ** 2 + (own[-1][2] - data["at"][1]) ** 2) ** 0.5
+            out.append((gap > data["reach"], data["bitten"]))
+    return out
+
+
 def middle(values):
     return statistics.median(values) if values else None
 
@@ -175,7 +197,9 @@ def read(out):
 
     if c1 is None:
         return found
-    join, lobby = c1.first("join"), c1.first("now_lobby")
+    # In the lobby once the host has them on its list; a client's own trace begins with the island.
+    join = c1.first("join")
+    lobby = next((row for row in host.of("now_lobby") if row[1]["v"] > len(clients)), None) if len(clients) == 1 else None
     began = host.first("begin_run")
     if join and lobby:
         put("join: from the button to the lobby, ms", lobby[0] - join[0])
@@ -201,8 +225,10 @@ def read(out):
                 seen = motion(shown)
                 late = behind(shown, truth if name != "host" else traces["client%d" % NAMES.index(who)].between(who, begin, end))
                 if seen:
-                    others.append((name, seen, late))
-        for label, picked in (("a friend, seen by a client", [o for o in others if o[0] != "host"]), ("a friend, seen by the host", [o for o in others if o[0] == "host"])):
+                    others.append((name, seen, late, who))
+        for label, picked in (("the host's player, seen by a client", [o for o in others if o[0] != "host" and o[3] == NAMES[0]]),
+                              ("a friend, seen by another client", [o for o in others if o[0] != "host" and o[3] != NAMES[0]]),
+                              ("a friend, seen by the host", [o for o in others if o[0] == "host"])):
             if picked:
                 put(label + ": standing still by mistake, ms a second", statistics.mean(o[1]["frozen"] for o in picked))
                 put(label + ": the longest stop, ms", max(o[1]["longest"] for o in picked))
@@ -253,6 +279,13 @@ def read(out):
                 tries = [d["yes"] for at, d in host.of(what) if begin <= at <= end and d["by"] == by]
                 if tries:
                     put("%s, %s, %%" % (label, who), 100.0 * sum(tries) / len(tries))
+
+    for trace, who, by in ((host, "host", 0), (c1, "client", 1)):
+        tries = dodges(host, trace, NAMES[by], by) if trace else []
+        if tries:
+            put("steps back from a moray, %s: seen out of its reach as it struck, of %d" % (who, len(tries)), sum(1 for clear, _ in tries if clear))
+            put("steps back from a moray, %s: bitten all the same" % who, sum(1 for clear, hurt in tries if clear and hurt))
+            put("steps back from a moray, %s: in its reach and not bitten" % who, sum(1 for clear, hurt in tries if not clear and not hurt))
 
     for kind, label in (("cut", "the line cut"), ("stall", "the host stopped")):
         for at, data in host.of(kind):
@@ -307,6 +340,18 @@ def read(out):
             put("the line gone for good: the screen says so, s", (lost[0] - cut[0]) / 1000.0, 1)
         if press and back:
             put("coming back: from the button to playing, ms", back[0] - press[0])
+
+    for begin, data in host.of("alive")[:1]:
+        done = host.first("alive_end", begin)
+        line = json.loads(done[1]["line"]) if done and done[1]["line"].startswith("{") else {}
+        seconds = (done[0] - begin) / 1000.0 if done else 0.0
+        put("a full island at night, %s: creatures" % data["island"], data["creatures"])
+        if line and seconds > 1:
+            put("a full island: the host sends, kbit/s in all", line.get("down_bytes", 0) * 8 / 1000.0 / seconds)
+            put("a full island: the host sends, kbit/s a client", line.get("down_bytes", 0) * 8 / 1000.0 / seconds / max(line.get("clients", 1), 1))
+            put("a full island: packets from the host, a second a client", line.get("down", 0) / seconds / max(line.get("clients", 1), 1))
+            seen = [motion(c1.between(who, begin, done[0])) for who in c1.frames if who.startswith("Creature") or who == NAMES[0]]
+            put("a full island: jumps a minute, everything a client sees", sum(s["jumps"] for s in seen if s))
 
     for act in ("walk", "chase", "press", "fight"):
         for at, data in host.of("end_" + act)[:1]:
@@ -365,6 +410,7 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--limit", type=int, default=900)
     parser.add_argument("--read", type=pathlib.Path)
+    parser.add_argument("--relay", default="", help="more options for udp_relay.py, as in --relay=--host-up=1000")
     opts, extra = parser.parse_known_args()
     out = opts.read or opts.out
     found = {}
@@ -374,7 +420,7 @@ def main():
     else:
         for line in opts.lines.split(","):
             name = line.replace("/", "-")
-            play(opts.godot, line, opts.party, opts.acts.split(","), out / name, opts.port, opts.seed, opts.limit, extra)
+            play(opts.godot, line, opts.party, opts.acts.split(","), out / name, opts.port, opts.seed, opts.limit, extra, opts.relay.split())
             found[name] = read(out / name)
             (out / (name + ".md")).write_text(table({name: found[name]}), encoding="utf-8")
     said_all = table(found)

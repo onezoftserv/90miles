@@ -304,7 +304,7 @@ func test_a_work_mania_slows_that_kind_of_work_only() -> void:
 	assert_almost_eq(body.crafter.recipe_time(mend), 10.0 / 0.75, 0.001, "a Médico mends slower")
 	assert_eq(body.crafter.recipe_time(twist), 20.0, "and twists rope like anyone")
 	body.background_id = &"musico"
-	assert_almost_eq(body.crafter.recipe_time(twist), 25.0, 0.001, "a Músico is slower at the bench")
+	assert_almost_eq(body.crafter.recipe_time(twist), 20.0 / 0.9, 0.001, "a Músico is slower at the bench")
 	assert_eq(body.crafter.recipe_time(mend), 10.0, "and mends like anyone")
 	body.background_id = &"mecanico"
 	assert_eq(body.crafter.recipe_time(mend), 5.0, "a Mecánico has the Building skill: twice as fast")

@@ -8,8 +8,8 @@
 
 [resource]
 script = ExtResource("3_pbmxf")
-description_es = "Una lona gruesa, de las que tapaban camiones. En la balsa es vela o es techo; en tierra, con cuatro palos, le coge el agua al aguacero. Hay una sola: escoge."
-description_en = "A thick tarp, the kind that covered trucks. On the raft it's a sail or a roof; ashore, with four sticks, it catches the rain. There's just the one: choose."
+description_es = "Una lona gruesa, de las que tapaban camiones. En la balsa es vela o es techo; en tierra, con cuatro palos, le coge el agua al aguacero. Una lona no da pa' to' a la vez: escoge."
+description_en = "A thick tarp, the kind that covered trucks. On the raft it's a sail or a roof; ashore, with four sticks, it catches the rain. One tarp won't do it all at once: choose."
 sprite = ExtResource("icon_tarp")
 tags = Array[int]([4])
 weight = 2.0

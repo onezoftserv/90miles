@@ -453,7 +453,7 @@ func test_the_table_counts_as_asleep_for_the_pace() -> void:
 	third.intent.direction = Vector2.ZERO
 	assert_eq(keeper.rest_for(3), N.NONE, "the third lies down")
 	_play(1.0)
-	assert_eq(rates, [rest_tuning.sleep_rate] as Array[float], "two at the table and one asleep: the faster night")
+	assert_eq(rates, [rest_tuning.table_rate] as Array[float], "two at the table and one asleep: the table's own night, slow enough to watch")
 	assert_true(keeper.all_asleep())
 	assert_eq(keeper.table_count_text(), "3 de 3 jugando o durmiendo")
 	assert_almost_eq(keeper.played_s(1), 2.0, 0.001, "the table's seconds")
@@ -511,7 +511,7 @@ func _assert_broken(note: RestKeeper.Note, why: String) -> void:
 func test_a_teammate_walking_off_ends_the_game_for_both() -> void:
 	var mate := _table_of_two()
 	_play(5.0)
-	assert_eq(rates, [rest_tuning.sleep_rate] as Array[float], "the two of them: the faster night")
+	assert_eq(rates, [rest_tuning.table_rate] as Array[float], "the two of them: the faster night")
 	mate.intent.direction = Vector2.LEFT
 	_play(STEP_S)
 	_assert_broken(N.TABLE_BROKEN, "walked off")
@@ -611,17 +611,17 @@ func test_the_luto_keeps_its_ceiling() -> void:
 
 func test_no_sleep_for_the_table_even_after_sleeping() -> void:
 	var mate := _mate(MATE, CAMP + Vector2i(0, 1))
-	body.meters.energy = 30.0
 	assert_eq(keeper.rest_for(1), N.NONE, "the lone player sleeps first")
 	_play(rest_tuning.full_night_s)
 	assert_almost_eq(keeper.slept_s(1), rest_tuning.full_night_s, 0.01, "a full night's sleep")
 	keeper.request_wake()
 	assert_eq(keeper.state_of(1), S.AWAKE)
+	body.meters.energy = 30.0
 	assert_eq(night.deal(1), N.TABLE_SAT)
 	_play(rest_tuning.full_night_s)
 	_dawn()
 	assert_eq(body.meters.morale, body.meters.morale_ceiling, "the table's Ánimo")
-	assert_eq(body.meters.energy, 30.0, "and no night's energy for them")
+	assert_eq(body.meters.energy, 30.0, "and nobody rests at a table")
 	assert_eq(keeper.last_note, N.TABLE_PLAYED, "the table's line, not the rested one")
 	assert_eq(mate.meters.morale, 100.0)
 

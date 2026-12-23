@@ -48,18 +48,16 @@ LOST_DB = 3.0
 def read_bank() -> dict[str, dict]:
     """{id: files (its own and its takes), bus, db, loop, spread, fade, turn}."""
     text = (GAME / "resources/sound_bank.tres").read_text(encoding="utf-8")
-    paths = {m[2]: m[1] for m in re.finditer(r'\[ext_resource[^\]]*path="res://([^"]+)"[^\]]*id="([^"]+)"\]', text)}
     bank = {}
     for block in text.split("\n[sub_resource ")[1:]:
         def field(key: str, default: str) -> str:
             found = re.search(rf"\n{key} = ([^\n]+)", block)
             return found[1] if found else default
         sound_id = re.search(r'\nid = &"(\w+)"', block)
-        stream = re.search(r'\nstream = ExtResource\("([^"]+)"\)', block)
-        if sound_id and stream:
-            takes = re.findall(r'ExtResource\("([^"]+)"\)', field("takes", ""))
+        files = re.findall(r'"res://([^"]+)"', field("file", "") + field("take_files", ""))
+        if sound_id and files:
             bank[sound_id[1]] = {
-                "files": [paths[key] for key in [stream[1], *takes]], "bus": int(field("bus", "0")),
+                "files": files, "bus": int(field("bus", "0")),
                 "db": float(field("volume_db", "0")), "loop": field("loop", "false") == "true",
                 "spread": float(field("pitch_spread", "0")), "fade": float(field("fade_s", "1")), "turn": int(field("turn", "0")),
             }

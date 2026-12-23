@@ -8,8 +8,8 @@ extends RefCounted
 ## or at the one heard longest ago. They choose words, never a price, a favour or a rule. Works the same with
 ## exactly 1 player offline.
 
-## The most lines kept: about seven runs of talk.
-const MAX_LINES: int = 600
+## The most lines kept: about seven runs of talk, a party's bubbles included (el-cuerpo-no-se-repite).
+const MAX_LINES: int = 1000
 
 
 ## The number a line id travels as.

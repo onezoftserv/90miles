@@ -4,7 +4,7 @@
     python3 -I tools/build/build.py --for android
 
 writes build/90-millas-<version>-windows.zip: one folder with the program (nothing to install, no
-Godot needed), LEAME.txt, LICENCIA.txt (what a player may do with it) and other people's licences. It builds the last commit, never the files being edited,
+Godot needed), LEAME.txt, the player's guide in each language, LICENCIA.txt (what a player may do with it) and other people's licences. It builds the last commit, never the files being edited,
 from a copy of it, so the checkout is left alone.
 
 The version is the project's own number and how many commits led to the one built, "0.1.863": the same
@@ -21,8 +21,15 @@ GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD. A phone takes a new co
 when the same key signed both and the new one is of a later commit of main, so keep the key, and keep it out of the repository. --trial makes a copy
 that says how fast it goes at the top of the screen; a tap there changes between 60 and 30 pictures a
 second. --debug makes a slower one that also writes the game's own errors: a release copy goes on in
-silence after one, or just closes. --for android-emulator is that debug copy for the emulator of a
+silence after one, or just closes. --for android-32 is the same copy for a phone whose Android is of 32
+bits, as many cheap and old ones are: those refuse the other one. --for android-emulator is that debug copy for the emulator of a
 computer (tools/build/check_android.py).
+
+--for android-store writes the App Bundle Google Play asks for, build/90-millas-<version>-android-store.aab
+(OpenSpec change para-la-tienda): both kinds of phone in one file, of which Google gives each phone its
+part. No phone opens it by itself. Godot makes it with Gradle, which fetches about 1 GB of Google's tools the
+first time, and with android_source.zip among the export templates; the key it is signed with is the
+upload key (docs/release/android.md). GitHub makes it too: Actions > "Android for the store".
 
 Needs git with the whole history and Godot's export templates of the same version, where
 the editor installs them (Editor > Manage Export Templates).
@@ -36,8 +43,12 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import textwrap
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bundle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "90 Millas"
@@ -45,10 +56,17 @@ PROGRAMS = {
     "windows": ("Windows", f"{NAME}.exe"),
     "linux": ("Linux", "90-millas.x86_64"),
     "android": ("Android", "90-millas.apk"),
+    "android-32": ("Android", "90-millas.apk"),
     "android-emulator": ("Android", "90-millas.apk"),
+    "android-store": ("Android", "90-millas.aab"),
 }
 # What each Android copy runs on; the preset itself is for a phone.
-ANDROID_MACHINES = {"android": "arm64-v8a", "android-emulator": "x86_64"}
+ANDROID_MACHINES = {
+    "android": ("arm64-v8a",),
+    "android-32": ("armeabi-v7a",),
+    "android-emulator": ("x86_64",),
+    "android-store": ("arm64-v8a", "armeabi-v7a"),
+}
 # PhoneFrame.TRIAL_FEATURE.
 TRIAL_FEATURE = "phone_trial"
 ANDROID_NEEDS = ["ANDROID_HOME", "JAVA_HOME", *(f"GODOT_ANDROID_KEYSTORE_RELEASE_{part}" for part in ("PATH", "USER", "PASSWORD"))]
@@ -59,6 +77,9 @@ MAX_MEETS = 64
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):", re.M)
 COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
+# The player's guide in each language: its name in the zip and its source in docs/release.
+GUIDES = {"GUIA.txt": "guide.es.md", "GUIDE.txt": "guide.en.md"}
+GUIDE_COLUMNS = 92
 # What only the engine can write: the script that writes it and the name it gets in the zip.
 WRITTEN_BY_THE_GAME = {"credits_text.gd": "CREDITOS.txt", "engine_licence.gd": "Godot Engine.txt"}
 
@@ -117,13 +138,16 @@ def presets_with_version(presets: str, version: str) -> str:
     return done
 
 
-def android_presets(presets: str, version: str, code: int, machine: str, trial: bool) -> str:
-    """The presets with the Android one's version, its machine and whether it is a copy to try."""
+def android_presets(presets: str, version: str, code: int, target: str, trial: bool) -> str:
+    """The presets with the Android one's version, the machines of `target` and whether it is a copy to try."""
     head, found, mine = presets.partition('name="Android"')
     if not found:
         raise BuildError("game/export_presets.cfg has no Android preset")
     changes = {"version/code": str(code), "version/name": f'"{version}"'}
-    changes |= {f"architectures/{name}": str(name == machine).lower() for name in ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")}
+    changes |= {f"architectures/{name}": str(name in ANDROID_MACHINES[target]).lower() for name in ("armeabi-v7a", "arm64-v8a", "x86", "x86_64")}
+    # Godot makes a bundle only with Gradle; an APK does not need it.
+    store = target == "android-store"
+    changes |= {"gradle_build/use_gradle_build": str(store).lower(), "gradle_build/export_format": str(int(store))}
     if trial:
         changes["custom_features"] = f'"{TRIAL_FEATURE}"'
     for key, value in changes.items():
@@ -133,6 +157,11 @@ def android_presets(presets: str, version: str, code: int, machine: str, trial: 
     return head + found + mine
 
 
+def package_of(presets: str) -> str:
+    """The name Android knows the game by."""
+    return re.search(r'^package/unique_name="(.+)"$', presets, re.M).group(1)
+
+
 def with_phone_textures(project: str) -> str:
     """Godot exports for Android only a project that imports a phone's textures. Only the copy does: the
     game has none, and in the checkout the setting would make every import slower."""
@@ -140,6 +169,12 @@ def with_phone_textures(project: str) -> str:
     if "\n[rendering]\n" in project:
         return project.replace("\n[rendering]\n", f"\n[rendering]\n\n{line}\n", 1)
     return f"{project.rstrip()}\n\n[rendering]\n\n{line}\n"
+
+
+def without_editor_plugins(project: str) -> str:
+    """The test plugin asks GitHub for its newest version when an editor stays open, and Gradle keeps it open for
+    minutes: a refused answer is an error, and an error stops the build."""
+    return re.sub(r"^\[editor_plugins\]\n.*?(?=^\[|\Z)", "", project, flags=re.M | re.S)
 
 
 def android_settings(folder: Path) -> dict[str, str]:
@@ -158,9 +193,11 @@ def android_settings(folder: Path) -> dict[str, str]:
     return os.environ | debug | {"XDG_CONFIG_HOME": str(folder / "config")}
 
 
-def export_mode(target: str, debug: bool) -> str:
+def export_mode(target: str, debug: bool) -> list[str]:
     """How Godot exports `target`: only a debug copy writes a script's errors, and the emulator's is there to find them."""
-    return "--export-debug" if target == "android-emulator" or debug and target in ANDROID_MACHINES else "--export-release"
+    if target == "android-store":
+        return ["--install-android-build-template", "--export-release"]
+    return ["--export-debug" if target == "android-emulator" or debug and target in ANDROID_MACHINES else "--export-release"]
 
 
 def commit_version(ref: str, root: Path = ROOT) -> tuple[str, str]:
@@ -189,8 +226,8 @@ def android_code(commit: str, root: Path = ROOT) -> int:
 
 def android_name(version: str, target: str, trial: bool, debug: bool) -> str:
     """The file's name says which copy it is; the emulator's is always one to try, with the errors."""
-    kinds = ["-trial"] * trial + ["-debug"] * debug if target == "android" else []
-    return f"90-millas-{version}-{target}{''.join(kinds)}.apk"
+    kinds = ["-trial"] * trial + ["-debug"] * debug if target != "android-emulator" else []
+    return f"90-millas-{version}-{target}{''.join(kinds)}{Path(PROGRAMS[target][1]).suffix}"
 
 
 def readme(version: str, commit: str) -> str:
@@ -198,9 +235,26 @@ def readme(version: str, commit: str) -> str:
     return text.replace("{version}", version).replace("{commit}", commit[:10])
 
 
+def guide(name: str) -> str:
+    """The player's guide (la-guia-del-muelle) as plain text: docs/release keeps it in Markdown, Notepad shows none of it."""
+    rows: list[str] = []
+    for line in (ROOT / "docs/release" / GUIDES[name]).read_text(encoding="utf-8").replace("**", "").splitlines():
+        if line.startswith("#"):
+            rows.append(line.lstrip("# ").upper())
+            continue
+        mark = re.match(r"(?:- |\d+\. )?", line).group()
+        rows += textwrap.wrap(line, GUIDE_COLUMNS, subsequent_indent=" " * len(mark), break_on_hyphens=False) or [""]
+    return "\n".join(rows) + "\n"
+
+
 def terms() -> str:
     """What a player may do with the copy."""
     return (Path(__file__).parent / "LICENCIA.txt").read_text(encoding="utf-8")
+
+
+def our_texts(version: str, commit: str) -> dict[str, str]:
+    """What we wrote for whoever opens the zip, by its name in it."""
+    return {"LEAME.txt": readme(version, commit)} | {name: guide(name) for name in GUIDES} | {"LICENCIA.txt": terms()}
 
 
 def font_licences(game: Path) -> dict[str, str]:
@@ -247,13 +301,13 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         written = with_meets(with_version(project.read_text(encoding="utf-8"), version), meets)
         phones = [target for target in targets if target in ANDROID_MACHINES]
         env = android_settings(folder) if phones else None
-        project.write_text(with_phone_textures(written) if phones else written, encoding="utf-8", newline="\n")
+        project.write_text(without_editor_plugins(with_phone_textures(written)) if phones else written, encoding="utf-8", newline="\n")
         presets = game / "export_presets.cfg"
         presets.write_text(presets_with_version(presets.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
         run_godot(godot, ["--path", "game", "--import"], folder, "the first import", strict=False)
         run_godot(godot, ["--path", "game", "--import"], folder, "the import")
-        texts = {"LEAME.txt": readme(version, commit), "LICENCIA.txt": terms()}
+        texts = our_texts(version, commit)
         for script, name in WRITTEN_BY_THE_GAME.items():
             shutil.copy(Path(__file__).parent / script, folder)
             run_godot(godot, ["--path", "game", "-s", str(folder / script), "--", str(folder / "written.txt")], folder, name)
@@ -264,12 +318,16 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
             program = folder / target / file
             program.parent.mkdir()
             if target in phones:
-                presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, android_code(commit), ANDROID_MACHINES[target], trial), encoding="utf-8", newline="\n")
-            run_godot(godot, ["--path", "game", export_mode(target, debug), preset, str(program)], folder, f"the {preset} export", env=env)
+                presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, android_code(commit), target, trial), encoding="utf-8", newline="\n")
+            run_godot(godot, ["--path", "game", *export_mode(target, debug), preset, str(program)], folder, f"the {preset} export", minutes=30, env=env)
             if not program.is_file():
                 raise BuildError(f"the {preset} export wrote no program")
             if target in phones:
                 # A phone opens the program itself, not a zip.
+                if target == "android-store":
+                    wrong = bundle.faults(program, package_of(presets.read_text(encoding="utf-8")), version, android_code(commit), ANDROID_MACHINES[target])
+                    if wrong:
+                        raise BuildError("the bundle is not fit for Google Play: " + "; ".join(wrong))
                 kept = out / android_name(version, target, trial, debug)
                 shutil.copy(program, kept)
                 print(f"{kept} ({kept.stat().st_size / 1e6:.0f} MB)", flush=True)
@@ -287,11 +345,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"), help="the Godot editor (default: $GODOT, or godot)")
     parser.add_argument("--ref", default="HEAD", help="the commit to build (default: HEAD)")
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
-    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android or android-emulator; may be given twice")
+    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android, android-32, android-store or android-emulator; may be given again")
     parser.add_argument("--meets", action="append", default=[], help="an older release this build may play with, newest first; may be given again")
     parser.add_argument("--trial", action="store_true", help="an Android copy that says how fast it goes")
     parser.add_argument("--debug", action="store_true", help="an Android copy that writes the game's own errors, and is slower")
     asked = parser.parse_args(argv)
+    if "android-store" in (asked.targets or []) and (asked.trial or asked.debug):
+        parser.error("the store's copy is for players: neither --trial nor --debug")
     try:
         build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.meets, asked.trial, asked.debug)
     except (BuildError, subprocess.TimeoutExpired) as error:

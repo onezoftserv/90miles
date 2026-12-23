@@ -16,6 +16,8 @@ const HEAVY: String = "(?i)(?<!\\p{L})((?<!ni )muert|muri|morir|llor|lápida|tum
 const BY_KIND: Array[DialogueData.Kind] = [DialogueData.Kind.DEATH_LINES, DialogueData.Kind.DEATH_TIPS]
 ## Each heavy line, with what it laughs at or how it goes on.
 const LAUGHS: Dictionary[StringName, String] = {
+	&"alfredo_noticias_avioneta": "he is not crying, it is the sodium",
+	&"papo_noticias_chapuzon": "the patrol boat had better not come crying about its mirror",
 	&"alfredo_greet_1": "he came back for his mother's funeral and got stuck: the next line laughs at it",
 	&"alfredo_greet_dark_2": "he buried her good and straight, or she would scold him",
 	&"alfredo_greet_dark_otra_vez_2": "Caridad is capable of asking whether the letter arrived",
@@ -27,11 +29,16 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"caridad_leccion_ask_2": "the one who sank is the Big Dipper",
 	&"caridad_ending_letter_told": "twenty years late is on time for the Cuban mail",
 	&"caridad_ending_letter_found": "she is already correcting his reply",
+	&"caridad_ending_letter_found_b": "the post office is still looking for it in the system",
 	&"dayana_ending_phone": "don't cry, señora, the gentleman is running out of credit",
 	&"el_ahogado_ending_buried_1": "Oda laughs too: he said he would put it in her hand",
+	&"el_ahogado_ending_buried_1_b": "Oda irons the letter: he always turned up wrinkled",
 	&"el_ahogado_ending_searched_1": "Oda laughs too, and makes coffee anyway",
 	&"ending_el_nino_call": "he made it: the weeping is for joy",
 	&"libreta_promise_5": "she did not cry, she corrected two knots",
+	&"libreta_mourning_4": "their song, wrong notes included",
+	&"libreta_mourning_5": "they would have laughed just to annoy",
+	&"libreta_mourning_6": "the bag does not snore or complain: what a bore",
 	&"los_del_motor_ending_robbed_1": "the two who never stop arguing went quiet, and that scared the family",
 	&"meter_morale_25_3": "the old lady's scolding",
 	&"meter_morale_25_8": "crying costs water, and water is dear: a fire is cheaper",
@@ -62,7 +69,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"duelo_cruz_before_1": "a whole cay for one, where Havana would fit four families",
 	&"duelo_cruz_before_2": "was also told it was right over there",
 	&"duelo_cruz_before_3": "a hard head and an open hand",
-	&"libreta_mourning_1": "even the fights over the oar are missed",
+	&"libreta_mourning_1": "even the fights over who got up first are missed",
 	&"libreta_mourning_2": "their water, drunk in their name: wasting it is a sin",
 	&"libreta_mourning_3": "travels without paying the fare",
 }

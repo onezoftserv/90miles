@@ -285,6 +285,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var hands := SuertesRow.new()
 		hands.hud = self
 		add_child(hands)
+		var held := TakenWait.new()
+		held.hud = self
+		add_child(held)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -340,6 +343,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(call_windows, floats.get_index() + 1)
 	call_windows.to_hud = world_to_hud
 	call_windows.avoid = call_avoid_rects
+	call_windows.covered = screen_covered
 	call_windows.screen_shown = screen_shown
 	call_windows.bind(session, local_peer_id)
 	set_device(device)
@@ -433,6 +437,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.friends_back.connect(_on_friends_back)
 	Cangrejos.of(session).came.connect(_on_crab_came)
 	Llegadas.of(session).arrived.connect(_on_arrived)
+	SinGasolina.of(session).rowed_away.connect(_on_rowed_away)
+	SinGasolina.of(session).set_ashore.connect(_on_set_ashore)
+	SinGasolina.of(session).back_from_the_station.connect(_on_back_from_the_station)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -456,6 +463,7 @@ func _ready() -> void:
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
+	strip.danger_called = danger_called
 	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
 	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
@@ -904,7 +912,7 @@ func _refresh_fall(locale: String) -> void:
 		_falls_seen = 0
 		return
 	if body.falls > _falls_seen:
-		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+		_say_fall(&"cliff_fall", HudNotice.AUTO_S, locale)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
 
@@ -917,9 +925,15 @@ func _refresh_deck_fall(locale: String) -> void:
 	var id: int = keeper.get_instance_id() if keeper != null else 0
 	var falls: int = keeper.falls_of(local_peer) if keeper != null else 0
 	if falls > (_deck_falls_seen if id == _deck_id else 0):
-		notice.show_line(_text.line(&"deck_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_say_fall(&"deck_fall", HudNotice.SHOW_S, locale)
 	_deck_id = id
 	_deck_falls_seen = falls
+
+
+# A fall's line, which waits its turn when that fall is what the medal saved them from (la-medalla-avisa).
+func _say_fall(key: StringName, seconds: float, locale: String) -> void:
+	var saved: bool = notice.has_line(_text.line(&"medal_raised", locale))
+	notice.show_line(_text.line(key, locale), seconds, HudNotice.Priority.NEWS if saved else HudNotice.Priority.ALERT)
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
@@ -944,6 +958,14 @@ func recipe_lines(at_bench: bool) -> PackedStringArray:
 	if player == null or session.off_island(local_peer):
 		return PackedStringArray()
 	return Recetario.lines(player, at_bench, _text, CoopSession.locale_of(session))
+
+
+## lo-armado-cumple: what each of the ground's recipes of `recipe_lines` is for, in the same order.
+func recipe_notes() -> PackedStringArray:
+	var player: PlayerBody = session.body(local_peer) if session != null else null
+	if player == null or session.off_island(local_peer):
+		return PackedStringArray()
+	return Recetario.about(player, false, CoopSession.locale_of(session))
 
 
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
@@ -1024,10 +1046,18 @@ func foot_y() -> float:
 	return notice.top_y()
 
 
-## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial)
-## lies over `place`, where a page of the libreta would be: the page waits for it, asked by name.
+## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial;
+## la-primera-pagina: a talk, a trade, any window they choose in) lies over `place`, where a page of the
+## libreta would be: the page waits for it, asked by name. A sign's note holds it wherever it lies, and so does
+## the run menu with its map, which stops nothing in co-op.
 func opened_over(place: Rect2) -> bool:
+	if not input_open() or sign_note.is_open():
+		return true
 	var opened: Array[Rect2] = []
+	for id: int in _open_lists:
+		var window := instance_from_id(id) as Control
+		if window != null and window.is_visible_in_tree() and window.has_method(&"panel_rect"):
+			opened.append(window.call(&"panel_rect"))
 	if craft_list.panel.is_visible_in_tree():
 		opened.append(craft_list.panel.get_global_rect())
 	if strip.card != null and strip.card.is_visible_in_tree():
@@ -1035,6 +1065,13 @@ func opened_over(place: Rect2) -> bool:
 	if wheel != null and wheel.visible:
 		opened.append(wheel.area())
 	return opened.any(func(window: Rect2) -> bool: return window.intersects(place))
+
+
+## la-primera-pagina: whether an interact press now has something to do: what the prompt names, or a note
+## or a window that takes it, the run menu too (asked by name: a page of the libreta is not put away by such a
+## press).
+func press_is_taken() -> bool:
+	return not input_open() or list_open or prompt.offers_press() or (is_instance_valid(_local_body) and _local_body.hud_holds_interact)
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.
@@ -1243,6 +1280,34 @@ func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> vo
 		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
 
 
+# sin-gasolina: the coast guard rowed a friend away; whoever it took reads the wait instead.
+func _on_rowed_away(peer_id: int, nth: int) -> void:
+	if peer_id != local_peer:
+		_return_lines.append(SinGasolinaTuning.standard().of_gone(nth, session.player_name(peer_id), CoopSession.locale_of(session)))
+
+
+# sin-gasolina: the coast guard set somebody ashore again.
+func _on_set_ashore(peer_id: int, nth: int, jabita: bool) -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	_return_lines.append(words.of_self(nth, locale) if peer_id == local_peer else words.of_them(nth, session.player_name(peer_id), locale))
+	if jabita and peer_id == local_peer:
+		_return_lines.append(words.of_jabita(locale))
+
+
+# agua-con-azucar: the whole party was sent back, and the station's cook sent nobody off empty-handed.
+func _on_back_from_the_station() -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	if is_instance_valid(_local_body) and not _local_body.meters.dead:
+		# What was taken from them is on the row already: it is read first.
+		if _return_lines.is_empty() and notice.shown_priority() == HudNotice.Priority.ALERT:
+			_return_said = notice.shown_text()
+			_return_left_s = RETURN_READ_S
+		_return_lines.append(words.of_party(locale))
+		_return_lines.append(words.of_jabita(locale))
+
+
 func _say_return(key: StringName, named: String = "") -> void:
 	var line: String = _text.line(key, CoopSession.locale_of(session))
 	_return_lines.append(line if named.is_empty() else line % named)
@@ -1279,7 +1344,11 @@ func _on_animo_mark(word: String) -> void:
 		return
 	if not is_instance_valid(_local_body) or meters.shown() != _local_body.meters:
 		return
-	notice.show_line(_text.line(&"animo_mark", CoopSession.locale_of(session)) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+	var locale: String = CoopSession.locale_of(session)
+	# la-primera-pagina: visions come from the sun, a mushroom or the rum too, with Ánimo at 100: the notice
+	# says what they do, not a state of the meter.
+	var seeing: bool = word == meters.shown().animo.vision_word(locale)
+	notice.show_line(_text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 
 
 func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> void:

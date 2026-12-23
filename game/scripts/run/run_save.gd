@@ -8,14 +8,18 @@ extends RefCounted
 const FILE_NAME: String = "viaje.cfg"
 const SECTION: String = "viaje"
 const FORMAT: int = 1
-## What is good to have much of: the least of the two is kept.
-const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"energy", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
+## What is good to have much of: the least of the two is kept. Energy has its own rule (`_own_worst`).
+const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
+## el-cuerpo-no-se-repite: the part of the state that holds the lines read (RecuerdosKeeper.NODE_NAME).
+const HEARD_PART: StringName = &"Recuerdos"
 const COMPANION_GOOD: Array[String] = ["health", "thirst", "hunger", "flask", "doses"]
 
 ## Off in a game shell that a test, a bot or a recording runs: only the game itself keeps runs.
 static var enabled: bool = false
 ## This launch of the game, in the file it writes.
 static var _writer: String = ""
+## guardar-sin-tirones: the saves on their way to the disk: path -> WorkerThreadPool task (main thread only).
+static var _on_the_way: Dictionary[String, int] = {}
 
 var path: String = ""
 var tuning: RunSaveTuning = RunSaveTuning.standard()
@@ -41,6 +45,7 @@ static func writer() -> String:
 ## game's that wrote it last (missing in a file from before), so an update can tell that another build drew the
 ## island; nothing reads it yet.
 func read() -> Dictionary:
+	settle(path)
 	SafeConfig.hold(path)
 	var config := SafeConfig.open(path, _reads)
 	SafeConfig.let_go(path)
@@ -64,17 +69,48 @@ func has_ended(kept: Dictionary, log: Array[Dictionary]) -> bool:
 
 ## Keeps the run. `open`: it goes on being played. False when the disk refuses.
 func write(arrival: Dictionary, now: Dictionary, open: bool) -> bool:
+	settle(path)
+	return _put(_text(arrival, now, open), path, writer())
+
+
+## guardar-sin-tirones: keeps the run while it goes on being played, the disk's part (fourteen milliseconds on
+## Windows) on a thread. Whatever else is asked of the file waits for it. Nobody is told when the disk
+## refuses: the next save tries again.
+func write_behind(arrival: Dictionary, now: Dictionary) -> void:
+	settle(path)
+	# Text before it leaves: the thread shares nothing with the run.
+	_on_the_way[path] = WorkerThreadPool.add_task(_put.bind(_text(arrival, now, true), path, writer()), true, "run save")
+
+
+## Whether a save of this file is still on its way.
+func is_busy() -> bool:
+	return _on_the_way.has(path) and not WorkerThreadPool.is_task_completed(_on_the_way[path])
+
+
+## Waits for the save of the file at `of_path` still on its way, if any.
+static func settle(of_path: String) -> void:
+	if _on_the_way.has(of_path):
+		WorkerThreadPool.wait_for_task_completion(_on_the_way[of_path])
+		_on_the_way.erase(of_path)
+
+
+func _text(arrival: Dictionary, now: Dictionary, open: bool) -> String:
 	var config := ConfigFile.new()
 	config.set_value(SECTION, "run", {"format": FORMAT, "arrival": arrival, "now": now, "writer": writer(),
 			"open": open, "at": Time.get_unix_time_from_system(), "version": NetVersion.version()})
-	SafeConfig.hold(path)
-	var done: Error = SafeConfig.save(config, path, _reads, writer())
-	SafeConfig.let_go(path)
+	return config.encode_to_text()
+
+
+static func _put(text: String, to: String, by: String) -> bool:
+	SafeConfig.hold(to)
+	var done: Error = SafeConfig.save_text(text, to, _reads, by)
+	SafeConfig.let_go(to)
 	return done == OK
 
 
 ## The run is over: nothing of it can be gone on with.
 func forget() -> void:
+	settle(path)
 	SafeConfig.hold(path)
 	for end: String in SafeConfig.ALL_ENDS:
 		if FileAccess.file_exists(path + end):
@@ -101,6 +137,12 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 	var after: Dictionary = (now["meters"] as Dictionary).duplicate(true)
 	for meter: StringName in GOOD_METERS:
 		after[meter] = minf(before[meter], after[meter]) if before[meter] is float else mini(before[meter], after[meter])
+	# el-sueno-cunde: what lying down gave since the landing is kept: its hours, thirst and hunger stay spent. What
+	# a meal gave is not, for the meal is on the island again.
+	var slept_back: float = maxf(after.get(&"rested", 0.0) - before.get(&"rested", 0.0), 0.0)
+	after[&"energy"] = minf(before[&"energy"] + slept_back, after[&"energy"])
+	# lo-que-dice-la-tarjeta: the run's claims are the arrival's, and so is what the player's line reads of them.
+	after[&"gains_taken"] = before.get(&"gains_taken", PackedInt32Array())
 	state[RunSnapshot.METERS] = after
 	state[&"timed"] = now["timed"]
 	state[RunSnapshot.PLAYER][&"falls"] = now["falls"]
@@ -127,6 +169,9 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	for id: StringName in tuning.kept_flags:
 		if now["flags"].has(id):
 			run["state"][RunSnapshot.RECORD][&"flags"][id] = true
+	# el-cuerpo-no-se-repite: nobody reads again what was said on the island (a run kept before does not say).
+	if now.has("heard") and run["state"].has(HEARD_PART):
+		run["state"][HEARD_PART][&"_heard"] = now["heard"]
 	run["sky"] = now["sky"]
 	run["squall"] = now.get("squall", {})
 	run["storm_passed"] = now.get("storm_passed", false)

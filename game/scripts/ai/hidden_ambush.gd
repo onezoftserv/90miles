@@ -78,6 +78,10 @@ func names() -> Array[StringName]:
 	return [&"HIDDEN", &"RISE", &"SINK", &"HOLD"]
 
 
+func shown_state(state_id: int, windup: float) -> int:
+	return State.SINK if state_id == State.RISE and windup >= 1.0 else state_id
+
+
 ## It stays in its hole: no step anywhere is allowed.
 func can_stand(creature: Creature, _world: CreatureWorld, position: Vector2) -> bool:
 	return position.distance_to(creature.nest) < 1.0
@@ -120,7 +124,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 				creature.facing = (quarry.global_position - creature.position).normalized()
 			elif is_instance_valid(_bait) and _bait.global_position != creature.position:
 				creature.facing = (_bait.global_position - creature.position).normalized()
-			if _rise_s >= windup_s:
+			if _rise_s >= windup_s + world.line_wait_s(quarry):
 				_bite(creature, world)
 		State.SINK:
 			_sink_left_s -= delta
@@ -347,8 +351,8 @@ func _nearest_in_reach(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	var best: PlayerBody = null
 	var best_px: float = INF
 	for body: PlayerBody in world.players():
-		var move: MovementStep.Move = body.movement_state
-		if move == MovementStep.Move.CROUCH or move == MovementStep.Move.CRAWL:
+		# dicho-y-hecho: in the water a crouch is a dive, or a swim with crouch still held once the breath ran out.
+		if StaticHazard.keeps_low(body):
 			continue
 		var gap: float = body.global_position.distance_to(creature.position)
 		if _in_reach(creature, body) and gap < best_px and _may_take(creature, world, body):

@@ -28,6 +28,8 @@ const KEEPER_PATH: NodePath = ^"Travel/Libreta"
 const APUNTES_PATH: NodePath = ^"Travel/Apuntes"
 ## el-album-page: the album keeper beside it, by name for the same reason.
 const ALBUM_PATH: NodePath = ^"Travel/Album"
+## la-medalla-avisa: the keepsakes' keeper, by name for the same reason.
+const RECUERDOS_PATH: NodePath = ^"Travel/Recuerdos"
 ## la-ruta-marcada: the island keeper itself, by name for the same reason (its history and heading).
 const TRAVEL_PATH: NodePath = ^"Travel"
 ## la-ruta-marcada: the fork's names, one a line under the stop's label, indented.
@@ -99,10 +101,16 @@ var way_out: PackedStringArray = []
 ## `errand_lines`, by name), after the ways off; read and emptied like them.
 var asked: PackedStringArray = []
 var _written_asked: PackedStringArray = []
+## la-medalla-avisa: what the viewer can win in this run (RecuerdosKeeper's `goal_lines`,
+## by name), after what was asked, ashore and at sea; read like them.
+var goals: PackedStringArray = []
+var _written_goals: PackedStringArray = []
 ## el-recetario: what the viewer can make where they stand, and at a bench, with what each asks for
 ## (Recetario, through the run HUD), after what was asked; read and emptied like them.
 var make_here: PackedStringArray = []
 var make_bench: PackedStringArray = []
+## lo-armado-cumple: what each line of `make_here` is for, faded under it (a bench reads its own out).
+var make_notes: PackedStringArray = []
 var _written_make: Array[PackedStringArray] = []
 # One column of name labels per fork marked (deal order, top to bottom), and each column's stop.
 var _fork_rows: Array[Array] = []
@@ -168,7 +176,10 @@ func follow() -> void:
 		var people: Node = session.get_node_or_null(NPCS_PATH)
 		make_here = _recipes(false)
 		make_bench = _recipes(true)
+		make_notes = hud.call(&"recipe_notes") if hud != null and is_instance_valid(hud) and hud.has_method(&"recipe_notes") else PackedStringArray()
 		asked = people.call(&"errand_lines") if people != null else PackedStringArray()
+		var keepsakes: Node = session.get_node_or_null(RECUERDOS_PATH)
+		goals = keepsakes.call(&"goal_lines") if keepsakes != null else PackedStringArray()
 	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session), stop_path, next_heading)
 
 
@@ -184,7 +195,7 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	var album_version: Array = [album.album_seen.size(), album.album_killed.size()] if album != null else []
 	var book_seed: int = libreta.run_seed if libreta != null else 0
 	var book_seen: int = libreta.seen_to if libreta != null else 0
-	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading, way_out, asked, make_here, make_bench]
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading, way_out, asked, goals, make_here, make_bench]
 	if signature == _signature:
 		return
 	_signature = signature
@@ -199,10 +210,11 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	route_title.text = text.line(&"libreta_route", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
 	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
-	if pages != _pages or way_out != _written_ways or asked != _written_asked or [make_here, make_bench] != _written_make or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
+	if pages != _pages or way_out != _written_ways or asked != _written_asked or goals != _written_goals or [make_here, make_bench] != _written_make or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
 		_pages = pages
 		_written_ways = way_out
 		_written_asked = asked
+		_written_goals = goals
 		_written_make = [make_here, make_bench]
 		_notes_version = notes_version
 		_album_version = album_version
@@ -440,7 +452,8 @@ func _write_pages() -> void:
 		child.queue_free()
 	_write_section(&"way_out_title", way_out)
 	_write_section(&"errand_title", asked)
-	_write_section(&"make_here_title", make_here)
+	_write_section(&"goal_title", goals)
+	_write_section(&"make_here_title", make_here, make_notes)
 	_write_section(&"make_bench_title", make_bench)
 	for entry: Dictionary in _pages:
 		var box := VBoxContainer.new()
@@ -455,8 +468,9 @@ func _write_pages() -> void:
 	_write_album()
 
 
-# One headed block of `lines` at the page's foot so far; nothing without lines.
-func _write_section(title: StringName, lines: PackedStringArray) -> void:
+# One headed block of `lines` at the page's foot so far, each with its own of `notes` faded under it when
+# there is one; nothing without lines.
+func _write_section(title: StringName, lines: PackedStringArray, notes: PackedStringArray = []) -> void:
 	if lines.is_empty():
 		return
 	var block := VBoxContainer.new()
@@ -465,8 +479,12 @@ func _write_section(title: StringName, lines: PackedStringArray) -> void:
 	var head := _label(text.line(title, locale), true)
 	head.modulate.a = HEADER_ALPHA
 	block.add_child(head)
-	for line: String in lines:
-		block.add_child(_label(line, true))
+	for i: int in lines.size():
+		block.add_child(_label(lines[i], true))
+		if i < notes.size() and not notes[i].is_empty():
+			var note := _label(notes[i], true)
+			note.modulate.a = HEADER_ALPHA
+			block.add_child(note)
 	_lines.add_child(block)
 
 

@@ -65,6 +65,18 @@ func choose(index: int) -> bool:
 	return true
 
 
+## toca-la-fila: the locker's slot drawn at `at` in the HUD, or -1.
+func slot_at(at: Vector2) -> int:
+	for index: int in _slots.size():
+		if _slots[index].visible and Rect2(_slots[index].position, Vector2(SLOT_STEP_PX, SLOT_STEP_PX)).has_point(at):
+			return index
+	return -1
+
+
+func choice_at(row: int) -> int:
+	return row - FIRST_CHOICE_ROW if row >= FIRST_CHOICE_ROW and row < mini(FIRST_CHOICE_ROW + choice_count(), FOOT_ROW - 1) else -1
+
+
 func _move(direction: int) -> void:
 	if choice_count() > 0:
 		highlighted = posmod(highlighted + direction, choice_count())
@@ -127,7 +139,7 @@ func _refresh() -> void:
 		else:
 			_set_row(row, text.line(&"cajon_take", locale) % _stack_name(locker.contents, stack), false, highlighted == index + 1)
 	_set_row(mini(FIRST_CHOICE_ROW + 1 + locker.slot_count(), FOOT_ROW - 1), text.line(&"cajon_warning", locale), true)
-	_set_row(PANEL_LINES - 1, text.line(&"cajon_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
+	_set_row(PANEL_LINES - 1, text.line(&"cajon_foot", locale) % (_move_keys() + [_key(INTERACT_ACTION), _close_key()]))
 
 
 # "3 Coco": a stack's count and name.

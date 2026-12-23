@@ -4,7 +4,8 @@ extends RefCounted
 ## player-movement "The attack button"). Pure rules both the host and the tests ask, and the host's
 ## one swing: it picks the nearest creature that can be struck within the weapon's reach, takes its
 ## health, wears the weapon, costs energy and makes noise. Nothing here is sent: the session asks
-## for the swing by RPC and shows it to every peer.
+## for the swing by RPC and shows it to every peer. golpe-al-momento: a client asks the same rules whether
+## its own player can swing, to show it on the frame of the press; the host still does all of the harm.
 ##
 ## Borrowed (design.md): Don't Starve Together's attack period, reach and "the struck one turns on
 ## you and calls its kind"; Brogue CE's sneak hit (more damage on one that sleeps or has not seen
@@ -24,9 +25,12 @@ enum Outcome {
 
 ## Pixels between two places tried for a thrown weapon to land.
 const LANDING_STEP_PX: float = 8.0
+## golpe-al-momento: how much sooner than the last swing's end one from another house may come, because an
+## uneven line brings two presses closer together than they were made. The next one waits that much longer.
+const LINE_SLACK_S: float = 0.15
 
 var tuning: PeleaTuning = PeleaTuning.standard()
-## Host: body instance id -> the clock reading before which it cannot swing again.
+## Body instance id -> the clock reading before which it cannot swing again.
 var _ready_at: Dictionary[int, float] = {}
 ## Host: the creature the last swing struck (null on a miss) and the damage it took.
 var last_target: Creature = null
@@ -117,7 +121,8 @@ static func thrown_factor(body: Node) -> float:
 
 
 ## oficio-cierto: the background's NOISE_RADIUS factor of `body` (1 with none): how far the noise of
-## their swings and blows carries (the Ex-militar's, half as far).
+## their swings and blows carries (the Ex-militar's, half as far); cada-oficio-cumple: and how much their
+## steps stir an animal (Stir) and how far a lock they force is heard (DominoKeeper).
 static func noise_factor(body: Node) -> float:
 	return _background_factor(body, ModifierData.Stat.NOISE_RADIUS)
 
@@ -155,15 +160,21 @@ func wait_left(body: Node, now_s: float) -> float:
 	return maxf(float(_ready_at.get(body.get_instance_id(), -INF)) - now_s, 0.0)
 
 
+## Starts the wait `weapon` asks for before `body`'s next swing, for a swing at clock reading `now_s`.
+func begin(body: Node, weapon: ItemData, now_s: float) -> void:
+	_ready_at[body.get_instance_id()] = now_s + wait_left(body, now_s) + period_for(weapon)
+
+
 ## Host: `body` swings at clock reading `now_s` among `candidates`. Returns what happened; the
-## struck creature (if any) is in `last_target` and the damage in `last_damage`.
-func swing(body: PlayerBody, candidates: Array[Node], now_s: float) -> Outcome:
+## struck creature (if any) is in `last_target` and the damage in `last_damage`. It may come `slack_s`
+## too soon.
+func swing(body: PlayerBody, candidates: Array[Node], now_s: float, slack_s: float = 0.0) -> Outcome:
 	last_target = null
 	last_damage = 0.0
-	if body == null or body.meters.dead or wait_left(body, now_s) > 0.0:
+	if body == null or body.meters.dead or wait_left(body, now_s) > slack_s:
 		return Outcome.REFUSED
 	var weapon := weapon_of(body)
-	_ready_at[body.get_instance_id()] = now_s + period_for(weapon)
+	begin(body, weapon, now_s)
 	body.meters.add(DataEnums.Meter.ENERGY, -tuning.energy_per_swing)
 	var events := WorldEvents.of(body)
 	var target := target_for(body, weapon, candidates)
@@ -173,11 +184,12 @@ func swing(body: PlayerBody, candidates: Array[Node], now_s: float) -> Outcome:
 		return Outcome.MISSED
 	last_target = target
 	last_damage = damage_for(body, weapon, target)
-	if weapon != null:
-		_wear(body)
 	if events != null:
 		events.make_noise(target.global_position, tuning.hit_noise_tiles * noise_factor(body), &"fight")
 	var killed: bool = target.struck(last_damage, body)
+	# lo-armado-cumple: after the blow, so what it struck still sees the blade that a last use breaks.
+	if weapon != null:
+		_wear(body, weapon)
 	if not killed:
 		wound(weapon, target)
 	return Outcome.KILLED if killed else Outcome.HIT
@@ -198,14 +210,14 @@ func wound(weapon: ItemData, creature: Creature) -> void:
 			creature.cut(effect.duration_s, per_s)
 
 
-# The weapon in hand loses the tuning's uses for a landed hit.
-func _wear(body: PlayerBody) -> void:
+# `weapon`, still in hand, loses the tuning's uses for a landed hit.
+func _wear(body: PlayerBody, weapon: ItemData) -> void:
 	var slot: int = ToolVerbs.held_slot(body)
 	if slot == ToolVerbs.NO_SLOT:
 		return
 	var item_id: StringName = body.inventory.slots[slot].item_id
 	var item := body.inventory.item_for(item_id)
-	if item == null or item.durability <= 0:
+	if item == null or item.id != weapon.id or item.durability <= 0:
 		return
 	for i: int in tuning.wear_per_hit:
 		if body.inventory.slots[slot].item_id != item_id:

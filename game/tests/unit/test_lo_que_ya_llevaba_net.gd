@@ -66,6 +66,4 @@ func test_a_night_slept_and_a_diary_read_survive_a_drop() -> void:
 	body.meters.set_value(MORALE, 40.0)
 	assert_eq(Lectura.of(host.session).read(body, diary).size(), 1, "the diary's page opens")
 	assert_almost_eq(body.meters.value(MORALE), 40.0, 0.1, "and pays no Ánimo again")
-	body.meters.energy = 20.0
-	rest._dawn()
-	assert_almost_eq(body.meters.energy, 20.0 + body.meters.tuning.sleep_energy, 1.0, "the dawn pays the night he slept")
+	assert_eq(rest.slept_s(shells.peer_id(papo)), rest.tuning.full_night_s, "the night he slept is still his")

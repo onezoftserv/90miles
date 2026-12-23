@@ -94,8 +94,8 @@ effects = Array[ExtResource("1_vul6m")]([SubResource("Resource_crack_water"), Su
 [resource]
 script = ExtResource("3_0vw7p")
 sprite = ExtResource("icon_coco")
-description_es = "Con cuchillo se abre en un momento: agua y un poco de comida. Sin cuchillo hay que rajarlo contra una piedra, que demora y se te bota media agua."
-description_en = "A blade opens it in a moment: water and a little food. With no blade you crack it on a rock, which takes a while and spills half the water."
+description_es = "Con cuchillo se abre en un momento: agua y un poco de comida. Sin cuchillo hay que rajarlo contra una piedra, que demora, se te bota parte del agua y la masa se pierde."
+description_en = "A blade opens it in a moment: water and a little food. With no blade you crack it on a rock, which takes a while, spills some of the water and loses the meat."
 category = 0
 tags = Array[int]([1, 0])
 stack_size = 5

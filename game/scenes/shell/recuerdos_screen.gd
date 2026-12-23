@@ -12,8 +12,15 @@ extends Control
 ## las-estampas-guardadas: the focused ending's picture stands over its line (EndingStamp), a read one as
 ## its place and an unread one as an empty page; the log moves under the names, and what belongs to the
 ## keepsakes (the level, the record) shows on their side alone.
+## las-paginas-claras: what was won since the last look has a badge (NewBadge) and the focus on opening; each
+## side counts as looked at once it has shown. A keepsake that can come has a check box, one still closed is
+## a pale row with dark letters. A boost says what is missing to pay it, or what giving it back returns.
+## lo-visto: "Lo visto" turns it to a third side, the cays and the ways off seen and still to see (LoVistoPage).
 
 signal back_requested
+
+## The three sides of the page. "Finales" and "Lo visto" lead to theirs, and on it to "Recuerdos".
+enum PageSide { KEEPSAKES, ENDINGS, SEEN }
 
 ## la-bulla: the page turning as it opens or a boost is given back, and the chime of a choice.
 const PAGE_SOUND: StringName = &"page_turn"
@@ -29,19 +36,23 @@ const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
 const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
 const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
+## cada-oficio-cumple: a guest's own level eases nothing in somebody else's run.
+const LEVEL_OF_HOST: String = "En la partida de otro cuenta el nivel del anfitrión."
 const ONE_LEVEL: String = "un nivel"
 const LEVELS: String = "%s niveles"
 const COUNT_WORDS: PackedStringArray = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
-const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Milla más lejana: %d de %d"
+## cada-oficio-cumple: the runs that landed, with this player alive or not (the log says which).
+const RECORD_LINE: String = "Travesías: %d · Llegaron: %d · Milla más lejana: %d de %d"
 ## la-bitacora: the creature album's count, after the record.
 const ALBUM_PART: String = " · Álbum: %d de %d"
 const RECORD_NONE: String = "Todavía no has salido al mar."
 ## la-herencia: what the next run starts knowing.
 const CARRIED_LINE: String = "Lo aprendido: %s"
 const TAUGHT_LINE: String = "Recetas aprendidas: %d"
-const CHOSEN_MARK: String = "%s  ✓"
-## A closed keepsake shows its name dimmed: "(cerrado)" made the list too wide for the page.
-const LOCKED_ALPHA: float = 0.5
+## A closed keepsake, an ending not read and a boost out of reach are pale rows: "(cerrado)" made the list
+## too wide for the page.
+const LOCKED_LOOK: StringName = &"LockedButton"
+const CHECK_THEME: StringName = &"CheckBox"
 const HINT_LINE: String = "Cómo se abre: %s"
 const NOTE: String = "Escoge hasta %d para la próxima travesía. Ocupan un hueco en el bulto."
 const FULL_NOTE: String = "Ya llevas %d. Quita uno para escoger otro."
@@ -49,6 +60,7 @@ const NONE_OPEN_NOTE: String = "Todavía no tienes recuerdos. Se abren jugando."
 const BACK_TEXT: String = "Volver"
 ## los-puntos: the points heading, a boost's row and its give-back button.
 const POINTS_LINE: String = "Puntos: %d"
+const POINTS_DONE: String = "Puntos: %d. Ya lo compraste todo."
 const BOOST_TEXT: String = "%s %d/%d"
 const REFUND_TEXT: String = "−"
 ## la-bitacora: the last runs, newest first.
@@ -57,9 +69,13 @@ const LOG_LANDED: String = "%d · Llegaste en %d días"
 const LOG_LOST: String = "%d · Isla %d, día %d · %s"
 const LOG_SHOWN: int = 4
 const COST_LINE: String = "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
+const COST_SHORT: String = "Cuesta %d puntos. Te faltan %d."
+const COST_SHORT_ONE: String = "Cuesta %d puntos. Te falta uno."
+const COST_OWNED: String = "Ya es tuyo. Con − te devuelven %d puntos."
 
 ## lo-ganado: the endings' side of the page.
 const ENDINGS_HEADING: String = "Finales"
+const SEEN_HEADING: String = "Lo visto"
 const ENDINGS_NOTE: String = "Has leído %d de %d. Los que faltan dicen cómo se llega."
 const ENDINGS_ALL_NOTE: String = "Ya los leíste todos."
 const UNREAD_NAME: String = "¿?"
@@ -74,12 +90,18 @@ const LOG_ENDING: String = "%d · %s, día %d"
 var perfil: Perfil = null
 ## The keepsake ids on show, top to bottom.
 var ids: Array[StringName] = []
-## lo-ganado: whether the page shows the endings, and their buttons' ids, top to bottom.
-var showing_endings: bool = false
+## lo-ganado: the side on show; whether it is the endings, and their buttons' ids, top to bottom.
+var side: PageSide = PageSide.KEEPSAKES
+var showing_endings: bool:
+	get:
+		return side == PageSide.ENDINGS
 var ending_ids: Array[StringName] = []
 ## las-estampas-guardadas: the look the player stands in on the endings' pictures ("" for the slot's own);
 ## whoever opens the page sets it before `show_profile`.
 var pinta: String = ""
+
+# las-paginas-claras: what had not been looked at when each side showed, marked for as long as the page is open.
+var _news: Array[StringName] = []
 
 @onready var heading: Label = %Heading
 @onready var level: Label = %Level
@@ -91,19 +113,23 @@ var pinta: String = ""
 @onready var points: Label = %Points
 @onready var log_label: Label = %Log
 @onready var turn_button: Button = %Turn
+@onready var seen_button: Button = %Seen
+@onready var seen_page: LoVistoPage = %SeenPage
 @onready var stamp: EndingStamp = %Stamp
 @onready var endings_log: Label = %EndingsLog
 @onready var _endings_side: VBoxContainer = %EndingsSide
 @onready var _endings: VBoxContainer = %Endings
 @onready var _list: VBoxContainer = %List
 @onready var _boosts: VBoxContainer = %Boosts
+@onready var _about: VBoxContainer = %About
 
 
 func _ready() -> void:
 	heading.text = HEADING
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(back_requested.emit)
-	turn_button.pressed.connect(func() -> void: turn_page(not showing_endings))
+	turn_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.ENDINGS else PageSide.ENDINGS))
+	seen_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.SEEN else PageSide.SEEN))
 
 
 ## Shows `shown` (this install's profile): the level, the record and the keepsakes. The first
@@ -138,6 +164,7 @@ func show_profile(shown: Perfil) -> void:
 		ids.append(keepsake.id)
 		var button := Button.new()
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		button.clip_text = true
 		button.pressed.connect(toggle.bind(keepsake.id))
 		button.focus_entered.connect(describe.bind(keepsake.id))
@@ -159,20 +186,51 @@ func show_profile(shown: Perfil) -> void:
 		buy.mouse_entered.connect(buy.grab_focus)
 		var back := Button.new()
 		back.text = REFUND_TEXT
-		back.pressed.connect(refund_boost.bind(boost))
+		back.pressed.connect(_give_back.bind(boost, buy))
 		back.focus_entered.connect(describe_boost.bind(boost))
 		row.add_child(buy)
 		row.add_child(back)
 		_boosts.add_child(row)
 	_list_endings()
+	seen_page.show_profile(shown)
+	_news.clear()
 	turn_page(false)
+	_look()
 	_refresh()
-	var shown_buttons := buttons()
-	if shown_buttons.is_empty():
+	var first: Button = _first_of(buttons(), ids, perfil.keepsakes)
+	if first == null:
 		back_button.grab_focus()
 	else:
-		shown_buttons[0].grab_focus()
-		describe(ids[0])
+		first.grab_focus()
+		describe(ids[buttons().find(first)])
+
+
+# las-paginas-claras: the side on show has been looked at: what it had to show of new keeps its mark here.
+func _look() -> void:
+	if perfil == null:
+		return
+	if side != PageSide.SEEN:
+		_news.append_array(perfil.look_at(ending_ids if showing_endings else ids))
+	_mark_news(buttons(), ids)
+	_mark_news(ending_buttons(), ending_ids)
+	NewBadge.show_on(turn_button, not showing_endings and ending_ids.any(func(id: StringName) -> bool: return perfil.unseen.has(String(id))))
+
+
+func _mark_news(shown: Array[Button], shown_ids: Array[StringName]) -> void:
+	for i: int in mini(shown.size(), shown_ids.size()):
+		NewBadge.show_on(shown[i], _news.has(shown_ids[i]))
+
+
+# las-paginas-claras: where the focus lands: on what is new, else on the first one that is open, else on the
+# first. Null for an empty list.
+func _first_of(shown: Array[Button], shown_ids: Array[StringName], open: PackedStringArray) -> Button:
+	for i: int in shown.size():
+		if _news.has(shown_ids[i]):
+			return shown[i]
+	for i: int in shown.size():
+		if open.has(String(shown_ids[i])):
+			return shown[i]
+	return shown[0] if not shown.is_empty() else null
 
 
 # lo-ganado: one button per ending, in the endings' order.
@@ -187,7 +245,7 @@ func _list_endings() -> void:
 		button.clip_text = true
 		var read: bool = perfil != null and perfil.endings.has(String(id))
 		button.text = Finales.title(id) if read else UNREAD_NAME
-		button.modulate.a = 1.0 if read else LOCKED_ALPHA
+		button.theme_type_variation = &"" if read else LOCKED_LOOK
 		button.focus_entered.connect(describe_ending.bind(id))
 		button.mouse_entered.connect(button.grab_focus)
 		_endings.add_child(button)
@@ -212,33 +270,46 @@ func describe_ending(id: StringName) -> void:
 
 ## lo-ganado: turns to the endings, or back to the keepsakes and boosts.
 func turn_page(to_endings: bool) -> void:
-	var turned: bool = showing_endings != to_endings
-	showing_endings = to_endings
-	heading.text = ENDINGS_HEADING if to_endings else HEADING
-	turn_button.text = HEADING if to_endings else ENDINGS_HEADING
-	_list.visible = not to_endings
-	_boosts.visible = not to_endings
-	_endings_side.visible = to_endings
-	stamp.visible = to_endings
-	level.visible = not to_endings
-	record.visible = not to_endings
-	log_label.visible = not to_endings
+	show_side(PageSide.ENDINGS if to_endings else PageSide.KEEPSAKES)
+
+
+## lo-visto: turns the page to `to`.
+func show_side(to: PageSide) -> void:
+	var turned: bool = side != to
+	side = to
+	heading.text = [HEADING, ENDINGS_HEADING, SEEN_HEADING][to]
+	turn_button.text = HEADING if to == PageSide.ENDINGS else ENDINGS_HEADING
+	seen_button.text = HEADING if to == PageSide.SEEN else SEEN_HEADING
+	for part: Control in [_list, _boosts, level, record, log_label] as Array[Control]:
+		part.visible = to == PageSide.KEEPSAKES
+	_endings_side.visible = to == PageSide.ENDINGS
+	stamp.visible = to == PageSide.ENDINGS
+	_about.visible = to != PageSide.SEEN
+	seen_page.visible = to == PageSide.SEEN
 	if not turned:
 		return
 	AudioManager.play_sfx(PAGE_SOUND)
+	_look()
 	_refresh()
-	var first: Array[Button] = ending_buttons() if to_endings else buttons()
-	if not first.is_empty():
-		first[0].grab_focus()
+	if to == PageSide.SEEN:
+		seen_page.take_focus()
+		return
+	var open: PackedStringArray = PackedStringArray()
+	if perfil != null:
+		open = perfil.endings if showing_endings else perfil.keepsakes
+	var first: Button = _first_of(ending_buttons(), ending_ids, open) if showing_endings else _first_of(buttons(), ids, open)
+	if first != null:
+		first.grab_focus()
 
 
 ## sin-regalo: what Experiencia `level` eases, in the tuning's numbers, and how a run moves it:
 ## "Sed y hambre −9%, coco y madera +75% por isla, ..." at level 3. The shares are the islands'
-## own, so the late islands stay thinner than the early ones.
+## own, so the late islands stay thinner than the early ones. cada-oficio-cumple: and whose level counts in
+## somebody else's run.
 static func easing_text(level: int) -> String:
 	var tuning := Experiencia.tuning()
 	var at: int = Experiencia.clamp_level(level, tuning)
-	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
+	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)] + " " + Habla.t(LEVEL_OF_HOST)
 	if at <= 0:
 		return Habla.t(EASING_NONE) + " " + steps
 	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
@@ -284,18 +355,6 @@ func buttons() -> Array[Button]:
 	return found
 
 
-## The text of the button for `id`: its name, marked when chosen (a closed one is dimmed instead).
-func button_text(id: StringName) -> String:
-	var keepsake := Recuerdos.data(id)
-	if keepsake == null:
-		return ""
-	if perfil == null or not perfil.has_keepsake(id):
-		return Habla.field(keepsake, "name")
-	if perfil.chosen().has(id):
-		return CHOSEN_MARK % Habla.field(keepsake, "name")
-	return Habla.field(keepsake, "name")
-
-
 ## Shows what `id` does, and how it opens.
 func describe(id: StringName) -> void:
 	var keepsake := Recuerdos.data(id)
@@ -317,6 +376,8 @@ func toggle(id: StringName) -> bool:
 	_refresh()
 	if now != was:
 		AudioManager.play_sfx(PICK_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	if not was and not now and perfil.has_keepsake(id):
 		note.text = Habla.t(FULL_NOTE) % Recuerdos.MAX_CHOSEN
 	return now
@@ -366,48 +427,76 @@ func boost_text(boost: StringName) -> String:
 	return BOOST_TEXT % [t.name_of(boost), Puntos.rank(perfil, boost), t.max_rank.get(boost, 0)]
 
 
-## los-puntos: shows what one rank of `boost` does and what it costs.
+## los-puntos: shows what one rank of `boost` does and what it costs. las-paginas-claras: what is missing to
+## pay it, or, with every rank bought, what giving one back returns.
 func describe_boost(boost: StringName) -> void:
 	var t := Puntos.tuning()
 	effect.text = t.effect_of(boost)
-	hint.text = Habla.t(COST_LINE) % t.cost.get(boost, 0)
+	var cost: int = t.cost.get(boost, 0)
+	var missing: int = cost - (perfil.puntos if perfil != null else 0)
+	if Puntos.rank(perfil, boost) >= t.max_rank.get(boost, 0):
+		hint.text = Habla.t(COST_OWNED) % cost
+	elif missing > 1:
+		hint.text = Habla.t(COST_SHORT) % [cost, missing]
+	elif missing == 1:
+		hint.text = Habla.t(COST_SHORT_ONE) % cost
+	else:
+		hint.text = Habla.t(COST_LINE) % cost
 
 
 ## los-puntos: buys one rank of `boost` (saved at once). Returns whether it was bought.
 func buy_boost(boost: StringName) -> bool:
-	describe_boost(boost)
 	var bought: bool = Puntos.buy(perfil, boost)
+	describe_boost(boost)
 	_refresh()
 	if bought:
 		AudioManager.play_sfx(PICK_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	return bought
 
 
 ## los-puntos: gives one rank of `boost` back for its points. Returns whether one was given back.
 func refund_boost(boost: StringName) -> bool:
-	describe_boost(boost)
 	var given: bool = Puntos.refund(perfil, boost)
+	describe_boost(boost)
 	_refresh()
 	if given:
 		AudioManager.play_sfx(PAGE_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	return given
+
+
+# las-paginas-claras: "−" with nothing left to give back goes out, and the focus stays on its row.
+func _give_back(boost: StringName, buy: Button) -> void:
+	refund_boost(boost)
+	if Puntos.rank(perfil, boost) <= 0:
+		buy.grab_focus()
 
 
 func _refresh() -> void:
 	if perfil != null:
-		points.text = Habla.t(POINTS_LINE) % perfil.puntos
+		points.text = Habla.t(POINTS_LINE if Puntos.left_to_buy(perfil) else POINTS_DONE) % perfil.puntos
 		var boost_list: Array[StringName] = Puntos.tuning().boosts
 		var shown_boosts := boost_buttons()
 		for i: int in mini(shown_boosts.size(), boost_list.size()):
 			shown_boosts[i].text = boost_text(boost_list[i])
 			# lo-ganado: a rank the bank can't pay for yet reads dimmed; one owned never does.
-			var reach: bool = Puntos.rank(perfil, boost_list[i]) > 0 or Puntos.can_buy(perfil, boost_list[i])
-			shown_boosts[i].modulate.a = 1.0 if reach else LOCKED_ALPHA
+			var owned: bool = Puntos.rank(perfil, boost_list[i]) > 0
+			shown_boosts[i].theme_type_variation = &"" if owned or Puntos.can_buy(perfil, boost_list[i]) else LOCKED_LOOK
+			var give_back := shown_boosts[i].get_parent().get_child(1) as Button
+			give_back.disabled = not owned
+			give_back.focus_mode = Control.FOCUS_ALL if owned else Control.FOCUS_NONE
 	var shown_buttons := buttons()
 	for i: int in mini(shown_buttons.size(), ids.size()):
-		shown_buttons[i].text = button_text(ids[i])
+		shown_buttons[i].text = Habla.field(Recuerdos.data(ids[i]), "name")
 		var open: bool = perfil != null and perfil.has_keepsake(ids[i])
-		shown_buttons[i].modulate.a = 1.0 if open else LOCKED_ALPHA
+		shown_buttons[i].theme_type_variation = &"" if open else LOCKED_LOOK
+		shown_buttons[i].icon = get_theme_icon(&"checked" if perfil.chosen().has(ids[i]) else &"unchecked", CHECK_THEME) if open else null
+	if side == PageSide.SEEN:
+		note.text = seen_page.note()
+		return
 	if showing_endings:
 		var read: int = Finales.seen(perfil)
 		note.text = Habla.t(ENDINGS_NOTE) % [read, ending_ids.size()] if read < ending_ids.size() else ENDINGS_ALL_NOTE

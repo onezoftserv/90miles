@@ -22,30 +22,20 @@ env:
   GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
 
 jobs:
-  # A pull request that changes documents alone (docs/, openspec/, tasks/, the Markdown at the top) skips the
-  # unit tests and the co-op run: nothing they load has changed. It still gets the job below it. A
-  # push to main always runs everything, so main's newest code is tested even when the commit after
-  # it only touched documents and replaced its waiting run.
-  changes:
-    name: What changed
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      full: ${{ steps.changed.outputs.full }}
-    steps:
-      # The pull request's merge commit and its first parent, the base branch.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 2
+  # Every job starts at once and none waits for another. The free plan runs 20 jobs at once for all runs
+  # together, and a job that `needs` another joins the end of that queue only when the other is done: on
+  # 2026-12-22, with the queue full, a small job before the unit tests and one after them made a run
+  # wait three times, 23 of its 35 minutes. So there is no job that sums the others up: a pull request
+  # is good when every job is green, and tools/ci/merge_check.py says so only then.
+  #
+  # A pull request that changes documents alone (docs/, openspec/, tasks/, the Markdown at the top)
+  # skips the unit tests and the co-op run: nothing they load has changed. Those jobs look for
+  # themselves (tools/ci/changed.py) and end in a few seconds, green, with the steps after that
+  # skipped, but only when the answer is a clear "false": with no answer everything runs. A push to
+  # main always runs everything, so main's newest code is tested even when the commit after it only
+  # touched documents and replaced its waiting run.
 
-      - name: Are they all documents?
-        id: changed
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
-        run: python3 -I tools/ci/changed.py --base "$BASE" >> "$GITHUB_OUTPUT"
-
-  # The import, the smoke run, the tool tests and the headless launches. The unit tests run in the
-  # `gut` job's shards beside it, and "Godot headless checks" below passes only when both do.
+  # The import, the smoke run, the tool tests and the headless launches, for every change.
   godot:
     name: Import, smoke and tool tests
     runs-on: ubuntu-24.04
@@ -173,8 +163,6 @@ jobs:
   # once with the others, so use every core before adding a number to `shard` for another runner.
   gut:
     name: Unit tests (GUT ${{ matrix.shard }} of ${{ strategy.job-total }})
-    needs: changes
-    if: ${{ needs.changes.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     strategy:
@@ -182,15 +170,26 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      # The pull request's merge commit and its first parent, the base branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Is there more than documents?
+        id: changed
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 -I tools/ci/changed.py --base "$BASE" >> "$GITHUB_OUTPUT"
 
       - name: Cache Godot
+        if: ${{ steps.changed.outputs.full != 'false' }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/godot
           key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
 
       - name: Install Godot
+        if: ${{ steps.changed.outputs.full != 'false' }}
         run: |
           set -euo pipefail
           bin="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
@@ -206,37 +205,14 @@ jobs:
 
       # Twice, as on a fresh checkout (CLAUDE.md); the import's own errors fail the job above.
       - name: Import project
+        if: ${{ steps.changed.outputs.full != 'false' }}
         run: |
           timeout 300 "$GODOT" --headless --path game --import > import-warmup.log 2>&1 || true
           timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
 
       - name: Unit tests (GUT, one process a core)
+        if: ${{ steps.changed.outputs.full != 'false' }}
         run: python3 -I tools/ci/gut_run.py --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --timeout 2400
-
-  # The verdict under the check's old name: it passes only when the import, smoke and tool tests and
-  # every GUT shard passed, so a green "Godot headless checks" still means every headless check. The
-  # shards may be missing only when `changes` ran and said that the change is documents alone.
-  headless:
-    name: Godot headless checks
-    needs: [changes, godot, gut]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - name: Every headless check passed
-        env:
-          CHANGES: ${{ needs.changes.result }}
-          FULL: ${{ needs.changes.outputs.full }}
-          CHECKS: ${{ needs.godot.result }}
-          GUT: ${{ needs.gut.result }}
-        run: |
-          echo "what changed: $CHANGES (full run: $FULL); import, smoke and tool tests: $CHECKS; unit tests, every shard: $GUT"
-          [ "$CHANGES" = success ] && [ "$CHECKS" = success ] || exit 1
-          if [ "$FULL" = false ]; then
-            [ "$GUT" = skipped ]
-          else
-            [ "$GUT" = success ]
-          fi
 
   # coop-full-run, coop-party-run: a whole four-player run, a host and three clients as headless
   # processes over UDP on localhost (one joins late, one is killed and started again), comparing
@@ -244,20 +220,29 @@ jobs:
   # shards, so it adds no time to them.
   coop:
     name: Co-op full run (host + three clients)
-    needs: changes
-    if: ${{ needs.changes.outputs.full == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      # The pull request's merge commit and its first parent, the base branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: Is there more than documents?
+        id: changed
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 -I tools/ci/changed.py --base "$BASE" >> "$GITHUB_OUTPUT"
 
       - name: Cache Godot
+        if: ${{ steps.changed.outputs.full != 'false' }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/godot
           key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
 
       - name: Install Godot
+        if: ${{ steps.changed.outputs.full != 'false' }}
         run: |
           set -euo pipefail
           bin="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
@@ -272,15 +257,17 @@ jobs:
           echo "GODOT=$HOME/godot/$bin" >> "$GITHUB_ENV"
 
       - name: Import project
+        if: ${{ steps.changed.outputs.full != 'false' }}
         run: |
           timeout 300 "$GODOT" --headless --path game --import > import-warmup.log 2>&1 || true
           timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
 
       - name: Four players play a whole run
+        if: ${{ steps.changed.outputs.full != 'false' }}
         run: COOP_PARTY=4 COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2300 tools/net/coop_full_run.sh --seed=1 --speed=2 --deadline=2200 --langs=es,en,es,en
 
       - name: Show the logs
-        if: failure()
+        if: ${{ failure() && steps.changed.outputs.full != 'false' }}
         run: |
           for log in "$RUNNER_TEMP"/coop/*.log; do
             echo "--- $(basename "$log") ---"; grep -E "^COOPRUN|ERROR" "$log" || true

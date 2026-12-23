@@ -114,6 +114,8 @@ enum TimeCost {
 @export var amount: float = 0.0
 ## de-que-fue: what a death from a METER_ADD that takes health was: a DeathCause id (`rotten`,
 ## `poison`) or a creature id. The content check holds every effect that takes health to one.
+## lo-que-dice-la-tarjeta: `poison` on a change over time or a DRAIN_MULTIPLIER makes it part of a
+## poison, so its time shows as "Envenenao" and a cure of POISON ends it.
 @export var cause: StringName = &""
 ## Factor for DRAIN_MULTIPLIER, a meter status drain (STUNG thirst x1.5) or MULTIPLY_MODIFIER.
 @export var multiplier: float = 1.0

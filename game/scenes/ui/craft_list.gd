@@ -40,6 +40,7 @@ const LINE_HEIGHT: float = 10.0
 const NAMES_PX: float = 122.0
 const LARGE_NAMES_PX: float = 152.0
 const COLUMN_GAP_PX: float = 9.0
+const FINGER_ROW_PX: float = 24.0
 ## The bar under the highlighted row reaches this far past its words.
 const BAR_PX: float = HudHoldPanel.BAR_PX
 ## A slot with the picture of what a line names, the space to its words, and between two of them.
@@ -53,8 +54,6 @@ const FOOT_LINES: int = 1
 ## Lines a column holds inside the panel's padding, over the keys' line, and with large letters.
 const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y) / LINE_HEIGHT) - FOOT_LINES
 const LARGE_PANEL_LINES: int = 12
-## The foot draws a gamepad's "Cruz ↑" as its arrow alone, like an arrow key; any other key goes by its name.
-const ARROWS: PackedStringArray = ["↑", "↓"]
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.5)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
 const FOOT: Color = Color(1.0, 1.0, 1.0, 0.7)
@@ -166,6 +165,33 @@ static func panel_lines() -> int:
 ## con-su-dibujo: how wide the names' column is, and where the highlighted recipe's starts and how wide it is.
 static func names_px() -> float:
 	return LARGE_NAMES_PX if Letra.is_large() else NAMES_PX
+
+
+## toca-la-fila: how tall a name's row is: on a phone, as tall as a finger needs.
+static func names_row_px() -> float:
+	return FINGER_ROW_PX if TouchNames.on else Letra.list_row_px()
+
+
+## How many names show under `heads` lines of the raft's state.
+func rows_on_show(heads: int) -> int:
+	return mini(_recipes.size(), floori((panel_lines() - heads) * Letra.list_row_px() / names_row_px()))
+
+
+## The recipe whose name is at `at` in the HUD, or -1.
+func row_at(at: Vector2) -> int:
+	for slot: int in _rows.size():
+		var row: Label = _rows[slot]
+		if row.visible and at.x < sheet_left() and at.y >= row.position.y and at.y < row.position.y + row.size.y:
+			return _first_row + slot
+	return -1
+
+
+## Pulls the names `by` rows up; the highlight stays among those on show.
+func scroll(by: int) -> void:
+	var shown: int = rows_on_show(head_texts().size())
+	_first_row = clampi(_first_row + by, 0, _recipes.size() - shown)
+	highlight(clampi(highlighted, _first_row, _first_row + shown - 1))
+	_show()
 
 
 static func sheet_left() -> float:
@@ -498,14 +524,16 @@ func _show() -> void:
 	panel.size = rect.size
 	_show_foot(rect, line_px)
 	var head_lines: int = _show_head(locale)
-	var shown: int = mini(_recipes.size(), panel_lines() - head_lines)
+	var row_px: float = names_row_px()
+	var shown: int = rows_on_show(head_lines)
 	_first_row = clampi(_first_row, highlighted - shown + 1, highlighted)
 	_first_row = clampi(_first_row, 0, _recipes.size() - shown)
 	_rows = _pool(_rows, shown, true)
 	var row_width: float = names_px()
 	var past: int = _recipes.size() - _first_row - shown
-	_above = _show_more(_above, MORE_ABOVE, _first_row, head_lines, rect, line_px)
-	_below = _show_more(_below, MORE_BELOW, past, head_lines + shown - 1, rect, line_px)
+	var top: float = rect.position.y + PADDING.y + head_lines * line_px
+	_above = _show_more(_above, MORE_ABOVE, _first_row, top, rect)
+	_below = _show_more(_below, MORE_BELOW, past, top + (shown - 1) * row_px, rect)
 	_bar.visible = false
 	for slot: int in shown:
 		var index: int = _first_row + slot
@@ -518,18 +546,19 @@ func _show() -> void:
 			mark_px = Letra.width_px((_above if slot == 0 and _first_row > 0 else _below).text) + MORE_GAP_PX
 		row.text = Letra.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), row_width - mark_px)
 		_fit(row, row_width)
-		row.position = rect.position + PADDING + Vector2(row_nudge_px(index), (slot + head_lines) * line_px)
+		row.size.y = row_px
+		row.position = Vector2(rect.position.x + PADDING.x + row_nudge_px(index), top + slot * row_px)
 		row.modulate = DIM if _is_dimmed(recipe) else FULL
 		if index == highlighted:
 			row.add_theme_color_override(&"font_color", HIGHLIGHT)
 			_bar.visible = true
 			_bar.position = Vector2(rect.position.x + PADDING.x - BAR_PX, row.position.y)
-			_bar.size = Vector2(row_width + 2.0 * BAR_PX, line_px)
+			_bar.size = Vector2(row_width + 2.0 * BAR_PX, row_px)
 		else:
 			row.remove_theme_color_override(&"font_color")
 	# la-ficha-del-banco: what the highlighted recipe is and is for.
 	note.show_words(_recipes[highlighted].get_description(locale) if not _recipes.is_empty() else "", rect)
-	_show_sheet(rect.position.y + PADDING.y + head_lines * line_px, rect.end.y - PADDING.y - FOOT_LINES * line_px)
+	_show_sheet(top, rect.end.y - PADDING.y - FOOT_LINES * line_px)
 
 
 # con-su-dibujo: the highlighted recipe's column between `top` and `foot`: its picture and name, then what it
@@ -632,7 +661,7 @@ static func picture_of(recipe: RecipeData) -> Texture2D:
 ## The panel's last line: the keys that move the highlight and choose, for the device in use.
 func foot_text() -> String:
 	var locale := _locale()
-	return text.line(&"craft_foot", locale) % [_arrow(UP_ACTION, locale), _arrow(DOWN_ACTION, locale), InputLabels.label_for(INTERACT_ACTION, device, text, locale)]
+	return text.line(&"craft_foot", locale) % [InputLabels.arrow_label(UP_ACTION, device, text, locale), InputLabels.arrow_label(DOWN_ACTION, device, text, locale), InputLabels.label_for(INTERACT_ACTION, device, text, locale)]
 
 
 ## la-lista-entera: "↑ 2" and "↓ 6" as the list shows them now, "" for an end that is on show.
@@ -640,8 +669,8 @@ func more_texts() -> PackedStringArray:
 	return PackedStringArray([_above.text if _above != null and _above.visible else "", _below.text if _below != null and _below.visible else ""])
 
 
-# The mark at the right end of the row on line `line`: how many recipes lie past it. None for 0.
-func _show_more(label: Label, format: String, count: int, line: int, rect: Rect2, line_px: float) -> Label:
+# The mark at the right end of the row at `top`: how many recipes lie past it. None for 0.
+func _show_more(label: Label, format: String, count: int, top: float, rect: Rect2) -> Label:
 	if label == null:
 		label = Label.new()
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -652,13 +681,9 @@ func _show_more(label: Label, format: String, count: int, line: int, rect: Rect2
 	label.visible = count > 0
 	label.text = format % count
 	_fit(label, names_px())
-	label.position = rect.position + PADDING + Vector2(0.0, line * line_px)
+	label.size.y = names_row_px()
+	label.position = Vector2(rect.position.x + PADDING.x, top)
 	return label
-
-
-func _arrow(action: StringName, locale: String) -> String:
-	var named: String = InputLabels.label_for(action, device, text, locale)
-	return named.right(1) if ARROWS.has(named.right(1)) else named
 
 
 func _show_foot(rect: Rect2, line_px: float) -> void:
@@ -710,7 +735,8 @@ func _is_dimmed(recipe: RecipeData) -> bool:
 	return not recipe.build_site and not body.crafter.can_craft(recipe)
 
 
-# Each line of `recipe` as [text, dimmed, picture]: inputs and tags as carried/needed, tools, the speed-up.
+# Each line of `recipe` as [text, dimmed, picture]: inputs and tags as carried/needed, tools, the speed-up,
+# what comes out of it and how long it takes.
 func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	var locale := _locale()
 	var inventory := body.inventory
@@ -734,6 +760,11 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 		var made: String = HudText.item_name(recipe.output_item_id, locale)
 		if made != recipe.get_display_name(locale):
 			lines.append([text.line(&"makes", locale) % [recipe.output_count, made], false, null])
+	# la-primera-pagina: how long it takes these hands, a fire they build too; not what goes up in stages, which
+	# stops and goes on, and shows at its site how far it is.
+	var takes_s: float = body.crafter.seconds_now(recipe)
+	if not recipe.is_staged() and takes_s >= InteractPrompt.SAYS_TIME_S:
+		lines.append([text.line(&"takes_seconds", locale) % ceili(takes_s - 0.01), false, null])
 	return lines
 
 

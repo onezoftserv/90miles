@@ -37,6 +37,10 @@ enum DumpTrigger {
 @export_multiline var description_es: String = ""
 ## English risk and needs blurb.
 @export_multiline var description_en: String = ""
+## lo-visto: where to look for it, on the "Lo visto" page of a player who has never left this way; empty for
+## a route some cay's table lists, whose name the page makes the line from.
+@export_multiline var untried_hint_es: String = ""
+@export_multiline var untried_hint_en: String = ""
 
 @export_group("Requirements")
 ## Party-level conditions (AND; OR via ANY_OF).
@@ -139,6 +143,10 @@ enum DumpTrigger {
 ## the raft left standing on the island is beached on the next as one that crossed. Off on every route
 ## that has no boat to pull with (swimmers, a board, La Vieja) and on the raft itself.
 @export var tows_raft: bool = false
+## la-ultima-parada: what a party that landed in such a carrier on the journey's last island reads there,
+## when this route is not `offered_on_last_island`: it came this far and no further. Empty: nothing.
+@export var last_stop_es: String = ""
+@export var last_stop_en: String = ""
 ## Landing spread in tiles, minimum and maximum (crossing "Arrival scatter"). The default (0, 5)
 ## lands riders on the landing cells; a wider one, such as the board's (10, 20), puts each rider
 ## on a beach cell within that range of every rider already placed.

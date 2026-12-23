@@ -105,7 +105,7 @@ func test_one_rider_stands_watch_and_sees_the_fin_two_seconds_sooner() -> void:
 	CrossingRig.run(crossing, 0.2)
 	assert_true(crossing.fins.has(0), "the fin shows 7 s before the strike, 2 s sooner")
 	assert_true(crossing.warned_early(0))
-	assert_eq((crossing.get_node("Hud") as CrossingHud).current_line(), "¡Aleta por la derecha! ¡Espántala!", "on the warning line")
+	assert_eq((crossing.get_node("Hud") as CrossingHud).current_line(), "¡Aleta por la derecha! ¡Ve pa'llá y mantén pa' espantarla!", "on the warning line")
 
 
 func test_without_a_lookout_the_fin_shows_at_five_seconds() -> void:

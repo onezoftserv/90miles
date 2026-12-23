@@ -27,7 +27,7 @@ func _record(intents: Array[PendingIntent]) -> void:
 		seqs.append(pending.seq)
 	messages.append(seqs)
 	var newest: PendingIntent = intents.back()
-	sent.append({"seq": newest.seq, "intent": newest.intent.copy(), "delta": newest.delta})
+	sent.append({"seq": newest.seq, "intent": newest.intent.copy(), "delta": newest.delta, "presses": newest.presses})
 
 
 func _spawn(owner_peer: int, role: PlayerNet.Role, at: Vector2 = Vector2.ZERO) -> PlayerBody:
@@ -124,14 +124,14 @@ func test_host_steps_at_most_8_intents_per_frame() -> void:
 	assert_eq(body.net.net_ack_seq, 10)
 
 
-func test_host_holds_up_to_90_queued_intents() -> void:
-	assert_eq(PlayerNet.MAX_QUEUED, 90)
+func test_host_holds_all_the_intents_a_client_keeps() -> void:
+	assert_eq(PlayerNet.MAX_QUEUED, PredictionBuffer.MAX_PENDING)
 	var body := _spawn(7, Role.HOST)
-	for seq: int in range(1, 76):
+	for seq: int in range(1, 151):
 		body.net.enqueue(seq, MoveIntent.create(EAST), DT)
-	_frames(body, 10)
-	assert_eq(body.net.net_ack_seq, 75)
-	assert_almost_eq(body.position.x / TILE, 75.0 * 4.0 * DT, 0.00001, "a 1.25 s backlog is stepped whole")
+	_frames(body, 19)
+	assert_eq(body.net.net_ack_seq, 150)
+	assert_almost_eq(body.position.x / TILE, 150.0 * 4.0 * DT, 0.0001, "a 2.5 s backlog is stepped whole, in a third of a second")
 
 
 func test_host_refuses_stale_or_repeated_seq() -> void:
@@ -217,15 +217,195 @@ func test_own_player_responds_at_once() -> void:
 	assert_eq((sent[0].intent as MoveIntent).direction, EAST)
 
 
-func test_a_predicted_body_sends_its_newest_unacknowledged_intents() -> void:
+func test_a_predicted_body_sends_every_unacknowledged_intent_while_it_walks_the_same_way() -> void:
 	var body := _spawn(7, Role.PREDICTED)
 	body.intent = MoveIntent.create(EAST)
-	_frames(body, 10)
-	assert_eq(messages.size(), 10)
+	_frames(body, 40)
+	assert_eq(messages.size(), 40)
 	assert_eq(messages[0], [1] as Array[int])
 	assert_eq(messages[2], [1, 2, 3] as Array[int])
-	assert_eq(messages[7], [1, 2, 3, 4, 5, 6, 7, 8] as Array[int])
-	assert_eq(messages[9], [3, 4, 5, 6, 7, 8, 9, 10] as Array[int], "at most %d a message" % PlayerNet.MAX_INTENTS_PER_SEND)
+	assert_eq(messages[39].size(), 40, "one run of 40")
+
+
+# donde-ibas: a stick that turns makes an intent of its own each frame.
+func _turning(body: PlayerBody, count: int) -> void:
+	for i: int in count:
+		body.intent = MoveIntent.create(Vector2.from_angle(float(body.net.buffer.last_seq) * 0.01))
+		_frames(body, 1)
+
+
+func test_a_stick_that_turns_sends_its_newest_runs() -> void:
+	var body := _spawn(7, Role.PREDICTED)
+	# A line of half a second there and back: the host acknowledges one more step each frame, 28 late.
+	_turning(body, 28)
+	for i: int in 30:
+		_host_state(body, Vector2.ZERO, i + 1)
+		_turning(body, 1)
+	_host_state(body, Vector2.ZERO, 31)
+	messages.clear()
+	for i: int in 10:
+		_host_state(body, Vector2.ZERO, 32 + i)
+		_turning(body, 1)
+	assert_eq(messages.size(), 10, "one a frame")
+	assert_eq(messages[9].size(), PlayerNet.RUNS_A_MESSAGE)
+	assert_eq(messages[9].back(), 68)
+
+
+func test_once_the_host_is_quiet_messages_are_whole_and_never_a_part() -> void:
+	var body := _spawn(7, Role.PREDICTED)
+	_turning(body, 60)
+	var whole: Array = messages.slice(PlayerNet.RUNS_A_MESSAGE)
+	assert_eq(whole.size(), 15, "one in three of the frames past the usual message's room")
+	for message: Array in whole:
+		assert_eq(message[0], 1, "from the first the host has not got: a part would leave a hole")
+	# The host is heard again, and has not got them yet.
+	_host_state(body, Vector2.ZERO, 0)
+	_turning(body, 3)
+	assert_eq(messages.back()[0], 1, "still whole")
+	assert_between(messages.back().size(), 61, 63)
+	# Now it has all that was walked in the quiet.
+	_host_state(body, Vector2.ZERO, 60)
+	var sent_before: int = messages.size()
+	_turning(body, 5)
+	assert_eq(messages.size(), sent_before + 5, "one a frame again")
+	assert_eq(messages.back()[0], 61)
+
+
+func test_steps_that_do_not_get_there_are_told_whole_though_the_host_is_heard() -> void:
+	var body := _spawn(7, Role.PREDICTED)
+	for i: int in 60:
+		if i % 3 == 0:
+			_host_state(body, Vector2.ZERO, 0)
+		_turning(body, 1)
+	assert_eq(messages.back()[0], 1, "from the first the host has not got, whatever comes the other way")
+	assert_gt(messages.back().size(), 57)
+
+
+# The host's word comes all the time; nothing of this player's gets there after step `ack`.
+func _heard_only(body: PlayerBody, frames: int, ack: int = 0) -> void:
+	for i: int in frames:
+		if i % 3 == 0:
+			_host_state(body, Vector2.ZERO, ack)
+		_frames(body, 1)
+
+
+func test_a_press_made_while_standing_still_goes_with_the_next_step() -> void:
+	var body := _spawn(7, Role.PREDICTED)
+	body.intent = MoveIntent.create(EAST)
+	_heard_only(body, PredictionBuffer.MAX_PENDING)
+	assert_true(body.net.is_cut_off())
+	body.intent = MoveIntent.create(EAST, false, false, true)
+	_frames(body, 3)
+	body.intent = MoveIntent.create(EAST)
+	_frames(body, 3)
+	_host_state(body, body.position, PredictionBuffer.MAX_PENDING)
+	assert_false(body.net.is_cut_off())
+	_frames(body, 1)
+	assert_eq(sent.back().presses, 1)
+	assert_false(sent.back().intent.interact_held)
+
+
+func test_nothing_from_before_a_landing_is_walked_on_the_island() -> void:
+	var client := _spawn(7, Role.PREDICTED)
+	client.intent = MoveIntent.create(EAST)
+	_frames(client, 100)
+	var on_the_way: Array[PendingIntent] = client.net.buffer.pending()
+	var host := _spawn(7, Role.HOST)
+	assert_true(host.net.enqueue(20, MoveIntent.create(EAST), 1.0 / 60.0))
+	host.net.landed(Vector2(400.0, 80.0))
+	host.position = Vector2(400.0, 80.0)
+	for pending: PendingIntent in on_the_way:
+		assert_false(host.net.enqueue(pending.seq, pending.intent, pending.delta, pending.presses + 1), "a step for the raft's deck")
+	_frames(host, 5)
+	assert_eq(host.position, Vector2(400.0, 80.0))
+	client.net.landed(Vector2(400.0, 80.0))
+	client.position = Vector2(400.0, 80.0)
+	assert_eq(client.net.buffer.size(), 0)
+	_frames(client, 1)
+	var first: PendingIntent = client.net.buffer.pending()[0]
+	assert_true(host.net.enqueue(first.seq, first.intent, first.delta, 1), "the first of the island's own")
+	_frames(host, 1)
+	assert_eq(host.position, client.position)
+	assert_false(host.intent.interact_held, "nor is a press for the raft made here")
+
+
+func test_no_step_from_before_a_landing_is_taken_however_many_there_are() -> void:
+	var client := _spawn(7, Role.PREDICTED)
+	client.intent = MoveIntent.create(EAST)
+	_frames(client, 1)
+	var host := _spawn(7, Role.HOST)
+	host.net.enqueue(1, client.intent, 1.0 / 60.0)
+	host.net.landed(Vector2.ZERO)
+	_heard_only(client, PredictionBuffer.MAX_PENDING, 1)
+	assert_true(client.net.buffer.is_full(), "all that a client can have untold")
+	assert_false(host.net.enqueue(client.net.buffer.last_seq, client.intent, 1.0 / 60.0))
+	client.net.landed(Vector2.ZERO)
+	_heard_only(client, 1, 1)
+	assert_true(host.net.enqueue(client.net.buffer.last_seq, client.intent, 1.0 / 60.0), "the first of the new ground")
+
+
+# Whatever goes wrong, nobody stands still for good while the host is heard.
+func test_a_client_whose_steps_are_never_taken_starts_afresh() -> void:
+	var client := _spawn(7, Role.PREDICTED)
+	client.intent = MoveIntent.create(EAST)
+	_frames(client, 1)
+	var host := _spawn(7, Role.HOST)
+	host.net.enqueue(1, client.intent, 1.0 / 60.0)
+	host.net.landed(Vector2.ZERO)
+	_heard_only(client, PredictionBuffer.MAX_PENDING, 1)
+	var frames: int = int(PlayerNet.GIVE_UP_S * 60.0)
+	_heard_only(client, frames - 60, 1)
+	assert_true(client.net.is_cut_off(), "not at once: the landing may still be on its way")
+	_heard_only(client, 120, 1)
+	assert_true(host.net.enqueue(client.net.buffer.last_seq, client.intent, 1.0 / 60.0))
+
+
+# The host is heard and hears nothing: it says so (net_silent). However long that lasts the player stands where
+# they were, and the host takes every step when the way is back.
+func test_a_player_whose_way_to_the_host_is_dead_for_long_is_not_thrown_back() -> void:
+	var body := _spawn(7, Role.PREDICTED)
+	body.intent = MoveIntent.create(EAST)
+	_heard_only(body, PredictionBuffer.MAX_PENDING)
+	var stood: Vector2 = body.position
+	body.net.net_silent = true
+	_heard_only(body, int(PlayerNet.GIVE_UP_S * 120.0))
+	assert_true(body.net.is_cut_off(), "and is told so all the while")
+	assert_eq(body.position, stood)
+	assert_eq(body.net.buffer.pending()[0].seq, 1, "the first step is still there to be told")
+	body.net.net_silent = false
+	_host_state(body, stood, PredictionBuffer.MAX_PENDING)
+	assert_false(body.net.is_cut_off())
+	assert_eq(body.position, stood)
+
+
+# One offline player: the host's own steps are its own from the first frame ashore.
+func test_the_hosts_own_player_walks_on_from_where_they_were_set_down() -> void:
+	var body := _spawn(1, Role.HOST)
+	body.net.landed(Vector2(40.0, 40.0))
+	assert_eq(body.net.last_queued_seq(), 0)
+	assert_true(body.net.enqueue(1, MoveIntent.create(EAST), 1.0 / 60.0))
+
+
+func test_a_player_whose_steps_never_arrive_stands_still_before_one_is_lost() -> void:
+	var body := _spawn(7, Role.PREDICTED)
+	for i: int in PredictionBuffer.MAX_PENDING + 30:
+		# The host's word comes all the time; nothing of this player's gets there.
+		if i % 3 == 0:
+			_host_state(body, Vector2.ZERO, 0)
+		body.intent = MoveIntent.create(Vector2.from_angle(float(i) * 0.01))
+		_frames(body, 1)
+	var stood: Vector2 = body.position
+	assert_eq(body.net.buffer.size(), PredictionBuffer.MAX_PENDING)
+	assert_eq(body.net.buffer.pending()[0].seq, 1, "the first is still there to be told")
+	var sent_before: int = messages.size()
+	_turning(body, PlayerNet.WHOLE_EVERY)
+	assert_eq(body.position, stood)
+	assert_eq(messages.size(), sent_before + 1, "it goes on telling")
+	assert_eq(messages.back().size(), PredictionBuffer.MAX_PENDING)
+	_host_state(body, stood, PredictionBuffer.MAX_PENDING)
+	assert_eq(body.position, stood, "not thrown")
+	_turning(body, 1)
+	assert_ne(body.position, stood, "and it walks again")
 
 
 func test_an_acknowledgement_shrinks_the_next_message() -> void:

@@ -17,6 +17,8 @@ var site: SetPieceSite = null
 ## The choices on show, in the piece's order.
 var shown: Array[ChoiceData] = []
 var highlighted: int = 0
+# The first row of each choice.
+var _entry_rows: Array[int] = []
 
 
 func _init() -> void:
@@ -66,6 +68,10 @@ func choose(index: int) -> bool:
 	return true
 
 
+func choice_at(row: int) -> int:
+	return SetPieceRows.entry_at(row, _entry_rows) if row < FOOT_ROW and not _rows[row].text.is_empty() else -1
+
+
 func _move(direction: int) -> void:
 	if choice_count() > 0:
 		highlighted = posmod(highlighted + direction, choice_count())
@@ -83,10 +89,9 @@ func _may_stay_open() -> bool:
 func _refresh() -> void:
 	if site == null or not is_instance_valid(site) or site.piece == null:
 		return
-	var entry_rows: Array[int] = []
-	var rows: PackedStringArray = SetPieceRows.rows_for(site.piece, shown, locale, entry_rows)
+	var rows: PackedStringArray = SetPieceRows.rows_for(site.piece, shown, locale, _entry_rows)
 	for index: int in rows.size():
-		var entry: int = SetPieceRows.entry_at(index, entry_rows)
+		var entry: int = SetPieceRows.entry_at(index, _entry_rows)
 		_set_row(index, rows[index], entry >= 0 and is_dimmed(entry), entry >= 0 and entry == highlighted)
 	_clear_rows(rows.size())
-	_set_row(PANEL_LINES - 1, text.line(FOOT_KEY, locale) % [_key(INTERACT_ACTION), _close_key()])
+	_set_row(PANEL_LINES - 1, text.line(FOOT_KEY, locale) % (_move_keys() + [_key(INTERACT_ACTION), _close_key()]))

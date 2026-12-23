@@ -130,6 +130,30 @@ func _send_away(keep: Creature = null) -> void:
 		at += 1
 
 
+# --- the boat while its squad is ashore -------------------------------------------------------------
+
+# la-lancha-espera: a swimmer the boat sees meanwhile turns its light, and no more: it stays docked, its
+# squad's time goes on, and the squad leaves when it is up.
+func test_a_swimmer_seen_while_the_squad_is_ashore_never_makes_the_boat_forget_it() -> void:
+	var swimmer := _land_squad()
+	swimmer.global_position = boat.position + Vector2(3.0 * TILE, 0.0)
+	swimmer.stealth_state = MovementStep.Stealth.VISIBLE
+	swimmer.movement_state = MovementStep.Move.SWIM
+	watch_signals(boat)
+	_run(5.0)
+	assert_signal_emitted(boat, "patrol_alerted", "the boat sees them")
+	assert_eq(boat.state_name(), &"DOCKED", "and waits for its squad")
+	assert_eq(brain.locked, swimmer, "its light on them")
+	swimmer.global_position = Vector2(2.5, 2.5) * TILE
+	swimmer.stealth_state = MovementStep.Stealth.SUBMERGED
+	var seconds: float = 5.0
+	while brain.squad_ashore() and seconds < patrol.vigil_search_s(0) + 60.0:
+		_tick()
+		seconds += STEP_S
+	assert_false(brain.squad_ashore(), "the squad goes when its time is up")
+	assert_true(brain.soldiers.is_empty(), "no soldier left behind")
+
+
 # --- the landing ----------------------------------------------------------------------------------
 
 func test_a_land_alert_docks_the_boat_and_the_dinghy_rows_in_at_2_tiles_per_second() -> void:
@@ -313,6 +337,7 @@ func test_the_squad_leaves_with_its_captive_and_the_boat_resumes_its_lap() -> vo
 	assert_signal_emitted(brain, "rowed_out")
 	var rowed: Array = get_signal_parameters(brain, "rowed_out", 0)
 	assert_eq(rowed[0], [captive] as Array[PlayerBody], "with its captive")
+	assert_eq(boat.alert_cause, PatrolData.TAKEN, "atencion-atencion: and it does not call that nobody was found")
 	for soldier: Creature in spawned:
 		assert_true(not is_instance_valid(soldier) or soldier.is_queued_for_deletion(), "the soldiers went aboard")
 
@@ -551,6 +576,31 @@ func test_a_squall_recalls_the_squad_and_then_the_boat_leaves_sight() -> void:
 	assert_signal_emitted(brain, "rowed_out", "they rowed out with their captive")
 	assert_eq(boat.state_name(), &"AWAY", "then the boat leaves sight")
 	assert_eq(boat.squad_state, PatrolRoute.Squad.NONE)
+
+
+# atencion-atencion: with nobody caught, a squad that goes back aboard, and a search that ends, are called off
+# as they always were; with a swimmer aboard, the search ends on what they took.
+func test_what_a_boat_calls_as_it_goes_on_tells_whether_it_caught_somebody() -> void:
+	_land_squad()
+	brain.plan.elapsed_s = patrol.search_duration_s
+	var seconds: float = 0.0
+	while boat.state_name() == &"DOCKED" and seconds < 60.0:
+		_tick()
+		seconds += STEP_S
+	assert_eq(boat.state_name(), &"LAP")
+	assert_ne(boat.alert_cause, PatrolData.TAKEN, "nobody was caught")
+	for caught: bool in [false, true]:
+		var swimmer := _player(Vector2(2, 2))
+		swimmer.stealth_state = MovementStep.Stealth.SUBMERGED
+		if caught:
+			CaptureRules.capture(swimmer, boat, patrol, true)
+			brain.aboard.append(swimmer)
+		boat.alert_cause = PatrolData.ALERT_CAUSES.find(&"water")
+		brain.call(&"_search_from", swimmer.global_position)
+		var serial: int = boat.alert_serial
+		_run(patrol.alert_s + 1.0)
+		assert_eq(boat.alert_serial, serial + 1, "it calls once as it goes on")
+		assert_eq(boat.alert_cause == PatrolData.TAKEN, caught)
 
 
 # A swimmer hauled aboard rides with the boat; when it leaves sight it hands them to the keeper.

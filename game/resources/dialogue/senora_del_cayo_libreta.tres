@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_met_1"), SubResource("Line_senora_del_cayo_met_2")])
 
+[sub_resource type="Resource" id="Line_senora_del_cayo_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_libreta_known_1"
+speaker_id = &"player"
+text_es = "La señora del cayo me cobró el final del cuento que le debía. Con intereses."
+text_en = "The lady of the cay collected the ending I owed her. With interest."
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_libreta_known_2"
+speaker_id = &"player"
+text_es = "La señora dijo mi nombre antes que yo abriera la boca. Después me corrigió el cuento de la otra vez."
+text_en = "The lady said my name before I opened my mouth. Then she corrected the story I told her last time."
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_libreta_known_3"
+speaker_id = &"player"
+text_es = "Le llevé a la señora un cuento nuevo. Dice que ya se lo habían hecho, con menos mentiras."
+text_en = "I brought the lady a new story. She says she'd already heard it, with fewer lies in it."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_libreta_known_1"), SubResource("Line_senora_del_cayo_libreta_known_2"), SubResource("Line_senora_del_cayo_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"senora_del_cayo"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"senora_del_cayo_libreta"

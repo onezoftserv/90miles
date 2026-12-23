@@ -214,18 +214,220 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_down_any")])
 script = ExtResource("3_dl")
 id = &"ending_todos_hint"
 speaker_id = &"narrator"
-text_es = "Llega con to' los que conociste en el camino, sin perder a nadie."
-text_en = "Land with everyone you met on the way, without losing anybody."
+text_es = "Llega con to' los que se montaron contigo, sin perder a nadie."
+text_en = "Land with everyone who came along with you, without losing anybody."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")
 state = &"hint"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
 
+[sub_resource type="Resource" id="Line_count_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_count_2"
+speaker_id = &"narrator"
+text_es = "Sin que nadie lo pida, hacen una cola en la arena. Preguntan quién es el último, y resulta que 'tán to's."
+text_en = "Without anybody asking, you form a line on the sand. Somebody asks who's last, and it turns out everybody's here."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_count_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_count_3"
+speaker_id = &"narrator"
+text_es = "Se abrazan en molote, y en molote se caen. Así es más fácil contarlos: no falta ni uno."
+text_en = "You hug in one big pile, and the pile falls over. It makes you easier to count: not one is missing."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_words_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_words_2"
+speaker_id = &"player"
+text_es = "Vinimos to's. Ahora, a ver quién cocina."
+text_en = "We all came. Now, who's cooking?"
+emotion = 7
+
+[sub_resource type="Resource" id="Line_words_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_words_3"
+speaker_id = &"player"
+text_es = "Llegamos to's. Eso no lo ha logrado una guagua en la vida."
+text_en = "We all made it. No guagua has ever pulled that off."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_down_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_2"
+speaker_id = &"narrator"
+text_es = "La balsa toca fondo y to' el mundo quiere bajarse de último, por si falta alguien. Tienen que votar."
+text_en = "The raft touches bottom and everybody wants to get off last, in case somebody's missing. You have to vote on it."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_3"
+speaker_id = &"narrator"
+text_es = "La balsa se queda en lo bajito, coja y con orgullo. Cada cual se lleva un pedacito: el que no guarda na' no es de la familia."
+text_en = "The raft stays in the shallows, lopsided and proud. Everybody takes a little piece: if you don't save anything, you're not family."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_boat_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_boat_2"
+speaker_id = &"narrator"
+text_es = "El bote llega a la arena y empieza la discusión de quién carga los bultos. Se bajan discutiendo, que es como se baja una familia."
+text_en = "The boat reaches the sand and the argument starts over who carries the bags. You climb out arguing, which is how a family climbs out."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_boat_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_boat_3"
+speaker_id = &"narrator"
+text_es = "El bote toca arena y salen to's a la vez por el mismo lado. Casi se vira, a un metro de la Florida."
+text_en = "The boat touches sand and you all climb out at once on the same side. It nearly tips over, a yard from Florida."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_turtle_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_turtle_2"
+speaker_id = &"narrator"
+text_es = "La Vieja frena en lo bajito y espera a que se bajen uno por uno, como un guagüero con paciencia. Guagüero así no hay; tortuga, sí."
+text_en = "La Vieja stops in the shallows and lets you off one by one, like a patient guagua driver. There's no such driver. There is such a turtle."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_turtle_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_turtle_3"
+speaker_id = &"narrator"
+text_es = "Le dan las gracias a La Vieja uno por uno. Ella aguanta la ceremonia completa, que es más de lo que aguanta mucha gente."
+text_en = "You thank La Vieja one by one. She sits through the whole ceremony, which is more than most people would."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_swimmers_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_swimmers_2"
+speaker_id = &"narrator"
+text_es = "Salen del agua halándose unos a otros. El primero que sale vuelve a entrar pa' ayudar, y a ese también hay que sacarlo."
+text_en = "You come out of the water pulling each other along. The first one out goes back in to help, and has to be pulled out too."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_swimmers_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_swimmers_3"
+speaker_id = &"narrator"
+text_es = "El último tramo lo nadan cantando, sin aire y sin entonar. En la orilla un pelícano se muda de poste."
+text_en = "You swim the last stretch singing, out of breath and out of tune. On the shore, a pelican moves to another post."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_dolphin_pod_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_dolphin_pod_2"
+speaker_id = &"narrator"
+text_es = "Los delfines los sueltan en lo bajito y dan otra vuelta, por si alguien repite. Casi repiten."
+text_en = "The dolphins let you off in the shallows and swim another lap, in case anybody wants a second ride. You almost do."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_dolphin_pod_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_dolphin_pod_3"
+speaker_id = &"narrator"
+text_es = "Los delfines los dejan juntos en lo bajito, como quien entrega un paquete completo y espera la firma."
+text_en = "The dolphins leave you all together in the shallows, like somebody delivering a complete order and waiting for the signature."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_any_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_any_2"
+speaker_id = &"narrator"
+text_es = "Quieren pisar tierra to's a la vez, contando hasta tres. Alguien pisa en el dos, como siempre."
+text_en = "You want to step ashore all at once, on the count of three. Somebody goes on two, as always."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_down_any_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_down_any_3"
+speaker_id = &"narrator"
+text_es = "Llegan hablando to's a la vez. El que pase cerca va a pensar que es una fiesta, y va a tener razón."
+text_en = "You arrive all talking at once. Anybody passing by will think it's a party, and they'll be right."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_epilogue_galleguito_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_galleguito_2"
+speaker_id = &"narrator"
+text_es = "El galleguito da una vuelta por la playa y pregunta a gritos dónde se desayuna."
+text_en = "The gull takes a turn around the beach and asks, at the top of his lungs, where a bird can get breakfast."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_epilogue_galleguito_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_galleguito_3"
+speaker_id = &"narrator"
+text_es = "El galleguito conoce a otro galleguito. A los dos minutos ya 'tán discutiendo: llegó a su casa."
+text_en = "The gull meets another gull. Two minutes later they're arguing: he's home."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_epilogue_almendron_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_almendron_2"
+speaker_id = &"narrator"
+text_es = "El almendrón no llegó a la aduana, y mejor: había que explicarlo pieza por pieza."
+text_en = "The almendrón never made it to customs, and just as well: you'd have had to explain it part by part."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_almendron_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_almendron_3"
+speaker_id = &"narrator"
+text_es = "La llave del almendrón sigue en el bolsillo. De este lado no abre na', pero acompaña."
+text_en = "The almendrón's key is still in your pocket. It doesn't open anything on this side, but it's good company."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_pilote_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_pilote_2"
+speaker_id = &"narrator"
+text_es = "Pisamos arena: lo difícil ya pasó. Lo que queda es hacer cola, y pa' eso sobra entrenamiento."
+text_en = "We're on the sand: the hard part's over. All that's left is standing in line, and we've trained for that."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_epilogue_pilote_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_pilote_3"
+speaker_id = &"narrator"
+text_es = "Pisamos arena. Ahora vienen las planillas, y esas también marean."
+text_en = "We're on the sand. Now come the forms, and those can make you seasick too."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_epilogue_trato_2"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_trato_2"
+speaker_id = &"narrator"
+text_es = "Esa noche, en el informe de Rodríguez, cierta embarcación «no fue avistada». La letra es preciosa: tuvo buena maestra."
+text_en = "That night, in Rodríguez's report, a certain vessel \"was not sighted.\" The handwriting is beautiful: he had a good teacher."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_epilogue_trato_3"]
+script = ExtResource("3_dl")
+id = &"ending_todos_epilogue_trato_3"
+speaker_id = &"narrator"
+text_es = "Esa noche Rodríguez ensaya el nudo que la maestra Caridad nunca le pudo enseñar. A la tercera le sale, y mira pa'l faro, por si ella lo vio."
+text_en = "That night Rodríguez practices the knot Caridad never managed to teach him. On the third try he gets it, and looks to the lighthouse, in case she saw."
+emotion = 7
+
+[sub_resource type="Resource" id="State_telling_2"]
+script = ExtResource("2_ds")
+state = &"telling_2"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_count_2"), SubResource("Line_words_2"), SubResource("Line_down_2"), SubResource("Line_down_boat_2"), SubResource("Line_down_turtle_2"), SubResource("Line_down_swimmers_2"), SubResource("Line_down_dolphin_pod_2"), SubResource("Line_down_any_2"), SubResource("Line_epilogue_galleguito_2"), SubResource("Line_epilogue_almendron_2"), SubResource("Line_epilogue_pilote_2"), SubResource("Line_epilogue_trato_2")])
+
+[sub_resource type="Resource" id="State_telling_3"]
+script = ExtResource("2_ds")
+state = &"telling_3"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_count_3"), SubResource("Line_words_3"), SubResource("Line_down_3"), SubResource("Line_down_boat_3"), SubResource("Line_down_turtle_3"), SubResource("Line_down_swimmers_3"), SubResource("Line_down_dolphin_pod_3"), SubResource("Line_down_any_3"), SubResource("Line_epilogue_galleguito_3"), SubResource("Line_epilogue_almendron_3"), SubResource("Line_epilogue_pilote_3"), SubResource("Line_epilogue_trato_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Todos"
 kind = 2
 ending = 0
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_hint")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_hint"), SubResource("State_telling_2"), SubResource("State_telling_3")])
 id = &"ending_todos"

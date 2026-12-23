@@ -523,6 +523,8 @@ func test_the_album_says_its_line_once_and_with_its_note_in_use_a_crouching_dog_
 	var notes := ApuntesKeeper.of(shell.session)
 	album.set_process(false)
 	notes.set_process(false)
+	# una-a-la-vez: nothing is said under the fade, nor over another line.
+	ScreenFade.over(album).fade_in(0.0)
 	album.perfil.album_seen = PackedStringArray()
 	# The resort's other creatures (a gull colony may stand in sight of the dens on some layouts)
 	# count as seen already, so the look below is the dog's alone: the album says one kind a look.

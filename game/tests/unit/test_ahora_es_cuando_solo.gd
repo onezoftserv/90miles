@@ -1,7 +1,8 @@
 extends GutTest
 ## ahora-es-cuando (weather-daynight "What the weather is good for") with exactly 1 player, offline, on the
 ## coast cay: a squall that starts is said by what the island has (a fire that will not last, a patrol in
-## port, a raft to leave on), a breeze is said to whoever has a sail and to nobody else, and at sea the
+## port, a raft to leave on), a breeze is said to whoever has a sail where it opens a way out (the coast
+## cay offers no sailing route, so there nobody hurries; lo-que-dice-la-mar), and at sea the
 ## player says neither, because the crossing shouts its own weather.
 
 const LIST_SCENES: GDScript = preload("res://tests/unit/test_raft_list.gd")
@@ -78,7 +79,14 @@ func test_solo_a_breeze_is_said_only_to_a_sail() -> void:
 	assert_eq(_said_at(&"brisa"), "", "no sail")
 	var raft := session.get_node("Raft") as Raft
 	raft.fittings.append(&"raft_vela")
-	assert_eq(_said_at(&"brisa"), _weather(&"brisa").sail_line[0])
+	var routes := session.get_node(^"Routes") as IslandRoutes
+	for route: RouteData in routes.offered:
+		assert_ne(route.id, &"tarp_sail", "the coast cay offers no way out under sail")
+	assert_eq(_said_at(&"brisa"), "", "the breeze changes nothing for the sail here: no hurry")
+	routes.offered.append(GameState.content.get_entry(&"routes", &"tabla") as RouteData)
+	assert_eq(_said_at(&"brisa"), "", "a surfboard's route is not the raft's sail")
+	routes.offered.append(GameState.content.get_entry(&"routes", &"tarp_sail") as RouteData)
+	assert_eq(_said_at(&"brisa"), _weather(&"brisa").sail_line[0], "where the raft's sail has its route: now")
 	_add_patrol()
 	assert_eq(_said_at(&"brisa"), "", "by day the patrol sees every launch: no advice to leave")
 

@@ -86,9 +86,9 @@ func test_the_numbers_and_words_live_in_data() -> void:
 		for gift: StringName in encounter.gifts:
 			assert_not_null(GameState.content.get_entry(&"items", gift), String(gift))
 		for pair: PackedStringArray in [encounter.piece_name, encounter.taken_line, encounter.lost_line]:
-			assert_eq(pair.size(), 2, "Spanish then English")
+			assert_eq(pair.size() % 2, 0, "Spanish then English, in each of its ways")
 			for line: String in pair:
-				assert_lte(line.length(), 64, "the crossing's line fits: %s" % line)
+				assert_lte(HudStyle.wrap(line, CrossingHud.line_width()).size(), CrossingHud.LINE_ROWS, "the crossing's line fits: %s" % line)
 		assert_eq(encounter.chance_at(0, 1), 0.0, "never leaving the sandbar")
 		assert_almost_eq(encounter.chance_at(0, 2), encounter.chance, 0.0001, "from the coast cay on")
 		assert_almost_eq(encounter.chance_at(2, 4), encounter.chance + encounter.stage_chance * 2, 0.0001)
@@ -164,6 +164,35 @@ func test_solo_a_castaway_left_behind_saddens_the_rider() -> void:
 	assert_eq(crossing.encounter_of(CASTAWAY).state, CrossingEncounter.LOST, "drifted past")
 	assert_lt(body.meters.morale, morale - tuning.sorrow + 1.0, "the Ánimo falls")
 	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), tuning.lost_line[0])
+	crossing.queue_free()
+
+
+# por-que-se-puso-triste: a rock called at the same moment used to take the castaway's words for good.
+func test_solo_what_became_of_the_castaway_is_said_once_the_danger_has_passed() -> void:
+	var shell := _shell()
+	var crossing := _crossing_with(shell, CASTAWAY)
+	var hud := crossing.get_node(^"Hud") as CrossingHud
+	var lost: String = _tuning(CASTAWAY).lost_line[0]
+	CrossingRig.run(crossing, 39.0)
+	for second: int in 15:
+		if crossing.encounter_of(CASTAWAY).state == CrossingEncounter.LOST:
+			break
+		CrossingRig.run(crossing, 1.0)
+	assert_eq(crossing.encounter_of(CASTAWAY).state, CrossingEncounter.LOST)
+	hud._refresh()
+	hud._struck_line_until_s = crossing.elapsed_s + 6.0
+	for step: int in 11:
+		CrossingRig.run(crossing, 0.5)
+		hud._refresh()
+		assert_ne(hud.current_line("es"), lost, "the danger first")
+	var read_s: float = 0.0
+	for step: int in 40:
+		CrossingRig.run(crossing, 0.5)
+		hud._refresh()
+		if hud.current_line("es") == lost:
+			read_s += 0.5
+	assert_between(read_s, 2.5, 4.5, "then his line, for as long as it takes to read it")
+	assert_ne(hud.current_line("es"), lost, "and once only")
 	crossing.queue_free()
 
 

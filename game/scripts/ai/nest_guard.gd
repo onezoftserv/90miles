@@ -65,6 +65,10 @@ func names() -> Array[StringName]:
 	return [&"GUARD", &"RISE", &"SINK", &"HUNT", &"RETURN", &"DRIVEN_OFF"]
 
 
+func shown_state(state_id: int, windup: float) -> int:
+	return State.SINK if state_id == State.RISE and windup >= 1.0 else state_id
+
+
 func can_stand(_creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
 	return SWIMS.has(world.terrain.terrain_at(CreatureNav.cell_of(position)))
 
@@ -92,7 +96,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			creature.windup = clampf(_rise_s / windup_s, 0.0, 1.0)
 			if quarry != null and is_instance_valid(quarry) and quarry.global_position != creature.position:
 				creature.facing = (quarry.global_position - creature.position).normalized()
-			if _rise_s >= windup_s:
+			if _rise_s >= windup_s + world.line_wait_s(quarry):
 				_lunge(creature, world)
 		State.SINK:
 			_left_s -= delta

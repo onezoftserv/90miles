@@ -118,6 +118,14 @@ func test_well_fed_and_watered_a_body_mends_on_its_feet() -> void:
 	assert_almost_eq(body.meters.hunger, 100.0 - 30.0 * survival.hunger_per_s - 3.0 * survival.heal_hunger_per_point, 0.01, "for the food it costs")
 
 
+func test_a_full_stomach_does_not_hold_back_a_fall() -> void:
+	body.meters.health = 0.0
+	body.meters.heal_from_food(1.0)
+	assert_eq(body.meters.health, 0.0, "nothing mends at 0")
+	body.meters.tick(STEP_S, MeterContext.new())
+	assert_true(body.meters.last_stand or body.meters.dead, "they fall, fed or not")
+
+
 func test_hungry_or_thirsty_it_does_not_mend() -> void:
 	body.meters.health = 40.0
 	body.meters.hunger = survival.mend_hunger_at - 0.1

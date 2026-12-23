@@ -9,7 +9,7 @@ What a run number brings SHALL include whoever it deals for the raft ("Somebody 
 - **THEN** it starts with the third
 
 #### Scenario: Solo, dealt and never met
-- **GIVEN** a run whose number deals the clerk to island 4 and whose player reaches it in a skiff
+- **GIVEN** a run whose number deals the clerk to island 4 and whose player reaches it with the dolphins
 - **WHEN** the book is read
 - **THEN** the clerk is not marked
 
@@ -50,6 +50,11 @@ When a run is built by the player who hosts it or plays alone, and neither a kep
 - **GIVEN** one offline player with an empty profile, and a first number drawn that deals a neighbour, a second that deals the clerk and a third that deals neither
 - **WHEN** they start a run
 - **THEN** it starts with the third
+
+#### Scenario: Solo, the second trip
+- **GIVEN** one offline player on their second trip, and eight numbers of which only the third would open with other looks than the trip before
+- **WHEN** a run is started
+- **THEN** it starts with the third, and no neighbour comes in it
 
 #### Scenario: Solo, four quiet trips
 - **GIVEN** one offline player with an empty profile

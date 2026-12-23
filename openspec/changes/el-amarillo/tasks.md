@@ -18,7 +18,7 @@ Two pull requests (design D19): sections 1 to 4 with the small print, the paper 
 ## 3. What is read
 
 - [ ] 3.1 `RumboPost.prompt_target` with the print of the heading now. `RumboWords`: the page after the fork's; the turn with its print for 6 s and the pages not read yet after it (today a turn clears them); whoever leaves the island reads no more of them (today they are cleared after the look at who has left, so a rider keeps reading them at sea); the riders' "Rumbo: …" as the crossing opens; and `bind` starts the arrival's count if a fork is already ahead, because a joiner's island loads before their HUD. The two rows of a turn lose their period when a print follows. Lines in `hud_text.tres`.
-- [ ] 3.2 The paper on the post: one drawing over both frames, drawn by `RumboPost` when the fork has small print (`tools/art/structure_sheets.json` and its tests).
+- [ ] 3.2 The paper on the post, with the sheet, the two looks and the row for `tools/art/structure_sheets.json` of `docs/v2/art/el-amarillo.md` as they are, and the tests of that file: drawn by `RumboPost` over either of its frames when the fork has small print, with a clock of 0.7 s that asks for the redraw (`PropLook` draws only the first frame of a look).
 - [ ] 3.3 The libreta's six lines on landing, from `travel.landed_results`, by who rode; none from a result that ended in a capture.
 - [ ] 3.4 Import, smoke and GUT pass.
 
@@ -37,8 +37,8 @@ Two pull requests (design D19): sections 1 to 4 with the small print, the paper 
 
 ## 5. Where he stands
 
-- [ ] 5.1 `NpcSpawnRuleData.stand_by_post`: the cells left and right of the post first, then the nearest; never one with something to pick up or dig; placed after the island's other people. `resources/npcs/el_amarillo.tres` (islands 2 to 4, no limit a run, remembers, `habla_corneta` at 1.19), asked of the deck in the place of a `rolled` chance, not on the stop of `RaftDeck.dealt(run_seed)`, and only on the journey. In `LoQueTrae` he is one thing certain on island 2, and his only key.
-- [ ] 5.2 His look: the inspector's outfit in its own yellow, a head, the clipboard in his hand (a new held part), the lifted arm. The exact lists of `tools/art/test_companions.py`.
+- [ ] 5.1 `NpcSpawnRuleData.stand_by_post`: the cells left and right of the post first, before all a side whose next cell out is free and dry too; then the nearest, the one below the post last; never one with something to pick up or dig; placed after the island's other people. `resources/npcs/el_amarillo.tres` (islands 2 to 4, no limit a run, remembers, `habla_corneta` at 1.19), asked of the deck in the place of a `rolled` chance, not on the stop of `RaftDeck.dealt(run_seed)`, and only on the journey. In `LoQueTrae` he is one thing certain on island 2, and his only key.
+- [ ] 5.2 His look, with the parts, the look file, the gesture, the lantern and the tool rows of `docs/v2/art/el-amarillo.md` as they are, and the exact lists of `tools/art/test_companions.py` and `test_look_parts.gd`. What the code has to give: `NpcLookData.gestures`, if no change before this one has added it, with a test that `stand()` really changes the animation; an animated sprite in `NpcBody` with an offset and a flip of its own, the gesture's clock and the way he looks; a height of its own for his prompt (28 px); and the lantern's node, with its two looks, its light and `glints()` in the group `night_glints`, never a `LightSpot`.
 - [ ] 5.3 Import, smoke and GUT pass.
 
 ## 6. What he says
@@ -50,9 +50,9 @@ Two pull requests (design D19): sections 1 to 4 with the small print, the paper 
 
 ## 7. Tests and documents of the second
 
-- [ ] 7.1 `test_el_amarillo_solo.gd`, exactly 1 player, offline: the first talk, a second one after turning, islands 3 and 4 with each way of having come, back on island 2 after a capture, with a companion lost, with the needle and with the needle held, the last page, Ramón; the island with the clerk; the press of the post, the raft and him on the arrivals of 24 numbers.
+- [ ] 7.1 `test_el_amarillo_solo.gd`, exactly 1 player, offline: where he stands with the sea, a rock or a hedge at one side of the post and at both; a patrol and a raid that do the same with his lantern and without it; the first talk, a second one after turning, islands 3 and 4 with each way of having come, back on island 2 after a capture, with a companion lost, with the needle and with the needle held, the last page, Ramón; the island with the clerk; the press of the post, the raft and him on the arrivals of 24 numbers.
 - [ ] 7.2 Over the net: two pasts and two languages; a joiner; both talk at once; a rejoin that is not greeted twice.
 - [ ] 7.3 The readers of texts, voices, people, looks and snapshots with the new ones.
-- [ ] 7.4 Captures: him beside the arrow on every island of stops 2 to 4, by day, by night and in fog.
+- [ ] 7.4 Captures: him beside the arrow on every island of stops 2 to 4, by day, in fog and by night from the raft, beside the boards of `docs/v2/art/el-amarillo.md`.
 - [ ] 7.5 `docs/CHARACTERS.md`, `docs/ISLANDS.md`, `docs/CONTENT_MANIFEST.md`, `docs/LORE.md` (the row of where the lore shows up), `docs/v2/new-content.md` (built), `tasks/el-amarillo-2.md`.
 - [ ] 7.6 Import twice, smoke, GUT, the Python tool suites, `openspec validate`.

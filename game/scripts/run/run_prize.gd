@@ -4,7 +4,7 @@ extends RefCounted
 ## its name and what it is good for. Made at the run's end, on each peer from its own profile. Works the
 ## same with exactly one player offline.
 
-enum Kind { ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_AS }
+enum Kind { ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_AS, WAYS }
 
 const ENDING: String = "Final nuevo: %s."
 const ENDINGS_READ: String = "Llevas %d de %d. La estampa quedó en Recuerdos."
@@ -20,11 +20,18 @@ const PLANTS_KEPT: String = "La próxima vez no hay quien te haga el cuento."
 const RECIPE: String = "Aprendiste a hacer: %s."
 const RECIPE_KEPT: String = "Eso no se olvida ni con ron."
 const SIGHTS: String = "Primera vez en: %s."
-const SIGHTS_KEPT: String = "Y todavía queda mar por ver."
+const SIGHTS_KEPT: String = "Van %d de %d. Y todavía queda mar por ver."
+const SIGHTS_ALL: String = "Ya no te queda cayo por pisar."
+## lo-visto: the first time off a cay some other way than the raft.
+const WAYS: String = "Otra manera de salir: %s."
+const WAYS_KEPT: String = "Van %d de %d. La balsa 'tá celosa."
+const WAYS_ALL: String = "Ya saliste de to' las maneras. Na' más te falta la visa."
 const PEOPLE: String = "Gente nueva: %s."
 const PEOPLE_KEPT: String = "Se van a acordar de ti, pa' bien o pa' mal."
 ## antes-de-zarpar: the first landing with an oficio.
 const LANDED_AS: String = "Primera llegada de %s."
+## cada-oficio-cumple: the same for a player who had died before the party landed.
+const LANDED_AS_WITHOUT: String = "Primer viaje de %s que llega."
 const LANDED_LEFT: String = "Te quedan %d oficios por pasar al otro lado."
 const LANDED_LEFT_ONE: String = "Te queda un solo oficio por pasar al otro lado."
 const LANDED_LEFT_NONE: String = "Ya pasaste con to's. ¿Y ahora qué vas a inventar?"
@@ -38,11 +45,13 @@ var thing: String = ""
 ## What it is good for.
 var use: String = ""
 var icon: Texture2D = null
+## cada-oficio-cumple: of a landing this peer's player did not live to see.
+var without: bool = false
 
 
 ## "Recuerdo nuevo: Nudo del pescador."
 func title() -> String:
-	var line: String = [ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_AS][kind]
+	var line: String = [ENDING, OFICIO, KEEPSAKE, LOOK, PLANTS, RECIPE, SIGHTS, PEOPLE, LANDED_AS_WITHOUT if without else LANDED_AS, WAYS][kind]
 	return Habla.t(line) % thing
 
 
@@ -65,10 +74,13 @@ static func oficio(data: BackgroundData) -> RunPrize:
 	return _make(Kind.OFICIO, data.id, Habla.field(data, "name"), Habla.t(OFICIO_WHERE), data.portrait)
 
 
-## antes-de-zarpar: the first landing as `data`, with `left` oficios that have not landed yet.
-static func landed_as(data: BackgroundData, left: int) -> RunPrize:
+## antes-de-zarpar: the first landing as `data`, with `left` oficios that have not landed yet. `died`: this
+## peer's player did not make it to the landing.
+static func landed_as(data: BackgroundData, left: int, died: bool = false) -> RunPrize:
 	var words: String = Habla.t(LANDED_LEFT) % left if left > 1 else Habla.t(LANDED_LEFT_ONE if left == 1 else LANDED_LEFT_NONE)
-	return _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
+	var made := _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
+	made.without = died
+	return made
 
 
 ## `comes`: it is already chosen for the next run.
@@ -104,14 +116,24 @@ static func recipes(ids: PackedStringArray) -> RunPrize:
 	return _make(Kind.RECIPE, StringName(ids[0]), ", ".join(names), Habla.t(RECIPE_KEPT), picture) if not names.is_empty() else null
 
 
-## The islands of `families` (DataEnums.ChainFamily) seen for the first time, in one prize; null for none.
-static func sights(families: Array[int]) -> RunPrize:
+## The cays `seen_now` for the first time, in one prize, with how many there are `of` all (LoVisto.count, this
+## run's counted); null for none.
+static func sights(seen_now: Array[Sight], of: Vector2i) -> RunPrize:
+	return _first_times(Kind.SIGHTS, &"sights", seen_now, of, SIGHTS_KEPT, SIGHTS_ALL)
+
+
+## lo-visto: the ways off used for the first time, the same.
+static func ways(used_now: Array[Sight], of: Vector2i) -> RunPrize:
+	return _first_times(Kind.WAYS, &"ways", used_now, of, WAYS_KEPT, WAYS_ALL)
+
+
+static func _first_times(of_kind: Kind, id_made: StringName, sights_new: Array[Sight], of: Vector2i, kept: String, all: String) -> RunPrize:
 	var names := PackedStringArray()
-	for family: int in families:
-		var name_shown: String = family_name(family)
-		if not name_shown.is_empty():
-			names.append(name_shown)
-	return _make(Kind.SIGHTS, &"sights", ", ".join(names), Habla.t(SIGHTS_KEPT), null) if not names.is_empty() else null
+	for sight: Sight in sights_new:
+		names.append(LoVisto.mid_sentence(sight.name))
+	if names.is_empty():
+		return null
+	return _make(of_kind, id_made, ", ".join(names), Habla.t(all) if of.x >= of.y else Habla.t(kept) % [of.x, of.y], null)
 
 
 ## The people `ids` met for the first time, in one prize; null for none.
@@ -122,23 +144,6 @@ static func people(ids: Array[StringName]) -> RunPrize:
 		if data != null:
 			names.append(Habla.field(data, "name"))
 	return _make(Kind.PEOPLE, &"people", ", ".join(names), Habla.t(PEOPLE_KEPT), null) if not names.is_empty() else null
-
-
-## What an island of `family` is called in the middle of a sentence: "el cayo del faro".
-static func family_name(family: int) -> String:
-	for id_known: StringName in GameState.content.list_ids(&"chains"):
-		var chain := GameState.content.get_entry(&"chains", id_known) as ChainData
-		if chain != null and chain.family == family:
-			return _mid_sentence(Habla.field(chain, "name"))
-	for id_known: StringName in GameState.content.list_ids(&"islands"):
-		var layout := GameState.content.get_entry(&"islands", id_known) as IslandLayoutData
-		if layout != null and layout.chain_family == family and not layout.off_graph:
-			return _mid_sentence(Habla.field(layout, "name"))
-	return ""
-
-
-static func _mid_sentence(text: String) -> String:
-	return text.left(1).to_lower() + text.substr(1)
 
 
 static func _items(of_kind: Kind, ids: PackedStringArray, kept: String) -> RunPrize:

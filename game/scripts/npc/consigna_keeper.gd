@@ -30,6 +30,8 @@ const NODE_NAME: StringName = &"Consignas"
 const SIGN_NAME: String = "Consigna%d"
 const SIGN_PREFIX: String = "Consigna"
 const HINT_NAME: StringName = &"ConsignaHint"
+## a-la-vista: the note is a page under a stone, as it says (StructureArtData.sign_looks).
+const HINT_LOOK: StringName = &"papel"
 const CACHE_NAME: StringName = &"ConsignaCache"
 const NOTE_KEY: String = "consigna_%s"
 const SOLVED_KEY: String = "consignas_solved_%d"
@@ -235,6 +237,7 @@ func _show_placed() -> void:
 		note.position = spot["hint"]
 		note.line_es = table.hint_text(_order_rows(spot), "es")
 		note.line_en = table.hint_text(_order_rows(spot), "en")
+		note.look = HINT_LOOK
 		session().add_child(note)
 		placed.emit(index)
 	if spot["revealed"] and cache() == null:
@@ -389,7 +392,7 @@ func _on_dug(by: Node) -> void:
 		digger.meters.spend_energy(dig_table.hand_energy)
 	for at: int in mini(table.loot_ids.size(), table.loot_counts.size()):
 		var drop: Vector2 = buried.position + Vector2(DROP_STEPS[at % DROP_STEPS.size()]) * float(IslandLayout.TILE)
-		session().spawn_pickup(table.loot_ids[at], table.loot_counts[at], drop)
+		session().spawn_pickup(table.loot_ids[at], table.loot_counts[at], drop, 0.0, buried.position)
 	set_dug.rpc(index)
 
 
@@ -403,6 +406,7 @@ func set_dug(index: int) -> void:
 		var buried := cache()
 		if buried != null:
 			buried.dug = true
+			PropPop.open(buried)
 	cache_dug.emit(index)
 
 

@@ -86,8 +86,10 @@ func step(delta: float) -> void:
 		if not seen.has(key):
 			_bodies[key].free_floats()
 			_bodies.erase(key)
+	var taken: Array[Rect2] = []
 	for followed: _Followed in _bodies.values():
 		_move(followed, delta)
+		_clear_neighbours(followed, taken)
 
 
 ## The texts floating over `player` now, oldest first.
@@ -212,7 +214,7 @@ func _move(followed: _Followed, delta: float) -> void:
 	if followed.floats.is_empty() or not is_instance_valid(followed.player):
 		return
 	var canvas: Transform2D = followed.player.get_global_transform_with_canvas()
-	var anchor: Vector2 = to_hud.call(canvas.origin)
+	var anchor: Vector2 = to_hud.call(canvas * Vector2(followed.player.drawn_off.x, 0.0))
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
 	top.y = _over_words(followed, Vector2(anchor.x, roundf(top.y)), roundf(anchor.y))
 	for item: _Float in followed.floats:
@@ -221,6 +223,31 @@ func _move(followed: _Followed, delta: float) -> void:
 		var label_size: Vector2 = item.label.size
 		item.label.position = Vector2(left_of(anchor.x, label_size.x), bottom - label_size.y)
 		item.label.modulate.a = alpha_at(t)
+
+
+# cada-uno-en-su-renglon: two riders side by side lose energy to the same wave, and a unit handed over floats
+# over both: the two lines were written one on the other. The floats of one body, all together, go up clear of
+# the rows of the bodies before it (`taken`), which gets theirs too.
+func _clear_neighbours(followed: _Followed, taken: Array[Rect2]) -> void:
+	var up: float = 0.0
+	for _pass: int in taken.size():
+		var more: float = 0.0
+		for label: Label in followed.labels:
+			var mine: Rect2 = _row(label, up)
+			for theirs: Rect2 in taken:
+				if theirs.intersects(mine):
+					more = maxf(more, mine.end.y - theirs.position.y)
+		if more <= 0.0:
+			break
+		up += more
+	for label: Label in followed.labels:
+		label.position.y -= up
+		taken.append(_row(label))
+
+
+# The row a float is written in, `up` pixels higher than it stands: as tall as the floats are stacked.
+func _row(label: Label, up: float = 0.0) -> Rect2:
+	return Rect2(label.position.x, label.position.y - up, label.size.x, _tuning.float_stack_px)
 
 
 ## el-ingles-al-dia: where a float `width` wide starts, centred on `center` and moved in when an end of it
@@ -299,7 +326,7 @@ static func alpha_at(t: float) -> float:
 # shows, else the head (as BodyMarks places the hidden mark).
 func _top_of(player: PlayerBody) -> float:
 	var look := player.get_node_or_null(^"BodyLook") as BodyLook
-	var top: float = look.head_y() if look != null else 0.0
+	var top: float = (look.head_y() if look != null else 0.0) + player.drawn_off.y
 	var tag := player.get_node_or_null(NodePath(TAG_NAME)) as NameTag
 	if tag != null and tag.visible and tag.label != null:
 		top = minf(top, tag.position.y + tag.label.position.y)

@@ -154,7 +154,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not pulsing:
 		return
-	_pulse_s += delta
+	# el-sueno-cunde: the bar is seen over closed eyes while the world races; its pulse does not.
+	_pulse_s += EarClock.s(delta)
 	_show_alert((sin(_pulse_s * TAU * PULSE_HZ) + 1.0) / 2.0)
 
 

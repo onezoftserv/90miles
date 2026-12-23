@@ -89,10 +89,11 @@ func test_on_a_computer_every_window_is_the_one_its_scene_draws() -> void:
 		assert_true(FingerMenus.knows(made), path)
 		var panel := made.get_node(^"Panel") as Control
 		var drawn: Array = [panel.offset_left, panel.offset_top, panel.offset_right, panel.offset_bottom]
+		var lists: int = made.find_children("*Scroll", "ScrollContainer").size()
 		add_child_autofree(made)
 		assert_null(made.theme, path)
 		assert_eq([panel.offset_left, panel.offset_top, panel.offset_right, panel.offset_bottom], drawn, path)
-		assert_eq(made.find_children("*Scroll", "ScrollContainer", true, false).size(), 0, path)
+		assert_eq(made.find_children("*Scroll", "ScrollContainer", true, false).size(), lists, path)
 
 
 func test_the_games_own_theme_does_not_change() -> void:
@@ -223,6 +224,19 @@ func test_recuerdos_and_every_ending_fit_a_finger() -> void:
 			for id: StringName in screen.ending_ids:
 				screen.describe_ending(id)
 				await _is_for_a_finger(screen, "%s, %s" % [id, language])
+			screen.show_side(RecuerdosScreen.PageSide.SEEN)
+			for sight: Sight in screen.seen_page.sights:
+				screen.seen_page.describe(sight)
+				await _is_for_a_finger(screen, "%s, %s" % [sight.name, language])
+			assert_gt(screen.seen_page.words.size.x, 280.0, "nothing of the other sides takes its room")
+			var closed: Button = screen.seen_page.buttons()[0]
+			assert_eq(closed.theme_type_variation, RecuerdosScreen.LOCKED_LOOK)
+			var pale := ThemeDB.get_project_theme().get_stylebox(&"normal", RecuerdosScreen.LOCKED_LOOK) as StyleBoxTexture
+			assert_eq((closed.get_theme_stylebox(&"normal") as StyleBoxTexture).modulate_color, pale.modulate_color, "what is locked looks locked")
+			assert_ne((screen.back_button.get_theme_stylebox(&"normal") as StyleBoxTexture).modulate_color, pale.modulate_color)
+			screen.show_side(RecuerdosScreen.PageSide.KEEPSAKES)
+			await _is_for_a_finger(screen, "back to the first side, %s" % language)
+			assert_true(FingerChecks.seen(screen.buttons()[0]).has_area())
 			screen.free()
 		frame.free()
 
@@ -459,5 +473,6 @@ func test_alone_with_fingers_from_the_name_to_a_run() -> void:
 	await _tap(frame, CHECKS_OFICIO)
 	assert_eq(shell.flow, GameShell.Flow.TITLE, "the first tap only shows it")
 	await _tap(frame, CHECKS_OFICIO)
+	await FingerChecks.loaded(frame)
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	assert_eq(shell.session.peer_ids().size(), 1)

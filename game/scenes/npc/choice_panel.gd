@@ -92,6 +92,10 @@ static func label_of(choice: ChoiceData, locale: String) -> String:
 	return choice.label_en if locale.begins_with("en") and not choice.label_en.is_empty() else choice.label_es
 
 
+func choice_at(row: int) -> int:
+	return row - head_rows if row >= head_rows and row < head_rows + shown.size() else -1
+
+
 func _move(direction: int) -> void:
 	if choice_count() > 0:
 		highlighted = posmod(highlighted + direction, choice_count())
@@ -112,4 +116,4 @@ func _refresh() -> void:
 		_set_row(row, label_of(shown[index], locale), false, index == highlighted)
 		row += 1
 	_clear_rows(row)
-	_set_row(PANEL_LINES - 1, text.line(&"choice_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
+	_set_row(PANEL_LINES - 1, text.line(&"choice_foot", locale) % (_move_keys() + [_key(INTERACT_ACTION), _close_key()]))

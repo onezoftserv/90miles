@@ -9,6 +9,11 @@ must be a --trial one: it writes what is on screen, the player's name and how fa
 phone's log ("PHONE RUN PLAY · Yunior @ 312 ..."), which is what this reads. Pictures of each step and the whole log go to build/check-android/. Everything the app kept on
 that phone is erased first, so never point it at a phone somebody plays on.
 
+With --leaves=20 it does one thing more: in a run it leaves the game and comes back that many times, each
+after another wait. It is for the rare black screen on coming back, and GitHub does it by hand (Actions >
+Android > Run workflow). When a check fails on an emulator, the end of the phone's log and what every
+thread of the game was doing are printed.
+
 Standard library only, with adb on the PATH (or in ANDROID_HOME).
 """
 import argparse
@@ -42,11 +47,15 @@ PUSH = 38
 # This much further east, in the picture's pixels, is a walk.
 WALKED = 12
 SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (.*?) @ (-?\d+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
+# What says why a game left for a moment came back to a black screen, or did not come back.
+ABOUT_THE_GAME = re.compile(rf"godot|{re.escape(PACKAGE)}|\bANR\b|lowmemorykiller|am_(?:kill|proc_died|anr)|AndroidRuntime|DEBUG   ", re.I)
 BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
 # Pictures of what a phone shows before the title, one after another.
 STARTING = 4
 # The window the phone gives its keys to is the game's.
 IN_FRONT = re.compile(r"mCurrentFocus=.*" + re.escape(PACKAGE))
+# Seconds away from the game, one after another.
+AWAY_S = (0.3, 2.0, 0.8, 5.0, 0.1, 1.2)
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
 
 
@@ -66,6 +75,8 @@ class Screen(NamedTuple):
 
 # What a trial copy writes when it hosts (PhoneFrame._log_network).
 NET_LINE = re.compile(r"PHONE NET (.*)")
+# How it says that the time before ended (PhoneFrame, from the log the game keeps on the phone).
+LAST_LINE = re.compile(r"PHONE LAST (\w+)")
 # The window on top while the phone asks what to send a text with.
 CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
@@ -90,8 +101,31 @@ def last_screen(log: str) -> Screen | None:
     return Screen(flow, mode, name, int(x), int(width), int(height))
 
 
+def last_time(log: str) -> str:
+    """How the trial copy says that the session before this one ended."""
+    found = LAST_LINE.findall(log)
+    return found[-1] if found else "nothing"
+
+
 def errors_in(log: str) -> list[str]:
     return [line.strip() for line in log.splitlines() if BROKEN.search(line)]
+
+
+def end_of(log: str, most: int = 80) -> list[str]:
+    """The last things the phone said about the game, for a check that failed: the game's own words, and what
+    the system did with it (its windows, its memory, whether it stopped answering). The trial copy's line of
+    every second is printed apart."""
+    return [line for line in log.splitlines() if ABOUT_THE_GAME.search(line) and not SCREEN_LINE.search(line)][-most:]
+
+
+def own_threads(stacks: str) -> list[str]:
+    """Of `debuggerd -b`, the phone's main thread and the one that draws, which in Godot is the game's."""
+    found = []
+    for thread in re.split(r"\n\s*\n", stacks):
+        named = re.search(r'^"([^"]+)" sysTid=', thread, re.M)
+        if named and (named.group(1).startswith("GLThread") or PACKAGE.endswith(named.group(1).lstrip("."))):
+            found += thread.strip().splitlines()[:40]
+    return found or stacks.strip().splitlines()[:20]
 
 
 def key_devices(state: str) -> list[str]:
@@ -159,6 +193,20 @@ class Phone:
         done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
         return done.stdout.decode().strip()
 
+    def stacks(self) -> str:
+        """What every thread of the game is doing now, to tell a slow picture from one that will never come.
+        Only an emulator lets us ask."""
+        pid = self.pid()
+        if not pid:
+            return "the game is not running"
+        self.run("root")
+        self.run("wait-for-device")
+        try:
+            return self.run("shell", "debuggerd", "-b", pid, seconds=60)
+        finally:
+            self.run("unroot")
+            self.run("wait-for-device")
+
     def take_keys_away(self) -> None:
         """An emulator always has a keyboard with letters, and Godot brings up a phone's own only without one."""
         self.run("root")
@@ -211,7 +259,28 @@ class Phone:
         raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
 
 
-def play(phone: Phone, apk: Path) -> list[str]:
+def surfaces_made(log: str) -> int:
+    """How many times the phone lost the picture and PhoneSurface brought it back: with none, the leaves prove nothing."""
+    return log.count("PHONE SURFACE nothing drawn")
+
+
+def leaves(phone: Phone, times: int) -> None:
+    """Leaves a run and comes back to it `times` times. A phone's own animations take under half a second, so the
+    shortest waits come back while the game is still leaving."""
+    for turn in range(times):
+        phone.shell("input", "keyevent", KEY_HOME)
+        time.sleep(AWAY_S[turn % len(AWAY_S)])
+        phone.start()
+        phone.until_back_in_front(f"back {turn + 1} of {times}, after {AWAY_S[turn % len(AWAY_S)]} s", 60)
+        print(f"PHONE CHECK left and back {turn + 1} of {times}", flush=True)
+        if last_screen(phone.log()).mode == "MENU":
+            phone.shell("input", "keyevent", KEY_BACK)
+            phone.until("RUN", "PLAY", "and the run goes on", 60)
+    if times:
+        print(f"PHONE CHECK the lost picture was made again {surfaces_made(phone.log())} times", flush=True)
+
+
+def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     """Plays the first minute; what went wrong without stopping it."""
     wrong: list[str] = []
     if phone.pid() or PACKAGE in phone.shell("pm", "list", "packages", PACKAGE):
@@ -271,6 +340,7 @@ def play(phone: Phone, apk: Path) -> list[str]:
     phone.shot("menu")
     phone.shell("input", "keyevent", KEY_BACK)
     phone.until("RUN", "PLAY", "and closes it", 20)
+    leaves(phone, leave)
     before = phone.pid()
     phone.shell("input", "keyevent", KEY_HOME)
     time.sleep(5.0)
@@ -290,6 +360,8 @@ def play(phone: Phone, apk: Path) -> list[str]:
     phone.until("TITLE", "MENU", "it starts again after the phone ended it", 90)
     time.sleep(3.0)
     phone.shot("title_again")
+    if last_time(phone.log()) != "closed":
+        wrong.append(f"the game that the phone ended out of sight counts as {last_time(phone.log())}")
     wrong += hosts(phone)
     phone.tap(GO_ON)
     on = phone.until("RUN", "PLAY", "and the run that was left goes on", 90)
@@ -326,21 +398,53 @@ def hosts(phone: Phone) -> list[str]:
     return wrong
 
 
+def what_it_does(phone: Phone) -> list[str]:
+    """The threads that draw and that hear the phone, from all the game has."""
+    try:
+        return own_threads(phone.stacks())
+    except (CheckError, subprocess.TimeoutExpired) as error:
+        return [f"its threads cannot be read: {error}"]
+
+
+def dies(phone: Phone) -> list[str]:
+    """The game dies in the middle of a run: it knows the next time, from the log it keeps. Only an emulator lets us."""
+    phone.run("root")
+    phone.run("wait-for-device")
+    phone.shell("kill", "-9", phone.pid())
+    phone.run("unroot")
+    phone.run("wait-for-device")
+    time.sleep(3.0)
+    phone.start()
+    time.sleep(2.0)
+    phone.until("TITLE", "MENU", "it starts again after it died", 90)
+    time.sleep(3.0)
+    phone.shot("title_after_a_fault")
+    said = last_time(phone.log())
+    return [] if said == "crashed" else [f"the game that died in a run counts as {said}"]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Play the Android copy on the phone or emulator joined by adb.")
     parser.add_argument("apk", type=Path)
     parser.add_argument("--emulator", action="store_true", help="it is an emulator, whose own keyboard is taken away first")
+    parser.add_argument("--leaves", type=int, default=0, help="leave the run and come back this many times more")
     asked = parser.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     phone = Phone()
     problem = ""
     log = ""
+    doing: list[str] = []
     try:
         if asked.emulator:
             phone.take_keys_away()
-        problem = "; ".join(play(phone, asked.apk))
+        wrong = play(phone, asked.apk, asked.leaves)
+        if asked.emulator:
+            wrong += dies(phone)
+        problem = "; ".join(wrong)
     except (CheckError, subprocess.TimeoutExpired) as error:
         problem = str(error)
+        if asked.emulator:
+            doing = what_it_does(phone)
     try:
         log = phone.run("logcat", "-d", "-v", "time")
     except (CheckError, subprocess.TimeoutExpired) as error:
@@ -352,6 +456,10 @@ def main(argv: list[str] | None = None) -> int:
     for line in SCREEN_LINE.finditer(log):
         print(line.group(0))
     if problem or broken:
+        for line in end_of(log):
+            print(f"  {line[:300]}")
+        for line in doing:
+            print(f"  {line[:200]}")
         print(f"check_android: {problem or f'{len(broken)} errors in the log'}", file=sys.stderr)
         return 1
     print("PHONE CHECK PASS")

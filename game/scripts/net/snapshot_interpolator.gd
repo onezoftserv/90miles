@@ -5,7 +5,7 @@ extends RefCounted
 ## Past the newest (a state late or lost) it carries on along the way it was going for CARRY_ON_S, then
 ## holds. A step no walk explains (a landing, a drop at another beach) is a jump, never a glide.
 
-const MAX_STATES: int = 16
+const MAX_STATES: int = 32
 ## How long it carries on past the newest state, along its last two: three lost states.
 const CARRY_ON_S: float = 0.15
 ## Two states farther apart in time than this say nothing of the pace it goes on at.

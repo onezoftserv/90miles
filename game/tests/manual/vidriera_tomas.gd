@@ -24,7 +24,10 @@ func _toma_rayo() -> void:
 	var strikes: Array[int] = [0]
 	crossing.lightning.fell.connect(func(_point: Vector2, _strike: int) -> void:
 		strikes[0] += 1
-		still("rayo_%d" % strikes[0]))
+		var strike: int = strikes[0]
+		# The flash hides the raft for a moment: by now it lets it be seen again, and the bolt is still whole.
+		await frames(3)
+		still("rayo_%d" % strike))
 	while crossing.elapsed_s < 7.0:
 		await frames(1)
 	rolls()
@@ -98,21 +101,22 @@ func _toma_fogata() -> void:
 	await _stills("fogata", 6.0)
 
 
-## The raid: crabs out of the sand, and a player who runs for the fire.
+## The raid as the night falls: crabs out of the sand, and a player who makes for the water, where they do not follow.
 func _toma_cangrejos() -> void:
-	await ashore(&"coast_cay", 2, 452.0, 2)
+	await ashore(&"coast_cay", 2, 418.0, 2)
 	var camp: Vector2 = ground_near(cell_px(poi(&"camp_ruin")))
-	fire_at(camp)
-	place(2, camp + Vector2(20.0, 8.0))
-	place(1, camp + Vector2(-150.0, 6.0))
-	for i: int in 9:
-		creature_at(&"raid_crab", camp + Vector2(-190.0 - 13.0 * (i % 3), -44.0 + 11.0 * i))
+	place(2, camp + Vector2(-50.0, 10.0))
+	place(1, camp + Vector2(96.0, 10.0))
 	await seconds(1.0)
+	for i: int in 9:
+		var crab: Creature = creature_at(&"raid_crab", camp + Vector2(128.0 + 15.0 * (i % 3), -6.0 + 13.0 * (i / 3)))
+		(crab.brain as NightRaid).release()
 	rolls()
-	go(1, Vector2.RIGHT, true)
+	await seconds(0.4)
+	go(1, Vector2.LEFT)
 	for i: int in 12:
 		await seconds(0.5)
-		if body(1).global_position.x > camp.x - 24.0:
+		if body(1).global_position.x < camp.x - 60.0:
 			halt(1)
 		still("cangrejos_%02d" % i)
 
@@ -128,9 +132,9 @@ func _toma_boda() -> void:
 func _toma_domino() -> void:
 	await ashore(&"coast_cay", 2, 446.0, 4)
 	var camp: Vector2 = ground_near(body(1).global_position + Vector2(0.0, -40.0))
-	fire_at(camp + Vector2(0.0, -26.0))
+	fire_at(camp + Vector2(0.0, 12.0))
 	for peer: int in [1, 2, 3, 4]:
-		place(peer, camp + [Vector2(-15.0, 0.0), Vector2(15.0, 0.0), Vector2(0.0, -10.0), Vector2(0.0, 11.0)][peer - 1])
+		place(peer, camp + [Vector2(-14.0, -10.0), Vector2(14.0, -10.0), Vector2(-34.0, 6.0), Vector2(34.0, 6.0)][peer - 1])
 	await seconds(1.5)
 	var rest := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
 	if rest == null or rest.sit_at_table([1, 2, 3, 4]).is_empty():
@@ -143,7 +147,7 @@ func _toma_domino() -> void:
 
 ## The queue nobody remembers the reason of.
 func _toma_cola() -> void:
-	await _village(150.0, 2, &"la_cola", [Vector2(-30.0, 30.0), Vector2(-46.0, 34.0)])
+	await _village(150.0, 2, &"la_cola", [Vector2(40.0, -18.0), Vector2(38.0, 6.0)])
 	rolls()
 	await _stills("cola", 6.0)
 
@@ -154,9 +158,9 @@ func _toma_faro() -> void:
 	flag(&"caridad_lamp")
 	flag(&"faro_prendido")
 	var foot: Vector2 = cell_px(poi(&"lighthouse_tower") + Vector2i(0, 2))
-	fire_at(foot + Vector2(0.0, 18.0))
-	place(1, foot + Vector2(-20.0, 16.0))
-	place(2, foot + Vector2(22.0, 18.0))
+	fire_at(foot + Vector2(0.0, 0.0))
+	place(1, foot + Vector2(-22.0, -6.0))
+	place(2, foot + Vector2(22.0, -2.0))
 	await seconds(2.0)
 	clear_papers()
 	rolls()
