@@ -1990,8 +1990,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_food_full_1"), Sub
 script = ExtResource("3_line")
 id = &"ramon_food_refused_1"
 speaker_id = &"ramon"
-text_es = "Eso se usa de carnada, mijo. Pa' mí, cocinao, fresco y con nombre."
-text_en = "That's bait, mijo. For me: cooked, fresh, and something with a name."
+text_es = "Eso se usa de carnada, mijo. Pa' mí, cocinao, sano y con nombre."
+text_en = "That's bait, mijo. For me: cooked, not rotten, and something with a name."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_food_refused_2"]

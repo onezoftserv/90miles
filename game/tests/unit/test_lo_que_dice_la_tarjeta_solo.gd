@@ -56,6 +56,14 @@ func _use(id: StringName) -> bool:
 	return plan.use_index >= 0 and reef.session.use_for(CoopSession.HOST_ID, slot, plan.use_index, plan.target_peer)
 
 
+# The last empty slot, which nothing the test adds lands in.
+func _empty_slot() -> int:
+	for i: int in range(body.inventory.slots.size() - 1, -1, -1):
+		if body.inventory.slots[i].item_id.is_empty():
+			return i
+	return -1
+
+
 func _slot(id: StringName) -> int:
 	for i: int in body.inventory.slots.size():
 		if body.inventory.slots[i].item_id == id:
@@ -381,8 +389,15 @@ func test_solo_the_pot_asks_for_what_opens_the_can() -> void:
 	assert_eq(pot.ids(), [] as Array[StringName], "and so does the pot")
 	assert_eq(body.inventory.count_id(&"canned_food"), 2)
 	assert_eq(body.inventory.count_id(&"caldero"), 0, "no empty can out of a shut one")
+	# Nor does the fire's own row send for a can that will not go in: it names what does.
+	body.held_slot = _empty_slot()
+	assert_eq(Candela.lines(pot.interactable, body, words, "es"), PackedStringArray([words.line(&"pot_needs", "es") % pot.table.min_ingredients]))
+	body.inventory.add(&"fish_raw", 1)
+	assert_eq(Candela.lines(pot.interactable, body, words, "es"), PackedStringArray([words.line(&"pot_hand", "es") % "Pescado crudo"]))
 	# With pliers it goes in, and they wear as they do by hand.
 	body.inventory.add(&"pliers", 1)
+	assert_eq(Candela.lines(pot.interactable, body, words, "es"), PackedStringArray([words.line(&"pot_hand", "es") % _item(&"canned_food").get_display_name("es")]))
+	body.held_slot = _slot(&"canned_food")
 	var before: int = body.inventory.slots[_slot(&"pliers")].uses_left
 	assert_eq(InteractPrompt.tool_lines(pot.interactable, body, words, "es"), PackedStringArray())
 	pot.interactable.interacted.emit(body)

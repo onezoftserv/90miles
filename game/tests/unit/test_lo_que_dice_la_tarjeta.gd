@@ -71,7 +71,7 @@ func test_every_companion_refuses_with_a_true_reason() -> void:
 				if state.state != CompanionKeeper.FOOD_REFUSED:
 					continue
 				for line: DialogueLineData in state.lines:
-					for word: String in ["pasao", "pasado", "pasá", "turning"]:
+					for word: String in ["pasao", "pasado", "pasá", "turning", "fresco", "fresh"]:
 						assert_false((line.text_es + " " + line.text_en).to_lower().contains(word), "%s: %s" % [line.id, word])
 		assert_eq(tide.size(), 1, "%s has a word for the red tide" % id)
 		for line: DialogueLineData in tide:
