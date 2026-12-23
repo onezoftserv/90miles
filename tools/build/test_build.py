@@ -178,6 +178,14 @@ class Zips(unittest.TestCase):
         for name, text in texts.items():
             self.assertEqual(set(re.findall(r"\w+\.txt", text)) - set(texts), set(), name)
 
+    def test_the_credits_fit_in_notepad(self):
+        text = "90 MILLAS: CRÉDITOS / CREDITS\n\n" + "una palabra " * 20 + "\n\nDawnLike\n    Página / Page: https://example.org/" + "a" * 90 + "\n"
+        rows = build.folded(text).splitlines()
+        self.assertEqual(" ".join(rows).split(), text.split(), "no word is lost")
+        self.assertLessEqual(max(len(row) for row in rows if "https" not in row), build.GUIDE_COLUMNS)
+        self.assertEqual(rows[-1], text.splitlines()[-1], "an address stays whole")
+        self.assertEqual(build.folded(text).count("\n\n"), 2)
+
     def test_the_players_guide_names_what_the_menus_say(self):
         menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))
         spanish, english = (re.sub(r"\s+", " ", (ROOT / "docs/release" / source).read_text(encoding="utf-8")) for source in build.GUIDES.values())
@@ -223,6 +231,12 @@ class Zips(unittest.TestCase):
                  "  TCP    0.0.0.0:135  0.0.0.0:0  LISTENING  900\r\n  UDP    0.0.0.0:7777  *:*  4312\r\n")
         self.assertEqual(stranger.network(4312, ports), ["TCP 10.0.0.4:5000 to 140.82.112.3:443", "UDP 0.0.0.0:7777"])
         self.assertEqual(stranger.network(77, ports), [])
+
+    def test_the_rehearsal_knows_which_run_the_log_tells_of(self):
+        first = "[90] screen RUN\n[90] run: solo, seed 1500680607, island 1 sandbar_1, day 1 08:00\n"
+        self.assertEqual(stranger.trip_of(first + "[90] run: solo, seed -42, island 1 sandbar_1, day 1 08:00\n"), "-42")
+        self.assertEqual(stranger.trip_of(first), "1500680607")
+        self.assertEqual(stranger.trip_of("[90] screen TITLE, language es\n"), "")
 
     def test_every_font_that_ships_brings_its_licence(self):
         found = build.font_licences(ROOT / "game")

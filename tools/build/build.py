@@ -188,8 +188,8 @@ def with_phone_textures(project: str) -> str:
 
 
 def without_editor_plugins(project: str) -> str:
-    """The test plugin asks GitHub for its newest version when an editor stays open, and Gradle keeps it open for
-    minutes: a refused answer is an error, and an error stops the build."""
+    """No copy carries the test plugin, so none names it. It also asks GitHub for its newest version when an editor
+    stays open, and Gradle keeps it open for minutes: a refused answer is an error, and an error stops the build."""
     return re.sub(r"^\[editor_plugins\]\n.*?(?=^\[|\Z)", "", project, flags=re.M | re.S)
 
 
@@ -311,6 +311,14 @@ def guide(name: str) -> str:
     return "\n".join(rows) + "\n"
 
 
+def folded(text: str) -> str:
+    """The long paragraphs of the credits, as narrow as the guide: Notepad may not fold them. An address stays whole."""
+    rows: list[str] = []
+    for line in text.splitlines():
+        rows += [line] if line.startswith(" ") else textwrap.wrap(line, GUIDE_COLUMNS, break_long_words=False, break_on_hyphens=False) or [""]
+    return "\n".join(rows) + "\n"
+
+
 def terms() -> str:
     """What a player may do with the copy."""
     return (Path(__file__).parent / "LICENCIA.txt").read_text(encoding="utf-8")
@@ -365,7 +373,7 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         written = with_meets(with_version(project.read_text(encoding="utf-8"), version), meets)
         phones = [target for target in targets if target in ANDROID_MACHINES]
         env = android_settings(folder) if phones else None
-        project.write_text(without_editor_plugins(with_phone_textures(written)) if phones else written, encoding="utf-8", newline="\n")
+        project.write_text(without_editor_plugins(with_phone_textures(written) if phones else written), encoding="utf-8", newline="\n")
         presets = game / "export_presets.cfg"
         presets.write_text(presets_with_version(presets.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
@@ -375,7 +383,8 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         for script, name in WRITTEN_BY_THE_GAME.items():
             shutil.copy(Path(__file__).parent / script, folder)
             run_godot(godot, ["--path", "game", "-s", str(folder / script), "--", str(folder / "written.txt")], folder, name)
-            texts[f"LICENCIAS/{name}"] = (folder / "written.txt").read_text(encoding="utf-8")
+            text = (folder / "written.txt").read_text(encoding="utf-8")
+            texts[f"LICENCIAS/{name}"] = folded(text) if name == "CREDITOS.txt" else text
         texts |= {f"LICENCIAS/{name}": text for name, text in font_licences(game).items()}
         for target in targets:
             preset, file = PROGRAMS[target]
