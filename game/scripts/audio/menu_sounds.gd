@@ -382,6 +382,8 @@ func _step_lobby() -> void:
 # Who comes and who goes. Whoever is listed and stands there has sat down; a friend whom the host's call brought may
 # still read how it went, and sits down when they come to stand there.
 func _step_seats(before: Dictionary[int, String]) -> void:
+	# Whoever goes home from their summary leaves no chair: nobody heard them sit down.
+	var left: bool = before.keys().any(func(peer: int) -> bool: return not _looks.has(peer) and not before[peer].is_empty() and not _listed_s.has(peer))
 	var sat: bool = false
 	for peer: int in _looks:
 		if _looks[peer].is_empty():
@@ -396,7 +398,7 @@ func _step_seats(before: Dictionary[int, String]) -> void:
 		elif float(clock.call()) - _listed_s[peer] >= tuning.seat_after_s:
 			_listed_s.erase(peer)
 			sat = true
-	if before.keys().any(func(peer: int) -> bool: return not _looks.has(peer)):
+	if left:
 		_play(tuning.seat_out_id)
 	elif sat:
 		_play(tuning.seat_in_id)
@@ -471,7 +473,10 @@ func _step_summary() -> void:
 		# One press, one sound: the big one when there is one among them.
 		_prizes = [tuning.prize_big_id if _prizes.has(tuning.prize_big_id) else _prizes[0]]
 	var now: float = clock.call()
-	if now < _next_prize_s:
+	if _summary.strip.is_cheer_due():
+		# The cheer of a record is one of the things told.
+		_tune_s = now + tuning.lost_after_s
+	if now < _next_prize_s or not _summary.can_tell():
 		return
 	if not _prizes.is_empty():
 		var id: StringName = _prizes.pop_front()

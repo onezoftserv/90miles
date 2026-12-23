@@ -10,8 +10,8 @@ Other screens had smaller faults. When a host called everybody to another trip, 
 - **The level is a step up** from the last prize, and no fanfare.
 - **A press that brings the rest out at once** (`siempre-a-la-vista`) is heard once, and the level and the tune still wait for the bells.
 - **A cut line is no lost run** for whoever was alive: no falling tune. Their run may go on.
-- **A record is cheered when it is seen**: the little raft gets to its mile as the bells end.
-- **In a rematch a friend sits down when they come to the boat**, on the host's screen and on their own.
+- **A record is cheered when it is seen**: the little raft gets to its mile no sooner than the bells end.
+- **In a rematch a friend sits down when they come to the boat**, on the host's screen and on their own. Whoever goes home without sitting down leaves no chair.
 - **A name one cannot pay for is refused**, as a boost beside it is.
 - **Papers sound as they are drawn**: a leaf that turns is a leaf, words over a picture are no pencil, the libreta shuts, and the map folds once.
 - No new sound: all of it is in the bank.
@@ -19,4 +19,4 @@ Other screens had smaller faults. When a host called everybody to another trip, 
 ## Impact
 
 - Specs: `audio`.
-- Code: `SummaryScreen` and `JourneyStrip` (when each thing comes), `MenuSounds` and its numbers (the level, the tune, the seats, the papers), `ScreenFade.hides`, `BalsaPage`, one line in `GameShell`, and two things to read: `LobbyScreen.seated` and `LibretaEnding.leaves_turned`. Nothing in the simulation changes, and nothing new is sent.
+- Code: `SummaryScreen` and `JourneyStrip` (when each thing comes), `MenuSounds` and its numbers (the level, the tune, the seats, the papers), `ScreenFade.hides`, `BalsaPage`, `GameShell` (when somebody last died, and "Al bote"), and three things to read: `RunSummary.bells_s`, `LobbyScreen.seated` and `LibretaEnding.leaves_turned`. Nothing in the simulation changes, and nothing new is sent.
