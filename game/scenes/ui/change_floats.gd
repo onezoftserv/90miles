@@ -20,6 +20,8 @@ const HOLD_SHARE: float = 0.6
 const TAG_NAME: StringName = &"NameTag"
 ## The HUD's width (ui-shell "HUD layout").
 const VIEW_WIDTH_PX: float = 640.0
+## la-pantalla-responde: floats on show give way to a prompt or a bubble this fast.
+const GIVE_WAY_PX_PER_S: float = 240.0
 
 ## The run's session (its players), or null.
 var session: CoopSession = null
@@ -200,7 +202,11 @@ func _move(followed: _Followed, delta: float) -> void:
 	var canvas: Transform2D = followed.player.get_global_transform_with_canvas()
 	var anchor: Vector2 = to_hud.call(canvas.origin)
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
-	top.y = _over_words(followed, Vector2(anchor.x, roundf(top.y)))
+	var foot := Vector2(anchor.x, roundf(top.y))
+	var clear_px: float = foot.y - _over_words(followed, foot)
+	var alone: bool = followed.floats.size() == 1 and followed.floats[0].age_s <= delta
+	followed.clear_px = clear_px if alone else move_toward(followed.clear_px, clear_px, GIVE_WAY_PX_PER_S * delta)
+	top.y = foot.y - roundf(followed.clear_px)
 	for item: _Float in followed.floats:
 		var t: float = clampf(item.age_s / _tuning.float_s, 0.0, 1.0)
 		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * rise_at(t))
@@ -292,6 +298,7 @@ class _Followed:
 	var statuses: StatusWatch = StatusWatch.new()
 	var floats: Array[_Float] = []
 	var labels: Array[Label] = []
+	var clear_px: float = 0.0
 
 	func _init(body: PlayerBody, tuning: HurtCueTuning) -> void:
 		player = body

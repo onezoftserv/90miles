@@ -41,6 +41,10 @@ const UNDER_PX: float = 14.0
 ## que-se-lea: the side it hangs on is settled after this long; the HUD's pieces take a frame or two to
 ## find their own places.
 const SETTLE_S: float = 0.25
+## la-pantalla-responde: a plate that has to move (the prompt came or went under it) walks at this speed,
+## on its drawing only, and faster when the way is long, to be there in WALK_S.
+const WALK_PX_PER_S: float = 240.0
+const WALK_S: float = 0.1
 const LOOK_NAME: StringName = &"BodyLook"
 const TAG_NAME: StringName = &"NameTag"
 
@@ -58,6 +62,11 @@ static var _made: int = 0
 
 # que-se-lea: the plate hangs under the speaker, its tail up.
 var _under: bool = false
+# la-pantalla-responde: where the plate was on the last frame, and how far behind its place it is drawn.
+var _was_at: Vector2 = Vector2.INF
+var _behind: Vector2 = Vector2.ZERO
+var _walk_px_per_s: float = WALK_PX_PER_S
+var _waits: bool = false
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -78,10 +87,17 @@ func _ready() -> void:
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fit(WRAP_PX)
-	if voice != null:
+	refresh()
+	_waits = ScreenFade.opens_over(self)
+	_come_up()
+
+
+# It is seen and heard at once, or both wait (`_waits`).
+func _come_up() -> void:
+	visible = not _waits
+	if visible and voice != null:
 		voice_player.stream = voice
 		voice_player.play()
-	refresh()
 
 
 ## lo-justo: as wide as its words, in even rows at most `most_px` wide, centred over the speaker.
@@ -107,12 +123,33 @@ func _height_for(width: float) -> float:
 
 
 func _process(delta: float) -> void:
+	# de-una-pantalla-a-otra: a line said while the run's first picture is still coming in waits for it.
+	if _waits:
+		_waits = ScreenFade.opens_over(self)
+		_come_up()
+		return
 	_age_s += delta
 	refresh()
+	_walk(delta)
 	_left_s -= delta
 	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
 	if _left_s <= 0.0:
 		queue_free()
+
+
+# The drawing goes to the plate's new place instead of jumping there. Steps as small as the head's own
+# bob are closed in the frame they come.
+func _walk(delta: float) -> void:
+	var at: Vector2 = position + label.position
+	if _was_at != Vector2.INF and _age_s > POP_S:
+		var before: Vector2 = _behind
+		_behind += _was_at - at
+		if before == Vector2.ZERO or _behind.length() > before.length():
+			_walk_px_per_s = maxf(WALK_PX_PER_S, _behind.length() / WALK_S)
+		_behind = _behind.move_toward(Vector2.ZERO, _walk_px_per_s * delta)
+	_was_at = at
+	label.offset_transform_enabled = _behind.round() != Vector2.ZERO
+	label.offset_transform_position = _behind.round()
 
 
 ## el-globo: pixels the bubble is still below its place as it pops in (POP_PX on its first frame,
@@ -125,6 +162,7 @@ func _draw() -> void:
 	if label == null or label.text.is_empty():
 		return
 	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y)
+	draw_set_transform(_behind.round())
 	# lo-justo: its corners cut by a pixel, as the HUD's own windows are.
 	var inner: Rect2 = plate.grow(-1.0)
 	draw_rect(inner, PLATE)
@@ -135,6 +173,7 @@ func _draw() -> void:
 	# el-globo: a tail under the plate's middle points at the speaker (DST's speech sits over the
 	# head; the tail says whose line it is when two players stand close). que-se-lea: it stays over the
 	# speaker when the plate has moved aside.
+	draw_set_transform(Vector2(0.0, roundf(_behind.y)))
 	var edge: float = plate.position.y if _under else plate.end.y - 1.0
 	var down: float = -1.0 if _under else 1.0
 	for row: int in TAIL_ROWS:

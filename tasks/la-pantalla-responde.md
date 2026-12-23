@@ -1,0 +1,3 @@
+## 9. Milestone G
+- [x] `la-pantalla-responde`: the HUD answers (2026-12-22): a called danger has a red edge and chevrons on the side to row, the raft's bar takes a blow as the body's does, the prompt walks to its new place and a finished hold has a finish, paper slides in and out, a new goal, dusk, night and a new day are felt, panels come from their side, a refused item shakes and a spent one dips, a boss's bar arrives and goes, an arrow nudges, a new status hops; at rest nothing moves
+- [ ] Sounds for the moments `la-pantalla-responde` signals (`danger_told`, `raft_hit`, `hold_finished`, `goal_changed`, `phase_turned`, `refused`, `spent`, `arrived`, `raged`, `arrow_appeared`), in the sound pass

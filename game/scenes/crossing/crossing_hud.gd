@@ -20,8 +20,13 @@ extends CanvasLayer
 ## still pushed past the warn share, and tells when a navigator aboard holds the course.
 ## el-aviso-primero: a danger that was called has the row before anything else (`danger_line`), and the
 ## crossing's opening pages wait for it.
+## la-pantalla-responde: a danger slides into the row under a red edge, with chevrons on the side to row
+## (DangerMark); news pops in; a line that ends thins out.
 ## It only reads its parent crossing, every frame, so every peer draws what it has; only that
 ## crossing's riders see it.
+
+## la-pantalla-responde: a danger that was not called before has just taken the row. For a sound.
+signal danger_told(line: String)
 
 const LAYER: int = 3
 ## Each window is an empty panel with its text laid over it on the same rect, as the kit's own thin
@@ -64,6 +69,12 @@ var _label: Label
 var _track: Control
 var _line_panel: PanelContainer
 var _line: Label
+# la-pantalla-responde: the red edge and the chevrons, and when the last danger told was called.
+var _danger: DangerMark = DangerMark.new()
+var _told_at_s: float = -1.0
+# The danger `danger_now` read last, and how wide its words are, so a frame reads them once.
+var _called: Call = null
+var _words_px: float = 0.0
 var _track_left_px: float = 60.0
 var _known_leaks: int = 0
 var _leak_line_until_s: float = -1.0
@@ -130,6 +141,11 @@ func _ready() -> void:
 	_line.clip_text = true
 	add_child(_line)
 	_place(_line, LINE_RECT)
+	_danger.name = "Danger"
+	add_child(_danger)
+	# The row has said nothing yet, so it has no line to thin out.
+	_line_panel.visible = false
+	_line.visible = false
 	_refresh()
 
 
@@ -279,12 +295,18 @@ class Call:
 	var at_s: float
 	var due_s: float
 	var line: String
+	## la-pantalla-responde: the side to row, -1, 1 or 0, and whether it asks something: a rock that hit
+	## is told, and asks nothing.
+	var way: int
+	var asks: bool
 
 
-	func _init(called_at_s: float, lands_at_s: float, words: String) -> void:
+	func _init(called_at_s: float, lands_at_s: float, words: String, side_to_row: int = 0, asks_now: bool = true) -> void:
 		at_s = called_at_s
 		due_s = lands_at_s
 		line = words
+		way = side_to_row
+		asks = asks_now
 
 
 ## The line showing now, or "". el-aviso-primero: a raft just broken or afloat again first, then the
@@ -351,9 +373,15 @@ func current_line(locale: String = Habla.locale) -> String:
 ## newest call has the row for `line_s`; past that it goes to the one that lands soonest. So each is
 ## read when it is called, and the last seconds belong to what is about to hit.
 func danger_line(locale: String = Habla.locale) -> String:
+	var danger: Call = danger_now(locale)
+	return danger.line if danger != null else ""
+
+
+## The danger that has the row, or null.
+func danger_now(locale: String = Habla.locale) -> Call:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.plan == null or crossing.finished:
-		return ""
+		return null
 	var now: float = crossing.elapsed_s
 	var newest: Call = null
 	var soonest: Call = null
@@ -363,9 +391,8 @@ func danger_line(locale: String = Habla.locale) -> String:
 			newest = call
 		if soonest == null or call.due_s < soonest.due_s or (is_equal_approx(call.due_s, soonest.due_s) and call.at_s < soonest.at_s):
 			soonest = call
-	if newest != null:
-		return newest.line
-	return soonest.line if soonest != null else ""
+	_called = newest if newest != null else soonest
+	return _called
 
 
 ## el-aviso-primero: whether a danger is called now, or a cutter bears down: the run HUD, which asks by
@@ -388,7 +415,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	if now < _leak_line_until_s:
 		calls.append(Call.new(_leak_line_until_s - text.line_s, INF, HudText.pick(text.leak, locale)))
 	if now < _struck_line_until_s:
-		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, HudText.pick(text.rock_struck, locale)))
+		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, HudText.pick(text.rock_struck, locale), 0, false))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
@@ -397,7 +424,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	# la-tromba: from its call until it passes, with the side it bears down on now.
 	var spout: CrossingBeat = crossing.waterspout_coming()
 	if spout != null and swimmer == null:
-		calls.append(Call.new(maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0), spout.time_s, crossing.waterspout_line(locale)))
+		calls.append(Call.new(maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0), spout.time_s, crossing.waterspout_line(locale), CrossingSteer.WEST if spout.lane > crossing.steer.position else CrossingSteer.EAST))
 	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, and a
 	# fin's line shows from when it was seen.
 	var lead: float = crossing.early_lead_s()
@@ -437,7 +464,8 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 		if CrossingCourse.is_obstacle(beat):
 			var lane_s: float = maxf(beat.time_s - crossing.tuning.hazard_lead_s - (crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0), 0.0)
 			if swimmer == null and now >= lane_s - Crossing.EPSILON_S and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
-				calls.append(Call.new(lane_s, beat.time_s, _course_line(crossing, beat, locale)))
+				var way: int = CrossingCourse.way_round(crossing, beat)
+				calls.append(Call.new(lane_s, beat.time_s, _course_line(beat, way, locale), way))
 	if swimmer != null:
 		calls.append_array(_swim_calls(crossing, swimmer, locale))
 	return calls
@@ -460,7 +488,7 @@ func _swim_calls(crossing: Crossing, swimmer: PlayerBody, locale: String) -> Arr
 			words = text.spout_swim_east if east else text.spout_swim_west
 		elif beat.kind == CrossingBeat.Kind.ROCK:
 			words = text.rock_swim_east if east else text.rock_swim_west
-		calls.append(Call.new(from_s, beat.time_s, HudText.pick(words, locale)))
+		calls.append(Call.new(from_s, beat.time_s, HudText.pick(words, locale), side))
 	return calls
 
 
@@ -493,8 +521,8 @@ func _see_strikes(crossing: Crossing) -> void:
 
 
 # piedra-al-frente: what the row says of `beat` on the course.
-func _course_line(crossing: Crossing, beat: CrossingBeat, locale: String) -> String:
-	var east: bool = CrossingCourse.way_round(crossing, beat) == CrossingSteer.EAST
+func _course_line(beat: CrossingBeat, way: int, locale: String) -> String:
+	var east: bool = way == CrossingSteer.EAST
 	if beat.kind == CrossingBeat.Kind.ROCK:
 		return HudText.pick(text.rock_go_east if east else text.rock_go_west, locale)
 	return HudText.pick(text.debris_go_east if east else text.debris_go_west, locale)
@@ -550,6 +578,7 @@ func _refresh() -> void:
 	_label.visible = shown and not covered
 	_track.visible = shown
 	if not shown:
+		_danger.hush()
 		_line_panel.visible = false
 		_line.visible = false
 		return
@@ -585,17 +614,46 @@ func _refresh() -> void:
 	var passed_s: float = crossing.elapsed_s - _seen_s if _seen_s >= 0.0 else 0.0
 	_seen_s = crossing.elapsed_s
 	_hold_opening(crossing, locale, passed_s)
+	_called = null
 	var said: String = current_line(locale)
+	var danger: Call = _called
 	var job_line: String = jobs.line(locale)
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
+	var before: String = _line.text if _line_panel.visible else ""
+	if said.is_empty():
+		HudGhost.leave(_line_panel)
+		HudGhost.leave(_line)
 	_line_rows = maxi(rows.size(), 1)
 	_line_wide = HudStyle.widest_px(rows) + 2.0 * HudStyle.WORDS_PAD if not rows.is_empty() else 0.0
 	_line.text = "\n".join(rows)
 	_line_panel.visible = not said.is_empty()
 	_line.visible = _line_panel.visible
 	_place_line()
+	_answer(crossing, danger, said, before)
 	_track.queue_redraw()
+
+
+# la-pantalla-responde: the row says that its line changed from `before`. A danger called since the last
+# one told slides in; any other new line pops. The words, their plate and the mark move as one.
+func _answer(crossing: Crossing, danger: Call, said: String, before: String) -> void:
+	if danger != null and danger.line != said:
+		danger = null
+	if danger != null and danger.asks:
+		if _line.text != before or not _danger.visible:
+			_words_px = 0.0
+			for row: String in _line.text.split("\n"):
+				_words_px = maxf(_words_px, HudStyle.text_px(row))
+		_danger.tell(line_rect(), danger.way, danger.due_s - crossing.elapsed_s, _words_px)
+	else:
+		_danger.hush()
+	var told: bool = danger != null and danger.asks and danger.at_s > _told_at_s + Crossing.EPSILON_S
+	if told:
+		_told_at_s = danger.at_s
+		danger_told.emit(said)
+	if told or (_line.text != before and _line.visible):
+		for piece: Control in [_line_panel, _line, _danger] as Array[Control]:
+			HudPop.play(piece, HudPop.SLIDE if told else HudPop.POP, Vector2.DOWN)
 
 
 # deriva-a-la-vista: the strip, its track and the line row follow `strip_rect` and `line_rect`.

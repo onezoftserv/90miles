@@ -139,6 +139,8 @@ func bind(meters: SurvivalMeters) -> void:
 	_stung_row.set_active(meters.has_status(DataEnums.Status.STUNG))
 	_poisoned_row.set_active(meters.has_status(DataEnums.Status.POISON))
 	_burnt_row.set_active(meters.has_status(DataEnums.Status.SUNBURN))
+	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row, _stung_row, _poisoned_row, _burnt_row]:
+		row.settle()
 	_fill_status_rows()
 	_refresh_rows()
 

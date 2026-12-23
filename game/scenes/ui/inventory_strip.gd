@@ -315,6 +315,7 @@ func refresh() -> void:
 		return
 	if body.inventory.slots.size() != _views.size():
 		_rebuild(body.inventory.slots.size())
+	_leave_with_body()
 	visible = not body.left_island and not screen_shown and not watching
 	_use_key = InputLabels.label_for(USE_ACTION, device, text, _locale())
 	_give_key = InputLabels.label_for(GIVE_ACTION, device, text, _locale()) if InputMap.has_action(GIVE_ACTION) else ""
@@ -326,8 +327,16 @@ func refresh() -> void:
 	_show_dimming(true)
 
 
+# de-una-pantalla-a-otra: a body taken off the island (La captura, a boat) takes its strip along: the strip
+# is gone in one frame, and a copy of it goes down with the rest of the HUD.
+func _leave_with_body() -> void:
+	if visible and _has_body() and body.left_island:
+		HudGhost.leave(self, Vector2.DOWN)
+
+
 func _process(delta: float) -> void:
 	if not _has_body() or body.left_island or screen_shown or watching:
+		_leave_with_body()
 		visible = false
 		_cancel_use()
 		_cancel_give()
@@ -522,6 +531,7 @@ func _begin_use() -> void:
 	if reason != ItemUser.Reason.OK:
 		notice.show_line(refusal_line(reason, selected, plan.use_index, plan.target))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_use_plan = plan
 	_use_slot = selected
@@ -608,6 +618,7 @@ func _begin_give() -> void:
 	if reason != HandOver.Reason.OK:
 		notice.show_line(HandOver.refusal_line(reason, session.player_name(session.peer_of(to)), text, _locale()))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_give_slot = selected
 	_give_item_id = body.inventory.slots[selected].item_id
@@ -624,6 +635,7 @@ func _begin_set_down() -> void:
 	if reason != SetDown.Reason.OK:
 		notice.show_line(SetDown.refusal_line(reason, text, _locale()))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_dropping = true
 	_give_slot = selected
@@ -672,6 +684,7 @@ func _on_give_refused(reason: int, to_peer: int) -> void:
 		return
 	notice.show_line(HandOver.refusal_line(reason as HandOver.Reason, session.player_name(to_peer), text, _locale()))
 	AudioManager.play_sfx(REFUSE_SOUND)
+	slot_view(selected).refuse()
 
 
 ## The item line with the give key added when a teammate is in reach and it fits `width` pixels:

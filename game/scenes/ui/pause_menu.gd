@@ -166,6 +166,10 @@ func open() -> bool:
 	leave_button.visible = RunSaveKeeper.of(session) != null
 	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
+	# la-pantalla-responde: the menu comes up as the dark does; the focus is its own from the first frame.
+	if not visible:
+		HudPop.play(frame, HudPop.SLIDE, Vector2.DOWN)
+		HudShade.dim($Shade as CanvasItem)
 	visible = true
 	_hold(not frozen)
 	resume_button.grab_focus()
@@ -327,6 +331,7 @@ func _open_view(opened: Control, opener: Button) -> void:
 	view = opened
 	frame.visible = false
 	views.add_child(opened)
+	HudPop.play(opened, HudPop.SLIDE, Vector2.DOWN)
 
 
 func _on_abandon_confirmed() -> void:

@@ -4,6 +4,7 @@ extends Control
 ## tiger's boss bar is (its name, a bar, one line) under the top rows: "EL CICLÓN", the share of its
 ## time still to blow, and whether the sea is rising or going down. It reads the island's keeper on
 ## this peer and changes nothing.
+## la-pantalla-responde: it arrives and goes as the boss's bar does (BigBarCue).
 
 const NODE_NAME: StringName = &"StormBar"
 const BAR_SIZE: Vector2 = Vector2(180.0, 6.0)
@@ -15,6 +16,7 @@ var shown: bool = false
 var share: float = 0.0
 var line: String = ""
 var title: String = ""
+var _cue: BigBarCue = BigBarCue.new()
 
 
 func _init() -> void:
@@ -27,8 +29,14 @@ func _ready() -> void:
 	add_to_group(BossBar.GROUP)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	var left_share: float = share
 	step()
+	visible = _cue.step(delta, shown, share if shown else left_share, line)
+	# Its own alpha: the HUD takes a staged scene's pieces away by their `modulate`.
+	self_modulate.a = _cue.alpha()
+	if visible:
+		queue_redraw()
 
 
 func bind(run_session: CoopSession) -> void:
@@ -58,20 +66,18 @@ func drawn_rect() -> Rect2:
 
 
 func _draw() -> void:
-	if not shown:
-		return
 	var width: float = get_viewport_rect().size.x
 	var left: float = (width - BAR_SIZE.x) / 2.0
 	var top: float = BossBar.top_px(self, line)
 	var font: Font = get_theme_default_font()
-	if font != null:
+	if font != null and _cue.words():
 		_outlined(font, Vector2(left, top - 2.0), title, HudStyle.CREAM)
-	var bar := Rect2(Vector2(left, top), BAR_SIZE)
+	var bar := _cue.grown(Rect2(Vector2(left, top), BAR_SIZE))
 	draw_rect(bar.grow(1.0), HudStyle.OUTLINE)
 	draw_rect(bar, HudStyle.TRACK)
-	draw_rect(Rect2(bar.position, Vector2(BAR_SIZE.x * share, BAR_SIZE.y)), HudStyle.ALERT)
-	if font != null:
-		_outlined(font, Vector2(left, top + BAR_SIZE.y + FONT_PX + 2.0), line, HudStyle.CREAM)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, BAR_SIZE.y)), HudStyle.ALERT)
+	if font != null and _cue.words():
+		_outlined(font, Vector2(left, top + BAR_SIZE.y + FONT_PX + 2.0 + _cue.line_rise()), line, HudStyle.CREAM)
 
 
 func _outlined(font: Font, at: Vector2, text: String, colour: Color) -> void:

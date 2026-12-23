@@ -15,6 +15,8 @@ extends Control
 ## `texts()` and `finished` are the same with or without a picture.
 
 signal finished
+## de-una-pantalla-a-otra: a line of the scene or of the libreta came in.
+signal line_written
 
 ## A press this soon after the card shows is a button still held from the run: it skips nothing.
 const ACCEPT_DELAY_S: float = 0.5
@@ -35,6 +37,9 @@ var picture: EndingPicture = null
 ## las-estampas: how many of the pages are the scene's, written on the caption (0 without a picture).
 var scene_count: int = 0
 
+## de-una-pantalla-a-otra: whether the shell's fade still hides the card: its time does not run meanwhile.
+var in_the_dark: Callable = Callable()
+
 # Each page is {header, text}; a page with an empty header is written with no header line.
 var _pages: Array[Dictionary] = []
 var _shown: int = 0
@@ -43,6 +48,9 @@ var _age_s: float = 0.0
 var _playing: bool = false
 var _shade_from: float = SHADE_ALPHA
 var _shade_t: float = SHADE_S
+# de-una-pantalla-a-otra: how the lines move on the caption and on the card.
+var _caption_feed: LineFeed = null
+var _card_feed: LineFeed = null
 
 @onready var card: PanelContainer = %Card
 @onready var shade: ColorRect = %Shade
@@ -54,6 +62,11 @@ var _shade_t: float = SHADE_S
 @onready var _view: SubViewport = %View
 @onready var _scene_title: Label = %SceneTitle
 @onready var _scene_lines: VBoxContainer = %SceneLines
+
+
+func _ready() -> void:
+	_caption_feed = LineFeed.new(_scene_lines, caption)
+	_card_feed = LineFeed.new(_lines, card)
 
 
 ## Reads `pages` back, the first at once. las-estampas: with `shown`, the ending's picture, the first
@@ -137,6 +150,8 @@ func skip() -> void:
 
 
 func _process(delta: float) -> void:
+	if in_the_dark.is_valid() and in_the_dark.call():
+		return
 	advance(delta)
 
 
@@ -165,13 +180,17 @@ func _write_next() -> void:
 	if picture != null and index < scene_count:
 		_write_caption(page, index == 0)
 	else:
+		# Before the scene closes: a card that comes in now slides as one, and has no lines to walk.
+		_card_feed.before()
 		if caption.visible:
 			_close_scene()
 		_lines.add_child(_entry(page))
+		_card_feed.write()
 	var carry: float = minf(_left_s, 0.0)
 	_left_s = Libreta.reading_time(page.get("text", "")) + carry
 	if _shown >= _pages.size():
 		_left_s += END_HOLD_S
+	line_written.emit()
 
 
 # A page as the card writes it: its header (dimmed) when it has one, then its text.
@@ -203,6 +222,7 @@ func _show_picture(shown: EndingPicture, scene_pages: int) -> void:
 		scene_count = 0
 	elif picture.get_parent() != _view:
 		_view.add_child(picture)
+		EndingLife.give(picture)
 	picture_view.visible = with_picture
 	caption.visible = with_picture
 	_center.visible = not with_picture
@@ -218,15 +238,19 @@ func _write_caption(page: Dictionary, first: bool) -> void:
 	if first:
 		_scene_title.text = page.get("text", "")
 		return
+	_caption_feed.before()
 	_scene_lines.add_child(_entry(page))
 	while _scene_lines.get_child_count() > CAPTION_LINES:
 		_scene_lines.get_child(0).free()
+	_caption_feed.write()
 
 
 # las-estampas: the scene is read: the caption goes, the centred card comes and the shade comes down.
 func _close_scene() -> void:
+	HudGhost.leave(caption, Vector2.DOWN, true)
 	caption.visible = false
 	_center.visible = true
+	HudPop.play(card, HudPop.SLIDE, Vector2.DOWN)
 	_shade_from = shade.color.a
 	_shade_t = 0.0
 
@@ -235,7 +259,8 @@ func _step_shade(seconds: float) -> void:
 	if _shade_t >= SHADE_S:
 		return
 	_shade_t = minf(_shade_t + seconds, SHADE_S)
-	shade.color.a = lerpf(_shade_from, SHADE_ALPHA, _shade_t / SHADE_S)
+	# de-una-pantalla-a-otra: in the fade's own even steps.
+	shade.color.a = lerpf(_shade_from, SHADE_ALPHA, roundf(_shade_t / SHADE_S * ScreenFade.SHADE_STEPS) / ScreenFade.SHADE_STEPS)
 
 
 func _label(text: String) -> Label:
