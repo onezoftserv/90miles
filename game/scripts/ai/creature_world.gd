@@ -137,9 +137,11 @@ func players() -> Array[PlayerBody]:
 			if rider != null and CoopSession.is_alive(rider) and crossing.rider_state(peer) != Crossing.Rider.DEAD:
 				found.append(rider)
 		return found
+	# noche-con-cuatro: with no crossing anywhere, nobody rides one.
+	var at_sea: bool = Crossing.is_any()
 	for node: Node in _tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
-		if body != null and CoopSession.is_alive(body) and not body.left_island and Crossing.ridden_by(CoopSession.of(body), peer_of(body)) == null:
+		if body != null and CoopSession.is_alive(body) and not body.left_island and (not at_sea or Crossing.ridden_by(CoopSession.of(body), peer_of(body)) == null):
 			found.append(body)
 	return found
 

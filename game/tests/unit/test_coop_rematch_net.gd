@@ -99,12 +99,15 @@ func test_two_players_again() -> void:
 	assert_eq(papo_summary.note.text, WAITING_NOTE)
 	var old_papo_session: int = papo.session.get_instance_id()
 	var old_host_session: CoopSession = host.session
+	papo.menu_sounds.played.clear()
 	_pick_otra_vez(host)
 	assert_eq(host.flow, GameShell.Flow.LOBBY, "the host's lobby shows at once")
 	assert_true(_lobby_of(host).start_button.visible, "with Empezar viaje")
 	assert_false(is_instance_valid(old_host_session), "the host's old run is gone")
 	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)), "Papo's new lobby lists both")
+	assert_true(papo.menu_sounds.played.has(&"guamo"), "the conch calls whoever left the summary open")
+	assert_false(papo.menu_sounds.played.has(&"seat_in"), "in place of a chair")
 	assert_true(await shells.wait(func() -> bool: return _lobby_of(host).rows() == rows), "so does the host's")
 	assert_same(shells.peer_of(papo), papo_peer, "Papo's client opened no new connection")
 	assert_eq(shells.peer_id(papo), papo_id, "and kept its peer id")

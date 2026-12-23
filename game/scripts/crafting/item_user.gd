@@ -245,8 +245,9 @@ static func missing_opener(item: ItemData, actor: PlayerBody) -> DataEnums.Capab
 
 ## Host: one unit (one use of an item with uses) leaves slot `index` of `actor`'s bag for the pot or for
 ## a companion to eat, as if `actor` had it: what opens it wears, and what it leaves (the empty can, the
-## conch's shell) is theirs. Returns whether it left.
-static func hand_over_one(actor: PlayerBody, index: int) -> bool:
+## conch's shell) is theirs, unless `leaves` is false (the pot can still give the can back). Returns
+## whether it left.
+static func hand_over_one(actor: PlayerBody, index: int, leaves: bool = true) -> bool:
 	var item := item_at(actor, index)
 	if item == null or missing_opener(item, actor) != DataEnums.Capability.NONE:
 		return false
@@ -255,7 +256,7 @@ static func hand_over_one(actor: PlayerBody, index: int) -> bool:
 		_spend_consumed_tools(opened, actor)
 	if item.durability <= 0:
 		return actor.inventory.take_from_slot(index, 1) == 1
-	actor.inventory.spend_use(index)
+	actor.inventory.spend_use(index, leaves)
 	return true
 
 

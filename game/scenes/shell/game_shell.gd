@@ -190,6 +190,7 @@ func _ready() -> void:
 	trail = RunTrail.attach(self)
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
+	menu_sounds.own_look = _own_look
 	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
@@ -653,6 +654,7 @@ func _begin_party_run() -> void:
 			alive = alive or (peer_id != CoopSession.HOST_ID and not row["dead"])
 		if not alive:
 			(screen as LobbyScreen).show_line(LobbyScreen.NOBODY_ALIVE)
+			MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 			return
 	session.begin_run()
 
@@ -768,6 +770,7 @@ func _show_host_failure() -> void:
 		return
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
 	title.show_error(text if not text.is_empty() else Habla.t(HOST_FAILED) % port)
+	MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
 # Hosting failed after the request returned: back to the title, which says why.
@@ -792,7 +795,7 @@ func _on_join_failed() -> void:
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED)
+	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 
 # An invite or a platform "join game". Taken on the next idle step if a menu screen shows,
@@ -840,11 +843,12 @@ func _on_host_lost() -> void:
 		_end_run.call_deferred()
 		if not screen is JoinScreen:
 			show_join()
-		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED))
+		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
+		MenuSounds.say(MenuSoundTuning.Said.LEFT)
 		_backdrop.visible = true
 		_end_run.call_deferred()
 		return
@@ -858,6 +862,8 @@ func _on_host_lost() -> void:
 	flow = Flow.HOST_LOST
 	if in_run and session != null and not session.put_away:
 		_add_up_cut(SummaryScreen.CUT_NOTE)
+	play_shell_music(flow)
+	MenuSounds.say(MenuSoundTuning.Said.KEPT if session != null and session.put_away else MenuSoundTuning.Said.DROPPED)
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
 	host_lost_screen.back_requested.connect(_leave_host_lost)
@@ -929,6 +935,12 @@ func _leave_host_lost() -> void:
 		host_lost_screen.queue_free()
 		host_lost_screen = null
 	back_to_title()
+
+
+# los-menus-contestan: the look slot of this machine's player, whose instrument they talk with (0 with no run).
+func _own_look() -> int:
+	var own: PlayerBody = session.body(session.multiplayer.get_unique_id()) if is_instance_valid(session) else null
+	return own.look_slot if own != null else 0
 
 
 ## Solo: the offline peer, a session that spawns the one player at once, straight to the run. Any
@@ -1012,6 +1024,7 @@ func _on_rematch_called() -> void:
 	if session == null or session.multiplayer.is_server():
 		return
 	_rematch_lobby = true
+	MenuSounds.say(MenuSoundTuning.Said.CALLED)
 	# al-bote: whoever is still reading how it went keeps their summary up, and goes when they are done.
 	var reading: SummaryScreen = screen as SummaryScreen if flow == Flow.SUMMARY else null
 	_on_joining()
@@ -1053,6 +1066,7 @@ func _leave_dead() -> void:
 func _leave_for_later() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null and saving.leave():
+		MenuSounds.say(MenuSoundTuning.Said.KEPT)
 		if saving is PartySaveKeeper:
 			# The word that the run is kept gets there before the connection closes.
 			var until_s: float = clock.call() + PUT_AWAY_S
@@ -1064,6 +1078,7 @@ func _leave_for_later() -> void:
 			back_to_title()
 	elif hud != null:
 		hud.notice.show_line(RunSaveKeeper.REFUSED)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
 ## Ends the run (if any), cancels a host or join under way, goes offline and shows the title; before it, once, the

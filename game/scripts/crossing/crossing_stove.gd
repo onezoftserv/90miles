@@ -136,8 +136,8 @@ func leak_in_reach(crossing: Crossing, by: Node) -> bool:
 	return false
 
 
-## Host: `peer` eats a portion. The first one cooks the stew as the beach's pot would; each gives the
-## dish's own food and, unless the mix went bad, the tuning's morale.
+## Host: `peer` eats a portion. The first one cooks the stew as the beach's pot would, and has the empty
+## cans; each gives the dish's own food and, unless the mix went bad, the tuning's morale.
 func eat(crossing: Crossing, peer: int) -> bool:
 	var body := crossing.body_of(peer)
 	if body == null or not can_eat(crossing, body):
@@ -145,6 +145,7 @@ func eat(crossing: Crossing, peer: int) -> bool:
 	if portions <= 0:
 		dish = table.dish_for(ids, spoiled, _item)
 		portions = table.units_for(ids, spoiled, _item)
+		table.give_remainders(ids, body.inventory, _item)
 		ids.clear()
 		fresh.clear()
 		spoiled = false

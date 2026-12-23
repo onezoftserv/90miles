@@ -58,6 +58,9 @@ const UNWRITTEN: Array[StringName] = [
 	&"take_apart",
 	# entre-socios: one's own hands on a rope and in a game already on the screen.
 	&"rope_haul", &"toss_caught", &"hand_count", &"hand_shown", &"hand_draw", &"tow_creak",
+	# los-menus-contestan: the menus, whose words are already on the screen.
+	&"note_shut", &"card_in", &"pencil_line", &"run_kept", &"no_answer", &"line_dropped", &"sample_ambience",
+	&"sample_music",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

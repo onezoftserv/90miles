@@ -285,6 +285,7 @@ func ask_leave() -> void:
 	if not refused.is_empty():
 		line.text = refused
 		line.visible = true
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return
 	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
 	_open_view(box, leave_button)
