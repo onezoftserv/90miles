@@ -75,6 +75,8 @@ func test_a_run_kept_for_later_opens_on_the_same_one() -> void:
 	perfil.save()
 	assert_true(shell.go_on_solo())
 	var keeper := LibretaKeeper.of(shell.session)
+	# A run gone on with opens its libreta a frame later, once the island is up (LibretaKeeper.go_on).
+	await wait_process_frames(2)
 	assert_eq(keeper.card.text_shown(), opened)
 	assert_eq(String(keeper.book().promise().id), "libreta_promise_1")
 	await wait_process_frames(4)
