@@ -29,6 +29,7 @@ func _toma_rayo() -> void:
 	await ashore(&"sandbar", 1, 300.0)
 	await at_sea(&"raft", [CrossingBeat.create(3.0, K.SQUALL_WARN), CrossingBeat.create(6.0, K.SQUALL)], [&"raft_vela"])
 	crossing.tie(1)
+	expects("¡Ñó, cayó cerquita! Pa'l piso, pa'l piso.", "Ñó, that one landed close! Get down, get down.")
 	var strikes: Array[int] = [0]
 	crossing.lightning.fell.connect(func(_point: Vector2, _strike: int) -> void:
 		strikes[0] += 1
@@ -124,6 +125,8 @@ func _toma_guardacostas() -> void:
 	while crossing.elapsed_s < 4.0:
 		await frames(1)
 	rolls()
+	# The trailer says it again in its own letters.
+	expects("tres copias, y no hay papel carbón.", "three copies, and there's no carbon paper.")
 	await _stills("guardacostas", 14.0)
 
 
@@ -204,6 +207,14 @@ func _toma_patrulla() -> void:
 		(spawns.get(&"_in_port") as Dictionary).clear()
 		spawns.call_patrol()
 	var boat: Creature = spawns.creatures(&"patrol_boat")[0]
+	var english: bool = language == "en"
+	var patrol: PatrolData = boat.data.patrol
+	calls_out("%s_squad_LAND" % boat.data.id, patrol.squad_land_lines_en if english else patrol.squad_land_lines_es,
+			"The inspection has begun. Even the coconuts will be counted." if english else "Comienza la inspección. Se contarán hasta los cocos.")
+	expects("Se contarán hasta los cocos.", "Even the coconuts will be counted.")
+	# The arrow to the raft's place would cross their words.
+	shell.hud.site_arrow.modulate.a = 0.0
+	expects("Aquí no hay na' que ver, compañero.", "Nothing to see here, comrade.")
 	var brain := boat.brain as PatrolRoute
 	brain.set_clock(boat.data.patrol.horizon_warning_s + 30.0)
 	boat.advance(0.0)

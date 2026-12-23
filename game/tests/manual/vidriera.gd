@@ -34,6 +34,8 @@ var _said: Array[SpeechBubble] = []
 var _layers: Array[CanvasLayer] = []
 var _settings_path: String = ""
 var _walks: Dictionary[int, MoveIntent] = {}
+## Words of the game that a picture counts on, until they are read on screen.
+var _awaited: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -59,6 +61,9 @@ func _main() -> void:
 	await call("_toma_" + toma)
 	if _failed:
 		return
+	if not _awaited.is_empty():
+		fail("nobody said «%s»" % "» nor «".join(_awaited))
+		return
 	print("VIDRIERA cuts %d" % Engine.get_frames_drawn())
 	_leave(0)
 
@@ -77,6 +82,8 @@ func _leave(code: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _awaited.is_empty() and Engine.get_process_frames() % 10 == 0:
+		_read_the_screen()
 	if not _is_bare or not is_instance_valid(session):
 		return
 	# Both show themselves when they have something to say.
@@ -286,6 +293,38 @@ func holds(peer: int) -> void:
 ## A line over `peer`'s head, in the language of the pictures.
 func say(peer: int, spanish: String, english: String) -> void:
 	_said.append(session.show_bubble(body(peer), english if language == "en" else spanish))
+
+
+## The guard calls out `words`, one of the `ways` it has of saying `stem` (CoopSession.called). A new profile hears
+## the plain one, and its name is a real institution's: the pictures of the page leave that one out.
+func calls_out(stem: String, ways: PackedStringArray, words: String) -> void:
+	var way: int = ways.find(words)
+	if way < 0:
+		fail("the guard no longer says «%s»" % words)
+		return
+	var others: Callable = session.next_way
+	session.next_way = func(each: String, count: int) -> int:
+		return way if each == stem else (others.call(each, count) as int if others.is_valid() else 0)
+
+
+## The picture counts on these words of the game: the take fails when nobody says them. Lines take turns from run
+## to run, and a new one must not slip into the page unread.
+func expects(spanish: String, english: String) -> void:
+	if with_hud:
+		_awaited.append(english if language == "en" else spanish)
+
+
+func _read_the_screen() -> void:
+	for node: Node in get_tree().root.find_children("*", "", true, false):
+		var item := node as CanvasItem
+		var written: Variant = node.get(&"text")
+		if item == null or not item.is_visible_in_tree() or not written is String:
+			continue
+		# A bubble breaks its words into rows by itself.
+		var line: String = (written as String).replace("\n", " ")
+		for words: String in _awaited.duplicate():
+			if line.contains(words):
+				_awaited.remove_at(_awaited.find(words))
 
 
 ## The middle of the island's cell `cell`.

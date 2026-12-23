@@ -34,5 +34,6 @@ Four fresh viewers watched the first cut without knowing each other's notes: som
 - **One swimmer among dolphins is out,** from the trailer, the page and the clips. To a Cuban in Miami that is the boy found at sea in 1999, not Plan D. The page may still say that dolphins are a way off a cay.
 - **What cannot be read on a phone is said again in the trailer's letters** (the captain's carbon paper), and a shot that says "up to 4 players" shows four.
 - **The screenshots without a HUD are close-ups,** because a car a tenth of the picture wide is a red dot on the store's list. The first three say who, what and what goes wrong: four in a car, the raft half built, the sail on fire.
+- **A line the page counts on is checked.** Since the game's lines take turns from run to run, a take names the words its picture needs and fails when nobody says them. The guards on the beach count the coconuts: the plain line has a real institution's name in it.
 
 Turned down: a more Cuban line in place of "What could go wrong?" (the bolt answers this one), a fifth plan, the logo at the start (the page has it above the video) and crabs in daylight, when they do not come.
