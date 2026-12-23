@@ -7,14 +7,14 @@ extends Resource
 
 ## How it gets away from a threat.
 enum Escape {
-	## It lifts and flies off, fading with height.
+	## It lifts and flies off, out of the picture.
 	FLY,
-	## It runs a few steps and digs itself into the ground.
+	## It runs a few steps and digs itself into the ground (its frames' `burrow`).
 	BURROW,
 }
 
 @export var id: StringName = &""
-## The frames it is drawn with (a creature's own frames).
+## The frames it is drawn with (a creature's own, or its own small ones).
 @export var frames: SpriteFrames = null
 ## The state names CreatureAnim picks its animations by: standing, and getting away.
 @export var idle_state: StringName = &"idle"
@@ -25,6 +25,11 @@ enum Escape {
 @export var tint: Color = Color.WHITE
 ## The feet's row under the frame's middle, as in CreatureArtEntry.foot_px.
 @export var foot_px: float = 5.0
+
+## los-bichos-vivos: ground covered by each picture of its walk (0: by the clock), and how long it holds its idle's
+## first picture between two looks round, as in CreatureArtEntry.
+@export var stride_px: float = 0.0
+@export var idle_rest_s: Vector2 = Vector2.ZERO
 
 @export_group("Where")
 ## Terrains it stands on.
@@ -42,13 +47,13 @@ enum Escape {
 @export_group("Scatter")
 ## Tiles per second while it gets away.
 @export var flee_speed_tiles_s: float = 6.0
-## Seconds from the start of its escape until it is gone.
+## Seconds from the start of its escape until it is gone (BURROW) or as high as it goes (FLY).
 @export var flee_s: float = 1.2
 ## BURROW: the last seconds of the escape are the digging in.
 @export var burrow_s: float = 0.4
 ## FLY: pixels it climbs while it flies off.
 @export var flee_lift_px: float = 24.0
-## Seconds with no threat near its spot before it comes back, and seconds it takes to show again.
+## Seconds with no threat near its spot before it comes back, and seconds a burrower takes to come out.
 @export var return_s: float = 12.0
 @export var fade_in_s: float = 0.6
 ## It sidesteps a player this near (tiles) without leaving; 0 means it ignores players.

@@ -229,7 +229,7 @@ func test_the_four_slot_looks_compose_and_differ() -> void:
 			continue
 		assert_same(look, art.slot_looks[slot])
 		assert_eq(LookComposer.compose(look).fallbacks, PackedStringArray(), "slot %d composes with no fallback" % slot)
-		assert_eq(look.outfit_id, &"outfit_tee_shorts")
+		assert_eq(look.outfit_id, Pinta.CLOTHES[look.body_id], "in the cut of its body (se-ve-el-cambio)")
 		assert_eq(look.item_id, &"")
 		bodies.append(look.body_id)
 		hairs[look.hair_id] = true
@@ -252,9 +252,10 @@ func test_every_shipped_body_outfit_and_hair_composes_with_closed_outlines() -> 
 	var outline: Dictionary = ArtChecks.family_outline(ROOT.path_join("look.png"), _tuning().outline_colors)
 	for body: StringName in BODIES:
 		for hair: StringName in HAIRS:
-			var image: Image = _image(LookComposer.compose(_look(body, 0, hair)))
-			var label: String = "%s + outfit_tee_shorts + %s" % [body, hair]
-			assert_eq(ArtChecks.check_outline(label, image, outline, CELL, ArtChecks.family_rule(ROOT.path_join("look.png"))), PackedStringArray())
+			for outfit: StringName in [&"outfit_tee_shorts", &"outfit_tee_saya"]:
+				var image: Image = _image(LookComposer.compose(_look(body, 0, hair, outfit)))
+				var label: String = "%s + %s + %s" % [body, outfit, hair]
+				assert_eq(ArtChecks.check_outline(label, image, outline, CELL, ArtChecks.family_rule(ROOT.path_join("look.png"))), PackedStringArray())
 
 
 ## art-guardacostas D2: every soldier look composes with closed black outlines and none of the key ramp

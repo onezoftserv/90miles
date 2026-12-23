@@ -77,6 +77,9 @@ const REFUSAL_KEYS: Dictionary[ItemUser.Reason, StringName] = {
 	ItemUser.Reason.NO_USE: &"no_use",
 	ItemUser.Reason.DOWN: &"down",
 	ItemUser.Reason.AT_SEA: &"at_sea",
+	ItemUser.Reason.FLARE_LOST: &"flare_lost",
+	ItemUser.Reason.FLARES_ENOUGH: &"flares_enough",
+	ItemUser.Reason.LIGHT_WATER: &"light_water",
 }
 const NOT_NOW_KEY: StringName = &"not_now"
 const CONDITION_KEY: StringName = &"condition"
@@ -149,6 +152,13 @@ var _card_key: String = ""
 var _card_inputs: Array = []
 # The names of what each item goes into, by item id and locale.
 var _recipe_names: Dictionary[String, PackedStringArray] = {}
+## la-jaba-en-la-mano: where a phone's glass draws the slots, wide enough for a finger (`put_on_glass`);
+## empty, as on a computer, the strip draws its own.
+var row_on_glass: Rect2 = Rect2()
+## A finger rests on the selected slot there: its card shows, as under the card button.
+var card_on_glass: bool = false
+# How far right what stands beside that row may reach.
+var _room_end: float = INF
 
 @onready var panel: PanelContainer = $Panel
 @onready var item_line_panel: PanelContainer = $ItemLinePanel
@@ -311,9 +321,21 @@ func slot_view(index: int) -> StripSlot:
 
 ## The row of slots in HUD coordinates.
 func strip_rect() -> Rect2:
+	if row_on_glass.has_area():
+		return row_on_glass
 	var width: float = _views.size() * StripSlot.SIZE.x + maxf(_views.size() - 1, 0.0) * SLOT_GAP
 	var top: float = VIEW_SIZE.y - BOTTOM_MARGIN - StripSlot.SIZE.y
 	return Rect2(floorf((VIEW_SIZE.x - width) / 2.0), top, width, StripSlot.SIZE.y)
+
+
+## la-jaba-en-la-mano: the slots are drawn on a phone's glass, in `row`; what stands at its right keeps
+## short of `room_end`, or goes over the row's end. An empty row gives them back.
+func put_on_glass(row: Rect2, room_end: float = INF) -> void:
+	if row == row_on_glass and room_end == _room_end:
+		return
+	row_on_glass = row
+	_room_end = room_end
+	_layout()
 
 
 ## Redraws everything from the bound body's inventory.
@@ -472,19 +494,24 @@ static func reads_band(condition: ConditionData) -> bool:
 
 ## Why `action` would do nothing (inventory-hud "Uses that would do nothing"): on a teammate, that
 ## they do not need it; else the line of the first meter it raises ("No tienes sed."), of the one
-## status it cures ("No 'tás sangrando."), or that there is nothing to cure.
+## status it cures ("No 'tás sangrando."), or that there is nothing to cure; lo-que-dice-la-tarjeta: of one
+## whose only gain was had today (the solar charger), that.
 static func wasted_line(action: ItemUseData, actor: PlayerBody, target: PlayerBody, target_name: String, words: HudText, locale: String = Habla.locale) -> String:
 	if target != null and target != actor:
 		return words.refusal(&"wasted_other", locale) % target_name
 	var cures: Array[DataEnums.Status] = []
+	var had: bool = false
 	for effect: EffectData in action.effects:
+		if not EffectApplier.still_to_be_had(effect, actor, target):
+			had = true
+			continue
 		if effect.kind == EffectData.Kind.METER_ADD and effect.amount > 0.0:
 			return words.wasted_meter(effect.meter, locale)
 		if effect.kind == EffectData.Kind.CURE_STATUS and not cures.has(effect.status):
 			cures.append(effect.status)
 	if cures.size() == 1:
 		return words.wasted_status(cures[0], locale)
-	return words.refusal(&"wasted_cures", locale)
+	return words.refusal(&"wasted_today" if had and cures.is_empty() else &"wasted_cures", locale)
 
 
 ## Whether the local player left the island by a route and is on the crossing (design D11).
@@ -506,6 +533,8 @@ func _use_down() -> bool:
 # sin-apretar: the card button's hold; one press keeps the card open until the next, while there is
 # something to read about.
 func _card_down(holds_item: bool) -> bool:
+	if card_on_glass:
+		return true
 	var down: bool = InputMap.has_action(CARD_ACTION) and Input.is_action_pressed(CARD_ACTION)
 	return _card_press.read(PlayerInput.one_press, down, holds_item and accepts_input())
 
@@ -750,12 +779,14 @@ func card_text(index: int) -> ItemCardText:
 		return ItemCardText.new()
 	var locale := _locale()
 	var solo: bool = session == null or not is_instance_valid(session) or session.peer_ids().size() <= 1
-	return ItemCardText.build(item, body.inventory.slots[index], body, card_tuning, text, locale, recipes_for(item, locale), solo)
+	var rotten: bool = Spoilage.state_at(body, index) == Spoilage.State.PODRIDO
+	return ItemCardText.build(item, body.inventory.slots[index], body, card_tuning, text, locale, recipes_for(item, locale, rotten), solo)
 
 
-## The names of the recipes `item` goes into, by id or by one of its tags, in the catalog's order.
-func recipes_for(item: ItemData, locale: String) -> PackedStringArray:
-	var key: String = "%s|%s" % [item.id, locale]
+## The names of the recipes `item` goes into, by id or by one of its tags, in the catalog's order. One
+## `rotten` counts for no tag (la-sal: "un pescado" is never a podrido one), only by its id.
+func recipes_for(item: ItemData, locale: String, rotten: bool = false) -> PackedStringArray:
+	var key: String = "%s|%s|%s" % [item.id, locale, rotten]
 	if _recipe_names.has(key):
 		return _recipe_names[key]
 	var names: PackedStringArray = []
@@ -767,7 +798,7 @@ func recipes_for(item: ItemData, locale: String) -> PackedStringArray:
 		for stage: BuildStageData in recipe.stages:
 			takes = takes or (stage != null and stage.inputs.has(item.id))
 		for tag: DataEnums.ItemTag in recipe.input_tags:
-			takes = takes or item.tags.has(tag)
+			takes = takes or (item.tags.has(tag) and not rotten)
 		var recipe_name: String = recipe.get_display_name(locale)
 		if takes and not recipe_name.is_empty() and not names.has(recipe_name):
 			names.append(recipe_name)
@@ -809,6 +840,8 @@ func _update_card() -> void:
 	var held := body.inventory.slots[selected]
 	# Freshness left is read to the 10 s: the card says minutes, or seconds under two minutes.
 	var inputs: Array = [selected, held.item_id, held.count, held.uses_left, _locale(), body.inventory.tuning.weight_limit, floori(ItemCardText.spoil_left(held, card_tuning) / 10.0)]
+	# lo-que-dice-la-tarjeta: and the card of food that turns while it is read turns with it.
+	inputs.append(Spoilage.state_at(body, selected))
 	# fruta-roja: an open card of an unknown plant turns into the whole card once it is named.
 	inputs.append(PlantLooks.hides(ItemUser.item_at(body, selected), body))
 	inputs.append(Letra.size)
@@ -828,7 +861,9 @@ func _hide_card() -> void:
 
 # "[V] Ficha" right of the strip, above the weight, while the selected slot holds an item.
 func _show_card_hint(holds_item: bool) -> void:
-	var line: String = card_tuning.word(&"hint", _locale()) % _card_key if holds_item and not _card_key.is_empty() else ""
+	# On a phone's glass the card has its own button in sight.
+	var named: bool = holds_item and not _card_key.is_empty() and not row_on_glass.has_area()
+	var line: String = card_tuning.word(&"hint", _locale()) % _card_key if named else ""
 	if card_hint.text != line:
 		card_hint.text = line
 		_place_side(card_hint_panel, card_hint, -HINT_RISE)
@@ -877,6 +912,7 @@ func _layout() -> void:
 	var row := strip_rect()
 	for i: int in _views.size():
 		_views[i].position = row.position + Vector2(i * (StripSlot.SIZE.x + SLOT_GAP), 0.0)
+	_slots.visible = not row_on_glass.has_area()
 	_place(panel, row)
 	_place_line()
 	_place_side(weight_panel, weight_label, WEIGHT_DROP)
@@ -889,6 +925,8 @@ func _place_side(window: PanelContainer, words: Label, drop: float) -> void:
 	var row := strip_rect()
 	var width: float = minf(HudStyle.text_px(words.text) + 2.0 * WORDS_PAD, WEIGHT_WIDTH)
 	var rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + drop, width, LINE_HEIGHT)
+	if rect.end.x > _room_end:
+		rect.position = Vector2(row.end.x - width, row.position.y - LINE_RISE)
 	_place(window, rect)
 	_place(words, rect.grow_individual(-WORDS_PAD, 0.0, 0.0, 0.0))
 
@@ -985,7 +1023,7 @@ func _show_line() -> void:
 		if to != null:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif far != null:
-			line = with_give(line, _give_key, text.line(&"toss", locale), session.player_name(session.peer_of(far)))
+			line = with_give(line, _give_key, text.line(&"pitch" if AlBate.of(session).would_pitch(item.id, far) else &"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop", locale), "")
 	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0:
@@ -1041,9 +1079,17 @@ func cures_now(index: int) -> bool:
 
 
 # What the refusal check reads besides the inventory: being at sea, being down, the meters (whole
-# points: a use is wasted only within a point of full) and the statuses.
+# points: a use is wasted only within a point of full), the statuses and (lo-armado-cumple), for a flare or
+# a lamp in the bag, whether its light would go anywhere from where the player stands and faces.
 func _dimming_inputs() -> Array:
-	var inputs: Array = [at_sea(), body.downed, body.meters.status_flags]
+	# lo-que-dice-la-tarjeta: and what comes once a day, already had or to be had again.
+	var inputs: Array = [at_sea(), body.downed, body.meters.status_flags, body.meters.gains_taken, WeatherManager.sky.clock.day]
+	for index: int in body.inventory.slots.size():
+		var item: ItemData = ItemUser.item_at(body, index)
+		if item == null:
+			continue
+		for use: ItemUseData in item.uses:
+			inputs.append(ItemUser.light_reason(use, body))
 	for meter: DataEnums.Meter in [DataEnums.Meter.THIRST, DataEnums.Meter.HUNGER, DataEnums.Meter.HEAT, DataEnums.Meter.ENERGY, DataEnums.Meter.MORALE, DataEnums.Meter.HEALTH]:
 		inputs.append(roundi(body.meters.value(meter)))
 	return inputs

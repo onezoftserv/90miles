@@ -54,6 +54,14 @@ func _drawn(creature: Creature) -> StringName:
 	return sprite.animation if sprite.visible else &""
 
 
+# What it plays `seconds` later.
+func _drawn_after(creature: Creature, seconds: float) -> StringName:
+	var last: StringName = &""
+	for frame: int in ceili(seconds * 60.0):
+		last = _drawn(creature)
+	return last
+
+
 func test_every_creature_that_was_drawn_from_shapes_has_frames_and_an_entry() -> void:
 	var art := load(CreatureArt.STANDARD_PATH) as CreatureArt
 	for id: StringName in REDRAWN:
@@ -108,7 +116,8 @@ func test_a_sleeping_creature_plays_sleep_and_one_without_a_brain_its_stir_step(
 	var hutia := rig.creature(&"hutia", Vector2i(2, 4))
 	assert_eq(_drawn(hutia), &"idle")
 	hutia.asleep = true
-	assert_eq(_drawn(hutia), &"sleep", "a sleeping hutía curls up")
+	assert_eq(_drawn(hutia), &"idle", "los-bichos-vivos: it lies down first")
+	assert_eq(_drawn_after(hutia, 0.4), &"sleep", "a sleeping hutía curls up")
 	hutia.asleep = false
 	hutia.state_id = COWER
 	assert_eq(_drawn(hutia), &"cower")
@@ -122,7 +131,8 @@ func test_a_sleeping_creature_plays_sleep_and_one_without_a_brain_its_stir_step(
 	tied.stir_level = Stir.Level.SWARM
 	assert_eq(_drawn(tied), &"swarm", "the tied dog barks at the end of its rope")
 	tied.asleep = true
-	assert_eq(_drawn(tied), &"sleep", "asleep wins over the stir step")
+	assert_ne(_drawn(tied), &"swarm", "asleep wins over the stir step")
+	assert_eq(_drawn_after(tied, 0.4), &"sleep")
 	var dog := rig.creature(&"stray_dog", Vector2i(2, 20))
 	dog.stir_level = Stir.Level.ALERT
 	dog.state_id = HUNGRY

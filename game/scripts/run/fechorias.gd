@@ -7,7 +7,7 @@ extends Node
 ## one player offline.
 
 ## In this order on the wire and in a saved run: new ones go last.
-enum Deed { THREW, BONKED, GOT_BONKED, GAVE, RAISED, FISHED, BUILT, HEALED, ROPED, LOST_DRAW, JOKED, POINTED, CLIMBED, BITTEN, READ, WENT_DOWN }
+enum Deed { THREW, BONKED, GOT_BONKED, GAVE, RAISED, FISHED, BUILT, HEALED, ROPED, LOST_DRAW, JOKED, POINTED, CLIMBED, BITTEN, READ, WENT_DOWN, BATTED }
 
 const NODE_NAME: StringName = &"Fechorias"
 ## More than any run gets to; what a peer takes from the host is held to it.

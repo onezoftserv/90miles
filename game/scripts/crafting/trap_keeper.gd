@@ -8,7 +8,7 @@ extends Node
 ## creatures of its item's `trap_catches` that stand within `trap_reach_tiles` of it. At the step from
 ## night to dawn, a trap that lay through `trap_min_night_s` of night and noted a creature catches one
 ## of them on `trap_chance` of dawns times its setter's Pesca luck (la-nasa's rule): that creature's
-## loot is thrown out beside it as pick-ups with the take hold, and the trap loses `trap_wear` uses
+## loot (its `trap_loot`, when it has one) is thrown out beside it as pick-ups with the take hold, and the trap loses `trap_wear` uses
 ## (none left: it is gone, the catch stays). Every trap's night and visits then start again. A trap
 ## whose pick-up is gone (taken back, freed with its island) is dropped at the next step. Nothing here
 ## is synced: the trap and its catch are pick-ups, which the pickup spawner shows every client. The
@@ -168,10 +168,11 @@ func _catch(trap: SetTrap, creature_id: StringName) -> void:
 		return
 	session.run_record.set_flag(RunRecord.HUNTED_FLAG)
 	var at: Vector2 = trap.item.position
+	var held: Dictionary[StringName, int] = creature.trap_loot if not creature.trap_loot.is_empty() else creature.loot
 	var piece: int = 0
-	for id: StringName in creature.loot:
-		if creature.loot[id] > 0:
-			session.spawn_pickup(id, creature.loot[id], at + CATCH_THROW_PX.rotated(float(piece) * TAU / 6.0), tuning.trap_take_hold_s, at)
+	for id: StringName in held:
+		if held[id] > 0:
+			session.spawn_pickup(id, held[id], at + CATCH_THROW_PX.rotated(float(piece) * TAU / 6.0), tuning.trap_take_hold_s, at)
 			piece += 1
 	_wear(trap)
 

@@ -10,5 +10,7 @@ downed_name_color = Color(0.85098039, 0.34117647, 0.38823529, 1)
 blink_hz = 3.0
 name_gap_px = 2.0
 name_glyphs = 12
+standing_glyphs = 8
+name_lighten = 0.6
 slide_step_px = 11.0
 slide_tries = 6

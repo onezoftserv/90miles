@@ -1,6 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/creatures/land_crab.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/creatures/land_crab_tell.png" id="2_tell"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0_0"]
 atlas = ExtResource("1_sheet")
@@ -41,6 +42,26 @@ region = Rect2(128, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_9_0"]
 atlas = ExtResource("1_sheet")
 region = Rect2(144, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Tell_0"]
+atlas = ExtResource("2_tell")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Tell_1"]
+atlas = ExtResource("2_tell")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Tell_2"]
+atlas = ExtResource("2_tell")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Tell_3"]
+atlas = ExtResource("2_tell")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Tell_4"]
+atlas = ExtResource("2_tell")
+region = Rect2(64, 0, 16, 16)
 
 [resource]
 animations = [{
@@ -91,12 +112,37 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_6_0")
+"texture": SubResource("AtlasTexture_0_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_7_0")
+"texture": SubResource("AtlasTexture_2_0")
 }],
 "loop": true,
 "name": &"pinch",
 "speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Tell_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Tell_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Tell_2")
+}],
+"loop": false,
+"name": &"windup",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Tell_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Tell_4")
+}],
+"loop": false,
+"name": &"bite",
+"speed": 8.0
 }]

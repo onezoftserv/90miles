@@ -40,6 +40,7 @@ taken_lines_es = PackedStringArray("Ya 'tá arriba. Dale, sigue la vuelta.", "Ag
 taken_lines_en = PackedStringArray("Got one aboard. Keep going around.", "Hold on tight, this thing has no seat belts.", "It's a squeeze, but in my neighborhood one of these carries the whole family.")
 haul_tiles = 1.0
 haul_s = 2.0
+haul_hold_s = 10.0
 chase_break_tiles = 10.0
 capture_standoff_s = 300.0
 

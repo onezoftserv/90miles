@@ -7,6 +7,6 @@ script = ExtResource("1_look")
 id = &"balsera_triguena"
 body_id = &"body_woman"
 skin_row = 1
-outfit_id = &"outfit_tee_shorts"
+outfit_id = &"outfit_tee_saya"
 hair_id = &"hair_6"
 item_id = &""

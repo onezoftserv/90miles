@@ -102,6 +102,8 @@ func _ready() -> void:
 	_draw_alive()
 	_draw_statuses()
 	interactable.interacted.connect(_on_used)
+	# los-bichos-vivos: on a client its figure and shadow walk between two synced places.
+	GlideParts.give(self, [sprite, get_node_or_null(^"Shadow") as Node2D])
 
 
 ## The host's values reach every client (a joiner gets them with its first sync).
@@ -153,6 +155,13 @@ func prompt_target(by: Node, locale: String) -> String:
 	if own == null or data == null:
 		return data.get_display_name(locale) if data != null else ""
 	return own.call(&"prompt_for", self, by, locale)
+
+
+## lo-que-dice-la-tarjeta: the tool `by` is missing to open the food in their hand for it, or NONE
+## (InteractPrompt.tool_lines asks an interactable's parent).
+func missing_tool(by: Node) -> DataEnums.Capability:
+	var own := keeper()
+	return own.call(&"missing_tool", data.companion, by) if own != null and data != null and alive else DataEnums.Capability.NONE
 
 
 ## The run's CompanionKeeper on this peer (the one in its group with this node's multiplayer), or

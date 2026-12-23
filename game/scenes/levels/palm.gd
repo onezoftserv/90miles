@@ -9,6 +9,8 @@ extends Node2D
 signal coconuts_changed(count: int)
 
 const COCONUT_ID: StringName = &"coco"
+## las-manos-en-la-obra: where in its picture the coconuts hang, from its foot.
+const CROWN_PX: Vector2 = Vector2(0.0, -34.0)
 
 ## Changed by the host's climbs. The island's PalmSync sends it to every client, a joiner included
 ## (coop-networking "Structure state on every peer"), where it changes only to the host's count.
@@ -40,6 +42,10 @@ func _on_interacted(by: Node) -> void:
 	if player == null or coconuts <= 0 or player.inventory.add(COCONUT_ID, 1) <= 0:
 		return
 	coconuts -= 1
+	# las-manos-en-la-obra: the coconut comes down from the crown into the hands, on every peer.
+	var session := CoopSession.of(player)
+	if session != null:
+		session.show_take(COCONUT_ID, global_position + CROWN_PX, player)
 	Fechorias.tally(player, Fechorias.Deed.CLIMBED)
 	# tool-verbs: a machete in hand knocks the coconut down from the ground, so nobody climbs
 	# and nobody pays the climb.

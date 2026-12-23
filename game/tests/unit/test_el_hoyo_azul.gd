@@ -667,7 +667,7 @@ func test_the_outboard_fitting_is_data() -> void:
 	assert_eq(MotorPush.share(fitted), 0.35, "a third of the crossing, as the boatman's tow")
 	assert_eq(MotorPush.share([&"raft_tanque"] as Array[StringName]), 0.0, "no motor, no push")
 	assert_true(HeavyLoads.is_heavy(&"wreck_motor"), "the outboard is carried in both hands")
-	assert_eq(CrossingTuning.standard().motor_min_left_s, 60.0)
+	assert_eq(CrossingTuning.standard().motor_min_left_s, 20.0, "the floor of every tow")
 	assert_eq(ContentValidator.validate(catalog), PackedStringArray())
 
 
@@ -680,11 +680,14 @@ func test_the_outboard_cuts_the_start_of_the_crossing() -> void:
 	var plain: CrossingPlan = MotorPush.applied(_motor_plan(), [&"raft_tanque"] as Array[StringName], tuning)
 	assert_eq(plain.length_s, 200.0, "a raft without it keeps its plan")
 	assert_eq(_times(plain), [40.0, 100.0, 160.0] as Array[float])
-	var towed: CrossingPlan = LancheroTow.towed(_motor_plan(), 0.35, 60.0, tuning.min_gap_s, tuning.squall_blow_s)
+	var towed: CrossingPlan = LancheroTow.towed(_motor_plan(), 0.35, 20.0, tuning.min_gap_s, tuning.squall_blow_s)
 	assert_almost_eq(MotorPush.applied(towed, fitted, tuning).length_s, 84.5, 0.001, "the tow, then the motor")
-	var short := CrossingPlan.create(80.0, [CrossingBeat.create(30.0, CrossingBeat.Kind.SHARK_PASS, 0, 1), CrossingBeat.create(60.0, CrossingBeat.Kind.FLOTSAM, 1, 0)] as Array[RefCounted])
+	# lo-que-dice-la-mar: every crossing the game rolls gets its stretch under power, the sail's too.
+	assert_almost_eq(MotorPush.applied(CrossingPlan.create(45.0), fitted, tuning).length_s, 29.25, 0.001, "45 s: a third and a bit less")
+	assert_almost_eq(MotorPush.applied(CrossingPlan.create(24.0), fitted, tuning).length_s, 20.0, 0.001, "never under the floor")
+	var short := CrossingPlan.create(20.0, [CrossingBeat.create(8.0, CrossingBeat.Kind.SHARK_PASS, 0, 1), CrossingBeat.create(14.0, CrossingBeat.Kind.FLOTSAM, 1, 0)] as Array[RefCounted])
 	var kept: CrossingPlan = MotorPush.applied(short, fitted, tuning)
-	assert_eq(kept.length_s, 80.0, "too short to cut: it keeps its length")
+	assert_eq(kept.length_s, 20.0, "already at the floor: it keeps its length")
 	assert_eq(kept.events.size(), 1, "and loses its worst beat, the shark")
 	assert_eq(MotorPush.spent(fitted), [&"raft_tanque"] as Array[StringName], "the motor is spent; the drum stays")
 
@@ -704,8 +707,7 @@ func test_a_launch_spends_the_outboard_and_cuts_the_hosts_plan() -> void:
 		fittings.append(crossing.fittings)
 	assert_eq(fittings[0], [&"raft_tanque"], "no motor: the fittings as they were")
 	assert_eq(fittings[1], [&"raft_tanque"], "the motor is spent as the crossing starts")
-	if lengths[0] * 0.65 >= CrossingTuning.standard().motor_min_left_s:
-		assert_almost_eq(lengths[1], lengths[0] * 0.65, 0.01, "the same roll, cut by the motor's share")
+	assert_almost_eq(lengths[1], lengths[0] * 0.65, 0.01, "the same roll, cut by the motor's share")
 	NetManager.leave()
 
 

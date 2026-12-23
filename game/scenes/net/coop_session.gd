@@ -351,6 +351,8 @@ var _unaware: Dictionary[int, bool] = {}
 var _joined: int = 0
 ## Host: numbers the pick-ups it spawns, so every peer gives a node the same name.
 var _pickup_serial: int = 0
+# las-manos-en-la-obra: the last flight shown of each item: [peer, physics frame].
+var _took: Dictionary[StringName, Array] = {}
 # ahi-te-va: the host counts the throws (each picks the next line); everybody, by thrower, when they may call
 # out again.
 var _toss_count: int = 0
@@ -406,7 +408,9 @@ func _ready() -> void:
 	Cangrejos.of(self)
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
+	AlBate.of(self)
 	Llegadas.of(self)
+	SinGasolina.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -1624,6 +1628,7 @@ func show_handed(from_peer: int, to_peer: int, item_id: String) -> void:
 	if not _is_from_host() or item_id.length() > 64:
 		return
 	item_handed.emit(from_peer, to_peer, StringName(item_id))
+	TakeFly.hand_over(self, body(from_peer), body(to_peer), StringName(item_id))
 
 
 ## The asking client: the host refused its hand-over.
@@ -1667,6 +1672,11 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	if reason != HandOver.Reason.OK:
 		return reason
 	var item_id: StringName = giver.inventory.slots[slot].item_id
+	# al-bate: a ball to somebody with a stick in hand is a pitch.
+	if AlBate.of(self).would_pitch(item_id, to):
+		AlBate.of(self).pitch(peer, slot, target_peer)
+		Fechorias.tally(giver, Fechorias.Deed.THREW)
+		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
@@ -2064,6 +2074,9 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	var player := _acting_body(peer)
 	if player == null or player.left_island or player.movement_state == MovementStep.Move.DIVE:
 		return Pelea.Outcome.REFUSED
+	# al-bate: with a pitch on its way, the press is a swing at the ball.
+	if AlBate.of(self).swing(peer):
+		return Pelea.Outcome.MISSED
 	var candidates: Array[Node] = []
 	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
 		if _is_own(node):
@@ -2102,8 +2115,9 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool, weapon_id: String) 
 	var arc := SwingArc.new()
 	arc.direction = toward.normalized()
 	arc.landed = landed
-	var weapon := GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null
-	arc.weapon = weapon.sprite if weapon != null else null
+	if landed and toward != Vector2.ZERO:
+		arc.struck_at = player.global_position + toward
+	arc.arm(GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null)
 	player.add_child(arc)
 
 
@@ -2132,32 +2146,41 @@ func hear_feat(key: StringName) -> void:
 
 
 ## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
-## draws its icon flying into their hands.
-func show_take(item_id: StringName, at: Vector2, taker: PlayerBody) -> void:
+## draws its icon flying into their hands. las-manos-en-la-obra: `fished`, it comes out of the water where each
+## peer drew the line; nothing else that reaches an angler does.
+func show_take(item_id: StringName, at: Vector2, taker: PlayerBody, fished: bool = false) -> void:
 	if not multiplayer.is_server() or taker == null:
 		return
 	var peer: int = peer_of(taker)
 	if peer <= 0:
 		return
-	draw_take.rpc(item_id, at, peer)
+	_took[item_id] = [peer, Engine.get_physics_frames()]
+	draw_take.rpc(item_id, at, peer, fished)
+
+
+## las-manos-en-la-obra: whether the flight of `item_id` to `taker` was already shown on this tick.
+func took_now(item_id: StringName, taker: PlayerBody) -> bool:
+	return _took.get(item_id, []) == [peer_of(taker), Engine.get_physics_frames()]
 
 
 @rpc("authority", "call_local", "reliable")
-func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
+func draw_take(item_id: StringName, at: Vector2, peer_id: int, fished: bool = false) -> void:
 	var player := body(peer_id)
 	if player == null or not at.is_finite():
 		return
-	_fly_to(item_id, at, player, TakeFly.LIFE_S, TakeFly.HOP_PX)
+	_fly_to(item_id, at, player, 0.0, 0.0, fished)
 
 
-# Draws `item_id` flying from `at` (global pixels) into `player`'s hands.
-func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float, hop_px: float) -> void:
+# Draws `item_id` flying from `at` (global pixels) into `player`'s hands, in its own time and as high as it asks
+# with 0 (TakeFly).
+func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float, hop_px: float, fished: bool = false) -> void:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
 	var fly := TakeFly.new()
 	fly.from = at
 	fly.life_s = life_s
 	fly.hop_px = hop_px
 	fly.target = player
+	fly.fished = fished
 	# fruta-roja: an unknown plant flies as its run's look.
 	fly.texture = PlantLooks.shown_icon(item, self) if item != null else null
 	add_child(fly)
@@ -2165,19 +2188,23 @@ func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float
 
 ## Host (la-pelea): a creature of `id` died at `at` (global pixels); every peer draws the puff, and
 ## each client counts the kill in its own run record, so its album keeps the run's kills as the
-## host's does (coop-full-run). With no `id` it is a thing that came apart (los-rincones).
-func show_kill(at: Vector2, id: StringName = &"") -> void:
+## host's does (coop-full-run). With no `id` it is a thing that came apart (los-rincones). los-bichos-vivos:
+## `who` is the creature's node name, the same on every peer: a client's copies stand where they were a moment
+## ago, so in a bunch the place alone names the wrong one.
+func show_kill(at: Vector2, id: StringName = &"", who: StringName = &"") -> void:
 	if multiplayer.is_server():
-		draw_kill.rpc(at, String(id))
+		draw_kill.rpc(at, String(id), String(who))
 
 
 @rpc("authority", "call_local", "reliable")
-func draw_kill(at: Vector2, id: String = "") -> void:
+func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	if not at.is_finite():
 		return
 	var puff := DeathPuff.new()
 	# los-rincones: with no creature's name it is a thing that came apart, and sounds like one.
 	puff.of_thing = id.is_empty()
+	# los-bichos-vivos: an animal that is seen to fall raises its own dust as it lands.
+	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
 	add_child(puff)
 	puff.global_position = at
 	# The host counted it where it died. A client counts only a kind it knows.

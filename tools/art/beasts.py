@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import beast_moments  # noqa: E402
 import paint  # noqa: E402
 import png  # noqa: E402
 
@@ -1753,7 +1754,7 @@ FRAMES = {
     "morena": ((28, 28), 7, _HIDER),
     "serpiente": ((28, 28), 7, _HIDER),
     "boa": ((36, 30), 8, {**_HIDER, "hold": (3.0, True, [7, 5])}),
-    "picua": ((32, 14), 5, {"idle": (4.0, True, [0, 1, 0, 2]), "move": (10.0, True, [0, 1, 0, 2]), "dart": (10.0, True, [3, 4])}),
+    "picua": ((32, 14), 5, {"idle": (4.0, True, [0, 1, 0, 2]), "move": (10.0, True, [0, 1, 0, 2]), "dart": (10.0, True, [3, 4]), "bite": (8.0, False, [3, 0])}),
     "remora": ((22, 12), 4, {"idle": (2.0, True, [0, 1]), "cling": (3.0, True, [2, 3])}),
     "agujon": ((34, 16), 4, {"idle": (3.0, True, [0, 1]), "leap": (6.0, True, [2, 3])}),
     "rata": ((26, 16), 10, {"idle": (4.0, True, [0, 0, 1, 0]), "move": (12.0, True, [2, 3, 4, 5]), "steal": (4.0, True, [6, 7]), "pinch": (6.0, True, [8, 9])}),
@@ -1770,6 +1771,11 @@ FRAMES = {
     "hormigas": ((24, 18), 4, {"idle": (1.5, True, [0, 1]), "prick": (6.0, True, [2, 3])}),
     "erizos": ((26, 20), 4, {"idle": (1.5, True, [0, 1]), "prick": (4.0, True, [2, 3])}),
 }
+
+
+# con-dientes: the warnings, bites, deaths and dives, after the cells above.
+for _name, _moment in beast_moments.moments(sys.modules[__name__]).items():
+    MAKERS[_name], FRAMES[_name] = beast_moments.with_moments(sys.modules[__name__], MAKERS[_name], FRAMES[_name], _moment)
 
 
 def frames_text(name):

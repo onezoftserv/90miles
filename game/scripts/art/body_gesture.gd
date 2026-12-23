@@ -11,6 +11,8 @@ const LOOK: StringName = &"look"
 const WORK: StringName = &"work"
 const ROW: StringName = &"row"
 const TALK: StringName = &"talk"
+## las-manos-en-la-obra: fishing: the arm back, the cast, the line held, the strike.
+const FISH: StringName = &"fish"
 const SWING: StringName = &"swing"
 const TAKE: StringName = &"take"
 const USE: StringName = &"use"
@@ -46,6 +48,8 @@ var now: StringName = &""
 var frame: int = 0
 ## Where the gesture is aimed (Vector2.ZERO: nowhere): the body faces it while the gesture lasts.
 var toward: Vector2 = Vector2.ZERO
+## las-manos-en-la-obra: the frame of `doing` its cause asks for (`FishingLook.body_frame`), or -1.
+var asked_frame: int = -1
 ## Whether the eyes are shut now, for a pose that has its own shut frame (sitting).
 var eyes_shut: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -88,8 +92,8 @@ func step(delta: float, upright: bool, moving: bool, doing: StringName = &"", at
 	_struck_s += delta
 	_step_blink(delta)
 	if _once != &"":
-		if now == _once:
-			_once_s += delta
+		# Its time runs also while the feet hide it, or a sip on the way would be drunk again at the next stop.
+		_once_s += delta
 		if _once_s >= ONCE_S[_once] or not upright:
 			_once = &""
 	now = &""
@@ -136,6 +140,8 @@ func _once_frame() -> int:
 
 
 func _doing_frame() -> int:
+	if asked_frame >= 0:
+		return asked_frame
 	match _doing:
 		ROW:
 			return floori(_doing_s * PACE_FPS) % ROW_FRAMES

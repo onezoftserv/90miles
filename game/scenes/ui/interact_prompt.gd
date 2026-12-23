@@ -316,6 +316,19 @@ static func waiting_lines(on: Interactable, player: PlayerBody, words: HudText, 
 	return shown
 
 
+## lo-que-dice-la-tarjeta (crafting-inventory "What opens a can"): the row over the pot or a companion for
+## food in `player`'s hand that they carry nothing to open: "Te falta con qué abrir la lata."
+static func tool_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	var owner_node: Node = on.get_parent() if on != null else null
+	if owner_node == null or not owner_node.has_method(&"missing_tool"):
+		return shown
+	var tool: DataEnums.Capability = owner_node.call(&"missing_tool", player)
+	if tool != DataEnums.Capability.NONE:
+		shown.append(words.refusal(InventoryStrip.CONDITION_KEY, locale) % words.tool_phrase(tool, locale))
+	return shown
+
+
 ## la-jefa-avisa: the line a raft's launch prompt adds while el tigre hunts within earshot of the
 ## raft, so a launch now would carry her pass at sea (TigerHunt.rammer). It never refuses the launch.
 static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -581,6 +594,7 @@ func tick(delta: float) -> void:
 	# la-candela-dice: a lit fire says what has to be in hand, and what is not done yet.
 	shown.append_array(Candela.lines(target, body, text, _locale()))
 	shown.append_array(waiting_lines(target, body, text, _locale()))
+	shown.append_array(tool_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
 	_facts = PackedStringArray()
 	var site := target.get_parent() as BuildSite

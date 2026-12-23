@@ -36,7 +36,7 @@ least = 6
 name_es = "Manos Llenas"
 name_en = "Open Hands"
 why_es = "dio %d cosas sin pedir na'. Eso en Cuba no lo hace ni la bodega."
-why_en = "gave away %d things and asked for nothing. Not even the ration store does that."
+why_en = "gave away %d things and asked for nothing. Not even the bodega does that."
 
 [sub_resource type="Resource" id="nombrete_04"]
 script = ExtResource("2_row")
@@ -146,6 +146,15 @@ name_en = "Seven Lives"
 why_es = "cayó %d veces y aquí está la cuenta. Le quedan pocas."
 why_en = "went down %d times, and here's the tally. Not many left."
 
+[sub_resource type="Resource" id="nombrete_20"]
+script = ExtResource("2_row")
+deed = 16
+least = 3
+name_es = "Cuarto Bate"
+name_en = "Cleanup Hitter"
+why_es = "metió %d batazos. Lo firmaron por dos cocos y un pan."
+why_en = "got %d hits. Signed for two coconuts and a bread roll."
+
 [sub_resource type="Resource" id="nombrete_16"]
 script = ExtResource("2_row")
 name_es = "Turismo Nacional"
@@ -165,7 +174,7 @@ script = ExtResource("2_row")
 name_es = "Reserva del Estado"
 name_en = "State Reserve"
 why_es = "guardando fuerzas pa' cuando haga falta. Que avisen."
-why_en = "saving strength for when it's needed. Let them know."
+why_en = "saving strength for when it's needed. Somebody give a shout."
 
 [sub_resource type="Resource" id="nombrete_19"]
 script = ExtResource("2_row")
@@ -176,4 +185,4 @@ why_en = "was there. Which is no small thing."
 
 [resource]
 script = ExtResource("1_table")
-rows = Array[ExtResource("2_row")]([SubResource("nombrete_00"), SubResource("nombrete_01"), SubResource("nombrete_02"), SubResource("nombrete_03"), SubResource("nombrete_04"), SubResource("nombrete_05"), SubResource("nombrete_06"), SubResource("nombrete_07"), SubResource("nombrete_08"), SubResource("nombrete_09"), SubResource("nombrete_10"), SubResource("nombrete_11"), SubResource("nombrete_12"), SubResource("nombrete_13"), SubResource("nombrete_14"), SubResource("nombrete_15"), SubResource("nombrete_16"), SubResource("nombrete_17"), SubResource("nombrete_18"), SubResource("nombrete_19")])
+rows = Array[ExtResource("2_row")]([SubResource("nombrete_00"), SubResource("nombrete_01"), SubResource("nombrete_02"), SubResource("nombrete_03"), SubResource("nombrete_04"), SubResource("nombrete_05"), SubResource("nombrete_06"), SubResource("nombrete_07"), SubResource("nombrete_08"), SubResource("nombrete_09"), SubResource("nombrete_10"), SubResource("nombrete_11"), SubResource("nombrete_12"), SubResource("nombrete_13"), SubResource("nombrete_14"), SubResource("nombrete_15"), SubResource("nombrete_20"), SubResource("nombrete_16"), SubResource("nombrete_17"), SubResource("nombrete_18"), SubResource("nombrete_19")])

@@ -260,6 +260,11 @@ func test_three_dives_raise_the_outboard_and_the_raft_spends_it_on_the_next_cros
 	var crossing := shell.crossings[0] as Crossing
 	assert_false(crossing.fittings.has(FITTING), "its jug of fuel is spent as the crossing starts")
 	assert_gte(crossing.plan.length_s, CrossingTuning.standard().motor_min_left_s, "never shorter than the floor")
+	# lo-que-dice-la-mar: the same sea without the motor, and the Strait's stretch the last crossing adds.
+	var left: int = IslandTravel.of(shell.session).journey_index()
+	var uncut: float = CrossingRig.rolled(&"raft", left, crossing.sea_seed).length_s
+	var stretch: float = EstrechoTuning.standard().extra_s if Journey.is_last(left) else 0.0
+	assert_almost_eq(crossing.plan.length_s, uncut * 0.65 + stretch, 0.01, "its first stretch went by under power")
 
 
 func test_lionfish_ring_the_hole_sting_a_swimmer_and_a_spear_kills_one() -> void:

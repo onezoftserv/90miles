@@ -5,7 +5,8 @@ extends RefCounted
 ## and then sinks for good. A swimmer takes it back by touch (their own or a mate's); a rider aboard
 ## fishes it out with a short hold when it floats within reach; so the swimmer chooses: chase it, or
 ## climb back aboard and let it go. Keepsakes, items flagged `kept_overboard` (the knife) and worn
-## gear never go. The host owns the list and the inventories; clients hold what it sent in the
+## gear never go. lo-que-dice-la-mar: what a rider is given at sea and has no room for (a gift, a landed
+## fish, what a can leaves) floats there too, by the same rules (`lay`). The host owns the list and the inventories; clients hold what it sent in the
 ## play state ("adrift") and draw it. Solo is the same rule with no mate to fish it out.
 
 ## One floating thing on the wire: [id, item id, count, lane, astern px, sinks at, owner, dropped at].
@@ -44,13 +45,26 @@ func fell_in(crossing: Crossing, peer: int) -> Dictionary:
 	# lo-tuyo: what is worn is on the body, not in the hand, even with its slot selected (the life vest).
 	if held.worn or not drops(body.inventory.item_for(held.item_id)):
 		return {}
+	var thing: Dictionary = lay(crossing, peer, held.item_id, held.count, held.uses_left, held.spoil_left_s)
+	body.inventory.take_from_slot(slot, held.count)
+	dropped_at[peer] = crossing.elapsed_s
+	return thing
+
+
+## Host: `count` of `item` float astern of `peer`'s deck, in the lane they stand in, theirs to take back
+## (lo-que-dice-la-mar: also what had no room in their bag). Returns the floating thing, or an empty
+## Dictionary for a rider with no deck.
+func lay(crossing: Crossing, peer: int, item: StringName, count: int, uses: int = -1, spoil: float = -1.0) -> Dictionary:
+	var body := crossing.body_of(peer)
+	if body == null or count <= 0 or not crossing.vessel_of(peer).has_integrity():
+		return {}
 	var deck: Rect2 = crossing.deck_rect_of(peer)
 	var thing: Dictionary = {
 		"id": _next_id,
-		"item": held.item_id,
-		"count": held.count,
-		"uses": held.uses_left,
-		"spoil": held.spoil_left_s,
+		"item": item,
+		"count": count,
+		"uses": uses,
+		"spoil": spoil,
 		"lane": crossing.steer.position + (body.global_position.x - crossing.deck_center().x) / Crossing.TILE_PX,
 		"y": deck.end.y - crossing.deck_center().y + tuning.astern_tiles * Crossing.TILE_PX,
 		"from_s": crossing.elapsed_s,
@@ -58,11 +72,9 @@ func fell_in(crossing: Crossing, peer: int) -> Dictionary:
 		"owner": peer,
 	}
 	_next_id += 1
-	body.inventory.take_from_slot(slot, held.count)
 	adrift.append(thing)
 	while adrift.size() > maxi(tuning.max_adrift, 1):
 		_sink(crossing, adrift[0])
-	dropped_at[peer] = crossing.elapsed_s
 	crossing.touch()
 	return thing
 
@@ -194,7 +206,9 @@ func line_for(crossing: Crossing, peer: int, locale: String) -> String:
 	if sank_at.has(peer) and now >= sank_at[peer] and now < sank_at[peer] + tuning.line_s:
 		return CrossingText.pick(tuning.sank, locale)
 	if dropped_at.has(peer) and now >= dropped_at[peer] and now < dropped_at[peer] + tuning.line_s:
-		return CrossingText.pick(tuning.dropped, locale)
+		if crossing.vessel_of(peer).intact():
+			return CrossingText.pick(tuning.dropped, locale)
+		return CrossingText.pick(tuning.dropped_dived if CrossingCalls.carrier_lives(crossing) else tuning.dropped_broken, locale)
 	return ""
 
 

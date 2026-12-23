@@ -372,6 +372,9 @@ func struck(amount: float, by: Node2D) -> bool:
 			brain.on_struck(self, world, by as PlayerBody)
 			state_id = brain.state
 		return false
+	# lo-armado-cumple: a last answer to the blow that killed it.
+	if brain != null and world != null and by is PlayerBody:
+		brain.on_killed(self, world, by as PlayerBody)
 	_die()
 	return true
 
@@ -474,7 +477,7 @@ func _die() -> void:
 				piece += 1
 		carried.clear()
 		# coop-full-run: a counted kill is counted by every client too (its album).
-		session.show_kill(global_position, data.id if world != null else CoopSession.UNCOUNTED_KILL)
+		session.show_kill(global_position, data.id if world != null else CoopSession.UNCOUNTED_KILL, name)
 		# la-hazana: a kill worth a libreta line (a boss, the first moray) is written by every peer.
 		session.tell_feat(StringName("kill_%s" % data.id))
 	if world != null:
