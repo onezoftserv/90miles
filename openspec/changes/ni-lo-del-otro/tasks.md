@@ -1,0 +1,2 @@
+- [x] 1.1 The marks at the view's edge keep clear of every speech bubble on show.
+- [x] 1.2 Test: 1 player offline and somebody else who speaks.

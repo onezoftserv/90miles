@@ -25,6 +25,9 @@ static func lines(session: CoopSession, peer: int, layout: IslandLayoutData, tex
 	if not beached.is_empty():
 		shown.append(beached)
 	for id: StringName in routes.told:
+		# lo-que-ya-se-fue: the boat that left, or that the hurricane took, is struck off.
+		if routes.has_gone(id):
+			continue
 		var hint: String = routes.hint_of(id, locale)
 		if not hint.is_empty():
 			shown.append(hint)

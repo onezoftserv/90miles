@@ -108,6 +108,6 @@ func _say(player: PlayerBody, key: StringName, line: String) -> void:
 		return
 	if ConditionCheck.can_speak(player):
 		last_line = OtrosOjos.say(session, key, line, CoopSession.locale_of(session))
-		session.show_bubble(player, last_line, null, LINE_S)
+		session.say_in_turn(player, last_line, LINE_S)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

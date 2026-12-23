@@ -2506,10 +2506,16 @@ func show_call(speaker: Node2D, text: String) -> void:
 ## Puts `text` over `speaker` (replacing a bubble already there) and plays `voice` if given.
 func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_s: float = SpeechBubble.SHOW_S) -> SpeechBubble:
 	var old := speaker.get_node_or_null(NodePath(BUBBLE_NAME))
+	var bubble := SPEECH_BUBBLE_SCENE.instantiate() as SpeechBubble
 	if old != null:
+		var cut := old as SpeechBubble
+		if cut != null:
+			bubble.after = cut.after
+			# acaba-de-decirlo: what waited for its turn and was cut before it was understood is said after this.
+			if cut.in_turn and not cut.is_understood():
+				bubble.say_after(cut.text, cut.show_s, true, cut.up_s())
 		speaker.remove_child(old)
 		old.queue_free()
-	var bubble := SPEECH_BUBBLE_SCENE.instantiate() as SpeechBubble
 	bubble.name = BUBBLE_NAME
 	bubble.text = text
 	bubble.voice = voice
@@ -2518,6 +2524,40 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 	if voice == null:
 		bubble_shown.emit(speaker, text)
 	return bubble
+
+
+## acaba-de-decirlo: puts `text` over `speaker` once what they are saying has been read: at once when they say
+## nothing. For what can wait (the sky, the tide, smoke far off). A danger, an answer and a chat phrase go
+## through show_bubble, which waits for nobody; what one of those cuts short here is said after it.
+func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHOW_S) -> void:
+	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
+	if up != null and not up.is_queued_for_deletion() and not (up.is_read() and up.after.is_empty()):
+		up.say_after(text, show_s)
+		return
+	show_bubble(speaker, text, null, show_s).in_turn = true
+
+
+## acaba-de-decirlo: `speaker`'s bubble has been read: the next line that waits behind it, if they can speak.
+func say_next(speaker: Node2D) -> void:
+	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
+	if up == null or up.after.is_empty():
+		return
+	var next: SpeechBubble.Waiting = up.after.pop_front()
+	if speaker is PlayerBody and not ConditionCheck.can_speak(speaker as PlayerBody):
+		up.after.clear()
+		return
+	var bubble: SpeechBubble = show_bubble(speaker, next.text, null, next.show_s)
+	bubble.in_turn = true
+	bubble.seen_s = next.seen_s
+
+
+## acaba-de-decirlo: `speaker` is somewhere else now (taken to sea, set down on a beach): what they were saying
+## and what waited behind it was about where they were.
+static func fall_silent(speaker: Node2D) -> void:
+	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME))
+	if up != null:
+		speaker.remove_child(up)
+		up.queue_free()
 
 
 @rpc("authority", "call_remote", "reliable")

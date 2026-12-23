@@ -102,7 +102,7 @@ func _follow_cave(keeper: TideKeeper) -> void:
 	if keeper.low and keeper.warn_fraction() > 0.0:
 		if not _get_out_said and keeper.chamber.has(player.cell()):
 			_get_out_said = true
-			_say(player, text.line(&"cave_get_out", locale))
+			_say(player, text.line(&"cave_get_out", locale), &"", true)
 		return
 	if keeper.cache.opened or player.position.distance_to(keeper.cache.position) > CAVE_TILES * float(IslandLayout.TILE):
 		return
@@ -123,16 +123,20 @@ func _on_caught(swept: StringName) -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var item := GameState.content.get_entry(&"items", swept) as ItemData if not swept.is_empty() else null
-	_say(player, text.line(&"cave_caught", locale) if item == null else text.line(&"cave_caught_took", locale) % item.get_display_name(locale))
+	_say(player, text.line(&"cave_caught", locale) if item == null else text.line(&"cave_caught_took", locale) % item.get_display_name(locale), &"", true)
 
 
-# con-otros-ojos: `key` names the line where it has other ways; &"" for one with none.
-func _say(player: PlayerBody, line: String, key: StringName = &"") -> void:
+# con-otros-ojos: `key` names the line where it has other ways; &"" for one with none. acaba-de-decirlo: it
+# waits for what the player is saying, unless the water is at their neck (`urgent`).
+func _say(player: PlayerBody, line: String, key: StringName = &"", urgent: bool = false) -> void:
 	last_line = line
 	if screen_shown or line.is_empty():
 		return
 	if ConditionCheck.can_speak(player):
 		last_line = OtrosOjos.say(session, key, line, CoopSession.locale_of(session))
-		session.show_bubble(player, last_line, null, LINE_S)
+		if urgent:
+			session.show_bubble(player, last_line, null, LINE_S)
+		else:
+			session.say_in_turn(player, last_line, LINE_S)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

@@ -11,6 +11,7 @@ extends TileMapLayer
 ##   nothing grows on its very cell.
 ## - A cell the machete cut (TrochaKeeper) loses its piece, and so do those under a picture laid on the ground
 ##   after the island was drawn (LAID_GROUP), with the tall ones whose crown would hang over it.
+## - la-mar-se-lo-lleva: a low piece is not drawn while the sea stands over its cell, and is again once it leaves.
 
 ## The TerrainView whose ground this grows on, a sibling.
 const GROUND: NodePath = ^"../Terrain"
@@ -83,7 +84,8 @@ func seen_points() -> PackedVector3Array:
 	return found
 
 
-# Sets the tiles again when the ground beside it is another one; a tide keeps the same growth.
+# Sets the tiles again when the ground beside it is another one; a tide keeps the same growth and only covers
+# what is low.
 func _follow() -> void:
 	var view := get_node_or_null(GROUND) as TerrainView
 	var paint: TerrainPaint = view.paint if view != null else null
@@ -92,6 +94,7 @@ func _follow() -> void:
 	var same: bool = paint != null and _drawn != null and is_same(paint.growth, _drawn.growth)
 	_drawn = paint
 	if same:
+		_cover_low()
 		return
 	clear()
 	cut_cells.clear()
@@ -102,6 +105,26 @@ func _follow() -> void:
 	for cell: Vector2i in paint.growth:
 		var piece: Vector3i = paint.growth[cell]
 		set_cell(cell, piece.x, Vector2i(piece.y, 0))
+	_cover_low()
+
+
+# la-mar-se-lo-lleva: takes the low pieces off the cells under the water and puts back those of the cells it left.
+# What is higher than its cell stands out of the water, and the mangrove's own shoots live in it.
+func _cover_low() -> void:
+	var source: Node = get_parent()
+	var built := (source.get(&"built") if source != null else null) as IslandLayout
+	for cell: Vector2i in _drawn.growth:
+		var piece: Vector3i = _drawn.growth[cell]
+		if piece.z > 0 or cut_cells.has(cell):
+			continue
+		var under: bool = TerrainQuery.is_water(_drawn.grid.terrain_at(cell)) \
+				and (built == null or built.terrain.terrain_at(cell) != DataEnums.Terrain.MANGROVE)
+		if under == (get_cell_source_id(cell) < 0):
+			continue
+		if under:
+			erase_cell(cell)
+		else:
+			set_cell(cell, piece.x, Vector2i(piece.y, 0))
 
 
 # The trail's new cells lose their piece.
@@ -145,9 +168,9 @@ func _clear_laid() -> void:
 
 # What grows on `ground` goes, and the tall pieces whose crown would hang over it.
 func _bare(ground: Rect2) -> void:
-	for cell: Vector2i in get_used_cells():
+	for cell: Vector2i in _drawn.growth:
 		var foot: Vector2 = to_global(map_to_local(cell))
-		var tall: bool = _drawn.growth.get(cell, Vector3i.ZERO).z > 0
+		var tall: bool = _drawn.growth[cell].z > 0
 		var side: float = GrowthRule.COVER_SIDE * IslandLayout.TILE if tall else 0
 		var rows: float = GrowthRule.COVER_ROWS * IslandLayout.TILE if tall else 0
 		if ground.grow_individual(side, 0.0, side, rows).has_point(foot):
