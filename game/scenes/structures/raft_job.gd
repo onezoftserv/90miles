@@ -14,34 +14,10 @@ var raft: Raft = null
 var _given: Array[Dictionary] = []
 
 
-## Moves matching inputs from the player's inventory into the job and remembers them as theirs;
-## returns the units moved.
-func deposit(player: PlayerBody) -> int:
-	var moved: int = 0
-	for id: StringName in recipe.inputs:
-		var take: int = mini(recipe.inputs[id] - deposited.get(id, 0), player.inventory.count_id(id))
-		if take > 0 and player.inventory.remove_id(id, take):
-			deposited[id] = deposited.get(id, 0) + take
-			_given.append({"body": player, "id": id, "count": take})
-			moved += take
-	for tag: DataEnums.ItemTag in recipe.input_tags:
-		var need: int = recipe.input_tags[tag] - tags_deposited.get(tag, 0)
-		var taken: Array[StringName] = player.inventory.take_tag(tag, need)
-		tags_deposited[tag] = tags_deposited.get(tag, 0) + taken.size()
-		for id: StringName in taken:
-			_given.append({"body": player, "id": id, "count": 1})
-		moved += taken.size()
-	if moved > 0:
-		_push_state()
-	return moved + _hand_in(player)
-
-
-## lo-pesao: a heavy find carried here goes in as its carrier's deposit.
-func take_unit(id: StringName, player: PlayerBody) -> bool:
-	if not super(id, player):
-		return false
-	_given.append({"body": player, "id": id, "count": 1})
-	return true
+# Every unit that goes in is remembered as its giver's (lo-pesao: a heavy find too), so a launch can give it back.
+func _note_given(player: PlayerBody, id: StringName, count: int) -> void:
+	super(player, id, count)
+	_given.append({"body": player, "id": id, "count": count})
 
 
 ## Host: what each player put in, {body, id, count} per deposit.

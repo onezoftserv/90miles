@@ -11,6 +11,8 @@ const PROMPT_ID: StringName = &"rob_balseros"
 ## Where the icons lie in the heap, the back ones first.
 const SPOTS: Array[Vector2] = [Vector2(-5.0, -5.0), Vector2(5.0, -5.0), Vector2(0.0, -8.0), Vector2(-7.0, 0.0), Vector2(7.0, 0.0), Vector2(0.0, -1.0)]
 const ICON_HALF: Vector2 = Vector2(8.0, 8.0)
+## The heap round its own spot: the spots and half an icon.
+const HEAP_RECT := Rect2(-15.0, -16.0, 30.0, 24.0)
 
 ## The goods it holds: item id -> units.
 var goods: Dictionary[StringName, int] = {}
@@ -20,6 +22,13 @@ func _init() -> void:
 	name = NAME
 	prompt_id = PROMPT_ID
 	hides_contents = true
+	# con-quien-hablas: a tree or a tall picture before it opens round it (SeeThrough.PLAIN_SIGHT).
+	add_to_group(&"in_plain_sight")
+
+
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return HEAP_RECT
 
 
 ## Shows `held`; with nothing it is neither drawn nor offered.

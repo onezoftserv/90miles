@@ -15,7 +15,8 @@ const PATH: String = "res://resources/hud_text.tres"
 ## several statuses to cure and none present, and a teammate who does not need it ("%s" is the
 ## name). One meter or one status has its own line (wasted_meters, wasted_statuses).
 ## el-canal-68 adds a use that works only so far out (the VHF) on an island nearer Cuba: no signal.
-const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"need_sun", &"no_signal", &"need_power"]
+## primero-el-remiendo adds a press on a build with nothing it needs in the bag.
+const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"need_sun", &"no_signal", &"need_power", &"nothing_for_it"]
 ## The fixed lines: a required tool ("%s" is its phrase), the speed-up tool (the same), the
 ## head of a build site's missing inputs, the weight readout's label, a missing input with its
 ## count ("%s x%d"), a build's progress ("%d %%"), what the list says is carried of an input
@@ -40,7 +41,9 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"
 ## hitting.
 ## la-primera-pagina adds the verb of the key that hits, the seconds a long hold takes ("%d s", in the
 ## prompt) and a craft does ("Toma %d s", in the list), and the word of visions that Ánimo did not bring.
-const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds"]
+## primero-el-remiendo adds what the player already has of a missing input ("%s (traes %d)") and what a press put
+## in a build ("Pusiste: %s"), with how many more kinds when they do not all fit ("y %d más").
+const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").

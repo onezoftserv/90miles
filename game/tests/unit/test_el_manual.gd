@@ -205,6 +205,9 @@ func test_a_lent_recipe_lasts_its_makes() -> void:
 	me.global_position = raft.work_point.global_position
 	for made: int in 2:
 		raft.integrity = 10.0
+		# primero-el-remiendo: a raft too loose to sail takes any job but the plain mend with its materials only.
+		assert_false(raft.open_job_for(me, me.crafter.recipe_for(RECIPE)), "no rope, and no make of the loan spent")
+		me.inventory.add(&"rope", 1)
 		assert_true(raft.open_job_for(me, me.crafter.recipe_for(RECIPE)), "mend %d opens" % (made + 1))
 		assert_eq(oficio.uses_left(RECIPE), 1 - made)
 		raft.finish_job(recipe)

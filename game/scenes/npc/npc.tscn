@@ -18,3 +18,4 @@ offset = Vector2(-16, -27)
 script = ExtResource("2_interactable")
 hold_time_s = 0.5
 prompt_id = &"talk_npc"
+is_person = true

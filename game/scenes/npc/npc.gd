@@ -1,7 +1,8 @@
 class_name NpcBody
 extends Node2D
 ## A standing NPC in the world (first-voices "Ramón on the first reef"): a still figure at its
-## feet position with a talk point. It has no meters, no body in the players' group and no
+## feet position with a talk point, which answers before a fixed thing about as near (con-quien-hablas:
+## `Interactable.is_person`). It has no meters, no body in the players' group and no
 ## collision, so it cannot be hurt and nothing that hunts players (CreatureWorld.players, the
 ## patrols, the capture rules) ever sees it. The NpcKeeper puts one in the session at the same
 ## path on every peer; the host's interaction reports the talk and the keeper answers it.

@@ -22,11 +22,23 @@ const POI_GAP: int = 1
 ## Beside the landing (no POI): far enough that nobody lands on the NPC.
 const LANDING_GAP: int = 3
 ## a-la-medida: how many rows behind a roof its building hides a person in, and how many cells past
-## each side of the roof its eaves reach.
-const HIDDEN_ROWS: int = 4
-const HIDDEN_SIDE: int = 1
+## each side of the roof its eaves reach: a house's (bajo-techo: the same ground is indoors to a player).
+const HIDDEN_ROWS: int = IslandLayout.HOUSE_ROWS
+const HIDDEN_SIDE: int = IslandLayout.HOUSE_SIDE
 ## How far a building's roofed cells lie from its place's anchor.
 const ROOF_REACH: int = 1
+## con-quien-hablas (npcs-dialogue "Whoever talks is seen"): what a palm's drawing hides of a person who
+## stands behind it, row by row from the one right behind its foot: the first and the last column, from the
+## palm's own, where a quarter of a figure or more is under its trunk or its crown in one of its looks.
+## Which look a palm is drawn in is no business of the host, so all have the widest.
+## test_con_quien_hablas.gd measures it on the pictures.
+const PALM_HIDES: Array[Vector2i] = [Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(-2, 2), Vector2i(-1, 1)]
+## con-quien-hablas: how many tiles farther than the nearest cell a person goes to be seen, or to stand
+## clear of what else a hand reaches for. Past that they stand where they always did.
+const SIDESTEP_TILES: float = 4.0
+## con-quien-hablas: how a cell is to talk to whoever stands on it: in plain sight with nothing else to use
+## beside it, with something right beside it, or behind a palm.
+enum InView { CLEAR, CROWDED, HIDDEN }
 ## la-gente-del-cayo: hex digits of the roll's hash.
 const ROLL_DIGITS: int = 12
 
@@ -112,35 +124,119 @@ static func anchor_of(pois: Array[Dictionary], poi_id: StringName) -> Vector2i:
 ## those may be the roots (HIDING), which no rule that names no terrain ever stands on.
 ## `people` and `apart` (cada-uno-en-su-lao): the nearest such cell at least `apart` tiles from every one
 ## of `people`; where the island has none, the nearest whoever is near it.
-static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = [], terrains: Array[DataEnums.Terrain] = [], people: Array[Vector2i] = [], apart: int = 0) -> Vector2i:
+## `shun` (con-quien-hablas, `shunned`): the cells that are poor to stand on and how poor (InView). The
+## nearest clear cell is chosen when it is at most SIDESTEP_TILES farther than the nearest of all, else the
+## nearest that is only crowded by the same measure, else the nearest. Whatever else is asked of the cell
+## comes first. Empty, as for what is laid on the ground, the nearest.
+## `ground` (con-quien-hablas): `standing_ground(built)`, from whoever asks for many cells of one island.
+static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = [], terrains: Array[DataEnums.Terrain] = [], people: Array[Vector2i] = [], apart: int = 0, shun: Dictionary[Vector2i, InView] = {}, ground: Array[Vector2i] = []) -> Vector2i:
 	var landings: Array[Vector2i] = built.landing_cells()
 	if landings.is_empty():
 		return NO_CELL
 	var by_poi: bool = anchor != NO_CELL
 	var goal: Vector2i = anchor if by_poi else landings[0]
 	var gap: int = POI_GAP if by_poi else LANDING_GAP
-	var taken: Dictionary[Vector2i, bool] = _taken(built)
+	var taken: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in occupied:
 		taken[cell] = true
-	var best: Vector2i = NO_CELL
-	var best_distance: int = -1
-	var best_alone: bool = false
-	for cell: Vector2i in built.reachable_from(landings[0]):
-		var ground: DataEnums.Terrain = built.terrain.terrain_at(cell)
-		if taken.has(cell) or not stands_on(ground, terrains):
-			continue
+	var nearest := Pick.new()
+	var by_sight: Array[Pick] = [Pick.new(), Pick.new(), Pick.new()]
+	# Past this, once somewhere is found that keeps apart, a cell is too far to be chosen whatever it is like.
+	var too_far: float = INF
+	for cell: Vector2i in ground if not ground.is_empty() else standing_ground(built):
 		var offset: Vector2i = cell - goal
 		var distance: int = offset.x * offset.x + offset.y * offset.y
-		if distance < gap * gap:
+		if distance > too_far or distance < gap * gap or taken.has(cell) or not stands_on(built.terrain.terrain_at(cell), terrains):
 			continue
 		var alone: bool = _alone(cell, people, apart)
-		if best_alone and not alone:
-			continue
-		if best_distance < 0 or alone != best_alone or distance < best_distance or (distance == best_distance and _before(cell, best)):
-			best = cell
-			best_distance = distance
-			best_alone = alone
-	return best
+		nearest.offer(cell, distance, alone)
+		if nearest.alone:
+			too_far = nearest.distance if shun.is_empty() else ceilf(pow(sqrt(nearest.distance) + SIDESTEP_TILES, 2.0))
+		if not shun.is_empty():
+			by_sight[shun.get(cell, InView.CLEAR)].offer(cell, distance, alone)
+	for pick: Pick in by_sight:
+		if pick.cell != NO_CELL and pick.alone == nearest.alone and sqrt(pick.distance) <= sqrt(nearest.distance) + SIDESTEP_TILES:
+			return pick.cell
+	return nearest.cell
+
+
+## con-quien-hablas: every cell of `built` that `cell_for` may choose among, whatever is asked of it: those a
+## player walks to from the landing that nothing of the island stands on, dry or (HIDING) among the roots.
+## The walk goes over the whole island, a reef's water with it, and is nearly all that `cell_for` costs, so
+## the host makes it once for everybody it stands on an island and not once for each.
+static func standing_ground(built: IslandLayout) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var landings: Array[Vector2i] = built.landing_cells()
+	if landings.is_empty():
+		return cells
+	var taken: Dictionary[Vector2i, bool] = _taken(built)
+	for cell: Vector2i in built.reachable_from(landings[0]):
+		var terrain: DataEnums.Terrain = built.terrain.terrain_at(cell)
+		if (DRY.has(terrain) or HIDING.has(terrain)) and not taken.has(cell):
+			cells.append(cell)
+	return cells
+
+
+# The best cell offered so far: one that keeps apart before one that does not, then the nearest, then the
+# upper and the left.
+class Pick extends RefCounted:
+	var cell: Vector2i = NO_CELL
+	var distance: int = -1
+	var alone: bool = false
+
+	func offer(other: Vector2i, other_distance: int, other_alone: bool) -> void:
+		if distance >= 0:
+			if alone != other_alone:
+				if alone:
+					return
+			elif other_distance > distance or (other_distance == distance and not NpcPlacement._before(other, cell)):
+				return
+		cell = other
+		distance = other_distance
+		alone = other_alone
+
+
+## con-quien-hablas: the cells nobody is stood on while there is another about as near, and why: those the
+## palms of `built` hide (InView.HIDDEN), and `things`, the cells of what a hand reaches for on it, with those
+## round them (InView.CROWDED): beside one the button would go to it.
+static func shunned(built: IslandLayout, things: Array[Vector2i]) -> Dictionary[Vector2i, InView]:
+	var poor: Dictionary[Vector2i, InView] = {}
+	for cell: Vector2i in IslandLayout.with_round(things):
+		poor[cell] = InView.CROWDED
+	for cell: Vector2i in behind_palms(built.palms):
+		poor[cell] = InView.HIDDEN
+	return poor
+
+
+## con-quien-hablas: the cells the drawings of `palms` hide a person on (PALM_HIDES).
+static func behind_palms(palms: Array[Vector2i]) -> Array[Vector2i]:
+	var cells: Dictionary[Vector2i, bool] = {}
+	for palm: Vector2i in palms:
+		for row: int in PALM_HIDES.size():
+			for x: int in range(PALM_HIDES[row].x, PALM_HIDES[row].y + 1):
+				cells[palm + Vector2i(x, -row - 1)] = true
+	return cells.keys()
+
+
+## con-quien-hablas: the cells of the fixed things of `built` that answer the button: its palms, its bench,
+## its raft site, its chest, its signs and its water.
+static func fixed_things(built: IslandLayout) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = built.palms + built.drink_spots
+	for record: Dictionary in built.signs:
+		cells.append(record["cell"])
+	for cell: Vector2i in [built.workbench, built.raft_site, built.chest]:
+		if cell.x >= 0:
+			cells.append(cell)
+	return cells
+
+
+## con-quien-hablas: `cell`, drawn for a thing by dice that do not know where the people stepped to, or the
+## free dry cell nearest it when one of `people` stands there. `occupied`: cells it may not lie on either.
+static func off_people(built: IslandLayout, cell: Vector2i, people: Array[Vector2i], occupied: Array[Vector2i]) -> Vector2i:
+	if not people.has(cell):
+		return cell
+	var beside: Vector2i = cell_for(built, cell, occupied + people)
+	return beside if beside != NO_CELL else cell
 
 
 # cada-uno-en-su-lao: whether `cell` is at least `apart` tiles from everyone in `people`.
@@ -155,13 +251,10 @@ static func _alone(cell: Vector2i, people: Array[Vector2i], apart: int) -> bool:
 ## rows first, then left to right: where a role may put a pick-up, a box or a sign.
 static func free_cells(built: IslandLayout, occupied: Array[Vector2i] = []) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
-	var landings: Array[Vector2i] = built.landing_cells()
-	if landings.is_empty():
-		return cells
-	var taken: Dictionary[Vector2i, bool] = _taken(built)
+	var taken: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in occupied:
 		taken[cell] = true
-	for cell: Vector2i in built.reachable_from(landings[0]):
+	for cell: Vector2i in standing_ground(built):
 		if not taken.has(cell) and DRY.has(built.terrain.terrain_at(cell)):
 			cells.append(cell)
 	cells.sort_custom(_before)
