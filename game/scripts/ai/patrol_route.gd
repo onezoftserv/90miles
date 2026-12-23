@@ -540,7 +540,7 @@ func _watch_water(weather: WeatherData) -> void:
 	for body: PlayerBody in _world.players():
 		if state == State.ALERT_LOCK or state == State.CHASE:
 			return
-		if body.left_island or CreatureWorld.is_dropped(body) or aboard.has(body):
+		if body.left_island or CreatureWorld.is_dropped(body) or aboard.has(body) or body.captive:
 			continue
 		if _triggers.water_spots(body.movement_state, body.global_position / TILE, _creature.position / TILE, weather.disabled_senses, true):
 			_respond(&"water", body)
@@ -674,7 +674,7 @@ func _start_chase(cause: StringName, body: PlayerBody) -> void:
 
 
 func _tick_chase(delta: float) -> void:
-	if not is_instance_valid(chased) or not CoopSession.is_alive(chased) or chased.left_island or CreatureWorld.is_dropped(chased):
+	if not is_instance_valid(chased) or not CoopSession.is_alive(chased) or chased.left_island or chased.captive or CreatureWorld.is_dropped(chased):
 		_search_from(_aim_px)
 		return
 	var cell: Vector2i = CreatureNav.cell_of(chased.global_position)

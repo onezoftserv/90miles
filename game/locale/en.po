@@ -1013,7 +1013,7 @@ msgid "Viaje nuevo"
 msgstr "New run"
 
 msgid "Vibración del mando"
-msgstr "Controller vibration"
+msgstr "Gamepad vibration"
 
 msgid "Voces"
 msgstr "Voices"
