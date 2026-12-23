@@ -11,12 +11,12 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Coco (green coconut) | +15, hunger +5 | Palms | Needs a knife (2 s) or a rock (`tuning-pass-1`: 6 s, thirst +10 only, no food); 2 uses |
 | Rain cup | +25 | Rain catcher: 1 per 30 s of rain (a squall's, the hurricane's), up to 3 waiting in it (`agua-dulce`: a whole squall fills it) | 1 use; jug stores 4 |
 | Still cup | +40 | Solar still (destilador: plastic jug + nailon, on the ground): 1 per 150 s of sun from dawn to dusk, no rain, no shade, up to 2 waiting; or the pot distils one from seawater: a plastic jug in hand at the empty pot on a fire with more than 60 s of burn left, 10 s, the fire burns 60 s faster (`agua-dulce`) | Stands up a downed teammate |
-| Well cup | +30 | Lighthouse well only | |
+| Well cup | +30 | The lighthouse's well; the queue at the village's (`la-cola`) | Its card names no place and promises no lack of a line (`lo-que-dice-la-tarjeta`) |
 | Pool water cup | +25; half the time the raw-water sickness (20 health over 30 s) | The resort's pool on the storm key (`el-hotel`): a 1 s hold, never runs dry | Raw: never revives. On a fire's sticks ("Hervir:", 20 s) it becomes a boiled water cup |
 | Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
 | Water pouch (`bolsa_de_agua`) | +35 | The patrol plane's box: 3, and 1 more for each extra player (`la-avioneta`) | Stands up a downed teammate, like a rain cup |
 | Seawater cup | +10, then −30 over 120 s | A plastic jug in hand, standing in the shallows or on a reef flat: a 2 s hold fills one, the jug stays in hand (`agua-de-mar`) | The desperate option |
-| Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
+| Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later; two swigs in a row bring visions | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
 | Lata de cerveza (`cerveza`) | +5, thirst −5 60 s later; Ánimo +10 to every player within 3 tiles, the drinker included | Only sealed in the floating cooler (set piece 1, `la-nevera-a-la-deriva`, 2026-12-16) | 1 use (1.5 s), stack 4, weight 0.4; a warm can with no brand on it; no `water` tag, never revives, never laid as a pick-up or traded |
 | Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station (the sugar's *Batir* use, `el-milordo`) | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
 
@@ -33,11 +33,11 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Conch | +25 | Reef flats | Its shell is left as the guamo, the conch horn (`conch_horn`; noise radius 15) |
 | Bird eggs (5) | +10 | Mirta sells two (`todo-aparece`); gull nests once they are built | Gulls |
 | Sea grapes | +5 | Dunes | — |
-| Mango | +20, thirst +10 | Fefa sells it (`todo-aparece`); the lighthouse garden once built | — |
+| Mango | +20, thirst +10 | Fefa sells it (`todo-aparece`); the lighthouse garden once built | Its card names no place (`lo-que-dice-la-tarjeta`) |
 | Hutía (cooked) | +40, health +10 | Snare, far cays | — |
 | Iguana (raw) | +20 | The iguanas of the rocky key and the storm key (`la-iguana`): caught from behind at noon by hand, or at once with the net or the snare in hand | 30% poison, as raw hutía; roasts into the cooked one at a fire in 25 s (`cooks_into`, no recipe); the pot takes it as meat |
 | Iguana (cooked) | +35, health +10 | Roast the raw iguana (rock, storm key) | — |
-| Canned food (1990s) | +30 | Wreck galley | 20% poison; needs a knife to open |
+| Canned food (1990s) | +30 | Wreck galley | 20% poison; needs a knife or pliers to open, in the hand, over the pot and for a companion alike (`lo-que-dice-la-tarjeta`) |
 | American ration (`racion_americana`) | +40 | The patrol plane's box: 2, and 1 more for each extra player (`la-avioneta`) | None; needs no knife |
 | Toronja (grapefruit) | +5, thirst −2 | Fishermen's houses (1 in each of the village's 3, back every dawn; `el-caserio`); the lighthouse's old garden not yet | "Amarga." Cooks into the steak at a fire in 20 s (`cooks_into`, no recipe) |
 | Bistec de toronja | +8, health +5, morale +5 to the eater once a day (`EffectData.limit` ONCE_PER_DAY, per player) | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
@@ -49,13 +49,13 @@ Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where th
 - **Roasting** (`a-la-brasa`, 2026-12-12): every fire, a fogatica included, has sticks. At a lit fire, a press with raw fish, crab, hutía or turtle eggs in hand puts that stack on them, up to 3 of one kind ("Asar:"); they roast in their own `cook_time_s` (fish and crab 20 s, hutía 25 s, eggs 15 s) while the fire burns, and more put on starts the roast over. A press with an empty hand or other food that roasts takes them off ("Quitar del fuego:"); with wood or a tool in hand the fire's own prompts answer. A raw piece spoils on the sticks; a roasted one comes off with half the spoilage built up undone, a rotten one rotten. The pot and the sticks never share a fire, and a dying fogatica drops what was on its sticks.
 - Every poison in these tables is the raw-food profile: 20 health over 30 s.
 - "Oysters (6)" and "Bird eggs (5)" are stack sizes.
-- Canned food opens with anything that opens cans (the knife or the pliers), one use per can.
+- Canned food opens with anything that opens cans (a knife or the pliers), one use per can, wherever it goes: in the mouth, in the pot or to a companion, who eats it too. Without one the prompt says "Te falta con qué abrir la lata." and nothing is taken (`lo-que-dice-la-tarjeta`).
 - Oysters cut (bleeding) whoever picks them up without hand protection. In a red tide (`la-marea-roja`) they and the fish poison six times in ten. The Pescador eats raw fish safely, outside a red tide. The ex-militar spotting wild tobacco is not built.
 - The game rolls none of these risks yet: chances, statuses and pick-up effects are data until the `item-effects-runtime` change. Cooking at a fire runs since `a-la-brasa`.
 
 ### Food that keeps (`salpreso`, `la-nasa`, `enredado`; 2026-12-10)
 
-- **Spoilage.** Food with a `spoil_s` turns while carried, per stack: fresh, *pasao* under 40 % of its time left (every gain halved), *podrío* at 0 (a quarter, and −12 health over 20 s). The item line says so, and the slot shows it (a tint, and one or two wisps of smell). Raw fish, crab, hutía, iguana, lobster and conch keep 900 s (1.25 days; the two land meats since `cada-oficio-cumple`), oysters 720 s, cooked meat and fish and eggs 1800 s, mango and sea grapes 2400 s. Coconuts, cans, the identify-game plants and salted catch never spoil. Food on the ground has no clock until it is picked up.
+- **Spoilage.** Food with a `spoil_s` turns while carried, per stack: fresh, *pasao* under 40 % of its time left (every gain halved), *podrío* at 0 (a quarter, and −12 health over 20 s). The item line says so, the card says what it gives in that state and how long it has left (`lo-que-dice-la-tarjeta`), and the slot shows it (a tint, and one or two wisps of smell). Raw fish, crab, hutía, iguana, lobster and conch keep 900 s (1.25 days; the two land meats since `cada-oficio-cumple`), oysters 720 s, cooked meat and fish and eggs 1800 s, mango and sea grapes 2400 s. Coconuts, cans, the identify-game plants and salted catch never spoil. Food on the ground has no clock until it is picked up.
 - **Sal de charco** (`salt`): 2 crusts of 2 on each island's rocks (or tide line), a 3 s hold. Its use salts one carried raw fish, lobster or crab into pescao salao in 4 s, anywhere.
 - **Amarre marinero** (`raft_amarre`, `el-manual`): a mend no one starts with: 1 rope alone at the raft, 10 s, +45 integrity. Learned for the run by putting together *el manual mojao* (three loose pages and a stand, on one island of islands 2 to 5), or lent for 2 mends by Tito ("Te tiro un cabo", 4 chavitos, once a run).
 - **Tendedero** (drying rack): 2 driftwood on the ground with the raw catch in hand, 6 s, no bench. Holds 4; dries fish in 180 s and lobster or crab in 240 s of day sun, never at night or in any rain, into pescao salao. What hangs still spoils until it is dry; what rots there says so and comes down as it is, and a rotten catch is never hung (`lo-armado-cumple`).
@@ -83,15 +83,15 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 
 | Plant | True effect | Lore |
 | --- | --- | --- |
-| Manzanillo (manchineel) | −50 health over 60 s, thirst ×2 for the same 60 s | The little apple of death |
+| Manzanillo (manchineel) | −50 health over 60 s, thirst ×2 for the same 60 s; it is poison, so the HUD says *Envenenao* while it runs and a noni ends both (`lo-que-dice-la-tarjeta`) | The little apple of death |
 | Guao | Touch with no gloves on: burning 20 s, no food | Cuba's poison ivy, worse |
 | Jagüey fig | +15 hunger | Safe, sticky |
 | Uva caleta (sea grape, unripe) | +3 hunger, thirst −5 | Sour and useless |
 | Hicaco (coco plum) | +8, thirst +3 | Safe; the dunes' coco plum |
 | Guanábana (rare) | +25, thirst +15, morale +10 | Grandmother's fruit |
-| Noni | +5 hunger, heals 10, cures poison | Smells like vomit, works |
+| Noni | +5 hunger, heals 10, cures poison: bad food's, the manchineel's, the lionfish's | Smells like vomit, works |
 | Sábila (aloe) | Stops bleeding, cures sunburn and a jellyfish's sting (`detalles-de-la-fauna`), and heals 5 at once, on you or a bleeding teammate within 1 tile; refused at full health with nothing to cure. | Known to any Cuban over 40, so always identified (`aloe`) |
-| Hongo de playa | 40% hallucinations for 2 min, 60% +10 hunger | A coin flip. Ramón sells it on the first reef; with a raw fish in the bag its first use rubs it in (6 s) and makes the *carnada dormilona* anywhere, no bench (`todo-aparece`); the only way to make it since `cada-cosa-sirve` |
+| Hongo de playa | 40% visions for 2 min, 60% +10 hunger; the row says both as a chance | A coin flip. Ramón sells it on the first reef; with a raw fish in the bag its first use rubs it in (6 s) and makes the *carnada dormilona* anywhere, no bench (`todo-aparece`); the only way to make it since `cada-cosa-sirve` |
 | Hierba de tabaco silvestre | Morale +10 when smoked (needs fire) | Ex-militar identifies on sight |
 
 ## Tools (19)

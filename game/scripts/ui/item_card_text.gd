@@ -43,7 +43,9 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	# fruta-roja (crafting-inventory "An unknown plant hides what it is"): an unnamed plant's card is
 	# its look, its weight, its verbs with what they do unknown, its notes on the unknown, and no more.
 	var hidden: bool = PlantLooks.hides(item, body)
-	var title: String = PlantLooks.shown_name(item, body, locale)
+	# lo-que-dice-la-tarjeta: food that has turned is named so, and told as what it is now.
+	var turned: Spoilage.State = Spoilage.state(item, held)
+	var title: String = Spoilage.label(PlantLooks.shown_name(item, body, locale), turned, words, locale)
 	card._add(words.line(&"count", locale) % [title, count] if count > 1 else title, Tone.TITLE, tuning.head_width())
 	card._add(weight_row(item, count, body, tuning, words, locale), Tone.PLAIN, tuning.head_width())
 	if hidden:
@@ -61,7 +63,7 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	for action: ItemUseData in item.uses:
 		if action == null or listed >= tuning.max_uses or (solo and _is_only_for_others(item, action)):
 			continue
-		var parts: PackedStringArray = use_parts(action, body, tuning, words, locale)
+		var parts: PackedStringArray = use_parts(Spoilage.action_for(action, turned), body, tuning, words, locale)
 		if action.can_target_others and not solo:
 			parts[0] = tuning.word(&"use_other", locale) % parts[0]
 		card._wrap(parts, SEPARATOR, Tone.PLAIN, width)
@@ -83,13 +85,19 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var fuel: String = fuel_row(item, body, tuning, locale)
 	if not fuel.is_empty():
 		card._add(fuel, Tone.PLAIN, width)
-	# la-candela-dice: what a fire and the sun make of it.
-	for turned: String in turned_rows(item, tuning, locale):
-		card._wrap(PackedStringArray([turned]), SEPARATOR, Tone.PLAIN, width)
+	# la-candela-dice: what a fire and the sun make of it. Nothing, once it is podrido: roasted it is
+	# still podrido, and the drying line takes none.
+	if turned != Spoilage.State.PODRIDO:
+		for made: String in turned_rows(item, tuning, locale):
+			card._wrap(PackedStringArray([made]), SEPARATOR, Tone.PLAIN, width)
 	# What it costs, before what it is merely good to know: the rows past max_rows are dropped.
 	var spoil_s: float = spoil_seconds(item, tuning)
 	var left_s: float = spoil_left(held, tuning)
-	if spoil_s > 0.0 and left_s > 0.0:
+	if turned == Spoilage.State.PODRIDO:
+		card._add(tuning.word(&"rotten", locale), Tone.WARN, width)
+	elif turned == Spoilage.State.PASADO:
+		card._add(tuning.word(&"turning", locale) % span(left_s, tuning, locale), Tone.WARN, width)
+	elif spoil_s > 0.0 and left_s > 0.0:
 		card._add(tuning.word(&"spoils_left", locale) % [span(left_s, tuning, locale), span(spoil_s, tuning, locale)], Tone.WARN, width)
 	elif spoil_s > 0.0:
 		card._add(tuning.word(&"spoils", locale) % span(spoil_s, tuning, locale), Tone.WARN, width)

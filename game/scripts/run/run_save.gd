@@ -101,6 +101,8 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 	var after: Dictionary = (now["meters"] as Dictionary).duplicate(true)
 	for meter: StringName in GOOD_METERS:
 		after[meter] = minf(before[meter], after[meter]) if before[meter] is float else mini(before[meter], after[meter])
+	# lo-que-dice-la-tarjeta: the run's claims are the arrival's, and so is what the player's line reads of them.
+	after[&"gains_taken"] = before.get(&"gains_taken", PackedInt32Array())
 	state[RunSnapshot.METERS] = after
 	state[&"timed"] = now["timed"]
 	state[RunSnapshot.PLAYER][&"falls"] = now["falls"]

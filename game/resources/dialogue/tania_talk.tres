@@ -837,7 +837,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_full"), SubRe
 script = ExtResource("3_line")
 id = &"tania_food_refused_2"
 speaker_id = &"tania"
-text_es = "Crudo, pasado o anónimo no me pasa la edición. Hashtag Rechazado."
+text_es = "Crudo, podrido o anónimo no me pasa la edición. Hashtag Rechazado."
 text_en = "Raw, spoiled or anonymous: none of it gets past this editor. Hashtag Rejected."
 emotion = 3
 
@@ -846,6 +846,19 @@ script = ExtResource("2_state")
 state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_refused"), SubResource("Line_tania_food_refused_2")])
+
+[sub_resource type="Resource" id="Line_tania_food_red_tide"]
+script = ExtResource("3_line")
+id = &"tania_food_red_tide"
+speaker_id = &"tania"
+text_es = "Hay marea roja: na' de la mar me pasa la edición. Hashtag AguaColorá."
+text_en = "There's a red tide: nothing from the sea gets past this editor. Hashtag RedWater."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_red_tide"]
+script = ExtResource("2_state")
+state = &"food_red_tide"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_red_tide")])
 
 [sub_resource type="Resource" id="Line_tania_forecast_soon_3"]
 script = ExtResource("3_line")
@@ -1193,5 +1206,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_mar_salida_1"), Su
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"tania_talk"

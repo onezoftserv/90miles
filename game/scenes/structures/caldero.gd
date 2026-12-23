@@ -154,9 +154,16 @@ func mount(player: PlayerBody) -> bool:
 	return true
 
 
-## Host: one unit of what `player` has in hand goes in (one use of an item with uses: a swig of rum).
+## lo-que-dice-la-tarjeta: the tool `by` is missing to open what they would put in (the can), or NONE; the
+## prompt says it (InteractPrompt.tool_lines).
+func missing_tool(by: Node) -> DataEnums.Capability:
+	return ItemUser.missing_opener(ToolVerbs.held_item(by), by as PlayerBody) if point_prompt(by) == PROMPT_ADD else DataEnums.Capability.NONE
+
+
+## Host: one unit of what `player` has in hand goes in (one use of an item with uses: a swig of rum),
+## opened with what opens it in the hand.
 func add_from(player: PlayerBody) -> bool:
-	if point_prompt(player) != PROMPT_ADD:
+	if point_prompt(player) != PROMPT_ADD or missing_tool(player) != DataEnums.Capability.NONE:
 		return false
 	var index: int = ToolVerbs.held_slot(player)
 	var slot := player.inventory.slots[index]
@@ -165,11 +172,7 @@ func add_from(player: PlayerBody) -> bool:
 		spoiled = true
 	_fresh.append(slot.spoil_left_s if item.spoil_s > 0.0 else -1.0)
 	stew = SEPARATOR.join(PackedStringArray(ids() + ([item.id] as Array[StringName])))
-	if item.durability > 0:
-		player.inventory.spend_use(index)
-	else:
-		player.inventory.take_from_slot(index, 1)
-	return true
+	return ItemUser.hand_over_one(player, index)
 
 
 ## Host: `player` cooks what is in the pot: the dish goes to them (what they cannot carry lies by

@@ -158,14 +158,46 @@ static func claimed(effect: EffectData, subject: PlayerBody) -> bool:
 	var session := CoopSession.of(subject)
 	if session == null:
 		return true
-	return session.run_record.claim(limit_key(effect, subject), effect.limit, WeatherManager.sky.clock.day)
+	var day: int = WeatherManager.sky.clock.day
+	if not session.run_record.claim(limit_key(effect, subject), effect.limit, day):
+		return false
+	subject.meters.note_gain(number_of(effect), day if effect.limit == EffectData.Limit.ONCE_PER_DAY else SurvivalMeters.FOR_THE_RUN)
+	return true
+
+
+## lo-que-dice-la-tarjeta: who `effect`, used now by `actor` on `target`, would land on: its subject, or
+## each of the players nearby it is for, but for whoever has used up its limit. Every peer reads it (the
+## meters' `gains_taken` is synced), so what is said is what the host gives.
+static func lands_on(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> Array[PlayerBody]:
+	var subjects: Array[PlayerBody] = [_subject(effect, actor, target)]
+	if reaches_players_nearby(effect):
+		subjects = players_nearby(actor, effect.radius_tiles)
+	return subjects.filter(func(player: PlayerBody) -> bool: return not had_already(effect, player))
+
+
+## Whether anybody can still have `effect`, used now by `actor` on `target`: see `lands_on`.
+static func still_to_be_had(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> bool:
+	return effect == null or effect.limit == EffectData.Limit.NONE or actor == null or not lands_on(effect, actor, target).is_empty()
+
+
+## Whether `subject` has had `effect` as often as its limit lets them, for today or for the run.
+static func had_already(effect: EffectData, subject: PlayerBody) -> bool:
+	return subject != null and effect.limit != EffectData.Limit.NONE and subject.meters.had_gain(number_of(effect), WeatherManager.sky.clock.day)
+
+
+## A number for `effect` that is the same on every peer and in a saved run: its resource path's hash.
+static func number_of(effect: EffectData) -> int:
+	return _named(effect).hash() & 0x7fffffff
 
 
 ## el-caserio: the run record's key of `effect` landing on `subject`: the effect by its resource path
 ## (its instance for an unsaved one) and the body, as a sighting's claim names the body.
 static func limit_key(effect: EffectData, subject: PlayerBody) -> String:
-	var named: String = effect.resource_path if not effect.resource_path.is_empty() else "effect#%d" % effect.get_instance_id()
-	return "%s@%d" % [named, subject.get_instance_id()]
+	return "%s@%d" % [_named(effect), subject.get_instance_id()]
+
+
+static func _named(effect: EffectData) -> String:
+	return effect.resource_path if not effect.resource_path.is_empty() else "effect#%d" % effect.get_instance_id()
 
 
 ## Applies `effect` at once, whatever its delay (the meters call it when the delay is up).
@@ -176,7 +208,7 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			_add_meter(effect, subject)
 		EffectData.Kind.DRAIN_MULTIPLIER:
 			# efecto-entero "Drain multipliers": the manchineel's thirst ×2 for 60 s.
-			EffectApplier.subject_of(effect, actor, target).meters.boost_drain(effect.meter, effect.multiplier, effect.duration_s)
+			EffectApplier.subject_of(effect, actor, target).meters.boost_drain(effect.meter, effect.multiplier, effect.duration_s, effect.cause)
 		EffectData.Kind.CURE_STATUS:
 			subject.meters.set_status(effect.status, false)
 		EffectData.Kind.APPLY_STATUS:
