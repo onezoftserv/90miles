@@ -1,2 +1,2 @@
 - [x] 1.1 Direct sun asks the sky; a test with 1 player, offline, on the island's own sky (squall, fog, trade wind, calm).
-- [ ] 1.2 Bot runs before and after on the same seeds.
+- [x] 1.2 Bot runs before and after on the same seeds: careful bot (sight 11), solo, seeds 1 to 20, 14 landed before and 16 after (seeds 9 and 14 land now; no seed got worse). Half the runs met no squall by day and are the same to the second or nearly so

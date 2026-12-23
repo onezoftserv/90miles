@@ -69,11 +69,13 @@ func test_every_shipped_call_fits_3_rows_in_both_languages() -> void:
 	var checked: int = 0
 	for patrol: PatrolData in patrols:
 		for line: String in _every_line(patrol):
-			var rows: PackedStringArray = CallWindows.rows(line)
-			assert_lte(rows.size(), 3, "%s: %s" % [line, rows])
-			for row: String in rows:
-				assert_lte(HudStyle.text_px(row), CallWindows.TEXT_PX, row)
-			assert_eq(" ".join(rows), line, "wrapping keeps every word")
+			for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+				Letra.size = size
+				var rows: PackedStringArray = CallWindows.rows(line)
+				assert_lte(rows.size(), 3, "%s: %s" % [line, rows])
+				for row: String in rows:
+					assert_lte(Letra.width_px(row), CallWindows.text_px(), row)
+				assert_eq(" ".join(rows), line, "wrapping keeps every word")
 			checked += 1
 	assert_gt(checked, 10, "the lines were found")
 

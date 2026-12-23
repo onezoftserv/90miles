@@ -44,8 +44,10 @@ func after_each() -> void:
 
 
 func _fits(words: String, what: String) -> void:
-	var rows: PackedStringArray = HudStyle.wrap(words, CrossingHud.line_width())
-	assert_lte(rows.size(), CrossingHud.LINE_ROWS, "%s fits the line row's two rows: \"%s\"" % [what, words])
+	for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+		Letra.size = size
+		var rows: PackedStringArray = Letra.wrap(words, CrossingHud.line_width())
+		assert_lte(rows.size(), CrossingHud.most_rows(), "%s fits the line row's rows, %s: \"%s\"" % [what, Letra.LABELS[size], words])
 
 
 func _lines_of(resource: Resource, fields: Array[String], prefix: String, into: Dictionary[String, PackedStringArray]) -> void:
