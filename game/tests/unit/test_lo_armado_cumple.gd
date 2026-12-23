@@ -463,6 +463,10 @@ func test_every_new_refusal_has_its_line_and_it_fits() -> void:
 		assert_ne(key, &"", ItemUser.Reason.keys()[reason])
 		for locale: String in ["es", "en"]:
 			assert_ne(hud_text.refusal(key, locale), "", "%s in %s" % [key, locale])
+			assert_lte(HudStyle.text_px(hud_text.refusal(key, locale)), HudNotice.TEXT_PX, "%s in %s: one row" % [key, locale])
+	for key: StringName in [&"wait_nasa_robbed", &"wait_rack_rotten", &"wait_rack_refused"]:
+		for locale: String in ["es", "en"]:
+			assert_lte(Letra.balance(hud_text.line(key, locale), InteractPrompt.TEXT_PX).size(), 2, "%s in %s: two rows at most" % [key, locale])
 
 
 # --- what the ground's recipes are for --------------------------------------------------------------------

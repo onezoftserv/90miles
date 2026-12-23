@@ -4,7 +4,8 @@ extends GutTest
 ## fishing boat for sure, and 20 s of night later the guard has seen it. On the storm key the surge takes a
 ## loose rope and leaves a tied bundle; the hurricane's rain fills the catcher and dries nothing. Aboard the
 ## freighter a player goes to bed in her rooms with no fire. On the reef a snare and a net catch a red crab
-## overnight. The libreta's page says under each thing made on the ground what it is for.
+## overnight; a chismosa really in hand, or really set down, keeps the beach's crab off its holder and their
+## food. The libreta's page says under each thing made on the ground what it is for.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const PAGE: PackedScene = preload("res://scenes/shell/libreta_page.tscn")
@@ -221,6 +222,58 @@ func test_solo_a_ships_room_is_a_bed_at_night() -> void:
 	rest.wake_for(1, RestKeeper.Note.NONE)
 	body.global_position = IslandLayout.cell_center(shell.island.built.landing_cells()[0])
 	assert_eq(rest.refusal_for(body), RestKeeper.Note.NO_FIRE, "out on the sand it still takes a fire")
+
+
+# --- the lamp a player really holds ----------------------------------------------------------------
+
+# The lamp's own light, made by the island's light keeper from what is in the bag and on the ground, and the
+# beach's crab as the island runs it.
+func test_solo_a_chismosa_in_hand_or_set_down_holds_the_beachs_crab() -> void:
+	var reef := FoodReef.new()
+	await reef.land(self, settings_path)
+	var lights := LightKeeper.of(reef.session)
+	lights.set_physics_process(false)
+	lights.phase_override = DataEnums.DayPhase.NIGHT
+	var spawner := reef.session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	spawner.world.phase = DataEnums.DayPhase.NIGHT
+	var here: Vector2i = reef.built().landing_cells()[0]
+	var from: Vector2i = Vector2i(-1, -1)
+	var walk: Dictionary[Vector2i, int] = reef.built().walk_distances_from(here)
+	for cell: Vector2i in walk:
+		var far: float = Vector2(cell).distance_to(Vector2(here))
+		if reef.built().terrain.terrain_at(cell) == T.BEACH and far >= 5.0 and far <= 7.0 and (from.x < 0 or walk[cell] < walk[from]):
+			from = cell
+	assert_gte(from.x, 0, "a beach cell the crab comes from")
+	var reach: float = lights.tuning.kind_of(&"chismosa").crab_radius_tiles
+	var crab_data := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
+	for way: String in ["none", "in hand", "set down"]:
+		for slot: InventorySlot in reef.body.inventory.slots:
+			slot.clear()
+		reef.stand_on(here)
+		reef.body.meters.set_value(DataEnums.Meter.HEALTH, 100.0)
+		if way != "none":
+			var slot: int = reef.in_hand(&"chismosa")
+			if way == "set down":
+				assert_true(ItemUser.use(reef.body, slot, 0), "Poner")
+				assert_eq(reef.pickups(&"chismosa").size(), 1)
+		var food := reef.session.spawn_pickup(&"coco", 3, IslandLayout.cell_center(here))
+		var crab := reef.session.spawn_creature(crab_data, IslandLayout.cell_center(from))
+		crab.set_physics_process(false)
+		crab.world = spawner.world
+		var nearest: float = INF
+		for i: int in 600:
+			lights.step(STEP_S)
+			crab.advance(STEP_S)
+			nearest = minf(nearest, crab.position.distance_to(reef.body.position) / TILE)
+		if way == "none":
+			assert_lt(nearest, reach, "in the dark it comes up to them")
+			assert_lt(reef.body.meters.health, 100.0, "and pinches")
+		else:
+			assert_gte(nearest, reach - 0.001, "%s: no closer than the lamp's light" % way)
+			assert_eq(food.count, 3, "%s: the food is all there" % way)
+			assert_eq(reef.body.meters.health, 100.0, "%s: nobody is pinched" % way)
+		crab.free()
+		food.free()
 
 
 # --- a red crab in the snare and the net ---------------------------------------------------------
