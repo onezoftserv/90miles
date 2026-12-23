@@ -57,8 +57,10 @@ func test_every_creature_sound_is_a_bank_one_shot_and_every_state_is_its_brains(
 func test_the_new_creatures_say_what_they_do() -> void:
 	var expect: Dictionary = {
 		&"morena": [&"RISE", &"moray_rise"],
-		# la-guardia-y-los-bichos: its strike and its going off fall in one tick, so no peer ever saw STRIKE.
-		&"reef_shark": [&"RETREAT", &"shark_lunge"],
+		# la-guardia-y-los-bichos: alone its strike and its going off fall in one tick, so nobody sees STRIKE.
+		&"reef_shark": [&"CIRCLE>RETREAT", &"shark_lunge"],
+		# lo-esquivaste: at a friend it is seen for as long as their line takes.
+		&"tiburon_toro": [&"STRIKE", &"shark_lunge"],
 		&"el_tigre": [&"DRIVEN_OFF", &"big_splash"],
 		&"aguaviva": [&"REST", &"jelly_sting"],
 		&"picua": [&"DART", &"picua_dart"],

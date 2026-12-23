@@ -52,7 +52,8 @@ func step(delta: float, body: PlayerBody, on_feet: bool) -> void:
 		_ground = body.terrain
 		clear()
 	_age(delta)
-	var here: Vector2 = body.global_position
+	# camina-parejo: where its figure is drawn, which on the host is not where a friend's body stands.
+	var here: Vector2 = body.global_position + body.drawn_off
 	var gone: Vector2 = here - _last if _last.is_finite() else Vector2.ZERO
 	_last = here
 	if not on_feet or gone.length() > LEAP_PX:

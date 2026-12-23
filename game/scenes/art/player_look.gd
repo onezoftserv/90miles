@@ -150,9 +150,11 @@ func step(delta: float) -> void:
 		_pinta = body.pinta
 		_show_slot(body.look_slot)
 	water.read(body, delta)
-	facing.observe(body.global_position + water.way(), delta)
+	# camina-parejo: a figure let back to where its body stands walks nowhere, and turns to nothing.
+	var let_go: Vector2 = body.net.motion.let_go if body.net != null else Vector2.ZERO
+	facing.observe(body.global_position + body.drawn_off - let_go + water.way(), delta)
 	water.face()
-	position = ride_px + water.lag()
+	position = ride_px + body.drawn_off + water.lag()
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
 	pose = water.pose_for(PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body)))
@@ -315,7 +317,7 @@ func _draw_bush_front(body: PlayerBody) -> void:
 	bush_cell = NO_BUSH
 	var brush := _brush_layer(body)
 	if brush != null and PlayerPose.shows_body(pose) and not PlayerPose.shows_water_line(pose):
-		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position))
+		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position + body.drawn_off))
 		var source: int = brush.get_cell_source_id(cell)
 		var atlas_source := brush.tile_set.get_source(source) as TileSetAtlasSource if source >= 0 else null
 		if atlas_source != null:
@@ -477,7 +479,7 @@ func _step_fall(delta: float) -> void:
 func _thud() -> void:
 	var body := get_parent() as PlayerBody
 	if PlayerPose.lies(pose) and body.get_parent() is Node2D:
-		PropPop.thud(body.get_parent() as Node2D, body.position + Vector2(0.0, 2.0), GroundDust.colours(body.terrain.terrain_at(body.cell())))
+		PropPop.thud(body.get_parent() as Node2D, body.position + body.drawn_off + Vector2(0.0, 2.0), GroundDust.colours(body.terrain.terrain_at(body.cell())))
 
 
 # body-tells "Meter idles": the worst need shows only on a body that stands, and on no sleeper in a bed, who is

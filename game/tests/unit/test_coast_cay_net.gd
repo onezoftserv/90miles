@@ -8,6 +8,9 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const TIMEOUT_S: float = 6.0
 const COAST: StringName = &"coast_cay"
 const SANDBAR: StringName = &"sandbar"
+## What a landed player's meters may move before the test looks: on a busy machine the host plays a
+## few steps between its own landing and the client's, and health heals a little in each.
+const A_MOMENT: float = 0.1
 
 var net: NetHarness
 var papo: PlayerIdentity
@@ -121,8 +124,8 @@ func test_the_one_who_stayed_dies() -> void:
 		assert_true(rider.visible)
 		assert_eq(rider.position, _landing(session, 0), "the first player on the landing")
 		assert_eq(rider.terrain, _travel(session).island.terrain)
-	assert_eq(host.body(1).meters.health, 90.0)
-	assert_eq(host.body(1).meters.energy, 40.0)
+	assert_almost_eq(host.body(1).meters.health, 90.0, A_MOMENT)
+	assert_almost_eq(host.body(1).meters.energy, 40.0, A_MOMENT)
 
 
 func test_both_cross_and_land_together() -> void:
@@ -145,8 +148,8 @@ func test_both_cross_and_land_together() -> void:
 		assert_not_null(raft, "one raft is beached")
 		# Re-pinned 2026-12-08 (la-travesia "Las amarras"): the sturdier raft's 80 less the arrival's 30.
 		assert_eq(raft.integrity, 50.0, "the sturdier of the two, less the lashing wear")
-	assert_eq(host.body(client_id).meters.health, 70.0)
-	assert_eq(host.body(client_id).meters.energy, 55.0)
+	assert_almost_eq(host.body(client_id).meters.health, 70.0, A_MOMENT)
+	assert_almost_eq(host.body(client_id).meters.energy, 55.0, A_MOMENT)
 
 
 # A rider in a crossing is not held until it ends (the shell holds riders in Crossing.ended), so a
@@ -246,7 +249,7 @@ func test_a_waiting_rider_who_drops_and_rejoins_stays_a_waiting_rider() -> void:
 	assert_true(await wait_until(_on_both(sessions, COAST), TIMEOUT_S))
 	assert_eq(host.body(new_id).position, _landing(host, 1), "the rejoined rider lands with the rest")
 	assert_false(host.body(new_id).left_island)
-	assert_eq(host.body(new_id).meters.health, 75.0)
+	assert_almost_eq(host.body(new_id).meters.health, 75.0, A_MOMENT)
 
 
 func test_a_removed_player_counts_as_dead_for_the_load() -> void:
@@ -270,7 +273,7 @@ func test_a_removed_player_counts_as_dead_for_the_load() -> void:
 	assert_true(await wait_until(func() -> bool: return _island_id(host) == COAST, TIMEOUT_S), "removed after 30 s: nobody living is left on the sandbar")
 	assert_eq(host.removed_names(), ["Papo"] as Array[String])
 	assert_eq(host.body(1).position, _landing(host, 0))
-	assert_eq(host.body(1).meters.health, 88.0)
+	assert_almost_eq(host.body(1).meters.health, 88.0, A_MOMENT)
 
 
 # --- dropped-teammate-state: the short hold ---------------------------------------------------

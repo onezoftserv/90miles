@@ -84,7 +84,7 @@ func haul(from_px: Vector2, seconds: float) -> void:
 
 ## Where the figure of `body` is drawn, in absolute pixels.
 func drawn_at(body: PlayerBody) -> Vector2:
-	return body.global_position + aside
+	return body.global_position + body.drawn_off + aside
 
 
 ## Puts the figure where it is drawn, after the look's own frame.

@@ -112,7 +112,7 @@ func step(delta: float) -> void:
 		_show_nothing()
 		return
 	var entry: CreatureArtEntry = art.entry(data.id) if art != null else CreatureArtEntry.new()
-	var state: StringName = _state_name(creature)
+	var state: StringName = CreatureTell.shown_state_of(creature)
 	var rider := _rider(creature)
 	var facing: Vector2 = _rider_facing(rider, creature.facing) if rider != null else creature.facing
 	motion.read(creature, entry, state, rider != null, delta)
@@ -125,7 +125,7 @@ func step(delta: float) -> void:
 		facing = motion.heading
 	# On a head it stands still, however its rider moves, and turns with them.
 	_anim.turns = rider == null
-	_anim.observe(Vector2.ZERO if rider != null else creature.position, delta)
+	_anim.observe(Vector2.ZERO if rider != null else motion.walked, delta)
 	var key: StringName = motion.key_of(frames, entry, animation_key(creature, frames, state))
 	var animation: StringName = _anim.update(frames, entry, key, facing, delta)
 	var held: StringName = motion.forced(frames, key, sprite.animation)
@@ -337,13 +337,3 @@ static func animation_key(creature: Creature, frames: SpriteFrames, state: Strin
 		if frames.has_animation(step):
 			return step
 	return state
-
-
-# The creature's synced state as the brain names it, in lower case; &"" without a brain.
-func _state_name(creature: Creature) -> StringName:
-	if creature.brain == null:
-		return &""
-	var names: Array[StringName] = creature.brain.names()
-	if creature.state_id < 0 or creature.state_id >= names.size():
-		return &""
-	return StringName(String(names[creature.state_id]).to_lower())

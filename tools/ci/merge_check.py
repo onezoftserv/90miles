@@ -54,6 +54,7 @@ TOOL_TESTS = [
     "-m unittest discover -s tools/ci -p test_*.py",
     "-m unittest discover -s tools/build -p test_*.py",
     "-m unittest discover -s tools/page -p test_*.py",
+    "-m unittest discover -s tools/net -p test_*.py",
 ]
 # ci.yml's jobs, as GitHub names their checks (test_merge_check.py compares the two): the first runs
 # for every change, the rest for any that is not documents alone.

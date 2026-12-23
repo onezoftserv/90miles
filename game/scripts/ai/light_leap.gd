@@ -71,7 +71,10 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			var t: float = clampf(_leap_s / tell_s, 0.0, 1.0)
 			creature.position = _from.lerp(_to if _drawn_off else fire_spot(crossing), t)
 			creature.windup = t
-			if _leap_s + EPSILON_S >= tell_s:
+			# lo-esquivaste: it is at the fire, and whom it hits is known once the line of the one beside it has
+			# had its time.
+			var line_s: float = 0.0 if _drawn_off or t < 1.0 else world.line_wait_s(target(crossing, world))
+			if _leap_s + EPSILON_S >= tell_s + line_s:
 				if _drawn_off:
 					decoyed += 1
 				else:

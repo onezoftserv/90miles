@@ -67,6 +67,13 @@ func names() -> Array[StringName]:
 	return [&"NONE"]
 
 
+## lo-esquivaste: the state it is drawn and heard in, on every peer, from its synced state and windup. A brain
+## that lets go of its strike in one state and only then goes on to the next (its harm waits for the line of a
+## friend) is shown in the next at once.
+func shown_state(state_id: int, _windup: float) -> int:
+	return state_id
+
+
 func state_name() -> StringName:
 	var all := names()
 	return all[state] if state >= 0 and state < all.size() else &"NONE"

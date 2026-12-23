@@ -5,7 +5,7 @@ extends RefCounted
 ## played together (the same seed: the owner's two windows, host and client) counts once.
 
 ## Ids kept for good, or put on and off: what one side added is added, what it took out goes.
-const LISTS: Array[StringName] = [&"read_lines", &"heard_lines", &"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen"]
+const LISTS: Array[StringName] = [&"read_lines", &"heard_lines", &"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen", &"raft_wares"]
 ## el-cuerpo-no-se-repite: of those, the ones whose order says what was read last, and how many each keeps.
 const LAST_AT_END: Dictionary[StringName, int] = {&"read_lines": Perfil.MAX_READ, &"heard_lines": YaDicho.MAX_LINES}
 const COUNTS: Array[StringName] = [&"runs", &"landings", &"puntos", &"experiencia_level"]
@@ -40,6 +40,8 @@ static func merge_into(theirs: Perfil, mine: Perfil, base: Dictionary[StringName
 			theirs.set(field, now)
 	theirs.experiencia_level = Experiencia.clamp_level(theirs.experiencia_level)
 	theirs.puntos = mini(theirs.puntos, most)
+	# aunque-se-caiga: each side may have put on another; what is in the file already comes first.
+	theirs.chosen_keepsakes = theirs.chosen_keepsakes.slice(0, Recuerdos.MAX_CHOSEN)
 	theirs.run_key = mine.run_key
 
 

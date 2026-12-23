@@ -68,7 +68,7 @@ func _init(look: PlayerLook) -> void:
 func read(body: PlayerBody, delta: float) -> void:
 	var session := CoopSession.of(body)
 	crossing = Crossing.ridden_by(session, session.peer_of(body)) if session != null else null
-	_now.at = body.global_position + _look.ride_px
+	_now.at = body.global_position + body.drawn_off + _look.ride_px
 	_now.pushing = Vector2.ZERO
 	_now.hauling = false
 	_now.put = false

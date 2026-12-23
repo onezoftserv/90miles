@@ -945,6 +945,7 @@ func reveal_from_keepsakes() -> void:
 					continue
 				for route_id: StringName in reveal_hidden(effect.count):
 					hidden.erase(route_id)
+					player.hear_keepsake(keepsake.id)
 
 
 ## la-gente-del-cayo, host (escape-routes "Someone who shows the ways out"): shows the last `count` offered

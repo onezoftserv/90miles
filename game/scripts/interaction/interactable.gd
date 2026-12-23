@@ -124,6 +124,9 @@ func tool_prompt_id(by: Node) -> StringName:
 ## own content once per kind; kinds that are Interactables themselves override it.
 func prompt_target(by: Node, locale: String) -> String:
 	var owner_node := get_parent()
+	# la-balsa-con-nombre: an owner with several of these names each apart.
+	if owner_node != null and owner_node.has_method(&"prompt_target_at"):
+		return owner_node.call(&"prompt_target_at", self, locale)
 	if owner_node != null and owner_node.has_method(&"prompt_target"):
 		return owner_node.call(&"prompt_target", by, locale)
 	return ""

@@ -13,6 +13,8 @@ extends Control
 ## the last CAPTION_LINES lines on show). The first page after them hides the caption, brings the
 ## shade down over the picture in SHADE_S and goes on the centred card as before. Timings, presses,
 ## `texts()` and `finished` are the same with or without a picture.
+## otra-vez-de-este-lado: a scene this player has read before can be left for the summary with one press of
+## Esc or a gamepad's B, and the hint says so; a new one is read to its end.
 
 signal finished
 
@@ -23,6 +25,8 @@ const END_HOLD_S: float = 3.0
 const TEXT_VARIATION: StringName = &"HudNoteText"
 const HEADER_ALPHA: float = 0.65
 const ACTIONS: Array[StringName] = [&"ui_accept", &"interact"]
+const HINT: String = "Pulsa para seguir"
+const HINT_KNOWN: String = "Pulsa para seguir · %s: al resumen"
 ## las-estampas: the shade over the libreta (as before), and how long it takes to come down over the
 ## picture once the scene's pages are read.
 const SHADE_ALPHA: float = 0.92
@@ -32,6 +36,8 @@ const CAPTION_LINES: int = 2
 
 ## las-estampas: the picture behind the scene's pages while the card plays, else null.
 var picture: EndingPicture = null
+## otra-vez-de-este-lado: this player has read the ending's scene before; set before `play`.
+var known: bool = false
 ## las-estampas: how many of the pages are the scene's, written on the caption (0 without a picture).
 var scene_count: int = 0
 
@@ -54,6 +60,7 @@ var _shade_t: float = SHADE_S
 @onready var _view: SubViewport = %View
 @onready var _scene_title: Label = %SceneTitle
 @onready var _scene_lines: VBoxContainer = %SceneLines
+@onready var hint: Label = %Hint
 
 
 ## Reads `pages` back, the first at once. las-estampas: with `shown`, the ending's picture, the first
@@ -68,6 +75,7 @@ func play(pages: Array[Dictionary], scene_pages: int = 0, shown: EndingPicture =
 			box.remove_child(child)
 			child.queue_free()
 	_show_picture(shown, scene_pages)
+	_say_keys()
 	if _pages.is_empty():
 		_finish()
 	else:
@@ -136,12 +144,24 @@ func skip() -> void:
 		_step()
 
 
+## otra-vez-de-este-lado: the rest of a scene read before is left: straight to the summary, which has the
+## libreta too. Nothing for a new scene, nor in the first ACCEPT_DELAY_S.
+func leave() -> void:
+	if _playing and known and _age_s >= ACCEPT_DELAY_S:
+		_finish()
+
+
 func _process(delta: float) -> void:
+	_say_keys()
 	advance(delta)
 
 
 func _input(event: InputEvent) -> void:
 	if not _playing or event.is_echo():
+		return
+	if known and InputLabels.closes(event):
+		get_viewport().set_input_as_handled()
+		leave()
 		return
 	var pressed: bool = event is InputEventMouseButton and (event as InputEventMouseButton).pressed
 	for action: StringName in ACTIONS:
@@ -149,6 +169,13 @@ func _input(event: InputEvent) -> void:
 	if pressed:
 		get_viewport().set_input_as_handled()
 		skip()
+
+
+# The keys of the device in hand.
+func _say_keys() -> void:
+	var said: String = Habla.t(HINT_KNOWN) % InputLabels.close_label(InputLabels.current) if known else Habla.t(HINT)
+	if hint.text != said:
+		hint.text = said
 
 
 func _step() -> void:

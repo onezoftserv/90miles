@@ -184,7 +184,8 @@ func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]
 		var sight: float = tuning.sea_night_sight_tiles if crossing != null else tuning.night_sight_tiles
 		if sky != null:
 			sight = NightFall.sight_tiles(sky.clock, tuning, sight, TILE)
-		found.append(Vector3(body.global_position.x, body.global_position.y, sight * TILE))
+		var here: Vector2 = body.global_position + body.drawn_off
+		found.append(Vector3(here.x, here.y, sight * TILE))
 	if is_inside_tree():
 		var fire_tiles: float = tuning.fire_light_tiles
 		if fire_tiles <= 0.0 and body != null and is_instance_valid(body):
@@ -197,7 +198,8 @@ func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]
 			_breaths.append(2)
 		for spot: LightSpot in LightSpot.all(session):
 			_breaths.append(0 if spot.source == LightSpot.Source.FIXED else 1)
-			found.append(Vector3(spot.global_position.x, spot.global_position.y, spot.light_radius_tiles * TILE))
+			var lit: Vector2 = spot.global_position + spot.drawn_off()
+			found.append(Vector3(lit.x, lit.y, spot.light_radius_tiles * TILE))
 		# hay-gente: lit windows and the lighthouse's lantern.
 		for node: Node in get_tree().get_nodes_in_group(WindowLights.GROUP):
 			found.append_array(node.call(&"glints"))

@@ -63,7 +63,7 @@ static func hunts(creature: Creature) -> bool:
 
 
 ## One frame of `creature` in `state`, drawn by `entry` under `look`. `stands` is how far from its place it is
-## drawn without this (a client's glide, the push of a blow): the rush starts there and ends on its prey.
+## drawn without this (the push of a blow): the rush starts there and ends on its prey.
 func step(creature: Creature, entry: CreatureArtEntry, state: StringName, look: Node2D, stands: Vector2, delta: float) -> void:
 	var was: StringName = _state
 	_state = state
@@ -163,7 +163,7 @@ func _go_for(creature: Creature, body: PlayerBody, size: FishSize) -> void:
 # Where `body` is drawn: one at the side of a vessel is moved out to the edge of its picture (CrossingRide.beside).
 static func _drawn(body: PlayerBody) -> Vector2:
 	var look := body.get_node_or_null(^"Look") as PlayerLook
-	return body.global_position + (look.ride_px if look != null else Vector2.ZERO)
+	return body.global_position + body.drawn_off + (look.ride_px if look != null else Vector2.ZERO)
 
 
 static func _north_of_a_deck(body: PlayerBody) -> bool:

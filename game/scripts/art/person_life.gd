@@ -58,6 +58,8 @@ var mirror: bool = false
 var scale: Vector2 = Vector2.ONE
 var rise: Vector2 = Vector2.ZERO
 
+## camina-parejo: how far its drawing was let go without its having walked there (NetMotion.let_go).
+var let_go: Vector2 = Vector2.ZERO
 var _rate: float = 1.0
 var _frames: SpriteFrames = null
 var _step_at: float = 0.0
@@ -115,7 +117,7 @@ func talking() -> bool:
 ## are found (null: it notices nobody). `doing` is what it is at (BodyGesture's WORK, ROW, TALK...), aimed at
 ## `toward` from the body.
 func step(delta: float, at: Vector2, watcher: Node = null, doing: StringName = &"", toward: Vector2 = Vector2.ZERO) -> void:
-	facing.observe(at, delta)
+	facing.observe(at - let_go, delta)
 	var moving: bool = facing.moving()
 	_still_s = 0.0 if moving else _still_s + delta
 	_watch(delta, at, watcher)

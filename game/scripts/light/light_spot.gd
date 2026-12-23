@@ -70,6 +70,13 @@ func _process(delta: float) -> void:
 		_hand = HeldLight.give(self, carrier)
 
 
+## camina-parejo: how far off its place it is drawn: a carried light is in its carrier's drawn hand, though
+## every rule reads the body's place.
+func drawn_off() -> Vector2:
+	var body := carrier as PlayerBody if is_instance_valid(carrier) else null
+	return body.drawn_off if body != null else Vector2.ZERO
+
+
 ## Takes `kind`'s numbers.
 func use_kind(of_kind: LightKind) -> void:
 	if of_kind == null:

@@ -7,6 +7,8 @@ extends RefCounted
 ## where the deck is and who stands where (creature-perch-ride).
 
 const FOOD_TAG: DataEnums.ItemTag = DataEnums.ItemTag.FOOD
+## los-recuerdos-hablan: `negator_of` for a counter that asks for a tag and no item of its own.
+const NEGATED_BY_TAG: StringName = &"by_tag"
 
 var terrain: GridTerrain = GridTerrain.new()
 var nav: CreatureNav = null
@@ -104,6 +106,17 @@ func noise_multiplier_at(_cell: Vector2i) -> float:
 ## Whether a squad can be put ashore here.
 func can_spawn() -> bool:
 	return spawner.is_valid()
+
+
+## lo-esquivaste (creatures-ai "A dodge counts on every line"): how long a strike at `body` waits at full
+## tell, for the time a friend's line takes to show it and to bring their answer. 0 for the host's own
+## player, and so alone. `quarry` is a PlayerBody, null, or one that has been freed since it was chosen (a
+## friend whose place was given up): untyped, for a freed one never reaches a typed argument.
+func line_wait_s(quarry: Variant) -> float:
+	if not is_instance_valid(quarry):
+		return 0.0
+	var body := quarry as PlayerBody
+	return body.net.line.wait_s() if body != null and body.net != null else 0.0
 
 
 ## Puts a creature of `data` at `at` (pixels) through the spawner, or null.
@@ -376,17 +389,23 @@ func take_from_pickup(item: WorldItem, count: int) -> int:
 ## True when `body` carries an item that one of `data`'s ITEM_CARRIED → NEGATE counters names (the
 ## Pluma de galleguito): that creature takes nothing from them.
 static func carries_negator(data: CreatureData, body: PlayerBody) -> bool:
+	return not negator_of(data, body).is_empty()
+
+
+## los-recuerdos-hablan: which item of `body`'s that is ("" for none; a counter that asks for a tag gives
+## NEGATED_BY_TAG).
+static func negator_of(data: CreatureData, body: PlayerBody) -> StringName:
 	for counter: CreatureCounterData in data.counters:
 		if counter.trigger != CreatureCounterData.Trigger.ITEM_CARRIED or counter.response != CreatureCounterData.Response.NEGATE:
 			continue
 		var needed: int = maxi(counter.count, 1)
 		for id: StringName in counter.item_ids:
 			if body.inventory.count_id(id) >= needed:
-				return true
+				return id
 		for tag: DataEnums.ItemTag in counter.item_tags:
 			if body.inventory.count_tag(tag) >= needed:
-				return true
-	return false
+				return NEGATED_BY_TAG
+	return &""
 
 
 ## los-erizos: true when `body` wears an item that one of `data`'s ITEM_WORN → NEGATE counters names

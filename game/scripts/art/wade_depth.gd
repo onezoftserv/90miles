@@ -29,7 +29,7 @@ static func sink_at(terrain: TerrainQuery, at: Vector2, tuning: WaterTuning) -> 
 ## or has no water near to go by at all (`by_water`): then it swims.
 static func depth_of(body: PlayerBody, tuning: WaterTuning) -> int:
 	if TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
-		return sink_at(body.terrain, body.global_position, tuning)
+		return sink_at(body.terrain, body.global_position + body.drawn_off, tuning)
 	return 0 if by_water(body) else WaterTuning.SWIM_SINK
 
 

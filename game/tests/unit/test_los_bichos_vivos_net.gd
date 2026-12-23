@@ -1,7 +1,7 @@
 extends GutTest
 ## los-bichos-vivos for a host and a client over ENet on localhost (NetHarness): an animal, a companion and a soldier
-## whose places come ten times a second glide on the client's screen while their nodes keep the synced
-## places, the host draws them where they are, and the client sees a killed animal fall too.
+## glide on the client's screen between the places the host sends, drawn where their nodes are, the host
+## draws them where they are, and the client sees a killed animal fall too.
 
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]
 const TIMEOUT_S: float = 6.0
@@ -16,13 +16,12 @@ class Probe:
 	var drawn: Callable
 	var clock_s: float = 0.0
 	## The most the drawing went in one frame past what twice the body's speed allows, the longest it stood
-	## still, the most it was behind, and the longest hop of the synced place.
+	## still, the most it was behind the host's, and the most it stood off its own node.
 	var leap_px: float = 0.0
 	var still_s: float = 0.0
 	var behind_px: float = 0.0
-	var hop_px: float = 0.0
+	var off_px: float = 0.0
 	var _was: float = NAN
-	var _raw: float = NAN
 	var _still_s: float = 0.0
 
 	func _init() -> void:
@@ -33,13 +32,12 @@ class Probe:
 		var raw: float = copy.global_position.x
 		clock_s += delta
 		if clock_s > 0.4:
-			hop_px = maxf(hop_px, raw - _raw)
+			off_px = maxf(off_px, absf(now - raw))
 			leap_px = maxf(leap_px, now - _was - SPEED_PX_S * 2.0 * delta)
 			_still_s = _still_s + delta if now == _was else 0.0
 			still_s = maxf(still_s, _still_s)
-			behind_px = maxf(behind_px, absf(now - raw))
+			behind_px = maxf(behind_px, absf(real.global_position.x - now))
 		_was = now
-		_raw = raw
 		real.position.x += SPEED_PX_S * delta
 
 
@@ -70,7 +68,7 @@ func _walks(real: Node2D, copy: Node2D, who: String, drawn: Callable) -> void:
 	add_child_autofree(probe)
 	await wait_seconds(1.5)
 	probe.set_process(false)
-	assert_gt(probe.hop_px, 5.0, "%s: its synced place hops" % who)
+	assert_lt(probe.off_px, 2.0, "%s: it is drawn where its node is" % who)
 	assert_lte(probe.leap_px, 1.0, "%s: its drawing goes a pixel at a time" % who)
 	assert_lt(probe.still_s, 0.08, "%s: nor stands still between two" % who)
 	assert_lt(probe.behind_px, 16.0, "%s: and is never far behind" % who)
@@ -146,7 +144,6 @@ func test_a_companion_glides_on_the_clients_screen() -> void:
 	assert_true(await wait_until(func() -> bool: return client.entities.get_node_or_null(NodePath(String(papo.name))) != null, TIMEOUT_S))
 	var copy := client.entities.get_node(NodePath(String(papo.name))) as CompanionBody
 	await wait_process_frames(4)
-	assert_null(papo.get_node_or_null(NodePath(String(GlideParts.NODE_NAME))), "the host needs none")
 	await _walks(papo, copy, "the companion", func() -> float: return copy.sprite.global_position.x)
 
 

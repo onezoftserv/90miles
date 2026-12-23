@@ -67,7 +67,7 @@ static func led_by(soldier: Creature, reach: float) -> PlayerBody:
 
 ## Where the rope is tied, in absolute pixels.
 static func hands_of(captive: PlayerBody) -> Vector2:
-	return captive.global_position + TIED_HANDS
+	return captive.global_position + captive.drawn_off + TIED_HANDS
 
 
 ## Whether `body` stands where a squad's dinghy lies ashore, as this peer draws it.

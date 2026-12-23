@@ -11,7 +11,8 @@ water_line = true
 water_line_px = 12.0
 under_water = 0.5
 one_shots = Dictionary[StringName, StringName]({
-&"retreat": &"strike"
+&"retreat": &"strike",
+&"strike": &"strike"
 })
 stride_px = 10.0
 gait = PackedStringArray("move", "patrol", "circle")
@@ -31,7 +32,8 @@ water_line = true
 water_line_px = 16.0
 under_water = 0.5
 one_shots = Dictionary[StringName, StringName]({
-&"retreat": &"strike"
+&"retreat": &"strike",
+&"strike": &"strike"
 })
 stride_px = 11.0
 gait = PackedStringArray("move", "patrol", "circle")
@@ -237,7 +239,8 @@ water_line = true
 water_line_px = 24.0
 under_water = 0.5
 one_shots = Dictionary[StringName, StringName]({
-&"retreat": &"strike"
+&"retreat": &"strike",
+&"strike": &"strike"
 })
 stride_px = 14.0
 tell = 1

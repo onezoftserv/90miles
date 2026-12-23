@@ -92,4 +92,4 @@ func test_solo_the_first_landing_is_an_arrival() -> void:
 
 # Dead on the way, and a teammate landed: the trip counts, and it does not say they arrived.
 func test_a_player_who_died_on_the_way_reads_that_the_trip_landed() -> void:
-	assert_eq(await _landing_prize([{"peer": 1, "dead": true}, {"peer": 2, "dead": false}] as Array[Dictionary]), PackedStringArray(["Primer viaje de Pescador que llega."]))
+	assert_eq(await _landing_prize([{"peer": 1, "dead": true, "cause": DeathCause.THIRST, "cause_label": "sed"}, {"peer": 2, "dead": false}] as Array[Dictionary]), PackedStringArray(["Primer viaje de Pescador que llega."]))

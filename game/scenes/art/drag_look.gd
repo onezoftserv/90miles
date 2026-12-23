@@ -42,7 +42,7 @@ func _init() -> void:
 func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 	_pulls_s = maxf(_pulls_s - delta, 0.0)
 	pulls = _pulls_s > 0.0
-	var here: Vector2 = body.global_position
+	var here: Vector2 = body.global_position + body.drawn_off
 	var gone: Vector2 = here - _last if _last != Vector2.INF else Vector2.ZERO
 	_last = here
 	var moves: bool = look.facing.moving()
@@ -75,7 +75,7 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 func _draw() -> void:
 	if puller == null or not is_instance_valid(puller):
 		return
-	RopeLine.draw(self, BODY + tug, (puller.global_position + HANDS - global_position).round(), SAG_PX)
+	RopeLine.draw(self, BODY + tug, (puller.global_position + puller.drawn_off + HANDS - global_position).round(), SAG_PX)
 
 
 func _step_tug(delta: float, body: PlayerBody) -> void:
@@ -85,7 +85,7 @@ func _step_tug(delta: float, body: PlayerBody) -> void:
 	if _tug_s < before:
 		_tugs += 1
 		if _tugs % PUFF_TUGS == 0 and GroundLook.is_dry(body, body.global_position):
-			BeastFx.stamp(body, body.position - _way * 12.0 + Vector2(0.0, PlayerLook.FEET_PX), BeastFx.Kind.PUFF, PUFF_BEHIND_PX)
+			BeastFx.stamp(body, body.position + body.drawn_off - _way * 12.0 + Vector2(0.0, PlayerLook.FEET_PX), BeastFx.Kind.PUFF, PUFF_BEHIND_PX)
 
 
 # Who drags `body`: the host's own answer, else the nearest free player it is coming straight toward. A captive

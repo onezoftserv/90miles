@@ -41,6 +41,7 @@ func step(delta: float) -> void:
 	var share: float = _ease.step(delta, spot == null or spot.shining()) * _beat()
 	visible = dark > 0.0 and share > 0.0
 	energy = ENERGY * dark * share * flicker()
+	position = spot.drawn_off() if spot != null else Vector2.ZERO
 
 
 ## The factor of the light's waver now: its kind's table, a light's own beat; the mean held steady under

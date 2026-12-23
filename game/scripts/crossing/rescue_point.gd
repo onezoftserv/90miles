@@ -113,6 +113,12 @@ func prompt_target(_by: Node, locale: String) -> String:
 	return session.player_name(swimmer)
 
 
+## bota-algo (crafting-inventory "A full bag says so"): a piece of flotsam goes in the bag, so the prompt says when
+## there is no room.
+func bag_item(_by: Node) -> StringName:
+	return crossing.flotsam_item(target_id) if kind == Kind.GRAB and is_instance_valid(crossing) else &""
+
+
 ## A pull handle sits on its swimmer, so the prompt clears their name tag as over any player.
 func prompt_player() -> Node2D:
 	if kind != Kind.PULL or not is_instance_valid(crossing):

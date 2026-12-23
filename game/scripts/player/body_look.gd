@@ -54,8 +54,9 @@ func _wade_rise() -> float:
 		return 0.0
 	var ground := body.terrain as GridTerrain
 	var turned: int = ground.revision if ground != null else 0
-	if body.global_position != _wade_at or turned != _wade_turned or ground != _wade_ground:
-		_wade_at = body.global_position
+	var at: Vector2 = body.global_position + body.drawn_off
+	if at != _wade_at or turned != _wade_turned or ground != _wade_ground:
+		_wade_at = at
 		_wade_ground = ground
 		_wade_turned = turned
 		var session := CoopSession.of(body)

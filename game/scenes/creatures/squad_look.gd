@@ -69,8 +69,7 @@ var _pending_s: float = 0.0
 var _art: GuardacostasArt = GuardacostasArt.standard()
 var _glint_side: float = 0.0
 var _top_y: float = PlayerPose.OFFSET.y
-## los-bichos-vivos: on a client, where the soldier and the dinghy are drawn between two synced places.
-var _walk: DrawnGlide = null
+## los-bichos-vivos: on a client, where the dinghy is drawn between two synced places.
 var _row: DrawnGlide = null
 ## la-gente-tambien: what the soldier's body does, the sand its run raises, how far it still is from its own
 ## place as it walks from the boat, the rope to its captive (Vector2.INF: none) and how long ago this boat was
@@ -138,16 +137,15 @@ func _draw() -> void:
 func _draw_soldier(creature: Creature, delta: float) -> void:
 	if soldier_sprite == null:
 		_make_soldier(creature)
-	if _walk == null and DrawnGlide.wanted(creature):
-		_walk = DrawnGlide.new()
 	_out = _out.move_toward(Vector2.ZERO, OUT_PX_S * delta)
-	position = (_walk.follow(creature.position, delta) if _walk != null else Vector2.ZERO) + _out.round()
+	position = _out.round()
 	if life != null:
 		var captive := CaptiveLook.led_by(creature, LEASH_TILES)
 		if captive == null and creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and _leads.movement_state == MovementStep.Move.DRAGGED:
 			# The squad leaves with the one it holds: the rope stays till they sit in the boat.
 			captive = _leads
 		_leads = captive
+		life.life.let_go = creature.let_go_px()
 		life.step(delta, creature, creature.global_position + position, captive.global_position - creature.global_position if captive != null else Vector2.ZERO)
 		facing = life.life.facing
 		pose = PlayerPose.Pose.STANDING if not facing.moving() else (PlayerPose.Pose.RUN if life.life.running() else PlayerPose.Pose.WALK)

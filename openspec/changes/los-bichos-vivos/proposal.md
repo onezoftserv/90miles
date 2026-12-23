@@ -18,6 +18,6 @@ The owner asked for a full pass over the art, each thing by itself (2026-12-22).
 ## Impact
 
 - Specs: art-pass ("A creature anticipates and recoils" and "Drawn creature tells" modified; nine requirements added).
-- Code: new `CreatureMotion`, `CreaturePace`, `CreatureBeats`, `BirdFlight`, `DrawnGlide`, `GlideParts`, `CreatureMotionTuning` (`creature_motion_tuning.tres`), `FallenLook`, `BeastFx`; `CreatureLook`, `CreatureTell`, `CreatureArtEntry`, `WildlifeCritter`, `SquadLook`, `CompanionBody` and the marks that stand over an animal changed; two lines in `CoopSession.draw_kill`.
+- Code: new `CreatureMotion`, `CreaturePace`, `CreatureBeats`, `BirdFlight`, `DrawnGlide`, `CreatureMotionTuning` (`creature_motion_tuning.tres`), `FallenLook`, `BeastFx`; `CreatureLook`, `CreatureTell`, `CreatureArtEntry`, `WildlifeCritter`, `SquadLook`, `CompanionBody` and the marks that stand over an animal changed; two lines in `CoopSession.draw_kill`.
 - Art: `beats.py` and `beats.txt` in `tools/art`; `creature_art.tres` holds each animal's stride, warning, reach and death.
 - Drawing only: no animal's place, speed, reach, sight, bite, health or time changes, and nothing new is sent.

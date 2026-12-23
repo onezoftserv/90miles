@@ -6,5 +6,5 @@
 	"join": ["down", "down", "enter"],
 	"paste": ["tab", "enter"],
 	"connect": ["enter"],
-	"start together": ["tab", "tab", "tab", "tab", "enter"]
+	"start together": ["tab", "tab", "tab", "tab", "tab", "enter"]
 }

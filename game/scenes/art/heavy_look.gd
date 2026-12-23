@@ -60,7 +60,9 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	if _load == null or _load.icon == null or not _load.is_visible_in_tree():
 		return
-	var here: Vector2 = _load.global_position
+	# camina-parejo: on the host it goes with its carriers' figures.
+	position = _load.drawn_off
+	var here: Vector2 = _load.global_position + _load.drawn_off
 	var gone: Vector2 = here - _last if _last != Vector2.INF else Vector2.ZERO
 	_last = here
 	# On a client its place comes in steps, so it still moves for a moment after each.
@@ -89,8 +91,8 @@ func step(delta: float) -> void:
 		set_down.emit()
 		if GroundLook.is_dry(_load, here):
 			for side: float in [-9.0, 9.0]:
-				BeastFx.stamp(_load, _load.position + Vector2(side, 3.0), BeastFx.Kind.PUFF, BEHIND_PX)
-	_load.icon.position = at.round()
+				BeastFx.stamp(_load, _load.position + _load.drawn_off + Vector2(side, 3.0), BeastFx.Kind.PUFF, BEHIND_PX)
+	_load.icon.position = at.round() + _load.drawn_off
 	_was = hands
 	if hands == 1 and moving and trail == null:
 		trail = DragTrail.new()
@@ -105,7 +107,7 @@ func step(delta: float) -> void:
 
 func _draw() -> void:
 	if _carrier != null and is_instance_valid(_carrier):
-		RopeLine.draw(self, Vector2(0.0, -4.0), (_carrier.global_position + HANDS - global_position).round(), SAG_PX)
+		RopeLine.draw(self, Vector2(0.0, -4.0), (_carrier.global_position + _carrier.drawn_off + HANDS - global_position).round(), SAG_PX)
 
 
 # It hangs back a pixel, then comes, with a puff now and then.
@@ -115,7 +117,7 @@ func _tug(delta: float, gone: Vector2) -> Vector2:
 	if gone.length() > STILL_PX:
 		_way = gone.normalized()
 	if _tug_s < before and GroundLook.is_dry(_load, _load.global_position):
-		BeastFx.stamp(_load, _load.position - _way * 7.0 + Vector2(0.0, 3.0), BeastFx.Kind.PUFF, BEHIND_PX)
+		BeastFx.stamp(_load, _load.position + _load.drawn_off - _way * 7.0 + Vector2(0.0, 3.0), BeastFx.Kind.PUFF, BEHIND_PX)
 	if gone.length() > STILL_PX and fmod(_tug_s, DragLook.TUG_S) < DragLook.TUG_S / 2.0:
 		return (-gone.normalized() * DragLook.TUG_PX).round()
 	return Vector2.ZERO

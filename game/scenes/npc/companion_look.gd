@@ -88,9 +88,8 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	if _body == null or _body.sprite == null or not _body.is_visible_in_tree():
 		return
-	var glide := _body.get_node_or_null(NodePath(GlideParts.NODE_NAME)) as GlideParts
-	var off: Vector2 = glide.off if glide != null else Vector2.ZERO
-	var drawn: Vector2 = _body.global_position + off
+	var drawn: Vector2 = _body.global_position
+	life.let_go = _body.let_go_px()
 	_help.step(delta, _body)
 	var work: Vector2 = _help.at - drawn if _help.at != HelpingHand.NOWHERE else Vector2.ZERO
 	var table := DominoTable.of(_body)
@@ -99,7 +98,7 @@ func step(delta: float) -> void:
 		apart = _spread.go(delta, table.seat_px(_body))
 	else:
 		apart = _spread.step(delta, _place_in_party(), drawn, _others(), _dry, work)
-	if _step_death(delta, off + apart):
+	if _step_death(delta, apart):
 		return
 	var sink: int = GroundLook.sink_at(_body, drawn)
 	life.afloat = sink >= WaterPassage.SWIMS_FROM
@@ -119,14 +118,14 @@ func step(delta: float) -> void:
 		tended.emit(_care.patient)
 	if doing == &"" and _care.hands_on and table == null:
 		doing = BodyGesture.WORK
-		work = _care.patient.global_position - drawn - apart
+		work = _care.patient.global_position + _care.patient.drawn_off - drawn - apart
 	if doing == &"" and need != NeedTell.Need.NONE:
 		doing = NeedTell.GESTURES[need]
 	life.step(delta, drawn + apart, _body, doing, work if doing == BodyGesture.WORK else Vector2.ZERO)
 	if life.fronts() and not life.facing.moving():
 		# At rest from the front it is mirrored as the host has it facing: the hand that throws.
 		life.mirror = _body.facing_left
-	var shift: Vector2 = off + apart + (table.lean_px(_body) if table != null and not life.facing.moving() else Vector2.ZERO)
+	var shift: Vector2 = apart + (table.lean_px(_body) if table != null and not life.facing.moving() else Vector2.ZERO)
 	life.draw_on(_body.sprite, shift + Vector2(_tremble(delta), 0.0))
 	StatusOverlays.turn(_body.sprite, life.fronts() and not life.facing.moving())
 	_wet(sink)

@@ -243,6 +243,17 @@ func test_a_worn_out_tool_breaks_and_one_set_down_does_not() -> void:
 	body.inventory.remove_id(tool.id)
 	_run(0.5)
 	assert_eq(_heard(), [&"put_down"] as Array[StringName], "set down on its last use")
+	# bota-algo: thrown over the side at sea it does not land on sand.
+	var routes := IslandRoutes.new()
+	routes.name = "Routes"
+	routes.departed[1] = &"raft"
+	session.add_child(routes)
+	strip.bind(body, session)
+	strip.set_down_sent.emit(0)
+	assert_eq(_heard(), NONE)
+	routes.free()
+	strip.set_down_sent.emit(0)
+	assert_eq(_heard(), [&"put_down"] as Array[StringName], "ashore it does")
 	_run(1.5)
 	body.inventory.add(tool.id, 1, 1)
 	_run(0.1)

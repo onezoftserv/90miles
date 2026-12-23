@@ -268,7 +268,7 @@ Any player can do anything; backgrounds do it better. Solo uses the same base nu
 - Downed players can be dragged, revived with water, and fed.
 - Morale is shared: losing a player hits everyone.
 - Hands (`coop-hands`, provisional numbers in `party_tuning.tres` and `crossing_tuning.tres`; each rule's solo case is in its spec):
-  - **Hand-over.** Hold the give button (G, gamepad Y) for 0.4 s to hand one unit of the selected item to the standing teammate within 1 tile. The host moves it; a teammate with no room or at the weight limit refuses ("Papo no puede con más peso."). Keepsakes stay with their owner and nothing changes hands at sea. Solo: the button does nothing.
+  - **Hand-over.** Hold the give button (G, gamepad Y) for 0.4 s to hand one unit of the selected item to the standing teammate within 1 tile. The host moves it; a teammate with no room or at the weight limit refuses ("Papo no puede con más peso."). Keepsakes stay with their owner and nothing changes hands at sea. With nobody that near the same hold sets the whole stack down, solo too; on a crossing it goes over the side, floats there 6 s and sinks (`bota-algo`).
   - **Revive pays.** Standing a downed teammate up gives the reviver +15 morale. The revived player comes back at 30 health with no other penalty.
   - **The downed cost.** Each downed teammate drains every standing player's morale by 4 a minute until they are revived or die (the −30 for a death stays). Solo: a last stand is not downed, so nothing drains.
   - **Vigía.** A rider who stands at the bow of their deck for 2 s, untied and not paddling, is the lookout: the whole party sees each fin, rock and debris 2 s sooner and the squall's lines come 2 s sooner. Solo: the one rider can watch, but not watch and paddle.

@@ -38,6 +38,9 @@ func _process(delta: float) -> void:
 
 
 func step(delta: float) -> void:
+	var body := get_parent() as PlayerBody
+	if body != null:
+		position = body.drawn_off.round()
 	var before: int = picture()
 	_age_s += delta
 	if picture() >= PICTURES:

@@ -14,6 +14,9 @@ signal robbed(item_id: StringName, thief: StringName)
 ## lo-que-pico: what a finished try at fishing by hand came to when no fish went in the bag, as the key
 ## of its line (HandWork.CATCH_LINES); on the host as it happens, on the fisher's own peer when told.
 signal fished(line_key: StringName)
+## los-recuerdos-hablan: a keepsake this player carries did its work for the first time this run, where nothing
+## else would show it; on the host as it happens, on the player's own peer when told.
+signal keepsake_acted(id: StringName)
 
 ## Every player body, for teammate checks.
 const GROUP: StringName = &"players"
@@ -112,6 +115,10 @@ var swim_energy_factor: float = 1.0
 ## its clothing colour and look. A plain field, never replicated; set before the body enters the
 ## tree. Solo is slot 0.
 var look_slot: int = 0
+## camina-parejo: how far from its place this peer draws the body, in pixels. Only the host's copy of a
+## friend from another house has any (PlayerNet): their steps come unevenly over the line, the body takes
+## them as they come, and the figure walks evenly. Drawing only; every rule reads the body's own place.
+var drawn_off: Vector2 = Vector2.ZERO
 ## la-pinta: the look this player picked (Pinta, "" for the slot's own), from the spawn data on
 ## every peer. Drawing only.
 var pinta: String = ""
@@ -122,6 +129,8 @@ var background_id: StringName = &""
 ## los-recuerdos: the keepsakes this player brought into the run (host state, set once by
 ## Recuerdos.equip).
 var keepsake_ids: Array[StringName] = []
+## los-recuerdos-hablan: the keepsakes that have said so this run (`hear_keepsake`).
+var keepsakes_heard: Array[StringName] = []
 ## te-conozco: NPC id -> the runs before this one in which this player met them (host state, set once
 ## from their profile, Conocidos), read by a RETURNING condition.
 var known_by: Dictionary[StringName, int] = {}
@@ -279,6 +288,15 @@ func refresh_local() -> void:
 func rebind(peer_id: int, net_role: PlayerNet.Role, send: Callable) -> void:
 	net.rebind(peer_id, net_role, send)
 	refresh_local()
+
+
+## los-recuerdos-hablan: keepsake `id`, which this player carries, did its work: said once a run, and only by one
+## that has words for it.
+func hear_keepsake(id: StringName) -> void:
+	if keepsakes_heard.has(id) or Recuerdos.acted_text(id).is_empty():
+		return
+	keepsakes_heard.append(id)
+	keepsake_acted.emit(id)
 
 
 ## Host (CaptureRules): makes the body a captive led by `by` (a soldier), or one aboard the boat that
@@ -480,6 +498,16 @@ func _on_inventory_overflowed(item_id: StringName, count: int, uses: int, spoil_
 		if laid != null:
 			laid.uses_left = uses
 			laid.spoil_left_s = spoil_left_s
+
+
+## bota-algo: the crossing on whose deck this player rides now, by what it can do (naming its class here would
+## preload its scene), or null: ashore, in the water, with no deck, or once it is over.
+func aboard_of() -> Node:
+	var session := CoopSession.of(self)
+	for child: Node in session.get_children() if session != null else []:
+		if child.has_method(&"has_on_deck") and child.call(&"has_on_deck", self):
+			return child
+	return null
 
 
 func _departed() -> bool:

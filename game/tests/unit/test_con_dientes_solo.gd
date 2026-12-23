@@ -239,6 +239,37 @@ func test_solo_a_shark_bites_the_one_it_strikes_and_not_the_open_sea() -> void:
 		assert_eq(body.meters.health, 100.0, "a picture hurts nobody")
 
 
+# lo-esquivaste: for a friend from another house the strike is seen first and the harm comes after their line.
+func test_a_shark_that_waits_for_a_friends_line_bites_once_and_at_once() -> void:
+	rig = CreatureRig.make(self)
+	var body := rig.player(Vector2i(6, 10))
+	for id: StringName in [&"reef_shark", &"tiburon_toro", &"el_tigre"]:
+		var shark := rig.creature(id, Vector2i(8, 10))
+		var look := _look(shark)
+		var tell := shark.get_node(^"Tell") as CreatureTell
+		_state(shark, &"CIRCLE")
+		shark.windup = 0.9
+		look.step(FRAME)
+		watch_signals(look)
+		shark.position = body.position + Vector2(16.0, 0.0)
+		shark.facing = Vector2.RIGHT
+		shark.windup = 1.0
+		_state(shark, &"STRIKE")
+		look.step(FRAME)
+		tell.step(FRAME)
+		assert_eq(tell.windup_shown, 0.0, "%s: its warning is over" % id)
+		assert_eq(look.sprite.animation, &"strike", "%s: and its jaws are out" % id)
+		assert_signal_emit_count(look, "snapped", 1)
+		for frame: int in 12:
+			look.step(FRAME)
+		shark.windup = 0.0
+		_state(shark, &"RETREAT")
+		for frame: int in 40:
+			look.step(FRAME)
+		assert_signal_emit_count(look, "snapped", 1, "%s: one bite, whenever its harm falls" % id)
+		assert_ne(look.sprite.animation, &"strike")
+
+
 func test_solo_a_boss_is_drawn_at_its_own_size() -> void:
 	var session := await _session()
 	for id: StringName in [&"el_tigre", &"el_viejo"]:

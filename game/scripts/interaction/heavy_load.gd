@@ -25,6 +25,14 @@ var handle: HeavyHandle = null
 var icon: Sprite2D = null
 ## la-gente-tambien: how it is drawn while it is carried (drawing only).
 var look: HeavyLook = null
+## Host (camina-parejo D9): how far off its place it is drawn: as far as its carriers' figures are off their
+## bodies. Its place, which the rules read, follows their bodies.
+var drawn_off: Vector2 = Vector2.ZERO:
+	set(value):
+		if value == drawn_off:
+			return
+		drawn_off = value
+		_place_icon()
 
 
 static func create(load_item: StringName, at: Vector2, keeper: Node) -> HeavyLoad:
@@ -55,11 +63,15 @@ func refresh() -> void:
 	visible = not consumed
 	if handle != null:
 		handle.enabled = not consumed
-	if icon != null:
-		icon.position = ICON_OFFSET - Vector2(0.0, LIFT_PX if carriers.size() >= 2 else 0.0)
+	_place_icon()
 
 
 ## The item's name in `locale`.
 func display_name(locale: String) -> String:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData
 	return item.get_display_name(locale) if item != null else ""
+
+
+func _place_icon() -> void:
+	if icon != null:
+		icon.position = ICON_OFFSET - Vector2(0.0, LIFT_PX if carriers.size() >= 2 else 0.0) + drawn_off
