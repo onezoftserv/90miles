@@ -10,7 +10,7 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row is one pull request to build it, except `y-la-balsa` (two), `felo-y-el-tareco` (three) and `el-amarillo` (two); their task lists say where each one ends. The two tables do not wait for each other. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos` and `la-lata` (two each) and `felo-y-el-tareco` (three); their task lists say where each one ends. The two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
 
@@ -22,6 +22,9 @@ One row is one pull request to build it, except `y-la-balsa` (two), `felo-y-el-t
 | 4 | `felo-y-el-tareco` | In every second run, on island 1, a man whose business has just been closed and the enormous thing it left him: drag it to the raft, tie it, and cross with a toilet | `quien-es-el-ultimo`, `vecinos-de-mar`, `y-la-balsa` |
 | 5 | `el-amarillo` | In every second run, a man in yellow beside the arrow reads you the small print of each heading: much shorter with two sharks more, or no sharks and longer, or behind a cruise ship | `y-la-balsa`, `felo-y-el-tareco` |
 | 5 | `a-mano-alzada` | With friends, where he is, the heading is voted by a show of hands, and always approved unanimously. A tie goes to whoever lost on an island before | `el-amarillo` |
+| 6 | `donde-caimos` | Behind the beach where you land there is a golf course, a marina, a coffee window or a beach for dogs, with somebody in the middle of their own morning | Nothing |
+| 6 | `tres-luces` | On the last crossing the coast comes up with three steady lights, each with a hint, and you paddle for the place where you want to land | `donde-caimos` |
+| 7 | `la-lata` | On islands 3 and 4, one thing left in an old tin waits for your next trip, unless somebody got there first and left a note | `quien-es-el-ultimo`, `que-viaje-es`, `el-amarillo`, `a-mano-alzada` |
 | 8 | `vecinos-que-vuelven` | Two more neighbours, whom you find again on the next beach | `vecinos-de-mar` |
 | 9 | `se-vende-balsa` | Leave a raft behind and the next island has a man with a sign, selling it | `y-la-balsa` |
 
