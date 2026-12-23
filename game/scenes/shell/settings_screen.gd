@@ -89,11 +89,14 @@ func _ready() -> void:
 	language_picker.item_selected.connect(_on_language)
 	volume_down.pressed.connect(step_volume.bind(-1))
 	volume_up.pressed.connect(step_volume.bind(1))
+	volume_bar.picked.connect(func(level: int) -> void: step_volume(level - settings.volume))
 	_show_volume()
 	back_button.pressed.connect(_back)
 	if TouchNames.on:
 		_hide_display()
-	name_field.grab_focus()
+	# a-la-primera: never the name: a field with the focus takes the keys, so W and S wrote in it, the arrows
+	# went nowhere and the first Esc only left the field.
+	language_picker.grab_focus()
 
 
 ## Shows `source` and saves into it from now on.
@@ -219,7 +222,7 @@ func _on_filter(index: int) -> void:
 	display_changed.emit()
 
 
-## "Volumen" one step (10 %) down (-1) or up (1), from 0 to 100 %: saved and applied at once
+## "Volumen" `direction` steps of 10 %, down (below 0) or up, from 0 to 100 %: saved and applied at once
 ## (menu-clarity group 6, sound-pass owner decision Q1 A).
 func step_volume(direction: int) -> void:
 	var before: int = settings.volume

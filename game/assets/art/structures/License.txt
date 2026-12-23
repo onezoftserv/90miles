@@ -89,6 +89,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: consignas.png (ten pieces of wall, 36x32 each, one for each slogan of las-consignas: a word of it on a band of paint, broken its own way, and its mark in charcoal; painted by tools/art/trastos.py; invented slogans, no real one's design) and sign_muros.png (three lower ones, 32x22, whose slogan somebody answered in charcoal).
 
+Work: 90 Millas things left inland (la-que-no-salio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: la_que_no_salio.png (a raft finished and never launched, up on cement blocks with its sail furled, a lamp, a cardboard sign and a red rag at the masthead, and the same come apart on the sand without its sail, its nails and lamp, or its tubes; four 120x110 frames); la_maleta.png (a wooden suitcase with three belts and a note, and the same open without one of its three things; four 56x46 frames) and la_capsula.png (a school's time capsule of whitewashed cement, 1986 painted by children, and the same open without one of its three things; four 56x46 frames), each with a red rag on a pole. Invented; no real school's or movement's emblem. Painted by tools/art/tierra_adentro.py from palette colors alone, no pack, and copied by tools/art/structures.py.
+
 Work: 90 Millas things that fly on the raft (la-balsa-con-nombre)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

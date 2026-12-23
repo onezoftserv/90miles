@@ -27,12 +27,12 @@ func _night(seconds: float) -> void:
 		body._physics_process(STEP)
 
 
-func test_a_lit_fire_stops_the_alone_at_night_drain_within_5_tiles() -> void:
+func test_a_lit_fire_stops_the_alone_at_night_drain_within_5_tiles_and_lifts() -> void:
 	var fire := _fire(Vector2(48, 0))
 	fire.light()
 	body.meters.morale = 50.0
 	_night(60.0)
-	assert_almost_eq(body.meters.morale, 50.0, 0.001)
+	assert_almost_eq(body.meters.morale, 54.0, 0.001, "and it lifts: +4 a minute")
 
 
 func test_at_6_tiles_the_drain_continues() -> void:
@@ -51,7 +51,7 @@ func test_putting_it_out_restores_the_drain() -> void:
 	fire.put_out()
 	assert_false(fire.is_in_group(PlayerBody.FIRE_GROUP))
 	_night(60.0)
-	assert_almost_eq(body.meters.morale, 45.0, 0.01)
+	assert_almost_eq(body.meters.morale, 49.0, 0.01)
 
 
 func test_lighting_gives_plus_5_morale_within_radius() -> void:

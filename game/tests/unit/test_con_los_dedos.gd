@@ -708,14 +708,14 @@ func _back() -> InputEventAction:
 	return back
 
 
-func test_back_leaves_the_lobby_and_the_summary_only_on_a_phone() -> void:
+func test_back_leaves_the_lobby_and_on_a_phone_the_summary() -> void:
 	for phone: bool in [false, true]:
 		TouchNames.on = phone
 		var lobby := (load("res://scenes/shell/lobby_screen.tscn") as PackedScene).instantiate() as LobbyScreen
 		add_child_autofree(lobby)
 		watch_signals(lobby)
 		lobby._unhandled_input(_back())
-		assert_signal_emit_count(lobby, "back_requested", 1 if phone else 0)
+		assert_signal_emit_count(lobby, "back_requested", 1, "a-la-primera: Esc too, as Salir does")
 		var summary := (load("res://scenes/shell/summary_screen.tscn") as PackedScene).instantiate() as SummaryScreen
 		var now: Array[float] = [0.0]
 		summary.clock = func() -> float: return now[0]

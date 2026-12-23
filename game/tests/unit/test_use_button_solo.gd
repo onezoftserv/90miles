@@ -318,7 +318,7 @@ func test_an_item_with_no_use_says_so() -> void:
 	session.body(1).inventory.add(&"driftwood", 1)
 	_f(true)
 	_hold(hud, 0.1)
-	assert_eq(hud.notice.shown_text(), "Eso no se usa así.")
+	assert_eq(hud.notice.shown_text(), "Eso no se usa así: mira su ficha, [V].")
 	assert_eq(_sent(hud), 0)
 
 

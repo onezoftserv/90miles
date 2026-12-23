@@ -109,9 +109,6 @@ func _process(_delta: float) -> void:
 			# A name on a layer of its own goes by itself.
 			for layer: Node in tag.find_children("*", "CanvasLayer", true, false):
 				(layer as CanvasLayer).visible = false
-		var rests := body(peer).get_node_or_null(NodePath(RestKeeper.MARK_NAME)) as CanvasItem
-		if rests != null:
-			rests.visible = false
 		var bubble := body(peer).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 		if bubble != null and not _said.has(bubble):
 			bubble.visible = false
@@ -240,7 +237,7 @@ func clear_papers() -> void:
 
 
 ## Without the HUD: for the shots that are only a picture. The game's own lines over the players' heads
-## go with it, and so do their names, the mark of who rests and the notes taken on an animal; only what `say` puts there stays.
+## go with it, and so do their names and the notes taken on an animal; only what `say` puts there stays.
 func bare(is_bare: bool = true) -> void:
 	_is_bare = is_bare
 	shell.hud.visible = not is_bare

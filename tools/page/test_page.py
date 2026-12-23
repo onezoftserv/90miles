@@ -144,6 +144,21 @@ class ALog(unittest.TestCase):
                 page.read_log(log)
 
 
+class TheSound(unittest.TestCase):
+    PEAK = """[Parsed_astats_0 @ 0x5607eaf3dfc0] Overall
+[Parsed_astats_0 @ 0x5607eaf3dfc0] Peak level dB: %s
+"""
+
+    def test_a_click_that_nobody_filmed_is_heard_before_anybody_hears_it(self) -> None:
+        self.assertEqual(page.peak_of(self.PEAK % "-1.523000"), -1.523)
+        with self.assertRaisesRegex(page.PageError, "3.0 dB"):
+            page.peak_of(self.PEAK % "3.024114")
+
+    def test_a_film_without_a_measure_is_an_error(self) -> None:
+        with self.assertRaises(page.PageError):
+            page.peak_of("no such file")
+
+
 class AShot(unittest.TestCase):
     FILM = page.Film(200, 560)
 

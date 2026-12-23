@@ -24,6 +24,11 @@ const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning
 ## la-balsa-de-verdad: under every actor and its shadow, over the ground and its decals: a raft's deck is
 ## walked on, so nobody is drawn behind it.
 const UNDERFOOT_Z: int = -2
+## a-la-primera: a fire somebody stands on is drawn before their body, so one laid at a player's own feet is
+## seen the moment it catches. Their feet are on it within FEET_ACROSS_PX either side and FEET_BELOW_PX below.
+const OVER_FEET_Z: int = 1
+const FEET_ACROSS_PX: float = 10.0
+const FEET_BELOW_PX: float = 9.0
 
 ## Read once per look; every look shares the one resource.
 var data: StructureArtData = StructureArtData.standard()
@@ -93,6 +98,7 @@ func step() -> void:
 		StructureArt.KIND_FIRE:
 			_play(data.fire, StructureArt.fire_frame((structure as Fire).lit))
 			_light_fire((structure as Fire).lit)
+			z_index = OVER_FEET_Z if _stood_on(structure as Node2D) else 0
 		StructureArt.KIND_RAIN_CATCHER:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
 		StructureArt.KIND_RAFT_SITE:
@@ -121,6 +127,19 @@ func step() -> void:
 	nest.visible = _nest_on
 	sprite.visible = _sprite_on
 	_place_shadow(kind, frame(), _still_on or _sprite_on, lean)
+
+
+# a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a
+# little under it.
+func _stood_on(structure: Node2D) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		var player := node as PlayerBody
+		if player == null or player.multiplayer != structure.multiplayer:
+			continue
+		var off: Vector2 = player.global_position - structure.global_position
+		if absf(off.x) <= FEET_ACROSS_PX and off.y >= 0.0 and off.y <= FEET_BELOW_PX:
+			return true
+	return false
 
 
 ## The frame shown now: the animation's name, or the kind for a one-frame structure; empty when

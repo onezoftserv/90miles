@@ -56,7 +56,12 @@ MOVING_STEP = 4
 GIF_LIMIT = 3_000_000
 TAKE_LIMIT_S = 900
 LOUDNESS = -14.0
+# ffmpeg's usual way of packing AAC put a click over the thunder that is not in the sound it was given
+# (5 dB above the loudest it may be): the plain one doesn't, and with a few more bits it stays closer too.
+SOUND = ("-c:a", "aac", "-aac_coder", "fast", "-b:a", "320k")
+PEAK_LIMIT_DB = -0.1
 MARK = re.compile(r"^VIDRIERA (\w+) ?(.*)$", re.M)
+PEAK = re.compile(r"Overall\s*\n.*Peak level dB: (-?[\d.]+)")
 ERROR_LINE = re.compile(r"^(?:\x1b\[[0-9;]*m)*(SCRIPT ERROR:.*|USER ERROR:.*)$", re.M)
 
 
@@ -228,6 +233,16 @@ def run(command: list[str], limit_s: float = 600) -> subprocess.CompletedProcess
     return done
 
 
+def peak_of(measured: str, film: str = "the film") -> float:
+    """The loudest a finished film gets, in dB: above zero it clicks, whatever was filmed."""
+    found = PEAK.search(measured)
+    if found is None:
+        raise PageError(f"nobody could measure how loud {film} gets: {measured.strip()[-300:]}")
+    if float(found[1]) > PEAK_LIMIT_DB:
+        raise PageError(f"the sound of {film} goes up to {float(found[1]):.1f} dB: it clicks")
+    return float(found[1])
+
+
 def on_screen(command: list[str], size: tuple[int, int] = (1280, 720)) -> list[str]:
     if sys.platform != "linux" or os.environ.get("DISPLAY"):
         return command
@@ -353,7 +368,9 @@ class Page:
         run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(listed), "-stream_loop", "-1",
              "-i", str(ROOT / "game" / cut["music"]), "-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-t", f"{length:.3f}",
              "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-             "-c:a", "aac", "-b:a", "256k", str(out)], 1800)
+             *SOUND, str(out)], 1800)
+        peak_of(run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(out), "-vn", "-af",
+                     "astats=measure_perchannel=none:measure_overall=Peak_level", "-f", "null", "-"]).stderr, out.name)
         return out
 
     def shots(self, cut: dict, language: str) -> list[Path]:

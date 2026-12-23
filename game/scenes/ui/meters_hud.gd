@@ -19,6 +19,8 @@ extends Control
 ## not falling, and the window shrinks to the rows on show. Salud, Sed, Hambre and Energía always show.
 ## cuenta-regresiva (ui-shell "Status rows count down"): "Picao" and "Envenenao" empty with their synced time
 ## left too, so every timed status row counts down on every peer.
+## en-un-hilo (ui-shell "Red edges on the brink"): while the bound body's Salud is nearly gone the edges
+## stay red and breathe, deeper the less is left, and from higher up while a drain is taking it.
 
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
 ## morale_up, morale_down); tests listen here.
@@ -42,6 +44,9 @@ var _watches: Dictionary[int, MeterWatch] = {}
 # The value each bar's meter had on the last frame, by DataEnums.Meter.
 var _last: Dictionary[int, float] = {}
 var _overlay: HurtOverlay = HurtOverlay.new()
+var _brink: HurtOverlay = HurtOverlay.new()
+var _brink_alpha: float = 0.0
+var _brink_age_s: float = 0.0
 ## animo-tiers (ui-shell "Ánimo veil", "Ánimo mark"): the veil over the screen by the bound body's
 ## Ánimo tier, and its word on the Ánimo row's label. The row also shows while the body is seeing things.
 var _veil: AnimoVeil = AnimoVeil.new()
@@ -82,6 +87,10 @@ func shown() -> SurvivalMeters:
 
 
 func _ready() -> void:
+	_brink.name = &"BrinkEdge"
+	_brink.reach = _tuning.brink_edge_px
+	add_child(_brink)
+	move_child(_brink, _blur.get_index() + 1)
 	add_child(_overlay)
 	move_child(_overlay, _blur.get_index() + 1)
 	add_child(_veil)
@@ -233,6 +242,7 @@ func step(delta: float) -> void:
 	_drain_heard_s += EarClock.s(delta)
 	if _draining and _since_drain_s >= _tuning.glow_linger_s:
 		_draining = false
+	_step_brink(shown_meters, delta)
 
 
 ## en-la-mala: the rects the blur keeps clear now, in the blur's own pixels (none while it is off).
@@ -285,6 +295,11 @@ func flashes_started() -> int:
 
 func hurt_overlay() -> HurtOverlay:
 	return _overlay
+
+
+## en-un-hilo: the edge that stays while Salud is nearly gone.
+func brink_overlay() -> HurtOverlay:
+	return _brink
 
 
 ## la-promesa: the mark inside the Salud row's bar.
@@ -434,6 +449,20 @@ func _step_flash(delta: float) -> void:
 			_flash_peak = 0.0
 
 
+# en-un-hilo: the edge's alpha follows how little Salud is left, and breathes unless flashes are reduced.
+func _step_brink(meters: SurvivalMeters, delta: float) -> void:
+	var from: float = _tuning.brink_drain_at if _draining else _tuning.brink_at
+	var want: float = 0.0
+	if meters != null and not meters.dead and meters.health <= from:
+		want = lerpf(_tuning.brink_alpha.y, _tuning.brink_alpha.x, clampf(meters.health / from, 0.0, 1.0))
+	_brink_alpha = move_toward(_brink_alpha, want, _tuning.brink_rate * delta)
+	_brink_age_s = _brink_age_s + delta if _brink_alpha > 0.0 else 0.0
+	var breath: float = 0.0
+	if not HurtCues.reduce_flashes and _tuning.brink_breath_s > 0.0:
+		breath = _tuning.brink_breath * (0.5 - 0.5 * cos(TAU * _brink_age_s / _tuning.brink_breath_s))
+	_brink.show_strength(_brink_alpha * (1.0 - breath))
+
+
 func _cue(id: StringName) -> void:
 	AudioManager.play_sfx(id)
 	hurt_cued.emit(id)
@@ -453,8 +482,10 @@ func _forget() -> void:
 	_drain_heard_s = INF
 	_disheartened = false
 	_animo_tier = -1
+	_brink_alpha = 0.0
 	if _overlay.is_inside_tree():
 		_overlay.show_strength(0.0)
+		_brink.show_strength(0.0)
 
 
 func _on_meter_changed(meter: DataEnums.Meter, new_value: float) -> void:

@@ -424,7 +424,7 @@ func test_who_goes_in_with_a_broken_vessel_is_not_told_to_climb() -> void:
 		CrossingRig.run(crossing, 5.0)
 		crossing.throw_in(1)
 		CrossingRig.run(crossing, 0.1)
-		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), overboard.dropped[0], "%s: the vessel is there to climb" % id)
+		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), "¡Al agua! Súbete. Lo tuyo flota (Soga).", "%s: the vessel is there to climb" % id)
 		assert_gt(_usable(crossing, RescuePoint.Kind.CLIMB), 0, "%s" % id)
 		crossing.bring_aboard(1)
 		body.inventory.add(&"rope", 1)
@@ -436,8 +436,8 @@ func test_who_goes_in_with_a_broken_vessel_is_not_told_to_climb() -> void:
 		# La Vieja is alive: she dives, as her route says; everything else breaks up.
 		var alive: bool = (GameState.content.get_entry(&"routes", id) as RouteData).vessel == DataEnums.Vessel.TURTLE
 		var said: PackedStringArray = overboard.dropped_dived if alive else overboard.dropped_broken
-		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), said[0], "%s" % id)
-		assert_eq(crossing.overboard.line_for(crossing, 1, "en"), said[1])
+		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), said[0].trim_suffix(".") + " (Soga).", "%s" % id)
+		assert_eq(crossing.overboard.line_for(crossing, 1, "en"), said[1].trim_suffix(".") + " (Rope).")
 		assert_eq(said[0].contains("partió"), not alive, "%s: \"%s\"" % [id, said[0]])
 		assert_false(crossing.overboard.adrift.is_empty(), "%s: and the item does float" % id)
 		crossing.queue_free()

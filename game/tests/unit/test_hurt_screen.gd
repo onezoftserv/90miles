@@ -100,6 +100,57 @@ func test_reduce_flashes_never_flashes_or_shakes() -> void:
 	assert_ne(hud.bar_for(M.THIRST).gained_range(), Vector2.ZERO, "the gained part still shows")
 
 
+# --- en-un-hilo: the edge that stays -------------------------------------------------------------
+
+func test_the_edges_stay_red_while_little_is_left_and_deepen() -> void:
+	var tuning := HurtCues.tuning()
+	meters.health = tuning.brink_at + 1.0
+	_steps(2.0)
+	assert_eq(hud.brink_overlay().strength(), 0.0, "26 is not the brink")
+	meters.health = 20.0
+	_steps(tuning.brink_breath_s * 2.0)
+	var some: float = hud.brink_overlay().strength()
+	assert_gt(some, 0.1, "20: the edges are red")
+	assert_true(hud.brink_overlay().visible)
+	meters.health = 4.0
+	_steps(tuning.brink_breath_s)
+	assert_gt(hud.brink_overlay().strength(), some, "deeper with less left")
+	_steps(tuning.brink_breath_s / 2.0)
+	var low: float = hud.brink_overlay().strength()
+	_steps(tuning.brink_breath_s / 2.0)
+	assert_gt(hud.brink_overlay().strength(), low, "it breathes")
+	meters.health = 60.0
+	_steps(1.0)
+	assert_eq(hud.brink_overlay().strength(), 0.0, "and clears with a remedy")
+
+
+func test_a_drain_reddens_the_edges_sooner() -> void:
+	var tuning := HurtCues.tuning()
+	meters.health = tuning.brink_drain_at - 2.0
+	hud.step(FRAME)
+	_steps(1.5)
+	assert_eq(hud.brink_overlay().strength(), 0.0, "38 and nothing taking it")
+	meters.thirst = 0.0
+	var rest := MeterContext.new()
+	for i: int in 90:
+		meters.tick(FRAME, rest)
+		hud.step(FRAME)
+	assert_gt(hud.brink_overlay().strength(), 0.0, "dying of thirst at 35")
+
+
+func test_the_edges_hold_steady_with_reduce_flashes_and_clear_on_death() -> void:
+	HurtCues.reduce_flashes = true
+	meters.health = 10.0
+	_steps(2.0)
+	var held: float = hud.brink_overlay().strength()
+	assert_gt(held, 0.2)
+	for i: int in 100:
+		hud.step(FRAME)
+		assert_almost_eq(hud.brink_overlay().strength(), held, 0.0001, "no breathing")
+	hud.bind(_meters())
+	assert_eq(hud.brink_overlay().strength(), 0.0, "a new body starts clear")
+
+
 # --- the bars ------------------------------------------------------------------------------------
 
 func test_a_bite_leaves_a_lost_part_that_holds_then_shrinks() -> void:
