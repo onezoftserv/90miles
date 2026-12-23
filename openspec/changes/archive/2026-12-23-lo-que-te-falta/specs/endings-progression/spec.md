@@ -40,4 +40,4 @@ The profile SHALL count the cays a player's party stood on by variant, the openi
 #### Scenario: Solo, further on
 - **GIVEN** exactly one player offline who has seen four of eighteen cays
 - **WHEN** a run in which they first stood on three more ends, and later one that brings the count to thirteen
-- **THEN** the first says "Van 7 de 18. Hay quien da clases de geografía con menos." and the second "Van 13 de 18. Los que faltan ya se enteraron de que vienes."
+- **THEN** the first says "Van 7 de 18. Ya sabes más que el mapa de la escuela." and the second "Van 13 de 18. Los que faltan se 'tán escondiendo de ti."
