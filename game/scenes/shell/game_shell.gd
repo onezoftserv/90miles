@@ -1395,6 +1395,7 @@ func _enter_run() -> void:
 	hud.add_child(sounds)
 	sounds.bind(session, session.multiplayer.get_unique_id(), hud.needle)
 	hud.lure_watch.told.connect(sounds.guard.told)
+	hud.meters.gains_told = sounds.gains.has_meters
 	# la-musica: the Músico's song for this peer's player; freed with the HUD.
 	var song_music := SaborMusic.new()
 	hud.add_child(song_music)

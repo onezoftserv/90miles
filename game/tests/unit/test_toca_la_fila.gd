@@ -150,6 +150,40 @@ func test_a_finger_that_moves_away_chooses_nothing() -> void:
 	assert_eq(windows.body.inventory.count_id(&"rope"), held)
 
 
+# 2026-12-23, change a-la-pelota: a key's press on the lit choice was heard, and a finger's was not.
+func test_a_tap_on_the_lit_choice_is_heard_as_a_key_is() -> void:
+	await _run()
+	var heard: Array[StringName] = []
+	var hear := func(id: StringName) -> void:
+		if [&"ui_press", &"ui_tick", &"pickup", &"refuse", &"trade_done"].has(id):
+			heard.append(id)
+	var panel := await _open("choice") as ChoicePanel
+	AudioManager.sfx_played.connect(hear)
+	await _tap(panel.choice_rect(1).get_center())
+	assert_eq(heard, [&"ui_tick"] as Array[StringName], "lit")
+	heard.clear()
+	await _tap(panel.choice_rect(1).get_center())
+	assert_false(panel.is_open())
+	assert_eq(heard, [&"ui_press"] as Array[StringName], "and chosen")
+	await _frames(3)
+	# A deal answers for itself, and so does what comes out of a locker.
+	var trade := await _open("trade") as TradePanel
+	heard.clear()
+	await _tap(trade.choice_rect(trade.highlighted).get_center())
+	await _frames(3)
+	assert_does_not_have(heard, &"ui_press")
+	assert_eq(heard.size(), 1, "one sound: %s" % [heard])
+	windows.shut(trade)
+	await _frames(3)
+	var locker := await _open("locker") as CajonPanel
+	await _tap(locker.choice_rect(2).get_center())
+	heard.clear()
+	await _tap(locker.choice_rect(2).get_center())
+	await _frames(3)
+	assert_eq(heard, [&"pickup"] as Array[StringName])
+	AudioManager.sfx_played.disconnect(hear)
+
+
 func test_a_window_that_opens_under_a_tapping_finger_waits_a_moment() -> void:
 	await _run()
 	var panel := windows.open("choice") as ChoicePanel
