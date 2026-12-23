@@ -5,7 +5,8 @@ extends Node2D
 ## ingredient in hand puts one unit of it in, up to the table's most; with two or more in and an
 ## empty hand (or a full pot) a hold cooks, and the dish the table reads from the mix's cook tags
 ## goes to the cook. With an empty hand and less than a cook in it, or once the fire is out, the pot
-## comes back with whatever raw was still in it. A fire that leaves nothing spills it on the ground
+## comes back with whatever raw was still in it (a raft's stove that whoever holds something can light
+## is lit with the pot on it: lo-que-dice-la-mar). A fire that leaves nothing spills it on the ground
 ## when it goes. Host state; `mounted`, `stew` and `spoiled` reach every client through the fire's
 ## pot synchronizer (`sync_for`). It draws itself over the fire.
 ## agua-dulce (crafting-inventory "Distilling seawater"): with the table's distil item (a plastic jug)
@@ -106,7 +107,7 @@ func point_prompt(by: Node) -> StringName:
 	if not mounted:
 		return PROMPT_SET if fire_lit() and held != null and held.id == table.pot_item_id and not sticks_busy() else &""
 	if not fire_lit():
-		return PROMPT_TAKE
+		return &"" if held != null and _can_be_lit_by(player) else PROMPT_TAKE
 	var count: int = ids().size()
 	if count == 0 and held != null and held.id == table.distil_item_id:
 		return PROMPT_DISTIL if hot else &""
@@ -116,6 +117,12 @@ func point_prompt(by: Node) -> StringName:
 	if count >= table.min_ingredients and (held == null or count >= table.max_ingredients):
 		return PROMPT_COOK
 	return PROMPT_TAKE if held == null else &""
+
+
+# lo-que-dice-la-mar: the raft's stove is lit under its pot by who carries what it takes; asked by name.
+func _can_be_lit_by(player: PlayerBody) -> bool:
+	var fire := get_parent()
+	return fire != null and fire.has_method(&"can_light") and fire.call(&"can_light", player) == true
 
 
 func point_hold(by: Node) -> float:

@@ -19,8 +19,8 @@ scope = 2
 [resource]
 script = ExtResource("1_recipe")
 icon = SubResource("icon_atlas")
-description_es = "Una lata agujereá y amarrá al pie de la balsa. Con un palo y yesca prende, y el caldero cocina encima igualito que en la candela. Zarpa con él prendío: allá afuera sigue cocinando, pero si se apaga no hay quien lo prenda."
-description_en = "A can punched full of holes, lashed at the foot of the raft. A stick and tinder light it, and the pot cooks on it just as on a fire. Set off with it lit: it goes on cooking out there, but once it dies nobody can light it."
+description_es = "Una lata agujereá y amarrá al pie de la balsa, con tu caldero encima. Con un palo y yesca prende, y cocina igualito que la candela. Zarpa con el guiso adentro y prendío: allá afuera sigue cocinando, pero no se le echa más na', y si se apaga no hay quien lo prenda."
+description_en = "A can punched full of holes, lashed at the foot of the raft, with your pot on top. A stick and tinder light it, and it cooks just as a fire does. Set off with it lit and the stew in: it goes on cooking out there, but nothing more goes in, and once it dies nobody can light it."
 inputs = Dictionary[StringName, int]({
 &"caldero": 1,
 &"rope": 1
