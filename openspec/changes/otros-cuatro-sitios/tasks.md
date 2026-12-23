@@ -3,7 +3,7 @@ One pull request, any time after `tres-luces`.
 ## 1. The places
 
 - [ ] 1.1 The four `landfall_*.tres` (states `name`, `scene`, `one`, `two`, `hint`, `short`) with every line of `lines.md`, and their ids at the end of `Landfall.IDS`. Their lights on the coast: a row more each in the coast's sheet, in the order of `Landfall.IDS`, all in `costa_luces_ocho.png`, as `docs/v2/art/donde-caimos-piscina.md` says, and their circles in `coast_pools` (each place's page): the pool four, evenly spaced (10 pixels); the line seven small ones, close together (every 4), in an arch; the movie two side by side, white and larger (10 pixels); the birthday three and three (5 pixels, a gap of 11).
-- [ ] 1.2 `recuerdos_screen`: the line of the places by their short names, wrapped, and `LOG_SHOWN` less the rows it takes, never under 1, in both languages, on Windows and at a finger's size on a phone (where the buttons above are taller).
+- [ ] 1.2 `recuerdos_screen`: the line of the places by their short names, wrapped, and the list of trips fitted under it (`log_rows` less the rows it takes), never under 1, in both languages, on Windows and at a finger's size on a phone (where the buttons above are taller).
 - [ ] 1.3 The libreta's second landing line.
 - [ ] 1.4 Import, smoke and GUT pass.
 
