@@ -4,8 +4,8 @@ At nightfall on the first island a player waiting beside the raft went from 97 h
 
 ## What Changes
 
-- No more land crabs than a pinch calls (the one that pinched and two more) pinch the same player at a time. One that finds no place goes on with its food instead of standing in line.
-- All the land crabs of an island together pinch one player as often in a night as one beach of them would: 18 pinches, 90 health. After that they leave that player alone.
+- No more land crabs than a pinch calls (the one that pinched and two more) pinch the same player at a time. One that finds no place goes on with its food, unless a pinch called it: that one keeps after the player and waits for a place.
+- All the land crabs of an island together pinch one player as often in a night as one beach of them would: 18 pinches, 90 health. After that they leave that player alone, whatever has become of the crabs that pinched: the island counts, not the crab.
 - The ship's rats run the same machine and keep the same turns.
 
 ## Capabilities

@@ -1,10 +1,11 @@
 class_name WrittenSounds
 extends PanelContainer
 ## sonidos-por-escrito: what is heard, in writing, for a player who cannot hear it or plays with the sound
-## off: a thin dark window in the lower left corner with a row a sound, its words from the sound bank
-## (SoundData.caption_es, caption_en) and a small arrow on the side it comes from. It reads what the game
-## asks of AudioManager, so whatever is too far to be heard is not written either, and the volume does
-## not matter. A sound heard again keeps its row. A warning that loops (a patrol's motor, the drone) keeps
+## off: a thin dark window, in the lower left corner on a computer and clear of the thumbs on a phone's glass
+## (TouchControls), with a row a sound, its words from the sound bank (SoundData.caption_es, caption_en) and a
+## small arrow on the side it comes from. It reads what the game asks of AudioManager, so whatever is too far to
+## be heard is not written either, and the game's own volume does not matter (a phone's, at zero, turns this on:
+## PhoneQuiet). A sound heard again keeps its row. A warning that loops (a patrol's motor, the drone) keeps
 ## its row for as long as it is heard; a place's loop (a generator, a party) is written as it starts to be
 ## heard. Drawing only: it plays nothing, sends nothing and never changes the simulation.
 
@@ -14,14 +15,26 @@ const GLYPHS: int = 15
 ## of the strip at its widest: three rows, or two of large letters.
 const CORNER: Vector2 = Vector2(4.0, 356.0)
 const ROOM_PX: float = 36.0
+## What the window has over and under its rows, both together.
+const EDGES_PX: float = 4.0
 const SHOW_S: float = 2.5
 ## A loop at this level (0 to 1, on top of its bank level) or more is heard.
 const LOOP_HEARD: float = 0.1
 ## A sound this far to a side (0 centre to 1) has an arrow.
 const SIDE_PAN: float = 0.2
 
+## con-el-telefono-callao: the row that says why a phone writes though nobody asked, and for how long.
+const WHY: Dictionary[String, String] = {"es": "Teléfono callao", "en": "Phone on mute"}
+const WHY_S: float = 5.0
+
 ## This install's choice (GameSettings.written_sounds); GameShell writes it.
 static var on: bool = false
+## con-el-telefono-callao: the phone's sound is off and its player has chosen nothing. PhoneFrame's, as are the
+## corner of the window, CORNER on a computer, whether that is its right one, and the height its rows share.
+static var unasked: bool = false
+static var corner: Vector2 = CORNER
+static var at_right: bool = false
+static var room_px: float = ROOM_PX
 
 ## Where the sounds are heard from: the AudioManager service unless a test hands its own.
 var audio: Node = null
@@ -33,6 +46,7 @@ var _list: VBoxContainer = null
 # The bank's loops that have words, and those heard at the last step.
 var _loops: Array[SoundData] = []
 var _heard: Dictionary[StringName, bool] = {}
+var _said_why: bool = false
 
 
 ## One sound on show.
@@ -92,8 +106,18 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
+## Whether what is heard is written.
+static func writes() -> bool:
+	return on or unasked
+
+
 func step(delta: float) -> void:
-	if not on:
+	if not unasked:
+		_said_why = false
+	elif not _said_why:
+		_said_why = true
+		say(WHY[Habla.locale], WHY_S)
+	if not writes():
 		_rows.clear()
 		_heard.clear()
 		visible = false
@@ -104,6 +128,12 @@ func step(delta: float) -> void:
 	for i: int in range(_rows.size() - 1, -1, -1):
 		if _rows[i].left_s <= 0.0:
 			_rows.remove_at(i)
+	# A window opened, and under it there is room for fewer.
+	while _rows.size() > most():
+		_rows.erase(_first_to_go(_rows))
+	# The warnings that go on leave a row for the rest there too.
+	while _rows.filter(func(row: Row) -> bool: return row.lasting).size() > most() - 1:
+		_rows.erase(_first_to_go(_rows))
 	_show()
 
 
@@ -125,7 +155,7 @@ func side_of(text: String) -> int:
 
 ## How many rows fit at the size the words are read at.
 static func most() -> int:
-	return floori(ROOM_PX / Letra.row_px())
+	return floori(room_px / Letra.row_px())
 
 
 func _on_played(id: StringName) -> void:
@@ -150,9 +180,12 @@ func _step_loops() -> void:
 
 
 func _write(id: StringName, pan: float, lasting: bool) -> void:
-	if not on:
-		return
-	var text: String = Habla.field((audio.get(&"bank") as SoundBank).entry(id), "caption")
+	if writes():
+		say(Habla.field((audio.get(&"bank") as SoundBank).entry(id), "caption"), SHOW_S, pan, lasting)
+
+
+## A row that says `text` for `seconds`, heard from `pan` (-1 left to 1 right).
+func say(text: String, seconds: float, pan: float = 0.0, lasting: bool = false) -> void:
 	if text.is_empty():
 		return
 	var row: Row = null
@@ -166,7 +199,7 @@ func _write(id: StringName, pan: float, lasting: bool) -> void:
 		row.text = text
 		_rows.append(row)
 	row.side = 0 if absf(pan) < SIDE_PAN else (1 if pan > 0.0 else -1)
-	row.left_s = SHOW_S
+	row.left_s = seconds
 	row.lasting = lasting
 
 
@@ -186,9 +219,17 @@ func _make_room(lasting: bool) -> bool:
 		return true
 	if going.is_empty():
 		return false
-	going.sort_custom(func(a: Row, b: Row) -> bool: return a.left_s < b.left_s)
-	_rows.erase(going[0])
+	_rows.erase(_first_to_go(going))
 	return true
+
+
+# The one of `rows` that would go first; a warning that goes on, after all the rest.
+static func _first_to_go(rows: Array[Row]) -> Row:
+	var first: Row = rows[0]
+	for row: Row in rows:
+		if (first.lasting and not row.lasting) or (first.lasting == row.lasting and row.left_s < first.left_s):
+			first = row
+	return first
 
 
 func _show() -> void:
@@ -213,7 +254,7 @@ func _show() -> void:
 		cell.custom_minimum_size = Vector2(Letra.width_px(words.text), tall)
 		words.position.y = maxf(floorf((tall - words.get_minimum_size().y) / 2.0), 0.0)
 	reset_size()
-	position = CORNER - Vector2(0.0, size.y)
+	position = corner - Vector2(size.x if at_right else 0.0, size.y)
 
 
 func _new_line() -> HBoxContainer:

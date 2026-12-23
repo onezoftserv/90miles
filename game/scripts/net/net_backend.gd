@@ -46,6 +46,11 @@ func silence_reason(_target: NetJoinTarget) -> NetFailure.Reason:
 	return NetFailure.Reason.TIMED_OUT
 
 
+## Client: how long a join to `target` may take; 0 for no limit.
+func join_wait_s(_target: NetJoinTarget) -> float:
+	return profile.join_timeout_s if profile != null else 0.0
+
+
 ## Leaves the platform session (lobby, presence) and drops its own pending work. Never closes the
 ## peer: NetManager does. Safe with nothing open.
 func leave() -> void:
@@ -54,6 +59,16 @@ func leave() -> void:
 
 ## abrir-por-internet: what opens this host's port in the router, or null where friends need no port.
 func router_port() -> RouterPort:
+	return null
+
+
+## toc-toc: this computer's addresses that reach it from another house by themselves, none by default.
+func own_six() -> PackedStringArray:
+	return PackedStringArray()
+
+
+## toc-toc: the friends' houses this host calls at, or null where friends need no such thing.
+func host_calls() -> HostCalls:
 	return null
 
 

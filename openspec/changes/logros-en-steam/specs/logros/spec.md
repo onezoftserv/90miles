@@ -38,7 +38,7 @@ The profile SHALL remember, as a short sum that says no name, the accounts whose
 | First answer | Son míos | They're mine |
 | Second answer | No son míos | Not mine |
 
-"Son míos" SHALL give that account everything won, at once and from then on. "No son míos" SHALL give it only what a run that ends while that account is the one in wins, and not what the title finds from before. "Cancelar" and Esc SHALL ask again at the next start; until there is an answer the account SHALL get what one refused would. The question SHALL open over the title by itself, take no press for its first 0.8 seconds, and never show during a run, in a lobby or on a first launch before the player has given a name. What was won does not change with the answer. The same with exactly 1 player.
+"Son míos" SHALL give that account everything won, at once and from then on. "No son míos" SHALL give it only what a run that ends while that account is the one in wins, and not what the title finds from before. "Cancelar" and Esc SHALL ask again at the next start; until there is an answer the account SHALL get what one refused would. The question SHALL open over the title by itself, take no press for its first 0.8 seconds, and never show during a run, in a lobby or on a first launch before the window of the name has closed. One that something else closed with no answer (an invitation taken on the title) SHALL come back at the next title. What was won does not change with the answer. The same with exactly 1 player.
 
 #### Scenario: Solo, a brother
 - **GIVEN** a computer whose profile has eleven logros of one account, and a brother who signs in to Steam with his own

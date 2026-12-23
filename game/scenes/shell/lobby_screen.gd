@@ -55,10 +55,6 @@ const INVITE_SCENE: PackedScene = preload("res://scenes/shell/invite_screen.tscn
 const COPY_TEXT: String = "Copiar invitación"
 const COPIED_TEXT: String = "Copiada"
 const MAX_OTHER_ADDRESSES: int = 2
-## quien-toca: who knocked and could not come in, for the host (show_turned_away()).
-const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
-const KNOCK_BUILD: String = "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
-const KNOCK_FULL: String = "%s quiso entrar, pero ya son cuatro."
 ## quien-toca: under the address once the host has been alone for ALONE_S: where the permission is that
 ## Windows asks for only once.
 const NOBODY_COMES: String = "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
@@ -187,13 +183,7 @@ func _process(delta: float) -> void:
 func show_turned_away(reason: NetFailure.Reason, who: String) -> void:
 	if not is_host:
 		return
-	match reason:
-		NetFailure.Reason.VERSION_DIFFERS:
-			knock.text = Habla.t(KNOCK_VERSION) % [who, NetVersion.version()]
-		NetFailure.Reason.FULL:
-			knock.text = Habla.t(KNOCK_FULL) % who
-		_:
-			knock.text = KNOCK_BUILD
+	knock.text = NetFailure.turned_away_line(reason, who)
 	knock.visible = true
 
 

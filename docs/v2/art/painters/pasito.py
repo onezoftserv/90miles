@@ -4,7 +4,7 @@ docs/v2/art/un-pasito-al-fondo.md says what each picture is for. Run as `python3
 after pasajeros.py and animales.py, whose places by the arrow and aboard it uses; it writes
 
 - docs/v2/art/sheets/people/: four heads, four sets of clothes and the bag, from people_pasito.json, each with its
-  .tres; docs/v2/art/data/: the four look files;
+  .tres; docs/v2/art/data/: the four look files, and the three *_frames.tres that name the sheets below;
 - docs/v2/art/sheets/bultos.png, bultos_flota.png, maletin.png, recado.png, raya.png;
 - docs/v2/art/boards/pasito_*.png.
 
@@ -47,8 +47,10 @@ WHO = {
 }
 EXES = ("la_ex", "el_ex")
 ## The gestures each look file keeps: their own first, then the game's.
-GESTURES_OF = {"paquete": ("aguanta", "callao", "serio", "crouch"), "la_ex": ("espalda", "brazos", "aparte", "oye", "crouch"),
-               "el_ex": ("espalda", "brazos", "aparte", "oye", "crouch"), "civil": ("abraza", "crouch", "sit")}
+GESTURES_OF = {"paquete": ("aguanta", "callao", "serio", "mudo", "crouch"),
+               "la_ex": ("espalda", "brazos", "aparte", "oye", "crouch"),
+               "el_ex": ("espalda", "brazos", "aparte", "oye", "crouch"),
+               "civil": ("abraza", "crouch", "sit")}
 ## Every part's two names and its layer: clothes 1, head 2, what is held 3.
 PARTS = (
     ("outfit_del_paquete", "Camisa abierta del paquete", "The TV man's open shirt", 1),
@@ -445,6 +447,34 @@ def sheets():
     kit.write(raya(), "raya")
 
 
+## What names and plays the five sheets in the game, for balsa.frames_file: one file for each of the three who bring
+## something. The number in a name is how many bundles are left. A structure's animation has six frames at most
+## (`ArtTuning.max_unique_frames`), so each number has its own.
+CELLS = {"bultos": BULTOS, "bultos_flota": FLOTA, "maletin": MALETIN, "recado": RECADO, "raya": RAYA}
+
+
+def look(name, sheet, cells, seconds=1.0):
+    """An animation over these (column, row) of a sheet, each up for `seconds`."""
+    wide, tall = CELLS[sheet]
+    return name, sheet, tuple((column * wide, row * tall, wide, tall) for column, row in cells), 1 / seconds
+
+
+def frame_files():
+    stack_looks = [look(f"{how}_{left}", "bultos", [(9 - left, row) for row in rows], 0.4 if len(rows) > 1 else 1.0)
+                   for how, rows in (("straight", (0,)), ("tied", (1,)), ("west", (2, 3)), ("east", (4, 5)))
+                   for left in range(9, 0, -1)]
+    gone = [look(f"afloat_{left}", "bultos_flota", ((8 - left, 0), (8 - left, 1)), felo.FLOAT_S)
+            for left in range(8, -1, -1)]
+    case = [look("closed", "maletin", ((0, 0),)), look("jumps", "maletin", ((1, 0), (0, 0)) * 2, 0.1),
+            look("feelers", "maletin", ((2, 0),)), look("lobster", "maletin", ((3, 0), (4, 0)), 0.35),
+            look("empty", "maletin", ((5, 0),))]
+    for name, looks in (("bultos", stack_looks + gone), ("maletin", case),
+                        ("los_ex", [look("recado", "recado", ((0, 0), (1, 0)), 0.5), look("raya", "raya", ((0, 0),))])):
+        # It jumps twice, and there it stops: the one of more than one cell that does not go round.
+        text = balsa.frames_file(looks).replace('"loop": true,\n"name": &"jumps"', '"loop": false,\n"name": &"jumps"')
+        (DATA / f"{name}_frames.tres").write_text(text, encoding="utf-8", newline="\n")
+
+
 # ---- aboard ------------------------------------------------------------------------------------------
 
 SEATS, LAST_SEAT, BOAT_LAST_SEAT = pasajeros.SEATS, pasajeros.LAST_SEAT, pasajeros.BOAT_LAST_SEAT
@@ -461,9 +491,10 @@ STARTS = animales.STARTS
 ## higher (2 px over its anchor, `BodyLook.head_anchor_y`).
 OVER_SEAT, OVER_RIDER = 22, 28
 ## Where a rider's paper would lie on the hat of an ex who sits out at the north of the deck, it hangs beside it: on the
-## raft no further out than this from the middle; in a boat, whose bow brings the hats in over the riders, between the
-## two or beyond, whichever is nearer, and a little higher.
-CLEAR_RAFT, CLEAR_BOAT, OVER_BOW = 17, 28, 32
+## raft no further out than this from the middle. A boat's bow brings the hats in over the riders: there it is between
+## the two, a little to the side of whoever carries it, or beyond the hat for a rider out there, and it never comes
+## lower than this over the middle of the deck.
+CLEAR_RAFT, CLEAR_BOAT, LEAN_BOAT, OVER_BOW = 17, 28, 4, 36
 
 
 def seats_of(name, companions, boat=False):
@@ -519,7 +550,7 @@ def deck(image, centre, name, riders=1, companions=(), chair=False, load=None, c
     crew = crew if crew is not None else [(kit.pose(who), at) for who, at in zip(animales.crew()[:riders], starts)]
     crew = sorted(crew, key=lambda pair: pair[1][1])
     # The briefcase goes over whoever stands behind it, and under everybody else.
-    behind = [pair for pair in crew if name == "civil" and pair[1][1] < case_at[1]]
+    behind = [pair for pair in crew if name == "civil" and pair[1][1] <= case_at[1]]
     for cell, (x, y) in behind:
         pasajeros.put_cell(image, cell, cx + x, cy + y)
     if name == "civil":
@@ -532,27 +563,28 @@ def deck(image, centre, name, riders=1, companions=(), chair=False, load=None, c
     return image
 
 
-def over_a_rider(x, companions=0, boat=False):
-    """Where the paper of a rider at x hangs, from the deck's middle, and how far over their point: over them, or clear
+def over_a_rider(x, y, companions=0, boat=False):
+    """Where the paper of a rider at x, y hangs, from the deck's middle, its lowest row the second: over them, or clear
     of the hat of an ex who sits out on their side."""
     side = -1 if x < 0 else 1
     corner = (BOAT_CORNERS if boat else CORNERS)[side > 0]
     if corner not in [seat for _who, seat, _side in seats_of("exes", companions, boat)]:
-        return x, OVER_RIDER
+        return x, y - OVER_RIDER
     if boat:
-        return (0 if abs(x) <= CLEAR_BOAT // 2 else side * CLEAR_BOAT), OVER_BOW
-    return side * min(abs(x), CLEAR_RAFT), OVER_RIDER
+        return side * (LEAN_BOAT if abs(x) <= CLEAR_BOAT // 2 else CLEAR_BOAT), min(y - OVER_RIDER, -OVER_BOW)
+    return side * min(abs(x), CLEAR_RAFT), y - OVER_RIDER
 
 
 def message(image, centre, paper, companions=0, at=(0, 0), beat=0, boat=False):
     """The message over whoever has it: "la_ex" or "el_ex" in their seats, or the rider `at` a place of the deck, who
     takes it "to_him" or "to_her". It is drawn with the HUD, so neither the night nor the fog dims it."""
     where = {who: seat for who, seat, _side in seats_of("exes", companions, boat)}
-    (x, y), rise = where.get(paper, at), OVER_SEAT
     goal = where["el_ex" if paper in ("la_ex", "to_him") else "la_ex"]
-    if paper not in where:
-        x, rise = over_a_rider(x, companions, boat)
-    return put_paper(image, centre[0] + x, centre[1] + y, 1 if goal[0] > x else -1, rise, beat)
+    if paper in where:
+        x, low = where[paper][0], where[paper][1] - OVER_SEAT
+    else:
+        x, low = over_a_rider(*at, companions, boat)
+    return put_paper(image, centre[0] + x, centre[1] + low, 1 if goal[0] > x else -1, 0, beat)
 
 
 PANEL, MIDDLE = (124, 98), (62, 66)
@@ -573,9 +605,11 @@ def panel(name, hour="day", paper="", at=pasajeros.STARTS[0], **how):
 
 def board_aboard():
     """The deck with each of them: the stack with a player alone, straight, leaning and tied, and with everybody and
-    Felo's chair; a message said, carried and heard, and the exes in every pair of seats; the briefcase; the boats;
-    each at night and in fog; and the leaks seen over all of it."""
+    Felo's chair; a message said, carried and heard, and the exes in every pair of seats; the same message with her and
+    with each of two riders in a boat; the briefcase; the boats; each at night and in fog; and the leaks seen over all
+    of it."""
     blue, rowing = pasajeros.player(), [(pasajeros.rower(animales.BLUE, -1), (-18, -4))]
+    two = [(kit.pose(blue, "side"), (-12, 0)), (kit.pose(animales.crew()[1]), (14, 1))]
     rows = [
         [panel("paquete", crew=rowing, fitted=False),
          panel("paquete", load=stack(9, 1, 1), crew=rowing, fitted=False),
@@ -588,8 +622,10 @@ def board_aboard():
          panel("exes", crew=[(kit.pose(blue, "side"), (12, 0))], fitted=False, hears="el_ex")],
         [panel("exes", riders=4, companions=("papo",), chair=True, paper="to_him"),
          panel("exes", riders=4, companions=("papo", "dayana"), chair=True, paper="el_ex"),
-         panel("exes", companions=("papo", "dayana"), boat="bote_familia_deck", paper="to_him", crew=[
-             (kit.pose(blue, "side"), (-12, 0)), (kit.pose(animales.crew()[1]), (14, 1))])],
+         panel("exes", companions=("papo", "dayana"), paper="to_her", at=(20, 0),
+               crew=[(mirrored(kit.pose(blue, "side")), (20, 0))])],
+        [panel("exes", companions=("papo", "dayana"), boat="bote_familia_deck", paper=paper, at=at, crew=two)
+         for paper, at in (("la_ex", (0, 0)), ("to_him", two[0][1]), ("to_him", two[1][1]))],
         [panel("civil", crew=rowing, fitted=False),
          panel("civil", riders=4, companions=("papo",), chair=True, case="jumps"),
          panel("civil", riders=2, companions=("papo", "dayana"), chair=True, case="looks")],
@@ -737,6 +773,11 @@ def board_beach():
 
 # ---- who they are ------------------------------------------------------------------------------------
 
+def in_water(cell):
+    """A swimmer's cell down to the water line, with the head at the height of whoever stands beside it."""
+    return over(canvas(32, 32), kit.cut(cell, 0, 0, 32, 20), 0, 8)
+
+
 def board_who():
     """Each one's poses and gestures; then the four by day, at night and in fog with those they could be taken for."""
     rows = []
@@ -744,12 +785,13 @@ def board_who():
         sheet = somebody(name)
         cells = [kit.pose(pasajeros.player()), kit.pose(sheet), kit.pose(sheet, "side"), kit.pose(sheet, "up"),
                  kit.pose(sheet, "side", 2), kit.pose(sheet, "crouch"), kit.pose(sheet, "swim")]
-        cells[-1] = kit.cut(cells[-1], 0, 0, 32, 20)
-        cells[-1] = over(canvas(32, 32), cells[-1], 0, 8)
-        for gesture in GESTURES_OF[name][:{"paquete": 3, "civil": 1}.get(name, 4)]:
+        cells[-1] = in_water(cells[-1])
+        for gesture in GESTURES_OF[name][:1 if name == "civil" else 4]:
             facing = "down" if name in ("paquete", "civil") else "side"
             frames = (0, 1) if gesture in ("aguanta", "abraza", "espalda") else (0,)
             cells += [acting(name, gesture, facing, index) for index in frames]
+        if name == "paquete":
+            cells[-1] = in_water(cells[-1])
         row = kit.ground("beach", 12 * 32, 36)
         for index, cell in enumerate(cells):
             if name == "civil" and index > 6:
@@ -981,7 +1023,7 @@ def screens():
                      crew=[(kit.pose(hat, "side"), (2, -2))])
     kit.write(kit.scaled(kit.stacked([waits, carried]), 2), "pasito_pantalla_recado", kit.BOARDS)
 
-    beside = [(kit.pose(blue, "side"), (-9, -13))]
+    beside = [(kit.pose(blue, "side"), (-8, -13))]
     opens = at_sea("day", "civil", press="Mirar en el maletín", at=beside[0][1], sound="Arañazos",
                    companions=("papo",), chair=True, case="feelers", crew=beside)
     looks = at_sea("day", "civil", words="¡No es lo que parece! Es una prueba. La llevo al archivo.", seat=SEATS[1],
@@ -1022,6 +1064,7 @@ def main():
     kit.recipe_parts(RECIPE, PEOPLE)
     files()
     sheets()
+    frame_files()
     board_who()
     board_from_the_sea()
     board_arrow()

@@ -23,7 +23,7 @@ One file, `sheets/vecinos_dos.png`, 128x432: 9 rows of 2 cells, each 64x48. It b
 
 - **How it gets there.** Copy it to `tools/art/fixes/mood/`; add this row to `tools/art/mood_fx.json`, its name to the two `License.txt` (`tools/art/fixes/mood/`, `game/assets/art/sea/`), and `"sea/vecinos_dos.png"` to the list in `tools/art/test_mood.py`, after `sea/vecinos.png`. Tried: it gives back the same pixels. No `"outline"` key: its waterline is open on purpose.
   `{"source": "vecinos_dos.png", "to": "sea/vecinos_dos.png", "frame": [128, 432], "frames": 1}`
-- **In the scene.** A `Sprite2D` with `hframes = 2`, `vframes = 9`, `centered = false`, `offset = Vector2(-32, -42)`.
+- **In the scene.** The node `Vecino` that `vecinos-de-mar` put in `game/scenes/crossing/crossing.tscn`, with `hframes = 2`, `vframes = 9` while it shows this sheet, `centered = false`, `offset = Vector2(-32, -42)`. The lines to add there are in `data/crossing_vecinos_dos.txt`: they name the sheet as the node's `second_sheet`.
 - **Anchor, the same for all nine rows.** The left edge of column 32 and the top edge of row 42, the neighbour's place on the sea.
 - **Frames.** 2, 0.6 s each, for ever, by the crossing's clock, as the other neighbours.
 - **East of the raft** the whole sprite is flipped (`flip_h`). Nothing on it has a letter or a number.
@@ -93,7 +93,7 @@ With the large letters there is room for three rows in all between the course st
 | Their looks | `data/la_del_bote.tres`, `data/el_del_bote.tres` | `game/scenes/npc/looks/` | by hand |
 | Her gesture `cruza_side`, his `norte_side` | `docs/v2/art/painters/gestures_vuelven.txt` | pasted at the end of `tools/art/gestures.txt` | `gestures.py` |
 
-The three parts are 320x128, cells of 32x32, the feet on row 30: the frames, the order over the body and the sides are everybody's. She wears the game's `outfit_vestido` in pink and white, he his undershirt in greens over blue shorts; the blue is in the sheet (#4a85a8, #306082, #222034) and the clothing ramp does not change it. The recipe is `docs/v2/art/painters/people_vuelven.json`: its entries go into `tools/art/companions.json`, and the new ids into the lists of `tools/art/test_companions.py` and `game/tests/unit/test_look_parts.gd`. Tried with the recipes joined: no id twice, the same pixels, and no other part or gesture changes.
+The three parts are 320x128, cells of 32x32, the feet on row 30: the frames, the order over the body and the sides are everybody's. She wears the game's `outfit_vestido` in pink and white, he his undershirt in greens over blue shorts; the blue is in the sheet (#4a85a8, #306082, #222034) and the clothing ramp does not change it. The recipe is `docs/v2/art/painters/people_vuelven.json`: its entries go into `tools/art/companions.json`, and the new ids into the [closed lists](README.md): `hair_la_del_bote`, `hair_el_del_bote` (`COMPANION_PARTS`), `outfit_camiseta` (`CLOTHES`), and all three in `SHIPPED`. In the `License.txt` of `characters/parts/` the two heads are our own work, and `outfit_camiseta`, cut from the game's `outfit_tee_shorts`, goes in MetroCity's block. Tried with the recipes joined: no id twice, the same pixels, and no other part or gesture changes.
 
 **Where they stand.** She on the free cell nearest the landing, as `NpcPlacement.cell_for` gives it; he on the next one at least 2 tiles from her: `apart_tiles = 2` in his rule, which exists already. On the coast cay with its landing on (10, 42) that is (10, 39) and (13, 42). Drawn as everybody is, 32x32 with the top left at (-16, -27) from their point, y-sorted, with the shadow everybody has.
 
@@ -118,7 +118,7 @@ They never catch each other looking. After `vecino:bote:paz` both stop, turn rou
 | `respuesta_mar` | `sheets/respuesta_mar.png` | The same round bottle with your own white form in it: one box with a blue X, two printed lines, and under them a line in blue handwriting | `{"id": "respuesta_mar", "hand": "respuesta_mar.png"}` |
 | `respuesta_mar_2` | `sheets/respuesta_mar_2.png` | A cream page full of the same handwriting, and a pink flower tied to the neck | `{"id": "respuesta_mar_2", "hand": "respuesta_mar_2.png"}` |
 
-Copy the two to `tools/art/fixes/items/` and add the rows to `tools/art/item_icons.json`; `items.py` writes them to `game/assets/art/items/`. Tried: the same pixels, and it refuses neither (it does refuse two icons with one outline). On the ground they are drawn as every found page is, never flipped.
+Copy the two to `tools/art/fixes/items/` and add the rows to `tools/art/item_icons.json`; `items.py` writes them to `game/assets/art/items/`. Tried: the same pixels, and it refuses neither (it does refuse two icons with one outline). The rows go in together with `game/resources/items/respuesta_mar.tres` and `respuesta_mar_2.tres`, whose `icon` names them, and the two counts of `tools/art/test_items.py` go up by 2. Both are our own work: say so in the `License.txt` of the two folders. On the ground they are drawn as every found page is, never flipped.
 
 ## Easy to undo by mistake
 
@@ -146,7 +146,7 @@ Copy the two to `tools/art/fixes/items/` and add the rows to `tools/art/item_ico
 - "Two people back to back with an oar each, about 3 tiles long": `bote`, 50 px from oar to oar. "Turning when nobody has answered": the four rows.
 - "Told from the run's other bottle": the shape, the form, the pencil.
 - "They are the two from the boat at a glance": the hat, the tube and the colours are the same drawing in both places.
-- "Look like no player": from the front she differs from everybody in the game and in v2 by 274 px or more (Fefa), he by 245 (`lancheros_del_fardo`); the rule asks 60.
+- "Look like no player": from the front she differs from everybody in the game and in v2 by 274 px or more (Fefa), he by 251 (`lancheros_del_fardo`); the rule asks 60.
 - No brand, name or flag. `kit.problems()` is empty for every cell, icon and pose; what is open on purpose is foam, what is under the water and the pencil's string.
 
 ## Decided here
@@ -158,11 +158,11 @@ Copy the two to `tools/art/fixes/items/` and add the rows to `tools/art/item_ico
 - **One idle gesture each, from the side only**, because the side is where they look.
 - **The first letter is the form you sent**, and the second a page. Neither has a stamp: the text says so.
 - **The rowboat is not ashore** (design D4), and no flip-flop is drawn: she points at it, and nobody else sees it.
-- **Credits.** Own work but for the bodies under their clothes, the game's `body_woman` and `body_man`, MetroCity (JIK-A-4, CC0). Add `art/sea/vecinos_dos.png` to the row "Player character parts" of `game/assets/CREDITS.md`.
+- **Credits.** The boat and the bottle are our own work but for the bodies under their clothes, the game's `body_woman` and `body_man`, MetroCity (JIK-A-4, CC0). Add `art/sea/vecinos_dos.png` to the row "Player character parts" of `game/assets/CREDITS.md`.
 
 ## What the code has to give
 
-- **At sea.** The sheet's nine rows in the neighbours' look, the row by the table "Which row, and when", with `turn_s` in data.
+- **At sea.** The sheet's nine rows in the neighbours' look (`crossing_vecino_look.gd`, one more exported texture, `second_sheet`, and `vframes` 9 with it), the row by the table "Which row, and when", with `turn_s` in data.
 - **A second speaker node**, and both at the offsets of the row that is showing.
 - **`SpeechBubble`, on top of what `vecinos-de-mar` adds:** a bubble that hangs over an older one uses `wide_px` as soon as it takes more than one row; and after `_clear_older` has moved it up it looks for its side again (`_step_aside` with the HUD's windows), because today nothing asks whether the new height is on the meters.
 - **`keep_off` for the rider who reads the bottle**: the bottle's cell, as with the empty raft.

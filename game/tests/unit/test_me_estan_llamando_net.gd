@@ -149,6 +149,67 @@ func test_the_hosts_phone_stops_the_run_for_everybody() -> void:
 		assert_true(await _walks(shell), "and the run goes on")
 
 
+# al-alcance-del-dedo: the host writes to somebody, Papo looks at the message, and is back first.
+func test_two_phones_away_at_once_leave_nobody_out() -> void:
+	var trio := await _trio()
+	if trio.is_empty():
+		return
+	var host: CoopSession = trio[0].session
+	var papo := trio[2]
+	var body: PlayerBody = host.body(shells.peer_id(papo))
+	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+	var now: Array[float] = [1000.0]
+	var call := PhoneCall.new()
+	call.clock = func() -> float: return now[0]
+	host.say_away(true)
+	assert_true(await shells.wait(func() -> bool: return papo.away_screen != null, SYNC_S))
+	call.leave(papo)
+	now[0] += 60.0
+	call.come_back(papo)
+	await wait_seconds(0.5)
+	assert_eq(papo.flow, GameShell.Flow.RUN, "still in the run, with nobody there to join")
+	assert_not_null(papo.away_screen)
+	assert_false(host.is_dropped(shells.peer_id(papo)), "the host reads that he is back when it is")
+	host.say_away(false)
+	assert_true(await shells.wait(func() -> bool: return papo.screen is JoinScreen, SYNC_S), "a new line, now that somebody answers")
+	shells._close(shells.apis[2])
+	shells.rejoin(papo)
+	assert_true(await shells.wait(func() -> bool: return papo.session != null and host.body(shells.peer_id(papo)) == body, SYNC_S), "to the same body")
+	assert_false(body.downed)
+
+
+# al-alcance-del-dedo: the line went while the phone was away, and it finds that out as it reads what was waiting.
+func test_a_line_found_dead_on_waking_is_joined_again_once_the_old_run_is_gone() -> void:
+	var trio := await _trio()
+	if trio.is_empty():
+		return
+	var host: CoopSession = trio[0].session
+	var papo := trio[2]
+	var peer: int = shells.peer_id(papo)
+	var body: PlayerBody = host.body(peer)
+	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+	var now: Array[float] = [1000.0]
+	var call := PhoneCall.new()
+	call.clock = func() -> float: return now[0]
+	call.leave(papo)
+	assert_true(await shells.wait(func() -> bool: return host.is_away(peer), SYNC_S))
+	now[0] += 60.0
+	var before: CoopSession = papo.session
+	# At once: nothing more is sent to a line that is closing.
+	(host.multiplayer.multiplayer_peer as ENetMultiplayerPeer).get_peer(peer).peer_disconnect_now()
+	host.multiplayer.poll()
+	OS.delay_msec(50)
+	call.come_back(papo)
+	assert_true(papo.session == before, "the old run goes first")
+	# The new line, which NetManager gives a shell that has the game to itself.
+	shells.apis[2].multiplayer_peer = NetPeers.create_client("127.0.0.1", shells.port)
+	NetHarness.wait_for_a_busy_machine(shells.peer_of(papo))
+	await wait_process_frames(3)
+	assert_not_null(papo.session, "and then there is a run to come back to")
+	assert_null(papo.host_lost_screen)
+	assert_true(await shells.wait(func() -> bool: return papo.session != null and host.body(shells.peer_id(papo)) == body, SYNC_S), "the same body")
+
+
 func test_a_host_who_never_hangs_up_is_given_up() -> void:
 	var trio := await _trio()
 	if trio.is_empty():

@@ -46,7 +46,7 @@ func test_every_peer_reads_his_slogans() -> void:
 	assert_true(await shells.wait(func() -> bool: return yuni_on_client.has_node(NodePath(CoopSession.BUBBLE_NAME))), "the bubble shows on the client")
 	var bubble := yuni_on_client.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 	if bubble != null:
-		assert_eq(bubble.text, "¡Atención: presencia de la autoridad competente!")
+		assert_eq(bubble.text, "¡Espere su turno! ¡La cola se respeta!")
 	# A voice id that is no dialogue file is dropped.
 	Oficio.of(yuni_on_client).take_voice("no_such_dialogue")
 	assert_eq(Oficio.voice_of(yuni_on_client), VOICE)

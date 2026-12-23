@@ -22,13 +22,13 @@ Painter: `python3 -I docs/v2/art/painters/amarillo.py`. It prints whatever break
 | His uniform | `sheets/people/outfit_amarillo.png`, the same | the same | `companions.json`, "clothes" | the same | the body's own | layer 1 | the body's |
 | The clipboard | `sheets/people/item_tablilla.png`, the same | the same | `companions.json`, "parts" | his left hand, at the belly | the body's own; it rides the walk's bob | layer 3 | in the picture's right half from the front; a brown corner behind the elbow from behind |
 | His look | `data/el_amarillo.tres` | `game/scenes/npc/looks/el_amarillo.tres` | by hand | | | | |
-| The lifted hand, `stop` | no sheet: `docs/v2/art/painters/gestures_amarillo.txt` | pasted at the end of `tools/art/gestures.txt` | `gestures.py` | the body's | 3: arm on its way, palm up, he notes it down | the arm over everything he wears | see "Which hand" |
+| The lifted hand, `stop` | no sheet: `docs/v2/art/painters/gestures_amarillo.txt` | pasted at the end of `tools/art/gestures.txt`; it plays once, so it goes into `ONCE` of `tools/art/test_gestures.py` | `gestures.py` | the body's | 3: arm on its way, palm up, he notes it down | the arm over everything he wears | see "Which hand" |
 | The paper | `sheets/rumbo_papel.png`: 0, 0, 30, 32 at rest; 30, 0, 30, 32 lifted | `game/assets/art/structures/rumbo_papel.png` and `rumbo_papel_frames.tres` (looks `still`, `lifted`) | `structure_sheets.json`, below | the post's own | 2: `still` 1.4 s, `lifted` 0.7 s | drawn right after the post, before the tin of `la-lata` | never flip: the same over `left` and `right` |
 | The lantern | `sheets/farol.png`: 0, 0, 8, 12 out; 8, 0, 8, 12 lit | `game/assets/art/structures/farol.png` and `farol_frames.tres` (looks `off`, `lit`) | `structure_sheets.json`, below | bottom centre, 14 px under the post's point and 17 px from it, on his side | 1 each | y-sort by its foot; the lit one unshaded | never flip |
 
-**His recipe** is `docs/v2/art/painters/people_amarillo.json`. Its two "parts" and its one "clothes" go into `tools/art/companions.json`, and the new ids into the lists of `tools/art/test_companions.py` and `game/tests/unit/test_look_parts.gd`.
+**His recipe** is `docs/v2/art/painters/people_amarillo.json`. Its two "parts" and its one "clothes" go into `tools/art/companions.json`, and the new ids into the [closed lists](README.md): `hair_el_amarillo`, `item_tablilla` (`COMPANION_PARTS`), `outfit_amarillo` (`CLOTHES`), and all three in `SHIPPED`.
 
-**The rows for the paper and the lantern**, with the sheets in `tools/art/fixes/structures/`. Tried: they give back the same pixels. The two `_frames.tres` are written by hand, like `rumbo_post_frames.tres`.
+**The rows for the paper and the lantern**, with the sheets in `tools/art/fixes/structures/`. Tried: they give back the same pixels. The two files that name them are finished, to copy beside them: `data/rumbo_papel_frames.tres` and `data/farol_frames.tres`.
 
 ```json
 {"out": "structures/rumbo_papel.png", "frame": [30, 32],
@@ -36,6 +36,8 @@ Painter: `python3 -I docs/v2/art/painters/amarillo.py`. It prints whatever break
 {"out": "structures/farol.png", "frame": [8, 12],
  "frames": [[{"hand": "farol.png", "rect": [0, 0, 8, 12]}], [{"hand": "farol.png", "rect": [8, 0, 8, 12]}]]}
 ```
+
+**Credits.** It is our own work, to name in the `License.txt` of `tools/art/fixes/structures/`, and of `structures/` and `characters/parts/` in `game/assets/art/`. Only `outfit_amarillo` is cut from MetroCity's, so in `characters/parts/` it goes in its block.
 
 **The paper's place.** The cell is as big as the post's, so it takes the post's own call: `PropLook.draw(self, PAPER, look, ART_FOOT_PX)`. In that cell the sheet is 8×11 px at (11, 15), 10×13 with its outline (x 10 to 19, y 14 to 26).
 
@@ -88,7 +90,7 @@ It stands on the sand between the two and in front of them, clear of the board, 
 
 ## What the code has to give
 
-- **`NpcLookData.gestures: Array[StringName]`**, empty by default: the names `walking()` keeps besides `idle_*` and `walk_*`. Today it drops everything else, and `BalseroMate.stand` then does nothing, silently. His look file has `[&"stop"]`. The first change of v2 that is built adds the field, with a test that `stand()` really changes the animation.
+- **`NpcLookData.gestures: Array[StringName]`**, empty by default: the names `walking()` keeps besides `idle_*` and `walk_*`. Today it drops everything else, and `BalseroMate.stand` then does nothing, silently. It also makes everything it keeps loop: a gesture keeps the loop it has in the player's frames, or `stop` would never end. His look file has `[&"stop"]`. The first change of v2 that is built adds the field, with a test that `stand()` really changes the animation.
 - **`NpcBody` is one still picture.** For the gesture he needs an animated sprite, as `BalseroMate` has; and an offset of its own for the 11 px.
 - **`PropLook` draws only the first frame of a look.** So the paper is two looks and a clock that asks for a redraw.
 - **A height of its own for a prompt**, where `InteractPrompt` has one for all (`RISE_PX`).

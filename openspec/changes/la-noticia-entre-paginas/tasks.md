@@ -1,0 +1,4 @@
+- [x] 1.1 `NoticePages.step`: the next page waits while the row shows news (`HudNotice.shows_news`).
+- [x] 1.2 `LandingWear.step`: what the landing cost is forgotten once the raft has more points than it landed with.
+- [x] 1.3 `el_ciclon.tres`: the first-sight line says something else than the warning beside it, in both languages.
+- [x] 1.4 Tests, 1 player offline: a level before the pages, news between two pages, the raft's line read whole, a danger over news, a raft mended first, the storm's two lines.

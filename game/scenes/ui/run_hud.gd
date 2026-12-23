@@ -323,6 +323,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		party_marks.spare = shout_spare_rects
 		prompt.plates = party_marks.plate_rects
 		party_marks.bind(session, local_peer_id)
+		party_marks.said_elsewhere.connect(func(line: String) -> void: notice.show_line(line, PartyMarks.SHOUT_S, HudNotice.Priority.ALERT))
+		wheel.can_point = party_marks.can_point
 		wheel.pointed.connect(func() -> void: party_marks.point(device))
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
 	pause_menu.session = session
@@ -1485,6 +1487,8 @@ static func watching_text(text: HudText, watched_name: String, dropped: bool, in
 	var who: String = text.line(&"watching_dropped" if dropped else &"watching", locale) % watched_name
 	if not choice:
 		return who
+	if TouchNames.glass():
+		return "%s  %s" % [who, text.line(&"watch_keys", locale) % [TouchNames.letter(&"left"), TouchNames.letter(&"right")]]
 	# The walk keys on a keyboard, the D-pad on a gamepad (the walk actions name the stick there).
 	var keyboard: bool = input_device == InputLabels.Device.KEYBOARD
 	var keys: String = text.line(&"watch_keys", locale) % [

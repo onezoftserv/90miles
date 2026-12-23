@@ -123,8 +123,10 @@ class Measure:
                 told += 1
             if found and found[-1].strip() == "END":
                 break
-            if time.monotonic() > end or not self.phone.pid():
-                raise check.CheckError("the measure does not end" if self.phone.pid() else "the game closed while it was measured")
+            if not self.phone.pid():
+                raise check.CheckError("the game closed while it was measured")
+            if time.monotonic() > end:
+                raise check.CheckError("the measure does not end")
             time.sleep(1.0)
         time.sleep(2.0)
         self.phone.shot("measured")
@@ -183,8 +185,7 @@ class Measure:
         phone = self.phone
         phone.shell("input", "keyevent", check.KEY_HOME)
         time.sleep(3.0)
-        phone.run("root")
-        phone.run("wait-for-device")
+        phone.as_root()
         phone.shell("mkdir", "-p", FILLED)
         phone.shell("mount", "-t", "tmpfs", "-o", "size=8g", "tmpfs", FILLED)
         tell(f"before anything more is opened: {available_mb(phone.shell('cat', '/proc/meminfo'))} MB free")

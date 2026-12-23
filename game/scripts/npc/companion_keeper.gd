@@ -77,6 +77,15 @@ enum Where {
 	GONE,
 }
 
+## te-sacude: how a companion on the island is: well enough; with nothing left to drink and its health going;
+## close to dying of thirst or hunger; dead. In the order they get worse.
+enum Trouble {
+	NONE,
+	DRY,
+	FADING,
+	LOST,
+}
+
 ## The run flags (npcs-dialogue "Ending flags"): set when it joins, and when it is lost.
 const ALIVE_FLAG: String = "companion_%s_alive"
 const LEFT_FLAG: String = "companion_%s_left_behind"
@@ -246,6 +255,21 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 		var at: int = members[id].riders.find(old_peer)
 		if at >= 0:
 			members[id].riders[at] = new_peer
+
+
+## te-sacude, host: how companion `id` is on this island. Close to dying is the badge's own line for "'Tá mal",
+## with an empty meter still taking from it; hunger alone takes so little that it counts only then.
+func trouble_of(id: StringName) -> Trouble:
+	var member: Member = members.get(id)
+	if member == null or member.state == null or member.where != Where.ISLAND or not member.state.has_meters:
+		return Trouble.NONE
+	var state: CompanionState = member.state
+	if not state.alive:
+		return Trouble.LOST
+	var hurt_at: float = _badge_tuning.health_need_at if _badge_tuning != null else 0.0
+	if (state.thirst <= 0.0 or state.hunger <= 0.0) and state.health_share() * 100.0 <= hurt_at:
+		return Trouble.FADING
+	return Trouble.DRY if state.thirst <= 0.0 else Trouble.NONE
 
 
 ## Whether NPC `id` has joined the party this run.

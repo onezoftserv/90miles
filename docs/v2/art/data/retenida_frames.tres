@@ -1,0 +1,140 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/sombrilla.png" id="sombrilla"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/ventanilla.png" id="ventanilla"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/cadena.png" id="cadena"]
+
+[sub_resource type="AtlasTexture" id="pole_0"]
+atlas = ExtResource("sombrilla")
+region = Rect2(0, 0, 40, 52)
+
+[sub_resource type="AtlasTexture" id="cloth_0"]
+atlas = ExtResource("sombrilla")
+region = Rect2(40, 0, 40, 52)
+
+[sub_resource type="AtlasTexture" id="open_1_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(0, 0, 24, 52)
+
+[sub_resource type="AtlasTexture" id="open_2_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(24, 0, 24, 52)
+
+[sub_resource type="AtlasTexture" id="open_3_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(48, 0, 24, 52)
+
+[sub_resource type="AtlasTexture" id="folded_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(72, 0, 24, 52)
+
+[sub_resource type="AtlasTexture" id="shut_1_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(96, 0, 24, 52)
+
+[sub_resource type="AtlasTexture" id="shut_2_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(120, 0, 24, 52)
+
+[sub_resource type="AtlasTexture" id="shut_3_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(144, 0, 24, 52)
+
+[sub_resource type="AtlasTexture" id="bundle_0"]
+atlas = ExtResource("ventanilla")
+region = Rect2(72, 40, 24, 12)
+
+[sub_resource type="AtlasTexture" id="chain_0"]
+atlas = ExtResource("cadena")
+region = Rect2(0, 0, 96, 64)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("pole_0")
+}],
+"loop": false,
+"name": &"pole",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cloth_0")
+}],
+"loop": false,
+"name": &"cloth",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("open_1_0")
+}],
+"loop": false,
+"name": &"open_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("open_2_0")
+}],
+"loop": false,
+"name": &"open_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("open_3_0")
+}],
+"loop": false,
+"name": &"open_3",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("folded_0")
+}],
+"loop": false,
+"name": &"folded",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("shut_1_0")
+}],
+"loop": false,
+"name": &"shut_1",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("shut_2_0")
+}],
+"loop": false,
+"name": &"shut_2",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("shut_3_0")
+}],
+"loop": false,
+"name": &"shut_3",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("bundle_0")
+}],
+"loop": false,
+"name": &"bundle",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("chain_0")
+}],
+"loop": false,
+"name": &"chain",
+"speed": 1.0
+}]

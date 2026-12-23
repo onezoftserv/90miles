@@ -1,5 +1,6 @@
 """Paints the breakers of the crossing that slides to one side, and the water they throw at a hull and at a swimmer
-(openspec change mas-letra-chiquita; docs/v2/art/mas-letra-chiquita.md is the builder's page).
+(openspec change mas-letra-chiquita; docs/v2/art/mas-letra-chiquita.md is the builder's page); and in
+docs/v2/art/data/crossing_rompientes.txt what names the sheet in the game.
 
 Usage: python3 -I docs/v2/art/painters/rompientes.py
 """
@@ -688,6 +689,30 @@ def boards():
               "rompientes_pantallas", kit.BOARDS)
 
 
+## What names the sheet in the game: a node of the crossing, as every sheet of sea/ is on one.
+IN_THE_CROSSING = """; The breakers' nodes, for game/scenes/crossing/crossing.tscn. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Script" path="res://scenes/crossing/crossing_breakers_look.gd" id="46_breakers"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/rompientes.png" id="47_rompientes"]
+
+; 2. After the last [node]:
+[node name="Breakers" type="Node2D" parent="." groups=["art_view"]]
+z_index = -37
+z_as_relative = false
+script = ExtResource("46_breakers")
+texture = ExtResource("47_rompientes")
+
+[node name="AtTheHull" type="Node2D" parent="Breakers"]
+z_index = -17
+z_as_relative = false
+
+[node name="RoundSwimmers" type="Node2D" parent="Breakers"]
+z_index = 1
+z_as_relative = false
+"""
+
+
 def main():
     art = sheet()
     # Nothing here has an outline: it is all water and foam.
@@ -695,6 +720,8 @@ def main():
     if found:
         raise SystemExit("\n".join(found[:20]))
     kit.write(art, "rompientes")
+    (kit.OUT / "data").mkdir(parents=True, exist_ok=True)
+    (kit.OUT / "data" / "crossing_rompientes.txt").write_text(IN_THE_CROSSING, encoding="utf-8", newline="\n")
     boards()
     return 0
 

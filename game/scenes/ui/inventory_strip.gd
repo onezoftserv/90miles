@@ -1150,6 +1150,9 @@ func _show_line() -> void:
 		# says what the keys do now.
 		if hands_taken:
 			line = ""
+		elif TouchNames.glass() and list_open.call():
+			# al-alcance-del-dedo: under an open list the glass has none of these buttons.
+			line = shown_name
 		elif to != null and Suertes.of(session).dared_by != 0:
 			pass
 		elif to != null:
@@ -1158,7 +1161,7 @@ func _show_line() -> void:
 			line = with_give(line, _give_key, text.line(&"pitch" if AlBate.of(session).would_pitch(item.id, far) else &"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop_sea" if at_sea() else &"drop", locale), "")
-	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0 and Suertes.of(session).dared_by == 0:
+	elif _has_body() and not at_sea() and not (TouchNames.glass() and list_open.call()) and give_receiver() != null and Suertes.of(session).against == 0 and Suertes.of(session).dared_by == 0:
 		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:
 		item_line.text = line
@@ -1170,12 +1173,12 @@ func _show_line() -> void:
 
 
 ## Whether slot `index` holds an item with a use the use button would refuse now (dimmed). On the ground with
-## nobody to help, everything that would not stand the player up is.
+## nobody to help, everything that would not stand the player up is; at sea nothing would (sin-llamada).
 func refused_now(index: int) -> bool:
 	if not _has_body() or ItemUser.item_at(body, index) == null:
 		return false
 	if UsePlan.may_stand_self(body, session):
-		return not UsePlan.stands_up(body, index)
+		return at_sea() or not UsePlan.stands_up(body, index)
 	var plan := UsePlan.choose(body, index, session)
 	if plan.use_index < 0:
 		return false

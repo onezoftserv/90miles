@@ -135,9 +135,13 @@ func test_nothing_in_the_game_calls_the_web() -> void:
 		for path: String in _scripts_in(folder):
 			read += 1
 			for line: String in FileAccess.get_file_as_string(path).split("\n"):
+				# toc-toc: the page of Windows' own firewall, which is in this computer and not on the web.
+				if path.ends_with("/windows_door.gd") and line.strip_edges() == "OS.shell_open(ITS_PAGE)":
+					continue
 				if not line.strip_edges().begins_with("#") and calls.search(line) != null:
 					fail_test("%s: %s" % [path, line.strip_edges()])
 	assert_gt(read, 300)
+	assert_true(WindowsDoor.ITS_PAGE.begins_with("windowsdefender://"))
 
 
 func _scripts_in(folder: String) -> PackedStringArray:

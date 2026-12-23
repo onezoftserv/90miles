@@ -1,0 +1,38 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/recado.png" id="recado"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/raya.png" id="raya"]
+
+[sub_resource type="AtlasTexture" id="recado_0"]
+atlas = ExtResource("recado")
+region = Rect2(0, 0, 16, 12)
+
+[sub_resource type="AtlasTexture" id="recado_1"]
+atlas = ExtResource("recado")
+region = Rect2(16, 0, 16, 12)
+
+[sub_resource type="AtlasTexture" id="raya_0"]
+atlas = ExtResource("raya")
+region = Rect2(0, 0, 6, 50)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("recado_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("recado_1")
+}],
+"loop": true,
+"name": &"recado",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("raya_0")
+}],
+"loop": false,
+"name": &"raya",
+"speed": 1.0
+}]

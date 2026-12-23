@@ -52,6 +52,12 @@ var _quiet_s: float = INF
 var _heard_s: float = 0.0
 
 
+## sin-llamada: what `peer_id`'s player is seen as: their crab while they walk as one, else their body.
+static func figure_of(run_session: CoopSession, peer_id: int) -> Node2D:
+	var keeper: Cangrejos = of(run_session)
+	return keeper.looks[peer_id] if keeper != null and keeper.looks.has(peer_id) else run_session.body(peer_id)
+
+
 static func of(run_session: CoopSession) -> Cangrejos:
 	if run_session == null or not is_instance_valid(run_session):
 		return null

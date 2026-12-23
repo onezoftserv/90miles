@@ -70,6 +70,7 @@ IN_FRONT = re.compile(r"mCurrentFocus=.*" + re.escape(PACKAGE))
 # Seconds away from the game, one after another.
 AWAY_S = (0.3, 2.0, 0.8, 5.0, 0.1, 1.2)
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
+KEY_VOLUME_UP, KEY_VOLUME_DOWN = "24", "25"
 
 
 class CheckError(Exception):
@@ -90,6 +91,8 @@ class Screen(NamedTuple):
 NET_LINE = re.compile(r"PHONE NET (.*)")
 # How it says that the time before ended (PhoneFrame, from the log the game keeps on the phone).
 LAST_LINE = re.compile(r"PHONE LAST (\w+)")
+# con-el-telefono-callao: the media volume, as the game reads it.
+SOUND_LINE = re.compile(r"PHONE SOUND (-?\d+)")
 # What the game writes in its log (RunTrail) once it knows that it was left.
 CLOSED = "[90] closed"
 # The window on top while the phone asks what to send a text with.
@@ -487,7 +490,26 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     if abs(on.x - stood.x) > 200:
         wrong.append(f"the run goes on far from where it was: {on.x} and not about {stood.x}")
     phone.shot("gone_on")
+    wrong += silent(phone)
     return wrong
+
+
+def silent(phone: Phone) -> list[str]:
+    """The phone's volume down to nothing: the game must know, to write what cannot be heard."""
+    before = last_said(phone.log, SOUND_LINE, 30.0)
+    if before in ("", "-1", "0"):
+        return [f"the game does not know the phone's volume: {before or 'it says nothing'}"]
+    # As its owner does it, by the button at the phone's side: one press, one step down.
+    end = time.monotonic() + 60.0
+    while last_said(phone.log, SOUND_LINE, 0.0) != "0" and time.monotonic() < end:
+        phone.shell("input", "keyevent", KEY_VOLUME_DOWN)
+        time.sleep(1.0)
+    time.sleep(4.0)
+    phone.shot("silent")
+    now = last_said(phone.log, SOUND_LINE, 0.0)
+    for _press in range(int(before)):
+        phone.shell("input", "keyevent", KEY_VOLUME_UP)
+    return [] if now == "0" else [f"with the phone's volume at zero the game still reads {now}"]
 
 
 def hosts(phone: Phone) -> list[str]:

@@ -1,6 +1,6 @@
 > v2. Change 6 of `docs/v2/steam.md`, the half that every copy gets; the other half is `logros-en-steam`. Three of its logros read what `lo-que-toca-hoy`, `las-medidas` and `vecinos-de-mar` count: without one of those, its file is not added and the list is that much shorter. Written on 2026-12-23 against main at `6b8b3e081`; check the file names again before starting.
 
-![The side of the logros in Recuerdos, tried in the game's own page: some won, one begun, a new profile](../../../docs/v2/los-logros.png)
+![The side of the logros in Recuerdos, tried in the game's own page, with the drawings of docs/v2/art laid over it: some won, one begun, a new profile](../../../docs/v2/los-logros.png)
 
 ## Why
 
@@ -31,7 +31,7 @@ What `docs/v2/steam.md` had listed on 2026-12-22 changes in most of its names an
 
 ## Impact
 
-- New: `game/scripts/data/logro_data.gd`, `game/scripts/run/logros.gd` (static, no autoload), `game/scenes/shell/logros_page.gd`, the folder `game/resources/logros/` (27 files), `game/assets/art/ui/logros.png` (drawn already, `docs/v2/art/los-logros.md`).
+- New: `game/scripts/data/logro_data.gd`, `game/scripts/run/logros.gd` (static, no autoload), `game/scenes/shell/logros_page.gd`, the folder `game/resources/logros/` (27 files), `game/assets/art/ui/logros.png` and `logros_sello.png` (drawn already, `docs/v2/art/los-logros.md`).
 - Changed: `scripts/content/content_catalog.gd` (one more type), `scripts/run/perfil.gd` and `perfil_merge.gd` (a section and three lists), `scripts/run/lifetime_counts.gd`, `scripts/run/run_prize.gd`, `scenes/shell/prize_row.gd` and `summary_screen.gd`, `scenes/shell/game_shell.gd` (three calls), `scenes/shell/recuerdos_screen.gd` and `.tscn` (a fifth side), `scenes/shell/title_screen.gd` (the badge), `resources/vitrina_art.tres` and `scripts/ui/vitrina_art.gd` (one more picture), `scripts/phone/finger_menus.gd`, `tests/manual/career.gd` (it prints what a career wins), `tools/text/en_menus.json`.
 - No network message, no change to a run, nothing in the seed.
 - Documents: `docs/GAME_DESIGN.md` §14, `docs/CONTENT_MANIFEST.md`, `docs/v2/steam.md`, `docs/JOKES.md`.
