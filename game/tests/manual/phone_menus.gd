@@ -50,6 +50,8 @@ func tour() -> void:
 	title._close_question(&"Host")
 	title.host_requested.emit()
 	await _lobby(shell)
+	shell.back_to_title()
+	await wait(0.5)
 	await _summary(shell)
 	await _report(shell)
 
