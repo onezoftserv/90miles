@@ -89,8 +89,8 @@ deed = 8
 least = 6
 name_es = "Brazo de Mar"
 name_en = "Sea Arms"
-why_es = "tensó %d sogas. La balsa pidió un descanso."
-why_en = "pulled %d ropes tight. The raft asked for a break."
+why_es = "tensó %d sogas. Las sogas pidieron un descanso."
+why_en = "pulled %d ropes tight. The ropes asked for a break."
 
 [sub_resource type="Resource" id="nombrete_09"]
 script = ExtResource("2_row")
@@ -149,8 +149,8 @@ deed = 14
 least = 6
 name_es = "Periódico Completo"
 name_en = "Reads It All"
-why_es = "leyó %d papeles. Hasta la letra chiquita, que era to' mentira."
-why_en = "read %d papers. Even the small print, which was all lies."
+why_es = "leyó papeles %d veces. Hasta la letra chiquita, que era to' mentira."
+why_en = "read papers %d times. Even the small print, which was all lies."
 
 [sub_resource type="Resource" id="nombrete_15"]
 script = ExtResource("2_row")
@@ -301,8 +301,8 @@ deed = 14
 least = 6
 name_es = "Biblioteca Ambulante"
 name_en = "Walking Library"
-why_es = "leyó %d papeles. Ninguno decía cómo salir de esto."
-why_en = "read %d papers. None of them said how to get out of this."
+why_es = "leyó papeles %d veces. Ninguno decía cómo salir de esto."
+why_en = "read papers %d times. None of them said how to get out of this."
 
 [sub_resource type="Resource" id="nombrete_30"]
 script = ExtResource("2_row")

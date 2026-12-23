@@ -51,6 +51,19 @@ const KEPT_STEP_PX: float = 4.0
 static var _snug: Dictionary[Array, float] = {}
 
 
+## telefono-humilde: `label`'s words in `colour`. An override tells the label its theme changed, the same colour
+## again too, and it measures and draws its words anew: so only a colour it does not have yet.
+static func paint(label: Label, colour: Color) -> void:
+	if not label.has_theme_color_override(&"font_color") or label.get_theme_color(&"font_color") != colour:
+		label.add_theme_color_override(&"font_color", colour)
+
+
+## telefono-humilde: `label`'s words in the theme's own colour again.
+static func unpaint(label: Label) -> void:
+	if label.has_theme_color_override(&"font_color"):
+		label.remove_theme_color_override(&"font_color")
+
+
 ## letra-propia: how wide `line` is drawn, in the HUD's font unless told another.
 static func text_px(line: String, font: Font = FONT, font_px: int = FONT_PX) -> float:
 	return ceilf(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_px).x)

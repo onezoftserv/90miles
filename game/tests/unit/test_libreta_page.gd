@@ -105,9 +105,9 @@ func test_the_route_marks_every_stop_with_its_miles_and_the_party() -> void:
 	# To scale, Cuba at the bottom: each stop is above the one before with room for its label.
 	var last: float = INF
 	for mark: Dictionary in marks:
-		assert_lte(mark["y"], last - LibretaPage.LINE_HEIGHT, "%s clear of the stop before" % mark["label"])
+		assert_lte(mark["y"], last - page.line_px, "%s clear of the stop before" % mark["label"])
 		last = mark["y"]
-	assert_lte(page.mile_y(90.0), last - LibretaPage.LINE_HEIGHT, "land above the last stop")
+	assert_lte(page.mile_y(90.0), last - page.line_px, "land above the last stop")
 	var shown := PackedStringArray()
 	for label: Label in page.route_labels():
 		shown.append(label.text)

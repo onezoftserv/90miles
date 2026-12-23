@@ -55,7 +55,12 @@ A normal run and a daily SHALL count for the profile with everything a run gives
 - **THEN** its ending plays, and the log's newest entry is still that death
 
 ### Requirement: A trip that does not count says so
-The summary of a run that does not count SHALL show its totals, players and libreta as any other, and in the place of the prizes, the points and the box "Para el próximo viaje" one line: «Este viaje no suma. Pero lo bailao no te lo quita nadie.» / "This run doesn't count. But nobody can take the good times away from you." Its mile SHALL be compared with no earlier run's. The same for one player and for each of a party. It is the exception to "The closest thing to win" and to the flag and the remarks about earlier runs of "How far the run got"; when no other remark fits, the line ends at «Milla 52 de 90.» / "Mile 52 of 90."
+The summary of a run that does not count SHALL show its totals, players and libreta as any other, and in the place of the prizes, the points and the box "Para el próximo viaje" one line: «Este viaje no suma. Pero lo bailao no te lo quita nadie.» / "This run doesn't count. But nobody can take the good times away from you." Its mile SHALL be compared with no earlier run's. Nor SHALL the question of "Abandonar viaje" or "Salir de la partida" say that anything is kept: on every island it is the one of a first island, a dead guest's is «Sales de la partida. Este viaje no suma.», and whoever leaves goes where they would from there (the exception to ui-shell "Abandoning a run" and to "A run that goes on without its player"). The same for one player and for each of a party. It is the exception to "The closest thing to win" and to the flag and the remarks about earlier runs of "How far the run got"; when no other remark fits, the line ends at «Milla 52 de 90.» / "Mile 52 of 90."
+
+#### Scenario: Solo, a clave given up
+- **GIVEN** one offline player on island 3 of a clave
+- **WHEN** they pick "Abandonar viaje" and "Abandonar"
+- **THEN** the question said "Este viaje se pierde.", the title shows, and the profile's points and log are what they were
 
 #### Scenario: Solo, the summary of a clave
 - **GIVEN** one offline player whose clave ends on island 4

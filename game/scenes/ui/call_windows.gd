@@ -68,6 +68,8 @@ var screen_shown: bool = false
 var calls_shown: int = 0
 
 var _calls: Array[Shown] = []
+# telefono-humilde: whether the last picture had anything of this: nothing after nothing is not drawn again.
+var _drew: bool = false
 
 
 ## One call on show.
@@ -304,7 +306,9 @@ func tick(delta: float) -> void:
 		shown.side = tail_side(shown.anchor, shown.rect) if aboard == null else Side.TOP
 		shown.panel.position = shown.rect.position
 		taken.append(shown.rect)
-	queue_redraw()
+	if not _calls.is_empty() or _drew:
+		queue_redraw()
+	_drew = not _calls.is_empty()
 
 
 func _draw() -> void:

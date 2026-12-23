@@ -511,11 +511,18 @@ func _offered_on_raft() -> Array[RecipeData]:
 		if offers_on_raft(recipe) and (not is_instance_valid(raft) or raft.offers(recipe)):
 			found.append(recipe)
 	# primero-remienda: a raft that lacks something opens its list on the mend; a whole one, by name.
+	# lo-que-se-llevo-el-ciclon: with the hurricane coming the tie goes before all: it is what the goal asks for.
 	found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool:
+		if _ties_now(a) != _ties_now(b):
+			return _ties_now(a)
 		if _mends_now(a) != _mends_now(b):
 			return _mends_now(a)
 		return a.name_es < b.name_es)
 	return found
+
+
+func _ties_now(recipe: RecipeData) -> bool:
+	return is_instance_valid(raft) and recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE and not raft.tied
 
 
 func _mends_now(recipe: RecipeData) -> bool:
@@ -824,7 +831,7 @@ func _pool(labels: Array[Label], count: int, as_rows: bool) -> Array[Label]:
 
 # The pointer entered row label `slot`, which shows recipe _first_row + slot.
 func _on_row_pointed(slot: int) -> void:
-	if accepts_input() and not TouchNames.on:
+	if accepts_input() and not TouchNames.glass():
 		highlight(_first_row + slot)
 
 
@@ -836,7 +843,7 @@ func _on_row_input(event: InputEvent, slot: int) -> void:
 	if accepts_input():
 		var index: int = _first_row + slot
 		# con-los-dedos: a finger is wider than a row, so on a phone the first tap only points at it.
-		var pointed: bool = highlighted == index or not TouchNames.on
+		var pointed: bool = highlighted == index or not TouchNames.glass()
 		highlight(index)
 		if pointed:
 			choose(index)

@@ -1,0 +1,2 @@
+- [x] 1.1 `PadKeyboard.serve`: Down, Up and Esc leave the field.
+- [x] 1.2 Test, 1 player offline: the language is reached with Down and Right on the first window; Esc goes back from "Unirse" and "Ajustes" at the first press.

@@ -87,7 +87,8 @@ static func _read_since(now: PackedStringArray, was: PackedStringArray) -> Packe
 
 
 # The log, newest first: this side's new runs go on top under their number in the shared count; one both
-# played, or one whose ending was read since, takes its place.
+# played, or one whose ending was read since, takes its place. irse-tambien-cuenta: but a run that is over stays
+# over, whatever a guest on this computer counted of it when their host went.
 static func _log(now: Array, was: Array, there: Array, runs: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	out.assign(there)
@@ -96,6 +97,8 @@ static func _log(now: Array, was: Array, there: Array, runs: int) -> Array[Dicti
 		if was.has(entry):
 			continue
 		var at: int = _place(entry, out)
+		if at >= 0 and entry.get(Perfil.LOG_CUT, false) and not out[at].get(Perfil.LOG_CUT, false) and not was.has(out[at]):
+			continue
 		if at >= 0:
 			entry["number"] = out[at]["number"]
 			out[at] = entry

@@ -1141,7 +1141,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("4_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_alfredo_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -1158,6 +1158,12 @@ script = ExtResource("4_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_alfredo_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"alfredo_noticias_fardo"
@@ -1166,7 +1172,7 @@ text_es = "En Hialeah los ladrones se llevan el paquete del portal. Aquí el paq
 text_en = "In Hialeah, porch pirates come for your package. Out here the package comes with the pirates."
 emotion = 4
 slot = &"fardo"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("4_condition")

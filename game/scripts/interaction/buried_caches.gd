@@ -8,7 +8,8 @@ extends Node2D
 ## first completed hold on a cache rolls what it holds from the table, lays it beside the hole as
 ## pick-ups and tells every client which cache is open; a joiner gets every open one once its island
 ## has loaded. A hold with no digging tool costs the digger the table's energy. Solo has no client,
-## so nothing is sent.
+## so nothing is sent. la-mar-se-lo-lleva: a cache the sea stands over (the king tide) is under it, on
+## every peer by its own ground, and there again once the sand is dry.
 
 ## A cache was dug up on this peer.
 signal cache_dug(index: int)
@@ -117,6 +118,13 @@ func setup(session: CoopSession, built: IslandLayout, cache_seed: int, none: boo
 		caches.append(cache)
 	if session != null:
 		session.join_state_sent.connect(_send_all)
+
+
+func _process(_delta: float) -> void:
+	if _session == null or not is_instance_valid(_session):
+		return
+	for index: int in caches.size():
+		caches[index].covered = TerrainQuery.is_water(_session.terrain.terrain_at(cells[index]))
 
 
 ## The open caches, in cell order.

@@ -904,6 +904,14 @@ static func loose(integrity: float) -> bool:
 	return integrity < CrossingTuning.standard().launch_warn_below
 
 
+## lo-que-ya-se-fue: whether `route_id` starts from a carrier that has left the island for good (the boat
+## the hurricane took, the skipper who sailed, the turtle who swam off): nobody finds it any more, nobody
+## who knows the ways off names it, and the libreta strikes it off. Every peer reads the same.
+func has_gone(route_id: StringName) -> bool:
+	var sighting := sightings.get(route_id) as RouteSighting
+	return is_instance_valid(sighting) and sighting.gone
+
+
 ## Host, tomas: marks every offered route not yet discovered as discovered (an old balsero who knows
 ## each way off), each with `route_discovered`; the ids marked, in offer order. Whoever asks shows them in
 ## words of its own (his call, the lookout's pages), so no hint shows here; se-queda-escrito: every peer's
@@ -911,7 +919,7 @@ static func loose(integrity: float) -> bool:
 func reveal_all() -> Array[StringName]:
 	var found: Array[StringName] = []
 	for route: RouteData in offered:
-		if is_discovered(route.id):
+		if is_discovered(route.id) or has_gone(route.id):
 			continue
 		discovered[route.id] = true
 		found.append(route.id)
@@ -931,7 +939,7 @@ func reveal_all() -> Array[StringName]:
 func reveal_from_keepsakes() -> void:
 	var hidden: Array[StringName] = []
 	for route: RouteData in offered:
-		if not is_discovered(route.id):
+		if not is_discovered(route.id) and not has_gone(route.id):
 			hidden.append(route.id)
 	if hidden.is_empty():
 		return
@@ -962,7 +970,7 @@ func reveal_hidden(count: int) -> Array[StringName]:
 		if shown.size() >= maxi(count, 1):
 			break
 		var route_id: StringName = offered[at].id
-		if is_discovered(route_id):
+		if is_discovered(route_id) or has_gone(route_id):
 			continue
 		discovered[route_id] = true
 		shown.append(route_id)
@@ -1081,10 +1089,23 @@ func _keep_told(route_id: StringName) -> void:
 
 
 ## la-libreta-contesta: whether the island offers a way off, with a hint of its own, that this peer has
-## not been told of (the raft, known from the start, has its own line).
+## not been told of (the raft, known from the start, has its own line). One granted here is no news: whoever gave it, or
+## the car that brought the party, is why it is offered.
 func has_untold() -> bool:
 	return offered.any(func(route: RouteData) -> bool:
-		return not route.starts_discovered and not told.has(route.id) and not hint_of(route.id).is_empty())
+		return not route.starts_discovered and not granted.has(route.id) and not told.has(route.id) and not has_gone(route.id) and not hint_of(route.id).is_empty())
+
+
+## cada-tabla-su-aleta: what the libreta writes in `locale` of the carrier that brought the party and lies off this
+## landing still (RouteData.beached_line_es, or beached_ready_es once it wants for nothing), or "" with none: granted,
+## and not gone with other riders.
+func beached_line(locale: String = Habla.locale) -> String:
+	for id: StringName in granted:
+		var route: RouteData = _route(id)
+		var carrier := sightings.get(id) as RouteSighting
+		if route != null and route.beached_on_arrival and is_instance_valid(carrier) and not carrier.gone:
+			return route.beached_text(carrier.ready_to_ride(), locale)
+	return ""
 
 
 ## Clients: the host started a route; its riders leave here too.
@@ -1163,23 +1184,28 @@ func receive_progress(departures: Dictionary, host_next_serial: int, snapshots: 
 	progress_received.emit(restored)
 
 
-# Only peer ids leaving by a route this island offers are kept.
+# Only peer ids leaving by a route the game has are kept. cada-tabla-su-aleta: not only one offered here, since a
+# car that sank with its riders is offered no more to whoever builds the island now, and they did leave in it.
 func _apply_departures(departures: Dictionary) -> void:
 	var kept: Dictionary[int, StringName] = {}
 	for rider: Variant in departures:
 		var route_id: Variant = departures[rider]
-		if rider is int and (route_id is String or route_id is StringName) and _route(StringName(route_id)) != null:
+		if rider is int and (route_id is String or route_id is StringName) and _is_a_route(route_id):
 			kept[rider] = StringName(route_id)
 	departed = kept
 
 
 ## Every peer (el-polizon): `peer`, who joined with the others gone, is gone by `route_id` too. Nothing starts.
-## False for a route this island does not offer.
+## False for a route the game does not have.
 func join_departed(peer: int, route_id: StringName) -> bool:
-	if _route(route_id) == null:
+	if not _is_a_route(route_id):
 		return false
 	departed[peer] = route_id
 	return true
+
+
+static func _is_a_route(route_id: StringName) -> bool:
+	return GameState.content.has_entry(&"routes", route_id)
 
 
 func _depart(route_id: StringName, peer_ids: Array[int]) -> void:
@@ -1206,7 +1232,7 @@ func _sees_starter(route: RouteData, player: PlayerBody) -> bool:
 	if route.starter_kind != RouteData.StarterKind.SIGHTING:
 		return true
 	var sighting := sightings.get(route.id) as RouteSighting
-	if not is_instance_valid(sighting) or not RouteSighting.showing(route, _session.climate):
+	if not is_instance_valid(sighting) or sighting.gone or not RouteSighting.showing(route, _session.climate):
 		return false
 	return player.global_position.distance_to(sighting.global_position) <= route.reveal_radius_tiles * PlayerBody.TILE_SIZE
 

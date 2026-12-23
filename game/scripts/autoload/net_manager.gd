@@ -57,6 +57,14 @@ var _met_host: bool = false
 var _joined: bool = false
 
 
+# se-ve-que-abre: a computer makes the whole game ready here, before its first scene, beginning where it always has.
+# Scripts and scenes that hold each other are read in a ring, and entered from elsewhere a scene can come out empty.
+# A phone does it behind its first picture (PhoneDoor); `--as-phone` lets a test do the same on a computer.
+func _init() -> void:
+	if not OS.has_feature("mobile") and not OS.get_cmdline_user_args().has("--as-phone"):
+		load("res://scripts/ui/hud_text.gd")
+
+
 func _ready() -> void:
 	# Polls the backend and runs the join watchdog also while the game is paused.
 	process_mode = Node.PROCESS_MODE_ALWAYS

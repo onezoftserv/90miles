@@ -162,7 +162,7 @@ func test_closed_while_the_hurricane_is_on_then_a_day_in_it_restores_the_lone_pl
 	assert_eq(bed.asked, 1, "the hold reached the keeper")
 	assert_eq(keeper.state_of(1), S.AWAKE, "the bed is closed")
 	assert_eq(keeper.last_note, N.BED_STORM)
-	assert_eq(keeper.overlay.line_shown(), "Con el ciclón encima no se acuesta nadie.")
+	assert_eq(keeper.overlay.line_shown(), "Esa cama, pa' cuando pase el ciclón.")
 	CICLON._turn(shell, WARNING_S + 1.0)
 	assert_true(hurricane.is_blowing(), "it blows")
 	keeper.last_note = N.NONE

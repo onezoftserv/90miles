@@ -24,6 +24,8 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var hit_over: float = 0.6
 ## It comes apart, it floats again, and a plank lashed on mends it.
 @export var break_id: StringName = &"raft_break"
+## A living carrier (La Vieja) dives instead of coming apart.
+@export var dive_id: StringName = &"big_splash"
 @export var refloat_id: StringName = &"raft_refloat"
 @export var mend_id: StringName = &"lash_plank"
 

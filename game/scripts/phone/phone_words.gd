@@ -59,7 +59,7 @@ func speak() -> void:
 			TranslationServer.add_translation(table)
 	_lines = load(HudText.PATH)
 	_failures = load(NetBackendTable.PATH)
-	_lines_before = _swap(_lines.get(&"lines"), LINES)
+	in_fingers(true)
 	_failures_before = _swap(_failures.get(&"failure_texts"), FAILURES)
 
 
@@ -69,10 +69,21 @@ func forget() -> void:
 	for words: Translation in _menus:
 		TranslationServer.remove_translation(words)
 	_menus.clear()
-	_swap(_lines.get(&"lines"), _lines_before)
+	in_fingers(false)
 	_swap(_failures.get(&"failure_texts"), _failures_before)
 	_lines = null
 	_failures = null
+
+
+## con-mando-y-teclas: with a gamepad or a keyboard in hand the lines of play name its buttons, as on a computer.
+func in_fingers(yes: bool) -> void:
+	if _lines == null or yes != _lines_before.is_empty():
+		return
+	if yes:
+		_lines_before = _swap(_lines.get(&"lines"), LINES)
+	else:
+		_swap(_lines.get(&"lines"), _lines_before)
+		_lines_before = {}
 
 
 # Puts `words` in `into` and gives back what was there.

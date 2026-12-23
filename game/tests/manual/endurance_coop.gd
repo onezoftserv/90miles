@@ -136,12 +136,16 @@ func _client(cycle: int, way: Way) -> bool:
 			return false
 		await _seconds(0.5)
 		shell.host_lost_screen.back_requested.emit()
-		await _seconds(REST_S)
+		await _past_the_summary()
 		_read_title("after %d" % (cycle + 1))
 		return true
 	if not await _until("the summary", func() -> bool: return shell.flow == GameShell.Flow.SUMMARY):
 		return false
 	if way == Way.REMATCH:
+		# al-bote: the host's "Otra vez" closes nobody's summary.
+		if not await _until("\"Al bote\"", func() -> bool: return (shell.screen as SummaryScreen).restart_button.text == SummaryScreen.BOAT_TEXT):
+			return false
+		(shell.screen as SummaryScreen).restart_requested.emit()
 		return await _until("the next lobby", func() -> bool: return shell.flow == GameShell.Flow.LOBBY)
 	await _seconds(REST_S + 1.0)
 	(shell.screen as SummaryScreen).home_requested.emit()
@@ -170,9 +174,17 @@ func _abandon(cycle: int) -> bool:
 	await _seconds(0.3)
 	_expect(not get_tree().paused, "the run menu pauses nothing in co-op")
 	shell.hud.pause_menu.abandon_confirmed.emit()
-	await _seconds(REST_S)
+	await _past_the_summary()
 	_read_title("after %d" % (cycle + 1))
 	return true
+
+
+# irse-tambien-cuenta: from the second island on, whoever leaves or loses a run sees what it was worth before the title.
+func _past_the_summary() -> void:
+	await _seconds(REST_S)
+	if _expect(shell.flow == GameShell.Flow.SUMMARY, "the summary of what it was worth (flow %d)" % shell.flow):
+		(shell.screen as SummaryScreen).home_requested.emit()
+		await _seconds(REST_S)
 
 
 func _own() -> PlayerBody:

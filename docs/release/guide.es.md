@@ -13,13 +13,13 @@ Lo que un socio te diría en el muelle, antes de salir. No cuenta las sorpresas.
 
 ## El primer cayo
 
-1. **Camina la orilla y registra la casita:** hay soga en las dos. El mar trae madera y cámaras de goma. La flecha amarilla dice dónde se arma la balsa: ponlo to' allí con la E, y déjala apretada pa' trabajar.
+1. **Camina la orilla y registra la casita:** hay soga en las dos. El mar trae madera y cámaras de goma. La flecha amarilla que va sola dice dónde se arma la balsa: ponlo to' allí con la E, y déjala apretada pa' trabajar. La que va con un humito dice dónde hay gente.
 2. **Toma antes de tener sed.** Las matas de coco se trepan con la E. Un coco se toma con la F apretada, y con cuchillo rinde más.
 3. **Al mediodía, techo.** Mientras arriba diga «Mediodía», el sol tumba a cualquiera. La casita da sombra y el agua refresca. La mata de coco da coco, sombra no.
-4. **Come y descansa.** Armar la balsa sin ayuda pide más energía de la que te cabe. No te muevas unos segundos y recuperas un poco.
+4. **Come y descansa.** Armar la balsa sin ayuda le pide a casi cualquiera más energía de la que le cabe. Cuando ya no te quede casi na', no te muevas unos segundos y recuperas un poco.
 5. **La R es pa' acostarse:** de noche, bajo techo o junto a una candela; de día, a la sombra, a la hora de la siesta o con la balsa ya lista. El tiempo vuela mientras duermes; con socios, solo si se acuestan todos.
 6. **Habla con la gente.** El que te grita, algo tiene que decir. Arrímate y deja la E apretada.
-7. **Sal de noche.** De día la lancha te ve. De noche, o con turbonada, no tanto. Párate junto a la balsa y deja la E apretada.
+7. **Sal de noche.** De día la lancha te ve. De noche, o con turbonada, no tanto. Párate junto a la balsa, donde salga «Zarpar», y deja la E apretada.
 8. **En el mar, muévete por la balsa.** Párate en el costado izquierdo o en el derecho y deja la E apretada: la balsa va pa' ese lado. Una aleta se espanta de la misma forma, desde el costado por donde viene. Si ves la lancha, rema pa'l otro lado, o amárrate con la E en el medio.
 9. **Al llegar, la balsa viene golpeada.** Arréglala antes de volver a salir, que floja no te lleva.
 
@@ -52,17 +52,17 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 
 **Ya jugando.**
 
-- La balsa se lleva a los que estén al lado cuando uno zarpa. Quien ande lejos se queda, y tiene que buscar en qué irse.
-- Quien cae al suelo se levanta si alguien le da agua con la F, antes de 90 segundos. Si juegas a solas, tómatela tú, y rápido. Un coco sirve, pero solo con cuchillo.
+- La balsa se lleva a quien esté de pie y cerca de la punta por donde se zarpa. Júntense ahí, que la otra punta ya puede quedar lejos. Si alguien está en el suelo, que se levante antes. Quien se quede tiene que buscar en qué irse.
+- Quien cae al suelo se levanta si alguien le da agua con la F, antes de 90 segundos. Si juegas a solas, tómatela tú, y rápido. Un coco sirve, pero solo con cuchillo. Eso es en tierra. En el mar nadie puede dar agua: quien cae tiene que aguantar hasta llegar. Si va a solas, aguanta los segundos que le den la ayuda del mar y el Aguante (los dos en «Recuerdos»), y en el primer viaje son cero: ahí se acaba.
 - Se puede entrar a mitad de viaje: quien hospeda abre el menú con Esc y le da a «Invitar». Quien está en su misma casa entra con la primera invitación: guárdenla.
-- Si a uno se le cae la línea, su cuerpo espera 90 segundos: que le dé a «Volver a entrar». Pasado eso, lo suyo queda con el viaje, si estaba de pie y libre: que entre cuando pueda. Si se le cae a quien hospeda, salen los demás y la partida sigue: o entran antes de esos 90 segundos, o que quien hospeda guarde y salga. Si pasa mucho, que hospede alguien con mejor conexión.
+- Si a uno se le cae la línea, su cuerpo espera 90 segundos, o 30 si los demás ya cruzaron: que le dé rápido a «Volver a entrar». Pasado eso, lo suyo queda con el viaje, si estaba de pie y libre: que entre cuando pueda. Si se le cae a quien hospeda, salen los demás y la partida sigue: entren otra vez en cuanto puedan, que lo de ustedes se guarda igual. Si pasa mucho, que hospede alguien con mejor conexión.
 
 ## Lo que se guarda
 
 - **El viaje se guarda solo.** Para dejarlo hasta otro día: Esc y «Guardar y salir», siempre en tierra. En grupo ese botón lo tiene solo quien hospeda, y guarda lo de todos.
 - **Al volver, ese cayo empieza de nuevo:** sales en la orilla, y lo que hiciste o recogiste allí no cuenta. Lo que perdiste no vuelve. Por eso lo mejor es dejarlo acabando de llegar.
 - **Se guardan dos viajes, el tuyo y el del grupo,** y no se mezclan. El tuyo sigue con «Seguir el viaje», en la primera pantalla. El del grupo, en la computadora de quien hospedó: «Hospedar partida», «Seguir», y una invitación nueva. Cada uno recupera lo suyo al entrar desde la misma computadora, también quien se fue antes que los demás.
-- **De un viaje a otro te quedan** lo aprendido, los puntos, los recuerdos que hayas abierto, las recetas que aprendiste y los animales que ya viste. Antes de empezar otro, pasa por «Recuerdos», en la primera pantalla: ahí se gastan los puntos y se escogen hasta dos recuerdos pa'l viaje.
+- **De un viaje a otro te quedan** lo aprendido, los puntos, los recuerdos que hayas abierto y los animales que ya viste. Una receta de otro oficio te sirve na' más pa' ese viaje. Antes de empezar otro, pasa por «Recuerdos», en la primera pantalla: ahí se gastan los puntos y se escogen hasta dos recuerdos pa'l viaje.
 
 ## Ajustes que ayudan
 

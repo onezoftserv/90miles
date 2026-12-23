@@ -15,7 +15,8 @@ extends RefCounted
 ##              Sheltered then: "Aguanta aquí a que pase". Before that the goals below go on, and a
 ##              raft ready to leave reads "Espera que pase el ciclón", for the sea is closed.
 ##   MEND       the raft is built and too worn to set out on (its launch is refused or warned):
-##              "Remienda la balsa: 18/100" (primero-remienda).
+##              "Remienda la balsa: 18/100" (primero-remienda). sin-soga-pero-zarpa: one that may leave
+##              with a warning is let go where the island has nothing to mend it with (`mend_first`).
 ##   WAIT_DARK  the raft is built and a patrol boat would see the launch: "Espera la noche pa' zarpar".
 ##   LAUNCH     the raft is built: the island's launch line, else "Zarpa pa'l norte".
 ##   GATHER     the first input, in recipe order, the site and the bag still lack: "Arma la balsa: 0/6 madera".
@@ -34,6 +35,10 @@ enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEN
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
+## What a mend is tied with, the recipe that braids one, and the mechanic's mend, which takes neither.
+const ROPE: StringName = &"rope"
+const BRAID: StringName = &"rope_braid"
+const CAULK: StringName = &"raft_calafateo"
 
 
 ## no-ha-pasado: the steps that are about getting under cover: the arrow to the raft waits meanwhile.
@@ -83,7 +88,7 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 		var storm: Goal = _in_storm(session, peer, hurricane, raft, text, locale)
 		if storm != null:
 			return storm
-	if raft != null and raft.max_integrity > 0.0 and IslandRoutes.loose(raft.integrity):
+	if raft != null and mend_first(session, peer, raft, layout):
 		return Goal.new(Step.MEND, text.objective_line(&"mend", locale) % [ceili(raft.integrity), roundi(raft.max_integrity)])
 	if raft != null or (site != null and site.built):
 		if hurricane != null and hurricane.sea_closed():
@@ -93,6 +98,40 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 		return Goal.new()
 	var body := session.body(peer)
 	return for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer), seat_of(session, peer))
+
+
+## sin-soga-pero-zarpa: whether mending `raft` comes before anything else for `peer`'s player. One too worn to
+## be let go: always. One that may leave with a warning: also, except on an island that keeps a rope only for
+## the first (`ChainData.loose_raft_kit`, the last bar) while nobody there has what a mend takes. "Mend the
+## raft" stood there until the tide took the sand, over a raft that could leave.
+static func mend_first(session: CoopSession, peer: int, raft: Raft, layout: IslandLayoutData) -> bool:
+	if raft.max_integrity <= 0.0 or not IslandRoutes.loose(raft.integrity):
+		return false
+	if IslandRoutes.too_loose(raft.integrity) or not _bare_of_rope(layout):
+		return true
+	var body := session.body(peer)
+	if body != null and (_holds_a_mend(body.inventory) or (body.crafter != null and body.crafter.recipe_for(CAULK) != null and _covers(body.inventory, CAULK))):
+		return true
+	return mates_bags(session, peer).any(_holds_a_mend)
+
+
+# Whether the island `layout` lays a rope only beside a raft too worn to leave.
+static func _bare_of_rope(layout: IslandLayoutData) -> bool:
+	var id: StringName = layout.get_meta(IslandLayoutWriter.CHAIN_META, &"") if layout != null else &""
+	if id.is_empty() or not GameState.content.has_entry(&"chains", id):
+		return false
+	return not (GameState.content.get_entry(&"chains", id) as ChainData).loose_raft_kit.is_empty()
+
+
+# Whether `bag` holds the rope of a mend, or the cloth that braids one. The driftwood lies on every beach.
+static func _holds_a_mend(bag: Inventory) -> bool:
+	return bag.count_id(ROPE) > 0 or _covers(bag, BRAID)
+
+
+# Whether `bag` holds everything the recipe `id` takes.
+static func _covers(bag: Inventory, id: StringName) -> bool:
+	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
+	return recipe != null and recipe.inputs.keys().all(func(item: StringName) -> bool: return bag.count_id(item) >= recipe.inputs[item])
 
 
 # What the hurricane asks of `peer`'s player now, or null while there is still time for the usual goals

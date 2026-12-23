@@ -39,6 +39,8 @@ const STAYED_FLAG: StringName = &"stayed"
 const HOW_TO_PLAY_RUNS: int = 2
 ## primera-vez: the actions the page names, in the order its line takes them.
 const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item", &"attack"]
+## aunque-se-caiga: a run left with the player alive counts from this island on. A first beach is nothing to look at.
+const COUNTS_FROM_ISLAND: int = 2
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 
 var travel: IslandTravel
@@ -290,6 +292,11 @@ func _take_up() -> void:
 	taken_up.emit()
 
 
+## irse-tambien-cuenta: whether the run would count for this peer's player if they left it now.
+func counts_now() -> bool:
+	return not _closed and _local_body() != null and (travel.islands_reached >= COUNTS_FROM_ISLAND or _local_dead())
+
+
 ## The run is over: `summary` gets the libreta (its lines so far; after a landing also the line on
 ## land and the promise's answer, and whether the ending card plays for this peer), and the run's
 ## last line goes to the profile for the next run's sandbar. A second call changes nothing.
@@ -300,8 +307,9 @@ func close_run(summary: RunSummary) -> void:
 	perfil.run_key = travel.run_seed()
 	# aunque-se-caiga: a run counted as it stood and closed again now is one run.
 	var counted: Dictionary = perfil.recount_cut_run()
-	summary.islands_paid = counted.get("islands", 0)
 	summary.paid = counted.get(Perfil.LOG_PAID, {})
+	# An entry written before the points were: all its islands.
+	summary.points_paid = summary.paid.get(Perfil.PAID_POINTS, counted.get("islands", 0) * Puntos.tuning().points_per_island)
 	if not summary.cut and GuestBook.fits(travel, perfil.guest_run):
 		perfil.guest_run = {}
 	if card != null and is_instance_valid(card):

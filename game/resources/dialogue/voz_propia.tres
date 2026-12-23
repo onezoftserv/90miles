@@ -239,16 +239,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_mangrove_ma
 script = ExtResource("3_dl")
 id = &"propia_llegada_coast_cay_caserio_2"
 speaker_id = &"player"
-text_es = "Un caserío pa'l este, y sin nadie. El último apagó la luz... mentira, la apagó la empresa eléctrica."
-text_en = "A fishing village to the east, and nobody in it. The last one out turned off the lights... no, the power company did."
+text_es = "Un caserío pa'l este. Los dueños se fueron y apagaron la luz... mentira, la apagó la empresa eléctrica."
+text_en = "A fishing village to the east. The owners left and turned off the lights... no, the power company did."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_coast_cay_caserio_3"]
 script = ExtResource("3_dl")
 id = &"propia_llegada_coast_cay_caserio_3"
 speaker_id = &"player"
-text_es = "Un caserío vacío, allá pa'l este: ni una cola en ninguna puerta."
-text_en = "An empty fishing village, off to the east. So empty there isn't even a line."
+text_es = "Un caserío pa'l este. Los que vivían ahí se cansaron de hacer cola pa'l pan, y la hicieron pa' irse."
+text_en = "A fishing village to the east. The people who lived there got tired of lining up for bread, and lined up to leave."
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_coast_cay_caserio"]
@@ -386,8 +386,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_barra_2"), 
 script = ExtResource("3_dl")
 id = &"propia_norte_1_2"
 speaker_id = &"player"
-text_es = "Viene un norte: el mar se 'tá picando y ya hay nubes. Si espero a que mejore, empeora."
-text_en = "A norte's coming: the sea's getting choppy and there are clouds. If I wait for it to get better, it'll get worse."
+text_es = "Viene un norte: el mar se 'tá picando y ya vienen las nubes. Si espero a que mejore, empeora."
+text_en = "A norte's coming: the sea's choppy and the clouds are on their way. If I wait for it to get better, it'll get worse."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_1_3"]
@@ -395,7 +395,7 @@ script = ExtResource("3_dl")
 id = &"propia_norte_1_3"
 speaker_id = &"player"
 text_es = "El mar se levantó de mal humor y vienen nubes del norte. Mientras más tarde, peor el viaje."
-text_en = "The sea woke up in a bad mood and there are clouds from the north. The later we go, the worse the trip."
+text_en = "The sea woke up in a bad mood and clouds are coming from the north. The later we go, the worse the trip."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_1_4"]
@@ -410,8 +410,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_norte_1_5"
 speaker_id = &"player"
-text_es = "Nubes del norte y el mar bailando. Ahora es un bolero; si espero, es un guaguancó."
-text_en = "Clouds from the north, and the sea's dancing. Right now it's a slow bolero; if I wait, it'll be a wild guaguancó."
+text_es = "Vienen nubes del norte y el mar ya baila. Ahora es un bolero; si espero, es un guaguancó."
+text_en = "Clouds on the way, and the sea's dancing already. Now it's a slow bolero; if I wait, it's a wild guaguancó."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_1_6"]
@@ -431,8 +431,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_1_2"), SubRes
 script = ExtResource("3_dl")
 id = &"propia_norte_2_2"
 speaker_id = &"player"
-text_es = "El sol se fue sin avisar, igual que el agua en mi casa. Sin sol no se saca agua, y el mar sigue creciendo."
-text_en = "The sun left without warning, like the water at my place. No sun, no water from the still, and the sea keeps building."
+text_es = "El cielo se cerró sin avisar, igual que la pila en mi casa. Sin sol no se saca agua, y el mar sigue creciendo."
+text_en = "The sky shut without warning, like the tap at my place. No sun, no water from the still, and the sea keeps building."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_2_3"]
@@ -905,16 +905,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_ciclon_passed_2"), 
 script = ExtResource("3_dl")
 id = &"propia_marea_roja_smell_2"
 speaker_id = &"player"
-text_es = "Fo. Marea roja. Hoy la pescadería del mar 'tá cerrá: ni pescao ni ostiones."
-text_en = "Pee-yew. Red tide. The sea's fish counter is closed today: no fish, no oysters."
+text_es = "Fo. Marea roja. En este cayo la pescadería del mar 'tá cerrá: ni pescao, ni ostiones, ni cobo, ni langosta."
+text_en = "Pee-yew. Red tide. The sea's fish counter is closed on this cay: no fish, oysters, conch or lobster."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_marea_roja_smell_3"]
 script = ExtResource("3_dl")
 id = &"propia_marea_roja_smell_3"
 speaker_id = &"player"
-text_es = "Con esa peste no hay duda: marea roja. Pescao y ostiones, ni regalaos."
-text_en = "No mistaking that stink: red tide. No fish or oysters today, not even for free."
+text_es = "Con esa peste no hay duda: marea roja. Pescao, ostiones, cobo y langosta de este cayo, ni regalaos."
+text_en = "No mistaking that stink: red tide. Fish, oysters, conch or lobster from this cay, not even for free."
 emotion = 5
 
 [sub_resource type="Resource" id="State_marea_roja_smell"]

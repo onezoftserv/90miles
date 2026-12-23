@@ -48,8 +48,24 @@ const UNDER_PX: float = 14.0
 ## que-se-lea: the side it hangs on is settled after this long; the HUD's pieces take a frame or two to
 ## find their own places.
 const SETTLE_S: float = 0.25
+## acaba-de-decirlo: the longest a line waits for the one before it to be read. Older news is not told.
+const WAIT_MAX_S: float = 15.0
+## acaba-de-decirlo: a line cut short after this much of its reading time was understood, and is not said again.
+const MOSTLY_READ: float = 0.6
 const LOOK_NAME: StringName = &"BodyLook"
 const TAG_NAME: StringName = &"NameTag"
+
+
+## acaba-de-decirlo: a line that waits until its speaker's bubble has been read.
+class Waiting:
+	extends RefCounted
+
+	var text: String = ""
+	var show_s: float = SHOW_S
+	var left_s: float = WAIT_MAX_S
+	## How long it was already up, before something cut it.
+	var seen_s: float = 0.0
+
 
 ## Set before the bubble enters the tree.
 var text: String = ""
@@ -57,6 +73,12 @@ var text: String = ""
 var voice: AudioStream = null
 ## Seconds it shows; a loudhailer line stays longer than a quick-chat phrase.
 var show_s: float = SHOW_S
+## acaba-de-decirlo: whether this line waited for its turn (CoopSession.say_in_turn): cut short, it is said again.
+var in_turn: bool = false
+## acaba-de-decirlo: what its speaker says after it, the first asked first.
+var after: Array[Waiting] = []
+## acaba-de-decirlo: how long this same line was up before, when it is said again.
+var seen_s: float = 0.0
 var _left_s: float = SHOW_S
 var _age_s: float = 0.0
 ## primera-vez: the order bubbles were made in; an older bubble keeps its place.
@@ -80,7 +102,7 @@ func _ready() -> void:
 	_born = _made
 	add_to_group(GROUP)
 	position = OFFSET
-	_left_s = maxf(show_s, READ_BASE_S + READ_S_PER_GLYPH * text.length())
+	_left_s = maxf(show_s, read_s(text))
 	Letra.dress(label)
 	# que-se-lea: the night darkens the world, not what is said in it.
 	var bright := CanvasItemMaterial.new()
@@ -131,8 +153,49 @@ func _process(delta: float) -> void:
 	refresh()
 	_left_s -= real_s
 	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
+	for waiting: Waiting in after:
+		waiting.left_s -= real_s
+	after = after.filter(func(waiting: Waiting) -> bool: return waiting.left_s > 0.0)
+	if not after.is_empty() and is_read():
+		var session := CoopSession.of(self)
+		if session != null:
+			session.say_next(get_parent() as Node2D)
+			return
 	if _left_s <= 0.0:
 		queue_free()
+
+
+## The seconds it takes to read `line`.
+static func read_s(line: String) -> float:
+	return READ_BASE_S + READ_S_PER_GLYPH * line.length()
+
+
+## How long it has been up, with the times before it was cut.
+func up_s() -> float:
+	return seen_s + _age_s
+
+
+## acaba-de-decirlo: whether it has been up long enough to be read.
+func is_read() -> bool:
+	return _age_s >= read_s(text)
+
+
+## acaba-de-decirlo: whether it has been up long enough, all its times together, to be understood.
+func is_understood() -> bool:
+	return up_s() >= read_s(text) * MOSTLY_READ
+
+
+## acaba-de-decirlo: `line` is said once this one has been read. One that is said again (`first`) goes before the
+## others, with how long it was already up.
+func say_after(line: String, seconds: float, first: bool = false, seen: float = 0.0) -> void:
+	var waiting := Waiting.new()
+	waiting.seen_s = seen
+	waiting.text = line
+	waiting.show_s = seconds
+	if first:
+		after.push_front(waiting)
+	else:
+		after.append(waiting)
 
 
 ## el-globo: pixels the bubble is still below its place as it pops in (POP_PX on its first frame,
@@ -349,8 +412,8 @@ func _clear_older() -> void:
 	if scale_y <= 0.0:
 		return
 	var older: Array[SpeechBubble] = _older()
-	# Each move can land on another older bubble; a few passes settle any pile seen in play.
-	for _pass: int in older.size():
+	# Each move can land on another older bubble, or under the prompt; a few passes settle any pile seen in play.
+	for _pass: int in older.size() * 2:
 		var moved: bool = false
 		var mine: Rect2 = screen_rect()
 		for other: SpeechBubble in older:
@@ -364,6 +427,20 @@ func _clear_older() -> void:
 				moved = true
 		if not moved:
 			return
+		_over_prompt()
+
+
+# dos-lineas: lifted clear of what a friend is saying, the plate can end under the prompt of something farther up (a
+# palm behind them both): the prompt is drawn over the words, so they go on over it.
+func _over_prompt() -> void:
+	var hud: InteractPrompt = _hud_prompt()
+	if hud == null or _under or not hud.visible:
+		return
+	var mine: Rect2 = _hud_rect(hud)
+	var prompt: Rect2 = hud.prompt_rect()
+	var px: float = mine.size.x / (label.size.x + PLATE_PAD.x * 2.0)
+	if px > 0.0 and mine.intersects(prompt):
+		position.y -= ceilf((mine.end.y - prompt.position.y + CLEAR_GAP_PX) / px)
 
 
 func _older() -> Array[SpeechBubble]:

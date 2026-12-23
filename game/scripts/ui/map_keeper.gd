@@ -157,9 +157,9 @@ func known_at(cell: Vector2i) -> Known:
 ## How many cells the map knows as at least `least`.
 func count_known(least: Known = Known.SEEN) -> int:
 	var total: int = 0
-	for value: int in _known:
-		if value >= least:
-			total += 1
+	for known: int in Known.values():
+		if known >= least:
+			total += _known.count(known)
 	return total
 
 

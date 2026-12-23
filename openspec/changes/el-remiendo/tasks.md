@@ -17,5 +17,5 @@
 - [x] 3.3 LEAME.txt, the guide and the pages: the sentences the code contradicts
 
 ## 4. Left
-- [ ] 4.1 The Build run once with a version in its box, on GitHub's Windows machine
+- [x] 4.1 The Build run once with a version in its box, on GitHub's Windows machine (2026-12-23, `0.1.1630`, run 51284749685: saves, half-played run and both whole runs pass)
 - [ ] 4.2 After the release: `config/version` up in main, and the first real fix

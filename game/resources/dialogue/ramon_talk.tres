@@ -580,8 +580,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"ramon_esperanza_ii_chat_2"
 speaker_id = &"ramon"
-text_es = "Esta no tiene motor, ni papeles, ni nombre en ningún registro. Tiene el nombre en la proa, que es donde hace falta."
-text_en = "She's got no motor, no papers, no name in any register. She's got her name on the bow, which is where it's needed."
+text_es = "Esta no tiene papeles, ni permiso, ni nombre en ningún registro. Tiene el nombre en la proa, que es donde hace falta."
+text_en = "She's got no papers, no permit, no name in any register. She's got her name on the bow, which is where it's needed."
 
 [sub_resource type="Resource" id="Line_ramon_esperanza_ii_chat_3"]
 script = ExtResource("3_line")
@@ -1815,7 +1815,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("4_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_ramon_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -1832,6 +1832,12 @@ script = ExtResource("4_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_ramon_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"ramon_noticias_fardo"
@@ -1840,7 +1846,7 @@ text_es = "A veces el mar viene a buscar lo que trajo, mijo. Esta vez viene con 
 text_en = "Sometimes the sea comes back for what it brought, mijo. This time it'll have an engine."
 emotion = 4
 slot = &"fardo"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("4_condition")
@@ -2132,15 +2138,15 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_esperanza_ii_greet
 script = ExtResource("3_line")
 id = &"ramon_con_papo_1"
 speaker_id = &"ramon"
-text_es = "Mi bote no tiene motor, {compadre|compadre}, y nunca me ha dejao botao."
-text_en = "My boat's got no motor, {compadre|compadre}, and it's never broken down on me."
+text_es = "A mi motor no lo ha tocao un mecánico, {compadre|compadre}, y nunca me ha dejao botao."
+text_en = "No mechanic's ever touched my motor, {compadre|compadre}, and it's never broken down on me."
 
 [sub_resource type="Resource" id="Line_ramon_con_papo_2"]
 script = ExtResource("3_line")
 id = &"ramon_con_papo_2"
 speaker_id = &"papo"
-text_es = "Eso es como decir que tu perro no muerde, y no tener perro."
-text_en = "That's like saying your dog doesn't bite when you've got no dog."
+text_es = "Eso no es un motor, viejo, es un milagro. Y los milagros no se desarman."
+text_en = "That's no motor, viejo, that's a miracle. And you don't take miracles apart."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_papo"]

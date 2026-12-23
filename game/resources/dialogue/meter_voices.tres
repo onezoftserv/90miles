@@ -1031,8 +1031,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_25_1"), SubRe
 script = ExtResource("3_dl")
 id = &"swim_first_1"
 speaker_id = &"player"
-text_es = "Nadar cansa. Aquí afuera no hay dónde coger aire."
-text_en = "Swimming tires you. Out here there's nowhere to catch your breath."
+text_es = "Nadar cansa. Si me falta el aire, floto y lo cojo."
+text_en = "Swimming tires you. Short of breath, I'll float and get it back."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_swim_first_2"]
@@ -1047,8 +1047,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"swim_first_3"
 speaker_id = &"player"
-text_es = "Nadar es gratis, pero el cuerpo lo cobra. Aquí no hay dónde descansar."
-text_en = "Swimming's free, but my body sends the bill. There's nowhere to rest out here."
+text_es = "Nadar es gratis, pero el cuerpo lo cobra, y brazá por brazá."
+text_en = "Swimming's free, but my body sends the bill, stroke by stroke."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_swim_first_4"]
@@ -1239,15 +1239,71 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_6"
 speaker_id = &"player"
-text_es = "El sol me puso el cuño en la espalda. Sábila, o me dura hasta mañana."
-text_en = "The sun put its rubber stamp on my back. Aloe, or it's there till tomorrow."
+text_es = "Esta quemadura vino con cuño y to'. Sábila, o sombra hasta que se me quite."
+text_en = "This burn came stamped and official. Aloe, or shade until it wears off."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_7"]
+script = ExtResource("3_dl")
+id = &"burnt_7"
+speaker_id = &"player"
+text_es = "Que nadie me dé palmaditas en la espalda, que grito. Sábila, y huirle al sol."
+text_en = "Nobody pat me on the back or I'll scream. Aloe, and keep out of the sun."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_8"]
+script = ExtResource("3_dl")
+id = &"burnt_8"
+speaker_id = &"player"
+text_es = "Arde más que una multa del inspector. Sábila, y pa' la sombra."
+text_en = "It burns worse than a fine from the inspector. Aloe, and into the shade."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt"]
 script = ExtResource("2_ds")
 state = &"burnt"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_1"), SubResource("Line_burnt_2"), SubResource("Line_burnt_3"), SubResource("Line_burnt_4"), SubResource("Line_burnt_5"), SubResource("Line_burnt_6")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_1"), SubResource("Line_burnt_2"), SubResource("Line_burnt_3"), SubResource("Line_burnt_4"), SubResource("Line_burnt_5"), SubResource("Line_burnt_6"), SubResource("Line_burnt_7"), SubResource("Line_burnt_8")])
+
+[sub_resource type="Resource" id="Line_burnt_sap_1"]
+script = ExtResource("3_dl")
+id = &"burnt_sap_1"
+speaker_id = &"player"
+text_es = "¡Coño, esa mata quema! Sábila, o a soplarse un rato."
+text_en = "Damn, that plant burns! Aloe, or I blow on it for a while."
+text_es_soft = "¡Ay, esa mata quema! Sábila, o a soplarse un rato."
+text_en_soft = "Ow, that plant burns! Aloe, or I blow on it for a while."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_sap_2"]
+script = ExtResource("3_dl")
+id = &"burnt_sap_2"
+speaker_id = &"player"
+text_es = "¡Arde! Y no es el sol: es la leche de esa mata. No la toco más."
+text_en = "It burns! And it's not the sun, it's that plant's sap. Never touching it again."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_sap_3"]
+script = ExtResource("3_dl")
+id = &"burnt_sap_3"
+speaker_id = &"player"
+text_es = "Me quemó una mata. En este cayo hasta lo verde 'tá bravo."
+text_en = "Burned by a plant. On this cay even the greenery's in a bad mood."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_sap_4"]
+script = ExtResource("3_dl")
+id = &"burnt_sap_4"
+speaker_id = &"player"
+text_es = "Esa mata no pincha ni muerde: quema. Bonita manera de saludar."
+text_en = "That plant doesn't prick or bite: it burns. Lovely way to say hello."
+emotion = 3
+
+[sub_resource type="Resource" id="State_burnt_sap"]
+script = ExtResource("2_ds")
+state = &"burnt_sap"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_sap_1"), SubResource("Line_burnt_sap_2"), SubResource("Line_burnt_sap_3"), SubResource("Line_burnt_sap_4")])
 
 [sub_resource type="Resource" id="Line_thirst_0_1"]
 script = ExtResource("3_dl")
@@ -1373,11 +1429,27 @@ text_es = "Veo borroso, como el televisor ruso de mi abuela. Sombra y agua, a ve
 text_en = "It's all blurry, like my grandma's Russian TV. Shade and water, and maybe the picture comes back."
 emotion = 3
 
+[sub_resource type="Resource" id="Line_sunstroke_7"]
+script = ExtResource("3_dl")
+id = &"sunstroke_7"
+speaker_id = &"player"
+text_es = "Saludé a un cangrejo creyendo que era mi tío. Sombra y agua, antes que me conteste."
+text_en = "I said hi to a crab, thinking it was my uncle. Shade and water, before it answers."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_sunstroke_8"]
+script = ExtResource("3_dl")
+id = &"sunstroke_8"
+speaker_id = &"player"
+text_es = "La cabeza me suena como una maraca. Sombra, un coco, y pasito a pasito."
+text_en = "My head's rattling like a maraca. Shade, a coconut, and one little step at a time."
+emotion = 3
+
 [sub_resource type="Resource" id="State_sunstroke"]
 script = ExtResource("2_ds")
 state = &"sunstroke"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_1"), SubResource("Line_sunstroke_2"), SubResource("Line_sunstroke_3"), SubResource("Line_sunstroke_4"), SubResource("Line_sunstroke_5"), SubResource("Line_sunstroke_6")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_1"), SubResource("Line_sunstroke_2"), SubResource("Line_sunstroke_3"), SubResource("Line_sunstroke_4"), SubResource("Line_sunstroke_5"), SubResource("Line_sunstroke_6"), SubResource("Line_sunstroke_7"), SubResource("Line_sunstroke_8")])
 
 [sub_resource type="Resource" id="Line_poisoned_1"]
 script = ExtResource("3_dl")
@@ -1621,8 +1693,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_5"
 speaker_id = &"player"
-text_es = "Ni un techo, ni una nube, ni un abanico. Pues al agua, que pa' eso hay tanta."
-text_en = "No roof, no cloud, not even a fan. Into the water, then. There's plenty of it."
+text_es = "Ni un techo, ni una sombrilla, ni un abanico. Pues al agua, que pa' eso hay tanta."
+text_en = "No roof, no beach umbrella, not even a fan. Into the water, then. There's plenty of it."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_50_no_shade"]
@@ -1683,8 +1755,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_no_shade_2"
 speaker_id = &"player"
-text_es = "El sol me dio dos manos de rojo, y aquí ni un techo. Al agua."
-text_en = "The sun gave me two coats of red, and there's not one roof here. Into the water."
+text_es = "Me dieron dos manos de rojo, y aquí ni un techo. Al agua."
+text_en = "I got two coats of red, and there's not one roof here. Into the water."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_no_shade_3"]
@@ -1901,7 +1973,7 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_by_palm_2"
 speaker_id = &"player"
-text_es = "La mata y yo al sol, como dos bob{os|as}: sombra no da. Un techo, o pa'l agua."
+text_es = "La mata y yo al sol, ¡qué bobería! Sombra no da. Un techo, o pa'l agua."
 text_en = "The palm and me in the sun, like two fools: it gives no shade. A roof, or into the water."
 emotion = 4
 
@@ -1953,5 +2025,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_by_palm_no_shade_1"),
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water"), SubResource("State_energy_50_in_water"), SubResource("State_energy_25_in_water"), SubResource("State_health_50_in_water"), SubResource("State_health_25_in_water"), SubResource("State_heat_by_palm"), SubResource("State_heat_by_palm_no_shade")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_burnt_sap"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water"), SubResource("State_energy_50_in_water"), SubResource("State_energy_25_in_water"), SubResource("State_health_50_in_water"), SubResource("State_health_25_in_water"), SubResource("State_heat_by_palm"), SubResource("State_heat_by_palm_no_shade")])
 id = &"meter_voices"

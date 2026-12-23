@@ -283,6 +283,17 @@ func test_solo_after_the_almendron_the_car_lines_still_play() -> void:
 	assert_eq(_index(), 1, "returned")
 
 
+# cada-tabla-su-aleta: with the car at the bottom of the sea he answers the plea as he does without one.
+func test_solo_after_the_sea_took_the_car_he_still_refuses() -> void:
+	await _medico_on_the_coast_after_the_theft()
+	session.run_record.set_flag(&"almendron_a_bordo")
+	session.run_record.set_flag(&"almendron_hundido")
+	await _capture()
+	assert_false(lines.has(&"captura_car_singular"), "nobody claims what the sea did")
+	assert_true(lines.has(&"captura_chalupa_no_singular"), "refused in his words")
+	assert_false(lines.has(&"captura_return_singular"))
+
+
 func test_without_the_theft_the_medico_still_talks_their_way_out() -> void:
 	_start()
 	await _go(COAST)

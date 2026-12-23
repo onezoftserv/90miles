@@ -53,6 +53,10 @@ var one_press: bool = false
 var toggles_pace: bool = false
 ## el-mando-tiembla: a gamepad in hand shakes with what happens to the player.
 var vibration: bool = true
+## a-su-paso, on a phone alone: half the pictures a second, for the battery.
+var saves_battery: bool = false
+## la-zurda, on a phone alone: the stick under the right thumb and the buttons under the left one.
+var left_handed: bool = false
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
@@ -97,7 +101,7 @@ var pad_names: int = 0:
 	set(value):
 		pad_names = clampi(value, 0, InputLabels.Pad.size())
 ## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
-## leaves this computer.
+## leaves this computer (a phone's own backup takes it along with the rest: telefono-nuevo).
 var last_address: String = ""
 ## toc-toc: what the last invitation said of that host's house (HouseNote), "" for an address alone.
 var last_house: String = ""
@@ -185,6 +189,12 @@ static func _load(file_path: String) -> GameSettings:
 	var vibration_value: Variant = config.get_value("play", "vibration", true)
 	if vibration_value is bool:
 		settings.vibration = vibration_value
+	var battery_value: Variant = config.get_value("play", "saves_battery", false)
+	if battery_value is bool:
+		settings.saves_battery = battery_value
+	var left_value: Variant = config.get_value("play", "left_handed", false)
+	if left_value is bool:
+		settings.left_handed = left_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -273,6 +283,8 @@ func _to_config() -> ConfigFile:
 	config.set_value("play", "one_press", one_press)
 	config.set_value("play", "toggles_pace", toggles_pace)
 	config.set_value("play", "vibration", vibration)
+	config.set_value("play", "saves_battery", saves_battery)
+	config.set_value("play", "left_handed", left_handed)
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("play", "last_address", last_address)
 	config.set_value("play", "last_house", last_house)

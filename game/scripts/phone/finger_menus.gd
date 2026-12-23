@@ -16,6 +16,15 @@ const FOOT_WIDTH: float = 128.0
 const GOAL_WIDTH: float = 310.0
 ## A window that needs the room takes all of the picture but this.
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
+## a-su-paso, in Comodidad.
+const BATTERY: String = "Gastar menos batería"
+## la-zurda, beside it.
+const LEFT_HAND: String = "Para zurdos"
+## The marks of the map by name, beside it.
+const MAP_SIDE: float = 128.0
+## From one word to the next beside the libreta's route: a fork's two and its stop's stand between two stops.
+const ROUTE_ROW: float = 13.0
+const ROUTE_WORDS_Y: float = 1.0
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
 ## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
@@ -24,8 +33,27 @@ const FIGURE_SCALE: float = 6.0
 const PRESSED: Array[StringName] = [&"Button", RecuerdosScreen.LOCKED_LOOK, &"OptionButton", &"CheckBox", &"LineEdit"]
 ## The bar beside a list with more than it shows.
 const BAR_WIDTH: float = 6.0
+## los-ajustes-al-dedo: the "-" and the "+" of a volume, as wide as they are tall and a little more, and the
+## cells between them in whole pixels of their drawing.
+const STEP_WIDTH: float = 44.0
+const LEVEL_SCALE: int = 2
+const LEVEL_NUMBER: float = 56.0
 ## The pictures of a box to tick or of a list that opens grow with the letters.
 const PICTURE_SCALE: int = 2
+## A box to tick stands beside the letters, whose row has more under them than over them.
+const TICK_UP: int = -2
+## la-entrada-al-dedo: the title's two columns, under the thumbs, and its last row; between them, what the
+## chosen button does and the raft.
+const COLUMN: Vector2 = Vector2(200.0, 32.0)
+const COLUMNS_TOP: float = 204.0
+## Between the columns, a little off them.
+const MIDDLE: Rect2 = Rect2(218.0, 204.0, 204.0, 112.0)
+## What stands over them, from the top of the picture: the logo, the line under it, the goal, and what went wrong.
+const LOGO_Y: float = 4.0
+const FLAVOUR_Y: float = 87.0
+const GOAL_AT: Rect2 = Rect2(20.0, 105.0, 600.0, 40.0)
+const TITLE_GOAL_WIDTH: float = 520.0
+const TROUBLE_AT: Rect2 = Rect2(60.0, 148.0, 520.0, 50.0)
 
 static var _theme: Theme = null
 
@@ -33,11 +61,19 @@ static var _theme: Theme = null
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
 	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen or node is TocTocScreen \
-			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen
+			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen \
+			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
+			or node is CreditsScreen or node is HostLostScreen \
+			or node is TitleScreen or node is PauseMenu or node is LobbyScreen or node is ControlsCard \
+			or node is LicencesPage or node is MapPage or node is LibretaPage
 
 
-static func lay_out(screen: Control) -> void:
-	screen.theme = theme()
+static func lay_out(screen: Node) -> void:
+	# A window over the whole game is a layer, and what is laid out is its frame.
+	var root := (screen if screen is Control else screen.get_node(^"%Frame")) as Control
+	root.theme = theme()
+	# What is moved loses the focus, which a gamepad cannot do without.
+	var held: Control = root.get_viewport().gui_get_focus_owner()
 	if screen is NamePrompt:
 		_name(screen as NamePrompt)
 	elif screen is ConfirmBox:
@@ -56,6 +92,34 @@ static func lay_out(screen: Control) -> void:
 		_summary(screen as SummaryScreen)
 	elif screen is ReportScreen:
 		_report(screen as ReportScreen)
+	elif screen is SettingsScreen:
+		_settings(screen as SettingsScreen)
+	elif screen is SoundScreen:
+		_sound(screen as SoundScreen)
+	elif screen is ComfortScreen:
+		_comfort(screen as ComfortScreen)
+	elif screen is JoinScreen:
+		_join(screen as JoinScreen)
+	elif screen is CreditsScreen:
+		_credits(screen as CreditsScreen)
+	elif screen is HostLostScreen:
+		_host_lost(screen as HostLostScreen)
+	elif screen is TitleScreen:
+		_title(screen as TitleScreen)
+	elif screen is PauseMenu:
+		_pause(screen as PauseMenu)
+	elif screen is LobbyScreen:
+		_lobby(screen as LobbyScreen)
+	elif screen is ControlsCard:
+		_controls(screen as ControlsCard)
+	elif screen is LicencesPage:
+		_licences(screen as LicencesPage)
+	elif screen is MapPage:
+		_map(screen as MapPage)
+	elif screen is LibretaPage:
+		_libreta(screen as LibretaPage)
+	if held != null and root.get_viewport().gui_get_focus_owner() == null and held.is_visible_in_tree():
+		held.grab_focus()
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -76,14 +140,17 @@ static func _grown(from: Theme) -> Theme:
 		# A default font hides the theme's own: the title's bigger letters keep theirs.
 		if from.has_font_size(&"font_size", type) and from.get_font_size(&"font_size", type) > Letra.LARGE_FONT_PX:
 			made.set_font_size(&"font_size", type, from.get_font_size(&"font_size", type))
-	for type: StringName in PRESSED:
-		for state: StringName in from.get_stylebox_list(type):
-			if state != &"focus":
-				made.set_stylebox(state, type, _taller(from.get_stylebox(state, type), row))
+	for pressed: StringName in PRESSED:
+		# A kind of button with boxes of its own keeps them: what is set here for every button would hide them.
+		for type: StringName in [pressed] + Array(from.get_type_variation_list(pressed)):
+			for state: StringName in from.get_stylebox_list(type):
+				if state != &"focus":
+					made.set_stylebox(state, type, _taller(from.get_stylebox(state, type), row))
 	for type: StringName in from.get_icon_type_list():
 		for icon: StringName in from.get_icon_list(type):
-			made.set_icon(icon, type, _bigger(from.get_icon(icon, type)))
+			made.set_icon(icon, type, bigger(from.get_icon(icon, type), PICTURE_SCALE))
 	made.set_constant(&"v_separation", &"PopupMenu", int(TALL - row))
+	made.set_constant(&"check_v_offset", &"CheckBox", TICK_UP)
 	# Nobody drags the bar of a list with a finger; it says that there is more.
 	var bar := from.get_stylebox(&"scroll", &"VScrollBar").duplicate() as StyleBox
 	bar.content_margin_left = BAR_WIDTH / 2.0
@@ -102,12 +169,13 @@ static func _taller(box: StyleBox, row: float) -> StyleBox:
 	return tall
 
 
-static func _bigger(icon: Texture2D) -> Texture2D:
+## `icon` drawn `times` as large, its pixels whole.
+static func bigger(icon: Texture2D, times: int) -> Texture2D:
 	var picture: Image = icon.get_image() if icon != null else null
 	if picture == null:
 		return icon
 	picture = picture.duplicate() as Image
-	picture.resize(picture.get_width() * PICTURE_SCALE, picture.get_height() * PICTURE_SCALE, Image.INTERPOLATE_NEAREST)
+	picture.resize(picture.get_width() * times, picture.get_height() * times, Image.INTERPOLATE_NEAREST)
 	return ImageTexture.create_from_image(picture)
 
 
@@ -271,6 +339,283 @@ static func _report(screen: ReportScreen) -> void:
 	_foot(screen.back_button)
 
 
+static func _settings(screen: SettingsScreen) -> void:
+	_middle(screen.panel, 560.0)
+	# What stood between the two lines is a computer's screen.
+	screen.get_node(^"Panel/Rows/ScreenRule").queue_free()
+	screen.name_field.custom_minimum_size.x = 260.0
+	_volume(screen.volume_down, screen.volume_bar, screen.volume_up, screen.volume_value)
+	_foot(screen.back_button)
+
+
+static func _sound(screen: SoundScreen) -> void:
+	_middle(screen.get_node(^"Panel") as Control, 520.0)
+	for part: StringName in screen.values:
+		_volume(screen.downs[part], screen.bars[part], screen.ups[part], screen.values[part])
+	_foot(screen.back_button)
+
+
+static func _comfort(screen: ComfortScreen) -> void:
+	_middle(screen.get_node(^"Panel") as Control, 560.0)
+	for picker: OptionButton in [screen.size_picker, screen.shake_picker]:
+		picker.custom_minimum_size.x = 160.0
+	# Two that only a phone has, each beside one of the short ones: seven rows would not fit.
+	_own_box(screen, screen.reduce_flashes_box, &"LeftHand", LEFT_HAND, &"left_handed")
+	_own_box(screen, screen.vibration_box, &"Battery", BATTERY, &"saves_battery")
+	_foot(screen.back_button)
+
+
+# A yes-or-no of the settings that a computer does not ask, in the same row as `beside`.
+static func _own_box(screen: ComfortScreen, beside: CheckBox, called: StringName, words: String, setting: StringName) -> void:
+	var row := HBoxContainer.new()
+	beside.add_sibling(row)
+	_move(beside, row)
+	var box := CheckBox.new()
+	box.name = called
+	box.text = words
+	row.add_child(box)
+	for each: CheckBox in [beside, box]:
+		each.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.toggled.connect(func(on: bool) -> void:
+		screen.settings.set(setting, on)
+		screen._keep())
+	# The window is told whose settings it shows after it is laid out, and then its first picker has the focus.
+	screen.size_picker.focus_entered.connect(func() -> void: box.set_pressed_no_signal(screen.settings.get(setting)))
+
+
+static func _join(screen: JoinScreen) -> void:
+	_middle(screen.get_node(^"Panel") as Control, 520.0)
+	screen.status.custom_minimum_size.x = 0.0
+	for button: Button in [screen.paste_button, screen.connect_button, screen.back_button]:
+		_foot(button)
+
+
+static func _credits(screen: CreditsScreen) -> void:
+	var panel := screen.get_node(^"Panel") as Control
+	_page(panel)
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_CENTER
+	foot.add_theme_constant_override(&"separation", GAP * 2)
+	screen.back_button.add_sibling(foot)
+	var licences := Button.new()
+	licences.name = &"Licences"
+	licences.text = LicencesPage.TITLE
+	licences.pressed.connect(func() -> void: LicencesPage.over(screen, panel, licences))
+	foot.add_child(licences)
+	var yours := Button.new()
+	yours.name = &"YourData"
+	yours.text = PhonePrivacy.TITLE
+	yours.pressed.connect(func() -> void: LicencesPage.over(screen, panel, yours, PhonePrivacy.TITLE, [PackedStringArray([PhonePrivacy.TITLE, PhonePrivacy.text()])]))
+	foot.add_child(yours)
+	_move(screen.back_button, foot)
+	_foot(licences)
+	_foot(yours)
+	_foot(screen.back_button)
+
+
+static func _licences(screen: LicencesPage) -> void:
+	_page(screen.get_node(^"%Panel") as Control)
+	if screen.list.visible:
+		scrolled(screen.list)
+	screen.read_in(scrolled(screen.text))
+	_foot(screen.back_button)
+
+
+static func _host_lost(screen: HostLostScreen) -> void:
+	_middle(screen.get_node(^"%Frame") as Control, 440.0)
+	_foot(screen.return_button)
+	_foot(screen.back_button)
+
+
+# Playing alone is under the left thumb and playing with others under the right one; the rest is a row at the foot.
+# The shell finds the buttons in the menu's column, so they stay in it, and only where each one goes is this one's.
+static func _title(screen: TitleScreen) -> void:
+	var menu := screen.get_node(^"%Menu") as VBoxContainer
+	var more := screen.get_node(^"%More") as GridContainer
+	more.columns = more.get_child_count()
+	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	menu.position = Vector2(PAGE.position.x, COLUMNS_TOP)
+	menu.size = Vector2(PAGE.size.x, PAGE.end.y - COLUMNS_TOP)
+	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.sort_children.connect(func() -> void:
+		var step: float = COLUMN.y + GAP
+		var row: int = 0
+		for button: StringName in [&"GoOn", &"Solo", &"Recuerdos"]:
+			var alone := menu.get_node(NodePath(button)) as Button
+			menu.fit_child_in_rect(alone, Rect2(Vector2(0.0, step * row), COLUMN))
+			row += int(alone.visible)
+		for button: StringName in [&"Host", &"Join"]:
+			var right := Vector2(PAGE.size.x - COLUMN.x, step * [&"Host", &"Join"].find(button))
+			menu.fit_child_in_rect(menu.get_node(NodePath(button)) as Button, Rect2(right, COLUMN))
+		menu.fit_child_in_rect(more, Rect2(0.0, PAGE.end.y - COLUMNS_TOP - TALL, PAGE.size.x, TALL)))
+	# What it says stands still: a finger that chooses a button has already pressed it.
+	var said := VBoxContainer.new()
+	said.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.add_child(said)
+	_move(screen.get_node(^"%DescriptionPanel"), said)
+	screen.description.custom_minimum_size.x = 0.0
+	_put(said, MIDDLE)
+	var trouble := VBoxContainer.new()
+	trouble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	trouble.alignment = BoxContainer.ALIGNMENT_END
+	screen.add_child(trouble)
+	_move(screen.status, trouble)
+	_put(trouble, TROUBLE_AT)
+	screen.hint.hide()
+	for word: Control in [said, trouble]:
+		screen.move_child(word, menu.get_index())
+		# Out of the menu's sight with it: a window over the title has nothing standing round it.
+		word.visible = menu.visible
+		menu.visibility_changed.connect(func() -> void: word.visible = menu.visible)
+	# They were two and two, and are one row now.
+	for button: Control in more.get_children():
+		button.focus_neighbor_top = NodePath()
+		button.focus_neighbor_bottom = NodePath()
+	screen.raft.position = Vector2(roundf((PAGE.end.x + PAGE.position.x - screen.raft.size.x) / 2.0), MIDDLE.end.y - screen.raft.size.y)
+	screen.logo.position.y = LOGO_Y
+	screen.flavour.position.y = FLAVOUR_Y
+	_put(screen.goal_plate.get_parent() as Control, GOAL_AT)
+	# It measured its words with the small letters.
+	screen.goal.minimum_size_changed.connect(func() -> void:
+		var space: float = HudStyle.text_px(" ", Letra.MENU_FONT, Letra.LARGE_FONT_PX) + 1.0
+		screen.goal.custom_minimum_size.x = HudStyle.snug_px(screen.goal.text, TITLE_GOAL_WIDTH - space, Letra.MENU_FONT, Letra.LARGE_FONT_PX) + space)
+	# Its corner has a button now.
+	screen.version.position.y = PAGE.position.y
+
+
+# Two and two under "Seguir", so that they are all in sight; what ends the run is last, with keeping it at its side.
+static func _pause(menu: PauseMenu) -> void:
+	_middle(menu.frame, 440.0)
+	var box := menu.get_node(^"%Box") as BoxContainer
+	box.add_theme_constant_override(&"separation", GAP * 2)
+	for doors: Array in [
+		[menu.libreta_button, menu.map_button, menu.invite_button], [menu.settings_button, menu.controls_button],
+		[menu.leave_button, menu.abandon_button],
+	]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override(&"separation", GAP * 2)
+		box.add_child(row)
+		for door: Button in doors:
+			_move(door, row)
+			door.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			door.size_flags_stretch_ratio = 1.0
+
+
+static func _lobby(screen: LobbyScreen) -> void:
+	_middle(screen.panel, 560.0)
+	for button: Button in [screen.copy_button, screen.invite_button, screen.oficio_button, screen.pinta_button, screen.recuerdos_button, screen.start_button, screen.leave_button]:
+		_foot(button)
+	# The other addresses beside the button too, in the height it has anyway: with a journey to go on with and three
+	# friends who still read what they won, the window was taller than the picture.
+	var said := _rows()
+	said.add_theme_constant_override(&"separation", 0)
+	said.alignment = BoxContainer.ALIGNMENT_CENTER
+	screen.addresses.get_parent().add_child(said)
+	said.get_parent().move_child(said, 0)
+	_move(screen.addresses, said)
+	_move(screen.other_addresses, said)
+	# quien-toca: who could not come in, in the place of the note under the address and of the journey's line while it
+	# is told: all three together are taller than the picture.
+	_move(screen.knock, screen.note_row)
+	screen.note_row.move_child(screen.knock, 0)
+	screen.knock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var journey_waits: Array[bool] = [false]
+	var one: Callable = func() -> void:
+		screen.note.visible = screen.start_button.visible and not screen.knock.visible
+		if screen.knock.visible and screen.rematch_line.visible:
+			journey_waits[0] = true
+			screen.rematch_line.hide()
+		elif journey_waits[0] and not screen.knock.visible:
+			journey_waits[0] = false
+			screen.rematch_line.show()
+	for line: Label in [screen.knock, screen.note, screen.rematch_line]:
+		line.visibility_changed.connect(one)
+
+
+# The player's own glass in small, in the place of the list. The card writes its rows again for a run.
+static func _controls(card: ControlsCard) -> void:
+	if TouchNames.away:
+		# con-mando-y-teclas: with either in hand, the list a computer shows, in its own letters.
+		card.theme = null
+		return
+	_page(card.panel)
+	card.get_node(^"Panel/Rows/Rule").queue_free()
+	card.grid.hide()
+	var picture := GlassPicture.new()
+	picture.name = &"Glass"
+	picture.card = card
+	picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.grid.add_sibling(picture)
+	card.grid.child_order_changed.connect(picture.ask)
+	_foot(card.back_button)
+
+
+# The chart takes all the height the island's name leaves; at its right, the marks by name, how near it is, and
+# the way out.
+static func _map(screen: MapPage) -> void:
+	(screen.get_node(^"Sheet") as Control).hide()
+	screen.page.theme_type_variation = &"HudNote"
+	_page(screen.page)
+	screen.title_label.hide()
+	(screen.get_node(^"%Legend") as Control).hide()
+	var chart := screen.get_node(^"%Chart") as Control
+	var column := chart.get_parent() as Control
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", GAP * 2)
+	column.get_parent().add_child(row)
+	_move(column, row)
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var map := FingerMap.new()
+	map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(map)
+	column.move_child(map, chart.get_index())
+	_move(chart, map)
+	# It says where north is wherever the chart is dragged.
+	_move(screen.get_node(^"%Rose"), map)
+	var side := _rows()
+	side.size_flags_horizontal = Control.SIZE_FILL
+	side.custom_minimum_size.x = MAP_SIDE
+	row.add_child(side)
+	map.names = _rows()
+	map.names.add_theme_constant_override(&"separation", 0)
+	side.add_child(map.names)
+	scrolled(map.names)
+	var steps := HBoxContainer.new()
+	steps.add_theme_constant_override(&"separation", GAP * 2)
+	side.add_child(steps)
+	map.farther = _step(steps, "-", map.step.bind(-1))
+	map.nearer = _step(steps, "+", map.step.bind(1))
+	_move(screen.back_button, side)
+	map.hold(screen, chart)
+
+
+# The notebook stays as it is drawn: it is nearly as large as the picture already. The route's words are the large
+# ones, so it has the whole page to itself but for the miles; which stretch the party is on is written beside it.
+static func _libreta(screen: LibretaPage) -> void:
+	screen.line_px = ROUTE_ROW
+	screen.words_y = ROUTE_WORDS_Y
+	screen.route_title.hide()
+	screen.act_label.hide()
+	# Letters with less air over them: two rows of the usual ones would lie on each other.
+	var close := FontVariation.new()
+	close.base_font = Letra.MENU_FONT
+	close.spacing_top = int(ROUTE_ROW - Letra.MENU_FONT.get_height(Letra.LARGE_FONT_PX))
+	var words := Theme.new()
+	words.default_font = close
+	(screen.get_node(^"%Track") as Control).theme = words
+	screen.back_button.position = Vector2((PhoneFit.BASE.x - FOOT_WIDTH) / 2.0, PhoneFit.BASE.y - TALL - 2.0)
+	screen.back_button.size = Vector2(FOOT_WIDTH, TALL)
+
+
+static func _step(row: Control, sign: String, does: Callable) -> Button:
+	var made := Button.new()
+	made.text = sign
+	made.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	made.pressed.connect(does)
+	row.add_child(made)
+	return made
+
+
 # --- pieces -----------------------------------------------------------------------------------------
 
 # As big as the picture lets it be. By its edges and not its size: before its first frame a text that wraps asks
@@ -283,6 +628,12 @@ static func _page(panel: Control) -> void:
 	panel.offset_bottom = PAGE.end.y
 
 
+static func _put(box: Control, at: Rect2) -> void:
+	box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	box.position = at.position
+	box.size = at.size
+
+
 # In the middle, `width` wide and as tall as what it holds.
 static func _middle(panel: Control, width: float) -> void:
 	panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -292,6 +643,29 @@ static func _middle(panel: Control, width: float) -> void:
 	panel.offset_right = width / 2.0
 	panel.offset_top = 0.0
 	panel.offset_bottom = 0.0
+	# Words that wrap ask for many rows until they know their width, and the engine does not always tell the window
+	# when they need fewer: it stayed as tall as its first moment.
+	for inside: Node in panel.get_children():
+		if inside is Container:
+			(inside as Container).sort_children.connect(panel.update_minimum_size)
+
+
+# A volume's row: its two buttons a finger wide, and its cells as big as they are.
+static func _volume(down: Button, bar: LevelBar, up: Button, number: Label) -> void:
+	down.custom_minimum_size.x = STEP_WIDTH
+	up.custom_minimum_size.x = STEP_WIDTH
+	number.custom_minimum_size.x = LEVEL_NUMBER
+	# A row gives what it holds its own size and scale: the bar keeps the bigger one inside a box of its own.
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.custom_minimum_size = bar.custom_minimum_size * LEVEL_SCALE
+	var place: int = bar.get_index()
+	bar.get_parent().add_child(box)
+	box.get_parent().move_child(box, place)
+	_move(bar, box)
+	bar.position = Vector2.ZERO
+	bar.scale = Vector2(LEVEL_SCALE, LEVEL_SCALE)
 
 
 static func _rows() -> VBoxContainer:
