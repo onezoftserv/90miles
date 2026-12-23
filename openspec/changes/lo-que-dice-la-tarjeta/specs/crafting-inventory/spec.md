@@ -1,12 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: What opens a can
-A food that cannot be had without a tool (every use of it on oneself asks for one: the can, for something that opens a can) SHALL ask for the same tool wherever it is opened: in the hand, over the pot and for a companion. The tool wears as it does in the hand and what the food leaves (the empty can) goes to whoever opened it. Without the tool nothing is taken and nothing changes, and the prompt over the pot or the companion SHALL say what is missing ("Te falta con qué abrir la lata."). Nor does the row of a lit fire ("The fire says what it can take") name one the player cannot open. A food that some use opens with no tool (a coconut, on a rock) is not held to this. The can's words SHALL name what opens it. One offline player is held to the same.
+A food that cannot be had without a tool (every use of it on oneself asks for one: the can, for something that opens a can) SHALL ask for the same tool wherever it is opened: in the hand, over the pot and for a companion. The tool wears as it does in the hand and what the food leaves (the empty can) goes to whoever opened it, or to the cook when it went in the pot ("What the pot's food leaves"). Without the tool nothing is taken and nothing changes, and the prompt over the pot or the companion SHALL say what is missing ("Te falta con qué abrir la lata."). Nor does the row of a lit fire ("The fire says what it can take") name one the player cannot open. A food that some use opens with no tool (a coconut, on a rock) is not held to this. The can's words SHALL name what opens it. One offline player is held to the same.
 
 #### Scenario: Solo, by hand or in the pot
 - **GIVEN** one offline player with 2 cans and a pair of pliers
 - **WHEN** they eat one and put the other in a pot
-- **THEN** the pliers have 2 uses less and they have 2 empty cans
+- **THEN** the pliers have 2 uses less and they have 1 empty can, and the other when the pot is cooked
 
 ### Requirement: A drink given is the drink taken
 A drink that stands a teammate up SHALL do to them, once up, everything it does to whoever drinks it: the suero quenches, heals and cools. A lone player in a last stand gets the same from their own.
@@ -118,4 +118,4 @@ A pot (`caldero`, the remainder of an eaten can) SHALL be set on any lit fire wh
 #### Scenario: Solo, a can for the pot
 - **GIVEN** one offline player at a pot on a lit fire, a can of meat in hand and nothing that opens it
 - **WHEN** they look at the pot and press
-- **THEN** a row says "Te falta con qué abrir la lata." and the can stays in hand; with pliers in the bag the row is gone, the can goes in, the pliers wear by one use and the empty can is the player's
+- **THEN** a row says "Te falta con qué abrir la lata." and the can stays in hand; with pliers in the bag the row is gone, the can goes in, the pliers wear by one use and the empty can comes with the dish

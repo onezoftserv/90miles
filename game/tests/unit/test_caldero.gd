@@ -98,6 +98,14 @@ func _fill(pot: Caldero, ids: Array[StringName]) -> void:
 	body.held_slot = -1
 
 
+# The same with what the player already carries, `ids` in turn; then an empty hand.
+func _set_on(pot: Caldero, ids: Array[StringName]) -> void:
+	for id: StringName in ids:
+		_hold(id, 0)
+		_press(pot)
+	body.held_slot = -1
+
+
 func _pickups(id: StringName) -> int:
 	var total: int = 0
 	for node: Node in session.pickups.get_children():
@@ -283,6 +291,49 @@ func test_a_swig_of_rum_goes_in_and_comes_back_as_a_swig() -> void:
 		if slot.item_id == &"rum":
 			uses += slot.uses_left
 	assert_eq(uses, rum.durability, "no swig is made out of nothing")
+
+
+# una-lata-un-caldero: a can (or a conch) went in, gave its empty can (its shell) and came back out whole,
+# as many times as one liked.
+func test_a_can_leaves_its_tin_when_it_is_cooked_and_not_before() -> void:
+	var fire := _at_a_fire()
+	var pot: Caldero = fire.pot
+	body.inventory.add(&"pliers", 1)
+	body.inventory.add(POT, 1)
+	body.inventory.add(&"canned_food", 1)
+	for time: int in 2:
+		_set_on(pot, [POT, &"canned_food"])
+		assert_eq(pot.ids(), [&"canned_food"] as Array[StringName])
+		assert_eq(body.inventory.count_id(POT), 0, "no tin yet: the can may still come back")
+		assert_eq(pot.point_prompt(body), Caldero.PROMPT_TAKE)
+		_press(pot)
+		assert_eq(body.inventory.count_id(&"canned_food"), 1, "the can comes back whole")
+		assert_eq(body.inventory.count_id(POT), 1, "and the one pot there was")
+		assert_false(pot.mounted)
+	body.inventory.add(&"conch", 1)
+	_set_on(pot, [POT, &"canned_food", &"conch"])
+	assert_eq(body.inventory.count_id(&"conch_horn"), 0, "nor the shell")
+	assert_eq(pot.point_prompt(body), Caldero.PROMPT_COOK)
+	_press(pot)
+	assert_eq(pot.ids().size(), 0)
+	assert_eq(body.inventory.count_id(&"canned_food"), 0)
+	assert_eq(body.inventory.count_id(POT), 1, "cooked: now its tin")
+	assert_eq(body.inventory.count_id(&"conch_horn"), 1, "and the shell")
+	assert_true(pot.mounted, "beside the pot on the fire")
+
+
+func test_a_tin_that_does_not_fit_lies_there_too() -> void:
+	var fire := _at_a_fire()
+	var pot: Caldero = fire.pot
+	body.inventory.add(&"pliers", 1)
+	_fill(pot, [&"canned_food", FISH])
+	for id: StringName in [&"knife", &"machete", &"compass", &"mirror", &"binoculars", &"lighter", &"spear", &"net", &"snare", &"charts", &"flare", &"shovel_oar"]:
+		body.inventory.add(id, 1)
+	assert_false(body.inventory.slots.any(func(slot: InventorySlot) -> bool: return slot.is_empty()), "a full bag")
+	body.held_slot = -1
+	_press(pot)
+	assert_eq(body.inventory.count_id(POT), 0)
+	assert_eq(_pickups(POT), 1, "at the cook's feet")
 
 
 func test_once_the_fire_is_out_the_pot_and_the_raw_food_come_back() -> void:
