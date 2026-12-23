@@ -43,6 +43,11 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 ## The empty lamp may reach a guest this long after the lit one is gone from the ground.
 @export var lamp_gone_s: float = 0.5
 
+## con-el-oido-puesto: the taps that hand an animal what it eats (Feeding), heard as its own data says
+## (CreatureData.fed_sound_id) once that has left the bag, which a guest's does no later than this, in seconds.
+@export var fed_prompts: Array[StringName] = []
+@export var fed_within_s: float = 1.0
+
 @export_group("The body")
 ## Under the water and out of it again; down to sleep; and al-lado: up from it.
 @export var dive_id: StringName = &"dive_under"
@@ -129,6 +134,8 @@ func problems() -> PackedStringArray:
 	for id: StringName in [get_up_id, tug_id, haul_id, landed_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
+	if fed_prompts.is_empty() or fed_within_s <= 0.0:
+		found.append("what is handed to an animal needs its prompts and a time to be taken")
 	if light_out_id.is_empty() or no_rest_id.is_empty():
 		found.append("a light that dies and a rest refused need a sound")
 	if lamp_gone_s <= 0.0:

@@ -443,6 +443,25 @@ func test_a_strike_nobody_saw_pitched_is_heard_all_the_same() -> void:
 	assert_eq(float(company.shots[0][1]), 0.0, "the batter's own")
 
 
+# A baseball is a thing thrown to hit: it is down sooner than a coconut.
+func test_a_strike_with_the_old_baseball_is_down_sooner() -> void:
+	_party([TITA])
+	var company := _hear(CompanySounds.new())
+	_run(0.5)
+	var hers := session.body(TITA).inventory
+	for slot: InventorySlot in hers.slots:
+		slot.clear()
+	hers.add(&"pelota", 1)
+	_pitch(-0.6)
+	assert_eq(results, [R.STRIKE] as Array[AlBate.Result])
+	await wait_process_frames(2)
+	var waited_s: float = 0.0
+	while not company.ids().has(COMPANY.ball_falls_id) and waited_s < 1.0:
+		_run(STEP_S)
+		waited_s += STEP_S
+	assert_between(waited_s, WorldItem.THROW_S - 2.0 * STEP_S, WorldItem.THROW_S + 2.0 * STEP_S)
+
+
 func test_a_pitch_with_no_room_for_it_falls_at_their_feet() -> void:
 	_party([TITA])
 	var company := _hear(CompanySounds.new())
@@ -704,6 +723,8 @@ func test_what_the_station_gave_is_told_once_even_to_whoever_still_watches_a_fri
 func test_two_friends_set_ashore_at_once_come_in_one_launch() -> void:
 	_party([TITA, PEPE])
 	var mine := _hear(GuardSounds.new())
+	var first := _hear(GuardSounds.new(), TITA)
+	var second := _hear(GuardSounds.new(), PEPE)
 	_run(GUARDS.settle_s + 0.2)
 	for peer: int in [TITA, PEPE]:
 		session.body(peer).taken = true
@@ -713,3 +734,7 @@ func test_two_friends_set_ashore_at_once_come_in_one_launch() -> void:
 	_set_ashore(true)
 	_run(3.0)
 	assert_eq(mine.ids(), [GUARDS.launch_id] as Array[StringName])
+	assert_eq(float(mine.shots[0][1]), GUARDS.launch_db)
+	for own: Ear in [first, second]:
+		assert_eq(own.ids(), [GUARDS.launch_id, GUARDS.jabita_id] as Array[StringName])
+		assert_eq([own.shots[0][1], own.shots[0][2]], [0.0, 0.0], "their own launch, whoever is told first")

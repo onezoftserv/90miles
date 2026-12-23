@@ -440,6 +440,13 @@ enum BossKind {
 @export var state_loop_ids: Dictionary[StringName, StringName] = {}
 ## el-griterio: as its synced `voice_serial` grows (a bark, perro-flaco).
 @export var voice_sound_id: StringName = &""
+## con-el-oido-puesto: as it takes what this peer's player hands it (HandSounds), and how high. Empty for one whose
+## state answers already (the stray dog).
+@export var fed_sound_id: StringName = &""
+@export_range(0.25, 2.0, 0.01) var fed_pitch: float = 1.0
+## con-el-oido-puesto: every so often while it sleeps (Creature.asleep), and how high. Empty for a fish and for a nest.
+@export var asleep_sound_id: StringName = &""
+@export_range(0.25, 2.0, 0.01) var asleep_pitch: float = 1.0
 ## la-habladera: the instrument a creature that calls out in words talks with (a soldier, a patrol boat), and how
 ## high it plays it, as NpcData's.
 @export var talk_sound_id: StringName = &""

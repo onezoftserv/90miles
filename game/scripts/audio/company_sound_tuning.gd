@@ -22,6 +22,10 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 ## Tiles walked between two steps: a person's, and the crab's few quick ones.
 @export var stride_tiles: float = 0.9
 @export var crab_stride_tiles: float = 0.7
+## con-el-oido-puesto: tiles a teammate swims between two strokes, the same as this peer's own (PatrolCueTuning), and how
+## much softer a stroke is than `friend_db`: about as loud as their steps, which are never heard so often.
+@export var swim_stride_tiles: float = 1.2
+@export_range(-24.0, 0.0, 0.5) var swim_db: float = -5.0
 ## Only the steps of the nearest few are heard.
 @export var most_walkers: int = 4
 ## Farther than this in one frame nobody walked: they were put there.
@@ -123,6 +127,8 @@ func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
 	if boot_tiles <= 0.0 or friend_tiles <= 0.0 or stride_tiles <= 0.0 or crab_stride_tiles <= 0.0 or jump_tiles <= 0.0:
 		found.append("its distances must be above 0")
+	if swim_stride_tiles < stride_tiles:
+		found.append("a friend's strokes must not come more often than their steps")
 	if most_walkers < 1:
 		found.append("at least one walker is heard")
 	if snore_after_s < 0.0 or snore_gap_s.x <= 0.0 or snore_gap_s.y < snore_gap_s.x:

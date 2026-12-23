@@ -127,6 +127,8 @@ GENERATED_IDS = {
     "sea_open", "sea_shut", "rowed_off",
     # 2026-12-23, change a-la-pelota: a game of ball on the beach (a hit, a foul, one that leaves the cay, an out, three strikes and a ball that comes down on the sand) and the patrol launch that runs out of gas at the shore with a friend aboard.
     "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call", "out_of_gas",
+    # 2026-12-23, change con-el-oido-puesto: the groan of a vessel nearly done for.
+    "hull_weary",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.

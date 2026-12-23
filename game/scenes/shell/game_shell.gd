@@ -121,6 +121,8 @@ var pointer_hidden: bool:
 	get:
 		return pointer.out_of_sight
 var _run_started_s: float = 0.0
+# cada-cosa-a-su-hora: when somebody last died here, on `clock`: the bells ring from then on.
+var _died_at_s: float = -INF
 # la-pausa-larga: the kept run that is being gone on with, while its session is made.
 var _going_on: Dictionary = {}
 # aunque-se-vaya-la-luz: by file, when the kept run was last saved as this title first saw it, for the
@@ -1218,6 +1220,8 @@ func _on_rematch_called() -> void:
 func _to_the_boat() -> void:
 	if session == null:
 		return
+	# cada-cosa-a-su-hora: they sit down, as the host hears them do.
+	MenuSounds.say(MenuSoundTuning.Said.ABOARD)
 	session.done_reading()
 	show_lobby(false)
 
@@ -1596,7 +1600,7 @@ func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:
 
 
 func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
-	body.meters.died.connect(_check_run_over)
+	body.meters.died.connect(_on_player_died)
 	# la-experiencia: the run's easing on this player's meters (only the host's meters tick).
 	Experiencia.apply_to(body)
 	# The camera stays over the island, never past its edge.
@@ -1609,6 +1613,17 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 		var recuerdos := RecuerdosKeeper.of(session)
 		if recuerdos != null:
 			recuerdos.bring(body)
+
+
+func _on_player_died() -> void:
+	_died_at_s = clock.call()
+	_check_run_over()
+
+
+# cada-cosa-a-su-hora: seconds that the bells of the last death still ring. A run may end long after it, as a friend
+# lands, or as one whose line fell is taken out of it.
+func _bells_left_s() -> float:
+	return maxf(SummaryScreen.BELLS_S - (float(clock.call()) - _died_at_s), 0.0)
 
 
 # recetas-de-oficio: a rejoined player asks the host again, and hears what its body is and learned.
@@ -1753,6 +1768,8 @@ func _check_run_over() -> void:
 		return
 	if travel.check() != IslandTravel.Outcome.OVER:
 		return
+	# Before the summary is made, which takes its time: the bells ring meanwhile.
+	var bells_s: float = _bells_left_s()
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	session.run_over = true
 	# aunque-se-vaya-la-luz: nor does the raft sail on behind the summary: whoever comes back to it reads this mile.
@@ -1760,6 +1777,7 @@ func _check_run_over() -> void:
 		if is_instance_valid(node):
 			node.set_physics_process(false)
 	var made: RunSummary = _collect()
+	made.bells_s = bells_s
 	if not solo and session.multiplayer.is_server():
 		_party_runs += 1
 		_party_mile = maxi(_party_mile, made.mile)
@@ -1849,6 +1867,7 @@ func _add_up_cut(by: RunSummary.CutBy) -> void:
 func _show_cut() -> void:
 	var made: RunSummary = _cut
 	_cut = null
+	made.bells_s = _bells_left_s()
 	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
 	# There is no run behind this one.
 	_backdrop.visible = true

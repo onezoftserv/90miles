@@ -347,6 +347,11 @@ func own_seat() -> int:
 	return _seated.find(multiplayer.get_unique_id())
 
 
+## cada-cosa-a-su-hora: who sits in each filled seat, by peer id, left to right.
+func seated() -> Array[int]:
+	return _seated
+
+
 ## The filled seats' names, top to bottom.
 func rows() -> Array[String]:
 	var texts: Array[String] = []
