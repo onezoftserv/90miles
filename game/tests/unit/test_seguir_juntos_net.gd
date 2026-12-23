@@ -133,6 +133,23 @@ func test_everybody_takes_their_own_part_back() -> void:
 
 
 # la-pagina-de-hoy: nobody reads the first day's promise again.
+## a-las-claras: a run left for later is still one of the group's, with what they had behind them that evening.
+func test_the_group_goes_on_counting_its_trips() -> void:
+	host.session.group = Vector3i(2, 35, 0)
+	var papo: GameShell = (await _begin(["Papo"]))[0]
+	await _to_island_two()
+	await _leave([papo] as Array[GameShell])
+	assert_eq(host._party_runs, 0, "the title knows of no group")
+	shells.go_on_group()
+	assert_string_contains((host.screen as LobbyScreen).rematch_line.text, "Falta: Papo. Puede entrar después.")
+	assert_true(await _back(papo))
+	assert_true(await shells.begin_run(), "in the run again")
+	assert_true(await shells.end_run())
+	(host.screen as SummaryScreen).shown_at_s -= SummaryScreen.ACCEPT_DELAY_S
+	(host.screen as SummaryScreen).restart_button.pressed.emit()
+	assert_string_contains((host.screen as LobbyScreen).rematch_line.text, "Viaje 4 de este grupo. Lo más lejos: milla 35.")
+
+
 ## no-ha-pasado: who comes in first is not who came in first the other day.
 func test_everybody_is_drawn_as_the_person_they_were() -> void:
 	var friends := await _begin(["Papo", "Yeny"])

@@ -157,6 +157,7 @@ func _reached(landing: Dictionary) -> Dictionary:
 	return {
 		"state": state, "landing": landing, "seed": travel.run_seed(), "experiencia": GameState.experiencia_level,
 		"island": landing.get("index", 1), "day": travel.session.sky.clock.day, "players": rows, "host": host,
+		"group": travel.session.group,
 	}
 
 

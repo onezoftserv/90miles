@@ -26,7 +26,7 @@ Nobody can get in? Look at the host's PC, in the same house or not: when Windows
 
 ## 4. I don't know what to do. Am I stuck?
 
-You're where everybody is on day one. The line under the bar at the top says what to do next, and the yellow arrow points to where the raft gets built, or to the boat you're fixing. Press Esc and open "Libreta" (your notebook) to see what you still need and the other ways off you've found. And talk to people: walk up and hold E. Not to whoever shouts "Halt!": he's not here to chat.
+You're where everybody is on day one. The line under the bar at the top says what to do next, and the yellow arrow points to where the raft gets built, or to the boat you're fixing. Press Esc and open "Libreta" (your notebook) to see what you still need and the other ways off you've found. And talk to people: walk up and hold E. Not to the border guard, who comes by patrol boat and shouts "Halt!": they're not here to chat.
 
 Keep dying on the first cay? Drink before you're thirsty, spend midday under a roof and leave at night. Every run that sinks makes the next one a little easier. And if you really can't move, press Esc, "Save and quit," and then "Continue the run." You're back on the shore, with that cay to do over.
 

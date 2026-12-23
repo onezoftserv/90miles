@@ -26,7 +26,7 @@ Caben tres además de ti, cuatro en total. Cada uno en su computadora y con su c
 
 ## 4. No sé qué hacer. ¿Estoy trabao?
 
-Estás igual que todos el primer día. Debajo de la raya de arriba dice lo que te toca, y la flecha amarilla señala dónde se arma la balsa, o dónde está el bote que estés arreglando. Con Esc y «Libreta» ves lo que te falta y las otras maneras de irte que ya encontraste. Y habla con la gente, con la E apretada. Menos con quien grita «¡Alto!»: ahí no hay conversación.
+Estás igual que todos el primer día. Debajo de la raya de arriba dice lo que te toca, y la flecha amarilla señala dónde se arma la balsa, o dónde está el bote que estés arreglando. Con Esc y «Libreta» ves lo que te falta y las otras maneras de irte que ya encontraste. Y habla con la gente, con la E apretada. Menos con la guardia, que viene en lancha y grita «¡Alto!»: ahí no hay conversación.
 
 ¿Te mueres siempre en el primer cayo? Toma agua antes de tener sed, pasa el mediodía bajo techo y sal de noche. Cada vez que te hundes, el viaje siguiente se te pone un poquito más fácil. Y si de verdad no te puedes mover: Esc, «Guardar y salir», y después «Seguir el viaje». Apareces otra vez en la orilla, aunque lo que hiciste en ese cayo no cuenta.
 

@@ -226,6 +226,22 @@ func test_the_siesta_ends_at_three_and_when_thirst_runs_out() -> void:
 	assert_gt(body.meters.health, 99.0)
 
 
+# una-vuelta-mas: the mark showed under the plate of what the sleeper was saying, cut in two.
+func test_the_mark_gives_way_to_what_the_sleeper_says() -> void:
+	body.meters.energy = 40.0
+	keeper.rest_for(1)
+	keeper._process(0.016)
+	var mark := body.get_node(NodePath(RestKeeper.MARK_NAME)) as Label
+	assert_true(mark.visible)
+	var bubble: SpeechBubble = session.show_bubble(body, "Tengo un sueño...")
+	keeper._process(0.016)
+	assert_false(mark.visible, "one thing over their head at a time")
+	body.remove_child(bubble)
+	bubble.free()
+	keeper._process(0.016)
+	assert_true(mark.visible)
+
+
 func test_eyes_closed_and_open_on_this_peer() -> void:
 	body.meters.energy = 40.0
 	keeper.rest_for(1)
