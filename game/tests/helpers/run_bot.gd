@@ -400,6 +400,8 @@ var _dry: AStarGrid2D
 var _built: IslandLayout
 var _claims: Dictionary[int, int] = {}
 var _bad: Dictionary[int, bool] = {}
+# la-jaba-llena: those of `_bad` that were only left because the bag had no room for them.
+var _no_room: Dictionary[int, bool] = {}
 var _useless: Dictionary[StringName, bool] = {}
 var _stop: Dictionary = {}
 var _stops: Array[Dictionary] = []
@@ -1164,6 +1166,7 @@ func _enter_island() -> void:
 	_tally_ground(&"laid")
 	_claims.clear()
 	_bad.clear()
+	_no_room.clear()
 	_known.clear()
 	_walked.clear()
 	_sighted.clear()
@@ -2154,6 +2157,8 @@ func _build(agent: Agent) -> bool:
 		return true
 	if missing.is_empty():
 		return false
+	if _back_with_room(agent, short):
+		return true
 	# Something is missing and nothing known lies about: the novice goes to look; the others wait
 	# (a teammate may be carrying it here).
 	if _explore(agent):
@@ -2187,6 +2192,9 @@ func _mend(agent: Agent, raft: Raft) -> bool:
 	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == need)
 	if item != null:
 		_begin_pickup(agent, item)
+		return true
+	# bot-con-la-jaba-llena: the game refuses this raft, so what a full bag left behind is needed now.
+	if refused and _back_with_room(agent, [need] as Array[StringName]):
 		return true
 	# The novice knows of none: it looks for some while the raft is under its mark.
 	if _explore(agent):
@@ -2530,6 +2538,8 @@ func _run_task(agent: Agent) -> void:
 			if gone or body.inventory.count_id(agent.slot_id) > agent.count_before or agent.hold_s > limit_s:
 				if not gone and body.inventory.count_id(agent.slot_id) <= agent.count_before:
 					_bad[item.get_instance_id()] = true
+					if body.inventory.room_for(agent.slot_id) != Inventory.Room.ROOM_OK:
+						_no_room[item.get_instance_id()] = true
 				_clear(agent)
 				return
 			if agent.hold_s <= 0.0 and _party_can_use(body.inventory.item_for(agent.slot_id), DataEnums.Meter.THIRST):
@@ -5209,6 +5219,31 @@ func _nearest_pickup(agent: Agent, fits: Callable) -> WorldItem:
 			best = item
 			best_d = d
 	return best
+
+
+# la-jaba-llena: the raft lacks one of `ids` and all that lies about was left with a full bag: something is put
+# down and the nearest is fetched. It used to stand beside the raft until its time ran out, with rope in four places.
+func _back_with_room(agent: Agent, ids: Array[StringName]) -> bool:
+	for id: StringName in ids:
+		var left: Array[int] = []
+		for key: int in _no_room:
+			var item := instance_from_id(key) as WorldItem
+			if item != null and item.item_id == id:
+				left.append(key)
+		if left.is_empty():
+			continue
+		_make_room(agent, id)
+		if agent.body.inventory.room_for(id) != Inventory.Room.ROOM_OK:
+			continue
+		for key: int in left:
+			_bad.erase(key)
+			_no_room.erase(key)
+		var nearest := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == id)
+		if nearest != null:
+			_note("peer %d: goes back for a %s with room for it" % [agent.peer, id])
+			_begin_pickup(agent, nearest)
+			return true
+	return false
 
 
 # vale-la-pena: with no room in the bag for water, whoever can read puts something down for it (the
