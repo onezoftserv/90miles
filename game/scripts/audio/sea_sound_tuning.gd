@@ -22,12 +22,19 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var struck_within_s: float = 0.6
 ## A fall in integrity beyond what its open leaks explain, and over this, is a hit.
 @export var hit_over: float = 0.6
-## It comes apart, it floats again, and a plank lashed on mends it.
+## It comes apart, or dives when it is alive (La Vieja), it floats again, and a plank lashed on mends it.
 @export var break_id: StringName = &"raft_break"
-## A living carrier (La Vieja) dives instead of coming apart.
 @export var dive_id: StringName = &"big_splash"
 @export var refloat_id: StringName = &"raft_refloat"
 @export var mend_id: StringName = &"lash_plank"
+
+## con-el-oido-puesto: the vessel is nearly gone: once as what is left of it falls to this share, where its bar turns red
+## (CrossingHud.ALERT_SHARE), and again only after it was mended to over the other. So long after the blow, whose own
+## sound goes first.
+@export var weak_id: StringName = &"hull_weary"
+@export_range(0.0, 1.0, 0.01) var weak_share: float = 0.25
+@export_range(0.0, 1.0, 0.01) var weak_rearm_share: float = 0.35
+@export var weak_after_s: float = 0.6
 
 @export_group("Leaks")
 ## A hole opens, runs until it is plugged (a loop, louder with each one open), and is plugged.
@@ -124,6 +131,9 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var shore_id: StringName = &"florida_lejos"
 @export_range(0.0, 1.0, 0.01) var shore_from: float = 0.15
 @export var false_shore_id: StringName = &"neon_buzz"
+## con-el-oido-puesto: the moment the true ones come up, once a run.
+@export var shore_seen_id: StringName = &"look_out"
+@export_range(-24.0, 0.0, 0.5) var shore_seen_db: float = -3.0
 
 
 static func standard() -> SeaSoundTuning:
@@ -141,4 +151,10 @@ func problems() -> PackedStringArray:
 		found.append("two pull a rope no slower than one")
 	if tow_after_s < 0.0 or tow_gap_s.x <= 0.0 or tow_gap_s.y < tow_gap_s.x:
 		found.append("the pause between two creaks of the tow must be above 0 and rise")
+	if weak_rearm_share <= weak_share or weak_share <= 0.0 or weak_after_s < 0.0:
+		found.append("a hull nearly gone must arm again above where it is told")
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for id: StringName in [shore_seen_id, weak_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
 	return found

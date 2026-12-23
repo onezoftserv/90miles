@@ -8,7 +8,8 @@ const STANDARD_PATH: String = "res://resources/menu_sounds.tres"
 ## What a screen says that no button of its own does (MenuSounds.say): it can't be done, nobody answers the join,
 ## the run is kept, the host's line drops, the host calls everybody to another trip, whoever was waited for has gone,
 ## something asked for came true, a key is taken, and never mind.
-enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK }
+## cada-cosa-a-su-hora: whoever was still reading how it went goes to the boat.
+enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK, ABOARD }
 
 @export_group("Buttons")
 ## The highlight goes to another button; a button, a switch, a step of a slider; and back or cancel.
@@ -53,6 +54,9 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK }
 @export var begin_id: StringName = &"begin_trip"
 ## A friend who changes their look says a syllable, this long after they settle on it.
 @export var look_after_s: float = 0.6
+## The host's call brings everybody's name at once, also of whoever still reads how it went, and that they do is told a
+## round trip later: in a rematch the host hears sit down who still stands there this long after their name came.
+@export var seat_after_s: float = 0.5
 
 @export_group("What the screens say")
 @export var refused_id: StringName = &"refuse"
@@ -70,9 +74,15 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK }
 
 @export_group("The summary")
 ## Each thing won as the summary brings it out, each a little higher; and the big one, for an ending read for the
-## first time, a new oficio, the last of a kind (recien-llegao: every cay, every way off) and a higher level.
+## first time, a new oficio and the last of a kind (recien-llegao: every cay, every way off).
 @export var prize_id: StringName = &"prize"
 @export var prize_big_id: StringName = &"prize_big"
+## A higher level, one step up from the last small prize: only a lost run raises it, so it is no feast.
+@export var level_id: StringName = &"prize"
+## The tune a lost run closes on, this long after the last thing it told; and after a big one, whose chord is another.
+@export var lost_id: StringName = &"lost_tune"
+@export var lost_after_s: float = 0.9
+@export var lost_after_big_s: float = 2.0
 ## Seconds between two (they may all come out at once), and after the last before the level's.
 @export var prize_gap_s: float = 0.28
 @export var level_after_s: float = 0.7
@@ -107,12 +117,15 @@ func said_id(what: Said) -> StringName:
 			return done_id
 		Said.TAKEN:
 			return toggle_id
+		Said.ABOARD:
+			return seat_in_id
 	return back_id
 
 
 ## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	if minf(minf(move_gap_s, card_wait_s), minf(card_news_s, look_after_s)) < 0.0 or move_within_s <= 0.0 or level_after_s < 0.0 or prize_gap_s <= 0.0 or prize_step < 0.0:
+	var times: Array[float] = [move_gap_s, card_wait_s, card_news_s, look_after_s, seat_after_s, level_after_s, lost_after_s, lost_after_big_s, prize_step]
+	if times.min() < 0.0 or move_within_s <= 0.0 or prize_gap_s <= 0.0:
 		found.append("its times and steps must not be below 0")
 	return found
