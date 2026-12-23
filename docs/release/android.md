@@ -62,7 +62,7 @@ After an upload to a test track, Google plays the game on real phones by itself 
 | --- | --- | --- |
 | Icon | 512×512 PNG | `python3 -I tools/art/phone_icon.py --store build/page/covers/play-icon.png` |
 | Feature graphic | 1024×500, no transparency | `play-feature` of `tools/page/page.py --only covers` |
-| Screenshots | 4 to 8, 1920×1080, with the buttons on the glass | still to be filmed: `tools/page/page.py` films the computer's picture |
+| Screenshots | 8 a language, 1920×1080, with the buttons on the glass | `python3 -I tools/page/phone_shots.py --godot godot` writes `build/page/phone/es` and `en`, in the order they go |
 | Video, optional | a YouTube link, no ads | v1's trailer |
 
 No picture may say "new", "free", "best" or "download now", and words may fill at most a fifth of it.
@@ -91,7 +91,7 @@ No picture may say "new", "free", "best" or "download now", and words may fill a
 
 In the repository:
 
-- [ ] The phone's screenshots, in both languages
+- [ ] The phone's screenshots once more, when nothing drawn is waiting to go in
 - [ ] `version/code` and the name of the version on the copy that goes out: a phone takes only a higher number
 
 By a person:

@@ -7,6 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import page
+import phone_shots
 
 CUT = json.loads(page.CUT.read_text(encoding="utf-8"))
 TAKES = page.TAKES.read_text(encoding="utf-8")
@@ -100,6 +101,24 @@ class ThePhonesListing(unittest.TestCase):
 
     def test_the_picture_for_its_top_has_the_size_it_asks(self) -> None:
         self.assertEqual([cover["size"] for cover in CUT["covers"] if cover["name"] == "play-feature"], [[1024, 500]])
+
+
+class ThePhonesPictures(unittest.TestCase):
+    """phone_shots.py: Google Play takes from two to eight a language."""
+
+    def test_each_is_a_still_of_a_take_there_is(self) -> None:
+        self.assertTrue(4 <= len(phone_shots.SHOTS) <= phone_shots.MOST)
+        self.assertEqual(sorted(shot.name for shot in phone_shots.SHOTS), [shot.name for shot in phone_shots.SHOTS])
+        known = set(re.findall(r"^func _toma_(\w+)\(", TAKES, re.M))
+        for shot in phone_shots.SHOTS:
+            self.assertIn(shot.take, known, shot.name)
+            self.assertIn(f'"{shot.still.rsplit("_", 1)[0]}', TAKES, shot.name)
+
+    def test_it_is_filmed_on_the_phones_glass_at_the_size_the_store_shows_large(self) -> None:
+        command = phone_shots.command_of("godot", "rayo", "en", Path("/tmp/x"))
+        self.assertIn("--phone", command)
+        self.assertIn("1920x1080", command)
+        self.assertEqual(phone_shots.SCREEN[0] * 9, phone_shots.SCREEN[1] * 16)
 
 
 class ALog(unittest.TestCase):

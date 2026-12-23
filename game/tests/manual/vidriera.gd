@@ -12,9 +12,13 @@ extends Node
 ##   VIDRIERA still <name> <frame>     a screenshot
 ##   VIDRIERA cuts <last>              and ends at this one
 ##   VIDRIERA failed <why>             the take could not be set up; the program quits with 1
+## With --phone the game is in the phone's glass (con-los-dedos), at the window's own size, and
+## --stills=<folder> saves each still there, since the movie writer has no way to skip the rest. That is
+## how tools/page/phone_shots.py makes the pictures for Google Play.
 ## Manual, never CI. Nothing here ships in a build (export_presets.cfg leaves tests/ out).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const PHONE_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
 const FPS: float = 60.0
 const TILE: float = 16.0
 ## Names the players of the pictures go by: common ones, nobody's in particular.
@@ -26,6 +30,8 @@ var language: String = "es"
 var run_seed: int = 7
 ## Whether the HUD is in the picture. A take that needs it, or must be without it, says so with `bare`.
 var with_hud: bool = true
+## The phone round the game, or null on a computer.
+var phone: PhoneFrame = null
 var shell: GameShell
 var session: CoopSession
 var crossing: Crossing
@@ -34,6 +40,8 @@ var _is_bare: bool = false
 var _said: Array[SpeechBubble] = []
 var _layers: Array[CanvasLayer] = []
 var _settings_path: String = ""
+var _on_phone: bool = false
+var _stills_folder: String = ""
 var _walks: Dictionary[int, MoveIntent] = {}
 
 
@@ -49,6 +57,10 @@ func _ready() -> void:
 			run_seed = int(arg.trim_prefix("--seed="))
 		elif arg.begins_with("--hud="):
 			with_hud = arg.trim_prefix("--hud=") != "0"
+		elif arg == "--phone":
+			_on_phone = true
+		elif arg.begins_with("--stills="):
+			_stills_folder = arg.trim_prefix("--stills=")
 	_settings_path = "user://vidriera_%d.cfg" % OS.get_process_id()
 	_main.call_deferred()
 
@@ -109,6 +121,12 @@ func rolls() -> void:
 
 func still(still_name: String) -> void:
 	print("VIDRIERA still %s %d" % [still_name, Engine.get_frames_drawn()])
+	if not _stills_folder.is_empty():
+		RenderingServer.frame_post_draw.connect(_save.bind(still_name), CONNECT_ONE_SHOT)
+
+
+func _save(still_name: String) -> void:
+	get_window().get_texture().get_image().save_png(_stills_folder.path_join(still_name + ".png"))
 
 
 func seconds(length_s: float) -> void:
@@ -130,13 +148,26 @@ func open() -> void:
 	config.set_value("text", "language", language)
 	config.set_value("display", "fullscreen", false)
 	config.save(_settings_path)
+	if _on_phone:
+		# What a phone starts with (PhoneFrame's first choices), which it leaves alone when there is a file.
+		var settings := GameSettings.load_from(_settings_path)
+		settings.text_size = Letra.Size.LARGE
+		settings.one_press = true
+		settings.save()
 	var perfil := Perfil.load_from(Perfil.path_beside(_settings_path))
 	perfil.runs = LibretaKeeper.HOW_TO_PLAY_RUNS
 	perfil.save()
-	shell = SHELL_SCENE.instantiate() as GameShell
-	shell.settings_path = _settings_path
+	if _on_phone:
+		phone = PHONE_SCENE.instantiate() as PhoneFrame
+		phone.settings_path = _settings_path
+		add_child(phone)
+		shell = phone.shell
+	else:
+		shell = SHELL_SCENE.instantiate() as GameShell
+		shell.settings_path = _settings_path
 	shell.seed_source = func() -> int: return run_seed
-	add_child(shell)
+	if not _on_phone:
+		add_child(shell)
 	await frames(5)
 
 
