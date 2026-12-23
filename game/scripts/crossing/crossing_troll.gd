@@ -118,6 +118,13 @@ func can_fish(crossing: Crossing, by: PlayerBody) -> bool:
 	return crossing.rider_state(crossing.peer_of(by)) == Crossing.Rider.ABOARD and by.inventory.capability_slot(LINE_CAPABILITY) >= 0
 
 
+## bota-algo: whether a fish is on and `by` could take the line from where they stand.
+func fish_in_reach(by: PlayerBody) -> bool:
+	if (state != State.BITE and state != State.FIGHT) or not is_instance_valid(point) or not point.usable_by(by):
+		return false
+	return point.distance_from(by.global_position) <= InteractionPicker.REACH_PX
+
+
 ## Host: `peer` completed the cast hold: the line goes out.
 func cast(crossing: Crossing) -> bool:
 	if state != State.IN:

@@ -11,6 +11,7 @@ touch_tiles = 0.6
 grab_hold_s = 0.5
 reach_in_tiles = 0.5
 grab_priority = 4
+thrown_priority = 1
 blink_s = 2.0
 max_adrift = 8
 line_s = 3.0

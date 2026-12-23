@@ -54,6 +54,8 @@ const KEY_FORMAT: String = "[%s]"
 const TAP_S: float = 0.5
 ## la-primera-pagina: a hold this long says its seconds before it begins ("Armar Fogatica (12 s)").
 const SAYS_TIME_S: float = 4.0
+## bota-algo: the words of a thing the press passes over for want of room, by what the bag says of it.
+const PASSED_KEYS: Dictionary[StringName, StringName] = {BagRoom.NO_SLOT_KEY: &"passed_no_slot", BagRoom.TOO_HEAVY_KEY: &"passed_too_heavy"}
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
 const GRIP_VERB: StringName = &"break_free"
 ## comodidad: the same, for a player who holds the key instead.
@@ -304,6 +306,18 @@ static func bag_lines(on: Interactable, player: PlayerBody, words: HudText, loca
 		# suelta-algo: the row names the key that makes room.
 		var line: String = words.line(key, locale)
 		shown.append(line % set_down_key if line.contains("%s") else line)
+	return shown
+
+
+## bota-algo (crafting-inventory "A full bag says so"): at sea, the row under another job's prompt for `on`, which
+## goes by and would have had the press with room in the bag: "Coco: no te cabe. Suelta algo con [G]."
+static func passed_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String, set_down_key: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if on == null:
+		return shown
+	var key: StringName = PASSED_KEYS.get(BagRoom.row_key(on, player), &"")
+	if not key.is_empty():
+		shown.append(words.line(key, locale) % [on.prompt_target(player, locale), set_down_key])
 	return shown
 
 
@@ -594,7 +608,9 @@ func tick(delta: float) -> void:
 		body.hud_keeps_press = _goes_on()
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
 	var shown := _lines_for(target)
-	shown.append_array(bag_lines(target, body, text, _locale(), InputLabels.label_for(InventoryStrip.GIVE_ACTION, device, text, _locale())))
+	var set_down_key: String = InputLabels.label_for(InventoryStrip.GIVE_ACTION, device, text, _locale())
+	shown.append_array(bag_lines(target, body, text, _locale(), set_down_key))
+	shown.append_array(passed_lines(_passed_over(), body, text, _locale(), set_down_key))
 	# la-candela-dice: a lit fire says what has to be in hand, and what is not done yet.
 	shown.append_array(Candela.lines(target, body, text, _locale()))
 	shown.append_array(waiting_lines(target, body, text, _locale()))
@@ -749,13 +765,23 @@ func _wanted_holding(on: Interactable) -> bool:
 
 # What the host's press would reach now: the picker's choice among this peer's interactables.
 func _pick() -> Interactable:
+	return InteractionPicker.pick(body.global_position, _nearby(), body)
+
+
+# bota-algo: aboard a deck, what would have had the press with room in the bag. Asked again on every frame, a
+# paddle held for seconds included: the coconut goes by meanwhile, and once it has there is nothing to make room for.
+func _passed_over() -> Interactable:
+	return InteractionPicker.passed_over(body.global_position, _nearby(), body, target) if body.aboard_of() != null else null
+
+
+func _nearby() -> Array[Interactable]:
 	var nearby: Array[Interactable] = []
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		var candidate := node as Interactable
 		# Tests run a host and clients in one tree: only this peer's own world counts.
 		if candidate != null and candidate.multiplayer == body.multiplayer:
 			nearby.append(candidate)
-	return InteractionPicker.pick(body.global_position, nearby, body)
+	return nearby
 
 
 # lo-que-espera: the nearest food point in reach that offers this player nothing but waits for something.

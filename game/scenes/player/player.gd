@@ -500,6 +500,16 @@ func _on_inventory_overflowed(item_id: StringName, count: int, uses: int, spoil_
 			laid.spoil_left_s = spoil_left_s
 
 
+## bota-algo: the crossing on whose deck this player rides now, by what it can do (naming its class here would
+## preload its scene), or null: ashore, in the water, with no deck, or once it is over.
+func aboard_of() -> Node:
+	var session := CoopSession.of(self)
+	for child: Node in session.get_children() if session != null else []:
+		if child.has_method(&"has_on_deck") and child.call(&"has_on_deck", self):
+			return child
+	return null
+
+
 func _departed() -> bool:
 	var session := CoopSession.of(self)
 	if session == null:
