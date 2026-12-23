@@ -90,6 +90,7 @@ On the summary, under the name, when it comes on a plate of its own; and on the 
 | Button, and heading of the side | Logros | Achievements |
 | Row with no name yet | ¿? | ¿? |
 | Under what it asks, begun | Vas por %d de %d. | You're at %d of %d. |
+| Under it, for the oficios and the companions | Van: %s. | So far: %s. |
 | Note at the foot | Tienes %d de %d. No sirven pa' na', como la vajilla buena: son pa' mirarlos. | You have %d of %d. They're like the good china: no use at all, just for looking at. |
 | The same, with news of before | Lo de antes también 'taba apuntao. Por una vez apareció el papel. | What you did before was written down too. For once, somebody found the paperwork. |
 | The same, with all of them | Ya los tienes to's. Pásales un paño de vez en cuando. | You've got them all. Give them a wipe now and then. |
