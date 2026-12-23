@@ -462,8 +462,7 @@ func begin_run() -> bool:
 		if multiplayer.get_peers().has(peer_id):
 			_admit(peer_id)
 	run_begun.rpc()
-	if before_the_rest.is_valid():
-		_catch_up_all()
+	_catch_up_all()
 	run_started.emit()
 	return true
 
@@ -562,10 +561,13 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		Llegadas.of(self).welcome(sender, how)
 
 
-# seguir-juntos, host: the run was already going, so everybody from the lobby hears of it what anybody who
-# joins later does, once the island it began on is gone.
+# Host: everybody from the lobby hears what anybody who joins later does. seguir-juntos: a run left for
+# later was already going (so they hear once the island it began on is gone). la-ven-todos: a new one stands
+# from the moment the lobby opens, before there is anybody to tell who waits on its first island.
 func _catch_up_all() -> void:
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	for peer_id: int in multiplayer.get_peers():
 		if roster.has(peer_id):
 			_catch_up(peer_id)
