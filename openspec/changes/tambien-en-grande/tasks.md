@@ -10,4 +10,4 @@
 
 - [x] 2.1 `test_tambien_en_grande.gd` with 1 player, offline
 - [x] 2.2 The tests that measure every line of the crossing, every call and every companion's word measure both sizes
-- [ ] 2.3 Pictures of a crossing, a shout and a landing with "Grande" looked at
+- [x] 2.3 Pictures of a crossing, a shout and a landing with "Grande" looked at

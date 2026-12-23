@@ -38,6 +38,9 @@ const VIEW: Vector2 = Vector2(640.0, 360.0)
 const TOP_BAND_Y: float = 120.0
 ## A call stays at least this long.
 const MIN_S: float = 3.0
+## la-voz-espera: a call said while the shell's fade covers this peer's picture starts its time when the
+## picture is back, or this long after it was said: whoever sleeps through it wakes to no old news.
+const COVER_WAIT_S: float = 3.0
 ## Characters read per second, after the first second.
 const READ_CHARS_PER_S: float = 15.0
 ## The tail's colour: the window's own dark fill (#222034).
@@ -57,6 +60,8 @@ var local_peer: int = 0
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects a window keeps clear of: the top windows and the prompt.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## Whether the shell's fade is over this peer's picture.
+var covered: Callable = func() -> bool: return false
 ## Nothing is drawn while a screen is shown over the run.
 var screen_shown: bool = false
 ## How many calls have been shown.
@@ -70,6 +75,7 @@ class Shown extends RefCounted:
 	var speaker: Node2D
 	var text: String
 	var left_s: float
+	var wait_s: float = 0.0
 	var panel: PanelContainer
 	var rect: Rect2
 	var anchor: Vector2
@@ -233,6 +239,7 @@ func show_call(speaker: Node2D, text: String) -> void:
 		_calls.append(shown)
 	shown.text = text
 	shown.left_s = show_s(text)
+	shown.wait_s = COVER_WAIT_S if covered.call() else 0.0
 	calls_shown += 1
 	var label := shown.panel.get_child(0) as Label
 	Letra.dress(label)
@@ -270,8 +277,13 @@ func side_of(index: int) -> int:
 
 ## Runs the calls' clocks `delta` seconds on and places the windows for this frame.
 func tick(delta: float) -> void:
+	var under_fade: bool = covered.call()
 	for shown: Shown in _calls.duplicate():
-		shown.left_s -= delta
+		if under_fade and shown.wait_s > 0.0:
+			shown.wait_s -= delta
+		else:
+			shown.wait_s = 0.0
+			shown.left_s -= delta
 		if shown.left_s <= 0.0 or not is_instance_valid(shown.speaker) or not shown.speaker.is_inside_tree() or not hears(shown.speaker):
 			_calls.erase(shown)
 			shown.panel.queue_free()

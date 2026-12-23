@@ -188,8 +188,7 @@ func test_a_hidden_scorpion_stings_through_sandals_and_is_seen_once_out() -> voi
 	notes.set_process(false)
 	# la-iguana: the key's iguanas are no news here, so the scorpion is the only kind to see.
 	album.perfil.album_seen = PackedStringArray(["iguana"])
-	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
-	album.said.clear()
+	AlbumRig.hush(album)
 	var scorpion: Creature = stones[0]
 	_clear(body)
 	body.inventory.add(&"sandals", 1)

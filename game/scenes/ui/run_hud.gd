@@ -340,6 +340,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(call_windows, floats.get_index() + 1)
 	call_windows.to_hud = world_to_hud
 	call_windows.avoid = call_avoid_rects
+	call_windows.covered = screen_covered
 	call_windows.screen_shown = screen_shown
 	call_windows.bind(session, local_peer_id)
 	set_device(device)

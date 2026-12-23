@@ -236,6 +236,40 @@ func test_a_new_call_from_the_same_speaker_replaces_the_old_one() -> void:
 	assert_false(windows.panel_of(0).visible, "nothing shows under a screen")
 
 
+# la-voz-espera: the greeting on the next shore was said, and gone, under the dark screen of the landing.
+func test_solo_a_call_said_under_the_fade_starts_its_time_when_the_picture_is_back() -> void:
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	await wait_physics_frames(3)
+	var windows: CallWindows = shell.hud.call_windows
+	windows.set_process(false)
+	shell.fade.set_process(false)
+	shell.fade.release()
+	var speaker := Node2D.new()
+	speaker.position = shell.session.body(CoopSession.HOST_ID).position + Vector2(40.0, 0.0)
+	shell.session.add_child(speaker)
+	windows.show_call(speaker, "¡Eh, familia!")
+	windows.tick(3.1)
+	assert_eq(windows.count(), 0, "with a clear picture, its 3 s as ever")
+	shell.fade.fade_out(Color.BLACK, 0.0)
+	assert_true(shell.hud.screen_covered())
+	windows.show_call(speaker, "¡Eh, familia!")
+	windows.tick(2.3)
+	shell.fade.fade_in(0.0)
+	windows.tick(2.9)
+	assert_eq(windows.count(), 1, "still to be read once the picture is back")
+	windows.tick(0.2)
+	assert_eq(windows.count(), 0, "for its 3 s")
+	shell.fade.fade_out(Color.BLACK, 0.0)
+	windows.show_call(speaker, "¡Eh, familia!")
+	windows.tick(CallWindows.COVER_WAIT_S + 0.1)
+	windows.tick(3.1)
+	assert_eq(windows.count(), 0, "a sleeper wakes to no old news")
+	speaker.free()
+
+
 # The 1-player run: a solo player beside a landing squad sees the call over the soldier and clear of
 # their own figure.
 func test_a_solo_players_own_figure_is_never_under_a_call_window() -> void:
