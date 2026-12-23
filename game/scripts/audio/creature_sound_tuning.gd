@@ -78,10 +78,11 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## las-manos-suenan: a step done on a boat or a car being repaired.
 @export var repair_step_id: StringName = &"care_done"
 ## con-el-corazon-en-la-boca: one tied down against the hurricane (RouteData.storm_tie), and how long after the storm came
-## in one that was not is heard to go (`washed_off_id`). What is told of a carrier so soon after it was first seen was so
-## before.
+## in one that was not is heard to go (`washed_off_id`): longer than the bank keeps that sound from coming twice, for the
+## camp goes with it, and shorter than the card that tells of the boat waits for it (MenuSoundTuning.card_wait_s). What is
+## told of a carrier so soon after it was first seen was so before.
 @export var carrier_tied_id: StringName = &"rope_tight"
-@export_range(0.0, 2.0, 0.05) var carrier_lost_after_s: float = 0.4
+@export_range(0.0, 2.0, 0.05) var carrier_lost_after_s: float = 0.15
 @export var care_settle_s: float = 2.0
 
 @export_group("Noises")

@@ -43,7 +43,7 @@ carrier_freed_id = &"net_cut"
 carrier_fed_id = &"munch"
 repair_step_id = &"care_done"
 carrier_tied_id = &"rope_tight"
-carrier_lost_after_s = 0.4
+carrier_lost_after_s = 0.15
 care_settle_s = 2.0
 noise_sound_ids = Dictionary[StringName, StringName]({
 &"almendron": &"almendron_start",

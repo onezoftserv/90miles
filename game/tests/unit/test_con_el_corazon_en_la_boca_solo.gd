@@ -1,8 +1,8 @@
 extends GutTest
-## con-el-corazon-en-la-boca (audio "A heart beats as life runs out", "Ánimo that comes back is heard") with exactly 1
-## player, offline: a MetersHud bound to one body's meters and stepped by hand, on the clock of the test; then the same
-## in a run started from the shell, with the alarms that speak of the same Salud; and once with a friend to watch, in
-## one session and no network. Sound only.
+## con-el-corazon-en-la-boca (audio "A heart beats as life runs out", "A loss that goes on is not an
+## alarm clock", "Ánimo is heard") with exactly 1 player, offline: a MetersHud bound to one body's meters and stepped by
+## hand, on the clock of the test; then the same in a run started from the shell, with the alarms that speak of the same
+## Salud; and once with a friend to watch, in one session and no network. Sound only.
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/meters_hud.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -104,6 +104,26 @@ func _louder(a: Array, b: Array) -> bool:
 	return float(b[1]) >= float(a[1])
 
 
+# When the drain's own cue was heard: it is the sound of the heart, so all of them but the beats.
+func _cues() -> Array[float]:
+	var times: Array[float] = []
+	for sound: Array in sounds:
+		if sound[1] == HURT.heart_id and not beats.any(func(beat: Array) -> bool: return beat[0] == sound[0]):
+			times.append(sound[0])
+	return times
+
+
+# Hurt to 20 Salud at once, and the soft beats for it.
+func _hurt_and_safe() -> void:
+	_start(60.0)
+	_live(2.0)
+	beats.clear()
+	meters.harm(40.0, &"reef_shark")
+	while beats.size() < HURT.heart_rest_beats and now_s < 60.0:
+		_live(STEP_S)
+	assert_eq(beats.size(), HURT.heart_rest_beats)
+
+
 # --- the data -------------------------------------------------------------------------------------
 
 func test_the_numbers_of_the_heart_hold_and_a_wrong_one_is_told() -> void:
@@ -130,9 +150,11 @@ func test_solo_thirst_takes_a_player_from_45_to_nothing_and_the_heart_tells_it()
 	var near: Array[Array] = beats.filter(func(beat: Array) -> bool: return beat[2] <= HURT.brink_at)
 	var far: Array[Array] = beats.filter(func(beat: Array) -> bool: return beat[2] > HURT.brink_at)
 	assert_gt(near.size(), far.size(), "faster near the end")
-	assert_gt(far.size(), 0, "and it began before the alarm")
+	assert_gt(far.size(), 1, "and it began before the alarm")
 	for beat: Array in far:
 		assert_eq(beat[1], HURT.heart_far_db)
+	for i: int in range(1, far.size()):
+		assert_almost_eq(float(far[i][0]) - float(far[i - 1][0]), HURT.heart_far_breaths * HURT.brink_breath_s, STEP_S * 1.5, "far from it, not at every breath")
 	for i: int in range(1, near.size()):
 		assert_true(_louder(near[i - 1], near[i]), "louder and louder")
 		assert_almost_eq(float(near[i][0]) - float(near[i - 1][0]), HURT.brink_breath_s, STEP_S * 1.5, "one a breath of the edge")
@@ -151,6 +173,74 @@ func test_solo_the_heart_keeps_off_the_cue_of_the_drain() -> void:
 	assert_gt(beats.size(), 0)
 	assert_gte(float(beats[0][0]) - float(sounds[0][0]), HURT.heart_after_s)
 	assert_eq(sounds.size(), 1 + beats.size(), "and never again on top of the heart: %s" % [sounds])
+
+
+func test_solo_in_and_out_of_the_storm_at_the_end_is_the_heart_and_no_cue_out_of_step() -> void:
+	_start(20.0)
+	_drain(0.5, 24.0)
+	var there: int = beats.size()
+	assert_gt(there, 3, "near the end: %s" % [beats])
+	assert_eq(_cues().size(), 1, "as it began, and that is over %s s ago" % HURT.drain_sound_gap_s)
+	assert_gt(now_s - _cues()[0], HURT.drain_sound_gap_s)
+	for i: int in 3:
+		_live(HURT.glow_linger_s + 0.5)
+		_drain(0.5, 4.0)
+		assert_gt(beats.size(), there, "the heart tells it")
+		there = beats.size()
+	assert_eq(_cues().size(), 1, "and the same sound at full voice does not come as well: %s" % [sounds])
+
+
+func test_solo_what_begins_after_the_soft_beats_is_told_all_the_same() -> void:
+	# Out into the hurricane two seconds after the last of them, and in the very moment of it.
+	for wait_s: float in [2.0, 0.2]:
+		_hurt_and_safe()
+		var last_s: float = beats.back()[0]
+		_live(wait_s)
+		sounds.clear()
+		var began_s: float = now_s
+		_drain(0.5, 5.0)
+		assert_eq(_cues().size(), 1, "%s s after: %s" % [wait_s, sounds])
+		if not _cues().is_empty():
+			var due_s: float = maxf(began_s, last_s + HURT.heart_after_s)
+			assert_between(_cues()[0], due_s - 0.001, due_s + STEP_S * 2.0, "as it begins, and not on top of a beat")
+
+
+func test_solo_a_slower_drain_after_the_heart_is_told_by_its_cue() -> void:
+	_start(45.0)
+	meters.thirst = 0.0
+	_live(12.5, true)
+	assert_gt(beats.size(), 2)
+	# They drink, and walk out into the storm: that takes the rest in forty seconds, which is no heart's.
+	meters.thirst = 60.0
+	_live(3.0)
+	for list: Array in [beats, sounds]:
+		list.clear()
+	var began_s: float = now_s
+	_drain(0.5, 8.0)
+	assert_eq(beats.size(), 0, "%s Salud" % meters.health)
+	assert_eq(_cues().size(), 1, "%s" % [sounds])
+	if not _cues().is_empty():
+		assert_between(_cues()[0] - began_s, 0.0, MeterTrend.WINDOW_S + STEP_S * 2.0, "once it is plain that the heart will not")
+
+
+func test_solo_a_drain_that_is_over_is_not_told_late() -> void:
+	_hurt_and_safe()
+	sounds.clear()
+	_drain(0.5, STEP_S * 2.0)
+	_live(20.0)
+	assert_eq(_cues().size(), 0, "a drop, and the beat was still in the ear: %s" % [sounds])
+	# Out again in the storm near the end, and a blow lays them low before it is plain who tells of it.
+	_start(20.0)
+	for list: Array in [beats, sounds]:
+		list.clear()
+	_drain(0.5, 17.0)
+	assert_gt(beats.size(), 0)
+	_live(HURT.glow_linger_s + 0.5)
+	_drain(0.5, 2.3)
+	meters.health = 0.0
+	meters.downed = true
+	_live(10.0)
+	assert_eq(_cues().size(), 1, "the first, and none from the ground: %s" % [sounds])
 
 
 func test_solo_a_storm_that_kills_slowly_is_heard_only_at_the_end() -> void:
@@ -234,6 +324,18 @@ func test_solo_blows_one_after_another_are_no_drain() -> void:
 		_live(2.0)
 	assert_eq(meters.health, 30.0)
 	assert_eq(beats.size(), 0, "over the edge, and nothing takes the rest: %s" % [beats])
+
+
+func test_solo_blows_on_an_empty_stomach_are_no_pace() -> void:
+	_start(60.0)
+	meters.hunger = 0.0
+	_live(2.0, true)
+	for i: int in 3:
+		meters.harm(10.0, &"land_crab")
+		_live(1.0, true)
+	_live(8.0, true)
+	assert_between(meters.health, 25.5, 29.9, "the edge is red, for something goes on taking it")
+	assert_eq(beats.size(), 0, "hunger leaves them two minutes, whatever the crab took: %s" % [beats])
 
 
 func test_solo_a_run_gone_on_with_hurt_says_nothing() -> void:
@@ -326,6 +428,25 @@ func test_solo_in_a_run_no_beat_falls_on_the_alarm() -> void:
 	assert_eq(beats.size(), there, "the last stand has a heart of its own")
 
 
+func test_solo_a_beat_gives_way_to_each_thing_the_body_says() -> void:
+	var body_says: Array[StringName] = [&"hurt_hit", &"hurt_big", &"thirst_low", ALARMS.health_id, ALARMS.hunger_id, ALARMS.tired_id, ALARMS.winded_id, ALARMS.sunstroke_id]
+	body_says.append_array(ALARMS.status_ids.values())
+	for id: StringName in body_says:
+		assert_has(HURT.heart_waits_for, id)
+	for id: StringName in HURT.heart_waits_for:
+		_start(24.0)
+		beats.clear()
+		meters.thirst = 0.0
+		while beats.size() < 2 and now_s < 600.0:
+			_live(STEP_S, true)
+		var last_s: float = beats.back()[0]
+		_live(HURT.brink_breath_s - 0.3, true)
+		AudioManager.play_sfx(id)
+		_live(HURT.brink_breath_s + 0.4, true)
+		assert_eq(beats.size(), 3, "%s: %s" % [id, beats])
+		assert_almost_eq(float(beats.back()[0]) - last_s, HURT.brink_breath_s * 2.0, STEP_S * 1.5, "%s: one left out, and the next on time" % id)
+
+
 # --- with a friend to watch ----------------------------------------------------------------------
 
 func test_whoever_watches_a_friend_hears_the_heart_of_the_friend() -> void:
@@ -389,6 +510,32 @@ func test_solo_a_jump_out_of_it_is_heard_once_and_not_twice() -> void:
 	_climb(0.0667, 40.0)
 	assert_eq(meters.animo_tier, 0)
 	assert_eq(cued, [&"morale_up"] as Array[StringName], "one for the two of them")
+
+
+func test_solo_a_lift_that_another_sound_tells_counts_for_the_minute() -> void:
+	for told: bool in [false, true]:
+		_start()
+		meters.morale = 49.0
+		meters.hunger = 40.0
+		_climb(0.0, 1.0)
+		cued.clear()
+		# A meal lifts the two of them and is heard as a meal; a hit at the ball game is told by the bat.
+		hud.gains_told = func() -> bool: return told
+		meters.morale += 5.0
+		meters.hunger += 0.0 if told else 20.0
+		_climb(0.0, 1.0)
+		var heard: Array[StringName] = []
+		if not told:
+			heard.append(&"use_done")
+		assert_eq(cued, heard)
+		_climb(0.0667, 30.0)
+		assert_eq(meters.animo_tier, 0, "over the line half a minute later")
+		assert_eq(cued, heard, "the same good news")
+		_climb(-1.0, 8.0)
+		_climb(0.0, HURT.animo_up_gap_s)
+		cued.clear()
+		_climb(1.0, 8.0)
+		assert_eq(cued, [&"morale_up"] as Array[StringName], "and after a minute it is news")
 
 
 func test_solo_over_and_back_in_a_minute_is_one() -> void:

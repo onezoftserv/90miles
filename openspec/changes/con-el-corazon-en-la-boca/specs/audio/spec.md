@@ -5,7 +5,8 @@ For the body whose meters the HUD shows, `heart_id` SHALL be heard at breaths of
 - While something goes on taking Salud, so fast that at that pace nothing would be left within `heart_left_s`: every `heart_far_breaths` breaths at `heart_far_db` while Salud is over `brink_at`, and at every breath from there down, from the first to the second number of `heart_db` the less is left. What a blow takes SHALL NOT count for the pace.
 - While Salud is at `brink_at` or under and nothing takes the rest that fast: `heart_rest_beats` beats at `heart_rest_db`, the first at least `heart_rest_after_s` after it came down there, and then none until it was over `heart_rearm_above` and came down again.
 - None within `heart_after_s` of a cue of the drain itself, of the moment Salud comes down to `brink_at`, or of a sound in `heart_waits_for`. None from a body that is down, on its last stand or dead. How a body is when it is first shown SHALL NOT be news.
-- While the heart is heard, `hurt_drain` SHALL NOT be heard as a cue of its own.
+- A drain the heart tells of SHALL NOT have the cue `hurt_drain` as well, and the soft beats SHALL NOT keep that cue from a drain ("A loss that goes on is not an alarm clock").
+- On a small speaker, as `tools/audio/mix.json` measures one, each beat SHALL be at least as loud as a world cue must be there, and with nothing left as an alarm must.
 
 This and all the sounds below SHALL write nothing to the session, add no synced property or RPC, and draw none of the game's random numbers.
 
@@ -24,6 +25,11 @@ This and all the sounds below SHALL write nothing to the session, add no synced 
 - **WHEN** ten minutes pass with nothing else taking it
 - **THEN** three soft beats are heard in the first seconds and none after
 
+#### Scenario: Solo, pinched on an empty stomach
+- **GIVEN** one offline player at 60 Salud with nothing to eat
+- **WHEN** a crab takes 30 of it in three pinches
+- **THEN** no beat is heard, for what hunger takes leaves them two minutes
+
 #### Scenario: Solo, an empty stomach
 - **GIVEN** one offline player at 24 Salud with nothing to eat
 - **WHEN** a minute of hunger takes 12 of it
@@ -39,7 +45,12 @@ This and all the sounds below SHALL write nothing to the session, add no synced 
 - **THEN** the dead player hears that heart
 
 ### Requirement: The three newest places answer
-Each choice of `la_que_no_salio` SHALL be heard as `take_apart`, each of `la_maleta` as `chest_open`, and the flares and the camping kit of `la_capsula` as `find_box`, as "A set piece answers" says. The letters of `la_capsula` SHALL name no sound, for the Ánimo they give is heard already.
+Each choice of `la_que_no_salio` SHALL be heard as `take_apart`, each of `la_maleta` as `chest_open`, and the flares and the camping kit of `la_capsula` as `find_box`, as "A set piece answers" says. The letters of `la_capsula` SHALL name no sound, for the Ánimo they give is heard already. The storyteller's card that tells what came of a choice SHALL NOT be heard beside the sound of the choice, here or at any other place, nor beside the Ánimo it gives (`card_spoken_for`).
+
+#### Scenario: Solo, the raft that never sailed
+- **GIVEN** one offline player at the raft
+- **WHEN** they take the sail
+- **THEN** `take_apart` is heard once, from the raft, and `card_in` is not
 
 #### Scenario: Solo, the suitcase
 - **GIVEN** one offline player at the suitcase
@@ -49,7 +60,7 @@ Each choice of `la_que_no_salio` SHALL be heard as `take_apart`, each of `la_mal
 #### Scenario: Solo, the letters
 - **GIVEN** one offline player at the capsule, low in Ánimo
 - **WHEN** they read the letters
-- **THEN** `morale_up` is heard, once, and no sound of the capsule
+- **THEN** `morale_up` is heard, once, and no sound of the capsule or of the card
 
 #### Scenario: A guest chooses
 - **GIVEN** a host and a guest beside the suitcase
@@ -57,7 +68,7 @@ Each choice of `la_que_no_salio` SHALL be heard as `take_apart`, each of `la_mal
 - **THEN** both hear it open, once
 
 ### Requirement: A boat tied, mended or lost is told apart from a net cut
-As a route's carrier is freed, each peer SHALL hear from it, once: `carrier_tied_id` when it is one tied down against the hurricane (`storm_tie`), `repair_step_id` when its care is a repair, and `carrier_freed_id` otherwise. When the hurricane takes a carrier that was not tied, each peer SHALL hear `washed_off_id` from where it was, `carrier_lost_after_s` later. One that leaves with its riders or by itself SHALL NOT be heard as lost. What a peer is told of a carrier in its first `care_settle_s` there SHALL be silent.
+As a route's carrier is freed, each peer SHALL hear from it, once: `carrier_tied_id` when it is one tied down against the hurricane (`storm_tie`), `repair_step_id` when its care is a repair, and `carrier_freed_id` otherwise. When the hurricane takes a carrier that was not tied, each peer SHALL hear `washed_off_id` from where it was, `carrier_lost_after_s` later: longer than the bank keeps one sound from coming twice, for the camp goes with it, and shorter than the card that tells of the boat waits (`card_wait_s`). One that leaves with its riders or by itself SHALL NOT be heard as lost. What a peer is told of a carrier in its first `care_settle_s` there SHALL be silent.
 
 #### Scenario: Solo, the knot holds
 - **GIVEN** one offline player on the storm key
@@ -67,7 +78,12 @@ As a route's carrier is freed, each peer SHALL hear from it, once: `carrier_tied
 #### Scenario: Solo, the boat is lost
 - **GIVEN** one offline player who left the boat loose
 - **WHEN** the hurricane comes in
-- **THEN** `washed_off` is heard from the shore it was on
+- **THEN** `washed_off` is heard from the shore it was on, and `card_in` is not
+
+#### Scenario: Solo, the boat and the camp
+- **GIVEN** one offline player with a rain catcher and the boat left loose
+- **WHEN** the hurricane takes both at once
+- **THEN** `washed_off` is heard twice, once from each
 
 #### Scenario: Solo, the turtle and the skiff
 - **GIVEN** one offline player who cuts the turtle's net, and later bails out the skiff
@@ -98,7 +114,7 @@ While the ears of a peer's player are on an island under a roof or inside a hous
 ## MODIFIED Requirements
 
 ### Requirement: Ánimo is heard
-For the body whose meters the HUD shows, Ánimo falling at once by the hit margin, or falling into a lower Ánimo tier, SHALL play `morale_down` once; Ánimo jumping up SHALL play `morale_up`, unless another meter jumped in the same frame, which plays `use_done` alone, or another sound tells that gain ("What another sound tells is not told again"), and then neither plays. Ánimo that climbs into a better tier with no jump SHALL play `morale_up` once, if the last jump or climb heard was at least `animo_up_gap_s` ago in the listener's own time and the body is neither down, on its last stand nor dead. The first tier seen of a body SHALL only set where it starts.
+For the body whose meters the HUD shows, Ánimo falling at once by the hit margin, or falling into a lower Ánimo tier, SHALL play `morale_down` once; Ánimo jumping up SHALL play `morale_up`, unless another meter jumped in the same frame, which plays `use_done` alone, or another sound tells that gain ("What another sound tells is not told again"), and then neither plays. Ánimo that climbs into a better tier with no jump SHALL play `morale_up` once, if the last jump, whatever told it, and the last climb heard were at least `animo_up_gap_s` ago in the listener's own time and the body is neither down, on its last stand nor dead. The first tier seen of a body SHALL only set where it starts.
 
 #### Scenario: Solo, a slow fall into the low tier
 - **GIVEN** one offline player at 50.5 Ánimo
@@ -119,13 +135,28 @@ For the body whose meters the HUD shows, Ánimo falling at once by the hit margi
 - **WHEN** it falls back and climbs again within the minute
 - **THEN** `morale_up` is not heard a second time
 
+#### Scenario: Solo, a meal and then the fire
+- **GIVEN** one offline player low in Ánimo whom a meal lifts, heard as `use_done`
+- **WHEN** half a minute by the fire takes them into a better tier
+- **THEN** `morale_up` is not heard for it
+
 ### Requirement: A loss that goes on is not an alarm clock
-While health keeps draining, `hurt_drain` SHALL be heard as it starts and then no oftener than every `drain_sound_gap_s`, in the listener's own time, and not at all while the same sound beats as the heart ("A heart beats as life runs out"). The glow on the bar follows the drain as before.
+While health keeps draining, `hurt_drain` SHALL be heard as it starts and then no oftener than every `drain_sound_gap_s`, in the listener's own time. The heart ("A heart beats as life runs out") is the same sound, so a cue that would fall within `heart_after_s` of a beat SHALL wait for that long; and a drain that starts within `drain_sound_gap_s` of a beat for a life that was running out SHALL have its cue only once its pace is known (three seconds), and only if the heart is not telling of it. A cue that waits SHALL be left out if the drain ends or the player falls first. The glow on the bar follows the drain as before.
 
 #### Scenario: Solo, an open wound
 - **GIVEN** one offline player who loses a little health every second
 - **WHEN** 20 seconds pass
 - **THEN** `hurt_drain` is heard at most twice
+
+#### Scenario: Solo, out into the storm after a blow
+- **GIVEN** one offline player at 20 Salud whose three soft beats are over
+- **WHEN** they step out into the hurricane two seconds later
+- **THEN** `hurt_drain` is heard as it starts to take them
+
+#### Scenario: Solo, in and out at the end
+- **GIVEN** one offline player whose heart beats in the hurricane
+- **WHEN** they step into a house for a moment and out again
+- **THEN** the heart beats again, and `hurt_drain` is not heard besides
 
 ### Requirement: Day birds and rain
 Each peer SHALL play a day birds bed while its player is on an island and the weather is not a squall: at the bank's day level by day, at its edge level at dawn and dusk, and not at night. It SHALL play a rain bed at the bank's rain level in every squall, on an island and at sea; on an island a roof keeps part of it out ("Under a roof the rain is further away").

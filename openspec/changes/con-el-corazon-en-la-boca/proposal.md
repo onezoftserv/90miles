@@ -4,7 +4,7 @@ The picture says some things that the ear does not, and the ear says one thing t
 
 ## What Changes
 
-- **A heart beats as life runs out**, in step with the breath of the red edge, softly at first, then at every breath and louder. Only when at that pace nothing would be left in 25 seconds. A player who is hurt and safe hears three soft beats and then nothing.
+- **A heart beats as life runs out**, in step with the breath of the red edge, at every other one at first, then at every breath and louder. Only when at that pace nothing would be left in 25 seconds. A player who is hurt and safe hears three soft beats and then nothing.
 - **The three newest places answer**: boards come apart at the raft that never sailed, the suitcase opens, and something is found in the time capsule.
 - **A knot that holds** is a rope pulled tight, a boat bailed out or a car on its wheels is a job done, and only the turtle's net is cut. **A boat that the hurricane took** is heard to go.
 - **Under a roof the rain and the wind are further away.**
@@ -16,4 +16,4 @@ No new sound: all of it is in the bank.
 ## Impact
 
 - Specs: `audio`; six older requirements there are brought up to date.
-- Code: `MetersHud` and a new `HeartBeat` beside it, `CreatureSounds`, `RunSounds`, their tunings and two numbers of the sound bank. Data: `hand_sounds.tres` and three set pieces. Nothing in the simulation, the saves or the network changes.
+- Code: `MetersHud` and a new `HeartBeat` beside it, `CreatureSounds`, `RunSounds`, their tunings and two numbers of the sound bank. Data: `hand_sounds.tres`, `menu_sounds.tres` and three set pieces. Nothing in the simulation, the saves or the network changes.

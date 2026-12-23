@@ -75,6 +75,8 @@ var _since_drain_s: float = INF
 # morale_up was, or another sound in its place.
 var _drain_heard_s: float = INF
 var _animo_up_s: float = INF
+# con-el-corazon-en-la-boca: seconds until a drain that has begun is heard, below 0 with none to tell.
+var _drain_due_s: float = -1.0
 var _heart: HeartBeat = HeartBeat.new(_tuning)
 
 @onready var _panel: PanelContainer = $Panel
@@ -241,6 +243,7 @@ func step(delta: float) -> void:
 	if (jumped or cheered) and not gains_told.call():
 		_cue(&"use_done" if jumped else &"morale_up")
 	_step_animo_cue(shown_meters, cheered, EarClock.s(delta))
+	_step_drain_cue(shown_meters, EarClock.s(delta))
 	_fill_status_rows()
 	_veil.step(delta)
 	_clear_bubbles()
@@ -445,8 +448,23 @@ func _on_drain() -> void:
 	if not _draining:
 		_draining = true
 		if _drain_heard_s >= _tuning.drain_sound_gap_s:
-			_drain_heard_s = 0.0
-			_cue(&"hurt_drain")
+			# Not on top of a beat; and a heart that beat for a life running out may take this up, which it knows once it
+			# has seen the pace.
+			_drain_due_s = MeterTrend.WINDOW_S if _heart.dying_ago_s < _tuning.drain_sound_gap_s else maxf(_tuning.heart_after_s - _heart.beat_ago_s, 0.0)
+
+
+# con-el-corazon-en-la-boca: a drain that began is told once, by its cue or by the heart, which is the same sound. One that
+# is over before its turn, or whose player has fallen by then, is no news.
+func _step_drain_cue(meters: SurvivalMeters, delta: float) -> void:
+	if not _draining or (_drain_due_s > 0.0 and not _on_their_feet(meters)):
+		_drain_due_s = -1.0
+	if _drain_due_s < 0.0:
+		return
+	_drain_due_s = maxf(_drain_due_s - delta, 0.0)
+	if _drain_due_s <= 0.0 and not _heart.ends_soon:
+		_drain_due_s = -1.0
+		_drain_heard_s = 0.0
+		_cue(&"hurt_drain")
 
 
 # The flash's strength now, 0 to 1, before the alpha.
@@ -489,8 +507,9 @@ func _step_heart(meters: SurvivalMeters, delta: float) -> void:
 	var db: float = _heart.step(meters.health, _on_their_feet(meters), _draining, _brink_age_s, delta)
 	if db == HeartBeat.SILENT:
 		return
-	# It is the drain that is heard: its own cue does not come on top.
-	_drain_heard_s = 0.0
+	if _heart.ends_soon:
+		# It is the drain that is heard.
+		_drain_due_s = -1.0
 	AudioManager.play_sfx_at(_tuning.heart_id, db)
 	hurt_cued.emit(_tuning.heart_id)
 	heart_beat.emit(db)
@@ -524,6 +543,7 @@ func _forget() -> void:
 	_draining = false
 	_since_drain_s = INF
 	_drain_heard_s = INF
+	_drain_due_s = -1.0
 	_disheartened = false
 	_animo_tier = -1
 	_animo_up_s = INF

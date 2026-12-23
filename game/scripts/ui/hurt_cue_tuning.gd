@@ -53,16 +53,17 @@ extends Resource
 ## empties a player in seconds, a wound or hunger takes minutes, and a heart heard for minutes is an alarm clock.
 @export var heart_id: StringName = &"hurt_drain"
 @export var heart_left_s: float = 25.0
-## Over `brink_at`, one beat every so many breaths, this much under the bank's level.
+## Over `brink_at`, one beat every so many breaths, this much under the bank's level. A laptop's speaker keeps little of a
+## heart: 4 dB under is as soft as it can be and still be heard there (tools/audio/test_mix.py).
 @export var heart_far_breaths: int = 2
-@export_range(-24.0, 0.0, 0.5) var heart_far_db: float = -11.0
+@export_range(-24.0, 0.0, 0.5) var heart_far_db: float = -4.0
 ## From `brink_at` down, one every breath: how loud there, and with nothing left.
-@export var heart_db: Vector2 = Vector2(-8.0, -4.0)
+@export var heart_db: Vector2 = Vector2(-3.0, 0.0)
 ## Hurt and with nothing that takes the rest in seconds, so many beats, so long after Salud came down to `brink_at`
 ## (what warns of it speaks first), and then silence; and again only after Salud was over `heart_rearm_above`.
 @export var heart_rest_beats: int = 3
 @export var heart_rest_after_s: float = 3.0
-@export_range(-24.0, 0.0, 0.5) var heart_rest_db: float = -11.0
+@export_range(-24.0, 0.0, 0.5) var heart_rest_db: float = -4.0
 @export var heart_rearm_above: float = 30.0
 ## A beat within so long of one of these is left out: the body has just said something else.
 @export var heart_after_s: float = 1.3

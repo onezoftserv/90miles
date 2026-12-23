@@ -11,6 +11,12 @@ extends RefCounted
 ## No beat in this step.
 const SILENT: float = -INF
 
+## Whether, as last looked at, nothing would be left in `heart_left_s`: the heart tells of the drain, or is about to.
+var ends_soon: bool = false
+## Seconds since it last beat, and since it last beat for a life that was running out.
+var beat_ago_s: float = INF
+var dying_ago_s: float = INF
+
 var _tuning: HurtCueTuning = null
 var _low: ThresholdCue = null
 # What the drains have taken, as a value that only falls, and so how fast it goes; what a blow takes is no pace.
@@ -36,6 +42,9 @@ func reset() -> void:
 	_breath = 0
 	_rest_left = 0
 	_quiet_s = INF
+	ends_soon = false
+	beat_ago_s = INF
+	dying_ago_s = INF
 
 
 ## Something that goes on taking Salud took `amount` more.
@@ -54,6 +63,8 @@ func hush() -> void:
 func step(health: float, up: bool, draining: bool, edge_s: float, delta: float) -> float:
 	_quiet_s += delta
 	_low_s += delta
+	beat_ago_s += delta
+	dying_ago_s += delta
 	_pace.observe(-_taken, delta)
 	var breath: int = floori(edge_s / _tuning.brink_breath_s)
 	var begins: bool = breath > _breath
@@ -63,11 +74,21 @@ func step(health: float, up: bool, draining: bool, edge_s: float, delta: float) 
 		_low_s = 0.0
 		# The alarm for it speaks now (AlarmSounds).
 		hush()
-	var ends_soon: bool = draining and runs_out(health)
+	ends_soon = up and draining and runs_out(health)
 	if not up or ends_soon or health > _tuning.brink_at:
 		_rest_left = 0
 	if not up or not begins or _quiet_s < _tuning.heart_after_s:
 		return SILENT
+	var db: float = _at_breath(breath, health)
+	if db != SILENT:
+		beat_ago_s = 0.0
+		if ends_soon:
+			dying_ago_s = 0.0
+	return db
+
+
+# How loud it beats at `breath`, if it does.
+func _at_breath(breath: int, health: float) -> float:
 	if ends_soon and health <= _tuning.brink_at:
 		return lerpf(_tuning.heart_db.y, _tuning.heart_db.x, clampf(health / _tuning.brink_at, 0.0, 1.0))
 	if ends_soon:
