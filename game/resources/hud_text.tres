@@ -514,6 +514,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"way_out_raft": PackedStringArray("La balsa: %s.", "The raft: %s."),
 &"way_out_more": PackedStringArray("Dicen que hay otra manera de salir. Mira bien, lee los letreros y pregunta.", "They say there's another way off. Look around, read the signs and ask."),
 &"errand_title": PackedStringArray("Lo que te pidieron", "What they asked of you"),
+&"goal_title": PackedStringArray("Pa' ganarte esta vez", "To win this time"),
 &"fish_missed": PackedStringArray("Se te fue el pescao. Dale otra vez.", "It got away. Go again."),
 &"fish_no_bite": PackedStringArray("No picó na'. Dale otra vez.", "No bite. Go again."),
 &"fish_net_empty": PackedStringArray("La atarraya salió vacía. Dale otra vez.", "The net came up empty. Go again."),
@@ -578,6 +579,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"raft_does_stove": PackedStringArray("Se cocina en el mar", "Cooks at sea"),
 &"raft_does_tie": PackedStringArray("El ciclón no se la lleva", "The hurricane can't take it"),
 &"raft_job_lost": PackedStringArray("El arreglo a medias se pierde.", "The half-done work is lost."),
+&"raft_takes": PackedStringArray("Va en la balsa: %s.", "Goes on the raft: %s."),
 &"raft_work_done": PackedStringArray("Listo: %s", "Done: %s"),
 &"raft_fitting_sep": PackedStringArray(" · ", " · "),
 &"raft_fitting_more": PackedStringArray("+%d", "+%d"),
@@ -721,6 +723,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"watching_dropped": PackedStringArray("Mirando a: %s (desconectado)", "Watching: %s (disconnected)"),
 &"friend_silent": PackedStringArray("Se fue la señal de %s.", "%s's signal is gone."),
 &"friend_back": PackedStringArray("Volvió la señal de %s.", "%s's signal is back."),
+&"friend_away": PackedStringArray("%s está al teléfono: ni se mueve ni cuelga.", "%s is on the phone: not moving, not hanging up."),
+&"friend_home": PackedStringArray("%s colgó y ya está de vuelta.", "%s hung up and is back."),
 &"host_silent": PackedStringArray("Se fue la señal del anfitrión. Aguanta ahí.", "The host's signal is gone. Hang in there."),
 &"host_back": PackedStringArray("Volvió la señal.", "The signal is back."),
 &"wear_off": PackedStringArray("Quitarse", "Take off"),
@@ -763,6 +767,9 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"humareda_lit_w": PackedStringArray("¡Humo pa'l oeste! Alguien prendió una candela en la punta y eso trae a la guardia.", "Smoke to the west! Someone lit a fire out on the point, and that will bring the guard."),
 &"humareda_busy": PackedStringArray("La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar.", "The guard is coming to search the fire. While they look over there, nobody's watching the sea."),
 &"humareda_watching": PackedStringArray("La guardia volvió a la lancha: ya miran el mar otra vez.", "The guard is back on the patrol boat, watching the sea again."),
+&"lure_noise": PackedStringArray("La guardia viene a ver qué fue esa bulla. Mientras buscan allá, nadie mira el mar.", "The guard is coming to see what that racket was. While they look over there, nobody's watching the sea."),
+&"lure_near": PackedStringArray("La guardia viene a registrar, y desde ahí se ve la balsa. Más lejos, no la mirarían.", "The guard is coming to search, and the raft is in plain sight from there. Farther off, they wouldn't look."),
+&"lure_spotted": PackedStringArray("Ya vieron gente: la lancha vuelve a mirar el mar.", "They've spotted somebody: the patrol boat is watching the sea again."),
 &"humareda_unseen": PackedStringArray("La candela de la punta se apagó antes de que la vieran.", "The fire on the point went out before anyone saw it."),
 &"chalupa_sola_n": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l norte. Con los remos puestos.", "The guard left their dinghy alone on the shore to the north. Oars and all."),
 &"chalupa_sola_s": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l sur. Con los remos puestos.", "The guard left their dinghy alone on the shore to the south. Oars and all."),
@@ -902,7 +909,11 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 &"storm_roof": PackedStringArray("Busca techo al %s", "Find a roof: %s"),
 &"storm_pit": PackedStringArray("Cava un hueco en la duna", "Dig a pit in the dune"),
 &"storm_hold": PackedStringArray("Aguanta aquí a que pase", "Stay put till it passes"),
-&"storm_wait": PackedStringArray("Espera que pase el ciclón", "Wait out the hurricane")
+&"storm_wait": PackedStringArray("Espera que pase el ciclón", "Wait out the hurricane"),
+&"fallen_wait": PackedStringArray("En el suelo: pide agua · %d s", "You're down: ask for water · %d s"),
+&"fallen_drink": PackedStringArray("En el suelo: tómate algo · %d s", "You're down: drink something · %d s"),
+&"fallen_dry": PackedStringArray("En el suelo y sin na' que tomar · %d s", "Down, with nothing to drink · %d s"),
+&"fallen_sea": PackedStringArray("Sin fuerzas: aguanta hasta tierra · %d s", "Out of strength: hold on till land · %d s")
 })
 flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_radio": PackedStringArray("El radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),

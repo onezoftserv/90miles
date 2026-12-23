@@ -26,7 +26,7 @@ static func choose(body: PlayerBody, slot: int, session: CoopSession = null) -> 
 	if item == null:
 		plan.reason = ItemUser.Reason.EMPTY
 		return plan
-	if body.meters.last_stand:
+	if may_stand_self(body, session):
 		plan.use_index = first_reviving_use(item, false)
 	else:
 		var revive_others: int = first_reviving_use(item, true)
@@ -62,14 +62,15 @@ static func first_open_use(body: PlayerBody, slot: int, item: ItemData) -> int:
 
 ## Why `player` may not use their slot `slot`'s use `use_index` on `target` (null: themself)
 ## now, or OK (`CoopSession.use_for`'s checks of the acting player, design D5): DOWN when dead,
-## downed, or in a last stand and not standing themself up with a reviving use; AT_SEA when
+## downed with a teammate standing, or on the ground alone (`alone_down`: `may_stand_self`'s answer) and
+## not standing themself up with a reviving use; AT_SEA when
 ## `departed` on a route (design D11); OUT_OF_REACH for a target beyond reach and its slack.
 ## "Down" is the meters' state, never `body.downed`, which a solo last stand also sets.
-static func actor_reason(player: PlayerBody, departed: bool, slot: int, use: int, on: PlayerBody = null) -> ItemUser.Reason:
+static func actor_reason(player: PlayerBody, departed: bool, slot: int, use: int, on: PlayerBody = null, alone_down: bool = false) -> ItemUser.Reason:
 	var on_self: bool = on == null or on == player
-	if player.meters.dead or player.meters.downed:
+	if player.meters.dead or (player.meters.downed and not alone_down):
 		return ItemUser.Reason.DOWN
-	if player.meters.last_stand and not (on_self and ItemUser.revives(player, slot, use)):
+	if (player.meters.last_stand or player.meters.downed) and not (on_self and ItemUser.revives(player, slot, use)):
 		return ItemUser.Reason.DOWN
 	if departed:
 		return ItemUser.Reason.AT_SEA
@@ -79,6 +80,40 @@ static func actor_reason(player: PlayerBody, departed: bool, slot: int, use: int
 	if not on_self and player.global_position.distance_to(on.global_position) > PlayerBody.HOLD_REACH_PX:
 		return ItemUser.Reason.OUT_OF_REACH
 	return ItemUser.Reason.OK
+
+
+## en-el-suelo: whether `body` lies on the ground with nobody to help, so a reviving cup of their own
+## stands them up: in a last stand, or downed while no other player of `session` could come (every one of
+## them dead, on the ground too, captive, disconnected or off the island).
+static func may_stand_self(body: PlayerBody, session: CoopSession) -> bool:
+	if body == null or body.meters.dead:
+		return false
+	if body.meters.last_stand or not body.meters.downed:
+		return body.meters.last_stand
+	if session == null or not is_instance_valid(session):
+		return false
+	for peer_id: int in session.peer_ids():
+		var other := session.body(peer_id)
+		if other == null or other == body or other.meters.dead or other.meters.downed or other.meters.last_stand:
+			continue
+		if not other.captive and not session.is_dropped(peer_id) and not session.off_island(peer_id):
+			return false
+	return true
+
+
+## en-el-suelo: the first of `body`'s slots whose reviving use would go through on themself now, or -1.
+static func cup_slot(body: PlayerBody) -> int:
+	for slot: int in body.inventory.slots.size():
+		if stands_up(body, slot):
+			return slot
+	return -1
+
+
+## en-el-suelo: whether what `body` has in `slot` would stand them up now.
+static func stands_up(body: PlayerBody, slot: int) -> bool:
+	var item := ItemUser.item_at(body, slot)
+	var use: int = first_reviving_use(item, false) if item != null else -1
+	return use >= 0 and ItemUser.check(body, slot, use) == ItemUser.Reason.OK
 
 
 ## The index of `item`'s first use that revives (and, with `others_only`, can target others),

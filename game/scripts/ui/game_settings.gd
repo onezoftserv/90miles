@@ -33,6 +33,8 @@ var player_name: String = DEFAULT_NAME:
 	set(value):
 		player_name = clean_name(value)
 var fullscreen: bool = false
+## como-un-extrano: the file already said window or whole screen, so the first launch chooses nothing.
+var fullscreen_stored: bool = false
 var ui_scale: int = 0:
 	set(value):
 		ui_scale = clampi(value, 0, MAX_SCALE)
@@ -147,6 +149,7 @@ static func _load(file_path: String) -> GameSettings:
 	var fullscreen_value: Variant = config.get_value("display", "fullscreen", false)
 	if fullscreen_value is bool:
 		settings.fullscreen = fullscreen_value
+		settings.fullscreen_stored = config.has_section_key("display", "fullscreen")
 	var scale_value: Variant = config.get_value("display", "ui_scale", 0)
 	if scale_value is int and scale_value >= 0 and scale_value <= MAX_SCALE:
 		settings.ui_scale = scale_value

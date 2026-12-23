@@ -74,8 +74,8 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
-	var crossing: Crossing = Crossing.ridden_by(session, local_peer)
-	if crossing == null or crossing.plan == null or crossing.rider_state(local_peer) == Crossing.Rider.DEAD:
+	var crossing: Crossing = Crossing.ridden_by(session, _ear_peer())
+	if crossing == null or crossing.plan == null or crossing.rider_state(_ear_peer()) == Crossing.Rider.DEAD:
 		_key = 0
 		out.hush()
 		return
@@ -296,14 +296,14 @@ func _step_deck(crossing: Crossing, fresh: bool) -> void:
 func _place_rider(id: StringName, crossing: Crossing, peer: int) -> void:
 	var body: PlayerBody = crossing.body_of(peer)
 	if is_instance_valid(body):
-		out.place(id, body.global_position, 0.0 if peer == local_peer else tuning.mate_db)
+		out.place(id, body.global_position, 0.0 if peer == _ear_peer() else tuning.mate_db)
 
 
 # --- the last crossing's lights -------------------------------------------------------------------
 
 func _step_shore(crossing: Crossing) -> void:
 	var lights: FalseShore = crossing.fe
-	var body: PlayerBody = crossing.body_of(local_peer)
+	var body: PlayerBody = crossing.body_of(_ear_peer())
 	if not lights.true_shown(crossing):
 		out.ask(tuning.shore_id, 0.0)
 		out.ask(tuning.false_shore_id, 0.0)
@@ -312,3 +312,8 @@ func _step_shore(crossing: Crossing) -> void:
 	out.ask(tuning.shore_id, _grown(tuning.shore_from, inverse_lerp(from_s, crossing.plan.length_s, crossing.elapsed_s)))
 	var fooled: bool = lights.false_shown(crossing) and is_instance_valid(body) and lights.believes(body.meters)
 	out.ask(tuning.false_shore_id, 1.0 if fooled else 0.0, lights.side(crossing) * tuning.lane_pan)
+
+
+# The peer this one hears with: its own, or the teammate it watches.
+func _ear_peer() -> int:
+	return EarSpot.peer(session, local_peer)

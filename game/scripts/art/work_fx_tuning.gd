@@ -75,10 +75,11 @@ func pan(gap_px: Vector2, tile_px: float) -> float:
 
 ## How many ticks land when a spell of work goes from `before_s` to `after_s` seconds.
 func ticks_between(before_s: float, after_s: float) -> int:
-	return _ticks_by(after_s) - _ticks_by(before_s)
+	return ticks_by(after_s) - ticks_by(before_s)
 
 
-func _ticks_by(worked_s: float) -> int:
+## The ticks that have landed by `worked_s` seconds of a spell of work.
+func ticks_by(worked_s: float) -> int:
 	if worked_s < first_tick_s:
 		return 0
 	return 1 + floori((worked_s - first_tick_s) / maxf(tick_every_s, 0.01))

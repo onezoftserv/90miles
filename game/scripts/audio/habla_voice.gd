@@ -30,6 +30,11 @@ static func of(speaker: Node) -> HablaVoice:
 		var own: HablaVoice = of(speaker.get_parent())
 		own.pitch *= HabladeraTuning.standard().mate_pitch(speaker.get_index())
 		return own
+	if speaker is CangrejoLook:
+		# los-pasos-ajenos: the same person out of a much smaller throat.
+		var small: HablaVoice = of_player((speaker as CangrejoLook).look_slot)
+		small.pitch *= HabladeraTuning.standard().crab_pitch
+		return small
 	if speaker is CompanionBody:
 		return of_npc((speaker as CompanionBody).data)
 	if speaker is NpcBody:

@@ -11,7 +11,8 @@ extends Node
 ## - la-guardia-y-los-bichos: a loop while its state is one its `state_loop_ids` names (the raid crabs marching, a
 ##   crocodile's grip), from the nearest that has it.
 ## - el-ambiente: two knocks as every BuildPuff appears (a build finished).
-## - A swing as every SwingArc appears, and a puff as every DeathPuff appears; a creature that
+## - A swing as every SwingArc appears, and a puff as every DeathPuff of an animal appears (los-rincones: a thing that came apart clatters, or goes
+##   with the water in the hurricane); a creature that
 ##   vanished beside a puff is the one that died there and its death sound plays too.
 ## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged.
 ## - A sighting's call as its carrier shows off the beach, and the turtle's care (the net cut, each
@@ -193,6 +194,10 @@ func _on_drawn(held: WeakRef) -> void:
 	if node is BuildPuff:
 		_place(tuning.build_done_id, at)
 		return
+	if (node as DeathPuff).of_thing:
+		var weather: WeatherData = session.sky.weather.current if session.sky != null and session.sky.weather != null else null
+		_place(tuning.washed_off_id if weather != null and tuning.storm_ids.has(weather.id) else tuning.take_apart_id, at)
+		return
 	_place(tuning.death_puff_id, at)
 	for i: int in _vanished.size():
 		if _vanished[i]["at"].distance_to(at) <= tuning.death_match_px:
@@ -258,8 +263,7 @@ func _step_stoves() -> void:
 
 ## Where this peer listens from: its player, else nowhere (null).
 func ear() -> Variant:
-	var body: PlayerBody = session.body(local_peer)
-	return body.global_position if is_instance_valid(body) else null
+	return EarSpot.at(session, local_peer)
 
 
 func _place(id: StringName, at: Vector2) -> void:

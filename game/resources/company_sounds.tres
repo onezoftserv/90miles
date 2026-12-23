@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CompanySoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/company_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+boot_id = &"boot_step"
+crab_id = &"crab_feet"
+boot_tiles = 13.0
+friend_tiles = 8.0
+far_db = -18.0
+pan_max = 0.8
+friend_db = -7.0
+stride_tiles = 0.9
+crab_stride_tiles = 0.7
+most_walkers = 4
+jump_tiles = 1.5
+snore_id = &"snore"
+snore_after_s = 4.0
+snore_gap_s = Vector2(5, 8)
+own_snore_db = -5.0
+snore_pitch = 0.88
+snore_pitch_step = 0.09

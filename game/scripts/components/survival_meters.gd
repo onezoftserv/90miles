@@ -73,6 +73,9 @@ var at_sea_source: Callable = Callable()
 ## Unused free revives this run (the Medalla de la Caridad's holder gets 1). The keepsake system
 ## sets it; each one stands the player at revive_health once instead of going down or dying.
 @export var free_revives: int = 0
+## la-medalla-avisa: a free revive stood this player up this run. The host sets it; the player's own peer
+## hears it with the save (`hear_free_revive`), for the notice and the keepsake's card.
+var free_revive_spent: bool = false
 
 ## Seconds left before dying while downed or in a last stand.
 var downed_time_left_s: float = 0.0
@@ -1036,12 +1039,19 @@ func _update_states() -> void:
 		_on_health_empty()
 
 
+## la-medalla-avisa: a free revive was spent on this player: here on the host, and on their own peer when the
+## host tells it.
+func hear_free_revive() -> void:
+	free_revive_spent = true
+	free_revive_used.emit()
+
+
 ## Health just reached 0: a free revive, else co-op downed, else a solo last stand or death.
 func _on_health_empty() -> void:
 	if free_revives > 0:
 		free_revives -= 1
 		health = tuning.revive_health
-		free_revive_used.emit()
+		hear_free_revive()
 		return
 	# la-promesa: with nobody left to help (a run of one, or the last one alive) the promise is kept
 	# at once; with a teammate alive the player goes down as always and it waits for the timer.

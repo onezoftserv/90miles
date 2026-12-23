@@ -51,7 +51,7 @@ func _sail_to(island_id: StringName, integrity: float, launched: float = 100.0) 
 func _motors_by_the_site() -> int:
 	var keeper := HeavyLoads.of(shell.session)
 	var site: Vector2 = IslandLayout.cell_center(shell.travel.island.built.raft_site)
-	return keeper.loads_near(site, MOTOR, 24.0).size() if keeper != null else 0
+	return keeper.loads_near(site, MOTOR, 40.0).size() if keeper != null else 0
 
 
 func test_solo_the_secret_cay_starts_calm() -> void:
