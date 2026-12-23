@@ -11,4 +11,3 @@ When a client loses the host during a run, the host-lost screen SHALL say that t
 #### Scenario: Leaving instead
 - **WHEN** the player presses "Volver" or Esc
 - **THEN** the title shows
-

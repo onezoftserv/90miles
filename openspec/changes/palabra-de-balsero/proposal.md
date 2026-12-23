@@ -10,7 +10,7 @@ About a hundred changes went in after the first check of the game's promises, an
 - **A nickname counts what it says.** Ropes pulled tight are counted (nobody could earn that one), getting oneself up is no first aid, and what a snare caught did not come out of the water.
 - **The red tide is this cay's.** Its smell is said once on each red reef, by what it poisons: fish, oysters, conch, lobster.
 - **A guest knows what a lost host means**: join at once if the line was theirs, wait if the host's game closed, and nothing to wait for if the host gave the run up, which the host is now told loses it.
-- **Leaving a party says what it costs you.** A guest on the ground or with the guard reads that they come back without their things if the wait ends so; the host reads how to go on with the run another day, where that can be done. (`irse-tambien-cuenta` landed first and gives the rest of those lines; the requirement is in that change.)
+- **Leaving a party says what it costs you.** A guest on the ground or with the guard reads that they come back without their things if the wait ends so; the host reads how to go on with the run another day, where that can be done. (`irse-tambien-cuenta` landed first and gives the rest of those lines; the requirement is in that change.) A host who does not answer is not said to have closed the game: the line may have dropped, and then there are seconds left to come back in; and whoever hopped to another network reads to look at that first.
 - **A job ashore can be done.** Sea water, rum and beer are no drinks to take to a friend, the coconut is thrown by whoever has one, and the fire that draws the guard is lit on the shore, where a boat sees it.
 - **A lost signal is heard whenever it is written**, and a fly, or a boat that takes people away, is written as what it is.
 - **La Vieja dives.** At sea, the turtle's end sounds like a dive, not like a raft breaking.
@@ -28,7 +28,7 @@ None.
 - `guardacostas-stealth`: what is said of a lure in a squall or in fog.
 - `escape-routes`: the family's boat and the guard's dinghy tow a finished raft (the rule since `a-remolque`; the two requirements still said it stays).
 - `endings-progression`: the loss line, what a nickname counts, and the note of another run getting ready.
-- `ui-shell`: how long a dropped player is waited for, and what leaving costs.
+- `ui-shell`: how long a dropped player is waited for.
 - `audio`: the end of a living carrier, and when a lost signal is heard.
 - `coop-networking`: what the notice of a silent host says.
 - `weather-daynight`: what is said of a red tide.
