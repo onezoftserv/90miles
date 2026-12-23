@@ -56,6 +56,7 @@ func test_a_bad_table_is_named() -> void:
 
 func test_every_music_of_a_run_has_a_turn_and_no_other_sound_does() -> void:
 	var shell_music: Array[StringName] = [&"music_title", &"landing_tune", &"lost_tune", out.bank.lost_music]
+	shell_music.append(&"sample_music")  # los-menus-contestan: the note a volume slider answers with, not a tune
 	for ending: int in DataEnums.Ending.size():
 		shell_music.append(out.bank.ending_theme(ending))
 	for entry: SoundData in out.bank.entries:
