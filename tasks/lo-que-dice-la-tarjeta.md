@@ -1,0 +1,2 @@
+### Whole-run review (2026-12-22)
+- [x] `lo-que-dice-la-tarjeta`: food, water and medicine do what they say (2026-12-22): the noni ends the manchineel's poison and "Envenenao" shows it, chances read as chances, a once-a-day gain is not promised twice, turned food's card tells what it is now, the pot and the companions ask for what opens a can, two more waters for their flasks, a suero that cools whoever gets it, and nine texts that were not true
