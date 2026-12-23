@@ -275,6 +275,26 @@ func test_solo_nothing_loose_lies_in_the_site_as_if_it_were_put_in() -> void:
 		assert_true(near, "a %s still lies close by" % id)
 
 
+# The salt and the old net are laid by dice after everything else, and lay in the site now and then: whoever came to
+# work at the raft was offered the salt instead.
+func test_solo_no_salt_is_laid_in_the_site_either() -> void:
+	var tuning: FoodTuning = Spoilage.tuning()
+	var laid: int = 0
+	for row: Array in [[&"sandbar", 1], [&"lighthouse_caridad", 4], [&"final_sandbar", 6]]:
+		for dice: int in 12:
+			var layout := IslandSource.resolve(row[0], row[1], dice)["layout"] as IslandLayoutData
+			var built := IslandLayout.build(layout)
+			var rng := RandomNumberGenerator.new()
+			rng.seed = BuriedCaches.layout_seed(layout, row[1]) ^ FoodSpots.SEED_SALT
+			var site: Array[Vector2i] = IslandLayout.with_round(RaftBed.under(built.terrain, built.raft_site))
+			var finds: Array = built.pickups.map(func(pickup: Dictionary) -> Vector2i: return pickup["cell"])
+			for cell: Vector2i in FoodSpots.salt_cells(built, tuning, rng):
+				laid += 1
+				assert_false(site.has(cell), "%s, seed %d: salt at %s in the raft's site" % [row[0], dice, cell])
+				assert_false(finds.has(cell), "%s, seed %d: salt at %s on another find" % [row[0], dice, cell])
+	assert_gt(laid, 36, "and it is laid all the same")
+
+
 func _lying(tubes: int, boards: int, ropes: int) -> Dictionary[StringName, int]:
 	return {&"inner_tube": tubes, &"driftwood": boards, &"rope": ropes}
 

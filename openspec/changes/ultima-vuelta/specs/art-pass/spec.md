@@ -15,17 +15,17 @@ While a window is open over the run on a peer's screen (the crafting list and it
 - **THEN** it keeps clear of the HUD's windows alone, as before
 
 ### Requirement: Nobody is lost behind the bench or a board
-The workbench and a plain board on the sand SHALL be drawn behind every person, creature and item that stands on their row or on the row behind it, so none of them is hidden, and in front of whoever is farther back. One with scenery taller than itself on its row or the row behind (a shack, a palm) SHALL keep its place, so it is not drawn under that scenery. Drawing only: nobody is stopped by either, before or after. The same with exactly 1 player, offline.
+The workbench and a plain board on the sand SHALL be drawn behind every person, creature and item that stands on their row or on the row behind it, so none of them is hidden, and in front of whoever is farther back. One with a palm or a standing piece of scenery on its row or the row behind SHALL keep its place, so it is not drawn under it. The rental shack goes back with its bench, a pixel farther, so whoever works there is drawn before both and the bench before the shack. Drawing only: nobody is stopped by either, before or after. The same with exactly 1 player, offline.
 
 #### Scenario: Solo behind the bench
 - **GIVEN** exactly one player offline on the sandbar
 - **WHEN** they stand on the row right behind the workbench
 - **THEN** they are drawn whole, in front of it
 
-#### Scenario: A bench before a shack
-- **GIVEN** a bench on the row in front of a rental shack
+#### Scenario: The rental shack's bench
+- **GIVEN** a bench on the rental shack's own ground, and exactly one player offline on the row behind it
 - **WHEN** the island is drawn
-- **THEN** the bench is drawn over the shack, as before
+- **THEN** the bench is drawn over the shack, and the player over both
 
 ### Requirement: Animals at rest look to both sides
 An animal whose facing has no side yet SHALL look to the left or to the right by the tile it stands on, the same on every peer. Once it turns to a side it looks where it goes. The same with exactly 1 player, offline.

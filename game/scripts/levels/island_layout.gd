@@ -386,8 +386,35 @@ func _clear_the_bed() -> void:
 	var taken: Dictionary[Vector2i, bool] = _laid_cells()
 	for pickup: Dictionary in pickups:
 		if bed.has(pickup["cell"]):
+			pickup["map_cell"] = pickup["cell"]
 			pickup["cell"] = _beside(pickup["cell"], keep_off, taken)
 			taken[pickup["cell"]] = true
+
+
+## ultima-vuelta: where the map drew each find: the dice that keep off those cells fall as they always did.
+func map_cells() -> Dictionary[Vector2i, bool]:
+	var cells: Dictionary[Vector2i, bool] = {}
+	for pickup: Dictionary in pickups:
+		cells[pickup.get("map_cell", pickup["cell"])] = true
+	return cells
+
+
+## ultima-vuelta: `cell`, or the nearest of `others` when it is in the raft's site, a tile from it or under a find
+## that was moved out of there: whoever works at the raft must not be offered something else to pick up.
+func off_the_site(cell: Vector2i, others: Array[Vector2i]) -> Vector2i:
+	if raft_site.x < 0:
+		return cell
+	var keep_off: Array[Vector2i] = with_round(RaftBed.under(terrain, raft_site))
+	for pickup: Dictionary in pickups:
+		if pickup.has("map_cell"):
+			keep_off.append(pickup["cell"])
+	if not keep_off.has(cell):
+		return cell
+	var best: Vector2i = cell
+	for other: Vector2i in others:
+		if not keep_off.has(other) and (best == cell or (other - cell).length_squared() < (best - cell).length_squared()):
+			best = other
+	return best
 
 
 # The first free land outside `keep_off` on the way out of it from `cell`: at the water's edge for what the sea left

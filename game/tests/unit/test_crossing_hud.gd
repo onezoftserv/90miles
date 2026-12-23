@@ -135,7 +135,8 @@ func test_the_strip_stays_between_the_meters_and_the_teammates() -> void:
 		assert_lte(rect.end.x, 501.0, "clear of the teammate list (x 502 and more)")
 
 
-func test_solo_run_hud_counts_the_crossing_strip() -> void:
+# A solo run in `shell`, its raft built and just launched.
+func _put_to_sea() -> GameShell:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
@@ -153,8 +154,22 @@ func test_solo_run_hud_counts_the_crossing_strip() -> void:
 	site.deposit(body)
 	site.work(1.0)
 	(shell.session.get_node("Raft") as Raft).interactable.interacted.emit(body)
+	(shell.crossings[0] as Crossing).plan = CrossingPlan.create(60.0, [])
+	return shell
+
+
+func _back_ashore() -> void:
+	get_tree().paused = false
+	WeatherManager.stop()
+	NetManager.leave()
+	if FileAccess.file_exists(UserTmp.path(SETTINGS_NAME)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(UserTmp.path(SETTINGS_NAME)))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(UserTmp.path(SETTINGS_NAME))))
+
+
+func test_solo_run_hud_counts_the_crossing_strip() -> void:
+	var shell: GameShell = _put_to_sea()
 	var crossing := shell.crossings[0] as Crossing
-	crossing.plan = CrossingPlan.create(60.0, [])
 	await wait_process_frames(3)
 	var run_hud := shell.hud as RunHud
 	assert_not_null(run_hud)
@@ -162,11 +177,24 @@ func test_solo_run_hud_counts_the_crossing_strip() -> void:
 		var strip_rect: Rect2 = (crossing.get_node("Hud/Strip") as Control).get_global_rect()
 		assert_true(run_hud.panel_rects().has(strip_rect), "the prompt keeps clear of the strip %s in %s" % [strip_rect, run_hud.panel_rects()])
 		assert_eq(strip_rect, CrossingHud.STRIP_RECT, "the strip keeps its rect in the kit's window")
-	WeatherManager.stop()
-	NetManager.leave()
-	if FileAccess.file_exists(UserTmp.path(SETTINGS_NAME)):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(UserTmp.path(SETTINGS_NAME)))
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(UserTmp.path(SETTINGS_NAME))))
+	_back_ashore()
+
+
+# ultima-vuelta: a solo pause stops the crossing's own HUD, which wrote its words only as it went on.
+func test_solo_a_language_changed_in_a_pause_reaches_the_sea_s_line() -> void:
+	var shell: GameShell = _put_to_sea()
+	var crossing := shell.crossings[0] as Crossing
+	crossing.plan = CrossingPlan.create(60.0, [CrossingRig.beat(5.0, K.SQUALL)])
+	await wait_process_frames(3)
+	var hud := crossing.get_node("Hud") as CrossingHud
+	var before: String = hud.shown_line
+	assert_ne(before, "", "a line is on the row")
+	get_tree().paused = true
+	shell.session.locale = "en"
+	(shell.hud as RunHud).say_again()
+	assert_ne(hud.shown_line, before, "it is said in the new language with the menu still open")
+	assert_eq(hud.shown_line, hud.current_line("en"))
+	_back_ashore()
 
 
 func test_the_integrity_text_is_never_cut() -> void:

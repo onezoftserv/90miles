@@ -1,7 +1,7 @@
 extends GutTest
 ## la-bitacora: the profile keeps the last 100 runs (number, islands, days, landed, what ended this
 ## peer's player; la-bitacora-larga: and when, the version, the oficio, the party, the level, how long and
-## the mile), newest first, and the Recuerdos page lists the last 4. la-bitacora-en-tu-idioma: what ended a
+## the mile), newest first, and the Recuerdos page lists the last 7. la-bitacora-en-tu-idioma: what ended a
 ## run is kept by its id and named when the page opens. Through the shell with exactly 1 player, offline. Every profile here is a scratch file, wiped.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
