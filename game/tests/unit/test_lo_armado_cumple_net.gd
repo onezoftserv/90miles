@@ -1,6 +1,7 @@
 extends GutTest
 ## lo-armado-cumple over ENet on localhost (NetHarness), a host and one client: a catch that rots on the
-## rack says so on the client too, and not that the sun is on it; a client's flare with nowhere to land is
+## rack says so on the client too, and not that the sun is on it; a client with rotten fish in hand reads that
+## the rack takes none, and the host hangs none; a client's flare with nowhere to land is
 ## refused by the host, stays in the client's bag, and the client's own HUD gives the reason; a client is
 ## stung by the host for the man o' war it kills bare-handed.
 
@@ -135,3 +136,29 @@ func test_a_client_who_kills_a_man_o_war_with_a_bare_hand_is_stung() -> void:
 	assert_eq(Pelea.new().swing(striker, near, 0.0), Pelea.Outcome.KILLED)
 	assert_true(striker.meters.has_status(DataEnums.Status.STUNG), "stung on the host")
 	assert_true(await wait_until(func() -> bool: return own.meters.has_status(DataEnums.Status.STUNG), TIMEOUT_S), "and on their own screen")
+
+
+func test_a_client_with_rotten_fish_in_hand_reads_that_the_rack_takes_none() -> void:
+	if not await _join():
+		return
+	var hanger := host.body(net.peer_id(client))
+	var own := net.own_body(client)
+	var rack := host.spawn_structure(GameState.content.get_entry(&"recipes", &"tendedero") as RecipeData, Vector2(80, 40)) as Tendedero
+	assert_true(await wait_until(func() -> bool: return _rack_of(client) != null, TIMEOUT_S))
+	var theirs := _rack_of(client)
+	hanger.inventory.add(FISH, 1, -1, 0.0)
+	assert_true(await wait_until(func() -> bool: return own.inventory.count_id(FISH) == 1, TIMEOUT_S))
+	for body: PlayerBody in [hanger, own]:
+		body.held_slot = _slot_of(body, FISH)
+	assert_eq(theirs.point_prompt(own), &"", "the client is offered nothing")
+	assert_eq(theirs.wait_key(own), &"wait_rack_refused", "and reads why")
+	rack.interactable.interacted.emit(hanger)
+	assert_eq(rack.count, 0, "the host hangs nothing")
+	assert_eq(hanger.inventory.count_id(FISH), 1, "and takes nothing from their hand")
+
+
+func _slot_of(body: PlayerBody, id: StringName) -> int:
+	for i: int in body.inventory.slots.size():
+		if body.inventory.slots[i].item_id == id:
+			return i
+	return -1
