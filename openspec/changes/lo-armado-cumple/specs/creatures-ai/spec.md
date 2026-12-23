@@ -54,7 +54,7 @@ Land crabs SHALL spawn at night, 6 per beach (4-connected, 8+ beach cells) times
 - **THEN** it took of the ones in the dark
 
 ### Requirement: Drift trap
-A drift-trap creature SHALL drift through water only, within its leash of where it spawned, sting a player in the water who touches it, then rest for its retreat time; a strike it outlives SHALL push it away, and a bare-handed strike SHALL sting the striker whether it lives or that blow kills it. An item in hand that is no weapon (a stick of driftwood) counts as a bare hand.
+A drift-trap creature SHALL drift through water only, within its leash of where it spawned, sting a player in the water who touches it, then rest for its retreat time; a strike it outlives SHALL push it away, and a bare-handed strike SHALL sting the striker whether it lives or that blow kills it. An item in hand that is no weapon (a stick of driftwood) counts as a bare hand; a weapon whose last use breaks in the blow does not.
 
 #### Scenario: A touch in the water
 - **WHEN** a player standing in the shallows comes within 0.6 tiles of a man o' war

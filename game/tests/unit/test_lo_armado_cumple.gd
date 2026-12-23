@@ -329,6 +329,19 @@ func test_solo_a_bare_hand_that_kills_a_man_o_war_is_stung() -> void:
 		assert_eq(body.meters.health < 100.0, bare, "'%s': and hurt" % tool)
 
 
+func test_solo_a_blade_that_breaks_in_the_blow_is_no_bare_hand() -> void:
+	for tool: StringName in [&"knife", &"spear", &"broken_bottle"]:
+		var rig := _rig()
+		var jelly := rig.creature(&"aguaviva", Vector2i(7, 10))
+		var body := rig.player(Vector2i(6, 10))
+		body.inventory.add(tool, 1, 1)
+		body.held_slot = 0
+		var struck: Array[Node] = [jelly]
+		assert_eq(Pelea.new().swing(body, struck, 0.0), Pelea.Outcome.KILLED, String(tool))
+		assert_eq(body.inventory.count_id(tool), 0, "%s: that was its last use" % tool)
+		assert_false(body.meters.has_status(ST.STUNG), "%s: and it was the blade that struck" % tool)
+
+
 # --- a light that would go nowhere stays in the hand --------------------------------------------------------
 
 func _by_the_sea() -> CoopSession:
