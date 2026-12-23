@@ -138,7 +138,7 @@ alignment = 0
 [node name="Solo" type="Button" parent="Menu"]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
-text = "Jugar solo"
+text = "Jugar a solas"
 icon = ExtResource("k_menu_solo")
 alignment = 0
 

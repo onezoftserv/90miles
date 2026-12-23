@@ -15,7 +15,7 @@ const LINES: Array[Array] = [
 	["Un momentico, que la isla se está peinando", "One sec, the island is fixing its hair"],
 	["Espérate, que están dando el viento por la libreta", "Hold on, they're handing out the wind on the ration book"],
 	["Ya va, ya va: el mar todavía está en la cola", "Coming, coming: the sea is still standing in line"],
-	["Tranquilo, asere, que el sol anda buscando guagua", "Easy, asere, the sun is still out hunting for a guagua"],
+	["Con calma, asere, que el sol anda buscando guagua", "Easy, asere, the sun is still out hunting for a guagua"],
 ]
 ## Over everything the game draws, its own fades and the pause menu too.
 const ON_TOP: int = 90
@@ -112,9 +112,9 @@ func is_up() -> bool:
 ## Covers the picture and returns once `busy` says no. What the caller does next in the same call may stop the
 ## picture; the line goes after it.
 func cover(busy: Callable) -> void:
-	var said: Array = LINES[_turn % LINES.size()]
+	var line: Array = LINES[_turn % LINES.size()]
 	_turn += 1
-	_line.text = said[1 if Habla.english() else 0] + DOTS
+	_line.text = Habla.both(line[0], line[1]) + DOTS
 	_dots_s = 0.0
 	shade.modulate.a = 1.0
 	_up = true

@@ -9,6 +9,8 @@ const STANDARD_PATH: String = "res://resources/habladera_tuning.tres"
 ## The players' instruments and how high each plays theirs, by their place in the party.
 @export var player_sound_ids: Array[StringName] = []
 @export var player_pitches: PackedFloat32Array = PackedFloat32Array()
+## mijo-y-mija: how much higher a woman plays the instrument of a man's seat. A man plays a woman's as much lower.
+@export var other_body_pitch: float = 1.26
 ## One of a group of people who talk (the other balseros) plays the group's instrument this much higher or
 ## lower, by their place in it, so two who argue are two.
 @export var mate_pitches: PackedFloat32Array = PackedFloat32Array([1.0])
@@ -32,6 +34,13 @@ func player_sound(slot: int) -> StringName:
 
 func player_pitch(slot: int) -> float:
 	return player_pitches[posmod(slot, player_pitches.size())] if not player_pitches.is_empty() else 1.0
+
+
+## mijo-y-mija: how much higher or lower than their seat's own person whoever sits in `slot` sounds.
+func body_pitch(slot: int, her: bool) -> float:
+	if her == Pinta.is_woman("", slot):
+		return 1.0
+	return other_body_pitch if her else 1.0 / other_body_pitch
 
 
 func mate_pitch(index: int) -> float:

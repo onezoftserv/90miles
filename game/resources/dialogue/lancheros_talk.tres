@@ -9,7 +9,7 @@
 script = ExtResource("3_line")
 id = &"lancheros_offer_1"
 speaker_id = &"lancheros"
-text_es = "Tranquilo, asere, que aquí nadie es guardia. Tenemos una lancha rápida y el canal limpio."
+text_es = "Suave, asere, que aquí nadie es guardia. Tenemos una lancha rápida y el canal limpio."
 text_en = "Easy, asere, nobody here is a guard. We've got a fast boat and a clear channel."
 
 [sub_resource type="Resource" id="Line_lancheros_offer_2"]
@@ -61,7 +61,7 @@ text_en = "That's it. Now get to your raft, we'll tow you a good way. Not one li
 script = ExtResource("3_line")
 id = &"lancheros_deal_done_2"
 speaker_id = &"lancheros"
-text_es = "Cuando suelte el cabo, tú sigues solo. Y a nosotros tú no nos viste nunca."
+text_es = "Cuando suelte el cabo, tú sigues {solo|sola}. Y a nosotros tú no nos viste nunca."
 text_en = "When I let go of the line, you're on your own. And you never saw us."
 
 [sub_resource type="Resource" id="State_deal_done"]
@@ -73,8 +73,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_deal_done_1"),
 script = ExtResource("3_line")
 id = &"lancheros_rob_talk_1"
 speaker_id = &"lancheros"
-text_es = "¿Qué tú miras? Vacía los bolsillos y no te hagas el bravo, que esto es rapidito."
-text_en = "What are you looking at? Empty your pockets and don't play the tough guy, this is quick."
+text_es = "¿Qué tú miras? Vacía los bolsillos y deja la guapería, que esto es rapidito."
+text_en = "What are you looking at? Empty your pockets and don't play tough, this is quick."
 
 [sub_resource type="Resource" id="State_rob_talk"]
 script = ExtResource("2_state")
@@ -97,7 +97,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_deal_1")]
 script = ExtResource("3_line")
 id = &"lancheros_call_rob_1"
 speaker_id = &"lancheros"
-text_es = "¡Quieto ahí! Suelta lo que tengas y no te pasa na'."
+text_es = "¡No te muevas! Suelta lo que tengas y no te pasa na'."
 text_en = "Hold it! Drop what you've got and nothing happens to you."
 
 [sub_resource type="Resource" id="State_call_rob"]
@@ -121,7 +121,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_robbed_1"
 script = ExtResource("3_line")
 id = &"lancheros_call_got_away_1"
 speaker_id = &"lancheros"
-text_es = "¡Déjalo, que no vale la pena! ¡Pa' la lancha!"
+text_es = "¡Deja, que no vale la pena! ¡Pa' la lancha!"
 text_en = "Leave it, it's not worth it! To the boat!"
 
 [sub_resource type="Resource" id="State_call_got_away"]
@@ -205,7 +205,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_rob_b_1")
 script = ExtResource("3_line")
 id = &"lancheros_call_rob_c_1"
 speaker_id = &"lancheros"
-text_es = "¡Quieto! Suelta lo que tengas, que no quiero correr en chancletas."
+text_es = "¡Frena! Suelta lo que tengas, que no quiero correr en chancletas."
 text_en = "Hold it! Drop what you've got. I don't want to run in flip-flops."
 
 [sub_resource type="Resource" id="State_call_rob_c"]
@@ -241,7 +241,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_robbed_c_
 script = ExtResource("3_line")
 id = &"lancheros_call_got_away_b_1"
 speaker_id = &"lancheros"
-text_es = "¡Corre más que un chisme! ¡Déjalo! ¡Pa' la lancha!"
+text_es = "¡Corre más que un chisme! ¡Deja eso! ¡Pa' la lancha!"
 text_en = "That one's faster than gossip! Leave it! To the boat!"
 
 [sub_resource type="Resource" id="State_call_got_away_b"]
@@ -253,7 +253,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_got_away_
 script = ExtResource("3_line")
 id = &"lancheros_call_got_away_c_1"
 speaker_id = &"lancheros"
-text_es = "¡Déjalo, que a mí nadie me habló de correr! ¡Pa' la lancha!"
+text_es = "¡Deja, que a mí nadie me habló de correr! ¡Pa' la lancha!"
 text_en = "Leave it, nobody told me there'd be running! To the boat!"
 
 [sub_resource type="Resource" id="State_call_got_away_c"]

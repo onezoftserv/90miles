@@ -172,7 +172,7 @@ func test_the_sandbar_note_fits_the_sign_note_with_any_line() -> void:
 		assert_string_contains(note, longest[locale])
 		assert_lte(SignNote.wrap_count(note), SignNote.MAX_LINES, "the note in %s" % locale)
 	var first: String = Libreta.left_note(_lines, "es")
-	assert_string_contains(first, "pa'l que venga detrás")
+	assert_string_contains(first, "pa' quien venga detrás")
 	assert_string_contains(first, _lines.line_for(Libreta.LEFT_DEFAULT, 0, 0).text_es)
 
 

@@ -201,7 +201,7 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_plea_medico_singular"
 speaker_id = &"player"
-text_es = "Capitán, con esa cara usted no duerme desde el lunes. Yo soy médico y se lo digo: suélteme en el próximo cayo, y usted no me vio."
+text_es = "Capitán, con esa cara usted no duerme desde el lunes. Yo soy {médico|médica} y se lo digo: suélteme en el próximo cayo, y usted no me vio."
 text_en = "Captain, by the look of you, you haven't slept since Monday. I'm a doctor and I'm telling you: let me off at the next cay, and you never saw me."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_uofdn")])
 
@@ -214,8 +214,8 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_plea_medico_plural"
 speaker_id = &"player"
-text_es = "Capitán, el muchacho de la proa tiene fiebre desde que subimos. Déjeme verlo, y usted no nos vio."
-text_en = "Captain, the kid at the bow has had a fever since we came aboard. Let me see to him, and you never saw us."
+text_es = "Capitán, en la proa hay alguien con fiebre desde que subimos. Déjeme mirarle eso, y usted no nos vio."
+text_en = "Captain, someone at the bow has had a fever since we came aboard. Let me take a look, and you never saw us."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_g0kg5")])
 
 [sub_resource type="Resource" id="Resource_hiunf"]
@@ -389,7 +389,7 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_release_singular_acta"
 speaker_id = &"rodriguez"
-text_es = "Se cierra el acta por no localizarse al interceptado."
+text_es = "Se cierra el acta por no localizarse a la persona interceptada."
 text_en = "The report is closed: the intercepted person could not be located."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_jxn4j")])
 
@@ -708,7 +708,7 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 script = ExtResource("6_ofart")
 id = &"captura_trato_acta"
 speaker_id = &"rodriguez"
-text_es = "Se hace constar la devolución de la correspondencia a su portador. Sector sin novedad."
+text_es = "Se hace constar la devolución de la correspondencia a la parte interesada. Sector sin novedad."
 text_en = "Let it be recorded that the correspondence was returned to its bearer. Sector all clear."
 
 [sub_resource type="Resource" id="Line_trato_paid_one"]
@@ -754,7 +754,7 @@ next_state = &"outcome"
 script = ExtResource("6_ofart")
 id = &"captura_chalupa_open_singular"
 speaker_id = &"rodriguez"
-text_es = "¿Tú no eres el de la chalupa? Esa chalupa 'taba a mi nombre. Todavía 'toy llenando el informe."
+text_es = "¿Lo de la chalupa no fuiste tú? Esa chalupa 'taba a mi nombre. Todavía 'toy llenando el informe."
 text_en = "Aren't you the one who took the dinghy? That dinghy was signed out in my name. I'm still filling in the report."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
@@ -1251,7 +1251,7 @@ next_state = &"outcome"
 script = ExtResource("6_ofart")
 id = &"captura_plea_medico_singular_c"
 speaker_id = &"player"
-text_es = "Capitán, ese ruido no es el motor, es usted respirando. Yo soy médico: déjeme en el próximo cayo y le receto algo, pa' cuando haya."
+text_es = "Capitán, ese ruido no es el motor, es usted respirando. Yo soy {médico|médica}: déjeme en el próximo cayo y le receto algo, pa' cuando haya."
 text_en = "Captain, that noise isn't the engine, it's you breathing. I'm a doctor: leave me at the next cay and I'll write you a prescription, for whenever there's medicine."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_uofdn")])
 
@@ -1259,7 +1259,7 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_uofdn")])
 script = ExtResource("6_ofart")
 id = &"captura_plea_medico_plural_c"
 speaker_id = &"player"
-text_es = "Capitán, ese ruido no es el motor, es usted respirando. Yo soy médico: déjenos en el próximo cayo y le receto algo, pa' cuando haya."
+text_es = "Capitán, ese ruido no es el motor, es usted respirando. Yo soy {médico|médica}: déjenos en el próximo cayo y le receto algo, pa' cuando haya."
 text_en = "Captain, that noise isn't the engine, it's you breathing. I'm a doctor: leave us at the next cay and I'll write you a prescription, for whenever there's medicine."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_g0kg5")])
 

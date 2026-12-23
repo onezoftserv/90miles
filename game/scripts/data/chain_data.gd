@@ -251,19 +251,14 @@ enum ShapeTurns { ARC, HOOK, ESE }
 ## la-ruta-marcada: the short name in `locale` (the Spanish short name when the English one is
 ## empty), else the display name.
 func short_name(locale: String = Habla.locale) -> String:
-	if locale.begins_with("en") and not short_name_en.is_empty():
-		return short_name_en
-	if not short_name_es.is_empty():
-		return short_name_es
-	return get_display_name(locale)
+	var short: String = Habla.both(short_name_es, short_name_en, locale)
+	return short if not short.is_empty() else get_display_name(locale)
 
 
 ## un-barco-a-la-vista: the standard island's landing line in `locale` (the Spanish one where the
 ## English is empty), "" for none.
 func landing_line(locale: String) -> String:
-	if locale.begins_with("en") and not landing_line_en.is_empty():
-		return landing_line_en
-	return landing_line_es
+	return Habla.both(landing_line_es, landing_line_en, locale)
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

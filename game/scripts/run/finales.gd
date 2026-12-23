@@ -32,9 +32,9 @@ static func ids() -> Array[StringName]:
 	return found
 
 
-## The ending's name ("Los que llegamos"), or "".
-static func title(id: StringName, catalog: ContentCatalog = null) -> String:
-	return _first(id, EndingScene.STATE, catalog).trim_suffix(".")
+## The ending's name ("Los que llegamos"), or "". mijo-y-mija: `her`: of a woman's ("Sola").
+static func title(id: StringName, catalog: ContentCatalog = null, her: bool = Habla.woman) -> String:
+	return _first(id, EndingScene.STATE, catalog, her).trim_suffix(".")
 
 
 ## How the ending is reached, in one line, or "".
@@ -104,7 +104,7 @@ static func close_run(perfil: Perfil, summary: RunSummary) -> void:
 	if perfil == null or not summary.plays_ending() or not EndingScene.IDS.has(summary.ending_id):
 		return
 	var id: StringName = EndingScene.IDS[summary.ending_id]
-	summary.ending_name = title(id)
+	summary.ending_name = title(id, null, summary.told_to_a_woman())
 	summary.ending_new = perfil.keep_ending(String(id), summary.ending_telling)
 	summary.endings_seen = seen(perfil)
 	summary.endings_total = ids().size()
@@ -112,10 +112,10 @@ static func close_run(perfil: Perfil, summary: RunSummary) -> void:
 		summary.prizes.push_front(RunPrize.ending(id, summary.ending_name, summary.endings_seen, summary.endings_total))
 
 
-static func _first(id: StringName, state: StringName, catalog: ContentCatalog) -> String:
+static func _first(id: StringName, state: StringName, catalog: ContentCatalog, her: bool = Habla.woman) -> String:
 	var source: ContentCatalog = catalog if catalog != null else GameState.content
 	var scene := source.get_entry(EndingScene.CONTENT_TYPE, id) as DialogueData if source != null else null
 	for line: DialogueLineData in EndingScene.own_lines(scene, state):
 		if line != null and not line.text_es.is_empty():
-			return Habla.field(line, "text")
+			return Habla.field(line, "text", her)
 	return ""

@@ -105,7 +105,7 @@ func _keep_sample(save: RunSave) -> void:
 	assert_eq(DirAccess.copy_absolute(ProjectSettings.globalize_path(save.path), ProjectSettings.globalize_path(_sample(save))), OK)
 
 
-# "Jugar solo" on the title, a yes if it asks, and an oficio.
+# "Jugar a solas" on the title, a yes if it asks, and an oficio.
 func _play_solo() -> void:
 	_title().ask_solo()
 	if _title()._question != null:

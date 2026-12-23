@@ -19,8 +19,8 @@ const FLOW_RUN: int = 3
 const FLOW_SUMMARY: int = 4
 const HOST_ID: int = 1
 const DEADLINE_S: float = 300.0
-const WAITING_NOTE: String = "Esperando al anfitrión…"
-const ROWS: Array[String] = ["Yuni (anfitrión)", "Papo"]
+const WAITING_NOTE: String = "Esperando a quien hospeda…"
+const ROWS: Array[String] = ["Yuni (hospeda)", "Papo"]
 
 var mode: String = ""
 var port: int = 7792

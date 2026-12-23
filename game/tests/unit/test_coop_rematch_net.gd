@@ -6,8 +6,8 @@ extends GutTest
 ## same connection, each with the same name, player id and look slot, a new run seed and the new
 ## island whole. GUT fails any case that logs an engine error.
 
-const WAITING_NOTE: String = "Esperando al anfitrión…"
-const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
+const WAITING_NOTE: String = "Esperando a quien hospeda…"
+const HOST_LEFT_NOTE: String = "Quien hospeda cerró la partida."
 const OLD_SEED: int = 101
 const NEW_SEED: int = 202
 
@@ -104,7 +104,7 @@ func test_two_players_again() -> void:
 	assert_eq(host.flow, GameShell.Flow.LOBBY, "the host's lobby shows at once")
 	assert_true(_lobby_of(host).start_button.visible, "with Empezar viaje")
 	assert_false(is_instance_valid(old_host_session), "the host's old run is gone")
-	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var rows: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)), "Papo's new lobby lists both")
 	assert_true(papo.menu_sounds.played.has(&"guamo"), "the conch calls whoever left the summary open")
 	assert_false(papo.menu_sounds.played.has(&"seat_in"), "in place of a chair")
@@ -140,12 +140,12 @@ func test_a_friend_still_reading_keeps_their_summary_until_al_bote() -> void:
 	assert_eq(summary.note.text, SummaryScreen.BOAT_NOTE)
 	assert_true(summary.home_button.visible, "or home")
 	var rows := func() -> Array[String]: return _lobby_of(host).rows()
-	assert_true(await shells.wait(func() -> bool: return rows.call() == (["Yuni (anfitrión)", "Papo (mirando lo que ganó)"] as Array[String])), "the host sees he is not there yet")
+	assert_true(await shells.wait(func() -> bool: return rows.call() == (["Yuni (hospeda)", "Papo (mirando lo que ganó)"] as Array[String])), "the host sees he is not there yet")
 	summary._close_recuerdos()
 	assert_true(_press_al_bote(papo))
 	assert_eq(papo.flow, GameShell.Flow.LOBBY, "his lobby shows")
-	assert_eq(_lobby_of(papo).rows(), ["Yuni (anfitrión)", "Papo"] as Array[String])
-	assert_true(await shells.wait(func() -> bool: return rows.call() == (["Yuni (anfitrión)", "Papo"] as Array[String])), "and the host sees him aboard")
+	assert_eq(_lobby_of(papo).rows(), ["Yuni (hospeda)", "Papo"] as Array[String])
+	assert_true(await shells.wait(func() -> bool: return rows.call() == (["Yuni (hospeda)", "Papo"] as Array[String])), "and the host sees him aboard")
 	assert_true(await shells.begin_run(), "the new run starts on both")
 
 
@@ -212,7 +212,7 @@ func test_the_new_island_is_whole_and_clean() -> void:
 	assert_true(await shells.end_run())
 	var old_papo_session: int = papo.session.get_instance_id()
 	_pick_otra_vez(host)
-	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var rows: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)))
 	assert_true(await shells.begin_run(), "the new run starts on both")
 	await wait_physics_frames(10)
@@ -252,7 +252,7 @@ func test_a_client_still_in_its_run() -> void:
 	# The host picks Otra vez in the same frame, before Papo has seen anyone die.
 	assert_eq(papo.flow, GameShell.Flow.RUN)
 	_pick_otra_vez(host)
-	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var rows: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)), "Papo's run ends and his lobby shows")
 	assert_null(papo.hud, "his old HUD went with his run")
 
@@ -292,7 +292,7 @@ func test_a_client_who_left_is_not_pulled_back() -> void:
 	assert_true(await shells.wait(func() -> bool: return not host.session.multiplayer.get_peers().has(dayana_id)), "the host saw Dayana leave")
 	var old_papo_session: int = papo.session.get_instance_id()
 	_pick_otra_vez(host)
-	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var rows: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)), "the new lobby has the host and Papo only")
 	assert_eq(_lobby_of(host).rows(), rows)
 	await wait_physics_frames(10)
@@ -320,7 +320,7 @@ func test_old_messages_reach_the_new_lobby_and_change_nothing() -> void:
 		old_session.ask_site_state(site)
 	_pick_otra_vez(host)
 	var bubbles := func() -> int: return host.session.find_children("SpeechBubble", "", true, false).size()
-	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var rows: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_session_id, rows)))
 	assert_eq(host.session.phase, CoopSession.Phase.LOBBY)
 	assert_eq(host.session.peer_ids().size(), 0, "no body spawned from an old message")
@@ -349,7 +349,7 @@ func test_the_same_looks_again() -> void:
 	assert_true(await shells.end_run())
 	var old_papo_session: int = papo.session.get_instance_id()
 	_pick_otra_vez(host)
-	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var rows: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)))
 	assert_true(await shells.begin_run())
 	assert_eq(host.session.body(papo_id).look_slot, 2, "Papo keeps slot 2, not the free slot 1")
@@ -372,7 +372,7 @@ func test_the_party_again_from_the_coast_cay() -> void:
 	assert_true(await shells.end_run())
 	var old_papo_session: int = papo.session.get_instance_id()
 	_pick_otra_vez(host)
-	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var rows: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)))
 	assert_true(await shells.begin_run())
 	var whole := func() -> bool:
@@ -402,7 +402,7 @@ func test_a_client_that_never_asks_again_is_disconnected() -> void:
 	papo.rematch.called.disconnect(papo._on_rematch_called)
 	_pick_otra_vez(host)
 	await wait_physics_frames(10)
-	assert_eq(_lobby_of(host).rows(), ["Yuni (anfitrión)"] as Array[String], "Papo has not asked again")
+	assert_eq(_lobby_of(host).rows(), ["Yuni (hospeda)"] as Array[String], "Papo has not asked again")
 	assert_true(host.session._awaiting.has(papo_id), "the host waits for his join request")
 	host.session._physics_process(CoopSession.JOIN_TIMEOUT_S + 1.0)
 	var gone := func() -> bool: return not host.session.multiplayer.get_peers().has(papo_id)
@@ -431,10 +431,10 @@ func test_a_dropped_player_joins_later() -> void:
 	assert_eq(host.flow, GameShell.Flow.SUMMARY)
 	var old_papo_session: int = papo.session.get_instance_id()
 	_pick_otra_vez(host)
-	var two: Array[String] = ["Yuni (anfitrión)", "Papo"]
+	var two: Array[String] = ["Yuni (hospeda)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, two)), "the rematch lobby has the host and Papo")
 	shells.rejoin(dayana)
-	var three: Array[String] = ["Yuni (anfitrión)", "Papo", "Dayana"]
+	var three: Array[String] = ["Yuni (hospeda)", "Papo", "Dayana"]
 	var listed := func() -> bool:
 		return dayana.flow == GameShell.Flow.LOBBY and _lobby_of(host).rows() == three and _lobby_of(dayana).rows() == three
 	assert_true(await shells.wait(listed), "Dayana joins the new lobby")

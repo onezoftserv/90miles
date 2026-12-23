@@ -226,6 +226,11 @@ func _tick_meters(delta: float) -> void:
 	meters.tick(delta, _meter_context())
 
 
+## mijo-y-mija: this player's look is a woman's, so what is said to, by and about her is too.
+func is_woman() -> bool:
+	return Pinta.is_woman(pinta, look_slot)
+
+
 ## One simulation step from the current intent. Interactions run only where the world is
 ## authoritative (the host, or offline); a client predicting its own player passes false.
 func advance(delta: float, with_interaction: bool = true) -> void:

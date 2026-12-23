@@ -29,7 +29,8 @@ extends Node
 ##
 ## `--langs=es,en,...` gives each program its language by slot, the host first (all Spanish without it),
 ## and every program checks that no line of the other language is drawn on its own screen
-## (LanguageWatch). `--words` also prints every text each program drew.
+## (LanguageWatch). `--words` also prints every text each program drew. `--looks=body_man:0:hair_0,...` gives
+## each its look the same way (mijo-y-mija).
 ##
 ## Each check prints "COOPRUN PASS|FAIL <who>: <what> | <detail>". A process quits non-zero on a
 ## fail or on any engine or script error logged. What a player cannot reach quickly by playing
@@ -138,6 +139,7 @@ var deadline_s: float = 1500.0
 var language: String = "es"
 var language_watch: LanguageWatch = null
 var _langs: PackedStringArray = []
+var _looks: PackedStringArray = []
 var _print_words: bool = false
 var shell: GameShell = null
 var session: CoopSession = null
@@ -207,6 +209,8 @@ func _ready() -> void:
 			crash_island = int(arg.trim_prefix("--crash-island="))
 		elif arg.begins_with("--langs="):
 			_langs = arg.trim_prefix("--langs=").split(",", false)
+		elif arg.begins_with("--looks="):
+			_looks = arg.trim_prefix("--looks=").split(",")
 		elif arg == "--words":
 			_print_words = true
 		elif arg == "--sea=quiet":
@@ -233,6 +237,7 @@ func _ready() -> void:
 		config.set_value("player", "name", NAMES[who])
 		config.set_value("display", "fullscreen", false)
 		config.set_value("text", "language", language)
+		config.set_value("player", "pinta", _looks[who] if who < _looks.size() else "")
 		config.save(settings_path)
 		_seed_profile(who)
 	shell = SHELL_SCENE.instantiate() as GameShell

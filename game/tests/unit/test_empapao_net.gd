@@ -91,8 +91,9 @@ func test_a_clients_mojao_bar_follows_the_hosts_wetness() -> void:
 	var soaked := func() -> bool: return own.meters.has_status(SOAKED) and own.meters.wetness > soak.wet_max - MARGIN
 	assert_true(await wait_until(soaked, TIMEOUT_S), "the client holds the status and the wetness")
 	hud.step(0.1)
-	assert_true(row.visible, "the client's HUD says Mojao")
-	assert_eq(row.word.text, "Mojao")
+	assert_true(row.visible, "the client's HUD says it")
+	# The second seat's usual look is a woman (mijo-y-mija).
+	assert_eq(row.word.text, "Mojá")
 	assert_gt(row.fill_ratio(), 0.95, "with a full bar")
 	# Half dried by a fire at night on the host: the client's bar follows down.
 	var half_s: float = (soak.wet_max / 2.0) / (soak.dry_per_s * soak.dry_night_factor + soak.dry_fire_per_s)

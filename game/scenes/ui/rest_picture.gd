@@ -11,7 +11,6 @@ enum By {NOTHING, FIRE, PALM, BED}
 
 const FIRE_ART: SpriteFrames = preload("res://assets/art/structures/fire_frames.tres")
 const PALM_ART: Texture2D = preload("res://assets/art/structures/palm_upright.png")
-const BED_ART: SpriteFrames = preload("res://assets/art/structures/cama_familia_frames.tres")
 const NAP: StringName = &"nap_down"
 const LIES: StringName = &"downed"
 const DRAWN_AT: float = 2.0
@@ -97,7 +96,7 @@ func _build() -> void:
 		old.free()
 	var middle: float = SIZE_PX.x * 0.5
 	if _by == By.BED:
-		_add_frames(BED_ART, Bed.LOOK_SLEPT, Vector2(middle, GROUND_PX))
+		_add_frames(_bed_frames(), Bed.LOOK_SLEPT, Vector2(middle, GROUND_PX))
 		z_from = Vector2(middle + HEAD_PX.x, GROUND_PX + HEAD_PX.y)
 		return
 	if _by == By.PALM:
@@ -131,6 +130,14 @@ static func places_of(count: int, fire: bool) -> Array[float]:
 	row.sort_custom(func(a: float, b: float) -> bool: return absf(a - hearth) < absf(b - hearth) or (absf(a - hearth) == absf(b - hearth) and a < b))
 	row.append(hearth)
 	return row
+
+
+# mijo-y-mija: the bed with everybody's own head on it.
+func _bed_frames() -> SpriteFrames:
+	var frames := SpriteFrames.new()
+	frames.add_animation(Bed.LOOK_SLEPT)
+	frames.add_frame(Bed.LOOK_SLEPT, FamilyBedLook.slept_in(_who))
+	return frames
 
 
 func _add_person(who: Dictionary, feet: Vector2) -> void:

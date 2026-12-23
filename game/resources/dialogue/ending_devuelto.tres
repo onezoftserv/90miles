@@ -9,8 +9,8 @@
 script = ExtResource("3_dl")
 id = &"ending_devuelto_title"
 speaker_id = &"narrator"
-text_es = "Devuelto."
-text_en = "Devuelto."
+text_es = "{Devuelto|Devuelta}."
+text_en = "{Devuelto|Devuelta}."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_wave"]
@@ -37,7 +37,7 @@ slot = &"deck"
 script = ExtResource("3_dl")
 id = &"ending_devuelto_notice"
 speaker_id = &"guardacostas"
-text_es = "Serán devueltos a su país de origen conforme a los acuerdos migratorios vigentes."
+text_es = "Se les devolverá a su país de origen conforme a los acuerdos migratorios vigentes."
 text_en = "You will be returned to your country of origin under the migration agreements in force."
 emotion = 0
 
@@ -162,7 +162,7 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_devuelto_notice_2"
 speaker_id = &"guardacostas"
-text_es = "Se les informa que serán devueltos a su país de origen. En cubierta quedan prohibidos la pesca, el dominó y las opiniones."
+text_es = "Se les informa de su devolución a su país de origen. En cubierta quedan prohibidos la pesca, el dominó y las opiniones."
 text_en = "Be advised that you will be returned to your country of origin. Fishing, dominoes and opinions are prohibited on deck."
 emotion = 0
 
@@ -170,7 +170,7 @@ emotion = 0
 script = ExtResource("3_dl")
 id = &"ending_devuelto_notice_3"
 speaker_id = &"guardacostas"
-text_es = "Serán devueltos a su país de origen sin costo alguno. No es necesario que lo agradezcan."
+text_es = "Se les devolverá a su país de origen sin costo alguno. No es necesario que lo agradezcan."
 text_en = "You will be returned to your country of origin at no cost to you. There is no need to thank us."
 emotion = 0
 

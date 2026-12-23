@@ -448,7 +448,7 @@ ref_id = &"alguien_volvio"
 script = ExtResource("3_line")
 id = &"yusnavy_noticias_volvio"
 speaker_id = &"yusnavy"
-text_es = "¡Quieto, compadre! Cantaron el out, y mira quién 'tá de pie en la base."
+text_es = "¡{Quieto|Quieta}, compadre! Cantaron el out, y mira quién 'tá de pie en la base."
 text_en = "Safe, compadre! They called the out, and look who's standing on the bag."
 emotion = 1
 slot = &"volvio"
@@ -1212,8 +1212,8 @@ text_en = "Papo, my arm's creaking. Can you grease it?"
 script = ExtResource("3_line")
 id = &"yusnavy_con_papo_2"
 speaker_id = &"papo"
-text_es = "Mientras suene no lo toques, mijo. Preocúpate cuando no suene."
-text_en = "As long as it creaks, leave it alone, mijo. Worry when it goes quiet."
+text_es = "Mientras suene no lo toques, {mijo|mijo}. Preocúpate cuando no suene."
+text_en = "As long as it creaks, leave it alone, {mijo|mijo}. Worry when it goes quiet."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_papo"]
@@ -1252,8 +1252,8 @@ text_en = "Chino, what are those signs you keep giving me?"
 script = ExtResource("3_line")
 id = &"yusnavy_con_el_chino_2"
 speaker_id = &"el_chino"
-text_es = "Ninguna, socio, 'toy espantando un mosquito. ¿Por qué? ¿Qué dije?"
-text_en = "None, socio, I'm swatting a mosquito. Why? What did I say?"
+text_es = "Ninguna, {socio|socio}, 'toy espantando un mosquito. ¿Por qué? ¿Qué dije?"
+text_en = "None, {socio|socio}, I'm swatting a mosquito. Why? What did I say?"
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_el_chino"]
@@ -1332,8 +1332,8 @@ text_en = "Tomás, did you see the greats play?"
 script = ExtResource("3_line")
 id = &"yusnavy_con_tomas_2"
 speaker_id = &"tomas"
-text_es = "En el cincuenta y cinco, por un hueco en la cerca. Les vi las medias, mijo. Tremendas medias."
-text_en = "In fifty-five, through a hole in the fence. I saw their socks, mijo. Great socks."
+text_es = "En el cincuenta y cinco, por un hueco en la cerca. Les vi las medias, {mijo|mijo}. Tremendas medias."
+text_en = "In fifty-five, through a hole in the fence. I saw their socks, {mijo|mijo}. Great socks."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_tomas"]
@@ -1352,8 +1352,8 @@ text_en = "Ramón, which arm do you throw your traps with?"
 script = ExtResource("3_line")
 id = &"yusnavy_con_ramon_2"
 speaker_id = &"ramon"
-text_es = "Con el que me duela menos ese día, mijo."
-text_en = "Whichever one hurts less that day, mijo."
+text_es = "Con el que me duela menos ese día, {mijo|mijo}."
+text_en = "Whichever one hurts less that day, {mijo|mijo}."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_ramon"]
@@ -1622,8 +1622,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_alone_b")
 script = ExtResource("3_line")
 id = &"yusnavy_ending_deck_b"
 speaker_id = &"narrator"
-text_es = "Yusnavy le enseña al oficial cómo se agarra una recta. El oficial le pregunta en qué equipo juega. «En el tuyo, compadre. Falta la visa»."
-text_en = "Yusnavy shows the officer how to grip a fastball. The officer asks what team he plays for. \"Yours, compadre. Just waiting on the visa.\""
+text_es = "Yusnavy le enseña al oficial cómo se agarra una recta. El oficial le pregunta en qué equipo juega. «En el tuyo, {compadre|compadre}. Falta la visa»."
+text_en = "Yusnavy shows the officer how to grip a fastball. The officer asks what team he plays for. \"Yours, {compadre|compadre}. Just waiting on the visa.\""
 
 [sub_resource type="Resource" id="State_ending_deck_b"]
 script = ExtResource("2_state")

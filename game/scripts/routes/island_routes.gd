@@ -1003,7 +1003,7 @@ func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
 			rows.append_array(chain.routes)
 	for row: ChainRouteEntryData in rows:
 		if row != null and row.route_id == route_id:
-			var hint: String = row.hint_en if locale.begins_with("en") and not row.hint_en.is_empty() else row.hint_es
+			var hint: String = Habla.both(row.hint_es, row.hint_en, locale)
 			if not hint.is_empty():
 				return hint
 	return ""

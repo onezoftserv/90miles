@@ -162,7 +162,7 @@ func spent_line(locale: String) -> String:
 	var route := _travel.call(&"spent_carrier") as RouteData
 	if route == null:
 		return ""
-	return route.last_stop_en if locale.begins_with("en") and not route.last_stop_en.is_empty() else route.last_stop_es
+	return Habla.both(route.last_stop_es, route.last_stop_en, locale)
 
 
 func _on_island_loaded(_loaded: Node) -> void:

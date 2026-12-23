@@ -165,7 +165,7 @@ func _row(body: PlayerBody) -> Dictionary:
 	var id: String = _id(body)
 	return {
 		"name": travel.session.player_name(travel.session.peer_of(body)), "hash": travel.session.player_hash_of(id),
-		"key": PartySave.key_of(id), "pinta": body.pinta, "dead": body.meters.dead, "cause": body.meters.death_cause,
+		"key": PartySave.key_of(id), "pinta": body.pinta, "slot": body.look_slot, "dead": body.meters.dead, "cause": body.meters.death_cause,
 		"captive": false, "state": RunSnapshot.take_own(travel, body), "bag": RunSnapshot.stacks_out(body.inventory.slots),
 	}
 

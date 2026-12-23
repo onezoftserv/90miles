@@ -52,7 +52,7 @@ class TrastosTest(unittest.TestCase):
     def test_a_standing_thing_is_closed_by_a_dark_line_and_a_flat_one_has_none(self):
         dark = set(palette.outline_set()) - {(0, 0, 0)}
         for name in trastos.PICTURES:
-            if name in trastos.FLAT + trastos.NETS:
+            if name in trastos.FLAT + trastos.NETS + ("cama_tapa",):
                 continue
             image = self.pictures[name]
             width = image.width // FRAMES.get(name, 1)
@@ -76,6 +76,20 @@ class TrastosTest(unittest.TestCase):
             wide, high = drawn(image)
             self.assertLess(len(solid), wide * high * 0.5, f"{name}: what it caught shows through it")
             self.assertEqual(sheets[f"structures/{name}.png"]["loose"], [{"rows": [0, image.height - 1], "colours": [trastos.paint.KEYS[k] for k in trastos.CORD]}])
+
+    def test_the_familys_bed_is_slept_in_by_nobody_in_particular(self):
+        """mijo-y-mija: the pillow is bare (the game lays the sleeper's own head on it), and the cover is the
+        bed's own blanket and net, pixel for pixel."""
+        bed, cover = self.pictures["cama_familia"], self.pictures["cama_tapa"]
+        slept = bed.crop(44, 0, 44, 40)
+        for key in "234":
+            self.assertNotIn(trastos.paint.RGBA[key][:3], [slept.get(x, y)[:3] for y in range(10, 28) for x in range(7, 17)], "no face is painted")
+        over = [(x, y) for y in range(40) for x in range(44) if cover.alpha(x, y)]
+        self.assertGreater(len(over), 150)
+        knot = [(x, y) for y in range(2, 6) for x in range(18, 26)]
+        for x, y in over:
+            if (x, y) not in knot:
+                self.assertEqual(cover.get(x, y), slept.get(x, y), f"{x},{y}")
 
     def test_a_hole_is_dark_and_flat_and_the_two_holes_differ(self):
         dark = {trastos.paint.RGBA[key][:3] for key in "np"}

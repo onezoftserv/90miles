@@ -82,7 +82,7 @@ func _pages(ending: int, flags: Array[StringName] = [], fates: Dictionary[String
 
 
 func _line_es(id: StringName) -> String:
-	return _talk().line(id).text_es
+	return Habla.said(_talk().line(id).text_es)
 
 
 # A raft's crossing on a session whose run flags hold `flags`, made the run's last.
@@ -298,8 +298,8 @@ func test_her_lines_fit_and_she_speaks_like_a_teacher() -> void:
 			said += line.text_es + "\n"
 	assert_true(said.contains("«Con todos, y para el bien de todos»"))
 	assert_true(said.contains("«Honrar, honra»"))
-	assert_true(said.contains("¡Mira que tú eres bruto!"))
-	assert_true(talk.line(&"caridad_chat_2").text_en.contains("¡Mira que tú eres bruto!"), "kept in the English")
+	assert_true(said.contains("¡Mira que tú eres {bruto|bruta}!"))
+	assert_true(talk.line(&"caridad_chat_2").text_en.contains("¡Mira que tú eres {bruto|bruta}!"), "kept in the English")
 	# Alfredo's whisper is his.
 	assert_eq(talk.line(&"caridad_la_carta_done_alfredo_2").speaker_id, ALFREDO)
 
@@ -479,7 +479,7 @@ func test_her_line_comes_before_el_chinos_in_todos() -> void:
 	var his: String = ""
 	for state: DialogueStateData in chino.states:
 		if state.state == &"ending_credits" and his.is_empty():
-			his = state.lines[0].text_es
+			his = Habla.said(state.lines[0].text_es)
 	assert_gte(hers, 0)
 	assert_gt(texts.find(his), hers, "Caridad first, then El Chino's last word")
 
