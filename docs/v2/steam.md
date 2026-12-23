@@ -185,7 +185,7 @@ The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what e
 
 | Logro | In English | Asks |
 | --- | --- | --- |
-| Por algo se empieza * | You Gotta Start Somewhere | Finish a run, any way at all. Quitting on the first island doesn't count. |
+| Por algo se empieza * | You Gotta Start Somewhere | Finish a run, any way at all. Abandoning it on the first island doesn't count. |
 | El invento camina * | The Contraption Works | Cross by raft three times. |
 | Allá sí hay luz | The Lights Are On Over There | Reach the last island of the run. |
 | Tocar tierra * | Landfall | Reach the other side. |
@@ -197,7 +197,7 @@ The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what e
 | Me trajo la Vieja | La Vieja Drove Me | Cross with La Vieja, the turtle. |
 | El almendrón flota | The Almendrón Floats | Cross in the almendrón, the fifties car. |
 | No maté ni una mosca | Didn't Hurt a Fly | Reach the other side with nobody in your crew killing or trapping an animal. Fishing is fine. |
-| Con cuño y to' (v2) | Stamped and Everything | Reach the other side on a run with a measure in force, and get the stamp. |
+| Con cuño y to' (v2) | Stamped and Everything | Reach the other side on a run with a measure in force, and get the rubber stamp. |
 | No me pierdo una | Wouldn't Miss It | Get mixed up in two of the goings-on out on the cays. |
 | De cabo a rabo | Cay to Shining Cay | Set foot on all nine kinds of cay, whichever face they show. |
 | De to' menos avión | Everything but a Plane | Leave the cays eight different ways. |
@@ -206,7 +206,7 @@ The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what e
 | Vecinos hasta en el agua (v2) | Neighbors, Even Out Here | Meet five of the neighbors out at sea. |
 | Diez en la cola (v2) | Tenth in Line | Finish the daily run on ten different dates. Losing counts, giving up doesn't. |
 | Ya nos presentaron | We've Met | Have forty creatures in your album. |
-| Los quince | Sweet Fifteen | Finish fifteen runs. The ones you quit on the first island don't count. |
+| Los quince | Sweet Fifteen | Finish fifteen runs. The ones you abandon on the first island don't count. |
 | Pluriempleo | Moonlighting | Land once with each of the seven oficios. |
 | Voy y vengo | I Commute | Land ten times. |
 | Completo Camagüey | The Whole Nine | Take nine of the ten people of the cays across, in as many runs as it takes. |
@@ -223,9 +223,9 @@ Written as a change: `la-cola-en-steam`, the Steam row of the seam that `la-cola
 
 - **Two tables a day,** `diario-<serie>-<date>-solo` and `-grupo`, made by the first who sends to them. Steam allows 10,000 for a game, which is more than 13 years. One whole number and up to 64 more for each entry; we use one and twelve.
 - **A 0 at the start and the result at the end.** The table keeps the best, but only if each sending says so: the add-on's own default lets a worse result take the place of a better one.
-- **A second try never pays.** Every result goes only after the table has said that this player has none there. If it cannot say, nothing goes, and the result waits in the profile for another start, for 7 days at most.
+- **One result a day, the first that gets there.** A result goes only after the table has said that this player has none in it. If it cannot say, nothing goes, and the result waits in the profile for another start, for 7 days at most. Two computers with no internet can each play the day; the one whose result arrives first stands, in the table and in the profile.
 - **In a group each one sends their own row;** Steam has no entry for a party.
-- **Whose it is.** A result goes only to the account that was in when its trip began, so a brother's never goes up under his sister's name.
+- **Whose it is.** A result goes only to the account that was in when its trip began, so a brother's never goes up under his sister's name; one begun with nobody in, only to an account that the profile knows as its owner's.
 - **Anybody can send a false one,** because the player's own game writes it. Tables that only Valve's servers' keys can write need a server of ours. So friends come first, the page says that nobody checks, and the owner can delete an entry from outside the game.
 - **Looking makes nothing and waits for nothing:** the page shows one's own line first, and Steam's when it comes.
 - **Phones do without.** Every write from outside Steam needs that secret key, and Valve tells games not to count on the old public page for reading.
@@ -235,11 +235,13 @@ Written as a change: `la-cola-en-steam`, the Steam row of the seam that `la-cola
 Written as a change: `dos-casas-una-libreta`. Steam can carry a file from one computer to the other, and that is the danger: it puts it over the one that is there and joins nothing.
 
 - **Steam never touches `perfil.cfg`.** The game puts a copy in a box that Steam carries (its Remote Storage), one for each account, reads it once as it opens and joins the two. Whatever Steam does with the box, and whichever answer the player gives to its window, the profile here is whole. Letting Steam copy the file by itself was the first idea and was dropped.
-- **Each computer writes down what it has added to each count.** To join, take the newest page of each computer and add them up. The first rule of this plan (the last profile written and the one it started from) loses or doubles something as soon as somebody plays two evenings offline: we tried both in a model.
+- **Each computer writes down what it has added to each count.** It knows which one it is from a name made by chance and kept outside the game's folder, because players copy that folder from one computer to another, and no number of the machine is safe: under Proton it is the same for everybody. To join, take the newest page of each computer and add them up. The first rule of this plan (the last profile written and the one it started from) loses or doubles something as soon as somebody plays two evenings offline: we tried both in a model.
 - **What is no count** goes by its own rule: things kept for good are all of both, and a choice (the raft's name, the last line, the thing in the tin) is the last one made.
-- **Two profiles that never met** (v1 played on both computers) are asked about once.
+- **Two profiles that never met** (v1 played on both computers) are asked about once, and so is a profile that was deleted here and is still on Steam. The careful answer has the focus. On the screen it is the *bitácora*: in the game's menus the *libreta* is the notebook of one run.
+- **Points spent twice** on the same boost come back; on two different ones, they are forgiven.
 - **What never travels:** `settings.cfg` (the player's id and key, the last address joined, this computer's screen), a run left halfway (a dead run would come back, and a group's holds other people's data), and the part of a friend's run, which has their name in it.
-- **The day's trip** says on which computer it began. Without that the other computer would close an honest one for want of its file.
+- **The day's trip** says on which computer it began. Without that the other computer would close an honest one for want of its file. Of two of one date, the one in Steam's table stands; with none there, the one that began first.
+- **On Steam's site** the room for each player has to be set and *published*, in the game and in its test app, or nothing is ever written and nobody is told.
 - It goes last. The part inside the profile is small and is worth having in the first v2 that goes out.
 
 ### Small things

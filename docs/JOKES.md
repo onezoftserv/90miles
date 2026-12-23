@@ -67,7 +67,7 @@ This list is not every joke. It is the ones that were told by several people unt
 | The evil twin who isn't in any ending | the logro for four endings |
 | The good china, for looking at | the foot of the logros' page |
 | Your mother says you can't do a thing | the logro for the seven oficios |
-| The two libretas that talk about you | the title's question (`dos-casas-una-libreta`) |
+| The two logbooks that both gossip about you | the title's question (`dos-casas-una-libreta`) |
 
 ## Forms that wear out
 

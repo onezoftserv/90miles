@@ -87,7 +87,7 @@ The logros go in every copy and do not wait for the store. The rest is the copy 
 | 2 | `la-copia-de-steam` | The game from Steam, which plays the same with Steam closed. How the copy is made, checked and sent | Nothing |
 | 3 | `logros-en-steam` | What they have won shows on Steam too, the past included. Another account on the computer is asked once whose it is | `los-logros`, `la-copia-de-steam` |
 | 4 | `la-cola-en-steam` | The day's line has friends in it | `la-cola-de-hoy`, `la-copia-de-steam`, `logros-en-steam` |
-| 5 | `dos-casas-una-libreta` | One libreta on every computer: runs, points, keepsakes and album, with nothing lost and nothing twice. Its first part, inside the profile, is worth having in the first v2 that goes out | `la-copia-de-steam`, `logros-en-steam`, `lo-que-toca-hoy` |
+| 5 | `dos-casas-una-libreta` | One libreta on every computer: runs, points, keepsakes and album, with nothing lost and nothing twice. Its first part, inside the profile, is worth having in the first v2 that goes out | `la-copia-de-steam`, `logros-en-steam`, `lo-que-toca-hoy`. It joins what `lo-que-toca-al-grupo`, `la-cola-de-hoy`, `quien-es-el-ultimo` and `la-lata` keep too: whichever is built last adds its rule |
 
 ## Things every change of v2 keeps
 
