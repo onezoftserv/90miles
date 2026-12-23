@@ -132,7 +132,7 @@ The first eight, in building order. The first idea was one rule each that takes 
 
 | Medida | The notice, and the answer | What changes |
 | --- | --- | --- |
-| **Operativo nacional** | «Se refuerza la vigilancia en todo el archipiélago, según disponibilidad de combustible.» O sea, hasta el mediodía. | A patrol on nearly every island (not on the shipwreck, the last bar, the hotel nor the secret cay). Once a day, at an hour that is announced, the fuel runs out for a minute |
+| **Operativo nacional** | «Se refuerza la vigilancia en todo el archipiélago, según disponibilidad de combustible.» O sea, hasta el mediodía. | A patrol on nearly every island (not on the shipwreck, the last island, the all-inclusive hotel of island 2 nor the secret cay). Once a day, at an hour that is announced, the fuel runs out for a minute |
 | **La venganza del cangrejo** | «El compañero cangrejo ha presentado una queja formal.» Y trajo testigos. | Raids from the first night, with more crabs. Food left at the nest by day, two pieces a head (sea grapes go three for one), and that night nobody comes out |
 | **Temporada ciclónica** | «La temporada ciclónica se extiende hasta nuevo aviso.» El aviso se lo llevó el viento. | A squall every seven or eight minutes. The raft is tied with a rope or loses half of itself; a squall felt at the launch is met at sea |
 | **Equipaje de mano** | «Se autorizan hasta seis (6) artículos por viajero.» ¿Y la balsa cuenta como artículo? | 6 slots instead of 12. What is worn takes none and adds a pocket; a rag and a rope make a bundle |
@@ -198,7 +198,7 @@ Four things were worth doing in v1 because they were cheap, and all four are in 
 | 6 | The other seven, a change each: `la-venganza-del-cangrejo`, `temporada-ciclonica`, `equipaje-de-mano`, `ni-un-fosforo`, `balsa-de-segunda-mano`, `ya-tienes-expediente`, `el-encargo` | S or M each |
 | 7 | Saturday's medida in the daily: `el-sabado-con-medida` | S |
 
-All of it is written: 1 to 4 about 8,700 lines with tests and documents, 5 to 7 about 7,700. If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
+All of it is written: 1 to 4 about 8,700 lines with tests and documents, 5 to 7 about 9,100. If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
 
 **Not in v2:** a server of ours, Google Play's table, a weekly trip, a short daily, points for challenges, replays or ghosts.
 

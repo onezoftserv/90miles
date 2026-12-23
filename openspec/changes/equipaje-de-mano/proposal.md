@@ -27,6 +27,6 @@ Taking half the bag away would be a tax and nothing else. But everybody who has 
 - New: `game/resources/medidas/equipaje.tres`.
 - Changed: `scripts/components/inventory.gd` (the pockets of what is worn, the cap), `scripts/components/equipo.gd` (a hat that goes while the bag shrinks), `scripts/run/run_save_keeper.gd` (what is worn goes into the bag first), `scenes/ui/run_hud.gd`, `scenes/ui/worn_watch.gd` and `scenes/ui/inventory_strip.gd` (lines), the item card, `resources/hud_text.tres`, `tests/helpers/run_bot.gd`.
 - Value over a held file: `slot_count` of `resources/crafting_tuning.tres`. Bodies already born with twelve are cut by `Inventory.fit_base()`, of `las-medidas`.
-- A run without this medida changes in nothing, but for two faults mended for the belt too: a garment blown off while its pocket was full, and a kept run whose worn thing lay past the last ordinary slot.
+- A run without this medida changes in nothing, but for one fault mended for the belt too: a kept run whose worn thing lay past the last ordinary slot. The loop that blows a hat off is mended as well, though without the medida no hat has a pocket.
 - Documents: `docs/GAME_DESIGN.md` §6 and §14, `docs/CONTENT_MANIFEST.md`, `docs/JOKES.md`.
 - About 540 lines: 110 of code, 260 of tests, 170 of texts, data and documents. One pull request.

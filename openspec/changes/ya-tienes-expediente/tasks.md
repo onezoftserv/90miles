@@ -14,7 +14,7 @@
 
 ## 3. The cutters
 
-- [ ] 3.1 `CrossingBeat` with a pair and a pushed piece (design D13), read back by a guest. `CutterPass` with the rule on: whose they are, one or a pair, the rocks, sharks and swells put back outside the window, the driftwood left, and the pushed pieces with the lane the host fixes at the call.
+- [ ] 3.1 `CrossingBeat` with a pair and a pushed piece (design D13), read back by a guest. `CutterPass` with the rule on: whose they are, one or a pair, the rocks, sharks and swells put back outside the window, the driftwood left, and the pushed pieces on lane 0.
 - [ ] 3.2 `CrossingCutter`: two beams, no dark side, the second hull; one only where nobody can tie down.
 - [ ] 3.3 Their lines before today's, the loudhailer with the file's number, the row at sea and the sound with two, the heading that sells the plane and El amarillo's line.
 - [ ] 3.4 Import, smoke and GUT pass.

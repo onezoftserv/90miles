@@ -9,7 +9,7 @@
 
 - [ ] 2.1 The world state's key, `receive_trip(kind, date, number, went, seat, medidas)` wherever `lo-que-toca-al-grupo` sends it and in the lobby of a kept trip after `receive_kept_run` (the reader takes the first 8 names and then cuts down), `RunSave.about` and `FORMAT` 3 with the `forget()` of D6, `RunSummary`, the log's text, `RunTrail.standing()`, the twelve numbers' challenge.
 - [ ] 2.2 The notice rows, given out by `_enter_run` on every peer; the libreta's page behind the promise, and `last_entry()` that passes over it; the run menu's button.
-- [ ] 2.3 `ShareText` and `Clave.read` with the names and the brackets (design D13); `test_la_clave.gd`: the words before the four have none of the list, as today, and the whole message with every pair that goes together, in both languages, reads back as the same four words and the same two.
+- [ ] 2.3 `ShareText` and `Clave.read` with the names and the brackets (design D13); `ClaveScreen` says what the message brings («Trae %s.») and its `chosen` hands on the names beside the number; `test_la_clave.gd`: the words before the four have none of the list, as today, and the whole message with every pair that goes together, in both languages, reads back as the same four words and the same two.
 - [ ] 2.4 `run_bot` and its table take `--medidas=`; `--set` reads its value back.
 - [ ] 2.5 Import, smoke and GUT pass.
 
@@ -26,7 +26,7 @@
 - [ ] 4.2 `test_las_medidas_solo.gd` (exactly 1 player, offline, through the shell): the window, the trip, the row, the libreta, the menu, the summary, "Otra vez", the title; left for later and gone on with; given up; the program's window closed; a landing with its stamp the first time and the second; a code with one, and the code dropped; two ticked and then the day's trip; a profile with four runs, one with five and one from v1; no medida in the catalog: no button, no list, no prize. An older copy is a reader that takes formats 1 and 2, a killed program is `clear_all()` and a file still marked open, a closed window is the shell freed.
 - [ ] 4.3 `test_las_medidas_net.gd`: a host with two guests ticks two, the lobby is made again once; a guest who joins later and one who joins halfway read them; a message from a guest is ignored; the three get the stamp, the dead one too.
 - [ ] 4.4 `tests/manual/coop_full_run.gd` takes `--medidas=` with a made-up one that changes the bag's slots and one weight; both ends print what they read, and the co-op job of CI makes that second, short call. In one process a guest shares the host's numbers and proves nothing.
-- [ ] 4.5 `test_las_medidas_hablan.gd`: for every file of `resources/medidas/` and every line of `medidas_text.tres`, each text within its limit in both languages, nobody spoken to as ustedes, and none said to a man only (the marks of `test_mijo_y_mija.gd`).
+- [ ] 4.5 `test_las_medidas_hablan.gd`: for every file of `resources/medidas/` and every line of `medidas_text.tres`, each text within its limit in both languages, nobody spoken to as ustedes, and none said to a man only (the marks of `test_mijo_y_mija.gd`, which comes with `mijo-y-mija`, #646).
 - [ ] 4.6 `test_menu_windows.gd` (its list), `test_el_mando_entero.gd`, `test_a_la_medida_del_dedo.gd`, `test_run_menu.gd`, `test_run_summary.gd`.
 - [ ] 4.7 Import, smoke and GUT pass.
 

@@ -28,9 +28,9 @@ Grade 2, «Aprieta». Not with Operativo nacional nor with Ya tienes expediente 
 | Its card, on every island, the storm key too | Una soga al palo más gordo de la orilla, bien apretá. El viento la jala, pero no se la lleva. | One rope to the thickest post on the shore, pulled tight. The wind tugs at it, but doesn't take it. |
 | Under the launch prompt, with one felt or warned | Viene agua: puede cogerte en el mar. | Rain's coming: it could catch you at sea. |
 | Row, as a squall ends over a tied raft: first | La balsa jaló de la soga toda la turbonada, y la soga no cogió lucha. | The raft tugged at that rope through the whole squall. The rope never lost its cool. |
-| second | Amarrada y entera. Los golpes los cogió el palo. | Tied and in one piece. The post took the beating. |
+| from the second on | Amarrada y entera. Los golpes los cogió el palo. | Tied and in one piece. The post took the beating. |
 | Row, as one begins over a loose raft that loses something: first | La balsa se quedó suelta y la turbonada bailó con ella: le quitó %d. | The raft was loose, and the squall danced with it. It lost %d. |
-| second | Otra vez suelta, y otra vez el baile: %d menos. Con una soga no la saca a bailar nadie. | Loose again, and off dancing again: down %d. Tie one rope on her and nobody asks her to dance. |
+| from the second on | Otra vez suelta, y otra vez el baile: %d menos. Con una soga no la saca a bailar nadie. | Loose again, and off dancing again: down %d. Tie one rope on her and nobody asks her to dance. |
 | Libreta, the first one it held | Amarré la balsa con una soga y aguantó el agua. Mi cuarto en La Habana nunca salió tan bien. | I tied the raft with one rope and it held through the rain. My room in Havana never did that well. |
 
 ## 3. Another one

@@ -25,7 +25,7 @@ Taking fire away and stopping there was tried and is hardly a challenge: the car
 
 - New: `game/resources/medidas/fosforo.tres`, `game/resources/candela_ajena.tres` (the reach of a flame, the stick) and its class.
 - Changed: `scripts/light/light_keeper.gd` (what is lit in a hand and on the ground, a flame near), the thing that lies on the ground (`WorldItem.lit`), `scripts/crafting/crafter.gd`, `scenes/structures/fire.gd` and `scenes/structures/raft_stove.gd` (they ask for one), `scripts/world/humareda.gd` (more than once a run), `scripts/npc/informer_keeper.gd` and `scripts/ai/creature_spawner.gd` (the boat that came for the smoke goes), `scripts/world/rest_keeper.gd` and `resources/hud_text.tres` (words), `tests/helpers/run_bot.gd`.
-- The raft's lamp, lit or out, goes to sea and back as the stove does: `scenes/structures/raft.gd`, `scripts/routes/island_routes.gd`, `scenes/shell/game_shell.gd`, `scenes/crossing/crossing.gd` with its snapshot and its result, `scripts/levels/island_travel.gd`, `scripts/run/run_save_keeper.gd`.
+- The raft's lamp, lit or out, goes to sea and back as the stove does: `scenes/structures/raft.gd`, `scripts/routes/island_routes.gd`, `scenes/shell/game_shell.gd`, `scenes/crossing/crossing.gd` with its snapshot and its result, `scripts/levels/island_travel.gd`, `scripts/run/run_save_keeper.gd` and `scripts/run/run_save.gd` (it copies what the island had key by key).
 - Values over held files: `chance` and `min_island` of `resources/set_pieces/others_fire.tres`, `burn_s` of `resources/humareda_tuning.tres`, the raid's line of `resources/threat_tuning.tres`.
 - A run without this medida changes in nothing.
 - Documents: `docs/GAME_DESIGN.md` §6 and §14, `docs/ISLANDS.md`, `docs/CONTENT_MANIFEST.md`, `docs/JOKES.md`.

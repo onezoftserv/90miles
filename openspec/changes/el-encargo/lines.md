@@ -32,6 +32,7 @@ Grade 1, «Aprieta poco».
 | Row, it was left on the sand | Dejaste la caja en la arena. Ahora sí que pesa. | You left the box on the sand. Now it really weighs on you. |
 | Row, it is on this island: north, south, east, west | La caja llegó primero. Cacarea allá pa'l %s. | The box beat you here. You can hear it clucking, to the %s. |
 | Row, on the last island, for a party with no rope | Al lao de la caja hay una soga. Tu tía piensa en to'. | There's a rope next to the box. Your aunt thinks of everything. |
+| The same, with Temporada ciclónica | Al lao de la caja hay dos sogas: una pa' ella y otra pa' la balsa. Tu tía piensa en to'. | There are two ropes next to the box: one for it and one for the raft. Your aunt thinks of everything. |
 | Prompt of every way off that would leave it | Se queda la caja de tu tía. Eso duele. | Your aunt's box stays. That'll sting. |
 | Libreta, the first time in the run that it gets there first | La caja de mi tía llegó antes que yo. Si sabe el camino, que me cargue ella. | My aunt's box got here before I did. If it knows the way, it can carry me. |
 
@@ -67,7 +68,7 @@ The prompts of the rope and the hold, "¡Sin amarrar!", the tied line and "Aguan
 | `caja` | by itself | La caja siguió sola y le llegó a tu primo. Adentro había otra caja, y en la tapa: «Esta tampoco». También cacarea. | The box went on by itself and reached your cousin. There was another box inside, and on its lid: "Not this one either." It clucks too. |
 | `tia` | dry | En la caja iba tu tía. Lo que cacareaba era ella, dándole quejas de ti a tu primo por teléfono. | Your aunt was in the box. That clucking was her, on the phone with your cousin, complaining about you. |
 | `tia` | wet | En la caja iba tu tía. Lo que cacareaba era ella, llamándote desde la otra punta del cayo. Dice que tú oyes na' más lo que te conviene. | Your aunt was in the box. That clucking was her, calling you from the far end of the cay. She says you only hear what suits you. |
-| `tia` | by itself | La caja siguió sola, con tu tía adentro. Llegó a Cancún. Dice que el hotel, bien, y que el café, una falta de respeto. | The box went on by itself, with your aunt in it. It got to Cancún. The hotel's fine, she says. The coffee is an insult. |
+| `tia` | by itself | La caja siguió sola, con tu tía cacareando adentro. Llegó a Cancún. Dice que el hotel, bien, y que el café, una falta de respeto. | The box went on by itself, with your aunt clucking inside. It got to Cancún. The hotel's fine, she says. The coffee is an insult. |
 | `tamales` | dry | En la caja iban cuarenta tamales y una gallina. Llegó la gallina. | Forty tamales and a hen left in that box. The hen arrived. |
 | `tamales` | wet | En la caja iban cuarenta tamales y una gallina. Llegó la gallina, y pidió agua. | Forty tamales and a hen left in that box. The hen arrived, and asked for water. |
 | `tamales` | by itself | La caja siguió sola, con cuarenta tamales y una gallina. A tu primo le llegó una gallina de once libras. | The box went on by itself, with forty tamales and a hen. What reached your cousin was one eleven-pound hen. |

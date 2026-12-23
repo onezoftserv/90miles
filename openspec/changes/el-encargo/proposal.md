@@ -28,7 +28,7 @@ The first sketch said "you carry a heavy package to land", and counted on today'
 
 ## Impact
 
-- New: `game/resources/medidas/encargo.tres`, `game/scripts/run/encargo.gd` (the box's keeper on the session, and `Encargo.inside`), `game/resources/encargo_tuning.tres` and its class, one row in `heavy_loads.tres`, `resources/npcs/tu_tia.tres` (never placed; it only carries the lines of the last page), three drawings.
+- New: `game/resources/medidas/encargo.tres`, `game/scripts/run/encargo.gd` (the box's keeper on the session, and `Encargo.inside`), `game/resources/encargo_tuning.tres` and its class, one row in `heavy_loads.tres`, `resources/npcs/tu_tia.tres` (never placed; it only carries the ending role, with a condition of its own), `resources/dialogue/tu_tia.tres` (the eighteen lines of the last page), three drawings.
 - Changed: `scripts/interaction/heavy_loads.gd` (`cargo_for`: the box after Felo's thing and before the nearest), `scripts/levels/island_travel.gd` (who rode, who was left; one name more in `SESSION_NODES`), `scenes/ui/interact_prompt.gd` (what every way off says), `scripts/run/libreta.gd` (one promise fewer), `resources/run_save_tuning.tres`, `scripts/crossing/crossing_tareco.gd` (of `felo-y-el-tareco`: it takes any row of its kind), `scenes/shell/game_shell.gd` (the stamp asks a flag), the sound bank (one cluck), `tests/helpers/run_bot.gd`.
 - A run without this medida has no box and nothing of it changes.
 - Documents: `docs/GAME_DESIGN.md` §14, `docs/CONTENT_MANIFEST.md`, `docs/JOKES.md`, `docs/v2/daily-seeds-challenges.md`.

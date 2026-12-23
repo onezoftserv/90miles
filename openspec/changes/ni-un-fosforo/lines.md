@@ -25,13 +25,13 @@ Which one is told goes by the island's number, with the four points of the compa
 | Where | Español | English |
 | --- | --- | --- |
 | Island 1 | ¡Humo pa'l %s! Ahí 'tá tu fósforo: ve con un palo en la mano, y llega antes que la guardia. | Smoke to the %s! There's your match. Go with a stick in hand, and get there before the guard does. |
-| Island 2, and 6 | ¡Humo pa'l %s! Otra candela sola. Llega antes que la guardia, que ellos no piden permiso. | Smoke to the %s! Another fire all alone. Get there before the guard does. They never ask permission. |
+| Island 2 | ¡Humo pa'l %s! Otra candela sola. Llega antes que la guardia, que ellos no piden permiso. | Smoke to the %s! Another fire all alone. Get there before the guard does. They never ask permission. |
 | Island 3 | ¡Humo pa'l %s! Alguien prende y se va. Con lo que cuesta un fósforo. | Smoke to the %s! Somebody lights them and leaves. Do they know what a match costs? |
 | Island 4 | ¡Humo pa'l %s! El dueño nunca 'tá. Esa candela debe ser del Estado. | Smoke to the %s! The owner's never in. That fire must belong to the State. |
 | Island 5 | ¡Humo pa'l %s! Ya es la hora de la visita. | Smoke to the %s! Visiting hours. |
 | Row, its last 60 s, if nobody has taken a flame from it | La candela del vecino se 'tá apagando. Si la querías, era pa' ahora. | The neighbor's fire is dying down. If you wanted it, now's the time. |
 | Row, on taking the first cup | El vecino dejó el agua puesta, ya hervida. En mi edificio eso se cobra. | The neighbor left the water on, already boiled. In my building they'd charge for that. |
-| Row, a boat that came for the smoke leaves | La lancha recogió a los suyos y se fue. Vino na' más que por el humo. | The boat picked up its people and left. It only came for the smoke. |
+| Row, a boat that came for the smoke leaves (in place of today's "La guardia volvió a la lancha: ya miran el mar otra vez.") | La lancha recogió a los suyos y se fue. Vino na' más que por el humo. | The boat picked up its people and left. It only came for the smoke. |
 
 ## 3. The flame
 
@@ -47,8 +47,9 @@ Which one is told goes by the island's number, with the four points of the compa
 | Row, the last stick is half gone | Es el último palo, y va por la mitad. | That's the last stick, and it's half gone. |
 | Row, it went out: burnt down, in the rain too | Se acabó el palo. De vuelta a casa del vecino. | The stick's done. Back to the neighbor's. |
 | Row, it went out: in the water | Se mojó el palo. La candela no sabe nadar. | The stick got wet. Fire can't swim. |
+| Row, it went out: three seconds out of the hand | Se te apagó el palo. La candela quiere que la lleven de la mano. | Your stick went out. A flame likes to be held by the hand. |
 | Prompt that puts out one's own fire, with no other flame on the island | Apagarla (otra no hay) | Put it out (the only one) |
-| Row, a fire of one's own, the first time in the run | Candela prestada, pero ya es la tuya. Échale leña, que otra no hay. | It was borrowed, but it's yours now. Keep it fed, there isn't another. |
+| Row, a fire of one's own, the first time in the run | Candela prestada, pero ya es la tuya. Échale leña, que la del vecino queda lejos. | It was borrowed, but it's yours now. Keep it fed. The neighbor's is a long walk away. |
 | Row, the lamp hung on the raft with a flame beside it | El farol va prendido: con ese prendes en el otro cayo. | The lamp's lit and coming along. You can light things from it on the next cay. |
 | Row, a squall puts out the raft's lamp | Se apagó el farol. Otra vez a tocarle la puerta al vecino. | The lamp's out. Back to knocking on the neighbor's door. |
 | Libreta, the first time in the run that a fire of one's own catches from the neighbor's | Le cogí candela al vecino y no había vecino. Le dejé un «gracias» en la arena, por si es delicao. | I took fire from the neighbor and there was no neighbor. I wrote "thanks" in the sand, in case he's touchy. |

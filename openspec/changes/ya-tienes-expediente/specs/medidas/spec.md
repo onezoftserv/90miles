@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Ya tienes expediente
-With Ya tienes expediente a run SHALL begin with one photo on file, the one on the ID card, and SHALL get one more when the plane or the drone sees somebody ("The plane takes pictures", "The drone takes pictures"). Photos are the party's, not one player's, and each camera SHALL hold one of them at the most until a crossing spends it: a second one by the same camera says how they came out and adds none. A crossing that is not the last SHALL spend every photo there is as it is launched ("A cutter for each photo"). The prompt of every way off the island, but on the last, SHALL say how many there are. A run put down SHALL keep them, and so does an island begun again. Every run has a file number, worked out from the run's number, between 1000 and 9999.
+With Ya tienes expediente a run SHALL begin with one photo on file, the one on the ID card, and SHALL get one more when the plane or the drone sees somebody ("The plane takes pictures", "The drone takes pictures"). Photos are the party's, not one player's, and each camera SHALL hold one of them at the most until a crossing spends it: a second one by the same camera says how they came out and adds none. A crossing that is not the last SHALL spend every photo there is as it is launched ("A cutter for each photo"). The prompt of every way off the island, but on the last, SHALL say how many there are, and nothing when there are none. A run put down SHALL keep them, and so does an island begun again. Every run has a file number, worked out from the run's number, between 1000 and 9999.
 
 It does not go with Operativo nacional, which has the same answer (hide), nor with Temporada ciclónica, whose squalls keep planes, drones and cutters in. With exactly 1 player, offline, the same.
 
@@ -92,7 +92,7 @@ It is the exception to "The American cutter", "The radio brings the cutter" and 
 
 With one it is today's beat: the window, the sweep, the chase, tying down, the dark side. With two, both SHALL sweep in the same window, one from each side, so that no lane is dark: whoever is tied is not seen, as today, and a raft that is seen is reached. Where the vessel has no lash point (the board, a swim) only one SHALL come, and on the board the row SHALL say so; every other vessel can have two, under tow or motor too. A squall keeps them in port as today, and a crossing too short for them opens with a row that says so; the photos are spent.
 
-The sea SHALL not be cleared for them. Driftwood that falls inside the window SHALL stay where it was. Rocks, sharks, swells and waterspouts that fall inside it SHALL come at the nearest free time outside it, or else in the place of a plain piece that one can pick up; what fits nowhere is left out. A free time is as far from every other beat as the plan asks of any two, after the calm start, before the reef and outside a squall's blow; a beat keeps its kind and its lane, and the bottle, the bale and the encounters stay. And each cutter SHALL push one piece of driftwood ahead of it, that comes down the lane the raft was in as the cutter was called, while the light sweeps, and does what any does. So paddling for the dark also gets one out of its way, and tying down does not. The host plans it once and sends it.
+The sea SHALL not be cleared for them. Driftwood that falls inside the window SHALL stay where it was. Rocks, sharks, swells and waterspouts that fall inside it SHALL come at the nearest free time outside it, or else in the place of a plain piece that one can pick up; what fits nowhere is left out. A free time is as far from every other beat as the plan asks of any two, after the calm start, before the reef and outside a squall's blow; a beat keeps its kind and its lane, and the bottle, the bale and the encounters stay. And each cutter SHALL push one piece of driftwood ahead of it, that comes down the raft's own line (lane 0, where the current takes it back whenever nobody paddles), while the light sweeps, and does what any does. So paddling for the dark also gets one out of its way, and tying down does not. The host plans it once and sends it.
 
 The lines of `lines.md` SHALL come before today's, which fill in for the rest. What a capture by either costs and gives is as today. With exactly 1 player, offline, the same.
 
@@ -102,7 +102,7 @@ The lines of `lines.md` SHALL come before today's, which fill in for the rest. W
 - **THEN** two American cutters come at once, one from each side; tied to the mast for the ten seconds of the sweep the player is not seen, and two pieces of driftwood hit the raft
 
 #### Scenario: Solo, one photo and the paddle
-- **GIVEN** one offline player with one photo who paddles three tiles to the dark side as the cutter is called
+- **GIVEN** one offline player with one photo who paddles four tiles to the dark side as the cutter is called, and holds the raft there
 - **WHEN** the light sweeps
 - **THEN** they are not seen, and the piece it pushes goes by in the lane they left
 

@@ -33,13 +33,13 @@ Grade 3, «Aprieta duro». Not with Operativo nacional (both say "hide") nor wit
 | It leaves with none (in place of `avioneta_gone`) | La avioneta se fue sin foto. Retrató arena, y la arena no cruza. | The plane left without a picture. It got sand, and sand doesn't cross. |
 | Libreta, the first photo | Me retrataron desde una avioneta. Toda una vida, y nadie me había sacado de cuerpo entero. | They took my picture from a plane. My whole life, and nobody had ever gotten a full-length shot of me. |
 
-Behind every photo, the plane's or the drone's, goes what it adds:
+The lines for the fire, for the neighbor's fire and for the friends are the drone's too. Where the neighbor's fire was all there was, its line takes the place of the one for leaving with none. Behind every photo, the plane's or the drone's, goes what it adds:
 
 | How many there are now | Español | English |
 | --- | --- | --- |
 | One | Eso es un guardacostas. | That's one cutter. |
 | Two | Otro guardacostas. | That's another cutter. |
-| The same as before: that camera already had one | Ya tenían una: esta es pa' la familia. | They already had one. This one's for the family. |
+| The same as before: that camera already had one | Ya tenían una: esta es pa' la familia. | They had one. That's for the family. |
 
 ## 3. The drone
 
@@ -71,7 +71,7 @@ Behind every photo, the plane's or the drone's, goes what it adds:
 | The first time in the run that a pushed piece hits a raft whose riders are tied | Con la soga puesta no te ven, pero tampoco remas: lo que empujan ellos lo coge la balsa. | With the rope on they can't see you, but you can't paddle. Whatever they push, the raft takes. |
 | The two are called, on a raft or a boat | ¡Uno por la izquierda y otro por la derecha! ¡Amárrate, que no hay lado oscuro! | One on the left, one on the right! Tie down, there's no dark side! |
 | Seen, with two | ¡Nos vieron, y por los dos laos! Péinate, que de esta foto no se escapa nadie. | They saw us, from both sides! Fix your hair, nobody's getting out of this picture. |
-| On a board, where only one comes | Dos fotos y vino uno solo: pa' lo poco que hay que cargar, sobra. | Two photos, and only one showed up. There's so little to haul, one will do. |
+| As a crossing with two opens on a board, where only one comes (a swim with two opens with the line for one) | Dos fotos y vino uno solo: pa' lo poco que hay que cargar, sobra. | Two photos, and only one showed up. There's so little to haul, one will do. |
 | Loudhailer, the Cuban one | Se solicita a la persona de la foto. Si es usted, pare. Si no es, también. | We are looking for the person in this photo. If that is you, stop. If not, stop. |
 | | ¡No disimule! ¡El remolino del pelo es el mismo! | Don't play dumb! That's the same cowlick! |
 | Loudhailer, the American (%d is the file's number) | Atención, expediente %d: en persona se ve más joven. Alto, por favor. | Attention, file %d: you look younger in person. Please stop. |

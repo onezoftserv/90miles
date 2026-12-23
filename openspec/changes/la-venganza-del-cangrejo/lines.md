@@ -37,12 +37,13 @@ Grade 1, «Aprieta poco». It goes with all of them.
 | The same, if there was a coconut | Cuota completa. Con ese coco tienen pa' to'a la noche, y sin machete. | Ration paid. That coconut will keep them busy all night. They don't own a machete. |
 | The same, if something in it had gone bad | Cuota completa. Había algo pasao, y se lo llevaron igual: con la cuota no se escoge. | Ration paid. Some of it had gone bad, and they took it anyway. You don't get to pick with rations. |
 | Row, paid with the wave in line | Cogieron la cuota y el recargo y dieron media vuelta. Protestando, pero vuelta. | They took the ration and the late fee and turned around. Grumbling, but they turned. |
-| Refused: kicking a nest that was paid | Ya pagaste. No lo provoques. | You've paid. Don't push it. |
-| Refused: kicking one with something already in it | Ya le dejaron algo. No lo provoques. | Somebody already left him something. Don't push it. |
+| Refused: kicking a nest that was paid | Eso ya 'tá pagao. No lo provoques. | It's paid. Don't push it. |
+| Refused: kicking one with something already in it | Ya tiene algo adentro. No lo provoques. | There's already something in there. Don't push it. |
 | Row, to the others, when somebody kicks in an empty one | %s le tumbó la oficina al cangrejo. Esta noche vienen a cobrar. | %s wrecked the crab's office. Tonight they're coming to collect. |
 | Row, the first piece of small food in the run; and refused, with fewer than three | Eso es menudo: van tres por una. El cangrejo cobra en billete grande. | That's small change: three of those count as one. The crab doesn't take coins. |
 | Row, a dead friend lays a piece | %s llevó la cuota. Entre cangrejos se entienden. | %s took the ration over. Crabs understand each other. |
-| Refused: paying a nest that was kicked in | Le tumbaste la oficina. Hoy no atienden. | You wrecked his office. They're closed today. |
+| Refused: paying a nest that was kicked in, to whoever kicked it | Le tumbaste la oficina. Hoy no atienden. | You wrecked his office. They're closed today. |
+| The same, to anybody else | Le tumbaron la oficina. Hoy no atienden. | Somebody wrecked his office. They're closed today. |
 | Libreta, at the end of the first night in which a paid nest sent nobody | Le dejé la cuota al cangrejo y no salió nadie. Cumplió. Ahora, si no duermo, la culpa es mía. | I left the crab his ration and nobody came out. He kept his word. Now if I can't sleep, it's on me. |
 
 One crab, one coconut and something bad in the same ration: the crab's row wins, then what had gone bad.

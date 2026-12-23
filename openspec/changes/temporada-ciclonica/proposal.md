@@ -25,7 +25,7 @@ What is missing is what every Cuban does when the sky goes dark: run and tie thi
 ## Impact
 
 - New: `game/resources/medidas/temporada.tres`.
-- Changed: `scenes/structures/raft.gd` (when it may be tied, a half-fed job closed for it, what a squall does to it), `scenes/levels/sandbar_island.gd` (tells it that one has begun), `scripts/crossing/crossing_plan.gd` (a felt squall in the plan), `scripts/world/weather_cycle.gd` (how long until it breaks; a felt squall dropped as another weather is warned), `scripts/world/world_sky.gd` (the count), `scenes/ui/weather_watch.gd` (the line by its number), `scripts/ui/objective.gd`, `scenes/ui/run_hud.gd` (the rows), `resources/hud_text.tres`, `tests/helpers/run_bot.gd`.
+- Changed: `scenes/structures/raft.gd` (when it may be tied, a half-fed job closed for it, what a squall does to it), `scenes/levels/sandbar_island.gd` (tells it that one has begun), `scripts/crossing/crossing_plan.gd` (a felt squall in the plan), `scripts/world/weather_cycle.gd` (how long until it breaks; a felt squall dropped as the hurricane is warned), `scripts/world/world_sky.gd` (the count), `scenes/ui/weather_watch.gd` (the line by its number), `scripts/ui/objective.gd`, `scenes/ui/run_hud.gd` (the rows), `resources/hud_text.tres`, `tests/helpers/run_bot.gd`.
 - Values over held files: `rise_per_s` of `resources/squall_pressure.tres`, `inputs/rope` and the two descriptions of `resources/recipes/raft_amarrar.tres`.
 - A run without this medida changes in nothing.
 - Two plans of v2 pay in rain at sea and get cheaper with it: the `turbonada` heading of `mas-letra-chiquita` and the Russian fridge of `el-frio-y-el-merengue`. Left as they are.

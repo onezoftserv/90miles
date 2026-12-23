@@ -8,7 +8,7 @@
 ## 2. What is worn
 
 - [ ] 2.1 `Inventory`: the slot and the pocket of each worn thing, the cap of eight and of fourteen, taking off, swapping one for another of the same place, handing it over, dying.
-- [ ] 2.2 `Equipo.blow_off` from the first slot again after each thing it takes, and `RunSaveKeeper._fill_bag` with the worn ones one at a time (design D8); both have a test with the belt and no medida.
+- [ ] 2.2 `Equipo.blow_off` from the first slot again after each thing it takes, and `RunSaveKeeper._fill_bag` with the worn ones one at a time (design D8); `_fill_bag` has a test with the belt and no medida, and `blow_off` has one with a made-up garment that a squall takes and that adds slots, for nothing in today's game is both.
 - [ ] 2.3 The nine lines and the one for four things on, each once a run, to the wearer only; the card's words; the refusal and the squall's warning.
 - [ ] 2.4 Import, smoke and GUT pass.
 

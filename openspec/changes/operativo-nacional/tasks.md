@@ -9,14 +9,14 @@
 ## 2. The fuel
 
 - [ ] 2.1 `Combustible` (design D5) and `combustible_tuning.tres`.
-- [ ] 2.2 `PatrolRoute.State.DRY` (design D6), every patrol but one that passes by, the jet-ski too, a docked and an anchored boat as they were; `LaunchSight.seen_in`: nobody sees; the clock of the stay holds; Tania's forecast.
+- [ ] 2.2 `PatrolRoute.State.DRY` (design D6), every patrol but one that passes by, the jet-ski too, a docked and an anchored boat as they were; `LaunchSight.seen_in`: nobody sees; the clock of the stay holds; Tania's forecast; no row says that they watch the sea again before the fuel comes, and then one says it for both.
 - [ ] 2.3 `RestKeeper`: the wait ends, and a siesta with the raft built, with their own notice.
-- [ ] 2.4 The launch's first press in the gap with somebody missing. The sounds: an engine that coughs (three takes), a few people clapping, by `tools/sound`, with their writing.
+- [ ] 2.4 The launch's first press in the gap with somebody missing. The sounds: an engine that coughs (three takes), a few people clapping, by `tools/audio`, with their writing.
 - [ ] 2.5 Import, smoke and GUT pass.
 
 ## 3. The hour
 
-- [ ] 3.1 The row at dawn and on landing, its three ways by turns, the hour in words in both languages; the row as they stop and as they start, by who reads it (raft built, none, lying down, chased).
+- [ ] 3.1 The row at dawn, on landing by day and to whoever comes in by day, its three ways by turns, the hour in words in both languages; the row as they stop and as they start, by who reads it (raft built, none, lying down, chased).
 - [ ] 3.2 `DayStripView`: the mark, 6 px long under the strip, with a drum of 3×4 (drawn by `tools/art`).
 - [ ] 3.3 `Objective`: two states more; the hint under the raft's prompt.
 - [ ] 3.4 The three calls of a boat that stops, in the call windows; the libreta's line.
@@ -35,5 +35,5 @@
 
 - [ ] 5.1 The bot with `--medidas=operativo`: careful, middling and novice, 40 numbers alone and 20 with four (with these, people taken and the longest stay too), against none, and each pair with the medidas already built, 20 numbers alone (the one to watch is Equipaje de mano: both wear on thirst); to the Duet chat. If the careful one lands less than half of the numbers it lands without it, it is not for Saturdays (`el-sabado-con-medida` D3).
 - [ ] 5.2 Captures: the strip with its mark in both languages, a dry boat by day beside the beach, the goal before and in the gap, at 640×360 and on the phone's size.
-- [ ] 5.3 `docs/GAME_DESIGN.md` §9 and §14 (its line of the old challenges says "every island"), `docs/ISLANDS.md` (the chains' table and the lighthouse), `docs/CONTENT_MANIFEST.md`, `docs/JOKES.md`, `tasks/operativo-nacional.md`.
+- [ ] 5.3 `docs/GAME_DESIGN.md` §9 and §14 (what this medida does; `las-medidas` took the old line out), `docs/v2/daily-seeds-challenges.md`, `docs/ISLANDS.md` (the chains' table and the lighthouse), `docs/CONTENT_MANIFEST.md`, `docs/JOKES.md`, `tasks/operativo-nacional.md`.
 - [ ] 5.4 Import twice, smoke, GUT, the Python tool suites, `openspec validate`.
