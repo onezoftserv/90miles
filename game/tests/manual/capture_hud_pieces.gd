@@ -78,6 +78,7 @@ func _ready() -> void:
 		await _coming()
 		await _phantoms()
 		await _sky()
+		await _heard()
 	_shell.back_to_title()
 	await _frames(2)
 	get_tree().quit()
@@ -131,6 +132,7 @@ func _crew() -> void:
 		mate.player_input.enabled = false
 		mate.global_position = _body.global_position + Vector2(step, 22.0)
 		step += 40.0
+	session.roster_updated.emit()
 	session.body(5).meters.health = 62.0
 	session.body(5).meters.thirst = 41.0
 	session.body(6).meters.health = 88.0
@@ -484,6 +486,26 @@ func _phantoms() -> void:
 			spot._place_figure(_body)
 	await _frames(4)
 	await _save("phantoms")
+
+
+# What is heard, in writing; a candle owed on the health bar; and the wait before a run.
+func _heard() -> void:
+	if not _wanted("heard"):
+		return
+	WrittenSounds.on = true
+	_body.meters.make_promise(20.0, 40.0)
+	await _frames(4)
+	AudioManager.play_sfx_at(&"dog_bark", -6.0, -0.7)
+	AudioManager.play_sfx_at(&"thunder", -6.0, 0.7)
+	await _frames(8)
+	await _save("heard")
+	WrittenSounds.on = false
+	var waiting: Array[bool] = [true]
+	_shell.load_wait.cover(func() -> bool: return waiting[0])
+	await _frames(20)
+	await _save("wait")
+	waiting[0] = false
+	await _frames(40)
 
 
 func _sky() -> void:

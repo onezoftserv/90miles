@@ -1,0 +1,68 @@
+extends GutTest
+## con-nombre-y-apellido: a hurt teammate's name and health over their head can be read on sand, in the rain and
+## at night (art-pass "Head anchor", ui-shell "HUD layout"), and the wait before a run has the raft on it. One
+## player offline has no tag over anybody and the same wait.
+
+const TAG_SCENE: PackedScene = preload("res://scenes/ui/name_tag.tscn")
+
+
+func _tag(health: float) -> NameTag:
+	var body := Node2D.new()
+	add_child_autofree(body)
+	var meters := SurvivalMeters.new()
+	body.add_child(meters)
+	meters.set_physics_process(false)
+	meters.health = health
+	var tag := TAG_SCENE.instantiate() as NameTag
+	tag.player_name = "Ñico de la Loma1"
+	tag.meters = meters
+	body.add_child(tag)
+	return tag
+
+
+func test_the_strip_turns_where_the_salud_row_does() -> void:
+	assert_eq(NameTag.color_at(99.0), HudStyle.GREEN)
+	assert_eq(NameTag.color_at(MeterBar.WARN_LOW), HudStyle.ORANGE)
+	assert_eq(NameTag.color_at(MeterBar.CRITICAL_LOW), HudStyle.ALERT)
+
+
+func test_a_sliver_of_health_is_a_pixel_and_none_is_none() -> void:
+	var fill := _tag(1.0).get_node(^"Strip/Fill") as ColorRect
+	assert_eq(fill.size, Vector2(1.0, 2.0))
+	assert_eq(fill.color, HudStyle.ALERT)
+	assert_eq((_tag(0.0).get_node(^"Strip/Fill") as ColorRect).size.x, 0.0)
+	assert_eq((_tag(50.0).get_node(^"Strip/Fill") as ColorRect).size.x, NameTag.STRIP_WIDTH / 2.0)
+
+
+func test_the_name_has_its_dark_line_and_its_own_light() -> void:
+	var tag := _tag(40.0)
+	assert_eq(tag.label.get_theme_constant(&"outline_size"), 2)
+	assert_eq(tag.label.get_theme_color(&"font_outline_color"), HudStyle.OUTLINE)
+	assert_eq((tag.material as CanvasItemMaterial).light_mode, CanvasItemMaterial.LIGHT_MODE_UNSHADED, "the night does not dim it")
+	for part: NodePath in [^"Label", ^"Strip", ^"Strip/Fill"]:
+		assert_true((tag.get_node(part) as CanvasItem).use_parent_material, str(part))
+
+
+func test_the_name_stands_clear_of_the_strip_and_the_strip_of_the_hair() -> void:
+	var tag := _tag(40.0)
+	var strip := tag.get_node(^"Strip") as ColorRect
+	assert_eq(tag.label.position.y, NameTag.LABEL_TOP_PX, "where the prompt measures from")
+	assert_lte(tag.label.get_rect().end.y, strip.position.y + 0.5)
+	assert_eq(strip.get_rect().end.y, NameTag.ANCHOR_GAP_PX, "the strip ends on the head's anchor")
+	assert_lte(HudStyle.text_px(tag.label.text), tag.label.size.x, "the longest name fits")
+
+
+func test_the_raft_rides_over_the_line_while_a_run_is_made() -> void:
+	var wait := LoadWait.new()
+	add_child_autofree(wait)
+	var busy: Array[bool] = [true]
+	wait.cover(func() -> bool: return busy[0])
+	var raft: LoadWait.WaitRaft = wait._raft
+	assert_true(raft.is_visible_in_tree())
+	wait._dots_s = LoadWait.DOT_S * 1.5
+	wait._process(0.0)
+	assert_eq(raft.beat, 1, "it moves with the dots")
+	assert_eq(raft.mouse_filter, Control.MOUSE_FILTER_IGNORE)
+	busy[0] = false
+	await wait_seconds(1.0)
+	assert_false(wait.visible)

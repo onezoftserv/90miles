@@ -1,0 +1,22 @@
+## ADDED Requirements
+
+### Requirement: The look of a teammate's name over their head
+While a teammate's name shows over their head ("HUD layout"), it SHALL have the game's dark line around every letter, and the health strip under it SHALL be a framed bar 18 px wide with 2 px of health in it: green, orange from the step where the Salud row warns (50 or less) and red from its alert step (25 or less). Any health at all SHALL show at least 1 px. Neither the night nor the weather SHALL dim them. The strip SHALL end on the head's anchor and cover no hair. A solo player sees no name over anybody.
+
+#### Scenario: A hurt friend in the rain
+- **GIVEN** two players on bright sand in a squall, one of them with 12 health
+- **WHEN** the other looks at them
+- **THEN** the name reads cream with a dark line round it, and the strip under it shows 2 px of red
+
+#### Scenario: One player offline
+- **GIVEN** a run with exactly 1 player
+- **WHEN** they are hurt
+- **THEN** no name or strip shows over their head; their health is the Salud row
+
+### Requirement: The look of the wait before a run
+While a run that cannot start yet is being made, the screen SHALL show the voyage's raft on a few strokes of sea over the line that says so. The raft SHALL move a step up and down with the line's dots, and nothing else SHALL move.
+
+#### Scenario: Going on with a kept run
+- **GIVEN** one player who presses "Seguir el viaje" on a late island
+- **WHEN** the island is still being made
+- **THEN** the raft rides over the line until it is ready, and both go together

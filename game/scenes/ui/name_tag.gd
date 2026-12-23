@@ -3,12 +3,15 @@ extends Node2D
 ## ui-shell "HUD layout": a teammate's name and a thin health strip over their head, shown only
 ## while their health is not full (Shattered Pixel Dungeon and DCSS overhead bars). Every frame it
 ## follows its player's head anchor (art-pass "Head anchor"; design.md P4): its origin 2 px above
-## the anchor, so the 1 px strip under the origin ends on the anchor and covers no hair.
+## the anchor, so the strip ends on the anchor and covers no hair.
+## con-nombre-y-apellido: the name has the game's dark line around it and the strip a frame, two pixels of
+## health in it that turn orange and red where the teammate's own Salud row does. The night and the rain do
+## not dim them: a hurt friend is found by them.
 
 ## The origin sits this far above the player's head anchor.
 const ANCHOR_GAP_PX: float = 2.0
 ## The label's top below the origin, as name_tag.tscn places it.
-const LABEL_TOP_PX: float = -9.0
+const LABEL_TOP_PX: float = -12.0
 const STRIP_WIDTH: float = 16.0
 const LOOK_NAME: StringName = &"BodyLook"
 
@@ -48,4 +51,13 @@ func refresh() -> void:
 		return
 	var health: float = meters.health
 	visible = health < SurvivalMeters.MAX_VALUE
-	_fill.size.x = STRIP_WIDTH * clampf(health / SurvivalMeters.MAX_VALUE, 0.0, 1.0)
+	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
+	_fill.size.x = clampf(ceilf(STRIP_WIDTH * health / SurvivalMeters.MAX_VALUE), 0.0, STRIP_WIDTH)
+	_fill.color = color_at(health)
+
+
+## con-nombre-y-apellido: the strip's colour at `health`, by the steps of the meters' rows.
+static func color_at(health: float) -> Color:
+	if health <= MeterBar.CRITICAL_LOW:
+		return HudStyle.ALERT
+	return HudStyle.ORANGE if health <= MeterBar.WARN_LOW else HudStyle.GREEN

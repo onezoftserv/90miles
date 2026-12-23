@@ -2,24 +2,36 @@
 
 [ext_resource type="Script" path="res://scenes/ui/name_tag.gd" id="1_tag"]
 
+[sub_resource type="CanvasItemMaterial" id="own_light"]
+light_mode = 1
+
 [node name="NameTag" type="Node2D"]
 z_index = 20
+material = SubResource("own_light")
 script = ExtResource("1_tag")
 
 [node name="Label" type="Label" parent="."]
+use_parent_material = true
 offset_left = -40.0
-offset_top = -9.0
+offset_top = -12.0
 offset_right = 40.0
+offset_bottom = -2.0
+theme_override_colors/font_outline_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+theme_override_constants/outline_size = 2
 horizontal_alignment = 1
 
 [node name="Strip" type="ColorRect" parent="."]
-offset_left = -8.0
-offset_top = 1.0
-offset_right = 8.0
+use_parent_material = true
+offset_left = -9.0
+offset_top = -2.0
+offset_right = 9.0
 offset_bottom = 2.0
 color = Color(0.13333333, 0.1254902, 0.20392157, 1)
 
 [node name="Fill" type="ColorRect" parent="Strip"]
-offset_right = 16.0
-offset_bottom = 1.0
+use_parent_material = true
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 17.0
+offset_bottom = 3.0
 color = Color(0.41568627, 0.74509804, 0.18823529, 1)
