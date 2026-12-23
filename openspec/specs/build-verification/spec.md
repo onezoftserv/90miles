@@ -92,7 +92,7 @@ The import, the smoke run and GUT SHALL pass on a machine with no platform SDK, 
 
 #### Scenario: Solo offline on the shipped backend
 - **GIVEN** the shipped backend (ENet) and exactly 1 player
-- **WHEN** the main scene boots to the title and the player picks "Jugar solo"
+- **WHEN** the main scene boots to the title and the player picks "Jugar a solas"
 - **THEN** the run is on the offline peer, no network port is opened and the backend receives no host, join or leave call
 
 ### Requirement: Co-op full run
@@ -200,7 +200,7 @@ The repository SHALL be able to make, with one command and with one workflow sta
 - **THEN** no build is made
 
 ### Requirement: A build names its commit
-A build's version SHALL be the project's number followed by the count of commits that led to it, with the commit's short hash when it is not on main. Nobody writes it by hand, and the title shows it.
+A build's version SHALL be the project's number followed by the count of commits that led to it, with the commit's short hash when it is neither on main nor on `v1`, the branch where the released v1 is mended. Nobody writes it by hand, and the title shows it. A commit that is on only one of the two SHALL be refused while both say the same number, and a version SHALL lead back to its commit, on `v1` before main.
 
 #### Scenario: The same commit twice
 - **WHEN** two machines build the same commit
@@ -211,12 +211,27 @@ A build's version SHALL be the project's number followed by the count of commits
 - **WHEN** a build is asked for
 - **THEN** it is refused and says how to get the rest
 
+#### Scenario: A fix to v1
+- **GIVEN** main at 1.5 and a branch `v1` with one commit more than the release 1.0.1650
+- **WHEN** that commit is built
+- **THEN** its version is 1.0.1651, with no hash
+
+#### Scenario: Two lines with one number
+- **GIVEN** a branch `v1` with a fix and a main that went on, both at 1.0
+- **WHEN** the last commit of either is built
+- **THEN** it is refused and says to raise main's number
+
+#### Scenario: A player's report
+- **GIVEN** a report that begins with 1.0.1650
+- **WHEN** `build.py --which 1.0.1650` runs
+- **THEN** it says the commit that copy was made of
+
 ### Requirement: The exported program is played
 Every build made by the workflow SHALL be played on Windows from its zip: opening, a solo run started and walked with the keyboard, settings found again at the next launch, a solo run cut by killing the program and gone on with, a whole run by the bot, and a co-op run between two programs. Any engine or script error fails it, except the ones the release engine is known to log as a run is taken down.
 
 #### Scenario: Alone
 - **GIVEN** exactly 1 player and a program just unzipped
-- **WHEN** they give their name and pick "Jugar solo"
+- **WHEN** they give their name and pick "Jugar a solas"
 - **THEN** the run starts and the keys walk the player, with no port opened
 
 #### Scenario: The next launch
@@ -340,19 +355,24 @@ The check that plays the Android program SHALL also host a game there. A lobby t
 - **THEN** the check fails and says so
 
 ### Requirement: A release is opened as a stranger would
-The Build workflow SHALL open the Windows zip on a clean Windows machine with Explorer, the keyboard and the mouse alone: marked as downloaded, extracted into a folder whose name has a space and accents, opened for the first time on each usual size of screen, played alone, hosted from, opened again the day after, and thrown away. It SHALL keep a picture of each step to be looked at by a person, and SHALL fail when a step that can be measured goes wrong.
+The Build workflow SHALL open the Windows zip on a clean Windows machine with Explorer, the keyboard and the mouse alone: marked as downloaded, extracted, opened for the first time on each usual size of screen, played alone, gone on with the day after, saved from the menu, hosted from, and thrown away. It SHALL keep a picture of each step to be looked at, and SHALL fail when a step that can be measured goes wrong.
 
 #### Scenario: A person alone
-- **GIVEN** the zip and exactly 1 player, with no other computer
+- **GIVEN** the zip, extracted into a folder whose name has a space and accents, and exactly 1 player with no other computer
 - **WHEN** they choose English, write a name with an accent, start a run and close it with the X
 - **THEN** the name and the language are kept, the game opened no connection and no port, and the next launch offers to go on
+
+#### Scenario: The run of the evening before
+- **GIVEN** a run alone closed with the X
+- **WHEN** the next launch's first button is pressed, and then Esc and "Guardar y salir"
+- **THEN** the run that opens has the seed of the one that was closed, and leaving it goes back to the title, which offers it again
 
 #### Scenario: Thrown away
 - **WHEN** the game is closed and its folder deleted
 - **THEN** nothing holds the folder, and what stays is only the game's folder of saves, which LEAME.txt names
 
 #### Scenario: A menu that changed
-- **GIVEN** a pull request that adds a button to the title or the lobby
+- **GIVEN** a pull request that adds a button to the title, the run's menu or the lobby
 - **WHEN** its tests run
 - **THEN** they press the rehearsal's own keys in the game with 1 player and fail if those lead somewhere else, so the rehearsal is not found broken on the day of a release
 
@@ -409,3 +429,31 @@ The check a developer runs just before merging a pull request SHALL read the pul
 #### Scenario: GitHub does not answer
 - **WHEN** the pull request's checks cannot be read
 - **THEN** the check says so and ends with a failure
+
+### Requirement: A fix is tried against the copies players have
+When the Build is asked for a copy that names older versions, it SHALL make each of them again from its commit and fail unless the new copy, opened over the older one's saves, reads the same profile and goes on with its kept run, and the two copies play a whole co-op run together, each hosting once.
+
+#### Scenario: The player's own computer
+- **GIVEN** exactly 1 player, offline, with an older copy that landed a run, spent points in Recuerdos and was closed in the middle of another
+- **WHEN** they open the new copy
+- **THEN** everything the older one read in the profile is read the same, and the title offers the run and goes on with it
+
+#### Scenario: A friend who did not update
+- **GIVEN** a new copy that names the older version
+- **WHEN** one of them hosts and the other joins
+- **THEN** they play every island to the shore, whichever hosts
+
+#### Scenario: A first copy
+- **WHEN** the Build runs with its box empty
+- **THEN** no older copy is made, and the new one names nobody
+
+### Requirement: A cloud session sees the rehearsal's pictures
+The Build workflow SHALL print the rehearsal's pictures, small, in the log of a job of their own, because a cloud session can read a log and cannot fetch what is kept with a run.
+
+#### Scenario: The pictures are read
+- **WHEN** `log_pictures.py read` is given that job's log
+- **THEN** it writes one picture for each step of the rehearsal
+
+#### Scenario: The pictures cannot be printed
+- **WHEN** the job that prints them fails
+- **THEN** the Build is as green as the copy is good
