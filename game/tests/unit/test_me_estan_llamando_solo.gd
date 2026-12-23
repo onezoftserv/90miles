@@ -103,18 +103,25 @@ func test_away_for_long_with_the_host_away_too_it_waits_and_joins_once() -> void
 	assert_eq(_shell._was_in, "127.0.0.1:1", "nobody answering is not taken for a firewall")
 
 
-func test_a_run_kept_for_another_day_is_not_joined_again() -> void:
-	_shell.start_solo()
-	_shell._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
-	_shell.session.put_away = true
-	_shell._on_host_lost()
-	assert_not_null(_shell.host_lost_screen)
-	var call := _call()
-	call.leave(_shell)
-	_now += 600.0
-	call.come_back(_shell)
-	assert_eq(_shell.flow, GameShell.Flow.HOST_LOST, "the window that says so stays")
-	assert_not_null(_shell.host_lost_screen)
+func test_a_run_the_host_kept_or_gave_up_is_not_joined_again() -> void:
+	for word: StringName in [&"put_away", &"called_off"]:
+		_shell.back_to_title()
+		await wait_process_frames(2)
+		_shell.start_solo()
+		_shell._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+		_shell.session.set(word, true)
+		var call := _call()
+		call.leave(_shell)
+		_now += 600.0
+		call.come_back(_shell)
+		assert_eq(_shell.flow, GameShell.Flow.RUN, "%s: heard, and the line is about to go" % word)
+		_shell._on_host_lost()
+		assert_not_null(_shell.host_lost_screen)
+		call.leave(_shell)
+		_now += 600.0
+		call.come_back(_shell)
+		assert_eq(_shell.flow, GameShell.Flow.HOST_LOST, "%s: the window that says so stays" % word)
+		assert_not_null(_shell.host_lost_screen)
 
 
 func test_the_phone_says_it_leaves_and_that_it_is_back() -> void:

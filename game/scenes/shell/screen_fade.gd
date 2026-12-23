@@ -105,6 +105,13 @@ static func over(node: Node) -> ScreenFade:
 	return null
 
 
+## cada-cosa-a-su-hora: whether that fade hides `node`'s screen, wholly or in part: what would be shown or heard there
+## waits until it can be seen.
+static func hides(node: Node) -> bool:
+	var fade: ScreenFade = over(node)
+	return fade != null and fade.is_busy()
+
+
 ## Whether the screen is anything but clear.
 func is_busy() -> bool:
 	return phase != Phase.IDLE
@@ -327,5 +334,6 @@ func _draw_state() -> void:
 		return
 	visible = phase != Phase.IDLE
 	shade.color = Color(colour, alpha)
-	header_label.modulate.a = alpha
-	text_label.modulate.a = alpha
+	var told: float = clampf(inverse_lerp(tuning.words_from, 1.0, alpha), 0.0, 1.0)
+	header_label.modulate.a = told
+	text_label.modulate.a = told

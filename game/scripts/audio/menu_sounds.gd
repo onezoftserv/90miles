@@ -8,6 +8,9 @@ extends Node
 ## - It plays on voices the solo pause does not freeze (AudioManager.play_ui).
 ## - los-menus-contestan: what no button says, a screen does (`say`): refused, nobody answers, kept. A line of the
 ##   landing card, the storyteller's card and a note put down are heard as they are seen.
+## - cada-cosa-a-su-hora: a run's end is told in order: what was won, then the level, then a lost run's tune
+##   (SummaryScreen says when the bells are over and all of it is out). In the lobby a friend is heard to sit down when
+##   they do, and not while they still read how it went.
 ## It reads the interface and changes nothing.
 
 ## How much each kind of sound says, the least first.
@@ -46,13 +49,15 @@ var _moved_s: float = -INF
 var _in_menu: bool = false
 var _run_menu_open: bool = false
 var _lobby: LobbyScreen = null
-var _aboard: int = -1
-# How everybody aboard was last seen dressed, and by seat when a new look not yet told was put on.
-var _looks: PackedStringArray = []
+# How everybody aboard was last seen dressed, by peer: "" for whoever does not stand there yet. By peer too, when they put
+# on a new look not yet told, and since when one just listed stands there.
+var _looks: Dictionary[int, String] = {}
 var _changed_s: Dictionary[int, float] = {}
-# The landing card on the screen, and how many of its lines were heard.
+var _listed_s: Dictionary[int, float] = {}
+# The landing card on the screen, how many of its lines were heard, and how many leaves turned.
 var _ending: LibretaEnding = null
 var _lines: int = 0
+var _leaves: int = 0
 var _in_scene: bool = false
 # The storyteller's card that waits its turn, since when, and when something that has a name was last heard.
 var _card: NoteLabel = null
@@ -61,13 +66,15 @@ var _named_s: float = -INF
 # The loops that are up.
 var _loops: Dictionary[StringName, bool] = {}
 var _summary: SummaryScreen = null
-# When the card of the summary on the screen was first in sight, the prizes still to be heard, and when the next is.
-# Prizes that came out and are still to be heard, how many came out, and how many of the small ones were heard.
+# Prizes that came out and are still to be heard, how many came out, when the next may be, and how many of the small ones
+# were heard. Then the level, and the tune a lost run closes on, not before `_tune_s`.
 var _prizes: Array[StringName] = []
 var _prizes_seen: int = 0
 var _next_prize_s: float = -INF
 var _rung: int = 0
 var _level_told: bool = false
+var _tune_told: bool = false
+var _tune_s: float = -INF
 
 
 func _init() -> void:
@@ -166,7 +173,7 @@ func _on_added(node: Node) -> void:
 		_hook(node, &"dismissed", _on_back)
 	elif node is MapPage:
 		_ask(tuning.map_open_id, Weight.PAPER)
-		_hook(node, &"tree_exiting", _on_map_folded)
+		_hook(node, &"hidden", _on_map_folded.bind(node))
 	elif node is LibretaPage:
 		_ask(tuning.page_id, Weight.PAPER)
 	elif node is SignNote:
@@ -177,7 +184,9 @@ func _on_added(node: Node) -> void:
 	elif node is LibretaEnding:
 		_ending = node as LibretaEnding
 		_lines = 0
+		_leaves = 0
 		_in_scene = false
+		_hook(node, &"finished", _on_libreta_shut.bind(node))
 	elif node is CraftList:
 		_hook(node, &"opened", _on_window)
 		_hook(node, &"closed", _on_back)
@@ -198,8 +207,9 @@ func _on_added(node: Node) -> void:
 		_hook(node, &"visibility_changed", _on_run_menu.bind(node))
 	elif node is LobbyScreen:
 		_lobby = node as LobbyScreen
-		_aboard = -1
+		_looks.clear()
 		_changed_s.clear()
+		_listed_s.clear()
 	elif node is SummaryScreen:
 		_summary = node as SummaryScreen
 		_prizes.clear()
@@ -207,6 +217,8 @@ func _on_added(node: Node) -> void:
 		_rung = 0
 		_next_prize_s = -INF
 		_level_told = false
+		_tune_told = false
+		_tune_s = -INF
 
 
 func _hook_button(button: BaseButton) -> void:
@@ -322,8 +334,16 @@ func _on_note_shut() -> void:
 	_ask(tuning.note_shut_id, Weight.BACK)
 
 
-func _on_map_folded() -> void:
-	_ask(tuning.map_close_id, Weight.PAPER)
+# In the frame that folds it, whose button or key is then not heard as well. Not when what is around it goes.
+func _on_map_folded(map: MapPage) -> void:
+	if not map.visible:
+		_ask(tuning.map_close_id, Weight.PAPER)
+
+
+# A scene left or read to its end was never on paper.
+func _on_libreta_shut(card: LibretaEnding) -> void:
+	if card.shown_count() > 0 and not card.in_scene():
+		_ask(tuning.note_shut_id, Weight.PAPER)
 
 
 # The run menu opens on a key and shuts on one: neither presses a button.
@@ -342,50 +362,80 @@ func _on_run_menu(menu: PauseMenu) -> void:
 func _step_lobby() -> void:
 	if not is_instance_valid(_lobby) or not _lobby.is_node_ready() or _lobby.is_queued_for_deletion():
 		return
-	var now: int = _lobby.rows().size()
-	if now == _aboard:
-		_step_looks()
+	var now: Dictionary[int, String] = {}
+	var shown: PackedStringArray = _lobby.crew.shown()
+	var peers: Array[int] = _lobby.seated()
+	for seat: int in mini(peers.size(), shown.size()):
+		now[peers[seat]] = shown[seat]
+	var before: Dictionary[int, String] = _looks
+	_looks = now
+	if before.is_empty():
+		# The first list is who was there already; a guest is the one who has just sat down, unless the host's call to
+		# another trip brought everybody.
+		if not now.is_empty() and not _lobby.is_host and not _lobby.rematch:
+			_play(tuning.seat_in_id)
 		return
-	# The first count is who was there already; a guest is the one who has just sat down, unless the host's call to
-	# another trip brought everybody.
-	if _aboard > 0:
-		_play(tuning.seat_in_id if now > _aboard else tuning.seat_out_id)
-	elif now > 0 and not _lobby.is_host and not _lobby.rematch:
+	_step_seats(before)
+	_step_looks(before)
+
+
+# Who comes and who goes. Whoever is listed and stands there has sat down; a friend whom the host's call brought may
+# still read how it went, and sits down when they come to stand there.
+func _step_seats(before: Dictionary[int, String]) -> void:
+	# Whoever goes home from their summary leaves no chair: nobody heard them sit down.
+	var left: bool = before.keys().any(func(peer: int) -> bool: return not _looks.has(peer) and not before[peer].is_empty() and not _listed_s.has(peer))
+	var sat: bool = false
+	for peer: int in _looks:
+		if _looks[peer].is_empty():
+			_listed_s.erase(peer)
+		elif not before.has(peer) and _lobby.is_host and _lobby.rematch:
+			_listed_s[peer] = clock.call()
+		elif not before.has(peer) or before[peer].is_empty():
+			sat = true
+	for peer: int in _listed_s.keys():
+		if not _looks.has(peer):
+			_listed_s.erase(peer)
+		elif float(clock.call()) - _listed_s[peer] >= tuning.seat_after_s:
+			_listed_s.erase(peer)
+			sat = true
+	if left:
+		_play(tuning.seat_out_id)
+	elif sat:
 		_play(tuning.seat_in_id)
-	_aboard = now
-	_looks = _lobby.crew.shown()
-	_changed_s.clear()
 
 
 # A friend goes through the clothes: one syllable once they settle, and not one a shirt. The own ones are heard in
 # their own window.
-func _step_looks() -> void:
-	var now: PackedStringArray = _lobby.crew.shown()
-	for seat: int in mini(now.size(), _looks.size()):
-		if now[seat] != _looks[seat] and seat != _lobby.own_seat():
-			_changed_s[seat] = clock.call()
-	_looks = now
-	for seat: int in _changed_s.keys():
-		if float(clock.call()) - _changed_s[seat] >= tuning.look_after_s:
-			_changed_s.erase(seat)
-			var slot := int(_looks[seat].get_slice("|", 0))
-			var voice := HablaVoice.of_player(slot, Pinta.is_woman(_looks[seat].get_slice("|", 1), slot))
+func _step_looks(before: Dictionary[int, String]) -> void:
+	var peers: Array[int] = _lobby.seated()
+	var own: int = peers[_lobby.own_seat()] if _lobby.own_seat() >= 0 else 0
+	for peer: int in _looks:
+		if peer != own and before.has(peer) and not before[peer].is_empty() and before[peer] != _looks[peer]:
+			_changed_s[peer] = clock.call()
+	for peer: int in _changed_s.keys():
+		if not _looks.has(peer) or _looks[peer].is_empty():
+			_changed_s.erase(peer)
+		elif float(clock.call()) - _changed_s[peer] >= tuning.look_after_s:
+			_changed_s.erase(peer)
+			var slot := int(_looks[peer].get_slice("|", 0))
+			var voice := HablaVoice.of_player(slot, Pinta.is_woman(_looks[peer].get_slice("|", 1), slot))
 			_play(voice.id, voice.pitch)
 
 
 # --- papers that are read -------------------------------------------------------------------------
 
-# The landing card: its first line has the landing's tune on it.
+# The landing card: its first line has the landing's tune on it. What is said over the picture of a scene is no writing.
 func _step_ending() -> void:
 	if not is_instance_valid(_ending) or _ending.is_queued_for_deletion() or not _ending.is_node_ready():
 		return
 	var written: int = _ending.shown_count()
 	var scene: bool = _ending.in_scene()
-	if _in_scene and not scene:
+	if (_in_scene and not scene) or _ending.leaves_turned > _leaves:
 		_ask(tuning.page_id, Weight.PAPER)
-	elif written > _lines and _lines > 0:
+	elif written > _lines and _lines > 0 and not scene:
 		_ask(tuning.line_id, Weight.PAPER)
 	_lines = written
+	_leaves = _ending.leaves_turned
 	_in_scene = scene
 
 
@@ -411,27 +461,51 @@ func _step_card() -> void:
 
 # --- the summary ----------------------------------------------------------------------------------
 
-# Each thing the run won as its row comes out (an ending's scene goes first), and a higher level after them.
+# Each thing the run won as its row comes out (an ending's scene goes first), and once all of it is told a higher level
+# and a lost run's tune.
 func _step_summary() -> void:
-	if not is_instance_valid(_summary) or _summary.is_queued_for_deletion() or _summary.summary == null:
+	if _tune_told or not is_instance_valid(_summary) or _summary.is_queued_for_deletion() or _summary.summary == null:
 		return
 	var won: Array[RunPrize] = _summary.summary.prizes
+	var seen: int = _prizes_seen
 	while _prizes_seen < mini(_summary.prizes_shown(), won.size()):
 		_prizes.append(tuning.sound_of(won[_prizes_seen]))
 		_prizes_seen += 1
+	if _summary.hurried and _prizes_seen > seen:
+		# One press, one sound: the big one when there is one among them, and nothing of the button that brought them
+		# (a phone's Back, which stays here).
+		_hushed = true
+		if _prizes.size() > 1:
+			_prizes = [tuning.prize_big_id if _prizes.has(tuning.prize_big_id) else _prizes[0]]
 	var now: float = clock.call()
-	if now < _next_prize_s:
+	if _summary.strip.is_cheer_due():
+		# The cheer of a record is one of the things told.
+		_tune_s = now + tuning.lost_after_s
+	if now < _next_prize_s or not _summary.can_tell():
 		return
 	if not _prizes.is_empty():
 		var id: StringName = _prizes.pop_front()
 		# Each a little higher than the last; the big one as it is.
-		_play(id, 1.0 + tuning.prize_step * _rung if id == tuning.prize_id else 1.0)
+		_play(id, _climb() if id == tuning.prize_id else 1.0)
 		_rung += 1 if id == tuning.prize_id else 0
 		_next_prize_s = now + (tuning.level_after_s if _prizes_seen == won.size() and _prizes.is_empty() else tuning.prize_gap_s)
-	elif not _level_told and _prizes_seen == won.size() and _summary.panel.is_visible_in_tree():
+		_tune_s = maxf(_tune_s, now + (tuning.lost_after_big_s if id == tuning.prize_big_id else tuning.lost_after_s))
+	elif not _summary.told():
+		return
+	elif not _level_told:
 		_level_told = true
 		if _summary.summary.experiencia_after > maxi(_summary.summary.experiencia_before, 0):
-			_play(tuning.prize_big_id)
+			_play(tuning.level_id, _climb())
+			_tune_s = maxf(_tune_s, now + tuning.lost_after_s)
+	elif now >= _tune_s:
+		_tune_told = true
+		if _summary.falls():
+			_play(tuning.lost_id)
+
+
+# How high the next small prize is.
+func _climb() -> float:
+	return 1.0 + tuning.prize_step * _rung
 
 
 # --- out ------------------------------------------------------------------------------------------

@@ -12,8 +12,8 @@ extends RefCounted
 ## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
 ## aunque-se-caiga: why a run was counted before its end: the line to its host fell, this peer's player left it, the host
-## left it for later, or whoever it belonged to gave it up.
-enum CutBy { LINE, LEAVING, SAVED, GIVING_UP }
+## left it for later, or whoever it belonged to gave it up. se-acabo-pa-todos: or its host did, on a guest's screen.
+enum CutBy { LINE, LEAVING, SAVED, GIVING_UP, CALLED_OFF }
 
 ## The endings that are no landing and still play their scene on the card.
 const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
@@ -67,6 +67,8 @@ var endings_seen: int = 0
 var endings_total: int = 0
 ## lo-ganado: the closest thing left to win, in one line ("" with nothing left).
 var closest: String = ""
+## a-las-claras: the same with more to it, shown where it fits (Recuerdos.Goal.full).
+var closest_full: String = ""
 ## guardado-entero: this install's profile could not be written at the run's end.
 var unsaved: bool = false
 ## la-herencia: the carried skill levels this run raised ("Pesca 1, Construcción 2"); "" for none.
@@ -81,10 +83,15 @@ var points_useful: bool = true
 var points_open_raft: bool = false
 ## cada-cosa-su-nombre: a name for it that the bank pays for tonight; "" for none.
 var points_raft_name: String = ""
+## a-las-claras: what it means, for who reads the game in English.
+var points_raft_gloss: String = ""
 ## cada-cosa-su-nombre: the price of the cheapest boost while the bank pays for none; 0 when it pays for one.
 var points_short_of: int = 0
 ## el-premio-en-la-mano: some were spent on the Recuerdos page since the run ended.
 var points_spent: bool = false
+## cada-cosa-a-su-hora: seconds the bells of the last death still ring on this peer as its summary comes up (0: long
+## over, or nobody died).
+var bells_s: float = 0.0
 var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.
@@ -97,6 +104,8 @@ var cut: bool = false
 var cut_by: CutBy = CutBy.LINE
 ## irse-tambien-cuenta: whoever left it was the last one playing, so there is no run without them.
 var last_one: bool = false
+## a-las-claras: this peer's player had died, and comes back at the next landing of the run if they go in again.
+var returns_next: bool = false
 ## aunque-se-caiga: the points this run banked when it was counted so before, and the rest that count paid
 ## (Perfil.LOG_PAID); on a run cut short, once it is closed, what the two have paid.
 var points_paid: int = 0
@@ -106,7 +115,7 @@ var unread_lines: PackedStringArray = []
 ## This peer's libreta so far, one page per island reached: `header` ("Día 2 · Milla 20") and `text`.
 var libreta: Array[Dictionary] = []
 ## After a landing this peer lived through: the line written on land, then the promise's answer
-## (a page with an empty header). Empty otherwise.
+## (a page headed "Lo prometido", Libreta.KEPT_ES). Empty otherwise.
 var landing: Array[Dictionary] = []
 ## otra-vez-de-este-lado: what this peer writes on landing again, before the libreta is read back; empty on a
 ## first landing.
@@ -172,7 +181,7 @@ func cut_short(by: CutBy = CutBy.LINE, own_peer: int = 0) -> void:
 	for entry: Dictionary in entries:
 		if not entry["dead"]:
 			entry["cut"] = true
-			entry["left"] = by == CutBy.GIVING_UP or (by == CutBy.LEAVING and own_peer != 0 and entry["peer"] == own_peer)
+			entry["left"] = not goes_on() or (by == CutBy.LEAVING and own_peer != 0 and entry["peer"] == own_peer)
 			# At sea when it was cut: the way off's line says they arrived.
 			entry["line"] = ""
 			entry["line_id"] = &""
@@ -182,6 +191,11 @@ func cut_short(by: CutBy = CutBy.LINE, own_peer: int = 0) -> void:
 	for id: StringName in companion_fates:
 		if companion_fates[id] == EndingRoleData.NpcEndState.ANY:
 			companions_lost -= 1
+
+
+## irse-tambien-cuenta: whether this run, counted before its end, may still have one, which takes this count's place.
+func goes_on() -> bool:
+	return cut and not cut_by in [CutBy.GIVING_UP, CutBy.CALLED_OFF]
 
 
 ## aunque-se-caiga: `unread` is this same run counted before as it stood, which nobody has read: what it won is
@@ -207,8 +221,16 @@ func count_points(perfil: Perfil) -> void:
 	points_full = perfil.puntos >= Puntos.tuning().max_banked
 	points_useful = Puntos.anything_left(perfil)
 	points_open_raft = RaftShop.can_start(perfil)
-	points_raft_name = RaftShop.name_in_reach(perfil)
+	var ware: RaftWare = RaftShop.next_name(perfil)
+	points_raft_name = ware.name_es if ware != null else ""
+	points_raft_gloss = ware.gloss_en if ware != null else ""
 	points_short_of = Puntos.cheapest(perfil) if perfil.puntos < Puntos.cheapest(perfil) else 0
+
+
+## lo-ganado, a-las-claras: `next` is what `perfil`'s player is closest to now.
+func name_next(next: Recuerdos.Goal) -> void:
+	closest = next.line
+	closest_full = next.full
 
 
 ## The names of the prizes of `kind`, in order.

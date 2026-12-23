@@ -14,6 +14,7 @@ The ways off the islands were then taken one by one. The binoculars' key read "O
 ## Capabilities
 ### Modified Capabilities
 - `inventory-hud`: a use that waits for something names it, and one that leaves the island says so.
+- `escape-routes`: the binoculars' use reads "Irse a nado".
 - `ui-shell`: a boss stays behind with its island.
 - `island-generation`: the soaked manual talks.
 

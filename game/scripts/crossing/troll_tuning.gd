@@ -48,6 +48,8 @@ const PATH: String = "res://resources/troll_tuning.tres"
 ## Spanish then English: a bite, a landed fish, a parted line, a fish that got away.
 @export var bite: PackedStringArray = PackedStringArray()
 @export var landed: PackedStringArray = PackedStringArray()
+## con-el-oido-puesto: the landed fish when what did not fit in the bag floats astern.
+@export var landed_over: PackedStringArray = PackedStringArray()
 @export var snapped: PackedStringArray = PackedStringArray()
 @export var got_away: PackedStringArray = PackedStringArray()
 

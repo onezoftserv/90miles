@@ -45,8 +45,12 @@ state_sound_ids = Dictionary[StringName, StringName]({
 &"PROWL": &"pack_howl",
 &"SET": &"dog_huff",
 &"GROWL": &"dog_growl",
-&"DART": &"dog_bark"
+&"DART": &"dog_bark",
+&"DART>FEAST": &"munch",
+&"FETCH>FEAST": &"munch"
 })
+fed_sound_id = &"munch"
+fed_pitch = 0.95
 triggers = Array[int]([0])
 lair_leave_phases = Array[int]([3])
 circle_time_s = Vector2(2, 3.5)

@@ -9,6 +9,11 @@ extends VBoxContainer
 ## like the summary's rows; drawing only.
 ## en-que-paro: the strip is painted (SummaryArt): night over a Havana without light, the sun coming up behind
 ## Miami, a stop dark against the sky until the raft gets there, and the raft's wake from the shore.
+## cada-cosa-a-su-hora: it sets out once the picture is clear, and while a death's bells ring it takes its time: it gets
+## there as they end, so a record is cheered when it is seen and never over them.
+
+## The raft passed the best run's flag and was cheered for it.
+signal cheered
 
 ## What the words say after the mile, the first that fits.
 const HERE: String = "Milla %d de %d. %s"
@@ -63,6 +68,10 @@ var best_before: int = 0
 var shortest: bool = false
 ## Where the raft is on its way to `mile`.
 var shown_mile: float = 0.0
+## Seconds the raft may not be there yet, and its record not cheered: bells ring.
+var ringing_s: float = 0.0
+# This run beat the best one, or landed sooner than any, and that was not cheered yet.
+var _cheer_due: bool = false
 
 var words: Label = Label.new()
 var strip: Control = Control.new()
@@ -87,20 +96,26 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
-	step(delta)
+	step(EarClock.s(delta))
 
 
 ## One frame of the raft's way out; tests step it by hand. It waits while the summary is hidden (under a
-## landing card).
+## landing card, or by the fade over the run's end).
 func step(delta: float) -> void:
-	if arrived() or not is_visible_in_tree():
+	var left_s: float = ringing_s
+	ringing_s = maxf(ringing_s - delta, 0.0)
+	if (arrived() and not _cheer_due) or not is_visible_in_tree() or ScreenFade.hides(self):
 		return
-	shown_mile = minf(shown_mile + float(Journey.total_miles()) / SAIL_S * delta, float(mile))
-	if HurtCues.reduce_flashes:
-		shown_mile = float(mile)
-	if arrived() and ((is_record() and best_before > 0) or shortest):
+	if not arrived():
+		var pace: float = float(Journey.total_miles()) / SAIL_S
+		if left_s > 0.0:
+			pace = minf(pace, (float(mile) - shown_mile) / left_s)
+		shown_mile = float(mile) if HurtCues.reduce_flashes else minf(shown_mile + pace * delta, float(mile))
+		strip.queue_redraw()
+	if _cheer_due and arrived() and ringing_s <= 0.0:
+		_cheer_due = false
 		AudioManager.play_sfx(RECORD_SOUND)
-	strip.queue_redraw()
+		cheered.emit()
 
 
 ## Shows `shown`'s run; hidden when it does not tell its mile.
@@ -109,7 +124,9 @@ func show_run(shown: RunSummary) -> void:
 	best_before = shown.best_mile_before
 	shortest = is_shortest(shown)
 	shown_mile = 0.0
+	ringing_s = 0.0
 	visible = mile >= 0
+	_cheer_due = visible and ((is_record() and best_before > 0) or shortest)
 	words.text = words_for(shown)
 	strip.queue_redraw()
 
@@ -117,6 +134,11 @@ func show_run(shown: RunSummary) -> void:
 ## Whether the raft is at the run's mile.
 func arrived() -> bool:
 	return shown_mile >= float(mile)
+
+
+## Whether a record is still to be cheered: what the run won waits for it.
+func is_cheer_due() -> bool:
+	return _cheer_due
 
 
 ## Whether this run got further than every run before it.

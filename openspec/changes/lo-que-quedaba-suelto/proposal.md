@@ -17,7 +17,7 @@ A candidate for v1 was gone through on 2026-12-23 as a stranger would, with ever
 - A tall picture opens round a person as soon as they are past its foot. What lies on the ground keeps its seven pixels.
 - The libreta scrolls to the note that is lit, and the summary's list has a pixel under its last row.
 - Coming back from "Desde otra casa" the lobby offers its own invitation again.
-- One of the lines at half health says that food and water close a wound, slowly.
+- One of the lines at half health says that food, water and dry land close a wound, slowly.
 - One English line said "tick" where the rest of the game says "check".
 
 ## Impact

@@ -170,7 +170,7 @@ func test_enter_while_connecting_does_not_join_twice() -> void:
 	assert_eq(asked, ["192.168.1.20"] as Array[String], "one attempt at a time")
 
 
-func test_a_removed_player_is_listed_as_dead_in_the_summary() -> void:
+func test_a_removed_player_is_listed_in_the_summary() -> void:
 	var shell := _shell()
 	(shell.screen as TitleScreen).solo_requested.emit()
 	shell.session._add_player(7)
@@ -181,7 +181,7 @@ func test_a_removed_player_is_listed_as_dead_in_the_summary() -> void:
 	var summary := shell.screen as SummaryScreen
 	assert_eq(summary.rows().size(), 2, "the solo player and the removed one")
 	assert_string_contains(summary.rows()[1], "Papo")
-	assert_string_contains(summary.rows()[1], "Murió")
+	assert_string_contains(summary.rows()[1], "Se desconectó", "se-acabo-pa-todos: they went home")
 
 
 # --- crossing-late-join: what a joiner's shell does with the host's progress ------------------

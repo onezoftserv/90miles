@@ -69,7 +69,8 @@ func field_for(weather: WeatherData) -> StringName:
 	if TideKeeper.of(session) == null or session.off_island(local_peer):
 		return &"start_line"
 	var raft := session.get_node_or_null(RaftChip.RAFT_NAME) as Raft
-	var can_leave: bool = raft != null and raft.integrity > 0.0
+	# lo-dicho-dicho: a raft too loose for another trip is refused, so nobody says to leave on it.
+	var can_leave: bool = raft != null and raft.integrity > 0.0 and not raft.wont_sail()
 	# A sail by day under the guard's eyes is no advice: there the launch waits for the dark.
 	if can_leave and weather.sails_work and CrossingSail.fitted(raft.fittings) and not weather.sail_line.is_empty() and _opens_a_way_out(weather) and not LaunchSight.waits_for_dark(session, raft.global_position):
 		return &"sail_line"

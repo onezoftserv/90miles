@@ -42,7 +42,7 @@ A phone that was away from a friend's game for 8 s or more SHALL join it again b
 
 #### Scenario: The host has closed the game meanwhile
 - **WHEN** it cannot get in
-- **THEN** the join screen says so, with the address written, and nothing is tried again by itself; when the phone has heard that the run is kept for another day, the window that says it stays and nothing is tried at all
+- **THEN** the join screen says so, with the address written, and nothing is tried again by itself; when the phone has heard that the run is kept for another day, or given up, the window that says it stays and nothing is tried at all
 
 #### Scenario: Two phones away at once
 - **GIVEN** a host and a friend, both on phones: the host looks at a message, and then the friend at another
