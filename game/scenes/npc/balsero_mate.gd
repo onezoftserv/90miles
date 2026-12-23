@@ -94,7 +94,8 @@ func stand(animation: StringName, mirrored: bool = false) -> void:
 
 
 func _process(delta: float) -> void:
-	if is_visible_in_tree():
+	# On its way it goes on, seen or not: where it stands is asked for on the host.
+	if is_walking() or is_visible_in_tree():
 		step(delta)
 
 
