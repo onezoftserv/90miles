@@ -417,7 +417,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered."),
 &"need_power": PackedStringArray("Le hace falta una batería al lao. De camión, no de linterna.", "It needs a battery beside it. A truck's, not a flashlight's."),
 &"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here."),
-&"flare_lost": PackedStringArray("Pa' ese lao cae al agua y se apaga. Mira pa' tierra.", "That way it drops in the water and dies. Face the land."),
+&"flare_lost": PackedStringArray("Pa' ese lao cae al agua y se apaga. Acércate a tierra.", "That way it drops in the water and dies. Get closer to land."),
 &"flares_enough": PackedStringArray("Ya hay bastantes bengalas ardiendo. Guárdala.", "There are enough flares burning. Save it."),
 &"light_water": PackedStringArray("Ahí hay agua: eso va en tierra.", "That's water: it goes on dry land."),
 &"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")

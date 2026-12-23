@@ -371,6 +371,23 @@ func test_solo_a_flare_is_not_wasted_on_the_water() -> void:
 	assert_eq(keeper.flares_left_s().size(), 1)
 
 
+# A swimmer far out who faces the beach is refused too, so the line may not send them to face it: what
+# mends it, near or far, is to come closer, for whoever swims to the beach faces it.
+func test_solo_the_line_of_a_flare_that_would_be_lost_is_true_far_from_the_beach() -> void:
+	var session := _by_the_sea()
+	var me := session.body(CoopSession.HOST_ID)
+	var keeper := LightKeeper.of(session)
+	keeper.set_physics_process(false)
+	me.inventory.add(&"flare", 1)
+	me.position = Vector2(35.5, 5.5) * TILE
+	keeper.set_facing(me, Vector2.LEFT)
+	assert_eq(ItemUser.check(me, 0, 0, me), ItemUser.Reason.FLARE_LOST, "facing the beach from 15 tiles out")
+	assert_string_contains(hud_text.refusal(&"flare_lost", "es"), "Acércate a tierra")
+	assert_string_contains(hud_text.refusal(&"flare_lost", "en"), "closer to land")
+	me.position = Vector2(26.5, 5.5) * TILE
+	assert_eq(ItemUser.check(me, 0, 0, me), ItemUser.Reason.OK, "closer in, as the line says, it flies")
+
+
 func test_solo_one_flare_too_many_stays_in_the_hand() -> void:
 	var session := _by_the_sea()
 	var me := session.body(CoopSession.HOST_ID)

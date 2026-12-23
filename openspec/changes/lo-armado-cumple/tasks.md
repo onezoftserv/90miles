@@ -16,3 +16,4 @@
 - [x] 3.1 `test_lo_armado_cumple.gd`, `test_lo_armado_cumple_solo.gd` (1 player, offline), `test_lo_armado_cumple_net.gd`
 - [x] 4.1 Second reading: a weapon whose last use breaks in the blow is no bare hand; a flare's or a lamp's dimmed slot brightens where it may be used; the oyster roots' place, the king tide's warning and the line of a lamp in the water say what is true
 - [x] 4.2 Third reading: a chismosa really in hand and really set down, through the island's own light keeper, holds the beach's crab; the new lines are measured; `docs/ITEMS.md` says it of the lamp, the trap and the flare; the page drawn and looked at in both languages
+- [x] 4.3 Last reading: seventeen of the mends taken out one at a time, each caught by a test; a client's own HUD refuses a rotten catch at the rack; the line of a flare that would be lost sends the swimmer closer in, since one far out who already faces the beach is refused too
