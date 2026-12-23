@@ -258,12 +258,19 @@ func line_for(crossing: Crossing, locale: String) -> String:
 	if outcome_at_s >= 0.0 and now >= outcome_at_s and now < outcome_at_s + tuning.line_s:
 		match outcome:
 			Outcome.LANDED:
-				return CrossingText.pick(tuning.landed, locale)
+				return CrossingText.pick(tuning.landed_over if _is_astern(crossing) else tuning.landed, locale)
 			Outcome.SNAPPED:
 				return CrossingText.pick(tuning.snapped, locale)
 			Outcome.GOT_AWAY:
 				return CrossingText.pick(tuning.got_away, locale)
 	return ""
+
+
+# con-el-oido-puesto: whether some of the fish just landed had no room and floats astern, until it is fished out. Every
+# peer holds both times.
+func _is_astern(crossing: Crossing) -> bool:
+	return crossing.overboard.adrift.any(func(thing: Dictionary) -> bool:
+		return thing["item"] == tuning.landed_item and not thing["thrown"] and is_equal_approx(float(thing["from_s"]), outcome_at_s))
 
 
 # Host: the fight's step. The fish rests then runs, over and over; the rider reels while they hold.

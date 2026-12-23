@@ -64,6 +64,8 @@ var scene_count: int = 0
 ## la-libreta-de-vuelta: which page is the landing's first (-1: none), and the photo over it, else null.
 var landing_from: int = -1
 var photo: SightPicture = null
+## cada-cosa-a-su-hora: how many times the leaf has turned.
+var leaves_turned: int = 0
 
 ## de-una-pantalla-a-otra: whether the shell's fade still hides the card: its time does not run meanwhile.
 var in_the_dark: Callable = Callable()
@@ -107,6 +109,7 @@ func play(pages: Array[Dictionary], scene_pages: int = 0, shown: EndingPicture =
 	landing_from = landing_page
 	photo = null
 	_shown = 0
+	leaves_turned = 0
 	_age_s = 0.0
 	_playing = true
 	_landing = false
@@ -304,6 +307,7 @@ func _turn() -> void:
 	_wipe(_left)
 	_wipe(_right)
 	_landing = false
+	leaves_turned += 1
 
 
 func _wipe(box: VBoxContainer) -> void:

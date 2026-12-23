@@ -137,6 +137,13 @@ static func over(node: Node) -> ScreenFade:
 	return null
 
 
+## cada-cosa-a-su-hora: whether that fade hides `node`'s screen, wholly or in part: what would be shown or heard there
+## waits until it can be seen.
+static func hides(node: Node) -> bool:
+	var fade: ScreenFade = over(node)
+	return fade != null and fade.is_busy()
+
+
 ## Whether the screen is anything but clear.
 func is_busy() -> bool:
 	return phase != Phase.IDLE

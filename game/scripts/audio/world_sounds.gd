@@ -11,6 +11,8 @@ extends Node
 ## - la-habladera: whoever calls out over their head (CoopSession.call_shown: a person, a companion, a soldier,
 ##   the patrol boat) or in a bubble (CoopSession.bubble_shown: a player's own line, a quick call) is heard saying
 ##   the start of it and how it ends, on their own instrument (HablaVoice), from where they stand by then.
+##   con-el-oido-puesto: a call said while the shell's fade is over this peer's picture waits for it, as its window
+##   does (CallWindows).
 ## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true); lo-callado: and his going
 ##   (BoatmanKeeper.left), on that motor or at the oars, from where he was last seen.
 ## - A rite held at a rite point (its flowers or its planted cross growing).
@@ -49,6 +51,8 @@ class Talk extends RefCounted:
 	var line: Habladera = null
 	var db_offset: float = 0.0
 	var chars: float = 0.0
+	## con-el-oido-puesto: the longest it may still wait for the picture.
+	var wait_s: float = 0.0
 
 
 ## The peer whose player this is.
@@ -115,11 +119,14 @@ var _dive: WeakRef = null
 ## cada-cayo-suena: this peer's phase of the day; tests replace it.
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
 var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
+## con-el-oido-puesto: whether the shell's fade is over this peer's picture, as CallWindows asks; tests replace it.
+var covered: Callable = _covered
 var norte_source: Callable = func() -> int: return WeatherManager.sky.norte
 # Seconds until each speaking place is heard again (instance id of its PlaceVoice's owner -> seconds).
 var _gaps: Dictionary[int, float] = {}
 var _dice := RandomNumberGenerator.new()
 var _bank: SoundBank = null
+var _fade: ScreenFade = null
 
 
 func _init() -> void:
@@ -290,8 +297,16 @@ func _on_bolt(point: Vector2, _strike: int) -> void:
 
 # --- people ---------------------------------------------------------------------------------------
 
+# con-el-oido-puesto: the window waits for the picture and so does the voice. A bubble does not: it is there as the
+# picture comes, and whoever fills it waited already (AlbumKeeper).
 func _on_call_shown(speaker: Node2D, text: String) -> void:
-	_talk(speaker, text)
+	_talk(speaker, text, 0.0, tuning.call_cover_wait_s if covered.call() else 0.0)
+
+
+func _covered() -> bool:
+	if not is_instance_valid(_fade):
+		_fade = ScreenFade.over(self)
+	return _fade != null and _fade.is_busy()
 
 
 func _on_bubble_shown(speaker: Node2D, text: String) -> void:
@@ -299,8 +314,8 @@ func _on_bubble_shown(speaker: Node2D, text: String) -> void:
 
 
 # la-habladera: `speaker` says `text`; what they were saying before is dropped, and so is the oldest talk when too
-# many talk at once.
-func _talk(speaker: Node2D, text: String, db_offset: float = 0.0) -> void:
+# many talk at once. `wait_s`: how long it may wait for the picture.
+func _talk(speaker: Node2D, text: String, db_offset: float = 0.0, wait_s: float = 0.0) -> void:
 	if speaker == null or not session.is_ancestor_of(speaker):
 		return
 	var voice: HablaVoice = HablaVoice.of(speaker)
@@ -317,18 +332,25 @@ func _talk(speaker: Node2D, text: String, db_offset: float = 0.0) -> void:
 	talk.voice = voice
 	talk.line = line
 	talk.db_offset = db_offset
+	talk.wait_s = wait_s
 	# It starts at once, whatever letters the line opens with.
 	talk.chars = line.syllables[0].at
 	_talks.append(talk)
 
 
 func _step_talks(delta: float) -> void:
+	var under_fade: bool = not _talks.is_empty() and covered.call()
 	for i: int in range(_talks.size() - 1, -1, -1):
 		var talk: Talk = _talks[i]
 		var speaker := talk.speaker.get_ref() as Node2D
 		if speaker == null or speaker.is_queued_for_deletion() or not speaker.is_inside_tree():
 			_talks.remove_at(i)
 			continue
+		if under_fade and talk.wait_s > 0.0:
+			talk.wait_s -= delta
+			continue
+		# The picture was there: what covers it later does not stop them.
+		talk.wait_s = 0.0
 		var note: Habladera.Syllable = talk.line.due(talk.chars)
 		talk.chars += delta * CaptureScene.REVEAL_CHARS_PER_S
 		if note != null:
