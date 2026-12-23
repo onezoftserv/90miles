@@ -395,7 +395,7 @@ script = ExtResource("3_dl")
 id = &"propia_norte_1_3"
 speaker_id = &"player"
 text_es = "El mar se levantó de mal humor y vienen nubes del norte. Mientras más tarde, peor el viaje."
-text_en = "The sea woke up in a bad mood and clouds are coming from the north. The later we go, the worse the trip."
+text_en = "The sea woke up in a bad mood and clouds are coming from the north. The later it gets, the worse the trip."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_1_4"]

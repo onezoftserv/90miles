@@ -110,7 +110,7 @@ func _toma_pelota() -> void:
 	body(2).inventory.add(&"coco", 1)
 	await seconds(1.0)
 	var game := AlBate.of(session)
-	keeps("¡Esa llega a la Yuma primero que nosotros!", "That one gets to la Yuma before we do!")
+	keeps("¡Esa llega a la Yuma primero que la balsa!", "That one gets to la Yuma before the raft does!")
 	# The lines go round: the pitch is the fourth and the hit the fifth, which is that one.
 	game.set(&"_said", 3)
 	rolls()
