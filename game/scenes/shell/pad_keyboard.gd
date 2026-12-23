@@ -20,8 +20,8 @@ const ROWS: Dictionary[int, Array] = {
 }
 const KEY_SIZE: Vector2 = Vector2(28.0, 18.0)
 const CARET: String = "_"
-const NAME_HINT: String = "%s: borrar · %s: espacio · %s: listo"
-const ADDRESS_HINT: String = "%s: borrar · %s: listo"
+const NAME_HINT: String = "[%s] Borrar  [%s] Espacio  [%s] Listo"
+const ADDRESS_HINT: String = "[%s] Borrar  [%s] Listo"
 const DELETE_BUTTON: JoyButton = JOY_BUTTON_X
 const SPACE_BUTTON: JoyButton = JOY_BUTTON_Y
 const DONE_BUTTON: JoyButton = JOY_BUTTON_START
@@ -77,6 +77,8 @@ func _ready() -> void:
 		for letter: String in row:
 			line.add_child(_key(letter))
 		rows.add_child(line)
+	# What is written stands in a field as the one behind does.
+	(%Paper as PanelContainer).add_theme_stylebox_override(&"panel", get_theme_stylebox(&"normal", &"LineEdit"))
 	shift_button.visible = kind == Kind.NAME
 	space_button.visible = kind == Kind.NAME
 	shift_button.pressed.connect(func() -> void: _set_large(not large))

@@ -17,6 +17,7 @@ The owner asked for a full pass over the art, "looking at each thing by itself" 
 - **A key has one name** in the whole game.
 - **The dare's three hands** stand over the item line with their keys drawn, and nothing else claims those keys.
 - **"Conexión perdida" stands over the menus' sea**, and a question's window is as tall as what it says.
+- **What a gamepad writes** stands in a field, and its three buttons are drawn as buttons.
 
 ## Impact
 

@@ -57,3 +57,11 @@ The window that says the connection with the host was lost SHALL stand over the 
 - **GIVEN** a client in a run
 - **WHEN** the host goes away
 - **THEN** "Conexión perdida" stands over the sea, with "Volver a entrar" and "Volver" under it, each with its picture
+
+### Requirement: The look of the letters written with a gamepad
+In the window of letters a gamepad writes with, what is written SHALL stand in a field like the one it goes to, and the line that says what each button does SHALL draw the buttons as buttons, in Spanish and in English. The same with exactly 1 player, offline.
+
+#### Scenario: A name with no keyboard
+- **GIVEN** one player with a gamepad at their first launch
+- **WHEN** they write their name
+- **THEN** it grows in a field over the letters, and under them X, Y and Start are drawn beside what they do

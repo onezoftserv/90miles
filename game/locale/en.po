@@ -55,12 +55,6 @@ msgstr "%s: Died (%s)"
 msgid "%s: Sobrevivió"
 msgstr "%s: Survived"
 
-msgid "%s: borrar · %s: espacio · %s: listo"
-msgstr "%s: delete · %s: space · %s: done"
-
-msgid "%s: borrar · %s: listo"
-msgstr "%s: delete · %s: done"
-
 msgid "(%d de %d)"
 msgstr "(%d of %d)"
 
@@ -1164,6 +1158,12 @@ msgstr "It's already packed for your next run."
 
 msgid "Zafarse manteniendo la tecla"
 msgstr "Break free by holding the key"
+
+msgid "[%s] Borrar  [%s] Espacio  [%s] Listo"
+msgstr "[%s] Delete  [%s] Space  [%s] Done"
+
+msgid "[%s] Borrar  [%s] Listo"
+msgstr "[%s] Delete  [%s] Done"
 
 msgid "ahogamiento"
 msgstr "drowning"

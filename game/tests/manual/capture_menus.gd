@@ -70,6 +70,10 @@ func _menus() -> void:
 		title.name_prompt.field.caret_column = 4
 		await _frames(4)
 		await _shot("menu_name_prompt")
+		var letters: PadKeyboard = PadKeyboard.open(title.name_prompt.field, PadKeyboard.Kind.NAME, Habla.t("¿Cómo te llamas?"))
+		await _frames(4)
+		await _shot("menu_letters_name")
+		letters.queue_free()
 		title.name_prompt.give()
 		await _frames(4)
 	await _shot("menu_title")
@@ -148,6 +152,11 @@ func _menus() -> void:
 	await _shot("menu_join")
 	var join := shell.screen as JoinScreen
 	if join != null:
+		join.address_field.text = EXAMPLE_ADDRESS
+		var letters: PadKeyboard = PadKeyboard.open(join.address_field, PadKeyboard.Kind.ADDRESS, Habla.t("Unirse"))
+		await _frames(4)
+		await _shot("menu_letters_address")
+		letters.queue_free()
 		join.address_field.text = EXAMPLE_ADDRESS + ":7777"
 		join.show_failed()
 		await _frames(6)
