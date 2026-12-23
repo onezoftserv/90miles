@@ -64,8 +64,6 @@ const UNWRITTEN: Array[StringName] = [
 	# a-su-tiempo: one's own hands, and what is on the screen as it is heard.
 	&"swing_fist", &"swing_thrust", &"throw_out", &"body_fall", &"wings_down", &"skid", &"float_plop", &"bench_tap",
 	&"bench_rasp", &"sand_dig",
-	# entre-socios: one's own hands on a rope and in a game already on the screen.
-	&"rope_haul", &"toss_caught", &"hand_count", &"hand_shown", &"hand_draw", &"tow_creak",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

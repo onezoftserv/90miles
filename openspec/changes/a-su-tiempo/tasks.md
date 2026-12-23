@@ -12,4 +12,4 @@
 ## 3. Checks
 
 - [x] 3.1 Tests with one offline player: each at its moment, once, from its place, and nothing changed by listening.
-- [ ] 3.2 Import twice, the audio tools' tests, the related GUT scripts, smoke.
+- [x] 3.2 Import twice, the audio tools' tests, the related GUT scripts, smoke.

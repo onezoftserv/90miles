@@ -201,9 +201,6 @@ SPEC_IDS = {
     "swing_fist", "swing_thrust", "throw_out", "crab_pinch", "jaws_snap", "rat_nip", "body_fall",
     "wings_down", "skid", "bird_splash", "float_plop", "float_dip", "bench_tap", "bench_rasp",
     "wreck_under", "weed_off", "sand_dig",
-    # 2026-12-23, change entre-socios: what friends do together: a rope hauled in and made fast, the blow the ropes take, a throw caught or landed on a head, the hand game, a stowaway and whoever turns up, and the raft in tow.
-    "rope_haul", "rope_tight", "ropes_held", "toss_caught", "toss_missed", "hand_dare", "hand_count",
-    "hand_shown", "hand_lost", "hand_draw", "stowaway", "tun_tun", "tow_creak",
 }
 
 
