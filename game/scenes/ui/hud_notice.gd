@@ -131,6 +131,11 @@ func shown_priority() -> int:
 	return Priority.NEWS if _yields() else _priority
 
 
+## la-noticia-entre-paginas: whether the line on show is news, still up: a hint's next page waits for it.
+func shows_news() -> bool:
+	return _left_s > 0.0 and _priority == Priority.NEWS
+
+
 # el-precio-dicho: whether the line on show is a refusal that has had its SHOW_S: an alert covers it.
 func _yields() -> bool:
 	return _priority == Priority.REFUSAL and _up_s >= SHOW_S

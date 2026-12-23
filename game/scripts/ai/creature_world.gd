@@ -48,6 +48,10 @@ var catalog: ContentCatalog = null
 ## island-threats: the night raid's numbers (the raider's bites, the raft's safe radius, the kick).
 var threat: ThreatTuning = preload("res://resources/threat_tuning.tres")
 
+## Host (los-cangrejos-hacen-cola): how often the thieves of each kind have pinched each player (kind id -> body
+## instance id -> times), whatever became of them. CreatureSpawner drops a kind's when the kind leaves (dawn).
+var thief_pinches: Dictionary[StringName, Dictionary] = {}
+
 # The island's patrol loop and the rules' read-only sea distances, built once for every boat.
 var _patrol_loops: Dictionary[String, PatrolLoop] = {}
 var _patrol_rules: PatrolTriggers = null
@@ -225,6 +229,17 @@ func kin_of(creature: Creature) -> Array[Creature]:
 		if mate.data != null and mate.data.id == creature.data.id:
 			found.append(mate)
 	return found
+
+
+## los-cangrejos-hacen-cola: a thief of kind `id` pinched `body` once more.
+func count_pinch(id: StringName, body: PlayerBody) -> void:
+	var of_kind: Dictionary = thief_pinches.get_or_add(id, {})
+	of_kind[body.get_instance_id()] = int(of_kind.get(body.get_instance_id(), 0)) + 1
+
+
+## How often the thieves of kind `id` have pinched `body`, whatever became of them since.
+func pinches_of(id: StringName, body: PlayerBody) -> int:
+	return int((thief_pinches.get(id, {}) as Dictionary).get(body.get_instance_id(), 0))
 
 
 ## perro-flaco: the creatures of this world that are a threat to hear coming: the awake ones with a

@@ -77,7 +77,9 @@ func _announce(now: int) -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):
-		last_line = OtrosOjos.say(session, StringName("norte_%d" % now), tuning.line(now, locale), locale)
+		var dark: bool = tuning.closes_at_night(now, session.climate != null and session.climate.phase == DataEnums.DayPhase.NIGHT)
+		var key := StringName(("norte_%d_noche" if dark else "norte_%d") % now)
+		last_line = OtrosOjos.say(session, key, tuning.night_line(locale) if dark else tuning.line(now, locale), locale)
 		session.say_in_turn(player, last_line, tuning.line_s)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(now, locale), tuning.line_s)
