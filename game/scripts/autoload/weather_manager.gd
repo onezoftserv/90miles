@@ -13,11 +13,17 @@ signal weather_warned(weather_id: StringName, starts_in_s: float)
 signal weather_forecast(weather_id: StringName)
 
 ## The game's one sky; levels hand its climate to the session and the bodies.
-var sky: WorldSky
+## se-ve-que-abre: made when somebody first asks for it. Its weathers name what is drawn over an island, and that
+## names everything else: made as the program begins, it held back a phone's first picture until all was ready.
+var sky: WorldSky:
+	get:
+		if sky == null:
+			_make_sky()
+		return sky
 var running: bool = false
 
 
-func _ready() -> void:
+func _make_sky() -> void:
 	sky = WorldSky.from_catalog(GameState.content)
 	sky.clock.phase_changed.connect(phase_changed.emit)
 	sky.clock.day_started.connect(day_started.emit)

@@ -286,7 +286,7 @@ func _cheer(peer_id: int) -> void:
 
 ## What tells the batter to swing, with the key drawn as one; a finger has no key.
 func cue_line(locale: String) -> String:
-	var key: String = "" if TouchNames.on else "[%s]" % InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, locale)
+	var key: String = "" if TouchNames.glass() else "[%s]" % InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, locale)
 	return (SuertesTuning.pair(tuning.cue, locale) % key).strip_edges()
 
 

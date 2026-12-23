@@ -36,6 +36,12 @@ var _was_gripped: bool = false
 var _lasted: bool = false
 
 
+## telefono-humilde: these counts are of a world that steps 60 times a second; a phone's may step 30, and what
+## lasts so many steps there lasts half as many here.
+static func steps_of(count: int) -> int:
+	return maxi(roundi(count * Engine.physics_ticks_per_second / 60.0), 1)
+
+
 func _init() -> void:
 	# Run before the body so its intent is current in the same physics frame.
 	process_physics_priority = -10
@@ -80,7 +86,7 @@ func build_intent() -> MoveIntent:
 	intent.crouch = _crouch_wanted(holder)
 	intent.interact_held = _interact_wanted(holder)
 	if (hold_to_break_free or one_press) and intent.interact_held and holder != null and holder.gripped:
-		intent.interact_held = (Engine.get_physics_frames() / HOLD_TAP_TICKS) % 2 == 0
+		intent.interact_held = (Engine.get_physics_frames() / steps_of(HOLD_TAP_TICKS)) % 2 == 0
 	return intent
 
 
@@ -106,14 +112,14 @@ func _interact_wanted(body: PlayerBody) -> bool:
 	var wanted: bool = _interact.read(one_press, down, gripped or (body != null and body.hud_keeps_press))
 	_lasted = body != null and body.hud_press_lasts
 	if was_holding and not down and not _interact.on and body.intent.direction == Vector2.ZERO:
-		_interact.rest(END_REST_TICKS)
+		_interact.rest(steps_of(END_REST_TICKS))
 	return wanted and not held_by_hud
 
 
 func _crouch_wanted(body: PlayerBody) -> bool:
 	var down: bool = _held(&"crouch")
 	# con-los-dedos: on a phone a tap crouches whatever is chosen, and it is the stick that says run.
-	return _crouch.read(toggles_pace or TouchNames.on, down, _stays_low(body))
+	return _crouch.read(toggles_pace or TouchNames.glass(), down, _stays_low(body))
 
 
 # Whether one press of crouch still holds: on land until the water, in the water for as long as the dive
@@ -134,7 +140,7 @@ static func _stays_low(body: PlayerBody) -> bool:
 func _run_wanted(direction: Vector2) -> bool:
 	var down: bool = _held(&"run")
 	_stood_s = 0.0 if down or direction != Vector2.ZERO else _stood_s + get_physics_process_delta_time()
-	return _run.read(toggles_pace and not TouchNames.on, down, _stood_s < RUN_REST_S)
+	return _run.read(toggles_pace and not TouchNames.glass(), down, _stood_s < RUN_REST_S)
 
 
 func _physics_process(_delta: float) -> void:

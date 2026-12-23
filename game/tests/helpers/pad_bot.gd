@@ -14,6 +14,10 @@ const PRESS_FRAMES: int = 3
 const AGAIN_S: float = 0.7
 ## A repair works on by itself, so its press comes again only if it seems to have stopped.
 const MEND_AGAIN_S: float = 8.0
+## Where it is, this often.
+const SAID_EVERY_S: float = 60.0
+## A window nobody asked for is read this long.
+const READS_S: float = 3.0
 const DIRECT_LIMIT_S: float = 5.0
 const WAY_PX: float = 5.0
 const END_PX: float = 2.5
@@ -29,13 +33,17 @@ var windows: Dictionary[String, int] = {}
 ## Refills a meter about to end the run, so one run sees every part of the game.
 var safe: bool = false
 var saved: int = 0
+## The windows as soon as it is ashore, and not while the raft waits for the night.
+var tours_first: bool = false
 
 var _queue: Array[Dictionary] = []
 var _wanted: bool = false
 var _since_tap_s: float = 0.0
 var _before: float = 0.0
 var _pace_s: float = 0.0
+var _next_said_s: float = SAID_EVERY_S
 var _toured: Dictionary[int, bool] = {}
+var _window_s: float = 0.0
 
 
 # --- the pad --------------------------------------------------------------------------------------
@@ -182,11 +190,7 @@ func _start() -> void:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	_host.get_tree().physics_frame.connect(_count_time)
-	shell = SHELL_SCENE.instantiate() as GameShell
-	shell.settings_path = _settings_path
-	shell.seed_source = func() -> int: return run_seed
-	shell.clock = func() -> float: return game_s
-	_host.add_child(shell)
+	_open_game()
 	await _frames(20)
 	await _first_launch()
 	if shell.flow != GameShell.Flow.RUN:
@@ -204,6 +208,14 @@ func _start() -> void:
 	agents.append(agent)
 	await _pump(2)
 	_enter_island()
+
+
+func _open_game() -> void:
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = _settings_path
+	shell.seed_source = func() -> int: return run_seed
+	shell.clock = func() -> float: return game_s
+	_host.add_child(shell)
 
 
 # The first launch: a name by the letters, the comfort options in their window, then "Jugar a solas" and a
@@ -268,6 +280,10 @@ func _enter_island() -> void:
 # The game steps itself; what RunBot counts by the step is counted by the decision.
 func _step() -> void:
 	_steps += 1
+	if game_s >= _next_said_s:
+		_next_said_s = game_s + SAID_EVERY_S
+		var one: Agent = agents[0]
+		_said("at %s, %s%s, energy %.0f" % [_text_time(), one.task, "" if one.arrived else " on the way", one.body.meters.energy if is_instance_valid(one.body) else 0.0])
 	_measure(game_s - _before)
 	_before = game_s
 	if game_s >= DEADLINE_S and _stalled.is_empty():
@@ -275,6 +291,10 @@ func _step() -> void:
 		_over = true
 	if not is_instance_valid(shell) or shell.flow != GameShell.Flow.RUN:
 		_over = true
+
+
+func _text_time() -> String:
+	return "%.0f s of day %d" % [WeatherManager.sky.clock.time_of_day_s, WeatherManager.sky.clock.day] if WeatherManager.sky != null else "no sky"
 
 
 func _ashore() -> void:
@@ -300,6 +320,9 @@ func _ashore() -> void:
 			_skipped_at_s = game_s
 			await _tap(JOY_BUTTON_A)
 		_keep_alive(agent.body)
+		_window_s = _window_s + dt if agent.body.hud_holds_interact else 0.0
+		if _window_s > READS_S:
+			await _shut_window()
 		var was: MoveIntent = agent.body.intent
 		var task: StringName = agent.task
 		agent.body.intent = MoveIntent.new()
@@ -308,16 +331,22 @@ func _ashore() -> void:
 		agent.body.intent = was
 		if agent.task != task and not agent.task.is_empty():
 			_said("task %s%s" % [agent.task, ", raft %.0f, thirst %.0f, missing %s" % [_raft().integrity, agent.body.meters.thirst, _site().stage_missing_items() if _site() != null else {}] if agent.task == &"launch" and _raft() != null else ""])
-		if agent.task_s > 25.0 and fmod(agent.task_s, 10.0) < dt and not agent.task in [&"work", &"launch", &"wait"]:
-			_said("%s for %.0f s: arrived %s, at %s, goal %s, next %s, want %s %s, held %s, keeps %s, energy %.0f, prompt %s" % [agent.task, agent.task_s, agent.arrived, agent.body.global_position, agent.goal, agent.path.slice(0, 2), want.direction, want.interact_held, was.interact_held, agent.body.player_input.keeps_press(), agent.body.meters.energy, " / ".join(shell.hud.prompt.lines())])
+		if agent.task_s > 25.0 and fmod(agent.task_s, 10.0) < dt and not (agent.arrived and agent.task in [&"work", &"launch", &"wait"]):
+			_said("%s for %.0f s: arrived %s, at %s, goal %s, next %s, want %s %s, held %s, keeps %s, energy %.0f, prompt %s, %s" % [agent.task, agent.task_s, agent.arrived, agent.body.global_position, agent.goal, agent.path.slice(0, 2), want.direction, want.interact_held, was.interact_held, agent.body.player_input.keeps_press(), agent.body.meters.energy, " / ".join(shell.hud.prompt.lines()), _hands_say(agent.body)])
 		await _play(agent, want, was, dt)
-		if agent.task == &"launch" and agent.arrived and not _toured.has(int(_stop["index"])) and not raid:
+		if (tours_first or (agent.task == &"launch" and agent.arrived)) and not _toured.has(int(_stop["index"])) and not raid:
 			_toured[int(_stop["index"])] = true
+			_said("every window")
 			await _tour(agent)
 		while not _queue.is_empty() and not _over:
 			var act: Dictionary = _queue.pop_front()
 			await _do(agent, act)
 		_step()
+
+
+# What the game hears of the hands, for the line above.
+func _hands_say(body: PlayerBody) -> String:
+	return "stick %s, %s%s%s%s%s" % [Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"), MovementStep.Move.keys()[body.movement_state], " menu" if body.menu_holds_input else "", " window" if body.hud_holds_interact else "", " gripped" if body.gripped else "", " captive" if body.captive else ""]
 
 
 func _keep_alive(body: PlayerBody) -> void:
@@ -345,13 +374,7 @@ func _play(agent: Agent, want: MoveIntent, was: MoveIntent, seconds: float) -> v
 	var until_s: float = game_s + seconds
 	_since_tap_s += seconds
 	_pace_s += seconds
-	_stick(want.direction)
-	if want.crouch != was.crouch and _pace_s > 0.3:
-		_pace_s = 0.0
-		await _pull(JOY_AXIS_TRIGGER_LEFT)
-	elif want.run != was.run and not want.crouch and want.direction != Vector2.ZERO and _pace_s > 0.3:
-		_pace_s = 0.0
-		await _tap(JOY_BUTTON_LEFT_SHOULDER)
+	await _lean(want, was)
 	var holds: bool = body.player_input.keeps_press()
 	# A repair goes on by itself after its press, as for any player.
 	var again: bool = not holds and _since_tap_s > (MEND_AGAIN_S if agent.task == &"mend" else AGAIN_S)
@@ -365,6 +388,22 @@ func _play(agent: Agent, want: MoveIntent, was: MoveIntent, seconds: float) -> v
 		await _tap(JOY_BUTTON_A)
 	_wanted = want.interact_held
 	await _frames(1)
+	await _pass(want, until_s, seconds)
+
+
+# The stick, and the pace it is walked at.
+func _lean(want: MoveIntent, was: MoveIntent) -> void:
+	_stick(want.direction)
+	if want.crouch != was.crouch and _pace_s > 0.3:
+		_pace_s = 0.0
+		await _pull(JOY_AXIS_TRIGGER_LEFT)
+	elif want.run != was.run and not want.crouch and want.direction != Vector2.ZERO and _pace_s > 0.3:
+		_pace_s = 0.0
+		await _tap(JOY_BUTTON_LEFT_SHOULDER)
+
+
+# What is left of the `seconds` that `want` is for.
+func _pass(_want: MoveIntent, until_s: float, _seconds: float) -> void:
 	while game_s < until_s - 0.001 and not _over:
 		await _frames(1)
 
@@ -594,11 +633,24 @@ func _open_window() -> Control:
 	return null
 
 
+# A window that some press opened on the way and the run did not ask for: read, and shut as a player would.
+func _shut_window() -> void:
+	var open: PackedStringArray = []
+	for node: Node in shell.hud.find_children("*", "Control", true, false):
+		if node.has_method(&"is_open") and node.call(&"is_open"):
+			open.append(String(node.get_script().get_global_name()))
+	_said("shuts %s" % ", ".join(open))
+	_window_s = 0.0
+	await _tap(JOY_BUTTON_B)
+	await _frames(12)
+
+
 func _talk(agent: Agent, to: Node2D) -> void:
 	var on := to.get(&"interactable") as Interactable
 	if on == null or not on.enabled or not on.usable_by(agent.body):
 		return
 	var body: PlayerBody = agent.body
+	_said("to talk to %s, %.0f tiles away" % [to.name, body.global_position.distance_to(on.global_position) / TILE])
 	if body.global_position.distance_to(on.global_position) > PlayerBody.HOLD_REACH_PX:
 		agent.path = _path(body.global_position, on.global_position)
 		if agent.path.is_empty():
@@ -629,18 +681,23 @@ func _talk(agent: Agent, to: Node2D) -> void:
 			break
 		if seen.is_empty() or seen[seen.size() - 1] != window.get_class() + String(window.name):
 			seen.append(window.get_class() + String(window.name))
-		if window is NpcTalkPanel:
-			await _tap(JOY_BUTTON_A)
-			await _frames(30)
-			continue
-		await _tap(JOY_BUTTON_DPAD_DOWN)
-		await _tap(JOY_BUTTON_DPAD_UP)
-		_said("%s: %s" % [window.get_script().get_global_name(), " / ".join((window as HudHoldPanel).row_texts())])
-		await _tap(JOY_BUTTON_B)
-		await _frames(30)
+		await _try_window(window)
 	_expect(_open_window() == null, "talk", "'%s' never closes" % said)
 	_expect(not body.intent.crouch, "standing after a talk", "the player ducked")
 	_said("talked: %s" % said)
+
+
+# One turn of a window that holds the player: the card read on, or the rows walked and left alone.
+func _try_window(window: Control) -> void:
+	if window is NpcTalkPanel:
+		await _tap(JOY_BUTTON_A)
+		await _frames(30)
+		return
+	await _tap(JOY_BUTTON_DPAD_DOWN)
+	await _tap(JOY_BUTTON_DPAD_UP)
+	_said("%s: %s" % [window.get_script().get_global_name(), " / ".join((window as HudHoldPanel).row_texts())])
+	await _tap(JOY_BUTTON_B)
+	await _frames(30)
 
 
 # --- at sea -----------------------------------------------------------------------------------------
@@ -784,7 +841,13 @@ func _end() -> void:
 	if is_instance_valid(shell) and shell.screen is SummaryScreen:
 		await _read_the_end(shell.screen as SummaryScreen)
 	_host.get_tree().physics_frame.disconnect(_count_time)
+	await _close_game()
 	await super()
+
+
+# What has to go before the shell does.
+func _close_game() -> void:
+	pass
 
 
 func _read_the_end(summary: SummaryScreen) -> void:

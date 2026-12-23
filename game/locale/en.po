@@ -556,6 +556,9 @@ msgstr "Endings"
 msgid "Fuentes"
 msgstr "Fonts"
 
+msgid "Gastar menos batería"
+msgstr "Use less battery"
+
 msgid "General"
 msgstr "Overall"
 
@@ -594,6 +597,9 @@ msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
 msgid "Hasta aquí por hoy"
 msgstr "That's it for today"
+
+msgid "Hasta el borde: correr"
+msgstr "To the edge: run"
 
 msgid "Hay pelos y sombreros que se ganan en el camino."
 msgstr "There are hairstyles and hats to win along the way."
@@ -694,6 +700,9 @@ msgstr "Libreta"
 msgid "Licencia: %s"
 msgstr "License: %s"
 
+msgid "Licencias"
+msgstr "Licenses"
+
 msgid "Lista de fabricar"
 msgstr "Craft list"
 
@@ -747,6 +756,9 @@ msgstr "What you learned stays. You now set out with: %s."
 
 msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
+
+msgid "Lo demás se toca ahí mismo: una casilla de la bolsa, la fila de una lista, el aviso sobre una cosa."
+msgstr "Everything else is tapped right there: a slot of your bag, a row of a list, the notice over a thing."
 
 msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
 msgstr "It's on your raft. Press again to take it off."
@@ -912,6 +924,9 @@ msgstr "To go on with it another day: \"Save and quit\"."
 
 msgid "Para unirse: %s"
 msgstr "To join: %s"
+
+msgid "Para zurdos"
+msgstr "Left-handed"
 
 msgid "Pasaste por ahí %d veces."
 msgstr "You've been there %d times."
@@ -1111,6 +1126,9 @@ msgstr "Continue the run"
 msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
 
+msgid "Señalar; dejando el dedo, chat rápido"
+msgstr "Point; keeping your finger down, quick chat"
+
 msgid "Si %s guardó el que llevan juntos, está en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
 msgstr "If %s saved the one you share, it is in their game: let them open it there, and press \"Join\" yourself. Here you start a new one."
 
@@ -1236,6 +1254,9 @@ msgstr "The run you left: island %d, day %d. You start again on that island's sh
 
 msgid "Tu viaje más rápido: %s."
 msgstr "Your fastest run to la Yuma: %s."
+
+msgid "Tus datos"
+msgstr "Your data"
 
 msgid "Un final: %s"
 msgstr "An ending: %s"

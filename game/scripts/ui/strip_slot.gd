@@ -346,6 +346,12 @@ func _draw_smell_and_cross(on: CanvasItem, smell_at: Vector2, corner: Rect2) -> 
 			on.draw_rect(Rect2(middle - (arm / 2.0).floor(), arm), CURE_COLOR)
 
 
+## telefono-humilde: all that the slot shows, in one value that is another when any of it is.
+func looks() -> int:
+	return hash([theme_type_variation, icon.visible, icon.texture, icon.modulate, hop_px(), name_label.text, name_label.modulate,
+			count_digits.text, count_digits.tone, count_digits.modulate, ring, worn, food, cure, cure_alpha_at(_cure_s) if cure else 0.0])
+
+
 ## la-jaba-en-la-mano: the marks of a slot as large as `wide`, in the same corners, drawn by `on`: the frame
 ## and the cross of a cure, a worn item's square and the smell of food that has turned.
 func draw_marks_on(on: CanvasItem, wide: Vector2) -> void:

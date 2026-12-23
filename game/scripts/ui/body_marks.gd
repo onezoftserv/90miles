@@ -89,6 +89,8 @@ var soak_clock_s: float = 0.0
 # The soaked bodies out of the water, and each one's shoulders in HUD pixels.
 var _soaked: Array[Node] = []
 var _soak_points: Array[Vector2] = []
+# telefono-humilde: whether the last picture had anything of this: nothing after nothing is not drawn again.
+var _drew: bool = false
 
 
 func _ready() -> void:
@@ -141,7 +143,10 @@ func tick() -> void:
 				_ringed.append(player)
 				_ring_rects.append(_place(player, RING_SIZE))
 				_ring_fills.append(player.work_fraction())
-	queue_redraw()
+	var draws: bool = not (_soak_points.is_empty() and _rects.is_empty() and _eye_rects.is_empty() and _ring_rects.is_empty() and _rope_rects.is_empty())
+	if draws or _drew:
+		queue_redraw()
+	_drew = draws
 
 
 func has_mark(player: PlayerBody) -> bool:

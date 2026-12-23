@@ -20,6 +20,7 @@ import bundle  # noqa: E402
 import check  # noqa: E402
 import check_android  # noqa: E402
 import log_pictures  # noqa: E402
+import opening  # noqa: E402
 import stranger  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -278,6 +279,9 @@ class Android(unittest.TestCase):
         asked = [line for line in self.presets.splitlines() if line.startswith("permissions/")]
         self.assertEqual(asked, ["permissions/internet=true", "permissions/vibrate=true"])
 
+    def test_a_new_phone_gets_the_players_files(self):
+        self.assertIn("user_data_backup/allow=true", self.presets)
+
     def test_only_the_copy_imports_a_phones_textures(self):
         project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
         self.assertNotIn("import_etc2_astc", project)
@@ -331,6 +335,23 @@ Input Reader State:
 """)
         self.assertEqual(check_android.key_devices(state), ["/dev/input/event1"])
 
+    def test_a_film_goes_through_a_log_too(self):
+        with tempfile.TemporaryDirectory() as held, unittest.mock.patch.dict(sys.modules, {"PIL": unittest.mock.MagicMock()}):
+            (Path(held) / "start.mp4").write_bytes(b"film" * 3000)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                log_pictures.write(Path(held))
+        self.assertEqual(log_pictures.pictures_in(said.getvalue()), {"start.mp4": b"film" * 3000})
+
+    def test_the_ground_beside_the_icon_is_read_from_the_phones_screen(self):
+        points = bytearray(bytes((8, 31, 61, 255)) * 40)
+        points[4 * 12:4 * 12 + 4] = bytes((239, 239, 244, 255))
+        self.assertEqual(check_android.ground_in(struct.pack("<IIII", 10, 4, 1, 1) + points), (239, 239, 244))
+        self.assertIsNone(check_android.ground_in(struct.pack("<III", 4, 10, 1) + points), "upright: the list of programs")
+        presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        ground = opening.colour_of(presets)
+        self.assertLess(max(ground >> 16 & 255, ground >> 8 & 255, ground & 255), check_android.LIGHTEST)
+
     def test_a_picture_goes_through_a_log_and_back(self):
         held = bytes(range(256)) * 40
         log = "\n".join(f"2026-12-22T19:04:02.02Z {line}" for line in log_pictures.lines_of("01_title.jpg", held))
@@ -358,6 +379,11 @@ Input Reader State:
         self.assertIn('print("PHONE SURFACE nothing drawn', surface)
         self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))
         self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
+        # A screen between two whole sizes is filled, as PhoneFit does.
+        self.assertEqual(check_android.on_glass((0, 0), 2992, 1344), (301, 0))
+        self.assertEqual(check_android.on_glass((0, 0), 1366, 768), (43, 24))
+        fit = (ROOT / "game/scripts/phone/phone_fit.gd").read_text(encoding="utf-8")
+        self.assertIn(f"const WORTH_FILLING: float = {check_android.WORTH_FILLING}", fit)
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
 
     def test_the_check_waits_for_what_a_slow_phone_says_late(self):
@@ -387,6 +413,15 @@ Input Reader State:
         self.assertEqual(check_android.own_threads(stacks), ['"v.noventamillas" sysTid=7', "    #00 pc 1  libc.so (syscall+28)",
                                                              '"GLThread 42" sysTid=9', "    #00 pc 3  libEGL.so (eglSwapBuffers+4)"])
         self.assertEqual(check_android.own_threads("denied"), ["denied"])
+
+
+    def test_the_measure_asks_the_check_only_for_what_it_has(self):
+        source = (ROOT / "tools/build/measure_android.py").read_text(encoding="utf-8")
+        phone = check_android.Phone()
+        for name in set(re.findall(r"\bphone\.(\w+)", source)) - {"phone"}:
+            self.assertTrue(hasattr(phone, name), f"check_android.Phone has no {name}")
+        for name in set(re.findall(r"\bcheck\.(\w+)", source)):
+            self.assertTrue(hasattr(check_android, name), f"check_android has no {name}")
 
 
 class Checks(unittest.TestCase):
@@ -495,11 +530,117 @@ class Bundle(unittest.TestCase):
             self.assertEqual(len(found), 1, found)
             self.assertIn(words, found[0])
 
+    def test_it_says_what_ground_it_opens_on(self):
+        def style(*entries: bytes) -> bytes:
+            held = b"".join(field(3, entry) for entry in entries)
+            for number in (2, 5, 2, 6, 3, 3, 2):
+                held = field(number, held)
+            return held
+        ground = field(3, field(3, "android:attr/windowSplashScreenBackground"))
+        other = field(3, field(3, "attr/postSplashScreenTheme")) + field(4, field(1, field(3, "style/GodotAppMainTheme")))
+        for item, words in ((field(7, field(9, 0xFF081F3D)), "#ff081f3d"), (field(7, field(10, 0x081F3D)), "#ff081f3d"), (field(1, field(3, "mipmap/icon")), "mipmap/icon")):
+            self.assertEqual(bundle.grounds(field(1, b"pool") + style(other, ground + field(4, item))), [words])
+        self.assertEqual(bundle.grounds(style(other)), [])
+
     def test_it_wants_the_permissions_the_game_asks(self):
         presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
         asked = {f"android.permission.{name.upper()}" for name in re.findall(r"^permissions/(\w+)=true$", presets, re.M)}
         self.assertEqual(asked, bundle.PERMISSIONS)
         self.assertEqual(build.package_of(presets), check_android.PACKAGE)
+
+
+def _pool(words: list[str], wide: bool) -> bytes:
+    """A pool of strings as Android's tools write it."""
+    offsets, text = [], b""
+    for word in words:
+        offsets.append(len(text))
+        text += struct.pack("<H", len(word)) + word.encode("utf-16-le") + b"\0\0" if wide else bytes((len(word), len(word))) + word.encode() + b"\0"
+    text += b"\0" * (-len(text) % 4)
+    start = 28 + 4 * len(words)
+    return struct.pack("<HHIIIIII", 1, 28, start + len(text), len(words), 0, 0 if wide else 0x100, start, 0) + struct.pack(f"<{len(words)}I", *offsets) + text
+
+
+def _type(number: int, entries: list[bytes], short: bool = False) -> bytes:
+    """One type of resource, with room for one entry more that is not there."""
+    offsets, held = [], b""
+    for entry in entries:
+        offsets.append(len(held))
+        held += entry
+    if short:
+        room = struct.pack(f"<{len(offsets) + 1}H", *(at // 4 for at in offsets), 0xFFFF)
+        room += b"\0" * (-len(room) % 4)
+    else:
+        room = struct.pack(f"<{len(offsets) + 1}I", *offsets, 0xFFFFFFFF)
+    start = 84 + len(room)
+    return struct.pack("<HHIBBHII", 0x201, 84, start + len(held), number, 2 if short else 0, 0, len(entries) + 1, start) + bytes(64) + room + held
+
+
+def _style(key: int, items: list[tuple[int, int, int]]) -> bytes:
+    return struct.pack("<HHIII", 16, 1, key, 0, len(items)) + b"".join(struct.pack("<IHBBI", name, 8, 0, kind, value) for name, kind, value in items)
+
+
+class Opening(unittest.TestCase):
+    """sin-un-salto: the ground a phone shows from the tap on the icon to the game's first picture."""
+    BLUE = 0xFF081F3D
+
+    def table(self, items: list[tuple[int, int, int]], wide: bool = False, short: bool = False) -> bytes:
+        types, keys = _pool(["attr", "style"], wide), _pool(["other", "windowSplashScreenBackground", "Start"], wide)
+        attr = b"".join(struct.pack("<HHIIII", 16, 1, key, 0, 0, 0)[:16] for key in (0, 1))
+        inside = types + keys + _type(1, [attr[:16], attr[16:]], short) + _type(2, [_style(2, items)], short)
+        package = struct.pack("<HHII", 0x200, 288, 288 + len(inside), 0x7F) + bytes(256) + struct.pack("<IIIII", 288, 2, 288 + len(types), 3, 0) + inside
+        words = _pool(["x"], wide)
+        return struct.pack("<HHII", 2, 12, 12 + len(words) + len(package), 1) + words + package
+
+    def test_the_presets_colour_is_the_ground(self):
+        self.assertEqual(opening.colour_of((ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")), self.BLUE)
+        with self.assertRaises(opening.OpeningError):
+            opening.colour_of("a=1")
+
+    def test_every_style_that_names_the_ground_gets_the_colour_and_nothing_else_moves(self):
+        names = [(0x01010058, 0x12, 0), (opening.OF_ANDROID, 1, 0x7F080001), (0x7F010001, 2, 0x01010031), (0x7F010000, 1, 0x7F080002)]
+        for wide in (False, True):
+            for short in (False, True):
+                table = self.table(names, wide, short)
+                made = opening.with_ground(table, self.BLUE)
+                self.assertEqual(len(made), len(table))
+                wanted = self.table([names[0], (opening.OF_ANDROID, 0x1C, self.BLUE), (0x7F010001, 0x1C, self.BLUE), names[3]], wide, short)
+                self.assertEqual(made, wanted)
+
+    def test_a_style_that_passes_on_the_librarys_own_is_left(self):
+        passes = (opening.OF_ANDROID, 2, 0x7F010001)
+        table = self.table([passes, (0x7F010001, 2, 0x01010031)])
+        self.assertEqual(opening.with_ground(table, self.BLUE), self.table([passes, (0x7F010001, 0x1C, self.BLUE)]))
+        for nothing in ([passes], [(0x01010058, 0x12, 0)]):
+            with self.assertRaises(opening.OpeningError):
+                opening.with_ground(self.table(nothing), self.BLUE)
+
+    def test_the_copy_of_the_template_differs_only_in_its_table(self):
+        with tempfile.TemporaryDirectory() as held:
+            folder = Path(held)
+            with zipfile.ZipFile(folder / "godot.apk", "w") as made:
+                made.writestr("classes.dex", b"dex" * 100, zipfile.ZIP_DEFLATED)
+                made.writestr(opening.TABLE, self.table([(opening.OF_ANDROID, 1, 0x7F080001)]))
+            mine = opening.template_with_ground(folder / "godot.apk", folder / "mine.apk", self.BLUE)
+            with zipfile.ZipFile(mine) as copy:
+                self.assertEqual(copy.namelist(), ["classes.dex", opening.TABLE])
+                self.assertEqual(copy.read("classes.dex"), b"dex" * 100)
+                self.assertEqual(copy.getinfo(opening.TABLE).compress_type, zipfile.ZIP_STORED, "Android reads it where it lies")
+                self.assertEqual(copy.read(opening.TABLE), self.table([(opening.OF_ANDROID, 0x1C, self.BLUE)]))
+            with self.assertRaises(opening.OpeningError):
+                opening.template_with_ground(folder / "none.apk", folder / "mine.apk", self.BLUE)
+
+    def test_the_templates_are_those_of_the_godot_that_builds(self):
+        with unittest.mock.patch.object(opening.sys, "platform", "linux"), unittest.mock.patch.dict(opening.os.environ, {"XDG_DATA_HOME": "/kept"}):
+            self.assertEqual(opening.templates("4.7.2.stable.official.ed1daf0bf\n"), Path("/kept/godot/export_templates/4.7.2.stable"))
+            self.assertEqual(opening.templates("4.8.rc1.official.0"), Path("/kept/godot/export_templates/4.8.rc1"))
+
+    def test_only_what_godot_makes_by_itself_needs_the_template(self):
+        presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        mine = build.android_presets(presets, "0.1.9", 9, "android", False, Path("/held/mine.apk")).split('name="Android"')
+        self.assertNotIn("/held/mine.apk", mine[0])
+        self.assertIn('\ncustom_template/debug="/held/mine.apk"\ncustom_template/release="/held/mine.apk"\n', mine[1])
+        # Gradle writes the preset's colour itself.
+        self.assertIn('\ncustom_template/release=""\n', build.android_presets(presets, "0.1.9", 9, "android-store", False).split('name="Android"')[1])
 
 
 class Workflow(unittest.TestCase):

@@ -15,6 +15,9 @@ the game never does:
 
 Every pixel of the drawing stays a whole square. Two runs give the same files byte for byte.
 Usage: python3 -I tools/art/phone_icon.py [--out game/assets/phone]
+       python3 -I tools/art/phone_icon.py --store build/page/covers/play-icon.png
+
+The second writes one picture and nothing else: the 512x512 icon that Google Play asks for its listing.
 """
 import argparse
 import pathlib
@@ -37,6 +40,7 @@ EDGE = (CANVAS - SIDE) // 2
 WHOLE_SCALE = 3
 FIRST_SCALE = 9
 FIRST = 1152
+STORE_SCALE = 8
 WHITE = (255, 255, 255, 255)
 # The outline and the numbers on the sail: what the icon of one colour leaves open.
 LINES = tuple(paint.RGBA[key] for key in "kp")
@@ -92,10 +96,23 @@ def draw(icon):
             "icon_whole.png": larger(icon, WHOLE_SCALE), "first.png": first(icon)}
 
 
+def store():
+    """The icon with its corners whole: Google Play cuts its own."""
+    full = app_icon.behind()
+    app_icon.over(full, app_icon.afloat())
+    return larger(full, STORE_SCALE)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=pathlib.Path, default=OUT)
-    out = parser.parse_args(argv).out
+    parser.add_argument("--store", type=pathlib.Path, help="write only Google Play's icon, here")
+    asked = parser.parse_args(argv)
+    if asked.store:
+        asked.store.parent.mkdir(parents=True, exist_ok=True)
+        png.write_png(asked.store, store())
+        return 0
+    out = asked.out
     out.mkdir(parents=True, exist_ok=True)
     for name, image in draw(read()).items():
         png.write_png(out / name, image)

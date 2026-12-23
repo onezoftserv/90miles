@@ -831,7 +831,7 @@ func _pool(labels: Array[Label], count: int, as_rows: bool) -> Array[Label]:
 
 # The pointer entered row label `slot`, which shows recipe _first_row + slot.
 func _on_row_pointed(slot: int) -> void:
-	if accepts_input() and not TouchNames.on:
+	if accepts_input() and not TouchNames.glass():
 		highlight(_first_row + slot)
 
 
@@ -843,7 +843,7 @@ func _on_row_input(event: InputEvent, slot: int) -> void:
 	if accepts_input():
 		var index: int = _first_row + slot
 		# con-los-dedos: a finger is wider than a row, so on a phone the first tap only points at it.
-		var pointed: bool = highlighted == index or not TouchNames.on
+		var pointed: bool = highlighted == index or not TouchNames.glass()
 		highlight(index)
 		if pointed:
 			choose(index)
