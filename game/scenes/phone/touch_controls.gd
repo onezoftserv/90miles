@@ -50,6 +50,12 @@ const MIN_FRAMES: int = 3
 ## a quick finger takes to press again: that press waits its turn.
 const UP_FRAMES: int = 2
 
+## con-el-telefono-callao: the room of the window of written sounds, the gap round it, and the row of the bag's
+## weight, at its right end.
+const WRITTEN_WIDE: float = 132.0
+const WRITTEN_TALL: float = 40.0
+const WRITTEN_GAP: float = 3.0
+const WEIGHT_TALL: float = 16.0
 const STICK_X: JoyAxis = JOY_AXIS_LEFT_X
 const STICK_Y: JoyAxis = JOY_AXIS_LEFT_Y
 const RUN_BUTTON: JoyButton = JOY_BUTTON_LEFT_SHOULDER
@@ -72,6 +78,8 @@ var send: Callable = func(event: InputEvent) -> void: Input.parse_input_event(ev
 var _by_id: Dictionary[StringName, TouchButton] = {}
 var _stick_finger: int = -1
 var _stick_at: Vector2 = Vector2.ZERO
+# What the glass had on it when the written sounds were placed.
+var _laid: Array = []
 var _stick_to: Vector2 = Vector2.ZERO
 var _running: bool = false
 # The stick as last sent, so a still thumb sends nothing.
@@ -218,14 +226,7 @@ func arrow_frame() -> Rect2:
 func _free_of(band: Rect2, gap: float) -> Rect2:
 	var from: float = band.position.x
 	var to: float = band.end.x
-	var discs: Array[Rect2] = [Rect2(stick_rest(), Vector2.ZERO).grow(STICK_RADIUS)]
-	# As they are in play, though a window has them aside now.
-	var aside: bool = left_handed and not fit.has_bars() and mode == Mode.WINDOW
-	for made: TouchButton in buttons:
-		if made.id not in NOT_IN_PLAY:
-			var back: bool = aside and made.id not in NEVER_TURNED_ON_PICTURE
-			discs.append(Rect2(Vector2(_across(made.center.x), made.center.y) if back else made.center, Vector2.ZERO).grow(made.radius))
-	for disc: Rect2 in discs:
+	for disc: Rect2 in _discs_of_play():
 		var at := Rect2(fit.to_picture(disc.position * fit.scale), disc.size)
 		if at.end.y <= band.position.y or at.position.y >= band.end.y:
 			continue
@@ -236,10 +237,43 @@ func _free_of(band: Rect2, gap: float) -> Rect2:
 	return Rect2(from, band.position.y, to - from, band.size.y)
 
 
+# The stick at rest and the buttons of play, as they are in play though a window has them aside now.
+func _discs_of_play() -> Array[Rect2]:
+	var discs: Array[Rect2] = [Rect2(stick_rest(), Vector2.ZERO).grow(STICK_RADIUS)]
+	var aside: bool = left_handed and not fit.has_bars() and mode == Mode.WINDOW
+	for made: TouchButton in buttons:
+		if made.id not in NOT_IN_PLAY:
+			var back: bool = aside and made.id not in NEVER_TURNED_ON_PICTURE
+			discs.append(Rect2(Vector2(_across(made.center.x), made.center.y) if back else made.center, Vector2.ZERO).grow(made.radius))
+	return discs
+
+
 ## Where the stick rests while no thumb is on it.
 func stick_rest() -> Vector2:
 	var at := Vector2(fit.left() + STICK_RADIUS + 4.0, fit.bottom() - STICK_RADIUS - 14.0)
 	return Vector2(_across(at.x), at.y) if left_handed else at
+
+
+## con-el-telefono-callao: what is heard is written at the edge of the picture on the stick's side, over the bag's
+## row and over whatever of the glass stands there. `there` is false with a gamepad in hand.
+func place_written(there: bool) -> void:
+	WrittenSounds.at_right = there and left_handed
+	WrittenSounds.corner = WrittenSounds.CORNER
+	if not there:
+		return
+	var edge: float = PhoneFit.BASE.x - WrittenSounds.CORNER.x if left_handed else WrittenSounds.CORNER.x
+	var column := Rect2(minf(edge, PhoneFit.BASE.x - WRITTEN_WIDE), 0.0, WRITTEN_WIDE, 0.0)
+	var foot: float = TouchBag.TOP_PX - WRITTEN_GAP - (WEIGHT_TALL if left_handed else 0.0)
+	var discs: Array[Rect2] = _discs_of_play()
+	for made: TouchButton in buttons:
+		if made.shown and made.id in NOT_IN_PLAY:
+			discs.append(Rect2(made.center, Vector2.ZERO).grow(made.radius))
+	discs.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.end.y > b.end.y)
+	for disc: Rect2 in discs:
+		var at := Rect2(fit.to_picture(disc.position * fit.scale), disc.size).grow(WRITTEN_GAP)
+		if at.intersects(Rect2(column.position.x, foot - WRITTEN_TALL, column.size.x, WRITTEN_TALL)):
+			foot = at.position.y
+	WrittenSounds.corner = Vector2(edge, floorf(foot))
 
 
 func _process(_delta: float) -> void:
@@ -311,6 +345,10 @@ func set_mode(to: Mode) -> void:
 				made.shown = mode == Mode.PLAY
 		if not made.shown and made.down and not made.leaving:
 			_let_go(made)
+	var laid: Array = [mode, watching, sky]
+	if laid != _laid:
+		_laid = laid
+		place_written(not TouchNames.away)
 	_steer()
 
 

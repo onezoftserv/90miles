@@ -78,6 +78,8 @@ var voices: int = MAX_VOLUME:
 		voices = clampi(value, 0, MAX_VOLUME)
 ## sonidos-por-escrito "Escribir los sonidos": the run's HUD names what is heard, and from which side.
 var written_sounds: bool = false
+## con-el-telefono-callao: the box above was touched once. Until then a phone with its sound off decides.
+var written_chosen: bool = false
 ## las-malas-palabras "Sin malas palabras": handwritten lines and found texts show their clean
 ## variants on this install's screen (Habla.soft). Off on a fresh install: the swearing is intended.
 var soft_speech: bool = false
@@ -212,6 +214,9 @@ static func _load(file_path: String) -> GameSettings:
 	var written_value: Variant = config.get_value("audio", "written", false)
 	if written_value is bool:
 		settings.written_sounds = written_value
+	var chosen_value: Variant = config.get_value("audio", "written_chosen", false)
+	if chosen_value is bool:
+		settings.written_chosen = chosen_value
 	var names_value: Variant = config.get_value("play", "pad_names", 0)
 	if names_value is int and names_value >= 0 and names_value <= InputLabels.Pad.size():
 		settings.pad_names = names_value
@@ -287,6 +292,7 @@ func _to_config() -> ConfigFile:
 	for part: StringName in VOLUME_PARTS:
 		config.set_value("audio", part, get(part))
 	config.set_value("audio", "written", written_sounds)
+	config.set_value("audio", "written_chosen", written_chosen)
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
 	config.set_value("player", "pinta", pinta)

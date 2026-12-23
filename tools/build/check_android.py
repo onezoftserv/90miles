@@ -89,6 +89,8 @@ class Screen(NamedTuple):
 NET_LINE = re.compile(r"PHONE NET (.*)")
 # How it says that the time before ended (PhoneFrame, from the log the game keeps on the phone).
 LAST_LINE = re.compile(r"PHONE LAST (\w+)")
+# con-el-telefono-callao: the media volume, as the game reads it.
+SOUND_LINE = re.compile(r"PHONE SOUND (-?\d+)")
 # The window on top while the phone asks what to send a text with.
 CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
@@ -451,7 +453,23 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     if abs(on.x - stood.x) > 200:
         wrong.append(f"the run goes on far from where it was: {on.x} and not about {stood.x}")
     phone.shot("gone_on")
+    wrong += silent(phone)
     return wrong
+
+
+def silent(phone: Phone) -> list[str]:
+    """The phone's volume down to nothing: the game must know, to write what cannot be heard."""
+    before = last_said(phone.log, SOUND_LINE, 30.0)
+    if before in ("", "-1", "0"):
+        return [f"the game does not know the phone's volume: {before or 'it says nothing'}"]
+    phone.shell("cmd", "media_session", "volume", "--stream", "3", "--set", "0")
+    end = time.monotonic() + 30.0
+    while last_said(phone.log, SOUND_LINE, 0.0) != "0" and time.monotonic() < end:
+        time.sleep(1.0)
+    phone.shot("silent")
+    now = last_said(phone.log, SOUND_LINE, 0.0)
+    phone.shell("cmd", "media_session", "volume", "--stream", "3", "--set", before)
+    return [] if now == "0" else [f"with the phone's volume at zero the game still reads {now}"]
 
 
 def hosts(phone: Phone) -> list[str]:

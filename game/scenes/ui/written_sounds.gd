@@ -20,8 +20,17 @@ const LOOP_HEARD: float = 0.1
 ## A sound this far to a side (0 centre to 1) has an arrow.
 const SIDE_PAN: float = 0.2
 
+## con-el-telefono-callao: the row that says why a phone writes though nobody asked, and for how long.
+const WHY: Dictionary[String, String] = {"es": "Teléfono callao", "en": "Phone on mute"}
+const WHY_S: float = 5.0
+
 ## This install's choice (GameSettings.written_sounds); GameShell writes it.
 static var on: bool = false
+## con-el-telefono-callao: the phone's sound is off and its player has chosen nothing. PhoneFrame's, as are the
+## corner of the window, CORNER on a computer, and whether that is its right one.
+static var unasked: bool = false
+static var corner: Vector2 = CORNER
+static var at_right: bool = false
 
 ## Where the sounds are heard from: the AudioManager service unless a test hands its own.
 var audio: Node = null
@@ -33,6 +42,7 @@ var _list: VBoxContainer = null
 # The bank's loops that have words, and those heard at the last step.
 var _loops: Array[SoundData] = []
 var _heard: Dictionary[StringName, bool] = {}
+var _said_why: bool = false
 
 
 ## One sound on show.
@@ -92,8 +102,18 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
+## Whether what is heard is written.
+static func writes() -> bool:
+	return on or unasked
+
+
 func step(delta: float) -> void:
-	if not on:
+	if not unasked:
+		_said_why = false
+	elif not _said_why:
+		_said_why = true
+		say(WHY[Habla.locale], WHY_S)
+	if not writes():
 		_rows.clear()
 		_heard.clear()
 		visible = false
@@ -150,9 +170,12 @@ func _step_loops() -> void:
 
 
 func _write(id: StringName, pan: float, lasting: bool) -> void:
-	if not on:
-		return
-	var text: String = Habla.field((audio.get(&"bank") as SoundBank).entry(id), "caption")
+	if writes():
+		say(Habla.field((audio.get(&"bank") as SoundBank).entry(id), "caption"), SHOW_S, pan, lasting)
+
+
+## A row that says `text` for `seconds`, heard from `pan` (-1 left to 1 right).
+func say(text: String, seconds: float, pan: float = 0.0, lasting: bool = false) -> void:
 	if text.is_empty():
 		return
 	var row: Row = null
@@ -166,7 +189,7 @@ func _write(id: StringName, pan: float, lasting: bool) -> void:
 		row.text = text
 		_rows.append(row)
 	row.side = 0 if absf(pan) < SIDE_PAN else (1 if pan > 0.0 else -1)
-	row.left_s = SHOW_S
+	row.left_s = seconds
 	row.lasting = lasting
 
 
@@ -213,7 +236,7 @@ func _show() -> void:
 		cell.custom_minimum_size = Vector2(Letra.width_px(words.text), tall)
 		words.position.y = maxf(floorf((tall - words.get_minimum_size().y) / 2.0), 0.0)
 	reset_size()
-	position = CORNER - Vector2(0.0, size.y)
+	position = corner - Vector2(size.x if at_right else 0.0, size.y)
 
 
 func _new_line() -> HBoxContainer:
