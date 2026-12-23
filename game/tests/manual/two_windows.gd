@@ -30,7 +30,15 @@ extends Node
 ##   raft                         a whole raft on the beach (ask both sides: it is not sent)
 ##   tell <n> <words>             player n says the words, in this window only
 ##   say                          prints every player's cell, energy, health and bag
+##   pad <button> [seconds]       a gamepad's button in this window: a b x y up down left right start back lb rb ls
+##   stick <x> <y> <seconds>      its left stick held there, -1 to 1, and let go
 
+const PAD: Dictionary[String, JoyButton] = {
+	"a": JOY_BUTTON_A, "b": JOY_BUTTON_B, "x": JOY_BUTTON_X, "y": JOY_BUTTON_Y, "up": JOY_BUTTON_DPAD_UP,
+	"down": JOY_BUTTON_DPAD_DOWN, "left": JOY_BUTTON_DPAD_LEFT, "right": JOY_BUTTON_DPAD_RIGHT, "start": JOY_BUTTON_START,
+	"back": JOY_BUTTON_BACK, "lb": JOY_BUTTON_LEFT_SHOULDER, "rb": JOY_BUTTON_RIGHT_SHOULDER, "ls": JOY_BUTTON_LEFT_STICK,
+}
+const PAD_TAP_S: float = 0.12
 const SHELL: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 
 var shell: GameShell = null
@@ -61,6 +69,31 @@ func _process(_delta: float) -> void:
 	file.close()
 
 
+# A gamepad there is not: its events, as the engine would send them. True for a command it knows.
+func _pad(words: PackedStringArray) -> bool:
+	if words[0] == "pad" and words.size() > 1 and PAD.has(words[1]):
+		var press := func(down: bool) -> void:
+			var button := InputEventJoypadButton.new()
+			button.button_index = PAD[words[1]]
+			button.pressed = down
+			button.pressure = 1.0 if down else 0.0
+			Input.parse_input_event(button)
+		press.call(true)
+		get_tree().create_timer(words[2].to_float() if words.size() > 2 else PAD_TAP_S).timeout.connect(press.bind(false))
+		return true
+	if words[0] == "stick" and words.size() > 3:
+		var lean := func(to: Vector2) -> void:
+			for axis: JoyAxis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
+				var motion := InputEventJoypadMotion.new()
+				motion.axis = axis
+				motion.axis_value = to.x if axis == JOY_AXIS_LEFT_X else to.y
+				Input.parse_input_event(motion)
+		lean.call(Vector2(words[1].to_float(), words[2].to_float()))
+		get_tree().create_timer(words[3].to_float()).timeout.connect(lean.bind(Vector2.ZERO))
+		return true
+	return false
+
+
 func _player(which: String) -> PlayerBody:
 	if shell.session == null:
 		return null
@@ -77,6 +110,8 @@ func _run(words: PackedStringArray) -> bool:
 			await get_tree().create_timer(0.3).timeout
 			get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 			get_tree().quit()).call()
+		return true
+	if _pad(words):
 		return true
 	var session: CoopSession = shell.session
 	if session == null:

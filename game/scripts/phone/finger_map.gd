@@ -62,6 +62,7 @@ func hold(of_page: MapPage, of_chart: Control) -> void:
 	for kind: StringName in page.tuning.mark_art:
 		large[kind] = FingerMenus.bigger(page.tuning.mark_art[kind], MARK_SCALE)
 	page.tuning.mark_art = large
+	page.mate_scale = MARK_SCALE
 	chart.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_rings.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rings.draw.connect(_draw_rings)
@@ -196,7 +197,7 @@ func boxes(kind: StringName) -> Array[Rect2]:
 
 
 ## The same for every kind there is, where MapPage draws them: a bench or a sign steps aside from what it would cover,
-## and further with marks this large. A player's pin stands on its point.
+## and further with marks this large. One's own pin stands on its point.
 func all_boxes() -> Dictionary[StringName, Array]:
 	var found: Dictionary[StringName, Array] = {}
 	if _layout == null or _px <= 0:
@@ -204,11 +205,7 @@ func all_boxes() -> Dictionary[StringName, Array]:
 	for mark: Array in page.chart_marks(page.chart_origin(_px), _px):
 		(found.get_or_add(mark[0], [] as Array[Rect2]) as Array[Rect2]).append(mark[1])
 	for mark: Array in page.party_marks():
-		var art: Texture2D = page.tuning.mark_art.get(mark[0])
-		if art != null:
-			var extent: Vector2 = art.get_size()
-			var box := Rect2((Vector2(mark[1] as Vector2i) - Vector2(extent.x * 0.5, extent.y)).round(), extent)
-			(found.get_or_add(mark[0], [] as Array[Rect2]) as Array[Rect2]).append(box)
+		(found.get_or_add(mark[0], [] as Array[Rect2]) as Array[Rect2]).append(page.mark_box(mark[0], Vector2(mark[1] as Vector2i)))
 	return found
 
 
@@ -270,7 +267,7 @@ func _name_marks() -> void:
 	if names == null or not is_inside_tree():
 		return
 	var here: Dictionary[StringName, Array] = all_boxes()
-	var kinds: Array[StringName] = MapPage.LEGEND.filter(func(kind: StringName) -> bool: return here.has(kind))
+	var kinds: Array[StringName] = page.legend().filter(func(kind: StringName) -> bool: return here.has(kind))
 	var said: Array[StringName] = []
 	said.assign(_buttons().map(func(button: Button) -> StringName: return button.name))
 	if said != kinds:
@@ -286,7 +283,7 @@ func _name_marks() -> void:
 			var again: Control = names.get_node_or_null(was) as Control
 			(again if again != null else page.back_button as Control).grab_focus()
 	for button: Button in _buttons():
-		button.text = page.tuning.word(button.name, page.locale)
+		button.text = page.word_of(button.name)
 	if not lit.is_empty() and not kinds.has(lit):
 		light(&"")
 
@@ -297,7 +294,9 @@ func _name_of(kind: StringName) -> Button:
 	made.theme_type_variation = &"NoteButton"
 	made.toggle_mode = true
 	made.set_pressed_no_signal(kind == lit)
-	made.icon = _in_line(page.tuning.mark_art[kind])
+	made.icon = _in_line(page.art_of(kind))
+	# cual-es-cual: a friend's name is nobody's to translate.
+	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	made.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	made.custom_minimum_size.y = FingerMenus.TALL
 	made.toggled.connect(func(_on: bool) -> void: light(kind))

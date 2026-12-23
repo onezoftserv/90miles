@@ -324,7 +324,10 @@ var run_flags_sent: int = 0
 var carried_looks: Dictionary[int, int] = {}
 ## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
 ## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
+## cual-es-cual: and of everybody else this host has played with (GameSettings.crew), here or away.
 var looks_away: Dictionary[String, int] = {}
+# cual-es-cual, host: the look each player who was in the lobby goes into the run with (CrewLooks.deal).
+var _dealt: Dictionary[int, String] = {}
 ## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
 ## This peer's view only: never sent, never read by the simulation.
 var watched: PlayerBody = null
@@ -448,6 +451,8 @@ func start(lobby: bool = false) -> void:
 		_pintas[multiplayer.get_unique_id()] = Pinta.checked(local_pinta)
 		if local_identity != null:
 			_identities.reserve(local_identity.id, local_identity.secret, multiplayer.get_unique_id())
+		if phase == Phase.LOBBY and not carried_looks.has(multiplayer.get_unique_id()):
+			carried_looks[multiplayer.get_unique_id()] = 0
 		multiplayer.peer_connected.connect(_on_peer_connected)
 		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 		# los-finales: every run flag the host sets or clears reaches the clients.
@@ -474,6 +479,9 @@ func start(lobby: bool = false) -> void:
 func begin_run() -> bool:
 	if not multiplayer.is_server() or phase != Phase.LOBBY:
 		return false
+	var looks: Dictionary[int, Array] = looks_aboard()
+	for peer_id: int in looks:
+		_dealt[peer_id] = looks[peer_id][1]
 	phase = Phase.RUN
 	_add_player(multiplayer.get_unique_id())
 	if before_the_rest.is_valid():
@@ -568,6 +576,8 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	var came: bool = false
 	if not reclaimed:
 		roster[sender] = free_name(player_name, roster)
+		if phase == Phase.LOBBY:
+			_keep_seat(sender)
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
 			came = body(sender) != null
@@ -916,12 +926,13 @@ static func default_name(current: Dictionary[int, String]) -> String:
 
 
 ## dos-tocayos: the name a player goes by aboard: `raw` cleaned, with the first number that makes it
-## nobody else's when somebody aboard already has it, and a "Balsero N" when it is empty.
+## nobody else's when somebody aboard already has it, and a "Balsero N" when it is empty. cual-es-cual: "jose" and
+## "José" are the same name to whoever reads them (GameSettings.same_name).
 static func free_name(raw: String, current: Dictionary[int, String]) -> String:
 	var asked := GameSettings.called(GameSettings.clean_name(raw, default_name(current)), false)
 	var given := asked
 	var number: int = 2
-	while current.values().has(given):
+	while current.values().any(func(other: String) -> bool: return GameSettings.same_name(other, given)):
 		var tail := " %d" % number
 		given = asked.left(GameSettings.MAX_NAME_LENGTH - tail.length()).strip_edges() + tail
 		number += 1
@@ -2814,6 +2825,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		_limits.erase(peer_id)
 		_identities.release_peer(peer_id)
 		reading.erase(peer_id)
+		# Their place is in looks_away: theirs again if they come back, and nobody moves up into it meanwhile.
+		carried_looks.erase(peer_id)
 		if roster.erase(peer_id):
 			_share_roster()
 		return
@@ -2887,7 +2900,48 @@ func _add_player(peer_id: int) -> void:
 		spot = spawn_points[_joined % spawn_points.size()]
 	_joined += 1
 	_limits[peer_id] = PeerLimits.new()
-	player_spawner.spawn({"peer": peer_id, "position": spot, "look": _look_slot_for(peer_id), "pinta": _pintas.get(peer_id, "")})
+	var slot: int = _look_slot_for(peer_id)
+	if peer_id != multiplayer.get_unique_id() and not player_id_of(peer_id).is_empty():
+		looks_away[player_id_of(peer_id)] = slot
+	player_spawner.spawn({"peer": peer_id, "position": spot, "look": slot, "pinta": _look_worn(peer_id, slot)})
+
+
+# cual-es-cual, host: the look `peer_id` is spawned with in look slot `slot`: as the lobby showed it, or for whoever
+# comes later, told apart from everybody already there (CrewLooks.unlike).
+func _look_worn(peer_id: int, slot: int) -> String:
+	if _dealt.has(peer_id):
+		return _dealt[peer_id]
+	var worn: Array[StringName] = []
+	for other: int in _bodies:
+		if other != peer_id:
+			worn.append(CrewLooks.hair_in(_bodies[other].look_slot, _bodies[other].pinta))
+	return CrewLooks.unlike(slot, _pintas.get(peer_id, ""), worn)
+
+
+# cual-es-cual, host: the place in the lobby of `peer_id`, who has just come in: the look slot they had the last
+# time they were with this host, or the lowest that nobody here has and nobody away had (failing that, the lowest
+# free). They keep it for as long as they stay, whoever leaves: a friend who went out to change something used to
+# leave everybody after them in other clothes, and those who picked no look with another body.
+func _keep_seat(peer_id: int) -> void:
+	var held: Dictionary[int, bool] = {}
+	for other: int in carried_looks:
+		if other != peer_id and _is_connected_peer(other):
+			held[carried_looks[other]] = true
+	if not carried_looks.has(peer_id) or held.has(carried_looks[peer_id]):
+		var spoken_for: Dictionary[int, bool] = held.duplicate()
+		for id: String in looks_away:
+			if peer_playing(id) == IdentityRegistry.NOBODY:
+				spoken_for[looks_away[id]] = true
+		carried_looks[peer_id] = _lowest_not_in(spoken_for if spoken_for.size() < LOOK_SLOTS else held)
+	if not player_id_of(peer_id).is_empty():
+		looks_away[player_id_of(peer_id)] = carried_looks[peer_id]
+
+
+static func _lowest_not_in(taken: Dictionary[int, bool]) -> int:
+	for slot: int in LOOK_SLOTS:
+		if not taken.has(slot):
+			return slot
+	return LOOK_SLOTS - 1
 
 
 ## la-pinta: this peer picked `pinta` (the shell calls it when the lobby's picker changes it).

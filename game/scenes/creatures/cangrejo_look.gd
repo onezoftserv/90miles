@@ -1,7 +1,7 @@
 class_name CangrejoLook
 extends Node2D
 ## de-cangrejo (ui-shell "The crab on screen"): a dead teammate's crab as every peer draws it: a small crab
-## with its player's name over it and what it carries on its back, gliding to where the host last said it
+## with its player's name over it, in their colour (cual-es-cual), and what it carries on its back, gliding to where the host last said it
 ## is. Its own player's also holds the camera while they walk it. Drawing only.
 
 const GLIDE: float = 12.0
@@ -45,7 +45,8 @@ static func make(tuning: CangrejoTuning, called: String, at: Vector2) -> Cangrej
 func _ready() -> void:
 	sprite.play(&"idle")
 	_name.add_theme_font_size_override(&"font_size", 8)
-	_name.add_theme_color_override(&"font_color", HudStyle.CREAM)
+	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_name.add_theme_color_override(&"font_color", TeammateBlock.ink_of(look_slot))
 	_name.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
 	_name.add_theme_constant_override(&"outline_size", 2)
 	_name.size = _name.get_minimum_size()

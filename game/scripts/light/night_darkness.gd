@@ -10,6 +10,7 @@ extends CanvasLayer
 ## crossing's shore lights glint through it, so a night crossing can be read. The island's night is
 ## unchanged.
 ## que-se-lea: what is said is heard, not seen: the dark leaves the plate of every speech bubble clear.
+## cual-es-cual: it says whom it `hides`, for the names over the friends' heads (HardToSee).
 
 const SHADER_PATH: String = "res://scripts/light/night_darkness.gdshader"
 const MAX_LIGHTS: int = 32
@@ -22,6 +23,9 @@ const LAYER: int = 1
 ## la-noche-no-parpadea: after the camera, the bodies and what they say have moved in this frame, or a line's
 ## first picture is dark and its plate is followed a step behind.
 const PRIORITY: int = 10
+const GROUP: StringName = &"night_darkness"
+## cual-es-cual: who stands in a dark of this much is not made out. The moonlit sea is never as dark.
+const HIDES_FROM: float = 0.5
 
 var tuning: LightTuning = LightTuning.standard()
 var session: CoopSession = null
@@ -33,6 +37,8 @@ var level: float = 0.0
 # clear again.
 var _begun: bool = false
 
+# What was clear in the last frame drawn (world_lights).
+var _lit: Array[Vector3] = []
 var _rect: ColorRect = ColorRect.new()
 var _material: ShaderMaterial = ShaderMaterial.new()
 
@@ -45,6 +51,7 @@ static func make(for_session: CoopSession) -> NightDarkness:
 
 func _init() -> void:
 	name = &"NightDarkness"
+	add_to_group(GROUP)
 	layer = LAYER
 	process_priority = PRIORITY
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -52,6 +59,16 @@ func _init() -> void:
 	_rect.color = Color.WHITE
 	_rect.visible = false
 	add_child(_rect)
+
+
+## cual-es-cual: the darkness of `for_session`'s screen, or null.
+static func of(for_session: CoopSession) -> NightDarkness:
+	if for_session == null or not for_session.is_inside_tree():
+		return null
+	for node: Node in for_session.get_tree().get_nodes_in_group(GROUP):
+		if (node as NightDarkness).session == for_session:
+			return node as NightDarkness
+	return null
 
 
 func _ready() -> void:
@@ -74,7 +91,8 @@ func _process(delta: float) -> void:
 	if not _rect.visible:
 		return
 	var to_screen: Transform2D = get_viewport().get_canvas_transform()
-	var packed: PackedVector3Array = screen_lights(world_lights(body, crossing), to_screen, get_viewport().get_visible_rect())
+	_lit = world_lights(body, crossing)
+	var packed: PackedVector3Array = screen_lights(_lit, to_screen, get_viewport().get_visible_rect())
 	var count: int = packed.size()
 	packed.resize(MAX_LIGHTS)
 	_material.set_shader_parameter(&"darkness", level)
@@ -223,6 +241,11 @@ static func sea_glints(crossing: Crossing, light_tuning: LightTuning) -> Array[V
 		elif child is FaroBeamView:
 			found.append_array((child as FaroBeamView).glints(light_tuning.beam_glint_step_tiles))
 	return found
+
+
+## cual-es-cual: whether whoever stands at `point` (world px) is lost in the dark this peer draws now.
+func hides(point: Vector2) -> bool:
+	return level >= HIDES_FROM and level * shade_at(point, _lit, tuning.edge_tiles * TILE, tuning.edge_steps) >= HIDES_FROM
 
 
 ## How dark a world point is for `lights`, 0 (clear) to 1 (as dark as it gets): the shader's rule,

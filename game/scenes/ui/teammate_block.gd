@@ -14,6 +14,8 @@ extends VBoxContainer
 ## The clothing ramps: row 0 the key ramp, row n + 1 look slot n; column 1 the base shade.
 const PLAYER_RAMPS: Texture2D = preload("res://assets/art/palette/player_ramps.png")
 const BASE_SHADE: int = 1
+## How far that colour goes towards white where it writes a name, so it reads over the sea and the grass.
+const NAME_LIGHTEN: float = 0.6
 ## "Sin conexión" in the kit's grey (#9badb7, 6.84:1 on the dark window).
 const DROPPED_COLOR: Color = Color(0.60784314, 0.67843137, 0.71764706)
 const DROPPED_WORD: String = "Sin conexión"
@@ -57,6 +59,12 @@ static func chip_color(slot: int) -> Color:
 	var color: Color = _ramps.get_pixel(BASE_SHADE, row)
 	color.a = 1.0
 	return color
+
+
+## cual-es-cual: the ink of the name of whoever has look slot `slot`, wherever it is written in the world: their arrow,
+## over their head, over their crab.
+static func ink_of(slot: int) -> Color:
+	return chip_color(slot).lerp(Color.WHITE, NAME_LIGHTEN)
 
 
 ## Shows one teammate: their name, health (0-100), state word ("" for none) and look slot.

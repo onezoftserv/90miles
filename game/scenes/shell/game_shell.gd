@@ -842,6 +842,9 @@ func _continue(request: NetRequest) -> void:
 func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
+	# A kept trip deals the clothes its own people had in it, below, and nobody else's before theirs.
+	if _going_on.is_empty():
+		session.looks_away.assign(settings.crew)
 	session.group = Vector3i(_party_runs, _party_mile, _party_landings)
 	if not _going_on.is_empty():
 		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
@@ -865,6 +868,7 @@ func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 # The host's run has begun, everybody who was in the lobby in it.
 func _on_party_begun() -> void:
 	_enter_run()
+	_remember_crew()
 	if not _going_on.is_empty():
 		_going_on = {}
 		var saving := RunSaveKeeper.of(session) as PartySaveKeeper
@@ -1583,11 +1587,22 @@ func _end_run() -> void:
 	crossing_results.clear()
 	sea_mile = 0
 	if session != null:
+		_remember_crew()
 		session.free()
 		session = null
 	if island != null:
 		island.free()
 		island = null
+
+
+# cual-es-cual, the host: the colour of everybody who played here, for the next time (a client's session holds none).
+func _remember_crew() -> void:
+	var news: bool = false
+	for id: String in session.looks_away:
+		if settings.crew.get(id, -1) != session.looks_away[id]:
+			news = settings.remember_seat(id, session.looks_away[id]) or news
+	if news:
+		settings.save()
 
 
 func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:

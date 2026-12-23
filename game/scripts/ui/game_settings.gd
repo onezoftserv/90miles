@@ -17,6 +17,15 @@ const HIDDEN_RANGES: Array[Vector2i] = [
 	Vector2i(0x200B, 0x200F), Vector2i(0x202A, 0x202E), Vector2i(0x2060, 0x206F),
 	Vector2i(0xFEFF, 0xFEFF),
 ]
+## cual-es-cual: a letter written in two pieces, as some computers and phones copy it, and the one the fonts have.
+const IN_PIECES: Dictionary[String, String] = {
+	"a\u0301": "á", "e\u0301": "é", "i\u0301": "í", "o\u0301": "ó", "u\u0301": "ú", "u\u0308": "ü", "n\u0303": "ñ",
+	"A\u0301": "Á", "E\u0301": "É", "I\u0301": "Í", "O\u0301": "Ó", "U\u0301": "Ú", "U\u0308": "Ü", "N\u0303": "Ñ",
+}
+## cual-es-cual: the letters that only an accent tells from the plain one, and the plain ones in the same order. The ñ is
+## a letter of its own: Ñico is not Nico.
+const ACCENTED: String = "áàâäãåéèêëíìîïóòôöõúùûü"
+const PLAIN: String = "aaaaaaeeeeiiiiooooouuuu"
 ## 0 is automatic; 1 to MAX_SCALE is fixed.
 const MAX_SCALE: int = 4
 ## sound-pass "Volume level" (owner Q1 A): steps of 10 %, 80 % on a fresh install.
@@ -24,6 +33,9 @@ const MAX_VOLUME: int = 10
 const DEFAULT_VOLUME: int = 8
 ## cada-cosa-a-su-volumen: the volumes under `volume`, by their names here and in the file.
 const VOLUME_PARTS: Array[StringName] = [&"music", &"ambience", &"effects", &"voices"]
+## cual-es-cual: the section of the file with `crew`, and how many of them are kept.
+const CREW: String = "crew"
+const MAX_CREW: int = 12
 ## recetas-de-oficio: the background a fresh install plays (a BackgroundData id), and the longest id
 ## the file may hold.
 const DEFAULT_BACKGROUND: StringName = &"pescador"
@@ -86,6 +98,9 @@ var pinta: String = ""
 ## se-ve-el-cambio: the hair each body had when the player last changed from it in "Tu pinta". Not saved: it
 ## lasts while the game is open, however often the window is.
 var hair_left: Dictionary[StringName, StringName] = {}
+## cual-es-cual: the look slot each friend had the last time they played in a game this install hosted, by player id,
+## the latest last: their clothes keep their colour from one evening to the next (CoopSession.looks_away).
+var crew: Dictionary[String, int] = {}
 ## el-ingles "Idioma": "es" or "en" (Habla.LOCALES); Spanish on a fresh install.
 var language: String = "es"
 ## recetas-de-oficio: the background this install's player plays (a BackgroundData id), picked on the
@@ -221,6 +236,10 @@ static func _load(file_path: String) -> GameSettings:
 	var public_value: Variant = config.get_value("play", "public_address", "")
 	if public_value is String:
 		settings.public_address = public_value
+	var crew_kept: Dictionary = _section(config, CREW)
+	for id: String in crew_kept:
+		if crew_kept[id] is int:
+			settings.remember_seat(id, crew_kept[id])
 	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
 	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
 	settings._base = settings._to_config()
@@ -294,7 +313,9 @@ func _to_config() -> ConfigFile:
 		config.set_value("keys", action, keys[action])
 	for action: StringName in pads:
 		config.set_value("pad", action, pads[action])
-	SafeConfig.keep_unknown(_read_file, config, ["keys", "pad"])
+	for id: String in crew:
+		config.set_value(CREW, id, crew[id])
+	SafeConfig.keep_unknown(_read_file, config, ["keys", "pad", CREW])
 	return config
 
 
@@ -322,9 +343,36 @@ static func called(raw: String, her: bool = Habla.woman) -> String:
 	return (DEFAULT_NAME_HER if her else DEFAULT_NAME) + rest
 
 
+## cual-es-cual: `id`'s player had look slot `slot` in a game hosted here. True when that is news. The MAX_CREW who
+## played last are kept.
+func remember_seat(id: String, slot: int) -> bool:
+	if id.is_empty() or slot < 0 or slot >= NetPeers.MAX_PLAYERS:
+		return false
+	var before: Dictionary[String, int] = crew.duplicate()
+	crew.erase(id)
+	crew[id] = slot
+	while crew.size() > MAX_CREW:
+		crew.erase(crew.keys()[0])
+	return crew != before
+
+
+## cual-es-cual: whether `a` and `b` are one name to whoever reads them: "jose" and "José".
+static func same_name(a: String, b: String) -> bool:
+	return _plain(a) == _plain(b)
+
+
+static func _plain(text: String) -> String:
+	var plain: String = text.to_lower()
+	for i: int in ACCENTED.length():
+		plain = plain.replace(ACCENTED[i], PLAIN[i])
+	return plain
+
+
 ## A name with control, text-direction and invisible characters removed, trimmed and cut to
 ## MAX_NAME_LENGTH; `fallback` when nothing printable is left.
 static func clean_name(raw: String, fallback: String = DEFAULT_NAME) -> String:
+	for pieces: String in IN_PIECES:
+		raw = raw.replace(pieces, IN_PIECES[pieces])
 	var kept := ""
 	for i: int in raw.length():
 		if is_printable(raw.unicode_at(i)):

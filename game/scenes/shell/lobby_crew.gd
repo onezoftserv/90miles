@@ -4,7 +4,7 @@ extends TextureRect
 ## on it, each at their own place and in the look the run will give them (their slot's clothes and the look
 ## they picked), breathing as on the island, and nobody where a seat is free. Drawing only: it reads the
 ## looks it is given, and the lobby writes the names under it. la-balsa-con-nombre: what each one flies waves from
-## a pole behind them.
+## a pole behind them. cual-es-cual: with friends aboard, a small arrow says which one is this window's own player.
 
 const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
 const ANIMATION: StringName = &"idle_down"
@@ -17,13 +17,22 @@ const SHADE: Rect2 = Rect2(-7.0, -1.0, 14.0, 3.0)
 const SHADE_COLOR: Color = Color(0.13333333, 0.1254902, 0.20392157, 0.4)
 ## The foot of a player's pole, from their feet: on the far log, and what flies over nobody's face.
 const POLE: Vector2 = Vector2(-19.0, -13.0)
+## The arrow over one's own head, and its middle from their feet: over the tallest hat there is.
+const YOU: Texture2D = preload("res://assets/art/ui/arrow_down.png")
+const YOU_UP: Vector2 = Vector2(0.5, -36.0)
 
 # Who stands at each seat, left to right: "slot|pinta", empty where nobody does.
 var _shown: PackedStringArray = []
+# The seat of this window's own player, or -1 (nobody else aboard, or not known yet).
+var _you: int = -1
 
 
-## Shows `looks` left to right, each [look slot, pinta]; an empty Array leaves its seat free.
-func show_crew(looks: Array[Array]) -> void:
+## Shows `looks` left to right, each [look slot, pinta]; an empty Array leaves its seat free. `you` is the seat of this
+## window's own player, or -1.
+func show_crew(looks: Array[Array], you: int = -1) -> void:
+	if you != _you:
+		_you = you
+		queue_redraw()
 	var asked := PackedStringArray()
 	for look: Array in looks:
 		asked.append("%d|%s" % [look[0], look[1]] if look.size() == 2 else "")
@@ -48,6 +57,13 @@ func show_crew(looks: Array[Array]) -> void:
 ## Who stands at each seat, left to right: "look slot|pinta", empty where nobody does.
 func shown() -> PackedStringArray:
 	return _shown
+
+
+## cual-es-cual: where the arrow over one's own head is drawn, empty with no arrow.
+func you_rect() -> Rect2:
+	if _you < 0 or _you >= _shown.size() or _shown[_you].is_empty():
+		return Rect2()
+	return Rect2((feet_of(_you) + YOU_UP - YOU.get_size() / 2.0).floor(), YOU.get_size())
 
 
 ## The figures aboard, left to right.
@@ -79,6 +95,11 @@ func _draw() -> void:
 			var feet: Vector2 = feet_of(seat)
 			draw_rect(Rect2(SHADE.position + feet + Vector2(1.0, 0.0), SHADE.size - Vector2(2.0, 0.0)), SHADE_COLOR)
 			draw_rect(Rect2(SHADE.position + feet + Vector2(0.0, 1.0), SHADE.size - Vector2(0.0, 2.0)), SHADE_COLOR)
+	var arrow: Rect2 = you_rect()
+	if arrow.has_area():
+		for side: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			draw_texture(YOU, arrow.position + side, HudStyle.OUTLINE)
+		draw_texture(YOU, arrow.position)
 
 
 func _figure(seat: int, slot: int, pinta: String) -> AnimatedSprite2D:

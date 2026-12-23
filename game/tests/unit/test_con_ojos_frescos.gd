@@ -199,7 +199,7 @@ func test_a_count_stays_with_its_thing() -> void:
 
 func test_a_name_is_cut_at_a_word() -> void:
 	for pair: Array in [["Ñico de la Loma1", "Ñico"], ["Papo", "Papo"], ["Dayana", "Dayana"], ["Maximiliano", "Maximili"], ["Ana Luisa Pérez", "Ana"], ["Juan Paz y Fe", "Juan Paz"], ["  Yuni ", "Yuni"], ["El Loco del Faro", "El Loco"]]:
-		assert_eq(TeammatePointers.start_of(pair[0], 8), pair[1])
+		assert_eq(ShortNames.start_of(pair[0], 8), pair[1])
 
 
 func test_the_page_with_the_keys_draws_them_and_breaks_none() -> void:
