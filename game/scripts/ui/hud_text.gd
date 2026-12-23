@@ -45,7 +45,7 @@ const CLOCK_WORDS: Array[StringName] = [&"dawn", &"morning", &"midday", &"aftern
 ## The objective row's lines (ui-shell "Objective row"), each at most 27 glyphs once filled: a count
 ## ("Arma la balsa: %d/%d %s": have, need, the item's short name), take it all to the raft, work it
 ## ("Dale a la balsa: %d%%"), wait for the dark, the default launch line and at sea.
-const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait"]
+const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait", &"fallen_wait", &"fallen_drink", &"fallen_dry", &"fallen_sea"]
 
 ## Verb per ItemUseData.UseAction ("Beber").
 @export var use_verbs: Dictionary[ItemUseData.UseAction, PackedStringArray] = {}

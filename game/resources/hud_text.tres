@@ -895,7 +895,11 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 &"storm_roof": PackedStringArray("Busca techo al %s", "Find a roof: %s"),
 &"storm_pit": PackedStringArray("Cava un hueco en la duna", "Dig a pit in the dune"),
 &"storm_hold": PackedStringArray("Aguanta aquí a que pase", "Stay put till it passes"),
-&"storm_wait": PackedStringArray("Espera que pase el ciclón", "Wait out the hurricane")
+&"storm_wait": PackedStringArray("Espera que pase el ciclón", "Wait out the hurricane"),
+&"fallen_wait": PackedStringArray("En el suelo: pide agua · %d s", "You're down: ask for water · %d s"),
+&"fallen_drink": PackedStringArray("En el suelo: tómate algo · %d s", "You're down: drink something · %d s"),
+&"fallen_dry": PackedStringArray("En el suelo y sin na' que tomar · %d s", "Down, with nothing to drink · %d s"),
+&"fallen_sea": PackedStringArray("Sin fuerzas: aguanta hasta tierra · %d s", "Out of strength: hold on till land · %d s")
 })
 flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_radio": PackedStringArray("El radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
