@@ -70,7 +70,7 @@ text_en = "Working and swimming double your hunger. Eat something before you sta
 script = ExtResource("3_dl")
 id = &"tip_hunger_3"
 speaker_id = &"narrator"
-text_es = "Con nylon y anzuelo comes donde el hondo llegue cerca de la orilla. El cangrejo se acaba; el mar, no."
+text_es = "Con nylon y anzuelo comes donde lo hondo llegue cerca de la orilla. El cangrejo se acaba; el mar, no."
 text_en = "A fishing line and hook feed you wherever the deep comes close to shore. Crabs run out; the sea doesn't."
 
 [sub_resource type="Resource" id="State_hunger"]
@@ -126,7 +126,7 @@ script = ExtResource("3_dl")
 id = &"tip_drowning_7"
 speaker_id = &"narrator"
 text_es = "Si te sobra una cámara, cruza con ella terciá (en la mano): en el agua la energía te dura el doble."
-text_en = "If you have an inner tube to spare, cross with it slung on you (in your hand): in the water your energy lasts twice as long."
+text_en = "If you have an inner tube to spare, cross with it in your hand: if you end up in the water, your energy lasts twice as long."
 
 [sub_resource type="Resource" id="State_drowning"]
 script = ExtResource("2_ds")

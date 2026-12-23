@@ -128,7 +128,7 @@ script = ExtResource("3_dl")
 id = &"libreta_promise_18"
 speaker_id = &"player"
 text_es = "Tu abuela jugó tu fecha en la bolita y salió. Con eso compraste los clavos. Le prometiste la mitad de lo primero que ganes, y ella lo apuntó. Son noventa millas."
-text_en = "Your abuela played your birthday on la bolita, and it came up. That paid for the nails. You promised her half of the first money you make, and she wrote it down. It's ninety miles."
+text_en = "Your abuela played your birthday in the numbers, and it hit. That paid for the nails. You promised her half of the first money you make, and she wrote it down. It's ninety miles."
 
 [sub_resource type="Resource" id="State_promise"]
 script = ExtResource("2_ds")
@@ -260,7 +260,7 @@ script = ExtResource("3_dl")
 id = &"libreta_promise_kept_18"
 speaker_id = &"player"
 text_es = "Lo primero, un trabajo. La mitad del primer sueldo ya tiene dueña, y 'tá apuntao."
-text_en = "First thing, a job. Half of the first paycheck already has an owner, and it's in writing."
+text_en = "First thing, a job. Half of the first paycheck is already spoken for, and your abuela has it in writing."
 
 [sub_resource type="Resource" id="State_promise_kept"]
 script = ExtResource("2_ds")
@@ -597,7 +597,7 @@ script = ExtResource("3_dl")
 id = &"libreta_isle_coast_cay_3"
 speaker_id = &"player"
 text_es = "La laguna de aquí es salobre: ni dulce ni salada. Igualita que las respuestas del delegado."
-text_en = "The lagoon here is brackish: neither fresh nor salt. Just like the delegado's answers."
+text_en = "The lagoon here is brackish: neither fresh nor salt. Just like every answer our local delegate ever gave us."
 
 [sub_resource type="Resource" id="State_isle_coast_cay"]
 script = ExtResource("2_ds")
@@ -609,15 +609,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_coast_cay_1")
 script = ExtResource("3_dl")
 id = &"libreta_isle_coast_cay_caserio_1"
 speaker_id = &"player"
-text_es = "Tres casas con la puerta abierta y nadie adentro. El último que salió ni apagó la luz: no había."
-text_en = "Three houses with the door open and nobody in. The last one out didn't turn off the light: there wasn't any."
+text_es = "Tres casas con la puerta abierta y nadie adentro. Toqué igual: a mí me criaron bien."
+text_en = "Three houses, doors wide open, nobody home. I knocked anyway: I was raised right."
 
 [sub_resource type="Resource" id="Line_libreta_isle_coast_cay_caserio_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_coast_cay_caserio_2"
 speaker_id = &"player"
-text_es = "Los del caserío dejaron las consignas en la pared. Se ve que en la balsa no cabía to'."
-text_en = "The people of this village left the slogans on the walls. I guess not everything fit on the raft."
+text_es = "El muelle de este caserío 'tá gastao en una sola dirección: pa' fuera."
+text_en = "The dock in this village is worn down in one direction only: out."
 
 [sub_resource type="Resource" id="State_isle_coast_cay_caserio"]
 script = ExtResource("2_ds")
@@ -629,22 +629,22 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_coast_cay_cas
 script = ExtResource("3_dl")
 id = &"libreta_isle_reef_traps_1"
 speaker_id = &"player"
-text_es = "Nasas de langosta por to's lados. Allá la langosta es delito; aquí es almuerzo, si el dueño no se entera."
-text_en = "Lobster traps everywhere. Back there a lobster is a crime; here it's lunch, if the owner doesn't find out."
+text_es = "Nasas de langosta por to's lados. Entonces era verdad que la langosta existe."
+text_en = "Lobster traps everywhere. So lobster wasn't just a rumor."
 
 [sub_resource type="Resource" id="Line_libreta_isle_reef_traps_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_reef_traps_2"
 speaker_id = &"player"
-text_es = "El arrecife es como el hotel de los turistas: precioso, y si te arrimas mucho sales mal parao."
-text_en = "The reef is like the tourists' hotel: gorgeous, and if you get too close you come out the worse for it."
+text_es = "Un arrecife precioso, de mírame y no me toques. Toqué."
+text_en = "A gorgeous reef, the look-but-don't-touch kind. I touched."
 
 [sub_resource type="Resource" id="Line_libreta_isle_reef_traps_3"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_reef_traps_3"
 speaker_id = &"player"
-text_es = "El coral de aquí corta más que la libreta de la bodega: sin avisar y a to's por igual."
-text_en = "The coral here cuts more than the ration book does: no warning, and the same for everybody."
+text_es = "El coral de aquí corta como el barbero del Servicio Militar: sin preguntar y a to's por igual."
+text_en = "The coral here cuts like an army barber: no questions asked, and everybody gets the same."
 
 [sub_resource type="Resource" id="State_isle_reef_traps"]
 script = ExtResource("2_ds")
@@ -656,8 +656,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_reef_traps_1"
 script = ExtResource("3_dl")
 id = &"libreta_isle_reef_traps_hoyo_1"
 speaker_id = &"player"
-text_es = "Un hueco azul en el medio del cayo y no se le ve el fondo. Por fin uno que no está en mi calle."
-text_en = "A blue hole in the middle of the cay, no bottom in sight. Finally a pothole that isn't on my street."
+text_es = "Un hueco azul en el medio del cayo. Le tiré una piedra y todavía 'toy esperando noticias."
+text_en = "A blue hole in the middle of the cay. I dropped a stone in and I'm still waiting to hear back."
 
 [sub_resource type="Resource" id="Line_libreta_isle_reef_traps_hoyo_2"]
 script = ExtResource("3_dl")
@@ -696,15 +696,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_mangrove_maze
 script = ExtResource("3_dl")
 id = &"libreta_isle_mangrove_maze_rio_1"
 speaker_id = &"player"
-text_es = "Un río de verdad, carmelita como el café de la bodega. Este, por lo menos, no viene ligao con chícharo."
-text_en = "A real river, brown as the coffee from the bodega. This one, at least, isn't cut with peas."
+text_es = "Un río de verdad, del color del café con leche el día que no vino la leche."
+text_en = "A real river, the color of café con leche on a day the leche didn't come in."
 
 [sub_resource type="Resource" id="Line_libreta_isle_mangrove_maze_rio_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_mangrove_maze_rio_2"
 speaker_id = &"player"
-text_es = "El río sale pa'l mar y nadie le pide papeles. Qué envidia."
-text_en = "The river goes right out to sea and nobody asks it for papers. I'm jealous."
+text_es = "El río sale pa'l mar de día y delante de to' el mundo. Y yo escondiéndome desde que salí de mi casa."
+text_en = "The river goes out to sea in broad daylight, with everybody watching. I've been hiding since I left home."
 
 [sub_resource type="Resource" id="State_isle_mangrove_maze_rio"]
 script = ExtResource("2_ds")
@@ -717,7 +717,7 @@ script = ExtResource("3_dl")
 id = &"libreta_isle_rock_colony_1"
 speaker_id = &"player"
 text_es = "Ni una palma, ni un techo, ni una sombra. Este cayo parece obra de la microbrigada."
-text_en = "Not a palm, not a roof, not a scrap of shade. This cay looks like the microbrigada's work."
+text_en = "Not a palm, not a roof, not a scrap of shade. This cay looks like State housing."
 
 [sub_resource type="Resource" id="Line_libreta_isle_rock_colony_2"]
 script = ExtResource("3_dl")
@@ -736,15 +736,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_rock_colony_1
 script = ExtResource("3_dl")
 id = &"libreta_isle_rock_colony_cantera_1"
 speaker_id = &"player"
-text_es = "De aquí sacaban piedra pa' hacer casas. Queda el hueco, que es lo único que siempre se termina."
-text_en = "They cut stone for houses here. What's left is the hole, the one thing that always gets finished."
+text_es = "De aquí sacaban bloques pa' hacer casas. Apuesto a que la primera fue la del administrador."
+text_en = "They cut blocks for houses here. I'd bet the first house was the manager's."
 
 [sub_resource type="Resource" id="Line_libreta_isle_rock_colony_cantera_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_rock_colony_cantera_2"
 speaker_id = &"player"
-text_es = "En el hueco de la cantera hay agua dulce y no hay cola. Algo tiene que estar mal."
-text_en = "There's fresh water in the quarry pit and no line for it. Something has to be wrong."
+text_es = "En el hueco de la cantera hay agua dulce, pero la que sale no vuelve. Como las sillas que le presté al vecino."
+text_en = "There's fresh water in the quarry pit, but what goes out doesn't come back. Like the chairs I lent my neighbor."
 
 [sub_resource type="Resource" id="State_isle_rock_colony_cantera"]
 script = ExtResource("2_ds")
@@ -757,7 +757,7 @@ script = ExtResource("3_dl")
 id = &"libreta_isle_lighthouse_caridad_1"
 speaker_id = &"player"
 text_es = "Un faro apagao. A to' el mundo se le va la luz, pero a este le da pena: era su trabajo."
-text_en = "A lighthouse gone dark. The power goes out on everybody, but this one's embarrassed: it was his job."
+text_en = "A lighthouse gone dark. The power goes out on everybody, but this one's embarrassed: it had one job."
 
 [sub_resource type="Resource" id="Line_libreta_isle_lighthouse_caridad_2"]
 script = ExtResource("3_dl")
@@ -776,15 +776,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_lighthouse_ca
 script = ExtResource("3_dl")
 id = &"libreta_isle_lighthouse_caridad_apagado_1"
 speaker_id = &"player"
-text_es = "El faro a oscuras, la casa a oscuras y el pozo sin soga. Me sentí en mi barrio."
-text_en = "Lighthouse dark, house dark, no rope at the well. I felt right at home."
+text_es = "Al pozo de aquí se le pudrió la soga y el cubo se quedó en el fondo. Se ve que tenía más sed que yo."
+text_en = "The rope at the well here rotted and the bucket stayed at the bottom. I guess it was thirstier than I am."
 
 [sub_resource type="Resource" id="Line_libreta_isle_lighthouse_caridad_apagado_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_lighthouse_caridad_apagado_2"
 speaker_id = &"player"
-text_es = "Un faro vacío. En La Habana ya vivirían aquí cuatro familias y un puerco."
-text_en = "An empty lighthouse. In Havana four families and a pig would be living in it by now."
+text_es = "Este faro es de 1859 y sigue derecho. Mi edificio es del 84 y ya 'tá apuntalao."
+text_en = "This lighthouse is from 1859 and still stands straight. My building's from '84 and it's already propped up with beams."
 
 [sub_resource type="Resource" id="State_isle_lighthouse_caridad_apagado"]
 script = ExtResource("2_ds")
@@ -803,8 +803,8 @@ text_en = "There's a Cuban family living here. Ninety miles is a lot: they stopp
 script = ExtResource("3_dl")
 id = &"libreta_isle_storm_family_2"
 speaker_id = &"player"
-text_es = "Las casuarinas chillan con el viento como mi vecina cuando llega el pollo a la bodega."
-text_en = "The casuarinas screech in the wind like my neighbor when the chicken gets to the bodega."
+text_es = "Las casuarinas chillan con el viento como mi cuadra entera cuando vuelve la luz."
+text_en = "The casuarinas screech in the wind like my whole block when the power comes back on."
 
 [sub_resource type="Resource" id="State_isle_storm_family"]
 script = ExtResource("2_ds")
@@ -816,15 +816,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_storm_family_
 script = ExtResource("3_dl")
 id = &"libreta_isle_storm_family_hotel_1"
 speaker_id = &"player"
-text_es = "Un hotel a medio hacer, sin luz y con la piscina verde. Tres estrellas, por lo menos."
-text_en = "A half-built hotel, no power and a green pool. Three stars, at least."
+text_es = "Un hotel a medio hacer, con la piscina verde y un bichito nadando. Debe ser el huésped."
+text_en = "A half-built hotel with a green pool and one little bug swimming in it. That must be the guest."
 
 [sub_resource type="Resource" id="Line_libreta_isle_storm_family_hotel_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_storm_family_hotel_2"
 speaker_id = &"player"
-text_es = "Primera vez que entro a un hotel y nadie me pregunta si soy extranjero."
-text_en = "First time I've walked into a hotel and nobody's asked if I'm a foreigner."
+text_es = "Este hotel no tiene ni puertas ni camas. El folleto seguro decía «en contacto con la naturaleza»."
+text_en = "This hotel has no doors and no beds. I bet the brochure called it close to nature."
 
 [sub_resource type="Resource" id="State_isle_storm_family_hotel"]
 script = ExtResource("2_ds")
@@ -836,15 +836,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_storm_family_
 script = ExtResource("3_dl")
 id = &"libreta_isle_wreck_freighter_1"
 speaker_id = &"player"
-text_es = "Un carguero partío en dos en el arrecife. Seguro se cansó de esperar que lo descargaran."
-text_en = "A freighter broken in two on the reef. It must have got tired of waiting to be unloaded."
+text_es = "Un carguero partío en dos en el arrecife. En la bodega todavía dicen que el barco 'tá al llegar."
+text_en = "A freighter broken in two on the reef. At the bodega they're still saying the ship's due any day."
 
 [sub_resource type="Resource" id="Line_libreta_isle_wreck_freighter_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_wreck_freighter_2"
 speaker_id = &"player"
-text_es = "Ese barco 'tá ahí desde antes que yo naciera, y sigue más entero que la guagua de mi barrio."
-text_en = "That ship's been there since before I was born, and it's still in better shape than my bus back home."
+text_es = "Ese barco lleva treinta años ahí trabao, y sigue más entero que la guagua de mi barrio."
+text_en = "That ship's been stuck there thirty years, and it's still in better shape than the guagua back home."
 
 [sub_resource type="Resource" id="State_isle_wreck_freighter"]
 script = ExtResource("2_ds")
@@ -856,8 +856,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_wreck_freight
 script = ExtResource("3_dl")
 id = &"libreta_isle_wreck_freighter_yates_1"
 speaker_id = &"player"
-text_es = "Seis yates hundíos en un bajo. Con dinero se llega hasta el mismo sitio, pero con más estilo."
-text_en = "Six yachts sunk on a flat. Money gets you to the very same place, only with more style."
+text_es = "Seis yates hundíos en un bajo. El que iba alante seguro dijo que él conocía el camino."
+text_en = "Six yachts sunk on the flats. The guy in front must have said he knew the way."
 
 [sub_resource type="Resource" id="Line_libreta_isle_wreck_freighter_yates_2"]
 script = ExtResource("3_dl")
@@ -876,15 +876,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_wreck_freight
 script = ExtResource("3_dl")
 id = &"libreta_isle_final_sandbar_1"
 speaker_id = &"player"
-text_es = "Este banco abre un rato y cierra cuando le da la gana a la marea. Igualito que el de mi barrio."
-text_en = "This sandbank opens for a while and closes whenever the tide feels like it. Just like the bank back home."
+text_es = "Este banco abre un rato y cierra cuando quiere la marea. El de mi barrio, cuando quería la cajera."
+text_en = "This sandbank opens for a while and closes when the tide feels like it. The bank back home went by the teller's mood."
 
 [sub_resource type="Resource" id="Line_libreta_isle_final_sandbar_2"]
 script = ExtResource("3_dl")
 id = &"libreta_isle_final_sandbar_2"
 speaker_id = &"player"
 text_es = "Aquí no hay na' que buscar. Por fin un lugar que no te dice que mañana entra algo."
-text_en = "There's nothing to look for here. Finally a place that doesn't tell you something's coming in tomorrow."
+text_en = "There's nothing to look for here. Finally, a place that doesn't swear the delivery is coming tomorrow."
 
 [sub_resource type="Resource" id="Line_libreta_isle_final_sandbar_3"]
 script = ExtResource("3_dl")
@@ -903,8 +903,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_isle_final_sandbar
 script = ExtResource("3_dl")
 id = &"libreta_isle_final_sandbar_boya_1"
 speaker_id = &"player"
-text_es = "Una boya del tiempo, grande como un cuarto. En el solar vivíamos siete en menos."
-text_en = "A weather buoy the size of a room. Back in the tenement seven of us lived in less."
+text_es = "Una boya del tiempo, grande como un cuarto, y se mece sola. Lo que hubiera dao mi mamá por una así cuando yo nací."
+text_en = "A weather buoy the size of a room, and it rocks all by itself. What my mother would've given for one when I was born!"
 
 [sub_resource type="Resource" id="Line_libreta_isle_final_sandbar_boya_2"]
 script = ExtResource("3_dl")
@@ -992,8 +992,8 @@ text_en = "At night every cay is the same one: the one where you stub your littl
 script = ExtResource("3_dl")
 id = &"libreta_night_6"
 speaker_id = &"player"
-text_es = "Llegué tan de noche que pregunté quién era el último. No contestó nadie: era yo."
-text_en = "Landed so late that I asked who was last in line. Nobody answered: it was me."
+text_es = "Llegué de noche hablando bajito, por si había alguien durmiendo. Una ola me mandó a callar igual."
+text_en = "I landed at night, whispering in case somebody was asleep. A wave shushed me anyway."
 
 [sub_resource type="Resource" id="Line_libreta_night_7"]
 script = ExtResource("3_dl")
@@ -1062,7 +1062,7 @@ script = ExtResource("3_dl")
 id = &"libreta_worn_7"
 speaker_id = &"player"
 text_es = "A la balsa le hacen falta más remiendos que a mi pantalón de la escuela al campo."
-text_en = "The raft needs more patches than my old escuela al campo pants."
+text_en = "The raft needs more patches than the pants I wore when school sent us out to work the fields."
 
 [sub_resource type="Resource" id="Line_libreta_worn_8"]
 script = ExtResource("3_dl")
@@ -1191,8 +1191,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landing_1"), SubRe
 script = ExtResource("3_dl")
 id = &"libreta_landed_again_1"
 speaker_id = &"player"
-text_es = "Segunda vez que llego. Mami no gritó: preguntó qué se me había quedao pa' tener que volver."
-text_en = "Second time I make it. Mami didn't scream: she asked what I'd left behind that I had to go back for."
+text_es = "Segunda vez que llego. Mami no gritó: me dijo que la llamara después, que empezaba la novela."
+text_en = "Second time I've made it. Mami didn't scream: she said to call back later, her novela was starting."
 
 [sub_resource type="Resource" id="Line_libreta_landed_again_2"]
 script = ExtResource("3_dl")
@@ -1213,7 +1213,7 @@ script = ExtResource("3_dl")
 id = &"libreta_landed_again_4"
 speaker_id = &"player"
 text_es = "Quinta vez. En la oficina de los papeles me saludan por mi nombre y me mandan pa'l final de la cola."
-text_en = "Fifth time. At the papers office they greet me by name and send me to the back of the line."
+text_en = "Fifth time. At the immigration office they greet me by name and send me to the back of the line."
 
 [sub_resource type="Resource" id="Line_libreta_landed_again_5"]
 script = ExtResource("3_dl")
@@ -1232,8 +1232,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landed_again_1"), 
 script = ExtResource("3_dl")
 id = &"libreta_landed_often_1"
 speaker_id = &"player"
-text_es = "Otra vez de este lado. Si dieran millas de viajero frecuente, la próxima iba en avión."
-text_en = "On this side again. If they gave frequent flyer miles for this, next time I'd take the plane."
+text_es = "Otra vez de este lado. Con las tablas que llevo gastás, ya tuviera una casa en la playa."
+text_en = "On this side again. With all the planks I've used up, I could have built a house on the beach."
 
 [sub_resource type="Resource" id="Line_libreta_landed_often_2"]
 script = ExtResource("3_dl")
@@ -1253,8 +1253,8 @@ text_en = "On this side again. Mami doesn't even cry anymore: she reads me the s
 script = ExtResource("3_dl")
 id = &"libreta_landed_often_4"
 speaker_id = &"player"
-text_es = "Otra vez de este lado. Me preguntaron si vengo de visita y no supe qué decir."
-text_en = "On this side again. They asked if I'm here on a visit and I didn't know what to say."
+text_es = "Otra vez de este lado. Me preguntaron si vengo de visita. Les pregunté qué había de comida."
+text_en = "On this side again. They asked if I was just visiting. I asked what was for dinner."
 
 [sub_resource type="Resource" id="State_landed_often"]
 script = ExtResource("2_ds")
