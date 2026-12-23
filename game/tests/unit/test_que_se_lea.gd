@@ -115,8 +115,8 @@ func test_an_islands_name_takes_no_capital_inside_a_sentence() -> void:
 	assert_eq(RumboWords.mid_sentence("The reef cay"), "the reef cay")
 	assert_eq(RumboWords.mid_sentence("Lajas"), "Lajas", "only an article gives up its capital")
 	assert_eq(RumboWords.mid_sentence(""), "")
-	assert_eq(hud.rumbo_words.held_line(&"coast_cay", "es"), "Ya saliste pa'l cayo de la costa. El rumbo no se cambia.")
-	assert_eq(hud.rumbo_words.held_line(&"coast_cay", "en"), "You've already set off for the coast cay. The heading can't change now.")
+	assert_eq(hud.rumbo_words.held_line(&"coast_cay", "es"), "Ya hay quien salió pa'l cayo de la costa. El rumbo no se cambia.")
+	assert_eq(hud.rumbo_words.held_line(&"coast_cay", "en"), "Somebody already set off for the coast cay. The heading can't change now.")
 
 
 func test_solo_the_night_leaves_what_is_said_clear() -> void:

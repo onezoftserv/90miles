@@ -131,8 +131,12 @@ func test_solo_beside_any_part_of_the_raft_it_sails_and_the_nearest_first() -> v
 	keeper.consume(_brought(BATTERY)[0])
 	var far: Vector2 = Raft.length_from(shell.session.terrain, shell.island.built.raft_site)
 	assert_gt(far.length(), 32.0)
-	var beyond := keeper.lay(BATTERY, raft.position + far * 2.2)
+	var beyond := keeper.lay(BATTERY, raft.position + far * 2.7)
 	assert_true(keeper.cargo_for(raft).is_empty(), "well past her far end")
+	# lo-dicho-dicho: she is six tiles long, so the cell just past her is beside her.
+	var past_her := keeper.lay(MOTOR, raft.position + far.normalized() * IslandLayout.TILE * 6.0)
+	assert_eq(keeper.cargo_for(raft), [past_her] as Array[HeavyLoad], "beside her far end, as she is drawn")
+	keeper.consume(past_her)
 	assert_false("".join(InteractPrompt.raft_lines(raft, HudText.load_default(), "en")).contains("Goes on"))
 	var at_the_end := keeper.lay(BATTERY, raft.position + far + Vector2(0.0, 24.0))
 	assert_eq(keeper.cargo_for(raft), [at_the_end] as Array[HeavyLoad], "by her far end")

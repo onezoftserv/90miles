@@ -83,7 +83,7 @@ func test_a_use_that_leaves_the_island_says_so_and_is_held() -> void:
 			if not use.effects.any(func(effect: EffectData) -> bool: return effect.kind == EffectData.Kind.START_ROUTE):
 				continue
 			assert_eq(hud.strip.text.slot_use_verb(use, null, "es"), said.get(id, "?"), "%s says where it takes you" % id)
-			assert_gte(use.time_s, 1.0, "%s: no tap leaves an island for good" % id)
+			assert_gte(use.time_s, 1.0, "%s: it takes time, so a slip can be stopped" % id)
 			said.erase(id)
 	assert_eq(said.size(), 0, "both")
 
