@@ -77,11 +77,17 @@ static func under(terrain: TerrainQuery, cell: Vector2i) -> Array[Vector2i]:
 ## primero-el-remiendo: how far the spot `at` of `terrain` (its own pixels) is from the raft drawn for a site at
 ## `cell`: 0 on any of the cells it covers, the deck's far side and its far end like the site's own.
 static func distance_to(terrain: TerrainQuery, cell: Vector2i, at: Vector2) -> float:
+	var whole: Rect2 = deck(terrain, cell)
+	return at.distance_to(at.clamp(whole.position, whole.end)) if whole.has_area() else INF
+
+
+## The ground the raft of a site at `cell` is drawn over on `terrain` (its own pixels); empty with no site.
+static func deck(terrain: TerrainQuery, cell: Vector2i) -> Rect2:
 	var bed: Array[Vector2i] = under(terrain, cell)
 	if bed.is_empty():
-		return INF
+		return Rect2()
 	var whole: Rect2i = Rect2i(bed[0], Vector2i.ONE).merge(Rect2i(bed[bed.size() - 1], Vector2i.ONE))
-	return at.distance_to(at.clamp(Vector2(whole.position * IslandLayout.TILE), Vector2(whole.end * IslandLayout.TILE)))
+	return Rect2(whole.position * IslandLayout.TILE, whole.size * IslandLayout.TILE)
 
 
 ## The ground as the island was built, whatever the tide has made of `terrain` since.

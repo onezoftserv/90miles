@@ -378,6 +378,9 @@ enum BossKind {
 ## lo-armado-cumple (NIGHT_THIEF): a lit lamp, torch or flare holds it out of its own crab
 ## radius (LightKind), as a lit fire holds it out of its light. false: it minds only a fire (the ship's rat).
 @export var fears_lamps: bool = false
+## la-balsa-es-refugio (NIGHT_THIEF): it never climbs a beached raft (CreatureWorld.on_raft): no food on her is
+## for it, and nobody aboard is pinched. false: it walks over her (the ship's rat). Raiders and dogs never do.
+@export var keeps_off_rafts: bool = false
 ## cada-cual-en-su-cubierta (PATROL_CIRCLE_STRIKE): how many times faster than `speed_tiles_s` it swims
 ## to where it was called (`PatrolCircleStrike.call_to`), until it is there or has somebody to circle.
 @export var called_speed_mult: float = 1.0

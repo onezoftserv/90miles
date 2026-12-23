@@ -29,7 +29,10 @@ extends CreatureBrain
 ## island with six beaches of crabs takes from whoever stands still what one beach would. The world counts
 ## (CreatureWorld.thief_pinches), so one that dies or leaves gives nothing back.
 ## al-agua-no-se-meten: the land crab's shunned ground is the water too. Nobody standing on ground it shuns
-## is pinched, and one the tide has caught there does nothing but walk out.
+## is pinched, and one that finds itself there does nothing but walk out, unless a light drives it.
+## la-balsa-es-refugio: one that `keeps_off_rafts` (the land crab) takes a beached raft as it takes the ground it
+## shuns, and walks off one finished over it. Food it finds no way to (across a channel, behind her) it lets be for
+## a while and goes for the next.
 
 enum State {
 	WANDER,
@@ -50,6 +53,8 @@ const WANDER_RANGE_TILES: int = 4
 const WANDER_S: float = 3.0
 ## al-agua-no-se-meten: how far a wet one looks for ground of its own: the tide's band is a few cells wide.
 const WADE_TILES: int = 8
+## la-balsa-es-refugio: how long it lets be the food it found no way to: a ford dries, a raft sails.
+const LET_BE_S: float = 20.0
 
 var _since_steal_s: float = 0.0
 var _flee_left_s: float = 0.0
@@ -63,8 +68,10 @@ var bites: int = 0
 var caught: bool = false
 ## Host (los-cangrejos-hacen-cola): the player it holds a place at while it pinches, null otherwise.
 var place_at: PlayerBody = null
-# al-agua-no-se-meten: the cell of its own ground it wades to, out of the tide.
+# al-agua-no-se-meten: the cell of its own ground it wades to.
 var _dry_cell: Vector2i = TerrainQuery.NO_CELL
+# la-balsa-es-refugio: the food it found no way to (instance id -> seconds it still lets it be).
+var _let_be: Dictionary[int, float] = {}
 
 
 func names() -> Array[StringName]:
@@ -75,14 +82,21 @@ func names() -> Array[StringName]:
 func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
 	var ground := _ground(creature, world)
 	if not CreatureNav.is_open(ground, CreatureNav.cell_of(position)):
-		# One the tide has caught may wade: that is how it gets out.
+		# One standing in it may wade: that is how it gets out.
 		if CreatureNav.is_open(ground, CreatureNav.cell_of(creature.position)) or not CreatureNav.is_open(world.nav.land, CreatureNav.cell_of(position)):
 			return false
 	for fire: Node2D in world.lit_fires():
 		var next: float = fire.global_position.distance_to(position)
 		if next < world.light_radius_px() and next <= fire.global_position.distance_to(creature.position):
 			return false
+	if creature.data.keeps_off_rafts and world.on_raft(position) and not world.on_raft(creature.position):
+		return false
 	return not (creature.data.fears_lamps and RaidLights.blocks(world, creature.position, position))
+
+
+# la-balsa-es-refugio: round a beached raft, if it keeps off her.
+func _guarded(creature: Creature, world: CreatureWorld, grid: AStarGrid2D) -> Array[Vector2i]:
+	return raft_cells(world, grid) if creature.data.keeps_off_rafts else []
 
 
 # The light it will not stand in that reaches `position`: a lit fire's, or a lamp's when it fears them.
@@ -93,8 +107,16 @@ func _light_at(creature: Creature, world: CreatureWorld, position: Vector2) -> N
 	return fire
 
 
+func _lit_for(creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
+	return _light_at(creature, world, position) != null
+
+
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	var data := creature.data
+	for id: int in _let_be.keys():
+		_let_be[id] -= delta
+		if _let_be[id] <= 0.0:
+			_let_be.erase(id)
 	# Whoever pinches again this step takes its place back in `_pinch`.
 	place_at = null
 	var light := _light_at(creature, world, creature.position)
@@ -132,6 +154,10 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	else:
 		enter(State.SEEK)
 		follow_path(creature, world, _ground(creature, world), stash.position, data.speed_tiles_s, delta)
+		# Only when that search was for this food: a way just walked had another end.
+		if _no_way and _path_goal == CreatureNav.cell_of(stash.position):
+			_let_be[stash.get_instance_id()] = LET_BE_S
+			forget_path()
 
 
 # A player next to the crab holds it still; every `attack_cooldown_s` there is a pinch.
@@ -233,29 +259,50 @@ func _ground(creature: Creature, world: CreatureWorld) -> AStarGrid2D:
 	return world.nav.land_without(creature.data.shunned_terrain)
 
 
-# cada-cual-en-su-cubierta: whether `at` is ground its data has it shun.
+# cada-cual-en-su-cubierta: whether `at` is ground its data has it shun, or a raft it keeps off.
 func _shuns(creature: Creature, world: CreatureWorld, at: Vector2) -> bool:
+	return _shuns_ground(creature, world, at) or (creature.data.keeps_off_rafts and world.on_raft(at))
+
+
+func _shuns_ground(creature: Creature, world: CreatureWorld, at: Vector2) -> bool:
 	return creature.data.shunned_terrain.has(world.nav.kind_at(CreatureNav.cell_of(at)))
 
 
-# al-agua-no-se-meten: one standing on ground it shuns (the tide came in under it) walks to the nearest of its
-# own. True while it does; one with none in reach goes on as it is.
+# al-agua-no-se-meten: one standing on ground it shuns walks to the nearest of its own (the tide itself puts them
+# on dry ground: TideKeeper), and so does one a raft was finished over, dry-shod: it steps into no water to get off
+# her. True while it does; one with none in reach goes on as it is.
 func _wade_out(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	var ground := _ground(creature, world)
 	var here: Vector2i = CreatureNav.cell_of(creature.position)
-	if CreatureNav.is_open(ground, here):
-		_dry_cell = TerrainQuery.NO_CELL
+	var dry_shod: bool = CreatureNav.is_open(ground, here)
+	if dry_shod and not _shuns(creature, world, creature.position):
+		if _dry_cell != TerrainQuery.NO_CELL:
+			_dry_cell = TerrainQuery.NO_CELL
+			forget_path()
 		return false
-	if not CreatureNav.is_open(ground, _dry_cell):
-		_dry_cell = CreatureNav.nearest_open(ground, here, WADE_TILES)
+	if not CreatureNav.is_open(ground, _dry_cell) or _shuns(creature, world, CreatureNav.center_of(_dry_cell)):
+		_dry_cell = _way_off(creature, world, ground, here, WADE_TILES) if dry_shod else _nearest_own(creature, world, ground, here)
 		if _dry_cell == TerrainQuery.NO_CELL:
 			return false
 		forget_path()
 	enter(State.WANDER)
 	end_chase()
 	give_up_phase = GiveUp.NONE
-	follow_path(creature, world, world.nav.land, CreatureNav.center_of(_dry_cell), creature.data.speed_tiles_s, delta)
+	follow_path(creature, world, ground if dry_shod else world.nav.land, CreatureNav.center_of(_dry_cell), creature.data.speed_tiles_s, delta)
 	return true
+
+
+# The cell of `ground` nearest to `here` that no raft it keeps off lies over, within WADE_TILES, or NO_CELL.
+func _nearest_own(creature: Creature, world: CreatureWorld, ground: AStarGrid2D, here: Vector2i) -> Vector2i:
+	var shut: Array[Vector2i] = []
+	for cell: Vector2i in _guarded(creature, world, ground):
+		if not ground.is_point_solid(cell):
+			ground.set_point_solid(cell)
+			shut.append(cell)
+	var found: Vector2i = CreatureNav.nearest_open(ground, here, WADE_TILES)
+	for cell: Vector2i in shut:
+		ground.set_point_solid(cell, false)
+	return found
 
 
 # cada-cual-en-su-cubierta: a wary thief with a player this near backs off, straight away from them or to
@@ -330,7 +377,7 @@ func can_interact(_creature: Creature) -> bool:
 
 # The nearest food a crab can reach without stepping into a light it minds. los-ratones: none it
 # spares, and with `prowl_tiles` only food within that many tiles of its nest. cada-cual-en-su-cubierta:
-# none on ground it shuns.
+# none on ground it shuns. la-balsa-es-refugio: nor any it lately found no way to.
 func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 	var best: WorldItem = null
 	var best_dist: float = INF
@@ -340,16 +387,16 @@ func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 	var lamps: Array[LightSpot] = []
 	if creature.data.fears_lamps:
 		lamps = RaidLights.holding(world)
-	for item: WorldItem in world.food_pickups():
+	for item: WorldItem in (world.food_ashore() if creature.data.keeps_off_rafts else world.food_pickups()):
 		# noche-con-cuatro: how far first; every crab asks this of every piece of food, every step.
 		var dist: float = creature.position.distance_to(item.position)
 		if dist >= best_dist:
 			continue
-		if creature.data.spared_item_ids.has(item.item_id):
+		if creature.data.spared_item_ids.has(item.item_id) or _let_be.has(item.get_instance_id()):
 			continue
 		if prowl_px > 0.0 and item.position.distance_to(creature.nest) > prowl_px:
 			continue
-		if _shuns(creature, world, item.position):
+		if _shuns_ground(creature, world, item.position):
 			continue
 		var lit := false
 		for fire: Node2D in fires:
