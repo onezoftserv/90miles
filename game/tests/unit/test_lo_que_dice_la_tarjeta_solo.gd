@@ -253,6 +253,7 @@ func test_solo_a_row_too_long_cuts_what_it_feeds_and_never_what_it_costs_or_cure
 		var costs := PackedStringArray(["2 seguíos: visiones", "Energía -10", "Sed -10 a los 60 s"] if locale == "es" else ["2 in a row: visions", "Energy -10", "Thirst -10 after 60 s"])
 		for cost: String in costs:
 			assert_string_contains(_line(&"rum", 0, locale), cost)
+		assert_true(_line(&"rum", 0, locale).begins_with(EffectLine.SEPARATOR.join(costs)), "the risk, what it takes, and then the rest: %s" % _line(&"rum", 0, locale))
 	# A full stomach and a rotten steak: the 12 health is what there is to know.
 	var rotten: ItemUseData = Spoilage.action_for(_item(&"bistec_toronja").uses[0], Spoilage.State.PODRIDO)
 	assert_string_contains(EffectLine.text(rotten, body, null, words, "es"), "Salud -12 en 20 s")

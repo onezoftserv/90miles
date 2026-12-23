@@ -25,3 +25,10 @@
 
 - [x] 5.1 Tests for the data, for 1 player offline and for a host and a client, the solo ones seen to fail without the change.
 - [x] 5.2 The import, the smoke run, the guards of the texts, the tests that name what was touched, `openspec validate lo-que-dice-la-tarjeta`.
+
+## 6. A second reading of the change
+
+- [x] 6.1 Going on with a kept run, the row promises again what the host gives again.
+- [x] 6.2 The second time of the day is refused for that ("Por hoy ya no da más."), and a gain for the players nearby is no waste while one of them needs it.
+- [x] 6.3 A row too long says the harm, what it takes and what it cures before what it gives.
+- [x] 6.4 The fire's row sends for no can the player cannot open, and Ramón no longer asks for fresh food only.

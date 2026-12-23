@@ -49,6 +49,7 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 	var cures: Array[DataEnums.Status] = []
 	var cure_at: int = -1
 	var harms := PackedStringArray()
+	var losses := PackedStringArray()
 	# la-botija: the part of each meter's gain at once, and its (amount, useful) so far.
 	var gain_at: Dictionary[int, int] = {}
 	var gain_sum: Dictionary[int, Vector2] = {}
@@ -86,9 +87,9 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 					changes.append(_change(DataEnums.Meter.ENERGY, meal, meal if plain else gain.y, words, locale))
 				if rolled:
 					changes = [words.line(&"effect_maybe", locale) % words.line(&"effect_and", locale).join(changes)]
-				# A loss is told with the harms, so a long line never cuts it: the rum's thirst later on.
+				# A loss is told after the harms, so a long line never cuts it: the rum's thirst later on.
 				if brief and effect.amount < 0.0 and not UseOutcome.cools(effect):
-					harms.append_array(changes)
+					losses.append_array(changes)
 				else:
 					parts.append_array(changes)
 			EffectData.Kind.CURE_STATUS:
@@ -155,9 +156,9 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 		parts[cure_at] = words.line(&"effect_cure", locale) % cured
 		# What it cures comes before what it feeds: on a long line the noni is still the noni.
 		if brief:
-			harms.append(parts[cure_at])
+			losses.append(parts[cure_at])
 			parts.remove_at(cure_at)
-	return harms + parts
+	return harms + losses + parts
 
 
 static func _first_borne(cures: Array[DataEnums.Status], taker: PlayerBody) -> DataEnums.Status:

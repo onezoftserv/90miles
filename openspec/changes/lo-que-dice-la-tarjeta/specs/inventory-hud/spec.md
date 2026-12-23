@@ -23,7 +23,7 @@ While the selected item has a use, the row above its line (the refusal row) SHAL
 - statuses cured ("Cura sangrado y quemadura");
 - a revive ("Levanta").
 
-Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a gain for the players nearby that lands only under a condition (the botija's 5 more with a Músico among them) is said only while the condition holds now, read over the players near the one who would use it, as the host reads it (la-botija). One outcome of a roll SHALL read as a chance, a gain as much as a harm ("A veces Salud +30"), a meal with its energy ("A veces Hambre +10 y Energía +10"), and is never added up with what is sure. Visions are said too, with the doses they take when it is more than one ("2 seguíos: visiones"). A gain whose limit the player has used up (once a day) is not said until it can be had again. Kinds the host does not apply are left out. A line longer than the row SHALL say first the harm the use may do ("A veces veneno", "Sometimes poison"), so what the row cuts is never the risk. A refusal replaces the row for 2 s. Solo the same.
+Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a gain for the players nearby that lands only under a condition (the botija's 5 more with a Músico among them) is said only while the condition holds now, read over the players near the one who would use it, as the host reads it (la-botija). One outcome of a roll SHALL read as a chance, a gain as much as a harm ("A veces Salud +30"), a meal with its energy ("A veces Hambre +10 y Energía +10"), and is never added up with what is sure. Visions are said too, with the doses they take when it is more than one ("2 seguíos: visiones"). A gain whose limit the player has used up (once a day) is not said until it can be had again; one for the players nearby is said while any of them can still have it. Kinds the host does not apply are left out. A line longer than the row SHALL say first the harm the use may do ("A veces veneno", "Sometimes poison"), so what the row cuts is never the risk. After the harm comes what it takes from a meter, at once or over time, then what it cures, and what it gives last. A refusal replaces the row for 2 s. Solo the same.
 
 #### Scenario: A coconut's line, solo
 - **GIVEN** a solo player, offline, holding a knife and a coconut, the coconut selected
@@ -84,6 +84,44 @@ Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a 
 - **GIVEN** a solo player, offline, at 30 thirst with two milordos
 - **WHEN** they drink one and look at the other
 - **THEN** the row says no Ánimo, and says it again the next day
+
+#### Scenario: Solo, a row too long
+- **GIVEN** a solo player with every meter full, a bottle of rum, a noni and rotten food
+- **WHEN** they look at the row of each, in Spanish or in English
+- **THEN** the rum's says the thirst it brings later, the noni's that it cures poison and the rotten food's the health it takes, whole; what is cut is what they would gain
+
+### Requirement: Uses that would do nothing
+Before sending, the HUD SHALL refuse a use that would change nothing for whoever it goes on: every meter it raises is already full or less than 1 point from it, every status it cures is absent, and it has no other effect. It shows a Cuban reason from `hud_text.tres` for 2 s, and nothing is sent or spent. When all that is in the way is that its gain was had today, the reason says that ("Por hoy ya no da más."), and never that the player needs none. Solo the same.
+
+#### Scenario: Which reason shows
+- **GIVEN** a refused use that would do nothing
+- **WHEN** its reason is picked
+- **THEN** it is the line of the first meter it raises ("No tienes sed."), or of the one status it cures ("No 'tás sangrando."), or "No hay na' que curar." for several statuses, and "A Papo no le hace falta." when it goes on Papo
+
+#### Scenario: Sábila with nothing to cure, solo
+- **GIVEN** a solo player, offline, at full health who is neither bleeding nor sunburnt, with sábila selected
+- **WHEN** they press F
+- **THEN** "'Tás entero." shows (sábila's heal is the first meter it raises, since `bleeding-and-sabila`), nothing is sent and the sábila stays
+
+#### Scenario: A coconut at full thirst and hunger
+- **GIVEN** a solo player with thirst, hunger and energy all full, holding a knife and a coconut
+- **WHEN** they press F
+- **THEN** "No tienes sed." shows, nothing is sent, and the coconut and the knife's uses stay
+
+#### Scenario: Part of it still helps
+- **GIVEN** a solo player with full thirst and hunger 80, holding a knife and a coconut
+- **WHEN** they hold F for 2 s
+- **THEN** the coconut is drunk and hunger rises
+
+#### Scenario: Sábila on a teammate who does not need it
+- **GIVEN** a co-op player with sábila selected, aiming it at Papo, who is neither bleeding nor sunburnt
+- **WHEN** they press F
+- **THEN** "A Papo no le hace falta." shows and nothing is sent
+
+#### Scenario: Solo, the solar charger's second time today
+- **GIVEN** a solo player, offline, at 46 Ánimo on a sunny day who played the solar charger's songs this morning
+- **WHEN** they press F with it selected
+- **THEN** "Por hoy ya no da más." shows and its use stays; the next day it plays
 
 ### Requirement: The card says a status's risk
 A use whose effect poisons, burns, cuts or brings visions SHALL say it on its card's use line: the status's word ("veneno"), or "A veces veneno" when it is a chance. The card and the effect line SHALL say each status once, however many of the use's effects can bring it, and only while one of them can reach the player it would land on: the red tide's poison while the red tide is on, a raw fish's on anyone but a Pescador. What picking an item up does reads once on its warning row ("Ojo al cogerlo: quemadura").
