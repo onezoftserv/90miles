@@ -36,6 +36,8 @@ var _warned: Array[StringName] = []
 var _loops: Dictionary[StringName, AudioStreamPlayer] = {}
 var _loop_level: Dictionary[StringName, float] = {}
 var _loop_target: Dictionary[StringName, float] = {}
+# que-la-musica-respire: how long each loop that keeps its place has lain silent, in seconds; one that is heard is not here.
+var _lain_s: Dictionary[StringName, float] = {}
 var _volume: float = 1.0
 # danger-music: the level each music stem was last asked for.
 var _music_target: Dictionary[StringName, float] = {}
@@ -191,6 +193,7 @@ func loop_pan(id: StringName) -> float:
 
 ## Moves every loop toward its level by `delta` seconds of fade; stops the ones that reach silence. A score
 ## whose turn is taken (turn_taken) fades out too, and waits paused where it was until its turn comes back.
+## que-la-musica-respire: so does one that keeps its place (SoundData.keeps_place_s), for as long as it says.
 func step_loops(delta: float) -> void:
 	for id: StringName in _loops.keys():
 		var sound: SoundData = bank.entry(id)
@@ -199,11 +202,16 @@ func step_loops(delta: float) -> void:
 		var level: float = move_toward(_loop_level[id], 0.0 if waits else target, delta / maxf(sound.fade_s, 0.001))
 		_loop_level[id] = level
 		var player: AudioStreamPlayer = _loops[id]
-		if level <= 0.0 and target <= 0.0:
+		var over: bool = level <= 0.0 and target <= 0.0
+		if over and _lain_s.get(id, 0.0) + delta < sound.keeps_place_s:
+			_lain_s[id] = _lain_s.get(id, 0.0) + delta
+		elif over:
 			_drop_loop(id)
+			continue
 		else:
-			player.volume_db = sound.volume_db + linear_to_db(maxf(level, AudioBuses.SILENT))
-			player.stream_paused = waits and level <= 0.0
+			_lain_s.erase(id)
+		player.volume_db = sound.volume_db + linear_to_db(maxf(level, AudioBuses.SILENT))
+		player.stream_paused = over or waits and level <= 0.0
 
 
 ## la-vitrola: true while a score with a higher turn than the loop `id` is asked for, so `id` is not heard
@@ -312,8 +320,9 @@ func loop_target(id: StringName) -> float:
 	return _loop_target.get(id, 0.0)
 
 
+## False for one that has faded out, also while its place is kept.
 func loop_playing(id: StringName) -> bool:
-	return _loops.has(id)
+	return _loops.has(id) and not _lain_s.has(id)
 
 
 func loop_player(id: StringName) -> AudioStreamPlayer:
@@ -322,7 +331,7 @@ func loop_player(id: StringName) -> AudioStreamPlayer:
 
 func playing_loops() -> Array[StringName]:
 	var ids: Array[StringName] = []
-	ids.assign(_loops.keys())
+	ids.assign(_loops.keys().filter(loop_playing))
 	return ids
 
 
@@ -402,6 +411,7 @@ func _drop_loop(id: StringName) -> void:
 	player.free()
 	_loops.erase(id)
 	_loop_level.erase(id)
+	_lain_s.erase(id)
 
 
 func _warn_once(id: StringName, why: String) -> void:

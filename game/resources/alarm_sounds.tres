@@ -39,6 +39,7 @@ rotten_pitch = 0.78
 turned_gap_s = 60.0
 taken_away_id = &"take_away"
 skill_id = &"skill_up"
+skill_after_act_s = 3.0
 recipe_id = &"recipe_new"
 plant_id = &"recipe_new"
 animal_id = &"album_new"

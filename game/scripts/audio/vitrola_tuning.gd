@@ -29,6 +29,11 @@ const STANDARD_PATH: String = "res://resources/vitrola_tuning.tres"
 @export var sea_rest_s: Vector2 = Vector2(10.0, 20.0)
 ## Seconds of quiet after another music took the turn (the danger, a song, the radio) and gave it back.
 @export var after_other_s: float = 25.0
+## que-la-musica-respire: a tune stopped by another music before `heard_after_s` counts as not heard. So none is begun
+## on an island, by day or by night, with less than `quiet_before_s` until a patrol boat comes over the horizon, or
+## less than `heard_after_s` until one's lap brings it within earshot.
+@export var quiet_before_s: float = 30.0
+@export var heard_after_s: float = 20.0
 
 
 ## What may play on an island of `family` by day.
@@ -70,4 +75,6 @@ func problems(bank: SoundBank) -> PackedStringArray:
 			found.append("a rest must be above 0, the least first")
 	if first_rest_s < 0.0 or after_other_s < 0.0:
 		found.append("first_rest_s and after_other_s must not be below 0")
+	if heard_after_s < 0.0 or quiet_before_s < heard_after_s:
+		found.append("quiet_before_s must leave a tune the time to be heard (heard_after_s), and neither be below 0")
 	return found

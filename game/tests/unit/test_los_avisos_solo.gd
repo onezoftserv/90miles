@@ -328,7 +328,10 @@ func test_feats_bosses_and_ways_off() -> void:
 
 func test_a_skill_and_a_recipe() -> void:
 	_begin()
+	# 2026-12-23, change que-la-musica-respire: a level is told on the next look, once a landing that gave it has begun
+	# to draw its screen; ashore that is the frame after.
 	Practica.of(body).leveled.emit(DataEnums.Skill.FISHING, 2)
+	alarms.step(STEP_S)
 	assert_eq(_heard(), [&"skill_up"] as Array[StringName])
 	Oficio.of(body).learned.emit(&"botella")
 	assert_eq(_heard(), [&"recipe_new"] as Array[StringName])

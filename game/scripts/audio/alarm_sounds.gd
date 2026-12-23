@@ -9,7 +9,8 @@ extends Node
 ##   con-el-oido-puesto: that one as the row on the screen has it, and back only once the line holds.
 ## - Night on its way, and what the guards kept.
 ## - What goes right: a skill, a recipe, a new animal, a way off, a page, a favour, a companion who joins (or is
-##   lost), a feat and a boss; and, lo-callado, a plant the party can put a name to.
+##   lost), a feat and a boss; and, lo-callado, a plant the party can put a name to. que-la-musica-respire: a level that a
+##   landing gives waits for the picture, and for the name of the act if there is a new one.
 ## - lo-callado: food in its own player's bag that has turned: a fly comes to have a look.
 ## - con-el-oido-puesto: a pencil now and then while its own player studies an animal for the libreta.
 ## - recien-llegao: the last seconds of a whole party on the ground, for each of them; and the record of a keepsake that
@@ -33,6 +34,8 @@ var tuning: AlarmSoundTuning = null
 ## Plays what this notices, around this peer's player.
 var out := CueOut.new()
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
+## que-la-musica-respire: the HUD's miles, or null (a test, a peer with no HUD).
+var miles: JourneyRow = null
 
 # By peer: how each player was last seen.
 var _standing := ChangeWatch.new()
@@ -72,6 +75,8 @@ var _promise_s: float = -INF
 # con-el-oido-puesto: seconds until a new animal is told (below 0: none is), and until the pencil is heard again.
 var _animal_s: float = -1.0
 var _pencil_s: float = 0.0
+# que-la-musica-respire: whether a level the player reached is still to be told.
+var _leveled: bool = false
 # recien-llegao: the keepsakes whose record this run had completed when last looked at, when they are looked at next, when
 # one was completed that is still to be told (INF for none), since when nothing keeps it waiting, and when a deed was last
 # celebrated by itself and somebody last died.
@@ -96,10 +101,11 @@ func _exit_tree() -> void:
 	out.hush()
 
 
-## Follows `run_session` from now on as `peer_id`'s player.
-func bind(run_session: CoopSession, peer_id: int) -> void:
+## Follows `run_session` from now on as `peer_id`'s player, with that peer's row of miles if it has one.
+func bind(run_session: CoopSession, peer_id: int, hud_miles: JourneyRow = null) -> void:
 	session = run_session
 	local_peer = peer_id
+	miles = hud_miles
 	if tuning == null:
 		tuning = AlarmSoundTuning.standard()
 	out.bind(run_session, peer_id)
@@ -133,6 +139,7 @@ func step(delta: float) -> void:
 	_step_keepers()
 	_step_companions()
 	_step_animal(delta)
+	_step_level()
 	_step_notes(delta)
 	# The libreta writes down most news as it happens: the page is heard only when it is the news.
 	if _page_in and _now_s - _news_s > PAGE_AFTER_NEWS_S:
@@ -165,6 +172,7 @@ func _follow_body() -> void:
 	_practica = null
 	_oficio = null
 	_waiting.clear()
+	_leveled = false
 	_food.clear()
 	for cue: ThresholdCue in [_hunger, _health, _energy]:
 		cue.reset()
@@ -286,8 +294,29 @@ func _on_promise_kept() -> void:
 	_promise_s = _now_s
 
 
+# que-la-musica-respire: told on the next look, when a landing that gave it has drawn its screen. It is news from now on
+# all the same: the libreta's page of it stays quiet.
 func _on_leveled(_skill: DataEnums.Skill, _level: int) -> void:
-	_on_news(tuning.skill_id)
+	if _settled():
+		_leveled = true
+		_news_s = _now_s
+
+
+# A landing's own tune plays under the dark, then comes the name of a new act, and then this. The landing that ends the
+# run takes the HUD with it: its tune says it all, and the summary has the skills.
+func _step_level() -> void:
+	if not _leveled or ScreenFade.hides(self):
+		return
+	if is_instance_valid(miles) and miles.announcing() and miles.announced_s() < tuning.skill_after_act_s:
+		return
+	_leveled = false
+	if _is_up() and not session.run_over:
+		_on_news(tuning.skill_id)
+
+
+# Whether its player stands: whoever it has got the better of has other things to hear.
+func _is_up() -> bool:
+	return is_instance_valid(_body) and not (_body.meters.dead or _body.meters.downed or _body.meters.last_stand)
 
 
 func _on_learned(_recipe_id: StringName) -> void:
@@ -442,8 +471,7 @@ func _step_animal(delta: float) -> void:
 	_animal_s -= delta
 	if _animal_s <= 0.0:
 		_animal_s = -1.0
-		# Whoever it has got the better of by then has other things to hear.
-		if is_instance_valid(_body) and not (_body.meters.dead or _body.meters.downed or _body.meters.last_stand):
+		if _is_up():
 			_on_news(tuning.animal_id)
 
 

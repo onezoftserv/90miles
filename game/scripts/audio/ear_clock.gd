@@ -14,3 +14,8 @@ static func s(delta: float) -> float:
 ## The same with the world running `rate` times as fast; a stopped world gives `delta` back.
 static func at_rate(delta: float, rate: float) -> float:
 	return delta / rate if rate > 0.0 else delta
+
+
+## que-la-musica-respire: the other way round: the seconds of the world that go by in `seconds` of the listener's.
+static func world_s(seconds: float) -> float:
+	return seconds / maxf(s(1.0), 0.001)
