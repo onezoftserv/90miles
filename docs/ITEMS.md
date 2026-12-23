@@ -11,7 +11,7 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Coco (green coconut) | +15, hunger +5 | Palms | Needs a knife (2 s) or a rock (`tuning-pass-1`: 6 s, thirst +10 only, no food); 2 uses |
 | Rain cup | +25 | Rain catcher: 1 per 30 s of squall rain, up to 3 waiting in it (`agua-dulce`: a whole squall fills it) | 1 use; jug stores 4 |
 | Still cup | +40 | Solar still (destilador: plastic jug + nailon, on the ground): 1 per 150 s of sun from dawn to dusk, no rain, no shade, up to 2 waiting; or the pot distils one from seawater: a plastic jug in hand at the empty pot on a fire with more than 60 s of burn left, 10 s, the fire burns 60 s faster (`agua-dulce`) | Stands up a downed teammate |
-| Well cup | +30 | Lighthouse well only | |
+| Well cup | +30 | The lighthouse's well; the queue at the village's (`la-cola`) | Its card names no place and promises no lack of a line (`lo-que-dice-la-tarjeta`) |
 | Pool water cup | +25; half the time the raw-water sickness (20 health over 30 s) | The resort's pool on the storm key (`el-hotel`): a 1 s hold, never runs dry | Raw: never revives. On a fire's sticks ("Hervir:", 20 s) it becomes a boiled water cup |
 | Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
 | Water pouch (`bolsa_de_agua`) | +35 | The patrol plane's box: 3, and 1 more for each extra player (`la-avioneta`) | Stands up a downed teammate, like a rain cup |

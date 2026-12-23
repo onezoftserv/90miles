@@ -155,11 +155,22 @@ func test_aloe_promises_only_the_sting_it_cures() -> void:
 	assert_string_contains(_item(&"aloe").description_en, _creature(&"aguaviva").name_en.to_lower())
 
 
-func test_mango_and_sugar_name_no_place_they_may_not_be_from() -> void:
-	for id: StringName in [&"mango", &"azucar"]:
+func test_nothing_names_a_place_it_may_not_be_from() -> void:
+	# The rum also comes from the tax yacht, the wedding, the domino's box and the committee; the cup of a
+	# well, from the queue at the village's too, so its card promises no lighthouse and no lack of a line.
+	var places: Dictionary[StringName, Array] = {
+		&"mango": ["faro", "lighthouse"],
+		&"azucar": ["carguero", "freighter"],
+		&"rum": ["barco", "bodega", "boat", "hold"],
+		&"well_cup": ["faro", "sin cola", "no hay que", "lighthouse", "no line", "don't have to"],
+	}
+	for id: StringName in places:
 		var item := _item(id)
-		for place: String in ["faro", "carguero", "lighthouse", "freighter"]:
-			assert_false((item.description_es + item.description_en).contains(place), "%s is also got elsewhere: %s" % [id, place])
+		for place: String in places[id]:
+			assert_false((item.description_es + item.description_en).to_lower().contains(place), "%s is also got elsewhere: %s" % [id, place])
+	var queue := GameState.content.get_entry(&"set_pieces", &"la_cola") as SetPieceData
+	assert_true(queue.choices.any(func(choice: ChoiceData) -> bool:
+		return choice.effects.any(func(effect: EffectData) -> bool: return effect.kind == K.GIVE_ITEM and effect.ref_id == &"well_cup")), "the queue gives the well's cup")
 
 
 func test_the_tip_for_the_thirsty_is_one_that_helps() -> void:

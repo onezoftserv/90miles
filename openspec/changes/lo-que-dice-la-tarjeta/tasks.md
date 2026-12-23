@@ -32,3 +32,4 @@
 - [x] 6.2 The second time of the day is refused for that ("Por hoy ya no da más."), and a gain for the players nearby is no waste while one of them needs it.
 - [x] 6.3 A row too long says the harm, what it takes and what it cures before what it gives.
 - [x] 6.4 The fire's row sends for no can the player cannot open, and Ramón no longer asks for fresh food only.
+- [x] 6.5 The rum and the well's cup name no place they may not be from, and the cup promises no water without a queue: "La cola" gives it after five hours in one.

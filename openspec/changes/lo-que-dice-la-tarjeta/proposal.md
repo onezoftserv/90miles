@@ -11,7 +11,7 @@ A player decides what to eat from three things: the item's card, the row over th
 - **Companions' flasks** take boiled water and the water pouch, as a cup of rain.
 - **Companions' refusals are true**: the red tide has its own line, and no line blames food that is just turning.
 - **The suero cools** the teammate it is given to, as it cools whoever drinks it.
-- **Words**: the can, the rum, the mushroom and its bait, the aloe, the coconut, the mango, the sugar and the tip for the thirsty, in both languages.
+- **Words**: the can, the rum, the mushroom and its bait, the aloe, the coconut, the mango, the sugar, the well's cup and the tip for the thirsty, in both languages.
 
 ## Capabilities
 
