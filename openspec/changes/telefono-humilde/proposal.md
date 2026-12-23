@@ -15,7 +15,7 @@ Only on a phone:
 - `tools/build/measure_android.py` does it on an emulated or a real phone, with how long the game takes to open and whether Android closes it when other programs want the memory. GitHub runs it by hand on three cheap phones.
 - `docs/release/android.md` says which phones we can promise.
 
-On every machine: a creature that is no soldier no longer draws a flashlight's glint it does not have, sixty times a second.
+On every machine, with nothing to see: a creature that is no soldier no longer draws a flashlight's glint it does not have, sixty times a second; and of the hundred and thirty things one could press on an island, only those near the player are asked whether they can be.
 
 ## Impact
 

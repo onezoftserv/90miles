@@ -96,6 +96,25 @@ func test_the_weathers_wait_until_somebody_asks_for_the_sky() -> void:
 	assert_signal_emitted_with_parameters(service, "day_started", [2])
 
 
+# --- the ring of scripts and scenes ---------------------------------------------------------------------
+
+func test_every_scene_a_script_holds_is_whole_on_a_computer() -> void:
+	assert_gt(WholeScenes.held().size(), 40)
+	assert_eq(WholeScenes.empty(), PackedStringArray())
+
+
+# The order is the program's own, so another one is started, as a phone starts.
+func test_and_so_it_is_on_a_phone_that_reads_the_game_behind_its_first_picture() -> void:
+	var said: Array = []
+	var args: PackedStringArray = ["--headless", "--path", ProjectSettings.globalize_path("res://"), "-s", "res://tests/manual/as_phone.gd", "--", "--as-phone"]
+	assert_eq(OS.execute(OS.get_executable_path(), args, said, true), 0)
+	var text: String = str(said[0])
+	assert_string_contains(text, "the island read false", "nothing brings it before the first picture")
+	assert_string_contains(text, "the frame is whole: true")
+	assert_string_contains(text, "empty: []")
+	assert_false(text.contains("ERROR"), text)
+
+
 # --- the door -------------------------------------------------------------------------------------------
 
 func test_alone_the_door_opens_on_the_game_and_puts_everything_back() -> void:

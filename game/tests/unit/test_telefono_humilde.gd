@@ -256,6 +256,16 @@ func test_nothing_that_waits_for_a_button_is_looked_at_in_turns() -> void:
 			assert_false(code.contains(word), "%s: %s" % [path, word])
 
 
+# --- what a press reaches --------------------------------------------------------------------------------
+
+func test_only_what_may_be_near_is_asked_how_long_it_is() -> void:
+	assert_gte(Interactable.LONGEST_PX, Raft.FAR_END_PX, "the longest thing there is")
+	var thing := Interactable.new()
+	add_child_autofree(thing)
+	for far: float in [0.0, 23.9, 24.1, 80.0, 400.0]:
+		assert_eq(thing.reaches(Vector2(far, 0.0), InteractionPicker.REACH_PX), thing.distance_from(Vector2(far, 0.0)) <= InteractionPicker.REACH_PX, str(far))
+
+
 # --- the measure --------------------------------------------------------------------------------------
 
 func test_the_measure_stands_in_places_that_exist_and_in_a_profile_of_its_own() -> void:

@@ -777,12 +777,16 @@ func _passed_over() -> Interactable:
 	return InteractionPicker.passed_over(body.global_position, _nearby(), body, target) if body.aboard_of() != null else null
 
 
+# What is on and within reach.
 func _nearby() -> Array[Interactable]:
 	var nearby: Array[Interactable] = []
+	var at: Vector2 = body.global_position
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		var candidate := node as Interactable
+		if candidate == null or not candidate.enabled or not candidate.reaches(at, InteractionPicker.REACH_PX):
+			continue
 		# Tests run a host and clients in one tree: only this peer's own world counts.
-		if candidate != null and candidate.multiplayer == body.multiplayer:
+		if candidate.multiplayer == body.multiplayer:
 			nearby.append(candidate)
 	return nearby
 
@@ -793,10 +797,12 @@ func _pick_mute() -> Interactable:
 	var best_px: float = InteractionPicker.REACH_PX
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		var point := node as FoodPoint
-		if point == null or not point.enabled or point.multiplayer != body.multiplayer or point.usable_by(body):
+		if point == null or not point.enabled:
 			continue
 		var distance: float = point.distance_from(body.global_position)
-		if distance <= best_px and not waiting_lines(point, body, text, _locale()).is_empty():
+		if distance > best_px or point.multiplayer != body.multiplayer or point.usable_by(body):
+			continue
+		if not waiting_lines(point, body, text, _locale()).is_empty():
 			best = point
 			best_px = distance
 	return best

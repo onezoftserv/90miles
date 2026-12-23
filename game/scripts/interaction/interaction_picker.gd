@@ -22,13 +22,12 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 	var best_distance: float = INF
 	var best_fits: bool = false
 	for candidate: Interactable in candidates:
-		if not is_instance_valid(candidate) or not candidate.enabled:
+		# telefono-humilde: the reach first, which most of an island is out of and costs least to ask.
+		if not is_instance_valid(candidate) or not candidate.enabled or not candidate.reaches(origin, REACH_PX):
 			continue
 		if exclude_parent != null and candidate.get_parent() == exclude_parent:
 			continue
 		if exclude_parent != null and not candidate.usable_by(exclude_parent):
-			continue
-		if candidate.distance_from(origin) > REACH_PX:
 			continue
 		var distance: float = origin.distance_to(candidate.global_position)
 		var fits: bool = _fits(candidate, exclude_parent)

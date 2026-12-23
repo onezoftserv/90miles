@@ -13,6 +13,10 @@ On a phone the first picture SHALL come before the game is made ready, and somet
 - **WHEN** the same phone opens the game again
 - **THEN** the small raft arrives about when the title does
 
+#### Scenario: Every scene is whole, on a phone and on a computer
+- **WHEN** the game has been made ready, in the order of either
+- **THEN** no scene that a script holds is empty
+
 #### Scenario: Somebody names the island in a service
 - **WHEN** a script that an autoload brings with it names the session, a player's body or the HUD
 - **THEN** a test fails and says by which scripts it got there
