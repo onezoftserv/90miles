@@ -53,7 +53,7 @@ msgid "%s o la %s"
 msgstr "%s or %s"
 
 msgid "%s quiso entrar, pero ya son cuatro."
-msgstr "%s tried to come in, but you are four already."
+msgstr "%s tried to come in, but there are four of you already."
 
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
@@ -116,10 +116,10 @@ msgid "Abrir por internet"
 msgstr "Open to the internet"
 
 msgid "Acaban de llegar a esta isla: es el mejor momento."
-msgstr "You have all just reached this island: there is no better moment."
+msgstr "You've all just reached this island: there's no better moment."
 
 msgid "Acabas de llegar a esta isla: es el mejor momento."
-msgstr "You have just reached this island: there is no better moment."
+msgstr "You've just reached this island: there's no better moment."
 
 msgid "Agacharse y correr con un toque"
 msgstr "Toggle crouch and run"
@@ -389,7 +389,7 @@ msgid "El anfitrión guardó el viaje."
 msgstr "The host saved the run."
 
 msgid "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
-msgstr "The host has not opened the game yet. Once they do, press \"Connect\" again."
+msgstr "The host hasn't opened the game yet. Once they do, press \"Connect\" again."
 
 msgid "El mar todavía no te afloja nada."
 msgstr "The sea isn't going easy on you yet."
@@ -725,7 +725,7 @@ msgid "Lleva: lo que tiene puesto"
 msgstr "Carries: the clothes on their back"
 
 msgid "Llevan %d minutos en esta isla."
-msgstr "You have all been on this island for %d minutes."
+msgstr "You've all been on this island for %d minutes."
 
 msgid "Llevas %d de %d. Conoces a más gente que el cartero."
 msgstr "That's %d of %d. You know more people than the mailman."
@@ -740,7 +740,7 @@ msgid "Llevas %d de %d. Ya hay quien pregunta por ti en los cayos."
 msgstr "That's %d of %d. People on the cays have started asking after you."
 
 msgid "Llevas %d minutos en esta isla."
-msgstr "You have been on this island for %d minutes."
+msgstr "You've been on this island for %d minutes."
 
 msgid "Lo aprendido se queda. Ya sales con: %s."
 msgstr "What you learned stays. You now set out with: %s."
@@ -761,7 +761,7 @@ msgid "Lo visto"
 msgstr "What you've seen"
 
 msgid "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión."
-msgstr "The others play on. Your balsero waits 90 s; after that, what is yours stays with the host's run until you come back. If everybody is stopping, let the host save."
+msgstr "The others play on. Your balsero waits 90 s; after that, what's yours stays with the host's run until you come back. If everybody is stopping, let the host save."
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."

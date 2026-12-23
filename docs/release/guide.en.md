@@ -52,7 +52,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 - The raft takes whoever is right beside it when somebody sets off. Anyone farther away stays, and has to find their own way off.
 - Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife.
 - Friends can come in halfway through a run: the host opens the menu with Esc and presses "Invite." Anybody in the host's house uses the first invitation, so keep it.
-- If somebody's connection drops, their balsero waits 90 seconds: they press "Rejoin." After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: either they rejoin within those 90 seconds, or the host saves and quits. Let the one with the best connection host.
+- If somebody's connection drops, their balsero waits 90 seconds: they press "Rejoin." After that, what's theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: either they rejoin within those 90 seconds, or the host saves and quits. Let the one with the best connection host.
 
 ## What is saved
 
