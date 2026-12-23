@@ -154,6 +154,8 @@ func test_solo_people_and_boxes_speak_the_language_chosen_now() -> void:
 	talk.play(ramon, [line] as Array[DialogueLineData])
 	assert_eq(talk.shown_text(), DeathLines.text(line, "es"))
 	talk.close()
+	# As GameShell.apply_language does.
+	Habla.set_locale("en")
 	session.locale = "en"
 	hud.say_again()
 	talk.play(ramon, [line] as Array[DialogueLineData])
@@ -166,6 +168,7 @@ func test_solo_people_and_boxes_speak_the_language_chosen_now() -> void:
 			assert_eq(String(node.get(&"locale")), "en", String(hud.get_path_to(node)))
 	assert_gte(asked, 4, "the talk, the trade, the capture's scene and the words that float up")
 	session.locale = "es"
+	Habla.set_locale("es")
 
 
 # Whoever and whatever is on the row of the first island's bench and board, or on the one behind, is drawn over them.
