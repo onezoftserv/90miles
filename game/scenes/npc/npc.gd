@@ -57,6 +57,9 @@ func _come_alive() -> void:
 	if look != null and not look.waits_in.is_empty():
 		life.rest_in(look.waits_in)
 		life.notices = false
+	# la-tablilla: who tends their own ankle keeps to it, and it stays in sight for whoever comes, from any side.
+	if StatusOverlays.any(sprite):
+		life.notices = false
 	PersonVoice.hear_calls(self, life.speak)
 
 

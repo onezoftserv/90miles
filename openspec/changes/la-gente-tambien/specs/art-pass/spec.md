@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Everybody's body lives
-Every standing person who is no player SHALL be drawn alive on every peer: breathing and blinking in a time of their own, so two of them never move together, with legs that keep the pace of the way they go, in whole pixels. One SHALL turn to a player who comes within 3 tiles in plain sight and turn back to how they stood when that player has gone past 4 tiles, and SHALL never turn to a player who hides. A person who waits hidden, crouched where they are to be found, turns to nobody. All of it is drawing, never moves the person, and is the same with exactly 1 player, offline.
+Every standing person who is no player SHALL be drawn alive on every peer: breathing and blinking in a time of their own, so two of them never move together, with legs that keep the pace of the way they go, in whole pixels. One SHALL turn to a player who comes within 3 tiles in plain sight and turn back to how they stood when that player has gone past 4 tiles, and SHALL never turn to a player who hides. A person who waits hidden, crouched where they are to be found, turns to nobody, and nor does one whose hurt is drawn on them (Dayana and her splinted ankle), so that it stays in sight. All of it is drawing, never moves the person, and is the same with exactly 1 player, offline.
 
 #### Scenario: A solo player walks up to Ramón
 - **GIVEN** one offline player ten tiles from Ramón, who stands facing the sea

@@ -50,6 +50,11 @@ static func turn(sprite: Sprite2D, front: bool) -> void:
 		layer.flip_h = sprite.flip_h
 
 
+## Whether `sprite` has an overlay to show, from the front.
+static func any(sprite: Sprite2D) -> bool:
+	return sprite != null and sprite.get_children().any(func(layer: Node) -> bool: return layer.has_meta(ACTIVE) and bool(layer.get_meta(ACTIVE)))
+
+
 ## The overlay sprite of status `id` on `sprite`, shown or not, or null when none was made.
 static func layer_of(sprite: Sprite2D, id: StringName) -> Sprite2D:
 	if sprite == null:

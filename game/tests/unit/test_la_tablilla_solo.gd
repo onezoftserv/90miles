@@ -10,7 +10,7 @@ const DAYANA: StringName = &"dayana"
 const TOBILLO: StringName = &"tobillo"
 const REEF: StringName = &"reef_traps"
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
-## The longest she looks to a side for.
+## The longest she looks to a side for once she is along.
 const FRONT_S: float = 6.0
 
 var settings_path: String = UserTmp.path("test_la_tablilla_solo_settings.cfg")
@@ -77,9 +77,12 @@ func test_solo_sees_her_splint_until_the_cure() -> void:
 	assert_not_null(standing, "the lot stood her on island %d" % her_island)
 	if standing == null or standing.sprite == null:
 		return
-	# la-gente-tambien: she looks about her now and then, and the splint is drawn on her front.
-	await wait_until(func() -> bool: return StatusOverlays.shows(standing.sprite, TOBILLO), FRONT_S)
 	assert_true(StatusOverlays.shows(standing.sprite, TOBILLO), "she stands splinting her own ankle")
+	# la-gente-tambien: others turn to who comes near, and the splint is drawn on her front: she keeps to it.
+	body.global_position = standing.global_position + Vector2(-2.0 * PlayerBody.TILE_SIZE, 0.0)
+	for i: int in 20:
+		standing.step(0.1)
+	assert_true(StatusOverlays.shows(standing.sprite, TOBILLO), "from any side")
 	# One talk and she joins, splinted.
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
