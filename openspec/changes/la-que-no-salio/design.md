@@ -43,4 +43,3 @@ Careful bot, alone, seeds 1 to 40, walking to it (`--inland=1`) against not look
 | Seas | Without | With | Island 3, median stay | Island 4 |
 | --- | --- | --- | --- | --- |
 | 1 | 29 of 40 | 29 of 40 | 195 s to 317 s | 111 s to 218 s |
-| 2 | SEA2 |
