@@ -69,6 +69,7 @@ IN_FRONT = re.compile(r"mCurrentFocus=.*" + re.escape(PACKAGE))
 # Seconds away from the game, one after another.
 AWAY_S = (0.3, 2.0, 0.8, 5.0, 0.1, 1.2)
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
+KEY_VOLUME_UP, KEY_VOLUME_DOWN = "24", "25"
 
 
 class CheckError(Exception):
@@ -245,23 +246,36 @@ class Phone:
         pid = self.pid()
         if not pid:
             return "the game is not running"
-        self.run("root")
-        self.run("wait-for-device")
+        self.as_root()
         try:
             return self.run("shell", "debuggerd", "-b", pid, seconds=60)
         finally:
-            self.run("unroot")
-            self.run("wait-for-device")
+            self.as_itself()
+
+    def as_root(self) -> None:
+        """The phone's own part of adb starts again for this, and at times is not there yet when it is asked."""
+        for last in (False, False, True):
+            try:
+                self.run("root")
+                break
+            except CheckError:
+                if last:
+                    raise
+                time.sleep(3.0)
+                self.run("wait-for-device")
+        self.run("wait-for-device")
+
+    def as_itself(self) -> None:
+        self.run("unroot")
+        self.run("wait-for-device")
 
     def take_keys_away(self) -> None:
         """An emulator always has a keyboard with letters, and Godot brings up a phone's own only without one."""
-        self.run("root")
-        self.run("wait-for-device")
+        self.as_root()
         for path in key_devices(self.shell("dumpsys", "input")):
             self.shell("rm", path)
             print(f"PHONE CHECK took away the emulator's keyboard {path}", flush=True)
-        self.run("unroot")
-        self.run("wait-for-device")
+        self.as_itself()
         time.sleep(2.0)
 
     def keyboard(self, seconds: float) -> bool:
@@ -468,13 +482,16 @@ def silent(phone: Phone) -> list[str]:
     before = last_said(phone.log, SOUND_LINE, 30.0)
     if before in ("", "-1", "0"):
         return [f"the game does not know the phone's volume: {before or 'it says nothing'}"]
-    phone.shell("cmd", "media_session", "volume", "--stream", "3", "--set", "0")
-    end = time.monotonic() + 30.0
+    # As its owner does it, by the button at the phone's side: one press, one step down.
+    end = time.monotonic() + 60.0
     while last_said(phone.log, SOUND_LINE, 0.0) != "0" and time.monotonic() < end:
+        phone.shell("input", "keyevent", KEY_VOLUME_DOWN)
         time.sleep(1.0)
+    time.sleep(4.0)
     phone.shot("silent")
     now = last_said(phone.log, SOUND_LINE, 0.0)
-    phone.shell("cmd", "media_session", "volume", "--stream", "3", "--set", before)
+    for _press in range(int(before)):
+        phone.shell("input", "keyevent", KEY_VOLUME_UP)
     return [] if now == "0" else [f"with the phone's volume at zero the game still reads {now}"]
 
 
@@ -513,11 +530,9 @@ def what_it_does(phone: Phone) -> list[str]:
 
 def dies(phone: Phone) -> list[str]:
     """The game dies in the middle of a run: it knows the next time, from the log it keeps. Only an emulator lets us."""
-    phone.run("root")
-    phone.run("wait-for-device")
+    phone.as_root()
     phone.shell("kill", "-9", phone.pid())
-    phone.run("unroot")
-    phone.run("wait-for-device")
+    phone.as_itself()
     time.sleep(3.0)
     phone.start()
     time.sleep(2.0)
@@ -566,6 +581,7 @@ def main(argv: list[str] | None = None) -> int:
     problem = ""
     log = ""
     doing: list[str] = []
+    wrong: list[str] = []
     try:
         if asked.emulator:
             phone.take_keys_away()
@@ -575,7 +591,7 @@ def main(argv: list[str] | None = None) -> int:
             wrong += new_phone(phone, asked.apk)
         problem = "; ".join(wrong)
     except (CheckError, subprocess.TimeoutExpired) as error:
-        problem = str(error)
+        problem = "; ".join([*wrong, str(error)])
         if asked.emulator:
             doing = what_it_does(phone)
     try:

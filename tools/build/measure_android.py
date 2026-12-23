@@ -185,8 +185,7 @@ class Measure:
         phone = self.phone
         phone.shell("input", "keyevent", check.KEY_HOME)
         time.sleep(3.0)
-        phone.run("root")
-        phone.run("wait-for-device")
+        phone.as_root()
         phone.shell("mkdir", "-p", FILLED)
         phone.shell("mount", "-t", "tmpfs", "-o", "size=8g", "tmpfs", FILLED)
         tell(f"before anything more is opened: {available_mb(phone.shell('cat', '/proc/meminfo'))} MB free")
