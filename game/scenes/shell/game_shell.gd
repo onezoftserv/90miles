@@ -143,6 +143,9 @@ func _ready() -> void:
 	settings = GameSettings.load_from(settings_path)
 	# The player id is kept from the first launch on (coop-reconnect).
 	if not settings.identity_stored:
+		# como-un-extrano: and so is the whole screen, on one too small for a window with its bar.
+		if not settings.fullscreen_stored:
+			settings.fullscreen = _screen_is_small()
 		settings.save()
 	NetManager.join_failed.connect(_on_join_failed)
 	NetManager.host_failed.connect(_on_host_failed)
@@ -201,9 +204,22 @@ func apply_display() -> void:
 	DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
 	var screen_index := DisplayServer.window_get_current_screen()
 	var usable := DisplayServer.screen_get_usable_rect(screen_index)
-	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size))
+	var bar := _title_bar_px()
+	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size, bar))
 	DisplayServer.window_set_size(size)
-	DisplayServer.window_set_position(usable.position + (usable.size - size) / 2)
+	DisplayServer.window_set_position(DisplayFit.window_corner(usable, size, bar))
+
+
+func _screen_is_small() -> bool:
+	if framed or DisplayServer.get_name() == "headless":
+		return false
+	var screen_index := DisplayServer.window_get_current_screen()
+	return DisplayFit.wants_whole_screen(DisplayServer.screen_get_size(screen_index), DisplayServer.screen_get_usable_rect(screen_index).size, _title_bar_px())
+
+
+# How much of the window's title bar stands over the picture.
+func _title_bar_px() -> int:
+	return maxi(0, DisplayServer.window_get_position().y - DisplayServer.window_get_position_with_decorations().y)
 
 
 # What of the settings sizes the window: fullscreen and the scale.

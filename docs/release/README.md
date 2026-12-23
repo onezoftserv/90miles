@@ -45,6 +45,10 @@ python3 -I tools/page/page.py --godot godot --only shots  # or trailer, or cover
 
 It writes `build/page/` (not in git): `trailer-es.mp4`, `trailer-en.mp4`, `shots/<language>/` and `covers/`. What is shown, in which order and with which words is `tools/page/cut.json`; the scenes themselves are `game/tests/manual/vidriera_tomas.gd`. After any change of art, sound or text, run it again.
 
+## The rehearsal
+
+GitHub, Actions > Build > Run workflow makes the zip a player would download and opens it on two clean Windows machines (change `como-un-extrano`). One plays it by script. The other does what a stranger does, with Explorer, the keyboard, the mouse on the window's X and on what Windows asks, and leaves a picture of each step in `windows-stranger`, under "Artifacts". Look at all of them before a release: a program can say that a window is whole, not that it looks right.
+
 ## When a report arrives
 
 A player's text from "Contar un fallo" (change `contar-un-fallo`) begins with the version and the last thing the game's log said of the run:
@@ -70,16 +74,24 @@ In the repository:
 
 - [ ] The credits and the licence texts a player gets, put right (change `las-cuentas-claras`)
 - [ ] The final trailer, screenshots and cover, once the art and music of the last pass are in main
+- [ ] The size of the download written in both pages, in place of the [brackets]
 - [ ] The version: `config/version` in `game/project.godot` goes from 0.1 to 1.0 on the build that goes out
 
 By a person:
 
 - [ ] The one sitting in [PLAYTEST.md](../PLAYTEST.md), with a friend in another house
-- [ ] The zip opened on a Windows computer that never saw the game, as a player would: the warning, the first start, the sound
+- [ ] The zip opened on a real Windows computer that never saw the game. The rehearsal above does it on a machine with no loudspeakers and no graphics card: what is left for a person is the sound, how smooth it runs, and the warning of a browser's own download
 - [ ] The itch.io account, and the name that goes on the page as its maker
 - [ ] Being paid there, in January: the steps of "The money" above
 - [ ] The page as a private draft, read on a phone and on a computer by one Spanish and one English speaker
 - [ ] Somebody to read the comments: the reports of what breaks come there, and the subject brings out politics too
 - [ ] The draft entered in the festival by February 15, then Public when it opens
 
-Not needed for v1: signing the program. Without it Windows warns at the first start, and the page says what to press. [Microsoft's signing](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) is $9.99 a month for a person in the United States or Canada, prints that person's legal name on the program, and the warning still takes weeks to go.
+## Signing the program, or not
+
+v1 can go out without a signature, and this is what it costs in players:
+
+- **Most Windows computers** warn at the first start, and the page says what to press.
+- **Windows 11 with Smart App Control on** does not open it at all, and [no single program can be let through](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions). It starts out only on computers that came with Windows 11 or had it installed clean, and turns itself off on many of them. How many keep it on, Microsoft does not say.
+
+[Microsoft's signing](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) mends the second and, with weeks of downloads, the first. It is $9.99 a month for a person in the United States or Canada, and prints that person's legal name on the program, for anybody to read. If the comments fill with "it won't open", this is what to buy.
