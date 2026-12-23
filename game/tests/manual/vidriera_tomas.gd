@@ -260,6 +260,10 @@ func _toma_patrulla() -> void:
 	brain.set_clock(boat.data.patrol.horizon_warning_s + 30.0)
 	boat.advance(0.0)
 	brain.spot(body(1), &"sight")
+	# He waits for them under the water, and nothing he would say of it may be over his head on the sand.
+	shell.hud.meter_voices.set_process(false)
+	var album := AlbumKeeper.of(session)
+	album.set_process(false)
 	place(1, Vector2(2.5, 2.5) * TILE)
 	body(1).stealth_state = MovementStep.Stealth.SUBMERGED
 	for i: int in 2400:
@@ -272,6 +276,11 @@ func _toma_patrulla() -> void:
 	var landing: Vector2 = cell_px(boat.landing)
 	var inland: Vector2 = (ground_near(Vector2(shell.island.built.size) * TILE * 0.5) - landing).normalized()
 	place(1, landing + inland * 4.5 * TILE)
+	# Of all he sees when he comes up, the soldiers are the news.
+	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
+		if (node as Creature).data.id != &"shore_soldier":
+			album.perfil.keep_seen((node as Creature).data.id)
+	album.set_process(true)
 	await seconds(0.15)
 	rolls()
 	# Long enough for both to be read before he takes to his heels: the camera goes with him, and their words out of it.
@@ -323,6 +332,34 @@ func _toma_balsa() -> void:
 	halt(1)
 	halt(2)
 	await seconds(2.0)
+
+
+## The libreta of a third island: what they wrote on the way, the album's jokes and the route.
+func _toma_libreta() -> void:
+	await ashore(&"mangrove_maze", 3, 300.0)
+	var menu: PauseMenu = shell.hud.pause_menu
+	menu.open()
+	menu.open_libreta()
+	await frames(10)
+	var page := menu.view as LibretaPage
+	var book := LibretaKeeper.of(session).book()
+	# The stage came straight to this island: the book is written again from the first landing on.
+	book.entries.clear()
+	book.write_arrival(2, 2)
+	book.write_arrival(3, 3, {"isle": "mangrove_maze"})
+	# From here the page is written by hand, not by the run.
+	page.session = null
+	page.apuntes = Apuntes.new()
+	for id: StringName in [&"land_crab", &"reef_shark"]:
+		page.apuntes.observe([id] as Array[StringName], page.apuntes.table.watch_s)
+	page.album = Perfil.load_from(Perfil.path_beside(_settings_path))
+	for id: StringName in [&"land_crab", &"reef_shark", &"morena", &"hutia", &"pelican"]:
+		page.album.keep_seen(id)
+	page.show_state(book, 3, -1.0, language, {1: &"coast_cay", 2: Journey.offers(2, book.run_seed)[0], 3: &"mangrove_maze"})
+	await frames(6)
+	page.scroll.scroll_vertical = 100000
+	rolls()
+	await _stills("libreta", 1.0)
 
 
 ## The title's own sea and logo, with the menu out of the way.

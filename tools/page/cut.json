@@ -31,7 +31,8 @@
     {"name": "07-cola", "take": "cola", "still": "cola_01", "hud": false, "zoom": 2, "center": [310, 205]},
     {"name": "08-boda", "take": "boda", "still": "boda_05", "hud": false, "zoom": 2, "center": [345, 153]},
     {"name": "09-caguama", "take": "caguama", "still": "caguama_08", "hud": false, "zoom": 2},
-    {"name": "10-aguanta", "take": "aguanta", "still": "aguanta_02", "hud": true}
+    {"name": "10-aguanta", "take": "aguanta", "still": "aguanta_02", "hud": true},
+    {"name": "11-libreta", "take": "libreta", "still": "libreta_00", "hud": true}
   ],
   "moving": [
     {"name": "almendron", "take": "almendron", "at": 1.0, "s": 3.0},
