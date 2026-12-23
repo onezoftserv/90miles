@@ -2115,7 +2115,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_at_sea_1"), SubResou
 script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_1"
 speaker_id = &"player"
-text_es = "Ya no sé cuál es el cielo y cuál es el mar. Avísenme cuál es la tierra."
+text_es = "Ya no sé cuál es el cielo y cuál es el mar. Que alguien me diga cuál es la tierra."
 text_en = "I can't tell the sky from the sea anymore. Somebody tell me which one's the land."
 emotion = 6
 
