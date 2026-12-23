@@ -9,11 +9,11 @@ func test_the_boat_has_its_frames() -> void:
 	assert_not_null(art, LanchaArt.STANDARD_PATH)
 	assert_not_null(art.frames)
 	assert_true(art.frames.has_animation(LanchaArt.BEACHED), "one loop: beached")
-	assert_eq(art.frames.get_frame_count(LanchaArt.BEACHED), 2, "the surf laps in two frames")
+	assert_eq(art.frames.get_frame_count(LanchaArt.BEACHED), 2, "its tarp stirs in two frames")
 	for frame: int in 2:
 		var texture := art.frames.get_frame_texture(LanchaArt.BEACHED, frame)
-		assert_eq(texture.get_size(), Vector2(64, 24), "a 64x24 frame")
-	assert_eq(art.frame_width(), 64.0)
+		assert_eq(texture.get_size(), Vector2(96, 48), "a 96x48 frame")
+	assert_eq(art.frame_width(), 96.0)
 
 
 func test_its_bow_keeps_off_the_crew_either_side() -> void:

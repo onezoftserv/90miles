@@ -58,6 +58,9 @@ extends DataPart
 ## el-canal-68: where its lamp glows while it runs, in pixels from its cell's centre (the generator's
 ## bulb over the shed door; the buoy's lamp at the mast's top).
 @export var lamp_offset: Vector2 = Vector2(0.0, -14.0)
+## lo-que-se-prende: where its smoke leaves, in pixels from its cell's centre (the mouth of the shed's
+## chimney). Read only with `exhaust`.
+@export var exhaust_offset: Vector2 = Vector2(0.0, -16.0)
 
 @export_group("Sounds")
 ## el-generador-suena (audio "The generator's hum and cough"): the loop heard near it while it runs, every

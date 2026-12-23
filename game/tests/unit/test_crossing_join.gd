@@ -157,7 +157,7 @@ func test_a_late_joiner_sees_the_crossing_under_way() -> void:
 	var swimmer := theirs.body_of(a_id)
 	assert_lt(swimmer.global_position.distance_to(host_crossing.body_of(a_id).global_position), TILE_PX, "where the host has the swimmer")
 	assert_same(swimmer.terrain, theirs.sea, "the swimmer is in the sea")
-	assert_ne(net.own_body(late).terrain, theirs.sea, "the late joiner stays on the island")
+	assert_same(net.own_body(late).terrain, theirs.sea, "nobody is left on the island, so the late joiner is aboard (el-polizon)")
 	assert_eq(starts[late.get_instance_id()], 0, "learning the crossing starts no route")
 	host_crossing.bring_aboard(a_id)
 	var aboard := func() -> bool: return theirs.rider_state(a_id) == Crossing.Rider.ABOARD

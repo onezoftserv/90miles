@@ -23,18 +23,53 @@ const MASK_32: int = 0xffffffff
 const SHORE_REACH: float = 8.0
 ## From a cell's centre to its diagonal neighbour's, in cells.
 const DIAGONAL: float = 1.41421356
+const SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+
 
 ## The depth step of every cell (deep, shallows or brackish from the art data). A land cell holds
 ## the commonest step among its water neighbours, the least step on a tie, so the sea that shows
 ## through a shore cell's transparent side matches the water beside it; one with no water near
-## holds the data's `land_step`.
-static func depth_bytes(size: Vector2i, terrain: GridTerrain) -> PackedByteArray:
+## holds the data's `land_step`. `ponds` are the shallows of closed ponds (`pond_cells`).
+static func depth_bytes(size: Vector2i, terrain: GridTerrain, ponds: Dictionary[Vector2i, bool] = pond_cells(terrain)) -> PackedByteArray:
 	var bytes: PackedByteArray = PackedByteArray()
 	bytes.resize(size.x * size.y)
 	for y: int in size.y:
 		for x: int in size.x:
-			bytes[y * size.x + x] = step_at(Vector2i(x, y), terrain)
+			bytes[y * size.x + x] = step_at(Vector2i(x, y), terrain, ponds)
 	return bytes
+
+
+## los-trastos-del-monte: the shallows that ring a brackish pond closed by land: they are drawn brackish as
+## the rest of it is, for a pond is one water. Shallows that go on to the deep or off the grid are the sea's.
+## Looks only: a cell stays the terrain it is.
+static func pond_cells(terrain: GridTerrain) -> Dictionary[Vector2i, bool]:
+	var ponds: Dictionary[Vector2i, bool] = {}
+	var seen: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in terrain.cells:
+		if terrain.cells[cell] != DataEnums.Terrain.BRACKISH:
+			continue
+		for step: Vector2i in SIDES:
+			var from: Vector2i = cell + step
+			if seen.has(from) or terrain.cells.get(from, DataEnums.Terrain.DEEP) != DataEnums.Terrain.SHALLOWS:
+				continue
+			var ring: Array[Vector2i] = [from]
+			var closed: bool = true
+			seen[from] = true
+			var at: int = 0
+			while at < ring.size():
+				for way: Vector2i in SIDES:
+					var next: Vector2i = ring[at] + way
+					var ground: int = terrain.cells.get(next, DataEnums.Terrain.DEEP)
+					if ground == DataEnums.Terrain.DEEP:
+						closed = false
+					elif ground == DataEnums.Terrain.SHALLOWS and not seen.has(next):
+						seen[next] = true
+						ring.append(next)
+				at += 1
+			if closed:
+				for water: Vector2i in ring:
+					ponds[water] = true
+	return ponds
 
 
 ## The foam phase of every cell: a shore cell's offset 0 to 7, 0 elsewhere. A caller that has the
@@ -255,14 +290,14 @@ static func _blurred(values: PackedFloat32Array, size: Vector2i) -> PackedFloat3
 
 
 ## The depth step of one cell (`depth_bytes`).
-static func step_at(cell: Vector2i, terrain: GridTerrain) -> int:
-	var own: int = TerrainArt.depth_step(terrain.terrain_at(cell))
+static func step_at(cell: Vector2i, terrain: GridTerrain, ponds: Dictionary[Vector2i, bool] = {}) -> int:
+	var own: int = _water_step(cell, terrain, ponds)
 	if own >= 0:
 		return own
 	var counts: Dictionary[int, int] = {}
 	for dy: int in range(-1, 2):
 		for dx: int in range(-1, 2):
-			var step: int = TerrainArt.depth_step(terrain.terrain_at(cell + Vector2i(dx, dy)))
+			var step: int = _water_step(cell + Vector2i(dx, dy), terrain, ponds)
 			if step >= 0:
 				counts[step] = counts.get(step, 0) + 1
 	var best: int = TerrainArt.data().land_step
@@ -272,3 +307,8 @@ static func step_at(cell: Vector2i, terrain: GridTerrain) -> int:
 			best = step
 			best_count = counts[step]
 	return best
+
+
+# The step of the water of `cell`, a closed pond's shallows as brackish; below 0 on land.
+static func _water_step(cell: Vector2i, terrain: GridTerrain, ponds: Dictionary[Vector2i, bool]) -> int:
+	return TerrainArt.depth_step(DataEnums.Terrain.BRACKISH if ponds.has(cell) else terrain.terrain_at(cell))

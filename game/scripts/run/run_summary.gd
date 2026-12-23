@@ -5,6 +5,7 @@ extends RefCounted
 ## (a DeathCause id, empty for a survivor), `cause_label`, `line` (the one-liner), `line_id`,
 ## `peer` (0 for a removed player), and `route` (its name) and `route_id` only for a survivor who
 ## left by a route, whose one-liner is that route's (endings-progression "Survivor one-liners").
+## `nickname` (los-nombretes) is what the run leaves them called, and why.
 ## Living players come first in peer order, then the removed in removal order.
 ## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
@@ -106,6 +107,7 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 			made._add_dead(player_name, peer_id, DeathCause.of(meters), run_seed, lines, catalog, session.locale)
 		else:
 			made.add_survivor(player_name, peer_id, routes.route_left_by(peer_id), run_seed, arrival_lines, catalog, session.locale)
+	made._give_nicknames(session, run_seed)
 	var companions := CompanionKeeper.of(session)
 	if companions != null:
 		made.set_companions(companions.fates())
@@ -143,6 +145,16 @@ func set_companions(fates: Dictionary[StringName, int]) -> void:
 			companions_saved += 1
 		elif fates[id] != EndingRoleData.NpcEndState.STAYED:
 			companions_lost += 1
+
+
+# los-nombretes: `nickname` on each entry, from what each player got up to.
+func _give_nicknames(session: CoopSession, run_seed: int) -> void:
+	var counted: Array[PackedInt32Array] = []
+	for entry: Dictionary in entries:
+		counted.append(Fechorias.of(session.body(entry["peer"])).counts)
+	var given: PackedStringArray = Nombretes.standard().deal(counted, run_seed, session.locale)
+	for index: int in entries.size():
+		entries[index]["nickname"] = given[index]
 
 
 # A death: the cause, its label and the line this cause's next player gets.

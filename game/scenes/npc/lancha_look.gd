@@ -3,7 +3,7 @@ extends Node2D
 ## los-lancheros (art-pass "The smugglers' boat beached beside them"): the go-fast boat the smugglers
 ## came in, beached on the sand beside their figure. A child of the crew's NpcBody, so it shows only
 ## while they are ashore (the role hides the body by day) and goes when they shove off (the keeper
-## frees the body). It lies on the side of the nearer water, east or west, its bow toward the crew
+## frees the body), its shadow on the sand under it. It lies on the side of the nearer water, east or west, its bow toward the crew
 ## and its stern in the surf; with no water in reach it lies east. Drawing only (`art_view`): it is
 ## placed from the island this peer already holds and writes nothing back, so every peer draws it
 ## the same and the smugglers work the same with the art stripped.
@@ -61,6 +61,8 @@ func _ready() -> void:
 	# Drawn bow toward +x: lying east, it is mirrored so the bow points back at the crew.
 	sprite.flip_h = side > 0
 	sprite.offset = _art.offset_for(side)
+	add_child(HullShadow.create(_art.shadow_half, _art.shadow_at(side)))
 	add_child(sprite)
 	if sprite.sprite_frames.has_animation(LanchaArt.BEACHED):
 		sprite.play(LanchaArt.BEACHED)
+	BoatAfloat.put(sprite)

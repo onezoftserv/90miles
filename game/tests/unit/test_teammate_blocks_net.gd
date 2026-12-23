@@ -64,6 +64,8 @@ func test_host_and_client_each_show_the_other_as_a_block() -> void:
 	var papo_id: int = net.peer_id(client)
 	var host_hud := _hud(host)
 	var client_hud := _hud(client)
+	# bien-comio-y-dormio: hungry, so his health stands still while the bar is read.
+	host.body(papo_id).meters.hunger = 40.0
 	host.body(papo_id).meters.health = 40.0
 	var replicated := func() -> bool: return is_equal_approx(client.body(papo_id).meters.health, 40.0)
 	assert_true(await wait_until(replicated, TIMEOUT_S), "the client has its own health from the host")

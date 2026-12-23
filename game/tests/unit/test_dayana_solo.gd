@@ -169,12 +169,14 @@ func test_solo_meets_splints_rests_and_lands_with_her() -> void:
 	for i: int in 10:
 		rest.step(1.0)
 	var per_s: float = 30.0 / rest.tuning.full_night_s
-	assert_almost_eq(body.meters.health, 50.0 + per_s * 10.0, 0.05, "she tends the sleeper")
+	# bien-comio-y-dormio: the sleep itself heals too; hers comes on top.
+	var slept_per_s: float = rest.tuning.heal_health_per_s
+	assert_almost_eq(body.meters.health, 50.0 + (per_s + slept_per_s) * 10.0, 0.05, "she tends the sleeper")
 	dayana.global_position = body.global_position + Vector2(30.0 * PlayerBody.TILE_SIZE, 0.0)
 	var before: float = body.meters.health
 	for i: int in 10:
 		rest.step(1.0)
-	assert_almost_eq(body.meters.health, before, 0.001, "out of her reach, no heal")
+	assert_almost_eq(body.meters.health, before + slept_per_s * 10.0, 0.001, "out of her reach, only the sleep's")
 	rest.wake_for(1, RestKeeper.Note.NONE)
 	rest.step(FRAME_S)
 	fire.queue_free()

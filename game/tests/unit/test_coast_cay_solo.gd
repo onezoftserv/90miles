@@ -97,7 +97,8 @@ func test_solo_arrives_on_the_coast_cay() -> void:
 	assert_eq(shell.island.layout.id, COAST)
 	var body := shell.session.body(1)
 	assert_eq(body.position, _landing_center(shell), "alone, on the first landing cell")
-	assert_eq(body.meters.health, 80.0)
+	# bien-comio-y-dormio: fed and watered, they start to mend with the first step ashore.
+	assert_almost_eq(body.meters.health, 80.0, 0.05)
 	assert_almost_eq(body.meters.energy, float(result.riders[1]["energy"]), 0.001, "the energy the crossing left")
 	assert_false(body.left_island)
 	assert_true(body.visible)
@@ -520,7 +521,7 @@ func test_solo_at_the_post_the_garita_stands_behind_and_each_sign_shows_its_look
 	body.global_position = IslandLayout.cell_center(Vector2i((post[0].x + post[-1].x) / 2, back - 1))
 	assert_true(DrawOrder.drawn_after(garita, body), "one tile north, the roof draws over the player")
 	var data := StructureArtData.standard()
-	var looks: Dictionary[String, StringName] = {"Un radio ruso": &"radio", "Dos palos": &"sticks", "«EL GUSANO": &"slogan", "«VIGILANCIA": &"slogan"}
+	var looks: Dictionary[String, StringName] = {"Un radio ruso": &"radio", "Dos palos": &"sticks", "«EL GUSANO": &"slogan", "«VIGILANCIA": &"muro_vigilancia"}
 	for prefix: String in looks:
 		var sign_node := _sign_with(shell, prefix)
 		assert_not_null(sign_node, "the sign that starts %s" % prefix)

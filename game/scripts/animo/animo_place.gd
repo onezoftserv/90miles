@@ -16,6 +16,7 @@ const SHAPE_WRECK: StringName = &"balsa_rota"
 const ART: SpriteFrames = preload("res://assets/art/structures/animo_places_frames.tres")
 const ART_FOOT_PX: float = 4.0
 const FLOWER: StringName = &"flower"
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 
 ## The aura it carries now (a row of animo_auras.tres); empty carries none.
 var animo_aura_id: StringName = &""
@@ -50,6 +51,14 @@ func _ready() -> void:
 	if sign_look != null:
 		sign_look.visible = piece_id.is_empty()
 	queue_redraw()
+	# los-trastos-del-monte: tall enough to hide a person, it opens round whoever stands behind it. Loaded and
+	# not named: SeeThrough knows the players, whose scripts reach this one.
+	(load(SEE_THROUGH_PATH) as GDScript).call(&"over", self)
+
+
+## Where the set piece is drawn round it (SeeThrough.PICTURE); empty for a cross, a sign like any other.
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, piece_look(), ART_FOOT_PX) if drawn_from_shapes() and not drawn_by_poi else Rect2()
 
 
 ## Whether it draws itself (a set piece) and not as a sign.
