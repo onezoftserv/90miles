@@ -186,8 +186,10 @@ func _cost() -> Dictionary:
 	out["players"] = players
 	var names: Array[String] = travel.session.removed_names()
 	var causes: Array[StringName] = travel.session.removed_causes()
-	# Whoever has a part waiting, dead or not, is named by it.
+	# The dead who are away are named by their part (`go_on`). Whoever left alive goes on missing by name.
 	for id: String in _away:
+		if not _arrival["players"][id]["dead"]:
+			continue
 		var at: int = names.find(_arrival["players"][id]["name"])
 		if at >= 0:
 			names.remove_at(at)
