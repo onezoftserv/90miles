@@ -50,7 +50,8 @@ static func towed(plan: CrossingPlan, cut: float, min_left_s: float, min_gap_s: 
 			kept.append(CrossingBeat.create(beat.time_s, beat.kind, beat.lane, beat.extra))
 			continue
 		var at: float = beat.time_s - cut_s
-		if at <= 0.0 or at < lead_s:
+		# A swell is called sooner than the rest (its own lead).
+		if at <= 0.0 or at < (maxf(lead_s, SwellTuning.standard().lead_s) if beat.kind == CrossingBeat.Kind.SWELL else lead_s):
 			continue
 		var reef: bool = beat.kind == CrossingBeat.Kind.ROCK and is_equal_approx(beat.time_s, reef_s)
 		if not reef and hit >= 0.0 and at > hit - min_gap_s and at < hit + blow_s:

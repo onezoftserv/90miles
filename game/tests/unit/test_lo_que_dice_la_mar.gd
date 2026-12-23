@@ -59,8 +59,10 @@ func _fault(before: CrossingPlan, after: CrossingPlan) -> String:
 	for beat: CrossingBeat in _beats(after):
 		if beat.kind == CrossingBeat.Kind.SQUALL_WARN or beat.kind == CrossingBeat.Kind.SQUALL:
 			continue
-		if beat.time_s < tuning.hazard_lead_s - 0.001:
-			return "a beat at %.1f s, before a rider can be warned" % beat.time_s
+		# Each danger's own warning: a swell is called sooner than a rock.
+		var lead_s: float = SwellTuning.standard().lead_s if beat.kind == CrossingBeat.Kind.SWELL else tuning.hazard_lead_s
+		if beat.time_s < lead_s - 0.001:
+			return "a beat of kind %d at %.1f s, before a rider can be warned" % [beat.kind, beat.time_s]
 		if beat.kind == CrossingBeat.Kind.ROCK and is_equal_approx(beat.time_s, after.length_s - tuning.reef_before_end_s):
 			reef += 1
 			continue
@@ -111,6 +113,48 @@ func test_a_towed_last_crossing_is_still_the_strait() -> void:
 			assert_gte(EstrechoPass.count_of(strait, CrossingBeat.Kind.SHARK_PASS), estrecho.min_shark_passes, "%s: her sharks" % row)
 			for beat: CrossingBeat in _beats(strait):
 				assert_true(beat.kind == CrossingBeat.Kind.SQUALL_WARN or beat.time_s >= tuning.hazard_lead_s, "%s: every beat can be warned of (%.1f s)" % [row, beat.time_s])
+
+
+func test_the_strait_leaves_a_squall_to_the_sky_after_a_tow() -> void:
+	# The last stretch goes in before the reef line. A squall the crossing rolled keeps the second the sky
+	# brings it, wherever the tow left the reef: a warning given for 70 s is not a hit at 100 s.
+	var last: int = Journey.island_count()
+	var squalls: int = 0
+	for tow: Array in _tows():
+		if tow[4] < last:
+			continue
+		for seed_value: int in range(1, SEEDS * 4 + 1):
+			var cut := _cut(CrossingRig.rolled(&"raft", last, seed_value), tow)
+			if cut.squall_hit_s() < 0.0:
+				continue
+			squalls += 1
+			var strait := EstrechoPass.applied(cut, true, tuning)
+			var row: String = "%s, seed %d" % [tow[0], seed_value]
+			assert_almost_eq(strait.squall_hit_s(), cut.squall_hit_s(), 0.001, "%s: the squall hits when it was told" % row)
+			for beat: CrossingBeat in _beats(strait):
+				if beat.kind == CrossingBeat.Kind.SQUALL_WARN:
+					assert_almost_eq(strait.squall_hit_s() - beat.time_s, 60.0, 0.001, "%s: 60 s after its warning" % row)
+	assert_gt(squalls, 10, "the sea rolled squalls")
+
+
+func test_a_tow_too_short_for_the_cutter_blames_no_squall() -> void:
+	# The riders are told that the squall kept the cutter in port only where it did: not when the tow left
+	# no room for the cutter and the squall would come after the land (nobody ever sees it).
+	var cutter := CutterTuning.standard()
+	var towed: int = 0
+	for tow: Array in _tows():
+		for left: int in range(tow[3], int(tow[4]) + 1):
+			for seed_value: int in range(1, SEEDS * 4 + 1):
+				var cut := _cut(CrossingRig.rolled(&"raft", left, seed_value), tow)
+				var at := CutterPass.beat_of(CutterPass.placed(cut, tuning, cutter))
+				if at == null:
+					towed += 1
+				elif at.cutter_side() == CrossingBeat.CUTTER_IN_PORT:
+					assert_lt(cut.squall_hit_s(), cut.length_s, "%s from island %d, seed %d: the squall it blames comes" % [tow[0], left, seed_value])
+	assert_gt(towed, 0, "some tows leave the cutter no room, and nothing is said")
+	# A squall that is in the way is still the reason, on a crossing long enough for the cutter.
+	var blown := CrossingPlan.create(60.0, [CrossingBeat.create(28.0, K.SQUALL)] as Array[RefCounted])
+	assert_eq(CutterPass.beat_of(CutterPass.placed(blown, tuning, cutter)).cutter_side(), CrossingBeat.CUTTER_IN_PORT)
 
 
 func test_a_towed_crossing_keeps_the_skys_squall_and_its_reef_line() -> void:

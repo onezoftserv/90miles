@@ -40,7 +40,9 @@ static func built(plan: CrossingPlan, tuning: CrossingTuning, estrecho: Estrecho
 	var beats: Array[CrossingBeat] = []
 	for item: RefCounted in plan.events:
 		var beat := item as CrossingBeat
-		var at: float = beat.time_s + (extra if beat.time_s >= rolled_reef - Crossing.EPSILON_S else 0.0)
+		# lo-que-dice-la-mar: a squall keeps the second the sky brings it, as in the tow.
+		var skys: bool = beat.kind == CrossingBeat.Kind.SQUALL_WARN or beat.kind == CrossingBeat.Kind.SQUALL
+		var at: float = beat.time_s + (extra if not skys and beat.time_s >= rolled_reef - Crossing.EPSILON_S else 0.0)
 		beats.append(CrossingBeat.create(at, beat.kind, beat.lane, beat.extra))
 	if estrecho.add_squall and not _has(beats, CrossingBeat.Kind.SQUALL):
 		beats = _with_squall(beats, plan.length_s, rolled_reef, tuning, estrecho)
