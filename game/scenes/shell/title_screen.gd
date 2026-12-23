@@ -16,6 +16,8 @@ signal go_on_requested
 signal host_requested
 ## seguir-juntos: the co-op run this player hosted goes on.
 signal go_on_group_requested
+## aunque-se-vaya-la-luz: the player said that the kept run last saved `at` may go (`party`: the one they hosted).
+signal run_let_go(party: bool, at: float)
 signal join_requested
 ## los-recuerdos: the Recuerdos page (what carries between runs, and the keepsakes to bring).
 signal recuerdos_requested
@@ -53,6 +55,8 @@ const GROUP_LINE_ALONE: String = "Isla %d, día %d."
 const GROUP_ACTION: String = "Seguir"
 const GROUP_NEW: String = "Viaje nuevo"
 const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
+## No kept run is in a new one's way.
+const NO_RUN: float = -1.0
 
 ## contar-un-fallo: what the first title after a crash says, on the red band.
 const CRASHED: String = "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo»."
@@ -70,6 +74,13 @@ const RAFT_BOB_S: float = 0.9
 ## a-la-entrada: the hint never goes below this row, where the version stands.
 const HINT_BOTTOM: float = 344.0
 
+## aunque-se-vaya-la-luz: when the kept run that a new one would take the place of was last saved, or NO_RUN:
+## the one offered, or one that may be another window's or the one this game has just crashed out of.
+var solo_at: float = NO_RUN
+var group_at: float = NO_RUN
+## Looks at the kept runs again (the shell sets it): another window may have left one, or taken it, since the
+## title came up.
+var look_again: Callable = Callable()
 ## The first-launch name window while it is open (run-menu design D7), else null.
 var name_prompt: NamePrompt = null
 ## oficio-cierto: the oficio window "Jugar solo" opened, while it is open; else null.
@@ -108,6 +119,8 @@ var _group_line: String = ""
 var _group_waits: String = ""
 # oficio-cierto: the open oficio window had a pick, so its closing asks for the solo run.
 var _oficio_picked: bool = false
+# aunque-se-vaya-la-luz: the kept run (its last save) the player has said may go.
+var _let_go_at: float = NO_RUN
 
 
 func _ready() -> void:
@@ -140,6 +153,8 @@ func _ready() -> void:
 ## run's summary ended on. Nothing before the first run.
 func show_goal(perfil: Perfil) -> void:
 	say_goal(Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else "")
+	# las-paginas-claras: something won that has not been looked at waits in there.
+	NewBadge.show_on(_menu.get_node(^"Recuerdos") as Button, perfil != null and not perfil.unseen.is_empty())
 
 
 ## a-la-entrada: `words` on a dark plate with the objective's flag, as wide as they are and two rows at most, so
@@ -152,55 +167,116 @@ func say_goal(words: String) -> void:
 	goal_plate.visible = not words.is_empty()
 
 
-## la-pausa-larga: there is a run to go on with, on island `index` on day `day`. The focus goes to it
-## unless the player has already moved.
-func offer_run(index: int, day: int) -> void:
-	if go_on.visible:
-		return
+## la-pausa-larga: there is a run to go on with, on island `index` on day `day`, last saved `at`. The focus
+## goes to it unless the player has already moved.
+func offer_run(index: int, day: int, at: float = 0.0) -> void:
+	solo_at = at
 	_go_on_line = Habla.t(GO_ON_LINE) % [index, day]
+	if go_on.visible:
+		if go_on.has_focus():
+			_hint_beside(go_on, _go_on_line)
+		return
 	var untouched: bool = buttons()[0].has_focus()
 	go_on.visible = true
+	# Behind a window it waits for the focus with the others.
+	go_on.focus_mode = Control.FOCUS_NONE if _is_covered() else Control.FOCUS_ALL
 	if untouched:
 		go_on.grab_focus()
 
 
+## aunque-se-vaya-la-luz: there is no run to go on with, or not any more. `at`: one is kept that may be another
+## window's.
+func offer_no_run(at: float = NO_RUN) -> void:
+	solo_at = at
+	if not go_on.visible:
+		return
+	var had_it: bool = go_on.has_focus()
+	go_on.visible = false
+	if had_it:
+		focus_button(&"Solo")
+
+
 ## seguir-juntos: there is a co-op run to go on with, on island `index`, day `day`, with `names`.
-func offer_group_run(index: int, day: int, names: Array) -> void:
+func offer_group_run(index: int, day: int, names: Array, at: float = 0.0) -> void:
+	group_at = at
 	_group_line = Habla.t(GROUP_LINE_ALONE) % [index, day] if names.is_empty() else Habla.t(GROUP_LINE) % [index, day, ", ".join(names)]
-	_group_waits = Habla.t(GROUP_WAITS) % [index, day]
+	_say_group_waits(Habla.t(GROUP_WAITS) % [index, day])
+
+
+## The same as `offer_no_run`, for the party's.
+func offer_no_group_run(at: float = NO_RUN) -> void:
+	group_at = at
+	_group_line = ""
+	_say_group_waits("")
+
+
+func _say_group_waits(text: String) -> void:
+	_group_waits = text
 	var host := _menu.get_node(^"Host") as Button
 	if host.has_focus():
-		_hint_beside(host, _group_waits)
+		_hint_beside(host, _group_waits if not _group_waits.is_empty() else HOST_DESCRIPTION)
 
 
 ## "Hospedar partida": straight to the lobby, or first which run while the party's waits.
 func ask_host() -> void:
+	_let_go_at = NO_RUN
+	_look_again()
 	if _group_line.is_empty():
-		host_requested.emit()
+		_ask_new_run(true, host_requested.emit)
 		return
-	if _question != null or oficio_screen != null or name_prompt != null:
+	if _is_covered():
 		return
-	_give_focus_up()
-	_question = CONFIRM_SCENE.instantiate() as ConfirmBox
-	add_child(_question)
-	_question.ask(GROUP_QUESTION, _group_line, GROUP_ACTION, true)
+	_open_question(&"Host").ask(GROUP_QUESTION, _group_line, GROUP_ACTION, true)
 	_question.offer_other(GROUP_NEW)
-	_question.cancelled.connect(_close_question.bind(&"Host"))
-	_question.other_chosen.connect(_ask_new_group)
+	_question.other_chosen.connect(func() -> void:
+		_close_question(&"Host")
+		_ask_new_run(true, host_requested.emit))
 	_question.confirmed.connect(func() -> void:
 		_close_question(&"Host")
 		go_on_group_requested.emit())
 
 
-func _ask_new_group() -> void:
-	_question.queue_free()
+## "Jugar solo": straight to the oficio, or the question first while a run is waiting.
+func ask_solo() -> void:
+	_let_go_at = NO_RUN
+	_ask_new_run(false, ask_oficio)
+
+
+# aunque-se-vaya-la-luz: does `then`, what a new run (the party's, or solo) begins with. While a kept run is
+# in its way it asks first, and a yes is for the run asked about: for that one as it was last saved.
+func _ask_new_run(party: bool, then: Callable) -> void:
+	_look_again()
+	var at: float = group_at if party else solo_at
+	if at == NO_RUN or at == _let_go_at:
+		then.call()
+		return
+	if _is_covered():
+		return
+	var button: StringName = &"Host" if party else &"Solo"
+	_open_question(button).ask(NEW_QUESTION, NEW_LINE, NEW_ACTION, true)
+	_question.confirmed.connect(func() -> void:
+		_close_question(button)
+		_let_go_at = at
+		run_let_go.emit(party, at)
+		_ask_new_run(party, then))
+
+
+func _look_again() -> void:
+	if look_again.is_valid():
+		look_again.call()
+
+
+# Whether a window is open over the menu.
+func _is_covered() -> bool:
+	return _question != null or oficio_screen != null or name_prompt != null
+
+
+func _open_question(back_to: StringName) -> ConfirmBox:
+	_give_focus_up()
 	_question = CONFIRM_SCENE.instantiate() as ConfirmBox
 	add_child(_question)
-	_question.ask(NEW_QUESTION, NEW_LINE, NEW_ACTION, true)
-	_question.cancelled.connect(_close_question.bind(&"Host"))
-	_question.confirmed.connect(func() -> void:
-		_close_question(&"Host")
-		host_requested.emit())
+	_question.cancelled.connect(_close_question.bind(back_to))
+	return _question
 
 
 func _close_question(back_to: StringName) -> void:
@@ -208,31 +284,6 @@ func _close_question(back_to: StringName) -> void:
 	_question = null
 	_take_focus_back()
 	focus_button(back_to)
-
-
-## "Jugar solo": straight to the oficio, or the question first while a run is waiting.
-func ask_solo() -> void:
-	if not go_on.visible:
-		ask_oficio()
-		return
-	if _question != null or oficio_screen != null or name_prompt != null:
-		return
-	_give_focus_up()
-	_question = CONFIRM_SCENE.instantiate() as ConfirmBox
-	add_child(_question)
-	_question.ask(NEW_QUESTION, NEW_LINE, NEW_ACTION, true)
-	_question.cancelled.connect(_on_answered.bind(false))
-	_question.confirmed.connect(_on_answered.bind(true))
-
-
-func _on_answered(new_run: bool) -> void:
-	_question.queue_free()
-	_question = null
-	_take_focus_back()
-	if new_run:
-		ask_oficio()
-	else:
-		focus_button(&"Solo")
 
 
 func _give_focus_up() -> void:
@@ -322,7 +373,8 @@ func _on_oficio_closed() -> void:
 	buttons()[0].grab_focus()
 	if _oficio_picked:
 		_oficio_picked = false
-		solo_requested.emit()
+		# aunque-se-vaya-la-luz: a run that turned up while the oficio was being picked is asked about now.
+		_ask_new_run(false, solo_requested.emit)
 
 
 ## Puts the focus on the button named `node_name` (as in the scene: "Settings", "Controls"), as

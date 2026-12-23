@@ -339,6 +339,9 @@ func test_a_refusal_shows_once_per_press() -> void:
 
 func test_a_downed_player_outside_a_last_stand_is_told_they_are_down() -> void:
 	var session := _session()
+	# en-el-suelo: somebody else is on their feet, so the cup is theirs to give.
+	session._add_player(7)
+	session.body(7).player_input.enabled = false
 	var hud := _hud(session)
 	var me := session.body(1)
 	me.inventory.add(&"rain_cup", 1)

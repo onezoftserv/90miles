@@ -25,6 +25,7 @@ func after_each() -> void:
 		_press(button, false)
 	_pull(JOY_AXIS_TRIGGER_LEFT, 0.0)
 	KeyBinds.apply({}, {})
+	PlayerInput.toggles_pace = false
 	InputLabels.forget()
 	get_tree().paused = false
 	NetManager.leave()
@@ -94,6 +95,41 @@ func test_the_view_button_opens_the_map_and_b_puts_it_away() -> void:
 	assert_false(menu.visible, "B goes on too")
 	await wait_physics_frames(3)
 	assert_false(shell.session.body(1).intent.crouch, "and is no crouch")
+
+
+# la-b-no-agacha: with "Agacharse y correr con un toque" one press ducks until the next one, so the B that
+# put the map or the menu away left the player crouched, and slow, with nothing on screen to say why.
+func test_b_puts_the_map_and_the_menu_away_and_nobody_ducks() -> void:
+	var body: PlayerBody = await _run()
+	for by_touch: bool in [false, true]:
+		PlayerInput.toggles_pace = by_touch
+		for opener: JoyButton in [JOY_BUTTON_BACK, JOY_BUTTON_START]:
+			await _tap(opener)
+			assert_true(shell.hud.pause_menu.visible)
+			_press(JOY_BUTTON_B, true)
+			await wait_physics_frames(3)
+			assert_false(shell.hud.pause_menu.visible, "B goes on")
+			assert_false(body.intent.crouch, "and is no crouch while it is still down")
+			_press(JOY_BUTTON_B, false)
+			await wait_physics_frames(3)
+			assert_false(body.intent.crouch, "nor after")
+	_press(JOY_BUTTON_B, true)
+	await wait_physics_frames(3)
+	assert_true(body.intent.crouch, "the next one is")
+	_press(JOY_BUTTON_B, false)
+	await wait_physics_frames(3)
+	assert_true(body.intent.crouch, "by one touch")
+
+
+func test_a_crouch_held_through_the_menu_goes_on() -> void:
+	var body: PlayerBody = await _run()
+	_pull(JOY_AXIS_TRIGGER_LEFT, 0.9)
+	await wait_physics_frames(3)
+	assert_true(body.intent.crouch)
+	await _tap(JOY_BUTTON_START)
+	await _tap(JOY_BUTTON_B)
+	await wait_physics_frames(3)
+	assert_true(body.intent.crouch, "still held")
 
 
 func test_b_closes_the_crafting_list_and_the_player_does_not_duck() -> void:

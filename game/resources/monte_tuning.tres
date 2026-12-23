@@ -29,9 +29,47 @@ near_tiles = 2.0
 far_tiles = 12.0
 of_the_sea = true
 
+[sub_resource type="Resource" id="Bed_arrecife"]
+script = ExtResource("2_bed")
+id = &"reef_crackle"
+terrains = Array[int]([11, 12])
+near_tiles = 1.0
+far_tiles = 7.0
+day_level = 1.0
+night_level = 0.8
+
+[sub_resource type="Resource" id="Bed_casco"]
+script = ExtResource("2_bed")
+id = &"hull_groan"
+terrains = Array[int]([14, 15, 16, 17])
+near_tiles = 1.0
+far_tiles = 5.0
+day_level = 1.0
+night_level = 1.0
+
+[sub_resource type="Resource" id="Bed_rio"]
+script = ExtResource("2_bed")
+id = &"river_run"
+terrains = Array[int]([2])
+only_on = Array[StringName]([&"rio"])
+near_tiles = 1.0
+far_tiles = 8.0
+day_level = 1.0
+night_level = 1.0
+
+[sub_resource type="Resource" id="Bed_sin_norte"]
+script = ExtResource("2_bed")
+id = &"no_north"
+terrains = Array[int]([])
+only_on = Array[StringName]([&"cayo_sin_norte"])
+near_tiles = 1.0
+far_tiles = 2.0
+day_level = 1.0
+night_level = 1.0
+
 [resource]
 script = ExtResource("1_tuning")
-beds = Array[ExtResource("2_bed")]([SubResource("Bed_manglar"), SubResource("Bed_ranas"), SubResource("Bed_rompiente")])
+beds = Array[ExtResource("2_bed")]([SubResource("Bed_manglar"), SubResource("Bed_ranas"), SubResource("Bed_rompiente"), SubResource("Bed_arrecife"), SubResource("Bed_casco"), SubResource("Bed_rio"), SubResource("Bed_sin_norte")])
 surf_id = &"surf"
 monte_id = &"monte"
 lagoon_id = &"laguna"
@@ -42,6 +80,11 @@ green_terrains = Array[int]([7, 5, 9, 10])
 surf_near_tiles = 1.5
 surf_far_tiles = 11.0
 surf_level = 1.0
+surf_shares = Dictionary[int, float]({
+14: 0.3,
+15: 0.4,
+16: 0.4
+})
 pan_full_lean = 0.6
 pan_max = 0.85
 pan_step = 0.05

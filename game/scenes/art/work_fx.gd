@@ -31,6 +31,8 @@ const LOOK_NAME: StringName = &"Look"
 ## Over the structures it chips.
 const CHIPS_Z: int = 5
 const PROGRESS_EPSILON: float = 0.000001
+## los-rincones: a job left for less than this goes on with its phrase where it was, and does not saw the first plank again.
+const PHRASE_KEPT_S: float = 6.0
 ## el-rebote: a player this near a build whose progress rises counts as working it.
 const WORKER_REACH_PX: float = 24.0
 ## faena-ajena: this peer's interactable within this distance of a shown hold's place is the thing
@@ -69,6 +71,9 @@ var _bound: bool = false
 var _now_s: float = 0.0
 # Seconds each thing has been worked without a break, by instance id.
 var _worked_s: Dictionary[int, float] = {}
+# los-rincones: the ticks landed on each thing in this job, and when the last one did, by instance id.
+var _beats: Dictionary[int, int] = {}
+var _beat_s: Dictionary[int, float] = {}
 # Each build's progress when last seen and when it last rose, by instance id.
 var _site_progress: Dictionary[int, float] = {}
 var _site_rose_s: Dictionary[int, float] = {}
@@ -102,6 +107,8 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		tuning = load(WorkFxTuning.STANDARD_PATH) as WorkFxTuning
 	_rng.randomize()
 	_worked_s.clear()
+	_beats.clear()
+	_beat_s.clear()
 	_site_progress.clear()
 	_site_rose_s.clear()
 	_bound = true
@@ -124,7 +131,7 @@ func step(delta: float) -> void:
 		var before_s: float = _worked_s.get(key, 0.0)
 		_worked_s[key] = before_s + delta
 		if tuning.ticks_between(before_s, before_s + delta) > 0:
-			_land(worked[key], prompts[key])
+			_land(worked[key], prompts[key], _next_beat(key))
 	_step_wobbles(delta)
 	_step_chips(delta)
 
@@ -261,13 +268,26 @@ func _read_sites(worked: Dictionary[int, Node2D], prompts: Dictionary[int, Strin
 
 # --- a tick ----------------------------------------------------------------------------------------
 
-func _land(thing: Node2D, prompt_id: StringName) -> void:
+# How many ticks this job has landed on the thing `key` before this one. What was left for good is forgotten.
+func _next_beat(key: int) -> int:
+	for other: int in _beats.keys():
+		if _now_s - _beat_s[other] > PHRASE_KEPT_S:
+			_beats.erase(other)
+			_beat_s.erase(other)
+	var beat: int = _beats.get(key, 0)
+	_beats[key] = beat + 1
+	_beat_s[key] = _now_s
+	return beat
+
+
+# `beat`: how many ticks this job has landed before this one.
+func _land(thing: Node2D, prompt_id: StringName, beat: int) -> void:
 	var row: WorkFxRow = tuning.row_for(prompt_id)
 	if row == null or not is_instance_valid(thing):
 		return
 	var at: Vector2 = thing.global_position
 	tick_count += 1
-	_sound(row, at)
+	_sound(row.sound_at(beat), at)
 	if not HurtCues.reduce_flashes:
 		_wobble(thing)
 		_throw_chips(row, at)
@@ -299,19 +319,19 @@ func _beat_workers(thing: Node2D) -> void:
 			look.call(&"bounce_work")
 
 
-func _sound(row: WorkFxRow, at: Vector2) -> void:
+func _sound(sound_id: StringName, at: Vector2) -> void:
 	var out: Node = audio if audio != null else AudioManager
-	if row.sound_id == &"" or not is_instance_valid(out) or not out.has_method(&"play_sfx_at"):
+	if sound_id == &"" or not is_instance_valid(out) or not out.has_method(&"play_sfx_at"):
 		return
 	# A sound the bank does not list is left out here, so a missing file never warns.
 	var bank: SoundBank = out.get(&"bank") as SoundBank
-	if bank == null or bank.entry(row.sound_id) == null:
+	if bank == null or bank.entry(sound_id) == null:
 		return
-	var own: PlayerBody = session.body(local_peer)
-	var gap: Vector2 = at - own.global_position if own != null else Vector2.ZERO
+	var ear: Variant = EarSpot.at(session, local_peer)
+	var gap: Vector2 = at - (ear as Vector2) if ear != null else Vector2.ZERO
 	var level: float = tuning.level_db(gap, TILE_PX)
 	if is_finite(level):
-		out.call(&"play_sfx_at", row.sound_id, level, tuning.pan(gap, TILE_PX))
+		out.call(&"play_sfx_at", sound_id, level, tuning.pan(gap, TILE_PX))
 
 
 func _throw_chips(row: WorkFxRow, at: Vector2) -> void:
