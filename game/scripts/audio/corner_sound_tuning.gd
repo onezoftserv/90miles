@@ -22,7 +22,8 @@ const STANDARD_PATH: String = "res://resources/corner_sounds.tres"
 @export var wear_id: StringName = &"wear_on"
 @export_range(-24.0, 0.0) var wear_off_db: float = -4.0
 @export var wear_off_pitch: float = 0.82
-## Seconds after a body is first seen before what it wears is news: a kept bag comes a moment later.
+## Seconds after a body is first seen before what it wears is news: a kept bag comes a moment later. And, lo-callado,
+## seconds of a run before a raft taken apart is: one gone on with lands again as it was kept.
 @export var settle_s: float = 2.0
 ## The patrol's crew in the water, again and again while they swim.
 @export var swim_id: StringName = &"swim_party"

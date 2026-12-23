@@ -98,6 +98,7 @@ hat_id = &"hat_off"
 stow_prompts = Array[StringName]([&"pit_put", &"jaba_put", &"nevera_put"])
 fell_db = -3.0
 light_out_id = &"stove_hiss"
+lamp_gone_s = 0.5
 dive_id = &"dive_under"
 surface_id = &"come_up"
 lie_down_id = &"lie_down"

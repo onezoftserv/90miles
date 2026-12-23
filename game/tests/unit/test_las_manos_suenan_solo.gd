@@ -173,6 +173,8 @@ func test_a_tap_is_heard_and_so_is_a_bag_with_no_room() -> void:
 	prompt.set_process(false)
 	_listen(prompt)
 	prompt.target = _thing(&"nevera_open", 0.0)
+	# 2026-12-23, change lo-callado: a press is judged by what the prompt offered before it, so there is a before.
+	_run(0.1)
 	body.intent.interact_held = true
 	_run(0.5)
 	assert_eq(_heard(), [&"chest_open"] as Array[StringName], "once a press")

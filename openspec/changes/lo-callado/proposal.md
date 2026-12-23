@@ -10,9 +10,9 @@ Some things happen on an island with nothing but a line of text, or not even tha
 - **The rack** is heard when its catch is dry.
 - **A no to lying down** sounds like every other no.
 - **A plant that gets its name** is an idea, as a new recipe is.
-- **The boatman's going**: the motor somebody mended coughs away, or four pulls at the oars, each farther.
+- **The boatman's going**, once the bell of the dusk has rung out: the motor somebody mended coughs away, or four pulls at the oars, each farther.
 - **The old raft** is heard coming apart once the party has landed.
-- **What does not fit in the bag** is heard at the feet it lands at, and **a light that dies** gives a short hiss.
+- **What does not fit in the bag** is heard at the feet it lands at, and **a light that dies** gives a short hiss: a flare, the lamp in the hand, or the one that was set down.
 - **A set piece answers**: a choice may name the sound of its place.
 - **Small finds**: a sunken yacht's hatch, each dive for the motor in the blue hole, a manual's page.
 - Four new sounds, all synthesised here. The rest is said with sounds the game had.

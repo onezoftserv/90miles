@@ -38,8 +38,10 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var stow_prompts: Array[StringName] = []
 ## lo-callado: what does not fit in the bag lands at somebody's feet: the sound of a thing set down, this much softer.
 @export_range(-24.0, 0.0, 0.5) var fell_db: float = -3.0
-## lo-callado: the light in the hand runs dry, and a thrown flare burns out where it lies.
+## lo-callado: the light in the hand runs dry, a lamp does where it was set down, and a thrown flare burns out.
 @export var light_out_id: StringName = &"stove_hiss"
+## The empty lamp may reach a guest this long after the lit one is gone from the ground.
+@export var lamp_gone_s: float = 0.5
 
 @export_group("The body")
 ## Under the water and out of it again; down to sleep; and al-lado: up from it.
@@ -129,6 +131,8 @@ func problems() -> PackedStringArray:
 			found.append("%s is not in the sound bank" % id)
 	if light_out_id.is_empty() or no_rest_id.is_empty():
 		found.append("a light that dies and a rest refused need a sound")
+	if lamp_gone_s <= 0.0:
+		found.append("an empty lamp is given no time to come")
 	for note: int in no_rest_notes:
 		if not RestKeeper.NOTE_KEYS.has(note):
 			found.append("%d is no line of a rest" % note)

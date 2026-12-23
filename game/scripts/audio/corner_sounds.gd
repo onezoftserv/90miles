@@ -9,9 +9,9 @@ extends Node
 ## - This peer's own player putting on and taking off what they wear.
 ## - The name of the next act, as the HUD shows it; and, lo-callado, the arrow post turned to another island, and
 ##   the old raft taken apart for the new one once the party has landed.
-## The first sight of anything makes no sound. Its dice (the pause between two splashes) are its own. It writes
-## nothing to the session, adds no synced property and draws none of the game's random numbers, so it never changes
-## the simulation, and it is the same solo and offline.
+## The first sight of anything makes no sound, and whoever goes on with a kept run lands again in silence. Its dice
+## (the pause between two splashes) are its own. It writes nothing to the session, adds no synced property and draws
+## none of the game's random numbers, so it never changes the simulation, and it is the same solo and offline.
 
 ## lo-callado: the session's island keeper. By name, as RumboWords has it: its script preloads the island's scene.
 const TRAVEL_NAME: StringName = &"Travel"
@@ -41,8 +41,9 @@ var _worn: Dictionary[StringName, bool] = {}
 # Seconds this body has been followed.
 var _dressed_s: float = 0.0
 var _act_shown: bool = false
-# lo-callado: seconds until the old raft is heard coming apart (below 0: it is not).
+# lo-callado: seconds until the old raft is heard coming apart (below 0: it is not), and seconds listened so far.
 var _salvage_s: float = -1.0
+var _now_s: float = 0.0
 var _bound: bool = false
 
 
@@ -75,6 +76,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_miles: JourneyRow = null) 
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
+	_now_s += delta
 	_step_works()
 	_step_lookouts()
 	_step_box()
@@ -230,9 +232,11 @@ func _on_heading_changed(_index: int, _island_id: StringName, by_peer: int) -> v
 		out.play(tuning.arrow_id, tuning.arrow_far_db)
 
 
-# The island is still being laid, under the screen of the arrival.
+# The island is still being laid, under the screen of the arrival. A kept run is landed again as it is gone on with
+# (IslandTravel.land_again), in its first moment: that raft came apart the first time.
 func _on_raft_salvaged() -> void:
-	_salvage_s = tuning.salvage_after_s
+	if _now_s > tuning.settle_s:
+		_salvage_s = tuning.salvage_after_s
 
 
 func _step_salvage(delta: float) -> void:

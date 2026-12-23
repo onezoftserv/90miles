@@ -76,11 +76,12 @@ var _talks: Array[Talk] = []
 # Each known boatman body (instance id -> his motor runs).
 var _motors: Dictionary[int, bool] = {}
 # lo-callado: the keeper whose boatmen are followed (held weakly), where each was last seen, by NPC id (his body is
-# gone before anybody hears that he is), and whoever rows away: from where, the pulls he has made and the seconds to
-# the next (below 0: nobody).
+# gone before anybody hears that he is), and whoever is going: from where, on his motor or not, the pulls he has made
+# at the oars and the seconds to the next sound of him (below 0: nobody).
 var _boatmen: WeakRef = null
 var _moored: Dictionary[StringName, Vector2] = {}
-var _rowing_from: Vector2 = Vector2.ZERO
+var _going_from: Vector2 = Vector2.ZERO
+var _on_motor: bool = false
 var _pulls: int = 0
 var _pull_s: float = -1.0
 # Each known rite point (instance id -> [flowers, cross planted]).
@@ -135,6 +136,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(session) and session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.disconnect(_on_call_shown)
 		session.bubble_shown.disconnect(_on_bubble_shown)
+		session.island_travel_requested.disconnect(_on_travel)
 	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
 	if trade != null and trade.answered.is_connected(_on_answered):
 		trade.answered.disconnect(_on_answered)
@@ -153,6 +155,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if not session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.connect(_on_call_shown)
 		session.bubble_shown.connect(_on_bubble_shown)
+		session.island_travel_requested.connect(_on_travel)
 	_dice.randomize()
 	_bound = true
 	step()
@@ -166,7 +169,7 @@ func step(delta: float = 0.0) -> void:
 	_step_sail(delta)
 	_step_talks(delta)
 	_step_motors()
-	_step_rowing(EarClock.s(delta))
+	_step_going(EarClock.s(delta))
 	_step_rites()
 	_step_smoke()
 	_step_tide()
@@ -372,23 +375,29 @@ func _hear_boatmen(keeper: BoatmanKeeper) -> void:
 func _on_boatman_left(npc_id: StringName, fixed: bool) -> void:
 	if not _moored.has(npc_id):
 		return
-	var from: Vector2 = _moored[npc_id]
+	_going_from = _moored[npc_id]
 	_moored.erase(npc_id)
-	if fixed:
-		_place(tuning.motor_away_id, from)
-		return
-	_rowing_from = from
+	_on_motor = fixed
 	_pulls = 0
-	_pull_s = 0.0
+	_pull_s = tuning.away_after_s
 
 
-func _step_rowing(delta: float) -> void:
+# On the next island nobody hears who was leaving the last.
+func _on_travel(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: float, _index: int, _island_hash: String) -> void:
+	_pull_s = -1.0
+
+
+func _step_going(delta: float) -> void:
 	if _pull_s < 0.0:
 		return
 	_pull_s -= delta
 	if _pull_s > 0.0:
 		return
-	_place(tuning.row_away_id, _rowing_from, tuning.row_away_step_db * _pulls)
+	if _on_motor:
+		_pull_s = -1.0
+		_place(tuning.motor_away_id, _going_from)
+		return
+	_place(tuning.row_away_id, _going_from, tuning.row_away_step_db * _pulls)
 	_pulls += 1
 	_pull_s = tuning.row_away_every_s if _pulls < tuning.row_away_pulls else -1.0
 

@@ -11,8 +11,10 @@ extends Node
 ## - al-lado: anybody getting up again, a body dragged over the ground, a fish that reaches a friend's hands, and this
 ##   peer's own player pulling at what grips them.
 ## - A thing handed over, a branch cut in the mangrove, a flare thrown, a net over an animal, and the dominoes lock.
-## - lo-callado: what did not fit in somebody's bag as it lands at their feet, a flare that burns out, this player's
-##   own light as it runs dry, and the no to a player who asks to lie down.
+## - lo-callado: what did not fit in somebody's bag as it lands at their feet, a flare that burns out, a lamp that runs
+##   dry on the ground or in this player's own hand, and the no to a player who asks to lie down.
+## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
+## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
 ## joins, or goes on with a run, learns how everybody is a moment after seeing them. It writes nothing to the session, adds no synced property or RPC and
 ## draws no random number, so it never changes the simulation, and it works the same solo and offline.
@@ -38,6 +40,16 @@ class Held extends RefCounted:
 	var next_tick_s: float = 0.0
 
 
+# What the prompt offered, as last seen with the button up: on what, its prompt, how long it asks for, the row of a bag
+# with no room (BagRoom.row_key), and where.
+class Offer extends RefCounted:
+	var target: Interactable = null
+	var prompt_id: StringName = &""
+	var hold_s: float = 0.0
+	var room_key: StringName = &""
+	var at: Vector2 = Vector2.ZERO
+
+
 # By peer: the hold under way, the way they last moved (MovementStep.Move) and rested (RestKeeper.State).
 var _held: Dictionary[int, Held] = {}
 var _moves: Dictionary[int, int] = {}
@@ -57,12 +69,17 @@ var _fish: int = -1
 var _fished_s: Dictionary[int, float] = {}
 var _left_hand_s: float = -INF
 var _pressed: bool = false
+var _offer: Offer = null
+# The press under way did its work at a tap.
+var _tapped: bool = false
 # Each heavy find's carriers and place, and how far it has been dragged since its last scrape.
 var _loads: Dictionary[int, Dictionary] = {}
 var _cuts: int = -1
 # Where each flare burns, by its serial.
 var _flares: Dictionary[int, Vector2] = {}
 var _seen_flares: bool = false
+# lo-callado: where each lamp or torch burns on the ground, and when it was last seen to.
+var _lamps: Dictionary[Vector2, float] = {}
 # lo-callado: what was laid on the ground since the last look, and what is falling: [the thing, held weakly, and the
 # peer at whose feet]. And when this player's own fish last flopped on the sand.
 var _laid: Array[WeakRef] = []
@@ -121,6 +138,7 @@ func step(delta: float) -> void:
 	# A hold follows its bar; what is only heard keeps the listener's time.
 	_now_s += EarClock.s(delta)
 	_follow_body()
+	_step_press()
 	var here: Dictionary[int, bool] = {}
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
@@ -140,7 +158,7 @@ func step(delta: float) -> void:
 	_seen.keep_only(here.keys())
 	_follow_rest()
 	_step_bag()
-	_step_press()
+	_step_lamps()
 	_step_falls()
 	_step_loads()
 	_step_trail()
@@ -189,7 +207,8 @@ func _step_hold(peer: int, body: PlayerBody, delta: float) -> void:
 
 # The hold of `peer`'s player: [prompt id, where, seconds held, seconds it takes], or [].
 func _row_of(peer: int, body: PlayerBody) -> Array:
-	if peer == local_peer and is_instance_valid(prompt):
+	# After a tap the prompt may time a hold of what the tap left, as the knot of a bundle: nobody is at it.
+	if peer == local_peer and is_instance_valid(prompt) and not _tapped:
 		var held: Interactable = prompt.held_target()
 		if held != null and held.hold_time_for(body) > 0.0:
 			return [held.prompt_id_for(body), held.global_position, 0.0, held.hold_time_for(body)]
@@ -453,30 +472,50 @@ func _on_handed(from_peer: int, to_peer: int, _item_id: StringName) -> void:
 		out.place(tuning.hand_over_id, giver.global_position, 0.0 if to_peer == local_peer else _of(from_peer))
 
 
-# The own player's press: a thing done at a tap is heard at once, and so is one the bag has no room for.
+# The own player's press: a thing done at a tap is heard at once, and so is one the bag has no room for. What is on
+# offer once the press is seen may be what the tap has left: the way to take the thing back.
 func _step_press() -> void:
 	var down: bool = is_instance_valid(_body) and _body.intent != null and _body.intent.interact_held
 	var fresh: bool = down and not _pressed
 	_pressed = down
+	if not down:
+		_tapped = false
+		_offer = _offer_now()
+		return
 	# The prompt names no thing while something holds them: each pull is an answer to the press alone.
 	if fresh and _body.gripped:
 		if not _body.meters.downed and not _body.meters.dead:
 			out.play(tuning.tug_id)
 		return
-	if not fresh or not is_instance_valid(prompt) or not is_instance_valid(prompt.target):
+	if not fresh or _offer == null or not is_instance_valid(prompt):
 		return
+	# It may be gone with the press, but it is not another thing.
+	if is_instance_valid(prompt.target) and prompt.target != _offer.target:
+		return
+	_tapped = _offer.hold_s <= 0.0
 	# What goes into the dug pit is in the pit, and so it is with an open bundle and the cooler.
-	if tuning.stow_prompts.has(prompt.target.prompt_id_for(_body)):
+	if tuning.stow_prompts.has(_offer.prompt_id):
 		_left_hand_s = _now_s
-	var key: StringName = BagRoom.row_key(prompt.target, _body)
-	if not key.is_empty() and key != BagRoom.SIP_KEY:
+	if not _offer.room_key.is_empty() and _offer.room_key != BagRoom.SIP_KEY:
 		out.play(tuning.no_room_id)
 		return
-	if prompt.target.hold_time_for(_body) > 0.0:
+	if not _tapped:
 		return
-	var sound: HoldSound = tuning.hold_for(prompt.target.prompt_id_for(_body))
+	var sound: HoldSound = tuning.hold_for(_offer.prompt_id)
 	if sound != null:
-		out.place(sound.done_id if not sound.done_id.is_empty() else sound.tick_id, prompt.target.global_position)
+		out.place(sound.done_id if not sound.done_id.is_empty() else sound.tick_id, _offer.at)
+
+
+func _offer_now() -> Offer:
+	if not is_instance_valid(_body) or not is_instance_valid(prompt) or not is_instance_valid(prompt.target):
+		return null
+	var offer := Offer.new()
+	offer.target = prompt.target
+	offer.prompt_id = offer.target.prompt_id_for(_body)
+	offer.hold_s = offer.target.hold_time_for(_body)
+	offer.room_key = BagRoom.row_key(offer.target, _body)
+	offer.at = offer.target.global_position
+	return offer
 
 
 # --- heavy finds ----------------------------------------------------------------------------------
@@ -543,6 +582,7 @@ func _step_flares() -> void:
 # An island left behind takes its flares and all that was falling there in silence.
 func _on_travel(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: float, _index: int, _island_hash: String) -> void:
 	_seen_flares = false
+	_lamps.clear()
 	_laid.clear()
 	_falling.clear()
 
@@ -552,8 +592,37 @@ func _on_laid(node: Node) -> void:
 		_laid.append(weakref(node))
 
 
+# lo-callado: a lamp that runs dry on the ground is gone, and the empty one lies in its place: every peer sees that. A
+# torch leaves nothing behind, as if somebody had picked it up, so it is not told.
+func _step_lamps() -> void:
+	for ref: WeakRef in _laid:
+		var item := ref.get_ref() as WorldItem
+		if item == null or item.fly_from.is_finite() or not _is_spent_light(item.item_id):
+			continue
+		for at: Vector2 in _lamps.keys():
+			if at.distance_to(item.global_position) < 1.0:
+				_lamps.erase(at)
+				out.place(tuning.light_out_id, at)
+	for at: Vector2 in _lamps.keys():
+		if _now_s - _lamps[at] > tuning.lamp_gone_s:
+			_lamps.erase(at)
+	for spot: LightSpot in LightSpot.all(session):
+		if spot.source == LightSpot.Source.GROUND:
+			_lamps[spot.global_position] = _now_s
+
+
+# Whether `id` is what a light of the ground leaves behind.
+func _is_spent_light(id: StringName) -> bool:
+	for kind: LightKind in LightTuning.standard().kinds:
+		var light := GameState.content.get_entry(&"items", kind.item_id) as ItemData if kind.burns_on_ground else null
+		if light != null and light.remainder_item_id == id:
+			return true
+	return false
+
+
 # lo-callado: what is dropped for want of room (Inventory.overflowed, on the host) is laid at the player's own feet,
-# out of their own hands (PlayerBody): nothing else is. Several at once are one thump.
+# out of their own hands (PlayerBody). A thing set down flies from there too, to the very feet where there is no free
+# spot (SetDown), but it says so, and was heard as it left the hand. Several at once are one thump.
 func _step_falls() -> void:
 	for ref: WeakRef in _laid:
 		var item := ref.get_ref() as WorldItem

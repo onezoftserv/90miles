@@ -104,6 +104,9 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var motor_catch_id: StringName = &"motor_catch"
 ## lo-callado: he leaves the island (BoatmanKeeper.left), from where he was last seen: on the motor somebody mended,
 ## or rowing: so many pulls, a pull every so many seconds, each softer than the last by so many dB.
+## He goes as the dusk begins, and the bell that warns of the night (AlarmSounds) is at that very moment: he is heard
+## so many seconds later, once it has rung out.
+@export var away_after_s: float = 1.6
 @export var motor_away_id: StringName = &"motor_away"
 @export var row_away_id: StringName = &"oar_pull"
 @export var row_away_pulls: int = 4

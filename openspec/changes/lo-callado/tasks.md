@@ -14,4 +14,5 @@
 
 - [x] 3.1 `test_lo_callado_solo.gd` and `test_lo_callado_isla_solo.gd`: each sound with one offline player, and in one session with another where friends matter.
 - [x] 3.2 A second reading: a lamp built into the raft's light on its last use is not one that burnt out, a friend's flare and a friend's hand on the arrow post.
-- [x] 3.3 Import twice, the Python tool suites, the related GUT scripts, smoke.
+- [x] 3.3 A third reading: a tap is judged by what was on offer before it, tested with the game's own structures and in the game's own order of a frame; the raft of a kept run; the boatman after the bell of the dusk; the lamp on the ground; and a test for each sentence of the spec that had none.
+- [x] 3.4 Import twice, the Python tool suites, the related GUT scripts, smoke.
