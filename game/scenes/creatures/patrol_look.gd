@@ -3,7 +3,7 @@ extends Node2D
 ## A patrol boat's look (guardacostas-stealth decision 11): the `PatrolLook` child of creature.tscn, in
 ## `art_view`, used on every peer, the host's too. For a boat in sight (its lap or an alert) it draws the
 ## launch (art-guardacostas D3): GuardacostasArt's hull on `hull`, side-on and mirrored when heading
-## west, `move` while its drawn position moves and `idle` otherwise, drawn so its searchlight covers the
+## west, from its stern or its bow when heading up or down the picture (del-agua-a-la-balsa), `move` while its drawn position moves and `idle` otherwise, drawn so its searchlight covers the
 ## boat's position, cut at its water line and see-through round a swimmer behind it (barcos-de-verdad); and, while the boat's light is on, the searchlight
 ## as a PointLight2D with the generated cone texture (PatrolCone) rotated to the beam: under the night
 ## CanvasModulate a light brightens the sand it covers, which reads as a searchlight. It also speaks the
@@ -27,12 +27,14 @@ const IDLE: StringName = &"idle"
 const MOVING_PX: float = 0.01
 ## barcos-de-verdad: the hull sorts, and hides whoever is past it, from this many px over its water line.
 const AFLOAT_PX: float = 3.0
+## del-agua-a-la-balsa: how long a hull that turns right round is seen from its bow or its stern on the way.
+const COMES_ROUND_S: float = 0.4
 
 ## True while the hull is drawn (the boat is in its lap or an alert).
 var hull_visible: bool = false
 ## The launch's sprite, or null before the first step of a patrol boat.
 var hull: AnimatedSprite2D = null
-## True while the hull shows mirrored (heading west).
+## True while the hull shows mirrored (heading west), or did when it was last seen from its side.
 var mirrored: bool = false
 ## The searchlight, or null before the first step of a patrol boat.
 var light: PointLight2D = null
@@ -43,6 +45,11 @@ var lines_shown: int = 0
 ## la-moto: true while the hull is drawn from the patrol's own frames (on its middle), not the launch's.
 var own_hull: bool = false
 
+## del-agua-a-la-balsa: the view of the hull drawn, CreatureAnim.SIDE, UP (from its stern) or DOWN (from its bow).
+var view: StringName = CreatureAnim.SIDE
+
+var _turn: SideTurn = SideTurn.new()
+var _has_ends: bool = false
 var _serial: int = -1
 # la-vigilancia: the level whose line was called last (-1 before the first step learns it).
 var _vigil_called: int = -1
@@ -60,7 +67,7 @@ func _process(delta: float) -> void:
 
 
 ## Draws the boat as it is now, `delta` seconds after the last step.
-func step(_delta: float) -> void:
+func step(delta: float) -> void:
 	var creature := get_parent() as Creature
 	if creature == null or not creature.is_patrol():
 		_hide()
@@ -70,7 +77,7 @@ func step(_delta: float) -> void:
 	hull_visible = in_sight
 	if hull == null:
 		_make_hull(creature.data.patrol)
-	_draw_hull(creature)
+	_draw_hull(creature, delta)
 	if light == null:
 		_make_light(creature.data.patrol)
 	light.visible = in_sight and creature.light_on
@@ -98,30 +105,48 @@ func _make_hull(patrol: PatrolData) -> void:
 	if patrol != null and patrol.hull_frames != null:
 		hull.sprite_frames = patrol.hull_frames
 		own_hull = true
+	_has_ends = hull.sprite_frames != null and SideTurn.has_views(hull.sprite_frames.get_animation_names(), MOVE)
+	_turn.through_s = COMES_ROUND_S
 	hull.visible = false
 	# Under the searchlight's own child, which lights the sand and not the hull.
 	add_child(hull)
 	move_child(hull, 0)
 
 
-# The launch side-on, mirrored by its heading, moving or idle, its lamp on the boat's position.
-func _draw_hull(creature: Creature) -> void:
+# The launch side-on, mirrored by its heading, or from its end, moving or idle, its place on the boat's position.
+func _draw_hull(creature: Creature, delta: float) -> void:
 	hull.visible = hull_visible
-	if absf(creature.facing.x) > 0.01:
-		mirrored = creature.facing.x < 0.0
+	var heading: Vector2 = _turn.step(creature.facing, _has_ends, delta)
+	view = CreatureAnim.facing_suffix(heading) if _has_ends and heading != Vector2.ZERO else CreatureAnim.SIDE
+	if view == CreatureAnim.SIDE and absf(heading.x) > 0.01:
+		mirrored = heading.x < 0.0
 	var moved: bool = _last_position != Vector2.INF and creature.position.distance_to(_last_position) > MOVING_PX
 	_last_position = creature.position
 	if not hull_visible or hull.sprite_frames == null:
 		return
-	hull.flip_h = mirrored
-	var corner: Vector2 = _own_offset(creature.data.patrol) if own_hull else _art.hull_offset(mirrored)
-	var row: int = creature.data.patrol.hull_water_row if own_hull else _art.hull_water_row
+	hull.flip_h = mirrored and view == CreatureAnim.SIDE
+	var patrol: PatrolData = creature.data.patrol
+	var corner: Vector2 = _own_offset(patrol) if own_hull else _art.hull_offset(mirrored)
+	var row: int = patrol.hull_water_row if own_hull else _art.hull_water_row
+	if view != CreatureAnim.SIDE:
+		var place: Vector3i = _end_place(patrol)
+		corner = -Vector2(place.x, place.y)
+		row = place.z
 	hull.position.y = corner.y + float(row) - AFLOAT_PX if row > 0 else 0.0
 	hull.offset = corner - hull.position
 	var animation: StringName = MOVE if moved else IDLE
+	if view != CreatureAnim.SIDE:
+		animation = StringName("%s_%s" % [animation, view])
 	if hull.sprite_frames.has_animation(animation) and (not hull.is_playing() or hull.animation != animation):
 		hull.play(animation)
 	BoatAfloat.put(hull, AFLOAT_PX if row > 0 else BoatAfloat.UNCUT_Y)
+
+
+# The pixel of the end view drawn that lies on the boat's position, and its water row.
+func _end_place(patrol: PatrolData) -> Vector3i:
+	if own_hull:
+		return patrol.hull_up_px if view == CreatureAnim.UP else patrol.hull_down_px
+	return _art.hull_up_px if view == CreatureAnim.UP else _art.hull_down_px
 
 
 # la-moto: the patrol's own hull drawn with its middle on its position, mirrored or not (the frames' first

@@ -13,6 +13,10 @@ fuel_unit_s = 45.0
 wet_burn_mult = 1.5
 burns_on_ground = true
 glow = Color(1, 0.82, 0.5, 1)
+flame = &"wick"
+holder = &"lamp"
+flame_at = Vector2(0, -6)
+flicker = PackedFloat32Array(1, 0.96, 1, 0.9, 0.98, 1, 0.93)
 
 [sub_resource type="Resource" id="Resource_torch"]
 script = ExtResource("1_kind")
@@ -24,6 +28,10 @@ fuel_unit_s = 30.0
 wet_burn_mult = 3.0
 burns_on_ground = true
 glow = Color(1, 0.6, 0.25, 1)
+flame = &"torch"
+holder = &"torch"
+flame_at = Vector2(3, -7)
+flicker = PackedFloat32Array(1, 0.86, 0.95, 0.8, 1, 0.9, 0.84)
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("1_kind")
@@ -33,6 +41,9 @@ seen_tiles = 12.0
 fuel_unit_s = 0.0
 burns_on_ground = false
 glow = Color(1, 0.82, 0.5, 1)
+holder = &"lamp"
+flame_at = Vector2(4, -14)
+flicker = PackedFloat32Array(1, 0.98, 1, 0.95, 1, 0.97)
 
 [resource]
 script = ExtResource("2_tuning")

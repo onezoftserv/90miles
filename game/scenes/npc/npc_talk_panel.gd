@@ -126,6 +126,7 @@ func play(npc: NpcData, lines: Array[DialogueLineData], speaker: Node2D = null) 
 	_next()
 	visible = true
 	if not was_open:
+		HudPop.play(self, HudPop.SLIDE, Vector2.DOWN)
 		opened.emit()
 
 
@@ -133,6 +134,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	HudGhost.leave(self, Vector2.DOWN)
 	visible = false
 	_lines = []
 	_index = -1
@@ -141,6 +143,18 @@ func close() -> void:
 
 func is_open() -> bool:
 	return _open
+
+
+## la-gente-tambien: the NPC whose words are coming out now (their body moves its hands): none once the line
+## is all said, and none for the narrator's lines and the player's own.
+func talking_id() -> StringName:
+	if not _open or _npc == null or _index < 0 or _index >= _lines.size() or revealed_chars() >= _text.text.length():
+		return &""
+	var said_by: StringName = _lines[_index].speaker_id
+	if said_by.is_empty() or said_by == _npc.id:
+		return _npc.id
+	var other: NpcData = voice_of(_lines[_index], _npc)
+	return other.id if other != _npc else &""
 
 
 ## The speaker's name, the line on show and its id; "" while closed.
@@ -210,6 +224,7 @@ func step(delta: float) -> void:
 			return
 	_text.visible_characters = revealed_chars()
 	_voice.say(_saying.due(elapsed_s * CaptureScene.REVEAL_CHARS_PER_S))
+	PortraitTalk.show_on(_portrait, _text.text, revealed_chars(), elapsed_s)
 	var revealed: bool = revealed_chars() >= _text.text.length()
 	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ScenePanel.ARROW_ON_S + ScenePanel.ARROW_OFF_S) < ScenePanel.ARROW_ON_S
 	_arrow.visible = revealed and lit

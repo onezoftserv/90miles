@@ -13,6 +13,9 @@ extends Control
 ## interact press that has nothing else to do, which still reaches the game (la-primera-pagina: a press
 ## on what the prompt names, or that a note or a window takes, leaves the page). A page that `stays`
 ## leaves only by its reading time. Pages asked for while one shows wait their turn.
+## la-pantalla-responde: the paper slides in from under the rows (at the foot of the screen, from below),
+## a page that follows another is a sideways flick, and it slides out as a copy (HudGhost): the card
+## itself is gone at once, as before.
 
 signal page_shown(header: String, body: String)
 ## The last page left and nothing waits.
@@ -40,6 +43,8 @@ const MAX_LINES: int = 7
 const DISMISS_ACTION: StringName = &"interact"
 ## A press this soon after a page shows is the press that was already under way: it dismisses nothing.
 const DISMISS_AFTER_S: float = 0.4
+## la-pantalla-responde: the paper walks to a new place this near; a further one it leaves and enters.
+const WALK_MAX_PX: float = 32.0
 
 ## en-alta-mar: while a cutter bears down (its HUD, asked by name) no page shows: the one on show steps
 ## aside with the time it has left, and comes back after.
@@ -58,6 +63,8 @@ var _low: bool = false
 var _stays: bool = false
 # con-ojos-frescos: the words of the page on show as they came, before its rows were broken.
 var _body: String = ""
+# The run's first picture may still be on its way in; asked until it is not.
+var _opening: bool = true
 var _origin: Vector2 = UNDER_ROWS
 # con-el-mando-en-la-mano: what writes the page on show again, and the device it was last written for.
 var _worded: Callable = Callable()
@@ -142,13 +149,16 @@ func say_again() -> void:
 func clear() -> void:
 	_queue.clear()
 	if _showing:
-		_next()
+		_next(false)
 
 
 func _process(delta: float) -> void:
 	if not _showing:
 		return
 	held = _is_held()
+	var turned: bool = visible == held
+	if turned:
+		_come_or_go(not held)
 	visible = not held
 	if held:
 		return
@@ -160,7 +170,30 @@ func _process(delta: float) -> void:
 	if _left_s <= 0.0:
 		_next()
 	elif origin() != _origin:
-		_lay_out(header_label.text, _body)
+		_go_to_place(turned)
+
+
+# la-pantalla-responde: the paper comes in from its side, or its copy leaves that way.
+func _come_or_go(comes: bool) -> void:
+	var side: Vector2 = Vector2.DOWN if _origin.y + card.size.y >= SEA_BOTTOM_Y - 0.5 else Vector2.UP
+	if comes:
+		HudPop.play(self, HudPop.SLIDE, side)
+	else:
+		HudGhost.leave(self, side)
+
+
+# la-pantalla-responde: its place changed under it (the note label came over it, the bubble pushed it to
+# the foot of the screen). `unseen`: it was not on show there, so it only comes in at the new one.
+func _go_to_place(unseen: bool) -> void:
+	var from: Vector2 = _origin
+	var near: bool = from.distance_to(origin()) <= WALK_MAX_PX
+	if not near and not unseen:
+		_come_or_go(false)
+	_lay_out(header_label.text, _body)
+	if near and not unseen:
+		HudPop.walk(self, HudPop.offset_of(self) + from - _origin)
+	else:
+		_come_or_go(true)
 
 
 # The press is not taken: it still reaches the player, so the card never blocks play.
@@ -178,8 +211,11 @@ func _press_is_taken() -> bool:
 	return hud != null and hud.has_method(&"press_is_taken") and hud.call(&"press_is_taken") == true
 
 
-func _next() -> void:
+func _next(farewell: bool = true) -> void:
+	var turned: bool = _showing and visible
 	if _queue.is_empty():
+		if farewell:
+			_come_or_go(false)
 		_showing = false
 		visible = false
 		emptied.emit()
@@ -200,6 +236,10 @@ func _next() -> void:
 		_lay_out(header, body)
 	held = _is_held()
 	visible = not held
+	if turned:
+		HudPop.play(self, HudPop.POP, Vector2.RIGHT)
+	else:
+		_come_or_go(true)
 	page_shown.emit(header, body)
 
 
@@ -224,7 +264,12 @@ func _step_down() -> void:
 	_low = bubble.has_area() and bubble.intersects(card_rect())
 
 
+# de-una-pantalla-a-otra: nor does one show while the run's first picture is still coming in.
 func _is_held() -> bool:
+	if _opening:
+		_opening = ScreenFade.opens_over(self)
+	if _opening:
+		return true
 	var hud: Node = get_parent()
 	if hud == null:
 		return false

@@ -10,9 +10,6 @@ extends RefCounted
 ## How fast the measured speed follows the real one, and how long a body has not moved when it has stopped.
 const SPEED_EASE: float = 12.0
 const STOPPED_S: float = 0.045
-## How much longer than its picture a strike is held turned to the one struck: never a frame of open jaws
-## the other way.
-const STRIKE_TAIL_S: float = 0.05
 const SLEEP: StringName = &"sleep"
 
 ## What it is off its place by now, across the ground; how much lower its body is (its legs bend, or
@@ -43,11 +40,6 @@ var _push: Vector2 = Vector2.ZERO
 var _startle_s: float = INF
 var _left_at: Vector2 = Vector2.ZERO
 var _leap_s: float = INF
-# con-dientes D9: a strike drawn as its state changes (a shark's): since when, how long its picture lasts, and
-# where the body is drawn meanwhile.
-var _strike_s: float = INF
-var _strike_for_s: float = 0.0
-var _strike_at: Vector2 = Vector2.ZERO
 var _speed_px_s: float = 0.0
 var _run_s: float = 0.0
 var _still_s: float = 0.0
@@ -111,12 +103,7 @@ func bite_t() -> float:
 
 ## The way to the one it is about to bite or biting; zero when it does neither.
 func aim() -> Vector2:
-	return _toward if _windup > 0.0 or bite_t() >= 0.0 or striking() else Vector2.ZERO
-
-
-## Whether the picture of its strike is up: its jaws are on the one it struck, though its body already leaves.
-func striking() -> bool:
-	return _strike_s < _strike_for_s
+	return _toward if _windup > 0.0 or bite_t() >= 0.0 else Vector2.ZERO
 
 
 ## Seconds the synced state has been the one it is; INF for the one it was first seen in.
@@ -165,19 +152,6 @@ func _change(creature: Creature, entry: CreatureArtEntry, state: StringName, pre
 		if prey != Vector2.INF and prey.length() > 0.5:
 			_toward = prey.normalized()
 		_bite(entry, prey)
-	# lo-esquivaste: a strike that waited for a friend's line is drawn as it is let go, and its end is no other.
-	if entry.one_shots.has(state) and entry.one_shots.get(_state, &"") != entry.one_shots[state] and prey != Vector2.INF:
-		_strike(creature, entry, state, prey, at)
-
-
-# con-dientes D9: side on, for its picture is, with its jaws and not its middle on the one it struck.
-func _strike(creature: Creature, entry: CreatureArtEntry, state: StringName, prey: Vector2, at: Vector2) -> void:
-	var side: float = signf(prey.x) if absf(prey.x) >= 1.0 else (-1.0 if creature.facing.x > 0.0 else 1.0)
-	_toward = Vector2(side, 0.0)
-	_strike_at = at + (prey - _toward * (entry.mouth_px + _tuning.strike_gap_px)).limit_length(_tuning.strike_reach_px)
-	_strike_for_s = CreatureAnim.length_s(creature.data.sprite_frames, entry.one_shots[state]) + STRIKE_TAIL_S
-	_strike_s = 0.0
-	bit = true
 
 
 # con-dientes D8: one that runs in to bite (a feral dog, a barracuda) shuts its jaws where the run ends, not
@@ -206,14 +180,6 @@ func _place(creature: Creature, entry: CreatureArtEntry, prey: Vector2, at: Vect
 		_warn(entry)
 	if _bite_s < INF:
 		_lunge(delta)
-	if _strike_s < INF:
-		_strike_s += delta
-		# Held where it bit for as long as its picture lasts, then back to its body in thirds.
-		var share: float = 1.0 - ceilf(3.0 * maxf(_strike_s - _strike_for_s, 0.0) / _tuning.bite_back_s) / 3.0
-		if share > 0.0:
-			offset += ((_strike_at - at).limit_length(_tuning.strike_reach_px) * share).round()
-		else:
-			_strike_s = INF
 	if _recoil_s < INF:
 		_recoil_s += delta
 		var steps: PackedFloat32Array = _tuning.heavy_recoil_px if entry.heavy else _tuning.recoil_px

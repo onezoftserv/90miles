@@ -52,6 +52,7 @@ static func furnish(session: CoopSession) -> DominoNight:
 	keeper.name = NODE_NAME
 	session.add_child(keeper)
 	keeper.setup(session)
+	DominoTable.furnish(session)
 	return keeper
 
 

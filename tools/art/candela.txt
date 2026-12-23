@@ -1,0 +1,408 @@
+; Flames, smoke and what they leave (la-candela-viva). tools/art/candela.py builds
+; game/assets/art/fx/candela.png and candela_frames.tres from this file.
+;
+;   = <name> <fps>                 starts an animation
+;   -                              starts its next frame
+;   @ x,y                          the top left corner of a drawing; the rows after it are its pixels
+;   ~ <name> <from> ab cd          an animation that is <from> with the letter a drawn as b and c as d
+;
+; 0,0 is the anchor, the corner between the four middle pixels of the 40x40 cell: the foot of a camp fire (its
+; flame stands on its logs, whose top row is y -5), the wick of a flame in the hand, the middle of a puff.
+; Letters are LEGEND in candela.py; . leaves a pixel clear. Light comes from the top left.
+
+; ---- the camp fire's other flames: the flame it burns with every day is structures/fire.png ----
+
+; Burning its last minute.
+= flame_low 6
+-
+@ -5,-11
+....#.....
+...#a#....
+..#aba#...
+.#abba#...
+.#abbba#..
+.#dabbad#.
+-
+@ -5,-10
+...##.....
+..#aa##...
+..#abba#..
+.#abbba#..
+.#dabbad#.
+-
+@ -5,-11
+...#......
+..#a#.#...
+..#aa#a#..
+.#abbaa#..
+.#abbba#..
+.#dabbad#.
+-
+@ -5,-10
+.....#....
+....#a#...
+..##bba#..
+.#abbba#..
+.#dabbad#.
+
+; Between low and full: catching, and shrinking.
+= flame_mid 8
+-
+@ -5,-13
+.....#....
+....#a#...
+....#aa#..
+..#.#ba#..
+.#a#abba#.
+.#aabcba#.
+.#abccba#.
+#dabccbad#
+-
+@ -5,-13
+...#......
+..#a#.....
+..#aa#.#..
+.#abba#a#.
+.#abbbaa#.
+.#abcbba#.
+.#abccba#.
+#dabccbad#
+
+; Just fed: it leaps, taller than it ever burns.
+= flame_high 10
+-
+@ -6,-20
+.....#......
+....#a#.....
+....#a#..#..
+...#aa#.#a#.
+...#aba##a#.
+..#abba#aa#.
+..#abbbaba#.
+.#aabbbbba#.
+.#abbcbbbaa#
+#aabccbbbaa#
+#abbcccbbba#
+#abccccccba#
+#abccccccba#
+#aabccccbaa#
+.#dabccbad#.
+-
+@ -6,-20
+.......#....
+......#a#...
+..#..#aa#...
+.#a#.#aba#..
+.#a##abba#..
+.#aa#abbba#.
+.#abaabbba#.
+.#abbbbbbaa#
+#aabbbcbbba#
+#aabbccbbba#
+#abbcccccba#
+#abccccccba#
+#abccccccba#
+#aabccccbaa#
+.#dabccbad#.
+-
+@ -6,-19
+....#.......
+...#a#..#...
+..#aa#.#a#..
+..#aba##a#..
+..#abba#aa#.
+.#aabbbaba#.
+.#abbbbbba#.
+#aabbbcbbaa#
+#abbbccbbba#
+#abbcccccba#
+#abccccccba#
+#abccccccba#
+#aabccccbaa#
+.#dabccbad#.
+
+; Going out: a last lick, a tongue, a spark in the ash.
+= flame_dying 8
+-
+@ -5,-10
+....#.....
+...#a#....
+..#aba#...
+.#abba#...
+.#dabad#..
+-
+@ -4,-8
+...#....
+..#a#...
+.#dad#..
+-
+@ -3,-6
+.d..a.
+
+; Under a pot: two licks that come round its sides (the pot is drawn over the middle).
+= flame_pot 6
+-
+@ -10,-13
+...#............#...
+..#a#..........#a#..
+..#a#..........#aa#.
+.#aba##......##aba#.
+.#abbba######abbba#.
+.#abbbbbbbbbbbbbba#.
+..#dabbccccccbbad#..
+-
+@ -10,-14
+................#...
+...#...........#a#..
+..#a#..........#a#..
+.#aa#.........#aba#.
+.#aba##......##aba#.
+.#abbba######abbba#.
+..#abbbbbbbbbbbba#..
+..#dabbccccccbbad#..
+-
+@ -10,-14
+..#.................
+.#a#.............#..
+.#a#............#a#.
+.#aba#.........#aa#.
+..#aba#......##aba#.
+.#abbba######abbba#.
+.#abbbbbbbbbbbbbba#.
+..#dabbccccccbbad#..
+
+; The bed of a patch that smoulders in the scrub.
+= ember_bed 3
+-
+@ -4,-2
+..#dd#..
+.#dadd#.
+#ddddad#
+.######.
+-
+@ -4,-2
+..#dd#..
+.#dddd#.
+#dadddd#
+.######.
+
+; What a fire that leaves nothing leaves for a moment: its burnt place on the sand, breaking up.
+= scorch 1
+-
+@ -6,-4
+...#ee##e...
+.#eEe#eeE#..
+#ee#.eEe#ee#
+.##eEe#ee##.
+-
+@ -6,-4
+....e.##....
+..eE.#.eE...
+.e.#.eE.#.e.
+..#.E..e.#..
+-
+@ -6,-4
+......#.....
+...E....e...
+.e....E.....
+.....#..E...
+
+; ---- flames in the hand: foot on the wick ----
+
+; The torch's burning rag.
+= torch 8
+-
+@ -4,-9
+....a...
+....a...
+...aa...
+..aaba..
+..abba..
+.aabbba.
+.abbcba.
+.abccba.
+..abca..
+-
+@ -4,-9
+...a....
+...aa...
+.a.aba..
+.aaabb..
+..abbba.
+.abbbba.
+.abccba.
+.abccba.
+..acba..
+; The same blown back by the way one walks (to the left; its mirror to the right).
+= torch_blown 8
+-
+@ -7,-8
+.a.........
+..aa..a....
+.aabaa.....
+..aabbba...
+...abbbba..
+....abccba.
+....abccba.
+.....abca..
+-
+@ -7,-8
+a...a......
+.aa........
+...abaa....
+.aabbbba...
+..aabbbba..
+....abccba.
+....abccba.
+.....acba..
+
+; The chismosa's wick.
+= wick 6
+-
+@ -2,-7
+..a.
+.ab.
+.ab.
+abba
+abcb
+abcb
+.bb.
+-
+@ -2,-6
+.a..
+.ab.
+abba
+bcba
+bcba
+.bb.
+= wick_blown 6
+-
+@ -4,-6
+.a....
+..ab..
+.aabb.
+..abcb
+...bcb
+...bb.
+-
+@ -4,-5
+.aa...
+..abb.
+.abbcb
+...bcb
+...bb.
+
+; ---- what carries them: the hand is at 0,0 ----
+
+; A torch held out to the right, down the screen (towards us) and up it (away).
+= torch_side 1
+-
+@ -2,-9
+.....#####
+.....#kkk#
+....#wWk#.
+....#wW#..
+...#wW#...
+...#wW#...
+..#wW#....
+..#wW#....
+.#wW#.....
+.#W#......
+..#.......
+= torch_down 1
+-
+@ -2,-9
+...####.
+...#kk#.
+...#kk#.
+..#wW#..
+..#wW#..
+..#wW#..
+..#wW#..
+.#wW#...
+.#wW#...
+.#wW#...
+.####...
+= torch_up 1
+-
+@ -2,-9
+...####.
+...#kk#.
+...#kk#.
+..#wW#..
+..#wW#..
+..#wW#..
+.#wW#...
+.#wW#...
+.####...
+
+; The chismosa: a jar of luz brillante held up in the palm.
+= lamp 1
+-
+@ -3,-6
+..##..
+..#G#.
+.####.
+#gGGE#
+#gbbE#
+#bbba#
+.####.
+
+; ---- smoke ----
+
+= puff_pale 1
+-
+@ -2,-2
+.gg.
+gggG
+gGGG
+.GG.
+-
+@ -3,-3
+..gg..
+.gggG.
+ggggGG
+gggGGG
+.gGGG.
+..GG..
+-
+@ -4,-4
+...ggg..
+.gggggG.
+gggggggG
+ggggggGG
+ggggGGGG
+.ggGGGG.
+..GGGG..
+-
+@ -5,-4
+....ggg...
+..ggggggG.
+.gggggggGG
+ggggggggGG
+gggggggGGG
+.ggggGGGG.
+..gGGGGG..
+....GG....
+-
+@ -5,-4
+....g.g...
+..gg...gG.
+.ggg.g..GG
+g.ggg..gG.
+gg..gg..GG
+.g.g..GGG.
+..G.GG.G..
+....G.....
+-
+@ -5,-4
+...g......
+.......g..
+.g........
+.....G...G
+..g.......
+G.....G...
+....G.....
+~ puff_dark puff_pale ge GE
+~ puff_red puff_pale gR Gd
+~ puff_white puff_pale gc Gg

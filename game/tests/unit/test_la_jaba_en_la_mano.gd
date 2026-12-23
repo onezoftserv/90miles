@@ -210,6 +210,9 @@ func test_under_a_menu_the_strip_draws_its_own() -> void:
 
 func test_it_goes_dark_with_the_picture() -> void:
 	await _run(WIDE_PHONE)
+	# de-una-pantalla-a-otra: the run's own page first.
+	assert_true(await wait_until(func() -> bool: return not frame.shell.fade.is_busy(), 6.0))
+	await _frames(2)
 	assert_eq(frame.bag.modulate.a, 1.0)
 	frame.shell.fade.fade_out(Color.BLACK, 0.0)
 	await _frames(3)

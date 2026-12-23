@@ -5,9 +5,11 @@
 [ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="3_shadow"]
 
 [node name="Companion" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1_main")
 
 [node name="Shadow" parent="." instance=ExtResource("3_shadow")]
+position = Vector2(0, 1.5)
 
 [node name="Sprite" type="Sprite2D" parent="." groups=["art_view"]]
 texture_filter = 1

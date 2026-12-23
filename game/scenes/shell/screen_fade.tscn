@@ -1,6 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/screen_fade.gd" id="1_fade"]
+[ext_resource type="Shader" path="res://scenes/shell/screen_fade.gdshader" id="2_circle"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_circle"]
+resource_local_to_scene = true
+shader = ExtResource("2_circle")
+shader_parameter/size_px = Vector2(640, 360)
+shader_parameter/at_px = Vector2(320, 180)
+shader_parameter/radius_px = -1.0
 
 [node name="ScreenFade" type="CanvasLayer"]
 process_mode = 3
@@ -20,6 +28,7 @@ mouse_filter = 2
 expand_mode = 1
 
 [node name="Shade" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_circle")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

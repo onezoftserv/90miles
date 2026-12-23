@@ -14,6 +14,14 @@ region = Rect2(48, 0, 48, 60)
 atlas = ExtResource("1_sheet")
 region = Rect2(96, 0, 48, 60)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 0, 48, 60)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 0, 48, 60)
+
 [resource]
 animations = [{
 "frames": [{
@@ -26,10 +34,26 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_4")
+}],
+"loop": false,
+"name": &"dips",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_1")
 }],
 "loop": false,
 "name": &"down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3")
+}],
+"loop": false,
+"name": &"hangs",
 "speed": 1.0
 }, {
 "frames": [{

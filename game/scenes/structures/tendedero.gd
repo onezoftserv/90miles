@@ -29,6 +29,9 @@ var spoil_left_s: float = 0.0
 
 var interactable: FoodPoint = null
 var _drawn: Array = []
+# la-candela-viva: the seconds the line has swung, and its step as last drawn.
+var _swung_s: float = 0.0
+var _swing: Vector2i = Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -114,11 +117,22 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 
 
+# la-candela-viva: what hangs swings.
+func _process(delta: float) -> void:
+	if count <= 0:
+		return
+	_swung_s += delta
+	var now := LineSwing.step_at(_swung_s, SmokeColumn.wind_at(global_position))
+	if now != _swing:
+		_swing = now
+		queue_redraw()
+
+
 func _draw() -> void:
 	PropLook.draw(self, ART, &"rack", ART_FOOT_PX)
 	var slots: int = maxi(tuning.rack_slots if tuning != null else 4, 1)
 	for index: int in hung_drawn(count, slots):
-		PropLook.draw(self, ART, &"dried" if dried else &"raw", ART_FOOT_PX, Vector2(index * ART_SLOT_PX, 0.0))
+		LineSwing.draw(self, PropLook.frame_of(ART, &"dried" if dried else &"raw"), ART_FOOT_PX, index, ART_SLOT_PX, _swing)
 
 
 ## art-objetos: how many hung pieces are drawn: one per item, up to the rack's slots and the four the

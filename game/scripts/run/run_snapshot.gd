@@ -97,7 +97,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Npcs/Comite": [&"watches"],
 	&"Npcs/Inspector": [&"_books"],
 	&"Npcs/Consignas": [&"table", &"_read_at", &"_now_s", &"_waiting", &"_hud"],
-	&"Npcs/Lancheros": [&"last_notice", &"_books", &"_offered", &"_hud"],
+	&"Npcs/Lancheros": [&"last_notice", &"_books", &"_offered", &"_hud", &"_stood_ms"],
 	&"Npcs/Balseros": [&"last_notice", &"last_argued", &"_camps", &"_grid", &"_hud"],
 	&"Npcs/Companions": [&"members", &"last_call", &"_loads", &"_was_night", &"_badge_tuning", &"_hud_text"],
 	&"Npcs/SignTalk": [&"_readers", &"_lines", &"_npc_id", &"_reader_peer", &"_wait_s", &"_hud"],

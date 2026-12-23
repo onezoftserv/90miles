@@ -5,6 +5,8 @@ extends Control
 ## window's edge turns red and the face shows it, so a warning is seen before it is read (Shattered Pixel
 ## Dungeon's boss bar has a pane for the boss's sprite, which reddens as it bleeds).
 ## Drawing only: whoever owns it tells it what to say (`say`) and where it stands.
+## la-pantalla-responde: and, once a frame, whether it is on (`answer`): the window grows from its middle, what is
+## in it comes after it, a blow's part of the bar drains, and the window thins out as it goes (BigBarCue).
 
 ## One cell of a face's sheet (tools/art/bosses.py): 0 most of the time, 1 about to hurt, 2 out of the fight.
 const CELL: Vector2 = Vector2(34.0, 26.0)
@@ -38,6 +40,9 @@ var mood: Mood = Mood.CALM
 var warned: bool = false
 ## A mark on the bar where something changes (a tiger furious under half its health); none below 0.
 var notch: float = -1.0
+## la-pantalla-responde: how it comes, takes a blow and goes; one that is never asked to `answer` stands whole.
+var cue: BigBarCue = BigBarCue.new()
+var _moving: bool = false
 
 
 func _init() -> void:
@@ -62,12 +67,45 @@ static func size_of(text: String) -> Vector2:
 func say(new_title: String, new_line: String, new_share: float, new_mood: Mood, new_warned: bool) -> void:
 	if title == new_title and line == new_line and share == new_share and mood == new_mood and warned == new_warned:
 		return
+	var was: Mood = mood
 	title = new_title
 	line = new_line
 	share = new_share
 	mood = new_mood
 	warned = new_warned
+	if mood == Mood.ABOUT_TO_HURT and was != mood:
+		cue.lunge()
 	queue_redraw()
+
+
+## la-pantalla-responde: another window that goes on from what this one shows, for a boss that is no more.
+func twin() -> BossPlate:
+	var other := BossPlate.new()
+	other.theme_type_variation = theme_type_variation
+	other.position = position
+	other.size = size
+	other.face = face
+	other.notch = notch
+	other.title = title
+	other.line = line
+	other.share = share
+	other.mood = mood
+	other.warned = warned
+	other.cue = cue
+	cue = BigBarCue.new()
+	return other
+
+
+## la-pantalla-responde: one frame of the window's coming and going, `on` while its owner shows it. Whether
+## anything is drawn. By its own alpha: the HUD takes a staged scene's pieces away by their `modulate`.
+func answer(delta: float, on: bool) -> bool:
+	visible = cue.step(delta, on, share, line)
+	self_modulate.a = cue.alpha()
+	var moves: bool = cue.is_moving()
+	if moves or _moving:
+		queue_redraw()
+	_moving = moves
+	return visible
 
 
 ## How much of a bar `width` wide is lit: any share above 0 is one whole pixel at least, so a sliver never reads
@@ -89,13 +127,16 @@ func cell() -> int:
 
 
 func _draw() -> void:
-	draw_style_box(get_theme_stylebox(&"panel", WINDOW_WARNED if alarmed() else WINDOW), Rect2(Vector2.ZERO, size))
+	draw_style_box(get_theme_stylebox(&"panel", WINDOW_WARNED if alarmed() else WINDOW), cue.grown(Rect2(Vector2.ZERO, size)))
+	if not cue.words():
+		return
 	if face != null:
-		draw_rect(Rect2(FACE_AT, CELL).grow(1.0), HudStyle.TRACK)
-		draw_texture_rect_region(face, Rect2(FACE_AT, CELL), Rect2(Vector2(CELL.x * cell(), 0.0), CELL))
+		var at: Vector2 = FACE_AT + Vector2(cue.face_px(), 0.0)
+		draw_rect(Rect2(at, CELL).grow(1.0), HudStyle.TRACK)
+		draw_texture_rect_region(face, Rect2(at, CELL), Rect2(Vector2(CELL.x * cell(), 0.0), CELL))
 	_words(TITLE_BASE_Y, title, HudStyle.CREAM)
 	_bar(Rect2(COLUMN_X, BAR_Y, size.x - COLUMN_X - END_PAD, BAR_SIZE.y))
-	_words(LINE_BASE_Y, line, HudStyle.SUN if warned else HudStyle.CREAM)
+	_words(LINE_BASE_Y + cue.line_rise(), line, HudStyle.SUN if warned else HudStyle.CREAM)
 
 
 func _bar(box: Rect2) -> void:
@@ -107,6 +148,7 @@ func _bar(box: Rect2) -> void:
 		draw_rect(Rect2(inside.position, Vector2(lit, inside.size.y)), get_theme_color(&"lit"))
 		draw_rect(Rect2(inside.position, Vector2(lit, 1.0)), get_theme_color(&"glint"))
 		draw_rect(Rect2(inside.position + Vector2(0.0, inside.size.y - 2.0), Vector2(lit, 2.0)), get_theme_color(&"shade"))
+	cue.draw_lost(self, inside, share)
 	if notch >= 0.0:
 		var x: float = inside.position.x + roundf(inside.size.x * notch)
 		draw_rect(Rect2(x, inside.position.y, 1.0, inside.size.y), get_theme_color(&"edge"))
