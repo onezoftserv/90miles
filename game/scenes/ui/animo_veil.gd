@@ -16,6 +16,11 @@ signal mark_changed(word: String)
 const SHADER: Shader = preload("res://scenes/ui/animo_veil.gdshader")
 const LEVEL_EPSILON: float = 0.001
 
+## ultima-vuelta: the language of its words, asked each time (unless one was set by hand): the pause menu may change it
+## in the middle of a run.
+var locale: String = "":
+	get:
+		return Habla.locale if locale.is_empty() else locale
 ## The Ánimo row (MetersHud sets it), or null: its label keeps reading "Ánimo".
 var row: MeterBar = null
 
@@ -99,12 +104,12 @@ func _refresh_mark() -> void:
 	if tier != null and not _meters.dead:
 		# Forced visions at a tier that has none of its own name themselves; else the tier does.
 		if _meters.hallucinating and not tier.phantoms:
-			text = _meters.animo.vision_word(Habla.locale)
+			text = _meters.animo.vision_word(locale)
 		elif _meters.animo_tier > 0:
-			text = tier.display_name(Habla.locale)
+			text = tier.display_name(locale)
 		elif Luto.carries(_meters):
 			# luto: at a resting tier the row names the weight that holds Ánimo under its ceiling.
-			text = DueloTuning.standard().luto_word(Habla.locale)
+			text = DueloTuning.standard().luto_word(locale)
 	_set_mark(text)
 
 
