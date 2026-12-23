@@ -1467,6 +1467,9 @@ func _process(_delta: float) -> void:
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()
+	# guardar-sin-tirones: read at leisure here, not all at once as the first run ends.
+	if flow != Flow.RUN:
+		Pinta.read_one()
 	if _wait_label != null and session != null:
 		var text: String = waiting_text(session)
 		_wait_label.text = text
