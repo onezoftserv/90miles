@@ -43,6 +43,10 @@ const ORIGIN_STEP_PX: float = 1024.0
 const SPACING_PX: float = 8.0
 ## Just outside the deck edge: where a swimmer pushed off the deck ends up.
 const EDGE_GAP_PX: float = 1.0
+## lo-que-falta-por-decir: how much of the sea's top and bottom lies under the HUD (the goal, the crossing's bar
+## and its notice; the bag and its line). A swimmer there could not see themself, so nobody swims into it.
+const UNDER_HUD_TOP_PX: float = 108.0
+const UNDER_HUD_BOTTOM_PX: float = 50.0
 const RESYNC_S: float = 1.0
 const EPSILON_S: float = 0.000001
 const SESSION_SERIAL_META: StringName = &"crossing_serial"
@@ -548,6 +552,11 @@ func deck_rect() -> Rect2:
 
 func sea_rect() -> Rect2:
 	return Rect2(origin, Vector2(SEA_TILES) * TILE_PX)
+
+
+## lo-que-falta-por-decir: the part of the sea a rider is seen in, which they keep to and what they lost floats in.
+func swim_rect() -> Rect2:
+	return sea_rect().grow_individual(-EDGE_GAP_PX, -UNDER_HUD_TOP_PX, -EDGE_GAP_PX, -UNDER_HUD_BOTTOM_PX)
 
 
 ## The share of the crossing gone by, 0 to 1 (0 before its plan is here).
@@ -1376,7 +1385,7 @@ func apply_snapshot(snapshot: CrossingSnapshot) -> void:
 		_show_broken()
 	# a-flote: a raft floated once stays floated once, broken again or not.
 	integrity.refloated = integrity.refloated or snapshot.refloated
-	var inside: Rect2 = sea_rect().grow(-EDGE_GAP_PX)
+	var inside: Rect2 = swim_rect()
 	for peer: int in _peers:
 		var body := body_of(peer)
 		if body == null:
@@ -1670,7 +1679,7 @@ func _tick_rider(peer: int, delta: float) -> void:
 		state = rider_state(peer)
 	if state == Rider.IN_WATER:
 		_swim(body, delta)
-	var inside: Rect2 = sea_rect().grow(-EDGE_GAP_PX)
+	var inside: Rect2 = swim_rect()
 	body.global_position = body.global_position.clamp(inside.position, inside.end)
 
 
@@ -1731,6 +1740,7 @@ func _bind_body(body: PlayerBody) -> void:
 	body.terrain = sea
 	body.swim_energy_factor = 0.0
 	body.hold_inside(Rect2i(sea_rect()))
+	body.room = body.room.intersection(swim_rect())
 
 
 func _make_point(kind: RescuePoint.Kind, swimmer: int, hold_s: float) -> RescuePoint:

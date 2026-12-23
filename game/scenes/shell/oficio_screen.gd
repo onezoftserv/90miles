@@ -176,6 +176,8 @@ func ask(source: GameSettings) -> void:
 		focused.grab_focus()
 		_keep_height()
 		describe(ids[focused.get_index()])
+		# algo-que-querer: the one on show is the one a finger has already read, the saved one or not.
+		_touched = ids[focused.get_index()]
 	else:
 		back_button.grab_focus()
 

@@ -116,6 +116,7 @@ func test_with_none_begun_each_run_names_another_and_in_the_end_nothing() -> voi
 	var said: Dictionary[String, bool] = {}
 	for i: int in 4:
 		perfil.runs = i
+		Recuerdos.turn_goal(perfil)
 		said[Recuerdos.closest_text(perfil)] = true
 	assert_eq(said.size(), 4, "four runs, four things to try")
 	perfil.keepsakes.clear()
@@ -134,11 +135,14 @@ func test_the_points_speak_only_while_they_buy_something() -> void:
 	made.experiencia_after = 1
 	made.points_earned = 3
 	made.points_banked = 5
-	assert_true(SummaryScreen.won_lines(made).has("Puntos de experiencia: +3 (tienes 5). Gástalos en Recuerdos."))
+	assert_true(SummaryScreen.won_lines(made).has("Puntos: +3 (tienes 5). Gástalos en Recuerdos."))
 	made.points_full = true
 	made.points_earned = 0
 	made.points_banked = 12
-	assert_true(SummaryScreen.won_lines(made).has("Puntos de experiencia: tienes 12 y no caben más. Gástalos en Recuerdos."))
+	assert_true(SummaryScreen.won_lines(made).has("Puntos: tienes 12 y no caben más. Gástalos en Recuerdos."))
+	made.points_earned = 2
+	assert_true(SummaryScreen.won_lines(made).has("Puntos: +2 (tienes 12 y no caben más). Gástalos en Recuerdos."), "what came in is said too")
+	made.points_earned = 0
 	made.points_useful = false
 	assert_false("Puntos" in "\n".join(SummaryScreen.won_lines(made)), "every boost bought: nothing to say")
 	var perfil := Perfil.load_from(perfil_path)
@@ -161,7 +165,8 @@ func test_what_was_won_stands_above_the_libreta() -> void:
 	var won: Node = screen._rows.get_node(NodePath(SummaryScreen.EXPERIENCIA_BOX))
 	var book: Node = screen._rows.get_node(NodePath(SummaryScreen.LIBRETA_BOX))
 	assert_lt(won.get_index(), book.get_index())
-	assert_eq(screen.experiencia_lines().back(), "Pa' la próxima: algo.")
+	assert_eq(screen.goal.text, "Pa' la próxima: algo.")
+	assert_gt(screen.goal_plate.get_index(), screen.scroll.get_index(), "under the list, whatever it holds")
 	assert_false(screen.recuerdos_button.visible, "no profile, no page")
 
 

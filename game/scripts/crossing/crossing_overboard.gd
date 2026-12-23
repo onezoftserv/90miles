@@ -21,6 +21,10 @@ var adrift: Array[Dictionary] = []
 ## The crossing time each rider last lost something, and last had it sink (the HUD's lines).
 var dropped_at: Dictionary[int, float] = {}
 var sank_at: Dictionary[int, float] = {}
+# lo-que-falta-por-decir: the item each rider lost last, and the one of theirs that sank last, for the name in their
+# line: noted by the host as it happens, since the line may be read later, or not at all under a danger's.
+var _fallen: Dictionary[int, StringName] = {}
+var _sunk: Dictionary[int, StringName] = {}
 
 var _next_id: int = 1
 var _points: Dictionary[int, AdriftPoint] = {}
@@ -47,6 +51,7 @@ func fell_in(crossing: Crossing, peer: int) -> Dictionary:
 	if held.worn or not drops(body.inventory.item_for(held.item_id)):
 		return {}
 	var thing: Dictionary = lay(crossing, peer, held.item_id, held.count, held.uses_left, held.spoil_left_s)
+	_fallen[peer] = held.item_id
 	body.inventory.take_from_slot(slot, held.count)
 	dropped_at[peer] = crossing.elapsed_s
 	return thing
@@ -95,7 +100,7 @@ func position_of(crossing: Crossing, thing: Dictionary) -> Vector2:
 	var centre: Vector2 = crossing.deck_center()
 	var drifted: float = maxf(crossing.elapsed_s - float(thing.get("from_s", 0.0)), 0.0) * tuning.drift_tiles_per_s * Crossing.TILE_PX
 	var at := Vector2(centre.x + (float(thing["lane"]) - crossing.steer.position) * Crossing.TILE_PX, centre.y + float(thing["y"]) + drifted)
-	var inside: Rect2 = crossing.sea_rect().grow(-Crossing.TILE_PX * 0.5)
+	var inside: Rect2 = crossing.swim_rect().grow_individual(-Crossing.TILE_PX * 0.5, 0.0, -Crossing.TILE_PX * 0.5, 0.0)
 	return at.clamp(inside.position, inside.end)
 
 
@@ -180,12 +185,12 @@ func to_array() -> Array:
 	marks.merge(dropped_at)
 	var sunk: Dictionary = {}
 	sunk.merge(sank_at)
-	return [list, marks, sunk]
+	return [list, marks, sunk, _fallen.duplicate(), _sunk.duplicate()]
 
 
 ## Clients: the host's floating things. Malformed data changes nothing.
 func read(data: Variant, crossing: Crossing) -> void:
-	if not data is Array or (data as Array).size() != 3 or not data[0] is Array or (data[0] as Array).size() > maxi(tuning.max_adrift, 1):
+	if not data is Array or (data as Array).size() != 5 or not data[0] is Array or (data[0] as Array).size() > maxi(tuning.max_adrift, 1):
 		return
 	var fresh: Array[Dictionary] = []
 	for raw: Variant in data[0]:
@@ -203,6 +208,8 @@ func read(data: Variant, crossing: Crossing) -> void:
 	adrift = fresh
 	_read_marks(data[1], dropped_at, crossing)
 	_read_marks(data[2], sank_at, crossing)
+	_read_names(data[3], _fallen, crossing)
+	_read_names(data[4], _sunk, crossing)
 
 
 ## coop-reconnect: a rejoined rider's marks follow them.
@@ -214,19 +221,29 @@ func rebind(old_peer: int, new_peer: int) -> void:
 		if marks.has(old_peer):
 			marks[new_peer] = marks[old_peer]
 			marks.erase(old_peer)
+	for names: Dictionary[int, StringName] in [_fallen, _sunk]:
+		if names.has(old_peer):
+			names[new_peer] = names[old_peer]
+			names.erase(old_peer)
 
 
-## The line `peer` reads now in `locale`, or "": what they held went in, or sank.
+## The line `peer` reads now in `locale`, or "": what they held went in, or sank, by its name.
 func line_for(crossing: Crossing, peer: int, locale: String) -> String:
 	var now: float = crossing.elapsed_s
 	# bota-algo: of the two the newer one: what they threw over may sink just before they fall in.
 	if sank_at.has(peer) and sank_at[peer] > dropped_at.get(peer, -INF) and now >= sank_at[peer] and now < sank_at[peer] + tuning.line_s:
-		return crossing.words.line(crossing.session(), "se_hundio", tuning.sank, locale)
+		return _named(crossing, crossing.words.line(crossing.session(), "se_hundio", tuning.sank, locale), _sunk.get(peer, &""), locale)
 	if dropped_at.has(peer) and now >= dropped_at[peer] and now < dropped_at[peer] + tuning.line_s:
 		if crossing.vessel_of(peer).intact():
-			return CrossingText.pick(tuning.dropped, locale)
-		return CrossingText.pick(tuning.dropped_dived if CrossingCalls.carrier_lives(crossing) else tuning.dropped_broken, locale)
+			return _named(crossing, CrossingText.pick(tuning.dropped, locale), _fallen.get(peer, &""), locale)
+		return _named(crossing, CrossingText.pick(tuning.dropped_dived if CrossingCalls.carrier_lives(crossing) else tuning.dropped_broken, locale), _fallen.get(peer, &""), locale)
 	return ""
+
+
+# `line` with the thing's name at its end, as its reader knows it: "Se lo llevó el mar (Alicate)."
+func _named(crossing: Crossing, line: String, id: StringName, locale: String) -> String:
+	var called: String = PlantLooks.name_of(id, crossing, locale) if not id.is_empty() else ""
+	return line if called.is_empty() else "%s (%s)." % [line.rstrip(".!"), called]
 
 
 func _read_marks(raw: Variant, into: Dictionary[int, float], crossing: Crossing) -> void:
@@ -238,9 +255,20 @@ func _read_marks(raw: Variant, into: Dictionary[int, float], crossing: Crossing)
 			into[peer] = float(at)
 
 
+# Clients: the item each rider's line names, of the riders and items this peer knows.
+func _read_names(raw: Variant, into: Dictionary[int, StringName], crossing: Crossing) -> void:
+	if not raw is Dictionary:
+		return
+	for peer: Variant in raw:
+		var id: Variant = raw[peer]
+		if peer is int and crossing.peers().has(peer) and (id is StringName or id is String) and GameState.content.has_entry(&"items", StringName(id)):
+			into[peer] = StringName(id)
+
+
 func _sink(crossing: Crossing, entry: Dictionary) -> void:
 	adrift.erase(entry)
 	sank_at[int(entry["owner"])] = crossing.elapsed_s
+	_sunk[int(entry["owner"])] = entry["item"]
 	crossing.touch()
 
 

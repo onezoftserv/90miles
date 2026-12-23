@@ -48,8 +48,8 @@ emotion = 7
 script = ExtResource("3_dl")
 id = &"death_thirst_6"
 speaker_id = &"narrator"
-text_es = "Rodeao de agua y sin poder tomarla. Como el hotel: se ve de lejos y no es pa' ti."
-text_en = "Water on every side and none to drink. Like the hotel: you can see it, but it isn't for you."
+text_es = "Tanta agua y ni un buche que se pueda tomar. Como el hotel: se ve de lejos y no es pa' ti."
+text_en = "All that water and not a sip you can drink. Like the hotel: you can see it, but it isn't for you."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_death_thirst_7"]
@@ -212,8 +212,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"death_drowning_10"
 speaker_id = &"narrator"
-text_es = "La abuela decía: hasta tres horas después de comer, no te mojes. Con lo que había de comer, ni hacía falta el reloj."
-text_en = "Grandma said no swimming for three hours after you eat. With so little to eat, nobody needed a clock."
+text_es = "La abuela decía: hasta tres horas después de comer, no te mojes. Pero de balsas no dijo na'."
+text_en = "Grandma said wait three hours after eating to swim. About rafts she never said a word."
 emotion = 2
 
 [sub_resource type="Resource" id="State_drowning"]
@@ -488,7 +488,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_death_hurricane_1"), SubRe
 script = ExtResource("3_dl")
 id = &"death_lightning_1"
 speaker_id = &"narrator"
-text_es = "Se quedó paradito en el medio, como poste de la Empresa Eléctrica. Y le cayó lo que nunca llega: la corriente."
+text_es = "Se quedó de pie en el medio, como poste de la Empresa Eléctrica. Y le cayó lo que nunca llega: la corriente."
 text_en = "Stood there in the open like an electric company light pole. And got what never arrives: the current."
 emotion = 5
 
@@ -510,7 +510,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_death_lightning_1"), SubRe
 script = ExtResource("3_dl")
 id = &"death_waterspout_1"
 speaker_id = &"narrator"
-text_es = "La tromba lo subió pa'l cielo sin pedirle carta de invitación. Fue el único trámite rápido de su vida."
+text_es = "Subió pa'l cielo en la tromba, sin carta de invitación. Fue el único trámite rápido de su vida."
 text_en = "The waterspout lifted them to heaven without asking for a letter of invitation. The only quick paperwork of their life."
 emotion = 5
 
@@ -628,7 +628,7 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"death_cocodrilo_2"
 speaker_id = &"narrator"
-text_es = "Se lo llevó un cocodrilo canal abajo, sin carta de invitación ni na'."
+text_es = "Se fue canal abajo con un cocodrilo, sin carta de invitación ni na'."
 text_en = "A crocodile took this one down the channel, no letter of invitation or anything."
 emotion = 6
 
@@ -782,7 +782,7 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"death_creature_2"
 speaker_id = &"narrator"
-text_es = "Lo mató un bicho que ni sabía de política. Al menos no fue personal."
+text_es = "Fue un bicho que ni sabía de política. Al menos no fue personal."
 text_en = "Killed by a critter that knew nothing about politics. At least it wasn't personal."
 emotion = 6
 

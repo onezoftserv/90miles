@@ -181,4 +181,5 @@ func test_working_on_a_thread_leaves_no_object_behind() -> void:
 	var before: int = int(Performance.get_monitor(Performance.OBJECT_COUNT))
 	for i: int in 3:
 		WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(job))
-	assert_eq(int(Performance.get_monitor(Performance.OBJECT_COUNT)), before)
+	# Something of an earlier test may still go meanwhile, so fewer is no fault.
+	assert_lte(int(Performance.get_monitor(Performance.OBJECT_COUNT)), before)

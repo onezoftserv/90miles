@@ -16,6 +16,8 @@ const SURVIVOR_ID: StringName = &"survivor_one_liners"
 const TIPS_ID: StringName = &"death_tips"
 ## The lines of a creature that has none of its own, so a named killer never reads as an unknown one.
 const CREATURE: StringName = &"creature"
+## lo-prometido-es-deuda: the tips of whoever a cutter took home from the last crossing.
+const RETURNED: StringName = &"devuelto"
 
 ## State (cause id) to its lines in file order. The values are Array[DialogueLineData].
 var _by_cause: Dictionary = {}

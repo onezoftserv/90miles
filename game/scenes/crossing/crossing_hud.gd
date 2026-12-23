@@ -454,6 +454,12 @@ func danger_now(locale: String = Habla.locale) -> Call:
 	return _called
 
 
+## lo-que-falta-por-decir: whether the viewer swims, which leaves no eyes for a page (the run HUD asks by name).
+func viewer_swims() -> bool:
+	var crossing := get_parent() as Crossing
+	return crossing != null and crossing.rider_state(_viewer()) == Crossing.Rider.IN_WATER
+
+
 ## el-aviso-primero: whether a danger is called now, or a cutter bears down: the run HUD, which asks by
 ## name, keeps the libreta's page and the players' spoken needs out of the way meanwhile.
 func danger_called() -> bool:

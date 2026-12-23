@@ -97,8 +97,8 @@ text_en = "Mend the raft and rest before you set off: if it breaks at sea, you h
 script = ExtResource("3_dl")
 id = &"tip_drowning_3"
 speaker_id = &"narrator"
-text_es = "Zarpa con dos maderas en la jaba: si la balsa se desbarata en la mar, con ellas la reflotas una vez."
-text_en = "Set off with two pieces of driftwood in your bag: if the raft falls apart at sea, they float it again, once."
+text_es = "Zarpa con dos maderas sueltas en el bulto, sin amarrarlas en la jaba: si la balsa se desbarata en la mar, con ellas la reflotas una vez."
+text_en = "Set off with two loose pieces of driftwood in your bag, not tied up in a bundle: if the raft falls apart at sea, they float it again, once."
 
 [sub_resource type="Resource" id="Line_tip_drowning_4"]
 script = ExtResource("3_dl")
@@ -134,6 +134,26 @@ state = &"drowning"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_drowning_1"), SubResource("Line_tip_drowning_2"), SubResource("Line_tip_drowning_3"), SubResource("Line_tip_drowning_4"), SubResource("Line_tip_drowning_5"), SubResource("Line_tip_drowning_6"), SubResource("Line_tip_drowning_7")])
 
+[sub_resource type="Resource" id="Line_tip_devuelto_1"]
+script = ExtResource("3_dl")
+id = &"tip_devuelto_1"
+speaker_id = &"narrator"
+text_es = "Cuando avisen que viene el guardacostas, a amarrarse to' el mundo: a ras de balsa, la luz pasa por arriba."
+text_en = "When you hear the cutter's coming, everybody ties down: flat against the raft, the light goes right over."
+
+[sub_resource type="Resource" id="Line_tip_devuelto_2"]
+script = ExtResource("3_dl")
+id = &"tip_devuelto_2"
+speaker_id = &"narrator"
+text_es = "Si la luz te cogió, todavía hay chance: rema en seguida pa'l lado oscuro, y se quedan alumbrando el agua."
+text_en = "If the light catches you, there's still a chance: paddle for the dark at once, and they're left lighting up empty water."
+
+[sub_resource type="Resource" id="State_devuelto"]
+script = ExtResource("2_ds")
+state = &"devuelto"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_devuelto_1"), SubResource("Line_tip_devuelto_2")])
+
 [sub_resource type="Resource" id="Line_tip_rock_1"]
 script = ExtResource("3_dl")
 id = &"tip_rock_1"
@@ -164,7 +184,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_debris_1")])
 script = ExtResource("3_dl")
 id = &"tip_rotten_1"
 speaker_id = &"narrator"
-text_es = "Lo que echa peste en la jaba 'tá podrido: no te lo comas. Lo asado dura hasta el doble que lo crudo."
+text_es = "Lo que echa peste en el bulto 'tá podrido: no te lo comas. Lo asado dura hasta el doble que lo crudo."
 text_en = "What stinks in your bag is rotten: don't eat it. Roasted food keeps up to twice as long as raw."
 
 [sub_resource type="Resource" id="State_rotten"]
@@ -281,7 +301,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_perro_jibaro_1")])
 script = ExtResource("3_dl")
 id = &"tip_cocodrilo_1"
 speaker_id = &"narrator"
-text_es = "De noche no camines pegado al agua mansa: pasa lejos o agachado. Si te agarra, dale al botón como loco."
+text_es = "De noche no camines junto al agua mansa: pasa lejos, o agáchate. Si te agarra, dale al botón sin parar."
 text_en = "At night don't walk beside still water: pass wide of it or crouched. If it grabs you, mash the button."
 
 [sub_resource type="Resource" id="State_cocodrilo"]
@@ -320,7 +340,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_el_tigre_1")])
 script = ExtResource("3_dl")
 id = &"tip_tiburon_toro_1"
 speaker_id = &"narrator"
-text_es = "No nades solo en el río. Si te da vueltas, sal a la orilla o haz ruido: un golpe lo espanta un rato."
+text_es = "En el río no nades sin nadie al lao. Si te da vueltas, sal a la orilla o haz ruido: un golpe lo espanta un rato."
 text_en = "Don't swim the river alone. If it circles you, get to the bank or make noise: a blow scares it off for a while."
 
 [sub_resource type="Resource" id="State_tiburon_toro"]
@@ -359,5 +379,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_aguaviva_1")])
 script = ExtResource("1_dd")
 name_es = "Pa' que no te pase otra vez"
 kind = 8
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning"), SubResource("State_waterspout"), SubResource("State_land_crab"), SubResource("State_raid_crab"), SubResource("State_perro_jibaro"), SubResource("State_cocodrilo"), SubResource("State_el_viejo"), SubResource("State_el_tigre"), SubResource("State_tiburon_toro"), SubResource("State_iguana"), SubResource("State_aguaviva")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_devuelto"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning"), SubResource("State_waterspout"), SubResource("State_land_crab"), SubResource("State_raid_crab"), SubResource("State_perro_jibaro"), SubResource("State_cocodrilo"), SubResource("State_el_viejo"), SubResource("State_el_tigre"), SubResource("State_tiburon_toro"), SubResource("State_iguana"), SubResource("State_aguaviva")])
 id = &"death_tips"

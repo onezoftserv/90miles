@@ -147,7 +147,7 @@ func test_solo_night_by_own_fire() -> void:
 	body.meters.morale = 50.0
 	for i: int in roundi(180.0 / STEP):
 		body._physics_process(STEP)
-	assert_almost_eq(body.meters.morale, 50.0, 0.01, "the fire keeps them company")
+	assert_almost_eq(body.meters.morale, 62.0, 0.01, "the fire keeps them company, and lifts: +4 a minute")
 
 
 func test_a_solo_session_crafts_through_the_same_code() -> void:

@@ -145,6 +145,58 @@ func test_a_raft_the_landing_takes_apart_can_still_be_built_again() -> void:
 	assert_eq(site.progress(), 0.0)
 
 
+# la-soga-que-quedaba: a raft under the refusal line can only be mended with a rope, and the bar has none.
+func test_a_raft_that_lands_too_loose_to_launch_can_be_mended_on_the_bar() -> void:
+	var worn := CrossingResult.new()
+	worn.route_id = &"raft"
+	worn.integrity = 30.0
+	worn.launched = 100.0
+	worn.maximum = 100.0
+	worn.riders[1] = {"health": 90.0, "energy": 60.0, "aboard": true, "dead": false}
+	var shell := await _on_the_bar(RUN_SEED, [worn] as Array[CrossingResult])
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var raft := shell.session.get_node_or_null(^"Raft") as Raft
+	assert_not_null(raft, "it came ashore standing")
+	if raft == null:
+		return
+	assert_true(IslandRoutes.too_loose(raft.integrity), "and a launch would refuse it, at %f" % raft.integrity)
+	var mend := GameState.content.get_entry(&"recipes", &"raft_mend") as RecipeData
+	var lying: Dictionary[StringName, int] = _lying(shell)
+	for id: StringName in mend.inputs:
+		assert_gte(lying.get(id, 0), mend.inputs[id], "the bar holds the mend's %s" % id)
+	assert_eq(lying.get(&"rope", 0), 1, "one rope and no more")
+	assert_false(IslandRoutes.too_loose(raft.integrity + mend.integrity_delta), "one mend is enough to set out")
+
+
+func test_a_raft_that_can_launch_finds_no_rope_on_the_bar() -> void:
+	var sound := CrossingResult.new()
+	sound.route_id = &"raft"
+	sound.integrity = 90.0
+	sound.launched = 100.0
+	sound.maximum = 100.0
+	sound.riders[1] = {"health": 90.0, "energy": 60.0, "aboard": true, "dead": false}
+	var shell := await _on_the_bar(RUN_SEED, [sound] as Array[CrossingResult])
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var raft := shell.session.get_node_or_null(^"Raft") as Raft
+	assert_not_null(raft)
+	if raft != null:
+		assert_false(IslandRoutes.too_loose(raft.integrity))
+	assert_eq(_lying(shell).get(&"rope", 0), 0, "whatever you didn't bring, you won't find here")
+
+
+static func _lying(shell: GameShell) -> Dictionary[StringName, int]:
+	var found: Dictionary[StringName, int] = {}
+	for node: Node in shell.session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion():
+			found[item.item_id] = found.get(item.item_id, 0) + item.count
+	return found
+
+
 func test_the_steps_take_the_rings_at_their_times() -> void:
 	var shell: GameShell = await _on_the_bar()
 	assert_not_null(shell)

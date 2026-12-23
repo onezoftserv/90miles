@@ -33,6 +33,20 @@ extends Resource
 @export var edge_px: float = 24.0
 @export var flash_color: Color = Color(0.85, 0.08, 0.08)
 
+@export_group("Brink")
+## en-un-hilo: the edges stay red from this Salud down, and from this one while a drain is taking it.
+@export var brink_at: float = 25.0
+@export var brink_drain_at: float = 40.0
+## The edge's alpha where it starts and with no Salud left.
+@export var brink_alpha: Vector2 = Vector2(0.22, 0.6)
+## How deep it reaches in, in HUD pixels.
+@export var brink_edge_px: float = 40.0
+## It breathes: this share of its alpha goes and comes back this often. Steady with reduce flashes on.
+@export var brink_breath: float = 0.35
+@export var brink_breath_s: float = 1.6
+## Alpha it gains or loses in a second.
+@export var brink_rate: float = 0.8
+
 @export_group("Bars")
 ## A lost slice holds this long, then shrinks over loss_drain_s.
 @export var loss_hold_s: float = 0.4

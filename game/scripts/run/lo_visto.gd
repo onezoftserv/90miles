@@ -15,6 +15,8 @@ const NOT_SEEN_FORK: String = "Queda por la milla %s. Escógelo donde el camino 
 ## The same cay stands there in another way.
 const OTHER_FACE: String = "Donde viste %s hay veces que encuentras otra cosa."
 const WAY_FROM: String = "En %s hay otra manera de salir."
+## lo-que-te-falta: the same from a cay where it stands in some runs only.
+const WAY_FROM_SOMETIMES: String = "En %s hay veces que aparece otra manera de salir."
 const WAY_FROM_UNSEEN: String = "Se sale así de un cayo que todavía no has visto, por la milla %s."
 const OR: String = "%s o la %s"
 const ISLE_TIMES: String = "Pasaste por ahí %d veces."
@@ -55,10 +57,13 @@ static func ways(catalog: ContentCatalog = null) -> Array[Sight]:
 		return found
 	var by_name: Dictionary[String, Sight] = {}
 	for isle: Sight in isles(source):
-		for id: StringName in _offered(isle, source):
+		var offered: Dictionary[StringName, bool] = _offered(isle, source)
+		for id: StringName in offered:
 			var way: Sight = _way(id, source, by_name, found)
 			if way != null and not way.from.has(isle):
 				way.from.append(isle)
+			if way != null and offered[id] and not way.always_from.has(isle):
+				way.always_from.append(isle)
 	for id: StringName in source.list_ids(&"routes"):
 		_way(id, source, by_name, found)
 	return found
@@ -84,6 +89,34 @@ static func seen(sight: Sight, perfil: Perfil) -> bool:
 ## x seen of y.
 static func count(sights: Array[Sight], perfil: Perfil) -> Vector2i:
 	return Vector2i(sights.filter(func(sight: Sight) -> bool: return seen(sight, perfil)).size(), sights.size())
+
+
+## lo-que-te-falta: everybody a run may meet who remembers this player, by the count Conocidos keeps. Whoever waits
+## on no cay (the captain, met by being caught) or only on the secret one is on it once met and not before, so no
+## total sends a player after them.
+static func people(perfil: Perfil, catalog: ContentCatalog = null) -> Array[Sight]:
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	var found: Array[Sight] = []
+	if source == null:
+		return found
+	for id: StringName in source.list_ids(Conocidos.CONTENT_TYPE):
+		var npc := source.get_entry(Conocidos.CONTENT_TYPE, id) as NpcData
+		if npc == null or not npc.remembers_across_runs:
+			continue
+		var somebody := Sight.new()
+		somebody.name = Habla.field(npc, "name")
+		somebody.keys = PackedStringArray([Conocidos.COUNT_KEY % id])
+		if seen(somebody, perfil) or npc.spawn_rules.any(func(rule: NpcSpawnRuleData) -> bool: return _on_the_way(rule, source)):
+			found.append(somebody)
+	return found
+
+
+## lo-que-te-falta: whether this player had stood on the cay `isle` before this run and it still has a face they
+## have not seen, in this run either (`now`: what it has counted so far).
+static func has_other_face(isle: StringName, perfil: Perfil, all: Array[Sight], now: Dictionary[String, int] = {}) -> bool:
+	var faces: Array[Sight] = all.filter(func(sight: Sight) -> bool: return sight.isle == isle)
+	return faces.any(func(sight: Sight) -> bool: return seen(sight, perfil)) and faces.any(func(sight: Sight) -> bool:
+		return not seen(sight, perfil) and not now.has(sight.keys[0]))
 
 
 ## What the page says of `sight`: what it is and how many times, or where to look for it.
@@ -115,13 +148,8 @@ static func mid_sentence(text: String) -> String:
 
 
 static func _where(sight: Sight, perfil: Perfil, known: Array[Sight]) -> String:
-	if not sight.hint.is_empty():
-		return sight.hint
 	if sight.family < 0:
-		for isle: Sight in sight.from:
-			if seen(isle, perfil):
-				return Habla.t(WAY_FROM) % mid_sentence(isle.name)
-		return Habla.t(WAY_FROM_UNSEEN) % Journey.mile_at(sight.from[0].stops[0]) if not sight.from.is_empty() else ""
+		return " ".join(PackedStringArray([_way_from(sight, perfil), sight.hint])).strip_edges()
 	for other: Sight in known:
 		if other.isle == sight.isle and other != sight and seen(other, perfil):
 			return Habla.t(OTHER_FACE) % mid_sentence(other.name)
@@ -131,6 +159,23 @@ static func _where(sight: Sight, perfil: Perfil, known: Array[Sight]) -> String:
 		miles = Habla.t(OR) % [miles, next] if i == sight.stops.size() - 1 else "%s, %s" % [miles, next]
 	var fork: bool = Array(sight.stops).all(func(index: int) -> bool: return Journey.pool(index).size() > 1)
 	return Habla.t(NOT_SEEN_FORK if fork else NOT_SEEN_AT) % miles
+
+
+# The cay a way off not used leaves from: one the player knows where it always stands, else one they know, else the
+# mile of the first; "" for one that no cay offers.
+static func _way_from(way: Sight, perfil: Perfil) -> String:
+	for sure: bool in [true, false]:
+		for isle: Sight in way.always_from if sure else way.from:
+			if seen(isle, perfil):
+				return Habla.t(WAY_FROM if sure else WAY_FROM_SOMETIMES) % mid_sentence(isle.name)
+	return Habla.t(WAY_FROM_UNSEEN) % Journey.mile_at(way.from[0].stops[0]) if not way.from.is_empty() else ""
+
+
+# Whether `rule` may stand somebody on a cay that is not the secret one.
+static func _on_the_way(rule: NpcSpawnRuleData, source: ContentCatalog) -> bool:
+	return rule != null and (rule.layout_ids.is_empty() or rule.layout_ids.any(func(id: StringName) -> bool:
+		var layout := source.get_entry(&"islands", id) as IslandLayoutData
+		return layout != null and not layout.off_graph))
 
 
 static func _isle_entry(id: StringName, source: ContentCatalog) -> ContentData:
@@ -171,9 +216,9 @@ static func _isle_visits(sight: Sight, perfil: Perfil) -> int:
 	return total
 
 
-# The route ids `isle` offers, its variant's own among them.
-static func _offered(isle: Sight, source: ContentCatalog) -> Array[StringName]:
-	var ids: Array[StringName] = []
+# The route ids `isle` offers, its variant's own among them, and whether each stands there in every run.
+static func _offered(isle: Sight, source: ContentCatalog) -> Dictionary[StringName, bool]:
+	var ids: Dictionary[StringName, bool] = {}
 	var entry: ContentData = _isle_entry(isle.isle, source)
 	var variant: ChainVariantData = null
 	for listed: ChainVariantData in entry.get(&"variants"):
@@ -184,15 +229,16 @@ static func _offered(isle: Sight, source: ContentCatalog) -> Array[StringName]:
 		rows.append_array((entry as ChainData).routes)
 	else:
 		var layout: IslandLayoutData = variant.layout if variant != null and variant.layout != null else entry as IslandLayoutData
-		ids.append_array(layout.route_ids)
+		for id: StringName in layout.route_ids:
+			ids[id] = true
 		rows.append_array(layout.route_rows)
 	if variant != null:
 		# Only the chain's own rows are left out: the yachts put a launch of their own in the freighter's place.
 		rows = rows.filter(func(row: ChainRouteEntryData) -> bool: return row != null and not variant.absent_route_ids.has(row.route_id))
 		rows.append_array(variant.routes)
 	for row: ChainRouteEntryData in rows:
-		if row != null and not ids.has(row.route_id):
-			ids.append(row.route_id)
+		if row != null:
+			ids[row.route_id] = ids.get(row.route_id, false) or (row.guaranteed and row.chance >= 1.0)
 	return ids
 
 

@@ -16,6 +16,9 @@ signal was_read(reader: PlayerBody)
 const PROMPT_ID: StringName = &"look_sign"
 const POIS: StringName = &"pois"
 
+## a-la-primera: words count this much farther than they are when the press chooses (Interactable.yields_px).
+const YIELDS_PX: float = 12.0
+
 ## The two lines, set before it enters the tree.
 var line_es: String = ""
 var line_en: String = ""
@@ -37,6 +40,7 @@ func _init() -> void:
 func _ready() -> void:
 	hold_time_s = 0.0
 	prompt_id = PROMPT_ID
+	yields_px = YIELDS_PX
 
 
 ## a-la-vista (art-pass "Words written on a thing"): its words are on the thing that stands at `spot`

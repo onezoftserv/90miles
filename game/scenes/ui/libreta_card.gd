@@ -66,6 +66,9 @@ var _body: String = ""
 # The run's first picture may still be on its way in; asked until it is not.
 var _opening: bool = true
 var _origin: Vector2 = UNDER_ROWS
+# con-el-mando-en-la-mano: what writes the page on show again, and the device it was last written for.
+var _worded: Callable = Callable()
+var _worded_for: InputLabels.Device = InputLabels.Device.KEYBOARD
 # lo-justo: the card's left edge, which follows its width.
 var _left: float = UNDER_ROWS.x
 
@@ -84,11 +87,12 @@ func _ready() -> void:
 
 ## Shows `body` under `header` for its reading time (or `hold_s` when given), after any page
 ## already showing or waiting. `low` puts it at the foot of the screen, as at sea. `stays`: no press
-## puts it away before that time.
-func show_page(header: String, body: String, hold_s: float = -1.0, low: bool = false, stays: bool = false) -> void:
+## puts it away before that time. `worded`: writes the body again, for a page that names keys: it follows the
+## player from the keyboard to the gamepad and back (con-el-mando-en-la-mano).
+func show_page(header: String, body: String, hold_s: float = -1.0, low: bool = false, stays: bool = false, worded: Callable = Callable()) -> void:
 	if body.is_empty():
 		return
-	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body), "low": low, "stays": stays})
+	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body), "low": low, "stays": stays, "worded": worded})
 	if not _showing:
 		_next()
 
@@ -148,6 +152,8 @@ func _process(delta: float) -> void:
 		return
 	_shown_s += delta
 	_left_s -= delta
+	if _worded.is_valid() and _worded_for != InputLabels.current:
+		_lay_out(header_label.text, _words_now(_body))
 	_step_down()
 	if _left_s <= 0.0:
 		_next()
@@ -208,17 +214,25 @@ func _next(farewell: bool = true) -> void:
 	_low = page["low"]
 	_stays = page["stays"]
 	_shown_s = 0.0
-	_lay_out(page["header"], page["body"])
+	_worded = page["worded"]
+	var body: String = _words_now(page["body"])
+	_lay_out(page["header"], body)
 	_step_down()
 	if origin() != _origin:
-		_lay_out(page["header"], page["body"])
+		_lay_out(page["header"], body)
 	held = _is_held()
 	visible = not held
 	if turned:
 		HudPop.play(self, HudPop.POP, Vector2.RIGHT)
 	else:
 		_come_or_go(true)
-	page_shown.emit(page["header"], page["body"])
+	page_shown.emit(page["header"], body)
+
+
+# The page's words for the device in use now; `written` for a page that names no key.
+func _words_now(written: String) -> String:
+	_worded_for = InputLabels.current
+	return _worded.call() as String if _worded.is_valid() else written
 
 
 # dicho-a-tiempo: a page never covers what the player is saying: it goes to the foot of the screen the
@@ -241,6 +255,9 @@ func _is_held() -> bool:
 	if hud == null:
 		return false
 	if hud.has_method(&"danger_called") and hud.call(&"danger_called") == true:
+		return true
+	# lo-que-falta-por-decir: nor while the viewer lies on the ground or swims out at sea.
+	if hud.has_method(&"viewer_in_trouble") and hud.call(&"viewer_in_trouble") == true:
 		return true
 	return hud.has_method(&"opened_over") and hud.call(&"opened_over", card_rect()) == true
 

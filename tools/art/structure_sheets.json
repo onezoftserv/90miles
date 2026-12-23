@@ -2731,6 +2731,165 @@
       ]
     },
     {
+      "out": "structures/la_que_no_salio.png",
+      "frame": [
+        120,
+        110
+      ],
+      "frames": [
+        [
+          {
+            "hand": "la_que_no_salio.png",
+            "rect": [
+              0,
+              0,
+              120,
+              110
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_que_no_salio.png",
+            "rect": [
+              120,
+              0,
+              120,
+              110
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_que_no_salio.png",
+            "rect": [
+              240,
+              0,
+              120,
+              110
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_que_no_salio.png",
+            "rect": [
+              360,
+              0,
+              120,
+              110
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/la_maleta.png",
+      "frame": [
+        56,
+        46
+      ],
+      "frames": [
+        [
+          {
+            "hand": "la_maleta.png",
+            "rect": [
+              0,
+              0,
+              56,
+              46
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_maleta.png",
+            "rect": [
+              56,
+              0,
+              56,
+              46
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_maleta.png",
+            "rect": [
+              112,
+              0,
+              56,
+              46
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_maleta.png",
+            "rect": [
+              168,
+              0,
+              56,
+              46
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/la_capsula.png",
+      "frame": [
+        56,
+        46
+      ],
+      "frames": [
+        [
+          {
+            "hand": "la_capsula.png",
+            "rect": [
+              0,
+              0,
+              56,
+              46
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_capsula.png",
+            "rect": [
+              56,
+              0,
+              56,
+              46
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_capsula.png",
+            "rect": [
+              112,
+              0,
+              56,
+              46
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "la_capsula.png",
+            "rect": [
+              168,
+              0,
+              56,
+              46
+            ]
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/casco_motor.png",
       "frame": [
         40,

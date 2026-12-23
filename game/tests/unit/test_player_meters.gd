@@ -210,7 +210,7 @@ func test_a_lit_fire_within_5_tiles_stops_the_night_drain() -> void:
 	add_child_autofree(fire)
 	fire.add_to_group(PlayerBody.FIRE_GROUP)
 	_step([body], 60.0, LONG_DT)
-	assert_eq(body.meters.morale, 50.0)
+	assert_almost_eq(body.meters.morale, 54.0, 0.001, "and lifts: +4 a minute")
 
 
 func test_a_fire_6_tiles_away_is_too_far() -> void:

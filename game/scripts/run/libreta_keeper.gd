@@ -29,6 +29,8 @@ const WORN_BELOW: float = 50.0
 const RAFT_NAME: StringName = &"Raft"
 ## la-hazana: the note of a feat, by its key.
 const FEAT_NOTE: String = "feat_%s"
+## lo-prometido-es-deuda: the notes about the guard, one a time.
+const CAPTURED_NOTE: String = "captured_%d"
 const LANDED_SIGNAL: StringName = &"journey_landed"
 const LANDED_FLAG: StringName = &"landed"
 ## los-que-se-quedan: the travel's word that the party chose to stay.
@@ -88,6 +90,10 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 	RecuerdosKeeper.attach(keeper)
 	# tu-parte-del-viaje: only a guest is told the state of the run. Last, so the island it names is loaded.
 	keeper.session.world_state_received.connect(keeper._on_world_state)
+	# lo-prometido-es-deuda: what the guard said to this peer's player is written down.
+	var capture := keeper.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
+	if capture != null:
+		capture.scene_ended.connect(keeper._on_let_go)
 	return keeper
 
 
@@ -209,6 +215,21 @@ func note_fresh(key: StringName, ids: Array[StringName], line_of: Callable, from
 	return entry
 
 
+# lo-prometido-es-deuda: the guard caught the party, talked and let it go. The page lasts longer than the fade to the
+# island they are taken to, whose own line, if it has one to write, comes after.
+func _on_let_go() -> void:
+	var scene := CaptureScene.of(session)
+	var americans: bool = scene != null and scene.backdrop == CaptureScene.Backdrop.AMERICAN_CUTTER
+	var pool: Array[DialogueLineData] = lines.pool(Libreta.CAPTURED_US if americans else Libreta.CAPTURED)
+	var ids: Array[StringName] = []
+	for line: DialogueLineData in pool:
+		ids.append(line.id)
+	var time: int = 1
+	while book().has_note(StringName(CAPTURED_NOTE % time)):
+		time += 1
+	note_fresh(StringName(CAPTURED_NOTE % time), ids, func(at: int) -> DialogueLineData: return pool[at])
+
+
 # How much of this peer's crossing has gone by, as the HUD's miles count it; negative ashore.
 func _sea_progress() -> float:
 	var hud: Node = card.get_parent() if is_instance_valid(card) else null
@@ -294,6 +315,11 @@ func close_run(summary: RunSummary) -> void:
 		if perfil.keep_win():
 			summary.prizes.append_array(_opened_backgrounds())
 	var kept: Libreta = book()
+	# lo-prometido-es-deuda: whoever did not come out of it reads first what they left promised.
+	if _local_dead() and not summary.cut:
+		var owed: Dictionary = kept.promise_owed(locale)
+		if not owed.is_empty():
+			summary.libreta.append(owed)
 	for entry: Dictionary in kept.entries:
 		summary.libreta.append(_page(entry, locale))
 	if kept.landed():
@@ -307,7 +333,11 @@ func close_run(summary: RunSummary) -> void:
 		if answer != null:
 			summary.landing.append({"header": "", "text": DeathLines.text(answer, locale)})
 	# la-misma-piedra, ese-ya-me-lo-se: what the summary says is remembered with the libreta's lines.
-	var ended_before: String = perfil.run_log[0]["end"] if not perfil.run_log.is_empty() else ""
+	var before: Dictionary = perfil.run_log[0] if not perfil.run_log.is_empty() else {}
+	var ended_before: String = before.get("end", "")
+	# lo-prometido-es-deuda: a run a cutter ended has its ending's name.
+	if ended_before.is_empty() and before.get("ending", "") == String(EndingScene.IDS[DataEnums.Ending.DEVUELTO]):
+		ended_before = DeathLines.RETURNED
 	var said: PackedStringArray = summary.speak_anew(_own_peer(), perfil.read_lines, ended_before, GameState.content, locale, travel.devuelto)
 	# Nobody may ever see the summary of a run cut short: its row is read when it shows (GameShell).
 	if summary.cut:
@@ -441,7 +471,8 @@ func _show_how_to_play() -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var text := HudText.load_default()
-	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.current), -1.0, true, true)
+	var worded: Callable = func() -> String: return how_to_play_text(text, locale, InputLabels.current)
+	card.show_page(text.line(&"controls_header", locale), worded.call() as String, -1.0, true, true, worded)
 
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move

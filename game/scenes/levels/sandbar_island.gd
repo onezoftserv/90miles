@@ -533,6 +533,22 @@ func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot])
 	return laid
 
 
+## la-soga-que-quedaba, host: beside a beached raft too loose to launch, the chain's loose-raft kit
+## lies on the nearest land, one pick-up per item. Nothing beside a raft that can set out, nor on a
+## chain without the kit. Returns the pick-ups laid.
+func lay_loose_raft_kit(raft_integrity: float) -> Array[WorldItem]:
+	var chain: ChainData = _chain_data()
+	if chain == null or raft_integrity <= 0.0 or not IslandRoutes.too_loose(raft_integrity):
+		return []
+	var stacks: Array[InventorySlot] = []
+	for id: StringName in chain.loose_raft_kit:
+		var stack := InventorySlot.new()
+		stack.item_id = id
+		stack.count = chain.loose_raft_kit[id]
+		stacks.append(stack)
+	return salvage_raft({}, stacks)
+
+
 ## los-restos: up to `wanted` cells to lay what came ashore on: the land cells a player walks to from
 ## the raft site, nearest first, then in reading order; the site's own cell when there is none.
 func salvage_cells(wanted: int) -> Array[Vector2i]:

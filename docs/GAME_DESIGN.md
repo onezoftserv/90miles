@@ -345,13 +345,29 @@ Permadeath per run: a solo death ends it, and in co-op it ends when everybody is
 | --- | --- | --- |
 | Foto de la familia | Morale drains 30% slower | Finish any run |
 | Cuchillo del abuelo | Start with a knife | Kill a shark |
-| Medalla de la Caridad | One free revive per run, solo included (`survival-meters` defines how) | Save La Vieja's quest |
-| Nudo del pescador | Rafts 15% stronger | Cross 3 times by raft |
+| Medalla de la Caridad | One free revive per run, solo included (`survival-meters` defines how) | Get up again after going down, with help or on your own |
+| Nudo del pescador | Rafts 15% stronger | Cross 3 times by raft, or bring Ramón his son's photo |
 | Pedazo de mapa | Once a run, reveals one hidden route (15 s after landing, on the first island that hides one) | Reach the storm key |
 | Casete de son | Plays a *son* without a Músico, once a day | Land as a Músico |
 | Pelota firmada | Ánimo +10 to everyone near when thrown, once a day | Yusnavy reaches land |
-| Llave del almendrón | Building ×1.2 for the holder | Cross once by the almendrón |
-| Pluma de galleguito | Gulls never take what the holder carries (island gulls and the final galleguito); food on the ground is anybody's | Be returned (*Devuelto*) once |
+| Llave del almendrón | Building ×1.2 for the holder | Land once |
+| Pluma de galleguito | Gulls never take what the holder carries (island gulls and the final galleguito); food on the ground is anybody's | Be caught by the coast guard once |
+
+### What a player sees between runs (2026-12-22)
+
+Every run ends on something won, something new to read and a reason to go again. The review is `docs/reviews/2026-12-22-between-runs-review.md`; the rules it left:
+
+- **The summary** says how far the party got on the ninety-mile strip and how far this player had ever got; then the player's own row, with a joke and a tip they have not read before; then what the run won, each thing with its picture and what it is good for. Each player goes home with a nickname for what they got up to, another each run; nobody is ranked.
+- **What was just won comes along.** A new keepsake takes a free place in the bag by itself and never pushes out a chosen one; a new trade can be picked right there, before "Otra vez".
+- **One goal**, something this player can already reach, on a plate over the summary's buttons, on the title screen and in the next run's libreta. What is begun by count comes first ("2 de 3"), then somebody they have just met; the rest take turns, one a run, and what asks for a loss is named only when nothing else is left. Hairs and hats still to win are not named.
+- **A landing is measured too**: the fastest run, the first with people from the cays. After one, the page dares the player to try an oficio that has never landed, in one line of its own for each.
+- **What was promised is not forgotten.** Each run opens on somebody left on the shore; a landing answers them, and a lost run says how things stand back there, laughing at the thing promised and never at the wait.
+- **No two trips tell the same story.** The profile remembers the promise a run opens on, the libreta's lines, the jokes and the tips, and passes over what was read; each cay has lines of its own. With friends every screen says the same joke, one the host has not read.
+- **There is always more to see.** "Lo visto" in Recuerdos lists the cays and the ways off, the ones not seen as "¿?" with where to look for them and what to look for, counts the people met, and never names the secret cay. At a fork the player is told which cay still has another face. A second landing is told as a second one.
+- **Nobody loses an evening.** A guest whose host's game falls is paid for the run at once, a friend who comes back to a run gets back what they had learned in it, and the host's "Otra vez" closes nobody's summary.
+- **Points always buy something.** First what helps, the five boosts; and once those are bought, what is only for the fun of it: a name for the raft, which the whole party reads, and something to fly from its pole, which goes with each player. None of that changes a run.
+- **One name for each thing.** On screen the Experiencia level is "Ayuda del mar" ("The sea's help") and the points are "Puntos": "Experiencia" stood for both, and one goes up when the other goes down. This document keeps the old name.
+- **Never a count of deaths**, and never a table of scores.
 
 ### Difficulty and carry-over ("Experiencia")
 

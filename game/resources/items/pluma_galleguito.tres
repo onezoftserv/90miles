@@ -10,6 +10,7 @@ category = 7
 tags = Array[int]([7])
 unlock = 11
 unlock_count = 1
+comes_unasked = true
 unlock_hint_es = "Que te agarre el guardacostas."
 unlock_hint_en = "Get caught by the coast guard."
 effect_es = "Las gaviotas no te quitan na' de lo que llevas arriba."
