@@ -167,6 +167,7 @@ class Android(unittest.TestCase):
     def test_a_copys_name_says_what_it_is_and_the_workflow_finds_its_own(self):
         self.assertEqual(build.android_name("0.1.9", "android", False, False), "90-millas-0.1.9-android.apk")
         self.assertEqual(build.android_name("0.1.9", "android", True, True), "90-millas-0.1.9-android-trial-debug.apk")
+        self.assertEqual(build.android_name("0.1.9", "android-32", True, False), "90-millas-0.1.9-android-32-trial.apk")
         self.assertEqual(build.android_name("0.1.9", "android-emulator", True, True), "90-millas-0.1.9-android-emulator.apk")
         self.assertIn("build/*-android-emulator.apk", ANDROID.read_text(encoding="utf-8"))
 
