@@ -1,0 +1,4 @@
+- [x] 1.1 `NoticePages`, a child of the notice row: a queue, whose each page is, its time counted in the light.
+- [x] 1.2 `RouteWords` and `RumboWords` say their pages through it.
+- [x] 1.3 The lines of a party sent back leave an unread page to it.
+- [x] 1.4 Tests, 1 player offline: two that speak at once are both read whole; a danger goes first and the hint comes back once; a standing warning goes before the next page; landing with a way off and a fork ahead, turning the heading, and leaving.

@@ -106,6 +106,14 @@ func weather_tint() -> Color:
 	return colour
 
 
+## cada-cosa-con-su-tiempo: whether what flies can go up and see the island from there: not in what keeps the
+## patrol boats in port (a squall, the hurricane), nor in what blinds a lookout (fog).
+func clear_from_above() -> bool:
+	if weather == null or weather.current == null:
+		return true
+	return not weather.current.patrols_in_port and SightCone.sight_works(weather.current.disabled_senses)
+
+
 ## The dark horizon line shows while a weather with that tell is warned.
 func horizon_line_visible() -> bool:
 	return weather.pending != null and weather.pending.tell == WeatherData.Tell.HORIZON_LINE
@@ -126,12 +134,13 @@ func to_state() -> Dictionary:
 
 
 ## Takes a host state. Returns false and changes nothing if a value is missing or out of range.
+## no-ha-pasado: a phase or a weather that began here up to WeatherCycle.AHEAD_S before the host's stays.
 func apply_state(state: Dictionary) -> bool:
 	if not _state_is_valid(state):
 		return false
 	var before: DataEnums.DayPhase = clock.phase()
-	clock.set_time(float(state["time_of_day_s"]), int(state["day"]))
-	weather.apply(StringName(state["weather"]), float(state["weather_left_s"]), StringName(state["pending"]), float(state["pending_in_s"]))
+	_follow_clock(float(state["time_of_day_s"]), int(state["day"]))
+	weather.follow(StringName(state["weather"]), float(state["weather_left_s"]), StringName(state["pending"]), float(state["pending_in_s"]))
 	weather.apply_forecast(int(state.get(FORECAST_KEY, 0)) != 0)
 	norte = clampi(int(state.get(NORTE_KEY, 0)), 0, NORTE_MAX)
 	_write_climate()
@@ -139,6 +148,17 @@ func apply_state(state: Dictionary) -> bool:
 		clock.phase_changed.emit(clock.phase())
 	changed.emit()
 	return true
+
+
+# The host's time, but never back over the start of the phase this clock is in already, when it is only
+# moments behind it: no second dawn.
+func _follow_clock(time_s: float, day: int) -> void:
+	var began_s: float = DayClock.DAY_S * clock.day + clock.time_of_day_s - clock.phase_elapsed_s()
+	var short_s: float = began_s - (DayClock.DAY_S * day + time_s)
+	if short_s > 0.0 and short_s <= WeatherCycle.AHEAD_S:
+		clock.set_time(clock.time_of_day_s - clock.phase_elapsed_s(), clock.day)
+		return
+	clock.set_time(time_s, day)
 
 
 func _state_is_valid(state: Dictionary) -> bool:

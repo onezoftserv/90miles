@@ -33,6 +33,9 @@ extends Resource
 ## by index.
 @export var lines_es: PackedStringArray
 @export var lines_en: PackedStringArray
+## la-hija-del-diablo: what they say when the squall's first drops fall on them with the noon sun still out.
+@export var sunshower_es: PackedStringArray
+@export var sunshower_en: PackedStringArray
 
 
 ## The rise per second with `islands_reached` islands reached (1 on the first).
@@ -48,12 +51,21 @@ func line_count() -> int:
 
 ## Line `index` (wrapped) in `locale`; English falls back to Spanish.
 func line(index: int, locale: String = Habla.locale) -> String:
-	if lines_es.is_empty():
+	return _of(lines_es, lines_en, index, locale)
+
+
+## la-hija-del-diablo: the line `index` (wrapped) of rain with sun in `locale`.
+func sunshower(index: int, locale: String = Habla.locale) -> String:
+	return _of(sunshower_es, sunshower_en, index, locale)
+
+
+static func _of(es: PackedStringArray, en: PackedStringArray, index: int, locale: String) -> String:
+	if es.is_empty():
 		return ""
-	var at: int = posmod(index, lines_es.size())
-	if locale == "en" and at < lines_en.size() and not lines_en[at].is_empty():
-		return lines_en[at]
-	return lines_es[at]
+	var at: int = posmod(index, es.size())
+	if locale == "en" and at < en.size() and not en[at].is_empty():
+		return en[at]
+	return es[at]
 
 
 func hint(locale: String = Habla.locale) -> String:

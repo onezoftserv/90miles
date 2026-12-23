@@ -549,10 +549,18 @@ func _end() -> void:
 		point.enabled = false
 
 
+# cada-cosa-con-su-tiempo: whether a norte has closed the sky over, as the still and the drying rack ask it.
+func _clouded_over() -> bool:
+	return is_instance_valid(_session) and _session.sky != null and NorteTuning.standard().clouds(_session.sky.norte)
+
+
 # Host: the first boat of the island with a squad that is on its lap, its dinghy not stolen, while no squad
-# is ashore on the island, by day before the latest hour, with a player on the island.
+# is ashore on the island, by day before the latest hour, with a player on the island. The captain lies down
+# to sunbathe, so a sky the sun does not get through (fog, a squall, a norte that has closed it over) puts it off.
 func _watch_for_moment() -> void:
 	if climate == null or climate.phase != DataEnums.DayPhase.DAY or climate.time_of_day_s >= tuning.latest_anchor_s:
+		return
+	if not climate.direct_sun or _clouded_over():
 		return
 	if not _anyone_on_the_island():
 		return

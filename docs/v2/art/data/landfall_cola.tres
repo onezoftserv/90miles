@@ -1,0 +1,153 @@
+[gd_resource type="Resource" script_class="EndingArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/ending_art_data.gd" id="1_art"]
+[ext_resource type="Script" path="res://scripts/art/ending_prop_data.gd" id="2_prop"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/landfall_cola.png" id="3_landfall_cola"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/landfall_ventanita.png" id="4_landfall_ventanita"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_64x12.png" id="5_shadow_64x12"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_12x7.png" id="6_shadow_12x7"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_23x5.png" id="7_shadow_23x5"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_30x11.png" id="8_shadow_30x11"]
+
+[sub_resource type="Resource" id="Resource_store"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(0, 0, 320, 60)
+at = Vector2(160, 60)
+flat = true
+
+[sub_resource type="Resource" id="Resource_street"]
+script = ExtResource("2_prop")
+texture = ExtResource("4_landfall_ventanita")
+region = Rect2i(0, 60, 320, 106)
+at = Vector2(160, 166)
+flat = true
+
+[sub_resource type="Resource" id="Resource_light"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(0, 60, 242, 34)
+at = Vector2(199, 94)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_tent"]
+script = ExtResource("2_prop")
+texture = ExtResource("5_shadow_64x12")
+at = Vector2(56, 87)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_plant"]
+script = ExtResource("2_prop")
+texture = ExtResource("6_shadow_12x7")
+at = Vector2(89, 82)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_a"]
+script = ExtResource("2_prop")
+texture = ExtResource("7_shadow_23x5")
+at = Vector2(110, 101)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_table"]
+script = ExtResource("2_prop")
+texture = ExtResource("8_shadow_30x11")
+at = Vector2(134, 104)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_b"]
+script = ExtResource("2_prop")
+texture = ExtResource("7_shadow_23x5")
+at = Vector2(164, 102)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_bag"]
+script = ExtResource("2_prop")
+texture = ExtResource("7_shadow_23x5")
+at = Vector2(188, 104)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_hood"]
+script = ExtResource("2_prop")
+texture = ExtResource("7_shadow_23x5")
+at = Vector2(211, 104)
+flat = true
+
+[sub_resource type="Resource" id="Resource_mat"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(266, 94, 26, 13)
+at = Vector2(50, 96)
+flat = true
+
+[sub_resource type="Resource" id="Resource_tent_behind"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(64, 94, 64, 46)
+at = Vector2(3, 81)
+
+[sub_resource type="Resource" id="Resource_tent"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(0, 94, 64, 46)
+at = Vector2(52, 85)
+
+[sub_resource type="Resource" id="Resource_domino_a"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(128, 94, 32, 32)
+at = Vector2(106, 100)
+host = &"cola_gorro"
+
+[sub_resource type="Resource" id="Resource_table"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(192, 94, 28, 19)
+at = Vector2(132, 101)
+
+[sub_resource type="Resource" id="Resource_domino_b"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(160, 94, 32, 32)
+at = Vector2(162, 101)
+host = &"cola_manta"
+
+[sub_resource type="Resource" id="Resource_bag_man"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(220, 94, 46, 18)
+at = Vector2(199, 102)
+host = &"cola_saco"
+
+[sub_resource type="Resource" id="Resource_plant"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(292, 94, 20, 27)
+at = Vector2(87, 80)
+
+[sub_resource type="Resource" id="Resource_thermos"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(192, 115, 20, 16)
+at = Vector2(86, 104)
+
+[sub_resource type="Resource" id="Resource_telephone"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_cola")
+region = Rect2i(220, 115, 7, 11)
+at = Vector2(224, 105)
+
+[resource]
+script = ExtResource("1_art")
+rows = PackedStringArray("....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................")
+terrain_glyphs = Dictionary[String, int]({".": 3})
+tint = Color(0.86, 0.8, 0.92, 1)
+props = Array[ExtResource("2_prop")]([SubResource("Resource_store"), SubResource("Resource_street"), SubResource("Resource_light"), SubResource("Resource_shadow_tent"), SubResource("Resource_shadow_plant"), SubResource("Resource_shadow_a"), SubResource("Resource_shadow_table"), SubResource("Resource_shadow_b"), SubResource("Resource_shadow_bag"), SubResource("Resource_shadow_hood"), SubResource("Resource_mat"), SubResource("Resource_tent_behind"), SubResource("Resource_tent"), SubResource("Resource_domino_a"), SubResource("Resource_table"), SubResource("Resource_domino_b"), SubResource("Resource_bag_man"), SubResource("Resource_plant"), SubResource("Resource_thermos"), SubResource("Resource_telephone")])
+lights = PackedVector2Array(25, 74, 29, 62, 37, 53, 51, 47, 65, 53, 73, 62, 77, 74)
+party_at = Vector2(266, 80)
+party_step = Vector2(20, 0)
+party_per_row = 5
+party_row_step = Vector2(0, 16)
+pose = &"idle_down"
+hosts = Array[StringName]([&"la_de_la_lista"])
+hosts_at = PackedVector2Array(190, 74)
+host_pose = &"idle_down"

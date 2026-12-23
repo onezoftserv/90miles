@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_look_data.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/art/player_look_data.gd" id="2_player_look"]
+
+[sub_resource type="Resource" id="Look_pasajero_la_ex"]
+script = ExtResource("2_player_look")
+id = &"pasajero_la_ex"
+body_id = &"body_woman"
+skin_row = 0
+outfit_id = &"outfit_la_ex"
+hair_id = &"hair_la_ex"
+
+[resource]
+script = ExtResource("1_look")
+look = SubResource("Look_pasajero_la_ex")
+clothing = PackedColorArray(0.54509804, 0.90980392, 0.87843137, 1, 0.30980392, 0.78039216, 0.81960784, 1, 0.18431373, 0.6627451, 0.76862745, 1, 0.14901961, 0.43921569, 0.65882353, 1)
+gestures = Array[StringName]([&"espalda", &"brazos", &"aparte", &"oye", &"crouch"])

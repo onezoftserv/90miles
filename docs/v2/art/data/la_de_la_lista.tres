@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="NpcLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_look_data.gd" id="1_look"]
+[ext_resource type="Script" path="res://scripts/art/player_look_data.gd" id="2_player_look"]
+
+[sub_resource type="Resource" id="Look_la_de_la_lista"]
+script = ExtResource("2_player_look")
+id = &"la_de_la_lista"
+body_id = &"body_woman"
+skin_row = 0
+outfit_id = &"outfit_pijama"
+hair_id = &"hair_lista"
+item_id = &"item_lista"
+
+[resource]
+script = ExtResource("1_look")
+look = SubResource("Look_la_de_la_lista")
+clothing = PackedColorArray(0.4627451, 0.25882353, 0.54117647, 1, 0.84313725, 0.48235294, 0.72941176, 1, 0.4627451, 0.25882353, 0.54117647, 1, 0.27058824, 0.15686275, 0.23529412, 1)

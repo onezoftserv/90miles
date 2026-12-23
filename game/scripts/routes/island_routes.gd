@@ -69,6 +69,9 @@ var discovered: Dictionary[StringName, bool] = {}
 ## Every peer (la-libreta-contesta): the routes found on this island, whose hints the HUD has shown, in
 ## the order they were found; the libreta keeps them.
 var told: Array[StringName] = []
+## Host (no-ha-pasado): the island is being taken down (IslandTravel): nothing more is found on it. A hurricane
+## that goes with it clears the sky for a moment, and everybody was told of a way out of the island left.
+var closing: bool = false
 ## rutas-claras: the chain the island was generated from (its route rows carry the hints), or empty
 ## for a handmade island.
 var chain_id: StringName = &""
@@ -901,6 +904,14 @@ static func loose(integrity: float) -> bool:
 	return integrity < CrossingTuning.standard().launch_warn_below
 
 
+## lo-que-ya-se-fue: whether `route_id` starts from a carrier that has left the island for good (the boat
+## the hurricane took, the skipper who sailed, the turtle who swam off): nobody finds it any more, nobody
+## who knows the ways off names it, and the libreta strikes it off. Every peer reads the same.
+func has_gone(route_id: StringName) -> bool:
+	var sighting := sightings.get(route_id) as RouteSighting
+	return is_instance_valid(sighting) and sighting.gone
+
+
 ## Host, tomas: marks every offered route not yet discovered as discovered (an old balsero who knows
 ## each way off), each with `route_discovered`; the ids marked, in offer order. Whoever asks shows them in
 ## words of its own (his call, the lookout's pages), so no hint shows here; se-queda-escrito: every peer's
@@ -908,7 +919,7 @@ static func loose(integrity: float) -> bool:
 func reveal_all() -> Array[StringName]:
 	var found: Array[StringName] = []
 	for route: RouteData in offered:
-		if is_discovered(route.id):
+		if is_discovered(route.id) or has_gone(route.id):
 			continue
 		discovered[route.id] = true
 		found.append(route.id)
@@ -928,7 +939,7 @@ func reveal_all() -> Array[StringName]:
 func reveal_from_keepsakes() -> void:
 	var hidden: Array[StringName] = []
 	for route: RouteData in offered:
-		if not is_discovered(route.id):
+		if not is_discovered(route.id) and not has_gone(route.id):
 			hidden.append(route.id)
 	if hidden.is_empty():
 		return
@@ -959,7 +970,7 @@ func reveal_hidden(count: int) -> Array[StringName]:
 		if shown.size() >= maxi(count, 1):
 			break
 		var route_id: StringName = offered[at].id
-		if is_discovered(route_id):
+		if is_discovered(route_id) or has_gone(route_id):
 			continue
 		discovered[route_id] = true
 		shown.append(route_id)
@@ -970,6 +981,8 @@ func reveal_hidden(count: int) -> Array[StringName]:
 
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.
 func discover_check() -> void:
+	if closing:
+		return
 	for route: RouteData in offered:
 		# turtle-route: a SIGHTING route with no conditions of its own is found by seeing its carrier.
 		var by_sight: bool = route.starter_kind == RouteData.StarterKind.SIGHTING
@@ -1079,7 +1092,7 @@ func _keep_told(route_id: StringName) -> void:
 ## not been told of (the raft, known from the start, has its own line).
 func has_untold() -> bool:
 	return offered.any(func(route: RouteData) -> bool:
-		return not route.starts_discovered and not told.has(route.id) and not hint_of(route.id).is_empty())
+		return not route.starts_discovered and not told.has(route.id) and not has_gone(route.id) and not hint_of(route.id).is_empty())
 
 
 ## Clients: the host started a route; its riders leave here too.
@@ -1201,7 +1214,7 @@ func _sees_starter(route: RouteData, player: PlayerBody) -> bool:
 	if route.starter_kind != RouteData.StarterKind.SIGHTING:
 		return true
 	var sighting := sightings.get(route.id) as RouteSighting
-	if not is_instance_valid(sighting) or not RouteSighting.showing(route, _session.climate):
+	if not is_instance_valid(sighting) or sighting.gone or not RouteSighting.showing(route, _session.climate):
 		return false
 	return player.global_position.distance_to(sighting.global_position) <= route.reveal_radius_tiles * PlayerBody.TILE_SIZE
 

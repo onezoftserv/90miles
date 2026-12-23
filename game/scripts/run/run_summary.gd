@@ -11,6 +11,10 @@ extends RefCounted
 ## Living players come first in peer order, then the removed in removal order.
 ## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
+## aunque-se-caiga: why a run was counted before its end: the line to its host fell, this peer's player left it, the host
+## left it for later, or whoever it belonged to gave it up.
+enum CutBy { LINE, LEAVING, SAVED, GIVING_UP }
+
 ## The endings that are no landing and still play their scene on the card.
 const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
 ## con-los-brazos: the arrival lines of whoever swam in from what broke under them, whatever it was.
@@ -90,12 +94,15 @@ var entries: Array[Dictionary] = []
 var landed: bool = false
 ## los-que-se-quedan: the party chose to stay with the family on the storm key: no landing and no loss.
 var stayed: bool = false
-## aunque-se-caiga: the run may go on without this peer's player, who lost its host or left it dead: it is
-## counted as it stood, and nothing of it is an ending.
+## aunque-se-caiga: the run may go on without this peer's player, who lost its host or left it: it is counted as it
+## stood, and nothing of it is an ending. irse-tambien-cuenta: `cut_by` says why, and a run given up does not go on.
 var cut: bool = false
-## aunque-se-caiga: the islands of this run paid when it was counted so before, and the rest that count paid
+var cut_by: CutBy = CutBy.LINE
+## irse-tambien-cuenta: whoever left it was the last one playing, so there is no run without them.
+var last_one: bool = false
+## aunque-se-caiga: the points this run banked when it was counted so before, and the rest that count paid
 ## (Perfil.LOG_PAID); on a run cut short, once it is closed, what the two have paid.
-var islands_paid: int = 0
+var points_paid: int = 0
 var paid: Dictionary = {}
 ## la-misma-piedra: what this player's row says, on a run cut short: read once this summary shows.
 var unread_lines: PackedStringArray = []
@@ -160,17 +167,24 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	return made
 
 
-## aunque-se-caiga: the run is counted as it stands: whoever is alive is still in it.
-func cut_short() -> void:
+## aunque-se-caiga: the run is counted as it stands: whoever is alive is still in it. irse-tambien-cuenta: but for
+## player `own_peer`, who left it, and for everybody when it was given up.
+func cut_short(by: CutBy = CutBy.LINE, own_peer: int = 0) -> void:
 	cut = true
+	cut_by = by
 	for entry: Dictionary in entries:
 		if not entry["dead"]:
 			entry["cut"] = true
+			entry["left"] = by == CutBy.GIVING_UP or (by == CutBy.LEAVING and own_peer != 0 and entry["peer"] == own_peer)
 			# At sea when it was cut: the way off's line says they arrived.
 			entry["line"] = ""
 			entry["line_id"] = &""
 			entry.erase("route")
 			entry.erase("route_id")
+	# Whoever travels with them has not been lost.
+	for id: StringName in companion_fates:
+		if companion_fates[id] == EndingRoleData.NpcEndState.ANY:
+			companions_lost -= 1
 
 
 ## aunque-se-caiga: `unread` is this same run counted before as it stood, which nobody has read: what it won is

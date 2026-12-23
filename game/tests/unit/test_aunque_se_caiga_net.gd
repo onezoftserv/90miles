@@ -347,7 +347,7 @@ func test_a_dead_guest_who_closes_the_window_keeps_it_too() -> void:
 func test_a_living_guest_who_closes_the_window_may_come_back() -> void:
 	await _to_island(2)
 	papo.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
-	assert_eq(_perfil().runs, 0)
+	assert_eq(_perfil().runs, 1, "irse-tambien-cuenta: and they are paid by now")
 
 
 func test_a_dead_guest_leaves_with_what_they_won() -> void:

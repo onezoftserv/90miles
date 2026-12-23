@@ -1,0 +1,41 @@
+# What the two from the rowboat do ashore (vecinos-que-vuelven). Written like tools/art/gestures.txt; whoever builds
+# them pastes these two at its end and runs tools/art/gestures.py. Each looks away from the other, and once in six
+# seconds takes a look over the shoulder: she in the third second, he in the sixth, so they never catch each other.
+# Both go by one clock.
+# Hers: the arms folded.
+= cruza side 1
+-
+@ 11,18
+..######...
+.#12####...
+#122#WWX#..
+#13#WXXXY#.
+.##WXXYY##.
+..#XYY##Y#.
+...######..
+- like=cruza_side_0
+- like=cruza_side_0 headfrom=0,1,flip head=-1,0
+@ 11,18
+##
+- like=cruza_side_0
+- like=cruza_side_0
+- like=cruza_side_0
+# His: he points at his north, as in the boat, but only behind her back: the arm is down while she looks, and the last
+# second is his own look at her.
+= norte side 1
+-
+@ 12,18
+........####...
+....####WWX###.
+...3WXXXXXWWWX#
+#223XXXYYYY###.
+#223333#####...
+#22221#........
+#22221#........
+- like=norte_side_0
+-
+- like=norte_side_0
+- like=norte_side_0
+- headfrom=0,1,flip head=-1,0
+@ 11,18
+##......x

@@ -18,8 +18,16 @@ var dug: bool = false:
 		if value == dug:
 			return
 		dug = value
-		enabled = not dug
+		enabled = not dug and not covered
 		queue_redraw()
+## la-mar-se-lo-lleva: the sea stands over it now, on this peer: it is neither seen nor dug until the water leaves.
+var covered: bool = false:
+	set(value):
+		if value == covered:
+			return
+		covered = value
+		visible = not covered
+		enabled = not dug and not covered
 
 
 func _init() -> void:
