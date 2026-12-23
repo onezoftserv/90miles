@@ -165,7 +165,7 @@ func _row(body: PlayerBody) -> Dictionary:
 	var id: String = _id(body)
 	return {
 		"name": travel.session.player_name(travel.session.peer_of(body)), "hash": travel.session.player_hash_of(id),
-		"key": PartySave.key_of(id), "pinta": body.pinta, "slot": body.look_slot, "dead": body.meters.dead, "cause": body.meters.death_cause,
+		"key": PartySave.key_of(id), "pinta": body.pinta, "look": body.look_slot, "dead": body.meters.dead, "cause": body.meters.death_cause,
 		"captive": false, "state": RunSnapshot.take_own(travel, body), "bag": RunSnapshot.stacks_out(body.inventory.slots),
 	}
 
@@ -268,6 +268,7 @@ func _on_player_leaving(peer_id: int, body: PlayerBody) -> void:
 	if id.is_empty() or _done or _arrival.is_empty():
 		return
 	_since.erase(id)
+	travel.session.looks_away[id] = body.look_slot
 	if body.meters.dead:
 		_arrival["players"][id] = _row(body)
 		# What they carried is laid down where they lay.

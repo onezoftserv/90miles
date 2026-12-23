@@ -36,12 +36,18 @@ const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
 
 
+## no-ha-pasado: the steps that are about getting under cover: the arrow to the raft waits meanwhile.
+const SHELTER_STEPS: Array[Step] = [Step.STORM_ROOF, Step.STORM_HOLD]
+
+
 ## A goal: its step and the line the row shows ("" for NONE).
 class Goal:
 	var step: Step = Step.NONE
 	var line: String = ""
 	## cada-cual-lo-suyo: GATHER's thing by its short name ("sogas"), else "".
 	var thing: String = ""
+	## no-ha-pasado: STORM_ROOF's nearest cell under cover, NO_CELL when there is none or no need of one.
+	var cell: Vector2i = TerrainQuery.NO_CELL
 
 	func _init(goal_step: Step = Step.NONE, goal_line: String = "") -> void:
 		step = goal_step
@@ -106,7 +112,9 @@ static func _in_storm(session: CoopSession, peer: int, hurricane: HurricaneKeepe
 		return Goal.new(Step.STORM_HOLD, text.objective_line(&"storm_hold", locale))
 	if roof == TerrainQuery.NO_CELL:
 		return Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_pit", locale))
-	return Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_roof", locale) % text.line(VariantWatch.heading_key(roof - here), locale))
+	var run := Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_roof", locale) % text.line(VariantWatch.heading_key(roof - here), locale))
+	run.cell = roof
+	return run
 
 
 ## entre-todos: what the teammates of `peer`'s player who could bring it carry: standing, connected and

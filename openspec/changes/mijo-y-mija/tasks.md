@@ -10,8 +10,7 @@
 
 - [x] 2.1 The family's bed with its sleepers' own heads, on the island and on the sleep screen; the painter's test and a one-player test.
 - [x] 2.2 The player's own seat where a trade is picked and in *Recuerdos*; one-player tests.
-- [x] 2.3 A kept crew's seats in the save; test with three shells.
-- [x] 2.4 A woman's voice; test.
+- [x] 2.3 A woman's voice; test.
 
 ## 3. Checks
 

@@ -299,8 +299,6 @@ var kept_run: Dictionary = {}
 var group: Vector3i = Vector3i.ZERO
 ## seguir-juntos, host: the ids of the players who were in it.
 var kept_ids: Dictionary[String, bool] = {}
-## mijo-y-mija, host: the look slot each player of the kept run had in it, by player id.
-var kept_slots: Dictionary[String, int] = {}
 ## seguir-juntos, client: the host left the run for later before it went away.
 var put_away: bool = false
 ## Where creature ids are read from (the game's content unless a test sets another).
@@ -324,6 +322,9 @@ var run_flags_sent: int = 0
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
 var carried_looks: Dictionary[int, int] = {}
+## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
+## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
+var looks_away: Dictionary[String, int] = {}
 ## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
 ## This peer's view only: never sent, never read by the simulation.
 var watched: PlayerBody = null
@@ -560,12 +561,13 @@ func _take_over(sender: int, player_name: String, outcome: IdentityRegistry.Outc
 # Host: the rest of a join request, once any takeover is done: the body back or a new player,
 # then the reply.
 func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Outcome) -> void:
+	if looks_away.has(player_id_of(sender)):
+		carried_looks[sender] = looks_away[player_id_of(sender)]
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	var came: bool = false
 	if not reclaimed:
 		roster[sender] = free_name(player_name, roster)
-		_seat_again(sender)
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
 			came = body(sender) != null
@@ -610,24 +612,10 @@ func _catch_up(peer_id: int) -> void:
 	join_state_sent.emit(peer_id)
 
 
-## seguir-juntos, host: a player of the run being gone on with who may come back, by their id. mijo-y-mija: in
-## look slot `slot` (below 0 when the run was kept before it was written down).
-func remember_player(id: String, secret_hash: PackedByteArray, slot: int = -1) -> void:
+## seguir-juntos, host: a player of the run being gone on with who may come back, by their id.
+func remember_player(id: String, secret_hash: PackedByteArray) -> void:
 	_identities.remember(id, secret_hash)
 	kept_ids[id] = true
-	if slot >= 0:
-		kept_slots[id] = slot
-
-
-# mijo-y-mija: who comes back to a kept run looks as they did in it, unless somebody aboard has that look.
-func _seat_again(peer_id: int) -> void:
-	var slot: int = kept_slots.get(player_id_of(peer_id), -1)
-	if slot < 0 or carried_looks.has(peer_id):
-		return
-	for other: int in carried_looks:
-		if carried_looks[other] == slot and _is_connected_peer(other):
-			return
-	carried_looks[peer_id] = slot
 
 
 ## Host: the player id `peer_id` plays under ("" for a guest), the hash of its secret, and the peer a

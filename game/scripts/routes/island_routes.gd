@@ -69,6 +69,9 @@ var discovered: Dictionary[StringName, bool] = {}
 ## Every peer (la-libreta-contesta): the routes found on this island, whose hints the HUD has shown, in
 ## the order they were found; the libreta keeps them.
 var told: Array[StringName] = []
+## Host (no-ha-pasado): the island is being taken down (IslandTravel): nothing more is found on it. A hurricane
+## that goes with it clears the sky for a moment, and everybody was told of a way out of the island left.
+var closing: bool = false
 ## rutas-claras: the chain the island was generated from (its route rows carry the hints), or empty
 ## for a handmade island.
 var chain_id: StringName = &""
@@ -970,6 +973,8 @@ func reveal_hidden(count: int) -> Array[StringName]:
 
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.
 func discover_check() -> void:
+	if closing:
+		return
 	for route: RouteData in offered:
 		# turtle-route: a SIGHTING route with no conditions of its own is found by seeing its carrier.
 		var by_sight: bool = route.starter_kind == RouteData.StarterKind.SIGHTING

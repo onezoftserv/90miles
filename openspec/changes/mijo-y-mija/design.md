@@ -17,7 +17,7 @@ No mechanic changes. How the four speak to a player was looked at before choosin
 - **"Balsero" is one name.** It is kept and sent as before and shown as "Balsera", so two copies agree on who has which number.
 - **The bed.** Its picture has a bare pillow, and the game lays the sleeper's own head on it, asleep, under a second picture with the blanket and the net. Heads turned to the side and lying across were drawn and compared; the face from the front, as everywhere, is the one that reads. The second, third and fourth show over the blanket. What would stick out of the net is cut.
 - **The voice.** The four instruments stay with their seats, because they tell the players apart; a woman in a man's seat plays it 1.26 times higher (four semitones), and a man in a woman's as much lower.
-- **The save** keeps the seat beside the look. A file without it deals the seats as before.
+- **The save** needs nothing of this change: `no-ha-pasado` already keeps each player's look slot in it, so a crew that goes on is who it was.
 
 ## Risks
 
