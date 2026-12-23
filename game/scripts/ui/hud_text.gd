@@ -18,7 +18,7 @@ const GO_PREFIX: String = "go_"
 ## name). One meter or one status has its own line (wasted_meters, wasted_statuses).
 ## el-canal-68 adds a use that works only so far out (the VHF) on an island nearer Cuba: no signal.
 ## primero-el-remiendo adds a press on a build with nothing it needs in the bag.
-const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"need_sun", &"no_signal", &"need_power", &"nothing_for_it"]
+const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"need_sun", &"no_signal", &"need_power", &"nothing_for_it", &"ground_tide", &"ground_wrong", &"ground_near"]
 ## The fixed lines: a required tool ("%s" is its phrase), the speed-up tool (the same), the
 ## head of a build site's missing inputs, the weight readout's label, a missing input with its
 ## count ("%s x%d"), a build's progress ("%d %%"), what the list says is carried of an input

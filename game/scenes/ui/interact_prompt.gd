@@ -47,6 +47,8 @@ signal sign_pressed(sign_node: IslandSign)
 signal set_piece_pressed(site: SetPieceSite)
 ## dicho-a-tiempo: the local player tapped a thing whose work asks for the button held: the HUD says so.
 signal tapped_a_hold
+## aqui-no: a press with nothing in reach to take it: the HUD says why the thing in hand is not set up here.
+signal pressed_on_nothing
 
 ## la-otra-salida: the raft's sail, the crossing it is for and the weather that one needs.
 const SAIL_FITTING: StringName = &"raft_vela"
@@ -646,7 +648,11 @@ func tick(delta: float) -> void:
 		_press.reset()
 		target = _pick()
 	elif fresh:
+		var offered: bool = visible
 		_lock_pressed()
+		# What showed and is gone was picked up by this same press.
+		if target == null and not offered:
+			pressed_on_nothing.emit()
 	elif not _press.keeps(body, LOCK_REACH_PX):
 		target = null
 	if target == null:

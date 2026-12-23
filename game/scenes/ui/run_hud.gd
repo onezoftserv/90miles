@@ -524,6 +524,7 @@ func _ready() -> void:
 	follow_list(craft_list)
 	prompt.bench_pressed.connect(craft_list.open)
 	prompt.tapped_a_hold.connect(_say_hold)
+	prompt.pressed_on_nothing.connect(_say_ground)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
 	follow_list(sign_note)
@@ -846,6 +847,21 @@ func shout_spare_rects() -> Array[Rect2]:
 func _say_hold() -> void:
 	var after: bool = not _put_in_said.is_empty() and notice.shown_text() == _put_in_said
 	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
+
+
+# aqui-no: what the player in front of the screen could set up from their hand, if the ground let them, and why
+# it does not. Nothing in hand to set up: nothing is said.
+func _say_ground() -> void:
+	var body: PlayerBody = prompt.body
+	if body == null or body.crafter == null:
+		return
+	var why: StringName = body.crafter.ground_refusal(body.position)
+	if why.is_empty():
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var line: String = prompt.text.refusal(why, locale)
+	var recipe: RecipeData = body.crafter.ground_wish()
+	notice.show_line(line % recipe.get_display_name(locale) if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
 
 
 func _hold_line() -> String:

@@ -431,6 +431,9 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here."),
 &"flare_lost": PackedStringArray("Pa' ese lao cae al agua y se apaga. Acércate a tierra.", "That way it drops in the water and dies. Get closer to land."),
 &"flares_enough": PackedStringArray("Ya hay bastantes bengalas ardiendo. Guárdala.", "There are enough flares burning. Save it."),
+&"ground_tide": PackedStringArray("%s: aquí no, que la mar sube hasta acá. Busca lo alto.", "%s: not here, the sea comes up this far. Find higher ground."),
+&"ground_wrong": PackedStringArray("%s: en este suelo no. Prueba en otro lao.", "%s: not on this ground. Try somewhere else."),
+&"ground_near": PackedStringArray("%s: aquí 'tá muy pegao a lo otro. Córrete un poco.", "%s: too close to what's already here. Move over a little."),
 &"light_water": PackedStringArray("Ahí hay agua: eso va en tierra.", "That's water: it goes on dry land."),
 &"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")
 })
@@ -812,7 +815,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"manual_look": PackedStringArray("Un manual de nudos hecho sopa. Le faltan %d hojas: el viento las regó por el cayo.", "A manual of knots, soaked to soup. It's missing %d pages: the wind scattered them around the cay."),
 &"manual_look_one": PackedStringArray("Un manual de nudos hecho sopa. Le falta una hoja na' más, regá por el cayo.", "A manual of knots, soaked to soup. Just one page is missing, somewhere on the cay."),
 &"manual_page_found": PackedStringArray("Una hoja de un manual de nudos, mojá pero se lee. Faltan %d.", "A page from a manual of knots, soaked but readable. %d more to go."),
-&"manual_page_one": PackedStringArray("Otra hoja del manual de nudos. Falta una na' más.", "Another page of the manual of knots. Just one more to go."),
+&"manual_page_one": PackedStringArray("Una hoja de un manual de nudos, mojá pero se lee. Falta una na' más.", "A page from a manual of knots, soaked but readable. Just one more to go."),
 &"manual_page_last": PackedStringArray("Era la última hoja. Las tapas 'tán debajo de una piedra, cerca de donde llegaste: ármalo ahí.", "That was the last page. The covers are under a stone near where you landed: put it together there."),
 &"onda_corta_viva": PackedStringArray("El Loco, desde la cueva: «¡Corriente! ¿Ves? Loco no: sin batería.»", "El Loco, from the cave: \"Power! See? Not crazy: out of battery.\""),
 &"humareda_lit_n": PackedStringArray("¡Humo pa'l norte! Alguien prendió una candela en la punta y eso trae a la guardia.", "Smoke to the north! Someone lit a fire out on the point, and that will bring the guard."),
