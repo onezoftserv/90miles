@@ -13,7 +13,7 @@ keeps_company = true
 [sub_resource type="Resource" id="Aura_fire"]
 script = ExtResource("2_aura")
 id = &"fire"
-morale_per_s = 0.0
+morale_per_s = 0.06666666666666667
 radius_tiles = 5.0
 keeps_company = true
 

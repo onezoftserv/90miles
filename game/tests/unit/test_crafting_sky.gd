@@ -63,7 +63,7 @@ func test_a_fire_is_company_at_night_only_as_the_sky_reports_it() -> void:
 	body.meters.morale = 50.0
 	for i: int in 240:
 		body._physics_process(STEP)
-	assert_almost_eq(body.meters.morale, 50.0, 0.001, "a lit fire within 5 tiles is company at night")
+	assert_almost_eq(body.meters.morale, 54.0, 0.001, "a lit fire within 5 tiles is company at night, and lifts: +4 in 60 s")
 	fire.put_out()
 	for i: int in 240:
 		body._physics_process(STEP)

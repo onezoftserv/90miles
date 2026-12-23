@@ -42,6 +42,10 @@ Nothing here was changed. Careful bot, alone, seeds 1 to 40, `--sea=1` unless it
 - **A dead end on the last bar.** A raft that landed there at 10 of 100 could not be launched (30 is the line) nor mended (a mend takes a rope, and the bar has none), while the goal row said to mend it. A raft worn to nothing was better off. `la-soga-que-quedaba` leaves one rope beside it.
 - Not changed, for whoever holds the difficulty: from a lost raft at mile 78 a rested swimmer with nothing in the bag dies at mile 88.
 
+## Ánimo (2026-12-23)
+
+Nobody had looked at it. Over 20 lone careful runs it mostly fell: some 25 a night, and the player spent a fifth of the readings under 20 (a grey world, visions, energy draining) and another fifth under 50. The screen tells it well. The advice was false: the player asks for a fire, and a fire gave 5 once. `al-lao-de-la-candela` makes sitting by one worth 4 a minute.
+
 ## A mild trick left in
 
 Being caught on purpose on the first cay costs the fire sources and sends the patrol to port for five minutes, so a player with the raft's materials in hand can build and leave by day. The second capture on one visit costs the same. It is slower than the decoy and takes the lighter, so it is no longer the best answer to anything.
