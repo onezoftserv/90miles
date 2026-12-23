@@ -44,4 +44,9 @@ Careful bot, alone, seeds 1 to 40, walking to it (`--inland=1`) against not look
 
 | Seas | Without | With | Island 3, median stay | Island 4 |
 | --- | --- | --- | --- | --- |
-| 1 | 29 of 40 | 29 of 40 | 195 s to 317 s | 111 s to 218 s |
+| 1 | 29 of 40 | 27 of 40 | 195 s to 303 s | 111 s to 139 s |
+| 2 | 30 of 40 | 30 of 40 | 381 s to 378 s | 110 s to 192 s |
+| 3 | 30 of 40 | 31 of 40 | 204 s to 249 s | 102 s to 130 s |
+| All | 89 of 120 | 88 of 120 | | |
+
+Before the coconuts and the shorter walk (D5b) the same three gave 78 of 120 with it. A player who looks round on the way stays longer than the bot, which goes straight there and back.
