@@ -11,6 +11,9 @@ extends Node
 ##   down <n>                     lays player n down, to be revived
 ##   die <n>                      player n dies at once
 ##   row <n>                      the coast guard catches player n and rows them away at once
+##   near <n> <creature> [px]    stands player n beside the first creature of that kind
+##   who                          prints the island and what lives on it
+##   bat <n>                      player n gets a stick five tiles from the host's player, who gets coconuts
 ##   live                         everybody is alive with full meters (ask both sides)
 ##   launch                       everybody leaves on a raft at once
 ##   ropes <a> <b> <c> <d>        at sea, how tight each rope is, 0 to 1
@@ -93,10 +96,28 @@ func _run(words: PackedStringArray) -> bool:
 			who.position = pitcher.position + Vector2(-80.0, 0.0)
 			who.inventory.add(&"driftwood", 1)
 			pitcher.inventory.add(&"coco", 3)
+		"near":
+			# The player goes to stand by the nearest creature of the kind named, or the first one laid.
+			for node: Node in session.entities.get_children():
+				var found := node as Creature
+				if found != null and found.data.id == StringName(words[2]):
+					who.global_position = found.global_position + Vector2(words[3].to_float() if words.size() > 3 else 48.0, 0.0)
+					print("NEAR %s at %s" % [words[2], CreatureNav.cell_of(found.global_position)])
+					return true
+			return false
+		"who":
+			var kinds: Dictionary[StringName, int] = {}
+			for node: Node in session.entities.get_children():
+				if node is Creature:
+					kinds[(node as Creature).data.id] = kinds.get((node as Creature).data.id, 0) + 1
+			print("WHO %s" % kinds)
+			return true
 		"live":
 			for peer: int in session.peer_ids():
 				var meters: SurvivalMeters = session.body(peer).meters
 				meters.dead = false
+				if meters.downed:
+					meters.revive()
 				for meter: StringName in [&"health", &"energy", &"hunger", &"thirst", &"morale"]:
 					meters.set(meter, 100.0)
 		"launch":
