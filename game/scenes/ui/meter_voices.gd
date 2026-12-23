@@ -64,6 +64,9 @@ const HEAT_KEYS: String = "heat_"
 ## for a lesson, and how long after any line of theirs one may come.
 const LESSON_LOOK_S: float = 0.5
 const LESSON_GAP_S: float = 8.0
+## el-resol (ui-shell "Heat under a grey sky"): the set said in place of a heat step's while the norte's clouds hide
+## the sun: they take it from the still, and it burns through them all the same.
+const GLARE_KEY: StringName = &"heat_by_glare"
 const RAIN_WEATHER_ID: StringName = &"squall"
 const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
@@ -196,10 +199,12 @@ func _slot_taken(slot: int) -> bool:
 		return player != null and player.look_slot == slot)
 
 
-# `key`, or the set `spoken` has in its place for where the player is: in the water, at sea, by a palm, or on an
-# island with no shade (never at sea, where the water is no place to cool). por-que-se-mueve: a swimmer's set may
-# have its own twin for a crossing, where nothing in the bag stops the blood.
+# `key`, or the set `spoken` has in its place for where the player is: under the norte's clouds (el-resol), in the
+# water, at sea, by a palm, or on an island with no shade (never at sea, where the water is no place to cool).
+# por-que-se-mueve: a swimmer's set may have its own twin for a crossing, where nothing in the bag stops the blood.
 func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
+	if key.begins_with(HEAT_KEYS) and spoken.count(GLARE_KEY) > 0 and NorteTuning.standard().clouds(session.sky.norte):
+		key = GLARE_KEY
 	var wet := StringName(key + IN_WATER_SUFFIX)
 	var swims: bool = spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM
 	if swims:
@@ -209,7 +214,7 @@ func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: Playe
 		return afloat
 	if swims:
 		return key
-	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
+	if key.begins_with(HEAT_KEYS) and key != GLARE_KEY and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
 		_palm_said[peer_id] = true
 		key = PALM_KEY
 	var bare := StringName(key + NO_SHADE_SUFFIX)
