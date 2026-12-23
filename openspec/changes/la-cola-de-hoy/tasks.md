@@ -6,9 +6,9 @@
 
 ## 2. The table
 
-- [ ] 2.1 `ScoreRow` and `ScoreTable` (design D1 to D3); `FakeScoreTable` in the tests' helpers: answers late, never, wrong, twice.
+- [ ] 2.1 `ScoreRow` and `ScoreTable` (design D1 to D3); `FakeScoreTable` in the tests' helpers: answers late, never, wrong, twice, that it could not say, and has two accounts.
 - [ ] 2.2 `GameShell.score_table`, picked by feature tag and polled; `DailyDate.now` from it.
-- [ ] 2.3 `sent` in the ledger, the 0 at the start, the result at the end, what waits (design D5; a party's result always), the try on another computer (design D6, the lone player's).
+- [ ] 2.3 `sent` and `who` in the ledger, the 0 at the start, the result at the end, what waits (design D5), the try on another computer (design D6, the lone player's).
 - [ ] 2.4 Import, smoke and GUT pass.
 
 ## 3. The line
@@ -20,7 +20,7 @@
 ## 4. Tests
 
 - [ ] 4.1 `test_la_cola_de_hoy_solo.gd` (exactly 1 player, offline, no table): the month of 28, 29, 30 and 31 days; a month with nothing; every stamp and its words, a guest's trip under way among them; back and forward; one's own line with none, three and a hundred trips; both lists.
-- [ ] 4.2 `test_score_table.gd` with the pretend one: 0 and then the result; offline at the end and sent the next day; my result already there; no answer at all; an `apart` trip; two answers; rows that do not add up, a name of 300 letters with markup in it; the names of the tables.
+- [ ] 4.2 `test_score_table.gd` with the pretend one: 0 and then the result; offline at the end and sent the next day; my result already there, and not asked about again; no answer at all; an answer that says it could not say; nothing there after our 0 went; twelve waiting, today's first and six of the rest in ten minutes; one that fails and those behind it; a trip begun with one account and another one in, and with none; the page opened and closed makes no table; an `apart` trip; two answers; rows that do not add up, a name of 300 letters with markup in it; the names of the tables.
 - [ ] 4.3 `test_lo_que_toca_al_grupo_net.gd`: each member sends their own and the one who came in halfway sends nothing; one whose table already holds a result from another computer sends nothing; the start waits for no table.
 - [ ] 4.4 `test_menu_windows.gd` (fits, contrast 4.5 at least, fonts), `test_el_mando_entero.gd`, `test_con_los_dedos.gd`.
 - [ ] 4.5 Import, smoke and GUT pass.
