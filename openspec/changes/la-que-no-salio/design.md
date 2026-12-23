@@ -35,3 +35,12 @@ Set pieces with choices exist (`la-balsa-en-la-sala`): the site, the panel, the 
 
 - [The same three every run] → two of three a run in shuffled order, nine choices, and one more is a `.tres`, a picture and an id. `docs/v2/new-content.md` has bigger things for these islands.
 - [The raft's picture is 120 px wide] → its ground is checked, 7 by 5 tiles, on every island a test reads.
+
+## Measured
+
+Careful bot, alone, seeds 1 to 40, walking to it (`--inland=1`) against not looking at it (`--inland=0`), one tree:
+
+| Seas | Without | With | Island 3, median stay | Island 4 |
+| --- | --- | --- | --- | --- |
+| 1 | 29 of 40 | 29 of 40 | 195 s to 317 s | 111 s to 218 s |
+| 2 | SEA2 |

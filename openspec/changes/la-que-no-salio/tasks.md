@@ -10,6 +10,6 @@
 
 ## 3. Checks
 
-- [ ] 3.1 Tests with one offline player, and with a host and a client
-- [ ] 3.2 The careful bot walks there; 80 runs with and without
-- [ ] 3.3 Played by hand, with pictures
+- [x] 3.1 Tests with one offline player, and with a host and a client
+- [x] 3.2 The careful bot walks there; 80 runs with and without
+- [x] 3.3 Played by hand, with pictures
