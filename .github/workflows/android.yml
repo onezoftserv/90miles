@@ -24,6 +24,7 @@ on:
       - "tools/build/build.py"
       - "tools/build/check_android.py"
       - "tools/build/log_pictures.py"
+      - "tools/build/opening.py"
       - "tools/build/pictures-requirements.txt"
 
 permissions:

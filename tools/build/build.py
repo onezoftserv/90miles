@@ -49,6 +49,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bundle  # noqa: E402
+import opening  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "90 Millas"
@@ -138,8 +139,9 @@ def presets_with_version(presets: str, version: str) -> str:
     return done
 
 
-def android_presets(presets: str, version: str, code: int, target: str, trial: bool) -> str:
-    """The presets with the Android one's version, the machines of `target` and whether it is a copy to try."""
+def android_presets(presets: str, version: str, code: int, target: str, trial: bool, template: Path | None = None) -> str:
+    """The presets with the Android one's version, the machines of `target`, whether it is a copy to try and the
+    `template` that Godot makes it from when it is not its own."""
     head, found, mine = presets.partition('name="Android"')
     if not found:
         raise BuildError("game/export_presets.cfg has no Android preset")
@@ -148,6 +150,8 @@ def android_presets(presets: str, version: str, code: int, target: str, trial: b
     # Godot makes a bundle only with Gradle; an APK does not need it.
     store = target == "android-store"
     changes |= {"gradle_build/use_gradle_build": str(store).lower(), "gradle_build/export_format": str(int(store))}
+    if template is not None:
+        changes |= {f"custom_template/{kind}": f'"{template.as_posix()}"' for kind in ("debug", "release")}
     if trial:
         changes["custom_features"] = f'"{TRIAL_FEATURE}"'
     for key, value in changes.items():
@@ -198,6 +202,16 @@ def export_mode(target: str, debug: bool) -> list[str]:
     if target == "android-store":
         return ["--install-android-build-template", "--export-release"]
     return ["--export-debug" if target == "android-emulator" or debug and target in ANDROID_MACHINES else "--export-release"]
+
+
+def own_template(godot: str, presets: str, folder: Path, target: str, debug: bool) -> Path:
+    """Godot's template of this version with the first ground a phone shows in the game's colour (opening.py)."""
+    version = subprocess.run([godot, "--version"], capture_output=True, check=True).stdout.decode().strip().splitlines()[-1]
+    name = f"android_{export_mode(target, debug)[-1].removeprefix('--export-')}.apk"
+    try:
+        return opening.template_with_ground(opening.templates(version) / name, folder / f"{target}-{name}", opening.colour_of(presets))
+    except opening.OpeningError as error:
+        raise BuildError(str(error)) from error
 
 
 def commit_version(ref: str, root: Path = ROOT) -> tuple[str, str]:
@@ -318,7 +332,9 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
             program = folder / target / file
             program.parent.mkdir()
             if target in phones:
-                presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, android_code(commit), target, trial), encoding="utf-8", newline="\n")
+                asked = presets.read_text(encoding="utf-8")
+                own = None if target == "android-store" else own_template(godot, asked, folder, target, debug)
+                presets.write_text(android_presets(asked, version, android_code(commit), target, trial, own), encoding="utf-8", newline="\n")
             run_godot(godot, ["--path", "game", *export_mode(target, debug), preset, str(program)], folder, f"the {preset} export", minutes=30, env=env)
             if not program.is_file():
                 raise BuildError(f"the {preset} export wrote no program")

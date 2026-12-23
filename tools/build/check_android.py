@@ -20,6 +20,7 @@ import argparse
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -57,6 +58,12 @@ ABOUT_THE_GAME = re.compile(rf"godot|{re.escape(PACKAGE)}|\bANR\b|lowmemorykille
 BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
 # Pictures of what a phone shows before the title, one after another.
 STARTING = 4
+# From the tap on the icon to the title nothing is lighter than this (0 to 255): the game opens on a dark ground.
+LIGHTEST = 90
+# The start on film, at the phone's own pace: how long, and in what square both ways of holding it fit.
+FILM = "/sdcard/90-millas-start.mp4"
+FILM_S = 20
+FILM_SIDE = 1200
 # The window the phone gives its keys to is the game's.
 IN_FRONT = re.compile(r"mCurrentFocus=.*" + re.escape(PACKAGE))
 # Seconds away from the game, one after another.
@@ -97,6 +104,16 @@ def on_glass(point: tuple[int, int], width: int, height: int) -> tuple[int, int]
     """Where a point of the picture is on a screen: the picture is in its middle."""
     scale = picture_scale(width, height)
     return (int((width - PICTURE[0] * scale) // 2 + point[0] * scale), int((height - PICTURE[1] * scale) // 2 + point[1] * scale))
+
+
+def ground_in(held: bytes) -> tuple[int, int, int] | None:
+    """The colour beside the icon in what `screencap` gives with no -p: the width, the height, two numbers more and
+    every point's four. Nothing while the phone still stands upright, which is not the game."""
+    width, height = struct.unpack_from("<II", held)
+    if width < height:
+        return None
+    at = len(held) - 4 * width * height + 4 * (height // 4 * width + width // 4)
+    return held[at], held[at + 1], held[at + 2]
 
 
 def last_screen(log: str) -> Screen | None:
@@ -166,6 +183,20 @@ class Phone:
     def shot(self, called: str) -> None:
         self.shots += 1
         (OUT / f"{self.shots:02d}_{called}.png").write_bytes(self.run("exec-out", "screencap", "-p", binary=True))
+
+    def film(self) -> subprocess.Popen:
+        """Starts filming the screen; the phone stops by itself."""
+        return subprocess.Popen([self.adb, "shell", "screenrecord", "--time-limit", str(FILM_S), "--bit-rate", "1500000",
+                                 "--size", f"{FILM_SIDE}x{FILM_SIDE}", FILM], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def keep_film(self, filming: subprocess.Popen) -> None:
+        """A film is to be looked at: a phone that cannot make one fails nothing."""
+        try:
+            filming.wait(timeout=FILM_S + 20)
+            self.run("pull", FILM, str(OUT / "start.mp4"))
+            self.shell("rm", FILM)
+        except (CheckError, subprocess.TimeoutExpired) as error:
+            print(f"PHONE CHECK no film of the start: {error}", flush=True)
 
     def tap(self, point: tuple[int, int]) -> None:
         x, y = on_glass(point, self.width, self.height)
@@ -327,15 +358,21 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     time.sleep(3.0)
     phone.run("logcat", "-c")
     phone.drawer()
+    filming = phone.film()
+    time.sleep(1.0)
     begun = time.monotonic()
     phone.start()
     for _picture in range(STARTING):
+        ground = ground_in(phone.run("exec-out", "screencap", binary=True))
         phone.shot("starting")
+        if ground is not None and max(ground) > LIGHTEST:
+            wrong.append(f"the start shows a light sheet {ground} before the night of the title")
     shown = phone.until("TITLE", "MENU", "the title shows", 120)
     print(f"PHONE CHECK the title took {time.monotonic() - begun:.0f} s", flush=True)
     phone.width, phone.height = shown.width, shown.height
     if phone.width < phone.height:
         raise CheckError(f"the game stands upright: {phone.width}x{phone.height}")
+    phone.keep_film(filming)
     time.sleep(3.0)
     phone.shot("title")
     phone.tap(NAME)

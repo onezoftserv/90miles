@@ -4,8 +4,8 @@
     gh api repos/<owner>/<repo>/actions/jobs/<id>/logs > job.log
     python3 -I tools/build/log_pictures.py read job.log pictures         (standard library only)
 
-The Android workflow keeps its pictures as an artifact, which a cloud session cannot fetch: the store they
-are downloaded from is closed to it. The log is not, so each picture also goes there, small, as text.
+The Android workflow keeps its pictures and its film as an artifact, which a cloud session cannot fetch: the store they
+are downloaded from is closed to it. The log is not, so each picture also goes there, small, as text, and a short film as it is.
 """
 import base64
 import io
@@ -16,6 +16,7 @@ from pathlib import Path
 MARK = "PICTURE"
 WIDTH = 1000
 LINE = 4000
+FILM_MOST = 4_000_000
 
 
 def lines_of(name: str, held: bytes) -> list[str]:
@@ -37,6 +38,9 @@ def write(folder: Path) -> None:
         held = io.BytesIO()
         image.resize((WIDTH, round(image.height * WIDTH / image.width))).save(held, "JPEG", quality=65)
         print("\n".join(lines_of(f"{path.stem}.jpg", held.getvalue())))
+    for path in sorted(folder.glob("*.mp4")):
+        if path.stat().st_size <= FILM_MOST:
+            print("\n".join(lines_of(path.name, path.read_bytes())))
 
 
 def main(argv: list[str]) -> int:

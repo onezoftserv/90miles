@@ -116,6 +116,7 @@ func _ready() -> void:
 	# un-fallo-en-el-telefono: the trail looks for the game at the program's root, and on a phone that is this frame.
 	if get_tree().current_scene == self:
 		RunTrail.enabled = true
+		open_softly()
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.framed = true
 	# As under a computer's root: a pause stops the run, and only this frame goes on.
@@ -146,6 +147,15 @@ func _first_choices() -> void:
 	settings.text_size = Letra.Size.LARGE
 	settings.one_press = true
 	settings.save()
+
+
+## sin-un-salto: the title comes up out of the ground that the phone has shown since the tap on the icon.
+func open_softly() -> PhoneOpening:
+	var opening := PhoneOpening.new(view)
+	if OS.has_feature(TRIAL_FEATURE):
+		opening.cleared.connect(func() -> void: print("PHONE OPENS after %d ms" % Time.get_ticks_msec()))
+	add_child(opening)
+	return opening
 
 
 ## Shows how fast it goes and what went wrong, as a copy made to be tried does.
