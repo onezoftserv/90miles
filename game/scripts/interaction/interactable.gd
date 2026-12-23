@@ -31,7 +31,7 @@ const DEFAULT_HOLD_TIME_S: float = 2.0
 ## drawn, in pixels, its point in the middle: whoever stands at its end stands at it. 0 for a thing on one spot.
 var half_width_px: float = 0.0
 ## a-la-primera (player-movement "Words give way to work"): how much farther than it is this thing counts
-## when what is nearer is told: words beside something one works at do not take the press of who stands at it.
+## with a wide thing in reach, when what is nearer is told: words beside something one works at do not take the press of who stands at it.
 var yields_px: float = 0.0
 ## Disabled interactables are skipped by the picker and cannot be used.
 var enabled: bool = true

@@ -10,7 +10,7 @@ extends RefCounted
 ## And a loose find on the very spot of something fixed (cigars at the generator, wood on a palm's foot)
 ## comes first, or nobody could ever take it: once it is in the bag the other answers.
 ## a-la-primera: a thing drawn wide (the bench) is as near as the nearest spot of its width, and words (a
-## sign, a page under a stone) count a little farther than they are, so a sign planted in front of the first
+## sign, a page under a stone) beside one count a little farther than they are, so a sign planted in front of the first
 ## bench no longer takes the press of whoever stands at the bench. The host and every client pick alike.
 
 const REACH_PX: float = 24.0
@@ -24,16 +24,15 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 	var best: Interactable = null
 	var best_distance: float = INF
 	var best_fits: bool = false
+	var answering: Array[Interactable] = []
+	# Words give way at a place of work and nowhere else: a find beside a sign does not take its reader's press.
+	var at_work: bool = false
 	for candidate: Interactable in candidates:
-		if not is_instance_valid(candidate) or not candidate.enabled:
-			continue
-		if exclude_parent != null and candidate.get_parent() == exclude_parent:
-			continue
-		if exclude_parent != null and not candidate.usable_by(exclude_parent):
-			continue
-		if candidate.distance_from(origin) > REACH_PX:
-			continue
-		var distance: float = candidate.width_distance(origin) + candidate.yields_px
+		if is_instance_valid(candidate) and _answers(candidate, origin, exclude_parent):
+			answering.append(candidate)
+			at_work = at_work or candidate.half_width_px > 0.0
+	for candidate: Interactable in answering:
+		var distance: float = candidate.width_distance(origin) + (candidate.yields_px if at_work else 0.0)
 		var fits: bool = _fits(candidate, exclude_parent)
 		var outranks: bool = best == null or (fits and not best_fits) or (fits == best_fits and candidate.priority > best.priority)
 		if outranks or (fits == best_fits and candidate.priority == best.priority and _nearer(candidate, distance, best, best_distance)):
@@ -41,6 +40,15 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 			best_fits = fits
 			best_distance = distance
 	return best
+
+
+# Whether `candidate` answers a press made at `origin` by `exclude_parent` at all.
+static func _answers(candidate: Interactable, origin: Vector2, exclude_parent: Node) -> bool:
+	if not candidate.enabled:
+		return false
+	if exclude_parent != null and (candidate.get_parent() == exclude_parent or not candidate.usable_by(exclude_parent)):
+		return false
+	return candidate.distance_from(origin) <= REACH_PX
 
 
 ## bota-algo: the thing within reach that would have the press before `picked` if the bag had room for it. Asked at

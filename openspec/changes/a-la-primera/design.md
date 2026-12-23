@@ -6,7 +6,7 @@ A small window at the player's feet with the recipe's name, a bar and its percen
 Rejected: keeping the half-done work for later (a rule change, and it would make leaving free).
 
 ## D2. The bench's width, and the sign beside it
-`Interactable.half_width_px` is how far to each side of its middle a thing still counts as itself; the bench has 16 px. A sign yields 12 px (`yields_px`): between a sign and a thing to use, the thing wins unless the player is plainly at the sign. The host picks for each player and the prompt picks on its own, so the rule reads only places, never what this player has read.
+`Interactable.half_width_px` is how far to each side of its middle a thing still counts as itself; the bench has 16 px. A sign within reach of a bench yields 12 px (`yields_px`): between the two, the bench wins unless the player is plainly at the sign. The host picks for each player and the prompt picks on its own, so the rule reads only places, never what this player has read.
 
 ## D3. Where a site goes
 The cells the bench's picture hides come last, after free cells a step farther (2 tiles). The player's own cell stays the first choice, so the next press goes into the new site. Tried and left out: also avoiding the cell behind a sign. It moved the site off the player's own cell, and the flames show above the board anyway.
