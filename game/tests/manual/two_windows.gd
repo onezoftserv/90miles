@@ -141,6 +141,22 @@ func _run(words: PackedStringArray) -> bool:
 			if route == null:
 				return false
 			routes._send_off(route, crew[0].global_position, crew)
+		"ashore":
+			# The crossing ends about a second from now.
+			var last := shell.crossings[0] as Crossing
+			last._fired_to_s = last.plan.length_s
+			last.elapsed_s = last.plan.length_s - 1.0
+			last.touch()
+		"fire":
+			session.spawn_structure(load("res://resources/recipes/small_fire.tres") as RecipeData, who.global_position + Vector2(24.0, 0.0))
+		"cost":
+			print("COST fps %.0f physics %.2f ms, steps a second %d, clock %.0f, now %d" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Engine.physics_ticks_per_second, WeatherManager.sky.clock.time_of_day_s, Time.get_ticks_msec()])
+		"press":
+			for down: bool in [true, false]:
+				var press := InputEventAction.new()
+				press.action = StringName(words[1])
+				press.pressed = down
+				Input.parse_input_event(press)
 		"sea":
 			var sailing := shell.crossings[0] as Crossing
 			var kept: Array[RefCounted] = []
@@ -167,6 +183,10 @@ func _run(words: PackedStringArray) -> bool:
 			WeatherManager.running = true
 		"warn":
 			WeatherManager.sky.weather.warn_weather(StringName(words[1]))
+		"soon":
+			# soon <s>: the warned weather comes in that many seconds from now.
+			WeatherManager.sky.weather.pending_in_s = words[1].to_float()
+			session.send_sky()
 		"weather":
 			WeatherManager.sky.weather.start_weather(StringName(words[1]))
 		"creatures":

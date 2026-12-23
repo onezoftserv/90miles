@@ -41,7 +41,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 
 1. That the addresses are today's, because they change: your home's (the window keeps the last one you typed) and your computer's in the router's rule.
 2. That everybody has the same version: the number is in the corner of the first screen. If somebody knocks with another one, the host reads it on theirs. And four is the most that fit.
-3. That the host's Windows, and their antivirus, let the game through. Windows asks only once. If you pressed "Cancel," look in it for "Allow an app through Windows Firewall," press "Change settings" and tick 90 Millas.
+3. That the host's Windows, and their antivirus, let the game through. Windows asks only once. If you pressed "Cancel," open the Start menu, type "firewall," open "Allow an app through Windows Firewall," press "Change settings" and check 90 Millas.
 4. That the host doesn't have a VPN on, like the one from work.
 5. That anybody in the host's house uses the first invitation, the one under "Host a game," and not the one from "From another house."
 6. That there aren't two routers, the company's and one of your own. Connect to the company's and host again, even if the game said it can't be done.
@@ -52,13 +52,13 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 - The raft takes whoever is on their feet right beside it when somebody sets off. If somebody is on the ground, get them up first. Anyone farther away stays, and has to find their own way off.
 - Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife. That's on land. At sea nobody can give water: whoever goes down has to hold on until you land. On their own, they hold on for the seconds the sea's help and Grit give them (both under "Recuerdos"), and on a first run that's zero: the run ends right there.
 - Friends can come in halfway through a run: the host opens the menu with Esc and presses "Invite." Anybody in the host's house uses the first invitation, so keep it.
-- If somebody's connection drops, their balsero waits 90 seconds, or 30 if the others have already crossed: they should press "Rejoin" fast. After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: rejoin as soon as you can, and what is yours is kept the same way. Let the one with the best connection host.
+- If somebody's connection drops, their balsero waits 90 seconds, or 30 if the others have already crossed: they should press "Rejoin" fast. After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: rejoin as soon as you can, and what is yours is kept the same way. If it keeps happening, let somebody with a steadier connection host.
 
 ## What is saved
 
 - **The run saves itself.** To leave it for another day: Esc and "Save and quit," always on land. With friends, only the host has that button, and it saves for everybody.
 - **When you come back, that cay starts over:** you're on the shore, and what you did or picked up there is gone. What you lost doesn't come back. So the best time to quit is right after you land.
-- **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join, also whoever left before the others.
+- **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join from the same computer, also whoever left before the others.
 - **From one run to the next you keep** what you learned, your points, the keepsakes you have opened and the animals you have seen. A recipe from somebody else's trade is good for that run only. Before you start another, stop by "Recuerdos" (your keepsakes), on the first screen: that's where you spend your points and pick up to two keepsakes for the run.
 
 ## Settings that help

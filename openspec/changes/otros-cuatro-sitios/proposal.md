@@ -28,8 +28,8 @@ None.
 
 ## Impact
 
-- New: `resources/dialogue/landfall_{piscina,cola,pelicula,quince}.tres` (each with its `hint` and `short`), `assets/art/endings/landfall_{piscina,cola,pelicula,quince}.tres` with one sheet each, eight look files in `scenes/npc/looks/`.
-- Changed: `scripts/run/landfall.gd` (four names in a list), `scenes/shell/recuerdos_screen.gd` (the line may take four rows), `resources/dialogue/libreta_lines.tres` (one line), the places' own tests, `tools/art/structures.py` and `structure_sheets.json`.
+- New: `resources/dialogue/landfall_{piscina,cola,pelicula,quince}.tres` (each with its `hint` and `short`), `assets/art/endings/landfall_{piscina,cola,pelicula,quince}.tres` with one sheet each, two look files in `scenes/npc/looks/` (`el_de_las_toallas`, `la_de_la_lista`) with their six parts. All of it is drawn already: `docs/v2/art/donde-caimos-{piscina,cola,pelicula,quince}.md`.
+- Changed: `scripts/run/landfall.gd` (four names in a list), `scenes/shell/recuerdos_screen.gd` (the line may take four rows), `resources/dialogue/libreta_lines.tres` (one line), the places' own tests, the coast's sheet, `tools/art/structure_sheets.json`, `companions.json` and `mood_fx.json`.
 - About 1,250 lines with tests, texts, drawings and documents, in one pull request: nothing here is a new mechanism.
 - The same number deals other places than before, so this raises the seed's version ("the series", change `la-serie`). No difficulty moves.
 - No new autoload, no new resource folder, no new field in the profile, no new sound.

@@ -322,6 +322,9 @@ var run_flags_sent: int = 0
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
 var carried_looks: Dictionary[int, int] = {}
+## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
+## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
+var looks_away: Dictionary[String, int] = {}
 ## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
 ## This peer's view only: never sent, never read by the simulation.
 var watched: PlayerBody = null
@@ -558,6 +561,8 @@ func _take_over(sender: int, player_name: String, outcome: IdentityRegistry.Outc
 # Host: the rest of a join request, once any takeover is done: the body back or a new player,
 # then the reply.
 func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Outcome) -> void:
+	if looks_away.has(player_id_of(sender)):
+		carried_looks[sender] = looks_away[player_id_of(sender)]
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	var came: bool = false

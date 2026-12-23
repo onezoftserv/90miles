@@ -4,7 +4,7 @@ Everything about the game that still needs a person, in the order you would meet
 
 Each line is one question. "Yes" needs no note. For a "no", write the island and what you expected.
 
-**You need:** a friend in another house, and the same version of the game on both computers.
+**You need:** a friend in another house, and the same version of the game on both computers. How to get the zip is in [docs/release/README.md](release/README.md#making-a-zip): send your friend the same file, as a document by WhatsApp or by a Google Drive link.
 
 1. **Getting in.** The friend joins from their own house, over the internet, with what the lobby's "Desde otra casa" says. Press "Abrir por internet" there first, and write down what it answers. Did they get in without asking you anything else? *(Never tried between two real houses.)*
 2. **The first ten minutes.** Say nothing to each other about what to do. Did both of you know what to do next without opening the controls?

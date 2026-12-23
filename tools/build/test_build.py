@@ -2,11 +2,13 @@
 import contextlib
 import io
 import json
+import os
 import re
 import struct
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import unittest.mock
 import zipfile
@@ -60,21 +62,29 @@ class Versions(unittest.TestCase):
         # A copy run from the source is told by its two numbers (NetVersion.same_version).
         self.assertRegex(build.base_version((ROOT / "game/project.godot").read_text(encoding="utf-8")), r"^\d+\.\d+$")
 
-    def test_a_commit_counts_the_same_anywhere_and_half_a_history_is_refused(self):
+    @contextlib.contextmanager
+    def repository(self, base: str):
+        """A repository whose main has three commits that say `base`: its folder, git in it, and a way to commit another number."""
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as held:
             root = Path(held) / "one"
-            root.mkdir()
+            (root / "game").mkdir(parents=True)
 
             def git(*args, cwd=root):
                 subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@example.com", "-c", "commit.gpgsign=false", *args],
                                cwd=cwd, check=True, capture_output=True)
 
-            git("init", "-b", "main")
-            (root / "game").mkdir()
-            for count in range(3):
-                (root / "game/project.godot").write_text(f'config/version="0.1"\n; {count}\n', encoding="utf-8")
+            def commit(number, note):
+                (root / "game/project.godot").write_text(f'config/version="{number}"\n; {note}\n', encoding="utf-8")
                 git("add", ".")
-                git("commit", "-m", str(count))
+                git("commit", "-m", note)
+
+            git("init", "-b", "main")
+            for count in range(3):
+                commit(base, str(count))
+            yield root, git, commit
+
+    def test_a_commit_counts_the_same_anywhere_and_half_a_history_is_refused(self):
+        with self.repository("0.1") as (root, git, _commit):
             self.assertEqual(build.commit_version("HEAD", root)[0], "0.1.3")
             self.assertEqual(build.commit_version("HEAD~1", root)[0], "0.1.2")
             git("switch", "-c", "other")
@@ -82,9 +92,44 @@ class Versions(unittest.TestCase):
             self.assertRegex(build.commit_version("HEAD", root)[0], r"^0\.1\.4-[0-9a-f]{7}$")
             # A phone with a copy of the branch takes the first copy of main that has it.
             self.assertEqual([build.android_code("main~1", root), build.android_code("main", root), build.android_code("other", root)], [2, 3, 3])
-            git("clone", "--depth=1", root.as_uri(), "two", cwd=Path(held))
+            git("clone", "--depth=1", root.as_uri(), "two", cwd=root.parent)
             with self.assertRaisesRegex(build.BuildError, "unshallow"):
-                build.commit_version("HEAD", Path(held) / "two")
+                build.commit_version("HEAD", root.parent / "two")
+
+    def test_a_fix_to_v1_has_a_number_of_its_own_and_no_tail(self):
+        # el-remiendo: v1 is mended on a branch that leaves from what players have, while main goes on.
+        with self.repository("1.0") as (root, git, commit):
+            git("branch", "v1")
+            self.assertEqual(build.commit_version("main", root)[0], "1.0.3")
+            commit("1.0", "main goes on and still says 1.0")
+            with self.assertRaisesRegex(build.BuildError, "config/version"):
+                build.commit_version("main", root)
+            git("switch", "v1")
+            commit("1.0", "the fix")
+            with self.assertRaisesRegex(build.BuildError, "config/version"):
+                build.commit_version("v1", root)
+            git("switch", "main")
+            commit("1.5", "main says what comes next")
+            self.assertEqual([build.commit_version(name, root)[0] for name in ("v1~1", "v1", "main")], ["1.0.3", "1.0.4", "1.5.5"])
+            # main's fourth commit, from before its number went up, says 1.0 too: 1.0.4 is the fix.
+            self.assertEqual(build.commit_version("1.0.4", root), build.commit_version("v1", root))
+
+    def test_a_version_leads_back_to_its_commit(self):
+        with self.repository("1.0") as (root, git, commit):
+            git("branch", "v1")
+            git("switch", "-c", "feature")
+            commit("1.0", "a branch that came in with a merge")
+            git("switch", "main")
+            commit("1.5", "next")
+            git("merge", "-s", "ours", "feature")
+            git("switch", "v1")
+            commit("1.0", "the fix")
+            for name in ("v1", "v1~1", "main", "main~1"):
+                version, made = build.commit_version(name, root)
+                self.assertEqual(build.commit_version(version, root), (version, made), name)
+            for unknown in ("1.0.5", "1.5.3", "1.0.4-1a2b3c4", "0.1.3"):
+                with self.assertRaises(build.BuildError):
+                    build.commit_version(unknown, root)
 
 
 class Zips(unittest.TestCase):
@@ -141,15 +186,30 @@ class Zips(unittest.TestCase):
             self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
         outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
         self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía", "Zarpar",
-                                   "Permitir una aplicación a través del Firewall", "Cambiar la configuración"})
+                                   "firewall", "Permitir una aplicación", "Cambiar la configuración"})
         self.assertTrue(any(text.startswith("Abierto.") for text in menus))
         # palabra-de-balsero: what the raft's own prompt says, which is in the HUD's words and not in the menus'.
         self.assertIn('&"launch": PackedStringArray("Zarpar", "Set off")', (ROOT / "game/resources/hud_text.tres").read_text(encoding="utf-8"))
         self.assertIn('it says "Set off"', english)
 
+    def test_the_answers_name_what_the_menus_say(self):
+        menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))
+        spanish, english = ((ROOT / "docs/release" / name).read_text(encoding="utf-8") for name in ("faq.es.md", "faq.en.md"))
+        said = set(re.findall("«([^»]+)»", spanish))
+        named = {text for text in said if text in menus}
+        # American English writes the comma inside the quotes.
+        quoted = set(re.findall(r'"([^"]+?)[,.]?"', english))
+        for text in named:
+            self.assertIn(menus[text], quoted, text)
+        # Windows', the browser's and GitHub's words, and the button whose name goes on with the language.
+        self.assertEqual(said - named, {"-windows.zip", "Extraer todo", "90 Millas.exe", "Source code", "protegió su PC", "Más información", "Ejecutar de todas formas",
+                                        "Conservar", "Mostrar más", "Conservar de todos modos", "Control inteligente de aplicaciones", "Permitir", "Issues", "Idioma: Español"})
+        for text in (spanish, english):
+            self.assertEqual(re.findall(r"^## (\d+)", text, re.M), [str(number) for number in range(1, 11)])
+
     def test_the_guide_tells_a_stranger_what_windows_may_do_and_how_to_remove_the_game(self):
         spanish, english = (ROOT / "tools/build/LEAME.txt").read_text(encoding="utf-8").split("\nENGLISH\n")
-        for text, words in ((spanish, ("Ejecutar de todas formas", "Smart App", "F11", "PARA QUITARLO")), (english, ("Run anyway", "Smart App Control", "F11", "To remove the game"))):
+        for text, words in ((spanish, ("Ejecutar de todas formas", "Smart App", "F11", "PARA QUITARLO")), (english, ("Run anyway", "Smart App Control", "F11", "TO REMOVE THE GAME"))):
             for word in (*words, "%APPDATA%\\Godot\\app_userdata\\90 Millas"):
                 self.assertIn(word, text)
 
@@ -339,9 +399,17 @@ class Checks(unittest.TestCase):
         last = check.goes_on("cut1", "BUILD kept seed=7 health=90.00\nBUILD kept seed=7 health=80.50\n", None)
         self.assertEqual(last, ("7", 80.5))
         self.assertEqual(check.goes_on("cut2", "BUILD on seed=7 health=80.40\n", last), ("7", 80.4))
-        for said in ("BUILD on seed=7 health=90.00\n", "BUILD on seed=8 health=80.00\n", "BUILD kept seed=7 health=80.00\n", ""):
+        self.assertEqual(check.goes_on("cut2", "BUILD on seed=7 health=80.52\n", last), ("7", 80.52))
+        for said in ("BUILD on seed=7 health=80.70\n", "BUILD on seed=8 health=80.00\n", "BUILD kept seed=7 health=80.00\n", ""):
             with self.assertRaises(check.CheckError):
                 check.goes_on("cut2", said, last)
+
+    def test_what_the_new_copy_reads_otherwise_is_named(self):
+        old = "BUILD profile runs 2\nBUILD profile counts 0d6f092e01f5\n"
+        self.assertEqual(check.lost(old, old + "BUILD profile hats 3\n"), [])
+        self.assertEqual(check.lost(old, "BUILD profile runs 0\nBUILD PASS fine\n"), ["counts", "runs"])
+        with self.assertRaises(check.CheckError):
+            check.lost("BUILD PASS fine\n", old)
 
     def test_the_tests_find_their_classes_by_path(self):
         with tempfile.TemporaryDirectory() as held:
@@ -455,6 +523,40 @@ class Workflow(unittest.TestCase):
         triggers = self.build[self.build.index("\non:"):self.build.index("\npermissions:")]
         self.assertEqual(re.findall(r"^  (\w+):", triggers, re.M), ["workflow_dispatch"])
         self.assertIn("permissions:\n  contents: read\n", self.build)
+
+    def test_a_fix_is_tried_against_every_copy_it_names(self):
+        # el-remiendo: what is written in the box reaches the programs as text, never as part of a command.
+        self.assertEqual(self.build.count("inputs.meets }}"), 1)
+        self.assertIn("MEETS: ${{ inputs.meets }}\n", self.build)
+        for said in ('older+=(--with "$zip")', '--window "${older[@]}"'):
+            self.assertIn(said, self.build)
+        self.assertEqual(self.build.count("build.outputs.older != '0'"), 2)
+
+    def box(self, said: str) -> tuple[int, list[str], str]:
+        """What the Build's own step asks of build.py with `said` in the box: (exit, each call, what it hands on)."""
+        step = self.build[self.build.index("      - name: Build\n"):]
+        script = textwrap.dedent(step[step.index("run: |\n") + 7:step.index("\n\n")])
+        with tempfile.TemporaryDirectory() as held:
+            folder = Path(held)
+            (folder / "build").mkdir()
+            (folder / "build/90-millas-1.0.9-windows.zip").touch()
+            stub = folder / "python3"
+            stub.write_text('#!/bin/bash\necho "${*:3}" >> calls\n')
+            stub.chmod(0o755)
+            env = {"PATH": f"{folder}:{os.environ['PATH']}", "MEETS": said, "GITHUB_OUTPUT": str(folder / "output")}
+            done = subprocess.run(["bash", "-c", script], cwd=folder, env=env, capture_output=True, check=False)
+            calls = folder / "calls"
+            return done.returncode, calls.read_text().splitlines() if calls.exists() else [], (folder / "output").read_text()
+
+    def test_what_is_in_the_box(self):
+        for empty in ("", " "):
+            self.assertEqual(self.box(empty), (0, ["--for windows --for linux"], "older=0\nzip=90-millas-1.0.9-windows.zip\n"))
+        code, calls, output = self.box("1.0.7  1.0.8 ")
+        self.assertEqual((code, output.splitlines()[0]), (0, "older=2"))
+        self.assertEqual(calls, ["--which 1.0.7", "--which 1.0.8", "--for windows --for linux --meets 1.0.7 --meets 1.0.8",
+                                 "--ref 1.0.7 --out build/older", "--ref 1.0.8 --out build/older"])
+        # The Windows machine stops at five hours.
+        self.assertEqual(self.box("1.0.1 1.0.2 1.0.3 1.0.4 1.0.5 1.0.6 1.0.7")[:2], (1, []))
 
     def test_actions_are_pinned_by_commit(self):
         for action in re.findall(r"uses: (\S+)", self.build + self.android + self.store):
