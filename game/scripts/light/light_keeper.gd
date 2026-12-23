@@ -32,8 +32,8 @@ const CREATURES_NAME: StringName = &"Creatures"
 ## stands, else null) and `light_point()` (where it stands, global pixels). Read by method, never by
 ## class: their scripts load the session's, which loads this one.
 const FIXED_GROUP: StringName = &"fixed_lights"
-## la-candela-viva: a client's first marks, this soon after its keeper stands, tell what already burned there:
-## a flare among them is not seen thrown.
+## la-candela-viva: a client's first marks, this soon after its own body is in the run, tell what already burned
+## there: a flare among them is not seen thrown.
 const JOINED_S: float = 1.5
 
 ## What a mark is about (the first entry of a mark). Append-only: marks are sent.
@@ -133,9 +133,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_stood_s += delta
 	if session == null:
 		return
+	if _connected() and session.body(multiplayer.get_unique_id()) != null:
+		_stood_s += delta
 	if is_host():
 		step(delta)
 	else:
@@ -679,3 +680,7 @@ func _on_travel(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: 
 	_leaving = true
 	refresh()
 	_leaving = false
+	# Nor what was still dying down: a burnt flare, a puff, the smoke of a patch put out.
+	for child: Node in get_children():
+		if child != smoke and not _spots.values().has(child):
+			child.queue_free()

@@ -24,6 +24,8 @@ const WETS: int = 4
 const CELL: float = 16.0
 ## How far into the cells that stay the edge goes, in cells: the shore their tiles draw is inside them.
 const INTO: float = 0.25
+## A foreseen edge this far in has arrived when its turn does; short of it, it runs on.
+const NEARLY: float = 0.9
 ## The foam's own tiles are away while the edge is farther in than this.
 const FOAM_AWAY: float = 0.25
 const STEPS_8: Array[Vector2i] = [
@@ -63,15 +65,21 @@ func _init(land: Array[TileMapLayer] = [], late: Array[TileMapLayer] = [], brush
 	_material.shader = SHADER
 
 
-## Starts over `changed`, the cells of `ground` (as it is with them dry) the sea takes or gives back.
-func begin(next: Way, changed: Array[Vector2i], ground: GridTerrain, size: Vector2i) -> void:
+## Whether the edge under way is over just these cells.
+func is_over(those: Array[Vector2i]) -> bool:
+	return way != Way.NONE and those.size() == cells.size() and those.all(func(cell: Vector2i) -> bool: return _steps.has(cell))
+
+
+## Starts over `changed`, the cells of `ground` (as it is with them dry) the sea takes or gives back; a COVER from
+## the level `from`.
+func begin(next: Way, changed: Array[Vector2i], ground: GridTerrain, size: Vector2i, from: float = 0.0) -> void:
 	finish()
 	if changed.is_empty():
 		return
 	way = next
 	cells = changed
 	_clock_s = 0.0
-	level = 0.0 if next == Way.COVER else 1.0
+	level = from if next == Way.COVER else 1.0
 	_steps = from_the_sea(changed, ground)
 	_top = 1.0
 	for cell: Vector2i in _steps:
@@ -100,7 +108,7 @@ func advance(delta: float) -> bool:
 	_clock_s += delta
 	match way:
 		Way.COVER:
-			set_level(_clock_s / LATE_S)
+			set_level(level + delta / LATE_S)
 			return level >= 1.0
 		Way.UNCOVER:
 			set_level(1.0 - _clock_s / TURN_S)

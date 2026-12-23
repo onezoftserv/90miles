@@ -11,6 +11,9 @@ var spot: LightSpot = null
 var _flame: Node2D = Node2D.new()
 var _clock_s: float = 0.0
 var _shown: Vector2i = Vector2i(-1, -1)
+# The ground the raft it is on lies in, and where that puts its picture (StructureLook).
+var _bed: TerrainQuery = null
+var _bed_cell: Vector2i = Vector2i.ZERO
 
 
 func _init() -> void:
@@ -66,7 +69,11 @@ func _follow() -> void:
 		var session := CoopSession.of(on)
 		if session != null:
 			var cell := Vector2i((on.position / float(IslandLayout.TILE)).floor())
-			position = StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, StructureArt.land_side(session.terrain, cell))
+			if session.terrain != _bed or cell != _bed_cell:
+				_bed = session.terrain
+				_bed_cell = cell
+				var side: int = StructureArt.land_side(_bed, cell)
+				position = StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, side) + Vector2(0.0, StructureArt.land_drop(_bed, cell, side))
 
 
 func _draw() -> void:

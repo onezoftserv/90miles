@@ -13,3 +13,4 @@
 - [x] 11. `test_la_candela_viva_solo.gd`, `test_la_candela_viva_net.gd`, and the tests that said the old look
 - [x] 12. A second reading: twenty faults fixed, each with a test that failed before (`test_candela_segunda_mirada_solo.gd`, D13)
 - [x] 13. Watched in the running game: the camp by night and day, wind, rain, torch and lamp four ways, a flare, scrub, the plant, houses at dusk, the pot, the roast, the still, the stove, a struck mast
+- [x] 14. A third reading, by somebody who had not written it: the raft's lamp lies as low as the ground it is on, the first second starts when there is a body to look with, and nothing that is dying down travels to the next island; two tests in `test_candela_segunda_mirada_solo.gd`

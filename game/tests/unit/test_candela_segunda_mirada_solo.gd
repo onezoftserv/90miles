@@ -360,6 +360,7 @@ func test_solo_what_burns_on_a_thing_goes_with_it() -> void:
 	assert_eq(flame.position, Vector2.ZERO, "and down with it")
 	item.free()
 	# A raft's planks reach from its place towards the land: 64 px of them.
+	var beside: float = 0.0
 	spot.source = LightSpot.Source.RAFT
 	for shore: Array in [[Vector2i(0, 20), 1.0], [Vector2i(39, 20), -1.0]]:
 		var raft := Node2D.new()
@@ -370,7 +371,17 @@ func test_solo_what_burns_on_a_thing_goes_with_it() -> void:
 		var at: float = lamp.position.x + keeper.tuning.raft_kind.flame_at.x
 		var middle: float = 24.0 * float(shore[1])
 		assert_between(at, middle - 26.0, middle + 26.0, "the lamp stands on the planks of a raft on either shore")
+		beside = lamp.position.y
 		raft.free()
+	# On a shore that looks north the raft lies two rows south of its place (la-balsa-de-verdad), and its lamp too.
+	(session.terrain as GridTerrain).fill_rect(Rect2i(10, 10, 21, 10), T.SHALLOWS)
+	var north := Node2D.new()
+	north.position = Vector2(20.5, 20.5) * TILE
+	session.add_child(north)
+	var lit := LaidLight.of(spot)
+	north.add_child(lit)
+	assert_eq(lit.position.y, beside + 32.0, "where its deck is drawn")
+	north.free()
 	spot.free()
 
 
@@ -411,3 +422,18 @@ func test_solo_somebody_passes_behind_the_panes_in_whole_steps() -> void:
 		most = maxi(most, changes)
 	assert_between(most, 1, 13, "twelve pictures a second")
 	assert_eq(multiplayer.get_peers(), PackedInt32Array(), "no second peer")
+
+
+func test_solo_nothing_that_dies_down_comes_along_to_the_next_island() -> void:
+	keeper.set_facing(me, Vector2.RIGHT)
+	keeper.throw_flare(me, 6.0, 4.0)
+	keeper.step(0.1)
+	var flare: LightSpot = _spot(LightSpot.Source.FLARE)
+	assert_not_null(flare)
+	keeper.step(5.0)
+	assert_true(flare.dying, "burnt out, its stick still smokes")
+	assert_false(flare.is_queued_for_deletion())
+	keeper._on_travel(&"", {}, 1.0, 1, "")
+	assert_true(flare.is_queued_for_deletion())
+	for child: Node in keeper.get_children():
+		assert_true(child.is_queued_for_deletion(), "%s stays behind" % child.name)

@@ -525,6 +525,7 @@ func test_the_smugglers_step_off_their_boat_and_leave_in_it() -> void:
 		seen.append(trip._boat.position.x)
 		trip.step(STEP_S)
 	assert_true(trip.is_queued_for_deletion(), "and is over in a moment")
+	assert_lte(get_signal_emit_count(trip, "child_order_changed"), 2, "the near side is before them or behind them, not both by turns")
 	assert_signal_emit_count(trip, "beached", 1)
 	assert_gt(seen[0], 40.0, "from the sea")
 	assert_eq(seen[seen.size() - 1], 0.0, "up on the sand")
@@ -542,4 +543,58 @@ func test_the_smugglers_step_off_their_boat_and_leave_in_it() -> void:
 		away.step(STEP_S)
 	assert_true(away.is_queued_for_deletion(), "gone with the crew's own body gone")
 	assert_signal_emit_count(away, "shoved_off", 1)
+	NetManager.leave()
+
+
+# --- throws and what the session tells --------------------------------------------------------------
+
+func _beast(at: Vector2, parent: Node) -> Creature:
+	var creature := Creature.make(GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData)
+	parent.add_child(creature)
+	creature.set_physics_process(false)
+	creature.global_position = at
+	return creature
+
+
+func test_a_stone_goes_where_it_hit_and_is_put_right_on_its_way() -> void:
+	var session := _session()
+	var thrower := (load(CompanionBody.SCENE_PATH) as PackedScene).instantiate() as CompanionBody
+	thrower.npc_id = &"yusnavy"
+	thrower.data = GameState.content.get_entry(&"npcs", &"yusnavy") as NpcData
+	session.add_child(thrower)
+	var from := Vector2(400.0, 400.0)
+	thrower.global_position = from
+	assert_almost_eq(absf(ThrowLook.struck_at(thrower, from).x - from.x), ThrowLook.LOST_PX, 0.01, "nobody there: to the side")
+	var calm := _beast(from + Vector2(20.0, 0.0), session)
+	var angry := _beast(from + Vector2(0.0, 50.0), session)
+	angry.windup = 1.0
+	assert_eq(ThrowLook.struck_at(thrower, from).y, angry.global_position.y - 4.0, "the one on to somebody, not the nearest")
+	var stone := ThrowLook.make(thrower, CompanionLook.STONE, from)
+	stone.set_process(false)
+	stone.step(STEP_S)
+	# What a joined copy sees: the hit comes after the call, and on another one.
+	calm.hit_serial += 1
+	stone.step(STEP_S)
+	assert_eq(stone._to, calm.global_position + Vector2(0.0, -4.0), "to the one that was hit")
+	calm.free()
+	stone.step(STEP_S)
+	assert_true(is_instance_valid(stone), "one that is gone keeps the stone's way")
+	NetManager.leave()
+
+
+func test_solo_a_look_that_is_gone_is_called_no_more() -> void:
+	var session := _session()
+	var body := session.body(1)
+	var look := body.get_node(^"Look") as PlayerLook
+	var told: Array[Signal] = [session.quick_chat_shown, session.item_tossed, SinGasolina.of(session).set_ashore, Suertes.of(session).told, Suertes.of(session).hands_shown, Suertes.of(session).ended]
+	var count := func() -> Array: return told.map(func(one: Signal) -> int: return one.get_connections().size())
+	look.step(STEP_S)
+	var heard: Array = count.call()
+	look.step(STEP_S)
+	assert_eq(count.call(), heard, "it listens once")
+	body.remove_child(look)
+	assert_eq(count.call(), heard.map(func(one: int) -> int: return one - 1), "and no more once it is gone")
+	body.add_child(look)
+	look.step(STEP_S)
+	assert_eq(count.call(), heard, "one that comes back listens again")
 	NetManager.leave()

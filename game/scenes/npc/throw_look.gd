@@ -12,7 +12,7 @@ const STONE_S: Vector2 = Vector2(0.09, 0.2)
 const STONE_ARC_PX: float = 8.0
 const STONE: Color = Color("9badb7")
 const STONE_DARK: Color = Color("222034")
-## An animal struck and gone already: the stone goes this far to the side it was thrown.
+## No animal in range: the stone goes this far to the side it was thrown.
 const LOST_PX: float = 56.0
 ## The rope: out, then in with the swimmer.
 const ROPE_OUT_S: float = 0.1
@@ -28,6 +28,8 @@ var _swimmer: PlayerBody = null
 var _thrower: CompanionBody = null
 var _age_s: float = 0.0
 var _lasts_s: float = 0.0
+# How many times each animal in range (its instance id) had been hit as the stone left.
+var _hits: Dictionary[int, int] = {}
 
 
 ## The throw of `body` for call `state`, drawn from `from` (its place as it is drawn), or null when there is
@@ -42,6 +44,8 @@ static func make(body: CompanionBody, state: StringName, from: Vector2) -> Throw
 	made._thrower = body
 	made._from = from + HAND
 	if state == CompanionLook.STONE:
+		for creature: Creature in in_range(body, from):
+			made._hits[creature.get_instance_id()] = creature.hit_serial
 		made._to = struck_at(body, from)
 		made._lasts_s = clampf(made._from.distance_to(made._to) / STONE_PX_S, STONE_S.x, STONE_S.y)
 	else:
@@ -58,19 +62,38 @@ static func make(body: CompanionBody, state: StringName, from: Vector2) -> Throw
 	return made
 
 
-## Where the stone goes: the nearest animal in its range that has been hit, else to the side it faces.
+## Where the stone goes: the nearest animal in range that is on to somebody (the host's own rule,
+## CompanionThrow.stone_target) or has just died of it, else one that has been hit, else to the side the companion
+## faces. A joined copy knows of few animals whom they are after, and the call comes before the hit does: there
+## the nearest one awake will do until `step` sees which one was hit.
 static func struck_at(body: CompanionBody, from: Vector2) -> Vector2:
-	var best_px: float = (body.data.companion.stone_range_tiles + 1.0) * IslandLayout.TILE
-	var best: Vector2 = from + Vector2(-LOST_PX if body.facing_left else LOST_PX, 0.0)
+	var near: Array[Creature] = in_range(body, from)
+	var joined: bool = not body.multiplayer.is_server()
+	for sure: Callable in [
+		func(one: Creature) -> bool: return (one.slain and one.hit_serial > 0) or (Pelea.can_strike(one) and not Pelea.is_unaware(one)),
+		func(one: Creature) -> bool: return one.hit_serial > 0,
+		func(one: Creature) -> bool: return joined and Pelea.can_strike(one) and not one.asleep and not one.tangled,
+	] as Array[Callable]:
+		for creature: Creature in near:
+			if sure.call(creature):
+				return _middle(creature)
+	return from + Vector2(-LOST_PX if body.facing_left else LOST_PX, 0.0)
+
+
+## The animals within the reach of the arm of `body`, the nearest to `from` first.
+static func in_range(body: CompanionBody, from: Vector2) -> Array[Creature]:
+	var reach: float = (body.data.companion.stone_range_tiles + 1.0) * IslandLayout.TILE
+	var found: Array[Creature] = []
 	for node: Node in body.get_tree().get_nodes_in_group(Creature.GROUP):
 		var creature := node as Creature
-		if creature == null or creature.multiplayer != body.multiplayer or creature.hit_serial <= 0:
-			continue
-		var gap: float = creature.global_position.distance_to(from)
-		if gap <= best_px:
-			best = creature.global_position + Vector2(0.0, -4.0)
-			best_px = gap
-	return best
+		if creature != null and creature.multiplayer == body.multiplayer and creature.global_position.distance_to(from) <= reach:
+			found.append(creature)
+	found.sort_custom(func(one: Creature, other: Creature) -> bool: return one.global_position.distance_squared_to(from) < other.global_position.distance_squared_to(from))
+	return found
+
+
+static func _middle(creature: Creature) -> Vector2:
+	return creature.global_position + Vector2(0.0, -4.0)
 
 
 ## The nearest player in its rope's range who is in the water, or was a moment ago.
@@ -101,6 +124,10 @@ func step(delta: float) -> void:
 			# Its end stays in the hands that hold it.
 			_from = (_thrower.global_position + _thrower.sprite.position + CaptiveLook.TIED_HANDS).round()
 		_to = (_swimmer.get_node(^"Look") as PlayerLook).acts.drawn_at(_swimmer)
+	for id: int in _hits:
+		var creature := instance_from_id(id) as Creature
+		if creature != null and creature.hit_serial > _hits[id]:
+			_to = _middle(creature)
 	if _age_s >= _lasts_s:
 		if call_id == CompanionLook.STONE and is_inside_tree():
 			BeastFx.stamp(self, (get_parent() as Node2D).to_local(_to) + Vector2(0.0, 4.0), BeastFx.Kind.PUFF)

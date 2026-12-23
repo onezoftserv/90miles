@@ -183,7 +183,9 @@ func _carry(boat_x: float, ashore: float, lands: bool) -> void:
 	# In the boat its side hides their legs.
 	_near.show_of(_boat.texture, _boat.position, _boat.offset, _boat.flip_h, _boat.material)
 	_near.modulate.a = _boat.modulate.a
-	move_child(_near, _crew.get_index() if ashore > 0.4 else -1)
+	var over: bool = ashore <= 0.4
+	if over != (_near.get_index() > _crew.get_index()):
+		move_child(_near, -1 if over else _crew.get_index())
 	var inland: bool = lands or ashore > 0.0
 	var pose: StringName = &"idle_side" if ashore >= 1.0 or ashore <= 0.0 else &"walk_side"
 	if _frames != null and _frames.has_animation(pose):

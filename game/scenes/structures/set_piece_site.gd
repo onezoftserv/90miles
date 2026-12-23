@@ -367,6 +367,8 @@ func receive_state(id: String, live: bool, reported: bool, vessel: int) -> void:
 # Every peer: the piece closed by `picked`, drawn so, and its line read when `live`.
 func _apply_state(picked: ChoiceData, live: bool, reported: bool, vessel: int) -> void:
 	_close(picked.id)
+	if not live and look != null and look.has_method(&"settle"):
+		look.call(&"settle")
 	if live:
 		var words: Array[String] = lines(picked, reported, vessel)
 		NoteLabel.show_in(CoopSession.of(self), words[0], words[1])

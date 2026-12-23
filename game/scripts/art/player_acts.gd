@@ -49,6 +49,8 @@ var _haul_s: float = 0.0
 var _haul_age_s: float = 0.0
 var _seen_at: Vector2 = Vector2.INF
 var _hears: bool = false
+# Each signal of the session it listens to, with what it does then.
+var _heard: Array[Array] = []
 ## Seconds until what was thrown at it comes down on it (INF: nothing).
 var _knock_in_s: float = INF
 
@@ -186,17 +188,33 @@ func _listen(look: PlayerLook, body: PlayerBody) -> void:
 	if session == null:
 		return
 	_hears = true
-	session.quick_chat_shown.connect(func(peer_id: int, slot: int) -> void:
+	_hear(session.quick_chat_shown, func(peer_id: int, slot: int) -> void:
 		if is_instance_valid(look) and is_instance_valid(body) and session.body(peer_id) == body:
 			chat.begin(phrase_id(session, slot), look))
-	session.item_tossed.connect(func(from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
+	_hear(session.item_tossed, func(from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
 		if not caught and is_instance_valid(look) and is_instance_valid(body) and session.body(to_peer) == body and session.body(from_peer) != null:
 			_knock_in_s = TossTuning.standard().fly_s(session.body(from_peer).global_position.distance_to(body.global_position)))
 	# sin-gasolina: the coast guard rows them back.
-	SinGasolina.of(session).set_ashore.connect(func(peer_id: int, _nth: int, _jabita: bool) -> void:
+	_hear(SinGasolina.of(session).set_ashore, func(peer_id: int, _nth: int, _jabita: bool) -> void:
 		if is_instance_valid(look) and is_instance_valid(body) and session.body(peer_id) == body:
 			DinghyDrop.bring(body, look))
 	_listen_to_duels(look, body, session, Suertes.of(session))
+
+
+func _hear(told: Signal, heard: Callable) -> void:
+	told.connect(heard)
+	_heard.append([told, heard])
+
+
+## The look leaves the tree: the session outlives it, and must not call on a body that is gone. One that comes
+## back listens again.
+func stop_listening() -> void:
+	for pair: Array in _heard:
+		var told: Signal = pair[0]
+		if is_instance_valid(told.get_object()) and told.is_connected(pair[1] as Callable):
+			told.disconnect(pair[1] as Callable)
+	_heard.clear()
+	_hears = false
 
 
 # a-quien-le-toca: both players' bodies play, on every screen.
@@ -208,18 +226,18 @@ func _listen_to_duels(look: PlayerLook, body: PlayerBody, session: CoopSession, 
 		if session.body(one) == body:
 			return session.body(other)
 		return session.body(one) if session.body(other) == body else null
-	game.told.connect(func(moment: Suertes.Moment, one: int, other: int) -> void:
+	_hear(game.told, func(moment: Suertes.Moment, one: int, other: int) -> void:
 		if moment == Suertes.Moment.LOST:
 			_end_duel(look, body, session, one)
 			return
 		var foe: PlayerBody = against.call(one, other) if moment == Suertes.Moment.ROUND else null
 		if foe != null:
 			duel.begin(foe))
-	game.hands_shown.connect(func(one: int, other: int, hand: int, other_hand: int) -> void:
+	_hear(game.hands_shown, func(one: int, other: int, hand: int, other_hand: int) -> void:
 		if against.call(one, other) != null:
 			var first: bool = session.body(one) == body
 			duel.show_hand(hand if first else other_hand, other_hand if first else hand, look))
-	game.ended.connect(func(one: int, other: int) -> void:
+	_hear(game.ended, func(one: int, other: int) -> void:
 		if against.call(one, other) != null:
 			duel.end())
 

@@ -132,6 +132,10 @@ func _ready() -> void:
 	step(0.0)
 
 
+func _exit_tree() -> void:
+	acts.stop_listening()
+
+
 func _process(delta: float) -> void:
 	step(delta)
 	acts.place(self)

@@ -95,7 +95,7 @@ func advance(delta: float, seen: LifeSeen) -> bool:
 		shown.append(flyer)
 		changed = _step(flyer, delta, seen) or changed
 		_busy = _busy or flyer.flying
-	changed = changed or shown.size() != _shown.size()
+	changed = changed or shown != _shown
 	_shown = shown
 	if changed:
 		_shadows.queue_redraw()

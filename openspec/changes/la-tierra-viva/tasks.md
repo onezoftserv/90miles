@@ -13,3 +13,4 @@
 - [x] 11. `test_la_tierra_viva_solo.gd`; the wildlife's and the sightings' tests to the new rules
 - [x] 12. Watched in the running game: a calm morning, a brisa, a night in the thicket, both turns of the tide, the final bar's three steps, the mangrove, the docks, dolphins at dawn, a boat's hour, a coconut
 - [x] 13. Cost measured with `perf_probe.tscn` before and after
+- [x] 14. A third reading: small life is drawn for as long as any of it is in view, and a tide that turns half way goes on from where the paint is; two tests in `test_la_tierra_viva_solo.gd`

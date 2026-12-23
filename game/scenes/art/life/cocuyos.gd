@@ -74,7 +74,7 @@ func advance(delta: float, seen: LifeSeen) -> bool:
 			continue
 		shown.append(one)
 		changed = _step(one, delta, seen) or changed
-	changed = changed or shown.size() != _shown.size()
+	changed = changed or shown != _shown
 	_shown = shown
 	return changed
 

@@ -239,6 +239,22 @@ func test_the_hands_of_a_wader_are_as_low_as_the_wader() -> void:
 	assert_eq(look.hands_drop(), look.sprite.offset.y - PlayerPose.OFFSET.y)
 
 
+func test_solo_the_tide_comes_up_round_one_who_stands_still() -> void:
+	var terrain := _ground({0: DataEnums.Terrain.BEACH, 4: DataEnums.Terrain.SHALLOWS})
+	var body := _ashore(terrain, Vector2(4.5 * TILE, 5.5 * TILE))
+	body.movement_state = MovementStep.Move.SWIM
+	var name_over := body.get_node(^"Look") as PlayerLook
+	name_over.step(STEP_S)
+	var looks := body.find_children("*", "BodyLook", true, false)
+	assert_eq(looks.size(), 1)
+	var before: float = (looks[0] as BodyLook).head_anchor_y()
+	for y: int in range(0, 12):
+		for x: int in range(0, 24):
+			terrain.set_cell(Vector2i(x, y), DataEnums.Terrain.DEEP)
+	terrain.revision += 1
+	assert_gt((looks[0] as BodyLook).head_anchor_y(), before + 1.0, "the name goes down with the head, without a step taken")
+
+
 func test_a_pull_shows_on_the_one_who_is_pulled() -> void:
 	var crossing := _crossing(&"raft", 3)
 	for peer: int in [2, 3]:

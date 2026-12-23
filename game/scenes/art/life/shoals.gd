@@ -79,11 +79,12 @@ func advance(delta: float, seen: LifeSeen) -> bool:
 	_quick = false
 	var shown: Array[Shoal] = []
 	for shoal: Shoal in shoals:
-		if not seen.near_view(shoal.at):
+		# Its place, or its fish: a scared shoal's place is where it is going.
+		if not seen.near_view(shoal.at) and not seen.near_view(shoal.fish[0]):
 			continue
 		shown.append(shoal)
 		changed = _step(shoal, delta, seen) or changed
-	changed = changed or shown.size() != _shown.size()
+	changed = changed or shown != _shown
 	_shown = shown
 	return changed
 

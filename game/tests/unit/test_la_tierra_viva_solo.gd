@@ -272,6 +272,35 @@ func test_solo_fish_scatter_from_a_wading_player_and_never_from_a_creature() -> 
 		assert_false(String(field["name"]).contains("creature") or String(field["name"]).contains("threat"), "what they answer to holds no creature")
 
 
+## A friend can scare them at the very edge of the picture, and the picture can jump to somebody else.
+func test_solo_what_is_seen_is_drawn_wherever_it_is_going() -> void:
+	await _furnish()
+	var life: SmallLife = _life()
+	var seen: LifeSeen = _seen(life)
+	var shoals := life.get_node(^"Shoals") as Shoals
+	var shoal: Shoals.Shoal = shoals.shoals[0]
+	shoals.tick(STEP_S, seen)
+	seen.view = Rect2(shoal.fish[0] - Vector2(8.0, 8.0), Vector2(16.0, 16.0))
+	shoal.at += Vector2(300.0, 0.0)
+	shoals.advance(0.01, seen)
+	assert_true(shoals._shown.has(shoal), "its fish are still in the picture")
+	var butterflies := life.get_node(^"Flutters") as Flutters
+	assert_gt(butterflies.flyers.size(), 1)
+	for flyer: Flutters.Flyer in butterflies.flyers:
+		flyer.flying = false
+		flyer.clock_s = 0.0
+		flyer.lasts_s = 60.0
+		flyer.at = Vector2(-9000.0, 0.0)
+	butterflies.flyers[0].at = Vector2(100.0, 100.0)
+	butterflies.flyers[1].at = Vector2(2000.0, 100.0)
+	seen.view = Rect2(80.0, 80.0, 40.0, 40.0)
+	butterflies.advance(0.01, seen)
+	butterflies.advance(0.01, seen)
+	assert_false(butterflies.advance(0.01, seen), "at rest nothing is drawn again")
+	seen.view = Rect2(1980.0, 80.0, 40.0, 40.0)
+	assert_true(butterflies.advance(0.01, seen), "one for one, and still another picture")
+
+
 func test_solo_reduced_flashes_keeps_the_cocuyos_steady() -> void:
 	await _furnish()
 	sky.start_at(NIGHT_S)
@@ -348,6 +377,48 @@ func test_solo_the_seas_edge_runs_over_the_sand_before_the_turn_and_the_ground_t
 	assert_true(TerrainQuery.is_water(island.terrain.terrain_at(band)), "it turns whole, when it did")
 	view.settle()
 	assert_eq(view.creep.way, TideCreep.Way.NONE, "and the sea is where the tiles say")
+
+
+## A joined copy's clock can be some seconds behind the host's, or be set back over the turn.
+func test_solo_an_edge_caught_half_way_by_its_turn_runs_on() -> void:
+	await _furnish()
+	var keeper := session.get_node(^"Tide") as TideKeeper
+	var view := island.get_node(^"Terrain") as TerrainView
+	keeper.set_physics_process(false)
+	view.set_process(false)
+	view._here_s = TerrainView.HERE_S + 1.0
+	_tide_at(keeper, view, 260.0)
+	view.settle()
+	view.creep.finish()
+	_tide_at(keeper, view, 267.0)
+	assert_almost_eq(view.creep.level, 0.5, 0.05)
+	var half: float = view.creep.level
+	_tide_at(keeper, view, 270.1)
+	await _paint_of(view)
+	assert_eq(view.creep.way, TideCreep.Way.COVER, "not thrown away with half its way to go")
+	assert_between(view.creep.level, half, half + 0.1, "on from where it is")
+	for step: int in 40:
+		view._creep_on(0.05)
+	assert_eq(view.creep.way, TideCreep.Way.NONE)
+	assert_false(view.is_working(), "and the sea is where the tiles say")
+	_tide_at(keeper, view, 269.9)
+	await _paint_of(view)
+	assert_eq(view.creep.way, TideCreep.Way.UNCOVER, "the clock was put back")
+	view._creep_on(0.05)
+	_tide_at(keeper, view, 270.1)
+	await _paint_of(view)
+	assert_true(view.creep.way != TideCreep.Way.COVER or view.creep.level > 0.9, "nobody sees the sea come in twice")
+	view.settle()
+
+
+# Waits for the ground being painted anew and lets the view take it.
+func _paint_of(view: TerrainView) -> void:
+	for wait: int in 600:
+		if view._task < 0 or WorkerThreadPool.is_task_completed(view._task):
+			break
+		await get_tree().process_frame
+	if view._task >= 0:
+		view._follow()
 
 
 func test_solo_whoever_lands_sees_the_tide_as_it_stands() -> void:

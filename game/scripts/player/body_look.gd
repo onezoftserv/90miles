@@ -16,6 +16,8 @@ var _composed: ComposedLook = null
 var _composed_slot: int = -1
 var _composed_pinta: String = ""
 var _wade_at: Vector2 = Vector2.INF
+var _wade_ground: GridTerrain = null
+var _wade_turned: int = 0
 var _wade_px: float = 0.0
 
 
@@ -45,13 +47,17 @@ func head_anchor_y() -> float:
 
 
 # del-agua-a-la-balsa: how much higher than a swimmer's the head of a body that wades is, from the ground and its
-# place alone, read again only when it has moved.
+# place alone, read again only when it has moved or the tide has.
 func _wade_rise() -> float:
 	var body := get_parent() as PlayerBody
 	if body == null:
 		return 0.0
-	if body.global_position != _wade_at:
+	var ground := body.terrain as GridTerrain
+	var turned: int = ground.revision if ground != null else 0
+	if body.global_position != _wade_at or turned != _wade_turned or ground != _wade_ground:
 		_wade_at = body.global_position
+		_wade_ground = ground
+		_wade_turned = turned
 		var session := CoopSession.of(body)
 		# Off a vessel nobody wades: the deck's own cells are no shore.
 		var at_sea: bool = session != null and Crossing.ridden_by(session, session.peer_of(body)) != null

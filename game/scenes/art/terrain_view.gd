@@ -172,11 +172,14 @@ func _coming() -> Dictionary:
 func _follow() -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		_take_work()
-		# Foreseen, or nothing for the edge to run over: at once.
-		if _at_once or creep.way == TideCreep.Way.COVER or _held.sunk.is_empty() or _held.sunk_deep:
+		var over: bool = creep.is_over(_held.sunk)
+		var foreseen: bool = creep.way == TideCreep.Way.COVER and (creep.level >= TideCreep.NEARLY or not over)
+		# Foreseen and there, or nothing for the edge to run over: at once. A joined copy whose clock is behind
+		# hears of the turn with the edge half way: it runs on from where it is, and so does one the clock put back.
+		if _at_once or foreseen or _held.sunk.is_empty() or _held.sunk_deep:
 			_reveal()
-		else:
-			creep.begin(TideCreep.Way.COVER, _held.sunk, paint.grid, grid_size)
+		elif creep.way != TideCreep.Way.COVER:
+			creep.begin(TideCreep.Way.COVER, _held.sunk, paint.grid, grid_size, creep.level if over else 0.0)
 	var source: Node = get_parent()
 	var grid := (source.get(&"terrain") if source != null else null) as GridTerrain
 	if _task < 0 and grid != null and (grid != _grid or grid.cells.size() != _grid_cells or grid.revision != _grid_revision):

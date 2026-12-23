@@ -16,3 +16,4 @@
 - [x] 14. The raft's ropes (`jalen-parejo`) ride with the planks, straighten as they are pulled, and are pulled by hand; three tests in `test_del_agua_segunda_mirada_solo.gd`
 - [x] 15. What it costs: `Crossing.ridden_by` keeps a list, and the structures and tall pictures of the island left behind rest off the screen; measured with `perf_probe.tscn`, old and new in turns
 - [x] 16. A raft in tow goes down with its boat (`CrossingWreck.drag_under`, `CrossingTowLook`), with a test in `test_a_remolque_solo.gd`; and the drift gauge's test no longer hangs on how fast the computer draws
+- [x] 17. The tide that comes up round somebody who stands still takes their name down with their head; a test in `test_del_agua_segunda_mirada_solo.gd`

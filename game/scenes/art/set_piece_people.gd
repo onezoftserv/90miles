@@ -100,6 +100,13 @@ func show_state(now: StringName) -> void:
 	_shown = true
 
 
+## Every peer: the state just shown was so before this peer came: whoever is gone was never seen to go.
+func settle() -> void:
+	if leaving_s >= 0.0:
+		leaving_s = -1.0
+		visible = false
+
+
 func _process(delta: float) -> void:
 	if is_visible_in_tree():
 		step(delta)

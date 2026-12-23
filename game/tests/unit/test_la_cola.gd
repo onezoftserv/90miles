@@ -188,3 +188,14 @@ func test_solo_a_lone_maestro_organizes_it() -> void:
 	assert_eq(_site().choice_id, &"organizarla")
 	assert_almost_eq(body.meters.morale, 60.0, 0.5)
 	assert_eq(_cups(), 3)
+
+
+# la-gente-tambien: whoever joins after the queue has gone never sees it walk off.
+func test_solo_a_queue_that_went_before_you_came_is_not_there() -> void:
+	await _at_the_well()
+	var site := _site()
+	var people := site.look as SetPiecePeople
+	site._apply_state(site.choice(&"pedir_el_ultimo"), false, false, 0)
+	assert_eq(site.choice_id, &"pedir_el_ultimo")
+	assert_false(people.visible)
+	assert_lt(people.leaving_s, 0.0)
