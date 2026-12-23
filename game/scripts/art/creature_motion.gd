@@ -1,19 +1,24 @@
 class_name CreatureMotion
 extends RefCounted
 ## los-bichos-vivos (art-pass "Animals move like animals"): how one CreatureLook's animal moves on this
-## peer. It puts together where a client draws it (DrawnGlide), which picture it shows (CreaturePace), its
-## beats (CreatureBeats) and its flight (BirdFlight); the look draws what this says. It reads the
-## synced creature and never writes it.
+## peer. It puts together which picture it shows (CreaturePace), its beats (CreatureBeats) and its flight
+## (BirdFlight); the look draws what this says. It reads the creature, whose place is already where this
+## peer draws it (sin-brincos: NetMotion walks a client's), and never writes it.
 
-## Longer than the 0.1 s between two synced places: past it a bird holds its place.
+## Longer than a client's drawing waits for a late state: past it a bird holds its place.
 const HOLDS_S: float = 0.15
+## Less than this is no step: what two sums of the same numbers differ by, never what a leg does.
+const STILL_PX: float = 0.01
 
 ## Where the drawing stands from the creature's place, how much lower its body is, how high its feet are
-## over the ground line, and how far the drawn body went this frame.
+## over the ground line, and how far it walked this frame.
 var offset: Vector2 = Vector2.ZERO
 var low_px: float = 0.0
 var height_px: float = 0.0
 var travel_px: float = 0.0
+## Where its own steps have taken it: its place without what a client's drawing let go of after a late state
+## (camina-parejo: NetMotion.let_go), so an animal that slides back a few pixels onto its path does not walk.
+var walked: Vector2 = Vector2.ZERO
 ## The way it looks when that is not its own facing: at the one it bites, round its circle in the air. Zero: its own.
 var heading: Vector2 = Vector2.ZERO
 ## True on the one frame its body has gone back under into hiding.
@@ -23,8 +28,6 @@ var beats: CreatureBeats = null
 var flight: BirdFlight = null
 
 var _tuning: CreatureMotionTuning = CreatureMotionTuning.standard()
-var _glide: DrawnGlide = null
-var _raw: Vector2 = Vector2.ZERO
 var _seen: bool = false
 var _moved_s: float = 0.0
 var _state: StringName = &""
@@ -43,23 +46,13 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 	if pace == null:
 		pace = CreaturePace.new(creature.name)
 		beats = CreatureBeats.new(pace)
-		if DrawnGlide.wanted(creature):
-			_glide = DrawnGlide.new()
 	var raw: Vector2 = creature.position
-	_moved_s = 0.0 if raw != _raw or not _seen else _moved_s + delta
-	var glided := Vector2.ZERO
-	if _glide != null:
-		glided = _glide.follow(raw, delta, riding or _strikes(creature, entry, state, raw))
-		travel_px = _glide.travel_px
-	else:
-		travel_px = raw.distance_to(_raw) if _seen else 0.0
-	_raw = raw
-	_seen = true
-	_windup = clampf(creature.windup, 0.0, 1.0)
-	var prey: Vector2 = _prey(creature, glided) if beats.wants_prey(creature, entry, state) else Vector2.INF
-	beats.step(creature, entry, state, prey, raw + glided, travel_px, delta)
+	_walk(raw - creature.let_go_px(), delta)
+	_windup = CreatureTell.shown_of(creature, entry)
+	var prey: Vector2 = _prey(creature, Vector2.ZERO) if beats.wants_prey(creature, entry, state) else Vector2.INF
+	beats.step(creature, entry, state, prey, raw, travel_px, delta)
 	_state = state
-	offset = glided + beats.offset
+	offset = beats.offset
 	low_px = beats.low_px
 	height_px = beats.hop_px
 	# It faces the one it warns and bites, whichever way it came.
@@ -72,12 +65,6 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 		BeastFx.stamp(creature, creature.position + offset + Vector2(0.0, entry.foot_px), BeastFx.Kind.SPLASH)
 	if beats.skidded:
 		BeastFx.stamp(creature, creature.position + offset + Vector2(0.0, entry.foot_px), BeastFx.Kind.SKID)
-
-
-# A client sees a strike's own leap in one jump, as the host does: whatever draws the strike starts there.
-func _strikes(creature: Creature, entry: CreatureArtEntry, state: StringName, raw: Vector2) -> bool:
-	var let_go: bool = _windup >= _tuning.release_from and creature.windup <= 0.0
-	return (let_go or (state != _state and entry.one_shots.has(state))) and _glide.at.distance_to(raw) > _tuning.strike_jump_px
 
 
 ## The animation asked for: a windup's and a bite's own pictures where the sheet has them, a bird's wings
@@ -140,6 +127,17 @@ func toward(creature: Creature) -> Vector2:
 ## Whether it is off the ground (its shadow is a flying one's).
 func high() -> bool:
 	return flight != null and height_px >= _tuning.high_px
+
+
+func _walk(to: Vector2, delta: float) -> void:
+	travel_px = to.distance_to(walked) if _seen else 0.0
+	if _seen and travel_px <= STILL_PX:
+		travel_px = 0.0
+		_moved_s += delta
+		return
+	_seen = true
+	_moved_s = 0.0
+	walked = to
 
 
 # While its jaws are on the one it bites.
@@ -220,10 +218,10 @@ func _sink(creature: Creature, entry: CreatureArtEntry, state: StringName) -> vo
 
 
 # The way from the drawn body to the nearest player in play, or Vector2.INF.
-func _prey(creature: Creature, glided: Vector2) -> Vector2:
+func _prey(creature: Creature, off: Vector2) -> Vector2:
 	if not creature.is_inside_tree():
 		return Vector2.INF
-	var from: Vector2 = creature.global_position + glided
+	var from: Vector2 = creature.global_position + off
 	var best := Vector2.INF
 	for node: Node in creature.get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody

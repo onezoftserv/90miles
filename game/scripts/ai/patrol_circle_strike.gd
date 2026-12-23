@@ -7,6 +7,8 @@ extends CreatureBrain
 ## creature-tells: a swimmer who gets to the shore margin or the sand, or who draws the shark past
 ## its leash, is given up with a tell (GIVE_UP for the data's `give_up_s`) before it patrols again;
 ## in the last `windup_s` of a circle that will end in a strike, `windup` fills (the fin rises).
+## lo-esquivaste: at its full the shark goes for them and STRIKE shows its jaws on every peer; the harm waits
+## there for the line of a friend (CreatureWorld.line_wait_s), who may still have got out of the water.
 ## la-desembocadura: the bull shark is this machine with three switches in its data, none of which the
 ## reef shark names: ALONE among its strike conditions (no company within `alone_radius_tiles`), a
 ## NOISE → FLEE counter (a noise that reaches it sends it off for the counter's duration, from everyone)
@@ -43,6 +45,7 @@ var _clock_s: float = 0.0
 var _target: PlayerBody = null
 var _ignored_until: Dictionary[int, float] = {}
 var _circle_left_s: float = 0.0
+var _strike_s: float = 0.0
 var _retreat_left_s: float = 0.0
 var _leave_left_s: float = 0.0
 ## el-hocico: how many times a nose hit has sent it off (tests read it).
@@ -119,6 +122,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			_investigate(creature, world, grid, delta)
 		State.CIRCLE:
 			_circle(creature, world, delta)
+		State.STRIKE:
+			_strike(creature, world, delta)
 		State.RETREAT:
 			_retreat(creature, world, delta)
 		State.LEAVE:
@@ -260,9 +265,25 @@ func _end_circle(creature: Creature, world: CreatureWorld) -> void:
 		enter(State.LEAVE)
 		return
 	enter(State.STRIKE)
+	_strike_s = 0.0
 	var lunge: Vector2 = _target.global_position + (creature.position - _target.global_position).normalized() * CreatureNav.TILE
 	if can_stand(creature, world, lunge):
 		creature.position = lunge
+	_strike(creature, world, 0.0)
+
+
+# At them, its jaws out: the harm falls once their line has had its time, and at once alone.
+func _strike(creature: Creature, world: CreatureWorld, delta: float) -> void:
+	_strike_s += delta
+	# Dead, gone or out of its water. Its leash is not asked again until it has turned away: the lunge itself
+	# may go past it.
+	if not _reachable(creature, world, _target):
+		_lost(creature, world)
+		return
+	if _strike_s < world.line_wait_s(_target):
+		# Still its tell, for a hit on the nose.
+		creature.windup = 1.0
+		return
 	world.strike(_target, creature.data)
 	strikes += 1
 	_retreat_left_s = creature.data.retreat_time_s
@@ -317,7 +338,8 @@ func _pick_target(creature: Creature, world: CreatureWorld) -> PlayerBody:
 
 # In the water, outside the margin, and not too far from the shark. la-desembocadura: with a home
 # range, also one it can swim to (a pond's wader, or a swimmer across the bank, is out of its reach).
-func _reachable(creature: Creature, world: CreatureWorld, body: PlayerBody, limit_px: float = LOSE_TILES * CreatureNav.TILE) -> bool:
+# `body` may be one that is gone.
+func _reachable(creature: Creature, world: CreatureWorld, body: Variant, limit_px: float = LOSE_TILES * CreatureNav.TILE) -> bool:
 	if not is_instance_valid(body) or not CoopSession.is_alive(body):
 		return false
 	var cell := CreatureNav.cell_of(body.global_position)

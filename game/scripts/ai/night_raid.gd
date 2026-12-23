@@ -149,10 +149,11 @@ func _attack(creature: Creature, world: CreatureWorld, body: PlayerBody, delta: 
 	creature.facing = (body.global_position - creature.position).normalized()
 	_windup_s += delta
 	creature.windup = windup_of(data, _windup_s)
-	if _windup_s < data.attack_cooldown_s:
+	var due_s: float = data.attack_cooldown_s + world.line_wait_s(body)
+	if _windup_s < due_s:
 		return
 	creature.windup = 0.0
-	_windup_s -= data.attack_cooldown_s
+	_windup_s -= due_s
 	world.pinch(body, data)
 	bites += 1
 	if data.steal_from.has(CreatureData.StealSource.INVENTORY) and not CreatureWorld.carries_negator(data, body):

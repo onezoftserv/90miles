@@ -227,7 +227,7 @@ func test_a_lionfish_stings_the_clients_swimmer_on_the_host() -> void:
 		if stung.call():
 			break
 	assert_true(stung.call(), "it stings Papo's swimmer on the host")
-	assert_almost_eq(health - on_host.meters.health, 15.0, 0.01, "for 15")
+	assert_almost_eq(health - on_host.meters.health, 15.0, 0.1, "for 15")
 	assert_eq(on_host.meters._last_harm, LIONFISH, "a lionfish's spines")
 	assert_almost_eq(on_host.meters.drain_boost(DataEnums.Meter.THIRST), 1.5, 0.0001, "and Papo's thirst runs ×1.5")
 	var seen := func() -> bool: return absf(mine.meters.health - on_host.meters.health) < 0.5

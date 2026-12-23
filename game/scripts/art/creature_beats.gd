@@ -77,14 +77,15 @@ func step(creature: Creature, entry: CreatureArtEntry, state: StringName, prey: 
 		_seen = true
 		_hits = creature.hit_serial
 		_asleep = creature.asleep
-		_windup = clampf(creature.windup, 0.0, 1.0)
+		_windup = CreatureTell.shown_of(creature, entry)
 	# las-manos-en-la-obra D1: a swing's blow pushes it when its stroke lands.
 	if creature.hit_serial != _hits and SwingArc.until_blow(creature, creature.global_position) <= 0.0:
 		if creature.hit_serial > _hits:
 			_recoil_s = -delta
 			_push = -_way(creature, prey)
 		_hits = creature.hit_serial
-	var windup: float = clampf(creature.windup, 0.0, 1.0)
+	# lo-esquivaste: at 1 it has let go, though its harm may wait for a friend's line.
+	var windup: float = CreatureTell.shown_of(creature, entry)
 	if windup > 0.0:
 		_toward = _aimed(creature, entry, prey)
 	elif _windup >= _tuning.release_from and entry.bite_states.is_empty():
@@ -164,7 +165,8 @@ func _change(creature: Creature, entry: CreatureArtEntry, state: StringName, pre
 		if prey != Vector2.INF and prey.length() > 0.5:
 			_toward = prey.normalized()
 		_bite(entry, prey)
-	if entry.one_shots.has(state) and prey != Vector2.INF:
+	# lo-esquivaste: a strike that waited for a friend's line is drawn as it is let go, and its end is no other.
+	if entry.one_shots.has(state) and entry.one_shots.get(_state, &"") != entry.one_shots[state] and prey != Vector2.INF:
 		_strike(creature, entry, state, prey, at)
 
 

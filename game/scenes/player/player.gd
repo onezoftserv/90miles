@@ -115,6 +115,10 @@ var swim_energy_factor: float = 1.0
 ## its clothing colour and look. A plain field, never replicated; set before the body enters the
 ## tree. Solo is slot 0.
 var look_slot: int = 0
+## camina-parejo: how far from its place this peer draws the body, in pixels. Only the host's copy of a
+## friend from another house has any (PlayerNet): their steps come unevenly over the line, the body takes
+## them as they come, and the figure walks evenly. Drawing only; every rule reads the body's own place.
+var drawn_off: Vector2 = Vector2.ZERO
 ## la-pinta: the look this player picked (Pinta, "" for the slot's own), from the spawn data on
 ## every peer. Drawing only.
 var pinta: String = ""

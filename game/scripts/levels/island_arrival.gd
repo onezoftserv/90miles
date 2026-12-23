@@ -43,9 +43,7 @@ static func land(body: PlayerBody, at: Vector2, ground: TerrainQuery) -> void:
 	body.global_position = at
 	body.velocity = Vector2.ZERO
 	body.model.reset()
-	body.net.net_position = at
-	body.net.buffer.clear()
-	body.net.interpolator.clear()
+	body.net.landed(at)
 
 
 ## Where each of `peer_ids` stands: the landing cells in the order of the sorted ids, wrapping if

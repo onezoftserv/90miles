@@ -270,6 +270,37 @@ func test_solo_a_lit_stove_at_night_draws_a_leap_at_whoever_sits_by_it() -> void
 	assert_almost_eq(body.meters.health, health - fish.data.damage, 0.5)
 
 
+# lo-esquivaste: the one rider is given a friend's line, 0.2 s there and back and a step of theirs.
+func _far(riders: CrossingCreatures) -> float:
+	var line: ReactionLine = riders.crossing.body_of(1).net.line
+	for i: int in 200:
+		line.take(6000 + i - 12, 6000 + i)
+	return line.wait_s()
+
+
+func test_whoever_leaves_the_fire_as_the_fish_arrives_is_not_hit() -> void:
+	for leaves: bool in [true, false]:
+		var riders := _night_needlefish(true)
+		var fish := _only(riders)
+		if fish == null:
+			fail_test("a needlefish rides along at night")
+			return
+		assert_gt(_far(riders), STEP_S)
+		var body := riders.crossing.body_of(1)
+		var health: float = body.meters.health
+		for i: int in 900:
+			if fish.windup >= 1.0:
+				break
+			_run(riders, STEP_S)
+		assert_eq(fish.windup, 1.0, "at the fire, at the pace it always had")
+		assert_eq((fish.brain as LightLeap).hits, 0, "and nobody hit yet")
+		if leaves:
+			body.global_position += Vector2(LightLeap.FIRE_REACH_TILES + 1.0, 0.0) * CreatureNav.TILE
+		_run(riders, 0.4)
+		assert_eq((fish.brain as LightLeap).hits, 0 if leaves else 1)
+		assert_eq(body.meters.health < health - 1.0, not leaves)
+
+
 func test_solo_the_needlefish_leaves_with_the_night() -> void:
 	var riders := _night_needlefish(true)
 	var fish := _only(riders)
@@ -320,6 +351,54 @@ func test_solo_the_hammerhead_strikes_a_rider_who_stays_in_the_water() -> void:
 	assert_true(body.meters.has_status(DataEnums.Status.BLEEDING))
 	_run(riders, 3.0)
 	assert_eq((shark.brain as EscortStrike).strikes, 1, "then it backs off")
+
+
+func test_the_hammerhead_is_seen_to_strike_before_it_harms_a_friend_from_another_house() -> void:
+	var riders := _crossing(&"cornuda", 120.0)
+	var shark := _only(riders)
+	if shark == null:
+		fail_test("a hammerhead rides along")
+		return
+	var crossing := riders.crossing
+	var body := crossing.body_of(1)
+	crossing.throw_in(1)
+	CrossingRig.put_beside_deck(crossing, body, 6.0)
+	assert_gt(_far(riders), STEP_S)
+	var health: float = body.meters.health
+	for i: int in 300:
+		if shark.state_name() == &"STRIKE":
+			break
+		_run(riders, STEP_S)
+	assert_eq(shark.state_name(), &"STRIKE")
+	assert_eq((shark.brain as EscortStrike).strikes, 0, "their line first")
+	shark.advance(1.0 / 60.0)
+	assert_eq(shark.windup, 1.0, "its tell at its full meanwhile")
+	_run(riders, 0.4)
+	assert_eq((shark.brain as EscortStrike).strikes, 1)
+	assert_lt(body.meters.health, health - 30.0)
+
+
+func test_the_hammerhead_lets_go_of_a_friend_whose_place_was_given_up() -> void:
+	for state: StringName in [&"STALK", &"STRIKE"]:
+		var riders := _crossing(&"cornuda", 120.0)
+		var shark := _only(riders)
+		if shark == null:
+			fail_test("a hammerhead rides along")
+			return
+		var body := riders.crossing.body_of(1)
+		riders.crossing.throw_in(1)
+		CrossingRig.put_beside_deck(riders.crossing, body, 6.0)
+		_far(riders)
+		for i: int in 300:
+			if shark.state_name() == state:
+				break
+			_run(riders, STEP_S)
+		assert_eq(shark.state_name(), state)
+		body.free()
+		for i: int in 60:
+			shark.advance(1.0 / 60.0)
+		assert_ne(shark.state_name(), state)
+		assert_eq((shark.brain as EscortStrike).strikes, 0)
 
 
 func test_solo_a_rider_who_climbs_back_in_time_is_let_be() -> void:

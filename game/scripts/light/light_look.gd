@@ -24,3 +24,5 @@ func _process(_delta: float) -> void:
 	var dark: float = StructureLook.darkness(WeatherManager.sky)
 	visible = dark > 0.0
 	energy = ENERGY * dark
+	var spot := get_parent() as LightSpot
+	position = spot.drawn_off() if spot != null else Vector2.ZERO

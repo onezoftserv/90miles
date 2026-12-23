@@ -1,7 +1,7 @@
 # Tasks: los-bichos-vivos
 
 - [x] 1. `CreatureMotionTuning` and the new fields of `CreatureArtEntry`; every animal's values in `creature_art.tres`
-- [x] 2. `DrawnGlide` for a guest's animals, `GlideParts` for companions, and the soldiers' and dinghy's looks
+- [x] 2. `DrawnGlide` for a guest's animals, companions, soldiers and dinghy (since `sin-brincos` for the dinghy alone)
 - [x] 3. `CreaturePace`: gaits by ground covered, warnings by the windup, rests in their own time
 - [x] 4. `CreatureBeats`: warning, bite, push of a blow, fright, skid, lying down and getting up
 - [x] 5. `BirdFlight`: take-off, landing, hovering, stoop and dive

@@ -30,7 +30,8 @@ extends Resource
 ## behind it, as the growth's trees are (SeeThrough).
 @export var see_through: bool = false
 ## One-shots, keyed by the state entered: the animation plays once as a peer sees the state
-## change to that one, then the picked animation again (`retreat` -> `strike`).
+## change to that one, then the picked animation again (`retreat` -> `strike`). Two states in a row with the
+## same one play it once.
 @export var one_shots: Dictionary[StringName, StringName] = {}
 
 ## los-bichos-vivos (art-pass "Animals move like animals"): how it moves. A creature with none of this

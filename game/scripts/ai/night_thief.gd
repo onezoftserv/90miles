@@ -123,8 +123,9 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 		enter(State.PINCH)
 		_adjacent_s += delta
 		creature.windup = windup_of(creature.data, _adjacent_s)
-		if _adjacent_s >= creature.data.attack_cooldown_s:
-			_adjacent_s -= creature.data.attack_cooldown_s
+		var due_s: float = creature.data.attack_cooldown_s + world.line_wait_s(body)
+		if _adjacent_s >= due_s:
+			_adjacent_s -= due_s
 			creature.windup = 0.0
 			world.pinch(body, creature.data)
 			bites += 1

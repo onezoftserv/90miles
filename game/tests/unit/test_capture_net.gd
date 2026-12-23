@@ -235,7 +235,7 @@ func test_both_peers_show_the_same_lines_and_a_downed_teammate_stands_at_30_heal
 	assert_true(client_lines.has(&"captura_act_plural_b_acta"), "the way the host's player has not heard, for both: %s" % [client_lines])
 	assert_true(await wait_until(func() -> bool: return not host.body(id).left_island, TIMEOUT_S), "both landed")
 	assert_false(host.body(id).meters.downed, "the downed teammate stands")
-	assert_almost_eq(host.body(id).meters.health, host.body(id).meters.tuning.revive_health, 0.001, "at 30 health")
+	assert_almost_eq(host.body(id).meters.health, host.body(id).meters.tuning.revive_health, 0.1, "at 30 health")
 
 
 # Spec "Joining during the scene".

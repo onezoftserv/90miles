@@ -163,12 +163,6 @@ const JOIN_TIMEOUT_S: float = 10.0
 const MAX_INTENT_DELTA_S: float = 0.1
 ## Squared length an intent's direction may reach (1 plus float slack).
 const MAX_DIRECTION_LENGTH_SQUARED: float = 1.001
-## Bits of an intent's flags byte in an intent message.
-const INTENT_RUN: int = 1
-const INTENT_CROUCH: int = 2
-const INTENT_INTERACT: int = 4
-## la-tecla-que-no-se-pierde: the flags' upper 5 bits hold the press count (PendingIntent.presses).
-const INTENT_PRESSES_SHIFT: int = 3
 ## una-sola-cuenta: the run's length in seconds, in every state a client gets.
 const RUN_AGE_KEY: String = "run_s"
 ## aunque-se-vaya-la-luz: the furthest mile the party has sailed to, for whoever joins.
@@ -306,6 +300,8 @@ var put_away: bool = false
 var creature_catalog: ContentCatalog = null
 ## Host time in seconds for the rate limits. Tests replace it.
 var clock: Callable
+## sin-brincos, client: what time it is on the host, for drawing everything the host moves.
+var host_clock: HostClock = HostClock.new()
 ## The quick-chat phrases (the quick-chat content file unless a level or test sets others).
 var phrases: QuickChatPhrases
 ## Language of bubble and HUD text; Spanish first until a settings screen exists.
@@ -385,8 +381,11 @@ var _built_sites: Dictionary[String, bool] = {}
 var anima: Anima = Anima.new()
 ## Host: when each peer last shooed a creature.
 var _shoo_at_s: Dictionary[int, float] = {}
-## Host (la-pelea): every player's swings and how soon each may swing again.
+## Host (la-pelea): every player's swings and how soon each may swing again. On a client, its own player's.
 var pelea: Pelea = Pelea.new()
+## golpe-al-momento (client): when each swing of its own that it has drawn was pressed, until the host shows
+## the same one.
+var _own_swings: Array[float] = []
 ## Host: seconds until the next periodic clock message.
 var _resync_left_s: float = 0.0
 var _started: bool = false
@@ -1222,29 +1221,20 @@ func peer_ids() -> Array[int]:
 	return ids
 
 
-## Sends one message of this peer's own player's intents to the host (PlayerNet calls it every
-## frame): oldest first and numbered in a row, so a client's message repeats the intents the
-## host has not acknowledged (intent-delivery "Intent delivery"). Unreliable and unordered: the
-## host applies each number once, so neither a lost nor a late message costs movement.
+## Sends one message of this peer's own player's intents to the host (PlayerNet calls it with the
+## unacknowledged ones, oldest first). Unreliable: a lost message's intents come again with the next.
 func send_intents(intents: Array[PendingIntent]) -> void:
-	if intents.is_empty():
-		return
-	var directions := PackedVector2Array()
-	var flags := PackedByteArray()
-	var deltas := PackedFloat64Array()
-	for pending: PendingIntent in intents:
-		directions.append(pending.intent.direction)
-		flags.append(_intent_flags(pending.intent) | pending.presses << INTENT_PRESSES_SHIFT)
-		deltas.append(pending.delta)
-	submit_intents.rpc_id(HOST_ID, intents[0].seq, directions, flags, deltas)
+	if not intents.is_empty():
+		var own := body(multiplayer.get_unique_id())
+		submit_intents.rpc_id(HOST_ID, IntentRuns.pack(intents, own.net.net_step if own != null else 0))
 
 
 @rpc("any_peer", "call_local", "unreliable")
-func submit_intents(first_seq: int, directions: PackedVector2Array, flags: PackedByteArray, deltas: PackedFloat64Array) -> void:
+func submit_intents(message: PackedByteArray) -> void:
 	if not multiplayer.is_server():
 		return
 	_hear(multiplayer.get_remote_sender_id())
-	_receive_intents(multiplayer.get_remote_sender_id(), first_seq, directions, flags, deltas)
+	_receive_intents(multiplayer.get_remote_sender_id(), message)
 
 
 ## Host: whether `peer_id` may have one more intent claiming `delta` seconds now (its intent
@@ -1257,35 +1247,30 @@ func accept_intent(peer_id: int, delta: float) -> bool:
 	return limits != null and limits.allow_intent(delta, clock.call())
 
 
-# Host: one intent message from `sender` (resolved from the RPC, never from its payload). A
-# message that is empty, longer than PlayerNet.MAX_INTENTS_PER_SEND, whose arrays disagree or
-# that holds an invalid intent is dropped whole.
-func _receive_intents(sender: int, first_seq: int, directions: PackedVector2Array, flags: PackedByteArray, deltas: PackedFloat64Array) -> void:
-	var count: int = directions.size()
-	if count == 0 or count > PlayerNet.MAX_INTENTS_PER_SEND or flags.size() != count or deltas.size() != count or first_seq < 1:
+# Host: one intent message from `sender` (resolved from the RPC, never from its payload). A message that
+# is not one of ours (IntentRuns) or that holds an invalid intent is dropped whole. The numbers the body has
+# already queued (repeats from an earlier message, or a late message) are not even read.
+func _receive_intents(sender: int, message: PackedByteArray) -> void:
+	var target := body(sender)
+	if target == null:
 		return
-	for i: int in count:
-		if not is_valid_intent(directions[i], deltas[i]):
+	var intents: Array[PendingIntent] = IntentRuns.unpack(message, target.net.last_queued_seq())
+	for pending: PendingIntent in intents:
+		if not is_valid_intent(pending.intent.direction, pending.delta):
 			return
-	for i: int in count:
-		var bits: int = flags[i]
-		_receive_intent(sender, first_seq + i, directions[i], (bits & INTENT_RUN) != 0,
-			(bits & INTENT_CROUCH) != 0, (bits & INTENT_INTERACT) != 0, deltas[i], bits >> INTENT_PRESSES_SHIFT)
+	if sender != HOST_ID and not intents.is_empty() and body(sender) != null:
+		body(sender).net.line.take(IntentRuns.seen_step(message), HostClock.step_now())
+	for pending: PendingIntent in intents:
+		_receive_intent(sender, pending)
 
 
 # Host: one intent from `sender`. A number the body has already queued (a repeat from an
 # earlier message, or a late message) is skipped before the rate limits, so it costs nothing.
-func _receive_intent(sender: int, seq: int, direction: Vector2, run: bool, crouch: bool, interact: bool, delta: float, presses: int = 0) -> void:
+func _receive_intent(sender: int, pending: PendingIntent) -> void:
 	var target := body(sender)
-	if target == null or seq <= target.net.last_queued_seq() or not is_valid_intent(direction, delta) \
-			or not accept_intent(sender, delta):
+	if target == null or pending.seq <= target.net.last_queued_seq() or not accept_intent(sender, pending.delta):
 		return
-	target.net.enqueue(seq, MoveIntent.create(direction, run, crouch, interact), delta, presses)
-
-
-static func _intent_flags(intent: MoveIntent) -> int:
-	return (INTENT_RUN if intent.run else 0) | (INTENT_CROUCH if intent.crouch else 0) \
-		| (INTENT_INTERACT if intent.interact_held else 0)
+	target.net.enqueue(pending.seq, pending.intent, pending.delta, pending.presses)
 
 
 ## This peer's player says the quick-chat phrase in `slot` (the wheel calls it).
@@ -1779,7 +1764,7 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
 	if caught:
-		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
+		_fly_to(StringName(item_id), giver.global_position + giver.drawn_off + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
 		# Nobody complains before it has landed on them.
 		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)
@@ -2125,9 +2110,48 @@ func request_shoo(creature_name: String) -> void:
 		creature.shoo(player)
 
 
-## la-pelea: this peer's player swings what they have in hand; the host picks the target.
+## golpe-al-momento: a swing the host has not shown after this long is one it refused. A press just before the
+## host stops is answered when it goes on, and a client counts it as gone only after PlayerNet.SILENCE_S.
+const OWN_SWING_S: float = 4.0
+
+
+## la-pelea: this peer's player swings what they have in hand; the host picks the target. al-bate: at a pitch on
+## its way the host's word draws the swing, with the ball.
 func attack() -> void:
+	if not multiplayer.is_server() and not AlBate.of(self).is_coming():
+		var player := body(multiplayer.get_unique_id())
+		if player == null or pelea.wait_left(player, clock.call()) > 0.0:
+			return
+		if _can_swing(player) and not has_left(multiplayer.get_unique_id()) and not player.net.is_cut_off():
+			_swing_at_once(player, clock.call())
 	request_attack.rpc_id(HOST_ID)
+
+
+# golpe-al-momento (client): its own player's swing is drawn as the button is pressed, at what this copy of
+# the game shows within reach. What it does is the host's. A ball is thrown when the host says so: whether
+# there was anything in its reach is the host's to say, and arm, ball and mark go together.
+func _swing_at_once(player: PlayerBody, now: float) -> void:
+	var weapon: ItemData = Pelea.weapon_of(player)
+	pelea.begin(player, weapon, now)
+	if Pelea.is_thrown(weapon):
+		return
+	var target := pelea.target_for(player, weapon, _own_creatures())
+	_own_swings.append(now)
+	_draw_swing(player, target.global_position - player.global_position if target != null else Vector2.ZERO, target != null, weapon)
+
+
+# Whether `player` is in a state to swing.
+func _can_swing(player: PlayerBody) -> bool:
+	return player != null and not player.meters.dead and not player.meters.downed and not player.meters.last_stand \
+		and not player.captive and not player.left_island and player.movement_state != MovementStep.Move.DIVE
+
+
+func _own_creatures() -> Array[Node]:
+	var found: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
+		if _is_own(node):
+			found.append(node)
+	return found
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -2141,18 +2165,14 @@ func request_attack() -> void:
 ## from the last swing, does nothing. Every peer is shown the swing.
 func attack_for(peer: int) -> Pelea.Outcome:
 	var player := _acting_body(peer)
-	if player == null or player.left_island or player.movement_state == MovementStep.Move.DIVE:
+	if not _can_swing(player):
 		return Pelea.Outcome.REFUSED
 	# al-bate: with a pitch on its way, the press is a swing at the ball.
 	if AlBate.of(self).swing(peer):
 		return Pelea.Outcome.MISSED
-	var candidates: Array[Node] = []
-	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
-		if _is_own(node):
-			candidates.append(node)
 	# el-golpe: what was in hand as the swing began (a swing may wear it out).
 	var weapon: ItemData = Pelea.weapon_of(player)
-	var outcome: Pelea.Outcome = pelea.swing(player, candidates, clock.call())
+	var outcome: Pelea.Outcome = pelea.swing(player, _own_creatures(), clock.call(), 0.0 if peer == HOST_ID else Pelea.LINE_SLACK_S)
 	if outcome == Pelea.Outcome.REFUSED:
 		return outcome
 	var toward: Vector2 = Vector2.ZERO
@@ -2175,18 +2195,38 @@ func _land_thrown(player: PlayerBody, item_id: StringName, target: Vector2) -> v
 		spawn_pickup(item_id, 1, spot, 0.0, player.position + PlayerBody.HANDS_PX)
 
 
-## el-golpe: `weapon_id` is the item swung ("" a bare hand), drawn sweeping with the arc.
+## el-golpe: `weapon_id` is the item swung ("" a bare hand), drawn sweeping with the arc. golpe-al-momento:
+## a swing this client drew as it was pressed is not drawn again.
 @rpc("authority", "call_local", "reliable")
 func show_swing(peer_id: int, toward: Vector2, landed: bool, weapon_id: String) -> void:
 	var player := body(peer_id)
 	if player == null:
 		return
+	var weapon: ItemData = GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null
+	if peer_id == multiplayer.get_unique_id() and not Pelea.is_thrown(weapon) and _drew_own_swing():
+		return
+	_draw_swing(player, toward, landed, weapon)
+
+
+func _drew_own_swing() -> bool:
+	while not _own_swings.is_empty() and clock.call() - _own_swings[0] > OWN_SWING_S:
+		_own_swings.pop_front()
+	return _own_swings.pop_front() != null
+
+
+## golpe-al-momento (client, al-bate): what was pressed and is not shown yet as a pitch leaves for this peer's player.
+## The host had thrown the ball when it heard it, so it is a swing at the ball, and is drawn with it.
+func leave_swings_to_host() -> void:
+	_own_swings.clear()
+
+
+func _draw_swing(player: PlayerBody, toward: Vector2, landed: bool, weapon: ItemData) -> void:
 	var arc := SwingArc.new()
 	arc.direction = toward.normalized()
 	arc.landed = landed
 	if landed and toward != Vector2.ZERO:
 		arc.struck_at = player.global_position + toward
-	arc.arm(GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null)
+	arc.arm(weapon)
 	player.add_child(arc)
 
 
@@ -2874,7 +2914,9 @@ func _spawn_player(data: Variant) -> Node:
 	new_body.terrain = terrain
 	new_body.climate = climate
 	var role := PlayerNet.role_for(multiplayer.is_server(), multiplayer.get_unique_id(), peer_id)
-	(new_body.get_node(^"PlayerNet") as PlayerNet).attach(peer_id, role, send_intents)
+	var body_net := new_body.get_node(^"PlayerNet") as PlayerNet
+	body_net.attach(peer_id, role, send_intents)
+	body_net.host_clock = host_clock
 	_bodies[peer_id] = new_body
 	_spawn_peer[peer_id] = peer_id
 	new_body.tree_exiting.connect(_on_body_exiting.bind(new_body))
