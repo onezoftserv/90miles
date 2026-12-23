@@ -251,6 +251,11 @@ class Phone:
         raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
 
 
+def surfaces_made(log: str) -> int:
+    """How many times the phone lost the picture and PhoneSurface brought it back: with none, the leaves prove nothing."""
+    return log.count("PHONE SURFACE nothing drawn")
+
+
 def leaves(phone: Phone, times: int) -> None:
     """Leaves a run and comes back to it `times` times. A phone's own animations take under half a second, so the
     shortest waits come back while the game is still leaving."""
@@ -263,6 +268,8 @@ def leaves(phone: Phone, times: int) -> None:
         if last_screen(phone.log()).mode == "MENU":
             phone.shell("input", "keyevent", KEY_BACK)
             phone.until("RUN", "PLAY", "and the run goes on", 60)
+    if times:
+        print(f"PHONE CHECK the lost picture was made again {surfaces_made(phone.log())} times", flush=True)
 
 
 def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
