@@ -40,6 +40,12 @@ var palm_look: int = -1
 var lean_skew: float = 0.0
 ## art-mood-pass D2: a fire's light, made on its first step (other kinds never have one).
 var fire_light: PointLight2D = null
+## ultima-vuelta: how far behind its foot it is sorted, in px: a bench or a board with room behind it
+## (DecorArtData.depth_at; the island sets it). Nobody is stopped by either, and whoever stood on its row was
+## drawn behind it, head and all, as were the finds a row behind.
+var depth: float = 0.0
+## ultima-vuelta: what lies in a raft's site, made the first time one is drawn.
+var pieces: RaftPieces = null
 var _art: ArtTuning = ArtTuning.standard()
 # Seconds since the palm was last shaken (`rattle`).
 var _rattled_s: float = INF
@@ -103,6 +109,7 @@ func step() -> void:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
 		StructureArt.KIND_RAFT_SITE:
 			_play(stages, StructureArt.site_stage(site.deposited, site.tags_deposited, site.progress()), lean)
+			_lay_pieces(site)
 		StructureArt.KIND_RAFT:
 			# By the share of its maximum, which a fitting raises (island-stop), leaning toward land (C14).
 			_play(data.raft, StructureArt.vessel_frame((structure as Raft).integrity, (structure as Raft).max_integrity), lean)
@@ -127,6 +134,32 @@ func step() -> void:
 	nest.visible = _nest_on
 	sprite.visible = _sprite_on
 	_place_shadow(kind, frame(), _still_on or _sprite_on, lean)
+	_stand_back(structure as CanvasItem)
+
+
+# ultima-vuelta: the picture stays where it is and is sorted `depth` px farther back.
+func _stand_back(structure: CanvasItem) -> void:
+	if depth <= 0.0 or structure == null:
+		return
+	structure.y_sort_enabled = true
+	position.y = -depth
+	still.position.y = depth
+	if shadow.visible:
+		shadow.position.y += depth
+
+
+# ultima-vuelta: the plan in the sand and what is put in, until the half-built raft stands there.
+func _lay_pieces(site: BuildSite) -> void:
+	var lies: bool = _sprite_on and sprite.animation != StructureArt.SITE_HALF_BUILT
+	if lies and pieces == null:
+		pieces = RaftPieces.new()
+		pieces.name = "Pieces"
+		add_child(pieces)
+	if pieces == null:
+		return
+	pieces.visible = lies
+	if lies:
+		pieces.show_what_is_in(site.deposited, site.recipe.inputs, sprite.offset)
 
 
 # a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a

@@ -346,7 +346,6 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	written_sounds = WrittenSounds.new()
 	add_child(written_sounds)
 	move_child(written_sounds, strip.get_index())
-	floats.locale = CoopSession.locale_of(session)
 	floats.bind(session)
 	# el-humito: the smoke of the people inland, at the view's edge.
 	smoke = SmokeSigns.new()
@@ -516,8 +515,10 @@ func _ready() -> void:
 	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
 	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
+	prompt.layout = objective_layout
 	prompt.to_hud = world_to_hud
 	prompt.avoid = prompt_avoid_rects
+	prompt.words_avoid = words_avoid_rects
 	prompt.marks = marks
 	craft_list.notice = notice
 	craft_list.input_open = input_open
@@ -770,13 +771,25 @@ func panel_rects() -> Array[Rect2]:
 	return rects
 
 
-## What the prompt, and what a player says, keep clear of: every HUD panel on show and, dos-lineas, the line
+## What the prompt keeps clear of: every HUD panel on show and, dos-lineas, the line
 ## under the objective about resting, which with large letters covered what the button does.
 func prompt_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
 	var keeper := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper if is_instance_valid(session) else null
 	if keeper != null and is_instance_valid(keeper.overlay) and not keeper.overlay.line_shown().is_empty():
 		rects.append(keeper.overlay.line_rect())
+	return rects
+
+
+## ultima-vuelta: what a line said in the world keeps clear of: what the prompt does, and what is open over the run (a
+## list with its note, a trade, a sign's paper), which used to cut it in the middle of its words.
+func words_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = prompt_avoid_rects()
+	rects.append_array(_opened_windows())
+	if craft_list.is_open() and craft_list.note.is_visible_in_tree():
+		rects.append(craft_list.note.get_global_rect())
+	if sign_note.is_open():
+		rects.append(sign_note.card_rect())
 	return rects
 
 
@@ -979,6 +992,29 @@ func _on_tree_changed(node: Node) -> void:
 		_boxes_stale = true
 
 
+## ultima-vuelta: the language was changed in the middle of a run: what is written once, or only while the run goes
+## on, is written again now. What was already said (a notice, a bubble, a note) keeps its words.
+func say_again() -> void:
+	if not is_instance_valid(session):
+		return
+	if strip != null:
+		strip.refresh()
+	refresh()
+	if companion_badges != null:
+		companion_badges.refresh()
+	if storm_bar != null:
+		storm_bar.step()
+	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
+		bar.call(&"step")
+	# The libreta's card and the quick-chat dial.
+	for piece: Node in get_children():
+		if piece.has_method(&"say_again"):
+			piece.call(&"say_again")
+	var at_sea: Node = viewer_crossing_hud()
+	if at_sea != null:
+		at_sea.call(&"say_again")
+
+
 func refresh() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
@@ -1099,7 +1135,7 @@ func refresh_objective(locale: String) -> void:
 	_guide_arrow(goal)
 	if paper_over_rows():
 		goal = Objective.Goal.new()
-	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
+	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE])
 
 
 # no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft.
@@ -1285,6 +1321,11 @@ func refresh_raft(locale: String) -> void:
 		raft_chip.modulate.a = 0.0 if _is_cut(raft_chip.get_rect(), windows) else 1.0
 	if companion_badges != null:
 		companion_badges.hide_under(windows)
+	# ultima-vuelta: an open window's foot would cut the first row of a line of two.
+	var cut: bool = windows.any(func(window: Rect2) -> bool: return window.end.y > HudNotice.two_rows_y())
+	notice.low_foot_y = strip.item_line_foot() if cut and strip != null else 0.0
+	if strip != null:
+		strip.hide_item_line(notice.stands_low())
 
 
 # The windows open over the run: the crafting list, a trade, a set piece, a raft's locker, a choice.
@@ -1395,13 +1436,16 @@ func refresh_watching() -> void:
 	watching_panel.visible = target != null and not screen_shown
 	if target != null:
 		var locale: String = CoopSession.locale_of(session)
-		watching_label.text = _text.line(&"crab_near", locale) % session.player_name(session.peer_of(target)) if is_instance_valid(spectate.crab) else watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale)
+		watching_label.text = _text.line(&"crab_near", locale) % session.player_name(session.peer_of(target)) if is_instance_valid(spectate.crab) else watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale, spectate.has_choice())
 
 
 ## The spectator's line: "Mirando a: Papo  [A] [D] Cambiar", the keys for `input_device`, and
-## "(desconectado)" after a disconnected teammate's name.
-static func watching_text(text: HudText, watched_name: String, dropped: bool, input_device: InputLabels.Device, locale: String = Habla.locale) -> String:
+## "(desconectado)" after a disconnected teammate's name. de-a-dos: no keys without a `choice`: with one friend
+## alive there is nobody else to watch.
+static func watching_text(text: HudText, watched_name: String, dropped: bool, input_device: InputLabels.Device, locale: String = Habla.locale, choice: bool = true) -> String:
 	var who: String = text.line(&"watching_dropped" if dropped else &"watching", locale) % watched_name
+	if not choice:
+		return who
 	# The walk keys on a keyboard, the D-pad on a gamepad (the walk actions name the stick there).
 	var keyboard: bool = input_device == InputLabels.Device.KEYBOARD
 	var keys: String = text.line(&"watch_keys", locale) % [

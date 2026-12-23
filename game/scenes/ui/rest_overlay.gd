@@ -37,9 +37,9 @@ const GROUP: StringName = &"rest_overlays"
 ## another, and how much more the last, how to get up, stands apart; at the table they are tighter.
 const PICTURE_Y: float = 80.0
 const ROWS_Y: float = 173.0
-## con-ojos-frescos: a palm is taller than a fire and a bed: with one, all of it goes down this far, or the top of
-## the screen cuts its crown.
-const PALM_DOWN_PX: float = 32.0
+## con-ojos-frescos: a roof (a palm, until ultima-vuelta) is taller than a fire and a bed: with one, all of it goes
+## down this far, or the top of the screen cuts it.
+const ROOF_DOWN_PX: float = 32.0
 const ROW_PX: float = 18.0
 const LAST_ROW_PX: float = 6.0
 const TABLE_ROW_PX: float = 12.0
@@ -217,7 +217,7 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 func show_sleepers(who: Array[Dictionary], by: RestPicture.By, time_s: float) -> void:
 	_picture.show_sleepers(who, by, time_s)
 	_picture.visible = _title.visible and not _eyes_open and not who.is_empty()
-	var down: float = PALM_DOWN_PX if by == RestPicture.By.PALM and _picture.visible else 0.0
+	var down: float = ROOF_DOWN_PX if by == RestPicture.By.ROOF and _picture.visible else 0.0
 	if down != _down_px:
 		_down_px = down
 		_picture.position.y = PICTURE_Y + _down_px

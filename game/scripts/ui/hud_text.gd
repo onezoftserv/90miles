@@ -8,6 +8,8 @@ extends Resource
 ## from here. A writer rewords any line here with no script change.
 
 const PATH: String = "res://resources/hud_text.tres"
+## que-le-falta: the lines that name a use which leaves the island are this and the route's id.
+const GO_PREFIX: String = "go_"
 ## Every refusal line the HUD can show: an empty slot, an item with no use, a player who is down,
 ## a player on a crossing, a missing tool ("%s" is its phrase), the generic "not now", missing
 ## materials and a build site already under way.
@@ -43,7 +45,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink"
 ## prompt) and a craft does ("Toma %d s", in the list), and the word of visions that Ánimo did not bring.
 ## primero-el-remiendo adds what the player already has of a missing input ("%s (traes %d)") and what a press put
 ## in a build ("Pusiste: %s"), with how many more kinds when they do not all fit ("y %d más").
-const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more"]
+const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more", &"raft_board"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").
@@ -51,7 +53,7 @@ const CLOCK_WORDS: Array[StringName] = [&"dawn", &"morning", &"midday", &"aftern
 ## The objective row's lines (ui-shell "Objective row"), each at most 27 glyphs once filled: a count
 ## ("Arma la balsa: %d/%d %s": have, need, the item's short name), take it all to the raft, work it
 ## ("Dale a la balsa: %d%%"), wait for the dark, the default launch line and at sea.
-const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait", &"fallen_wait", &"fallen_drink", &"fallen_dry", &"fallen_sea"]
+const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait", &"fallen_wait", &"fallen_drink", &"fallen_dry", &"fallen_sea", &"raise", &"raise_dry", &"awaited_one"]
 
 ## Verb per ItemUseData.UseAction ("Beber").
 @export var use_verbs: Dictionary[ItemUseData.UseAction, PackedStringArray] = {}
@@ -165,10 +167,15 @@ func use_verb(action: ItemUseData.UseAction, locale: String = Habla.locale) -> S
 
 
 ## equipment: the verb of `action` on the stack `held`: "Quitarse" for the WEAR use of a worn item,
-## else the action's own verb.
+## que-le-falta: a use that leaves the island says so ("Irse a nado"), whatever it is done with; else the
+## action's own verb.
 func slot_use_verb(action: ItemUseData, held: InventorySlot, locale: String = Habla.locale) -> String:
 	if Equipo.wears(action) and held != null and held.worn:
 		return line(&"wear_off", locale)
+	for effect: EffectData in action.effects:
+		var off: StringName = StringName("%s%s" % [GO_PREFIX, effect.ref_id]) if effect != null and effect.kind == EffectData.Kind.START_ROUTE else &""
+		if lines.has(off):
+			return line(off, locale)
 	return use_verb(action.action, locale)
 
 

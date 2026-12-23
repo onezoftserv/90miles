@@ -9,7 +9,7 @@ extends Node
 ##   island's furniture, and keeps whether its favour is done (`set_quest`), which the prompt reads.
 ## - Host: a player's completed hold on the NPC's talk point is a talk. NpcTalk says which lines
 ##   that player hears; when they hand over the favour the host checks their inventory, takes the
-##   materials, pays the reward (what does not fit lies at the NPC's feet) and tells every peer
+##   materials, pays the reward (what does not fit lies at the NPC's feet, or by the nearest of a camp's people) and tells every peer
 ##   the favour is done. Only the player who talked is sent the lines (`hear`).
 ## - The peer that talked: its HUD's talk panel plays the lines (local; nothing pauses), and after
 ##   a first meeting its libreta gets one line about the NPC, from `<npc id>_libreta`.
@@ -688,7 +688,7 @@ func say_to(player: PlayerBody, id: StringName, line_ids: Array[StringName], fir
 
 
 # Host: the favour's steps take what they ask from `player` and its rewards are paid to them; an
-# item that does not fit their inventory lies at the NPC's feet. The run records the favour.
+# item that does not fit their inventory lies at the NPC's feet, or by the nearest of a camp's people. The run records the favour.
 # la-foto: JOIN_PARTY makes the NPC it names (this one when it names none) join the party from `at`
 # once the talk is said (the companion keeper). las-nasas: GRANT_ROUTE offers its route on this island,
 # carried by this NPC (`grant_route`). la-farera (npcs-dialogue "A reward with conditions"): a reward
@@ -714,7 +714,8 @@ func _pay(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> 
 			continue
 		var left: int = effect.count - player.inventory.add(effect.ref_id, effect.count)
 		if left > 0:
-			session.spawn_pickup(effect.ref_id, left, at)
+			var giver := body_of(talk.npc.id)
+			session.spawn_pickup(effect.ref_id, left, giver.hands_over_at(player) if giver != null else at)
 	session.run_record.set_flag(talk.done_flag(favour))
 
 

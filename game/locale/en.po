@@ -53,7 +53,7 @@ msgid "%s o la %s"
 msgstr "%s or %s"
 
 msgid "%s quiso entrar, pero ya son cuatro."
-msgstr "%s tried to come in, but you are four already."
+msgstr "%s tried to come in, but there are four of you already."
 
 msgid "%s: Llegó hasta aquí"
 msgstr "%s: Got this far"
@@ -122,10 +122,10 @@ msgid "Abrir por internet"
 msgstr "Open to the internet"
 
 msgid "Acaban de llegar a esta isla: es el mejor momento."
-msgstr "You have all just reached this island: there is no better moment."
+msgstr "You've all just reached this island: there's no better moment."
 
 msgid "Acabas de llegar a esta isla: es el mejor momento."
-msgstr "You have just reached this island: there is no better moment."
+msgstr "You've just reached this island: there's no better moment."
 
 msgid "Agacharse y correr con un toque"
 msgstr "Toggle crouch and run"
@@ -434,7 +434,7 @@ msgid "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s. Si para entonces s
 msgstr "The run goes on without you. Your body waits up to 90 s. If by then it is still on the ground or with the guard, you come back without your things."
 
 msgid "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s; luego lo tuyo queda en el viaje hasta que vuelvas. Si paran todos, que guarde quien hospeda."
-msgstr "The run goes on without you. Your body waits up to 90 s; then what is yours stays with the run until you're back. If you all stop, let the host save."
+msgstr "The run goes on without you. Your body waits up to 90 s; then what's yours stays with the run until you're back. If you all stop, let the host save."
 
 msgid "Elegir objeto"
 msgstr "Pick item"
@@ -764,7 +764,7 @@ msgid "Lleva: lo que tiene puesto"
 msgstr "Carries: the clothes on their back"
 
 msgid "Llevan %d minutos en esta isla."
-msgstr "You have all been on this island for %d minutes."
+msgstr "You've all been on this island for %d minutes."
 
 msgid "Llevas %d de %d. Conoces a más gente que el cartero."
 msgstr "That's %d of %d. You know more people than the mailman."
@@ -779,7 +779,7 @@ msgid "Llevas %d de %d. Ya hay quien pregunta por ti en los cayos."
 msgstr "That's %d of %d. People on the cays have started asking after you."
 
 msgid "Llevas %d minutos en esta isla."
-msgstr "You have been on this island for %d minutes."
+msgstr "You've been on this island for %d minutes."
 
 msgid "Lo aprendido se queda. Ya sales con: %s."
 msgstr "What you learned stays. You now set out with: %s."
@@ -1178,7 +1178,7 @@ msgid "Señalar; dejando el dedo, chat rápido"
 msgstr "Point; keeping your finger down, quick chat"
 
 msgid "Si %s guardó el que llevan juntos, está en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
-msgstr "If %s saved the one you share, it is in their game: let them open it there, and press \"Join\" yourself. Here you start a new one."
+msgstr "If %s saved the one you share, it's in their game: let them open it there, and press \"Join\" yourself. Here you start a new one."
 
 msgid "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí."
 msgstr "If %s saved the run you share (island %d), let them open it in their game. You come in here."

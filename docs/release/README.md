@@ -56,7 +56,7 @@ The same four steps for the first zip, for the day's and for a fix. They put the
 
 1. Signed in to GitHub, open [the Build's page](https://github.com/onezoftserv/90miles/actions/workflows/build.yml) and press **Run workflow**, at the right. Leave "Branch" in `main` and the box empty (only a fix fills them in), and press the green button.
 2. Reload the page. The new line on top is yours: open it. It takes about half an hour, more when other work is in the queue; you can close the page and come back.
-3. It needs three green ticks: "Make the Windows zip", "Play it on Windows" and "Open it as a stranger would". If one is red, do not use that zip, even if it is there. Write to the Claude: "The Build came out red, mend it", with the page's address, and when it says that it is mended begin again at step 1.
+3. It needs three green ticks: "Make the Windows zip", "Play it on Windows" and "Open it as a stranger would". (The fourth line, "Show the pictures to a Claude", is not for you: whatever its color, go on.) If one of the three is red, do not use that zip, even if it is there. Write to the Claude: "The Build came out red, mend it", with the page's address, and when it says that it is mended begin again at step 1.
 4. At the bottom of the same page, "Artifacts". Press a name to download it:
    - `90-millas-<version>-windows.zip` is the game. Its version is `0.1.` and a number until the day before the release, and `1.0.` and a number from then on. GitHub keeps it 90 days.
    - `windows-stranger` is a zip of numbered pictures: what a stranger sees, step by step (kept 7 days). Extract it and look at them in order. Text cut off, a black window, an error or something that goes off the screen is bad: send that picture to the Claude and do not use the zip.

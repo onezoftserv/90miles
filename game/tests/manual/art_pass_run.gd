@@ -2027,6 +2027,12 @@ func _two_gulls_fled(fled: Dictionary) -> bool:
 const TAG_ITEMS: Dictionary[int, StringName] = {13: &"dry_grass"}
 
 
+# Host: puts a stick in `target`'s empty bag: at the bench a build nobody can begin is refused (con-algo-en-la-mano).
+func _give_a_stick(target: Node) -> void:
+	if int(target.get("inventory").call("count_id", &"driftwood")) == 0:
+		_hooked("a stick in A's inventory (%d fit): the bench begins no build with nothing for it in the bag" % int(target.get("inventory").call("add", &"driftwood", 1)))
+
+
 # Host: tops up `target`'s inventory (a client's, which only the host may change) with what `recipe`
 # still needs from what the player holds.
 func _feed(target: Node, recipe: Object, why: String) -> void:
@@ -2177,6 +2183,7 @@ func _host_route() -> void:
 	_check("host: A's climb put a coconut in A's inventory here and took one off the nest palm", _nest_coconuts(nest_palms) == coconuts_before - 1, "nest coconuts %d -> %d" % [coconuts_before, _nest_coconuts(nest_palms)])
 	# 4. The fire at the bench, then put out.
 	_set_day("the fire")
+	_give_a_stick(a_body)
 	if not await _wait_for("A's fire site (placed at the bench)", func() -> bool: return _site(&"fire") != null, 300.0):
 		return
 	_feed(a_body, _site(&"fire").get("recipe"), "A's inventory topped up for the fire (the host owns it)")
@@ -2189,6 +2196,7 @@ func _host_route() -> void:
 	_check("host: A's held E put the fire out here (embers, off the lit fires)", not bool(fire.get("lit")) and not fire.is_in_group(&"lit_fires"), "lit %s" % fire.get("lit"))
 	# 5. The rain catcher: a squall fills it, A takes the cup.
 	_set_day("the rain catcher")
+	_give_a_stick(a_body)
 	if not await _wait_for("A's rain-catcher site", func() -> bool: return _site(&"rain_catcher") != null, 300.0):
 		return
 	_feed(a_body, _site(&"rain_catcher").get("recipe"), "A's inventory topped up for the rain catcher")
@@ -2523,6 +2531,8 @@ func _client_palm() -> bool:
 
 
 func _client_fire() -> bool:
+	if not await _wait_for("a stick to begin with (the host gives it)", func() -> bool: return _count(&"driftwood") >= 1, 120.0):
+		return false
 	if not await _choose_at_bench("Fogata"):
 		return false
 	if not await _wait_for("the fire site from the host's spawner", func() -> bool: return _site(&"fire") != null, 10.0):
@@ -2548,6 +2558,8 @@ func _client_fire() -> bool:
 
 
 func _client_catcher() -> bool:
+	if not await _wait_for("a stick to begin with (the host gives it)", func() -> bool: return _count(&"driftwood") >= 1, 120.0):
+		return false
 	if not await _choose_at_bench("Recogedor de lluvia"):
 		return false
 	if not await _wait_for("the rain-catcher site from the host's spawner", func() -> bool: return _site(&"rain_catcher") != null, 10.0):

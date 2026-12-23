@@ -168,6 +168,8 @@ func test_b_given_to_interact_chooses_in_the_list() -> void:
 	KeyBinds.apply({}, {&"interact": "b%d" % JOY_BUTTON_B, &"crouch": "b%d" % JOY_BUTTON_A})
 	var bench := shell.session.get_node("HutWorkbench") as Workbench
 	body.global_position = bench.global_position + Vector2(0.0, 10.0)
+	# con-algo-en-la-mano: a stick to begin the first row's fire with.
+	body.inventory.add(&"driftwood", 1)
 	shell.hud.craft_list.open(bench)
 	await wait_process_frames(2)
 	watch_signals(shell.hud.craft_list)

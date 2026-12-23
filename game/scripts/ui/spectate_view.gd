@@ -55,6 +55,11 @@ func watched_dropped() -> bool:
 	return active() and is_instance_valid(session) and session.is_dropped(session.peer_of(_watched))
 
 
+## Whether there is somebody else to look at than the one being watched.
+func has_choice() -> bool:
+	return active() and watchable(session, own).size() > 1
+
+
 ## Whether `body`'s player watches a teammate rather than their own body: dead, or waiting on the
 ## shore, and never in solo.
 static func wants_to_watch(body: PlayerBody, is_solo: bool) -> bool:

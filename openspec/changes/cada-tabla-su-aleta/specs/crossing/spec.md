@@ -51,6 +51,29 @@ A shark pass on a board crossing SHALL first take a swimmer who meets its strike
 - **WHEN** a rock hits before the shark strikes
 - **THEN** the rock takes the second board, and the shark the first
 
+### Requirement: The squall's blow in the plan
+A squall's blow (the 15 s after its hit) SHALL hold no rolled beat, and it overrides Crossing pacing's calm start, first-beat window and spacing, but it never moves the reef line. A rock or debris falls in the 10 s before a squall hit at 16 s or later. A squall that hits behind the reef line SHALL move no beat and add none: the reef's own rocks are the hazard before it, and no beat comes less than the pacing's minimum gap before them. The same holds with exactly 1 player.
+
+#### Scenario: The squall's blow is left clear
+- **GIVEN** a rolled plan whose squall hits at 50 s
+- **WHEN** its beats are read
+- **THEN** no rolled beat falls after 50 s and before 65 s, and a rock or debris falls between 40 and 50 s
+
+#### Scenario: A squall carried from the island hits early
+- **GIVEN** a 1-player raft crossing launched with a squall warned on the island to hit 4 s in
+- **WHEN** its plan is rolled
+- **THEN** the squall hits at 4 s, no rolled beat falls before 19 s, and the first rolled beat falls between 19 and 28 s
+
+#### Scenario: Solo meets the reef line in the blow
+- **GIVEN** a 1-player 75 s raft crossing whose squall hits at 62 s, the player tied down, and whose reef line has its gap at lane 3 at 71 s
+- **WHEN** the player unties at once after the hit and holds the east paddle from 66 s to 70 s
+- **THEN** the raft is 3 tiles east of the line at 70 s, both reef rocks pass it at 71 s, and the raft is at 70
+
+#### Scenario: Solo meets no rock on top of the reef line
+- **GIVEN** a 1-player 60 s raft crossing launched with a squall warned on the island to hit 58 s in, two seconds behind the reef line at 56 s
+- **WHEN** its plan is rolled
+- **THEN** no rolled beat falls after 53 s, the reef line is at 56 s, and the squall hits at 58 s
+
 ## ADDED Requirements
 
 ### Requirement: A fin is called to whom it concerns

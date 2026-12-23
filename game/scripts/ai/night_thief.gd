@@ -22,6 +22,10 @@ extends CreatureBrain
 ## lo-armado-cumple: one whose data `fears_lamps` (the land crab) takes a lit lamp, torch or flare as it
 ## takes a fire, out of the light's own crab radius (RaidLights, as the raid's crabs do). The rats mind
 ## only a fire.
+## los-cangrejos-hacen-cola: they take turns. No more of a kind pinch one player at a time than a pinch
+## calls (the one that pinched and `pack_call_max` more); one that finds no place goes on with its food.
+## And all of a kind together pinch one player at most ThreatTuning.thief_bites_per_player times, so an
+## island with six beaches of crabs takes from whoever stands still what one beach would.
 
 enum State {
 	WANDER,
@@ -51,6 +55,10 @@ var _wander_goal: Vector2 = Vector2.ZERO
 var bites: int = 0
 ## Host (los-ratones): caught under the pot; it does nothing more.
 var caught: bool = false
+## Host (los-cangrejos-hacen-cola): the player it holds a place at while it pinches, null otherwise.
+var place_at: PlayerBody = null
+## Host: its pinches of each player, by their instance id. Gone with it, as `bites` is.
+var pinched: Dictionary[int, int] = {}
 
 
 func names() -> Array[StringName]:
@@ -78,6 +86,8 @@ func _light_at(creature: Creature, world: CreatureWorld, position: Vector2) -> N
 
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	var data := creature.data
+	# Whoever pinches again this step takes its place back in `_pinch`.
+	place_at = null
 	var light := _light_at(creature, world, creature.position)
 	if light != null:
 		enter(State.LIGHT_FLEE)
@@ -120,6 +130,9 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	for body: PlayerBody in world.prey():
 		if creature.position.distance_to(body.global_position) > ADJACENT_TILES * CreatureNav.TILE:
 			continue
+		if not _has_turn(creature, world, body):
+			continue
+		place_at = body
 		enter(State.PINCH)
 		_adjacent_s += delta
 		creature.windup = windup_of(creature.data, _adjacent_s)
@@ -129,6 +142,7 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 			creature.windup = 0.0
 			world.pinch(body, creature.data)
 			bites += 1
+			pinched[body.get_instance_id()] = pinched.get(body.get_instance_id(), 0) + 1
 			# creature-tells: the fight is on; this crab and its pack go after that player.
 			if creature.data.leash_tiles > 0.0:
 				begin_chase(creature, world, body, true)
@@ -147,12 +161,41 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	return false
 
 
+# los-cangrejos-hacen-cola: whether it may pinch `body` now: a place is free (its kind holds no more
+# than a pack's worth of them at one player), and its kind has not had its fill of them.
+func _has_turn(creature: Creature, world: CreatureWorld, body: PlayerBody) -> bool:
+	var places: int = creature.data.pack_call_max + 1
+	for mate: Creature in world.kin_of(creature):
+		var thief := mate.brain as NightThief
+		if thief != null and thief.place_at == body:
+			places -= 1
+	return places > 0 and not _had_enough_of(creature, world, body)
+
+
+# los-cangrejos-hacen-cola: whether its kind on this island has pinched `body` as often as it may.
+func _had_enough_of(creature: Creature, world: CreatureWorld, body: PlayerBody) -> bool:
+	var id: int = body.get_instance_id()
+	var times: int = pinched.get(id, 0)
+	for mate: Creature in world.kin_of(creature):
+		var thief := mate.brain as NightThief
+		if thief != null:
+			times += thief.pinched.get(id, 0)
+	return times >= world.threat.thief_bites_per_player
+
+
+## los-cangrejos-hacen-cola: one that is gone, tangled or asleep holds nobody's place.
+func drop_hold(_creature: Creature) -> void:
+	place_at = null
+
+
 # creature-tells: a called crab joins unless it has had enough of players, is busy fleeing, or the
-# call would take it nowhere (it has no leash).
-func join_chase(creature: Creature, _world: CreatureWorld, target: PlayerBody) -> bool:
+# call would take it nowhere (it has no leash), or its kind has had enough of that player.
+func join_chase(creature: Creature, world: CreatureWorld, target: PlayerBody) -> bool:
 	if chase_target != null or give_up_phase != GiveUp.NONE or state == State.FLEE or state == State.LIGHT_FLEE:
 		return false
 	if creature.data.leash_tiles <= 0.0 or not creature.carried.is_empty():
+		return false
+	if world != null and _had_enough_of(creature, world, target):
 		return false
 	chase_target = target
 	chase_origin = creature.position
@@ -165,7 +208,7 @@ func join_chase(creature: Creature, _world: CreatureWorld, target: PlayerBody) -
 func _chase(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	if chase_target == null:
 		return false
-	if bites >= world.threat.thief_bites or not world.prey().has(chase_target):
+	if bites >= world.threat.thief_bites or not world.prey().has(chase_target) or _had_enough_of(creature, world, chase_target):
 		end_chase()
 		return false
 	# A player in a light it minds, or on ground it shuns, is as far out of its reach as one in the water.

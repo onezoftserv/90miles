@@ -16,7 +16,11 @@ signal mark_changed(word: String)
 const SHADER: Shader = preload("res://scenes/ui/animo_veil.gdshader")
 const LEVEL_EPSILON: float = 0.001
 
-var locale: String = Habla.locale
+## ultima-vuelta: the language of its words, asked each time (unless one was set by hand): the pause menu may change it
+## in the middle of a run.
+var locale: String = "":
+	get:
+		return Habla.locale if locale.is_empty() else locale
 ## The Ánimo row (MetersHud sets it), or null: its label keeps reading "Ánimo".
 var row: MeterBar = null
 

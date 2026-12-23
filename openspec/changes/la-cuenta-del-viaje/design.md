@@ -30,7 +30,7 @@ earliness  9_999 - (minutes of the last mile / 5), never below 0
 ```
 
   Miles alone are not enough: the careful bot landed 12 of 20 trips, all tied at 90. Time before people would reward leaving Marisol on the pier.
-- **D4. Twelve whole numbers beside it**, in this order, for ever; a new one goes at the end and raises the first: layout (1), series, size of the party, landed (0 or 1), ending, minutes of the last mile, days of the trip, companions ashore, players dead, oficio, challenge (0: none), sittings. The mile is not among them because it is in the number (`RunScore.mile()`). Sittings are 1 and the series is `Serie.NUMBER` for every run, until `lo-que-toca-hoy` keeps both with the trip.
+- **D4. Twelve whole numbers beside it**, in this order, for ever; a new one goes at the end and raises the first: layout (1), series, size of the party, landed (0 or 1), ending, minutes of the last mile, days of the trip, companions ashore, players dead, oficio, challenge (0: none; with medidas, the sum of their fixed numbers, `las-medidas` D7), sittings. The mile is not among them because it is in the number (`RunScore.mile()`). Sittings are 1 and the series is `Serie.NUMBER` for every run, until `lo-que-toca-hoy` keeps both with the trip.
   - *Ending*: 0 everybody dead; 1 to 6, `DataEnums.Ending` plus one; 50, given up.
   - *Oficio*: 0 none, 1 Pescador, 2 Mecánico, 3 Maestro, 4 Médico, 5 Músico, 6 Ex-militar, 7 El Recomendado. A list in the code, and a test that says when an oficio has no number. Never the folder's order.
   - *Players dead*: rows with `dead` whose cause is not `REMOVED`. A friend whose line dropped while standing is not a loss, or groups would leave out whoever has the bad line. One who died and came back is alive.

@@ -9,22 +9,24 @@ extends RefCounted
 const KEY: String = "looks"
 
 
-## The looks of `aboard`, in the order they will be spawned: the slot a peer kept from the run that ended
-## (`carried`), otherwise the lowest one nobody holds or keeps; with the look each one picked (`pintas`).
+## The looks of `aboard`, in the order they will be spawned: the slot a peer kept from the run that ended or
+## had in the kept run (`carried`), unless somebody before them has it, otherwise the lowest one nobody holds or keeps; with the look each one picked (`pintas`).
 static func deal(aboard: Array[int], carried: Dictionary[int, int], pintas: Dictionary[int, String]) -> Dictionary[int, Array]:
 	var looks: Dictionary[int, Array] = {}
 	var taken: Dictionary[int, bool] = {}
 	for peer_id: int in aboard:
 		if carried.has(peer_id):
 			taken[clampi(carried[peer_id], 0, NetPeers.MAX_PLAYERS - 1)] = true
+	var given: Dictionary[int, bool] = {}
 	for peer_id: int in aboard:
-		var slot: int = 0
-		if carried.has(peer_id):
-			slot = clampi(carried[peer_id], 0, NetPeers.MAX_PLAYERS - 1)
-		else:
+		var slot: int = clampi(carried[peer_id], 0, NetPeers.MAX_PLAYERS - 1) if carried.has(peer_id) else -1
+		# Two of a kept run may have had the same one, one after the other: the first aboard has it.
+		if slot < 0 or given.has(slot):
+			slot = 0
 			while slot < NetPeers.MAX_PLAYERS - 1 and taken.has(slot):
 				slot += 1
 			taken[slot] = true
+		given[slot] = true
 		looks[peer_id] = [slot, pintas.get(peer_id, "")]
 	return looks
 

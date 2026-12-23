@@ -48,6 +48,12 @@ static func note_now() -> void:
 		_live._say(_live.happened())
 
 
+## ultima-vuelta: the picture was fitted again, to a window of `real` px.
+static func say_refitted(fitted: Vector2i, real: Vector2i) -> void:
+	if is_instance_valid(_live):
+		_live._say("picture fitted to %dx%d, window %dx%d: fitted again" % [fitted.x, fitted.y, real.x, real.y])
+
+
 ## The names in the party, for FaultReport to take out of whatever anyone else wrote.
 static func party_names() -> PackedStringArray:
 	var names := PackedStringArray()

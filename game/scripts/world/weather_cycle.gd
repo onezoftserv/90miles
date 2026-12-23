@@ -168,9 +168,10 @@ func pressure_weather_id() -> StringName:
 	return pressure.tuning.weather_id if pressure != null else &""
 
 
-## Takes the host's forecast flag.
+## Takes the host's forecast flag. de-a-dos: never while a storm falls here: on a client a moment
+## ahead of the host the rain that was forecast is in already.
 func apply_forecast(on: bool) -> void:
-	_set_forecast(on)
+	_set_forecast(on and not (current.is_storm or current.id == pressure_weather_id()))
 
 
 ## Islands reached, as the pressure reads it.
