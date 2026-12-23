@@ -9,7 +9,7 @@
 script = ExtResource("3_dl")
 id = &"ending_solo_title"
 speaker_id = &"narrator"
-text_es = "Solo."
+text_es = "{Solo|Sola}."
 text_en = "Solo."
 emotion = 0
 

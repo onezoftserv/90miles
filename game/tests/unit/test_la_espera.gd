@@ -136,8 +136,8 @@ func test_a_threat_a_storm_a_hit_and_a_press_end_it() -> void:
 	keeper.rest_for(1)
 	keeper.step(STEP_S)
 	storm = true
-	_expect_up(N.BED_STORM)
-	assert_eq(keeper.rest_for(1), N.BED_STORM)
+	_expect_up(N.WAIT_WARNED)
+	assert_eq(keeper.rest_for(1), N.WAIT_WARNED)
 	storm = false
 	keeper.rest_for(1)
 	keeper.step(STEP_S)

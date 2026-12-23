@@ -49,8 +49,5 @@ extends Resource
 ## The line for `level` in `locale`; "" with no lines. `landed`: some run of this player's has landed.
 func level_line(level: int, locale: String = Habla.locale, landed: bool = false) -> String:
 	if landed and level <= 0 and not landed_line_es.is_empty():
-		return landed_line_en if locale.begins_with("en") and not landed_line_en.is_empty() else landed_line_es
-	var lines: PackedStringArray = level_lines_en if locale.begins_with("en") and not level_lines_en.is_empty() else level_lines_es
-	if lines.is_empty():
-		return ""
-	return lines[clampi(level, 0, lines.size() - 1)]
+		return Habla.both(landed_line_es, landed_line_en, locale)
+	return Habla.of_lists(level_lines_es, level_lines_en, clampi(level, 0, level_lines_es.size() - 1), locale)

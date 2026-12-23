@@ -8,7 +8,7 @@ extends Node
 ##   client and a joiner and counts it down on each, so nothing of the keeper's own is sent. It sets
 ##   the run flag `huracan_avisado` at the warning and `huracan_paso` when the storm passes (run flags
 ##   mirror to every client).
-## - Every peer: `came_in` when the storm starts on this peer's sky and `passed` when it ends, for
+## - Every peer: `came_in` when the storm starts (a client: once the host says it is in) and `passed` when it ends, for
 ##   the island (the host's breakage) and the HUD; `sea_closed` while it is warned or blowing
 ##   (IslandRoutes refuses every start, the raft's prompt says why) and `ties_open` until it comes in
 ##   (the raft offers its tie).
@@ -178,6 +178,11 @@ func _on_weather_changed(weather_id: StringName) -> void:
 		if is_host():
 			_session.run_record.set_flag(PASSED_FLAG)
 		passed.emit()
+
+
+## The storm is in and what it breaks is broken on this peer.
+func has_broken() -> bool:
+	return _broke and is_blowing()
 
 
 # The host breaks things as the storm comes in; a client, whose own count may be ahead, once the host says

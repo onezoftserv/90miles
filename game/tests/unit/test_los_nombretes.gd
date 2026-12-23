@@ -61,6 +61,50 @@ func test_solo_gets_one_too() -> void:
 	assert_false(none[0].contains("%"))
 
 
+# palabra-de-balsero: what counts for a nickname is what its words say.
+func test_solo_getting_yourself_up_is_no_first_aid() -> void:
+	var session := _session(false)
+	var yuni := session.body(CoopSession.HOST_ID)
+	yuni.inventory.add(&"rain_cup", 1)
+	await wait_physics_frames(2)
+	yuni.meters.add(DataEnums.Meter.HEALTH, -yuni.meters.health)
+	assert_true(yuni.meters.last_stand)
+	assert_true(session.use_for(CoopSession.HOST_ID, 0, UsePlan.choose(yuni, 0, session).use_index, 0), "they drink")
+	assert_false(yuni.meters.last_stand, "and are up")
+	assert_eq(Fechorias.of(yuni).count(D.RAISED), 0)
+
+
+func test_solo_what_a_snare_caught_did_not_come_out_of_the_water() -> void:
+	var session := _session(false)
+	var yuni := session.body(CoopSession.HOST_ID)
+	for id: StringName in [&"hutia_raw", &"crab_raw", &"lobster"]:
+		var item: WorldItem = session.spawn_pickup(id, 1, HERE, 0.0, HERE)
+		item.harvest_hold_s = 1.0
+		item._on_interacted(yuni)
+	assert_eq(yuni.inventory.count_id(&"hutia_raw"), 1)
+	assert_eq(yuni.inventory.count_id(&"lobster"), 1)
+	assert_eq(Fechorias.of(yuni).count(D.FISHED), 1, "the lobster")
+
+
+func test_every_deed_is_counted_somewhere() -> void:
+	var source: String = ""
+	for path: String in _scripts("res://scripts") + _scripts("res://scenes"):
+		if not path.ends_with("/fechorias.gd"):
+			source += FileAccess.get_file_as_string(path)
+	for deed: String in D.keys():
+		assert_true(source.contains("Deed.%s" % deed), "nobody ever counts %s" % deed)
+
+
+func _scripts(folder: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			found.append(folder.path_join(file))
+	for under: String in DirAccess.get_directories_at(folder):
+		found.append_array(_scripts(folder.path_join(under)))
+	return found
+
+
 func test_the_things_friends_do() -> void:
 	var session := _session(true)
 	var yuni := session.body(CoopSession.HOST_ID)
@@ -79,6 +123,11 @@ func test_the_things_friends_do() -> void:
 	papo.meters.add(DataEnums.Meter.HEALTH, -papo.meters.health)
 	assert_true(papo.meters.downed)
 	assert_eq(Fechorias.of(papo).count(D.WENT_DOWN), 1)
+	yuni.inventory.add(&"rain_cup", 1)
+	var slot: int = yuni.inventory.slots.find_custom(func(each: InventorySlot) -> bool: return each.item_id == &"rain_cup")
+	assert_true(session.use_for(CoopSession.HOST_ID, slot, 1, PAPO), "a cup of water for Papo")
+	assert_false(papo.meters.downed)
+	assert_eq(Fechorias.of(yuni).count(D.RAISED), 1)
 
 
 func test_nobody_shares_one_and_the_farthest_goes_first() -> void:

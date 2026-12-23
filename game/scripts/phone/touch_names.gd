@@ -21,8 +21,18 @@ const ACTIONS: Dictionary[StringName, StringName] = {
 	&"move_left": &"stick", &"move_right": &"stick",
 }
 
-## The player plays on the glass.
+## The device the glass's own presses say they come from: no gamepad has this number.
+const DEVICE: int = 64
+
+## The game runs on a phone.
 static var on: bool = false
+## con-mando-y-teclas: the player holds a real gamepad or a keyboard, and the buttons on the glass are put away.
+static var away: bool = false
+
+
+## Whether the player plays on the glass.
+static func glass() -> bool:
+	return on and not away
 
 
 static func letter(picture: StringName) -> String:
@@ -40,4 +50,4 @@ static func has(words: String) -> bool:
 
 ## The picture of `action`'s button, or "" for one the glass has no button for (its gamepad name stays).
 static func of(action: StringName) -> String:
-	return letter(ACTIONS.get(action, &"")) if on else ""
+	return letter(ACTIONS.get(action, &"")) if glass() else ""

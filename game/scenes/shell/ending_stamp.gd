@@ -11,6 +11,7 @@ const EMPTY_TEXT: String = "¿?"
 
 ## The look the player picked (Pinta), "" for the slot's own.
 var pinta: String = ""
+var slot: int = 0
 ## The ending on show, or &"" for the empty page.
 var shown_id: StringName = &""
 
@@ -47,7 +48,7 @@ func picture() -> EndingPicture:
 func _build(id: StringName) -> bool:
 	if _frames.has(id):
 		return true
-	var made: EndingPicture = EndingPicture.for_album(id, pinta, GameState.content)
+	var made: EndingPicture = EndingPicture.for_album(id, pinta, GameState.content, slot)
 	if made == null:
 		return false
 	var frame := SubViewportContainer.new()

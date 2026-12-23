@@ -363,6 +363,9 @@ func test_the_waiting_line_marks_a_dropped_teammate() -> void:
 	var marked := func() -> bool: return GameShell.waiting_text(dayana) == "En la orilla. Esperando a: Papo (desconectado)"
 	assert_true(await wait_until(marked, TIMEOUT_S), "Dayana's line: %s" % GameShell.waiting_text(dayana))
 	assert_eq(GameShell.waiting_text(host), "En la orilla. Esperando a: Papo (desconectado)", "and the host's")
+	# mijo-y-mija: and of a woman as of a woman.
+	host.body(papo_id).pinta = "body_woman:0:hair_6"
+	assert_eq(GameShell.waiting_text(host), "En la orilla. Esperando a: Papo (desconectada)")
 	assert_true(host.is_dropped(papo_id))
 
 

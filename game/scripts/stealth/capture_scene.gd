@@ -404,14 +404,14 @@ func _resolve(scene: DialogueData) -> Array[Dictionary]:
 			if not ConditionCheck.all_hold(line.conditions, actor, _party):
 				continue
 			var speaker_id: StringName = line.speaker_id if not line.speaker_id.is_empty() else scene.npc_id
-			lines.append({"id": line.id, "speaker": speaker_id, "peer": speaker_peer if speaker_id == PLAYER_SPEAKER else 0, "text": line.text_es})
+			lines.append({"id": line.id, "speaker": speaker_id, "peer": speaker_peer if speaker_id == PLAYER_SPEAKER else 0, "text": Habla.said(line.text_es, false)})
 			if lines.size() >= MAX_LINES:
 				return lines
 		if state == ACT_STATE and not _brought_by.is_empty():
 			var found := _entry(scene, StringName(FOUND_PREFIX + String(_brought_by)), actor)
 			if found != null:
 				for line: DialogueLineData in found.lines:
-					lines.append({"id": line.id, "speaker": scene.npc_id, "peer": 0, "text": line.text_es})
+					lines.append({"id": line.id, "speaker": scene.npc_id, "peer": 0, "text": Habla.said(line.text_es, false)})
 		if entry.next_state.is_empty():
 			_outcome = entry
 		state = entry.next_state
@@ -564,7 +564,14 @@ func current_text(locale: String) -> String:
 	var line := _line(current_scene_id, current_line_id)
 	if line == null:
 		return ""
-	return line.text_in(locale)
+	# mijo-y-mija: a player's plea is their own; the officers speak to whoever is reading.
+	return line.text_in(locale, false, _session.is_woman(current_speaker_peer) if current_speaker_peer != 0 else Habla.woman)
+
+
+## How long the current line holds: its Spanish as said to a man, so every screen gives it the same time.
+func current_hold_s() -> float:
+	var line := _line(current_scene_id, current_line_id)
+	return hold_s(Habla.said(line.text_es, false) if line != null else "")
 
 
 ## la-habladera: how the current line is said.

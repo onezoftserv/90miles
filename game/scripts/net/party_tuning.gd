@@ -30,6 +30,8 @@ const STANDARD_PATH: String = "res://resources/party_tuning.tres"
 @export_group("Hands")
 ## coop-hands "Hand-over": seconds the give button is held before the request goes to the host.
 @export var handover_hold_s: float
+## hasta-aqui: seconds a player on the ground whom nobody can help holds interact to end their wait.
+@export var let_go_hold_s: float
 ## coop-hands "Revive pays": morale the reviver gains when their use stands a downed teammate up.
 @export var revive_morale: float
 ## coop-hands "The downed cost": morale each standing player loses per second for each teammate

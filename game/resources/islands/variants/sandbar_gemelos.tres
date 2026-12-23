@@ -74,7 +74,7 @@ group = &"dune"
 [sub_resource type="Resource" id="Resource_sign_n"]
 script = ExtResource("4_sign")
 glyph = "n"
-text_es = "Pa'l que venga detrás: la Florida 'tá a noventa millas, pa'l norte. Arma una balsa con palos, cámaras y soga, y zarpa de noche o con la turbonada: de día la lancha te ve."
+text_es = "Pa' quien venga detrás: la Florida 'tá a noventa millas, pa'l norte. Arma una balsa con palos, cámaras y soga, y zarpa de noche o con la turbonada: de día la lancha te ve."
 text_en = "For whoever comes next: Florida's ninety miles north. Build a raft from wood, tubes and rope, and set off at night or in a squall: by day the patrol boat sees you."
 
 [sub_resource type="Resource" id="Resource_sign_m"]

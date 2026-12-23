@@ -26,7 +26,7 @@ const INVISIBLE: int = 4
 
 ## {"runtime", "render", "view"}: the engine's way to make an Android errand of a Callable, its picture and the
 ## Android view that is. Empty off a phone. Tests answer it.
-var phone: Callable = _this_phone
+var phone: Callable = this_phone
 ## How many pictures have been drawn, and what time it is.
 var drawn: Callable = Engine.get_frames_drawn
 var now_ms: Callable = Time.get_ticks_msec
@@ -114,8 +114,8 @@ func _show() -> void:
 	_view.call(&"setVisibility", VISIBLE)
 
 
-# Asked for by name, as PhoneNet does: nothing here exists on another system.
-static func _this_phone() -> Dictionary:
+## Asked for by name, as PhoneNet does: nothing here exists on another system.
+static func this_phone() -> Dictionary:
 	if not Engine.has_singleton(RUNTIME):
 		return {}
 	var runtime: Object = Engine.get_singleton(RUNTIME)

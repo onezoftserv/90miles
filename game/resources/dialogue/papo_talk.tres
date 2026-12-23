@@ -163,7 +163,7 @@ text_en = "Water. It's missing something, but I appreciate it."
 script = ExtResource("3_line")
 id = &"papo_flask_rum"
 speaker_id = &"papo"
-text_es = "¡Ron! Mijo, tú llegas a Miami cargao en hombros."
+text_es = "¡Ron! Mijo, tú llegas a Miami en hombros."
 text_en = "Rum! Mijo, you're getting to Miami carried on my shoulders."
 emotion = 1
 
@@ -212,8 +212,8 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"papo_ending_beach"
 speaker_id = &"narrator"
-text_es = "Papo vira pa'trás y le da dos palmadas a lo que nos trajo, como a su Chevy: «Cosa de na', mijo. Diez minutos y lo dejo nuevo»."
-text_en = "Papo turns back and pats whatever got us here, twice, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
+text_es = "Papo vira pa'trás y le da dos palmadas a la Florida, como a su Chevy: «Cosa de na', mijo. Diez minutos y la dejo nueva»."
+text_en = "Papo turns back and gives Florida two pats, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach"]
@@ -350,7 +350,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_greet_otra_vez_1"),
 script = ExtResource("3_line")
 id = &"papo_greet_otra_vez_b_1"
 speaker_id = &"papo"
-text_es = "Mira, llegó mi cliente fijo. Te cobro lo mismo de la otra vez: na'."
+text_es = "Mira, llegó mi {cliente fijo|clienta fija}. Te cobro lo mismo de la otra vez: na'."
 text_en = "Look, my regular's here. I'll charge you the same as last time: nothing."
 emotion = 5
 
@@ -968,7 +968,7 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("k_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_papo_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -985,6 +985,12 @@ script = ExtResource("k_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_papo_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"papo_noticias_fardo"
@@ -993,7 +999,7 @@ text_es = "Carga sin guía y sin nombre. En el paradero eso lo firmaba el que 't
 text_en = "Cargo with no papers and no name on it. At the depot, whoever was on vacation signed for that."
 emotion = 5
 slot = &"fardo"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("k_condition")
@@ -1079,7 +1085,7 @@ ref_id = &"domino_hasta_que_amanezca"
 script = ExtResource("3_line")
 id = &"papo_noticias_domino"
 speaker_id = &"papo"
-text_es = "Del dominó se sale como de mi guagua, mijo: molío, contento y sin un peso."
+text_es = "Del dominó se sale como de mi guagua, mijo: {molío, contento|molía, contenta} y sin un peso."
 text_en = "You get out of dominoes the way you got off my guagua, mijo: beat up, happy and broke."
 emotion = 5
 slot = &"domino"
@@ -1472,8 +1478,8 @@ slot = &"yuma"
 script = ExtResource("3_line")
 id = &"papo_mar_borda_1"
 speaker_id = &"papo"
-text_es = "¡Se bajó un pasajero en marcha! ¡Sube, mijo!"
-text_en = "Somebody got off while we're moving! Climb on, mijo!"
+text_es = "¡Se me bajó gente en marcha! ¡Pa'rriba, que esto no para!"
+text_en = "Somebody got off while we're moving! Hop back on!"
 emotion = 4
 slot = &"borda"
 
@@ -1551,8 +1557,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table_b")])
 script = ExtResource("3_line")
 id = &"papo_ending_alone_b"
 speaker_id = &"narrator"
-text_es = "En el parqueo hay un Chevy viejo, brillando como nuevo. Le das la vuelta entera y le dices bajito lo que le hubiera dicho Papo: «Te falta calle, mijo»."
-text_en = "There's an old Chevy in the parking lot, shining like new. You walk all the way around it and tell it, for Papo: \"You need to get out more, mijo.\""
+text_es = "En el parqueo hay un Chevy viejo, brillando como nuevo. Le das la vuelta entera y le dices bajito lo que le hubiera dicho Papo: «Te falta calle, {mijo|mijo}»."
+text_en = "There's an old Chevy in the parking lot, shining like new. You walk all the way around it and tell it, for Papo: \"You need to get out more, {mijo|mijo}.\""
 
 [sub_resource type="Resource" id="State_ending_alone_b"]
 script = ExtResource("2_state")
@@ -1563,8 +1569,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_alone_b")])
 script = ExtResource("3_line")
 id = &"papo_ending_deck_b"
 speaker_id = &"narrator"
-text_es = "Papo se brinda a arreglarle la grúa al guardacostas. «Diez minutos, mijo». A las dos horas la grúa funciona, y sobra una tuerca que nadie se atreve a mencionar."
-text_en = "Papo offers to fix the cutter's crane. \"Ten minutes, mijo.\" Two hours later the crane works, and there's a nut left over that nobody dares mention."
+text_es = "Papo se brinda a arreglarle la grúa al guardacostas. «Diez minutos, {mijo|mijo}». A las dos horas la grúa funciona, y sobra una tuerca que nadie se atreve a mencionar."
+text_en = "Papo offers to fix the cutter's crane. \"Ten minutes, {mijo|mijo}.\" Two hours later the crane works, and there's a nut left over that nobody dares mention."
 
 [sub_resource type="Resource" id="State_ending_deck_b"]
 script = ExtResource("2_state")

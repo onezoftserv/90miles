@@ -113,8 +113,8 @@ func test_one_board_breaks_and_the_other_rides_on() -> void:
 # --- Board hits -----------------------------------------------------------------------------------
 
 func test_hits_go_round_the_boards() -> void:
-	var crossing := CrossingRig.make(self, &"test_board", 3, 0.0, 90.0, _beats([[1.0, ROCK], [2.0, SHARK]]))
-	CrossingRig.run(crossing, 2.1)
+	var crossing := CrossingRig.make(self, &"test_board", 3, 0.0, 90.0, _beats([[1.0, ROCK], [7.0, SHARK]]))
+	CrossingRig.run(crossing, 7.1)
 	assert_eq(_boards(crossing, 3), [20.0, 40.0, 60.0] as Array[float])
 
 

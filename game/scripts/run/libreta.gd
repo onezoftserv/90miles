@@ -85,8 +85,7 @@ static func reading_time(text: String) -> float:
 
 ## "Día 2 · Milla 20" for `entry` in `locale`.
 static func header(entry: Dictionary, locale: String = Habla.locale) -> String:
-	var form: String = HEADER_EN if locale.begins_with("en") else HEADER_ES
-	return form % [entry.get("day", 1), entry.get("mile", 0)]
+	return Habla.both(HEADER_ES, HEADER_EN, locale) % [entry.get("day", 1), entry.get("mile", 0)]
 
 
 ## The text of `entry` in `locale` (English falls back to Spanish).
@@ -215,15 +214,16 @@ func last_entry() -> Dictionary:
 
 
 ## What the sandbar note reads in `locale`, from `from`'s frame: the line a run before left
-## (`left_es`, `left_en`), or the default line when there is none.
+## (`left_es`, `left_en`), or the default line when there is none. mijo-y-mija: as it is written: the island
+## makes the note before this peer's player stands on it, and the sign says it when it is read.
 static func left_note(from: DeathLines, locale: String, left_es: String = "", left_en: String = "") -> String:
 	var frame := from.line_for(LEFT_NOTE, 0, 0)
 	var first := from.line_for(LEFT_DEFAULT, 0, 0)
-	var left: Dictionary = {"es": left_es, "en": left_en}
+	var left: String = Habla.raw(left_es, left_en, locale)
 	if left_es.is_empty():
-		left = {"es": first.text_es if first != null else "", "en": first.text_en if first != null else ""}
-	var form: String = DeathLines.text(frame, locale)
-	return form % text(left, locale) if form.contains("%s") else text(left, locale)
+		left = first.raw_in(locale) if first != null else ""
+	var form: String = frame.raw_in(locale) if frame != null else ""
+	return form % left if form.contains("%s") else left
 
 
 # The stop's own line: what is left unread about the cay (`isle`), then its pool (or the shared one), by a

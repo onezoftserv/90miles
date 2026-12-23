@@ -40,4 +40,4 @@ extends Resource
 
 ## cada-cayo-su-nombre: the landing line in `locale`.
 func landing_line(locale: String) -> String:
-	return landing_line_en if locale.begins_with("en") and not landing_line_en.is_empty() else landing_line_es
+	return Habla.both(landing_line_es, landing_line_en, locale)

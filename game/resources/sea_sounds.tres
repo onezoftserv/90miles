@@ -12,6 +12,7 @@ hit_big_id = &"hit_big"
 struck_within_s = 0.6
 hit_over = 0.6
 break_id = &"raft_break"
+dive_id = &"big_splash"
 refloat_id = &"raft_refloat"
 mend_id = &"lash_plank"
 leak_open_id = &"leak_spurt"

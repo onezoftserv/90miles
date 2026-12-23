@@ -142,9 +142,9 @@ func grouped_flags(positions: Array[Vector2]) -> Array[bool]:
 
 ## The warning line in `locale`.
 func warning_line(locale: String = Habla.locale) -> String:
-	return warning_en if locale == "en" else warning_es
+	return Habla.both(warning_es, warning_en, locale)
 
 
 ## The line as the wave leaves, in `locale`.
 func raid_line(locale: String = Habla.locale) -> String:
-	return raid_en if locale == "en" else raid_es
+	return Habla.both(raid_es, raid_en, locale)

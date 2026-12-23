@@ -14,31 +14,34 @@ const SHUT_SHARE: float = 0.72
 var figure: AnimatedSprite2D = null
 ## The pinta the figure wears ("" is the slot's own look).
 var pinta: String = ""
+## mijo-y-mija: the seat of whoever is asked, whose clothes and own look the figure has.
+var slot: int = 0
 var shut: bool = false
 
 
-## Shows `picture` with the figure of `worn`; `closed` leaves it dark and empty.
-func show_place(picture: Texture2D, worn: String, closed: bool = false) -> void:
+## Shows `picture` with the figure of `worn` in seat `seat`; `closed` leaves it dark and empty.
+func show_place(picture: Texture2D, worn: String, closed: bool = false, seat: int = 0) -> void:
 	texture = picture
 	visible = picture != null
 	shut = closed
-	if figure == null or worn != pinta:
-		_dress(worn)
+	if figure == null or worn != pinta or seat != slot:
+		_dress(worn, seat)
 	figure.visible = not shut
 	queue_redraw()
 
 
-func _dress(worn: String) -> void:
+func _dress(worn: String, seat: int) -> void:
 	pinta = worn
+	slot = seat
 	if figure == null:
 		figure = AnimatedSprite2D.new()
 		figure.name = &"Figure"
 		figure.centered = false
 		figure.offset = PlayerPose.OFFSET
 		figure.position = FEET - Vector2(0.0, PlayerLook.FEET_PX)
-		figure.material = LobbyCrew.clothes_of(0)
 		add_child(figure)
-	figure.sprite_frames = LookComposer.compose(Pinta.apply(BodyArt.standard().look_for_slot(0), worn)).frames
+	figure.material = LobbyCrew.clothes_of(slot)
+	figure.sprite_frames = LookComposer.compose(Pinta.apply(BodyArt.standard().look_for_slot(slot), worn)).frames
 	figure.play(ANIMATION)
 
 

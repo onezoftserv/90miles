@@ -28,5 +28,5 @@ func is_favour() -> bool:
 ## The row's name in `locale`: the favour's words, or the item's name.
 func display_name(locale: String = Habla.locale) -> String:
 	if is_favour():
-		return name_en if locale.begins_with("en") and not name_en.is_empty() else name_es
+		return Habla.both(name_es, name_en, locale)
 	return HudText.item_name(item_id, locale)

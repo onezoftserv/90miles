@@ -229,7 +229,7 @@ func _process(delta: float) -> void:
 	var off: bool = typing or _menu_open()
 	# sin-apretar: one press opens the wheel and the next picks what it points at.
 	# con-los-dedos: a finger that slides to a phrase picks it by leaving the glass.
-	var one: bool = PlayerInput.one_press and not TouchNames.on
+	var one: bool = PlayerInput.one_press and not TouchNames.glass()
 	var held: bool = _press.read(one, Input.is_action_pressed(ACTION), not off) and not off
 	if off:
 		# The menu came over the wheel: nothing was picked.
@@ -270,8 +270,8 @@ func _by_pad() -> bool:
 
 
 func _stick() -> Vector2:
-	if TouchNames.on:
-		return Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if TouchNames.glass():
+		return Vector2(Input.get_joy_axis(TouchNames.DEVICE, JOY_AXIS_RIGHT_X), Input.get_joy_axis(TouchNames.DEVICE, JOY_AXIS_RIGHT_Y))
 	# Any connected gamepad: one plugged in after another is not device 0.
 	for device: int in Input.get_connected_joypads():
 		var stick := Vector2(Input.get_joy_axis(device, JOY_AXIS_RIGHT_X), Input.get_joy_axis(device, JOY_AXIS_RIGHT_Y))

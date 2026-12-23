@@ -40,6 +40,8 @@ var room: Vector2 = Vector2(0.0, PhoneFit.BASE.x)
 var _finger: int = -1
 var _index: int = -1
 var _held_s: float = 0.0
+# telefono-humilde: the row as it was drawn last.
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -63,10 +65,10 @@ static func row_of(count: int, within: Vector2) -> Rect2:
 	return Rect2(left, TOP_PX, wide, TALL_PX)
 
 
-## The strip whose slots are here now, or null: outside a run, at sea, under a menu, and while the run's
-## picture is covered, the strip has them back.
+## The strip whose slots are here now, or null: outside a run, at sea, under a menu, with a gamepad or keys in
+## hand, and while the run's picture is covered, the strip has them back.
 func strip() -> InventoryStrip:
-	if not is_instance_valid(shell) or not is_instance_valid(shell.hud) or shell.flow != GameShell.Flow.RUN:
+	if TouchNames.away or not is_instance_valid(shell) or not is_instance_valid(shell.hud) or shell.flow != GameShell.Flow.RUN:
 		return null
 	var found: InventoryStrip = shell.hud.strip
 	if not is_instance_valid(found) or not is_instance_valid(found.body) or not found.is_visible_in_tree():
@@ -160,10 +162,23 @@ func _process(delta: float) -> void:
 			found.card_on_glass = found.card_on_glass or _held_s >= HOLD_S
 	# It goes out with the picture it stands on.
 	modulate.a = 1.0 - shell.fade.alpha if is_instance_valid(shell) and is_instance_valid(shell.fade) else 1.0
-	queue_redraw()
+	var now: Array = _to_draw(found)
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
 
 
 # --- drawing ----------------------------------------------------------------------------------------
+
+# telefono-humilde: all that _draw reads and that changes with no `lay_out`.
+func _to_draw(found: InventoryStrip) -> Array:
+	if found == null:
+		return []
+	var now: Array = [_index, found.card_shown()]
+	for index: int in found.slot_count():
+		now.append(found.slot_view(index).looks())
+	return now
+
 
 func _draw() -> void:
 	var found := strip()
@@ -182,8 +197,8 @@ func _draw() -> void:
 # What `view` says, in `rect`. The well keeps the picture's own pixels; what is in it has larger ones, a whole
 # number of the screen's each.
 func _draw_slot(view: StripSlot, rect: Rect2) -> void:
-	var px: float = float(fit.scale)
-	var from: Vector2 = fit.picture().position + rect.position * px
+	var px: float = fit.scale
+	var from: Vector2 = (fit.picture().position + rect.position * px).round()
 	draw_set_transform(from, 0.0, Vector2(px, px))
 	draw_style_box(get_theme_stylebox(&"panel", view.theme_type_variation), Rect2(Vector2.ZERO, rect.size))
 	var dot: float = maxf(1.0, floorf((minf(rect.size.x, rect.size.y) - 2.0 * ICON_EDGE_PX) * px / ICON_PX))

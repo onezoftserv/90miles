@@ -27,8 +27,8 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_morale"), SubResou
 [resource]
 script = ExtResource("2_item")
 sprite = ExtResource("icon")
-description_es = "Dos cocos secos con piedrecitas dentro y un palo. Te suben el ánimo a ti y al que tengas cerca, y se oyen desde lejos: la lancha también tiene oídos. Al Músico el trabajo le va dando sabor, y con sabor le sale una canción entera."
-description_en = "Two dry coconuts with pebbles inside and a stick. They lift your spirits and those of anyone near you, and they carry a long way: the patrol boat has ears too. Work fills the Músico with sabor, and with sabor a whole song comes out."
+description_es = "Dos cocos secos con piedrecitas dentro y un palo. Te suben el ánimo a ti y a quien tengas cerca, y se oyen desde lejos: la lancha también tiene oídos. Si la música es tu oficio, el trabajo te va dando sabor, y con sabor te sale una canción entera."
+description_en = "Two dry coconuts with pebbles inside and a stick. They lift your spirits and those of anyone near you, and they carry a long way: the patrol boat has ears too. If music is your trade, the work fills you with sabor, and with sabor a whole song comes out."
 category = 3
 tags = Array[int]([2])
 weight = 0.5

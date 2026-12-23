@@ -137,7 +137,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_chat_3"
 speaker_id = &"otros_balseros"
-text_es = "Vimos una balsa vacía ayer. Mi socio, por educación, le preguntó quién era el último. Nadie contestó, y remamos el doble."
+text_es = "Vimos una balsa vacía ayer. Mi {socio|socio}, por educación, le preguntó quién era el último. Nadie contestó, y remamos el doble."
 text_en = "We saw an empty raft yesterday. My buddy, out of habit, asked who was last in line. Nobody answered, and we rowed twice as hard."
 emotion = 2
 

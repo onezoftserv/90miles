@@ -67,7 +67,7 @@ func test_solo_the_launch_prompt_warns_a_tired_player_and_only_them() -> void:
 	body.meters.energy = CrossingTuning.standard().launch_tired_below
 	assert_true(InteractPrompt.tired_lines(body, words, "es").is_empty())
 	body.meters.energy -= 1.0
-	assert_eq(InteractPrompt.tired_lines(body, words, "es"), PackedStringArray(["Flojo: si caes, nadas poco."]))
+	assert_eq(InteractPrompt.tired_lines(body, words, "es"), PackedStringArray(["Débil: si caes, nadas poco."]))
 	for locale: String in ["es", "en"]:
 		assert_lte(InteractPrompt.tired_lines(body, words, locale)[0].length(), 30, "the prompt's line")
 

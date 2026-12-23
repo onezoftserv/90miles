@@ -18,7 +18,7 @@ const COST_SHORT_ONE: String = "Cuesta %d puntos. Te falta uno."
 const COST_CLOSED: String = "Cuesta %d puntos."
 const ON: String = "Lo lleva tu balsa. Otra vez y se lo quitas."
 const OWNED: String = "Es tuyo. Dale y va en tu balsa."
-const NOTE: String = "Tu balsa lleva un nombre y una cosa en el palo. No ayudan en nada: dan gusto."
+const NOTE: String = "Un nombre y una cosa en el palo: no ayudan, dan gusto. En partida ajena, el nombre lo pone quien hospeda."
 const NOTE_CLOSED: String = "Primero lo que ayuda: cuando compres todas las ventajas, los puntos son para la balsa."
 const NOTE_ALL: String = "Ya es la balsa mejor puesta del Estrecho."
 ## On a phone the first tap reads a row and the second buys it: what is bought is not given back.
@@ -150,7 +150,7 @@ func describe(ware: RaftWare) -> void:
 # con-los-dedos: a finger reads a row only by pressing it, so on a phone the first tap on one that can be bought
 # shows it and the second buys it. What is bought goes on and off with one, as everywhere.
 func _on_pressed(ware: RaftWare) -> void:
-	if TouchNames.on and _touched != ware and RaftShop.can_buy(_perfil, ware.id):
+	if TouchNames.glass() and _touched != ware and RaftShop.can_buy(_perfil, ware.id):
 		_touched = ware
 		describe(ware)
 		hint.text = Habla.t(COST_AGAIN) % ware.cost

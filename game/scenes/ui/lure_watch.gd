@@ -4,7 +4,8 @@ extends Node
 ## row when the guard comes ashore for the players' own smoke or noise and nobody watches the sea, and when
 ## that ends (the squad back aboard, or somebody spotted). With the fire too near the built raft it says
 ## that instead. It reads synced state and writes nothing to the run. Someone else's signal fire has lines
-## of its own (Humareda) and is left to them.
+## of its own (Humareda) and is left to them. When it ends in a squall (the boat goes to port) or in fog, nobody
+## watches the sea: the weather's own line says so (WeatherWatch), and this says nothing.
 
 ## recien-llegao, sound only (GuardWord): the line `key` is shown.
 signal told(key: StringName)
@@ -57,12 +58,14 @@ func step() -> void:
 	_open = _is_open()
 	if _boat == was:
 		return
+	# In a squall or fog no boat sees a launch: neither that it is watched nor that the raft shows from there.
+	var blind: bool = LaunchSight.blind_in(LaunchSight.weather_of(session))
 	if _boat != null:
 		if _open:
 			_say(NOISE_LINE if PatrolData.ALERT_CAUSES[_boat.alert_cause] == &"noise" else SMOKE_LINE)
-		elif Objective.raft_built(session) and not _is_others_fire():
+		elif Objective.raft_built(session) and not _is_others_fire() and not blind:
 			_say(NEAR_LINE)
-	elif was_open:
+	elif was_open and not blind:
 		_say(WATCHING_LINE if was == null or was.squad_state == PatrolRoute.Squad.NONE else SPOTTED_LINE)
 
 

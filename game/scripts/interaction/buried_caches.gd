@@ -64,18 +64,18 @@ static func pick_cells(built: IslandLayout, rows: BuriedCacheTable, cache_seed: 
 	rng.seed = cache_seed
 	if rng.randf() >= rows.island_chance:
 		return picked
-	var free: Array[Vector2i] = free_cells(built, rows)
+	var ground: Array[Vector2i] = free_cells(built, rows)
+	var free: Array[Vector2i] = ground
 	while picked.size() < rows.max_per_island and not free.is_empty():
 		var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
 		picked.append(cell)
 		free = free.filter(func(other: Vector2i) -> bool: return _apart(other, cell) > rows.clear_tiles)
 	# al-pie-de-la-flecha: never under the arrow post, whose press it took until it was dug up. Moved after
 	# the rolls, so no other cache of any run changes.
-	if not picked.is_empty():
-		var under: int = picked.find(RumboKeeper.cell_near_site(built))
-		var beside: Vector2i = RumboKeeper.cell_beside(built, picked[under]) if under >= 0 else RumboKeeper.NO_CELL
-		if beside != RumboKeeper.NO_CELL:
-			picked[under] = beside
+	for index: int in picked.size():
+		var room: Array[Vector2i] = ground.filter(func(cell: Vector2i) -> bool:
+			return picked.all(func(other: Vector2i) -> bool: return other == picked[index] or _apart(cell, other) > rows.clear_tiles))
+		picked[index] = RumboKeeper.off_post(built, picked[index], room)
 	picked.sort_custom(_reading_order)
 	return picked
 

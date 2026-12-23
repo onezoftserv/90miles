@@ -48,9 +48,4 @@ func seen_tiles(phase: DataEnums.DayPhase) -> float:
 
 ## The word `key` in `locale` (Spanish when the English is missing).
 func word(key: StringName, locale: String = Habla.locale) -> String:
-	var pair: PackedStringArray = words.get(key, PackedStringArray())
-	if pair.is_empty():
-		return ""
-	if locale == "en" and pair.size() > 1 and not pair[1].is_empty():
-		return pair[1]
-	return pair[0]
+	return Habla.of_pair(words.get(key, PackedStringArray()), locale)
