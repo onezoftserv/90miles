@@ -202,7 +202,7 @@ func test_solo_on_the_first_island_the_games_own_raft_and_boat() -> void:
 	keeper.wake_for(1, N.NONE)
 	body.global_position = Objective.launch_point(session)
 	if not body.terrain.is_shaded(body.cell()) and not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
-		assert_eq(keeper.hint_text(), "Pa' esperar la noche, [R] a la sombra")
+		assert_eq(keeper.hint_text(), "Pa' esperar la noche, [R] bajo techo")
 	else:
 		assert_true(TerrainQuery.is_water(body.terrain.terrain_at(body.cell())), "the raft lies in the water")
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:

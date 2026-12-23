@@ -181,3 +181,45 @@ func test_the_reefs_tiger_hears_the_first_pull() -> void:
 	assert_eq(CreatureNav.cell_of(tiger.nest), dive.middle_cell, "the engine room is hers now")
 	assert_eq(tiger.prowl_range(), dive.poi.dive_calls_range_tiles)
 	assert_true(tiger.world.nav.joined(tiger.data.keep_off_shore_tiles, CreatureNav.cell_of(tiger.position), dive.middle_cell), "and she can get there")
+
+
+func test_the_lone_player_over_the_engine_is_told_how_to_go_down_and_when_they_come_up_too_soon() -> void:
+	var body: PlayerBody = await _aboard()
+	assert_not_null(body)
+	if body == null:
+		return
+	var dive := HoleDive.of(shell.session)
+	dive.set_physics_process(false)
+	var lines: DiveWatch = shell.hud.dive_watch
+	lines.set_process(false)
+	lines.step()
+	lines.guide(STEP_S)
+	assert_eq(lines.last_line, "", "ashore nothing is said")
+	body.global_position = IslandLayout.cell_center(dive.middle_cell)
+	body.intent = MoveIntent.create()
+	body.advance(STEP_S)
+	lines.guide(STEP_S)
+	assert_eq(lines.last_line, "Aquí abajo hay algo. Mantén [Ctrl] y aguanta abajo.")
+	lines.last_line = ""
+	lines.guide(STEP_S)
+	assert_eq(lines.last_line, "", "once, not every frame")
+	# A tap: down and up again before the engine gives.
+	_told_dive(body, dive, lines, 0.5)
+	assert_eq(dive.count, 0)
+	assert_eq(lines.last_line, "Subiste antes de tiempo. Mantén [Ctrl] hasta que ceda.")
+	_told_dive(body, dive, lines, 3.5)
+	assert_eq(dive.count, 1)
+	assert_string_starts_with(lines.last_line, "Un tirón más al motor (1/3).", "a dive that counted is no short one")
+
+
+func _told_dive(body: PlayerBody, dive: HoleDive, lines: DiveWatch, seconds: float) -> void:
+	var bodies: Array[PlayerBody] = [body]
+	body.intent = MoveIntent.create(Vector2.ZERO, false, true)
+	for i: int in roundi(seconds / STEP_S):
+		body.advance(STEP_S)
+		dive.watch(bodies, STEP_S)
+		lines.guide(STEP_S)
+	body.intent = MoveIntent.create()
+	body.advance(STEP_S)
+	dive.watch(bodies, STEP_S)
+	lines.guide(STEP_S)

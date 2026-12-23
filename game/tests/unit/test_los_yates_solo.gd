@@ -177,6 +177,38 @@ func test_three_dives_alone_open_three_and_the_sand_takes_the_rest() -> void:
 	assert_eq((keeper.get_node(NodePath(SunkenVaults.LOOK_PREFIX + "yate_velas")) as SunkenVaultLook).frame, 12, "drawn under the sand")
 
 
+func test_the_lone_player_over_a_shut_hatch_is_told_how_and_when_they_come_up_too_soon() -> void:
+	var shell: GameShell = await _among_the_yachts()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var keeper := SunkenVaults.of(shell.session)
+	keeper.set_physics_process(false)
+	var lines: DiveWatch = shell.hud.dive_watch
+	lines.set_process(false)
+	var body := shell.session.body(1)
+	body.global_position = keeper.spot(0)
+	body.intent = MoveIntent.create()
+	body.advance(STEP_S)
+	lines.guide(STEP_S)
+	assert_eq(lines.last_line, "Aquí abajo hay algo. Mantén [Ctrl] y aguanta abajo.")
+	body.intent = MoveIntent.create(Vector2.ZERO, false, true)
+	body.advance(STEP_S)
+	lines.guide(STEP_S)
+	dive(body, keeper, keeper.spot(0), 0.5)
+	lines.guide(STEP_S)
+	assert_eq(keeper.opened_count(), 0)
+	assert_eq(lines.last_line, "Subiste antes de tiempo. Mantén [Ctrl] hasta que ceda.")
+	# The hatch gives: neither line again over the next one, for they know how now.
+	dive(body, keeper, keeper.spot(0), 3.5)
+	assert_eq(keeper.opened_count(), 1)
+	lines.last_line = ""
+	body.global_position = keeper.spot(1)
+	body.advance(STEP_S)
+	lines.guide(DiveWatch.HOW_AGAIN_S + STEP_S)
+	assert_eq(lines.last_line, "")
+
+
 func test_el_tigre_circles_the_yachts() -> void:
 	ChainVariants.pin(CHAIN, YATES)
 	var chain := GameState.content.get_entry(&"chains", CHAIN) as ChainData

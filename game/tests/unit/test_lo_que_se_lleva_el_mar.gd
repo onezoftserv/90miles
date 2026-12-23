@@ -61,8 +61,8 @@ func test_solo_falling_in_drops_the_item_in_hand_astern() -> void:
 	assert_gt(at.y, crossing.deck_rect().end.y, "astern of the deck")
 	assert_almost_eq(at.x, body.global_position.x, 0.01, "in the lane the rider fell in")
 	assert_true(crossing.sea_rect().has_point(at))
-	assert_eq(crossing.overboard.line_for(crossing, 1, "es"), tuning.dropped[0])
-	assert_eq(crossing.overboard.line_for(crossing, 1, "en"), tuning.dropped[1])
+	assert_eq(crossing.overboard.line_for(crossing, 1, "es"), "%s (Soga)." % tuning.dropped[0].trim_suffix("."), "and says what it was")
+	assert_eq(crossing.overboard.line_for(crossing, 1, "en"), "%s (Rope)." % tuning.dropped[1].trim_suffix("."))
 
 
 func test_solo_it_sinks_after_its_time_if_the_swimmer_climbs_back() -> void:
@@ -75,7 +75,7 @@ func test_solo_it_sinks_after_its_time_if_the_swimmer_climbs_back() -> void:
 	CrossingRig.run(crossing, 0.3)
 	assert_eq(crossing.overboard.adrift.size(), 0, "sunk")
 	assert_eq(body.inventory.count_id(&"rope"), 0, "and gone for good")
-	assert_eq(crossing.overboard.line_for(crossing, 1, "es"), tuning.sank[0])
+	assert_eq(crossing.overboard.line_for(crossing, 1, "es"), "%s (Soga)." % tuning.sank[0].trim_suffix("."), "and says what it was")
 	crossing.bring_aboard(1)
 	assert_eq(crossing.rider_state(1), Crossing.Rider.ABOARD)
 	assert_eq(body.inventory.count_id(&"rope"), 0)
@@ -176,13 +176,13 @@ func test_what_floats_travels_in_the_play_state() -> void:
 	assert_eq(other.adrift[0]["item"], &"rope")
 	assert_almost_eq(other.position_of(crossing, other.adrift[0]).y, crossing.overboard.position_of(crossing, crossing.overboard.adrift[0]).y, 0.001)
 	assert_false(other.adrift[0].has("uses"), "what only the host needs stays on the host")
-	other.read([[["x"]], {}, {}], crossing)
+	other.read([[["x"]], {}, {}, {}, {}], crossing)
 	assert_eq(other.adrift.size(), 1, "malformed data changes nothing")
-	other.read([[[1, &"no_such_item", 1, 0.0, 0.0, 9.0, 1, 0.0, false]], {}, {}], crossing)
+	other.read([[[1, &"no_such_item", 1, 0.0, 0.0, 9.0, 1, 0.0, false]], {}, {}, {}, {}], crossing)
 	assert_eq(other.adrift[0]["item"], &"rope")
-	other.read([[[1, &"nails", 1, 0.0, 0.0, 9.0, 1, 0.0, 1]], {}, {}], crossing)
+	other.read([[[1, &"nails", 1, 0.0, 0.0, 9.0, 1, 0.0, 1]], {}, {}, {}, {}], crossing)
 	assert_eq(other.adrift[0]["item"], &"rope", "nor whether it was thrown over, unless it is a yes or a no")
-	other.read([[[1, &"nails", 1, 0.0, 0.0, 9.0, 1, 0.0, true]], {}, {}], crossing)
+	other.read([[[1, &"nails", 1, 0.0, 0.0, 9.0, 1, 0.0, true]], {}, {}, {}, {}], crossing)
 	assert_eq(other.adrift[0]["item"], &"nails", "a good row is taken")
 
 

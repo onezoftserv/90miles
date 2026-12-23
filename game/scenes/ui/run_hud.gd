@@ -216,6 +216,12 @@ var meter_voices: MeterVoices = null
 var written_sounds: WrittenSounds = null
 ## el-humito: the smoke of the people inland this peer's player has not met.
 var smoke: SmokeSigns = null
+## la-que-no-salio: the red rag of what somebody left far inland.
+var rag: InlandSign = null
+## a-la-primera: what this peer's player is making at a bench, at their feet.
+var craft_work: CraftWork = null
+## a-la-primera: what the last landing cost the raft, for the notice row.
+var landing_wear: LandingWear = LandingWear.new()
 ## mira-pa-lla: what teammates point at, and the words of those out of view; null in solo.
 var party_marks: PartyMarks = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
@@ -349,6 +355,21 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	smoke.local_peer = local_peer_id
 	smoke.to_hud = world_to_hud
 	smoke.avoid = pointer_avoid_rects
+	# la-que-no-salio: and the rag on its pole, clear of the smoke too.
+	rag = InlandSign.new()
+	add_child(rag)
+	move_child(rag, teammate_pointers.get_index())
+	rag.session = session
+	rag.local_peer = local_peer_id
+	rag.to_hud = world_to_hud
+	rag.avoid = rag_avoid_rects
+	craft_work = CraftWork.new()
+	add_child(craft_work)
+	move_child(craft_work, teammate_pointers.get_index())
+	craft_work.session = session
+	craft_work.local_peer = local_peer_id
+	craft_work.to_hud = world_to_hud
+	craft_work.notice = notice
 	scene_panel = ScenePanel.new()
 	add_child(scene_panel)
 	scene_panel.bind(session)
@@ -403,7 +424,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	# el-hoyo-azul: the party's dives into a hole and the prize they raise.
 	dive_watch = DiveWatch.new()
 	add_child(dive_watch)
-	dive_watch.bind(session, notice)
+	dive_watch.bind(session, notice, local_peer)
 	# el-ciclon: the local player tells the hurricane; its bar while it blows.
 	hurricane_watch = HurricaneWatch.new()
 	hurricane_watch.covered = screen_covered
@@ -778,11 +799,19 @@ func pointer_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
-## el-humito: and a teammate pointer keeps clear of the smoke too.
-func mate_avoid_rects() -> Array[Rect2]:
+## la-que-no-salio: and the rag inland keeps clear of the smoke.
+func rag_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = pointer_avoid_rects()
 	if smoke != null and smoke.shown():
 		rects.append(smoke.smoke_rect())
+	return rects
+
+
+## el-humito: and a teammate pointer keeps clear of the smoke too, and of the rag.
+func mate_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = rag_avoid_rects()
+	if rag != null and rag.shown():
+		rects.append(rag.rag_rect())
 	return rects
 
 
@@ -924,6 +953,12 @@ func refresh() -> void:
 	if smoke != null:
 		smoke.held = site_arrow.held
 		smoke.tick(get_process_delta_time())
+	if rag != null:
+		rag.held = site_arrow.held
+		rag.tick(get_process_delta_time())
+	if craft_work != null:
+		craft_work.held = screen_shown
+		craft_work.tick()
 	teammate_pointers.tick(get_process_delta_time())
 	if party_marks != null:
 		party_marks.held = site_arrow.held
@@ -1122,6 +1157,16 @@ func danger_called() -> bool:
 	return at_sea != null and at_sea.has_method(&"danger_called") and at_sea.call(&"danger_called") == true
 
 
+## lo-que-falta-por-decir: whether the viewer has other things to look at than a page: they lie on the ground
+## with seconds left, or swim out on a crossing (the libreta's card asks it by name: its page waits).
+func viewer_in_trouble() -> bool:
+	var viewer: PlayerBody = session.body(local_peer) if is_instance_valid(session) else null
+	if viewer != null and viewer.downed and not viewer.meters.dead:
+		return true
+	var at_sea: Node = viewer_crossing_hud()
+	return at_sea != null and at_sea.has_method(&"viewer_swims") and at_sea.call(&"viewer_swims") == true
+
+
 ## lo-justo: the top of the notice row and what lies on it now, which a page at the foot of the view stands over
 ## (asked by name).
 func foot_y() -> float:
@@ -1173,6 +1218,10 @@ func refresh_raft(locale: String) -> void:
 	var readout: RaftReadout = null if screen_shown else RaftChip.find(session, _text, locale, CROSSING_HUD_GROUP, source)
 	var window: Rect2 = meters.panel_rect()
 	raft_chip.show_readout(readout, source[0] if not source.is_empty() else null, Vector2(window.position.x, window.end.y + RAFT_CHIP_GAP_PX), window.size.x)
+	var no_raft: bool = readout == null and not screen_shown and not screen_covered() and not session.has_left(local_peer) and session.get_node_or_null(RaftChip.RAFT_NAME) == null
+	landing_wear.step(get_process_delta_time(), readout, not source.is_empty(), no_raft)
+	if not screen_shown and not screen_covered():
+		landing_wear.say(notice, _text, locale)
 	if companion_badges != null:
 		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
 		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)

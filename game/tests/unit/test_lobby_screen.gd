@@ -123,15 +123,21 @@ func _cancel_event() -> InputEventAction:
 	return event
 
 
-func test_esc_leaves_a_client_lobby_but_never_closes_the_host_lobby() -> void:
+func test_esc_leaves_a_lobby_and_a_host_with_friends_is_asked() -> void:
 	var client := _lobby(false)
 	watch_signals(client)
 	client._unhandled_input(_cancel_event())
 	assert_signal_emitted(client, "back_requested")
 	var host := _lobby(true)
 	watch_signals(host)
+	host.show_roster({1: "Yuni", 5: "Papo"} as Dictionary[int, String])
 	host._unhandled_input(_cancel_event())
-	assert_signal_not_emitted(host, "back_requested", "closing the lobby for everyone takes Salir")
+	assert_signal_not_emitted(host, "back_requested", "with somebody aboard it asks first, as Salir does")
+	var alone := _lobby(true)
+	watch_signals(alone)
+	alone.show_roster({1: "Yuni"} as Dictionary[int, String])
+	alone._unhandled_input(_cancel_event())
+	assert_signal_emitted(alone, "back_requested", "alone there is nobody to ask for (a-la-primera)")
 
 
 # --- menu-clarity design D7: seats, the count, the rematch line and the host's close question ---

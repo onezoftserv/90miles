@@ -471,11 +471,11 @@ func test_the_night_drain_stops_beside_a_fogatica_and_returns_when_it_dies() -> 
 	body.background_id = &""
 	for i: int in 600:
 		body._tick_meters(STEP_S)
-	assert_almost_eq(body.meters.morale, 50.0, 0.001, "60 s of night 3 tiles from the fogatica: morale holds")
+	assert_almost_eq(body.meters.morale, 54.0, 0.001, "60 s of night 3 tiles from the fogatica: +4 (al-lao-de-la-candela)")
 	fire.advance(recipe.burn_s)
 	for i: int in 600:
 		body._tick_meters(STEP_S)
-	assert_almost_eq(body.meters.morale, 45.0, 0.01, "60 s alone in the dark: -5")
+	assert_almost_eq(body.meters.morale, 49.0, 0.01, "60 s alone in the dark: -5")
 
 
 func test_a_squall_puts_a_fire_out_after_5_s() -> void:

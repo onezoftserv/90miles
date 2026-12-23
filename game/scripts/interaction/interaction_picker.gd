@@ -9,6 +9,9 @@ extends RefCounted
 ## gets the press of whoever stands at it: the fishing boat two tiles off the site, a palm, a balsero.
 ## And a loose find on the very spot of something fixed (cigars at the generator, wood on a palm's foot)
 ## comes first, or nobody could ever take it: once it is in the bag the other answers.
+## a-la-primera: a thing drawn wide (the bench) is as near as the nearest spot of its width, and words (a
+## sign, a page under a stone) beside one count a little farther than they are, so a sign planted in front of the first
+## bench no longer takes the press of whoever stands at the bench. The host and every client pick alike.
 ## con-quien-hablas: someone to talk to goes before a fixed thing (a palm, a bench, a post, a sign) that is
 ## not clearly nearer: by PERSON_LEAD_PX at least, so the thing still answers from its other side. An animal, a
 ## find (a heavy one too, or set down beside somebody it could not be lifted again), a teammate and a way off
@@ -30,16 +33,15 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 	var best_fits: bool = false
 	var person: Interactable = null
 	var person_distance: float = INF
+	var answering: Array[Interactable] = []
+	# Words give way at a place of work and nowhere else: a find beside a sign does not take its reader's press.
+	var at_work: bool = false
 	for candidate: Interactable in candidates:
-		if not is_instance_valid(candidate) or not candidate.enabled:
-			continue
-		if exclude_parent != null and candidate.get_parent() == exclude_parent:
-			continue
-		if exclude_parent != null and not candidate.usable_by(exclude_parent):
-			continue
-		if candidate.distance_from(origin) > REACH_PX:
-			continue
-		var distance: float = candidate.spot_distance(origin, exclude_parent)
+		if is_instance_valid(candidate) and _answers(candidate, origin, exclude_parent):
+			answering.append(candidate)
+			at_work = at_work or candidate.half_width_px > 0.0
+	for candidate: Interactable in answering:
+		var distance: float = candidate.spot_distance(origin, exclude_parent) + (candidate.yields_px if at_work else 0.0)
 		if candidate.is_person and distance < person_distance:
 			person = candidate
 			person_distance = distance
@@ -52,6 +54,15 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 	if person != null and person.priority == best.priority and _gives_way(best) and person_distance <= best_distance + PERSON_LEAD_PX:
 		return person
 	return best
+
+
+# Whether `candidate` answers a press made at `origin` by `exclude_parent` at all.
+static func _answers(candidate: Interactable, origin: Vector2, exclude_parent: Node) -> bool:
+	if not candidate.enabled:
+		return false
+	if exclude_parent != null and (candidate.get_parent() == exclude_parent or not candidate.usable_by(exclude_parent)):
+		return false
+	return candidate.distance_from(origin) <= REACH_PX
 
 
 # con-quien-hablas: whether `thing` lets a person about as near go first: it is fixed, and no way off.

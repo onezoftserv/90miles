@@ -59,7 +59,7 @@ class RealKit(UiBase):
             "ramp_health": (1, 5), "ramp_thirst": (1, 5), "ramp_hunger": (1, 5), "ramp_heat": (1, 5),
             "ramp_energy": (1, 5), "ramp_morale": (1, 5), "digits_3x5": (60, 14),
             "eye_open_plate": (11, 7),
-            "window_alert": (10, 10),
+            "window_alert": (10, 10), "domino_tile": (7, 11),
             **{name: (11, 11) for name in MENU_PICTURES},
             "title_raft": (352, 108), "app_icon": (64, 64),
             "key_cap": (9, 12), "key_cap_hover": (9, 12), "key_cap_waiting": (9, 12),

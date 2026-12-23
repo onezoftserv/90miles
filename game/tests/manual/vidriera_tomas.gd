@@ -201,7 +201,7 @@ func _toma_domino() -> void:
 	fire_at(camp + Vector2(0.0, -16.0))
 	session.spawn_pickup(&"dominoes", 1, session.to_local(camp + Vector2(0.0, 8.0)))
 	for peer: int in [1, 2, 3, 4]:
-		place(peer, camp + [Vector2(-20.0, -4.0), Vector2(20.0, -4.0), Vector2(-26.0, 18.0), Vector2(26.0, 18.0)][peer - 1])
+		place(peer, camp + [Vector2(-20.0, -4.0), Vector2(20.0, -4.0), Vector2(-34.0, 18.0), Vector2(34.0, 18.0)][peer - 1])
 	await seconds(1.5)
 	var rest := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
 	if rest == null or rest.sit_at_table([1, 2, 3, 4]).is_empty():

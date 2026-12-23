@@ -1,0 +1,97 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="PackedScene" path="res://scenes/art/la_que_no_salio_look.tscn" id="4_look"]
+
+[sub_resource type="Resource" id="Effect_cocos"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"coco"
+count = 2
+
+[sub_resource type="Resource" id="Effect_vela_tarp"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"tarp"
+
+[sub_resource type="Resource" id="Effect_vela_rope"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"rope"
+
+[sub_resource type="Resource" id="Choice_vela"]
+script = ExtResource("2_choice")
+id = &"vela"
+label_es = "La vela: 1 lona y 1 soga, pa' llegar más rápido"
+label_en = "The sail: 1 tarp and 1 rope, to get there sooner"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_vela_tarp"), SubResource("Effect_vela_rope"), SubResource("Effect_cocos")])
+outcome_es = "Salió la vela y se vino abajo lo demás. Dicen que el dueño se enamoró en la parada de la guagua."
+outcome_en = "Out came the sail and down came the rest. They say the owner fell in love at the bus stop."
+
+[sub_resource type="Resource" id="Effect_clavos_nails"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"nails"
+count = 4
+
+[sub_resource type="Resource" id="Effect_clavos_chismosa"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"chismosa"
+
+[sub_resource type="Resource" id="Effect_clavos_rope"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"rope"
+
+[sub_resource type="Resource" id="Choice_clavos"]
+script = ExtResource("2_choice")
+id = &"clavos"
+label_es = "Los clavos y el farol: 4 clavos, 1 chismosa y 1 soga"
+label_en = "The nails and the lamp: 4 nails, 1 chismosa and 1 rope"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_clavos_nails"), SubResource("Effect_clavos_chismosa"), SubResource("Effect_clavos_rope"), SubResource("Effect_cocos")])
+outcome_es = "Cuatro clavos derechitos y la chismosa. Al dueño le salió la visa un día antes de zarpar, y todavía 'tá bravo."
+outcome_en = "Four straight nails and the chismosa. The owner's visa came through the day before leaving, and they're still mad about it."
+
+[sub_resource type="Resource" id="Effect_camaras_inner_tube"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"inner_tube"
+count = 2
+
+[sub_resource type="Resource" id="Effect_camaras_rope"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"rope"
+count = 2
+
+[sub_resource type="Resource" id="Choice_camaras"]
+script = ExtResource("2_choice")
+id = &"camaras"
+label_es = "Las cámaras: 2 cámaras y 2 sogas, pa' aguantar golpes"
+label_en = "The tubes: 2 inner tubes and 2 ropes, to take hits"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_camaras_inner_tube"), SubResource("Effect_camaras_rope"), SubResource("Effect_cocos")])
+outcome_es = "Esas cámaras tienen aire del 94. El dueño fue a despedirse de la madre, y ella todavía no lo ha soltao."
+outcome_en = "That's 1994 air in those tubes. The owner went to say goodbye to his mother, and she hasn't let go yet."
+
+[resource]
+script = ExtResource("1_piece")
+id = &"la_que_no_salio"
+name_es = "La que no salió"
+name_en = "The raft that never left"
+description_es = "Una balsa de paquete montá en bloques, con un cartel: «VENGO AHORITA. NO TOCAR.» El cartel es del 94. Si le sacas una cosa se desarma to' lo demás, así que escoge bien. Del palo cuelgan 2 cocos pa'l que llegue."
+description_en = "A brand-new raft up on blocks, with a sign: \"BACK IN A MINUTE. DO NOT TOUCH.\" The sign is from '94. Pull one thing out and the rest falls apart, so choose well. From the pole hang 2 coconuts for whoever gets here."
+chain_ids = Array[StringName]([&"reef_traps", &"mangrove_maze", &"rock_colony", &"lighthouse_caridad"])
+min_island = 3
+scene = ExtResource("4_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_vela"), SubResource("Choice_clavos"), SubResource("Choice_camaras")])

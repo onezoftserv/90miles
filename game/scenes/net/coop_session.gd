@@ -1852,7 +1852,7 @@ func craft_for(peer: int, recipe_id: StringName, station_path: NodePath) -> bool
 func _place_site(player: PlayerBody, recipe: RecipeData, station: Node2D) -> bool:
 	if not SitePlacer.places(recipe) or not station is Workbench or has_unfinished_site(recipe.id):
 		return false
-	if player.global_position.distance_to(station.global_position) > PlayerBody.HOLD_REACH_PX:
+	if not (station as Workbench).in_reach(player.global_position):
 		return false
 	var bench_cell := SitePlacer.cell_at(to_local(station.global_position))
 	var cells := SitePlacer.free_cell(to_local(player.global_position), bench_cell, recipe, terrain, _taken_spots())

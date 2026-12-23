@@ -62,11 +62,6 @@ static func _slot_of(body: PlayerBody, id: StringName) -> int:
 	return -1
 
 
-static func _mark_of(body: PlayerBody) -> String:
-	var mark := body.get_node_or_null(NodePath(RestKeeper.MARK_NAME)) as Label if body != null else null
-	return mark.text if mark != null else ""
-
-
 # The host and a client by the fire, the client's dominoes dealt through its use: both at the table on
 # both peers. Empty on a timeout.
 func _seated() -> Array[CoopSession]:
@@ -106,8 +101,8 @@ func test_a_clients_deal_seats_both_on_both_peers() -> void:
 	assert_eq(host.body(1).inventory.count_id(DOMINOES) + host.body(peer).inventory.count_id(DOMINOES), 1, "the box is not spent")
 	assert_true(await wait_until(func() -> bool: return clients.last_note == N.TABLE_SAT, TIMEOUT_S), "the client reads that it sat")
 	assert_eq(hosts.last_note, N.TABLE_SAT, "and so does the host")
-	assert_eq(_mark_of(host.body(peer)), "[::]", "the table's mark on the host")
-	assert_eq(_mark_of(client.body(1)), "[::]", "and on the client")
+	assert_true(RestKeeper.shows_tile(host.body(peer)), "the table's mark on the host")
+	assert_true(RestKeeper.shows_tile(client.body(1)), "and on the client")
 	assert_eq(net.own_body(client).rest_state, S.DOMINO as int, "the client's own body stays put")
 	assert_true(await wait_until(func() -> bool: return clients.table_count_text() == "2 de 2 jugando o durmiendo", TIMEOUT_S))
 	assert_true(await wait_until(func() -> bool: return rates == ([rest_tuning.table_rate] as Array[float]), TIMEOUT_S), "the whole party at the table: the faster night")
@@ -131,8 +126,8 @@ func test_a_clients_press_gets_both_up() -> void:
 	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.AWAKE and clients.state_of(1) == S.AWAKE, TIMEOUT_S), "and on the client")
 	assert_eq(hosts.last_note, N.TABLE_BROKEN, "the host's player reads why")
 	assert_true(await wait_until(func() -> bool: return clients.last_note == N.TABLE_BROKEN, TIMEOUT_S), "and so does the client's")
-	assert_eq(_mark_of(client.body(1)), "", "no mark")
-	assert_eq(_mark_of(host.body(peer)), "")
+	assert_false(client.body(1).has_node(NodePath(RestKeeper.MARK_NAME)), "no mark")
+	assert_false(host.body(peer).has_node(NodePath(RestKeeper.MARK_NAME)))
 	assert_true(await wait_until(func() -> bool: return not rates.is_empty() and rates.back() == 1.0, TIMEOUT_S), "the night's own pace")
 	assert_eq(DominoNight.of(host).deal_px, DominoNight.NO_POINT, "no game dealt")
 
@@ -151,7 +146,7 @@ func test_a_joiner_finds_the_table_sitting() -> void:
 		return
 	var joiners := _keeper(joiner)
 	assert_true(await wait_until(func() -> bool: return joiners.state_of(1) == S.DOMINO and joiners.state_of(peer) == S.DOMINO, TIMEOUT_S), "the joiner hears who sits")
-	assert_true(await wait_until(func() -> bool: return _mark_of(joiner.body(1)) == "[::]" and _mark_of(joiner.body(peer)) == "[::]", TIMEOUT_S), "with the table's marks")
+	assert_true(await wait_until(func() -> bool: return RestKeeper.shows_tile(joiner.body(1)) and RestKeeper.shows_tile(joiner.body(peer)), TIMEOUT_S), "with the table's marks")
 	assert_eq(joiners.local_state(), S.AWAKE, "the joiner is on their feet")
 	assert_true(await wait_until(func() -> bool: return joiners.count_text() == "2 de 3 durmiendo", TIMEOUT_S), "two of three count as asleep")
 	assert_eq(_keeper(host).table_peers(), [1, peer] as Array[int], "the game goes on")

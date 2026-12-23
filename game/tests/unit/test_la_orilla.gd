@@ -81,7 +81,14 @@ func test_solo_the_water_lines_are_said_once() -> void:
 	voices.bind(session)
 	var said: Array[StringName] = []
 	voices.line_spoken.connect(func(_peer: int, key: StringName, _line: StringName) -> void: said.append(key))
+	var terrain := body.terrain as GridTerrain
+	terrain.fill_rect(Rect2i(body.cell() - Vector2i(50, 50), Vector2i(100, 100)), DataEnums.Terrain.DEEP)
+	# aguanta-abajo: "out here" is not a step from the beach.
+	terrain.set_cell(body.cell() + Vector2i(2, 0), DataEnums.Terrain.BEACH)
 	body.movement_state = MovementStep.Move.SWIM
+	voices.tick(0.1)
+	assert_eq(said.size(), 0, "nothing beside the land")
+	terrain.set_cell(body.cell() + Vector2i(2, 0), DataEnums.Terrain.DEEP)
 	voices.tick(0.1)
 	assert_eq(said, [MeterVoices.SWIM_KEY] as Array[StringName], "the first swim")
 	for child: Node in body.get_children():
