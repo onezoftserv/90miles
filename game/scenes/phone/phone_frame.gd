@@ -43,6 +43,8 @@ var words: PhoneWords = PhoneWords.new()
 var wait: PhoneWait = PhoneWait.new()
 ## la-pantalla-en-negro: the picture back when the phone lost it.
 var surface: PhoneSurface = PhoneSurface.new()
+## el-borde-es-tuyo: whose the screen's edges are.
+var edges: PhoneEdges = PhoneEdges.new()
 ## a-su-paso: how many pictures a second it is asked for. Its screen may offer 120: the game moves at 60.
 var pace: PhonePace = PhonePace.new()
 ## con-mando-y-teclas: the finger that only brought the buttons back, or -1.
@@ -253,6 +255,7 @@ func _keep_pace() -> void:
 
 func _process(delta: float) -> void:
 	_keep_pace()
+	edges.keep(fit, TouchNames.glass() and is_played())
 	if shell.settings.left_handed != controls.left_handed:
 		_lay_out()
 	if _speed != null:

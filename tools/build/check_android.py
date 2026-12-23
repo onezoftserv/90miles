@@ -32,6 +32,8 @@ OUT = ROOT / "build/check-android"
 PACKAGE = "io.github.onezoftserv.noventamillas"
 PICTURE = (640, 360)
 WORTH_FILLING = 1.1
+# The phone's own setting for "back" by sliding in from an edge, which an emulated one starts without.
+GESTURES = "com.android.internal.systemui.navbar.gestural"
 # Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
 # with, the name window's field and its button, an oficio.
 SOLO = (108, 220)
@@ -262,6 +264,25 @@ class Phone:
         raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
 
 
+def edges(phone: Phone) -> None:
+    """A thumb that walks in from the screen's edge is not the phone's "back", and in a menu it is. The first one
+    only brings the phone's bars out, so there are two each time."""
+    y = phone.height * 0.75
+    for _thumb in range(2):
+        phone.shell("input", "swipe", "1", str(round(y)), str(phone.width // 5), str(round(y)), "250")
+        time.sleep(0.8)
+    time.sleep(1.5)
+    phone.until("RUN", "PLAY", "a thumb from the edge walks and opens nothing", 10)
+    phone.shot("edge")
+    phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("RUN", "MENU", "the menu opens again", 20)
+    # From the right, where the menu has nothing to press.
+    for _thumb in range(2):
+        phone.shell("input", "swipe", str(phone.width - 2), str(phone.height // 2), str(phone.width * 4 // 5), str(phone.height // 2), "250")
+        time.sleep(0.8)
+    phone.until("RUN", "PLAY", "and there the edge is the phone's back", 10)
+
+
 def surfaces_made(log: str) -> int:
     """How many times the phone lost the picture and PhoneSurface brought it back: with none, the leaves prove nothing."""
     return log.count("PHONE SURFACE nothing drawn")
@@ -294,6 +315,9 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     phone.shell("input", "keyevent", KEY_WAKE)
     phone.shell("wm", "dismiss-keyguard")
+    # Before the game starts: Android makes a program that is open again when this changes.
+    phone.shell("cmd", "overlay", "enable-exclusive", "--category", GESTURES)
+    time.sleep(3.0)
     phone.run("logcat", "-c")
     phone.drawer()
     begun = time.monotonic()
@@ -343,6 +367,7 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.shot("menu")
     phone.shell("input", "keyevent", KEY_BACK)
     phone.until("RUN", "PLAY", "and closes it", 20)
+    edges(phone)
     leaves(phone, leave)
     before = phone.pid()
     phone.shell("input", "keyevent", KEY_HOME)
