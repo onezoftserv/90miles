@@ -91,8 +91,12 @@ func test_alone_a_phone_turns_its_pages_too() -> void:
 	await FingerChecks.loaded(frame)
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	assert_true(fade.opening, "and the island comes up out of the dark behind it")
+	frame.controls._process(0.0)
+	assert_eq(frame.controls.self_modulate.a, 0.0, "the buttons are not there before it")
 	fade.set_process(true)
 	assert_true(await wait_until(func() -> bool: return not fade.is_busy(), 6.0), "by itself")
+	frame.controls._process(0.0)
+	assert_eq(frame.controls.self_modulate.a, 1.0, "and come up with it")
 	shell.back_to_title()
 	assert_true(fade.is_busy(), "leaving is a page too")
 
