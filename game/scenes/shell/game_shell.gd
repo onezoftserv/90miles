@@ -1071,6 +1071,10 @@ func _on_world_state(state: Dictionary) -> void:
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
+	# tu-parte-del-viaje: a guest who leaves a run, or loses it, finds their part of it if they come back.
+	var libreta := LibretaKeeper.of(session)
+	if libreta != null:
+		libreta.put_aside()
 	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.
@@ -1120,6 +1124,10 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void:
 	if new_peer == multiplayer.get_unique_id():
 		_choose_oficio(body)
+		# tu-parte-del-viaje: what they learned in it is still theirs at the end.
+		var recuerdos := RecuerdosKeeper.of(session)
+		if recuerdos != null:
+			recuerdos.watch(body)
 
 
 func _choose_oficio(body: PlayerBody) -> void:
