@@ -94,6 +94,8 @@ var chased: PlayerBody = null
 var aboard: Array[PlayerBody] = []
 # sin-gasolina: seconds since the last of them was hauled aboard.
 var _aboard_s: float = 0.0
+# atencion-atencion: somebody hauled aboard was taken since the boat last called an alert off.
+var _took: bool = false
 ## The squad's plan while it is ashore, else null.
 var plan: SquadPlan = null
 ## The squad's soldiers ashore, in squad order.
@@ -491,6 +493,7 @@ func _lock_holds(weather: WeatherData) -> bool:
 
 # por-que-vinieron: the next loudhailer line, and what it is about, on every peer.
 func _call_out(cause: StringName) -> void:
+	_took = false
 	_creature.alert_cause = maxi(PatrolData.ALERT_CAUSES.find(cause), 0)
 	_creature.alert_serial += 1
 
@@ -498,8 +501,9 @@ func _call_out(cause: StringName) -> void:
 # The alert is over: the next loudhailer line on every peer, and atencion-atencion: whether it goes on its
 # way with somebody it caught (`taken`), whose friends do not read that nobody was found.
 func _call_off(taken: bool) -> void:
-	if taken:
+	if taken or _took:
 		_creature.alert_cause = PatrolData.TAKEN
+	_took = false
 	_creature.alert_serial += 1
 
 
@@ -751,6 +755,7 @@ func _leave_with_aboard() -> void:
 	var ashore: Vector2i = SquadPlan.landing_cell(_creature.position / TILE, _world.terrain.cells)
 	var leaving: Array[PlayerBody] = aboard.duplicate()
 	aboard.clear()
+	_took = true
 	rowed_out.emit(leaving, IslandLayout.cell_center(ashore))
 
 
