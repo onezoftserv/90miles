@@ -212,10 +212,11 @@ func read(data: Variant) -> void:
 
 ## el-aviso-primero: the warning a crossing opens with, `clock_s` into its opening, while the cutter is
 ## still away; "" after it, and on the final crossing, whose own pages name the last pass (el-estrecho).
-func opening_line(crossing: Crossing, clock_s: float, locale: String) -> String:
+## lo-que-dice-la-mar: `peer` reads it in words for what they ride (CrossingCalls).
+func opening_line(crossing: Crossing, clock_s: float, locale: String, peer: int = 0) -> String:
 	if crossing.in_strait or phase(crossing) != Phase.AWAY or clock_s >= tuning.line_s * 2.0:
 		return ""
-	return CrossingText.pick(tuning.warn_start, locale)
+	return CrossingText.pick(CrossingCalls.cutter_warning(crossing, peer, tuning), locale)
 
 
 ## el-aviso-primero: when the riders last called the cutter out: its light on one side, or that it has
@@ -229,8 +230,8 @@ func called_at_s(crossing: Crossing) -> float:
 	return -1.0
 
 
-## The line the riders read now in `locale`, or "".
-func line_for(crossing: Crossing, locale: String) -> String:
+## The line rider `peer` reads now in `locale`, or "" (`peer` 0: whoever stands aboard).
+func line_for(crossing: Crossing, locale: String, peer: int = 0) -> String:
 	var at := beat(crossing)
 	if at == null:
 		return ""
@@ -240,14 +241,14 @@ func line_for(crossing: Crossing, locale: String) -> String:
 		return CrossingText.pick(tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
 	match phase(crossing):
 		Phase.AWAY:
-			return opening_line(crossing, now, locale)
+			return opening_line(crossing, now, locale, peer)
 		Phase.CALLED, Phase.SWEEP:
 			var called_at: float = at.time_s - tuning.lead_s
 			if now < called_at + hold:
-				return CrossingText.pick(tuning.called_east if at.cutter_side() == CrossingBeat.Side.EAST else tuning.called_west, locale)
+				return CrossingText.pick(CrossingCalls.cutter_called(crossing, peer, tuning, at.cutter_side() == CrossingBeat.Side.EAST), locale)
 			return tuning.loudhailer_line(floori((now - called_at - hold) / maxf(hold, 0.1)), locale)
 		Phase.CHASE:
-			return CrossingText.pick(tuning.spotted if now < spotted_at_s + hold else tuning.chase_hail, locale)
+			return CrossingText.pick(CrossingCalls.cutter_spotted(crossing, peer, tuning) if now < spotted_at_s + hold else tuning.chase_hail, locale)
 		Phase.PASSED, Phase.LOST, Phase.CAUGHT:
 			var since: float = outcome_at_s if outcome_at_s >= 0.0 else at.time_s + tuning.sweep_s
 			if now >= since + hold * 2.0:

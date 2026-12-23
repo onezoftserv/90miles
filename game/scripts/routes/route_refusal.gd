@@ -96,29 +96,30 @@ static func reason(key: StringName, ref: StringName = &"", amount: int = 0) -> D
 
 
 ## Why the first failing of `conditions` refuses `player`, or NONE when they all hold.
-static func of_conditions(conditions: Array[ConditionData], player: PlayerBody) -> Dictionary:
+## lo-que-dice-la-mar: `party` is who would leave with them, so what one of them carries is not named.
+static func of_conditions(conditions: Array[ConditionData], player: PlayerBody, party: Array[PlayerBody] = []) -> Dictionary:
 	if player == null:
 		return reason(NONE)
-	return of_condition(_wanted(ConditionCheck.first_failing(conditions, player), player))
+	return of_condition(_wanted(ConditionCheck.first_failing(conditions, player, party), player, party))
 
 
 # que-te-vean: the part of a failing rule that `player` could meet now. An either-or of whole sets
 # reads the set whose clock holds (the fishing boat: a fire at night, a mirror at noon), and a set
 # reads its own first failing part. Anything else reads as itself.
-static func _wanted(condition: ConditionData, player: PlayerBody) -> ConditionData:
+static func _wanted(condition: ConditionData, player: PlayerBody, party: Array[PlayerBody]) -> ConditionData:
 	if condition == null or condition.negate:
 		return condition
 	if condition.kind == ConditionData.Kind.ANY_OF:
 		for child: DataPart in condition.children:
 			var part := child as ConditionData
 			if part != null and part.kind == ConditionData.Kind.ALL_OF and _in_its_hour(part, player):
-				return _wanted(part, player)
+				return _wanted(part, player, party)
 		return condition
 	if condition.kind == ConditionData.Kind.ALL_OF:
 		for child: DataPart in condition.children:
 			var part := child as ConditionData
-			if part != null and not ConditionCheck.holds(part, player):
-				return _wanted(part, player)
+			if part != null and not ConditionCheck.holds(part, player, party):
+				return _wanted(part, player, party)
 	return condition
 
 
