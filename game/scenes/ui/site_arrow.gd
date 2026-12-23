@@ -15,6 +15,9 @@ static var frame: Rect2 = FRAME
 const VIEW: Rect2 = Rect2(4.0, 4.0, 632.0, 352.0)
 const CENTRE: Vector2 = Vector2(320.0, 180.0)
 const ARROW_SIZE: Vector2 = Vector2(9.0, 9.0)
+## How far over the middle of its cell the arrow that marks a roof stands, and its octant: south.
+const MARK_RISE: float = 10.0
+const DOWN: int = 2
 const SITE_NAMES: Array[NodePath] = [^"RaftSite", ^"Raft"]
 ## The eight directions, clockwise from east (y grows down), as unit steps.
 const DIRECTIONS: Array[Vector2i] = [
@@ -37,6 +40,9 @@ var held: bool = false
 ## global), and at nothing when that is not finite: a pit to dig, or a player already under cover.
 var sheltering: bool = false
 var shelter: Vector2 = Vector2.INF
+## techo-que-tape: the goal is a roof to run to, so with it on the screen the arrow stands over it and points down:
+## a yard has a car, a shack and a house, and only one of them is meant.
+var marks: bool = false
 ## The rects the arrow never covers (RunHud.panel_rects): where its place would touch one, as under
 ## the libreta's card while a page is on show, it stays away until the rect goes.
 var avoid: Callable = func() -> Array[Rect2]: return []
@@ -59,9 +65,16 @@ func tick() -> void:
 	if not held and leads and is_instance_valid(session) and not session.has_left(local_peer):
 		var at: Vector2 = session.get_canvas_transform() * shelter if sheltering else target.get_global_transform_with_canvas().origin
 		var point: Vector2 = to_hud.call(at)
-		if not VIEW.has_point(point):
+		var over := Rect2((point - Vector2(ARROW_SIZE.x / 2.0, MARK_RISE + ARROW_SIZE.y)).floor(), ARROW_SIZE)
+		var marked: bool = sheltering and marks and frame.encloses(over)
+		# A roof behind the top windows is in the view and nobody sees it yet: the arrow still says which way.
+		if not VIEW.has_point(point) or (sheltering and marks and not marked):
 			rect = place(point)
 			octant = octant_of(point)
+		elif marked:
+			rect = over
+			octant = DOWN
+		if octant >= 0:
 			var windows: Array[Rect2] = []
 			windows.assign(avoid.call())
 			for window: Rect2 in windows:

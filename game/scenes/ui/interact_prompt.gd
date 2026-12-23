@@ -207,6 +207,9 @@ static func head_parts(on: Interactable, by: Node, key: String, words: HudText, 
 	if not verb.is_empty():
 		lead = "%s %s" % [lead, verb]
 	var named: String = "" if on.hides_contents else on.prompt_target(by, locale)
+	# pa-remendar: "[E] Recoger el cancionero". A person's or an animal's name keeps its capital.
+	if on.get_parent() is WorldItem:
+		named = Habla.inside(named)
 	if named.is_empty():
 		# inventory-hud "Vessel words in crossing prompts" (menu-clarity design D8): the route's
 		# own vessel first ("tie_down.car"), else the plain words (the raft's).
@@ -430,6 +433,19 @@ static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession
 	if way == Vector2i.ZERO:
 		return PackedStringArray()
 	return PackedStringArray([words.line(&"raft_board", locale) % words.line(VariantWatch.heading_key(way), locale)])
+
+
+## pa-remendar (inventory-hud "The launch says where the mending is"): the line the launch prompt of `raft` adds while
+## the goal on the island `island` is to mend her. The launch answers round her own cell and the mending all over the
+## rest of her, so whoever came to mend and stopped there set off on a raft that falls apart.
+static func mend_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, island: IslandLayoutData, words: HudText, locale: String) -> PackedStringArray:
+	if player == null or run_session == null or raft.work_point == null:
+		return PackedStringArray()
+	var goal := Objective.from(run_session, run_session.peer_of(player), island, words, locale)
+	var way: Vector2i = CreatureNav.cell_of(raft.work_point.global_position) - CreatureNav.cell_of(player.global_position)
+	if goal.step != Objective.Step.MEND or way == Vector2i.ZERO:
+		return PackedStringArray()
+	return PackedStringArray([words.line(&"raft_mend", locale) % words.line(VariantWatch.heading_key(way), locale)])
 
 
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
@@ -723,6 +739,7 @@ func tick(delta: float) -> void:
 	var raft := target.get_parent() as Raft
 	if raft != null and target == raft.interactable:
 		_facts = raft_facts(raft, text, _locale())
+		shown.append_array(mend_lines(raft, body, session, layout.call(), text, _locale()))
 		shown.append_array(raft_lines(raft, text, _locale()))
 		shown.append_array(sail_lines(raft, session, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
