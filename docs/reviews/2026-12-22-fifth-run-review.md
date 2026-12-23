@@ -2,7 +2,7 @@
 
 Played and measured as somebody on their fifth to tenth run, who knows the rules and wants to win. The questions: which choices are always the same, what is never worth it, where a run goes slack, what can be cheesed, and what stops surprising.
 
-Method: the running game played by key (the first cay, the captures, boats, swims and the guard's landings); the run bot, careful and alone, on 40 seeds on one set of seas, once for each oficio and each raft fitting; 40 swims a stage with nobody at the keys; and the item, recipe and route tables read whole. A difference of four or five wins in 40 is chance.
+Method: the running game played by key (the first cay, the captures, boats, swims and the guard's landings); the run bot, careful and alone, on 40 seeds on one set of seas, once for each oficio and each raft fitting; 40 swims from each of islands 1, 4 and 5 with nobody at the keys; and the item, recipe and route tables read whole. A difference of four or five wins in 40 is chance.
 
 ## Findings, worst first
 
@@ -29,7 +29,7 @@ Nothing here was changed. Careful bot, alone, seeds 1 to 40, `--sea=1` unless it
 
 - **Quitting to undo a loss.** The kept run takes the worse of the two states, and a capture and a hurt are written as they happen.
 - **A trader loop.** Traders' shelves are counted.
-- **The swim with the binoculars as the only answer.** The first cay always has it, and it is close to free: 60 s, nobody at the keys, 40 of 40 across, a median of 100 of health left. It costs the raft, which has to be built whole on the second cay, and all the energy. From island 4 on the same idle swimmer lands with 0 to 13 of health. That is a real choice, and with the decoy the raft has an answer to it.
+- **The swim with the binoculars as the only answer.** The first cay always has it, and it is close to free: 60 s, nobody at the keys, 40 of 40 across, a median of 100 of health left. It costs the raft, which has to be built whole on the second cay, and all the energy. Leaving islands 4 and 5 (it is dealt there on some reefs and rocky cays) the same idle swimmer still never died in 80 tries, but lands with a median of about 80 of health, 30 at worst, and from island 5 with no energy at all. That is a real choice, and with the decoy the raft has an answer to it. A whole run made of swims was not tried: the last bar does not offer one, so it would end by building a raft there.
 - **An oficio that wins by itself.** The best on one set of seas (Maestro) is third on the other. One does lose by itself: the Músico, finding 4.
 - **A fork that is always right.** Runs through each island 3, 4 and 5 won between 40 and 80%, and the seeds behind the two ends are three or four.
 
