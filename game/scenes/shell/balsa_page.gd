@@ -23,6 +23,8 @@ const NOTE_CLOSED: String = "Primero lo que ayuda: cuando compres todas las vent
 const NOTE_ALL: String = "Ya es la balsa mejor puesta del Estrecho."
 ## On a phone the first tap reads a row and the second buys it: what is bought is not given back.
 const COST_AGAIN: String = "Cuesta %d puntos. Tócalo otra vez y es tuyo."
+## Between the last name and the heading of what flies from the pole.
+const GROUP_ROOM_PX: float = 3.0
 ## Rows that show with the list at its top.
 const ROWS_ON_SHOW: int = 10
 const BUY_SOUND: StringName = &"keepsake_pick"
@@ -63,6 +65,11 @@ func _add_group(group: Array[RaftWare]) -> void:
 	var label := Label.new()
 	label.theme_type_variation = &"PanelLabel"
 	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	if not wares.is_empty():
+		var room := Control.new()
+		room.custom_minimum_size.y = GROUP_ROOM_PX
+		room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_list.add_child(room)
 	_list.add_child(label)
 	for ware: RaftWare in group:
 		wares.append(ware)
