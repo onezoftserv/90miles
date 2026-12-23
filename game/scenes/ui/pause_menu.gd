@@ -278,7 +278,13 @@ func open_settings() -> void:
 	screen.comfort_changed.connect(comfort_changed.emit)
 	screen.volume_changed.connect(volume_changed.emit)
 	screen.speech_changed.connect(speech_changed.emit)
-	screen.language_changed.connect(language_changed.emit)
+	screen.language_changed.connect(_on_language_changed)
+
+
+# ultima-vuelta: the levels' row is written here, not by the menus' translation.
+func _on_language_changed() -> void:
+	language_changed.emit()
+	_show_practica()
 
 
 func open_controls() -> void:

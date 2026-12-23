@@ -18,7 +18,7 @@ extends Node
 ##   coming     what says something is coming: the clouds of a squall, the tide at each height, the patrol boat, and
 ##              the crossing's strip with each thing one can ride (coming_strips)
 ##   phantoms   the figures of los aparecidos side by side, on the sand and in the water
-##   resting_night, resting_siesta, resting_bed, resting_party   eyes closed: what a sleeper reads and sees
+##   resting_night, resting_siesta, resting_bed, resting_party, resting_shade   eyes closed: what a sleeper reads and sees
 ##   suertes_dared, suertes_hands   rock, paper, scissors with a friend
 ##   watching   a dead player among the living; and taken, only when --only names it, one the coast guard rowed away
 ##   sky, sky_guided   the night sky window, with her charts and on her first ask
@@ -568,6 +568,11 @@ func _resting() -> void:
 	keeper.needed = 3
 	await _frames(SETTLE_FRAMES * 2)
 	await _save("resting_party")
+	WeatherManager.sky.start_at(NOON_S)
+	keeper._states = {1: RestKeeper.State.SIESTA, 5: RestKeeper.State.SIESTA, 6: RestKeeper.State.SIESTA} as Dictionary[int, int]
+	await _frames(SETTLE_FRAMES * 2)
+	await _save("resting_shade")
+	WeatherManager.sky.start_at(540.0)
 	keeper._states = {} as Dictionary[int, int]
 	await _frames(SETTLE_FRAMES)
 	keeper._states = {1: RestKeeper.State.DOMINO, 5: RestKeeper.State.DOMINO} as Dictionary[int, int]

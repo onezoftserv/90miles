@@ -96,6 +96,8 @@ func step(delta: float) -> void:
 	hungry = CreatureTell.state_of(creature) == HUNGRY_STATE
 	if absf(creature.facing.x) > 0.01:
 		_facing_left = creature.facing.x < 0.0
+	else:
+		_facing_left = CreatureLook.is_left(creature)
 	if _serial < 0:
 		_serial = creature.voice_serial
 	elif creature.voice_serial != _serial:

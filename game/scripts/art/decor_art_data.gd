@@ -9,6 +9,10 @@ const STANDARD_PATH: String = "res://assets/art/structures/decor_art.tres"
 ## a-la-vista: how far (tiles, Chebyshev) from the thing that carries its words a sign is laid (ParajeDresser).
 const WORDS_WITHIN_TILES: int = 2
 const NOWHERE: Vector2i = Vector2i(-1, -1)
+## ultima-vuelta: a row and a pixel: who and what is on the row behind a bench or a board is drawn over it too.
+const DEEP_PX: float = 17.0
+## The bench's width, the wider of the two.
+const WIDE_PX: float = 40.0
 
 @export var looks: Array[DecorLook] = []
 
@@ -29,6 +33,25 @@ func look_for(decor_id: StringName, terrain: int) -> DecorLook:
 		if look.terrain < 0 and any == null:
 			any = look
 	return any
+
+
+## ultima-vuelta (art-pass "Nobody is lost behind the bench or a board"): how far behind its foot the bench or the
+## plain board on `cell` is sorted: DEEP_PX, or 0 where scenery that stands on its row or the one behind would then
+## be drawn over it.
+func depth_at(built: IslandLayout, cell: Vector2i) -> float:
+	for palm: Vector2i in built.palms:
+		if cell.y - palm.y in [0, 1] and absi(palm.x - cell.x) <= 1:
+			return 0.0
+	for thing: Dictionary in built.decor:
+		var at: Vector2i = thing["cell"]
+		if not cell.y - at.y in [0, 1]:
+			continue
+		var look: DecorLook = look_for(thing["decor_id"], built.terrain.terrain_at(at))
+		if look == null or not look.upright or look.depth > DEEP_PX:
+			continue
+		if absf(float((at.x - cell.x) * IslandLayout.TILE) + look.offset.x) < look.width_px() / 2.0 + WIDE_PX / 2.0:
+			return 0.0
+	return DEEP_PX
 
 
 ## a-la-vista (art-pass "Words written on a thing"): the cell of the thing that carries the words of `entry`, one

@@ -6,6 +6,8 @@ extends RefCounted
 const OPEN_GROUND: Array[int] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB]
 ## el-palo-a-la-vista: how long the raft is drawn, in tiles.
 const RAFT_TILES: int = 4
+## ultima-vuelta: how many steps away at most a find is laid that would lie in the raft's site.
+const BESIDE_STEPS: int = 12
 
 ## bajo-techo (survival-meters "The inside of a building is data"): a house's size on the ground behind its
 ## roof, which every picture of one keeps: its wall and roof rise over HOUSE_ROWS rows behind the roof's back
@@ -368,6 +370,45 @@ func _read(layout: IslandLayoutData, catalog: ContentCatalog) -> void:
 	_read_pois(catalog)
 	_read_indoors(catalog)
 	_mark_standing()
+	_clear_the_bed()
+
+
+# ultima-vuelta: a find that a drawn island's map puts in the raft's site is laid beside it, on the nearest free
+# ground: the site shows what has been put in it (RaftPieces), and a board or a rope lying loose there looked put
+# in. The map and the seeds stay as they are; a generated island lays its finds by its own rules (PoiPlacer).
+func _clear_the_bed() -> void:
+	if not chain_id().is_empty():
+		return
+	var bed: Array[Vector2i] = RaftBed.under(terrain, raft_site)
+	if not pickups.any(func(pickup: Dictionary) -> bool: return bed.has(pickup["cell"])):
+		return
+	var keep_off: Array[Vector2i] = with_round(bed)
+	var taken: Dictionary[Vector2i, bool] = _laid_cells()
+	for pickup: Dictionary in pickups:
+		if bed.has(pickup["cell"]):
+			pickup["cell"] = _beside(pickup["cell"], keep_off, taken)
+			taken[pickup["cell"]] = true
+
+
+# The first free land outside `keep_off` on the way out of it from `cell`: at the water's edge for what the sea left
+# there, and not north of the site, under the words over the head of whoever works at it. `cell` when none is near.
+func _beside(cell: Vector2i, keep_off: Array[Vector2i], taken: Dictionary[Vector2i, bool]) -> Vector2i:
+	var steps: Dictionary[Vector2i, int] = {cell: 0}
+	var queue: Array[Vector2i] = [cell]
+	while not queue.is_empty():
+		var at: Vector2i = queue.pop_front()
+		var free: bool = not keep_off.has(at) and not taken.has(at) and not hut_cells.has(at) and LAND.has(terrain.terrain_at(at))
+		if free and at.y >= cell.y and (_by_the_water(at) or not _by_the_water(cell)):
+			return at
+		for step: Vector2i in STEPS:
+			if not steps.has(at + step) and steps[at] < BESIDE_STEPS and WALKABLE.has(terrain.terrain_at(at + step)):
+				steps[at + step] = steps[at] + 1
+				queue.append(at + step)
+	return cell
+
+
+func _by_the_water(cell: Vector2i) -> bool:
+	return STEPS.any(func(step: Vector2i) -> bool: return TerrainQuery.is_water(terrain.terrain_at(cell + step)))
 
 
 # la-balsa-de-verdad: what stands on the island for good, told to its ground: the raft's picture keeps off it.

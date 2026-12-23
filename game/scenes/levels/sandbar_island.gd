@@ -239,6 +239,7 @@ func furnish(session: CoopSession) -> void:
 		var bench := Workbench.new()
 		bench.name = BENCH_NAME
 		bench.position = IslandLayout.cell_center(built.workbench)
+		_give_depth(bench, built.workbench)
 		session.add_child(bench)
 	_place_water_and_signs()
 	# el-faro (island-generation "POI fittings"): the wells and lookouts of the standing POIs;
@@ -411,7 +412,14 @@ func _place_water_and_signs() -> void:
 		var thing: Vector2i = DecorArtData.standard().words_on(built, built.signs[index])
 		if thing != DecorArtData.NOWHERE:
 			marker.write_on_thing(IslandLayout.cell_center(thing))
+		elif data.look.is_empty():
+			_give_depth(marker, built.signs[index]["cell"])
 		_session.add_child(marker)
+
+
+# ultima-vuelta: nobody is lost behind the bench or a plain board, nor what lies there (DecorArtData.depth_at).
+func _give_depth(thing: Node2D, cell: Vector2i) -> void:
+	(thing.get_node(NodePath(StructureLook.NODE_NAME)) as StructureLook).depth = DecorArtData.standard().depth_at(built, cell)
 
 
 # The palms' counts on every peer: the host sends them and a client applies them (structure-state-sync

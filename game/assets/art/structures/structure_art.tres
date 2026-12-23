@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_post.png" id="12_sign"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_site_frames.tres" id="13_site"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/car_deck_frames.tres" id="14_car"]
+[ext_resource type="Texture2D" path="res://assets/art/decals/raft_plan.png" id="13_plan"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/raft_site_pieces.png" id="13_pieces"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/board_frames.tres" id="15_board"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/palm_bowed.png" id="16_palm_bowed"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/palm_upright.png" id="17_palm_upright"]
@@ -155,6 +157,19 @@ sign_looks = Dictionary[StringName, Texture2D]({
 })
 site_frames = Dictionary[StringName, SpriteFrames]({
 &"raft": ExtResource("13_site")
+})
+site_plan = ExtResource("13_plan")
+site_pieces = ExtResource("13_pieces")
+site_piece_size = Vector2i(40, 20)
+site_places = Dictionary[StringName, PackedVector2Array]({
+&"driftwood": PackedVector2Array(55, 43, 55, 38, 55, 33, 55, 28, 55, 23, 55, 18),
+&"inner_tube": PackedVector2Array(23, 23, 23, 40),
+&"rope": PackedVector2Array(79, 21, 79, 31, 79, 41)
+})
+site_piece_frames = Dictionary[StringName, Vector2i]({
+&"driftwood": Vector2i(2, 6),
+&"inner_tube": Vector2i(0, 1),
+&"rope": Vector2i(1, 1)
 })
 shadows = Dictionary[StringName, int]({
 &"fire": -1,

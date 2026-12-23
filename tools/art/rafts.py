@@ -425,13 +425,54 @@ def stakes(image, rag=True):
         stamp(image, ("rRRRr..", "rRRrRRr", ".rrRRrR", "...rr.."), 87, 9)
 
 
+# ultima-vuelta: where each thing the raft asks for lies on the site, its middle in the frame: two tubes, six
+# sticks of driftwood from the south up, three ropes (RaftPieces has the same places).
+SITE_TUBES = ((23, 23), (23, 40))
+SITE_WOOD = tuple((55, 43 - 5 * at) for at in range(6))
+SITE_ROPES = ((79, 21), (79, 31), (79, 41))
+SITE_TUBE = 10.5, 8.0
+SITE_COIL = 6.4, 5.2, 2, 3
+PLANK_LONG = 34
+
+
+def scratch_ring(image, cx, cy, rx, ry):
+    """A ring scratched in the sand with a stick, not quite closed, and the grains thrown up beside it."""
+    steps = int(6.3 * rx)
+    for at in range(steps):
+        angle = at / steps * math.tau
+        if noise(at // 5, int(cx), int(cy)) < 0.10:
+            continue
+        x, y = round(cx + rx * math.cos(angle) - 0.5), round(cy + ry * math.sin(angle) - 0.5)
+        dot(image, x, y, "t")
+        if math.sin(angle) > 0.2 and at % 3:
+            dot(image, x, y + 1, "T")
+
+
+def scratch_line(image, x, y, width):
+    for col in range(width):
+        if noise((x + col) // 6, y, 3) >= 0.12:
+            dot(image, x + col, y, "t")
+        if col % 4 != 1:
+            dot(image, x + col, y + 1, "T")
+
+
+def site_plan():
+    """The raft drawn in the sand, a place for each thing it asks for: it lies flat, with no outline."""
+    image = canvas(96, 64)
+    for cx, cy in SITE_TUBES:
+        scratch_ring(image, cx, cy, *SITE_TUBE)
+        scratch_ring(image, cx, cy, 4.0, 3.0)
+    for x, y in SITE_WOOD:
+        scratch_line(image, x - PLANK_LONG // 2, y + 1, PLANK_LONG)
+    for cx, cy in SITE_ROPES:
+        scratch_ring(image, cx, cy + 1, 5.6, 4.6)
+    return image
+
+
 def site_marked():
+    """Four stakes and the line round them; the plan and what has been put in lie inside (RaftPieces)."""
     image = canvas(96, 64)
     stakes(image)
-    # Two rollers to push it down to the water on, and all the rope they could get.
-    for x, y in ((40, 22), (45, 33)):
-        pole(image, x, y, 34, BROWN)
-    rope_coil(image, 26, 28)
     return outline(image, "n")
 
 
@@ -449,20 +490,21 @@ def lying_plank(image, x, y, width, ramp, salt):
         dot(image, x + width - 1, y + row, "6" if row < 4 else seam)
 
 
-def site_materials():
-    image = canvas(96, 64)
-    stakes(image)
-    pile = canvas(96, 64)
-    tube(pile, 27, 27, 12.5, 11.5)
-    tube(pile, 24, 23, 12.5, 11.5)
-    drum(pile, 40, 40, 28, 13, BLUE_DRUM)
-    for at, (x, y, width, ramp) in enumerate(((43, 30, 38, BROWN), (45, 25, 34, DRIFT), (42, 20, 37, PINE), (47, 15, 30, SEA_BLUE))):
-        outlined = canvas(96, 64)
-        lying_plank(outlined, x, y, width, ramp, 31 + at)
-        over(pile, outlined)
-    rope_coil(pile, 27, 46, 7.4, 6.0, 2, 3)
-    over(image, outline(pile, "n"))
-    return close(image)
+PIECE = 40, 20
+
+
+def site_piece(kind, at=0):
+    """One thing that has been put in, in the middle of its own small frame."""
+    image = canvas(*PIECE)
+    if kind == "tube":
+        tube(image, 20, 10, *SITE_TUBE)
+    elif kind == "rope":
+        rope_coil(image, 20, 8, *SITE_COIL)
+    else:
+        ramp = (BROWN, DRIFT, PINE, DRIFT, BROWN, PINE)[at]
+        short = (0, 3, 1, 4, 2, 5)[at]
+        lying_plank(image, 3 + short // 2, 7, PLANK_LONG - short, ramp, 31 + at)
+    return outline(image, "n")
 
 
 def site_half():
@@ -986,7 +1028,10 @@ def sea_bicycle():
 
 SHEETS = {
     "structures/raft": (raft_whole, raft_worn, raft_breaking),
-    "structures/raft_site": (site_marked, site_materials, site_half),
+    # With something in it the site is the same fence, and what is in it lies there (raft_site_pieces).
+    "structures/raft_site": (site_marked, site_marked, site_half),
+    "structures/raft_site_pieces": (lambda: site_piece("tube"), lambda: site_piece("rope"))
+    + tuple((lambda at: lambda: site_piece("wood", at))(at) for at in range(6)),
     "structures/raft_fittings": (toldo, fender, nailing, float_drum, filler),
     "structures/raft_sail": (sail_set, sail_set, sail_set, lambda: outline(mast(True), "n"), cloth_set, cloth_furled, cloth_ripped, cloth_burnt),
     "structures/raft_locker": (lambda: locker("empty"), lambda: locker("stocked"), lambda: locker("full")),
@@ -995,6 +1040,9 @@ SHEETS = {
     "structures/balsa_marcada": (lambda: empty_raft(True),),
     "structures/ciclo_balsa": (sea_bicycle,),
 }
+
+# What lies flat on the ground: terrain.py copies it to decals/.
+GROUND = {"terrain/raft_plan": (site_plan,)}
 
 
 def row_of(frames):
@@ -1025,4 +1073,4 @@ def painter(sheets, name, doc, argv=None):
 
 
 if __name__ == "__main__":
-    sys.exit(painter(SHEETS, "rafts.py", __doc__))
+    sys.exit(painter({**SHEETS, **GROUND}, "rafts.py", __doc__))

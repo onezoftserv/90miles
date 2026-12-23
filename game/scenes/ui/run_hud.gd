@@ -515,6 +515,7 @@ func _ready() -> void:
 	prompt.list_open = func() -> bool: return list_open
 	prompt.to_hud = world_to_hud
 	prompt.avoid = panel_rects
+	prompt.words_avoid = words_avoid_rects
 	prompt.marks = marks
 	craft_list.notice = notice
 	craft_list.input_open = input_open
@@ -767,6 +768,18 @@ func panel_rects() -> Array[Rect2]:
 	return rects
 
 
+## ultima-vuelta: what a line said in the world keeps clear of: the HUD's windows, and what is open over the run (a
+## list with its note, a trade, a sign's paper), which used to cut it in the middle of its words.
+func words_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	rects.append_array(_opened_windows())
+	if craft_list.is_open() and craft_list.note.is_visible_in_tree():
+		rects.append(craft_list.note.get_global_rect())
+	if sign_note.is_open():
+		rects.append(sign_note.card_rect())
+	return rects
+
+
 ## The HUD panels on show along the top of the view (the meters, phase, weather and teammates windows),
 ## which the patrol warning chip slides clear of (art-guardacostas D8).
 func top_window_rects() -> Array[Rect2]:
@@ -937,6 +950,16 @@ func _exit_tree() -> void:
 func _on_tree_changed(node: Node) -> void:
 	if node is PanelContainer:
 		_boxes_stale = true
+
+
+## ultima-vuelta: the language was changed in the middle of a run: what is written once, or only while the run goes
+## on, is written again now.
+func say_again() -> void:
+	if not is_instance_valid(session):
+		return
+	if strip != null:
+		strip.refresh()
+	refresh()
 
 
 func refresh() -> void:
@@ -1232,6 +1255,11 @@ func refresh_raft(locale: String) -> void:
 		raft_chip.modulate.a = 0.0 if _is_cut(raft_chip.get_rect(), windows) else 1.0
 	if companion_badges != null:
 		companion_badges.hide_under(windows)
+	# ultima-vuelta: an open window's foot would cut the first row of a line of two.
+	var cut: bool = windows.any(func(window: Rect2) -> bool: return window.end.y > HudNotice.two_rows_y())
+	notice.low_foot_y = strip.item_line_foot() if cut and strip != null else 0.0
+	if strip != null:
+		strip.hide_item_line(notice.stands_low())
 
 
 # The windows open over the run: the crafting list, a trade, a set piece, a raft's locker, a choice.
