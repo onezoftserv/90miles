@@ -9,12 +9,16 @@ const STANDARD_PATH: String = "res://assets/art/creatures/lancha_art.tres"
 ## The one loop: beached, the surf lapping at the stern.
 const BEACHED: StringName = &"beached"
 
-## The boat's frames, 64x24, bow toward +x, the wet sand under it on rows 20 to 22.
+## The boat's frames, 96x48, bow toward +x, its keel on the frame's last rows.
 @export var frames: SpriteFrames = null
 ## Pixels between the crew's feet and the boat's bow.
 @export var gap_px: float = 6.0
-## The frame's top, from the crew's feet: the sand's bottom row lies at their feet.
-@export var top_px: float = -18.0
+## The frame's top, from the crew's feet: its keel lies a little nearer than their feet.
+@export var top_px: float = -43.0
+## barcos-de-verdad: its shadow on the sand: the half size, and the middle from the frame's top left
+## (bow toward +x).
+@export var shadow_half: Vector2 = Vector2(40.0, 5.0)
+@export var shadow_px: Vector2 = Vector2(48.0, 46.0)
 ## The water is looked for this many tiles east and west of the crew.
 @export var reach_tiles: int = 6
 
@@ -40,3 +44,9 @@ func frame_width() -> float:
 func offset_for(side: int) -> Vector2:
 	var x: float = gap_px if side > 0 else -gap_px - frame_width()
 	return Vector2(x, top_px)
+
+
+## barcos-de-verdad: the middle of its shadow from the crew's feet, on their `side`.
+func shadow_at(side: int) -> Vector2:
+	var x: float = frame_width() - shadow_px.x if side > 0 else shadow_px.x
+	return offset_for(side) + Vector2(x, shadow_px.y)

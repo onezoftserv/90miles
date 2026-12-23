@@ -16,12 +16,12 @@ at = Vector2(166, 94)
 [sub_resource type="Resource" id="Resource_palm_w"]
 script = ExtResource("2_prop")
 texture = ExtResource("4_palm")
-at = Vector2(58, 84)
+at = Vector2(50, 96)
 
 [sub_resource type="Resource" id="Resource_palm_e"]
 script = ExtResource("2_prop")
 texture = ExtResource("5_palm_bowed")
-at = Vector2(262, 84)
+at = Vector2(246, 82)
 
 [sub_resource type="Resource" id="Resource_palm_ne"]
 script = ExtResource("2_prop")

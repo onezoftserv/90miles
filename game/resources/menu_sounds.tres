@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="MenuSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/menu_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+move_id = &"ui_move"
+press_id = &"ui_press"
+toggle_id = &"ui_toggle"
+slide_id = &"ui_slide"
+back_id = &"ui_back"
+by_name = Dictionary[StringName, StringName]({
+&"Back": &"ui_back",
+&"Cancel": &"ui_back",
+&"Leave": &"ui_back",
+&"Libreta": &"",
+&"Mapa": &"",
+&"Return": &"ui_back",
+&"VolumeDown": &"ui_slide",
+&"VolumeUp": &"ui_slide"
+})
+spoken_for = Array[StringName]([&"page_turn", &"keepsake_pick", &"locker_open", &"landing_tune", &"lost_tune", &"begin_trip"])
+move_within_s = 0.12
+map_open_id = &"map_open"
+map_close_id = &"map_close"
+page_id = &"page_turn"
+choice_id = &"choice_open"
+seat_in_id = &"seat_in"
+seat_out_id = &"seat_out"
+begin_id = &"begin_trip"
+prize_id = &"prize"
+prize_big_id = &"prize_big"
+prize_gap_s = 0.28
+level_after_s = 0.7
+prize_step = 0.06

@@ -13,13 +13,11 @@ const TILE: float = 16.0
 const SKY_LAYER: int = 2
 ## Half the screen's width in pixels, for the music's side.
 const HALF_VIEW_PX: float = 320.0
-## The dial in the cave mouth, from the radio's point: a warm 2×1 light.
-const DIAL_OFFSET := Vector2(-1.0, -3.0)
-const DIAL_SIZE := Vector2(2.0, 1.0)
+## The dial in the cave mouth (RadioSet.DIAL_AT), warm while the show is on.
 const DIAL := Color(1.0, 0.78, 0.35, 1.0)
 ## The notes' cream, and where they start from the radio's point (each one a little left or right).
 const NOTE := Color(1.0, 0.94, 0.78, 1.0)
-const NOTE_FROM := Vector2(0.0, -6.0)
+const NOTE_FROM := RadioSet.AERIAL
 const NOTE_SIDE_PX: float = 3.0
 
 var keeper: ConcursoKeeper = null
@@ -149,7 +147,8 @@ func _draw_marks() -> void:
 	var at: Vector2 = radio_point()
 	var glow := DIAL
 	glow.a = 0.75 + 0.25 * sin(clock_s * 3.0)
-	_marks.draw_rect(Rect2((at + DIAL_OFFSET).floor(), DIAL_SIZE), glow)
+	_marks.draw_rect(Rect2((at + RadioSet.DIAL_AT.position).floor(), RadioSet.DIAL_AT.size), glow)
+	_marks.draw_rect(Rect2((at + RadioSet.DIAL_NEEDLE.position).floor(), RadioSet.DIAL_NEEDLE.size), RadioSet.NEEDLE)
 	for note: Vector3 in notes():
 		var color := NOTE
 		color.a = note.z

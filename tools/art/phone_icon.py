@@ -1,13 +1,15 @@
 """Draw the phone's icon and its first picture (OpenSpec change la-cara-del-telefono).
 
 Android cuts an icon into the shape each phone likes (a circle, a drop, a square), and only the middle 72 of
-its 108 units are sure to be seen; Godot's own icon would fill all 108 and lose the raft's ends. From
-game/assets/art/ui/app_icon.png, 64x64, this writes into game/assets/phone/, which Godot neither imports nor packs
-(.gdignore), because the phone itself shows them and the game never does:
+its 108 units are sure to be seen; Godot's own icon would fill all 108 and lose the raft's ends. From the game's
+icon (game/assets/art/ui/app_icon.png, 64x64) and the two layers its painter makes it of (app_icon.py), this writes
+into game/assets/phone/, which Godot neither imports nor packs (.gdignore), because the phone itself shows them and
+the game never does:
 
 - icon_back.png, 432x432: the sky, the sun and the sea, carried on past the icon's edges;
-- icon_fore.png, 432x432: the raft and its people alone, so that a phone may move the two apart;
-- icon_mono.png, 432x432: their shape, for phones that paint every icon in one colour;
+- icon_fore.png, 432x432: the raft, its balsero and the fin alone, so that a phone may move the two apart;
+- icon_mono.png, 432x432: their shape with its lines and the 90 left open, for phones that paint every icon in
+  one colour;
 - icon_whole.png, 192x192: the icon as it is, for the oldest phones;
 - first.png, 1152x1152: the icon in the middle, inside the circle that Android shows while the game starts.
 
@@ -20,6 +22,8 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import app_icon  # noqa: E402
+import paint  # noqa: E402
 import png  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -33,25 +37,11 @@ EDGE = (CANVAS - SIDE) // 2
 WHOLE_SCALE = 3
 FIRST_SCALE = 9
 FIRST = 1152
-# The people and the raft, and the mend in its sail.
-INK = ((34, 32, 52, 255), (69, 40, 60, 255))
-SUN = (251, 242, 54, 255)
-SUN_AT = (45.5, 22.5)
-SUN_RADIUS = 13.1
 WHITE = (255, 255, 255, 255)
-# The first row of the sea, and the rows of its waves: the drawing's first three, and four that come nearer,
-# further apart. Every wave is five dots, WAVE_X from the next, and each row stands between those before it.
-SEA_Y = 51
-SEA = (48, 96, 130, 255)
-FOAM = (99, 155, 255, 255)
-SHADE = (63, 63, 116, 255)
-SHADE_Y = 55
-WAVES = (53, 56, 60, 65, 70, 76, 82)
-WAVE_X = 14
-WAVE_WIDE = 10
-# The deck goes this far past the drawing's edges, or the raft would have no ends.
-DECK = (48, 49, 50)
-DECK_OUT = 3
+# The outline and the numbers on the sail: what the icon of one colour leaves open.
+LINES = tuple(paint.RGBA[key] for key in "kp")
+# The water that breaks round what floats, which is no part of its shape.
+WATER = tuple(paint.RGBA[key] for key in "xzJ")
 
 
 def read(path=SOURCE):
@@ -61,57 +51,23 @@ def read(path=SOURCE):
     return image
 
 
-def is_ink(pixel):
-    return pixel in INK
+def back():
+    return larger(app_icon.behind(EDGE), SCALE)
 
 
-def _behind(icon, x, y):
-    """The sky, the sun or the sea at `x`, `y`, which may be outside the drawing or under the raft."""
-    if y >= SEA_Y:
-        return _sea(x, y)
-    if (x - SUN_AT[0]) ** 2 + (y - SUN_AT[1]) ** 2 <= SUN_RADIUS ** 2:
-        return SUN
-    # The sky's rows are one colour, or two that take turns; the right edge has nothing before it.
-    return icon.get(SIDE - 2 + x % 2, min(max(y, 8), 40))
-
-
-def _sea(x, y):
-    if y == SHADE_Y and x % 4 < 2:
-        return SHADE
-    if y in WAVES:
-        along = (x + WAVES.index(y) % 2 * WAVE_X // 2) % WAVE_X
-        if along < WAVE_WIDE and along % 2 == 0:
-            return FOAM
-    return SEA
-
-
-def back(icon):
-    return _canvas(lambda x, y: _behind(icon, x, y))
-
-
-def fore(icon):
-    return _canvas(lambda x, y: _ink(icon, x, y))
-
-
-def mono(icon):
-    return _canvas(lambda x, y: WHITE if _ink(icon, x, y) == INK[0] else None)
-
-
-def _ink(icon, x, y):
-    if y in DECK and (-DECK_OUT <= x < 0 or SIDE <= x < SIDE + DECK_OUT):
-        return INK[0]
-    if 0 <= x < SIDE and 0 <= y < SIDE and is_ink(icon.get(x, y)):
-        return icon.get(x, y)
-    return None
-
-
-def _canvas(colour):
+def fore():
     small = png.blank(CANVAS, CANVAS)
-    for y in range(CANVAS):
-        for x in range(CANVAS):
-            found = colour(x - EDGE, y - EDGE)
-            if found is not None:
-                small.set(x, y, found)
+    small.paste(app_icon.afloat(), EDGE, EDGE)
+    return larger(small, SCALE)
+
+
+def mono():
+    small = png.blank(CANVAS, CANVAS)
+    floats = app_icon.afloat()
+    for y in range(SIDE):
+        for x in range(SIDE):
+            if floats.get(x, y)[3] and floats.get(x, y) not in LINES + WATER:
+                small.set(x + EDGE, y + EDGE, WHITE)
     return larger(small, SCALE)
 
 
@@ -132,7 +88,7 @@ def first(icon):
 
 
 def draw(icon):
-    return {"icon_back.png": back(icon), "icon_fore.png": fore(icon), "icon_mono.png": mono(icon),
+    return {"icon_back.png": back(), "icon_fore.png": fore(), "icon_mono.png": mono(),
             "icon_whole.png": larger(icon, WHOLE_SCALE), "first.png": first(icon)}
 
 

@@ -1,14 +1,15 @@
 extends GutTest
 ## la-marca, solo (art only, no peer): the tide has art of its own in the structures' art data, the
-## mark's notched stone (16x16) and the cave chamber's floor, dry and flooded (a row of 16 tiles each, by
-## the sides on which the chamber goes on: el-farallon), in master palette colours; the tide keeper reads them from there.
+## mark's staff (20x32, a notched stone until los-trastos-de-la-playa) and the cave chamber's floor, dry and
+## flooded (a row of 16 tiles each, by the sides on which the chamber goes on: el-farallon), in master
+## palette colours; the tide keeper reads them from there.
 
 
 func test_the_tide_art_is_in_the_structures_art() -> void:
 	var art := StructureArtData.standard()
 	assert_not_null(art.tide_mark)
 	assert_not_null(art.tide_chamber)
-	assert_eq(art.tide_mark.get_size(), Vector2(16, 16), "one tile")
+	assert_eq(art.tide_mark.get_size(), Vector2(20, 32), "a staff taller than a person")
 	assert_eq(art.tide_chamber.get_size(), Vector2(256, 32), "a row of 16 tiles dry, one flooded")
 
 

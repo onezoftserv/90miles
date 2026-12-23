@@ -217,6 +217,8 @@ def play(phone: Phone, apk: Path) -> list[str]:
     if phone.pid() or PACKAGE in phone.shell("pm", "list", "packages", PACKAGE):
         phone.run("uninstall", PACKAGE)
     phone.run("install", str(apk), seconds=300)
+    if "android.permission.VIBRATE: granted=true" not in phone.shell("dumpsys", "package", PACKAGE):
+        wrong.append("the game may not shake the phone")
     phone.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     phone.shell("input", "keyevent", KEY_WAKE)
     phone.shell("wm", "dismiss-keyguard")

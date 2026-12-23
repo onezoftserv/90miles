@@ -215,6 +215,6 @@ func test_the_sound_run_heard_its_cues() -> void:
 	_run(true)
 	assert_true(played.has(&"pickup"), "the pick-up was heard: %s" % [played])
 	assert_true(played.has(&"thirst_low"), "the fall in thirst was heard")
-	assert_true(played.has(&"loudhailer"), "the alert was heard")
+	assert_true(played.has(&"patrol_alert"), "the alert was heard")
 	assert_gt(loudest_motor, 0.0, "the patrol motor was heard")
 	assert_gt(loudest_night, 0.0, "the night was heard")

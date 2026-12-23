@@ -29,14 +29,17 @@ const DONE_LINE: StringName = &"onda_corta_nada"
 const ALIVE_LINE: StringName = &"onda_corta_viva"
 const MORALE_CAUSE: StringName = &"onda_corta"
 const TILE: float = float(IslandLayout.TILE)
-## The dial in the cave mouth, from the radio's point (where ConcursoView draws the contest's glow): a
-## pale green 2×1 light while powered.
-const DIAL_OFFSET := Vector2(-1.0, -3.0)
-const DIAL_SIZE := Vector2(2.0, 1.0)
+## lo-que-se-prende: the window of the dial on the set in the cave mouth, from the radio's point (the cave's
+## picture has it dark; ConcursoView lights the same one for the contest): pale green while powered, with
+## its needle at the middle.
+const DIAL_AT := Rect2(7.0, -15.0, 5.0, 3.0)
+const DIAL_NEEDLE := Rect2(9.0, -15.0, 1.0, 3.0)
 const DIAL := Color(0.62, 0.95, 0.62, 1.0)
+const NEEDLE := Color(0.67, 0.2, 0.2, 1.0)
+## The tip of the set's aerial, where what it says leaves it.
+const AERIAL := Vector2(14.0, -24.0)
 ## The waves rising from the radio after a broadcast this peer heard, for WAVE_S seconds.
 const WAVE := Color(1.0, 0.94, 0.78, 1.0)
-const WAVE_FROM := Vector2(0.0, -6.0)
 const WAVE_S: float = 4.0
 ## What it draws (look_state): the dial while powered, the waves after a broadcast this peer heard.
 const DIAL_SHOWN: int = 1
@@ -73,6 +76,13 @@ var audio: Node = null
 var _session: CoopSession = null
 var _clock_s: float = 0.0
 var _drawn: int = -1
+
+
+func _init() -> void:
+	# lo-que-se-prende: all it draws is light and sound, which the night's tint does not darken.
+	var bright := CanvasItemMaterial.new()
+	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = bright
 
 
 ## Every peer: follows `of_poi`'s radio in `session` (null in unit tests: then it is the host and sends
@@ -276,7 +286,8 @@ func is_host() -> bool:
 func _draw() -> void:
 	var look: int = look_state()
 	if (look & DIAL_SHOWN) != 0:
-		draw_rect(Rect2(DIAL_OFFSET.floor(), DIAL_SIZE), DIAL)
+		draw_rect(DIAL_AT, DIAL)
+		draw_rect(DIAL_NEEDLE, NEEDLE)
 	if (look & WAVES_SHOWN) == 0:
 		return
 	# Three short arcs rising from the radio and fading, each a little later than the last.
@@ -284,10 +295,12 @@ func _draw() -> void:
 		var age: float = fposmod(_clock_s * 1.5 + float(k) / 3.0, 1.0)
 		var color := WAVE
 		color.a = (1.0 - age) * minf(wave_left_s, 1.0)
-		var at: Vector2 = (WAVE_FROM + Vector2(0.0, -6.0 * age)).floor()
-		draw_rect(Rect2(at + Vector2(-2.0, 0.0), Vector2(1.0, 1.0)), color)
-		draw_rect(Rect2(at + Vector2(-1.0, -1.0), Vector2(3.0, 1.0)), color)
-		draw_rect(Rect2(at + Vector2(2.0, 0.0), Vector2(1.0, 1.0)), color)
+		var at: Vector2 = (AERIAL + Vector2(0.0, -10.0 * age)).floor()
+		# lo-que-se-prende: an arc wider the higher it is.
+		var half: float = 1.0 + floorf(age * 3.0)
+		draw_rect(Rect2(at + Vector2(-half - 1.0, 0.0), Vector2(1.0, 1.0)), color)
+		draw_rect(Rect2(at + Vector2(-half, -1.0), Vector2(half * 2.0 + 1.0, 1.0)), color)
+		draw_rect(Rect2(at + Vector2(half + 1.0, 0.0), Vector2(1.0, 1.0)), color)
 
 
 # Host: a player's hold reached its end.

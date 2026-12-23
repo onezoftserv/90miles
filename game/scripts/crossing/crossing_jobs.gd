@@ -2,7 +2,7 @@ class_name CrossingJobs
 extends RefCounted
 ## las-manos-libres (crossing "Free hands are told a job"): when the viewer has stood on the deck a while
 ## with nothing asked of them and nothing on the line row, the row names one job nobody is at: the paddle
-## (piedra-al-frente), the watch at the bow, or the hand line at the stern. Each is named at most once a crossing, and never again in
+## (piedra-al-frente), the watch at the bow, the hand line at the stern, or a slack rope (jalen-parejo). Each is named at most once a crossing, and never again in
 ## this game once the viewer has done it. Riders begin with different jobs, by their place in the crew,
 ## so four idle hands are not all sent to the bow. Each peer keeps its own; it reads the crossing and
 ## changes nothing.
@@ -12,6 +12,7 @@ enum Job {
 	BOW,
 	STERN,
 	PADDLE,
+	ROPE,
 }
 
 ## A frame counts for at most this long, so a hitch is not a quiet spell.
@@ -39,6 +40,8 @@ func step(crossing: Crossing, peer: int, row_free: bool, delta: float) -> void:
 		learned[Job.BOW] = true
 	if crossing.troll.reeler == peer and peer != 0:
 		learned[Job.STERN] = true
+	if crossing.ropes.hands.has(peer):
+		learned[Job.ROPE] = true
 	if showing != Job.NONE:
 		_left_s -= spent
 		if _left_s <= 0.0 or not row_free or not _is_open(crossing, peer, showing):
@@ -51,15 +54,25 @@ func step(crossing: Crossing, peer: int, row_free: bool, delta: float) -> void:
 	_quiet_s += spent
 	if _quiet_s < text.job_quiet_s or crossing.plan.length_s - crossing.elapsed_s < text.job_show_s:
 		return
-	var order: Array[Job] = [Job.PADDLE, Job.BOW, Job.STERN]
-	if crossing.peers().find(peer) % 2 == 1:
-		order.reverse()
-	for job: Job in order:
+	for job: Job in _order(crossing.peers().find(peer)):
 		if not told.has(job) and not learned.has(job) and _is_open(crossing, peer, job):
 			told[job] = true
 			showing = job
 			_left_s = text.job_show_s
 			return
+
+
+# The jobs in the order the rider in `place` of the crew hears of them.
+func _order(place: int) -> Array[Job]:
+	var order: Array[Job] = [Job.PADDLE, Job.BOW, Job.STERN]
+	if place % 2 == 1:
+		order.reverse()
+	# The third and the fourth begin with the ropes, which go faster in two pairs of hands.
+	if place >= 2:
+		order.push_front(Job.ROPE)
+	else:
+		order.push_back(Job.ROPE)
+	return order
 
 
 ## What the row says of the job on it, or "".
@@ -71,6 +84,8 @@ func line(locale: String) -> String:
 			return CrossingText.pick(text.job_stern, locale)
 		Job.PADDLE:
 			return CrossingText.pick(text.job_paddle, locale)
+		Job.ROPE:
+			return CrossingText.pick(text.job_rope, locale)
 	return ""
 
 
@@ -90,4 +105,6 @@ func _is_open(crossing: Crossing, peer: int, job: Job) -> bool:
 			return crossing.lookout == 0 and not crossing.bow_spots().is_empty()
 		Job.STERN:
 			return crossing.troll.state == CrossingTroll.State.IN and crossing.troll.can_fish(crossing, crossing.body_of(peer))
+		Job.ROPE:
+			return crossing.ropes.any_slack(crossing)
 	return false

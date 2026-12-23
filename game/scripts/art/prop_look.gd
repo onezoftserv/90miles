@@ -22,6 +22,12 @@ static func frame_of(frames: SpriteFrames, look: StringName) -> Texture2D:
 	return frames.get_frame_texture(look, 0)
 
 
+## The rect `look` covers round the prop's position; empty when `frames` lacks it.
+static func rect_of(frames: SpriteFrames, look: StringName, foot_px: float, offset: Vector2 = Vector2.ZERO) -> Rect2:
+	var texture: Texture2D = frame_of(frames, look)
+	return Rect2(top_left(texture.get_size(), foot_px, offset), texture.get_size()) if texture != null else Rect2()
+
+
 ## Where a frame of `size` is drawn: centred on x, its bottom edge `foot_px` below the position,
 ## on whole pixels.
 static func top_left(size: Vector2, foot_px: float, offset: Vector2 = Vector2.ZERO) -> Vector2:

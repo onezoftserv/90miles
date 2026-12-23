@@ -52,6 +52,12 @@ func side_of(at: Vector2) -> float:
 	return (heard as Vector2).y if heard != null else 0.0
 
 
+## The side `at` lies on, however far it is.
+func bearing(at: Vector2) -> float:
+	var body: PlayerBody = _session.body(_peer) if is_instance_valid(_session) else null
+	return hearing.side(at, body.global_position) if is_instance_valid(body) else 0.0
+
+
 ## Holds the loop `id` at `level` (0 silences it), from `side`.
 func ask(id: StringName, level: float, side: float = 0.0) -> void:
 	if id.is_empty():

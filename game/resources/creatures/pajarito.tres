@@ -48,3 +48,6 @@ follows_vessel = true
 sighting_effects = Array[ExtResource("4_effect")]([SubResource("Resource_cheer")])
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_noise")])
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
+state_sound_ids = Dictionary[StringName, StringName]({
+&"LEAVE": &"bird_chirp"
+})

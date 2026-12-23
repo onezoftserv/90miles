@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/pier.gd" id="1_pier"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/muelle_faro.png" id="2_east"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/muelle_faro_oeste.png" id="3_west"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/muelle_faro_sur.png" id="4_south"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/muelle_faro_norte.png" id="5_north"]
+
+[node name="MuelleFaro" type="Sprite2D"]
+texture = ExtResource("2_east")
+script = ExtResource("1_pier")
+west = ExtResource("3_west")
+across = ExtResource("4_south")
+north = ExtResource("5_north")
+land_px = 26
+top_px = -30
+boards = Rect2(2, 9, 60, 26)
+boards_across = Rect2(7, 6, 26, 56)

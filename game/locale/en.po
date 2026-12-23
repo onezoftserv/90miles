@@ -121,6 +121,9 @@ msgstr "Now: your own look. Your clothes keep your player color."
 msgid "Ajustes"
 msgstr "Settings"
 
+msgid "Al teléfono"
+msgstr "On the phone"
+
 msgid "Ambiente"
 msgstr "Ambience"
 
@@ -328,6 +331,9 @@ msgstr "Effects"
 msgid "El anfitrión cerró la partida."
 msgstr "The host closed the game."
 
+msgid "El anfitrión está al teléfono."
+msgstr "The host is on the phone."
+
 msgid "El anfitrión guardó el viaje."
 msgstr "The host saved the run."
 
@@ -357,6 +363,9 @@ msgstr "The run could not be saved. Is there room on the disk?"
 
 msgid "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
 msgstr "The run is saved here with what each player has, and the others leave. When you open it again, you all start on this island's shore, without what you did or found on it."
+
+msgid "El viaje se para hasta que cuelgue. ¿Tú le colgarías a tu mamá?"
+msgstr "The run stops until they hang up. Would you hang up on your mom?"
 
 msgid "Elegir objeto"
 msgstr "Pick item"
@@ -1059,6 +1068,9 @@ msgstr "The run you left: island %d, day %d. You start again on that island's sh
 
 msgid "Un final: %s"
 msgstr "An ending: %s"
+
+msgid "Un momento"
+msgstr "One moment"
 
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"

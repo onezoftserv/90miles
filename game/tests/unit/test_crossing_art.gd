@@ -141,6 +141,13 @@ func _deck_drawn_rect(deck: Sprite2D) -> Rect2:
 	return deck.get_transform() * deck.get_rect()
 
 
+# la-balsa-de-verdad: the picture is bigger than the deck the rules know and has it in its middle.
+func _assert_drawn_round(deck: Sprite2D, crossing: Crossing) -> void:
+	var drawn: Rect2 = _deck_drawn_rect(deck)
+	assert_true(drawn.encloses(crossing.deck_rect()), "the raft's frame holds the whole deck")
+	assert_eq(drawn.get_center(), crossing.deck_rect().get_center(), "the deck is in its middle")
+
+
 func _water_line_on(body: PlayerBody) -> bool:
 	var sprite := body.get_node_or_null(^"Look/Sprite") as CanvasItem
 	var material := sprite.material as ShaderMaterial if sprite != null else null
@@ -257,7 +264,7 @@ func test_the_deck_shows_the_raft_frame_for_its_integrity_and_is_gone_once_sunk(
 	if sea != null:
 		assert_true(DrawOrder.drawn_after(deck, sea), "the deck over the sea")
 	assert_true(DrawOrder.drawn_after(crossing.body_of(1), deck), "the rider aboard over the deck")
-	assert_eq(_deck_drawn_rect(deck), crossing.deck_rect(), "the raft frame covers the deck")
+	_assert_drawn_round(deck, crossing)
 	for value: float in [100.0, 50.0, 20.0, 0.0]:
 		crossing.hit_vessel(crossing.integrity.value - value)
 		await wait_process_frames(2)
@@ -279,7 +286,7 @@ func test_the_deck_ignores_the_beachs_look_offset() -> void:
 	assert_not_null(deck, "the deck")
 	if deck == null:
 		return
-	assert_eq(_deck_drawn_rect(deck), crossing.deck_rect(), "the deck stays on deck_rect")
+	_assert_drawn_round(deck, crossing)
 
 
 # --- art-mood-pass C35 (D6, D7, D8): life on the open sea ----------------------------------------
@@ -357,14 +364,18 @@ func test_a_solo_raft_crossing_shows_a_bow_and_a_stern_wake_inside_the_deck() ->
 	assert_eq(shown.size(), 1, "one wake for the raft")
 	if shown.is_empty():
 		return
+	# la-balsa-de-verdad: the wake runs round what the picture has in the water, not the 4x2 deck.
 	var deck := crossing.deck_rect()
+	var hull: Rect2 = DeckArt.hull(StructureArtData.standard().raft, deck)
+	hull.position += deck.get_center()
+	assert_true(hull.encloses(Rect2(deck.position, Vector2(deck.size.x, deck.size.y - 4.0))), "the hull is at least the deck: %s" % hull)
 	var one: Dictionary = shown[0]
 	assert_false(bool(one["small"]), "the raft's is the full wake")
 	for part: String in ["bow", "stern"]:
 		var rect: Rect2 = one[part]
-		assert_true(rect.position.x >= deck.position.x and rect.end.x <= deck.end.x, "the %s wake %s inside the deck's x span %s" % [part, rect, deck])
-	assert_lte((one["bow"] as Rect2).end.y, deck.position.y + 1.0, "the bow wake on the deck's north edge")
-	assert_gte((one["stern"] as Rect2).end.y, deck.end.y + 16.0, "the stern wake trails south of the deck")
+		assert_true(rect.position.x >= hull.position.x and rect.end.x <= hull.end.x, "the %s wake %s inside the hull's x span %s" % [part, rect, hull])
+	assert_lte((one["bow"] as Rect2).end.y, hull.position.y + 1.0, "the bow wake on the hull's north edge")
+	assert_gte((one["stern"] as Rect2).end.y, hull.end.y + 12.0, "the stern wake trails south of the hull")
 
 
 ## art-mood-pass 5.1, one player offline: a swimmers' route and a sunk deck show no wake.
@@ -412,7 +423,7 @@ func _flotsam_crossing(item: StringName) -> Array:
 
 ## art-mood-pass 5.1 (D8), one player offline: a coconut in lane 3 is drawn from the coconut's icon,
 ## cut at its waterline with at least 9 rows above it, with a ring at the line, bobbing at most 1 px,
-## centred on the beat where the GRAB point's piece is.
+## centred on the beat where the GRAB point's piece is, or as few px aside as it takes to float clear of the hull.
 func test_a_solo_coconut_piece_is_drawn_from_its_icon_above_its_waterline_with_a_ring() -> void:
 	var made := _flotsam_crossing(&"coco")
 	var crossing: Crossing = made[0]
@@ -435,6 +446,8 @@ func test_a_solo_coconut_piece_is_drawn_from_its_icon_above_its_waterline_with_a
 		assert_not_null(look["ring"], "a ring at the line")
 		var centre: Vector2 = (look["at"] as Vector2) + Vector2(image.get_width(), 0.0) / 2.0 + Vector2(0.0, image.get_height() / 2.0)
 		var drawn_off: Vector2 = centre - (crossing.beat_center(beat) - hazards.global_position)
+		# la-balsa-de-verdad: the few px that keep it off the hull it goes by.
+		drawn_off.x -= CrossingHits.of(crossing).aside_of(crossing, crossing.beat_center(beat).x, image.get_width() / 2.0, crossing.elapsed_s - beat.time_s)
 		assert_lte(absf(drawn_off.x), 0.5, "centred on the beat")
 		assert_lte(absf(drawn_off.y), 1.5, "bobbing at most 1 px off the beat")
 		bobs[int(look["bob"])] = true
@@ -518,7 +531,7 @@ func _hazard_crossing() -> Array:
 
 
 ## art-crossing-hazards 1.1 (D1-D3), one player offline: a rock in lane 2 and debris in lane -1 are
-## drawn from their own art, never the flotsam plank, centred where the crossing places them, each
+## drawn from their own art, never the flotsam plank, standing where the crossing places them, each
 ## outlined body exactly its lane's width at the raft's pixel scale, with a collar centred on its
 ## waterline (the body's bottom row) that reaches at most hazard_collar_px past it a side, in foam
 ## colours that are not the fin's white.
@@ -546,7 +559,8 @@ func test_a_solo_raft_crossings_rock_and_debris_are_drawn_from_their_art_at_lane
 		var centre: Vector2 = at + texture.get_size() / 2.0
 		var place: Vector2 = crossing.beat_center(beat) - hazards.global_position
 		assert_lte(absf(centre.x - place.x), 0.5, "%s: centred on its lane, %s against %s" % [kind, centre, place])
-		assert_lte(absf(centre.y - place.y), 0.5, "%s: centred on its place down the sea" % kind)
+		# la-balsa-de-verdad: a tall body stands on its waterline, half a tile south of its place.
+		assert_lte(absf(at.y + texture.get_size().y - Crossing.TILE_PX / 2.0 - place.y), 0.5, "%s: its waterline at its place down the sea" % kind)
 		var surf := look["surf"] as Texture2D
 		assert_not_null(surf, "%s: a collar" % kind)
 		if surf == null:

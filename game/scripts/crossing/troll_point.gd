@@ -18,6 +18,8 @@ const BAR_IN: Color = Color("99e550")
 ## How far astern the float trails with the line out, and with the fish at the deck.
 const TRAIL_PX: float = 56.0
 const NEAR_PX: float = 10.0
+## The float stops this far behind the hull that is drawn.
+const ASTERN_PX: float = 5.0
 const BAR_SIZE: Vector2 = Vector2(16.0, 2.0)
 ## Under the riders, over the deck.
 const LINE_Z: int = -18
@@ -86,8 +88,15 @@ func float_at() -> Vector2:
 		CrossingTroll.State.BITE:
 			return Vector2(_dart(3.0), TRAIL_PX)
 		CrossingTroll.State.FIGHT:
-			return Vector2(_dart(5.0) if troll.running else 0.0, lerpf(TRAIL_PX, NEAR_PX, troll.progress))
+			return Vector2(_dart(5.0) if troll.running else 0.0, lerpf(TRAIL_PX, _near_px(), troll.progress))
 	return Vector2.ZERO
+
+
+# How far astern the fish is at the deck: in the water behind the picture of a shared deck (la-balsa-de-verdad).
+func _near_px() -> float:
+	if crossing.is_board_route():
+		return NEAR_PX
+	return maxf(NEAR_PX, CrossingRide.drawn_rect(crossing, 0).end.y + ASTERN_PX - global_position.y)
 
 
 func _dart(reach_px: float) -> float:

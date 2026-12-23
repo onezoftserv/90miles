@@ -16,7 +16,11 @@ var fixed: bool = false
 func _init() -> void:
 	name = NAME
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	# la-balsa-de-verdad: underfoot, as the players' own beached raft is, so nobody by it stands behind it.
+	z_index = StructureLook.UNDERFOOT_Z
 	add_to_group(&"art_view")
+	# No bush grows through its deck.
+	add_to_group(GrowthView.LAID_GROUP)
 	show_fixed(false)
 
 

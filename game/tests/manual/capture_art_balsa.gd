@@ -14,7 +14,7 @@ const SETTLE_FRAMES: int = 30
 const PLAN_S: float = 600.0
 const DAYLIGHT_AFTER_S: float = 60.0
 ## The crop round the raft, in view pixels, and how much it is enlarged.
-const CROP_PX: Vector2i = Vector2i(112, 72)
+const CROP_PX: Vector2i = Vector2i(160, 120)
 const ZOOM: int = 4
 ## Where the player stands from the beached raft for its shot.
 const BESIDE_PX: Vector2 = Vector2(56.0, -48.0)
@@ -71,7 +71,7 @@ func _ready() -> void:
 	var site_at := body.global_position
 	body.global_position = raft.global_position + BESIDE_PX
 	await _frames(SETTLE_FRAMES * 2)
-	_save_crop("raft_beached", raft.get_global_transform_with_canvas() * RaftFittingsLook.ISLAND_CENTER)
+	_save_crop("raft_beached", raft.get_global_transform_with_canvas() * (raft.get_node(NodePath(RaftFittingsLook.NODE_NAME)) as RaftFittingsLook).position)
 	for boat: Creature in LaunchSight.boats_of(session):
 		boat.get_parent().remove_child(boat)
 		boat.queue_free()

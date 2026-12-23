@@ -14,7 +14,7 @@ Work: 90 Millas generated sound loops
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: night.wav, patrol_motor.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, drone_buzz.wav, plane_engine.wav, generator_hum.wav, jetski_motor.wav, manglar.wav, ranas.wav, rompiente.wav, murmullo.wav, pesquero_motor.wav, leak_run.wav, almendron_motor.wav, lancha_motor.wav, tromba.wav, rompe_cerca.wav, sea_laps.wav, line_run.wav, neon_buzz.wav, florida_lejos.wav, gringo_motor.wav, cyclone_howl.wav, casuarinas.wav, cave_drip.wav, fire_crackle.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
+Files: night.wav, patrol_motor.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, drone_buzz.wav, plane_engine.wav, generator_hum.wav, jetski_motor.wav, manglar.wav, ranas.wav, rompiente.wav, murmullo.wav, pesquero_motor.wav, leak_run.wav, almendron_motor.wav, lancha_motor.wav, tromba.wav, rompe_cerca.wav, sea_laps.wav, line_run.wav, neon_buzz.wav, florida_lejos.wav, gringo_motor.wav, cyclone_howl.wav, casuarinas.wav, cave_drip.wav, fire_crackle.wav, last_stand.wav, eye_fill.wav, crabs_march.wav, colony.wav, squeeze.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
 
 Work: 90 Millas music
 Author: 90 Millas

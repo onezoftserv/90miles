@@ -105,7 +105,7 @@ func test_the_launch_lies_beside_the_haul_out_drawn_on_the_beach_and_kept_clear(
 		assert_not_null(look)
 		if look != null:
 			assert_eq(look.texture.resource_path, "res://assets/art/structures/varadero.png")
-			assert_eq(piece["region"], Rect2(Vector2.ZERO, Vector2(32.0, 16.0)), "its whole frame")
+			assert_eq(piece["region"], Rect2(Vector2.ZERO, Vector2(72.0, 40.0)), "its whole frame")
 	var launch := routes.sightings.get(WRECK) as RouteSighting
 	assert_not_null(launch, "the launch is on the island")
 	if launch == null:
