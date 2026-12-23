@@ -2,9 +2,8 @@ class_name SmokeSigns
 extends Control
 ## el-humito (ui-shell "Smoke inland"): people on the island keep a fire, and its smoke is seen from
 ## anywhere on it. While somebody this peer's player has not met yet stands out of view, one wisp of
-## smoke climbs at the view's edge, where the line from the view's centre to them leaves the raft-site
-## arrow's FRAME: the nearest first, then the next. People standing together share one. It says that
-## somebody is there, never who. The first times in a run the player remarks on it.
+## smoke climbs at the view's edge, where the line from the view's centre to them leaves FRAME: the
+## nearest first, then the next. People standing together share one. It says that somebody is there, never who. The first times in a run the player remarks on it.
 ## No smoke for somebody who hides (NpcData.shows_smoke), none in a weather that blinds sight, none for
 ## a player at sea, and it never covers a HUD window or an arrow. Each peer draws its own from the people
 ## every peer already has: nothing is sent and the simulation never changes. The same with 1 player.
@@ -12,6 +11,9 @@ extends Control
 ## a small window of the HUD's with the raft arrow's own arrow beside it: on the bare sand of the view's edge
 ## it was taken for a fire standing there.
 
+## lejos-de-la-boca: the band the sign keeps to, right under the rows at the top. The raft arrow's starts as low as
+## the windows at the sides end, and a sign this tall hung from there over the player's head and what they said.
+const FRAME: Rect2 = Rect2(8.0, 48.0, 624.0, 252.0)
 const LINE_KEY: StringName = &"smoke_sign"
 ## Steps of 8 px along the frame's edge the smoke tries each way to get clear of a window (the libreta's
 ## card is 240 px wide).
@@ -132,14 +134,13 @@ func _place(delta: float) -> Rect2:
 	var point: Vector2 = _at(people[0])
 	if SiteArrow.VIEW.has_point(point):
 		return Rect2()
-	var frame: Rect2 = SiteArrow.FRAME
 	var room: Vector2 = sign_px()
 	var half: Vector2 = room / 2.0
 	_octant = SiteArrow.octant_of(point)
-	var centre: Vector2 = SiteArrow.place(point).get_center().clamp(frame.position + half, frame.end - half)
+	var centre: Vector2 = SiteArrow.place(point, FRAME).get_center().clamp(FRAME.position + half, FRAME.end - half)
 	var blocked: Array[Rect2] = []
 	blocked.assign(avoid.call())
-	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES)
+	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES, FRAME)
 
 
 # The whole camp is met with the first of its people.

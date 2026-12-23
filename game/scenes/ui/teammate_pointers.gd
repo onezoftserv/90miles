@@ -166,9 +166,8 @@ func pointer_of(peer_id: int) -> Mark:
 
 ## `rect` itself where it touches none of `blocked`; otherwise the nearest place along its edge of
 ## the frame, `step` pixels at a time and at most `tries` steps each way, that stays inside
-## SiteArrow.FRAME and touches none; an empty rect where there is no such place.
-static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: int) -> Rect2:
-	var frame: Rect2 = SiteArrow.FRAME
+## `frame` and touches none; an empty rect where there is no such place.
+static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: int, frame: Rect2 = SiteArrow.FRAME) -> Rect2:
 	var on_side: bool = rect.position.x <= frame.position.x or rect.end.x >= frame.end.x
 	var along: Vector2 = Vector2.DOWN if on_side else Vector2.RIGHT
 	for n: int in tries * 2 + 1:
