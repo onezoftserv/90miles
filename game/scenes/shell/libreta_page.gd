@@ -308,9 +308,17 @@ func toggle_apunte(creature_id: StringName) -> void:
 	else:
 		_notes_version = apuntes.version
 		_write_pages()
+	_light(creature_id)
+
+
+# The highlight on the note about `creature_id`, with the page where it is: a note just written has no place yet,
+# and the page would go up to its top after it.
+func _light(creature_id: StringName) -> void:
+	var at: int = scroll.scroll_vertical
 	for button: Button in _apunte_buttons:
 		if button.get_meta(&"apunte", &"") == creature_id:
 			button.grab_focus()
+	scroll.scroll_vertical = at
 
 
 ## The page's entries, oldest first, each {header, text}: the promise, then every line written.
@@ -483,6 +491,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _write_pages() -> void:
+	var lit: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	var lit_note: StringName = lit.get_meta(&"apunte", &"") if lit != null and _lines.is_ancestor_of(lit) else &""
 	for child: Node in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
@@ -500,6 +510,8 @@ func _write_pages() -> void:
 		_lines.add_child(box)
 	_write_apuntes()
 	_write_album()
+	if lit_note != &"":
+		_light(lit_note)
 
 
 # One headed block of `lines` at the page's foot so far, each with its own of `notes` faded under it when
