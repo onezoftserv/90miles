@@ -48,6 +48,9 @@ var _rattled_s: float = INF
 # unless the count changes first.
 var _loose_of: int = 0
 var _loose_left_s: float = 0.0
+# Seconds since the last step, and whether there was one: the first is never put off.
+var _unseen_s: float = 0.0
+var _stepped: bool = false
 
 @onready var shadow: DropShadow = $Shadow
 ## Palms, the workbench, the stake marker and the sign post: one frame.
@@ -69,7 +72,18 @@ static func create() -> StructureLook:
 func _process(delta: float) -> void:
 	_rattled_s += delta
 	_loose_left_s = maxf(_loose_left_s - delta, 0.0)
-	step(delta)
+	# del-agua-a-la-balsa: as an animal is (fuera-de-cuadro), one off the screen is worked out AWAY_S apart.
+	_unseen_s += delta
+	if _stepped and _unseen_s < CreatureLook.AWAY_S and not is_on_screen():
+		return
+	step(_unseen_s)
+	_unseen_s = 0.0
+	_stepped = true
+
+
+## Whether the structure is on this peer's screen, or as near it as its light and its smoke reach.
+func is_on_screen() -> bool:
+	return get_viewport_rect().grow(CreatureLook.SCREEN_MARGIN_PX).has_point(get_global_transform_with_canvas().origin)
 
 
 ## el-tiempo-se-ve-venir: this palm's crown shakes as a coconut is shaken loose (CocoDrops). Held still

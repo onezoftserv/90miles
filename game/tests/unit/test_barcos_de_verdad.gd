@@ -274,7 +274,7 @@ func test_solo_a_swimmer_is_never_lost_under_a_dock_or_a_hull() -> void:
 		for behind: float in [1.0, 4.0, 12.0]:
 			var body: PlayerBody = _swimmer(piece.global_position + Vector2(middle, -behind))
 			assert_eq(through.points_behind().size(), 1, "%s: %d px past its foot" % [piece.name, int(behind)])
-			through._process(0.0)
+			through.step()
 			var foot: float = (piece.material as ShaderMaterial).get_shader_parameter(&"foot")
 			assert_gt(foot - SeeThrough.BEHIND_PX, body.global_position.y, "%s: it opens for them" % piece.name)
 			body.free()
