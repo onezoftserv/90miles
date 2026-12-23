@@ -1,8 +1,8 @@
 class_name PhonePrivacy
 extends RefCounted
 ## tus-datos: what the game knows of a player and where it goes, in the player's own words, which a store asks
-## a phone's copy to say inside itself. `docs/release/privacy.md` is the same text for the store's page: a test
-## compares them, so a line that changes here changes there. Nothing in it may be a promise the code breaks.
+## a phone's copy to say inside itself. `docs/release/privacy.md` is the same text for the store's page:
+## `tools/page/test_page.py` compares them, so a line that changes here changes there. Nothing in it may be a promise the code breaks.
 
 const TITLE: String = "Tus datos"
 ## Spanish, English: a paragraph each.
@@ -12,8 +12,8 @@ const TEXT: Array[Array] = [
 		"This is the privacy policy of 90 Millas, and it is short because there is little to tell.",
 	],
 	[
-		"No recogemos nada. El juego no pide cuenta, no tiene anuncios, no anota lo que haces para nadie y no llama a ningún servidor nuestro, porque no tenemos ninguno. Aquí el único chivato eres tú.",
-		"We collect nothing. The game asks for no account, has no ads, keeps no notes on you for anybody and calls no server of ours, because we have none. The only chivato (snitch) here is you.",
+		"No recogemos nada. El juego no pide cuenta, no tiene anuncios, no anota lo que haces para nadie y no llama a ningún servidor nuestro, porque no tenemos ninguno. Chivatos ya tuvimos bastantes.",
+		"We collect nothing. The game asks for no account, has no ads, keeps no notes on you for anybody and calls no server of ours, because we have none. We've had our fill of chivatos (snitches).",
 	],
 	[
 		"Lo que se queda en tu teléfono: el nombre que escribes, tus ajustes, el número de tu juego, la dirección de la última partida a la que entraste y la de tu casa si la escribiste, el viaje que dejaste a medias, lo que llevas vivido y un registro de lo que hizo el programa. Si hospedas, también el nombre y las cosas de cada socio, para seguir otro día. Nadie más lo lee. Cuando borras el juego, se borra con él. Si tienes encendida la copia de seguridad de Android, tu teléfono guarda también todo eso en tu cuenta de Google, y un teléfono nuevo te trae los recuerdos. Eso es entre tú y Google: nosotros no lo vemos.",

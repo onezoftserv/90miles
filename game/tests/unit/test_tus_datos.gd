@@ -105,14 +105,6 @@ func test_on_a_computer_the_credits_have_no_such_page() -> void:
 	assert_null(credits.find_child("YourData", true, false))
 
 
-func test_the_page_on_the_web_says_the_same() -> void:
-	var page: String = FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../docs/release/privacy.md"))
-	assert_false(page.is_empty())
-	for english: bool in [false, true]:
-		for line: String in PhonePrivacy.lines(english):
-			assert_true(page.contains("\n%s\n" % line), line.left(60))
-
-
 # --- what it promises -------------------------------------------------------------------------------
 
 func test_the_copy_asks_for_what_the_text_names_and_the_phones_backup_is_named() -> void:

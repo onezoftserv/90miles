@@ -112,6 +112,20 @@ class ThePhonesListing(unittest.TestCase):
         self.assertEqual([cover["size"] for cover in CUT["covers"] if cover["name"] == "play-feature"], [[1024, 500]])
 
 
+class ThePrivacyPage(unittest.TestCase):
+    """docs/release/privacy.md, the page a store links, says what the phone's own page says (PhonePrivacy)."""
+
+    def test_it_says_the_same_in_both_languages(self) -> None:
+        written = (page.ROOT / "docs/release/privacy.md").read_text(encoding="utf-8")
+        script = (page.ROOT / "game/scripts/phone/phone_privacy.gd").read_text(encoding="utf-8")
+        text = script.split("const TEXT", 1)[1].split("\n]\n", 1)[0]
+        said = [json.loads(line) for line in re.findall(r'^\t\t(".*"),$', text, re.M)]
+        self.assertEqual(len(said), 2 * text.count("\n\t[\n"), "a paragraph in each language")
+        self.assertGreaterEqual(len(said), 2)
+        for paragraph in said:
+            self.assertIn(f"\n{paragraph}\n", written, paragraph[:60])
+
+
 class ThePhonesPictures(unittest.TestCase):
     """phone_shots.py: Google Play takes from two to eight a language."""
 
