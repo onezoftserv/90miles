@@ -244,7 +244,7 @@ func test_the_set_piece_and_the_tuning_are_data() -> void:
 	assert_eq(tuning.seats, 4)
 	assert_almost_eq(tuning.companion_stray_tiles, 5.0, 0.0001)
 	assert_almost_eq(tuning.feast_tiles, 12.0, 0.0001)
-	assert_eq(rest_tuning.table_mark_text, "[::]")
+	assert_eq(rest_tuning.table_mark.get_size(), Vector2(7.0, 11.0), "a tile, drawn and not written")
 
 
 func test_the_tables_state_and_its_lines() -> void:
@@ -466,11 +466,15 @@ func test_the_marks_over_the_table() -> void:
 	var mate := _table_of_two()
 	var mark := body.get_node_or_null(NodePath(RestKeeper.MARK_NAME)) as Label
 	assert_not_null(mark, "a mark over the dealer")
+	assert_true(RestKeeper.shows_tile(body), "the table's own: a tile")
+	assert_true(RestKeeper.shows_tile(mate))
 	if mark != null:
-		assert_eq(mark.text, "[::]", "the table's own")
-	var theirs := mate.get_node_or_null(NodePath(RestKeeper.MARK_NAME)) as Label
-	if theirs != null:
-		assert_eq(theirs.text, "[::]")
+		assert_eq(mark.text, "", "and no letters")
+		var tile := mark.get_node(NodePath(RestKeeper.TILE_NAME)) as Sprite2D
+		var over := Rect2(tile.global_position - body.global_position, tile.texture.get_size())
+		assert_almost_eq(over.get_center().x, 0.0, 0.5, "over the head")
+		assert_lt(over.end.y, (body.get_node(NodePath(NameTag.LOOK_NAME)) as BodyLook).head_anchor_y(), "and clear of the hair")
+		assert_eq(over.position, over.position.round(), "in whole pixels")
 	keeper.break_table(N.NONE)
 	assert_null(body.get_node_or_null(NodePath(RestKeeper.MARK_NAME)), "gone with the table")
 	assert_eq(keeper.rest_for(1), N.NONE)
@@ -478,6 +482,7 @@ func test_the_marks_over_the_table() -> void:
 	assert_not_null(mark)
 	if mark != null:
 		assert_eq(mark.text, rest_tuning.mark_text, "a sleeper's own")
+	assert_false(RestKeeper.shows_tile(body), "with no tile in it")
 
 
 func test_the_table_on_the_dealers_screen_keeps_the_island_in_sight() -> void:

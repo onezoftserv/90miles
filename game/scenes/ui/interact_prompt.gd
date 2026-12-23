@@ -739,6 +739,9 @@ func _goes_on() -> bool:
 func _can_show() -> bool:
 	if not is_instance_valid(body) or body.left_island or body.downed or screen_shown:
 		return false
+	# la-ficha-en-alto: at the dominoes table any key gets the player up, so nothing else is offered on E.
+	if body.rest_state != 0:
+		return false
 	return is_inside_tree() and input_open.call() and not list_open.call()
 
 

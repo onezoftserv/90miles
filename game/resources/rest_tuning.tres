@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="RestTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/components/rest_tuning.gd" id="1_rest"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/domino_tile.png" id="2_tile"]
 
 [resource]
 script = ExtResource("1_rest")
@@ -30,4 +31,4 @@ note_s = 3.0
 note_glyph_s = 0.06
 mark_text = "z z"
 mark_color = Color(0.86, 0.92, 1, 1)
-table_mark_text = "[::]"
+table_mark = ExtResource("2_tile")
