@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Going on undoes nothing
-A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger, energy and Ánimo SHALL be the lower of the arrival's and the last ones. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. What was gained on the island SHALL not be kept, but for what the tin gave that had been left in it on another trip (`endings-progression`, "The tin"). A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
+A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones. Energy SHALL be the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and those stay spent, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. Nothing else gained on the island SHALL be kept, but for what the tin gave that had been left in it on another trip (`endings-progression`, "The tin"). A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
 
 #### Scenario: A bad stay
 - **GIVEN** a solo player who landed with 80 health, 2 coconuts and 3 ropes
@@ -12,6 +12,16 @@ A run gone on with SHALL begin its island again from the shore. Of what the play
 - **GIVEN** a solo player who landed with 1 rope, opened the tin of another trip, took a flare out of it, and found a second rope
 - **WHEN** they close the game and go on
 - **THEN** they stand on the shore with 1 rope and the flare, and the tin is empty
+
+#### Scenario: Solo, closed after a night's sleep
+- **GIVEN** a solo player who landed with 20 energy and slept it back to 85
+- **WHEN** they close the game and go on
+- **THEN** they stand on the shore the same morning with 85 energy
+
+#### Scenario: Solo, closed after a meal
+- **GIVEN** a solo player who landed with 20 energy and ate on the island up to 50
+- **WHEN** they close the game and go on
+- **THEN** they stand on the shore with 20 energy, and the food is on the island again
 
 #### Scenario: Put down, not lost
 - **GIVEN** a solo player who brought 3 ropes and laid them on the ground

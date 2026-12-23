@@ -2,7 +2,7 @@ One pull request, right after `donde-caimos`.
 
 ## 0. Before starting
 
-- [ ] 0.1 See whether v1 already moved the horizon's lights out from under the panels, and if it did, use the same room.
+- [ ] 0.1 v1 has moved the horizon's lights out from under the panels (`las-luces-se-ven`): use the same room, and let their low line of land become the coast.
 
 ## 1. The rules
 
