@@ -179,7 +179,7 @@ func test_solo_in_english_the_name_for_the_raft_says_what_it_means() -> void:
 	assert_false(made.points_raft_gloss.is_empty())
 	assert_string_ends_with(SummaryScreen.points_line(made), "a la balsa «%s», en Recuerdos." % made.points_raft_name)
 	Habla.set_locale("en")
-	assert_string_ends_with(SummaryScreen.points_line(made), "\"%s\" (%s), in Recuerdos." % [made.points_raft_name, made.points_raft_gloss])
+	assert_string_ends_with(SummaryScreen.points_line(made), "\"%s\" (%s) in Recuerdos." % [made.points_raft_name, made.points_raft_gloss])
 
 
 ## Whoever the answer is about is named: the promise was read hours ago.
