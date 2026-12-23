@@ -1283,6 +1283,10 @@ func _on_back_from_the_station() -> void:
 	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
 	var locale: String = CoopSession.locale_of(session)
 	if is_instance_valid(_local_body) and not _local_body.meters.dead:
+		# What was taken from them is on the row already: it is read first.
+		if _return_lines.is_empty() and notice.shown_priority() == HudNotice.Priority.ALERT:
+			_return_said = notice.shown_text()
+			_return_left_s = RETURN_READ_S
 		_return_lines.append(words.of_party(locale))
 		_return_lines.append(words.of_jabita(locale))
 

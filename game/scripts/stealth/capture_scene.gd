@@ -346,9 +346,9 @@ func _finish() -> void:
 			continue
 		if actor != null:
 			EffectApplier.apply(effect, actor, actor)
+	_report(before)
 	if by_the_station:
 		station.on_party_sent_back(no_room)
-	_report(before)
 
 
 # Host: each player's losses to the outcome, sent to that player's peer after the travel's own message

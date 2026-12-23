@@ -97,10 +97,10 @@ func test_sent_back_they_have_drunk_eaten_and_carry_the_jabita() -> void:
 	assert_eq(body.inventory.count_id(&"lighter"), 0, "the fire sources still go")
 	assert_eq(body.inventory.count_id(&"rope"), 3)
 	assert_eq(told, 1)
-	var said: String = "|".join(shell.hud._return_lines) + "|" + shell.hud.notice.shown_text()
 	var locale: String = CoopSession.locale_of(session)
-	assert_string_contains(said, words.of_party(locale))
-	assert_string_contains(said, words.of_jabita(locale))
+	assert_string_contains(shell.hud.notice.shown_text(), "Fosforera" if locale == "es" else "Lighter", "what was taken is read first")
+	assert_eq(shell.hud._return_lines, [words.of_party(locale), words.of_jabita(locale)] as Array[String], "then what was given")
+	assert_true(await wait_until(func() -> bool: return shell.hud.notice.shown_text() == words.of_party(locale), 8.0), "in its turn")
 
 
 func test_whoever_was_better_off_loses_nothing() -> void:
