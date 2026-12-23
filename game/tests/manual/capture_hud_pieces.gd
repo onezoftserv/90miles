@@ -402,7 +402,7 @@ func _smoke() -> void:
 	var person := (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate() as NpcBody
 	person.setup(GameState.content.get_entry(&"npcs", &"ramon") as NpcData, null)
 	_shell.session.add_child(person)
-	for side: Array in [["east", Vector2(1.0, 0.2)], ["west", Vector2(-1.0, 0.3)], ["south", Vector2(0.2, 1.0)]]:
+	for side: Array in [["east", Vector2(1.0, 0.2)], ["west", Vector2(-1.0, 0.3)], ["south", Vector2(0.2, 1.0)], ["north", Vector2(-0.1, -1.0)]]:
 		person.global_position = home + side[1] * 900.0
 		await _frames(20)
 		await _save("smoke_%s" % side[0])
