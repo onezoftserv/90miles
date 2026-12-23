@@ -951,11 +951,18 @@ text_es = "Con una curita y un cuento se me pasa. Me falta la curita."
 text_en = "A bandage and a good story and I'll be fine. All I'm missing is the bandage."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_meter_health_50_9"]
+script = ExtResource("3_dl")
+id = &"meter_health_50_9"
+speaker_id = &"player"
+text_es = "Barriga llena, agua, y esto se cierra solo. Despacio, como to' aquí."
+text_en = "Full belly, water, and this heals by itself. Slowly, like everything here."
+
 [sub_resource type="Resource" id="State_health_50"]
 script = ExtResource("2_ds")
 state = &"health_50"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_50_1"), SubResource("Line_meter_health_50_2"), SubResource("Line_meter_health_50_3"), SubResource("Line_meter_health_50_4"), SubResource("Line_meter_health_50_5"), SubResource("Line_meter_health_50_6"), SubResource("Line_meter_health_50_7"), SubResource("Line_meter_health_50_8")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_50_1"), SubResource("Line_meter_health_50_9"), SubResource("Line_meter_health_50_2"), SubResource("Line_meter_health_50_3"), SubResource("Line_meter_health_50_4"), SubResource("Line_meter_health_50_5"), SubResource("Line_meter_health_50_6"), SubResource("Line_meter_health_50_7"), SubResource("Line_meter_health_50_8")])
 
 [sub_resource type="Resource" id="Line_meter_health_25_1"]
 script = ExtResource("3_dl")
