@@ -157,9 +157,17 @@ func test_solo_hud_names_the_tier_and_veils_the_screen() -> void:
 	assert_eq(veil.mark_text(), "Visiones", "and name themselves at full Ánimo")
 	assert_eq(row.label.text, "Ánimo", "on the notice row, not in the row's name")
 	assert_eq(hud.shown_bars().size(), rows + 1, "the Ánimo row itself, no new row")
+	# lo-dicho-dicho: another language gives the mark another word, and that is no news.
+	watch_signals(veil)
 	veil.locale = "en"
 	hud.step(0.1)
 	assert_eq(veil.mark_text(), "Visions")
+	assert_signal_not_emitted(veil, "mark_changed")
+	me.meters.morale = 10.0
+	_run(STEP_S)
+	hud.step(0.1)
+	assert_eq(veil.mark_text(), "Sunk")
+	assert_signal_emitted(veil, "mark_changed", "another mark is")
 
 
 func test_solo_nothing_shows_while_steady() -> void:

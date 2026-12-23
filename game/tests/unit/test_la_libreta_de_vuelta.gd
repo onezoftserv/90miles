@@ -28,7 +28,7 @@ func _days(count: int, text: String = "Un día más.") -> Array[Dictionary]:
 
 
 func _landing() -> Array[Dictionary]:
-	return [{"header": "Día 7 · Milla 90", "text": "Pisamos arena."}, {"header": "", "text": "Ya se lo dije."}]
+	return [{"header": "Día 7 · Milla 90", "text": "Pisamos arena."}, {"header": Libreta.KEPT_ES, "text": "Ya se lo dije."}]
 
 
 func _run(ending: int, players: int = 1, companions: Array[StringName] = []) -> RunSummary:

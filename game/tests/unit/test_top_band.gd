@@ -78,6 +78,10 @@ func test_the_top_band_holds_together() -> void:
 				line = line % ["Yusimí Caridad R", 90]
 			elif key == &"awaited_one":
 				line = line % "Yusimí Caridad R"
+			elif key == &"way_fix":
+				line = line % (["El bote", 0, 2, "madera dura o remo pala"] if locale == "es" else ["The rowboat", 0, 2, "hardwood or shovel oar"])
+			elif key == &"way_back" or key == &"way_leave":
+				line = line % ("el almendrón" if locale == "es" else "the rowboat")
 			if line.length() > best.length():
 				best = line
 		longest.append(best)

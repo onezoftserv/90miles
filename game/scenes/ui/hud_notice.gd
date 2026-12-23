@@ -87,8 +87,9 @@ var _waited_s: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# A two-row refusal reaches over the foot of the panel that was refused (the set-piece panel).
-	z_index = 1
+	# A two-row refusal reaches over the foot of the panel that was refused (the set-piece panel): over the windows'
+	# own 1 (HudHoldPanel, CraftList).
+	z_index = 2
 	# en-la-mala: the row ends a line before a writer reads it in the same frame, so a standing
 	# warning's writer sees the row free on the frame its line ends (RaidWarning).
 	process_priority = -10

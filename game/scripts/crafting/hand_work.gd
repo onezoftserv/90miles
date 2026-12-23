@@ -162,6 +162,20 @@ func verb_for(by: Node) -> Verb:
 	return Verb.NONE
 
 
+## aqui-no (crafting-inventory "What is in hand says where"): where what `body` holds does its work, as a HudText
+## refusal key, for one who is not there: the line by deep water, the spear and the net in the shallows, a trap on
+## sand. Empty for anything else in hand, and where it does work.
+func place_refusal(body: PlayerBody) -> StringName:
+	var item: ItemData = ToolVerbs.held_item(body) if body != null else null
+	if item == null or body.terrain == null or usable_by(body):
+		return &""
+	if item.capabilities.has(DataEnums.Capability.LINE_FISH):
+		return &"hand_line" if not near_deep_water(body) else &""
+	if item.capabilities.has(DataEnums.Capability.SPEAR_FISH) or item.capabilities.has(DataEnums.Capability.NET_FISH):
+		return &"hand_shallows"
+	return &"hand_trap" if item.capabilities.has(DataEnums.Capability.TRAP) else &""
+
+
 ## agua-de-mar: whether `item` holds seawater (the tuning's containers) and `body` stands in the
 ## water it is filled from.
 func can_scoop(body: PlayerBody, item: ItemData) -> bool:

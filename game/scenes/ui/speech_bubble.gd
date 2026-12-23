@@ -85,6 +85,14 @@ var _age_s: float = 0.0
 var _born: int = 0
 static var _made: int = 0
 
+## una-vuelta-mas: these are a friend's words, and there is no place on the picture to read them whole: the friend
+## stands behind the meters, under the bag, or half off the view. Half a line read as litter, so none of it is
+## drawn until there is room. A quick-chat phrase is then written at the view's edge (PartyMarks).
+var tucked: bool = false
+## una-vuelta-mas: this player's own words, when the friends' that were up already leave them no room (four on a
+## raft, all talking): they take their usual place, and the friends' move off them or wait.
+var first: bool = false
+
 # que-se-lea: the plate hangs under the speaker, its tail up.
 var _under: bool = false
 # dos-a-la-vez: its rows are the wide ones; once they are, they stay.
@@ -231,6 +239,26 @@ func _draw() -> void:
 ## part of it would not be read, it tries again in wider and fewer rows, and keeps them if that is enough.
 func refresh() -> void:
 	queue_redraw()
+	_find_place()
+	tucked = _is_a_friends() and not _is_whole()
+	visible = not tucked
+
+
+func _find_place() -> void:
+	_find_shape()
+	if first or _is_whole() or not _is_own():
+		return
+	var friends: Array[SpeechBubble] = _older().filter(func(other: SpeechBubble) -> bool: return other._is_a_friends())
+	if friends.is_empty():
+		return
+	first = true
+	_find_shape()
+	# They stood where this one stands now: they move in the same picture.
+	for other: SpeechBubble in friends:
+		other.refresh()
+
+
+func _find_shape() -> void:
 	_stand_clear()
 	if _wide or _is_whole():
 		return
@@ -242,7 +270,6 @@ func refresh() -> void:
 	if not _wide:
 		_lay(_most_px)
 		_stand_clear()
-
 
 func _stand_clear() -> void:
 	_place()
@@ -317,6 +344,18 @@ func _find_room() -> void:
 	_under = was_under
 	label.position.x = was.x
 	position.y = was.y
+
+
+# Said by a player who is not this HUD's own: this player's words, and what the people of the island say, stay.
+func _is_a_friends() -> bool:
+	var speaker := get_parent() as PlayerBody
+	var hud: InteractPrompt = _hud_prompt() if speaker != null and is_inside_tree() else null
+	return hud != null and is_instance_valid(hud.body) and hud.body != speaker
+
+
+func _is_own() -> bool:
+	var hud: InteractPrompt = _hud_prompt()
+	return hud != null and is_instance_valid(hud.body) and hud.body == get_parent()
 
 
 # dos-a-la-vez: whether all of the plate is in the picture and clear of the HUD's windows, as it stands. True
@@ -447,7 +486,15 @@ func _older() -> Array[SpeechBubble]:
 	var older: Array[SpeechBubble] = []
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other := node as SpeechBubble
-		if other != null and other != self and other._born < _born and other.label != null and other.visible:
+		if other == null or other == self or other.label == null or not other.visible:
+			continue
+		var before: bool = other._born < _born
+		# What the people of the island say keeps its place: a guard's "¡Alto!" is a danger.
+		if first and other._is_a_friends():
+			before = false
+		elif other.first and _is_a_friends():
+			before = true
+		if before:
 			older.append(other)
 	return older
 
