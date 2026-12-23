@@ -215,7 +215,7 @@ func test_the_entry_keys_are_the_contract() -> void:
 	_kill(shell.session.body(1))
 	var keys: Array = (shell.screen as SummaryScreen).summary.entries[0].keys()
 	keys.sort()
-	assert_eq(keys, ["cause", "cause_label", "dead", "line", "line_id", "name", "nickname", "peer", "tip"])
+	assert_eq(keys, ["cause", "cause_label", "dead", "line", "line_id", "name", "nickname", "nickname_id", "peer", "tip"])
 
 
 

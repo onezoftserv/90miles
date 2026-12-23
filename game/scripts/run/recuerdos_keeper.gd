@@ -13,6 +13,8 @@ extends Node
 const NODE_NAME: StringName = &"Recuerdos"
 ## los-que-se-quedan: the log's end for a run whose party stayed (translated when shown).
 const STAYED_CAUSE: String = "se quedaron en el cayo"
+## aunque-se-caiga: the same for a run that lost its host.
+const CUT_CAUSE: String = "se cayó la conexión"
 
 var session: CoopSession = null
 var perfil: Perfil = null
@@ -66,6 +68,8 @@ static func of(of_session: CoopSession) -> RecuerdosKeeper:
 func bring(body: PlayerBody) -> void:
 	if body == null or perfil == null:
 		return
+	# al-bote: what they picked or bought on the summary or in the lobby, after this keeper read the profile.
+	perfil.refresh()
 	watch(body)
 	var ids: Array[StringName] = perfil.chosen()
 	var row: PackedInt32Array = perfil.carried_row()
@@ -89,7 +93,7 @@ func bring(body: PlayerBody) -> void:
 		if keeper != null:
 			keeper.bring(perfil.plants)
 	else:
-		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants, known, heard)
+		session.ask_carried(Recuerdos.checked(ids), row, perfil.taught_recipes, boosts, perfil.plants, known, heard)
 
 
 ## `body` is this peer's own player: its getting up is watched, and what it learned goes to the profile at the
@@ -101,6 +105,11 @@ func watch(body: PlayerBody) -> void:
 	if body.meters != null:
 		body.meters.downed_changed.connect(_on_downed_changed)
 		body.meters.last_stand_changed.connect(_on_downed_changed)
+
+
+## This peer's own player, or null before it appears.
+func own_body() -> PlayerBody:
+	return _body if is_instance_valid(_body) else null
 
 
 ## la-medalla-avisa: what this peer's player can win in this run, for their libreta page (which asks by name).
@@ -224,7 +233,8 @@ func close_run(summary: RunSummary) -> void:
 		return
 	_closed = true
 	# lo-vivido-cuenta: what nothing reads yet, and could not be counted afterwards.
-	for key: String in LifetimeCounts.of_run(summary, session.multiplayer.get_unique_id(), session.run_record.kills, GameState.content):
+	# aunque-se-caiga: by the body, since a lost host leaves no connection to ask who this peer was.
+	for key: String in LifetimeCounts.of_run(summary, session.peer_of(own_body()), session.run_record.kills, GameState.content):
 		count(key)
 	_count_landing(summary)
 	# el-premio-en-la-mano: the cays, ways off and people this profile had never met, before they are counted.
@@ -235,15 +245,21 @@ func close_run(summary: RunSummary) -> void:
 	var landed_as: RunPrize = _first_landing_as(summary)
 	if landed_as != null:
 		summary.prizes.push_front(landed_as)
+	# aunque-se-caiga: what this same run counted as it stood is there already.
+	var counts_paid: Dictionary = summary.paid.get(Perfil.PAID_COUNTS, {})
 	for key: String in run_counts:
-		perfil.add_count(key, run_counts[key])
+		perfil.add_count(key, run_counts[key] - counts_paid.get(key, 0))
 	# nadie-empieza-de-cero: what people said this run is the last to be said again.
 	perfil.keep_heard(_heard)
 	var plants_before: int = perfil.plants.size()
 	var recipes_before: int = perfil.taught_recipes.size()
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
-		summary.carried = Herencia.raised_line(Herencia.keep(perfil, _body, summary.landed))
+		var carried_before: Dictionary = perfil.carried_xp.duplicate()
+		var xp_paid: Dictionary = summary.paid.get(Perfil.PAID_XP, {})
+		summary.carried = Herencia.raised_line(Herencia.keep(perfil, _body, summary.landed, xp_paid))
+		if summary.cut:
+			summary.paid = _paid_so_far(counts_paid, Herencia.paid_by(carried_before, perfil.carried_xp, xp_paid), summary.best_mile_before)
 	# fruta-roja: every plant the party named this run, kept for good, however the run ended.
 	var plants_known := IdentifyKeeper.of(session)
 	if plants_known != null:
@@ -254,27 +270,32 @@ func close_run(summary: RunSummary) -> void:
 	var cause: String = ""
 	var details: Dictionary = log_details(summary)
 	for entry: Dictionary in summary.entries:
-		if entry.get("peer", 0) == session.multiplayer.get_unique_id() and entry.get("dead", false):
+		if own_body() != null and entry.get("peer", 0) == session.peer_of(_body) and entry.get("dead", false):
 			cause = entry.get("cause_label", "")
 			details["died_of"] = entry.get("cause", &"")
 	# los-que-se-quedan: a player alive at the family's table reads so in the log.
 	if cause.is_empty() and summary.stayed:
 		cause = STAYED_CAUSE
+	if cause.is_empty() and summary.cut:
+		cause = CUT_CAUSE
 	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, details)
 	# los-puntos: the islands reached bank their points.
-	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
+	summary.points_earned = Puntos.earn(perfil, summary.islands_reached - summary.islands_paid)
 	summary.points_banked = perfil.puntos
 	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
-	summary.points_useful = Puntos.left_to_buy(perfil)
+	summary.points_useful = Puntos.anything_left(perfil)
+	summary.points_open_raft = RaftShop.can_start(perfil)
 	perfil.save()
 	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).
 	var opened: Array[StringName] = Recuerdos.open_from_flags(perfil, summary.flags)
 	opened.append_array(Recuerdos.newly_unlocked(perfil))
+	# dos-ventanas: another copy of the game may have put them on already, and a second touch takes one off.
+	perfil.refresh()
 	for id: StringName in opened:
 		var keepsake := Recuerdos.data(id)
 		if keepsake != null:
 			# el-premio-en-la-mano: with a place free, it comes along to the next run without being asked.
-			var comes: bool = perfil.chosen().size() < Recuerdos.MAX_CHOSEN and perfil.toggle_chosen(id, Recuerdos.MAX_CHOSEN)
+			var comes: bool = perfil.chosen().has(id) or (perfil.chosen().size() < Recuerdos.MAX_CHOSEN and perfil.toggle_chosen(id, Recuerdos.MAX_CHOSEN))
 			summary.prizes.append(RunPrize.keepsake(keepsake, comes))
 	# pelos-ganados: the hairs and hats this run won (a hat anyone wore reaches every peer as a flag).
 	for part: LookPart in Estrenos.newly_won(perfil, summary.flags):
@@ -286,11 +307,20 @@ func close_run(summary: RunSummary) -> void:
 			summary.prizes.append(learned)
 
 
+# aunque-se-caiga: what the counts of a run cut short have paid between them, for its end.
+func _paid_so_far(counts_paid: Dictionary, xp: Dictionary, best_mile: int) -> Dictionary:
+	var added: Dictionary = counts_paid.duplicate()
+	for key: String in run_counts:
+		added[key] = maxi(added.get(key, 0), run_counts[key])
+	return {Perfil.PAID_XP: xp, Perfil.PAID_COUNTS: added, Perfil.PAID_BEST: best_mile}
+
+
 # The prize for landing with an oficio that had never landed on this install; null for anything else.
 # cada-oficio-cumple: it says so when this peer's player died before their people landed.
 func _first_landing_as(summary: RunSummary) -> RunPrize:
-	var peer: int = session.multiplayer.get_unique_id()
-	var died: bool = summary.entries.any(func(entry: Dictionary) -> bool: return entry.get("peer", 0) == peer and entry.get("dead", false))
+	# aunque-se-caiga: asked of the body, since a run can be counted once the host is gone and nobody has an id.
+	var peer: int = session.peer_of(own_body())
+	var died: bool = peer != 0 and summary.entries.any(func(entry: Dictionary) -> bool: return entry.get("peer", 0) == peer and entry.get("dead", false))
 	for id: StringName in GameState.content.list_ids(&"backgrounds"):
 		var key: String = Perfil.LANDED_AS_COUNT % String(id)
 		if not run_counts.has(key) or perfil.count_of(key) > 0:
@@ -329,6 +359,11 @@ func log_details(summary: RunSummary) -> Dictionary:
 	}
 	if _body != null and is_instance_valid(_body):
 		details["oficio"] = String(_body.background_id)
+	if not summary.raft_name.is_empty():
+		details["raft"] = summary.raft_name
+	if summary.cut:
+		details[Perfil.LOG_CUT] = true
+		details[Perfil.LOG_PAID] = summary.paid
 	return details
 
 

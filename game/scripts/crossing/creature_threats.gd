@@ -60,6 +60,7 @@ func resolve(event: CrossingBeat, crossing: Crossing) -> void:
 		CrossingBeat.Kind.ROCK:
 			if crossing.beat_hits_vessel(event):
 				crossing.hit_vessel(crossing.rock_hit_for(event) * crossing.hazard_factor())
+				crossing.tell_hazard_held()
 		CrossingBeat.Kind.DEBRIS:
 			if crossing.beat_hits_vessel(event):
 				if event.is_sargassum():

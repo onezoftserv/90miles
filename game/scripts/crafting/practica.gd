@@ -25,11 +25,11 @@ const OWN_PARAM: StringName = &"own"
 const BACKGROUNDS: StringName = &"backgrounds"
 ## A host message carries one XP count per DataEnums.Skill value.
 const SKILL_COUNT: int = 8
-## los-nombretes: what a practice event counts as.
+## los-nombretes: what a practice event counts as. A trap's catch is none: a snare ashore gives hutías and crabs.
 const DEEDS: Dictionary[StringName, Fechorias.Deed] = {
 	PracticaTuning.CRAFT: Fechorias.Deed.BUILT, PracticaTuning.VESSEL_BUILT: Fechorias.Deed.BUILT, PracticaTuning.MEND: Fechorias.Deed.BUILT,
 	PracticaTuning.CAST_CATCH: Fechorias.Deed.FISHED, PracticaTuning.LINE_CATCH: Fechorias.Deed.FISHED,
-	PracticaTuning.NASA_CATCH: Fechorias.Deed.FISHED, PracticaTuning.TRAP_CATCH: Fechorias.Deed.FISHED,
+	PracticaTuning.NASA_CATCH: Fechorias.Deed.FISHED,
 	PracticaTuning.HEAL: Fechorias.Deed.HEALED, PracticaTuning.REVIVE: Fechorias.Deed.RAISED,
 }
 

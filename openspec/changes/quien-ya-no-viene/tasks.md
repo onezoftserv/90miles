@@ -1,0 +1,2 @@
+- [x] 1.1 The host tells everybody in the lobby who had left the kept run, and why
+- [x] 1.2 `test_seguir_juntos_net.gd`: with real games, a friend removed before the run was put away has a row on both summaries

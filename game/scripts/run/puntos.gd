@@ -58,6 +58,11 @@ static func left_to_buy(perfil: Perfil) -> bool:
 	return false
 
 
+## la-balsa-con-nombre: whether `perfil`'s points still buy anything: a boost, or after them something for the raft.
+static func anything_left(perfil: Perfil) -> bool:
+	return left_to_buy(perfil) or RaftShop.left_to_buy(perfil)
+
+
 ## Buys one rank of `boost` and saves. False, changing nothing, when it cannot.
 static func buy(perfil: Perfil, boost: StringName) -> bool:
 	if perfil != null:
@@ -77,6 +82,7 @@ static func refund(perfil: Perfil, boost: StringName) -> bool:
 		perfil.refresh()
 	if rank(perfil, boost) <= 0 or not tuning().cost.has(boost):
 		return false
+	RaftShop.stay_open(perfil)
 	perfil.puntos += tuning().cost[boost]
 	perfil.boost_ranks[String(boost)] = rank(perfil, boost) - 1
 	if perfil.boost_ranks[String(boost)] <= 0:
