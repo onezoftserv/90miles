@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/check-android"
 PACKAGE = "io.github.onezoftserv.noventamillas"
 PICTURE = (640, 360)
+WORTH_FILLING = 1.1
 # Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
 # with, the name window's field and its button, an oficio.
 SOLO = (108, 220)
@@ -81,15 +82,17 @@ LAST_LINE = re.compile(r"PHONE LAST (\w+)")
 CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
 
-def picture_scale(width: int, height: int) -> int:
-    """PhoneFit's whole-number scale of the picture on a screen."""
-    return max(1, min(width // PICTURE[0], height // PICTURE[1]))
+def picture_scale(width: int, height: int) -> float:
+    """PhoneFit.best_scale: a whole number, or all of the screen where that wins a tenth or more."""
+    whole = max(1, min(width // PICTURE[0], height // PICTURE[1]))
+    most = min(width / PICTURE[0], height / PICTURE[1])
+    return most if most >= whole * WORTH_FILLING else whole
 
 
 def on_glass(point: tuple[int, int], width: int, height: int) -> tuple[int, int]:
     """Where a point of the picture is on a screen: the picture is in its middle."""
     scale = picture_scale(width, height)
-    return ((width - PICTURE[0] * scale) // 2 + point[0] * scale, (height - PICTURE[1] * scale) // 2 + point[1] * scale)
+    return (int((width - PICTURE[0] * scale) // 2 + point[0] * scale), int((height - PICTURE[1] * scale) // 2 + point[1] * scale))
 
 
 def last_screen(log: str) -> Screen | None:

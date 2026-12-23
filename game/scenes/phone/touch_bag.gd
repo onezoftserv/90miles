@@ -182,8 +182,8 @@ func _draw() -> void:
 # What `view` says, in `rect`. The well keeps the picture's own pixels; what is in it has larger ones, a whole
 # number of the screen's each.
 func _draw_slot(view: StripSlot, rect: Rect2) -> void:
-	var px: float = float(fit.scale)
-	var from: Vector2 = fit.picture().position + rect.position * px
+	var px: float = fit.scale
+	var from: Vector2 = (fit.picture().position + rect.position * px).round()
 	draw_set_transform(from, 0.0, Vector2(px, px))
 	draw_style_box(get_theme_stylebox(&"panel", view.theme_type_variation), Rect2(Vector2.ZERO, rect.size))
 	var dot: float = maxf(1.0, floorf((minf(rect.size.x, rect.size.y) - 2.0 * ICON_EDGE_PX) * px / ICON_PX))

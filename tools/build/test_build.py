@@ -288,6 +288,11 @@ Input Reader State:
         self.assertIn('print("PHONE SURFACE nothing drawn', surface)
         self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))
         self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
+        # A screen between two whole sizes is filled, as PhoneFit does.
+        self.assertEqual(check_android.on_glass((0, 0), 2992, 1344), (301, 0))
+        self.assertEqual(check_android.on_glass((0, 0), 1366, 768), (43, 24))
+        fit = (ROOT / "game/scripts/phone/phone_fit.gd").read_text(encoding="utf-8")
+        self.assertIn(f"const WORTH_FILLING: float = {check_android.WORTH_FILLING}", fit)
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
 
     def test_a_check_that_failed_says_what_the_phone_did_with_the_game(self):

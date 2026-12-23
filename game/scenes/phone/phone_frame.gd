@@ -7,6 +7,7 @@ extends Node
 ## "mobile" feature (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const EVEN_DOTS: Shader = preload("res://scenes/phone/even_dots.gdshader")
 ## A phone that falls behind makes at most this many steps of the world a picture: a slow moment, and not
 ## pictures longer and longer (the engine's own 8).
 const MAX_STEPS: int = 4
@@ -69,6 +70,7 @@ var _logged: String = ""
 var _speed: PhoneSpeed = null
 # What the rest of the program was set to before this frame stood in it.
 var _before: Dictionary[StringName, Variant] = {}
+var _dots: ShaderMaterial = ShaderMaterial.new()
 
 @onready var picture: SubViewportContainer = $Picture
 @onready var view: SubViewport = $Picture/View
@@ -83,6 +85,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_dots.shader = EVEN_DOTS
 	TouchNames.on = true
 	InputLabels.forget()
 	_teach_symbols()
@@ -202,8 +205,13 @@ func _lay_out() -> void:
 	fit = PhoneFit.new(Vector2(get_window().size), _safe)
 	controls.left_handed = shell.settings.left_handed
 	picture.scale = Vector2(fit.scale, fit.scale)
-	readout.scale = picture.scale
-	readout.position = Vector2(readout_numbers().end.x - readout.size.x * fit.scale, readout_numbers().position.y)
+	# llena-la-pantalla: between two whole numbers nearest makes one column wider than the next.
+	var whole: bool = fit.is_whole()
+	picture.material = null if whole else _dots
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if whole else CanvasItem.TEXTURE_FILTER_LINEAR
+	_dots.set_shader_parameter(&"zoom", fit.scale)
+	readout.scale = Vector2.ONE * floorf(fit.scale)
+	readout.position = Vector2(readout_numbers().end.x - readout.size.x * readout.scale.x, readout_numbers().position.y)
 	controls.lay_out(fit)
 	bag.lay_out(fit, controls.bag_room(TouchBag.TOP_PX))
 	SiteArrow.frame = controls.arrow_frame()

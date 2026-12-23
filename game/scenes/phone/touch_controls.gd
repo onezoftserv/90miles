@@ -551,7 +551,7 @@ static func _axis(which: JoyAxis, value: float) -> InputEventJoypadMotion:
 func _draw() -> void:
 	if icons == null:
 		return
-	var px: float = float(fit.scale)
+	var px: float = fit.scale
 	if mode == Mode.PLAY:
 		_draw_stick(px)
 	for index: int in buttons.size():

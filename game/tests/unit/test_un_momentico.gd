@@ -5,11 +5,12 @@ extends GutTest
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
 const WIDE_PHONE: Vector2 = Vector2(2400.0, 1080.0)
-## Drawn by the title or by a run's first picture, or never on a phone (scale2x: its picture has whole pixels).
+## Drawn by the title or by a run's first picture, with every picture (even_dots), or never on a phone (scale2x:
+## the game's own picture is not enlarged there).
 const DRAWN_ANYWAY: Array[String] = [
 	"res://scenes/shell/scale2x.gdshader", "res://scenes/shell/sea.gdshader", "res://scenes/art/ground.gdshader",
 	"res://scenes/art/growth.gdshader", "res://scenes/art/player_look.gdshader", "res://scenes/art/sea/world_sea.gdshader",
-	"res://scenes/art/sea/shore.gdshader",
+	"res://scenes/art/sea/shore.gdshader", "res://scenes/phone/even_dots.gdshader",
 ]
 
 var settings_path: String = UserTmp.path("test_un_momentico.cfg")
