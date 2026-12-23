@@ -22,6 +22,7 @@ const FIXTURE_ROOT: String = "res://tests/fixtures/art/look"
 ## pelos-ganados: hair_barba, hair_cinta_roja, hair_espendru, hair_gorra_roja and hair_yarey are won in a run.
 ## cada-cual-con-lo-suyo: hair_ramon to hair_novio and every outfit but the first five are what the people
 ## of the cays wear, drawn or cut by tools/art/companions.py.
+## se-ve-el-cambio: outfit_tee_saya is what a player's woman wears, outfit_tee_shorts cut to her.
 const SHIPPED: Array[String] = [
 	"body_boy", "body_man", "body_woman", "body_woman_panza", "hair_0", "hair_1", "hair_2", "hair_3", "hair_4",
 	"hair_5", "hair_6", "hair_7", "hair_alfredo", "hair_barba", "hair_cap", "hair_caridad", "hair_cinta_roja",
@@ -32,7 +33,7 @@ const SHIPPED: Array[String] = [
 	"hair_yusnavy", "item_flask_papo", "outfit_bata", "outfit_delantal", "outfit_enfermera", "outfit_farera",
 	"outfit_futbol", "outfit_guayabera", "outfit_harapos", "outfit_hawaiana", "outfit_inspector", "outfit_jean",
 	"outfit_lanchero", "outfit_marinera", "outfit_merolico", "outfit_mono", "outfit_novia", "outfit_pelota",
-	"outfit_pescador", "outfit_sayon", "outfit_tee_shorts", "outfit_tee_shorts_boy", "outfit_tee_shorts_panza",
+	"outfit_pescador", "outfit_sayon", "outfit_tee_saya", "outfit_tee_shorts", "outfit_tee_shorts_boy", "outfit_tee_shorts_panza",
 	"outfit_tracksuit", "outfit_traje", "outfit_uniform", "outfit_vestido",
 ]
 const BODIES: Array[String] = ["body_boy", "body_man", "body_woman", "body_woman_panza"]
