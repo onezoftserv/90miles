@@ -25,6 +25,7 @@ spawn_weight = 0.0
 trade_value = -1
 uses = Array[ExtResource("2_use")]([SubResource("Use_open")])
 kept_overboard = true
+floats = true
 container_sealed = true
 bundle_kind = ExtResource("3_kind")
 id = &"nevera_cerrada"

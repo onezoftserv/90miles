@@ -969,6 +969,19 @@ state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_refused"), SubResource("Line_dayana_food_refused_2")])
 
+[sub_resource type="Resource" id="Line_dayana_food_red_tide"]
+script = ExtResource("3_line")
+id = &"dayana_food_red_tide"
+speaker_id = &"dayana"
+text_es = "Con marea roja, na' de la mar, mi amor. Yo atiendo a los intoxicaos; no hago la cola con ellos."
+text_en = "In a red tide, nothing from the sea, love. I treat the poisoned; I don't stand in line with them."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_red_tide"]
+script = ExtResource("2_state")
+state = &"food_red_tide"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_food_red_tide")])
+
 [sub_resource type="Resource" id="Line_dayana_con_yunior_1"]
 script = ExtResource("3_line")
 id = &"dayana_con_yunior_1"
@@ -1211,5 +1224,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_mar_salida_1"), S
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_yunior"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_yunior"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"dayana_talk"

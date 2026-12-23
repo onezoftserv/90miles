@@ -63,8 +63,8 @@ route_id = &"tabla"
 weight = 0.4
 starter_poi_id = &"caseta_alquiler"
 starter_required = true
-hint_es = "En la caseta de alquiler hay tablas, lona, madera dura y soga, y un banco pa' armarles vela. Con la brisa, cada uno en su tabla."
-hint_en = "The rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the trade wind, each on their own board."
+hint_es = "En la caseta de alquiler queda una tabla, a lo mejor dos, con lona, madera dura y soga pa' armarle vela a una en el banco. Con la brisa, el que la monte se va volando."
+hint_en = "The rental shack still has a board, maybe two, with a tarp, hardwood and rope to rig one with a sail at the workbench. In the trade wind, whoever rides it flies."
 
 [sub_resource type="Resource" id="Resource_not_sunk"]
 script = ExtResource("90_condition")

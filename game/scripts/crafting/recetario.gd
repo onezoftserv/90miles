@@ -4,8 +4,10 @@ extends RefCounted
 ## and what each thing asks for, as lines for the libreta page, so it can be read away from the bench.
 ## Two lists: what is made on the ground where one stands, and what a bench makes. A recipe with a low
 ## list order (the small fire, the bench's fire, rain catcher and ropes) is always there; any other once
-## the bag holds something it uses. What can be made now goes first, ticked. Ashore only; reads what
-## this peer holds, changes nothing and sends nothing. The same with exactly 1 player, offline.
+## the bag holds something it uses. What can be made now goes first, ticked. The bench reads its own
+## descriptions out; the ground's recipes have only this page to say what they are for and what ruins
+## them, so `about` gives each of its lines its recipe's description (lo-armado-cumple). Ashore only;
+## reads what this peer holds, changes nothing and sends nothing. The same with exactly 1 player, offline.
 
 ## A recipe under this list order is a basic: listed with an empty bag.
 const BASIC_BELOW: int = 100
@@ -18,9 +20,25 @@ const MAKES: String = "%s (%s)"
 ## The lines for `player`: the ground's recipes, or with `at_bench` the bench's.
 static func lines(player: PlayerBody, at_bench: bool, text: HudText, locale: String) -> PackedStringArray:
 	var shown := PackedStringArray()
-	if player == null or player.crafter == null or player.left_island:
-		return shown
+	for recipe: RecipeData in _listed(player, at_bench, locale):
+		var tick: String = READY if player.crafter.can_craft(recipe) else SHORT
+		shown.append(tick % (ROW % [_title(recipe, locale), ", ".join(_needs(recipe, player.inventory, text, locale))]))
+	return shown
+
+
+## What each of `lines`' recipes is for, in the same order: its description ("" for one with none).
+static func about(player: PlayerBody, at_bench: bool, locale: String) -> PackedStringArray:
+	var told := PackedStringArray()
+	for recipe: RecipeData in _listed(player, at_bench, locale):
+		told.append(recipe.get_description(locale))
+	return told
+
+
+# The recipes of one of the two lists, as the page orders them.
+static func _listed(player: PlayerBody, at_bench: bool, locale: String) -> Array[RecipeData]:
 	var listed: Array[RecipeData] = []
+	if player == null or player.crafter == null or player.left_island:
+		return listed
 	for recipe: RecipeData in player.crafter.known_recipes():
 		if _belongs(recipe, at_bench) and recipe.offered_in(player.climate) and (recipe.list_order < BASIC_BELOW or _touches(recipe, player.inventory)):
 			listed.append(recipe)
@@ -33,9 +51,7 @@ static func lines(player: PlayerBody, at_bench: bool, text: HudText, locale: Str
 		if a.list_order != b.list_order:
 			return a.list_order < b.list_order
 		return a.get_display_name(locale).naturalnocasecmp_to(b.get_display_name(locale)) < 0)
-	for recipe: RecipeData in listed:
-		shown.append((READY if ready[recipe.id] else SHORT) % (ROW % [_title(recipe, locale), ", ".join(_needs(recipe, player.inventory, text, locale))]))
-	return shown
+	return listed
 
 
 static func _belongs(recipe: RecipeData, at_bench: bool) -> bool:

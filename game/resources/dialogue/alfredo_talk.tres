@@ -1020,7 +1020,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_full"), Sub
 script = ExtResource("3_line")
 id = &"alfredo_food_refused_2"
 speaker_id = &"alfredo"
-text_es = "Excuse me? Lo crudo, lo pasao y lo misterioso se lo mandas a mi seguro médico, no a mí."
+text_es = "Excuse me? Lo crudo, lo podrido y lo misterioso se lo mandas a mi seguro médico, no a mí."
 text_en = "Excuse me? Raw, spoiled or mysterious: send that to my insurance company, not to me."
 emotion = 3
 
@@ -1029,6 +1029,19 @@ script = ExtResource("2_state")
 state = &"food_refused"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_refused"), SubResource("Line_alfredo_food_refused_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_food_red_tide"]
+script = ExtResource("3_line")
+id = &"alfredo_food_red_tide"
+speaker_id = &"alfredo"
+text_es = "No way, que hay marea roja. Lo que sale de esa agua viene con la ambulancia incluida."
+text_en = "No way, there's a red tide. What comes out of that water has the ambulance included."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_red_tide"]
+script = ExtResource("2_state")
+state = &"food_red_tide"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_red_tide")])
 
 [sub_resource type="Resource" id="Line_alfredo_con_dayana_1"]
 script = ExtResource("3_line")
@@ -1311,5 +1324,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_mar_salida_1"), 
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"alfredo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_dark"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_dark_otra_vez"), SubResource("State_greet_dark_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_dark"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_greet_dark_otra_vez"), SubResource("State_greet_dark_otra_vez_b"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"alfredo_talk"

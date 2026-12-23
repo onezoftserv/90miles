@@ -174,11 +174,12 @@ func swing(body: PlayerBody, candidates: Array[Node], now_s: float) -> Outcome:
 		return Outcome.MISSED
 	last_target = target
 	last_damage = damage_for(body, weapon, target)
-	if weapon != null:
-		_wear(body)
 	if events != null:
 		events.make_noise(target.global_position, tuning.hit_noise_tiles * noise_factor(body), &"fight")
 	var killed: bool = target.struck(last_damage, body)
+	# lo-armado-cumple: after the blow, so what it struck still sees the blade that a last use breaks.
+	if weapon != null:
+		_wear(body, weapon)
 	if not killed:
 		wound(weapon, target)
 	return Outcome.KILLED if killed else Outcome.HIT
@@ -199,14 +200,14 @@ func wound(weapon: ItemData, creature: Creature) -> void:
 			creature.cut(effect.duration_s, per_s)
 
 
-# The weapon in hand loses the tuning's uses for a landed hit.
-func _wear(body: PlayerBody) -> void:
+# `weapon`, still in hand, loses the tuning's uses for a landed hit.
+func _wear(body: PlayerBody, weapon: ItemData) -> void:
 	var slot: int = ToolVerbs.held_slot(body)
 	if slot == ToolVerbs.NO_SLOT:
 		return
 	var item_id: StringName = body.inventory.slots[slot].item_id
 	var item := body.inventory.item_for(item_id)
-	if item == null or item.durability <= 0:
+	if item == null or item.id != weapon.id or item.durability <= 0:
 		return
 	for i: int in tuning.wear_per_hit:
 		if body.inventory.slots[slot].item_id != item_id:
