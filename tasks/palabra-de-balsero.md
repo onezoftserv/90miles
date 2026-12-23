@@ -1,2 +1,0 @@
-### Whole-run review (2026-12-22)
-- [x] `palabra-de-balsero`: what the last hundred changes say is what the game does (2026-12-23): some 9,100 new statements read against the code and 85 put right. Tania announces no boat in a squall, companions talk of the plane's box once it has fallen and of the bale until its owners have been, Tomás who stayed is not mourned, the nickname for the ropes can be earned, La Vieja dives instead of breaking up, and leaving a party says what it costs

@@ -7,6 +7,7 @@ extends GutTest
 ## once when it does.
 
 const SYNC_S: float = 6.0
+const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 const STORM: StringName = &"huracan"
 
 var net: NetHarness
@@ -73,9 +74,17 @@ func test_nobody_is_told_that_it_passed_when_it_arrives() -> void:
 	own.passed.connect(func() -> void: ends[0] += 1)
 	var broke: Array[int] = [0]
 	own.came_in.connect(func() -> void: broke[0] += 1)
+	# uno-pa-cada-uno: an untied raft, which goes when the storm breaks things on this screen.
+	var raft := RAFT_SCENE.instantiate() as Raft
+	raft.name = String(RaftChip.RAFT_NAME)
+	client.add_child(raft)
+	own.came_in.connect(raft.free)
+	var toll := StormToll.new()
+	var me: int = client.multiplayer.get_unique_id()
 	_advance(host_sky, host_sky.weather.pending_in_s - 20.0)
 	assert_true(await _told(host, client))
 	assert_true(own.is_warned())
+	toll.step(0.1, client, me)
 	# Twenty seconds ahead, which the host puts right.
 	_advance(client.sky, 20.5)
 	assert_true(own.came and own.is_blowing(), "it is here on the client's screen")
@@ -96,9 +105,13 @@ func test_nobody_is_told_that_it_passed_when_it_arrives() -> void:
 	assert_eq(ends[0], 0)
 	assert_eq(watch.told, [HurricaneWatch.STARTED] as Array[StringName], "its player says that it is here, and only that")
 	assert_eq(broke[0], 0, "ahead of the host, nothing is broken yet")
+	toll.step(StormToll.SETTLE_S, client, me)
+	assert_eq(toll.due.size(), 0, "and nothing is counted")
 	_advance(host_sky, 2.0)
 	assert_true(await _told(host, client))
 	assert_eq(broke[0], 1, "the host's storm is in: now, and once")
+	toll.step(StormToll.SETTLE_S, client, me)
+	assert_eq(toll.due, [[StormToll.TOOK_KEY, 0]] as Array[Array], "and its player reads that the raft is gone")
 	_advance(host_sky, storm.duration_s + 2.0)
 	assert_true(await _told(host, client))
 	watch.step()

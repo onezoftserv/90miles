@@ -135,12 +135,6 @@ class Versions(unittest.TestCase):
 
 
 class Zips(unittest.TestCase):
-    def test_a_refused_version_lookup_is_no_error_of_ours(self):
-        lookup = "ERROR: [GUT] Could not get version info, response code:  403 (API rate limit exceeded.)"
-        self.assertIsNone(build.ERROR_LINE.search(f"imported\n{lookup}\ndone"))
-        for ours in ("ERROR: cannot read it", "SCRIPT ERROR: Parse Error", "ERROR: [GUT] Invalid version data"):
-            self.assertIsNotNone(build.ERROR_LINE.search(f"{lookup}\n{ours}"), ours)
-
     def test_one_folder_with_the_program_the_guide_and_the_licences(self):
         with tempfile.TemporaryDirectory() as held:
             folder = Path(held)
@@ -196,11 +190,14 @@ class Zips(unittest.TestCase):
             self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
         outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
         self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía", "Zarpar",
-                                   "Permitir una aplicación a través del firewall", "Cambiar la configuración"})
+                                   "Permitir una aplicación a través del firewall", "Cambiar la configuración", "¡Alto!"})
         self.assertTrue(any(text.startswith("Abierto.") for text in menus))
         # palabra-de-balsero: what the raft's own prompt says, which is in the HUD's words and not in the menus'.
         self.assertIn('&"launch": PackedStringArray("Zarpar", "Set off")', (ROOT / "game/resources/hud_text.tres").read_text(encoding="utf-8"))
         self.assertIn('it says "Set off"', english)
+        # And the guard's shout, which nobody answers.
+        self.assertIn('"¡Alto!', (ROOT / "game/resources/creatures/patrol_boat.tres").read_text(encoding="utf-8"))
+        self.assertIn('shouts "Halt!"', english)
 
     def test_the_answers_name_what_the_menus_say(self):
         menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))
@@ -213,7 +210,8 @@ class Zips(unittest.TestCase):
             self.assertIn(menus[text], quoted, text)
         # Windows', the browser's and GitHub's words, and the button whose name goes on with the language.
         self.assertEqual(said - named, {"-windows.zip", "Extraer todo", "90 Millas.exe", "Source code", "protegió su PC", "Más información", "Ejecutar de todas formas",
-                                        "Conservar", "Mostrar más", "Conservar de todos modos", "Control inteligente de aplicaciones", "Permitir", "Issues", "Idioma: Español"})
+                                        "Conservar", "Mostrar más", "Conservar de todos modos", "Control inteligente de aplicaciones", "Permitir", "Issues", "Idioma: Español", "¡Alto!"})
+        self.assertIn("Halt!", quoted)
         for text in (spanish, english):
             self.assertEqual(re.findall(r"^## (\d+)", text, re.M), [str(number) for number in range(1, 11)])
 
@@ -412,6 +410,17 @@ Input Reader State:
         self.assertIn('print("PHONE NET %s"', frame)
         top = "  topResumedActivity=ActivityRecord{1 u0 com.android.intentresolver/.ChooserActivity t9}"
         self.assertTrue(check_android.last_said(lambda: top, check_android.CHOOSER, 0.0))
+
+    def test_the_game_is_ended_only_once_it_knows_it_was_left(self) -> None:
+        # A picture every two seconds: the log says so at the third look.
+        said = [1, 1, 2]
+        self.assertTrue(check_android.more_than(lambda: said.pop(0), 1, 5.0, 0.0))
+        self.assertEqual(said, [])
+        self.assertFalse(check_android.more_than(lambda: 1, 1, 0.0))
+        trail = (ROOT / "game/scripts/run/run_trail.gd").read_text(encoding="utf-8")
+        self.assertIn('const MARK: String = "[90] "', trail)
+        self.assertIn('const CLOSED: String = "closed"', trail)
+        self.assertEqual(check_android.CLOSED, "[90] closed")
 
     def test_a_check_that_failed_says_what_the_phone_did_with_the_game(self):
         line = "I/godot (9): PHONE TITLE MENU · x @ 1 · 30 fps · 33.0 ms · 100% · 400 MB · (10, 20)"

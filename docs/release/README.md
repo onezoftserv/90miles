@@ -88,7 +88,7 @@ run: solo, seed 1500680607, island 3 mangrove_maze_3 (MANGROVE, rio), day 2 14:0
 
 From a phone (1.5) it is the same text. Its line `[90] computer:` names the phone's model, and an "opened again" after a "closed" is a player who left for another program and came back. Pasted text only: a phone has no "Guardar en un archivo".
 
-An error followed by `(x37)` came 37 times. "Attempt to disconnect a nonexistent connection" at the end of a run is the engine's and means nothing.
+An error followed by `(x37)` came 37 times. "Attempt to disconnect a nonexistent connection" at the end of a run is the engine's and means nothing. So are the same words, or "is already connected to given callable", with `focus_entered` or `tree_exited`: they come when a list in "Ajustes" opens or closes.
 
 A black or broken picture, with the game running behind it, may be the video driver. Ask for one try, and say that we have not made it ourselves: right click on "90 Millas.exe", "Create shortcut", open the shortcut's Properties and at the end of "Target", after the last quote, write a space and `--rendering-driver opengl3_angle`. It draws through Direct3D 11 instead of OpenGL, which Godot already does by itself when the card has no OpenGL 3.3.
 

@@ -26,13 +26,13 @@ Caben tres además de ti, cuatro en total. Cada uno en su computadora y con su c
 
 ## 4. No sé qué hacer. ¿Estoy trabao?
 
-Estás igual que todos el primer día. Debajo de la raya de arriba dice lo que te toca, y la flecha amarilla señala dónde se arma la balsa. Con Esc y «Libreta» ves lo que te falta y las otras maneras de irte que ya encontraste. Y habla con la gente, con la E apretada: aquí el que grita, algo tiene que decir.
+Estás igual que todos el primer día. Debajo de la raya de arriba dice lo que te toca, y la flecha amarilla señala dónde se arma la balsa. Con Esc y «Libreta» ves lo que te falta y las otras maneras de irte que ya encontraste. Y habla con la gente, con la E apretada. Menos con quien grita «¡Alto!»: ahí no hay conversación.
 
 ¿Te mueres siempre en el primer cayo? Toma agua antes de tener sed, pasa el mediodía bajo techo y sal de noche. Cada vez que te hundes, el viaje siguiente se te pone un poquito más fácil. Y si de verdad no te puedes mover: Esc, «Guardar y salir», y después «Seguir el viaje». Apareces otra vez en la orilla, aunque lo que hiciste en ese cayo no cuenta.
 
 ## 5. ¿Se juega con mando?
 
-Enterito, desde la primera pantalla, hasta pa' escribir tu nombre. En la pantalla salen los botones del tuyo, sea de Xbox, de PlayStation o de Nintendo, y casi todos se cambian en «Controles», «Cambiar teclas». Si el tuyo no responde, dinos cuál es. Dos en la misma computadora, no: la balsa se comparte, la pantalla no.
+Enterito, desde la primera pantalla, hasta pa' escribir tu nombre. En la pantalla salen los botones del tuyo, sea de Xbox, de PlayStation o de Nintendo, y la mayoría se cambia en «Controles», «Cambiar teclas». Si el tuyo no responde, dinos cuál es. Dos en la misma computadora, no: la balsa se comparte, la pantalla no.
 
 ## 6. ¿Dónde se guarda? ¿Me lo puedo llevar pa' otra computadora?
 
@@ -48,7 +48,7 @@ Una versión nueva encuentra lo tuyo sola: puedes borrar la carpeta vieja del ju
 
 ## 7. Se cerró solo, o ni abre. ¿Dónde me quejo?
 
-En los comentarios de la página del juego, y te damos las gracias. Ábrelo otra vez: tu viaje sigue, desde la orilla de ese cayo. Entra en «Ajustes», «Contar un fallo», «Copiar», y pégalo allí con lo que estabas haciendo. Va lo que hace falta, y tu nombre no.
+En los comentarios de la página del juego, y te damos las gracias. Ábrelo otra vez: tu viaje sigue, desde la orilla de ese cayo. Si ibas en la partida de un socio, vuelve por «Unirse». Entra en «Ajustes», «Contar un fallo», «Copiar», y pégalo allí con lo que estabas haciendo. Va lo que hace falta, y tu nombre no.
 
 ¿Ni siquiera abre? Pega esta línea en la barra de direcciones del Explorador de archivos:
 

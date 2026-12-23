@@ -5,7 +5,7 @@ Lo que un socio te diría en el muelle, antes de salir. No cuenta las sorpresas.
 ## Cómo va un viaje
 
 - Vas pa' la Florida en lo que flote. Son seis cayos y noventa millas, entre una hora y hora y media. En cada cayo buscas agua, construyes o arreglas en qué irte, y sales. Hay más maneras de irse que la balsa: pregunta, mira y prueba.
-- Si pierdes, empiezas otro viaje. Los dos primeros cayos son los de siempre, con cosas cambiadas; los demás salen nuevos. Al principio se pierde: nadie nace sabiendo remar.
+- Si pierdes, empiezas otro viaje. Los dos primeros cayos son los de siempre, aunque a veces les toca otro mapa; los demás salen nuevos. Al principio se pierde: nadie nace sabiendo remar.
 - Para jugar a solas, dale a «Jugar a solas»: no hace falta internet. Se camina con W, A, S y D.
 - La tecla E lo hace casi todo: un toque recoge o abre; si la dejas apretada, trabajas, hablas o remas. Con la F apretada usas lo que tienes en la mano, y con la barra espaciadora pegas. Las demás están en «Controles», y ahí mismo se cambian.
 - Un día dura doce minutos. La raya de arriba dice cuánto falta pa' la noche, y debajo va lo que te toca hacer.
@@ -18,7 +18,7 @@ Lo que un socio te diría en el muelle, antes de salir. No cuenta las sorpresas.
 3. **Al mediodía, techo.** Mientras arriba diga «Mediodía», el sol tumba a cualquiera. La casita da sombra y el agua refresca. La mata de coco da coco, sombra no.
 4. **Come y descansa.** Armar la balsa sin ayuda le pide a casi cualquiera más energía de la que le cabe. Cuando ya no te quede casi na', no te muevas unos segundos y recuperas un poco.
 5. **La R es pa' acostarse:** de noche, bajo techo o junto a una candela; de día, a la sombra, a la hora de la siesta o con la balsa ya lista. El tiempo vuela mientras duermes; con socios, solo si se acuestan todos.
-6. **Habla con la gente.** El que te grita, algo tiene que decir. Arrímate y deja la E apretada.
+6. **Habla con la gente, si hay.** Arrímate y deja la E apretada. Quien grita «¡Alto!» es la guardia: ahí no te arrimes.
 7. **Sal de noche.** De día la lancha te ve. De noche, o con turbonada, no tanto. Párate en la balsa, donde salga «Zarpar», y deja la E apretada. Se zarpa desde una sola punta: cuando arriba te manden a zarpar y la E sea pa' arreglarla o ponerle algo, ahí mismo te dice pa' qué lado correrte.
 8. **En el mar, muévete por la balsa.** Párate en el costado izquierdo o en el derecho y deja la E apretada: la balsa va pa' ese lado. Una aleta se espanta de la misma forma, desde el costado por donde viene. Si ves la lancha, rema pa'l otro lado, o amárrate con la E en el medio.
 9. **Al llegar, la balsa viene golpeada.** Arréglala antes de volver a salir, que floja no te lleva.
@@ -38,8 +38,8 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 
 **Si no entra nadie**, mira en este orden:
 
-1. Que las direcciones sean las de hoy, porque cambian. La ventana guarda la última que escribiste.
-2. Que tengan todos la misma versión: el número sale en la esquina de la primera pantalla. Si uno toca con otra, quien hospeda lo lee en la suya. Y son cuatro como mucho.
+1. Que las direcciones sean las de hoy, porque cambian: la de tu casa (la ventana guarda la última que escribiste) y, si abriste el puerto a mano, la de tu computadora en la regla del router.
+2. Que tengan todos la misma versión: el número sale en la esquina de la primera pantalla. Si alguien toca con otra, el juego se lo dice, y a quien hospeda también, si no ha empezado el viaje. Y son cuatro como mucho.
 3. Que el Windows de quien hospeda, y su antivirus, dejen pasar al juego. Windows lo pregunta una sola vez. Si alguien le dijo «Cancelar», la ventana «Desde otra casa» te lo dice y te lleva: entra en «Permitir una aplicación a través del firewall», dale a «Cambiar la configuración» y marca las dos casillas de 90 Millas. En el antivirus, lo mismo.
 4. Que nadie tenga encendida una VPN, como la del trabajo.
 5. Que quien está en la casa de quien hospeda use la primera invitación, la de «Hospedar partida», y no la de «Desde otra casa».
@@ -62,7 +62,7 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 - **El viaje se guarda solo.** Para dejarlo hasta otro día: Esc y «Guardar y salir», siempre en tierra. En grupo ese botón lo tiene solo quien hospeda, y guarda lo de todos.
 - **Al volver, ese cayo empieza de nuevo:** sales en la orilla, y lo que hiciste o recogiste allí no cuenta. Lo que perdiste no vuelve. Por eso lo mejor es dejarlo acabando de llegar.
 - **Se guardan dos viajes, el tuyo y el del grupo,** y no se mezclan. El tuyo sigue con «Seguir el viaje», en la primera pantalla. El del grupo, en la computadora de quien hospedó: «Hospedar partida», «Seguir», y una invitación nueva. Cada uno recupera lo suyo al entrar desde la misma computadora, también quien se fue antes que los demás.
-- **De un viaje a otro te quedan** lo aprendido, los puntos, los recuerdos que hayas abierto y los animales que ya viste. Una receta de otro oficio te sirve na' más pa' ese viaje. Antes de empezar otro, pasa por «Recuerdos», en la primera pantalla: ahí se gastan los puntos y se escogen hasta dos recuerdos pa'l viaje.
+- **De un viaje a otro te quedan** lo aprendido (si no llegaste, la mitad, y nunca más del nivel 2), los puntos, los recuerdos que hayas abierto y los animales que ya viste. Una receta de otro oficio te sirve na' más pa' ese viaje. Antes de empezar otro, pasa por «Recuerdos», en la primera pantalla: ahí se gastan los puntos y se escogen hasta dos recuerdos pa'l viaje.
 
 ## Ajustes que ayudan
 
