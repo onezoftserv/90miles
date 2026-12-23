@@ -136,6 +136,15 @@ func _exit_tree() -> void:
 	acts.stop_listening()
 
 
+# mirando-pa-otro-lado: one that never entered the tree (the lobby only asks for its clothes) has not taken them in
+# as children, so nobody else frees them.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for own: Variant in [hands, sand_prints]:
+			if is_instance_valid(own) and (own as Node).get_parent() == null:
+				(own as Node).free()
+
+
 func _process(delta: float) -> void:
 	step(delta)
 	acts.place(self)
