@@ -253,6 +253,25 @@ func swam_in(peer_id: int) -> bool:
 	return false
 
 
+## la-ultima-parada: the carrier the party came in to the journey's last island, whole, when that island
+## does not offer its route (RouteData.offered_on_last_island): it goes no further. Null for any other
+## landing. Every peer holds the same results.
+func spent_carrier() -> RouteData:
+	if not on_last_island():
+		return null
+	for result: CrossingResult in landed_results:
+		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
+		if route != null and route.beached_on_arrival and not route.offered_on_last_island and _came_whole(result, route):
+			return route
+	return null
+
+
+# el-almendron-flotante: whether a carrier's crossing ended with it off the landing: not sunk, not caught and
+# not carried past the island.
+static func _came_whole(result: CrossingResult, route: RouteData) -> bool:
+	return not result.broken and result.integrity > 0.0 and not result.caught and not CrossingDrift.result_overshot(result, route)
+
+
 ## What the party's state asks for now. On the host a TRAVEL answer also starts the travel (after
 ## this frame, never from inside the signal that asked). A dropped player still on the island (not
 ## waiting, not in a crossing) keeps it open until removed; once such players are all that keep
@@ -635,12 +654,19 @@ func _physics_process(delta: float) -> void:
 
 
 ## Host: what the raft beached on the next island has left: the sturdiest intact raft's integrity
-## less the lashing wear of the island left (30, plus 5 per ramp stage), never below 0. At 0 the raft
+## less the lashing wear of the island left (30, plus 5 per ramp stage, less with a companion who knows
+## rafts aboard), never below 0. At 0 the raft
 ## is lost and the next island's site is empty.
 func arrival_integrity() -> float:
 	var best := _beached_result()
 	var left: float = best.integrity if best != null else 0.0
-	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum, Experiencia.raft_wear_factor(Experiencia.run_level())) if left > 0.0 else 0.0
+	if left <= 0.0:
+		return 0.0
+	# vale-la-pena: a companion who knows rafts beaches it with less harm (Papo).
+	var riders: Array[int] = []
+	riders.assign(best.riders.keys())
+	var wear: float = Experiencia.raft_wear_factor(Experiencia.run_level()) * CompanionSkill.landing_wear(CompanionSkill.blocks_aboard(self, riders))
+	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum, wear)
 
 
 ## Host (los-restos, crossing "Salvage from a raft lost to the landing"): what the next island's site
@@ -1032,7 +1058,7 @@ func _beach_carriers(fresh: SandbarIsland) -> void:
 		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
 		if route == null or not route.beached_on_arrival or done.has(route.id) or route.care_steps.is_empty():
 			continue
-		if result.broken or result.integrity <= 0.0 or result.caught or CrossingDrift.result_overshot(result, route):
+		if not _came_whole(result, route):
 			continue
 		var near: Vector2i = fresh.built.raft_site if fresh.built.raft_site.x >= 0 else fresh.built.solo_spawn
 		if not routes.grant(route.id, &"", near):
@@ -1187,6 +1213,9 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	fresh.with_creatures = with_creatures
 	fresh.journey_index = index
 	session.get_parent().add_child(fresh)
+	# en-su-propia-fila: before the session, as the first island is, so whoever stands on a place's very row is
+	# drawn before its picture and not under it.
+	session.get_parent().move_child(fresh, session.get_index())
 	island = fresh
 	# los-rumbos: the new island's heading is free until a crossing leaves it.
 	_heading_locked = false

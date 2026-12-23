@@ -1,12 +1,15 @@
 class_name RouteLauncher
 extends RefCounted
 ## Pure rules for starting a route (escape-routes "Riders by capacity"): whether the party
-## requirements hold for the player who starts it, and who rides. Requirements read the
-## starter's own state, as ConditionCheck does: pooled party inventories are not built yet.
+## requirements hold for the player who starts it, and who rides. A requirement reads the
+## starter's own state; one scoped ANY_PLAYER (the Gulf Stream's compass, charts and reader,
+## lo-que-dice-la-mar) reads whoever would board with them. Nothing is pooled: one player has it all.
 
 
-static func can_start(route: RouteData, starter: PlayerBody) -> bool:
-	return ConditionCheck.all_hold(route.requirements, starter)
+## Whether `route`'s requirements hold for `starter` leaving with `boarding` (everybody who would ride,
+## the starter among them; empty: the starter's session).
+static func can_start(route: RouteData, starter: PlayerBody, boarding: Array[PlayerBody] = []) -> bool:
+	return ConditionCheck.all_hold(route.requirements, starter, boarding)
 
 
 ## los-delfines-del-musico: `route`'s boarding radius in pixels for `party` (a living Músico draws

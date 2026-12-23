@@ -5,6 +5,7 @@
 
 [sub_resource type="Resource" id="nombrete_00"]
 script = ExtResource("2_row")
+id = &"nick_correo_aereo"
 least = 6
 name_es = "Correo Aéreo"
 name_en = "Air Mail"
@@ -13,6 +14,7 @@ why_en = "threw %d things. Customs is looking into it."
 
 [sub_resource type="Resource" id="nombrete_01"]
 script = ExtResource("2_row")
+id = &"nick_punteria_fina"
 deed = 1
 least = 2
 name_es = "Puntería Fina"
@@ -22,6 +24,7 @@ why_en = "hit a friend on the head %d times. By accident, they say."
 
 [sub_resource type="Resource" id="nombrete_02"]
 script = ExtResource("2_row")
+id = &"nick_cabeza_dura"
 deed = 2
 least = 2
 name_es = "Cabeza Dura"
@@ -31,24 +34,27 @@ why_en = "stopped %d things head first. The head is fine. The things, so-so."
 
 [sub_resource type="Resource" id="nombrete_03"]
 script = ExtResource("2_row")
+id = &"nick_manos_llenas"
 deed = 3
 least = 6
 name_es = "Manos Llenas"
 name_en = "Open Hands"
 why_es = "dio %d cosas sin pedir na'. Eso en Cuba no lo hace ni la bodega."
-why_en = "gave away %d things and asked for nothing. Not even the ration store does that."
+why_en = "gave away %d things and asked for nothing. Not even the bodega does that."
 
 [sub_resource type="Resource" id="nombrete_04"]
 script = ExtResource("2_row")
+id = &"nick_primeros_auxilios"
 deed = 4
 least = 1
 name_es = "Primeros Auxilios"
 name_en = "First Aid"
-why_es = "levantó del suelo a la gente %d veces. Sin turno y sin llevar sábanas."
-why_en = "got people off the ground %d times. No appointment, no bring-your-own-sheets."
+why_es = "hizo de ambulancia %d veces. Sin turno, sin gasolina y sin llevar sábanas."
+why_en = "played ambulance %d times. No appointment, no gas, no bring-your-own-sheets."
 
 [sub_resource type="Resource" id="nombrete_05"]
 script = ExtResource("2_row")
+id = &"nick_terror_claria"
 deed = 5
 least = 5
 name_es = "Terror de la Claria"
@@ -58,8 +64,9 @@ why_en = "pulled something out of the water %d times. The fish signed a letter o
 
 [sub_resource type="Resource" id="nombrete_06"]
 script = ExtResource("2_row")
+id = &"nick_oficina_inventos"
 deed = 6
-least = 10
+least = 8
 name_es = "Oficina de Inventos"
 name_en = "Bureau of Inventions"
 why_es = "hizo %d cosas con lo que había. Y no había na'."
@@ -67,15 +74,17 @@ why_en = "made %d things out of what there was. And there was nothing."
 
 [sub_resource type="Resource" id="nombrete_07"]
 script = ExtResource("2_row")
+id = &"nick_botica_turno"
 deed = 7
 least = 4
 name_es = "Botica de Turno"
 name_en = "The Night Pharmacy"
-why_es = "curó %d veces. Más surtido que la farmacia de la esquina."
+why_es = "curó %d veces. Con más surtido que la farmacia de la esquina."
 why_en = "patched things up %d times. Better stocked than the corner pharmacy."
 
 [sub_resource type="Resource" id="nombrete_08"]
 script = ExtResource("2_row")
+id = &"nick_brazo_mar"
 deed = 8
 least = 6
 name_es = "Brazo de Mar"
@@ -85,35 +94,39 @@ why_en = "pulled %d ropes tight. The raft asked for a break."
 
 [sub_resource type="Resource" id="nombrete_09"]
 script = ExtResource("2_row")
+id = &"nick_mano_sala"
 deed = 9
 least = 3
 name_es = "Mano Salá"
 name_en = "Jinxed Hand"
-why_es = "perdió %d veces a piedra, papel o tijera. Que nadie le dé la bolita."
-why_en = "lost at rock, paper, scissors %d times. Nobody take their lottery numbers."
+why_es = "perdió %d veces a piedra, papel o tijera. Que nadie le pida un número pa' la bolita."
+why_en = "lost at rock, paper, scissors %d times. Don't ask them for lottery numbers."
 
 [sub_resource type="Resource" id="nombrete_10"]
 script = ExtResource("2_row")
+id = &"nick_cangrejo_cabaret"
 deed = 10
 least = 3
 name_es = "Cangrejo de Cabaret"
 name_en = "Cabaret Crab"
-why_es = "hizo %d cuentos sin estar vivo. El público, tampoco mucho."
-why_en = "told %d jokes while not alive. The audience wasn't much livelier."
+why_es = "hizo %d cuentos en forma de cangrejo. Muela no le faltó."
+why_en = "told %d jokes as a crab. They all landed sideways."
 
 [sub_resource type="Resource" id="nombrete_11"]
 script = ExtResource("2_row")
+id = &"nick_dedo_largo"
 deed = 11
 least = 10
 name_es = "Dedo Largo"
 name_en = "Long Finger"
-why_es = "señaló %d veces. Pa' cargar, ya fue otra gente."
+why_es = "señaló %d veces. Cargar, lo que se dice cargar, cargó otra gente."
 why_en = "pointed %d times. The carrying was done by others."
 
 [sub_resource type="Resource" id="nombrete_12"]
 script = ExtResource("2_row")
+id = &"nick_vecindad_cocotero"
 deed = 12
-least = 8
+least = 15
 name_es = "Vecindad del Cocotero"
 name_en = "Lives Up the Palm"
 why_es = "bajó %d cocos. Arriba ya le guardan el puesto."
@@ -121,6 +134,7 @@ why_en = "brought down %d coconuts. They're keeping a spot up there."
 
 [sub_resource type="Resource" id="nombrete_13"]
 script = ExtResource("2_row")
+id = &"nick_carnada"
 deed = 13
 least = 5
 name_es = "Carnada"
@@ -130,6 +144,7 @@ why_en = "took %d bites and stings. Five stars from the wildlife."
 
 [sub_resource type="Resource" id="nombrete_14"]
 script = ExtResource("2_row")
+id = &"nick_periodico_completo"
 deed = 14
 least = 6
 name_es = "Periódico Completo"
@@ -139,15 +154,17 @@ why_en = "read %d papers. Even the small print, which was all lies."
 
 [sub_resource type="Resource" id="nombrete_15"]
 script = ExtResource("2_row")
+id = &"nick_siete_vidas"
 deed = 15
 least = 3
 name_es = "Siete Vidas"
-name_en = "Seven Lives"
-why_es = "cayó %d veces y aquí está la cuenta. Le quedan pocas."
-why_en = "went down %d times, and here's the tally. Not many left."
+name_en = "Nine Lives"
+why_es = "cayó %d veces. Gastó vidas más rápido que la cuota del mes."
+why_en = "went down %d times. Used up lives faster than a month's rations."
 
-[sub_resource type="Resource" id="nombrete_20"]
+[sub_resource type="Resource" id="nombrete_35"]
 script = ExtResource("2_row")
+id = &"nick_cuarto_bate"
 deed = 16
 least = 3
 name_es = "Cuarto Bate"
@@ -157,6 +174,7 @@ why_en = "got %d hits. Signed for two coconuts and a bread roll."
 
 [sub_resource type="Resource" id="nombrete_16"]
 script = ExtResource("2_row")
+id = &"nick_turismo_nacional"
 name_es = "Turismo Nacional"
 name_en = "Domestic Tourism"
 why_es = "vino, vio y se quemó la nariz."
@@ -164,25 +182,174 @@ why_en = "came, saw, and burned their nose."
 
 [sub_resource type="Resource" id="nombrete_17"]
 script = ExtResource("2_row")
+id = &"nick_perfil_bajo"
 name_es = "Perfil Bajo"
 name_en = "Low Profile"
-why_es = "nadie le vio hacer na'. Así se sobrevive."
-why_en = "nobody saw them do a thing. That's how you survive."
+why_es = "nadie le vio hacer na'. Ni el CDR, que pa' eso está."
+why_en = "nobody saw them do a thing. Not even the block committee, and that's its whole job."
 
 [sub_resource type="Resource" id="nombrete_18"]
 script = ExtResource("2_row")
+id = &"nick_reserva_estado"
 name_es = "Reserva del Estado"
 name_en = "State Reserve"
 why_es = "guardando fuerzas pa' cuando haga falta. Que avisen."
-why_en = "saving strength for when it's needed. Let them know."
+why_en = "saving strength for when it's needed. Somebody give a shout."
 
 [sub_resource type="Resource" id="nombrete_19"]
 script = ExtResource("2_row")
+id = &"nick_asistencia_perfecta"
 name_es = "Asistencia Perfecta"
 name_en = "Perfect Attendance"
 why_es = "estuvo. Que no es poco."
 why_en = "was there. Which is no small thing."
 
+[sub_resource type="Resource" id="nombrete_20"]
+script = ExtResource("2_row")
+id = &"nick_buen_diente"
+deed = 17
+least = 6
+name_es = "Buen Diente"
+name_en = "Good Appetite"
+why_es = "comió %d veces. Y todavía pregunta qué más hay."
+why_en = "ate %d times. And still asks what else there is."
+
+[sub_resource type="Resource" id="nombrete_21"]
+script = ExtResource("2_row")
+id = &"nick_bano_mar"
+deed = 18
+least = 2
+name_es = "Baño de Mar"
+name_en = "Quick Dip"
+why_es = "cayó al agua %d veces. La balsa jura que no empujó."
+why_en = "fell in the water %d times. The raft swears it didn't push."
+
+[sub_resource type="Resource" id="nombrete_22"]
+script = ExtResource("2_row")
+id = &"nick_cara_conocida"
+deed = 19
+least = 2
+name_es = "Cara Conocida"
+name_en = "Familiar Face"
+why_es = "los guardias le echaron el ojo %d veces. Ya casi saludan."
+why_en = "the guards laid eyes on them %d times. They almost wave by now."
+
+[sub_resource type="Resource" id="nombrete_23"]
+script = ExtResource("2_row")
+id = &"nick_susto_coco"
+deed = 12
+least = 5
+name_es = "Susto del Coco"
+name_en = "The Coconuts' Nightmare"
+why_es = "bajó %d cocos. Ahora es el coco el que no duerme."
+why_en = "brought down %d coconuts. Now it's the coconuts who can't sleep."
+
+[sub_resource type="Resource" id="nombrete_24"]
+script = ExtResource("2_row")
+id = &"nick_meta_cumplida"
+deed = 12
+least = 15
+name_es = "Meta Cumplida"
+name_en = "Above Quota"
+why_es = "bajó %d cocos. De premio, el mes que viene le suben la meta."
+why_en = "brought down %d coconuts. The prize: a bigger quota next month."
+
+[sub_resource type="Resource" id="nombrete_25"]
+script = ExtResource("2_row")
+id = &"nick_garantia_palabra"
+deed = 6
+least = 8
+name_es = "Garantía de Palabra"
+name_en = "Verbal Warranty"
+why_es = "hizo %d cosas. Tienen garantía hasta la primera ola."
+why_en = "made %d things. Under warranty until the first wave."
+
+[sub_resource type="Resource" id="nombrete_26"]
+script = ExtResource("2_row")
+id = &"nick_por_si_acaso"
+deed = 6
+least = 4
+name_es = "Por Si Acaso"
+name_en = "Just in Case"
+why_es = "hizo %d cosas. Lo que sobró no se bota, que algún día hace falta."
+why_en = "made %d things. The spare bits don't get thrown out. You never know."
+
+[sub_resource type="Resource" id="nombrete_27"]
+script = ExtResource("2_row")
+id = &"nick_plato_dia"
+deed = 13
+least = 3
+name_es = "Plato del Día"
+name_en = "Dish of the Day"
+why_es = "recibió %d mordidas y picadas. Hubo quien repitió."
+why_en = "took %d bites and stings. Some came back for seconds."
+
+[sub_resource type="Resource" id="nombrete_28"]
+script = ExtResource("2_row")
+id = &"nick_sangre_dulce"
+deed = 13
+least = 5
+name_es = "Sangre Dulce"
+name_en = "Sweet Blood"
+why_es = "recibió %d mordidas y picadas. Entre los bichos se corrió la bola."
+why_en = "took %d bites and stings. Word got around among the critters."
+
+[sub_resource type="Resource" id="nombrete_29"]
+script = ExtResource("2_row")
+id = &"nick_biblioteca_ambulante"
+deed = 14
+least = 6
+name_es = "Biblioteca Ambulante"
+name_en = "Walking Library"
+why_es = "leyó %d papeles. Ninguno decía cómo salir de esto."
+why_en = "read %d papers. None of them said how to get out of this."
+
+[sub_resource type="Resource" id="nombrete_30"]
+script = ExtResource("2_row")
+id = &"nick_sana_sana"
+deed = 7
+least = 4
+name_es = "Sana, Sana"
+name_en = "Kiss It Better"
+why_es = "curó %d veces. El culito de rana va por la casa."
+why_en = "patched things up %d times. The kiss is on the house."
+
+[sub_resource type="Resource" id="nombrete_31"]
+script = ExtResource("2_row")
+id = &"nick_pescado_pescado"
+deed = 5
+least = 3
+name_es = "Pescado por Pescado"
+name_en = "Fish for Fish"
+why_es = "sacó %d veces algo del agua. En la bodega te dan pollo."
+why_en = "pulled something out of the water %d times. The bodega hands out chicken instead."
+
+[sub_resource type="Resource" id="nombrete_32"]
+script = ExtResource("2_row")
+id = &"nick_cuota_adelantada"
+deed = 17
+least = 4
+name_es = "Cuota Adelantada"
+name_en = "Rations in Advance"
+why_es = "comió %d veces. Ya va por lo de marzo."
+why_en = "ate %d times. Already eating March's rations."
+
+[sub_resource type="Resource" id="nombrete_33"]
+script = ExtResource("2_row")
+id = &"nick_vista_gorda"
+name_es = "Vista Gorda"
+name_en = "Blind Eye"
+why_es = "lo vio to' y no dijo na'."
+why_en = "saw it all and said nothing."
+
+[sub_resource type="Resource" id="nombrete_34"]
+script = ExtResource("2_row")
+id = &"nick_cola_virtual"
+name_es = "Cola Virtual"
+name_en = "Online Line"
+why_es = "sigue esperando turno. Va por el mil y pico."
+why_en = "still waiting for a turn. Only a thousand or so people ahead."
+
 [resource]
 script = ExtResource("1_table")
-rows = Array[ExtResource("2_row")]([SubResource("nombrete_00"), SubResource("nombrete_01"), SubResource("nombrete_02"), SubResource("nombrete_03"), SubResource("nombrete_04"), SubResource("nombrete_05"), SubResource("nombrete_06"), SubResource("nombrete_07"), SubResource("nombrete_08"), SubResource("nombrete_09"), SubResource("nombrete_10"), SubResource("nombrete_11"), SubResource("nombrete_12"), SubResource("nombrete_13"), SubResource("nombrete_14"), SubResource("nombrete_15"), SubResource("nombrete_20"), SubResource("nombrete_16"), SubResource("nombrete_17"), SubResource("nombrete_18"), SubResource("nombrete_19")])
+rows = Array[ExtResource("2_row")]([SubResource("nombrete_00"), SubResource("nombrete_01"), SubResource("nombrete_02"), SubResource("nombrete_03"), SubResource("nombrete_04"), SubResource("nombrete_05"), SubResource("nombrete_06"), SubResource("nombrete_07"), SubResource("nombrete_08"), SubResource("nombrete_09"), SubResource("nombrete_10"), SubResource("nombrete_11"), SubResource("nombrete_12"), SubResource("nombrete_13"), SubResource("nombrete_14"), SubResource("nombrete_15"), SubResource("nombrete_16"), SubResource("nombrete_17"), SubResource("nombrete_18"), SubResource("nombrete_19"), SubResource("nombrete_20"), SubResource("nombrete_21"), SubResource("nombrete_22"), SubResource("nombrete_23"), SubResource("nombrete_24"), SubResource("nombrete_25"), SubResource("nombrete_26"), SubResource("nombrete_27"), SubResource("nombrete_28"), SubResource("nombrete_29"), SubResource("nombrete_30"), SubResource("nombrete_31"), SubResource("nombrete_32"), SubResource("nombrete_33"), SubResource("nombrete_34"), SubResource("nombrete_35")])

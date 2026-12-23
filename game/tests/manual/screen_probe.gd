@@ -3,9 +3,11 @@ extends Node
 ## frames, late frames and what they spent their time on, memory. `perf_probe` is headless and saves nothing.
 ##   godot --windowed --audio-driver Dummy --path game res://tests/manual/screen_probe.tscn -- \
 ##       [--stops=reef_traps:6,storm_family:5:huracan,reef_traps:6::22,crossing:raft:squall] [--secs=8] \
-##       [--party=1] [--at=0] [--vsync=0] [--loops=1]
+##       [--party=1] [--at=0] [--vsync=0] [--loops=1] [--seed=1] [--tile=48,15] [--each=0] [--pace=1]
 ## A stop is <chain>:<number>[:<weather>[:<hour>]] or crossing:<route>[:<weather>]. --at puts a second copy's window
-## beside the first; --loops goes round the stops again, for the memory. Somebody using the computer keeps the
+## beside the first; --loops goes round the stops again, for the memory; --tile stands the
+## player there at each stop, and --each=1 says how each second went; --pace=6 is
+## the night while everybody sleeps. Somebody using the computer keeps the
 ## keyboard if game/override.cfg (delete it after) says [display] window/size/no_focus=true.
 ## Late frames are printed once a stop is over: a print is flushed at once, and costs a frame itself.
 ## Compare two builds on one machine, one after the other, plugged in.
@@ -19,6 +21,10 @@ var party: int = 1
 var at: int = 0
 var vsync: bool = false
 var loops: int = 1
+var run_seed: int = 1
+var tile: Vector2i = Vector2i(-1, -1)
+var each: bool = false
+var pace: float = 1.0
 var shell: Node
 var marks: Dictionary[String, int] = {}
 var lines: PackedStringArray = []
@@ -42,6 +48,10 @@ func _ready() -> void:
 			"at": at = int(bits[1])
 			"vsync": vsync = bits[1] == "1"
 			"loops": loops = int(bits[1])
+			"seed": run_seed = int(bits[1])
+			"tile": tile = Vector2i(int(bits[1].get_slice(",", 0)), int(bits[1].get_slice(",", 1)))
+			"pace": pace = float(bits[1])
+			"each": each = bits[1] == "1"
 	for end: Array in [["first", -1000000], ["last", 1000000]]:
 		var mark := Mark.new()
 		var named: String = end[0]
@@ -79,7 +89,7 @@ func _main() -> void:
 	print("SCREEN start engine=%d ms scene=%d ms title=%d ms total=%d ms mem=%.0f MB" % [booted, read - booted, Time.get_ticks_msec() - read, Time.get_ticks_msec(), OS.get_static_memory_usage() / 1048576.0])
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	await _measure("title", 3.0, false)
-	shell.set(&"seed_source", func() -> int: return 1)
+	shell.set(&"seed_source", func() -> int: return run_seed)
 	var began: int = Time.get_ticks_usec()
 	(shell.get(&"screen") as Node).emit_signal(&"solo_requested")
 	var call_ms: float = (Time.get_ticks_usec() - began) / 1000.0
@@ -113,7 +123,7 @@ func _at_stop(stop: String, session: Node) -> void:
 		began = Time.get_ticks_usec()
 		shell.call(&"_on_route_started", StringName(bits[1]), session.call(&"peer_ids"))
 	else:
-		IslandSource.prepare(StringName(bits[0]), int(bits[1]), 1)
+		IslandSource.prepare(StringName(bits[0]), int(bits[1]), run_seed)
 		IslandSource.settle()
 		began = Time.get_ticks_usec()
 		(shell.get(&"travel") as Node).call(&"_relocate", StringName(bits[0]), int(bits[1]))
@@ -123,6 +133,8 @@ func _at_stop(stop: String, session: Node) -> void:
 		var body: Node = session.call(&"body", id)
 		if body != null:
 			(body.get(&"meters") as Node).set_physics_process(false)
+			if tile.x >= 0:
+				(body as Node2D).global_position = (Vector2(tile) + Vector2(0.5, 0.5)) * PlayerBody.TILE_SIZE
 	if bits.size() > 3:
 		WeatherManager.sky.advance(fposmod((float(bits[3]) - DayClock.DAWN_HOUR) * DayClock.HOUR_S - WeatherManager.time_of_day_s(), DayClock.DAY_S))
 		await _wait(60)
@@ -130,7 +142,9 @@ func _at_stop(stop: String, session: Node) -> void:
 		WeatherManager.sky.weather.start_weather(StringName(bits[2]))
 		await _wait(60)
 	print("SCREEN land %-26s call=%.0f ms worst_after=%.0f ms" % [stop, call_ms, first])
+	Engine.time_scale = pace
 	await _measure(stop, secs, true)
+	Engine.time_scale = 1.0
 
 
 func _worst(count: int) -> float:
@@ -152,12 +166,17 @@ func _measure(what: String, for_s: float, walks: bool) -> void:
 	var over: Array[int] = [0, 0, 0]
 	var start: int = Time.get_ticks_usec()
 	var last: int = start
+	var told: int = 0
 	while last - start < for_s * 1000000.0:
 		if walks and (last - start) / 1000000 != step:
 			if step >= 0:
 				Input.action_release(WALK[step % 4])
 			step = (last - start) / 1000000
 			Input.action_press(WALK[step % 4])
+			if each and step > 0:
+				var sky: WorldSky = WeatherManager.sky
+				lines.append("SCREEN second %s %02d:%02d fps=%d nodes=%d creatures=%d process=%.1f physics=%.1f" % [what, sky.clock.hour(), sky.clock.minute(), walls.size() - told, get_tree().get_node_count(), get_tree().get_nodes_in_group(&"creatures").size(), Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
+				told = walls.size()
 		await get_tree().process_frame
 		var now: int = Time.get_ticks_usec()
 		var wall: float = (now - last) / 1000.0

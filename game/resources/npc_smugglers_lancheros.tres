@@ -14,4 +14,4 @@ rob_s = 4.0
 run_tiles = 8.0
 tow_flag = &"lancheros_tow"
 tow_cut = 0.6
-tow_min_left_s = 60.0
+tow_min_left_s = 20.0

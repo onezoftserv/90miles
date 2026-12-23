@@ -152,6 +152,7 @@ func _input(event: InputEvent) -> void:
 		waiting = &""
 		hint.text = HINT
 		refresh()
+		MenuSounds.say(MenuSoundTuning.Said.BACK)
 		return
 	_take(code)
 
@@ -162,11 +163,13 @@ func _take(code: String) -> void:
 		KeyBinds.Result.RESERVED:
 			# Still waiting: the next press may be a good one.
 			hint.text = RESERVED
+			MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 			return
 		KeyBinds.Result.SWAPPED:
 			hint.text = Habla.t(SWAPPED) % Habla.t(LABELS[KeyBinds.swapped_with])
 		KeyBinds.Result.SET:
 			hint.text = HINT
+	MenuSounds.say(MenuSoundTuning.Said.TAKEN)
 	waiting = &""
 	_keep()
 

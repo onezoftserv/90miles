@@ -69,11 +69,13 @@ func test_every_shipped_call_fits_3_rows_in_both_languages() -> void:
 	var checked: int = 0
 	for patrol: PatrolData in patrols:
 		for line: String in _every_line(patrol):
-			var rows: PackedStringArray = CallWindows.rows(line)
-			assert_lte(rows.size(), 3, "%s: %s" % [line, rows])
-			for row: String in rows:
-				assert_lte(HudStyle.text_px(row), CallWindows.TEXT_PX, row)
-			assert_eq(" ".join(rows), line, "wrapping keeps every word")
+			for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+				Letra.size = size
+				var rows: PackedStringArray = CallWindows.rows(line)
+				assert_lte(rows.size(), 3, "%s: %s" % [line, rows])
+				for row: String in rows:
+					assert_lte(Letra.width_px(row), CallWindows.text_px(), row)
+				assert_eq(" ".join(rows), line, "wrapping keeps every word")
 			checked += 1
 	assert_gt(checked, 10, "the lines were found")
 
@@ -232,6 +234,40 @@ func test_a_new_call_from_the_same_speaker_replaces_the_old_one() -> void:
 	windows.screen_shown = true
 	windows.tick(0.0)
 	assert_false(windows.panel_of(0).visible, "nothing shows under a screen")
+
+
+# la-voz-espera: the greeting on the next shore was said, and gone, under the dark screen of the landing.
+func test_solo_a_call_said_under_the_fade_starts_its_time_when_the_picture_is_back() -> void:
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	await wait_physics_frames(3)
+	var windows: CallWindows = shell.hud.call_windows
+	windows.set_process(false)
+	shell.fade.set_process(false)
+	shell.fade.release()
+	var speaker := Node2D.new()
+	speaker.position = shell.session.body(CoopSession.HOST_ID).position + Vector2(40.0, 0.0)
+	shell.session.add_child(speaker)
+	windows.show_call(speaker, "¡Eh, familia!")
+	windows.tick(3.1)
+	assert_eq(windows.count(), 0, "with a clear picture, its 3 s as ever")
+	shell.fade.fade_out(Color.BLACK, 0.0)
+	assert_true(shell.hud.screen_covered())
+	windows.show_call(speaker, "¡Eh, familia!")
+	windows.tick(2.3)
+	shell.fade.fade_in(0.0)
+	windows.tick(2.9)
+	assert_eq(windows.count(), 1, "still to be read once the picture is back")
+	windows.tick(0.2)
+	assert_eq(windows.count(), 0, "for its 3 s")
+	shell.fade.fade_out(Color.BLACK, 0.0)
+	windows.show_call(speaker, "¡Eh, familia!")
+	windows.tick(CallWindows.COVER_WAIT_S + 0.1)
+	windows.tick(3.1)
+	assert_eq(windows.count(), 0, "a sleeper wakes to no old news")
+	speaker.free()
 
 
 # The 1-player run: a solo player beside a landing squad sees the call over the soldier and clear of

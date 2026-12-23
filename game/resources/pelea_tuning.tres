@@ -25,4 +25,4 @@ creature_drain_per_s = Dictionary[int, float]({
 1: 1.0
 })
 flash_s = 0.12
-swing_s = 0.16
+swing_s = 0.25

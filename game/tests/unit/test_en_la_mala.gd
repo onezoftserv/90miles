@@ -92,7 +92,8 @@ func test_solo_the_animo_row_keeps_its_name_and_the_notice_says_the_mark() -> vo
 	me.meters.force_vision()
 	await wait_process_frames(3)
 	assert_eq(row.label.text, "Ánimo")
-	assert_eq(hud.notice.shown_text(), "Ánimo: Visiones", "forced visions name themselves on the row")
+	# la-primera-pagina: they come from the sun, a mushroom or the rum, not from the meter, which is full.
+	assert_eq(hud.notice.shown_text(), "'Tás viendo visiones: no to' lo que ves 'tá ahí.", "forced visions say what they do")
 
 
 # --- One notice row, ranked ---------------------------------------------------------------------

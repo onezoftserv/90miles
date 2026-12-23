@@ -343,6 +343,11 @@ func _key(action: StringName) -> String:
 	return InputLabels.label_for(action, _device(), text, locale)
 
 
+# la-primera-pagina: "[↑/↓]", the keys that move the highlight, as every window's foot begins.
+func _move_keys() -> Array[String]:
+	return [InputLabels.arrow_label(UP_ACTION, _device(), text, locale), InputLabels.arrow_label(DOWN_ACTION, _device(), text, locale)]
+
+
 # The key the window's foot says closes it.
 func _close_key() -> String:
 	return InputLabels.close_label(_device(), text, locale)

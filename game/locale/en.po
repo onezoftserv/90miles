@@ -13,6 +13,9 @@ msgstr " (disconnected)"
 msgid " (en grupo)"
 msgstr " (in a group)"
 
+msgid " (mirando lo que ganó)"
+msgstr " (looking at what they won)"
+
 msgid " (modificado)"
 msgstr " (modified)"
 
@@ -55,6 +58,9 @@ msgstr "%s tried to come in, but you are four already."
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
+msgid "%s: Sigue de viaje"
+msgstr "%s: Still on the way"
+
 msgid "%s: Sobrevivió"
 msgstr "%s: Survived"
 
@@ -63,6 +69,9 @@ msgstr "%s: delete · %s: space · %s: done"
 
 msgid "%s: borrar · %s: listo"
 msgstr "%s: delete · %s: done"
+
+msgid "%s: milla %d de %d. %s"
+msgstr "%s: mile %d of %d. %s"
 
 msgid "(%d de %d)"
 msgstr "(%d of %d)"
@@ -84,6 +93,9 @@ msgstr "Aboard"
 
 msgid "A bordo (%d/%d)"
 msgstr "Aboard (%d/%d)"
+
+msgid "A bordo de %s (%d/%d)"
+msgstr "Aboard %s (%d/%d)"
 
 msgid "Abajo"
 msgstr "Down"
@@ -129,6 +141,9 @@ msgstr "Now: your own look. Your clothes keep your player color."
 
 msgid "Ajustes"
 msgstr "Settings"
+
+msgid "Al bote"
+msgstr "To the boat"
 
 msgid "Al teléfono"
 msgstr "On the phone"
@@ -229,11 +244,11 @@ msgstr "Companions: %s"
 msgid "Completo"
 msgstr "Full"
 
-msgid "Con este oficio ya llegaste %d veces."
-msgstr "You've landed with this oficio %d times."
+msgid "Con este oficio ya llegaron %d viajes tuyos."
+msgstr "%d of your runs with this oficio have landed."
 
-msgid "Con este oficio ya llegaste una vez."
-msgstr "You've landed with this oficio once."
+msgid "Con este oficio ya llegó un viaje tuyo."
+msgstr "One of your runs with this oficio has landed."
 
 msgid "Con esto podemos arreglarlo. El juego no manda nada: lo mandas tú. No lleva tu nombre ni tu dirección."
 msgstr "With this we can fix it. The game sends nothing: you do. Your name and your address are not in it."
@@ -295,6 +310,12 @@ msgstr "Body: %s"
 msgid "Cuerpo: Hombre"
 msgstr "Body: Man"
 
+msgid "Cuesta %d puntos y es tuyo para siempre."
+msgstr "Costs %d points and it's yours for good."
+
+msgid "Cuesta %d puntos."
+msgstr "Costs %d points."
+
 msgid "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 msgstr "Costs %d points. What you buy stays; you can return it whenever you like."
 
@@ -303,6 +324,9 @@ msgstr "Costs %d points. You need one more."
 
 msgid "Cuesta %d puntos. Te faltan %d."
 msgstr "Costs %d points. You need %d more."
+
+msgid "Cuesta %d puntos. Tócalo otra vez y es tuyo."
+msgstr "Costs %d points. Tap it again and it's yours."
 
 msgid "Cómo se abre: %s"
 msgstr "How it opens: %s"
@@ -394,6 +418,9 @@ msgstr "The run is saved here with what each player has, and the others leave. W
 msgid "El viaje se para hasta que cuelgue. ¿Tú le colgarías a tu mamá?"
 msgstr "The run stops until they hang up. Would you hang up on your mom?"
 
+msgid "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+msgstr "The run goes on without you. If you change your mind, join again."
+
 msgid "Elegir objeto"
 msgstr "Pick item"
 
@@ -409,14 +436,17 @@ msgstr "There's another way off %s, and you haven't tried it."
 msgid "En %s hay otra manera de salir."
 msgstr "There's another way off %s."
 
-msgid "En alta mar no hay dónde parar."
-msgstr "There is nowhere to stop on the open sea."
+msgid "En alta mar no hay dónde parar. En tierra sí."
+msgstr "You can't stop on the open sea. On land you can."
 
 msgid "En este viaje te moriste: espera a que entre alguien vivo."
 msgstr "You died in this run: wait for somebody alive to join."
 
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
+
+msgid "En la partida de otro cuenta el nivel del anfitrión."
+msgstr "In someone else's game, the host's level counts."
 
 msgid "En tu bulto: %s."
 msgstr "In your bag: %s."
@@ -429,6 +459,9 @@ msgstr "Join a friend's game with their IP address."
 
 msgid "Envenenao"
 msgstr "Poisoned"
+
+msgid "Es tuyo. Dale y va en tu balsa."
+msgstr "It's yours. Press to put it on your raft."
 
 msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
@@ -494,7 +527,7 @@ msgid "Faltan: %s. Pueden entrar después."
 msgstr "Missing: %s. They can join later."
 
 msgid "Ficha del objeto"
-msgstr "Item card"
+msgstr "Item info"
 
 msgid "Filtro de píxeles"
 msgstr "Pixel filter"
@@ -598,6 +631,9 @@ msgstr "Play solo"
 msgid "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE"
 msgstr "THE LAST TIME THE GAME CLOSED SUDDENLY"
 
+msgid "La balsa"
+msgstr "The raft"
+
 msgid "La de siempre"
 msgstr "The usual look"
 
@@ -685,6 +721,9 @@ msgstr "What you learned stays. You now set out with: %s."
 msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
 
+msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
+msgstr "It's on your raft. Press again to take it off."
+
 msgid "Lo que ganaste"
 msgstr "What you won"
 
@@ -702,6 +741,9 @@ msgstr "The others go back to the title."
 
 msgid "Los que faltan dicen por dónde quedan."
 msgstr "The ones you're missing say where they are."
+
+msgid "Mandar"
+msgstr "Send"
 
 msgid "Mandar invitación"
 msgstr "Send invitation"
@@ -784,6 +826,9 @@ msgstr "It could not be saved. Use \"Copy.\""
 msgid "Nombre"
 msgstr "Name"
 
+msgid "Nombres: %d de %d"
+msgstr "Names: %d of %d"
+
 msgid "Normal"
 msgstr "Normal"
 
@@ -801,6 +846,9 @@ msgstr "Another way off: %s."
 
 msgid "Otra vez"
 msgstr "Again"
+
+msgid "Otra vez la misma piedra. A ver si con esto: %s"
+msgstr "Tripped on the same stone again. Let's see if this helps: %s"
 
 msgid "Otro final: %s"
 msgstr "Another ending: %s"
@@ -823,6 +871,9 @@ msgstr "For next time: %s. %s"
 msgid "Pa' la próxima: en %s hay otra manera de salir, y no la has probao."
 msgstr "Next time: there's another way off %s, and you haven't tried it."
 
+msgid "Pa' que no te pase a ti: %s"
+msgstr "So it won't happen to you: %s"
+
 msgid "Pa' que no te pase otra vez: %s"
 msgstr "So it won't happen again: %s"
 
@@ -834,6 +885,9 @@ msgstr "Fullscreen"
 
 msgid "Pantalla completa (F11)"
 msgstr "Fullscreen (F11)"
+
+msgid "Para el palo: %d de %d"
+msgstr "For the pole: %d of %d"
 
 msgid "Para el próximo viaje"
 msgstr "For the next run"
@@ -886,6 +940,9 @@ msgstr "Over the internet, the host forwards UDP port 7777 on their router."
 msgid "Preso"
 msgstr "Caught"
 
+msgid "Primer viaje de %s que llega."
+msgstr "First run as %s that landed."
+
 msgid "Primera llegada de %s."
 msgstr "First landing as %s."
 
@@ -894,6 +951,9 @@ msgstr "First mark: now there's someone to beat."
 
 msgid "Primera vez en: %s."
 msgstr "First time at: %s."
+
+msgid "Primero lo que ayuda: cuando compres todas las ventajas, los puntos son para la balsa."
+msgstr "First the things that help: once you've bought every boost, the points are for the raft."
 
 msgid "Pruébatela en Tu pinta."
 msgstr "Try it on in Your look."
@@ -907,6 +967,9 @@ msgstr "Press the key for: %s"
 msgid "Pulsa para seguir"
 msgstr "Press to continue"
 
+msgid "Pulsa para seguir · %s: al resumen"
+msgstr "Press to go on · %s: to the summary"
+
 msgid "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 msgstr "Experience points: +%d (you have %d). Spend them in Recuerdos."
 
@@ -916,8 +979,14 @@ msgstr "Experience points: you have %d left."
 msgid "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
 msgstr "Experience points: you have %d and there's no room for more. Spend them in Recuerdos."
 
+msgid "Puntos de experiencia: tienes %d. Ya compraste todo lo que ayuda: ahora le ponen nombre a la balsa, en Recuerdos."
+msgstr "Experience points: you have %d. You've bought everything that helps: now they name your raft, in Recuerdos."
+
 msgid "Puntos: %d"
 msgstr "Points: %d"
+
+msgid "Puntos: %d. Gástalos en la balsa."
+msgstr "Points: %d. Spend them on the raft."
 
 msgid "Puntos: %d. Ya lo compraste todo."
 msgstr "Points: %d. You've bought it all."
@@ -958,6 +1027,9 @@ msgstr "Can make: what everybody can"
 msgid "Sales de %s."
 msgstr "You set out as %s."
 
+msgid "Sales de la partida y se te cuenta lo ganado hasta aquí."
+msgstr "You leave the game, and what you won so far counts."
+
 msgid "Salir"
 msgstr "Exit"
 
@@ -981,6 +1053,9 @@ msgstr "No more sea."
 
 msgid "Se cambió con: %s"
 msgstr "Swapped with: %s"
+
+msgid "Se cayó la conexión"
+msgstr "The connection dropped"
 
 msgid "Se perdió la conexión con el anfitrión."
 msgstr "The connection to the host was lost."
@@ -1014,6 +1089,9 @@ msgstr "If %s saved the run you share (island %d), let them open it on their com
 
 msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
 msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
+
+msgid "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
+msgstr "If the host opens the run again, join and go on where you were."
 
 msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
 msgstr "If the game is still open, your body waits for you for %d seconds."
@@ -1069,14 +1147,17 @@ msgstr "You haven't gone to sea yet."
 msgid "Todavía no tienes recuerdos. Se abren jugando."
 msgstr "You have no keepsakes yet. They open as you play."
 
-msgid "Travesías: %d · Llegaste: %d · Milla más lejana: %d de %d"
-msgstr "Runs: %d · Made it: %d · Farthest mile: %d of %d"
+msgid "Travesías: %d · Llegaron: %d · Milla más lejana: %d de %d"
+msgstr "Runs: %d · Landed: %d · Farthest mile: %d of %d"
 
 msgid "Trigueño"
 msgstr "Olive"
 
 msgid "Tu IP pública"
 msgstr "Your public IP"
+
+msgid "Tu balsa lleva un nombre y una cosa en el palo. No ayudan en nada: dan gusto."
+msgstr "Your raft takes one name and one thing on its pole. They're no help at all, just a pleasure."
 
 msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo."
 msgstr "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host."
@@ -1141,6 +1222,15 @@ msgstr "That's %d of %d. And there's plenty of sea left to see."
 msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
 
+msgid "Viaje %d de este grupo, que ya sabe llegar."
+msgstr "Run %d for this party. They know the way by now."
+
+msgid "Viaje %d de este grupo. Lo más lejos: milla %d."
+msgstr "Run %d for this party. Farthest: mile %d."
+
+msgid "Viaje %d de este grupo. Lo más lejos: todavía se ve Cuba."
+msgstr "Run %d for this party. Farthest: Cuba is still in sight."
+
 msgid "Viaje guardado"
 msgstr "Run saved"
 
@@ -1171,8 +1261,14 @@ msgstr "Go back to the title to join again or play solo."
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
+msgid "Y si se cerró, el anfitrión puede abrir el viaje otra vez con lo tuyo dentro."
+msgstr "And if it closed, the host can open the run again with your things in it."
+
 msgid "Ya conoces: %s."
 msgstr "Now you know: %s."
+
+msgid "Ya es la balsa mejor puesta del Estrecho."
+msgstr "She's the best-dressed raft in the Straits."
 
 msgid "Ya es tuyo. Con − te devuelven %d puntos."
 msgstr "It's yours. Press − to get %d points back."
@@ -1200,6 +1296,9 @@ msgstr "You've crossed with every one of them. Now what will you come up with?"
 
 msgid "Ya saliste de to' las maneras. Na' más te falta la visa."
 msgstr "You've left every way there is. All that's missing is the visa."
+
+msgid "Ya se está armando otro viaje. Mira lo tuyo con calma."
+msgstr "Another run is getting ready. Take your time."
 
 msgid "Ya va en tu bulto."
 msgstr "It's already packed for your next run."
@@ -1272,6 +1371,9 @@ msgstr "eight"
 
 msgid "palos en el agua"
 msgstr "debris in the water"
+
+msgid "se cayó la conexión"
+msgstr "the connection dropped"
 
 msgid "se quedaron en el cayo"
 msgstr "stayed on the cay"

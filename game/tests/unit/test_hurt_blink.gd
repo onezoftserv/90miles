@@ -1,6 +1,7 @@
 extends GutTest
 ## survival-meters "Hurt cue on the body" (damage-feedback design D4), with exactly 1 player,
-## offline: on a hit the body is drawn white for one frame, then blinks at 10 Hz until 0.6 s; with
+## offline: on a hit the body is drawn white for 0.05 s, stays whole until 0.2 s so the blow is seen
+## (las-manos-en-la-obra), then blinks at 10 Hz until 0.6 s; with
 ## "Reducir destellos" it is a steady red tint instead; a drain or a dead body shows nothing. The
 ## look is stepped by hand, so no frame runs on its own.
 
@@ -23,22 +24,24 @@ func after_each() -> void:
 
 # --- the pure blink ------------------------------------------------------------------------------
 
-func test_a_blink_is_white_first_then_hides_at_10_hz_until_0_6_s() -> void:
+func test_a_blink_is_white_then_whole_then_hides_at_10_hz_until_0_6_s() -> void:
 	assert_false(blink.active(), "nothing before a hit")
 	blink.start()
 	assert_true(blink.white(false), "white on the first frame")
 	assert_false(blink.hidden(false))
-	blink.advance(FRAME)
-	assert_false(blink.white(false))
+	var white_frames: Array[int] = []
 	var hidden_frames: Array[int] = []
-	var frame: int = 1
+	var frame: int = 0
 	while blink.active():
+		if blink.white(false):
+			white_frames.append(frame)
 		if blink.hidden(false):
 			hidden_frames.append(frame)
 		blink.advance(FRAME)
 		frame += 1
 	assert_eq(frame, 36, "0.6 s at 60 frames a second")
-	assert_eq(hidden_frames.slice(0, 5), [1, 2, 6, 7, 8] as Array[int], "hidden right after the white frame, shown for 0.05 s, hidden again")
+	assert_eq(white_frames, [0, 1, 2] as Array[int], "white for 0.05 s")
+	assert_eq(hidden_frames.slice(0, 5), [12, 13, 14, 18, 19] as Array[int], "whole until 0.2 s, hidden for 0.05 s, shown for 0.05 s, hidden again")
 	assert_false(blink.white(false) or blink.hidden(false), "clear after 0.6 s")
 
 
@@ -99,19 +102,24 @@ func test_a_crab_pinch_blinks_a_solo_body() -> void:
 	body.meters.harm(5.0, &"land_crab")
 	look.step(FRAME)
 	assert_true(_param(look, &"hurt_white"), "white on the first frame after the pinch")
-	look.step(FRAME)
+	for i: int in 3:
+		look.step(FRAME)
 	assert_false(_param(look, &"hurt_white"))
+	for i: int in 8:
+		assert_false(_param(look, &"hurt_hidden"), "whole while the blow is seen")
+		look.step(FRAME)
+	look.step(FRAME)
 	assert_true(_param(look, &"hurt_hidden"), "then it blinks")
 	var hidden_seen: int = 0
 	var shown_seen: int = 0
-	for i: int in 34:
+	for i: int in 23:
 		look.step(FRAME)
 		if _param(look, &"hurt_hidden"):
 			hidden_seen += 1
 		else:
 			shown_seen += 1
-	assert_gt(hidden_seen, 10)
-	assert_gt(shown_seen, 10)
+	assert_gt(hidden_seen, 8)
+	assert_gt(shown_seen, 8)
 	look.step(FRAME)
 	assert_false(_param(look, &"hurt_white"))
 	assert_false(_param(look, &"hurt_hidden"), "drawn as before 0.6 s after the pinch")

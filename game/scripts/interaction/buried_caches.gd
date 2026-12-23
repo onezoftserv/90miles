@@ -139,6 +139,8 @@ func apply_dug(index: int) -> void:
 @rpc("authority", "call_remote", "reliable")
 func receive_dug(index: int) -> void:
 	if multiplayer.get_remote_sender_id() == HOST_ID:
+		if index >= 0 and index < caches.size() and not caches[index].dug:
+			PropPop.open(caches[index])
 		apply_dug(index)
 
 
@@ -172,8 +174,9 @@ func _on_dug(by: Node, index: int) -> void:
 	for i: int in rolled.size():
 		var at: Vector2 = cache.position + Vector2(DROP_STEPS[i % DROP_STEPS.size()]) * float(IslandLayout.TILE)
 		if _session != null:
-			_session.spawn_pickup(rolled[i].item_id, rolled[i].count, at)
+			_session.spawn_pickup(rolled[i].item_id, rolled[i].count, at, 0.0, cache.position)
 	cache.dug = true
+	PropPop.open(cache)
 	cache_dug.emit(index)
 	for peer: int in _peers_in_run():
 		receive_dug.rpc_id(peer, index)

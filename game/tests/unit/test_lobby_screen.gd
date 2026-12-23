@@ -162,6 +162,54 @@ func test_a_rematch_lobby_says_so() -> void:
 	assert_eq(lobby.rematch_line.text, "Otro viaje con el mismo grupo.")
 
 
+# al-bote: the button in focus is never the one that leaves, whichever the shell sets first.
+func test_a_friend_who_comes_in_lands_on_their_oficio() -> void:
+	var lobby := _lobby(false)
+	assert_true(lobby.leave_button.has_focus(), "with nothing else to press")
+	lobby.settings = GameSettings.new(settings_path)
+	assert_true(lobby.oficio_button.has_focus())
+	lobby.pinta_button.grab_focus()
+	lobby.settings = lobby.settings
+	assert_true(lobby.pinta_button.has_focus(), "the same settings again move nothing")
+
+
+func test_the_hosts_lobby_names_who_is_still_reading() -> void:
+	var lobby := _lobby(true)
+	lobby.show_roster({5: "Papo", 1: "Yuni", 7: "Dayana"} as Dictionary[int, String], 1, {} as Dictionary[int, Array], {5: true} as Dictionary[int, bool])
+	assert_eq(lobby.crew.figures().map(func(figure: AnimatedSprite2D) -> float: return figure.position.x), [LobbyCrew.feet_of(0).x, LobbyCrew.feet_of(2).x], "Papo's place on the raft waits for him")
+	assert_eq(lobby.rows(), ["Yuni (anfitrión)", "Papo (mirando lo que ganó)", "Dayana"] as Array[String])
+
+
+# With exactly 1 player hosting; a solo run has no lobby and its summary has the same page.
+func test_recuerdos_opens_over_the_lobby_and_what_is_picked_comes_along() -> void:
+	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+	perfil.keepsakes = PackedStringArray(["foto_familia"])
+	perfil.save()
+	var shell := _shell()
+	shell.start_host()
+	var lobby := shell.screen as LobbyScreen
+	assert_true(lobby.recuerdos_button.visible)
+	lobby.recuerdos_button.pressed.emit()
+	assert_not_null(lobby.recuerdos)
+	assert_false(lobby.panel.visible, "the page has the screen")
+	assert_true(lobby.recuerdos.perfil.toggle_chosen(&"foto_familia"))
+	lobby.recuerdos.back_requested.emit()
+	assert_null(lobby.recuerdos)
+	assert_true(lobby.panel.visible)
+	assert_true(lobby.recuerdos_button.has_focus())
+	lobby.start_requested.emit()
+	assert_eq(shell.flow, GameShell.Flow.RUN)
+	assert_eq(shell.session.body(1).keepsake_ids, [&"foto_familia"] as Array[StringName], "picked in the lobby, in the bag")
+
+
+func test_a_lobby_with_no_profile_has_no_recuerdos() -> void:
+	var lobby := _lobby(true)
+	lobby.settings = GameSettings.new(settings_path)
+	assert_false(lobby.recuerdos_button.visible)
+	lobby.ask_recuerdos()
+	assert_null(lobby.recuerdos)
+
+
 func test_the_leave_button_reads_by_role() -> void:
 	assert_eq(_lobby(true).leave_button.text, "Cerrar partida", "the host closes the game")
 	assert_eq(_lobby(false).leave_button.text, "Salir", "a client leaves")

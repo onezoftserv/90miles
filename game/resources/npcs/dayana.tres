@@ -58,6 +58,8 @@ flask_max = 60.0
 flask_sip = 20.0
 flask_sip_below = 60.0
 flask_fills = Dictionary[StringName, float]({
+&"agua_hervida": 50.0,
+&"bolsa_de_agua": 50.0,
 &"coco": 30.0,
 &"rain_cup": 50.0,
 &"still_cup": 60.0,
@@ -69,6 +71,7 @@ modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_heal")])
 skill_range_tiles = 6.0
 initial_status_ids = Array[StringName]([&"tobillo"])
 statuses = Array[ExtResource("6_status")]([SubResource("Status_tobillo")])
+tends_health_per_s = 0.1
 
 [sub_resource type="Resource" id="Role_phone"]
 script = ExtResource("5_role")

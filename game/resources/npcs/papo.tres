@@ -36,6 +36,8 @@ flask_max = 100.0
 flask_sip = 20.0
 flask_sip_below = 60.0
 flask_fills = Dictionary[StringName, float]({
+&"agua_hervida": 50.0,
+&"bolsa_de_agua": 50.0,
 &"coco": 30.0,
 &"rain_cup": 50.0,
 &"rum": 100.0,
@@ -48,6 +50,8 @@ flask_empty_aura_id = &"pomo_vacio"
 seats = 1
 modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_build"), SubResource("Modifier_repair")])
 skill_range_tiles = 4.0
+plugs_leak_s = 4.0
+landing_wear_factor = 0.6
 
 [sub_resource type="Resource" id="Role_beach"]
 script = ExtResource("5_role")

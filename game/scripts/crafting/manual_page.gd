@@ -25,7 +25,14 @@ func _init() -> void:
 	z_index = -1
 	# Below a pick-up, a drag handle or a revive at the same spot (the rank la-cruz gave its cross).
 	priority = -1
+	# la-hoja-se-ve: a tree or a tall picture before it opens round it (SeeThrough.PLAIN_SIGHT).
+	add_to_group(&"in_plain_sight")
 
 
 func _draw() -> void:
 	PropLook.draw(self, ART, LOOK, ART_FOOT_PX)
+
+
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, LOOK, ART_FOOT_PX)

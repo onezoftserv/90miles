@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "Una soga con un nudo corredizo y un palo de la costa. Con el lazo en la mano, la jutía no se te escapa."
-description_en = "A rope with a running knot and a piece of driftwood. With the snare in hand, the hutía doesn't get away."
+description_es = "Una soga con un nudo corredizo y un palo de la costa. Con el lazo en la mano, si llegas al lao de la jutía la coges al momento."
+description_en = "A rope with a running knot and a piece of driftwood. With the snare in hand, get beside a hutía and you catch it at once."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 1,
 &"rope": 1

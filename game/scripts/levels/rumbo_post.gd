@@ -30,6 +30,8 @@ func _init() -> void:
 	name = NODE_NAME
 	hold_time_s = HOLD_S
 	prompt_id = PROMPT_ID
+	# la-hoja-se-ve: a tree or a tall picture before it opens round it (SeeThrough.PLAIN_SIGHT).
+	add_to_group(&"in_plain_sight")
 
 
 ## Every peer: the heading the post shows, its place among the offers and whether it holds.
@@ -64,3 +66,8 @@ func look() -> StringName:
 
 func _draw() -> void:
 	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, look(), ART_FOOT_PX)

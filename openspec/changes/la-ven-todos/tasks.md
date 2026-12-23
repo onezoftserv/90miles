@@ -1,0 +1,2 @@
+- [x] 1.1 Everybody from the lobby hears what a late joiner hears, on every run.
+- [x] 1.2 Tests: host and friend from the lobby, one more who joins later, and 1 player offline.

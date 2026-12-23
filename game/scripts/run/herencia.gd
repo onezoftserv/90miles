@@ -41,7 +41,9 @@ static func carries(id: StringName) -> bool:
 ## earned after a loss, all after a landing). Does not save. Returns, per skill whose carried level
 ## this run raised, {skill, level} with the level the next run starts at, in the tuning's order
 ## (el-premio-en-la-mano: a level carried before is no news; `carried_levels` has them all).
-static func keep(perfil: Perfil, body: PlayerBody, landed: bool) -> Array[Dictionary]:
+## aunque-se-caiga: `paid` is the XP by skill this same run left carried when it was counted as it stood: the
+## run is weighed again whole, without it, and takes nothing away.
+static func keep(perfil: Perfil, body: PlayerBody, landed: bool, paid: Dictionary = {}) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []
 	var oficio := Oficio.of(body)
 	if perfil == null or oficio == null or oficio.practica == null or oficio.practica.tuning == null:
@@ -50,9 +52,10 @@ static func keep(perfil: Perfil, body: PlayerBody, landed: bool) -> Array[Dictio
 	var tuning: ExperienciaTuning = Experiencia.tuning()
 	var share: float = tuning.carry_share_win if landed else tuning.carry_share_loss
 	for skill: DataEnums.Skill in practica.tuning.skills:
-		var before: int = perfil.carried_xp.get(int(skill), 0)
+		var had: int = perfil.carried_xp.get(int(skill), 0)
+		var before: int = maxi(had - paid.get(int(skill), 0), 0)
 		var earned: int = maxi(practica.xp(skill) - practica.start_xp(skill, before, tuning.carry_cap_level), 0)
-		var after: int = mini(before + int(floor(earned * share)), practica.tuning.xp_for(tuning.carry_cap_level))
+		var after: int = maxi(mini(before + int(floor(earned * share)), practica.tuning.xp_for(tuning.carry_cap_level)), had)
 		if after > 0:
 			perfil.carried_xp[int(skill)] = after
 		var level: int = practica.tuning.level_for(after, tuning.carry_cap_level)
@@ -62,6 +65,17 @@ static func keep(perfil: Perfil, body: PlayerBody, landed: bool) -> Array[Dictio
 		if carries(StringName(id)) and not perfil.taught_recipes.has(id) and perfil.taught_recipes.size() < Perfil.MAX_TAUGHT:
 			perfil.taught_recipes.append(id)
 	return kept
+
+
+## aunque-se-caiga: the XP by skill a run counted as it stood has left carried: what it added to `before` to make
+## `after`, and what it had left the time before (`paid`).
+static func paid_by(before: Dictionary, after: Dictionary, paid: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for skill: int in after:
+		var left: int = after[skill] - before.get(skill, 0) + paid.get(skill, 0)
+		if left > 0:
+			out[skill] = left
+	return out
 
 
 ## The summary's line for `kept` (Herencia.keep's rows) in Spanish: "Pes 1 · Con 2"; "" for none.

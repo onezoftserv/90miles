@@ -53,10 +53,10 @@ func test_the_promise_comes_from_the_seed_and_differs_by_slot() -> void:
 
 
 func test_each_promise_has_its_answer() -> void:
-	# otra-vez-en-la-libreta (2026-12-23): sixteen, where there were eight.
-	assert_eq(_lines.count(Libreta.PROMISE), 16, "sixteen promises")
-	assert_eq(_lines.count(Libreta.PROMISE_KEPT), 16, "and an answer for each")
-	for n: int in 16:
+	# otra-vez-en-la-libreta (2026-12-23): sixteen, where there were eight; cada-viaje-su-promesa, eighteen.
+	assert_eq(_lines.count(Libreta.PROMISE), 18, "eighteen promises")
+	assert_eq(_lines.count(Libreta.PROMISE_KEPT), 18, "and an answer for each")
+	for n: int in 18:
 		assert_eq(String(_book(n).promise().id).get_slice("_", 2), String(_book(n).promise_kept().id).get_slice("_", 3), "promise %d and its answer share a number" % n)
 
 

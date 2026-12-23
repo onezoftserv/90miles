@@ -126,8 +126,12 @@ func test_solo_the_map_shows_one_hidden_route_after_a_moment_and_only_once_a_run
 	assert_false(routes.is_discovered(SWIM), "not yet: the landing shows what it shows first")
 	watch_signals(shell.session)
 	routes._clock_s = 16.0
+	shell.hud.notice.clear()
 	routes.reveal_from_keepsakes()
 	assert_true(routes.is_discovered(SWIM))
+	# los-recuerdos-hablan: the way's own hint first, then where it came from.
+	assert_true(shell.hud.notice.has_line(Recuerdos.data(MAP).acted_es), "the map says it was the map")
+	assert_ne(shell.hud.notice.shown_text(), Recuerdos.data(MAP).acted_es)
 	assert_signal_emitted_with_parameters(shell.session, "route_found", [SWIM])
 	routes.discovered[SWIM] = false
 	routes.reveal_from_keepsakes()

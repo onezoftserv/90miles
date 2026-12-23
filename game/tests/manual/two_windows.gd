@@ -15,16 +15,19 @@ extends Node
 ##   who                          prints the island and what lives on it
 ##   bat <n>                      player n gets a stick five tiles from the host's player, who gets coconuts
 ##   live                         everybody is alive with full meters (ask both sides)
-##   launch                       everybody leaves on a raft at once
+##   launch [route]               everybody leaves at once, on a raft or by that route of the island's
+##   sea <share>                  at sea, that share of the way gone, with nothing more ahead (ask both sides)
 ##   ropes <a> <b> <c> <d>        at sea, how tight each rope is, 0 to 1
 ##   lay <n> <item>               one of it on the ground a step from player n
 ##   deed <n> <deed> <times>      counts one of Fechorias.Deed (its number) for player n
 ##   end                          every player dies at once
-##   clock <seconds>              calm weather, and the day's clock at that second
+##   clock <seconds>              calm weather, and the day's clock held at that second (ask both sides, or the
+##                                client's runs on between the host's words and its night comes and goes)
 ##   creatures                    frees every creature
 ##   island <id>                  takes the party there at once, as its next stop
 ## On either side:
 ##   raft                         a whole raft on the beach (ask both sides: it is not sent)
+##   tell <n> <words>             player n says the words, in this window only
 ##   say                          prints every player's cell, energy, health and bag
 
 const SHELL: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -134,7 +137,16 @@ func _run(words: PackedStringArray) -> bool:
 			for peer: int in session.peer_ids():
 				crew.append(session.body(peer))
 			var routes := session.get_node(^"Routes") as IslandRoutes
-			routes._send_off(GameState.content.get_entry(&"routes", &"raft") as RouteData, crew[0].global_position, crew)
+			var route: RouteData = routes._route(StringName(words[1]) if words.size() > 1 else &"raft")
+			if route == null:
+				return false
+			routes._send_off(route, crew[0].global_position, crew)
+		"sea":
+			var sailing := shell.crossings[0] as Crossing
+			var kept: Array[RefCounted] = []
+			sailing.plan = CrossingPlan.create(sailing.plan.length_s, kept)
+			sailing.elapsed_s = sailing.plan.length_s * words[1].to_float()
+			sailing.touch()
 		"ropes":
 			var crossing := shell.crossings[0] as Crossing
 			for index: int in crossing.ropes.pulled.size():
@@ -181,6 +193,11 @@ func _run(words: PackedStringArray) -> bool:
 					who.global_position = (node as Node2D).global_position + Vector2(0.0, 16.0)
 					return true
 			return false
+		"tell":
+			if who == null:
+				return false
+			session.show_bubble(who, " ".join(words.slice(2)))
+			return true
 		"say":
 			for peer: int in session.peer_ids():
 				var body: PlayerBody = session.body(peer)

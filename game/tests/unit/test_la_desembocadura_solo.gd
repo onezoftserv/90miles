@@ -373,6 +373,8 @@ func test_the_album_says_its_line_once_and_with_its_note_in_use_a_circling_bull_
 	body.velocity = Vector2.ZERO
 	album.perfil.album_seen = PackedStringArray()
 	album.said.clear()
+	# una-a-la-vez: nothing is said under the fade.
+	ScreenFade.over(album).fade_in(0.0)
 	var data := GameState.content.get_entry(&"creatures", SHARK) as CreatureData
 	for i: int in 12:
 		album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)

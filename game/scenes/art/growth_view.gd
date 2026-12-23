@@ -7,6 +7,8 @@ extends TileMapLayer
 ## - A tall piece turns see-through round a body or a thing standing behind it (growth.gdshader):
 ##   every player, and the nearest things on the screen (creatures, people, pick-ups, structures). What
 ##   the game keeps from the player (a creature dug in, a cache still buried) never clears one.
+##   la-hoja-se-ve: what lies in plain sight and is used where it lies clears one too (PLAIN_SIGHT), and
+##   nothing grows on its very cell.
 ## - A cell the machete cut (TrochaKeeper) loses its piece, and so do those under a picture laid on the ground
 ##   after the island was drawn (LAID_GROUP), with the tall ones whose crown would hang over it.
 
@@ -20,9 +22,15 @@ const LOOK_EVERY_S: float = 0.15
 const PLAYER_RADIUS: float = 30.0
 const THING_RADIUS: float = 20.0
 const GROUPS: Array[StringName] = [Creature.GROUP, NpcBody.GROUP, CompanionState.GROUP, Interactable.GROUP, PlayerBody.STRUCTURE_GROUP]
+## los-trastos-del-monte: the group of what lies in plain sight and is used where it lies: a sign, a chest,
+## a box of dominoes, a heavy find, a page. Each joins it by this name alone and nothing here names their
+## classes: a tall picture stands in half the scenes, and a ring of loads can leave one of them empty.
+const PLAIN_SIGHT: StringName = &"in_plain_sight"
 const CREATURE_LOOK: NodePath = ^"Look"
 ## la-balsa-de-verdad: the sprites that lie on the ground and came after it: other balseros' raft.
 const LAID_GROUP: StringName = &"laid_on_growth"
+## What one of that group that is no sprite says its ground with: Array[Rect2], in the world.
+const LAID_ON: StringName = &"laid_on"
 
 ## Cells whose piece was cut away this stay.
 var cut_cells: Dictionary[Vector2i, bool] = {}
@@ -114,28 +122,45 @@ func _clear_cut() -> void:
 # What grows under a laid sprite goes, once for each, and the trees just in front of it.
 func _clear_laid() -> void:
 	for node: Node in get_tree().get_nodes_in_group(LAID_GROUP):
-		var laid := node as Sprite2D
-		if laid == null or _bared.has(laid.get_instance_id()):
+		if _bared.has(node.get_instance_id()):
 			continue
-		_bared[laid.get_instance_id()] = true
-		var ground: Rect2 = laid.global_transform * laid.get_rect()
-		for cell: Vector2i in get_used_cells():
-			var foot: Vector2 = to_global(map_to_local(cell))
-			var tall: bool = _drawn.growth.get(cell, Vector3i.ZERO).z > 0
-			var side: float = GrowthRule.COVER_SIDE * IslandLayout.TILE if tall else 0
-			var rows: float = GrowthRule.COVER_ROWS * IslandLayout.TILE if tall else 0
-			if ground.grow_individual(side, 0.0, side, rows).has_point(foot):
-				cut_cells[cell] = true
-				erase_cell(cell)
+		_bared[node.get_instance_id()] = true
+		# la-cueva-se-ve: what draws itself on the ground says where (the hollow the tide opens by the cave).
+		if node.has_method(LAID_ON):
+			for ground: Rect2 in node.call(LAID_ON):
+				_bare(ground)
+		elif node is Sprite2D:
+			_bare((node as Sprite2D).global_transform * (node as Sprite2D).get_rect())
+	# la-hoja-se-ve: a trunk or a bush on the very cell of a page is over it, not before it: no hole shows that.
+	for node: Node in get_tree().get_nodes_in_group(PLAIN_SIGHT):
+		if _bared.has(node.get_instance_id()):
+			continue
+		_bared[node.get_instance_id()] = true
+		var cell: Vector2i = local_to_map(to_local((node as Node2D).global_position))
+		if _drawn.growth.has(cell):
+			cut_cells[cell] = true
+			erase_cell(cell)
+
+
+# What grows on `ground` goes, and the tall pieces whose crown would hang over it.
+func _bare(ground: Rect2) -> void:
+	for cell: Vector2i in get_used_cells():
+		var foot: Vector2 = to_global(map_to_local(cell))
+		var tall: bool = _drawn.growth.get(cell, Vector3i.ZERO).z > 0
+		var side: float = GrowthRule.COVER_SIDE * IslandLayout.TILE if tall else 0
+		var rows: float = GrowthRule.COVER_ROWS * IslandLayout.TILE if tall else 0
+		if ground.grow_individual(side, 0.0, side, rows).has_point(foot):
+			cut_cells[cell] = true
+			erase_cell(cell)
 
 
 # The things on the screen with a tall piece in front of them, nearest the middle of the screen first.
 func _behind_trees() -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport_rect()
-	for group: StringName in GROUPS:
+	for group: StringName in GROUPS + ([PLAIN_SIGHT] as Array[StringName]):
 		for node: Node in get_tree().get_nodes_in_group(group):
-			var thing := thing_of(node)
+			var thing: Node2D = node as Node2D if group == PLAIN_SIGHT else thing_of(node)
 			if thing == null or not view.has_point(thing.global_position) or not thing.is_visible_in_tree():
 				continue
 			if is_covered(local_to_map(to_local(thing.global_position))) and not found.has(thing):

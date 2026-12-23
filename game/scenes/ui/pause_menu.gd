@@ -44,6 +44,8 @@ const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.HOST: "La partida se cierra para todos.",
 	Role.CLIENT: "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
 }
+## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
+const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."
 ## el-que-se-va-primero: a guest gives nothing up, they leave.
 const GO_QUESTION: String = "¿Salir de la partida?"
 const GO_ACTION: String = "Salir"
@@ -215,6 +217,11 @@ func role() -> Role:
 	return Role.HOST if session.multiplayer.is_server() else Role.CLIENT
 
 
+func _own_dead() -> bool:
+	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
+	return body != null and body.meters.dead
+
+
 ## The libreta so far and the route, on paper (libreta-page): it reads this peer's libreta and,
 ## through the run HUD this menu is on, where the party is. Nothing is sent and nothing changes.
 func open_libreta() -> void:
@@ -291,6 +298,7 @@ func ask_leave() -> void:
 	if not refused.is_empty():
 		line.text = refused
 		line.visible = true
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return
 	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
 	_open_view(box, leave_button)
@@ -319,7 +327,8 @@ func ask_abandon() -> void:
 	_open_view(box, abandon_button)
 	MenuLook.to_run(box)
 	var guest: bool = role() == Role.CLIENT
-	box.ask(GO_QUESTION if guest else ABANDON_QUESTION, ABANDON_LINES[role()], GO_ACTION if guest else ABANDON_ACTION)
+	var line: String = ABANDON_LINE_DEAD if guest and _own_dead() else ABANDON_LINES[role()]
+	box.ask(GO_QUESTION if guest else ABANDON_QUESTION, line, GO_ACTION if guest else ABANDON_ACTION)
 	box.confirmed.connect(_on_abandon_confirmed)
 	box.cancelled.connect(close_view)
 

@@ -20,7 +20,6 @@ sunstroke_ends_below = 60.0
 sunstroke_speed_factor = 0.6
 sea_heat_cap = -1.0
 meal_energy = 10.0
-sleep_energy = 50.0
 breather_delay_s = 5.0
 breather_energy_per_s = 0.5
 breather_energy_cap = 25.0

@@ -1,7 +1,7 @@
 extends GutTest
 ## el-sueno-que-paga with exactly 1 player, offline: a player out in the dark is told once a night how the
-## night goes by, the refusal says what a small fire takes, the hint and the closed eyes say what a sleep
-## pays, and a sleeper with wood is woken before their only fire dies, in time to sleep the paid night.
+## night goes by, the refusal says what a small fire takes, and a sleeper with wood is woken before their
+## only fire dies, in time to sleep on. What a sleep gives is test_el_sueno_cunde.gd's.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const FIRE_SCENE: PackedScene = preload("res://scenes/structures/fire.tscn")
@@ -107,7 +107,7 @@ func test_no_tip_when_the_night_is_nearly_over_or_by_a_fire() -> void:
 	assert_eq(keeper.hint_text(), "")
 	_night(DayClock.NIGHT_START_S)
 	_small_fire()
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (5 h y descansas)", "by a fire the way to lie down takes the row")
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir", "by a fire the way to lie down takes the row")
 
 
 func test_the_refusal_says_what_a_fire_takes() -> void:
@@ -117,21 +117,12 @@ func test_the_refusal_says_what_a_fire_takes() -> void:
 	assert_string_contains(line, "1 yesca")
 
 
-func test_the_hint_says_when_the_night_left_is_too_short() -> void:
-	_small_fire()
-	_night(DayClock.DAY_S - tuning.full_night_s + 1.0)
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (ya no descansas)")
-
-
 func test_the_hours_never_round_in_the_players_favour() -> void:
-	assert_eq(SleepLines.hours_missing(149.5, tuning), 1)
 	assert_eq(SleepLines.hours_slept(149.5), 4)
-	assert_eq(SleepLines.hours_missing(0.0, tuning), 5)
-	assert_eq(SleepLines.hours_missing(tuning.full_night_s, tuning), 0)
-	assert_eq(SleepLines.hours_slept(tuning.full_night_s), SleepLines.hours_needed(tuning))
+	assert_eq(SleepLines.hours_slept(tuning.full_night_s), 5)
 
 
-func test_solo_with_wood_is_woken_to_feed_the_fire_and_is_paid() -> void:
+func test_solo_with_wood_is_woken_to_feed_the_fire_and_sleeps_on() -> void:
 	var fire := _small_fire()
 	body.meters.energy = 10.0
 	body.inventory.add(&"driftwood", 1)
@@ -140,25 +131,24 @@ func test_solo_with_wood_is_woken_to_feed_the_fire_and_is_paid() -> void:
 	_sleep(fire, 200.0)
 	assert_eq(keeper.last_note, N.WOKE_LOW)
 	assert_true(fire.lit, "while there is still a fire to feed")
-	assert_eq(keeper.note_text(N.WOKE_LOW), "La candela se apaga. Échale leña y sigue durmiendo. Sueño que falta: 3 h.")
+	assert_eq(keeper.note_text(N.WOKE_LOW), "La candela se apaga. Échale leña y sigue durmiendo.")
+	var so_far: float = body.meters.energy
+	assert_gt(so_far, 10.0, "and what they slept is theirs")
 	assert_true(fire.feed(body))
 	assert_eq(keeper.rest_for(1), N.NONE)
 	_sleep(fire, tuning.full_night_s - keeper.slept_s(1) + STEP_S)
-	assert_eq(keeper._sleep_count_text(S.SLEEP, "es"), "Ya dormiste bastante. Falta que amanezca")
 	_dawn()
 	assert_eq(keeper.last_note, N.WOKE_RESTED)
-	assert_gt(body.meters.energy, 10.0)
+	assert_eq(body.meters.energy, SurvivalMeters.MAX_ENERGY)
 
 
-func test_without_wood_the_sleeper_sleeps_until_the_fire_dies_and_hears_what_is_missing() -> void:
+func test_without_wood_the_sleeper_sleeps_until_the_fire_dies() -> void:
 	var fire := _small_fire()
 	fire.advance(1.0)
 	keeper.rest_for(1)
-	_sleep(fire, 60.0)
-	assert_eq(keeper._sleep_count_text(S.SLEEP, "es"), "Llevas 2 h de sueño de 5")
-	_sleep(fire, 200.0)
-	assert_eq(keeper.last_note, N.WOKE_FIRE, "a small fire alone burns less than the paid night")
-	assert_eq(keeper.note_text(N.WOKE_FIRE), "Se apagó la candela y te despertaste. Sueño que falta: 1 h.")
+	_sleep(fire, 260.0)
+	assert_eq(keeper.last_note, N.WOKE_FIRE, "a small fire alone burns less than the night")
+	assert_eq(keeper.note_text(N.WOKE_FIRE), "Se apagó la candela y te despertaste.")
 
 
 func test_lying_down_again_without_feeding_it_sleeps_on() -> void:
@@ -181,4 +171,4 @@ func test_dawn_says_how_short_the_sleep_was() -> void:
 	keeper.woke.connect(func(_peer: int, _why: int) -> void: heard.append(keeper.note_text(N.WOKE_DAWN)))
 	_dawn()
 	assert_eq(keeper.last_note, N.WOKE_DAWN)
-	assert_eq(heard, ["Amaneció, y casi no pegaste un ojo: 2 h de 5."] as Array[String])
+	assert_eq(heard, ["Amaneció. Dormiste 2 h: algo es algo."] as Array[String])

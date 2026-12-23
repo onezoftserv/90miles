@@ -227,6 +227,11 @@ func marker_rect(player: PlayerBody) -> Rect2:
 	return mark_rect(player) if has_mark(player) else eye_rect(player)
 
 
+## lo-que-hace-el-de-al-lado: every mark of whichever kind on show, in HUD pixels.
+func marker_rects() -> Array[Rect2]:
+	return _rects + _eye_rects + _rope_rects + _ring_rects
+
+
 ## The mark's rect over `player` in HUD pixels, or an empty rect without one.
 func mark_rect(player: PlayerBody) -> Rect2:
 	var index: int = _marked.find(player)

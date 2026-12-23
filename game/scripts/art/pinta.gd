@@ -3,16 +3,24 @@ extends RefCounted
 ## la-pinta: the look a player picks for themself (body, skin and hair), carried as one short
 ## string, "body:skin:hair" (e.g. "body_woman:1:hair_3"), so it fits a join request and the
 ## player spawner's data. Empty means the slot's own look (art-pass "Four slots, four looks"). The
-## clothing keeps the slot's colour, so players are still told apart. Drawing only: a pinta never
+## clothing keeps the slot's colour, so players are still told apart, in the body's own cut (`CLOTHES`: a man
+## and a woman in the same clothes were two pixels apart, se-ve-el-cambio). Drawing only: a pinta never
 ## changes the simulation. pelos-ganados: beside the pack's eight hairs there are heads to win
 ## (`LookPart.is_won`): an install offers the ones its profile holds (`Estrenos`, `Perfil.looks`). The host takes any
 ## of them from a client, as it takes a keepsake: a profile is its owner's, and a hat changes nothing.
+## la-balsa-con-nombre: a fourth part may follow, the thing the player flies on the raft (LaBalsa), so it goes wherever
+## the look goes: "body_woman:1:hair_3:flag_jaba", or ":::flag_jaba" for one in the slot's own look.
 
 const SEPARATOR: String = ":"
 ## The bodies a player may pick, in the order the picker steps through them.
 const BODIES: Array[StringName] = [&"body_man", &"body_woman"]
 ## Names of each body in Ajustes, Spanish (English through en.po).
 const BODY_NAMES: PackedStringArray = ["Hombre", "Mujer"]
+## se-ve-el-cambio: what a player wears on each body, both cuts in the clothing key ramp.
+const CLOTHES: Dictionary[StringName, StringName] = {&"body_man": &"outfit_tee_shorts", &"body_woman": &"outfit_tee_saya"}
+## se-ve-el-cambio: the hairs the seats' looks (BodyArt.slot_looks) give each body, each beside the one that
+## takes its place on the other body.
+const USUAL_HAIRS: Dictionary[StringName, Array] = {&"body_man": [&"hair_0", &"hair_3"], &"body_woman": [&"hair_6", &"hair_2"]}
 ## Rows of palette/skin_ramps.png: claro, trigueño, moreno.
 const SKIN_NAMES: PackedStringArray = ["Claro", "Trigueño", "Moreno"]
 ## The hairs a player may pick: the pack's eight, numbered in the picker. The companions' heads and
@@ -22,7 +30,7 @@ const HAIR_NAME: String = "Peinado %d"
 ## pelos-ganados: the run flag of an item anyone put on this run.
 const WORN_FLAG: String = "puesto_%s"
 ## A pinta is never longer than this (the longest valid one is well under it).
-const MAX_LENGTH: int = 40
+const MAX_LENGTH: int = 72
 
 # The parts to win, by id in the order they are offered; read once.
 static var _won_parts: Array[LookPart] = []
@@ -82,24 +90,46 @@ static func worn_flag(item_id: StringName) -> StringName:
 ## `raw` when it is a valid pinta, else "" (the slot's look). The host checks every pinta it is
 ## sent with this before it spawns or keeps it.
 static func checked(raw: String) -> String:
-	if raw.is_empty() or raw.length() > MAX_LENGTH:
-		return ""
-	var parts: PackedStringArray = raw.split(SEPARATOR)
-	if parts.size() != 3 or not parts[1].is_valid_int():
+	return with_flag(look_of(raw), flag_of(raw))
+
+
+## la-balsa-con-nombre: `raw` without what its player flies: "body:skin:hair" when that much is valid, else ""
+## (the slot's look).
+static func look_of(raw: String) -> String:
+	var parts: PackedStringArray = _parts(raw)
+	if parts.size() < 3 or parts.size() > 4 or not parts[1].is_valid_int():
 		return ""
 	return make(StringName(parts[0]), parts[1].to_int(), StringName(parts[2]))
 
 
+## la-balsa-con-nombre: the id of the thing `raw`'s player flies on the raft, or "" for none.
+static func flag_of(raw: String) -> String:
+	var parts: PackedStringArray = _parts(raw)
+	return parts[3] if parts.size() == 4 and LaBalsa.flag_ware(StringName(parts[3])) != null else ""
+
+
+## la-balsa-con-nombre: `pinta` flying `flag` instead of what it flew ("" for nothing).
+static func with_flag(pinta: String, flag: String) -> String:
+	var look: String = look_of(pinta)
+	if LaBalsa.flag_ware(StringName(flag)) == null:
+		return look
+	return (look if not look.is_empty() else SEPARATOR + SEPARATOR) + SEPARATOR + flag
+
+
+static func _parts(raw: String) -> PackedStringArray:
+	return raw.split(SEPARATOR) if not raw.is_empty() and raw.length() <= MAX_LENGTH else PackedStringArray()
+
+
 static func body_of(pinta: String) -> StringName:
-	return StringName(pinta.get_slice(SEPARATOR, 0)) if not checked(pinta).is_empty() else &""
+	return StringName(pinta.get_slice(SEPARATOR, 0)) if not look_of(pinta).is_empty() else &""
 
 
 static func skin_of(pinta: String) -> int:
-	return pinta.get_slice(SEPARATOR, 1).to_int() if not checked(pinta).is_empty() else -1
+	return pinta.get_slice(SEPARATOR, 1).to_int() if not look_of(pinta).is_empty() else -1
 
 
 static func hair_of(pinta: String) -> StringName:
-	return StringName(pinta.get_slice(SEPARATOR, 2)) if not checked(pinta).is_empty() else &""
+	return StringName(pinta.get_slice(SEPARATOR, 2)) if not look_of(pinta).is_empty() else &""
 
 
 ## The pinta that starts from `base` (a slot's look): its body, skin and hair, each moved onto the
@@ -112,23 +142,26 @@ static func from_look(base: PlayerLookData) -> String:
 	return make(body, clampi(base.skin_row, 0, SKIN_NAMES.size() - 1), hair)
 
 
-## `base` with `pinta`'s body, skin and hair (its outfit and item kept), or `base` itself when the
-## pinta is empty or not valid. A new resource: the slot looks are never changed.
+## `base` with `pinta`'s body, skin and hair, its clothes in that body's cut (any other outfit and the item
+## are kept), or `base` itself when the pinta is empty or not valid. A new resource: the slot looks are never
+## changed.
 static func apply(base: PlayerLookData, pinta: String) -> PlayerLookData:
-	if checked(pinta).is_empty() or base == null:
+	if look_of(pinta).is_empty() or base == null:
 		return base
 	var look := base.duplicate() as PlayerLookData
-	look.id = StringName("pinta_" + pinta.replace(SEPARATOR, "_"))
+	look.id = StringName("pinta_" + look_of(pinta).replace(SEPARATOR, "_"))
 	look.body_id = body_of(pinta)
 	look.skin_row = skin_of(pinta)
 	look.hair_id = hair_of(pinta)
+	if CLOTHES.values().has(base.outfit_id):
+		look.outfit_id = CLOTHES[look.body_id]
 	return look
 
 
 ## `pinta` with its body (`part` 0), skin (1) or hair (2) stepped by `step` around its list; the hairs
 ## are `hairs` (what this install is `offered`). A hair not on it steps as the first one does.
 static func stepped(pinta: String, part: int, step: int, hairs: Array[StringName] = HAIRS) -> String:
-	if checked(pinta).is_empty():
+	if look_of(pinta).is_empty():
 		return pinta
 	var body: int = BODIES.find(body_of(pinta))
 	var skin: int = skin_of(pinta)
@@ -143,9 +176,16 @@ static func stepped(pinta: String, part: int, step: int, hairs: Array[StringName
 	return make(BODIES[body], skin, hair_id)
 
 
+## se-ve-el-cambio: the hair that comes with changing from body `from` to body `to` in `hair`: a usual one of
+## the first gives way to the second's, any other was picked and stays.
+static func hair_on(to: StringName, from: StringName, hair: StringName) -> StringName:
+	var usual: int = (USUAL_HAIRS.get(from, []) as Array).find(hair)
+	return USUAL_HAIRS[to][usual] if usual >= 0 and USUAL_HAIRS.has(to) else hair
+
+
 ## The words the picker shows for `pinta`'s body, skin and hair, in this install's language.
 static func words(pinta: String) -> PackedStringArray:
-	if checked(pinta).is_empty():
+	if look_of(pinta).is_empty():
 		return PackedStringArray(["", "", ""])
 	var own := part_of(hair_of(pinta))
 	var hair_word: String = Habla.field(own, "name") if own != null else Habla.t(HAIR_NAME) % (HAIRS.find(hair_of(pinta)) + 1)

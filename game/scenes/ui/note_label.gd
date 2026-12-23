@@ -64,6 +64,8 @@ func line_for_flag(id: StringName) -> String:
 	var words := HudText.load_default()
 	if words == null:
 		return ""
+	if LaBalsa.is_built_flag(id):
+		return LaBalsa.built_line(session.run_record, CoopSession.locale_of(session))
 	return words.flag_line(id, CoopSession.locale_of(session))
 
 
@@ -99,6 +101,11 @@ func cover(value: bool) -> void:
 	# Its own colour is the capture scene's to hide it by (RunHud.set_staged).
 	self_modulate.a = 0.0 if value else 1.0
 	label.modulate.a = self_modulate.a
+
+
+## los-menus-contestan: whether another window lies over it now.
+func is_covered() -> bool:
+	return _covered
 
 
 ## The text on show, or "" while hidden.

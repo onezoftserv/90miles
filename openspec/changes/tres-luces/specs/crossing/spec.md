@@ -1,9 +1,9 @@
 ## ADDED Requirements
 
 ### Requirement: Three lights on the coast
-On the run's last crossing, when its plan holds the Strait's last cutter pass (so not with the Miami fisherman, and not on any other crossing), the coast SHALL come up on every rider's screen 22 s before the reef line, or as soon after that as the cutter's searchlight has gone. In place of the true shore's lights ("False lights") three SHALL stand on it, over the lanes 4 tiles left of the line, on the line and 4 tiles right of it: the three places the run's number deals (`endings-progression`, "A place behind the beach"). They SHALL burn steady, the same for every player whatever their Ánimo, each place's a group of its own, told apart by the number and the spacing of its lights and never by colour or blinking. The coast and the lights SHALL be drawn where no panel of the HUD covers them, by night as well as by day. Nothing floats by while they show ("Things that float by"), and a set sail gives nothing until the choice is settled ("Tarp sail").
+On the run's last crossing, when its plan holds the Strait's last cutter pass (so not with the Miami fisherman, and not on any other crossing), the coast SHALL come up on every rider's screen 22 s before the reef line, or as soon after that as the cutter's searchlight has gone. In place of the true shore's lights ("False lights") three SHALL stand on it, over the lanes 4 tiles left of the line, on the line and 4 tiles right of it: the three places the run's number deals (`endings-progression`, "A place behind the beach"). They SHALL burn steady, the same for every player whatever their Ánimo, each place's a group of its own, told apart by the number and the spacing of its lights and never by colour or blinking. The coast and the lights SHALL be drawn where no panel of the HUD covers them, by night as well as by day, and look as `docs/v2/art/tres-luces.md` shows: a low dark coast, and on it each place's lamps as its own picture has them ashore. Nothing floats by while they show ("Things that float by"), and a set sail gives nothing until the choice is settled ("Tarp sail").
 
-A mark SHALL sit, with that light's words, under the light the vessel is making for. It begins under the one ahead, wherever the vessel is, and only the paddles move it: under a side's light when they push the vessel outward with 2 tiles or more off the line on that side, and back under the one ahead when it is less than 2 tiles off. A paddle held since before the coast came up, by whoever was hiding from the light, moves the vessel as always and the mark only once it has been let go and taken again. With nobody paddling the vessel drifts to the lane of the light with the mark, so whoever has steered for one may let go, and whoever touches nothing goes straight on. Who is aboard, tied down or in the water, and whether the vessel is whole, changes nothing of this.
+A mark SHALL sit under the light the vessel is making for, with that light's words under it; the HUD's strip and row stand lower to leave them room while the coast is up. It begins under the one ahead, wherever the vessel is, and only the paddles move it: under a side's light when they push the vessel outward with 2 tiles or more off the line on that side, and back under the one ahead when it is less than 2 tiles off. A paddle held since before the coast came up, by whoever was hiding from the light, moves the vessel as always and the mark only once it has been let go and taken again. With nobody paddling the vessel drifts to the lane of the light with the mark, so whoever has steered for one may let go, and whoever touches nothing goes straight on. Who is aboard, tied down or in the water, and whether the vessel is whole, changes nothing of this.
 
 Eight seconds before the reef line the host SHALL settle it, once: the light with the mark is the one, the other two go out, and the reef line's two rocks stand on their own lanes plus that light's, so its gap is in front of the light as it would have been in front of the line. The first vessel of the party to settle with somebody of hers alive sets the run's place; from that moment any other that has not settled SHALL show that place's light alone, ahead, with nothing to choose.
 
@@ -64,7 +64,7 @@ No light costs more than another: no time, no wear, no other beat. The seconds, 
 ## MODIFIED Requirements
 
 ### Requirement: The Strait
-The host SHALL build the final crossing's plan as the Strait: a last stretch put in before the reef line, which stays last; a squall when the sky brought none and its warning fits; at least two shark passes; the cutter's last pass in the last stretch; and, put in when all of that has its place, 10 s before the reef line for the three lights ("Three lights on the coast"), which move the reef line and the end and nothing else, so every other beat stands where it would without them. The HUD SHALL open the final crossing with a line naming what comes. Every other crossing SHALL be left as rolled.
+The host SHALL build the final crossing's plan as the Strait: a last stretch put in before the reef line, which stays last; a squall when the sky brought none and its warning fits; at least two shark passes; the cutter's last pass in the last stretch; and, put in when all of that has its place, 10 s before the reef line for the three lights ("Three lights on the coast"), which move the reef line and the end and nothing else, so every other beat stands where it would without them. The HUD SHALL open the final crossing with a line naming what comes. A squall the crossing rolled SHALL keep its own time and its warning's, wherever a tow or the motor left the reef line: the sky brings it, and the last stretch moves the reef line and not the sky. Every other crossing SHALL be left as rolled.
 
 #### Scenario: A lone balsero answers every beat
 - **GIVEN** one offline player on the final crossing's raft
@@ -76,10 +76,15 @@ The host SHALL build the final crossing's plan as the Strait: a last stretch put
 - **WHEN** the host builds the Strait
 - **THEN** it lasts 160 s, holds a squall, two shark passes and the cutter's last pass, and its reef line comes last, at 156 s, with no beat in the 10 s added before it
 
-### Requirement: False lights
-On the run's last crossing, and on no other, lights SHALL show on the horizon from 55 % of the crossing's length (data). That length, here and below, SHALL be counted without the time of the three lights, so these begin and go out when they always did. The true shore's lights stand on the line the vessel sails, burn steady, are shown to every rider and stay until the coast comes up with its three lights ("Three lights on the coast"), or until the crossing ends where there are none. From 55 % to 85 % of the length, false lights stand 5 tiles off the line on one side, the same side on every peer, and flicker; each peer SHALL draw them only while its own player is alive and has Ánimo of 80 or more or is seeing things. A course mark sits under the lights that peer's player trusts: under the false ones while they are drawn, else under the true ones. Both SHALL be drawn where no panel of the HUD covers them. The lights are drawing only and nothing about them is sent.
+#### Scenario: Solo, towed into the Strait under a squall
+- **GIVEN** exactly one offline player on the final crossing with a squall rolled for 62 s, and a tow that cut the crossing to 48 s
+- **WHEN** the host builds the Strait
+- **THEN** the crossing lasts 88 s and the squall still comes at 62 s, 60 s after its warning, not at 92 s
 
-The false lights SHALL NOT move the vessel. While they are out there and a shared vessel sits 2 tiles or more off the line on their side, the host SHALL run the crossing's clock at 60 % of its pace, and at its usual pace again as soon as the vessel is nearer the line than that. The other side, the time outside the window, swimmers and boards cost nothing. After 6 s off course in a row every rider reads one line saying the lights are not getting closer; it goes when the vessel steers back.
+### Requirement: False lights
+On the run's last crossing, and on no other, lights SHALL show on the horizon from 55 % of the crossing's length (data). That length, here and below, SHALL be counted without the time of the three lights, so these begin and go out when they always did. The true shore's lights stand on the line the vessel sails, burn steady, are shown to every rider and stay until the coast comes up with its three lights ("Three lights on the coast"), or until the crossing ends where there are none. From 55 % to 85 % of the length, false lights stand 5 tiles off the line on one side, dealt from the run's seed and the crossing's number (about as many runs east as west) and the same on every peer, and flicker; each peer SHALL draw them only while its own player is alive and has Ánimo of 80 or more or is seeing things. A course mark sits under the lights that peer's player trusts: under the false ones while they are drawn, else under the true ones. All of it SHALL stand where no window of the HUD is, wherever the vessel sits on its way, with a low line of land behind the true lights and none behind the false ones. The lights are drawing only and nothing about them is sent.
+
+The false lights SHALL NOT move the vessel. While they are out there and a shared vessel sits 2 tiles or more off the line on their side, the host SHALL run the crossing's clock at 60 % of its pace, and at its usual pace again as soon as the vessel is nearer the line than that. The other side, the time outside the window, swimmers and boards cost nothing. After 6 s off course in a row every rider reads one line, on the crossing's own line row, saying the lights are not getting closer; it goes when the vessel steers back.
 
 Solo: with exactly 1 player the rule is the same. A lone rider who holds the line loses nothing, and the line after 6 s stands in for the teammate who would have said it.
 
@@ -107,6 +112,16 @@ Solo: with exactly 1 player the rule is the same. A lone rider who holds the lin
 - **GIVEN** a last crossing of 160 s, at 130 s
 - **WHEN** any rider looks at the horizon
 - **THEN** only the steady lights show, and being off the line costs nothing
+
+#### Scenario: Solo, nothing covers them
+- **GIVEN** one offline player with Ánimo 100 on the last crossing at 57 %, with the run's HUD up
+- **WHEN** the vessel sits anywhere from its furthest west to its furthest east
+- **THEN** both shores, with their marks, are inside the screen and clear of every window of the HUD
+
+#### Scenario: Either side
+- **GIVEN** the last crossing of a hundred runs with 1 player, one run seed each
+- **WHEN** the false lights show
+- **THEN** they stand to the east in 35 to 65 of them and to the west in the others
 
 ### Requirement: The Miami fisherman on the Strait
 When the run has met the Miami fisherman (any of the Strait's fisherman flags is set: `pescador_radio`, his answer on the VHF, `pescador_farol`, the buoy's lamp seen at night, `pescador_dron`, a wave the drone saw, or `pescador_concurso`, the radio contest won at El Loco's cave), the host SHALL build the final crossing's Strait with him in the last patrol's place (`docs/ISLANDS.md`, the final approach's threats: "one last patrol (or the Miami fisherman, if you met him)"):

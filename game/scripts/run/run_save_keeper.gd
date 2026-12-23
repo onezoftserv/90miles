@@ -5,7 +5,7 @@ extends Node
 ## goes on while the game is paused, so the other window knows this one is here.
 
 const NODE_NAME: StringName = &"Guardado"
-const AT_SEA: String = "En alta mar no hay dónde parar."
+const AT_SEA: String = "En alta mar no hay dónde parar. En tierra sí."
 const CAUGHT: String = "Con la patrulla encima no se puede."
 const FALLEN: String = "Así no: primero levántate."
 const REFUSED: String = "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
@@ -23,6 +23,8 @@ var mile: Callable = Callable()
 var is_free: Callable = Callable()
 
 var _arrival: Dictionary = {}
+# The arrival was just taken: the island's line in the libreta is written after it (cada-cayo-su-linea).
+var _line_due: bool = false
 # el-que-se-va-primero: `played` as this island was reached, or gone back to.
 var _here_since_s: float = 0.0
 var _wait_s: float = 0.0
@@ -234,7 +236,8 @@ func _notification(what: int) -> void:
 
 # A fall in health or a capture is written at once: closing the game never takes them back.
 func _process(delta: float) -> void:
-	_wait_s -= delta
+	# el-sueno-cunde: a night that flies by is not twenty times as many saves.
+	_wait_s -= EarClock.s(delta)
 	if _body() != null and (_caught() != _was_caught or _bodies().any(_is_hurt)):
 		_now()
 	if _wait_s <= 0.0 and not file.is_busy():
@@ -252,10 +255,16 @@ func _now() -> void:
 func _on_landing_due(landing: Dictionary) -> void:
 	if not _done:
 		_arrival = _reached(landing)
+		_line_due = true
 		_here_since_s = _played_s()
 
 
 func _on_island_loaded(_loaded: SandbarIsland) -> void:
+	# The line written on arriving is kept with the arrival: gone back to at another hour, or with a worse raft,
+	# the island would write another.
+	if _line_due and _arrival.has("state"):
+		_arrival["state"][RunSnapshot.LIBRETA] = RunSnapshot.fields_out(LibretaKeeper.of(travel.session).book(), RunSnapshot.KEPT[RunSnapshot.LIBRETA])
+	_line_due = false
 	_note_lying()
 	_now()
 
@@ -285,6 +294,7 @@ func _own_cost(body: PlayerBody) -> Dictionary:
 		"meters": RunSnapshot.fields_out(body.meters, RunSnapshot.KEPT[RunSnapshot.METERS]),
 		"timed": RunSnapshot.list_out(body.meters._timed, RunSnapshot.TIMED), "falls": body.falls,
 		"lent": oficio._lent.duplicate() if oficio != null else {},
+		"keepsakes_heard": body.keepsakes_heard.duplicate(),
 	}
 
 

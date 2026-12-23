@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The tin
-From the sixth trip the profile's book itself has seen begin (data), in a run that brings things from home ("What a run takes in"), islands 3 and 4 SHALL have a sign with an old tin beside it, on the free beach cell nearest the raft of those where a find could be buried, clear of the arrow's post, of the ways out, of whoever stands there and of the island's own buried find; an island with no such cell has none. The sign's words are in `lines.md`. The tin holds one thing. It is the exception to "A fresh run starts clean".
+From the sixth trip the profile's book itself has seen begin (data), in a run that brings things from home ("What a run takes in"), islands 3 and 4 SHALL have a sign with an old tin beside it, both drawn as `docs/v2/art/la-lata.md` shows, on the free beach cell nearest the raft of those where a find could be buried, clear of the arrow's post, of the ways out, of whoever stands there and of the island's own buried find; an island with no such cell has none. The sign's words are in `lines.md`. The tin holds one thing. It is the exception to "A fresh run starts clean".
 
 **Leaving something.** With the tin empty and a thing that fits in hand, one press SHALL put it in and say so, and for one second after that (data) the tin answers no press. The run's save and the profile's file SHALL both be written there and then, first the one that loses the thing: the run's when it goes in, the profile's when it comes out. If the first cannot be written nothing moves. So no crash and no closed window ever makes two of it, but for a thing found on that island that same day, which the island has again, once. What fits: a thing that can be carried, of 1.5 of weight or less, that has a worth, is not put on, does not rot, gives less than 10 of thirst, and is no plant still unnamed, no text, no keepsake, none of the secret's pieces, no errand's and no tied bundle (the ones refused by name are data). One goes in, but nails 4, rags 2, chavitos 2 and cigars 3 (data), and the rest of the stack stays in the hand. It keeps the wear it had. With nothing that fits in hand a press SHALL say what does. Until the party leaves that island, or puts the run down, a press takes the thing back out, as it was. After that it is for the next trip: on that same trip the sign and the tin SHALL stand on that island alone, if a run gone on with or a patrol brings them back to it and it is of the same kind, closed, and a press on it says so.
 
@@ -97,6 +97,11 @@ When a run is built by the player who hosts it or plays alone, and neither a kep
 - **GIVEN** one offline player with an empty profile, and a first number drawn that deals a neighbour, a second that deals the clerk, a third that deals Felo, a fourth that deals El amarillo and a fifth that deals none of them
 - **WHEN** they start a run
 - **THEN** it starts with the fifth
+
+#### Scenario: Solo, the second trip
+- **GIVEN** one offline player on their second trip, and eight numbers of which only the third would open with other looks than the trip before
+- **WHEN** a run is started
+- **THEN** it starts with the third, and no neighbour comes in it
 
 #### Scenario: Solo, four quiet trips
 - **GIVEN** one offline player with an empty profile

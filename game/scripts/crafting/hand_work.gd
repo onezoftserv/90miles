@@ -236,13 +236,24 @@ func work(body: PlayerBody) -> Verb:
 			_set_trap(body, slot)
 		Verb.SCOOP:
 			# agua-de-mar: one seawater cup, if it fits; the container stays in hand.
-			body.inventory.add(tuning.scoop_item_id, 1)
+			if body.inventory.add(tuning.scoop_item_id, 1) > 0:
+				_show_in_hand(body, tuning.scoop_item_id)
 	return verb
+
+
+# las-manos-en-la-obra: every peer sees `item_id` come to `body`'s hands (out of the water where each drew
+# the line: `FishingLook.caught`). Drawing only.
+func _show_in_hand(body: PlayerBody, item_id: StringName) -> void:
+	var session := CoopSession.of(body)
+	if session != null:
+		session.show_take(item_id, body.global_position, body, true)
 
 
 # lo-que-pico: `count` fish for `body`: into the bag, and what does not fit at their feet, said.
 func _land(body: PlayerBody, count: int) -> void:
 	var short: int = count - body.inventory.add(tuning.cast_item_id, count)
+	if short < count:
+		_show_in_hand(body, tuning.cast_item_id)
 	if short > 0:
 		body.inventory.overflowed.emit(tuning.cast_item_id, short, -1, -1.0)
 		body.fished.emit(NO_ROOM)
