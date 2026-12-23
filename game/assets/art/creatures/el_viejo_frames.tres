@@ -42,6 +42,18 @@ region = Rect2(264, 44, 88, 44)
 atlas = ExtResource("1_sheet")
 region = Rect2(352, 44, 88, 44)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_0_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 88, 88, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(88, 88, 88, 44)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(176, 88, 88, 44)
+
 [resource]
 animations = [{
 "frames": [{
@@ -50,6 +62,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0_2")
 }],
 "loop": true,
 "name": &"idle",
@@ -61,6 +79,12 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0_2")
 }],
 "loop": true,
 "name": &"guard",
@@ -149,4 +173,15 @@ animations = [{
 "loop": true,
 "name": &"sleep",
 "speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2_2")
+}],
+"loop": false,
+"name": &"die",
+"speed": 4.0
 }]

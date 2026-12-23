@@ -565,7 +565,9 @@ func _place_creatures() -> void:
 func _place_raft_site() -> void:
 	if built.raft_site.x < 0:
 		return
-	var site := preload("res://scenes/structures/build_site.tscn").instantiate() as BuildSite
+	# Loaded here, not with the script: a site and an island name each other, and a scene preloaded in that ring
+	# can come out empty.
+	var site := (load("res://scenes/structures/build_site.tscn") as PackedScene).instantiate() as BuildSite
 	site.name = RAFT_SITE_NAME
 	site.recipe = GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
 	site.party_scaled = true

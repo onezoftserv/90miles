@@ -428,7 +428,7 @@ func _on_nest_dug(by: Node, route_id: StringName) -> void:
 	var digger := by as PlayerBody
 	if digger == null:
 		return
-	_session.spawn_pickup(nest.route.nest_item_id, nest.route.nest_count, nest.position + Vector2(0.0, IslandLayout.TILE))
+	_session.spawn_pickup(nest.route.nest_item_id, nest.route.nest_count, nest.position + Vector2(0.0, IslandLayout.TILE), 0.0, nest.position)
 	_set_spurned(route_id)
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_nest.rpc(route_id)

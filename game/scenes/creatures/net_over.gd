@@ -24,8 +24,9 @@ func _process(_delta: float) -> void:
 	var creature := get_parent()
 	var shown: bool = is_instance_valid(creature) and creature.get(&"tangled") == true
 	if shown:
+		# With its feet, wherever it is drawn: on a client between two places, in the air, on a perch.
+		position = Vector2(0.0, LEADS_PX) + Vector2(drawn().get_center().x, drawn().end.y)
 		var size: Vector2 = drawn().size
-		position = Vector2(0.0, drawn().end.y + LEADS_PX)
 		if size != _drawn_for:
 			_drawn_for = size
 			queue_redraw()

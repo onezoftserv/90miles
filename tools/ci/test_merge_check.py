@@ -54,6 +54,12 @@ class TheChecks(unittest.TestCase):
         self.assertEqual(merge_check.tool_tests(["game/project.godot", "tools/art/test_items.py"]), [art, *quick])
         self.assertEqual(merge_check.tool_tests(["tools/audio/mix.json"]), [audio, *quick])
 
+    def test_a_refused_version_lookup_is_no_error_of_ours(self) -> None:
+        lookup = "ERROR: [GUT] Could not get version info, response code:  403 (API rate limit exceeded.)"
+        self.assertIsNone(merge_check._ERROR.search(f"imported\n{lookup}\ndone"))
+        for ours in ("ERROR: cannot read it", "SCRIPT ERROR: Parse Error", "ERROR: [GUT] Invalid version data"):
+            self.assertIsNotNone(merge_check._ERROR.search(f"{lookup}\n{ours}"))
+
     def test_the_test_that_loads_every_script_exists(self) -> None:
         self.assertTrue((ROOT / "game" / merge_check.ALWAYS[len("res://"):]).is_file())
 

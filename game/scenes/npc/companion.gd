@@ -102,6 +102,8 @@ func _ready() -> void:
 	_draw_alive()
 	_draw_statuses()
 	interactable.interacted.connect(_on_used)
+	# los-bichos-vivos: on a client its figure and shadow walk between two synced places.
+	GlideParts.give(self, [sprite, get_node_or_null(^"Shadow") as Node2D])
 
 
 ## The host's values reach every client (a joiner gets them with its first sync).

@@ -13,6 +13,16 @@ under_water = 0.5
 one_shots = Dictionary[StringName, StringName]({
 &"retreat": &"strike"
 })
+stride_px = 10.0
+gait = PackedStringArray("move", "patrol", "circle")
+tell = 1
+tell_back_px = 0.0
+tell_low_px = -2.0
+head_px = 25.0
+mouth_px = 11.0
+mark_from = 0.35
+heavy = true
+death = 2
 
 [sub_resource type="Resource" id="Resource_toro"]
 script = ExtResource("2_entry")
@@ -24,17 +34,65 @@ under_water = 0.5
 one_shots = Dictionary[StringName, StringName]({
 &"retreat": &"strike"
 })
+stride_px = 11.0
+gait = PackedStringArray("move", "patrol", "circle")
+tell = 1
+tell_back_px = 0.0
+tell_low_px = -2.0
+head_px = 31.0
+mouth_px = 14.0
+mark_from = 0.35
+heavy = true
+death = 2
 
 [sub_resource type="Resource" id="Resource_crab"]
 script = ExtResource("2_entry")
 foot_px = 5.0
 shadow_size = 1
 shadow_y_px = 4.0
+stride_px = 6.0
+idle_rest_s = Vector2(0.8, 2.4)
+tell = 1
+tell_low_px = 0.0
+head_px = 12.0
+mark_from = 1.0
+bite_px = 8.0
+mouth_px = 6.0
+
+[sub_resource type="Resource" id="Resource_rata"]
+script = ExtResource("2_entry")
+foot_px = 5.0
+shadow_size = 1
+shadow_y_px = 4.0
+stride_px = 9.0
+idle_rest_s = Vector2(0.6, 1.8)
+tell = 1
+tell_low_px = 1.0
+head_px = 12.0
+mark_from = 0.0
+bite_px = 8.0
+mouth_px = 12.0
+
+[sub_resource type="Resource" id="Resource_jibaro"]
+script = ExtResource("2_entry")
+shadow_size = 0
+stride_px = 11.0
+idle_rest_s = Vector2(0.8, 2.2)
+tell = 1
+tell_back_px = 3.0
+head_px = 17.0
+mark_from = 0.0
+bite_px = 6.0
+mouth_px = 16.0
+bite_states = PackedStringArray("back", "home")
+startle_states = PackedStringArray("growl")
+leap_states = PackedStringArray("dart")
 
 [sub_resource type="Resource" id="Resource_nest"]
 script = ExtResource("2_entry")
 foot_px = 6.0
 has_shadow = false
+death = 0
 
 [sub_resource type="Resource" id="Resource_gull"]
 script = ExtResource("2_entry")
@@ -45,6 +103,9 @@ airborne_states = PackedStringArray("swoop", "flee", "return")
 air_lift_px = 15.0
 perch_state = &"perch"
 perch_lift_px = 68.0
+idle_rest_s = Vector2(0.8, 2.6)
+head_px = 15.0
+glide_frame = 0
 
 [sub_resource type="Resource" id="Resource_galleguito"]
 script = ExtResource("2_entry")
@@ -55,23 +116,43 @@ airborne_states = PackedStringArray("circle", "hop", "hover")
 air_lift_px = 15.0
 perch_state = &"perch"
 perch_lift_px = 24.0
+idle_rest_s = Vector2(0.8, 2.6)
+head_px = 15.0
+glide_frame = 0
 
 [sub_resource type="Resource" id="Resource_hutia"]
 script = ExtResource("2_entry")
 shadow_size = 1
+stride_px = 11.0
+idle_rest_s = Vector2(0.8, 2.5)
+head_px = 18.0
+startle_states = PackedStringArray("flee")
 
 [sub_resource type="Resource" id="Resource_iguana"]
 script = ExtResource("2_entry")
 foot_px = 6.0
 shadow_size = 1
+stride_px = 9.0
+idle_rest_s = Vector2(1.0, 3.0)
+tell = 1
+tell_low_px = 1.0
+head_px = 15.0
+mark_from = 0.0
+bite_px = 8.0
+mouth_px = 16.0
+startle_states = PackedStringArray("flee")
 
 [sub_resource type="Resource" id="Resource_dog"]
 script = ExtResource("2_entry")
 shadow_size = 0
+stride_px = 11.0
+idle_rest_s = Vector2(0.8, 2.2)
+head_px = 20.0
 
 [sub_resource type="Resource" id="Resource_colony"]
 script = ExtResource("2_entry")
 shadow_size = 3
+death = 0
 
 [sub_resource type="Resource" id="Resource_morena"]
 script = ExtResource("2_entry")
@@ -80,6 +161,17 @@ has_shadow = false
 water_line = true
 water_line_px = 21.0
 under_water = 0.7
+tell = 1
+tell_back_px = 1.0
+tell_low_px = 0.0
+head_px = 27.0
+bite_px = 10.0
+mouth_px = 12.0
+after = Dictionary[StringName, StringName]({
+&"sink": &"hidden"
+})
+sink_px = 8.0
+death = 2
 
 [sub_resource type="Resource" id="Resource_serpiente"]
 script = ExtResource("2_entry")
@@ -88,11 +180,33 @@ has_shadow = false
 water_line = true
 water_line_px = 22.0
 under_water = 0.7
+tell = 1
+tell_back_px = 1.0
+tell_low_px = 0.0
+head_px = 23.0
+bite_px = 10.0
+mouth_px = 11.0
+after = Dictionary[StringName, StringName]({
+&"sink": &"hidden"
+})
+sink_px = 8.0
+death = 2
 
 [sub_resource type="Resource" id="Resource_boa"]
 script = ExtResource("2_entry")
 foot_px = 4.0
 has_shadow = false
+tell = 1
+tell_back_px = 1.0
+tell_low_px = 0.0
+head_px = 28.0
+bite_px = 10.0
+mouth_px = 15.0
+after = Dictionary[StringName, StringName]({
+&"sink": &"hidden"
+})
+sink_px = 8.0
+death = 2
 
 [sub_resource type="Resource" id="Resource_aguaviva"]
 script = ExtResource("2_entry")
@@ -100,6 +214,8 @@ foot_px = 7.0
 has_shadow = false
 water_line = true
 water_line_px = 11.0
+head_px = 12.0
+death = 3
 
 [sub_resource type="Resource" id="Resource_picua"]
 script = ExtResource("2_entry")
@@ -108,6 +224,12 @@ has_shadow = false
 water_line = true
 water_line_px = 9.0
 under_water = 0.6
+stride_px = 9.0
+head_px = 13.0
+bite_px = 6.0
+mouth_px = 14.0
+bite_states = PackedStringArray("back")
+death = 3
 
 [sub_resource type="Resource" id="Resource_tigre"]
 script = ExtResource("2_entry")
@@ -119,16 +241,29 @@ under_water = 0.5
 one_shots = Dictionary[StringName, StringName]({
 &"retreat": &"strike"
 })
+stride_px = 14.0
+tell = 1
+tell_back_px = 0.0
+tell_low_px = -4.0
+head_px = 43.0
+mouth_px = 28.0
+mark_from = 0.35
+heavy = true
+death = 4
 
 [sub_resource type="Resource" id="Resource_erizos"]
 script = ExtResource("2_entry")
 foot_px = 5.0
 has_shadow = false
+head_px = 18.0
+death = 0
 
 [sub_resource type="Resource" id="Resource_hormigas"]
 script = ExtResource("2_entry")
 foot_px = 4.0
 has_shadow = false
+head_px = 13.0
+death = 0
 
 [sub_resource type="Resource" id="Resource_raya"]
 script = ExtResource("2_entry")
@@ -137,15 +272,21 @@ has_shadow = false
 water_line = true
 water_line_px = 0.0
 under_water = 0.85
+head_px = 19.0
+death = 3
 
 [sub_resource type="Resource" id="Resource_mosquitos"]
 script = ExtResource("2_entry")
 foot_px = 8.0
 has_shadow = false
+lean_states = PackedStringArray("bite")
+lean_px = 3.0
+death = 0
 
 [sub_resource type="Resource" id="Resource_manzanillo"]
 script = ExtResource("2_entry")
 foot_px = 3.0
+death = 0
 shadow_size = 8
 see_through = true
 
@@ -153,6 +294,9 @@ see_through = true
 script = ExtResource("2_entry")
 foot_px = 6.0
 has_shadow = false
+lean_states = PackedStringArray("bite")
+lean_px = 3.0
+death = 0
 
 [sub_resource type="Resource" id="Resource_cocodrilo"]
 script = ExtResource("2_entry")
@@ -161,6 +305,21 @@ has_shadow = false
 water_line = true
 water_line_px = 17.0
 under_water = 0.5
+tell = 1
+tell_back_px = 0.0
+tell_low_px = 0.0
+head_px = 25.0
+mark_from = 0.35
+bite_px = 10.0
+mouth_px = 25.0
+heavy = true
+dip_states = PackedStringArray("hidden")
+dip_px = 2.0
+after = Dictionary[StringName, StringName]({
+&"sink": &"hidden"
+})
+death = 2
+sink_px = 8.0
 
 [sub_resource type="Resource" id="Resource_viejo"]
 script = ExtResource("2_entry")
@@ -169,6 +328,23 @@ has_shadow = false
 water_line = true
 water_line_px = 27.0
 under_water = 0.5
+stride_px = 12.0
+gait = PackedStringArray("return")
+tell = 1
+tell_back_px = 0.0
+tell_low_px = 0.0
+head_px = 39.0
+mark_from = 0.35
+bite_px = 10.0
+mouth_px = 38.0
+heavy = true
+dip_states = PackedStringArray("guard")
+dip_px = 2.0
+after = Dictionary[StringName, StringName]({
+&"sink": &"guard"
+})
+sink_px = 10.0
+death = 4
 
 [sub_resource type="Resource" id="Resource_pelican"]
 script = ExtResource("2_entry")
@@ -177,6 +353,14 @@ shadow_size = 2
 shadow_y_px = 4.0
 airborne_states = PackedStringArray("watch", "dive", "flee", "return")
 air_lift_px = 8.0
+idle_rest_s = Vector2(1.0, 3.0)
+tell = 1
+tell_back_px = 0.0
+tell_low_px = 0.0
+head_px = 27.0
+mark_from = 0.35
+glide_frame = 3
+dive_state = &"dive"
 
 [sub_resource type="Resource" id="Resource_rabihorcado"]
 script = ExtResource("2_entry")
@@ -185,6 +369,13 @@ shadow_size = 2
 shadow_y_px = 4.0
 airborne_states = PackedStringArray("perch", "watch", "dive", "flee", "return")
 air_lift_px = 22.0
+tell = 1
+tell_back_px = 0.0
+tell_low_px = 0.0
+head_px = 26.0
+mark_from = 0.35
+glide_frame = 3
+dive_state = &"dive"
 
 [sub_resource type="Resource" id="Resource_pez_leon"]
 script = ExtResource("2_entry")
@@ -192,6 +383,8 @@ foot_px = 6.0
 has_shadow = false
 water_line = true
 water_line_px = 10.0
+head_px = 13.0
+death = 3
 
 [sub_resource type="Resource" id="Resource_remora"]
 script = ExtResource("2_entry")
@@ -200,6 +393,8 @@ has_shadow = false
 water_line = true
 water_line_px = 7.0
 under_water = 0.6
+head_px = 10.0
+death = 3
 
 [sub_resource type="Resource" id="Resource_medusas"]
 script = ExtResource("2_entry")
@@ -207,6 +402,8 @@ foot_px = 12.0
 has_shadow = false
 water_line = true
 water_line_px = 13.0
+head_px = 15.0
+death = 2
 
 [sub_resource type="Resource" id="Resource_agujon"]
 script = ExtResource("2_entry")
@@ -215,6 +412,13 @@ has_shadow = false
 water_line = true
 water_line_px = 10.0
 under_water = 0.6
+tell = 1
+tell_back_px = 0.0
+tell_low_px = 0.0
+arc_px = 12.0
+head_px = 12.0
+mark_from = 0.0
+death = 3
 
 [sub_resource type="Resource" id="Resource_cornuda"]
 script = ExtResource("2_entry")
@@ -223,6 +427,13 @@ has_shadow = false
 water_line = true
 water_line_px = 15.0
 under_water = 0.5
+tell = 1
+tell_back_px = 2.0
+tell_low_px = 0.0
+head_px = 28.0
+mark_from = 0.35
+heavy = true
+death = 2
 
 [sub_resource type="Resource" id="Resource_cachalote"]
 script = ExtResource("2_entry")
@@ -231,6 +442,9 @@ has_shadow = false
 water_line = true
 water_line_px = 40.0
 under_water = 0.5
+head_px = 44.0
+heavy = true
+death = 4
 
 [sub_resource type="Resource" id="Resource_pajarito"]
 script = ExtResource("2_entry")
@@ -238,6 +452,9 @@ foot_px = 6.0
 shadow_y_px = 4.0
 airborne_states = PackedStringArray("arrive", "leave")
 air_lift_px = 15.0
+idle_rest_s = Vector2(0.6, 2.0)
+head_px = 12.0
+glide_frame = 3
 
 [sub_resource type="Resource" id="Resource_pajaro_bobo"]
 script = ExtResource("2_entry")
@@ -246,6 +463,9 @@ shadow_size = 1
 shadow_y_px = 4.0
 airborne_states = PackedStringArray("arrive", "leave")
 air_lift_px = 9.0
+idle_rest_s = Vector2(0.8, 2.6)
+head_px = 21.0
+glide_frame = 3
 
 [resource]
 script = ExtResource("1_art")
@@ -282,10 +502,10 @@ entries = Dictionary[StringName, Resource]({
 &"raya": SubResource("Resource_raya"),
 &"seagull": SubResource("Resource_gull"),
 &"stray_dog": SubResource("Resource_dog"),
-&"perro_jibaro": SubResource("Resource_dog"),
+&"perro_jibaro": SubResource("Resource_jibaro"),
 &"tiburon_toro": SubResource("Resource_toro"),
 &"pez_leon": SubResource("Resource_pez_leon"),
 &"pajarito": SubResource("Resource_pajarito"),
 &"pajaro_bobo": SubResource("Resource_pajaro_bobo"),
-&"rata": SubResource("Resource_crab")
+&"rata": SubResource("Resource_rata")
 })

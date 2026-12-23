@@ -56,12 +56,18 @@ enum IdentifyGroup {
 	HIERBA,
 }
 
+## Where most icons of a tool point: the top right corner.
+const TIP_UP_RIGHT: Vector2i = Vector2i(1, -1)
+
 ## Spanish notes or lore; hidden while the item is unidentified.
 @export_multiline var description_es: String = ""
 ## English notes or lore.
 @export_multiline var description_en: String = ""
 ## 16x16 icon. Unidentified plants show the run's random look instead.
 @export var sprite: Texture2D = null
+## las-manos-en-la-obra: the corner or side of the icon its working end is at (x right, y down): a hand holds
+## the icon by the other end. Most lie from the bottom left to the top right.
+@export var tip: Vector2i = TIP_UP_RIGHT
 ## Manifest category (KEEPSAKE if and only if KeepsakeData, TEXT if and only if TextData).
 @export var category: Category = Category.MATERIAL
 ## Tags other systems read (SHINY: barracuda, FOOD: theft, MEAT: dogs, UNKNOWN iff identify_group != NONE).
