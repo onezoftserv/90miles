@@ -41,7 +41,12 @@ static func knows(node: Node) -> bool:
 func take(node: Node) -> void:
 	if _tellers.has(node):
 		return
-	_tellers.append(node)
+	# Beside those of its own kind: a processor does the same thing forty times over faster than forty things in turn.
+	var beside: int = _tellers.rfind_custom(func(other: Node) -> bool: return other.get_script() == node.get_script())
+	if beside < 0:
+		_tellers.append(node)
+	else:
+		_tellers.insert(beside + 1, node)
 	node.tree_exited.connect(_forget.bind(node))
 	if on:
 		node.set_process(false)
