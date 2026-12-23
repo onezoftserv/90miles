@@ -100,7 +100,7 @@ func test_solo_water_wrong_ground_and_a_neighbor_each_say_their_own() -> void:
 	# The jug in the shallows is filled; the sheet has nothing to do there.
 	_carry(&"nailon", [&"plastic_jug"])
 	_stand_on(DataEnums.Terrain.SHALLOWS)
-	assert_eq(_press(), "Ahí hay agua: eso va en tierra.")
+	assert_eq(_press(), "Destilador: en el agua no, eso va en tierra.")
 	_stand_on(DataEnums.Terrain.MANGROVE)
 	assert_eq(_press(), "Destilador: en este suelo no. Prueba en otro lao.")
 	_stand_on(DataEnums.Terrain.BEACH)
@@ -109,6 +109,22 @@ func test_solo_water_wrong_ground_and_a_neighbor_each_say_their_own() -> void:
 	add_child_autofree(near)
 	near.global_position = body.global_position + Vector2(IslandLayout.TILE, 0.0)
 	assert_eq(_press(), "Destilador: aquí 'tá muy pegao a lo otro. Córrete un poco.")
+
+
+func test_solo_on_the_steel_buoy_there_is_no_ground_for_it() -> void:
+	_carry(&"plastic_jug", [&"nailon"])
+	_stand_on(DataEnums.Terrain.STEEL_DECK)
+	var grid := body.terrain as GridTerrain
+	grid.cells[body.cell()] = DataEnums.Terrain.STEEL_DECK
+	assert_eq(_press(), "Destilador: aquí no hay suelo pa' eso.")
+
+
+func test_solo_at_sea_no_ground_is_looked_for() -> void:
+	_carry(&"nailon", [&"plastic_jug"])
+	_stand_on(DataEnums.Terrain.SHALLOWS)
+	assert_eq(_press(), "Destilador: en el agua no, eso va en tierra.")
+	(hud.session.get_node("Routes") as IslandRoutes).departed[hud.session.peer_of(body)] = &"raft"
+	assert_eq(_press(), "")
 
 
 func test_solo_with_nothing_to_set_up_a_press_says_nothing() -> void:
@@ -159,7 +175,7 @@ func test_solo_the_lines_fit_the_row_in_both_languages() -> void:
 			var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
 			if not SitePlacer.grounds(recipe):
 				continue
-			for key: StringName in [&"ground_tide", &"ground_wrong", &"ground_near"]:
+			for key: StringName in [&"ground_tide", &"ground_wrong", &"ground_near", &"ground_water", &"ground_none"]:
 				var line: String = text.refusal(key, locale) % recipe.get_display_name(locale)
 				assert_lte(font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x, 2.0 * 392.0 * 0.9, line)
 
