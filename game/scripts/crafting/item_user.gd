@@ -58,6 +58,7 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		var reading_session := CoopSession.of(actor)
 		if reading_session != null:
 			reading_session.text_read.emit(actor, item.id)
+			Fechorias.tally(actor, Fechorias.Deed.READ)
 		return true
 	# el-domino: dealing the dominoes spends nothing and has no effects of its own; the island's game,
 	# listening to the session, seats the table round the dealer (or says why not).

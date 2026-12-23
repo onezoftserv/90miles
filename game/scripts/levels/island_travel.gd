@@ -73,7 +73,7 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
-	Cangrejos.NODE_NAME,
+	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island

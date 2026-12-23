@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RopesTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/ropes_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+alone_s = 8.0
+together_s = 3.0
+hold_share = 0.1
+line_s = 3.5
+held_es = PackedStringArray("¡Aguantó! Soga vieja, nudo nuevo.", "Crujió to', pero no se rajó na'.", "¡Eso es amarrar! Ni la libreta aprieta tanto.", "La balsa se quejó. Como to' el mundo.")
+held_en = PackedStringArray("It held! Old rope, new knot.", "Everything creaked, nothing split.", "Now that's a knot! Tighter than the ration book.", "The raft complained. Like everybody.")

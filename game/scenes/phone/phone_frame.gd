@@ -30,6 +30,8 @@ const READOUT_NUMBERS: Vector2 = Vector2(80.0, 48.0)
 const LOG_S: float = 2.0
 ## How often the phone is asked where its camera hole is: turned round, the other bar has it.
 const SAFE_S: float = 0.5
+## How often a phone that hosts is asked where it can be found: its owner may be sharing its Wi-Fi right now.
+const NET_S: float = 2.0
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -49,6 +51,8 @@ var _held_lists: Array[ScrollContainer] = []
 var _keyboard_px: int = 0
 var _safe: Rect2 = Rect2()
 var _safe_s: float = 0.0
+var _net_s: float = 0.0
+var _net_said: String = ""
 var _readout_s: float = 0.0
 var _log_s: float = 0.0
 var _logged: String = ""
@@ -189,10 +193,44 @@ func _process(delta: float) -> void:
 		_safe_s = 0.0
 		if safe_area.call() != _safe:
 			_lay_out()
+	_net_s += delta
+	if _net_s >= NET_S:
+		_net_s = 0.0
+		_watch_network()
 	var tall: int = DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
 	if tall != _keyboard_px:
 		_keyboard_px = tall
 		_place_picture()
+
+
+# hospeda-el-telefono: the lobby says the address the phone has now, not the one it had when it opened.
+func _watch_network() -> void:
+	var info: NetHostInfo = NetManager.host_info()
+	if info == null or info.port <= 0:
+		return
+	if _speed != null:
+		_log_network()
+	var now: PackedStringArray = NetPeers.own_addresses()
+	if now == info.addresses:
+		return
+	var lobby := shell.screen as LobbyScreen
+	# A window over the lobby keeps its focus, and what is being written in it: later, then.
+	if lobby != null and (lobby.invite_screen != null or lobby.pinta_screen != null or lobby.oficio_screen != null or lobby.confirm != null):
+		return
+	info.addresses = now
+	if lobby != null:
+		lobby.set_addresses(now, info.port)
+
+
+func _log_network() -> void:
+	var said := PackedStringArray()
+	for adapter: Dictionary in NetPeers.adapters():
+		for address: String in adapter["addresses"]:
+			if not address.contains(":"):
+				said.append("%s %s" % [adapter["name"], address])
+	if " · ".join(said) != _net_said:
+		_net_said = " · ".join(said)
+		print("PHONE NET %s" % _net_said)
 
 
 func _say_speed(delta: float) -> void:

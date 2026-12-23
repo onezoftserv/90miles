@@ -323,6 +323,8 @@ func test_out_in_the_storm_the_wind_pushes_and_harms_and_the_house_shelters() ->
 		body.intent = MoveIntent.new()
 		body.advance(FRAME_S)
 	assert_almost_eq(body.global_position.distance_to(from), 0.0, 0.5, "no wind under the roof")
+	# bien-comio-y-dormio: hungry, so nothing mends while the harm is looked for.
+	body.meters.hunger = 40.0
 	health = body.meters.health
 	for i: int in 30:
 		body.meters.tick(1.0, body._meter_context())

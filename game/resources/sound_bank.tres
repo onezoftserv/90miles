@@ -2484,7 +2484,7 @@ min_interval_s = 0.12
 fade_s = 1.0
 generated = true
 caption_es = "Palos al casco"
-caption_en = "Sticks hit"
+caption_en = "Debris hits"
 rumble = Vector2(0.2, 0.3)
 rumble_s = 0.2
 

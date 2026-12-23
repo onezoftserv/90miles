@@ -10,6 +10,11 @@ script = ExtResource("1_effect")
 meter = 2
 amount = 38.0
 
+[sub_resource type="Resource" id="Effect_health"]
+script = ExtResource("1_effect")
+meter = 6
+amount = 15.0
+
 [sub_resource type="Resource" id="Effect_1"]
 script = ExtResource("1_effect")
 meter = 5
@@ -18,7 +23,7 @@ amount = 12.0
 [sub_resource type="Resource" id="Use_eat"]
 script = ExtResource("3_use")
 time_s = 2.0
-effects = Array[ExtResource("1_effect")]([SubResource("Effect_0"), SubResource("Effect_1")])
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_0"), SubResource("Effect_health"), SubResource("Effect_1")])
 
 [resource]
 script = ExtResource("2_item")

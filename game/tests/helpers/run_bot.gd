@@ -41,6 +41,11 @@ extends RefCounted
 ## novice: it goes on a burning fire's sticks, a fogatica lit for it when there is none, and comes off
 ## boiled before it is drunk; only a thirst in the red drinks it raw. The novice drinks it as drawn.
 ##
+## bien-comio-y-dormio (2026-12-22): a hurt player who `knows_rest` (the careful one by default;
+## `--rest=`) eats hot food it carries for the health in it, takes a siesta in shade and sleeps by a
+## fire at night (one lit for it when there is wood to spare) before it puts to sea again, and lies
+## down in the siesta's hours for a smaller hurt while the launch has to wait anyway.
+##
 ## Not modelled (see openspec/changes/archive/2026-12-10-run-bot/design.md): exploring an island the player has not
 ## seen (the bot knows where everything lies), reading time, menus, human aim and reaction beyond
 ## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire
@@ -174,6 +179,16 @@ const SHELTER_LEAD_S: float = 40.0
 const BED_HEALTH_SHARE: float = 0.6
 const BED_METER_BELOW: float = 50.0
 const BED_AGAIN_S: float = 30.0
+## bien-comio-y-dormio: a careful bot rests before the raft leaves below this share of its maximum
+## health; below the second one it rests only while the launch has to wait. It gets up at the third, or
+## with less night left than this (the launch wants the dark). After a no, it tries again this much later.
+const HURT_SHARE: float = 0.6
+const SCRATCHED_SHARE: float = 0.9
+const MENDED_SHARE: float = 0.85
+const REST_NIGHT_LEFT_S: float = 60.0
+const REST_AGAIN_S: float = 20.0
+## A bed for the night is made this near the fire.
+const BED_FIRE_TILES: float = 3.0
 const TIE_RECIPE: StringName = &"raft_amarrar"
 const PIT_RECIPE: StringName = &"hueco_a_mano"
 ## el-ciclon: a pit by hand is dug only where no water lies within this many tiles: the surge climbs
@@ -227,6 +242,8 @@ class Agent extends RefCounted:
 	var purpose: StringName = &""
 	## la-cama: the game second the family's bed may be tried again after the keeper said no.
 	var bed_again_s: float = -100.0
+	## bien-comio-y-dormio: the game second a rest may be tried again.
+	var rest_again_s: float = -100.0
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -250,6 +267,11 @@ var norte_read: bool = true
 var fish: int = -1
 ## Whether this run fishes and roasts (set from `fish` and the policy).
 var knows_fish: bool = false
+## bien-comio-y-dormio: -1 plays the policy's own knowledge of resting a hurt off (the careful
+## player), 0 never rests, 1 always does (`--rest=0|1`).
+var rest: int = -1
+## Whether this run rests (set from `rest` and the policy).
+var knows_rest: bool = false
 var players: int = 1
 var run_seed: int = 1
 ## el-faro: the heading at a fork (the table's --heading): "first" keeps the deal's first offer and
@@ -325,6 +347,8 @@ var lent_shell: GameShell = null
 ## aguante: halfway through this crossing (1 the first) the bot stops and leaves the run under way
 ## (0: never).
 var quit_crossing: int = 0
+## jalen-parejo: whether riders with nothing else to do pull the raft's ropes.
+var pull_ropes: bool = true
 var session: CoopSession
 var sky: WorldSky
 var agents: Array[Agent] = []
@@ -474,6 +498,9 @@ var _fish_after_s: float = 0.0
 var _bad_cells: Dictionary[Vector2i, bool] = {}
 var _roasted_ids: Dictionary[StringName, bool] = {}
 var _roast_after_s: float = 0.0
+# bien-comio-y-dormio: what resting gave this run: times it lay down, seconds of it, the health that
+# came back lying down, hot food eaten for a hurt, and fires lit to sleep by.
+var _rest_counts: Dictionary[String, float] = {"siestas": 0.0, "nights": 0.0, "rest_s": 0.0, "healed": 0.0, "meals": 0.0, "fires": 0.0}
 
 
 static func policy_of(name: String) -> Policy:
@@ -494,6 +521,7 @@ func play(host: Node, with_seed: int, with_policy: Policy, with_players: int = 1
 		sight_tiles = sight
 	knows_water = policy == Policy.ATTENTIVE if water < 0 else water == 1
 	knows_fish = (policy == Policy.ATTENTIVE or policy == Policy.RUSHER) if fish < 0 else fish == 1
+	knows_rest = policy == Policy.ATTENTIVE if rest < 0 else rest == 1
 	await _start()
 	while not _over:
 		await _ashore()
@@ -709,7 +737,7 @@ func _finish() -> void:
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"food": _food_counts.duplicate(), "items": _items.duplicate(true),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "rest": _rest_counts.duplicate(), "lancha": _lancha_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
@@ -888,7 +916,8 @@ func _step() -> void:
 		_domino_noted = true
 		_note("dominoes box laid on island %d" % (shell.travel.history.current_index() if is_instance_valid(shell) and shell.travel != null else -1))
 	# la-cama: the rest keeper, stepped the same way while a bot lies in the family's bed (no other rule
-	# rests, so every other stay steps as before).
+	# rests, so every other stay steps as before). bien-comio-y-dormio: and on every step of a run whose
+	# player rests its hurts off.
 	_step_bed_rest(delta)
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
@@ -1005,6 +1034,9 @@ func _measure(delta: float) -> void:
 		return
 	var at_sea: bool = not shell.crossings.is_empty()
 	_stop["sea_s" if at_sea else "ashore_s"] += delta
+	# bien-comio-y-dormio: the health they put to sea with is the last one read ashore.
+	if not at_sea:
+		_stop["health_out"] = _lowest_health()
 	for agent: Agent in agents:
 		var body := agent.body
 		if not is_instance_valid(body) or body.meters.dead:
@@ -1022,7 +1054,17 @@ func _measure(delta: float) -> void:
 		_stop["min_health"] = minf(_stop["min_health"], body.meters.health)
 		if not at_sea:
 			_stop["land_thirst"] = minf(_stop["land_thirst"], body.meters.thirst)
+			_stop["land_health"] = minf(_stop["land_health"], body.meters.health)
 		_tally_bag(agent.peer, body.inventory)
+
+
+# The lowest health of the living bodies.
+func _lowest_health() -> float:
+	var lowest: float = 100.0
+	for agent: Agent in agents:
+		if is_instance_valid(agent.body) and not agent.body.meters.dead:
+			lowest = minf(lowest, agent.body.meters.health)
+	return lowest
 
 
 func _enter_island() -> void:
@@ -1092,7 +1134,7 @@ func _enter_island() -> void:
 	_stop = {
 		"index": shell.travel.history.current_index(), "id": String(shell.travel.history.current_id()),
 		"ashore_s": 0.0, "sea_s": 0.0, "min_thirst": 100.0, "min_hunger": 100.0, "min_health": 100.0,
-		"land_thirst": 100.0, "raft_in": raft.integrity if raft != null else 0.0, "raft_out": 0.0,
+		"health_in": _lowest_health(), "health_out": _lowest_health(), "land_health": 100.0, "land_thirst": 100.0, "raft_in": raft.integrity if raft != null else 0.0, "raft_out": 0.0,
 		"mends": 0, "built": 0, "raids": 0, "seen": 0, "captures": 0,
 		"clock_in": sky.clock.time_of_day_s, "norte": 0,
 	}
@@ -1219,6 +1261,12 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if body.rest_state == PlayerBody.REST_BED:
 		_clear(agent)
 		body.intent = MoveIntent.new()
+		return
+	# bien-comio-y-dormio: in a siesta or asleep by the fire it lies still while there is something to gain.
+	if body.rest_state != 0:
+		body.intent = MoveIntent.new()
+		if _rested(agent):
+			_rest_keeper().wake_for(agent.peer, RestKeeper.Note.NONE)
 		return
 	# la-boa-suelta: held by the boa, every policy but the idle one mashes interact, as the field note
 	# and the hint say (a press each other step: the hold reads rising edges).
@@ -1749,6 +1797,8 @@ func _choose(agent: Agent) -> void:
 	# la-pesca-del-bot: nothing to eat in reach: a fish from the water, with what is carried.
 	if meters.hunger < eat_at and _fish(agent, false):
 		return
+	if _heal_with_food(agent):
+		return
 	# Energy comes back only with a meal (10 each); with none a body crawls and cannot swim.
 	# A meal that is also the island's water (a coconut) is not spent on energy alone while neither
 	# meter wants it: the breather is free.
@@ -1780,6 +1830,8 @@ func _choose(agent: Agent) -> void:
 	elif _mend(agent, raft):
 		return
 	if policy == Policy.ATTENTIVE and _stock(agent):
+		return
+	if _rest_errand(agent):
 		return
 	if raft != null:
 		if knows_water and _still_down(agent):
@@ -2565,6 +2617,8 @@ func _run_task(agent: Agent) -> void:
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
 		&"launch":
 			_launch(agent)
+		&"rest":
+			_rest_here(agent)
 		&"tie":
 			_tie_here(agent)
 		&"shelter":
@@ -2588,6 +2642,10 @@ func _launch(agent: Agent) -> void:
 		# raft while a squall holds the launch: off to the water.
 		needy = needy or (body.meters.hunger < eat_at and _can_fish(agent)) or (policy == Policy.ATTENTIVE and _spares_short(agent) and _squall_wait() and _by_raft(agent) and not _fish_target(agent, true).is_empty())
 		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
+			_clear(agent)
+			return
+		# bien-comio-y-dormio: the wait for the dark is a good time to lie down.
+		if _rest_wanted(agent) and not _rest_goal(agent).is_empty():
 			_clear(agent)
 			return
 		# agua-dulce: the still's cup is fetched while the party waits.
@@ -3174,6 +3232,9 @@ func _light_here(agent: Agent) -> void:
 		elif agent.purpose == &"boil":
 			_water_counts["boil_fires"] += 1
 			_note("peer %d: fogatica lit to boil water at %s" % [agent.peer, _cell(body.global_position)])
+		elif agent.purpose == &"sleep":
+			_rest_counts["fires"] += 1
+			_note("peer %d: fogatica lit to sleep by at %s" % [agent.peer, _cell(body.global_position)])
 		else:
 			_water_counts["fires"] += 1
 			_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
@@ -3524,7 +3585,16 @@ func _roast(agent: Agent, light: bool) -> bool:
 		if agent.task == &"roast":
 			_claims[fire.get_instance_id()] = agent.peer
 		return agent.task == &"roast"
-	if not light or _raw_slot(body) < 0 or game_s < _roast_after_s or _boat_near(body):
+	if not light or _raw_slot(body) < 0:
+		return false
+	return _light_for(agent, &"roast")
+
+
+# A fogatica for `purpose` (to roast, to sleep by) when the island has fuel to spare and no patrol's
+# light is near: two sticks and tinder first, then the ground to light it on. True when it set out.
+func _light_for(agent: Agent, purpose: StringName) -> bool:
+	var body := agent.body
+	if game_s < _roast_after_s or _boat_near(body):
 		return false
 	var recipe := GameState.content.get_entry(&"recipes", FIRE_RECIPE) as RecipeData
 	var sticks: int = int(recipe.inputs.get(DRIFTWOOD, 2))
@@ -3553,7 +3623,7 @@ func _roast(agent: Agent, light: bool) -> bool:
 		return false
 	_begin(agent, &"fire", null, at)
 	if agent.task == &"fire":
-		agent.purpose = &"roast"
+		agent.purpose = purpose
 		return true
 	_roast_after_s = game_s + 30.0
 	return false
@@ -4045,9 +4115,9 @@ func _bed_refusal(body: PlayerBody) -> String:
 func _step_bed_rest(delta: float) -> void:
 	var resting: bool = false
 	for agent: Agent in agents:
-		if is_instance_valid(agent.body) and agent.body.rest_state == PlayerBody.REST_BED:
+		if is_instance_valid(agent.body) and agent.body.rest_state != 0:
 			resting = true
-	if not resting:
+	if not resting and not knows_rest:
 		return
 	var keeper := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
 	if keeper == null or keeper.is_queued_for_deletion():
@@ -4055,14 +4125,149 @@ func _step_bed_rest(delta: float) -> void:
 	if not keeper.woke.is_connected(_on_rest_woke):
 		keeper.rate_sink = func(_rate: float) -> void: pass
 		keeper.woke.connect(_on_rest_woke)
+	var before: Dictionary[int, float] = {}
+	for agent: Agent in agents:
+		if is_instance_valid(agent.body) and (agent.body.rest_state == PlayerBody.REST_SIESTA or agent.body.rest_state == PlayerBody.REST_SLEEP):
+			before[agent.peer] = agent.body.meters.health
 	keeper.step(delta)
+	for agent: Agent in agents:
+		if before.has(agent.peer):
+			_rest_counts["rest_s"] += delta
+			_rest_counts["healed"] += maxf(agent.body.meters.health - before[agent.peer], 0.0)
+
+
+# --- bien-comio-y-dormio: a hurt rested off ---------------------------------------------------------
+
+func _rest_keeper() -> RestKeeper:
+	var keeper := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	return keeper if keeper != null and not keeper.is_queued_for_deletion() else null
+
+
+func _health_share(agent: Agent) -> float:
+	return agent.body.meters.health / maxf(agent.body.meters.health_max, 1.0)
+
+
+# Hurt, with hot food in the bag: it eats it for the health in it (fruit and raw food give none).
+func _heal_with_food(agent: Agent) -> bool:
+	if not knows_rest or _health_share(agent) >= HURT_SHARE:
+		return false
+	var slot: int = _carried_source(agent.body, DataEnums.Meter.HEALTH)
+	if slot < 0 or not ItemUser.item_at(agent.body, slot).tags.has(DataEnums.ItemTag.FOOD):
+		return false
+	var use: int = _source_use
+	_rest_counts["meals"] += 1.0
+	_note("peer %d: eats for a hurt (health %.0f)" % [agent.peer, agent.body.meters.health])
+	_begin_use(agent, slot, use)
+	return true
+
+
+# Whether a rest is worth it now: hurt, or scratched with the launch shut anyway; fed and watered; no
+# raid, no hurricane, no patrol's light near, the norte still far.
+func _rest_wanted(agent: Agent) -> bool:
+	if not knows_rest or game_s < agent.rest_again_s or sky.norte >= 2:
+		return false
+	var share: float = _health_share(agent)
+	if share >= (HURT_SHARE if _launch_ready() else SCRATCHED_SHARE):
+		return false
+	var body := agent.body
+	var keeper := _rest_keeper()
+	if keeper == null or body.meters.hunger <= keeper.tuning.heal_hunger_min or body.meters.thirst < drink_at:
+		return false
+	return not _raid_on() and _hurricane() == null and not _boat_near(body) and not RestKeeper.island_threat(session)
+
+
+# Where to lie down now: [the point] in shade at siesta time or within reach of a lit fire at night;
+# empty when neither is the hour or there is no such place.
+func _rest_goal(agent: Agent) -> Array[Vector2]:
+	var body := agent.body
+	var at: Vector2 = Vector2.INF
+	if _rest_keeper().tuning.is_siesta_time(sky.clock.time_of_day_s):
+		at = _nearest_cell(body, func(cell: Vector2i) -> bool:
+			return session.terrain.is_shaded(cell) and not TerrainQuery.is_water(session.terrain.terrain_at(cell)))
+	elif sky.clock.phase() == DataEnums.DayPhase.NIGHT and DayClock.DAY_S - sky.clock.time_of_day_s > REST_NIGHT_LEFT_S:
+		var fires: Array[Vector2] = []
+		for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+			var fire := node as Fire
+			if fire != null and fire.lit and not fire.is_queued_for_deletion() and body.global_position.distance_to(fire.global_position) <= ROAST_FIRE_TILES * TILE:
+				fires.append(fire.global_position)
+		if not fires.is_empty():
+			at = _nearest_cell(body, func(cell: Vector2i) -> bool:
+				if TerrainQuery.is_water(session.terrain.terrain_at(cell)):
+					return false
+				for fire_px: Vector2 in fires:
+					if _center(cell).distance_to(fire_px) <= BED_FIRE_TILES * TILE:
+						return true
+				return false)
+	var found: Array[Vector2] = []
+	if at != Vector2.INF:
+		found.append(at)
+	return found
+
+
+# Off to lie down, or to light the fire to sleep by. True when it set out.
+func _rest_errand(agent: Agent) -> bool:
+	if not _rest_wanted(agent):
+		return false
+	var goal: Array[Vector2] = _rest_goal(agent)
+	if goal.is_empty():
+		# Only a real hurt is worth a fire, and only with night enough left to sleep by it.
+		var night_left_s: float = DayClock.DAY_S - sky.clock.time_of_day_s
+		if sky.clock.phase() != DataEnums.DayPhase.NIGHT or night_left_s < 2.0 * REST_NIGHT_LEFT_S or _health_share(agent) >= HURT_SHARE:
+			return false
+		return _light_for(agent, &"sleep")
+	_begin(agent, &"rest", null, goal[0])
+	return agent.task == &"rest"
+
+
+# At the spot: wood on a fire that burns low, then down, or a no and another try later.
+func _rest_here(agent: Agent) -> void:
+	var body := agent.body
+	var keeper := _rest_keeper()
+	body.intent = MoveIntent.new()
+	if keeper == null:
+		_clear(agent)
+		return
+	if sky.clock.phase() == DataEnums.DayPhase.NIGHT and _wood_to_spare(agent):
+		for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+			var fire := node as Fire
+			if fire != null and fire.lit and fire.low and body.global_position.distance_to(fire.global_position) <= keeper.tuning.sleep_fire_radius_tiles * TILE and fire.can_feed(body):
+				fire.feed(body)
+				break
+	var why: RestKeeper.Note = keeper.rest_for(agent.peer)
+	if why == RestKeeper.Note.NONE:
+		var night: bool = body.rest_state == PlayerBody.REST_SLEEP
+		_rest_counts["nights" if night else "siestas"] += 1.0
+		_note("peer %d: lies down %s (health %.0f hunger %.0f thirst %.0f)" % [agent.peer, "for the night" if night else "for a siesta", body.meters.health, body.meters.hunger, body.meters.thirst])
+	agent.rest_again_s = game_s + REST_AGAIN_S
+	_clear(agent)
+
+
+# Whether a resting bot gets up by itself: mended, hungry or thirsty, the night nearly over with a
+# raft to launch, a patrol's light coming.
+func _rested(agent: Agent) -> bool:
+	var body := agent.body
+	var keeper := _rest_keeper()
+	if keeper == null:
+		return false
+	var meters := body.meters
+	var up: bool = _boat_near(body) or meters.hunger <= keeper.tuning.heal_hunger_min or (meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)) or meters.thirst < RED_THIRST
+	if body.rest_state == PlayerBody.REST_SLEEP:
+		up = up or _health_share(agent) >= MENDED_SHARE or DayClock.DAY_S - sky.clock.time_of_day_s < REST_NIGHT_LEFT_S
+	else:
+		up = up or meters.health >= meters.health_max or (_launch_ready() and _health_share(agent) >= MENDED_SHARE)
+	if up:
+		_note("peer %d: gets up (health %.0f hunger %.0f thirst %.0f)" % [agent.peer, meters.health, meters.hunger, meters.thirst])
+	return up
 
 
 # la-cama: a bot got up from the bed; a whole day slept is a restore.
 func _on_rest_woke(peer: int, why: int) -> void:
 	if why == RestKeeper.Note.WOKE_BED:
 		_cama_counts[&"restored"] += 1
-	_note("peer %d: up from the family's bed (%s)" % [peer, RestKeeper.NOTE_KEYS.get(why, &"own move")])
+	if why == RestKeeper.Note.WOKE_LOW:
+		# bien-comio-y-dormio: woken to feed the fire: straight back to it.
+		_agent_of(peer).rest_again_s = game_s
+	_note("peer %d: gets up from the bed or the fire (%s)" % [peer, RestKeeper.NOTE_KEYS.get(why, &"own move")])
 
 
 # la-cama: the run's days in the family's bed: the stays whose bed a careful bot looked at, the times
@@ -4978,6 +5183,20 @@ func _ride(crossing: Crossing) -> void:
 				hand.body.intent = MoveIntent.new()
 				hand.busy_until_s = now + tuning.grab_hold_s + 0.5
 				crossing.take_flotsam(index, hand.peer)
+	# jalen-parejo: with two or more hands free, all but the one who paddles pull the ropes, in pairs; a
+	# lone rider pulls with the raft where they want it.
+	var steering: bool = absf(_clear_position(crossing, now) - crossing.steer.position) >= 0.2
+	while pull_ropes and not free.is_empty() and (free.size() > 1 or not steering):
+		var rope: int = _rope_to_pull(crossing)
+		if rope < 0:
+			break
+		var hand: Agent = free.pop_back()
+		crossing.stop_paddling(hand.peer)
+		hand.body.global_position = crossing.ropes.spot_of(crossing, rope)
+		hand.body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+		if crossing.ropes.hands.get(hand.peer, -1) != rope:
+			crossing.ropes.pull(crossing, hand.peer, rope)
+		aboard.erase(hand)
 	# Whoever is free paddles toward the nearest clear position; once the cutter has spotted the raft,
 	# to the dark side, a tile past where its beam reaches (el-guardacostas).
 	var target: float = _clear_position(crossing, now)
@@ -4998,6 +5217,24 @@ func _ride(crossing: Crossing) -> void:
 		agent.body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
 		crossing.steer.start(agent.peer, side)
 		paddlers += 1
+
+
+# The slack rope one more pair of hands goes to: one pulled by a single rider first, else the one that is
+# tightest; -1 when all are tight or have two on them.
+func _rope_to_pull(crossing: Crossing) -> int:
+	var best: int = -1
+	var best_worth: float = -1.0
+	if not crossing.ropes.any_slack(crossing):
+		return best
+	for index: int in crossing.ropes.pulled.size():
+		var on: int = crossing.ropes.hands_on(index)
+		if crossing.ropes.is_tight(index) or on >= 2:
+			continue
+		var worth: float = on * 2.0 + crossing.ropes.pulled[index]
+		if worth > best_worth:
+			best_worth = worth
+			best = index
+	return best
 
 
 # test_crossing_balance.gd's rule: the position nearest the raft's that every rock and debris due

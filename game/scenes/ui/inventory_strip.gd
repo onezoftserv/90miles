@@ -31,6 +31,8 @@ extends Control
 signal use_sent(slot: int, use_index: int, target_peer: int)
 ## coop-hands "Hand-over": a give request went to the host: the slot and the teammate's peer.
 signal give_sent(slot: int, target_peer: int)
+## ahi-te-va: a throw was sent to the host.
+signal toss_sent(slot: int, target_peer: int)
 ## suelta-algo: the give button's hold ended with nobody in reach: the stack in `slot` is set down.
 signal set_down_sent(slot: int)
 
@@ -109,6 +111,8 @@ var _use_timer: PressTimer = PressTimer.new()
 # nothing more happens until it is let go.
 var _use_latched: bool = false
 var _use_press: PressLatch = PressLatch.new()
+## a-quien-le-toca: the use and give keys choose a hand now (SuertesRow).
+var hands_taken: bool = false
 var _give_press: PressLatch = PressLatch.new()
 var _card_press: PressLatch = PressLatch.new()
 # en-el-suelo: whether the hand already went to the cup this time on the ground.
@@ -127,6 +131,8 @@ var _give_item_id: StringName = &""
 var _give_to: PlayerBody = null
 # suelta-algo: the hold under way sets the stack down instead of handing one over.
 var _dropping: bool = false
+# ahi-te-va: the hold under way throws it to a friend a few tiles away.
+var _tossing: bool = false
 ## How many times the dimming was worked out (a test reads it: never every frame).
 var dimming_passes: int = 0
 # What the dimming last read: a change in it works the dimming out again.
@@ -375,7 +381,7 @@ func _hold_selected() -> void:
 ## Whether the use button may start a use now: what lets a slot input through, and no crafting
 ## list open.
 func accepts_use() -> bool:
-	return accepts_input() and not list_open.call()
+	return accepts_input() and not list_open.call() and not hands_taken
 
 
 ## Why the host would refuse `plan` for slot `slot` on the state this peer sees, or OK: the
@@ -586,6 +592,16 @@ func give_receiver() -> PlayerBody:
 	return HandOver.receiver(body, session)
 
 
+## ahi-te-va: the teammate the give button would throw the selected item to now: nobody stands beside this
+## player, and that one is a few tiles off in the way they are drawn looking. Null for none, and solo.
+func toss_receiver() -> PlayerBody:
+	if not _has_body() or session == null or not is_instance_valid(session) or at_sea() or give_receiver() != null:
+		return null
+	var look := body.get_node_or_null(^"Look")
+	var toward: Vector2 = look.call(&"facing_way") if look != null and look.has_method(&"facing_way") else Vector2.ZERO
+	return Toss.target(body, selected, session, toward, TossTuning.standard())
+
+
 # One frame of the give button (coop-hands "Hand-over"): a fresh press with a teammate in reach is
 # checked as the host will and refused with its line, or timed; at the end the request goes to the
 # host. Letting go, changing the selection or the slot's item, the teammate leaving reach, or a
@@ -614,12 +630,20 @@ func _update_give(delta: float) -> void:
 
 func _begin_give() -> void:
 	var to := give_receiver()
+	# a-quien-le-toca: a dare that stands is taken with the same key, and an empty hand dares.
+	var darer: int = Suertes.of(session).dared_by if to != null else 0
+	if darer != 0 or (to != null and ItemUser.item_at(body, selected) == null and not at_sea()):
+		Suertes.of(session).ask(darer if darer != 0 else session.peer_of(to))
+		return
 	if ItemUser.item_at(body, selected) == null:
 		return
+	var far: bool = to == null
+	if far:
+		to = toss_receiver()
 	if to == null:
 		_begin_set_down()
 		return
-	var reason: HandOver.Reason = HandOver.check(body, selected, to, at_sea())
+	var reason: HandOver.Reason = _give_reason(to, far)
 	if reason != HandOver.Reason.OK:
 		notice.show_line(HandOver.refusal_line(reason, session.player_name(session.peer_of(to)), text, _locale()))
 		AudioManager.play_sfx(REFUSE_SOUND)
@@ -627,6 +651,7 @@ func _begin_give() -> void:
 	_give_slot = selected
 	_give_item_id = body.inventory.slots[selected].item_id
 	_give_to = to
+	_tossing = far
 	_give_timer.start(_party.handover_hold_s)
 
 
@@ -652,7 +677,11 @@ func _same_give() -> bool:
 		return selected == _give_slot and body.inventory.slots[selected].item_id == _give_item_id and give_receiver() == null and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 	if selected != _give_slot or body.inventory.slots[selected].item_id != _give_item_id or not is_instance_valid(_give_to):
 		return false
-	return HandOver.check(body, selected, _give_to, at_sea()) == HandOver.Reason.OK
+	return _give_reason(_give_to, _tossing) == HandOver.Reason.OK
+
+
+func _give_reason(to: PlayerBody, far: bool) -> HandOver.Reason:
+	return Toss.check(body, selected, to, at_sea(), TossTuning.standard()) if far else HandOver.check(body, selected, to, at_sea())
 
 
 func _send_give() -> void:
@@ -663,8 +692,13 @@ func _send_give() -> void:
 		set_down_sent.emit(slot)
 		return
 	var peer: int = session.peer_of(_give_to) if is_instance_valid(session) and is_instance_valid(_give_to) else 0
+	var far: bool = _tossing
 	_cancel_give()
 	if peer == 0:
+		return
+	if far:
+		session.toss_item(slot, peer)
+		toss_sent.emit(slot, peer)
 		return
 	session.give_item(slot, peer)
 	give_sent.emit(slot, peer)
@@ -676,6 +710,7 @@ func _cancel_give() -> void:
 		view.set_ring(0.0)
 	_give_timer.reset()
 	_dropping = false
+	_tossing = false
 	_give_slot = -1
 	_give_item_id = &""
 	_give_to = null
@@ -942,13 +977,19 @@ func _show_line() -> void:
 		# coop-hands "Hand-over": the give key, while a teammate stands in reach (never solo).
 		var to := give_receiver() if not at_sea() else null
 		var receiver: String = session.player_name(session.peer_of(to)) if to != null else ""
+		# ahi-te-va: or thrown to one a few tiles off, in the way this player looks.
+		var far := toss_receiver()
 		# suelta-algo: with nobody in reach the same key sets the stack down.
 		var droppable: bool = to == null and is_instance_valid(session) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 		line = item_line_text(shown_name, _use_key, verb, teammate)
 		if to != null:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
+		elif far != null:
+			line = with_give(line, _give_key, text.line(&"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop", locale), "")
+	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0:
+		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:
 		item_line.text = line
 	_place_line()
