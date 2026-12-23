@@ -4,6 +4,7 @@ extends RefCounted
 ## (crossing "Lashing wear on arrival"), under a black screen, and the chip only showed a smaller number
 ## ashore. This says it once, when the notice row is free. It reads what the raft chip shows, the same on
 ## every peer: the raft's last number at sea and its first one on the beach.
+## la-noticia-entre-paginas: whoever mends the raft before the row was free has no use for it any more.
 
 const KEY: StringName = &"raft_loosened"
 ## How long the raft must have stood on the beach before its number counts: a client hears it from the host.
@@ -16,6 +17,7 @@ const NONE: float = -1.0
 var lost: int = 0
 
 var _at_sea: float = NONE
+var _landed: float = NONE
 var _ashore_s: float = 0.0
 var _bare_s: float = 0.0
 
@@ -36,6 +38,8 @@ func step(delta: float, readout: RaftReadout, sailing: bool, no_raft: bool = fal
 		lost = 0
 		return
 	if _at_sea == NONE:
+		if lost > 0 and readout.value > _landed:
+			lost = 0
 		return
 	_ashore_s += delta
 	if _ashore_s < SETTLE_S:
@@ -43,6 +47,7 @@ func step(delta: float, readout: RaftReadout, sailing: bool, no_raft: bool = fal
 	var gone: float = _at_sea - readout.value
 	# The same rounding as the chip's two numbers, so the player's own sum comes out.
 	lost = ceili(_at_sea) - ceili(readout.value) if gone >= LEAST else 0
+	_landed = readout.value
 	_at_sea = NONE
 
 

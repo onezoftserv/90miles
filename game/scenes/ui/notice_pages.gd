@@ -7,6 +7,8 @@ extends Node
 ## A page is shown once the row is free of any alert, for as long as the row itself counts (nothing in the
 ## dark). One that another alert covers before it could be read is said once more. A child of its HudNotice,
 ## last to look at the row in a frame: a warning that stands goes before a hint's next page.
+## la-noticia-entre-paginas: so does news (a level gained, what the landing cost the raft). It is short and said once;
+## the next page went over it on the frame it came up, and it was dropped before its turn came again.
 
 ## Seconds each page shows.
 const PAGE_S: float = 6.0
@@ -86,7 +88,7 @@ func step(delta: float) -> void:
 		if row.shown_priority() >= HudNotice.Priority.ALERT:
 			_put_back()
 		_on_show = null
-	if not _left.is_empty() and row.shown_priority() < HudNotice.Priority.ALERT:
+	if not _left.is_empty() and row.shown_priority() < HudNotice.Priority.ALERT and not row.shows_news():
 		_show_next()
 
 
