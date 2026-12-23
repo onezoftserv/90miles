@@ -53,6 +53,14 @@ This list is not every joke. It is the ones that were told by several people unt
 | "I have a cousin just like you" | Zenaida |
 | Scoldings by quota | Evelio, to a cap |
 | Disappearing without an interview | the magician |
+| Fuel that runs out on schedule, with an apology over the loudspeaker | the patrol of Operativo nacional |
+| The crab with a complaint, who gets his ration in full | the crabs of La venganza del cangrejo |
+| Giving hurricane season an extension | Temporada ciclónica |
+| Wearing all your clothes so they don't count | Equipaje de mano |
+| Going to the neighbor's for a light, and nobody's in | Ni un fósforo |
+| The raft's previous owner | the hole of Balsa de segunda mano |
+| How you came out in the photo; the ID photo nobody would know you by | the plane and the drone of Ya tienes expediente |
+| The clothes that go back and forth in the post, somebody who mails herself, a hen in the oven | your aunt's box (El encargo) |
 
 ## Forms that wear out
 
