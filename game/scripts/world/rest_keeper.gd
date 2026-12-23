@@ -1156,6 +1156,9 @@ func _draw_sleepers(state: State) -> void:
 		return
 	var who: Array[Dictionary] = [{"slot": body.look_slot, "pinta": body.pinta}]
 	for peer: int in _party():
+		# mijo-y-mija: the bed holds the heads of who lies in it, and of nobody asleep elsewhere.
+		if state == State.BED and _states.get(peer, State.AWAKE) != State.BED:
+			continue
 		if peer != _local_id() and _states.get(peer, State.AWAKE) != State.AWAKE and _states[peer] != State.DOMINO:
 			who.append({"slot": _body(peer).look_slot, "pinta": _body(peer).pinta})
 	var by: RestPicture.By = RestPicture.By.NOTHING

@@ -66,4 +66,4 @@ func cooldown_for(act: int) -> float:
 
 
 func hint(locale: String = Habla.locale) -> String:
-	return hint_en if locale.begins_with("en") and not hint_en.is_empty() else hint_es
+	return Habla.both(hint_es, hint_en, locale)

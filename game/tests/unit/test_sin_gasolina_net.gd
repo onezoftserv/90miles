@@ -128,7 +128,7 @@ func test_the_crew_list_says_who_was_caught_and_for_how_long() -> void:
 	assert_true(await wait_until(func() -> bool: return SinGasolina.of(host).left_s(host.body(id)) > 0.0, TIMEOUT_S))
 	hud.refresh()
 	var block := hud.teammates_panel.find_children("*", "TeammateBlock", true, false)[0] as TeammateBlock
-	assert_string_starts_with(block.state, "Preso ")
+	assert_string_starts_with(block.state, "Presa ", "seat 2 has a woman's look of its own")
 	assert_string_ends_with(block.state, " s")
 	assert_eq(block.state_label.theme_type_variation, &"AlertLabel")
 	assert_lte(block.state_label.get_global_rect().end.x, hud.teammates_panel.get_global_rect().end.x, "inside the window")

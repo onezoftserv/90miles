@@ -10,7 +10,7 @@ region = Rect2(0, 0, 16, 16)
 [resource]
 script = ExtResource("1_recipe")
 icon = SubResource("icon_atlas")
-description_es = "Dos palos y yesca, ahí mismo donde 'tás parao. Dura poco, pero espanta a los cangrejos; échale leña cuando se esté apagando."
+description_es = "Dos palos y yesca, ahí mismo donde 'tás. Dura poco, pero espanta a los cangrejos; échale leña cuando se esté apagando."
 description_en = "Two sticks and tinder, right where you stand. It doesn't last, but it keeps the crabs off; feed it wood when it burns low."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 2

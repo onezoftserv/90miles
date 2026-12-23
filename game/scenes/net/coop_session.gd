@@ -909,7 +909,7 @@ static func default_name(current: Dictionary[int, String]) -> String:
 ## dos-tocayos: the name a player goes by aboard: `raw` cleaned, with the first number that makes it
 ## nobody else's when somebody aboard already has it, and a "Balsero N" when it is empty.
 static func free_name(raw: String, current: Dictionary[int, String]) -> String:
-	var asked := GameSettings.clean_name(raw, default_name(current))
+	var asked := GameSettings.called(GameSettings.clean_name(raw, default_name(current)), false)
 	var given := asked
 	var number: int = 2
 	while current.values().has(given):
@@ -1217,9 +1217,15 @@ func peer_of(player: PlayerBody) -> int:
 	return 0
 
 
-## The name `peer_id` plays under ("Balsero" until one is known).
+## mijo-y-mija: whether `peer_id`'s player is a woman; false for nobody.
+func is_woman(peer_id: int) -> bool:
+	var player := body(peer_id)
+	return player != null and player.is_woman()
+
+
+## The name `peer_id` plays under ("Balsero", or "Balsera", until one is known).
 func player_name(peer_id: int) -> String:
-	return roster.get(peer_id, GameSettings.DEFAULT_NAME)
+	return GameSettings.called(roster.get(peer_id, GameSettings.DEFAULT_NAME), is_woman(peer_id))
 
 
 ## Peer ids with a player in this session, sorted.
@@ -1311,7 +1317,7 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 		return
 	# el-recomendado: a background with a voice of its own says its own line for the slot.
 	var own_line: String = Oficio.quick_line(speaker, slot, locale)
-	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale), phrases.voice(slot))
+	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
 	quick_chat_shown.emit(peer_id, slot)
 
 
@@ -1773,7 +1779,7 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	var now: float = clock.call()
 	if now >= _toss_call_at.get(from_peer, -INF):
 		_toss_call_at[from_peer] = now + tuning.call_every_s
-		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
+		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self), giver.is_woman()))
 	if caught:
 		_fly_to(StringName(item_id), giver.global_position + giver.drawn_off + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
@@ -1785,7 +1791,7 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 func _say_missed(to: PlayerBody, nth: int) -> void:
 	if is_instance_valid(to):
 		var tuning := TossTuning.standard()
-		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self), to.is_woman()))
 
 
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
@@ -2483,7 +2489,7 @@ static func checked_arrivals(arrivals: Dictionary) -> Variant:
 func called(stem: String, ways: PackedStringArray) -> String:
 	if ways.is_empty():
 		return ""
-	return ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())]
+	return Habla.said(ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())])
 
 
 ## atencion-atencion: which of `count` ways of the line remembered as `stem` this peer shows now: the first never

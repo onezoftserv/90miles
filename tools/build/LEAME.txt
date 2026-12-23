@@ -4,7 +4,7 @@ PARA JUGAR
 1. Botón derecho en el zip, "Extraer todo", y después "Extraer". En la carpeta que sale hay
    otra, "90 Millas {version}": entra en ella.
 2. Abre "90 Millas.exe" (a lo mejor lo ves como "90 Millas", sin más). No hay que instalar nada.
-3. Dale a "Jugar solo". No hace falta internet ni esperar por nadie.
+3. Dale a "Jugar a solas". No hace falta internet ni esperar por nadie.
 
 La primera vez Windows puede decir "Windows protegió su PC", porque el programa no
 está firmado. Dale a "Más información" y a "Ejecutar de todas formas", si el zip te
@@ -25,7 +25,7 @@ PARA JUGAR JUNTOS
   a "Conectar". Si el mensaje te llegó al teléfono, ábrelo en la computadora (con
   WhatsApp Web o el correo) y cópialo ahí.
 - Si Windows pregunta por la red, dale a "Permitir", estén en la misma casa o no.
-- Con eso basta en la misma casa. Desde casas distintas, el que hospeda entra además en
+- Con eso basta en la misma casa. Desde casas distintas, quien hospeda entra además en
   "Desde otra casa", le da a "Abrir por internet" y copia ahí la invitación, que es solo para
   los socios: lleva la dirección de internet de su casa. Si el router no quiere, mira GUIA.txt.
 

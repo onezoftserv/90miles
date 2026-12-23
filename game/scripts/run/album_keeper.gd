@@ -215,12 +215,10 @@ static func total_kinds(catalog: ContentCatalog = null) -> int:
 
 
 func _line(data: CreatureData) -> String:
+	var locale: String = CoopSession.locale_of(session)
 	if session.climate.phase == DataEnums.DayPhase.NIGHT and not data.night_sight_line_es.is_empty():
-		var english: bool = CoopSession.locale_of(session).begins_with("en") and not data.night_sight_line_en.is_empty()
-		return data.night_sight_line_en if english else data.night_sight_line_es
-	if CoopSession.locale_of(session).begins_with("en") and not data.sight_line_en.is_empty():
-		return data.sight_line_en
-	return data.sight_line_es
+		return Habla.both(data.night_sight_line_es, data.night_sight_line_en, locale)
+	return Habla.both(data.sight_line_es, data.sight_line_en, locale)
 
 
 func _on_noted(creature_id: StringName, _entry: Dictionary) -> void:

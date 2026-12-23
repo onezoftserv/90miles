@@ -21,7 +21,7 @@ func talks() -> bool:
 ## The voice of whoever stands as `speaker`, on this peer; one that does not talk for anybody without one.
 static func of(speaker: Node) -> HablaVoice:
 	if speaker is PlayerBody:
-		return of_player((speaker as PlayerBody).look_slot)
+		return of_player((speaker as PlayerBody).look_slot, (speaker as PlayerBody).is_woman())
 	if speaker is Creature:
 		var data: CreatureData = (speaker as Creature).data
 		return HablaVoice.new(data.talk_sound_id, data.talk_pitch) if data != null else HablaVoice.new()
@@ -32,7 +32,7 @@ static func of(speaker: Node) -> HablaVoice:
 		return own
 	if speaker is CangrejoLook:
 		# los-pasos-ajenos: the same person out of a much smaller throat.
-		var small: HablaVoice = of_player((speaker as CangrejoLook).look_slot)
+		var small: HablaVoice = of_player((speaker as CangrejoLook).look_slot, (speaker as CangrejoLook).woman)
 		small.pitch *= HabladeraTuning.standard().crab_pitch
 		return small
 	if speaker is CompanionBody:
@@ -46,9 +46,10 @@ static func of_npc(npc: NpcData) -> HablaVoice:
 	return HablaVoice.new(npc.talk_sound_id, npc.talk_pitch) if npc != null else HablaVoice.new()
 
 
-static func of_player(slot: int) -> HablaVoice:
+## The instrument says which of the four it is, and how high it plays whether it is a woman (`her`).
+static func of_player(slot: int, her: bool = Pinta.is_woman("", slot)) -> HablaVoice:
 	var tuning := HabladeraTuning.standard()
-	return HablaVoice.new(tuning.player_sound(slot), tuning.player_pitch(slot))
+	return HablaVoice.new(tuning.player_sound(slot), tuning.player_pitch(slot) * tuning.body_pitch(slot, her))
 
 
 ## Plays `note` on this peer's own panel: not placed, since the panel is right here.

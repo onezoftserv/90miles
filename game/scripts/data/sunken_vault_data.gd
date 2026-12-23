@@ -36,4 +36,4 @@ extends DataPart
 
 ## The name on the stern in `locale` (the Spanish one where the English is empty).
 func stern(locale: String) -> String:
-	return name_en if locale.begins_with("en") and not name_en.is_empty() else name_es
+	return Habla.both(name_es, name_en, locale)

@@ -9,7 +9,7 @@
 script = ExtResource("3_line")
 id = &"mirta_greet_1"
 speaker_id = &"mirta"
-text_es = "Quieto ahí. Las manos donde yo las vea, que la última visita me llevó tres pargos y ni las gracias."
+text_es = "Alto ahí. Las manos donde yo las vea, que la última visita me llevó tres pargos y ni las gracias."
 text_en = "Hold it there. Hands where I can see them: my last visitor took three snappers and not even a thank-you."
 
 [sub_resource type="Resource" id="Line_mirta_greet_2"]

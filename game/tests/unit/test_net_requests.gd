@@ -261,7 +261,7 @@ func test_a_join_nobody_answers_times_out() -> void:
 	assert_eq(request.state, NetRequest.State.FAILED)
 	assert_eq(request.reason, NetFailure.Reason.TIMED_OUT)
 	assert_eq(NetManager.last_failure, NetFailure.Reason.TIMED_OUT)
-	assert_eq(NetManager.failure_text(NetManager.last_failure), "Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora del anfitrión. Si están en casas distintas, pídele la invitación de «Desde otra casa».")
+	assert_eq(NetManager.failure_text(NetManager.last_failure), "Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora de quien hospeda. Si están en casas distintas, pide la invitación de «Desde otra casa».")
 	assert_true(_offline())
 	assert_has(fake.calls, "leave")
 
@@ -336,7 +336,7 @@ func test_late_refusals_carry_a_reason() -> void:
 	assert_eq(joining.reason, NetFailure.Reason.FULL)
 	assert_eq(_seen, ["join_failed FULL offline"] as Array[String])
 	assert_signal_emit_count(NetManager, "join_failed", 1)
-	assert_eq(NetManager.failure_text(NetManager.last_failure), "La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.")
+	assert_eq(NetManager.failure_text(NetManager.last_failure), "La partida está llena: ya van cuatro. Cuando alguien se baje, prueba otra vez.")
 	assert_eq(fake.calls, PackedStringArray(["start", "host", "leave", "join", "leave"]))
 	assert_true(_offline())
 
@@ -388,7 +388,7 @@ func test_transport_failures_carry_a_reason() -> void:
 	NetManager._on_server_disconnected()
 	assert_signal_emitted(NetManager, "host_lost")
 	assert_eq(NetManager.last_failure, NetFailure.Reason.HOST_LEFT)
-	assert_eq(NetManager.failure_text(NetManager.last_failure), "Se perdió la conexión con el anfitrión.")
+	assert_eq(NetManager.failure_text(NetManager.last_failure), "Se perdió la conexión con quien hospeda.")
 	assert_true(_offline())
 	assert_eq(fake.calls, PackedStringArray(["start", "join", "leave", "host", "leave"]))
 

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A camp answers at any of its people
-The talk point of a standing NPC with mates (a balseros camp) SHALL answer within reach of the one who talks and of each mate who stands in their own place, with the prompt over the nearest of them. Whatever ends the talk, a choice or a trade for being too far away is measured to the nearest of them too, and the player's figure looks at that one. A mate who is out gathering answers nowhere, and neither does the place they left, on the screen of a player who joined meanwhile too. What does not fit in the bag is left by that one, and what does flies from them. No mate SHALL set out while a living player is within `player_gap_tiles` of their place; another one goes instead. The pile keeps its own point. An NPC who stands alone answers from their own spot. Solo the same.
+The talk point of a standing NPC with mates (a balseros camp) SHALL answer within reach of the one who talks and of each mate who stands in their own place, with the prompt over the nearest of them. Whatever ends the talk, a choice or a trade for being too far away is measured to the nearest of them too, and the player's figure looks at that one. A mate who is out gathering answers nowhere, and neither does the place they left, on the screen of a player who joined meanwhile too. What does not fit in the bag, of a swap or of a favour's pay, is left by that one, and what a favour pays that does fit flies from them. No mate SHALL set out while a living player is within `player_gap_tiles` of their place; another one goes instead. The pile keeps its own point. An NPC who stands alone answers from their own spot. Solo the same.
 
 #### Scenario: Solo walks up to the other one
 - **GIVEN** one offline player on the coast cay with a camp of two, the mate two tiles or more from the one who talks
@@ -103,3 +103,72 @@ A dialogue state MAY end with one to three choices, each with words in Spanish a
 - **GIVEN** a player who has picked a choice
 - **WHEN** they ask for a choice of the same line again without a new talk
 - **THEN** the host applies nothing
+
+### Requirement: Paying with what you hold out
+A trade SHALL be an intent: the player picks a row and the host decides. The host SHALL check that the asker is alive, standing, has met the trader and is within his reach (of the nearest of its people, for a camp), read the held item from its own copy of the inventory, and price the offer as its worth times (1 + markup x wariness), rounded up. The player pays in units of the one held item, rounded up, with no change given. On success the host takes the units, gives the goods (what does not fit lies at the trader's feet, or by the nearest of its people, for a camp) or applies the favour, counts the stock, and answers the asker alone with the trader's own line. An item worth nothing, too few units, and an offer with no stock left SHALL each be refused with their own line and take nothing. A client SHALL never change an inventory itself.
+
+#### Scenario: Solo buys rope from a calm Ramón
+- **GIVEN** one offline player holding 3 coconuts (worth 2 each) and Ramón with wariness 0
+- **WHEN** they choose the rope (worth 4)
+- **THEN** 2 coconuts are gone, 1 rope is theirs, and Ramón answers with his `trade_ok` line
+
+#### Scenario: Not enough
+- **GIVEN** the same player holding 1 coconut
+- **WHEN** they choose the rope
+- **THEN** nothing is taken and Ramón answers with his `trade_short` line
+
+#### Scenario: A client's count is not trusted
+- **GIVEN** a host and a client whose player holds 1 coconut
+- **WHEN** the client asks for the rope
+- **THEN** the host refuses from its own copy of that inventory and the client's inventory is unchanged
+
+### Requirement: One favour
+A standing NPC's first quest SHALL be its one favour, kept in the libreta of each player who was asked ("What people asked, in the libreta") and in no other quest log. While it is open, a player who has already met the NPC and for whom every step's conditions hold SHALL see the favour's prompt line ("[E] Darle la madera a Ramón"); their completed hold SHALL make the host apply every step's `on_complete` effects to that player, pay the quest's rewards to that player (an item that does not fit their inventory is laid at the NPC's feet, or by the nearest of its people, for a camp), mark the favour done for the whole party, set the run flag `<quest id>_done`, tell every peer, and play `<quest>_done` to that player. A first talk SHALL never take anything. A player for whom the conditions do not hold gets the `<quest>_active` closing line and nothing is taken or paid. Once done, the favour SHALL never be taken or paid again in that run, by any player. Ramón's favour (`ramon_la_nasa`) SHALL ask for 2 driftwood held by the talking player and pay 1 lobster and 2 rope; his first refusal line SHALL be "Con eso no arreglo ni una jaula de grillos." Solo: one player does the whole favour alone, and the reef's own beach holds the driftwood. Co-op: any one player does it, once, for the party.
+
+#### Scenario: Solo, the favour
+- GIVEN a 1-player offline run on island 3 whose player has met Ramón and holds 3 driftwood
+- WHEN the player completes the hold
+- THEN the prompt had read "[E] Darle la madera a Ramón", the player holds 1 driftwood, 1 lobster and 2 more rope, the favour is done and the flag `ramon_la_nasa_done` is set
+
+#### Scenario: Solo, refused
+- GIVEN a 1-player offline run whose player has met Ramón and holds 1 driftwood
+- WHEN the player talks
+- THEN the closing line is "Con eso no arreglo ni una jaula de grillos." and the inventory is unchanged
+
+#### Scenario: Solo, once
+- GIVEN the favour done in a 1-player offline run
+- WHEN the player brings 2 more driftwood and talks
+- THEN nothing is taken or paid and the closing line comes from `ramon_la_nasa_after`
+
+#### Scenario: Solo, he asks first
+- GIVEN a 1-player offline run whose player holds 3 driftwood and has not met Ramón
+- WHEN the player talks
+- THEN the intro plays and the player still holds 3 driftwood
+
+#### Scenario: Shared in co-op
+- GIVEN a host and a client on island 3 (with 1 player the favour is that player's)
+- WHEN the client's player does the favour and then the host's player, holding 2 driftwood, meets Ramón and talks again
+- THEN the host took the client's wood and paid the client, both peers know the favour is done, the host's player hears `ramon_la_nasa_met_after` and keeps the wood
+
+### Requirement: Later favours
+A standing NPC's quests after its first SHALL be favours it takes by hand, each done once a run for the whole party. A player who has already met the NPC and for whom every step's conditions of an open favour hold SHALL see that favour's prompt line (`<quest>_prompt`); when several hold, the first open favour in the NPC's list is the one shown and the one paid. The hold SHALL make the host apply that favour's steps' `on_complete` effects to the player, pay its rewards to the player (an item that does not fit lies at the NPC's feet, or by the nearest of its people, for a camp), mark it done, set the run flag `<quest id>_done`, tell every peer and every player who joins later, and play `<quest>_done` to the player. A first talk SHALL never take anything; but when the player holds, at that first talk, what a later favour asks for, the talk SHALL play that favour's `<quest>_offer` after the greeting in place of the first favour's offer. The first favour keeps the rules of "One favour". Solo: one player does any favour alone. Co-op: any one player does it, once, for the party.
+
+#### Scenario: Solo, the later favour is shown
+- **GIVEN** one offline player who has met Ramón, holds Ramón's photo and holds no driftwood
+- **WHEN** the prompt is worded
+- **THEN** it reads "Darle la foto a Ramón"
+
+#### Scenario: Solo, met with the photo in hand
+- **GIVEN** one offline player holding the photo who has not met Ramón
+- **WHEN** they talk to him
+- **THEN** the greeting is his photo greeting, the closing line comes from `ramon_la_foto_offer`, and the player still holds the photo
+
+#### Scenario: The first open favour comes first
+- **GIVEN** a player who has met Ramón and holds 2 driftwood and the photo, with neither favour done
+- **WHEN** they complete the hold twice
+- **THEN** the first hold pays the trap (`ramon_la_nasa_done`) and the second pays the photo (`ramon_la_foto_done`)
+
+#### Scenario: A client knows
+- **GIVEN** a host and a client (with 1 player the host's own record is the whole case)
+- **WHEN** the client's player hands Ramón the photo
+- **THEN** both peers hold the photo favour done and the flag `ramon_la_foto_done` is set on both

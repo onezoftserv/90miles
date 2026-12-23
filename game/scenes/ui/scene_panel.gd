@@ -120,7 +120,7 @@ func step(delta: float) -> void:
 		_name.text = scene.current_speaker_name(locale)
 		_text.text = scene.current_text(locale)
 		# The hold the host keeps: of the Spanish text, whatever this peer reads.
-		_hold_s = CaptureScene.hold_s(scene.current_text("es"))
+		_hold_s = scene.current_hold_s()
 		_portrait.texture = portrait_for(scene, _session)
 		_saying = Habladera.of(_text.text, scene.current_emotion())
 		_voice = _voice_of_line()

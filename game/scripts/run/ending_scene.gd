@@ -78,7 +78,8 @@ static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, los
 ## and the loss line shows when `dead` players were lost or a companion in `fates` was.
 ## los-finales: `flags` (the run's flags) decide every line and role that names conditions.
 ## cada-llegada-su-cuento: in telling `telling` (0 for the first; past the last one they begin again).
-static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}, vessel: int = NO_VESSEL, dead: int = 0, flags: Dictionary[StringName, bool] = {}, telling: int = 0) -> Array[Dictionary]:
+## mijo-y-mija: said to a woman (`her`) or a man.
+static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}, vessel: int = NO_VESSEL, dead: int = 0, flags: Dictionary[StringName, bool] = {}, telling: int = 0, her: bool = Habla.woman) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if catalog == null or not IDS.has(ending):
 		return found
@@ -102,7 +103,7 @@ static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: D
 			filled.append(line)
 		for each: DialogueLineData in filled:
 			if each != null and holds(each.conditions, flags):
-				found.append({"header": "", "text": _text(retold.get(each.id, each), locale)})
+				found.append({"header": "", "text": _text(retold.get(each.id, each), locale, her)})
 	return found
 
 
@@ -219,8 +220,8 @@ static func fills(wanted: int, fate: int) -> bool:
 	return wanted == fate
 
 
-static func _text(line: DialogueLineData, locale: String) -> String:
-	return line.text_in(locale)
+static func _text(line: DialogueLineData, locale: String, her: bool) -> String:
+	return line.text_in(locale, false, her)
 
 
 ## los-finales: whether every one of `conditions` holds against the run's `flags`, as an ending reads
@@ -293,7 +294,7 @@ static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, l
 	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost, dead, arrival, summary.stayed)
 	var telling: int = Finales.telling_in(next, summary.ending_id)
 	summary.ending_telling = telling % tellings_of(summary.ending_id, catalog)
-	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead, summary.flags, telling)
+	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead, summary.flags, telling, summary.told_to_a_woman())
 	# Returned players reached no shore: no route's arrival line under their names.
 	if summary.ending_id == DataEnums.Ending.DEVUELTO:
 		for entry: Dictionary in summary.entries:

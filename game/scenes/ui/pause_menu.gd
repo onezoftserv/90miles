@@ -42,7 +42,7 @@ const ABANDON_ACTION: String = "Abandonar"
 const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.SOLO: "Este viaje se pierde.",
 	Role.HOST: "La partida se cierra para todos.",
-	Role.CLIENT: "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
+	Role.CLIENT: "Los demás siguen. Tu cuerpo te espera 90 s; después, lo tuyo queda con el viaje de quien hospeda hasta que vuelvas. Si paran todos, que guarde quien hospeda.",
 }
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
 const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."

@@ -27,7 +27,7 @@ A third play of the first two islands as somebody new, in English, on the versio
 
 - `inventory-hud`: "Choosing a recipe", "Crafting list contents".
 - `crafting-inventory`: "Workbench".
-- `npcs-dialogue`: "The other balseros compete", "Talking to a standing NPC", "Choices in a talk" (the pending `felo-y-el-tareco`, which restates the last one, says the same).
+- `npcs-dialogue`: "The other balseros compete", "Talking to a standing NPC", "Paying with what you hold out", "One favour", "Later favours", "Choices in a talk" (the pending `felo-y-el-tareco`, which restates the last one, says the same).
 - `coop-networking`: "The other balseros on every peer".
 
 ## Impact

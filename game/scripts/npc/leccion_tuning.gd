@@ -112,12 +112,7 @@ func lines_for(moment: StringName) -> Array[StringName]:
 
 ## The player's line for `moment` in `locale` (English falls back to Spanish), or "".
 func player_line(moment: StringName, locale: String = Habla.locale) -> String:
-	var pair: PackedStringArray = player_lines.get(moment, PackedStringArray())
-	if pair.is_empty():
-		return ""
-	if locale.begins_with("en") and pair.size() > 1 and not pair[1].is_empty():
-		return pair[1]
-	return pair[0]
+	return Habla.of_pair(player_lines.get(moment, PackedStringArray()), locale)
 
 
 ## The moment of her answer to a wrong pick of `star_id`.

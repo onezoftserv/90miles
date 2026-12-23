@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "Oficio de músico: dos cocos secos, piedrecitas y un palo. Suben el ánimo y llaman a la lancha pa' donde tú quieras."
+description_es = "Oficio de {músico|música}: dos cocos secos, piedrecitas y un palo. Suben el ánimo y llaman a la lancha pa' donde tú quieras."
 description_en = "A musician's craft: two dry coconuts, pebbles and a stick. They lift your spirits and call the patrol boat wherever you want it."
 inputs = Dictionary[StringName, int]({
 &"coco": 2,

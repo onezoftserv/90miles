@@ -86,7 +86,7 @@ func test_a_name_given_is_saved_and_never_asked_again() -> void:
 	var saved := GameSettings.load_from(settings_path)
 	assert_eq(saved.player_name, "Dayana", "saved")
 	assert_true(saved.name_asked)
-	assert_eq(_focused(), _title(shell).buttons()[0], "Jugar solo has the focus")
+	assert_eq(_focused(), _title(shell).buttons()[0], "Jugar a solas has the focus")
 	assert_eq(_title(shell).buttons()[0].focus_mode, Control.FOCUS_ALL)
 	var again := _shell()
 	assert_null(_title(again).name_prompt, "the next launch opens no window")

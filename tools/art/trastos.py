@@ -1556,10 +1556,48 @@ def sea_flowers():
     return outline(image, "n")
 
 
+def _net_tops():
+    """The mosquito net let down: its first row at every column."""
+    return {x: 4 + round(abs((x - 21.5) / 19.5) ** 1.6 * 15) for x in range(2, 42)}
+
+
+def _net_border(image, tops):
+    """One thread of white inside the net's line."""
+    for x in range(2, 42):
+        light = "w" if x < 27 else "C"
+        low = tops[x - 1] if 2 < x <= 21 else (tops[x + 1] if 22 <= x < 41 else 34)
+        for y in range(tops[x], max(tops[x] + 1, low)):
+            dot(image, x, y, light)
+        dot(image, x, 34, light)
+    for y in range(tops[2], 35):
+        dot(image, 2, y, "w")
+        dot(image, 41, y, "C")
+
+
+def _blanket(image):
+    """One long hump of blanket, from under the chin to the foot board."""
+    hump = (25, 22, 20, 19, 18, 18, 18, 18, 19, 19, 20, 20, 21, 21, 21, 21, 20, 20, 20, 21, 22, 24)
+    for step, top in enumerate(hump):
+        for y in range(top, 30):
+            key = "x" if y <= top + 1 and step < 19 else ("e" if y == 29 or step > 19 else "Y")
+            dot(image, 16 + step, y, key)
+    for x0, y0, x1, y1 in ((19, 27, 24, 23), (30, 26, 34, 24)):
+        line(image, x0, y0, x1, y1, "e")
+
+
+def cama_tapa():
+    """What lies over the heads of who sleeps in `cama`: the blanket and the net's border, nothing else."""
+    image = canvas(44, 40)
+    _blanket(image)
+    _net_border(image, _net_tops())
+    return image
+
+
 def cama(slept):
     """The family's bed, long enough to lie in: a low wooden cot, a striped mattress, a pillow and a folded
     sheet, the mosquito net knotted up on its string; slept in, the net comes down round the sleeper, drawn by
-    its folds alone so that who lies there is seen."""
+    its folds alone so that who lies there is seen. The pillow is left bare: the game lays the sleeper's own head
+    on it, under `cama_tapa` (mijo-y-mija)."""
     image = canvas(44, 40)
     for x in (5, 37):
         rect(image, x, 32, 3, 6, "b")
@@ -1592,34 +1630,17 @@ def cama(slept):
         return image
     # the net behind the sleeper: one flat tone, and its folds from the knot down
     net = canvas(44, 40)
-    tops = {}
+    tops = _net_tops()
     for x in range(2, 42):
-        tops[x] = 4 + round(abs((x - 21.5) / 19.5) ** 1.6 * 15)
         rect(net, x, tops[x], 1, 34 - tops[x], "s")
     for foot in (8, 16, 27, 35):
         for x, y in _curve(((21, 6), (21 + (foot - 21) * 0.8, 13), (foot, 33))):
             dot(net, x, y, "C")
     image = over(net, image)
-    # the sleeper: a pillow, a dark head and one long hump of blanket
+    # the sleeper: a pillow and one long hump of blanket
     lay(image, (".wwwwwwwww.", "wwwwwwwwwwC", "wwwwwwwwwwC", "wwwwwwwwwCC", "wwwwwwwwCCs", ".CCCCCCCss."), 6, 21, "a")
-    hump = (25, 22, 20, 19, 18, 18, 18, 18, 19, 19, 20, 20, 21, 21, 21, 21, 20, 20, 20, 21, 22, 24)
-    for step, top in enumerate(hump):
-        for y in range(top, 30):
-            key = "x" if y <= top + 1 and step < 19 else ("e" if y == 29 or step > 19 else "Y")
-            dot(image, 16 + step, y, key)
-    for x0, y0, x1, y1 in ((19, 27, 24, 23), (30, 26, 34, 24)):
-        line(image, x0, y0, x1, y1, "e")
-    lay(image, ("..ppp..", ".pbbpp.", "pbpppb.", "pp2222.", "p2bb21.", ".22222.", "..322.."), 9, 17, "p")
-    # its border, one thread of white inside the line, and the knot
-    for x in range(2, 42):
-        light = "w" if x < 27 else "C"
-        low = tops[x - 1] if 2 < x <= 21 else (tops[x + 1] if 22 <= x < 41 else 34)
-        for y in range(tops[x], max(tops[x] + 1, low)):
-            dot(image, x, y, light)
-        dot(image, x, 34, light)
-    for y in range(tops[2], 35):
-        dot(image, 2, y, "w")
-        dot(image, 41, y, "C")
+    _blanket(image)
+    _net_border(image, tops)
     lay(image, (".wwC.", "RRRRr"), 19, 3, "n")
     outline(image, "n")
     thin(image, 21, 0, 21, 3, "n")
@@ -1897,6 +1918,7 @@ PICTURES = {
     "rite_flowers": lambda: sheet([rite_flowers(False), rite_flowers(True)]),
     "sea_flowers": lambda: sheet([sea_flowers()]),
     "cama_familia": lambda: sheet([cama(False), cama(True)]),
+    "cama_tapa": cama_tapa,
     "hamaca_dura": lambda: sheet([hamaca_dura()]),
     "refri": lambda: sheet([refri()]),
     "pebbles": pebbles,
@@ -1911,6 +1933,8 @@ PICTURES = {
 # Open cord: a line round every mesh would make a black sheet of it. Their cord goes without one.
 NETS = ("net_over", "net_over_wide")
 CORD = "4t6bBsd"
+# Drawn over the heads in the bed, inside its line: a line of its own would cross their faces.
+COVER = "xeYwC"
 FLAT = ("pebbles", "decor_rope", "decor_drag", "hueco", "buried_cache", "stake")
 
 

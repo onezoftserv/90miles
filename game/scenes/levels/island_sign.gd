@@ -54,9 +54,7 @@ func write_on_thing(spot: Vector2) -> void:
 
 ## The line in `locale`.
 func line(locale: String = Habla.locale) -> String:
-	if locale.begins_with("en") and not line_en.is_empty():
-		return line_en
-	return line_es
+	return Habla.both(line_es, line_en, locale)
 
 
 ## el-fallo: what reading this sign lands on its reader: its POI's read effects, or none.

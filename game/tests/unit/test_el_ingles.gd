@@ -145,9 +145,9 @@ func test_formatted_menu_lines_read_in_english() -> void:
 
 func test_data_reads_its_english_field_and_falls_back_to_spanish() -> void:
 	var pescador := GameState.content.get_entry(&"backgrounds", &"pescador") as BackgroundData
-	assert_eq(Habla.field(pescador, "name"), pescador.name_es)
+	assert_eq(Habla.field(pescador, "name"), "Pescador")
 	Habla.set_locale("en")
-	assert_eq(Habla.field(pescador, "name"), pescador.name_en)
+	assert_eq(Habla.field(pescador, "name"), "Pescador (fisher)")
 	var bare := BackgroundData.new()
 	bare.name_es = "Pescador"
 	assert_eq(Habla.field(bare, "name"), "Pescador", "no English: the Spanish")

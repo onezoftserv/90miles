@@ -301,7 +301,7 @@ func test_alone_with_fingers_from_the_title_to_a_run_kept_on_leaving() -> void:
 	frame.go_back()
 	await _frames(TouchControls.MIN_FRAMES + 2)
 	assert_null(title.name_prompt, "the phone's back closes the name window")
-	assert_eq(title.buttons()[0].text, "Jugar solo")
+	assert_eq(title.buttons()[0].text, "Jugar a solas")
 	await _tap(frame, title.buttons()[0])
 	assert_not_null(title.oficio_screen)
 	var oficio: OficioScreen = title.oficio_screen

@@ -54,7 +54,7 @@ slot = &"credits"
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_letter"
 speaker_id = &"narrator"
-text_es = "La próxima botella que pase pa'l sur lleva un papel adentro: «'Toy vivo. No es allá, pero tampoco es aquello»."
+text_es = "La próxima botella que pase pa'l sur lleva un papel adentro: «'Toy {vivo|viva}. No es allá, pero tampoco es aquello»."
 text_en = "The next bottle that drifts south carries a note inside: \"I'm alive. It isn't over there, but it isn't back there either.\""
 
 [sub_resource type="Resource" id="Line_loss_line"]

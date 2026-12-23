@@ -191,7 +191,7 @@ func test_the_next_run_finds_the_last_runs_line_on_the_sandbar() -> void:
 	(shell.screen as SummaryScreen).restart_requested.emit()
 	var note := LibretaKeeper.of(shell.session).left_note()
 	assert_not_null(note)
-	assert_string_contains(note.line(), "pa'l que venga detrás")
+	assert_string_contains(note.line(), "pa' quien venga detrás")
 	assert_string_contains(note.line(), line["es"])
 	assert_string_contains(note.line("en"), line["en"])
 	assert_lte(SignNote.wrap_count(note.line()), SignNote.MAX_LINES)
@@ -354,7 +354,7 @@ func test_solo_the_note_is_by_the_hut_on_dressed_twin_bars_too() -> void:
 		if note == null:
 			continue
 		var cell: Vector2i = CreatureNav.cell_of(note.position)
-		var hut: Array = built.signs.filter(func(entry: Dictionary) -> bool: return (entry["sign"] as IslandSignData).text_es.begins_with("Pa'l que venga detrás"))
+		var hut: Array = built.signs.filter(func(entry: Dictionary) -> bool: return (entry["sign"] as IslandSignData).text_es.begins_with("Pa' quien venga detrás"))
 		assert_eq(cell - (hut[0]["cell"] as Vector2i), LibretaKeeper.NOTE_OFFSET, "two cells east of the hut's own")
 		assert_true(built.reachable_from(built.solo_spawn).has(cell))
 		shell.back_to_title()

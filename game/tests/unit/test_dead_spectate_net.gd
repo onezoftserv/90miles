@@ -196,7 +196,7 @@ func test_a_disconnected_teammate_left_alone_is_marked_until_back() -> void:
 	assert_true(await wait_until(func() -> bool: return host.is_dropped(papo_id), TIMEOUT_S))
 	host.body(CoopSession.HOST_ID).meters.dead = true
 	host.body(net.peer_id(dayana)).meters.dead = true
-	await _assert_line(dayana_hud, "Mirando a: Papo (desconectado)" + KEYS, "only the disconnected Papo is left")
+	await _assert_line(dayana_hud, "Mirando a: Papo (sin conexión)" + KEYS, "only the disconnected Papo is left")
 	var back := await net.join(_as(papo, "Papo"))
 	assert_not_null(back)
 	if back == null:

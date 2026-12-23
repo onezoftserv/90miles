@@ -6,7 +6,7 @@ extends NpcRole
 ## - Host: checks the asker (alive, standing, has met the trader, within reach, not asking faster
 ##   than the trader's gap), reads the item in their hand from its own copy of their inventory,
 ##   prices the offer by the trader's wariness, takes the units, hands over the goods (what does
-##   not fit lies at the trader's feet) or applies the favour, counts the stock, and answers the
+##   not fit lies at the trader's feet, or by the nearest of a camp's people) or applies the favour, counts the stock, and answers the
 ##   asker alone. A gift takes one unit and calms the trader; so does doing the NPC's favour.
 ## - Every peer: keeps each trader's wariness and what was sold (`set_state`), which the panel
 ##   prices by. Nothing is kept between runs.
