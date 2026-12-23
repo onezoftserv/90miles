@@ -73,6 +73,18 @@ func test_solo_a_squall_says_what_it_is_good_for_here() -> void:
 	assert_eq(watch.last_line, "", "once a squall")
 
 
+## lo-dicho-dicho: a raft under 30 is refused its launch, so nobody says to leave on it.
+func test_solo_nobody_says_to_leave_on_a_raft_that_is_refused() -> void:
+	_add_patrol()
+	island.beach_raft(18.0)
+	var raft := session.get_node("Raft") as Raft
+	assert_true(raft.wont_sail())
+	assert_eq(watch.field_for(_weather(&"squall")), &"guard_away_line")
+	raft.integrity = 30.0
+	assert_false(raft.wont_sail())
+	assert_eq(watch.field_for(_weather(&"squall")), &"launch_line", "one that leaves with a warning may")
+
+
 func test_solo_a_breeze_is_said_only_to_a_sail() -> void:
 	assert_eq(_said_at(&"brisa"), "", "no raft")
 	island.beach_raft(48.0)

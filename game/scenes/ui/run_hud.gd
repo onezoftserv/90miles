@@ -1014,7 +1014,8 @@ func _on_tree_changed(node: Node) -> void:
 
 
 ## ultima-vuelta: the language was changed in the middle of a run: what is written once, or only while the run goes
-## on, is written again now. What was already said (a notice, a bubble, a note) keeps its words.
+## on, is written again now. What was already said (a notice, a bubble, a note), or waits its turn on
+## the notice row, keeps its words.
 func say_again() -> void:
 	if not is_instance_valid(session):
 		return

@@ -31,6 +31,8 @@ var _rect: ColorRect = ColorRect.new()
 var _desaturation: float = 0.0
 var _vignette: float = 0.0
 var _mark: String = ""
+# lo-dicho-dicho: what the mark is, whatever its word: another language is no news.
+var _mark_id: StringName = &""
 
 
 func _init() -> void:
@@ -100,22 +102,27 @@ func _tier() -> AnimoTier:
 
 func _refresh_mark() -> void:
 	var text: String = ""
+	var id: StringName = &""
 	var tier: AnimoTier = _tier()
 	if tier != null and not _meters.dead:
 		# Forced visions at a tier that has none of its own name themselves; else the tier does.
 		if _meters.hallucinating and not tier.phantoms:
 			text = _meters.animo.vision_word(locale)
+			id = &"visions"
 		elif _meters.animo_tier > 0:
 			text = tier.display_name(locale)
+			id = StringName("tier_%d" % _meters.animo_tier)
 		elif Luto.carries(_meters):
 			# luto: at a resting tier the row names the weight that holds Ánimo under its ceiling.
 			text = DueloTuning.standard().luto_word(locale)
-	_set_mark(text)
+			id = &"luto"
+	_set_mark(text, id)
 
 
-func _set_mark(text: String) -> void:
-	var changed: bool = text != _mark
+func _set_mark(text: String, id: StringName = &"") -> void:
+	var changed: bool = id != _mark_id
 	_mark = text
+	_mark_id = id
 	if row != null and row.label != null and row.label.text != row.label_text:
 		row.label.text = row.label_text
 	if changed:

@@ -58,7 +58,7 @@ const BREEZE: StringName = &"brisa"
 const OFFER_GONE_S: float = 1.0
 const INTERACT_ACTION: StringName = &"interact"
 ## a-la-primera: the words of the raft's work point while the raft is whole.
-const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
+const RAFT_WHOLE_WORK: StringName = Raft.WHOLE_WORK
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
