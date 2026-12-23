@@ -1,0 +1,2 @@
+## 7. Milestone E
+- [x] `se-habla-a-bordo`: the companions talk at sea (2026-12-22). They rode the raft beside the player and never said a word; now, when nothing needs the riders' eyes, one of them says one short line as they set off, in a calm stretch, once a shark, a wave or a squall went by, with land or Florida ahead, to a rider who fell in, and in the water once the raft broke. Each line once a run, the unheard first; quiet under danger and after a death: 200 lines in Spanish and English.
