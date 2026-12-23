@@ -17,12 +17,17 @@ The logbook of Recuerdos SHALL list the last seven runs, or as many as there are
 - **THEN** the seven newest are listed, newest first, and none is cut
 
 ### Requirement: The picture always fits its window
-Whatever word of the window's size is lost on the way to the engine, the picture SHALL be at the largest whole scale the window it is in allows within a second, with no touch of the player's, and a line of it SHALL be left for a fault report. The same with exactly 1 player, offline.
+Whatever word of the window's size is lost on the way to the engine, the picture SHALL be at the largest whole scale the window it is in allows within a second, in a paused game too, with no touch of the player's, and a line of it SHALL be left for a fault report. A window that was mended SHALL still not go under 640x360. The same with exactly 1 player, offline.
 
 #### Scenario: The whole screen opens on a busy computer
 - **GIVEN** a game kept on the whole screen of 1920x1080, and the last change of size as it opens lost, so the picture is fitted to 1920x1056
 - **WHEN** the title has been on the screen for a second
 - **THEN** the picture is three times the view and reaches the four edges
+
+#### Scenario: Solo, the whole screen from the pause menu
+- **GIVEN** exactly one player offline who switches the whole screen on from the paused game's settings, and the last change of size lost
+- **WHEN** a second has gone by, the menu still open
+- **THEN** the picture reaches the edges there too
 
 ## MODIFIED Requirements
 

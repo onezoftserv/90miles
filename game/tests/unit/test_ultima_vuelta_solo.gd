@@ -216,6 +216,7 @@ func test_solo_the_raft_s_site_shows_each_thing_that_was_put_in() -> void:
 	site.deposit(body)
 	look.step()
 	assert_eq(look.pieces.lying, _lying(2, 6, 3), "the whole raft")
+	assert_true((autofree(WorkFx.new()) as WorkFx)._sprites_of(site).has(look.pieces), "they shake with the work")
 	site.work(0.5)
 	look.step()
 	assert_false(look.pieces.visible, "the half-built raft stands where they lay")
@@ -233,6 +234,27 @@ func test_the_site_has_a_place_for_all_the_raft_asks_for() -> void:
 		assert_true(data.site_piece_frames[id].x + data.site_piece_frames[id].y <= frames, "%s is in the sheet" % id)
 		for place: Vector2 in data.site_places[id]:
 			assert_true(room.has_point(place), "%s lies inside the line" % id)
+
+
+func test_a_party_s_site_shows_that_something_is_missing_until_all_is_in() -> void:
+	assert_eq(RaftPieces.heaped(6, 6, 6), PackedInt32Array([1, 1, 1, 1, 1, 1]), "one player's boards")
+	assert_eq(RaftPieces.heaped(4, 6, 6), PackedInt32Array([1, 1, 1, 1, 0, 0]))
+	assert_eq(RaftPieces.heaped(6, 8, 6), PackedInt32Array([2, 2, 1, 1, 0, 0]), "two players: six boards are not all")
+	assert_eq(RaftPieces.heaped(8, 8, 6), PackedInt32Array([2, 2, 1, 1, 1, 1]))
+	assert_eq(RaftPieces.heaped(3, 4, 3), PackedInt32Array([2, 1, 0]), "their ropes")
+	assert_eq(RaftPieces.heaped(11, 12, 6), PackedInt32Array([2, 2, 2, 2, 2, 1]), "four players, one board short")
+	assert_eq(RaftPieces.heaped(0, 0, 3), PackedInt32Array([0, 0, 0]))
+	var site := session.get_node(^"RaftSite") as BuildSite
+	var look := site.get_node(NodePath(String(StructureLook.NODE_NAME))) as StructureLook
+	site.set_party(4)
+	var body: PlayerBody = session.body(1)
+	for row: Array in [[&"driftwood", 12], [&"rope", 6], [&"inner_tube", 2]]:
+		for one: int in row[1]:
+			body.inventory.add(row[0], 1)
+			site.deposit(body)
+			look.step()
+			assert_eq(look.pieces.lying[row[0]], one + 1, "%s number %d is drawn" % [row[0], one + 1])
+	assert_true(site.inputs_complete())
 
 
 func test_solo_nothing_loose_lies_in_the_site_as_if_it_were_put_in() -> void:

@@ -426,10 +426,10 @@ def stakes(image, rag=True):
 
 
 # ultima-vuelta: where each thing the raft asks for lies on the site, its middle in the frame: two tubes, six
-# sticks of driftwood from the south up, three ropes (RaftPieces has the same places).
+# sticks of driftwood and three ropes from the south up (RaftPieces has the same places).
 SITE_TUBES = ((23, 23), (23, 40))
 SITE_WOOD = tuple((55, 43 - 5 * at) for at in range(6))
-SITE_ROPES = ((79, 21), (79, 31), (79, 41))
+SITE_ROPES = ((79, 41), (79, 31), (79, 21))
 SITE_TUBE = 10.5, 8.0
 SITE_COIL = 6.4, 5.2, 2, 3
 PLANK_LONG = 34
@@ -464,7 +464,7 @@ def site_plan():
         scratch_ring(image, cx, cy, 4.0, 3.0)
     for x, y in SITE_WOOD:
         scratch_line(image, x - PLANK_LONG // 2, y + 1, PLANK_LONG)
-    for cx, cy in SITE_ROPES:
+    for cx, cy in reversed(SITE_ROPES):
         scratch_ring(image, cx, cy + 1, 5.6, 4.6)
     return image
 

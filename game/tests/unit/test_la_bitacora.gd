@@ -74,17 +74,17 @@ func test_a_broken_entry_is_dropped() -> void:
 	assert_eq(Perfil.load_from(perfil_path).run_log.size(), 1)
 
 
-func test_the_page_lists_the_last_four() -> void:
+func test_the_page_lists_the_last_seven() -> void:
 	var perfil := Perfil.load_from(perfil_path)
-	for i: int in 5:
-		perfil.keep_run(i == 4, 3)
-		perfil.log_run(3, 2, i == 4, "" if i == 4 else "Tiburón")
+	for i: int in 8:
+		perfil.keep_run(i == 7, 3)
+		perfil.log_run(3, 2, i == 7, "" if i == 7 else "Tiburón")
 	var text: String = RecuerdosScreen.log_text(perfil)
 	var lines: PackedStringArray = text.split("\n")
 	assert_eq(lines[0], "Bitácora")
-	assert_eq(lines.size(), 5, "the heading and 4 runs")
-	assert_eq(lines[1], "5 · Llegaste en 2 días")
-	assert_eq(lines[2], "4 · Isla 3, día 2 · Tiburón")
+	assert_eq(lines.size(), 8, "the heading and 7 runs")
+	assert_eq(lines[1], "8 · Llegaste en 2 días")
+	assert_eq(lines[2], "7 · Isla 3, día 2 · Tiburón")
 	var page := PAGE_SCENE.instantiate() as RecuerdosScreen
 	add_child_autofree(page)
 	page.show_profile(perfil)

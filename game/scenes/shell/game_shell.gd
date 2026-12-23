@@ -60,7 +60,7 @@ const PUT_AWAY_S: float = 3.0
 ## aunque-se-caiga: a run lost with the player alive counts from this island on.
 const CUT_FROM_ISLAND: int = 2
 ## ultima-vuelta: how often the picture's fit to the window is looked at.
-const FIT_EVERY_MS: int = 500
+const FIT_EVERY_S: float = 0.5
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -138,7 +138,6 @@ var _cut_note: String = ""
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
 var _display_applied: Vector2i = Vector2i(-1, -1)
-var _fit_again_ms: int = 0
 ## While the local rider waits on the shore: who is still playing (null outside a run).
 var _wait_label: Label
 # This shell's last host or join request (pending, or ready with its peer installed), or null.
@@ -209,6 +208,7 @@ func _ready() -> void:
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
+	_look_at_the_fit()
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
 	menu_sounds.own_look = _own_look
@@ -310,14 +310,31 @@ func _title_bar_px() -> int:
 # ultima-vuelta: on a busy computer the last change of size as the whole screen opens can be lost between the
 # system and the engine (seen on Linux, one start in ten): the picture stayed as small as the window was a moment
 # before, with black all round it, until the player switched the window by hand.
+# Looked at in a pause too: the whole screen can be switched on from the pause menu.
+func _look_at_the_fit() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var look := Timer.new()
+	look.name = "FitLook"
+	look.process_mode = Node.PROCESS_MODE_ALWAYS
+	look.ignore_time_scale = true
+	look.wait_time = FIT_EVERY_S
+	look.autostart = true
+	look.timeout.connect(_fit_the_picture)
+	add_child(look)
+
+
 func _fit_the_picture() -> void:
-	if framed or DisplayServer.get_name() == "headless":
+	if framed:
 		return
 	var real: Vector2i = DisplayServer.window_get_size()
 	var fitted: Vector2i = get_window().size
 	if DisplayFit.is_misfit(fitted, real):
 		RunTrail.say_refitted(fitted, real)
 		get_window().size = real
+		# The engine forgets the least size as it takes a new one (el-mando-entero, apply_display).
+		if not settings.fullscreen:
+			DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
 
 
 # What of the settings sizes the window: fullscreen and the scale.
@@ -1797,9 +1814,6 @@ func _on_libreta_line(entry: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	if Time.get_ticks_msec() >= _fit_again_ms:
-		_fit_again_ms = Time.get_ticks_msec() + FIT_EVERY_MS
-		_fit_the_picture()
 	pointer.in_run = flow == Flow.RUN
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():

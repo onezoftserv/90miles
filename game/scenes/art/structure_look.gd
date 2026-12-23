@@ -150,7 +150,7 @@ func _lay_pieces(site: BuildSite) -> void:
 		return
 	pieces.visible = lies
 	if lies:
-		pieces.show_what_is_in(site.deposited, sprite.offset)
+		pieces.show_what_is_in(site.deposited, site.recipe.inputs, sprite.offset)
 
 
 # a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a

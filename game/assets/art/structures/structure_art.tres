@@ -164,7 +164,7 @@ site_piece_size = Vector2i(40, 20)
 site_places = Dictionary[StringName, PackedVector2Array]({
 &"driftwood": PackedVector2Array(55, 43, 55, 38, 55, 33, 55, 28, 55, 23, 55, 18),
 &"inner_tube": PackedVector2Array(23, 23, 23, 40),
-&"rope": PackedVector2Array(79, 21, 79, 31, 79, 41)
+&"rope": PackedVector2Array(79, 41, 79, 31, 79, 21)
 })
 site_piece_frames = Dictionary[StringName, Vector2i]({
 &"driftwood": Vector2i(2, 6),
