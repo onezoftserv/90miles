@@ -190,8 +190,8 @@ func _opens(through: SeeThrough, body: PlayerBody) -> bool:
 		return point.z > 0.0 and Vector2(point.x, point.y).is_equal_approx(body.global_position) and foot > point.y + SeeThrough.BEHIND_PX)
 
 
-## Left and right walk the notes at the foot of the libreta: the page goes along, or Enter ticks one nobody sees.
-func test_the_libreta_goes_where_the_highlight_goes() -> void:
+# The libreta open in a run of one, with a note on every animal at its foot.
+func _libreta_full_of_notes() -> LibretaPage:
 	shell.start_solo()
 	await wait_process_frames(2)
 	var notes: Apuntes = (shell.travel.get_node(^"Apuntes") as ApuntesKeeper).apuntes
@@ -202,17 +202,58 @@ func test_the_libreta_goes_where_the_highlight_goes() -> void:
 	var menu: PauseMenu = shell.hud.pause_menu
 	menu.open()
 	menu.open_libreta()
-	var page := menu.view as LibretaPage
 	await wait_process_frames(3)
+	return menu.view as LibretaPage
+
+
+# The animal whose note has the highlight, "" when it is on none; that note is whole on the page.
+func _note_lit(page: LibretaPage, about: String) -> StringName:
+	var lit: Control = get_viewport().gui_get_focus_owner()
+	if lit == null or not lit.has_meta(&"apunte"):
+		return &""
+	assert_true(page.scroll.get_global_rect().grow(1.0).encloses(lit.get_global_rect()), "%s is on the page" % about)
+	return lit.get_meta(&"apunte")
+
+
+## Left and right walk the notes at the foot of the libreta: the page goes along, or Enter ticks one nobody sees.
+func test_the_libreta_goes_where_the_highlight_goes() -> void:
+	var page: LibretaPage = await _libreta_full_of_notes()
 	assert_true(page.more_below(), "more than the page holds")
 	assert_true(page.back_button.has_focus())
-	for press: int in known.size():
+	for press: int in page.apunte_buttons().size():
 		var at: Control = get_viewport().gui_get_focus_owner()
 		at.find_valid_focus_neighbor(SIDE_RIGHT).grab_focus()
 		await wait_process_frames(2)
-		var lit: Control = get_viewport().gui_get_focus_owner()
-		assert_true(lit.has_meta(&"apunte"), "note %d" % press)
-		assert_true(page.scroll.get_global_rect().grow(1.0).encloses(lit.get_global_rect()), "note %d is on the page" % press)
+		assert_ne(_note_lit(page, "note %d" % press), &"", "note %d" % press)
+
+
+## Enter ticks the lit note where it is, and Enter again unticks it: the page stays, so its tick is seen.
+func test_ticking_a_note_leaves_the_page_where_it_is() -> void:
+	var page: LibretaPage = await _libreta_full_of_notes()
+	page.apunte_buttons()[-1].grab_focus()
+	await wait_process_frames(2)
+	var creature: StringName = _note_lit(page, "the last note")
+	var at: int = page.scroll.scroll_vertical
+	assert_gt(at, 0, "the last note is far down the page")
+	for ticked: bool in [true, false]:
+		(get_viewport().gui_get_focus_owner() as Button).pressed.emit()
+		await wait_process_frames(3)
+		assert_eq(page.apuntes.in_use.has(creature), ticked)
+		assert_eq(_note_lit(page, "the note just pressed"), creature, "the highlight stays on it")
+		assert_almost_eq(page.scroll.scroll_vertical, at, 8, "the page stays")
+
+
+## What is written anew while a note is lit (somebody comes back with an errand, a thing one can make now) leaves
+## the highlight on it.
+func test_a_page_written_anew_keeps_the_lit_note() -> void:
+	var page: LibretaPage = await _libreta_full_of_notes()
+	page.apunte_buttons()[-1].grab_focus()
+	await wait_process_frames(2)
+	var creature: StringName = _note_lit(page, "the last note")
+	(shell.travel.get_node(^"Apuntes") as ApuntesKeeper).apuntes.version += 1
+	page.follow()
+	await wait_process_frames(3)
+	assert_eq(_note_lit(page, "the lit note"), creature)
 
 
 ## The last row of the summary's list ends inside it, with the pixel its "g" hangs under.

@@ -757,6 +757,13 @@ LOOKS = tuple(
 )
 
 
+# What names the three sheets in the game, retenida_frames.tres: a look a cell, and the folded bundle alone.
+HELD = (("pole", "sombrilla", ((0, 0, 40, 52),), 1.0), ("cloth", "sombrilla", ((40, 0, 40, 52),), 1.0)) + tuple(
+    (name, "ventanilla", ((x, 0, *WINDOW),), 1.0) for name, x in (
+        ("open_1", 0), ("open_2", 24), ("open_3", 48), ("folded", 72), ("shut_1", 96), ("shut_2", 120), ("shut_3", 144))
+) + (("bundle", "ventanilla", ((72, 40, 24, 12),), 1.0), ("chain", "cadena", ((0, 0, 96, 64),), 1.0))
+
+
 # Every part's names, as the game's own parts have them, and its layer: clothes 1, head 2, what is held 3.
 PARTS = (
     ("hair_funcionario", "Calva bien peinada", "A well-combed bald head", 2),
@@ -800,6 +807,41 @@ def look_file(name, skin, outfit, hair, item, cloth, stands_in):
         [f'gestures = Array[StringName]([&"{stands_in}"])'] if stands_in else []) + [""])
 
 
+def frames_file(looks):
+    """A SpriteFrames, ready to copy beside its sheets, as every thing of structures/ has: one animation a look, for
+    PropLook. `looks`: (name, sheet, its cells [(x, y, w, h), ...], frames a second); a look of one cell stands still."""
+    sheets = list(dict.fromkeys(sheet for _name, sheet, _cells, _fps in looks))
+    out = ['[gd_resource type="SpriteFrames" format=3]', ""]
+    out += [f'[ext_resource type="Texture2D" path="res://assets/art/structures/{sheet}.png" id="{sheet}"]'
+            for sheet in sheets] + [""]
+    plays = []
+    for name, sheet, cells, fps in looks:
+        shown = []
+        for index, cell in enumerate(cells):
+            out += [f'[sub_resource type="AtlasTexture" id="{name}_{index}"]', f'atlas = ExtResource("{sheet}")',
+                    f"region = Rect2({', '.join(map(str, cell))})", ""]
+            shown.append(f'{{\n"duration": 1.0,\n"texture": SubResource("{name}_{index}")\n}}')
+        plays.append(f'{{\n"frames": [{", ".join(shown)}],\n"loop": {"true" if len(cells) > 1 else "false"},\n'
+                     f'"name": &"{name}",\n"speed": {fps:.8g}{"" if fps % 1 else ".0"}\n}}')
+    return "\n".join(out + ["[resource]", f"animations = [{', '.join(plays)}]", ""])
+
+
+def signs_text(sheet, size, looks, said, first=0):
+    """The lines that give `sheet`'s cells to the signs, one a cell from cell `first` on: they go into
+    structure_art.tres in three places, or in the last two for a sheet that is named there already."""
+    ids = {name: f"AtlasTexture_{name}" for name in looks}
+    out = [f"; {said}", "; For game/assets/art/structures/structure_art.tres. The lines with a ; stay out.", "",
+           "; 1. The sheet is named there already." if first else "; 1. After the last [ext_resource]:"]
+    if not first:
+        out.append(f'[ext_resource type="Texture2D" path="res://assets/art/structures/{sheet}.png" id="{sheet}"]')
+    out += ["", "; 2. After the last [sub_resource], before [resource]:"]
+    for index, name in enumerate(looks, first):
+        out += [f'[sub_resource type="AtlasTexture" id="{ids[name]}"]', f'atlas = ExtResource("{sheet}")',
+                f"region = Rect2({index * size[0]}, 0, {size[0]}, {size[1]})", ""]
+    out.append("; 3. Inside sign_looks, among those there in alphabetical order:")
+    return "\n".join(out + [f'&"{name}": SubResource("{ids[name]}"),' for name in sorted(looks)] + [""])
+
+
 def check():
     """What breaks the rules in anything of this file. The heap of sand is open to the sand it is made of; the
     shade is soft, as every picture of the folder `shadows` is."""
@@ -828,6 +870,7 @@ def main():
     DATA.mkdir(parents=True, exist_ok=True)
     for look in LOOKS:
         (DATA / f"{look[0]}.tres").write_text(look_file(*look), encoding="utf-8", newline="\n")
+    (DATA / "retenida_frames.tres").write_text(frames_file(HELD), encoding="utf-8", newline="\n")
     board_things()
     board_caps()
     board_people()

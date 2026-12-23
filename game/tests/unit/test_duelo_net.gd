@@ -71,6 +71,7 @@ func test_a_death_weighs_on_the_survivors_peer_and_its_cross_stands_everywhere()
 		return
 	assert_true(await wait_until(func() -> bool: return _keeper(late).crosses.size() == 1, TIMEOUT_S), "a joiner finds the cross")
 	assert_eq(_keeper(late).crosses[0].line("es"), ours.line("es"))
+	assert_true((_keeper(late).crosses[0].get_node(NodePath(StructureLook.NODE_NAME)) as Node2D).visible, "that was planted before they came")
 	assert_true(await wait_until(func() -> bool: return late.body(id) != null and late.body(id).meters.morale_ceiling == 85.0, TIMEOUT_S), "and the survivor's weight")
 
 

@@ -10,10 +10,19 @@ extends Node2D
 ## one its preparation kept, or is made at once; a change of the same ground (the tide) is worked out on
 ## a worker thread while the old ground stays drawn, a fraction of a second, and only the tiles that
 ## changed are set. Drawing only: the ground the bodies walk on turned at once.
+## la-tierra-viva: the edge of the sea runs over the ground at a turn (TideCreep): the keeper says what the
+## next one takes, so the old ground is cut up to the turn; a rise nobody foresaw is held back while the
+## edge runs over it.
 ## Its tile sets have no physics, navigation or occlusion layer, so it never blocks anything.
 
 ## How far the sea reaches past the grid on each side, in px, for a camera at the island's edge.
 const SEA_MARGIN_PX: float = 640.0
+## la-tierra-viva: how often the tide is asked what it takes next, and how long after a foreseen turn was
+## due the old ground stays cut when none comes.
+const ASK_EVERY_S: float = 0.1
+const LOST_S: float = 1.0
+## An island come to less than this long ago stands as its clock says: a tide that turned before is drawn turned.
+const HERE_S: float = 1.0
 
 ## What is drawn now; its art key, size and masks are read through the fields below.
 var paint: TerrainPaint = null
@@ -49,12 +58,24 @@ var _grid_revision: int = -1
 # The change being worked out on a worker thread, and its task.
 var _next: TerrainPaint = null
 var _task: int = -1
+# la-tierra-viva: a change worked out and not drawn yet; seconds since the tide was last asked, and since a
+# foreseen turn was due.
+var _held: TerrainPaint = null
+var _asked_s: float = 0.0
+var _due_s: float = 0.0
+# Seconds since this island's ground is drawn, and whether the change under way is drawn as it is at once.
+var _here_s: float = 0.0
+var _at_once: bool = false
 
 @onready var _sea: Polygon2D = $Sea
-## Its material fills the ground's keys (ground.gdshader); Dune, Plain and Brush share it.
+## Its material fills the ground's keys (ground.gdshader); Dune and Plain share it, and Brush has one that
+## fills them in the wind (la-tierra-viva).
 @onready var _sand: TileMapLayer = $Sand
+@onready var _brush: TileMapLayer = $Brush
 @onready var _shore: TileMapLayer = $Shore
 @onready var _decals: TileMapLayer = $Decals
+## The tide's edge on its way.
+@onready var creep: TideCreep = TideCreep.new([$Sand, $Dune, $Plain], [$Shore], _brush)
 
 
 func _init() -> void:
@@ -65,8 +86,10 @@ func _ready() -> void:
 	_follow()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_here_s += delta
 	_follow()
+	_creep_on(delta)
 
 
 # No thread outlives the view (a change under way is a fraction of a second's work).
@@ -76,34 +99,104 @@ func _exit_tree() -> void:
 
 ## Whether a change of the ground is being worked out and the old one is still drawn.
 func is_working() -> bool:
-	return _task >= 0
+	return _task >= 0 or _held != null
 
 
 ## Waits for the change being worked out, if any, and draws it.
 func settle() -> void:
+	_take_work()
+	if _held != null:
+		_reveal()
+
+
+func _take_work() -> void:
 	if _task < 0:
 		return
 	WorkerThreadPool.wait_for_task_completion(_task)
 	_task = -1
-	var done: TerrainPaint = _next
+	_held = _next
 	_next = null
+
+
+# Draws the change held; what the sea gave back comes out of it in its own time.
+func _reveal() -> void:
+	var done: TerrainPaint = _held
+	_held = null
+	if done.sunk.is_empty() and done.risen.is_empty() and not _at_once:
+		# Not the sea's doing (a rotten plate that gave way): the edge under way goes on.
+		_show(done)
+		creep.forget(_shore, done.changed.get(&"Shore", []))
+		creep.forget(_brush, done.changed.get(&"Brush", []))
+		return
+	creep.finish()
 	_show(done)
+	if is_inside_tree() and not _at_once:
+		creep.begin(TideCreep.Way.UNCOVER, done.risen, done.grid, grid_size)
+
+
+# la-tierra-viva: the edge of the sea, a step on. TideKeeper is asked by name: its class loads the session.
+func _creep_on(delta: float) -> void:
+	if _held != null:
+		if creep.advance(delta):
+			_reveal()
+		return
+	if creep.way != TideCreep.Way.COVER:
+		creep.advance(delta)
+	_asked_s += delta
+	if _task >= 0 or _asked_s < ASK_EVERY_S:
+		return
+	_due_s += _asked_s
+	_asked_s = 0.0
+	var coming: Dictionary = _coming()
+	if not coming.is_empty():
+		_due_s = 0.0
+		if creep.way != TideCreep.Way.COVER:
+			creep.begin(TideCreep.Way.COVER, coming["cells"], paint.grid, grid_size)
+		creep.set_level(1.0 - float(coming["in_s"]) / TideCreep.TURN_S)
+	elif creep.way == TideCreep.Way.COVER:
+		creep.set_level(1.0)
+		if _due_s > LOST_S:
+			creep.finish()
+
+
+# What the sea takes next and when, within the edge's own time: {cells, in_s}, or empty. A keeper that is held
+# (a filmed bot run) turns no tide, so the sea does not run up for one.
+func _coming() -> Dictionary:
+	var kept: Variant = get_parent().get(&"_session")
+	if paint == null or not is_instance_valid(kept) or not kept is Node:
+		return {}
+	var keeper: Node = (kept as Node).get_node_or_null(^"Tide")
+	return keeper.call(&"coming_flood", TideCreep.TURN_S) if keeper != null and keeper.can_process() and keeper.get(&"live") == _grid else {}
 
 
 # Builds again when the parent's grid is another one, has grown or was rewritten (the tide); keeps the foam on its cells.
 func _follow() -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
-		settle()
+		_take_work()
+		var over: bool = creep.is_over(_held.sunk)
+		var foreseen: bool = creep.way == TideCreep.Way.COVER and (creep.level >= TideCreep.NEARLY or not over)
+		# Foreseen and there, or nothing for the edge to run over: at once. A joined copy whose clock is behind
+		# hears of the turn with the edge half way: it runs on from where it is, and so does one the clock put back.
+		if _at_once or foreseen or _held.sunk.is_empty() or _held.sunk_deep:
+			_reveal()
+		elif creep.way != TideCreep.Way.COVER:
+			creep.begin(TideCreep.Way.COVER, _held.sunk, paint.grid, grid_size, creep.level if over else 0.0)
 	var source: Node = get_parent()
 	var grid := (source.get(&"terrain") if source != null else null) as GridTerrain
 	if _task < 0 and grid != null and (grid != _grid or grid.cells.size() != _grid_cells or grid.revision != _grid_revision):
+		if _held != null:
+			_reveal()
 		_build(source, grid)
 	(_shore.material as ShaderMaterial).set_shader_parameter(&"origin", _shore.global_position)
-	(_sand.material as ShaderMaterial).set_shader_parameter(&"origin", _sand.global_position)
+	for layer: TileMapLayer in [_sand, _brush]:
+		(layer.material as ShaderMaterial).set_shader_parameter(&"origin", layer.global_position)
 
 
 func _build(source: Node, grid: GridTerrain) -> void:
 	var started: int = Time.get_ticks_usec()
+	if grid != _grid:
+		_here_s = 0.0
+	_at_once = _here_s < HERE_S
 	_grid = grid
 	_grid_cells = grid.cells.size()
 	_grid_revision = grid.revision

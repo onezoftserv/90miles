@@ -16,20 +16,23 @@ enum Escape {
 @export var id: StringName = &""
 ## The frames it is drawn with (a creature's own, or its own small ones).
 @export var frames: SpriteFrames = null
-## The state names CreatureAnim picks its animations by: standing, and getting away.
+## The state names CreatureAnim picks its animations by: standing (its first frame, held), walking a few
+## steps, and getting away. A BURROW kind's frames have a `burrow` too: going into the ground, whole to gone.
 @export var idle_state: StringName = &"idle"
+@export var walk_state: StringName = &"idle"
 @export var flee_state: StringName = &"move"
 @export var escape: Escape = Escape.FLY
+## la-tierra-viva: the one other thing it does while it stands (a peck, claws up): its frames and state.
+@export var beat_frames: SpriteFrames = null
+@export var beat_state: StringName = &""
 ## Drawn size (1 is the frames' own) and colour, so it is not taken for the creature whose frames it borrows.
 @export var draw_scale: float = 1.0
 @export var tint: Color = Color.WHITE
 ## The feet's row under the frame's middle, as in CreatureArtEntry.foot_px.
 @export var foot_px: float = 5.0
 
-## los-bichos-vivos: ground covered by each picture of its walk (0: by the clock), and how long it holds its idle's
-## first picture between two looks round, as in CreatureArtEntry.
+## los-bichos-vivos: ground covered by each picture of its walk (0: by the clock).
 @export var stride_px: float = 0.0
-@export var idle_rest_s: Vector2 = Vector2.ZERO
 
 @export_group("Where")
 ## Terrains it stands on.
@@ -43,6 +46,17 @@ enum Escape {
 @export var sea_lift_px: float = 12.0
 ## Day phases it is out in; empty means always.
 @export var phases: Array[DataEnums.DayPhase] = []
+
+@export_group("Left alone")
+## la-tierra-viva: seconds it stands between two things it does, from and to; the share of them that are a
+## short walk, and that are its `beat_state` (the rest it looks the other way); how fast it walks; how long
+## one beat takes and how many it does at most in a row.
+@export var rest_s: Vector2 = Vector2(2.0, 5.0)
+@export_range(0.0, 1.0) var walk_share: float = 0.4
+@export_range(0.0, 1.0) var beat_share: float = 0.35
+@export var wander_px_s: float = 14.0
+@export var beat_s: float = 0.3
+@export var beat_count: int = 0
 
 @export_group("Scatter")
 ## Tiles per second while it gets away.

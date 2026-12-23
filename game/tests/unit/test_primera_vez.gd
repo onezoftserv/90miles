@@ -50,7 +50,7 @@ func test_the_how_to_play_line_names_the_keyboard_keys() -> void:
 	assert_string_starts_with(line, "[W][A][S][D]: caminar.")
 	assert_string_contains(line, "[E]: recoger")
 	assert_string_contains(line, "[F]: usar")
-	assert_string_contains(line, "Nadar cansa.")
+	assert_string_contains(line, "El agua cansa.")
 	assert_false(line.contains("%s"), "every key filled in")
 	var lines: int = ceili(float(line.length()) * 6.0 / LibretaCard.TEXT_WIDTH) + 1
 	assert_lt(lines, LibretaCard.MAX_LINES, "it fits the card")

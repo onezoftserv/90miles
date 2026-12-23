@@ -88,9 +88,9 @@ def still_quinceanera():
         ".............kpp333333333333ppk.............",
         ".............kBb33kk3333kk33bBk.............",
         ".............kbB3kwk3333kwk3Bbk.............",
-        ".............kBbm33333333333mBk.............",
-        "............kpbkmm33kwwwk33mkBbk............",
-        "............kBbkkB333rrr33Bkkppk............",
+        ".............kBb33333333333t3Bk.............",
+        "............kpbkt333bwwb333tkBbk............",
+        "............kBbkkB333bb333Bkkppk............",
         ".............kbk.kkB33333kk.kbk.............",
         ".............kpk..kkB33kkkk.kpk.............",
         "..............k..k1mk33km1mk.k..............",
@@ -104,7 +104,7 @@ def still_quinceanera():
 
 
 def still_padre():
-    """Her father: a white guayabera, a tear, all his teeth, and her hand from as near as the dress lets him."""
+    """Her father: a white guayabera, a tear and a smile at once, and her hand from as near as the dress lets him."""
     return rows_as([
         "....................kkkkkk..........",
         "..................kknnnnnnkk........",
@@ -116,8 +116,8 @@ def still_padre():
         "...............kC3wk33wk33Bnk.......",
         "...............kz33333333BBBk.......",
         "...............kz3333333332Bk.......",
-        "................kknnnnnn33Bk........",
-        "................k33wwwww3Bkk........",
+        "................kk3nnnn333Bk........",
+        "................k33BwwB33Bkk........",
         ".................kk33333Bkkwkk......",
         "...................kk3BkkwwwwCk.....",
         "..kk..............kwwkwwwwwwwCCk....",
@@ -156,7 +156,7 @@ def still_tia():
         "........krPwkwPTTwkwPTrk........",
         ".kk.k...kyTPPPT22TPPPTyk........",
         "kTkkTk.k.kTTTTTTTTTT2kk.........",
-        "kTkkTkkTk.kTTTkrrTT2k...........",
+        "kTkkTkkTk.kTTTkBBTT2k...........",
         "kTTkTkTTk..kkTTTTT2kk...........",
         "kTTTTTTTk...kwCwCwCkk...........",
         "kTTTTTTkkkkkkGGgGGGGek..........",
@@ -190,7 +190,7 @@ def still_pareja():
         "..knnBB33k333k........kT1kTTTBBBBbbbk......",
         "..kBBnB33k333k........k11kTTTTBBTBbk.......",
         "...kBBB33w3333k......kT11TTTTT22TBk........",
-        "...kkBBB3333Bk........kRTTTTT222kk.........",
+        "...kkBBB3333Bk........k2TTTTT222kk.........",
         ".....kkBB33kk..........kkTTT22kk...........",
         ".....kwwPkk..............kk2Tk.............",
         "....kwwwwPkkkkkkkkkkkkkkkkTTTXk............",
@@ -228,7 +228,7 @@ def still_vuelta():
         "..kTTbTT1k111kkwwCk.....kT2n33kk33kk3nk.....",
         "...kTTTT1w1111wwCk.......kT233k333333kk.....",
         "...kkTTT1111Tkwwk........kkxB3333333Bk......",
-        ".....kkTT11kkwwk..........kxxB33rr3Bk.......",
+        ".....kkTT11kkwwk..........kxxB33bb3Bk.......",
         ".....kwwPkkwwwk...........kXxxkBBBkxxk......",
         "....kwwwwPwwwk.............kkxxxxxxXXXkkk...",
         "....kwwCwwwCk................kxxxxXXXQk33k..",
@@ -261,7 +261,7 @@ def still_solo():
         ".kT2kk..kTTTTTTTTVVVVk......",
         ".kTTTk..kkkTTTkkkTTVVk......",
         ".kTT2k.kTTTTTTTTTT2Tk.......",
-        "..kwwkkkTRRTTTTRR2Tkk.......",
+        "..kwwkkkTTTTTTTT22Tkk.......",
         "..kwwwkkkTTkTTk222kk........",
         "...kwwwkkkTTkkT2kkk.........",
         "....kwwwwkkkkwwCkk..........",

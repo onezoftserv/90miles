@@ -84,6 +84,7 @@ func test_the_dark_lighthouses_flame_is_in_its_lantern() -> void:
 func test_what_burns_is_not_darkened_by_the_night() -> void:
 	var generator := Generator.new()
 	add_child_autofree(generator)
+	generator.setup(null, GameState.content.get_entry(&"pois", &"planta_electrica") as PoiData)
 	var glow := generator.get_node(NodePath(Generator.GLOW_NODE)) as Node2D
 	assert_eq((glow.material as CanvasItemMaterial).light_mode, CanvasItemMaterial.LIGHT_MODE_UNSHADED)
 	assert_null(generator.material, "its smoke is a thing in the night")

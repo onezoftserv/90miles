@@ -1,0 +1,11 @@
+Pack: Tiny, Tiny Heroes - Animals
+Author: Kacper Woźniak (thkaspar)
+Licence: CC BY 4.0
+Source: https://thkaspar.itch.io/tth-animals
+Files: gull_peck.png (la-tierra-viva: 2 frames of 16x16, the side-facing seagull of creatures/seagull.png redrawn bending down, its beak in the sand; modified: body lowered, neck and head redrawn, feet kept; written by tools/art/small_life.py) and gull_peck_frames.tres, which adds them to the seagull's own frames
+
+Work: 90 Millas small life (la-tierra-viva)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: butterfly.png (3 frames of 5x5 a row, a yellow one and a pink one: wings open, half shut, shut); dragonfly.png (2 frames of 7x5); passing_bird.png (3 frames of 9x7: a small white bird flying, wings up, level and down); foot_ring.png (4 frames of 14x5 a row: the ring that opens round a thin and a thick thing standing in the water); mud_bubble.png (3 frames of 5x3); item_sparkle.png (3 frames of a 5x5 star); cloud_shadow.png (the shadows of three small clouds, 160x80 each, one flat colour). All written by tools/art/small_life.py from letters and numbers in it

@@ -24,6 +24,11 @@ const SOURCE: StringName = &"al_bate"
 const NOT_SWUNG: float = INF
 ## No connection is allowed more than this, in seconds.
 const MOST_LAG_S: float = 0.4
+## la-gente-tambien: a stick for a batter whose own this peer does not know (only the host and they do); how many
+## dots a batted ball trails; and how long after a long one its batter jumps.
+const ANY_BAT: StringName = &"driftwood"
+const TRAILS: Dictionary[Result, int] = {Result.FOUL: 1, Result.HIT: 2, Result.HOMER: 3}
+const JUMP_S: float = 0.35
 
 
 ## Host: one ball in the air.
@@ -55,6 +60,8 @@ var _with_bat: Dictionary[int, bool] = {}
 var _strikes: Dictionary[int, int] = {}
 var _lifted_at_s: Dictionary[int, float] = {}
 var _said: int = 0
+# Every peer: the pitch on its way to each batter, as it is drawn.
+var _pitches: Dictionary[int, BallFly] = {}
 # When the pitch on its way to this peer's own player is past, on this peer's clock.
 var _coming_until_s: float = -INF
 
@@ -125,8 +132,18 @@ func is_coming() -> bool:
 
 ## Host: how late `peer_id`'s presses come, counted from when the host sent what they answer.
 func lag_s(peer_id: int) -> float:
+	return 0.0 if peer_id == CoopSession.HOST_ID else _round_trip_s(peer_id)
+
+
+# How long after a ball reaches `batter` this peer may still be told of a late swing at it: the host waits as long as
+# their line takes, and its word takes as long to come back.
+func _answer_s(batter: int) -> float:
+	return tuning.foul_s + (lag_s(batter) if multiplayer.is_server() else maxf(_round_trip_s(CoopSession.HOST_ID), Pelea.LINE_SLACK_S))
+
+
+func _round_trip_s(peer_id: int) -> float:
 	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
-	if peer_id == CoopSession.HOST_ID or peer == null:
+	if peer == null:
 		return 0.0
 	var line: ENetPacketPeer = peer.get_peer(peer_id)
 	return 0.0 if line == null else clampf(line.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) / 1000.0, 0.0, MOST_LAG_S)
@@ -311,7 +328,16 @@ func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
 		return
 	_look(giver, giver.position.direction_to(to.position))
 	_say(pitcher, tuning.pitch_es, tuning.pitch_en, nth)
-	_draw_fly(StringName(item_id), giver.position + giver.drawn_off, to.position + to.drawn_off, tuning.pitch_s, tuning.hop_px * 0.5, to if batter == multiplayer.get_unique_id() else null)
+	_end_pitch(batter)
+	var fly := _draw_fly(StringName(item_id), giver.position + giver.drawn_off, to.position + to.drawn_off, tuning.pitch_s, tuning.hop_px * 0.5, to if batter == multiplayer.get_unique_id() else null)
+	fly.batter = to.get_node_or_null(^"Look") as PlayerLook
+	fly.stays_s = _answer_s(batter)
+	if fly.batter != null:
+		var held := ToolVerbs.held_item(to) if multiplayer.is_server() or batter == multiplayer.get_unique_id() else null
+		if held == null or not tuning.bats.has(held.id):
+			held = GameState.content.get_entry(&"items", ANY_BAT) as ItemData
+		fly.stance = BattingStance.take(fly.batter, giver.position - to.position, held)
+	_pitches[batter] = fly
 	pitched.emit(pitcher, batter, StringName(item_id))
 	if batter == multiplayer.get_unique_id():
 		_coming_until_s = session.clock.call() + tuning.pitch_s + tuning.foul_s + Pelea.LINE_SLACK_S
@@ -321,9 +347,13 @@ func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func show_strike(batter: int, bat_id: String, out: bool, nth: int) -> void:
+	_end_pitch(batter)
 	_swing(batter, Vector2.ZERO, bat_id, false)
 	missed.emit(batter, out)
 	if out:
+		var look := _look_of(batter)
+		if look != null:
+			look.acts.duel.lose()
 		_say(batter, tuning.struck_out_es, tuning.struck_out_en, nth)
 	else:
 		_say(batter, tuning.strike_es, tuning.strike_en, nth)
@@ -333,11 +363,16 @@ func show_strike(batter: int, bat_id: String, out: bool, nth: int) -> void:
 func show_batted(batter: int, item_id: String, from: Vector2, spot: Vector2, fly_s: float, bat_id: String, result: int, nth: int) -> void:
 	if item_id.length() > 64 or not from.is_finite() or not spot.is_finite() or not is_finite(fly_s):
 		return
+	_end_pitch(batter)
 	_swing(batter, from.direction_to(spot), bat_id, true)
 	batted.emit(batter, StringName(item_id), spot, fly_s, result as Result)
-	_draw_fly(StringName(item_id), from, spot, fly_s, tuning.hop_px * (2.0 if result == Result.HOMER else 1.0), null, true)
+	_draw_fly(StringName(item_id), from, spot, fly_s, tuning.hop_px * (2.0 if result == Result.HOMER else 1.0), null, true).trail = TRAILS.get(result, 0)
 	match result:
 		Result.HOMER:
+			create_tween().tween_callback(func() -> void:
+				var look := _look_of(batter)
+				if look != null:
+					look.cheer()).set_delay(JUMP_S)
 			_say(batter, tuning.homer_es, tuning.homer_en, nth)
 		Result.HIT:
 			_say(batter, tuning.hit_es, tuning.hit_en, nth)
@@ -374,7 +409,20 @@ func _look(body: PlayerBody, toward: Vector2) -> void:
 		look.call(&"bounce_swing", toward)
 
 
-func _draw_fly(item_id: StringName, from: Vector2, to: Vector2, life_s: float, hop_px: float, closes_on: PlayerBody, marks_spot: bool = false) -> void:
+func _look_of(peer_id: int) -> PlayerLook:
+	var body := session.body(peer_id)
+	return body.get_node_or_null(^"Look") as PlayerLook if body != null else null
+
+
+# The pitch to `batter` is settled: neither it nor the stance is drawn any longer.
+func _end_pitch(batter: int) -> void:
+	var fly: Variant = _pitches.get(batter)
+	_pitches.erase(batter)
+	if is_instance_valid(fly):
+		(fly as BallFly).leave()
+
+
+func _draw_fly(item_id: StringName, from: Vector2, to: Vector2, life_s: float, hop_px: float, closes_on: PlayerBody, marks_spot: bool = false) -> BallFly:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
 	var fly := BallFly.new()
 	fly.from = from
@@ -385,6 +433,7 @@ func _draw_fly(item_id: StringName, from: Vector2, to: Vector2, life_s: float, h
 	fly.marks_spot = marks_spot
 	fly.texture = PlantLooks.shown_icon(item, session) if item != null else null
 	session.add_child(fly)
+	return fly
 
 
 func _say(peer_id: int, es: PackedStringArray, en: PackedStringArray, nth: int) -> void:

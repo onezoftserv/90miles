@@ -33,10 +33,6 @@ const STANDARD_PATH: String = "res://resources/creature_motion_tuning.tres"
 ## The gap left between the mouth and the middle of the one bitten.
 @export var bite_gap_px: float = 5.0
 @export var bite_least_px: float = 4.0
-## con-dientes: a shark's jaws open this far from the middle of the one struck (beside a swimmer's head,
-## which is drawn over them), and the farthest that picture is drawn from its body.
-@export var strike_gap_px: float = 10.0
-@export var strike_reach_px: float = 44.0
 
 @export_group("Struck")
 ## How far a blow pushes the drawing at each step of `recoil_step_s`, and the same for one too big to push.

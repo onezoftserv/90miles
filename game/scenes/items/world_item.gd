@@ -72,6 +72,8 @@ var revealed: bool = false
 
 ## loot-fling: where its flight starts (session coordinates); INF: it was not thrown.
 var fly_from: Vector2 = Vector2.INF
+## la-gente-tambien: how high over that spot the hands are that it leaves (0: it comes from the ground). Drawing only.
+var hand_px: float = 0.0
 ## loot-fling: seconds of flight left (0: on the ground).
 var fly_left_s: float = 0.0
 ## el-bote: seconds of the landing hop left (0: lying still).
@@ -195,7 +197,7 @@ func fly_offset() -> Vector2:
 			return Vector2.ZERO
 		return Vector2(0.0, -roundf(sin(PI * (1.0 - bounce_left_s / BOUNCE_S)) * BOUNCE_PX))
 	var t: float = 1.0 - fly_left_s / flight_s()
-	return ((fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if thrown or set_down else FLY_HOP_PX))).round()
+	return ((fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if thrown or set_down else FLY_HOP_PX) - hand_px * (1.0 - t))).round()
 
 
 # las-manos-en-la-obra D1: whether it is still in the hand, or in the creature, that the swing under way will

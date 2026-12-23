@@ -343,6 +343,8 @@ func turn_page(to_endings: bool) -> void:
 ## lo-visto: turns the page to `to`.
 func show_side(to: PageSide) -> void:
 	var turned: bool = side != to
+	if turned:
+		LeafTurn.play($Panel as Control, to < side, 2.0)
 	side = to
 	heading.text = [HEADING, ENDINGS_HEADING, SEEN_HEADING, RAFT_HEADING][to]
 	turn_button.text = HEADING if to == PageSide.ENDINGS else ENDINGS_HEADING

@@ -28,6 +28,9 @@ enum Flow {
 	RECUERDOS,
 }
 
+## de-una-pantalla-a-otra: one screen began to give way to the next on this peer (`turn_page`).
+signal page_turned
+
 ## el-que-se-va-primero: said as an island begins, STOP_WAITS_S in, to whoever has played for STOP_AFTER_S.
 const STOP_HERE: String = "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
 const STOP_HERE_GUEST: String = "Buen momento pa' parar, si hace falta: que guarde quien hospeda."
@@ -48,6 +51,8 @@ const HOST_LOST_SCENE: PackedScene = preload("res://scenes/ui/host_lost_screen.t
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const TINT_SCENE: PackedScene = preload("res://scenes/world/day_night_tint.tscn")
 const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
+## de-una-pantalla-a-otra: from a player's feet to their middle, in pixels of the world.
+const MIDDLE_PX: Vector2 = Vector2(0.0, -10.0)
 ## A run's first morning: the clock reads 06:00, the start of dawn (docs/GAME_DESIGN.md §5).
 const RUN_START_TIME_S: float = 0.0
 ## The title's line when hosting failed and the backend table has no line for the reason (an
@@ -57,6 +62,9 @@ const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 ## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
 const PUT_AWAY_S: float = 3.0
+## de-una-pantalla-a-otra: what works a button or moves the focus, so nothing of it reaches a screen in the dark.
+const MENU_ACTIONS: Array[StringName] = [&"ui_accept", &"ui_cancel", &"ui_up", &"ui_down", &"ui_left",
+	&"ui_right", &"ui_focus_next", &"ui_focus_prev"]
 ## ultima-vuelta: how often the picture's fit to the window is looked at.
 const FIT_EVERY_S: float = 0.5
 
@@ -116,6 +124,9 @@ var fade: ScreenFade
 var load_wait: LoadWait
 ## contar-un-fallo: what the game's log keeps of this launch.
 var trail: RunTrail
+## de-una-pantalla-a-otra: a shell that is not the game itself (a test's, a bot's, a recording's) goes from
+## screen to screen in one frame, so nothing it does or shows sits under a fade, unless it says so here.
+var with_pages: bool = false
 ## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays or the mouse rests.
 var pointer_hidden: bool:
 	get:
@@ -155,6 +166,9 @@ var _request: NetRequest
 var _sat_down_s: float = 0.0
 # quien-toca: the game this copy was last inside of when its host left (its target's label), "" when none.
 var _was_in: String = ""
+# toc-toc: the target of the "Toc, toc" this copy got in by last, and until when its way back is tried.
+var _way_in: NetJoinTarget = null
+var _way_back_until_s: float = 0.0
 # A join of this shell is under way: from the request until it fails, is cancelled, or its lobby
 # or run shows.
 var _joining: bool = false
@@ -259,6 +273,16 @@ func _ready() -> void:
 func _input(event: InputEvent) -> void:
 	InputLabels.note(event)
 	pointer.heard(event)
+	# de-una-pantalla-a-otra: a press in the dark picks nothing on a menu nobody can see yet; the fade, which
+	# hears it first, took it as its skip. (In a run it goes on to the game; the summary holds its own
+	# buttons, and the host-lost screen stands over the fade, in plain sight.)
+	if not flow in [Flow.RUN, Flow.SUMMARY, Flow.HOST_LOST] and fade != null and (fade.is_dark() or fade.pressed_in_the_dark) and _picks(event):
+		get_viewport().set_input_as_handled()
+
+
+# A press or a release that would work a button or move the focus.
+static func _picks(event: InputEvent) -> bool:
+	return event is InputEventMouseButton or MENU_ACTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -374,6 +398,23 @@ func apply_pixel_filter() -> void:
 		return
 	get_window().content_scale_mode = PixelFilter.stretch_mode(settings.pixel_filter)
 	get_window().oversampling = PixelFilter.font_oversampling(settings.pixel_filter)
+
+
+## de-una-pantalla-a-otra: whether a run begins and ends on a fade here: the game itself always, on a computer or
+## in a phone's frame; a shell that a test, a bot or a recording holds only when it is told (`with_pages`).
+func turns_pages() -> bool:
+	return with_pages or framed or (is_inside_tree() and get_tree().current_scene == self)
+
+
+## de-una-pantalla-a-otra: the screen on show is about to give way to a run (`opens`) or a run to a screen:
+## it darkens as it was, the next one already stands under it, and that one comes up. This peer's own
+## picture only: nothing waits for it and nothing is sent.
+func turn_page(opens: bool = false) -> void:
+	if not turns_pages():
+		return
+	fade.cover(fade.tuning.travel_color)
+	fade.opening = opens
+	page_turned.emit()
 
 
 func show_title() -> void:
@@ -656,7 +697,10 @@ func _on_display_changed() -> void:
 func show_join() -> void:
 	var join := _show(JOIN_SCENE, Flow.JOIN) as JoinScreen
 	join.back_requested.connect(back_to_title)
+	join.settings = settings
 	join.remember(settings.last_address)
+	join.target_requested.connect(_join_target)
+	join.target_given_up.connect(_stop_joining)
 	join.connect_requested.connect(func(address: String, join_port: int) -> void:
 		settings.last_address = NetPeers.spoken_address(address, join_port)
 		settings.save()
@@ -808,7 +852,22 @@ func _show_opening() -> void:
 
 # Kept for the join screen and tests: an address and port.
 func _join(address: String, join_port: int) -> void:
-	_join_target(NetJoinTarget.at_address(address, join_port))
+	var same_way: bool = _is_way_back_open() and NetPeers.spoken_address(address, join_port) == _way_in.label
+	_join_target(_way_in if same_way else NetJoinTarget.at_address(address, join_port))
+
+
+# toc-toc: whether who came in by a "Toc, toc" and lost the line would still find the body waiting, by the port the
+# host goes on calling at.
+func _is_way_back_open() -> bool:
+	return _way_in != null and float(clock.call()) < _way_back_until_s
+
+
+# toc-toc: the friend stopped waiting for the host's call and is back at the join screen.
+func _stop_joining() -> void:
+	_request = null
+	_joining = false
+	_end_run()
+	NetManager.leave()
 
 
 ## Joins `target` (an address, or a platform token). The run is built only once the client peer
@@ -906,6 +965,7 @@ func _on_joining() -> void:
 	session.local_name = settings.player_name
 	session.roster_updated.connect(_refresh_lobby)
 	session.lobby_received.connect(func(in_run: bool) -> void:
+		_way_in = _request.target if _request != null and _request.target != null and _request.target.from_port > 0 else null
 		if in_run:
 			_enter_run()
 		elif not (session.local_reading and flow == Flow.SUMMARY):
@@ -943,20 +1003,26 @@ func _on_join_failed() -> void:
 	if not _joining and not screen is JoinScreen:
 		return
 	_joining = false
-	var asked: String = _request.target.label if _request != null and _request.target != null else ""
+	var target: NetJoinTarget = _request.target if _request != null else null
+	var asked: String = target.label if target != null else ""
 	_request = null
 	_end_run()
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
 	# quien-toca: a door that opened before needs no firewall advice: the line dropped, or its host closed the game.
-	if NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in:
+	# toc-toc: in by that, no door ever opened: the two games called each other, for as long as the body waits.
+	var was_in: bool = NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in \
+			and (_way_in == null or target == _way_in and _is_way_back_open())
+	if was_in and _way_in != null:
+		text = Habla.t(JoinScreen.NOT_BACK_YET)
+	elif was_in:
 		text = Habla.t(JoinScreen.NOT_OPEN_YET)
 		if NetManager.last_failure == NetFailure.Reason.NO_ANSWER_OUTSIDE:
 			text = "%s %s" % [text, Habla.t(JoinScreen.PORT_AGAIN)]
 		elif NetManager.last_failure == NetFailure.Reason.HOME_ADDRESS:
 			text = "%s %s" % [text, Habla.t(JoinScreen.SAME_NET)]
-	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
+	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure, was_in)
 
 
 # An invite or a platform "join game". Taken on the next idle step if a menu screen shows,
@@ -1008,6 +1074,7 @@ func _on_host_lost() -> void:
 		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	_was_in = _request.target.label if _request != null and _request.target != null else ""
+	_way_back_until_s = float(clock.call()) + CoopSession.DISCONNECT_DOWNED_S
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
@@ -1015,6 +1082,9 @@ func _on_host_lost() -> void:
 		_backdrop.visible = true
 		_end_run.call_deferred()
 		return
+	# de-una-pantalla-a-otra: out of a run it is a page; the screen that says it stands over the dark.
+	if flow == Flow.RUN:
+		turn_page()
 	# vuelve-a-entrar: in a run the body waits, so the way back is one press.
 	var in_run: bool = flow == Flow.RUN
 	var way_back: NetJoinTarget = _request.target if in_run and _request != null and _request.kind == NetRequest.Kind.JOIN else null
@@ -1064,10 +1134,15 @@ func _return_to_run(target: NetJoinTarget) -> void:
 
 
 ## me-estan-llamando: joins the friend's game this copy is in, or has just lost, once more. False, with nothing
-## changed, when it hosts, plays alone or is in none.
+## changed, when it hosts, plays alone or is in none, or when this copy has heard that the host kept the run for
+## another day or gave it up.
 func join_again() -> bool:
 	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
 		return false
+	if host_lost_screen != null and host_lost_screen.closed or is_instance_valid(session) and (session.put_away or session.called_off):
+		return false
+	# quien-toca: if nobody answers, it is not for a firewall: this very door opened before.
+	_was_in = _request.target.label
 	# irse-tambien-cuenta: nobody may be there to answer.
 	if flow == Flow.RUN and session != null:
 		_add_up_cut(_how_it_went())
@@ -1213,6 +1288,7 @@ func _restart_solo() -> void:
 func _rematch() -> void:
 	if session == null or not session.multiplayer.is_server():
 		return
+	turn_page()
 	var kept_looks: Dictionary[int, int] = session.look_slots()
 	_end_run()
 	_rematch_lobby = true
@@ -1232,6 +1308,8 @@ func _on_rematch_called() -> void:
 	MenuSounds.say(MenuSoundTuning.Said.CALLED)
 	# al-bote: whoever is still reading how it went keeps their summary up, and goes when they are done.
 	var reading: SummaryScreen = screen as SummaryScreen if flow == Flow.SUMMARY else null
+	if reading == null:
+		turn_page()
 	_on_joining()
 	if reading == null:
 		show_lobby(false)
@@ -1245,6 +1323,7 @@ func _on_rematch_called() -> void:
 func _to_the_boat() -> void:
 	if session == null:
 		return
+	turn_page()
 	# cada-cosa-a-su-hora: they sit down, as the host hears them do.
 	MenuSounds.say(MenuSoundTuning.Said.ABOARD)
 	session.done_reading()
@@ -1321,6 +1400,9 @@ func _leave_for_later() -> void:
 ## Ends the run (if any), cancels a host or join under way, goes offline and shows the title; before it, once, the
 ## summary of a run a guest did not get back into (aunque-se-caiga).
 func back_to_title() -> void:
+	# de-una-pantalla-a-otra: out of a run or its summary is a page; from one menu to another is not.
+	if flow == Flow.RUN or flow == Flow.SUMMARY:
+		turn_page()
 	if _cut == null:
 		_close_cut()
 	_request = null
@@ -1439,6 +1521,7 @@ func _enter_run() -> void:
 	_rematch_lobby = false
 	if flow == Flow.RUN:
 		return
+	turn_page(true)
 	_close_screen()
 	flow = Flow.RUN
 	_sat_down_s = clock.call()
@@ -1654,7 +1737,7 @@ func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:
 
 
 func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
-	body.meters.died.connect(_on_player_died)
+	body.meters.died.connect(_on_player_died.bind(body))
 	# la-experiencia: the run's easing on this player's meters (only the host's meters tick).
 	Experiencia.apply_to(body)
 	# The camera stays over the island, never past its edge.
@@ -1669,9 +1752,9 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 			recuerdos.bring(body)
 
 
-func _on_player_died() -> void:
+func _on_player_died(fell: PlayerBody) -> void:
 	_died_at_s = clock.call()
-	_check_run_over()
+	_check_run_over(fell)
 
 
 # cada-cosa-a-su-hora: seconds that the bells of the last death still ring. A run may end long after it, as a friend
@@ -1817,7 +1900,8 @@ func _offer_a_stop() -> void:
 # The run ends when nobody is left playing and no island is next: every player is dead, or has
 # left by a route on an island that names no next one. A dropped player keeps it open until they
 # are removed (they may come back); the removal checks again.
-func _check_run_over() -> void:
+# de-una-pantalla-a-otra: `fell` is whoever has just died, when that is why it is asked.
+func _check_run_over(fell: PlayerBody = null) -> void:
 	if flow != Flow.RUN or session == null:
 		return
 	if travel.check() != IslandTravel.Outcome.OVER:
@@ -1856,7 +1940,14 @@ func _check_run_over() -> void:
 		saving.ended(run_perfil)
 	# travel-fade: white for this peer's landing, black for every other ending. The summary is
 	# already up under it.
-	fade.cover(fade.ending_colour(made.ending))
+	# de-una-pantalla-a-otra: any end but a landing holds its last moment for a breath first, and a death closes, on
+	# every screen, on the last one to fall.
+	if made.ending:
+		fade.cover(fade.ending_colour(true))
+	elif fell != null and not travel.devuelto:
+		fade.close_on(fade.ending_colour(false), _middle_of.bind(fell.get_instance_id()))
+	else:
+		fade.cover_ending(fade.ending_colour(false))
 	WeatherManager.stop()
 	# The HUD (and its pause menu) goes with the run: nothing under the summary can pause it. It
 	# stops taking input first, so no key reaches it in the frame before it is freed (inventory-hud).
@@ -1874,6 +1965,18 @@ func _check_run_over() -> void:
 	# The run's own profile object: a keeper still standing behind the summary never saves over it. al-bote:
 	# before the summary shows, so a client's focus is on what they won and not on the way out.
 	summary.perfil = run_perfil
+	if turns_pages():
+		summary.turn_page = turn_page
+	if turns_pages() or fade.phase == ScreenFade.Phase.CLOSE:
+		summary.in_the_dark = fade.is_dark
+	if fade.phase == ScreenFade.Phase.CLOSE:
+		summary.stay_unseen(fade.uncovering)
+		# Nobody's last words are cut by the edge of the dark, nor the crossing's own bar and lines.
+		get_tree().call_group(SpeechBubble.GROUP, &"hide")
+		get_tree().call_group(BossBar.GROUP, &"hide")
+		for crossing: Node in crossings:
+			if is_instance_valid(crossing) and crossing.has_node(^"Hud"):
+				(crossing.get_node(^"Hud") as CanvasLayer).hide()
 	summary.show_summary(made, "Otra vez" if solo or hosting else "", session.multiplayer.get_unique_id())
 	if not solo and not hosting:
 		summary.show_waiting_for_host()
@@ -1936,6 +2039,9 @@ func _show_cut() -> void:
 	# There is no run behind this one.
 	_backdrop.visible = true
 	summary.clock = clock
+	if turns_pages():
+		summary.turn_page = turn_page
+		summary.in_the_dark = fade.is_dark
 	summary.perfil = _cut_perfil
 	# They may have been in a lobby since, and spent some there.
 	summary.perfil.refresh()
@@ -1998,6 +2104,14 @@ func _close_cut() -> void:
 func _save_cut() -> void:
 	if _cut_perfil != null and _cut_perfil.unsaved:
 		_cut_perfil.save()
+
+
+# de-una-pantalla-a-otra: where the middle of the player `body_id` is on this screen, INF once they are gone.
+func _middle_of(body_id: int) -> Vector2:
+	var body := instance_from_id(body_id) as PlayerBody
+	if body == null or not body.is_inside_tree():
+		return Vector2.INF
+	return world_view.get_global_transform() * (body.get_global_transform_with_canvas().origin + MIDDLE_PX)
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was

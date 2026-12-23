@@ -7,19 +7,10 @@
 shader_type canvas_item;
 
 #include "res://scenes/art/art_common.gdshaderinc"
+#include "res://scenes/art/ground_fill.gdshaderinc"
 
-// The key colours, one texel each, and under the same column the ground's two looks (tools/art/ground.py).
-uniform sampler2D fill_keys : filter_nearest;
-uniform sampler2D fills : filter_nearest;
-uniform int fill_px = 64;
 // The layers' canvas position: a tile layer draws its tiles in quadrants, each with its own origin.
 uniform vec2 origin = vec2(0.0);
-// How broad the patches of the second look are, in px, and how much of the ground they take.
-uniform float patch_px = 88.0;
-uniform float patch_cut = 0.14;
-// The beach (the first fill) shows less of its damp look than the other grounds do of theirs.
-uniform float beach_cut = 0.34;
-
 varying vec2 ground_px;
 
 void vertex() {
@@ -31,17 +22,9 @@ void vertex() {
 void fragment() {
 	vec4 texel = texture(TEXTURE, UV);
 	if (texel.a > 0.5) {
-		int count = textureSize(fill_keys, 0).x;
-		for (int fill = 0; fill < count; fill++) {
-			if (art_same_rgb(texel.rgb, texelFetch(fill_keys, ivec2(fill, 0), 0).rgb)) {
-				vec2 px = floor(ground_px);
-				float broad = art_noise(px / patch_px, uint(fill) * 2u + 11u);
-				float fine = art_noise(px / (patch_px * 0.3), uint(fill) * 2u + 12u);
-				int second = broad + fine * 0.35 > (fill == 0 ? beach_cut : patch_cut) ? 1 : 0;
-				ivec2 at = ivec2(mod(px, vec2(float(fill_px))));
-				texel.rgb = texelFetch(fills, at + ivec2(fill, second) * fill_px, 0).rgb;
-				break;
-			}
+		int fill = ground_key(texel.rgb);
+		if (fill >= 0) {
+			texel.rgb = ground_fill(fill, floor(ground_px), ground_cut(fill));
 		}
 	}
 	COLOR = texel * art_modulate;

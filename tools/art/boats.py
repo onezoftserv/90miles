@@ -1065,6 +1065,307 @@ def jet_ski():
     return sheet([jet_ski_frame(False, 0), bob(jet_ski_frame(False, 0)), jet_ski_frame(True, 0), jet_ski_frame(True, 1)])
 
 
+# --- the launch and the scooter from their ends --------------------------------------------------------
+
+# A vessel that turns is seen end-on for as long as it heads up or down the picture: from the stern as it goes
+# away, from the bow as it comes. Its length is drawn as short as a deck's breadth is in the side view, and its
+# place in the game lies as deep in the picture as in the side view. The sides stand in the water higher up than the
+# end that is near us, so they are cut along the water's own line here and only the near end goes under it.
+
+class EndHull:
+    """A hull from its bow or its stern: half how wide the deck is on each row, from `top`, its far end, to `low`,
+    its near one, about the line between columns middle - 1 and middle."""
+
+    def __init__(self, middle, widths, top):
+        self.middle, self.widths, self.top = middle, widths, top
+        self.low = top + len(widths) - 1
+
+    def half(self, y):
+        return self.widths[max(0, min(y - self.top, len(self.widths) - 1))]
+
+
+def lerp_rows(points):
+    """Whole half widths, a row each, through (row, half width) points on a round line."""
+    rows = []
+    for (y0, a), (y1, b) in zip(points, points[1:]):
+        for y in range(y0, y1):
+            rows.append(round(a + (b - a) * (y - y0) / (y1 - y0)))
+    rows.append(round(points[-1][1]))
+    return rows
+
+
+def end_deck(image, hull, salt=71):
+    """Grey boards across the hull, and the inside of its two sides."""
+    for y in range(hull.top, hull.low + 1):
+        half = hull.half(y)
+        for x in range(hull.middle - half, hull.middle + half):
+            edge = min(x - (hull.middle - half), hull.middle + half - 1 - x)
+            key = "d" if (y - hull.top) % 4 != 3 else "D"
+            if (y - hull.top) % 4 == 0 and noise(x // 6, y // 4, salt) < 0.5:
+                key = "a"
+            if edge < 3:
+                left = x < hull.middle
+                key = ("D" if left else "s") if edge == 2 else ("d" if left else "a")
+            dot(image, x, y, key)
+
+
+def end_rail(image, hull, cap="was"):
+    """The gunwale's top round both sides."""
+    for y in range(hull.top, hull.low + 1):
+        half = hull.half(y)
+        dot(image, hull.middle - half - 1, y, cap[1])
+        dot(image, hull.middle + half, y, cap[2])
+        # where the hull widens the rail runs on along the row, so it has no gap
+        for step in range(min(hull.half(y - 1) if y > hull.top else 0, half - 1), half):
+            dot(image, hull.middle - step - 1, y, cap[0])
+            dot(image, hull.middle + step, y, cap[0])
+
+
+def launch_cabin(image, middle, foot, half, tall, deep):
+    """The wheelhouse from its front or its back: wall, roof seen from above, and what stands on the roof."""
+    top = foot - tall
+    rect(image, middle - half, top, half * 2, tall, "C")
+    rect(image, middle - half, top, 2, tall, "w")
+    rect(image, middle + half - 3, top, 3, tall, "s")
+    rect(image, middle - half, foot - 1, half * 2, 1, "s")
+    for row in range(top + 14, foot - 1, 8):
+        rect(image, middle - half + 1, row, half * 2 - 2, 1, "s")
+    rect(image, middle - half, top + 20, half * 2, 3, "J")
+    # the roof, its front edge hanging over
+    left, wide = middle - half - 2, half * 2 + 4
+    rect(image, left, top - deep, wide, deep - 3, "s")
+    rect(image, left + wide - 3, top - deep, 2, deep, "a")
+    rect(image, left + 1, top - deep, wide - 2, 1, "w")
+    rect(image, left, top - 3, wide, 1, "a")
+    rect(image, left, top - 2, wide, 4, "d")
+    rect(image, left, top - 1, wide, 1, "a")
+    return top
+
+
+def bow_rail(image, hull, first, last, near, high=7):
+    """The thin steel rail round the fore deck, on rows first to last of the gunwale: no line round it. `near`
+    when the bow is the end toward us."""
+    edge = {}
+    for y in range(first, last + 1):
+        for x in range(hull.middle - hull.half(y), hull.middle + hull.half(y)):
+            if near or x not in edge:
+                edge[x] = y
+    outer = sorted(edge)
+    for x in outer:
+        dot(image, x, edge[x] - high, "C")
+        if (x - hull.middle) % 2:
+            dot(image, x, edge[x] - high + 4, "a")
+    for x in outer[::6] + [outer[-1]]:
+        for y in range(edge[x] - high + 1, edge[x]):
+            dot(image, x, y, "a")
+
+
+def end_wake(image, foot, phase, reach, tall, salt=61):
+    """Thrown water round the end that is near us: `foot(a)` is the water's row `a` columns from the middle."""
+    mid = image.width // 2
+    lumps = (0, 0, 1, 1, 2, 2, 1, 1, 0, 0, 0, 1, 1)
+    for x in range(mid - reach, mid + reach):
+        a = abs(x - mid + 0.5)
+        t = a / reach
+        high = tall * (1 - t) ** 0.8 * (0.75 + 0.25 * min(t * 4, 1))
+        high = max(round(high - (lumps[(round(a) + phase * 5) % len(lumps)] if high > 2 else 0)), 1)
+        low = foot(a)
+        if t > 0.8 and noise(x + phase, salt) < 0.4:
+            continue
+        lay_foam(image, x, low - high, low, phase, salt)
+    for x, y in ((mid - reach + 4, tall + 1), (mid + reach - 6, tall), (mid - reach // 2, tall + 3), (mid + reach // 2, tall + 2)):
+        dot(image, x + phase, foot(abs(x - mid)) - y - phase, "w")
+
+
+def lap(image, foot, first, last):
+    """The water's light line along sides that stand in it above the row it is cut at."""
+    mid = image.width // 2
+    for x in range(mid - last, mid + last):
+        a = abs(x - mid + 0.5)
+        if a >= first:
+            dot(image, x, foot(a), "z")
+
+
+LAUNCH_RING = (".wooow.", "wwooowC", "oos.soo", "ow...oo", "oos.soB", "wwooBCs", ".woBBs.")
+SEARCHLIGHT_FRONT = ("..CCCCC..", ".CCsssCs.", "CCsyyysCs", "CsyywyysC", "CsywwwysC", "CsyywyysC", "sCsyyysCs", ".sCsssCs.", "..sssss..", ".DD...DD.", "..DDDDD..", "...DDD...", "...DDD...", "..DDDDD..")
+
+
+def launch_from(end, moving, phase):
+    """The launch from its stern, going away from us, or from its bow, coming."""
+    image = canvas(56, 104)
+    mid = 28
+    if end == "away":
+        water = 96
+        hull = EndHull(mid, lerp_rows([(14, 1), (16, 4), (20, 8), (27, 12), (36, 15), (46, 17), (62, 17), (74, 16), (80, 15)]), 14)
+        end_deck(image, hull)
+        end_rail(image, hull)
+        prop(image, SEARCHLIGHT_BACK, mid - 5, 23)
+        top = launch_cabin(image, mid, 77, 12, 30, 15)
+        for x in (mid - 9, mid + 3):
+            rect(image, x - 1, top + 6, 8, 9, "d")
+            rect(image, x, top + 7, 6, 7, "i")
+            for j in range(3):
+                dot(image, x + 3 - j, top + 7 + j, "U")
+        stamp(image, LAUNCH_RING, mid - 4, top + 18)
+        half = hull.half(80)
+        for y in range(80, water + 7):
+            v = (y - 80) / (water - 80)
+            h = round(half - 3 * max(v - 0.5, 0))
+            for x in range(mid - h, mid + h):
+                t = (x - (mid - h)) / (2 * h)
+                key = "a" if v < 0.5 and t < 0.55 else "d"
+                if t > 0.86 or v > 0.72:
+                    key = "D" if t > 0.86 else "d"
+                if 83 <= y <= 86:
+                    key = "a" if y == 83 else "J"
+                if y >= water - 5:
+                    key = "d" if y == water - 5 and t < 0.86 else ("D" if y < water - 1 and t < 0.86 else "n")
+                dot(image, x, y, key)
+        rect(image, mid - half, 80, half * 2, 1, "w")
+        rect(image, mid - half, 81, half * 2, 1, "s")
+        for x in (mid - 12, mid + 6):
+            line(image, x + 2, 82, x + 2, 85, "D")
+            stamp(image, TIRE, x, 85)
+        rect(image, mid - 1, 83, 2, 12, "D")
+        rect(image, mid - 1, 83, 1, 5, "a")
+    else:
+        water = 88
+        hull = EndHull(mid, lerp_rows([(34, 15), (40, 16), (54, 17), (62, 15), (68, 11), (72, 7), (75, 3), (76, 1)]), 34)
+        for x in range(mid - 18, mid + 18):
+            off = x - mid + 0.5
+            a = abs(off)
+            rows = [y for y in range(hull.top, hull.low + 1) if hull.half(y) > a - 0.5]
+            if not rows:
+                continue
+            line_y = round(water - (a / 17) ** 1.4 * 16)
+            edge, foot = max(rows), line_y + 6
+            deep = max(line_y - edge, 1)
+            for y in range(edge, line_y + round(6 * max(1 - a / 8, 0)) + 1):
+                v = (y - edge) / deep
+                if off < 0:
+                    key = "s" if v < 0.3 else ("a" if v < 0.75 else "d")
+                else:
+                    key = "a" if v < 0.2 else ("d" if v < 0.75 else "D")
+                if 3 <= y - edge <= 6:
+                    key = ("a" if off < 0 else "d") if y - edge == 3 else ("J" if off < 0 else "7")
+                if y >= foot - 9:
+                    key = "d" if y == foot - 9 else ("D" if y < foot - 6 and off < 0 else "n")
+                dot(image, x, y, key)
+        end_deck(image, hull)
+        end_rail(image, hull)
+        top = launch_cabin(image, mid, 56, 12, 28, 15)
+        rect(image, mid - 11, top + 6, 22, 10, "d")
+        for i in range(3):
+            x = mid - 10 + i * 7
+            rect(image, x, top + 7, 6, 8, "i")
+            for j in range(3):
+                dot(image, x + 3 - j, top + 7 + j, "U")
+        prop(image, SEARCHLIGHT_FRONT, mid - 5, 45)
+        for y in range(76, water + 7):
+            dot(image, mid - 1, y, "s" if y < water - 3 else "D")
+            dot(image, mid, y, "d" if y < water - 3 else "n")
+    roof = top - 15
+    wide = 5 if phase else 8
+    rect(image, mid - 1, roof - 4, 2, 9, "a")
+    rect(image, mid, roof - 4, 1, 9, "d")
+    rect(image, mid - wide, roof - 6, wide * 2, 2, "s")
+    rect(image, mid - wide, roof - 5, wide * 2, 1, "a")
+    stamp(image, (".rR.", "rRRr", "rrrp"), mid - 9, roof + 4)
+    stamp(image, ("CwwC", "sCCs", ".ss."), mid + 5, roof + 4)
+    finish(image)
+    if end == "away":
+        bow_rail(image, hull, 14, 27, near=False)
+        if moving:
+            end_wake(image, lambda a: water - (2 if a > 17 else 0), phase, 25, 8)
+    else:
+        bow_rail(image, hull, 62, 76, near=True)
+        if moving:
+            end_wake(image, lambda a: round(water - min(a / 17, 1.25) ** 1.4 * 16), phase, 24, 9)
+        else:
+            lap(image, lambda a: round(water - (a / 17) ** 1.4 * 16) + 1, 4, 18)
+    return image
+
+SEARCHLIGHT_BACK = ("..CCCCC..", ".CwwCCCs.", "CwwCCCCss", "CwCCCCCsa", "CCCCCCssa", "CCCCCssaa", "sCCCsssaa", ".sssssaa.", "..saaaa..", ".DD...DD.", "..DDDDD..")
+
+
+CAP_FRONT = ("....OOOOOO....", "..OOOOOOOOvv..", ".OOOOOOvvvvvv.", ".OOOOvvvvvvvv.", ".OvvvvvvvvvvV.", ".vvvvvvvvvvVV.", "..qqqqqqqqqq..", ".qqqqqqqqqqqq.", "..2TTTTTTTT2..",
+             "..nnUnTTnUnn..", "..nnnnTTnnnn..", "..2TTTTTTTT2..", "...2TTkkTT2...", "....2TTTT2....")
+CAP_BACK = ("....OOOOOO....", "..OOOOOOOOvv..", ".OOOOOOvvvvvv.", ".OOOOvvvvvvvv.", ".OvvvvvvvvvvV.", ".vvvvvvvvvvVV.", ".vvvvvvvvvVVV.", ".qqvvvvvvvVqq.", "..bqqqqqqqqb..", "..2bbbbbbbb2..", "...2TTTTTT2...")
+HAIR_BACK = ("....bbbbbb....", "..bbBBBBbbbb..", "..bBBBbbbbbb..", ".bbBBbbbbbbbb.", ".nnnnnnnnnnnn.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbb.", ".bbbbbbbbbbbp.", "..bbbbbbbbpp..", "..2bbbbbbpp2..", "...2TTTTTT2...")
+DRIVER_FRONT = ("....vvOOvv....", "..OvvvvvvvvV..", ".OOvvOvvvvvVV.", ".OvkvvvvvvkVV.", "OvvkvvvvvvkvVV", "OvvkVvvvvVkvVV", "TT.kVVVVVVk.TT")
+SITS_BACK = ("...vvvvvvvv...", "..OvvvvvvvvV..", ".OOvvvvvvvvVV.", ".OvvvvvvvvvVV.", ".OvkvvvvvvkVV.", ".OvkvvvvvvkVV.", ".vvkVvvvvVkVV.", "..TkVVVVVVkT..", ".qVVVVqqVVVVq.", ".qVVVq..qVVVq.")
+
+
+def jet_ski_from(end, moving, phase):
+    """The scooter and its two boys from behind, going away from us, or from its nose, coming."""
+    image = canvas(36, 64)
+    mid, water = 18, 56
+    up = 2 if moving else 0
+    bump = 1 if phase else 0
+    if end == "toward":
+        # the boy behind leans out to look, then the nose, the bars and the one who drives
+        rect(image, mid + 3, 17 + bump, 8, 16 - bump, "v")
+        rect(image, mid + 9, 19 + bump, 2, 14 - bump, "V")
+        stamp(image, BAREHEAD, mid - 1, 5 + bump)
+        polygon(image, [(mid - 10, 36), (mid + 10, 36), (mid + 10, 46 - up), (mid + 2, 58), (mid - 2, 58), (mid - 10, 46 - up)], "s")
+        polygon(image, [(mid, 44), (mid + 10, 42), (mid + 10, 46 - up), (mid + 2, 58), (mid, 58)], "a")
+        polygon(image, [(mid - 10, 34), (mid + 10, 34), (mid + 10, 42 - up), (mid + 2, 51 - up), (mid - 2, 51 - up), (mid - 10, 42 - up)], "C")
+        polygon(image, [(mid - 7, 34), (mid + 7, 34), (mid + 5, 42 - up), (mid + 1, 48 - up), (mid - 1, 48 - up), (mid - 5, 42 - up)], "w")
+        for side in (-1, 1):
+            for i in range(9):
+                x = mid + (i + 1 if side > 0 else -i - 2)
+                y = 48 - up - i
+                rect(image, x, y - 2, 1, 3, "r" if side < 0 else "R")
+        line(image, mid - 10, 43 - up, mid - 2, 52 - up, "D")
+        line(image, mid + 9, 43 - up, mid + 1, 52 - up, "D")
+        line(image, mid - 1, 52 - up, mid, 52 - up, "D")
+        stamp(image, DRIVER_FRONT, mid - 7, 25 + bump)
+        rect(image, mid - 9, 32 + bump, 18, 1, "k")
+        stamp(image, ("..9cc9..", ".9czzc9.", "99cccc99", "999cc99s"), mid - 4, 30)
+        stamp(image, CAP_FRONT, mid - 7, 12 + bump)
+    else:
+        polygon(image, [(mid - 5, 28), (mid + 4, 28), (mid + 9, 36), (mid + 9, 40), (mid - 10, 40), (mid - 10, 36)], "C")
+        rect(image, mid - 10, 36, 20, 14, "C")
+        rect(image, mid - 10, 50, 20, 12, "a")
+        rect(image, mid - 10, 57, 20, 5, "d")
+        rect(image, mid - 10, 49, 20, 1, "w")
+        rect(image, mid - 10, 50, 20, 1, "D")
+        rect(image, mid - 10, 51, 20, 2, "s")
+        rect(image, mid - 9, 46, 4, 2, "r")
+        rect(image, mid + 5, 46, 4, 2, "R")
+        # the saddle, the step at its back and the jet's mouth
+        polygon(image, [(mid - 5, 36), (mid + 4, 36), (mid + 5, 47), (mid - 6, 47)], "n")
+        rect(image, mid - 5, 46, 10, 1, "D")
+        rect(image, mid - 3, 53, 6, 4, "D")
+        rect(image, mid - 2, 54, 4, 3, "n")
+        rect(image, mid - 9, 27 + bump, 18, 1, "k")
+        stamp(image, ("TT", "TT"), mid - 9, 26 + bump)
+        stamp(image, ("TT", "TT"), mid + 7, 26 + bump)
+        stamp(image, ("..vvvvvvvv..", "OvvvvvvvvvvV", "OvvvvvvvvvvV", "OvvvvvvvvvvV"), mid - 6, 22 + bump)
+        stamp(image, CAP_BACK, mid - 7, 11 + bump)
+        stamp(image, SITS_BACK, mid - 7, 33 + bump)
+        stamp(image, HAIR_BACK, mid - 7, 23 + bump)
+    finish(image)
+    if moving:
+        end_wake(image, (lambda a: water) if end == "away" else (lambda a: round(water - min(a / 12, 1.2) * 7)), phase, 17, 8 if end == "away" else 7, salt=67)
+    elif end == "toward":
+        lap(image, lambda a: round(water - min(a / 12, 1.2) * 7) + 1, 4, 10)
+    return image
+
+
+def ends(painter):
+    """A vessel's cells seen from its ends: going away under way and still, then coming, two pictures each."""
+    return sheet([painter(end, moving, phase) for end in ("away", "toward") for moving in (True, False) for phase in (0, 1)])
+
+
+def patrol_boat_ends():
+    return ends(launch_from)
+
+
+def jet_ski_ends():
+    return ends(jet_ski_from)
+
+
 # --- the smugglers --------------------------------------------------------------------------------------
 
 # A motor tilted up out of the water: its cowling, its leg down and back, its propeller in the air.
@@ -1822,6 +2123,7 @@ def dron():
 RAIL = "Ca"
 LOOSE = {
     "creatures/jet_ski": ((31, 43, FOAM),), "creatures/patrol_boat": ((24, 34, RAIL), (58, 69, FOAM)),
+    "creatures/jet_ski_ends": ((39, 57, FOAM),), "creatures/patrol_boat_ends": ((5, 27, RAIL), (56, 97, FOAM)),
     "creatures/cutter": ((38, 49, RAIL), (74, 87, FOAM)), "creatures/cutter_us": ((38, 49, RAIL), (74, 87, FOAM)),
     "creatures/esquife": ((30, 32, FOAM),), "creatures/bote_familia": ((42, 44, FOAM),),
     "structures/lancha_turistica": ((65, 79, MUD),), "structures/lancha_de_pasaje": ((33, 46, "sa"), (66, 79, MUD)),
@@ -1833,7 +2135,7 @@ LOOSE = {
 PICTURES = {
     "creatures/fishing_boat": fishing_boat, "creatures/bote_del_68": bote_del_68, "creatures/wreck": lancha_varada, "creatures/esquife": esquife,
     "creatures/bote_remos": bote_remos, "creatures/bote_familia": bote_familia,
-    "creatures/patrol_boat": patrol_boat, "creatures/dinghy": dinghy, "creatures/jet_ski": jet_ski, "creatures/lancha_lancheros": lancha_lancheros,
+    "creatures/patrol_boat": patrol_boat, "creatures/patrol_boat_ends": patrol_boat_ends, "creatures/jet_ski_ends": jet_ski_ends, "creatures/dinghy": dinghy, "creatures/jet_ski": jet_ski, "creatures/lancha_lancheros": lancha_lancheros,
     "creatures/cutter": cutter, "creatures/cutter_us": cutter_us,
     "structures/lancha_turistica": lancha_turistica, "structures/lancha_de_pasaje": lancha_de_pasaje, "structures/campo_de_restos": campo_de_restos,
     "structures/muelle_pescadores": muelle_pescadores, "structures/muelle_pescadores_oeste": muelle_pescadores_oeste, "structures/muelle_faro": muelle_faro,

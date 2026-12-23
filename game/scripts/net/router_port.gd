@@ -10,7 +10,7 @@ extends RefCounted
 signal changed
 
 ## NO_ROUTER: nobody answered, or the router has UPnP off. SHARED: the router's own address is not public,
-## so nobody outside can reach it.
+## so nobody outside can reach it: it is behind another, which may be in this house or the company's.
 enum State { CLOSED, ASKING, OPEN, NO_ROUTER, REFUSED, SHARED }
 
 ## Godot looks for four kinds of router, this long each, before it says that there is none.
@@ -19,14 +19,20 @@ const LEASE_S: int = 7200
 const RENEW_AFTER_S: float = 3000.0
 ## How many outside ports are tried when the first ones are taken by another computer of the house.
 const PORTS_TRIED: int = 5
+## toc-toc: the networks of this computer the router is looked for on, the house's likeliest first.
+const NETWORKS_TRIED: int = 2
 const NAME_IN_ROUTER: String = "90 Millas"
 
 var state: State = State.CLOSED
 ## What friends outside write, once OPEN. The address is "" when the router does not tell it.
 var address: String = ""
 var outside_port: int = 0
+## toc-toc: the public address the router told, also when it opened nothing; "" when it told none.
+var told_address: String = ""
 ## Makes what talks to the router. Tests replace it.
 var make_client: Callable = func() -> Object: return UPNP.new()
+## This computer's addresses in the house, the likeliest first. Tests replace it.
+var networks: Callable = NetPeers.house_addresses
 
 # The port the host wants open (0: none), and the one the router holds open for it.
 var _wanted: int = 0
@@ -85,7 +91,7 @@ func _next() -> void:
 		_ask(_renew.bind(_client, outside_port, _held))
 	elif _held == 0 and _wanted > 0:
 		_client = make_client.call()
-		_ask(_find.bind(_client, _wanted))
+		_ask(_find.bind(_client, _wanted, networks.call() as PackedStringArray))
 
 
 func _ask(question: Callable) -> void:
@@ -94,8 +100,9 @@ func _ask(question: Callable) -> void:
 	_thread.start(question)
 
 
-# {open: true, address, port, lease_s} or {open: false, state}; only {open} after a renewal or a closing.
+# {open: true, address, port, lease_s} or {open: false, state, address}; only {open} after a renewal or a closing.
 func _take(answer: Dictionary) -> void:
+	told_address = answer.get("address", told_address)
 	if not answer["open"]:
 		_held = 0
 		outside_port = 0
@@ -128,8 +135,8 @@ func _become(next: State) -> void:
 
 # On the thread, from here down.
 
-static func _find(client: Object, port: int) -> Dictionary:
-	if client.call(&"discover", SEARCH_MS) != UPNP.UPNP_RESULT_SUCCESS:
+static func _find(client: Object, port: int, on_networks: PackedStringArray) -> Dictionary:
+	if not _discover(client, on_networks):
 		return {"open": false, "state": State.NO_ROUTER}
 	var gateway: Object = client.call(&"get_gateway")
 	if gateway == null:
@@ -146,8 +153,18 @@ static func _find(client: Object, port: int) -> Dictionary:
 				break
 			# Some routers only open a port for good, and not all of them say so.
 			if lease_s == 0:
-				return {"open": false, "state": State.REFUSED}
-	return {"open": false, "state": State.REFUSED}
+				return {"open": false, "state": State.REFUSED, "address": seen}
+	return {"open": false, "state": State.REFUSED, "address": seen}
+
+
+# toc-toc: left to itself the search goes out by one network only, the one the computer uses for the internet,
+# and with a VPN on that is not the house's.
+static func _discover(client: Object, on_networks: PackedStringArray) -> bool:
+	for network: String in (on_networks.slice(0, NETWORKS_TRIED) if not on_networks.is_empty() else PackedStringArray([""])):
+		client.set(&"discover_multicast_if", network)
+		if client.call(&"discover", SEARCH_MS) == UPNP.UPNP_RESULT_SUCCESS:
+			return true
+	return false
 
 
 # A router that answers but whose own address is a private one is no gateway to Godot, which marks it

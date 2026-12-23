@@ -69,6 +69,11 @@ var phase_bytes: PackedByteArray = PackedByteArray()
 var after_id: int = 0
 ## How long `work` took, in microseconds (0 before it).
 var work_usec: int = 0
+## la-tierra-viva: the cells the sea took since the paint before (land that reads as shallows now) and the
+## ones it gave back, for TideCreep; whether any land went under deep water, which no ground is drawn over.
+var sunk: Array[Vector2i] = []
+var risen: Array[Vector2i] = []
+var sunk_deep: bool = false
 
 # The terrain the beach is drawn as.
 var _beach: DataEnums.Terrain = DataEnums.Terrain.BEACH
@@ -229,8 +234,19 @@ static func _draw_beach_as(drawn: GridTerrain, look: DataEnums.Terrain) -> void:
 func _reached(before: TerrainPaint) -> Dictionary[Vector2i, bool]:
 	var found: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in grid.cells:
-		if before.grid.cells.get(cell, -1) != grid.cells[cell]:
+		var was: int = before.grid.cells.get(cell, -1)
+		if was != grid.cells[cell]:
 			_grow(cell, REACH, found)
+			if was >= 0 and TerrainQuery.under_deck(was):
+				# A plate that gave way is no tide.
+				continue
+			var wet: bool = TerrainQuery.is_water(grid.cells[cell])
+			if wet and was >= 0 and not TerrainQuery.is_water(was):
+				sunk.append(cell)
+				sunk_deep = sunk_deep or grid.cells[cell] == DataEnums.Terrain.DEEP
+			elif not wet and TerrainQuery.is_water(was) and was != DataEnums.Terrain.DEEP:
+				# (The cave's chamber comes out of the deep on its own, with no sea beside it.)
+				risen.append(cell)
 	return found
 
 

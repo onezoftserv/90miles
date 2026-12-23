@@ -65,7 +65,8 @@ func step(delta: float) -> void:
 	var crossing: Node = source if source != null and source.has_method(&"deck_rect") else null
 	var built := source.get(&"built") as IslandLayout if source != null and crossing == null else null
 	var key: Object = crossing if crossing != null else built
-	if key != _laid_for:
+	var fresh: bool = key != _laid_for
+	if fresh:
 		_laid_for = key
 		_clear()
 		if crossing != null:
@@ -79,21 +80,17 @@ func step(delta: float) -> void:
 	var seen: PackedVector3Array = threats()
 	var players: PackedVector2Array = _players()
 	var phase: DataEnums.DayPhase = WeatherManager.phase()
-	var ground := source.get(&"terrain") as TerrainQuery if built != null else null
-	for index: int in critters.size():
-		var critter := critters[index] as WildlifeCritter
+	var ground := source.get(&"terrain") as GridTerrain if source != null and crossing == null else null
+	for node: Node2D in critters:
+		var critter := node as WildlifeCritter
 		var out: bool = critter.kind.phases.is_empty() or critter.kind.phases.has(phase)
-		if ground != null and TerrainQuery.is_water(ground.terrain_at(Vector2i((critter.home / TILE).floor()))):
-			critter.step(delta, seen + _sea_at(critter.home, index), players, out)
-			continue
+		# la-mar-se-lo-lleva, la-tierra-viva: nor does one stay where the sea has come over its spot: it leaves as at
+		# the end of its hours, sooner, and comes back to dry sand.
+		critter.wet = ground != null and not _stands(ground, critter)
+		out = out and not critter.wet
+		if fresh and not out:
+			critter.rest_now()
 		critter.step(delta, seen, players, out)
-
-
-# la-mar-se-lo-lleva: the sea come up over the spot `home`, as a threat that reaches that spot alone, from one side
-# or the other so that not all of them go the same way.
-static func _sea_at(home: Vector2, index: int) -> PackedVector3Array:
-	var side: float = TILE if index % 2 == 0 else -TILE
-	return PackedVector3Array([Vector3(home.x + side, home.y + TILE / 2.0, 2.0 * TILE)])
 
 
 ## The threats this peer sees now, as (x, y, scare radius px) in this node's coordinates.
@@ -253,8 +250,15 @@ func _step_over(delta: float) -> void:
 	next.go_over(Vector2.LEFT if next.position.x > to_local((get_parent().call(&"deck_rect") as Rect2).get_center()).x else Vector2.RIGHT)
 
 
+static func _stands(ground: GridTerrain, critter: WildlifeCritter) -> bool:
+	var kind: DataEnums.Terrain = ground.terrain_at(Vector2i((critter.home / TILE).floor()))
+	return critter.kind.terrains.has(kind) or not TerrainQuery.is_water(kind)
+
+
 func _add(critter: WildlifeCritter) -> void:
 	critter.add_to_group(&"art_view")
+	# la-tierra-viva: at nightfall and at dawn each goes and comes in its own time, not all in one frame.
+	critter.hours_wait_s = tuning.hours_spread_s * (0.1 + 0.9 * float(posmod(hash([critters.size(), critter.react_s]), 1000)) / 1000.0)
 	add_child(critter)
 	critter.scattered.connect(scattered.emit)
 	for calm: Signal in [critter.landed, critter.digs]:

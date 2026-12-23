@@ -35,7 +35,7 @@ static func row_key(on: Interactable, player: PlayerBody) -> StringName:
 
 
 ## The use of `id` that `player` could take at once with their hands full: a drink on oneself with no
-## condition that only gives. Null when there is none, or when it would change nothing (nobody is
+## condition that only gives (a cooling is a gift too). Null when there is none, or when it would change nothing (nobody is
 ## thirsty). Water that can make them sick (the pool's) is never drunk this way.
 static func sip_of(id: StringName, player: PlayerBody) -> ItemUseData:
 	var item: ItemData = player.inventory.item_for(id) if player != null and player.inventory != null else null
@@ -46,7 +46,7 @@ static func sip_of(id: StringName, player: PlayerBody) -> ItemUseData:
 			continue
 		var only_gives: bool = true
 		for effect: EffectData in action.effects:
-			only_gives = only_gives and effect.kind == EffectData.Kind.METER_ADD and effect.amount > 0.0 and effect.conditions.is_empty()
+			only_gives = only_gives and effect.kind == EffectData.Kind.METER_ADD and (effect.amount > 0.0 or UseOutcome.cools(effect)) and effect.conditions.is_empty()
 		if only_gives and not UseOutcome.changes_nothing(action, player, null):
 			return action
 	return null

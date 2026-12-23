@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SmallLifeTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/small_life_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/life/foot_ring.png" id="2_ring"]
+[ext_resource type="Texture2D" path="res://assets/art/life/butterfly.png" id="3_butterfly"]
+[ext_resource type="Texture2D" path="res://assets/art/life/dragonfly.png" id="4_dragonfly"]
+[ext_resource type="Texture2D" path="res://assets/art/life/passing_bird.png" id="5_bird"]
+[ext_resource type="Texture2D" path="res://assets/art/life/cloud_shadow.png" id="6_cloud"]
+[ext_resource type="Texture2D" path="res://assets/art/life/mud_bubble.png" id="7_bubble"]
+
+[resource]
+script = ExtResource("1_tuning")
+ring_art = ExtResource("2_ring")
+butterfly_art = ExtResource("3_butterfly")
+dragonfly_art = ExtResource("4_dragonfly")
+bird_art = ExtResource("5_bird")
+cloud_art = ExtResource("6_cloud")
+bubble_art = ExtResource("7_bubble")
