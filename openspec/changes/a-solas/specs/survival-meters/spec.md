@@ -51,6 +51,11 @@ Every meter rule SHALL work for a single player: no meter needs a teammate to re
 - **WHEN** they light a fire and stay within 5 tiles of it through the night
 - **THEN** morale is 45 at dawn and they never hallucinate
 
+#### Scenario: Three solo days on the sandbar
+- **GIVEN** one player starting full at dawn with 16 coconuts (+15 thirst, +5 hunger each), spending half of each day phase in the sun and each night by a fire
+- **WHEN** they drink a coconut whenever thirst drops below 15, for 3 in-game days
+- **THEN** thirst and hunger never reach 0, at most 16 coconuts are used and morale never drops below 20
+
 #### Scenario: Solo, to the second nightfall on the sandbar
 - **GIVEN** one player starting full at dawn with the sandbar's 7 coconuts (+15 thirst, +5 hunger each), spending half of each day phase in the sun and the night by a fire
 - **WHEN** they drink a coconut whenever thirst drops below 15, until the second dusk ends
