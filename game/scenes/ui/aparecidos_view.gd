@@ -31,6 +31,8 @@ var clock: Callable = func() -> float: return 0.0
 var screen_shown: bool = false
 ## The top HUD windows on show, which the false boat slides clear of as a true one does (RunHud).
 var avoid: Callable = func() -> Array[Rect2]: return []
+## no-ha-pasado: what is being said on screen, which the dots over a friend's head never cross (RunHud).
+var said: Callable = func() -> Array[Rect2]: return []
 ## The two arrow textures the false arrow borrows (the real SiteArrow, set by RunHud).
 var arrow_source: SiteArrow = null
 var tuning: AnimoTuning = AnimoTuning.load_default()
@@ -246,11 +248,26 @@ func _draw_arrow() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## Where the dots over `player`'s head stand, in HUD pixels.
+func tell_point(player: PlayerBody) -> Vector2:
+	return _hud_point(player, player.global_position + Vector2(0.0, NameTag.label_top_over(player) - HEAD_GAP_PX))
+
+
+## no-ha-pasado: whether somebody's words are where the dots at `head` would be drawn.
+func is_said_over(head: Vector2) -> bool:
+	var dots := Rect2(head + Vector2(-5.0, -1.0), Vector2(10.0, 4.0))
+	var words: Array[Rect2] = []
+	words.assign(said.call())
+	return words.any(func(rect: Rect2) -> bool: return rect.intersects(dots))
+
+
 # Three small dots drifting over `player`'s head: they are seeing things.
 func _draw_tell(player: PlayerBody) -> void:
 	if player == null:
 		return
-	var head: Vector2 = _hud_point(player, player.global_position + Vector2(0.0, NameTag.label_top_over(player) - HEAD_GAP_PX))
+	var head: Vector2 = tell_point(player)
+	if is_said_over(head):
+		return
 	var now: float = 0.0 if HurtCues.reduce_flashes else _now()
 	for i: int in 3:
 		var lift: float = roundf(sin(now * 2.0 + float(i) * 2.1))

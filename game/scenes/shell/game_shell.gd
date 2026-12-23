@@ -781,8 +781,14 @@ func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	if not _going_on.is_empty():
 		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
 		for id: String in _going_on["players"]:
+			# no-ha-pasado: a run kept by an older copy says nothing of looks: the order they come in deals them.
+			var look: int = _going_on["players"][id].get("look", -1)
 			if id != _going_on["host"]:
 				session.remember_player(id, _going_on["players"][id]["hash"])
+				if look >= 0:
+					session.looks_away[id] = look
+			elif look >= 0:
+				session.carried_looks = {CoopSession.HOST_ID: look}
 		session.before_the_rest = _go_on_together
 	session.local_name = settings.player_name
 	session.roster_updated.connect(_refresh_lobby)
