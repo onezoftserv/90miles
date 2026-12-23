@@ -219,7 +219,8 @@ func _notification(what: int) -> void:
 
 # A fall in health or a capture is written at once: closing the game never takes them back.
 func _process(delta: float) -> void:
-	_wait_s -= delta
+	# el-sueno-cunde: a night that flies by is not twenty times as many saves.
+	_wait_s -= EarClock.s(delta)
 	if _body() != null and (_caught() != _was_caught or _bodies().any(_is_hurt)):
 		_now()
 	if _wait_s <= 0.0 and not file.is_busy():
