@@ -19,6 +19,8 @@ const PLATE_EDGE: Color = HudStyle.CREAM
 const PLATE_PAD: Vector2 = Vector2(3.0, 2.0)
 ## A line with no width of its own wraps at this many pixels.
 const WRAP_PX: float = 160.0
+## dos-a-la-vez: and at this many when its rows have no room anywhere: wider and lower.
+const WIDE_PX: float = 256.0
 ## Room over the first row: a capital holds its accent inside its own row (letra-propia).
 const TOP_ROOM_PX: float = 1.0
 ## A line stays at least this long for each glyph, so a long one can be read.
@@ -58,6 +60,11 @@ static var _made: int = 0
 
 # que-se-lea: the plate hangs under the speaker, its tail up.
 var _under: bool = false
+# dos-a-la-vez: its rows are the wide ones; once they are, they stay.
+var _wide: bool = false
+var _most_px: float = WRAP_PX
+# dos-a-la-vez: its usual height over the speaker, before it moves off anything.
+var _over_y: float = 0.0
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -86,6 +93,12 @@ func _ready() -> void:
 
 ## lo-justo: as wide as its words, in even rows at most `most_px` wide, centred over the speaker.
 func fit(most_px: float) -> void:
+	_most_px = most_px
+	_wide = false
+	_lay(most_px)
+
+
+func _lay(most_px: float) -> void:
 	var width: float = Letra.label_px(text, most_px)
 	# The width first, so the label counts its rows at it before its height is set.
 	label.size.x = width
@@ -144,12 +157,29 @@ func _draw() -> void:
 	draw_rect(Rect2(0.0, edge + down * TAIL_ROWS, 1.0, 1.0), PLATE_EDGE)
 
 
-## Places the bubble over its speaker now, then above any older bubble it would cover.
+## Places the bubble over its speaker now, then above any older bubble it would cover. dos-a-la-vez: where
+## part of it would not be read, it tries again in wider and fewer rows, and keeps them if that is enough.
 func refresh() -> void:
 	queue_redraw()
+	_stand_clear()
+	if _wide or _is_whole():
+		return
+	var tall: float = label.size.y
+	_lay(maxf(_most_px, WIDE_PX))
+	if label.size.y < tall:
+		_stand_clear()
+		_wide = _is_whole()
+	if not _wide:
+		_lay(_most_px)
+		_stand_clear()
+
+
+func _stand_clear() -> void:
 	_place()
+	_over_y = position.y
 	_clear_windows()
 	_clear_older()
+	_find_room()
 
 
 ## primera-vez: the plate (tail included) where it is drawn on screen.
@@ -184,14 +214,70 @@ func _clear_windows() -> void:
 	if hud == null:
 		return
 	var windows: Array[Rect2] = hud.avoid.call()
-	var over: float = position.y
 	for under: bool in ([true, false] if _under and _age_s > SETTLE_S else [false, true]):
-		_under = under
-		position.y = UNDER_PX + TAIL_ROWS + PLATE_PAD.y - label.position.y if under else over
-		if _step_aside(hud, windows):
+		if _stand(hud, windows, under):
 			return
 	_under = false
-	position.y = over
+	position.y = _over_y
+
+
+# dos-a-la-vez: two friends who speak at once at sea: the newer line went up, clear of the older one, and
+# ended behind the crossing's bar and its line. Where the older ones have pushed the plate under a window
+# or off the picture, it stands on the speaker's other side, clear of them all; with no room there either
+# it stays where it was pushed.
+func _find_room() -> void:
+	if label == null or not is_inside_tree():
+		return
+	var older: Array[SpeechBubble] = _older()
+	if older.is_empty() or _is_whole():
+		return
+	var hud: InteractPrompt = _hud_prompt()
+	var windows: Array[Rect2] = hud.avoid.call()
+	var was := Vector2(label.position.x, position.y)
+	var was_under: bool = _under
+	for other: SpeechBubble in older:
+		windows.append(other._hud_rect(hud).grow(CLEAR_GAP_PX - 0.5))
+	for under: bool in [not was_under, was_under]:
+		if _stand(hud, windows, under):
+			return
+	_under = was_under
+	label.position.x = was.x
+	position.y = was.y
+
+
+# dos-a-la-vez: whether all of the plate is in the picture and clear of the HUD's windows, as it stands. True
+# where there is no HUD.
+func _is_whole() -> bool:
+	var hud: InteractPrompt = _hud_prompt() if label != null and is_inside_tree() else null
+	if hud == null:
+		return true
+	var mine: Rect2 = _hud_rect(hud)
+	if not Rect2(Vector2.ZERO, hud.get_viewport_rect().size).grow(0.5).encloses(mine):
+		return false
+	var windows: Array[Rect2] = hud.avoid.call()
+	return not windows.any(func(window: Rect2) -> bool: return window.intersects(mine))
+
+
+# Stands the plate over its speaker, or hangs it under them, clear of `windows`; false with no room there.
+# dos-a-la-vez: the interact prompt hangs under a rider too, and is drawn over what is said: a plate it
+# would cover goes on below it.
+func _stand(hud: InteractPrompt, windows: Array[Rect2], under: bool) -> bool:
+	_under = under
+	label.position.x = -roundf(label.size.x / 2.0)
+	position.y = UNDER_PX + TAIL_ROWS + PLATE_PAD.y - label.position.y if under else _over_y
+	var prompt: Rect2 = hud.prompt_rect() if under and hud.visible else Rect2()
+	if not prompt.has_area():
+		return _step_aside(hud, windows)
+	var taken: Array[Rect2] = windows.duplicate()
+	taken.append(prompt)
+	if _step_aside(hud, taken):
+		return true
+	var mine: Rect2 = _hud_rect(hud)
+	var px: float = mine.size.x / (label.size.x + PLATE_PAD.x * 2.0)
+	if px <= 0.0 or not mine.intersects(prompt):
+		return false
+	position.y += ceilf((prompt.end.y + CLEAR_GAP_PX - mine.position.y) / px)
+	return _step_aside(hud, taken)
 
 
 # Moves the plate sideways to the nearest place clear of `windows` and the picture's sides; false, and
@@ -213,7 +299,7 @@ func _step_aside(hud: InteractPrompt, windows: Array[Rect2]) -> bool:
 		if absf(way) / px > most:
 			return false
 		var there := Rect2(mine.position + Vector2(way, 0.0), mine.size)
-		if there.position.x < -0.5 or there.end.x > view.x + 0.5 or there.end.y > view.y:
+		if there.position.x < -0.5 or there.end.x > view.x + 0.5 or there.position.y < -0.5 or there.end.y > view.y:
 			continue
 		if not windows.any(func(window: Rect2) -> bool: return window.intersects(there)):
 			label.position.x += signf(way) * ceilf(absf(way) / px)
@@ -248,11 +334,7 @@ func _clear_older() -> void:
 	var scale_y: float = absf(get_global_transform_with_canvas().get_scale().y)
 	if scale_y <= 0.0:
 		return
-	var older: Array[SpeechBubble] = []
-	for node: Node in get_tree().get_nodes_in_group(GROUP):
-		var other := node as SpeechBubble
-		if other != null and other != self and other._born < _born and other.label != null and other.visible:
-			older.append(other)
+	var older: Array[SpeechBubble] = _older()
 	# Each move can land on another older bubble; a few passes settle any pile seen in play.
 	for _pass: int in older.size():
 		var moved: bool = false
@@ -268,6 +350,15 @@ func _clear_older() -> void:
 				moved = true
 		if not moved:
 			return
+
+
+func _older() -> Array[SpeechBubble]:
+	var older: Array[SpeechBubble] = []
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var other := node as SpeechBubble
+		if other != null and other != self and other._born < _born and other.label != null and other.visible:
+			older.append(other)
+	return older
 
 
 func _place() -> void:
