@@ -331,6 +331,10 @@ func current_line(locale: String = Habla.locale) -> String:
 	var cutter_line: String = _cutter_line(crossing, locale)
 	if not cutter_line.is_empty():
 		return cutter_line
+	# las-luces-se-ven: the vessel follows lights that are not getting any closer.
+	var lights_line: String = crossing.fe.line_for(crossing, _viewer(), locale)
+	if not lights_line.is_empty():
+		return lights_line
 	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
 	var fisherman: CrossingBeat = _fisherman(crossing)
 	if fisherman != null:
