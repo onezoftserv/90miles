@@ -671,14 +671,14 @@ func _back() -> InputEventAction:
 	return back
 
 
-func test_back_leaves_the_lobby_and_the_summary_only_on_a_phone() -> void:
+func test_back_leaves_the_lobby_and_on_a_phone_the_summary() -> void:
 	for phone: bool in [false, true]:
 		TouchNames.on = phone
 		var lobby := (load("res://scenes/shell/lobby_screen.tscn") as PackedScene).instantiate() as LobbyScreen
 		add_child_autofree(lobby)
 		watch_signals(lobby)
 		lobby._unhandled_input(_back())
-		assert_signal_emit_count(lobby, "back_requested", 1 if phone else 0)
+		assert_signal_emit_count(lobby, "back_requested", 1, "a-la-primera: Esc too, as Salir does")
 		var summary := (load("res://scenes/shell/summary_screen.tscn") as PackedScene).instantiate() as SummaryScreen
 		var now: Array[float] = [0.0]
 		summary.clock = func() -> float: return now[0]
@@ -702,6 +702,25 @@ func test_an_oficio_that_is_closed_does_not_ask_for_another_tap() -> void:
 	assert_eq(oficio.heading.text, Habla.t(OficioScreen.AGAIN_HEADING))
 	oficio._on_pressed(closed[0])
 	assert_eq(oficio.heading.text, oficio.heading_text)
+
+
+# algo-que-querer: the summary opens it on another oficio than the saved one, and that is the one already read.
+func test_an_oficio_the_window_opens_on_takes_one_tap() -> void:
+	TouchNames.on = true
+	var oficio := (load("res://scenes/shell/oficio_screen.tscn") as PackedScene).instantiate() as OficioScreen
+	add_child_autofree(oficio)
+	var kept := GameSettings.new(settings_path)
+	var other: StringName = &"mecanico"
+	assert_ne(kept.background_id, other)
+	oficio.open_on = other
+	watch_signals(oficio)
+	oficio.ask(kept)
+	oficio._on_pressed(kept.background_id)
+	assert_signal_not_emitted(oficio, "picked", "the saved one is only read")
+	assert_eq(oficio.heading.text, Habla.t(OficioScreen.AGAIN_HEADING))
+	oficio.ask(kept)
+	oficio._on_pressed(other)
+	assert_signal_emitted_with_parameters(oficio, "picked", [other])
 
 
 func test_ajustes_and_controles_leave_out_what_a_phone_has_not() -> void:

@@ -13,6 +13,8 @@ extends Node
 ## water on the last island), then the hints of the routes that climb found. Lookouts are found by
 ## their group and followed by their signal's name, for the same reason.
 ## la-ultima-parada: landing on the last island in a carrier that goes no further, the row says so.
+## lo-que-te-falta: after the fork's line, and after this peer's own turn of the arrow, a page says which of the cays
+## offered this player knows and has not seen every face of. It reads this install's profile, never what the run rolled.
 
 ## Seconds after an island loads before the fork is told: the travel fade is over by then.
 const ARRIVAL_DELAY_S: float = 3.0
@@ -25,6 +27,8 @@ const TRAVEL_NAME: NodePath = ^"Travel"
 ## el-faro: the group every lookout joins (Lookout.LOOKOUT_GROUP) and the session's routes node.
 const LOOKOUT_GROUP: StringName = &"lookouts"
 const ROUTES_PATH: NodePath = ^"Routes"
+## The keeper of this peer's profile, beside the island keeper, by name for the same reason.
+const RECUERDOS_NAME: NodePath = ^"Recuerdos"
 
 var session: CoopSession = null
 var notice: HudNotice = null
@@ -104,6 +108,17 @@ func fork_line(offered: Array[StringName], locale: String) -> String:
 	if names.size() > 1:
 		joined = "%s%s%s" % [", ".join(names.slice(0, names.size() - 1)), text.line(&"rumbo_or", locale), names[-1]]
 	return text.line(&"rumbo_fork", locale) % joined
+
+
+## lo-que-te-falta: what the player has still to see at the cays `offered`, in `locale`; "" when nothing is.
+func faces_line(offered: Array[StringName], locale: String) -> String:
+	var keeper: Node = _travel.get_node_or_null(RECUERDOS_NAME) if is_instance_valid(_travel) else null
+	if keeper == null:
+		return ""
+	var names := PackedStringArray()
+	for id: StringName in keeper.call(&"with_other_faces", offered):
+		names.append(mid_sentence(RumboPost.heading_name(id, locale)))
+	return text.line(&"rumbo_faces", locale) % text.line(&"rumbo_faces_and", locale).join(names) if not names.is_empty() else ""
 
 
 ## The line that the heading can't change any more: the party is on its way to the island `heading`.
@@ -200,8 +215,8 @@ func _tell_fork() -> void:
 	if notice == null or not is_instance_valid(session) or session.off_island(viewer()):
 		return
 	var locale: String = CoopSession.locale_of(session)
+	var offered: Array[StringName] = []
 	if fork_ahead():
-		var offered: Array[StringName] = []
 		offered.assign(_travel.call(&"departure_choices"))
 		last_line = fork_line(offered, locale)
 	else:
@@ -209,6 +224,7 @@ func _tell_fork() -> void:
 		if last_line.is_empty():
 			return
 	_pages = RouteWords.pages_of(last_line)
+	_pages.append_array(_faces_pages(offered, locale))
 	_show_page()
 
 
@@ -223,6 +239,9 @@ func _on_heading_changed(_index: int, island_id: StringName, by_peer: int) -> vo
 	else:
 		last_line = text.line(&"rumbo_turned", locale) % [session.player_name(by_peer), name_of]
 	_pages.clear()
+	if by_peer == viewer():
+		_pages = _faces_pages([island_id] as Array[StringName], locale)
+		_page_left_s = LINE_S
 	notice.show_line(last_line, LINE_S, HudNotice.Priority.ALERT)
 
 
@@ -241,8 +260,17 @@ func _on_heading_held() -> void:
 	notice.show_line(last_line, LINE_S, HudNotice.Priority.ALERT)
 
 
+func _faces_pages(offered: Array[StringName], locale: String) -> PackedStringArray:
+	var line: String = faces_line(offered, locale)
+	return RouteWords.pages_of(line) if not line.is_empty() else PackedStringArray()
+
+
 func _show_page() -> void:
 	if _pages.is_empty() or notice == null:
+		return
+	# They speak of the island: whoever has left it, or was taken off it, reads no more of them.
+	if is_instance_valid(session) and session.off_island(viewer()):
+		_pages.clear()
 		return
 	notice.show_line(_pages[0], PAGE_S, HudNotice.Priority.ALERT)
 	_pages.remove_at(0)

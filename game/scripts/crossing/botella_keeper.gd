@@ -83,7 +83,7 @@ func read_note() -> void:
 	var note: SignNote = _note_card()
 	var body: PlayerBody = session.body(session.multiplayer.get_unique_id()) if session != null else null
 	if note == null or body == null:
-		_write(NOTE_KEY, tuning.libreta_found)
+		_note_found()
 		return
 	_drop_paper()
 	_paper = IslandSign.new()
@@ -252,13 +252,25 @@ func _on_note_closed() -> void:
 	if not is_instance_valid(_paper):
 		return
 	_drop_paper()
-	_write(NOTE_KEY, tuning.libreta_found)
+	_note_found()
 
 
 func _drop_paper() -> void:
 	if is_instance_valid(_paper):
 		_paper.queue_free()
 	_paper = null
+
+
+# cuentas-claras: the find, in words this peer's player has not read: a bottle turns up in every other run.
+func _note_found() -> void:
+	var libreta := LibretaKeeper.of(session)
+	var ways: Array[DialogueLineData] = tuning.found_ways()
+	if libreta == null or ways.is_empty():
+		return
+	var ids: Array[StringName] = []
+	for way: DialogueLineData in ways:
+		ids.append(way.id)
+	libreta.note_fresh(NOTE_KEY, ids, func(at: int) -> DialogueLineData: return ways[at])
 
 
 # This peer's libreta keeps `pair` (Spanish, English) under `key`, once a run, and shows it.

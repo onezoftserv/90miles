@@ -92,6 +92,11 @@ static func allows(id: StringName) -> bool:
 	return not _held_off
 
 
+## la-que-no-salio: whether a test pins `id` standing.
+static func pinned_on(id: StringName) -> bool:
+	return _pins.get(id, false)
+
+
 ## The set pieces `layout` names that stand for `run_seed` at island `journey_index`: piece id -> cell,
 ## in id order. A cell naming no set piece stands nothing (the content check reports it).
 static func standing(layout: IslandLayoutData, run_seed: int, journey_index: int, catalog: ContentCatalog = null) -> Dictionary[StringName, Vector2i]:
@@ -182,6 +187,8 @@ static func furnish(session: CoopSession, island: SandbarIsland) -> Array[SetPie
 	var run_seed: int = seed_value if seed_value is int else 0
 	var cells: Dictionary[StringName, Vector2i] = standing(island.layout, run_seed, island.journey_index)
 	cells.merge(ashore(island.built, run_seed, island.journey_index))
+	# la-que-no-salio: what somebody left far inland on the middle islands.
+	cells.merge(InlandPieces.standing(island.built, run_seed, island.journey_index))
 	for id: StringName in cells:
 		var piece := GameState.content.get_entry(SET_PIECES, id) as SetPieceData
 		var site := SITE_SCENE.instantiate() as SetPieceSite

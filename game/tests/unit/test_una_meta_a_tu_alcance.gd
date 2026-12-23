@@ -37,6 +37,7 @@ func _said(opened: Array[String], island: int, landings: int = 0) -> String:
 	var lines := PackedStringArray()
 	for i: int in RUNS:
 		perfil.runs = i + 1
+		Recuerdos.turn_goal(perfil)
 		lines.append(Recuerdos.closest_text(perfil))
 	return "\n".join(lines)
 
@@ -118,13 +119,13 @@ func _moved(before: int, after: int, landed: bool = false) -> RunSummary:
 
 func test_solo_a_lost_run_says_what_gets_easier() -> void:
 	var said: String = SummaryScreen.experiencia_text(_moved(2, 3))
-	assert_string_contains(said, "Nivel 3 (era 2). Ya sabes dónde 'tá el agua.")
+	assert_string_contains(said, "Ayuda del mar: 3 (antes 2). Ya sabes dónde 'tá el agua.")
 	assert_string_contains(said, "sed y hambre −9%, coco y madera +75% por isla")
 
 
 func test_solo_a_landing_is_respected_and_a_champion_is_known() -> void:
-	assert_eq(SummaryScreen.experiencia_text(_moved(5, 3, true)), "Nivel 3 (era 5). Llegaste, y el mar se picó: eso es respeto.")
-	assert_eq(SummaryScreen.experiencia_text(_moved(0, 0, true)), "Nivel 0. El mar ya sabe quién tú eres: por eso no te regala na'.")
+	assert_eq(SummaryScreen.experiencia_text(_moved(5, 3, true)), "Ayuda del mar: 3 (antes 5). Llegaste, y el mar se picó: eso es respeto.")
+	assert_eq(SummaryScreen.experiencia_text(_moved(0, 0, true)), "Ayuda del mar: 0. El mar ya sabe quién tú eres: por eso no te regala na'.")
 	var perfil := Perfil.load_from(perfil_path)
 	perfil.runs = 1
 	perfil.landings = 1
@@ -135,7 +136,7 @@ func test_solo_a_landing_is_respected_and_a_champion_is_known() -> void:
 
 
 func test_a_friend_who_died_before_the_landing_is_not_told_they_landed() -> void:
-	assert_eq(SummaryScreen.experiencia_text(_moved(5, 3, true), true), "Nivel 3 (era 5). Tu gente llegó, y el mar se picó: eso es respeto.")
+	assert_eq(SummaryScreen.experiencia_text(_moved(5, 3, true), true), "Ayuda del mar: 3 (antes 5). Tu gente llegó, y el mar se picó: eso es respeto.")
 	var perfil := Perfil.load_from(perfil_path)
 	perfil.keep_run(true, 6)
 	perfil.log_run(6, 4, true, "sed")
@@ -146,5 +147,5 @@ func test_a_client_is_told_whose_level_the_run_plays() -> void:
 	var made := _moved(2, 3)
 	made.guest = true
 	var said: String = SummaryScreen.experiencia_text(made)
-	assert_string_contains(said, "en bote ajeno manda el nivel del dueño")
+	assert_string_contains(said, "en bote ajeno vale la del dueño")
 	assert_false("La próxima viene más suave" in said)

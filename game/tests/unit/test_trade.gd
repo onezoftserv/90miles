@@ -148,6 +148,8 @@ func test_solo_the_panel_follows_a_talk_and_the_host_trades() -> void:
 	assert_eq(trades.price_of(RAMON, 0), 5)
 	assert_string_contains(rows[2], "Soga x1: 3 ")
 	assert_string_contains(rows[-1], "[E]")
+	# lo-que-falta-por-decir: until he answers, the panel says how to hold out something else.
+	assert_string_contains(" ".join(rows), "cámbialo con [1-9]")
 	trades.advance(1.0)
 	assert_true(trades.panel.choose(0))
 	assert_eq(trades.last_answer, TradeRules.Answer.OK)
@@ -155,6 +157,25 @@ func test_solo_the_panel_follows_a_talk_and_the_host_trades() -> void:
 	assert_eq(body.inventory.count_id(&"rope"), 1, "and gave the rope")
 	assert_eq(trades.sold_of(RAMON, 0), 1)
 	assert_false(trades.panel.answer_text().is_empty(), "he answers in his own words")
+	assert_false(" ".join(trades.panel.row_texts()).contains("[1-9]"), "in place of the tip")
+	var hand: int = body.held_slot
+	# Paid with the last of them: the hand is empty, or holds what the trade gave, and it was not the player's doing.
+	var kept: InventorySlot = body.inventory.slots[hand]
+	body.inventory.slots[hand] = InventorySlot.new()
+	trades.panel._refresh()
+	assert_false(trades.panel.answer_text().is_empty(), "his words stay after a trade that took all of it")
+	body.inventory.slots[hand] = kept
+	TouchNames.on = true
+	assert_eq(trades.panel.hand_line(), "Ofreces lo que tienes en la mano: toca otra cosa abajo pa' cambiarlo.")
+	TouchNames.on = false
+	body.inventory.add(&"driftwood", 1)
+	for slot: int in body.inventory.slots.size():
+		if body.inventory.slots[slot] != null and body.inventory.slots[slot].item_id == &"driftwood":
+			body.held_slot = slot
+	trades.panel._refresh()
+	assert_eq(trades.panel.answer_text(), "", "that was about the coconuts, not about the wood")
+	body.held_slot = hand
+	trades.panel._refresh()
 	assert_true(trades.panel.is_open(), "the panel stays for another trade")
 	# A gift: one coco, and he is less wary.
 	trades.advance(1.0)

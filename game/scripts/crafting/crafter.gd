@@ -206,6 +206,9 @@ func start(recipe: RecipeData, station: Node2D) -> bool:
 		return false
 	if not knows(recipe) or not _in_reach(station) or not can_craft(recipe):
 		return false
+	# a-la-primera: chosen again while it is under way, it goes on where it was.
+	if recipe == _recipe and station == _station:
+		return true
 	cancel()
 	_recipe = recipe
 	_station = station
@@ -531,4 +534,6 @@ func _in_reach(node: Node2D) -> bool:
 	var site := node as BuildSite
 	if site != null:
 		return site.interactable.distance_from(body.global_position) <= PlayerBody.HOLD_REACH_PX
+	if node is Workbench:
+		return (node as Workbench).in_reach(body.global_position)
 	return body.global_position.distance_to(node.global_position) <= PlayerBody.HOLD_REACH_PX

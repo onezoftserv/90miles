@@ -13,6 +13,10 @@ extends ContentData
 @export var skill_summary_es: String = ""
 ## English skill line, e.g. 'Fishing: faster catches, reads the tide'.
 @export var skill_summary_en: String = ""
+## algo-que-querer: what the run summary says of it to a player who has landed and never with this one.
+@export_multiline var dare_es: String = ""
+## The same in English.
+@export_multiline var dare_en: String = ""
 
 ## The place it comes from (cada-oficio-su-lugar): the 112x64 picture beside its words, painted by
 ## tools/art/oficios.py, where the player's own figure stands. Without one the window shows no picture.

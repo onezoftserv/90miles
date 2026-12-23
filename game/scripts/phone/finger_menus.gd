@@ -12,6 +12,8 @@ const GAP: int = 4
 const SEEN_LIST_PX: float = 270.0
 ## The least width of a button that stands alone at a window's foot.
 const FOOT_WIDTH: float = 128.0
+## siempre-a-la-vista: the most a row of the summary's goal takes, beside the foot's two buttons.
+const GOAL_WIDTH: float = 310.0
 ## A window that needs the room takes all of the picture but this.
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 ## A finger moves this much before it scrolls: a tap is never still.
@@ -225,6 +227,16 @@ static func _summary(screen: SummaryScreen) -> void:
 	shows.call()
 	_foot(screen.restart_button)
 	_foot(screen.home_button)
+	# siempre-a-la-vista: the goal beside them, so the list keeps its height.
+	_move(screen.goal_plate, screen.restart_button.get_parent())
+	screen.goal_plate.get_parent().move_child(screen.goal_plate, 0)
+	screen.goal_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	screen.goal_px = GOAL_WIDTH
+	# Its two rows are as tall as the button beside them, so the foot is no taller for it.
+	var snug := screen.goal_plate.get_theme_stylebox(&"panel").duplicate() as StyleBox
+	snug.content_margin_top = 0.0
+	snug.content_margin_bottom = 0.0
+	screen.goal_plate.add_theme_stylebox_override(&"panel", snug)
 
 
 # A phone's folders are closed to its owner: the text goes by whatever they write to people with.

@@ -32,6 +32,11 @@ func _ready() -> void:
 	_perfil.keepsakes = PackedStringArray(["foto_familia", "medalla_caridad", "cuchillo_abuelo"])
 	_perfil.chosen_keepsakes = PackedStringArray(["foto_familia", "medalla_caridad"])
 	await _show("first", _first(), false)
+	# algo-que-querer: two landings as Pescador, so the page names another oficio.
+	_settings.background_id = "pescador"
+	_perfil.runs = 11
+	_perfil.landings = 2
+	_perfil.counts[Perfil.LANDED_AS_COUNT % "pescador"] = 2
 	await _show("record", _record(), true)
 	_screen.scroll.scroll_vertical = 4000
 	await _frames(4)
@@ -39,6 +44,9 @@ func _ready() -> void:
 	await _show("four", _four(), false)
 	await _show("landed", _landed(), true)
 	await _show("near", _near(), true)
+	for seed_of: int in 3:
+		await _show("owed_%d" % seed_of, _owed(seed_of), true)
+	await _show("returned", _returned(), true)
 	for id: int in EndingScene.IDS:
 		await _show_card(id)
 	get_tree().quit()
@@ -118,6 +126,7 @@ func _run(mile: int, best: int, islands: int, days: int, length_s: float) -> Run
 	made.album_seen = 14
 	made.album_new = 3
 	made.album_total = 41
+	made.closest = Habla.t(Recuerdos.CLOSEST) % [Habla.field(Recuerdos.data(&"casete_son"), "name"), Habla.field(Recuerdos.data(&"casete_son"), "unlock_hint")]
 	for slot: int in 4:
 		made.looks[slot + 1] = {"slot": slot, "pinta": ""}
 	return made
@@ -158,12 +167,12 @@ func _record() -> RunSummary:
 	made.points_earned = 3
 	made.points_banked = 5
 	made.carried = "Pesca 1, Construcción 2"
-	made.closest = "Pa' la próxima: Casete de son. Llega a la Yuma."
+	made.closest = Habla.t(Recuerdos.UNREAD_ENDING) % Finales.hint(&"ending_se_quedaron")
 	_dead(made, "Yuni", 1, &"reef_shark")
 	made.prizes.append(RunPrize.keepsake(Recuerdos.data(&"cuchillo_abuelo"), false))
 	made.prizes.append(RunPrize.plants(PackedStringArray(["noni", "aloe"])))
 	made.prizes.append(RunPrize.sights([LoVisto.isles()[4]] as Array[Sight], Vector2i(4, 18)))
-	made.prizes.append(RunPrize.people([&"ramon", &"caridad"] as Array[StringName]))
+	made.prizes.append(RunPrize.people([&"ramon", &"caridad"] as Array[StringName], Vector2i(7, 25)))
 	_pages(made, 5)
 	return made
 
@@ -201,7 +210,37 @@ func _landed() -> RunSummary:
 
 func _near() -> RunSummary:
 	var made: RunSummary = _run(84, 70, 6, 6, 3911.0)
+	# cada-cosa-su-nombre: every boost bought and no room in the bank.
+	made.points_earned = 4
+	made.points_banked = 12
+	made.points_full = true
+	made.points_open_raft = true
+	made.points_raft_name = LaBalsa.wares().names[1].name_es
 	_dead(made, "Yuni", 1, &"cold")
+	return made
+
+
+# lo-prometido-es-deuda: a loss as the shell tells it: what is still owed first, then the pages of the trip, one
+# of them of an arrest.
+func _owed(seed_of: int) -> RunSummary:
+	var made: RunSummary = _run(24, 52, 3, 2, 1312.0)
+	_dead(made, "Yuni", 1, &"drowning")
+	var libreta: Libreta = Libreta.open(seed_of, 0)
+	made.libreta.append(libreta.promise_owed())
+	for index: int in [2, 3]:
+		var entry: Dictionary = libreta.write_arrival(index, index)
+		if not entry.is_empty():
+			made.libreta.append({"header": Libreta.header(entry), "text": Libreta.text(entry)})
+	made.libreta.append({"header": Habla.t("Día %d · Milla %d") % [3, 35], "text": DeathLines.text(libreta.lines.pool(Libreta.CAPTURED)[seed_of], Habla.locale)})
+	return made
+
+
+# lo-prometido-es-deuda: taken home from the last crossing, the second time in a row.
+func _returned() -> RunSummary:
+	var made: RunSummary = _run(84, 84, 6, 6, 3911.0)
+	made.ending_name = Habla.t("Devuelto")
+	_alive(made, "Yuni", 1, &"")
+	made.speak_anew(1, [], DeathLines.RETURNED, GameState.content, Habla.locale, true)
 	return made
 
 

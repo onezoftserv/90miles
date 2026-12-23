@@ -294,9 +294,9 @@ var before_the_rest: Callable = Callable()
 ## seguir-juntos: the run the lobby goes on with, {island, day, mine, arrival} (`mine`: this player was in it;
 ## `arrival`: what KeptIsland reads, so every peer has its island made meanwhile); empty for a new one.
 var kept_run: Dictionary = {}
-## los-viajes-del-grupo: the runs this group has ended with its host (x) and the furthest mile it got to (y), for its
-## lobby to say; the host tells whoever joins there.
-var group: Vector2i = Vector2i.ZERO
+## los-viajes-del-grupo: the runs this group has ended with its host (x), the furthest mile it got to (y) and how many
+## of them landed (z), for its lobby to say; the host tells whoever joins there.
+var group: Vector3i = Vector3i.ZERO
 ## seguir-juntos, host: the ids of the players who were in it.
 var kept_ids: Dictionary[String, bool] = {}
 ## seguir-juntos, client: the host left the run for later before it went away.
@@ -577,7 +577,7 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		var landing: Dictionary = kept_run["arrival"]["landing"]
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
 	if phase == Phase.LOBBY and group.x > 0:
-		receive_group.rpc_id(sender, group.x, group.y)
+		receive_group.rpc_id(sender, group.x, group.y, group.z)
 	# la-balsa-con-nombre: the lobby says which raft they are getting on.
 	if phase == Phase.LOBBY and not LaBalsa.painted_on(run_record).is_empty():
 		_send_run_flags(sender)
@@ -730,9 +730,9 @@ func receive_kept_run(island_index: int, day: int, mine: bool, run_seed: int, to
 
 
 @rpc("authority", "call_remote", "reliable")
-func receive_group(runs: int, mile: int) -> void:
+func receive_group(runs: int, mile: int, landings: int) -> void:
 	if _is_from_host():
-		group = Vector2i(maxi(runs, 0), clampi(mile, 0, Journey.total_miles()))
+		group = Vector3i(maxi(runs, 0), clampi(mile, 0, Journey.total_miles()), clampi(landings, 0, maxi(runs, 0)))
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -1857,7 +1857,7 @@ func craft_for(peer: int, recipe_id: StringName, station_path: NodePath) -> bool
 func _place_site(player: PlayerBody, recipe: RecipeData, station: Node2D) -> bool:
 	if not SitePlacer.places(recipe) or not station is Workbench or has_unfinished_site(recipe.id):
 		return false
-	if player.global_position.distance_to(station.global_position) > PlayerBody.HOLD_REACH_PX:
+	if not (station as Workbench).in_reach(player.global_position):
 		return false
 	var bench_cell := SitePlacer.cell_at(to_local(station.global_position))
 	var cells := SitePlacer.free_cell(to_local(player.global_position), bench_cell, recipe, terrain, _taken_spots())

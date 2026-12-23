@@ -6,6 +6,8 @@ extends Resource
 const PATH: String = "res://resources/bottle_tuning.tres"
 ## The bottle's id in the crossing tuning's flotsam table. It is no item: fished out, it is read.
 const PIECE_ID: StringName = &"botella"
+## The ids of the ways the libreta tells the find.
+const FOUND_ID: String = "bottle_found_%d"
 
 ## Chance that a vessel's crossing meets a bottle, plus the step for each Journey.stage of the
 ## island left; a run finds at most `per_run`.
@@ -26,8 +28,8 @@ const PIECE_ID: StringName = &"botella"
 @export var line_s: float = 3.0
 ## Spanish then English. The bottle's name in the grab prompt; the crossing's line when a rider
 ## fishes it out; the notes one of which is inside (picked by the run's seed), Spanish and English
-## in step; the libreta's line for the find; the libreta's line on the next island, with %s for the
-## way from the landing (`ways`: north, south, east, west).
+## in step; the libreta's line for the find, in several ways (Spanish, English, and again); the libreta's
+## line on the next island, with %s for the way from the landing (`ways`: north, south, east, west).
 @export var piece_name: PackedStringArray = PackedStringArray()
 @export var fished: PackedStringArray = PackedStringArray()
 @export var notes_es: PackedStringArray = PackedStringArray()
@@ -47,6 +49,18 @@ static func standard() -> BottleTuning:
 		if _standard == null:
 			_standard = BottleTuning.new()
 	return _standard
+
+
+## cuentas-claras: the ways the libreta tells the find, as lines it can remember.
+func found_ways() -> Array[DialogueLineData]:
+	var ways: Array[DialogueLineData] = []
+	for at: int in range(0, libreta_found.size() - 1, 2):
+		var line := DialogueLineData.new()
+		line.id = StringName(FOUND_ID % (at / 2 + 1))
+		line.text_es = libreta_found[at]
+		line.text_en = libreta_found[at + 1]
+		ways.append(line)
+	return ways
 
 
 ## The note inside the bottle for `seed_value`, in `locale`.

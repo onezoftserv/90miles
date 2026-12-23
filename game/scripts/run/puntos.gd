@@ -58,9 +58,28 @@ static func left_to_buy(perfil: Perfil) -> bool:
 	return false
 
 
+## cada-cosa-su-nombre: what the cheapest thing `perfil` has left to buy costs, a boost or something for the raft;
+## 0 with nothing left.
+static func cheapest(perfil: Perfil) -> int:
+	var t := tuning()
+	var least: int = RaftShop.cheapest(perfil)
+	if perfil == null or t == null:
+		return least
+	for boost: StringName in t.boosts:
+		var price: int = t.cost.get(boost, 0)
+		if rank(perfil, boost) < t.max_rank.get(boost, 0) and (least == 0 or price < least):
+			least = price
+	return least
+
+
 ## la-balsa-con-nombre: whether `perfil`'s points still buy anything: a boost, or after them something for the raft.
 static func anything_left(perfil: Perfil) -> bool:
 	return left_to_buy(perfil) or RaftShop.left_to_buy(perfil)
+
+
+## siempre-a-la-vista: whether what `perfil` has banked buys a boost now, or the raft's page has just opened.
+static func can_spend(perfil: Perfil) -> bool:
+	return tuning() != null and (tuning().boosts.any(func(boost: StringName) -> bool: return can_buy(perfil, boost)) or RaftShop.can_start(perfil))
 
 
 ## Buys one rank of `boost` and saves. False, changing nothing, when it cannot.

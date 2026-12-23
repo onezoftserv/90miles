@@ -154,7 +154,7 @@ func test_the_recuerdos_page_shows_what_is_carried() -> void:
 	var page := (load("res://scenes/shell/recuerdos_screen.tscn") as PackedScene).instantiate() as RecuerdosScreen
 	add_child_autofree(page)
 	page.show_profile(perfil)
-	assert_string_contains(page.record.text, "Lo aprendido: Con 2")
+	assert_string_contains(page.record.text, "Lo aprendido: Construcción 2")
 	assert_string_contains(page.record.text, "Recetas aprendidas: 1")
 
 

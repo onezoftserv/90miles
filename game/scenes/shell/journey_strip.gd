@@ -15,6 +15,11 @@ const HERE: String = "Milla %d de %d. %s"
 ## la-balsa-con-nombre: before them, the raft's name when it has one.
 const ABOARD: String = "%s: milla %d de %d. %s"
 const LANDED: String = "Se acabó el mar."
+## tu-mejor-viaje: a landing after the first: with people for the first time, the shortest trip so far, or the one
+## to beat.
+const LANDED_WITH_PEOPLE: String = "¡Primera vez con gente de los cayos!"
+const LANDED_SHORTEST: String = "¡Tu viaje más rápido! Antes: %s."
+const LANDED_LONGER: String = "Tu viaje más rápido: %s."
 ## The party landed and this player had died on the way.
 const LANDED_WITHOUT: String = "Tu gente llegó. Que te guarden café."
 const STAYED: String = "Y aquí se está de lo más bien."
@@ -48,12 +53,14 @@ const WAKE_STEP_PX: float = 5.0
 const WAKE: Color = Color(0.79607843, 0.85882353, 0.9882353)
 ## Seconds the raft takes to sail the whole 90 miles; a shorter run takes its share.
 const SAIL_S: float = 2.4
-## The raft passed the best run's flag and took it along.
+## The raft passed the best run's flag and took it along, or landed sooner than ever.
 const RECORD_SOUND: StringName = &"morale_up"
 
 ## The run's mile (-1: none told, the strip hides) and the best before it.
 var mile: int = -1
 var best_before: int = 0
+## tu-mejor-viaje: this landing beat every one before it.
+var shortest: bool = false
 ## Where the raft is on its way to `mile`.
 var shown_mile: float = 0.0
 
@@ -91,7 +98,7 @@ func step(delta: float) -> void:
 	shown_mile = minf(shown_mile + float(Journey.total_miles()) / SAIL_S * delta, float(mile))
 	if HurtCues.reduce_flashes:
 		shown_mile = float(mile)
-	if arrived() and is_record() and best_before > 0:
+	if arrived() and ((is_record() and best_before > 0) or shortest):
 		AudioManager.play_sfx(RECORD_SOUND)
 	strip.queue_redraw()
 
@@ -100,6 +107,7 @@ func step(delta: float) -> void:
 func show_run(shown: RunSummary) -> void:
 	mile = shown.mile
 	best_before = shown.best_mile_before
+	shortest = is_shortest(shown)
 	shown_mile = 0.0
 	visible = mile >= 0
 	words.text = words_for(shown)
@@ -130,7 +138,13 @@ static func _remark(shown: RunSummary) -> String:
 	var left: int = total - shown.mile
 	var short_by: int = shown.best_mile_before - shown.mile
 	if left <= 0:
-		return Habla.t(LANDED_WITHOUT if shown.landed and not shown.ending else LANDED)
+		if shown.landed and not shown.ending:
+			return Habla.t(LANDED_WITHOUT)
+		if shown.first_with_people:
+			return Habla.t(LANDED_WITH_PEOPLE)
+		if shown.best_trip_before_s > 0:
+			return Habla.t(LANDED_SHORTEST if is_shortest(shown) else LANDED_LONGER) % SummaryScreen.format_length(shown.best_trip_before_s)
+		return Habla.t(LANDED)
 	if shown.stayed:
 		return Habla.t(STAYED)
 	if left <= NEAR_LAND_MILES:
@@ -148,6 +162,11 @@ static func _remark(shown: RunSummary) -> String:
 	if short_by <= NEAR_BEST_MILES:
 		return Habla.t(SHORT_OF_IT) % short_by
 	return Habla.t(BEHIND) % shown.best_mile_before
+
+
+## tu-mejor-viaje: whether `shown` is a landing its player lived, in less time than any before it.
+static func is_shortest(shown: RunSummary) -> bool:
+	return shown.ending and shown.landed and shown.best_trip_before_s > 0 and floori(shown.length_s) < shown.best_trip_before_s
 
 
 ## The x of `miles` on the strip, in its own pixels.

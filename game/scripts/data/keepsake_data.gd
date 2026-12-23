@@ -79,6 +79,9 @@ enum CountScope {
 ## to try next: the furthest island any run of theirs reached (0: at once), or ONCE_LANDED for one that asks
 ## for a landing first. It opens by its own rule all the same.
 @export var try_from_island: int = 0
+## algo-que-querer: it comes with a bad moment, by itself: once the player has landed, the game sends nobody after
+## it while there is anything else to try.
+@export var comes_unasked: bool = false
 ## Profile-screen unlock hint in Spanish.
 @export var unlock_hint_es: String = ""
 ## Profile-screen unlock hint in English.

@@ -32,6 +32,8 @@ const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
 const PARTY_LINE: String = "Viaje %d de este grupo. Lo más lejos: milla %d."
 const PARTY_ASHORE: String = "Viaje %d de este grupo. Lo más lejos: todavía se ve Cuba."
 const PARTY_LANDED: String = "Viaje %d de este grupo, que ya sabe llegar."
+## tu-mejor-viaje: from its second landing on.
+const PARTY_LANDED_TIMES: String = "Viaje %d de este grupo. Ya llegaron %d veces."
 ## seguir-juntos: a lobby that goes on with a run left for later.
 const KEPT_LINE: String = "Sigue el viaje: isla %d, día %d."
 ## sigue-no-empieza: its host's button, where a new run reads "Empezar viaje".
@@ -194,12 +196,13 @@ func show_turned_away(reason: NetFailure.Reason, who: String) -> void:
 	knock.visible = true
 
 
-# Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that; on a phone
-# the back button and gesture press it (con-los-dedos).
+# Esc leaves the lobby, as Salir does: a host with somebody aboard is asked first, since it closes for
+# everyone (a-la-primera: it sounded like a button and did nothing). On a phone the back button and gesture
+# press it (con-los-dedos).
 func _unhandled_input(event: InputEvent) -> void:
 	if _window_open():
 		return
-	if event.is_action_pressed(&"ui_cancel") and (not is_host or TouchNames.on):
+	if event.is_action_pressed(&"ui_cancel"):
 		_on_leave()
 		if is_inside_tree():
 			get_viewport().set_input_as_handled()
@@ -350,9 +353,11 @@ func seats() -> Array[String]:
 
 
 ## los-viajes-del-grupo: a rematch's line for a group about to set out on its `trip`th run, that got to `mile` at
-## the furthest (the last mile only by landing: GameShell._furthest_mile).
-func show_party(trip: int, mile: int) -> void:
-	if mile >= Journey.total_miles():
+## the furthest (the last mile only by landing: GameShell._furthest_mile) and has landed `landings` times.
+func show_party(trip: int, mile: int, landings: int = 1) -> void:
+	if mile >= Journey.total_miles() and landings > 1:
+		show_line(Habla.t(PARTY_LANDED_TIMES) % [trip, landings])
+	elif mile >= Journey.total_miles():
 		show_line(Habla.t(PARTY_LANDED) % trip)
 	elif mile <= 0:
 		show_line(Habla.t(PARTY_ASHORE) % trip)

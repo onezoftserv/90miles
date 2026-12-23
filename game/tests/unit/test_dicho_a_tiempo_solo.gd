@@ -120,6 +120,12 @@ func test_solo_a_tap_after_a_hold_is_no_question() -> void:
 	_press(10)
 	_press(2)
 	assert_signal_not_emitted(hud.prompt, "tapped_a_hold", "they have held one before")
+	# aguanta-abajo: the same tapped twice running asks why nothing happens.
+	_press(2)
+	assert_signal_emit_count(hud.prompt, "tapped_a_hold", 1, "tapped again: they do not see it is a hold")
+	hud.prompt._tapped_ago_s = InteractPrompt.AGAIN_S + STEP_S
+	_press(2)
+	assert_signal_emit_count(hud.prompt, "tapped_a_hold", 1, "a tap a while later is no question")
 
 
 func test_solo_with_one_press_on_nobody_is_told_to_hold() -> void:
