@@ -3,6 +3,8 @@ extends GutTest
 ## "changing the gender is broken if you go back and forth" (2026-12-23): a dressed woman was drawn two pixels
 ## away from a dressed man, the figure dropped on the first change, one push of the stick changed the body
 ## several times, and a guest's window showed the look of the first seat.
+## The shirt is the same on both bodies down to its hem, because the gestures draw it again on everybody; and the
+## hair a body had is remembered with the window closed.
 
 const SCREEN_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
 const LOBBY_SCENE: String = "res://scenes/shell/lobby_screen.tscn"
@@ -13,6 +15,10 @@ const SEEN_PX: int = 20
 ## la-gente-se-mueve: the facings of the frame layout.
 const FACINGS: int = 3
 const GUEST: int = 7
+## tools/art/gestures.txt: the legs are a standing figure's rows from this one on.
+const LEGS_ROW: int = 25
+## A woman's lashes: all that the two bodies themselves differ in.
+const LASHES_PX: int = 2
 
 var settings_path: String = UserTmp.path("test_se_ve_el_cambio.cfg")
 
@@ -41,10 +47,10 @@ func _push_stick(value: float) -> void:
 	Input.flush_buffered_events()
 
 
-# How many pixels of facing `row`'s standing frame differ between two composed looks.
-func _changed_px(one: Image, other: Image, row: int) -> int:
+# How many pixels of facing `row`'s standing frame differ between two composed looks, in its first `rows` rows.
+func _changed_px(one: Image, other: Image, row: int, rows: int = LookPart.CELL.y) -> int:
 	var changed: int = 0
-	for y: int in LookPart.CELL.y:
+	for y: int in rows:
 		for x: int in LookPart.CELL.x:
 			var a: Color = one.get_pixel(x, row * LookPart.CELL.y + y)
 			var b: Color = other.get_pixel(x, row * LookPart.CELL.y + y)
@@ -65,6 +71,17 @@ func test_a_dressed_woman_is_seen_apart_from_a_dressed_man_from_every_side() -> 
 			assert_eq(woman.fallbacks.size(), 0, "every part exists")
 			for row: int in FACINGS:
 				assert_gte(_changed_px(man.image, woman.image, row), SEEN_PX, "seat %d, %s, facing %d" % [slot, hair, row])
+
+
+# Half of the gestures (talking, working, carrying) paint the shirt again from the shared drawings: a shorter one
+# would grow and shrink with every word.
+func test_the_shirt_is_one_for_both_down_to_its_hem() -> void:
+	for slot: int in NetPeers.MAX_PLAYERS:
+		var seat := BodyArt.standard().look_for_slot(slot)
+		var man := LookComposer.compose(Pinta.apply(seat, MAN))
+		var woman := LookComposer.compose(Pinta.apply(seat, "body_woman:2:hair_0"))
+		for row: int in FACINGS:
+			assert_lte(_changed_px(man.image, woman.image, row, LEGS_ROW), LASHES_PX, "seat %d, facing %d" % [slot, row])
 
 
 func test_a_seat_and_a_picked_look_wear_the_same_clothes_on_the_same_body() -> void:
@@ -112,6 +129,19 @@ func test_a_hair_picked_by_hand_stays_on_both_bodies() -> void:
 	assert_eq(screen.shown_pinta(), WOMAN)
 	screen.step(0, 1)
 	assert_eq(screen.shown_pinta(), "body_man:2:hair_6", "back as it was left")
+
+
+func test_solo_the_window_closed_and_opened_again_still_remembers_the_hair() -> void:
+	var first := _window(0, "body_man:1:hair_6")
+	first.step(0, 1)
+	assert_eq(first.shown_pinta(), "body_woman:1:hair_6")
+	var settings: GameSettings = first.settings
+	first.close()
+	var second := (load(SCREEN_SCENE) as PackedScene).instantiate() as PintaScreen
+	add_child_autofree(second)
+	second.ask(settings)
+	second.step(0, 1)
+	assert_eq(second.shown_pinta(), "body_man:1:hair_6", "not a man's usual hair: the one he had")
 
 
 func test_the_figure_stays_on_its_feet_from_the_first_change() -> void:

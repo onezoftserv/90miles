@@ -73,6 +73,20 @@ func is_ingredient(item: ItemData) -> bool:
 	return not tags_for(item).is_empty()
 
 
+## una-lata-un-caldero: whether the pot holds back what a unit of `item` leaves (the empty can, the conch's
+## shell) until it is cooked: a unit that goes in whole can be taken out whole.
+func keeps_remainder(item: ItemData) -> bool:
+	return item != null and item.durability == 1 and not item.remainder_item_id.is_empty()
+
+
+## Host: what the units of `ids`, now cooked, leave goes to `bag` (or lies by its owner: Inventory.take_remainder).
+func give_remainders(ids: Array[StringName], bag: Inventory, items: Callable) -> void:
+	for id: StringName in ids:
+		var item := items.call(id) as ItemData
+		if keeps_remainder(item):
+			bag.take_remainder(item)
+
+
 ## Whether `id` is something the pot gives.
 func is_dish(id: StringName) -> bool:
 	if id == bad_dish_id:

@@ -34,7 +34,7 @@ const STAYED_FLAG: StringName = &"stayed"
 ## primera-vez: a profile's first this many runs get the "how to play" page after the promise.
 const HOW_TO_PLAY_RUNS: int = 2
 ## primera-vez: the actions the page names, in the order its line takes them.
-const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item"]
+const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item", &"attack"]
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 
 var travel: IslandTravel
@@ -109,10 +109,9 @@ func open(hud: Node) -> void:
 	_take_up()
 	card = CARD_SCENE.instantiate() as LibretaCard
 	hud.add_child(card)
-	# One paper note at a time: a sign note opened by the player takes the card's place.
+	# One paper note at a time: the card waits under a sign note opened by the player (LibretaCard.held).
 	var note := hud.get(&"sign_note") as SignNote
 	if note != null:
-		note.opened.connect(card.clear)
 		# la-cruz: a cross read by the player writes its line once its note is put away.
 		note.opened.connect(_on_note_opened.bind(note))
 		note.closed.connect(_on_note_closed)
@@ -372,14 +371,15 @@ func _show_promise() -> void:
 # primera-vez (first-time player review, 2026-12-12): nothing on screen said how to move, hide or
 # pick things up; only the title's Controls page did. On this peer's first runs the card's next page
 # names the bound keys (the gamepad's when one is plugged in). It waits its turn behind the promise
-# and leaves like any page, or at once on an interact press. It sits low (lo-de-la-mano): the first
-# minute is when the balsero talks, and at the top it covered the bubble over their head.
+# and stays its whole reading time (la-primera-pagina: the first sign read threw away the only page with
+# the keys). It sits low (lo-de-la-mano): the first minute is when the balsero talks, and at the top it
+# covered the bubble over their head.
 func _show_how_to_play() -> void:
 	if card == null or not is_instance_valid(card) or perfil == null or perfil.runs >= HOW_TO_PLAY_RUNS:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var text := HudText.load_default()
-	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.current), -1.0, true)
+	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.current), -1.0, true, true)
 
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move

@@ -357,7 +357,7 @@ func test_a_fin_is_called_to_a_swimmer_in_words_they_can_obey() -> void:
 	for boss: bool in [false, true]:
 		# Aboard: shoo it.
 		var aboard := _finned(&"raft", boss)
-		assert_string_contains(_row(aboard), "spánta")
+		assert_string_contains(_row(aboard), "espantarla")
 		assert_gt(_usable(aboard, RescuePoint.Kind.SHOO), 0, "a rider aboard can")
 		# Overboard with the vessel beside them: climb.
 		for id: StringName in _vessels():
@@ -371,7 +371,7 @@ func test_a_fin_is_called_to_a_swimmer_in_words_they_can_obey() -> void:
 			crossing.body_of(1).meters.set_status(DataEnums.Status.BLEEDING, true)
 			crossing.bring_aboard(1)
 			CrossingRig.run(crossing, 0.1)
-			assert_string_contains(_row(crossing), "spánta", "%s: aboard again, shoo it" % id)
+			assert_string_contains(_row(crossing), "espantarla", "%s: aboard again, shoo it" % id)
 			crossing.queue_free()
 	# With nothing to climb on, the words are the shark's own rule: it takes a swimmer who bleeds or is spent.
 	for id: StringName in [&"binoculars_swim", &"dolphins", &"turtle"] as Array[StringName]:
