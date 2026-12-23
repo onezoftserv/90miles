@@ -144,6 +144,9 @@ var _request: NetRequest
 var _sat_down_s: float = 0.0
 # quien-toca: the game this copy was last inside of when its host left (its target's label), "" when none.
 var _was_in: String = ""
+# toc-toc: the target of the "Toc, toc" this copy got in by last, and until when its way back is tried.
+var _way_in: NetJoinTarget = null
+var _way_back_until_s: float = 0.0
 # A join of this shell is under way: from the request until it fails, is cancelled, or its lobby
 # or run shows.
 var _joining: bool = false
@@ -583,7 +586,10 @@ func _on_display_changed() -> void:
 func show_join() -> void:
 	var join := _show(JOIN_SCENE, Flow.JOIN) as JoinScreen
 	join.back_requested.connect(back_to_title)
+	join.settings = settings
 	join.remember(settings.last_address)
+	join.target_requested.connect(_join_target)
+	join.target_given_up.connect(_stop_joining)
 	join.connect_requested.connect(func(address: String, join_port: int) -> void:
 		settings.last_address = NetPeers.spoken_address(address, join_port)
 		settings.save()
@@ -733,7 +739,22 @@ func _show_opening() -> void:
 
 # Kept for the join screen and tests: an address and port.
 func _join(address: String, join_port: int) -> void:
-	_join_target(NetJoinTarget.at_address(address, join_port))
+	var same_way: bool = _is_way_back_open() and NetPeers.spoken_address(address, join_port) == _way_in.label
+	_join_target(_way_in if same_way else NetJoinTarget.at_address(address, join_port))
+
+
+# toc-toc: whether who came in by a "Toc, toc" and lost the line would still find the body waiting, by the port the
+# host goes on calling at.
+func _is_way_back_open() -> bool:
+	return _way_in != null and float(clock.call()) < _way_back_until_s
+
+
+# toc-toc: the friend stopped waiting for the host's call and is back at the join screen.
+func _stop_joining() -> void:
+	_request = null
+	_joining = false
+	_end_run()
+	NetManager.leave()
 
 
 ## Joins `target` (an address, or a platform token). The run is built only once the client peer
@@ -817,6 +838,7 @@ func _on_joining() -> void:
 	session.local_name = settings.player_name
 	session.roster_updated.connect(_refresh_lobby)
 	session.lobby_received.connect(func(in_run: bool) -> void:
+		_way_in = _request.target if _request != null and _request.target != null and _request.target.from_port > 0 else null
 		if in_run:
 			_enter_run()
 		elif not (session.local_reading and flow == Flow.SUMMARY):
@@ -854,7 +876,8 @@ func _on_join_failed() -> void:
 	if not _joining and not screen is JoinScreen:
 		return
 	_joining = false
-	var asked: String = _request.target.label if _request != null and _request.target != null else ""
+	var target: NetJoinTarget = _request.target if _request != null else null
+	var asked: String = target.label if target != null else ""
 	_request = null
 	_end_run()
 	if not screen is JoinScreen:
@@ -862,7 +885,11 @@ func _on_join_failed() -> void:
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
 	# quien-toca: a door that opened before needs no firewall advice; its host has not opened it again.
 	if NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in:
-		text = JoinScreen.NOT_OPEN_YET
+		# toc-toc: that one never opened: it was the two games that called each other.
+		if _way_in == null:
+			text = JoinScreen.NOT_OPEN_YET
+		elif target == _way_in and _is_way_back_open():
+			text = JoinScreen.NOT_BACK_YET
 	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 
@@ -914,6 +941,7 @@ func _on_host_lost() -> void:
 		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	_was_in = _request.target.label if _request != null and _request.target != null else ""
+	_way_back_until_s = float(clock.call()) + CoopSession.DISCONNECT_DOWNED_S
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()

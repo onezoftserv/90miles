@@ -41,11 +41,13 @@ static func create_server(port: int) -> MultiplayerPeer:
 
 ## A client peer connecting to `address`:`port`, or null for an address or port nobody can have.
 ## A name is looked up inside the call; EnetBackend looks it up first, without stopping the game.
-static func create_client(address: String, port: int) -> MultiplayerPeer:
+## toc-toc: `from_port` is the port it goes out by, for a router that already waits for an answer there (0:
+## whichever the system gives).
+static func create_client(address: String, port: int, from_port: int = 0) -> MultiplayerPeer:
 	if not is_valid_address(address, port):
 		return null
 	var peer := ENetMultiplayerPeer.new()
-	if peer.create_client(address.strip_edges(), port) != OK:
+	if peer.create_client(address.strip_edges(), port, 0, 0, 0, from_port) != OK:
 		return null
 	set_lenient_timeout(peer.get_peer(1))
 	return peer
@@ -89,13 +91,54 @@ static func is_ip(address: String) -> bool:
 	return address.is_valid_ip_address()
 
 
+## toc-toc: a socket for both kinds of address writes an IPv4 as "::ffff:1.2.3.4": only "1.2.3.4" of it.
+static func plain_address(address: String) -> String:
+	return address.get_slice(":", address.get_slice_count(":") - 1) if address.contains(".") else address
+
+
+## toc-toc: whether `address` is an IPv4 that one house of the internet can have: not one for inside a house, nor
+## one that means many computers at once.
+static func is_public_four(address: String) -> bool:
+	return not address.contains(":") and is_ip(address) and not is_home_address(address) and address.get_slice(".", 0).to_int() in range(1, 224)
+
+
+## toc-toc: whether `address` is an IPv6 that works across the internet: not one for the house (fe80, fd), nor
+## one that only wraps an IPv4 (2002, and 2001:0 of Teredo).
+static func is_public_six(address: String) -> bool:
+	if not is_ip(address) or not address.contains(":") or address.contains("."):
+		return false
+	var bytes: PackedByteArray = HouseNote.bytes_of(address)
+	return bytes[0] >> 5 == 1 and not (bytes[0] == 0x20 and (bytes[1] == 0x02 or (bytes[1] == 0x01 and bytes[2] == 0 and bytes[3] == 0)))
+
+
+## toc-toc: this computer's IPv6 addresses that work across the internet, those of side adapters out.
+static func own_six(interfaces: Array[Dictionary]) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for adapter: Dictionary in interfaces:
+		if _is_side("%s %s" % [adapter.get("name", ""), adapter.get("friendly", "")]):
+			continue
+		for address: String in adapter.get("addresses", []):
+			if is_public_six(address) and not found.has(address):
+				found.append(address)
+	return found.slice(0, HouseNote.MAX_SIX)
+
+
 ## la-invitacion: what a host sends a friend, address and all; the join screen takes it pasted whole.
 const INVITATION: String = "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 
 
-## The invitation to join at `spoken` (spoken_address()), with this copy's version.
-static func invitation(spoken: String) -> String:
-	return Habla.t(INVITATION) % [NetVersion.version(), spoken]
+## The invitation to join at `spoken` (spoken_address()), with this copy's version. toc-toc: `word` is the
+## house's own (HouseNote), for a host whose computer has more addresses than that one.
+static func invitation(spoken: String, word: String = "") -> String:
+	return Habla.t(INVITATION) % [NetVersion.version(), spoken if word.is_empty() else spoken + " " + word]
+
+
+## toc-toc: a friend's answer to the host.
+const KNOCK: String = "Toc, toc. Copia este mensaje entero y, en tu juego, entra en «Desde otra casa» (si ya están de viaje, «Invitar» en el menú) y dale a «Pegar toc, toc»: %s"
+
+
+static func knock(word: String) -> String:
+	return Habla.t(KNOCK) % word
 
 
 ## la-invitacion: the last whole IPv4 in `text`, with its port when it has one: the address in a pasted
@@ -140,6 +183,10 @@ static func shares_network(address: String, own: PackedStringArray) -> bool:
 ## given; an IPv6 takes one only in brackets ("[fe80::1]:7780"). `slip` is NONE when it can be tried.
 static func read_address(text: String) -> Dictionary:
 	var trimmed := text.strip_edges()
+	# toc-toc: a house's word that came alone tells its address too, and must not pass for a computer's name.
+	var word: HouseNote = HouseNote.find(trimmed) if find_address(trimmed).is_empty() else null
+	if word != null:
+		trimmed = spoken_address(word.four, word.port) if word.kind == HouseNote.Kind.INVITES else ""
 	if trimmed.contains(" ") or trimmed.contains("\n"):
 		var held: String = find_address(trimmed)
 		trimmed = held if not held.is_empty() else trimmed
@@ -217,6 +264,14 @@ static func adapters() -> Array[Dictionary]:
 	return IP.get_local_interfaces()
 
 
+## toc-toc: this computer's addresses in the house itself, for whoever looks for its router: no VPN's and no
+## virtual machine's.
+static func house_addresses() -> PackedStringArray:
+	var house: Array[Dictionary] = adapters().filter(func(adapter: Dictionary) -> bool:
+		return not _is_side("%s %s" % [adapter.get("name", ""), adapter.get("friendly", "")]))
+	return lan_addresses(PhoneNet.without_mobile(house) if TouchNames.on else house)
+
+
 ## This computer's addresses on its networks. On a phone (hospeda-el-telefono), not the mobile network's.
 static func own_addresses() -> PackedStringArray:
 	var found: Array[Dictionary] = adapters()
@@ -233,7 +288,11 @@ static func _distance(label: String, address: String) -> int:
 		rank = 1
 	elif address.begins_with("172.") and address.get_slice(".", 1).to_int() in range(16, 32):
 		rank = 2
+	return rank + 10 if _is_side(label) else rank
+
+
+static func _is_side(label: String) -> bool:
 	for word: String in SIDE_ADAPTERS:
-		if label.contains(word):
-			return rank + 10
-	return rank
+		if label.to_lower().contains(word):
+			return true
+	return false

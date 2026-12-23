@@ -53,7 +53,7 @@ Lo que tú quieras. Nosotros sugerimos 4,99 dólares. Si no puedes, o el banco n
 
 Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás la pegan en «Unirse». Todos necesitan la misma versión.
 
-En la misma casa, dale permiso al juego cuando Windows pregunte por la red. Desde casas distintas, el que hospeda entra en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que los deje entrar. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede otro. Y sí, sabemos que es un trámite.
+En la misma casa, dale permiso al juego cuando Windows pregunte por la red. Desde casas distintas, el que hospeda entra en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que los deje entrar. Si el router no quiere, no importa: al amigo que no entre, su juego le ofrece «Toc, toc», un mensaje que el que hospeda pega en esa misma ventana. Entre algunas casas ni así: entonces, que hospede otro. Y sí, sabemos que es un trámite.
 
 Que hospede el que tenga la computadora más rápida, que es la que más trabaja. Pa' tres socios, su internet tiene que subir más o menos 1 Mbit/s. Los demás se unen con cualquier internet de casa o con los datos del teléfono. Donde mejor va es hasta unos 150 ms de ping con el que hospeda, y hasta 300 se deja jugar.
 

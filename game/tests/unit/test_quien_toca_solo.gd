@@ -59,14 +59,14 @@ func test_the_host_reads_that_an_older_copy_knocked() -> void:
 	var lobby := _host()
 	assert_false(lobby.knock.visible, "nobody has knocked")
 	_knock(NetVersion.hello("9.9.850", "otro", []))
-	assert_true(await _reads(lobby, LobbyScreen.KNOCK_VERSION % ["9.9.850", NetVersion.version()]))
+	assert_true(await _reads(lobby, NetFailure.KNOCK_VERSION % ["9.9.850", NetVersion.version()]))
 	assert_eq(lobby.rows().size(), 1, "and it stays out")
 
 
 func test_the_same_number_with_another_game_inside_has_its_own_line() -> void:
 	var lobby := _host()
 	_knock(NetVersion.hello(NetVersion.version(), "otro", []))
-	assert_true(await _reads(lobby, LobbyScreen.KNOCK_BUILD))
+	assert_true(await _reads(lobby, NetFailure.KNOCK_BUILD))
 
 
 func test_a_fifth_friend_is_named_until_somebody_leaves() -> void:

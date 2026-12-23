@@ -196,7 +196,7 @@ static func clean(text: String, names: PackedStringArray) -> String:
 
 ## Everything of this install that names somebody.
 static func names_of(settings: GameSettings) -> PackedStringArray:
-	var names := PackedStringArray([settings.player_name, settings.public_address, settings.last_address])
+	var names := PackedStringArray([settings.player_name, settings.public_address, settings.last_address, settings.last_house])
 	if settings.identity != null:
 		names.append_array(PackedStringArray([settings.identity.id, settings.identity.secret]))
 	names.append_array(RunTrail.party_names())

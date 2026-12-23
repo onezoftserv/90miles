@@ -30,4 +30,21 @@ enum Reason {
 	HOME_ADDRESS,
 	## Nobody answered at a public address (arguments: the port tried).
 	NO_ANSWER_OUTSIDE,
+	## toc-toc: the host's game never called this one back.
+	NOBODY_CALLED,
 }
+
+## quien-toca: who knocked and could not come in, as the host reads it.
+const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. El del número más bajo tiene que bajar el juego nuevo."
+const KNOCK_BUILD: String = "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
+const KNOCK_FULL: String = "%s quiso entrar, pero ya son cuatro."
+
+
+## The host's line for a `reason` and a `who` as NetManager.turned_away tells them.
+static func turned_away_line(reason: Reason, who: String) -> String:
+	match reason:
+		Reason.VERSION_DIFFERS:
+			return Habla.t(KNOCK_VERSION) % [who, NetVersion.version()]
+		Reason.FULL:
+			return Habla.t(KNOCK_FULL) % who
+	return Habla.t(KNOCK_BUILD)

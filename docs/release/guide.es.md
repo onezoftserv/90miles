@@ -29,23 +29,26 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 
 **En la misma casa.** Todos en la misma red, por Wi-Fi o por cable. Una red «de invitados» no deja que las computadoras se vean: pasen todos a la normal.
 
-**Desde otra casa.** Lo hace uno solo, el que hospeda, que es quien abre la partida en su computadora:
+**Desde otra casa.** Todo empieza en la computadora del que hospeda, que es quien abre la partida:
 
-1. Entra en «Hospedar partida», dale a «Desde otra casa» y después a «Abrir por internet». Si dice «Abierto», copia la invitación ahí mismo y ya está. Mándala solo a tus socios: lleva la dirección de internet de tu casa (no la de la calle) y no pide contraseña.
-2. Si el router dice que no, hazlo a mano. La ventana te dice la dirección de tu computadora y la que suele tener la página del router. Ábrela en el navegador; si no es esa, la buena está en la etiqueta del aparato, con la contraseña.
-3. Busca «puertos», «Port forwarding», «NAT» o «Servidor virtual». Si no sale, mira en la aplicación de tu compañía de internet, en el teléfono. Haz una regla nueva: UDP (no TCP), puerto 7777 por fuera y por dentro, para tu computadora. Lo que diga «origen», vacío. Guarda.
-4. Busca en internet, desde esa computadora, «cuál es mi IP». Escribe en la ventana del juego la de cuatro números con puntos, no la larga con letras, y ahora sí, copia la invitación.
-5. Esa regla sirve para otro día. Cuando ya no jueguen más, bórrala. La que abrió el juego con el botón se borra sola.
+1. El que hospeda entra en «Hospedar partida», le da a «Desde otra casa» y después a «Abrir por internet». Si dice «Abierto», su router dejó la puerta abierta mientras jueguen. Si dice que no, no importa: que busque en internet «cuál es mi IP» y escriba en la ventana la de cuatro números con puntos, no la larga con letras.
+2. Copia la invitación y la manda. Solo a sus socios: lleva la dirección de internet de su casa (no la de la calle) y no pide contraseña. El amigo la pega entera en «Unirse», y si la puerta está abierta, ya está adentro.
+3. ¿El amigo no entró? A los diez segundos su juego le ofrece «Toc, toc». Ahí le da a «Preguntarle a mi router», pone su IP si el router no la dijo, copia el mensaje, se lo manda al que hospeda y espera sin cerrar esa ventana. Si Windows pregunta por la red, que le diga que sí también él.
+4. El que hospeda copia ese mensaje y le da a «Pegar toc, toc», en «Desde otra casa». Los dos juegos se llaman a la vez, y cada router abre creyendo que fue idea suya. Suele ser un segundo; hay routers que tardan tres minutos. Lo mismo con cada amigo que no entre a la primera.
 
 **Si no entra nadie**, mira en este orden:
 
-1. Que las direcciones sean las de hoy, porque cambian: la de tu casa (la ventana guarda la última que escribiste) y la de tu computadora en la regla del router.
+1. Que las direcciones sean las de hoy, porque cambian. La ventana guarda la última que escribiste.
 2. Que tengan todos la misma versión: el número sale en la esquina de la primera pantalla. Si uno toca con otra, el que hospeda lo lee en la suya. Y son cuatro como mucho.
-3. Que el Windows del que hospeda, y su antivirus, dejen pasar al juego. Windows lo pregunta una sola vez. Si le dijiste «Cancelar», busca en él «Permitir una aplicación a través del Firewall», dale a «Cambiar la configuración» y marca 90 Millas.
-4. Que el que hospeda no tenga encendida una VPN, como la del trabajo.
+3. Que el Windows del que hospeda, y su antivirus, dejen pasar al juego. Windows lo pregunta una sola vez. Si alguien le dijo «Cancelar», la ventana «Desde otra casa» te lo dice y te lleva: entra en «Permitir una aplicación a través del firewall», dale a «Cambiar la configuración» y marca las dos casillas de 90 Millas. En el antivirus, lo mismo.
+4. Que nadie tenga encendida una VPN, como la del trabajo.
 5. Que el que está en la casa del que hospeda use la primera invitación, la de «Hospedar partida», y no la de «Desde otra casa».
-6. Que no haya dos routers, el de la compañía y otro tuyo. Conéctate al de la compañía y hospeda de nuevo, aunque el juego dijera que no se puede.
-7. Que hospede otro. Hay compañías que ponen a varias casas detrás de una misma dirección, y desde ahí se entra pero no se hospeda. No es culpa tuya ni del juego: es un edificio de una sola puerta y sin timbre.
+
+**Si ni con «Toc, toc»**, entre esas dos casas no hay paso. Hay compañías que ponen a varias casas detrás de una misma dirección, y con los datos del teléfono pasa igual. No es culpa tuya ni del juego: es un edificio de una sola puerta y sin timbre. Quedan tres salidas, de la más fácil a la más trabajosa:
+
+1. Que hospede otro. El mejor es aquel al que le salga «Abierto»: en esa casa entran todos con la invitación sola.
+2. Radmin VPN, un programa gratis para Windows que junta varias computadoras como si estuvieran en la misma casa. No es nuestro y tiene sus propias reglas: léelas antes. Lo instalan todos, uno crea en él una red con nombre y contraseña, y los demás se unen a esa red. Después se hospeda como siempre, pero el que hospeda dice el número que empieza por 26, el que le dio ese programa, y los demás lo escriben en «Unirse». La contraseña, una que sepan solo ustedes, porque los de esa red se ven las computadoras. Al acabar, ciérrenlo.
+3. Abrir el puerto a mano en la casa del que hospeda. La dirección de su computadora es la que sale en «Hospedar partida», y la página del router suele ser esa misma acabada en 1, como 192.168.1.1; si no es esa, la buena está en la etiqueta del aparato, con la contraseña. Ahí se busca «puertos», «Port forwarding», «NAT» o «Servidor virtual» (o en la aplicación de la compañía, en el teléfono) y se hace una regla: UDP (no TCP), puerto 7777 por fuera y por dentro, para esa computadora, y lo que diga «origen», vacío. Si hay dos routers, el de la compañía y otro suyo, que se conecte al de la compañía y la haga en ese. Cuando ya no jueguen más, que la borre. Si su compañía pone a varias casas en una misma dirección, esto tampoco sirve.
 
 **Ya jugando.**
 

@@ -241,6 +241,7 @@ func test_a_host_alone_opens_the_game_from_the_lobby() -> void:
 	assert_eq(invite.field.text, OUTSIDE)
 	assert_eq(get_viewport().gui_get_focus_owner(), invite.copy_button)
 	assert_false(invite.steps.visible, "nothing is left to do by hand")
+	assert_false(invite.help.visible)
 	invite.copy_button.pressed.emit()
 	var read: Dictionary = NetPeers.read_address(copied[0])
 	assert_eq([read["address"], read["port"]], [OUTSIDE, port])

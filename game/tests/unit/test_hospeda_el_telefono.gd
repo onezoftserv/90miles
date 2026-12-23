@@ -161,9 +161,9 @@ func test_the_invitation_to_another_house_is_sent_too() -> void:
 	var invite := (load("res://scenes/shell/invite_screen.tscn") as PackedScene).instantiate() as InviteScreen
 	frame.shell.screen.add_child(invite)
 	invite.bind(frame.shell.settings, 7777, "192.168.1.40")
-	assert_eq([invite.help.text, invite.copy_button.text], [PhoneNet.HELP, PhoneNet.SEND_TEXT])
+	assert_eq([invite.help.text, invite.copy_button.text], [PhoneNet.HELP % [7777, "192.168.1.40", "192.168.1.1"], PhoneNet.SEND_TEXT])
 	invite.bind(frame.shell.settings, 7777, "")
-	assert_true(invite.steps.text.contains(PhoneNet.THIS_PHONE), invite.steps.text)
+	assert_true(invite.help.text.contains(PhoneNet.THIS_PHONE), invite.help.text)
 	invite.field.text = "203.0.113.5"
 	assert_true(invite.give())
 	assert_eq(handed, PackedStringArray([NetPeers.invitation("203.0.113.5")]))

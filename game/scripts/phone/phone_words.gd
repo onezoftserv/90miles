@@ -16,6 +16,7 @@ const MENUS: Dictionary[String, Array] = {
 	"Entra a la partida de un amigo con su dirección IP.": ["Entra a la partida de un amigo con la invitación que te mandó.", "Join a friend's game with the invitation they sent you."],
 	"¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión.": ["¿No entra nadie? Que se pongan en la misma wifi que tú. Si están en otra casa, mándales la invitación de «Desde otra casa». Y tengan todos la misma versión.", "Nobody getting in? Have them use the same Wi-Fi as you. If they are in another house, send them the invitation from \"From another house.\" And make sure you all have the same version."],
 	"Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip.": ["Alguien quiso entrar con otra copia de la misma versión. Bajen todos el juego otra vez del mismo lugar.", "Somebody tried to come in with another copy of the same version. Everybody should download the game again from the same place."],
+	"Copiado. Mándaselo al anfitrión y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso.": ["Mándaselo al anfitrión y espera aquí: en cuanto lo pegue, entras.", "Send it to the host and wait here: as soon as they paste it, you are in."],
 }
 ## The same for the lines of hud_text.tres.
 const LINES: Dictionary[StringName, Array] = {
@@ -27,7 +28,6 @@ const LINES: Dictionary[StringName, Array] = {
 const FAILURES: Dictionary[int, Array] = {
 	NetFailure.Reason.TIMED_OUT: ["Nadie respondió en esa dirección. Revisa que la partida esté abierta y que los dos estén en la misma wifi; si hospeda una computadora, que Windows deje pasar el juego. Si están en casas distintas, pídele la invitación de «Desde otra casa».", "Nobody answered at that address. Check that the game is open and that you are both on the same Wi-Fi; if a computer hosts, that Windows lets the game through. If you are in different houses, ask for the invitation from \"From another house.\""],
 	NetFailure.Reason.PORT_UNAVAILABLE: ["No se pudo abrir el puerto %d. Si hay otra partida abierta en este teléfono, ciérrala y prueba otra vez.", "Could not open port %d. If another game is open on this phone, close it and try again."],
-	NetFailure.Reason.NO_ANSWER_OUTSIDE: ["Nadie respondió. La partida tiene que estar abierta, y el anfitrión tiene que abrir el puerto UDP %d en su router y, si hospeda una computadora, dejar pasar el juego en Windows. Si están en la misma casa, pídele la otra invitación.", "Nobody answered. The game has to be open, and the host has to forward UDP port %d on their router and, if a computer hosts, let the game through on Windows. If you are in the same house, ask for the other invitation."],
 }
 
 const LOCALES: PackedStringArray = ["es", "en"]

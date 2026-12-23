@@ -32,7 +32,7 @@ static var _theme: Theme = null
 
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
-	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen \
+	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen or node is TocTocScreen \
 			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen
 
 
@@ -48,6 +48,8 @@ static func lay_out(screen: Control) -> void:
 		_pinta(screen as PintaScreen)
 	elif screen is InviteScreen:
 		_invite(screen as InviteScreen)
+	elif screen is TocTocScreen:
+		_toc_toc(screen as TocTocScreen)
 	elif screen is RecuerdosScreen:
 		_recuerdos(screen as RecuerdosScreen)
 	elif screen is SummaryScreen:
@@ -145,12 +147,32 @@ static func _pinta(screen: PintaScreen) -> void:
 
 static func _invite(screen: InviteScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
-	screen.help.text = PhoneNet.HELP
-	screen.help.size_flags_vertical = Control.SIZE_EXPAND
+	_told([screen.router_line, screen.router_button, screen.windows_line, screen.windows_button, screen.steps, screen.field, screen.help])
 	screen.copy = PhoneNet.send
 	screen.copy_button.text = PhoneNet.SEND_TEXT
+	_move(screen.back_button, screen.copy_button.get_parent())
+	_foot(screen.back_button)
+
+
+static func _toc_toc(screen: TocTocScreen) -> void:
+	_page(screen.get_node(^"%Panel") as Control)
+	_told([screen.get_node(^"%Why") as Control, screen.steps, screen.router_line, screen.router_button, screen.field])
+	screen.copy = PhoneNet.send
+	screen.copy_button.text = TocTocScreen.SEND_TEXT
 	_foot(screen.copy_button)
 	_foot(screen.back_button)
+
+
+# What a window tells and asks for, scrolling, so what it answers and its buttons are always in sight.
+static func _told(parts: Array[Control]) -> void:
+	var rows := _rows()
+	rows.name = "Told"
+	var window: Node = parts[0].get_parent()
+	window.add_child(rows)
+	window.move_child(rows, parts[0].get_index())
+	for part: Control in parts:
+		_move(part, rows)
+	scrolled(rows)
 
 
 # The three columns of a computer become two: all there is to press at the left, scrolling, and what it is

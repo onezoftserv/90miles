@@ -1,19 +1,19 @@
 class_name InviteScreen
 extends Control
 ## la-invitacion (ui-shell "Inviting from another house"): how a friend who is not in the host's house
-## gets in: the port to open in the router, the public address to look up, and one press that copies a
-## whole invitation to send. abrir-por-internet: or one press that has the router do both. The address the
-## host writes is kept on this computer. Opened from the host's lobby and, in a run, from its menu; never
-## in solo.
+## gets in. abrir-por-internet: one press has the router let them in. toc-toc: where it will not, the friend's
+## answer is pasted here and the two games call each other. Either way one press copies a whole invitation to
+## send. The address the host writes is kept on this computer. Opened from the host's lobby and, in a run, from
+## its menu; never in solo.
 
 signal back_requested
 
-const STEPS: String = "1. Abre la página de tu router en el navegador (suele ser %s) y abre el puerto UDP %d para %s.\n2. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces."
+const STEPS: String = "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Tu amigo no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y pégalo aquí."
 ## Where most routers answer when this computer's address does not tell; and what this computer is called
 ## when it has no address of its own to show.
 const USUAL_ROUTER: String = "192.168.1.1"
 const THIS_COMPUTER: String = "esta computadora"
-const HELP: String = "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
+const HELP: String = "Si Windows pregunta por la red, dale permiso al juego. Para abrirlo a mano: el puerto UDP %d para %s, en la página de tu router, que suele ser %s."
 const ASKS: String = "Tu IP pública"
 const COPIED: String = "Copiada. Mándasela a tu amigo: la pega entera en «Unirse»."
 const BLANK: String = "Escribe tu IP pública, la que sale al buscar «cuál es mi IP»."
@@ -27,19 +27,38 @@ const ROUTER_LINES: Dictionary[int, String] = {
 	RouterPort.State.CLOSED: OFFER,
 	RouterPort.State.ASKING: "Hablando con tu router... Puede tardar unos segundos.",
 	RouterPort.State.OPEN: "Abierto. Copia la invitación y mándala. Se cierra cuando acabe la partida.",
-	RouterPort.State.NO_ROUTER: "El router no contesta: puede que tenga eso apagado (se llama UPnP). A mano:",
-	RouterPort.State.REFUSED: "El router dijo que no. A mano:",
-	RouterPort.State.SHARED: "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo.",
+	RouterPort.State.NO_ROUTER: "El router no contesta: puede que tenga eso apagado (se llama UPnP). No importa, hay otra manera:",
+	RouterPort.State.REFUSED: "El router dijo que no. No importa, hay otra manera:",
+	RouterPort.State.SHARED: "Tu router está detrás de otro: el de tu compañía, o uno que comparten varias casas. Abrir este no basta, pero hay otra manera:",
 }
 const OPEN_BLIND: String = "Abierto, pero el router no dice tu IP pública. Busca en internet «cuál es mi IP» y escríbela aquí."
+## What Windows does with the game, by WindowsDoor.State, where there is something to say.
+const WINDOWS_LINES: Dictionary[int, String] = {
+	WindowsDoor.State.SHUT: "Windows no deja entrar a nadie a este juego. Ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas.",
+	WindowsDoor.State.SOME: "Windows deja entrar a tus amigos en unas redes y en otras no. Si no entra nadie, ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas.",
+}
+## toc-toc: what became of the friend's message, by HostCalls.State.
+const CALL_LINES: Dictionary[int, String] = {
+	HostCalls.State.CALLING: "Llamando a casa de tu amigo. Que no cierre su ventana: suele ser un segundo, pero hay routers que tardan tres minutos.",
+	HostCalls.State.INSIDE: "Tu amigo ya está adentro.",
+	HostCalls.State.UNANSWERED: "Nadie contesta. Si tu amigo sigue esperando, entre esas dos casas no hay paso: que hospede otro, o abran el puerto a mano.",
+}
+const NO_KNOCK: String = "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandó tu amigo."
+const THAT_INVITES: String = "Eso es una invitación. Aquí va el «Toc, toc» que te mande tu amigo."
+const SAME_ADDRESS: String = "Tu amigo tiene tu misma dirección. Si está en tu casa, mándale la primera invitación, la de «Hospedar partida»."
 const ERROR_STYLE: StringName = &"ErrorLabel"
 
 var settings: GameSettings = null
 var port: int = NetPeers.DEFAULT_PORT
-## Puts a text on the clipboard. Tests replace it.
+## Puts a text on the clipboard, and reads what is there. Tests replace them.
 var copy: Callable = DisplayServer.clipboard_set
+var clipboard: Callable = DisplayServer.clipboard_get
+var windows := WindowsDoor.new()
 
 var _router: RouterPort = null
+var _calls: HostCalls = null
+# The house this window called last.
+var _house: HostCalls.House = null
 # The router was asked and has not answered yet.
 var _asking: bool = false
 # The status line's look when it is not an error: paper's, or the run's.
@@ -47,9 +66,12 @@ var _calm_style: StringName = &"PanelLabel"
 
 @onready var router_line: Label = %RouterLine
 @onready var router_button: Button = %Router
+@onready var windows_line: Label = %WindowsLine
+@onready var windows_button: Button = %Windows
 @onready var steps: Label = %Steps
 @onready var field: LineEdit = %Address
 @onready var copy_button: Button = %Copy
+@onready var knock_button: Button = %Knock
 @onready var help: Label = %Help
 @onready var status: Label = %Status
 @onready var back_button: Button = %Back
@@ -57,12 +79,31 @@ var _calm_style: StringName = &"PanelLabel"
 
 func _ready() -> void:
 	MenuLook.keep_rows(self)
-	help.text = HELP
+	steps.text = STEPS
 	copy_button.pressed.connect(give)
+	knock_button.pressed.connect(take_knock)
 	router_button.pressed.connect(_on_router_pressed)
+	windows_button.pressed.connect(WindowsDoor.open_its_page)
+	windows.changed.connect(_show_windows)
 	field.text_submitted.connect(func(_text: String) -> void: give())
 	back_button.pressed.connect(back_requested.emit)
+	NetManager.turned_away.connect(_on_turned_away)
 	PadKeyboard.serve(field, PadKeyboard.Kind.ADDRESS, ASKS)
+	_show_windows()
+
+
+func _process(_delta: float) -> void:
+	windows.poll()
+
+
+func _exit_tree() -> void:
+	windows.finish()
+
+
+# Back from Windows' own page: it may let the game through now.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready():
+		windows.look()
 
 
 ## The steps for the port this host opened and this computer's address at home ("" when unknown).
@@ -71,8 +112,13 @@ func bind(source: GameSettings, open_port: int, home_address: String) -> void:
 	port = open_port if open_port > 0 else NetPeers.DEFAULT_PORT
 	_calm_style = status.theme_type_variation
 	var router: String = USUAL_ROUTER if home_address.is_empty() else home_address.get_slice(".", 0) + "." + home_address.get_slice(".", 1) + "." + home_address.get_slice(".", 2) + ".1"
-	steps.text = Habla.t(STEPS) % [router, port, home_address if not home_address.is_empty() else Habla.t(PhoneNet.THIS_PHONE if TouchNames.on else THIS_COMPUTER)]
+	help.text = Habla.t(PhoneNet.HELP if TouchNames.on else HELP) % [port, home_address if not home_address.is_empty() else Habla.t(PhoneNet.THIS_PHONE if TouchNames.on else THIS_COMPUTER), router]
 	field.text = settings.public_address if settings != null else ""
+	windows.look()
+	_calls = NetManager.backend.host_calls() if NetManager.backend != null else null
+	knock_button.visible = _calls != null
+	if _calls != null and not _calls.changed.is_connected(_show_call):
+		_calls.changed.connect(_show_call)
 	_router = NetManager.backend.router_port() if NetManager.backend != null else null
 	router_button.visible = _router != null
 	router_line.visible = _router != null
@@ -100,11 +146,15 @@ func _show_router() -> void:
 	# It answers seconds after the press, when nobody may be looking.
 	if _asking and now != RouterPort.State.ASKING and now != RouterPort.State.CLOSED:
 		MenuSounds.say(MenuSoundTuning.Said.DONE if open else MenuSoundTuning.Said.REFUSED)
+		# A router that opens nothing may still know this house's address.
+		if not open and not _router.told_address.is_empty():
+			field.text = _router.told_address
 	_asking = now == RouterPort.State.ASKING
 	router_line.text = OPEN_BLIND if open and _router.address.is_empty() else ROUTER_LINES[now]
 	router_button.text = CLOSE_IT if open else OPEN_IT
 	router_button.disabled = now == RouterPort.State.ASKING
-	steps.visible = not open and now != RouterPort.State.SHARED
+	steps.visible = not open
+	_show_help()
 	if not open:
 		return
 	if not _router.address.is_empty():
@@ -112,22 +162,43 @@ func _show_router() -> void:
 	(field if field.text.is_empty() else copy_button).grab_focus()
 
 
+func _show_windows() -> void:
+	var held: bool = windows_button.has_focus()
+	windows_line.visible = WINDOWS_LINES.has(windows.state)
+	windows_line.text = WINDOWS_LINES.get(windows.state, "")
+	windows_button.visible = windows_line.visible
+	_show_help()
+	# Back from Windows' page with the game let through: the button that was pressed is gone.
+	if held and not windows_button.visible:
+		(field if field.text.is_empty() else copy_button).grab_focus()
+
+
+# How to open it by hand is for whoever has not got the router to do it. What to do with Windows goes first, and the
+# window has no room for both.
+func _show_help() -> void:
+	help.visible = not windows_line.visible and (_router == null or _router.state != RouterPort.State.OPEN)
+
+
+## What is wrong with `text` as the public address of a house, "" when nothing is.
+static func wrong_with(text: String) -> String:
+	var read: Dictionary = NetPeers.read_address(text)
+	var address: String = read["address"]
+	if read["slip"] == NetPeers.Slip.BLANK:
+		return BLANK
+	if read["slip"] != NetPeers.Slip.NONE or address.contains(":"):
+		return WRONG
+	return INSIDE if NetPeers.is_home_address(address) else ""
+
+
 ## Checks the address written, keeps it and copies the invitation. False, saying why, when a friend
 ## outside could not use it.
 func give() -> bool:
+	var wrong: String = wrong_with(field.text)
+	if not wrong.is_empty():
+		_refuse(wrong)
+		return false
 	var read: Dictionary = NetPeers.read_address(field.text)
 	var address: String = read["address"]
-	var wrong: String = ""
-	if read["slip"] == NetPeers.Slip.BLANK:
-		wrong = BLANK
-	elif read["slip"] != NetPeers.Slip.NONE or address.contains(":"):
-		wrong = WRONG
-	elif NetPeers.is_home_address(address):
-		wrong = INSIDE
-	if not wrong.is_empty():
-		_say(wrong, ERROR_STYLE)
-		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
-		return false
 	# A router may give the game another port on the outside; the one written wins.
 	var outside: int = port
 	if read["has_port"]:
@@ -138,9 +209,46 @@ func give() -> bool:
 	if settings != null:
 		settings.public_address = field.text
 		settings.save()
-	copy.call(NetPeers.invitation(NetPeers.spoken_address(address, outside)))
+	copy.call(NetPeers.invitation(NetPeers.spoken_address(address, outside), _word(address, outside)))
 	_say(COPIED, _calm_style)
 	return true
+
+
+# toc-toc: the house's word goes along only where it says more than the address: a computer with IPv6.
+func _word(address: String, outside: int) -> String:
+	var six: PackedStringArray = NetManager.backend.own_six() if NetManager.backend != null else PackedStringArray()
+	return HouseNote.of(HouseNote.Kind.INVITES, address, six, outside).word() if NetPeers.is_ip(address) and not six.is_empty() else ""
+
+
+## toc-toc: takes the friend's message out of what was copied and has their house called. False, saying why,
+## when there is none in it.
+func take_knock() -> bool:
+	var copied: String = clipboard.call()
+	var note: HouseNote = HouseNote.find(copied)
+	if note == null or note.kind != HouseNote.Kind.KNOCKS:
+		_refuse(NO_KNOCK if note == null and NetPeers.find_address(copied).is_empty() else THAT_INVITES)
+		return false
+	_house = _calls.add(note)
+	_show_call()
+	return true
+
+
+# Two games behind one router seldom reach each other by its public address, however long they call.
+func _show_call() -> void:
+	if _house == null or not _calls.houses.has(_house):
+		return
+	var same: bool = not _house.note.four.is_empty() and _house.note.four == NetPeers.read_address(field.text)["address"]
+	_say(SAME_ADDRESS if same and _house.state != HostCalls.State.INSIDE else CALL_LINES[_house.state], _calm_style)
+
+
+# They got as far as the game, which would not have them: "adentro" would be no more than the half of it.
+func _on_turned_away(reason: NetFailure.Reason, who: String) -> void:
+	_say(NetFailure.turned_away_line(reason, who), ERROR_STYLE)
+
+
+func _refuse(why: String) -> void:
+	_say(why, ERROR_STYLE)
+	MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
 func _say(text: String, style: StringName) -> void:
