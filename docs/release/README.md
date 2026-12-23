@@ -78,7 +78,7 @@ A player's text from "Contar un fallo" (change `contar-un-fallo`) begins with th
 run: solo, seed 1500680607, island 3 mangrove_maze_3 (MANGROVE, rio), day 2 14:05 calm, tile 41,22, ...
 ```
 
-1. The version says which commit it was made of: `python3 -I tools/build/build.py --which 0.1.1499`.
+1. The version says which commit it was made of: `python3 -I tools/build/build.py --which 0.1.1499`. The one on top is the copy that was open when the text was made. When the run comes from an older session (its title says "LA ÚLTIMA VEZ QUE JUGASTE" / "THE LAST TIME YOU PLAYED", or "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE" / "THE LAST TIME THE GAME CLOSED SUDDENLY"), take the version from the line `[90] opened` under that title: the player may have updated since.
 2. Open the same island in the editor's build, which also shows our own scripts' mistakes (a release build hides them). The island's id is its chain and its number:
    ```
    xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
