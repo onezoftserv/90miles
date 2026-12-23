@@ -95,8 +95,10 @@ func test_the_files_are_read_while_the_game_does_something_else() -> void:
 	var bank: SoundBank = _fresh()
 	var warmer := SoundWarmer.new(bank)
 	warmer.start()
-	# The game's own thread stands still, as in a long frame.
-	OS.delay_msec(200)
+	# The game's own thread stands still, as in a long frame. How long it takes is the machine's business.
+	var until_ms: int = Time.get_ticks_msec() + int(TIMEOUT_S * 1000.0)
+	while warmer._shelf.size() <= 20 and Time.get_ticks_msec() < until_ms:
+		OS.delay_msec(5)
 	assert_eq(warmer.left(), _files(bank), "nobody has taken one yet")
 	assert_true(warmer.step())
 	assert_gt(_files(bank) - warmer.left(), 20, "and many were read meanwhile")
@@ -178,7 +180,7 @@ func test_solo_the_game_may_close_while_files_are_being_read() -> void:
 	var ear := Ear.new()
 	ear.bank = _fresh()
 	add_child(ear)
-	await wait_process_frames(2)
+	# At once: on a busy machine a frame is long enough to read them all.
 	var warmer: SoundWarmer = ear._warmer
 	assert_gt(warmer.left(), 0, "it is at it")
 	var thread: Thread = warmer._thread

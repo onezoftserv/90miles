@@ -37,6 +37,12 @@ class Shelf:
 		_lock.unlock()
 		return taken
 
+	func size() -> int:
+		_lock.lock()
+		var count: int = _read.size()
+		_lock.unlock()
+		return count
+
 	func close() -> void:
 		_lock.lock()
 		_closed = true
