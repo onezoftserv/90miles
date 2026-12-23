@@ -18,6 +18,13 @@ const TAKE: StringName = &"take"
 const USE: StringName = &"use"
 const HURT: StringName = &"hurt"
 const CHEER: StringName = &"cheer"
+## lo-que-pide-el-cuerpo: what the body asks for while it stands with nothing to do (NeedTell): a hand at the
+## throat, both arms over the belly, the hands on the knees, the forehead wiped, the shoulders down.
+const THIRST: StringName = &"thirst"
+const HUNGER: StringName = &"hunger"
+const TIRED: StringName = &"tired"
+const HEAT: StringName = &"heat"
+const LOW: StringName = &"low"
 
 ## The gestures that play once and how long, in seconds.
 const ONCE_S: Dictionary[StringName, float] = {HURT: 0.3, SWING: 0.25, TAKE: 0.2, USE: 0.8, CHEER: 1.6}
@@ -36,6 +43,21 @@ const STRIKE_FRAME: int = 1
 const ROW_FRAMES: int = 4
 ## The hands' frames while a line is said, one a beat, so they rest between moves.
 const TALK_ORDER: PackedInt32Array = [0, 0, 1, 2, 2, 1, 1, 3, 1, 1]
+## A need's frames, one each NEED_FRAME_S, over and over. Constants of their own: a packed array written inside
+## a constant dictionary is read back as other memory (Godot 4.7).
+const THIRST_ORDER: PackedInt32Array = [0, 0, 0, 1, 0, 0, 2, 2, 0, 1, 0, 0, 0]
+const HUNGER_ORDER: PackedInt32Array = [0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1]
+const TIRED_ORDER: PackedInt32Array = [0, 0, 1, 1]
+const HEAT_ORDER: PackedInt32Array = [0, 1, 0, 1, 2, 2, 3, 3, 3, 3, 3]
+const LOW_ORDER: PackedInt32Array = [0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 1, 2, 2]
+const NEED_ORDER: Dictionary[StringName, PackedInt32Array] = {
+	THIRST: THIRST_ORDER,
+	HUNGER: HUNGER_ORDER,
+	TIRED: TIRED_ORDER,
+	HEAT: HEAT_ORDER,
+	LOW: LOW_ORDER,
+}
+const NEED_FRAME_S: float = 0.32
 ## Seconds a blink lasts, and the least and most between two.
 const BLINK_S: float = 0.12
 const BLINK_EVERY_S: Vector2 = Vector2(2.2, 6.0)
@@ -87,7 +109,7 @@ func strike() -> void:
 
 
 ## Moves on by `delta` seconds for a body that is `upright` (on its feet, neither crouched nor falling) and
-## `moving` or not, doing `doing` (WORK, ROW, TALK or &"") aimed at `at`.
+## `moving` or not, doing `doing` (WORK, ROW, TALK, a need or &"") aimed at `at`.
 func step(delta: float, upright: bool, moving: bool, doing: StringName = &"", at: Vector2 = Vector2.ZERO) -> void:
 	_struck_s += delta
 	_step_blink(delta)
@@ -147,6 +169,9 @@ func _doing_frame() -> int:
 			return floori(_doing_s * PACE_FPS) % ROW_FRAMES
 		TALK:
 			return TALK_ORDER[floori(_doing_s * PACE_FPS) % TALK_ORDER.size()]
+	if NEED_ORDER.has(_doing):
+		var order: PackedInt32Array = NEED_ORDER[_doing]
+		return order[floori(_doing_s / NEED_FRAME_S) % order.size()]
 	if _struck_s >= STRIKE_EVERY_S + STRIKE_S:
 		_struck_s = 0.0
 	return STRIKE_FRAME if _struck_s < STRIKE_S else 0

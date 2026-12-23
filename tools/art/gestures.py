@@ -38,7 +38,7 @@ LEGEND = {
     "x": ERASE, "#": "#000000",
     "1": "#b4ffe8", "2": "#5ef0bc", "3": "#2bb88a", "4": "#157a5c",
     "W": "#ffedde", "X": "#eec39a", "Y": "#dca68d", "Z": "#8f563b",
-    "o": "#663931", "O": "#b57251", "p": "#d9a066", "f": "#ffffff", "g": "#cbdbfc",
+    "o": "#663931", "O": "#b57251", "p": "#d9a066", "f": "#ffffff", "g": "#cbdbfc", "c": "#639bff", "t": "#d95763",
 }
 MOVES = ("head", "torso", "legs", "all")
 NAME = re.compile(r"^[a-z]+$")

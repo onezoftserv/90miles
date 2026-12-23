@@ -72,7 +72,8 @@ var rustle_s: float = -1.0
 var _brush: TileMapLayer = null
 ## body-tells "Meter idles": the need this body shows while it stands, and the marks that draw it.
 var need_tell: NeedTell = NeedTell.new()
-var need_mark: NeedTellMark = null
+## The need the body shows now (a gesture that ranks under all the others).
+var need: NeedTell.Need = NeedTell.Need.NONE
 ## body-tells "Death moment": seconds left of the fall, and of the stillness after it.
 var _fall_left_s: float = 0.0
 var _still_left_s: float = 0.0
@@ -120,8 +121,6 @@ func _ready() -> void:
 	swim_ring.position = Vector2(0.0, water_line_y)
 	tube_back.position = swim_ring.position
 	tube_front.position = swim_ring.position
-	need_mark = NeedTellMark.new()
-	add_child(need_mark)
 	add_child(hands)
 	add_child(sand_prints)
 	run_dust = RunDust.new()
@@ -206,6 +205,8 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 			at = hands.toward
 		elif body.has_node(NodePath(CoopSession.BUBBLE_NAME)):
 			doing = BodyGesture.TALK
+		elif NeedTell.GESTURES.has(need) and not body.heavy_hands:
+			doing = NeedTell.GESTURES[need]
 	gesture.asked_frame = hands.frame if doing != &"" and doing == hands.doing else -1
 	gesture.step(delta, upright, facing.moving(), doing, at)
 	if gesture.now != &"" and gesture.toward.length() >= FACE_PX:
@@ -277,7 +278,7 @@ func _draw_pose(heavy: bool = false) -> void:
 		animation = StringName("carry_" + String(Facing.row_name(facing.dir)))
 	if not sprite.sprite_frames.has_animation(animation):
 		return
-	sprite.offset = PlayerPose.sprite_offset(drawn) + Vector2(0.0, _need_sink())
+	sprite.offset = PlayerPose.sprite_offset(drawn)
 	sprite.rotation = fall_angle()
 	sprite.flip_h = PlayerPose.flip_h(drawn, facing.dir, facing.last_side)
 	var doing: StringName = _gesture_animation() if not heavy else &""
@@ -472,20 +473,13 @@ func _thud() -> void:
 # body-tells "Meter idles": the worst need shows only on a body that stands, and on no sleeper in a bed, who is
 # not drawn (la-cama D7).
 func _step_need(body: PlayerBody, meters: SurvivalMeters, delta: float) -> void:
-	if need_mark == null or need_tell.tuning == null:
+	need = NeedTell.Need.NONE
+	if need_tell.tuning == null:
 		return
-	var need: NeedTell.Need = NeedTell.Need.NONE
 	if pose == PlayerPose.Pose.STANDING and meters != null and body.rest_state != PlayerBody.REST_BED:
 		need = need_tell.observe(meters, delta)
 	else:
 		need_tell.reset()
-	var body_look := body.get_node_or_null(^"BodyLook") as BodyLook
-	var top_y: float = body_look.head_y() if body_look != null else PlayerPose.OFFSET.y
-	need_mark.show_need(need, top_y, facing.dir, delta)
-
-
-func _need_sink() -> float:
-	return need_mark.sink_px() if need_mark != null and pose == PlayerPose.Pose.STANDING else 0.0
 
 
 ## The body's hurt blink (a hit starts it again).
