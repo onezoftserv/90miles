@@ -6,10 +6,10 @@ Felo has eight businesses in the plan and six in the game. The two that were lef
 
 ## What Changes
 
-- **The Russian fridge.** It cools nothing. In a squall at sea it fills with rain, two cups for each rider, the first thing it has ever had inside. It weighs like Russia: one player drags it slower than anything else, two of them carry it at a walk that is not the usual one, and every landing with it aboard loosens the raft more.
+- **The Russian fridge.** It cools nothing. In a squall at sea it fills with rain, two cups for each rider, the first thing it has ever had inside. It weighs like Russia: one player drags it slower than anything else, two of them carry it at a walk that is not the usual one, and every landing with it aboard loosens the raft more, though never past what a launch asks.
 - **The plaster cake.** Three tiers. While a gull has it in sight, it goes for the cake and never for your food: beside Felo from the first minute, and wherever it lies after that. On the last crossing the galleguito bites it and not your lunch. Every squall at sea takes a tier off, and with none left it fools nobody.
 - **What you land with is in the picture**, any of the eight: on the sand behind the party, by the pier with the chairs, in line at the pay phone.
-- **Solo:** the gulls of island 1 take two or three of a lone player's first coconuts; with the cake they take none. **With friends:** the same gulls for everybody, two cups of rain each.
+- **Solo:** the gulls of island 1 take two or three of a lone player's first coconuts; while they have the cake in sight they take none. On the crescent that is from the first minute; on the twin bars, only once it is over by the raft. **With friends:** the same gulls for everybody, two cups of rain each.
 
 ## Capabilities
 
@@ -25,11 +25,12 @@ None.
 - `crossing`: ADDED "The fridge fills in a squall", "What a fridge does to a landing", "The cake goes tier by tier".
 - `endings-progression`: MODIFIED "The big thing on the last page" (two more, and beside its picture), "The ending's picture" (as `donde-caimos` left it).
 - `libreta`: MODIFIED "The big thing in the libreta" (a fridge that filled).
+- `coop-networking`: MODIFIED "The big thing on every peer" (three moments more).
 - `art-pass`: MODIFIED "Felo, his sign and his things".
 
 ## Impact
 
-- Changed: `resources/heavy_loads.tres` (two rows of weight 0), `scripts/interaction/tareco_row.gd` and `heavy_row.gd` (one field: how fast two carry it), `heavy_loads.gd`, `scripts/crossing/crossing_tareco.gd`, `crossing.gd` (`_squall`), `scripts/levels/island_travel.gd` (`arrival_integrity`), `scripts/creatures/behaviours/swoop_steal.gd` and `perch_ride.gd`, `scenes/ui/perch_watch.gd`, the drawn birds at sea (`WildlifeView`), `resources/run_save_tuning.tres`, `scripts/art/ending_art_data.gd` and four files of `assets/art/endings/`, `scenes/shell/ending_picture.gd`, `tests/manual/capture_finales.gd`, `resources/npcs/felo.tres`, `felo_talk.tres`, `felo_libreta.tres`, the sheet of Felo's things (four frames added at the end).
-- About 1,550 lines with tests, texts and documents, in two pull requests: the picture (about 280, it needs only the flag and can go first), and the two things (about 1,270).
+- Changed: `resources/heavy_loads.tres` (two rows of weight 0), `scripts/interaction/tareco_row.gd` and `heavy_row.gd` (one field: how fast two carry it), `heavy_loads.gd`, `scripts/crossing/crossing_tareco.gd` and `crossing_tuning.gd`, `scenes/crossing/crossing.gd` (`_squall`), `scripts/levels/island_travel.gd` (`arrival_integrity`), `scripts/ai/swoop_steal.gd` and `perch_ride.gd`, `scenes/ui/perch_watch.gd`, `scenes/ui/rumbo_words.gd` (a page before the fork's), `scripts/npc/felo_deck.gd` and `felo_keeper.gd`, the drawn birds at sea (`scenes/creatures/wildlife_view.gd` and `wildlife_critter.gd`), `resources/run_save_tuning.tres`, `scripts/art/ending_art_data.gd` and four files of `assets/art/endings/`, `scenes/shell/ending_picture.gd`, `tests/manual/capture_finales.gd`, `resources/npcs/felo.tres`, `felo_talk.tres`, `felo_libreta.tres`, the sheet of Felo's things (five frames added at the end).
+- About 1,650 lines with tests, texts and documents, in two pull requests: the picture (about 280, it needs only the flag and can go first), and the two things (about 1,370).
 - Two numbers in eight of Felo's bring another business; who is met, where and what else is dealt does not move. It raises the seed's version ("the series", change `la-serie`) if that exists by then.
-- No new autoload, no new field in the profile, no new drawing but the four frames.
+- No new autoload, no new field in the profile, no new drawing but the five frames.

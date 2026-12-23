@@ -13,13 +13,13 @@ Drawn before the changes were written: the raft stays on the beach, and nothing 
 | Base | **¿Quién es el último?** | dealing | What comes out is what you have not seen lately | Every ordinary run | 850 lines |
 | 1 | **Vecinos de mar** | sea events | Somebody going about their day, in the two crossings where nobody is met today | 1 run of 2 | 2,650, in 2 parts |
 | 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 1 run of 2, on island 3 or 4; 4 of 5 once all five cards exist | 5,800, in 4 parts |
-| 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 7,600, in 2 parts |
+| 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 7,850, in 2 parts |
 | 4 | **El amarillo** | person, forks | The arrow at the fork has a price, a vote and, later, a passenger | 1 run of 2, at its three forks | 8,100, in 3 parts |
 | 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 4,600, in 2 parts |
 | 6 | **Lo guardao** | between runs | You leave one thing in a tin for whoever comes next, which is you | One thing at a time, if you want | 1,500 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 6,000, in 3 parts |
 
-The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 31,100 lines in 24 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
+The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 31,350 lines in 24 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
 
 Words used below: a **run** is a whole trip, landed or not. A **seed** is the number a run's islands are dealt from. A **card** is one of the several ways the same thing can come out. The **host** is the player whose game the others joined; alone, it is you. The **last bar** is the sixth and last island, before the last crossing. The **bot** is a program that plays the game by itself; "careful" and "novice" are two ways it plays. **Lines** are lines added, tests and documents included, compared with pull requests already merged.
 
@@ -30,7 +30,7 @@ Counted by bots and by dealing thousands of runs from the game's own files. No p
 - **New things stop arriving.** New things of any kind per run, in twelve runs played in order: 76, 22, 3, 6, 11, 9, 1, 0, 1, 4, 0, 0. Dealt on paper, about 8 of the first 20 runs bring no island, person or scene not met before, nearly all of them after run 8.
 - **The beginning is the most repeated part.** Islands 1 and 2 are 40% of the time of a careful run alone, and each has two drawings. On island 1 there is nobody in about 40% of the runs. Nobody is ever met on the first two crossings: the first brings a bottle or a bale in 18% of the runs, and the second brings the cutter every time.
 - **The middle asks nothing.** Seven of ten careful stays on island 3 and half of those on island 4 last under two minutes. The wood washes up beside the raft, mending it takes 26 seconds, and nothing else is needed. The arrow at the fork turns for free.
-- **The raft is always the answer.** Since it is mended with what lies on the beach, a worn one never pushes you to another way off. There are 16 ways off; 13 of them cost you the raft and what you fitted on it. (How often people use them is not known: the bot only knows the raft.)
+- **The raft is always the answer.** Since it is mended with what lies on the beach, a worn one never pushes you to another way off. There are 16 ways off, and only three are the raft. Since 2026-12-23 eight boats tow a finished one behind them; with the other five it stays on the beach with what you fitted on it. (How often people use them is not known: the bot only knows the raft.)
 - **At sea there is not enough to do.** With four aboard, each one is free 77 to 79% of the time before the last crossing, so about three of the four at any moment. A lone one is free 72 to 79%.
 - **Words wear out first.** From run 5 on, 85% of the lines were heard before. "Keep characters fresh across runs" is fixing the words in v1; what those people do is still the same every time.
 - **What has not run out:** endings (about 1 of 6 seen after 5 to 10 landings), ways off, the creature album. And some finished content is met once in 20 runs, if at all: the wedding is in 7 runs of 100, the blackout in 6, the dark lighthouse in 9.
@@ -56,7 +56,7 @@ Two things follow. One more rare place would be met by few and would thin out th
 | Islands 2, 3 and 4, at the arrow | The man in yellow, in half of the runs. Where the number sends somebody for your raft he is not there, and the arrow has its prices all the same |
 | Island 3 or 4, by the raft | Whoever has your raft |
 | The island after one where you left a raft, on the beach | The man who is selling it. He counts as somebody who has your raft |
-| Islands 2 to 5, inland | Somebody who wants the thing you are carrying, except where somebody has your raft |
+| Islands 2 to 5, inland | Somebody who wants the thing you are carrying. They speak only when spoken to, so they may share a beach with anybody, but nobody ordered it where somebody has your raft |
 | Islands 3 and 4, near the raft | Nobody. The tin asks for nothing, so it may share the beach with any of them |
 | The last crossing | Three lights |
 
@@ -134,7 +134,7 @@ The first two come to you, because most people never walk away from the raft. Th
 
 - **Wait.** It always works. After about four minutes the clerk goes home, the buyer does not come, the balseros bring it back, the booby finds somewhere quieter for her egg, and somebody passing by helps you push in exchange for the story. But from island 3 on a raft on the beach builds the norte, as it does today, sooner for one player than for four, and you get thirsty.
 - **Pay.** Quick, and it takes something you will miss: a fitting, goods, or noise. The chain and the shout bring the patrol's boat even to an island that had none.
-- **Leave by the island's other way,** with what you carry, and the raft stays behind. This door is why this is here: it is the only thing in the plan that makes 13 finished ways off worth using. (On about 15 reefs of 100 every way off needs the raft, and there are only two doors.)
+- **Leave by the island's other way,** with what you carry, and the raft stays behind. This door is why this is here: it is the only thing in the plan that makes the other finished ways off worth using. A raft somebody has does not follow a boat. (On about 15 reefs of 100 every way off needs the raft, and there are only two doors.)
 
 And if you left a raft behind, by any way, also in a run where nobody had taken it, on the next island there is a man on the beach with a sign (from the first run on, not the fifth). He is selling your raft, with your sail.
 
@@ -166,7 +166,7 @@ And if you left a raft behind, by any way, also in a run where nobody had taken 
 - The seller asks two things and not three: what it last ran into, and how many times it ran into something. Where you built it is island 1 in nearly every run, and who was aboard has one answer for a lone player.
 - He counts his price in coconuts, "the only currency that never drops", and takes it in as many goes as you need.
 - Both bring a beach umbrella, because most reefs have no shade to lie down and wait in.
-- The raft you left behind is for sale from the first run on, because whoever leaves one early needs it most; only after a crossing and never after a capture, or getting caught would be the cheapest way over.
+- The raft you left behind is for sale from the first run on, because whoever leaves one early needs it most; only after a crossing and never after a capture, or getting caught would be the cheapest way over. Since v1's boats tow the raft, left behind means by swimming, on a board, on the turtle, with the dolphins or by car, or that the tow failed.
 
 **Size.** The mechanism with Retenida and En venta: about 3,200 lines, in two pull requests, the clerk and then the seller. Your raft for sale on the next island: about 800. The other three cards: about 1,800.
 
@@ -228,13 +228,14 @@ You drag it to the raft, or two of you carry it. It takes the raft's one heavy p
 The second part is two changes. `quien-da-mas` is who wants the thing and `el-frio-y-el-merengue` the two businesses that were left and the picture:
 
 - El Chino and Tomás are not buyers. Nobody can promise that they will be where Felo says, and both already end every talk with a question of their own. They have a word to say about the thing instead. Caridad and the tourist take their place, and only people who are always there can be named.
-- One of the five ordered it and pays about double what Ramón does; the other four and the balseros would take it too, for a little more than his. So a blind party always finds somebody and a party that steers finds the good price.
+- One of the five ordered it and pays about double what Ramón does; the other four and the balseros would take it too, for a little more than his. So a blind party always finds somebody and a party that steers finds the good price. Felo says that whoever orders pays best, or the choice would be made blind.
+- Dragging it inland does not count as stay: a lone player would have paid the norte's first step for the walk to the farthest buyer and back.
 - The man in yellow says nothing of it: he is there in a third of the runs that would need him. The page after the fork's line is there in all of them.
-- The fridge keeps no food. Food hardly spoils in a run, and the tourists' cooler already does that. What ends runs is thirst, so it fills with rain in a squall; and it is paid for at every landing, so it is a thing to enjoy early and sell in time.
-- The cake is worth most where nobody expected it: on island 1, where four gulls take two or three of a lone player's first coconuts. Each squall at sea takes one of its three tiers.
-- What you land with stands in the ending's own picture, at one spot measured in each of the four, and never in the places where you wake up.
+- The fridge keeps no food. Food hardly spoils in a run, and the tourists' cooler already does that. What ends runs is thirst, so it fills with rain in a squall; and it is paid for at every landing. It is a bet: most squalls come late, and so does most of the wear.
+- The cake is worth most where nobody expected it: on island 1, where four gulls take two or three of a lone player's first coconuts, as long as they can see it. Each squall at sea takes one of its three tiers.
+- What you land with stands in the ending's own picture, at one spot measured in each of the four, and never in the picture of the place behind the beach.
 
-**Size.** Felo, six businesses, their thing on the raft, Ramón's offer and the last page: about 4,200 lines, in three pull requests (the things that need no hands, the three you use by hand, Ramón). It is half as much again as this plan first said, because a thing on the deck touches the swell, the squall, the cutter, the libreta and what every player's copy knows. Who wants it: about 1,850. The other two businesses and the picture: about 1,550, in two pull requests. Together almost twice what this plan said, for the same reason as the first part. Some 18 small drawings. **Reuses** heavy finds, dragged by one and carried by two, one of which already rides to the next island (`HeavyLoads`); people composed from parts; trades as data; the counts of who you met. **New:** the thing on the deck, which every player's copy must know about at sea; what each thing does there; and the deal of who wants what, which picks somebody on this run's road. A saved run already keeps what rides beside the raft (#507).
+**Size.** Felo, six businesses, their thing on the raft, Ramón's offer and the last page: about 4,200 lines, in three pull requests (the things that need no hands, the three you use by hand, Ramón). It is half as much again as this plan first said, because a thing on the deck touches the swell, the squall, the cutter, the libreta and what every player's copy knows. Who wants it: about 2,000. The other two businesses and the picture: about 1,650, in two pull requests. Together almost twice what this plan said, for the same reason as the first part. Some 18 small drawings. **Reuses** heavy finds, dragged by one and carried by two, one of which already rides to the next island (`HeavyLoads`); people composed from parts; trades as data; the counts of who you met. **New:** the thing on the deck, which every player's copy must know about at sea; what each thing does there; and the deal of who wants what, which picks somebody on this run's road. A saved run already keeps what rides beside the raft (#507).
 
 **Where it can go wrong.** It is the most text of the six. One line for each person and one for each thing, never one for each pair. If one buyer always pays best, the joke becomes a delivery. The planned challenge "El encargo" is a heavy package that cannot be opened or sold: it uses the same carrying, so whoever builds the second reads the first.
 
@@ -333,7 +334,7 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 >
 > **La directora:** ¡Corten! ¿Y ese personaje de qué agencia es? 'Tá demasiao creíble. / *Cut! What agency did that one come from? Way too believable.*
 
-**At run 20** a careful player has landed about twelve times and seen the eight. A novice may see none of them: the novice bot landed in 0 of 20 runs. That is why this is fifth.
+**At run 20** a careful player has landed about twelve times and, steering for the lights they do not know, just seen the eight. A novice may see none of them: the novice bot landed in 0 of 20 runs. That is why this is fifth.
 
 **What writing it settled** (`donde-caimos`: the first four places, the golf course, the marina, the coffee window and the dog beach; and `tres-luces`):
 
@@ -381,7 +382,7 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 - No water and nothing that rots, because what kills a careful player late is thirst; and one of a thing, not the stack.
 - It counts as something you landed with, so putting the run down does not lose it; and closing the game at the wrong moment can lose the thing, and never makes two of what you had brought.
 - Twelve swaps with their notes, each of about the same use, or a laugh that still works for something. Nobody is ever told beforehand that there was one.
-- A first measure with the bot, careful, alone and with everything bought: 32 runs won of 60 with nothing in the tin, 34 with a rope. That is chance.
+- A first measure with the bot, careful, alone and with everything bought: 32 runs won of 60 with nothing in the tin, 34 with a rope, 29 with a ration, 28 with a lighter. That is chance. With four cups of clean water, 37: the one thing that may matter is the one the tin refuses.
 
 **Size.** About 1,500 lines and one drawing, in two pull requests: the tin (1,050) and then the road to it (450). The points were 568 (#161), the pit that is dug with the shovel 1,225 (#211). **Reuses** the way the pit takes the thing in hand (`Hueco`), the cells where a find may be buried (`buried_caches.tres`), what a run put down says it landed with (`RunSaveKeeper`), the arrow post. **New:** one more section in the profile, laying the tin, the table of swaps with its notes.
 
@@ -437,12 +438,12 @@ Here hiding works backwards. Walk upright and slowly, with a towel on your shoul
 | | **19,200 lines so far. v2 could go out here** | |
 | 8 | The two neighbours who come back (`vecinos-que-vuelven`) | 750 |
 | 9 | Your raft for sale on the next island (`se-vende-balsa`) | 800 |
-| 10 | Who wants Felo's thing (`quien-da-mas`), the fridge, the cake and the thing in the last picture (`el-frio-y-el-merengue`, in 2 pull requests) | 3,400 |
+| 10 | Who wants Felo's thing (`quien-da-mas`), the fridge, the cake and the thing in the last picture (`el-frio-y-el-merengue`, in 2 pull requests) | 3,650 |
 | 11 | The first three passengers | 2,200 |
 | 12 | Four more places to land (`otros-cuatro-sitios`) | 1,250 |
 | 13 | The other three raft cards | 1,800 |
 | 14 | The other three passengers and six prices | 1,700 |
-| | **31,100 lines: the base and the six, whole** | |
+| | **31,350 lines: the base and the six, whole** | |
 | After | Todo incluido: the place, the staff, passing for a guest (3 pull requests) | 6,000 |
 
 The seventh piece has to know which runs bring things from home, and that is the daily's third change (`que-viaje-es`). So the daily's first three go in before it: three small pull requests, about 2,000 lines, that no player notices. They are counted with the daily and not here.
@@ -451,7 +452,7 @@ The biggest pull request is Felo's first, about 2,500 lines; the dominoes night 
 
 ## What a run looks like with all of it
 
-Run 14, two players. On the first beach Felo has been closed down as a barber, so there is a barber's chair on the raft. On the first crossing a man in an inner tube asks whether you are the ferry. Island 2 is the village, which you had not seen for a while. At the arrow the man in yellow has the short way with two sharks, or the long way with a gentleman and his pig: one hand each. It is the first vote of the run and nobody has lost one yet, so the arrow stays where it was: the pig. The man in yellow writes down that it was unanimous. On the way over somebody scratches the pig. On island 3 his owner pays you, and you mend and go. On island 4 a man is selling your raft, chair included; he asks what it last ran into, and only one of you remembers. Before leaving, one of you puts the spare machete in a tin for next time. On island 5 Tito gives you four nails, a sip of coffee and a life vest for the chair, in tears, because he ordered it from Felo and has already sold it three times. On the last crossing, once the cutter has gone, one light smells of coffee and another of chlorine. You steer for the chlorine, and at the hotel pool there is a class, and you are late for it.
+Run 14, two players. On the first beach Felo has been closed down as a barber, so there is a barber's chair on the raft. On the first crossing a man in an inner tube asks whether you are the ferry. Island 2 is the village, which you had not seen for a while. At the arrow the man in yellow has the short way with two sharks, or the long way with a gentleman and his pig: one hand each. It is the first vote of the run and nobody has lost one yet, so the arrow stays where it was: the pig. The man in yellow writes down that it was unanimous. On the way over somebody scratches the pig. On island 3 his owner pays you, and you mend and go. On island 4 a man is selling your raft, chair included; he asks what it last ran into, and only one of you remembers. Before leaving, one of you puts the spare machete in a tin for next time. On island 5 Tito gives you eight nails, a sip of coffee and a life vest for the chair, in tears, because he ordered it from Felo and had the sales pitch ready. On the last crossing, once the cutter has gone, one light smells of coffee and another is the hotel pool, where you have landed before. You steer for the pool, and this time there is a class, and you are late for it.
 
 ## Does it work? On paper
 

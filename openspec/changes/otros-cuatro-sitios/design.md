@@ -10,7 +10,7 @@ What `donde-caimos` and `tres-luces` leave ready (their specs; the reading of to
 
 ## Goals / Non-Goals
 
-**Goals:** eight places that nobody confuses in a thumbnail or by their light; each with a joke of its own, two scenes long; nothing new under the hood.
+**Goals:** eight places that nobody confuses in a thumbnail or by their light; each with a joke of its own, two scenes long; no rule and no field that the first four do not have.
 
 **Non-Goals:** a ninth; places that depend on who came or in what; a place that gives anything; walking in one; the hotel of *Todo incluido*, which is an island.
 
@@ -19,11 +19,11 @@ What `donde-caimos` and `tres-luces` leave ready (their specs; the reading of to
 - **D1. The pool has both of the plan's jokes and the line takes the free place.** The plan had a hotel pool and, apart, a water aerobics class: two pools, one drawing and one thumbnail. They are the two scenes of one place now. The eighth is something the plan did not have: people who camp outside a store, for a phone, when they already have one. The game has been joking about lines since its first island (the bread, the water, the gas). Arriving and finding one that people are in because they like it is where that joke was going.
 - **D2. A line at the store and not a supermarket.** Shelves with forty kinds of cereal are the scene everybody has already seen, and it laughs at whoever arrives. In the line, whoever arrives is the one who knows how it is done.
 - **D3. Nobody is laughed at for being wet.** The movie's people do not recognise the real thing in front of them, the hotel thinks it is a guest, the class thinks it is late, the family thinks it is somebody's cousin. In all four the mistake is the place's and it is a welcome: you are let in because nobody there can imagine where you come from.
-- **D4. Two of the hints are voices.** «¿El último?» and «¡Corten!» say in one word what a smell would need five for, and they are the shortest of the eight, which is what the row needs. They are written, as all of them are: no sound is new.
-- **D5. Three of eight, all with the same chance.** With four, whoever steers for the light they do not know has them all by the fourth landing and whoever goes straight on by the seventh. With eight, by the tenth and the twentieth (middle of 20,000 pretend careers). So at run 20 a careful player who chooses still has one or two to see. Leaving out the last one landed at was tried on paper and dropped: the number cannot know it (it is the same for everybody, `donde-caimos` D4), and with three lights there are always two others.
-- **D6. The names on "Finales" are the short ones.** Eight full names would be five rows. Even the short ones take two in Spanish and three in English, and the list of trips gives them up: it still shows the last ones, and it scrolls nowhere today either.
+- **D4. Two of the hints are voices.** «¿El último?» and «¡Corten!» say in one word what a smell would need five for, and neither makes the row longer: in Spanish the longest three are still three of the first four. They are written, as all of them are: no sound is new.
+- **D5. Three of eight, all with the same chance.** With four, whoever steers for the light they do not know has them all by the fourth landing and whoever goes straight on by the seventh. With eight, by the tenth and the twentieth (middle of 20,000 pretend careers). So at run 20, some twelve landings in, a careful player who chooses has just seen the last one (84 of 100; the rest lack one) and has most of the second scenes to go, and whoever goes straight on still has one or two places. Leaving out the last one landed at was tried on paper and dropped: the number cannot know it (it is the same for everybody, `donde-caimos` D4), and with three lights there are always two others.
+- **D6. The names on "Finales" are the short ones.** Eight full names would be five rows. Even the short ones take three in Spanish and four in English, in the trips' own column. The list below shows that many fewer, and always the newest trip: whoever knows the eight has read the rest of that list many times.
 - **D7. One line of v1's libreta is rewritten.** "I looked for the line. There wasn't one" is read a page after standing in one. Hiding it for that place would be a rule for one line. Asking who was last is as good a joke and is true everywhere.
-- **D8. A raft in a picture that draws no vessels.** The movie's is a prop on the sand, new and lit, and the page before names it. The rule was there so that nobody sees whole a raft that came apart; this one never was anybody's.
+- **D8. A raft in a picture that draws no vessels.** The movie's is a prop on the sand, new and lit, and the page before names it. The rule was there so that nobody sees whole a raft that came apart; this one never was anybody's. Nor do the words call it another one: whoever swam in has none.
 
 ## References
 
@@ -35,6 +35,6 @@ What `donde-caimos` and `tres-luces` leave ready (their specs; the reading of to
 ## Risks / Trade-offs
 
 - **Too much text for a player who lands seldom.** A novice may never see these. They cost nobody anything, and that is why they are twelfth.
-- **The birthday and Felo's plaster cake** can meet in one run: the picture's cake is a real one, and no line speaks of either.
+- **The birthday and Felo's plaster cake** can meet in one run: the picture's cake is a real one, and no line of the place speaks of a cake. Felo's last page may, about his own, and both stay true.
 - **A class of retired ladies** could turn into laughing at them. They are the only ones in the eight places who are in better shape than whoever arrives, and the lines keep it so.
-- **Twelve looks more.** They are data files over parts the game has (`outfit_vestido`, `outfit_bata`, `outfit_guayabera`, `outfit_novia` in pink); only the bathing cap is drawn.
+- **Eight looks more.** They are data files over parts the game has (`outfit_vestido`, `outfit_bata`, `outfit_guayabera`, `outfit_novia` in pink). A picture draws all its hosts standing, so whoever swims, lies, sits or dances is painted in the place's own sheet, out of the same parts, and only the bathing cap is new.

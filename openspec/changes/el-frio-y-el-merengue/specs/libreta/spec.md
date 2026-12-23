@@ -26,4 +26,4 @@ The libreta of each living player SHALL gain one extra line (`lines.md`), shown 
 #### Scenario: Solo, something in the fridge
 - **GIVEN** one offline player whose fridge a squall filled on the crossing to island 4
 - **WHEN** they land there
-- **THEN** the card shows "Llovió adentro del refrigerador. Por primera vez abrí uno y había algo.", and not the line about bringing it
+- **THEN** the card shows "El refrigerador dio agua en la turbonada. Al tiempo, pero más de la que da la pila de mi casa.", and not the line about bringing it
