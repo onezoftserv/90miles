@@ -24,7 +24,7 @@ None.
 
 ### Modified Capabilities
 
-- `ui-shell`: added "A load stands still in the dark".
+- `ui-shell`: added "A load stands still in the dark"; "Screen fade" and "Fade around travel" now say that the game never waits more than 1 s for a fade, where they said never. What the rule was for, that a stuck fade can never hold a run, still holds.
 
 `phone-play` is not archived yet, so its "No wait without a word", no longer only for a phone, is corrected where it stands (`un-momentico`).
 

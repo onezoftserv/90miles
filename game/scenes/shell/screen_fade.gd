@@ -1,10 +1,10 @@
 class_name ScreenFade
 extends CanvasLayer
 ## travel-fade "Screen fade": this peer's fade over the whole picture, above the HUD and the
-## screens and under the pause menu. It is drawing only. The game under it never waits for it: the
-## island is already loaded, the crossing already runs and the summary is already up when the fade
-## starts, so the host's simulation and what peers send are the same with or without it, and each
-## peer fades on its own. It takes no input from the game either: a press that skips it still
+## screens and under the pause menu. It is drawing only. The game under it never waits more than a
+## second for it, so a stuck fade never holds a run: only the host's trip to the next island waits at
+## all, for the host's own dark (a-oscuras-se-carga, IslandTravel.is_dimming). The crossing already
+## runs and the summary is already up when the fade starts, and each peer fades on its own. It takes no input from the game either: a press that skips it still
 ## reaches whatever is under it.
 ##
 ## Two ways in:
