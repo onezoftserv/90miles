@@ -27,6 +27,7 @@ One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `do
 | 7 | `la-lata` | On islands 3 and 4, one thing left in an old tin waits for your next trip, unless somebody got there first and left a note | `quien-es-el-ultimo`, `que-viaje-es`, `el-amarillo`, `a-mano-alzada` |
 | 8 | `vecinos-que-vuelven` | Two more neighbours, whom you find again on the next beach | `vecinos-de-mar` |
 | 9 | `se-vende-balsa` | Leave a raft behind and the next island has a man with a sign, selling it | `y-la-balsa` |
+| 12 | `otros-cuatro-sitios` | Four more places to land: a hotel pool, a line of people camping outside a store, a movie shoot and somebody's fifteenth birthday | `tres-luces` |
 
 The order is the one of the building table in `docs/v2/new-content.md`.
 

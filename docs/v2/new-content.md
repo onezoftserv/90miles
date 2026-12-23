@@ -1,6 +1,6 @@
 # v2: new content
 
-Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The first seven pieces already have theirs, ready to build, and so do two of the later ones: `quien-es-el-ultimo`, `vecinos-de-mar`, `vecinos-que-vuelven`, `y-la-balsa`, `se-vende-balsa`, `felo-y-el-tareco`, `el-amarillo`, `a-mano-alzada`, `donde-caimos`, `tres-luces` and `la-lata`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
+Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The first seven pieces already have theirs, ready to build, and so do three of the later ones: `quien-es-el-ultimo`, `vecinos-de-mar`, `vecinos-que-vuelven`, `y-la-balsa`, `se-vende-balsa`, `felo-y-el-tareco`, `el-amarillo`, `a-mano-alzada`, `donde-caimos`, `tres-luces`, `la-lata` and `otros-cuatro-sitios`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
 
 **In short.** Somebody with 20 runs behind them does not need more places. They need the places they already cross in a hurry to ask them something. So this plan has six things that change what every run asks, a small piece in front of them that deals what exists so the unseen comes first, and one new island, after the six. On paper, of the next 20 runs of somebody who already has 20, about 18 bring nothing they have not met today; with all of this, 3 or 4 would.
 
@@ -15,11 +15,11 @@ Drawn before the changes were written: the raft stays on the beach, and nothing 
 | 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 1 run of 2, on island 3 or 4; 4 of 5 once all five cards exist | 5,800, in 4 parts |
 | 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 6,000, in 2 parts |
 | 4 | **El amarillo** | person, forks | The arrow at the fork has a price, a vote and, later, a passenger | 1 run of 2, at its three forks | 8,100, in 3 parts |
-| 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 4,350, in 2 parts |
+| 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 4,600, in 2 parts |
 | 6 | **Lo guardao** | between runs | You leave one thing in a tin for whoever comes next, which is you | One thing at a time, if you want | 1,500 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 6,000, in 3 parts |
 
-The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 29,250 lines in 22 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
+The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 29,500 lines in 22 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
 
 Words used below: a **run** is a whole trip, landed or not. A **seed** is the number a run's islands are dealt from. A **card** is one of the several ways the same thing can come out. The **host** is the player whose game the others joined; alone, it is you. The **last bar** is the sixth and last island, before the last crossing. The **bot** is a program that plays the game by itself; "careful" and "novice" are two ways it plays. **Lines** are lines added, tests and documents included, compared with pull requests already merged.
 
@@ -306,7 +306,7 @@ He reads you the small print of each heading, and it is always true:
 
 **What happens.** The last cutter goes, the coast comes up, and three lights stand on it: true ones this time. Each gives one hint, a smell or a sound. You steer for one, the other two go out, and the gap in the rocks opens in front of yours. You touch land as now. Then comes what is behind the beach, with its own picture and somebody who was not expecting you, and the ending goes on to its last words. It never falls between a loss and what is said of it: when somebody is missing, the pier, the head count and the empty chair come after.
 
-The eight: a golf course at sprinkler time; a hotel pool where the towel man wants a room number; a water aerobics class for retired ladies; a marina that charges for mooring; a film shoot that finds you too realistic; a beach for dogs, where each one has its own water, its own shade and somebody asking if it is tired; somebody's fifteenth birthday in a garden by the canal; and a coffee window where nobody will let you pay until you give your opinion on the baseball.
+The eight: a golf course at sprinkler time; a hotel pool where the towel man wants a room number and a class of retired ladies wants more knee; a marina that charges for mooring; a line of people camping outside a store, for fun; a movie shoot that finds you too realistic; a beach for dogs, where each one has its own water, its own shade and somebody asking if it is tired; somebody's fifteenth birthday in a garden by the canal; and a coffee window where nobody will let you pay until you give your opinion on the baseball.
 
 **The decision.** Where you would like to have breakfast. No light is better, quicker or safer than another. A place you have landed at is called by its name on your own screen. The places are kept in Recuerdos, so a side light is how you complete them.
 
@@ -320,9 +320,9 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 >
 > **El de las toallas:** «¿Número de habitación?» «La que 'té vacía.» / *"Room number?" "Whichever one's empty."*
 >
-> **La profe de aeróbicos:** ¡Tarde, mi amor! Ponte atrás y sube las rodillas, que la clase ya 'tá pagá. / *Late, love! Get in the back and lift those knees, the class is already paid for.*
+> **La profe de aeróbicos:** ¡Tarde, mi amor! ¡Ponte atrás y sube las rodillas! / *Late, honey! Get in the back and lift those knees!*
 >
-> **La directora:** ¡Corten! ¿Quién trajo a este? 'Tá demasiao creíble. / *Cut! Who brought this one? Way too believable.*
+> **La directora:** ¡Corten! ¿Y ese personaje de qué agencia es? 'Tá demasiao creíble. / *Cut! What agency did that one come from? Way too believable.*
 
 **At run 20** a careful player has landed about twelve times and seen the eight. A novice may see none of them: the novice bot landed in 0 of 20 runs. That is why this is fifth.
 
@@ -336,8 +336,9 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 - One of the three being always a place you know is dropped: the number is the same for everybody and cannot know it. With four places it happens by itself from the second one you know; with eight, later.
 - With the Miami fisherman there are no lights: whoever is towed goes where the rope goes.
 - The coast is drawn low enough to be seen. The lights the last crossing has today are under the day's panel, and nobody has ever seen them.
+- The four of the second part have their change too (`otros-cuatro-sitios`). The pool and the class are the two scenes of one place, and the free place is the line outside the store: the game has been joking about lines since island 1, and this is one that people are in because they like it.
 
-**Size.** Two parts. The first four places: about 2,100 lines in two pull requests, the pages (950) and then the pictures (1,150); and the three lights: about 1,250. Together twice what this plan first said. Four more places: about 1,000. Like the endings' pictures (#239, 2,517 for six). **Reuses** the lights of the last crossing (`FalseShore`), the slots of the endings (`EndingScene`) and pictures composed from the game's own ground (`EndingArtData`). **New:** a place as a row of data with its lines and its picture, a second picture in one ending, three true lights, a reef gap that follows the one you chose.
+**Size.** Two parts. The first four places: about 2,100 lines in two pull requests, the pages (950) and then the pictures (1,150); and the three lights: about 1,250. Together twice what this plan first said. Four more places: about 1,250. Like the endings' pictures (#239, 2,517 for six). **Reuses** the lights of the last crossing (`FalseShore`), the slots of the endings (`EndingScene`) and pictures composed from the game's own ground (`EndingArtData`). **New:** a place as a row of data with its lines and its picture, a second picture in one ending, three true lights, a reef gap that follows the one you chose.
 
 **Where it can go wrong.** The end of that crossing is its fullest part. On the plain raft it lasts 150 seconds; the last cutter holds the screen until 140 and the rocks come at 146. So the crossing gets the seconds it takes to read three hints, and that length goes to the Duet chat with the bot's measure. And three more pages are 21 to 28 seconds of reading, which nearly doubles the ending of somebody alone: a gift the first times, three presses the tenth, and for a person to judge. The game teaches that a true light does not flicker, so none of the three does.
 
@@ -429,10 +430,10 @@ Here hiding works backwards. Walk upright and slowly, with a towel on your shoul
 | 9 | Your raft for sale on the next island (`se-vende-balsa`) | 800 |
 | 10 | Who wants Felo's thing, the fridge and the cake | 1,800 |
 | 11 | The first three passengers | 2,200 |
-| 12 | Four more places to land | 1,000 |
+| 12 | Four more places to land (`otros-cuatro-sitios`) | 1,250 |
 | 13 | The other three raft cards | 1,800 |
 | 14 | The other three passengers and six prices | 1,700 |
-| | **29,250 lines: the base and the six, whole** | |
+| | **29,500 lines: the base and the six, whole** | |
 | After | Todo incluido: the place, the staff, passing for a guest (3 pull requests) | 6,000 |
 
 The seventh piece has to know which runs bring things from home, and that is the daily's third change (`que-viaje-es`). So the daily's first three go in before it: three small pull requests, about 2,000 lines, that no player notices. They are counted with the daily and not here.
@@ -441,7 +442,7 @@ The biggest pull request is Felo's first, about 2,500 lines; the dominoes night 
 
 ## What a run looks like with all of it
 
-Run 14, two players. On the first beach Felo has been closed down as a barber, so there is a barber's chair on the raft. On the first crossing a man in an inner tube asks whether you are the ferry. Island 2 is the village, which you had not seen for a while. At the arrow the man in yellow has the short way with two sharks, or the long way with a gentleman and his pig: one hand each. It is the first vote of the run and nobody has lost one yet, so the arrow stays where it was: the pig. The man in yellow writes down that it was unanimous. On the way over somebody scratches the pig. On island 3 his owner pays you, and you mend and go. On island 4 a man is selling your raft, chair included; he asks what it last ran into, and only one of you remembers. Before leaving, one of you puts the spare machete in a tin for next time. On island 5 Tomás gives you two coils of rope for the chair, because he has been waiting for a while and would rather do it sitting down. On the last crossing, once the cutter has gone, one light smells of coffee and another has music. You steer for the music and land in a water aerobics class, late.
+Run 14, two players. On the first beach Felo has been closed down as a barber, so there is a barber's chair on the raft. On the first crossing a man in an inner tube asks whether you are the ferry. Island 2 is the village, which you had not seen for a while. At the arrow the man in yellow has the short way with two sharks, or the long way with a gentleman and his pig: one hand each. It is the first vote of the run and nobody has lost one yet, so the arrow stays where it was: the pig. The man in yellow writes down that it was unanimous. On the way over somebody scratches the pig. On island 3 his owner pays you, and you mend and go. On island 4 a man is selling your raft, chair included; he asks what it last ran into, and only one of you remembers. Before leaving, one of you puts the spare machete in a tin for next time. On island 5 Tomás gives you two coils of rope for the chair, because he has been waiting for a while and would rather do it sitting down. On the last crossing, once the cutter has gone, one light smells of coffee and another of chlorine. You steer for the chlorine, and at the hotel pool there is a class, and you are late for it.
 
 ## Does it work? On paper
 
@@ -510,7 +511,7 @@ One thing, and it is on its way (`desde-el-cayo`, #541). The written rule says s
 
 Three, each with what happens if nobody answers.
 
-1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pieces in 22 pull requests, about 29,250 lines.* It may go out any time after the seventh piece, at 19,200 and the 2,000 of the daily's first three.
+1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pieces in 22 pull requests, about 29,500 lines.* It may go out any time after the seventh piece, at 19,200 and the 2,000 of the daily's first three.
 2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 6,000 more lines.
 3. **Loading the dice.** The base makes an ordinary run avoid what you have just seen. *Yes.* Without it the rest still works, and repeats more.
 
