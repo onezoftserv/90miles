@@ -1392,22 +1392,26 @@ func objective_layout() -> IslandLayoutData:
 	return (island as Object).get(&"layout") as IslandLayoutData
 
 
-## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
-## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
-## squall forecast's hint, then (el-ciclon) the hurricane's countdown while it is warned ("Ciclón
-## 2:00"), then (las-noventa-millas) the last tide's step on the final bar ("Sube la marea"), then
-## (el-norte) the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last
-## (el-alisio) the name of a wind that fills a sail ("Brisa").
+## What the weather window holds, one thing at a time. la-cuenta-no-se-tapa: first what is running out, whatever
+## the sky does meanwhile: (el-ciclon) the hurricane's countdown while it is warned ("Ciclón 2:00"), then
+## (las-noventa-millas) the time the final bar's sand has left ("Sube la marea 3:00"). Then (art-mood-pass D5) the
+## current weather's own name, in the session's language, while that weather is not clear (a squall: "Turbonada" or
+## "Squall"), the squall forecast's hint, the last tide's last word once there is nothing left to count, (el-norte)
+## the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last (el-alisio) the name of a wind
+## that fills a sail ("Brisa").
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
-	var shown: String = weather_name(session.climate.weather_id, locale)
+	# al-agua: the bar's tide is no news to a player who has left it.
+	var tide: String = flood_watch.hint(locale) if flood_watch != null and not session.off_island(local_peer) else ""
+	var shown: String = hurricane_watch.hint(locale) if hurricane_watch != null else ""
+	if shown.is_empty() and flood_watch != null and flood_watch.is_counting():
+		shown = tide
+	if shown.is_empty():
+		shown = weather_name(session.climate.weather_id, locale)
 	if shown.is_empty() and squall_forecast != null:
 		shown = squall_forecast.hint(locale)
-	if shown.is_empty() and hurricane_watch != null:
-		shown = hurricane_watch.hint(locale)
-	# al-agua: the bar's tide is no news to a player who has left it.
-	if shown.is_empty() and flood_watch != null and not session.off_island(local_peer):
-		shown = flood_watch.hint(locale)
+	if shown.is_empty():
+		shown = tide
 	if shown.is_empty() and norte_watch != null:
 		shown = norte_watch.hint(locale)
 	if shown.is_empty():
