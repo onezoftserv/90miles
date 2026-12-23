@@ -723,6 +723,20 @@ func test_solo_the_arrow_nudges_once_the_screen_is_clear() -> void:
 	dark[0] = false
 	arrow.tick()
 	assert_signal_emit_count(arrow, "arrow_appeared", 1, "it nudges where it can be seen")
+	arrow._told_ms -= SiteArrow.QUIET_MS
+	arrow.tick()
+	assert_signal_emit_count(arrow, "arrow_appeared", 1, "the same site: nothing new")
+	arrow.sheltering = true
+	arrow.tick()
+	assert_false(arrow.shown(), "no roof to go to")
+	assert_signal_emit_count(arrow, "arrow_appeared", 1)
+	arrow.sheltering = false
+	arrow.tick()
+	arrow._told_ms -= SiteArrow.QUIET_MS
+	arrow.sheltering = true
+	arrow.shelter = Vector2.ZERO
+	arrow.tick()
+	assert_signal_emit_count(arrow, "arrow_appeared", 3, "back to the site, and then to a roof: each is news")
 
 
 func test_solo_a_status_that_begins_hops_and_one_bound_does_not() -> void:

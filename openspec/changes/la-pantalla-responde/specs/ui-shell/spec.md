@@ -94,7 +94,7 @@ The clouds along the top of the view that announce a squall SHALL come down from
 - **THEN** its clouds come down over the top of the view and move west until it is here
 
 ### Requirement: An arrow that comes up nudges
-The raft-site arrow SHALL nudge 2 px the way it points, twice within half a second, when it comes up because the site left the view (or was out of it when the run's screen came up), and then stand still. While the screen fades it waits, and nudges once the screen is clear. It SHALL not nudge when it comes back from under a window, a screen or a list, nor again within 4 s of the last time. A teammate's pointer SHALL nudge once when that teammate leaves the view. Their rects SHALL not move. Solo, the raft-site arrow does all of this and there are no pointers.
+The raft-site arrow SHALL nudge 2 px the way it points, twice within half a second, when it comes up because the site left the view (or was out of it when the run's screen came up, or it turned to another thing off the screen, as a roof before the hurricane), and then stand still. While the screen fades it waits, and nudges once the screen is clear. It SHALL not nudge when it comes back from under a window, a screen or a list, nor again within 4 s of the last time. A teammate's pointer SHALL nudge once when that teammate leaves the view. Their rects SHALL not move. Solo, the raft-site arrow does all of this and there are no pointers.
 
 #### Scenario: Solo, walking off
 - **GIVEN** a solo player, offline, with the raft site in view
