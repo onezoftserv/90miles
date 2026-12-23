@@ -219,7 +219,7 @@ func test_solo_meets_keeps_and_lands_with_him() -> void:
 	for page: Dictionary in made.ending_pages:
 		texts.append(page["text"])
 	assert_eq(texts[0], "Todos.")
-	assert_true(texts.any(func(text: String) -> bool: return text.begins_with("Papo se baja el último")), "his line on the beach")
+	assert_true(texts.any(func(text: String) -> bool: return text.begins_with("Papo vira pa'trás")), "his line on the beach")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
 
 

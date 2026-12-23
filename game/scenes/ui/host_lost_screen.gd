@@ -41,6 +41,7 @@ var _waits: bool = false
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	next_step.text = NEXT_STEP
 	back_button.pressed.connect(back_requested.emit)
 	return_button.pressed.connect(return_requested.emit)

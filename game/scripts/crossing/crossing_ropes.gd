@@ -131,7 +131,9 @@ func line_for(crossing: Crossing, locale: String) -> String:
 	if held <= 0 or crossing.elapsed_s >= held_at_s + tuning.line_s or not crossing.integrity.intact():
 		return ""
 	var lines: PackedStringArray = tuning.held_en if locale.begins_with("en") else tuning.held_es
-	return lines[(held - 1) % lines.size()] if not lines.is_empty() else ""
+	if lines.is_empty():
+		return ""
+	return lines[posmod(crossing.words.chosen(crossing.session(), "sogas", lines.size(), held - 1), lines.size())]
 
 
 ## The play state's "ropes": how tight each is, who pulls which, the hits held and when the last was.

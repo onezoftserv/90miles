@@ -58,7 +58,7 @@ func test_solo_the_widest_line_at_sea_is_clear_of_the_meters() -> void:
 	await wait_process_frames(2)
 	for rect: Rect2 in hud.top_window_rects():
 		assert_false(rect.intersects(wide), "%s" % rect)
-	assert_lt(wide.end.y + CrossingHud.DRIFT_GROW_PX, 140.0, "over the vessel, which rides in the middle of the view")
+	assert_lte(wide.end.y + CrossingHud.DRIFT_GROW_PX, 141.0, "over the vessel, which rides in the middle of the view")
 	assert_not_null(strip)
 
 

@@ -2,7 +2,7 @@ extends GutTest
 ## las-estampas (endings-progression "The ending's picture", "The ending scene"): the landing card
 ## handed a picture shows it behind a clear shade and writes the scene's pages on a caption low in the
 ## middle, the title as its heading and the last two lines on show; the first page after the scene
-## hides the caption, brings the shade down over the picture and goes on the centred card; timings,
+## hides the caption, brings the shade down over the picture and goes on the libreta; timings,
 ## presses and `texts()` are those of a card with no picture; a picture with no scene is not drawn,
 ## and the picture goes with the card. The summary screen builds the picture of the run's ending from
 ## its own summary, for a landing and for Devuelto; the longest caption keeps to the lower half.
@@ -61,7 +61,7 @@ func test_the_scene_is_written_on_the_caption_over_the_picture() -> void:
 	assert_true(card.in_scene(), "the caption is up")
 	assert_true(card.picture_view.visible, "over the picture")
 	assert_eq(picture.get_parent(), card.picture_view.get_child(0), "drawn in the card's view")
-	assert_false(card.card.is_visible_in_tree(), "the centred card waits")
+	assert_false(card.card.is_visible_in_tree(), "the libreta waits")
 	assert_eq(card.shade.color.a, 0.0, "the shade is clear")
 	assert_eq(card.caption_texts(), ["s0 xxxxxxxxxx"] as Array[String], "the title is the caption's heading")
 	_press(card)
@@ -70,7 +70,7 @@ func test_the_scene_is_written_on_the_caption_over_the_picture() -> void:
 	_press(card)
 	assert_eq(card.caption_texts(), ["s0 xxxxxxxxxx", "s2 xxxxxxxxxx", "s3 xxxxxxxxxx"] as Array[String], "the last two lines on show")
 	assert_eq(card.texts().size(), 4, "every page written counts")
-	assert_true(card.card_texts().is_empty(), "nothing on the centred card yet")
+	assert_true(card.card_texts().is_empty(), "nothing on the libreta yet")
 
 
 func test_the_first_page_after_the_scene_closes_it_and_brings_the_shade_down() -> void:
@@ -80,7 +80,7 @@ func test_the_first_page_after_the_scene_closes_it_and_brings_the_shade_down() -
 	assert_true(card.in_scene())
 	_press(card)
 	assert_false(card.in_scene(), "the caption goes")
-	assert_true(card.card.is_visible_in_tree(), "the centred card comes")
+	assert_true(card.card.is_visible_in_tree(), "the libreta comes")
 	assert_eq(card.card_texts(), ["l0 xxxxxxxxxx"] as Array[String], "and goes on with the libreta")
 	assert_almost_eq(card.shade.color.a, 0.0, 0.01, "the shade starts clear")
 	card.advance(LibretaEnding.SHADE_S * 0.5)
@@ -225,6 +225,17 @@ func _every_scene_text() -> Array[String]:
 
 
 func test_the_longest_caption_keeps_to_the_lower_half() -> void:
+	await _check_the_longest_caption()
+
+
+# la-libreta-de-vuelta: with the large letters too.
+func test_the_longest_caption_in_large_keeps_to_the_lower_half() -> void:
+	Letra.size = Letra.Size.LARGE
+	await _check_the_longest_caption()
+	Letra.size = Letra.Size.NORMAL
+
+
+func _check_the_longest_caption() -> void:
 	var texts: Array[String] = _every_scene_text()
 	assert_gt(texts.size(), 20, "the scenes' lines were found")
 	var card := _new_card()
@@ -241,3 +252,71 @@ func test_the_longest_caption_keeps_to_the_lower_half() -> void:
 	assert_true(view.encloses(rect), "the caption %s is inside the screen %s" % [rect, view])
 	assert_lte(rect.end.y, view.end.y - 20.0, "clear of the hint line under it")
 	assert_gte(rect.position.y, view.size.y * 0.5, "and under the people, in the lower half")
+
+
+# renglones-parejos (solo: the scene of one survivor): each line of every scene keeps to the caption, and
+# its last row is never one word under a full one.
+func test_solo_the_scenes_lines_are_in_even_rows() -> void:
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		var card := _new_card()
+		var pages: Array[Dictionary] = [{"header": "", "text": "Solo."}]
+		for text: String in _every_scene_text():
+			# A slot's own line is empty: its companions' lines fill it.
+			if not text.is_empty():
+				pages.append({"header": "", "text": text})
+		card.play(pages, pages.size(), _drawn_for(DataEnums.Ending.SOLO))
+		await wait_process_frames(2)
+		var broken: int = 0
+		var longer: int = 0
+		for index: int in range(1, pages.size()):
+			_press(card)
+			var line := card._scene_lines.get_child(-1).get_child(-1) as Label
+			await wait_process_frames(1)
+			assert_lte(line.size.x, card.caption_text_px(), line.text)
+			# One that fits its last row to the pixel may take one more.
+			var more: int = line.get_line_count() - _rows_across(line, card.caption_text_px())
+			assert_lte(more, 1, line.text)
+			longer += more
+			if line.get_line_count() == 2:
+				broken += 1
+				var rows: PackedStringArray = Letra.balance(line.text, line.size.x)
+				assert_gt(Letra.width_px(rows[1]), Letra.width_px(rows[0]) * 0.5, "a last row as long as its first: %s" % [rows])
+		assert_gt(broken, 3, "some lines take two rows")
+		assert_lt(longer, pages.size() / 20, "hardly any takes more rows than before")
+	Letra.size = Letra.Size.NORMAL
+
+
+# How many rows `line` takes when it is as wide as the caption lets it be.
+func _rows_across(line: Label, width: float) -> int:
+	var wide := line.duplicate() as Label
+	wide.custom_minimum_size.x = width
+	wide.size = Vector2(width, 0.0)
+	add_child(wide)
+	var rows: int = wide.get_line_count()
+	wide.free()
+	return rows
+
+
+# renglones-parejos (solo, a landing on light sand): what to press stands on a plate as wide as it is, in the middle,
+# clear of the caption and of the view's edge, in both languages and both sizes of letter.
+func test_solo_what_to_press_has_a_plate() -> void:
+	var view: Rect2 = get_viewport().get_visible_rect()
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		for language: String in ["es", "en"]:
+			Habla.set_locale(language)
+			var card := _new_card()
+			card.play(_pages_of("Esc", 1), 1, _drawn_for(DataEnums.Ending.SOLO))
+			card.advance(LibretaEnding.ACCEPT_DELAY_S)
+			await wait_process_frames(2)
+			var plate := card.hint.get_parent().get_parent() as PanelContainer
+			assert_eq(plate.theme_type_variation, &"HudPanelThin")
+			var stands: Rect2 = plate.get_global_rect()
+			assert_true(stands.encloses(card.hint.get_global_rect()), "%s: the words are on it" % language)
+			assert_lt(stands.size.x, Letra.width_px(card.hint.text) + 20.0, "as wide as they are")
+			assert_almost_eq(stands.get_center().x, view.get_center().x, 1.0, "in the middle")
+			assert_false(stands.intersects(card.caption.get_global_rect()), "clear of the caption")
+			assert_true(view.grow(-2.0).encloses(stands), "and of the view's edge")
+	Habla.set_locale("es")
+	Letra.size = Letra.Size.NORMAL

@@ -25,6 +25,9 @@ var local_peer: int = CoopSession.HOST_ID
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 var avoid: Callable = func() -> Array[Rect2]: return []
 var held: bool = false
+## con-ojos-frescos: what a plate over a spot also keeps off while there is another side for it: the names over the
+## friends' heads, and this player's own figure. RunHud sets it.
+var spare: Callable = func() -> Array[Rect2]: return []
 ## Whose arrow art the plates at the edge carry.
 var arrows: TeammatePointers = null
 var shouts: Array[Shout] = []
@@ -160,8 +163,7 @@ func _place(shout: Shout, blocked: Array[Rect2]) -> void:
 	shout.octant = -1
 	if SiteArrow.VIEW.has_point(shout.point):
 		if shout.marks_spot:
-			var over: Vector2 = shout.point - Vector2(size.x / 2.0, RISE_PX + size.y)
-			shout.plate = Rect2(over.clamp(SiteArrow.VIEW.position, SiteArrow.VIEW.end - size).floor(), size)
+			shout.plate = _beside(shout.point, size, blocked)
 		return
 	shout.octant = SiteArrow.octant_of(shout.point)
 	size.x += SiteArrow.ARROW_SIZE.x + PAD_PX
@@ -171,6 +173,36 @@ func _place(shout: Shout, blocked: Array[Rect2]) -> void:
 	shout.plate = TeammatePointers.clear_place(rect, blocked, SLIDE_STEP_PX, SLIDE_TRIES)
 	if shout.plate.has_area():
 		blocked.append(shout.plate)
+
+
+# la-cara-del-jefe: a spot's words go over it, or under it, or to one side, wherever nobody's bubble and no window
+# is in the way; over it when every side is taken. con-ojos-frescos: and clear of the friends' names and this
+# player's figure (`spare`), if there is such a side.
+func _beside(point: Vector2, size: Vector2, blocked: Array[Rect2]) -> Rect2:
+	var places: Array[Rect2] = []
+	for from: Vector2 in [Vector2(-size.x / 2.0, -RISE_PX - size.y), Vector2(-size.x / 2.0, RISE_PX), Vector2(RISE_PX, -size.y / 2.0), Vector2(-RISE_PX - size.x, -size.y / 2.0)] as Array[Vector2]:
+		places.append(Rect2((point + from).clamp(SiteArrow.VIEW.position, SiteArrow.VIEW.end - size).floor(), size))
+	var free: Array[Rect2] = []
+	free.assign(places.filter(func(place: Rect2) -> bool: return not _touches(place, blocked)))
+	var kept_off: Array[Rect2] = []
+	kept_off.assign(spare.call())
+	for place: Rect2 in free:
+		if not _touches(place, kept_off):
+			return place
+	return free[0] if not free.is_empty() else places[0]
+
+
+static func _touches(place: Rect2, taken: Array[Rect2]) -> bool:
+	return taken.any(func(rect: Rect2) -> bool: return rect.intersects(place))
+
+
+## The plates on show now.
+func plate_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for shout: Shout in shouts:
+		if shout.plate.has_area() and is_visible_in_tree():
+			rects.append(shout.plate)
+	return rects
 
 
 func _width(words: String) -> float:

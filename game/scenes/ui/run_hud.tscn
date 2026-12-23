@@ -73,7 +73,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.60784316, 0.6784314, 0.7176471, 1)
 vertical_alignment = 1
-clip_text = true
+text_overrun_behavior = 1
 
 [node name="Strip" type="Control" parent="PhasePanel/Clock"]
 custom_minimum_size = Vector2(74, 7)

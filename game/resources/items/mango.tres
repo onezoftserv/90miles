@@ -29,8 +29,8 @@ effects = Array[ExtResource("1_yn5pl")]([SubResource("Resource_5khl3"), SubResou
 
 [resource]
 script = ExtResource("3_473d3")
-description_es = "Mango maduro, de mata de patio. Dulce, jugoso y te embarra hasta los codos. Pa' esto sí vale la pena mancharse."
-description_en = "A ripe mango off a yard tree. Sweet, juicy and it gets you sticky up to the elbows. Worth getting messy for."
+description_es = "Mango maduro, de mata de patio. Dulce, jugoso y te embarra to', hasta los codos. El que acaba limpio no se lo comió."
+description_en = "A ripe mango off a yard tree. Sweet, juicy, and sticky all the way to your elbows. If you end up clean, you didn't eat it."
 sprite = ExtResource("4_8y63s")
 category = 1
 tags = Array[int]([0])

@@ -124,7 +124,7 @@ func test_the_page_fits_the_view() -> void:
 	assert_true(VIEW.encloses(page.back_button.get_global_rect()))
 	assert_false(page.page_rect().intersects(page.back_button.get_global_rect()), "Volver under the paper")
 	assert_true(page.page_rect().encloses(page.track_rect()))
-	assert_eq(page.page.theme_type_variation, &"HudNote", "paper, as the libreta's card")
+	assert_eq(page.page.theme_type_variation, &"PaperOver", "the cover and the paper are the picture behind it")
 	assert_eq(get_viewport().gui_get_focus_owner(), page.back_button, "Volver focused")
 
 

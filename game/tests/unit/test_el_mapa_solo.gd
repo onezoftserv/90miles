@@ -107,7 +107,7 @@ func test_solo_m_opens_the_map_with_the_run_frozen_and_closes_it() -> void:
 	assert_true(VIEW.encloses(paper), "the paper inside 640x360: %s" % paper)
 	assert_true(VIEW.encloses(page.back_button.get_global_rect()))
 	assert_false(paper.intersects(page.back_button.get_global_rect()), "Volver under the paper")
-	assert_eq(page.page.theme_type_variation, &"HudNote", "paper, as the libreta's page")
+	assert_eq(page.page.theme_type_variation, &"PaperOver", "the sheet is the picture behind it")
 	var chart := page.get_node(^"%Chart") as Control
 	assert_true(paper.encloses(chart.get_global_rect()), "the chart on the paper")
 	assert_true(chart.get_global_rect().has_point(chart.global_position + Vector2(marks[0][1] as Vector2i)), "the mark on the chart")

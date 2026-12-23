@@ -169,17 +169,21 @@ func test_with_three_teammates_every_arrow_says_whose_it_is() -> void:
 		assert_eq(mark.ink, ink.lerp(Color.WHITE, hud.teammate_pointers.tuning.name_lighten), "in the colour of their square in the list")
 	names.sort()
 	assert_eq(names, ["Chelita", "Papo", "Tito"] as Array[String], "the start of a long name is enough")
-	# All to the south: side by side there is no room for names, so a letter or nothing, never a pile.
+	# All to the south, side by side: con-nombre-y-apellido: one's whole name read as the name of all, so each has
+	# its first letter, never a pile.
 	for peer_id: int in host.peer_ids():
 		if peer_id != CoopSession.HOST_ID:
 			host.body(peer_id).global_position = Vector2(320.0, 2000.0)
 	taken.clear()
+	names.clear()
 	for mark: TeammatePointers.Mark in _pointers(hud).pointers():
 		if mark.name_rect.has_area():
+			names.append(mark.player_name)
 			for other: Rect2 in taken:
 				assert_false(mark.name_rect.intersects(other), "no pile of names")
 			taken.append(mark.name_rect)
-	assert_gte(taken.size(), 1, "somebody is named")
+	names.sort()
+	assert_eq(names, ["C", "P", "T"] as Array[String], "every arrow says whose it is")
 	# One left to find: the plain arrow says enough.
 	host.body(net.peer_id(papo)).meters.dead = true
 	host.body(net.peer_id(tito)).meters.dead = true

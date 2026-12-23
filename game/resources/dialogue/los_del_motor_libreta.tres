@@ -29,16 +29,16 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_libreta_1"
 script = ExtResource("3_line")
 id = &"los_del_motor_libreta_known_1"
 speaker_id = &"player"
-text_es = "Los del motor otra vez, y en la misma discusión. Creo que van por el segundo tomo."
-text_en = "The motor people again, still on the same argument. I think they're on volume two."
+text_es = "Los del motor otra vez, y en la misma discusión. Llegué por la mitad y no me perdí na'."
+text_en = "The motor people again, still on the same argument. I walked in halfway through and hadn't missed a thing."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_los_del_motor_libreta_known_2"]
 script = ExtResource("3_line")
 id = &"los_del_motor_libreta_known_2"
 speaker_id = &"player"
-text_es = "Oí la discusión antes de ver a los del motor. Por el ruido ya sé quién va ganando."
-text_en = "I heard the argument before I saw the motor people. I can tell who's winning by the noise."
+text_es = "Oí la discusión antes de ver a los del motor. Con esos tres en la costa no hace falta faro."
+text_en = "I heard the argument before I saw the motor people. With those three on the shore, who needs a foghorn?"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_los_del_motor_libreta_known_3"]

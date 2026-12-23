@@ -334,7 +334,9 @@ func test_solo_the_page_says_what_each_ground_recipe_is_for() -> void:
 	var shown := PackedStringArray()
 	for label: Node in page.find_children("*", "Label", true, false):
 		shown.append((label as Label).text)
-	var rows: PackedStringArray = rig.shell.hud.recipe_lines(false)
+	var rows := PackedStringArray()
+	for row: String in rig.shell.hud.recipe_lines(false):
+		rows.append(LibretaPage._counts_kept(row))
 	for id: StringName in [&"small_fire", &"nasa", &"tendedero"]:
 		var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
 		var at: int = shown.find(recipe.get_description("es"))

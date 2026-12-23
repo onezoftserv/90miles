@@ -312,11 +312,18 @@ func _layout(lines: int) -> void:
 	_name.position = top + Vector2(TEXT_LEFT, PADDING.y)
 	_name.size = Vector2(TEXT_WIDTH, row)
 	_text.position = top + Vector2(TEXT_LEFT, PADDING.y + row + 2.0)
-	_text.size = Vector2(TEXT_WIDTH, row * lines)
+	_text.size = Vector2(text_px(_text.text, lines), row * lines)
 	var bottom_right := Vector2(LEFT + WIDTH - PADDING.x, bottom - PADDING.y)
 	_arrow.position = bottom_right - _arrow.size - Vector2(0.0, 1.0)
 	_key.size = Vector2(ScenePanel.KEY_WIDTH_PX, row)
 	_key.position = Vector2(_arrow.position.x - 2.0 - _key.size.x, bottom_right.y - row)
+
+
+## con-ojos-frescos: as wide as `words` need for the `lines` rows they take, so none holds one short word. Words that
+## fill their rows to the end keep the whole width.
+static func text_px(words: String, lines: int) -> float:
+	var wide: float = Letra.label_px(words, TEXT_WIDTH)
+	return wide if Letra.wrap(words, wide - Letra.width_px(" ")).size() <= lines else TEXT_WIDTH
 
 
 func _hold() -> void:

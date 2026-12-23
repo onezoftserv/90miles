@@ -47,30 +47,32 @@ func _end_run() -> void:
 
 func test_solo_each_run_says_it_another_way_until_all_were_said() -> void:
 	var said: Array[String] = []
-	for run: int in 4:
+	var ways: Array[String] = _ways_of(NORTE, NorteTuning.standard().line(1, "es"))
+	for run: int in ways.size() + 1:
 		shell = rig.shell()
 		assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 		assert_true(shell.session.multiplayer.get_peers().is_empty(), "no second peer")
 		said.append(_norte_line())
 		_end_run()
-	var ways: Array[String] = _ways_of(NORTE, NorteTuning.standard().line(1, "es"))
-	assert_eq(said.slice(0, 3), ways, "the first run as it always was, then the others")
-	assert_eq(said[3], ways[0], "all said: the one said longest ago")
+	assert_eq(said.slice(0, ways.size()), ways, "the first run as it always was, then the others")
+	assert_eq(said.back(), ways[0], "all said: the one said longest ago")
 
 
 func test_solo_twice_in_a_run_is_two_ways() -> void:
 	shell = rig.shell()
-	var said: Array[String] = [_norte_line(), _norte_line(), _norte_line(), _norte_line(), _norte_line()]
 	var ways: Array[String] = _ways_of(NORTE, NorteTuning.standard().line(1, "es"))
-	assert_eq(said, [ways[0], ways[1], ways[2], ways[0], ways[1]] as Array[String])
+	for time: int in ways.size() + 2:
+		assert_eq(_norte_line(), ways[time % ways.size()], "time %d" % (time + 1))
 
 
 func test_solo_reaching_the_same_kind_of_cay_on_the_next_run() -> void:
 	ChainVariants.pin(REEF, &"hoyo")
 	var said: Array[String] = []
+	var plain: String = ""
 	for run: int in 2:
 		shell = rig.shell()
 		await rig.go_to(shell, 3)
+		plain = ChainVariants.landing_line(shell.island.layout, "es").split("{rumbo}")[0]
 		assert_eq(ChainVariants.landing_key(shell.island.layout), &"llegada_reef_traps_hoyo")
 		var bubble: Node = shell.session.body(1).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME))
 		if bubble != null:
@@ -80,7 +82,7 @@ func test_solo_reaching_the_same_kind_of_cay_on_the_next_run() -> void:
 		said.append(shell.hud.variant_watch.last_line)
 		assert_false(said[run].contains(VariantWatch.HEADING), "the way to the hole is told: %s" % said[run])
 		_end_run()
-	assert_true(said[0].begins_with("Desde el mar se veía un hoyo azul"), said[0])
+	assert_true(plain.contains("hoyo azul") and said[0].begins_with(plain), said[0])
 	assert_true(said[1].begins_with("Hay un hoyo azul"), said[1])
 
 

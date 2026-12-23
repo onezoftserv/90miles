@@ -42,6 +42,7 @@ static func parse_address(text: String) -> Dictionary:
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	connect_button.pressed.connect(_try)
 	paste_button.pressed.connect(paste)
 	address_field.text_changed.connect(_on_text_changed)

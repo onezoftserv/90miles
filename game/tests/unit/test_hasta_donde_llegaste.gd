@@ -123,7 +123,7 @@ func test_a_summary_that_tells_no_mile_shows_no_strip() -> void:
 	assert_false(screen.strip.visible)
 	screen.show_summary(_run(20, 0))
 	assert_true(screen.strip.visible)
-	assert_eq(screen.strip.get_index(), screen.heading.get_index() + 1, "right under the heading")
+	assert_eq(screen.strip.get_index(), screen.heading.get_index() + 2, "right under the heading and its line")
 
 
 func test_the_profile_keeps_the_furthest_mile() -> void:

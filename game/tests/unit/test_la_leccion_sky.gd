@@ -271,7 +271,7 @@ func test_the_sky_turns_while_the_panel_is_open() -> void:
 func test_the_rows_say_who_asks_and_the_keys_and_fit() -> void:
 	var sky := PolarisSky.make(tuning, FIELD_SEED, VIEW)
 	var words := HudText.load_default()
-	var room: float = SkyPanel.WINDOW.size.x - 2.0 * HudHoldPanel.PADDING.x
+	var room: float = SkyPanel.WINDOW_WIDTH - 2.0 * HudHoldPanel.PADDING.x
 	for locale: String in ["es", "en"]:
 		for mode: LeccionTuning.SkyMode in [LeccionTuning.SkyMode.CHARTS, LeccionTuning.SkyMode.TEACHER, LeccionTuning.SkyMode.GUIDED]:
 			var panel := _panel_on(sky, mode)
@@ -286,7 +286,6 @@ func test_the_rows_say_who_asks_and_the_keys_and_fit() -> void:
 				assert_eq(rows[0], words.line(&"sky_head_charts", locale))
 			else:
 				assert_eq(rows[0], words.line(&"sky_head_teacher", locale) % "Caridad")
-			assert_eq(panel.panel_rect(), SkyPanel.WINDOW)
 			panel.close()
 
 
@@ -297,6 +296,43 @@ func test_the_view_draws_a_sky() -> void:
 	assert_eq(panel.view.sky, sky, "the view holds the sky")
 	assert_true(panel.view.shapes and panel.view.guided, "her first ask draws the shapes and the guide")
 	assert_eq(panel.view.size, tuning.sky_size)
-	assert_true(SkyPanel.WINDOW.encloses(Rect2(SkyPanel.WINDOW.position + SkyPanel.SKY_AT, tuning.sky_size)), "the sky inside the window")
-	var rows_bottom: float = SkyPanel.WINDOW.position.y + SkyPanel.SKY_AT.y + tuning.sky_size.y + SkyPanel.ROW_GAP_PX + HudHoldPanel.LINE_HEIGHT * SkyPanel.ROWS
-	assert_lte(rows_bottom, SkyPanel.WINDOW.end.y, "the rows inside the window")
+	var window: Rect2 = panel.panel_rect()
+	assert_true(window.encloses(Rect2(window.position + SkyPanel.SKY_AT, tuning.sky_size)), "the sky inside the window")
+
+
+# lo-chiquito: with exactly 1 player, offline: at both sizes of letters the rows stand whole under the sky, in
+# a window no taller than they need, over the strip.
+func test_the_window_is_as_tall_as_the_sky_and_its_rows() -> void:
+	var sky := PolarisSky.make(tuning, FIELD_SEED, VIEW)
+	var words := HudText.load_default()
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		for locale: String in ["es", "en"]:
+			for mode: LeccionTuning.SkyMode in [LeccionTuning.SkyMode.CHARTS, LeccionTuning.SkyMode.TEACHER, LeccionTuning.SkyMode.GUIDED]:
+				var panel := _panel_on(sky, mode)
+				panel.locale = locale
+				panel.step(0.0)
+				var window: Rect2 = panel.panel_rect()
+				var last: Label = panel._rows[SkyPanel.ROWS - 1]
+				assert_gte(panel._rows[0].position.y, window.position.y + SkyPanel.SKY_AT.y + tuning.sky_size.y, "under the sky")
+				assert_between(window.end.y - last.position.y - Letra.list_row_px(), HudHoldPanel.PADDING.y, HudHoldPanel.PADDING.y + Letra.tail_px(), "no empty strip under the keys")
+				assert_lt(window.end.y, 290.0, "over the strip and its rows")
+				for row: String in panel.row_texts():
+					assert_lte(Letra.width_px(row), SkyPanel.WINDOW_WIDTH - 2.0 * HudHoldPanel.PADDING.x, "%s fits" % row)
+				assert_true(panel.row_texts()[2].contains("[%s]" % words.line(&"sky_arrows_keyboard", locale)), "the arrows are a key like the others")
+				panel.close()
+	Letra.size = Letra.Size.NORMAL
+
+
+func test_the_night_turns_with_its_stars() -> void:
+	var sky := PolarisSky.make(tuning, FIELD_SEED, VIEW)
+	var panel := _panel_on(sky, LeccionTuning.SkyMode.CHARTS, 100.0)
+	await wait_process_frames(2)
+	var paint := panel.view.night.material as ShaderMaterial
+	assert_eq(panel.view.night.size, tuning.sky_size, "it fills the window's sky")
+	assert_eq(paint.get_shader_parameter(&"pole"), sky.pole, "round the same pole")
+	assert_eq(paint.get_shader_parameter(&"horizon"), floorf(sky.horizon_y()), "down to the same sea")
+	var before: float = paint.get_shader_parameter(&"turn")
+	panel.step(4.0)
+	await wait_process_frames(2)
+	assert_almost_eq(float(paint.get_shader_parameter(&"turn")) - before, 2.0, SkyView.NIGHT_STEP_DEG, "and turns as they do")

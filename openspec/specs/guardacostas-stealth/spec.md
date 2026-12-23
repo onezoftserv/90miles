@@ -760,7 +760,7 @@ Each patrol kind's response SHALL be data: chase factor and haul; the squad's si
 - **THEN** the shore soldier, Rodríguez and `beat_la_captura` load with no problems, and the patrol boat's squad, scene and commander references resolve
 
 ### Requirement: Call windows
-A loudhailer line, a squad call or a word from a companion ("Word gets round") SHALL show on every peer in a small bordered window of the HUD, in its small font, over its speaker: its words at most 160 px wide and 4 lines tall, the coast guard's own calls at most 3, kept inside the view and clear of the HUD's windows and of any other call on show, pointing at a speaker who is off screen from the nearest edge. It stays for 1 s plus 1 s per 15 characters, at least 3 s. Every shipped call fits in both languages. A solo player sees every call.
+A loudhailer line, a squad call or a word from a companion ("Word gets round") SHALL show on every peer in a small bordered window of the HUD, in its small font, over its speaker: its words at most 160 px wide and 4 lines tall, the coast guard's own calls at most 3, kept inside the view and clear of the HUD's windows and of any other call on show, pointing at a speaker who is off screen from the nearest edge. It stays for 1 s plus 1 s per 15 characters, at least 3 s. Every shipped call fits in both languages. A companion who speaks aboard a crossing is seen by that crossing's riders alone, and its window goes under the vessel, out to the side the speaker sits on, pushed further out past the prompt; every other call is seen by the players on the island. A solo player sees every call made where they are.
 
 #### Scenario: The longest call fits
 - **GIVEN** every alert, give-up, landing, spot and leaving line of every patrol, in Spanish and in English
@@ -781,6 +781,11 @@ A loudhailer line, a squad call or a word from a companion ("Word gets round") S
 - **GIVEN** a solo player reading a note under the clock and two boats calling from past the top of the view
 - **WHEN** both calls show
 - **THEN** neither covers the note, the clock or the other
+
+#### Scenario: Solo, a call at sea
+- **GIVEN** a solo player on a raft, the prompt to tie down under it and a companion seated at its west end
+- **WHEN** the companion speaks
+- **THEN** the window shows under the raft, to the west of the prompt, covering neither the prompt nor the sea ahead
 
 ### Requirement: Capture staging
 While `la_captura` plays, every peer SHALL stage it: black bars slide in at the top and bottom, and the run HUD hides all but the scene panel. The panel shows the speaker's 32×32 portrait, from the NPC's data, or for a player's plea that player's own figure in their clothing colours. Each peer's view frames the boat that made the capture, and its landing while its squad is ashore. With no boat in sight the view stays. A capture by a cutter's ram at sea stands before the open sea instead, in the light of the hour, with that cutter (the guardacostas' or the American one) lying in the middle: the island the crossing left is not seen until the scene ends. The host tells every peer, and a joiner, which backdrop it is. A solo player sees the same staging.
@@ -1064,17 +1069,17 @@ At `vigil_sweep_level` each of the island's own boats SHALL, once, the first tim
 - **THEN** only the first boat, the sandbar's own, has swept; the two extra boats patrolled the whole time and never landed a squad with cause `sweep`
 
 ### Requirement: Telling the player the watch has tightened
-The first time a boat is in sight at a higher level, its loudhailer SHALL call that level's line from `vigil_lines_es` or `vigil_lines_en` (formal Spanish, an official notice). The line says what the level brings: the second level's line announces the search of the coast its sweep makes, and no line claims that every departure will be stopped. The horizon chip SHALL show one lit pip per level under it, as the landing warning's pips. Both read only synced state and never change the simulation.
+The first time a boat is in sight at a higher level, its loudhailer SHALL call one of that level's lines (formal Spanish, an official notice): the plain one of `vigil_lines_es` or `vigil_lines_en`, or another way of `vigil_more_es` or `vigil_more_en` (The loudhailer in other words). Each says what the level brings: every line of the second level announces the search of the coast its sweep makes, and no line claims that every departure will be stopped. The horizon chip SHALL show one lit pip per level under it, as the landing warning's pips. Both read only synced state and never change the simulation.
 
 #### Scenario: The line and the pips
 - **GIVEN** a solo player and a boat out of sight when the vigilance reaches 1
 - **WHEN** the boat comes into sight, and later is on the horizon at level 2
-- **THEN** the level 1 line is shown once when it comes into sight, and the horizon chip shows two lit pips
+- **THEN** a level 1 line is shown once when it comes into sight, and the horizon chip shows two lit pips
 
 #### Scenario: The second level says the search
 - **GIVEN** the shipped patrol boat
-- **WHEN** its second level's line is read
-- **THEN** it says "Se procederá a registrar la costa." and nothing about departures
+- **WHEN** the lines of its second level are read
+- **THEN** the plain one says "Se procederá a registrar la costa.", the others tell of that search too, and none speaks of departures
 
 ### Requirement: Vigilance on every peer
 A client SHALL derive a boat's period and searchlight reach from its synced `vigilance` and its PatrolData, so its launch warning, its drawn cone and its loop clock agree with the host's. A client never decides the level.
@@ -1408,3 +1413,61 @@ When a player first sees the patrol boat at night, the line SHALL be about its l
 - **GIVEN** a solo player, offline, who has never seen the patrol boat
 - **WHEN** it first comes into view at night
 - **THEN** the bubble reads "La lancha, con su foco. Métete bajo techo y apaga la candela."
+
+### Requirement: The loudhailer in other words
+The coast guard SHALL have several ways to say each thing it calls out on an island: at least three for each cause of an alert, each level of the watch, giving up, landing, spotting a player and leaving, and as many for the jet ski and the launch that passes by. The first is the plain one. Each player's own game SHALL show the first way they have not read, in this run or an earlier one of their profile, and once all were read, the one read longest ago; two players side by side MAY read different ways of one call. A call to a player who is away from the island is not read and SHALL NOT count.
+
+Every way SHALL name what it is about (the smoke, the swimmer, the search of the coast), be in Spanish and English and fit the call window's three rows. On duty they speak formal Spanish; the jet ski's crew talk Cuban. A boat that ends an alert with a player it caught in its dinghy or aboard SHALL call lines of its own for that, never one that says nobody was there. Words only: what the coast guard sees and does, and when it calls, stay the same, and nothing more is sent. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the first smoke and the second
+- **GIVEN** a lone player on the first run of their profile, whose fire a boat sees twice
+- **WHEN** it calls out each time
+- **THEN** the first call is the plain one, and the second speaks of the smoke in other words
+
+#### Scenario: Solo, the next run
+- **GIVEN** that player on their next run
+- **WHEN** a boat sees their smoke
+- **THEN** it says it in a way they have not read yet
+
+#### Scenario: Two players
+- **GIVEN** a player with ten runs behind them and a friend on their first
+- **WHEN** a boat calls out about the same smoke
+- **THEN** both windows open at once over the boat, the friend's with the plain line
+
+#### Scenario: A friend is taken
+- **GIVEN** two players, one of them in the squad's dinghy when it rows back to its boat
+- **WHEN** the boat goes on its way and calls out
+- **THEN** the other player reads that somebody was arrested, and not that the sector is clear
+
+#### Scenario: Nobody there to read it
+- **GIVEN** a player who has left the island
+- **WHEN** a boat calls out on it
+- **THEN** they are shown nothing, and that way still waits for them
+
+### Requirement: A capture told in other words
+A capture scene SHALL not repeat itself while it has other words. Entries of one part of a scene with the same priority and the same conditions are ways to say the same, and the host SHALL play the way its player has not heard, in this run or in an earlier one, in the file's order; when all were heard, the one heard longest ago. A run left for later remembers what its captures said. Every peer reads the way the host chose. A profile keeps the lines a capture said as it keeps those of the people ashore. The ways of a part SHALL lead to the same next part and have the same effects, so they never change what a capture takes, gives or decides; the report and how the party was found stay in formal Spanish in all of them. What happens once a run at the most (Marisol's plea, the stolen dinghy, Caridad's letter) and the first meeting have one way. With exactly 1 player, that player is the host's.
+
+#### Scenario: Solo, caught again
+- **GIVEN** a solo player captured for the first time on the sandbar and set down there again
+- **WHEN** a soldier catches them twice more
+- **THEN** the three reports are read in three different ways, and the third capture opens with a line the second did not say
+
+#### Scenario: Solo, the next run
+- **GIVEN** a solo player whose last run had one capture that sent them back
+- **WHEN** they are captured and sent back in the next run
+- **THEN** Rodríguez reads another report and sends them back in other words
+
+#### Scenario: Solo, after a pause
+- **GIVEN** a solo player who was captured, left the run for later and went on with it
+- **WHEN** they are captured again
+- **THEN** the report is read in the second way
+
+#### Scenario: Together, the host's memory
+- **GIVEN** a host who heard the first way of the report in an earlier run and a client who never did
+- **WHEN** they are captured together
+- **THEN** both read the second way at the same time
+
+#### Scenario: Other words, the same outcome
+- **GIVEN** a solo player with a lighter whose check fails
+- **WHEN** they are sent back with the second or the third way
+- **THEN** they lose the lighter and restart the previous island, as with the first

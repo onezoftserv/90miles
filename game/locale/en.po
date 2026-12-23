@@ -61,12 +61,6 @@ msgstr "%s: Still on the way"
 msgid "%s: Sobrevivió"
 msgstr "%s: Survived"
 
-msgid "%s: borrar · %s: espacio · %s: listo"
-msgstr "%s: delete · %s: space · %s: done"
-
-msgid "%s: borrar · %s: listo"
-msgstr "%s: delete · %s: done"
-
 msgid "%s: milla %d de %d. %s"
 msgstr "%s: mile %d of %d. %s"
 
@@ -80,7 +74,7 @@ msgid "(no hay registro)"
 msgstr "(there is no log)"
 
 msgid "1. Abre la página de tu router en el navegador (suele ser %s) y abre el puerto UDP %d para %s.\n2. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces."
-msgstr "1. Open your router's page in the browser (usually %s) and forward UDP port %d to %s.\n2. Search the web for \"what is my IP\" and type it here. It changes sometimes."
+msgstr "1. Open your router's page in the browser (usually %s) and forward UDP port %d to %s.\n2. Search the web for \"what is my IP\" and type it here. It can change."
 
 msgid "90 MILLAS %s, FALLO"
 msgstr "90 MILLAS %s, PROBLEM"
@@ -222,12 +216,6 @@ msgstr "Companions: %s"
 
 msgid "Completo"
 msgstr "Full"
-
-msgid "Con este oficio ya llegaron %d viajes tuyos."
-msgstr "%d of your runs with this oficio have landed."
-
-msgid "Con este oficio ya llegó un viaje tuyo."
-msgstr "One of your runs with this oficio has landed."
 
 msgid "Con esto podemos arreglarlo. El juego no manda nada: lo mandas tú. No lleva tu nombre ni tu dirección."
 msgstr "With this we can fix it. The game sends nothing: you do. Your name and your address are not in it."
@@ -492,6 +480,12 @@ msgstr "This one hasn't seen la Yuma yet."
 
 msgid "Este viaje se pierde."
 msgstr "This run is lost."
+
+msgid "Este ya vio la Yuma %d veces."
+msgstr "This one has seen la Yuma %d times."
+
+msgid "Este ya vio la Yuma una vez."
+msgstr "This one has seen la Yuma once."
 
 msgid "Experiencia %d de %d. %s"
 msgstr "Experience %d of %d. %s"
@@ -1263,6 +1257,12 @@ msgstr "It's already packed for your next run."
 
 msgid "Zafarse manteniendo la tecla"
 msgstr "Break free by holding the key"
+
+msgid "[%s] Borrar  [%s] Espacio  [%s] Listo"
+msgstr "[%s] Delete  [%s] Space  [%s] Done"
+
+msgid "[%s] Borrar  [%s] Listo"
+msgstr "[%s] Delete  [%s] Done"
 
 msgid "ahogamiento"
 msgstr "drowning"

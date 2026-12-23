@@ -291,6 +291,12 @@ func _cheer(peer_id: int) -> void:
 	body.meters.add(DataEnums.Meter.MORALE, tuning.animo)
 
 
+## What tells the batter to swing, with the key drawn as one; a finger has no key.
+func cue_line(locale: String) -> String:
+	var key: String = "" if TouchNames.on else "[%s]" % InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, locale)
+	return (SuertesTuning.pair(tuning.cue, locale) % key).strip_edges()
+
+
 ## Every peer: `pitcher` throws, and the batter's own screen says when to swing.
 @rpc("authority", "call_local", "reliable")
 func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
@@ -314,8 +320,7 @@ func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
 	if batter == multiplayer.get_unique_id():
 		_coming_until_s = session.clock.call() + tuning.pitch_s + tuning.foul_s + Pelea.LINE_SLACK_S
 		session.leave_swings_to_host()
-		var key: String = "" if TouchNames.on else InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, _locale())
-		session.show_bubble(to, (SuertesTuning.pair(tuning.cue, _locale()) % key).strip_edges())
+		session.show_bubble(to, cue_line(_locale()))
 
 
 @rpc("authority", "call_local", "reliable")

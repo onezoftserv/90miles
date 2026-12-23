@@ -80,8 +80,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"death_thirst_10"
 speaker_id = &"narrator"
-text_es = "La pipa del agua pasa los jueves. Se le olvidó preguntar si por el mar también."
-text_en = "The water truck comes on Thursdays. Forgot to ask if that goes for the sea too."
+text_es = "Toda la vida les puso su vaso de agua a los muertos. Ahora, por fin, le toca uno."
+text_en = "Spent a lifetime setting out a glass of water for the dead. Now it's time to collect."
 emotion = 5
 
 [sub_resource type="Resource" id="State_thirst"]
@@ -126,8 +126,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"death_hunger_5"
 speaker_id = &"narrator"
-text_es = "Buscó la bodega por to' el cayo. Cerrada por inventario."
-text_en = "Looked all over the cay for the bodega. Closed for inventory."
+text_es = "Dejó tres meses de libreta sin coger. La bodega aclara que igual no habían venido."
+text_en = "Left three months of rations uncollected. The bodega says they never came in anyway."
 emotion = 6
 
 [sub_resource type="Resource" id="State_hunger"]
@@ -213,7 +213,7 @@ script = ExtResource("3_dl")
 id = &"death_drowning_10"
 speaker_id = &"narrator"
 text_es = "La abuela decía: hasta tres horas después de comer, no te mojes. Con lo que había de comer, ni hacía falta el reloj."
-text_en = "Grandma said wait three hours after eating to swim. With what there was to eat, nobody needed the clock."
+text_en = "Grandma said no swimming for three hours after you eat. With so little to eat, nobody needed a clock."
 emotion = 2
 
 [sub_resource type="Resource" id="State_drowning"]
