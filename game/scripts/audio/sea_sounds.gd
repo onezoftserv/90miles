@@ -28,6 +28,8 @@ var out := CueOut.new()
 # The crossing last read (its instance id, 0 for none) and what it showed, and the most its leaks can
 # have drained since its hull last changed.
 var _key: int = 0
+# Whose ride it was: on a board route each has a vessel of their own, and whoever watches may turn to another.
+var _ear: int = 0
 var _at_s: float = 0.0
 var _drained: float = 0.0
 var _value: float = 0.0
@@ -70,14 +72,14 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
-	var crossing: Crossing = Crossing.ridden_by(session, local_peer)
-	if crossing != null and crossing.rider_state(local_peer) == Crossing.Rider.DEAD:
+	var crossing: Crossing = Crossing.ridden_by(session, _ear_peer())
+	if crossing != null and crossing.rider_state(_ear_peer()) == Crossing.Rider.DEAD:
 		crossing = null
 	if crossing == null:
 		_key = 0
 		out.hush()
 		return
-	if crossing.get_instance_id() != _key:
+	if crossing.get_instance_id() != _key or _ear_peer() != _ear:
 		_seed(crossing)
 		return
 	var broke: bool = _step_hull(crossing)
@@ -90,10 +92,12 @@ func step(delta: float) -> void:
 
 # The first sight of `crossing`: its launch if it just left, and no more than what it shows now.
 func _seed(crossing: Crossing) -> void:
+	var fresh: bool = crossing.get_instance_id() != _key and crossing.elapsed_s <= tuning.fresh_s
 	_key = crossing.get_instance_id()
+	_ear = _ear_peer()
 	_at_s = crossing.elapsed_s
 	_drained = 0.0
-	var vessel: VesselIntegrity = crossing.vessel_of(local_peer)
+	var vessel: VesselIntegrity = crossing.vessel_of(_ear_peer())
 	_value = vessel.value
 	_broken = vessel.broken
 	_refloated = vessel.refloated
@@ -105,7 +109,7 @@ func _seed(crossing: Crossing) -> void:
 	for index: int in crossing.swell.landed:
 		_swells[index] = true
 	_voice_in_s = _gap(crossing.route.ride_voice)
-	if crossing.elapsed_s <= tuning.fresh_s:
+	if fresh:
 		out.play(crossing.route.launch_sound_id)
 	_follow_hands(crossing)
 
@@ -114,7 +118,7 @@ func _seed(crossing: Crossing) -> void:
 
 # Whether the vessel came apart on this step.
 func _step_hull(crossing: Crossing) -> bool:
-	var vessel: VesselIntegrity = crossing.vessel_of(local_peer)
+	var vessel: VesselIntegrity = crossing.vessel_of(_ear_peer())
 	var was: float = _value
 	# A client's clock runs every frame and hears of its hull once a second.
 	_drained += crossing.tuning.leak_drain_per_s * _leaks.size() * maxf(crossing.elapsed_s - _at_s, 0.0)
@@ -177,7 +181,7 @@ func struck_by(crossing: Crossing) -> CrossingBeat:
 func _leaks_of(crossing: Crossing) -> Dictionary[int, Vector2]:
 	var open: Dictionary[int, Vector2] = {}
 	for leak: Dictionary in crossing.leaks.list:
-		if crossing.is_board_route() and int(leak["vessel"]) != local_peer:
+		if crossing.is_board_route() and int(leak["vessel"]) != _ear_peer():
 			continue
 		open[int(leak["id"])] = crossing.leak_position(leak)
 	return open
@@ -219,7 +223,7 @@ func _step_riders(crossing: Crossing, broke: bool) -> void:
 		match now:
 			Crossing.Rider.IN_WATER:
 				# A swell that sweeps this peer's own player off has its own splash (WorldSounds).
-				if not broke and not (peer == local_peer and swept.has(peer)):
+				if not broke and not (peer == _ear_peer() and swept.has(peer)):
 					_place_rider(tuning.fall_id, crossing, peer)
 			Crossing.Rider.TIED:
 				_place_rider(tuning.tie_id, crossing, peer)
@@ -230,7 +234,7 @@ func _step_riders(crossing: Crossing, broke: bool) -> void:
 func _place_rider(id: StringName, crossing: Crossing, peer: int, side: float = 0.0) -> void:
 	var body: PlayerBody = crossing.body_of(peer)
 	if is_instance_valid(body):
-		out.place(id, body.global_position, 0.0 if peer == local_peer else tuning.mate_db, side)
+		out.place(id, body.global_position, 0.0 if peer == _ear_peer() else tuning.mate_db, side)
 
 
 # Listens to the hands of everybody aboard (la-gente-se-mueve): their looks tell each stroke as it is drawn.
@@ -245,7 +249,7 @@ func _follow_hands(crossing: Crossing) -> void:
 func _on_gesture_beat(gesture: StringName, _frame: int, body: PlayerBody) -> void:
 	if gesture != ROW or not is_instance_valid(session):
 		return
-	var crossing: Crossing = Crossing.ridden_by(session, local_peer)
+	var crossing: Crossing = Crossing.ridden_by(session, _ear_peer())
 	if crossing == null or crossing.get_instance_id() != _key:
 		return
 	var peer: int = crossing.peer_of(body)
@@ -258,7 +262,7 @@ func _on_gesture_beat(gesture: StringName, _frame: int, body: PlayerBody) -> voi
 
 func _step_voice(crossing: Crossing, delta: float) -> void:
 	var voice: PlaceVoice = crossing.route.ride_voice
-	var under_way: bool = voice != null and (not crossing.vessel_of(local_peer).has_integrity() or crossing.vessel_of(local_peer).intact())
+	var under_way: bool = voice != null and (not crossing.vessel_of(_ear_peer()).has_integrity() or crossing.vessel_of(_ear_peer()).intact())
 	if voice != null and out.is_loop(voice.sound_id):
 		out.ask(voice.sound_id, db_to_linear(voice.level_db) if under_way else 0.0)
 		out.hush([tuning.leak_run_id, voice.sound_id])
@@ -275,3 +279,8 @@ func _step_voice(crossing: Crossing, delta: float) -> void:
 
 func _gap(voice: PlaceVoice) -> float:
 	return _dice.randf_range(voice.gap_min_s, voice.gap_max_s) if voice != null else 0.0
+
+
+# The peer this one hears with: its own, or the teammate it watches.
+func _ear_peer() -> int:
+	return EarSpot.peer(session, local_peer)

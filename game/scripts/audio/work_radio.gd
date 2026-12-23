@@ -190,11 +190,11 @@ func _out() -> Node:
 
 # This peer's player while they can hear the camp: alive, with a body, on an island.
 func _listener() -> PlayerBody:
-	var body: PlayerBody = session.body(local_peer)
+	var body: PlayerBody = EarSpot.body(session, local_peer)
 	if not is_instance_valid(body) or body.meters == null or body.meters.dead or body.left_island:
 		return null
 	for node: Node in session.get_children():
 		var crossing := node as Crossing
-		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() and crossing.peers().has(local_peer):
+		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() and crossing.peers().has(EarSpot.peer(session, local_peer)):
 			return null
 	return body

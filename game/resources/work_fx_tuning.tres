@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Row_wood"]
 script = ExtResource("2_row")
 id = &"wood"
-prompt_ids = Array[StringName]([&"build", &"raft_job", &"dismantle", &"ground_craft", &"knock_coco", &"force_lock", &"refloat"])
+prompt_ids = Array[StringName]([&"dismantle", &"ground_craft", &"knock_coco", &"force_lock", &"refloat"])
 colours = PackedColorArray(0.560784, 0.337255, 0.231373, 1, 0.85098, 0.627451, 0.4, 1, 0.4, 0.223529, 0.192157, 1)
 sound_id = &"work_wood"
 
@@ -59,6 +59,14 @@ prompt_ids = Array[StringName]([&"oar_bote_remos", &"oar_esquife", &"oar_wreck_r
 colours = PackedColorArray(0.85098, 0.627451, 0.4, 1, 0.964706, 0.862745, 0.705882, 1, 0.560784, 0.337255, 0.231373, 1)
 sound_id = &"work_saw"
 
+[sub_resource type="Resource" id="Row_build"]
+script = ExtResource("2_row")
+id = &"wood"
+prompt_ids = Array[StringName]([&"build", &"raft_job"])
+colours = PackedColorArray(0.560784, 0.337255, 0.231373, 1, 0.85098, 0.627451, 0.4, 1, 0.4, 0.223529, 0.192157, 1)
+sound_id = &"work_wood"
+phrase = Array[StringName]([&"work_wood", &"work_wood", &"work_saw", &"work_saw", &"work_saw", &"work_wood", &"work_hammer", &"work_hammer", &"work_hammer", &"work_wood", &"work_wood", &"work_hammer", &"work_hammer"])
+
 [sub_resource type="Resource" id="Row_bench"]
 script = ExtResource("2_row")
 id = &"bench"
@@ -67,7 +75,7 @@ colours = PackedColorArray(0.560784, 0.337255, 0.231373, 1, 0.85098, 0.627451, 0
 
 [resource]
 script = ExtResource("1_tuning")
-rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_sand"), SubResource("Row_leaf"), SubResource("Row_rag"), SubResource("Row_pot"), SubResource("Row_boil"), SubResource("Row_hammer"), SubResource("Row_saw"), SubResource("Row_bench")])
+rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_build"), SubResource("Row_sand"), SubResource("Row_leaf"), SubResource("Row_rag"), SubResource("Row_pot"), SubResource("Row_boil"), SubResource("Row_hammer"), SubResource("Row_saw"), SubResource("Row_bench")])
 first_tick_s = 0.12
 tick_every_s = 0.45
 site_linger_s = 0.3
