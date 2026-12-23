@@ -156,4 +156,11 @@ func test_a_friend_down_in_the_hurricane() -> void:
 	assert_eq(_goal(ME).line, "Dale agua a Papo · 50 s", "with the drink in the bag and the friend under a roof")
 	session.body(3).global_position = out
 	assert_eq(_goal(ME).step, Objective.Step.STORM_HOLD, "out in the wind there would be two on the ground")
+	# With another friend under the same roof, the one out in the wind takes nobody's cup though they have less time.
+	session._add_player(7)
+	session.roster[7] = "Cuca"
+	session.body(7).player_input.enabled = false
+	session.body(7).global_position = under
+	_fall(7, 80.0)
+	assert_eq(_goal(ME).line, "Dale agua a Cuca · 80 s")
 	storm.name = "Gone"

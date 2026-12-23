@@ -15,7 +15,9 @@ extends RefCounted
 ##              Sheltered then: "Aguanta aquí a que pase". Before that the goals below go on, and a
 ##              raft ready to leave reads "Espera que pase el ciclón", for the sea is closed.
 ##   RAISE      de-a-dos: a friend is on the ground and this player is the one to go: "Dale agua a Papo · 80 s",
-##              or "Búscale agua a Papo · 80 s" with none in the bag.
+##              or "Búscale agua a Papo · 80 s" with none in the bag. la-cama-de-verdad: it comes before STORM_*
+##              while the hurricane is only announced, and while it blows when the friend lies under cover and the
+##              drink is in the bag.
 ##   MEND       the raft is built and too worn to set out on (its launch is refused or warned):
 ##              "Remienda la balsa: 18/100" (primero-remienda). sin-soga-pero-zarpa: one that may leave
 ##              with a warning is let go where the island has nothing to mend it with (`mend_first`).
@@ -80,17 +82,21 @@ static func fallen(session: CoopSession, peer: int, text: HudText, locale: Strin
 
 ## de-a-dos: the goal of whoever goes to a friend on the ground, or null: with nobody down, or when others go.
 ## Whoever has the least time left comes first, and each gets a friend of their own while there are enough on
-## their feet: somebody with a drink before somebody without, then the nearest. The row is where a new player
-## reads that a drink is what stands a friend up.
+## their feet: somebody with a drink before somebody without; of those with one the nearest, of those without
+## by their place at the raft. While a hurricane blows, a friend who lies out in it is passed over and takes nobody's
+## cup. The row is where a new player reads that a drink is what stands a friend up.
 static func raise(session: CoopSession, peer: int, text: HudText, locale: String) -> Goal:
 	var free: Array[int] = hands(session)
 	if not free.has(peer):
 		return null
 	var fallen_ones: Array[int] = []
+	var storm: HurricaneKeeper = HurricaneKeeper.of(session)
+	var blows: bool = storm != null and storm.is_blowing() and session.terrain != null
 	for other: int in session.peer_ids():
 		var friend := session.body(other)
 		if friend != null and not friend.captive and not friend.meters.dead and friend.meters.downed and not session.off_island(other):
-			fallen_ones.append(other)
+			if not blows or session.terrain.is_sheltered(friend.cell()):
+				fallen_ones.append(other)
 	fallen_ones.sort_custom(func(one: int, two: int) -> bool:
 		var one_s: float = session.body(one).meters.downed_time_left_s
 		var two_s: float = session.body(two).meters.downed_time_left_s
@@ -127,7 +133,7 @@ static func _goes_before(session: CoopSession, one: int, other: int, friend: Pla
 
 # la-cama-de-verdad: whether `help`, a friend to raise, comes before what the hurricane asks: any friend while it is
 # only announced; while it blows, one who lies under cover, with the drink already in the bag. Nobody is sent
-# out into the wind.
+# out for water then, nor to a friend who lies in the open; from one shelter to another they may have to cross the wind.
 static func _help_first(session: CoopSession, help: Goal, hurricane: HurricaneKeeper) -> bool:
 	if help == null or hurricane.is_warned():
 		return help != null

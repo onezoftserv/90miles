@@ -310,6 +310,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
+		wheel.can_point = func() -> bool: return not session.off_island(local_peer_id)
 		add_child(wheel)
 		wheel.rebuild()
 		wheel.phrase_picked.connect(session.say)

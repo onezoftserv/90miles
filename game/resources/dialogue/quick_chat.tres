@@ -12,39 +12,39 @@ script = ExtResource("5_utn4j")
 id = &"quick_chat_dale"
 speaker_id = &"player"
 text_es = "¡Dale!"
-text_en = "¡Dale!"
+text_en = "¡Dale! OK!"
 emotion = 1
 
 [sub_resource type="Resource" id="Resource_l2dks"]
 script = ExtResource("5_utn4j")
 id = &"quick_chat_agua"
 speaker_id = &"player"
-text_es = "¡Agua!"
-text_en = "Water!"
+text_es = "¡Dame agua!"
+text_en = "I need water!"
 emotion = 6
 
 [sub_resource type="Resource" id="Resource_gy1f7"]
 script = ExtResource("5_utn4j")
-id = &"quick_chat_palla_no"
+id = &"quick_chat_cuidao"
 speaker_id = &"player"
-text_es = "¡Pa'llá no!"
-text_en = "Not that way!"
+text_es = "¡Cuida'o!"
+text_en = "Watch out!"
 emotion = 4
 
 [sub_resource type="Resource" id="Resource_uysap"]
 script = ExtResource("5_utn4j")
-id = &"quick_chat_tiburon"
+id = &"quick_chat_ven"
 speaker_id = &"player"
-text_es = "¡Tiburón!"
-text_en = "Shark!"
-emotion = 4
+text_es = "¡Ven pa'cá!"
+text_en = "Come here!"
+emotion = 1
 
 [sub_resource type="Resource" id="Resource_4ns0l"]
 script = ExtResource("5_utn4j")
-id = &"quick_chat_patrulla"
+id = &"quick_chat_espera"
 speaker_id = &"player"
-text_es = "¡Patrulla!"
-text_en = "Patrol!"
+text_es = "¡Espérate!"
+text_en = "Wait!"
 emotion = 4
 
 [sub_resource type="Resource" id="Resource_xlxe3"]
@@ -57,10 +57,10 @@ emotion = 4
 
 [sub_resource type="Resource" id="Resource_t41t4"]
 script = ExtResource("5_utn4j")
-id = &"quick_chat_comida_aqui"
+id = &"quick_chat_gracias"
 speaker_id = &"player"
-text_es = "¡Comida aquí!"
-text_en = "Food here!"
+text_es = "¡Gracias, asere!"
+text_en = "Thanks, asere!"
 emotion = 1
 
 [sub_resource type="Resource" id="Resource_34qqb"]
@@ -68,7 +68,7 @@ script = ExtResource("5_utn4j")
 id = &"quick_chat_vamonos"
 speaker_id = &"player"
 text_es = "¡Vámonos!"
-text_en = "¡Vámonos!"
+text_en = "¡Vámonos! Let's go!"
 emotion = 1
 
 [sub_resource type="Resource" id="Resource_jrt57"]

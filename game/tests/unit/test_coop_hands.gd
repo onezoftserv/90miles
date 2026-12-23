@@ -392,6 +392,23 @@ func test_a_full_and_thirsty_friend_drinks_from_the_hand() -> void:
 	assert_signal_not_emitted(session, "item_handed")
 	papo.meters.thirst = SurvivalMeters.MAX_VALUE
 	assert_eq(session.give_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.FULL, "not thirsty: the bag is what counts")
+	papo.meters.thirst = 99.0
+	assert_eq(session.give_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.FULL, "a cup is not spent on one point")
+	yuni.inventory.add(&"milordo", 1)
+	papo.meters.thirst = SurvivalMeters.MAX_VALUE
+	papo.meters.morale = 50.0
+	assert_eq(session.give_for(CoopSession.HOST_ID, 1, PAPO), HandOver.Reason.FULL, "nor for the sugar in it")
+	yuni.inventory.take_one(1)
+	papo.meters.thirst = 75.0
+	assert_eq(HandOver.check(yuni, 0, papo, false), HandOver.Reason.OK, "thirsty enough for all of it")
 	papo.meters.thirst = 20.0
 	yuni.inventory.add(&"coco", 1)
 	assert_eq(session.give_for(CoopSession.HOST_ID, 1, PAPO), HandOver.Reason.FULL, "a coconut has to be opened first")
+	yuni.inventory.take_one(1)
+	yuni.inventory.add(&"agua_de_piscina", 1)
+	assert_eq(session.give_for(CoopSession.HOST_ID, 1, PAPO), HandOver.Reason.FULL, "the pool's water makes one sick")
+	yuni.inventory.take_one(1)
+	yuni.inventory.add(&"suero_casero", 1)
+	papo.meters.heat = 60.0
+	assert_eq(session.give_for(CoopSession.HOST_ID, 1, PAPO), HandOver.Reason.OK, "a serum cools as well: all of it good")
+	assert_almost_eq(papo.meters.thirst, 55.0, 0.01)

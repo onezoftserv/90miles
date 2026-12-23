@@ -50,6 +50,8 @@ const IDLE_COLOR: Color = HudStyle.CREAM
 
 ## Set before the wheel enters the tree (or call rebuild()).
 var phrases: QuickChatPhrases = QuickChatPhrases.new()
+## sin-llamada: whether a quick press would point now. Out at sea it would not, and the hint is not shown.
+var can_point: Callable = func() -> bool: return true
 ## The slot that would be picked now, or -1.
 var selected: int = -1
 var _labels: Array[Label] = []
@@ -143,7 +145,7 @@ func area() -> Rect2:
 	var whole := Rect2(global_position, Vector2.ZERO).grow(_disc_px())
 	for chip: PanelContainer in _chips:
 		whole = whole.merge(chip.get_global_rect())
-	return whole.merge(_hint.get_global_rect()) if _hint != null else whole
+	return whole.merge(_hint.get_global_rect()) if _hint != null and _hint.visible else whole
 
 
 ## The phrase whose window holds `point` (HUD pixels), or -1.
@@ -189,6 +191,7 @@ func slot_label(slot: int) -> Label:
 func open() -> void:
 	selected = -1
 	visible = true
+	_hint.visible = can_point.call()
 	lay_out()
 	_highlight()
 

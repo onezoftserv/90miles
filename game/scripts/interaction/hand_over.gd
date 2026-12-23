@@ -88,13 +88,20 @@ static func check(giver: PlayerBody, slot: int, to: PlayerBody, departed: bool, 
 
 
 ## la-cama-de-verdad: whether `to`, thirsty and with no room for the cup in slot `slot`, drinks it from `giver`'s hand
-## instead of being refused it, as somebody with a full bag does at a well (BagRoom.sip).
+## instead of being refused it, as somebody with a full bag does at a well (BagRoom.sip). sin-llamada: thirsty enough
+## for all of it: a friend at 98 swallowed the last cup you wanted them to carry.
 static func drinks_now(giver: PlayerBody, slot: int, to: PlayerBody) -> bool:
 	var item := ItemUser.item_at(giver, slot)
 	if item == null or to == null or not giver.inventory.slots[slot].bundle.is_empty() or to.inventory.room_for(item.id) == Inventory.Room.ROOM_OK:
 		return false
 	var drink: ItemUseData = BagRoom.sip_of(item.id, to)
-	return drink != null and drink.time_s <= SIP_MAX_S
+	if drink == null or drink.time_s > SIP_MAX_S:
+		return false
+	var quenches: float = 0.0
+	for effect: EffectData in drink.effects:
+		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.THIRST:
+			quenches += effect.amount
+	return quenches > 0.0 and to.meters.thirst + quenches <= SurvivalMeters.MAX_VALUE
 
 
 ## Host: `to` drinks what `drinks_now` says. The item's id, or &"" when nothing was drunk.
