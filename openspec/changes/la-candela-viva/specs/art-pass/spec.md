@@ -127,6 +127,14 @@ A pot on a lit fire or a lit stove SHALL have the flames round it, two small lic
 - **WHEN** it is done
 - **THEN** three white puffs go up and the fish hops once
 
+### Requirement: Water drawn and water caught are seen
+A well's bucket SHALL go down and come up in steps: from the curb over the water, its rim under, and out of sight, and the same way back when its wait ends or its rope is mended. A rain catcher SHALL show how many cups it holds, each number its own pool, and while it rains drops SHALL fall in its tarp, bouncing off the dry cloth and ringing in the water; none with "Reducir destellos" on. Drawing only: the cup, the wait and the fill are what they were, and it is the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a cup from the lighthouse's well
+- **GIVEN** one offline player at a well whose bucket is on the curb
+- **WHEN** they draw a cup
+- **THEN** the cup is theirs at once, and the bucket swings over the water, dips and is gone, and comes back the same way 20 seconds later
+
 ### Requirement: The power cut is seen
 When a generator starts or is fixed every peer SHALL see it cough three times with puffs and a bulb that stutters, and its far light SHALL come up with the same beats; while it runs its engine shakes by a pixel, behind whoever stands before it, and its exhaust leans with the wind. When an apagón cuts it, its light SHALL brown out, stutter for less than a second and close in, and black smoke SHALL rise from it. Whether it gives light for any rule SHALL change on the frame the host says. A peer that joins SHALL see it as it is. With "Reducir destellos" on nothing stutters. The same with exactly 1 player, offline.
 

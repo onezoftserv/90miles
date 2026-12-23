@@ -39,6 +39,8 @@ var fire_light: PointLight2D = null
 ## its light is drawn as it comes up and dies down.
 var flames: FireLook = null
 var _ease: LightEase = LightEase.new()
+## la-candela-viva: the drops in a rain catcher's tarp, made with the first rain.
+var drops: CatcherRain = null
 ## The flame of a raft's stove, over its tin.
 var stove_flame: FlameOver = null
 var _art: ArtTuning = ArtTuning.standard()
@@ -131,6 +133,7 @@ func step(delta: float = INF) -> void:
 			_light_fire((structure as Fire).lit, delta)
 		StructureArt.KIND_RAIN_CATCHER:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
+			_rain_in(structure as RainCatcher, delta)
 		StructureArt.KIND_RAFT_SITE:
 			_play(stages, StructureArt.site_stage(site.deposited, site.tags_deposited, site.progress()), lean)
 		StructureArt.KIND_RAFT:
@@ -266,6 +269,17 @@ func _lean(structure: Node, kind: StringName) -> Vector2:
 	var cell := Vector2i(((structure as Node2D).position / float(IslandLayout.TILE)).floor())
 	var side: int = StructureArt.land_side(terrain, cell)
 	return data.look_offset(kind, side) + Vector2(0.0, StructureArt.land_drop(terrain, cell, side))
+
+
+# la-candela-viva: the drops that fall in a catcher's tarp.
+func _rain_in(catcher: RainCatcher, delta: float) -> void:
+	var falls: bool = catcher.raining()
+	if drops == null and falls:
+		drops = CatcherRain.new()
+		drops.name = &"Drops"
+		add_child(drops)
+	if drops != null:
+		drops.follow(falls, catcher.cups, sprite.offset, delta)
 
 
 # la-candela-viva: the flame over the wood, bright whatever the night is, and the smoke over it.

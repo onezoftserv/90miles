@@ -501,6 +501,75 @@ func test_the_work_at_a_fire_is_seen() -> void:
 
 # --- the power cut -----------------------------------------------------------------------------------------
 
+func test_solo_the_wells_bucket_goes_down_and_comes_up_in_steps() -> void:
+	var well := Well.new()
+	add_child_autofree(well)
+	well.set_physics_process(false)
+	well.setup(null, load("res://resources/pois/lighthouse_well.tres") as PoiData)
+	assert_eq(_bucket_way(well), [Well.LOOK_UP] as Array[StringName], "it stands on the curb from the first picture")
+	well.bucket_up = false
+	well.wait_s = 20.0
+	assert_eq(_bucket_way(well), [&"up", &"hangs", &"dips", &"down"] as Array[StringName])
+	assert_false(well.bucket_up)
+	well.bucket_up = true
+	assert_eq(_bucket_way(well), [&"down", &"dips", &"hangs", &"up"] as Array[StringName])
+	well.broken = true
+	assert_eq(_bucket_way(well), [&"up", &"broken"] as Array[StringName], "a rope that breaks is broken at once")
+	well.broken = false
+	assert_eq(_bucket_way(well), [&"broken", &"dips", &"hangs", &"up"] as Array[StringName], "and a mended one brings its bucket up")
+
+
+# The pictures it goes through in the next second, one after another.
+func _bucket_way(well: Well) -> Array[StringName]:
+	var seen: Array[StringName] = []
+	for tick: int in 60:
+		if not well.is_queued_for_deletion() and well.drawn_look() != &"" and (seen.is_empty() or seen.back() != well.drawn_look()):
+			seen.append(well.drawn_look())
+		well._physics_process(1.0 / 60.0)
+	if seen.is_empty() or seen.back() != well.drawn_look():
+		seen.append(well.drawn_look())
+	return seen
+
+
+func test_solo_a_catcher_shows_its_cups_and_the_drops_that_fall_in_it() -> void:
+	var catcher := (load("res://scenes/structures/rain_catcher.tscn") as PackedScene).instantiate() as RainCatcher
+	var climate := ClimateState.new()
+	catcher.climate = climate
+	add_child_autofree(catcher)
+	catcher.set_physics_process(false)
+	var look := catcher.get_node(^"Look") as StructureLook
+	look.set_process(false)
+	var pools: Array[StringName] = []
+	for cups: int in catcher.tuning.rain_max_cups + 1:
+		catcher.cups = cups
+		look.step(STEP_S)
+		assert_false(pools.has(look.sprite.animation), "%d cups look like no other number" % cups)
+		pools.append(look.sprite.animation)
+	assert_null(look.drops, "dry weather: no drops")
+	climate.rain = true
+	look.step(STEP_S)
+	assert_true(look.drops.visible)
+	var picture := Rect2i(0, 0, 32, 32)
+	for cups: int in catcher.tuning.rain_max_cups + 1:
+		look.drops.cups = cups
+		var falling: int = 0
+		for step: int in 40:
+			for index: int in CatcherRain.DROPS:
+				var splash: Vector3i = look.drops.splash_at(index, step)
+				falling += 1 if splash.z >= 0 else 0
+				assert_true(picture.grow(-3).has_point(Vector2i(splash.x, splash.y)), "in the tarp")
+				assert_eq(splash, look.drops.splash_at(index, step))
+		assert_gt(falling, 40, "it keeps falling")
+	HurtCues.reduce_flashes = true
+	look.step(STEP_S)
+	assert_false(look.drops.visible)
+	HurtCues.reduce_flashes = false
+	climate.rain = false
+	look.step(STEP_S)
+	assert_false(look.drops.visible, "and stops with the rain")
+	assert_eq(catcher.cups, catcher.tuning.rain_max_cups, "drawing only")
+
+
 func test_solo_the_cut_is_a_moment_and_a_joiner_sees_none() -> void:
 	var plant := Generator.new()
 	session.add_child(plant)

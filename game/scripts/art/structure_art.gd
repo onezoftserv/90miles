@@ -16,6 +16,8 @@ const FIRE_LIT: StringName = &"lit"
 const FIRE_OUT: StringName = &"out"
 const CATCHER_EMPTY: StringName = &"empty"
 const CATCHER_WATER: StringName = &"water"
+## la-candela-viva: what it holds is seen: a small pool with one cup, a wide one with two, brimful with more.
+const CATCHER_POOLS: Array[StringName] = [CATCHER_EMPTY, CATCHER_WATER, &"water_2", &"water_3"]
 ## A build site's stages: nothing deposited, any deposit, half the work done.
 const SITE_MARKED: StringName = &"marked"
 const SITE_MATERIALS: StringName = &"materials"
@@ -75,7 +77,7 @@ static func fire_frame(lit: bool) -> StringName:
 
 
 static func catcher_frame(cups: int) -> StringName:
-	return CATCHER_WATER if cups > 0 else CATCHER_EMPTY
+	return CATCHER_POOLS[clampi(cups, 0, CATCHER_POOLS.size() - 1)]
 
 
 ## The cajón with `used` of its `slots` holding something: shut while empty, the lid lifted on what

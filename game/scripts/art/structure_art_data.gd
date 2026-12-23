@@ -27,7 +27,7 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var nest_point: Vector2
 ## FIRE_LIT (a 4-frame flicker) and FIRE_OUT (embers).
 @export var fire: SpriteFrames
-## CATCHER_EMPTY and CATCHER_WATER.
+## CATCHER_POOLS.
 @export var rain_catcher: SpriteFrames
 ## RAFT_WHOLE, RAFT_WORN and RAFT_BREAKING, 96x64 each, the 64x32 deck in the middle (DeckArt).
 @export var raft: SpriteFrames

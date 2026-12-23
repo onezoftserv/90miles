@@ -235,6 +235,28 @@
               32
             ]
           }
+        ],
+        [
+          {
+            "hand": "rain_catcher.png",
+            "rect": [
+              64,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "rain_catcher.png",
+            "rect": [
+              96,
+              0,
+              32,
+              32
+            ]
+          }
         ]
       ]
     },
@@ -2053,6 +2075,28 @@
             "hand": "pozo_faro.png",
             "rect": [
               96,
+              0,
+              48,
+              60
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pozo_faro.png",
+            "rect": [
+              144,
+              0,
+              48,
+              60
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pozo_faro.png",
+            "rect": [
+              192,
               0,
               48,
               60

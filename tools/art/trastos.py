@@ -283,8 +283,8 @@ def chest(open_up):
 
 
 def rain_catcher(water):
-    """A tarp slung by its corners from four sticks over a rusty drum, sagging to a hole in its middle; with a
-    cup or more in the drum, water shines in the sag."""
+    """A tarp slung by its corners from four sticks over a rusty drum, sagging to a hole in its middle; with
+    `water` cups in the drum, water shines in the sag: a small pool, a wide one, and at three it is brimful."""
     image = canvas(32, 32)
     # the drum: three swells between two proud rims
     for row in range(15):
@@ -305,10 +305,22 @@ def rain_catcher(water):
     polygon(image, [(25, 6), (30, 6), (28, 14), (22, 15), (18, 18), (17, 18), (20, 12)], "i")
     if water:
         polygon(image, [(9, 7), (23, 7), (21, 12), (16, 14), (11, 12)], "i")
-        ellipse(image, 16, 9.5, 6, 2.6, "c")
-        line(image, 12, 8, 15, 8, "w")
-        stamp(image, ("zz",), 18, 9)
-        line(image, 13, 11, 18, 11, "9")
+        if water == 1:
+            ellipse(image, 16, 10.5, 4, 1.8, "c")
+            line(image, 13, 9, 15, 9, "w")
+            line(image, 14, 11, 18, 11, "9")
+        elif water == 2:
+            ellipse(image, 16, 9.5, 6, 2.6, "c")
+            line(image, 12, 8, 15, 8, "w")
+            stamp(image, ("zz",), 18, 9)
+            line(image, 13, 11, 18, 11, "9")
+        else:
+            ellipse(image, 16, 9.5, 8.4, 3.6, "c")
+            line(image, 10, 7, 14, 7, "w")
+            stamp(image, ("zzz",), 18, 8)
+            stamp(image, ("z",), 12, 10)
+            line(image, 11, 11, 20, 11, "9")
+            line(image, 14, 12, 18, 12, "9")
     else:
         # empty, its belly hangs in two folds that meet at the hole
         polygon(image, [(16, 13), (24, 7), (29, 7), (22, 14)], "i")
@@ -1862,7 +1874,7 @@ def net_over(wide, high):
 PICTURES = {
     "workbench": lambda: sheet([workbench()]),
     "chest": lambda: sheet([chest(False), chest(True)]),
-    "rain_catcher": lambda: sheet([rain_catcher(False), rain_catcher(True)]),
+    "rain_catcher": lambda: sheet([rain_catcher(cups) for cups in range(4)]),
     "destilador": lambda: sheet([destilador(0, False), destilador(0, True), destilador(1, False), destilador(1, True), destilador(2, False)]),
     "caldero": lambda: sheet([caldero(level) for level in range(4)]),
     "buried_cache": lambda: sheet([buried_cache(False), buried_cache(True)], True),
