@@ -1,0 +1,118 @@
+class_name SeaSoundTuning
+extends Resource
+## la-balsa-suena, lo-que-trae-la-mar: the ids and numbers of what a crossing is heard doing (SeaSounds) and of
+## what the sea brings to it (SeaSigns), saved as res://resources/sea_sounds.tres. What a vessel sounds like by
+## itself is on its own RouteData ("Sounds" group), and whoever comes by on their EncounterTuning. Sound only:
+## the simulation never reads it.
+
+const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
+
+@export_group("Leaving")
+## A crossing first seen this young was just launched, and is heard leaving; an older one was joined.
+@export var fresh_s: float = 1.5
+
+@export_group("The hull")
+## A hit by what struck it: anything else, floating sticks, a rock, and the big ones (a squall, a waterspout).
+## A route's own `hit_sound_id` takes the place of the first three (the car's tin, the turtle's shell).
+@export var hit_id: StringName = &"raft_hit"
+@export var hit_sticks_id: StringName = &"hit_palos"
+@export var hit_rock_id: StringName = &"hit_rock"
+@export var hit_big_id: StringName = &"hit_big"
+## What struck is the beat of the plan nearest in time, within this many seconds.
+@export var struck_within_s: float = 0.6
+## A fall in integrity beyond what its open leaks explain, and over this, is a hit.
+@export var hit_over: float = 0.6
+## It comes apart, it floats again, and a plank lashed on mends it.
+@export var break_id: StringName = &"raft_break"
+@export var refloat_id: StringName = &"raft_refloat"
+@export var mend_id: StringName = &"lash_plank"
+
+@export_group("Leaks")
+## A hole opens, runs until it is plugged (a loop, louder with each one open), and is plugged.
+@export var leak_open_id: StringName = &"leak_spurt"
+@export var leak_run_id: StringName = &"leak_run"
+@export var leak_plug_id: StringName = &"plug_pop"
+## The loop's level with one leak, and what each more adds.
+@export_range(0.0, 1.0, 0.01) var leak_level: float = 0.55
+@export_range(0.0, 1.0, 0.01) var leak_more: float = 0.2
+
+@export_group("Riders")
+## Somebody goes into the water, climbs back, is tied down and let loose.
+@export var fall_id: StringName = &"fall_in"
+@export var climb_id: StringName = &"climb_aboard"
+@export var tie_id: StringName = &"rope_tie"
+@export var untie_id: StringName = &"rope_slack"
+## A teammate's fall, climb, ropes and strokes, against this player's own.
+@export var mate_db: float = -4.0
+## How far to its side a stroke is heard.
+@export_range(0.0, 1.0, 0.01) var paddle_pan: float = 0.35
+
+@export_group("What to dodge")
+## A waterspout on its way, and the water breaking on a rock the vessel is headed for: loops, from these levels
+## when each is first called to full as it comes.
+@export var spout_id: StringName = &"tromba"
+@export_range(0.0, 1.0, 0.01) var spout_from: float = 0.12
+@export var rock_ahead_id: StringName = &"rompe_cerca"
+@export_range(0.0, 1.0, 0.01) var rock_from: float = 0.3
+## A lane this many tiles off the vessel is heard fully from its side, at this pan.
+@export var lane_tiles: float = 5.0
+@export_range(0.0, 1.0, 0.01) var lane_pan: float = 0.7
+
+@export_group("Fins and calls")
+## A fin comes up (the tiger has her own sting), lunges this long before the pass lands, or is shooed off.
+@export var fin_id: StringName = &"fin_rise"
+@export var boss_fin_id: StringName = &"boss_sting"
+@export var lunge_id: StringName = &"shark_lunge"
+@export var lunge_lead_s: float = 0.2
+@export var shooed_id: StringName = &"shark_off"
+## The lookout at the bow whistles for whatever they saw before anybody: the castaway's whistle, higher.
+@export var watch_id: StringName = &"silbido"
+@export_range(0.5, 2.0, 0.01) var watch_pitch: float = 1.25
+## A mat of sargassum takes hold, and the current starts to take the vessel past its line.
+@export var mat_id: StringName = &"sargassum_grab"
+@export var current_id: StringName = &"current_pull"
+## Whoever comes by and is not met is heard going, this much softer.
+@export var away_db: float = -6.0
+
+@export_group("The stern line")
+## The line goes out, a fish runs with it (a loop), and it creaks as it loads: from this tension, every
+## `creak_slow_s` at none and `creak_fast_s` at full, `creak_soft_db` softer at none. A fish gets away.
+@export var line_throw_id: StringName = &"line_throw"
+@export var line_run_id: StringName = &"line_run"
+@export var line_creak_id: StringName = &"line_creak"
+@export_range(0.0, 1.0, 0.01) var creak_from: float = 0.15
+@export var creak_slow_s: float = 1.1
+@export var creak_fast_s: float = 0.28
+@export var creak_soft_db: float = -8.0
+@export var line_away_id: StringName = &"line_away"
+
+@export_group("On the deck")
+## What a rider held goes in, this long after their own splash, and sinks for good.
+@export var plop_id: StringName = &"drop_plop"
+@export var plop_after_s: float = 0.45
+@export var sink_id: StringName = &"sink_glug"
+## A bottle with a note is opened, the stove is put out, and a plate is eaten.
+@export var cork_id: StringName = &"cork_pop"
+@export var stove_out_id: StringName = &"stove_hiss"
+@export var eat_id: StringName = &"munch"
+
+@export_group("The last lights")
+## Florida far off (a loop, from this level when its lights show to full at the shore), and the false lights for
+## whoever believes them.
+@export var shore_id: StringName = &"florida_lejos"
+@export_range(0.0, 1.0, 0.01) var shore_from: float = 0.15
+@export var false_shore_id: StringName = &"neon_buzz"
+
+
+static func standard() -> SeaSoundTuning:
+	return load(STANDARD_PATH) as SeaSoundTuning
+
+
+## What is wrong with it, one line each.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	if fresh_s <= 0.0 or struck_within_s <= 0.0 or hit_over <= 0.0:
+		found.append("its times and its least hit must be above 0")
+	if lane_tiles <= 0.0 or creak_fast_s <= 0.0 or creak_slow_s < creak_fast_s or lunge_lead_s < 0.0 or plop_after_s < 0.0:
+		found.append("its lanes, creaks and leads must run forward")
+	return found

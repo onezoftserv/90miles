@@ -496,7 +496,7 @@ func test_an_offer_is_taken_back() -> void:
 	title.ask_solo()
 	assert_null(title._question, "it ended there")
 	assert_false(title.go_on.visible)
-	assert_gt(title._menu.offset_top, top)
+	assert_eq(title._menu.offset_top, top, "the column keeps its place (a-la-entrada)")
 	title.oficio_screen.close()
 	assert_true((title._menu.get_node(^"Solo") as Button).has_focus())
 	_another_run(_shell.run_save())

@@ -526,7 +526,7 @@ func show_lobby(is_host: bool) -> void:
 	lobby.pinta_changed.connect(func(pinta: String) -> void:
 		if is_instance_valid(session):
 			session.change_pinta(pinta))
-	lobby.show_roster(session.roster)
+	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
 	if is_host:
@@ -743,7 +743,7 @@ func _take_outside_join() -> void:
 func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
-		lobby.show_roster(session.roster)
+		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 		if not session.kept_run.is_empty():
 			_show_kept_run(lobby)
 
@@ -1068,6 +1068,18 @@ func _enter_run() -> void:
 	var world_sounds := WorldSounds.new()
 	hud.add_child(world_sounds)
 	world_sounds.bind(session, session.multiplayer.get_unique_id())
+	# la-balsa-suena: the vessel this peer's player rides, and what its riders do aboard; freed with the HUD.
+	var sea_sounds := SeaSounds.new()
+	hud.add_child(sea_sounds)
+	sea_sounds.bind(session, session.multiplayer.get_unique_id())
+	# lo-que-trae-la-mar: what the sea brings to that crossing; freed with the HUD.
+	var sea_signs := SeaSigns.new()
+	hud.add_child(sea_signs)
+	sea_signs.bind(session, session.multiplayer.get_unique_id())
+	# la-candela-y-el-ciclon: the island's fires, storm, lightning, palms and wells; freed with the HUD.
+	var island_sounds := IslandSounds.new()
+	hud.add_child(island_sounds)
+	island_sounds.bind(session, session.multiplayer.get_unique_id())
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
@@ -1127,6 +1139,10 @@ func _on_world_state(state: Dictionary) -> void:
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
+	# tu-parte-del-viaje: a guest who leaves a run, or loses it, finds their part of it if they come back.
+	var libreta := LibretaKeeper.of(session)
+	if libreta != null:
+		libreta.put_aside()
 	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.
@@ -1176,6 +1192,10 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void:
 	if new_peer == multiplayer.get_unique_id():
 		_choose_oficio(body)
+		# tu-parte-del-viaje: what they learned in it is still theirs at the end.
+		var recuerdos := RecuerdosKeeper.of(session)
+		if recuerdos != null:
+			recuerdos.watch(body)
 
 
 func _choose_oficio(body: PlayerBody) -> void:

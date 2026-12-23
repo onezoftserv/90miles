@@ -1,6 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/pause_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_resume.png" id="k_menu_resume"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_libreta.png" id="k_menu_libreta"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_map.png" id="k_menu_map"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_join.png" id="k_menu_join"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_settings.png" id="k_menu_settings"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_controls.png" id="k_menu_controls"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_leave.png" id="k_menu_leave"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_abandon.png" id="k_menu_abandon"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 layer = 10
@@ -21,8 +29,8 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -88.0
-offset_right = 88.0
+offset_left = -84.0
+offset_right = 84.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = -1
@@ -43,11 +51,12 @@ horizontal_alignment = 1
 [node name="Window" type="PanelContainer" parent="Frame"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HudPanel"
+theme_type_variation = &"HudWindow"
 
 [node name="Box" type="VBoxContainer" parent="Frame/Window"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 alignment = 1
 
 [node name="Line" type="Label" parent="Frame/Window/Box"]
@@ -61,49 +70,66 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_type_variation = &"HudQuiet"
 horizontal_alignment = 1
 
 [node name="Resume" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Seguir"
+icon = ExtResource("k_menu_resume")
+alignment = 0
 
 [node name="Libreta" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Libreta"
+icon = ExtResource("k_menu_libreta")
+alignment = 0
 
 [node name="Mapa" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Mapa"
+icon = ExtResource("k_menu_map")
+alignment = 0
 
 [node name="Invite" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Invitar"
+icon = ExtResource("k_menu_join")
+alignment = 0
 
 [node name="Settings" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Ajustes"
+icon = ExtResource("k_menu_settings")
+alignment = 0
 
 [node name="Controls" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Controles"
+icon = ExtResource("k_menu_controls")
+alignment = 0
 
 [node name="Leave" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "Guardar y salir"
+icon = ExtResource("k_menu_leave")
+alignment = 0
 
 [node name="Abandon" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Abandonar viaje"
+icon = ExtResource("k_menu_abandon")
+alignment = 0
 
 [node name="Views" type="Control" parent="."]
 unique_name_in_owner = true

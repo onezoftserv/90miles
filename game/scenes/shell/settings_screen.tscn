@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/settings_screen.gd" id="1_settings"]
+[ext_resource type="Script" path="res://scripts/ui/level_bar.gd" id="2_level"]
 
 [node name="SettingsScreen" type="Control"]
 layout_mode = 3
@@ -12,15 +13,21 @@ grow_vertical = 2
 script = ExtResource("1_settings")
 
 [node name="Panel" type="PanelContainer" parent="."]
-layout_mode = 0
-offset_left = 176.0
-offset_top = 12.0
-offset_right = 464.0
-offset_bottom = 296.0
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -144.0
+offset_right = 144.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Rows" type="VBoxContainer" parent="Panel"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="Heading" type="Label" parent="Panel/Rows"]
 layout_mode = 2
@@ -28,56 +35,137 @@ theme_type_variation = &"PanelHeading"
 text = "Ajustes"
 horizontal_alignment = 1
 
-[node name="Language" type="OptionButton" parent="Panel/Rows"]
-unique_name_in_owner = true
-auto_translate_mode = 2
+[node name="Rule" type="HSeparator" parent="Panel/Rows"]
 layout_mode = 2
 
-[node name="NameLabel" type="Label" parent="Panel/Rows"]
+[node name="Language" type="OptionButton" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+auto_translate_mode = 2
+
+[node name="NameRow" type="HBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="NameLabel" type="Label" parent="Panel/Rows/NameRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PanelLabel"
 text = "Nombre"
 
-[node name="Name" type="LineEdit" parent="Panel/Rows"]
+[node name="Name" type="LineEdit" parent="Panel/Rows/NameRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(176, 0)
 placeholder_text = "Balsero"
 
-[node name="Oficio" type="Button" parent="Panel/Rows"]
+[node name="Who" type="HBoxContainer" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Oficio" type="Button" parent="Panel/Rows/Who"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Oficio: Pescador"
 
-[node name="Pinta" type="Button" parent="Panel/Rows"]
+[node name="Pinta" type="Button" parent="Panel/Rows/Who"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Tu pinta"
+
+[node name="ScreenRule" type="HSeparator" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="ScaleRow" type="HBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ScaleLabel" type="Label" parent="Panel/Rows/ScaleRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelLabel"
+text = "Escala"
+
+[node name="Scale" type="OptionButton" parent="Panel/Rows/ScaleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(132, 0)
+
+[node name="FilterRow" type="HBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FilterLabel" type="Label" parent="Panel/Rows/FilterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelLabel"
+text = "Filtro de píxeles"
+
+[node name="PixelFilter" type="OptionButton" parent="Panel/Rows/FilterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(132, 0)
 
 [node name="Fullscreen" type="CheckBox" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Pantalla completa (F11)"
 
-[node name="ScaleLabel" type="Label" parent="Panel/Rows"]
+[node name="PlayRule" type="HSeparator" parent="Panel/Rows"]
 layout_mode = 2
-theme_type_variation = &"PanelLabel"
-text = "Escala"
 
-[node name="Scale" type="OptionButton" parent="Panel/Rows"]
+[node name="VolumeRow" type="HBoxContainer" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_constants/separation = 6
 
-[node name="FilterLabel" type="Label" parent="Panel/Rows"]
+[node name="VolumeLabel" type="Label" parent="Panel/Rows/VolumeRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PanelLabel"
-text = "Filtro de píxeles"
+text = "Volumen"
 
-[node name="PixelFilter" type="OptionButton" parent="Panel/Rows"]
+[node name="VolumeDown" type="Button" parent="Panel/Rows/VolumeRow"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(20, 0)
+focus_neighbor_right = NodePath("../VolumeUp")
+text = "-"
+
+[node name="VolumeBar" type="Control" parent="Panel/Rows/VolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+script = ExtResource("2_level")
+
+[node name="VolumeUp" type="Button" parent="Panel/Rows/VolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(20, 0)
+focus_neighbor_left = NodePath("../VolumeDown")
+text = "+"
+
+[node name="VolumeValue" type="Label" parent="Panel/Rows/VolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(32, 0)
+theme_type_variation = &"PanelLabel"
+text = "80 %"
+horizontal_alignment = 2
+
+[node name="SoftSpeech" type="CheckBox" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sin malas palabras"
 
 [node name="Windows" type="HBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -99,44 +187,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Contar un fallo"
 
-[node name="SoftSpeech" type="CheckBox" parent="Panel/Rows"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Sin malas palabras"
-
-[node name="VolumeRow" type="HBoxContainer" parent="Panel/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="VolumeLabel" type="Label" parent="Panel/Rows/VolumeRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"PanelLabel"
-text = "Volumen"
-
-[node name="VolumeDown" type="Button" parent="Panel/Rows/VolumeRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 0)
-layout_mode = 2
-focus_neighbor_right = NodePath("../VolumeUp")
-text = "-"
-
-[node name="VolumeValue" type="Label" parent="Panel/Rows/VolumeRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(48, 0)
-layout_mode = 2
-theme_type_variation = &"PanelLabel"
-text = "80 %"
-horizontal_alignment = 1
-
-[node name="VolumeUp" type="Button" parent="Panel/Rows/VolumeRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(24, 0)
-layout_mode = 2
-focus_neighbor_left = NodePath("../VolumeDown")
-text = "+"
-
 [node name="Back" type="Button" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(88, 0)
+size_flags_horizontal = 4
 text = "Volver"

@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="SeaSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/sea_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+fresh_s = 1.5
+hit_id = &"raft_hit"
+hit_sticks_id = &"hit_palos"
+hit_rock_id = &"hit_rock"
+hit_big_id = &"hit_big"
+struck_within_s = 0.6
+hit_over = 0.6
+break_id = &"raft_break"
+refloat_id = &"raft_refloat"
+mend_id = &"lash_plank"
+leak_open_id = &"leak_spurt"
+leak_run_id = &"leak_run"
+leak_plug_id = &"plug_pop"
+leak_level = 0.55
+leak_more = 0.2
+fall_id = &"fall_in"
+climb_id = &"climb_aboard"
+tie_id = &"rope_tie"
+untie_id = &"rope_slack"
+mate_db = -4.0
+paddle_pan = 0.35
+spout_id = &"tromba"
+spout_from = 0.12
+rock_ahead_id = &"rompe_cerca"
+rock_from = 0.3
+lane_tiles = 5.0
+lane_pan = 0.7
+fin_id = &"fin_rise"
+boss_fin_id = &"boss_sting"
+lunge_id = &"shark_lunge"
+lunge_lead_s = 0.2
+shooed_id = &"shark_off"
+watch_id = &"silbido"
+watch_pitch = 1.25
+mat_id = &"sargassum_grab"
+current_id = &"current_pull"
+away_db = -6.0
+line_throw_id = &"line_throw"
+line_run_id = &"line_run"
+line_creak_id = &"line_creak"
+creak_from = 0.15
+creak_slow_s = 1.1
+creak_fast_s = 0.28
+creak_soft_db = -8.0
+line_away_id = &"line_away"
+plop_id = &"drop_plop"
+plop_after_s = 0.45
+sink_id = &"sink_glug"
+cork_id = &"cork_pop"
+stove_out_id = &"stove_hiss"
+eat_id = &"munch"
+shore_id = &"florida_lejos"
+shore_from = 0.15
+false_shore_id = &"neon_buzz"

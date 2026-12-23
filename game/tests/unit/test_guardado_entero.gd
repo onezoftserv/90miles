@@ -47,6 +47,7 @@ func _full(points: int) -> Perfil:
 	perfil.looks = ["pelo_afro"]
 	perfil.log_run(3, 5, false, "sed")
 	perfil.endings = ["llegada"]
+	perfil.guest_run = {"run": 7, "island": 2}
 	perfil.puntos = points
 	perfil.boost_ranks = {"agua": 1}
 	return perfil
