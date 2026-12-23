@@ -1793,11 +1793,19 @@ text_es = "Nadar gasta más que la cola del pan. Hay que salir del agua."
 text_en = "Swimming wears you out worse than the bread line. I have to get out of the water."
 emotion = 6
 
+[sub_resource type="Resource" id="Line_energy_50_in_water_3"]
+script = ExtResource("3_dl")
+id = &"energy_50_in_water_3"
+speaker_id = &"player"
+text_es = "Ando a media batería, y aquí no hay dónde enchufarse. ¡Algo que flote!"
+text_en = "Half my battery left, and nowhere out here to plug in. Something that floats!"
+emotion = 6
+
 [sub_resource type="Resource" id="State_energy_50_in_water"]
 script = ExtResource("2_ds")
 state = &"energy_50_in_water"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_50_in_water_1"), SubResource("Line_energy_50_in_water_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_50_in_water_1"), SubResource("Line_energy_50_in_water_2"), SubResource("Line_energy_50_in_water_3")])
 
 [sub_resource type="Resource" id="Line_energy_25_in_water_1"]
 script = ExtResource("3_dl")
@@ -1815,11 +1823,19 @@ text_es = "Sin fuerza en el agua no se llega. ¡Tierra, balsa, un palo, lo que s
 text_en = "You don't get far in the water with no strength. Land, a raft, a log, anything!"
 emotion = 5
 
+[sub_resource type="Resource" id="Line_energy_25_in_water_3"]
+script = ExtResource("3_dl")
+id = &"energy_25_in_water_3"
+speaker_id = &"player"
+text_es = "Nado con la reserva de la reserva. ¡Un palo, una tabla, la orilla, lo que salga!"
+text_en = "I'm swimming on the reserve of the reserve. A log, a plank, the shore, whatever turns up!"
+emotion = 5
+
 [sub_resource type="Resource" id="State_energy_25_in_water"]
 script = ExtResource("2_ds")
 state = &"energy_25_in_water"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_25_in_water_1"), SubResource("Line_energy_25_in_water_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_25_in_water_1"), SubResource("Line_energy_25_in_water_2"), SubResource("Line_energy_25_in_water_3")])
 
 [sub_resource type="Resource" id="Line_health_50_in_water_1"]
 script = ExtResource("3_dl")
@@ -1837,11 +1853,19 @@ text_es = "El mar me 'tá ganando por puntos. Hay que salir del agua."
 text_en = "The sea's beating me on points. I have to get out of the water."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_health_50_in_water_3"]
+script = ExtResource("3_dl")
+id = &"health_50_in_water_3"
+speaker_id = &"player"
+text_es = "El cuerpo me pide tierra, y no es antojo. ¡Fuera del agua!"
+text_en = "My body's asking for dry land, and it's no craving. Out of the water!"
+emotion = 5
+
 [sub_resource type="Resource" id="State_health_50_in_water"]
 script = ExtResource("2_ds")
 state = &"health_50_in_water"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_health_50_in_water_1"), SubResource("Line_health_50_in_water_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_health_50_in_water_1"), SubResource("Line_health_50_in_water_2"), SubResource("Line_health_50_in_water_3")])
 
 [sub_resource type="Resource" id="Line_health_25_in_water_1"]
 script = ExtResource("3_dl")
@@ -1859,11 +1883,19 @@ text_es = "Virgencita, una tabla. Una. Ni barniz tiene que tener."
 text_en = "Virgencita, a plank. Just one. It doesn't even need varnish."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_health_25_in_water_3"]
+script = ExtResource("3_dl")
+id = &"health_25_in_water_3"
+speaker_id = &"player"
+text_es = "Si los peces hacen la cola por mí, que marquen pa' otro. ¡Pa' lo seco, ya!"
+text_en = "If the fish are lining up for me, they can go wait for somebody else. Dry land, now!"
+emotion = 5
+
 [sub_resource type="Resource" id="State_health_25_in_water"]
 script = ExtResource("2_ds")
 state = &"health_25_in_water"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_health_25_in_water_1"), SubResource("Line_health_25_in_water_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_health_25_in_water_1"), SubResource("Line_health_25_in_water_2"), SubResource("Line_health_25_in_water_3")])
 
 [resource]
 script = ExtResource("1_dd")

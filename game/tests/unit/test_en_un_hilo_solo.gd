@@ -46,7 +46,7 @@ func test_the_lines_in_the_water_are_for_the_water() -> void:
 	var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
 	for key: StringName in KEYS:
 		var wet := StringName(key + MeterVoices.IN_WATER_SUFFIX)
-		assert_eq(lines.count(wet), 2, String(wet))
+		assert_gte(lines.count(wet), 3, String(wet))
 		for nth: int in lines.count(wet):
 			var line: DialogueLineData = lines.line_for(wet, 0, nth)
 			for word: String in ON_LAND:
