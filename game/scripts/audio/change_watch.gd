@@ -25,6 +25,11 @@ func observe(key: int, value: float, now_s: float = 0.0) -> float:
 	return change
 
 
+## Whether `key` was first seen `settle_s` or longer ago: what changes from then on is news.
+func settled(key: int, now_s: float) -> bool:
+	return _first_seen_s.has(key) and now_s - _first_seen_s[key] >= settle_s
+
+
 ## Forgets every key not in `keys` (vessels and boats that are gone).
 func keep_only(keys: Array) -> void:
 	for key: int in _last.keys():

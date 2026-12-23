@@ -413,8 +413,13 @@ enum BossKind {
 @export var windup_sound_id: StringName = &""
 ## Where it died (beside the death puff, which has a sound of its own).
 @export var death_sound_id: StringName = &""
-## Its brain's state name (CreatureBrain.names()) -> the sound played as it turns to that state.
+## Its brain's state name (CreatureBrain.names()) -> the sound played as it turns to that state. la-guardia-y-los-bichos:
+## "FROM>TO" is heard only as it turns from the one to the other, and before a plain "TO" (the stray that takes to
+## somebody, and not each time it stops barking).
 @export var state_sound_ids: Dictionary[StringName, StringName] = {}
+## la-guardia-y-los-bichos: its brain's state name -> the loop heard from it while it is in that state (the raid
+## crabs marching, the jaws that hold). Of several creatures with one loop, the nearest is heard.
+@export var state_loop_ids: Dictionary[StringName, StringName] = {}
 ## el-griterio: as its synced `voice_serial` grows (a bark, perro-flaco).
 @export var voice_sound_id: StringName = &""
 ## la-habladera: the instrument a creature that calls out in words talks with (a soldier, a patrol boat), and how

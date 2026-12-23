@@ -41,8 +41,14 @@ func test_every_creature_sound_is_a_bank_one_shot_and_every_state_is_its_brains(
 		if brain != null:
 			names.assign(brain.names())
 		for state: StringName in data.state_sound_ids:
-			assert_has(names, state, "%s's brain has the state %s" % [id, state])
+			# la-guardia-y-los-bichos: "FROM>TO" is one turn of its brain.
+			for part: String in String(state).split(">"):
+				assert_has(names, StringName(part), "%s's brain has the state %s" % [id, part])
 			_one_shot(data.state_sound_ids[state], String(id))
+		for state: StringName in data.state_loop_ids:
+			assert_has(names, state, "%s's brain has the state %s" % [id, state])
+			var loop: SoundData = bank.entry(data.state_loop_ids[state])
+			assert_true(loop != null and loop.loop, "%s: %s is a loop of the bank" % [id, data.state_loop_ids[state]])
 		if not data.hurt_sound_id.is_empty():
 			voiced += 1
 	assert_gte(voiced, 9, "the crabs, the sharks, the moray, the jellyfish, the picúas, the gull and the hutía are voiced")
@@ -51,7 +57,8 @@ func test_every_creature_sound_is_a_bank_one_shot_and_every_state_is_its_brains(
 func test_the_new_creatures_say_what_they_do() -> void:
 	var expect: Dictionary = {
 		&"morena": [&"RISE", &"moray_rise"],
-		&"reef_shark": [&"STRIKE", &"shark_lunge"],
+		# la-guardia-y-los-bichos: its strike and its going off fall in one tick, so no peer ever saw STRIKE.
+		&"reef_shark": [&"RETREAT", &"shark_lunge"],
 		&"el_tigre": [&"DRIVEN_OFF", &"big_splash"],
 		&"aguaviva": [&"REST", &"jelly_sting"],
 		&"picua": [&"DART", &"picua_dart"],

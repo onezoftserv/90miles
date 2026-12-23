@@ -1,0 +1,77 @@
+class_name AlarmSoundTuning
+extends Resource
+## los-avisos: the ids and numbers of what a player should not have to look at a bar to know (AlarmSounds): the
+## body in trouble or better, a friend down, night near, and what goes right. Saved as
+## res://resources/alarm_sounds.tres. Sound only: the simulation never reads it.
+
+const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
+
+@export_group("Down and up")
+## This peer's own player falls; a teammate falls (heard wherever they are); a player dies; one gets up.
+@export var self_down_id: StringName = &"self_down"
+@export var mate_down_id: StringName = &"mate_down"
+@export var died_id: StringName = &"died"
+@export var up_id: StringName = &"back_up"
+## The seconds a lone player has left to save themselves: a loop.
+@export var last_stand_id: StringName = &"last_stand"
+## A teammate's, against this player's own.
+@export var mate_db: float = -3.0
+
+@export_group("The meters")
+## Falling to `low_at` plays it once, and it can play again once the meter has been over `rearm_above`.
+@export var hunger_id: StringName = &"hunger_low"
+@export var health_id: StringName = &"health_low"
+@export var tired_id: StringName = &"tired_low"
+@export var low_at: float = 25.0
+@export var rearm_above: float = 35.0
+@export var sunstroke_id: StringName = &"sun_dizzy"
+@export var winded_id: StringName = &"out_of_breath"
+## Two warnings are never closer than this, in seconds: a bad moment is not a drum roll.
+@export var gap_s: float = 1.4
+
+@export_group("Wounds")
+## DataEnums.Status -> what its start sounds like (one not listed has a sound of its own already).
+@export var status_ids: Dictionary[int, StringName] = {}
+## The wounds whose end is heard.
+@export var cured: Array[int] = []
+@export var better_id: StringName = &"all_better"
+
+@export_group("The run")
+@export var robbed_id: StringName = &"robbed"
+## la-guardia-y-los-bichos: the thieves (creature ids) that have a sound of their own for it.
+@export var robbers: Dictionary[StringName, StringName] = {}
+@export var night_near_id: StringName = &"night_near"
+@export var taken_away_id: StringName = &"take_away"
+
+@export_group("What goes right")
+@export var skill_id: StringName = &"skill_up"
+@export var recipe_id: StringName = &"recipe_new"
+@export var animal_id: StringName = &"album_new"
+@export var way_id: StringName = &"way_found"
+@export var page_id: StringName = &"fresh_page"
+@export var favour_id: StringName = &"favour_done"
+@export var joined_id: StringName = &"party_join"
+@export var lost_id: StringName = &"party_gone"
+@export var feat_id: StringName = &"feat_done"
+## The feats that are a boss beaten, and what those sound like.
+@export var boss_feats: Array[StringName] = []
+@export var boss_id: StringName = &"boss_won"
+## Seconds of a run before news counts as news: a run gone on with, or joined, tells what it already had.
+@export var settle_s: float = 2.0
+
+
+static func standard() -> AlarmSoundTuning:
+	return load(STANDARD_PATH) as AlarmSoundTuning
+
+
+## What is wrong with it, one line each.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	if rearm_above <= low_at:
+		found.append("a warning must arm again above where it plays")
+	if gap_s < 0.0 or settle_s < 0.0:
+		found.append("its times must not be below 0")
+	for key: StringName in boss_feats:
+		if not FeatLines.standard().has_feat(key):
+			found.append("%s is no feat" % key)
+	return found

@@ -7,6 +7,9 @@ extends Node
 ## speak. It reads the sky and the inventory this peer already holds and writes nothing to the run,
 ## so it is the same on the host, a client and a solo player, and never changes the simulation.
 
+## las-manos-suenan: a falling weather took this from what the player wore (HandSounds). Sound only.
+signal blown_off(item_id: StringName)
+
 const LINE_S: float = 4.0
 ## A weather due within this many seconds counts as falling, for a client whose sky lags the host's.
 const DUE_S: float = 2.0
@@ -79,6 +82,7 @@ func step() -> void:
 			continue
 		var item := player.inventory.item_for(id)
 		if item != null and (item.drops_in_weather_ids.has(falling) or item.drops_in_weather_ids.has(due)):
+			blown_off.emit(id)
 			_say(player, text.line(&"worn_blown_off", locale) % item.get_display_name(locale).to_lower())
 	_worn_last = now
 

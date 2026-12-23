@@ -47,6 +47,8 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## A tended carrier cut free of its net, and fed one item.
 @export var carrier_freed_id: StringName = &"net_cut"
 @export var carrier_fed_id: StringName = &"munch"
+## las-manos-suenan: a step done on a boat or a car being repaired.
+@export var repair_step_id: StringName = &"care_done"
 
 @export_group("Noises")
 ## la-botija: a noise source on the host's bus -> the one-shot every peer near it hears (the session
@@ -131,5 +133,9 @@ func placement(at: Vector2, ear: Vector2) -> Variant:
 	if tiles > hear_tiles:
 		return null
 	var fade: float = clampf(inverse_lerp(near_tiles, hear_tiles, tiles), 0.0, 1.0) if hear_tiles > near_tiles else 0.0
-	var side: float = clampf((at.x - ear.x) / CreatureSounds.TILE_PX / maxf(pan_tiles, 0.01), -1.0, 1.0) * pan_max
-	return Vector2(far_db * fade, side)
+	return Vector2(far_db * fade, side(at, ear))
+
+
+## The side `at` lies on for a listener at `ear`, at any distance (-1 left to 1 right).
+func side(at: Vector2, ear: Vector2) -> float:
+	return clampf((at.x - ear.x) / CreatureSounds.TILE_PX / maxf(pan_tiles, 0.01), -1.0, 1.0) * pan_max

@@ -171,7 +171,8 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 	# scene itself: its own release, once a run) and his line once it is spent.
 	assert_eq(by_state[&"plea"].size(), 5, "Médico, Maestro, nobody, the letter, the letter spent")
 	# la-chalupa (2026-12-16): and the return a passing plea gets in a run that stole the dinghy.
-	assert_eq(by_state[&"outcome"].size(), 5, "the dinghy's refusal, release, staying (el-acta), car return, return")
+	# un-favor (2026-12-22): and the return a passing plea gets once the captain's one favour is spent.
+	assert_eq(by_state[&"outcome"].size(), 6, "the dinghy's refusal, the spent favour's, release, staying (el-acta), car return, return")
 	for entry: DialogueStateData in by_state[&"open"]:
 		if entry.priority == 10:
 			assert_eq(entry.next_state, &"", "Marisol's entry closes the scene")
