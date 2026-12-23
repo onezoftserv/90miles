@@ -6,10 +6,14 @@ The far islands were played by hand. In the freighter's flooded engine room a pl
 ## What Changes
 - Whoever swims over something that waits for a dive is told so, with the button to hold on the device in use, until a dive has worked on that island.
 - Whoever comes up before it gave is told that they came up too soon, and to hold until it gives.
+- A hold tapped twice within four seconds (talking to somebody looks like one press) says to hold, however many rings the player has filled.
+- "Swimming tires" is said on the first swim more than three tiles from anything to stand on: it speaks of being "out here", and it was said a step from the beach and in the ship's flooded room.
 
 ## Capabilities
 ### Modified Capabilities
 - `island-generation`: the dive says how it is done.
+- `ui-shell`: a hold tapped twice.
+- `survival-meters`: when the first swim is spoken of.
 
 ## Impact
-`dive_watch.gd`, `hud_text.tres`. Words on each player's own screen; how long a dive takes and what it raises do not change.
+`dive_watch.gd`, `interact_prompt.gd`, `meter_voices.gd`, `hud_text.tres`. Words on each player's own screen; how long a dive takes and what it raises do not change.
