@@ -43,6 +43,8 @@ kept_id = &"run_kept"
 dropped_id = &"line_dropped"
 called_id = &"guamo"
 done_id = &"keepsake_pick"
+knocked_id = &"tun_tun"
+knock_gap_s = 3.0
 samples = Dictionary[StringName, StringName]({
 &"ambience": &"sample_ambience",
 &"music": &"sample_music"

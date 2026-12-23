@@ -110,10 +110,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## los-menus-contestan: how a join that fails is heard: an engaged tone, the line that drops, or a no to what is
-## no address.
+## no address. quien-toca-se-oye: and to a copy of the game that is not the host's: there somebody did answer.
 static func said_of(reason: NetFailure.Reason) -> MenuSoundTuning.Said:
 	match reason:
-		NetFailure.Reason.NAME_UNKNOWN, NetFailure.Reason.INVALID_TARGET:
+		NetFailure.Reason.NAME_UNKNOWN, NetFailure.Reason.INVALID_TARGET, NetFailure.Reason.VERSION_DIFFERS, NetFailure.Reason.BUILD_DIFFERS:
 			return MenuSoundTuning.Said.REFUSED
 		NetFailure.Reason.JOIN_DROPPED, NetFailure.Reason.HOST_LEFT:
 			return MenuSoundTuning.Said.DROPPED
