@@ -2480,6 +2480,7 @@ func _try_revive(agent: Agent) -> bool:
 		for helper: Agent in agents:
 			if helper != agent and helper.task == &"revive" and helper.other == other.peer:
 				return false
+		var holder: Agent = null
 		for index: int in agent.body.inventory.slots.size():
 			var item := ItemUser.item_at(agent.body, index)
 			if item == null:
@@ -2487,12 +2488,37 @@ func _try_revive(agent: Agent) -> bool:
 			var use: int = UsePlan.first_reviving_use(item, true)
 			if use < 0:
 				continue
+			# bot-abre-el-coco: a closed coconut stands nobody up without a blade.
+			if not ConditionCheck.all_hold(item.uses[use].conditions, agent.body):
+				if holder == null:
+					holder = _lender(agent, index, use)
+				continue
 			_begin(agent, &"revive", other.body, other.body.global_position)
 			agent.slot_id = item.id
 			agent.use_index = use
 			agent.other = other.peer
 			return true
+		if holder != null:
+			var tool: int = agent.use_index
+			_begin(agent, &"blade", holder.body, holder.body.global_position)
+			agent.other = holder.peer
+			agent.use_index = tool
+			agent.count_before = int(DataEnums.Meter.THIRST)
+			_note("peer %d: goes for %d's blade, to stand %d up" % [agent.peer, holder.peer, other.peer])
+			return true
 	return false
+
+
+# Who can lend the tool the use at `index`/`use` lacks (its kind goes to the agent's use_index), or null.
+func _lender(agent: Agent, index: int, use: int) -> Agent:
+	var failed: ConditionData = ItemUser.failed_condition(agent.body, index, use)
+	if failed == null or failed.kind != ConditionData.Kind.HAS_CAPABILITY:
+		return null
+	for other: Agent in agents:
+		if other != agent and _acting(other) and not _bad.has(other.body.get_instance_id()) and other.body.inventory.capability_slot(failed.capability) >= 0:
+			agent.use_index = int(failed.capability)
+			return other
+	return null
 
 
 # --- tasks --------------------------------------------------------------------------------------
