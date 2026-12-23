@@ -9,7 +9,7 @@ What a run number brings SHALL include whoever it deals for the raft ("Somebody 
 - **THEN** it starts with the third
 
 #### Scenario: Solo, dealt and never met
-- **GIVEN** a run whose number deals the clerk to island 4 and whose player reaches it in a skiff
+- **GIVEN** a run whose number deals the clerk to island 4 and whose player reaches it with the dolphins
 - **WHEN** the book is read
 - **THEN** the clerk is not marked
 

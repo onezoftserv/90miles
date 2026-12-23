@@ -70,7 +70,16 @@ func next_index() -> int:
 	var index: int = posmod(hash([run_seed if run_seed is int else 0, day, local_peer]) + _said, count)
 	if count > 1 and tuning.line(index) == last_line:
 		index = posmod(index + 1, count)
-	return index
+	# con-otros-ojos: one this player never said, in this run or an earlier one, or the one said longest ago.
+	return OtrosOjos.next_of(session, _ids(), index)
+
+
+# The ids the lines are remembered by.
+func _ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for at: int in tuning.line_count():
+		ids.append(StringName("propia_turbonada_%d" % (at + 1)))
+	return ids
 
 
 func _announce() -> void:
@@ -87,6 +96,7 @@ func _announce() -> void:
 		var index: int = next_index()
 		last_line = tuning.line(index)
 		_said += 1
+		OtrosOjos.keep(session, _ids()[index])
 		session.show_bubble(player, tuning.line(index, locale), null, tuning.line_s)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(locale), tuning.line_s, HudNotice.Priority.ALERT)

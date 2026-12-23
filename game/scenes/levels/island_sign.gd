@@ -23,6 +23,8 @@ var line_en: String = ""
 var look: StringName = &""
 ## el-fallo: the POI whose sign this is (IslandSignData.poi_id); empty for any other sign.
 var poi_id: StringName = &""
+## a-la-vista: whether its words are on a thing that has a picture of its own, so none is drawn for the sign.
+var on_thing: bool = false
 
 
 # The level makes signs with new(), so the sign post's look is added here (drawing only).
@@ -35,6 +37,15 @@ func _init() -> void:
 func _ready() -> void:
 	hold_time_s = 0.0
 	prompt_id = PROMPT_ID
+
+
+## a-la-vista (art-pass "Words written on a thing"): its words are on the thing that stands at `spot`
+## (the island's coordinates), and it is read there. The thing's picture is the sign's: nothing more is drawn,
+## and nothing before it opens for a board that is not there.
+func write_on_thing(spot: Vector2) -> void:
+	on_thing = true
+	position = spot
+	remove_from_group(&"in_plain_sight")
 
 
 ## The line in `locale`.

@@ -53,6 +53,16 @@ static func clear_glass(tree: SceneTree, clear: bool) -> void:
 		log_window.visible = not clear
 
 
+## un-momentico: waits until nothing covers the phone's picture: what was asked for is loaded.
+static func loaded(frame: PhoneFrame) -> void:
+	for turn: int in 900:
+		await frame.get_tree().process_frame
+		if turn > LoadWait.PICTURES and not frame.shell.load_wait.is_up():
+			break
+	for turn: int in 2:
+		await frame.get_tree().process_frame
+
+
 static func named(control: Control) -> String:
 	var words: String = control.text if control is Button or control is Label else ""
 	return "%s \"%s\"" % [control.name, words.left(24).replace("\n", " ")]

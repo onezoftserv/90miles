@@ -1,12 +1,22 @@
 ## ADDED Requirements
 
 ### Requirement: A raft left behind is for sale on the next island
-When the party crosses to the next island by another way while the raft of the island it leaves still lies built on its beach, that raft SHALL be for sale on the next island it stands on, as it was left: its fittings, and its integrity less the wear of a landing there ("Lashing wear on arrival" of `crossing`), never below 10 (data). A raft half built, or one that sailed, is not left behind, and neither is one lost to a capture, whether the party is sent back or released further on: it is gone, as today. The man who sells it SHALL stand there from the landing whenever the party lands on that island with no raft, and not when it lands with one; the secret cay is passed over, and the raft waits for the island after it. A party sent back that reaches that island again with none finds him there again; once it was sold he does not come back for it. Only the last raft left counts, and leaving another begins the story anew, with what was told of the one before forgotten. What was in its box, on its stove and tied to it is lost, as today. It happens in every kind of run and from the first trip on, as often as a raft is left. With exactly 1 player, offline, the same.
+When the party crosses to the next island by another way and the raft of the island it leaves neither sailed nor landed in tow ("A boat tows the raft"), because that way tows nothing, because somebody had the raft, or because the boat did not end the crossing whole, that raft SHALL be for sale on the next island it stands on, as it was left: its fittings, and its integrity less the wear of a landing there ("Lashing wear on arrival" of `crossing`), never below 10 (data). A raft half built, or one that sailed, is not left behind, and neither is one lost to a capture, whether the party is sent back or released further on: it is gone, as today. The man who sells it SHALL stand there from the landing whenever the party lands on that island with no raft, and not when it lands with one; the secret cay is passed over, and the raft waits for the island after it. A party sent back that reaches that island again with none finds him there again; once it was sold he does not come back for it. Only the last raft left counts, and leaving another begins the story anew, with what was told of the one before forgotten. What was in its box, on its stove and tied to it is lost, as today. It happens in every kind of run and from the first trip on, as often as a raft is left. With exactly 1 player, offline, the same.
 
-#### Scenario: Solo leaves in the skiff
-- **GIVEN** one offline player on the mangrove with a raft at 90 of 100 and a sail on it, and the skiff mended
-- **WHEN** they leave in the skiff and land on the reef after it
+#### Scenario: Solo leaves with the dolphins
+- **GIVEN** one offline player on the mangrove with a raft at 90 of 100 and a sail on it
+- **WHEN** they leave with the dolphins and land on the reef after it
 - **THEN** a man on that beach sells a raft with a sail, at 90 less the wear of that landing
+
+#### Scenario: Solo, in tow is not left
+- **GIVEN** the same player, who leaves in the mended skiff
+- **WHEN** they land with the raft astern
+- **THEN** their raft is beached, and nobody sells anything
+
+#### Scenario: Solo, the boat broke
+- **GIVEN** one offline player towing a raft with a sail, whose boat breaks on a rock
+- **WHEN** they swim ashore on the next island
+- **THEN** a man on that beach sells their raft with its sail
 
 #### Scenario: Solo, caught is not left
 - **GIVEN** one offline player caught on island 3 with their raft on the beach, whose release sets them down on island 4
@@ -65,6 +75,6 @@ Going on with a run that was put down on that island SHALL find it as at the lan
 - **THEN** they are on the last bar with no raft and the kit in the site, and nobody sells anything
 
 #### Scenario: Solo, bought once, left again
-- **GIVEN** one offline player who bought the raft on island 2, left it there in the skiff, and put the run down on island 3 with the man in sight
+- **GIVEN** one offline player who bought the raft on island 3, left it there with the dolphins, and put the run down on island 4 with the man in sight
 - **WHEN** they go on with it
-- **THEN** the raft is for sale on island 3 and not laid free
+- **THEN** the raft is for sale on island 4 and not laid free
