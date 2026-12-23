@@ -92,3 +92,68 @@ func test_solo_the_row_is_the_raft_s() -> void:
 	_site()
 	assert_eq(_goal(ME).step, Objective.Step.GATHER)
 	assert_eq(Objective.seat_of(session, ME), 0)
+
+
+func test_whoever_looks_for_water_keeps_the_errand_as_they_walk_off() -> void:
+	_party([3, 7])
+	_fall(7, 60.0)
+	assert_eq(_goal(ME).line, "Búscale agua a Lele · 60 s")
+	session.body(ME).global_position += Vector2(320.0, 0.0)
+	assert_eq(_goal(ME).line, "Búscale agua a Lele · 60 s", "twenty tiles away it is still theirs")
+	assert_ne(_goal(3).step, Objective.Step.RAISE)
+	for peer: int in [ME, 3]:
+		session.body(peer).inventory.add(&"rain_cup", 1)
+	assert_eq(_goal(3).line, "Dale agua a Lele · 60 s", "both with a drink: the nearer")
+	assert_ne(_goal(ME).step, Objective.Step.RAISE)
+
+
+func test_a_friend_the_deal_never_knew_keeps_their_place_too() -> void:
+	_party([7, 9])
+	var site := _site()
+	assert_true(site.turns.is_empty(), "a raft site laid after the landing")
+	session.player_rebound.emit(3, 9, session.body(9))
+	assert_eq(site.turns, [ME, 9, 7] as Array[int], "they were 3 and came before 7")
+	assert_eq(Objective.seat_of(session, 9), 1)
+	assert_eq(Objective.seat_of(session, 7), 2)
+
+
+class Storm:
+	extends HurricaneKeeper
+
+	var blows: bool = false
+
+	func is_warned() -> bool:
+		return not blows
+
+	func is_blowing() -> bool:
+		return blows
+
+	func warned_left_s() -> float:
+		return -1.0 if blows else 20.0
+
+
+# la-cama-de-verdad: a friend on the ground and the hurricane.
+func test_a_friend_down_in_the_hurricane() -> void:
+	_party([3])
+	_site()
+	var ground := GridTerrain.new()
+	ground.set_shaded(Rect2i(Vector2i.ZERO, Vector2i(40, 2)))
+	session.terrain = ground
+	var storm := Storm.new()
+	storm.name = HurricaneKeeper.NAME
+	storm.tuning = load("res://resources/hurricane_tuning.tres") as HurricaneTuning
+	session.add_child(storm)
+	var under := Vector2(24.0, 24.0)
+	var out := Vector2(24.0, 200.0)
+	for peer: int in [ME, 3]:
+		session.body(peer).global_position = under
+	_fall(3, 50.0)
+	assert_true(ground.is_sheltered(session.body(3).cell()))
+	assert_eq(_goal(ME).line, "Búscale agua a Papo · 50 s", "only announced: there is time")
+	storm.blows = true
+	assert_eq(_goal(ME).step, Objective.Step.STORM_HOLD, "nobody goes out into the wind for water")
+	session.body(ME).inventory.add(&"rain_cup", 1)
+	assert_eq(_goal(ME).line, "Dale agua a Papo · 50 s", "with the drink in the bag and the friend under a roof")
+	session.body(3).global_position = out
+	assert_eq(_goal(ME).step, Objective.Step.STORM_HOLD, "out in the wind there would be two on the ground")
+	storm.name = "Gone"

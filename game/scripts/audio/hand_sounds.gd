@@ -121,6 +121,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		strip.give_sent.connect(_on_give_sent)
 		strip.toss_sent.connect(_on_give_sent)
 	session.item_handed.connect(_on_handed)
+	session.item_sipped.connect(_on_handed)
 	session.child_entered_tree.connect(_on_child)
 	session.island_travel_requested.connect(_on_travel)
 	session.pickups.child_entered_tree.connect(_on_laid)
