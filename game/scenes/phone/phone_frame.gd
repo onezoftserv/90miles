@@ -44,6 +44,8 @@ var call: PhoneCall = PhoneCall.new()
 var words: PhoneWords = PhoneWords.new()
 ## un-momentico: what it adds to the line that covers the picture while a run loads.
 var wait: PhoneWait = PhoneWait.new()
+## la-pantalla-en-negro: the picture back when the phone lost it.
+var surface: PhoneSurface = PhoneSurface.new()
 ## toca-la-fila: a finger in the windows of a run.
 var panels: FingerPanels = FingerPanels.new()
 # The finger in one of them, or -1.
@@ -289,6 +291,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
 			go_back()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
+			surface.left()
 			if is_node_ready():
 				controls.let_all_go()
 				_lift_picture_finger()
@@ -296,6 +299,9 @@ func _notification(what: int) -> void:
 				keep_run()
 				if what == NOTIFICATION_APPLICATION_PAUSED:
 					call.leave(shell)
+		# The one that comes even when nothing is drawn: RESUMED waits for a picture.
+		NOTIFICATION_APPLICATION_FOCUS_IN:
+			surface.came_back()
 		NOTIFICATION_APPLICATION_RESUMED:
 			if is_node_ready():
 				call.come_back(shell)
