@@ -11,6 +11,8 @@ extends Node
 ## - cada-cosa-a-su-hora: a run's end is told in order: what was won, then the level, then a lost run's tune
 ##   (SummaryScreen says when the bells are over and all of it is out). In the lobby a friend is heard to sit down when
 ##   they do, and not while they still read how it went.
+## - quien-toca-se-oye: a knock in the host's lobby when somebody cannot come in, and a tick for each cell of a volume's
+##   bar that is pressed or dragged over.
 ## It reads the interface and changes nothing.
 
 ## How much each kind of sound says, the least first.
@@ -75,6 +77,8 @@ var _rung: int = 0
 var _level_told: bool = false
 var _tune_told: bool = false
 var _tune_s: float = -INF
+# When a knock at the lobby's door was last heard.
+var _knocked_s: float = -INF
 
 
 func _init() -> void:
@@ -93,8 +97,21 @@ func _exit_tree() -> void:
 
 ## A screen: what happened on it that no button of its own says. In its frame it is heard instead of the press.
 static func say(what: MenuSoundTuning.Said) -> void:
-	if is_instance_valid(_listening) and _listening.tuning != null:
+	if not is_instance_valid(_listening) or _listening.tuning == null:
+		return
+	if what == MenuSoundTuning.Said.KNOCKED:
+		_listening._hear_knock()
+	else:
 		_listening._ask(_listening.tuning.said_id(what), Weight.SAID)
+
+
+# Somebody at the door answers to nothing that the player presses, so they are heard beside it, as a friend who sits
+# down is.
+func _hear_knock() -> void:
+	var now: float = clock.call()
+	if now - _knocked_s >= tuning.knock_gap_s:
+		_knocked_s = now
+		_play(tuning.knocked_id)
 
 
 func _ready() -> void:
@@ -164,6 +181,8 @@ func _on_added(node: Node) -> void:
 		_hook_button(node as BaseButton)
 	elif node is Slider:
 		_hook(node, &"value_changed", _on_slid.bind(node))
+	elif node is LevelBar:
+		_hook(node, &"picked", _on_level.unbind(1))
 	elif node is HudHoldPanel:
 		_hook(node, &"opened", _on_window)
 		# The dominoes lock's dials tick for themselves (HandSounds).
@@ -283,6 +302,11 @@ func _on_toggled(_on: bool, button: BaseButton) -> void:
 func _on_slid(_value: float, slider: Slider) -> void:
 	if slider.has_focus():
 		_ask(tuning.slide_id, Weight.PRESS)
+
+
+# Another cell of a volume's bar, pressed or dragged over. A volume with a sample of its own is heard by that.
+func _on_level() -> void:
+	_ask(tuning.slide_id, Weight.PRESS)
 
 
 # A named button: its own sound, or none (what it opens is heard).

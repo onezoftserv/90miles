@@ -60,9 +60,11 @@ func _draw() -> void:
 			draw_rect(Rect2(at.position + Vector2(0.0, cell.y - 2.0), Vector2(cell.x, 2.0)), get_theme_color(&"shade"))
 
 
-## la-vitrina: `lit` of `cells` small cells, to stand after a row of words.
+## la-vitrina: `lit` of `cells` small cells, to stand after a row of words. quien-toca-se-oye: it only shows a level, so
+## the mouse goes past it.
 static func small(cells: int, lit: int = 0) -> LevelBar:
 	var made := LevelBar.new()
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	made.cell = SMALL_CELL
 	made.most = cells
 	made.level = lit

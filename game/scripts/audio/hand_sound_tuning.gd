@@ -79,6 +79,15 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var drag_step_px: float = 14.0
 @export var drag_jump_px: float = 40.0
 
+@export_group("Builds")
+## quien-toca-se-oye: what goes in a build or a raft's job is heard as a thing set down (`set_down_id`), and a heavy find
+## with its weight (`drop_id`). A friend's materials no more often than this, in seconds.
+@export var fed_gap_s: float = 0.4
+## What went in no longer than this ago by this player's own hands was heard already.
+@export var own_fed_s: float = 0.5
+## A guest is told that a build has more in it, and then whose it was: a friend's is heard this much later.
+@export var fed_after_s: float = 0.1
+
 @export_group("Around")
 ## A branch cut in the mangrove, a flare thrown, a net over an animal.
 @export var cut_id: StringName = &"machete_cut"
@@ -140,6 +149,8 @@ func problems() -> PackedStringArray:
 		found.append("a light that dies and a rest refused need a sound")
 	if lamp_gone_s <= 0.0:
 		found.append("an empty lamp is given no time to come")
+	if fed_gap_s < 0.0 or fed_after_s < 0.0 or own_fed_s <= fed_after_s:
+		found.append("one's own materials must be known for longer than a friend's wait")
 	for note: int in no_rest_notes:
 		if not RestKeeper.NOTE_KEYS.has(note):
 			found.append("%d is no line of a rest" % note)
