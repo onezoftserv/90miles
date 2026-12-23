@@ -1597,11 +1597,10 @@ func _end_run() -> void:
 
 # cual-es-cual, the host: the colour of everybody who played here, for the next time (a client's session holds none).
 func _remember_crew() -> void:
-	var news: bool = false
+	var before: Dictionary[String, int] = settings.crew.duplicate()
 	for id: String in session.looks_away:
-		if settings.crew.get(id, -1) != session.looks_away[id]:
-			news = settings.remember_seat(id, session.looks_away[id]) or news
-	if news:
+		settings.remember_seat(id, session.looks_away[id])
+	if settings.crew != before or settings.crew.keys() != before.keys():
 		settings.save()
 
 

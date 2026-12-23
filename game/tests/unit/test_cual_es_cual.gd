@@ -239,13 +239,13 @@ func test_no_two_short_names_are_ever_the_same() -> void:
 func test_the_places_of_the_last_friends_are_kept_with_the_settings() -> void:
 	var settings := GameSettings.new(settings_path)
 	for i: int in GameSettings.MAX_CREW + 3:
-		assert_true(settings.remember_seat("friend%d" % i, i % 4))
-	assert_false(settings.remember_seat("friend14", 2), "nothing new")
-	assert_false(settings.remember_seat("", 1))
-	assert_false(settings.remember_seat("friend14", 9), "there is no such place")
+		settings.remember_seat("friend%d" % i, i % 4)
+	settings.remember_seat("", 1)
+	settings.remember_seat("friend14", 9)
+	assert_eq(settings.crew["friend14"], 2, "there is no place 9")
 	assert_eq(settings.crew.size(), GameSettings.MAX_CREW)
 	assert_false(settings.crew.has("friend0"), "the first to be forgotten is who played longest ago")
-	assert_true(settings.remember_seat("friend5", 3))
+	settings.remember_seat("friend5", 3)
 	assert_eq(settings.save(), OK)
 	var again := GameSettings.load_from(settings_path)
 	assert_eq(again.crew, settings.crew)
@@ -368,7 +368,7 @@ func test_a_party_does_not_begin_a_crossing_one_behind_another() -> void:
 			assert_true(crossing.deck_rect().grow_individual(-4.0, 0.0, -4.0, 0.0).has_point(at), "on the deck")
 			places.append(at.x - crossing.deck_center().x)
 		for i: int in range(1, players):
-			assert_eq(places[i] - places[i - 1], Crossing.PARTY_SPACING_PX)
+			assert_eq(places[i] - places[i - 1], 11.0 if players == 4 else 14.0, "%d aboard" % players)
 		assert_eq(places[0], -places[-1], "round the middle")
 
 

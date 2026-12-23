@@ -2922,8 +2922,8 @@ func _add_player(peer_id: int) -> void:
 	_joined += 1
 	_limits[peer_id] = PeerLimits.new()
 	var slot: int = _look_slot_for(peer_id)
-	if peer_id != multiplayer.get_unique_id() and not player_id_of(peer_id).is_empty():
-		looks_away[player_id_of(peer_id)] = slot
+	if peer_id != multiplayer.get_unique_id():
+		_note_place(peer_id, slot)
 	player_spawner.spawn({"peer": peer_id, "position": spot, "look": slot, "pinta": _look_worn(peer_id, slot)})
 
 
@@ -2954,8 +2954,15 @@ func _keep_seat(peer_id: int) -> void:
 			if peer_playing(id) == IdentityRegistry.NOBODY:
 				spoken_for[looks_away[id]] = true
 		carried_looks[peer_id] = _lowest_not_in(spoken_for if spoken_for.size() < LOOK_SLOTS else held)
-	if not player_id_of(peer_id).is_empty():
-		looks_away[player_id_of(peer_id)] = carried_looks[peer_id]
+	_note_place(peer_id, carried_looks[peer_id])
+
+
+# Whoever came last goes last, for the settings to keep those who played last.
+func _note_place(peer_id: int, slot: int) -> void:
+	var id: String = player_id_of(peer_id)
+	if not id.is_empty():
+		looks_away.erase(id)
+		looks_away[id] = slot
 
 
 static func _lowest_not_in(taken: Dictionary[int, bool]) -> int:

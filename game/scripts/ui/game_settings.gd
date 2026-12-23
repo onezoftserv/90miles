@@ -343,17 +343,14 @@ static func called(raw: String, her: bool = Habla.woman) -> String:
 	return (DEFAULT_NAME_HER if her else DEFAULT_NAME) + rest
 
 
-## cual-es-cual: `id`'s player had look slot `slot` in a game hosted here. True when that is news. The MAX_CREW who
-## played last are kept.
-func remember_seat(id: String, slot: int) -> bool:
+## cual-es-cual: `id`'s player has look slot `slot` in a game hosted here. The MAX_CREW who played last are kept.
+func remember_seat(id: String, slot: int) -> void:
 	if id.is_empty() or slot < 0 or slot >= NetPeers.MAX_PLAYERS:
-		return false
-	var before: Dictionary[String, int] = crew.duplicate()
+		return
 	crew.erase(id)
 	crew[id] = slot
 	while crew.size() > MAX_CREW:
 		crew.erase(crew.keys()[0])
-	return crew != before
 
 
 ## cual-es-cual: whether `a` and `b` are one name to whoever reads them: "jose" and "José".
