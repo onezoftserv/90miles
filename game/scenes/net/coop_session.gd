@@ -420,7 +420,9 @@ func _ready() -> void:
 	Cangrejos.of(self)
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
+	AlBate.of(self)
 	Llegadas.of(self)
+	SinGasolina.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -1731,6 +1733,11 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	if reason != HandOver.Reason.OK:
 		return reason
 	var item_id: StringName = giver.inventory.slots[slot].item_id
+	# al-bate: a ball to somebody with a stick in hand is a pitch.
+	if AlBate.of(self).would_pitch(item_id, to):
+		AlBate.of(self).pitch(peer, slot, target_peer)
+		Fechorias.tally(giver, Fechorias.Deed.THREW)
+		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
@@ -1763,13 +1770,18 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	if now >= _toss_call_at.get(from_peer, -INF):
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
-	if from_peer == multiplayer.get_unique_id() or to_peer == multiplayer.get_unique_id():
-		AudioManager.play_sfx(&"swing")
 	if caught:
 		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
-		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+		# Nobody complains before it has landed on them.
+		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)
 	item_tossed.emit(from_peer, to_peer, StringName(item_id), caught)
+
+
+func _say_missed(to: PlayerBody, nth: int) -> void:
+	if is_instance_valid(to):
+		var tuning := TossTuning.standard()
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
 
 
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
@@ -2123,6 +2135,9 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	var player := _acting_body(peer)
 	if player == null or player.left_island or player.movement_state == MovementStep.Move.DIVE:
 		return Pelea.Outcome.REFUSED
+	# al-bate: with a pitch on its way, the press is a swing at the ball.
+	if AlBate.of(self).swing(peer):
+		return Pelea.Outcome.MISSED
 	var candidates: Array[Node] = []
 	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
 		if _is_own(node):

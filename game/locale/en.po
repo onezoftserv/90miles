@@ -703,6 +703,9 @@ msgstr "The others go back to the title."
 msgid "Los que faltan dicen por dónde quedan."
 msgstr "The ones you're missing say where they are."
 
+msgid "Mandar"
+msgstr "Send"
+
 msgid "Mandar invitación"
 msgstr "Send invitation"
 

@@ -626,9 +626,10 @@ func rest(delta: float, energy_per_s: float, thirst_per_s: float) -> void:
 
 ## bien-comio-y-dormio (survival-meters "Food turns into health"): `amount` health comes back for the
 ## hunger it costs (`heal_hunger_per_point`), on top of the ordinary drain. Nothing at full health, down or
-## dead, or with hunger at or under `hunger_min`, so healing never empties a stomach.
+## dead or about to be (health just at 0), or with hunger at or under `hunger_min`, so healing never empties
+## a stomach.
 func heal_from_food(amount: float, hunger_min: float = 0.0) -> void:
-	if dead or downed or last_stand or amount <= 0.0 or hunger <= hunger_min:
+	if dead or downed or last_stand or health <= 0.0 or amount <= 0.0 or hunger <= hunger_min:
 		return
 	var healed: float = minf(amount, health_max - health)
 	if healed <= 0.0:

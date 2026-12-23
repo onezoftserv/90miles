@@ -79,6 +79,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		strip.use_sent.connect(_on_use_sent)
 		strip.set_down_sent.connect(_on_set_down)
 		strip.give_sent.connect(_on_give_sent)
+		strip.toss_sent.connect(_on_give_sent)
 	session.item_handed.connect(_on_handed)
 	_bound = true
 	step(0.0)

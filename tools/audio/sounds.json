@@ -4232,6 +4232,191 @@
         {"wave": "square", "duty": 0.3, "freq": 345, "to": 165, "start": 0.76, "length": 0.56, "highpass": 330, "lowpass": 1100, "poles": 2, "volume": 2.1, "swell": {"min_s": 0.022, "max_s": 0.075, "floor": 0.04, "rise": 0.25, "seed": 5146}, "env": {"attack": 0.03, "decay": 0.12, "sustain": 0.75, "release": 0.25}},
         {"wave": "sine", "freq": 205, "to": 500, "start": 1.45, "length": 0.11, "volume": 1.1, "env": {"attack": 0.006, "decay": 0.03, "sustain": 0.6, "release": 0.07}}
       ]
+    },
+    {
+      "id": "rope_haul",
+      "folder": "sfx",
+      "takes": 3,
+      "length_s": 0.5,
+      "about": "entre-socios: hands take in a wet rope: it creaks as it stretches and slides one pull through the palms.",
+      "parts": [
+        {"wave": "saw", "freq": 150, "to": 235, "length": 0.34, "volume": 0.75, "env": {"attack": 0.02, "decay": 0.08, "sustain": 0.7, "release": 0.12}, "highpass": 420, "lowpass": 2200, "vibrato": {"rate": 37, "depth": 0.16}, "tremolo": {"rate": 29, "depth": 0.55}},
+        {"wave": "noise", "freq": 9000, "seed": 5001, "highpass": 500, "lowpass": 2400, "start": 0.04, "length": 0.3, "volume": 0.8, "env": {"attack": 0.03, "decay": 0.08, "sustain": 0.55, "release": 0.14}, "to": 14000, "tremolo": {"rate": 29, "depth": 0.4}},
+        {"wave": "triangle", "freq": 330, "to": 260, "start": 0.4, "length": 0.06, "volume": 0.5, "env": {"attack": 0.001, "decay": 0.02, "sustain": 0.3, "release": 0.03}}
+      ]
+    },
+    {
+      "id": "rope_tight",
+      "folder": "sfx",
+      "length_s": 0.62,
+      "about": "entre-socios: the rope comes tight and is made fast: the knot bites, and the rope hums like a double bass string.",
+      "parts": [
+        {"wave": "noise", "freq": 9000, "seed": 5011, "highpass": 600, "lowpass": 2800, "length": 0.03, "volume": 0.8, "env": {"attack": 0, "decay": 0.01, "sustain": 0.3, "release": 0.015}},
+        {"wave": "triangle", "freq": 392, "to": 330, "length": 0.05, "volume": 0.8, "env": {"attack": 0.0005, "decay": 0.015, "sustain": 0.3, "release": 0.025}},
+        {"wave": "saw", "freq": 247, "to": 262, "start": 0.05, "length": 0.5, "volume": 0.62, "env": {"attack": 0.002, "decay": 0.09, "sustain": 0.4, "release": 0.34}, "lowpass": 1500, "vibrato": {"rate": 11, "depth": 0.012}},
+        {"wave": "triangle", "freq": 494, "to": 524, "start": 0.05, "length": 0.34, "volume": 0.5, "env": {"attack": 0.002, "decay": 0.06, "sustain": 0.35, "release": 0.22}},
+        {"wave": "sine", "freq": 988, "start": 0.05, "length": 0.16, "volume": 0.2, "env": {"attack": 0.001, "decay": 0.04, "sustain": 0.3, "release": 0.1}}
+      ]
+    },
+    {
+      "id": "ropes_held",
+      "folder": "sfx",
+      "length_s": 1.05,
+      "about": "entre-socios: a blow that the ropes take: the planks knock together, the ropes stretch with a boing, and flop down slack.",
+      "parts": [
+        {"wave": "triangle", "freq": 236, "to": 180, "length": 0.12, "volume": 1.0, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.35, "release": 0.07}},
+        {"wave": "noise", "freq": 4000, "seed": 5021, "highpass": 280, "lowpass": 1300, "length": 0.13, "volume": 0.8, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.35, "release": 0.08}},
+        {"wave": "saw", "freq": 196, "to": 330, "start": 0.07, "length": 0.46, "volume": 0.62, "env": {"attack": 0.004, "decay": 0.08, "sustain": 0.6, "release": 0.2}, "lowpass": 1900, "vibrato": {"rate": 13, "depth": 0.13}},
+        {"wave": "triangle", "freq": 392, "to": 640, "start": 0.07, "length": 0.4, "volume": 0.5, "env": {"attack": 0.004, "decay": 0.08, "sustain": 0.55, "release": 0.2}, "vibrato": {"rate": 13, "depth": 0.13}},
+        {"wave": "noise", "freq": 8000, "seed": 5022, "highpass": 500, "lowpass": 2600, "start": 0.62, "length": 0.09, "volume": 0.55, "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.4, "release": 0.05}},
+        {"wave": "noise", "freq": 8000, "seed": 5023, "highpass": 450, "lowpass": 2200, "start": 0.74, "length": 0.09, "volume": 0.42, "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.4, "release": 0.05}},
+        {"wave": "noise", "freq": 7000, "seed": 5024, "highpass": 400, "lowpass": 1900, "start": 0.88, "length": 0.1, "volume": 0.3, "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.4, "release": 0.06}}
+      ]
+    },
+    {
+      "id": "toss_caught",
+      "folder": "sfx",
+      "takes": 3,
+      "length_s": 0.2,
+      "about": "entre-socios: something thrown is caught in two hands: a clap of palms and a little weight.",
+      "parts": [
+        {"wave": "noise", "freq": 12000, "seed": 5031, "highpass": 700, "lowpass": 4200, "length": 0.03, "volume": 1.0, "env": {"attack": 0, "decay": 0.008, "sustain": 0.35, "release": 0.018}},
+        {"wave": "noise", "freq": 9000, "seed": 5032, "highpass": 600, "lowpass": 3000, "start": 0.018, "length": 0.03, "volume": 0.6, "env": {"attack": 0, "decay": 0.008, "sustain": 0.35, "release": 0.018}},
+        {"wave": "triangle", "freq": 300, "to": 215, "start": 0.004, "length": 0.09, "volume": 0.8, "env": {"attack": 0.0005, "decay": 0.025, "sustain": 0.35, "release": 0.05}},
+        {"wave": "noise", "freq": 5000, "seed": 5033, "highpass": 300, "lowpass": 1100, "start": 0.02, "length": 0.1, "volume": 0.4, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.35, "release": 0.06}}
+      ]
+    },
+    {
+      "id": "toss_missed",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.74,
+      "about": "entre-socios: something thrown at somebody busy: a hollow bonk on the head, and it hops away over the ground three times.",
+      "parts": [
+        {"wave": "triangle", "freq": 610, "to": 520, "length": 0.12, "volume": 1.0, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.35, "release": 0.08}},
+        {"wave": "sine", "freq": 1230, "to": 1080, "length": 0.07, "volume": 0.4, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.3, "release": 0.045}},
+        {"wave": "noise", "freq": 8000, "seed": 5041, "highpass": 700, "lowpass": 2600, "length": 0.02, "volume": 0.5, "env": {"attack": 0, "decay": 0.006, "sustain": 0.3, "release": 0.012}},
+        {"wave": "triangle", "freq": 330, "to": 250, "start": 0.27, "length": 0.06, "volume": 0.62, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.3, "release": 0.03}},
+        {"wave": "noise", "freq": 7000, "seed": 5042, "highpass": 450, "lowpass": 2200, "start": 0.27, "length": 0.05, "volume": 0.4, "env": {"attack": 0.0005, "decay": 0.015, "sustain": 0.4, "release": 0.03}},
+        {"wave": "triangle", "freq": 390, "to": 300, "start": 0.44, "length": 0.05, "volume": 0.46, "env": {"attack": 0.0005, "decay": 0.015, "sustain": 0.3, "release": 0.025}},
+        {"wave": "triangle", "freq": 440, "to": 350, "start": 0.56, "length": 0.045, "volume": 0.34, "env": {"attack": 0.0005, "decay": 0.012, "sustain": 0.3, "release": 0.022}},
+        {"wave": "triangle", "freq": 490, "to": 400, "start": 0.64, "length": 0.04, "volume": 0.24, "env": {"attack": 0.0005, "decay": 0.01, "sustain": 0.3, "release": 0.02}}
+      ]
+    },
+    {
+      "id": "hand_dare",
+      "folder": "sfx",
+      "length_s": 0.5,
+      "about": "entre-socios: one dares the other: two raps of a fist on the open palm and a snap of the fingers.",
+      "parts": [
+        {"wave": "noise", "freq": 6000, "seed": 5051, "highpass": 500, "lowpass": 2200, "length": 0.05, "volume": 0.9, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.025}},
+        {"wave": "triangle", "freq": 310, "to": 240, "length": 0.06, "volume": 0.7, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.3, "release": 0.03}},
+        {"wave": "noise", "freq": 6000, "seed": 5052, "highpass": 500, "lowpass": 2200, "start": 0.15, "length": 0.05, "volume": 0.75, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.025}},
+        {"wave": "triangle", "freq": 330, "to": 255, "start": 0.15, "length": 0.06, "volume": 0.6, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.3, "release": 0.03}},
+        {"wave": "noise", "freq": 16000, "seed": 5053, "highpass": 1800, "lowpass": 6500, "start": 0.34, "length": 0.02, "volume": 1.0, "env": {"attack": 0, "decay": 0.006, "sustain": 0.3, "release": 0.012}},
+        {"wave": "triangle", "freq": 1650, "to": 1500, "start": 0.34, "length": 0.035, "volume": 0.75, "env": {"attack": 0.0005, "decay": 0.01, "sustain": 0.3, "release": 0.02}}
+      ]
+    },
+    {
+      "id": "hand_count",
+      "folder": "sfx",
+      "length_s": 0.78,
+      "about": "entre-socios: rock, paper, scissors: three even beats of a fist on a palm, each a little higher.",
+      "parts": [
+        {"wave": "noise", "freq": 6500, "seed": 5061, "highpass": 480, "lowpass": 2300, "length": 0.06, "volume": 0.8, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.025}},
+        {"wave": "triangle", "freq": 300, "to": 228, "length": 0.08, "volume": 0.68, "env": {"attack": 0.0005, "decay": 0.022, "sustain": 0.35, "release": 0.045}},
+        {"wave": "noise", "freq": 6500, "seed": 5062, "highpass": 480, "lowpass": 2300, "start": 0.3, "length": 0.06, "volume": 0.85, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.025}},
+        {"wave": "triangle", "freq": 320, "to": 243, "start": 0.3, "length": 0.08, "volume": 0.7224999999999999, "env": {"attack": 0.0005, "decay": 0.022, "sustain": 0.35, "release": 0.045}},
+        {"wave": "noise", "freq": 6500, "seed": 5063, "highpass": 480, "lowpass": 2300, "start": 0.6, "length": 0.06, "volume": 1.0, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.025}},
+        {"wave": "triangle", "freq": 345, "to": 262, "start": 0.6, "length": 0.08, "volume": 0.85, "env": {"attack": 0.0005, "decay": 0.022, "sustain": 0.35, "release": 0.045}},
+        {"wave": "noise", "freq": 14000, "seed": 5065, "highpass": 3500, "lowpass": 8000, "start": 0.15, "length": 0.03, "volume": 0.28, "env": {"attack": 0.002, "decay": 0.008, "sustain": 0.3, "release": 0.018}},
+        {"wave": "noise", "freq": 14000, "seed": 5066, "highpass": 3500, "lowpass": 8000, "start": 0.45, "length": 0.03, "volume": 0.3, "env": {"attack": 0.002, "decay": 0.008, "sustain": 0.3, "release": 0.018}}
+      ]
+    },
+    {
+      "id": "hand_shown",
+      "folder": "sfx",
+      "length_s": 0.36,
+      "about": "entre-socios: the two hands are shown at once: a slap of both, and a shake of maracas.",
+      "parts": [
+        {"wave": "noise", "freq": 12000, "seed": 5071, "highpass": 650, "lowpass": 4000, "length": 0.05, "volume": 1.0, "env": {"attack": 0, "decay": 0.012, "sustain": 0.4, "release": 0.03}},
+        {"wave": "triangle", "freq": 520, "to": 440, "length": 0.07, "volume": 0.6, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.35, "release": 0.04}},
+        {"wave": "triangle", "freq": 660, "to": 560, "start": 0.012, "length": 0.07, "volume": 0.5, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.35, "release": 0.04}},
+        {"wave": "noise", "freq": 16000, "seed": 5072, "highpass": 4000, "lowpass": 9000, "start": 0.09, "length": 0.06, "volume": 0.5, "env": {"attack": 0.004, "decay": 0.015, "sustain": 0.4, "release": 0.035}},
+        {"wave": "noise", "freq": 16000, "seed": 5073, "highpass": 4000, "lowpass": 9000, "start": 0.19, "length": 0.12, "volume": 0.55, "env": {"attack": 0.004, "decay": 0.03, "sustain": 0.35, "release": 0.08}}
+      ]
+    },
+    {
+      "id": "hand_lost",
+      "folder": "sfx",
+      "length_s": 1.1,
+      "about": "entre-socios: whoever lost goes for the water: a muted trombone laughs at them, two short notes and a long one that sags.",
+      "parts": [
+        {"wave": "saw", "freq": 311, "length": 0.2, "volume": 0.8, "env": {"attack": 0.02, "decay": 0.05, "sustain": 0.7, "release": 0.06}, "lowpass": 1500, "vibrato": {"rate": 6, "depth": 0.02}},
+        {"wave": "triangle", "freq": 622, "length": 0.2, "volume": 0.3, "env": {"attack": 0.03, "decay": 0.05, "sustain": 0.6, "release": 0.06}},
+        {"wave": "saw", "freq": 294, "start": 0.24, "length": 0.2, "volume": 0.8, "env": {"attack": 0.02, "decay": 0.05, "sustain": 0.7, "release": 0.06}, "lowpass": 1500, "vibrato": {"rate": 6, "depth": 0.02}},
+        {"wave": "triangle", "freq": 588, "start": 0.24, "length": 0.2, "volume": 0.3, "env": {"attack": 0.03, "decay": 0.05, "sustain": 0.6, "release": 0.06}},
+        {"wave": "saw", "freq": 277, "to": 233, "start": 0.48, "length": 0.6, "volume": 0.9, "env": {"attack": 0.02, "decay": 0.08, "sustain": 0.75, "release": 0.24}, "lowpass": 1500, "vibrato": {"rate": 5.5, "depth": 0.05}},
+        {"wave": "triangle", "freq": 554, "to": 466, "start": 0.48, "length": 0.56, "volume": 0.3, "env": {"attack": 0.03, "decay": 0.08, "sustain": 0.65, "release": 0.24}, "vibrato": {"rate": 5.5, "depth": 0.05}}
+      ]
+    },
+    {
+      "id": "hand_draw",
+      "folder": "sfx",
+      "length_s": 0.6,
+      "about": "entre-socios: nobody wins: two equal knocks on a cowbell and a shrug of a scraper.",
+      "parts": [
+        {"wave": "square", "freq": 560, "length": 0.12, "volume": 0.55, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.35, "release": 0.07}, "duty": 0.35, "highpass": 400, "lowpass": 3200},
+        {"wave": "triangle", "freq": 845, "length": 0.12, "volume": 0.6, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.35, "release": 0.07}},
+        {"wave": "square", "freq": 560, "start": 0.19, "length": 0.12, "volume": 0.5, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.35, "release": 0.07}, "duty": 0.35, "highpass": 400, "lowpass": 3200},
+        {"wave": "triangle", "freq": 845, "start": 0.19, "length": 0.12, "volume": 0.55, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.35, "release": 0.07}},
+        {"wave": "noise", "freq": 13000, "seed": 5081, "highpass": 2200, "lowpass": 6000, "start": 0.39, "length": 0.19, "volume": 0.55, "env": {"attack": 0.01, "decay": 0.03, "sustain": 0.6, "release": 0.08}, "tremolo": {"rate": 46, "depth": 0.95}, "to": 9000}
+      ]
+    },
+    {
+      "id": "stowaway",
+      "folder": "sfx",
+      "length_s": 1.1,
+      "about": "entre-socios: somebody was under the tarpaulin all along: the cloth is thrown back, a head knocks on a plank, and the planks answer.",
+      "parts": [
+        {"wave": "noise", "freq": 9000, "seed": 5091, "highpass": 500, "lowpass": 3000, "length": 0.4, "volume": 0.9, "env": {"attack": 0.02, "decay": 0.1, "sustain": 0.5, "release": 0.2}, "swell": {"min_s": 0.03, "max_s": 0.09, "floor": 0.15, "rise": 0.25, "seed": 5092}},
+        {"wave": "triangle", "freq": 470, "to": 390, "start": 0.5, "length": 0.1, "volume": 1.0, "env": {"attack": 0.0005, "decay": 0.025, "sustain": 0.35, "release": 0.06}},
+        {"wave": "sine", "freq": 930, "start": 0.5, "length": 0.06, "volume": 0.45, "env": {"attack": 0.0005, "decay": 0.015, "sustain": 0.3, "release": 0.035}},
+        {"wave": "noise", "freq": 5000, "seed": 5093, "highpass": 350, "lowpass": 1600, "start": 0.5, "length": 0.05, "volume": 0.5, "env": {"attack": 0, "decay": 0.015, "sustain": 0.35, "release": 0.03}},
+        {"wave": "triangle", "freq": 280, "to": 225, "start": 0.72, "length": 0.09, "volume": 0.55, "env": {"attack": 0.0005, "decay": 0.025, "sustain": 0.35, "release": 0.05}},
+        {"wave": "triangle", "freq": 250, "to": 205, "start": 0.88, "length": 0.09, "volume": 0.42, "env": {"attack": 0.0005, "decay": 0.025, "sustain": 0.35, "release": 0.05}},
+        {"wave": "saw", "freq": 180, "to": 225, "start": 0.92, "length": 0.14, "volume": 0.22, "env": {"attack": 0.02, "decay": 0.03, "sustain": 0.6, "release": 0.06}, "highpass": 400, "lowpass": 2000, "vibrato": {"rate": 33, "depth": 0.12}}
+      ]
+    },
+    {
+      "id": "tun_tun",
+      "folder": "sfx",
+      "length_s": 0.95,
+      "about": "entre-socios: somebody turns up: tun tun, tun tun, on the wood of a door, the way a neighbour knocks who will come in anyway.",
+      "parts": [
+        {"wave": "triangle", "freq": 360, "to": 281, "length": 0.075, "volume": 0.9, "env": {"attack": 0.0005, "decay": 0.018, "sustain": 0.35, "release": 0.045}},
+        {"wave": "noise", "freq": 5000, "seed": 5100, "highpass": 420, "lowpass": 1900, "length": 0.035, "volume": 0.54, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.02}},
+        {"wave": "triangle", "freq": 360, "to": 281, "start": 0.14, "length": 0.075, "volume": 1.0, "env": {"attack": 0.0005, "decay": 0.018, "sustain": 0.35, "release": 0.045}},
+        {"wave": "noise", "freq": 5000, "seed": 5114, "highpass": 420, "lowpass": 1900, "start": 0.14, "length": 0.035, "volume": 0.6, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.02}},
+        {"wave": "triangle", "freq": 390, "to": 304, "start": 0.46, "length": 0.075, "volume": 0.9, "env": {"attack": 0.0005, "decay": 0.018, "sustain": 0.35, "release": 0.045}},
+        {"wave": "noise", "freq": 5000, "seed": 5146, "highpass": 420, "lowpass": 1900, "start": 0.46, "length": 0.035, "volume": 0.54, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.02}},
+        {"wave": "triangle", "freq": 390, "to": 304, "start": 0.6, "length": 0.075, "volume": 1.0, "env": {"attack": 0.0005, "decay": 0.018, "sustain": 0.35, "release": 0.045}},
+        {"wave": "noise", "freq": 5000, "seed": 5160, "highpass": 420, "lowpass": 1900, "start": 0.6, "length": 0.035, "volume": 0.6, "env": {"attack": 0, "decay": 0.01, "sustain": 0.35, "release": 0.02}},
+        {"wave": "noise", "freq": 14000, "seed": 5120, "highpass": 3500, "lowpass": 8000, "start": 0.74, "length": 0.1, "volume": 0.25, "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.4, "release": 0.06}}
+      ]
+    },
+    {
+      "id": "tow_creak",
+      "folder": "sfx",
+      "takes": 2,
+      "length_s": 0.95,
+      "about": "entre-socios: the rope of a tow takes the raft's weight: a long groan that rises, and water slaps under the bow behind.",
+      "parts": [
+        {"wave": "saw", "freq": 135, "to": 205, "length": 0.6, "volume": 0.8, "env": {"attack": 0.08, "decay": 0.1, "sustain": 0.75, "release": 0.2}, "highpass": 400, "lowpass": 1900, "vibrato": {"rate": 23, "depth": 0.14}, "tremolo": {"rate": 19, "depth": 0.6}},
+        {"wave": "triangle", "freq": 420, "to": 560, "start": 0.06, "length": 0.5, "volume": 0.22, "env": {"attack": 0.1, "decay": 0.1, "sustain": 0.6, "release": 0.2}, "vibrato": {"rate": 23, "depth": 0.1}},
+        {"wave": "noise", "freq": 6000, "seed": 5131, "highpass": 400, "lowpass": 1700, "start": 0.55, "length": 0.2, "volume": 0.75, "env": {"attack": 0.01, "decay": 0.05, "sustain": 0.45, "release": 0.12}},
+        {"wave": "noise", "freq": 14000, "seed": 5132, "highpass": 1200, "lowpass": 4200, "start": 0.6, "length": 0.24, "volume": 0.35, "env": {"attack": 0.03, "decay": 0.06, "sustain": 0.4, "release": 0.13}}
+      ]
     }
   ]
 }

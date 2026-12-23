@@ -108,6 +108,9 @@ GENERATED_IDS = {
     "reef_crackle", "hull_groan", "no_north", "river_run", "tower_moan", "bees", "loose_door",
     "rocking_chair", "quarry_pebbles", "box_lands", "cup_ready", "look_out", "act_change", "swim_party",
     "trap_full", "wear_on", "take_apart", "washed_off",
+    # 2026-12-23, change entre-socios: what friends do together: a rope hauled in and made fast, the blow the ropes take, a throw caught or landed on a head, the hand game, a stowaway and whoever turns up, and the raft in tow.
+    "rope_haul", "rope_tight", "ropes_held", "toss_caught", "toss_missed", "hand_dare", "hand_count",
+    "hand_shown", "hand_lost", "hand_draw", "stowaway", "tun_tun", "tow_creak",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.

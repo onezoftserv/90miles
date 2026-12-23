@@ -162,6 +162,16 @@ name_en = "Nine Lives"
 why_es = "cayó %d veces. Gastó vidas más rápido que la cuota del mes."
 why_en = "went down %d times. Used up lives faster than a month's rations."
 
+[sub_resource type="Resource" id="nombrete_35"]
+script = ExtResource("2_row")
+id = &"nick_cuarto_bate"
+deed = 16
+least = 3
+name_es = "Cuarto Bate"
+name_en = "Cleanup Hitter"
+why_es = "metió %d batazos. Lo firmaron por dos cocos y un pan."
+why_en = "got %d hits. Signed for two coconuts and a bread roll."
+
 [sub_resource type="Resource" id="nombrete_16"]
 script = ExtResource("2_row")
 id = &"nick_turismo_nacional"
@@ -197,7 +207,7 @@ why_en = "was there. Which is no small thing."
 [sub_resource type="Resource" id="nombrete_20"]
 script = ExtResource("2_row")
 id = &"nick_buen_diente"
-deed = 16
+deed = 17
 least = 6
 name_es = "Buen Diente"
 name_en = "Good Appetite"
@@ -207,7 +217,7 @@ why_en = "ate %d times. And still asks what else there is."
 [sub_resource type="Resource" id="nombrete_21"]
 script = ExtResource("2_row")
 id = &"nick_bano_mar"
-deed = 17
+deed = 18
 least = 2
 name_es = "Baño de Mar"
 name_en = "Quick Dip"
@@ -217,7 +227,7 @@ why_en = "fell in the water %d times. The raft swears it didn't push."
 [sub_resource type="Resource" id="nombrete_22"]
 script = ExtResource("2_row")
 id = &"nick_cara_conocida"
-deed = 18
+deed = 19
 least = 2
 name_es = "Cara Conocida"
 name_en = "Familiar Face"
@@ -317,7 +327,7 @@ why_en = "pulled something out of the water %d times. The bodega hands out chick
 [sub_resource type="Resource" id="nombrete_32"]
 script = ExtResource("2_row")
 id = &"nick_cuota_adelantada"
-deed = 16
+deed = 17
 least = 4
 name_es = "Cuota Adelantada"
 name_en = "Rations in Advance"
@@ -342,4 +352,4 @@ why_en = "still waiting for a turn. Only a thousand or so people ahead."
 
 [resource]
 script = ExtResource("1_table")
-rows = Array[ExtResource("2_row")]([SubResource("nombrete_00"), SubResource("nombrete_01"), SubResource("nombrete_02"), SubResource("nombrete_03"), SubResource("nombrete_04"), SubResource("nombrete_05"), SubResource("nombrete_06"), SubResource("nombrete_07"), SubResource("nombrete_08"), SubResource("nombrete_09"), SubResource("nombrete_10"), SubResource("nombrete_11"), SubResource("nombrete_12"), SubResource("nombrete_13"), SubResource("nombrete_14"), SubResource("nombrete_15"), SubResource("nombrete_16"), SubResource("nombrete_17"), SubResource("nombrete_18"), SubResource("nombrete_19"), SubResource("nombrete_20"), SubResource("nombrete_21"), SubResource("nombrete_22"), SubResource("nombrete_23"), SubResource("nombrete_24"), SubResource("nombrete_25"), SubResource("nombrete_26"), SubResource("nombrete_27"), SubResource("nombrete_28"), SubResource("nombrete_29"), SubResource("nombrete_30"), SubResource("nombrete_31"), SubResource("nombrete_32"), SubResource("nombrete_33"), SubResource("nombrete_34")])
+rows = Array[ExtResource("2_row")]([SubResource("nombrete_00"), SubResource("nombrete_01"), SubResource("nombrete_02"), SubResource("nombrete_03"), SubResource("nombrete_04"), SubResource("nombrete_05"), SubResource("nombrete_06"), SubResource("nombrete_07"), SubResource("nombrete_08"), SubResource("nombrete_09"), SubResource("nombrete_10"), SubResource("nombrete_11"), SubResource("nombrete_12"), SubResource("nombrete_13"), SubResource("nombrete_14"), SubResource("nombrete_15"), SubResource("nombrete_16"), SubResource("nombrete_17"), SubResource("nombrete_18"), SubResource("nombrete_19"), SubResource("nombrete_20"), SubResource("nombrete_21"), SubResource("nombrete_22"), SubResource("nombrete_23"), SubResource("nombrete_24"), SubResource("nombrete_25"), SubResource("nombrete_26"), SubResource("nombrete_27"), SubResource("nombrete_28"), SubResource("nombrete_29"), SubResource("nombrete_30"), SubResource("nombrete_31"), SubResource("nombrete_32"), SubResource("nombrete_33"), SubResource("nombrete_34"), SubResource("nombrete_35")])

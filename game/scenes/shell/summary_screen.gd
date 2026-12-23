@@ -97,6 +97,8 @@ const ACCEPT_DELAY_S: float = 0.8
 const LOST_TUNE_AFTER_S: float = 2.4
 ## The list's inset grows with its rows up to this height, then scrolls.
 const INSET_CAP_PX: float = 200.0
+## con-el-dedo-al-final: a phone's page gives the list all the room there is, and it needs no more than this.
+var inset_cap_px: float = INSET_CAP_PX
 
 ## The RunSummary on show, or null before show_summary.
 var summary: RunSummary
@@ -659,13 +661,13 @@ static func _is_dead(shown: RunSummary, local_peer: int) -> bool:
 	return true
 
 
-# The inset is as tall as its rows, up to INSET_CAP_PX; beyond that it scrolls.
+# The inset is as tall as its rows, up to `inset_cap_px`; beyond that it scrolls.
 func _fit_inset() -> void:
 	if not is_node_ready():
 		return
 	# The inset's own border sits inside its size, so the rows get its height less the border.
 	var border: float = scroll.get_theme_stylebox(&"panel").get_minimum_size().y
-	var fitted: float = minf(_rows.get_combined_minimum_size().y + border, INSET_CAP_PX)
+	var fitted: float = minf(_rows.get_combined_minimum_size().y + border, inset_cap_px)
 	if not is_equal_approx(scroll.custom_minimum_size.y, fitted):
 		scroll.custom_minimum_size.y = fitted
 

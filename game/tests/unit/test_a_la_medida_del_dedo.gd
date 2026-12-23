@@ -224,9 +224,21 @@ func test_recuerdos_and_every_ending_fit_a_finger() -> void:
 			for id: StringName in screen.ending_ids:
 				screen.describe_ending(id)
 				await _is_for_a_finger(screen, "%s, %s" % [id, language])
-			for side: RecuerdosScreen.PageSide in [RecuerdosScreen.PageSide.SEEN, RecuerdosScreen.PageSide.RAFT]:
-				screen.show_side(side)
-				await _is_for_a_finger(screen, "%s, %s" % [RecuerdosScreen.PageSide.find_key(side), language])
+			screen.show_side(RecuerdosScreen.PageSide.SEEN)
+			for sight: Sight in screen.seen_page.sights:
+				screen.seen_page.describe(sight)
+				await _is_for_a_finger(screen, "%s, %s" % [sight.name, language])
+			assert_gt(screen.seen_page.words.size.x, 280.0, "nothing of the other sides takes its room")
+			var closed: Button = screen.seen_page.buttons()[0]
+			assert_eq(closed.theme_type_variation, RecuerdosScreen.LOCKED_LOOK)
+			var pale := ThemeDB.get_project_theme().get_stylebox(&"normal", RecuerdosScreen.LOCKED_LOOK) as StyleBoxTexture
+			assert_eq((closed.get_theme_stylebox(&"normal") as StyleBoxTexture).modulate_color, pale.modulate_color, "what is locked looks locked")
+			assert_ne((screen.back_button.get_theme_stylebox(&"normal") as StyleBoxTexture).modulate_color, pale.modulate_color)
+			screen.show_side(RecuerdosScreen.PageSide.RAFT)
+			await _is_for_a_finger(screen, "RAFT, %s" % language)
+			screen.show_side(RecuerdosScreen.PageSide.KEEPSAKES)
+			await _is_for_a_finger(screen, "back to the first side, %s" % language)
+			assert_true(FingerChecks.seen(screen.buttons()[0]).has_area())
 			screen.free()
 		frame.free()
 

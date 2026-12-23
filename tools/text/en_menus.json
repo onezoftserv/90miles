@@ -430,6 +430,7 @@
 "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo.": "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host.",
 "Abierto, pero el router no dice tu IP pública. Busca en internet «cuál es mi IP» y escríbela aquí.": "Open, but the router won't say what your public IP is. Search the web for \"what is my IP\" and type it here.",
  "Mandar invitación": "Send invitation",
+ "Mandar": "Send",
  "este teléfono": "this phone",
  "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella.": "Your phone isn't on any Wi-Fi. Join one, or share your own and have the others connect to it.",
  "Eso vale en la misma Wi-Fi. Si te vas a otra aplicación, el viaje se para pa' todo el mundo.": "That works on the same Wi-Fi. If you switch to another app, the run stops for everybody.",
