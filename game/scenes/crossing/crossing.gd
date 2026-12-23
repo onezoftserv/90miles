@@ -163,6 +163,8 @@ var _lash: RescuePoint
 # a-flote: the point on a broken raft's deck where a rider in the water floats it again.
 var _refloat_point: RescuePoint
 var _dirty: bool = true
+# vale-la-pena, host: the seconds a companion aboard has been at the shared deck's oldest leak.
+var _crew_plug_s: float = 0.0
 var _resync_left_s: float = 0.0
 var _scroll_px: float = 0.0
 # Events up to this time have fired (a hair past the clock, so 0.1 s steps meet exact times).
@@ -1972,6 +1974,28 @@ func _drain_leaks(delta: float) -> void:
 		var vessel: VesselIntegrity = boards.get(vessel_peer) as VesselIntegrity if vessel_peer != 0 else integrity
 		if vessel != null and vessel.intact():
 			vessel.hit(tuning.leak_drain_per_s * bailed * delta)
+	_crew_plugs(delta)
+
+
+# Host, vale-la-pena: a companion aboard who plugs leaks (Papo) closes the shared deck's oldest one once
+# it has been at it for its time; the next takes as long again. Boards carry no companion.
+func _crew_plugs(delta: float) -> void:
+	if leaks.count_on(0) == 0 or not integrity.intact():
+		_crew_plug_s = 0.0
+		return
+	var wait_s: float = CompanionSkill.plug_wait(CompanionSkill.blocks_aboard(self, _peers))
+	if wait_s <= 0.0:
+		return
+	_crew_plug_s += delta
+	if _crew_plug_s < wait_s:
+		return
+	_crew_plug_s = 0.0
+	for leak: Dictionary in leaks.list:
+		if leak["vessel"] == 0:
+			leaks.plug(leak["id"])
+			break
+	_dirty = true
+	_sync_plug_points()
 
 
 # Every peer: one plug point on each open leak, for the riders aboard that vessel.
