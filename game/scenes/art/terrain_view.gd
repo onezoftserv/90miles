@@ -159,13 +159,14 @@ func _creep_on(delta: float) -> void:
 			creep.finish()
 
 
-# What the sea takes next and when, within the edge's own time: {cells, in_s}, or empty.
+# What the sea takes next and when, within the edge's own time: {cells, in_s}, or empty. A keeper that is held
+# (a filmed bot run) turns no tide, so the sea does not run up for one.
 func _coming() -> Dictionary:
 	var kept: Variant = get_parent().get(&"_session")
 	if paint == null or not is_instance_valid(kept) or not kept is Node:
 		return {}
 	var keeper: Node = (kept as Node).get_node_or_null(^"Tide")
-	return keeper.call(&"coming_flood", TideCreep.TURN_S) if keeper != null and keeper.get(&"live") == _grid else {}
+	return keeper.call(&"coming_flood", TideCreep.TURN_S) if keeper != null and keeper.can_process() and keeper.get(&"live") == _grid else {}
 
 
 # Builds again when the parent's grid is another one, has grown or was rewritten (the tide); keeps the foam on its cells.

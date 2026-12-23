@@ -682,5 +682,6 @@ func _on_travel(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: 
 	_leaving = false
 	# Nor what was still dying down: a burnt flare, a puff, the smoke of a patch put out.
 	for child: Node in get_children():
-		if child != smoke and not _spots.values().has(child):
+		var stays: bool = child == smoke or (child is LightSpot and _spots.values().has(child))
+		if not stays:
 			child.queue_free()

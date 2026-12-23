@@ -379,6 +379,25 @@ func test_solo_the_seas_edge_runs_over_the_sand_before_the_turn_and_the_ground_t
 	assert_eq(view.creep.way, TideCreep.Way.NONE, "and the sea is where the tiles say")
 
 
+## A filmed bot run steps the game by hand and holds the keeper: its tide never turns.
+func test_solo_the_sea_does_not_run_up_for_a_tide_that_is_held() -> void:
+	await _furnish()
+	var keeper := session.get_node(^"Tide") as TideKeeper
+	var view := island.get_node(^"Terrain") as TerrainView
+	view.set_process(false)
+	view._here_s = TerrainView.HERE_S + 1.0
+	_tide_at(keeper, view, 260.0)
+	view.settle()
+	view.creep.finish()
+	keeper.process_mode = Node.PROCESS_MODE_DISABLED
+	_tide_at(keeper, view, 267.0)
+	assert_false(keeper.coming_flood(TideCreep.TURN_S).is_empty(), "the clock says it comes")
+	assert_eq(view.creep.way, TideCreep.Way.NONE, "and nobody turns it")
+	keeper.process_mode = Node.PROCESS_MODE_INHERIT
+	_tide_at(keeper, view, 267.0)
+	assert_eq(view.creep.way, TideCreep.Way.COVER)
+
+
 ## A joined copy's clock can be some seconds behind the host's, or be set back over the turn.
 func test_solo_an_edge_caught_half_way_by_its_turn_runs_on() -> void:
 	await _furnish()
