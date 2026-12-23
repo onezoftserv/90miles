@@ -347,6 +347,24 @@ Input Reader State:
 """)
         self.assertEqual(check_android.key_devices(state), ["/dev/input/event1"])
 
+    def test_a_phone_that_is_not_there_yet_is_asked_for_root_again(self):
+        phone = check_android.Phone.__new__(check_android.Phone)
+        asked = []
+
+        def run(*args, **_more):
+            asked.append(args[0])
+            if asked.count("root") < 3 and args[0] == "root":
+                raise check_android.CheckError("adb: unable to connect for root: closed")
+            return ""
+
+        phone.run = run
+        with unittest.mock.patch.object(check_android.time, "sleep"):
+            phone.as_root()
+        self.assertEqual(asked, ["root", "wait-for-device"] * 3)
+        phone.run = unittest.mock.Mock(side_effect=check_android.CheckError("closed"))
+        with unittest.mock.patch.object(check_android.time, "sleep"), self.assertRaises(check_android.CheckError):
+            phone.as_root()
+
     def test_a_film_goes_through_a_log_too(self):
         with tempfile.TemporaryDirectory() as held, unittest.mock.patch.dict(sys.modules, {"PIL": unittest.mock.MagicMock()}):
             (Path(held) / "start.mp4").write_bytes(b"film" * 3000)
@@ -397,6 +415,9 @@ Input Reader State:
         fit = (ROOT / "game/scripts/phone/phone_fit.gd").read_text(encoding="utf-8")
         self.assertIn(f"const WORTH_FILLING: float = {check_android.WORTH_FILLING}", fit)
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
+        self.assertEqual(check_android.errors_in("E/ActivityManager(5): ANR in com.android.intentresolver (com.android.intentresolver/.ChooserActivity)\n"), [])
+        silent = f"E/ActivityManager(5): ANR in {check_android.PACKAGE} ({check_android.PACKAGE}/com.godot.game.GodotApp)"
+        self.assertEqual(check_android.errors_in(silent), [silent])
 
     def test_the_check_waits_for_what_a_slow_phone_says_late(self):
         logs = ["", "I/godot: x\n", "I/godot: PHONE NET lo 127.0.0.1\n", "never read"]
