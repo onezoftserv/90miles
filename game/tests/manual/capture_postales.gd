@@ -3,8 +3,8 @@ extends Node
 ## solo, lands it on the cay, takes the player out of the picture and saves what stands around a place of it, one
 ## screen pixel to a world pixel, in the master palette's colours. It needs a renderer, so not --headless:
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
-##       res://tests/manual/capture_postales.tscn -- --out=game/assets/art/postales [--only=sandbar,storm_family.hotel]
-## Then import twice. A new cay needs its line in SHOTS, and its picture in resources/vitrina_art.tres.
+##       res://tests/manual/capture_postales.tscn -- --out=res://assets/art/postales [--only=sandbar,storm_family.hotel]
+## Then import twice. A new cay needs its line in SHOTS, and its picture in resources/postales.tres.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const PALETTE: Texture2D = preload("res://assets/art/palette/master_palette.png")
@@ -110,8 +110,12 @@ func _take(id: String, settings: String) -> void:
 	var picture: Image = view.get_texture().get_image()
 	if raw:
 		picture.save_png(out.path_join(file_of(id).replace(".png", "_raw.png")))
-	in_palette(picture).save_png(out.path_join(file_of(id)))
-	print("POSTAL ", id)
+	var file: String = out.path_join(file_of(id))
+	var failed: Error = in_palette(picture).save_png(file)
+	if failed == OK:
+		print("POSTAL ", id)
+	else:
+		push_error("POSTAL %s: not saved to %s (%s)" % [id, file, error_string(failed)])
 	view.queue_free()
 	shell.queue_free()
 	await _wait(5)

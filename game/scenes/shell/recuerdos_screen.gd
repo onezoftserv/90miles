@@ -73,6 +73,9 @@ const LOG_HEADING: String = "Bitácora"
 const LOG_LANDED: String = "%d · Llegaste en %d días"
 const LOG_LOST: String = "%d · Isla %d, día %d · %s"
 const LOG_SHOWN: int = 4
+## la-vitrina: the most rows the log takes under the glass case, its heading among them, so the page keeps its size;
+## the oldest run goes first.
+const LOG_ROWS: int = 8
 const COST_LINE: String = "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 const COST_SHORT: String = "Cuesta %d puntos. Te faltan %d."
 const COST_SHORT_ONE: String = "Cuesta %d puntos. Te falta uno."
@@ -104,6 +107,11 @@ var ending_ids: Array[StringName] = []
 ## las-estampas-guardadas: the look the player stands in on the endings' pictures ("" for the slot's own);
 ## whoever opens the page sets it before `show_profile`.
 var pinta: String = ""
+## la-vitrina: the room of the log under the glass case, in rows; 0 where it scrolls (FingerMenus).
+var log_rows: int = LOG_ROWS:
+	set(value):
+		log_rows = value
+		_say_log()
 
 # la-vitrina: the cells after the level's line and after the points.
 var _level_bar: LevelBar = null
@@ -172,8 +180,8 @@ func show_profile(shown: Perfil) -> void:
 		learned.append(Habla.t(TAUGHT_LINE) % shown.taught_recipes.size())
 	if not learned.is_empty():
 		record.text += "\n" + " · ".join(learned)
-	log_label.text = log_text(shown)
-	endings_log.text = log_label.text
+	endings_log.text = log_text(shown)
+	_say_log()
 	stamp.pinta = pinta
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
@@ -412,12 +420,36 @@ func toggle(id: StringName) -> bool:
 	return now
 
 
-## la-bitacora: the log's text for `shown`: a heading and its last runs, newest first ("" with none).
-static func log_text(shown: Perfil) -> String:
+# The log beside the keepsakes, with as many of the last runs as `log_rows` has room for.
+func _say_log() -> void:
+	if perfil == null or log_label == null:
+		return
+	var runs: int = LOG_SHOWN
+	log_label.text = log_text(perfil, runs)
+	while log_rows > 0 and runs > 1 and _rows_in(log_label) > log_rows:
+		runs -= 1
+		log_label.text = log_text(perfil, runs)
+
+
+# How many rows `label`'s text takes at the least width it is given.
+static func _rows_in(label: Label) -> int:
+	var font: Font = label.get_theme_font(&"font")
+	var tall: int = label.get_theme_font_size(&"font_size")
+	var rows: int = 0
+	for row: String in label.text.split("\n"):
+		var paragraph := TextParagraph.new()
+		paragraph.width = label.custom_minimum_size.x
+		paragraph.add_string(row, font, tall)
+		rows += paragraph.get_line_count()
+	return rows
+
+
+## la-bitacora: the log's text for `shown`: a heading and its last `runs`, newest first ("" with none).
+static func log_text(shown: Perfil, runs: int = LOG_SHOWN) -> String:
 	if shown == null or shown.run_log.is_empty():
 		return ""
 	var lines := PackedStringArray([Habla.t(LOG_HEADING)])
-	for entry: Dictionary in shown.run_log.slice(0, LOG_SHOWN):
+	for entry: Dictionary in shown.run_log.slice(0, runs):
 		var read: String = Finales.title(StringName(entry.get("ending", "")))
 		if not read.is_empty():
 			lines.append(Habla.t(LOG_ENDING) % [entry["number"], read, entry["days"]])

@@ -20,6 +20,10 @@ func _tag(health: float) -> NameTag:
 	return tag
 
 
+func _fill(tag: NameTag) -> ColorRect:
+	return tag.strip.get_node(^"Fill") as ColorRect
+
+
 func test_the_strip_turns_where_the_salud_row_does() -> void:
 	assert_eq(NameTag.color_at(99.0), HudStyle.GREEN)
 	assert_eq(NameTag.color_at(MeterBar.WARN_LOW), HudStyle.ORANGE)
@@ -27,25 +31,42 @@ func test_the_strip_turns_where_the_salud_row_does() -> void:
 
 
 func test_a_sliver_of_health_is_a_pixel_and_none_is_none() -> void:
-	var fill := _tag(1.0).get_node(^"Strip/Fill") as ColorRect
+	var fill: ColorRect = _fill(_tag(1.0))
 	assert_eq(fill.size, Vector2(1.0, 2.0))
 	assert_eq(fill.color, HudStyle.ALERT)
-	assert_eq((_tag(0.0).get_node(^"Strip/Fill") as ColorRect).size.x, 0.0)
-	assert_eq((_tag(50.0).get_node(^"Strip/Fill") as ColorRect).size.x, NameTag.STRIP_WIDTH / 2.0)
+	assert_eq(_fill(_tag(0.0)).size.x, 0.0)
+	assert_eq(_fill(_tag(50.0)).size.x, NameTag.STRIP_WIDTH / 2.0)
 
 
 func test_the_name_has_its_dark_line_and_its_own_light() -> void:
 	var tag := _tag(40.0)
 	assert_eq(tag.label.get_theme_constant(&"outline_size"), 2)
 	assert_eq(tag.label.get_theme_color(&"font_outline_color"), HudStyle.OUTLINE)
-	assert_eq((tag.material as CanvasItemMaterial).light_mode, CanvasItemMaterial.LIGHT_MODE_UNSHADED, "the night does not dim it")
-	for part: NodePath in [^"Label", ^"Strip", ^"Strip/Fill"]:
-		assert_true((tag.get_node(part) as CanvasItem).use_parent_material, str(part))
+
+
+# The night is a dark sheet over the world, on a layer of its own: a light of its own did not save the name from it.
+func test_the_night_does_not_lie_on_the_name() -> void:
+	var tag := _tag(40.0)
+	assert_gt(tag.over.layer, NightDarkness.LAYER, "over the dark")
+	assert_lt(tag.over.layer, CrossingHud.LAYER, "under the HUD")
+	assert_true(tag.over.follow_viewport_enabled, "it goes with the world")
+	var body := tag.get_parent() as Node2D
+	body.position = Vector2(120.0, 48.0)
+	tag.refresh()
+	assert_eq(tag.over.offset, tag.global_position, "over the friend's head wherever they go")
+	assert_true(tag.over.visible)
+	body.hide()
+	tag.refresh()
+	assert_false(tag.over.visible, "and gone with them")
+	body.show()
+	tag.meters.health = SurvivalMeters.MAX_VALUE
+	tag.refresh()
+	assert_false(tag.over.visible, "nothing over a healthy friend")
 
 
 func test_the_name_stands_clear_of_the_strip_and_the_strip_of_the_hair() -> void:
 	var tag := _tag(40.0)
-	var strip := tag.get_node(^"Strip") as ColorRect
+	var strip: ColorRect = tag.strip
 	assert_eq(tag.label.position.y, NameTag.LABEL_TOP_PX, "where the prompt measures from")
 	assert_lte(tag.label.get_rect().end.y, strip.position.y + 0.5)
 	assert_eq(strip.get_rect().end.y, NameTag.ANCHOR_GAP_PX, "the strip ends on the head's anchor")

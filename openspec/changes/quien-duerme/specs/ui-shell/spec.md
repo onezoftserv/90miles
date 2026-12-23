@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Who sleeps is seen
-While this peer's own player rests with their eyes closed, a picture SHALL stand over the lines of "Eyes closed": every member of the party who rests, this player first, sat asleep in their own look and pinta at twice the size they have on the island. By the picture's people SHALL stand the fire when this player sleeps by one, a palm in a siesta or a wait for the dark in the shade, or the family's bed with its net down, which holds its sleepers, for whoever lies in it. Under them SHALL run the day's strip of the clock, its marker at the hour now. The "z" SHALL rise from this player's head. Nothing of the island outside SHALL be told by it. Somebody who lies down or gets up SHALL come into it or leave it at once. One offline player sees themselves.
+While this peer's own player rests with their eyes closed, a picture SHALL stand over the lines of "Eyes closed": every member of the party who rests, this player first, sat asleep in their own look and pinta at twice the size they have on the island. By the picture's people SHALL stand the fire when this player sleeps by one, a palm in a siesta or a wait for the dark in the shade, or the family's bed with its net down, which holds its sleepers, for whoever lies in it. Under them SHALL run the day's strip of the clock, its marker at the hour now. The "z" SHALL rise from this player's head. The fire, the breath and the "z" SHALL keep their own pace however fast the rest makes the world run. Nothing of the island outside SHALL be told by it. Somebody who lies down or gets up SHALL come into it or leave it at once. One offline player sees themselves.
 
 #### Scenario: One player by their fire
 - **GIVEN** one offline player who lies down at night by a lit fire
@@ -14,17 +14,22 @@ While this peer's own player rests with their eyes closed, a picture SHALL stand
 - **THEN** the sleeper sees both, one on each side of the fire, and "2 de 3 durmiendo. Falta" with the third one's name
 
 ### Requirement: The lines of the dominoes table stand in a window
-While this peer's own player sits at the dominoes table, what they do, the count and how to get up SHALL stand in one window as wide as its words, under the objective's row and off the middle of the screen. A short line shown meanwhile SHALL stand under that window.
+While this peer's own player sits at the dominoes table, what they do, the count and how to get up SHALL stand in one window as wide as its words, under the objective's row and off the middle of the screen, and under any window of the HUD that already stands there (a friend's note, a boss's bar). A short line shown meanwhile SHALL stand under that window.
 
 #### Scenario: Sitting down to play
 - **GIVEN** two players at the table
 - **WHEN** the game starts
 - **THEN** both see themselves and the table with no words over them, and the three lines in the window above
 
-#### Scenario: One player offline
-- **GIVEN** a run with exactly 1 player
+#### Scenario: One player offline with a companion
+- **GIVEN** a run with exactly 1 player and a companion near the table
+- **WHEN** they sit down to play
+- **THEN** the window says what they do and how to get up, with no count
+
+#### Scenario: One player offline with nobody near
+- **GIVEN** a run with exactly 1 player and no companion near the table
 - **WHEN** they ask to play
-- **THEN** no window opens: the table takes two, and the line says so
+- **THEN** no window opens, and the line says it takes somebody to play with
 
 ## MODIFIED Requirements
 

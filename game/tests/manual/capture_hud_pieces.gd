@@ -158,6 +158,11 @@ func _crew() -> void:
 	await _save("crew")
 	meters.set_status(DataEnums.Status.BLEEDING, false)
 	WeatherManager.sky.weather.start_weather(WeatherCycle.DEFAULT_ID)
+	var time_s: float = _shell.session.climate.time_of_day_s
+	WeatherManager.sky.start_at(600.0)
+	await _frames(SETTLE_FRAMES * 3)
+	await _save("crew_night")
+	WeatherManager.sky.start_at(time_s)
 	for peer_id: int in CREW:
 		session._dropped.erase(peer_id)
 		session.body(peer_id).global_position = Vector2(-900.0, -900.0)
@@ -242,6 +247,18 @@ func _note() -> void:
 			await _place((node as Node2D).global_position + Vector2(0.0, 12.0))
 			await _press()
 			await _save("note")
+			var bar: StormBar = _shell.hud.storm_bar
+			bar.set_process(false)
+			bar.title = "El ciclón" if not Habla.english() else "The hurricane"
+			bar.line = "La mar sigue subiendo." if not Habla.english() else "The sea is still rising."
+			bar.share = 0.6
+			bar.shown = true
+			bar.visible = true
+			bar.plate.face = (load("res://resources/hurricane_tuning.tres") as HurricaneTuning).bar_face
+			bar.draw_as(true)
+			await _frames(4)
+			await _save("note_in_the_storm")
+			bar.set_process(true)
 			_shell.hud.sign_note.close()
 			await _frames(4)
 			return
@@ -581,8 +598,6 @@ func _watching() -> void:
 	await _frames(4)
 	_body.meters._die(DeathCause.OTHER)
 	await _frames(SETTLE_FRAMES * 4)
-	_shell.hud.notice.show_line("The bag is out of fresh water." if Habla.english() else "Se acabó el agua dulce de la jaba.", 30.0, HudNotice.Priority.ALERT)
-	await _frames(12)
 	await _save("watching")
 
 

@@ -40,6 +40,9 @@ func _perfil() -> Perfil:
 	perfil.add_count(Perfil.ROUTE_COUNT % "raft")
 	for number: int in 4:
 		perfil.run_log.append({"number": 24 - number, "landed": false, "days": 12, "islands": 4, "end": "Guardacostas", "ending": ""})
+	# A second line under the record: the fullest page.
+	perfil.carried_xp[int(DataEnums.Skill.values()[0])] = 1000
+	perfil.taught_recipes = PackedStringArray(["pesquero"])
 	assert_true(Puntos.buy(perfil, &"aguante"))
 	return perfil
 
@@ -167,6 +170,21 @@ func test_the_page_keeps_its_size_and_every_row_its_words_in_both_languages() ->
 		for row: Button in page.seen_page.buttons():
 			_has_all_its_words(row, language)
 		page.free()
+
+
+# Four runs that ended in long words, under two lines of record, pushed the paper and its buttons 9 px down.
+func test_the_log_says_the_runs_that_fit_and_the_endings_side_all_of_them() -> void:
+	Habla.set_locale("en")
+	var perfil := _perfil()
+	for entry: Dictionary in perfil.run_log:
+		entry["died_of"] = String(DeathCause.HURRICANE)
+	var page := _page(perfil)
+	assert_lte(page._rows_in(page.log_label), RecuerdosScreen.LOG_ROWS)
+	assert_gte(page.log_label.text.count("\n"), 1, "the last run always")
+	assert_string_contains(page.log_label.text, "24 · ", "newest first")
+	assert_eq(page.endings_log.text, RecuerdosScreen.log_text(perfil), "every run it has")
+	page.log_rows = 0
+	assert_eq(page.log_label.text, page.endings_log.text, "and where it scrolls too")
 
 
 func _has_all_its_words(row: Button, language: String) -> void:

@@ -44,6 +44,15 @@ func test_solo_the_strip_shows_what_you_ride_and_the_swimmer_you_become() -> voi
 	assert_eq(_strip(&"turtle").ride_cell(), CrossingHud.Mark.RIDES + DataEnums.Vessel.TURTLE)
 
 
+# The dolphins carry whoever swims, with no wood to lose: the strip drew the swimmer alone.
+func test_solo_every_way_off_shows_its_own_vessel() -> void:
+	for id: StringName in GameState.content.list_ids(&"routes"):
+		var route := GameState.content.get_entry(&"routes", id) as RouteData
+		var hud: CrossingHud = _strip(id)
+		assert_eq(hud.ride_cell(), CrossingHud.Mark.RIDES + int(route.vessel), id)
+		hud.get_parent().free()
+
+
 func test_the_ride_sails_from_one_shore_to_the_other_inside_the_strip() -> void:
 	var hud: CrossingHud = _strip(&"raft")
 	var crossing := hud.get_parent() as Crossing
@@ -99,6 +108,7 @@ func test_solo_the_tide_is_no_news_at_sea() -> void:
 	var mark := hud.get_node(NodePath(TideMark.NAME)) as TideMark
 	assert_true(mark.visible, "on the island")
 	assert_true(hud.panel_rects().has(mark.get_global_rect()), "and what is drawn over the world keeps clear of it")
+	assert_lt(mark.get_index(), hud.sign_note.get_index(), "a page being read lies over it")
 	session.body(1).left_island = true
 	hud.refresh()
 	assert_false(mark.visible, "at sea")

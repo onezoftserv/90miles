@@ -57,6 +57,9 @@ static func refresh_on(hud: Node, session: CoopSession, beside: Control, away: b
 		# What is drawn over the world keeps clear of it, as of the windows.
 		mark.add_to_group(RunHud.AVOID_GROUP)
 		hud.add_child(mark)
+		# Beside the clock in the tree too, so a paper being read lies over it as it lies over the clock.
+		if beside != null and is_instance_valid(beside) and beside.get_parent() == hud:
+			hud.move_child(mark, beside.get_index() + 1)
 	var keeper := TideKeeper.of(session) if session != null and is_instance_valid(session) else null
 	var shown: bool = not away and keeper != null and keeper.tuning != null and beside != null and is_instance_valid(beside) and beside.is_visible_in_tree()
 	mark.visible = shown

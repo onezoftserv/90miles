@@ -32,6 +32,7 @@ func _init(shown: RunPrize) -> void:
 	add_theme_constant_override(&"separation", 6)
 	well.name = "Well"
 	well.theme_type_variation = &"HudSlotSelected"
+	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	well.custom_minimum_size = Vector2(WELL_PX, WELL_PX)
 	well.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	add_child(well)

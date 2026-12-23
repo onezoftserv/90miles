@@ -9,7 +9,7 @@ extends RefCounted
 const TALL: float = 32.0
 const GAP: int = 4
 ## The list of "Lo visto", as wide as its longest heading with its cells.
-const SEEN_LIST_PX: float = 248.0
+const SEEN_LIST_PX: float = 270.0
 ## The least width of a button that stands alone at a window's foot.
 const FOOT_WIDTH: float = 128.0
 ## A window that needs the room takes all of the picture but this.
@@ -176,6 +176,8 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.add_child(more)
 	for label: Label in [screen.level, screen.record, screen.log_label]:
 		_move(label, more)
+	# It scrolls there, so it tells every run it has.
+	screen.log_rows = 0
 	var box := scrolled(more)
 	# The endings' side has a picture there instead.
 	screen.level.visibility_changed.connect(func() -> void:

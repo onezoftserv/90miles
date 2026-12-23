@@ -642,6 +642,7 @@ func _heading(text: String) -> HBoxContainer:
 	label.text = text
 	row.add_child(label)
 	var rule := HSeparator.new()
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rule.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(rule)

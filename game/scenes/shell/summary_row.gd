@@ -34,6 +34,8 @@ func _init() -> void:
 	add_theme_constant_override(&"separation", 6)
 	well.name = "Well"
 	well.clip_contents = true
+	# A finger that starts on it moves the list, as anywhere else in the row.
+	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	well.custom_minimum_size = Vector2(WELL_PX, WELL_PX)
 	well.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	add_child(well)
@@ -46,7 +48,9 @@ func _init() -> void:
 	end.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	add_child(end)
 	# Clear of the list's scroll bar.
-	add_child(Control.new())
+	var clear := Control.new()
+	clear.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(clear)
 	fate = _make_label("Fate")
 	fate.add_theme_color_override(&"font_color", PrizeRow.TITLE_INK)
 	nickname = _make_label("Nickname")

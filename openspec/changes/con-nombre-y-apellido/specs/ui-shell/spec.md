@@ -22,17 +22,17 @@ While a run that cannot start yet is being made, the screen SHALL show the voyag
 - **THEN** the raft rides over the line until it is ready, and both go together
 
 ### Requirement: The look of what a dead player reads
-While a dead player watches a teammate, the line that says whether they come back and the line of what their hands can do SHALL stand in one window centred over "Mirando a:", as wide as its words, with every key and button drawn as a key. A notice SHALL stand over that window, never on it, and go back to its own row when the window goes. A solo player has no such window: their death ends the run.
+While a dead player watches a teammate, the line that says whether they come back and the line of what their hands can do SHALL stand in one window centred over "Mirando a:", as wide as its words, with every key and button drawn as a key, clear of "Mirando a:". A solo player has no such window: their death ends the run.
 
 #### Scenario: Dead beside a friend
 - **GIVEN** two players offline from the net on one machine, one of them dead and watching the other
-- **WHEN** a notice says that the water ran out
-- **THEN** the notice, the window of the two lines and "Mirando a:" stand one over another with none of their words covered
+- **WHEN** they look for what they can still do
+- **THEN** the window of the two lines stands over "Mirando a:" with none of their words covered, and E and F are drawn as keys
 
 #### Scenario: One player offline
 - **GIVEN** a run with exactly 1 player
 - **WHEN** they play
-- **THEN** no such window exists and the notices stay in their row
+- **THEN** no such window exists
 
 ### Requirement: One name for each key
 A key with a name instead of a letter SHALL have the same name in every line of the game: in Spanish Mayús, Ctrl, Alt, Intro, Espacio and Tab, in English Shift, Ctrl, Alt, Enter, Space and Tab.
@@ -43,12 +43,17 @@ A key with a name instead of a letter SHALL have the same name in every line of 
 - **THEN** it says "Espacio", as "Controles" does
 
 ### Requirement: The look of a dare
-While a friend dares the player to rock, paper, scissors, or the player has a hand to choose, the line of "The hands on screen" SHALL stand right over the item line, in the player's letter size, with every key and button drawn as a key, and a notice SHALL stand over it. Meanwhile the item line SHALL not say that the give key gives anything, and while a hand is to be chosen it SHALL not show at all. A solo player is never dared and has no such line.
+While a friend within reach dares the player to rock, paper, scissors, or the player has a hand to choose, the line of "The hands on screen" SHALL stand right over the item line, in the player's letter size, with every key and button drawn as a key, and a notice SHALL stand over it. Meanwhile the item line SHALL not say that the give key gives anything, and while a hand is to be chosen it SHALL not show at all. A solo player is never dared and has no such line.
 
 #### Scenario: Three hands and a notice
 - **GIVEN** two players, one of them choosing a hand with a coconut picked in the strip
 - **WHEN** a notice says that the water ran out
 - **THEN** the notice stands over the three hands, each beside its key, and nothing says that a key drinks or gives the coconut
+
+#### Scenario: The friend walks off
+- **GIVEN** two players, one dared by the other
+- **WHEN** the one who dared walks out of reach
+- **THEN** the line goes and the item line says again what the give key does; it comes back when they do
 
 ### Requirement: The look of a lost connection
 The window that says the connection with the host was lost SHALL stand over the menus' own sea and sky, darkened, and not over a black screen, and its buttons SHALL have the menus' pictures. A question's window SHALL be as tall as what it says. A solo player loses no host.

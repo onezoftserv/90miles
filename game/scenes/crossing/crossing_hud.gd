@@ -649,11 +649,12 @@ func drift_rect() -> Rect2:
 	return Rect2(track.position.x, track.end.y + 2.0, track.size.x, DRIFT_HEIGHT_PX)
 
 
-## lo-que-viene: the cell the viewer is drawn with: their vessel's, or a swimmer's with none left under them.
+## lo-que-viene: the cell the viewer is drawn with: their vessel's, or a swimmer's with none left under them. The
+## dolphins carry whoever swims, so they have no wood to lose.
 func ride_cell() -> int:
 	var crossing := get_parent() as Crossing
 	var vessel: DataEnums.Vessel = DataEnums.Vessel.SWIMMERS
-	if crossing != null and crossing.route != null and crossing.vessel_of(_viewer()).intact():
+	if crossing != null and crossing.route != null and (crossing.route.riders_swim or crossing.vessel_of(_viewer()).intact()):
 		vessel = crossing.route.vessel
 	return Mark.RIDES + int(vessel)
 

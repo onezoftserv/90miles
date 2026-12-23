@@ -3,6 +3,7 @@ extends GutTest
 ## window turns red for a blow and not for a bad temper; it stays as wide whatever it says, under the rows, and
 ## goes under a note; a mark's words keep clear of a bubble.
 
+const RUN_HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const VIEW_PX: float = 640.0
 ## The meters' window ends before this, and the teammates' starts after its mirror.
 const SIDES_PX: float = 140.0
@@ -110,6 +111,27 @@ func test_the_window_goes_under_a_note() -> void:
 	assert_gte(BossBar.top_px(piece, ""), note.get_global_rect().end.y, "the chest's note is read")
 	note.hide()
 	assert_eq(BossBar.top_px(piece, ""), BossBar.TOP_PX, "and back up when it goes")
+
+
+# A found page is read in the hurricane, minutes under a roof: its bar stood over the words and over how to put it away.
+func test_solo_a_paper_being_read_is_not_covered() -> void:
+	var session: CoopSession = CrossingRig.make_session(self, 1)
+	var hud := RUN_HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, CoopSession.HOST_ID, true)
+	hud.refresh()
+	var piece: BossPlate = hud.storm_bar.plate
+	assert_eq(BossBar.top_px(piece, "La mar sube"), BossBar.TOP_PX)
+	var board := IslandSign.new()
+	board.line_es = "Mamá: si lees esto es que llegué. " .repeat(4)
+	board.line_en = board.line_es
+	add_child_autofree(board)
+	session.body(CoopSession.HOST_ID).global_position = board.global_position
+	hud.sign_note.open(board)
+	assert_true(hud.sign_note.is_open())
+	assert_gte(BossBar.top_px(piece, "La mar sube"), hud.sign_note.card_rect().end.y, "the bar goes under the page")
+	hud.sign_note.close()
+	assert_eq(BossBar.top_px(piece, "La mar sube"), BossBar.TOP_PX, "and back up when it is put away")
 
 
 func test_a_sliver_of_health_is_seen() -> void:

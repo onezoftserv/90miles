@@ -3,7 +3,8 @@ extends Control
 ## quien-duerme (rest-and-sleep "Who sleeps is seen"): what stands over the lines while this
 ## player's eyes are closed: everybody of the party who rests, sat asleep in their own look at twice its
 ## size, by the fire they sleep by, in the palm's shade by day, or the family's bed with its net down;
-## under them the day's strip, whose marker runs as the night does. Drawing only.
+## under them the day's strip, whose marker runs as the night does. A party that rests runs the world several
+## times faster (RestKeeper): the fire and whoever breathes keep the viewer's own time. Drawing only.
 
 ## What stands by the sleepers.
 enum By {NOTHING, FIRE, PALM, BED}
@@ -51,6 +52,20 @@ func _init() -> void:
 	strip.size = Vector2(DayStripView.BOX_SIZE)
 	strip.position = Vector2(floorf((SIZE_PX.x - strip.size.x) * 0.5), STRIP_Y)
 	add_child(strip)
+
+
+# Set before the pictures' own step of this frame: a parent goes first.
+func _process(_delta: float) -> void:
+	if is_visible_in_tree():
+		keep_time()
+
+
+## The pictures at their own pace, however fast the world runs now.
+func keep_time() -> void:
+	for piece: Node in _people.get_children():
+		var drawn := piece as AnimatedSprite2D
+		if drawn != null:
+			drawn.speed_scale = EarClock.at_rate(1.0, Engine.time_scale)
 
 
 ## Draws the sleepers `who` ({slot, pinta}, this player first) with `by` beside them, and the day's

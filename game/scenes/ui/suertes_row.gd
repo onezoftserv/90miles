@@ -1,7 +1,7 @@
 class_name SuertesRow
 extends Label
 ## a-quien-le-toca (ui-shell "The hands on screen"): the line over the bag while the local player is dared
-## to rock, paper, scissors or plays it: who dares and the key that takes it, then the three hands with
+## to rock, paper, scissors or plays it: who dares and the key that takes it while the two are in reach, then the three hands with
 ## their keys and the seconds left. While a hand is to be chosen the three keys choose it and do nothing
 ## else. Never solo.
 
@@ -54,7 +54,8 @@ func line(text: HudText, locale: String) -> String:
 		for action: StringName in ACTIONS:
 			keys.append(InputLabels.label_for(action, hud.device, text, locale))
 		return text.line(&"suertes_hands", locale) % keys + "  %d" % ceili(keeper.choose_left_s)
-	if keeper.dared_by != 0 and keeper.may_play(hud.local_peer):
+	# Out of reach the give key throws or sets down again, as the item line says, until they stand together.
+	if keeper.dared_by != 0 and keeper.may_play(hud.local_peer) and hud.strip.give_receiver() != null:
 		return text.line(&"suertes_dared", locale) % [hud.session.player_name(keeper.dared_by), InputLabels.label_for(&"give_item", hud.device, text, locale)]
 	return ""
 

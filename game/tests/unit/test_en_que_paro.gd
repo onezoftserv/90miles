@@ -180,3 +180,13 @@ func test_an_ending_shows_its_mark_among_the_prizes() -> void:
 	autofree(ending)
 	assert_eq(ending.icon.texture, ART.marks[&"ending"], "one with no stamp of its own")
 	assert_eq(ending.icon.stretch_mode, TextureRect.STRETCH_KEEP_CENTERED, "at its own size")
+
+
+# On a phone the list moves under a finger wherever it lands.
+func test_nothing_in_the_list_stops_a_finger() -> void:
+	var made := _run(40)
+	_dead(made, "Tito", 1, DeathCause.OTHER)
+	var screen := _screen(made)
+	for part: Node in (screen.get_node(^"%Scroll") as ScrollContainer).find_children("*", "Control", true, false):
+		if not part is BaseButton and not part is ScrollBar:
+			assert_ne((part as Control).mouse_filter, Control.MOUSE_FILTER_STOP, "%s" % part.get_path())

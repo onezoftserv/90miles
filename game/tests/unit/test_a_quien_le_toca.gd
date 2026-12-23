@@ -163,6 +163,12 @@ func test_the_line_and_the_keys() -> void:
 	assert_eq(row.line(text, "es"), "")
 	hands.answer_dare(TITA, HOST)
 	assert_string_contains(row.line(text, "es"), "te reta")
+	var tita: PlayerBody = session.body(TITA)
+	var near: Vector2 = tita.position
+	tita.position = near + Vector2(2.0 * CreatureNav.TILE, 0.0)
+	assert_eq(row.line(text, "es"), "", "out of reach the same key throws, and only the item line speaks of it")
+	tita.position = near
+	assert_string_contains(row.line(text, "es"), "te reta", "and it comes back with her")
 	hands.answer_dare(HOST, TITA)
 	assert_string_contains(row.line(text, "es"), "Papel")
 	row._process(0.0)

@@ -260,14 +260,13 @@ func test_the_keys_are_only_for_a_dead_coop_player_who_watches() -> void:
 
 
 # con-nombre-y-apellido: the two lines hung over the sea as bare words, the keys among them as letters.
-func test_what_a_dead_player_reads_stands_in_a_window_and_the_notices_over_it() -> void:
+func test_what_a_dead_player_reads_stands_in_a_window() -> void:
 	_party([TITA])
 	var hud := HUD_SCENE.instantiate() as RunHud
 	add_child_autofree(hud)
 	hud.bind(session, HOST, false)
 	hud.refresh()
 	var keys := hud.get_node(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
-	var place: float = hud.notice.top_y()
 	session.body(HOST).meters._die(DeathCause.OTHER)
 	hud.spectate.update()
 	keys._process(0.0)
@@ -278,15 +277,15 @@ func test_what_a_dead_player_reads_stands_in_a_window_and_the_notices_over_it() 
 	assert_lte(window.end.y, hud.watching_panel.position.y - 1.0, "over the watching line")
 	assert_almost_eq(window.get_center().x, hud.watching_panel.get_rect().get_center().x, 1.0)
 	hud.notice.show_line("Se acabó el agua.", 5.0, HudNotice.Priority.ALERT)
-	hud.notice._process(HudNotice.POP_STEP_S * 4.0)
-	assert_lt(hud.notice.panel.get_rect().end.y, window.position.y, "a notice stands over the window")
+	hud.body_tells.watch()
+	hud.body_tells.step(60.0)
+	hud.refresh_watching()
+	hud.strip.refresh()
+	assert_false(hud.notice.panel.is_visible_in_tree(), "their own rows are away, the notices' among them, so nothing lies on it")
 	session.body(HOST).meters.dead = false
 	hud.spectate.update()
 	keys._process(0.0)
 	assert_false(keys.hint_shown())
-	hud.notice.clear()
-	assert_eq(hud.notice.top_y(), place, "and goes back to its place")
-	hud.notice.show_line("Se acabó el agua.", 5.0, HudNotice.Priority.ALERT)
 	assert_eq(hud.notice.top_y(), HudNotice.ROW_Y)
 
 

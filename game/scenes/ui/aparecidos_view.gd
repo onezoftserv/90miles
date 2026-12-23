@@ -29,6 +29,8 @@ var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 var clock: Callable = func() -> float: return 0.0
 ## Nothing is drawn while a screen is shown over the run.
 var screen_shown: bool = false
+## The top HUD windows on show, which the false boat slides clear of as a true one does (RunHud).
+var avoid: Callable = func() -> Array[Rect2]: return []
 ## The two arrow textures the false arrow borrows (the real SiteArrow, set by RunHud).
 var arrow_source: SiteArrow = null
 var tuning: AnimoTuning = AnimoTuning.load_default()
@@ -168,7 +170,9 @@ func chip_rect() -> Rect2:
 	if _shown == null or _shown.kind != Aparecidos.Kind.FALSE_PATROL:
 		return Rect2()
 	var room: float = PatrolHorizon.BAND_WIDTH - PatrolHorizon.CHIP_SIZE.x - 2.0 * PatrolHorizon.edge_px()
-	var left: float = PatrolHorizon.edge_px() + roundf(_shown.band * room)
+	var windows: Array[Rect2] = []
+	windows.assign(avoid.call())
+	var left: float = PatrolHorizon.slide(PatrolHorizon.edge_px() + roundf(_shown.band * room), windows)
 	return Rect2(Vector2(left, PatrolHorizon.MARK_TOP_PX), PatrolHorizon.CHIP_SIZE)
 
 
@@ -192,10 +196,18 @@ func _draw() -> void:
 			if lit:
 				_draw_arrow()
 		Aparecidos.Kind.FALSE_PATROL:
-			if lit:
-				var chip: Texture2D = get_theme_icon(PatrolHorizon.OUTLINE_ICON, PatrolHorizon.ICON_TYPE)
-				if chip != null:
-					draw_texture(chip, chip_rect().position)
+			_draw_chip(lit)
+
+
+# lo-que-viene: the false boat in the window a true one has, its bow to the view's middle; it never shows colours,
+# which is what tells it from a true one.
+func _draw_chip(lit: bool) -> void:
+	var at: Rect2 = chip_rect()
+	draw_style_box(get_theme_stylebox(&"panel", PatrolHorizon.FRAME), at.grow(PatrolHorizon.FRAME_PX))
+	var chip: Texture2D = get_theme_icon(PatrolHorizon.OUTLINE_ICON, PatrolHorizon.ICON_TYPE)
+	if lit and chip != null:
+		var wide: float = -at.size.x if at.get_center().x > PatrolHorizon.BAND_WIDTH / 2.0 else at.size.x
+		draw_texture_rect(chip, Rect2(at.position, Vector2(wide, at.size.y)), false)
 
 
 # The figure, feet at its anchor: the slot's own person, or their head and shoulders on water.

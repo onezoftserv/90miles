@@ -351,6 +351,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(aparecidos, marks.get_index())
 	aparecidos.to_hud = world_to_hud
 	aparecidos.arrow_source = site_arrow
+	aparecidos.avoid = top_window_rects
 	aparecidos.screen_shown = screen_shown
 	aparecidos.bind(session, local_peer_id)
 	# island-threats: the night raid's warning on the notice row.

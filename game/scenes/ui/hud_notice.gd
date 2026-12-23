@@ -41,7 +41,7 @@ enum Priority { NEWS, ALERT, REFUSAL }
 ## en-la-mala: the longest a line waits in the slot before it is dropped.
 const WAIT_MAX_S: float = 8.0
 
-## con-nombre-y-apellido: how far the row stands over its place, for a window under it (AnimaControl's).
+## con-nombre-y-apellido: how far the row stands over its place, for a window under it (SuertesRow).
 var raised_px: float = 0.0:
 	set(value):
 		if raised_px != value:

@@ -129,8 +129,8 @@ static func place(piece: Control, text: String) -> void:
 	piece.size = at.size
 
 
-## Where the window of `piece` starts, with room for `text` under its bar: TOP_PX, or under the libreta's card or the
-## note that is up there.
+## Where the window of `piece` starts, with room for `text` under its bar: TOP_PX, or under the libreta's card, the
+## note or the paper being read that is up there.
 static func top_px(piece: Control, text: String) -> float:
 	var top: float = TOP_PX
 	if not piece.is_inside_tree():
@@ -142,9 +142,14 @@ static func top_px(piece: Control, text: String) -> float:
 	return top
 
 
-# The note and the card that stand under the HUD's rows now, from the top down (the card goes under the note).
+# The paper being read, the note and the card that stand under the HUD's rows now, from the top down (the card goes
+# under the note).
 static func _above(piece: Control) -> Array[Rect2]:
 	var up: Array[Rect2] = []
+	for node: Node in piece.get_tree().get_nodes_in_group(SignNote.GROUP):
+		var paper := node as SignNote
+		if paper != null and paper.is_open():
+			up.append(paper.card_rect())
 	for node: Node in piece.get_tree().get_nodes_in_group(NoteLabel.GROUP):
 		var note := node as Control
 		if note != null and note.is_visible_in_tree():

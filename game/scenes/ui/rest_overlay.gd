@@ -107,7 +107,7 @@ func _process(delta: float) -> void:
 			_draw_line()
 	_place_line()
 	if _title.visible and not _eyes_open:
-		_z_s = fmod(_z_s + delta, Z_RISE_S)
+		_z_s = fmod(_z_s + EarClock.s(delta), Z_RISE_S)
 		_draw_zs()
 
 
@@ -131,26 +131,39 @@ func _place_line() -> void:
 	var tall: Vector2 = Vector2(Letra.width_px(_line.text) + 2.0 * HudStyle.WORDS_PAD, Letra.row_px() + 2.0)
 	_line_panel.size = tall.max(_line_panel.get_combined_minimum_size())
 	var rect := Rect2(Vector2(floorf(LINE_RECT.get_center().x - _line_panel.size.x * 0.5), LINE_RECT.position.y), _line_panel.size)
-	var own: CoopSession = session if is_instance_valid(session) else CoopSession.of(self)
-	if own != null and is_inside_tree():
-		for node: Node in get_tree().get_nodes_in_group(RunHud.GROUP):
-			var hud := node as RunHud
-			if hud == null or hud.session != own:
-				continue
-			var windows: Array[Rect2] = hud.panel_rects()
-			if _table.visible:
-				windows.append(table_rect())
-			for i: int in 4:
-				var moved: bool = false
-				for blocker: Rect2 in windows:
-					if blocker.intersects(rect) and blocker.end.y > HUD_ROWS_END_Y:
-						rect.position.y = blocker.end.y + LINE_GAP_PX
-						moved = true
-				if not moved:
-					break
+	var windows: Array[Rect2] = _hud_windows()
+	if _table.visible:
+		windows.append(table_rect())
+	rect = _under(rect, windows)
 	_under_page = rect.position.y > LINE_RECT.position.y
 	_line_panel.position = rect.position
 	_line_panel.visible = _line_wanted()
+
+
+# The windows of this session's HUD on show, in HUD pixels.
+func _hud_windows() -> Array[Rect2]:
+	var windows: Array[Rect2] = []
+	var own: CoopSession = session if is_instance_valid(session) else CoopSession.of(self)
+	if own == null or not is_inside_tree():
+		return windows
+	for node: Node in get_tree().get_nodes_in_group(RunHud.GROUP):
+		var hud := node as RunHud
+		if hud != null and hud.session == own:
+			windows.append_array(hud.panel_rects())
+	return windows
+
+
+# `rect`, stepped down under every one of `windows` that reaches it from under the HUD's top rows.
+static func _under(rect: Rect2, windows: Array[Rect2]) -> Rect2:
+	for i: int in 4:
+		var moved: bool = false
+		for blocker: Rect2 in windows:
+			if blocker.intersects(rect) and blocker.end.y > HUD_ROWS_END_Y:
+				rect.position.y = blocker.end.y + LINE_GAP_PX
+				moved = true
+		if not moved:
+			break
+	return rect
 
 
 ## Where the line sits now (letra-clara).
@@ -198,21 +211,27 @@ func table_rect() -> Rect2:
 	return Rect2(_table.position, _table.size)
 
 
-# The rows under the picture; at the table, tight in their window under the objective's row.
+# The rows under the picture; at the table, tight in their window under the objective's row and under whatever
+# the HUD shows there meanwhile (a note, a boss's bar).
 func _place_rows() -> void:
-	var rows: Array[Label] = [_clock, _title, _count, _wake]
-	_table.visible = _eyes_open
-	var y: float = LINE_RECT.position.y + 1.0 if _eyes_open else ROWS_Y
+	var rows: Array[Label] = []
 	var wide: float = 0.0
+	for row: Label in [_clock, _title, _count, _wake] as Array[Label]:
+		if row.visible:
+			rows.append(row)
+			wide = maxf(wide, Letra.width_px(row.text))
+	_table.visible = _eyes_open
 	var step: float = maxf(TABLE_ROW_PX if _eyes_open else ROW_PX, Letra.row_px() + 1.0)
+	var y: float = ROWS_Y
+	if _eyes_open:
+		var room := Vector2(wide + 2.0 * HudStyle.WORDS_PAD, step * rows.size() + 2.0)
+		var at: Rect2 = _under(Rect2(Vector2(floorf((VIEW.x - room.x) * 0.5), LINE_RECT.position.y), room), _hud_windows())
+		_table.position = at.position
+		_table.size = at.size
+		y = at.position.y + 1.0
 	for row: Label in rows:
-		if not row.visible:
-			continue
 		_place_row(row, y + (LAST_ROW_PX if row == _wake and not _eyes_open else 0.0))
-		wide = maxf(wide, Letra.width_px(row.text))
 		y += step
-	_table.size = Vector2(wide + 2.0 * HudStyle.WORDS_PAD, y - LINE_RECT.position.y + 1.0)
-	_table.position = Vector2(floorf((VIEW.x - _table.size.x) * 0.5), LINE_RECT.position.y)
 
 
 func _place_row(row: Label, y: float) -> void:

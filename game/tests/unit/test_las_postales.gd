@@ -146,6 +146,8 @@ func test_on_a_phone_every_picture_and_its_words_fit_a_finger_in_both_languages(
 			page.describe(sight)
 			await wait_process_frames(3)
 			assert_eq(FingerChecks.slips(page.owner as Control), PackedStringArray(), "%s, %s" % [sight.name, language])
+		for bar: Node in page.find_children("*", "", true, false).filter(func(node: Node) -> bool: return node is LevelBar):
+			assert_true((bar as Control).visible, "%s has its cells, %s" % [(bar.get_parent() as Label).text, language])
 		frame.free()
 
 

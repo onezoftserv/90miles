@@ -13,6 +13,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Engine.time_scale = 1.0
 	Letra.size = Letra.Size.NORMAL
 
 
@@ -111,3 +112,40 @@ func test_the_table_s_lines_stand_in_a_window_off_the_players() -> void:
 			assert_gte(row.position.y, window.position.y)
 			assert_lte(row.position.y + Letra.row_px(), window.end.y)
 			assert_lte(Letra.width_px(row.text), window.size.x)
+
+
+# A party that rests runs the world six times faster, and the fire over the closed eyes went with it.
+func test_solo_the_fire_burns_at_its_own_pace() -> void:
+	var picture: RestPicture = _rest(1, By.FIRE)
+	Engine.time_scale = 6.0
+	picture._process(0.1)
+	for piece: Node in _people():
+		assert_almost_eq((piece as AnimatedSprite2D).speed_scale, 1.0 / 6.0, 0.001, piece.name)
+	Engine.time_scale = 1.0
+	picture._process(0.1)
+	assert_eq((_people()[0] as AnimatedSprite2D).speed_scale, 1.0)
+
+
+func test_the_table_s_window_goes_under_a_note() -> void:
+	NetManager.start_solo()
+	var session: CoopSession = CrossingRig.make_session(self, 1)
+	var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, CoopSession.HOST_ID, true)
+	overlay.session = session
+	overlay.show_resting("Jugando dominó…", "", "Cualquier tecla pa' levantarte", "", true)
+	var place: Rect2 = overlay.table_rect()
+	assert_eq(place.position.y, RestOverlay.LINE_RECT.position.y)
+	var note := PanelContainer.new()
+	note.theme_type_variation = &"HudPanel"
+	note.position = NoteLabel.POSITION
+	note.size = Vector2(NoteLabel.WIDTH, 26.0)
+	note.add_to_group(RunHud.AVOID_GROUP)
+	hud.add_child(note)
+	overlay.show_resting("Jugando dominó…", "", "Cualquier tecla pa' levantarte", "", true)
+	assert_false(overlay.table_rect().intersects(note.get_global_rect()), "a friend's find is read")
+	assert_gte(overlay._title.position.y, note.get_global_rect().end.y, "and the lines go with their window")
+	note.free()
+	overlay.show_resting("Jugando dominó…", "", "Cualquier tecla pa' levantarte", "", true)
+	assert_eq(overlay.table_rect(), place)
+	NetManager.leave()
