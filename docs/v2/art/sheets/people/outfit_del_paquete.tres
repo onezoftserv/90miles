@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="LookPart" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/look_part.gd" id="1_part"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/parts/outfit_del_paquete.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"outfit_del_paquete"
+name_es = "Camisa abierta del paquete"
+name_en = "The TV man's open shirt"
+layer = 1
+sheet = ExtResource("2_sheet")

@@ -32,7 +32,7 @@ After the first save there is a second page of boxes, **Metadata**:
 
 ## Pictures
 
-All of them come out of `python3 -I tools/page/page.py --godot godot`, in `build/page/`:
+The Claude makes them and sends them to you in the chat. (They come out of `python3 -I tools/page/page.py --godot godot`, in `build/page/`.)
 
 | Box | File |
 | --- | --- |
@@ -41,6 +41,18 @@ All of them come out of `python3 -I tools/page/page.py --godot godot`, in `build
 | Screenshots | it advises three to five: `01-almendron`, `02-guardacostas`, `03-pelota`, `04-balsa`, `05-patrulla`, from `shots/en/` |
 | Banner, in "Edit theme" | `covers/itch-banner.gif`, or `covers/itch-banner.png` if something moving over the text bothers whoever reads it. It takes the place of the title, so the name is in it |
 | Inside the description | three that move and have no words, from `moving/`: `almendron.gif` under "What you're in for", `cangrejos.gif` after that list, `caguama.gif` above "Playing together". Only in the English text, which comes first: the Spanish one is the same page. Each is 560 wide, the whole column, and under the 3 MB that itch.io takes |
+
+## YouTube, twice
+
+One film for each language, uploaded as soon as the final trailers exist, because itch.io's form asks for the address. In YouTube Studio: "Create", "Upload videos". A new account has to confirm a phone number before YouTube takes your own picture for the film, and the page's address may show there as plain text that nobody can press: both are normal.
+
+| Box | `trailer-es.mp4` | `trailer-en.mp4` |
+| --- | --- | --- |
+| Title | `90 Millas: tráiler` | `90 Millas: trailer` |
+| Description | `Son noventa millas en una balsa que armaste tú. Solo o con tres socios. Y tu vieja no sabe na'.` and the page's address on a line of its own: go back and add it as soon as the draft exists | `Ninety miles on a raft you built yourself. Alone, or with three friends. And your mom has no idea.` and the page's address too |
+| Thumbnail | `covers/trailer-card.png` | the same |
+| Made for kids | No | No |
+| Visibility | Unlisted; Public on the day | the same |
 
 ## Colours, in "Edit theme"
 
@@ -58,7 +70,7 @@ The title screen's own evening. Text and links stand 12 to 1 against the column.
 
 ## Before showing it to anybody
 
-1. Open the draft's **secret link** in a window where you are not signed in. Whoever has it can see the page and cannot download anything.
+1. Get the draft's **secret link**: press "Save & view page"; it is at the top right of the page while the page is not public. Copy it and open it in a private window (Ctrl+Shift+N in Edge or Chrome). Whoever has it can see the page and cannot download anything: that is how a draft is.
 2. Read it on a phone and on a computer, once in each language.
 3. For somebody who has to try the game before the day, send them the zip yourself, or make the page **Restricted** and give them a download key.
 4. A page that is not Public, or has no cover or no file, does not show in the site's search. The first page of somebody who sells waits some business days for a person to look at it, counted from the day it goes Public, not while it is a draft. So it goes Public about a week before the festival opens.
@@ -69,10 +81,10 @@ The same day and never before it, because the festival wants a game that was not
 
 | Box | What goes in it |
 | --- | --- |
-| Tag | `v1.0`, on the commit the zip was made from: it is in brackets on the first line of the zip's LEAME.txt. Choose it in "Target", under recent commits; left alone, GitHub tags the newest one in main |
+| Tag | `v1.0`, on the commit the zip was made from. It is put on the day ("The day, in order", step 4, in [README.md](README.md)): in January leave the box empty, or as GitHub lets you save it |
 | Title | `90 Millas 1.0` |
 | Text | the one below |
-| Files | the same zip as itch.io's, not another made later |
+| Files | none in January. On the day, the same zip as itch.io's, not another made later |
 
 > **90 Millas**, un roguelite de supervivencia para 1 a 4 balseros. Para Windows 10 y 11 de 64 bits. Baja el zip de aquí abajo (no el que dice "Source code"), saca la carpeta y abre «90 Millas.exe». Lo demás está en LEAME.txt. La página del juego, con el tráiler: [enlace de itch.io]. Los fallos se cuentan ahí o, si no te abre, aquí mismo en «Issues».
 >

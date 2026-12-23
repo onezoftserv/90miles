@@ -125,6 +125,9 @@ func test_the_tie_and_the_storm_reach_the_clients_raft() -> void:
 	assert_almost_eq(raft.integrity, before - 25.0, 0.01, "the storm takes 25 from the tied raft")
 	assert_true(await shells.wait(func() -> bool: return _raft_of(papo) != null and is_equal_approx(_raft_of(papo).integrity, before - 25.0), SYNC_S), "and Papo's raft shows it")
 	assert_true(_raft_of(papo).tied, "still tied")
+	# lo-que-se-llevo-el-ciclon: and he reads it on his own row.
+	var told := func() -> bool: return papo.hud.notice.shown_text().replace("\n", " ").begins_with("El ciclón le quitó 25")
+	assert_true(await shells.wait(told, SYNC_S), papo.hud.notice.shown_text())
 
 
 func test_an_untied_raft_is_smashed_on_both_screens() -> void:
@@ -142,6 +145,9 @@ func test_an_untied_raft_is_smashed_on_both_screens() -> void:
 		var left: Raft = _raft_of(papo)
 		return (left == null or left.is_queued_for_deletion()) and papo.session.get_node_or_null(NodePath(SandbarIsland.RAFT_SITE_NAME)) != null
 	assert_true(await shells.wait(gone, SYNC_S), "and on Papo's screen, a build site where it stood")
+	# lo-que-se-llevo-el-ciclon: and he reads it on his own row.
+	var told := func() -> bool: return papo.hud.notice.shown_text().replace("\n", " ").begins_with("El ciclón se llevó la balsa")
+	assert_true(await shells.wait(told, SYNC_S), papo.hud.notice.shown_text())
 
 
 func test_the_storm_harms_the_client_on_the_host_and_its_own_steps_feel_the_wind() -> void:

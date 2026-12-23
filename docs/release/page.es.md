@@ -33,15 +33,15 @@ Es difícil. Las primeras veces no vas a llegar. Lo que aprendes no se pierde, y
 | Un viaje completo | entre una hora y hora y media, si llegas; los primeros se acaban antes. Se puede parar y seguir otro día, pero ese cayo lo empiezas de nuevo |
 | Idiomas | español (el original) e inglés |
 | Controles | teclado y ratón, o mando; casi todo se puede cambiar |
-| Computadora | Windows 10 u 11 de 64 bits, un procesador de dos núcleos de más o menos 2015 pa'cá (un Intel Core i5 de sexta generación o parecido), 4 GB de memoria y la tarjeta de video que traiga, con OpenGL 3.3 |
+| Computadora | Windows 10 u 11 de 64 bits, un procesador de dos núcleos de más o menos 2015 pa'cá (un Intel Core i5 de sexta generación o parecido), 4 GB de memoria y la tarjeta de video que traiga |
 | Va mejor con | cuatro núcleos de más o menos 2020 pa'cá y 8 GB de memoria. Tarjeta de video aparte no hace falta |
 | Pesa | [tantos] megas para bajar |
-| Instalación | ninguna: saca la carpeta del zip y abre «90 Millas.exe» |
+| Instalación | ninguna: botón derecho en el zip, «Extraer todo», entra en la carpeta que sale y en la que hay dentro, y abre «90 Millas.exe» (a lo mejor lo ves como «90 Millas», sin más) |
 | Guía | GUIA.txt, en el zip: cómo va un viaje, el primer cayo sin contarte las sorpresas, y qué hacer cuando no entra nadie |
 
-Lo de la computadora está sacado por cuenta: en una vieja de verdad todavía no lo hemos abierto. Si la tuya es más vieja que eso, pruébalo, que gratis también se puede, y cuéntanos cómo te fue.
+Lo de la computadora está sacado por cuenta: en una vieja de verdad todavía no lo hemos abierto. Si la tuya es más vieja que eso, bájalo gratis, pruébalo y cuéntanos cómo te fue.
 
-**La primera vez** Windows puede decir «Windows protegió su PC», porque el programa no está firmado. Si lo bajaste de esta página, dale a «Más información» y a «Ejecutar de todas formas». Algunos Windows 11 tienen puesto el «Control inteligente de aplicaciones», que no abre ningún programa sin firma: en esas computadoras no va a correr.
+**La primera vez** Windows puede decir «Windows protegió su PC», porque el programa no está firmado. Si lo bajaste de esta página, dale a «Más información» y a «Ejecutar de todas formas». Algunos Windows 11 tienen puesto el «Control inteligente de aplicaciones», y ese no cree en nadie: mientras esté puesto, un programa sin firma, como este, no abre en esa computadora. Prueba en otra.
 
 **Si itch.io no te abre o no te deja bajar,** el mismo zip está en [GitHub](https://github.com/onezoftserv/90miles/releases/latest).
 
@@ -53,13 +53,15 @@ Lo que tú quieras. Nosotros sugerimos 4,99 dólares. Si no puedes, o el banco n
 
 Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás la pegan en «Unirse». Todos necesitan la misma versión.
 
-En la misma casa, dale permiso al juego cuando Windows pregunte por la red. Desde casas distintas, el que hospeda entra en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que los deje entrar. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede otro. Y sí, sabemos que es un trámite.
+El que hospeda le da permiso al juego cuando Windows pregunte por la red, estén en la misma casa o no. Desde casas distintas, entra además en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede otro. Y sí, sabemos que es un trámite.
 
 Que hospede el que tenga la computadora más rápida, que es la que más trabaja. Pa' tres socios, su internet tiene que subir más o menos 1 Mbit/s. Los demás se unen con cualquier internet de casa o con los datos del teléfono. Donde mejor va es hasta unos 150 ms de ping con el que hospeda, y hasta 300 se deja jugar.
 
 ## Si algo se rompe
 
-Se va a romper algo, como to' en esta vida. Entra en «Ajustes», «Contar un fallo», dale a «Copiar» y pégalo aquí abajo, con lo que estabas haciendo. Ahí va la versión, qué computadora tienes, la isla y lo que llevabas encima; tu nombre y tu dirección, no. El juego no manda na' por su cuenta: aquí el único chivato eres tú.
+Se va a romper algo, como to' en esta vida. Entra en «Ajustes», «Contar un fallo», dale a «Copiar» y pégalo aquí abajo, con lo que estabas haciendo. Ahí va la versión, qué computadora tienes, la isla y lo que llevabas encima; tu nombre y tu dirección, no. El juego no manda na' por su cuenta: chivatos ya tuvimos bastantes.
+
+¿Es una duda y no un fallo? [Las diez de siempre](https://github.com/onezoftserv/90miles/blob/main/docs/release/faq.es.md) ya están contestadas, y sin hacer cola.
 
 ## Antes de que se lo pongas al niño
 

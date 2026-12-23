@@ -174,3 +174,24 @@ func test_under_the_porch_no_wave_is_offered_and_it_goes_north() -> void:
 	assert_true(keeper.over, "it flew off")
 	assert_false(shell.session.run_record.has_flag(FLAG), "no flag")
 	assert_eq(shell.hud.note_label.shown_text(), words.line(DroneKeeper.GONE_LINE, "es"), "they read that it went north")
+
+
+# cada-cosa-con-su-tiempo: its camera sees nobody through a fog, and nothing that light flies in a squall.
+func test_the_drone_waits_for_a_sky_it_can_see_through() -> void:
+	var shell: GameShell = await _on_the_key()
+	assert_not_null(shell, "the lone player lands on the storm key")
+	if shell == null:
+		return
+	var keeper := DroneKeeper.of(shell.session)
+	assert_not_null(keeper, "the drone stands over the storm key")
+	if keeper == null:
+		return
+	for weather: StringName in [&"neblina", &"squall", &"huracan"] as Array[StringName]:
+		WeatherManager.sky.weather.start_weather(weather)
+		keeper.step(maxf(keeper.come_in_s, 0.0) + 1.0)
+		assert_false(keeper.flying(), "not in %s" % weather)
+	assert_false(keeper.said.has(DroneKeeper.CAME_LINE), "nothing read of it")
+	WeatherManager.sky.weather.start_weather(&"calm")
+	keeper.step(STEP_S)
+	assert_true(keeper.flying(), "it comes when it clears")
+	assert_true(keeper.said.has(DroneKeeper.CAME_LINE), "and the lone player reads it")

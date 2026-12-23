@@ -1,0 +1,3 @@
+- [x] 1.1 The notice row's time stands still while the screen is covered.
+- [x] 1.2 A thief's tip stays while nobody could have read it.
+- [x] 1.3 Tests with 1 player offline.

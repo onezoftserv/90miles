@@ -1,0 +1,2 @@
+- [x] 1.1 The sandbar's and the twin sandbars' hint speaks of noon and of the mirror, in both languages.
+- [x] 1.2 Test: 1 player offline at noon: the boat shows, the route is found and its hint speaks of noon; every island that offers the boat says so.
