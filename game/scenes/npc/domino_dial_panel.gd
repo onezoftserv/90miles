@@ -144,5 +144,5 @@ func _refresh() -> void:
 		_set_row(TRY_ROW, text.line(&"domino_tried", locale) % "-".join(tried))
 		_set_row(TRY_ROW + 1, text.line(&"domino_in_place", locale) % _score.x)
 		_set_row(TRY_ROW + 2, text.line(&"domino_out_of_place", locale) % _score.y)
-	_set_row(TURN_ROW, text.line(&"domino_turn", locale) % [_key(UP_ACTION), _key(DOWN_ACTION)])
+	_set_row(TURN_ROW, text.line(&"domino_turn", locale) % _move_keys())
 	_set_row(PANEL_LINES - 1, text.line(&"domino_foot", locale) % [_key(INTERACT_ACTION), _close_key()])

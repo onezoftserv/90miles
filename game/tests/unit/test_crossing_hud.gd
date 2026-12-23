@@ -47,7 +47,7 @@ func test_a_fin_and_a_leak_are_called_out() -> void:
 	hud.local_peer = 1
 	CrossingRig.run(crossing, 25.1)
 	await wait_process_frames(2)
-	assert_eq(hud.current_line(), "¡Aleta por la izquierda! ¡Espántala!")
+	assert_eq(hud.current_line(), "¡Aleta por la izquierda! ¡Ve pa'llá y mantén pa' espantarla!")
 	CrossingRig.run(crossing, 40.1 - crossing.elapsed_s)
 	await wait_process_frames(2)
 	assert_eq(hud.current_line(), "¡Un hueco! Tápalo.")

@@ -241,7 +241,7 @@ func test_solo_forcing_it_is_slow_and_loud() -> void:
 	body.global_position = box.global_position
 	PeopleRig.hold(body, &"pliers", 1)
 	shell.hud.prompt.tick(STEP_S)
-	assert_eq(shell.hud.prompt.lines(), PackedStringArray(["[E] Forzar candado (suena)"]), "the tool in hand changes the verb")
+	assert_eq(shell.hud.prompt.lines(), PackedStringArray(["[E] Forzar candado (suena, 8 s)"]), "the tool in hand changes the verb, la-primera-pagina: and says how long")
 	var hold_s: float = box.interactable.hold_time_for(body)
 	assert_gte(hold_s, 6.0, "slowly")
 	var uses_before: int = body.inventory.slots[body.held_slot].uses_left
