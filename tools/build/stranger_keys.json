@@ -1,0 +1,10 @@
+{
+	"english": ["tab", "tab", "enter"],
+	"alone": ["enter", "enter"],
+	"host": ["down", "down", "enter"],
+	"copy the invitation": ["up", "up", "up", "up", "enter"],
+	"join": ["down", "down", "enter"],
+	"paste": ["tab", "enter"],
+	"connect": ["enter"],
+	"start together": ["tab", "tab", "tab", "tab", "enter"]
+}

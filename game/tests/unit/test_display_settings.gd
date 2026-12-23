@@ -35,6 +35,33 @@ func test_a_fixed_scale_wins_but_never_outgrows_the_screen() -> void:
 	assert_eq(DisplayFit.window_scale(4, Vector2i(1920, 1040)), 2, "4x does not fit a 1080p desktop")
 
 
+## como-un-extrano: a taskbar that hides itself, or a second monitor, leaves the whole screen free.
+func test_a_window_never_grows_past_its_own_bar() -> void:
+	assert_eq(DisplayFit.window_scale(0, Vector2i(1920, 1080), 31), 2, "three times would push the bar off the screen")
+	assert_eq(DisplayFit.window_scale(3, Vector2i(1920, 1080), 31), 2, "asked for or not")
+	assert_eq(DisplayFit.window_scale(0, Vector2i(2560, 1440), 31), 3)
+	assert_eq(DisplayFit.window_scale(0, Vector2i(1920, 1120), 31), 3, "with room for both")
+	assert_eq(DisplayFit.window_scale(0, Vector2i(1366, 720), 31), 2, "a small laptop keeps its letters")
+
+
+## como-un-extrano: 1 player's first launch. The bar of a window is 31 px on Windows, the taskbar 40 or 48.
+func test_a_small_laptop_opens_on_the_whole_screen() -> void:
+	assert_true(DisplayFit.wants_whole_screen(Vector2i(1366, 768), Vector2i(1366, 720), 31), "Windows 11")
+	assert_true(DisplayFit.wants_whole_screen(Vector2i(1366, 768), Vector2i(1366, 728), 31), "Windows 10")
+	assert_true(DisplayFit.wants_whole_screen(Vector2i(1280, 720), Vector2i(1280, 672), 31))
+	for roomy: Vector2i in [Vector2i(1280, 800), Vector2i(1440, 900), Vector2i(1920, 1080), Vector2i(3840, 2160)]:
+		assert_false(DisplayFit.wants_whole_screen(roomy, roomy - Vector2i(0, 48), 31), "%s opens in a window" % roomy)
+	assert_false(DisplayFit.wants_whole_screen(Vector2i(1024, 768), Vector2i(1024, 720), 31), "no larger on the whole screen")
+
+
+func test_the_windows_bar_can_be_seen() -> void:
+	var size := Vector2i(1280, 720)
+	assert_eq(DisplayFit.window_corner(Rect2i(0, 0, 1280, 752), size, 31), Vector2i(0, 31), "it just fits")
+	assert_eq(DisplayFit.window_corner(Rect2i(0, 0, 1920, 1032), size, 32), Vector2i(320, 172), "centred, bar and all")
+	assert_eq(DisplayFit.window_corner(Rect2i(0, 40, 1920, 1040), size, 30).y, 215, "with the taskbar on top")
+	assert_eq(DisplayFit.window_corner(Rect2i(0, 0, 1366, 720), size, 31), Vector2i(43, 0), "no room: the picture whole")
+
+
 func test_settings_defaults() -> void:
 	var settings := GameSettings.new(settings_path)
 	assert_eq(settings.player_name, "Balsero")

@@ -34,6 +34,18 @@ func _shell() -> GameShell:
 	return shell
 
 
+## como-un-extrano: a damaged player id is made anew; the window that player had chosen is not.
+func test_a_chosen_window_outlives_a_damaged_player_id() -> void:
+	var config := ConfigFile.new()
+	config.set_value("player", "id", "rota")
+	config.set_value("display", "fullscreen", true)
+	config.save(settings_path)
+	var shell := _shell()
+	assert_true(shell.settings.fullscreen, "the whole screen, as they had left it")
+	assert_true(GameSettings.load_from(settings_path).identity_stored, "with an id again")
+	assert_true(GameSettings.load_from(settings_path).fullscreen)
+
+
 func _title(shell: GameShell) -> TitleScreen:
 	return shell.screen as TitleScreen
 
