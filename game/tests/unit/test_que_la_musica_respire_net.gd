@@ -16,6 +16,7 @@ const TILE: float = 16.0
 const HOST: int = CoopSession.HOST_ID
 const NONE: Array[StringName] = []
 const LANDING: Array[StringName] = [&"arrival", &"act_change", &"skill_up"]
+const LANDING_AND_PAGE: Array[StringName] = [&"arrival", &"act_change", &"skill_up", &"fresh_page"]
 const WORDS: Array[StringName] = [&"patrol_alert", &"patrol_calm"]
 
 
@@ -112,7 +113,7 @@ func _pair_in_run() -> Array[GameShell]:
 # What `shell`'s own listeners say of a landing, from now on.
 func _hear(shell: GameShell) -> Ear:
 	var ear := Ear.new()
-	ear.only = LANDING
+	ear.only = LANDING_AND_PAGE
 	ear.shell = shell
 	add_child(ear)
 	listeners.append(ear)
@@ -121,6 +122,8 @@ func _hear(shell: GameShell) -> Ear:
 	var alarms := shell.hud.get_node(^"AlarmSounds") as AlarmSounds
 	alarms.out.audio = ear
 	alarms._now_s = maxf(alarms._now_s, ALARMS.settle_s + 0.1)
+	# The page the run opened on has long been read.
+	LibretaKeeper.of(shell.session).card.clear()
 	return ear
 
 
@@ -221,6 +224,37 @@ func test_the_landing_that_ends_the_run_is_silent_on_both_peers_but_for_its_tune
 		assert_false(told.has(id), String(id))
 
 
+## Whoever died before it has no tune for that landing: they watch their friend come ashore, and hear it.
+func test_a_dead_guest_hears_the_friend_they_watch_land_last() -> void:
+	ShortJourney.use()
+	var pair := await _pair_in_run()
+	if pair.is_empty():
+		return
+	var host: GameShell = pair[0]
+	var papo: GameShell = pair[1]
+	var papo_id: int = shells.peer_id(papo)
+	host.travel.travel(&"coast_cay")
+	if not await _soon(func() -> bool: return papo.travel.history.current_index() == 2 and host.travel.history.current_index() == 2, "the last stop", LAND_S):
+		return
+	await wait_physics_frames(5)
+	shells.silence_input()
+	host.session.body(papo_id).meters.dead = true
+	await _soon(func() -> bool: return papo.session.watched == papo.session.body(HOST), "the guest watches the host")
+	if not await _launch(host, papo, [HOST] as Array[int]):
+		return
+	var ears: Array[Ear] = [_hear(host), _hear(papo)]
+	var told: Array[StringName] = []
+	var note := func(id: StringName) -> void: told.append(id)
+	AudioManager.sfx_played.connect(note)
+	(host.crossings[0] as Crossing).elapsed_s = 39.5
+	await _soon(func() -> bool: return host.flow == GameShell.Flow.SUMMARY and papo.flow == GameShell.Flow.SUMMARY, "home", LAND_S)
+	await wait_seconds(0.5)
+	AudioManager.sfx_played.disconnect(note)
+	assert_eq(ears[0].ids, NONE, "the host has the landing's tune")
+	assert_eq(told.count(&"landing_tune"), 1, "and nobody else has")
+	assert_eq(ears[1].ids, [&"arrival"] as Array[StringName], "the guest hears them land")
+
+
 # --- in two bare sessions -----------------------------------------------------------------------------
 
 func _on_land(session: CoopSession) -> void:
@@ -295,12 +329,13 @@ func test_the_guest_waits_for_the_same_boat_as_the_host() -> void:
 	if pair[1] == null:
 		return
 	var period: float = pair[0].data.patrol.route_period_s
-	for case: Array in [[PatrolRoute.State.AWAY, period - 12.0, 12.0], [PatrolRoute.State.LAP, 100.0, period - 100.0], [PatrolRoute.State.HORIZON, 3.0, 0.0]]:
+	for case: Array in [[PatrolRoute.State.AWAY, period - 12.0, 12.0], [PatrolRoute.State.LAP, 100.0, period - 100.0], [PatrolRoute.State.HORIZON, 3.0, 0.0], [PatrolRoute.State.AWAY, 0.0, PatrolForecast.NONE]]:
 		pair[0].state_id = case[0]
 		pair[0].route_t = case[1]
 		await _soon(func() -> bool: return pair[1].state_id == case[0] and is_equal_approx(pair[1].route_t, case[1]), "its clock on the guest's screen")
-		for session: CoopSession in [host, guest]:
-			assert_almost_eq(PatrolForecast.next_horizon_s(PatrolForecast.boats_of(session)), float(case[2]), 0.01)
+		for each: Creature in pair:
+			assert_almost_eq(PatrolForecast.seconds_to_horizon(each), float(case[2]), 0.01)
+			assert_eq(PatrolForecast.is_kept_in(each), case[2] == PatrolForecast.NONE, "in port, on both")
 
 
 func test_the_guest_hears_no_all_clear_over_another_boats_alarm() -> void:

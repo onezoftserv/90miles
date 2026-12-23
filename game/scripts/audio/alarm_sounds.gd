@@ -67,10 +67,10 @@ var _fates: Dictionary[StringName, int] = {}
 var _album: AlbumKeeper = null
 var _plants: IdentifyKeeper = null
 var _card: LibretaCard = null
-# Seconds this has listened, when the last news was heard, and whether a page of the libreta waits its turn.
+# Seconds this has listened, when the last news was heard, and the words of the libreta's page that waits its turn.
 var _now_s: float = 0.0
 var _news_s: float = -INF
-var _page_in: bool = false
+var _page: String = ""
 var _promise_s: float = -INF
 # con-el-oido-puesto: seconds until a new animal is told (below 0: none is), and until the pencil is heard again.
 var _animal_s: float = -1.0
@@ -141,10 +141,7 @@ func step(delta: float) -> void:
 	_step_animal(delta)
 	_step_level()
 	_step_notes(delta)
-	# The libreta writes down most news as it happens: the page is heard only when it is the news.
-	if _page_in and _now_s - _news_s > PAGE_AFTER_NEWS_S:
-		_on_news(tuning.page_id)
-	_page_in = false
+	_step_page()
 	_step_record()
 	_quiet_s = maxf(_quiet_s - delta, 0.0)
 	if _quiet_s <= 0.0 and not _waiting.is_empty():
@@ -294,12 +291,10 @@ func _on_promise_kept() -> void:
 	_promise_s = _now_s
 
 
-# que-la-musica-respire: told on the next look, when a landing that gave it has drawn its screen. It is news from now on
-# all the same: the libreta's page of it stays quiet.
+# que-la-musica-respire: told on the next look, when a landing that gave it has drawn its screen.
 func _on_leveled(_skill: DataEnums.Skill, _level: int) -> void:
 	if _settled():
 		_leveled = true
-		_news_s = _now_s
 
 
 # A landing's own tune plays under the dark, then comes the name of a new act, and then this. The landing that ends the
@@ -510,8 +505,23 @@ func _studied() -> Vector2:
 	return best
 
 
-func _on_page(_header: String, _text: String) -> void:
-	_page_in = true
+func _on_page(_header: String, text: String) -> void:
+	_page = text
+
+
+# The libreta writes down most news as it happens: the page is heard only when it is the news. que-la-musica-respire: one
+# that comes under a landing's screen waits for the picture, and is no news then if its words were read on that screen.
+func _step_page() -> void:
+	if _page.is_empty():
+		return
+	var fade: ScreenFade = ScreenFade.over(self)
+	if fade != null and fade.is_busy():
+		if fade.line_shown() == _page:
+			_page = ""
+		return
+	if _now_s - _news_s > PAGE_AFTER_NEWS_S:
+		_on_news(tuning.page_id)
+	_page = ""
 
 
 # recien-llegao: the libreta says from now on that a keepsake is won ("Ya está"), and nothing else tells. It waits for the

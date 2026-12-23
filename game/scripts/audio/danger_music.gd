@@ -93,22 +93,25 @@ func _step_patrol(delta: float) -> void:
 	_patrol_step = 1 if next == 0 and _patrol_step > 0 and _comes_back() else next
 
 
-# que-la-musica-respire: whether a boat is heard again before the march has gone without one for `patrol_hold_s`: its lap
-# comes near this player, or it is over the horizon for long enough. A march that no boat takes up again ends with its boat.
+# que-la-musica-respire: whether a boat is heard again before the march has gone without one for `patrol_hold_s`. A march
+# that no boat takes up again ends with its boat.
 func _comes_back() -> bool:
 	var body: PlayerBody = _viewer()
-	if body == null or _riding() != null:
-		return false
-	var left_s: float = EarClock.world_s(tuning.patrol_hold_s - _gone_s)
-	for node: Node in PatrolForecast.boats_of(session):
-		if PatrolForecast.seconds_to_reach(node, body.global_position, tuning.patrol_first_tiles(), left_s) >= 0.0:
-			return true
+	return body != null and _riding() == null \
+			and march_due(PatrolForecast.boats_of(session), body.global_position, EarClock.world_s(tuning.patrol_hold_s - _gone_s), tuning)
+
+
+## que-la-musica-respire: whether whoever stands at `at_px` begins to hear the march of one of `boats` in less than
+## `within_s` seconds of the world: its lap brings it near, or it is over the horizon for long enough. Vitrola asks too.
+static func march_due(boats: Array[Node], at_px: Vector2, within_s: float, numbers: DangerMusicTuning) -> bool:
+	for node: Node in boats:
 		var boat := node as Creature
-		var horizon_s: float = PatrolForecast.seconds_to_horizon(node)
-		if boat == null or horizon_s < 0.0 or tuning.patrol_horizon_level <= tuning.patrol_first_level():
+		if boat == null or boat.data == null or boat.data.patrol == null:
 			continue
-		var into_s: float = boat.route_t if boat.state_id == PatrolRoute.State.HORIZON else 0.0
-		if horizon_s - into_s + boat.data.patrol.horizon_warning_s * tuning.patrol_first_level() / tuning.patrol_horizon_level < left_s:
+		var horizon_s: float = PatrolForecast.seconds_to_horizon(boat, numbers.patrol_first_s(boat.data.patrol.horizon_warning_s))
+		if horizon_s >= 0.0 and horizon_s < within_s:
+			return true
+		if PatrolForecast.seconds_to_reach(boat, at_px, numbers.patrol_first_tiles(), within_s) >= 0.0:
 			return true
 	return false
 
