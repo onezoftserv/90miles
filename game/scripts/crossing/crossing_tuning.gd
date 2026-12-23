@@ -121,6 +121,9 @@ const PLANK_ID: StringName = &"plank"
 @export var vigia_stand_s: float
 @export var vigia_lead_s: float
 @export var vigia_reach_tiles: float
+## lo-que-dice-la-mar: in the light's phases a raft with the lamp fitted sees every rock and debris this
+## many seconds before its usual warning (the longer of this and the vigía's lead, never both).
+@export var lamp_lead_s: float
 ## coop-hands "Achicador": a rider who plugged a leak plugs the next one within `achique_window_s`
 ## in `achique_hold_factor` of the plug hold.
 @export var achique_window_s: float

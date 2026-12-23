@@ -436,7 +436,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 		# piedra-al-frente: a rock or debris the vessel runs into as it goes, and the way round it. The call
 		# goes once letting go of the paddle is safe.
 		if CrossingCourse.is_obstacle(beat):
-			var lane_s: float = maxf(beat.time_s - crossing.tuning.hazard_lead_s - (crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0), 0.0)
+			var lane_s: float = maxf(beat.time_s - crossing.tuning.hazard_lead_s - crossing.called_lead_s(index), 0.0)
 			if swimmer == null and now >= lane_s - Crossing.EPSILON_S and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
 				calls.append(Call.new(lane_s, beat.time_s, _course_line(crossing, beat, locale)))
 	if swimmer != null:

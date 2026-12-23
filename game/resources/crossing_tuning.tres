@@ -71,6 +71,7 @@ plug_priority = 1
 vigia_stand_s = 2.0
 vigia_lead_s = 2.0
 vigia_reach_tiles = 0.5
+lamp_lead_s = 1.5
 achique_window_s = 10.0
 achique_hold_factor = 0.5
 squall_blow_s = 15.0

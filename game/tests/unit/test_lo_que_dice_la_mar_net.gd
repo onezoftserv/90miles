@@ -2,7 +2,8 @@ extends GutTest
 ## lo-que-dice-la-mar over ENet on localhost (NetHarness), a host and one client: a crew rides the Gulf
 ## Stream when between them they carry the compass and the charts and somebody can read them, whoever
 ## launches, and both peers sail the same route and hold its course; papers left behind on the beach
-## do not count, and a refusal names what nobody aboard has.
+## do not count, and a refusal names what nobody aboard has. And the raft's lamp burns by night on both
+## screens, with the rock it shows sooner marked on both.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TIMEOUT_S: float = 6.0
@@ -142,3 +143,38 @@ func test_papers_left_on_the_beach_do_not_count_and_the_refusal_says_what_nobody
 	mate.global_position = host.body(1).global_position
 	client.start_route(&"raft")
 	assert_true(await wait_until(func() -> bool: return started.get(host) == STREAM and started.get(client) == STREAM, TIMEOUT_S), "beside the raft she is, and she may launch it too")
+
+
+func test_the_raft_lamp_burns_and_calls_the_rock_on_both_screens() -> void:
+	var crew: Array = await _crew_at_the_raft()
+	if crew.is_empty():
+		return
+	var host := crew[0] as CoopSession
+	var client := crew[1] as CoopSession
+	for session: CoopSession in [host, client]:
+		session.climate = WeatherManager.sky.climate
+	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
+	var lamp: Array[StringName] = [&"raft_farol"]
+	var on_client := Crossing.launch(client, route, host.peer_ids(), 100.0, DataEnums.DistanceBand.COAST, rng, lamp)
+	var on_host := Crossing.launch(host, route, host.peer_ids(), 100.0, DataEnums.DistanceBand.COAST, rng, lamp)
+	assert_true(await wait_until(func() -> bool: return on_client.plan != null, TIMEOUT_S), "the client has the host's plan")
+	if on_client.plan == null:
+		return
+	assert_true(on_host.farol_lit())
+	assert_true(on_client.farol_lit(), "the client reads its own sky")
+	var lamp_of := func(session: CoopSession) -> Vector2:
+		for spot: LightSpot in LightSpot.all(session):
+			return spot.global_position
+		return Vector2.INF
+	assert_true(await wait_until(func() -> bool: return lamp_of.call(host) == on_host.deck_center() and lamp_of.call(client) == on_client.deck_center(), TIMEOUT_S), "a light on the deck on both peers")
+	var first: int = -1
+	for index: int in on_host.plan.events.size():
+		var beat := on_host.plan.beat_at(index)
+		if first < 0 and beat.kind == CrossingBeat.Kind.ROCK:
+			first = index
+	var rock := on_host.plan.beat_at(first)
+	while on_host.elapsed_s < rock.time_s - on_host.tuning.hazard_lead_s - on_host.tuning.lamp_lead_s + 0.2:
+		on_host.advance(0.1)
+	assert_true(on_host.warned_early(first), "the lamp shows it sooner")
+	assert_eq(on_host.lookout, 0, "with nobody on watch")
+	assert_true(await wait_until(func() -> bool: return on_client.warned_early(first), TIMEOUT_S), "and the client has the same mark")

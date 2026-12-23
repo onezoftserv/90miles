@@ -612,3 +612,68 @@ func test_a_practised_fisher_casts_and_reels_the_stern_line_faster() -> void:
 		seconds[level] = spent
 	assert_lt(casts[3], casts[0], "he pays it out faster")
 	assert_lt(seconds[3], seconds[0] - 0.5, "and reels it in faster: %s" % [seconds])
+
+
+# --- the raft's lamp -------------------------------------------------------------------------------
+
+const LAMP: Array[StringName] = [&"raft_farol"]
+
+
+## A raft with `fitted` 30 s before a rock in its lane, at `clock_s` of the day; what the last test left
+## of the sky is put back by before_each.
+func _toward_a_rock(fitted: Array[StringName], clock_s: float, watched: bool = false) -> Crossing:
+	WeatherManager.sky.start_at(clock_s)
+	var beats: Array[RefCounted] = [CrossingBeat.create(30.0, K.ROCK, 0)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats, fitted)
+	crossing.session().climate = WeatherManager.sky.climate
+	if watched:
+		crossing.body_of(1).global_position = crossing.bow_spot(1)
+	return crossing
+
+
+## How long before the rock lands the screen names it, to a tenth.
+func _called_before(crossing: Crossing) -> float:
+	var hud := crossing.get_node("Hud") as CrossingHud
+	while crossing.elapsed_s < 29.9:
+		CrossingRig.run(crossing, 0.1)
+		if CrossingText.standard().rock_go_east[0] == hud.danger_line("es"):
+			return snappedf(30.0 - crossing.elapsed_s, 0.1)
+	return 0.0
+
+
+func _lamps(crossing: Crossing) -> Array[LightSpot]:
+	LightKeeper.of(crossing.session()).step(0.0)
+	var found: Array[LightSpot] = []
+	for spot: LightSpot in LightSpot.all(crossing.session()):
+		found.append(spot)
+	return found
+
+
+func test_by_night_the_lamp_shows_the_rock_sooner() -> void:
+	var night: float = DayClock.NIGHT_START_S + 10.0
+	var usual: float = tuning.hazard_lead_s
+	assert_almost_eq(_called_before(_toward_a_rock([], night)), usual, 0.11, "with no lamp")
+	assert_almost_eq(_called_before(_toward_a_rock(LAMP, night)), usual + tuning.lamp_lead_s, 0.11, "with the lamp")
+	assert_almost_eq(_called_before(_toward_a_rock(LAMP, 0.0)), usual, 0.11, "by day it is a lamp put out")
+	assert_almost_eq(_called_before(_toward_a_rock([], night, true)), usual + tuning.vigia_lead_s, 0.11, "a lookout")
+	assert_almost_eq(_called_before(_toward_a_rock(LAMP, night, true)), usual + maxf(tuning.vigia_lead_s, tuning.lamp_lead_s), 0.11, "the two do not add up")
+
+
+func test_by_night_the_lamp_lights_the_deck_at_sea() -> void:
+	var night: float = DayClock.NIGHT_START_S + 10.0
+	assert_eq(_lamps(_toward_a_rock([], night)).size(), 0, "no lamp, no light")
+	assert_eq(_lamps(_toward_a_rock(LAMP, 0.0)).size(), 0, "nor by day")
+	var crossing := _toward_a_rock(LAMP, night)
+	var lamps := _lamps(crossing)
+	assert_eq(lamps.size(), 1)
+	assert_eq(lamps[0].global_position, crossing.deck_center())
+	assert_eq(lamps[0].light_radius_tiles, LightTuning.standard().raft_kind.light_radius_tiles)
+	var darkness := NightDarkness.make(crossing.session())
+	add_child_autofree(darkness)
+	var clear := Vector3(crossing.deck_center().x, crossing.deck_center().y, lamps[0].light_radius_tiles * Crossing.TILE_PX)
+	assert_has(darkness.world_lights(crossing.body_of(1), crossing), clear, "the dark leaves it clear")
+	# What broke up burns no lamp, and calls nothing.
+	crossing.integrity.hit(999.0)
+	await wait_physics_frames(1)
+	assert_eq(_lamps(crossing).size(), 0, "a broken raft has no lamp")
+	assert_false(crossing.farol_lit())
