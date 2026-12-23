@@ -169,6 +169,8 @@ const INTENT_INTERACT: int = 4
 const INTENT_PRESSES_SHIFT: int = 3
 ## una-sola-cuenta: the run's length in seconds, in every state a client gets.
 const RUN_AGE_KEY: String = "run_s"
+## aunque-se-vaya-la-luz: the furthest mile the party has sailed to, for whoever joins.
+const SEA_MILE_KEY: String = "sea_mile"
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -181,6 +183,7 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"islands": TYPE_INT,
 	# una-sola-cuenta: seconds the run has lasted, by the host.
 	RUN_AGE_KEY: TYPE_FLOAT,
+	SEA_MILE_KEY: TYPE_INT,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,

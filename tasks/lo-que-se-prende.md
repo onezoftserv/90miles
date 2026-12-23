@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `lo-que-se-prende` (2026-12-22): what the game draws over a picture falls where the picture has it: the generator's bulb and chimney smoke, the cave radio's dial and aerial, the buoy's and the lighthouse's flame, none of them darkened by the night; and a real spit, pot, thrown net and nailed plate in place of plain lines. Drawing only. `test_lo_que_se_prende.gd` (1 player, offline)

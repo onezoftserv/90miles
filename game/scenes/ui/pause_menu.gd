@@ -163,7 +163,8 @@ func open() -> bool:
 	line.text = COOP_LINE
 	line.visible = not frozen
 	var info: NetHostInfo = NetManager.host_info()
-	leave_button.visible = RunSaveKeeper.of(session) != null
+	var keeper := RunSaveKeeper.of(session)
+	leave_button.visible = keeper != null and not keeper.waits()
 	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
 	visible = true
