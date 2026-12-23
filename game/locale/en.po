@@ -55,6 +55,9 @@ msgstr "%s or %s"
 msgid "%s quiso entrar, pero ya son cuatro."
 msgstr "%s tried to come in, but you are four already."
 
+msgid "%s: Dejó el viaje"
+msgstr "%s: Left the run"
+
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
@@ -153,6 +156,9 @@ msgstr "Ambience"
 
 msgid "Aprendiste a hacer: %s."
 msgstr "You learned to make: %s."
+
+msgid "Aquí lo dejaste"
+msgstr "You left it here"
 
 msgid "Arriba"
 msgstr "Up"
@@ -418,6 +424,9 @@ msgstr "The party's run is saved: island %d, day %d. Continue it here."
 msgid "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
 msgstr "The run could not be saved. Is there room on the disk?"
 
+msgid "El viaje se acaba aquí. Se te cuenta lo ganado."
+msgstr "The run ends here. What you won counts."
+
 msgid "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
 msgstr "The run is saved here with what each player has, and the others leave. When you open it again, you all start on this island's shore, without what you did or found on it."
 
@@ -598,6 +607,9 @@ msgstr "Hunger"
 msgid "Has leído %d de %d. Los que faltan dicen cómo se llega."
 msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
+msgid "Hasta aquí por hoy"
+msgstr "That's it for today"
+
 msgid "Hay pelos y sombreros que se ganan en el camino."
 msgstr "There are hairstyles and hats to win along the way."
 
@@ -660,6 +672,9 @@ msgstr "The libreta"
 
 msgid "La partida se cierra para todos."
 msgstr "The game closes for everyone."
+
+msgid "La partida se cierra para todos. Se te cuenta lo ganado."
+msgstr "The game closes for everyone. What you won counts."
 
 msgid "La partida sigue."
 msgstr "The game goes on."
@@ -1090,6 +1105,9 @@ msgstr "They stayed"
 msgid "Se sale así de un cayo que todavía no has visto, por la milla %s."
 msgstr "It leaves from a cay you haven't seen yet, around mile %s."
 
+msgid "Se te cuenta lo ganado. Los demás siguen, y tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión."
+msgstr "What you won counts. The others play on, and your balsero waits 90 s; after that, what is yours stays with the host's run until you come back. If everybody is stopping, let the host save."
+
 msgid "Sed"
 msgstr "Thirst"
 
@@ -1419,6 +1437,9 @@ msgstr "the waterspout"
 
 msgid "las piedras"
 msgstr "the rocks"
+
+msgid "lo dejaste ahí"
+msgstr "you left it there"
 
 msgid "ninguno"
 msgstr "none"

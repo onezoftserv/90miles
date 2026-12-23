@@ -15,6 +15,8 @@ const NODE_NAME: StringName = &"Recuerdos"
 const STAYED_CAUSE: String = "se quedaron en el cayo"
 ## aunque-se-caiga: the same for a run that lost its host.
 const CUT_CAUSE: String = "se cayó la conexión"
+## irse-tambien-cuenta: and one the player left on their feet.
+const LEFT_CAUSE: String = "lo dejaste ahí"
 
 var session: CoopSession = null
 var perfil: Perfil = null
@@ -296,7 +298,7 @@ func close_run(summary: RunSummary) -> void:
 	if cause.is_empty() and summary.stayed:
 		cause = STAYED_CAUSE
 	if cause.is_empty() and summary.cut:
-		cause = CUT_CAUSE
+		cause = CUT_CAUSE if summary.cut_by == RunSummary.CutBy.LINE else LEFT_CAUSE
 	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, details)
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached - summary.islands_paid)
@@ -384,7 +386,8 @@ func log_details(summary: RunSummary) -> Dictionary:
 		details["oficio"] = String(_body.background_id)
 	if not summary.raft_name.is_empty():
 		details["raft"] = summary.raft_name
-	if summary.cut:
+	# irse-tambien-cuenta: a run given up is over, so no later end takes its place.
+	if summary.cut and summary.cut_by != RunSummary.CutBy.GIVING_UP:
 		details[Perfil.LOG_CUT] = true
 		details[Perfil.LOG_PAID] = summary.paid
 	return details

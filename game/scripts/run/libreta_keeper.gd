@@ -39,6 +39,8 @@ const STAYED_FLAG: StringName = &"stayed"
 const HOW_TO_PLAY_RUNS: int = 2
 ## primera-vez: the actions the page names, in the order its line takes them.
 const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item", &"attack"]
+## aunque-se-caiga: a run left with the player alive counts from this island on. A first beach is nothing to look at.
+const COUNTS_FROM_ISLAND: int = 2
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 
 var travel: IslandTravel
@@ -288,6 +290,11 @@ func _take_up() -> void:
 	if perfil != null and session.world_state.get(CoopSession.OWN_BODY_KEY, 0) == 0:
 		perfil.forget_counted_body(travel.run_seed())
 	taken_up.emit()
+
+
+## irse-tambien-cuenta: whether the run would count for this peer's player if they left it now.
+func counts_now() -> bool:
+	return not _closed and _local_body() != null and (travel.islands_reached >= COUNTS_FROM_ISLAND or _local_dead())
 
 
 ## The run is over: `summary` gets the libreta (its lines so far; after a landing also the line on

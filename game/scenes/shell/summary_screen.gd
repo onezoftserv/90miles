@@ -41,6 +41,9 @@ const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
 const CUT_NOTE: String = "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 const CUT_HEADING: String = "Se cayó la conexión"
+## irse-tambien-cuenta: the headings of a run its player left on their feet, and of one given up.
+const LEFT_HEADING: String = "Hasta aquí por hoy"
+const GIVEN_UP_HEADING: String = "Aquí lo dejaste"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando al anfitrión…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
@@ -832,6 +835,11 @@ func _on_ending_finished() -> void:
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
 	if shown.cut and not _is_dead(shown, local_peer):
+		match shown.cut_by:
+			RunSummary.CutBy.LEAVING:
+				return LEFT_HEADING
+			RunSummary.CutBy.GIVING_UP:
+				return GIVEN_UP_HEADING
 		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:

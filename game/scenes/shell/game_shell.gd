@@ -57,8 +57,6 @@ const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 ## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
 const PUT_AWAY_S: float = 3.0
-## aunque-se-caiga: a run lost with the player alive counts from this island on.
-const CUT_FROM_ISLAND: int = 2
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -133,7 +131,8 @@ var _next_look: SceneTreeTimer = null
 # line for under it.
 var _cut: RunSummary = null
 var _cut_peer: int = 0
-var _cut_note: String = ""
+# irse-tambien-cuenta: it was a lone player's, who can go again from the summary.
+var _cut_alone: bool = false
 ## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
@@ -182,14 +181,14 @@ func _exit_tree() -> void:
 	InputLabels.forget()
 
 
-# aunque-se-caiga: closing the window is leaving the run too.
+# aunque-se-caiga: closing the window is leaving the run too. The host's own is kept as it goes, like a lone player's.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_looks_away = true
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_looks_away = false
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and flow == Flow.RUN:
-		_leave_dead()
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and flow == Flow.RUN and session != null and not session.multiplayer.is_server():
+		_add_up_cut(RunSummary.CutBy.LEAVING)
 
 
 func _ready() -> void:
@@ -944,7 +943,7 @@ func _on_host_lost() -> void:
 	_backdrop.visible = true
 	flow = Flow.HOST_LOST
 	if in_run and session != null and not session.put_away:
-		_add_up_cut(SummaryScreen.CUT_NOTE)
+		_add_up_cut(RunSummary.CutBy.LINE)
 	play_shell_music(flow)
 	MenuSounds.say(MenuSoundTuning.Said.KEPT if session != null and session.put_away else MenuSoundTuning.Said.DROPPED)
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
@@ -1140,21 +1139,19 @@ func _to_the_boat() -> void:
 
 
 func _abandon() -> void:
+	# The menu's word comes at the end of the frame, and the host may have gone in it.
+	if session != null:
+		_add_up_cut(RunSummary.CutBy.GIVING_UP if session.multiplayer.is_server() else RunSummary.CutBy.LEAVING)
 	var saving := RunSaveKeeper.of(session)
-	if saving != null:
-		saving.over()
-	_leave_dead()
 	var libreta := LibretaKeeper.of(session)
+	# irse-tambien-cuenta: one that counted is in the profile before its file goes, like any run that ends.
+	if saving != null and _cut != null:
+		saving.ended(libreta.perfil)
+	elif saving != null:
+		saving.over()
 	if libreta != null:
 		libreta.give_up()
 	back_to_title()
-
-
-# aunque-se-caiga: a guest who leaves dead has nothing left to do in the run, and it was their run too.
-func _leave_dead() -> void:
-	var recuerdos := RecuerdosKeeper.of(session)
-	if recuerdos != null and not session.multiplayer.is_server() and recuerdos.own_body() != null and recuerdos.own_body().meters.dead:
-		_add_up_cut(SummaryScreen.LEFT_NOTE)
 
 
 # la-pausa-larga: "Guardar y salir". A disk that refuses keeps the player in the run, told so.
@@ -1727,24 +1724,26 @@ func _collect() -> RunSummary:
 	return made
 
 
-# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it dead). What it was
-# worth to them is counted now, while it stands; the run's end takes its place if they come back into it. The
-# summary shows on their way to the title. Nothing for a run hardly begun: the first island with the player alive.
-func _add_up_cut(why: String) -> void:
+# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it). What it was worth to
+# them is counted now, while it stands; the run's end takes its place if they come back into it. The summary shows on
+# their way to the title. irse-tambien-cuenta: a run given up counts the same, for good. Nothing for a run hardly
+# begun: the first island with the player alive.
+func _add_up_cut(by: RunSummary.CutBy) -> void:
 	if _cut != null:
 		return
 	var libreta := LibretaKeeper.of(session)
 	var recuerdos := RecuerdosKeeper.of(session)
 	var body: PlayerBody = recuerdos.own_body() if recuerdos != null else null
-	if libreta == null or body == null or (travel.islands_reached < CUT_FROM_ISLAND and not body.meters.dead):
+	if libreta == null or body == null or not libreta.counts_now():
 		return
 	# As it is, for the way back.
 	libreta.put_aside()
 	_cut = _collect()
-	_cut.cut_short()
-	_cut.guest = true
 	_cut_peer = session.peer_of(body)
-	_cut_note = why
+	_cut.cut_short(by, _cut_peer)
+	# Only who hosts gives a run up, a lone player too. The connection may be gone, so it is not asked.
+	_cut.guest = by != RunSummary.CutBy.GIVING_UP
+	_cut_alone = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	libreta.close_run(_cut)
 	_cut.unsaved = libreta.perfil.unsaved
 
@@ -1764,9 +1763,15 @@ func _show_cut() -> void:
 	made.closest = Recuerdos.closest_text(summary.perfil)
 	summary.perfil.keep_read(made.unread_lines)
 	summary.perfil.save()
-	summary.show_summary(made, "", _cut_peer)
-	summary.show_host_left(_cut_note)
 	summary.home_requested.connect(back_to_title)
+	if made.cut_by != RunSummary.CutBy.GIVING_UP:
+		summary.show_summary(made, "", _cut_peer)
+		summary.show_host_left(SummaryScreen.CUT_NOTE if made.cut_by == RunSummary.CutBy.LINE else SummaryScreen.LEFT_NOTE)
+		return
+	summary.show_summary(made, "Otra vez" if _cut_alone else "", _cut_peer)
+	if _cut_alone:
+		summary.settings = settings
+		summary.restart_requested.connect(_load.bind(_restart_solo))
 
 
 # aunque-se-caiga: a guest is in a run again. In the one they lost, its end tells what nobody has read yet.

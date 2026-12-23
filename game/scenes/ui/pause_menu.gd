@@ -44,6 +44,12 @@ const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.HOST: "La partida se cierra para todos.",
 	Role.CLIENT: "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
 }
+## irse-tambien-cuenta: the same once the run is worth counting (LibretaKeeper.counts_now).
+const COUNTED_LINES: Dictionary[Role, String] = {
+	Role.SOLO: "El viaje se acaba aquí. Se te cuenta lo ganado.",
+	Role.HOST: "La partida se cierra para todos. Se te cuenta lo ganado.",
+	Role.CLIENT: "Se te cuenta lo ganado. Los demás siguen, y tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
+}
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
 const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."
 ## el-que-se-va-primero: a guest gives nothing up, they leave.
@@ -327,7 +333,10 @@ func ask_abandon() -> void:
 	_open_view(box, abandon_button)
 	MenuLook.to_run(box)
 	var guest: bool = role() == Role.CLIENT
-	var line: String = ABANDON_LINE_DEAD if guest and _own_dead() else ABANDON_LINES[role()]
+	var libreta := LibretaKeeper.of(session)
+	var line: String = (COUNTED_LINES if libreta != null and libreta.counts_now() else ABANDON_LINES)[role()]
+	if guest and _own_dead():
+		line = ABANDON_LINE_DEAD
 	box.ask(GO_QUESTION if guest else ABANDON_QUESTION, line, GO_ACTION if guest else ABANDON_ACTION)
 	box.confirmed.connect(_on_abandon_confirmed)
 	box.cancelled.connect(close_view)
