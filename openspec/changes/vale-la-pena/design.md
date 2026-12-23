@@ -26,3 +26,30 @@ The review's bot paid for each drink out of the player's own thirst: 30 of their
 - **DCSS**, `monster.cc` `monster::heal` (as `agua-pa-todos` records): allies cost nothing. Rejected as before.
 
 ## Measured
+
+The run bot (`--policies=attentive --party=1 --sight=11`), a new profile, 30-minute days, each companion from the first island, seeds 1 to 40, on main at 0b-MAIN- with this change's bot in both columns; "before" is that tree without this change's game files. Forty runs are rough: chance alone moves a row by about 3 wins either way, so read the rows together.
+
+| Careful, alone, with | Before | After |
+|---|---|---|
+| nobody | 27 of 40 | 27 of 40, run for run the same |
+| Papo | 26 | 29 |
+| Dayana | 29 | 28 |
+| Yusnavy | 27 | 29 |
+| Marisol | 22 | 27 |
+| Ramón | -BRAMON- | 26 |
+| Yunior | 21 | 23 |
+| Alfredo | 29 | 30 |
+| Papo, Dayana and Yusnavy | 21 | 26 |
+| all of them together | -BPOOL- | -CPOOL- |
+
+El Chino won -CHINO- of 20 and Tania -TANIA- of 20 on seeds 1 to 20 (nobody: 14 of 20); this change leaves both as they were. Tomás refuses rafts, so the bot cannot take him.
+
+Alone, thirst was the end of 8 runs with Yusnavy before and 3 after, and of 14 with Marisol before and 4 after.
+
+The other players, with nobody along: -OTHERS-. The careful player alone stays above its 35 to 55% (67% here); it was there before this change (`bien-comio-y-dormio` found 69%), which does not touch it.
+
+What the count taught:
+
+- **Most of the review's gap was the bot, not the game.** It paid for a drink twice over; then this change's first bot went fishing the moment a badge lit and missed the dark, ate the fish it had caught for a companion who was starving, and stood at a palm with a full bag until it died of thirst. A careful player does none of that, so the bot no longer does: it leaves in the dark and feeds them on the next island, shares with whoever is worse off, and puts something down to make room for water (`_way_clear`, `_share`, `_make_room`).
+- **One gift an island was worth nothing on the count** (Yusnavy 11 of 20 without and with it). It came on the first islands, where nobody is thirsty, and stopped for good once the companion's own flask ran dry. Hence D4's dry flask and D5's long stay.
+- **Yunior is still the dearest** (23 to 27 alone): he drinks as much as a grown man and gives half his turns in things for the raft. He is a boy to look after, and he stays within 10 points.
