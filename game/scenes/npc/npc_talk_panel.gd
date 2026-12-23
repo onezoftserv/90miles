@@ -118,6 +118,7 @@ func play(npc: NpcData, lines: Array[DialogueLineData], speaker: Node2D = null) 
 	_next()
 	visible = true
 	if not was_open:
+		HudPop.play(self, HudPop.SLIDE, Vector2.DOWN)
 		opened.emit()
 
 
@@ -125,6 +126,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	HudGhost.leave(self, Vector2.DOWN)
 	visible = false
 	_lines = []
 	_index = -1
@@ -214,6 +216,7 @@ func step(delta: float) -> void:
 			return
 	_text.visible_characters = revealed_chars()
 	_voice.say(_saying.due(elapsed_s * CaptureScene.REVEAL_CHARS_PER_S))
+	PortraitTalk.show_on(_portrait, _text.text, revealed_chars(), elapsed_s)
 	var revealed: bool = revealed_chars() >= _text.text.length()
 	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ScenePanel.ARROW_ON_S + ScenePanel.ARROW_OFF_S) < ScenePanel.ARROW_ON_S
 	_arrow.visible = revealed and lit

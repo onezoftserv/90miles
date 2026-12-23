@@ -185,6 +185,9 @@ func open() -> void:
 	selected = -1
 	visible = true
 	lay_out()
+	# la-pantalla-responde: the phrases open out from the middle.
+	for slot: int in _labels.size():
+		HudPop.play(_labels[slot], HudPop.SLIDE, -Vector2.UP.rotated(slot * TAU / SECTORS))
 	_highlight()
 
 

@@ -15,6 +15,7 @@
 - **D5. Nothing over the head.** The sagging line over a sunk head (low Ánimo) is gone: shoulders and hanging arms say it, and the space over a head belongs to names, bubbles and marks.
 - **D6. Both arms full.** With a heavy load in the arms the carrying frames show, as before for every other gesture: a figure has two hands.
 - **D7. A trap in the engine.** A packed array written inside a constant `Dictionary` is read back as other memory in Godot 4.7 (a frame number came out as 646853392). Each order is a constant of its own and the dictionary names them; the test walks every frame of every need.
+- **D8. Sunstroke sees double.** It was a 5x5 soft blur over the whole picture, the one place in the game where the pixels melted (`docs/ART_RULES.md`: whole pixels, no soft edges), and it came and went in one frame. The line a player says is "Veo doble del calor", so that is what it draws: the picture twice, the second one 3 to 6 px off and drifting slowly, the rows swimming a pixel or two like hot air. Two looks at the screen a pixel instead of twenty-five. The speech bubbles and the crossing's warnings stay clear of it as before, and with "Reducir destellos" on it is double and stands still. The specs go on calling it the sunstroke blur.
 
 ## Solo
 

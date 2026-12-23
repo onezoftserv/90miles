@@ -5,6 +5,7 @@ extends Control
 ## time still to blow, and whether the sea is rising or going down. It reads the island's keeper on
 ## this peer and changes nothing. la-cara-del-jefe: in the same window as a boss's (`BossPlate`), with the storm's
 ## own picture and a blue bar, because it is time and not health.
+## la-pantalla-responde: it arrives and goes as the boss's bar does (BigBarCue).
 
 const NODE_NAME: StringName = &"StormBar"
 
@@ -32,8 +33,9 @@ func _ready() -> void:
 	add_to_group(BossBar.GROUP)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	step()
+	visible = plate.answer(delta, shown)
 
 
 func bind(run_session: CoopSession) -> void:

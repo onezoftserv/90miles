@@ -80,6 +80,27 @@ func test_alone_a_line_covers_the_picture_until_the_run_is_there() -> void:
 	assert_eq(line.shade.get_child_count(), own, "once is enough")
 
 
+func test_alone_a_phone_turns_its_pages_too() -> void:
+	var frame := _frame()
+	var shell := frame.shell
+	var fade: ScreenFade = shell.fade
+	fade.set_process(false)
+	assert_true(shell.turns_pages())
+	(shell.screen as TitleScreen).solo_requested.emit()
+	assert_false(fade.is_busy(), "first the line")
+	await FingerChecks.loaded(frame)
+	assert_eq(shell.flow, GameShell.Flow.RUN)
+	assert_true(fade.opening, "and the island comes up out of the dark behind it")
+	frame.controls._process(0.0)
+	assert_eq(frame.controls.self_modulate.a, 0.0, "the buttons are not there before it")
+	fade.set_process(true)
+	assert_true(await wait_until(func() -> bool: return not fade.is_busy(), 6.0), "by itself")
+	frame.controls._process(0.0)
+	assert_eq(frame.controls.self_modulate.a, 1.0, "and come up with it")
+	shell.back_to_title()
+	assert_true(fade.is_busy(), "leaving is a page too")
+
+
 # On a computer an island that is made already needs no line (test_en_un_dos_por_tres); here the rest still takes seconds.
 func test_alone_the_run_that_was_left_goes_on_behind_one_line() -> void:
 	RunSave.enabled = true

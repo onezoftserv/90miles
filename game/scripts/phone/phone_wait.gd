@@ -12,6 +12,7 @@ const SHADERS: Array[String] = [
 	"res://scenes/art/boat_afloat.gdshader", "res://scenes/npc/night_sky.gdshader", "res://scenes/ui/phantom.gdshader",
 	"res://scenes/art/creature_cut.gdshader", "res://scenes/art/tide_creep.gdshader",
 	"res://scenes/art/wind/brush.gdshader", "res://scenes/art/wind/bends.gdshader",
+	"res://scenes/shell/screen_fade.gdshader",
 ]
 
 ## A copy made to be tried says how long each wait was.

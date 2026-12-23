@@ -217,7 +217,16 @@ func _process(_delta: float) -> void:
 			_let_go(made)
 	set_mode(_mode_now())
 	_read_use()
+	self_modulate.a = _seen()
 	queue_redraw()
+
+
+# de-una-pantalla-a-otra: the buttons come up with the run's first picture, not over the dark before it. They take
+# fingers all the while.
+func _seen() -> float:
+	if not is_instance_valid(shell) or shell.fade == null or not shell.fade.opening:
+		return 1.0
+	return 0.0 if shell.fade.is_dark() else 1.0 - roundf(shell.fade.alpha * ScreenFade.SHADE_STEPS) / ScreenFade.SHADE_STEPS
 
 
 # What the player is doing, read from the shell and its HUD.

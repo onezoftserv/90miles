@@ -110,6 +110,11 @@ const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
 var summary: RunSummary
 ## Seconds now; the shell hands over its own clock, tests a fake one.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
+## de-una-pantalla-a-otra: whether the shell's fade still hides this screen: no button takes a press and
+## the landing card does not begin to read meanwhile. And the page the shell turns between that card and
+## the totals. Neither for a summary with no shell.
+var in_the_dark: Callable = Callable()
+var turn_page: Callable = Callable()
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
 # Seconds until a lost run's tune, 0 with none to come.
@@ -207,11 +212,25 @@ func _ready() -> void:
 
 ## Whether the buttons take presses yet (ACCEPT_DELAY_S after the summary showed).
 func accepts_presses() -> bool:
-	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S
+	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S and not (in_the_dark.is_valid() and in_the_dark.call())
+
+
+## de-una-pantalla-a-otra: the game is still in view and the dark closes on it: nothing of this screen shows before
+## `seen` is emitted, and the time before it takes a press begins there.
+func stay_unseen(seen: Signal) -> void:
+	modulate.a = 0.0
+	seen.connect(_on_seen, CONNECT_ONE_SHOT)
+
+
+func _on_seen() -> void:
+	modulate.a = 1.0
+	shown_at_s = clock.call()
 
 
 func _process(delta: float) -> void:
-	step_prizes(delta)
+	# What was won is counted out where it can be seen.
+	if not (in_the_dark.is_valid() and in_the_dark.call()):
+		step_prizes(delta)
 	if _lost_tune_in_s > 0.0:
 		_lost_tune_in_s -= delta
 		if _lost_tune_in_s <= 0.0:
@@ -673,6 +692,7 @@ func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Labe
 func _play_ending(shown: RunSummary) -> void:
 	panel.visible = false
 	ending = ENDING_SCENE.instantiate() as LibretaEnding
+	ending.in_the_dark = in_the_dark
 	add_child(ending)
 	ending.finished.connect(_on_ending_finished)
 	# las-estampas: the ending's picture behind its scene, drawn from this peer's own summary.
@@ -703,6 +723,8 @@ static func picture_for(shown: RunSummary) -> EndingPicture:
 func _on_ending_finished() -> void:
 	if ending == null:
 		return
+	if turn_page.is_valid():
+		turn_page.call()
 	ending.queue_free()
 	ending = null
 	panel.visible = true
