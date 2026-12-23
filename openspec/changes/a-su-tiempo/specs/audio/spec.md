@@ -22,7 +22,7 @@ As a creature's claws, jaws or teeth are seen to shut, on somebody or on the air
 - **THEN** `crab_pinch` is heard once, from the east
 
 ### Requirement: Animals are heard to land, dive, brake and fall
-Each peer SHALL play, as each is drawn and from where: `wings_up` as a bird leaves the ground and `wings_down` as it touches it, `bird_splash` as a dive ends in water and nothing as it ends on dry ground, `skid` as a run ends, and `body_fall` as a dead animal comes down on the ground (`drop_plop` in the water). The beach's small birds and crabs SHALL be heard as they come back to their spot (`wings_down`) or are all the way in the sand (`sand_dig`).
+Each peer SHALL play, as each is drawn and from where: `wings_up` as a bird leaves the ground and `wings_down` as it touches it, `bird_splash` as a dive ends in water and nothing as it ends on dry ground, `skid` as the run of an animal big enough to be heard braking ends (its own `skid_sound_id`: a dog, an iguana, a hutía), and `body_fall` as a dead animal comes down on the ground (`drop_plop` in the water). The beach's small birds and crabs SHALL be heard as they come back to their spot (`wings_down`) or dig themselves into the sand (`sand_dig`). A state a hit puts an animal in SHALL be heard with the blow too, never before it.
 
 #### Scenario: Solo, a dive on the sand
 - **GIVEN** one offline player with a gull over dry ground
@@ -30,7 +30,7 @@ Each peer SHALL play, as each is drawn and from where: `wings_up` as a bird leav
 - **THEN** no splash is heard, and over water one is
 
 ### Requirement: The line, the bench, the weed and the wreck are heard as they are drawn
-Each peer SHALL play `float_dip` as a float goes under at a nibble or a bite and `float_plop` as the line leaves the water; `bench_tap` and `bench_rasp` by turns while something is made at a bench, which the work radio answers to as to other work; `weed_off` as the last of a mat of sargassum lets go of a hull; and `wreck_under` as the water closes over a vessel that came apart.
+Each peer SHALL play `float_dip` as a float goes under at a nibble or a bite and `float_plop` as the line leaves the water; `bench_tap` and `bench_rasp` by turns while something is made at a bench, which the work radio answers to as to other work; `weed_off` as the last tuft of a mat of sargassum comes loose of a hull that is afloat; and `wreck_under` as the water closes over a vessel that came apart.
 
 #### Scenario: Solo, a nibble
 - **GIVEN** one offline player fishing from the shore
@@ -46,7 +46,7 @@ While a storm blows, `gust` SHALL be heard as a gust is drawn crossing the scree
 - **THEN** gusts are heard with gaps between them
 
 ### Requirement: A struck sound strikes at once
-Every sound that answers to something seen to strike, shut or land SHALL reach half of its loudest within 60 ms of its start, and the audio tools' tests SHALL measure it.
+The sounds that answer to something seen to strike, shut or land, those the audio tools' tests name in `STRUCK`, SHALL reach half of their loudest within 60 ms of their start, and those tests SHALL measure it. A new one SHALL be added to that list.
 
 #### Scenario: The crocodile's clap
 - **GIVEN** the recipe of `croc_snap`

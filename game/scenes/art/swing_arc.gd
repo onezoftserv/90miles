@@ -19,6 +19,8 @@ const STROKE_FRAME: int = 1
 const BLOW_SHARE: float = 0.42
 ## A blow is the one a creature within this many px of its target waits for.
 const NEAR_PX: float = 32.0
+## Two swings aimed this near each other struck the same animal.
+const SAME_PX: float = 8.0
 const SHOULDER: Vector2 = Vector2(0.0, -8.0)
 ## Where the swinging hand is in the body's three swing frames (tools/art/gestures.txt), and where the tool
 ## points from it, by the way faced; left is right mirrored.
@@ -134,9 +136,11 @@ static func until_blow(asker: Node, at: Vector2) -> float:
 		if arc == null or arc.is_queued_for_deletion() or not arc.struck_at.is_finite() or arc.multiplayer != asker.multiplayer:
 			continue
 		var gap: float = arc.struck_at.distance_to(at)
-		if gap <= nearest:
-			nearest = gap
-			wait_s = arc.blow_in_s()
+		if gap > minf(nearest + SAME_PX, NEAR_PX):
+			continue
+		# Two players on one animal: the blow still to come is the one that asks, whoever's body is first in the tree.
+		wait_s = maxf(wait_s, arc.blow_in_s()) if gap >= nearest - SAME_PX else arc.blow_in_s()
+		nearest = minf(nearest, gap)
 	return wait_s
 
 

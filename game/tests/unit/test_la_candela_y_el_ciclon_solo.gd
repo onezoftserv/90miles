@@ -263,9 +263,14 @@ func test_a_gust_that_is_drawn_is_the_one_heard() -> void:
 	var storm := StormOverlay.new()
 	storm.set_process(false)
 	add_child_autofree(storm)
-	_run(IslandSounds.STORM_SCAN_S + 0.2)
+	# From the dice's next gust on: they leave more time to the one after than two drawn ones need between them.
+	assert_gt(TUNING.gust_gap_s.x, TUNING.gust_drawn_s.x)
+	var waited_s: float = 0.0
+	while _heard().is_empty() and waited_s < TUNING.gust_gap_s.y + 1.0:
+		_run(0.1)
+		waited_s += 0.1
 	_run(TUNING.gust_drawn_s.x)
-	_heard()
+	assert_eq(_heard(), [] as Array[StringName])
 	storm.gust_rose.emit(0.6)
 	assert_eq(_heard(), [&"gust"] as Array[StringName], "as it is seen")
 	storm.gust_rose.emit(0.6)

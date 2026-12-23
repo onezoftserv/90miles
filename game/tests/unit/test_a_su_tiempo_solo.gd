@@ -123,7 +123,7 @@ func _look(creature: Creature) -> CreatureLook:
 
 func test_every_sound_they_name_exists() -> void:
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	var ids: Array[StringName] = [TUNING.take_off_id, TUNING.touch_down_id, TUNING.dive_splash_id, TUNING.skid_id, TUNING.fall_id, TUNING.fall_in_water_id, hands.tuning.dip_id, hands.tuning.line_out_id]
+	var ids: Array[StringName] = [TUNING.take_off_id, TUNING.touch_down_id, TUNING.dive_splash_id, TUNING.fall_id, TUNING.fall_in_water_id, hands.tuning.dip_id, hands.tuning.line_out_id]
 	ids.append_array(TUNING.swing_ids.values())
 	for kind: WildlifeKind in (load("res://resources/wildlife_tuning.tres") as WildlifeTuning).kinds:
 		ids.append(kind.settle_sound_id)
@@ -169,6 +169,31 @@ func test_a_hurt_with_no_swing_about_is_heard_at_once() -> void:
 	assert_eq(_heard(), [&"hit_shell"] as Array[StringName], "a trap, a fire, or a blow this screen saw already")
 
 
+func test_what_a_hit_makes_it_do_waits_for_the_blow_too() -> void:
+	var scorpion := _creature(&"alacran")
+	var arc: SwingArc = await _swing(scorpion)
+	scorpion.hit_serial += 1
+	scorpion.state_id = scorpion.brain.names().find(&"BRISTLE")
+	beasts.step(0.0)
+	assert_eq(_heard(), NONE, "it comes out from under its stone when it is struck, and no sooner")
+	beasts.step(arc.life_s * SwingArc.BLOW_SHARE + 0.001)
+	assert_eq(_heard(), [&"swing_fist", &"crab_click", &"hit_shell"] as Array[StringName])
+
+
+func test_a_friends_blow_that_has_landed_does_not_hurry_ones_own() -> void:
+	var crab := _creature(&"land_crab")
+	var first: SwingArc = await _swing(crab, &"machete")
+	var second: SwingArc = await _swing(crab, &"machete")
+	for own_last: bool in [true, false]:
+		first._process(first.life_s * 0.6 if own_last else 0.0)
+		second._process(0.0)
+		if not own_last:
+			body.move_child(first, second.get_index())
+		assert_eq(first.blow_in_s(), 0.0)
+		assert_gt(second.blow_in_s(), 0.0)
+		assert_eq(SwingArc.until_blow(session, crab.global_position), second.blow_in_s(), "whichever comes first in the tree")
+
+
 func test_a_fist_a_spear_and_a_throw_go_through_the_air_their_own_way() -> void:
 	var crab := _creature(&"land_crab")
 	for pair: Array in [[&"", &"swing_fist"], [&"spear", &"swing_thrust"], [&"machete", &"swing"]]:
@@ -209,6 +234,25 @@ func test_a_dead_animal_is_heard_at_the_blow_and_again_as_it_comes_down() -> voi
 	assert_eq(_heard(), [&"body_fall"] as Array[StringName])
 
 
+func test_a_boa_killed_in_the_scrub_falls_on_the_ground_and_a_shark_goes_under() -> void:
+	for pair: Array in [[&"boa", &"body_fall"], [&"reef_shark", &"drop_plop"]]:
+		var beast := _creature(pair[0])
+		await wait_process_frames(2)
+		session.show_kill(beast.global_position, pair[0], beast.name)
+		beast.free()
+		var fallen: FallenLook = null
+		for node: Node in session.entities.get_children():
+			fallen = node as FallenLook if node is FallenLook and (node as FallenLook).id == pair[0] else fallen
+		assert_not_null(fallen)
+		fallen.set_process(false)
+		await wait_process_frames(1)
+		_run(0.1)
+		_heard()
+		fallen.step(0.01)
+		fallen.step(CreatureMotionTuning.standard().fall_s)
+		assert_eq(_heard(), [pair[1]] as Array[StringName], "%s" % [pair])
+
+
 # --- what an animal is seen to do ---------------------------------------------------------------
 
 func test_claws_are_heard_as_they_shut_and_from_their_side() -> void:
@@ -228,8 +272,7 @@ func test_a_bird_lifts_lands_and_dives() -> void:
 	var look: CreatureLook = _look(gull)
 	look.took_off.emit()
 	look.landed.emit()
-	look.skidded.emit()
-	assert_eq(_heard(), [&"wings_up", &"wings_down", &"skid"] as Array[StringName])
+	assert_eq(_heard(), [&"wings_up", &"wings_down"] as Array[StringName])
 	assert_false(BeastFx.over_water(gull))
 	look.splashed.emit()
 	assert_eq(_heard(), NONE, "a dive that ends on the sand has no splash")
@@ -259,8 +302,77 @@ func test_the_flock_comes_down_and_the_crabs_dig_in() -> void:
 	critter.global_position = body.global_position
 	critter.landed.emit()
 	assert_eq(_heard(), [critter.kind.settle_sound_id] as Array[StringName])
-	critter.dug_in.emit()
+	critter.digs.emit()
 	assert_eq(_heard(), [critter.kind.settle_sound_id] as Array[StringName])
+
+
+func test_a_dog_is_heard_to_brake_and_a_crab_is_not() -> void:
+	_look(_creature(&"perro_jibaro")).skidded.emit()
+	assert_eq(_heard(), [&"skid"] as Array[StringName])
+	_look(_creature(&"raid_crab")).skidded.emit()
+	assert_eq(_heard(), NONE, "a night raid stops and goes sixty times a minute")
+
+
+# At 60 frames a second the drawn height is 0 a frame before the landing is over: it is told all the same, once.
+func test_a_bird_that_lands_is_heard_at_any_frame_rate() -> void:
+	for height: float in [8.0, 15.0, 22.0]:
+		for fps: float in [30.0, 60.0, 75.0, 144.0]:
+			var flight := BirdFlight.new(CreaturePace.new(&"pajarito"))
+			var up: int = 0
+			var down: int = 0
+			for frame: int in roundi(6.0 * fps):
+				var second: float = frame / fps
+				var aloft: bool = second >= 1.0 and second < 3.5
+				flight.step(1.0 / fps, height if aloft else 0.0, false, false, 0.0, not aloft)
+				up += int(flight.took_off)
+				down += int(flight.landed)
+			assert_eq([up, down], [1, 1], "from %d px at %d frames a second" % [roundi(height), roundi(fps)])
+	# A gull in the air goes up to its palm and sits there: a landing too. Another height in the air is none.
+	for perched: bool in [true, false]:
+		var flight := BirdFlight.new(CreaturePace.new(&"seagull"))
+		var down: int = 0
+		for frame: int in 180:
+			var aloft: bool = frame < 60 or not perched
+			flight.step(1.0 / 60.0, 15.0 if frame < 60 else 39.0, false, false, 0.0, not aloft)
+			down += int(flight.landed)
+		assert_eq(down, 1 if perched else 0)
+
+
+func test_a_gull_that_comes_back_beside_the_raft_lands_on_nothing() -> void:
+	var kind: WildlifeKind = null
+	for one: WildlifeKind in (load("res://resources/wildlife_tuning.tres") as WildlifeTuning).kinds:
+		kind = one if one.at_sea > 0 else kind
+	assert_not_null(kind)
+	for at_sea: bool in [true, false]:
+		var gull := WildlifeCritter.make(kind, Vector2.ZERO, 0.1)
+		gull.at_sea = at_sea
+		add_child_autofree(gull)
+		watch_signals(gull)
+		var fright := PackedVector3Array([Vector3(8.0, 0.0, 40.0)])
+		for frame: int in roundi((kind.return_s + 30.0) * 10.0):
+			gull.step(0.1, fright if frame < 10 else PackedVector3Array(), PackedVector2Array(), true)
+		assert_eq([gull.scatters, gull.state], [1, WildlifeCritter.State.IDLE], "it came back")
+		assert_signal_emit_count(gull, "landed", 0 if at_sea else 1)
+
+
+func test_a_crab_is_heard_as_it_begins_to_dig() -> void:
+	var kind: WildlifeKind = null
+	for one: WildlifeKind in (load("res://resources/wildlife_tuning.tres") as WildlifeTuning).kinds:
+		kind = one if one.escape == WildlifeKind.Escape.BURROW else kind
+	assert_not_null(kind)
+	var crab := WildlifeCritter.make(kind, Vector2.ZERO, 0.1)
+	add_child_autofree(crab)
+	var told: Array[StringName] = []
+	crab.digs.connect(func() -> void: told.append(&"digs"))
+	crab.dug_in.connect(func() -> void: told.append(&"in"))
+	var began_s: float = -1.0
+	var second: float = 0.0
+	while not told.has(&"in") and second < 10.0:
+		crab.step(1.0 / 60.0, PackedVector3Array([Vector3(8.0, 0.0, 40.0)]), PackedVector2Array(), true)
+		second += 1.0 / 60.0
+		began_s = second if told.size() == 1 and began_s < 0.0 else began_s
+	assert_eq(told, [&"digs", &"in"] as Array[StringName], "once each")
+	assert_almost_eq(second - began_s, kind.burrow_s, 0.05, "a scoop with each picture of it")
 
 
 # --- the line -----------------------------------------------------------------------------------

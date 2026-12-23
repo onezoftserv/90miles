@@ -271,8 +271,8 @@ func _follow_hands(crossing: Crossing) -> void:
 # Listens to what the drawing of the water round the hulls tells: the weed that lets go, the wreck that goes under.
 func _follow_water(crossing: Crossing) -> void:
 	var weed := crossing.get_node_or_null(WEED) as CrossingWeed
-	if weed != null and not weed.let_go.is_connected(_on_seen):
-		weed.let_go.connect(_on_seen.bind(crossing.get_instance_id(), tuning.mat_gone_id))
+	if weed != null and not weed.loosened.is_connected(_on_seen):
+		weed.loosened.connect(_on_seen.bind(crossing.get_instance_id(), tuning.mat_gone_id))
 	var wreck := crossing.get_node_or_null(WRECK) as CrossingWreck
 	if wreck != null and not wreck.went_under.is_connected(_on_seen):
 		wreck.went_under.connect(_on_seen.bind(crossing.get_instance_id(), tuning.wreck_under_id))

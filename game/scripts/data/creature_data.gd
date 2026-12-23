@@ -420,6 +420,9 @@ enum BossKind {
 ## a-su-tiempo: as its jaws, claws or teeth are seen to shut (CreatureLook.snapped), on somebody or on the air. Empty
 ## for one whose state says it already (the crocodile, the sharks, the moray).
 @export var bite_sound_id: StringName = &""
+## a-su-tiempo: as a run of its is seen to end in a skid. Only for what is big enough to be heard braking: a crab stops
+## at every other step.
+@export var skid_sound_id: StringName = &""
 ## Where it died (beside the death puff, which has a sound of its own).
 @export var death_sound_id: StringName = &""
 ## Its brain's state name (CreatureBrain.names()) -> the sound played as it turns to that state. la-guardia-y-los-bichos:

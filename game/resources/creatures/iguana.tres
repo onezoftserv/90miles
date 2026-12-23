@@ -47,4 +47,5 @@ rear_sight_factor = 0.3175
 midday_factor = 0.5
 notices_crouching = true
 bite_sound_id = &"jaws_snap"
+skid_sound_id = &"skid"
 windup_sound_id = &"snake_hiss"

@@ -10,6 +10,9 @@ extends Node2D
 ## The first tuft caught on a hull, and the last one gone (session coordinates). For sound.
 signal caught(at: Vector2)
 signal let_go(at: Vector2)
+## The last tuft came loose of a hull that is still afloat: the vessel is free (a-su-tiempo). It is seen astern for
+## `ASTERN_S` more.
+signal loosened(at: Vector2)
 
 ## `sargazo_prendido.png`: its kinds of tuft, and the frames of each.
 const KINDS: int = 3
@@ -31,6 +34,8 @@ const UNDER_Z: int = -21
 
 # Hull -> [when the mat caught it, the sea's clock when its tufts begin to let go].
 var _held: Dictionary[int, Vector2] = {}
+# The hulls whose last tuft has come loose.
+var _loose: Dictionary[int, bool] = {}
 var _late: Dictionary[int, Vector2] = {}
 var _now: Dictionary[int, Vector2] = {}
 var _step: int = -1
@@ -64,6 +69,7 @@ func catch_on(index: int, time_s: float) -> void:
 	var crossing := get_parent() as Crossing
 	var count: int = _places(crossing).size()
 	_held[index] = Vector2(time_s, time_s + crossing.tuning.sargassum_hold_s - LOOSE_S * count)
+	_loose.erase(index)
 	caught.emit(CrossingRide.hull_rect(crossing, index).get_center())
 
 
@@ -81,6 +87,9 @@ func step() -> void:
 	for index: int in _held.keys():
 		var last_s: float = _held[index].y + LOOSE_S * _places(crossing).size() + ASTERN_S
 		var afloat: bool = index < (crossing.peers().size() if crossing.is_board_route() else 1) and _vessel(crossing, index).intact()
+		if afloat and not _loose.has(index) and crossing.elapsed_s >= last_s - ASTERN_S - LOOSE_S:
+			_loose[index] = true
+			loosened.emit(CrossingRide.hull_rect(crossing, index).get_center())
 		if not afloat or crossing.elapsed_s >= last_s or crossing.elapsed_s < _held[index].x - 1.0:
 			_held.erase(index)
 			let_go.emit(CrossingRide.hull_rect(crossing, index).get_center() if afloat else crossing.deck_center())

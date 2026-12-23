@@ -43,7 +43,7 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 @export_range(-24.0, 0.0) var others_db: float = -6.0
 ## Something thrown to a friend: the throw, the catch when it has flown there, and the bonk on whoever was busy, as
 ## long after as what fell is drawn in the air (WorldItem.FLY_S).
-@export var throw_id: StringName = &"swing"
+@export var throw_id: StringName = &"throw_out"
 @export var caught_id: StringName = &"toss_caught"
 @export var missed_id: StringName = &"toss_missed"
 @export var missed_after_s: float = 0.35

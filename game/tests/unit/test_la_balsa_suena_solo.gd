@@ -189,7 +189,7 @@ func test_the_weed_lets_go_and_the_wreck_goes_under_when_they_are_seen_to() -> v
 	ear.shots.clear()
 	var weed := crossing.get_node(^"Weed") as CrossingWeed
 	var wreck := crossing.get_node(^"Wreck") as CrossingWreck
-	weed.let_go.emit(crossing.deck_center())
+	weed.loosened.emit(crossing.deck_center())
 	assert_eq(ear.ids(), [&"weed_off"] as Array[StringName])
 	wreck.went_under.emit(crossing.deck_center())
 	assert_eq(ear.ids(), [&"weed_off", &"wreck_under"] as Array[StringName], "each once")
@@ -197,7 +197,7 @@ func test_the_weed_lets_go_and_the_wreck_goes_under_when_they_are_seen_to() -> v
 	sounds.step(0.1)
 	ear.shots.clear()
 	sounds.session = null
-	weed.let_go.emit(crossing.deck_center())
+	weed.loosened.emit(crossing.deck_center())
 	assert_eq(ear.ids(), [] as Array[StringName], "nobody rides it any more")
 
 

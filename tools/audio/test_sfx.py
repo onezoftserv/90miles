@@ -118,6 +118,9 @@ GENERATED_IDS = {
     "swing_fist", "swing_thrust", "throw_out", "crab_pinch", "jaws_snap", "rat_nip", "body_fall",
     "wings_down", "skid", "bird_splash", "float_plop", "float_dip", "bench_tap", "bench_rasp",
     "wreck_under", "weed_off", "sand_dig",
+    # 2026-12-23, change entre-socios: what friends do together: a rope hauled in and made fast, the blow the ropes take, a throw caught or landed on a head, the hand game, a stowaway and whoever turns up, and the raft in tow.
+    "rope_haul", "rope_tight", "ropes_held", "toss_caught", "toss_missed", "hand_dare", "hand_count",
+    "hand_shown", "hand_lost", "hand_draw", "stowaway", "tun_tun", "tow_creak",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -165,7 +168,8 @@ def part(**fields):
 STRUCK = ("hit_flesh", "hit_shell", "hit_fish", "hit_rock", "hit_big", "hit_metal", "hurt_hit", "hurt_big", "raft_hit",
           "creature_death", "body_fall", "crab_pinch", "jaws_snap", "rat_nip", "croc_snap", "shark_lunge", "spear_jab",
           "bird_splash", "float_plop", "float_dip", "coco_thud", "ram_crunch", "put_down", "heavy_drop", "tool_break",
-          "work_wood", "work_hammer", "work_sand", "work_leaf", "bench_tap", "bench_rasp", "gull_squawk", "line_bite")
+          "work_wood", "work_hammer", "work_sand", "work_leaf", "bench_tap", "bench_rasp", "gull_squawk", "line_bite",
+          "wings_down", "sand_dig", "skid", "box_lands", "find_box", "machete_cut", "net_over", "moray_bite")
 
 
 class VoiceTest(unittest.TestCase):

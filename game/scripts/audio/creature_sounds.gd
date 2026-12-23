@@ -147,13 +147,16 @@ func _step_creatures() -> void:
 			continue
 		var data: CreatureData = creature.data
 		var at: Vector2 = creature.global_position
+		# What a hit did to it waits for the blow, its next state's sound too (a scorpion's click, a hutía's squeak).
+		var struck: bool = int(now["hits"]) > int(was["hits"])
+		var blow_s: float = SwingArc.until_blow(session, at) if struck else 0.0
 		if now["state"] != was["state"]:
 			var turn := StringName("%s>%s" % [was["state"], now["state"]])
-			_place(data.state_sound_ids.get(turn, data.state_sound_ids.get(now["state"], &"")), at)
+			_place_in(blow_s, data.state_sound_ids.get(turn, data.state_sound_ids.get(now["state"], &"")), at)
 		if now["windup"] and not was["windup"]:
 			_place(data.windup_sound_id, at)
-		if int(now["hits"]) > int(was["hits"]):
-			_place_in(SwingArc.until_blow(session, at), data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
+		if struck:
+			_place_in(blow_s, data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
 		if int(now["voice"]) > int(was["voice"]):
 			_place(data.voice_sound_id, at)
 		if now["boss"] and not was["boss"]:
@@ -188,7 +191,7 @@ func _follow_look(creature: Creature) -> void:
 		look.snapped: creature.data.bite_sound_id,
 		look.took_off: tuning.take_off_id,
 		look.landed: tuning.touch_down_id,
-		look.skidded: tuning.skid_id,
+		look.skidded: creature.data.skid_sound_id,
 	}
 	for told: Signal in said:
 		told.connect(_on_moved.bind(creature, said[told]))
@@ -209,7 +212,7 @@ func _on_dived(creature: Creature) -> void:
 func _on_fell(fallen: FallenLook) -> void:
 	if fallen.death == CreatureArtEntry.Death.BIG or not is_instance_valid(session):
 		return
-	_place(tuning.fall_id if fallen.death == CreatureArtEntry.Death.FALL else tuning.fall_in_water_id, fallen.global_position)
+	_place(tuning.fall_id if fallen.on_ground() else tuning.fall_in_water_id, fallen.global_position)
 
 
 func _on_vanished(at: Vector2, data: CreatureData) -> void:

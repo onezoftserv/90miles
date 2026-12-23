@@ -46,12 +46,11 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 
 @export_group("Moves")
 ## a-su-tiempo: what an animal's drawing tells (CreatureLook): a bird that leaves the ground, comes down on it, or goes
-## into the water after a fish; a runner that brakes; and a dead one that comes down on the ground or turns over in the
+## into the water after a fish; and a dead one that comes down on the ground or turns over in the
 ## water (FallenLook.fell). A big one's end has its own splash.
 @export var take_off_id: StringName = &"wings_up"
 @export var touch_down_id: StringName = &"wings_down"
 @export var dive_splash_id: StringName = &"bird_splash"
-@export var skid_id: StringName = &"skid"
 @export var fall_id: StringName = &"body_fall"
 @export var fall_in_water_id: StringName = &"drop_plop"
 

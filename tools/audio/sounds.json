@@ -1462,18 +1462,15 @@
     {
       "id": "raft_break",
       "folder": "sfx",
-      "length_s": 1.9,
-      "about": "la-balsa-suena, the raft comes apart: three ropes pop one after another with a twang, the planks crack and tumble like a table collapsing at a party, and after a beat of silence the sea takes one big gulp.",
+      "length_s": 1.25,
+      "about": "la-balsa-suena, the raft comes apart: three ropes pop one after another with a twang, and the planks crack and tumble like a table collapsing at a party. The water that closes over it is wreck_under.",
       "parts": [
         {"wave": "saw", "freq": 640, "to": 300, "lowpass": 3200, "length": 0.17, "volume": 0.85, "vibrato": {"rate": 31, "depth": 0.07}, "env": {"attack": 0.0005, "decay": 0.04, "sustain": 0.4, "release": 0.1}},
         {"wave": "saw", "freq": 820, "to": 380, "lowpass": 3400, "start": 0.17, "length": 0.14, "volume": 0.85, "vibrato": {"rate": 34, "depth": 0.07}, "env": {"attack": 0.0005, "decay": 0.04, "sustain": 0.4, "release": 0.08}},
         {"wave": "saw", "freq": 520, "to": 210, "lowpass": 3000, "start": 0.29, "length": 0.22, "volume": 0.95, "vibrato": {"rate": 27, "depth": 0.08}, "env": {"attack": 0.0005, "decay": 0.05, "sustain": 0.4, "release": 0.13}},
         {"wave": "noise", "freq": 9000, "seed": 2230, "highpass": 500, "lowpass": 4000, "start": 0.48, "length": 0.7, "volume": 1.4, "swell": {"min_s": 0.04, "max_s": 0.13, "floor": 0, "rise": 0.04, "seed": 2234}, "env": {"attack": 0.0005, "decay": 0.12, "sustain": 0.35, "release": 0.35}},
         {"wave": "triangle", "freq": 250, "to": 175, "start": 0.48, "length": 0.13, "volume": 1.4, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.3, "release": 0.07}, "repeat": {"count": 3, "every_s": 0.3, "decay": 0.93}},
-        {"wave": "triangle", "freq": 640, "to": 520, "start": 0.6, "length": 0.08, "volume": 0.9, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.3, "release": 0.05}, "repeat": {"count": 3, "every_s": 0.215, "decay": 0.88}},
-        {"wave": "sine", "freq": 520, "to": 130, "start": 1.4, "length": 0.22, "volume": 0.8, "env": {"attack": 0.012, "decay": 0.06, "sustain": 0.75, "release": 0.05}},
-        {"wave": "sine", "freq": 180, "to": 680, "start": 1.64, "length": 0.14, "volume": 0.75, "env": {"attack": 0.005, "decay": 0.05, "sustain": 0.6, "release": 0.07}},
-        {"wave": "noise", "freq": 14000, "seed": 2233, "highpass": 450, "lowpass": 3600, "start": 1.39, "length": 0.5, "volume": 0.42, "env": {"attack": 0.015, "decay": 0.12, "sustain": 0.4, "release": 0.33}}
+        {"wave": "triangle", "freq": 640, "to": 520, "start": 0.6, "length": 0.08, "volume": 0.9, "env": {"attack": 0.0005, "decay": 0.02, "sustain": 0.3, "release": 0.05}, "repeat": {"count": 3, "every_s": 0.215, "decay": 0.88}}
       ]
     },
     {
@@ -2391,13 +2388,13 @@
       "id": "machete_cut",
       "folder": "sfx",
       "takes": 3,
-      "length_s": 0.35,
+      "length_s": 0.292,
       "about": "las-manos-suenan: a machete goes through a green mangrove branch: a quick swish, a chop into wet wood, and the blade squelching out of it.",
       "parts": [
-        {"wave": "triangle", "freq": 520, "to": 280, "start": 0.1, "length": 0.085, "volume": 1.6, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.4, "release": 0.045}},
-        {"wave": "sine", "freq": 330, "to": 700, "start": 0.155, "length": 0.08, "volume": 0.48, "env": {"attack": 0.006, "decay": 0.03, "sustain": 0.6, "release": 0.045}},
-        {"wave": "noise", "freq": 7000, "to": 21000, "seed": 3500, "highpass": 2200, "lowpass": 5500, "length": 0.11, "volume": 0.95, "env": {"attack": 0.04, "decay": 0.02, "sustain": 0.9, "release": 0.02}},
-        {"wave": "noise", "freq": 8000, "seed": 3501, "highpass": 600, "lowpass": 2000, "start": 0.1, "length": 0.055, "volume": 1.1, "env": {"attack": 0.001, "decay": 0.015, "sustain": 0.4, "release": 0.03}}
+        {"wave": "triangle", "freq": 520, "to": 280, "start": 0.042, "length": 0.085, "volume": 1.6, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.4, "release": 0.045}},
+        {"wave": "sine", "freq": 330, "to": 700, "start": 0.097, "length": 0.08, "volume": 0.48, "env": {"attack": 0.006, "decay": 0.03, "sustain": 0.6, "release": 0.045}},
+        {"wave": "noise", "freq": 7000, "to": 21000, "seed": 3500, "highpass": 2200, "lowpass": 5500, "length": 0.055, "volume": 0.95, "env": {"attack": 0.02, "decay": 0.01, "sustain": 0.9, "release": 0.015}},
+        {"wave": "noise", "freq": 8000, "seed": 3501, "highpass": 600, "lowpass": 2000, "start": 0.042, "length": 0.055, "volume": 1.1, "env": {"attack": 0.001, "decay": 0.015, "sustain": 0.4, "release": 0.03}}
       ]
     },
     {
@@ -2578,16 +2575,16 @@
     {
       "id": "find_box",
       "folder": "sfx",
-      "length_s": 0.75,
+      "length_s": 0.665,
       "about": "las-manos-suenan: digging, the hand meets a box: a scrape of sand, a hollow tock of a wooden lid, and a tiny hopeful sparkle.",
       "parts": [
-        {"wave": "noise", "freq": 11000, "seed": 3490, "highpass": 1000, "lowpass": 3600, "length": 0.115, "volume": 0.95, "swell": {"min_s": 0.01, "max_s": 0.035, "floor": 0.3, "rise": 0.3, "seed": 3491}, "env": {"attack": 0.01, "decay": 0.03, "sustain": 0.75, "release": 0.03}},
-        {"wave": "triangle", "freq": 236, "to": 222, "start": 0.13, "length": 0.16, "volume": 1.0, "env": {"attack": 0.001, "decay": 0.04, "sustain": 0.35, "release": 0.1}},
-        {"wave": "triangle", "freq": 397, "start": 0.13, "length": 0.12, "volume": 0.75, "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.3, "release": 0.07}},
-        {"wave": "sine", "freq": 655, "start": 0.13, "length": 0.08, "volume": 0.45, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.25, "release": 0.05}},
-        {"wave": "noise", "freq": 8000, "seed": 3492, "highpass": 500, "lowpass": 2600, "start": 0.13, "length": 0.015, "volume": 0.5, "env": {"attack": 0.0005, "decay": 0.006, "sustain": 0.3, "release": 0.007}},
-        {"wave": "sine", "freq": 1865, "steps": [[0.065, 2349], [0.13, 3136]], "start": 0.35, "length": 0.39, "volume": 0.48, "env": {"attack": 0.004, "decay": 0.04, "sustain": 0.6, "release": 0.27}},
-        {"wave": "sine", "freq": 6272, "start": 0.52, "length": 0.2, "volume": 0.12, "tremolo": {"rate": 19, "depth": 0.7}, "env": {"attack": 0.01, "decay": 0.04, "sustain": 0.6, "release": 0.14}}
+        {"wave": "noise", "freq": 11000, "seed": 3490, "highpass": 1000, "lowpass": 3600, "length": 0.045, "volume": 0.95, "swell": {"min_s": 0.01, "max_s": 0.035, "floor": 0.3, "rise": 0.3, "seed": 3491}, "env": {"attack": 0.006, "decay": 0.01, "sustain": 0.75, "release": 0.012}},
+        {"wave": "triangle", "freq": 236, "to": 222, "start": 0.045, "length": 0.16, "volume": 1.0, "env": {"attack": 0.001, "decay": 0.04, "sustain": 0.35, "release": 0.1}},
+        {"wave": "triangle", "freq": 397, "start": 0.045, "length": 0.12, "volume": 0.75, "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.3, "release": 0.07}},
+        {"wave": "sine", "freq": 655, "start": 0.045, "length": 0.08, "volume": 0.45, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.25, "release": 0.05}},
+        {"wave": "noise", "freq": 8000, "seed": 3492, "highpass": 500, "lowpass": 2600, "start": 0.045, "length": 0.015, "volume": 0.5, "env": {"attack": 0.0005, "decay": 0.006, "sustain": 0.3, "release": 0.007}},
+        {"wave": "sine", "freq": 1865, "steps": [[0.065, 2349], [0.13, 3136]], "start": 0.265, "length": 0.39, "volume": 0.48, "env": {"attack": 0.004, "decay": 0.04, "sustain": 0.6, "release": 0.27}},
+        {"wave": "sine", "freq": 6272, "start": 0.435, "length": 0.2, "volume": 0.12, "tremolo": {"rate": 19, "depth": 0.7}, "env": {"attack": 0.01, "decay": 0.04, "sustain": 0.6, "release": 0.14}}
       ]
     },
     {
@@ -2670,16 +2667,16 @@
     {
       "id": "net_over",
       "folder": "sfx",
-      "length_s": 0.8,
-      "about": "las-manos-suenan: a net falls over an animal or a thief: a whoosh of cord that lands with a thump and tangles, with small knots clicking.",
+      "length_s": 0.64,
+      "about": "las-manos-suenan: a net falls over an animal or a thief: a breath of cord that lands with a thump and tangles, with small knots clicking.",
       "parts": [
-        {"wave": "noise", "freq": 1800, "to": 6500, "seed": 3650, "highpass": 180, "lowpass": 650, "poles": 2, "length": 0.22, "volume": 2.0, "env": {"attack": 0.08, "decay": 0.04, "sustain": 0.9, "release": 0.03}},
-        {"wave": "noise", "freq": 2500, "seed": 3651, "highpass": 190, "lowpass": 550, "poles": 2, "start": 0.21, "length": 0.15, "volume": 2.8, "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.35, "release": 0.1}},
-        {"wave": "triangle", "freq": 270, "to": 165, "start": 0.21, "length": 0.15, "volume": 1.7, "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.4, "release": 0.1}},
-        {"wave": "triangle", "freq": 1520, "to": 1440, "start": 0.265, "length": 0.028, "volume": 1.25, "env": {"attack": 0.0005, "decay": 0.008, "sustain": 0.35, "release": 0.016}, "repeat": {"count": 6, "every_s": 0.088, "decay": 0.9}},
-        {"wave": "triangle", "freq": 2250, "to": 2150, "start": 0.3, "length": 0.025, "volume": 1.15, "env": {"attack": 0.0005, "decay": 0.008, "sustain": 0.35, "release": 0.014}, "repeat": {"count": 4, "every_s": 0.123, "decay": 0.9}},
-        {"wave": "triangle", "freq": 960, "to": 900, "start": 0.32, "length": 0.035, "volume": 1.45, "env": {"attack": 0.0005, "decay": 0.01, "sustain": 0.35, "release": 0.02}, "repeat": {"count": 5, "every_s": 0.079, "decay": 0.9}},
-        {"wave": "saw", "freq": 190, "to": 310, "highpass": 540, "lowpass": 1300, "start": 0.35, "length": 0.41, "volume": 0.4, "env": {"attack": 0.03, "decay": 0.08, "sustain": 0.7, "release": 0.16}, "swell": {"min_s": 0.03, "max_s": 0.09, "floor": 0, "rise": 0.2, "seed": 3652}}
+        {"wave": "noise", "freq": 1800, "to": 6500, "seed": 3650, "highpass": 180, "lowpass": 650, "poles": 2, "length": 0.06, "volume": 2.0, "env": {"attack": 0.025, "decay": 0.01, "sustain": 0.9, "release": 0.015}},
+        {"wave": "noise", "freq": 2500, "seed": 3651, "highpass": 190, "lowpass": 550, "poles": 2, "start": 0.05, "length": 0.15, "volume": 2.8, "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.35, "release": 0.1}},
+        {"wave": "triangle", "freq": 270, "to": 165, "start": 0.05, "length": 0.15, "volume": 1.7, "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.4, "release": 0.1}},
+        {"wave": "triangle", "freq": 1520, "to": 1440, "start": 0.105, "length": 0.028, "volume": 1.25, "env": {"attack": 0.0005, "decay": 0.008, "sustain": 0.35, "release": 0.016}, "repeat": {"count": 6, "every_s": 0.088, "decay": 0.9}},
+        {"wave": "triangle", "freq": 2250, "to": 2150, "start": 0.14, "length": 0.025, "volume": 1.15, "env": {"attack": 0.0005, "decay": 0.008, "sustain": 0.35, "release": 0.014}, "repeat": {"count": 4, "every_s": 0.123, "decay": 0.9}},
+        {"wave": "triangle", "freq": 960, "to": 900, "start": 0.16, "length": 0.035, "volume": 1.45, "env": {"attack": 0.0005, "decay": 0.01, "sustain": 0.35, "release": 0.02}, "repeat": {"count": 5, "every_s": 0.079, "decay": 0.9}},
+        {"wave": "saw", "freq": 190, "to": 310, "highpass": 540, "lowpass": 1300, "start": 0.19, "length": 0.41, "volume": 0.4, "env": {"attack": 0.03, "decay": 0.08, "sustain": 0.7, "release": 0.16}, "swell": {"min_s": 0.03, "max_s": 0.09, "floor": 0, "rise": 0.2, "seed": 3652}}
       ]
     },
     {
@@ -4088,17 +4085,16 @@
     {
       "id": "box_lands",
       "folder": "sfx",
-      "length_s": 1.6,
-      "about": "los-rincones: a wooden supply box comes down under a parachute: the cloth flaps unevenly, the box lands in the sand with a woody thump, something knocks about inside, and the cloth folds over it in three sighs.",
+      "length_s": 1.02,
+      "about": "los-rincones: a wooden supply box touches the sand under its parachute: a woody thump, something knocks about inside, and the cloth folds over it in three sighs.",
       "parts": [
-        {"wave": "noise", "freq": 7000, "length": 0.56, "seed": 5430, "highpass": 500, "lowpass": 2600, "swell": {"min_s": 0.06, "max_s": 0.2, "floor": 0.03, "rise": 0.18, "seed": 5533}, "volume": 1.5, "env": {"attack": 0.004, "decay": 0.1, "sustain": 0.8, "release": 0.08}},
-        {"wave": "triangle", "freq": 214, "to": 168, "start": 0.58, "length": 0.18, "volume": 2.7, "env": {"attack": 0.001, "decay": 0.05, "sustain": 0.35, "release": 0.11}},
-        {"wave": "triangle", "freq": 345, "to": 320, "start": 0.58, "length": 0.13, "volume": 1.2, "env": {"attack": 0.001, "decay": 0.035, "sustain": 0.3, "release": 0.08}},
-        {"wave": "sine", "freq": 560, "start": 0.58, "length": 0.08, "volume": 1.2, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.25, "release": 0.05}},
-        {"wave": "noise", "freq": 5000, "start": 0.578, "length": 0.2, "seed": 5432, "highpass": 250, "lowpass": 1300, "volume": 2.3, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.3, "release": 0.13}},
-        {"wave": "triangle", "freq": 720, "to": 690, "start": 0.68, "length": 0.4, "vibrato": {"rate": 446, "depth": 0.45}, "swell": {"min_s": 0.04, "max_s": 0.13, "floor": 0, "rise": 0.05, "seed": 5531}, "volume": 1.7, "env": {"attack": 0.002, "decay": 0.1, "sustain": 0.65, "release": 0.2}},
-        {"wave": "sine", "freq": 1930, "start": 0.7, "length": 0.34, "vibrato": {"rate": 610, "depth": 0.3}, "swell": {"min_s": 0.04, "max_s": 0.13, "floor": 0, "rise": 0.05, "seed": 5532}, "volume": 0.7, "env": {"attack": 0.002, "decay": 0.1, "sustain": 0.6, "release": 0.2}},
-        {"wave": "noise", "freq": 9000, "to": 3500, "start": 0.92, "length": 0.67, "seed": 5435, "highpass": 900, "lowpass": 2400, "swell": {"min_s": 0.14, "max_s": 0.3, "floor": 0.04, "rise": 0.2, "seed": 5436}, "volume": 1.3, "env": {"attack": 0.12, "decay": 0.15, "sustain": 0.6, "release": 0.45}}
+        {"wave": "triangle", "freq": 214, "to": 168, "start": 0.002, "length": 0.18, "volume": 2.7, "env": {"attack": 0.001, "decay": 0.05, "sustain": 0.35, "release": 0.11}},
+        {"wave": "triangle", "freq": 345, "to": 320, "start": 0.002, "length": 0.13, "volume": 1.2, "env": {"attack": 0.001, "decay": 0.035, "sustain": 0.3, "release": 0.08}},
+        {"wave": "sine", "freq": 560, "start": 0.002, "length": 0.08, "volume": 1.2, "env": {"attack": 0.001, "decay": 0.025, "sustain": 0.25, "release": 0.05}},
+        {"wave": "noise", "freq": 5000, "length": 0.2, "seed": 5432, "highpass": 250, "lowpass": 1300, "volume": 2.3, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.3, "release": 0.13}},
+        {"wave": "triangle", "freq": 720, "to": 690, "start": 0.102, "length": 0.4, "vibrato": {"rate": 446, "depth": 0.45}, "swell": {"min_s": 0.04, "max_s": 0.13, "floor": 0, "rise": 0.05, "seed": 5531}, "volume": 1.7, "env": {"attack": 0.002, "decay": 0.1, "sustain": 0.65, "release": 0.2}},
+        {"wave": "sine", "freq": 1930, "start": 0.122, "length": 0.34, "vibrato": {"rate": 610, "depth": 0.3}, "swell": {"min_s": 0.04, "max_s": 0.13, "floor": 0, "rise": 0.05, "seed": 5532}, "volume": 0.7, "env": {"attack": 0.002, "decay": 0.1, "sustain": 0.6, "release": 0.2}},
+        {"wave": "noise", "freq": 9000, "to": 3500, "start": 0.342, "length": 0.67, "seed": 5435, "highpass": 900, "lowpass": 2400, "swell": {"min_s": 0.14, "max_s": 0.3, "floor": 0.04, "rise": 0.2, "seed": 5436}, "volume": 1.3, "env": {"attack": 0.12, "decay": 0.15, "sustain": 0.6, "release": 0.45}}
       ]
     },
     {
@@ -4648,15 +4644,14 @@
       "id": "wings_down",
       "folder": "sfx",
       "takes": 3,
-      "length_s": 0.5,
-      "about": "a-su-tiempo: a bird comes in to land: three wingbeats that slow down, and two feet on the ground.",
+      "length_s": 0.34,
+      "about": "a-su-tiempo: a bird touches down: two small feet on the ground, then two wingbeats that slow as it folds up.",
       "parts": [
-        {"wave": "noise", "freq": 6000, "seed": 4871, "highpass": 300, "lowpass": 1700, "length": 0.07, "volume": 1.0, "env": {"attack": 0.018, "decay": 0.02, "sustain": 0.5, "release": 0.03}},
-        {"wave": "noise", "freq": 6000, "seed": 4872, "highpass": 280, "lowpass": 1500, "start": 0.1, "length": 0.08, "volume": 0.85, "env": {"attack": 0.02, "decay": 0.02, "sustain": 0.5, "release": 0.035}},
-        {"wave": "noise", "freq": 5500, "seed": 4873, "highpass": 260, "lowpass": 1300, "start": 0.215, "length": 0.1, "volume": 0.7, "env": {"attack": 0.025, "decay": 0.025, "sustain": 0.5, "release": 0.045}},
-        {"wave": "triangle", "freq": 420, "to": 300, "start": 0.36, "length": 0.03, "volume": 0.4, "env": {"attack": 0.0005, "decay": 0.01, "sustain": 0.3, "release": 0.015}},
-        {"wave": "triangle", "freq": 470, "to": 340, "start": 0.42, "length": 0.03, "volume": 0.28, "env": {"attack": 0.0005, "decay": 0.01, "sustain": 0.3, "release": 0.015}},
-        {"wave": "noise", "freq": 9000, "seed": 4874, "highpass": 900, "lowpass": 3000, "start": 0.36, "length": 0.02, "volume": 0.25, "env": {"attack": 0, "decay": 0.006, "sustain": 0.3, "release": 0.01}}
+        {"wave": "triangle", "freq": 420, "to": 300, "length": 0.035, "volume": 1.0, "env": {"attack": 0.0005, "decay": 0.012, "sustain": 0.35, "release": 0.018}},
+        {"wave": "noise", "freq": 9000, "seed": 4874, "highpass": 900, "lowpass": 3000, "length": 0.025, "volume": 0.7, "env": {"attack": 0, "decay": 0.008, "sustain": 0.3, "release": 0.012}},
+        {"wave": "triangle", "freq": 470, "to": 340, "start": 0.055, "length": 0.035, "volume": 0.75, "env": {"attack": 0.0005, "decay": 0.012, "sustain": 0.35, "release": 0.018}},
+        {"wave": "noise", "freq": 6000, "seed": 4871, "highpass": 300, "lowpass": 1700, "start": 0.07, "length": 0.08, "volume": 0.9, "env": {"attack": 0.018, "decay": 0.02, "sustain": 0.5, "release": 0.035}},
+        {"wave": "noise", "freq": 5500, "seed": 4873, "highpass": 260, "lowpass": 1300, "start": 0.19, "length": 0.1, "volume": 0.65, "env": {"attack": 0.025, "decay": 0.025, "sustain": 0.5, "release": 0.045}}
       ]
     },
     {
@@ -4690,7 +4685,7 @@
       "folder": "sfx",
       "takes": 3,
       "length_s": 0.32,
-      "about": "a-su-tiempo: a float lands on the water: a small round plop and one ring after it.",
+      "about": "a-su-tiempo: the float comes up out of the water as the line is pulled in: a small round plop and two drops after it.",
       "parts": [
         {"wave": "sine", "freq": 480, "to": 1180, "length": 0.075, "volume": 1.0, "env": {"attack": 0.003, "decay": 0.025, "sustain": 0.6, "release": 0.035}},
         {"wave": "noise", "freq": 14000, "seed": 4901, "highpass": 1200, "lowpass": 5200, "length": 0.07, "volume": 0.3, "env": {"attack": 0.002, "decay": 0.02, "sustain": 0.3, "release": 0.04}},

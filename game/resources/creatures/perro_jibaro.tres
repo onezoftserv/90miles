@@ -40,6 +40,7 @@ attack_range_tiles = 0.8
 domains = Array[int]([0])
 behavior = 20
 bite_sound_id = &"jaws_snap"
+skid_sound_id = &"skid"
 state_sound_ids = Dictionary[StringName, StringName]({
 &"PROWL": &"pack_howl",
 &"SET": &"dog_huff",

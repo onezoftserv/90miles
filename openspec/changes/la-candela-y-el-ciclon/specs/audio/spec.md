@@ -11,7 +11,7 @@ On an island, each peer SHALL hear the nearest lit fire as a loop that is full b
 ### Requirement: The hurricane is heard
 - The bank's `squall_weathers` SHALL hold the hurricane, so its wind, rain and thunder are a squall's and the day birds are silent.
 - As it is warned, each peer on the island SHALL hear its warning once. Its howl SHALL rise over the last seconds of the warning, be full while it blows and stop as it goes, when the sound of its going plays once.
-- While it or a squall blows, gusts SHALL be heard at gaps, levels and sides each peer's audio picks and the game never reads.
+- While it or a squall blows, gusts SHALL be heard, at levels and sides each peer's audio picks and the game never reads: as they are drawn, or at gaps it picks too when none is (`a-su-tiempo`).
 - On an island the wind loop SHALL be louder at each level of the norte.
 
 #### Scenario: Solo, tying the raft
