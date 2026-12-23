@@ -97,7 +97,7 @@ func test_both_peers_ride_the_stream_and_the_client_drifts_with_the_host() -> vo
 	assert_not_null(on_client)
 	if on_host == null or on_client == null:
 		return
-	# Nothing but the Stream at sea, on either peer: no beat comes.
+	# Nothing but the Stream at sea: no beat comes, nor is one called on either screen.
 	on_host.plan = CrossingPlan.create(600.0)
 	on_client.plan = CrossingPlan.create(600.0)
 	assert_eq(on_host.peers().size(), 2, "both ride")

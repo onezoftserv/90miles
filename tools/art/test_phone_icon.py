@@ -6,7 +6,9 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import app_icon  # noqa: E402
 import check  # noqa: E402
+import paint  # noqa: E402
 import palette  # noqa: E402
 import phone_icon  # noqa: E402
 import png  # noqa: E402
@@ -15,6 +17,7 @@ PRESETS = phone_icon.ROOT / "game/export_presets.cfg"
 PROJECT = phone_icon.ROOT / "game/project.godot"
 # Of the 108 units of an adaptive icon a phone shows 72 at most, and 66 whatever its shape.
 SHOWN, SAFE = 72, 66
+SUN = paint.RGBA["y"]
 
 
 def middle(image, units):
@@ -38,16 +41,20 @@ class PhoneIcon(unittest.TestCase):
             for name in self.drawn:
                 self.assertEqual((pathlib.Path(held) / name).read_bytes(), (phone_icon.OUT / name).read_bytes(), name)
 
-    def test_the_sail_the_sun_and_the_people_are_inside_every_shape(self):
-        whole = {(x, y) for y in range(phone_icon.SIDE) for x in range(phone_icon.SIDE) if self.icon.get(x, y) == phone_icon.INK[0]}
+    def test_the_sail_the_sun_and_the_balsero_are_inside_every_shape(self):
+        floats = app_icon.afloat()
+        above_the_water = {(x, y) for y in range(app_icon.HORIZON) for x in range(phone_icon.SIDE) if floats.get(x, y)[3]}
         safe = {(x - phone_icon.EDGE, y - phone_icon.EDGE) for x, y, _pixel in middle(self.drawn["icon_fore.png"], SAFE)}
-        above_the_deck = {(x, y) for x, y in whole if y < min(phone_icon.DECK) and 12 <= x < 56}
-        self.assertGreater(len(above_the_deck), 600)
-        self.assertLess(len(above_the_deck - safe), 20)
-        sun = [1 for _x, _y, pixel in middle(self.drawn["icon_back.png"], SHOWN) if pixel == phone_icon.SUN]
-        all_of_it = [1 for y in range(phone_icon.CANVAS) for x in range(phone_icon.CANVAS)
-                     if self.drawn["icon_back.png"].get(x * phone_icon.SCALE, y * phone_icon.SCALE) == phone_icon.SUN]
-        self.assertGreater(len(sun), 0.9 * len(all_of_it))
+        self.assertGreater(len(above_the_water), 1000)
+        self.assertEqual(above_the_water - safe, set())
+        sun = [1 for _x, _y, pixel in middle(self.drawn["icon_back.png"], SHOWN) if pixel == SUN]
+        self.assertGreater(len(sun), 1000)
+
+    def test_most_of_the_raft_and_the_fin_is_inside_what_a_circle_shows(self):
+        floats = app_icon.afloat()
+        whole = {(x, y) for y in range(phone_icon.SIDE) for x in range(phone_icon.SIDE) if floats.get(x, y)[3]}
+        shown = {(x - phone_icon.EDGE, y - phone_icon.EDGE) for x, y, _pixel in middle(self.drawn["icon_fore.png"], SHOWN)}
+        self.assertGreater(len(whole & shown), 0.95 * len(whole))
 
     def test_the_back_has_no_hole_and_nothing_of_the_raft(self):
         back = self.drawn["icon_back.png"]
@@ -55,20 +62,23 @@ class PhoneIcon(unittest.TestCase):
             for x in range(0, back.width, phone_icon.SCALE):
                 pixel = back.get(x, y)
                 self.assertEqual(pixel[3], 255)
-                self.assertFalse(phone_icon.is_ink(pixel), (x, y))
+                self.assertNotIn(pixel, phone_icon.LINES, (x, y))
 
     def test_the_two_layers_together_are_the_icon(self):
-        # But for the light around the yard and around a head, where the drawing leaves the sun out.
-        other = []
-        for y in range(8, phone_icon.SEA_Y):
-            for x in range(4, phone_icon.SIDE - 4):
+        for y in range(phone_icon.SIDE):
+            for x in range(phone_icon.SIDE):
+                if not self.icon.alpha(x, y):
+                    continue
                 at = ((x + phone_icon.EDGE) * phone_icon.SCALE, (y + phone_icon.EDGE) * phone_icon.SCALE)
                 fore = self.drawn["icon_fore.png"].get(*at)
-                shown = fore if fore[3] else self.drawn["icon_back.png"].get(*at)
-                if shown != self.icon.get(x, y):
-                    other.append((x, y))
-                    self.assertEqual(shown, phone_icon.SUN, (x, y))
-        self.assertLess(len(other), 25)
+                self.assertEqual(fore if fore[3] else self.drawn["icon_back.png"].get(*at), self.icon.get(x, y), (x, y))
+
+    def test_the_icon_of_one_colour_still_says_ninety(self):
+        mono = self.drawn["icon_mono.png"]
+        on_the_sail = [mono.alpha((x + phone_icon.EDGE) * phone_icon.SCALE, (y + phone_icon.EDGE) * phone_icon.SCALE)
+                       for y in range(16, 28) for x in range(23, 41)]
+        self.assertGreater(on_the_sail.count(0), 100)
+        self.assertGreater(len(on_the_sail) - on_the_sail.count(0), 40)
 
     def test_the_first_picture_fits_the_circle_android_shows(self):
         first = self.drawn["first.png"]

@@ -1,8 +1,8 @@
 class_name CrossingDeck
 extends Sprite2D
 ## The crossing's deck (art-pass "Crossing look", "Raft site and raft"; design.md D18, T5, T8): the
-## raft frame StructureArt picks for the vessel's integrity, centred on the deck so it covers the
-## deck rect, and nothing once the deck has sunk or on a swim with no vessel. A car route draws the
+## raft frame StructureArt picks for the vessel's integrity, centred on the deck so its middle lies on the
+## deck rect (la-balsa-de-verdad: the picture reaches past it, DeckArt), and nothing once the deck has sunk or on a swim with no vessel. A car route draws the
 ## car instead, the fishing boat's deck on a boat route and La Vieja's back on a turtle route, each
 ## by its share of the route's vessel integrity (vessel-car-board D3, D4), or a route's own deck where
 ## StructureArtData.route_decks names it (deriva-a-la-vista: wreck-repair's mended launch); a
@@ -13,7 +13,8 @@ extends Sprite2D
 ## frame, so a client and a late joiner show the integrity they received; it is `Deck` in
 ## crossing.tscn, at z -20.
 
-## The frame row the sea comes up to: the ripple row, with the fading rows under it.
+## The frame row the sea comes up to: the ripple row, with the fading rows under it. A sheet that names
+## its own (DeckArt.water_row) is cut there.
 @export var water_line_row: int = 26
 @export var foam_color: Color = Color.WHITE
 
@@ -40,7 +41,7 @@ func _follow() -> void:
 	var crossing := get_parent() as Crossing
 	var shown: StringName = StructureArt.NO_FRAME
 	if crossing != null and crossing.route != null and crossing.integrity.intact():
-		var frames := frames_for(_art, crossing.route)
+		var frames: SpriteFrames = _art.deck_frames(crossing.route) if _art != null else null
 		if frames != _frames:
 			_frames = frames
 			frame_name = StructureArt.NO_FRAME
@@ -52,24 +53,7 @@ func _follow() -> void:
 	position = crossing.deck_center()
 	if shown != frame_name:
 		frame_name = shown
-		VesselHull.show_frame(self, _frames.get_frame_texture(shown, 0), water_line_row)
+		VesselHull.show_frame(self, _frames.get_frame_texture(shown, 0), DeckArt.water_row(_frames, water_line_row), CrossingRide.drawn_rect(crossing, 0).size.x)
 	var ride := CrossingRide.of(crossing)
 	if ride != null:
-		VesselHull.ride(self, ride.moved(0), ride.roll(0), water_line_row, ride.water_px(0))
-
-
-## The frames of the deck `route`'s riders stand on.
-static func frames_for(art: StructureArtData, route: RouteData) -> SpriteFrames:
-	if art == null:
-		return null
-	# deriva-a-la-vista: a route's own deck (the mended launch) before its vessel's.
-	if art.route_decks.has(route.id):
-		return art.route_decks[route.id]
-	match route.vessel:
-		DataEnums.Vessel.CAR:
-			return art.car
-		DataEnums.Vessel.BOAT:
-			return art.boat
-		DataEnums.Vessel.TURTLE:
-			return art.turtle
-	return art.raft
+		VesselHull.ride(self, ride.moved(0), ride.roll(0), DeckArt.water_row(_frames, water_line_row), ride.water_px(0))

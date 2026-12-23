@@ -177,8 +177,9 @@ func test_the_drag_mark_runs_over_every_sand_cell_of_its_run_and_no_water_cell()
 	assert_eq(sand, 5, "the run's five sand cells")
 
 
-## The embers lie in the cell over which the palm at (22, 17) spreads its crown; they are drawn on
-## their cell's north edge so most of their pixels show above it, whatever look the palm draws.
+## The embers and the stub lie at the lean-to's east corner, clear of the crown the palm at (22, 17)
+## spreads over the rest of the camp (las-matas-de-verdad): most of the embers show, whatever look a
+## palm draws.
 func test_the_embers_show_above_the_palm_crown_beside_them() -> void:
 	var island := _island()
 	var view := _view(island)
@@ -217,6 +218,8 @@ func test_the_embers_show_above_the_palm_crown_beside_them() -> void:
 						shown += 1
 		if total > 0:
 			assert_gt(shown * 2, total, "palm look %d: most of the embers show (%d of %d)" % [look_index, shown, total])
+		else:
+			pass_test("palm look %d: no crown near the embers" % look_index)
 
 
 ## The 1-player test of art-prop-polish 6.1: the hidden cay, built for one offline player, shows

@@ -78,6 +78,13 @@ extends Resource
 ## la-promesa (survival-meters "Maximum Salud"): the most Salud a player starts the run with. 0 in a
 ## tuning built by hand means the full bar.
 @export var max_health: float
+## bien-comio-y-dormio "Well fed, a body mends": ashore and out of the water, with hunger and thirst at
+## or above these marks and nothing on the body still taking health, this much health comes back a second.
+@export var mend_health_per_s: float = 0.0
+@export var mend_hunger_at: float = 0.0
+@export var mend_thirst_at: float = 0.0
+## Hunger each point of health costs that a body mends by itself, on its feet or resting.
+@export var heal_hunger_per_point: float = 0.0
 ## Seconds a solo player's last stand lasts on land before downed-timer bonuses (0: death at once).
 ## At sea there is no base: a rider gets the bonuses alone (island-pressure D7).
 @export var solo_last_stand_s: float

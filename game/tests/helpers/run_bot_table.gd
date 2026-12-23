@@ -60,9 +60,10 @@ static func run_line(report: Dictionary) -> String:
 
 
 static func stop_line(stop: Dictionary) -> String:
-	return "RUNBOT stop %d %s ashore=%.0f sea=%.0f thirst=%.0f (ashore %.0f) hunger=%.0f health=%.0f raft %.0f→%.0f mends=%d built=%d raids=%d seen=%d captures=%d clock_in=%.0f" % [
+	return "RUNBOT stop %d %s ashore=%.0f sea=%.0f thirst=%.0f (ashore %.0f) hunger=%.0f health=%.0f raft %.0f→%.0f mends=%d built=%d raids=%d seen=%d captures=%d clock_in=%.0f health_in=%.0f health_low=%.0f health_out=%.0f" % [
 		stop["index"], stop["id"], stop["ashore_s"], stop["sea_s"], stop["min_thirst"], stop["land_thirst"], stop["min_hunger"],
-		stop["min_health"], stop["raft_in"], stop["raft_out"], stop["mends"], stop["built"], stop["raids"], stop["seen"], stop["captures"], stop["clock_in"]]
+		stop["min_health"], stop["raft_in"], stop["raft_out"], stop["mends"], stop["built"], stop["raids"], stop["seen"], stop["captures"], stop["clock_in"],
+		stop["health_in"], stop["land_health"], stop["health_out"]]
 
 
 ## The figures of a batch: {runs, wins, win_rate, length (median s of wins), length_all, stay (median

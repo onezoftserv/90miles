@@ -102,7 +102,8 @@ func on_squall(crossing: Crossing) -> bool:
 	if state != State.SET:
 		return false
 	_rip(crossing)
-	crossing.hit_vessel(tuning.rip_hit)
+	# jalen-parejo: past the ropes, which are for the blow itself.
+	crossing.integrity.hit(tuning.rip_hit)
 	crossing.touch()
 	return true
 

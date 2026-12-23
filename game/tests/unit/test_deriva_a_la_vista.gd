@@ -179,7 +179,7 @@ func test_the_wreck_sheet_loads_with_its_three_stages() -> void:
 		assert_true(frames.has_animation(name), name)
 		if frames.has_animation(name):
 			assert_eq(frames.get_frame_count(name), 2, "%s bobs over two frames" % name)
-			assert_eq(frames.get_frame_texture(name, 0).get_size(), Vector2(48, 32), "the fishing boat's cell")
+			assert_eq(frames.get_frame_texture(name, 0).get_size(), art.fishing_boat.get_frame_texture(SightingArt.BOAT_IDLE, 0).get_size(), "the fishing boat's cell")
 
 
 func test_solo_the_wreck_picks_its_stage_frames() -> void:
@@ -203,7 +203,7 @@ func test_solo_the_wreck_picks_its_stage_frames() -> void:
 	sighting.set_care(true, sighting.route.care_units(), false)
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_eq(look.animation, SightingArt.WRECK_MENDED, "mended once it takes riders")
-	assert_eq(look.offset, art.offset_for(DataEnums.Vessel.BOAT), "standing as the boat does")
+	assert_eq(look.offset, art.offset_for_route(GameState.content.get_entry(&"routes", &"fishing_boat") as RouteData), "floating as the boat does")
 	sighting.set_care(true, sighting.route.care_units(), true)
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_false(look.visible, "gone once it sails")
@@ -231,7 +231,7 @@ func test_the_launch_sails_on_its_own_mended_deck() -> void:
 	assert_true(deck.visible)
 	assert_eq(deck.frame_name, StructureArt.RAFT_WHOLE)
 	assert_eq(deck.texture, launch.get_frame_texture(StructureArt.RAFT_WHOLE, 0), "the mended launch, not the fishing boat")
-	assert_eq(deck.texture.get_size(), Vector2(64, 32))
+	assert_eq(deck.texture.get_size(), Vector2(96, 80), "a boat's frame, the 4x2 deck in its middle")
 	var boat := CrossingRig.make(self, &"fishing_boat", 1, 100.0, 60.0)
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	var boat_deck := boat.get_node("Deck") as CrossingDeck

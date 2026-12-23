@@ -27,12 +27,13 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -184.0
-offset_right = 184.0
+offset_left = -152.0
+offset_right = 152.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Rows" type="VBoxContainer" parent="Panel"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 
@@ -42,13 +43,22 @@ theme_type_variation = &"PanelHeading"
 text = "Comodidad"
 horizontal_alignment = 1
 
-[node name="SizeLabel" type="Label" parent="Panel/Rows"]
+[node name="Rule" type="HSeparator" parent="Panel/Rows"]
 layout_mode = 2
+
+[node name="SizeRow" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SizeLabel" type="Label" parent="Panel/Rows/SizeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PanelLabel"
 text = "Letra de los diálogos y avisos"
 
-[node name="TextSize" type="OptionButton" parent="Panel/Rows"]
+[node name="TextSize" type="OptionButton" parent="Panel/Rows/SizeRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 0)
 layout_mode = 2
 
 [node name="Sample" type="Label" parent="Panel/Rows"]
@@ -58,13 +68,19 @@ custom_minimum_size = Vector2(0, 20)
 theme_type_variation = &"PanelLabel"
 vertical_alignment = 1
 
-[node name="ShakeLabel" type="Label" parent="Panel/Rows"]
+[node name="ShakeRow" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ShakeLabel" type="Label" parent="Panel/Rows/ShakeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"PanelLabel"
 text = "Temblor de pantalla"
 
-[node name="Shake" type="OptionButton" parent="Panel/Rows"]
+[node name="Shake" type="OptionButton" parent="Panel/Rows/ShakeRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 0)
 layout_mode = 2
 
 [node name="ReduceFlashes" type="CheckBox" parent="Panel/Rows"]
@@ -96,4 +112,5 @@ text = "Vibración del mando"
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
+custom_minimum_size = Vector2(88, 0)
 text = "Volver"

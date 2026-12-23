@@ -986,6 +986,15 @@ class BuildTests(unittest.TestCase):
         self.assertEqual((self.fixes / "pool.png").read_bytes(), png.encode_png(filled(ROCK)), "the hand source is not replaced")
         self.assertFalse((self.root / "terrain").exists(), "nothing at all is written")
 
+    def test_naming_copies_writes_those_alone_and_reads_no_pack(self):
+        png.write_png(self.fixes / "pool.png", filled(ROCK))
+        nowhere = self.root / "no_packs"
+        made = terrain.copy_only(self.recipe(), ["terrain/pool.png"], nowhere, self.fixes, self.out, PALETTE, log=lambda *_: None)
+        self.assertEqual(list(made), ["terrain/pool.png"])
+        self.assertEqual([path.name for path in self.out.rglob("*.png")], ["pool.png"])
+        with self.assertRaisesRegex(terrain.TerrainError, "no copy named terrain/sand.png"):
+            terrain.copy_only(self.recipe(), ["terrain/sand.png"], nowhere, self.fixes, self.out, PALETTE, log=lambda *_: None)
+
     def run_main(self, recipe, palette=None, files=None):
         """terrain.main on the fixture with `recipe` written to a file: (exit code, what it printed on stderr)."""
         png.write_png(self.fixes / "pool.png", filled(ROCK))

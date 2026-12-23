@@ -33,7 +33,7 @@ fuel_in_hand = true
 start_flag = &"faro_prendido"
 variant_id = &"apagado"
 exhaust = false
-lamp_offset = Vector2(0, -63)
+lamp_offset = Vector2(0, -143)
 started_id = &"great_lamp"
 
 [resource]

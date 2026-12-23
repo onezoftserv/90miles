@@ -67,6 +67,9 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Runs while the solo pause freezes the run, so the window closes under the run menu.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# As the crafting list: with large letters it reaches up to the libreta's card, and what the player opened
+	# reads over it.
+	z_index = 1
 	visible = false
 	_panel.theme_type_variation = PANEL_VARIATION
 	_rule.color = HudStyle.TRACK

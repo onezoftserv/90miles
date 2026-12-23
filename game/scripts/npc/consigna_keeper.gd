@@ -31,7 +31,6 @@ const SIGN_NAME: String = "Consigna%d"
 const SIGN_PREFIX: String = "Consigna"
 const HINT_NAME: StringName = &"ConsignaHint"
 const CACHE_NAME: StringName = &"ConsignaCache"
-const SLOGAN_LOOK: StringName = &"slogan"
 const NOTE_KEY: String = "consigna_%s"
 const SOLVED_KEY: String = "consignas_solved_%d"
 ## Sanity bounds on a host message.
@@ -44,7 +43,7 @@ var table: ConsignaTable = ConsignaTable.standard()
 ## This peer: the table rows of the slogans its libreta kept, in the order read.
 var kept_rows: PackedInt32Array = PackedInt32Array()
 # Every peer: island index -> {cells: PackedVector2Array, rows: PackedInt32Array, order:
-# PackedInt32Array, hint: Vector2, cache: Vector2, revealed: bool, dug: bool}.
+# PackedInt32Array, hint: Vector2, cache: Vector2, revealed: bool, dug: bool, layout: StringName}.
 var _placements: Dictionary[int, Dictionary] = {}
 # Host: island index -> how many slogans of the order the party has read in a row.
 var _progress: Dictionary[int, int] = {}
@@ -111,11 +110,14 @@ func _place() -> void:
 	if not is_host() or keeper.travel.island == null:
 		return
 	var index: int = keeper.travel.history.current_index()
-	if not table.holds_slogans(index):
+	# The secret cay keeps the number of the island it was reached from, and has no slogans of its own.
+	if not table.holds_slogans(index) or keeper.travel.island.layout.off_graph:
 		return
-	if _placements.has(index):
+	if _placements.has(index) and _placements[index]["layout"] == keeper.travel.history.current_id():
 		_send(index)
 		return
+	# Another island under the same number starts its own reading.
+	_progress.erase(index)
 	var seed_value: int = hash(Vector2i(keeper.travel.run_seed(), index))
 	var picked: Dictionary = spots(keeper.travel.island.built, table, seed_value, _occupied())
 	if picked.is_empty():
@@ -123,7 +125,7 @@ func _place() -> void:
 	var cells := PackedVector2Array()
 	for cell: Vector2i in picked["cells"]:
 		cells.append(IslandLayout.cell_center(cell))
-	place.rpc(index, cells, picked["rows"], picked["order"], IslandLayout.cell_center(picked["hint"]), IslandLayout.cell_center(picked["cache"]), false, false)
+	place.rpc(index, cells, picked["rows"], picked["order"], IslandLayout.cell_center(picked["hint"]), IslandLayout.cell_center(picked["cache"]), false, false, keeper.travel.history.current_id())
 
 
 # Host: the cells other things of the people changes stand on (NPCs, the domino box and clue,
@@ -190,9 +192,10 @@ static func spots(built: IslandLayout, rows_table: ConsignaTable, seed_value: in
 
 ## Every peer, from the host: island `index` carries slogans at `cells` (session coordinates),
 ## slot by slot the table rows `rows`, read in the order `order` (slots); its found note at
-## `hint_at`; its cache at `cache_at`, shown or not, dug or not.
+## `hint_at`; its cache at `cache_at`, shown or not, dug or not; the island's layout is `layout`
+## (empty: any).
 @rpc("authority", "call_local", "reliable")
-func place(index: int, cells: PackedVector2Array, rows: PackedInt32Array, order: PackedInt32Array, hint_at: Vector2, cache_at: Vector2, is_revealed: bool, is_dug: bool) -> void:
+func place(index: int, cells: PackedVector2Array, rows: PackedInt32Array, order: PackedInt32Array, hint_at: Vector2, cache_at: Vector2, is_revealed: bool, is_dug: bool, layout: StringName = &"") -> void:
 	if not _is_from_host() or index < 1 or index > CoopSession.MAX_ISLAND_INDEX or not hint_at.is_finite() or not cache_at.is_finite():
 		return
 	if cells.is_empty() or cells.size() > MAX_SLOGANS or rows.size() != cells.size() or order.size() != cells.size():
@@ -204,7 +207,7 @@ func place(index: int, cells: PackedVector2Array, rows: PackedInt32Array, order:
 		slots_seen[order[slot]] = true
 	if slots_seen.size() != cells.size():
 		return
-	_placements[index] = {"cells": cells, "rows": rows, "order": order, "hint": hint_at, "cache": cache_at, "revealed": is_revealed, "dug": is_dug}
+	_placements[index] = {"cells": cells, "rows": rows, "order": order, "hint": hint_at, "cache": cache_at, "revealed": is_revealed, "dug": is_dug, "layout": layout}
 	_show_placed()
 
 
@@ -213,7 +216,7 @@ func _show_placed() -> void:
 	if keeper.travel == null or keeper.travel.island == null:
 		return
 	var index: int = keeper.travel.history.current_index()
-	if not _placements.has(index):
+	if not _placements.has(index) or not keeper.stands_here(index, _placements[index]["layout"]):
 		return
 	var spot: Dictionary = _placements[index]
 	if hint() == null:
@@ -225,7 +228,7 @@ func _show_placed() -> void:
 			painted.position = cells[slot]
 			painted.line_es = table.sign_text(rows[slot], "es")
 			painted.line_en = table.sign_text(rows[slot], "en")
-			painted.look = SLOGAN_LOOK
+			painted.look = table.slogans[rows[slot]].look
 			session().add_child(painted)
 		var note := IslandSign.new()
 		note.name = HINT_NAME
@@ -256,12 +259,12 @@ static func _order_rows(spot: Dictionary) -> PackedInt32Array:
 func tell_joiner(peer_id: int) -> void:
 	for index: int in _placements:
 		var spot: Dictionary = _placements[index]
-		place.rpc_id(peer_id, index, spot["cells"], spot["rows"], spot["order"], spot["hint"], spot["cache"], spot["revealed"], spot["dug"])
+		place.rpc_id(peer_id, index, spot["cells"], spot["rows"], spot["order"], spot["hint"], spot["cache"], spot["revealed"], spot["dug"], spot["layout"])
 
 
 func _send(index: int) -> void:
 	var spot: Dictionary = _placements[index]
-	place.rpc(index, spot["cells"], spot["rows"], spot["order"], spot["hint"], spot["cache"], spot["revealed"], spot["dug"])
+	place.rpc(index, spot["cells"], spot["rows"], spot["order"], spot["hint"], spot["cache"], spot["revealed"], spot["dug"], spot["layout"])
 
 
 # --- reading ---------------------------------------------------------------------------------------

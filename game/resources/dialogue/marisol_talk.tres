@@ -900,8 +900,193 @@ state = &"join_again"
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_join_again_b_1")])
 choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
+[sub_resource type="Resource" id="Line_marisol_mar_salida_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_salida_1"
+speaker_id = &"marisol"
+text_es = "El polizón ya 'tá dormido. Qué envidia."
+text_en = "The stowaway's already asleep. I'm jealous."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_marisol_mar_salida_2"]
+script = ExtResource("3_line")
+id = &"marisol_mar_salida_2"
+speaker_id = &"marisol"
+text_es = "Yo voy en el medio, que soy el lastre."
+text_en = "I'll take the middle. I'm the ballast."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_marisol_mar_salida_3"]
+script = ExtResource("3_line")
+id = &"marisol_mar_salida_3"
+speaker_id = &"marisol"
+text_es = "Vamos. Somos dos con el mismo pasaje."
+text_en = "Let's go. That's two of us on one ticket."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_marisol_mar_calma_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_calma_1"
+speaker_id = &"marisol"
+text_es = "Con esta mecida, ¿quién necesita cuna?"
+text_en = "With this rocking, who needs a cradle?"
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_marisol_mar_calma_2"]
+script = ExtResource("3_line")
+id = &"marisol_mar_calma_2"
+speaker_id = &"marisol"
+text_es = "¿Nombre? Marino, no. Ya bastante mar ha tenido."
+text_en = "A name? Not Marino. He's had enough sea."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_marisol_mar_calma_3"]
+script = ExtResource("3_line")
+id = &"marisol_mar_calma_3"
+speaker_id = &"marisol"
+text_es = "Daría to' por un tamarindo. Menos el asiento."
+text_en = "I'd give anything for a tamarind. Except my seat."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_marisol_mar_calma_4"]
+script = ExtResource("3_line")
+id = &"marisol_mar_calma_4"
+speaker_id = &"marisol"
+text_es = "El polizón se mueve, el mar se mueve, y yo quietecita."
+text_en = "The stowaway moves, the sea moves, and I sit still."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_marisol_mar_tiburon_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_tiburon_1"
+speaker_id = &"marisol"
+text_es = "Que ni me mire, que yo vengo con refuerzo."
+text_en = "He'd better not look at me. I brought backup."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_marisol_mar_tiburon_2"]
+script = ExtResource("3_line")
+id = &"marisol_mar_tiburon_2"
+speaker_id = &"marisol"
+text_es = "El polizón le tiró una patada. Desde adentro."
+text_en = "The stowaway kicked at him. From in here."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_marisol_mar_golpe_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_golpe_1"
+speaker_id = &"marisol"
+text_es = "Ay, este niño me va a nacer con casco."
+text_en = "Ay, this baby's going to be born wearing a helmet."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_marisol_mar_golpe_2"]
+script = ExtResource("3_line")
+id = &"marisol_mar_golpe_2"
+speaker_id = &"marisol"
+text_es = "El polizón quiere hablar con el chofer."
+text_en = "The stowaway wants a word with the driver."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_marisol_mar_turbonada_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_turbonada_1"
+speaker_id = &"marisol"
+text_es = "Tranquilidad, que esa agua no es mía."
+text_en = "Nobody panic. That's not my water breaking."
+emotion = 5
+slot = &"turbonada"
+
+[sub_resource type="Resource" id="Line_marisol_mar_tierra_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_tierra_1"
+speaker_id = &"marisol"
+text_es = "Tierra. ¿Habrá baño? Dime que hay baño."
+text_en = "Land. Is there a bathroom? Tell me there's a bathroom."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_marisol_mar_tierra_2"]
+script = ExtResource("3_line")
+id = &"marisol_mar_tierra_2"
+speaker_id = &"marisol"
+text_es = "Tierra. Y que nadie me diga que corra."
+text_en = "Land. And nobody tell me to run."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_marisol_mar_tierra_3"]
+script = ExtResource("3_line")
+id = &"marisol_mar_tierra_3"
+speaker_id = &"marisol"
+text_es = "Mira, polizón: tierra. Es lo que no se mueve."
+text_en = "Look, stowaway: land. It's the part that holds still."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_marisol_mar_yuma_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_yuma_1"
+speaker_id = &"marisol"
+text_es = "Polizón, péinate, que llegamos."
+text_en = "Stowaway, comb your hair. We're here."
+emotion = 1
+slot = &"yuma"
+
+[sub_resource type="Resource" id="Line_marisol_mar_borda_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_borda_1"
+speaker_id = &"marisol"
+text_es = "¡Nada por los tres, que yo no sé!"
+text_en = "Swim for all three of us! I can't!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_marisol_mar_borda_2"]
+script = ExtResource("3_line")
+id = &"marisol_mar_borda_2"
+speaker_id = &"marisol"
+text_es = "¡Sube, que me asustaste al polizón!"
+text_en = "Climb up! You scared the stowaway!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_marisol_mar_agua_1"]
+script = ExtResource("3_line")
+id = &"marisol_mar_agua_1"
+speaker_id = &"marisol"
+text_es = "¡Yo no nado: floto! ¡Pero no me sueltes!"
+text_en = "I don't swim, I float! But don't let go of me!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="Line_marisol_mar_agua_2"]
+script = ExtResource("3_line")
+id = &"marisol_mar_agua_2"
+speaker_id = &"marisol"
+text_es = "¡Polizón, ahora sí, dale a las patas!"
+text_en = "Stowaway, now's the time: kick!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="State_mar"]
+script = ExtResource("2_state")
+state = &"mar"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_mar_salida_1"), SubResource("Line_marisol_mar_salida_2"), SubResource("Line_marisol_mar_salida_3"), SubResource("Line_marisol_mar_calma_1"), SubResource("Line_marisol_mar_calma_2"), SubResource("Line_marisol_mar_calma_3"), SubResource("Line_marisol_mar_calma_4"), SubResource("Line_marisol_mar_tiburon_1"), SubResource("Line_marisol_mar_tiburon_2"), SubResource("Line_marisol_mar_golpe_1"), SubResource("Line_marisol_mar_golpe_2"), SubResource("Line_marisol_mar_turbonada_1"), SubResource("Line_marisol_mar_tierra_1"), SubResource("Line_marisol_mar_tierra_2"), SubResource("Line_marisol_mar_tierra_3"), SubResource("Line_marisol_mar_yuma_1"), SubResource("Line_marisol_mar_borda_1"), SubResource("Line_marisol_mar_borda_2"), SubResource("Line_marisol_mar_agua_1"), SubResource("Line_marisol_mar_agua_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"marisol_talk"

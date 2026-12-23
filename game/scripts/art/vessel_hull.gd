@@ -16,11 +16,13 @@ static func water(foam: Color) -> ShaderMaterial:
 	return made
 
 
-## `sprite` shows `texture`, the sea coming up to its row `water_row`.
-static func show_frame(sprite: Sprite2D, texture: Texture2D, water_row: int) -> void:
+## `sprite` shows `texture`, the sea coming up to its row `water_row`; its hull is `hull_px` wide, or the whole
+## frame (0), and rolls about its middle.
+static func show_frame(sprite: Sprite2D, texture: Texture2D, water_row: int, hull_px: float = 0.0) -> void:
 	sprite.texture = texture
 	var material := sprite.material as ShaderMaterial
 	material.set_shader_parameter(&"frame_uv", frame_uv(texture))
+	material.set_shader_parameter(&"hull_share", hull_px / texture.get_width() if hull_px > 0.0 else 1.0)
 	material.set_shader_parameter(&"water_line_y", -texture.get_size().y / 2.0 + water_row)
 
 

@@ -22,7 +22,7 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 ## Light, line and colour
 
 - **Light from the top left.** The top and left faces are lit, the right and bottom are in shade, the shadow falls under the thing and a little to the right.
-- **A dark outline of one pixel.** Black round what acts or can be picked up (people, creatures, item icons). The palette's dark tones, #222034, #45283c or #323c39, round structures, plants and windows, so they stay a step behind. None on the ground, the water, foam, shadows or decals. Inside a drawing, separate parts with a darker tone of their own colour, not with black.
+- **A dark outline of one pixel.** Black round what acts or can be picked up (people, creatures, item icons). The palette's dark tones, #222034, #45283c or #323c39, round structures, plants and windows, so they stay a step behind. None on the ground, the water, foam, shadows or decals, nor on the open cord of a thrown net. Inside a drawing, separate parts with a darker tone of their own colour, not with black.
 - **Three or four tones a material**, stepping in hue as well as in light: shade leans to blue or purple, light leans to yellow. No soft gradients and no dithering.
 - **One master palette, at most 64 colours** (`game/assets/art/palette/`). A new colour has to earn its place and go in every theme it touches. It is full but for one slot.
 - **What a player must notice reads by lightness, not by hue**: 3:1 against the ground it stands on, by its outline or its body. Small effects that matter are at least 12 px across.
