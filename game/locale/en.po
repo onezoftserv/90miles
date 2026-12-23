@@ -55,6 +55,9 @@ msgstr "%s or %s"
 msgid "%s quiso entrar, pero ya son cuatro."
 msgstr "%s tried to come in, but you are four already."
 
+msgid "%s: Llegó hasta aquí"
+msgstr "%s: Got this far"
+
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
@@ -153,6 +156,9 @@ msgstr "Ambience"
 
 msgid "Aprendiste a hacer: %s."
 msgstr "You learned to make: %s."
+
+msgid "Aquí lo dejaste"
+msgstr "You left it here"
 
 msgid "Arriba"
 msgstr "Up"
@@ -418,6 +424,9 @@ msgstr "The party's run is saved: island %d, day %d. Continue it here."
 msgid "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
 msgstr "The run could not be saved. Is there room on the disk?"
 
+msgid "El viaje se acaba aquí. Te llevas lo que ganaste."
+msgstr "The run ends here. You keep what you won."
+
 msgid "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
 msgstr "The run is saved here with what each player has, and the others leave. When you open it again, you all start on this island's shore, without what you did or found on it."
 
@@ -601,6 +610,9 @@ msgstr "Hunger"
 msgid "Has leído %d de %d. Los que faltan dicen cómo se llega."
 msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
+msgid "Hasta aquí por hoy"
+msgstr "That's it for today"
+
 msgid "Hasta el borde: correr"
 msgstr "To the edge: run"
 
@@ -666,6 +678,9 @@ msgstr "The libreta"
 
 msgid "La partida se cierra para todos."
 msgstr "The game closes for everyone."
+
+msgid "La partida se cierra para todos. Te llevas lo que ganaste."
+msgstr "The game closes for everyone. You keep what you won."
 
 msgid "La partida sigue."
 msgstr "The game goes on."
@@ -772,8 +787,11 @@ msgstr "What you carry from one run to the next: what you learned, your points a
 msgid "Lo visto"
 msgstr "What you've seen"
 
-msgid "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión."
-msgstr "The others play on. Your balsero waits 90 s; after that, what is yours stays with the host's run until you come back. If everybody is stopping, let the host save."
+msgid "Los demás siguen. Tu balsero espera 90 s; luego sus cosas quedan en el viaje hasta que vuelvas. Si paran todos, que guarde el anfitrión."
+msgstr "The others play on. Your balsero waits 90 s; then their things stay with the run until you're back. If you all stop, let the host save."
+
+msgid "Los demás siguen. Tu balsero espera 90 s; si vuelves después, es sin tus cosas."
+msgstr "The others play on. Your balsero waits 90 s; come back after that and it's without your things."
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
@@ -834,6 +852,12 @@ msgstr "None"
 
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
 msgstr "No address has been copied. Copy the invitation the host sent you."
+
+msgid "No queda nadie más en pie. Si te vas ahora, el viaje se acaba."
+msgstr "Nobody else is left standing. If you go now, the run ends."
+
+msgid "No queda nadie más en pie. Tu balsero espera 90 s; si no vuelves, el viaje se acaba."
+msgstr "Nobody else is left standing. Your balsero waits 90 s; if you're not back, the run ends."
 
 msgid "No se pudo abrir el puerto %d."
 msgstr "Could not open port %d."
@@ -1066,8 +1090,8 @@ msgstr "Can make: what everybody can"
 msgid "Sales de %s."
 msgstr "You set out as %s."
 
-msgid "Sales de la partida y se te cuenta lo ganado hasta aquí."
-msgstr "You leave the game, and what you won so far counts."
+msgid "Sales de la partida y te llevas lo que ganaste hasta aquí."
+msgstr "You leave the game and keep what you won so far."
 
 msgid "Salir"
 msgstr "Exit"
@@ -1150,6 +1174,9 @@ msgstr "No swearing"
 msgid "Sin señal"
 msgstr "No signal"
 
+msgid "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
+msgstr "Without you there's nobody left standing. If you change your mind, hurry."
+
 msgid "Solo"
 msgstr "Solo"
 
@@ -1167,6 +1194,9 @@ msgstr "%d short of your best."
 
 msgid "Te faltó una pa' tu marca."
 msgstr "One short of your best."
+
+msgid "Te llevas lo que ganaste."
+msgstr "You keep what you won."
 
 msgid "Te queda un solo oficio por pasar al otro lado."
 msgstr "Just one oficio left to take across."
@@ -1441,6 +1471,9 @@ msgstr "the waterspout"
 msgid "las piedras"
 msgstr "the rocks"
 
+msgid "lo dejaste ahí"
+msgstr "you left it there"
+
 msgid "ninguno"
 msgstr "none"
 
@@ -1452,6 +1485,9 @@ msgstr "eight"
 
 msgid "palos en el agua"
 msgstr "debris in the water"
+
+msgid "quedó pa' otro día"
+msgstr "left for another day"
 
 msgid "se cayó la conexión"
 msgstr "the connection dropped"

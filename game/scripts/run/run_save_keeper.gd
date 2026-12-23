@@ -203,6 +203,12 @@ func ended(profile: Perfil) -> void:
 	_done = true
 
 
+## irse-tambien-cuenta: the run was given up, and counted. Its end is in the profile and there will be no run behind the
+## summary, so the file stays until that is left: the title lets go of it then (RunSave.has_ended), or a new run takes it.
+func stop() -> void:
+	_done = true
+
+
 func _exit_tree() -> void:
 	# guardar-sin-tirones: nothing of this run is written once it has gone.
 	if file != null:

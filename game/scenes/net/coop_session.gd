@@ -880,6 +880,15 @@ func _close_peer(peer_id: int) -> void:
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 
 
+## irse-tambien-cuenta, the host: hangs up on every client, before the session goes. Were it freed first, the players
+## would leave each client's screen with the line still up, and nobody could add up what the run was worth to them.
+func hang_up() -> void:
+	if multiplayer.get_peers().is_empty() or not multiplayer.is_server():
+		return
+	for peer_id: int in multiplayer.get_peers():
+		_close_peer(peer_id)
+
+
 @rpc("authority", "call_remote", "reliable")
 func update_roster(roster_data: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
@@ -999,6 +1008,11 @@ func is_dropped(peer_id: int) -> bool:
 		return _dropped.has(peer_id)
 	var player := body(peer_id)
 	return player != null and player.net.net_dropped
+
+
+## irse-tambien-cuenta: whether anybody but `peer_id`'s player is alive and playing: not a body whose player is gone.
+func others_play_on(peer_id: int) -> bool:
+	return peer_ids().any(func(id: int) -> bool: return id != peer_id and not body(id).meters.dead and not is_dropped(id))
 
 
 ## amigo-sin-senal: whether nothing has come from `peer_id`'s client for PlayerNet.SILENCE_S while the
