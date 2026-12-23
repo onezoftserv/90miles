@@ -142,10 +142,12 @@ func test_the_name_the_oficios_and_the_questions_fit_a_finger() -> void:
 				title.oficio_screen.describe(id)
 				await _is_for_a_finger(title.oficio_screen, "%s, %s" % [id, language])
 			title.oficio_screen.close()
+			# Runs only made up: the title is not to look for them.
+			title.look_again = Callable()
 			title.offer_run(3, 12)
 			title.ask_solo()
 			await _is_for_a_finger(title._question, "the question, %s" % language)
-			title._on_answered(false)
+			title._close_question(&"Solo")
 			title.offer_group_run(4, 23, ["Yusimí", "Maikel", "Dayana"])
 			title.ask_host()
 			assert_true(title._question.other_button.visible)

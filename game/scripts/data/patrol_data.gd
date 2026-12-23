@@ -110,6 +110,8 @@ const VIGIL_EPSILON: float = 0.000001
 
 ## por-que-vinieron: what a boat's alert can be about, as PatrolRoute reports it. The first is none.
 const ALERT_CAUSES: Array[StringName] = [&"", &"sight", &"water", &"launch", &"smoke", &"noise", &"flare", &"sweep", &"crew"]
+## candela-lejos: the causes a squad comes ashore for without having seen anybody.
+const LURE_CAUSES: Array[StringName] = [&"smoke", &"noise"]
 
 @export_group("Alert (guardacostas-stealth)")
 ## Seconds an alert lasts with nobody locked.
@@ -194,6 +196,9 @@ const ALERT_CAUSES: Array[StringName] = [&"", &"sight", &"water", &"launch", &"s
 ## A boat in sight goes to look at a burning flare within this many tiles, once per flare, and
 ## spots nobody while that flare burns; 0: it never falls for one.
 @export var decoy_sight_tiles: float = 0.0
+## candela-lejos: while a squad is ashore for the players' own smoke or noise and has spotted nobody, no
+## boat sees a launch farther than this many tiles from what it came for; 0: it always watches the sea.
+@export var lure_beyond_tiles: float = 0.0
 
 
 @export_group("Passing by (la-lancha-de-las-seis)")
@@ -292,6 +297,11 @@ func vigil_search_s(level: int) -> float:
 ## Spot meter seconds gained per lit second at `level`.
 func vigil_fill_per_s(level: int) -> float:
 	return spot_fill_per_s * maxf(_per_level(vigil_spot_fill_mult, level, 1.0), 0.0)
+
+
+## candela-lejos: whether an alert for `cause` takes this boat's eyes off the sea while its squad looks.
+func lures_with(cause: StringName) -> bool:
+	return lure_beyond_tiles > 0.0 and LURE_CAUSES.has(cause)
 
 
 ## The loudhailer line that names alert cause number `cause` (ALERT_CAUSES), in `locale`; "" without one.
