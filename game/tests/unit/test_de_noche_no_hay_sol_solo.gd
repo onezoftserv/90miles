@@ -15,12 +15,13 @@ var reef: FoodReef
 var said: Array[StringName] = []
 
 
-## The buoy underfoot: steel everywhere.
+## One kind of ground everywhere: the buoy's steel, unless told otherwise.
 class Steel:
 	extends TerrainQuery
+	var kind: DataEnums.Terrain = DataEnums.Terrain.STEEL_DECK
 
 	func terrain_at(_cell: Vector2i) -> DataEnums.Terrain:
-		return DataEnums.Terrain.STEEL_DECK
+		return kind
 
 
 class Quiet:
@@ -143,15 +144,18 @@ func test_solo_no_still_with_a_squall_on_its_way() -> void:
 	assert_true(_told(voices, MeterVoices.STILL_HINT_KEY))
 
 
-func test_solo_no_catcher_on_the_steel_of_the_buoy() -> void:
+func test_solo_no_catcher_on_the_steel_of_the_buoy_or_in_the_water() -> void:
 	await _land()
 	var voices := _voices()
 	reef.body.inventory.add(KIT, 1)
 	reef.body.meters.thirst = 90.0
 	_warn_squall()
 	var sand: TerrainQuery = reef.body.terrain
-	reef.body.terrain = Steel.new()
-	assert_false(_told(voices, MeterVoices.RAIN_HINT_KEY))
+	var other := Steel.new()
+	reef.body.terrain = other
+	for kind: DataEnums.Terrain in [DataEnums.Terrain.STEEL_DECK, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.DEEP]:
+		other.kind = kind
+		assert_false(_told(voices, MeterVoices.RAIN_HINT_KEY))
 	reef.body.terrain = sand
 	assert_true(_told(voices, MeterVoices.RAIN_HINT_KEY))
 
