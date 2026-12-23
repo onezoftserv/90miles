@@ -1,0 +1,3 @@
+## v2 (after 1.5
+- [x] The OpenSpec changes for El amarillo, written and not built (2026-12-23): `el-amarillo` (in every second run a man in yellow beside the arrow, and a small print on each heading that is always true, with the bot's measure of the six) and `a-mano-alzada` (with friends the heading is voted by a show of hands, and two friends who disagree get one fork each), with every line in both languages
+- [ ] El amarillo, the later parts: the passengers who want a lift, and six more prices. Two of the plan's six are not true in today's game (rain at sea fills no bottle, and the hour changes nothing of a crossing), so they need code of their own or another promise. Not written yet

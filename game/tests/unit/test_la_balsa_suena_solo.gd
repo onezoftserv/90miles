@@ -130,19 +130,35 @@ func test_a_leak_is_one_knock_then_runs_until_it_is_plugged() -> void:
 
 
 func test_a_client_hears_a_second_of_leaks_as_no_hit() -> void:
-	# A client holds the host's integrity once a second: three leaks' worth at once.
+	# A client's clock runs every frame and it holds the host's integrity once a second: three leaks' worth at once.
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
 	for i: int in 3:
 		crossing.leaks.open(0, false, 3)
 	_listen(crossing)
 	ear.shots.clear()
-	crossing.elapsed_s += 1.0
-	crossing.integrity.value -= 1.5
-	sounds.step(0.1)
+	for second: int in 3:
+		for frame: int in 60:
+			crossing.elapsed_s += 1.0 / 60.0
+			sounds.step(1.0 / 60.0)
+		crossing.integrity.value -= 1.5
+		sounds.step(1.0 / 60.0)
 	assert_eq(ear.ids(), [] as Array[StringName])
 	crossing.integrity.value -= 3.0
 	sounds.step(0.1)
 	assert_eq(ear.ids(), [&"raft_hit"] as Array[StringName], "and a small hit is a hit")
+
+
+func test_sticks_that_open_the_first_leak_after_a_calm_are_a_hit() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
+	_listen(crossing)
+	for frame: int in 300:
+		crossing.elapsed_s += 0.1
+		sounds.step(0.1)
+	ear.shots.clear()
+	crossing.leaks.open(0, false, 3)
+	crossing.integrity.value -= 6.0
+	sounds.step(0.1)
+	assert_true(ear.ids().has(&"raft_hit"), "the calm owes nothing: %s" % [ear.ids()])
 
 
 func test_it_comes_apart_floats_again_and_is_mended() -> void:

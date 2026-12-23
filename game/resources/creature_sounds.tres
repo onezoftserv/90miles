@@ -27,7 +27,12 @@ noise_sound_ids = Dictionary[StringName, StringName]({
 &"almendron": &"almendron_start",
 &"botija": &"botija_note",
 &"casete_son": &"radio_sintonia",
+&"chivato": &"informer_call",
+&"comite": &"informer_call",
 &"conch_horn": &"guamo",
+&"inspector": &"guard_whistle",
+&"maracas": &"maracas",
+&"pared": &"wall_fall",
 &"pelota": &"swing",
 &"pelota_firmada": &"swing"
 })

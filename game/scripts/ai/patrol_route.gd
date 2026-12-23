@@ -772,6 +772,7 @@ func landing_cell() -> Vector2i:
 
 ## Host: `soldier` spotted a player: the squad's spot call.
 func soldier_spotted(_soldier: Creature) -> void:
+	_creature.called_to = SquadPlan.NO_CELL
 	_call(Call.SPOT)
 
 
@@ -787,6 +788,7 @@ func soldier_lost(soldier: Creature, cell: Vector2i) -> void:
 ## Host: another boat saw a player at `at_px` while this squad is ashore: the last known position moves
 ## there, and the nearest free soldier goes.
 func sighted(at_px: Vector2) -> void:
+	_creature.called_to = SquadPlan.NO_CELL
 	_set_last_known(CreatureNav.cell_of(at_px))
 
 
@@ -853,6 +855,8 @@ func _dock(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
 	_row_s = 0.0
 	_creature.dinghy_t = 0.0
 	_creature.squad_state = Squad.ROWING_IN
+	# candela-lejos: smoke or a noise with nobody in sight has the guard looking there, not at the sea.
+	_creature.called_to = CreatureNav.cell_of(at_px) if target == null and _patrol.lures_with(cause) else SquadPlan.NO_CELL
 	enter(State.DOCKED)
 	_creature.state_id = state
 	_creature.patrol_alerted.emit(cause, at_px)
@@ -958,6 +962,7 @@ func to_port() -> void:
 	_drop_chase()
 	if _creature != null:
 		_creature.squad_state = Squad.NONE
+		_creature.called_to = SquadPlan.NO_CELL
 		_creature.dinghy_t = 0.0
 
 
@@ -993,6 +998,7 @@ func _row_out() -> void:
 # The dinghy is back aboard: the boat resumes its lap where it stopped.
 func _squad_gone() -> void:
 	_creature.squad_state = Squad.NONE
+	_creature.called_to = SquadPlan.NO_CELL
 	_creature.dinghy_t = 0.0
 	plan = null
 	seated.clear()
@@ -1007,6 +1013,7 @@ func _squad_gone() -> void:
 func _docked_spot(body: PlayerBody, cause: StringName) -> void:
 	if body == locked:
 		return
+	_creature.called_to = SquadPlan.NO_CELL
 	_call_out(cause)
 	_creature.patrol_alerted.emit(cause, body.global_position)
 	if locked == null:

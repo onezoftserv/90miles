@@ -71,7 +71,6 @@ current_tiles_per_s = 1.0
 dump_triggers = Array[int]([2, 1])
 launch_sound_id = &"sail_cloth"
 ride_voice = SubResource("Resource_voice")
-hit_sound_id = &"hit_palos"
 id = &"tabla"
 name_es = "La tabla"
 name_en = "The board"
