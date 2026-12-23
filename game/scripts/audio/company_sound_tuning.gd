@@ -1,7 +1,7 @@
 class_name CompanySoundTuning
 extends Resource
 ## los-pasos-ajenos, entre-socios, al-lado: the ids and numbers of everybody else's steps, of whoever sleeps, of what
-## friends do together and of what befalls the one beside you (CompanySounds), saved as
+## friends do together, a game of ball among it, and of what befalls the one beside you (CompanySounds), saved as
 ## res://resources/company_sounds.tres. Sound only: the simulation never reads it.
 
 const STANDARD_PATH: String = "res://resources/company_sounds.tres"
@@ -63,6 +63,24 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 @export var laid_tiles: float = 2.0
 @export var laid_within_s: float = 0.5
 
+@export_group("A game of ball")
+## a-la-pelota: a ball that is batted: far, for a hit; grazed, off to one side; and out of the cay, by itself. The pitch
+## and the one that is let by are a throw and its catch.
+@export var hit_id: StringName = &"bat_crack"
+@export var foul_id: StringName = &"bat_foul"
+@export var homer_id: StringName = &"bat_homer"
+## Somebody catches what was batted, in place of a throw's catch; and the third strike.
+@export var ball_out_id: StringName = &"ball_out"
+@export var struck_out_id: StringName = &"strike_call"
+## A ball that comes down with nobody under it, whichever of the three it is, and one that was missed. Not the
+## coconut that falls off a palm, which is a warning and written as one.
+@export var ball_falls_id: StringName = &"ball_down"
+@export_range(-24.0, 0.0) var ball_falls_db: float = -6.0
+## It is that ball when it lies no farther than this from where it was to come down (it may be laid beside a post), and
+## it is waited for this long after it was due, in seconds: a guest is told of it a little late.
+@export var ball_tiles: float = 2.5
+@export var ball_late_s: float = 1.0
+
 @export_group("A friend beside you")
 ## A blow a friend takes: the same margin as this player's own (HurtCues), and a sound that is not theirs. About 6 dB
 ## under one's own; a big one (HurtCueTuning.big_hit) is louder and lower.
@@ -113,6 +131,8 @@ func problems() -> PackedStringArray:
 		found.append("nothing lands before it is thrown")
 	if laid_id.is_empty() or laid_tiles <= 0.0 or laid_within_s <= 0.0:
 		found.append("what a crab puts down needs a sound, a reach and a time")
+	if ball_tiles <= 0.0 or ball_late_s <= 0.0:
+		found.append("a ball that comes down needs a reach and a time")
 	if one_blow_s < 0.0 or blow_wait_s < 0.0 or meal_within_s <= 0.0 or settle_s < 0.0 or hurt_big_pitch <= 0.0:
 		found.append("a friend's blow and meal need times and a pitch above 0")
 	var hands: HandSoundTuning = HandSoundTuning.standard()
@@ -120,6 +140,7 @@ func problems() -> PackedStringArray:
 		if not hands.use_ids.has(action):
 			found.append("the use %d has no sound among the hands'" % action)
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	if bank.entry(hurt_id) == null:
-		found.append("%s is not in the sound bank" % hurt_id)
+	for id: StringName in [hurt_id, hit_id, foul_id, homer_id, ball_out_id, struck_out_id, ball_falls_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
 	return found

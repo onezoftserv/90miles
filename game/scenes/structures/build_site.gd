@@ -46,6 +46,9 @@ var structure_name: StringName = &""
 var party_scaled: bool = false
 ## The party the recipe is scaled for (1: the recipe as written).
 var party: int = 1
+## de-a-dos: the party's peer ids in the order of their places (ErrandDeal), dealt by the host as
+## they land and told to every client; whoever is not in it comes after. Empty until then, and alone.
+var turns: Array[int] = []
 var _base_recipe: RecipeData = null
 var _progress: float = 0.0
 ## el-polvo: this peer saw the build under way (some progress before it was built).
@@ -190,19 +193,28 @@ func set_party(players: int) -> void:
 		_send_party.call_deferred()
 
 
+## Host: the places of the party that builds it, `order` being their peer ids; every client hears it.
+func set_turns(order: Array[int]) -> void:
+	if not party_scaled or built or not is_inside_tree() or not multiplayer.is_server():
+		return
+	turns = order.duplicate()
+	_send_party.call_deferred()
+
+
 func _send_party() -> void:
 	if built or not is_inside_tree() or not multiplayer.is_server():
 		return
 	if synced:
 		for peer: int in CoopSession.run_peers(self):
-			receive_party.rpc_id(peer, party)
+			receive_party.rpc_id(peer, party, PackedInt32Array(turns))
 	_push_state()
 
 
-## Clients: the host's party for this site. Anything not from the host is dropped.
+## Clients: the host's party for this site, and the order of its places. Anything not from the host is dropped.
 @rpc("authority", "call_remote", "reliable")
-func receive_party(players: int) -> void:
+func receive_party(players: int, order: PackedInt32Array) -> void:
 	if multiplayer.get_remote_sender_id() == 1 and party_scaled and not built:
+		turns.assign(order.slice(0, NetPeers.MAX_PLAYERS))
 		_apply_party(players)
 
 
@@ -445,7 +457,7 @@ func ask_for_state() -> void:
 func send_state_to(peer: int) -> void:
 	if synced and multiplayer.is_server():
 		if party_scaled and party > 1 and not built:
-			receive_party.rpc_id(peer, party)
+			receive_party.rpc_id(peer, party, PackedInt32Array(turns))
 		receive_state.rpc_id(peer, deposited, tags_deposited, _progress, built)
 
 

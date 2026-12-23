@@ -65,8 +65,9 @@ func look() -> StringName:
 			found = poi
 	if found == null:
 		return &""
-	var locale: String = CoopSession.locale_of(session)
-	card.show_page(found.get_display_name(locale), found.get_description(locale))
+	var worded: Callable = func() -> String: return found.get_description(CoopSession.locale_of(session))
+	var headed: Callable = func() -> String: return found.get_display_name(CoopSession.locale_of(session))
+	card.show_page(headed.call() as String, worded.call() as String, -1.0, false, false, worded, headed)
 	libreta_keeper.perfil.keep_place(found.id)
 	told.emit(found.id)
 	return found.id

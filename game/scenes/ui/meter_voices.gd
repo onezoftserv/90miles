@@ -321,7 +321,7 @@ func _draining_key(peer_id: int, player: PlayerBody) -> StringName:
 ## agua-dulce (ui-shell "Spoken water know-how"): the line that tells `player` how to make water with
 ## what they carry, each due once per island (the rain line once per squall warning): RAIN_HINT_KEY in
 ## a squall's warning with the packed catcher in the bag; STILL_HINT_KEY thirsty with a nailon and a
-## jug and no still standing; DISTIL_HINT_KEY thirsty near a lit fire with a jug and the pot (carried
+## jug, no still standing and sun for one (el-destilador-a-su-hora); DISTIL_HINT_KEY thirsty near a lit fire with a jug and the pot (carried
 ## or standing on that fire). "" when none is due or the player cannot speak now. A peer reads the
 ## bag it knows (its own player's; every bag on the host).
 func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
@@ -331,13 +331,14 @@ func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
 	if _quiet(player) or player.inventory == null:
 		return &""
 	var bag: Inventory = player.inventory
-	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0:
+	# A catcher stands on sand too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.
+	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0 and not session.off_island(peer_id):
 		_rain_said[peer_id] = true
 		return RAIN_HINT_KEY
 	if player.meters.thirst >= tuning.hint_thirst or bag.count_id(JUG_ID) <= 0:
 		return &""
 	var island: int = _island_number()
-	if bag.count_id(NAILON_ID) > 0 and not _said(peer_id, STILL_HINT_KEY, island) and not _still_standing():
+	if bag.count_id(NAILON_ID) > 0 and not _said(peer_id, STILL_HINT_KEY, island) and not _still_standing() and _sun_for_a_still(peer_id, player):
 		_hints_said[_hint_key(peer_id, STILL_HINT_KEY, island)] = true
 		return STILL_HINT_KEY
 	if not _said(peer_id, DISTIL_HINT_KEY, island) and _pot_fire_near(player, bag.count_id(POT_ID) > 0):
@@ -367,6 +368,15 @@ func _hint_key(peer_id: int, key: StringName, island: int) -> String:
 
 func _said(peer_id: int, key: StringName, island: int) -> bool:
 	return _hints_said.has(_hint_key(peer_id, key, island))
+
+
+# el-destilador-a-su-hora: whether a still set up here and now would drip: ashore and out of the water, by day,
+# with no rain, fog or grey sky. Until then the tip waits, and is said once it does (still thirsty, that is).
+func _sun_for_a_still(peer_id: int, player: PlayerBody) -> bool:
+	if session.off_island(peer_id) or player.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT, MovementStep.Move.DIVE]:
+		return false
+	var level: int = session.sky.norte if session.sky != null else 0
+	return SolarStill.sun_out(session.climate, level, NorteTuning.standard())
 
 
 # Whether a solar still stands on the island now.

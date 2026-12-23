@@ -233,7 +233,7 @@ func test_a_plate_keeps_off_names_while_there_is_a_side_for_it() -> void:
 	assert_eq(marks._beside(at, size, all), over, "and over it when every side is taken")
 
 
-func test_a_sleeper_under_a_palm_sees_its_crown() -> void:
+func test_a_sleeper_under_a_roof_sees_all_of_it() -> void:
 	var overlay := RestOverlay.new()
 	add_child_autofree(overlay)
 	overlay.show_resting("Echando una siesta...", "", "Cualquier tecla pa' levantarte", "13:09")
@@ -241,8 +241,8 @@ func test_a_sleeper_under_a_palm_sees_its_crown() -> void:
 	overlay.show_sleepers(who, RestPicture.By.FIRE, 0.0)
 	var fire: float = overlay.picture().position.y
 	assert_eq(fire, RestOverlay.PICTURE_Y)
-	overlay.show_sleepers(who, RestPicture.By.PALM, 0.0)
-	assert_eq(overlay.picture().position.y, fire + RestOverlay.PALM_DOWN_PX)
+	overlay.show_sleepers(who, RestPicture.By.ROOF, 0.0)
+	assert_eq(overlay.picture().position.y, fire + RestOverlay.ROOF_DOWN_PX)
 	overlay.show_sleepers(who, RestPicture.By.BED, 0.0)
 	assert_eq(overlay.picture().position.y, fire)
 

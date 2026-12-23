@@ -267,7 +267,7 @@ func test_the_hud_line_and_the_watched_meters() -> void:
 	_past_the_hold(hud)
 	await wait_process_frames(2)
 	assert_true(hud.watching_panel.visible)
-	assert_eq(hud.watching_label.text, "Mirando a: Papo  [A] [D] Cambiar")
+	assert_eq(hud.watching_label.text, "Mirando a: Papo", "de-a-dos: with nobody else to watch, no keys")
 	assert_eq(hud.meters.shown(), session.body(2).meters, "the meters panel shows Papo's meters")
 	assert_eq(hud.meters.bar_for(DataEnums.Meter.THIRST).value_label.text, "30")
 	assert_false(hud.strip.visible, "the dead player's strip is hidden")
@@ -283,7 +283,7 @@ func test_a_disconnected_teammate_is_marked_on_the_line() -> void:
 	_kill(session, 1)
 	_past_the_hold(hud)
 	hud.refresh()
-	assert_eq(hud.watching_label.text, "Mirando a: Papo (desconectado)  [A] [D] Cambiar")
+	assert_eq(hud.watching_label.text, "Mirando a: Papo (desconectado)")
 
 
 func test_the_keys_step_the_view() -> void:

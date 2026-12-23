@@ -157,6 +157,37 @@ func test_with_everybody_on_the_ground_each_may_drink_their_own() -> void:
 	assert_eq(Objective.from(session, PAPO, null, text, "es").line, "En el suelo: pide agua · 90 s", "and now there is somebody to ask")
 
 
+func test_the_friend_standing_reads_that_a_drink_stands_them_up() -> void:
+	var session := _session([PAPO] as Array[int])
+	var me := session.body(ME)
+	_fall(session, PAPO)
+	assert_eq(_goal(session).step, Objective.Step.RAISE)
+	assert_eq(_goal(session).line, "Búscale agua a Papo · 90 s")
+	me.inventory.add(&"rain_cup", 1)
+	assert_eq(_goal(session).line, "Dale agua a Papo · 90 s")
+	assert_eq(_goal(session, "en").line, "Give Papo water · 90 s")
+	var hud := _hud(session)
+	hud.refresh_objective("es")
+	assert_eq(hud.objective_row.label.get_theme_color(&"font_color"), HudStyle.SUN)
+	session.body(PAPO).global_position = me.global_position + Vector2(8.0, 0.0)
+	assert_true(session.use_for(ME, 0, 1, PAPO))
+	assert_ne(_goal(session).step, Objective.Step.RAISE, "Papo is up")
+
+
+func test_one_friend_goes_and_the_others_go_on() -> void:
+	const ANA: int = 9
+	var session := _session([PAPO, ANA] as Array[int])
+	session.body(ME).global_position = HERE
+	session.body(PAPO).global_position = HERE + Vector2(16.0, 0.0)
+	session.body(ANA).global_position = HERE + Vector2(160.0, 0.0)
+	_fall(session, PAPO)
+	assert_eq(_goal(session).step, Objective.Step.RAISE, "I am beside him")
+	assert_ne(Objective.from(session, ANA, null, text, "es").step, Objective.Step.RAISE)
+	session.body(ANA).inventory.add(&"rain_cup", 1)
+	assert_ne(_goal(session).step, Objective.Step.RAISE)
+	assert_eq(Objective.from(session, ANA, null, text, "es").step, Objective.Step.RAISE, "Ana has the water")
+
+
 func test_a_captive_or_a_dead_friend_is_nobody_to_ask() -> void:
 	var session := _session([PAPO] as Array[int])
 	var me := session.body(ME)

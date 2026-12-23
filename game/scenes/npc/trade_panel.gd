@@ -112,6 +112,12 @@ func _choose() -> void:
 	choose(highlighted)
 
 
+# a-la-pelota: the trader says yes or no to every ask, and that is what is heard (WorldSounds). With nothing in hand
+# nobody is asked.
+func _is_heard() -> bool:
+	return trades != null and NpcRole.held_item(_body()) != null
+
+
 # The item in hand as the bag names it: an unknown plant by its look (lo-de-la-mano).
 func _held_name(held: ItemData) -> String:
 	return PlantLooks.shown_name(held, trades, locale) if PlantLooks.look_for(held, trades) != null else held.count_name(locale)
