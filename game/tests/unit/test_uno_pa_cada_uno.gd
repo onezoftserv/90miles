@@ -117,6 +117,17 @@ func test_a_friend_the_deal_never_knew_keeps_their_place_too() -> void:
 	assert_eq(Objective.seat_of(session, 7), 2)
 
 
+# A client who comes back after a crash swaps its first island for the host's: the old site is out of the tree and
+# not freed yet when the friend's new number is told.
+func test_the_site_of_an_island_taken_down_hears_nothing() -> void:
+	_party([9])
+	var site := _site()
+	site.get_parent().remove_child(site)
+	session.player_rebound.emit(3, 9, session.body(9))
+	assert_true(site.turns.is_empty())
+	site.free()
+
+
 class Storm:
 	extends HurricaneKeeper
 

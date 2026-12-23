@@ -84,10 +84,12 @@ func _ready() -> void:
 # uno-pa-cada-uno: a friend who dropped comes back with a new peer id and takes their own place again. Whoever the
 # deal does not know went by their number: that order is written down first, or the new number would change it.
 func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void:
-	if turns.has(new_peer):
+	# The site of an island taken down for the host's is out of the tree before it is freed, and still hears this.
+	var session := CoopSession.of(self)
+	if session == null or turns.has(new_peer):
 		return
 	var rest: Array[int] = []
-	for peer: int in CoopSession.of(self).peer_ids():
+	for peer: int in session.peer_ids():
 		var was: int = old_peer if peer == new_peer else peer
 		if not turns.has(was):
 			rest.append(was)
