@@ -1,0 +1,5 @@
+- [x] 1.1 `NightThief`: a place at a player while it pinches (`place_at`), at most a pack's worth of them; its pinches of each player (`pinched`).
+- [x] 1.2 `ThreatTuning.thief_bites_per_player` (18) and `NightThief._had_enough_of`: no pinch, no chase and no call past it.
+- [x] 1.3 `CreatureWorld.kin_of`: the others of its kind on the island, which `pack_of` now goes through.
+- [x] 1.4 Tests, 1 player offline: twelve and thirty-six crabs round whoever stands still, three at a time, the rest at the food, a place left is taken; two players counted apart.
+- [x] 1.5 Bot runs with and without it on the same forty seeds, the careful player alone: 35 landed before and 35 after, 38 of the 40 to the second. It climbs aboard when the dark comes and was never where this happens.

@@ -515,6 +515,19 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		var phrase: String = text.tool_phrase(missing.capability, locale) if is_tool else ""
 		if not phrase.is_empty():
 			return text.refusal(CONDITION_KEY, locale) % phrase
+		# que-le-falta: a use that takes something else from the bag names it, and one that waits for the
+		# breeze says so, in the words the ways out have for both.
+		if missing != null and missing.kind == ConditionData.Kind.WEATHER_IS:
+			# Nobody waits for a breeze on an island the board has no way out of.
+			var way: RouteData = RouteStay.route_of(looked, use_index)
+			var routes: IslandRoutes = session.get_node_or_null("Routes") as IslandRoutes if way != null and session != null else null
+			if routes != null and not routes.offers(way.id):
+				return text.refusal(RouteRefusal.NOT_HERE, locale)
+			var why: Dictionary = RouteRefusal.of_condition(missing)
+			return RouteRefusal.line(why["key"], why["ref"], why["amount"], text, locale)
+		var wanted: String = MissingForUse.words(body, looked, locale)
+		if not wanted.is_empty():
+			return text.refusal(RouteRefusal.ITEM, locale) % wanted
 	return text.refusal(REFUSAL_KEYS.get(reason, NOT_NOW_KEY), locale)
 
 

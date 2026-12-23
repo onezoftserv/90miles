@@ -19,6 +19,7 @@ ref_id = &"tabla"
 [sub_resource type="Resource" id="Resource_use"]
 script = ExtResource("2_use")
 action = 12
+time_s = 1.5
 spends_use = false
 conditions = Array[ExtResource("4_condition")]([SubResource("Resource_wind")])
 effects = Array[ExtResource("1_effect")]([SubResource("Resource_start")])
