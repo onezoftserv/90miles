@@ -134,7 +134,8 @@ class Zips(unittest.TestCase):
         for said, now in named:
             self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
         outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
-        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía"})
+        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía",
+                                   "Permitir una aplicación a través del Firewall", "Cambiar la configuración"})
         self.assertTrue(any(text.startswith("Abierto.") for text in menus))
 
     def test_the_guide_tells_a_stranger_what_windows_may_do_and_how_to_remove_the_game(self):

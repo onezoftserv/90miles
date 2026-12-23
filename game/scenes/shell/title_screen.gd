@@ -56,9 +56,9 @@ const GROUP_ACTION: String = "Seguir"
 const GROUP_NEW: String = "Viaje nuevo"
 const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
 ## el-que-se-va-primero: the run left halfway as somebody's guest is on that somebody's computer.
-const GUEST_WAITS: String = "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su computadora. Tú entras por aquí."
+const GUEST_WAITS: String = "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí."
 const GUEST_QUESTION: String = "¿Hospedar otro viaje?"
-const GUEST_LINE: String = "El que llevas con %s está en su computadora: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
+const GUEST_LINE: String = "El que llevas con %s está guardado en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
 ## No kept run is in a new one's way.
 const NO_RUN: float = -1.0
 
