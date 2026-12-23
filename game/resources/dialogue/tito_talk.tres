@@ -210,6 +210,19 @@ state = &"trade_sold_out"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_sold_out_1"), SubResource("Line_tito_trade_sold_out_2")])
 
+[sub_resource type="Resource" id="Line_tito_trade_known_1"]
+script = ExtResource("3_line")
+id = &"tito_trade_known_1"
+speaker_id = &"tito"
+text_es = "Ese amarre ya te lo sabes. Guarda tu plata."
+text_en = "You already know that lashing. Keep your money."
+
+[sub_resource type="Resource" id="State_trade_known"]
+script = ExtResource("2_state")
+state = &"trade_known"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_known_1")])
+
 [sub_resource type="Resource" id="Condition_de_siempre"]
 script = ExtResource("4_condition")
 kind = 22
@@ -459,5 +472,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tito_noticias_murio"), S
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tito"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_trade_known"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
 id = &"tito_talk"
