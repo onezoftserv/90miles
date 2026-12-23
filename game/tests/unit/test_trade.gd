@@ -143,7 +143,7 @@ func test_solo_the_panel_follows_a_talk_and_the_host_trades() -> void:
 	assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(trades.panel.panel_rect()))
 	var rows: PackedStringArray = trades.panel.row_texts()
 	assert_eq(rows[0], "Ofreces: Coco (vale 2)")
-	assert_eq(rows[1], "Ramón desconfía: más caro")
+	assert_eq(rows[1], "Ramón: poca confianza, to' más caro")
 	# Rope is worth 4; half wary at a markup of a half makes 5; cocos are worth 2: 3 cocos.
 	assert_eq(trades.price_of(RAMON, 0), 5)
 	assert_string_contains(rows[2], "Soga x1: 3 ")

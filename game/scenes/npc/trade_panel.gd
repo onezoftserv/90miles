@@ -147,7 +147,7 @@ func _refresh() -> void:
 	row += 1
 	_clear_rows(row)
 	# The trader's answer above the keys, at the foot of the window.
-	_set_row(FOOT_ROW, text.line(&"trade_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
+	_set_row(FOOT_ROW, text.line(&"trade_foot", locale) % (_move_keys() + [_key(INTERACT_ACTION), _close_key()]))
 	var answer_rows: PackedStringArray = wrapped(_answer)
 	for index: int in mini(answer_rows.size(), ANSWER_LINES):
 		_set_row(least_rows - ANSWER_LINES + index, answer_rows[index])
@@ -169,6 +169,6 @@ func _show_slots(body: PlayerBody, held: ItemData, unit: int) -> void:
 	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0)
 
 
-## `line` broken at words into rows of the window's width.
+## `line` broken at words into rows that end before the slots (la-primera-pagina).
 static func wrapped(line: String) -> PackedStringArray:
-	return Letra.wrap(line, row_width())
+	return Letra.wrap(line, list_px())

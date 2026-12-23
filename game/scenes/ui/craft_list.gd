@@ -54,8 +54,6 @@ const FOOT_LINES: int = 1
 ## Lines a column holds inside the panel's padding, over the keys' line, and with large letters.
 const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y) / LINE_HEIGHT) - FOOT_LINES
 const LARGE_PANEL_LINES: int = 12
-## The foot draws a gamepad's "Cruz ↑" as its arrow alone, like an arrow key; any other key goes by its name.
-const ARROWS: PackedStringArray = ["↑", "↓"]
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.5)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
 const FOOT: Color = Color(1.0, 1.0, 1.0, 0.7)
@@ -663,7 +661,7 @@ static func picture_of(recipe: RecipeData) -> Texture2D:
 ## The panel's last line: the keys that move the highlight and choose, for the device in use.
 func foot_text() -> String:
 	var locale := _locale()
-	return text.line(&"craft_foot", locale) % [_arrow(UP_ACTION, locale), _arrow(DOWN_ACTION, locale), InputLabels.label_for(INTERACT_ACTION, device, text, locale)]
+	return text.line(&"craft_foot", locale) % [InputLabels.arrow_label(UP_ACTION, device, text, locale), InputLabels.arrow_label(DOWN_ACTION, device, text, locale), InputLabels.label_for(INTERACT_ACTION, device, text, locale)]
 
 
 ## la-lista-entera: "↑ 2" and "↓ 6" as the list shows them now, "" for an end that is on show.
@@ -686,11 +684,6 @@ func _show_more(label: Label, format: String, count: int, top: float, rect: Rect
 	label.size.y = names_row_px()
 	label.position = Vector2(rect.position.x + PADDING.x, top)
 	return label
-
-
-func _arrow(action: StringName, locale: String) -> String:
-	var named: String = InputLabels.label_for(action, device, text, locale)
-	return named.right(1) if ARROWS.has(named.right(1)) else named
 
 
 func _show_foot(rect: Rect2, line_px: float) -> void:
@@ -742,7 +735,8 @@ func _is_dimmed(recipe: RecipeData) -> bool:
 	return not recipe.build_site and not body.crafter.can_craft(recipe)
 
 
-# Each line of `recipe` as [text, dimmed, picture]: inputs and tags as carried/needed, tools, the speed-up.
+# Each line of `recipe` as [text, dimmed, picture]: inputs and tags as carried/needed, tools, the speed-up,
+# what comes out of it and how long it takes.
 func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	var locale := _locale()
 	var inventory := body.inventory
@@ -766,6 +760,11 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 		var made: String = HudText.item_name(recipe.output_item_id, locale)
 		if made != recipe.get_display_name(locale):
 			lines.append([text.line(&"makes", locale) % [recipe.output_count, made], false, null])
+	# la-primera-pagina: how long it takes these hands, a fire they build too; not what goes up in stages, which
+	# stops and goes on, and shows at its site how far it is.
+	var takes_s: float = body.crafter.seconds_now(recipe)
+	if not recipe.is_staged() and takes_s >= InteractPrompt.SAYS_TIME_S:
+		lines.append([text.line(&"takes_seconds", locale) % ceili(takes_s - 0.01), false, null])
 	return lines
 
 

@@ -75,6 +75,10 @@ var oficio_screen: OficioScreen = null
 var invite_screen: InviteScreen = null
 ## la-pinta: the look window while it is open, else null.
 var pinta_screen: PintaScreen = null
+## se-ve-el-cambio: this window's own peer id (the shell sets it) and the look slot dealt to it, which the look
+## window shows.
+var own_id: int = CoopSession.HOST_ID
+var _own_slot: int = 0
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -151,6 +155,10 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 	for peer_id: int in order:
 		_add_row(roster[peer_id] + (Habla.t(HOST_TAG) if peer_id == host_id else ""))
 		standing.append(looks.get(peer_id, [standing.size(), ""]))
+		if peer_id == own_id and standing.back()[0] != _own_slot:
+			_own_slot = standing.back()[0]
+			if pinta_screen != null:
+				pinta_screen.sit(_own_slot)
 	_aboard = _rows.get_child_count()
 	crew.show_crew(standing)
 	if _opening:
@@ -296,7 +304,7 @@ func ask_pinta() -> void:
 	MenuLook.hold_behind(panel, true)
 	pinta_screen.changed.connect(pinta_changed.emit)
 	pinta_screen.closed.connect(_on_pinta_closed)
-	pinta_screen.ask(settings)
+	pinta_screen.ask(settings, _own_slot)
 
 
 func _on_pinta_closed() -> void:

@@ -98,6 +98,11 @@ When a run is built by the player who hosts it or plays alone, and neither a kep
 - **WHEN** they start a run
 - **THEN** it starts with the fifth
 
+#### Scenario: Solo, the second trip
+- **GIVEN** one offline player on their second trip, and eight numbers of which only the third would open with other looks than the trip before
+- **WHEN** a run is started
+- **THEN** it starts with the third, and no neighbour comes in it
+
 #### Scenario: Solo, four quiet trips
 - **GIVEN** one offline player with an empty profile
 - **WHEN** they start 1,000 runs for each of their first five trips

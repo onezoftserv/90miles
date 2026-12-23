@@ -561,6 +561,7 @@ func show_lobby(is_host: bool) -> void:
 	lobby.pinta_changed.connect(func(pinta: String) -> void:
 		if is_instance_valid(session):
 			session.change_pinta(pinta))
+	lobby.own_id = session.multiplayer.get_unique_id()
 	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
