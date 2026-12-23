@@ -287,7 +287,7 @@ func test_solo_a_swimmer_is_never_lost_under_a_dock_or_a_hull() -> void:
 	var house := Sprite2D.new()
 	house.texture = hull.texture
 	add_child_autofree(house)
-	assert_eq(SeeThrough.over(house).behind_px, SeeThrough.BEHIND_PX, "what stands on solid ground keeps its own")
+	assert_eq(SeeThrough.over(house).behind_px, 0.0, "what stands on solid ground opens past its foot, not on its row")
 
 
 func test_a_boat_drawn_off_the_beach_sorts_where_it_lies() -> void:

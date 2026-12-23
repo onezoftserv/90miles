@@ -752,8 +752,8 @@ const SARGASSUM_LINE: PackedStringArray = [
 
 
 ## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
-const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout on the right! Paddle left, now!"]
-const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout on the left! Paddle right, now!"]
+const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! ¡Vete pa' la izquierda y rema!", "A waterspout on the right! Go to the left side and paddle!"]
+const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! ¡Vete pa' la derecha y rema!", "A waterspout on the left! Go to the right side and paddle!"]
 
 
 ## Seconds earlier than usual a beat is warned now: the vigía's lead while a rider is on watch.
