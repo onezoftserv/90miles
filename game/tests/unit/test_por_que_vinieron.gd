@@ -76,8 +76,8 @@ func test_a_cause_without_a_line_and_a_give_up_say_what_they_always_did() -> voi
 	var patrol: PatrolData = PATROL_BOAT.patrol
 	var crew: int = PatrolData.ALERT_CAUSES.find(&"crew")
 	var smoke: int = PatrolData.ALERT_CAUSES.find(&"smoke")
-	assert_eq(PatrolLook.line_for(patrol, "es", true, 1, crew), patrol.alert_lines_es[1])
-	assert_eq(PatrolLook.line_for(patrol, "es", false, 1, smoke), patrol.give_up_lines_es[0])
+	assert_eq(PatrolLook.ways_for(patrol, "es", true, crew), patrol.alert_lines_es)
+	assert_eq(PatrolLook.ways_for(patrol, "es", false, smoke), patrol.give_up_lines_es)
 
 
 func test_solo_a_fire_by_the_shore_is_named_and_a_later_sighting_does_not_change_what_brought_them() -> void:

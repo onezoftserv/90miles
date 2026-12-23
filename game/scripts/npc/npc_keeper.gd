@@ -39,6 +39,8 @@ const CONTENT_TYPE: StringName = &"npcs"
 ## The libreta lines about an NPC: the dialogue `<npc id>_libreta`, state `met`.
 const LIBRETA_ID: String = "%s_libreta"
 const LIBRETA_STATE: StringName = &"met"
+## otra-vez-en-la-libreta: the same for a player who met them in an earlier run.
+const LIBRETA_KNOWN_STATE: StringName = &"known"
 const NOTE_KEY: String = "npc_%s"
 ## A sanity bound on a host message.
 const MAX_HEARD: int = 16
@@ -58,6 +60,8 @@ var last_heard: Array[StringName] = []
 var offers_heard: Dictionary[StringName, bool] = {}
 ## This peer: the id of the line an NPC last called out over its head.
 var last_call: StringName = &""
+## a-grito-limpio, this peer: which words each shout ashore shows in here.
+var gritos := Gritos.new()
 # Every peer: NPC id -> {index: int, position: Vector2, layout: StringName}, as the host said.
 var _placements: Dictionary[StringName, Dictionary] = {}
 # Host: NPC id -> the island indices it has stood on this run (NpcData.max_per_run).
@@ -671,8 +675,9 @@ func hear(npc_id: String, line_ids: PackedStringArray, first: bool) -> void:
 
 
 ## Every peer, from the host: NPC `npc_id` calls out line `index` (wrapping) of its dialogue state
-## `state_name`, shown over it as the patrol's calls are (the HUD's call windows). The informer's
-## warnings and the boatman's hurry come this way; nothing else changes.
+## `state_name`, shown over it as the patrol's calls are (the HUD's call windows), in the way this peer's
+## player has not read (a-grito-limpio, Gritos). The informer's warnings and the boatman's hurry come this
+## way; nothing else changes.
 @rpc("authority", "call_local", "reliable")
 func call_out(npc_id: String, state_name: String, index: int) -> void:
 	var id := StringName(npc_id)
@@ -681,12 +686,10 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 	if talk == null or body == null or index < 0 or talk.dialogue == null:
 		return
 	last_call = &""
-	for state: DialogueStateData in talk.dialogue.states:
-		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
-			var line: DialogueLineData = state.lines[index % state.lines.size()]
-			last_call = line.id
-			session.call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session)))
-			return
+	var line := gritos.line(session, talk, StringName(state_name), index)
+	if line != null:
+		last_call = line.id
+		session.call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session)))
 
 
 # --- hearing (the peer that talked) ----------------------------------------------------------------
@@ -753,9 +756,15 @@ func _after_talk() -> void:
 	var pool := DeathLines.from_catalog(GameState.content, StringName(LIBRETA_ID % id))
 	if pool.count(LIBRETA_STATE) == 0:
 		return
+	# otra-vez-en-la-libreta: somebody this peer's player met in an earlier run is not written down as new.
+	var known: bool = pool.count(LIBRETA_KNOWN_STATE) > 0 and libreta.perfil != null and Conocidos.of_profile(libreta.perfil).has(id)
+	var found: Array[DialogueLineData] = pool.pool(LIBRETA_KNOWN_STATE if known else LIBRETA_STATE)
+	var ids: Array[StringName] = []
+	for line: DialogueLineData in found:
+		ids.append(line.id)
 	var own := session.body(session.multiplayer.get_unique_id())
 	var slot: int = own.look_slot if own != null else 0
-	libreta.note(StringName(NOTE_KEY % id), pool.line_for(LIBRETA_STATE, travel.run_seed() + slot, 0))
+	libreta.note_fresh(StringName(NOTE_KEY % id), ids, func(at: int) -> DialogueLineData: return found[at], travel.run_seed() + slot)
 
 
 # The talk ran to its last line (not closed early): a role may follow it (the trade panel).

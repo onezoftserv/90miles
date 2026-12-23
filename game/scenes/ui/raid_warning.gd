@@ -88,7 +88,7 @@ func step() -> void:
 		_cue(tuning.warning_sound_id)
 	elif _warning and not gathered and out and not screen_shown:
 		_cue(tuning.warning_sound_id)
-		notice.show_line(tuning.raid_line(locale), tuning.raid_line_s, HudNotice.Priority.ALERT)
+		notice.show_line(OtrosOjos.say(session, &"cangrejos", tuning.raid_line(locale), locale), tuning.raid_line_s, HudNotice.Priority.ALERT)
 	elif _raided and not out and not gathered:
 		_cue(tuning.over_sound_id)
 	_warning = gathered

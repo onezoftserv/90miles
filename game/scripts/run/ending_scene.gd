@@ -30,6 +30,9 @@ const LOSS_SLOT: StringName = &"loss"
 const VESSEL_STATE_PREFIX: String = "vessel_"
 const ANY_VESSEL_STATE: StringName = &"vessel_any"
 const LOSS_STATE: StringName = &"loss"
+## cada-llegada-su-cuento: the state of a scene's second telling is `telling_2`, of its third `telling_3`. Each
+## holds other words for the scene's lines, a line `<id>_2` for the line `<id>`; a line it lacks stays.
+const TELLING_STATE: String = "telling_%d"
 ## No vessel known (a summary made by hand, a survivor who left by no route).
 const NO_VESSEL: int = -1
 ## No ending: the run did not end on land or by `devuelto`.
@@ -74,7 +77,8 @@ static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, los
 ## fill its slot lines. la-cuenta: `vessel` (a DataEnums.Vessel, or NO_VESSEL) picks the vessel line,
 ## and the loss line shows when `dead` players were lost or a companion in `fates` was.
 ## los-finales: `flags` (the run's flags) decide every line and role that names conditions.
-static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}, vessel: int = NO_VESSEL, dead: int = 0, flags: Dictionary[StringName, bool] = {}) -> Array[Dictionary]:
+## cada-llegada-su-cuento: in telling `telling` (0 for the first; past the last one they begin again).
+static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}, vessel: int = NO_VESSEL, dead: int = 0, flags: Dictionary[StringName, bool] = {}, telling: int = 0) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if catalog == null or not IDS.has(ending):
 		return found
@@ -82,6 +86,7 @@ static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: D
 	if scene == null:
 		return found
 	var lost_any: bool = dead > 0 or lost_count(fates) > 0
+	var retold: Dictionary[StringName, DialogueLineData] = retelling(scene, telling % tellings(scene))
 	for line: DialogueLineData in own_lines(scene, STATE):
 		if line == null or not holds(line.conditions, flags):
 			continue
@@ -92,12 +97,39 @@ static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: D
 			if lost_any:
 				filled = own_lines(scene, LOSS_STATE)
 		elif not line.slot.is_empty():
-			filled = slot_lines(ending, line.slot, fates, catalog, flags)
+			filled = slot_lines(ending, line.slot, fates, catalog, flags, telling)
 		elif not line.text_es.is_empty():
 			filled.append(line)
 		for each: DialogueLineData in filled:
 			if each != null and holds(each.conditions, flags):
-				found.append({"header": "", "text": _text(each, locale)})
+				found.append({"header": "", "text": _text(retold.get(each.id, each), locale)})
+	return found
+
+
+## cada-llegada-su-cuento: how many ways `scene` is told, the first one included.
+static func tellings(scene: DialogueData) -> int:
+	var count: int = 1
+	while not own_lines(scene, StringName(TELLING_STATE % (count + 1))).is_empty():
+		count += 1
+	return count
+
+
+## cada-llegada-su-cuento: how many ways the scene of `ending` is told (1 with no scene).
+static func tellings_of(ending: int, catalog: ContentCatalog = null) -> int:
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	return tellings(source.get_entry(CONTENT_TYPE, IDS.get(ending, &"")) as DialogueData) if source != null else 1
+
+
+## cada-llegada-su-cuento: the other words of telling `telling` of `scene`, by the id of the line they stand
+## for; empty for the first (0) and for one it does not have.
+static func retelling(scene: DialogueData, telling: int) -> Dictionary[StringName, DialogueLineData]:
+	var found: Dictionary[StringName, DialogueLineData] = {}
+	if telling < 1:
+		return found
+	var suffix: String = "_%d" % (telling + 1)
+	for line: DialogueLineData in own_lines(scene, StringName(TELLING_STATE % (telling + 1))):
+		if line != null:
+			found[StringName(String(line.id).trim_suffix(suffix))] = line
 	return found
 
 
@@ -140,7 +172,9 @@ static func lost_count(fates: Dictionary[StringName, int]) -> int:
 ## los-finales: a role fills only while its conditions hold against `flags`; an NPC of `catalog`
 ## that is not in `fates` (never joined) fills a role for ANY end state that names conditions that
 ## hold (Caridad's lamp). Every NPC is taken in id order.
-static func slot_lines(ending: int, slot: StringName, fates: Dictionary[StringName, int], catalog: ContentCatalog, flags: Dictionary[StringName, bool] = {}) -> Array[DialogueLineData]:
+## cada-llegada-su-cuento: a role's state may be there more than once, each one a way to tell it; the
+## scene's `telling` takes the ways in turn.
+static func slot_lines(ending: int, slot: StringName, fates: Dictionary[StringName, int], catalog: ContentCatalog, flags: Dictionary[StringName, bool] = {}, telling: int = 0) -> Array[DialogueLineData]:
 	var lines: Array[DialogueLineData] = []
 	var ids := PackedStringArray()
 	for id: StringName in catalog.list_ids(&"npcs"):
@@ -167,10 +201,12 @@ static func slot_lines(ending: int, slot: StringName, fates: Dictionary[StringNa
 			var dialogue := catalog.get_entry(CONTENT_TYPE, npc.dialogue_id if not npc.dialogue_id.is_empty() else id) as DialogueData
 			if dialogue == null:
 				continue
+			var ways: Array[DialogueStateData] = []
 			for state: DialogueStateData in dialogue.states:
 				if state != null and state.state == role.dialogue_state:
-					lines.append_array(state.lines)
-					break
+					ways.append(state)
+			if not ways.is_empty():
+				lines.append_array(ways[telling % ways.size()].lines)
 	return lines
 
 
@@ -244,7 +280,8 @@ static func arrival_of(fates: Dictionary[StringName, int], catalog: ContentCatal
 
 ## The shell's one call at the run's end: `summary` gets its ending and the scene's pages. A
 ## survivor is a player alive on land or a companion who arrived with them (or, by `devuelto`, nobody).
-static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, locale: String) -> void:
+## cada-llegada-su-cuento: `next` is the telling of each ending this run reads (Finales.next_tellings).
+static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, locale: String, next: int = 0) -> void:
 	var survivors: int = summary.companions_saved
 	var dead: int = 0
 	for entry: Dictionary in summary.entries:
@@ -254,7 +291,9 @@ static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, l
 			survivors += 1
 	var arrival: int = arrival_of(summary.companion_fates, catalog)
 	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost, dead, arrival, summary.stayed)
-	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead, summary.flags)
+	var telling: int = Finales.telling_in(next, summary.ending_id)
+	summary.ending_telling = telling % tellings_of(summary.ending_id, catalog)
+	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead, summary.flags, telling)
 	# Returned players reached no shore: no route's arrival line under their names.
 	if summary.ending_id == DataEnums.Ending.DEVUELTO:
 		for entry: Dictionary in summary.entries:

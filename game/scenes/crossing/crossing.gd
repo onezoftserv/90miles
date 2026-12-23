@@ -123,6 +123,8 @@ var troll: CrossingTroll = CrossingTroll.new()
 var bottle: CrossingBottle = CrossingBottle.new()
 ## el-fardo (crossing "The bale adrift"): who took the bale, and when.
 var fardo: CrossingFardo = CrossingFardo.new()
+## lo-que-trae-el-mar: which way of its lines this peer shows on this crossing.
+var words: LineWays = LineWays.new()
 ## crossing-encounters (la-balsa-en-apuros, la-tortuga-enredada): what is met on the water, one
 ## for each of the tuning's encounters, taken or left behind.
 var encounters: Array[CrossingEncounter] = CrossingEncounter.all_for(CrossingTuning.standard())

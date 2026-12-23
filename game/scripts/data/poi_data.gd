@@ -80,6 +80,11 @@ enum Vantage {
 ## placer keeps those cells, as wide as the base and at least 3 wide, clear of pick-ups so that
 ## nothing lies hidden behind the art.
 @export var rows_behind: int = 0
+## a-la-vista (art-pass "Nobody is lost behind a building"): the ground its picture hides when it is bigger than a
+## house: cells past each side of its roof (x) and rows up from the roof's back row (y), where nobody stands
+## and no box or sign is put (NpcPlacement.hidden_cells). Zero: what a house hides. It moves nothing the
+## placer lays.
+@export var hides: Vector2i = Vector2i.ZERO
 ## los-rayos (weather-daynight "A strike seeks the tallest point near a player out in the storm"):
 ## the standing structure is the tallest thing round it, so a lightning strike aimed at a player
 ## near its anchor goes to it instead (the casuarina grove), and the strikes nobody stands under fall

@@ -77,6 +77,8 @@ const FAMILY_COUNT: String = "family_%d"
 const ISLE_COUNT: String = "isle_%s"
 const LANDED_AS_COUNT: String = "landed_as_%s"
 const NPC_LANDED_COUNT: String = "npc_landed_%s"
+## cada-llegada-su-cuento: how many times a telling of an ending was read (its dialogue id, and 1 for the first).
+const READ_COUNT: String = "read_%s_%d"
 ## pelos-ganados: the hairs and hats this install has won for Tu pinta.
 const PINTA_SECTION: String = "pinta"
 ## lo-ganado: the endings this install's player has read (Finales, by dialogue id).
@@ -373,16 +375,16 @@ func keep_line(es: String, en: String) -> bool:
 
 ## te-conozco: keeps `ids` as the libreta lines read last, each once, up to MAX_READ. Does not save.
 func keep_read(ids: PackedStringArray) -> void:
-	read_lines = _last_at_end(read_lines, ids, MAX_READ)
+	read_lines = last_at_end(read_lines, ids, MAX_READ)
 
 
 ## nadie-empieza-de-cero: keeps `ids` as the lines people said last, each once, up to YaDicho.MAX_LINES. Does not save.
 func keep_heard(ids: PackedStringArray) -> void:
-	heard_lines = _last_at_end(heard_lines, ids, YaDicho.MAX_LINES)
+	heard_lines = last_at_end(heard_lines, ids, YaDicho.MAX_LINES)
 
 
-# `list` with `ids` moved or added to its end, each once, and at most `most` of them.
-static func _last_at_end(list: PackedStringArray, ids: PackedStringArray, most: int) -> PackedStringArray:
+## `list` with `ids` moved or added to its end, each once, and at most `most` of them.
+static func last_at_end(list: PackedStringArray, ids: PackedStringArray, most: int) -> PackedStringArray:
 	var out: PackedStringArray = list.duplicate()
 	for id: String in ids:
 		if id.is_empty():
@@ -654,13 +656,30 @@ func forget_counted_body(key: int) -> void:
 			save()
 
 
-## lo-ganado: this peer's player read ending `id`: the newest run in the log is named after it, and it is
-## kept for good. Saves. Returns whether it is new.
-func keep_ending(id: String) -> bool:
+## cada-llegada-su-cuento: how many times this install's player has read telling `telling` (0 for the first) of
+## ending `id`. An ending read before tellings were counted was read once, in its first.
+func times_read(id: String, telling: int = 0) -> int:
+	if telling == 0 and endings.has(id) and not _counts_tellings(id):
+		return 1
+	return count_of(READ_COUNT % [id, telling + 1])
+
+
+# Whether any telling of ending `id` was counted.
+func _counts_tellings(id: String) -> bool:
+	return counts.keys().any(func(key: String) -> bool: return key.begins_with("read_%s_" % id))
+
+
+## lo-ganado: this peer's player read ending `id` in telling `telling`: the newest run in the log is named after
+## it, and it is kept for good, with how many times. Saves. Returns whether it is new.
+func keep_ending(id: String, telling: int = 0) -> bool:
 	if id.is_empty():
 		return false
 	if not run_log.is_empty():
 		run_log[0]["ending"] = id
+	# An ending read before tellings were counted: its first, once.
+	if endings.has(id) and not _counts_tellings(id):
+		add_count(READ_COUNT % [id, 1])
+	add_count(READ_COUNT % [id, telling + 1])
 	var fresh: bool = not endings.has(id) and endings.size() < MAX_ENDINGS
 	if fresh:
 		endings.append(id)

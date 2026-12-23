@@ -53,9 +53,10 @@ func test_the_promise_comes_from_the_seed_and_differs_by_slot() -> void:
 
 
 func test_each_promise_has_its_answer() -> void:
-	assert_eq(_lines.count(Libreta.PROMISE), 12, "twelve promises")
-	assert_eq(_lines.count(Libreta.PROMISE_KEPT), 12, "and an answer for each")
-	for n: int in 12:
+	# otra-vez-en-la-libreta (2026-12-23): sixteen, where there were eight; cada-viaje-su-promesa, eighteen.
+	assert_eq(_lines.count(Libreta.PROMISE), 18, "eighteen promises")
+	assert_eq(_lines.count(Libreta.PROMISE_KEPT), 18, "and an answer for each")
+	for n: int in 18:
 		assert_eq(String(_book(n).promise().id).get_slice("_", 2), String(_book(n).promise_kept().id).get_slice("_", 3), "promise %d and its answer share a number" % n)
 
 
@@ -130,12 +131,12 @@ func test_one_landing_line_opens_the_other_queue() -> void:
 	for n: int in _lines.count(Libreta.LANDING):
 		found = found or _lines.line_for(Libreta.LANDING, n, 0).text_es.contains("la otra cola: la de los papeles")
 	assert_true(found)
-	assert_eq(_lines.count(Libreta.LANDING), 4)
+	assert_eq(_lines.count(Libreta.LANDING), 8)
 
 
-func test_every_stop_of_the_journey_has_four_lines() -> void:
+func test_every_stop_of_the_journey_has_eight_lines() -> void:
 	for index: int in range(Libreta.FIRST_STOP, Journey.island_count() + 1):
-		assert_gte(_lines.count(StringName(Libreta.STOP_STATE % index)), 4, "island %d" % index)
+		assert_gte(_lines.count(StringName(Libreta.STOP_STATE % index)), 8, "island %d" % index)
 	assert_gte(_lines.count(DeathCause.OTHER), 4)
 	assert_gte(_lines.count(Libreta.MOURNING), 2)
 

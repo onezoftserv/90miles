@@ -215,7 +215,7 @@ func read(data: Variant) -> void:
 func opening_line(crossing: Crossing, clock_s: float, locale: String) -> String:
 	if crossing.in_strait or phase(crossing) != Phase.AWAY or clock_s >= tuning.line_s * 2.0:
 		return ""
-	return CrossingText.pick(tuning.warn_start, locale)
+	return _way(crossing, "warn_start", tuning.warn_start, locale)
 
 
 ## el-aviso-primero: when the riders last called the cutter out: its light on one side, or that it has
@@ -229,7 +229,9 @@ func called_at_s(crossing: Crossing) -> float:
 	return -1.0
 
 
-## The line the riders read now in `locale`, or "".
+## The line the riders read now in `locale`, or "". atencion-atencion: the loudhailer's words and how the
+## pass ends are, of their ways, the ones this peer's player never read or read longest ago, chosen as each
+## first shows.
 func line_for(crossing: Crossing, locale: String) -> String:
 	var at := beat(crossing)
 	if at == null:
@@ -237,7 +239,7 @@ func line_for(crossing: Crossing, locale: String) -> String:
 	var now: float = crossing.elapsed_s
 	var hold: float = tuning.line_s
 	if at.cutter_side() == CrossingBeat.CUTTER_IN_PORT:
-		return CrossingText.pick(tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
+		return _way(crossing, "in_port", tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
 	match phase(crossing):
 		Phase.AWAY:
 			return opening_line(crossing, now, locale)
@@ -245,17 +247,24 @@ func line_for(crossing: Crossing, locale: String) -> String:
 			var called_at: float = at.time_s - tuning.lead_s
 			if now < called_at + hold:
 				return CrossingText.pick(tuning.called_east if at.cutter_side() == CrossingBeat.Side.EAST else tuning.called_west, locale)
-			return tuning.loudhailer_line(floori((now - called_at - hold) / maxf(hold, 0.1)), locale)
+			return _way(crossing, "loudhailer", tuning.loudhailer, locale, floori((now - called_at - hold) / maxf(hold, 0.1)))
 		Phase.CHASE:
-			return CrossingText.pick(tuning.spotted if now < spotted_at_s + hold else tuning.chase_hail, locale)
+			if now < spotted_at_s + hold:
+				return CrossingText.pick(tuning.spotted, locale)
+			return _way(crossing, "chase_hail", tuning.chase_hail, locale)
 		Phase.PASSED, Phase.LOST, Phase.CAUGHT:
 			var since: float = outcome_at_s if outcome_at_s >= 0.0 else at.time_s + tuning.sweep_s
 			if now >= since + hold * 2.0:
 				return ""
-			var words: PackedStringArray = tuning.passed
 			if outcome == Outcome.LOST:
-				words = tuning.lost
-			elif outcome == Outcome.CAUGHT:
-				words = tuning.caught
-			return CrossingText.pick(words, locale)
+				return _way(crossing, "lost", tuning.lost, locale)
+			if outcome == Outcome.CAUGHT:
+				return _way(crossing, "caught", tuning.caught, locale)
+			return _way(crossing, "passed", tuning.passed, locale)
 	return ""
+
+
+# atencion-atencion: the way of `pairs` this peer shows for `line` (its number `from`, for the loudhailer's
+# turns) on this crossing.
+func _way(crossing: Crossing, line: String, pairs: PackedStringArray, locale: String, from: int = 0) -> String:
+	return crossing.words.line(crossing.session(), "%s_%s" % ["guardacostas_us" if tuning.american else "guardacostas", line], pairs, locale, from)

@@ -13,6 +13,7 @@ const DIALS_ROW: int = 1
 const TURN_ROW: int = 4
 const TRY_ROW: int = 5
 const FACE_STEP_PX: float = 26.0
+const FINGER_SCALE: float = 2.0
 ## As wide as its longest words need, by the size of the letters.
 const WIDE_PX: Array[float] = [160.0, 216.0]
 
@@ -87,12 +88,43 @@ func panel_rect() -> Rect2:
 	return rect
 
 
+## toca-la-fila: where dial `index` is in the HUD, and the dial at `at`, or -1. On a phone a half is twice as
+## large, so that a finger turns it.
+func dial_rect(index: int) -> Rect2:
+	return Rect2(_faces[index].position, DominoFace.SIZE * _faces[index].scale)
+
+
+func dial_at(at: Vector2) -> int:
+	for index: int in dials.size():
+		if dial_rect(index).has_point(at):
+			return index
+	return -1
+
+
+static func _face_scale() -> float:
+	return FINGER_SCALE if TouchNames.on else 1.0
+
+
+# The room that larger halves take past the rows they have.
+static func _larger_px() -> float:
+	return maxf(0.0, DominoFace.SIZE.y * _face_scale() - (TURN_ROW - DIALS_ROW) * Letra.list_row_px())
+
+
+func _row_top(index: int, used: int) -> float:
+	return super(index, used) + (_larger_px() if index >= TURN_ROW and index < FOOT_ROW else 0.0)
+
+
+func _inner_px() -> float:
+	return super() + _larger_px()
+
+
 func _lay_out() -> void:
 	super()
 	var top: float = _rows[DIALS_ROW].position.y
 	var room: float = _rows[TURN_ROW].position.y - top
 	for index: int in _faces.size():
-		_faces[index].position = Vector2(_rows[TITLE_ROW].position.x + index * FACE_STEP_PX, top + floorf((room - DominoFace.SIZE.y) / 2.0))
+		_faces[index].scale = Vector2.ONE * _face_scale()
+		_faces[index].position = Vector2(_rows[TITLE_ROW].position.x + index * FACE_STEP_PX * _face_scale(), top + floorf((room - DominoFace.SIZE.y * _face_scale()) / 2.0))
 
 
 func _refresh() -> void:

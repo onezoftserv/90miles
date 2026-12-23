@@ -73,6 +73,24 @@ func test_one_run_played_in_both_windows_counts_once() -> void:
 	_check_shared()
 
 
+# el-cuerpo-no-se-repite: what was read again is what was read last, whoever saves second.
+func test_what_was_read_again_stays_the_last_read() -> void:
+	var first := Perfil.new(_path)
+	first.keep_heard(["a", "b", "c", "d"])
+	first.keep_read(["x", "y", "z"])
+	assert_true(first.save())
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	one.keep_heard(["c", "e"])
+	assert_true(one.save())
+	two.keep_heard(["a", "f", "b"])
+	two.keep_read(["x"])
+	assert_true(two.save())
+	var kept := Perfil.load_from(_path)
+	assert_eq(Array(kept.heard_lines), ["d", "c", "e", "a", "f", "b"])
+	assert_eq(Array(kept.read_lines), ["y", "z", "x"])
+
+
 func test_one_run_closed_by_both_windows_at_the_same_moment_counts_once() -> void:
 	_start()
 	var host := Perfil.load_from(_path)

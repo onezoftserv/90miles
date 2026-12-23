@@ -149,7 +149,9 @@ func test_the_strip_grows_a_drift_gauge_only_where_it_drifts() -> void:
 
 func test_the_drift_lines_fit_the_line_row() -> void:
 	var text := CrossingText.standard()
-	for pair: PackedStringArray in [text.drift_warn, text.drift_held]:
+	# con-mas-cuento: the plain way of each, its first pair (the others: test_letra_entera).
+	for ways: PackedStringArray in [text.drift_warn, text.drift_held]:
+		var pair: PackedStringArray = ways.slice(0, 2)
 		assert_eq(pair.size(), 2, "Spanish and English")
 		for line: String in pair:
 			assert_lte(line.length(), 29, "fits the row: %s" % line)

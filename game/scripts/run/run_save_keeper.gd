@@ -164,6 +164,10 @@ func leave() -> bool:
 	if _done or not save(false):
 		return false
 	_done = true
+	# el-cuerpo-no-se-repite: whatever run is played next, this one's words were read.
+	var libreta := LibretaKeeper.of(travel.session)
+	if libreta != null:
+		libreta.give_up()
 	return true
 
 
@@ -185,20 +189,29 @@ func ended(profile: Perfil) -> void:
 
 
 func _exit_tree() -> void:
+	# guardar-sin-tirones: nothing of this run is written once it has gone.
+	if file != null:
+		RunSave.settle(file.path)
 	# Another window may have begun a run of its own there. The profile is saved once more: on a disk that was
 	# full it is not there yet, and one that still refuses it leaves the run to be gone on with.
 	if _ended_in != null and file.read().get("writer") == RunSave.writer() and _ended_in.save():
 		file.forget()
 
 
-func save(open: bool = true) -> bool:
+## `behind`: the game goes on while the disk works (RunSave.write_behind).
+func save(open: bool = true, behind: bool = false) -> bool:
 	_wait_s = file.tuning.every_s
 	if _done or _arrival.is_empty() or not _bodies().any(func(body: PlayerBody) -> bool: return not body.meters.dead):
 		return false
 	_was_caught = _caught()
 	for body: PlayerBody in _bodies():
 		_health[body.get_instance_id()] = body.meters.health
-	return not waits() and file.write(_arrival, _cost(), open)
+	if waits():
+		return false
+	if behind:
+		file.write_behind(_arrival, _cost())
+		return true
+	return file.write(_arrival, _cost(), open)
 
 
 func _notification(what: int) -> void:
@@ -211,8 +224,8 @@ func _process(delta: float) -> void:
 	_wait_s -= delta
 	if _body() != null and (_caught() != _was_caught or _bodies().any(_is_hurt)):
 		_now()
-	if _wait_s <= 0.0:
-		save()
+	if _wait_s <= 0.0 and not file.is_busy():
+		save(true, true)
 
 
 func _is_hurt(body: PlayerBody) -> bool:
@@ -278,7 +291,10 @@ func _shared_cost() -> Dictionary:
 			kept_flags[id] = true
 	var pressure: SquallPressure = travel.session.sky.weather.pressure
 	var storm := HurricaneKeeper.of(travel.session)
+	var recuerdos := RecuerdosKeeper.of(travel.session)
 	return {
+		# el-cuerpo-no-se-repite: what this peer's player has read is read, also what the island takes back.
+		"heard": recuerdos.heard() if recuerdos != null else PackedStringArray(),
 		"storm_passed": storm != null and storm.gone,
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),

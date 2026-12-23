@@ -5,9 +5,9 @@ extends RefCounted
 ## played together (the same seed: the owner's two windows, host and client) counts once.
 
 ## Ids kept for good, or put on and off: what one side added is added, what it took out goes.
-const LISTS: Array[StringName] = [&"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen", &"raft_wares"]
-## Lines that take turns: the order is when each was last read or heard (la-misma-piedra).
-const TURNS: Array[StringName] = [&"read_lines", &"heard_lines"]
+const LISTS: Array[StringName] = [&"read_lines", &"heard_lines", &"album_seen", &"album_noted", &"album_killed", &"places", &"keepsakes", &"chosen_keepsakes", &"taught_recipes", &"plants", &"looks", &"endings", &"unseen", &"raft_wares"]
+## el-cuerpo-no-se-repite: of those, the ones whose order says what was read last, and how many each keeps.
+const LAST_AT_END: Dictionary[StringName, int] = {&"read_lines": Perfil.MAX_READ, &"heard_lines": YaDicho.MAX_LINES}
 const COUNTS: Array[StringName] = [&"runs", &"landings", &"puntos", &"experiencia_level"]
 const TABLES: Array[StringName] = [&"counts", &"carried_xp", &"boost_ranks"]
 ## Kept apart from the rest, which are the last writer's when it changed them.
@@ -24,8 +24,8 @@ static func merge_into(theirs: Perfil, mine: Perfil, base: Dictionary[StringName
 		var was: Variant = base[field]
 		if now == was:
 			continue
-		if TURNS.has(field):
-			theirs.set(field, _turns(now, was, theirs.get(field)))
+		if LAST_AT_END.has(field):
+			theirs.set(field, Perfil.last_at_end(_list(now, was, theirs.get(field)), _read_since(now, was), LAST_AT_END[field]))
 		elif LISTS.has(field):
 			theirs.set(field, _list(now, was, theirs.get(field)))
 		elif COUNTS.has(field):
@@ -73,20 +73,14 @@ static func _list(now: PackedStringArray, was: PackedStringArray, there: PackedS
 	return out
 
 
-# Lines in the order they were last read: what this side read since goes after everything the file has, those the
-# file already had included.
-static func _turns(now: PackedStringArray, was: PackedStringArray, there: PackedStringArray) -> PackedStringArray:
-	var kept: int = 0
-	for id: String in was:
-		if kept < now.size() and now[kept] == id:
-			kept += 1
-	var since: PackedStringArray = now.slice(kept)
-	var out: PackedStringArray = []
-	for id: String in there:
-		if not since.has(id):
-			out.append(id)
-	out.append_array(since)
-	return out
+# What was read since `was`, a line read again included: `now` is `was` with those moved to its end.
+static func _read_since(now: PackedStringArray, was: PackedStringArray) -> PackedStringArray:
+	var at: int = 0
+	for i: int in now.size():
+		at = was.find(now[i], at) + 1
+		if at == 0:
+			return now.slice(i)
+	return []
 
 
 # The log, newest first: this side's new runs go on top under their number in the shared count; one both

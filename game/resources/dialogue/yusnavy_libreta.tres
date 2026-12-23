@@ -26,8 +26,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_libreta_1"), SubResource("Line_yusnavy_libreta_2")])
 
+[sub_resource type="Resource" id="Line_yusnavy_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_libreta_known_1"
+speaker_id = &"player"
+text_es = "Yusnavy otra vez. Ya 'toy en el equipo: cubro los jardines, recojo las piedras y aplaudo."
+text_en = "Yusnavy again. I'm on the team now: I play outfield, pick up the rocks and do the clapping."
+
+[sub_resource type="Resource" id="Line_yusnavy_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_libreta_known_2"
+speaker_id = &"player"
+text_es = "Yusnavy me puso de cácher, y con piedras. Tengo la mano como un guante, y guante no había."
+text_en = "Yusnavy had me catching rocks. My hand's the size of a mitt, and there was no mitt."
+
+[sub_resource type="Resource" id="Line_yusnavy_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"yusnavy_libreta_known_3"
+speaker_id = &"player"
+text_es = "Las gaviotas reconocieron a Yusnavy antes que yo. Se fueron to'as."
+text_en = "The gulls recognized Yusnavy before I did. They all left."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_libreta_known_1"), SubResource("Line_yusnavy_libreta_known_2"), SubResource("Line_yusnavy_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"yusnavy_libreta"

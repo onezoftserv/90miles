@@ -58,7 +58,7 @@ func step() -> void:
 		var player: PlayerBody = session.body(local_peer)
 		if player == null:
 			return
-		_say(player, text.line(&"marea_roja_smell", CoopSession.locale_of(session)))
+		_say(player, text.line(&"marea_roja_smell", CoopSession.locale_of(session)), &"marea_roja_smell")
 	_was_on = on
 	# la-marea-viva: once before each king tide comes in, on this peer's island.
 	var keeper := TideKeeper.of(session)
@@ -66,7 +66,7 @@ func step() -> void:
 	if coming and not _viva_was:
 		var body: PlayerBody = session.body(local_peer)
 		if body != null:
-			_say(body, text.line(&"marea_viva_coming", CoopSession.locale_of(session)))
+			_say(body, text.line(&"marea_viva_coming", CoopSession.locale_of(session)), &"marea_viva_coming")
 	_viva_was = coming
 	_follow_cave(keeper)
 
@@ -114,11 +114,13 @@ func _on_caught(swept: StringName) -> void:
 	_say(player, text.line(&"cave_caught", locale) if item == null else text.line(&"cave_caught_took", locale) % item.get_display_name(locale))
 
 
-func _say(player: PlayerBody, line: String) -> void:
+# con-otros-ojos: `key` names the line where it has other ways; &"" for one with none.
+func _say(player: PlayerBody, line: String, key: StringName = &"") -> void:
 	last_line = line
 	if screen_shown or line.is_empty():
 		return
 	if ConditionCheck.can_speak(player):
-		session.show_bubble(player, line, null, LINE_S)
+		last_line = OtrosOjos.say(session, key, line, CoopSession.locale_of(session))
+		session.show_bubble(player, last_line, null, LINE_S)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

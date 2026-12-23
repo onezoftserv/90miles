@@ -29,6 +29,7 @@ func before() -> void:
 func after() -> void:
 	test.get_tree().paused = false
 	WeatherManager.stop()
+	WeatherManager.sky.set_norte(0)
 	NetManager.leave()
 	forget()
 
