@@ -53,6 +53,9 @@ const HEALTH_KEYS: String = "health_"
 const NO_SHADE_SUFFIX: String = "_no_shade"
 ## a-nado: the same for a line set said by a player who is in the water.
 const IN_WATER_SUFFIX: String = "_in_water"
+## sombra-en-el-mar (ui-shell "Heat at sea"): the same for a line set said by a rider on a crossing, where there is
+## neither a roof nor a tree to send them to.
+const AT_SEA_SUFFIX: String = "_at_sea"
 ## bajo-techo (ui-shell "A palm is no roof"): the set said once a run in place of a heat step's by a player who
 ## stands by a palm, waiting for a shade it does not give.
 const PALM_KEY: StringName = &"heat_by_palm"
@@ -172,12 +175,15 @@ func _slot_taken(slot: int) -> bool:
 		return player != null and player.look_slot == slot)
 
 
-# `key`, or the set `spoken` has in its place for where the player is: in the water, by a palm, or on an
+# `key`, or the set `spoken` has in its place for where the player is: in the water, at sea, by a palm, or on an
 # island with no shade (never at sea, where the water is no place to cool).
 func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
 	var wet := StringName(key + IN_WATER_SUFFIX)
 	if spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM:
 		return wet
+	var afloat := StringName(key + AT_SEA_SUFFIX)
+	if spoken.count(afloat) > 0 and session.off_island(peer_id):
+		return afloat
 	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
 		_palm_said[peer_id] = true
 		key = PALM_KEY
