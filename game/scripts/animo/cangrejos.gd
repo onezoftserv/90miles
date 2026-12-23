@@ -168,7 +168,8 @@ func _physics_process(delta: float) -> void:
 	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
 	if multiplayer.is_server():
-		step(delta)
+		# el-sueno-cunde: a person moves the crab, so it walks in real seconds while the others sleep.
+		step(EarClock.s(delta))
 	elif not looks.is_empty():
 		_heard_s += delta
 		if _heard_s > QUIET_S:

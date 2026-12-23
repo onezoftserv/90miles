@@ -233,7 +233,7 @@ The clerk or the seller SHALL leave by himself 240 s (data; eight hours of the g
 #### Scenario: Solo, on a reef with no shade
 - **GIVEN** one offline player on a reef with no cave and no trees, with the raft in the bushes
 - **WHEN** they press rest beside it, on its landward side
-- **THEN** they lie down in its shade, time goes by six times faster, and they get up as the raft is on its site
+- **THEN** they lie down in its shade, time goes by 20 times faster, and they get up as the raft is on its site
 
 #### Scenario: Solo, she gets tired of it
 - **GIVEN** one offline player who mends the raft with the tenant on it and touches neither the nest nor the gulls

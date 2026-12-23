@@ -74,10 +74,6 @@ func test_a_meal_gives_10_energy() -> void:
 	assert_eq(tuning.meal_energy, 10.0)
 
 
-func test_a_night_of_sleep_gives_50_energy() -> void:
-	assert_eq(tuning.sleep_energy, 50.0)
-
-
 func test_morale_drains_5_per_min_alone_at_night() -> void:
 	assert_almost_eq(tuning.morale_alone_night_per_s, 5.0 * PER_MIN, 1e-6)
 

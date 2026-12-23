@@ -462,8 +462,7 @@ func begin_run() -> bool:
 		if multiplayer.get_peers().has(peer_id):
 			_admit(peer_id)
 	run_begun.rpc()
-	if before_the_rest.is_valid():
-		_catch_up_all()
+	_catch_up_all()
 	run_started.emit()
 	return true
 
@@ -562,10 +561,13 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		Llegadas.of(self).welcome(sender, how)
 
 
-# seguir-juntos, host: the run was already going, so everybody from the lobby hears of it what anybody who
-# joins later does, once the island it began on is gone.
+# Host: everybody from the lobby hears what anybody who joins later does. seguir-juntos: a run left for
+# later was already going (so they hear once the island it began on is gone). la-ven-todos: a new one stands
+# from the moment the lobby opens, before there is anybody to tell who waits on its first island.
 func _catch_up_all() -> void:
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	for peer_id: int in multiplayer.get_peers():
 		if roster.has(peer_id):
 			_catch_up(peer_id)
@@ -894,16 +896,18 @@ func _share_looks(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_resync_sky(delta)
 	_share_looks(delta)
-	_step_line(delta)
+	_step_line(EarClock.s(delta))
+	# el-sueno-cunde: who is at the door, dropped or away waits in real seconds, however fast the sleepers' night runs.
+	var real_s: float = EarClock.s(delta)
 	for peer_id: int in _awaiting.keys():
-		var waiting: float = _awaiting[peer_id] - delta
+		var waiting: float = _awaiting[peer_id] - real_s
 		if waiting > 0.0:
 			_awaiting[peer_id] = waiting
 		else:
 			_awaiting.erase(peer_id)
 			_close_peer(peer_id)
 	for peer_id: int in _dropped.keys():
-		var left: float = _dropped[peer_id] - delta
+		var left: float = _dropped[peer_id] - real_s
 		if left > 0.0:
 			_dropped[peer_id] = left
 		else:
@@ -1002,7 +1006,8 @@ func _give_host_up(line: MultiplayerPeer) -> void:
 
 # amigo-sin-senal. Host: counts every client's silence and writes it into their bodies' synced state.
 # Client: says it is here, whatever its player is doing (a downed or captive one sends no intents),
-# unless it waits for the host itself: then it is as good as gone to the others.
+# unless it waits for the host itself: then it is as good as gone to the others. `delta` is in real seconds:
+# el-sueno-cunde: a friend's line is no quieter because the sleepers' night runs fast.
 func _step_line(delta: float) -> void:
 	# A session whose connection has just closed has nobody to count nor to tell.
 	var line: MultiplayerPeer = multiplayer.multiplayer_peer

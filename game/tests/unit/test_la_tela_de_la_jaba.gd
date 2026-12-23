@@ -210,7 +210,7 @@ func test_and_a_host_with_a_bundle_in_each() -> void:
 # 1: PartySave alone, a guest who came back aboard with a jaba opened and a host with one still sealed.
 func test_a_returning_guest_gets_their_cloth_back_and_nobody_twice() -> void:
 	var sealed: Array[Dictionary] = RunSnapshot.stacks_out([_jaba()] as Array[InventorySlot])
-	var meters: Dictionary = {}
+	var meters: Dictionary = {&"energy": 1.0}
 	for meter: StringName in RunSave.GOOD_METERS:
 		meters[meter] = 1
 	var rows: Dictionary = {}

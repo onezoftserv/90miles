@@ -208,12 +208,6 @@ func test_eating_nothing_is_not_a_meal() -> void:
 	assert_eq(meters.energy, 40.0)
 
 
-func test_a_nights_sleep_gives_50_energy() -> void:
-	meters.energy = 20.0
-	meters.sleep_night()
-	assert_eq(meters.energy, 70.0)
-
-
 func test_energy_does_not_regenerate_at_rest() -> void:
 	meters.energy = 40.0
 	_run(60.0, _context(P.DAY, true))

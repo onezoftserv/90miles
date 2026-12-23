@@ -1213,6 +1213,9 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	fresh.with_creatures = with_creatures
 	fresh.journey_index = index
 	session.get_parent().add_child(fresh)
+	# en-su-propia-fila: before the session, as the first island is, so whoever stands on a place's very row is
+	# drawn before its picture and not under it.
+	session.get_parent().move_child(fresh, session.get_index())
 	island = fresh
 	# los-rumbos: the new island's heading is free until a crossing leaves it.
 	_heading_locked = false

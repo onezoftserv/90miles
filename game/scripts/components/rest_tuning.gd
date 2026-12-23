@@ -11,7 +11,7 @@ const PATH: String = "res://resources/rest_tuning.tres"
 ## The siesta may start, and lasts, between these two times of day (12:00 to 15:00).
 @export var siesta_start_s: float
 @export var siesta_end_s: float
-## Energy back per second of siesta (never past the starving cap).
+## Energy back per second of siesta, or of waiting lying down (never past the starving cap).
 @export var siesta_energy_per_s: float
 ## Thirst lost per second of siesta, on top of the ordinary drain.
 @export var siesta_thirst_per_s: float
@@ -25,10 +25,18 @@ const PATH: String = "res://resources/rest_tuning.tres"
 @export_group("Night")
 ## Lying down at night needs a lit fire within this many tiles, or a roof (a hut cell).
 @export var sleep_fire_radius_tiles: float
+## el-sueno-cunde: energy back per second of sleep, by a fire, under a roof or in a bed (never past the
+## starving cap): five hours take an empty bar to full.
+@export var sleep_energy_per_s: float
 ## How many times faster the host's whole simulation runs while everyone on the island rests.
 @export var sleep_rate: float
-## Seconds of the night (on the clock) a player must have slept for dawn to give the full night's
-## energy (SurvivalMeters.sleep_night).
+## el-domino: the same while somebody plays at the dominoes table, whose eyes are open.
+@export var table_rate: float
+## el-sueno-cunde: the longest step of the world, in its own seconds, while it runs faster: a higher rate
+## takes more steps a second, never longer ones.
+@export var longest_step_s: float
+## Seconds of the night (on the clock) that count as having slept it through: what dawn says, a full game at
+## the dominoes table and a healing companion's whole amount.
 @export var full_night_s: float
 ## el-sueno-que-paga: seconds awake in the dark with no bed before the player is told how the night goes
 ## by, how long the line stays, and the least night left for it to be worth saying.

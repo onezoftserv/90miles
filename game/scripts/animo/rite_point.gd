@@ -18,7 +18,10 @@ var index: int = 0
 ## The island's keeper, which answers who may hold the rite here and how.
 var keeper: AnimoPlaces = null
 ## The memorial it stands beside, or null on the shore.
-var memorial: AnimoPlace = null
+var memorial: AnimoPlace = null:
+	set(value):
+		memorial = value
+		_show_through()
 ## A rite was held here.
 var held: bool = false
 ## A cross was planted here: the next rite here is a flower.
@@ -27,6 +30,7 @@ var cross_planted: bool = false
 var flowers: int = 0:
 	set(value):
 		flowers = value
+		_show_through()
 		queue_redraw()
 
 
@@ -35,6 +39,7 @@ func _init() -> void:
 	hides_contents = true
 	# Flat on the sand: under the players and the things that stand up.
 	z_index = -1
+	_show_through()
 
 
 func usable_by(by: Node) -> bool:
@@ -62,3 +67,21 @@ func looks() -> Array[StringName]:
 	if flowers > 0:
 		out.append(&"laid")
 	return out
+
+
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	var around := Rect2()
+	for frame: StringName in looks():
+		var one: Rect2 = PropLook.rect_of(ART, frame, ART_FOOT_PX)
+		around = around.merge(one) if around.has_area() else one
+	return around
+
+
+# la-hoja-se-ve: a tree or a tall picture before the flowers opens round them (SeeThrough.PLAIN_SIGHT); beside a
+# memorial there is nothing of its own to show until one is cast.
+func _show_through() -> void:
+	if looks().is_empty():
+		remove_from_group(&"in_plain_sight")
+	else:
+		add_to_group(&"in_plain_sight")
