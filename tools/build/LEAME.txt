@@ -64,7 +64,7 @@ that computer: try another one.
 
 F11 switches between the window and the whole screen.
 
-How a trip goes, and what to do when nobody can get in, is in GUIDE.txt.
+How a run goes, and what to do when nobody can get in, is in GUIDE.txt.
 
 TO PLAY TOGETHER
 - Everyone needs the same version. The number is in the corner of the title screen.
