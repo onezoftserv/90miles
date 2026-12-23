@@ -1289,7 +1289,9 @@ func _process(delta: float) -> void:
 		steer.extrapolate(delta, tuning)
 		# deriva-a-la-vista: and the drift, at the rate the host's mode names.
 		drift.extrapolate(self, delta)
-		_refresh_play_points()
+		# la-mano-al-que-cayo: the climb points and pull handles too, or this peer's player in the water
+		# reads no way back aboard, and one aboard is never told to pull a friend in.
+		_refresh_points()
 
 func _fire(event: CrossingBeat) -> void:
 	match event.kind:
@@ -1647,7 +1649,8 @@ func _on_point_used(by: Node, point: RescuePoint) -> void:
 
 # Climb points sit at the edge of the swimmer's own deck (the shared one, or their board) nearest
 # them, pull handles on the swimmer; both are on only while the swimmer is in the water within 1
-# tile and that vessel is intact.
+# tile and that vessel is intact. Every peer (the host each step, a client each frame): the prompt is
+# picked from the points this peer has.
 func _refresh_points() -> void:
 	if is_instance_valid(_lash):
 		_lash.enabled = integrity.intact()

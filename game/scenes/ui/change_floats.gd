@@ -234,7 +234,7 @@ func _over_words(followed: _Followed, foot: Vector2, feet_y: float) -> float:
 	for item: _Float in followed.floats:
 		wide = maxf(wide, item.label.size.x)
 		tall = maxf(tall, HEAD_GAP_PX + item.lift_px + _tuning.float_rise_px + item.label.size.y)
-	var words: Array[Rect2] = _words()
+	var words: Array[Rect2] = written()
 	var y: float = foot.y
 	# Over one of them the next may be in the way.
 	for _pass: int in words.size():
@@ -253,8 +253,9 @@ func _over_words(followed: _Followed, foot: Vector2, feet_y: float) -> float:
 	return foot.y
 
 
-# What is written over the world now, in HUD pixels.
-func _words() -> Array[Rect2]:
+## What is written over the world now, in HUD pixels: every speech bubble, the interact prompt and the
+## HUD's windows the floats keep clear of. Whatever else is drawn over the world asks it too.
+func written() -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
 		var bubble := node as SpeechBubble
