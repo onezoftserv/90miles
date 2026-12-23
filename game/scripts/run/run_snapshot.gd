@@ -112,7 +112,8 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"_closed", &"_reading",
 		&"_guest", &"_begun", &"_taken_up", &"_opening"],
 	&"Apuntes": [&"libreta_keeper", &"session", &"table", &"apuntes", &"watching", &"aware_marks", &"landing_marks"],
-	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s"],
+	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s", &"_line_left_s", &"_line_up_s", &"_line_shown",
+		&"_line_warns", &"_bubble", &"_again", &"_fade"],
 	&"Lugares": [&"libreta_keeper", &"_look_left_s"],
 	&"Recuerdos": [&"session", &"perfil", &"_opening", &"_closed", &"_body"],
 }
