@@ -16,31 +16,44 @@ const ART: SpriteFrames = preload("res://assets/art/structures/raft_sail_frames.
 const ART_FOOT_PX: float = 0.0
 ## Below the riders, above the deck and its fittings.
 const MAST_Z: int = -18
+## la-balsa-de-verdad: the cloth hangs on the far side of the mast, under the deck's own z and under a
+## swimmer at its north edge, so a sail as wide as the raft never hides a head in the water. It is over the
+## toldo's canvas (RaftFittingsLook.BEHIND), so its state is seen on a raft that has both.
+const CLOTH_Z: int = -23
 
 var crossing: Crossing = null
 var sail: CrossingSail = null
 var is_seat: bool = false
 
-var _cloth: SailCloth = SailCloth.new()
+var _sail: SailCloth = SailCloth.new()
+var _cloth: Node2D = null
 var _ridden: Vector2 = Vector2.ZERO
 var _afloat: bool = true
 
 
 func _ready() -> void:
-	if not is_seat:
-		z_index = MAST_Z
+	if is_seat:
+		return
+	z_index = MAST_Z
+	_cloth = Node2D.new()
+	_cloth.name = &"Cloth"
+	_cloth.z_index = CLOTH_Z - MAST_Z
+	_cloth.draw.connect(_draw_cloth)
+	add_child(_cloth)
 
 
-# la-balsa-se-mece: the mast and its cloth, drawing only.
+# la-balsa-se-mece: the mast and its cloth in the wind, drawing only.
 func _process(delta: float) -> void:
 	if is_seat or sail == null or not is_instance_valid(crossing):
 		return
 	var ride := CrossingRide.of(crossing)
-	var changed: bool = _cloth.step(delta, look(), SailCloth.air_of(crossing), ride.roll(0) if ride != null else 0)
+	var changed: bool = _sail.step(delta, look(), SailCloth.air_of(crossing), ride.roll(0) if ride != null else 0)
 	if changed or _ridden != CrossingRide.at(crossing, global_position) or _afloat != crossing.integrity.intact():
 		_ridden = CrossingRide.at(crossing, global_position)
 		_afloat = crossing.integrity.intact()
 		queue_redraw()
+		_cloth.queue_redraw()
+	_cloth.modulate.a = ClothSight.step(_cloth.modulate.a, _stands() and ClothSight.hides(crossing, cloth_rect()), delta)
 
 
 func _physics_process(_delta: float) -> void:
@@ -83,11 +96,28 @@ func _lone_rider() -> PlayerBody:
 
 
 func _draw() -> void:
+	if _stands():
+		PropLook.draw(self, ART, look(), ART_FOOT_PX, _ridden)
+
+
+# The yard and its cloth, behind the mast.
+func _draw_cloth() -> void:
+	if _stands():
+		_sail.draw(_cloth, ART, _ridden + Vector2(0.0, ART_FOOT_PX))
+
+
+## Where the yard and its cloth are drawn, in the crossing's coordinates.
+func cloth_rect() -> Rect2:
+	var rect: Rect2 = SailCloth.rect_of(look())
+	rect.position += global_position + _ridden
+	return rect
+
+
+# Whether there is a mast to draw: a sail aboard a vessel still afloat.
+func _stands() -> bool:
 	if is_seat or sail == null or sail.state == CrossingSail.State.NONE:
-		return
-	if is_instance_valid(crossing) and not crossing.integrity.intact():
-		return
-	_cloth.draw(self, ART, _ridden + Vector2(0.0, ART_FOOT_PX))
+		return false
+	return not is_instance_valid(crossing) or crossing.integrity.intact()
 
 
 ## The sail's frame for its state: set, furled, ripped or burnt (none when there is no sail).

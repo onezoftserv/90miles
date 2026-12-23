@@ -5,7 +5,7 @@
 
 [node name="AhogadoLook" type="Sprite2D"]
 texture = ExtResource("2_sheet")
-offset = Vector2(0, -3)
+offset = Vector2(0, -12)
 hframes = 3
 script = ExtResource("1_prop")
 choices = Array[StringName]([&"enterrar", &"registrar"])

@@ -12,13 +12,15 @@ Rules by folder, relative to the root:
 - outline: every edge pixel under creatures/, items/ (16x16 cells) and structures/ is an outline
   colour of its family (art-prop-polish D1): actors (creatures/, items/) in the outline set's
   darkest colour, black; structures in its other colours, the dark tones. Characters are checked
-  as composed, by GUT.
+  as composed, by GUT. Foam, mud and thin steel rails have none: the rows and colours that a sheet's
+  recipe calls "loose" may touch the open.
 - import: inside a Godot project each PNG's .import is lossless (compress/mode=0), no mipmaps.
 A folder under tools/ (tools/art/fixes/, pipeline source never drawn) gets the licence rule only.
 
 Usage: python -I tools/art/check.py <folder> [--licence-only] [--packs <dir>]
 """
 import argparse
+import json
 import pathlib
 import re
 import sys
@@ -27,6 +29,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import palette  # noqa: E402
 import png  # noqa: E402
+import rim  # noqa: E402
 
 OWN_WORK_SOURCE = "90 Millas (own work)"
 LICENCE_FILE = "License.txt"
@@ -44,6 +47,7 @@ PALETTE_EXEMPT_DIRS = ()
 ## Temporary exemptions, relative to game/assets/art (and the list in test_art_tracked.gd). Task 5.7
 ## deleted the Kenney placeholder, the last one; a file listed here must exist.
 EXEMPT = ()
+RECIPES = ("creature_sheets.json", "structure_sheets.json")
 REFERRER_SKIPPED = ("tests", ".godot", "addons", "assets/kenney", "assets/oga", "assets/itch", "assets/audio/ambience")
 KEY_LINE = re.compile(r"^([A-Z][A-Za-z]*):(?:\s+(.*))?$")
 MAX_LISTED = 3
@@ -167,7 +171,18 @@ def family_rule(folder):
     return ACTOR_RULE if folder in ACTOR_DIRS else STRUCTURE_RULE if folder in STRUCTURE_DIRS else OUTLINE_RULE
 
 
-def outline_problems(path, image, outline_colours, cell, rule=OUTLINE_RULE, foam=False):
+def loose_sheets():
+    """The parts with no outline of every sheet that has any, by its path under the art folder."""
+    found = {}
+    for name in RECIPES:
+        for entry in json.loads((palette.REPO / "tools" / "art" / name).read_text(encoding="utf-8"))["sheets"]:
+            if entry.get("loose"):
+                path = entry.get("out") or f"creatures/{entry['id']}.png"
+                found[path] = (tuple(entry.get("cell") or entry["frame"]), rim.loose_parts(entry["loose"]))
+    return found
+
+
+def outline_problems(path, image, outline_colours, cell, rule=OUTLINE_RULE, foam=False, loose=()):
     outline = set(outline_colours)
     width, height = cell
     offenders = []
@@ -177,7 +192,7 @@ def outline_problems(path, image, outline_colours, cell, rule=OUTLINE_RULE, foam
             for y in range(top, top + height):
                 for x in range(left, left + width):
                     pixel = image.get(x, y)
-                    if pixel[3] == 0 or pixel[:3] in outline or (x, y) in specks:
+                    if pixel[3] == 0 or pixel[:3] in outline or (x, y) in specks or rim.is_loose(loose, y - top, pixel):
                         continue
                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                         nx, ny = x + dx, y + dy
@@ -233,6 +248,7 @@ def check_tree(root, palette_colours=None, outline_colours=None, licence_only=No
     game = _godot_project(root)
     referrers = _referrer_text(root, game) if game else None
     art = palette.ART.resolve()
+    loose = loose_sheets() if root.is_relative_to(art) else {}
     for path in pngs:
         shown = _shown(path, root)
         # Folder rules read from game/assets/art when the root lies inside it, so a run on one of
@@ -253,8 +269,9 @@ def check_tree(root, palette_colours=None, outline_colours=None, licence_only=No
             problems.extend(palette_problems(shown, image, colours, partial_ok))
         if relative.parts[0] in OUTLINE_DIRS:
             cell = (ITEM_CELL, ITEM_CELL) if relative.parts[0] == "items" else (image.width, image.height)
+            cell, parts = loose.get(relative.as_posix(), (cell, ()))
             family = relative.parts[0]
-            problems.extend(outline_problems(shown, image, family_outline(family, outline), cell, family_rule(family), family == "creatures"))
+            problems.extend(outline_problems(shown, image, family_outline(family, outline), cell, family_rule(family), family == "creatures", parts))
     return problems
 
 

@@ -127,18 +127,19 @@ static func vessel_frame(value: float, nominal: float) -> StringName:
 	return raft_frame(value / nominal * 100.0)
 
 
-## The offset of an uncentred sprite whose frame stands bottom-centre on its node's origin.
-## art-terrain-polish D3 (C14): which way a raft or its site leans toward land from its origin's cell
-## `cell`: -1 (west) when the west neighbour is land, else 1 (east) when the east one is, else 0.
-## It reads the session's terrain, the same on every peer.
+## art-terrain-polish D3 (C14): which way a raft or its site at `cell` leans toward land: -1 west, 1 east, 0 between
+## two waters (la-balsa-de-verdad: RaftBed, on the ground as the island was built).
 static func land_side(terrain: TerrainQuery, cell: Vector2i) -> int:
-	if not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.LEFT)):
-		return -1
-	if not TerrainQuery.is_water(terrain.terrain_at(cell + Vector2i.RIGHT)):
-		return 1
-	return 0
+	return RaftBed.side(terrain, cell)
 
 
+## la-balsa-de-verdad: how many pixels south of its site the raft, its site and its fittings are drawn
+## (RaftBed.drop). `side` is `land_side`'s.
+static func land_drop(terrain: TerrainQuery, cell: Vector2i, side: int) -> float:
+	return float(RaftBed.drop(terrain, cell, side) * IslandLayout.TILE)
+
+
+## The offset of an uncentred sprite whose frame stands bottom-centre on its node's origin.
 static func frame_offset(frame_size: Vector2) -> Vector2:
 	return Vector2(-floorf(frame_size.x / 2.0), -frame_size.y)
 

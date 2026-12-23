@@ -136,7 +136,7 @@ func test_the_haul_out_has_a_flat_look() -> void:
 		return
 	assert_false(found.upright, "drawn flat on the sand, under the actors")
 	assert_eq(found.texture.resource_path, "res://assets/art/structures/varadero.png")
-	assert_eq(found.texture.get_size(), Vector2(32.0, 16.0), "one 32x16 frame")
+	assert_eq(found.texture.get_size(), Vector2(72.0, 40.0), "one 72x40 frame")
 
 
 # --- real reefs ----------------------------------------------------------------------------------

@@ -41,6 +41,9 @@ const TILE_COUNTS: Dictionary = {
 	DECAL_TILES: [1, 64, 4],
 }
 
+## las-matas-de-verdad: the tiles drawn over more than one cell: the big palm's shadow.
+const WIDE_TILES: Dictionary[String, Dictionary] = {"res://assets/art/decals/shade.png": {Vector2i(1, 4): Vector2i(2, 1)}}
+
 
 func _tile_set(path: String) -> TileSet:
 	var tile_set: TileSet = load(path) as TileSet
@@ -96,11 +99,16 @@ func test_every_source_has_a_tile_exactly_where_its_sheet_has_art() -> void:
 			assert_eq(source.separation, Vector2i.ZERO, sheets[id])
 			var art: Array[Vector2i] = _cells_with_art(ArtChecks.read_png(sheets[id]))
 			assert_eq(art.size(), counts[id], "%s: cells with art" % sheets[id])
-			assert_eq(source.get_tiles_count(), counts[id], "%s: tiles" % sheets[id])
+			var wide: Dictionary = WIDE_TILES.get(sheets[id], {})
+			var spare: int = 0
+			for cell: Vector2i in wide:
+				spare += (wide[cell] as Vector2i).x * (wide[cell] as Vector2i).y - 1
+			assert_eq(source.get_tiles_count(), counts[id] - spare, "%s: tiles" % sheets[id])
 			for cell: Vector2i in art:
-				assert_true(source.has_tile(cell), "%s has no tile at %s" % [sheets[id], cell])
-				if source.has_tile(cell):
-					assert_eq(source.get_tile_size_in_atlas(cell), Vector2i.ONE, "%s %s is one cell" % [sheets[id], cell])
+				var origin: Vector2i = source.get_tile_at_coords(cell)
+				assert_ne(origin, Vector2i(-1, -1), "%s has no tile at %s" % [sheets[id], cell])
+				if origin == cell:
+					assert_eq(source.get_tile_size_in_atlas(cell), wide.get(cell, Vector2i.ONE), "%s %s is as wide as its drawing" % [sheets[id], cell])
 					assert_eq(source.get_alternative_tiles_count(cell), 1, "%s %s has no alternative" % [sheets[id], cell])
 
 

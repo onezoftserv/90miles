@@ -248,6 +248,8 @@ func _storm_tie_open() -> bool:
 
 # The looks: the pod, the boat or the turtle by its stage, and the hail (each reads this node).
 func _init() -> void:
+	# barcos-de-verdad: a carrier drawn out from its shore sorts where it lies, not at the cell it is called from.
+	y_sort_enabled = true
 	add_child(RouteSightingLook.create())
 	# el-espejo-brilla: the mirror's light while somebody hails with it by day.
 	add_child(MirrorHailLook.create())

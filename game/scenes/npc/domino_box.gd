@@ -26,6 +26,8 @@ func _init() -> void:
 	interactable.prompt_id = PROMPT_ID
 	interactable.tool_kind = TOOL_KIND
 	add_child(interactable)
+	# los-trastos-del-monte: it shows through a tall picture before it (SeeThrough.PLAIN_SIGHT).
+	add_to_group(&"in_plain_sight")
 
 
 func _ready() -> void:
@@ -42,6 +44,11 @@ func set_opened(value: bool) -> void:
 
 func _draw() -> void:
 	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, look(), ART_FOOT_PX)
 
 
 ## art-objetos: `open` once the lock gave, else `locked`.

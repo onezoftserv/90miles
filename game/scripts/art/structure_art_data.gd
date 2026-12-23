@@ -6,41 +6,52 @@ extends Resource
 
 const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 
-## The palm, 32x48, its trunk base at the bottom-centre. It is palm look 0.
+## The palm, three people tall (80x88, las-matas-de-verdad), its trunk base at the bottom-centre. It
+## is palm look 0.
 @export var palm: Texture2D
-## The redrawn palm looks (art-prop-polish D4, owner QP1 (a)), lit from the upper left like `palm`:
-## look i is palm_looks[i - 1]. Each is 32x48 with the same trunk base and its crown round
-## `nest_point`, so every look takes the coconut and nest overlays below.
+## The other palm looks (art-prop-polish D4, owner QP1 (a)), lit from the upper left like `palm`:
+## look i is palm_looks[i - 1]. Each has the same frame and the same trunk base; its trunk leans its
+## own way, so its crown is `palm_crowns[i]` from look 0's.
 @export var palm_looks: Array[Texture2D] = []
-## Overlays on the palm's frame for 1, 2 and 3 coconuts, in that order.
+## las-matas-de-verdad: how far each look's crown is from look 0's (zero for look 0). The overlays and
+## the perched gull move by it.
+@export var palm_crowns: Array[Vector2] = []
+## Overlays on look 0's frame for 1, 2 and 3 coconuts, in that order.
 @export var coconut_overlays: Array[Texture2D] = []
-## The gull nest overlay, on the palm's frame.
+## The gull nest overlay, on look 0's frame.
 @export var nest: Texture2D
-## Where a perched gull stands, from the trunk base: the middle of the nest.
+## Where a perched gull stands on look 0, from the trunk base: in the nest.
 @export var nest_point: Vector2
 ## FIRE_LIT (a 4-frame flicker) and FIRE_OUT (embers).
 @export var fire: SpriteFrames
 ## CATCHER_EMPTY and CATCHER_WATER.
 @export var rain_catcher: SpriteFrames
-## RAFT_WHOLE, RAFT_WORN and RAFT_BREAKING, 64x32 each.
+## RAFT_WHOLE, RAFT_WORN and RAFT_BREAKING, 96x64 each, the 64x32 deck in the middle (DeckArt).
 @export var raft: SpriteFrames
-## The almendrón on its drums on the crossing (vessel-car-board): the raft's three frames, 64x32.
+## The almendrón between its drums on the crossing, seen from behind (la-balsa-de-verdad): the raft's three
+## states, 96x80 each, the 64x32 deck in the middle. car.png is the same car from the side, ashore.
 @export var car: SpriteFrames
-## One rider's board on the crossing (vessel-car-board): the raft's three frames, 16x32, nose north.
+## One rider's board on the crossing (vessel-car-board): the raft's three frames, 40x48, nose north, the
+## hull in the middle and the sail out to the east.
 @export var board: SpriteFrames
 ## The fishing boat's open deck on the crossing (route sightings art pass): the raft's three frames,
-## 64x32, bow toward +x.
+## 96x80, bow north, the way it sails (la-balsa-de-verdad).
 @export var boat: SpriteFrames
 ## deriva-a-la-vista: a route's own deck on the crossing, by route id, over its vessel's (the mended
-## launch of wreck_repair over the fishing boat's deck): the raft's three frames, 64x32.
+## launch of wreck_repair over the fishing boat's deck): the raft's three frames, 96x80, bow north.
 @export var route_decks: Dictionary[StringName, SpriteFrames] = {}
-## La Vieja's back on the crossing: the raft's three frames, 64x32, head toward +x; worn and breaking
+## La Vieja's back on the crossing: the raft's three frames, 128x112, head north; worn and breaking
 ## are her tiring (lower in the water, scratched, then cracked and barnacled).
 @export var turtle: SpriteFrames
-## el-cajon: the cajón's LOCKER_EMPTY, LOCKER_STOCKED and LOCKER_FULL, 16x16.
+## el-cajon: the cajón's LOCKER_EMPTY, LOCKER_STOCKED and LOCKER_FULL, 24x24.
 @export var raft_locker: SpriteFrames
 ## el-cajon: the fogón's FIRE_LIT (a 3-frame flicker) and FIRE_OUT, 16x16.
 @export var raft_stove: SpriteFrames
+## lo-que-se-prende: the spit over a fire with something on it, 38x23, and the net over a creature that is
+## caught, for a small one and for one a body long.
+@export var spit: Texture2D
+@export var net: Texture2D
+@export var net_wide: Texture2D
 ## One-frame structures by kind: the workbench, the stake marker and the sign post; el-nido adds the
 ## turtle nest, whose sheet holds its two frames (the mound, the dug pit) that TurtleNest cuts itself.
 @export var stills: Dictionary[StringName, Texture2D] = {}
@@ -63,7 +74,10 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 ## the structure, its interactable and its prompt stay on the origin, and the crossing deck never
 ## reads this.
 @export var look_offsets: Dictionary[StringName, Vector2] = {}
-## la-marca: the tide mark's notched stone, 16x16 (TideKeeper draws its waterline over it).
+## la-balsa-de-verdad: the kinds that lie under everybody's feet: a deck is walked on, so whoever is on it
+## or beside it is drawn over it, never behind it, and so is what lies on it.
+@export var underfoot: Array[StringName] = []
+## la-marca: the tide mark's staff, 20x32, notched at the turn (TideKeeper draws its waterline over it).
 @export var tide_mark: Texture2D
 ## la-marca: the cave's low-tide chamber, dry on the first row and flooded on the second. el-farallon: 16
 ## columns by the sides on which the chamber goes on (TideKeeper.chamber_sides), so it has one rim.
@@ -84,6 +98,16 @@ func palm_texture(look: int) -> Texture2D:
 	if look >= 1 and look <= palm_looks.size():
 		return palm_looks[look - 1]
 	return palm
+
+
+## How far the crown of palm look `look` is from look 0's; zero for a look the table does not hold.
+func palm_crown(look: int) -> Vector2:
+	return palm_crowns[look] if look >= 0 and look < palm_crowns.size() else Vector2.ZERO
+
+
+## Where a gull perches on palm look `look` standing upright, from the trunk base.
+func perch_point(look: int) -> Vector2:
+	return nest_point + palm_crown(look)
 
 
 ## The one-frame sprite of `kind`, or null when the kind draws nothing of its own.
@@ -109,6 +133,23 @@ func look_offset(kind: StringName, side: int) -> Vector2:
 ## The shadow of `kind` showing `frame`: the frame's own, else the kind's; -1 for none.
 func shadow_for(kind: StringName, frame: StringName) -> int:
 	return frame_shadows.get(frame, shadows.get(kind, -1))
+
+
+## The deck a crossing of `route` draws: the route's own (deriva-a-la-vista: the mended launch), else its
+## vessel's.
+func deck_frames(route: RouteData) -> SpriteFrames:
+	if route == null:
+		return null
+	if route_decks.has(route.id):
+		return route_decks[route.id]
+	match route.vessel:
+		DataEnums.Vessel.CAR:
+			return car
+		DataEnums.Vessel.BOAT:
+			return boat
+		DataEnums.Vessel.TURTLE:
+			return turtle
+	return raft
 
 
 ## The stages of the site of `recipe_id`, or null for a stake marker.

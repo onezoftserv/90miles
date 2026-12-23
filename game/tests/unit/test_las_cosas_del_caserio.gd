@@ -126,10 +126,12 @@ func test_alone_in_the_village_the_street_the_dock_and_the_party() -> void:
 	assert_eq(docks.size(), 1)
 	var dock: Vector2i = docks[0]["cell"]
 	var piece: Dictionary = decor.piece_for(docks[0])
-	assert_eq(piece["kind"], DecorView.PIECE_FLAT, "it lies on the ground and the water, under whoever swims by")
-	var look := piece["look"] as DecorLook
-	var west: float = dock.x * TILE + (TILE - look.texture.get_width()) / 2.0 + look.offset.x
-	var end := Vector2i(floori(west / TILE), dock.y)
+	# barcos-de-verdad: it stands on its piles (Pier), a swimmer passes under it, and only its land end is flat.
+	assert_eq(piece["kind"], DecorView.PIECE_UPRIGHT)
+	var laid: Array[Node] = get_tree().get_nodes_in_group(Pier.GROUP).filter(func(node: Node) -> bool: return island.is_ancestor_of(node))
+	assert_eq(laid.size(), 1, "one dock laid")
+	var boards: Rect2 = (laid[0] as Pier).boards_rect()
+	var end := Vector2i(floori((boards.position.x - island.global_position.x) / TILE), dock.y)
 	assert_true(TerrainQuery.is_water(island.built.terrain.terrain_at(end)), "its far end stands in the sea")
 	assert_false(TerrainQuery.is_water(island.built.terrain.terrain_at(dock)), "and its near end on land")
 	for site_name: String in ["SetPiece_the_wedding", "SetPiece_la_cola"]:

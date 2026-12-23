@@ -4,10 +4,14 @@ extends Node2D
 ## `tangled`). Drawing only: it reads the creature and changes nothing.
 
 const NODE_NAME: StringName = &"NetOver"
-const SIZE: Vector2 = Vector2(18, 12)
-const STEP_PX: float = 4.0
-const CORD: Color = Color(0.93, 0.89, 0.74, 0.9)
-const KNOT: Color = Color(0.35, 0.27, 0.2, 0.9)
+## lo-que-se-prende: the net (StructureArtData.net, net_wide) draped over something small and over something a
+## body long, by how wide the
+## creature is drawn; its leads lie just under the creature's feet.
+const WIDE_FROM_PX: float = 28.0
+const LEADS_PX: float = 2.0
+const LOOK: NodePath = ^"Look"
+
+var _drawn_for: Vector2 = Vector2.ZERO
 
 
 func _init() -> void:
@@ -19,20 +23,33 @@ func _init() -> void:
 func _process(_delta: float) -> void:
 	var creature := get_parent()
 	var shown: bool = is_instance_valid(creature) and creature.get(&"tangled") == true
-	if shown != visible:
-		visible = shown
-		queue_redraw()
+	if shown:
+		var size: Vector2 = drawn().size
+		position = Vector2(0.0, drawn().end.y + LEADS_PX)
+		if size != _drawn_for:
+			_drawn_for = size
+			queue_redraw()
+	visible = shown
 
 
 func _draw() -> void:
-	var top_left: Vector2 = Vector2(-SIZE.x / 2.0, -SIZE.y + 2.0)
-	var x: float = 0.0
-	while x <= SIZE.x:
-		draw_line(top_left + Vector2(x, 0), top_left + Vector2(x, SIZE.y), CORD, 1.0)
-		x += STEP_PX
-	var y: float = 0.0
-	while y <= SIZE.y:
-		draw_line(top_left + Vector2(0, y), top_left + Vector2(SIZE.x, y), CORD, 1.0)
-		y += STEP_PX
-	for corner: Vector2 in [Vector2.ZERO, Vector2(SIZE.x, 0), Vector2(0, SIZE.y), SIZE]:
-		draw_rect(Rect2(top_left + corner - Vector2.ONE, Vector2(2, 2)), KNOT)
+	var net: Texture2D = art_for(_drawn_for)
+	if net != null:
+		draw_texture(net, PropLook.top_left(net.get_size(), 0.0))
+
+
+## The net for a creature drawn `size` big.
+static func art_for(size: Vector2) -> Texture2D:
+	var art: StructureArtData = StructureArtData.standard()
+	return art.net_wide if size.x >= WIDE_FROM_PX else art.net
+
+
+## Where its creature's picture is, from the creature: its look's, in the air and on a perch too; a tile
+## without one.
+func drawn() -> Rect2:
+	var look := get_parent().get_node_or_null(LOOK) as Node2D
+	var sprite := look.get(&"sprite") as AnimatedSprite2D if look != null else null
+	if sprite == null or sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(sprite.animation):
+		return Rect2(-8.0, -11.0, 16.0, 16.0)
+	var size: Vector2 = sprite.sprite_frames.get_frame_texture(sprite.animation, 0).get_size()
+	return Rect2(look.position + sprite.position - size / 2.0, size)
