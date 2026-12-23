@@ -12,6 +12,6 @@ fly_least_s = 0.25
 hop_px = 16.0
 call_every_s = 20.0
 calls_es = PackedStringArray("¡Ahí te va!", "¡Ataja!", "¡Envío a domicilio, sin aduana!", "¡Cógelo, que no lo dan dos veces!", "¡Correo aéreo!", "¡Va por la libre!")
-calls_en = PackedStringArray("Here it comes!", "Catch!", "Home delivery, no customs!", "Grab it, they don't hand it out twice!", "Air mail!", "Off the ration book!")
+calls_en = PackedStringArray("Here it comes!", "Catch!", "Home delivery, no customs!", "Grab it, they don't hand it out twice!", "Air mail!", "No ration book needed!")
 missed_es = PackedStringArray("¡Avisa, chico!", "¡En la cabeza no, que la uso!", "¿Tú me viste cara de portero?", "Llegó el correo. Y mira qué puntería.", "¡'Toy ocupao, caballero!", "Gracias, eh. Por el chichón.")
 missed_en = PackedStringArray("Some warning, chico!", "Not the head, I use it!", "Do I look like a goalkeeper?", "The mail's here. And look at that aim.", "I'm busy, caballero!", "Thanks, eh. For the bump.")

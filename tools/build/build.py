@@ -4,7 +4,7 @@
     python3 -I tools/build/build.py --for android
 
 writes build/90-millas-<version>-windows.zip: one folder with the program (nothing to install, no
-Godot needed), LEAME.txt, LICENCIA.txt (what a player may do with it) and other people's licences. It builds the last commit, never the files being edited,
+Godot needed), LEAME.txt, the player's guide in each language, LICENCIA.txt (what a player may do with it) and other people's licences. It builds the last commit, never the files being edited,
 from a copy of it, so the checkout is left alone.
 
 The version is the project's own number and how many commits led to the one built, "0.1.863": the same
@@ -43,6 +43,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import textwrap
 import zipfile
 from pathlib import Path
 
@@ -76,6 +77,9 @@ MAX_MEETS = 64
 ERROR_LINE = re.compile(r"^(ERROR|SCRIPT ERROR):", re.M)
 COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
+# The player's guide in each language: its name in the zip and its source in docs/release.
+GUIDES = {"GUIA.txt": "guide.es.md", "GUIDE.txt": "guide.en.md"}
+GUIDE_COLUMNS = 92
 # What only the engine can write: the script that writes it and the name it gets in the zip.
 WRITTEN_BY_THE_GAME = {"credits_text.gd": "CREDITOS.txt", "engine_licence.gd": "Godot Engine.txt"}
 
@@ -231,9 +235,26 @@ def readme(version: str, commit: str) -> str:
     return text.replace("{version}", version).replace("{commit}", commit[:10])
 
 
+def guide(name: str) -> str:
+    """The player's guide (la-guia-del-muelle) as plain text: docs/release keeps it in Markdown, Notepad shows none of it."""
+    rows: list[str] = []
+    for line in (ROOT / "docs/release" / GUIDES[name]).read_text(encoding="utf-8").replace("**", "").splitlines():
+        if line.startswith("#"):
+            rows.append(line.lstrip("# ").upper())
+            continue
+        mark = re.match(r"(?:- |\d+\. )?", line).group()
+        rows += textwrap.wrap(line, GUIDE_COLUMNS, subsequent_indent=" " * len(mark), break_on_hyphens=False) or [""]
+    return "\n".join(rows) + "\n"
+
+
 def terms() -> str:
     """What a player may do with the copy."""
     return (Path(__file__).parent / "LICENCIA.txt").read_text(encoding="utf-8")
+
+
+def our_texts(version: str, commit: str) -> dict[str, str]:
+    """What we wrote for whoever opens the zip, by its name in it."""
+    return {"LEAME.txt": readme(version, commit)} | {name: guide(name) for name in GUIDES} | {"LICENCIA.txt": terms()}
 
 
 def font_licences(game: Path) -> dict[str, str]:
@@ -286,7 +307,7 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
         run_godot(godot, ["--path", "game", "--import"], folder, "the first import", strict=False)
         run_godot(godot, ["--path", "game", "--import"], folder, "the import")
-        texts = {"LEAME.txt": readme(version, commit), "LICENCIA.txt": terms()}
+        texts = our_texts(version, commit)
         for script, name in WRITTEN_BY_THE_GAME.items():
             shutil.copy(Path(__file__).parent / script, folder)
             run_godot(godot, ["--path", "game", "-s", str(folder / script), "--", str(folder / "written.txt")], folder, name)
