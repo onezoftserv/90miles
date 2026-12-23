@@ -4,7 +4,7 @@ Everything about the game that still needs a person, in the order you would meet
 
 Each line is one question. "Yes" needs no note. For a "no", write the island and what you expected.
 
-**You need:** a friend in another house, and the same version of the game on both computers.
+**You need:** a friend in another house, and the same version of the game on both computers. How to get the zip is in [docs/release/README.md](release/README.md#making-a-zip): send your friend the same file, as a document by WhatsApp or by a Google Drive link.
 
 1. **Getting in.** The friend joins from their own house, over the internet, with what the lobby's "Desde otra casa" says. Press "Abrir por internet" there first, and write down what it answers. If the invitation is not enough, the friend's game offers "Toc, toc": use it, and write down what each of the two windows said. Did they get in without asking you anything else? Afterwards the friend leaves and the host stays: the host presses "Cerrar por internet", the friend tries the same invitation again and, when nobody answers, goes on with "Toc, toc". Do it even if the invitation had worked. Then, in the middle of a run, turn the friend's Wi-Fi off for ten seconds and on again: does "Volver a entrar" bring them back? *(Never tried between two real houses, only between two made of software: [how far each kind of house gets](reviews/2026-12-23-friends-from-other-houses.md).)*
 2. **The first ten minutes.** Say nothing to each other about what to do. Did both of you know what to do next without opening the controls?

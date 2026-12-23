@@ -35,7 +35,7 @@ enum Reason {
 }
 
 ## quien-toca: who knocked and could not come in, as the host reads it.
-const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. El del número más bajo tiene que bajar el juego nuevo."
+const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
 const KNOCK_BUILD: String = "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
 const KNOCK_FULL: String = "%s quiso entrar, pero ya son cuatro."
 

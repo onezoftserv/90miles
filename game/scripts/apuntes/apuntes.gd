@@ -112,6 +112,6 @@ func listing(locale: String = Habla.locale) -> Array[Dictionary]:
 		var data := GameState.content.get_entry(&"creatures", id) as CreatureData if GameState.content != null else null
 		var shown: String = String(id)
 		if data != null:
-			shown = data.name_en if locale.begins_with("en") and not data.name_en.is_empty() else data.name_es
+			shown = Habla.both(data.name_es, data.name_en, locale)
 		rows.append({"id": id, "name": shown, "perk": row.perk_for(locale) if row != null else "", "in_use": in_use.has(id)})
 	return rows

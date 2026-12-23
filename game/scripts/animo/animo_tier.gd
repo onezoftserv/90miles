@@ -24,4 +24,4 @@ extends Resource
 
 
 func display_name(locale: String = Habla.locale) -> String:
-	return name_en if locale == "en" and not name_en.is_empty() else name_es
+	return Habla.both(name_es, name_en, locale)

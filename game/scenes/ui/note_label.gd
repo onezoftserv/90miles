@@ -31,7 +31,13 @@ static func show_in(run_session: CoopSession, text_es: String, text_en: String, 
 	if run_session == null or not run_session.is_inside_tree():
 		return
 	var english: bool = CoopSession.locale_of(run_session).begins_with("en")
-	var text: String = Habla.pick(text_en, soft_en) if english and not text_en.is_empty() else Habla.pick(text_es, soft_es)
+	show_read(run_session, Habla.pick(text_en, soft_en) if english and not text_en.is_empty() else Habla.pick(text_es, soft_es))
+
+
+## The same with a text that is already read (mijo-y-mija: with a player's name in it, which may be "Socio").
+static func show_read(run_session: CoopSession, text: String) -> void:
+	if run_session == null or not run_session.is_inside_tree():
+		return
 	for node: Node in run_session.get_tree().get_nodes_in_group(GROUP):
 		var note := node as NoteLabel
 		if note != null and note.session == run_session:

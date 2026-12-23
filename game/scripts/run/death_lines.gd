@@ -114,13 +114,13 @@ static func tip_for(cause: StringName, run_seed: int, catalog: ContentCatalog, l
 	var creature := catalog.get_entry(CREATURE_TYPE, cause) as CreatureData
 	if creature == null:
 		return ""
-	return creature.hint_en if locale.begins_with("en") and not creature.hint_en.is_empty() else creature.hint_es
+	return Habla.both(creature.hint_es, creature.hint_en, locale)
 
 
 ## The text of `line` in `locale` (English falls back to Spanish). `soft` asks for the clean
 ## variant, which falls back to the normal text, as does this install's "Sin malas palabras"
-## (Habla.soft); null gives "".
-static func text(line: DialogueLineData, locale: String = Habla.locale, soft: bool = false) -> String:
+## (Habla.soft); null gives "". `her` is as in DialogueLineData.text_in.
+static func text(line: DialogueLineData, locale: String = Habla.locale, soft: bool = false, her: bool = Habla.woman) -> String:
 	if line == null:
 		return ""
-	return line.text_in(locale, soft)
+	return line.text_in(locale, soft, her)

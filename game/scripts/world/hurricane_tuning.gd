@@ -97,45 +97,42 @@ func sea_rising(weather: WeatherData, elapsed_s: float) -> bool:
 
 ## The line said for `moment` (&"warned", &"started" or &"passed") in `locale`.
 func line(moment: StringName, locale: String) -> String:
-	var english: bool = locale.begins_with("en")
 	match moment:
 		&"warned":
-			return warned_en if english else warned_es
+			return Habla.both(warned_es, warned_en, locale)
 		&"started":
-			return started_en if english else started_es
+			return Habla.both(started_es, started_en, locale)
 		&"passed":
-			return passed_en if english else passed_es
+			return Habla.both(passed_es, passed_en, locale)
 	return ""
 
 
 ## The notice row's short line for `moment` in `locale`.
 func hint(moment: StringName, locale: String) -> String:
-	var english: bool = locale.begins_with("en")
 	match moment:
 		&"warned":
-			return warned_hint_en if english else warned_hint_es
+			return Habla.both(warned_hint_es, warned_hint_en, locale)
 		&"started":
-			return started_hint_en if english else started_hint_es
+			return Habla.both(started_hint_es, started_hint_en, locale)
 		&"passed":
-			return passed_hint_en if english else passed_hint_es
+			return Habla.both(passed_hint_es, passed_hint_en, locale)
 	return ""
 
 
 ## The weather window's text while the storm is warned and `left_s` seconds away: "Ciclón 2:00".
 func window(left_s: float, locale: String) -> String:
 	var seconds: int = maxi(0, ceili(left_s - 0.0001))
-	return "%s %d:%02d" % [window_en if locale.begins_with("en") else window_es, seconds / 60, seconds % 60]
+	return "%s %d:%02d" % [Habla.both(window_es, window_en, locale), seconds / 60, seconds % 60]
 
 
 ## The storm bar's name in `locale`.
 func bar_name(locale: String) -> String:
-	return bar_en if locale.begins_with("en") else bar_es
+	return Habla.both(bar_es, bar_en, locale)
 
 
 ## The storm bar's line in `locale`: the sea rising, or going down.
 func bar_line(rising: bool, locale: String) -> String:
-	var english: bool = locale.begins_with("en")
 	if rising:
-		return bar_rising_en if english else bar_rising_es
-	return bar_falling_en if english else bar_falling_es
+		return Habla.both(bar_rising_es, bar_rising_en, locale)
+	return Habla.both(bar_falling_es, bar_falling_en, locale)
 

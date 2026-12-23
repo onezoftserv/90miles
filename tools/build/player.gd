@@ -34,8 +34,12 @@ func _ready() -> void:
 
 
 func _show(scene: String) -> void:
-	if get_tree().change_scene_to_file(scene) != OK:
-		_say(false, "%s opens" % scene)
+	var opened: bool = get_tree().change_scene_to_file(scene) == OK
+	await _seconds(0.5)
+	# A test that names something this copy does not have (one older than the test) opens and does nothing for ever.
+	var script: Script = get_tree().current_scene.get_script() if opened and get_tree().current_scene != null else null
+	if script == null or not script.can_instantiate():
+		_say(false, "%s opens and its script runs" % scene)
 		get_tree().quit(1)
 
 
@@ -44,6 +48,7 @@ func _play(what: String) -> void:
 	var shell := get_tree().current_scene as GameShell
 	_say(shell != null and shell.flow == GameShell.Flow.TITLE, "the title shows")
 	_say(not OS.has_feature("editor") and not ResourceLoader.exists("res://tests/smoke.gd"), "no test code in the program")
+	_tell_profile()
 	if shell != null and what == "first":
 		await _first(shell)
 	elif shell != null and what == "second":
@@ -56,6 +61,15 @@ func _play(what: String) -> void:
 	get_tree().quit(1 if _fails > 0 else 0)
 
 
+# el-remiendo: what this copy reads in the profile it found, a line for each thing it keeps, so check.py can see
+# that a newer copy reads the same.
+func _tell_profile() -> void:
+	var profile := Perfil.load_from()
+	for field: StringName in Perfil.FIELDS:
+		var kept: String = var_to_str(profile.get(field))
+		print("BUILD profile %s %s" % [field, kept if kept.length() < 12 and not kept.contains(" ") else kept.sha256_text().left(12)])
+
+
 func _first(shell: GameShell) -> void:
 	var title := shell.screen as TitleScreen
 	_say(title.version.text == "v%s" % ProjectSettings.get_setting("application/config/version", ""), "the title names the version (%s)" % title.version.text)
@@ -64,9 +78,9 @@ func _first(shell: GameShell) -> void:
 		await _key(KEY_NONE, letter.unicode_at(0))
 	await _key(KEY_ENTER)
 	_say(shell.settings.player_name == NAME, "the name is kept (%s)" % shell.settings.player_name)
-	# "Jugar solo", then the oficio that has the focus.
+	# "Jugar a solas", then the oficio that has the focus.
 	await _key(KEY_ENTER)
-	_say(title.oficio_screen != null, "Jugar solo asks the oficio")
+	_say(title.oficio_screen != null, "Jugar a solas asks the oficio")
 	await _key(KEY_ENTER)
 	var in_run: Callable = func() -> bool: return shell.flow == GameShell.Flow.RUN and shell.session != null and shell.session.body(shell.session.multiplayer.get_unique_id()) != null
 	if not await _until(in_run):
@@ -93,7 +107,7 @@ func _second(shell: GameShell) -> void:
 	_say(kept.player_name == NAME, "the name is still %s" % kept.player_name)
 	_say(kept.volume == 3 and kept.language == "en" and kept.text_size == Letra.Size.LARGE, "the settings are the ones left")
 	_say((shell.screen as TitleScreen).name_prompt == null, "the name is asked once")
-	_say(tr("Jugar solo") != "Jugar solo", "the English is in the program (%s)" % tr("Jugar solo"))
+	_say(tr("Jugar a solas") != "Jugar a solas", "the English is in the program (%s)" % tr("Jugar a solas"))
 
 
 # Never comes back while the run goes on: check.py kills the program in the middle of a save. Each

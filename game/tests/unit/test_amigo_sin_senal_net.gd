@@ -3,7 +3,7 @@ extends GutTest
 ## (ShellHarness): Papo's game stops sending while his connection stands; within a few seconds Yuni, who
 ## hosts, and Dayana read it on the notice row and in his row of the teammate list, and read that he is
 ## back when he is. A teammate who only lies downed, and so sends no intents, is never taken for a
-## silent one; one given up as disconnected reads "Desconectado".
+## silent one; one given up as disconnected reads "Sin conexión".
 
 const SYNC_S: float = 10.0
 
@@ -95,7 +95,7 @@ func test_a_downed_teammate_is_not_a_silent_one() -> void:
 	await wait_seconds(PlayerNet.SILENCE_S + 1.0)
 	for shell: GameShell in [trio[0], trio[1]]:
 		assert_false(shell.session.is_silent(peer))
-		assert_true(_row(shell, "Papo").ends_with("Caído"), _row(shell, "Papo"))
+		assert_true(_row(shell, "Papo").ends_with("Cayó"), _row(shell, "Papo"))
 
 
 func test_a_teammate_given_up_reads_disconnected() -> void:
@@ -108,7 +108,7 @@ func test_a_teammate_given_up_reads_disconnected() -> void:
 	assert_true(await shells.wait(func() -> bool: return trio[1].session.is_silent(peer), SYNC_S))
 	shells.drop(trio[2])
 	for shell: GameShell in [trio[0], trio[1]]:
-		assert_true(await shells.wait(func() -> bool: return _row(shell, "Papo").ends_with("Desconectado"), SYNC_S), _row(shell, "Papo"))
+		assert_true(await shells.wait(func() -> bool: return _row(shell, "Papo").ends_with("Sin conexión"), SYNC_S), _row(shell, "Papo"))
 		assert_false(shell.session.is_silent(peer))
 		assert_false(shell.hud.notice.has_line(_line(shell, FriendWatch.BACK, "Papo")), "nobody says he is back")
 

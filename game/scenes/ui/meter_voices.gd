@@ -163,7 +163,7 @@ func tick(delta: float) -> void:
 		var line := spoken.line_for(key, first_of(spoken, key, player), turn)
 		if line == null:
 			continue
-		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session)), null, tuning.show_s)
+		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session), false, player.is_woman()), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
 		line_spoken.emit(peer_id, key, line.id)
 		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.

@@ -235,7 +235,7 @@ text_en = "Enduring is a higher form of advancing!"
 script = ExtResource("3_dl")
 id = &"lema_health_25_2"
 speaker_id = &"player"
-text_es = "Se informa que el estado del compañero es estable dentro de su gravedad."
+text_es = "Se informa que el estado {del compañero|de la compañera} es estable dentro de su gravedad."
 text_en = "It is reported that the comrade's condition is stable within its seriousness."
 
 [sub_resource type="Resource" id="State_health_25"]

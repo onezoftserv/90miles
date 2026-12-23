@@ -87,7 +87,7 @@ func test_the_run_starts_with_the_saved_background() -> void:
 	var shell := _shell(&"medico")
 	var body := shell.session.body(1)
 	assert_eq(body.background_id, &"medico")
-	assert_eq(Oficio.of(body).background().name_es, "Médico")
+	assert_eq(Habla.field(Oficio.of(body).background(), "name"), "Médico")
 
 
 func test_the_bench_lists_only_what_this_player_can_make() -> void:

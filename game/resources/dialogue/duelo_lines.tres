@@ -103,8 +103,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_luto_rite_1"), SubRe
 script = ExtResource("3_dl")
 id = &"duelo_memorial_rite_1"
 speaker_id = &"player"
-text_es = "No sé de quién era la balsa, pero qué clase de nudo. Le dejé algo, de balsero a balsero."
-text_en = "I don't know whose raft it was, but that is one fine knot. I left something, one balsero to another."
+text_es = "No sé de quién era la balsa, pero qué clase de nudo. Le dejé algo, de balsa a balsa."
+text_en = "I don't know whose raft it was, but that is one fine knot. I left something, from one raft to another."
 
 [sub_resource type="Resource" id="Line_duelo_memorial_rite_2"]
 script = ExtResource("3_dl")
@@ -171,8 +171,8 @@ text_en = "This cross was here when I arrived. They came the same way I did, and
 script = ExtResource("3_dl")
 id = &"duelo_cruz_before_3"
 speaker_id = &"player"
-text_es = "No sé quién descansa aquí, y lo conozco de to'a la vida: cabeza dura y mano abierta. Descansa, balsero."
-text_en = "I don't know who rests here, and I've known them all my life: hard head, open hand. Rest, balsero."
+text_es = "No sé quién descansa aquí, y es como de la familia: cabeza dura y mano abierta. Descansa, que yo remo."
+text_en = "I don't know who rests here, and I've known them all my life: hard head, open hand. Rest, I'll do the rowing."
 
 [sub_resource type="Resource" id="State_cruz_before"]
 script = ExtResource("2_ds")

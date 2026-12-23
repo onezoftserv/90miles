@@ -49,6 +49,6 @@ func test_the_word_gives_way_to_a_worse_one() -> void:
 	var player := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as PlayerBody
 	add_child_autofree(player)
 	assert_eq(RunHud.state_word(player, false, true), "Sin señal")
-	assert_eq(RunHud.state_word(player, true, true), "Desconectado")
+	assert_eq(RunHud.state_word(player, true, true), "Sin conexión")
 	player.set_downed(true)
-	assert_eq(RunHud.state_word(player, false, true), "Caído")
+	assert_eq(RunHud.state_word(player, false, true), "Cayó")

@@ -1901,7 +1901,7 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_by_palm_2"
 speaker_id = &"player"
-text_es = "La mata y yo al sol, como dos bobos: sombra no da. Un techo, o pa'l agua."
+text_es = "La mata y yo al sol, como dos bob{os|as}: sombra no da. Un techo, o pa'l agua."
 text_en = "The palm and me in the sun, like two fools: it gives no shade. A roof, or into the water."
 emotion = 4
 

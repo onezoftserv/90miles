@@ -2,7 +2,7 @@ extends GutTest
 ## ui-shell "HUD layout" (hud-window-kit design D7, owner answer B1) over ENet on localhost
 ## (NetHarness): a host and a client each list the other as a teammate block, with the right name,
 ## clothing chip, health bar and state word, read from what the host replicates; a dropped client
-## reads "Desconectado" in grey on the host; and a client that joins later sees the same blocks.
+## reads "Sin conexión" in grey on the host; and a client that joins later sees the same blocks.
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]
@@ -100,7 +100,7 @@ func test_a_dropped_client_reads_desconectado_in_grey_and_a_joiner_sees_the_bloc
 	net.drop(papo)
 	var dropped := func() -> bool:
 		var block := _block(host_hud, "Papo")
-		return block != null and block.state == "Desconectado"
+		return block != null and block.state == "Sin conexión"
 	assert_true(await wait_until(dropped, TIMEOUT_S), "the host holds Papo as dropped")
 	var block := _block(host_hud, "Papo")
 	assert_true(block.state_label.get_theme_color(&"font_color").is_equal_approx(TeammateBlock.DROPPED_COLOR), "in grey")

@@ -21,7 +21,7 @@ Design only: nothing here is in the game yet. Spec: `openspec/changes/felo-y-el-
 
 ## The drawings
 
-Every cell of `tareco.png` and `tareco_soga.png` is 40×40 and stands on the same point: **put the cell's top left corner 20 px left of the point and 38 px above it** (a centred `Sprite2D` at (0, −18), or `PropLook.draw` with a foot of 2). The black line under the thing then falls on the point's own row, on the beach and on the deck. All of it lies in columns 8 to 31 and rows 7 to 38 (the open backdrop, columns 4 to 35).
+Every cell of `tareco.png` and `tareco_soga.png` is 40×40 and stands on the same point: **put the cell's top left corner 20 px left of the point and 38 px above it** (a centred `Sprite2D` at (0, −18), or `PropLook.draw` with a foot of 2). The dark line (`#222034`, as every structure of the game has) under the thing then falls on the point's own row, on the beach and on the deck. All of it lies in columns 8 to 31 and rows 7 to 38 (the open backdrop, columns 4 to 35).
 
 | What | Sheet and cell (x, y, w, h) | Frames | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |
@@ -79,11 +79,13 @@ The sign's six cells go into `structure_art.tres`, `sign_looks`, as `AtlasTextur
 - **Felo between his sign and his thing.** The thing on his own row, two tiles west or east of him. The sign on his other side, two tiles away: on his row, or up to two tiles higher if a crown covers that cell. Never the sign in the thing's column: together they read as one object. Between any two there are 5 px of sand or more: his moustache takes 22 px, columns 5 to 26 of his cell.
 - **On cells that no crown covers.** On the crescent: Felo (376, 584), at the foot of the fourth palm; the thing (344, 584); the sign (408, 552). There the crowns of the two palms with nests cover the cells to his right and under him, so west is the thing's only side.
 - **The prompt over each**, its bottom edge this many px over the point, 2 px clear of the drawing: Felo 27, the sign 32; chair, toilet, backdrop and bust 33, bike 30, mattress 27. At the usual 12 (`InteractPrompt.RISE_PX`) it lies on his forehead, on the toilet's seat and on the drawing of the sign.
+- **Nothing green shows under the thing nor behind it.** What grows there is of two kinds. The low plants and the trees are `GrowthView`'s: the thing's `Sprite2D` goes into its group `LAID_GROUP` (`laid_on_growth`), as the other balseros' raft does, and they are gone where its cell lies when it joins (each picture is looked at once, so it joins with its texture on and in its place). The round bushes are ground (`Terrain.SCRUB`, the layer `Brush` of `TerrainView`), and that group leaves them: on the cells whose middle the thing's 40×40 cell covers they are not drawn for as long as it lies there. Drawing only: whoever crouches there hides as always.
+- The sign's `Still` goes into the same group, and nothing grows up behind its board; grass at the foot of the post may stay. On the crescent the thing's cell covers four bushes, at (344, 552), (328, 568), (328, 584) and (344, 584), and the sign none. `felo_pantalla.png` and `felo_a_diez_pasos.png` are laid on an island that has the four; `merengue_pantalla_playa.png` shows the place without them.
 - Felo speaks in the talk panel, and his sign in the sign note: neither has a bubble.
 
 ## On the raft
 
-The point is (18, −12) from the deck's centre, moved by `CrossingRide.at` like everything on the planks. With the anchor above, the thing stands on columns 6 to 29 and rows −43 to −12 of the deck: 4 px in from its north edge, up and out over the sea, behind everybody.
+It stands on (18, −12) from the deck's centre (its press is asked 2 px behind, at (18, −14), or the fourth rider would start nearer to it than to the paddle), moved by `CrossingRide.at` like everything on the planks. With the anchor above, the thing stands on columns 6 to 29 and rows −43 to −12 of the deck: 4 px in from its north edge, up and out over the sea, behind everybody.
 
 | Order, back to front | z |
 | --- | --- |
@@ -136,12 +138,13 @@ What a swell or a squall takes, and the toilet that somebody throws over, is see
 - `InteractPrompt.vessel_key` knows `RescuePoint` alone: teach it `TarecoPoint`, so that at sea the prompt goes under the rider and not over what comes.
 - A height of its own for a prompt, where `InteractPrompt` has one for all: `el-amarillo` asks for it too, and the first one built adds it.
 - `picture_rect` of each thing for the holes of `SeeThrough`: `Rect2(-12, -31, 24, 32)`, and `Rect2(-16, -31, 32, 32)` for the open backdrop.
+- The ground bare under a thing and its sign ("On the beach"): `GrowthView.LAID_GROUP` for both, and in `TerrainView` the cells of `Brush` under a thing that lies there.
 - A sign look an id: `cartel_felo` 0 to 5 in `sign_looks`.
 
 ## Easy to undo by mistake
 
 - **Six ropes, not one.** One rope over all six gags the bust, crosses the toilet's hole and hangs in the air by the mattress.
-- **The rope is light between two black lines, with a round knot.** A plain tan rope is lost on the cream things and at night; a bow makes each of them a present.
+- **The rope is light between two dark lines, with a round knot.** A plain tan rope is lost on the cream things and at night; a bow makes each of them a present.
 - **The rope goes over the bust's shoulders.** On its neck or its face it stops being funny.
 - **The rolled backdrop is one roll, leaning, painted side out,** its two poles together at the top and its torn hem loose below. Two upright rolls are a holy scroll; straight and with the poles apart it is a glass with straws; with the rope near the ground, a bandaged leg.
 - **The thing ends 2 px under the point, not 5 as a person does.** Lower, it covers the drops of the leaks and the boards where riders 3 and 4 have their heads.
@@ -175,7 +178,7 @@ What a swell or a squall takes, and the toilet that somebody throws over, is see
 
 ## Decided here
 
-- **A sheet of thirteen cells.** The six, the rolled backdrop, the three parts that go over whoever uses a thing (five cells) and the wet mattress. A thing that comes later adds its cells at the end, so no number moves.
+- **A sheet of thirteen cells.** The six, the rolled backdrop, the three parts that go over whoever uses a thing (five cells) and the wet mattress. A thing that comes later adds its cells at the end, so no number moves. The file now goes on with the fridge's and the cake's (`el-frio-y-el-merengue.md`); the rows here read the first thirteen.
 - **"The rope that ties a thing down" is one rope of the game and one drawing a thing,** fitted. Its ends are short and stay by the knot; they do not reach the planks, because under a thing there are only riders' heads.
 - **On the mattress they lie down.** Ashore people nap sitting up (`nap_*`), except in the family's bed. On a mattress that would be a joke lost, so it is the lying cell and a blanket.
 - **The leaks' drops over whoever uses the thing.** The things hide no drop; whoever sits down does.

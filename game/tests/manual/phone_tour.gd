@@ -151,7 +151,7 @@ func tour() -> void:
 	await tap_button(title.buttons()[0])
 	await wait(0.3)
 	await shot("oficio")
-	check(title.oficio_screen != null, "a tap on Jugar solo asks the oficio")
+	check(title.oficio_screen != null, "a tap on Jugar a solas asks the oficio")
 	for node: Node in title.find_children("*", "BaseButton", true, false):
 		if title.oficio_screen != null and title.oficio_screen.is_ancestor_of(node) and (node as BaseButton).is_visible_in_tree():
 			await tap_button(node as BaseButton)

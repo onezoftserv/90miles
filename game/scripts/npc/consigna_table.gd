@@ -70,23 +70,20 @@ func holds_slogans(index: int) -> bool:
 	return islands.has(index) and not slogans.is_empty() and per_island > 0
 
 
-## The sign's words for slogan `row` in `locale`.
+## The sign's words for slogan `row` in `locale`, as they are painted (the sign says them).
 func sign_text(row: int, locale: String) -> String:
 	var slogan := slogans[row]
-	if locale.begins_with("en"):
-		return sign_en % [slogan.text_en, slogan.mark_a_en]
-	return sign_es % [slogan.text_es, slogan.mark_a_es]
+	return Habla.raw(sign_es % [slogan.text_es, slogan.mark_a_es], sign_en % [slogan.text_en, slogan.mark_a_en], locale)
 
 
-## The found note's words in `locale` for the slogans `rows` (table rows, in reading order).
+## The found note's words in `locale` for the slogans `rows` (table rows, in reading order), as they are written.
 func hint_text(rows: PackedInt32Array, locale: String) -> String:
-	var english: bool = locale.begins_with("en")
 	var parts := PackedStringArray()
 	for at: int in rows.size():
 		var slogan := slogans[rows[at]]
-		var form: String = (first_en if english else first_es) if at == 0 else ((last_en if english else last_es) if at == rows.size() - 1 else (next_en if english else next_es))
-		parts.append(form % (slogan.mark_the_en if english else slogan.mark_the_es))
-	return (hint_en if english else hint_es) % order_join.join(parts)
+		var form: String = Habla.raw(first_es, first_en, locale) if at == 0 else (Habla.raw(last_es, last_en, locale) if at == rows.size() - 1 else Habla.raw(next_es, next_en, locale))
+		parts.append(form % Habla.raw(slogan.mark_the_es, slogan.mark_the_en, locale))
+	return Habla.raw(hint_es, hint_en, locale) % order_join.join(parts)
 
 
 ## The libreta's line for slogan `row`: both languages, as a line the libreta can keep.

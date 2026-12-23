@@ -69,8 +69,8 @@ negate = true
 [sub_resource type="Resource" id="Step_fix"]
 script = ExtResource("4_step")
 id = &"fix_motor"
-description_es = "Arréglales el motor: con un Mecánico (o Papo) en el grupo, o con cuatro clavos."
-description_en = "Fix their motor: with a Mecánico (or Papo) in the party, or with four nails."
+description_es = "Arréglales el motor: con {un Mecánico|una Mecánica} (o Papo) en el grupo, o con cuatro clavos."
+description_en = "Fix their motor: with a {Mecánico|Mecánica} (or Papo) in the party, or with four nails."
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_fix")])
 
 [sub_resource type="Resource" id="Effect_take_nails"]
@@ -101,8 +101,8 @@ script = ExtResource("3_quest")
 id = &"motor_de_la_discordia"
 name_es = "El motor de la discordia"
 name_en = "The motor of discord"
-description_es = "Tres balseros discuten junto a una balsa con motor de lavadora. Un Mecánico lo echa a andar; cuatro clavos, también. Pagan con las dos cámaras que les sobran."
-description_en = "Three balseros argue beside a raft with a washing-machine motor. A Mecánico can get it going; so can four nails. They pay with their two spare tubes."
+description_es = "Tres balseros discuten junto a una balsa con motor de lavadora. {Un Mecánico|Una Mecánica} lo echa a andar; cuatro clavos, también. Pagan con las dos cámaras que les sobran."
+description_en = "Three balseros argue beside a raft with a washing-machine motor. A {Mecánico|Mecánica} can get it going; so can four nails. They pay with their two spare tubes."
 steps = Array[ExtResource("4_step")]([SubResource("Step_fix")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_take_nails"), SubResource("Effect_give_tubes"), SubResource("Effect_morale"), SubResource("Effect_flag_fixed")])
 

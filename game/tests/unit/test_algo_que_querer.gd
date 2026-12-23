@@ -262,7 +262,8 @@ func _oficios() -> Array[BackgroundData]:
 
 func test_every_oficio_has_its_line_in_both_languages() -> void:
 	for oficio: BackgroundData in _oficios():
-		assert_string_contains(oficio.dare_es, oficio.name_es, oficio.id)
+		for her: bool in [false, true]:
+			assert_string_contains(Habla.said(oficio.dare_es, her), Habla.said(oficio.name_es, her), oficio.id)
 		assert_string_contains(oficio.dare_en, "la Yuma", oficio.id)
 		assert_ne(oficio.dare_en, oficio.dare_es, oficio.id)
 
@@ -277,7 +278,7 @@ func test_solo_after_a_landing_the_page_names_an_oficio_that_has_never_landed() 
 		var other: BackgroundData = screen.other_oficio()
 		assert_ne(other.id, &"pescador")
 		assert_eq(screen.experiencia_lines()[0], "Sales de Pescador.")
-		assert_eq(screen.experiencia_lines()[1], other.dare_es)
+		assert_eq(screen.experiencia_lines()[1], Habla.said(other.dare_es))
 		named[other.id] = true
 		screen.free()
 	assert_eq(named.size(), _oficios().size() - 1, "another each run")
@@ -323,4 +324,4 @@ func test_a_partys_page_names_one_too() -> void:
 	var screen := _page(perfil, "")
 	assert_not_null(screen.other_oficio())
 	assert_ne(screen.other_oficio().id, &"musico")
-	assert_eq(screen.experiencia_lines()[0], screen.other_oficio().dare_es)
+	assert_eq(screen.experiencia_lines()[0], Habla.said(screen.other_oficio().dare_es))

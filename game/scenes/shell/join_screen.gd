@@ -14,23 +14,23 @@ signal target_requested(target: NetJoinTarget)
 signal target_given_up
 
 const CONNECTING: String = "Conectando…"
-const ASKS: String = "IP del anfitrión"
+const ASKS: String = "IP de quien hospeda"
 const FAILED: String = "No se pudo conectar."
 ## quien-toca: nobody answers where this copy was playing until the host left.
-const NOT_OPEN_YET: String = "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
+const NOT_OPEN_YET: String = "Quien hospeda todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
 ## toc-toc: the same, for who came in by "Toc, toc": the host still calls at their door.
 const NOT_BACK_YET: String = "La conexión no ha vuelto. Si la partida sigue abierta, dale a «Conectar» otra vez: entras por donde mismo entraste."
 ## The failures that only mean that nobody answered.
 const SILENCES: Array[NetFailure.Reason] = [NetFailure.Reason.UNREACHABLE, NetFailure.Reason.TIMED_OUT,
 		NetFailure.Reason.HOME_ADDRESS, NetFailure.Reason.NO_ANSWER_OUTSIDE]
 ## la-invitacion: "Pegar" with no address in what was copied.
-const NOTHING_TO_PASTE: String = "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
+const NOTHING_TO_PASTE: String = "No hay ninguna dirección copiada. Copia la invitación que te mandaron."
 const KNOCK_SCENE: PackedScene = preload("res://scenes/shell/toc_toc_screen.tscn")
 ## toc-toc: a friend's message, pasted where the host's goes.
 const THAT_KNOCKS: String = "Ese «Toc, toc» lo pega quien hospeda, en «Desde otra casa». Aquí va su invitación."
 ## What to fix in a typed address, by NetPeers.Slip.
 const SLIPS: Dictionary[int, String] = {
-	NetPeers.Slip.BLANK: "Pega la invitación o escribe la IP del anfitrión.",
+	NetPeers.Slip.BLANK: "Pega la invitación o escribe la IP de quien hospeda.",
 	NetPeers.Slip.PORT: "El puerto debe ser un número del 1 al 65535.",
 	NetPeers.Slip.ADDRESS: "Esa dirección no está bien escrita. Una IP son cuatro números con puntos, como 192.168.1.20.",
 }

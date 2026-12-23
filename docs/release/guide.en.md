@@ -55,13 +55,13 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 - The raft takes whoever is right beside it when somebody sets off. Anyone farther away stays, and has to find their own way off.
 - Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife.
 - Friends can come in halfway through a run: the host opens the menu with Esc and presses "Invite." Anybody in the host's house uses the first invitation, so keep it.
-- If somebody's connection drops, their balsero waits 90 seconds: they press "Rejoin." After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: either they rejoin within those 90 seconds, or the host saves and quits. Let the one with the best connection host.
+- If somebody's connection drops, their body waits 90 seconds: they press "Rejoin." After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: either they rejoin within those 90 seconds, or the host saves and quits. If it keeps happening, let somebody with a steadier connection host.
 
 ## What is saved
 
 - **The run saves itself.** To leave it for another day: Esc and "Save and quit," always on land. With friends, only the host has that button, and it saves for everybody.
 - **When you come back, that cay starts over:** you're on the shore, and what you did or picked up there is gone. What you lost doesn't come back. So the best time to quit is right after you land.
-- **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join, also whoever left before the others.
+- **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join from the same computer, also whoever left before the others.
 - **From one run to the next you keep** what you learned, your points, the keepsakes you have opened, the recipes you learned and the animals you have seen. Before you start another, stop by "Recuerdos" (your keepsakes), on the first screen: that's where you spend your points and pick up to two keepsakes for the run.
 
 ## Settings that help

@@ -268,15 +268,15 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Preso", "Sin señal", "Descansa" or "" for a
+## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
-		return "Muerto"
+		return "Murió"
 	if dropped:
 		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
-		return "Caído"
+		return "Cayó"
 	if player.taken or player.captive:
 		return TeammateBlock.TAKEN_WORD
 	if silent:
@@ -394,6 +394,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	aparecidos.to_hud = world_to_hud
 	aparecidos.arrow_source = site_arrow
 	aparecidos.avoid = top_window_rects
+	aparecidos.said = bubble_rects
 	aparecidos.screen_shown = screen_shown
 	aparecidos.bind(session, local_peer_id)
 	# island-threats: the night raid's warning on the notice row.
@@ -778,12 +779,10 @@ func top_window_rects() -> Array[Rect2]:
 
 
 ## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what the
-## player is saying, whose first row it was drawn over.
+## player is saying, whose first row it was drawn over; no-ha-pasado: and what anybody else is.
 func arrow_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
-	var bubble: Rect2 = local_bubble_rect()
-	if bubble.has_area():
-		rects.append(bubble)
+	rects.append_array(bubble_rects())
 	return rects
 
 
@@ -792,10 +791,8 @@ func pointer_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
 	if site_arrow.shown():
 		rects.append(site_arrow.arrow_rect())
-	# dicho-a-tiempo: nor over what the player is saying.
-	var bubble: Rect2 = local_bubble_rect()
-	if bubble.has_area():
-		rects.append(bubble)
+	# dicho-a-tiempo: nor over what the player is saying, nor anybody else.
+	rects.append_array(bubble_rects())
 	return rects
 
 
@@ -877,8 +874,20 @@ func local_bubble_rect() -> Rect2:
 	if not is_instance_valid(_local_body) or not _local_body.is_inside_tree() or _local_body.left_island:
 		return Rect2()
 	var bubble := _local_body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
-	if bubble == null or bubble.label == null:
-		return Rect2()
+	return _bubble_on_hud(bubble) if bubble != null and bubble.label != null else Rect2()
+
+
+## no-ha-pasado: every speech bubble of this session on show, in HUD pixels, whoever speaks.
+func bubble_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+		var bubble := node as SpeechBubble
+		if bubble != null and bubble.label != null and bubble.is_visible_in_tree() and CoopSession.of(bubble) == session:
+			rects.append(_bubble_on_hud(bubble))
+	return rects
+
+
+func _bubble_on_hud(bubble: SpeechBubble) -> Rect2:
 	var drawn: Rect2 = bubble.screen_rect()
 	var from: Vector2 = world_to_hud(drawn.position)
 	return Rect2(from, world_to_hud(drawn.end) - from)
@@ -997,8 +1006,10 @@ func refresh() -> void:
 	for i: int in others.size():
 		var player := session.body(others[i])
 		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
-		if state == TeammateBlock.TAKEN_WORD and gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
-			state = "%s %d s" % [Habla.t(TeammateBlock.TAKEN_WORD), ceili(gasoline.left_s(player))]
+		if state == TeammateBlock.TAKEN_WORD:
+			state = Habla.t(state, player.is_woman())
+			if gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
+				state = "%s %d s" % [state, ceili(gasoline.left_s(player))]
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
@@ -1052,9 +1063,18 @@ func _say_fall(key: StringName, seconds: float, locale: String) -> void:
 ## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
 	var goal := Objective.Goal.new()
-	if not screen_shown and not paper_over_rows():
+	if not screen_shown:
 		goal = Objective.from(session, local_peer, objective_layout(), _text, locale)
+	_guide_arrow(goal)
+	if paper_over_rows():
+		goal = Objective.Goal.new()
 	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
+
+
+# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft.
+func _guide_arrow(goal: Objective.Goal) -> void:
+	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step)
+	site_arrow.shelter = session.to_global(IslandLayout.cell_center(goal.cell)) if goal.cell != TerrainQuery.NO_CELL else Vector2.INF
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
@@ -1296,7 +1316,7 @@ static func weather_name(weather_id: StringName, locale: String) -> String:
 	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
 	if weather == null or weather.is_clear:
 		return ""
-	return weather.name_en if locale == "en" else weather.name_es
+	return Habla.both(weather.name_es, weather.name_en, locale)
 
 
 ## el-alisio: the name of weather `weather_id` in `locale` when it is clear and sails work in it (the
@@ -1305,10 +1325,10 @@ static func wind_name(weather_id: StringName, locale: String) -> String:
 	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
 	if weather == null or not weather.is_clear or not weather.sails_work:
 		return ""
-	return weather.name_en if locale == "en" else weather.name_es
+	return Habla.both(weather.name_es, weather.name_en, locale)
 
 
-## The teammate rows, top to bottom ("Papo 0 Caído"): each block's name, health and state word.
+## The teammate rows, top to bottom ("Papo 0 Cayó"): each block's name, health and state word.
 func teammate_rows() -> Array[String]:
 	var texts: Array[String] = []
 	for child: Node in _teammates.get_children():

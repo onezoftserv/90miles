@@ -300,7 +300,7 @@ func _next_peek(position: Vector2) -> int:
 
 func _show(es: String, en: String) -> void:
 	_note_wait_s = NOTE_GAP_S
-	last_line = en if CoopSession.locale_of(_session).begins_with("en") else es
+	last_line = Habla.both(es, en, CoopSession.locale_of(_session))
 	if _session != null and is_instance_valid(_session) and _session.is_inside_tree():
 		NoteLabel.show_in(_session, es, en)
 

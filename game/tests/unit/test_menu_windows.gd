@@ -145,7 +145,7 @@ func test_host_lost_sits_in_a_centred_dark_window_with_its_tab() -> void:
 	assert_true(window.get_global_rect().encloses(screen.back_button.get_global_rect()), "Volver inside the window")
 	assert_true(window.get_global_rect().encloses(screen.message.get_global_rect()), "the line inside the window")
 	# run-menu design D8: the next step shows, "Volver" has the focus, and Esc leaves.
-	assert_eq(screen.next_step.text, "Vuelve al inicio para unirte otra vez o jugar solo.")
+	assert_eq(screen.next_step.text, "Vuelve al inicio para unirte otra vez o jugar a solas.")
 	assert_true(window.get_global_rect().encloses(screen.next_step.get_global_rect()), "the next step inside the window")
 	assert_eq(get_viewport().gui_get_focus_owner(), screen.back_button, "Volver focused")
 	watch_signals(screen)

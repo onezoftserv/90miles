@@ -80,4 +80,4 @@ func tier(index: int) -> AnimoTier:
 
 
 func vision_word(locale: String = Habla.locale) -> String:
-	return vision_en if locale == "en" and not vision_en.is_empty() else vision_es
+	return Habla.both(vision_es, vision_en, locale)

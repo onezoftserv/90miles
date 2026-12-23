@@ -150,7 +150,7 @@ func talk_together() -> bool:
 	spoken[pair[0]] = spoken.get(pair[0], 0) + 1
 	keeper.companions.call_out.rpc(String(pair[0]), NpcTalk.EXCHANGE % pair[1], 0)
 	_answer = pair
-	_answer_s = maxf(keeper.talk_of(pair[0]).exchange_with(pair[1])[0].text_es.length() / READ_CHARS_PER_S, ANSWER_MIN_S)
+	_answer_s = maxf(Habla.said(keeper.talk_of(pair[0]).exchange_with(pair[1])[0].text_es, false).length() / READ_CHARS_PER_S, ANSWER_MIN_S)
 	return true
 
 

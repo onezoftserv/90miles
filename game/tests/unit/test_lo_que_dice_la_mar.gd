@@ -383,7 +383,7 @@ func test_a_fin_is_called_to_a_swimmer_in_words_they_can_obey() -> void:
 			var body := swum.body_of(1)
 			body.meters.health = 100.0
 			body.meters.energy = 100.0
-			assert_eq((swum.get_node(^"Hud") as CrossingHud).danger_line("es"), text.fin_adrift_east[0], "%s" % id)
+			assert_eq((swum.get_node(^"Hud") as CrossingHud).danger_line("es"), Habla.said(text.fin_adrift_east[0]), "%s" % id)
 			if hurt:
 				body.meters.set_status(DataEnums.Status.BLEEDING, true)
 			var before: float = body.meters.health

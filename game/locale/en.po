@@ -4,14 +4,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: en\n"
 
-msgid " (anfitrión)"
-msgstr " (host)"
-
-msgid " (desconectado)"
-msgstr " (disconnected)"
-
 msgid " (en grupo)"
 msgstr " (in a group)"
+
+msgid " (hospeda)"
+msgstr " (host)"
 
 msgid " (mirando lo que ganó)"
 msgstr " (looking at what they won)"
@@ -21,6 +18,9 @@ msgstr " (modified)"
 
 msgid " (se fue en: %s)"
 msgstr " (way out: %s)"
+
+msgid " ({desconectado|desconectada})"
+msgstr " (disconnected)"
 
 msgid " · Álbum: %d de %d"
 msgstr " · Album: %d of %d"
@@ -43,7 +43,7 @@ msgstr "%d · Made it in one day"
 msgid "%d · Tu gente llegó, día %d"
 msgstr "%d · Your people made it, day %d"
 
-msgid "%s  (cerrado)"
+msgid "%s  ({cerrado|cerrada})"
 msgstr "%s  (locked)"
 
 msgid "%s niveles"
@@ -145,7 +145,7 @@ msgstr "To the boat"
 msgid "Al teléfono"
 msgstr "On the phone"
 
-msgid "Alguien quiso entrar con la versión %s y la tuya es la %s. El del número más bajo tiene que bajar el juego nuevo."
+msgid "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
 msgstr "Somebody tried to come in with version %s and yours is %s. Whoever has the lower number needs the new download."
 
 msgid "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
@@ -193,7 +193,7 @@ msgstr "Delete"
 msgid "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
 msgstr "A good moment to stop, if you need to: everything up to here is saved."
 
-msgid "Buen momento pa' parar, si hace falta: que guarde el anfitrión."
+msgid "Buen momento pa' parar, si hace falta: que guarde quien hospeda."
 msgstr "A good moment to stop, if you need to: let the host save."
 
 msgid "Calor"
@@ -223,7 +223,7 @@ msgstr "Cays: %d of %d"
 msgid "Cayos: %d de %d · Maneras de salir, más abajo: %d de %d · Gente conocida: %d de %d"
 msgstr "Cays: %d of %d · Ways off, further down: %d of %d · People met: %d of %d"
 
-msgid "Caído"
+msgid "Cayó"
 msgstr "Down"
 
 msgid "Cerrado. Se abre cuando una travesía tuya llegue al otro lado."
@@ -244,7 +244,7 @@ msgstr "Quick chat"
 msgid "Cierra el juego."
 msgstr "Closes the game."
 
-msgid "Claro"
+msgid "Clara"
 msgstr "Light"
 
 msgid "Co-op de prueba"
@@ -289,7 +289,7 @@ msgstr "Controls"
 msgid "Copiada"
 msgstr "Copied"
 
-msgid "Copiada. Mándasela a tu amigo: la pega entera en «Unirse»."
+msgid "Copiada. Mándasela a tu gente: se pega entera en «Unirse»."
 msgstr "Copied. Send it to your friend: they paste all of it under \"Join.\""
 
 msgid "Copiado. Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso."
@@ -361,14 +361,8 @@ msgstr "Resting"
 msgid "Descansar, dormir"
 msgstr "Rest, sleep"
 
-msgid "Desconectado"
-msgstr "Disconnected"
-
 msgid "Desde otra casa"
 msgstr "From another house"
-
-msgid "Devuelto"
-msgstr "Sent back"
 
 msgid "Donde viste %s hay veces que encuentras otra cosa."
 msgstr "Where you saw %s, sometimes there's something else."
@@ -388,22 +382,10 @@ msgstr "THIS TIME"
 msgid "Efectos"
 msgstr "Effects"
 
-msgid "El anfitrión cerró la partida."
-msgstr "The host closed the game."
-
-msgid "El anfitrión está al teléfono."
-msgstr "The host is on the phone."
-
-msgid "El anfitrión guardó el viaje."
-msgstr "The host saved the run."
-
-msgid "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
-msgstr "The host has not opened the game yet. Once they do, press \"Connect\" again."
-
 msgid "El mar todavía no te afloja nada."
 msgstr "The sea isn't going easy on you yet."
 
-msgid "El más duro de to's, pa'l que ya cruzó una vez. Escógelo en Tu oficio."
+msgid "El más duro de to's, pa' quien ya cruzó una vez. Escógelo en Tu oficio."
 msgstr "The hardest of them all, for someone who's already crossed. Pick it in Your oficio."
 
 msgid "El puerto debe ser un número del 1 al 65535."
@@ -466,11 +448,11 @@ msgstr "You died in this run: wait for somebody alive to join."
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
 
-msgid "En la partida de otro cuenta la ayuda del anfitrión."
-msgstr "In someone else's game, the host's help counts."
-
 msgid "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandaron."
 msgstr "There is no \"Knock, knock\" in what you copied. Copy the whole message they sent you."
+
+msgid "En partida ajena cuenta la ayuda de quien hospeda."
+msgstr "In someone else's game, the host's help counts."
 
 msgid "En tu bulto: %s."
 msgstr "In your bag: %s."
@@ -478,16 +460,13 @@ msgstr "In your bag: %s."
 msgid "Energía"
 msgstr "Energy"
 
-msgid "Entra a la partida de un amigo con su dirección IP."
+msgid "Entra a una partida con su dirección IP."
 msgstr "Join a friend's game with their IP address."
-
-msgid "Envenenao"
-msgstr "Poisoned"
 
 msgid "Es tuyo. Dale y va en tu balsa."
 msgstr "It's yours. Press to put it on your raft."
 
-msgid "Esa ayuda es pa' tus viajes: en bote ajeno vale la del dueño."
+msgid "Esa ayuda es pa' tus viajes: en bote ajeno vale la de quien lo puso."
 msgstr "That's for your own runs: on someone else's boat, their number counts, not yours."
 
 msgid "Esa casa tiene tu misma dirección. Si es la tuya, manda la primera invitación, la de «Hospedar partida»."
@@ -544,7 +523,7 @@ msgstr "That works in the same house. If Windows asks about the network, allow t
 msgid "Espacio"
 msgstr "Space"
 
-msgid "Esperando al anfitrión…"
+msgid "Esperando a quien hospeda…"
 msgstr "Waiting for the host…"
 
 msgid "Esta computadora no está en ninguna red: nadie podrá unirse."
@@ -631,7 +610,7 @@ msgstr "Host"
 msgid "Hospedar partida"
 msgstr "Host a game"
 
-msgid "IP del anfitrión"
+msgid "IP de quien hospeda"
 msgstr "Host IP"
 
 msgid "Igualito que tu mejor viaje."
@@ -661,11 +640,11 @@ msgstr "Islands: %d"
 msgid "Izquierda"
 msgstr "Left"
 
+msgid "Jugar a solas"
+msgstr "Play solo"
+
 msgid "Jugar desde otra casa"
 msgstr "Playing from another house"
-
-msgid "Jugar solo"
-msgstr "Play solo"
 
 msgid "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE"
 msgstr "THE LAST TIME THE GAME CLOSED SUDDENLY"
@@ -787,8 +766,8 @@ msgstr "What you carry from one run to the next: what you learned, your points a
 msgid "Lo visto"
 msgstr "What you've seen"
 
-msgid "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión."
-msgstr "The others play on. Your balsero waits 90 s; after that, what is yours stays with the host's run until you come back. If everybody is stopping, let the host save."
+msgid "Los demás siguen. Tu cuerpo te espera 90 s; después, lo tuyo queda con el viaje de quien hospeda hasta que vuelvas. Si paran todos, que guarde quien hospeda."
+msgstr "The others play on. Your body waits 90 s; after that, what is yours stays with the host's run until you come back. If everybody is stopping, let the host save."
 
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
@@ -826,10 +805,7 @@ msgstr "Menu"
 msgid "Milla %d de %d. %s"
 msgstr "Mile %d of %d. %s"
 
-msgid "Mojao"
-msgstr "Soaked"
-
-msgid "Moreno"
+msgid "Morena"
 msgstr "Dark"
 
 msgid "Motor del juego"
@@ -838,11 +814,11 @@ msgstr "Game engine"
 msgid "Moverse"
 msgstr "Move"
 
-msgid "Muerto"
-msgstr "Dead"
-
 msgid "Mujer"
 msgstr "Woman"
+
+msgid "Murió"
+msgstr "Dead"
 
 msgid "Música"
 msgstr "Music"
@@ -853,7 +829,7 @@ msgstr "None"
 msgid "Nadie contesta. Si allá siguen esperando, entre esas dos casas no hay paso: que hospede alguien más, o abran el puerto a mano."
 msgstr "Nobody answers. If they are still waiting over there, there is no way through between those two houses: let somebody else host, or forward the port by hand."
 
-msgid "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
+msgid "No hay ninguna dirección copiada. Copia la invitación que te mandaron."
 msgstr "No address has been copied. Copy the invitation the host sent you."
 
 msgid "No se pudo abrir el puerto %d."
@@ -961,7 +937,7 @@ msgstr "Paused"
 msgid "Pega la invitación o escribe la IP"
 msgstr "Paste the invitation or type the IP"
 
-msgid "Pega la invitación o escribe la IP del anfitrión."
+msgid "Pega la invitación o escribe la IP de quien hospeda."
 msgstr "Paste the invitation or type the host's IP."
 
 msgid "Pegar"
@@ -979,23 +955,17 @@ msgstr "Hair: %s"
 msgid "Pelo: Peinado 1"
 msgstr "Hair: Hairstyle 1"
 
-msgid "Picao"
-msgstr "Stung"
-
 msgid "Piel: %s"
 msgstr "Skin: %s"
 
-msgid "Piel: Moreno"
+msgid "Piel: Morena"
 msgstr "Skin: Dark"
 
-msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
+msgid "Por internet, quien hospeda abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host forwards UDP port 7777 on their router."
 
 msgid "Preguntarle a mi router"
 msgstr "Ask my router"
-
-msgid "Preso"
-msgstr "Caught"
 
 msgid "Primer viaje de %s que llega."
 msgstr "First run as %s that landed."
@@ -1066,8 +1036,17 @@ msgstr "It's around mile %s."
 msgid "Queda por la milla %s. Escógelo donde el camino se parte en dos."
 msgstr "It's around mile %s. Pick it where the way splits in two."
 
-msgid "Quemao"
-msgstr "Burned"
+msgid "Quien hospeda cerró la partida."
+msgstr "The host closed the game."
+
+msgid "Quien hospeda está al teléfono."
+msgstr "The host is on the phone."
+
+msgid "Quien hospeda guardó el viaje."
+msgstr "The host saved the run."
+
+msgid "Quien hospeda todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
+msgstr "The host has not opened the game yet. Once they do, press \"Connect\" again."
 
 msgid "Quién hizo el arte y las fuentes del juego, y con qué licencias."
 msgstr "Who made the game's art and fonts, and under which licenses."
@@ -1126,7 +1105,7 @@ msgstr "Swapped with: %s"
 msgid "Se cayó la conexión"
 msgstr "The connection dropped"
 
-msgid "Se perdió la conexión con el anfitrión."
+msgid "Se perdió la conexión con quien hospeda."
 msgstr "The connection to the host was lost."
 
 msgid "Se quedaron"
@@ -1156,9 +1135,6 @@ msgstr "If %s saved the run you share (island %d), let them open it in their gam
 msgid "Si Windows pregunta por la red, dale permiso al juego. Para abrirlo a mano: el puerto UDP %d para %s, en la página de tu router, que suele ser %s."
 msgstr "If Windows asks about the network, allow the game. To open it by hand: UDP port %d to %s, on your router's page, usually %s."
 
-msgid "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
-msgstr "If the host opens the run again, join and go on where you were."
-
 msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
 msgstr "If the game is still open, your body waits for you for %d seconds."
 
@@ -1168,8 +1144,14 @@ msgstr "If that one fails: %s"
 msgid "Si pierdes, la ayuda sube %s; si llegas, baja %s."
 msgstr "Lose and the help goes up %s; reach la Yuma and it goes down %s."
 
+msgid "Si quien hospeda abre el viaje otra vez, entra y sigues por donde ibas."
+msgstr "If the host opens the run again, join and go on where you were."
+
 msgid "Sigue el viaje: isla %d, día %d."
 msgstr "The run goes on: island %d, day %d."
+
+msgid "Sin conexión"
+msgstr "Disconnected"
 
 msgid "Sin malas palabras"
 msgstr "No swearing"
@@ -1228,7 +1210,7 @@ msgstr "You have no keepsakes yet. They open as you play."
 msgid "Travesías: %d · Llegaron: %d · Milla más lejana: %d de %d"
 msgstr "Runs: %d · Landed: %d · Farthest mile: %d of %d"
 
-msgid "Trigueño"
+msgid "Trigueña"
 msgstr "Olive"
 
 msgid "Tu IP pública"
@@ -1375,7 +1357,7 @@ msgstr "Rejoin"
 msgid "Volver al inicio"
 msgstr "Back to the title"
 
-msgid "Vuelve al inicio para unirte otra vez o jugar solo."
+msgid "Vuelve al inicio para unirte otra vez o jugar a solas."
 msgstr "Go back to the title to join again or play solo."
 
 msgid "Windows deja entrar a tus amigos en unas redes y en otras no. Si no entra nadie, ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas."
@@ -1387,7 +1369,7 @@ msgstr "Windows lets nobody into this game. Go to \"Allow an app through firewal
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
-msgid "Y si se cerró, el anfitrión puede abrir el viaje otra vez con lo tuyo dentro."
+msgid "Y si se cerró, quien hospeda puede abrir el viaje otra vez con lo tuyo dentro."
 msgstr "And if it closed, the host can open the run again with your things in it."
 
 msgid "Ya compraste todo lo que ayuda. Ve juntando: los puntos también sirven pa' ponerle nombre a la balsa, en Recuerdos."
@@ -1539,6 +1521,24 @@ msgstr "one"
 
 msgid "veneno"
 msgstr "poison"
+
+msgid "{Devuelto|Devuelta}"
+msgstr "Sent back"
+
+msgid "{Envenenao|Envenená}"
+msgstr "Poisoned"
+
+msgid "{Mojao|Mojá}"
+msgstr "Soaked"
+
+msgid "{Picao|Picá}"
+msgstr "Stung"
+
+msgid "{Preso|Presa}"
+msgstr "Caught"
+
+msgid "{Quemao|Quemá}"
+msgstr "Burned"
 
 msgid "¡A %d millas de la Yuma!"
 msgstr "%d miles from la Yuma!"

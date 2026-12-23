@@ -1,0 +1,161 @@
+[gd_resource type="Resource" script_class="EndingArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/ending_art_data.gd" id="1_art"]
+[ext_resource type="Script" path="res://scripts/art/ending_prop_data.gd" id="2_prop"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/landfall_piscina.png" id="3_landfall_piscina"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_12x7.png" id="4_shadow_12x7"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_30x11.png" id="5_shadow_30x11"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_23x5.png" id="6_shadow_23x5"]
+
+[sub_resource type="Resource" id="Resource_terrace"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(0, 0, 320, 153)
+at = Vector2(160, 180)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_teacher"]
+script = ExtResource("2_prop")
+texture = ExtResource("4_shadow_12x7")
+at = Vector2(199, 94)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_trolley"]
+script = ExtResource("2_prop")
+texture = ExtResource("5_shadow_30x11")
+at = Vector2(283, 58)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_palm_0"]
+script = ExtResource("2_prop")
+texture = ExtResource("6_shadow_23x5")
+at = Vector2(22, 167)
+flat = true
+
+[sub_resource type="Resource" id="Resource_shadow_palm_1"]
+script = ExtResource("2_prop")
+texture = ExtResource("6_shadow_23x5")
+at = Vector2(300, 167)
+flat = true
+
+[sub_resource type="Resource" id="Resource_sunbed_0"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(180, 153, 16, 27)
+at = Vector2(5, 50)
+
+[sub_resource type="Resource" id="Resource_sunbed_1"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(180, 153, 16, 27)
+at = Vector2(47, 50)
+
+[sub_resource type="Resource" id="Resource_sunbed_2"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(180, 153, 16, 27)
+at = Vector2(69, 50)
+
+[sub_resource type="Resource" id="Resource_sunbed_3"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(180, 153, 16, 27)
+at = Vector2(111, 50)
+
+[sub_resource type="Resource" id="Resource_sunbed_4"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(180, 153, 16, 27)
+at = Vector2(133, 50)
+
+[sub_resource type="Resource" id="Resource_sunbed_5"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(180, 153, 16, 27)
+at = Vector2(175, 50)
+
+[sub_resource type="Resource" id="Resource_sunbed_6"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(180, 153, 16, 27)
+at = Vector2(197, 50)
+
+[sub_resource type="Resource" id="Resource_lamp_0"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(196, 153, 11, 28)
+at = Vector2(26, 41)
+
+[sub_resource type="Resource" id="Resource_lamp_1"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(196, 153, 11, 28)
+at = Vector2(90, 41)
+
+[sub_resource type="Resource" id="Resource_lamp_2"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(196, 153, 11, 28)
+at = Vector2(154, 41)
+
+[sub_resource type="Resource" id="Resource_lamp_3"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(196, 153, 11, 28)
+at = Vector2(218, 41)
+
+[sub_resource type="Resource" id="Resource_trolley"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(208, 153, 33, 46)
+at = Vector2(282, 55)
+
+[sub_resource type="Resource" id="Resource_teacher"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(242, 153, 34, 42)
+at = Vector2(195, 92)
+host = &"profe"
+
+[sub_resource type="Resource" id="Resource_class_back"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(0, 153, 180, 33)
+at = Vector2(90, 82)
+host = &"clase_atras"
+
+[sub_resource type="Resource" id="Resource_class_front"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(0, 186, 180, 33)
+at = Vector2(90, 103)
+host = &"clase_alante"
+
+[sub_resource type="Resource" id="Resource_palm_0"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(278, 153, 40, 52)
+at = Vector2(21, 166)
+
+[sub_resource type="Resource" id="Resource_palm_1"]
+script = ExtResource("2_prop")
+texture = ExtResource("3_landfall_piscina")
+region = Rect2i(278, 153, 40, 52)
+at = Vector2(299, 166)
+
+[resource]
+script = ExtResource("1_art")
+rows = PackedStringArray("~~~~~~~~~~~~~~~~~~~~", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................", "....................")
+terrain_glyphs = Dictionary[String, int]({"~": 0, ".": 3})
+tint = Color(0.86, 0.8, 0.92, 1)
+props = Array[ExtResource("2_prop")]([SubResource("Resource_terrace"), SubResource("Resource_shadow_teacher"), SubResource("Resource_shadow_trolley"), SubResource("Resource_shadow_palm_0"), SubResource("Resource_shadow_palm_1"), SubResource("Resource_sunbed_0"), SubResource("Resource_sunbed_1"), SubResource("Resource_sunbed_2"), SubResource("Resource_sunbed_3"), SubResource("Resource_sunbed_4"), SubResource("Resource_sunbed_5"), SubResource("Resource_sunbed_6"), SubResource("Resource_lamp_0"), SubResource("Resource_lamp_1"), SubResource("Resource_lamp_2"), SubResource("Resource_lamp_3"), SubResource("Resource_trolley"), SubResource("Resource_teacher"), SubResource("Resource_class_back"), SubResource("Resource_class_front"), SubResource("Resource_palm_0"), SubResource("Resource_palm_1")])
+trail = PackedVector2Array(240, 20, 240, 40, 246, 60, 258, 80)
+lights = PackedVector2Array(26, 17, 90, 17, 154, 17, 218, 17)
+party_at = Vector2(262, 82)
+party_step = Vector2(20, 0)
+party_per_row = 5
+party_row_step = Vector2(0, 16)
+pose = &"idle_down"
+hosts = Array[StringName]([&"el_de_las_toallas"])
+hosts_at = PackedVector2Array(306, 52)
+host_pose = &"idle_down"

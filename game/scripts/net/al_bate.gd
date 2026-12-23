@@ -376,7 +376,7 @@ func _draw_fly(item_id: StringName, from: Vector2, to: Vector2, life_s: float, h
 
 func _say(peer_id: int, es: PackedStringArray, en: PackedStringArray, nth: int) -> void:
 	var body := session.body(peer_id)
-	var line: String = TossTuning.pick(es, en, nth, _locale())
+	var line: String = TossTuning.pick(es, en, nth, _locale(), session.is_woman(peer_id))
 	if body != null and not line.is_empty():
 		session.show_bubble(body, line)
 

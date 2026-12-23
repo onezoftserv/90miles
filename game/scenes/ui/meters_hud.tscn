@@ -134,26 +134,26 @@ fill_color = Color(0.85098039, 0.34117647, 0.38823529, 1)
 visible = false
 layout_mode = 2
 key = &"soaked"
-word_text = "Mojao"
+word_text = "{Mojao|Mojá}"
 fill_color = Color(0.37254903, 0.8039216, 0.89411765, 1)
 
 [node name="Stung" parent="Panel/Bars" instance=ExtResource("5_status")]
 visible = false
 layout_mode = 2
 key = &"stung"
-word_text = "Picao"
+word_text = "{Picao|Picá}"
 fill_color = Color(0.6745098, 0.4627451, 0.92156863, 1)
 
 [node name="Poisoned" parent="Panel/Bars" instance=ExtResource("5_status")]
 visible = false
 layout_mode = 2
 key = &"poisoned"
-word_text = "Envenenao"
+word_text = "{Envenenao|Envenená}"
 fill_color = Color(0.41568628, 0.74509805, 0.1882353, 1)
 
 [node name="Burnt" parent="Panel/Bars" instance=ExtResource("5_status")]
 visible = false
 layout_mode = 2
 key = &"burnt"
-word_text = "Quemao"
+word_text = "{Quemao|Quemá}"
 fill_color = Color(0.8509804, 0.627451, 0.4, 1)

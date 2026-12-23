@@ -105,8 +105,7 @@ static func standard() -> CrossingText:
 	return load(STANDARD_PATH) as CrossingText
 
 
-## `pair` in `locale`: the Spanish line, or the English one for "en".
+## `pair` in `locale`: the Spanish line, or the English one for "en". mijo-y-mija: as it is said to this
+## install's own player.
 static func pick(pair: PackedStringArray, locale: String) -> String:
-	if pair.is_empty():
-		return ""
-	return pair[1] if locale == "en" and pair.size() > 1 else pair[0]
+	return Habla.of_pair(pair, locale)
