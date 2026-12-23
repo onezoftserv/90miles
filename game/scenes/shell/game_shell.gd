@@ -926,17 +926,17 @@ func _on_join_failed() -> void:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
 	# quien-toca: a door that opened before needs no firewall advice: the line dropped, or its host closed the game.
-	var was_in: bool = NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in
-	if was_in:
-		# toc-toc: that one never opened: it was the two games that called each other.
-		if _way_in == null:
-			text = Habla.t(JoinScreen.NOT_OPEN_YET)
-			if NetManager.last_failure == NetFailure.Reason.NO_ANSWER_OUTSIDE:
-				text = "%s %s" % [text, Habla.t(JoinScreen.PORT_AGAIN)]
-			elif NetManager.last_failure == NetFailure.Reason.HOME_ADDRESS:
-				text = "%s %s" % [text, Habla.t(JoinScreen.SAME_NET)]
-		elif target == _way_in and _is_way_back_open():
-			text = Habla.t(JoinScreen.NOT_BACK_YET)
+	# toc-toc: in by that, no door ever opened: the two games called each other, for as long as the body waits.
+	var was_in: bool = NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in \
+			and (_way_in == null or target == _way_in and _is_way_back_open())
+	if was_in and _way_in != null:
+		text = Habla.t(JoinScreen.NOT_BACK_YET)
+	elif was_in:
+		text = Habla.t(JoinScreen.NOT_OPEN_YET)
+		if NetManager.last_failure == NetFailure.Reason.NO_ANSWER_OUTSIDE:
+			text = "%s %s" % [text, Habla.t(JoinScreen.PORT_AGAIN)]
+		elif NetManager.last_failure == NetFailure.Reason.HOME_ADDRESS:
+			text = "%s %s" % [text, Habla.t(JoinScreen.SAME_NET)]
 	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure, was_in)
 
 

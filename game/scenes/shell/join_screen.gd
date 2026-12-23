@@ -193,7 +193,7 @@ static func said_of(reason: NetFailure.Reason) -> MenuSoundTuning.Said:
 
 
 ## The join failed: `text` is the reason's line (FAILED when blank). The field can be edited again
-## and "Conectar" tries again. `was_in`: this copy was in that game a while ago.
+## and "Conectar" tries again. `was_in`: this copy was in that game a while ago and may be again.
 func show_failed(text: String = FAILED, reason: NetFailure.Reason = NetFailure.Reason.NONE, was_in: bool = false) -> void:
 	MenuSounds.say(said_of(reason))
 	if knock_screen != null:
