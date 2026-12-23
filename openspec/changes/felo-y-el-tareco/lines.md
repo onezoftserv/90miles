@@ -15,7 +15,7 @@ The things, for `%s`:
 
 ## 1. Felo's signs
 
-One board in front of him; the last row is the same on all of them.
+One board to one side of him; the last row is the same on all of them.
 
 | Id | Español | English |
 | --- | --- | --- |
