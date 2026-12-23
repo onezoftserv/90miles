@@ -412,6 +412,14 @@ func _on_world_noise(at: Vector2, radius_tiles: float, source: StringName) -> vo
 		stir.hear(self, at, radius_tiles, source)
 
 
+## lo-que-no-responde (InteractPrompt.waiting_lines): why `by`'s press on it would do nothing now, or "". What
+## the player gives it from the hand is always taken.
+func wait_key(by: Node) -> StringName:
+	if brain == null or not by is PlayerBody or not _interactive or Feeding.held_counter(self, by) != null:
+		return &""
+	return brain.wait_key(by as PlayerBody)
+
+
 ## A player shoos it from `by`; true if it fled. Out of reach (the counter's radius) is refused.
 func shoo(by: Node2D) -> bool:
 	# sueno-acumulado, perro-flaco: what the player has in hand may be something it takes.

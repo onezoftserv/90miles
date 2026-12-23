@@ -92,3 +92,45 @@ func test_solo_a_warned_shark_that_dies_brings_no_pass() -> void:
 	assert_eq(crossing.integrity.value, 100.0, "nothing left to bite")
 	assert_eq(_sharks(crossing).size(), 0)
 	assert_engine_error_count(0)
+
+
+# Feeds the fin of a pass at 10 s a sleepy bait from peer 1's hand, 2 s before it strikes.
+func _fed(count: int) -> Crossing:
+	var crossing := CrossingRig.make(self, &"raft", count, 100.0, 90.0, [CrossingRig.beat(10.0, SHARK)])
+	for peer: int in crossing.peers():
+		crossing.throw_in(peer)
+	CrossingRig.run(crossing, 8.0)
+	for peer: int in crossing.peers():
+		crossing.body_of(peer).meters.health = 100.0
+		crossing.body_of(peer).meters.energy = 18.0
+	var body := crossing.body_of(1)
+	body.inventory.add(&"carnada_dormida", 1)
+	for index: int in body.inventory.slots.size():
+		if body.inventory.slots[index].item_id == &"carnada_dormida":
+			body.held_slot = index
+	var sharks := _sharks(crossing)
+	assert_eq(sharks.size(), 1)
+	body.global_position = sharks[0].global_position + Vector2(8.0, 0.0)
+	assert_true(Feeding.feed(sharks[0], body), "it takes the bait")
+	return crossing
+
+
+func test_solo_a_shark_asleep_before_its_pass_bites_nobody() -> void:
+	var crossing := _fed(1)
+	var body := crossing.body_of(1)
+	CrossingRig.run(crossing, 0.2)
+	assert_eq(body.inventory.count_id(&"carnada_dormida"), 0, "the bait is spent")
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).danger_line("es"), "", "nobody calls a fin that sleeps")
+	assert_eq(_sharks(crossing).size(), 1, "it floats asleep")
+	CrossingRig.run(crossing, 3.0)
+	assert_false(body.meters.has_status(DataEnums.Status.BLEEDING), "nobody is bitten")
+	assert_gt(body.meters.health, 90.0)
+	assert_eq(crossing.integrity.value, 100.0, "nor is the raft")
+	_sharks(crossing)[0].advance(20.0)
+
+
+func test_a_shark_asleep_spares_a_friend_too() -> void:
+	var crossing := _fed(2)
+	CrossingRig.run(crossing, 3.0)
+	for peer: int in crossing.peers():
+		assert_false(crossing.body_of(peer).meters.has_status(DataEnums.Status.BLEEDING), "peer %d" % peer)

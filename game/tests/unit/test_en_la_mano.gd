@@ -119,7 +119,7 @@ func test_a_phones_words_come_first_and_the_shared_ones_come_back() -> void:
 	assert_string_contains(NetManager.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777], "es"), "7777. Si hay otra partida abierta en este teléfono")
 	remove_child(frame)
 	assert_eq(Habla.t(line), line)
-	assert_eq(HudText.load_default().line(&"rest_get_up", "es"), "Cualquier tecla pa' levantarte")
+	assert_eq(HudText.load_default().line(&"rest_get_up", "es"), "Cualquier tecla o botón pa' levantarte")
 	assert_string_contains(NetManager.failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777], "es"), "esta computadora")
 	Habla.set_locale("en")
 	assert_eq(Habla.t(line), "Gamepad vibration")

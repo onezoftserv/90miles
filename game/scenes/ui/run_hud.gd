@@ -881,7 +881,8 @@ func _say_hold() -> void:
 # what the player could set up. With neither, nothing is said.
 func _say_ground() -> void:
 	var body: PlayerBody = prompt.body
-	if body == null or body.crafter == null:
+	# At sea there is no ground to look for.
+	if body == null or body.crafter == null or (session != null and session.has_left(session.peer_of(body))):
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var named: String = ""

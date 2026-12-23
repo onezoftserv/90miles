@@ -83,7 +83,7 @@ func test_the_rows_stand_under_it_in_both_sizes() -> void:
 		Letra.size = size
 		overlay.show_awake()
 		_rest(2, By.FIRE)
-		overlay.show_resting("Durmiendo…", "2 de 3 durmiendo", "Cualquier tecla pa' levantarte", "02:40")
+		overlay.show_resting("Durmiendo…", "2 de 3 durmiendo", "Cualquier tecla o botón pa' levantarte", "02:40")
 		var above: float = overlay.picture().position.y + RestPicture.STRIP_Y + DayStripView.BOX_SIZE.y
 		for row: Label in [overlay._clock, overlay._title, overlay._count, overlay._wake]:
 			assert_gte(row.position.y, above, row.text)
@@ -102,7 +102,7 @@ func test_the_table_s_lines_stand_in_a_window_off_the_players() -> void:
 	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
 		Letra.size = size
 		overlay.show_awake()
-		overlay.show_resting("Jugando dominó…", "2 de 3 jugando o durmiendo", "Cualquier tecla pa' levantarte (se acaba la partida)", "", true)
+		overlay.show_resting("Jugando dominó…", "2 de 3 jugando o durmiendo", "Cualquier tecla o botón pa' levantarte (se acaba la partida)", "", true)
 		assert_false(overlay.picture().visible, "their eyes are open")
 		assert_true(overlay.table_shown())
 		var window: Rect2 = overlay.table_rect()

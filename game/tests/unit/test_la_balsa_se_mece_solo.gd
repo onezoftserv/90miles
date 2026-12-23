@@ -302,6 +302,8 @@ func test_a_broken_raft_goes_down_in_stages_and_leaves_what_can_float_it() -> vo
 	_run(crossing, 8.0)
 	assert_true(crossing.can_refloat())
 	assert_eq(wreck.afloat.size(), 3, "what can float it again stays")
+	for piece: CrossingWreck.Piece in wreck.afloat:
+		assert_has([CrossingWreck.TUBE, CrossingWreck.RAG], piece.frame, "but no wood: that has to be brought")
 	var body := crossing.body_of(1)
 	body.inventory.add(crossing.tuning.refloat_item, crossing.tuning.refloat_count)
 	assert_true(crossing.refloat_by(1))

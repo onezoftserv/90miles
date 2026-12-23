@@ -779,6 +779,13 @@ func launch_route(route: RouteData, sender: PlayerBody, boarding: Array[PlayerBo
 	return route
 
 
+## Whether `sender`, and whoever would board with them, could leave on the raft's variant `route_id` now
+## (`launch_route`): offered, found, and with all it asks.
+func variant_holds(route_id: StringName, sender: PlayerBody) -> bool:
+	var route: RouteData = _route(route_id)
+	return route != null and sender != null and is_discovered(route_id) and RouteLauncher.can_start(route, sender, _boarding(route, sender, _structure_at(route)))
+
+
 # lo-que-dice-la-mar: who would ride `route` with `sender` leaving from `anchor` (null: nowhere yet), the
 # sender alone when they could not board.
 func _boarding(route: RouteData, sender: PlayerBody, anchor: Variant) -> Array[PlayerBody]:
