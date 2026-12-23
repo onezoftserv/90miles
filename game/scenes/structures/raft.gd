@@ -30,7 +30,8 @@ const JOB_NAME: StringName = &"Job"
 ## would load in a cycle.
 const JOB_SCENE_PATH: String = "res://scenes/structures/raft_job.tscn"
 const HOST_ID: int = 1
-## lo-que-se-ve: the far end of the raft from its own cell, less the half tile a hand has to spare.
+## lo-que-se-ve: how far along its own row the raft's hull goes from its cell, less the half tile a hand has to
+## spare.
 const FAR_END_PX: float = 48.0
 ## The work point's side is the first of these with the most land around it, the same on every peer.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
@@ -86,19 +87,56 @@ func _ties_open() -> bool:
 	return keeper != null and keeper.ties_open()
 
 
-## lo-que-se-ve: from the raft's cell to the far end of the raft as it lies on the beach: it is drawn
-## four tiles long, leaning toward the land beside `cell` (its look offset); zero between two waters.
+## lo-que-se-ve: from the raft's cell to the far end of its hull along that row, toward the land beside `cell`;
+## zero between two waters. It is a line through the raft and not the raft: the picture is six tiles long and
+## three deep (RaftBed), and what answers a hand is measured from all of it (`hull_distance`).
 static func length_from(terrain: TerrainQuery, cell: Vector2i) -> Vector2:
 	return Vector2(StructureArt.land_side(terrain, cell) * FAR_END_PX, 0.0)
 
 
-## The launch answers at the raft's own cell; its jobs along the rest of it, on the land side.
-func reach_span(point: Interactable) -> Vector2:
-	if point != work_point:
-		return Vector2.ZERO
-	var session := CoopSession.of(self)
-	var far: Vector2 = length_from(session.terrain if session != null else TerrainQuery.new(), Vector2i((position / float(IslandLayout.TILE)).floor()))
-	return far - work_point.position if signf(work_point.position.x) == signf(far.x) and is_zero_approx(work_point.position.y) else Vector2.ZERO
+## lo-que-se-ve, primero-el-remiendo: how far `from` (global) is from `lying`, a raft or the site of one, as it
+## lies drawn (RaftBed): 0 anywhere on the picture, which leans to one side of its cell and up the beach. The
+## site answers by it, and a raft's work point and its job (RaftPoint); its launch at its cell alone.
+static func hull_distance(lying: Node2D, from: Vector2) -> float:
+	var session := CoopSession.of(lying)
+	var cell := Vector2i((lying.position / float(IslandLayout.TILE)).floor())
+	return RaftBed.distance_to(session.terrain if session != null else TerrainQuery.new(), cell, from - lying.global_position + lying.position)
+
+
+## primero-el-remiendo: whether this raft is too loose for another trip, so its launch is refused
+## (IslandRoutes.too_loose). Never a raft nobody built.
+func wont_sail() -> bool:
+	return max_integrity > 0.0 and IslandRoutes.too_loose(integrity)
+
+
+## primero-el-remiendo: whether the launch gives the button to the raft's work for `by`: the raft will not take
+## another trip, or its job is one `by` can take further now. Every peer reads it alike, from the raft's
+## state, the job's and that player's bag.
+func launch_waits(by: Node) -> bool:
+	return wont_sail() or (job != null and job.takes_from(by))
+
+
+## primero-el-remiendo: how many of item `id` `by` has for this raft's work: those in their bag and, for a
+## heavy find, those lying by the raft that a press would put in.
+func at_hand(by: PlayerBody, id: StringName) -> int:
+	var heavy := HeavyLoads.of(CoopSession.of(self))
+	return by.inventory.count_id(id) + (heavy.handy(work_point, id, by).size() if heavy != null else 0)
+
+
+## primero-el-remiendo: whether `by` has all that `recipe` asks for, counting the heavy finds by the raft.
+func has_all(by: PlayerBody, recipe: RecipeData) -> bool:
+	if by.crafter.can_craft(recipe):
+		return true
+	for id: StringName in recipe.inputs:
+		if at_hand(by, id) < recipe.inputs[id]:
+			return false
+	for tag: DataEnums.ItemTag in recipe.input_tags:
+		if by.inventory.count_tag(tag, true) < recipe.input_tags[tag]:
+			return false
+	for capability: DataEnums.Capability in recipe.tools:
+		if by.inventory.capability_slot(capability) < 0:
+			return false
+	return true
 
 
 ## la-balsa-con-nombre: a raft with a name is named by its prompts ("Zarpar en La Ya Casi"); "" keeps the plain
@@ -201,18 +239,37 @@ func refusal(recipe: RecipeData) -> StringName:
 	return &""
 
 
+## primero-el-remiendo: `refusal`, and what a choice of `by`'s adds to it: a raft that will not take another trip
+## takes only its plain mend from somebody without all the materials ("missing_materials", as at the bench).
+## No launch takes any other job off it there, so one laid for nothing would keep the mend out for good.
+func refusal_for(by: PlayerBody, recipe: RecipeData) -> StringName:
+	var refused: StringName = refusal(recipe)
+	if refused.is_empty() and wont_sail() and not _is_plain_mend(recipe) and not has_all(by, recipe):
+		return &"missing_materials"
+	return refused
+
+
+# The mend everybody knows: every island has its wood and its rope.
+static func _is_plain_mend(recipe: RecipeData) -> bool:
+	return recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR and recipe.open_to(&"")
+
+
 ## Host: `player` opens a job of `recipe` at the work point, which they must be in reach of. False,
-## changing nothing, when the raft cannot take it (`refusal`) or the recipe is not one every player
-## knows (an NPC teaches it), as the site placer refuses one.
+## changing nothing, when the raft cannot take it (`refusal_for`) or the recipe is not one every player
+## knows (an NPC teaches it), as the site placer refuses one. primero-el-remiendo: what the player who chose
+## it has for it goes in at once, as with a press on it, so their next hold already works.
 func open_job_for(player: PlayerBody, recipe: RecipeData) -> bool:
-	if not multiplayer.is_server() or player == null or not refusal(recipe).is_empty():
+	if not multiplayer.is_server() or player == null or not refusal_for(player, recipe).is_empty():
 		return false
 	if recipe.availability != RecipeData.Availability.KNOWN:
 		return false
 	if work_point.distance_from(player.global_position) > PlayerBody.HOLD_REACH_PX:
 		return false
 	_open_job(recipe.id)
+	# The clients hear of the job before they hear what is in it.
 	_push_state()
+	if job != null and job.deposit(player) > 0:
+		job.tell_put_in(player)
 	# el-manual "Te tiro un cabo": opening the job is one make of a recipe somebody lent the player.
 	var oficio := Oficio.of(player)
 	if job != null and oficio != null:
@@ -286,11 +343,14 @@ func fit_whole(fitted: Array[StringName]) -> void:
 
 
 ## el-ciclon, host: the storm key's hurricane came in on this tied raft: it loses `damage`, never below
-## `floor_integrity` (nor below what it had), and every client hears it.
+## `floor_integrity` (nor below what it had), and every client hears it. primero-el-remiendo: one it leaves too
+## loose to sail loses any job on it but the plain mend, its materials given back (`refusal_for` says why).
 func storm_damage(damage: float, floor_integrity: float) -> void:
 	if not multiplayer.is_server():
 		return
 	integrity = maxf(integrity - damage, minf(integrity, floor_integrity))
+	if job != null and wont_sail() and not _is_plain_mend(job.recipe):
+		end_job()
 	_push_state()
 
 

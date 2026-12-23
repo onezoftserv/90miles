@@ -50,8 +50,10 @@ const LAY_SPOTS: Array[Vector2] = [Vector2(0.0, 0.6), Vector2(-0.6, 0.7), Vector
 const VESSEL_LAID_LINE: StringName = &"set_piece_vessel_laid"
 const VESSEL_PARTS_LINE: StringName = &"set_piece_vessel_parts"
 const REPORTED_LINE: StringName = &"set_piece_reported"
-## la-cola: the prompt's words after the target while a choice waits, with the seconds left, and once due.
+## la-cola: the prompt's words after the target while a choice waits, and once due. con-quien-hablas: what is
+## left in the hours the clock beside it counts, and in its last hour that it is close.
 const WAIT_LINE: StringName = &"set_piece_wait"
+const SOON_LINE: StringName = &"set_piece_soon"
 const DUE_LINE: StringName = &"set_piece_due"
 ## A sanity bound on a client's message.
 const MAX_CLOCK_S: float = 1.0e7
@@ -227,9 +229,17 @@ func prompt_target(_by: Node, locale: String) -> String:
 		own = piece.get_display_name(locale)
 	if waiting_id.is_empty():
 		return own
-	var left: float = wait_left_s()
-	var words := HudText.load_default()
-	return own + " " + (words.line(WAIT_LINE, locale) % ceili(left) if left > 0.0 else words.line(DUE_LINE, locale))
+	return own + " " + wait_words(wait_left_s(), HudText.load_default(), locale)
+
+
+## con-quien-hablas: what the prompt says of a wait with `left` seconds of the clock to go: its hours (the
+## conversion of the row that counts the day), its last one, or that it is time.
+static func wait_words(left: float, words: HudText, locale: String) -> String:
+	if left <= 0.0:
+		return words.line(DUE_LINE, locale)
+	if left <= DayClock.HOUR_S:
+		return words.line(SOON_LINE, locale)
+	return words.line(WAIT_LINE, locale) % DayStrip.hours_left(left)
 
 
 ## The piece's choice `id`, or null.

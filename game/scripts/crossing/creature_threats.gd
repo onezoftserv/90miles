@@ -35,24 +35,26 @@ func warn(event: CrossingBeat, crossing: Crossing, spot: Vector2) -> void:
 	_spots[event] = spot
 
 
-# The shark that waits for `event`, or null when there is none any more: a rider can have killed it.
-func _shark_of(event: RefCounted) -> Creature:
-	return _sharks[event] if _sharks.has(event) and is_instance_valid(_sharks[event]) else null
-
-
 func shooed(event: CrossingBeat, _crossing: Crossing) -> void:
 	var shark := _shark_of(event)
 	_sharks.erase(event)
 	_spots.erase(event)
-	if shark != null:
+	if is_instance_valid(shark):
 		shark.queue_free()
+
+
+# The shark of the warned pass `event`, or null: it may be dead before its pass, and
+# a freed body cannot be cast.
+func _shark_of(event: RefCounted) -> Creature:
+	var shark: Variant = _sharks.get(event)
+	return shark as Creature if is_instance_valid(shark) else null
 
 
 func tick(crossing: Crossing, delta: float) -> void:
 	_clock_s += delta
 	for event: RefCounted in _spots:
 		var shark := _shark_of(event)
-		if shark != null:
+		if is_instance_valid(shark):
 			shark.position = _spots[event] + Vector2(cos(_clock_s * CIRCLE_RAD_PER_S), sin(_clock_s * CIRCLE_RAD_PER_S)) * CIRCLE_RADIUS_PX
 			# creature-tells "Drawn windups": the fin rises through the last `windup_s` before the pass.
 			var tell_s: float = shark.data.windup_s
@@ -78,6 +80,11 @@ func resolve(event: CrossingBeat, crossing: Crossing) -> void:
 
 
 func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
+	# la-aleta-se-fue: warned, and dead before its pass: nothing comes.
+	if _sharks.has(event) and _shark_of(event) == null:
+		_sharks.erase(event)
+		_spots.erase(event)
+		return
 	var data := GameState.content.get_entry(&"creatures", SHARK_ID) as CreatureData
 	var arrives_at: Vector2 = crossing.deck_center()
 	var bitten: bool = false
@@ -119,5 +126,5 @@ func _show_shark(crossing: Crossing, data: CreatureData, at: Vector2) -> void:
 	if session == null:
 		return
 	var shark := session.spawn_creature(data, at)
-	if shark != null:
+	if is_instance_valid(shark):
 		shark.lifetime_s = data.circle_time_s.x

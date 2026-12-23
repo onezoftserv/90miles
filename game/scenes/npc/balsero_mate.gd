@@ -6,6 +6,8 @@ extends Node2D
 ## (BalserosKeeper.walk); each peer walks it alone, so nothing is synced while it goes. What its body does
 ## with itself is PersonLife's (la-gente-tambien): the people of a set piece are the same figures.
 
+## con-quien-hablas: the trees open round one of them as round any person (GrowthView.GROUPS names it).
+const GROUP: StringName = &"balsero_mates"
 const SHADOW: PackedScene = preload("res://scenes/art/shadow.tscn")
 const NAME_FORMAT: String = "Mate%d"
 const TILE: float = 16.0
@@ -38,6 +40,10 @@ var _path: PackedVector2Array = PackedVector2Array()
 var _next: int = 0
 var _speed_px: float = 0.0
 var _drop_s: float = -1.0
+
+
+func _init() -> void:
+	add_to_group(GROUP)
 
 
 func setup(of_look: StringName, index: int, at: Vector2) -> void:

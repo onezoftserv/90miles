@@ -24,7 +24,8 @@ extends Node
 ## la-luz-de-caridad: a page with a `variant_id` is laid only on an island that is that variant of its
 ## chain (the dark lighthouse's list and letter).
 ## los-papeles-que-faltan: a page keeps a cell away from whoever stands by the same point of interest
-## (Ramón by his traps and his libreta), or its prompt would hide theirs.
+## (Ramón by his traps and his libreta), or its prompt would hide theirs. con-quien-hablas: it lies where it
+## would if they stood right at it, and only moves when they stepped onto it.
 ## con-que-cumplir: nor does one lie on another pick-up.
 ## el-ahogado: an item laid leaves the run flag `found_page:<item>` (`flag_of`), and one whose flag something
 ## else set (the drowned man, who had the watch on him) is laid by no page.
@@ -79,8 +80,10 @@ func lay() -> Array[WorldItem]:
 	var index: int = travel.history.current_index()
 	var pois: Array[Dictionary] = _pois(IslandSource.source_id(travel.island.layout), index)
 	# con-que-cumplir: nor on top of something that lies there already (the last bar is small).
-	var used: Array[Vector2i] = _beside_people() + RouteFinds.lying_cells(session)
+	var used: Array[Vector2i] = _beside_people(true) + RouteFinds.lying_cells(session)
+	var people: Array[Vector2i] = _beside_people(false)
 	var rate: float = find_rate()
+	var ground: Array[Vector2i] = []
 	# la-foto: an item two rows lay (the photo beside either raft) goes down once per load.
 	var laid_now: Dictionary[StringName, bool] = {}
 	for page: FoundPage in table.pages:
@@ -102,7 +105,11 @@ func lay() -> Array[WorldItem]:
 		var anchor: Vector2i = NpcPlacement.anchor_of(pois, page.poi_id)
 		if anchor == NpcPlacement.NO_CELL:
 			continue
-		var cell: Vector2i = page_cell(travel.island.built, anchor, used)
+		if ground.is_empty():
+			ground = NpcPlacement.standing_ground(travel.island.built)
+		var cell: Vector2i = page_cell(travel.island.built, anchor, used, ground)
+		if people.has(cell):
+			cell = page_cell(travel.island.built, anchor, used + people, ground)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		var pickup := session.spawn_pickup(page.item_id, 1, IslandLayout.cell_center(cell))
@@ -121,14 +128,38 @@ func lay() -> Array[WorldItem]:
 ## el-menu-en-la-lancha (crafting-inventory "A page among the roots"): the cell a page of the point at
 ## `anchor` lies on, none of `used`: the free dry cell nearest it; when that one is more than NEAR_TILES
 ## off, the nearest free cell of dry ground or mangrove roots (the tour boat went down among them, and
-## its menu lay on a beach up to 46 tiles away).
-static func page_cell(built: IslandLayout, anchor: Vector2i, used: Array[Vector2i] = []) -> Vector2i:
-	var dry: Vector2i = NpcPlacement.cell_for(built, anchor, used)
+## its menu lay on a beach up to 46 tiles away). `ground`: `NpcPlacement.standing_ground`, for many pages.
+static func page_cell(built: IslandLayout, anchor: Vector2i, used: Array[Vector2i] = [], ground: Array[Vector2i] = []) -> Vector2i:
+	var dry: Vector2i = NpcPlacement.cell_for(built, anchor, used, [], [], 0, {}, ground)
 	if dry != NpcPlacement.NO_CELL and maxi(absi(dry.x - anchor.x), absi(dry.y - anchor.y)) <= NEAR_TILES:
 		return dry
-	var ground: Array[DataEnums.Terrain] = []
-	ground.assign(NpcPlacement.DRY + NpcPlacement.HIDING)
-	return NpcPlacement.cell_for(built, anchor, used, ground)
+	var dry_or_roots: Array[DataEnums.Terrain] = []
+	dry_or_roots.assign(NpcPlacement.DRY + NpcPlacement.HIDING)
+	return NpcPlacement.cell_for(built, anchor, used, dry_or_roots, [], 0, {}, ground)
+
+
+## con-quien-hablas: where the pages of the points `pois` go on island `index` of run `run_seed`, when its
+## people stand at the places `drawn`: a cell for each that may come up there, whether or not the run still has
+## it to give. Whoever steps aside keeps off them, and so does a camp, so a page lies where it always did.
+## `ground`: the island's `NpcPlacement.standing_ground`.
+static func cells_by(built: IslandLayout, pois: Array[Dictionary], drawn: Array[Vector2i], run_seed: int, index: int, variant_id: StringName, ground: Array[Vector2i] = []) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var used: Array[Vector2i] = IslandLayout.with_round(drawn, PEOPLE_GAP)
+	var seen: Dictionary[StringName, bool] = {}
+	for page: FoundPage in FoundPageTable.standard().pages:
+		if page == null or seen.has(page.item_id) or index < page.from_island or not comes_up(page, run_seed, index):
+			continue
+		if not page.variant_id.is_empty() and page.variant_id != variant_id:
+			continue
+		var anchor: Vector2i = NpcPlacement.anchor_of(pois, page.poi_id)
+		if anchor == NpcPlacement.NO_CELL:
+			continue
+		var cell: Vector2i = page_cell(built, anchor, used, ground)
+		if cell != NpcPlacement.NO_CELL:
+			seen[page.item_id] = true
+			cells.append(cell)
+			used.append(cell)
+	return cells
 
 
 ## The run flag that says the run has given out `item_id`.
@@ -183,18 +214,20 @@ func find_rate() -> float:
 
 
 # The cells the island's standing people are on and the ones around each: no page lies there. Found by
-# their group, so this layer loads nothing of the run's NPCs.
-func _beside_people() -> Array[Vector2i]:
+# their group, so this layer loads nothing of the run's NPCs. con-quien-hablas: `drawn`: the places they
+# stand by (NpcKeeper.cells_drawn, asked by name), which a page goes by first, and not where they stepped to.
+func _beside_people(drawn: bool) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
-	for node: Node in get_tree().get_nodes_in_group(PEOPLE_GROUP):
-		var body := node as Node2D
-		if body == null or body.is_queued_for_deletion() or body.multiplayer != session.multiplayer:
-			continue
-		var at := Vector2i((body.position / float(IslandLayout.TILE)).floor())
-		for y: int in range(-PEOPLE_GAP, PEOPLE_GAP + 1):
-			for x: int in range(-PEOPLE_GAP, PEOPLE_GAP + 1):
-				cells.append(at + Vector2i(x, y))
-	return cells
+	if drawn:
+		for node: Node in travel.get_children():
+			if node.has_method(&"cells_drawn"):
+				cells.assign(node.call(&"cells_drawn"))
+	else:
+		for node: Node in get_tree().get_nodes_in_group(PEOPLE_GROUP):
+			var body := node as Node2D
+			if body != null and not body.is_queued_for_deletion() and body.multiplayer == session.multiplayer:
+				cells.append(Vector2i((body.position / float(IslandLayout.TILE)).floor()))
+	return IslandLayout.with_round(cells, PEOPLE_GAP)
 
 
 # The points of interest of the island the host is on: a chain's generated island keeps them; a

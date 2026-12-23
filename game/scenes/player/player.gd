@@ -14,6 +14,9 @@ signal robbed(item_id: StringName, thief: StringName)
 ## lo-que-pico: what a finished try at fishing by hand came to when no fish went in the bag, as the key
 ## of its line (HandWork.CATCH_LINES); on the host as it happens, on the fisher's own peer when told.
 signal fished(line_key: StringName)
+## primero-el-remiendo: what this player's press put in a build site or a raft's job, by item id, or nothing when
+## they had nothing it needs; on the host as it happens, on their own peer when told.
+signal fed_site(units: Dictionary[StringName, int])
 ## los-recuerdos-hablan: a keepsake this player carries did its work for the first time this run, where nothing
 ## else would show it; on the host as it happens, on the player's own peer when told.
 signal keepsake_acted(id: StringName)
@@ -426,7 +429,7 @@ func _meter_context() -> MeterContext:
 	context.heat_factor = climate.heat_factor
 	context.thirst_factor = climate.thirst_factor
 	context.shaded = terrain.is_shaded(here)
-	context.open_to_rain = context.shaded and not terrain.is_roofed(here)
+	context.open_to_rain = context.shaded and not terrain.is_indoors(here)
 	context.in_water = TerrainQuery.is_water(terrain.terrain_at(here))
 	context.swimming = movement_state == MovementStep.Move.SWIM or movement_state == MovementStep.Move.DIVE
 	# animo-auras: company, a lit fire and every place that lifts or sinks Ánimo are aura data.

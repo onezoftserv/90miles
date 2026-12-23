@@ -53,6 +53,8 @@ var _saw_work: bool = false
 var _pushed_progress: float = 0.0
 ## obra-vieja: a synced client's copy has had the host's state at least once.
 var _state_received: bool = false
+# primero-el-remiendo, host: what the last deposit put in, by item id.
+var _put_in: Dictionary[StringName, int] = {}
 
 @onready var interactable: Interactable = $Interactable
 
@@ -61,12 +63,10 @@ func _enter_tree() -> void:
 	add_to_group(GROUP)
 
 
-## lo-que-se-ve: the raft's site answers along the raft being built, not only at its cell.
-func reach_span(_point: Interactable) -> Vector2:
-	if recipe == null or recipe.id != RAFT:
-		return Vector2.ZERO
-	var session := CoopSession.of(self)
-	return Raft.length_from(session.terrain if session != null else TerrainQuery.new(), Vector2i((position / float(IslandLayout.TILE)).floor()))
+## lo-que-se-ve: the raft's site answers from anywhere on the raft being built, not only at its cell; any other
+## site from its cell alone.
+func drawn_distance(from: Vector2) -> float:
+	return Raft.hull_distance(self, from) if recipe != null and recipe.id == RAFT else INF
 
 
 func _ready() -> void:
@@ -82,20 +82,62 @@ func prompt_target(_by: Node, locale: String) -> String:
 
 ## Moves matching inputs from the player's inventory into the site; returns the units moved.
 func deposit(player: PlayerBody) -> int:
+	_put_in.clear()
 	var moved: int = 0
 	for id: StringName in recipe.inputs:
 		var take: int = mini(recipe.inputs[id] - deposited.get(id, 0), player.inventory.count_id(id))
 		if take > 0 and player.inventory.remove_id(id, take):
 			deposited[id] = deposited.get(id, 0) + take
+			_note_given(player, id, take)
 			moved += take
 	for tag: DataEnums.ItemTag in recipe.input_tags:
 		var need: int = recipe.input_tags[tag] - tags_deposited.get(tag, 0)
 		var taken: Array[StringName] = player.inventory.take_tag(tag, need)
 		tags_deposited[tag] = tags_deposited.get(tag, 0) + taken.size()
+		for id: StringName in taken:
+			_note_given(player, id, 1)
 		moved += taken.size()
 	if moved > 0:
 		_push_state()
 	return moved + _hand_in(player)
+
+
+# `count` of `id` from `player` just went in.
+func _note_given(_player: PlayerBody, id: StringName, count: int) -> void:
+	_put_in[id] = _put_in.get(id, 0) + count
+
+
+## primero-el-remiendo, host: `player`'s press here (or their choice in the raft's list): what they have goes in
+## (`deposit`) and they are told what, or that they have nothing it needs when there is no work to do either.
+## Returns the units moved.
+func feed(player: PlayerBody) -> int:
+	var moved: int = deposit(player)
+	if moved > 0 or (not built and work_room() <= STAGE_EPSILON):
+		tell_put_in(player)
+	return moved
+
+
+## Host: tells `player` alone what the last deposit put in (nothing: that they have nothing for it).
+func tell_put_in(player: PlayerBody) -> void:
+	player.fed_site.emit(_put_in.duplicate())
+
+
+## primero-el-remiendo: whether a press by `by` takes this build further now: every input its work needs is in and
+## they have the strength for it, or they have something it lacks. The same on every peer.
+func takes_from(by: Node) -> bool:
+	var player := by as PlayerBody
+	if built or recipe == null or player == null:
+		return false
+	if work_room() > STAGE_EPSILON:
+		return not needs_strength(player) or recipe.exhausted_work_factor > 0.0
+	for id: StringName in missing_items():
+		if player.inventory.count_id(id) > 0:
+			return true
+	for tag: int in missing_tags():
+		if player.inventory.count_tag(tag as DataEnums.ItemTag) > 0:
+			return true
+	var keeper := HeavyLoads.of(CoopSession.of(self))
+	return keeper != null and keeper.has_for(self, player)
 
 
 # el-motor-al-lado: a heavy find the recipe still needs, lying by the site, goes in with `player`'s
@@ -106,12 +148,13 @@ func _hand_in(player: PlayerBody) -> int:
 	return keeper.hand_in(self, player) if keeper != null else 0
 
 
-## lo-pesao: one unit of the heavy find `id` that `_player` carried here goes in, when the recipe
+## lo-pesao: one unit of the heavy find `id` that `player` carried here goes in, when the recipe
 ## still needs it (a heavy find is never in an inventory, so `deposit` cannot take it). True when taken.
-func take_unit(id: StringName, _player: PlayerBody) -> bool:
+func take_unit(id: StringName, player: PlayerBody) -> bool:
 	if built or recipe == null or deposited.get(id, 0) >= recipe.inputs.get(id, 0):
 		return false
 	deposited[id] = deposited.get(id, 0) + 1
+	_note_given(player, id, 1)
 	_push_state()
 	return true
 
@@ -437,7 +480,7 @@ func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null:
 		return
-	deposit(player)
+	feed(player)
 	player.crafter.start_work(self)
 
 

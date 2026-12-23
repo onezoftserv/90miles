@@ -75,6 +75,11 @@ func test_the_party_sleeps_together_and_a_threat_wakes_both() -> void:
 	assert_eq(clients.count_text(), "1 de 2 durmiendo")
 	assert_false(hosts.all_asleep())
 	await wait_physics_frames(5)
+	# con-un-ojo-abierto: the host's player is up, so the client's sees the island meanwhile.
+	assert_true(clients.waits_for_friends())
+	assert_false(hosts.waits_for_friends(), "nor whoever is up")
+	assert_eq(clients.overlay.title_shown(), "Con un ojo abierto…")
+	assert_true(clients.overlay.table_shown(), "its lines in a window, not over a cover")
 	assert_eq(rates, [] as Array[float], "one of two asleep: the night keeps its pace")
 	assert_not_null(client.body(1), "the client holds the host's body")
 	assert_not_null(client.body(peer).get_node_or_null(NodePath(RestKeeper.MARK_NAME)), "the mark on the client")
@@ -85,6 +90,9 @@ func test_the_party_sleeps_together_and_a_threat_wakes_both() -> void:
 	assert_true(await wait_until(func() -> bool: return rates == ([tuning.sleep_rate] as Array[float]), TIMEOUT_S), "both asleep: the faster night")
 	assert_true(await wait_until(func() -> bool: return clients.count_text() == "2 de 2 durmiendo", TIMEOUT_S))
 	assert_eq(client.body(1).rest_state, S.SLEEP, "the client sees the host's player asleep")
+	assert_true(await wait_until(func() -> bool: return clients.overlay.title_shown() == "Durmiendo…", TIMEOUT_S), "everybody sleeps: the eyes close")
+	assert_false(clients.waits_for_friends())
+	assert_false(clients.overlay.table_shown())
 	# A threat: both up at once, the ordinary pace, and the client is told why.
 	threat = true
 	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.AWAKE and hosts.local_state() == S.AWAKE, TIMEOUT_S), "both wake")

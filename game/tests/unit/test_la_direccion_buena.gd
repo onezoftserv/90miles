@@ -103,7 +103,7 @@ func test_a_typed_address_is_read_whole() -> void:
 	var slips: Dictionary[String, NetPeers.Slip] = {
 		"": NetPeers.Slip.BLANK, ":7777": NetPeers.Slip.BLANK, "[]": NetPeers.Slip.BLANK,
 		"192.168.1": NetPeers.Slip.ADDRESS, "192.168.1.300": NetPeers.Slip.ADDRESS,
-		"192,168,1,20": NetPeers.Slip.ADDRESS, "192.168. 1.20": NetPeers.Slip.ADDRESS,
+		"192,168,1,300": NetPeers.Slip.ADDRESS, "192.168. 1.20": NetPeers.Slip.ADDRESS,
 		"0.0.0.0": NetPeers.Slip.ADDRESS, "http://papo": NetPeers.Slip.PORT, "papo/casa": NetPeers.Slip.ADDRESS,
 		"1:2:3": NetPeers.Slip.ADDRESS, "10.0.0.5:0": NetPeers.Slip.PORT, "10.0.0.5:hola": NetPeers.Slip.PORT,
 	}

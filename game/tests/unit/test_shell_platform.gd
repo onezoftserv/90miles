@@ -355,7 +355,7 @@ func test_a_failed_outside_join_says_why() -> void:
 	assert_true(await wait_until(func() -> bool: return NetManager.last_failure == NetFailure.Reason.FULL, 2.0), "taken on the title, then refused")
 	assert_eq(shell.flow, GameShell.Flow.JOIN)
 	var join := shell.screen as JoinScreen
-	assert_eq(join.status.text, "La partida está llena.")
+	assert_eq(join.status.text, "La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.")
 	assert_true(join.address_field.editable, "the player can try again")
 	assert_false(join.connect_button.disabled)
 	assert_null(shell.session)

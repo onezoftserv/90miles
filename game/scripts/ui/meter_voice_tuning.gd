@@ -17,6 +17,8 @@ extends Resource
 @export var settle_s: float = 1.0
 ## Seconds a line stays over its speaker.
 @export var show_s: float = 4.0
+## de-uno-en-uno: a friend waits with their line while somebody this near, in tiles, is speaking.
+@export var turn_tiles: float = 7.0
 ## The line's width in pixels before it wraps.
 @export var wrap_px: float = 112.0
 ## agua-dulce (ui-shell "Spoken water know-how"): thirst (its wellness) under this is thirsty enough
@@ -24,3 +26,5 @@ extends Resource
 @export var hint_thirst: float = 50.0
 ## How near a lit fire, in tiles, the pot's line is said.
 @export var hint_fire_tiles: float = 3.0
+## bajo-techo (ui-shell "A palm is no roof"): how near a palm, in tiles, a hot player speaks of its shade.
+@export var palm_tiles: float = 2.5

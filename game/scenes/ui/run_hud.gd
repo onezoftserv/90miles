@@ -133,6 +133,8 @@ var marea_watch: MareaWatch
 var weather_watch: WeatherWatch
 ## candela-lejos: the guard drawn by the players' own smoke or noise, on the notice row.
 var lure_watch: LureWatch
+## manos-en-la-orilla: a job for the local player's free hands ashore.
+var shore_jobs: ShoreJobs
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -158,6 +160,8 @@ var _return_again: bool = false
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
 var _thieves_told: Dictionary[StringName, bool] = {}
+# primero-el-remiendo: the line that said what the last press put in a build.
+var _put_in_said: String = ""
 var _local_body: PlayerBody = null
 var _screen_fade: ScreenFade = null
 var _text: HudText = HudText.load_default()
@@ -220,6 +224,10 @@ var companion_badges: CompanionBadges = null
 ## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
 ## the leak drops by the raft chip, one layer under the windows.
 var body_tells: BodyTells = null
+# cada-cual-lo-suyo: what each teammate is sent for, by peer id, and when it was last read.
+const ERRANDS_EVERY_MS: int = 400
+var _errands: Dictionary[int, String] = {}
+var _errands_at_ms: int = -1
 # la-piedra: the local body's falls already told.
 var _falls_seen: int = 0
 # el-casco-por-dentro: the deck keeper read last (its instance id, 0 for none) and the local player's
@@ -255,7 +263,7 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Sin señal", "Descansa" or "" for a
+## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Preso", "Sin señal", "Descansa" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
@@ -264,6 +272,8 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
 		return "Caído"
+	if player.taken or player.captive:
+		return TeammateBlock.TAKEN_WORD
 	if silent:
 		return TeammateBlock.SILENT_WORD
 	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
@@ -325,6 +335,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	meter_voices = MeterVoices.new()
 	meter_voices.name = &"MeterVoices"
 	add_child(meter_voices)
+	meter_voices.local_peer = local_peer_id
 	meter_voices.bind(session)
 	written_sounds = WrittenSounds.new()
 	add_child(written_sounds)
@@ -435,6 +446,12 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	lure_watch = LureWatch.new()
 	add_child(lure_watch)
 	lure_watch.bind(session, local_peer_id, notice)
+	shore_jobs = ShoreJobs.new()
+	shore_jobs.layout = objective_layout
+	shore_jobs.busy = func() -> bool: return paper_over_rows() or list_open or not input_open()
+	add_child(shore_jobs)
+	shore_jobs.bind(session, local_peer_id, notice)
+	shore_jobs.device = device
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -556,6 +573,8 @@ func set_device(value: InputLabels.Device) -> void:
 	sign_note.set_device(device)
 	if scene_panel != null:
 		scene_panel.device = device
+	if shore_jobs != null:
+		shore_jobs.device = device
 
 
 # Before the GUI: the last device, and the wheel, which a slot under the pointer would swallow.
@@ -626,6 +645,8 @@ func set_screen_shown(value: bool) -> void:
 		weather_watch.screen_shown = value
 	if lure_watch != null:
 		lure_watch.screen_shown = value
+	if shore_jobs != null:
+		shore_jobs.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:
@@ -796,9 +817,15 @@ func shout_spare_rects() -> Array[Rect2]:
 	return rects
 
 
-# dicho-a-tiempo: the notice row says that this work wants the button held.
+# dicho-a-tiempo: the notice row says that this work wants the button held. primero-el-remiendo: after what the
+# same tap put in, when it did.
 func _say_hold() -> void:
-	notice.show_line(prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session)))
+	var after: bool = not _put_in_said.is_empty() and notice.shown_text() == _put_in_said
+	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
+
+
+func _hold_line() -> String:
+	return prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session))
 
 
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
@@ -906,7 +933,8 @@ func refresh() -> void:
 	# lo-justo: the open quick-chat dial stands where the prompt is drawn. Hidden, not put away: a hold
 	# under way goes on.
 	if wheel != null and not staged:
-		prompt.modulate.a = 0.0 if wheel.visible else 1.0
+		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up.
+		prompt.modulate.a = 0.0 if wheel.visible or (_local_body != null and _local_body.rest_state != 0) else 1.0
 	note_label.cover(sign_note.is_open())
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
@@ -931,13 +959,26 @@ func refresh() -> void:
 		extra.queue_free()
 	while _teammates.get_child_count() < others.size():
 		_teammates.add_child(TEAMMATE_SCENE.instantiate())
+	var errands: Dictionary[int, String] = _mates_errands(locale)
+	var gasoline := session.get_node_or_null(NodePath(SinGasolina.NODE_NAME)) as SinGasolina
 	for i: int in others.size():
 		var player := session.body(others[i])
 		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
+		if state == TeammateBlock.TAKEN_WORD and gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
+			state = "%s %d s" % [Habla.t(TeammateBlock.TAKEN_WORD), ceili(gasoline.left_s(player))]
 		var block := _teammates.get_child(i) as TeammateBlock
-		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
+		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
 		block.show_thirst(player.meters.thirst, not player.meters.dead)
+
+
+# cada-cual-lo-suyo: what each teammate is sent for, read again every ERRANDS_EVERY_MS.
+func _mates_errands(locale: String) -> Dictionary[int, String]:
+	var now: int = Time.get_ticks_msec()
+	if _errands_at_ms < 0 or now - _errands_at_ms >= ERRANDS_EVERY_MS:
+		_errands_at_ms = now
+		_errands = Objective.errands(session, local_peer, _text, locale)
+	return _errands
 
 
 # la-piedra (player-movement "Falling off a cliff"): the local player fell off a cliff since the last
@@ -1442,6 +1483,8 @@ func _bind_local(player: PlayerBody) -> void:
 		player.robbed.connect(_on_robbed)
 	if not player.fished.is_connected(_on_fished):
 		player.fished.connect(_on_fished)
+	if not player.fed_site.is_connected(_on_fed_site):
+		player.fed_site.connect(_on_fed_site)
 	if not player.meters.free_revive_used.is_connected(_on_free_revive_used):
 		player.meters.free_revive_used.connect(_on_free_revive_used)
 	if not player.keepsake_acted.is_connected(_on_keepsake_acted):
@@ -1479,6 +1522,23 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 func _on_fished(line_key: StringName) -> void:
 	if is_instance_valid(session):
 		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
+
+
+# primero-el-remiendo: the local player's press put things in a build or a raft's job, or had nothing for it.
+func _on_fed_site(units: Dictionary[StringName, int]) -> void:
+	if not is_instance_valid(session):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	if units.is_empty():
+		AudioManager.play_sfx(InventoryStrip.REFUSE_SOUND)
+		notice.show_line(_text.refusal(&"nothing_for_it", locale))
+		return
+	# On a client the host's word may come after the tap was already answered.
+	var tapped: bool = notice.shown_text() == _hold_line()
+	_put_in_said = PutInLine.text(units, _text, locale)
+	notice.show_line(_put_in_said)
+	if tapped:
+		_say_hold()
 
 
 # la-caridad-te-levanto: the medal stood the local player up, and it will not again this run.

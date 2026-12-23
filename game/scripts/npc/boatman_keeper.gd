@@ -140,7 +140,9 @@ func npc_placed(id: StringName, index: int, cell: Vector2i) -> void:
 	set_job.rpc(String(id), job.given, job.fixed)
 	if job.fixed:
 		return
-	var cells: Array[Vector2i] = scatter_cells(keeper.travel.island.built, cell, data, keeper.travel.run_seed() + index)
+	# con-quien-hablas: scattered round his place, wherever he stepped to be seen.
+	var from: Vector2i = keeper.cell_drawn(id) if keeper.cell_drawn(id) != NpcPlacement.NO_CELL else cell
+	var cells: Array[Vector2i] = scatter_cells(keeper.travel.island.built, from, data, keeper.travel.run_seed() + index)
 	var at: int = 0
 	for part: StringName in data.scatter_parts:
 		if at >= cells.size():

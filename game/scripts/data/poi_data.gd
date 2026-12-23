@@ -46,6 +46,10 @@ enum Vantage {
 	ALL_CHAIN_ISLANDS,
 }
 
+## bajo-techo: the cells a house shows a person inside, from the anchor in the middle of its three by three
+## roofed cells: the ground behind them that IslandLayout.cells_inside says.
+const INSIDE_A_HOUSE: Array[Rect2i] = [Rect2i(-2, -4, 5, 3), Rect2i(-1, -5, 3, 1)]
+
 @export_group("Text")
 ## Tooltip text.
 @export_multiline var description_es: String = ""
@@ -85,6 +89,11 @@ enum Vantage {
 ## and no box or sign is put (NpcPlacement.hidden_cells). Zero: what a house hides. It moves nothing the
 ## placer lays.
 @export var hides: Vector2i = Vector2i.ZERO
+## bajo-techo (survival-meters "The inside of a building is data"): the cells, from its anchor, where its picture shows a
+## person inside it: shade, dry and shelter to a player, as its roofed cells are. A house's unless it says
+## (INSIDE_A_HOUSE, and only for a POI that roofs its cells); none for a roof with nobody behind it (a car,
+## a ship's camp). The placer never reads it, and test_bajo_techo.gd holds it to the drawing.
+@export var inside: Array[Rect2i] = INSIDE_A_HOUSE
 ## los-rayos (weather-daynight "A strike seeks the tallest point near a player out in the storm"):
 ## the standing structure is the tallest thing round it, so a lightning strike aimed at a player
 ## near its anchor goes to it instead (the casuarina grove), and the strikes nobody stands under fall
