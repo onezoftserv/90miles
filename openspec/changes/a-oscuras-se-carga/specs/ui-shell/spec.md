@@ -28,10 +28,23 @@ In the running game, the island a crossing leads to SHALL be built once the trav
 - **WHEN** the next island is due
 - **THEN** the host's screen gets dark first, as a rider's does
 
+### Requirement: A friend's screen waits in the dark for the island
+On a client, the fade that ends a crossing SHALL stay covered from the moment it covers until the host's island arrives, and a press SHALL NOT clear it meanwhile. The fade's own safety time still clears it. Once the host is gone or the run is over it SHALL clear at once.
+
+#### Scenario: A press while the host's screen gets dark
+- **GIVEN** two players whose crossing has just ended, and a host whose screen takes its whole second to get dark
+- **WHEN** the friend presses a key
+- **THEN** the friend's screen stays dark until the next island is on it
+
+#### Scenario: A newcomer in that moment
+- **GIVEN** the same two players
+- **WHEN** a third joins before the island is built
+- **THEN** all three land on it together
+
 ## MODIFIED Requirements
 
 ### Requirement: Screen fade
-The shell SHALL own one screen fade, drawn over the HUD and the screens and under the run menu, on this peer only. It is drawing only: it SHALL never pause or change the simulation, take input away from the game, or send anything to another peer, and the game is live under it. The game SHALL never wait more than 1 s for a fade, so that a stuck one can never hold a run, and only the host's trip to the next island waits at all, for the host's own ("A load stands still in the dark"); nobody waits for another peer's fade. Its times and colours are data (`game/resources/fade_tuning.tres`): 0.4 s out, 0.4 s in, a 1.5 s hold while a libreta line shows and 0.15 s otherwise. A key, button or mouse press later than 0.25 s into a travel or ending fade clears it within 0.2 s and still reaches the game. The screen SHALL never stay covered: 5 s after it stopped being clear the fade clears itself, whatever asked for it. The fade runs while the tree is paused. Other features drive it through `fade_out(colour, seconds)`, which covers the screen until `fade_in(seconds)` (asking again starts the 5 s anew), and `is_busy()`. Exactly 1 player, offline, gets every fade; nothing here needs a teammate.
+The shell SHALL own one screen fade, drawn over the HUD and the screens and under the run menu, on this peer only. It is drawing only: it SHALL never pause or change the simulation, take input away from the game, or send anything to another peer, and the game is live under it. The game SHALL never wait more than 1 s for a fade, so that a stuck one can never hold a run, and only the host's trip to the next island waits at all, for the host's own ("A load stands still in the dark"); nobody waits for another peer's fade. Its times and colours are data (`game/resources/fade_tuning.tres`): 0.4 s out, 0.4 s in, a 1.5 s hold while a libreta line shows and 0.15 s otherwise. A key, button or mouse press later than 0.25 s into a travel or ending fade clears it within 0.2 s and still reaches the game (a friend's stays while the island is on its way, "A friend's screen waits in the dark for the island"). The screen SHALL never stay covered: 5 s after it stopped being clear the fade clears itself, whatever asked for it. The fade runs while the tree is paused. Other features drive it through `fade_out(colour, seconds)`, which covers the screen until `fade_in(seconds)` (asking again starts the 5 s anew), and `is_busy()`. Exactly 1 player, offline, gets every fade; nothing here needs a teammate.
 
 #### Scenario: A threshold by itself
 - **GIVEN** a clear screen

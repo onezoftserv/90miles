@@ -178,6 +178,7 @@ func _ready() -> void:
 	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
+	fade.still_to_come = _is_island_to_come
 	load_wait = LoadWait.new()
 	add_child(load_wait)
 	if get_tree().current_scene == self and DisplayServer.get_name() != "headless":
@@ -1436,6 +1437,13 @@ func _is_dimming() -> bool:
 	if not fade.is_busy():
 		fade.cover(fade.tuning.travel_color)
 	return fade.phase == ScreenFade.Phase.OUT
+
+
+# a-oscuras-se-carga: on a friend's screen, whether the whole party has left and the host's word of the next island is
+# still on its way (it waits for its own dark first). The host builds the island itself and never asks.
+func _is_island_to_come() -> bool:
+	return flow == Flow.RUN and session != null and travel != null and not session.run_over \
+			and not session.multiplayer.is_server() and travel.check() == IslandTravel.Outcome.TRAVEL
 
 
 # The next island is live: this is its node and its routes now.

@@ -50,6 +50,9 @@ var phase: Phase = Phase.IDLE
 ## How covered the screen is, from 0 (clear) to 1.
 var alpha: float = 0.0
 var colour: Color = Color.BLACK
+## a-oscuras-se-carga: whether what the cover hides is still to come (the next island, from the host). While it
+## says so a covered screen stays covered and no press clears it, up to the safety time. The shell sets it.
+var still_to_come: Callable = Callable()
 # Seconds into this phase, and how long it lasts.
 var _phase_s: float = 0.0
 var _length_s: float = 0.0
@@ -179,7 +182,7 @@ func line_shown() -> String:
 ## A press: a `cover` still covering or holding clears now, quickly. A fade a caller holds
 ## (`fade_out`) is not the player's to skip. Returns whether it skipped.
 func skip() -> bool:
-	if not _auto or _busy_s < tuning.skip_after_s or (phase != Phase.OUT and phase != Phase.HOLD):
+	if not _auto or _busy_s < tuning.skip_after_s or (phase != Phase.OUT and phase != Phase.HOLD) or _is_waiting():
 		return false
 	alpha = 1.0
 	_drop_frozen()
@@ -220,7 +223,7 @@ func advance(delta: float) -> void:
 			if _phase_s >= _length_s - EPSILON_S:
 				_reach_cover()
 		Phase.HOLD:
-			if _auto and _phase_s >= _length_s - EPSILON_S:
+			if _auto and _phase_s >= _length_s - EPSILON_S and not _is_waiting():
 				_enter(Phase.IN, _in_s)
 		Phase.IN:
 			alpha = _ramp(0.0)
@@ -228,6 +231,10 @@ func advance(delta: float) -> void:
 				_finish()
 				return
 	_draw_state()
+
+
+func _is_waiting() -> bool:
+	return still_to_come.is_valid() and still_to_come.call()
 
 
 func _ramp(to: float) -> float:
