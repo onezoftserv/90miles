@@ -117,6 +117,9 @@ var king_ground: bool = true
 ## la-proa-no-es-cueva: whether shade over rock is a cave here, with a chamber the tide floods. Not on an
 ## island with a ship aground (set by `furnish`): what shades the rock there is her bow.
 var caves: bool = true
+## hueco-entre-piedras: whether the chamber lies beside a cave. Beside a roof (the guard post, a village's
+## houses) it is a hollow in the rocks, and is called that (MareaWatch).
+var in_cave: bool = true
 ## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
 ## the low tides have left in them and how many the high tides took back (tests read them).
 var pools: Array[Vector2i] = []
@@ -191,6 +194,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	keeper.variant = ChainVariants.variant_of(layout)
 	# los-yates: her variant without the ship (the yacht graveyard) has its caves like any other key.
 	keeper.caves = chain == null or chain.hull == null or (built != null and not built.poi_cells.has(chain.signature_poi_id))
+	keeper.in_cave = ShelterArtData.standard().caves.get(IslandSource.source_id(layout), false)
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper

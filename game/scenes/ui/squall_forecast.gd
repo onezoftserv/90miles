@@ -112,6 +112,9 @@ func _in_a_sunshower() -> bool:
 	var sky: WorldSky = _sky()
 	if sky == null or not sky.climate.midday or not sky.climate.direct_sun or not StormRamp.first_drops(sky.weather):
 		return false
+	# ni-los-cangrejos: a hurricane's first drops fall under a green sky, and what is wanted then is a roof.
+	if sky.weather.pending.id != tuning.weather_id:
+		return false
 	var player: PlayerBody = session.body(local_peer)
 	if player == null or player.terrain == null or not ConditionCheck.can_speak(player):
 		return false

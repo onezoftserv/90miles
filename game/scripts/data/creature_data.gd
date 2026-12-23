@@ -156,6 +156,10 @@ enum BossKind {
 ## change with the dark; empty says the line above at any hour.
 @export_multiline var night_sight_line_es: String = ""
 @export_multiline var night_sight_line_en: String = ""
+## un-tiburon-y-sangrando: what they say instead when they are bleeding that first time, for a kind that
+## goes for blood; it comes before the night's. Empty says the line of the hour.
+@export_multiline var bleeding_sight_line_es: String = ""
+@export_multiline var bleeding_sight_line_en: String = ""
 ## la-lancha-con-foco: a big kind that keeps its distance is seen as soon as it is well inside the
 ## view (AlbumKeeper.VIEW_TILES), not at a creature's few tiles.
 @export var seen_from_afar: bool = false

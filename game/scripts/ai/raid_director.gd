@@ -10,6 +10,8 @@ extends RefCounted
 ## at the island's ramp stage, plus the nest's growth. A night that ends grows the nest by one; a
 ## kick (Nest) sets it back. The rolls come from a stream seeded with the run seed and the island,
 ## so a run repeats. Nothing here names a creature: the ids are the tuning's.
+## ni-los-cangrejos: while one of the tuning's den weathers blows (the hurricane) the wait stands still, a wave
+## at the nest goes in and one that is out is called home.
 
 enum Stage {
 	IDLE,
@@ -162,23 +164,37 @@ func step(delta: float) -> void:
 	age_s += maxf(delta, 0.0)
 	if nest_brain() == null:
 		return
+	var kept_in: bool = _kept_in()
 	match state:
 		Stage.WAITING:
 			# sueno-acumulado: a sleeping nest sends nothing out; the wait goes on when it wakes.
-			if nest.asleep:
+			if nest.asleep or kept_in:
 				return
 			left_s -= delta
 			if left_s <= 0.0:
 				_warn()
 		Stage.WARNING:
+			if kept_in:
+				_clear()
+				state = Stage.WAITING
+				left_s = tuning.night_delay_s.x
+				return
 			left_s -= delta
 			if left_s <= 0.0:
 				_release()
 		Stage.RAID:
 			left_s -= delta
-			if left_s <= 0.0 and not _called_home:
+			if (left_s <= 0.0 or kept_in) and not _called_home:
 				_call_home()
 			_collect()
+
+
+# ni-los-cangrejos: a weather blows that no crab comes out in: there is no fire then to stand by, and no water.
+func _kept_in() -> bool:
+	if spawner == null or spawner.world == null:
+		return false
+	var weather: WeatherData = spawner.world.weather()
+	return weather != null and tuning.den_weather_ids.has(weather.id)
 
 
 # The wave comes out at the nest and stands there for the warning.

@@ -811,6 +811,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"marea_roja_smell": PackedStringArray("Esto huele a pescao muerto... marea roja. En este cayo, ni pescao, ni ostiones, ni cobo, ni langosta.", "This smells of dead fish... red tide. On this cay, no fish, oysters, conch or lobster."),
 &"cave_shut": PackedStringArray("El fondo de la cueva 'tá lleno de agua. Cuando baje la marea, vuelvo.", "The back of the cave is full of water. When the tide's low, I'll come back."),
 &"cave_open": PackedStringArray("Bajó la marea y se secó el fondo de la cueva. Hay una grieta en la piedra.", "The tide went out and the back of the cave is dry. There's a crack in the rock."),
+&"hollow_shut": PackedStringArray("Un hueco entre las piedras, lleno de agua. Cuando baje la marea, vuelvo.", "A hollow in the rocks, full of water. When the tide's low, I'll come back."),
+&"hollow_open": PackedStringArray("Bajó la marea y se secó un hueco entre las piedras. En el fondo hay una grieta.", "The tide went out and left a hollow in the rocks dry. There's a crack at the bottom."),
 &"cave_get_out": PackedStringArray("¡El agua 'tá entrando! Pa' fuera, que me coge aquí adentro.", "The water's coming in! Out, before it catches me in here."),
 &"cave_caught": PackedStringArray("¡Me cogió la marea adentro! Salgo a gatas, pero salgo.", "The tide caught me inside! I'm beat, but I'm getting out."),
 &"cave_caught_took": PackedStringArray("¡Me cogió la marea adentro! El mar me arrancó algo de la mano: %s.", "The tide caught me inside! The sea tore something from my hand: %s."),

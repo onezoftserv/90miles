@@ -171,7 +171,7 @@ func _covered() -> bool:
 # A kind seen for the first time ever: kept, its line said over `watcher`, and told.
 func _see(data: CreatureData, watcher: PlayerBody) -> void:
 	perfil.keep_seen(data.id)
-	var line: String = _line(data)
+	var line: String = _line(data, watcher)
 	if not line.is_empty():
 		said.append(line)
 		_say(line, watcher, can_hurt(data))
@@ -214,8 +214,11 @@ static func total_kinds(catalog: ContentCatalog = null) -> int:
 	return count
 
 
-func _line(data: CreatureData) -> String:
+func _line(data: CreatureData, watcher: PlayerBody) -> String:
 	var locale: String = CoopSession.locale_of(session)
+	# un-tiburon-y-sangrando: "I'm not bleeding... yet" is not for whoever is.
+	if not data.bleeding_sight_line_es.is_empty() and watcher.meters.has_status(DataEnums.Status.BLEEDING):
+		return Habla.both(data.bleeding_sight_line_es, data.bleeding_sight_line_en, locale)
 	if session.climate.phase == DataEnums.DayPhase.NIGHT and not data.night_sight_line_es.is_empty():
 		return Habla.both(data.night_sight_line_es, data.night_sight_line_en, locale)
 	return Habla.both(data.sight_line_es, data.sight_line_en, locale)
