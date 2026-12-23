@@ -293,6 +293,47 @@ func test_a_new_player_past_a_full_party_is_told_it_is_full() -> void:
 	assert_eq(host.roster.size(), 4, "and only they are listed")
 
 
+func test_a_fifth_friend_whose_game_reads_late_is_still_told_it_is_full() -> void:
+	# quien-toca: over a real connection the refusal and the close behind it are read together, and
+	# the engine throws away what came before a close. Here the fifth reads once every ten frames.
+	var host := net.add_host(_island, true, true)
+	for i: int in 3:
+		var friend := net.add_client(_as(PlayerIdentity.create(), "Otro%d" % i))
+		assert_true(await _listed(host, friend), "friend %d is aboard" % i)
+	NetManager.last_failure = NetFailure.Reason.NONE
+	get_tree().multiplayer_poll = false
+	var fifth := net.add_client(_as(PlayerIdentity.create(), "Quinto"))
+	var fifth_id: int = net.peer_id(fifth)
+	for turn: int in 30:
+		for frame: int in 10:
+			for session: CoopSession in net.sessions:
+				if session != fifth:
+					session.multiplayer.poll()
+			await wait_process_frames(1)
+		fifth.multiplayer.poll()
+		if not _connected(fifth) and NetManager.last_failure != NetFailure.Reason.NONE:
+			break
+	get_tree().multiplayer_poll = true
+	assert_eq(NetManager.last_failure, NetFailure.Reason.FULL, "the fifth reads why")
+	fifth.multiplayer.multiplayer_peer.close()
+	var gone := func() -> bool: return not host.multiplayer.get_peers().has(fifth_id)
+	assert_true(await wait_until(gone, TIMEOUT_S), "and is let go")
+	assert_eq(host.roster.size(), 4, "the four stay")
+
+
+func test_a_refused_friend_who_does_not_hang_up_is_let_go() -> void:
+	var host := net.add_host(_island, true, true)
+	for i: int in 3:
+		assert_true(await _listed(host, net.add_client(_as(PlayerIdentity.create(), "Otro%d" % i))))
+	var fifth := net.add_client(_as(PlayerIdentity.create(), "Quinto"))
+	var fifth_id: int = net.peer_id(fifth)
+	var at_the_door := func() -> bool: return host._awaiting.get(fifth_id, 0.0) == CoopSession.REFUSED_LEAVES_S or not host.multiplayer.get_peers().has(fifth_id)
+	assert_true(await wait_until(at_the_door, TIMEOUT_S))
+	host._physics_process(CoopSession.REFUSED_LEAVES_S + 0.1)
+	assert_false(host.multiplayer.get_peers().has(fifth_id), "the seat past the party is free again")
+	assert_eq(host.roster.size(), 4)
+
+
 func test_a_takeover_while_the_old_copy_still_sends_is_clean() -> void:
 	# A second copy of Papo's game joins while the first is still connected and sending. The host
 	# can read the old copy's packets behind the join request in one poll; none may log an engine

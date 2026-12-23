@@ -18,7 +18,7 @@ profiles = Array[ExtResource("2_profile")]([SubResource("Resource_enet")])
 failure_texts = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("No se pudo conectar.", "Could not connect."),
 2: PackedStringArray("Nadie respondió en esa dirección. Revisa que la partida esté abierta y que Windows deje pasar el juego en la computadora del anfitrión. Si están en casas distintas, pídele la invitación de «Desde otra casa».", "Nobody answered at that address. Check that the game is open and that Windows lets it through on the host's computer. If you are in different houses, ask for the \"From another house\" invitation."),
-3: PackedStringArray("La partida está llena.", "The game is full."),
+3: PackedStringArray("La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.", "The game is full: four are already aboard. When one of them leaves, try again."),
 4: PackedStringArray("Esa partida ya no existe.", "That game no longer exists."),
 6: PackedStringArray("Esta versión del juego no puede hacer eso.", "This version of the game cannot do that."),
 7: PackedStringArray("La plataforma en línea no está disponible.", "The online platform is not available."),

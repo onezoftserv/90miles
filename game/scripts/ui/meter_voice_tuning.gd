@@ -17,6 +17,8 @@ extends Resource
 @export var settle_s: float = 1.0
 ## Seconds a line stays over its speaker.
 @export var show_s: float = 4.0
+## de-uno-en-uno: a friend waits with their line while somebody this near, in tiles, is speaking.
+@export var turn_tiles: float = 7.0
 ## The line's width in pixels before it wraps.
 @export var wrap_px: float = 112.0
 ## agua-dulce (ui-shell "Spoken water know-how"): thirst (its wellness) under this is thirsty enough

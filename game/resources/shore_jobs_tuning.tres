@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ShoreJobsTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shore_jobs_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+quiet_s = 8.0
+between_s = 25.0
+show_s = 6.0
+thirsty_below = 35.0
+drinks_each = 1
+meals_each = 1
+by_the_raft_tiles = 8.0
+play_tiles = 6.0

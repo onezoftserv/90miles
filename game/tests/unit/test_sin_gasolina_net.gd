@@ -113,6 +113,27 @@ func test_a_player_rowed_away_is_set_ashore_again_on_every_peer() -> void:
 	assert_gt(host.body(id).inventory.count_id(&"milordo"), 0, "another island, another jabita")
 
 
+# donde-se-metio: whoever plays on reads where their friend is and when they are back.
+func test_the_crew_list_says_who_was_caught_and_for_how_long() -> void:
+	var pair := await _pair()
+	var host := pair[0]
+	var id: int = net.peer_id(pair[1])
+	var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(host, CoopSession.HOST_ID, false)
+	assert_eq(RunHud.state_word(host.body(id), false), "")
+	CaptureRules.capture(host.body(id), host.body(CoopSession.HOST_ID), patrol)
+	assert_eq(RunHud.state_word(host.body(id), false), TeammateBlock.TAKEN_WORD, "tied up on the island")
+	_take(host, id)
+	assert_true(await wait_until(func() -> bool: return SinGasolina.of(host).left_s(host.body(id)) > 0.0, TIMEOUT_S))
+	hud.refresh()
+	var block := hud.teammates_panel.find_children("*", "TeammateBlock", true, false)[0] as TeammateBlock
+	assert_string_starts_with(block.state, "Preso ")
+	assert_string_ends_with(block.state, " s")
+	assert_eq(block.state_label.theme_type_variation, &"AlertLabel")
+	assert_lte(block.state_label.get_global_rect().end.x, hud.teammates_panel.get_global_rect().end.x, "inside the window")
+
+
 func test_nobody_is_set_down_where_no_friend_can_stand_with_them() -> void:
 	var host := net.add_host(_setup)
 	var first := await net.join(_setup)

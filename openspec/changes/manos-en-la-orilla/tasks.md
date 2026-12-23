@@ -1,0 +1,4 @@
+- [x] 1.1 `ShoreJobs`, `ShoreJobsTuning` and the lines in Spanish and English
+- [x] 1.2 On the HUD, out of the way of papers, screens and danger
+- [x] 1.3 Tests: `test_manos_en_la_orilla_net.gd` (four peers), `test_manos_en_la_orilla_solo.gd` (one player, offline)
+- [x] 1.4 Seen in four real windows
