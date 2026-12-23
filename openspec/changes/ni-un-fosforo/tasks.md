@@ -2,7 +2,7 @@
 
 - [ ] 1.1 `resources/medidas/fosforo.tres` with every text of `lines.md`, number 16, grade 2, clash `temporada`, rule `fosforo`; `on_saturdays` as task 4.1 finds. `candela_ajena.tres` (2 tiles, half a second, 3 s of grace) and its class.
 - [ ] 1.2 `Llama.near`: a lit fire, a lit stove, a raft's lamp, a flare, scrub that has flared, a light that burns in a hand or on the ground, an ember of 3 s. One question for all, with whose own hand does not count.
-- [ ] 1.3 The fire's site (laid and fed with no flame, lit when one comes), the small fire, the stove and the raft's lamp job ask it, each when the spec says; the refusals, with the lighter's and the flint's own line once a run.
+- [ ] 1.3 The fire's site (laid and fed with no flame, lit when one comes), the small fire, the stove and the raft's lamp job ask it, each when the spec says; the refusals, the job of the decoy fire (`job_decoy`) held back while nothing burns, with the lighter's and the flint's own line once a run.
 - [ ] 1.4 A light in the hand: catches in half a second, burns by day, goes out 3 s after it leaves the hand and at once in water; beside a fire it spends nothing. `WorldItem.lit`: a lamp or a torch on the ground keeps what the hand had. Driftwood as a light, piece after piece, and the relay (design D13, D16). The rows, the hint under a lit fire and the libreta's line.
 - [ ] 1.5 The raft's lamp, lit or out, through the launch, the crossing, a tow, the landing and a kept run (design D13); the squall ashore and at sea; catching again.
 - [ ] 1.6 Import, smoke and GUT pass.
