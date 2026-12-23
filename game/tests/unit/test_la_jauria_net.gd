@@ -230,6 +230,8 @@ func test_the_client_draws_the_dog_lying_growling_crouching_and_darting_and_its_
 	var theirs := _copy(papo, springer.name)
 	assert_true(await shells.wait(func() -> bool: return _state(theirs) == &"SET" and _sprite(theirs).animation == &"windup" and theirs.windup > 0.0, SYNC_S), "Papo draws it crouched, with the tell")
 	# The dart runs live on the host: Papo draws it leaping, and the bite lands on his body there.
+	# bien-comio-y-dormio: hungry, so his health moves by the bite alone.
+	on_host.meters.hunger = 40.0
 	var health: float = on_host.meters.health
 	springer.set_physics_process(true)
 	assert_true(await shells.wait(func() -> bool: return _state(theirs) == &"DART" and _sprite(theirs).animation == &"dart", SYNC_S), "then darting, drawn in its leap")

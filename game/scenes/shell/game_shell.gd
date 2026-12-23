@@ -230,6 +230,7 @@ func show_title() -> void:
 	title.join_requested.connect(show_join)
 	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
+	title.language_changed.connect(apply_language)
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
@@ -459,7 +460,7 @@ func show_lobby(is_host: bool) -> void:
 	lobby.pinta_changed.connect(func(pinta: String) -> void:
 		if is_instance_valid(session):
 			session.change_pinta(pinta))
-	lobby.show_roster(session.roster)
+	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
 	if is_host:
@@ -678,7 +679,7 @@ func _take_outside_join() -> void:
 func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
-		lobby.show_roster(session.roster)
+		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 		if not session.kept_run.is_empty():
 			_show_kept_run(lobby)
 
@@ -1071,6 +1072,10 @@ func _on_world_state(state: Dictionary) -> void:
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
+	# tu-parte-del-viaje: a guest who leaves a run, or loses it, finds their part of it if they come back.
+	var libreta := LibretaKeeper.of(session)
+	if libreta != null:
+		libreta.put_aside()
 	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.
@@ -1120,6 +1125,10 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void:
 	if new_peer == multiplayer.get_unique_id():
 		_choose_oficio(body)
+		# tu-parte-del-viaje: what they learned in it is still theirs at the end.
+		var recuerdos := RecuerdosKeeper.of(session)
+		if recuerdos != null:
+			recuerdos.watch(body)
 
 
 func _choose_oficio(body: PlayerBody) -> void:

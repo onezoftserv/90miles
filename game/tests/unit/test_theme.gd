@@ -13,6 +13,8 @@ const PALETTE_PATH: String = "res://assets/art/palette/master_palette.png"
 ## Each kit style the theme defines: [theme type, stylebox name, kit piece].
 const KIT_STYLES: Array[Array] = [
 	[&"HudPanel", &"panel", "window_dark"],
+	[&"HudWindow", &"panel", "window_dark"],
+	[&"ErrorLabel", &"normal", "window_alert"],
 	[&"HudPanelThin", &"panel", "window_thin"],
 	[&"HudStripBack", &"panel", "window_thin"],
 	[&"HudTab", &"panel", "tab_dark"],
@@ -123,7 +125,7 @@ func test_every_panel_and_button_is_a_kit_piece() -> void:
 
 func test_hud_windows_are_94_percent_opaque() -> void:
 	var theme := _theme()
-	for type: StringName in [&"HudPanel", &"HudPanelThin", &"HudStripBack"]:
+	for type: StringName in [&"HudPanel", &"HudWindow", &"HudPanelThin", &"HudStripBack"]:
 		var style := theme.get_stylebox(&"panel", type) as StyleBoxTexture
 		assert_almost_eq(style.modulate_color.a, 0.94, 0.001, String(type))
 	var note := theme.get_stylebox(&"panel", &"HudNote") as StyleBoxTexture

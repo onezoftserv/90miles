@@ -338,9 +338,17 @@ static func log_text(shown: Perfil) -> String:
 		elif entry["landed"]:
 			lines.append(Habla.t(LOG_LANDED) % [entry["number"], entry["days"]])
 		else:
-			var cause: String = Habla.t(entry["end"]) if not (entry["end"] as String).is_empty() else "—"
-			lines.append(Habla.t(LOG_LOST) % [entry["number"], entry["islands"], entry["days"], cause])
+			lines.append(Habla.t(LOG_LOST) % [entry["number"], entry["islands"], entry["days"], _ended_by(entry)])
 	return "\n".join(lines)
+
+
+# la-bitacora-en-tu-idioma: what ended a logged run, in the language of now; the word it was written with
+# when it kept no id, or one this game no longer has.
+static func _ended_by(entry: Dictionary) -> String:
+	var cause: StringName = DeathCause.checked(entry.get("died_of", ""), GameState.content, &"")
+	if not cause.is_empty():
+		return DeathCause.label(cause, GameState.content)
+	return Habla.t(entry["end"]) if not (entry["end"] as String).is_empty() else "—"
 
 
 ## los-puntos: the buy button of each boost, in table order.

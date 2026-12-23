@@ -19,6 +19,12 @@ const NO_BUTTON: String = "—"
 const JOIN: String = " / "
 const RANGE_JOIN: String = " … "
 const GROUP_MARK: String = " (en grupo)"
+## a-la-entrada: how the card writes a key, and a gamepad's button: the font draws "[E]" as a key's cap.
+const KEY_CAP: String = "[%s]"
+const BARE: String = "%s"
+const HEADS: StringName = &"PanelQuiet"
+## How far a row's band runs out past the words on each side.
+const BAND_OUT: float = 4.0
 ## The rows, top to bottom. `keys`: the actions whose keyboard keys the row shows (one action: all
 ## its keys; several: the first key of each). `range`: the first and last of a run of actions.
 ## `pad`: the actions whose gamepad buttons the row shows. `group`: only played with others.
@@ -82,6 +88,8 @@ func _ready() -> void:
 	back_button.pressed.connect(back_requested.emit)
 	change_button.pressed.connect(open_keys)
 	change_button.visible = false
+	grid.draw.connect(_draw_bands)
+	grid.sort_children.connect(grid.queue_redraw)
 	refresh()
 	back_button.grab_focus()
 
@@ -138,7 +146,7 @@ func refresh() -> void:
 	shown.clear()
 	grid.columns = 2 if TouchNames.on else 3
 	if not TouchNames.on:
-		_add_cells(["", KEYBOARD_HEADING, GAMEPAD_HEADING])
+		_add_cells(["", KEYBOARD_HEADING, GAMEPAD_HEADING], HEADS)
 	var text := HudText.load_default()
 	for row: Dictionary in ROWS:
 		var group: bool = row.get("group", false)
@@ -154,15 +162,23 @@ func refresh() -> void:
 				_add_cells([pad, label])
 			continue
 		shown[row["id"]] = PackedStringArray([label, keys, pad])
-		_add_cells([label, keys, pad])
+		_add_cells([label, keyboard_text(row, KEY_CAP), gamepad_text(row, text, KEY_CAP)])
 
 
-func _add_cells(texts: Array[String]) -> void:
+func _add_cells(texts: Array[String], look: StringName = &"PanelLabel") -> void:
 	for cell: String in texts:
 		var label := Label.new()
 		label.text = cell
-		label.theme_type_variation = &"PanelLabel"
+		label.theme_type_variation = look if cell != NO_BUTTON else HEADS
 		grid.add_child(label)
+
+
+# a-la-entrada: every other row on a band, so the eye keeps to one from its name to its button.
+func _draw_bands() -> void:
+	var band: Color = grid.get_theme_color(&"band")
+	for i: int in range(grid.columns, grid.get_child_count(), grid.columns * 2):
+		var cell := grid.get_child(i) as Control
+		grid.draw_rect(Rect2(-BAND_OUT, cell.position.y - 1.0, grid.size.x + 2.0 * BAND_OUT, cell.size.y + 2.0), band)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -172,39 +188,41 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
-## The keyboard column of `row`.
-static func keyboard_text(row: Dictionary) -> String:
+## The keyboard column of `row`, each key's name written as `cap` says.
+static func keyboard_text(row: Dictionary, cap: String = BARE) -> String:
 	if row.has("range"):
 		var ends: Array = row["range"]
-		return "%s%s%s" % [_first_key(ends[0]), RANGE_JOIN, _first_key(ends[ends.size() - 1])]
+		return "%s%s%s" % [_first_key(ends[0], cap), RANGE_JOIN, _first_key(ends[ends.size() - 1], cap)]
 	var actions: Array = row.get("keys", [])
 	if actions.size() == 1:
-		var all: PackedStringArray = _keys(actions[0])
+		var all: PackedStringArray = _keys(actions[0], cap)
 		return JOIN.join(all) if not all.is_empty() else NO_BUTTON
 	var firsts := PackedStringArray()
 	for action: StringName in actions:
-		var first: String = _first_key(action)
+		var first: String = _first_key(action, cap)
 		if not first.is_empty():
 			firsts.append(first)
 	return " ".join(firsts) if not firsts.is_empty() else NO_BUTTON
 
 
 ## The gamepad column of `row`: every button of a lone action; of several, one label each, the same one
-## once, and a shared first word ("Cruz ↑", "Cruz ↓") written once ("Cruz ↑ ↓").
-static func gamepad_text(row: Dictionary, text: HudText) -> String:
+## once. In plain words a shared first word ("Cruz ↑", "Cruz ↓") is written once ("Cruz ↑ ↓"); as caps each
+## is a cap of its own.
+static func gamepad_text(row: Dictionary, text: HudText, cap: String = BARE) -> String:
 	var labels := PackedStringArray()
 	var actions: Array = row.get("pad", [])
 	if actions.size() == 1:
-		labels = InputLabels.pad_labels(actions[0], text)
+		for label: String in InputLabels.pad_labels(actions[0], text):
+			labels.append(cap % label)
 		return JOIN.join(labels) if not labels.is_empty() else NO_BUTTON
 	for action: StringName in actions:
 		var label: String = InputLabels.label_for(action, InputLabels.Device.GAMEPAD, text)
-		if not label.is_empty() and not labels.has(label):
-			labels.append(label)
+		if not label.is_empty() and not labels.has(cap % label):
+			labels.append(cap % label)
 	if labels.is_empty():
 		return NO_BUTTON
-	if labels.size() == 1:
-		return labels[0]
+	if labels.size() == 1 or cap != BARE:
+		return " ".join(labels)
 	var word: String = labels[0].get_slice(" ", 0)
 	for label: String in labels:
 		if label.get_slice(" ", 0) != word or label.get_slice_count(" ") < 2:
@@ -216,7 +234,7 @@ static func gamepad_text(row: Dictionary, text: HudText) -> String:
 
 
 ## Every key bound to `action`, in its order, with Alt and Ctrl written before a modified key.
-static func _keys(action: StringName) -> PackedStringArray:
+static func _keys(action: StringName, cap: String = BARE) -> PackedStringArray:
 	var found := PackedStringArray()
 	if not InputMap.has_action(action):
 		return found
@@ -224,17 +242,17 @@ static func _keys(action: StringName) -> PackedStringArray:
 		var key := event as InputEventKey
 		if key == null:
 			continue
-		var name: String = key_word(key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode)
+		var name: String = cap % key_word(key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode)
 		if key.alt_pressed:
-			name = "Alt+" + name
+			name = cap % "Alt" + "+" + name
 		if key.ctrl_pressed:
-			name = "Ctrl+" + name
+			name = cap % "Ctrl" + "+" + name
 		found.append(name)
 	return found
 
 
-static func _first_key(action: StringName) -> String:
-	var all: PackedStringArray = _keys(action)
+static func _first_key(action: StringName, cap: String = BARE) -> String:
+	var all: PackedStringArray = _keys(action, cap)
 	return all[0] if not all.is_empty() else ""
 
 
