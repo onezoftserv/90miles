@@ -53,6 +53,12 @@ var marked: bool = false
 var _head := Vector2(0.0, HEAD_Y)
 var _clock_s: float = 0.0
 var _give_up_s: float = 0.0
+# Whether the last step had something to draw.
+var _shown: bool = false
+# The state last read, of which brain, and whether it is the giving up.
+var _read_brain: CreatureBrain = null
+var _read_state: int = -1
+var _read_gives_up: bool = false
 
 
 func _ready() -> void:
@@ -73,7 +79,7 @@ func step(delta: float) -> void:
 	fin = not creature.data.domains.has(CreatureData.Domain.LAND) and not creature.data.domains.has(CreatureData.Domain.AIR)
 	windup_shown = clampf(creature.windup, 0.0, 1.0)
 	_read_body(creature)
-	var now: bool = state_of(creature) == GIVE_UP_STATE
+	var now: bool = _is_giving_up(creature)
 	if now and not giving_up:
 		give_ups += 1
 		_give_up_s = 0.0
@@ -84,7 +90,21 @@ func step(delta: float) -> void:
 	var length_s: float = creature.data.give_up_s
 	give_up_t = clampf(_give_up_s / length_s, 0.0, 1.0) if now and length_s > 0.0 else (1.0 if now else 0.0)
 	_tint(creature)
-	queue_redraw()
+	# noche-con-cuatro: with nothing to draw, now or just before, there is nothing to draw again.
+	var shows: bool = windup_shown > 0.0 or giving_up
+	if shows or _shown:
+		queue_redraw()
+	_shown = shows
+
+
+# noche-con-cuatro: `state_of` is GIVE_UP_STATE, asked again only when the state is another one: it makes a
+# list and two strings each time.
+func _is_giving_up(creature: Creature) -> bool:
+	if creature.brain != _read_brain or creature.state_id != _read_state:
+		_read_brain = creature.brain
+		_read_state = creature.state_id
+		_read_gives_up = state_of(creature) == GIVE_UP_STATE
+	return _read_gives_up
 
 
 ## The creature's synced state as its brain names it, in lower case.
