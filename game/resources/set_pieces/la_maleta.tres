@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="PackedScene" path="res://scenes/art/la_maleta_look.tscn" id="4_look"]
+
+[sub_resource type="Resource" id="Effect_cocos"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"coco"
+count = 2
+
+[sub_resource type="Resource" id="Effect_comida_canned_food"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"canned_food"
+count = 3
+
+[sub_resource type="Resource" id="Choice_comida"]
+script = ExtResource("2_choice")
+id = &"comida"
+label_es = "La comida: 3 latas de carne rusa"
+label_en = "The food: 3 cans of Russian meat"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_comida_canned_food"), SubResource("Effect_cocos")])
+outcome_es = "Tres latas. Abajo había otro papel: «Yo sabía que ibas a coger la comida.»"
+outcome_en = "Three cans. There was another note under them: \"I knew you'd take the food.\""
+
+[sub_resource type="Resource" id="Effect_suero_suero_casero"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"suero_casero"
+count = 2
+
+[sub_resource type="Resource" id="Choice_suero"]
+script = ExtResource("2_choice")
+id = &"suero"
+label_es = "El suero: 2 pomos de suero casero, pa' la sed"
+label_en = "The suero: 2 bottles of suero casero, for thirst"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_suero_suero_casero"), SubResource("Effect_cocos")])
+outcome_es = "Dos pomos: uno con tu nombre y el otro con el de tu ex. A esa mujer no se le escapa na'."
+outcome_en = "Two bottles: one with your name on it and the other with your ex's. That woman doesn't miss a thing."
+
+[sub_resource type="Resource" id="Effect_botiquin_aloe"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"aloe"
+count = 3
+
+[sub_resource type="Resource" id="Effect_botiquin_cloth"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"cloth"
+count = 2
+
+[sub_resource type="Resource" id="Choice_botiquin"]
+script = ExtResource("2_choice")
+id = &"botiquin"
+label_es = "El botiquín: 3 sábilas y 2 trapos limpios"
+label_en = "The first-aid kit: 3 aloe and 2 clean rags"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_botiquin_aloe"), SubResource("Effect_botiquin_cloth"), SubResource("Effect_cocos")])
+outcome_es = "Sábila de su propia mata. Abajo había otro papel: «Y abrígate, que en el agua hace frío.»"
+outcome_en = "Aloe from her own plant. There was another note under it: \"And bundle up, it's cold on the water.\""
+
+[resource]
+script = ExtResource("1_piece")
+id = &"la_maleta"
+name_es = "La maleta de la suegra"
+name_en = "The mother-in-law's suitcase"
+description_es = "Una maleta de palo con tres cintos y un papel: «Mijo, coge UNA cosa na' más. Las tengo contás y me voy a enterar.» Firmado: tu suegra. Del palo cuelgan 2 cocos pa'l que llegue."
+description_en = "A wooden suitcase with three belts around it and a note: \"Mijo, take ONE thing and no more. I counted them and I will find out.\" Signed: your mother-in-law. From the pole hang 2 coconuts for whoever gets here."
+chain_ids = Array[StringName]([&"reef_traps", &"mangrove_maze", &"rock_colony", &"lighthouse_caridad"])
+min_island = 3
+scene = ExtResource("4_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_comida"), SubResource("Choice_suero"), SubResource("Choice_botiquin")])

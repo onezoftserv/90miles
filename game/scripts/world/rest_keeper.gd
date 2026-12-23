@@ -120,6 +120,8 @@ enum Note {
 	WAIT_STORM,
 	## el-sueno-que-paga: the only fire in reach burns low and the sleeper carries wood for it.
 	WOKE_LOW,
+	## a-la-primera: out on a crossing, where no hour nor fire makes it a bed.
+	AT_SEA,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -167,8 +169,9 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_NIGHT: &"rest_woke_night",
 	Note.WOKE_CLEAR: &"rest_woke_clear",
 	Note.WAIT_STORM: &"rest_wait_storm",
+	Note.AT_SEA: &"rest_no_bed_at_sea",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -497,7 +500,7 @@ func request_wake() -> void:
 func rest_for(peer: int) -> Note:
 	var body := _body(peer)
 	if body == null or not _can_act(peer, body):
-		return Note.NOT_TIME
+		return Note.AT_SEA if _session.has_left(peer) else Note.NOT_TIME
 	if _states.has(peer):
 		return Note.NONE
 	var why: Note = refusal_for(body)

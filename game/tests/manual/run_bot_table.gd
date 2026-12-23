@@ -31,6 +31,9 @@ extends Node
 ## default the careful player does it); each run also prints a "RUNBOT rest ..." line: siestas and nights
 ## lain down for, seconds of it, health that came back lying down, hot food eaten for a hurt, fires lit to
 ## sleep by.
+## la-que-no-salio: --inland=0|1 turns the walk to what somebody left far inland off or on for every policy
+## (RunBot.inland; by default the careful player goes); each run also prints a "RUNBOT inland ..." line:
+## things taken there and fittings made of them.
 ## el-hotel: and the fires lit to boil water (boil_fires), the cups that came off the sticks boiled
 ## (boiled), the raw cups drunk (raw_cups) and the drinks that made the drinker sick (sick).
 ## --seed-list=3,6,8 plays those seeds instead of --seeds/--from (the seeds whose fork offers an island).
@@ -122,6 +125,8 @@ var pull_ropes: bool = true
 var fish: int = -1
 ## bien-comio-y-dormio: -1 the policy's own resting of a hurt, 0 none, 1 always (RunBot.rest).
 var rest: int = -1
+## la-que-no-salio: -1 the policy's own, 0 nobody goes, 1 everybody does (RunBot.inland).
+var inland: int = -1
 ## la-misma-mar: the seas (RunBot.another_sea).
 var sea: int = 0
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
@@ -191,6 +196,8 @@ func _ready() -> void:
 			sea = int(arg.trim_prefix("--sea="))
 		elif arg.begins_with("--fish="):
 			fish = int(arg.trim_prefix("--fish="))
+		elif arg.begins_with("--inland="):
+			inland = int(arg.trim_prefix("--inland="))
 		elif arg.begins_with("--rest="):
 			rest = int(arg.trim_prefix("--rest="))
 		elif arg.begins_with("--norte-hurry="):
@@ -273,6 +280,7 @@ func _main() -> void:
 				bot.pull_ropes = pull_ropes
 				bot.fish = fish
 				bot.rest = rest
+				bot.inland = inland
 				bot.another_sea = sea
 				bot.run_flags = run_flags
 				bot.oficio = oficio
@@ -320,6 +328,8 @@ func _main() -> void:
 				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
 				var rested: Dictionary = report.get("rest", {})
 				print("RUNBOT rest seed=%d players=%d siestas=%d nights=%d rest_s=%d healed=%d meals=%d fires=%d" % [run_seed, party, int(rested.get("siestas", 0)), int(rested.get("nights", 0)), int(rested.get("rest_s", 0)), int(rested.get("healed", 0)), int(rested.get("meals", 0)), int(rested.get("fires", 0))])
+				var inland_got: Dictionary = report.get("inland", {})
+				print("RUNBOT inland seed=%d players=%d taken=%d fitted=%d" % [run_seed, party, int(inland_got.get(&"taken", 0)), int(inland_got.get(&"fitted", 0))])
 				var items: Dictionary = report.get("items", {})
 				var tallies: PackedStringArray = []
 				for id: StringName in items:

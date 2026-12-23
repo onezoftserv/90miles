@@ -24,7 +24,8 @@ extends Control
 ## an empty slot and an item with no use never are. Each slot's tooltip names its item and verb.
 ## item-card: while the card button (`item_card`: a key, or the left stick's click) is held on a
 ## slot that holds an item, the item's card (ItemCard) shows above the notice row with its weight,
-## uses and trade-offs; letting go hides it. A small hint right of the strip names the button.
+## uses and trade-offs; letting go hides it. a-la-primera: a tap leaves it open until the next, or until the
+## player walks off. A small hint right of the strip names the button.
 
 ## A use request went to the host: the slot, the item's use and the teammate's peer (0: the
 ## player themself).
@@ -457,6 +458,9 @@ func use_reason(plan: UsePlan, slot: int) -> ItemUser.Reason:
 ## A use that would do nothing names why (wasted_line).
 func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: PlayerBody = null) -> String:
 	var locale := _locale()
+	# con-el-mando-en-la-mano: on the ground with nobody to help, a sábila is no use and a drink is all.
+	if (reason == ItemUser.Reason.NO_USE or reason == ItemUser.Reason.DOWN) and UsePlan.may_stand_self(body, session):
+		return text.refusal(&"down_drink", locale)
 	if reason == ItemUser.Reason.NOTHING_TO_DO:
 		var item := ItemUser.item_at(body, slot)
 		# jaba-amarra: a bundle that cannot be opened has nowhere to put what is inside (la-nevera: in
@@ -468,6 +472,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 			return text.refusal(&"pockets_full", locale)
 		var target_name: String = session.player_name(session.peer_of(target)) if target != null and session != null else ""
 		return wasted_line(item.uses[use_index], body, target, target_name, text, locale)
+	# a-la-primera: a thing nobody uses from the hand (wood, a line, pliers) says where it says what it is for.
+	if reason == ItemUser.Reason.NO_USE and not _card_key.is_empty() and not row_on_glass.has_area():
+		return text.refusal(&"no_use_card", locale) % _card_key
 	if reason == ItemUser.Reason.CONDITION:
 		var missing := ItemUser.failed_condition(body, slot, use_index)
 		# la-leccion: Caridad's charts read the sky only at night, and only a clear one.
@@ -701,6 +708,9 @@ func toss_receiver() -> PlayerBody:
 # use under way cancels. One press makes at most one hand-over.
 func _update_give(delta: float) -> void:
 	if not _give_press.read(PlayerInput.one_press, _give_pressed(), _give_slot >= 0):
+		# a-la-primera: let go almost at once it was a tap, which put nothing down and said nothing.
+		if not PlayerInput.one_press and _give_slot >= 0 and _give_timer.elapsed_s < InteractPrompt.TAP_S:
+			notice.show_line(text.line(&"hold_it", _locale()) % InputLabels.label_for(GIVE_ACTION, device, text, _locale()))
 		_give_latched = false
 		_cancel_give()
 		return
@@ -1059,6 +1069,11 @@ func _show_line() -> void:
 		# At sea the use button is refused (design D11), so the line names no key and no verb.
 		if plan.use_index >= 0 and not at_sea():
 			verb = text.slot_use_verb(item.uses[plan.use_index], body.inventory.slots[selected], locale)
+			# lo-que-falta-por-decir: a long use says its seconds, as a long hold's prompt does: let go of a
+			# coconut halfway and nothing had happened, with nothing to say why.
+			var takes_s: float = item.uses[plan.use_index].time_s
+			if takes_s >= InteractPrompt.SAYS_TIME_S:
+				verb = "%s (%s)" % [verb, text.line(&"hold_seconds", locale) % ceili(takes_s)]
 			if plan.target != null and session != null:
 				teammate = session.player_name(plan.target_peer)
 			# damage-feedback (inventory-hud "Effect line"): what that use does, on the notice row.
@@ -1090,8 +1105,8 @@ func _show_line() -> void:
 		# suelta-algo: with nobody in reach the same key sets the stack down.
 		var droppable: bool = to == null and is_instance_valid(session) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 		line = item_line_text(shown_name, _use_key, verb, teammate)
-		# la-primera-pagina: the key that hits, for a weapon in hand; at sea nobody swings.
-		if item.weapon_damage > 0.0 and not at_sea():
+		# la-primera-pagina: the key that hits, for a weapon in hand; at sea nobody swings, nor on the ground.
+		if item.weapon_damage > 0.0 and not at_sea() and not body.downed:
 			line = with_give(line, _hit_key, text.line(&"hit", locale), "")
 		# con-nombre-y-apellido: with a dare standing, or three hands to choose from, the line over this one
 		# says what the keys do now.
@@ -1116,10 +1131,13 @@ func _show_line() -> void:
 	notice.show_rest("" if list_open.call() or hands_taken else effects)
 
 
-## Whether slot `index` holds an item with a use the use button would refuse now (dimmed).
+## Whether slot `index` holds an item with a use the use button would refuse now (dimmed). On the ground with
+## nobody to help, everything that would not stand the player up is.
 func refused_now(index: int) -> bool:
 	if not _has_body() or ItemUser.item_at(body, index) == null:
 		return false
+	if UsePlan.may_stand_self(body, session):
+		return not UsePlan.stands_up(body, index)
 	var plan := UsePlan.choose(body, index, session)
 	if plan.use_index < 0:
 		return false
@@ -1145,7 +1163,7 @@ func _show_dimming(force: bool) -> void:
 ## la-cura: whether slot `index` holds an item one of whose uses cures a status the player has now
 ## (the sábila while they bleed or are burnt). It reads the statuses every peer has synced.
 func cures_now(index: int) -> bool:
-	if not _has_body():
+	if not _has_body() or UsePlan.may_stand_self(body, session):
 		return false
 	var item: ItemData = ItemUser.item_at(body, index)
 	if item == null:

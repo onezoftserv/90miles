@@ -1,7 +1,7 @@
 extends GutTest
 ## animo-auras (survival-meters "Ánimo auras"), with exactly 1 player, offline unless a test says
 ## otherwise: an aura is a row of data that a creature, a structure's recipe or a set piece names;
-## company and a lit fire are two such rows with the numbers they always had; a place lifts or
+## company and a lit fire are two such rows (a fire lifts it since al-lao-de-la-candela); a place lifts or
 ## sinks Ánimo only within its radius; auras of one id count once; the HUD's trend mark shows it;
 ## and an island's set piece stands on the same cell wherever it is worked out.
 
@@ -73,7 +73,7 @@ func test_company_and_fire_are_rows_with_the_numbers_they_always_had() -> void:
 	assert_almost_eq(company.morale_per_s, tuning.morale_company_per_s, 0.000001, "+2 a minute")
 	assert_eq(company.radius_tiles, tuning.company_radius_tiles, "within 5 tiles")
 	assert_true(company.keeps_company)
-	assert_eq(fire.morale_per_s, 0.0, "a fire only stops the night's drain")
+	assert_almost_eq(fire.morale_per_s * 60.0, 4.0, 0.001, "al-lao-de-la-candela: sitting by a fire lifts it")
 	assert_eq(fire.radius_tiles, tuning.company_radius_tiles)
 	assert_true(fire.keeps_company)
 	assert_null(table.aura(&""), "no id, no aura")
@@ -171,10 +171,27 @@ func test_a_lit_fire_is_an_aura_and_its_embers_are_not() -> void:
 	add_child_autofree(fire)
 	fire.add_to_group(PlayerBody.FIRE_GROUP)
 	assert_eq(AnimoAuras.around(body).ids, [table.fire_id] as Array[StringName])
-	assert_eq(SurvivalRules.morale_rate(body._meter_context(), body.meters.tuning), 0.0, "the fire holds the night off")
+	assert_eq(SurvivalRules.morale_rate(body._meter_context(), body.meters.tuning), table.aura(table.fire_id).morale_per_s, "the fire holds the night off, and lifts")
 	fire.remove_from_group(PlayerBody.FIRE_GROUP)
 	assert_true(AnimoAuras.around(body).ids.is_empty())
 	assert_almost_eq(SurvivalRules.morale_rate(body._meter_context(), body.meters.tuning), -body.meters.tuning.morale_alone_night_per_s, 0.000001)
+
+
+func test_a_lone_player_sunk_at_night_gets_the_color_back_beside_a_fire() -> void:
+	var body := _spawn()
+	body.climate = _climate(P.NIGHT)
+	body.meters.morale = 15.0
+	_step(body, DT)
+	assert_true(body.meters.hallucinating, "as low as it goes")
+	var fire := Node2D.new()
+	fire.position = Vector2(2.0 * TILE, 0.0)
+	add_child_autofree(fire)
+	fire.add_to_group(PlayerBody.FIRE_GROUP)
+	body.meters.morale_event(SurvivalMeters.MoraleEvent.FIRE_LIT)
+	assert_true(body.meters.hallucinating, "lighting it is not enough")
+	_step(body, 76.0)
+	assert_gt(body.meters.morale, 25.0)
+	assert_false(body.meters.hallucinating, "a minute and a quarter beside it is")
 
 
 func test_a_built_structure_carries_its_recipes_aura_only_while_lit() -> void:

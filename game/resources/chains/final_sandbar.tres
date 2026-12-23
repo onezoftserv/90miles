@@ -82,6 +82,9 @@ raftless_kit = Dictionary[StringName, int]({
 &"rope": 6,
 &"driftwood": 6
 })
+loose_raft_kit = Dictionary[StringName, int]({
+&"rope": 1
+})
 grid_size = Vector2i(64, 48)
 edge_margin_tiles = 8
 land_fraction = Vector2(0.04, 0.07)
