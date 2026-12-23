@@ -246,7 +246,7 @@ A dead player's crab (`de-cangrejo`) SHALL be drawn on every peer digging its wa
 - **THEN** there is no crab, as the run is over
 
 ### Requirement: The dominoes have a table
-While players sit at the dominoes, every peer SHALL draw a table between them, each player sitting round it and facing it, at most 14 pixels from their own place. With one player the table stands beside them and the nearest companion who may take the seat is drawn sitting across from them. Tiles are laid one after another with a lean and a slap, and washed when the hand is out. The table is set down when the game starts and fades when it ends. It is drawing only: nothing is sent, and the rules of the game do not know of it.
+While players sit at the dominoes, every peer SHALL draw a table between them, each player sitting round it and facing it, at most 14 pixels from their own place. With one player the table stands beside them and the nearest companion who may take the seat is drawn sitting across from them. Tiles are laid one after another with a lean and a slap, and washed when the hand is out, at a hand's own pace however fast the night runs meanwhile. The table is set down when the game starts and fades when it ends. It is drawing only: nothing is sent, and the rules of the game do not know of it.
 
 #### Scenario: Solo, a game with Papo
 - **GIVEN** one offline player with Papo and the dominoes, by a fire at night

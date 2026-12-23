@@ -252,6 +252,24 @@ func test_solo_the_dominoes_are_played_across_a_table() -> void:
 	assert_true(String(papo.look.life.animation).begins_with("idle"))
 
 
+func test_solo_the_night_at_the_table_races_and_the_tiles_do_not() -> void:
+	var shell := rig.shell()
+	var body := shell.session.body(1)
+	var table := DominoTable.furnish(shell.session)
+	table.set_process(false)
+	body.rest_state = PlayerBody.REST_TABLE
+	table.step(1.0)
+	var slaps: Array[int] = [0]
+	table.slapped.connect(func() -> void: slaps[0] += 1)
+	var was: float = Engine.time_scale
+	Engine.time_scale = (shell.session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper).tuning.table_rate
+	# Ten seconds of the player's, while the world runs a minute.
+	for i: int in 600:
+		table._process(Engine.time_scale / 60.0)
+	Engine.time_scale = was
+	assert_between(slaps[0], 3, 6, "a tile every two seconds or so, as a hand lays them")
+
+
 func test_solo_caught_you_walk_with_your_hands_tied() -> void:
 	var shell := rig.shell()
 	var body := shell.session.body(1)

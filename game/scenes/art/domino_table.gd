@@ -91,8 +91,10 @@ func _ready() -> void:
 	visible = false
 
 
+# el-sueno-cunde: a night at the table runs several times faster, and the game on it is there to be watched:
+# its tiles go at the pace a hand moves.
 func _process(delta: float) -> void:
-	step(delta)
+	step(EarClock.s(delta))
 
 
 ## One frame of the game, or a look for one a few times a second.
