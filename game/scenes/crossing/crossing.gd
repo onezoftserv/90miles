@@ -95,7 +95,7 @@ var fins: Dictionary[int, Vector2] = {}
 var shooed: Dictionary[int, bool] = {}
 
 ## coop-hands "Raft stations": the rider on watch at the bow (the vigía), or 0; the beats warned
-## early because of one (beat index -> true); and each achicador's quick-plug window (peer -> the
+## early because of one, or by the raft's lamp (beat index -> true); and each achicador's quick-plug window (peer -> the
 ## crossing time it ends). The host decides all three; clients hold what it sent.
 var lookout: int = 0
 var early: Dictionary[int, bool] = {}
@@ -337,6 +337,7 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	route = started
 	plan = rolled
 	_peers = peer_ids.duplicate()
+	add_to_group(LightKeeper.FIXED_GROUP)
 	serial = number
 	origin = Vector2(number * ORIGIN_STEP_PX, ORIGIN_Y_PX)
 	# Swimmers and board riders share no vessel: the shared one has no integrity, so no deck or lashing.
@@ -706,12 +707,38 @@ func early_lead_s() -> float:
 	return tuning.vigia_lead_s if lookout != 0 else 0.0
 
 
-## Whether beat `index` was warned early by a lookout.
+## Whether beat `index` was warned early, by a lookout or by the raft's lamp.
 func warned_early(index: int) -> bool:
 	return early.has(index)
 
 
-## The rocks and debris a lookout has called that are still beyond the sea's north edge.
+## Seconds before its usual warning that rock or debris `index` was called: the vigía's lead, or the
+## lamp's with nobody on watch; 0 when it was not.
+func called_lead_s(index: int) -> float:
+	if not early.has(index):
+		return 0.0
+	return tuning.lamp_lead_s if lookout == 0 and farol_lit() else tuning.vigia_lead_s
+
+
+## lo-que-dice-la-mar: whether the raft's lamp burns now: fitted, on a raft that floats, in the phases
+## every light is lit in. Every peer reads it alike.
+func farol_lit() -> bool:
+	if finished or not integrity.intact() or not fittings.has(LightTuning.standard().raft_fitting_id):
+		return false
+	var keeper := LightKeeper.of(_session)
+	return keeper != null and keeper.lit_now()
+
+
+## The raft's lamp as a fixed light (LightKeeper.FIXED_GROUP): its light on the deck while it burns.
+func light_kind_now() -> LightKind:
+	return LightTuning.standard().raft_kind if farol_lit() else null
+
+
+func light_point() -> Vector2:
+	return to_global(deck_center())
+
+
+## The rocks and debris a lookout or the lamp has called that are still beyond the sea's north edge.
 func early_beats() -> Array[CrossingBeat]:
 	var list: Array[CrossingBeat] = []
 	if plan == null:
@@ -763,17 +790,36 @@ func is_tangled() -> bool:
 
 
 ## el-sargazo, host: a sargassum mat caught the vessel (`beat_hits_vessel`): paddling is halved for
-## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it.
+## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it;
+## what does not fit in their bag floats beside the deck (all of it, by the first of them, when nobody
+## has room: lo-que-dice-la-mar).
 func tangle_in(_beat: CrossingBeat) -> void:
 	tangled_until_s = maxf(tangled_until_s, elapsed_s + tuning.sargassum_hold_s)
+	var hands: PlayerBody = null
+	var got: int = 0
 	for peer: int in _peers:
-		if rider_state(peer) != Rider.ABOARD:
+		var body := body_of(peer) if rider_state(peer) == Rider.ABOARD else null
+		if body == null or body.meters.dead:
 			continue
-		var body := body_of(peer)
-		if body != null and not body.meters.dead and body.inventory.add(SARGASSUM_FISH, tuning.sargassum_fish) > 0:
-			fished += 1
+		got = body.inventory.add(SARGASSUM_FISH, tuning.sargassum_fish)
+		if got > 0 or hands == null:
+			hands = body
+		if got > 0:
 			break
+	if hands != null:
+		fished += 1
+		if got < tuning.sargassum_fish:
+			hands.inventory.overflowed.emit(SARGASSUM_FISH, tuning.sargassum_fish - got, -1, -1.0)
 	_dirty = true
+
+
+## lo-que-dice-la-mar, host: what had no room in the bag of `body`, a rider of this crossing, floats
+## beside their deck (CrossingOverboard.lay). The player asks it by name when their bag overflows at sea.
+## False when they do not ride here or there is no deck.
+func lay_afloat(body: PlayerBody, item_id: StringName, count: int, uses: int, spoil_left_s: float) -> bool:
+	if finished or not _peers.has(peer_of(body)):
+		return false
+	return not overboard.lay(self, peer_of(body), item_id, count, uses, spoil_left_s).is_empty()
 
 
 ## el-sargazo: the riders' line while a mat floats on the sea ahead (it is drawn already); empty with
@@ -1618,11 +1664,7 @@ func _enter_rider(peer: int, index: int) -> void:
 func _bind_body(body: PlayerBody) -> void:
 	body.terrain = sea
 	body.swim_energy_factor = 0.0
-	var rect := sea_rect()
-	body.camera.limit_left = int(rect.position.x)
-	body.camera.limit_top = int(rect.position.y)
-	body.camera.limit_right = int(rect.end.x)
-	body.camera.limit_bottom = int(rect.end.y)
+	body.hold_inside(Rect2i(sea_rect()))
 
 
 func _make_point(kind: RescuePoint.Kind, swimmer: int, hold_s: float) -> RescuePoint:
@@ -1861,8 +1903,8 @@ func _sync_shoo_points() -> void:
 # Host (coop-hands "Vigía"): who stands watch. A rider counts while aboard, untied, on their feet,
 # connected, not paddling and within reach of their bow spot; after `vigia_stand_s` of that they
 # are the lookout, and stay it until they stop counting (the first such rider in rider order when
-# the watch is free). While there is one, each rock and debris within the vigía's lead of its usual
-# warning is called early.
+# the watch is free). While there is one, or with the raft's lamp lit, each rock and debris within the
+# lead of its usual warning is called early.
 func _watch_bow(delta: float) -> void:
 	var paddling: Array[int] = _active_paddlers()
 	var reach_px: float = tuning.vigia_reach_tiles * TILE_PX
@@ -1880,14 +1922,15 @@ func _watch_bow(delta: float) -> void:
 	if watch != lookout:
 		lookout = watch
 		_dirty = true
-	if lookout == 0:
+	var lead: float = maxf(early_lead_s(), tuning.lamp_lead_s if farol_lit() else 0.0)
+	if lead <= 0.0:
 		return
 	for index: int in plan.events.size():
 		var beat := plan.events[index] as CrossingBeat
 		if (beat.kind != CrossingBeat.Kind.ROCK and beat.kind != CrossingBeat.Kind.DEBRIS) or early.has(index):
 			continue
 		var usual_s: float = beat.time_s - tuning.hazard_lead_s
-		if elapsed_s >= usual_s - tuning.vigia_lead_s - EPSILON_S and elapsed_s < usual_s - EPSILON_S:
+		if elapsed_s >= usual_s - lead - EPSILON_S and elapsed_s < usual_s - EPSILON_S:
 			early[index] = true
 			_dirty = true
 

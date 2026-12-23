@@ -47,7 +47,7 @@ func _at(node: Node2D) -> Vector2:
 
 # The rect of a sign of `size` px for something at `point` (HUD pixels, out of the view).
 func _edge_rect(point: Vector2, size_px: Vector2) -> Rect2:
-	var frame: Rect2 = SiteArrow.FRAME
+	var frame: Rect2 = SiteArrow.frame
 	var half: Vector2 = size_px / 2.0
 	var centre: Vector2 = SiteArrow.place(point).get_center().clamp(frame.position + half, frame.end - half)
 	var blocked: Array[Rect2] = []

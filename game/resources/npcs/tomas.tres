@@ -35,6 +35,8 @@ flask_max = 60.0
 flask_sip = 20.0
 flask_sip_below = 60.0
 flask_fills = Dictionary[StringName, float]({
+&"agua_hervida": 50.0,
+&"bolsa_de_agua": 50.0,
 &"coco": 30.0,
 &"rain_cup": 50.0,
 &"still_cup": 60.0,

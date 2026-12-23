@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Modifier_mania"]
 script = ExtResource("2_modifier")
 stat = 7
-value = 0.8
+value = 0.9
 
 [resource]
 script = ExtResource("1_background")

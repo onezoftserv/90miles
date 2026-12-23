@@ -124,7 +124,7 @@ func test_the_bolero_rests_and_the_guaguanco_speeds_the_work() -> void:
 	var recipe := _work()
 	body.crafter.cancel()
 	var slow: float = body.crafter.recipe_time(recipe)
-	assert_almost_eq(slow, 100.0 / 0.8, 0.001, "the Músico's manía, with no song")
+	assert_almost_eq(slow, 100.0 / 0.9, 0.001, "the Músico's manía, with no song")
 	sabor.value = tuning.song(&"guaguanco").threshold
 	assert_true(sabor.play())
 	assert_eq(sabor.song_id, &"guaguanco")

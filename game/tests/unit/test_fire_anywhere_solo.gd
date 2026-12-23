@@ -187,8 +187,8 @@ func test_the_fogatica_is_data_2_driftwood_and_tinder_12_s_10_energy_150_s() -> 
 	assert_eq(recipe.ground_energy, 10.0)
 	assert_eq(recipe.fast_tool, DataEnums.Capability.LIGHT_FIRE, "a lighter or flint makes it quicker")
 	assert_eq(recipe.burn_s, 150.0)
-	# el-manglar: and the hardwood hammock, the mangrove maze's dry ground.
-	assert_eq(recipe.placement_terrain, [T.BEACH, T.DUNE, T.ROCK, T.SCRUB, T.SHINGLE, T.HAMMOCK] as Array[DataEnums.Terrain])
+	# el-manglar: and the hardwood hammock, the mangrove maze's dry ground; lo-armado-cumple: and the cliff top.
+	assert_eq(recipe.placement_terrain, [T.BEACH, T.DUNE, T.ROCK, T.SCRUB, T.SHINGLE, T.HAMMOCK, T.CLIFF] as Array[DataEnums.Terrain])
 	assert_eq(recipe.name_es, "Fogatica")
 	assert_true(SitePlacer.grounds(recipe))
 	assert_false(SitePlacer.places(recipe), "never a bench site")

@@ -830,6 +830,10 @@ func _step() -> void:
 		if agent.meter_s >= METER_STEP_S - 0.000001:
 			body.call(&"_tick_meters", agent.meter_s)
 			agent.meter_s = 0.0
+		# cada-oficio-cumple: the Músico's meter and his songs (their own frame is paused with the tree).
+		var sabor := Sabor.of(body)
+		if sabor != null:
+			sabor.step(delta)
 		body.spot_shown = body.spot_fraction()
 	var spawner := session.get_node_or_null(^"Creatures")
 	for node: Node in session.entities.get_children():
@@ -957,6 +961,8 @@ func _step() -> void:
 			burning.roast.advance(delta)
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
+	# sin-gasolina: who was rowed away waits to be set ashore again.
+	SinGasolina.of(session).call(&"_physics_process", delta)
 	for node: Node in shell.crossings.duplicate():
 		if is_instance_valid(node):
 			(node as Crossing).advance(delta)
@@ -1837,6 +1843,9 @@ func _choose(agent: Agent) -> void:
 	# la-cama: after it, a worn careful bot sleeps a day in the family's bed before the raft leaves.
 	if _bed_errand(agent):
 		return
+	# cada-oficio-cumple: a Músico with a song that speeds the work plays it before he goes on building.
+	if _play_song(agent):
+		return
 	var raft := _raft()
 	# agua-dulce: with a nailon and a jug, every island starts with a still in the sun: nobody knows
 	# how long the stay will be, and the jug comes back before the launch.
@@ -1866,6 +1875,34 @@ func _choose(agent: Agent) -> void:
 	if _explore(agent):
 		return
 	_begin_wait(agent, body.global_position, 5.0)
+
+
+# cada-oficio-cumple: a Músico whose Sabor opens a song that makes work faster plays it on his
+# instrument, with no patrol boat in earshot. Without it the table would measure a Músico who never
+# plays. True when it gave the agent the task.
+func _play_song(agent: Agent) -> bool:
+	var body := agent.body
+	var sabor := Sabor.of(body)
+	if policy == Policy.IDLE or sabor == null or sabor.tuning == null or not sabor.is_musician() or sabor.song() != null:
+		return false
+	var next: SaborSong = sabor.tuning.song_for(sabor.value)
+	if next == null or next.work_factor <= 1.0:
+		return false
+	for slot: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, slot)
+		if item == null:
+			continue
+		for use: int in item.uses.size():
+			for effect: EffectData in item.uses[use].effects:
+				if effect.kind != EffectData.Kind.NOISE or not sabor.tuning.instrument_sources.has(effect.ref_id):
+					continue
+				for boat: Creature in LaunchSight.boats_of(session):
+					if boat.global_position.distance_to(body.global_position) <= (effect.radius_tiles + 2.0) * TILE:
+						return false
+				_note("peer %d: plays %s (sabor %.0f, energy %.0f)" % [agent.peer, next.id, sabor.value, body.meters.energy])
+				_begin_use(agent, slot, use)
+				return true
+	return false
 
 
 # el-respiro: no strength left and no food in hand: the bot stands still for the breather before

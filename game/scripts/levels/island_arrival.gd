@@ -62,9 +62,6 @@ static func landing_positions(built: IslandLayout, peer_ids: Array[int]) -> Dict
 	return positions
 
 
-## Keeps `body`'s camera inside the island.
+## Keeps `body` and its camera inside the island.
 static func fit_camera(body: PlayerBody, bounds: Rect2i) -> void:
-	body.camera.limit_left = bounds.position.x
-	body.camera.limit_top = bounds.position.y
-	body.camera.limit_right = bounds.end.x
-	body.camera.limit_bottom = bounds.end.y
+	body.hold_inside(bounds)

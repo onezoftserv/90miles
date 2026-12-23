@@ -66,6 +66,10 @@ var spot_shown: float = 0.0
 var downed: bool = false
 ## The player left the island by a route (escape-routes): hidden, not simulated, not ticked.
 var left_island: bool = false
+## la-orilla-del-mapa (player-movement "The edge of the map"): where this body's own steps may take it, in
+## world pixels: the island's or the crossing's ground less half a tile, so it never leaves the picture.
+## No size (a scene that sets none) holds nobody.
+var room: Rect2 = Rect2()
 ## la-piedra (player-movement "Falling off a cliff"): the falls off a cliff this body has taken. The
 ## host counts them as it steps the body; every other peer hears of each from the host (a client's
 ## replayed steps never count one twice). The HUD's notice reads the local body's.
@@ -244,6 +248,7 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 	stealth_state = result.stealth
 	velocity = (result.velocity + wind) * TILE_SIZE
 	_move(velocity * delta)
+	_keep_in_room()
 	if stepped_from != NO_STEP:
 		_check_fall(stepped_from)
 
@@ -456,12 +461,18 @@ func _downed_teammates() -> int:
 ## This player rides a crossing: they left the island by a route (the session's departures, the rule
 ## UsePlan refuses item use at sea by), or they walk on a crossing's sea under way in the session. Read
 ## by duck typing: naming the crossing's class here would preload its scene from the player's script.
-# remainder-drop: host. A remainder with no room in the bag is laid where the player stands. On a
-# crossing there is no ground to lay it on, and it goes over the side.
+# remainder-drop: host. What has no room in the bag is laid where the player stands. On a crossing
+# there is no ground to lay it on: it goes over the side and floats beside the deck a while
+# (lo-que-dice-la-mar; asked by name, as `_departed` reads the crossing).
 func _on_inventory_overflowed(item_id: StringName, count: int, uses: int, spoil_left_s: float) -> void:
-	if not is_inside_tree() or not multiplayer.is_server() or left_island or _departed():
+	if not is_inside_tree() or not multiplayer.is_server():
 		return
 	var session := CoopSession.of(self)
+	if left_island or _departed():
+		for child: Node in session.get_children() if session != null else []:
+			if child.has_method(&"lay_afloat") and child.call(&"lay_afloat", self, item_id, count, uses, spoil_left_s):
+				return
+		return
 	if session != null:
 		var laid: WorldItem = session.spawn_pickup(item_id, count, position, 0.0, position + HANDS_PX)
 		if laid != null:
@@ -564,6 +575,23 @@ func _move(motion: Vector2) -> void:
 	var collision := move_and_collide(motion)
 	if collision != null:
 		move_and_collide(collision.get_remainder().slide(collision.get_normal()))
+
+
+# la-orilla-del-mapa: no stroke, current or wind carries the body past the edge of the map, where the
+# camera does not go. A captive goes where the soldiers' boat takes them.
+func _keep_in_room() -> void:
+	if room.has_area() and not captive:
+		position = position.clamp(room.position, room.end)
+
+
+## la-orilla-del-mapa: the ground `ground` (world pixels) is all there is for this body: its camera stays
+## inside it, and so do its own steps.
+func hold_inside(ground: Rect2i) -> void:
+	camera.limit_left = ground.position.x
+	camera.limit_top = ground.position.y
+	camera.limit_right = ground.end.x
+	camera.limit_bottom = ground.end.y
+	room = Rect2(ground).grow(-TILE_SIZE * 0.5)
 
 
 ## la-piedra: one more fall for this body, and `fell`. The host calls it from the body's step; the

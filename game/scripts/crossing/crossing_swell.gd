@@ -129,7 +129,7 @@ func land(crossing: Crossing, beat: CrossingBeat) -> Array[int]:
 			if board != null and board.intact():
 				board.hit(tuning.board_hit)
 	elif not anyone_braced and crossing.integrity.intact():
-		crossing.integrity.hit(tuning.hit)
+		crossing.integrity.hit(tuning.hit * crossing.eased_hit())
 	for peer: int in swept:
 		crossing.throw_in(peer)
 	holders.clear()

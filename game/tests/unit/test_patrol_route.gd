@@ -406,6 +406,23 @@ func _chase_swimmer(tiles: float) -> PlayerBody:
 	return swimmer
 
 
+# sin-gasolina: nobody can free them there, so the boat does not keep them for the rest of its lap.
+func test_a_swimmer_hauled_aboard_is_taken_ten_seconds_later() -> void:
+	var swimmer := _chase_swimmer(5.0)
+	var handed: Array[PlayerBody] = []
+	brain.rowed_out.connect(func(captives: Array[PlayerBody], _landing: Vector2) -> void: handed.append_array(captives))
+	var held_s: float = 0.0
+	for i: int in 400:
+		boat.advance(STEP_S)
+		if not handed.is_empty():
+			break
+		held_s += STEP_S if brain.aboard.has(swimmer) else 0.0
+	assert_eq(handed, [swimmer] as Array[PlayerBody])
+	assert_almost_eq(held_s, 10.0, 0.5)
+	assert_true(brain.aboard.is_empty())
+	assert_true(brain.in_sight(), "its lap goes on")
+
+
 func test_the_chase_hauls_a_still_swimmer_aboard_after_2_s_within_a_tile() -> void:
 	var swimmer := _chase_swimmer(5.0)
 	var clock_at: float = brain.clock_s
