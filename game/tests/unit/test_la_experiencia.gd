@@ -49,9 +49,9 @@ func test_a_loss_adds_a_level_and_a_landing_takes_two_within_0_to_8() -> void:
 
 func test_what_each_level_does() -> void:
 	assert_almost_eq(Experiencia.drain_factor(0), 1.0, TOLERANCE)
-	assert_almost_eq(Experiencia.drain_factor(3), 0.912673, TOLERANCE, "x0.97 three times")
-	assert_almost_eq(Experiencia.drain_factor(8), pow(0.97, 8), TOLERANCE)
-	assert_gte(Experiencia.drain_factor(99), 0.76, "never under the floor")
+	assert_almost_eq(Experiencia.drain_factor(3), 0.857375, TOLERANCE, "x0.95 three times")
+	assert_almost_eq(Experiencia.drain_factor(8), pow(0.95, 8), TOLERANCE)
+	assert_gte(Experiencia.drain_factor(99), 0.66, "never under the floor")
 	assert_almost_eq(Experiencia.downed_bonus_s(4), 20.0, TOLERANCE)
 	assert_almost_eq(Experiencia.patrol_bonus_s(2), 20.0, TOLERANCE)
 	# sin-regalo: a share of the island's own stock, rounded to the nearest unit.
@@ -186,14 +186,14 @@ func test_the_secret_cay_never_grows() -> void:
 
 func test_the_recuerdos_page_says_what_the_level_eases_and_how_it_moves() -> void:
 	var at_3: String = RecuerdosScreen.easing_text(3)
-	assert_string_contains(at_3, "Sed y hambre −9%")
+	assert_string_contains(at_3, "Sed y hambre −14%")
 	assert_string_contains(at_3, "coco y madera +75% por isla")
 	assert_string_contains(at_3, "30 s más")
 	assert_string_contains(at_3, "aguantas 15 s más")
 	assert_string_contains(at_3, "pierde 15% menos con cada golpe y 30% menos al llegar")
 	assert_string_contains(at_3, "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles; si lo dejas a medias, igual.")
 	var at_8: String = RecuerdosScreen.easing_text(8)
-	assert_string_contains(at_8, "Sed y hambre −22%")
+	assert_string_contains(at_8, "Sed y hambre −34%")
 	assert_string_contains(at_8, "coco y madera +200% por isla")
 	assert_string_contains(at_8, "80 s más")
 	assert_string_contains(at_8, "aguantas 40 s más")

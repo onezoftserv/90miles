@@ -34,6 +34,11 @@ func test_thirst_halves_at_night() -> void:
 	assert_eq(tuning.thirst_night_factor, 0.5)
 
 
+func test_a_solas_alone_thirst_is_a_fifth_faster_and_the_night_takes_nothing_off() -> void:
+	assert_almost_eq(tuning.thirst_lone_factor, 1.2, 1e-6)
+	assert_eq(tuning.thirst_lone_night_factor, 1.0)
+
+
 func test_empty_thirst_drains_2_health_per_s() -> void:
 	assert_eq(tuning.dry_health_per_s, 2.0)
 

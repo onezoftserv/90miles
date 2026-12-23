@@ -120,7 +120,7 @@ func _moved(before: int, after: int, landed: bool = false) -> RunSummary:
 func test_solo_a_lost_run_says_what_gets_easier() -> void:
 	var said: String = SummaryScreen.experiencia_text(_moved(2, 3))
 	assert_string_contains(said, "Ayuda del mar: 3 (antes 2). Ya sabes dónde 'tá el agua.")
-	assert_string_contains(said, "sed y hambre −9%, coco y madera +75% por isla")
+	assert_string_contains(said, "sed y hambre −14%, coco y madera +75% por isla")
 
 
 func test_solo_a_landing_is_respected_and_a_champion_is_known() -> void:
