@@ -74,7 +74,8 @@ func test_the_streams_numbers_are_data() -> void:
 	assert_eq(drift_tuning.stream_push(BAND.FINAL), 0.0, "the final crossing rides the Strait's")
 	assert_eq(drift_tuning.stream_push(-1), 0.0, "no band, no Stream")
 	assert_eq(text.stream_line_s, 6.0)
-	assert_eq(text.stream_opening.size(), 2, "Spanish, then English")
+	assert_eq(text.stream_opening.size() % 2, 0, "Spanish, then English")
+	assert_gte(LineWays.count(text.stream_opening), 3, "in three ways (con-mas-cuento)")
 
 
 func test_with_current_copies_a_slower_route_and_keeps_the_rest() -> void:

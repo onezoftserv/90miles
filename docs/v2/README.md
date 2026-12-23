@@ -10,7 +10,7 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos` and `la-lata` (two each) and `felo-y-el-tareco` (three); their task lists say where each one ends. The two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue` and `hay-puesto` (two each), `felo-y-el-tareco` and `y-la-balsa-otra-vez` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
 
@@ -27,6 +27,12 @@ One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `do
 | 7 | `la-lata` | On islands 3 and 4, one thing left in an old tin waits for your next trip, unless somebody got there first and left a note | `quien-es-el-ultimo`, `que-viaje-es`, `el-amarillo`, `a-mano-alzada` |
 | 8 | `vecinos-que-vuelven` | Two more neighbours, whom you find again on the next beach | `vecinos-de-mar` |
 | 9 | `se-vende-balsa` | Leave a raft behind and the next island has a man with a sign, selling it | `y-la-balsa` |
+| 10 | `quien-da-mas` | Somebody ordered Felo's thing: take it to them, down the right road and on foot, and they pay twice what Ramón does. Others would take it too, for less | `felo-y-el-tareco`, `y-la-balsa`, `el-amarillo` |
+| 10 | `el-frio-y-el-merengue` | Two more businesses: a fridge that only a squall fills, and a plaster cake that every gull goes for. And what you land with is in the last picture | `quien-da-mas`, `donde-caimos` |
+| 11 | `hay-puesto` | At one arrow a run somebody wants a lift: a man with a nervous pig, one who calls the rocks and is wrong when he is sure, or a groom who rows and is being looked for. On the next beach they pay by how the trip went | `el-amarillo`, `a-mano-alzada`, `vecinos-de-mar`, `felo-y-el-tareco` |
+| 12 | `otros-cuatro-sitios` | Four more places to land: a hotel pool, a line of people camping outside a store, a movie shoot and somebody's fifteenth birthday | `tres-luces` |
+| 13 | `y-la-balsa-otra-vez` | Three more things that happen to the raft you landed with: two people have it out fishing, a booby is sitting on an egg on it, or the swell left it in the bushes | `y-la-balsa`, `se-vende-balsa` |
+| 14 | `mas-letra-chiquita` | Five more headings on the paper: a current that pushes you to one side, a fog where rocks are heard before they are seen, a squall that leaves you water, the plane that drops food, and somebody else's fire with the guard's dinghy left alone | `el-amarillo`, `hay-puesto`, `y-la-balsa` |
 
 The order is the one of the building table in `docs/v2/new-content.md`.
 

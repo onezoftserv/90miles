@@ -972,6 +972,8 @@ func _step() -> void:
 			burning.roast.advance(delta)
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
+	# sin-gasolina: who was rowed away waits to be set ashore again.
+	SinGasolina.of(session).call(&"_physics_process", delta)
 	for node: Node in shell.crossings.duplicate():
 		if is_instance_valid(node):
 			(node as Crossing).advance(delta)

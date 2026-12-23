@@ -50,8 +50,9 @@ func test_every_feat_line_is_written_in_both_languages() -> void:
 	assert_false(feats.lines.is_empty())
 	for key: StringName in feats.lines:
 		var pair: PackedStringArray = feats.lines[key]
-		assert_eq(pair.size(), 2, "%s: es and en" % key)
-		assert_false(pair[0].is_empty() or pair[1].is_empty(), "%s has both" % key)
+		# otra-vez-en-la-libreta (2026-12-23): several ways, in pairs.
+		assert_eq(pair.size() % 2, 0, "%s: es and en" % key)
+		assert_false(pair.has(""), "%s has both" % key)
 	assert_true(feats.has_feat(&"kill_el_tigre"))
 	assert_false(feats.has_feat(&"kill_land_crab"), "a crab is no feat")
 

@@ -11,6 +11,8 @@ import trastos
 HERE = pathlib.Path(__file__).resolve().parent
 GAME = HERE.parents[1] / "game" / "assets" / "art"
 PERSON = (16, 28)
+# a-la-vista: what is read where it lies: a page under a stone and a plank.
+LYING = ("sign_papel", "sign_tabla")
 # Frames in a row; one for every other picture.
 FRAMES = {
     "chest": 2, "rain_catcher": 2, "destilador": 5, "caldero": 4, "buried_cache": 2, "cave_cache": 2, "cofre_capitan": 4,
@@ -111,6 +113,10 @@ class TrastosTest(unittest.TestCase):
             if name.startswith("sign_"):
                 width, height = drawn(self.first(name))
                 self.assertGreater(width, wide, f"{name} is wider than a person")
+                if name in LYING:
+                    self.assertGreaterEqual(height, 12, f"{name} is big enough to be seen")
+                    self.assertLess(height, 24, f"{name} lies on the ground and hides nothing")
+                    continue
                 self.assertGreater(height, tall * 0.6, f"{name} is not lost in the sand")
 
 

@@ -26,6 +26,8 @@ extends Node
 const TILE_PX: float = 16.0
 ## Seconds a client lets a new body or boat settle before it trusts a change in it.
 const CLIENT_SETTLE_S: float = 1.5
+## entre-socios: what a friend threw may reach a guest's bag this long after word of the throw.
+const THROWN_S: float = 0.5
 ## el-bote-del-68: the Miami fisherman's diesel, on the Strait.
 const FISHERMAN_MOTOR: StringName = &"pesquero_motor"
 ## la-balsa-suena: a party carried past its island comes ashore to the same tune, lower and tired.
@@ -55,6 +57,10 @@ var norte_source: Callable = func() -> int: return WeatherManager.sky.norte
 var _rng := RandomNumberGenerator.new()
 var _thirst: ThresholdCue = null
 var _bag := InventoryGain.new()
+# The bag gained something since the last step; and until when a gain is what a friend threw, which is heard when it
+# gets here (CompanySounds) and not as it leaves their hands.
+var _gained: bool = false
+var _thrown_until_s: float = -INF
 var _serials := ChangeWatch.new()
 # el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel.
 var _hails := ChangeWatch.new()
@@ -111,6 +117,8 @@ func bind(run_session: CoopSession, peer_id: int, needle: CompassNeedle = null) 
 	_rng.randomize()
 	if needle != null and not needle.rattled.is_connected(_on_rattled):
 		needle.rattled.connect(_on_rattled)
+	if not session.item_tossed.is_connected(_on_tossed):
+		session.item_tossed.connect(_on_tossed)
 	_was_squall = RunAmbience.is_squall(weather_source.call(), bank)
 	_was_pending = pending_source.call()
 	_thunder_in_s = _next_gap() if _was_squall else INF
@@ -124,6 +132,7 @@ func step(delta: float) -> void:
 		return
 	_now_s += delta
 	_follow_body()
+	_step_pickup()
 	_step_ambience()
 	_step_thunder(delta)
 	_step_fog(delta)
@@ -165,7 +174,23 @@ func _on_bag_changed() -> void:
 		_bag.reset()
 		_bag.observe(InventoryGain.counts(_inventory))
 	elif _bag.observe(InventoryGain.counts(_inventory)):
+		_gained = true
+
+
+# A frame late, because on the host a throw is in the bag before anybody is told it was one.
+func _step_pickup() -> void:
+	if not _gained:
+		return
+	_gained = false
+	if _now_s <= _thrown_until_s:
+		_thrown_until_s = -INF
+	else:
 		_out().play_sfx(&"pickup")
+
+
+func _on_tossed(_from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
+	if caught and to_peer == local_peer:
+		_thrown_until_s = _now_s + THROWN_S
 
 
 # True while the local body is new enough that its state may still be arriving (a client only).

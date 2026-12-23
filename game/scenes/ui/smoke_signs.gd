@@ -149,7 +149,8 @@ func _remark() -> void:
 		return
 	_said_here = true
 	lines_said += 1
-	session.show_bubble(player, _text.line(LINE_KEY, CoopSession.locale_of(session)), null, tuning.line_s)
+	var locale: String = CoopSession.locale_of(session)
+	session.show_bubble(player, OtrosOjos.say(session, LINE_KEY, _text.line(LINE_KEY, locale), locale), null, tuning.line_s)
 
 
 func _draw() -> void:

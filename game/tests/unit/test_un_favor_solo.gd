@@ -80,7 +80,7 @@ func test_solo_the_second_plea_is_heard_and_turned_down() -> void:
 	await _go_on()
 	assert_eq(_index(), 3)
 	await _capture()
-	assert_true(lines.has(&"captura_plea_medico_singular"), "the plea is still made")
+	assert_true(lines.any(func(id: StringName) -> bool: return String(id).begins_with("captura_plea_medico_singular")), "the plea is still made, in other words (otra-planilla)")
 	assert_true(lines.has(&"captura_suelta_no_singular"), "and turned down in his words")
 	assert_false(lines.has(&"captura_release_singular"), "nobody is let go")
 	assert_false(lines.has(&"captura_return_singular"), "one goodbye, not two")

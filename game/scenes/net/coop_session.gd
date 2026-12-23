@@ -182,6 +182,11 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"run_seed": TYPE_INT,
 	# la-experiencia: the run's Experiencia level (the host's profile).
 	"experiencia": TYPE_INT,
+	# cada-llegada-su-cuento: the telling of each ending this run reads (the host's profile; Finales).
+	"tellings": TYPE_INT,
+	# el-cuerpo-no-se-repite: where each line set of the meter voices starts (the host's profile; VoiceTurns).
+	"voice_turns": TYPE_PACKED_BYTE_ARRAY,
+	"voice_counts": TYPE_PACKED_BYTE_ARRAY,
 	"islands": TYPE_INT,
 	# una-sola-cuenta: seconds the run has lasted, by the host.
 	RUN_AGE_KEY: TYPE_FLOAT,
@@ -255,6 +260,9 @@ var local_name: String = GameSettings.DEFAULT_NAME
 ## This install's player id and secret, sent with the join request (coop-reconnect); null joins
 ## without one, as a new player every time. Set by the shell from the settings.
 var local_identity: PlayerIdentity
+## atencion-atencion: picks a way for `way_of`; the run's memory sets it (RecuerdosKeeper.turn). The session and
+## the creatures cannot name that class themselves: its scripts load the island, which loads them.
+var next_way: Callable = Callable()
 ## la-pinta: the look this peer picked (Pinta, "" for the slot's own), sent with the join request
 ## and, in the lobby, whenever it changes. Set by the shell from the settings.
 var local_pinta: String = ""
@@ -398,7 +406,9 @@ func _ready() -> void:
 	Cangrejos.of(self)
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
+	AlBate.of(self)
 	Llegadas.of(self)
+	SinGasolina.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -1659,6 +1669,11 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	if reason != HandOver.Reason.OK:
 		return reason
 	var item_id: StringName = giver.inventory.slots[slot].item_id
+	# al-bate: a ball to somebody with a stick in hand is a pitch.
+	if AlBate.of(self).would_pitch(item_id, to):
+		AlBate.of(self).pitch(peer, slot, target_peer)
+		Fechorias.tally(giver, Fechorias.Deed.THREW)
+		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
@@ -1691,13 +1706,18 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	if now >= _toss_call_at.get(from_peer, -INF):
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
-	if from_peer == multiplayer.get_unique_id() or to_peer == multiplayer.get_unique_id():
-		AudioManager.play_sfx(&"swing")
 	if caught:
 		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
-		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+		# Nobody complains before it has landed on them.
+		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)
 	item_tossed.emit(from_peer, to_peer, StringName(item_id), caught)
+
+
+func _say_missed(to: PlayerBody, nth: int) -> void:
+	if is_instance_valid(to):
+		var tuning := TossTuning.standard()
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
 
 
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
@@ -2051,6 +2071,9 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	var player := _acting_body(peer)
 	if player == null or player.left_island or player.movement_state == MovementStep.Move.DIVE:
 		return Pelea.Outcome.REFUSED
+	# al-bate: with a pitch on its way, the press is a swing at the ball.
+	if AlBate.of(self).swing(peer):
+		return Pelea.Outcome.MISSED
 	var candidates: Array[Node] = []
 	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
 		if _is_own(node):
@@ -2109,15 +2132,13 @@ func tell_feat(key: StringName) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func hear_feat(key: StringName) -> void:
-	var line: DialogueLineData = FeatLines.standard().line_for(key)
-	if line != null:
+	if FeatLines.standard().has_feat(key):
 		feat_heard.emit(key)
 	# By path, not by class: naming the libreta keeper's class here closes a preload cycle through
 	# the island scenes (build_site.tscn came back empty in some load orders).
 	var libreta: Node = get_node_or_null(LIBRETA_PATH)
-	if line == null or libreta == null:
-		return
-	libreta.call(&"note", StringName("feat_%s" % key), line)
+	if libreta != null and FeatLines.standard().has_feat(key):
+		libreta.call(&"feat", key)
 
 
 ## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
@@ -2312,6 +2333,21 @@ static func checked_arrivals(arrivals: Dictionary) -> Variant:
 	return clean
 
 
+## atencion-atencion: what the coast guard calls out to this peer's player: one of `ways` (the plain one first),
+## remembered as `stem`; "" with none. A player away from the island reads no call (CallWindows), so nothing
+## counts as said.
+func called(stem: String, ways: PackedStringArray) -> String:
+	if ways.is_empty():
+		return ""
+	return ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())]
+
+
+## atencion-atencion: which of `count` ways of the line remembered as `stem` this peer shows now: the first never
+## read, else the one read longest ago; it counts as said. Without a memory, `from` (how many times it came up).
+func way_of(stem: String, count: int, from: int = 0) -> int:
+	return next_way.call(stem, count) if next_way.is_valid() and count > 0 else from
+
+
 ## art-guardacostas D6: shows a coast guard call of `text` over `speaker` in the HUD's call windows.
 func show_call(speaker: Node2D, text: String) -> void:
 	call_shown.emit(speaker, text)
@@ -2361,6 +2397,9 @@ func send_sky() -> void:
 	_resync_left_s = sky.tuning.resync_s
 	var state: Dictionary = sky.to_state()
 	_add_run_age(state)
+	# el-cuerpo-no-se-repite: a screen that missed a line, or said one more, counts with the host again.
+	if world_state.has(VoiceTurns.COUNTS_KEY):
+		state[VoiceTurns.COUNTS_KEY] = world_state[VoiceTurns.COUNTS_KEY]
 	receive_sky.rpc(state)
 
 
@@ -2370,6 +2409,8 @@ func receive_sky(state: Dictionary) -> void:
 		return
 	var clean: Dictionary = checked_world_state(state)
 	sky.apply_state(clean)
+	if clean.has(VoiceTurns.COUNTS_KEY):
+		world_state[VoiceTurns.COUNTS_KEY] = clean[VoiceTurns.COUNTS_KEY]
 	_tell_run_age(clean)
 
 
@@ -2423,6 +2464,10 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 				var most: int = MAX_HISTORY if key == "history" else MAX_ISLAND_INDEX
 				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
+			TYPE_PACKED_BYTE_ARRAY:
+				# el-cuerpo-no-se-repite: a byte a line set; any number is a place in it (DeathLines.line_for).
+				if value is PackedByteArray and (value as PackedByteArray).size() <= VoiceTurns.MAX_BYTES:
+					clean[key] = (value as PackedByteArray).duplicate()
 			TYPE_PACKED_INT32_ARRAY:
 				# seguir-la-aguja: island indexes, one per stop at most, each in the journey's range.
 				if value is PackedInt32Array and (value as PackedInt32Array).size() <= MAX_ISLAND_INDEX:
@@ -2892,7 +2937,8 @@ func _on_free_revive_used(raised: PlayerBody) -> void:
 func receive_free_revive() -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
-		own.meters.free_revive_used.emit()
+		# la-medalla-avisa: their card says from now on that it is spent.
+		own.meters.hear_free_revive()
 
 
 @rpc("authority", "call_remote", "reliable")

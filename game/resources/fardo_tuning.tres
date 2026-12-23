@@ -9,5 +9,5 @@ item_id = &"fardo"
 adrift_flag = &"set_piece:the_bale:adrift"
 taken_flag = &"set_piece:the_bale:agarrado"
 line_s = 3.5
-sight_line = PackedStringArray("Viene un fardo flotando, envuelto en nailon negro... Eso tiene dueño.", "A bale in black plastic floats this way... Somebody owns that.")
-taken_line = PackedStringArray("¡Subieron el fardo! El dueño lo va a venir a buscar.", "The bale is aboard! Its owner will come looking for it.")
+sight_line = PackedStringArray("Viene un fardo flotando, envuelto en nailon negro... Eso tiene dueño.", "A bale in black plastic floats this way... Somebody owns that.", "Un fardo en nailon negro, flotando solo. Así nadie bota la ropa vieja.", "A bale in black plastic, floating alone. Nobody throws out old clothes like that.", "Ahí viene un fardo. No trae el nombre del dueño, y por algo será.", "Here comes a bale. No name on it, and there's a reason for that.")
+taken_line = PackedStringArray("¡Subieron el fardo! El dueño lo va a venir a buscar.", "The bale is aboard! Its owner will come looking for it.", "El fardo 'tá a bordo. En tierra van a preguntar por él, y sin saludar.", "The bale is aboard. Ashore they'll come asking for it, and not politely.", "¡Arriba el fardo! El que lo perdió lo quiere, y ese no viene remando.", "Got the bale! Whoever lost it wants it back, and they won't come paddling.")

@@ -24,7 +24,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
-		&"promise_health", &"free_revives", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
+		&"promise_health", &"free_revives", &"free_revive_spent", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
 		&"heat", &"energy", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
 		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed",
 		&"status_flags", &"downed_time_left_s", &"downed", &"last_stand", &"came_back"],
@@ -49,7 +49,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"_told"],
 	&"Npcs/Companions": [],
 	&"Npcs/SignTalk": [&"said", &"_told"],
-	&"Npcs/Noticias": [&"spoken", &"chatted", &"mourning", &"gone"],
+	&"Npcs/Noticias": [&"spoken", &"aired", &"chatted", &"mourning", &"gone"],
 	&"Npcs/CharlaDeMar": [&"said"],
 	&"Npcs/Leccion": [&"_progress", &"_charts_given"],
 	&"Npcs/Choices": [],
@@ -83,7 +83,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	LIBRETA: [&"lines", &"run_seed"],
 	APUNTES: [&"table", &"version"],
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
-	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"_note_for", &"roles", &"trade",
+	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
 		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"sea_talk", &"_cells", &"_talking_to",
 		&"_errand_text"],
@@ -198,6 +198,10 @@ static func put(travel: IslandTravel, from: Dictionary) -> void:
 		var values: Variant = kept.get(part)
 		if thing != null and values is Dictionary and not OWN.has(part):
 			fields_in(thing, values, KEPT[part])
+	# el-cuerpo-no-se-repite: the lines go on after those said before the run was left.
+	var recuerdos := RecuerdosKeeper.of(travel.session)
+	if recuerdos != null:
+		travel.session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, recuerdos.said_place, GameState.content)
 	# la-misma-mar: the next crossing goes on from the number it would have had.
 	Crossing.follow_serial(travel.session, travel.session.run_record.launched())
 	travel.history.entries.clear()

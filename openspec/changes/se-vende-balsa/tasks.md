@@ -1,7 +1,7 @@
 ## 1. What was left
 
 - [ ] 1.1 `BalsaDejadaKeeper` (`scripts/crossing/balsa_dejada_keeper.gd`), a child of `IslandTravel` attached in `GameShell` beside `BotellaKeeper`: what was left (integrity, fittings, with whom), the island where it is for sale (index and layout id), his cell and the raft's cell or none, what is owed, whether he called out, whether he was talked to, whether it was sold. Told to joiners on `join_state_sent`, bounds on every message, its row in `RunSnapshot.KEPT` and `LEFT`.
-- [ ] 1.2 `IslandTravel.travel` hands it the standing `Raft` before the peers are told and before `landing_due`, and it clears `balsa:segunda:pago` and `balsa:segunda:pasa`; never `_relocate`. The wear of the landing is the crossing's own function.
+- [ ] 1.2 `IslandTravel.travel` hands it the standing `Raft`, unless `_tow_raft` has just brought it, before the peers are told and before `landing_due`, and it clears `balsa:segunda:pago` and `balsa:segunda:pasa`; never `_relocate`. The wear of the landing is the crossing's own function.
 - [ ] 1.3 At `island_loaded`: on the island it waits for, off the secret cay, when no raft was beached and it was not sold.
 - [ ] 1.4 A kept run: whether this stay's raft was paid for, and the integrity of the raft that stands now, under keys of their own in `RunSaveKeeper._shared_cost` and `RunSave._shared_worst`, optional in an older save, handed to the keeper before `land_again`; the raft is laid on its place no sounder than it was sold, or none when none stood. `balsa:segunda:pago` in `kept_flags`.
 - [ ] 1.5 Import, smoke and GUT pass.
@@ -21,7 +21,7 @@
 
 ## 4. Tests
 
-- [ ] 4.1 `test_se_vende_balsa_solo.gd`, exactly 1 player, offline, through the shell: left by a vessel and by a swim; caught and released, nobody; sent back and here again; half built; the secret cay between; bought in one go and in three; planks in the site; the last bar's kit; an own raft built first; left with the clerk and with the seller; left twice in one run; put down before paying, after a part, after all of it, and at sea with it.
+- [ ] 4.1 `test_se_vende_balsa_solo.gd`, exactly 1 player, offline, through the shell: left by the almendrón, by a swim, in a boat while the clerk had it and in a boat that broke; in tow, nobody; caught and released, nobody; sent back and here again; half built; the secret cay between; bought in one go and in three; planks in the site; the last bar's kit; an own raft built first; left with the clerk and with the seller; left twice in one run; put down before paying, after a part, after all of it, and at sea with it.
 - [ ] 4.2 `test_se_vende_balsa_net.gd`: a host and a client chip in; two at once; a client reads the same integrity as the host before and after; a joiner; a split party that lands with a raft.
 - [ ] 4.3 `test_y_la_balsa.gd`'s place-to-press test with him in it; the readers of texts; `test_la_pausa_larga`.
 - [ ] 4.4 Import, smoke and GUT pass.

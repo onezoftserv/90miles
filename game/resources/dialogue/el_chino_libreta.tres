@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_libreta_1"), SubResource("Line_el_chino_libreta_2")])
 
+[sub_resource type="Resource" id="Line_el_chino_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"el_chino_libreta_known_1"
+speaker_id = &"player"
+text_es = "El Chino me saludó como si no nos conociéramos. Así supe que se acordaba de mí."
+text_en = "El Chino greeted me like we'd never met. That's how I knew he remembered me."
+
+[sub_resource type="Resource" id="Line_el_chino_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"el_chino_libreta_known_2"
+speaker_id = &"player"
+text_es = "Encontré al Chino por el «¡shhh!». Nadie se esconde haciendo tanta bulla."
+text_en = "I found El Chino by his \"shhh!\" Nobody else hides that loudly."
+
+[sub_resource type="Resource" id="Line_el_chino_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"el_chino_libreta_known_3"
+speaker_id = &"player"
+text_es = "El Chino me pidió que no le dijera a nadie que lo vi. Lo mismo de la otra vez. Ya lo sabe medio mar."
+text_en = "El Chino asked me not to tell anybody I'd seen him. Same as last time. Half the sea knows by now."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_libreta_known_1"), SubResource("Line_el_chino_libreta_known_2"), SubResource("Line_el_chino_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"el_chino_libreta"

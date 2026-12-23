@@ -85,6 +85,8 @@ var ending: bool = false
 ## card pages, which open the landing card (for `devuelto`, they are the whole card).
 var ending_id: int = -1
 var ending_pages: Array[Dictionary] = []
+## cada-llegada-su-cuento: which telling of it the pages are (0 for the first).
+var ending_telling: int = 0
 ## los-finales: the run's flags when the summary was made (the host's, mirrored to every client:
 ## coop-networking "Run flags on every peer"), which the ending's lines and roles read.
 var flags: Dictionary[StringName, bool] = {}

@@ -285,6 +285,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var hands := SuertesRow.new()
 		hands.hud = self
 		add_child(hands)
+		var held := TakenWait.new()
+		held.hud = self
+		add_child(held)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -433,6 +436,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.friends_back.connect(_on_friends_back)
 	Cangrejos.of(session).came.connect(_on_crab_came)
 	Llegadas.of(session).arrived.connect(_on_arrived)
+	SinGasolina.of(session).rowed_away.connect(_on_rowed_away)
+	SinGasolina.of(session).set_ashore.connect(_on_set_ashore)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -904,7 +909,7 @@ func _refresh_fall(locale: String) -> void:
 		_falls_seen = 0
 		return
 	if body.falls > _falls_seen:
-		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+		_say_fall(&"cliff_fall", HudNotice.AUTO_S, locale)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
 
@@ -917,9 +922,15 @@ func _refresh_deck_fall(locale: String) -> void:
 	var id: int = keeper.get_instance_id() if keeper != null else 0
 	var falls: int = keeper.falls_of(local_peer) if keeper != null else 0
 	if falls > (_deck_falls_seen if id == _deck_id else 0):
-		notice.show_line(_text.line(&"deck_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_say_fall(&"deck_fall", HudNotice.SHOW_S, locale)
 	_deck_id = id
 	_deck_falls_seen = falls
+
+
+# A fall's line, which waits its turn when that fall is what the medal saved them from (la-medalla-avisa).
+func _say_fall(key: StringName, seconds: float, locale: String) -> void:
+	var saved: bool = notice.has_line(_text.line(&"medal_raised", locale))
+	notice.show_line(_text.line(key, locale), seconds, HudNotice.Priority.NEWS if saved else HudNotice.Priority.ALERT)
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
@@ -1241,6 +1252,21 @@ func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> vo
 	_return_lines.append(words.of_self(how, locale))
 	if brought:
 		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
+
+
+# sin-gasolina: the coast guard rowed a friend away; whoever it took reads the wait instead.
+func _on_rowed_away(peer_id: int, nth: int) -> void:
+	if peer_id != local_peer:
+		_return_lines.append(SinGasolinaTuning.standard().of_gone(nth, session.player_name(peer_id), CoopSession.locale_of(session)))
+
+
+# sin-gasolina: the coast guard set somebody ashore again.
+func _on_set_ashore(peer_id: int, nth: int, jabita: bool) -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	_return_lines.append(words.of_self(nth, locale) if peer_id == local_peer else words.of_them(nth, session.player_name(peer_id), locale))
+	if jabita and peer_id == local_peer:
+		_return_lines.append(words.of_jabita(locale))
 
 
 func _say_return(key: StringName, named: String = "") -> void:

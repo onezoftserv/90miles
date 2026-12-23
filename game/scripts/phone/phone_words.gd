@@ -18,6 +18,7 @@ const MENUS: Dictionary[String, Array] = {
 ## The same for the lines of hud_text.tres.
 const LINES: Dictionary[StringName, Array] = {
 	&"rest_get_up": ["Toca pa' levantarte", "Tap to get up"],
+	&"sky_arrows_gamepad": ["Dedo", "Finger"],
 	&"rest_table_get_up": ["Toca pa' levantarte (se acaba la partida)", "Tap to get up (the game ends)"],
 }
 ## The same for why a connection failed (net_backends.tres): whoever hosts may be on a phone or a computer.
