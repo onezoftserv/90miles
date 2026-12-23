@@ -384,6 +384,21 @@ func test_solo_the_dark_closes_round_whoever_fell() -> void:
 	assert_lte(tuning.still_s + tuning.close_s + tuning.rest_s + tuning.shut_s + tuning.bare_hold_s + tuning.in_s, 3.0)
 
 
+func test_solo_the_boss_bar_goes_and_nothing_is_pressed_unseen_whoever_holds_the_shell() -> void:
+	# A shell that turns no pages still closes on whoever fell when it draws.
+	var shell := _shell(false)
+	_start(shell)
+	shell.fade.draws = true
+	var bar := BossBar.new()
+	shell.session.add_child(bar)
+	bar.set_process(false)
+	_kill(shell.session.body(1))
+	assert_eq(shell.fade.phase, ScreenFade.Phase.CLOSE)
+	assert_false(bar.visible, "the dark does not cut the boss's bar in two")
+	now_s = 1.0
+	assert_false((shell.screen as SummaryScreen).accepts_presses(), "nobody has seen its buttons yet")
+
+
 func test_a_press_skips_the_circle_but_not_the_last_moment() -> void:
 	var shell := _dead_in_view()
 	var fade: ScreenFade = shell.fade
@@ -446,8 +461,20 @@ func test_the_cross_is_planted_once_the_dark_has_shut() -> void:
 	rise.step(0.25)
 	assert_eq(look.position, rise.foot, "into the sand")
 	assert_eq((cross.position + rise.foot).round(), (shell.session.body(1).position + CrossRise.BEHIND).round(), "at their back and not through them")
+	assert_true(cross.y_sort_enabled, "and among the bodies it counts from there")
 	rise.step(1.0)
 	assert_true(rise.is_queued_for_deletion())
+
+
+func test_a_cross_from_before_you_came_stands_already() -> void:
+	var shell := _dead_in_view()
+	var body := shell.session.body(1)
+	var keeper := AnimoPlaces.of(shell.session)
+	var cross: AnimoPlace = keeper._raise(body.position, &"", AnimoPlaces.CrossKind.FALLEN, false)
+	var look := cross.get_node(NodePath(StructureLook.NODE_NAME)) as Node2D
+	assert_true(look.visible, "it is not planted again")
+	assert_eq(look.position, CrossRise.BEHIND, "and stands at their back like the others")
+	assert_eq(cross.get_children().filter(func(child: Node) -> bool: return child is CrossRise and not child.is_queued_for_deletion()).size(), 0, "with no dust")
 
 
 func test_a_fade_that_covers_again_takes_the_still_it_finds() -> void:

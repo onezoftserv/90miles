@@ -272,10 +272,10 @@ func apply_pixel_filter() -> void:
 	get_window().oversampling = PixelFilter.font_oversampling(settings.pixel_filter)
 
 
-## de-una-pantalla-a-otra: whether a run begins and ends on a fade here: the game itself always, a shell that
-## a test, a bot or a recording holds only when it is told (`with_pages`).
+## de-una-pantalla-a-otra: whether a run begins and ends on a fade here: the game itself always, on a computer or
+## in a phone's frame; a shell that a test, a bot or a recording holds only when it is told (`with_pages`).
 func turns_pages() -> bool:
-	return with_pages or (is_inside_tree() and get_tree().current_scene == self)
+	return with_pages or framed or (is_inside_tree() and get_tree().current_scene == self)
 
 
 ## de-una-pantalla-a-otra: the screen on show is about to give way to a run (`opens`) or a run to a screen:
@@ -1504,12 +1504,14 @@ func _check_run_over(fell: PlayerBody = null) -> void:
 	# heading reads this peer's own fate, and the 0.8 s gate runs on the shell's clock.
 	summary.clock = clock
 	if turns_pages():
-		summary.in_the_dark = fade.is_dark
 		summary.turn_page = turn_page
+	if turns_pages() or fade.phase == ScreenFade.Phase.CLOSE:
+		summary.in_the_dark = fade.is_dark
 	if fade.phase == ScreenFade.Phase.CLOSE:
 		summary.stay_unseen(fade.uncovering)
 		# Nobody's last words are cut by the edge of the dark, nor the crossing's own bar and lines.
 		get_tree().call_group(SpeechBubble.GROUP, &"hide")
+		get_tree().call_group(BossBar.GROUP, &"hide")
 		for crossing: Node in crossings:
 			if is_instance_valid(crossing) and crossing.has_node(^"Hud"):
 				(crossing.get_node(^"Hud") as CanvasLayer).hide()

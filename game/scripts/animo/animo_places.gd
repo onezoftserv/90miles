@@ -262,7 +262,7 @@ func raise_cross(at: Vector2, line_id: StringName, kind: CrossKind) -> AnimoPlac
 	if cross != null and is_inside_tree() and multiplayer.is_server():
 		_cross_log.append({"at": at, "line": line_id, "kind": kind})
 		for peer: int in _peers_in_run():
-			receive_cross.rpc_id(peer, at, line_id, kind)
+			receive_cross.rpc_id(peer, at, line_id, kind, true)
 			sent_count += 1
 	return cross
 
@@ -331,10 +331,10 @@ func line_by_id(pool: StringName, line_id: StringName) -> DialogueLineData:
 
 
 @rpc("authority", "call_remote", "reliable")
-func receive_cross(at: Vector2, line_id: StringName, kind: int) -> void:
+func receive_cross(at: Vector2, line_id: StringName, kind: int, fresh: bool) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or kind < 0 or kind >= CrossKind.size():
 		return
-	_raise(at, line_id, kind as CrossKind)
+	_raise(at, line_id, kind as CrossKind, fresh)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -446,7 +446,8 @@ func _remember(fallen: PlayerBody, cell: Vector2i, line_id: StringName) -> void:
 		libreta.perfil.keep_cruz(layout_id, index, cell, line_id)
 
 
-func _raise(at: Vector2, line_id: StringName, kind: CrossKind) -> AnimoPlace:
+# `fresh`: whoever it is for has fallen just now; one that a joiner is told of stands already.
+func _raise(at: Vector2, line_id: StringName, kind: CrossKind, fresh: bool = true) -> AnimoPlace:
 	if crosses.size() >= MAX_CROSSES:
 		return null
 	var pool: StringName = RITE_CROSS if kind == CrossKind.RITE else EPITAPH
@@ -467,7 +468,7 @@ func _raise(at: Vector2, line_id: StringName, kind: CrossKind) -> AnimoPlace:
 		cross.visit_key = StringName("%s_%d_%d" % [cross.visit_pool, index, crosses.size()])
 	add_child(cross)
 	if kind == CrossKind.FALLEN:
-		CrossRise.over(cross, _bodies())
+		CrossRise.over(cross, _bodies(), fresh)
 	crosses.append(cross)
 	cross_raised.emit(cross)
 	return cross
@@ -613,7 +614,7 @@ func _send_all(peer: int) -> void:
 	if not is_inside_tree() or not multiplayer.is_server() or not multiplayer.get_peers().has(peer):
 		return
 	for cross: Dictionary in _cross_log:
-		receive_cross.rpc_id(peer, cross["at"], cross["line"], cross["kind"])
+		receive_cross.rpc_id(peer, cross["at"], cross["line"], cross["kind"], false)
 		sent_count += 1
 	for rite: Vector2i in _rite_log:
 		receive_rite.rpc_id(peer, rite.x, rite.y)

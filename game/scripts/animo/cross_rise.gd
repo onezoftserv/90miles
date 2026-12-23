@@ -22,8 +22,9 @@ var foot: Vector2 = Vector2.ZERO
 var _age_s: float = 0.0
 
 
-## Has `cross` planted late when one of `players` lies where it stands.
-static func over(cross: Node2D, players: Array[PlayerBody]) -> CrossRise:
+## Has `cross` planted late when one of `players` lies where it stands. One that is not `fresh` was planted before
+## this peer came: it is at their back already, and there is nothing to see.
+static func over(cross: Node2D, players: Array[PlayerBody], fresh: bool = true) -> CrossRise:
 	for player: PlayerBody in players:
 		if player == null or not (player.downed or (player.meters != null and player.meters.dead)):
 			continue
@@ -31,6 +32,13 @@ static func over(cross: Node2D, players: Array[PlayerBody]) -> CrossRise:
 			var made := CrossRise.new()
 			made.foot = (player.position + BEHIND - cross.position).round()
 			made.look = cross.get_node_or_null(NodePath(StructureLook.NODE_NAME)) as Node2D
+			# Among the bodies the look counts from where it is drawn, not from where the cross weighs.
+			cross.y_sort_enabled = true
+			if not fresh:
+				made._age_s = AFTER_S + float(DROP.size()) / HZ
+				made._place()
+				made.free()
+				return null
 			cross.add_child(made)
 			made._place()
 			return made
