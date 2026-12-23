@@ -56,8 +56,14 @@ static func can_start(perfil: Perfil) -> bool:
 
 ## cada-cosa-su-nombre: a name `perfil` does not have and can pay for now, another each run; "" for none.
 static func name_in_reach(perfil: Perfil) -> String:
+	var ware: RaftWare = next_name(perfil)
+	return ware.name_es if ware != null else ""
+
+
+## a-las-claras: that name with all that is known of it; null for none.
+static func next_name(perfil: Perfil) -> RaftWare:
 	var open: Array[RaftWare] = LaBalsa.wares().names.filter(func(entry: RaftWare) -> bool: return can_buy(perfil, entry.id))
-	return open[perfil.runs % open.size()].name_es if not open.is_empty() else ""
+	return open[perfil.runs % open.size()] if not open.is_empty() else null
 
 
 ## The page's press on `id`: buys it and puts it on; one already bought goes on, or comes off when it was on.

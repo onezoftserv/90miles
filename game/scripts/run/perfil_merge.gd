@@ -97,7 +97,8 @@ static func _log(now: Array, was: Array, there: Array, runs: int) -> Array[Dicti
 		if was.has(entry):
 			continue
 		var at: int = _place(entry, out)
-		if at >= 0 and entry.get(Perfil.LOG_CUT, false) and not out[at].get(Perfil.LOG_CUT, false) and not was.has(out[at]):
+		var a_guests: bool = entry.get(Perfil.LOG_CUT, false) or entry.get(Perfil.LOG_CALLED_OFF, false)
+		if at >= 0 and a_guests and not out[at].get(Perfil.LOG_CUT, false) and not was.has(out[at]):
 			continue
 		if at >= 0:
 			entry["number"] = out[at]["number"]
