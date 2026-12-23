@@ -68,14 +68,6 @@ func test_a_phone_nobody_touches_is_shown_thirty_and_sixty_at_the_first_touch() 
 	assert_eq(pace.limit(), PhonePace.FULL, "a thumb that rests on the stick is steering")
 
 
-func test_alone_the_world_steps_as_often_as_it_is_drawn_and_with_friends_sixty_times() -> void:
-	var pace := PhonePace.new()
-	assert_eq(pace.steps(false), PhonePace.FULL)
-	pace.saves = true
-	assert_eq(pace.steps(false), PhonePace.EVEN)
-	assert_eq(pace.steps(true), PhonePace.FULL)
-
-
 func test_getting_loose_by_holding_taps_as_often_a_second() -> void:
 	var before: int = Engine.physics_ticks_per_second
 	assert_eq(PlayerInput.steps_of(PlayerInput.HOLD_TAP_TICKS), PlayerInput.HOLD_TAP_TICKS, "a computer's are what they were")
@@ -141,6 +133,70 @@ func test_a_run_alone_tells_everything_in_half_the_looks() -> void:
 	await _frames(2)
 	assert_true(sounds.is_processing(), "at sixty each looks for itself")
 	assert_eq(Engine.physics_ticks_per_second, PhonePace.FULL)
+
+
+# --- a run with friends -------------------------------------------------------------------------------
+
+# A friend's own body on their phone: what it tells the host in one second, and how far it goes.
+func _second_of_a_friend(steps: int, room: int = PredictionBuffer.MAX_PENDING) -> Dictionary:
+	var told: Array[PendingIntent] = []
+	var body := (load("res://scenes/player/player.tscn") as PackedScene).instantiate() as PlayerBody
+	(body.get_node(^"PlayerNet") as PlayerNet).attach(7, PlayerNet.Role.PREDICTED, func(intents: Array[PendingIntent]) -> void:
+		for one: PendingIntent in intents:
+			if told.is_empty() or one.seq > told[told.size() - 1].seq:
+				told.append(one))
+	add_child_autofree(body)
+	body.player_input.enabled = false
+	body.intent = MoveIntent.create(Vector2.RIGHT)
+	for full: int in PredictionBuffer.MAX_PENDING - room:
+		body.net.buffer.push(MoveIntent.new(), 1.0 / PhonePace.FULL)
+	var before: int = Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = steps
+	for step: int in steps:
+		body.net._physics_process(1.0 / steps)
+	Engine.physics_ticks_per_second = before
+	return {"told": told, "walked": body.position.x, "waits": body.net.buffer.size()}
+
+
+func test_a_friend_on_a_phone_tells_the_same_steps_and_walks_as_far() -> void:
+	var computer: Dictionary = _second_of_a_friend(PhonePace.FULL)
+	var phone: Dictionary = _second_of_a_friend(PhonePace.EVEN)
+	var told: Array[PendingIntent] = phone["told"]
+	assert_eq(told.size(), PhonePace.FULL, "a sixtieth of a second each, by whose number every copy draws them")
+	assert_eq(told.size(), (computer["told"] as Array[PendingIntent]).size())
+	for one: PendingIntent in told:
+		assert_eq(one.delta, 1.0 / PhonePace.FULL)
+	assert_gt(phone["walked"], 16.0)
+	assert_almost_eq(phone["walked"], computer["walked"], 0.001)
+
+
+func test_a_friend_whose_line_is_cut_drops_no_step() -> void:
+	var phone: Dictionary = _second_of_a_friend(PhonePace.EVEN, 7)
+	var told: Array[PendingIntent] = phone["told"]
+	assert_eq(phone["waits"], PredictionBuffer.MAX_PENDING)
+	assert_eq(told[told.size() - 1].seq, PredictionBuffer.MAX_PENDING)
+	assert_almost_eq(phone["walked"], (_second_of_a_friend(PhonePace.FULL, 7) as Dictionary)["walked"], 0.001)
+
+
+func test_a_phone_that_hosts_takes_its_thirty_and_a_friend_s_sixty() -> void:
+	var before: int = Engine.physics_ticks_per_second
+	var frame := _frame()
+	frame.shell.settings.saves_battery = true
+	frame.shell.start_solo()
+	await FingerChecks.loaded(frame)
+	frame.shell.session.call(&"_add_player", 2)
+	await _frames(4)
+	assert_eq(Engine.physics_ticks_per_second, PhonePace.EVEN)
+	var friend: PlayerBody = frame.shell.session.body(2)
+	var from: Vector2 = friend.position
+	for step: int in PhonePace.FULL / 2:
+		friend.net.enqueue(friend.net.last_queued_seq() + 1, MoveIntent.create(Vector2.RIGHT), 1.0 / PhonePace.FULL)
+		friend.net.enqueue(friend.net.last_queued_seq() + 1, MoveIntent.create(Vector2.RIGHT), 1.0 / PhonePace.FULL)
+		friend.net._physics_process(1.0 / PhonePace.EVEN)
+	assert_eq(friend.net.net_ack_seq, PhonePace.FULL)
+	assert_gt(friend.position.distance_to(from), 16.0)
+	frame.free()
+	assert_eq(Engine.physics_ticks_per_second, before)
 
 
 # --- in turns -----------------------------------------------------------------------------------------

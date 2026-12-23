@@ -6,9 +6,9 @@ Many of those who will play on a phone have a cheap one: 3 GB of memory, a weak 
 
 ## What Changes
 
-On a phone alone:
+Only on a phone:
 
-- **At 30 pictures a second the world takes 30 steps a second**, each twice as long, and not 60. The steps are most of the work. In a run with friends it keeps 60, because the copies tell each other's time by them.
+- **At 30 pictures a second the world takes 30 steps a second**, each twice as long, and not 60. The steps are most of the work. In a run with friends it still tells the others 60, because the copies tell each other's time by them.
 - **What only tells is looked at in turns.** At 30 pictures, the sounds, the bars, the signs and the things lying about look for news in every other picture, half of them in one and half in the next.
 - **A phone nobody touches is shown 30**, whatever it can draw: the title, a menu, a long piece of work, the player who waits for the night. The first touch brings the 60 back.
 - **A copy made to be tried measures the phone it is on**: a press on its numbers in the title takes the player through the heaviest places for a minute and a half and says what each cost.
@@ -20,4 +20,4 @@ On every machine: a creature that is no soldier no longer draws a flashlight's g
 ## Impact
 
 - Specs: `phone-play`.
-- **Windows looks and plays the same.** `PhonePace` and `PhoneThrift` are used by `PhoneFrame`, which a computer never starts. Two counts of steps in `PlayerInput` and the host's time in `HostClock` are now said in seconds, and are the same numbers at 60 steps.
+- **Windows looks and plays the same.** `PhonePace` and `PhoneThrift` are used by `PhoneFrame`, which a computer never starts. Two counts of steps in `PlayerInput` and the host's time in `HostClock` now ask how many steps a second there are, and are the same numbers on a computer.

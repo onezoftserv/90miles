@@ -37,6 +37,10 @@ En el teléfono
 
 El mismo juego de la computadora, entero, con el teléfono de lado: la palanca a la izquierda, los botones a la derecha, y los menús y la jaba, tocándolos. Un viaje completo dura entre una hora y hora y media, y se deja a medias cuando quieras. Si te llaman, el juego para y se guarda; con socios, ellos ven que estás al teléfono y te esperan un rato.
 
+Qué teléfono hace falta
+
+Android 10, 3 GB de memoria y un teléfono del 2021 pa'cá. En uno más viejo o más flojito también abre, pero va a paso de guagua. Si vas a hospedar a tres socios, que hospede el del teléfono bueno, o la computadora.
+
 Solo es solo de verdad
 
 Se gana con una persona, sin internet y sin esperar por nadie. Es difícil. Las primeras veces no vas a llegar. Lo que aprendes se queda en la libreta, y algo te llevas al próximo viaje.

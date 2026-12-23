@@ -33,12 +33,6 @@ func limit() -> int:
 	return by_hand if by_hand > 0 else EVEN if saves or _slow or _untouched_s >= UNTOUCHED_S else FULL
 
 
-## How many steps a second the world takes. In `company` 60: every copy tells the others' time by the number of
-## their steps (HostClock, camina-parejo).
-func steps(company: bool) -> int:
-	return FULL if company else limit()
-
-
 ## `delta` more; `held` while a finger, a key or a gamepad steers.
 func pass_time(delta: float, held: bool) -> void:
 	_untouched_s = 0.0 if held else minf(_untouched_s + delta, UNTOUCHED_S)

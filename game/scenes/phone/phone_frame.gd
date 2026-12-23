@@ -293,7 +293,7 @@ func _keep_pace(delta: float) -> void:
 	var fast: bool = Engine.time_scale > 1.0
 	Engine.max_physics_steps_per_frame = FAST_STEPS if fast else MAX_STEPS
 	if not fast:
-		Engine.physics_ticks_per_second = pace.steps(NetManager.is_online() or measure != null and measure.hosts)
+		Engine.physics_ticks_per_second = pace.limit()
 	if Engine.max_fps == pace.limit():
 		return
 	Engine.max_fps = pace.limit()

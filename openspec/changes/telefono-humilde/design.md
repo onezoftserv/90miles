@@ -4,7 +4,7 @@
 
 **D1. Steps and pictures together.** With 30 pictures and 60 steps every picture shows two steps at once, and the first of them is never seen. Everything of the world already counts in seconds, because the night runs several times faster while the party sleeps, with far longer steps than these. Two counts were in steps (the taps that get a held player loose, and the rest after a long press) and are now scaled.
 
-**D2. With friends, 60.** Every copy draws the others by the number of their steps, a sixtieth of a second each: the host's things by the host's (`sin-brincos`), and each friend's walk by their own (`camina-parejo`). So a phone that hosts or has joined keeps 60. Who joined works out less, for the animals and the weather are the host's.
+**D2. With friends, 30 too, told as 60.** Every copy draws the others by the number of their steps, a sixtieth of a second each: the host's things by the host's (`sin-brincos`), and each friend's walk by their own (`camina-parejo`). The first version kept a phone with friends at 60 for that, and the measure showed the price: hosting three on the last reef was four times the work of playing alone, more than a cheap phone has, and the world fell behind. So a phone counts two steps in each of its own (`HostClock.step_now`), and whoever has joined walks two and tells both (`PlayerNet._predict`). Their own figure is worked out as often as before; the animals, the weather and all the rest half as often. A computer counts one for each, as it did, and no message changes its shape.
 
 **D2b. Asleep, what the night needs.** While everybody sleeps the world runs up to twenty times faster in steps of a tenth of a second (`el-sueno-cunde`), 200 of them a second. The frame leaves that number alone and lets a picture take eight steps, not four.
 
@@ -16,4 +16,4 @@
 
 **D6. A measure by the phone itself.** An emulated phone draws with a computer's processor, so its pictures a second say nothing. The copy made to be tried asks Android how long the game's own thread worked for each picture, which says how much is left even where the pace is held at 30, and what the battery gives. It plays in a profile of its own that is erased after.
 
-**Solo.** Everything here is for 1 player first; with friends a phone gains D3 for its pictures, and D4.
+**Solo.** Everything here is for 1 player first, and holds with friends as well.

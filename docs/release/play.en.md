@@ -37,6 +37,10 @@ On a phone
 
 The same game as on a computer, all of it, with the phone on its side: the stick on the left, the buttons on the right, and you tap the menus and the bag. A full trip takes an hour to an hour and a half, and you can stop halfway whenever you want. If somebody calls, the game stops and saves; with friends, they see that you are on the phone and wait a while.
 
+What phone you need
+
+Android 10, 3 GB of memory and a phone from 2021 or later. On an older or weaker one it still opens, but it moves like a guagua, a Cuban bus. For three friends, let whoever has the good phone host, or a computer.
+
 Solo means solo
 
 One person can win it, offline, waiting for nobody. It's hard. You won't make it the first few times. What you learn stays in your libreta, and you take a little something into the next trip.

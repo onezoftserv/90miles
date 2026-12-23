@@ -23,9 +23,12 @@ func _ready() -> void:
 		frame.shell.settings.saves_battery = true
 		frame.thrift = Idle.new()
 		frame.pace = AsBefore.new()
+		process_priority = 1
 
 
 func _process(_delta: float) -> void:
+	if OS.get_cmdline_user_args().has("--before"):
+		Engine.physics_ticks_per_second = PhonePace.FULL
 	if not frame.measure.lines.is_empty() and frame.measure.lines[frame.measure.lines.size() - 1] == "END":
 		PhoneMeasure.forget_files()
 		AudioManager.stop_loops()
@@ -38,8 +41,5 @@ class Idle extends PhoneThrift:
 
 
 class AsBefore extends PhonePace:
-	func steps(_company: bool) -> int:
-		return FULL
-
 	func pass_time(_delta: float, _held: bool) -> void:
 		pass

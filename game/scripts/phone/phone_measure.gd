@@ -31,8 +31,6 @@ const BATTERY_CURRENT_NOW: int = 2
 static var asked: bool = false
 
 var frame: PhoneFrame = null
-## Whether the place it is in stands for a phone that hosts.
-var hosts: bool = false
 var lines: PackedStringArray = PackedStringArray()
 
 
@@ -81,8 +79,7 @@ func _go() -> void:
 
 
 func _stand(place: Dictionary, shell: GameShell) -> void:
-	hosts = place.has("friends")
-	if hosts:
+	if place.has("friends"):
 		for peer: int in range(2, 2 + int(place["friends"])):
 			shell.session.call(&"_add_player", peer)
 	if place.has("island"):
