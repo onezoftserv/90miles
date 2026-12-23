@@ -13,6 +13,7 @@ var text: HudText = HudText.load_default()
 func after_each() -> void:
 	Letra.size = Letra.Size.NORMAL
 	InputLabels.picked_pad = -1
+	Habla.set_locale("es")
 
 
 ## The devices a foot is read with: the keyboard, then each maker's gamepad.
@@ -25,16 +26,28 @@ func _each_device(check: Callable) -> void:
 
 
 func test_the_page_with_the_keys_fits_its_card_and_names_the_one_that_hits() -> void:
-	assert_string_ends_with(LibretaKeeper.how_to_play_text(text, "es", InputLabels.Device.KEYBOARD), "Espacio: pegar. Nadar cansa.")
-	assert_string_ends_with(LibretaKeeper.how_to_play_text(text, "en", InputLabels.Device.KEYBOARD), "Space: hit. Swimming tires you.")
+	for said: Array in [["es", "WASD: caminar. Mayús: correr.", "Espacio: pegar. Nadar cansa."], ["en", "WASD: walk. Shift: run.", "Space: hit. Swimming tires you."]]:
+		Habla.set_locale(said[0])
+		var page: String = LibretaKeeper.how_to_play_text(text, said[0], InputLabels.Device.KEYBOARD)
+		assert_string_starts_with(page, said[1])
+		assert_string_ends_with(page, said[2])
 	for size: Letra.Size in SIZES:
 		Letra.size = size
 		for locale: String in LOCALES:
+			Habla.set_locale(locale)
 			_each_device(func(device: InputLabels.Device, named: String) -> void:
 				var line: String = LibretaKeeper.how_to_play_text(text, locale, device)
 				assert_false(line.contains("%s"), line)
 				var rows: int = Letra.wrap(line, SignNote.snug_width(line, text.line(&"controls_header", locale))).size()
 				assert_lte(rows, LibretaCard.MAX_LINES, "%s, %s: %s" % [locale, named, line]))
+
+
+func test_a_key_has_one_name_on_the_page_and_on_the_controls_card() -> void:
+	for locale: String in LOCALES:
+		Habla.set_locale(locale)
+		for action: StringName in [&"run", &"attack", &"interact", &"pause"]:
+			var key := InputMap.action_get_events(action)[0] as InputEventKey
+			assert_eq(InputLabels.label_for(action, InputLabels.Device.KEYBOARD), ControlsCard.key_word(key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode), "%s, %s" % [action, locale])
 
 
 func test_every_window_of_rows_says_the_arrows_that_move_it() -> void:
@@ -94,6 +107,7 @@ func test_a_weapons_line_keeps_the_key_that_hits() -> void:
 			continue
 		weapons += 1
 		for locale: String in LOCALES:
+			Habla.set_locale(locale)
 			_each_device(func(device: InputLabels.Device, named: String) -> void:
 				var hit: String = InputLabels.label_for(InventoryStrip.HIT_ACTION, device, text, locale)
 				var line: String = InventoryStrip.with_give(InventoryStrip.item_line_text(item.get_display_name(locale), "F", "", ""), hit, text.line(&"hit", locale), "")

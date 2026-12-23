@@ -555,7 +555,6 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"raft_stays": PackedStringArray("Tu balsa se queda aquí.", "Your raft stays behind."),
 &"hit": PackedStringArray("Pegar", "Hit"),
 &"hold_seconds": PackedStringArray("%d s", "%d s"),
-&"key_space": PackedStringArray("Espacio", "Space"),
 &"seeing_things": PackedStringArray("'Tás viendo visiones: no to' lo que ves 'tá ahí.", "You're seeing things: not all of it is there."),
 &"takes_seconds": PackedStringArray("Toma %d s", "Takes %d s"),
 &"launch_tired": PackedStringArray("Flojo: si caes, no nadas.", "Worn out: fall in, you sink."),

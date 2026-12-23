@@ -1008,9 +1008,10 @@ func foot_y() -> float:
 
 ## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial;
 ## la-primera-pagina: a talk, a trade, any window they choose in) lies over `place`, where a page of the
-## libreta would be: the page waits for it, asked by name. A sign's note holds it wherever it lies.
+## libreta would be: the page waits for it, asked by name. A sign's note holds it wherever it lies, and so does
+## the run menu with its map, which stops nothing in co-op.
 func opened_over(place: Rect2) -> bool:
-	if sign_note.is_open():
+	if not input_open() or sign_note.is_open():
 		return true
 	var opened: Array[Rect2] = []
 	for id: int in _open_lists:
@@ -1027,9 +1028,10 @@ func opened_over(place: Rect2) -> bool:
 
 
 ## la-primera-pagina: whether an interact press now has something to do: what the prompt names, or a note
-## or a window that takes it (asked by name: a page of the libreta is not put away by such a press).
+## or a window that takes it, the run menu too (asked by name: a page of the libreta is not put away by such a
+## press).
 func press_is_taken() -> bool:
-	return list_open or prompt.offers_press() or (is_instance_valid(_local_body) and _local_body.hud_holds_interact)
+	return not input_open() or list_open or prompt.offers_press() or (is_instance_valid(_local_body) and _local_body.hud_holds_interact)
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.

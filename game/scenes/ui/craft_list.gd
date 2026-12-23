@@ -728,9 +728,10 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 		var made: String = HudText.item_name(recipe.output_item_id, locale)
 		if made != recipe.get_display_name(locale):
 			lines.append([text.line(&"makes", locale) % [recipe.output_count, made], false, null])
-	# la-primera-pagina: how long it takes these hands, as the ring will count it.
+	# la-primera-pagina: how long it takes these hands, a fire they build too; not what goes up in stages, which
+	# stops and goes on, and shows at its site how far it is.
 	var takes_s: float = body.crafter.seconds_now(recipe)
-	if not recipe.build_site and takes_s >= InteractPrompt.SAYS_TIME_S:
+	if not recipe.is_staged() and takes_s >= InteractPrompt.SAYS_TIME_S:
 		lines.append([text.line(&"takes_seconds", locale) % ceili(takes_s - 0.01), false, null])
 	return lines
 

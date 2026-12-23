@@ -27,6 +27,7 @@ func after_each() -> void:
 	for action: StringName in [CARD, &"use_item"]:
 		Input.action_release(action)
 	PlayerInput.one_press = false
+	Letra.size = Letra.Size.NORMAL
 	WeatherManager.sky.weather.rolls_enabled = true
 	WeatherManager.stop()
 	NetManager.leave()
@@ -115,6 +116,7 @@ func test_solo_the_page_with_the_keys_stays_its_whole_time_and_waits_under_a_not
 	_run()
 	card.dismiss()
 	assert_eq(card.header_shown(), "Cómo se juega")
+	assert_string_contains(card.text_shown(), "Mayús: correr.", "the keys by the names the controls page gives them")
 	assert_string_contains(card.text_shown(), "Espacio: pegar.", "the key that hits is on it")
 	var reading_s: float = Libreta.reading_time(card.text_shown())
 	card._process(LibretaCard.DISMISS_AFTER_S + 0.1)
@@ -265,22 +267,110 @@ func test_solo_the_fogatica_says_its_seconds_and_a_lighter_takes_them_off() -> v
 	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Armar Fogatica"]), "a second is not worth saying")
 
 
+# Any cell where the thing in hand has `verb` to do, with the body standing there.
+func _stand_where(work: HandWork, verb: HandWork.Verb) -> void:
+	var rows: PackedStringArray = hud.objective_layout().rows
+	for y: int in rows.size():
+		for x: int in rows[y].length():
+			body.global_position = IslandLayout.cell_center(Vector2i(x, y))
+			if work.verb_for(body) != verb:
+				continue
+			work._follow()
+			hud.prompt.tick(0.1)
+			if hud.prompt.target == work:
+				return
+
+
+# A hold whose time the thing in hand or a structure answers for, and not its own `hold_time_s`: the
+# longest ones a beginner meets.
+func test_solo_the_line_and_the_net_say_their_seconds_and_fill_their_ring() -> void:
+	_run()
+	var work := body.find_child(String(HandWork.NODE_NAME), true, false) as HandWork
+	assert_eq(work.hold_time_s, 0.0, "it answers through hold_time_for")
+	for row: Array in [
+		[&"fishing_line", HandWork.Verb.LINE, "[E] Echar el cordel al agua (%d s)"],
+		[&"net", HandWork.Verb.CAST, "[E] Tirar la atarraya (%d s)"],
+		[work.tuning.tangled_id, HandWork.Verb.UNTANGLE, "[E] Desenredar la atarraya (%d s)"],
+	]:
+		for slot: InventorySlot in body.inventory.slots:
+			slot.clear()
+		body.inventory.add(row[0], 1)
+		body.held_slot = _slot_of(row[0])
+		_stand_where(work, row[1])
+		var seconds: float = work.hold_time_for(body)
+		assert_gte(seconds, InteractPrompt.SAYS_TIME_S)
+		assert_eq(hud.prompt.lines(), PackedStringArray([row[2] % ceili(seconds - 0.01)]))
+		assert_true(hud.prompt.ring.visible, "%s: a timed hold has its ring" % row[0])
+		body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+		hud.prompt.tick(seconds / 2.0)
+		assert_almost_eq(hud.prompt.ring.value, 0.5, 0.01, "which fills as it is held")
+		body.intent = MoveIntent.create()
+		hud.prompt.tick(0.1)
+
+
+func test_solo_the_pot_says_its_seconds() -> void:
+	_run()
+	var recipe := GameState.content.get_entry(&"recipes", &"fire") as RecipeData
+	var fire := shell.session.spawn_structure(recipe, body.position) as Fire
+	assert_not_null(fire)
+	fire.set_physics_process(false)
+	for slot: InventorySlot in body.inventory.slots:
+		slot.clear()
+	var pot: Caldero = fire.pot
+	pot.mounted = true
+	pot.stew = Caldero.SEPARATOR.join(PackedStringArray(["fish_raw", "salt"]))
+	body.global_position = fire.global_position + Vector2(6.0, 0.0)
+	hud.prompt.tick(0.1)
+	assert_eq(hud.prompt.target, pot.interactable)
+	assert_eq(hud.prompt.lines()[0], "[E] Cocinar: %s (4 s)" % GameState.content.get_entry(&"items", pot.dish_id()).get_display_name("es"))
+	assert_true(hud.prompt.ring.visible)
+
+
+# Every prompt of the game with a hold that says its seconds, beside the same one with a hold that does not.
+func test_solo_the_seconds_never_cost_a_prompt_a_row() -> void:
+	_run()
+	var work := Interactable.new()
+	work.priority = 99
+	shell.session.add_child(work)
+	work.global_position = body.global_position
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		for locale: String in ["es", "en"]:
+			shell.session.locale = locale
+			for id: StringName in hud.prompt.text.prompt_verbs:
+				work.prompt_id = id
+				work.hold_time_s = InteractPrompt.SAYS_TIME_S - 1.0
+				hud.prompt.tick(0.1)
+				var quiet: PackedStringArray = hud.prompt.lines()
+				work.hold_time_s = 12.0
+				hud.prompt.tick(0.1)
+				var said: PackedStringArray = hud.prompt.lines()
+				assert_eq(said.size(), quiet.size(), "%s, %s: %s" % [id, locale, said])
+				assert_string_ends_with(said[said.size() - 1], "12 s)")
+				assert_true(InteractPrompt.BOUNDS.encloses(hud.prompt.prompt_rect()), "%s" % said)
+
+
 func test_solo_the_list_says_how_long_the_work_takes_these_hands() -> void:
 	_run()
 	var twist := GameState.content.get_entry(&"recipes", &"rope_twist") as RecipeData
 	hud.craft_list.body = body
-	var said := func() -> PackedStringArray:
+	var said := func(recipe: RecipeData = twist) -> PackedStringArray:
 		var rows := PackedStringArray()
-		for line: Array in hud.craft_list._detail_lines(twist):
+		for line: Array in hud.craft_list._detail_lines(recipe):
 			rows.append(line[0])
 		return rows
 	assert_eq(body.crafter.seconds_now(twist), body.crafter.recipe_time(twist))
 	assert_true(said.call().has("Toma %d s" % ceili(body.crafter.recipe_time(twist))), "%s" % said.call())
 	body.meters.energy = 0.0
 	assert_true(said.call().has("Toma %d s" % ceili(body.crafter.recipe_time(twist) / twist.exhausted_work_factor)), "worn out, it says so: %s" % said.call())
-	var site := GameState.content.get_entry(&"recipes", &"fire") as RecipeData
-	for line: Array in hud.craft_list._detail_lines(site):
-		assert_false((line[0] as String).begins_with("Toma"), "a build has its own bar")
+	# What is built on the spot says it too: the fire is the first row of the list and the longest work there.
+	assert_true(said.call(GameState.content.get_entry(&"recipes", &"fire")).has("Toma 30 s"))
+	assert_true(said.call(GameState.content.get_entry(&"recipes", &"rain_catcher")).has("Toma 20 s"))
+	body.inventory.add(&"lighter", 1)
+	for row: String in said.call(GameState.content.get_entry(&"recipes", &"fire")):
+		assert_false(row.begins_with("Toma"), "a second is not worth saying")
+	for row: String in said.call(GameState.content.get_entry(&"recipes", &"raft")):
+		assert_false(row.begins_with("Toma"), "the raft goes up in stages, which stop and go on")
 
 
 # --- Visions -------------------------------------------------------------------------------------
