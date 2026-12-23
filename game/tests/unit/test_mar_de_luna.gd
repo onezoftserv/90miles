@@ -6,7 +6,8 @@ extends GutTest
 ## dark as before.
 
 const K := CrossingBeat.Kind
-const NIGHT_S: float = 430.0
+# el-tiempo-se-ve-venir: the night closes in over its first seconds; these tests read it once it is all down.
+const NIGHT_S: float = 445.0
 const TILE: float = 16.0
 
 var light: LightTuning = LightTuning.standard()

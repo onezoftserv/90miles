@@ -1,0 +1,83 @@
+class_name CueOut
+extends RefCounted
+## la-balsa-suena: how one of a peer's listeners (SeaSounds) plays what it noticed: a cue placed in the
+## world around this peer's own player, as every world cue is (CreatureSoundTuning), or a loop held at a level.
+## Playback only: it reads the player's place and writes nothing.
+
+## Where the cues go: the AudioManager service unless a test hands each peer its own.
+var audio: Node = null
+var hearing: CreatureSoundTuning = null
+## Cues played, in order, and the level each loop was last asked for (tests read them).
+var played: Array[StringName] = []
+var levels: Dictionary[StringName, float] = {}
+
+var _session: CoopSession = null
+var _peer: int = 0
+var _bank: SoundBank = null
+
+
+## From now on heard by `peer_id`'s player in `run_session`.
+func bind(run_session: CoopSession, peer_id: int) -> void:
+	_session = run_session
+	_peer = peer_id
+	if hearing == null:
+		hearing = CreatureSoundTuning.standard()
+
+
+## Whether `id` is a loop of the bank's.
+func is_loop(id: StringName) -> bool:
+	if _bank == null:
+		_bank = load(SoundBank.STANDARD_PATH) as SoundBank
+	var entry: SoundData = _bank.entry(id)
+	return entry != null and entry.loop
+
+
+func play(id: StringName, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0) -> void:
+	if id.is_empty():
+		return
+	played.append(id)
+	_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch)
+
+
+## Plays `id` from `at`, unless that is out of hearing; `side` leans it further to one side.
+func place(id: StringName, at: Vector2, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0) -> void:
+	var heard: Variant = _heard(at)
+	if heard != null:
+		play(id, (heard as Vector2).x + db_offset, (heard as Vector2).y + side, pitch)
+
+
+## The side `at` is heard from, 0 out of hearing.
+func side_of(at: Vector2) -> float:
+	var heard: Variant = _heard(at)
+	return (heard as Vector2).y if heard != null else 0.0
+
+
+## Holds the loop `id` at `level` (0 silences it), from `side`.
+func ask(id: StringName, level: float, side: float = 0.0) -> void:
+	if id.is_empty():
+		return
+	var out: Node = _out()
+	if level > 0.0 and out.has_method(&"set_loop_pan"):
+		out.call(&"set_loop_pan", id, side)
+	if is_equal_approx(level, levels.get(id, 0.0)):
+		return
+	levels[id] = level
+	if out.has_method(&"set_loop_level"):
+		out.call(&"set_loop_level", id, level)
+
+
+## Every loop asked for but those in `kept` falls silent.
+func hush(kept: Array[StringName] = []) -> void:
+	for id: StringName in levels:
+		if not kept.has(id):
+			ask(id, 0.0)
+
+
+# How a cue at `at` is heard by this peer's player: x its dB, y its side; null out of hearing.
+func _heard(at: Vector2) -> Variant:
+	var body: PlayerBody = _session.body(_peer) if is_instance_valid(_session) else null
+	return hearing.placement(at, body.global_position) if is_instance_valid(body) else null
+
+
+func _out() -> Node:
+	return audio if audio != null else AudioManager

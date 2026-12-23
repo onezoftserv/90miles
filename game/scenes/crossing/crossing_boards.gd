@@ -3,18 +3,16 @@ extends Node2D
 ## The riders' boards on a board crossing (vessel-car-board, crossing "Vessel look on the
 ## crossing"): one sprite under each rider whose board holds, centred on that board, with the frame
 ## StructureArt picks for its share of the route's board, and none once it broke. Their lowest rows
-## go through the water-line shader, as the deck's do. It only reads its parent, every frame, so a
+## go through the water-line shader, as the deck's do, and each rides the sea on its own wave
+## (la-balsa-se-mece, CrossingRide). It only reads its parent, every frame, so a
 ## client and a late joiner show the boards they received; the crossing never names it, and freeing
 ## it changes nothing the crossing does. `Boards` in crossing.tscn, at z -20 with the deck.
-
-const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 
 ## The frame row the sea comes up to: the ripple row, with the fading rows under it.
 @export var water_line_row: int = 27
 @export var foam_color: Color = Color.WHITE
 
 var _frames: SpriteFrames
-var _water: ShaderMaterial
 ## Rider slot -> the sprite drawing that slot's board.
 var _sprites: Dictionary[int, Sprite2D] = {}
 
@@ -25,9 +23,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	_frames = StructureArtData.standard().board
-	_water = ShaderMaterial.new()
-	_water.shader = WATER_LINE_SHADER
-	_water.set_shader_parameter(&"foam_color", foam_color)
 	_follow()
 
 
@@ -65,8 +60,10 @@ func _follow() -> void:
 		sprite.position = crossing.deck_rect_of(peer).get_center()
 		var texture: Texture2D = _frames.get_frame_texture(shown, 0)
 		if sprite.texture != texture:
-			sprite.texture = texture
-			_water.set_shader_parameter(&"water_line_y", -texture.get_size().y / 2.0 + water_line_row)
+			VesselHull.show_frame(sprite, texture, water_line_row)
+		var ride := CrossingRide.of(crossing)
+		if ride != null:
+			VesselHull.ride(sprite, ride.moved(slot), ride.roll(slot), water_line_row, ride.water_px(slot))
 
 
 func _sprite(slot: int) -> Sprite2D:
@@ -74,7 +71,7 @@ func _sprite(slot: int) -> Sprite2D:
 	if sprite == null:
 		sprite = Sprite2D.new()
 		sprite.name = "Board%d" % slot
-		sprite.material = _water
+		sprite.material = VesselHull.water(foam_color)
 		add_child(sprite)
 		_sprites[slot] = sprite
 	return sprite

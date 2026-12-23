@@ -200,6 +200,7 @@ func _move(followed: _Followed, delta: float) -> void:
 	var canvas: Transform2D = followed.player.get_global_transform_with_canvas()
 	var anchor: Vector2 = to_hud.call(canvas.origin)
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
+	top.y = _over_words(followed, Vector2(anchor.x, roundf(top.y)))
 	for item: _Float in followed.floats:
 		var t: float = clampf(item.age_s / _tuning.float_s, 0.0, 1.0)
 		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * rise_at(t))
@@ -216,6 +217,44 @@ static func left_of(center: float, width: float) -> float:
 	if center < 0.0 or center > VIEW_WIDTH_PX:
 		return left
 	return clampf(left, 0.0, maxf(VIEW_WIDTH_PX - width, 0.0))
+
+
+# por-encima-de-lo-dicho: where the floats of `followed` start from: `foot` (HUD pixels), or over the
+# speech bubbles and the interact prompt that stand where the floats would be drawn. With no room for the
+# floats over the words they stay on the body, where they can still be read.
+func _over_words(followed: _Followed, foot: Vector2) -> float:
+	var wide: float = 0.0
+	var tall: float = 0.0
+	for item: _Float in followed.floats:
+		wide = maxf(wide, item.label.size.x)
+		tall = maxf(tall, HEAD_GAP_PX + item.lift_px + _tuning.float_rise_px + item.label.size.y)
+	var words: Array[Rect2] = _words()
+	var y: float = foot.y
+	# Over one of them the next may be in the way.
+	for _pass: int in words.size():
+		var column := Rect2(left_of(foot.x, wide), y - tall, wide, tall)
+		var covered: Array[Rect2] = words.filter(func(plate: Rect2) -> bool: return plate.intersects(column))
+		if covered.is_empty():
+			break
+		for plate: Rect2 in covered:
+			y = minf(y, floorf(plate.position.y))
+	return y if y >= tall else foot.y
+
+
+# What is written over the world now, in HUD pixels.
+func _words() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+		var bubble := node as SpeechBubble
+		if bubble != null and bubble.label != null and bubble.is_visible_in_tree() and not bubble.is_queued_for_deletion():
+			var drawn: Rect2 = bubble.screen_rect()
+			var from: Vector2 = to_hud.call(drawn.position)
+			found.append(Rect2(from, (to_hud.call(drawn.end) as Vector2) - from))
+	for node: Node in get_tree().get_nodes_in_group(InteractPrompt.GROUP):
+		var prompt := node as InteractPrompt
+		if prompt != null and prompt.is_visible_in_tree():
+			found.append(prompt.prompt_rect())
+	return found
 
 
 ## letra-clara: the share of its rise a float has made at `t` (0 to 1 of its time): it pops up fast and

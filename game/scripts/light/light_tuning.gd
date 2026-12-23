@@ -36,8 +36,17 @@ const PATH: String = "res://resources/light_tuning.tres"
 ## the band its beam lays down the sea.
 @export var glint_tiles: float = 0.75
 @export var beam_glint_step_tiles: float = 2.5
-## Seconds the dark takes to come on or lift when the phase changes.
+## Seconds all of the dark takes to come on or lift at its fastest: on landing, on putting to sea.
 @export var fade_s: float = 6.0
+## el-tiempo-se-ve-venir: the night comes down slowly (NightFall): over the last `dusk_s` of dusk to
+## `dusk_share` of its darkness, over the first `close_s` of the night to all of it, and it opens again
+## over the first `open_s` of dawn. Eyes get used to it: with no light a player sees `dusk_sight_tiles`
+## round them as night begins, down to the night's own sight at the end of `close_s`.
+@export var dusk_s: float = 20.0
+@export_range(0.0, 1.0) var dusk_share: float = 0.25
+@export var close_s: float = 20.0
+@export var open_s: float = 12.0
+@export var dusk_sight_tiles: float = 6.0
 ## A lit fire clears this many tiles; 0 uses the fire's company radius.
 @export var fire_light_tiles: float = 0.0
 

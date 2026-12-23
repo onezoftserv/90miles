@@ -459,7 +459,7 @@ func show_lobby(is_host: bool) -> void:
 	lobby.pinta_changed.connect(func(pinta: String) -> void:
 		if is_instance_valid(session):
 			session.change_pinta(pinta))
-	lobby.show_roster(session.roster)
+	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
 	if is_host:
@@ -678,7 +678,7 @@ func _take_outside_join() -> void:
 func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
-		lobby.show_roster(session.roster)
+		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 		if not session.kept_run.is_empty():
 			_show_kept_run(lobby)
 
@@ -1002,6 +1002,18 @@ func _enter_run() -> void:
 	var world_sounds := WorldSounds.new()
 	hud.add_child(world_sounds)
 	world_sounds.bind(session, session.multiplayer.get_unique_id())
+	# la-balsa-suena: the vessel this peer's player rides, and what its riders do aboard; freed with the HUD.
+	var sea_sounds := SeaSounds.new()
+	hud.add_child(sea_sounds)
+	sea_sounds.bind(session, session.multiplayer.get_unique_id())
+	# lo-que-trae-la-mar: what the sea brings to that crossing; freed with the HUD.
+	var sea_signs := SeaSigns.new()
+	hud.add_child(sea_signs)
+	sea_signs.bind(session, session.multiplayer.get_unique_id())
+	# la-candela-y-el-ciclon: the island's fires, storm, lightning, palms and wells; freed with the HUD.
+	var island_sounds := IslandSounds.new()
+	hud.add_child(island_sounds)
+	island_sounds.bind(session, session.multiplayer.get_unique_id())
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
@@ -1192,6 +1204,8 @@ func _in_crossing(peer_id: int) -> bool:
 # The next island is live: this is its node and its routes now.
 func _on_island_loaded(loaded: SandbarIsland) -> void:
 	island = loaded
+	# cruce-sin-nadie: a crossing whose last rider died at sea goes with the island it left, and never ends.
+	crossings.clear()
 	# travel-fade: the island is already built and live; the fade only brings its picture in.
 	fade.cover(fade.tuning.travel_color)
 	var routes := session.get_node(^"Routes") as IslandRoutes

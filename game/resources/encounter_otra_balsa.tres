@@ -8,6 +8,7 @@ script = ExtResource("2_mood")
 flag = &"balseros_robados"
 closed = true
 sorrow = 5.0
+sight_sound_id = &"oar_pull"
 sight_line = PackedStringArray("Son los del cayo, a los que les robaste. Ya te vieron.", "The ones you robbed on the cay. They've seen you.", "Ay, los del cayo, a los que les robaste. Y aquí no hay pa' dónde correr.", "Uh-oh, the ones you robbed on the cay. And out here there's nowhere to run.", "Esa gente te conoce: tú les robaste en el cayo. Mira pa'l cielo y silba.", "Those people know you: you robbed them on the cay. Look at the sky and whistle.")
 lost_line = PackedStringArray("Reman pa'l otro lao sin mirar pa'cá. Con razón.", "They row the other way without looking over. Fair enough.", "Se van sin saludar. Uno alzó el remo, y no era pa' decir adiós.", "They leave without a word. One raised an oar, and not to say goodbye.", "Se alejan con sus cosas bien agarrás. Y hacen bien.", "They pull away, holding tight to their things. Can't blame them.")
 
@@ -29,6 +30,9 @@ from_island = 2
 cheer = 8.0
 sorrow = 0.0
 line_s = 3.5
+sight_sound_id = &"balsa_saluda"
+taken_sound_id = &"balsa_saluda"
+lost_sound_id = &"oar_pull"
 piece_name = PackedStringArray("los otros balseros", "the other balseros")
 taken_line = PackedStringArray("«¡Suerte, familia! ¡El último que apague la luz!»", "\"Good luck, family! Last one out, turn off the light!\"", "«¡Nos vemos en la Florida! ¡El que llegue primero, que cuele!»", "\"See you in Florida! Whoever gets there first makes the coffee!\"", "«¡Dale, que 'tá ahí mismo!» Llevan cuatro días diciendo eso.", "\"Keep going, it's right there!\" They've been saying that for four days.")
 lost_line = PackedStringArray("La otra balsa se va alejando. Nadie alzó la mano.", "The other raft drifts off. Nobody raised a hand.", "Pasó la otra balsa y nadie dijo ni ji. Qué educación la de este barco.", "The other raft went by and nobody said a word. Such fine manners on this ship.", "La otra balsa siguió sin que nadie saludara. Cada loco con su remo.", "The other raft went on and nobody waved. To each his own paddle.")

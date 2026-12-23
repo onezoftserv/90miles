@@ -29,6 +29,13 @@ extends Resource
 @export var taken_line: PackedStringArray = PackedStringArray()
 @export var lost_line: PackedStringArray = PackedStringArray()
 
+@export_group("Sounds")
+## lo-que-trae-la-mar: heard once from where it is as it comes into sight, from whoever takes it, and as it is
+## left behind (SeaSigns; empty: nothing). Sound only.
+@export var sight_sound_id: StringName = &""
+@export var taken_sound_id: StringName = &""
+@export var lost_sound_id: StringName = &""
+
 @export_group("Another raft")
 ## la-balsa-de-al-lao: the line as it comes into sight (empty: none).
 @export var sight_line: PackedStringArray = PackedStringArray()

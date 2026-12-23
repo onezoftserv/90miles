@@ -137,6 +137,8 @@ const DEFAULT_LOCALE: String = "es"
 const MAX_PLAYERS: int = NetPeers.MAX_PLAYERS
 ## Look slots 0-3, one per player (art-pass "Player look slots").
 const LOOK_SLOTS: int = NetPeers.MAX_PLAYERS
+## cuatro-en-la-balsa: the least time between two shares of the looks picked in the lobby.
+const LOOK_SHARE_S: float = 0.25
 ## A peer may shoo a creature at most this often.
 const SHOO_INTERVAL_S: float = 0.25
 ## suelta-al-caer: how long a client waits for a host that has gone silent, the longest the host itself waits
@@ -247,6 +249,12 @@ var next_way: Callable = Callable()
 var local_pinta: String = ""
 ## Host (la-pinta): each peer's checked pinta, by peer id; the spawner hands it to every peer.
 var _pintas: Dictionary[int, String] = {}
+## cuatro-en-la-balsa, client: how everybody aboard looks, as the host last said (CrewLooks).
+var _crew_looks: Dictionary[int, Array] = {}
+## Host: a look picked in the lobby has not been shared yet, and how long until it may be: somebody who
+## runs through the looks sends the others a few a second at most.
+var _look_picked: bool = false
+var _look_share_in: float = 0.0
 var phase: Phase = Phase.RUN
 ## Host (el-ultimo-en-llegar): this run has its summary up. A dropped player still takes its body back
 ## and sees the summary; anyone else who joins waits in the lobby for the rematch, with no body.
@@ -503,7 +511,7 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	if phase == Phase.LOBBY and not kept_run.is_empty():
 		var landing: Dictionary = kept_run["arrival"]["landing"]
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
-	receive_lobby.rpc_id(sender, roster, phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
+	receive_lobby.rpc_id(sender, CrewLooks.with_roster(roster, looks_aboard()), phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
 	# After the reply, whose owner map puts every body under its current peer (crossing-late-join).
 	if _started and phase == Phase.RUN:
 		_catch_up(sender)
@@ -638,6 +646,7 @@ func receive_lobby(roster_data: Dictionary, in_run: bool, owners: Dictionary, re
 		if spawned_as is int and current is int:
 			_rebind_body(spawned_as, current)
 	roster = clean_roster(roster_data)
+	_crew_looks = CrewLooks.read(roster_data)
 	phase = Phase.RUN if in_run else Phase.LOBBY
 	lobby_received.emit(in_run)
 
@@ -747,6 +756,7 @@ func update_roster(roster_data: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
 		return
 	roster = clean_roster(roster_data)
+	_crew_looks = CrewLooks.read(roster_data)
 	roster_updated.emit()
 
 
@@ -793,16 +803,44 @@ static func clean_roster(data: Dictionary) -> Dictionary[int, String]:
 
 # Host: sends the roster to every client but `except` (which already has it) and tells itself.
 func _share_roster(except: int = 0) -> void:
+	var sent: Dictionary = CrewLooks.with_roster(roster, looks_aboard())
 	for peer_id: int in multiplayer.get_peers():
 		if peer_id != except:
-			update_roster.rpc_id(peer_id, roster)
+			update_roster.rpc_id(peer_id, sent)
 	roster_updated.emit()
+
+
+## cuatro-en-la-balsa (coop-networking "Looks in the lobby"): each player aboard's [look slot, pinta] while the
+## lobby is open, by peer id: the host deals them as `begin_run` will spawn them; a client has what the
+## host last sent. Empty once the run began, where the bodies carry them.
+func looks_aboard() -> Dictionary[int, Array]:
+	if phase != Phase.LOBBY:
+		return {}
+	if not multiplayer.is_server():
+		return _crew_looks
+	var aboard: Array[int] = [multiplayer.get_unique_id()]
+	for peer_id: int in roster:
+		if peer_id != aboard[0] and multiplayer.get_peers().has(peer_id):
+			aboard.append(peer_id)
+	return CrewLooks.deal(aboard, carried_looks, _pintas)
+
+
+# Host: shares a look picked in the lobby, LOOK_SHARE_S after the one before at the earliest.
+func _share_looks(delta: float) -> void:
+	_look_share_in = maxf(_look_share_in - delta, 0.0)
+	if not _look_picked or _look_share_in > 0.0:
+		return
+	_look_picked = false
+	if phase == Phase.LOBBY:
+		_look_share_in = LOOK_SHARE_S
+		_share_roster()
 
 
 # Host: counts down the dropped players and removes each one when its time is up, and
 # disconnects peers that never sent their join request.
 func _physics_process(delta: float) -> void:
 	_resync_sky(delta)
+	_share_looks(delta)
 	_step_line(delta)
 	for peer_id: int in _awaiting.keys():
 		var waiting: float = _awaiting[peer_id] - delta
@@ -2392,7 +2430,7 @@ func change_pinta(pinta: String) -> void:
 	local_pinta = Pinta.checked(pinta)
 	if multiplayer.is_server():
 		if phase == Phase.LOBBY or not _started:
-			_pintas[multiplayer.get_unique_id()] = local_pinta
+			_keep_pinta(multiplayer.get_unique_id(), local_pinta)
 	elif multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 		request_pinta.rpc_id(HOST_ID, local_pinta)
 
@@ -2403,7 +2441,12 @@ func request_pinta(pinta: String) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if not multiplayer.is_server() or phase != Phase.LOBBY or not roster.has(sender):
 		return
-	_pintas[sender] = Pinta.checked(pinta)
+	_keep_pinta(sender, Pinta.checked(pinta))
+
+
+func _keep_pinta(peer_id: int, pinta: String) -> void:
+	_look_picked = _look_picked or _pintas.get(peer_id, "") != pinta
+	_pintas[peer_id] = pinta
 
 
 ## Host (la-pinta): the pinta kept for `peer_id`, or "".

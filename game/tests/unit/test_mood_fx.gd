@@ -2,7 +2,7 @@ extends GutTest
 ## art-mood-pass "Squall on screen" and the MODIFIED "Scrolling sea" (design D3, D4), with exactly 1
 ## player, offline: the sea and the foam run on clocks that the weather's pace speeds up, easing so
 ## nothing jumps, and keep running under a solo pause; a squall's rain overlay lives inside the
-## tinted world and goes when calm returns; its splashes are hashed, never rolled. Drawing only.
+## tinted world and thins out when calm returns; its splashes are hashed, never rolled. Drawing only.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TINT_SCENE: PackedScene = preload("res://scenes/world/day_night_tint.tscn")
@@ -141,8 +141,12 @@ func test_a_solo_squall_rains_inside_the_tint_and_calm_takes_it_away() -> void:
 	assert_eq(rain.scene_file_path, _squall().vfx_scene.resource_path, "it is squall.tres's vfx_scene")
 	assert_eq(rain.z_index, 10, "over the actors, under the name tags")
 	assert_eq(rain.process_mode, Node.PROCESS_MODE_ALWAYS, "the rain falls under a solo pause")
-	assert_eq((rain as RainOverlay).rain.resource_path, "res://assets/art/fx/rain.png", "it draws the recipe's rain")
-	assert_eq((rain as RainOverlay).splash.resource_path, "res://assets/art/fx/splash.png", "and its splash")
+	# el-tiempo-se-ve-venir: more than one plane of rain, each its own tile, and what a drop lands on.
+	var tiles: Dictionary[String, bool] = {}
+	for plane: RainPlane in (rain as RainOverlay).planes:
+		tiles[plane.tile.resource_path] = true
+	assert_true(tiles.has("res://assets/art/fx/rain_far.png") and tiles.has("res://assets/art/fx/rain_near.png"), "far rain and near rain: %s" % [tiles.keys()])
+	assert_eq((rain as RainOverlay).splash.resource_path, "res://assets/art/fx/rain_splash.png", "and where it lands")
 	var up: Node = rain.get_parent()
 	while up != null:
 		assert_false(up is CanvasLayer, "no CanvasLayer between the rain and the tint: it is tinted")
@@ -155,8 +159,12 @@ func test_a_solo_squall_rains_inside_the_tint_and_calm_takes_it_away() -> void:
 	WeatherManager.sky.weather.start_weather(&"calm")
 	vfx.follow()
 	assert_null(vfx.shown, "calm takes the rain away")
+	assert_same(vfx.leaving, rain, "and it thins out, it is not cut off")
+	rain._process(RainOverlay.LEAVE_S * 0.5)
+	assert_between((rain as RainOverlay).fade(), 0.1, 0.9, "half way there is some of it left")
+	rain._process(RainOverlay.LEAVE_S)
 	await wait_process_frames(1)
-	assert_false(is_instance_valid(rain), "and frees it")
+	assert_false(is_instance_valid(rain), "then it is freed")
 
 
 func test_the_rain_starts_light_and_turns_heavy() -> void:

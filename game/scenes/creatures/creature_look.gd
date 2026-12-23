@@ -141,6 +141,10 @@ func _place_on_head(rider: PlayerBody, frame_height: float) -> void:
 	var head := rider.get_node_or_null(^"BodyLook") as BodyLook
 	var head_y: float = head.head_y() if head != null else 0.0
 	sprite.position = Vector2(0.0, head_y - frame_height / 2.0 - PERCH_SORT_PX)
+	# la-balsa-se-mece: and up and down with the planks its rider stands on.
+	var look := rider.get_node_or_null(^"Look") as PlayerLook
+	if look != null:
+		sprite.position += look.ride_px
 	shadow.visible = false
 	sprite.material = null
 

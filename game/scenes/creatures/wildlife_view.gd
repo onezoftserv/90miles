@@ -22,6 +22,12 @@ const GROUP: StringName = &"wildlife"
 const SEA_Z: int = -18
 ## PlayerBody.GROUP (see the note on classes above).
 const PLAYER_GROUP: StringName = &"players"
+## la-balsa-se-mece: every so often a gull goes over the vessel to its other side, in so many seconds; a
+## waterspout scares gulls from this far, and so does a squall's blow, from windward.
+const OVER_EVERY_S: Vector2 = Vector2(12.0, 20.0)
+const OVER_S: float = 1.5
+const STORM_TILES: float = 4.0
+const BLOW_TILES: float = 14.0
 
 var tuning: WildlifeTuning = WildlifeTuning.standard()
 ## The animals, typed with the base class (a typed array of its own class leaks at exit).
@@ -30,6 +36,13 @@ var critters: Array[Node2D] = []
 var threat_override: Variant = null
 
 var _laid_for: Object = null
+# la-balsa-se-mece: which side of the vessel each flyer keeps (1 its own, -1 the other), and the one going over:
+# its index (-1 none), for how long, and the seconds to the next.
+var _sides: Dictionary[int, float] = {}
+var _over: int = -1
+var _over_s: float = 0.0
+var _next_over_s: float = OVER_EVERY_S.x
+var _overs: int = 0
 
 
 func _init() -> void:
@@ -57,6 +70,7 @@ func step(delta: float) -> void:
 		elif built != null:
 			_lay_on(built, source.get(&"layout") as IslandLayoutData)
 	if crossing != null:
+		_step_over(delta)
 		_follow_vessel(crossing)
 	var seen: PackedVector3Array = threats()
 	var players: PackedVector2Array = _players()
@@ -94,6 +108,21 @@ func threats() -> PackedVector3Array:
 		for index: Variant in fins:
 			if radius > 0.0 and fins[index] is Vector2 and not (shooed is Dictionary and (shooed as Dictionary).has(index)):
 				found.append(_threat(fins[index] as Vector2, radius))
+	found.append_array(_storms(source))
+	return found
+
+
+# la-balsa-se-mece: a waterspout on the sea, and a squall's blow, which sweeps all of them off to leeward.
+func _storms(source: Node) -> PackedVector3Array:
+	var found := PackedVector3Array()
+	var plan: Variant = source.get(&"plan") if source != null and source.has_method(&"beat_center") else null
+	if not plan is Object:
+		return found
+	for beat: Variant in (plan as Object).get(&"events"):
+		if beat is Object and (beat as Object).call(&"is_waterspout") == true and source.call(&"beat_on_sea", beat) == true:
+			found.append(_threat(source.call(&"beat_center", beat) as Vector2, STORM_TILES * TILE))
+	if source.call(&"in_blow") == true:
+		found.append(_threat((source.call(&"deck_rect") as Rect2).get_center() + Vector2.LEFT * 8.0 * TILE, BLOW_TILES * TILE))
 	return found
 
 
@@ -153,6 +182,7 @@ func _lay_at_sea() -> void:
 		for index: int in kind.at_sea:
 			var critter := WildlifeCritter.make(kind, Vector2.ZERO, dice.randf() * tuning.react_spread_s, Vector2.UP)
 			critter.at_sea = true
+			critter.glide = GullGlide.make(index)
 			_add(critter)
 
 
@@ -166,9 +196,46 @@ func _follow_vessel(crossing: Node) -> void:
 		var angle: float = TAU * (float(index) + 0.5) / float(count) - PI / 2.0
 		var reach: Vector2 = deck.size / 2.0 + Vector2.ONE * critter.kind.sea_gap_tiles * TILE
 		var first: bool = critter.home == Vector2.ZERO
-		critter.home = to_local(deck.get_center() + Vector2(cos(angle), sin(angle)) * reach)
+		var place: Vector2 = Vector2(cos(angle), sin(angle)) * reach
+		if index == _over:
+			# Over the vessel to the place across it, and there it stays.
+			var share: float = smoothstep(0.0, 1.0, clampf(_over_s / OVER_S, 0.0, 1.0))
+			critter.home = to_local(deck.get_center() + place * _side(index) * (1.0 - 2.0 * share))
+			critter.position = critter.home.round()
+			continue
+		critter.home = to_local(deck.get_center() + place * _side(index))
 		if first:
 			critter.position = critter.home
+
+
+func _side(index: int) -> float:
+	return _sides.get(index, 1.0)
+
+
+# Now and then a gull goes over the vessel to its other side, one after another.
+func _step_over(delta: float) -> void:
+	if _over >= 0:
+		_over_s += delta
+		var critter := critters[_over] as WildlifeCritter if _over < critters.size() else null
+		if critter != null and critter.state == WildlifeCritter.State.IDLE and _over_s < OVER_S:
+			return
+		if critter != null:
+			critter.go_over(Vector2.ZERO)
+			_sides[_over] = -_side(_over)
+		_over = -1
+		_next_over_s = lerpf(OVER_EVERY_S.x, OVER_EVERY_S.y, posmod(hash(_overs), 100) / 99.0)
+		return
+	_next_over_s -= delta
+	if _next_over_s > 0.0 or critters.is_empty():
+		return
+	_overs += 1
+	var next := critters[_overs % critters.size()] as WildlifeCritter
+	_next_over_s = 1.0
+	if next.glide == null or next.state != WildlifeCritter.State.IDLE:
+		return
+	_over = _overs % critters.size()
+	_over_s = 0.0
+	next.go_over(Vector2.LEFT if next.position.x > to_local((get_parent().call(&"deck_rect") as Rect2).get_center()).x else Vector2.RIGHT)
 
 
 func _add(critter: WildlifeCritter) -> void:
@@ -183,6 +250,8 @@ func _clear() -> void:
 		if is_instance_valid(node):
 			node.queue_free()
 	critters.clear()
+	_sides.clear()
+	_over = -1
 
 
 # The session's entities node (its creatures); null outside a session. An island is not under its
