@@ -26,6 +26,14 @@ The casuarinas, the lighthouse's mango and the scarecrow SHALL bend in the wind 
 - **WHEN** a squall breaks
 - **THEN** the trees lean to the west and swing, their feet where they were, and the player behind them is still seen
 
+### Requirement: A rag on a pole answers the wind
+The red rag that marks what somebody left far inland SHALL hang from its knot in still air, stir as a puff goes by, and fly from the side the wind comes from, faster in a storm, in the wind that bends the plants beside it. It is a few whole pictures, never bent or turned smoothly; its knot stays on its pole in every state of the thing it marks, and it is see-through where that thing is. Drawing only, and the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a brisa and a squall
+- **GIVEN** one offline player by the raft that never left
+- **WHEN** the brisa blows, and later a squall
+- **THEN** the rag flies to the east in the brisa and to the west in the squall, and in dead air it hangs
+
 ### Requirement: Small life on an island
 Every island SHALL show small living things, drawing only, from `small_life_tuning.tres`: shoals of small dark fish in the open shallows, that scatter from a player who wades near and gather again; butterflies on its flowers at dawn and by day, that leave a flower a player walks up to; dragonflies over its sweet water and pools by day and at dusk; cocuyos beside what grows at night, that go dark near a player and are never near a lit fire; and now and then by daylight a flock of small white birds that passes over the view and never comes down, its shadows crossing the ground. Where they live SHALL be laid by the island's art key, the same on every peer, at most one in each of the tuning's blocks. They SHALL stay out of rain, of a storm and of a storm's warning; the fish stay until it blows. They SHALL answer only to the view, the players, the lit fires, the hour and the weather, and never to a creature. They SHALL never be an entity, be synced, block a step, be offered to a player, be drawn at the size of an item, or change anything. Only what is near the view is stepped, and a part is drawn again only when it looks different. It works the same with exactly 1 player, offline.
 

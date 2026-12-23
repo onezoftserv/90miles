@@ -100,6 +100,41 @@ func test_solo_a_gust_is_the_same_front_over_the_grass_as_over_the_palms() -> vo
 		assert_almost_eq(columns[index].x, PalmWind.blow(sky.weather, 64.0 + float(index) * LandWind.EVERY_PX, time_s, tuning), 0.0001)
 
 
+func test_solo_a_rag_on_a_pole_hangs_stirs_and_flies_with_the_same_wind() -> void:
+	var look := (load("res://scenes/art/la_que_no_salio_look.tscn") as PackedScene).instantiate() as SetPieceProp
+	add_child_autofree(look)
+	var rag: RagLook = look.rag
+	assert_not_null(rag, "a raft with a rag at its masthead")
+	assert_eq(rag.position, look.get_rect().position + look.rags[0])
+	look.show_state(&"vela")
+	assert_eq(rag.position, look.get_rect().position + look.rags[1], "and on a pole once it is in pieces")
+	sky.weather.start_weather(&"caloron")
+	rag.step()
+	assert_eq(rag.frame, RagLook.HANGS, "dead air")
+	sky.weather.start_weather(&"calm")
+	var seen: Dictionary[int, bool] = {}
+	for tick: int in 200:
+		sky.clock.time_of_day_s = 200.0 + float(tick) * 0.1
+		rag.step()
+		seen[rag.frame] = true
+		assert_false(rag.flip_h, "a puff goes to the east")
+	assert_true(seen.has(RagLook.HANGS) and seen.has(RagLook.STIRS.x), "a hot day's puffs only stir it: %s" % seen)
+	for wind: Array in [[&"brisa", false], [&"squall", true]]:
+		sky.weather.start_weather(wind[0] as StringName)
+		sky.weather.current_left_s /= 2.0
+		seen.clear()
+		for tick: int in 40:
+			sky.clock.time_of_day_s = 230.0 + float(tick) * 0.05
+			rag.step()
+			seen[rag.frame] = true
+			assert_eq(rag.flip_h, wind[1] as bool, "%s: it flies away from the wind" % wind[0])
+		assert_eq(seen.size(), RagLook.FLIES.y, "%s: all four of its pictures" % wind[0])
+		assert_true(seen.keys().min() >= RagLook.FLIES.x)
+	var before: float = sky.weather.current_left_s
+	rag.step()
+	assert_eq(sky.weather.current_left_s, before, "it only reads the sky")
+
+
 func test_solo_the_casuarinas_bend_with_the_trees_and_stand_still_in_dead_air() -> void:
 	var bent: Array[StringName] = []
 	for look: DecorLook in (load("res://assets/art/structures/decor_art.tres") as DecorArtData).looks:

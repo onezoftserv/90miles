@@ -2890,6 +2890,92 @@
       ]
     },
     {
+      "out": "structures/trapo.png",
+      "frame": [
+        31,
+        14
+      ],
+      "frames": [
+        [
+          {
+            "hand": "trapo.png",
+            "rect": [
+              0,
+              0,
+              31,
+              14
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "trapo.png",
+            "rect": [
+              31,
+              0,
+              31,
+              14
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "trapo.png",
+            "rect": [
+              62,
+              0,
+              31,
+              14
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "trapo.png",
+            "rect": [
+              93,
+              0,
+              31,
+              14
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "trapo.png",
+            "rect": [
+              124,
+              0,
+              31,
+              14
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "trapo.png",
+            "rect": [
+              155,
+              0,
+              31,
+              14
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "trapo.png",
+            "rect": [
+              186,
+              0,
+              31,
+              14
+            ]
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/casco_motor.png",
       "frame": [
         40,

@@ -9,3 +9,4 @@ offset = Vector2(0, -47)
 hframes = 4
 script = ExtResource("1_prop")
 choices = Array[StringName]([&"vela", &"clavos", &"camaras"])
+rags = PackedVector2Array(60, 5, 104, 59)
