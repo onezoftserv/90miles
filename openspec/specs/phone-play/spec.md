@@ -447,7 +447,7 @@ However few pictures a phone draws, two taps on a button of the glass SHALL be t
 - **THEN** the card opens and closes
 
 ### Requirement: A glass for the left hand
-On a phone Comodidad SHALL have a box, "Para zurdos", kept with the settings. While it is ticked the stick SHALL be under the right thumb and the buttons of play under the left one, on the glass at once, clear of the camera hole, of each other and of the bag's row. "Controles" SHALL show that glass. On a computer the box SHALL NOT be there.
+On a phone Comodidad SHALL have a box, "Modo zurdo", kept with the settings. While it is ticked the stick SHALL be under the right thumb and the buttons of play under the left one, on the glass at once, clear of the camera hole, of each other and of the bag's row. "Controles" SHALL show that glass. On a computer the box SHALL NOT be there.
 
 #### Scenario: Walking alone with the right thumb
 - **GIVEN** exactly 1 player in a run on a phone, with no network, and the box ticked

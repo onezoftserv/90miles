@@ -8,7 +8,7 @@ The glass was laid out for a right hand: the stick for the left thumb, and the h
 
 On a phone alone:
 
-- Comodidad has a box, "Para zurdos". Ticked, the stick is under the right thumb and every button of play under the left one, at once and from every start.
+- Comodidad has a box, "Modo zurdo". Ticked, the stick is under the right thumb and every button of play under the left one, at once and from every start.
 - On a phone with no bars at its sides, the menu, the map, resting and the chat stay at the right, off the player's numbers; and a window's buttons stay there too, off its rows.
 - "Controles" is a picture of the glass that is really there, so it turns with it.
 

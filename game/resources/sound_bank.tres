@@ -5400,7 +5400,7 @@ pitch_spread = 0.02
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
-caption_es = "Ponchao"
+caption_es = "Ponche"
 caption_en = "Struck out"
 
 [sub_resource type="Resource" id="Resource_out_of_gas"]

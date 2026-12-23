@@ -805,6 +805,9 @@ msgstr "Menu"
 msgid "Milla %d de %d. %s"
 msgstr "Mile %d of %d. %s"
 
+msgid "Modo zurdo"
+msgstr "Left-handed"
+
 msgid "Morena"
 msgstr "Dark"
 
@@ -924,9 +927,6 @@ msgstr "To go on with it another day: \"Save and quit\"."
 
 msgid "Para unirse: %s"
 msgstr "To join: %s"
-
-msgid "Para zurdos"
-msgstr "Left-handed"
 
 msgid "Pasaste por ahí %d veces."
 msgstr "You've been there %d times."

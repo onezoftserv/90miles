@@ -19,7 +19,7 @@ const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 ## a-su-paso, in Comodidad.
 const BATTERY: String = "Gastar menos batería"
 ## la-zurda, beside it.
-const LEFT_HAND: String = "Para zurdos"
+const LEFT_HAND: String = "Modo zurdo"
 ## The marks of the map by name, beside it.
 const MAP_SIDE: float = 128.0
 ## From one word to the next beside the libreta's route: a fork's two and its stop's stand between two stops.
