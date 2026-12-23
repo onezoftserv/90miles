@@ -142,6 +142,12 @@ func _run(words: PackedStringArray) -> bool:
 		"clock":
 			WeatherManager.stop()
 			WeatherManager.sky.start_at(words[1].to_float())
+		"run":
+			WeatherManager.running = true
+		"warn":
+			WeatherManager.sky.weather.warn_weather(StringName(words[1]))
+		"weather":
+			WeatherManager.sky.weather.start_weather(StringName(words[1]))
 		"creatures":
 			for node: Node in session.entities.get_children():
 				if node is Creature:
