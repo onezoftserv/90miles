@@ -10,6 +10,8 @@ const GROUP: StringName = &"balsero_mates"
 const SHADOW: PackedScene = preload("res://scenes/art/shadow.tscn")
 const NAME_FORMAT: String = "Mate%d"
 const TILE: float = 16.0
+## con-algo-en-la-mano: this near its place it is there.
+const HOME_PX: float = 2.0
 ## What it brings back is drawn over its hands.
 const CARRY_OFFSET: Vector2 = Vector2(0.0, -6.0)
 const FIGURE_OFFSET: Vector2 = Vector2(-16.0, -27.0)
@@ -19,6 +21,8 @@ var look_id: StringName = &""
 var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
 ## The icon of what it carries back.
 var carried: Sprite2D = Sprite2D.new()
+# con-algo-en-la-mano: its place in the camp, in its parent's space.
+var _home: Vector2 = Vector2.ZERO
 # The walk under way, in its parent's space, the next point of it and its speed.
 var _path: PackedVector2Array = PackedVector2Array()
 var _next: int = 0
@@ -33,6 +37,7 @@ func setup(of_look: StringName, index: int, at: Vector2) -> void:
 	look_id = of_look
 	name = NAME_FORMAT % index
 	position = at
+	_home = at
 	add_child(SHADOW.instantiate())
 	sprite.name = "Sprite"
 	sprite.centered = false
@@ -47,6 +52,11 @@ func setup(of_look: StringName, index: int, at: Vector2) -> void:
 	carried.add_to_group(&"art_view")
 	add_child(carried)
 	_play(Vector2.ZERO)
+
+
+## con-algo-en-la-mano: whether it stands in its own place in the camp.
+func is_home() -> bool:
+	return position.distance_to(_home) < HOME_PX
 
 
 func is_walking() -> bool:

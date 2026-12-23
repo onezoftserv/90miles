@@ -125,6 +125,12 @@ func width_distance(from: Vector2) -> float:
 	return off.length()
 
 
+## con-algo-en-la-mano: where on it whoever stands at `from` (global) is, for the prompt to go over that spot: its
+## own, unless it is more than one figure (TalkPoint).
+func spot_for(_from: Vector2) -> Vector2:
+	return global_position
+
+
 ## The prompt id the HUD shows `by` (inventory-hud "Prompt verbs and targets"): `prompt_id`,
 ## unless a kind's verb follows its state for that player (the crossing's lashing: tie or untie).
 func prompt_id_for(by: Node) -> StringName:

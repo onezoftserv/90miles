@@ -276,7 +276,7 @@ func _may_stay_open() -> bool:
 		return false
 	if _speaker == null:
 		return true
-	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and body.global_position.distance_to(_speaker.global_position) <= LEAVE_PX
+	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and NpcBody.gap(_speaker, body.global_position) <= LEAVE_PX
 
 
 func _body() -> PlayerBody:

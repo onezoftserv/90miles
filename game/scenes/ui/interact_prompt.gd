@@ -387,6 +387,15 @@ static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, lo
 	return shown
 
 
+## con-algo-en-la-mano (inventory-hud "The land side says where she sails from"): the line the prompt of `raft`'s
+## work adds while the goal is to set off and `player` could, for the launch answers only on the raft.
+static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	if player == null or run_session == null or raft.launch_waits(player):
+		return PackedStringArray()
+	var goal := Objective.from(run_session, run_session.peer_of(player), null, words, locale)
+	return PackedStringArray([words.line(&"raft_board", locale)]) if goal.step == Objective.Step.LAUNCH else PackedStringArray()
+
+
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
@@ -681,6 +690,8 @@ func tick(delta: float) -> void:
 	elif raft != null and target == raft.work_point and raft.wont_sail():
 		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
+	elif raft != null and target == raft.work_point:
+		shown.append_array(board_lines(raft, body, session, text, _locale()))
 	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too;
 	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting
@@ -944,7 +955,7 @@ func _show(said: PackedStringArray) -> void:
 	if player != null:
 		rect = place(_over_player(player), box, 0.0, avoid.call())
 	else:
-		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas().origin) as Vector2).round()
+		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas() * target.to_local(target.spot_for(body.global_position))) as Vector2).round()
 		rect = place(anchor, box, -(WORK_DROP_PX + box.y) if _working else RISE_PX, avoid.call())
 		# letra-clara: a prompt never covers a player's drawn body (the local one's hands on the work,
 		# a rider on the raft it names). One that would goes over the head of the body it covers,

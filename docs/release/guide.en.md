@@ -19,7 +19,7 @@ What a friend would tell you on the dock before you go. It doesn't give away the
 4. **Eat and rest.** Building the raft without help takes more energy than you can hold. Stand still for a few seconds and some comes back.
 5. **R is for lying down:** at night, under a roof or by a fire; by day, in the shade, at siesta time or once the raft is ready. Time flies while you sleep; with friends, only if everybody lies down.
 6. **Talk to people.** Whoever is shouting at you has something to say. Walk up and hold E.
-7. **Leave at night.** By day the patrol boat sees you. At night or in a squall, not so much. Stand by the raft and hold E.
+7. **Leave at night.** By day the patrol boat sees you. At night or in a squall, not so much. Step onto the raft and hold E: from the sand, E is for fixing it up.
 8. **At sea, move around the raft.** Stand at the left or right edge and hold E: the raft goes that way. Shoo off a fin the same way, from the side it's coming at. If you see the patrol boat, paddle the other way, or tie yourself down with E in the middle.
 9. **The raft lands beat up.** Mend it before you leave again. A raft that's falling apart won't take you.
 
