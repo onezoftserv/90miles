@@ -294,7 +294,7 @@ script = ExtResource("3_dl")
 id = &"libreta_promise_owed_4"
 speaker_id = &"player"
 text_es = "Las pastillas del abuelo aparecieron por otro lao. El ventilador lo tiene apuntao a tu nombre, y de tres velocidades."
-text_en = "Your abuelo's pills turned up some other way. Not the fan: that one's still down under your name, and he wants three speeds."
+text_en = "Your abuelo's pills turned up some other way. He's still got you down for the fan, and he wants three speeds."
 
 [sub_resource type="Resource" id="Line_libreta_promise_owed_5"]
 script = ExtResource("3_dl")
@@ -308,7 +308,7 @@ script = ExtResource("3_dl")
 id = &"libreta_promise_owed_6"
 speaker_id = &"player"
 text_es = "El vecino sigue sin su foto. Dice que al próximo le regala las dos cámaras: la de tractor y la de retratar."
-text_en = "The neighbor still has no photo. The next one gets two things from him for free, he says: an inner tube and a camera."
+text_en = "The neighbor still has no photo. The next balsero, he says, gets two things for free: an inner tube and a camera."
 
 [sub_resource type="Resource" id="Line_libreta_promise_owed_7"]
 script = ExtResource("3_dl")
@@ -1214,14 +1214,14 @@ script = ExtResource("3_dl")
 id = &"libreta_captured_1"
 speaker_id = &"player"
 text_es = "Me cogió la guardia. El del acta me preguntó si era la primera vez. Dije que sí, y los dos miramos pa' otro lao."
-text_en = "The guard caught me. The one with the form asked if it was my first time. I said yes, and we both looked the other way."
+text_en = "The guards caught me. The one with the form asked if it was my first time. I said yes, and we both looked the other way."
 
 [sub_resource type="Resource" id="Line_libreta_captured_2"]
 script = ExtResource("3_dl")
 id = &"libreta_captured_2"
 speaker_id = &"player"
 text_es = "La guardia preguntó pa' dónde iba. Dije que a dar una vuelta. El que mandaba miró el mar y me dijo: «Larga, la vuelta»."
-text_en = "The guard asked where I was headed. Just out for a ride, I said. The one in charge looked at the sea and said, \"Long ride.\""
+text_en = "The guards asked where I was headed. Just out for a ride, I said. The one in charge looked at the sea and said, \"Long ride.\""
 
 [sub_resource type="Resource" id="Line_libreta_captured_3"]
 script = ExtResource("3_dl")
@@ -1255,7 +1255,7 @@ script = ExtResource("3_dl")
 id = &"libreta_captured_us_1"
 speaker_id = &"player"
 text_es = "Los americanos me dieron agua, comida y una frazada. Después me leyeron un papel. Con el papel me sentí en casa."
-text_en = "The Americans gave me water, food and a blanket. Then they read me a paper. The paper made me feel at home."
+text_en = "The Americans gave me water, food and a blanket. Then they read me some paperwork, and I felt right at home."
 
 [sub_resource type="Resource" id="Line_libreta_captured_us_2"]
 script = ExtResource("3_dl")

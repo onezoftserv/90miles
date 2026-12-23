@@ -1600,7 +1600,7 @@ script = ExtResource("3_line")
 id = &"tomas_mar_agua_2"
 speaker_id = &"tomas"
 text_es = "¡En el noventa y cuatro acabé igual! ¡Dale, mijo!"
-text_en = "In ninety-four I ended up just the same! Go on, mijo!"
+text_en = "In ninety-four I ended up the same way! Go on, mijo!"
 emotion = 4
 slot = &"agua"
 
