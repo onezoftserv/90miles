@@ -6,6 +6,7 @@ extends GutTest
 ## own line is heard cut one way, and both. Sound only.
 
 const PROMPT_SCENE: PackedScene = preload("res://scenes/ui/interact_prompt.tscn")
+const STRIP_SCENE: PackedScene = preload("res://scenes/ui/inventory_strip.tscn")
 const HANDS: HandSoundTuning = preload("res://resources/hand_sounds.tres")
 const BEASTS: CreatureSoundTuning = preload("res://resources/creature_sounds.tres")
 const COMPANY: CompanySoundTuning = preload("res://resources/company_sounds.tres")
@@ -60,6 +61,7 @@ var on_host: PlayerBody
 var mine: PlayerBody
 var host_ear: Ear
 var guest_ear: Ear
+var guest_hands: HandSounds
 # Freed before the sessions they read.
 var listeners: Array[Node] = []
 
@@ -122,7 +124,12 @@ func _listen(session: CoopSession, peer: int) -> Ear:
 	var prompt := PROMPT_SCENE.instantiate() as InteractPrompt
 	add_child(prompt)
 	prompt.bind(session.body(peer), session)
+	# Its buttons are the test's to press.
+	var strip := STRIP_SCENE.instantiate() as InventoryStrip
+	add_child(strip)
+	strip.set_process(false)
 	var hands := HandSounds.new()
+	guest_hands = hands if session == guest else guest_hands
 	var alarms := AlarmSounds.new()
 	alarms.phase_source = func() -> DataEnums.DayPhase: return DataEnums.DayPhase.DAY
 	for node: Node in [hands, CompanySounds.new(), alarms, SeaSigns.new(), SeaSounds.new()]:
@@ -130,7 +137,7 @@ func _listen(session: CoopSession, peer: int) -> Ear:
 		add_child(node)
 		listeners.append(node)
 		if node == hands:
-			hands.bind(session, peer, prompt)
+			hands.bind(session, peer, prompt, strip)
 		else:
 			node.call(&"bind", session, peer)
 	var beasts := CreatureSounds.new()
@@ -138,7 +145,7 @@ func _listen(session: CoopSession, peer: int) -> Ear:
 	add_child(beasts)
 	listeners.append(beasts)
 	beasts.bind(session, peer)
-	listeners.append_array([prompt, ear])
+	listeners.append_array([prompt, strip, ear])
 	return ear
 
 
@@ -223,6 +230,15 @@ func test_the_guest_hears_nothing_eaten_when_the_host_says_no() -> void:
 	await wait_seconds(HANDS.fed_within_s)
 	assert_eq(mine.inventory.count_id(CRAB), 2)
 	assert_eq(guest_ear.count(&"munch"), 0)
+	# With time to spare, for the machine that runs this may be slow.
+	guest_hands.tuning = HANDS.duplicate() as HandSoundTuning
+	guest_hands.tuning.fed_within_s = TIMEOUT_S
+	await _press()
+	guest_hands.strip.set_down_sent.emit(0)
+	on_host.inventory.remove_id(CRAB, 1)
+	await _soon(func() -> bool: return mine.inventory.count_id(CRAB) == 1, "set down at once")
+	await wait_seconds(0.2)
+	assert_eq(guest_ear.count(&"munch"), 0, "nobody ate that one")
 
 
 func test_the_guests_weapon_breaks_once_and_for_the_guest_alone() -> void:

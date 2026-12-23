@@ -55,6 +55,8 @@ counters = Array[ExtResource("3_counter")]([SubResource("Resource_kick"), SubRes
 stir = SubResource("Resource_stir")
 sleep_repeat_factor = 0.6
 sleep_min_s = 30.0
+fed_sound_id = &"munch"
+fed_pitch = 1.3
 spawn_rules = Array[ExtResource("2_rule")]([])
 loot = Dictionary[StringName, int]({
 &"crab_raw": 1

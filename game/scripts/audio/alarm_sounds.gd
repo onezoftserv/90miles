@@ -423,17 +423,16 @@ func _step_keepers() -> void:
 
 
 # con-el-oido-puesto: the album waits for what the player says of the animal, which is heard at once. It is news from
-# now on all the same: the libreta's page of it stays quiet. Two kinds in that time are one chime.
+# now on all the same: the libreta's page of it stays quiet. Two kinds in that time are one chime, after the last
+# remark: one that can hurt cuts in on a harmless one (AlbumKeeper.GAP_S), and nothing falls on that warning.
 func _on_animal(_creature_id: StringName, line: String) -> void:
 	if not _settled():
 		return
 	_news_s = _now_s
-	if _animal_s >= 0.0:
-		return
-	if line.is_empty():
-		_on_news(tuning.animal_id)
-	else:
+	if not line.is_empty():
 		_animal_s = tuning.animal_after_s
+	elif _animal_s < 0.0:
+		_on_news(tuning.animal_id)
 
 
 func _step_animal(delta: float) -> void:
@@ -448,10 +447,11 @@ func _step_animal(delta: float) -> void:
 
 
 # con-el-oido-puesto: the pencil that is drawn over an animal being watched (ApuntesKeeper), heard every so often as the
-# note gets on, and not at its end, where the page has its own sound. It stops with the watching.
+# note gets on, and not at its end, where the page has its own sound. It stops with the watching. Whoever lies down or
+# sits at the dominoes writes nothing, though the note goes on: a friend still up keeps the night at its own pace.
 func _step_notes(delta: float) -> void:
 	var left: Vector2 = _studied()
-	if left.x <= 0.0:
+	if left.x <= 0.0 or _body.rest_state != RestKeeper.State.AWAKE:
 		_pencil_s = tuning.note_after_s
 		return
 	_pencil_s -= delta
@@ -461,8 +461,8 @@ func _step_notes(delta: float) -> void:
 	if _pencil_s > 0.0:
 		return
 	_pencil_s = tuning.note_every_s
-	# Whoever has their hands at something writes nothing.
-	if _body.intent == null or not _body.intent.interact_held:
+	# Whoever has their hands at something writes nothing: at the button, or at a bench, whose work runs by itself.
+	if (_body.intent == null or not _body.intent.interact_held) and BodyTask.of(_body) == null:
 		out.play(tuning.note_id, tuning.note_db)
 
 

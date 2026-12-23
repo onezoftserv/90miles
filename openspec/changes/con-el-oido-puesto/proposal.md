@@ -10,7 +10,7 @@ The last sound changes put a sound on nearly everything that moves. Playing with
 - **The lights of Florida are seen**, with a breath of wonder the moment they come up, and each shore is heard from its side: paddle after the false ones and the true ones move over to the other ear.
 - **What has no room falls in the sea with a plop**, so there is time to fish it out.
 - **A pencil** now and then while one stands still and studies an animal for the libreta. When it stops, so has the note.
-- **The old crocodile eats and snores.** So does the fisherman's dog, and the jíbaro dog eats.
+- **The old crocodile eats and snores.** So does the fisherman's dog. A crab nest is heard at its bait, and the jíbaro dogs at the meat they took.
 - **The raft is nearly gone**: at a quarter of its planks it groans, once. The one new sound.
 - **A guest's own cut line** is heard when the row on the screen says so, and as back only once it holds.
 - **A first animal**: the player's remark, and then the album.
@@ -18,5 +18,5 @@ The last sound changes put a sound on nearly everything that moves. Playing with
 
 ## Impact
 
-- Specs: `audio`.
+- Specs: `audio`; two older requirements there are brought up to date.
 - Code: `WorldSounds`, `CreatureSounds`, `HandSounds`, `AlarmSounds`, `CompanySounds`, `SeaSigns`, `SeaSounds` and their tunings; four fields of `CreatureData` (`fed_sound_id`, `fed_pitch`, `asleep_sound_id`, `asleep_pitch`); `hull_weary` in the bank. Nothing in the simulation, the saves or the network changes.

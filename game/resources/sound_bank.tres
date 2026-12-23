@@ -5443,7 +5443,7 @@ pitch_spread = 0.02
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
-caption_es = "Casi se rompe"
+caption_es = "Se va a partir"
 caption_en = "Nearly gone"
 
 [resource]
