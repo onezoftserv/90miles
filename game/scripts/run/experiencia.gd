@@ -4,7 +4,7 @@ extends RefCounted
 ## lost run and tightens again after a landing. The level lives in this install's profile
 ## (Perfil.experiencia_level); the host's level is the run's (`GameState.experiencia_level`, set by
 ## the shell when the run is built, and sent to joiners in the world state). What a level does:
-## - thirst and hunger drain x0.97 per level, compounding, never under x0.76 (`drain_factor`);
+## - thirst and hunger drain x0.96 per level, compounding, never under x0.72 (`drain_factor`);
 ## - the downed timer and a solo last stand +5 s per level (`downed_bonus_s`);
 ## - the coast guard's loop +10 s per level (PatrolLoop.period_s reads the run's level);
 ## - every island of the journey lays a quarter more of its own driftwood and coconuts

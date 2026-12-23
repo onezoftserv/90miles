@@ -128,13 +128,13 @@ func test_a_bare_raft_takes_the_whole_rock() -> void:
 func test_solo_midday_crossing_under_the_toldo() -> void:
 	var body := _midday_crossing(_fit([TOLDO]))
 	assert_almost_eq(body.meters.heat, 0.0, 0.001, "heat stays at 0 in the shade")
-	assert_almost_eq(body.meters.thirst, 72.5, 0.05, "6/min with no sun factor over 75 s")
+	assert_almost_eq(body.meters.thirst, 71.0, 0.05, "7.2/min alone (a-solas) with no sun factor over 75 s")
 	assert_false(body.meters.sunstroke)
 
 
 func test_the_same_crossing_without_the_toldo() -> void:
 	var body := _midday_crossing(_fit([]))
-	assert_almost_eq(body.meters.thirst, 65.0, 0.05, "twice as fast in the sun")
+	assert_almost_eq(body.meters.thirst, 62.0, 0.05, "twice as fast in the sun")
 	assert_true(body.meters.sunstroke, "heat reached 100 before the end")
 
 

@@ -10,9 +10,9 @@ extends Resource
 ## Levels a landing takes away (the game gets harder again for a champion).
 @export var levels_per_win: int = 2
 ## Thirst and hunger drain is multiplied by this once per level (compounding).
-@export var drain_factor_per_level: float = 0.97
+@export var drain_factor_per_level: float = 0.96
 ## The drain factor never falls under this.
-@export var min_drain_factor: float = 0.76
+@export var min_drain_factor: float = 0.72
 ## Seconds the downed timer and a solo last stand gain per level.
 @export var downed_s_per_level: float = 5.0
 ## Seconds the coast guard's loop gains per level.

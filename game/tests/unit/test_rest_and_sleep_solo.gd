@@ -146,7 +146,7 @@ func test_a_siesta_in_shade_gives_energy_back_and_costs_extra_thirst() -> void:
 	assert_eq(body.rest_state, S.SIESTA, "the body lies still")
 	_run(30.0)
 	assert_almost_eq(body.meters.energy, 20.0 + 30.0 * tuning.siesta_energy_per_s, 0.01)
-	assert_almost_eq(body.meters.thirst, 80.0 - 30.0 * (survival.thirst_per_s + tuning.siesta_thirst_per_s), 0.01, "the shade's drain and the siesta's on top")
+	assert_almost_eq(body.meters.thirst, 80.0 - 30.0 * (survival.thirst_per_s * survival.thirst_lone_factor + tuning.siesta_thirst_per_s), 0.01, "the shade's drain and the siesta's on top")
 	assert_eq(rates, [tuning.sleep_rate] as Array[float], "la-espera: the whole party rests, so time runs faster")
 	assert_eq(keeper.state_of(1), S.SIESTA)
 

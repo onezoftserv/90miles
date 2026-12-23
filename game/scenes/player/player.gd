@@ -453,6 +453,7 @@ func _meter_context() -> MeterContext:
 	# animo-auras: company, a lit fire and every place that lifts or sinks Ánimo are aura data.
 	AnimoAuras.fill(context, self)
 	context.crafting = crafter.is_crafting()
+	context.lone = _is_lone()
 	context.at_sea = _departed()
 	# equipment: a worn hat takes a share off the sun's heat, the wetsuit adds some on land; the
 	# wetsuit's swim thirst replaces the tuning's in the water.
@@ -553,6 +554,15 @@ func _has_living_teammate(within_px: float) -> bool:
 		if global_position.distance_to(other.global_position) <= within_px:
 			return true
 	return false
+
+
+## a-solas: nobody else is in the run. A dead friend, and one who has sailed ahead, still count, so
+## nothing changes for a party while it thins out.
+func _is_lone() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		if node != self and node is PlayerBody and not node.is_queued_for_deletion():
+			return false
+	return true
 
 
 ## A lit fire within `within_px`.
