@@ -23,7 +23,7 @@ Two Linux copies made by `build.py` from two commits: the older closes when the 
 - **D6. The past is a real one.** A profile of zeros proves nothing. The bot plays four runs in the older copy (`career.tscn`), the first as a novice, and spends the points in Recuerdos; the check fails if none of them landed or nothing was bought. With the rest of the saves' check it takes two and a half minutes here, beside sixteen for the two co-op runs.
 - **D7. A test script an older copy cannot read fails at once.** The test scripts come from the newer checkout. When one named a class the copies did not have, both programs stood still, and would have until the time limit of 38 minutes. Now it fails in seconds and names the word.
 - **D8. A tenth of health of tolerance after a cut.** Since `bien-comio-y-dormio` a well fed body mends 0.1 a second, so the next launch may read a hair more than the file had. Each wound the check deals is 0.2, so one given back is still caught.
-- **D9. Six versions at most in the box.** Each is two whole runs, about 8 minutes each on this Linux machine and more on GitHub's Windows one, which stops at five hours. Rejected: a Windows machine for each, until somebody needs it: with three fixes in the first month the box has three.
+- **D9. Six versions at most in the box.** Each is two whole runs. Measured on GitHub's Windows machine on 2026-12-23 with one version in the box: 17 minutes for its saves and the two runs, and 29 for the whole Build, so six are about two hours. Rejected: a Windows machine for each, until somebody needs it: with three fixes in the first month the box has three.
 
 ## What is not covered
 

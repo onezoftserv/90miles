@@ -515,11 +515,18 @@ func _offered_on_raft() -> Array[RecipeData]:
 		if offers_on_raft(recipe) and (not is_instance_valid(raft) or raft.offers(recipe)):
 			found.append(recipe)
 	# primero-remienda: a raft that lacks something opens its list on the mend; a whole one, by name.
+	# lo-que-se-llevo-el-ciclon: with the hurricane coming the tie goes before all: it is what the goal asks for.
 	found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool:
+		if _ties_now(a) != _ties_now(b):
+			return _ties_now(a)
 		if _mends_now(a) != _mends_now(b):
 			return _mends_now(a)
 		return a.name_es < b.name_es)
 	return found
+
+
+func _ties_now(recipe: RecipeData) -> bool:
+	return is_instance_valid(raft) and recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE and not raft.tied
 
 
 func _mends_now(recipe: RecipeData) -> bool:
