@@ -93,6 +93,7 @@ const POINTS_LEFT: String = "Puntos: te quedan %d."
 ## What they are for. la-balsa-con-nombre: with every boost bought and nothing for the raft yet, a name for it, by
 ## its own words when the bank pays for one.
 const POINTS_SPEND: String = "Gástalos en Recuerdos."
+const POINTS_SAVE: String = "Ve juntando: en Recuerdos lo más barato vale %d."
 const POINTS_RAFT_NAME: String = "Te alcanza pa' ponerle a la balsa «%s», en Recuerdos."
 const POINTS_RAFT: String = "Ya compraste todo lo que ayuda. Ve juntando: los puntos también sirven pa' ponerle nombre a la balsa, en Recuerdos."
 ## guardado-entero: the profile could not be written.
@@ -300,6 +301,7 @@ func _close_recuerdos() -> void:
 	panel.visible = true
 	if summary != null:
 		summary.count_points_left(perfil)
+	_retell_keepsakes()
 	_show_doors()
 	_refill_experiencia()
 	recuerdos_button.grab_focus()
@@ -367,6 +369,16 @@ func _show_doors() -> void:
 
 func _won(kind: RunPrize.Kind) -> bool:
 	return summary != null and summary.prizes.any(func(prize: RunPrize) -> bool: return prize.kind == kind)
+
+
+# el-premio-en-la-mano: whether a keepsake just won comes along, again: the player may have taken it out of the
+# bag on its page, or put it in.
+func _retell_keepsakes() -> void:
+	for row: PrizeRow in _prizes:
+		var keepsake: KeepsakeData = Recuerdos.data(row.prize.id) if row.prize.kind == RunPrize.Kind.KEEPSAKE else null
+		if keepsake != null:
+			row.prize.use = RunPrize.keepsake(keepsake, perfil.chosen().has(keepsake.id)).use
+			row.use.text = row.prize.use
 
 
 # "Para el próximo viaje" again, after something it says changed.
@@ -744,7 +756,7 @@ static func points_line(shown: RunSummary) -> String:
 	if bank.is_empty() or (shown.points_spent and not shown.points_open_raft):
 		return bank
 	if not shown.points_open_raft:
-		return bank + " " + Habla.t(POINTS_SPEND)
+		return bank + " " + (Habla.t(POINTS_SAVE) % shown.points_short_of if shown.points_short_of > 0 else Habla.t(POINTS_SPEND))
 	return bank + " " + (Habla.t(POINTS_RAFT_NAME) % shown.points_raft_name if not shown.points_raft_name.is_empty() else Habla.t(POINTS_RAFT))
 
 

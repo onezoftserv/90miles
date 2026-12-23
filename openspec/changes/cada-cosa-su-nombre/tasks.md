@@ -4,6 +4,7 @@
 - [x] 1.2 The points line: what came in, what there is, that no more fit, and what they are for
 - [x] 1.3 A raft's name the bank pays for, another each run, with every boost bought
 - [x] 1.4 A full bank on the Recuerdos page; what was learned in whole words; no "todavía" after a landing
+- [x] 1.5 Points that buy nothing yet say what the cheapest boost costs; a keepsake taken out of the bag no longer says it comes along (found playing by hand as a newcomer)
 
 ## 2. Checks
 

@@ -68,6 +68,21 @@ func test_solo_points_and_the_seas_help_have_a_name_each() -> void:
 		assert_false("Nivel" in words, words)
 
 
+## A first run that ends on the first island banks one point, and the cheapest boost costs two.
+func test_solo_points_that_buy_nothing_yet_are_saved_up() -> void:
+	var perfil := Perfil.load_from(perfil_path)
+	perfil.runs = 1
+	perfil.puntos = 1
+	assert_false(Puntos.can_spend(perfil))
+	assert_string_contains(SummaryScreen.points_line(_told(perfil, 1)), "Puntos: +1 (tienes 1). Ve juntando: en Recuerdos lo más barato vale 2.")
+	perfil.puntos = 2
+	assert_string_contains(SummaryScreen.points_line(_told(perfil, 1)), "Gástalos en Recuerdos.")
+	for boost: StringName in [&"aguante", &"pomo", &"soga"] as Array[StringName]:
+		perfil.boost_ranks[String(boost)] = Puntos.tuning().max_rank[boost]
+	assert_string_contains(SummaryScreen.points_line(_told(perfil, 1)), "lo más barato vale %d." % Puntos.tuning().cost[&"cuero"])
+	assert_eq(Puntos.cheapest(_veteran(0)), 0, "with all bought there is no such price")
+
+
 func test_solo_a_player_who_landed_is_not_told_the_sea_has_not_eased_yet() -> void:
 	assert_string_contains(RecuerdosScreen.easing_text(0), "El mar todavía no te afloja nada.")
 	assert_eq(RecuerdosScreen.easing_text(0, true), "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles. En la partida de otro cuenta la ayuda del anfitrión.")

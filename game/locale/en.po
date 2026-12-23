@@ -1216,6 +1216,9 @@ msgstr "That's %d of %d. And there's plenty of sea left to see."
 msgid "Van %d de %d. Ya sabes más que el mapa de la escuela."
 msgstr "That's %d of %d. You're ahead of your old school map."
 
+msgid "Ve juntando: en Recuerdos lo más barato vale %d."
+msgstr "Save up: the cheapest thing in Recuerdos costs %d."
+
 msgid "Ven a mi partida de 90 Millas (versión %s). Abre el juego, dale a «Unirse» y pega este mensaje entero: %s"
 msgstr "Join my game of 90 Millas (version %s). Open the game, choose \"Join\" and paste this whole message: %s"
 

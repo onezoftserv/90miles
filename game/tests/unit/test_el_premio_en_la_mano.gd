@@ -214,6 +214,26 @@ func test_with_four_players_mine_and_what_i_won_come_first() -> void:
 	assert_eq(screen.tips().slice(1), ["", "", ""] as Array[String], "said once")
 
 
+func test_solo_a_keepsake_taken_out_of_the_bag_is_not_said_to_come() -> void:
+	var perfil := Perfil.load_from(perfil_path)
+	perfil.keepsakes.append("foto_familia")
+	perfil.toggle_chosen(&"foto_familia", Recuerdos.MAX_CHOSEN)
+	perfil.save()
+	var made := RunSummary.new()
+	made.prizes = [RunPrize.keepsake(Recuerdos.data(&"foto_familia"), true)] as Array[RunPrize]
+	var screen := _screen(made)
+	screen.perfil = perfil
+	screen.clock = func() -> float: return 100.0
+	screen.shown_at_s = 0.0
+	assert_string_contains(screen.prize_lines()[0], RunPrize.KEEPSAKE_COMES)
+	for comes: bool in [false, true]:
+		screen.recuerdos_button.pressed.emit()
+		perfil.toggle_chosen(&"foto_familia", Recuerdos.MAX_CHOSEN)
+		screen.recuerdos.back_requested.emit()
+		assert_eq(perfil.chosen().has(&"foto_familia"), comes)
+		assert_string_contains(screen.prize_lines()[0], RunPrize.KEEPSAKE_COMES if comes else RunPrize.KEEPSAKE_WAITS)
+
+
 func test_solo_back_from_recuerdos_the_points_are_the_ones_left() -> void:
 	var perfil := Perfil.load_from(perfil_path)
 	perfil.puntos = 5

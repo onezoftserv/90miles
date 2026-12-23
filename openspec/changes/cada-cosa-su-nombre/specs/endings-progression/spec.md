@@ -64,7 +64,7 @@ Each lost run (every player dead, or returned) SHALL add one Experiencia level (
 - **THEN** the summary reads "Ayuda del mar: 3 (antes 5). Tu gente llegó, y el mar se picó: eso es respeto." and the log "Tu gente llegó", with the day
 
 ### Requirement: Experiencia points
-Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. Every page SHALL call them points ("Puntos"). The run summary SHALL name the points a run banked and how many there are, say when the bank holds no more (as the Recuerdos page does), and what they are for: with every boost bought and nothing for the raft yet, a name for it that the bank pays for now, another each run, or that it is worth saving for one when it pays for none. It SHALL say nothing of points once they buy nothing at all. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. Every page SHALL call them points ("Puntos"). The run summary SHALL name the points a run banked and how many there are, say when the bank holds no more (as the Recuerdos page does), and what they are for: while they pay for no boost yet, what the cheapest one left costs; with every boost bought and nothing for the raft yet, a name for it that the bank pays for now, another each run, or that it is worth saving for one when it pays for none. It SHALL say nothing of points once they buy nothing at all. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
 #### Scenario: Bank cap
 - GIVEN a player with 9 banked points
@@ -86,6 +86,11 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - WHEN the run ends
 - THEN it banks 4 points: the cay is not an island reached
 
+#### Scenario: Solo, one point
+- **GIVEN** exactly one player offline whose first run ends on the first island, with no boost bought
+- **WHEN** the summary shows
+- **THEN** it reads "Puntos: +1 (tienes 1). Ve juntando: en Recuerdos lo más barato vale 2.", and "Gástalos en Recuerdos." once they have 2
+
 #### Scenario: Solo, every boost bought
 - **GIVEN** exactly one player offline who owns every rank of every boost and nothing for the raft
 - **WHEN** a run ends
@@ -102,7 +107,7 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - **THEN** the summary reads "Puntos: +3 (tienes 12 y no caben más). Te alcanza pa' ponerle a la balsa" and one of its names, and the Recuerdos page "Puntos: 12. No caben más: gástalos en la balsa."
 
 ### Requirement: What the run won
-The run summary SHALL show, under the reader's own row and the heading "Lo que ganaste", one prize for each thing the run won for this install: its picture (a star when it has none), its name and what it is good for or where it is picked. In order: an ending read for the first time, an oficio, keepsakes, hairs and hats, the plants and the recipes kept for good, the ways off crossed by for the first time (the raft is never one) and the journey's cays reached for the first time, each variant apart (never on an install's first run), both with how many of how many the player has now, and the people met for the first time. The prizes SHALL come out one after another with a sound, or all at once with "Reducir destellos". A run that won nothing SHALL show no heading. Under it, "Para el próximo viaje" SHALL hold the points, the skills whose carried level this run raised, and the level, but for one that was 0 and is 0 (ui-shell, "News on the summary's buttons"); the closest thing to win has a plate of its own ("The closest thing to win"). After the Recuerdos page closes, the points SHALL be the ones left. The album's total SHALL say how many kinds were seen first in this run. In co-op each player reads their own. The secret cay is never named. The same with exactly 1 player, offline.
+The run summary SHALL show, under the reader's own row and the heading "Lo que ganaste", one prize for each thing the run won for this install: its picture (a star when it has none), its name and what it is good for or where it is picked. In order: an ending read for the first time, an oficio, keepsakes, hairs and hats, the plants and the recipes kept for good, the ways off crossed by for the first time (the raft is never one) and the journey's cays reached for the first time, each variant apart (never on an install's first run), both with how many of how many the player has now, and the people met for the first time. The prizes SHALL come out one after another with a sound, or all at once with "Reducir destellos". A run that won nothing SHALL show no heading. Under it, "Para el próximo viaje" SHALL hold the points, the skills whose carried level this run raised, and the level, but for one that was 0 and is 0 (ui-shell, "News on the summary's buttons"); the closest thing to win has a plate of its own ("The closest thing to win"). After the Recuerdos page closes, the points SHALL be the ones left, and a keepsake just won SHALL say whether it still comes along. The album's total SHALL say how many kinds were seen first in this run. In co-op each player reads their own. The secret cay is never named. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a keepsake won
 - **GIVEN** exactly one player offline whose run opens *Pluma de galleguito*
@@ -128,6 +133,11 @@ The run summary SHALL show, under the reader's own row and the heading "Lo que g
 - **GIVEN** a solo player whose summary reads "+3 (tienes 5)"
 - **WHEN** they buy Soga for 2 points on the Recuerdos page and come back
 - **THEN** the summary reads "Puntos: te quedan 3."
+
+#### Scenario: Solo, a prize left at home
+- **GIVEN** a solo player whose summary reads "Recuerdo nuevo: Foto de la familia." and "Ya va en tu bulto."
+- **WHEN** they take it out of the bag on the Recuerdos page and come back
+- **THEN** the prize reads "Escógelo en Recuerdos."
 
 #### Scenario: Solo, a new way off
 - **GIVEN** exactly one player offline who had only left by raft and now rode the turtle

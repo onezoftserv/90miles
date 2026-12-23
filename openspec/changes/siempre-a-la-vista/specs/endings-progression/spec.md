@@ -105,7 +105,7 @@ The run summary SHALL show, under the reader's own row and the heading "Lo que g
 #### Scenario: Solo, points spent on the page
 - **GIVEN** a solo player whose summary reads "+3 (tienes 5)"
 - **WHEN** they buy Soga for 2 points on the Recuerdos page and come back
-- **THEN** the summary reads "Puntos de experiencia: te quedan 3."
+- **THEN** the summary reads "Puntos: te quedan 3."
 
 #### Scenario: Solo, a new way off
 - **GIVEN** exactly one player offline who had only left by raft and now rode the turtle

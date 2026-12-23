@@ -77,6 +77,8 @@ var points_useful: bool = true
 var points_open_raft: bool = false
 ## cada-cosa-su-nombre: a name for it that the bank pays for tonight; "" for none.
 var points_raft_name: String = ""
+## cada-cosa-su-nombre: the price of the cheapest boost while the bank pays for none; 0 when it pays for one.
+var points_short_of: int = 0
 ## el-premio-en-la-mano: some were spent on the Recuerdos page since the run ended.
 var points_spent: bool = false
 var entries: Array[Dictionary] = []
@@ -192,6 +194,7 @@ func count_points(perfil: Perfil) -> void:
 	points_useful = Puntos.anything_left(perfil)
 	points_open_raft = RaftShop.can_start(perfil)
 	points_raft_name = RaftShop.name_in_reach(perfil)
+	points_short_of = Puntos.cheapest(perfil) if perfil.puntos < Puntos.cheapest(perfil) else 0
 
 
 ## The names of the prizes of `kind`, in order.
