@@ -253,20 +253,22 @@ class Phone:
             self.as_itself()
 
     def as_root(self) -> None:
+        self.turn("root")
+
+    def as_itself(self) -> None:
+        self.turn("unroot")
+
+    def turn(self, into: str) -> None:
         """The phone's own part of adb starts again for this, and at times is not there yet when it is asked."""
         for last in (False, False, True):
             try:
-                self.run("root")
+                self.run(into)
                 break
             except CheckError:
                 if last:
                     raise
                 time.sleep(3.0)
                 self.run("wait-for-device")
-        self.run("wait-for-device")
-
-    def as_itself(self) -> None:
-        self.run("unroot")
         self.run("wait-for-device")
 
     def take_keys_away(self) -> None:
