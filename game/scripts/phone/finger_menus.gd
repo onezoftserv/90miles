@@ -19,7 +19,7 @@ const DEADZONE: int = 8
 ## The person in "Tu pinta", in whole pixels of their drawing.
 const FIGURE_SCALE: float = 6.0
 ## What a finger presses or writes in, by the name of its class in the theme.
-const PRESSED: Array[StringName] = [&"Button", &"OptionButton", &"CheckBox", &"LineEdit"]
+const PRESSED: Array[StringName] = [&"Button", RecuerdosScreen.LOCKED_LOOK, &"OptionButton", &"CheckBox", &"LineEdit"]
 ## The bar beside a list with more than it shows.
 const BAR_WIDTH: float = 6.0
 ## The pictures of a box to tick or of a list that opens grow with the letters.
@@ -164,9 +164,13 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.get_parent().add_child(left)
 	for part: StringName in [&"%List", &"%Boosts", &"%EndingsSide"]:
 		_move(screen.get_node(NodePath(part)) as Control, left)
-	about.get_parent().move_child(scrolled(left), 0)
-	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
+	var lists := scrolled(left)
+	about.get_parent().move_child(lists, 0)
+	lists.size_flags_horizontal = Control.SIZE_FILL
 	left.custom_minimum_size.x = 264.0
+	# "Lo visto" is a page with a list of its own.
+	screen.seen_page.visibility_changed.connect(func() -> void: lists.visible = not screen.seen_page.visible)
+	scrolled(screen.seen_page.words.get_parent() as Control)
 	# The button that gives a point back is a "-" and no wider.
 	screen.get_node(^"%Boosts").child_entered_tree.connect(func(row: Node) -> void:
 		for button: Node in row.get_children():
@@ -184,8 +188,8 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 		box.visible = screen.level.visible)
 	# The picture keeps the size it was drawn for.
 	screen.stamp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_foot(screen.turn_button)
-	_foot(screen.back_button)
+	for button: Button in [screen.turn_button, screen.seen_button, screen.back_button]:
+		_foot(button)
 
 
 # The list takes what the heading and the buttons leave, with the second row of totals as its first. The three
