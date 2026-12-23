@@ -31,3 +31,11 @@ No page of the libreta SHALL show while the viewer lies on the ground or swims o
 - **GIVEN** one offline player reading a page
 - **WHEN** they fall to the ground and drink something in time
 - **THEN** the page was away meanwhile and comes back with its time
+
+### Requirement: The raft's list stays where it opened
+The list of the raft's jobs SHALL stay open from every spot along the raft where its press is answered, and SHALL shut when the player walks off.
+
+#### Scenario: Solo, at the raft's far end
+- **GIVEN** one offline player at the end of the raft away from its jobs' own point
+- **WHEN** they press to put something on it
+- **THEN** the list opens and stays

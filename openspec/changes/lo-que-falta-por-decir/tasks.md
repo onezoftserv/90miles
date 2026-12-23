@@ -8,3 +8,4 @@
 - [x] 1.6 The trade window says how to change the offer (test_trade)
 - [x] 1.7 A rider stays in sight (solo test, looked at in the game)
 - [x] 1.8 Pages wait, and nobody hits from the ground (solo test, looked at in the game)
+- [x] 1.9 The raft's list stays open all along the raft (solo test, looked at in the game)

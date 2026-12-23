@@ -72,3 +72,21 @@ func test_solo_on_the_ground_nothing_offers_to_hit_and_no_page_shows() -> void:
 	card._process(FRAME_S)
 	assert_true(card.visible, "and comes back with its time")
 	assert_almost_eq(card.time_left(), left_s, 0.1)
+
+
+func test_solo_the_rafts_list_stays_open_all_along_it() -> void:
+	_run()
+	shell.island.beach_raft(100.0)
+	var raft := shell.session.get_node("Raft") as Raft
+	var span: Vector2 = raft.reach_span(raft.work_point)
+	assert_false(span.is_zero_approx(), "the raft lies along the beach")
+	for share: float in [0.0, 0.5, 1.0]:
+		body.global_position = raft.work_point.global_position + span * share + Vector2(0.0, 12.0)
+		hud.craft_list.open_raft(raft)
+		hud.craft_list._process(FRAME_S)
+		assert_true(hud.craft_list.is_open(), "%.1f of the way along it" % share)
+		hud.craft_list.close()
+	body.global_position = raft.work_point.global_position + Vector2(0.0, 80.0)
+	hud.craft_list.open_raft(raft)
+	hud.craft_list._process(FRAME_S)
+	assert_false(hud.craft_list.is_open(), "walking off shuts it")

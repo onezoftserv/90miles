@@ -462,7 +462,8 @@ func _may_stay_open() -> bool:
 		return false
 	if anchor is Workbench:
 		return (anchor as Workbench).in_reach(body.global_position)
-	return body.global_position.distance_to(anchor.global_position) <= PlayerBody.HOLD_REACH_PX
+	# From where its press was answered: a raft's jobs answer all along it, not only at their own point.
+	return (anchor as Interactable).distance_from(body.global_position) <= PlayerBody.HOLD_REACH_PX
 
 
 # What the list is open at: the bench, or the raft's work point; null once it is gone.
