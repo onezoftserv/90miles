@@ -18,7 +18,6 @@ const SCREENS: Dictionary[String, String] = {
 }
 const HOST_LOST_SCENE: PackedScene = preload("res://scenes/ui/host_lost_screen.tscn")
 const PAPER: String = "res://assets/art/ui/panel_paper.png"
-const INSET: String = "res://assets/art/ui/window_paper.png"
 const DARK: String = "res://assets/art/ui/window_dark.png"
 const ALERT: String = "res://assets/art/ui/window_alert.png"
 const BUTTON: String = "res://assets/art/ui/button.png"
@@ -59,9 +58,6 @@ func _fill_under(label: Label) -> Color:
 		return HudContrast.centre_color((label.get_theme_stylebox(&"normal") as StyleBoxTexture).texture.resource_path)
 	var node: Node = label.get_parent()
 	while node != null:
-		var scroll := node as ScrollContainer
-		if scroll != null and scroll.theme_type_variation == &"PaperInset":
-			return HudContrast.centre_color(INSET)
 		var box := node as PanelContainer
 		if box != null:
 			var style := box.get_theme_stylebox(&"panel") as StyleBoxTexture

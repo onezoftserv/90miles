@@ -212,8 +212,8 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"papo_ending_beach"
 speaker_id = &"narrator"
-text_es = "Papo se baja el último y le da dos palmadas a lo que nos trajo, como a su Chevy: «Cosa de na', mijo. Diez minutos y la dejo nueva»."
-text_en = "Papo climbs down last and gives whatever brought us two pats, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
+text_es = "Papo vira pa'trás y le da dos palmadas a lo que nos trajo, como a su Chevy: «Cosa de na', mijo. Diez minutos y lo dejo nuevo»."
+text_en = "Papo turns back and pats whatever got us here, twice, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach"]
@@ -226,7 +226,7 @@ script = ExtResource("3_line")
 id = &"papo_ending_chair"
 speaker_id = &"narrator"
 text_es = "En la silla vacía alguien dejó un pomo de metal, abollado. Nadie lo endereza: Papo llevaba años diciendo que eso eran diez minutos."
-text_en = "On the empty chair someone left a dented metal flask. Nobody straightens it out: Papo had been saying for years that it was a ten-minute job."
+text_en = "On the empty chair someone left a dented metal flask. Nobody hammers out the dent: for years Papo had been saying it was a ten-minute job."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -327,7 +327,7 @@ ref_id = &"papo"
 script = ExtResource("3_line")
 id = &"papo_greet_otra_vez_1"
 speaker_id = &"papo"
-text_es = "¿Otra vez tú, mijo? Siéntate. Esta lancha ya te conoce, y tampoco arranca."
+text_es = "¿Otra vez tú, mijo? Siéntate. Esta lancha ya te conoce, y ni así arranca."
 text_en = "You again, mijo? Sit down. This launch knows you by now, and it still won't start."
 emotion = 1
 
@@ -415,8 +415,8 @@ ref_id = &"alguien_murio"
 script = ExtResource("3_line")
 id = &"papo_noticias_murio"
 speaker_id = &"papo"
-text_es = "Le guardé su trago, mijo. Se lo voy a echar al mar, pa' que no se lo tome la lancha."
-text_en = "I saved their drink, mijo. I'll pour it in the sea, so the patrol boat doesn't get it."
+text_es = "Le guardé su trago, mijo. Ese no lo toca nadie. Ni yo, y mira que me cuesta."
+text_en = "I saved their drink, mijo. Nobody touches it. Not even me, and that's not easy."
 emotion = 7
 slot = &"murio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
@@ -565,8 +565,8 @@ chain_family = 8
 script = ExtResource("3_line")
 id = &"papo_noticias_final"
 speaker_id = &"papo"
-text_es = "Ya se huele la gasolina de allá, mijo. Sin agua y sin cola. Me tiembla la llave."
-text_en = "You can smell the gas from over there, mijo. No water in it, no line. My wrench is shaking."
+text_es = "Ya se huele la gasolina de allá, mijo. Esa no hay que colarla. Me tiembla la llave."
+text_en = "You can smell the gas from over there, mijo. That kind you don't have to strain. My wrench is shaking."
 emotion = 1
 slot = &"final"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final")])
@@ -586,8 +586,8 @@ negate = true
 script = ExtResource("3_line")
 id = &"papo_noticias_cielo"
 speaker_id = &"papo"
-text_es = "Ese cielo 'tá pidiendo soga. Amarra la balsa, mijo, que el viento también viaja sin pagar."
-text_en = "That sky's asking for rope. Tie the raft down, mijo: the wind rides for free too."
+text_es = "Ese cielo 'tá pidiendo soga. Amarra la balsa, mijo, que el viento maneja como un loco."
+text_en = "That sky's asking for rope. Tie up the raft, mijo, the wind drives like a maniac."
 emotion = 5
 slot = &"cielo"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2")])
@@ -602,7 +602,7 @@ script = ExtResource("3_line")
 id = &"papo_noticias_manglar"
 speaker_id = &"papo"
 text_es = "Por estas raíces no pasa ni una bicicleta china. Los mosquitos sí, y sin frenos."
-text_en = "Not even a Chinese bicycle gets through these roots. The mosquitoes do, and with no brakes."
+text_en = "A Chinese bicycle was a tank, and not even that gets through these roots. The mosquitoes do, with no brakes."
 emotion = 5
 slot = &"manglar"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
@@ -668,8 +668,8 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbo
 script = ExtResource("3_line")
 id = &"papo_noticias_neblina_b"
 speaker_id = &"papo"
-text_es = "Se empañó el parabrisas, mijo. Y a este cielo no le pusieron limpiaparabrisas."
-text_en = "The windshield's fogged up, mijo. And nobody put wipers on this sky."
+text_es = "Se empañó el parabrisas, mijo. Y los limpiaparabrisas los tengo pedíos desde que había rusos."
+text_en = "The windshield's fogged up, mijo. And I've had wipers on order since there were Russians."
 emotion = 5
 slot = &"neblina"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
@@ -708,8 +708,8 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final
 script = ExtResource("3_line")
 id = &"papo_noticias_manglar_b"
 speaker_id = &"papo"
-text_es = "Esto es como el motor de un almendrón: mucho cable, y nadie sabe pa' dónde va."
-text_en = "This is like the engine of an almendrón: wires all over, and nobody knows where they go."
+text_es = "Esto es como el motor de un almendrón: mucho cable, y na' más lo entiende el dueño."
+text_en = "This is like the engine of an almendrón: wires all over, and only the owner can follow them."
 emotion = 5
 slot = &"manglar"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
@@ -769,8 +769,8 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufr
 script = ExtResource("3_line")
 id = &"papo_noticias_yates"
 speaker_id = &"papo"
-text_es = "Seis motores de lujo debajo del agua, mijo. A mí eso me duele más que una muela."
-text_en = "Six luxury engines under water, mijo. That hurts me worse than a toothache."
+text_es = "Un minuto de silencio, mijo: seis motores de lujo, y debajo del agua."
+text_en = "A moment of silence, mijo: six luxury engines, and all of them under water."
 emotion = 5
 slot = &"naufragio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
@@ -944,8 +944,8 @@ children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_favor_1"), S
 script = ExtResource("3_line")
 id = &"papo_noticias_favor"
 speaker_id = &"papo"
-text_es = "Hiciste un favor, mijo. Eso es como empujar un carro: hoy el de otro, mañana el tuyo."
-text_en = "You did a favor, mijo. It's like push-starting a car: somebody else's today, yours tomorrow."
+text_es = "Hiciste un favor, mijo. Así empecé yo: empujando el carro de un vecino. Todavía lo 'toy empujando."
+text_en = "You did a favor, mijo. That's how I started: pushing a neighbor's car. I'm still pushing it."
 emotion = 7
 slot = &"favor"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_favor")])
@@ -1125,8 +1125,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"papo_fed_5"
 speaker_id = &"papo"
-text_es = "Sabroso, mijo. Y no me suena na' raro por dentro, que a mi edad es lo que uno oye primero."
-text_en = "Delicious, mijo. And no strange noises inside, which at my age is what you listen for first."
+text_es = "Sabroso, mijo. Y por dentro, ni un ruido. A mi edad uno come y se queda oyendo."
+text_en = "Delicious, mijo. And not a noise inside. At my age you eat, and then you listen."
 emotion = 1
 
 [sub_resource type="Resource" id="State_fed"]
@@ -1147,7 +1147,7 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"papo_hungry_4"
 speaker_id = &"papo"
-text_es = "Me pita la barriga y yo sin tocar el claxon. Dame algo cocinao, mijo."
+text_es = "Me pita la barriga y yo sin tocar el fotuto. Dame algo cocinao, mijo."
 text_en = "My belly's honking and I never touched the horn. Give me something cooked, mijo."
 emotion = 6
 
@@ -1169,8 +1169,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"papo_flask_filled_4"
 speaker_id = &"papo"
-text_es = "Gracias. El agua es como los frenos: nadie se acuerda de ella hasta que falta."
-text_en = "Thanks. Water's like brakes: nobody thinks about it till it's gone."
+text_es = "Gracias, mijo. El agua se inventó pa' hacer hielo, pero así también baja."
+text_en = "Thanks, mijo. Water was invented to make ice, but it goes down this way too."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_papo_flask_filled_5"]
@@ -1262,7 +1262,7 @@ script = ExtResource("3_line")
 id = &"papo_con_dayana_2"
 speaker_id = &"dayana"
 text_es = "Es el ron, mi amor. Cámbialo por agua cada mil kilómetros."
-text_en = "It's the rum, love. Change it for water every thousand miles."
+text_en = "It's the rum, mi amor. Change it for water every thousand miles."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_dayana"]
@@ -1400,8 +1400,8 @@ slot = &"tiburon"
 script = ExtResource("3_line")
 id = &"papo_mar_tiburon_2"
 speaker_id = &"papo"
-text_es = "Mijo, ese bicho nos pasó en plena curva."
-text_en = "Mijo, that thing passed us on a curve."
+text_es = "Ese no se monta, mijo: no trae menudo."
+text_en = "He's not getting on, mijo: no exact change."
 emotion = 5
 slot = &"tiburon"
 
@@ -1513,8 +1513,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_mar_salida_1"), Sub
 script = ExtResource("3_line")
 id = &"papo_ending_beach_b"
 speaker_id = &"narrator"
-text_es = "Papo pisa la arena, le pega la oreja y le busca el ruido. No le encuentra ninguno. «Esto lo armaron bien, mijo», dice. «Con diez minutos lo dejo perfecto»."
-text_en = "Papo steps onto the sand, puts his ear to it and listens for a rattle. He can't find one. \"They put this together right, mijo,\" he says. \"Give me ten minutes and I'll have it perfect.\""
+text_es = "Papo pisa la arena, le pega la oreja y le busca el ruido. Ninguno. «Bien armao, mijo», dice, y guarda la llave inglesa. A los dos pasos la saca otra vez."
+text_en = "Papo steps ashore, puts his ear to the sand and listens for a rattle. None. \"Solid work, mijo,\" he says, and pockets his wrench. Two steps later it's out again."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach_b"]
@@ -1526,8 +1526,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_beach_b")])
 script = ExtResource("3_line")
 id = &"papo_ending_chair_b"
 speaker_id = &"narrator"
-text_es = "En la silla vacía, el pomo de metal de Papo. Antes de irse alguien lo llena hasta arriba. Ese pomo no se puede secar: era la única condición que puso."
-text_en = "On the empty chair, Papo's metal flask. Before they go, someone fills it to the top. That flask can't run dry: it was the one condition he set."
+text_es = "En la silla vacía, el pomo de metal de Papo. No se puede secar: era su única condición. Antes de irse, alguien lo llena hasta arriba, y no de agua."
+text_en = "On the empty chair, Papo's metal flask. It can't run dry: that was his one condition. Before they go, someone fills it to the top, and not with water."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair_b"]
@@ -1552,7 +1552,7 @@ script = ExtResource("3_line")
 id = &"papo_ending_alone_b"
 speaker_id = &"narrator"
 text_es = "En el parqueo hay un Chevy viejo, brillando como nuevo. Le das la vuelta entera y le dices bajito lo que le hubiera dicho Papo: «Te falta calle, mijo»."
-text_en = "In the parking lot there's an old Chevy, shining like new. You walk all the way around it and tell it, quietly, what Papo would have said: \"You need to get out more, mijo.\""
+text_en = "There's an old Chevy in the parking lot, shining like new. You walk all the way around it and tell it, for Papo: \"You need to get out more, mijo.\""
 
 [sub_resource type="Resource" id="State_ending_alone_b"]
 script = ExtResource("2_state")

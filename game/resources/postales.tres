@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="Postales" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/postales.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/sandbar.png" id="sandbar"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/sandbar_gemelos.png" id="sandbar_gemelos"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/coast_cay.png" id="coast_cay"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/coast_cay_caserio.png" id="coast_cay_caserio"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/reef_traps.png" id="reef_traps"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/reef_traps_hoyo.png" id="reef_traps_hoyo"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/mangrove_maze.png" id="mangrove_maze"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/mangrove_maze_rio.png" id="mangrove_maze_rio"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/rock_colony.png" id="rock_colony"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/rock_colony_cantera.png" id="rock_colony_cantera"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/lighthouse_caridad.png" id="lighthouse_caridad"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/lighthouse_caridad_apagado.png" id="lighthouse_caridad_apagado"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/storm_family.png" id="storm_family"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/storm_family_hotel.png" id="storm_family_hotel"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/wreck_freighter.png" id="wreck_freighter"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/wreck_freighter_yates.png" id="wreck_freighter_yates"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/final_sandbar.png" id="final_sandbar"]
+[ext_resource type="Texture2D" path="res://assets/art/postales/final_sandbar_boya.png" id="final_sandbar_boya"]
+
+[resource]
+script = ExtResource("1_script")
+cays = Dictionary[StringName, Texture2D]({
+&"sandbar": ExtResource("sandbar"),
+&"sandbar.gemelos": ExtResource("sandbar_gemelos"),
+&"coast_cay": ExtResource("coast_cay"),
+&"coast_cay.caserio": ExtResource("coast_cay_caserio"),
+&"reef_traps": ExtResource("reef_traps"),
+&"reef_traps.hoyo": ExtResource("reef_traps_hoyo"),
+&"mangrove_maze": ExtResource("mangrove_maze"),
+&"mangrove_maze.rio": ExtResource("mangrove_maze_rio"),
+&"rock_colony": ExtResource("rock_colony"),
+&"rock_colony.cantera": ExtResource("rock_colony_cantera"),
+&"lighthouse_caridad": ExtResource("lighthouse_caridad"),
+&"lighthouse_caridad.apagado": ExtResource("lighthouse_caridad_apagado"),
+&"storm_family": ExtResource("storm_family"),
+&"storm_family.hotel": ExtResource("storm_family_hotel"),
+&"wreck_freighter": ExtResource("wreck_freighter"),
+&"wreck_freighter.yates": ExtResource("wreck_freighter_yates"),
+&"final_sandbar": ExtResource("final_sandbar"),
+&"final_sandbar.boya": ExtResource("final_sandbar_boya")
+})

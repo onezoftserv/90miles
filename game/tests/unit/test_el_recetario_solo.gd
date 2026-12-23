@@ -64,11 +64,11 @@ func test_solo_the_page_shows_them_and_follows_the_bag() -> void:
 	page.bind(shell.session, shell.hud)
 	assert_true(_labels(page).has("Pa' armar donde estés"))
 	assert_true(_labels(page).has("Pa' hacer en un banco"))
-	assert_true(_labels(page).has(FIRE % ["·", 0, 0]))
+	assert_true(_labels(page).has(LibretaPage._counts_kept(FIRE % ["·", 0, 0])))
 	body.inventory.add(&"driftwood", 2)
 	page._ways_at_ms = 0
 	page.follow()
-	assert_true(_labels(page).has(FIRE % ["·", 2, 0]))
+	assert_true(_labels(page).has(LibretaPage._counts_kept(FIRE % ["·", 2, 0])))
 
 
 func test_solo_once_off_the_island_there_is_nothing_to_make() -> void:

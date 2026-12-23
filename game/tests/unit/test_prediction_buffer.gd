@@ -41,26 +41,8 @@ func test_acknowledge_drops_everything_up_to_the_seq() -> void:
 	assert_eq(buffer.acked_seq, 3)
 
 
-# intent-delivery "Intent delivery": each message carries the newest unacknowledged intents.
-func test_newest_returns_the_newest_unacknowledged_intents_oldest_first() -> void:
-	for i: int in 10:
-		buffer.push(MoveIntent.create(Vector2.RIGHT), DT)
-	assert_eq(_seqs(buffer.newest(4)), [7, 8, 9, 10] as Array[int])
-	assert_eq(_seqs(buffer.newest(20)), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as Array[int], "never more than are pending")
-	buffer.acknowledge(9)
-	assert_eq(_seqs(buffer.newest(8)), [10] as Array[int])
-	buffer.acknowledge(10)
-	assert_eq(buffer.newest(8).size(), 0, "none once all are acknowledged")
-
-
-func test_newest_hands_out_the_stored_copies() -> void:
-	var intent := MoveIntent.create(Vector2.RIGHT, true)
-	buffer.push(intent, 0.02)
-	intent.direction = Vector2.LEFT
-	var newest := buffer.newest(1)
-	assert_eq(newest[0].intent.direction, Vector2.RIGHT)
-	assert_true(newest[0].intent.run)
-	assert_eq(newest[0].delta, 0.02)
+func test_it_keeps_what_a_player_walks_before_standing_still_for_a_silent_host() -> void:
+	assert_gt(PredictionBuffer.MAX_PENDING / 60.0, PlayerNet.SILENCE_S + 0.4, "and what was on its way over a long line")
 
 
 func test_an_older_acknowledgement_changes_nothing() -> void:

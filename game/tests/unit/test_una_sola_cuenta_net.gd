@@ -53,9 +53,32 @@ func test_alone_the_length_is_the_players_own() -> void:
 
 
 # Two aboard a raft stand shoulder to shoulder: the teammate's tag hung over the words.
-func test_what_somebody_says_is_drawn_over_the_names() -> void:
-	var bubble := (load("res://scenes/ui/speech_bubble.tscn") as PackedScene).instantiate() as SpeechBubble
+# con-nombre-y-apellido: a name is on a layer over the night, so what a bubble covers of it goes meanwhile.
+func test_no_name_is_seen_over_what_somebody_says() -> void:
+	var friend := Node2D.new()
+	friend.position = Vector2(200.0, 120.0)
+	add_child_autofree(friend)
+	var meters := SurvivalMeters.new()
+	friend.add_child(meters)
+	meters.set_physics_process(false)
+	meters.health = 40.0
 	var tag := (load("res://scenes/ui/name_tag.tscn") as PackedScene).instantiate() as NameTag
-	assert_gt(bubble.z_index, tag.z_index)
-	bubble.free()
-	tag.free()
+	tag.player_name = "Dayana"
+	tag.meters = meters
+	friend.add_child(tag)
+	assert_true(tag.label.visible and tag.strip.visible, "nobody talks")
+	var speaker := Node2D.new()
+	speaker.position = Vector2(212.0, 130.0)
+	add_child_autofree(speaker)
+	var bubble := (load("res://scenes/ui/speech_bubble.tscn") as PackedScene).instantiate() as SpeechBubble
+	bubble.text = "¡Asere, échate pa'llá que no quepo!"
+	speaker.add_child(bubble)
+	tag.refresh()
+	assert_true(bubble.screen_rect().intersects(tag.name_rect()), "the two overlap")
+	assert_false(tag.label.visible, "the words are read whole")
+	speaker.position.x += 300.0
+	tag.refresh()
+	assert_true(tag.label.visible and tag.strip.visible, "and the name comes back")
+	bubble.reparent(friend, false)
+	tag.refresh()
+	assert_true(tag.label.visible, "their own words stand over their name already")

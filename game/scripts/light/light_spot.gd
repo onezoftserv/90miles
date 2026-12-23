@@ -59,7 +59,14 @@ func _draw() -> void:
 	elif source == Source.CARRIED:
 		var flame: Texture2D = PropLook.frame_of(FLAME_ART, &"flame_a" if beat else &"flame_b")
 		if flame != null:
-			draw_texture(flame, FLAME_AT, glow)
+			draw_texture(flame, FLAME_AT + drawn_off(), glow)
+
+
+## camina-parejo: how far off its place it is drawn: a carried light is in its carrier's drawn hand, though
+## every rule reads the body's place.
+func drawn_off() -> Vector2:
+	var body := carrier as PlayerBody if is_instance_valid(carrier) else null
+	return body.drawn_off if body != null else Vector2.ZERO
 
 
 ## Takes `kind`'s numbers.

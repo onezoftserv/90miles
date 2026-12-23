@@ -2,12 +2,14 @@ class_name SmokeSigns
 extends EdgeSign
 ## el-humito (ui-shell "Smoke inland"): people on the island keep a fire, and its smoke is seen from
 ## anywhere on it. While somebody this peer's player has not met yet stands out of view, one wisp of
-## smoke climbs at the view's edge, where the line from the view's centre to them leaves the raft-site
-## arrow's FRAME: the nearest first, then the next. People standing together share one. It says that
-## somebody is there, never who. The first times in a run the player remarks on it.
+## smoke climbs at the view's edge, where the line from the view's centre to them leaves FRAME: the
+## nearest first, then the next. People standing together share one. It says that somebody is there, never who. The first times in a run the player remarks on it.
 ## No smoke for somebody who hides (NpcData.shows_smoke), none in a weather that blinds sight, none for
 ## a player at sea, and it never covers a HUD window or an arrow. Each peer draws its own from the people
 ## every peer already has: nothing is sent and the simulation never changes. The same with 1 player.
+## el-humo-se-ve: puffs that leave a small fire, grow, lean and come apart, painted by tools/art/smoke.py, in
+## a small window of the HUD's with the raft arrow's own arrow beside it: on the bare sand of the view's edge
+## it was taken for a fire standing there.
 
 const LINE_KEY: StringName = &"smoke_sign"
 
@@ -39,9 +41,19 @@ func shown() -> bool:
 	return _rect.has_area()
 
 
-## The smoke's rect in HUD pixels; empty while hidden.
+## The whole sign's rect in HUD pixels, window and arrow; empty while hidden.
 func smoke_rect() -> Rect2:
 	return _rect
+
+
+## The window's rect in it.
+func window_rect() -> Rect2:
+	return window_in(_rect) if shown() else Rect2()
+
+
+## How big the whole sign is: the smoke, its window's edge, and room for the arrow on any side.
+func sign_px() -> Vector2:
+	return whole_px(tuning.size_px)
 
 
 ## The people this peer's player has yet to meet, the nearest first.
@@ -97,25 +109,12 @@ func _remark() -> void:
 		lines_said += 1
 
 
+## Which cell of the loop shows now.
+func cell() -> int:
+	return int(_t / tuning.cell_s) % maxi(int(tuning.sheet.get_width() / tuning.size_px.x), 1)
+
+
 func _draw() -> void:
 	if not shown():
 		return
-	var foot := Vector2(roundf(_rect.get_center().x), _rect.end.y - 2.0)
-	var climb: float = _rect.size.y - tuning.puff_px - 4.0
-	# Puffs grow as they climb and shrink away at the top; every outline first, then the shaded side, then
-	# the lit one, so the column reads as one.
-	for coat: int in 3:
-		for i: int in tuning.puffs:
-			var t: float = fmod(_t / tuning.rise_s + float(i) / float(tuning.puffs), 1.0)
-			var at := foot - Vector2(roundf(sin((t * 1.5 + 0.1) * TAU) * tuning.sway_px * t), roundf(2.0 + climb * t))
-			var radius: float = roundf(lerpf(1.0, tuning.puff_px, minf(t * 1.4, 1.0)) * minf((1.0 - t) * 5.0, 1.0))
-			if radius < 1.0:
-				continue
-			match coat:
-				0:
-					draw_circle(at, radius + 1.0, tuning.outline_color)
-				1:
-					draw_circle(at, radius, tuning.shade_color)
-				2:
-					draw_circle(at + Vector2(1.0, -1.0), radius - 1.0, tuning.smoke_color)
-	draw_rect(Rect2(foot - Vector2(2.0, 0.0), Vector2(4.0, 2.0)), tuning.ember_color)
+	draw_texture_rect_region(tuning.sheet, _draw_window(_rect), Rect2(Vector2(tuning.size_px.x * cell(), 0.0), tuning.size_px))

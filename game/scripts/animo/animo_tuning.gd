@@ -45,8 +45,11 @@ const PATH: String = "res://resources/animo_tuning.tres"
 ## A false mark's blink: on, then off.
 @export var blink_on_s: float
 @export var blink_off_s: float
-@export var figure_color: Color
-@export var water_color: Color
+## lo-chiquito: the looks a figure is taken from (people of the crowd, never one with a name), and its
+## three tones (line, body, light) on land and in the water.
+@export var figure_looks: Array[StringName] = []
+@export var figure_tones: PackedColorArray = PackedColorArray()
+@export var water_tones: PackedColorArray = PackedColorArray()
 ## The mark teammates see over a player who is seeing things.
 @export var tell_color: Color
 

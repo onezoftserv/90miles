@@ -218,7 +218,7 @@ script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_rob_c_1"
 speaker_id = &"lancheros_del_fardo"
 text_es = "¡Quieto ahí! Venimos por lo nuestro y cobramos la visita. ¡Suelta to'!"
-text_en = "Hold it! We want what's ours, plus the house call. Drop everything!"
+text_en = "Hold it! We came for what's ours, and house calls are extra. Drop it all!"
 
 [sub_resource type="Resource" id="State_call_rob_c"]
 script = ExtResource("2_state")
@@ -253,8 +253,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_got_away_b_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "¡Déjalo, que un fardo no flota lejos! ¡Pa' la lancha!"
-text_en = "Leave it, a bale doesn't float far! To the boat!"
+text_es = "¡Déjalo! ¡El próximo fardo lo amarramos! ¡Pa' la lancha!"
+text_en = "Leave it! Next time we tie the bale down! To the boat!"
 
 [sub_resource type="Resource" id="State_call_got_away_b"]
 script = ExtResource("2_state")

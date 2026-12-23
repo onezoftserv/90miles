@@ -56,6 +56,7 @@ var _calm_style: StringName = &"PanelLabel"
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	help.text = HELP
 	copy_button.pressed.connect(give)
 	router_button.pressed.connect(_on_router_pressed)

@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `con-ojos-frescos`: every window and sign looked at once more with fresh eyes, in both languages and both sizes of letter (2026-12-23): accents and key caps drawn whole, a window over a menu stands alone, a check box that is off is empty in a run too, no text ends in one short word, names ahead on the libreta's route that can be read, and where two signs met one gives way whole (the tide mark and the compass under a paper, a friend's name under a prompt)

@@ -273,7 +273,9 @@ func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
 
 func _on_set_down(_slot: int) -> void:
 	_left_hand_s = _now_s
-	out.play(tuning.set_down_id)
+	# bota-algo: at sea it falls in the water, which SeaSigns plays for everybody.
+	if not strip.at_sea():
+		out.play(tuning.set_down_id)
 
 
 func _on_give_sent(_slot: int, _target_peer: int) -> void:

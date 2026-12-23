@@ -61,8 +61,8 @@ text_en = "The next bottle that drifts south carries a note inside: \"I'm alive.
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_loss_line"
 speaker_id = &"narrator"
-text_es = "Un plato se queda servío toda la noche. Rosita no lo recoge: así se hace en su casa. Al amanecer no queda ni una espina, y hay un cangrejo que no mira a nadie de frente."
-text_en = "One plate stays full all night. Rosita doesn't clear it: that's how it's done in her house. By dawn there isn't a bone left, and there's a crab that won't look anyone in the eye."
+text_es = "Un plato se queda servío toda la noche: así se hace en casa de Rosita. Al amanecer no queda ni una espina, y hay un cangrejo que no mira a nadie de frente."
+text_en = "One plate stays full all night: that's how it's done at Rosita's. By dawn there isn't a bone left, and there's a crab that won't look anyone in the eye."
 
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
@@ -105,7 +105,7 @@ script = ExtResource("3_dl")
 id = &"ending_se_quedaron_coast_2"
 speaker_id = &"narrator"
 text_es = "De noche se ve la Florida, si uno quiere. Casi siempre hay dominó, y uno se sienta de espaldas sin darse cuenta."
-text_en = "At night you can see Florida, if you want to. There's usually a domino game on, and you sit with your back to it without noticing."
+text_en = "At night you can see Florida, if you want to. There's usually a domino game on, and you sit down with your back to Florida without noticing."
 
 [sub_resource type="Resource" id="Line_coast_3"]
 script = ExtResource("3_dl")
@@ -154,7 +154,7 @@ script = ExtResource("3_dl")
 id = &"ending_se_quedaron_loss_line_3"
 speaker_id = &"narrator"
 text_es = "El puesto de los que faltan no se toca. El pan de ese puesto sí: a la hora de comer, ellos invitan."
-text_en = "Nobody touches the place set for the ones who are missing. The bread at that place is another matter: at mealtimes, they're treating."
+text_en = "Nobody touches the place set for the ones who are missing. Their bread is another matter: at every meal, it's their treat."
 
 [sub_resource type="Resource" id="State_telling_2"]
 script = ExtResource("2_ds")

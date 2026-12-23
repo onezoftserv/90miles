@@ -22,7 +22,7 @@ An animation that is a gait SHALL show its next picture each time the drawn body
 - **THEN** its legs make the same number of steps in both, twice as fast in the second
 
 ### Requirement: Bodies glide on a client's screen
-A client SHALL draw a creature, a companion, a soldier and their dinghy on the way from the last place it was sent to the new one, at a pace that takes a little longer than the time between two places, so that the drawing neither hops nor stops between them. The first place seen, a jump longer than 48 px and the leap of a strike SHALL be drawn at once. What stands over a body (its warning, its mood, its health bar, its net, its drops, the spark of a blow) SHALL follow the drawn body. The node keeps the place it was sent. The host, and one offline player, draw each body where it is.
+A client SHALL draw a creature, a companion, a soldier and their dinghy on the way between the places it is sent, so that the drawing neither hops nor stops between them: the first three where their nodes are, which walk by the host's clock (coop-networking "What the host moves is drawn by the host's clock"), and the dinghy at a pace that takes a little longer than the time between two places. The first place seen and a jump longer than 48 px SHALL be drawn at once. What stands over a body (its warning, its mood, its health bar, its net, its drops, the spark of a blow) SHALL follow the drawn body. The host, and one offline player, draw each body where it is.
 
 #### Scenario: Two players watch a crab
 - **GIVEN** a host and a client, and a crab that walks at 80 px a second

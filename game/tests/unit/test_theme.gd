@@ -125,11 +125,13 @@ func test_every_panel_and_button_is_a_kit_piece() -> void:
 
 func test_hud_windows_are_94_percent_opaque() -> void:
 	var theme := _theme()
-	for type: StringName in [&"HudPanel", &"HudWindow", &"HudPanelThin", &"HudStripBack"]:
+	for type: StringName in [&"HudPanel", &"HudPanelThin", &"HudStripBack"]:
 		var style := theme.get_stylebox(&"panel", type) as StyleBoxTexture
 		assert_almost_eq(style.modulate_color.a, 0.94, 0.001, String(type))
 	var note := theme.get_stylebox(&"panel", &"HudNote") as StyleBoxTexture
 	assert_eq(note.modulate_color.a, 1.0, "the sign note is opaque")
+	var menu := theme.get_stylebox(&"panel", &"HudWindow") as StyleBoxTexture
+	assert_eq(menu.modulate_color.a, 1.0, "con-ojos-frescos: a run's menu lies over another window, and hides it")
 
 
 func test_the_focus_ring_sits_one_pixel_outside_the_button() -> void:

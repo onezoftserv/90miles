@@ -36,10 +36,10 @@ PICTURE = (640, 360)
 SOLO = (160, 178)
 GO_ON = (160, 178)
 HOST = (160, 226)
-SEND = (464, 192)
+SEND = (464, 184)
 NAME = (320, 170)
 NAME_DONE = (254, 209)
-OFICIO = (104, 47)
+OFICIO = (104, 57)
 WHO = "Yunior"
 # In units from the glass's left and bottom edges: clear of a camera hole, and pushed too little to run.
 STICK = (110, 60)

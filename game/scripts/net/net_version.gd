@@ -7,7 +7,9 @@ extends RefCounted
 ##
 ## The stamp is made of what both sides must agree on by name, never of file bytes, so a copy run
 ## from the editor and an exported one of the same version agree. A change of numbers alone (a
-## crab's health) keeps the stamp: the host's numbers rule.
+## crab's health) keeps the stamp: the host's numbers rule. la-jaba-aparte: what is sent of a player outside the
+## messages (each value the player's scene synchronizes, in order, and the form of the steps a client packs) is
+## in it too.
 ##
 ## el-paquete: a build's version ends in its commit count ("0.1.863"), written by tools/build/build.py. A
 ## copy run from the source has no count ("0.1"), so it meets any build of that number and the stamp decides.
@@ -22,6 +24,7 @@ const MEETS_SETTING: String = "application/config/meets"
 ## Only the game's own scripts: tests, addons and playgrounds are not in an exported copy.
 const CODE_ROOTS: PackedStringArray = ["res://scenes/", "res://scripts/"]
 const NOT_SHIPPED: String = "res://scenes/dev/"
+const PLAYER_SCENE_PATH: String = "res://scenes/player/player.tscn"
 ## A hello longer than this is not one of ours. Every copy handed out keeps the limit it was made with, so it
 ## has room for more than today's hello says.
 const MAX_HELLO_BYTES: int = 4096
@@ -42,10 +45,16 @@ static func version() -> String:
 ## This copy's stamp, made once (about a tenth of a second the first time).
 static func stamp() -> String:
 	if _stamp.is_empty():
-		var lines: PackedStringArray = messages()
-		lines.append_array(content_names())
-		_stamp = "\n".join(lines).sha256_text().left(16)
+		_stamp = "\n".join(stamp_lines()).sha256_text().left(16)
 	return _stamp
+
+
+## Everything the stamp is made of, a line each.
+static func stamp_lines() -> PackedStringArray:
+	var lines: PackedStringArray = messages()
+	lines.append_array(content_names())
+	lines.append_array(player_state(load(PLAYER_SCENE_PATH) as PackedScene))
+	return lines
 
 
 ## The older releases this copy may meet.
@@ -118,6 +127,23 @@ static func content_names() -> PackedStringArray:
 		for entry_id: StringName in catalog.list_ids(type):
 			lines.append("%s/%s" % [type, entry_id])
 	lines.sort()
+	return lines
+
+
+## la-jaba-aparte: one line per value of a player the host sends, in the order it goes in, and one for the form
+## of a client's steps. Both sides read these by their place, so a value more or less on one side breaks the rest.
+static func player_state(player: PackedScene) -> PackedStringArray:
+	var lines: PackedStringArray = ["IntentRuns %d %d" % [IntentRuns.HEAD_BYTES, IntentRuns.RUN_BYTES]]
+	var scene: SceneState = player.get_state()
+	for node: int in scene.get_node_count():
+		for property: int in scene.get_node_property_count(node):
+			var value: Variant = scene.get_node_property_value(node, property)
+			if not value is SceneReplicationConfig:
+				continue
+			var config: SceneReplicationConfig = value
+			for path: NodePath in config.get_properties():
+				lines.append("%s %s %s %d" % [scene.get_node_name(node), path, config.property_get_spawn(path),
+						config.property_get_replication_mode(path)])
 	return lines
 
 

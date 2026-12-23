@@ -47,9 +47,9 @@ func test_the_clock_says_in_how_long() -> void:
 
 func test_the_how_to_play_line_names_the_keyboard_keys() -> void:
 	var line: String = LibretaKeeper.how_to_play_text(HudText.load_default(), "es", InputLabels.Device.KEYBOARD)
-	assert_string_starts_with(line, "WASD: caminar.")
-	assert_string_contains(line, "E: recoger")
-	assert_string_contains(line, "F: usar")
+	assert_string_starts_with(line, "[W][A][S][D]: caminar.")
+	assert_string_contains(line, "[E]: recoger")
+	assert_string_contains(line, "[F]: usar")
 	assert_string_contains(line, "Nadar cansa.")
 	assert_false(line.contains("%s"), "every key filled in")
 	var lines: int = ceili(float(line.length()) * 6.0 / LibretaCard.TEXT_WIDTH) + 1

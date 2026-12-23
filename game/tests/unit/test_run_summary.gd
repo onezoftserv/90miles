@@ -161,7 +161,7 @@ func test_a_survivor_row() -> void:
 func test_every_row_has_a_hidden_tip_slot() -> void:
 	var screen := _screen_with([_entry("Balsero", true), _entry("Papo", false)] as Array[Dictionary])
 	for index: int in 2:
-		var tip := screen.row(index).get_node("Tip") as Label
+		var tip := screen.row(index).get_node("Words/Tip") as Label
 		assert_not_null(tip, "row %d has a Tip" % index)
 		assert_false(tip.visible)
 		assert_eq(tip.text, "")
@@ -184,7 +184,7 @@ func test_four_players_with_tips_fit_the_screen() -> void:
 	assert_eq(screen.panel.get_rect().size.x, 576.0)
 	assert_almost_eq(screen.panel.get_rect().get_center(), Vector2(320.0, 180.0), Vector2(1.0, 1.0))
 	assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(screen.panel.get_rect()))
-	assert_eq(screen.scroll.custom_minimum_size.y, SummaryScreen.INSET_CAP_PX, "capped, then it scrolls")
+	assert_eq(screen.inset.get_combined_minimum_size().y, SummaryScreen.INSET_CAP_PX, "capped, then it scrolls")
 	assert_true(screen.row(0).get_parent().get_parent() is ScrollContainer, "the rows scroll")
 
 
@@ -227,8 +227,8 @@ func test_the_inset_fits_a_wrapped_one_liner() -> void:
 	var screen := _screen_with([entry] as Array[Dictionary])
 	await wait_frames(3)
 	var rows := screen.row(0).get_parent() as Control
-	var border: float = screen.scroll.get_theme_stylebox(&"panel").get_minimum_size().y
+	var border: float = screen.inset.get_theme_stylebox(&"panel").get_minimum_size().y
 	assert_gt(border, 0.0, "the inset has a border")
-	assert_gte(screen.scroll.size.y - border, rows.get_combined_minimum_size().y - 0.5, "the inset shows every row line inside its border")
-	assert_almost_eq(screen.scroll.size.y, rows.get_combined_minimum_size().y + border, 1.0, "and no more")
+	assert_gte(screen.scroll.size.y, rows.get_combined_minimum_size().y - 0.5, "the inset shows every row line inside its border")
+	assert_almost_eq(screen.inset.size.y, rows.get_combined_minimum_size().y + border, 1.0, "and no more")
 	assert_true(screen.row(0).line.get_line_count() >= 2, "the line wrapped")

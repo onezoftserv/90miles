@@ -144,10 +144,10 @@ func test_the_oficio_window_marks_the_ones_that_landed() -> void:
 	var asked := OFICIO_SCENE.instantiate() as OficioScreen
 	add_child_autofree(asked)
 	asked.ask(_settings())
-	assert_not_null(asked.buttons()[asked.ids.find(&"pescador")].icon)
-	assert_null(asked.buttons()[asked.ids.find(&"musico")].icon)
-	assert_eq(asked.landings_line(&"pescador"), "Con este oficio ya llegaron 2 viajes tuyos.")
-	assert_eq(asked.landings_line(&"medico"), "Con este oficio ya llegó un viaje tuyo.")
+	assert_not_null(asked.buttons()[asked.ids.find(&"pescador")].get_node_or_null(NodePath(OficioScreen.LANDED_FLAG)))
+	assert_null(asked.buttons()[asked.ids.find(&"musico")].get_node_or_null(NodePath(OficioScreen.LANDED_FLAG)))
+	assert_eq(asked.landings_line(&"pescador"), "Este ya vio la Yuma 2 veces.")
+	assert_eq(asked.landings_line(&"medico"), "Este ya vio la Yuma una vez.")
 	assert_eq(asked.landings_line(&"musico"), "Este todavía no ha visto la Yuma.")
 	asked.perfil.landings = 0
 	assert_eq(asked.landings_line(&"musico"), "", "not before any run has landed")

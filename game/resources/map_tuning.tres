@@ -1,6 +1,15 @@
 [gd_resource type="Resource" script_class="MapTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/map_tuning.gd" id="1_map"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_you.png" id="m_you"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_mate.png" id="m_mate"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_raft.png" id="m_raft"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_bench.png" id="m_bench"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_shelter.png" id="m_shelter"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_water.png" id="m_water"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_pool.png" id="m_pool"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_palm.png" id="m_palm"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_sign.png" id="m_sign"]
 
 [resource]
 script = ExtResource("1_map")
@@ -11,8 +20,8 @@ scan_s = 0.25
 cell_px_max = 6
 cell_px_min = 1
 terrain_inks = Dictionary[int, Color]({
-0: Color(0.18823529, 0.3764706, 0.50980395, 1),
-1: Color(0.37254903, 0.8039216, 0.89411765, 1),
+0: Color(0.27058824, 0.6627451, 0.8117647, 1),
+1: Color(0.56078434, 0.8784314, 0.9411765, 1),
 2: Color(0.21568628, 0.5803922, 0.43137255, 1),
 3: Color(0.93333334, 0.7647059, 0.6039216, 1),
 4: Color(0.8509804, 0.627451, 0.4, 1),
@@ -31,27 +40,16 @@ terrain_inks = Dictionary[int, Color]({
 17: Color(0.13333334, 0.1254902, 0.20392157, 1)
 })
 charted_alpha = 0.45
-mark_inks = Dictionary[StringName, Color]({
-&"you": Color(0.8509804, 0.34117648, 0.3882353, 1),
-&"mate": Color(0.13333334, 0.1254902, 0.20392157, 1),
-&"raft": Color(0.56078434, 0.3372549, 0.23137255, 1),
-&"bench": Color(0.4, 0.22352941, 0.19215687, 1),
-&"shelter": Color(0.27058825, 0.15686275, 0.23529412, 1),
-&"water": Color(0.35686275, 0.43137255, 0.88235295, 1),
-&"pool": Color(0.3882353, 0.60784316, 1, 1),
-&"palm": Color(0.29411766, 0.4117647, 0.18431373, 1),
-&"sign": Color(0.5411765, 0.43529412, 0.1882353, 1)
-})
-mark_px = Dictionary[StringName, int]({
-&"you": 5,
-&"mate": 4,
-&"raft": 4,
-&"bench": 3,
-&"shelter": 3,
-&"water": 3,
-&"pool": 2,
-&"palm": 2,
-&"sign": 2
+mark_art = Dictionary[StringName, Texture2D]({
+&"you": ExtResource("m_you"),
+&"mate": ExtResource("m_mate"),
+&"raft": ExtResource("m_raft"),
+&"bench": ExtResource("m_bench"),
+&"shelter": ExtResource("m_shelter"),
+&"water": ExtResource("m_water"),
+&"pool": ExtResource("m_pool"),
+&"palm": ExtResource("m_palm"),
+&"sign": ExtResource("m_sign")
 })
 guide_flags = Dictionary[StringName, StringName]({
 &"mangrove_maze": &"guia_del_manglar"

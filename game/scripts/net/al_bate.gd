@@ -48,6 +48,8 @@ var _with_bat: Dictionary[int, bool] = {}
 var _strikes: Dictionary[int, int] = {}
 var _lifted_at_s: Dictionary[int, float] = {}
 var _said: int = 0
+# When the pitch on its way to this peer's own player is past, on this peer's clock.
+var _coming_until_s: float = -INF
 
 
 static func of(run_session: CoopSession) -> AlBate:
@@ -105,6 +107,13 @@ func swing(peer_id: int) -> bool:
 				ball.swung_s = ball.age_s - tuning.pitch_s - lag_s(peer_id)
 			return true
 	return false
+
+
+## golpe-al-momento (client): whether a pitch is on its way to this peer's own player. Then a press is a swing at
+## the ball, and arm, ball and mark are drawn together as the host tells how it went. The host waits this
+## long and as much longer as the connection takes, so both mean the same presses.
+func is_coming() -> bool:
+	return session.clock.call() < _coming_until_s
 
 
 ## Host: how late `peer_id`'s presses come, counted from when the host sent what they answer.
@@ -275,6 +284,12 @@ func _cheer(peer_id: int) -> void:
 	body.meters.add(DataEnums.Meter.MORALE, tuning.animo)
 
 
+## What tells the batter to swing, with the key drawn as one; a finger has no key.
+func cue_line(locale: String) -> String:
+	var key: String = "" if TouchNames.on else "[%s]" % InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, locale)
+	return (SuertesTuning.pair(tuning.cue, locale) % key).strip_edges()
+
+
 ## Every peer: `pitcher` throws, and the batter's own screen says when to swing.
 @rpc("authority", "call_local", "reliable")
 func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
@@ -284,11 +299,12 @@ func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
 		return
 	_look(giver, giver.position.direction_to(to.position))
 	_say(pitcher, tuning.pitch_es, tuning.pitch_en, nth)
-	_draw_fly(StringName(item_id), giver.position, to.position, tuning.pitch_s, tuning.hop_px * 0.5, to if batter == multiplayer.get_unique_id() else null)
+	_draw_fly(StringName(item_id), giver.position + giver.drawn_off, to.position + to.drawn_off, tuning.pitch_s, tuning.hop_px * 0.5, to if batter == multiplayer.get_unique_id() else null)
 	AudioManager.play_sfx(&"swing")
 	if batter == multiplayer.get_unique_id():
-		var key: String = "" if TouchNames.on else InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.current, null, _locale())
-		session.show_bubble(to, (SuertesTuning.pair(tuning.cue, _locale()) % key).strip_edges())
+		_coming_until_s = session.clock.call() + tuning.pitch_s + tuning.foul_s + Pelea.LINE_SLACK_S
+		session.leave_swings_to_host()
+		session.show_bubble(to, cue_line(_locale()))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -327,6 +343,8 @@ func show_out(catcher: int, nth: int) -> void:
 
 # The stick sweeping, as a weapon does.
 func _swing(peer_id: int, toward: Vector2, bat_id: String, landed: bool) -> void:
+	if peer_id == multiplayer.get_unique_id():
+		_coming_until_s = -INF
 	if bat_id.length() <= 64:
 		session.show_swing(peer_id, toward, landed, bat_id)
 

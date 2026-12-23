@@ -1,10 +1,10 @@
 class_name DrawnGlide
 extends RefCounted
-## los-bichos-vivos: where a client draws a body whose place arrives ten times a second (an animal, a
-## companion, a soldier). It walks from the last place to the new one at the pace that takes `glide_s`,
-## a little more than the time between two, so it never stops between them and is a couple of pixels
-## behind at a run. The first place seen, and a jump longer than `glide_snap_px`, are taken at once.
-## Pure drawing: the body keeps its synced place. The host and a solo game never use one.
+## los-bichos-vivos: where a client draws a thing whose place comes from synced numbers and in steps (the
+## guard's dinghy). It walks from the last place to the new one at the pace that takes `glide_s`, more than
+## the time between two, so it never stops between them. The first place seen, and a jump longer than
+## `glide_snap_px`, are taken at once. The host and a solo game never use one. A creature or a companion
+## needs none: its own place already walks (sin-brincos, NetMotion).
 
 ## The drawn place, and how far it went in the last `follow`.
 var at: Vector2 = Vector2.ZERO

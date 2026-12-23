@@ -214,7 +214,7 @@ func _move(followed: _Followed, delta: float) -> void:
 	if followed.floats.is_empty() or not is_instance_valid(followed.player):
 		return
 	var canvas: Transform2D = followed.player.get_global_transform_with_canvas()
-	var anchor: Vector2 = to_hud.call(canvas.origin)
+	var anchor: Vector2 = to_hud.call(canvas * Vector2(followed.player.drawn_off.x, 0.0))
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
 	top.y = _over_words(followed, Vector2(anchor.x, roundf(top.y)), roundf(anchor.y))
 	for item: _Float in followed.floats:
@@ -326,7 +326,7 @@ static func alpha_at(t: float) -> float:
 # shows, else the head (as BodyMarks places the hidden mark).
 func _top_of(player: PlayerBody) -> float:
 	var look := player.get_node_or_null(^"BodyLook") as BodyLook
-	var top: float = look.head_y() if look != null else 0.0
+	var top: float = (look.head_y() if look != null else 0.0) + player.drawn_off.y
 	var tag := player.get_node_or_null(NodePath(TAG_NAME)) as NameTag
 	if tag != null and tag.visible and tag.label != null:
 		top = minf(top, tag.position.y + tag.label.position.y)

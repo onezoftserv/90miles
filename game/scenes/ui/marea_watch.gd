@@ -96,10 +96,10 @@ func _follow_cave(keeper: TideKeeper) -> void:
 		return
 	if keeper.low and not _cave_open_said:
 		_cave_open_said = true
-		_say(player, text.line(&"cave_open", locale))
+		_say(player, text.line(&"cave_open", locale), &"cave_open")
 	elif not keeper.low and not _cave_shut_said and not _cave_open_said:
 		_cave_shut_said = true
-		_say(player, text.line(&"cave_shut", locale))
+		_say(player, text.line(&"cave_shut", locale), &"cave_shut")
 
 
 # The flood caught this peer's player in the chamber: said with what it took from their hand.

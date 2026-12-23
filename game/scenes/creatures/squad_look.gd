@@ -49,8 +49,7 @@ var _soldier: bool = false
 var _pending_s: float = 0.0
 var _art: GuardacostasArt = GuardacostasArt.standard()
 var _glint_side: float = 0.0
-## los-bichos-vivos: on a client, where the soldier and the dinghy are drawn between two synced places.
-var _walk: DrawnGlide = null
+## los-bichos-vivos: on a client, where the dinghy is drawn between two synced places.
 var _row: DrawnGlide = null
 
 
@@ -100,10 +99,10 @@ func _draw() -> void:
 func _draw_soldier(creature: Creature, delta: float) -> void:
 	if soldier_sprite == null:
 		_make_soldier(creature)
-	if _walk == null and DrawnGlide.wanted(creature):
-		_walk = DrawnGlide.new()
-	position = _walk.follow(creature.position, delta) if _walk != null else Vector2.ZERO
-	facing.observe(creature.global_position + position, delta)
+	facing.observe(creature.global_position - creature.let_go_px(), delta)
+	if not facing.moving():
+		# He sees along the creature's facing: standing, he is drawn looking there.
+		facing.turn(creature.facing)
 	pose = PlayerPose.Pose.WALK if facing.moving() else PlayerPose.Pose.STANDING
 	var animation: StringName = PlayerPose.animation(pose, facing.dir)
 	if soldier_sprite.sprite_frames != null and soldier_sprite.sprite_frames.has_animation(animation):

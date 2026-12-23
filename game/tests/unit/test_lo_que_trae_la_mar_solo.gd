@@ -391,3 +391,19 @@ func test_listening_changes_nothing() -> void:
 				signs.step(CrossingRig.STEP_S)
 		ends.append([crossing.elapsed_s, crossing.integrity.value, crossing.steer.position, crossing.play_state()])
 	assert_eq(ends[0], ends[1])
+
+
+# bota-algo: a stack thrown over the side falls in the water for everybody aboard; nothing is laid on sand.
+func test_a_stack_thrown_over_splashes() -> void:
+	var crossing := _raft()
+	var body := crossing.body_of(1)
+	body.inventory.add(&"rope", 1)
+	_ride(crossing, 0.2)
+	ear.shots.clear()
+	crossing.session().set_down_for(1, 0)
+	_ride(crossing, 0.2)
+	assert_eq(ear.ids(), [&"drop_plop"] as Array[StringName], "once, as it goes in")
+	crossing.overboard.take(crossing, int(crossing.overboard.adrift[0]["id"]), 1)
+	crossing.session().set_down_for(1, 0)
+	_ride(crossing, 0.2)
+	assert_eq(ear.ids(), [&"drop_plop", &"drop_plop"] as Array[StringName])

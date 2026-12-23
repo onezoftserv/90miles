@@ -729,9 +729,16 @@ func bow_spots() -> Array[Vector2]:
 	return spots
 
 
-## el-sargazo: what a mat holds, and what the riders say while one floats ahead.
+## el-sargazo: what a mat holds, and what the riders say while one floats ahead, in as many ways (LineWays:
+## pairs, flattened).
 const SARGASSUM_FISH: StringName = &"fish_raw"
-const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish."]
+const SARGASSUM_LINE: PackedStringArray = [
+	"Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish.",
+	"Sargazo al frente: aquí nadie ha chapeao. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum ahead: nobody's mowed the sea. If it grabs us it's double the paddling, but there's fish under it.",
+	"El mar no se ha peinao: sargazo. Si nos enreda se rema el doble, pero debajo hay pescao.", "The sea hasn't combed its hair: sargassum. If it tangles us it's double the paddling, but there's fish under it.",
+	"Sargazo: ahí 'tá la ensalada. Si nos agarra se rema el doble, pero debajo viene el pescao.", "Sargassum: there's the salad. If it grabs us it's double the paddling, but the fish is right underneath.",
+	"Sargazo, pegajoso como tía en cumpleaños. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum, clingy as an aunt at a birthday. If it grabs us it's double the paddling, but there's fish under it.",
+]
 
 
 ## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
@@ -859,6 +866,18 @@ func lay_afloat(body: PlayerBody, item_id: StringName, count: int, uses: int, sp
 	return not overboard.lay(self, peer_of(body), item_id, count, uses, spoil_left_s).is_empty()
 
 
+## bota-algo: whether `body` rides aboard a deck of this crossing that still floats. The player asks it by name.
+func has_on_deck(body: PlayerBody) -> bool:
+	var peer: int = peer_of(body)
+	return not finished and _peers.has(peer) and rider_state(peer) == Rider.ABOARD and vessel_of(peer).intact()
+
+
+## bota-algo, host: `stack`, just taken out of the bag of `body`, goes over the side of their deck and floats there
+## as what they had no room for does.
+func throw_over(body: PlayerBody, stack: InventorySlot) -> void:
+	overboard.throw_over(self, peer_of(body), stack)
+
+
 ## el-sargazo: the riders' line while a mat floats on the sea ahead (it is drawn already); empty with
 ## none.
 func sargassum_line(locale: String) -> String:
@@ -867,7 +886,7 @@ func sargassum_line(locale: String) -> String:
 	for item: RefCounted in plan.events:
 		var beat := item as CrossingBeat
 		if beat.is_sargassum() and elapsed_s >= beat.time_s - tuning.hazard_lead_s - EPSILON_S and elapsed_s < beat.time_s + tuning.sargassum_hold_s - EPSILON_S:
-			return SARGASSUM_LINE[0] if locale.begins_with("es") else SARGASSUM_LINE[1]
+			return words.line(session(), "sargazo", SARGASSUM_LINE, locale)
 	return ""
 
 
@@ -1117,6 +1136,14 @@ func flotsam_name(index: int, locale: String) -> String:
 		return CrossingText.pick(encounter_of(piece).tuning.piece_name, locale)
 	var item := GameState.content.get_entry(&"items", piece) as ItemData
 	return item.get_display_name(locale) if item != null else ""
+
+
+## bota-algo: the item the flotsam piece of beat `index` puts in a bag, or &"" for one that goes in none (a plank, a
+## bottle, somebody to help).
+func flotsam_item(index: int) -> StringName:
+	var beat := plan.beat_at(index) if plan != null else null
+	var piece: StringName = tuning.flotsam_piece(beat.extra) if beat != null else &""
+	return piece if encounter_of(piece) == null and GameState.content.get_entry(&"items", piece) != null else &""
 
 
 ## la-balsa-de-al-lao: the grab prompt's id for the piece of beat `index`: its encounter's own, or the

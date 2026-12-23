@@ -82,7 +82,7 @@ script = ExtResource("2_sight")
 id = &"tabla"
 texture = ExtResource("t_tabla")
 region = Rect2(12, 0, 28, 43)
-line = PackedStringArray("Una tabla sin nadie arriba. Aquí se 'tán yendo hasta las tablas.", "A board with nobody on it. Even the boards are leaving now.", "Una tabla que se va sola, sin nadie y sin remar. ¡Qué descará!", "A board going off on its own, nobody on it, no paddling. Show-off.", "Una tabla sin dueño. En mi barrio ya tendría tres.", "A board with no owner. In my neighborhood it would have three by now.")
+line = PackedStringArray("Una tabla sin nadie arriba. Va ganando.", "A board with nobody on it. It's winning.", "Una tabla que se va sola. Le grité el rumbo, por si acaso.", "A board going off on its own. I yelled directions at it, just in case.", "Una tabla sin dueño. En mi barrio ya tendría tres.", "A board with no owner. In my neighborhood it would have three by now.")
 
 [sub_resource type="Resource" id="s_nevera"]
 script = ExtResource("2_sight")

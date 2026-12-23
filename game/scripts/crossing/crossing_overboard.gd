@@ -6,15 +6,16 @@ extends RefCounted
 ## fishes it out with a short hold when it floats within reach; so the swimmer chooses: chase it, or
 ## climb back aboard and let it go. Keepsakes, items flagged `kept_overboard` (the knife) and worn
 ## gear never go. lo-que-dice-la-mar: what a rider is given at sea and has no room for (a gift, a landed
-## fish, what a can leaves) floats there too, by the same rules (`lay`). The host owns the list and the inventories; clients hold what it sent in the
+## fish, what a can leaves) floats there too, by the same rules (`lay`). bota-algo: and what a rider throws over to
+## make room (`throw_over`), which gives the button up to what the sea brings. The host owns the list and the inventories; clients hold what it sent in the
 ## play state ("adrift") and draw it. Solo is the same rule with no mate to fish it out.
 
-## One floating thing on the wire: [id, item id, count, lane, astern px, sinks at, owner, dropped at].
-const WIRE_SIZE: int = 8
+## One floating thing on the wire: [id, item id, count, lane, astern px, sinks at, owner, dropped at, thrown].
+const WIRE_SIZE: int = 9
 
 var tuning: OverboardTuning = OverboardTuning.standard()
 ## The things afloat, oldest first: {"id", "item", "count", "lane" (tiles east of the line),
-## "y" (px south of the deck's centre when dropped), "from_s", "until_s", "owner"}; the host's also
+## "y" (px south of the deck's centre when dropped), "from_s", "until_s", "owner", "thrown"}; the host's also
 ## hold "uses" and "spoil".
 var adrift: Array[Dictionary] = []
 ## The crossing time each rider last lost something, and last had it sink (the HUD's lines).
@@ -70,12 +71,22 @@ func lay(crossing: Crossing, peer: int, item: StringName, count: int, uses: int 
 		"from_s": crossing.elapsed_s,
 		"until_s": crossing.elapsed_s + tuning.float_s,
 		"owner": peer,
+		"thrown": false,
 	}
 	_next_id += 1
 	adrift.append(thing)
 	while adrift.size() > maxi(tuning.max_adrift, 1):
 		_sink(crossing, adrift[0])
 	crossing.touch()
+	return thing
+
+
+## bota-algo, host: `stack`, just taken out of `peer`'s bag, goes over the side of their deck and floats there. They
+## let it go to make room, so fishing it out gives way to what the sea brings: flotsam, a leak, a fish on the line, a swimmer, a fin.
+func throw_over(crossing: Crossing, peer: int, stack: InventorySlot) -> Dictionary:
+	var thing: Dictionary = lay(crossing, peer, stack.item_id, stack.count, stack.uses_left, stack.spoil_left_s)
+	if not thing.is_empty():
+		thing["thrown"] = true
 	return thing
 
 
@@ -141,7 +152,8 @@ func refresh(crossing: Crossing) -> void:
 			point.overboard = self
 			point.thing_id = id
 			point.hold_time_s = tuning.grab_hold_s
-			point.priority = tuning.grab_priority
+			point.thrown = entry["thrown"]
+			point.priority = tuning.thrown_priority if point.thrown else tuning.grab_priority
 			point.interacted.connect(_on_fished.bind(point))
 			crossing.add_child(point)
 			_points[id] = point
@@ -159,7 +171,7 @@ func refresh(crossing: Crossing) -> void:
 func to_array() -> Array:
 	var list: Array = []
 	for entry: Dictionary in adrift:
-		list.append([entry["id"], entry["item"], entry["count"], entry["lane"], entry["y"], entry["until_s"], entry["owner"], entry["from_s"]])
+		list.append([entry["id"], entry["item"], entry["count"], entry["lane"], entry["y"], entry["until_s"], entry["owner"], entry["from_s"], entry["thrown"]])
 	var marks: Dictionary = {}
 	marks.merge(dropped_at)
 	var sunk: Dictionary = {}
@@ -176,14 +188,14 @@ func read(data: Variant, crossing: Crossing) -> void:
 		if not raw is Array or (raw as Array).size() != WIRE_SIZE:
 			return
 		var row: Array = raw
-		if not row[0] is int or not (row[1] is StringName or row[1] is String) or not row[2] is int or not row[6] is int:
+		if not row[0] is int or not (row[1] is StringName or row[1] is String) or not row[2] is int or not row[6] is int or not row[8] is bool:
 			return
 		for index: int in [3, 4, 5, 7]:
 			if not (row[index] is float or row[index] is int) or not is_finite(float(row[index])):
 				return
 		if GameState.content.get_entry(&"items", StringName(row[1])) == null or row[2] <= 0:
 			return
-		fresh.append({"id": row[0], "item": StringName(row[1]), "count": row[2], "lane": clampf(float(row[3]), -64.0, 64.0), "y": clampf(float(row[4]), -512.0, 512.0), "until_s": float(row[5]), "owner": row[6], "from_s": float(row[7])})
+		fresh.append({"id": row[0], "item": StringName(row[1]), "count": row[2], "lane": clampf(float(row[3]), -64.0, 64.0), "y": clampf(float(row[4]), -512.0, 512.0), "until_s": float(row[5]), "owner": row[6], "from_s": float(row[7]), "thrown": row[8]})
 	adrift = fresh
 	_read_marks(data[1], dropped_at, crossing)
 	_read_marks(data[2], sank_at, crossing)
@@ -203,8 +215,9 @@ func rebind(old_peer: int, new_peer: int) -> void:
 ## The line `peer` reads now in `locale`, or "": what they held went in, or sank.
 func line_for(crossing: Crossing, peer: int, locale: String) -> String:
 	var now: float = crossing.elapsed_s
-	if sank_at.has(peer) and now >= sank_at[peer] and now < sank_at[peer] + tuning.line_s:
-		return CrossingText.pick(tuning.sank, locale)
+	# bota-algo: of the two the newer one: what they threw over may sink just before they fall in.
+	if sank_at.has(peer) and sank_at[peer] > dropped_at.get(peer, -INF) and now >= sank_at[peer] and now < sank_at[peer] + tuning.line_s:
+		return crossing.words.line(crossing.session(), "se_hundio", tuning.sank, locale)
 	if dropped_at.has(peer) and now >= dropped_at[peer] and now < dropped_at[peer] + tuning.line_s:
 		if crossing.vessel_of(peer).intact():
 			return CrossingText.pick(tuning.dropped, locale)

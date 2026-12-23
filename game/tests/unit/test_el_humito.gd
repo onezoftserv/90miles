@@ -23,6 +23,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Letra.size = Letra.Size.NORMAL
 	_weather(&"calm")
 	if net != null:
 		net.teardown()
@@ -78,7 +79,9 @@ func test_solo_smoke_points_at_the_nearest_person_not_met() -> void:
 	assert_true(smoke.shown())
 	assert_eq(smoke.unmet(), [near, far] as Array[NpcBody])
 	assert_almost_eq(smoke.smoke_rect().position.x, SiteArrow.FRAME.position.x, 1.0, "at the west edge")
-	assert_true(SiteArrow.FRAME.encloses(smoke.smoke_rect()))
+	assert_true(SmokeSigns.FRAME.encloses(smoke.smoke_rect()))
+	assert_eq(smoke.direction(), Vector2i(-1, 0), "with an arrow that points there")
+	assert_true(smoke.smoke_rect().encloses(smoke.window_rect().grow(SmokeSigns.ARROW_OUT_PX)), "and room for it")
 	# In view but far: no smoke needed, and not met yet.
 	body.global_position = near.global_position + Vector2(15.0, 0.0) * TILE
 	smoke.tick(0.1)
@@ -171,3 +174,61 @@ func test_each_peer_has_its_own_smoke() -> void:
 	clients.tick(0.1)
 	assert_false(hosts.shown(), "the host met him")
 	assert_true(clients.shown(), "the client has not")
+
+
+## el-humo-se-ve: the loop is whole and turns, with 1 player, offline.
+func test_solo_the_smoke_is_a_loop_of_its_own_cells() -> void:
+	await _solo()
+	var tuning: SmokeSignTuning = smoke.tuning
+	assert_eq(float(tuning.sheet.get_height()), tuning.size_px.y)
+	assert_eq(fmod(float(tuning.sheet.get_width()), tuning.size_px.x), 0.0, "whole cells")
+	_person(session, &"ramon", HOME + Vector2(60.0, 0.0) * TILE)
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 24:
+		smoke.tick(tuning.cell_s * 0.5)
+		seen[smoke.cell()] = true
+	assert_eq(seen.size(), int(tuning.sheet.get_width() / tuning.size_px.x), "each of them shows")
+	assert_eq(smoke.window_rect().size, tuning.size_px + Vector2.ONE * 2.0 * SmokeSigns.PAD_PX, "drawn at its own size")
+
+
+# lejos-de-la-boca: hung from the raft arrow's band, the sign stood on the player's head and stepped aside each time
+# they spoke.
+func test_solo_the_sign_stays_up_and_does_not_move_when_the_player_speaks() -> void:
+	await _solo()
+	_person(session, &"ramon", HOME - Vector2(0.0, 40.0) * TILE)
+	session.show_bubble(body, "Una sombra plana enterrá en el bajo: una raya. Arrastra los pies y no la pises, que eso sí duele.")
+	var bubble := body.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	await wait_process_frames(2)
+	smoke.tick(0.1)
+	var alone: Rect2 = smoke.smoke_rect()
+	assert_eq(smoke.direction(), Vector2i(0, -1))
+	assert_eq(alone.position.y, SmokeSigns.FRAME.position.y, "right under the rows at the top")
+	var plate: Rect2 = bubble.screen_rect()
+	assert_gt(plate.size.y, 40.0, "four rows of it")
+	assert_almost_eq(plate.get_center().x, SiteArrow.CENTRE.x, 1.0, "over the player's head, in the middle of the view")
+	smoke.avoid = func() -> Array[Rect2]: return [plate] as Array[Rect2]
+	smoke.tick(0.0)
+	assert_eq(smoke.smoke_rect(), alone)
+	assert_false(plate.intersects(smoke.window_rect()))
+
+
+# With large letters four rows reach into the band: the sign to the north starts beside them, before anybody speaks.
+func test_solo_the_sign_does_not_move_for_large_words_either() -> void:
+	Letra.size = Letra.Size.LARGE
+	await _solo()
+	_person(session, &"ramon", HOME - Vector2(0.0, 40.0) * TILE)
+	session.show_bubble(body, "Una sombra plana enterrá en el bajo: una raya. Arrastra los pies y no la pises.")
+	var bubble := body.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	await wait_process_frames(2)
+	smoke.tick(0.1)
+	var alone: Rect2 = smoke.smoke_rect()
+	assert_true(alone.has_area())
+	assert_eq(alone.position.y, SmokeSigns.FRAME.position.y, "still right under the rows at the top")
+	var plate: Rect2 = bubble.screen_rect()
+	assert_eq(roundi((bubble.label.size.y - SpeechBubble.TOP_ROOM_PX) / Letra.row_px()), 4, "four rows of it")
+	assert_lt(plate.position.y, alone.end.y, "as high as the sign")
+	assert_true(SmokeSigns.LARGE_WORDS.encloses(plate.intersection(Rect2(0.0, 0.0, 640.0, 180.0))), str(plate))
+	smoke.avoid = func() -> Array[Rect2]: return [plate] as Array[Rect2]
+	smoke.tick(0.0)
+	assert_eq(smoke.smoke_rect(), alone)
+	assert_false(plate.intersects(alone))

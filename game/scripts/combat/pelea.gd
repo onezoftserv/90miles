@@ -4,7 +4,8 @@ extends RefCounted
 ## player-movement "The attack button"). Pure rules both the host and the tests ask, and the host's
 ## one swing: it picks the nearest creature that can be struck within the weapon's reach, takes its
 ## health, wears the weapon, costs energy and makes noise. Nothing here is sent: the session asks
-## for the swing by RPC and shows it to every peer.
+## for the swing by RPC and shows it to every peer. golpe-al-momento: a client asks the same rules whether
+## its own player can swing, to show it on the frame of the press; the host still does all of the harm.
 ##
 ## Borrowed (design.md): Don't Starve Together's attack period, reach and "the struck one turns on
 ## you and calls its kind"; Brogue CE's sneak hit (more damage on one that sleeps or has not seen
@@ -24,9 +25,12 @@ enum Outcome {
 
 ## Pixels between two places tried for a thrown weapon to land.
 const LANDING_STEP_PX: float = 8.0
+## golpe-al-momento: how much sooner than the last swing's end one from another house may come, because an
+## uneven line brings two presses closer together than they were made. The next one waits that much longer.
+const LINE_SLACK_S: float = 0.15
 
 var tuning: PeleaTuning = PeleaTuning.standard()
-## Host: body instance id -> the clock reading before which it cannot swing again.
+## Body instance id -> the clock reading before which it cannot swing again.
 var _ready_at: Dictionary[int, float] = {}
 ## Host: the creature the last swing struck (null on a miss) and the damage it took.
 var last_target: Creature = null
@@ -156,15 +160,21 @@ func wait_left(body: Node, now_s: float) -> float:
 	return maxf(float(_ready_at.get(body.get_instance_id(), -INF)) - now_s, 0.0)
 
 
+## Starts the wait `weapon` asks for before `body`'s next swing, for a swing at clock reading `now_s`.
+func begin(body: Node, weapon: ItemData, now_s: float) -> void:
+	_ready_at[body.get_instance_id()] = now_s + wait_left(body, now_s) + period_for(weapon)
+
+
 ## Host: `body` swings at clock reading `now_s` among `candidates`. Returns what happened; the
-## struck creature (if any) is in `last_target` and the damage in `last_damage`.
-func swing(body: PlayerBody, candidates: Array[Node], now_s: float) -> Outcome:
+## struck creature (if any) is in `last_target` and the damage in `last_damage`. It may come `slack_s`
+## too soon.
+func swing(body: PlayerBody, candidates: Array[Node], now_s: float, slack_s: float = 0.0) -> Outcome:
 	last_target = null
 	last_damage = 0.0
-	if body == null or body.meters.dead or wait_left(body, now_s) > 0.0:
+	if body == null or body.meters.dead or wait_left(body, now_s) > slack_s:
 		return Outcome.REFUSED
 	var weapon := weapon_of(body)
-	_ready_at[body.get_instance_id()] = now_s + period_for(weapon)
+	begin(body, weapon, now_s)
 	body.meters.add(DataEnums.Meter.ENERGY, -tuning.energy_per_swing)
 	var events := WorldEvents.of(body)
 	var target := target_for(body, weapon, candidates)

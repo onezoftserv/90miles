@@ -56,11 +56,13 @@ func test_a_computer_waits_for_nothing() -> void:
 func test_alone_a_line_covers_the_picture_until_the_run_is_there() -> void:
 	var frame := _frame()
 	var line: LoadWait = frame.shell.load_wait
+	# The line and its raft.
+	var own: int = line.shade.get_child_count()
 	(frame.shell.screen as TitleScreen).solo_requested.emit()
 	assert_eq(frame.shell.flow, GameShell.Flow.TITLE, "first the line")
 	assert_true(line.visible)
 	assert_true(line.is_up())
-	assert_eq(line.shade.get_child_count(), 1 + PhoneWait.SHADERS.size(), "the later shaders are drawn under it")
+	assert_eq(line.shade.get_child_count(), own + PhoneWait.SHADERS.size(), "the later shaders are drawn under it")
 	frame._land(0, WIDE_PHONE * 0.5)
 	assert_eq(frame._picture_finger, -1, "no finger presses what is under it")
 	frame.go_back()
@@ -75,7 +77,7 @@ func test_alone_a_line_covers_the_picture_until_the_run_is_there() -> void:
 	frame._lift(0, WIDE_PHONE * 0.5)
 	await wait_seconds(LoadWait.CLEAR_S + 0.1)
 	assert_false(line.visible)
-	assert_eq(line.shade.get_child_count(), 1, "once is enough")
+	assert_eq(line.shade.get_child_count(), own, "once is enough")
 
 
 # On a computer an island that is made already needs no line (test_en_un_dos_por_tres); here the rest still takes seconds.

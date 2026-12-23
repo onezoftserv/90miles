@@ -236,7 +236,10 @@ func test_solo_false_marks_flicker_on_the_hud() -> void:
 	_watch(0.1)
 	assert_eq(view.shown().kind, Aparecidos.Kind.FALSE_PATROL)
 	assert_eq(view.chip_rect().size, PatrolHorizon.CHIP_SIZE)
-	assert_true(Rect2(0.0, 0.0, PatrolHorizon.BAND_WIDTH, 8.0).encloses(view.chip_rect()), "on the horizon band")
+	assert_true(Rect2(0.0, 0.0, PatrolHorizon.BAND_WIDTH, PatrolHorizon.BAND_HEIGHT).encloses(view.chip_rect()), "on the horizon band")
+	var clock := Rect2(view.chip_rect().position - Vector2(20.0, 0.0), Vector2(60.0, 24.0))
+	view.avoid = func() -> Array[Rect2]: return [clock] as Array[Rect2]
+	assert_false(view.chip_rect().grow(PatrolHorizon.FRAME_PX).intersects(clock), "clear of the windows, as a true one")
 
 
 func test_solo_phantoms_never_touch_the_body_or_the_run() -> void:
@@ -262,3 +265,27 @@ func test_solo_the_dead_and_the_downed_see_nothing() -> void:
 	assert_true(view.seeing())
 	me.meters.dead = true
 	assert_false(view.seeing())
+
+
+# lo-chiquito: the figure is a person of the crowd, never one with a name, and it is a node of the HUD.
+func test_solo_the_figure_is_a_person_nobody_knows() -> void:
+	me.meters.morale = 10.0
+	_run(STEP_S)
+	var figure := _slot_of(Aparecidos.Kind.WORLD)
+	now_s = figure.start_s
+	_watch(1.0)
+	assert_true(view.figure.visible)
+	assert_eq(view.figure.texture, view.figure_of(figure.slot))
+	assert_lt(view.figure.z_index, 0, "it stands in the world: every window of the HUD lies over it")
+	var feet: Vector2 = view.figure.position + Vector2(16.0, AparecidosView.WATER_ROW if view.on_water() else AparecidosView.FEET_ROW)
+	assert_eq(feet, view._hud_point(me, view.anchor()), "it stands at its anchor")
+	now_s = figure.end_s
+	_watch(1.0)
+	if view.shown() == null:
+		assert_false(view.figure.visible, "and goes with it")
+	assert_gt(view.tuning.figure_looks.size(), 1)
+	for id: StringName in view.tuning.figure_looks:
+		assert_not_null(NpcLookData.frame_of(id), "%s is a look" % id)
+		assert_false(GameState.content.has_entry(&"npcs", id), "%s is nobody with a name" % id)
+	for tones: PackedColorArray in [view.tuning.figure_tones, view.tuning.water_tones]:
+		assert_eq(tones.size(), AparecidosView.TONES.size())

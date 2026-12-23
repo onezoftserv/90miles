@@ -33,7 +33,7 @@ func shown() -> bool:
 	return _rect.has_area()
 
 
-## The rag's rect in HUD pixels; empty while hidden.
+## The whole sign's rect in HUD pixels, window and arrow; empty while hidden.
 func rag_rect() -> Rect2:
 	return _rect
 
@@ -83,12 +83,13 @@ func _remark() -> void:
 func _draw() -> void:
 	if not shown():
 		return
-	var foot := Vector2(_rect.position.x + 2.0, _rect.end.y)
-	var high: float = _rect.size.y - 2.0
+	var cloth: Rect2 = _draw_window(_rect)
+	var foot := Vector2(cloth.position.x + 2.0, cloth.end.y)
+	var high: float = cloth.size.y - 2.0
 	draw_rect(Rect2(foot - Vector2(1.0, high + 1.0), Vector2(4.0, high + 1.0)), tuning.outline_color)
 	draw_rect(Rect2(foot - Vector2(0.0, high), Vector2(2.0, high)), tuning.pole_color)
 	# The rag, a column a pixel: it hangs from the pole and its waves grow towards the loose end.
-	var long: int = int(_rect.size.x) - 6
+	var long: int = int(cloth.size.x) - 6
 	var columns: Array[Vector2] = []
 	for x: int in long:
 		var share: float = float(x) / long

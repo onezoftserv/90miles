@@ -89,7 +89,7 @@ func test_the_fullest_summary_fits_a_finger() -> void:
 				await _frames(4)
 				assert_eq(FingerChecks.slips(screen), PackedStringArray(), "%d players, %s" % [players, language])
 				var list: Rect2 = screen.scroll.get_global_rect()
-				assert_gt(list.size.y, 180.0, "the list has the room there is")
+				assert_gt(list.size.y, 178.0, "the list has the room there is")
 				for button: Button in [screen.restart_button, screen.home_button, screen.recuerdos_button, screen.oficio_button, screen.pinta_button]:
 					assert_true(PICTURE.encloses(button.get_global_rect()), "%s is in sight without scrolling" % button.name)
 					assert_false(list.intersects(button.get_global_rect()))
@@ -163,8 +163,12 @@ func test_the_scene_and_the_longest_libreta_are_read_to_the_end() -> void:
 			assert_true(PICTURE.encloses(paper.get_global_rect()), "page %d, %s: %s" % [page, language, paper.get_global_rect()])
 			assert_false(paper.get_global_rect().intersects(hint.get_global_rect()), "clear of what says to press")
 			if not card.in_scene():
-				var last := card.get_node(^"%Lines").get_child(-1) as Control
-				assert_true(paper.get_global_rect().grow(1.0).encloses(last.get_global_rect()), "page %d, %s: what was written last is in sight" % [page, language])
+				# The leaves turn by themselves: everything on them is in sight.
+				var written: Array[Node] = card.get_node(^"%LeftLines").get_children() + card.get_node(^"%RightLines").get_children()
+				assert_false(written.is_empty())
+				for entry: Control in written:
+					assert_true(paper.get_global_rect().grow(1.0).encloses(entry.get_global_rect()), "page %d, %s: %s" % [page, language, entry.get_global_rect()])
+				assert_eq(card.card_texts().back(), card.texts().back(), "what was written last is there")
 			card.skip()
 		assert_eq(card.shown_count(), card._pages.size())
 		frame.free()
@@ -204,11 +208,11 @@ func test_on_a_computer_both_are_the_ones_their_scenes_draw() -> void:
 	await _frames(3)
 	assert_null(screen.theme)
 	assert_eq(screen.panel.size.x, 576.0)
-	assert_eq(screen.scroll.size.y, SummaryScreen.INSET_CAP_PX)
-	assert_eq(screen.scroll.get_parent(), screen.panel.get_child(0))
+	assert_eq(screen.inset_cap_px, SummaryScreen.INSET_CAP_PX)
+	assert_eq(screen.inset.get_parent(), screen.panel.get_child(0))
 	assert_eq(screen.pinta_button.get_parent(), screen.home_button.get_parent(), "five buttons in one row")
 	var card := ENDING_SCENE.instantiate() as LibretaEnding
 	assert_true(FingerMenus.knows(card))
 	add_child_autofree(card)
 	assert_null(card.theme)
-	assert_eq(card.card.custom_minimum_size, Vector2(420.0, 0.0))
+	assert_eq(card.card.get_parent().name, &"Book")

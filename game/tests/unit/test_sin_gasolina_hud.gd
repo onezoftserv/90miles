@@ -36,6 +36,8 @@ func test_they_read_the_wait_and_both_read_that_they_are_back() -> void:
 	var gone: bool = await wait_until(func() -> bool: return _lines(host).contains(SinGasolinaTuning.standard().of_gone(1, "Papo", "es")), TIMEOUT_S)
 	var wait := papo.hud.find_child(String(TakenWait.NODE_NAME), true, false) as TakenWait
 	assert_true(await wait_until(func() -> bool: return wait.visible and wait.text.contains("gasolina"), TIMEOUT_S), "Papo reads how long")
+	assert_lte(wait.get_rect().end.y, papo.hud.watching_panel.position.y - 1.0, "in its own window, over the watching line")
+	assert_true(papo.hud.panel_rects().has(wait.get_global_rect()), "which marks of the world keep off")
 	assert_eq(GameShell.waiting_text(papo.session), "", "and not that he is ahead of anybody")
 	var own := host.hud.find_child(String(TakenWait.NODE_NAME), true, false) as TakenWait
 	assert_false(own.visible, "Yuni has nothing to wait for")

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/oficio_musico.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/items/maracas.png" id="icon"]
 
 [sub_resource type="Resource" id="Modifier_mania"]
 script = ExtResource("2_modifier")
@@ -14,6 +16,8 @@ description_es = "Tocaba en un trío pa' turistas por la propina y un refresco. 
 description_en = "Played in a trio for tourists, for tips and a soft drink. The guitar stayed in Havana; the maracas and the whole repertoire come with him."
 skill_summary_es = "Ánimo: su música le levanta el ánimo al grupo"
 skill_summary_en = "Morale: his music lifts the party's spirits"
+portrait = ExtResource("portrait")
+icon = ExtResource("icon")
 skills = Array[int]([5])
 perks = Array[int]([4])
 starting_items = Dictionary[StringName, int]({

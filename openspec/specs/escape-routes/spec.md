@@ -269,12 +269,17 @@ The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all
 - **THEN** the lamp still needs fuel from elsewhere; no rule makes the drum free
 
 ### Requirement: Almendrón capture
-When a party that used the almendrón (`almendron_a_bordo` set) is captured and persuasion fails, `la_captura` SHALL play the car variant and set `almendron_hundido`, and the chain rows that offer the almendrón SHALL require `almendron_hundido` unset. The guardacostas-stealth Capture outcome is not changed: the previous island still regenerates from the run seed.
+When a party that used the almendrón (`almendron_a_bordo` set, `almendron_hundido` not yet) is captured and persuasion fails, `la_captura` SHALL play the car variant and set `almendron_hundido`, and the chain rows that offer the almendrón SHALL require `almendron_hundido` unset. The guardacostas-stealth Capture outcome is not changed: the previous island still regenerates from the run seed.
 
 #### Scenario: Solo captured after using the car
 - GIVEN a 1-player run that crossed in the almendrón from `coast_village` and is captured on the next island with persuasion failing
 - WHEN `coast_village` is regenerated from the run seed
 - THEN `almendron_hundido` is set, the island offers no almendrón route, and the raft is still offered
+
+#### Scenario: Solo, captured again on a raft
+- GIVEN a 1-player run whose almendrón was sunk by a capture
+- WHEN the player crosses on the raft and is captured again with persuasion failing
+- THEN they are sent back as without a car, and nobody speaks of it again
 
 ### Requirement: Board route
 The board SHALL be an item-use route (capacity one per rider): each rider spends their own `tabla_vela` (board, tarp, hardwood and 2 rope crafted at a workbench, 60 s) and must not be bleeding; the route needs trade wind. Its starter POI `caseta_alquiler` always holds at least one board, a tarp, a hardwood and 2 rope, so one player can finish it.

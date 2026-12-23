@@ -47,8 +47,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_thirst_50_6"
 speaker_id = &"player"
-text_es = "La garganta ya me 'tá pasando la cuenta."
-text_en = "My throat's already sending me the bill."
+text_es = "¿Y por aquí no pasa la pipa del agua?"
+text_en = "So the water truck doesn't come by here, huh?"
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_thirst_50_7"]
@@ -63,16 +63,16 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_thirst_50_8"
 speaker_id = &"player"
-text_es = "Hora de tomar algo. Lástima que cerraron to' los bares."
-text_en = "Time for a drink. Shame all the bars are closed."
+text_es = "Hora de tomar algo. El bar más cerca 'tá en Cayo Hueso."
+text_en = "Time for a drink. The nearest bar's in Key West."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_thirst_50_9"]
 script = ExtResource("3_dl")
 id = &"meter_thirst_50_9"
 speaker_id = &"player"
-text_es = "Trago en seco y suena como puerta vieja. Hace falta agua."
-text_en = "I swallow and it creaks like an old door. I need water."
+text_es = "Trago en seco y se oye en el otro cayo. Hace falta agua."
+text_en = "I'm so dry they heard me swallow on the next cay. I need water."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_thirst_50_10"]
@@ -202,8 +202,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_hunger_50_6"
 speaker_id = &"player"
-text_es = "En alguna parte del mundo 'tán almorzando. Qué lástima que no es aquí."
-text_en = "Somewhere in the world they're having lunch. Shame it isn't here."
+text_es = "En alguna parte del mundo 'tán almorzando. Que les caiga pesao."
+text_en = "Somewhere in the world they're having lunch. Hope it gives them heartburn."
 
 [sub_resource type="Resource" id="Line_meter_hunger_50_7"]
 script = ExtResource("3_dl")
@@ -263,7 +263,7 @@ script = ExtResource("3_dl")
 id = &"meter_hunger_25_5"
 speaker_id = &"player"
 text_es = "Con esta hambre, cangrejo que me mire de frente, cangrejo que me como."
-text_en = "This hungry, any crab that looks me in the eye is a crab I'm eating."
+text_en = "Any crab that looks me in the eye today is lunch."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_hunger_25_6"]
@@ -278,16 +278,16 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"meter_hunger_25_7"
 speaker_id = &"player"
-text_es = "Hasta el jabón de la bodega me lo comía con gusto. ¡Comida!"
-text_en = "I'd happily eat the soap from the bodega. Food!"
+text_es = "Hoy repito hasta el picadillo de soya de la bodega. ¡Comida!"
+text_en = "Today I'd even ask for seconds of the bodega's soy picadillo. Food!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_hunger_25_8"]
 script = ExtResource("3_dl")
 id = &"meter_hunger_25_8"
 speaker_id = &"player"
-text_es = "Con esta hambre firmo lo que sea. ¡Pescao, coco, lo que haya!"
-text_en = "This hungry, I'd sign anything. Fish, coconut, whatever there is!"
+text_es = "Por un plato de comida firmo lo que sea. ¡Pescao, coco, lo que haya!"
+text_en = "For a plate of food I'd sign anything. Fish, coconut, whatever there is!"
 emotion = 4
 
 [sub_resource type="Resource" id="State_hunger_25"]
@@ -323,8 +323,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_heat_50_4"
 speaker_id = &"player"
-text_es = "Esto es la guagua en agosto, pero sin ventanilla. Un techo, o al agua."
-text_en = "This is the guagua in August, minus the windows. A roof, or into the water."
+text_es = "Esto es la guagua en agosto, pero descapotable. Un techo, o al agua."
+text_en = "This is the guagua in August, only it's a convertible. A roof, or into the water."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_heat_50_5"]
@@ -332,7 +332,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_5"
 speaker_id = &"player"
 text_es = "Me 'toy friendo, y sin aceite, que no ha llegao. Techo o chapuzón."
-text_en = "I'm frying, and with no oil: it hasn't come in. A roof or a dip."
+text_en = "I'm frying, and with no oil: the bodega's out again. A roof or a dip."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_heat_50_6"]
@@ -347,8 +347,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"meter_heat_50_7"
 speaker_id = &"player"
-text_es = "Sudo más que en la cola del gas. Un techo, o remojarme."
-text_en = "I'm sweating more than in the line for cooking gas. A roof, or a soak."
+text_es = "Sudo más que subiendo la balita del gas. Un techo, o remojarme."
+text_en = "I'm sweating like I hauled a propane tank up the stairs. A roof, or a soak."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_heat_50_8"]
@@ -364,15 +364,15 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_9"
 speaker_id = &"player"
 text_es = "El sol me 'tá planchando con la ropa puesta. Un techo, o al agua."
-text_en = "The sun's ironing my clothes with me in them. A roof, or into the water."
+text_en = "The sun's ironing my clothes with me in them. Time for a roof, or a dip."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_heat_50_10"]
 script = ExtResource("3_dl")
 id = &"meter_heat_50_10"
 speaker_id = &"player"
-text_es = "Aquí se fríen solos los huevos que me debe la libreta. Techo, o chapuzón."
-text_en = "The eggs my ration book owes me would fry themselves out here. A roof, or a dip."
+text_es = "El sol me anda atrás como un cobrador. Techo, o chapuzón."
+text_en = "This sun's on me like a bill collector. A roof, or a dip."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_heat_50_11"]
@@ -404,7 +404,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_14"
 speaker_id = &"player"
 text_es = "El diablo pasó por aquí y pidió un abanico. Un techo, o al agua."
-text_en = "The devil came by and asked to borrow a fan. A roof, or into the water."
+text_en = "The devil came by and asked to borrow a fan. I need a roof, or a dip."
 emotion = 6
 
 [sub_resource type="Resource" id="State_heat_50"]
@@ -449,8 +449,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"meter_heat_25_5"
 speaker_id = &"player"
-text_es = "Se me 'tán derritiendo las ideas. ¡Al agua, corriendo!"
-text_en = "My ideas are melting. Into the water, quick!"
+text_es = "Se me derritió una idea, y era la buena. ¡Al agua, corriendo!"
+text_en = "One of my ideas just melted, and it was the good one. Into the water, quick!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_heat_25_6"]
@@ -458,15 +458,15 @@ script = ExtResource("3_dl")
 id = &"meter_heat_25_6"
 speaker_id = &"player"
 text_es = "Un minuto más y me sirven con mojo. ¡Un techo!"
-text_en = "One more minute and they can serve me with mojo. A roof!"
+text_en = "One more minute and they can serve me with mojo and onions. A roof!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_heat_25_7"]
 script = ExtResource("3_dl")
 id = &"meter_heat_25_7"
 speaker_id = &"player"
-text_es = "El cuerpo me 'tá apagando equipos, como en mi casa. ¡Agua o techo, ya!"
-text_en = "My body's shutting things off, like back home. Water or a roof, now!"
+text_es = "Me soplé con la mano y salió aire de secadora. ¡Agua o techo, ya!"
+text_en = "I fanned myself and it was like a hair dryer. Water or a roof, now!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_heat_25_8"]
@@ -474,7 +474,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_25_8"
 speaker_id = &"player"
 text_es = "¡Al agua, y que me perdone la digestión!"
-text_en = "Into the water, and may my digestion forgive me!"
+text_en = "Into the water, and forget waiting an hour after lunch!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_heat_25_9"]
@@ -498,7 +498,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_25_11"
 speaker_id = &"player"
 text_es = "La cabeza me 'tá pitando como la olla de los frijoles. ¡Al agua!"
-text_en = "My head's whistling like the pressure cooker with the beans. Into the water!"
+text_en = "My head's whistling like a pressure cooker full of beans. Into the water!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_heat_25_12"]
@@ -521,8 +521,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"meter_heat_25_14"
 speaker_id = &"player"
-text_es = "Ya 'toy pa' sacarme del horno. ¡Techo o agua, pero volando!"
-text_en = "I'm ready to come out of the oven. A roof or the water, on the double!"
+text_es = "Ya 'toy sudando el agua del mes que viene. ¡Techo o agua, pero volando!"
+text_en = "I'm already sweating next month's water. A roof or the water, on the double!"
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_25"]
@@ -597,8 +597,8 @@ text_en = "A little rest, a bite to eat, and I'm good as new."
 script = ExtResource("3_dl")
 id = &"meter_energy_50_9"
 speaker_id = &"player"
-text_es = "Las piernas 'tán trabajando con la plantilla reducida."
-text_en = "My legs are down to a skeleton crew."
+text_es = "Se me sentaron las rodillas, y yo todavía de pie."
+text_en = "My knees sat down without me."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_energy_50_10"]
@@ -675,7 +675,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_25_4"
 speaker_id = &"player"
 text_es = "Me fundí. Un rato en el piso y algo pa' la boca."
-text_en = "I'm burned out. A while on the ground and something to eat."
+text_en = "I burned out like a light bulb. Time to lie down a while and eat something."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_energy_25_5"]
@@ -690,8 +690,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"meter_energy_25_6"
 speaker_id = &"player"
-text_es = "Los brazos me renunciaron por escrito. A descansar."
-text_en = "My arms quit, in writing. Time to rest."
+text_es = "Levanté un brazo y se quedó a medio camino. A descansar."
+text_en = "I raised an arm and it quit halfway up. Time to rest."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_energy_25_7"]
@@ -722,8 +722,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"meter_energy_25_10"
 speaker_id = &"player"
-text_es = "El cuerpo me puso el cartel de «cerrado por inventario». A descansar."
-text_en = "My body hung out the \"closed for inventory\" sign. Time to rest."
+text_es = "Bostecé y se me cansó la boca. A descansar."
+text_en = "I yawned and it wore out my jaw. Time to rest."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_energy_25_11"]
@@ -846,8 +846,8 @@ emotion = 7
 script = ExtResource("3_dl")
 id = &"meter_morale_25_4"
 speaker_id = &"player"
-text_es = "'Toy como el malecón en enero: gris y vacío. Una candela, por favor."
-text_en = "I feel like the Malecón in January: gray and empty. A fire, please."
+text_es = "'Toy como el Malecón en enero: gris, y ni un manisero. Una candela."
+text_en = "I'm like the Malecón in January: gray, and no peanut vendor. A fire, please."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_meter_morale_25_5"]
@@ -863,7 +863,7 @@ script = ExtResource("3_dl")
 id = &"meter_morale_25_6"
 speaker_id = &"player"
 text_es = "Me quiero ir pa' mi casa. Bueno, de ahí vengo. Una candela, entonces."
-text_en = "I want to go home. Well, that's where I came from. A fire, then."
+text_en = "I want to go home. No, wait, I just left there. A fire, then."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_morale_25_7"]
@@ -931,8 +931,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_health_50_6"
 speaker_id = &"player"
-text_es = "Me duelen partes que yo no sabía que tenía."
-text_en = "I hurt in places I didn't know I had."
+text_es = "Me duele hasta la foto del carné."
+text_en = "Even my ID photo hurts."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_meter_health_50_7"]
@@ -1002,15 +1002,15 @@ script = ExtResource("3_dl")
 id = &"meter_health_25_6"
 speaker_id = &"player"
 text_es = "Pa' esto no alcanza el santo solo. ¡Sábila, y que él ayude!"
-text_en = "This is too much for the saint alone. Aloe, and he can lend a hand!"
+text_en = "My patron saint can't fix this one alone. Aloe, and he can pitch in!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_meter_health_25_7"]
 script = ExtResource("3_dl")
 id = &"meter_health_25_7"
 speaker_id = &"player"
-text_es = "¡Retirada táctica, y a curarme! Que es correr, pero con dignidad."
-text_en = "Tactical retreat, then patch myself up! It's running away, but with dignity."
+text_es = "Yo no huyo: esto es una retirada táctica. ¡A curarme!"
+text_en = "I'm not running away: this is a tactical retreat. Time to patch myself up!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_health_25_8"]
@@ -1018,7 +1018,7 @@ script = ExtResource("3_dl")
 id = &"meter_health_25_8"
 speaker_id = &"player"
 text_es = "A mí todavía me quedan muchas colas por hacer. ¡A curarme!"
-text_en = "I've still got plenty of lines left to stand in. Time to patch myself up!"
+text_en = "I can't go yet, I've still got lines to stand in. Let's get this fixed!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_health_25"]
@@ -1117,8 +1117,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"winded_5"
 speaker_id = &"player"
-text_es = "Los brazos se me declararon en huelga. Floto, los convenzo, y sigo."
-text_en = "My arms have gone on strike. I'll float, talk them around, and go on."
+text_es = "Ya no nado: salpico. Boca arriba un rato, cojo aire y sigo."
+text_en = "I'm not swimming anymore, I'm splashing. I'll float a while, catch my breath and go on."
 emotion = 4
 
 [sub_resource type="Resource" id="State_winded"]
@@ -1216,7 +1216,7 @@ script = ExtResource("3_dl")
 id = &"burnt_3"
 speaker_id = &"player"
 text_es = "Color de langosta, que allá era lo único que me tocaba. Sábila, y sombra."
-text_en = "Lobster red: back home, that's the only part of one I ever got. Aloe, and shade."
+text_en = "Lobster red. Back home, the color was all the lobster I ever got. Aloe, and shade."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_4"]
@@ -1239,8 +1239,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_6"
 speaker_id = &"player"
-text_es = "Tengo la espalda con firma y cuño. Sábila, o me dura hasta mañana."
-text_en = "My back's been signed and stamped. Aloe, or it's there till tomorrow."
+text_es = "El sol me puso el cuño en la espalda. Sábila, o me dura hasta mañana."
+text_en = "The sun put its rubber stamp on my back. Aloe, or it's there till tomorrow."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt"]
@@ -1400,7 +1400,7 @@ script = ExtResource("3_dl")
 id = &"poisoned_3"
 speaker_id = &"player"
 text_es = "Tengo el cuerpo revuelto, y no fue el discurso. Un noni, o esperar que pase."
-text_en = "My whole body's off, and it wasn't the speech. A noni, or wait it out."
+text_en = "My stomach's turning, and nobody's even giving a speech. A noni, or wait it out."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_poisoned_4"]
@@ -1605,8 +1605,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_3"
 speaker_id = &"player"
-text_es = "To' el sol pa' mí, y sin hacer cola. Techo no hay: al agua, a refrescar."
-text_en = "All the sun for me, and no line to wait in. There's no roof: into the water to cool off."
+text_es = "To' el sol pa' mí. Yo no pedí tanto. Techo no hay: al agua, a refrescar."
+text_en = "All this sun, just for me? I didn't order this much. No roof here: into the water to cool off."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_50_no_shade_4"]
@@ -1614,15 +1614,15 @@ script = ExtResource("3_dl")
 id = &"heat_50_no_shade_4"
 speaker_id = &"player"
 text_es = "Esto es una sartén sin tapa. Pa' refrescarme, al agua."
-text_en = "This is a frying pan with no lid. To cool off, into the water."
+text_en = "This is a frying pan with no lid. One way to cool off: into the water."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_50_no_shade_5"]
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_5"
 speaker_id = &"player"
-text_es = "Ni un techo, ni una nube, ni un abanico. Queda el agua, y es gratis."
-text_en = "Not a roof, not a cloud, not a fan. There's always the water, and it's free."
+text_es = "Ni un techo, ni una nube, ni un abanico. Pues al agua, que pa' eso hay tanta."
+text_en = "No roof, no cloud, not even a fan. Into the water, then. There's plenty of it."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_50_no_shade"]
@@ -1647,20 +1647,12 @@ text_es = "Tengo la cabeza que echa humo. Techo no hay: al agua, antes que me ca
 text_en = "My head is smoking. There's no roof: into the water, before I drop."
 emotion = 4
 
-[sub_resource type="Resource" id="Line_heat_25_no_shade_3"]
-script = ExtResource("3_dl")
-id = &"heat_25_no_shade_3"
-speaker_id = &"player"
-text_es = "'Toy viendo dos soles, y ni un solo techo. ¡Al agua, corriendo!"
-text_en = "I'm seeing two suns, and not one roof. Into the water, quick!"
-emotion = 4
-
 [sub_resource type="Resource" id="Line_heat_25_no_shade_4"]
 script = ExtResource("3_dl")
 id = &"heat_25_no_shade_4"
 speaker_id = &"player"
 text_es = "Techo aquí no hay ni pintao. ¡Al agua, de cabeza!"
-text_en = "There's no roof here, not even a painted one. Into the water, headfirst!"
+text_en = "There isn't a roof here to save my life. Into the water, headfirst!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_25_no_shade_5"]
@@ -1675,7 +1667,7 @@ emotion = 4
 script = ExtResource("2_ds")
 state = &"heat_25_no_shade"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_no_shade_1"), SubResource("Line_heat_25_no_shade_2"), SubResource("Line_heat_25_no_shade_3"), SubResource("Line_heat_25_no_shade_4"), SubResource("Line_heat_25_no_shade_5")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_no_shade_1"), SubResource("Line_heat_25_no_shade_2"), SubResource("Line_heat_25_no_shade_4"), SubResource("Line_heat_25_no_shade_5")])
 
 [sub_resource type="Resource" id="Line_burnt_no_shade_1"]
 script = ExtResource("3_dl")
@@ -1691,8 +1683,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_no_shade_2"
 speaker_id = &"player"
-text_es = "'Toy soltando el pellejo como un majá, y aquí ni un techo. Al agua."
-text_en = "I'm shedding my skin like a snake, and there's not one roof here. Into the water."
+text_es = "El sol me dio dos manos de rojo, y aquí ni un techo. Al agua."
+text_en = "The sun gave me two coats of red, and there's not one roof here. Into the water."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_no_shade_3"]
@@ -1700,7 +1692,7 @@ script = ExtResource("3_dl")
 id = &"burnt_no_shade_3"
 speaker_id = &"player"
 text_es = "Color de langosta, y aquí ni un techo. Pues al agua, con la familia."
-text_en = "Lobster red, and not one roof here. Into the water, then, with the family."
+text_en = "Lobster red, and not one roof here. Into the water, then, with my fellow lobsters."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt_no_shade"]
@@ -1721,8 +1713,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"sunstroke_no_shade_2"
 speaker_id = &"player"
-text_es = "El piso baila, y aquí no hay ni un techo. Al agua, con calma."
-text_en = "The ground's dancing, and there's not one roof here. Into the water, nice and easy."
+text_es = "Se me viró el mundo, y techo no hay. Al agua, si la encuentro."
+text_en = "The world's flipped over, and there's no roof. Into the water, if I can find it."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_sunstroke_no_shade_3"]

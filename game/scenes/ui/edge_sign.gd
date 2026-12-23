@@ -3,13 +3,25 @@ extends Control
 ## el-humito, la-que-no-salio (ui-shell): a sign at the view's edge that says which way something out of
 ## the view lies: the smoke of people (SmokeSigns), the rag somebody tied to a pole (InlandSign). What is
 ## alike in all of them: whose HUD it is on, what hides it (a screen, a weather that blinds sight, a player
-## at sea, held or taken), where it goes (where the line from the view's centre leaves the raft-site
-## arrow's FRAME, slid clear of the HUD's windows) and when an island is a new one. Drawing only: each peer
+## at sea, held or taken), where it goes (where the line from the view's centre leaves FRAME, slid clear
+## of the HUD's windows), the small window it is drawn in with the raft arrow's own arrow beside it (el-humo-se-ve:
+## on the bare sand of the view's edge a sign was taken for a thing standing there), and when an island is a new one. Drawing only: each peer
 ## draws its own from what every peer already has, and nothing is sent.
 
+## lejos-de-la-boca: the band a sign keeps to, right under the rows at the top. The raft arrow's starts as low as
+## the windows at the sides end, and a sign this tall hung from there over the player's head and what they said.
+const FRAME: Rect2 = Rect2(8.0, 48.0, 624.0, 252.0)
+## Where four rows of large letters stand over the player's head: they reach up into the band, so with those a sign
+## to the north starts beside them, and does not step aside each time somebody speaks.
+const LARGE_WORDS: Rect2 = Rect2(234.0, 80.0, 172.0, 100.0)
 ## Steps of 8 px along the frame's edge a sign tries each way to get clear of a window (the libreta's card
 ## is 240 px wide).
-const SLIDE_TRIES: int = 16
+const SLIDE_TRIES: int = 20
+## The window's edge round the picture, and how far out of the window the arrow's middle stands.
+const PAD_PX: float = 2.0
+const ARROW_OUT_PX: float = 6.0
+const STRAIGHT: Texture2D = preload("res://assets/art/ui/arrow_straight.png")
+const DIAGONAL: Texture2D = preload("res://assets/art/ui/arrow_diagonal.png")
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -25,6 +37,7 @@ var _stood_s: float = 0.0
 var _said_here: bool = false
 var _text: HudText = HudText.load_default()
 var _layout_id: int = 0
+var _octant: int = 0
 
 
 func _ready() -> void:
@@ -45,14 +58,48 @@ func _at(node: Node2D) -> Vector2:
 	return to_hud.call(node.get_global_transform_with_canvas().origin)
 
 
-# The rect of a sign of `size` px for something at `point` (HUD pixels, out of the view).
-func _edge_rect(point: Vector2, size_px: Vector2) -> Rect2:
-	var frame: Rect2 = SiteArrow.frame
-	var half: Vector2 = size_px / 2.0
-	var centre: Vector2 = SiteArrow.place(point).get_center().clamp(frame.position + half, frame.end - half)
+## The way the sign points, one of SiteArrow.DIRECTIONS.
+func direction() -> Vector2i:
+	return SiteArrow.DIRECTIONS[_octant]
+
+
+## How big a whole sign is round a picture of `picture_px`: its window's edge, and room for the arrow on any side.
+static func whole_px(picture_px: Vector2) -> Vector2:
+	return picture_px + Vector2.ONE * 2.0 * (PAD_PX + _arrow_room())
+
+
+## The window's rect in the rect of a whole sign.
+static func window_in(whole: Rect2) -> Rect2:
+	return whole.grow(-_arrow_room())
+
+
+static func _arrow_room() -> float:
+	return ARROW_OUT_PX + floorf(SiteArrow.ARROW_SIZE.x * 0.5)
+
+
+# The rect of a whole sign round a picture of `picture_px`, for something at `point` (HUD pixels, out of the view).
+func _edge_rect(point: Vector2, picture_px: Vector2) -> Rect2:
+	var room: Vector2 = whole_px(picture_px)
+	var half: Vector2 = room / 2.0
+	# la-jaba-en-la-mano: on a phone, what the buttons leave of it.
+	var frame: Rect2 = SiteArrow.free_of(FRAME)
+	_octant = SiteArrow.octant_of(point)
+	var centre: Vector2 = SiteArrow.place(point, frame).get_center().clamp(frame.position + half, frame.end - half)
 	var blocked: Array[Rect2] = []
 	blocked.assign(avoid.call())
-	return TeammatePointers.clear_place(Rect2((centre - half).floor(), size_px), blocked, 8.0, SLIDE_TRIES)
+	if Letra.is_large():
+		blocked.append(LARGE_WORDS)
+	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES, frame)
+
+
+# Draws the window and the arrow of the whole sign at `whole`; returns where the picture goes.
+func _draw_window(whole: Rect2) -> Rect2:
+	var window: Rect2 = window_in(whole)
+	draw_style_box(get_theme_stylebox(&"panel", &"HudPanelThin"), window)
+	var out := Vector2(direction())
+	var at: Vector2 = window.get_center().floor() + (out * (window.size * 0.5 + Vector2.ONE * ARROW_OUT_PX)).round()
+	SiteArrow.draw_arrow(self, _octant, at, STRAIGHT, DIAGONAL)
+	return window.grow(-PAD_PX)
 
 
 # Fog and a squall hide it (what keeps a launch from being seen, as LaunchSight has it).
