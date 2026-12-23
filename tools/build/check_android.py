@@ -34,6 +34,8 @@ PICTURE = (640, 360)
 WORTH_FILLING = 1.1
 # The phone's own setting for "back" by sliding in from an edge, which an emulated one starts without.
 GESTURES = "com.android.internal.systemui.navbar.gestural"
+# Where an emulated phone keeps its backups: in itself, with no account.
+LOCAL_BACKUP = "com.android.localtransport/.LocalTransport"
 # Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
 # with, the name window's field and its button, an oficio.
 SOLO = (108, 220)
@@ -232,6 +234,16 @@ class Phone:
             time.sleep(1.0)
         return True
 
+    def until_it_writes(self, what: str, seconds: float) -> None:
+        """Waits for a line newer than those the log has."""
+        end = time.monotonic() + seconds
+        written = len(SCREEN_LINE.findall(self.log()))
+        while len(SCREEN_LINE.findall(self.log())) <= written:
+            if time.monotonic() >= end:
+                self.shot("silent")
+                raise CheckError(f"{what}: the game writes nothing more")
+            time.sleep(1.0)
+
     def until_back_in_front(self, what: str, seconds: float) -> None:
         """Waits for another program's window to be gone and for the game to write again: its last line is older
         than that window, and a key pressed before then is not the game's."""
@@ -241,12 +253,7 @@ class Phone:
                 self.shot("covered")
                 raise CheckError(f"{what}: another window is still in front")
             time.sleep(1.0)
-        written = len(SCREEN_LINE.findall(self.log()))
-        while len(SCREEN_LINE.findall(self.log())) <= written:
-            if time.monotonic() >= end:
-                self.shot("silent")
-                raise CheckError(f"{what}: the game writes nothing more")
-            time.sleep(1.0)
+        self.until_it_writes(what, end - time.monotonic())
 
     def until(self, flow: str, mode: str, what: str, seconds: float) -> Screen:
         """Waits for the log to say that `flow mode` is on screen."""
@@ -451,6 +458,33 @@ def dies(phone: Phone) -> list[str]:
     return [] if said == "crashed" else [f"the game that died in a run counts as {said}"]
 
 
+def new_phone(phone: Phone, apk: Path) -> list[str]:
+    """The phone's own backup has the game's files, and a copy installed afresh gets them back. It takes the game
+    away, so only on an emulator, which keeps the backup in itself."""
+    was = last_screen(phone.log()).name
+    # A program in sight is not copied.
+    phone.shell("input", "keyevent", KEY_HOME)
+    time.sleep(4.0)
+    phone.shell("bmgr", "enable", "true")
+    phone.shell("bmgr", "transport", LOCAL_BACKUP)
+    said = phone.shell("bmgr", "backupnow", PACKAGE)
+    if f"Package {PACKAGE} with result: Success" not in said:
+        return [f"the phone's backup leaves the game out: {' '.join(said.split())[:300]}"]
+    phone.run("uninstall", PACKAGE)
+    phone.run("install", str(apk), seconds=300)
+    phone.start()
+    phone.until_it_writes("on a new phone", 90)
+    now = phone.until("TITLE", "MENU", "a new phone shows the title", 60)
+    time.sleep(3.0)
+    phone.shot("new_phone")
+    if now.name != was:
+        return [f"a new phone calls the player {now.name} and not {was}"]
+    phone.tap(GO_ON)
+    phone.until("RUN", "PLAY", "and the run goes on there", 90)
+    phone.shot("new_phone_run")
+    return []
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Play the Android copy on the phone or emulator joined by adb.")
     parser.add_argument("apk", type=Path)
@@ -468,6 +502,7 @@ def main(argv: list[str] | None = None) -> int:
         wrong = play(phone, asked.apk, asked.leaves)
         if asked.emulator:
             wrong += dies(phone)
+            wrong += new_phone(phone, asked.apk)
         problem = "; ".join(wrong)
     except (CheckError, subprocess.TimeoutExpired) as error:
         problem = str(error)

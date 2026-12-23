@@ -115,7 +115,7 @@ func test_the_page_on_the_web_says_the_same() -> void:
 
 # --- what it promises -------------------------------------------------------------------------------
 
-func test_the_copy_asks_for_what_the_text_names_and_is_not_kept_anywhere_else() -> void:
+func test_the_copy_asks_for_what_the_text_names_and_the_phones_backup_is_named() -> void:
 	var presets := ConfigFile.new()
 	assert_eq(presets.load("res://export_presets.cfg"), OK)
 	for section: String in presets.get_sections():
@@ -127,7 +127,10 @@ func test_the_copy_asks_for_what_the_text_names_and_is_not_kept_anywhere_else() 
 			if key.begins_with("permissions/") and presets.get_value(options, key):
 				asked.append(key)
 		assert_eq(asked, ["permissions/internet", "permissions/vibrate"] as Array[String], "a new one goes into PhonePrivacy too")
-		assert_false(presets.get_value(options, "user_data_backup/allow"))
+		# telefono-nuevo: the phone's own backup may take the files along, and the text says so.
+		assert_true(presets.get_value(options, "user_data_backup/allow"))
+		assert_string_contains(PhonePrivacy.TEXT[2][0], "copia de seguridad de Android")
+		assert_string_contains(PhonePrivacy.TEXT[2][1], "Android's backup")
 		assert_false(presets.get_value(options, "package/retain_data_on_uninstall"))
 		return
 	fail_test("no Android preset")

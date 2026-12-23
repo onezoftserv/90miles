@@ -83,6 +83,8 @@ No picture may say "new", "free", "best" or "download now", and words may fill a
 | Can a player ask for deletion? | No: there is nothing of ours to delete |
 | Accounts | None |
 
+Android's own backup is on for the game (`telefono-nuevo`): a phone that has it keeps the player's files in the player's Google account and puts them on a new phone. The help page of the form ([read on December 23, 2026](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en)) does not speak of it. Nothing of it reaches us and the player can turn it off, so the answers above stay as they are. "Tus datos" and the privacy page say it.
+
 **Content rating.** One questionnaire gives the age of every country. What is in the game: swearing, which a box in Ajustes turns off; cartoon violence, and only animals can be struck, never people; deaths at sea and of hunger, without blood; rum, beer and tobacco; a beach mushroom with visions; smugglers; a 12-year-old boy who may not make it; dominoes for no stakes. Online there are eight fixed phrases, a nickname the player writes, and nothing else; no place on a map, no purchases. We suggest 16 and up. The separate question on [who the game is for](https://support.google.com/googleplay/android-developer/answer/9867159) is answered "Ages 18 and over" alone: "Ages 16-17" can count as children in some countries, and then the rules for children's games apply to the whole game.
 
 **Ads:** none. **Permissions:** the internet and vibration. **Category:** Game, Adventure.

@@ -208,6 +208,9 @@ class Android(unittest.TestCase):
         asked = [line for line in self.presets.splitlines() if line.startswith("permissions/")]
         self.assertEqual(asked, ["permissions/internet=true", "permissions/vibrate=true"])
 
+    def test_a_new_phone_gets_the_players_files(self):
+        self.assertIn("user_data_backup/allow=true", self.presets)
+
     def test_only_the_copy_imports_a_phones_textures(self):
         project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
         self.assertNotIn("import_etc2_astc", project)
