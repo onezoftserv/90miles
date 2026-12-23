@@ -56,6 +56,8 @@ func _init() -> void:
 	figure.name = &"Figure"
 	figure.centered = false
 	figure.visible = false
+	# It stands in the world: every window of the HUD lies over it.
+	figure.z_index = -1
 	var ghost := ShaderMaterial.new()
 	ghost.shader = FIGURE_SHADER
 	ghost.set_shader_parameter(&"cut_row", WATER_ROW)

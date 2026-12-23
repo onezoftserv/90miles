@@ -7,7 +7,8 @@ extends Node2D
 ## con-nombre-y-apellido: the name has the game's dark line around it and the strip a frame, two pixels of
 ## health in it that turn orange and red where the teammate's own Salud row does. The night and the rain do
 ## not dim them: a hurt friend is found by them. They are drawn on a layer of their own that goes with the
-## world, over the dark (NightDarkness) and the sky's tint and under the HUD.
+## world, over the dark (NightDarkness) and the sky's tint and under the HUD. Friends hurt side by side have
+## their names one over another, never one on another.
 
 ## The origin sits this far above the player's head anchor.
 const ANCHOR_GAP_PX: float = 2.0
@@ -15,6 +16,9 @@ const ANCHOR_GAP_PX: float = 2.0
 const LABEL_TOP_PX: float = -12.0
 const STRIP_WIDTH: float = 16.0
 const LOOK_NAME: StringName = &"BodyLook"
+const GROUP: StringName = &"name_tags"
+## Clear pixels between two names side by side, their dark lines among them.
+const BETWEEN_NAMES_PX: float = 3.0
 
 ## Set again when the name reaches the host after the spawn (a join during the run).
 var player_name: String = "":
@@ -40,6 +44,7 @@ static func label_top_over(player: Node) -> float:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	label.text = player_name
 	refresh()
 
@@ -56,10 +61,55 @@ func refresh() -> void:
 		return
 	var health: float = meters.health
 	visible = health < SurvivalMeters.MAX_VALUE
+	label.position.y = LABEL_TOP_PX - _raise_px()
 	_carry()
 	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
 	_fill.size.x = clampf(ceilf(STRIP_WIDTH * health / SurvivalMeters.MAX_VALUE), 0.0, STRIP_WIDTH)
 	_fill.color = color_at(health)
+
+
+## con-nombre-y-apellido: how far the name stands over its own place, clear of another's.
+func raised_px() -> float:
+	return LABEL_TOP_PX - label.position.y
+
+
+## con-nombre-y-apellido: where the words of the name are, in world pixels, with the name raised `up` pixels.
+func name_rect(up: float = 0.0) -> Rect2:
+	var wide: float = HudStyle.text_px(label.text)
+	return Rect2(global_position + Vector2(-wide / 2.0, LABEL_TOP_PX - up), Vector2(wide, HudStyle.ROW_PX))
+
+
+# How far the name goes up so it covers no other: whoever stands nearest the viewer keeps their place, and the
+# others go over them, a row at a time.
+func _raise_px() -> float:
+	if not is_visible_in_tree():
+		return 0.0
+	var tags: Array[NameTag] = []
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var tag := node as NameTag
+		if tag != null and tag.is_visible_in_tree() and tag.get_viewport() == get_viewport():
+			tags.append(tag)
+	tags.sort_custom(_stands_before)
+	var taken: Array[Rect2] = []
+	for tag: NameTag in tags:
+		var up: float = 0.0
+		var moved: bool = true
+		while moved:
+			moved = false
+			for other: Rect2 in taken:
+				if other.grow_individual(BETWEEN_NAMES_PX, 0.0, BETWEEN_NAMES_PX, 0.0).intersects(tag.name_rect(up)):
+					up = tag.name_rect().position.y - other.position.y + HudStyle.ROW_PX
+					moved = true
+		if tag == self:
+			return up
+		taken.append(tag.name_rect(up))
+	return 0.0
+
+
+static func _stands_before(a: NameTag, b: NameTag) -> bool:
+	if a.global_position.y != b.global_position.y:
+		return a.global_position.y > b.global_position.y
+	return a.global_position.x < b.global_position.x
 
 
 # The layer where the tag is, and shown only while it is.

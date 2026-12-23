@@ -73,6 +73,25 @@ func test_the_name_stands_clear_of_the_strip_and_the_strip_of_the_hair() -> void
 	assert_lte(HudStyle.text_px(tag.label.text), tag.label.size.x, "the longest name fits")
 
 
+# Three hurt friends round a fire read "DayÑico de la LomPapo".
+func test_friends_side_by_side_have_their_names_one_over_another() -> void:
+	var tags: Array[NameTag] = [_tag(40.0), _tag(60.0), _tag(12.0)]
+	for i: int in tags.size():
+		(tags[i].get_parent() as Node2D).position = Vector2(200.0 + 24.0 * i, 100.0 + 4.0 * i)
+	for tag: NameTag in tags:
+		tag.refresh()
+	assert_eq(tags[2].raised_px(), 0.0, "whoever stands in front keeps their place")
+	for i: int in tags.size():
+		assert_eq(tags[i].strip.position.y, tags[2].strip.position.y, "every strip stays on its own head")
+		for j: int in i:
+			assert_false(tags[i].name_rect(tags[i].raised_px()).intersects(tags[j].name_rect(tags[j].raised_px())), "%d on %d" % [i, j])
+	(tags[0].get_parent() as Node2D).position.x = 20.0
+	(tags[1].get_parent() as Node2D).hide()
+	for tag: NameTag in tags:
+		tag.refresh()
+	assert_eq([tags[0].raised_px(), tags[2].raised_px()], [0.0, 0.0], "alone, each over their own head")
+
+
 # "Space" stood in the middle of the Spanish, and the controls card called the same key "Espacio".
 func test_a_named_key_has_one_name_in_the_whole_game() -> void:
 	for physical: Key in InputLabels.NAMED_KEYS:

@@ -1,12 +1,17 @@
 ## ADDED Requirements
 
 ### Requirement: The look of a teammate's name over their head
-While a teammate's name shows over their head ("HUD layout"), it SHALL have the game's dark line around every letter, and the health strip under it SHALL be a framed bar 18 px wide with 2 px of health in it: green, orange from the step where the Salud row warns (50 or less) and red from its alert step (25 or less). Any health at all SHALL show at least 1 px. Neither the night nor the weather SHALL dim them. The strip SHALL end on the head's anchor and cover no hair. A solo player sees no name over anybody.
+While a teammate's name shows over their head ("HUD layout"), it SHALL have the game's dark line around every letter, and the health strip under it SHALL be a framed bar 18 px wide with 2 px of health in it: green, orange from the step where the Salud row warns (50 or less) and red from its alert step (25 or less). Any health at all SHALL show at least 1 px. Neither the night nor the weather SHALL dim them. The strip SHALL end on the head's anchor and cover no hair. No name SHALL cover another: with friends side by side, whoever stands nearest the viewer keeps their name in its place and the others' go up a row at a time, each strip still on its own head. A solo player sees no name over anybody.
 
 #### Scenario: A hurt friend in the rain
 - **GIVEN** two players on bright sand in a squall, one of them with 12 health
 - **WHEN** the other looks at them
 - **THEN** the name reads cream with a dark line round it, and the strip under it shows 2 px of red
+
+#### Scenario: Three friends round a fire
+- **GIVEN** four players, three of them hurt and a tile and a half apart
+- **WHEN** the fourth looks at them
+- **THEN** the three names stand one over another, every letter seen, and each strip stays over its own head
 
 #### Scenario: One player offline
 - **GIVEN** a run with exactly 1 player

@@ -276,6 +276,7 @@ func test_solo_the_figure_is_a_person_nobody_knows() -> void:
 	_watch(1.0)
 	assert_true(view.figure.visible)
 	assert_eq(view.figure.texture, view.figure_of(figure.slot))
+	assert_lt(view.figure.z_index, 0, "it stands in the world: every window of the HUD lies over it")
 	var feet: Vector2 = view.figure.position + Vector2(16.0, AparecidosView.WATER_ROW if view.on_water() else AparecidosView.FEET_ROW)
 	assert_eq(feet, view._hud_point(me, view.anchor()), "it stands at its anchor")
 	now_s = figure.end_s
