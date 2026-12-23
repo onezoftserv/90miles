@@ -70,12 +70,14 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+focus_neighbor_right = NodePath("../Pinta")
 text = "Oficio: Pescador"
 
 [node name="Pinta" type="Button" parent="Panel/Rows/Who"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../Oficio")
 text = "Tu pinta"
 
 [node name="ScreenRule" type="HSeparator" parent="Panel/Rows"]
@@ -173,18 +175,22 @@ theme_override_constants/separation = 6
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+focus_neighbor_right = NodePath("../Sound")
 text = "Comodidad"
 
 [node name="Sound" type="Button" parent="Panel/Rows/Windows"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../Comfort")
+focus_neighbor_right = NodePath("../Report")
 text = "Sonido"
 
 [node name="Report" type="Button" parent="Panel/Rows/Windows"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../Sound")
 text = "Contar un fallo"
 
 [node name="Back" type="Button" parent="Panel/Rows"]

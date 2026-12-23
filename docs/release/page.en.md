@@ -17,13 +17,13 @@ Nobody here laughs at the people who took to the sea. They do the laughing: at t
 ## What you're in for
 
 - **More than a dozen ways off a cay.** A raft. A '50s car that floats. A grateful sea turtle. A pod of dolphins. The boat of a fisherman who doesn't know yet that he's taking you.
-- **Six cays a run, out of nine kinds.** A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel, a fishing village where there might be a wedding on. You'll learn the first two by heart; the ones in the middle change every time.
+- **Six cays a run, out of eighteen.** A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel, a fishing village where there might be a wedding on. You'll learn the first two by heart; the ones in the middle change every time.
 - **A sea with a temper.** Lightning, waterspouts, rogue waves and sharks. On land, crabs that come at night, lined up like they're waiting for bread.
 - **People.** Tomás, eighty years old and on his third try, who says third time's the charm. A tourist still waiting for his towel. The president of the block committee, on a cay with three neighbors and a goat. Some of them come with you, and the ending depends on who made it.
 - **Dominoes.** At night, by the fire. Nothing lifts your spirits like it. The crabs eat whatever you left uncovered.
 - **Solo means solo.** One person can win it, offline, waiting for nobody. With friends there are more hands, and more opinions.
 
-It's hard. You won't make it the first few times. What you learn isn't lost, and you take a little something into the next run.
+It's hard. You won't make it the first few times. What you learn isn't all lost, and you take a little something into the next run.
 
 ## Playing it
 
@@ -55,7 +55,7 @@ Whatever you want. We suggest $4.99. If you can't, or your bank won't let you, p
 
 One player opens "Host a game," copies the invitation and sends it. The rest paste it under "Join." Everyone needs the same version.
 
-The host lets the game through when Windows asks about the network, in the same house or not. From different houses, the host also opens "From another house," presses "Open to the internet" and then copies the invitation: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand, and if that house can't, let a friend host. And yes, we know: more paperwork.
+The host lets the game through when Windows asks about the network, in the same house or not. From different houses, the host also opens "From another house," presses "Open to the internet" and copies the invitation in that same window, not the other one: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand, and if that house can't, let a friend host. And yes, we know: more paperwork.
 
 Let whoever has the fastest PC host: it does most of the work. For three friends, their internet needs about 1 Mbit/s of upload. The rest can join on any home line or on phone data. It plays best up to about 150 ms of ping to the host, and up to 300 it's still playable.
 
@@ -67,7 +67,7 @@ Got a question, but nothing's broken? [The usual ten](https://github.com/onezoft
 
 ## Before you hand it to a kid
 
-There is swearing in Spanish and English; Settings has a "No swearing" box. There is cartoon violence against animals, with the odd drop of blood, people who die at sea and on the cays (and sometimes get buried), without blood or detail, rum, beer, tobacco, a beach mushroom that makes you see things, smugglers, and a 12-year-old boy who may not make it. We suggest it for ages 16 and up.
+There is swearing in Spanish and English; Settings has a "No swearing" box. There is cartoon violence against animals, with the odd drop of blood, people who die at sea and on the cays (and sometimes get buried), without blood or detail, rum, beer, tobacco, a beach mushroom that makes you see things, smugglers, and a pregnant woman and a 12-year-old boy who may not make it. We suggest it for ages 16 and up.
 
 ## Your data
 

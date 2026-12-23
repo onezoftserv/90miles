@@ -91,6 +91,9 @@ func _add_row(part: StringName) -> void:
 	row.add_child(value)
 	values[part] = value
 	list.add_child(row)
+	# lo-que-quedaba-suelto: left and right stay in the row. On its own the engine takes the wide box under them for the nearest.
+	downs[part].focus_neighbor_right = downs[part].get_path_to(ups[part])
+	ups[part].focus_neighbor_left = ups[part].get_path_to(downs[part])
 
 
 func _add_step(row: HBoxContainer, sign_text: String, part: StringName, direction: int) -> Button:

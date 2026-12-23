@@ -87,6 +87,7 @@ func ask(source: GameSettings, solo_run: bool = false) -> void:
 	for action: StringName in KeyBinds.KEY_ACTIONS:
 		if not (solo_run and GROUP_ACTIONS.has(action)):
 			_add_row(action)
+	_join_keys()
 	hint.text = HINT
 	names_picker.select(settings.pad_names)
 	refresh()
@@ -126,6 +127,22 @@ func _add_button(action: StringName, keyboard: bool) -> Button:
 	list.add_child(cell)
 	MenuLook.follow_ring(scroll, button)
 	return button
+
+
+# lo-que-quedaba-suelto: the arrows go along the row and down the column. On its own the engine took the widest
+# key ("Espacio") for the nearest from almost everywhere.
+func _join_keys() -> void:
+	for action: StringName in key_buttons:
+		var key: Button = key_buttons[action]
+		var beside: Button = pad_buttons.get(action, key)
+		key.focus_neighbor_right = key.get_path_to(beside)
+		beside.focus_neighbor_left = beside.get_path_to(key)
+	for column: Array in [key_buttons.values(), pad_buttons.values()]:
+		for i: int in range(1, column.size()):
+			var above := column[i - 1] as Button
+			var below := column[i] as Button
+			above.focus_neighbor_bottom = above.get_path_to(below)
+			below.focus_neighbor_top = below.get_path_to(above)
 
 
 # Every other row on a band, as on the Controles card.
