@@ -12,8 +12,8 @@ Over the head, once each, as every line of one's own (`voz_propia.tres`).
 
 | When | Español | English |
 | --- | --- | --- |
-| First wristband put on | Huésped por un día. Voy a caminar como si supiera dónde es. | A guest for a day. I'll walk like I know where things are. |
-| First towel on the shoulder | Toalla al hombro y sin apuro. Ya camino como quien no debe na'. | Towel on my shoulder, no hurry. I'm walking like somebody with no debts. |
+| First wristband put on | Huésped por un día. Voy a caminar como si supiera dónde es. | Guest for a day. I'll walk like I know where I'm going. |
+| First towel on the shoulder | Toalla al hombro y sin apuro. Si me ve mi mamá, me pone a fregar. | Towel on my shoulder, no hurry. If my mother saw me, I'd be doing the dishes. |
 | First plate | Me dijeron «buen provecho» y miré pa'trás, a ver a quién era. | They told me to enjoy my meal, and I looked behind me to see who they meant. |
 | Second plate, first time | Tres platos no. De vacaciones nadie se toma el arroz tan en serio. | No third plate. Nobody on vacation takes rice this seriously. |
 
@@ -42,10 +42,10 @@ He shouts from his chair and blows his whistle first (its written sound is in 9)
 | rush | Running in his sight | ¡Sin correr! Que aquí nadie va a ninguna parte. | No running! Nobody here is going anywhere. |
 | crouch | Crouching | ¿Se siente bien? Los huéspedes se caen, pero no se agachan. | Are you all right? Guests fall over. They don't crouch. |
 | hand | A blade or a spear in hand | ¡Eso en la playa no! Los castillos de arena se hacen con la mano. | Not on the beach! Sandcastles are made by hand. |
-| load | More than fits under the towel | ¡Oiga, que esto no es una mudanza! Una por toalla. | Hey, this isn't moving day! One per towel. |
+| load | More than fits under the towel | ¡Oiga, que esto no es una mudanza! Una cosa por toalla. | Hey, this isn't moving day! One thing per towel. |
 | again | The same player within a minute | ¿Otra vez usted? Le voy a gastar el pito a la empresa. | You again? I'm going to wear out the company whistle. |
 | right | It no longer shows | Así. Descanse, que para eso le cobraron. | That's it. Relax. It's what they charged you for. |
-| time's up | The seconds are up | ¡Evelio! Aquí hay otra gloria del deporte. | Evelio! We've got another sporting legend here. |
+| time's up | The seconds are up | ¡Evelio! Aquí hay otra gloria del deporte. | Evelio! We've got another sports legend here. |
 | busy | The same, and Evelio is walking somebody out | ¡Evelio! Cuando termine con ese paseo, aquí le tengo otro. | Evelio! When you're done with that walk, I've got another one here. |
 | six | He climbs down | ¡Las seis! El mar cerró. Mañana abre a las seis, con la misma agua. | Six o'clock! The sea is closed. It opens again at six. Same water. |
 
@@ -55,7 +55,7 @@ He shouts from his chair and blows his whistle first (its written sound is in 9)
 | --- | --- | --- | --- |
 | no wristband | A press without one that is good | ¿Y la pulsera, mi vida? Sin pulsera nada más sirvo consejos. | Where's your wristband, sweetheart? Without one, all I serve is advice. |
 | plate 1 | The first | Buen provecho. Y repita, que es bufé, y yo no miro. | Enjoy. And come back for more: it's a buffet, and I'm not looking. |
-| plate 2 | The second | Eso, sin pena. Aquí la única que cuenta platos soy yo, y cuento mal. | That's it, don't be shy. The only one counting plates is me, and I count badly. |
+| plate 2 | The second | Eso, sin pena. Aquí la única que cuenta platos soy yo, y cuento mal. | That's it, don't be shy. The only one counting plates is me, and I can't count. |
 | plate 3 | The third, unless she knows already | ¿Tercer plato? ¿De esto? Ay, mi vida: tú eres de mi barrio. | A third plate? Of this? Oh, sweetheart: you're from my neighborhood. |
 | manners | Somebody clears their own plate, unless she knows already | ¡Deja ese plato! Los huéspedes no recogen. ¿A ti quién te crió tan bien? | Put that plate down! Guests don't clear the table. Who raised you so well? |
 | bag | The third plate, right after | Toma, una jabita pa'l camino. Y no vengas más hoy, que me cuentan los panes. | Here, food for the road. And don't come back today: they count the bread. |
@@ -96,7 +96,7 @@ She speaks as Gary does: short sentences, every word looked up. In English she s
 | hello 2 | First talk, no wristband | Hola. ¿Tú vienes de la excursión? ¿Viste a Gary? Gary es rojo. | Hi. Are you back from the excursion? Did you see Gary? Gary is red. |
 | hello again | First talk of a later run | ¡Hola otra vez! Tú también repites hotel. Tú y yo sabemos vivir. | Hi again! So you come back to the same hotel, too. You and I know how to live. |
 | Gary's towel | Once a run, to whoever talks first | Llegó la toalla de Gary. Tarda once días, pero llega. Si lo ves, dásela. | Gary's towel came. It takes eleven days, but it comes. If you see him, give it to him. |
-| chat | In turn | El salvavidas me pitó. Yo dormía demasiado rápido. | The lifeguard whistled at me. I was sleeping too fast. |
+| chat | In turn | El salvavidas me pitó. Yo dormía demasiado rápido. | The lifeguard blew his whistle at me. I was sleeping too fast. |
 | chat | | Ayer el bufé tenía arroz. Hoy tiene arroz. Yo confío en el arroz. | Yesterday the buffet had rice. Today it has rice. I trust the rice. |
 | chat | | Yo guardé esta tumbona a las seis de la mañana. De ayer. No me puedo mover. | I saved this chair at six in the morning. Yesterday. I can't move. |
 | by night | From nine at night to six | De noche nadie te quita la tumbona. Y la luna no quema. Gary no sabe eso. | At night nobody takes your chair. And the moon doesn't burn. Gary doesn't know that. |
@@ -109,7 +109,7 @@ By the pool, by day. One line every 40 s, read by whoever is within 10 tiles.
 | --- | --- |
 | Esto lo paga mi primo de Hialeah. Él trabaja y yo floto. | My cousin in Hialeah is paying for this. He works, I float. |
 | Hoy hice ejercicio: me cambié de tumbona. Mañana descanso. | I exercised today: I changed lounge chairs. Tomorrow I rest. |
-| ¿Qué día es hoy? Aquí todos los días son domingo, menos el de pagar. | What day is it? Every day here is Sunday, except checkout day. |
+| ¿Qué día es hoy? Aquí todos los días son domingo, menos el último: ese es lunes. | What day is it? Every day here is Sunday, except the last one. That's a Monday. |
 | Vine a descansar y ya voy por el tercer libro de quejas. | I came to relax, and I've already filled two complaint books. |
 
 The first is the Cuban's; the other three are visitors', in whole words.
@@ -150,7 +150,7 @@ The first is the Cuban's; the other three are visitors', in whole words.
 | `toalla` | Toalla del hotel | Hotel towel |
 | its card | Dice HOTEL en letras grandes, pa' que no se te olvide de quién es. Seca, y al hombro tapa una cosa: una nada más. | It says HOTEL in big letters, so you don't forget whose it is. It dries you off, and over your shoulder it hides one thing. Just one. |
 | `pan_con_algo` | Pan con algo | Bread with something |
-| its card | Del bufé. El pan se ve. El algo es cuestión de fe. | From the buffet. You can see the bread. The something is a matter of faith. |
+| its card | Del bufé. El pan se ve. El algo viaja de incógnito. | From the buffet. You can see the bread. The something is traveling incognito. |
 
 The new places by name and Doreen, on the map page and in the album:
 
@@ -158,7 +158,7 @@ The new places by name and Doreen, on the map page and in the album:
 | --- | --- | --- |
 | `silla_salvavidas` | La silla del salvavidas. Desde ahí arriba se ve to' lo que no se puede hacer. | The lifeguard's chair. From up there you can see everything you're not allowed to do. |
 | `bufe` | El bufé: cinco bandejas. Una trae arroz y las otras cuatro, un letrero. | The buffet: five trays. One has rice, and the other four have a sign. |
-| `tumbona` | Una tumbona guardada desde ayer, con la dueña encima por si acaso. | A lounge chair saved since yesterday, with its owner on it just in case. |
+| `tumbona` | Una tumbona con toalla y con dueña. En las demás, la dueña es la toalla. | A lounge chair with a towel and an owner. On all the others, the towel is the owner. |
 | `doreen` | Una canadiense que guarda su tumbona desde ayer. Conoce a Gary y confía en el arroz. | A Canadian who's been saving her lounge chair since yesterday. She knows Gary, and she trusts the rice. |
 
 The island's description, in place of the one of `veintiseis-palmas`, which says that nobody lies on any of the chairs. Only this sentence changes, with the pull request that brings Doreen:
@@ -180,7 +180,7 @@ The island's description, in place of the one of `veintiseis-palmas`, which says
 | When | Español | English |
 | --- | --- | --- |
 | Leaving with the raft that was signed out | Tuve que firmar pa' llevarme mi propia balsa. Con una letra que no la entiende ni mi mamá. | I had to sign for my own raft. In handwriting not even my mother could read. |
-| On the landing after Gary had his towel | Le llevé la toalla a Gary. Se la puso en la cara y dijo que ahora sí empezaban las vacaciones. | I took Gary his towel. He put it over his face and said that now the vacation could begin. |
+| On the landing after Gary had his towel | Le llevé la toalla a Gary: del hotel al manglar, por mar. Y después dicen que el servicio es malo. | I took Gary his towel: from the hotel to the mangrove, by sea. And people say the room service is bad. |
 
 ## 14. The last page
 

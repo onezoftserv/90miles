@@ -1,0 +1,67 @@
+# Who keeps which joke
+
+One joke has one owner. When two people tell the same one, the second time it is a repeat, and the player hears the writer. Before you write a joke, search the game for it (`game/resources/`, and `openspec/changes/*/lines.md` for what is written and not built); the same one was often told already. When you find it, give the new person something of their own trade or story.
+
+This list is not every joke. It is the ones that were told by several people until somebody read everything in one go (2026-12-23), and who kept them.
+
+## v1
+
+| Joke | Owner |
+| --- | --- |
+| "I know that face" | Rodríguez (the capture) |
+| The frequent customer's card, the second volume of the file | Rodríguez |
+| "On the ration book" for what falls from the sky | Delgado, Yunior |
+| American cars that do not sink, they get sunk | Tomás |
+| What goes in the minutes | the three with the motor; Fefa keeps it out of them |
+| Next month, says the State | Garrido |
+| Cooked by the sun | the player's own voice (mojo, no oil), the other balseros (the frying pan), Yunior (the egg) |
+| The squall as a shower | Yamilé |
+| A black sky as a blackout | Tania |
+| The rain with no permit | Garrido |
+| The heart that gets off and comes back | Alfredo |
+| "Closed for inventory" | the patrol boat's loudhailer |
+| Calling the roll and answering for those who are missing | Suset |
+| "Ten minutes and it's good as new" | Papo |
+| "Extra innings" | Yusnavy, once |
+| "He must be eating" | Ramón, only about Rolandito |
+| The enemy who never came | Tomás |
+| The meeting suspended for the weather | Fefa |
+| "You said you were going to the bathroom. That was on Tuesday." | the promises in the libreta |
+| Something heavy that ends up holding a door | Tomás |
+| Getting married twice, for the beer | Tomás |
+| Joining a line without knowing what it is for | Papo |
+| Free shade | El Loco |
+| A page of your own in somebody's book | Eusebio |
+| "That's not medicine, it's faith" | Alfredo |
+
+## v2, written and not built
+
+| Joke | Owner |
+| --- | --- |
+| "You again!" as a greeting | the man on the foam, the one with the rod |
+| Water sold apart from the shade | the man who sells your raft |
+| "It's my fault" said at last, and agreeing for the first time | the exes; the two in the rowboat |
+| "I wouldn't trade it for anything" | Mirta |
+| "How did I get here before you?" | the man in yellow |
+| The story that grows each time it is told | the two who went fishing in your raft |
+| Who is last in line | the people waiting for the phone (`otros-cuatro-sitios`) |
+| Selling the same thing several times | Tito |
+| "At last", when the sea takes something | the toilet and its running water |
+| The empty fridge | the man in plain clothes |
+| What they pay at the hotel | Evelio, the guard (the lifeguard has the crab that is not on staff) |
+| The palms that left | Evelio |
+| "I have a cousin just like you" | Zenaida |
+| Scoldings by quota | Evelio, to a cap |
+| Disappearing without an interview | the magician |
+
+## Forms that wear out
+
+Each of these is fine once. They were counted several times in one run, so think twice:
+
+- lines that open "Con este calor" (or "Con esta neblina") or "Bueno,";
+- lines that close on "gratis", "sin cola", "por si acaso", "igualito que en la casa" or "y nadie preguntó";
+- "Es el primer... que..." and "Nunca había..." in the libreta;
+- lists of three;
+- a second sentence that explains the first.
+
+`test_leido_en_frio_solo.gd` fails when two people of v1 end a line on the same four words, and lists the everyday exceptions with their reason.

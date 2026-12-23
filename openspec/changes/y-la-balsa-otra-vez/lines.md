@@ -26,7 +26,7 @@ She calls (`la`), he answers (`el`).
 | patrol, la | A patrol boat is in sight, once | ¡Ni nos miran! ¡Es la cara de no haber cogío na'! | They won't even look at us! Nobody suspects people with no fish! |
 | bite, el | Half way | ¡Picó! ¡No, es una chancleta! ¡Con la de ayer hacemos el par! | Got one! No, it's a flip-flop! With yesterday's, that makes a pair! |
 | `grito`, la | You shouted from the beach | ¡Ya vamos! ¡Ahora que 'taba picando! | We're coming! And just when they were biting! |
-| `grito`, sand, el | They run her up the sand | ¡Frena, frena! ¡Ah, que no tiene freno! | Brake, brake! Oh, right. It doesn't have one! |
+| `grito`, sand, el | They run her up the sand | ¡Frena, frena! ¡Ah, que no tiene freno! | Hit the brakes! Oh, right. No brakes! |
 | `nado`, la | You climb onto her out there | ¡Sube con confianza! ¡Haz como si la balsa fuera tuya! | Climb on, don't be shy! Act like the raft's yours! |
 | `nado`, robbed, la | The same, when the party robbed them | ¡Sube, que es tuya! ¡Pero los pescaos 'tán contaos! | Climb on, it's yours! But we've counted the fish! |
 | `nado`, sitting, el | 3 s later | ¡Siéntate ahí, que 'tá picando! ¡Y no me espantes los pescaos! | Sit right there, they're biting! And don't scare the fish! |
@@ -35,7 +35,7 @@ She calls (`la`), he answers (`el`).
 | `hora`, la | They come in by themselves | Aquí 'tá, sana y salva. Y esto es por el alquiler. | Here she is, safe and sound. And this is the rent. |
 | `hora` or `nado`, sand, robbed, la | The party robbed them: in the place of either | Aquí 'tá. Pescao no te dejamos: tú te sirves sin que te brinden. | Here it is. No fish for you: you're so good at helping yourself. |
 | squall, el | A squall is on its way: they come in early | ¡Recoge, que viene agua, y la balsa es ajena! | Pack up, there's rain coming, and it's not our raft! |
-| goodbye, la | As they go, after any but robbed | Cualquier cosa, nos la prestas otra vez. | Anything you need, you just lend it to us again. |
+| goodbye, la | As they go, after any but robbed | Cualquier cosa, nos la prestas otra vez. | If you ever need anything, just lend us the raft again. |
 
 ## 2. `inquilino`: a booby, an egg and three gulls
 
@@ -43,7 +43,7 @@ She calls (`la`), he answers (`el`).
 | --- | --- | --- | --- |
 | first 1, a player | Somebody comes within 6 tiles | ¿Y esta quién es? ¡Me bajé hace un minuto y ya hay un huevo en mi balsa! | Who's this? I got off my raft a minute ago and there's already an egg on it! |
 | again 1, a player | The same | ¿Otra vez? ¿Y con otro huevo? Oye, esto no es un solar. | Again? With another egg? Hey, this isn't a rooming house. |
-| 2, a player | Right after either | Empezó un nido allá, pero las gaviotas se le ríen. Así no hay quien fabrique. | She began a nest over there, but the gulls laugh. Who can build like that? |
+| 2, a player | Right after either | Empezó un nido allá, pero las gaviotas se le ríen. Así no hay quien fabrique. | She started a nest there, but the gulls keep laughing. Who can work like that? |
 | 3, a player | Right after | O le acabo el nido, o voy y hablo con las gaviotas. | Either I finish her nest, or I go have a talk with those gulls. |
 | launch, a player | A press on the raft to launch it | No se baja. Me miró como si yo viviera aquí de gratis. | She won't get off. She looked at me like I was the one not paying rent. |
 | launch again, a player | The second press, and those after it | Y del huevo ni hables, que 'tá oyendo. | And don't even mention the egg. She can hear you. |
@@ -66,7 +66,7 @@ She calls (`la`), he answers (`el`).
 | 3, a player | Right after | Con dos palos debajo, rueda. A pulso hacen falta dos personas. | On two pieces of driftwood it rolls. By hand, it takes two people. |
 | rollers, a player | Two pieces of driftwood are under it | Ya tiene los rolos puestos, como mi tía los sábados. | She's got her rollers in, like my aunt on a Saturday. |
 | half way, a player | | ¡Dale, que vas pa'l agua, no pa'l taller! | Come on, we're going to the water, not the repair shop! |
-| `rolos`, a player | She is back in her place | Ahí 'tá el mar. ¿Tú ves? No se había ido. | There's the sea. See? It hadn't gone anywhere. |
+| `rolos`, a player | She is back in her place | Ahí 'tá el mar. ¿Tú ves? No se había ido. | There's the sea. Told you it hadn't gone anywhere. |
 | `empuje`, a player | The same, by hand | Llegó. Lo que se quedó por el camino era adorno. | She made it. What fell off on the way was just decoration. |
 | man, first | He comes by | ¿Eso es una balsa en el monte? Espérate, que te doy una mano. | Is that a raft, way up here? Hold on, I'll give you a hand. |
 | man, again | The same | ¿De nuevo en el monte? La próxima pierdo un buey, que hala más que un perro. | Up here again? Next time I'll lose an ox. They pull harder than a dog. |
@@ -124,7 +124,7 @@ The directions, for `%s`, are the HUD's: norte, sur, este, oeste / north, south,
 | --- | --- | --- |
 | `prestada:hora` | Los de la pesca juran que la balsa la pidieron prestada, y que hasta preguntaron. Bajito, pero preguntaron. | The two who went fishing swear they asked before they borrowed the raft. Quietly, but they asked. |
 | `prestada:grito` | Los de la pesca oyen un grito y reman pa' la orilla. En su casa ya los llaman a comer bajito. | The two who went fishing hear a shout and row for shore. At home they now get called to dinner in a whisper. |
-| `prestada:nado` | Los de la pesca juran que contigo arriba picaban solos. El más grande ya no cabe ni en el cuento. | The two who went fishing swear the fish bit by themselves with you aboard. The biggest one no longer fits in the story. |
+| `prestada:nado` | Los de la pesca juran que contigo arriba picaban solos. El más grande ya no cabe ni en el cuento. | The two who went fishing swear the fish practically caught themselves with you aboard. The biggest one has outgrown the story. |
 | `prestada:dejada` | Tu balsa sigue pescando. Le pusieron tu nombre, con una falta de ortografía. | Your raft is still out fishing. They named it after you. It's misspelled. |
 | `inquilino:nido` | El pichón ya vuela. Cada vez que ve una balsa, se sienta. | The chick can fly now. Every time it sees a raft, it sits down on it. |
 | `inquilino:gaviotas` | En esa playa las gaviotas se ríen bajito, por si vuelves. | On that beach the gulls laugh quietly, in case you come back. |
@@ -132,14 +132,14 @@ The directions, for `%s`, are the HUD's: norte, sur, este, oeste / north, south,
 | `inquilino:dejada` | En tu balsa ya son cinco bobas. Le hicieron una barbacoa arriba, como en media Habana. | There are five boobies on your raft now. They squeezed in a second floor, like half of Havana. |
 | `seco:rolos` | Los dos palos siguen en la playa. Hay quien les pasa la mano, pa' la suerte. | The two pieces of driftwood are still on the beach. People rub them for luck. |
 | `seco:empuje` | Todavía se discute quién empujaba y quién ponía cara de empujar. | They're still arguing over who was pushing and who was just making the face. |
-| `seco:hora` | El perro apareció: 'taba en la casa. En el cuento, la balsa ya es un barco. | The dog turned up. He was at home. In the story, the raft's a ship by now. |
-| `seco:dejada` | Tu balsa sigue en el monte. Un día la marea casi llega. Casi. | Your raft is still high and dry. One day the tide almost made it. Almost. |
+| `seco:hora` | El perro apareció: 'taba en la casa. Llevaba el día entero esperando que encontraran al dueño. | The dog turned up. He was at home. He'd been waiting all day for somebody to find his owner. |
+| `seco:dejada` | Tu balsa sigue en el monte, y ya le pusieron la tarja: «Prohibido sentarse en el monumento». | Your raft is still high and dry, and now it has its plaque: "Do not sit on the monument." |
 
 ## 7. Ramón's news
 
 | When | Español | English |
 | --- | --- | --- |
-| any door of `prestada` | ¿Te cogieron la balsa pa' pescar? A mí me pidieron el ancla. 'Tá aguantando una puerta. | They took your raft fishing? Somebody borrowed my anchor. It's holding a door open. |
+| any door of `prestada` | ¿Te cogieron la balsa pa' pescar? A mí me pidieron el ancla. Dicen que no la han movido. | They took your raft fishing? Somebody borrowed my anchor. They say it hasn't moved. |
 | any door of `inquilino` | ¿Una boba en la balsa? En mi bote hubo un pulpo. Ese sí ayudaba: ocho manos. | A booby on your raft? I had an octopus in my boat. At least he helped: eight arms. |
 | any door of `seco` | ¿La balsa en el monte? Mi bote 'tá en el agua, y hay días que ni se le nota. | Your raft was in the bushes? My boat's in the water, and some days you can't tell. |
 

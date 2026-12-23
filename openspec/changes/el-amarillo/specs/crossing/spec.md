@@ -16,12 +16,12 @@ A crossing that leaves for a heading with a small print, on a vessel the print h
 
 The length SHALL be changed last of all that gives it, after the ramp's seconds and today's cap, and before the plan is rolled: by `veril` and `bajo` the same dice make another sea, whole and paced for its own length. The other four leave the length and the roll as they were, and what they do not name stays as it was rolled. Everything but the length SHALL be done in one pass after the tow, the outboard, the bottle, the bale and the cutter have had their turn, and before the Strait, the tiger and a neighbour. What is added SHALL keep out of the cutter's window and a squall's blow. An added shark SHALL take a free time of the plan; where there is none, the place of a plain piece, or else of a debris, or else of a rock, 8 s from any other pass; and only where nothing gives that, closer. So the print holds with four aboard as with one. The pairs of `crucero`, the empty water of `lancha` and the lengths of `veril` and `bajo` are what the pacing and the ramp make way for ("Crossing pacing", "The ramp at sea"). The numbers in the table are data. With exactly 1 player, offline, the same.
 
-#### Scenario: Solo, by the drop-off
+#### Scenario: Solo, along the drop-off
 - **GIVEN** one offline player whose raft crossing out of island 3 would last 80 s with no shark
 - **WHEN** they leave by a heading with `veril`
 - **THEN** it lasts 60 s, two fins are warned and pass on the way, one at a time, and each can be shooed as any other
 
-#### Scenario: Solo, by the drop-off under the norte
+#### Scenario: Solo, along the drop-off under the norte
 - **GIVEN** one offline player who leaves island 4 after so long ashore that its raft crossing would last the 120 s of the cap
 - **WHEN** they leave by a heading with `veril`
 - **THEN** it lasts 90 s

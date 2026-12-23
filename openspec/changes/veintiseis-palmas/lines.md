@@ -6,7 +6,7 @@ Who says what to whom. The guard and the man of the pedal boats take you for a g
 
 **first** is what a player reads who never met that person or that place; **again** is for whoever did, by each player's own profile.
 
-Their names, where one is shown: Evelio, el custodio / Evelio, hotel security (in English "the guard" is the coast guard's man, who arrests people); Zenaida, la camarera / Zenaida, the chambermaid; Cuco, el de los botes / Cuco, the pedal boat man.
+Their names, where one is shown: Evelio, el custodio / Evelio, hotel security (in English "the guard" is the coast guard's man, who arrests people); Zenaida, la camarera / Zenaida, the hotel maid; Cuco, el de los botes / Cuco, the pedal boat man.
 
 ## 1. The island
 
@@ -51,7 +51,7 @@ He turns to one player at a time, but his words are read by everybody on the isl
 | goodbye 1 | At the stop | Que tenga buen viaje. Y vuelva, pero con reservación. | Have a good trip. And do come back, with a reservation. |
 | goodbye 2 | | Mucho gusto otra vez. Váyase por la sombra, que mata hay una. | Always a pleasure. Stay in the shade on your way. We have a tree. |
 | goodbye 3 | From the third on | Hasta ahorita, ¿verdad? Acuérdese, que dejamos el cuento a la mitad. | See you in a bit, right? We're only halfway through the story. |
-| show | He reaches the pool, once a night | Yo no miro el show. Yo cuido el show. De frente. | I'm not watching the show. I'm guarding it. You have to face it. |
+| show | He reaches the pool, once a night | Yo no miro el show. Yo cuido el show. De frente. | I'm not watching the show. I'm guarding it. Face to face. |
 
 On the black screen, by how many times he has walked that player this run. The second row is there only when something went back.
 
@@ -69,13 +69,13 @@ On the black screen, by how many times he has walked that player this run. The s
 | --- | --- | --- | --- |
 | hook | A hand on the hook in his sight | Esa está apuntada, la número siete. Yo cuido botes, no gente. | That one's on my list, number seven. I look after boats, not people. |
 | hook again | | Suelte el gancho, haga el favor, que las cuento y siempre me dan siete. | Let go of the hook, please. I count them, and it always comes to seven. |
-| talk | A press on him, in turn. The raft is hooked | Seis pedalean. La siete no, pero es la única que va pa' algún lao. | Six of them pedal. Seven doesn't, but it's the only one going places. |
+| talk | A press on him, in turn. The raft is hooked | Seis pedalean. La siete no, pero es la única que va a algún lado. | Six of them pedal. Seven doesn't, but it's the only one going places. |
 | talk, in place of it | Number seven is off its hook, or none ever hung there | Seis pedalean y siete salen en la lista. A mí me pagan por la lista. | Six of them pedal and seven are on the list. The list is what I get paid for. |
 | talk | | De doce a dos almuerzo. Lo que pase a esa hora, pasa sin mí. | I have lunch from twelve to two. Whatever happens then happens without me. |
-| talk | | A las nueve cierro y me voy pa'l show. El mar se queda solo, el pobre. | At nine I close up and go see the show. The sea's left all alone, poor thing. |
+| talk | | A las nueve cierro y me voy al show. El mar se queda solo, el pobre. | At nine I close up and go see the show. The sea's left all alone, poor thing. |
 | lunch | He goes to lunch | Voy a almorzar. Si alguien saca una, que pedalee por la orilla. | I'm off to lunch. Anybody taking one out, please pedal near the shore. |
 
-## 5. Zenaida, the chambermaid
+## 5. Zenaida, the hotel maid
 
 | | When | Español | English |
 | --- | --- | --- | --- |
@@ -87,9 +87,9 @@ On the black screen, by how many times he has walked that player this run. The s
 | rope | The raft is under 50 or there is none, and nobody in the party has rope | ¿Soga? En los bungalós hay cortinas, y las cortinas tienen cordón. Yo no dije na'. | Rope? The bungalows have curtains, and curtains have cords. I never said a word. |
 | round | From midnight to nine at night | Evelio, el custodio, va por el caminito. A la arena no baja: se le mete en los zapatos. | Evelio's hotel security. He only walks the paved path: sand gets in his shoes. |
 | hiding | The same | Si Evelio te ve, agáchate en una mata o métete bajo techo. Él cuenta hasta seis y sigue. | If Evelio spots you, crouch in a bush or get under a roof. He counts to six and moves on. |
-| early | From midnight to nine in the morning, the raft hooked | El de los botes entra a las nueve. Antes de eso, a la siete no la cuida ni el mar. | The pedal boat man starts at nine. Before that, nobody's minding number seven. |
+| early | From midnight to nine in the morning, the raft hooked | El de los botes entra a las nueve. Antes de eso, a la siete no la cuida ni el mar. | The pedal boat man starts at nine. Until then, not even the sea is watching number seven. |
 | lunch | From nine in the morning to two in the afternoon | El de los botes almuerza de doce a dos. Es lo único del programa que se cumple. | The pedal boat man lunches twelve to two. It's the one thing on the program that happens. |
-| late | From two in the afternoon to nine at night, the raft hooked | El de los botes se va a las nueve. Échate un rato en la sombra, que pa'llá no mira. | The pedal boat man leaves at nine. Lie down in the shade a while. He won't mind. |
+| late | From two in the afternoon to nine at night, the raft hooked | El de los botes se va a las nueve. Échate un rato en la sombra, que pa'llá no mira. | The pedal boat man leaves at nine. Lie down in the shade a while: he never looks there. |
 | show | From nine to midnight | 'Tán to's en el show. Hasta las doce, la playa es tuya. | They're all at the show. Until twelve, the beach is yours. |
 | cord | The player carries a curtain cord | Falta un cordón de cortina. Yo puse que se jubiló. | There's a curtain cord missing. I wrote down that it retired. |
 | free | The raft is unhooked | Si ves a mi primo por allá, dile que llame, que la foto ya se me secó. | If you see my cousin over there, tell him to call. His photo's dry by now. |
@@ -146,9 +146,9 @@ No sign here has an answer scratched under it: they are wiped every morning. The
 | The same: inner tube | Colchón inflable (cámara) | Air mattress (inner tube) |
 | The same: rope | Cordón de cortina (soga) | Curtain cord (rope) |
 | The same: plastic jug | Pomo de detergente | Detergent jug |
-| The place `tendedera` | La tendedera: sábanas al sol, y nadie que haya dormido en ellas. | The clothesline: sheets in the sun, and nobody who's slept in them. |
-| The place `altavoz` | El altavoz: una sola canción. Se la sabe completa. | The loudspeaker: just one song. It knows it by heart. |
-| Zenaida's card | La camarera del hotel. Tiene un primo igualito a ti y hace cisnes con las toallas. | The hotel's chambermaid. She has a cousin just like you, and she makes swans out of towels. |
+| The place `tendedera` | La tendedera: sábanas al sol, y nadie que haya dormido en ellas. | The clothesline: sheets drying in the sun, and not one of them slept in. |
+| The place `altavoz` | El altavoz: una sola canción, y la pone duro, a ver si parecen dos. | The loudspeaker: just one song, played loud enough to pass for two. |
+| Zenaida's card | La camarera del hotel. Tiene un primo igualito a ti y hace cisnes con las toallas. | The hotel maid. She has a cousin just like you, and she makes swans out of towels. |
 
 ## 9. The notice row
 
@@ -168,6 +168,6 @@ No sign here has an answer scratched under it: they are wiped every morning. The
 
 | When | Español | English |
 | --- | --- | --- |
-| Never walked out | Reseña del hotel: limpio, buena música y mucha tranquilidad. En la recepción todavía no se han enterado. | Hotel review: clean, good music, very peaceful. The front desk still hasn't heard. |
+| Never walked out | Reseña del hotel: limpio, buena música y mucha tranquilidad. En la recepción todavía no se han enterado. | Hotel review: clean, good music, very peaceful. The front desk still has no idea. |
 | Once | Reseña del hotel: limpio, buena música, y a la salida lo acompañan a uno. | Hotel review: clean, good music, and somebody walks you out. |
 | More than once | Reseña del hotel: limpio, buena música, y lo acompañan a uno a la salida cuantas veces haga falta. | Hotel review: clean, good music, and they'll walk you out as many times as it takes. |

@@ -91,7 +91,7 @@ A poor trip SHALL be worth 4 Ánimo to every living player within 8 tiles of him
 #### Scenario: Somebody is missing
 - **GIVEN** a party of two on two rafts, of whom the one who rode with the man who knows died on the way
 - **WHEN** the other lands
-- **THEN** he sits beside them, says "Ya sé quién falta. Ojalá no supiera. Siéntate, que hoy el que oye soy yo.", gives nothing, and when he is talked to says "Aquí 'toy. Hazme un cuento suyo, aunque sea mentira."
+- **THEN** he sits beside them, says "Ya sé quién falta. Ojalá no supiera. Siéntate, que hoy el que oye soy yo.", gives nothing, and when he is talked to says "Aquí 'toy. Cuéntame su peor costumbre: es la primera que se extraña."
 
 #### Scenario: Solo, a companion was lost
 - **GIVEN** one offline player who crossed with the groom and with Papo, and whose Papo drowned on the way
