@@ -562,6 +562,8 @@ func test_the_prizes_of_a_run_are_counted_as_they_come_out() -> void:
 	assert_eq(_heard(), [&"prize", &"lost_tune"] as Array[StringName], "and a higher level, once")
 
 
+# 2026-12-23, change a-tono: what comes out in one look is strummed, `strum_gap_s` apart and no longer `prize_gap_s`: the
+# plucks of a long list ran on for nearly two seconds behind the rows.
 func test_prizes_that_come_out_together_are_still_heard_one_by_one() -> void:
 	var ids: Array[StringName] = [&"cuchillo_abuelo", &"cuchillo_abuelo"]
 	var screen: SummaryScreen = _summary_of(_won(ids))
@@ -573,7 +575,7 @@ func test_prizes_that_come_out_together_are_still_heard_one_by_one() -> void:
 	menus.step()
 	menus.step()
 	assert_eq(_heard(), [&"prize"] as Array[StringName])
-	now_s += MENUS.prize_gap_s
+	now_s += MENUS.strum_gap_s
 	menus.step()
 	assert_eq(_heard(), [&"prize"] as Array[StringName])
 

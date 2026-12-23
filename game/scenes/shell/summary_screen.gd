@@ -32,6 +32,7 @@ extends Control
 ## player's "Otra vez" passes no lobby, so "Tu oficio" and "Tu pinta" open those windows here.
 ## cada-cosa-a-su-hora: it tells one thing at a time, once the fade has cleared: a death's bells ring out, a record is
 ## cheered, what was won comes out row by row, and when all of it is `told` MenuSounds plays the level and the tune.
+## a-tono: the ending's theme and the falling tune of a lost run are two bands, so the theme waits for the tune to end.
 
 signal home_requested
 signal restart_requested
@@ -69,6 +70,8 @@ const PRIZE_EVERY_S: float = 0.35
 ## cada-cosa-a-su-hora: seconds the bells of a death ring, and from a record's cheer to the first prize.
 const BELLS_S: float = 2.4
 const AFTER_CHEER_S: float = 0.6
+## el-ambiente: the tune a lost run falls with.
+const LOST_TUNE: StringName = &"lost_tune"
 ## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
@@ -129,10 +132,12 @@ var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var shown_at_s: float = 0.0
 # cada-cosa-a-su-hora: seconds that something else still has the ear: the bells, or the cheer just heard.
 var _ear_taken_s: float = 0.0
-## A press brought the rest of what was won out at once.
-var hurried: bool = false
 # Seconds until the falling tune of a lost run's scene, 0 with none to come.
 var _scene_tune_in_s: float = 0.0
+# a-tono: the ending's theme waits for that tune, or for the one MenuSounds closes the telling with; and the seconds until
+# it is over, INF while it has not begun.
+var _theme_waits: bool = false
+var _theme_in_s: float = INF
 ## lo-ganado: the profile the run was counted in, for the Recuerdos page; null hides the button.
 var perfil: Perfil = null:
 	set(value):
@@ -246,7 +251,12 @@ func _process(delta: float) -> void:
 	if _scene_tune_in_s > 0.0:
 		_scene_tune_in_s -= EarClock.s(delta)
 		if _scene_tune_in_s <= 0.0:
-			AudioManager.play_sfx(&"lost_tune")
+			AudioManager.play_sfx(LOST_TUNE)
+			tune_fell()
+	if _theme_waits:
+		_theme_in_s -= EarClock.s(delta)
+		if _theme_in_s <= 0.0:
+			_start_theme()
 	if home_button.mouse_filter == Control.MOUSE_FILTER_IGNORE and accepts_presses():
 		_hold_buttons(false)
 	# Wrapped one-liners know their height only once laid out at the inset's width.
@@ -295,6 +305,7 @@ func open_recuerdos() -> void:
 	recuerdos.raft_changed.connect(raft_changed.emit)
 	recuerdos.pinta = _pinta
 	recuerdos.show_profile(perfil)
+	_wait_no_more()
 
 
 func _close_recuerdos() -> void:
@@ -347,6 +358,7 @@ func _open_window(screen: Control) -> void:
 	window = screen
 	panel.visible = false
 	add_child(screen)
+	_wait_no_more()
 
 
 func _close_window(focused: Button) -> void:
@@ -433,20 +445,22 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	shown_at_s = clock.call()
 	# Until the first frame has looked for a fade.
 	_dark_left_s = 0.001
+	_died = _is_dead(shown, local_peer)
 	# el-ambiente: a run's end has its tune, bright for a landing, falling for a lost run. cada-cosa-a-su-hora: a lost
 	# run's comes last of all (`falls`, MenuSounds), or over its scene when it has one, once the ram has died away.
 	_scene_tune_in_s = 0.0
-	hurried = false
 	if shown.ending or shown.stayed:
 		AudioManager.play_sfx(&"landing_tune")
 	elif shown.plays_ending():
 		_scene_tune_in_s = BELLS_S
 	_ear_taken_s = BELLS_S if bells_ring(shown) else 0.0
-	# la-musica: then the ending's theme, which fades in under the tune and stays until a menu.
-	if AudioManager.bank != null:
-		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)
+	# la-musica: then the ending's theme, which fades in under a bright tune, or after a falling one (a-tono), and stays
+	# until a menu.
+	_theme_waits = _scene_tune_in_s > 0.0 or _falls_last(shown)
+	_theme_in_s = INF
+	if not _theme_waits:
+		_start_theme()
 	_hold_buttons(true)
-	_died = _is_dead(shown, local_peer)
 	_pinta = String(shown.looks.get(local_peer, {}).get("pinta", ""))
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
 	strip.show_run(shown)
@@ -553,10 +567,9 @@ func step_prizes(delta: float) -> void:
 		_prize_left_s += PRIZE_EVERY_S
 
 
-## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again. cada-cosa-a-su-hora: one press
-## is heard as one thing (`hurried`), and the level and the tune still wait for the bells and the cheer.
+## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again. cada-cosa-a-su-hora: the level
+## and the tune still wait for the bells and the cheer. a-tono: MenuSounds strums what came out in one look.
 func show_all_prizes() -> void:
-	hurried = true
 	for row: PrizeRow in _prizes:
 		row.modulate.a = 1.0
 	_prizes_shown = _prizes.size()
@@ -586,11 +599,36 @@ func told() -> bool:
 			and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes)
 
 
-## cada-cosa-a-su-hora: whether the run on show closes on the falling tune: a lost one that had it over no scene. A
-## line that dropped is no loss for whoever was alive: their run may go on.
+## cada-cosa-a-su-hora: whether the run on show is still to close on the falling tune (MenuSounds). a-tono: not once the
+## theme plays.
 func falls() -> bool:
-	return summary != null and not summary.ending and not summary.stayed and not summary.plays_ending() \
-			and (_died or not summary.cut)
+	return _theme_waits and _theme_in_s == INF and _falls_last(summary)
+
+
+# A lost run that has the tune over no scene. A line that dropped is no loss for whoever was alive: their run may go on.
+func _falls_last(shown: RunSummary) -> bool:
+	return not shown.ending and not shown.stayed and not shown.plays_ending() and (_died or not shown.cut)
+
+
+## a-tono: the falling tune begins now: the theme comes as it ends.
+func tune_fell() -> void:
+	if _theme_waits and _theme_in_s == INF:
+		var tune: SoundData = AudioManager.bank.entry(LOST_TUNE) if AudioManager.bank != null else null
+		_theme_in_s = tune.stream.get_length() if tune != null and tune.stream != null else 0.0
+
+
+# Whoever opens a page before the tune has fallen is done with this run: the theme comes in at once and the tune is let go,
+# for a page is no place for a minute of silence, and coming back from one no time for a wake.
+func _wait_no_more() -> void:
+	if falls():
+		_start_theme()
+
+
+# Not on the way out: the next screen has its own music.
+func _start_theme() -> void:
+	_theme_waits = false
+	if AudioManager.bank != null and not is_queued_for_deletion():
+		AudioManager.set_loop_level(AudioManager.bank.ending_theme(summary.ending_id), 1.0)
 
 
 ## cada-cosa-a-su-hora: whether `shown` comes up while bells ring: the last death ended the run. A party that landed

@@ -58,7 +58,7 @@ script = ExtResource("2_data")
 id = &"pickup"
 file = "res://assets/audio/sfx/pickup.wav"
 bus = 0
-volume_db = -15.5
+volume_db = -16.5
 loop = false
 pitch_spread = 0.0
 min_interval_s = 0.08
@@ -116,6 +116,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_thirst_low"]
 script = ExtResource("2_data")
@@ -254,6 +255,7 @@ min_interval_s = 0.0
 fade_s = 1.5
 generated = true
 turn = 6
+key_step = 3
 
 [sub_resource type="Resource" id="Resource_music_patrol"]
 script = ExtResource("2_data")
@@ -942,6 +944,7 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 2.5
 generated = true
+key_step = 2
 
 [sub_resource type="Resource" id="Resource_ending_quedaron"]
 script = ExtResource("2_data")
@@ -954,6 +957,7 @@ pitch_spread = 0.0
 min_interval_s = 0.0
 fade_s = 2.5
 generated = true
+key_step = -3
 
 [sub_resource type="Resource" id="Resource_ending_lost"]
 script = ExtResource("2_data")
@@ -1520,6 +1524,7 @@ pitch_spread = 0.02
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_manglar"]
 script = ExtResource("2_data")
@@ -1585,6 +1590,7 @@ generated = true
 caption_es = "Fiesta"
 caption_en = "Party"
 turn = 3
+key_step = 3
 
 [sub_resource type="Resource" id="Resource_campana_boya"]
 script = ExtResource("2_data")
@@ -1704,6 +1710,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 2
+key_step = 2
 
 [sub_resource type="Resource" id="Resource_tune_coast_cay"]
 script = ExtResource("2_data")
@@ -1730,6 +1737,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 2
+key_step = -2
 
 [sub_resource type="Resource" id="Resource_tune_mangrove"]
 script = ExtResource("2_data")
@@ -1769,6 +1777,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 2
+key_step = -2
 
 [sub_resource type="Resource" id="Resource_tune_storm"]
 script = ExtResource("2_data")
@@ -1782,6 +1791,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 2
+key_step = -2
 
 [sub_resource type="Resource" id="Resource_tune_wreck"]
 script = ExtResource("2_data")
@@ -1808,6 +1818,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 2
+key_step = 2
 
 [sub_resource type="Resource" id="Resource_tune_pregon"]
 script = ExtResource("2_data")
@@ -1834,6 +1845,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 2
+key_step = 2
 
 [sub_resource type="Resource" id="Resource_tune_siesta"]
 script = ExtResource("2_data")
@@ -1847,6 +1859,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 2
+key_step = 3
 
 [sub_resource type="Resource" id="Resource_radio_novela"]
 script = ExtResource("2_data")
@@ -1873,6 +1886,7 @@ min_interval_s = 0.0
 fade_s = 3.0
 generated = true
 turn = 1
+key_step = -2
 
 [sub_resource type="Resource" id="Resource_habla_trompeta"]
 script = ExtResource("2_data")
@@ -2903,6 +2917,7 @@ fade_s = 1.0
 generated = true
 caption_es = "'Tá asao"
 caption_en = "Roast is done"
+in_c = true
 
 [sub_resource type="Resource" id="Resource_sizzle_on"]
 script = ExtResource("2_data")
@@ -3633,6 +3648,7 @@ fade_s = 1.0
 generated = true
 caption_es = "De pie"
 caption_en = "Back up"
+in_c = true
 
 [sub_resource type="Resource" id="Resource_hunger_low"]
 script = ExtResource("2_data")
@@ -3817,6 +3833,7 @@ fade_s = 1.0
 generated = true
 caption_es = "Ya pasó"
 caption_en = "All better"
+in_c = true
 
 [sub_resource type="Resource" id="Resource_fresh_page"]
 script = ExtResource("2_data")
@@ -3841,6 +3858,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_recipe_new"]
 script = ExtResource("2_data")
@@ -3853,6 +3871,7 @@ pitch_spread = 0.0
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_feat_done"]
 script = ExtResource("2_data")
@@ -3865,6 +3884,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_boss_won"]
 script = ExtResource("2_data")
@@ -3889,6 +3909,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_promise_made"]
 script = ExtResource("2_data")
@@ -3901,6 +3922,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_promise_kept"]
 script = ExtResource("2_data")
@@ -3913,6 +3935,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_favour_done"]
 script = ExtResource("2_data")
@@ -3925,6 +3948,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_party_join"]
 script = ExtResource("2_data")
@@ -3937,6 +3961,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_party_gone"]
 script = ExtResource("2_data")
@@ -3949,6 +3974,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_prize"]
 script = ExtResource("2_data")
@@ -3961,6 +3987,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_prize_big"]
 script = ExtResource("2_data")
@@ -3973,6 +4000,7 @@ pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
+in_c = true
 
 [sub_resource type="Resource" id="Resource_guard_whistle"]
 script = ExtResource("2_data")
@@ -4327,6 +4355,7 @@ fade_s = 1.0
 generated = true
 caption_es = "Te perdieron"
 caption_en = "Lost them"
+in_c = true
 
 [sub_resource type="Resource" id="Resource_hidden"]
 script = ExtResource("2_data")
@@ -4541,6 +4570,7 @@ fade_s = 1.0
 generated = true
 caption_es = "¡Qué vista!"
 caption_en = "What a view!"
+in_c = true
 
 [sub_resource type="Resource" id="Resource_act_change"]
 script = ExtResource("2_data")
@@ -5296,7 +5326,7 @@ file = "res://assets/audio/sfx/sea_open.wav"
 bus = 0
 volume_db = -6.0
 loop = false
-pitch_spread = 0.02
+pitch_spread = 0.01
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
@@ -5310,7 +5340,7 @@ file = "res://assets/audio/sfx/sea_shut.wav"
 bus = 0
 volume_db = -6.0
 loop = false
-pitch_spread = 0.02
+pitch_spread = 0.01
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
@@ -5459,7 +5489,7 @@ cutter_pan = 0.6
 pickup_run_s = 1.6
 pickup_steps = PackedFloat32Array(0, 2, 4, 7, 9, 12)
 pickup_step_db = -1.0
-pickup_spread = 0.04
+pickup_spread = 0.01
 thirst_low_at = 25.0
 thirst_rearm_above = 30.0
 thunder_gap_min_s = 9.0

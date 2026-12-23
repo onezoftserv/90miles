@@ -190,12 +190,15 @@ func test_solo_with_less_flashing_the_rows_come_together_and_after_the_bells() -
 	_live(0.2)
 	assert_eq(screen.prizes_shown(), 3)
 	_live(10.0)
-	var last: float = SummaryScreen.BELLS_S + 2.0 * TUNING.prize_gap_s
-	_assert_told([[&"prize", SummaryScreen.BELLS_S], [&"prize", SummaryScreen.BELLS_S + TUNING.prize_gap_s], [&"prize", last], [&"prize", last + TUNING.level_after_s], [&"lost_tune", last + TUNING.level_after_s + TUNING.lost_after_s]])
+	# 2026-12-23, change a-tono: rows that come together are strummed (`strum_gap_s`), and no longer `prize_gap_s` apart.
+	var last: float = SummaryScreen.BELLS_S + 2.0 * TUNING.strum_gap_s
+	_assert_told([[&"prize", SummaryScreen.BELLS_S], [&"prize", SummaryScreen.BELLS_S + TUNING.strum_gap_s], [&"prize", last], [&"prize", last + TUNING.level_after_s], [&"lost_tune", last + TUNING.level_after_s + TUNING.lost_after_s]])
 
 
-## siempre-a-la-vista: a press brings out whatever was still to come. One press, one sound, the big one if there is one.
-func test_solo_a_press_that_shows_it_all_is_heard_once() -> void:
+## siempre-a-la-vista: a press brings out whatever was still to come.
+# 2026-12-23, change a-tono: it is one strum, a pluck a row and the big one last. This change had made of it one pluck for
+# all, which did not tell one prize from six.
+func test_solo_a_press_that_shows_it_all_is_one_strum() -> void:
 	for big: bool in [false, true]:
 		var made := _lost(4)
 		made.prizes[3].completes = big
@@ -205,9 +208,10 @@ func test_solo_a_press_that_shows_it_all_is_heard_once() -> void:
 		screen.show_all_prizes()
 		var pressed_s: float = now_s
 		_live(10.0)
-		var told: float = pressed_s + (TUNING.prize_gap_s - 0.1)
+		var first: float = pressed_s + (TUNING.strum_gap_s - 0.1)
+		var told: float = first + 2.0 * TUNING.strum_gap_s
 		var level: float = told + TUNING.level_after_s
-		_assert_told([[&"prize_big" if big else &"prize", told], [&"prize", level],
+		_assert_told([[&"prize", first], [&"prize", first + TUNING.strum_gap_s], [&"prize_big" if big else &"prize", told], [&"prize", level],
 				[&"lost_tune", maxf(told + (TUNING.lost_after_big_s if big else TUNING.lost_after_s), level + TUNING.lost_after_s)]], "big %s" % big)
 		shell.free()
 
@@ -218,7 +222,8 @@ func test_solo_a_press_under_the_bells_brings_no_tune_over_them() -> void:
 	screen.show_all_prizes()
 	_live(10.0)
 	assert_eq(screen.prizes_shown(), 3)
-	_assert_told([[&"prize", 1.2], [&"prize", SummaryScreen.BELLS_S], [&"lost_tune", SummaryScreen.BELLS_S + TUNING.lost_after_s]])
+	# 2026-12-23, change a-tono: three plucks for the three, and no longer one.
+	_assert_told([[&"prize", 1.2], [&"prize", 1.2 + TUNING.strum_gap_s], [&"prize", 1.2 + 2.0 * TUNING.strum_gap_s], [&"prize", SummaryScreen.BELLS_S], [&"lost_tune", SummaryScreen.BELLS_S + TUNING.lost_after_s]])
 
 
 func test_solo_the_tune_waits_for_the_chord_of_a_big_prize() -> void:
@@ -243,7 +248,9 @@ func test_a_page_over_the_summary_holds_the_rest_back() -> void:
 	screen._close_recuerdos()
 	_said()
 	_live(6.0)
-	assert_eq(_ids(), [&"prize", &"prize", &"lost_tune"] as Array[StringName], "they come out when they can be seen")
+	# 2026-12-23, change a-tono: the ending's theme starts with the page, and the tune is let go. Before, the theme played
+	# from the start and the tune fell over it as the page was closed.
+	assert_eq(_ids(), [&"prize", &"prize"] as Array[StringName], "they come out when they can be seen")
 
 
 ## No bells: the guest who lost the host is alive, and their run may go on.

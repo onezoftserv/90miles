@@ -73,7 +73,7 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK, 
 @export var only_waiting: Array[StringName] = []
 
 @export_group("The summary")
-## Each thing won as the summary brings it out, each a little higher; and the big one, for an ending read for the
+## Each thing won as the summary brings it out, each the next note of a scale; and the big one, for an ending read for the
 ## first time, a new oficio and the last of a kind (recien-llegao: every cay, every way off).
 @export var prize_id: StringName = &"prize"
 @export var prize_big_id: StringName = &"prize_big"
@@ -83,10 +83,17 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK, 
 @export var lost_id: StringName = &"lost_tune"
 @export var lost_after_s: float = 0.9
 @export var lost_after_big_s: float = 2.0
-## Seconds between two (they may all come out at once), and after the last before the level's.
+## Seconds between two that come out one by one, and after the last before the level's.
 @export var prize_gap_s: float = 0.28
 @export var level_after_s: float = 0.7
-@export var prize_step: float = 0.06
+## a-tono: how high each small one is, in semitones over the first: five notes that never rub, and the last is where it
+## stays.
+@export var prize_steps: PackedFloat32Array = [0.0, 2.0, 4.0, 7.0, 9.0, 12.0]
+## Several that come out in one look (a press for all of them, "Reducir destellos") are one strum, a pluck each this far
+## apart: more than the bank's own repeat interval for `prize_id`.
+@export var strum_gap_s: float = 0.12
+## The big one's chord rings this long: another before that is a small one.
+@export var prize_big_s: float = 1.8
 
 
 static func standard() -> MenuSoundTuning:
@@ -96,6 +103,11 @@ static func standard() -> MenuSoundTuning:
 ## The sound of `prize` coming out.
 func sound_of(prize: RunPrize) -> StringName:
 	return prize_big_id if prize.completes or prize.kind == RunPrize.Kind.ENDING or prize.kind == RunPrize.Kind.OFICIO else prize_id
+
+
+## The pitch of a small prize with `before` others before it.
+func prize_pitch(before: int) -> float:
+	return pow(2.0, prize_steps[clampi(before, 0, prize_steps.size() - 1)] / 12.0) if not prize_steps.is_empty() else 1.0
 
 
 ## The sound of what a screen says.
@@ -125,7 +137,12 @@ func said_id(what: Said) -> StringName:
 ## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	var times: Array[float] = [move_gap_s, card_wait_s, card_news_s, look_after_s, seat_after_s, level_after_s, lost_after_s, lost_after_big_s, prize_step]
-	if times.min() < 0.0 or move_within_s <= 0.0 or prize_gap_s <= 0.0:
-		found.append("its times and steps must not be below 0")
+	var times: Array[float] = [move_gap_s, card_wait_s, card_news_s, look_after_s, seat_after_s, level_after_s, lost_after_s, lost_after_big_s, prize_big_s]
+	if times.min() < 0.0 or move_within_s <= 0.0 or prize_gap_s <= 0.0 or strum_gap_s <= 0.0:
+		found.append("its times must not be below 0")
+	if prize_steps.is_empty() or prize_steps[0] != 0.0:
+		found.append("the prizes' steps do not start at 0")
+	for i: int in range(1, prize_steps.size()):
+		if prize_steps[i] <= prize_steps[i - 1]:
+			found.append("the prizes' step %d is not over step %d" % [i, i - 1])
 	return found

@@ -11,6 +11,7 @@ extends Node
 ## - cada-cosa-a-su-hora: a run's end is told in order: what was won, then the level, then a lost run's tune
 ##   (SummaryScreen says when the bells are over and all of it is out). In the lobby a friend is heard to sit down when
 ##   they do, and not while they still read how it went.
+## - a-tono: what was won climbs a scale, and what comes out in one look is one strum.
 ## It reads the interface and changes nothing.
 
 ## How much each kind of sound says, the least first.
@@ -66,11 +67,14 @@ var _named_s: float = -INF
 # The loops that are up.
 var _loops: Dictionary[StringName, bool] = {}
 var _summary: SummaryScreen = null
-# Prizes that came out and are still to be heard, how many came out, when the next may be, and how many of the small ones
-# were heard. Then the level, and the tune a lost run closes on, not before `_tune_s`.
+# Prizes that came out and are still to be heard, how many came out, when the last was heard and how long the next waits
+# after it, when the last big one was, and how many of the small ones were heard. Then the level, and the tune a lost run
+# closes on, not before `_tune_s`.
 var _prizes: Array[StringName] = []
 var _prizes_seen: int = 0
-var _next_prize_s: float = -INF
+var _prize_s: float = -INF
+var _prize_gap_s: float = 0.0
+var _big_s: float = -INF
 var _rung: int = 0
 var _level_told: bool = false
 var _tune_told: bool = false
@@ -215,7 +219,8 @@ func _on_added(node: Node) -> void:
 		_prizes.clear()
 		_prizes_seen = 0
 		_rung = 0
-		_next_prize_s = -INF
+		_prize_s = -INF
+		_big_s = -INF
 		_level_told = false
 		_tune_told = false
 		_tune_s = -INF
@@ -464,38 +469,56 @@ func _step_summary() -> void:
 	if _tune_told or not is_instance_valid(_summary) or _summary.is_queued_for_deletion() or _summary.summary == null:
 		return
 	var won: Array[RunPrize] = _summary.summary.prizes
+	var before: int = _prizes_seen
 	while _prizes_seen < mini(_summary.prizes_shown(), won.size()):
 		_prizes.append(tuning.sound_of(won[_prizes_seen]))
 		_prizes_seen += 1
-	if _summary.hurried and _prizes.size() > 1:
-		# One press, one sound: the big one when there is one among them.
-		_prizes = [tuning.prize_big_id if _prizes.has(tuning.prize_big_id) else _prizes[0]]
+	if _prizes_seen - before > 1:
+		_strum()
 	var now: float = clock.call()
-	if now < _next_prize_s:
+	if now - _prize_s < _prize_gap_s:
 		return
 	if not _prizes.is_empty():
-		var id: StringName = _prizes.pop_front()
-		# Each a little higher than the last; the big one as it is.
-		_play(id, _climb() if id == tuning.prize_id else 1.0)
-		_rung += 1 if id == tuning.prize_id else 0
-		_next_prize_s = now + (tuning.level_after_s if _prizes_seen == won.size() and _prizes.is_empty() else tuning.prize_gap_s)
-		_tune_s = maxf(_tune_s, now + (tuning.lost_after_big_s if id == tuning.prize_big_id else tuning.lost_after_s))
+		_prize_s = now
+		if _pluck(_prizes.pop_front(), now):
+			_tune_s = maxf(_tune_s, now + tuning.lost_after_big_s)
+		else:
+			_tune_s = maxf(_tune_s, now + tuning.lost_after_s)
+		if _prizes.is_empty():
+			_prize_gap_s = tuning.level_after_s if _prizes_seen == won.size() else tuning.prize_gap_s
 	elif not _summary.told():
 		return
 	elif not _level_told:
 		_level_told = true
 		if _summary.summary.experiencia_after > maxi(_summary.summary.experiencia_before, 0):
-			_play(tuning.level_id, _climb())
+			_play(tuning.level_id, tuning.prize_pitch(_rung))
 			_tune_s = maxf(_tune_s, now + tuning.lost_after_s)
 	elif now >= _tune_s:
 		_tune_told = true
 		if _summary.falls():
 			_play(tuning.lost_id)
+			_summary.tune_fell()
 
 
-# How high the next small prize is.
-func _climb() -> float:
-	return 1.0 + tuning.prize_step * _rung
+# Rows that came out in one look are strummed, with whatever was still to be heard: a pluck each, and the big one last,
+# once, when there is one among them.
+func _strum() -> void:
+	var has_big: bool = _prizes.has(tuning.prize_big_id)
+	_prizes.fill(tuning.prize_id)
+	if has_big:
+		_prizes[-1] = tuning.prize_big_id
+	_prize_gap_s = tuning.strum_gap_s
+
+
+# One prize: the next note of the scale, or the big one as it is, unless another still sounds. True for a big one.
+func _pluck(id: StringName, now: float) -> bool:
+	if id == tuning.prize_big_id and now - _big_s >= tuning.prize_big_s:
+		_big_s = now
+		_play(id)
+		return true
+	_play(tuning.prize_id, tuning.prize_pitch(_rung))
+	_rung += 1
+	return false
 
 
 # --- out ------------------------------------------------------------------------------------------

@@ -241,6 +241,10 @@ func test_solo_death_stops_every_loop() -> void:
 	# 2026-12-13, change la-musica: the summary's ending theme is the shell's and plays on; every
 	# loop of the run stops.
 	assert_eq(_run_loops(), [] as Array[StringName], "nothing of the run plays over the summary")
+	# 2026-12-23, change a-tono: the theme waits for the falling tune, so nothing plays yet; before, it was there at once.
+	assert_eq(AudioManager.playing_loops(), [] as Array[StringName], "only the bells")
+	(shell.screen as SummaryScreen).tune_fell()
+	(shell.screen as SummaryScreen)._process(AudioManager.bank.entry(SummaryScreen.LOST_TUNE).stream.get_length() + 0.1)
 	assert_eq(AudioManager.playing_loops(), [AudioManager.bank.lost_music] as Array[StringName], "only the lost run's theme")
 
 
