@@ -24,8 +24,34 @@ script = ExtResource("2_state")
 state = &"met"
 lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_libreta_1"), SubResource("Line_otros_balseros_libreta_2")])
 
+[sub_resource type="Resource" id="Line_otros_balseros_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_libreta_known_1"
+speaker_id = &"player"
+text_es = "Los otros balseros otra vez. El peluquero me miró la cabeza despacio, como quien mira un choque."
+text_en = "The other balseros again. The hairdresser looked at my head slowly, the way you look at a car wreck."
+
+[sub_resource type="Resource" id="Line_otros_balseros_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_libreta_known_2"
+speaker_id = &"player"
+text_es = "Otro cayo, otra balsa y la misma gente. Los otros balseros y yo nos saludamos como vecinos de escalera."
+text_en = "Another cay, another raft, same people. The other balseros and I said hello like neighbors on the stairs."
+
+[sub_resource type="Resource" id="Line_otros_balseros_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"otros_balseros_libreta_known_3"
+speaker_id = &"player"
+text_es = "Comparé inventos con los otros balseros. El de ellos flota más. El mío es más bonito."
+text_en = "The other balseros and I compared contraptions. Theirs floats better. Mine's prettier."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_libreta_known_1"), SubResource("Line_otros_balseros_libreta_known_2"), SubResource("Line_otros_balseros_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"otros_balseros"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"otros_balseros_libreta"

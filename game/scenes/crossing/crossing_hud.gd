@@ -87,6 +87,8 @@ var _opening_held_s: float = 0.0
 ## piedra-al-frente: how long the word of the last rock that hit stays, and the crossing's time at the
 ## last frame, to see the rocks that came since.
 var _struck_line_until_s: float = -1.0
+# con-mas-cuento: how many rocks have struck the vessel on this crossing.
+var _times_struck: int = 0
 var _course_seen_s: float = 0.0
 var _seen_s: float = -1.0
 # cada-letrero-en-su-sitio: how far the strip and its line stand down now, under a note.
@@ -315,7 +317,7 @@ func current_line(locale: String = Habla.locale) -> String:
 	for item: RefCounted in crossing.plan.events:
 		var squall := item as CrossingBeat
 		if squall.kind == CrossingBeat.Kind.SQUALL and _showing(now, squall.time_s - text.squall_far_s - crossing.early_lead_s()):
-			return HudText.pick(text.squall_far, locale)
+			return _in_other_words("turbonada_lejos", text.squall_far, locale)
 	# golpe-de-mar: whether the viewer held or was swept.
 	var swell_line: String = crossing.swell.outcome_line(crossing, _viewer(), locale)
 	if not swell_line.is_empty():
@@ -359,7 +361,7 @@ func current_line(locale: String = Habla.locale) -> String:
 		return HudText.pick(text.lookout_on, locale)
 	# deriva-a-la-vista: the navigator's tell, or the warning near the overshoot line.
 	var drift_line: String = crossing.drift.line_for(crossing, text, locale)
-	return drift_line if not drift_line.is_empty() else jobs.line(locale)
+	return drift_line if not drift_line.is_empty() else jobs.line(crossing, locale)
 
 
 ## el-aviso-primero: what the row says of the dangers called and not landed yet, or "" with none. The
@@ -403,7 +405,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	if now < _leak_line_until_s:
 		calls.append(Call.new(_leak_line_until_s - text.line_s, INF, HudText.pick(text.leak, locale)))
 	if now < _struck_line_until_s:
-		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, HudText.pick(text.rock_struck, locale)))
+		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1)))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
@@ -504,6 +506,7 @@ func _see_strikes(crossing: Crossing) -> void:
 		if beat.kind == CrossingBeat.Kind.ROCK and beat.time_s > _course_seen_s and beat.time_s <= now + Crossing.EPSILON_S \
 				and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
 			_struck_line_until_s = now + text.line_s
+			_times_struck += 1
 	_course_seen_s = now + Crossing.EPSILON_S
 
 
@@ -521,12 +524,21 @@ func _course_line(crossing: Crossing, beat: CrossingBeat, locale: String) -> Str
 func _opening_line(crossing: Crossing, locale: String) -> String:
 	var clock_s: float = crossing.elapsed_s - _opening_held_s
 	if crossing.in_strait:
-		var page: String = EstrechoTuning.standard().opening_line(clock_s, locale, crossing.lamp_lit, _fisherman(crossing) != null)
+		var strait := EstrechoTuning.standard()
+		var way: int = crossing.words.chosen(crossing.session(), "estrecho", strait.opening_ways())
+		var page: String = strait.opening_line(clock_s, locale, crossing.lamp_lit, _fisherman(crossing) != null, way)
 		if not page.is_empty():
 			return page
 	if crossing.in_stream and clock_s < text.stream_line_s:
-		return HudText.pick(text.stream_opening, locale)
+		return _in_other_words("corriente", text.stream_opening, locale)
 	return crossing.cutter.opening_line(crossing, clock_s, locale)
+
+
+# con-mas-cuento: the way of `pairs`, remembered as `stem`, that this crossing shows on this peer; `time` is how
+# many times what it tells has happened before on this crossing, so the second one has a way of its own.
+func _in_other_words(stem: String, pairs: PackedStringArray, locale: String, time: int = 0) -> String:
+	var crossing := get_parent() as Crossing
+	return crossing.words.line(crossing.session(), stem, pairs, locale, time)
 
 
 # The opening's clock waits for the dangers called over it, so its pages are read whole after them.
@@ -601,7 +613,7 @@ func _refresh() -> void:
 	_seen_s = crossing.elapsed_s
 	_hold_opening(crossing, locale, passed_s)
 	var said: String = current_line(locale)
-	var job_line: String = jobs.line(locale)
+	var job_line: String = jobs.line(crossing, locale)
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
 	_line_rows = maxi(rows.size(), 1)

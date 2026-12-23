@@ -1353,7 +1353,8 @@ func joined_party(npc_id: String) -> void:
 
 
 ## Every peer, from the host (yusnavy): companion `npc_id` calls out line `index` (wrapping) of its
-## dialogue state `state_name` over its body, as the standing NPCs' calls are shown; a line in another
+## dialogue state `state_name` over its body, as the standing NPCs' calls are shown (lines that take turns
+## in the one this peer's player has not read, a-grito-limpio); a line in another
 ## companion's voice (hablando-se-entiende) shows over that one.
 @rpc("authority", "call_local", "reliable")
 func call_out(npc_id: String, state_name: String, index: int) -> void:
@@ -1364,19 +1365,15 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 	var body := body_of(id)
 	if npc_talk == null or npc_talk.dialogue == null or body == null:
 		return
-	for state: DialogueStateData in npc_talk.dialogue.states:
-		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
-			var line: DialogueLineData = state.lines[index % state.lines.size()]
-			last_call = line.id
-			# nadie-empieza-de-cero: what is said over a head was said too.
-			var recuerdos := RecuerdosKeeper.of(session())
-			if recuerdos != null:
-				recuerdos.note_said([line.id])
-			if line.speaker_id != id and members.has(line.speaker_id):
-				body = body_of(line.speaker_id)
-			if body != null:
-				session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
-			return
+	# nadie-empieza-de-cero: what is said over a head was said too, and Gritos keeps it.
+	var line := keeper.gritos.line(session(), npc_talk, StringName(state_name), index)
+	if line == null:
+		return
+	last_call = line.id
+	if line.speaker_id != id and members.has(line.speaker_id):
+		body = body_of(line.speaker_id)
+	if body != null:
+		session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
 
 
 ## Every peer, from the host (tomas): companion `npc_id` calls out line `index` (wrapping) of its
@@ -1397,15 +1394,14 @@ func call_routes(npc_id: String, state_name: String, index: int, route_ids: Pack
 			names.append(route.get_display_name(locale))
 	if names.is_empty():
 		return
-	for state: DialogueStateData in npc_talk.dialogue.states:
-		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
-			var line: DialogueLineData = state.lines[index % state.lines.size()]
-			last_call = line.id
-			var body := body_of(id)
-			var text: String = DeathLines.text(line, locale)
-			if body != null and text.contains("%s"):
-				session().call_shown.emit(body, text % ", ".join(names))
-			return
+	var line := keeper.gritos.line(session(), npc_talk, StringName(state_name), index)
+	if line == null:
+		return
+	last_call = line.id
+	var body := body_of(id)
+	var text: String = DeathLines.text(line, locale)
+	if body != null and text.contains("%s"):
+		session().call_shown.emit(body, text % ", ".join(names))
 
 
 # tomas: whether an active status keeps `member` where it is of its own will: the host asks its

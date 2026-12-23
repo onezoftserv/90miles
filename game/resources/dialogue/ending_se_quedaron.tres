@@ -86,10 +86,90 @@ script = ExtResource("2_ds")
 state = &"hint"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
 
+[sub_resource type="Resource" id="Line_plates_2"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_plates_2"
+speaker_id = &"narrator"
+text_es = "Rosita reparte platos y escobas. Los platos son pa' la visita y las escobas pa' la familia. Hoy tocan las dos cosas."
+text_en = "Rosita hands out plates and brooms. Plates are for company, brooms are for family. Today it's both."
+
+[sub_resource type="Resource" id="Line_plates_3"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_plates_3"
+speaker_id = &"narrator"
+text_es = "Rosita cuenta las bocas, le echa agua a la sopa y pone la mesa. En esta casa la matemática siempre fue esa."
+text_en = "Rosita counts the mouths, adds water to the soup and sets the table. That's how math has always worked in this house."
+
+[sub_resource type="Resource" id="Line_coast_2"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_coast_2"
+speaker_id = &"narrator"
+text_es = "De noche se ve la Florida, si uno quiere. Casi siempre hay dominó, y uno se sienta de espaldas sin darse cuenta."
+text_en = "At night you can see Florida, if you want to. There's usually a domino game on, and you sit with your back to it without noticing."
+
+[sub_resource type="Resource" id="Line_coast_3"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_coast_3"
+speaker_id = &"narrator"
+text_es = "Hay noches en que brilla una raya de luces al norte. «Eso debe gastar una corriente…», dice Rosita, y apaga el quinqué."
+text_en = "Some nights a strip of lights shines to the north. \"That must burn a lot of power,\" says Rosita, and she puts out the lamp."
+
+[sub_resource type="Resource" id="Line_words_2"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_words_2"
+speaker_id = &"player"
+text_es = "Tanto mar pa' venir a parar a una mesa donde me regañan si no repito. Igualito que en mi casa."
+text_en = "All that sea to end up at a table where they scold me if I don't have seconds. Just like home."
+
+[sub_resource type="Resource" id="Line_words_3"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_words_3"
+speaker_id = &"player"
+text_es = "Vine buscando el norte y encontré un portal con sillón. Que el norte espere."
+text_en = "I came looking for the north and found a porch with a rocking chair. The north can wait."
+
+[sub_resource type="Resource" id="Line_letter_2"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_letter_2"
+speaker_id = &"narrator"
+text_es = "La próxima botella que pase pa'l sur lleva un papel: «No llegué, me quedé. Aquí se come pescao. Que alguien me mande la receta del congrí»."
+text_en = "The next bottle that drifts south carries a note: \"I didn't get there, I stayed. We eat fish here. Send me the congrí recipe.\""
+
+[sub_resource type="Resource" id="Line_letter_3"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_letter_3"
+speaker_id = &"narrator"
+text_es = "La próxima botella que pase pa'l sur lleva un papel: «Ya no 'toy de paso. Si preguntan por mí, digan que salí un momento»."
+text_en = "The next bottle that drifts south carries a note: \"I'm not just passing through anymore. If anybody asks, say I stepped out for a minute.\""
+
+[sub_resource type="Resource" id="Line_loss_line_2"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_loss_line_2"
+speaker_id = &"narrator"
+text_es = "En el portal hay un sillón que se mece solo. Rosita dice que es el viento, y le pregunta al viento si quiere café."
+text_en = "On the porch there's a chair that rocks by itself. Rosita says it's the wind, and asks the wind if it wants coffee."
+
+[sub_resource type="Resource" id="Line_loss_line_3"]
+script = ExtResource("3_dl")
+id = &"ending_se_quedaron_loss_line_3"
+speaker_id = &"narrator"
+text_es = "El puesto de los que faltan no se toca. El pan de ese puesto sí: a la hora de comer, ellos invitan."
+text_en = "Nobody touches the place set for the ones who are missing. The bread at that place is another matter: at mealtimes, they're treating."
+
+[sub_resource type="Resource" id="State_telling_2"]
+script = ExtResource("2_ds")
+state = &"telling_2"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_plates_2"), SubResource("Line_coast_2"), SubResource("Line_words_2"), SubResource("Line_letter_2"), SubResource("Line_loss_line_2")])
+
+[sub_resource type="Resource" id="State_telling_3"]
+script = ExtResource("2_ds")
+state = &"telling_3"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_plates_3"), SubResource("Line_coast_3"), SubResource("Line_words_3"), SubResource("Line_letter_3"), SubResource("Line_loss_line_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Los que se quedan"
 kind = 2
 ending = 5
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_loss"), SubResource("State_hint")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_loss"), SubResource("State_hint"), SubResource("State_telling_2"), SubResource("State_telling_3")])
 id = &"ending_se_quedaron"

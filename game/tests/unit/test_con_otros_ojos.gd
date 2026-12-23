@@ -41,8 +41,13 @@ func _first_ways() -> Dictionary[StringName, String]:
 	for moment: StringName in [HurricaneWatch.WARNED, HurricaneWatch.STARTED, HurricaneWatch.PASSED]:
 		out[StringName("ciclon_%s" % moment)] = storm.line(moment, "es")
 	out[&"rayo"] = (load("res://resources/lightning_tuning.tres") as LightningTuning).near_line("es")
-	for key: StringName in [&"marea_roja_smell", &"marea_viva_coming"]:
+	for key: StringName in [&"marea_roja_smell", &"marea_viva_coming", &"smoke_sign"]:
 		out[key] = HudText.load_default().line(key, "es")
+	# con-mas-cuento: the crabs' raid and the gull that rides a head.
+	out[&"cangrejos"] = (load("res://resources/threat_tuning.tres") as ThreatTuning).raid_line("es")
+	var gull := content.get_entry(&"creatures", &"galleguito") as CreatureData
+	for line: DialogueLineData in [gull.perch_rider_line, gull.perch_seen_line, gull.perch_theft_line, gull.perch_dropping_line]:
+		out[line.id] = line.text_es
 	return out
 
 

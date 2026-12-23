@@ -16,8 +16,34 @@ script = ExtResource("2_state")
 state = &"met"
 lines = Array[ExtResource("3_line")]([SubResource("Line_turista_met_1")])
 
+[sub_resource type="Resource" id="Line_turista_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"turista_libreta_known_1"
+speaker_id = &"player"
+text_es = "El canadiense otra vez, colorao otra vez. Me dio las quejas a mí, y le prometí elevarlas al nivel correspondiente."
+text_en = "The Canadian again, red again. He gave me his complaints, and I promised to forward them to the appropriate department."
+
+[sub_resource type="Resource" id="Line_turista_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"turista_libreta_known_2"
+speaker_id = &"player"
+text_es = "El turista sigue con una rayita de señal y sin toalla. Hay gente que se toma las vacaciones en serio."
+text_en = "The tourist still has one bar of signal and no towel. Some people take their vacations seriously."
+
+[sub_resource type="Resource" id="Line_turista_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"turista_libreta_known_3"
+speaker_id = &"player"
+text_es = "Le pregunté al canadiense por qué sigue aquí. Dice que el hotel no devuelve el dinero."
+text_en = "I asked the Canadian why he's still here. He says the hotel doesn't give refunds."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+lines = Array[ExtResource("3_line")]([SubResource("Line_turista_libreta_known_1"), SubResource("Line_turista_libreta_known_2"), SubResource("Line_turista_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"turista"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"turista_libreta"
