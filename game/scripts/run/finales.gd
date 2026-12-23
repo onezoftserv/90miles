@@ -7,6 +7,11 @@ extends RefCounted
 ## each peer, and the same with exactly one player offline.
 
 const HINT_STATE: StringName = &"hint"
+## cada-llegada-su-cuento: the host's next telling of each ending, in the run's state (CoopSession.world_state).
+const TELLINGS_KEY: String = "tellings"
+## Four bits of that number for each ending, by its DataEnums.Ending.
+const TELLING_BITS: int = 4
+const MAX_TELLING: int = (1 << TELLING_BITS) - 1
 ## una-meta-a-tu-alcance: the endings that need no landing, by the furthest island a player must have reached
 ## before one is named as what to try next. The rest wait for a first landing.
 const TRY_FROM: Dictionary[StringName, int] = {&"ending_se_quedaron": 4, &"ending_devuelto": 5}
@@ -47,6 +52,38 @@ static func seen(perfil: Perfil) -> int:
 	return count
 
 
+## cada-llegada-su-cuento: which telling of ending `id` `perfil`'s player reads next (0 for the first): the first
+## they never read, then the one they have read the fewest times.
+static func next_telling(perfil: Perfil, id: StringName, catalog: ContentCatalog = null) -> int:
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	var scene := source.get_entry(EndingScene.CONTENT_TYPE, id) as DialogueData if source != null else null
+	var best: int = 0
+	if perfil != null and scene != null:
+		for telling: int in range(1, mini(EndingScene.tellings(scene), MAX_TELLING + 1)):
+			if perfil.times_read(String(id), telling) < perfil.times_read(String(id), best):
+				best = telling
+	return best
+
+
+## cada-llegada-su-cuento: the next telling of every ending as one number, for the run's state: the host's
+## profile picks, so a party that lands together reads the same words. In every second round of the tellings it
+## goes on counting past the last one, so the people in the scene (two ways each) go on taking turns.
+static func next_tellings(perfil: Perfil, catalog: ContentCatalog = null) -> int:
+	var packed: int = 0
+	for ending: int in EndingScene.IDS:
+		var id: StringName = EndingScene.IDS[ending]
+		var next: int = next_telling(perfil, id, catalog)
+		if perfil != null and perfil.times_read(String(id), next) % 2 == 1:
+			next = mini(next + EndingScene.tellings_of(ending, catalog), MAX_TELLING)
+		packed |= next << (ending * TELLING_BITS)
+	return packed
+
+
+## The place of `ending` in such a number, from the host or from nobody (0): its telling, or that one a round on.
+static func telling_in(packed: int, ending: int) -> int:
+	return (packed >> (ending * TELLING_BITS)) & MAX_TELLING if packed > 0 and EndingScene.IDS.has(ending) else 0
+
+
 ## The run's ending is picked: when this peer's player reads its scene (`summary.ending_pages` play), the
 ## profile keeps it, the log's newest run is named after it, and `summary` says which one it is, whether
 ## it is new and how many of them this install has read. Any other run changes nothing.
@@ -55,7 +92,7 @@ static func close_run(perfil: Perfil, summary: RunSummary) -> void:
 		return
 	var id: StringName = EndingScene.IDS[summary.ending_id]
 	summary.ending_name = title(id)
-	summary.ending_new = perfil.keep_ending(String(id))
+	summary.ending_new = perfil.keep_ending(String(id), summary.ending_telling)
 	summary.endings_seen = seen(perfil)
 	summary.endings_total = ids().size()
 	if summary.ending_new:

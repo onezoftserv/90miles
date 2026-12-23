@@ -25,6 +25,8 @@ const SANDBAR_INDEX: int = 1
 ## A beached raft under this integrity is badly worn (the launch warning's line).
 const WORN_BELOW: float = 50.0
 const RAFT_NAME: StringName = &"Raft"
+## la-hazana: the note of a feat, by its key.
+const FEAT_NOTE: String = "feat_%s"
 const LANDED_SIGNAL: StringName = &"journey_landed"
 const LANDED_FLAG: StringName = &"landed"
 ## los-que-se-quedan: the travel's word that the party chose to stay.
@@ -159,6 +161,28 @@ func note(key: StringName, line: DialogueLineData) -> Dictionary:
 	return entry
 
 
+## la-hazana: the party did the feat `key`: its line, once a run, otra-vez-en-la-libreta: in the words
+## this peer's player has not read, in this run or an earlier one.
+func feat(key: StringName) -> void:
+	var ids: Array[StringName] = []
+	for way: int in FeatLines.standard().ways(key):
+		ids.append(FeatLines.standard().line_for(key, way).id)
+	note_fresh(StringName(FEAT_NOTE % key), ids, func(way: int) -> DialogueLineData: return FeatLines.standard().line_for(key, way))
+
+
+## otra-vez-en-la-libreta: the note `key` in one of several ways, whose ids are `ids` and whose lines
+## `line_of` gives by place: the first this peer's player has not read, looking from `from` on, else the
+## one read longest ago. What is written is remembered with the run. Returns what `note` does.
+func note_fresh(key: StringName, ids: Array[StringName], line_of: Callable, from: int = 0) -> Dictionary:
+	if ids.is_empty():
+		return {}
+	var at: int = OtrosOjos.next_of(session, ids, from)
+	var entry: Dictionary = note(key, line_of.call(at) as DialogueLineData)
+	if not entry.is_empty():
+		OtrosOjos.keep(session, ids[at])
+	return entry
+
+
 # How much of this peer's crossing has gone by, as the HUD's miles count it; negative ashore.
 func _sea_progress() -> float:
 	var hud: Node = card.get_parent() if is_instance_valid(card) else null
@@ -185,6 +209,17 @@ func put_aside() -> void:
 	if not _guest or not _taken_up or _closed or perfil == null:
 		return
 	perfil.guest_run = GuestBook.take(travel)
+	give_up()
+
+
+## el-cuerpo-no-se-repite: the run is given up, or left for later. Nothing of it counts yet, but what was read in it
+## was read, so the next one goes on from there.
+func give_up() -> void:
+	if _closed or perfil == null:
+		return
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.keep_words()
 	perfil.save()
 
 

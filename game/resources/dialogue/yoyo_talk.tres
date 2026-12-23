@@ -383,8 +383,32 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_noticias_murio"), SubResource("Line_yoyo_noticias_turbonada"), SubResource("Line_yoyo_noticias_turbonada_b"), SubResource("Line_yoyo_noticias_neblina"), SubResource("Line_yoyo_noticias_neblina_b"), SubResource("Line_yoyo_noticias_caloron"), SubResource("Line_yoyo_noticias_caloron_b"), SubResource("Line_yoyo_noticias_acta"), SubResource("Line_yoyo_noticias_acta_b")])
 
+[sub_resource type="Resource" id="Line_yoyo_call_hurry_b_1"]
+script = ExtResource("3_line")
+id = &"yoyo_call_hurry_b_1"
+speaker_id = &"yoyo"
+text_es = "¡Corre, que el sol no da prórroga!"
+text_en = "Run! The sun doesn't grant extensions!"
+
+[sub_resource type="Resource" id="State_call_hurry_b"]
+script = ExtResource("2_state")
+state = &"call_hurry"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_call_hurry_b_1")])
+
+[sub_resource type="Resource" id="Line_yoyo_call_hurry_c_1"]
+script = ExtResource("3_line")
+id = &"yoyo_call_hurry_c_1"
+speaker_id = &"yoyo"
+text_es = "¡Muévete, que si no me voy a remo, y yo remando doy pena!"
+text_en = "Move it, or I'll have to row out of here, and I'm terrible at it!"
+
+[sub_resource type="Resource" id="State_call_hurry_c"]
+script = ExtResource("2_state")
+state = &"call_hurry"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_call_hurry_c_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yoyo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_hurry_b"), SubResource("State_call_hurry_c")])
 id = &"yoyo_talk"

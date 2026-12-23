@@ -227,7 +227,7 @@ func test_the_burn_time_is_synced() -> void:
 
 func test_the_burnt_lines_are_content() -> void:
 	var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
-	assert_eq(lines.count(MeterVoices.BURNT_KEY), 2, "two lines")
+	assert_gte(lines.count(MeterVoices.BURNT_KEY), 2, "two lines or more")
 	for nth: int in lines.count(MeterVoices.BURNT_KEY):
 		var line := lines.line_for(MeterVoices.BURNT_KEY, 0, nth)
 		assert_eq(line.speaker_id, &"player")

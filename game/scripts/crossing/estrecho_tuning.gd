@@ -52,6 +52,10 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## When he comes, these pages stand in place of `opening`'s (es, en, es, en, ...), each fitting the line
 ## row, sharing `line_s` in turn.
 @export var fisherman_opening: PackedStringArray = PackedStringArray()
+## con-mas-cuento: other ways of all of `opening`'s pages, and of `fisherman_opening`'s in the same order, as many
+## pages in each (add at the end: each player's game remembers by its place which it has shown).
+@export var opening_more: Array[PackedStringArray] = []
+@export var fisherman_opening_more: Array[PackedStringArray] = []
 ## His pages from his beat (es, en, ...), in turn, together lasting `fisherman_line_s`.
 @export var fisherman_pages: PackedStringArray = PackedStringArray()
 ## lo-que-trae-el-mar: other ways of all his pages, as many of them (add at the end: each player's game
@@ -83,13 +87,14 @@ func opening_pages(lit: bool = false, met: bool = false) -> int:
 
 ## letra-entera: the opening's page showing `elapsed_s` into the final crossing, in `locale`, or "" once
 ## `line_s` has passed (or with no opening). la-farera: with the beam (`lit`) its page follows the
-## others and lasts as long as each, so the opening runs that much longer.
-func opening_line(elapsed_s: float, locale: String = Habla.locale, lit: bool = false, met: bool = false) -> String:
+## others and lasts as long as each, so the opening runs that much longer. con-mas-cuento: of way number
+## `way` (0: `opening`).
+func opening_line(elapsed_s: float, locale: String = Habla.locale, lit: bool = false, met: bool = false, way: int = 0) -> String:
 	var own: int = opening_pages(false, met)
 	if own <= 0 or elapsed_s < 0.0:
 		return ""
 	var page_s: float = line_s / float(own)
-	var pages: PackedStringArray = _pages_of(lit, met)
+	var pages: PackedStringArray = _pages_of(lit, met, way)
 	var count: int = pages.size() / 2
 	if elapsed_s >= page_s * float(count):
 		return ""
@@ -140,10 +145,19 @@ func fisherman_let_go_s() -> float:
 	return fisherman_line_s * float(count - 1) / float(count) if count > 1 else fisherman_line_s
 
 
+## con-mas-cuento: how many ways the opening has, the plain one included.
+func opening_ways() -> int:
+	return opening_more.size() + 1
+
+
 # The opening's pages, es then en (el-canal-68: the fisherman's when `met` and it has pages), with the
-# beam's page after them when `lit` (and it has one).
-func _pages_of(lit: bool, met: bool = false) -> PackedStringArray:
-	var source: PackedStringArray = fisherman_opening if met and fisherman_opening.size() >= 2 else opening
+# beam's page after them when `lit` (and it has one); con-mas-cuento: of way number `way`.
+func _pages_of(lit: bool, met: bool = false, way: int = 0) -> PackedStringArray:
+	var with_him: bool = met and fisherman_opening.size() >= 2
+	var source: PackedStringArray = fisherman_opening if with_him else opening
+	var more: Array[PackedStringArray] = fisherman_opening_more if with_him else opening_more
+	if way > 0 and way <= more.size():
+		source = more[way - 1]
 	var pages: PackedStringArray = source.slice(0, source.size() - source.size() % 2)
 	if lit and beam_opening.size() >= 2 and not pages.is_empty():
 		pages.append_array(beam_opening.slice(0, 2))

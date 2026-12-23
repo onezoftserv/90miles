@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_met_1"), SubResource("Line_yamile_met_2")])
 
+[sub_resource type="Resource" id="Line_yamile_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"yamile_libreta_known_1"
+speaker_id = &"player"
+text_es = "Yamilé y Suset siguen en el manglar. Dicen que ahora 'tán en temporada alta."
+text_en = "Yamilé and Suset are still in the mangrove. They say it's high season now."
+
+[sub_resource type="Resource" id="Line_yamile_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"yamile_libreta_known_2"
+speaker_id = &"player"
+text_es = "Suset me explicó el camino: «Doblas en el mangle torcido». Aquí no hay uno derecho."
+text_en = "Suset gave me directions: \"Turn at the crooked mangrove.\" There isn't a straight one in the place."
+
+[sub_resource type="Resource" id="Line_yamile_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"yamile_libreta_known_3"
+speaker_id = &"player"
+text_es = "Yamilé se acordaba de mí. Dice que con la facha que traigo no hay quien se olvide."
+text_en = "Yamilé remembered me. She says nobody forgets a person who turns up looking like this."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_libreta_known_1"), SubResource("Line_yamile_libreta_known_2"), SubResource("Line_yamile_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yamile"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"yamile_libreta"

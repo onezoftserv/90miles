@@ -382,7 +382,7 @@ func step(delta: float) -> void:
 		if not camp.hailed and not NpcSight.seen(session(), body.global_position, data.sight_tiles).is_empty():
 			camp.hailed = true
 			var hail: StringName = CALL_STORM if storm != null and storm.sea_closed() else CALL_HAIL
-			keeper.call_out.rpc(String(id), String(CALL_THIEVES if was_robbed(id) else hail), camp.index)
+			keeper.call_out.rpc(String(id), String(CALL_THIEVES if was_robbed(id) else hail), 0)
 		_step_argument(id, data, camp, body, delta)
 		if camp.trip != null:
 			_step_trip(id, data, camp, delta)
@@ -406,7 +406,7 @@ func _step_argument(id: StringName, data: BalserosData, camp: Camp, body: NpcBod
 
 
 ## Every peer, from the host: group `npc_id` calls line `turn` of its argument out, said by whoever's
-## turn it is: the talker, then each mate.
+## turn it is: the talker, then each mate. Once it is over they start another one (a-grito-limpio).
 @rpc("authority", "call_local", "reliable")
 func bicker(npc_id: String, turn: int) -> void:
 	var id := StringName(npc_id)
@@ -414,18 +414,15 @@ func bicker(npc_id: String, turn: int) -> void:
 	var body := keeper.body_of(id)
 	if not _is_from_host() or data == null or body == null or turn < 0:
 		return
-	var said: Array[DialogueLineData] = []
-	for state: DialogueStateData in keeper.talk_of(id).dialogue.states:
-		if state.state == data.argue_state:
-			said = state.lines
-	if said.is_empty():
+	var said := keeper.gritos.line(session(), keeper.talk_of(id), data.argue_state, turn)
+	if said == null:
 		return
 	var mates: int = 0
 	while mate_of(id, mates) != null:
 		mates += 1
 	var who: int = turn % (mates + 1)
-	last_argued = said[turn % said.size()].id
-	session().call_shown.emit(body if who == 0 else mate_of(id, who - 1), DeathLines.text(said[turn % said.size()], CoopSession.locale_of(session())))
+	last_argued = said.id
+	session().call_shown.emit(body if who == 0 else mate_of(id, who - 1), DeathLines.text(said, CoopSession.locale_of(session())))
 
 
 # Host: a mate sets out for the nearest thing worth the walk, if there is one.

@@ -855,9 +855,167 @@ script = ExtResource("2_ds")
 state = &"marea_viva_coming"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_marea_viva_coming_2"), SubResource("Line_propia_marea_viva_coming_3")])
 
+[sub_resource type="Resource" id="Line_propia_smoke_sign_2"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_2"
+speaker_id = &"player"
+text_es = "Humo por allá: alguien cocina, y no convidó."
+text_en = "Smoke over that way: somebody's cooking, and nobody invited me."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_smoke_sign_3"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_3"
+speaker_id = &"player"
+text_es = "Humo por allá: hay gente, y con fósforos. Esos tienen contactos."
+text_en = "Smoke over that way: people, and with matches. They must know somebody."
+emotion = 5
+
+[sub_resource type="Resource" id="State_smoke_sign"]
+script = ExtResource("2_ds")
+state = &"smoke_sign"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_smoke_sign_2"), SubResource("Line_propia_smoke_sign_3")])
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_2"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_2"
+speaker_id = &"player"
+text_es = "¡Cangrejos, y sin cola! Al agua o a la candela."
+text_en = "Crabs, no waiting! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_3"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_3"
+speaker_id = &"player"
+text_es = "¡Cangrejos! ¡Agua o candela, que el menú soy yo!"
+text_en = "Crabs! Water or fire, because I'm on the menu!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_4"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_4"
+speaker_id = &"player"
+text_es = "¡Vienen los cangrejos, y con hambre atrasá! Al agua o a la candela."
+text_en = "Here come the crabs, and they've skipped a few meals! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_5"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_5"
+speaker_id = &"player"
+text_es = "¡Se me llenó esto de cangrejos! ¡Al agua o a la candela, corriendo!"
+text_en = "Crabs everywhere! To the water or the fire, quick!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_6"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_6"
+speaker_id = &"player"
+text_es = "¡Los cangrejos vienen de visita, y no avisaron! Al agua o a la candela."
+text_en = "The crabs are dropping by unannounced! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_7"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_7"
+speaker_id = &"player"
+text_es = "¡El cangrejo camina de lao, pero llega derechito! ¡Al agua o a la candela!"
+text_en = "Crabs walk sideways, but they come straight at you! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_cangrejos"]
+script = ExtResource("2_ds")
+state = &"cangrejos"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cangrejos_2"), SubResource("Line_propia_cangrejos_3"), SubResource("Line_propia_cangrejos_4"), SubResource("Line_propia_cangrejos_5"), SubResource("Line_propia_cangrejos_6"), SubResource("Line_propia_cangrejos_7")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_rider_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_rider_2"
+speaker_id = &"player"
+text_es = "Se me montó un pájaro en la cabeza y ni dio los buenos días."
+text_en = "A bird landed on my head and didn't even say good morning."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_rider_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_rider_3"
+speaker_id = &"player"
+text_es = "Mira eso: ya tengo inquilino, y no paga."
+text_en = "Look at that: I've got a tenant already, and it doesn't pay."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_rider"]
+script = ExtResource("2_ds")
+state = &"galleguito_rider"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_rider_2"), SubResource("Line_propia_galleguito_rider_3")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_seen_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_seen_2"
+speaker_id = &"player"
+text_es = "Déjalo quieto: ese pájaro duerme en tierra y no vuela de más. Falta poco."
+text_en = "Leave it be: that bird sleeps ashore and won't waste a flap. We're close."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_seen_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_seen_3"
+speaker_id = &"player"
+text_es = "Ese pájaro es de costa y ya sacó la cuenta: 'tamos cerca."
+text_en = "That's a shore bird, and it did the math: we're close."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_seen"]
+script = ExtResource("2_ds")
+state = &"galleguito_seen"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_seen_2"), SubResource("Line_propia_galleguito_seen_3")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_theft_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_theft_2"
+speaker_id = &"player"
+text_es = "¡Me robó desde mi propia cabeza! Hay que reconocerle el descaro."
+text_en = "Robbed, right off the top of my head! You have to respect the nerve."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_theft_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_theft_3"
+speaker_id = &"player"
+text_es = "¡Ladrón! ...Na', que coma. Él también salió sin na'."
+text_en = "Thief! ...Eh, let it eat. It left with nothing, too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_theft"]
+script = ExtResource("2_ds")
+state = &"galleguito_theft"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_theft_2"), SubResource("Line_propia_galleguito_theft_3")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_dropping_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_dropping_2"
+speaker_id = &"player"
+text_es = "Me bautizó el galleguito. Ya soy de la Florida."
+text_en = "The gull christened me. I'm a Floridian now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_dropping_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_dropping_3"
+speaker_id = &"player"
+text_es = "¡Regalo del galleguito! La primera suerte que me llega por correo aéreo."
+text_en = "A present from the gull! First good luck I ever got by airmail."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_dropping"]
+script = ExtResource("2_ds")
+state = &"galleguito_dropping"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_dropping_2"), SubResource("Line_propia_galleguito_dropping_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Lo que dice el jugador de otra manera"
 kind = 9
-states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming")])
+states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping")])
 id = &"voz_propia"
