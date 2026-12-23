@@ -1129,6 +1129,25 @@ func apply_rest(peers: PackedInt32Array, states: PackedByteArray, sleeping: int,
 	rest_changed.emit()
 
 
+# quien-duerme: who of the party sleeps, this player first, over what this one sleeps by.
+func _draw_sleepers(state: State) -> void:
+	var body := _local_body()
+	if body == null:
+		return
+	var who: Array[Dictionary] = [{"slot": body.look_slot, "pinta": body.pinta}]
+	for peer: int in _party():
+		if peer != _local_id() and _states.get(peer, State.AWAKE) != State.AWAKE and _states[peer] != State.DOMINO:
+			who.append({"slot": _body(peer).look_slot, "pinta": _body(peer).pinta})
+	var by: RestPicture.By = RestPicture.By.NOTHING
+	if state == State.BED:
+		by = RestPicture.By.BED
+	elif state == State.SLEEP and _has_fire(body):
+		by = RestPicture.By.FIRE
+	elif state == State.SIESTA or (state == State.WAIT and not _blowing()):
+		by = RestPicture.By.PALM
+	overlay.show_sleepers(who, by, body.climate.time_of_day_s if body.climate != null else -1.0)
+
+
 ## Shows this peer's player the line of `note`.
 func show_note(note: int) -> void:
 	if not NOTE_KEYS.has(note):
@@ -1180,6 +1199,7 @@ func _draw_local(delta: float) -> void:
 			else:
 				var title: StringName = &"rest_storm" if state == State.WAIT and _blowing() else TITLE_KEYS[state]
 				overlay.show_resting(_texts().line(title, locale), _sleep_count_text(state, locale), _texts().line(&"rest_get_up", locale), clock)
+			_draw_sleepers(state)
 			_draw_energy()
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:

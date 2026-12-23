@@ -86,6 +86,7 @@ func _add_group(group: Array[RaftWare]) -> void:
 		button.focus_entered.connect(describe.bind(ware))
 		button.mouse_entered.connect(button.grab_focus)
 		row.add_child(button)
+		MenuLook.follow_ring(scroll, button)
 		var price := Label.new()
 		price.theme_type_variation = &"PanelLabel"
 		price.custom_minimum_size.x = 14.0
@@ -194,6 +195,7 @@ func _bring_into_view(row: Button) -> void:
 	await tree.process_frame
 	if is_instance_valid(row) and row.has_focus():
 		scroll.ensure_control_visible(row)
+		MenuLook.show_ring(scroll, row)
 
 
 ## The line under the page.

@@ -139,6 +139,7 @@ var _seated: Array[int] = []
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	start_button.pressed.connect(start_requested.emit)
 	leave_button.pressed.connect(_on_leave)
 	copy_button.pressed.connect(_on_copy)
@@ -335,6 +336,7 @@ func ask_close() -> void:
 		return
 	confirm = CONFIRM_SCENE.instantiate() as ConfirmBox
 	add_child(confirm)
+	MenuLook.hold_behind(panel, true)
 	confirm.ask(CLOSE_QUESTION, CLOSE_LINE, CLOSE_ACTION, true)
 	confirm.confirmed.connect(func() -> void:
 		_close_confirm()
@@ -348,6 +350,7 @@ func _close_confirm() -> void:
 	if confirm != null:
 		confirm.queue_free()
 		confirm = null
+		MenuLook.hold_behind(panel, false)
 
 
 func _add_row(text: String, free: bool = false) -> void:
@@ -359,6 +362,7 @@ func _add_row(text: String, free: bool = false) -> void:
 	row.text = text
 	if free:
 		row.set_meta(&"free", true)
+	HudStyle.keep_rows(row)
 	_rows.add_child(row)
 
 
@@ -440,6 +444,8 @@ func _refresh_oficio() -> void:
 	var data: BackgroundData = null
 	if settings != null and GameState.content != null:
 		data = GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
+	# cada-oficio-su-lugar: with the tool of the trade beside its name.
+	oficio_button.icon = data.icon if data != null else null
 	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name") if data != null else String(GameSettings.DEFAULT_BACKGROUND))
 	oficio_button.visible = settings != null and not _opening
 	pinta_button.visible = oficio_button.visible
@@ -460,6 +466,8 @@ func _refresh_role() -> void:
 	note_row.visible = host_view
 	waiting.visible = not host_view
 	leave_button.text = CLOSE_TEXT if host_view else LEAVE_TEXT
+	# con-ojos-frescos: with "Empezar viaje" beside it both rows of buttons are as wide; alone it is as wide as its word.
+	leave_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if host_view else Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	if _opening:
 		waiting.text = OPENING
 	_refresh_oficio()

@@ -119,8 +119,7 @@ func test_the_data() -> void:
 		assert_true(tuning.terrain_inks.has(terrain), "%s has an ink" % named)
 		assert_true(palette.has(ArtChecks.rgb_key(tuning.terrain_inks.get(terrain, Color.MAGENTA))), "%s's ink is from the master palette" % named)
 	for kind: StringName in MapPage.LEGEND:
-		assert_true(palette.has(ArtChecks.rgb_key(tuning.mark_inks.get(kind, Color.MAGENTA))), "the %s mark's ink is from the master palette" % kind)
-		assert_gt(tuning.mark_px.get(kind, 0), 0, "the %s mark has a size" % kind)
+		assert_not_null(tuning.mark_art.get(kind), "the %s mark has a picture" % kind)
 		assert_ne(tuning.word(kind, "es"), "", "the %s mark is named" % kind)
 		assert_ne(tuning.word(kind, "en"), "", "and in English")
 	for key: StringName in WORDS:
@@ -128,7 +127,7 @@ func test_the_data() -> void:
 		assert_ne(tuning.word(key, "en"), "", "%s in English" % key)
 	assert_eq(tuning.word(&"title", "es"), "Mapa")
 	assert_eq(tuning.word(&"title", "en"), "Map")
-	assert_gt(tuning.mark_px[&"you"], tuning.mark_px[&"palm"], "the player's mark stands out")
+	assert_gt(tuning.mark_art[&"you"].get_size().y, tuning.mark_art[&"palm"].get_size().y, "the player's mark stands out")
 	assert_true(_item(CHARTS).capabilities.has(DataEnums.Capability.REVEAL_LAYOUT), "the charts reveal the layout")
 	for piece: StringName in SECRET_PIECES:
 		assert_false(_item(piece).capabilities.has(DataEnums.Capability.REVEAL_LAYOUT), "%s is no chart" % piece)

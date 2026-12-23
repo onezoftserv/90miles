@@ -259,37 +259,108 @@ func test_the_keys_are_only_for_a_dead_coop_player_who_watches() -> void:
 	assert_eq(AnimaControl.act_of(press), A.WARN)
 
 
-# las-teclas-del-anima: both lines on a plate of their own over the watching line, each key a key cap.
-func test_the_lines_stand_on_plates_with_their_keys_as_caps() -> void:
+# con-nombre-y-apellido: the two lines hung over the sea as bare words, the keys among them as letters.
+func test_what_a_dead_player_reads_stands_in_a_window() -> void:
 	_party([TITA])
 	var hud := HUD_SCENE.instantiate() as RunHud
 	add_child_autofree(hud)
 	hud.bind(session, HOST, false)
 	hud.refresh()
+	var keys := hud.get_node(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
 	session.body(HOST).meters._die(DeathCause.OTHER)
 	hud.spectate.update()
-	hud.refresh_watching()
-	var keys := hud.get_node(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
+	keys._process(0.0)
+	assert_true(keys.hint_shown())
+	assert_eq(keys.panel.theme_type_variation, &"HudPanelThin")
+	assert_string_contains(keys.hint_text(InputLabels.Device.KEYBOARD, HudText.load_default(), "es"), "[E] Señalar  [F] Avisar  [G] Arrimar")
+	var window: Rect2 = keys.panel.get_rect()
+	assert_lte(window.end.y, hud.watching_panel.position.y - 1.0, "over the watching line")
+	assert_almost_eq(window.get_center().x, hud.watching_panel.get_rect().get_center().x, 1.0)
+	# las-teclas-del-anima: in both languages inside the screen, and marks of the world keep off it.
 	for locale: String in ["es", "en"]:
 		session.locale = locale
-		hud.watching_panel.visible = true
-		await wait_process_frames(2)
-		assert_true(keys.hint_shown())
-		var plates: Array[Rect2] = [hud.watching_panel.get_global_rect()]
-		for named: NodePath in [^"Hint", ^"Returns"]:
-			var label := keys.get_node(named) as Label
-			assert_true(label.visible)
-			assert_eq(label.get_theme_stylebox(&"normal"), hud.strip.item_line_panel.get_theme_stylebox(&"panel"), "the bag line's plate")
-			var rect: Rect2 = label.get_global_rect()
-			assert_eq(rect.position, rect.position.round(), "on whole pixels")
-			assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(rect), "%s in the screen: %s" % [label.text, rect])
-			for other: Rect2 in plates:
-				assert_false(other.intersects(rect), "%s apart from the others" % label.text)
-			plates.append(rect)
-			assert_true(hud.panel_rects().has(rect), "marks keep off it")
-		var hint: String = (keys.get_node(^"Hint") as Label).text
-		for action: StringName in AnimaControl.ACTIONS:
-			assert_string_contains(hint, "[%s]" % InputLabels.label_for(action, hud.device, HudText.load_default(), locale))
+		keys._process(0.0)
+		window = keys.panel.get_global_rect()
+		assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(window), "%s: %s" % [locale, window])
+		assert_true(hud.panel_rects().any(func(rect: Rect2) -> bool: return rect.encloses(window)), locale)
+	session.locale = "es"
+	hud.notice.show_line("Se acabó el agua.", 5.0, HudNotice.Priority.ALERT)
+	hud.body_tells.watch()
+	hud.body_tells.step(60.0)
+	hud.refresh_watching()
+	hud.strip.refresh()
+	keys._process(0.0)
+	hud.notice._process(0.2)
+	assert_false(hud.strip.is_visible_in_tree(), "their own bag is away")
+	assert_true(hud.notice.panel.is_visible_in_tree(), "what everybody is told, they are told too")
+	assert_eq(hud.notice.shown_text(), "Se acabó el agua.")
+	assert_eq(hud.notice.panel.get_rect().end.y, keys.panel.position.y - AnimaControl.NOTICE_GAP_PX, "over the window, not on it")
+	hud.set_screen_shown(true)
+	assert_false(hud.notice.is_visible_in_tree(), "but not over a page")
+	hud.set_screen_shown(false)
+	session.body(HOST).meters.dead = false
+	hud.spectate.update()
+	keys._process(0.0)
+	assert_false(keys.hint_shown())
+	assert_eq(hud.notice.top_y(), HudNotice.ROW_Y)
+
+
+# quien-mira-se-entera: what their last drink would have done is no news to a dead player.
+func test_a_dead_player_reads_no_line_about_their_own_bag() -> void:
+	_party([TITA])
+	var own: PlayerBody = session.body(HOST)
+	own.inventory.add(&"coco", 1)
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, false)
+	hud.refresh()
+	hud.strip.refresh()
+	assert_ne(hud.notice.rest_text(), "", "what the coconut in hand does")
+	own.meters._die(DeathCause.OTHER)
+	hud.body_tells.watch()
+	hud.body_tells.step(60.0)
+	hud.refresh_watching()
+	hud.strip._process(0.0)
+	assert_eq(hud.notice.rest_text(), "")
+	assert_true(hud.notice.visible)
+
+
+# quien-mira-se-entera: "off with the hat or the wind has it" to somebody with no hands. One who is down still hears it.
+func test_a_dead_player_reads_nothing_of_the_hat_they_wore() -> void:
+	_party([TITA])
+	var own: PlayerBody = session.body(HOST)
+	own.inventory.add(&"straw_hat", 1)
+	var slot: InventorySlot = own.inventory.slots.filter(func(s: InventorySlot) -> bool: return s.item_id == &"straw_hat")[0]
+	slot.worn = true
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, false)
+	hud.refresh()
+	var watch: WornWatch = hud.worn_watch
+	assert_false(ConditionCheck.can_speak(own) and own.meters.dead)
+	own.meters.dead = true
+	watch._say(own, "Viene la turbonada.")
+	assert_eq(watch.last_line, "")
+	assert_eq(hud.notice.shown_text(), "")
+	own.meters.dead = false
+	own.meters.downed = true
+	watch._say(own, "Viene la turbonada.")
+	assert_eq(watch.last_line, "Viene la turbonada.")
+
+
+# Exactly 1 player, offline: the row goes with the bag, as it always did.
+func test_a_solo_player_who_left_the_island_reads_no_notice() -> void:
+	_party([])
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, true)
+	hud.refresh()
+	hud.notice.show_line("Se acabó el agua.", 5.0, HudNotice.Priority.ALERT)
+	hud.strip.refresh()
+	assert_true(hud.notice.panel.is_visible_in_tree())
+	session.body(HOST).left_island = true
+	hud.strip.refresh()
+	assert_false(hud.notice.panel.is_visible_in_tree())
 
 
 func test_a_solo_hud_has_no_anima_keys() -> void:

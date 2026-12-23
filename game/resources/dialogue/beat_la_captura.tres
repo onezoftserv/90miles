@@ -69,8 +69,8 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_open_again_plural"
 speaker_id = &"rodriguez"
-text_es = "¿Ustedes otra vez? Miren, yo no 'toy pa' esto. Ya los tengo en el acta de la semana pasada."
-text_en = "You people again? Look, I'm not up for this. I've already got you in last week's report."
+text_es = "¿Ustedes otra vez? Miren, yo no 'toy pa' esto. Todavía me duele la mano de hacerles el acta."
+text_en = "You people again? Look, I'm not up for this. My hand still hurts from writing you all up."
 emotion = 3
 
 [sub_resource type="Resource" id="Resource_87rpk"]
@@ -85,8 +85,8 @@ next_state = &"act"
 script = ExtResource("6_ofart")
 id = &"captura_open_again"
 speaker_id = &"rodriguez"
-text_es = "¿Tú otra vez? Mira, yo no 'toy pa' esto. Ya te tengo en el acta de la semana pasada."
-text_en = "You again? Look, I'm not up for this. I've already got you in last week's report."
+text_es = "¿Tú otra vez? Mira, yo no 'toy pa' esto. Todavía me duele la mano de hacerte el acta."
+text_en = "You again? Look, I'm not up for this. My hand still hurts from writing you up."
 emotion = 3
 
 [sub_resource type="Resource" id="Resource_ff3jm"]
@@ -896,8 +896,8 @@ scope = 2
 script = ExtResource("6_ofart")
 id = &"captura_open_otra_vez_singular"
 speaker_id = &"rodriguez"
-text_es = "Esa cara yo la tengo en una planilla. Otra salida, otro mes, y abajo la firma mía."
-text_en = "I've got that face on a form. Another try, another month, and my signature at the bottom."
+text_es = "Esa cara la tengo en una planilla. No había foto: te dibujé yo, y mira, se parece."
+text_en = "I've got that face on a form. There was no photo, so I drew you. Not a bad likeness."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -905,8 +905,8 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 script = ExtResource("6_ofart")
 id = &"captura_open_otra_vez_plural"
 speaker_id = &"rodriguez"
-text_es = "Aquí hay caras que ya tengo en una planilla. Otra salida, otro mes, y abajo la firma mía."
-text_en = "There are faces here I've already got on a form. Another try, another month, and my signature at the bottom."
+text_es = "Aquí hay caras que tengo en una planilla. No había foto: los dibujé yo, y no me quedaron mal."
+text_en = "I've got some of these faces on a form. There were no photos, so I drew them. Not a bad likeness."
 emotion = 3
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 
@@ -1042,8 +1042,8 @@ next_state = &"act"
 script = ExtResource("6_ofart")
 id = &"captura_open_again_plural_c"
 speaker_id = &"rodriguez"
-text_es = "Miren, si van a venir a cada rato les hago un carné de pasajero. Al décimo viaje, el café va por la casa."
-text_en = "Look, if you're all going to keep turning up, I'll make you passenger cards. On the tenth ride, the coffee's on the house."
+text_es = "Miren, si van a venir a cada rato les hago un carné de pasajero. Al décimo viaje les toca un café."
+text_en = "Look, if you're all going to keep turning up, I'll make you passenger cards. The tenth ride comes with coffee."
 emotion = 3
 
 [sub_resource type="Resource" id="State_captura_open_again_plural_c"]
@@ -1074,8 +1074,8 @@ next_state = &"act"
 script = ExtResource("6_ofart")
 id = &"captura_open_again_c"
 speaker_id = &"rodriguez"
-text_es = "Mira, si vas a venir a cada rato te hago un carné de pasajero. Al décimo viaje, el café va por la casa."
-text_en = "Look, if you're going to keep turning up, I'll make you a passenger card. On the tenth ride, the coffee's on the house."
+text_es = "Mira, si vas a venir a cada rato te hago un carné de pasajero. Al décimo viaje te toca un café."
+text_en = "Look, if you're going to keep turning up, I'll make you a passenger card. The tenth ride comes with coffee."
 emotion = 3
 
 [sub_resource type="Resource" id="State_captura_open_again_c"]
@@ -1228,7 +1228,7 @@ script = ExtResource("6_ofart")
 id = &"captura_plea_medico_singular_b"
 speaker_id = &"player"
 text_es = "Capitán, saque la lengua. Lo que yo pensaba: tres días de reposo y no ver a nadie. Empiece por mí."
-text_en = "Captain, stick out your tongue. Just as I thought: three days' rest, and you shouldn't see anybody. Start with me."
+text_en = "Captain, stick out your tongue. Just as I thought: three days' rest, and you're not to see anybody. Start by not seeing me."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_uofdn")])
 
 [sub_resource type="Resource" id="Way_captura_plea_medico_plural_b"]
@@ -1236,7 +1236,7 @@ script = ExtResource("6_ofart")
 id = &"captura_plea_medico_plural_b"
 speaker_id = &"player"
 text_es = "Capitán, saque la lengua. Lo que yo pensaba: tres días de reposo y no ver a nadie. Empiece por nosotros."
-text_en = "Captain, stick out your tongue. Just as I thought: three days' rest, and you shouldn't see anybody. Start with us."
+text_en = "Captain, stick out your tongue. Just as I thought: three days' rest, and you're not to see anybody. Start by not seeing us."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_g0kg5")])
 
 [sub_resource type="Resource" id="State_captura_plea_medico_singular_b"]
@@ -1330,16 +1330,16 @@ text_en = "All right. My report got wet. These things happen at sea."
 script = ExtResource("6_ofart")
 id = &"captura_release_singular_b"
 speaker_id = &"rodriguez"
-text_es = "Te bajas en el próximo cayo, y rápido. Esto lo hago una sola vez: si nos volvemos a ver, yo no te conozco."
-text_en = "You get off at the next cay, and make it quick. I only do this once: if we meet again, I don't know you."
+text_es = "Te bajas en el próximo cayo, y rápido. Esto lo hago una sola vez: si nos volvemos a ver, no nos hemos visto nunca."
+text_en = "You get off at the next cay, and make it quick. I only do this once: if we meet again, we've never met."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_l3ruo")])
 
 [sub_resource type="Resource" id="Way_captura_release_plural_b"]
 script = ExtResource("6_ofart")
 id = &"captura_release_plural_b"
 speaker_id = &"rodriguez"
-text_es = "Se bajan en el próximo cayo, y rápido. Esto lo hago una sola vez: si nos volvemos a ver, yo no los conozco."
-text_en = "You all get off at the next cay, and make it quick. I only do this once: if we meet again, I don't know any of you."
+text_es = "Se bajan en el próximo cayo, y rápido. Esto lo hago una sola vez: si nos volvemos a ver, no nos hemos visto nunca."
+text_en = "You all get off at the next cay, and make it quick. I only do this once: if we meet again, we've never met."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_xmxjy")])
 
 [sub_resource type="Resource" id="Way_captura_puerto_b"]
@@ -1527,8 +1527,8 @@ on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"),
 script = ExtResource("6_ofart")
 id = &"captura_return_singular_d"
 speaker_id = &"rodriguez"
-text_es = "Te tengo que virar. A mí tampoco me gusta, pero a mí me pagan. Poco, pero me pagan. Pa'l cayo de antes."
-text_en = "I have to turn you back. I don't like it either, but I get paid for it. Not much, but I get paid. Back to the cay you came from."
+text_es = "Te tengo que virar. A mí tampoco me gusta, pero me pagan por esto. Bueno, pagar es un decir. Pa'l cayo de antes."
+text_en = "I have to turn you back. I don't like it either, but they pay me for it. Well, \"pay\" is a strong word. Back to the cay you came from."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 
@@ -1536,8 +1536,8 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 script = ExtResource("6_ofart")
 id = &"captura_return_plural_d"
 speaker_id = &"rodriguez"
-text_es = "Los tengo que virar. A mí tampoco me gusta, pero a mí me pagan. Poco, pero me pagan. Pa'l cayo de antes."
-text_en = "I have to turn you all back. I don't like it either, but I get paid for it. Not much, but I get paid. Back to the cay you came from."
+text_es = "Los tengo que virar. A mí tampoco me gusta, pero me pagan por esto. Bueno, pagar es un decir. Pa'l cayo de antes."
+text_en = "I have to turn you all back. I don't like it either, but they pay me for it. Well, \"pay\" is a strong word. Back to the cay you came from."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 
@@ -1578,8 +1578,8 @@ lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_found_sight_b")]
 script = ExtResource("6_ofart")
 id = &"captura_found_sight_c"
 speaker_id = &"rodriguez"
-text_es = "Medio de localización: a plena vista, sin vegetación de por medio. Más visible, imposible."
-text_en = "Means of detection: in full view, with no vegetation in the way. Being more visible would have been difficult."
+text_es = "Medio de localización: a plena vista. Se aclara que taparse los ojos no es esconderse."
+text_en = "Means of detection: in full view. Be advised that covering your eyes does not count as hiding."
 
 [sub_resource type="Resource" id="State_captura_found_sight_c"]
 script = ExtResource("2_tfpqk")
@@ -1614,7 +1614,7 @@ lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_found_water_c")]
 script = ExtResource("6_ofart")
 id = &"captura_found_launch_b"
 speaker_id = &"rodriguez"
-text_es = "Medio de localización: botadura de una embarcación no autorizada. Se echó de menos la banda de música."
+text_es = "Medio de localización: botadura de una embarcación no autorizada. Faltó la banda de música."
 text_en = "Means of detection: launching of an unauthorized vessel. The absence of a brass band was noted."
 
 [sub_resource type="Resource" id="State_captura_found_launch_b"]

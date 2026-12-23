@@ -115,7 +115,7 @@ func test_he_narrates_the_end_of_todos() -> void:
 	var full := _texts(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", all))
 	# los-finales (2026-12-13): 8 -> 9, the piling line ("Pisamos arena...") comes right before his narration.
 	assert_eq(full.size(), 9, "the title, the scene, and each companion's lines")
-	assert_true(full[2].begins_with("Papo se baja"), "Papo on the beach")
+	assert_true(full[2].begins_with("Papo vira pa'trás"), "Papo on the beach")
 	assert_true(full[4].begins_with("En el muelle, Dayana"), "Dayana on the phone")
 	assert_eq(full[6], "Pisamos arena. Ahora empieza la otra cola: la de los papeles.")
 	assert_true(full[7].begins_with("Y el Chino"), "el Chino has the last word")

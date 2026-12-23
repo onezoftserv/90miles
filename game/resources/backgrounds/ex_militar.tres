@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/oficio_ex_militar.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/items/machete.png" id="icon"]
 
 [sub_resource type="Resource" id="Modifier_melee"]
 script = ExtResource("2_modifier")
@@ -19,6 +21,8 @@ description_es = "Tres años de servicio cavando trincheras pa' una invasión qu
 description_en = "Three years of service digging trenches for an invasion that never came. He learned to keep quiet, to wait and not to ask."
 skill_summary_es = "Sigilo y combate: hace menos ruido, pega más duro"
 skill_summary_en = "Stealth and combat: quieter, hits harder"
+portrait = ExtResource("portrait")
+icon = ExtResource("icon")
 skills = Array[int]([6, 7])
 starting_items = Dictionary[StringName, int]({
 &"machete": 1,

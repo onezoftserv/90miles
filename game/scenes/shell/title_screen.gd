@@ -143,6 +143,8 @@ func _ready() -> void:
 	go_on.pressed.connect(go_on_requested.emit)
 	go_on.focus_entered.connect(func() -> void: _hint_beside(go_on, _go_on_line))
 	go_on.mouse_entered.connect(go_on.grab_focus)
+	HudStyle.keep_rows(description)
+	HudStyle.keep_rows(status)
 	hint.minimum_size_changed.connect(_place_hint)
 	_menu.sort_children.connect(_place_hint)
 	menu[0].grab_focus()
@@ -161,9 +163,7 @@ func show_goal(perfil: Perfil) -> void:
 ## they are read over any part of the sky; no plate with nothing to say.
 func say_goal(words: String) -> void:
 	goal.text = words
-	# A Label counts the space after a row's last word too.
-	var space: float = HudStyle.text_px(" ") + 1.0
-	goal.custom_minimum_size.x = HudStyle.snug_px(words, GOAL_PX - space) + space
+	HudStyle.even(goal, GOAL_PX)
 	goal_plate.visible = not words.is_empty()
 
 
@@ -273,6 +273,7 @@ func _is_covered() -> bool:
 
 func _open_question(back_to: StringName) -> ConfirmBox:
 	_give_focus_up()
+	_show_menu(false, false)
 	_question = CONFIRM_SCENE.instantiate() as ConfirmBox
 	add_child(_question)
 	_question.cancelled.connect(_close_question.bind(back_to))
@@ -282,6 +283,7 @@ func _open_question(back_to: StringName) -> ConfirmBox:
 func _close_question(back_to: StringName) -> void:
 	_question.queue_free()
 	_question = null
+	_show_menu(true)
 	_take_focus_back()
 	focus_button(back_to)
 
@@ -332,6 +334,7 @@ func ask_name(source: GameSettings) -> void:
 	if name_prompt != null:
 		return
 	_give_focus_up()
+	_show_menu(false, false)
 	name_prompt = NAME_PROMPT_SCENE.instantiate() as NamePrompt
 	add_child(name_prompt)
 	name_prompt.closed.connect(_on_name_given)
@@ -343,6 +346,7 @@ func _on_name_given() -> void:
 	if name_prompt != null:
 		name_prompt.queue_free()
 		name_prompt = null
+	_show_menu(true)
 	_take_focus_back()
 	buttons()[0].grab_focus()
 
@@ -353,12 +357,21 @@ func ask_oficio() -> void:
 	if oficio_screen != null or name_prompt != null:
 		return
 	_give_focus_up()
+	_show_menu(false)
 	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
 	oficio_screen.heading_text = OficioScreen.START_HEADING
 	add_child(oficio_screen)
 	oficio_screen.picked.connect(_on_oficio_picked)
 	oficio_screen.closed.connect(_on_oficio_closed)
 	oficio_screen.ask(settings)
+
+
+# con-ojos-frescos: a window opened over the menu takes its buttons and signs away, or half words stand round it;
+# one as large as the oficios' (`whole`) stands over the sea alone, as Ajustes and Controles do.
+func _show_menu(on: bool, whole: bool = true) -> void:
+	for piece: Control in [_menu, hint] + ([logo, flavour, raft, version] if whole else []):
+		piece.visible = on
+	goal_plate.visible = on and not goal.text.is_empty()
 
 
 func _on_oficio_picked(_id: StringName) -> void:
@@ -369,6 +382,7 @@ func _on_oficio_closed() -> void:
 	if oficio_screen != null:
 		oficio_screen.queue_free()
 		oficio_screen = null
+	_show_menu(true)
 	_take_focus_back()
 	buttons()[0].grab_focus()
 	if _oficio_picked:

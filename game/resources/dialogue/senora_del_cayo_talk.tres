@@ -76,8 +76,8 @@ next_state = &"senora_cuento_quien"
 script = ExtResource("3_line")
 id = &"senora_del_cayo_greet_1"
 speaker_id = &"senora_del_cayo"
-text_es = "Buenas. Siéntate en la sombra, que el sol no cobra pero pasa la cuenta."
-text_en = "Good day. Sit in the shade. The sun doesn't charge, but it sends the bill."
+text_es = "Buenas. Al mediodía métete bajo techo, que el sol no cobra pero pasa la cuenta."
+text_en = "Good day. At noon get under a roof: the sun's free, but the bill always comes."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_2"]
@@ -145,7 +145,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_barrio_2"
 speaker_id = &"senora_del_cayo"
 text_es = "Ya lo tengo. Cuando alguien me pregunte por tu calle, le digo que ahí se vivía. Toma, tu agua."
-text_en = "I have it now. When someone asks me about your street, I'll say people lived there. Here, your water."
+text_en = "I have it now. When someone asks me about your street, I'll say people lived there. Here's your water."
 emotion = 7
 
 [sub_resource type="Resource" id="State_senora_cuento_barrio"]
@@ -167,7 +167,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_porque_2"
 speaker_id = &"senora_del_cayo"
 text_es = "No te voy a decir que te quedes. El que lo dice nunca ha visto el fondo del vaso. Toma, tu agua."
-text_en = "I won't tell you to stay. Whoever says that has never seen the bottom of the glass. Here, your water."
+text_en = "I won't tell you to stay. Whoever says that has never seen the bottom of the glass. Here's your water."
 emotion = 7
 
 [sub_resource type="Resource" id="State_senora_cuento_porque"]
@@ -189,7 +189,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_quien_2"
 speaker_id = &"senora_del_cayo"
 text_es = "Yo se lo digo al mar por las noches, con los otros. Son muchos ya, pero yo paso lista mejor que el Comité. Toma, tu agua."
-text_en = "I say it to the sea at night, with the others. There are many by now, but I call roll better than the Comité. Here, your water."
+text_en = "I say it to the sea at night, with the others. There are many now, but I call roll better than the block committee. Here's your water."
 emotion = 2
 
 [sub_resource type="Resource" id="State_senora_cuento_quien"]
@@ -219,8 +219,8 @@ ref_id = &"senora_del_cayo"
 script = ExtResource("3_line")
 id = &"senora_del_cayo_greet_otra_vez_1"
 speaker_id = &"senora_del_cayo"
-text_es = "Buenas otra vez. Siéntate, que esa sombra te la guardé."
-text_en = "Good day again. Sit down, I saved you that shade."
+text_es = "Buenas otra vez. Siéntate, que esta arena te la guardé."
+text_en = "Good day again. Sit down, I saved you this patch of sand."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_2"]
@@ -243,7 +243,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_greet_otra_vez_b_1"
 speaker_id = &"senora_del_cayo"
 text_es = "A ti yo te he visto llegar por esa orilla. Siéntate, que el mar no tiene turno pa' hoy."
-text_en = "I've watched you come in by that shore before. Sit down, the sea's all booked up for today."
+text_en = "I've seen you wash up on that shore before. Sit down, the sea's all booked up for today."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_b_2"]
@@ -322,8 +322,8 @@ ref_id = &"caloron"
 script = ExtResource("3_line")
 id = &"senora_del_cayo_noticias_caloron"
 speaker_id = &"senora_del_cayo"
-text_es = "Hoy el sol se queda a almorzar. Siéntate en la sombra y no le des conversación."
-text_en = "The sun's staying for lunch today. Sit in the shade and don't get it talking."
+text_es = "Hoy el sol se queda a almorzar. Métete bajo techo y no le des conversación."
+text_en = "The sun's staying for lunch today. Get under a roof and don't get it talking."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
@@ -342,7 +342,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbo
 script = ExtResource("3_line")
 id = &"senora_del_cayo_noticias_neblina_b"
 speaker_id = &"senora_del_cayo"
-text_es = "El cayo todavía 'tá en bata de casa. Habla bajito, que no ha tomado café."
+text_es = "El cayo todavía 'tá en bata de casa. Habla bajito, que no ha tomao café."
 text_en = "The cay's still in its bathrobe. Keep your voice down, it hasn't had its coffee."
 emotion = 5
 slot = &"neblina"
@@ -352,8 +352,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"senora_del_cayo_noticias_caloron_b"
 speaker_id = &"senora_del_cayo"
-text_es = "Con este calor hasta mi sombra se acostó. Acuéstate al lao, que cabe otra."
-text_en = "In this heat even my shadow lay down. Lie down beside it, there's room for another."
+text_es = "Con este calor hasta mi sombra se metió bajo techo. Ve con ella, que cabe otra."
+text_en = "In this heat even my shadow went under a roof. Go join it, there's room for another."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])

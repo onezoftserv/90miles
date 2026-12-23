@@ -252,3 +252,60 @@ func test_an_unknown_npc_still_gets_a_name() -> void:
 	var stub := _join(_npc(&"dayana", "Dayana"))
 	stub.state = {"npc_id": &"el_primo"}
 	assert_eq(_show().badge(0).shown_name, "El Primo")
+
+
+# --- lo-chiquito ------------------------------------------------------------------------------------
+
+func test_the_bars_and_the_head_are_drawn_over_the_window() -> void:
+	_join(_npc(&"dayana", "Dayana"))
+	var badge: CompanionBadge = _show().badge(0)
+	assert_gt(badge.art.get_index(), badge.panel.get_index(), "a parent's own drawing lies under its window")
+	assert_true(badge.art.is_visible_in_tree())
+	assert_eq(badge.art.size, badge.size)
+	assert_false(badge.art.draw.get_connections().is_empty())
+
+
+func test_every_companion_of_the_game_shows_their_own_head_and_whole_words() -> void:
+	var badges := CompanionBadges.new()
+	badges.tuning = tuning
+	add_child_autofree(badges)
+	var met: int = 0
+	for id: StringName in GameState.content.list_ids(&"npcs"):
+		var npc := GameState.content.get_entry(&"npcs", id) as NpcData
+		if npc == null or npc.companion == null:
+			continue
+		met += 1
+		for locale_at: int in 2:
+			var badge := CompanionBadge.new()
+			badge.tuning = tuning
+			add_child_autofree(badge)
+			badge.figure = NpcBody.portrait_of(npc)
+			assert_not_null(badge.figure, "%s has a figure" % npc.id)
+			for key: StringName in tuning.words:
+				var need: String = tuning.words[key][locale_at]
+				if need.contains("%s"):
+					need = need % "0:59"
+				badge.show_state(CompanionState.starting(npc), npc.get_display_name("en" if locale_at == 1 else "es"), CompanionNeed.Kind.WATER, need)
+				assert_lte(badge.wanted_width(), CompanionBadges.MAX_WIDTH_PX, "%s: %s" % [npc.id, need])
+			badge.size = Vector2(badge.wanted_width(), tuning.badge_height_px)
+			badge.place()
+			var head: Rect2 = badge.head_rect()
+			assert_true(Rect2(Vector2.ZERO, badge.size).encloses(head), "%s: the head is inside" % npc.id)
+			assert_lte(head.end.x, badge.name_label.position.x, "beside the name")
+			for bar: Rect2 in badge.bar_rects():
+				assert_lte(head.end.x, bar.position.x, "and beside the bars")
+				assert_true(Rect2(Vector2.ZERO, badge.size).encloses(bar))
+			var frame: Image = badge.figure.get_image()
+			var cut := Rect2i(Vector2i(CompanionBadge.head_of(badge.figure)), Vector2i(CompanionBadge.HEAD_PX))
+			assert_true(Rect2i(Vector2i.ZERO, frame.get_size()).encloses(cut), "%s: cut from inside the figure's frame" % npc.id)
+			assert_gt(frame.get_region(cut).get_used_rect().get_area(), 100, "%s: with a head in it" % npc.id)
+	assert_gt(met, 3)
+
+
+func test_with_no_figure_the_words_take_the_heads_room() -> void:
+	var stub := _join(_npc(&"dayana", "Dayana"))
+	stub.state = {"npc_id": &"el_primo"}
+	var badge: CompanionBadge = _show().badge(0)
+	assert_null(badge.figure)
+	assert_eq(badge.head_rect(), Rect2())
+	assert_eq(badge.name_label.position.x, CompanionBadge.PAD.x)

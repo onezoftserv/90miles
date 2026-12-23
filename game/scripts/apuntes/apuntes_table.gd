@@ -17,11 +17,16 @@ const PATH: String = "res://resources/apuntes.tres"
 @export var rows: Array[Apunte] = []
 
 @export_group("Drawing")
-## The pencil line that fills over a creature being watched: its width, height and lift over the feet.
-@export var bar_size: Vector2 = Vector2.ZERO
-@export var bar_lift_px: float = 0.0
-@export var bar_back: Color = Color.BLACK
-@export var bar_fill: Color = Color.WHITE
+## lo-chiquito: the scrap of paper over a creature being watched and the pencil that writes on it, the
+## scrap's lift over the feet, the line's colour, where on the scrap it starts and how long it gets, and the
+## rises and falls of the hand, a pixel a step.
+@export var scrap: Texture2D = null
+@export var pencil: Texture2D = null
+@export var scrap_lift_px: float = 0.0
+@export var line_color: Color = Color.BLACK
+@export var line_at: Vector2 = Vector2.ZERO
+@export var line_px: int = 0
+@export var line_hand: PackedInt32Array = PackedInt32Array()
 ## The perk marks: their size, their lift over the feet and their colours.
 @export var mark_px: float = 0.0
 @export var mark_lift_px: float = 0.0
@@ -55,6 +60,8 @@ func problems() -> PackedStringArray:
 	var found := PackedStringArray()
 	if watch_s <= 0.0 or sight_tiles <= 0.0 or max_in_use <= 0:
 		found.append("no watch time, no sight or no room for a note in use")
+	if scrap == null or pencil == null or line_px <= 0 or line_hand.is_empty():
+		found.append("no paper, no pencil or no line to write")
 	var seen: Dictionary[StringName, bool] = {}
 	for row: Apunte in rows:
 		if row == null or row.creature_id.is_empty() or seen.has(row.creature_id):

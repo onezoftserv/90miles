@@ -35,8 +35,8 @@ text_en = "Marisol again, belly first, coconut in hand. She offered me a sip. A 
 script = ExtResource("3_line")
 id = &"marisol_libreta_known_2"
 speaker_id = &"player"
-text_es = "Me senté un rato al lao de Marisol. La sombra da pa' tres, y el más chiquito es el que más sitio coge."
-text_en = "Sat with Marisol for a while. There's shade for three, and the smallest one takes up the most room."
+text_es = "Me senté un rato al lao de Marisol. Cabemos los tres, y el más chiquito es el que más sitio coge."
+text_en = "Sat with Marisol for a while. There's room for the three of us, and the smallest one takes up most of it."
 
 [sub_resource type="Resource" id="Line_marisol_libreta_known_3"]
 script = ExtResource("3_line")

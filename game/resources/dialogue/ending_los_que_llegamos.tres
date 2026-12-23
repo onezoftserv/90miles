@@ -226,15 +226,15 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_pier_2"
 speaker_id = &"narrator"
 text_es = "En el muelle dan frazadas y un café del tamaño de un cubo. Se le ve el fondo. Nadie protesta en voz alta, pero to' el mundo se mira."
-text_en = "On the pier they hand out blankets and coffees the size of a bucket. You can see the bottom. Nobody complains out loud, but looks are exchanged."
+text_en = "On the pier they hand out blankets and bucket-sized coffees, so weak you can see the bottom. Nobody complains out loud, but looks are exchanged."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_pier_3"]
 script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_pier_3"
 speaker_id = &"narrator"
-text_es = "En el muelle preguntan cuántos son. «Depende», contesta alguien. «¿Al que habla por dos lo cuentan doble?»"
-text_en = "On the pier they ask how many you are. \"Depends,\" somebody says. \"Does the one who talks for two count twice?\""
+text_es = "En el muelle preguntan cuántos son, y cada uno da un número distinto. Por si acaso, traen café pa'l número más grande."
+text_en = "On the pier they ask how many of you there are, and everybody gives a different number. Just in case, they bring coffee for the highest one."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_push_2"]
@@ -242,7 +242,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_2"
 speaker_id = &"narrator"
 text_es = "Reman hasta que la balsa toca arena, y siguen remando otro poco, por si es mentira."
-text_en = "You row until the raft touches sand, and then you row a little longer, in case it's a lie."
+text_en = "You row until the raft touches sand, and then you row a little longer. It could be a trick."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_3"]
@@ -298,7 +298,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_swimmers_3"
 speaker_id = &"narrator"
 text_es = "Alguien dice «ya casi» por vigésima vez. Esta vez es verdad, y no lo cree ni quien lo dijo."
-text_en = "Somebody says \"almost there\" for the twentieth time. This time it's true, and not even whoever said it believes it."
+text_en = "Somebody says \"almost there\" for the twentieth time. This time it's true, and nobody believes it, not even the one who said it."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_dolphin_pod_2"]
@@ -306,15 +306,15 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_dolphin_pod_2"
 speaker_id = &"narrator"
 text_es = "Los delfines los sueltan y se quedan mirando desde lo hondo, como una abuela hasta que uno dobla la esquina."
-text_en = "The dolphins let go and keep watching from deep water, like a grandmother until you've turned the corner."
+text_en = "The dolphins drop you off and watch from deep water, like a grandmother who won't go inside until you've turned the corner."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_dolphin_pod_3"]
 script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_push_dolphin_pod_3"
 speaker_id = &"narrator"
-text_es = "Los delfines los empujan con el hocico hasta donde se da pie, como quien manda a los muchachos pa' la escuela."
-text_en = "The dolphins nudge you to where you can stand, like somebody sending the kids off to school."
+text_es = "Los delfines los empujan con el hocico, como a un carro sin batería, hasta donde se da pie. De ahí pa'lante arrancan solos."
+text_en = "The dolphins push you in like a car with a dead battery, up to where you can stand. From there you start on your own."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_push_any_2"]
@@ -385,8 +385,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_epilogue_pilote_2"
 speaker_id = &"narrator"
-text_es = "Pisamos arena: lo difícil ya pasó. Lo que queda es hacer cola, y pa' eso sobra entrenamiento."
-text_en = "We're on the sand: the hard part's over. All that's left is standing in line, and we've trained for that."
+text_es = "Pisamos arena: con los dos pies, y con testigos. Los pilotes, pa' los pelícanos."
+text_en = "We're standing on sand: both feet, with witnesses. The pilings out there are for pelicans."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_pilote_3"]

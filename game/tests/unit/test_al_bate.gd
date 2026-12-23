@@ -202,4 +202,11 @@ func test_the_key_is_named_in_the_players_language() -> void:
 	assert_eq(InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.Device.KEYBOARD), "Espacio")
 	Habla.set_locale("en")
 	assert_eq(InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.Device.KEYBOARD), "Space")
+	var bate := AlBate.of(_session(false))
+	InputLabels.current = InputLabels.Device.KEYBOARD
+	assert_eq(bate.cue_line("en"), "Swing! [Space]", "between brackets: drawn as a key")
 	Habla.set_locale(before)
+	assert_eq(bate.cue_line("es"), "¡Dale! [Espacio]")
+	TouchNames.on = true
+	assert_eq(bate.cue_line("es"), "¡Dale!", "no key under a finger")
+	TouchNames.on = false

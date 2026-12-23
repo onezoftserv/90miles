@@ -7,7 +7,10 @@ extends Control
 const PAPER: StringName = &"PaperLevel"
 const CELL: Vector2 = Vector2(6.0, 9.0)
 const GAP: float = 1.0
+## la-vitrina: a cell's size after a row of small letters (AfterWords).
+const SMALL_CELL: Vector2 = Vector2(5.0, 5.0)
 
+var cell: Vector2 = CELL
 ## How many cells there are, and how many are lit.
 var most: int = 10
 var level: int = 0:
@@ -23,15 +26,24 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2((CELL.x + GAP) * most + GAP, CELL.y + 2.0 * GAP)
+	custom_minimum_size = Vector2((cell.x + GAP) * most + GAP, cell.y + 2.0 * GAP)
 
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, custom_minimum_size), get_theme_color(&"edge"))
 	for i: int in most:
-		var cell := Rect2(Vector2(GAP + (CELL.x + GAP) * i, GAP), CELL)
+		var at := Rect2(Vector2(GAP + (cell.x + GAP) * i, GAP), cell)
 		var lit: bool = i < level
-		draw_rect(cell, get_theme_color(&"lit" if lit else &"unlit"))
+		draw_rect(at, get_theme_color(&"lit" if lit else &"unlit"))
 		if lit:
-			draw_rect(Rect2(cell.position, Vector2(CELL.x, 1.0)), get_theme_color(&"glint"))
-			draw_rect(Rect2(cell.position + Vector2(0.0, CELL.y - 2.0), Vector2(CELL.x, 2.0)), get_theme_color(&"shade"))
+			draw_rect(Rect2(at.position, Vector2(cell.x, 1.0)), get_theme_color(&"glint"))
+			draw_rect(Rect2(at.position + Vector2(0.0, cell.y - 2.0), Vector2(cell.x, 2.0)), get_theme_color(&"shade"))
+
+
+## la-vitrina: `lit` of `cells` small cells, to stand after a row of words.
+static func small(cells: int, lit: int = 0) -> LevelBar:
+	var made := LevelBar.new()
+	made.cell = SMALL_CELL
+	made.most = cells
+	made.level = lit
+	return made

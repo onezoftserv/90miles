@@ -4,6 +4,8 @@ Every NPC in the game, with backstory, where they appear, what they want, what t
 
 Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targets the system and daily life; no invented quotes from real politicians.
 
+A joke has one owner (`leido-en-frio`, 2026-12-23): before writing one, search the game for it. Who keeps which is listed in that change's `design.md`.
+
 ---
 
 ## Important NPCs (AI dialogue)
@@ -119,7 +121,7 @@ Every companion is drawn with a head of their own and clothes no player slot or 
 
 #### Dayana — AI
 
-**Age:** 29. Nurse from Holguín, left because her salary bought eight eggs. Found on a reef island with a broken ankle, splinting it herself. **Skill:** heals the party (+health per night, and a little while you are up beside her). **Need:** cannot walk fast until healed with aloe + bandage; needs to be carried on crossings. **Ending:** in *Todos* she is the one who finds a phone and calls everyone's family. **Voice:** blunt, clinical, funny about blood; swears at wounds, not people.
+**Age:** 29. Nurse from Holguín, left because her salary bought eight eggs. Found on a reef island with a broken ankle, splinting it herself. **Skill:** heals the party (+health per night, and a little while you are up beside her). **Need:** cannot walk fast until healed with aloe + bandage; needs to be carried on crossings. **Ending:** in *Todos* she is the one who finds a phone and calls everyone's family. **Voice:** blunt, clinical, funny about blood; swears at wounds, not people. Calls everybody *mi amor*, in English too.
 
 #### Papo — AI
 
@@ -135,7 +137,7 @@ Every companion is drawn with a head of their own and clothes no player slot or 
 
 #### Doctor Alfredo — AI
 
-**Age:** 67. Left in 1994, lived in Hialeah for 25 years, came back in 2019 to bury his mother and could not get out again when the borders closed. Found on the lighthouse key arguing with Caridad about Martí. **Skill:** full Médico (identifies every plant, heals 2× Dayana's rate, asleep or up, reads expired medicine). **Need:** heart condition: cannot run or swim; needs a pill each day from the expired-medicine pool or health −20 per day. **Ending:** in *Los que llegamos* he is the one who speaks at the pier if he made it; if he died, his bag of pills is on the empty chair. **Voice:** Spanglish; says "en Hialeah" every third sentence; swears in English, prays in Spanish.
+**Age:** 67. Left in 1994, lived in Hialeah for 25 years, came back in 2019 to bury his mother and could not get out again when the borders closed. Found on the lighthouse key arguing with Caridad about Martí. **Skill:** full Médico (identifies every plant, heals 2× Dayana's rate, asleep or up, reads expired medicine). **Need:** heart condition: cannot run or swim; needs a pill each day from the expired-medicine pool or health −20 per day. **Ending:** in *Los que llegamos* he is the one who speaks at the pier if he made it; if he died, his bag of pills is on the empty chair. **Voice:** Spanglish; says "en Hialeah" every third sentence; swears in English, prays in Spanish. Calls people *mijo*; "man" is seasoning, one line in eight at most (`leido-en-frio`, 2026-12-23).
 
 #### Yusnavy — AI
 

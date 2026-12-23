@@ -230,6 +230,5 @@ func test_solo_a_launch_out_of_her_earshot_carries_no_pass() -> void:
 	assert_eq(crossing.boss_pass, -1, "no pass of hers")
 
 
-func test_the_boss_bar_sits_under_the_rows_and_the_libreta_card() -> void:
-	var rows_end: float = maxf(ObjectiveRow.BAND.end.y, LibretaCard.UNDER_ROWS.y + 38.0)
-	assert_true(BossBar.TOP_PX - BossBar.FONT_PX - 2.0 >= rows_end, "its title starts below the objective row and the libreta card")
+func test_the_boss_bar_sits_under_the_rows() -> void:
+	assert_gte(BossBar.rect_of(640.0, "").position.y, ObjectiveRow.BAND.end.y, "its window starts below the objective row (and under the libreta's card while one is up: test_lo_que_hace_el_jefe)")

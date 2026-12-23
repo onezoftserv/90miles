@@ -47,6 +47,8 @@ var spinning: bool = true
 var wobble_deg: float = 0.0
 ## seguir-la-aguja: true while the carrier is at sea on a crossing bound for the cay.
 var at_sea: bool = false
+## con-ojos-frescos: whether a paper lies on a rect in HUD pixels; the needle goes on turning under it, unseen.
+var covered: Callable = func(_rect: Rect2) -> bool: return false
 
 var _clock_s: float = 0.0
 var _armed: bool = true
@@ -74,10 +76,11 @@ func _process(delta: float) -> void:
 ## Advances the needle by `delta` seconds.
 func step(delta: float) -> void:
 	_clock_s += delta
-	var shown: bool = _carried()
+	var carried: bool = _carried()
+	var shown: bool = carried and not covered.call(get_global_rect())
 	if visible != shown:
 		visible = shown
-	if not shown:
+	if not carried:
 		_armed = true
 		return
 	if at_sea:

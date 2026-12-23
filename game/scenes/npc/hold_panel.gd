@@ -30,7 +30,7 @@ const FOOT_ROW: int = PANEL_LINES - 1
 const LARGE_WIDTH_PX: float = 304.0
 const LARGE_BOTTOM_Y: float = 290.0
 ## con-su-dibujo: the room under the head, with the rule in it, and over the keys, by the size of the letters.
-const GAP_PX: Array[float] = [5.0, 2.0]
+const GAP_PX: Array[float] = [5.0, 3.0]
 const PANEL_VARIATION: StringName = &"HudPanel"
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.5)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
@@ -88,7 +88,9 @@ func _init() -> void:
 	for index: int in PANEL_LINES:
 		var row := Label.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		row.clip_text = true
+		# con-ojos-frescos: trimmed and not clipped, or the accents over the row and a key cap's top row are cut off.
+		row.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
+		row.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		add_child(row)
 		_rows.append(row)
 	_lay_out()

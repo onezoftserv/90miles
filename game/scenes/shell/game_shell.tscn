@@ -2,6 +2,10 @@
 
 [ext_resource type="Script" path="res://scenes/shell/game_shell.gd" id="1_shell"]
 [ext_resource type="Material" path="res://scenes/shell/sea_material.tres" id="2_sea"]
+[ext_resource type="Script" path="res://scripts/ui/game_pointer.gd" id="3_pointer"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/pointer_arrow.png" id="4_arrow"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/pointer_hand.png" id="5_hand"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/pointer_text.png" id="6_text"]
 
 [node name="GameShell" type="Node"]
 script = ExtResource("1_shell")
@@ -44,3 +48,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="Pointer" type="Node" parent="."]
+script = ExtResource("3_pointer")
+arrow = ExtResource("4_arrow")
+hand = ExtResource("5_hand")
+text = ExtResource("6_text")

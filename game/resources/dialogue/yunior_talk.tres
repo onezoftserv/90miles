@@ -377,7 +377,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_last_wall"
 speaker_id = &"narrator"
 text_es = "En la arena del cayo quedó una portería de dos palos y, escrito con el dedo, un nombre: Yunior, el diez. Debajo, el marcador: Yunior, doce; cangrejos, uno."
-text_en = "On the cay's sand there's a goal of two sticks and a name written with a finger: Yunior, number ten. Under it, the score: Yunior twelve, crabs one."
+text_en = "Back on the cay there's a goal made of two sticks, and a name in the sand: Yunior, number ten. Under it, the score: Yunior twelve, crabs one."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_last_wall"]
@@ -510,7 +510,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_chair_charged"
 speaker_id = &"narrator"
 text_es = "En la silla vacía, un teléfono rajado con su cargador solar al sol. Cien por ciento. Lo que hubiera hablao ese muchacho con cien por ciento."
-text_en = "On the empty chair, a cracked phone with its solar charger in the sun. A hundred percent. The talking that boy would've done on a hundred percent."
+text_en = "On the empty chair, a cracked phone with its solar charger in the sun. A hundred percent. On a hundred percent, that boy could've talked for a week."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair_charged"]
@@ -619,7 +619,7 @@ script = ExtResource("3_line")
 id = &"yunior_greet_otra_vez_2"
 speaker_id = &"yunior"
 text_es = "Once días aquí, sí, todavía. Es que el almanaque también viene por la libreta."
-text_en = "Eleven days here, yes, still. The calendar's on the ration book too."
+text_en = "Still eleven days here, yeah. The calendar's rationed too: eleven's all they had."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
@@ -741,8 +741,8 @@ ref_id = &"squall"
 script = ExtResource("3_line")
 id = &"yunior_noticias_turbonada"
 speaker_id = &"yunior"
-text_es = "¡Aguacero! ¡Partido de fango! Bueno, primero los pomos. Pero después, partido."
-text_en = "Downpour! Mud game! Okay, bottles first. But then, the game."
+text_es = "¡Aguacero! ¡A jugar en el fango! Bueno, primero los pomos. Pero después, fango."
+text_en = "It's pouring! Let's play in the mud! Okay, bottles first. But then, mud."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
@@ -802,7 +802,7 @@ script = ExtResource("3_line")
 id = &"yunior_noticias_companero_quedo"
 speaker_id = &"yunior"
 text_es = "Se quedó uno atrás. Yo le tengo marcao el puesto, como en la cola del pan."
-text_en = "One got left behind. I'm holding their place, like in the bread line."
+text_en = "Somebody got left behind. I'm saving their spot, like in the bread line."
 emotion = 7
 slot = &"companero_quedo"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_companero_quedo")])
@@ -817,7 +817,7 @@ script = ExtResource("3_line")
 id = &"yunior_noticias_acta"
 speaker_id = &"yunior"
 text_es = "¿Viste la sirena de esa lancha? Yo quería que la tocaran, asere. Una vez na' más."
-text_en = "Did you see the siren on that boat? I wanted them to sound it, asere. Just once."
+text_en = "Did you see the siren on that boat? I wanted them to turn it on, asere. Just once."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
@@ -882,7 +882,7 @@ chain_family = 2
 script = ExtResource("3_line")
 id = &"yunior_noticias_manglar"
 speaker_id = &"yunior"
-text_es = "Esto es un laberinto, asere. Yo voy delante. Bueno, delante no. En el medio."
+text_es = "Esto es un laberinto, asere. Yo voy alante. Bueno, alante no. En el medio."
 text_en = "This is a maze, asere. I'll go first. Well, not first. In the middle."
 emotion = 5
 slot = &"manglar"
@@ -925,7 +925,7 @@ script = ExtResource("3_line")
 id = &"yunior_noticias_piedra"
 speaker_id = &"yunior"
 text_es = "A que llego arriba primero. No, mentira. La última vez me cosieron la rodilla."
-text_en = "Bet I get to the top first. No, kidding. Last time, they had to stitch my knee."
+text_en = "Bet I get to the top first. Okay, maybe not. Last time I needed stitches in my knee."
 emotion = 5
 slot = &"piedra"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_piedra")])
@@ -979,8 +979,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta"
 script = ExtResource("3_line")
 id = &"yunior_noticias_final_b"
 speaker_id = &"yunior"
-text_es = "Cuando lleguemos, la foto la tiro yo. Y salgo yo. Todavía no sé cómo."
-text_en = "When we get there, I'm taking the picture. And I'm in it. I'm still working out how."
+text_es = "Cuando lleguemos, foto del equipo: yo alante, con la copa. La copa la pones tú."
+text_en = "When we get there, team photo: me in front, with the trophy. You bring the trophy."
 emotion = 1
 slot = &"final"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_final")])
@@ -999,8 +999,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_mangl
 script = ExtResource("3_line")
 id = &"yunior_noticias_faro_b"
 speaker_id = &"yunior"
-text_es = "¿Y si subimos a hacer sombras con las manos? Ah, verdad, que no hay luz. Qué estafa."
-text_en = "What if we go up and make shadow puppets? Oh, right, no light. What a rip-off."
+text_es = "¿Y si subimos a hacer sombras con las manos? Yo hago un tiburón. Na' más falta el bombillo."
+text_en = "What if we go up and make shadow puppets? I can do a shark. All we're missing is the lightbulb."
 emotion = 5
 slot = &"faro"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
@@ -1285,8 +1285,8 @@ ref_id = &"set_piece:floating_cooler:agarrar"
 script = ExtResource("3_line")
 id = &"yunior_noticias_nevera"
 speaker_id = &"yunior"
-text_es = "¿Nadaste con dos tiburones? ¿De verdad? ¿Y por qué no los invitaste a merendar?"
-text_en = "You swam with two sharks? For real? So why didn't you invite them for a snack?"
+text_es = "¿Nadaste con dos tiburones? ¿De verdad? Asere, ya me dio miedo, y eso que yo no fui."
+text_en = "You swam with two sharks? For real? Asere, now I'm scared, and I didn't even go in."
 emotion = 1
 slot = &"nevera"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nevera")])
@@ -1345,8 +1345,8 @@ children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_cola_1"), Su
 script = ExtResource("3_line")
 id = &"yunior_noticias_cola"
 speaker_id = &"yunior"
-text_es = "Un día pedí el último y era yo. Detrás de mí no vino nadie. ¡Gané, asere!"
-text_en = "One day I asked who was last in line, and it was me. Nobody came after me. I won, asere!"
+text_es = "Un día no había cola y yo pedí el último igual. Me contesté yo, asere."
+text_en = "One day there was no line, and I still yelled, \"Who's last?\" Turns out it was me, asere."
 emotion = 1
 slot = &"cola"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_cola")])
@@ -1406,8 +1406,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"yunior_fed_5"
 speaker_id = &"yunior"
-text_es = "Ahora sí puedo correr. Bueno, ahora no, que me da dolor. Pero en un ratico, vas a ver."
-text_en = "Now I can run. Well, not now, I'd get a cramp. But in a little while, you'll see."
+text_es = "Mi mamá dice que acabao de comer no se toca el agua. Asere, 'tamos rodeaos."
+text_en = "My mom says stay out of the water after you eat. Asere, we're surrounded by it."
 emotion = 1
 
 [sub_resource type="Resource" id="State_fed"]
@@ -1421,15 +1421,15 @@ script = ExtResource("3_line")
 id = &"yunior_hungry_3"
 speaker_id = &"yunior"
 text_es = "Hace como mil horas que no como. Bueno, dos. Pero dos larguísimas."
-text_en = "It's been like a thousand hours since I ate. Well, two. But really long ones."
+text_en = "It's been like a thousand hours since I ate. Okay, two. But really long ones."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_yunior_hungry_4"]
 script = ExtResource("3_line")
 id = &"yunior_hungry_4"
 speaker_id = &"yunior"
-text_es = "¿Oíste eso? ¿Un trueno? No, soy yo. Tengo hambre, asere."
-text_en = "Did you hear that? Thunder? No, that's me. I'm hungry, asere."
+text_es = "Ya extraño hasta el almuerzo de la escuela. ¡El de la escuela, asere!"
+text_en = "I'm so hungry I miss school lunch. School lunch, asere!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_hungry"]
@@ -1442,8 +1442,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_hungry_1"), SubRe
 script = ExtResource("3_line")
 id = &"yunior_flask_filled_3"
 speaker_id = &"yunior"
-text_es = "¡'Tá fría! Bueno, fría no. Pero yo me la voy a imaginar fría."
-text_en = "It's cold! Well, not cold. But I'm going to imagine it cold."
+text_es = "¡Ahhh! Ahora haz tú el ruido del hielo, asere."
+text_en = "Ahhh! Now you do the ice, asere: \"clink, clink.\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yunior_flask_filled_4"]
@@ -1451,7 +1451,7 @@ script = ExtResource("3_line")
 id = &"yunior_flask_filled_4"
 speaker_id = &"yunior"
 text_es = "¡Más! No, mentira, guarda, guarda. Mi mamá dice que no sea abusador."
-text_en = "More! No, kidding, save it, save it. My mom says don't be greedy."
+text_en = "More! Wait, no, save it, save it. My mom says don't be greedy."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yunior_flask_filled_5"]
@@ -1480,8 +1480,8 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"yunior_flask_empty_4"
 speaker_id = &"yunior"
-text_es = "Tengo una sed que hasta las nubes me parecen vasos."
-text_en = "I'm so thirsty even the clouds look like glasses of water."
+text_es = "Tengo una sed que hasta las nubes me parecen granizados."
+text_en = "I'm so thirsty even the clouds look like snow cones."
 emotion = 6
 
 [sub_resource type="Resource" id="State_flask_empty"]
@@ -1495,7 +1495,7 @@ script = ExtResource("3_line")
 id = &"yunior_food_full_2"
 speaker_id = &"yunior"
 text_es = "No me cabe ni un chicle. Bueno, un chicle sí. ¿Tú tienes chicle?"
-text_en = "I couldn't fit a stick of gum. Well, gum I could. Have you got gum?"
+text_en = "I couldn't fit a stick of gum. Well, maybe gum. You got any gum?"
 emotion = 5
 
 [sub_resource type="Resource" id="State_food_full"]
@@ -1509,7 +1509,7 @@ script = ExtResource("3_line")
 id = &"yunior_food_refused_2"
 speaker_id = &"yunior"
 text_es = "Eso me 'tá mirando, asere. Crudo no, podrío tampoco. Y si nadie sabe qué es, peor. Bueno... ¿qué es?"
-text_en = "That thing's looking at me, asere. Not raw, not rotten. And if nobody knows what it is, worse. Well... what is it?"
+text_en = "That thing's looking at me, asere. I don't do raw, or rotten, or mystery food. Well... what is it?"
 emotion = 3
 
 [sub_resource type="Resource" id="State_food_refused"]
@@ -1522,7 +1522,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_food_refused"), S
 script = ExtResource("3_line")
 id = &"yunior_food_red_tide"
 speaker_id = &"yunior"
-text_es = "Con marea roja, na' de la mar, asere. Hambre tengo, pero no pa' tanto."
+text_es = "Con marea roja, na' del mar, asere. Hambre tengo, pero no pa' tanto."
 text_en = "In a red tide, nothing from the sea, asere. I'm hungry, but not that hungry."
 emotion = 3
 
@@ -1759,7 +1759,7 @@ script = ExtResource("3_line")
 id = &"yunior_mar_tiburon_1"
 speaker_id = &"yunior"
 text_es = "¡Que vuelva! No, mentira, que no vuelva."
-text_en = "Come back! No, kidding, don't come back."
+text_en = "Come back! Wait, no, don't come back!"
 emotion = 5
 slot = &"tiburon"
 
@@ -1803,8 +1803,8 @@ slot = &"turbonada"
 script = ExtResource("3_line")
 id = &"yunior_mar_tierra_1"
 speaker_id = &"yunior"
-text_es = "¡Tierra! Yo la vi primero, que conste."
-text_en = "Land! I saw it first, for the record."
+text_es = "¡Tierra! ¡Yo la vi primero! ¡El premio es pa' mí!"
+text_en = "Land! I saw it first! I get the prize!"
 emotion = 1
 slot = &"tierra"
 
@@ -1822,7 +1822,7 @@ script = ExtResource("3_line")
 id = &"yunior_mar_tierra_3"
 speaker_id = &"yunior"
 text_es = "¿Ahí venderán pizza? Bueno, yo pregunto."
-text_en = "Think they sell pizza there? Well, I'm just asking."
+text_en = "Think they sell pizza there? Just asking."
 emotion = 1
 slot = &"tierra"
 
@@ -1880,8 +1880,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_mar_salida_1"), S
 script = ExtResource("3_line")
 id = &"yunior_ending_chair_b"
 speaker_id = &"narrator"
-text_es = "En la silla vacía, el teléfono de Yunior, apagao. Alguien le limpia la pantalla con la camisa, y en el reflejo salen to's juntos. Él quería una foto del equipo."
-text_en = "On the empty chair, Yunior's phone, switched off. Someone wipes the screen with their shirt, and everybody shows up in the reflection. He'd wanted a team photo."
+text_es = "En la silla vacía, el teléfono de Yunior, apagao. Alguien le limpia la pantalla y en el reflejo salen to's: la foto del equipo que él quería. Uno salió bizco."
+text_en = "On the empty chair, Yunior's phone, off. Someone wipes the screen, and everybody's in the reflection: the team photo he wanted. Somebody came out cross-eyed."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair_b"]
@@ -1894,7 +1894,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_chair_charged_b"
 speaker_id = &"narrator"
 text_es = "En la silla vacía, el teléfono de Yunior, al cien por ciento. Suena una alarma: «Practicar penales». Alguien busca un coco, y practican."
-text_en = "On the empty chair, Yunior's phone, at a hundred percent. An alarm goes off: \"Practice penalties.\" Somebody finds a coconut, and they practice."
+text_en = "On the empty chair, Yunior's phone, at a hundred percent. An alarm goes off: \"Practice penalty kicks.\" Somebody finds a coconut, and they practice."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair_charged_b"]
@@ -1907,7 +1907,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_last_wall_b"
 speaker_id = &"narrator"
 text_es = "En la arena del cayo quedó una cancha dibujada con el talón y un cartel en una tabla: «Estadio Yunior. Entrada gratis. Los cangrejos, por la otra puerta»."
-text_en = "On the cay's sand there's a soccer field drawn with a heel, and a sign on a plank: \"Yunior Stadium. Free admission. Crabs use the other gate.\""
+text_en = "Back on the cay there's a soccer field drawn in the sand, and a sign on a plank: \"Yunior Stadium. Free admission. Crabs use the other gate.\""
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_last_wall_b"]
@@ -1933,7 +1933,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_beach_watch_b"
 speaker_id = &"narrator"
 text_es = "El reloj de su tío suena como una bomba y atrasa diez minutos. Yunior lo pone en hora, lo piensa, y le vuelve a quitar los diez minutos: así 'tá bien."
-text_en = "His uncle's watch ticks like a bomb and runs ten minutes slow. Yunior sets it right, thinks it over, and takes the ten minutes off again. There: that's better."
+text_en = "His uncle's watch ticks like a bomb and runs ten minutes slow. Yunior corrects it, thinks it over, and sets it back ten minutes. There: that's better."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach_watch_b"]

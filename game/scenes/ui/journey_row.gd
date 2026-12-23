@@ -44,7 +44,7 @@ func _ready() -> void:
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.custom_minimum_size = Vector2(WORDS_WIDTH_PX, 0.0)
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.clip_text = true
+	_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 	add_child(_label)
 	_track.name = &"Track"
 	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE

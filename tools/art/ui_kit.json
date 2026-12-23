@@ -14,11 +14,14 @@
   {"name": "button_pressed", "kind": "window", "size": [10, 10], "margin": 3, "outline": "#222034", "light": "#3f3f74", "dark": "#639bff", "fill": "#3f3f74"},
   {"name": "focus_ring", "kind": "focus", "size": [6, 6], "margin": 2, "colour": "#fbf236"},
   {"name": "line_edit", "kind": "window", "size": [8, 8], "margin": 3, "outline": "#222034", "light": "#c08a5a", "dark": "#ffedde", "fill": "#ffedde"},
-  {"name": "scroll_track", "kind": "window", "size": [6, 6], "margin": 2, "outline": "#222034", "light": "#3f3f74", "dark": "#3f3f74", "fill": "#3f3f74"},
+  {"name": "scroll_track", "kind": "window", "size": [6, 6], "margin": 2, "outline": "#45283c", "light": "#663931", "dark": "#663931", "fill": "#663931"},
   {"name": "scroll_grabber", "kind": "window", "size": [6, 8], "margin": 3, "outline": "#222034", "light": "#eec39a", "dark": "#8f563b", "fill": "#d9a066"},
   {"name": "check_off", "kind": "box", "size": [9, 9], "outline": "#222034", "fill": "#ffedde"},
   {"name": "check_on", "kind": "box", "size": [9, 9], "outline": "#222034", "fill": "#ffedde",
    "tick": {"colour": "#222034", "pixels": [[2, 4], [2, 5], [3, 5], [3, 6], [4, 5], [4, 6], [5, 3], [5, 4], [6, 2], [6, 3]]}},
+  {"name": "check_off_dark", "kind": "box", "size": [9, 9], "outline": "#ffedde", "fill": "#222034"},
+  {"name": "check_on_dark", "kind": "box", "size": [9, 9], "outline": "#ffedde", "fill": "#222034",
+   "tick": {"colour": "#fbf236", "pixels": [[2, 4], [2, 5], [3, 5], [3, 6], [4, 5], [4, 6], [5, 3], [5, 4], [6, 2], [6, 3]]}},
   {"name": "arrow_down", "kind": "icon", "size": [7, 4], "layers": [{"colour": "#ffedde", "rows": ["#######", ".#####.", "..###..", "...#..."]}]},
   {"name": "radio_off", "kind": "icon", "size": [7, 7], "layers": [{"colour": "#ffedde", "rows": ["..###..", ".#...#.", "#.....#", "#.....#", "#.....#", ".#...#.", "..###.."]}]},
   {"name": "radio_on", "kind": "icon", "size": [7, 7], "layers": [
@@ -57,18 +60,9 @@
    {"colour": "#222034", "rows": [".#########.", "###########", "###########", "###########", "###########", "###########", ".#########."]},
    {"colour": "#ffedde", "rows": ["", "...#####...", "..#######..", ".#########.", "..#######..", "...#####..."]},
    {"colour": "#222034", "rows": ["", "", "....###....", "....###....", "....###...."]}]},
-  {"name": "boat_chip_day", "kind": "icon", "size": [9, 7], "layers": [
-   {"colour": "#000000", "rows": ["..#####..", "..#...#..", "#########", "#.......#", "#.......#", ".#.....#.", "..#####.."]},
-   {"colour": "#ffffff", "rows": ["", "...###..."]},
-   {"colour": "#9badb7", "rows": ["", "", "", ".#######.", ".#######.", "..#####.."]}]},
-  {"name": "boat_chip_night", "kind": "icon", "size": [9, 7], "layers": [
-   {"colour": "#000000", "rows": ["..#####..", "..#...#..", "#########", "#.......#", "#.......#", ".#.....#.", "..#####.."]},
-   {"colour": "#fbf236", "rows": ["", "...###..."]},
-   {"colour": "#3f3f74", "rows": ["", "", "", ".#######.", ".#######.", "..#####.."]}]},
-  {"name": "boat_chip_outline", "kind": "icon", "size": [9, 7], "layers": [
-   {"colour": "#000000", "rows": ["..#####..", "..#...#..", "#########", "#.......#", "#.......#", ".#.....#.", "..#####.."]}]},
   {"name": "title_raft", "kind": "painted", "size": [352, 108], "source": "title_raft.png"},
   {"name": "app_icon", "kind": "painted", "size": [64, 64], "source": "app_icon.png"},
+  {"name": "window_warned", "kind": "window", "size": [10, 10], "margin": 3, "outline": "#222034", "light": "#d95763", "dark": "#ac3232", "fill": "#222034"},
   {"name": "window_alert", "kind": "window", "size": [10, 10], "margin": 3, "outline": "#222034", "light": "#d95763", "dark": "#663931", "fill": "#ac3232"},
   {"name": "menu_go", "kind": "picture", "size": [11, 11], "keys": {"C": "#5fcde4", "P": "#fae8c4", "T": "#8f563b", "W": "#ffedde", "k": "#222034", "p": "#e6bf88", "y": "#d9a066"}, "rows": [
     "...kk......",
@@ -82,6 +76,19 @@
     ".kkkkkkkkk.",
     "kyTyTyTyTyk",
     ".CkCCkCCkC."
+  ]},
+  {"name": "menu_pinta", "kind": "picture", "size": [11, 11], "keys": {"B": "#8f563b", "C": "#5fcde4", "T": "#d9a066", "W": "#ffffff", "k": "#222034", "z": "#8fe0f0"}, "rows": [
+    "...kkkkk...",
+    "..kTTTTBk..",
+    ".kTzzWCTBk.",
+    ".kTzWCCCBk.",
+    ".kTWCCCCBk.",
+    ".kTzCCCCBk.",
+    "..kTCCCBk..",
+    "...kBBBk...",
+    "....kTk....",
+    "....kTk....",
+    "....kkk...."
   ]},
   {"name": "menu_solo", "kind": "picture", "size": [11, 11], "keys": {"B": "#639bff", "O": "#df7126", "R": "#d95763", "S": "#dca68d", "Y": "#fbf236", "b": "#5b6ee1", "k": "#222034", "s": "#b57251"}, "rows": [
     "...kkkkk...",
@@ -251,5 +258,68 @@
     "kTk........",
     "kTk........",
     ".k........."
+  ]},
+  {"name": "key_cap", "kind": "picture", "size": [9, 12], "keys": {"L": "#c08a5a", "e": "#e4b488", "f": "#ffedde", "h": "#ffffff", "k": "#222034"}, "rows": [
+    ".kkkkkkk.",
+    "khhhhhhhk",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "keeeeeeek",
+    "kLLLLLLLk",
+    "kLLLLLLLk",
+    ".kkkkkkk."
+  ]},
+  {"name": "key_cap_hover", "kind": "picture", "size": [9, 12], "keys": {"L": "#c08a5a", "e": "#fae8c4", "f": "#ffffff", "h": "#ffffff", "k": "#222034"}, "rows": [
+    ".kkkkkkk.",
+    "khhhhhhhk",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "keeeeeeek",
+    "kLLLLLLLk",
+    "kLLLLLLLk",
+    ".kkkkkkk."
+  ]},
+  {"name": "key_cap_waiting", "kind": "picture", "size": [9, 12], "keys": {"L": "#8f563b", "e": "#df7126", "f": "#fbf236", "h": "#ffffff", "k": "#222034"}, "rows": [
+    ".........",
+    ".kkkkkkk.",
+    "khhhhhhhk",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "khfffffek",
+    "keeeeeeek",
+    "kLLLLLLLk",
+    ".kkkkkkk."
+  ]},
+  {"name": "note_scrap", "kind": "picture", "size": [20, 9], "keys": {"k": "#222034", "s": "#e4b488", "w": "#ffedde"}, "rows": [
+    ".kkkkkkkkkkkkkkkkkk.",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kwwwwwwwwwwwwwwwwwsk",
+    "kssssssssssssssssssk",
+    ".kkkkkkkkkkkkkkkkkk."
+  ]},
+  {"name": "note_pencil", "kind": "picture", "size": [8, 8], "keys": {"k": "#222034", "o": "#df7126", "r": "#d95763", "t": "#eec39a", "y": "#fbf236"}, "rows": [
+    ".....kk.",
+    "....krrk",
+    "...kyyrk",
+    "..kyyok.",
+    ".ktyok..",
+    ".kttk...",
+    ".kkk....",
+    "k......."
   ]}
 ]}

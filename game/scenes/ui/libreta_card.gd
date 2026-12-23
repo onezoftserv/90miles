@@ -56,6 +56,8 @@ var _shown_s: float = 0.0
 var _low: bool = false
 # la-primera-pagina: no press puts the page showing away.
 var _stays: bool = false
+# con-ojos-frescos: the words of the page on show as they came, before its rows were broken.
+var _body: String = ""
 var _origin: Vector2 = UNDER_ROWS
 # lo-justo: the card's left edge, which follows its width.
 var _left: float = UNDER_ROWS.x
@@ -94,7 +96,7 @@ func header_shown() -> String:
 
 
 func text_shown() -> String:
-	return text_label.text if _showing else ""
+	return _body if _showing else ""
 
 
 ## Seconds the page on show still has.
@@ -140,7 +142,7 @@ func _process(delta: float) -> void:
 	if _left_s <= 0.0:
 		_next()
 	elif origin() != _origin:
-		_lay_out(header_label.text, text_label.text)
+		_lay_out(header_label.text, _body)
 
 
 # The press is not taken: it still reaches the player, so the card never blocks play.
@@ -221,6 +223,7 @@ func origin() -> Vector2:
 
 # The header on one line, the text wrapped under it, the card as tall as both.
 func _lay_out(header: String, body: String) -> void:
+	_body = body
 	var row: float = Letra.row_px()
 	var wide: float = SignNote.snug_width(body, header)
 	_left = SignNote.left_of(wide)
@@ -229,7 +232,8 @@ func _lay_out(header: String, body: String) -> void:
 	header_label.text = header
 	header_label.size = Vector2(wide, row)
 	text_label.size = Vector2(wide, row)
-	text_label.text = body
+	# con-ojos-frescos: a key's name is never broken ("[Palanca izq.]"), or it would not be drawn as a key.
+	text_label.text = "\n".join(Letra.wrap(body, wide)) if body.contains("[") else body
 	var text_height: float = Letra.text_px(maxi(text_label.get_line_count(), 1))
 	card.size = Vector2(wide + 2.0 * PADDING.x, 2.0 * PADDING.y + row + GAP + text_height)
 	# At sea the card stands on its bottom edge, so its place follows its height.

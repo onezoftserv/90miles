@@ -2,8 +2,8 @@ class_name PatrolHorizon
 extends Control
 ## guardacostas-stealth "Patrol cues" (design.md decision 11), drawn as art-guardacostas D8 makes it: the
 ## patrol boat's warning on the HUD's horizon band, the strip along the top where the squall line sits.
-## While any patrol boat of the run is in HORIZON (the 20 s before its lap) a 9×7 boat chip from the HUD
-## kit shows on the band: a lit hull at night, a grey hull by day (the phases are the boat's own
+## While any patrol boat of the run is in HORIZON (the 20 s before its lap) a 17×10 boat in a small window
+## (lo-que-viene) shows on the band, its bow to the view's middle: a lit hull at night, a grey hull by day (the phases are the boat's own
 ## `searchlight_phases`, read against THIS peer's day phase). It blinks: its colours for 0.3 s, then its
 ## outline alone for 0.2 s, and in the last 5 s of the warning twice as fast (0.15 s and 0.1 s), timed by
 ## the boat's synced clock (`route_t`) so every peer blinks together. It is placed along the band by the
@@ -28,11 +28,16 @@ extends Control
 ## waiting on the next shore).
 
 const BAND_WIDTH: float = 640.0
-const BAND_HEIGHT: float = 6.0
+const BAND_HEIGHT: float = 22.0
 ## The chip's size, its outline included.
-const CHIP_SIZE: Vector2 = Vector2(9.0, 7.0)
+const CHIP_SIZE: Vector2 = Vector2(17.0, 10.0)
 ## Rows from the band's top to the chip's top.
-const MARK_TOP_PX: float = 1.0
+const MARK_TOP_PX: float = 3.0
+## lo-que-viene: the window round the chip and its pips is this much larger, and it keeps this far from the
+## view's edges and from the other windows.
+const FRAME: StringName = &"HudPanelThin"
+const FRAME_PX: float = 2.0
+const CLEAR_PX: float = 1.0
 ## The blink: the chip's colours for BLINK_ON_S, then its outline alone for BLINK_OFF_S (2 Hz); in the
 ## last FAST_S seconds of the warning, FAST_ON_S and FAST_OFF_S (4 Hz).
 const BLINK_ON_S: float = 0.3
@@ -46,12 +51,10 @@ const ICON_TYPE: StringName = &"HudHorizon"
 const DAY_ICON: StringName = &"boat_chip_day"
 const NIGHT_ICON: StringName = &"boat_chip_night"
 const OUTLINE_ICON: StringName = &"boat_chip_outline"
-## What sits under a mark so it reads on a bright sea: the band's dark.
-const UNDERLAY_COLOR: Color = HorizonLine.BAND_COLOR
 ## The bearing, in degrees from straight up, that reaches the band's edge.
 const EDGE_BEARING_DEG: float = 90.0
 ## A landing mark's pips: each PIP_SIZE, PIP_GAP_PX apart, PIP_DROP_PX under the chip, centred on it.
-const PIP_SIZE: Vector2 = Vector2(2.0, 2.0)
+const PIP_SIZE: Vector2 = Vector2(3.0, 2.0)
 const PIP_GAP_PX: float = 1.0
 const PIP_DROP_PX: float = 1.0
 ## A pip the dinghy has reached and one it has not (the HUD kit's warning red and a dull grey).
@@ -198,7 +201,7 @@ func pip_rect(index: int, pip: int) -> Rect2:
 	var row_w: float = count * PIP_SIZE.x + maxf(count - 1, 0) * PIP_GAP_PX
 	var chip: Rect2 = _rects[index]
 	var left: float = roundf(chip.get_center().x - row_w / 2.0)
-	left = clampf(left, global_position.x, global_position.x + BAND_WIDTH - row_w)
+	left = clampf(left, global_position.x + edge_px(), global_position.x + BAND_WIDTH - row_w - edge_px())
 	return Rect2(Vector2(left + pip * (PIP_SIZE.x + PIP_GAP_PX), chip.end.y + PIP_DROP_PX), PIP_SIZE)
 
 
@@ -223,27 +226,50 @@ static func chip_lit(route_t: float, warning_s: float) -> bool:
 	return fposmod(t - fast_from, FAST_ON_S + FAST_OFF_S) < FAST_ON_S
 
 
-## The chip's left edge after sliding from `left` along the band clear of `windows`, to the nearer side
-## of each it overlaps (the far side when the near one leaves the band).
+## The chip's left edge after sliding from `left` along the band clear of `windows`, to the nearer side of
+## each it is over (the far side when the near one leaves the band). Windows with no room for the chip
+## between them count as one.
 static func slide(left: float, windows: Array[Rect2]) -> float:
-	for _pass: int in 3:
-		var moved: bool = false
-		for other: Rect2 in windows:
-			var rect := Rect2(Vector2(left, MARK_TOP_PX), CHIP_SIZE)
-			if not rect.intersects(other):
-				continue
-			var to_left: float = other.position.x - 1.0 - CHIP_SIZE.x
-			var to_right: float = other.end.x + 1.0
-			var nearer: float = to_left if absf(to_left - left) <= absf(to_right - left) else to_right
-			if nearer < 0.0:
-				nearer = to_right
-			elif nearer + CHIP_SIZE.x > BAND_WIDTH:
-				nearer = to_left
-			left = nearer
-			moved = true
-		if not moved:
-			break
+	var row: Rect2 = Rect2(0.0, MARK_TOP_PX, BAND_WIDTH, CHIP_SIZE.y).grow_individual(0.0, FRAME_PX, 0.0, FRAME_PX)
+	# The stretches of the band where the chip's left edge can't be, from the west.
+	var shut: Array[Vector2] = []
+	for other: Rect2 in windows:
+		if row.intersects(other):
+			shut.append(Vector2(other.position.x - edge_px() - CHIP_SIZE.x, other.end.x + edge_px()))
+	shut.sort()
+	var joined: Array[Vector2] = []
+	for stretch: Vector2 in shut:
+		if not joined.is_empty() and stretch.x < joined[-1].y:
+			joined[-1].y = maxf(joined[-1].y, stretch.y)
+		else:
+			joined.append(stretch)
+	for stretch: Vector2 in joined:
+		if left <= stretch.x or left >= stretch.y:
+			continue
+		var fits_west: bool = stretch.x >= edge_px()
+		var fits_east: bool = stretch.y <= BAND_WIDTH - CHIP_SIZE.x - edge_px()
+		if fits_west and (not fits_east or left - stretch.x <= stretch.y - left):
+			return stretch.x
+		return stretch.y if fits_east else left
 	return left
+
+
+## How far a chip keeps from the view's edge or a window: its own window's rim and a pixel.
+static func edge_px() -> float:
+	return FRAME_PX + CLEAR_PX
+
+
+## The window round mark `index`: the chip and its row of pips.
+func frame_rect(index: int) -> Rect2:
+	var rect: Rect2 = _rects[index]
+	for pip: int in row_count(index):
+		rect = rect.merge(pip_rect(index, pip))
+	return rect.grow(FRAME_PX)
+
+
+## Whether mark `index`'s bow points west: the boat is on the view's east side and comes in.
+func faces_west(index: int) -> bool:
+	return _rects[index].get_center().x - global_position.x > BAND_WIDTH / 2.0
 
 
 ## The band's x for a point `gap` pixels from the viewer: its bearing from straight up, clamped.
@@ -260,7 +286,7 @@ static func bearing_x(gap: Vector2) -> float:
 func _place(gap: Vector2) -> Rect2:
 	var windows: Array[Rect2] = []
 	windows.assign(avoid.call())
-	var left: float = clampf(roundf(bearing_x(gap) - CHIP_SIZE.x / 2.0), 0.0, BAND_WIDTH - CHIP_SIZE.x)
+	var left: float = clampf(roundf(bearing_x(gap) - CHIP_SIZE.x / 2.0), edge_px(), BAND_WIDTH - CHIP_SIZE.x - edge_px())
 	left = slide(left, windows)
 	return Rect2(Vector2(left, MARK_TOP_PX) + global_position, CHIP_SIZE)
 
@@ -274,13 +300,14 @@ func _cue_tuning() -> PatrolCueTuning:
 func _draw() -> void:
 	for i: int in _rects.size():
 		var rect := Rect2(_rects[i].position - global_position, _rects[i].size)
-		draw_rect(rect.grow_individual(1.0, 1.0, 1.0, 1.0), UNDERLAY_COLOR)
+		var frame: Rect2 = frame_rect(i)
+		draw_style_box(get_theme_stylebox(&"panel", FRAME), Rect2(frame.position - global_position, frame.size))
 		var chip: Texture2D = chip_texture(i)
 		if chip != null:
-			draw_texture(chip, rect.position)
+			# A negative width draws the picture mirrored on the same rect.
+			draw_texture_rect(chip, Rect2(rect.position, Vector2(-rect.size.x if faces_west(i) else rect.size.x, rect.size.y)), false)
 		var landing: bool = is_landing(i)
 		for pip: int in row_count(i):
 			var dot := pip_rect(i, pip)
 			dot.position -= global_position
-			draw_rect(dot.grow(1.0), UNDERLAY_COLOR)
 			draw_rect(dot, PIP_LIT_COLOR if not landing or pip < lit_pips(i) else PIP_DIM_COLOR)

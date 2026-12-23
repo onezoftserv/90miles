@@ -45,6 +45,8 @@ var thing: String = ""
 ## What it is good for.
 var use: String = ""
 var icon: Texture2D = null
+## la-vitrina: the first of the new cays or ways off, for its little picture.
+var first_sight: Sight = null
 ## cada-oficio-cumple: of a landing this peer's player did not live to see.
 var without: bool = false
 
@@ -133,7 +135,9 @@ static func _first_times(of_kind: Kind, id_made: StringName, sights_new: Array[S
 		names.append(LoVisto.mid_sentence(sight.name))
 	if names.is_empty():
 		return null
-	return _make(of_kind, id_made, ", ".join(names), Habla.t(all) if of.x >= of.y else Habla.t(kept) % [of.x, of.y], null)
+	var made := _make(of_kind, id_made, ", ".join(names), Habla.t(all) if of.x >= of.y else Habla.t(kept) % [of.x, of.y], null)
+	made.first_sight = sights_new[0]
+	return made
 
 
 ## The people `ids` met for the first time, in one prize; null for none.

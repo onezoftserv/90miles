@@ -95,7 +95,7 @@ func test_the_bar_goes_under_a_card_that_would_cover_it() -> void:
 	libreta.show_page("Día 1", "Desde el hueco se oye primero y se ve después: el mar sube tres pasos y se lleva lo que no 'tá amarrao. A los cuatro minutos se calla de golpe. No es el ojo: es que se fue. Y después viene la brisa, que es una bendición pa'l que tiene vela.")
 	await wait_process_frames(3)
 	var card: Rect2 = libreta.card.get_global_rect()
-	assert_gt(card.end.y, BossBar.TOP_PX - BossBar.FONT_PX, "a tall card")
+	assert_gt(card.end.y, BossBar.TOP_PX, "a card where the bar would be")
 	assert_gte(BossBar.rect_of(VIEW_PX, words, BossBar.top_px(piece, words)).position.y, card.end.y, "title, bar and line under it")
 	libreta.clear()
 	await wait_process_frames(2)

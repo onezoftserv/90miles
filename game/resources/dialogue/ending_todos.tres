@@ -266,8 +266,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_todos_down_3"
 speaker_id = &"narrator"
-text_es = "La balsa se queda en lo bajito, coja y con orgullo. Cada cual se lleva un pedacito: el que no guarda na' no es de la familia."
-text_en = "The raft stays in the shallows, lopsided and proud. Everybody takes a little piece: if you don't save anything, you're not family."
+text_es = "La balsa se queda en lo bajito, coja y con orgullo. Cada cual se lleva un pedacito: eso siempre sirve pa' algo."
+text_en = "The raft stays in the shallows, lopsided and proud. Everybody takes a little piece: you never know when you'll need one."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_down_boat_2"]
@@ -386,8 +386,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_todos_epilogue_pilote_2"
 speaker_id = &"narrator"
-text_es = "Pisamos arena: lo difícil ya pasó. Lo que queda es hacer cola, y pa' eso sobra entrenamiento."
-text_en = "We're on the sand: the hard part's over. All that's left is standing in line, and we've trained for that."
+text_es = "Pisamos arena: con los dos pies, y con testigos. Los pilotes, pa' los pelícanos."
+text_en = "We're standing on sand: both feet, with witnesses. The pilings out there are for pelicans."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_pilote_3"]

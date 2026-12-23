@@ -1,0 +1,6 @@
+- [x] 1. `tools/art/horizon.py`, its pictures and its test; the boat chips leave the kit.
+- [x] 2. The crossing's strip: shores, ride, water, wake.
+- [x] 3. The tide's window; hidden at sea.
+- [x] 4. The patrol boat's window, clear of every other; the false boat with it.
+- [x] 5. The squall's clouds.
+- [x] 6. Tests with exactly 1 player, offline; seen in the running game (`capture_hud_pieces.tscn -- --only=coming`, `capture_crossing_gameplay.tscn`, `capture_patrol.tscn`).

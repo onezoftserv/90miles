@@ -690,7 +690,7 @@ func _show_foot(rect: Rect2, line_px: float) -> void:
 	if _foot == null:
 		_foot = Label.new()
 		_foot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_foot.clip_text = true
+		_foot.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 		_foot.focus_mode = Control.FOCUS_NONE
 		_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_foot.modulate = FOOT
@@ -712,7 +712,7 @@ func _show_head(locale: String) -> int:
 	while _heads.size() < texts.size():
 		var label := Label.new()
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 		label.focus_mode = Control.FOCUS_NONE
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
@@ -783,7 +783,7 @@ func _fit(label: Label, width: float) -> void:
 
 func _ready_label(label: Label) -> void:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 	label.focus_mode = Control.FOCUS_NONE
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
@@ -793,6 +793,8 @@ func _ready_label(label: Label) -> void:
 func _pool(labels: Array[Label], count: int, as_rows: bool) -> Array[Label]:
 	while labels.size() < count:
 		var label := Label.new()
+		# Before the label is in the tree: there, a new shape makes the engine look for what is under the mouse.
+		label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if as_rows else Control.CURSOR_ARROW
 		_ready_label(label)
 		if as_rows:
 			label.mouse_filter = Control.MOUSE_FILTER_STOP
