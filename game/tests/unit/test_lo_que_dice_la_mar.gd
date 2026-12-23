@@ -743,6 +743,22 @@ func test_by_night_the_lamp_shows_the_rock_sooner() -> void:
 	assert_almost_eq(_called_before(_toward_a_rock(LAMP, night, true)), usual + maxf(tuning.vigia_lead_s, tuning.lamp_lead_s), 0.11, "the two do not add up")
 
 
+func test_a_lookout_who_leaves_the_bow_to_paddle_keeps_the_call_they_heard() -> void:
+	# The lamp calls later than a lookout. Who hears the rock from the bow and goes to the paddle must not
+	# see the call go out and come back.
+	var crossing := _toward_a_rock(LAMP, DayClock.NIGHT_START_S + 10.0, true)
+	assert_almost_eq(_called_before(crossing), tuning.hazard_lead_s + tuning.vigia_lead_s, 0.11, "called from the bow")
+	crossing.body_of(1).global_position = crossing.deck_center()
+	var hud := crossing.get_node("Hud") as CrossingHud
+	var gone := PackedStringArray()
+	for step: int in 12:
+		CrossingRig.run(crossing, 0.1)
+		if hud.danger_line("es") != CrossingText.standard().rock_go_east[0]:
+			gone.append("%.1f s before" % (30.0 - crossing.elapsed_s))
+	assert_eq(crossing.lookout, 0, "nobody watches now")
+	assert_eq(gone, PackedStringArray(), "the call stays")
+
+
 func test_by_night_the_lamp_lights_the_deck_at_sea() -> void:
 	var night: float = DayClock.NIGHT_START_S + 10.0
 	assert_eq(_lamps(_toward_a_rock([], night)).size(), 0, "no lamp, no light")

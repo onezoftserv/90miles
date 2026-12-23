@@ -62,6 +62,11 @@ In a phase every light is lit in (the night), a raft fitted with the *Farol* SHA
 - **WHEN** the rock is called
 - **THEN** it is called 2 s sooner, the lookout's lead, not 3.5 s
 
+#### Scenario: Solo, the lookout goes to the paddle
+- **GIVEN** exactly one offline player on watch at the bow of a raft with the *Farol*, at night, who has just heard a rock called
+- **WHEN** they leave the bow to paddle
+- **THEN** the call stays on the row, though the lamp alone would have called it half a second later
+
 #### Scenario: Both peers
 - **GIVEN** a host and a client on a raft with the *Farol* at night
 - **WHEN** a rock is called early by the lamp

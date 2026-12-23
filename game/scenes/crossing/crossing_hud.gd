@@ -437,7 +437,9 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 		# goes once letting go of the paddle is safe.
 		if CrossingCourse.is_obstacle(beat):
 			var lane_s: float = maxf(beat.time_s - crossing.tuning.hazard_lead_s - crossing.called_lead_s(index), 0.0)
-			if swimmer == null and now >= lane_s - Crossing.EPSILON_S and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
+			# lo-que-dice-la-mar: once called it stays called, though the lookout who saw it goes to paddle.
+			var called: bool = crossing.warned_early(index) or now >= lane_s - Crossing.EPSILON_S
+			if swimmer == null and called and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
 				calls.append(Call.new(lane_s, beat.time_s, _course_line(crossing, beat, locale)))
 	if swimmer != null:
 		calls.append_array(_swim_calls(crossing, swimmer, locale))
