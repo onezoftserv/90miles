@@ -328,6 +328,30 @@ func test_the_cutters_warning_to_a_swimmer_names_no_rope_and_no_paddle() -> void
 	assert_false(_asks_to_tie(opening) or opening.contains("rema"), opening)
 
 
+func test_the_cutters_sighting_asks_a_swimmer_with_no_board_to_paddle_nothing() -> void:
+	# Two boards: one snapped under its rider and the light is on the other's.
+	for american: bool in [false, true]:
+		var tuning_of := CutterTuning.of_americans() if american else CutterTuning.standard()
+		var beat := CrossingBeat.create(24.0, K.CUTTER, 0, CrossingBeat.Side.EAST + (CrossingBeat.CUTTER_AMERICAN if american else 0))
+		var crossing := CrossingRig.make(self, &"tabla", 2, 60.0, 90.0, [beat])
+		(crossing.boards[2] as VesselIntegrity).hit(999.0)
+		CrossingRig.run(crossing, 0.2)
+		for step: int in 400:
+			if crossing.cutter.spotted_at_s >= 0.0:
+				break
+			CrossingRig.run(crossing, 0.1)
+			crossing.body_of(2).meters.energy = 100.0
+		assert_gt(crossing.cutter.spotted_at_s, 0.0, "the one on the board is seen")
+		var hud := crossing.get_node(^"Hud") as CrossingHud
+		hud.local_peer = 1
+		assert_eq(_row(crossing), tuning_of.spotted[0], "the one on a board paddles")
+		hud.local_peer = 2
+		var words: String = _row(crossing)
+		assert_eq(words, CrossingText.standard().cutter_adrift_spotted[0], "the one with none has nothing to paddle")
+		assert_eq(_row(crossing, "en"), CrossingText.standard().cutter_adrift_spotted[1])
+		crossing.queue_free()
+
+
 func test_a_fin_is_called_to_a_swimmer_in_words_they_can_obey() -> void:
 	var text := CrossingText.standard()
 	for boss: bool in [false, true]:
@@ -409,8 +433,12 @@ func test_who_goes_in_with_a_broken_vessel_is_not_told_to_climb() -> void:
 		CrossingRig.run(crossing, 0.1)
 		assert_eq(crossing.rider_state(1), Crossing.Rider.IN_WATER, "%s broke" % id)
 		assert_eq(_usable(crossing, RescuePoint.Kind.CLIMB), 0, "%s: nothing left to climb" % id)
-		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), overboard.dropped_broken[0], "%s" % id)
-		assert_eq(crossing.overboard.line_for(crossing, 1, "en"), overboard.dropped_broken[1])
+		# La Vieja is alive: she dives, as her route says; everything else breaks up.
+		var alive: bool = (GameState.content.get_entry(&"routes", id) as RouteData).vessel == DataEnums.Vessel.TURTLE
+		var said: PackedStringArray = overboard.dropped_dived if alive else overboard.dropped_broken
+		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), said[0], "%s" % id)
+		assert_eq(crossing.overboard.line_for(crossing, 1, "en"), said[1])
+		assert_eq(said[0].contains("partió"), not alive, "%s: \"%s\"" % [id, said[0]])
 		assert_false(crossing.overboard.adrift.is_empty(), "%s: and the item does float" % id)
 		crossing.queue_free()
 
@@ -423,7 +451,8 @@ func test_a_vessel_that_breaks_under_empty_hands_says_so() -> void:
 		await wait_process_frames(2)
 		crossing.hit_vessel(5000.0)
 		await wait_process_frames(2)
-		assert_eq(_row(crossing), CrossingText.standard().broke_swim[0], "%s" % id)
+		var text := CrossingText.standard()
+		assert_eq(_row(crossing), (text.dived_swim if id == &"turtle" else text.broke_swim)[0], "%s" % id)
 		crossing.queue_free()
 
 

@@ -206,7 +206,9 @@ func line_for(crossing: Crossing, peer: int, locale: String) -> String:
 	if sank_at.has(peer) and now >= sank_at[peer] and now < sank_at[peer] + tuning.line_s:
 		return CrossingText.pick(tuning.sank, locale)
 	if dropped_at.has(peer) and now >= dropped_at[peer] and now < dropped_at[peer] + tuning.line_s:
-		return CrossingText.pick(tuning.dropped if crossing.vessel_of(peer).intact() else tuning.dropped_broken, locale)
+		if crossing.vessel_of(peer).intact():
+			return CrossingText.pick(tuning.dropped, locale)
+		return CrossingText.pick(tuning.dropped_dived if CrossingCalls.carrier_lives(crossing) else tuning.dropped_broken, locale)
 	return ""
 
 

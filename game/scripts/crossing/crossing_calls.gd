@@ -91,6 +91,22 @@ static func cutter_called(crossing: Crossing, peer: int, tuning: CutterTuning, e
 	return tuning.called_east if east else tuning.called_west
 
 
-## The riders' shout once it has seen them. A swimmer has to be back aboard to paddle.
+## The riders' shout once it has seen them. A swimmer has to be back aboard to paddle; one whose own
+## board broke has nothing to paddle, and the light is on somebody else's.
 static func cutter_spotted(crossing: Crossing, peer: int, tuning: CutterTuning) -> PackedStringArray:
-	return CrossingText.standard().cutter_swim_spotted if footing(crossing, peer) == Footing.OVERBOARD else tuning.spotted
+	match footing(crossing, peer):
+		Footing.OVERBOARD:
+			return CrossingText.standard().cutter_swim_spotted
+		Footing.ADRIFT:
+			return CrossingText.standard().cutter_adrift_spotted
+	return tuning.spotted
+
+
+## What the riders of a vessel that broke for good read. A living carrier (the turtle) dives.
+static func broke(crossing: Crossing, text: CrossingText) -> PackedStringArray:
+	return text.dived_swim if carrier_lives(crossing) else text.broke_swim
+
+
+## Whether what carries the riders is alive.
+static func carrier_lives(crossing: Crossing) -> bool:
+	return crossing.route != null and crossing.route.vessel == DataEnums.Vessel.TURTLE

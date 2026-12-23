@@ -306,7 +306,7 @@ func current_line(locale: String = Habla.locale) -> String:
 	# lo-que-dice-la-mar: any other vessel that breaks says so, with what they held if it went in.
 	if now < _wrecked_line_until_s:
 		var dropped: String = crossing.overboard.line_for(crossing, _viewer(), locale)
-		return dropped if not dropped.is_empty() else HudText.pick(text.broke_swim, locale)
+		return dropped if not dropped.is_empty() else HudText.pick(CrossingCalls.broke(crossing, text), locale)
 	var danger: String = danger_line(locale)
 	if not danger.is_empty():
 		return danger

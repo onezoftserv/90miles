@@ -43,6 +43,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## lo-que-dice-la-mar: the vessel broke for good under a rider with empty hands (what a hand held has its
 ## own line, OverboardTuning.dropped_broken).
 @export var broke_swim: PackedStringArray
+## The same when what carried them is alive (the turtle) and dived.
+@export var dived_swim: PackedStringArray
 ## coop-hands "Vigía": the line when a lookout takes the bow.
 @export var lookout_on: PackedStringArray
 ## piedra-al-frente: a rock or debris on the vessel's course, with the way to paddle, and the word after
@@ -65,6 +67,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var cutter_swim_west: PackedStringArray
 ## lo-que-dice-la-mar: the cutter has seen the vessel, to a rider in the water beside it.
 @export var cutter_swim_spotted: PackedStringArray
+## The same to a rider whose own board broke: the light is on a mate's.
+@export var cutter_adrift_spotted: PackedStringArray
 ## detalles-de-la-fauna: a navigator aboard reads a jellyfish bloom still beyond the north edge: on the
 ## vessel's own course, to its west, to its east.
 @export var bloom_ahead: PackedStringArray

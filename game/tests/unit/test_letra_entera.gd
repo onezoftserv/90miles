@@ -77,7 +77,7 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 	_lines_of(EstrechoTuning.standard(), ["opening", "beam_opening", "fisherman_opening", "fisherman_pages"], "estrecho", lists)
 	_lines_of(SwellTuning.standard(), ["from_west", "from_east", "held", "swept"], "swell", lists)
 	_lines_of(TrollTuning.standard(), ["bite", "landed", "snapped", "got_away"], "troll", lists)
-	_lines_of(OverboardTuning.standard(), ["dropped", "dropped_broken", "sank"], "overboard", lists)
+	_lines_of(OverboardTuning.standard(), ["dropped", "dropped_broken", "dropped_dived", "sank"], "overboard", lists)
 	_lines_of(BottleTuning.standard(), ["fished"], "bottle", lists)
 	_lines_of(FardoTuning.standard(), ["sight_line", "taken_line"], "fardo", lists)
 	_lines_of(RaftBaseTuning.standard(), ["sea_doused", "sea_eaten"], "stove", lists)

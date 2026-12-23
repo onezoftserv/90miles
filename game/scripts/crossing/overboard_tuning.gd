@@ -32,6 +32,8 @@ const PATH: String = "res://resources/overboard_tuning.tres"
 @export var dropped: PackedStringArray = PackedStringArray()
 ## lo-que-dice-la-mar: the same when they went in because the vessel broke: nothing to climb back on.
 @export var dropped_broken: PackedStringArray = PackedStringArray()
+## The same when what carried them is alive (the turtle) and dived.
+@export var dropped_dived: PackedStringArray = PackedStringArray()
 @export var sank: PackedStringArray = PackedStringArray()
 
 static var _standard: OverboardTuning = null
