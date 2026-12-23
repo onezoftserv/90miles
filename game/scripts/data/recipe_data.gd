@@ -137,7 +137,7 @@ enum Availability {
 @export var produce_count: int = 0
 ## In-game hours between yields (1 h = 30 s real time); 0 means no timed yield.
 @export var produce_every_game_hours: float = 0.0
-## WeatherData id that triggers one yield (rain catcher: squall).
+## WeatherData id that triggers one yield (rain catcher: squall; it takes any other rain as well).
 @export var produce_on_weather_id: StringName = &""
 
 @export_group("Animo")

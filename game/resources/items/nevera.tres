@@ -15,6 +15,7 @@ short_name_en = "cooler"
 weight = 2.0
 spawn_weight = 0.0
 kept_overboard = true
+floats = true
 id = &"nevera"
 name_es = "Nevera vacía"
 name_en = "Empty cooler"

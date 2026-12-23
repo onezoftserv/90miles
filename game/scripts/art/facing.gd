@@ -66,13 +66,26 @@ func observe(position: Vector2, delta: float) -> void:
 ## Turns to face along `way`: the larger axis wins and a tie faces sideways. la-gente-se-mueve D4: a look
 ## also turns its body to what it works on or strikes at.
 func turn(way: Vector2) -> void:
+	match way_of(way):
+		Vector2i.LEFT:
+			dir = Dir.LEFT
+			last_side = dir
+		Vector2i.RIGHT:
+			dir = Dir.RIGHT
+			last_side = dir
+		Vector2i.UP:
+			dir = Dir.UP
+		Vector2i.DOWN:
+			dir = Dir.DOWN
+
+
+## The one of the four ways a body turned along `way` faces: the larger axis, a tie sideways; ZERO for none.
+static func way_of(way: Vector2) -> Vector2i:
 	if way == Vector2.ZERO:
-		return
+		return Vector2i.ZERO
 	if absf(way.x) >= absf(way.y):
-		dir = Dir.LEFT if way.x < 0.0 else Dir.RIGHT
-		last_side = dir
-	else:
-		dir = Dir.UP if way.y < 0.0 else Dir.DOWN
+		return Vector2i.LEFT if way.x < 0.0 else Vector2i.RIGHT
+	return Vector2i.UP if way.y < 0.0 else Vector2i.DOWN
 
 
 ## Whether the drawn body moves faster than the dead zone.

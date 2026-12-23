@@ -1,0 +1,3 @@
+## 9. Milestone G
+- [x] `lo-armado-cumple`: what is set up does what its card says (2026-12-22): lamps hold the everyday crab, a small fire stands on the cliff, tied bundles and coolers float, any rain fills the catcher and stops the rack, a rotten catch is not hung and one that rots there says so, red crabs fall in the snare and the net, a ship's room is a bed, worn gloves stop the guao, a flare with nowhere to land stays in the hand, a man o' war stings the bare hand that kills it, and the libreta says what each thing made on the ground is for
+- [ ] Balance after `lo-armado-cumple`: whether a chismosa now makes a night too easy (it holds the beach's crabs off food, bait and holder), and whether a red crab beaten down by hand should leave meat, as one in a trap does

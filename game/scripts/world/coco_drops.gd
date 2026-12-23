@@ -189,9 +189,10 @@ func receive_drop(palm_index: int, at: Vector2, lands_in_s: float) -> void:
 func _warn(palm_index: int, at: Vector2, lands_in_s: float) -> void:
 	_drops.append([palm_index, at, lands_in_s])
 	# el-tiempo-se-ve-venir: the crown it comes from shakes first.
-	var look := palms[palm_index].get_node_or_null(NodePath(StructureLook.NODE_NAME)) as StructureLook if is_instance_valid(palms[palm_index]) else null
-	if look != null:
-		look.rattle()
+	if palm_index >= 0 and palm_index < palms.size() and is_instance_valid(palms[palm_index]):
+		var look := palms[palm_index].get_node_or_null(NodePath(StructureLook.NODE_NAME)) as StructureLook
+		if look != null:
+			look.rattle()
 	drop_warned.emit(palm_index, at, lands_in_s)
 	_redraw()
 
@@ -212,6 +213,7 @@ func _count_down(delta: float) -> Array[Array]:
 	_drops = still
 	for drop: Array in landed:
 		_cue(drop[1] as Vector2)
+		PropPop.thud(self, drop[1] as Vector2, GroundDust.colours(terrain.terrain_at(Vector2i(((drop[1] as Vector2) / TILE).floor()))) if terrain != null else GroundDust.SAND)
 	_redraw()
 	return landed
 
@@ -231,7 +233,7 @@ func _land(index: int, at: Vector2) -> void:
 			if amount > 0.0:
 				body.meters.harm(amount, DeathCause.OTHER)
 				knocked += 1
-	session.spawn_pickup(tuning.item_id, maxi(tuning.item_count, 1), at)
+	session.spawn_pickup(tuning.item_id, maxi(tuning.item_count, 1), at, 0.0, at + Vector2(0.0, -1.0))
 	drop_landed.emit(index, at, knocked)
 
 
@@ -296,7 +298,9 @@ func _draw_falls() -> void:
 		var nut: Texture2D = _nut_texture()
 		if nut == null:
 			continue
-		var up: float = roundf(tuning.fall_px * left_s / tuning.fall_s)
+		# las-manos-en-la-obra: it falls faster as it goes, and comes down on the same tick.
+		var gone: float = 1.0 - left_s / tuning.fall_s
+		var up: float = roundf(tuning.fall_px * (1.0 - gone * gone))
 		var at: Vector2 = (drop[1] as Vector2).round() - Vector2(nut.get_width() / 2.0, nut.get_height() / 2.0 + up).floor()
 		_falls.draw_texture(nut, at)
 

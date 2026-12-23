@@ -2,43 +2,63 @@
 
 [ext_resource type="Texture2D" path="res://assets/art/creatures/jejenes.png" id="1_sheet"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_0_0"]
+[sub_resource type="AtlasTexture" id="Cell_0"]
 atlas = ExtResource("1_sheet")
 region = Rect2(0, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1_0"]
+[sub_resource type="AtlasTexture" id="Cell_1"]
 atlas = ExtResource("1_sheet")
 region = Rect2(16, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_2_0"]
+[sub_resource type="AtlasTexture" id="Cell_2"]
 atlas = ExtResource("1_sheet")
 region = Rect2(32, 0, 16, 16)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_3_0"]
+[sub_resource type="AtlasTexture" id="Cell_3"]
 atlas = ExtResource("1_sheet")
 region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_4"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Cell_5"]
+atlas = ExtResource("1_sheet")
+region = Rect2(80, 0, 16, 16)
 
 [resource]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_0_0")
+"texture": SubResource("Cell_0")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_1_0")
+"texture": SubResource("Cell_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Cell_1")
 }],
 "loop": true,
 "name": &"idle",
-"speed": 1.5
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_2_0")
+"texture": SubResource("Cell_4")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_3_0")
+"texture": SubResource("Cell_5")
 }],
 "loop": true,
 "name": &"prick",
-"speed": 4.0
+"speed": 12.0
 }]

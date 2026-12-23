@@ -63,9 +63,9 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 		if property.type == TYPE_PACKED_STRING_ARRAY and (property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) != 0:
 			lists["crossing_text.%s" % property.name] = text.get(property.name)
 	var cutter := load("res://resources/cutter_tuning.tres") as CutterTuning
-	_lines_of(cutter, ["warn_start", "called_west", "called_east", "loudhailer", "spotted", "chase_hail", "passed", "lost", "caught", "in_port"], "cutter", lists)
+	_lines_of(cutter, ["warn_start", "warn_start_board", "warn_start_swim", "called_west", "called_east", "called_board_west", "called_board_east", "loudhailer", "spotted", "chase_hail", "passed", "lost", "caught", "in_port"], "cutter", lists)
 	var americans := load("res://resources/cutter_us_tuning.tres") as CutterTuning
-	_lines_of(americans, ["warn_start", "called_west", "called_east", "loudhailer", "spotted", "chase_hail", "passed", "lost", "caught", "in_port"], "cutter_us", lists)
+	_lines_of(americans, ["warn_start", "warn_start_board", "warn_start_swim", "called_west", "called_east", "called_board_west", "called_board_east", "loudhailer", "spotted", "chase_hail", "passed", "lost", "caught", "in_port"], "cutter_us", lists)
 	for id: String in ["cardumen", "naufrago", "otra_balsa", "tortuga_enredada"]:
 		var met := load("res://resources/encounter_%s.tres" % id) as EncounterTuning
 		_lines_of(met, ["taken_line", "lost_line", "sight_line"], id, lists)
@@ -82,7 +82,7 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 		lists["estrecho.fisherman_opening_more.%d" % i] = EstrechoTuning.standard().fisherman_opening_more[i]
 	_lines_of(SwellTuning.standard(), ["from_west", "from_east", "holding", "tied", "held", "swept"], "swell", lists)
 	_lines_of(TrollTuning.standard(), ["bite", "landed", "snapped", "got_away"], "troll", lists)
-	_lines_of(OverboardTuning.standard(), ["dropped", "sank"], "overboard", lists)
+	_lines_of(OverboardTuning.standard(), ["dropped", "dropped_broken", "dropped_dived", "sank"], "overboard", lists)
 	_lines_of(BottleTuning.standard(), ["fished"], "bottle", lists)
 	_lines_of(FardoTuning.standard(), ["sight_line", "taken_line"], "fardo", lists)
 	_lines_of(RaftBaseTuning.standard(), ["sea_doused", "sea_eaten"], "stove", lists)

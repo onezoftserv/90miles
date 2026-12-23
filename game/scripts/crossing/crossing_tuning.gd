@@ -121,6 +121,9 @@ const PLANK_ID: StringName = &"plank"
 @export var vigia_stand_s: float
 @export var vigia_lead_s: float
 @export var vigia_reach_tiles: float
+## lo-que-dice-la-mar: in the light's phases a raft with the lamp fitted sees every rock and debris this
+## many seconds before its usual warning (the longer of this and the vigía's lead, never both).
+@export var lamp_lead_s: float
 ## coop-hands "Achicador": a rider who plugged a leak plugs the next one within `achique_window_s`
 ## in `achique_hold_factor` of the plug hold.
 @export var achique_window_s: float
@@ -147,9 +150,9 @@ const PLANK_ID: StringName = &"plank"
 @export var max_gap_s: float
 @export var min_gap_s: float
 @export var rider_gap_factor: float
-## el-hoyo-azul (crossing "The outboard on the raft"): a crossing a fitted outboard's push would leave
-## shorter than this keeps its length and loses its worst beat instead (the boatman's tow's floor).
-@export var motor_min_left_s: float = 60.0
+## el-hoyo-azul (crossing "The outboard on the raft"): a fitted outboard's push never leaves a crossing
+## shorter than this (the boatman's tow's floor); one already this short loses its worst beat instead.
+@export var motor_min_left_s: float = 20.0
 ## The reef line comes this long before the end: two rocks this many tiles either side of its
 ## gap, the gap's lane within ±`reef_gap_lane_max`.
 @export var reef_before_end_s: float

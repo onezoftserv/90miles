@@ -58,6 +58,11 @@ func glyph_rects() -> Array[Rect2]:
 	return rects
 
 
+## Where the glyph of character `i`, in its outline, is in the atlas.
+func source(i: int) -> Rect2:
+	return Rect2(Vector2(GLYPHS.find(text[i]) * CELL.x, int(tone) * CELL.y), CELL)
+
+
 ## The digit atlas, from the theme.
 func atlas() -> Texture2D:
 	return get_theme_icon(&"atlas", &"HudDigits")
@@ -66,6 +71,4 @@ func atlas() -> Texture2D:
 func _draw() -> void:
 	var rects := glyph_rects()
 	for i: int in rects.size():
-		var index: int = GLYPHS.find(text[i])
-		var source := Rect2(Vector2(index * CELL.x, int(tone) * CELL.y), CELL)
-		draw_texture_rect_region(atlas(), Rect2(rects[i].position - Vector2.ONE, CELL), source)
+		draw_texture_rect_region(atlas(), Rect2(rects[i].position - Vector2.ONE, CELL), source(i))

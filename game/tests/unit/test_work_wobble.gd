@@ -1,8 +1,9 @@
 extends GutTest
 ## work-wobble (specs/art-pass "Work lands visibly", "Work tells respect Reducir destellos"), with
 ## exactly 1 player, offline (no hosting, no port, no second peer): a lone player's timed hold and a build's rising progress land ticks on this peer: the
-## worked thing's sprites shift a pixel and come back, two or three chips in the material's colour
-## fly, the material's tick is heard; work no material lists shows nothing; "Reducir destellos"
+## worked thing's sprites shift a pixel and come back, four to six chips in the material's colour
+## fly and lie where they land while the work goes on (las-manos-en-la-obra), the material's tick is
+## heard; work no material lists shows nothing; "Reducir destellos"
 ## leaves only the sound; the camera never moves; and nothing of the run is written. The body and
 ## the view are stepped by hand, so the times are exact. The checks read what an AudioManager of
 ## the test's own was asked for, never an audio device.
@@ -107,12 +108,17 @@ func test_the_table_is_sound_and_its_sounds_are_in_the_bank() -> void:
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
 	var hud_text := HudText.load_default()
 	for row: WorkFxRow in tuning.rows:
+		if row.id == &"bench":
+			# las-manos-en-la-obra: a craft at the bench is no prompt's hold and has no sound yet.
+			assert_eq(row.prompt_ids, [BodyTask.BENCH] as Array[StringName])
+			assert_eq(row.sound_id, &"", "the bench is silent")
+			continue
 		var sound: SoundData = bank.entry(row.sound_id)
 		assert_not_null(sound, "%s's tick is in the bank" % row.id)
 		assert_false(sound.loop, "%s's tick plays once" % row.id)
 		for prompt_id: StringName in row.prompt_ids:
 			assert_true(hud_text.prompt_verbs.has(prompt_id), "%s is a prompt the game shows" % prompt_id)
-	assert_true(tuning.chips_min >= 2 and tuning.chips_max <= 3, "two or three chips")
+	assert_true(tuning.chips_min >= 4 and tuning.chips_max <= 6, "four to six chips")
 	assert_true(tuning.wobble_px <= 2.0 and tuning.squash_px <= 2.0, "a pixel or two")
 
 
@@ -168,7 +174,7 @@ func test_solo_a_take_down_lands_ticks_chips_and_a_wobble() -> void:
 	assert_eq(ticks.size(), 0, "nothing lands at once")
 	_hold(0.05)
 	assert_eq(ticks, [&"wood"] as Array[StringName], "the first tick, in wood")
-	assert_between(fx.chip_count(), 2, 3, "two or three chips")
+	assert_between(fx.chip_count(), 4, 6, "four to six chips")
 	var wood: WorkFxRow = tuning.row_for(&"dismantle")
 	for colour: Color in fx.chip_colours():
 		assert_true(wood.colours.has(colour), "a chip is in the material's colour")
