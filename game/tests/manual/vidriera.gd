@@ -31,7 +31,7 @@ var crossing: Crossing
 var _failed: bool = false
 var _is_bare: bool = false
 var _said: Array[SpeechBubble] = []
-var _layers: Array[CanvasLayer] = []
+var _layers: Array[Node] = []
 var _settings_path: String = ""
 var _walks: Dictionary[int, MoveIntent] = {}
 ## Words of the game that a picture counts on, until they are read on screen.
@@ -87,13 +87,16 @@ func _process(_delta: float) -> void:
 	if not _is_bare or not is_instance_valid(session):
 		return
 	# Both show themselves when they have something to say.
-	for layer: CanvasLayer in _layers:
-		if is_instance_valid(layer):
-			layer.visible = false
+	for each: Node in _layers:
+		if is_instance_valid(each):
+			each.set(&"visible", false)
 	for peer: int in session.peer_ids():
 		var tag := body(peer).get_node_or_null(NodePath(BodyMarks.TAG_NAME)) as CanvasItem
 		if tag != null:
 			tag.visible = false
+			# A name on a layer of its own goes by itself.
+			for layer: Node in tag.find_children("*", "CanvasLayer", true, false):
+				(layer as CanvasLayer).visible = false
 		var bubble := body(peer).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 		if bubble != null and not _said.has(bubble):
 			bubble.visible = false
@@ -203,15 +206,15 @@ func clear_papers() -> void:
 
 
 ## Without the HUD: for the shots that are only a picture. The game's own lines over the players' heads
-## go with it, and only what `say` puts there stays.
+## go with it, and so do their names and the notes taken on an animal; only what `say` puts there stays.
 func bare(is_bare: bool = true) -> void:
 	_is_bare = is_bare
 	shell.hud.visible = not is_bare
 	_layers.clear()
-	for kind: String in ["RestOverlay", "CrossingHud"]:
+	for kind: String in ["RestOverlay", "CrossingHud", "ApuntesKeeper"]:
 		for node: Node in get_tree().root.find_children("*", kind, true, false):
-			_layers.append(node as CanvasLayer)
-			(node as CanvasLayer).visible = not is_bare
+			_layers.append(node)
+			node.set(&"visible", not is_bare)
 
 
 ## Run flags, as the story sets them.
