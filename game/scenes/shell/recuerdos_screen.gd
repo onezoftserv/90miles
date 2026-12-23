@@ -46,8 +46,11 @@ const EASING_ITEMS: String = "coco y madera +%d%%"
 const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
 ## una-meta-a-tu-alcance: the same for the run summary, without the patrol and the fall.
 const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
+## a-las-claras: the same when the level has not moved.
+const EASING_SAME: String = "La próxima viene igual de suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
-const LEVEL_STEPS: String = "Si pierdes, la ayuda sube %s; si llegas, baja %s."
+## a-las-claras: and a run given up or cut short, which is neither. One more row and the page outgrows the screen's edges.
+const LEVEL_STEPS: String = "Si pierdes, la ayuda sube %s; si llegas, baja %s; si lo dejas a medias, igual."
 ## cada-oficio-cumple: a guest's own level eases nothing in somebody else's run.
 const LEVEL_OF_HOST: String = "En partida ajena cuenta la ayuda de quien hospeda."
 const ONE_LEVEL: String = "un nivel"
@@ -393,10 +396,11 @@ static func easing_text(level: int, landed: bool = false) -> String:
 		_eased_hits(at), roundi((1.0 - Experiencia.raft_wear_factor(at, tuning)) * 100.0)] + " " + steps
 
 
-## una-meta-a-tu-alcance: what `level` eases, in one short line for the run summary; "" for none.
-static func short_easing_text(level: int) -> String:
+## una-meta-a-tu-alcance: what `level` eases, in one short line for the run summary; "" for none. `same`: it is what
+## the run before had too.
+static func short_easing_text(level: int, same: bool = false) -> String:
 	var at: int = Experiencia.clamp_level(level, Experiencia.tuning())
-	return Habla.t(EASING_SHORT) % [_eased_drains(at), _eased_items(at), _eased_hits(at)] if at > 0 else ""
+	return Habla.t(EASING_SAME if same else EASING_SHORT) % [_eased_drains(at), _eased_items(at), _eased_hits(at)] if at > 0 else ""
 
 
 # How much slower thirst and hunger are at level `at`, in per cent.

@@ -61,6 +61,13 @@ This list is not every joke. It is the ones that were told by several people unt
 | The raft's previous owner | the hole of Balsa de segunda mano |
 | How you came out in the photo; the ID photo nobody would know you by | the plane and the drone of Ya tienes expediente |
 | The clothes that go back and forth in the post, somebody who mails herself, a hen in the oven | your aunt's box (El encargo) |
+| Lunch was him, for once | the logro for the shark |
+| Transferring the case | the logro for driving off a boss |
+| The one with the binoculars loses his bonus | the logro for never being caught |
+| The evil twin who isn't in any ending | the logro for four endings |
+| The good china, for looking at | the foot of the logros' page |
+| Your mother says you can't do a thing | the logro for the seven oficios |
+| The two logbooks that both gossip about you | the title's question (`dos-casas-una-libreta`) |
 
 ## Forms that wear out
 

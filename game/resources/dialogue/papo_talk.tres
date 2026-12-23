@@ -213,7 +213,7 @@ script = ExtResource("3_line")
 id = &"papo_ending_beach"
 speaker_id = &"narrator"
 text_es = "Papo vira pa'trás y le da dos palmadas a la Florida, como a su Chevy: «Cosa de na', mijo. Diez minutos y la dejo nueva»."
-text_en = "Papo turns back and gives Florida two pats, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
+text_en = "Papo turns back and gives Florida two pats, as if she were his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach"]
@@ -1479,7 +1479,7 @@ script = ExtResource("3_line")
 id = &"papo_mar_borda_1"
 speaker_id = &"papo"
 text_es = "¡Se me bajó gente en marcha! ¡Pa'rriba, que esto no para!"
-text_en = "Somebody got off while we're moving! Hop back on!"
+text_en = "Somebody got off and we're still moving! Hop back on!"
 emotion = 4
 slot = &"borda"
 

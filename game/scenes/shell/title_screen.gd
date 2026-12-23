@@ -67,6 +67,7 @@ const CRASHED: String = "La última vez el juego se cerró de golpe. Cuéntalo e
 
 ## The most a row of the goal takes across the title.
 const GOAL_PX: float = 480.0
+const GOAL_ROWS: int = 2
 
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
@@ -164,15 +165,17 @@ func _ready() -> void:
 ## una-meta-a-tu-alcance: under the name of the game, what `perfil` is closest to: the same line the last
 ## run's summary ended on. Nothing before the first run.
 func show_goal(perfil: Perfil) -> void:
-	say_goal(Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else "")
+	var next: Recuerdos.Goal = Recuerdos.closest(perfil if perfil != null and perfil.runs > 0 else null)
+	say_goal(next.line, next.full)
 	# las-paginas-claras: something won that has not been looked at waits in there.
 	NewBadge.show_on(_menu.get_node(^"Recuerdos") as Button, perfil != null and not perfil.unseen.is_empty())
 
 
 ## a-la-entrada: `words` on a dark plate with the objective's flag, as wide as they are and two rows at most, so
-## they are read over any part of the sky; no plate with nothing to say.
-func say_goal(words: String) -> void:
-	goal.text = words
+## they are read over any part of the sky; no plate with nothing to say. a-las-claras: `full` in their place when it
+## takes no more rows than that.
+func say_goal(words: String, full: String = "") -> void:
+	goal.text = full if not full.is_empty() and HudStyle.rows_in(goal, full, GOAL_PX) <= GOAL_ROWS else words
 	HudStyle.even(goal, GOAL_PX)
 	goal_plate.visible = not words.is_empty()
 
@@ -235,6 +238,12 @@ func tell_guest_run(host_name: String, index: int, ask: bool) -> void:
 	var join := _menu.get_node(^"Join") as Button
 	if join.has_focus():
 		_hint_beside(join, _guest_waits)
+
+
+## a-las-claras: whoever comes from reading that a run still waits for them finds the way back in under their hand.
+func point_at_join() -> void:
+	if not _guest_waits.is_empty():
+		focus_button(&"Join")
 
 
 ## "Hospedar partida": straight to the lobby, or first which run while the party's waits.

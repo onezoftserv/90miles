@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Tengo una clave
-The window "¿Qué oficio llevas?" that "Jugar solo" opens SHALL have a button «Tengo una clave» / "I have a code", and so SHALL the host's lobby, but not a lobby that waits to go on with a kept trip, nor a client's. It SHALL open a window headed «¿Cuál es la clave?» / "What's the code?" with a field, «Pegar» / "Paste", «Usar» / "Use it" and «Volver» / "Back", and always the line «Un viaje con clave no suma: se va por gusto.» / "A run with a code doesn't count. You go for the fun of it." Under the field one line SHALL say, as the player writes, what the text is:
+The window "¿Qué oficio llevas?" that "Jugar a solas" opens SHALL have a button «Tengo una clave» / "I have a code", and so SHALL the host's lobby, but not a lobby that waits to go on with a kept trip, nor a client's. It SHALL open a window headed «¿Cuál es la clave?» / "What's the code?" with a field, «Pegar» / "Paste", «Usar» / "Use it" and «Volver» / "Back", and always the line «Un viaje con clave no suma: se va por gusto.» / "A run with a code doesn't count. You go for the fun of it." Under the field one line SHALL say, as the player writes, what the text is:
 
 | The text | The line |
 | --- | --- |
@@ -16,7 +16,7 @@ The window "¿Qué oficio llevas?" that "Jugar solo" opens SHALL have a button �
 
 #### Scenario: Solo, from a chat
 - **GIVEN** one offline player who copied a friend's whole message
-- **WHEN** they press "Jugar solo", "Tengo una clave", "Pegar" and "Usar"
+- **WHEN** they press "Jugar a solas", "Tengo una clave", "Pegar" and "Usar"
 - **THEN** the oficio window shows "Clave: guagua mango chancleta bolero", and picking Músico starts that trip as a Músico
 
 #### Scenario: Solo, with a gamepad

@@ -432,7 +432,7 @@ script = ExtResource("3_dl")
 id = &"propia_norte_2_2"
 speaker_id = &"player"
 text_es = "El cielo se cerró sin avisar, igual que la pila en mi casa. Sin sol no se saca agua, y el mar sigue creciendo."
-text_en = "The sky shut without warning, like the tap at my place. No sun, no water from the still, and the sea keeps building."
+text_en = "The sky shut off without warning, like the tap at my place. No sun, no water from the still, and the sea keeps building."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_2_3"]

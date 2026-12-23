@@ -67,7 +67,10 @@ func show_entry(entry: Dictionary, look: Dictionary = {}, own: bool = true) -> v
 	_show_figure(entry.get("dead", false), look)
 	_show_end(entry)
 	var player_name: String = entry.get("name", GameSettings.DEFAULT_NAME)
-	if entry.get("dead", false):
+	if entry.get("cause", &"") == DeathCause.REMOVED:
+		# se-acabo-pa-todos: they went, and their time to come back is over. Nobody saw them die.
+		fate.text = Habla.t("%s: Se desconectó") % player_name
+	elif entry.get("dead", false):
 		fate.text = Habla.t("%s: Murió (%s)") % [player_name, entry.get("cause_label", "")]
 	elif entry.get("cut", false):
 		# aunque-se-caiga: nobody here knows how it ended for them.
