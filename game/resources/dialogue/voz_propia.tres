@@ -1167,6 +1167,48 @@ script = ExtResource("2_ds")
 state = &"cave_open"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cave_open_2"), SubResource("Line_propia_cave_open_3")])
 
+[sub_resource type="Resource" id="Line_propia_hollow_shut_2"]
+script = ExtResource("3_dl")
+id = &"propia_hollow_shut_2"
+speaker_id = &"player"
+text_es = "Un hueco hondo entre las piedras, y adentro, el mar. Vuelvo con la marea baja."
+text_en = "A deep hollow in the rocks, with the sea in it. I'll be back at low tide."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_hollow_shut_3"]
+script = ExtResource("3_dl")
+id = &"propia_hollow_shut_3"
+speaker_id = &"player"
+text_es = "Ese hueco de las piedras 'tá lleno hasta arriba. Vuelvo cuando baje la marea."
+text_en = "That hollow in the rocks is full to the brim. I'll be back when the tide goes out."
+emotion = 5
+
+[sub_resource type="Resource" id="State_hollow_shut"]
+script = ExtResource("2_ds")
+state = &"hollow_shut"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_hollow_shut_2"), SubResource("Line_propia_hollow_shut_3")])
+
+[sub_resource type="Resource" id="Line_propia_hollow_open_2"]
+script = ExtResource("3_dl")
+id = &"propia_hollow_open_2"
+speaker_id = &"player"
+text_es = "El mar destapó un hueco entre las piedras. En el fondo hay una grieta."
+text_en = "The sea took the lid off a hollow in the rocks. There's a crack at the bottom."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_hollow_open_3"]
+script = ExtResource("3_dl")
+id = &"propia_hollow_open_3"
+speaker_id = &"player"
+text_es = "Se vació el hueco de las piedras. Abajo hay una grieta, y cabe una mano."
+text_en = "The hollow in the rocks has emptied out. There's a crack down there, and a hand fits in."
+emotion = 5
+
+[sub_resource type="Resource" id="State_hollow_open"]
+script = ExtResource("2_ds")
+state = &"hollow_open"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_hollow_open_2"), SubResource("Line_propia_hollow_open_3")])
+
 [sub_resource type="Resource" id="Line_propia_norte_2_noche_2"]
 script = ExtResource("3_dl")
 id = &"propia_norte_2_noche_2"
@@ -1192,5 +1234,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_2_noche_2"), 
 script = ExtResource("1_dd")
 name_es = "Lo que dice el jugador de otra manera"
 kind = 9
-states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open"), SubResource("State_norte_2_noche")])
+states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open"), SubResource("State_hollow_shut"), SubResource("State_hollow_open"), SubResource("State_norte_2_noche")])
 id = &"voz_propia"
