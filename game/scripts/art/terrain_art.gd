@@ -44,6 +44,17 @@ const CORNER_SIDES: Dictionary[int, Array] = {
 	SW: [Vector2i(-1, 0), Vector2i(0, 1)],
 	SE: [Vector2i(1, 0), Vector2i(0, 1)],
 }
+## el-hilo-de-arena: the sides across which a cell can be linked to a neighbour, and the corners of each. A strip
+## of land one cell wide has no land corner, so its masks alone draw a row of islets: a cell whose neighbour is
+## land while both corners of the side between them are water is linked to it there (`links`).
+const LINK_SIDES: Dictionary[int, Vector2i] = {1: Vector2i(0, -1), 2: Vector2i(1, 0), 4: Vector2i(0, 1), 8: Vector2i(-1, 0)}
+const LINK_CORNERS: Dictionary[int, int] = {1: NW | NE, 2: NE | SE, 4: SW | SE, 8: NW | SW}
+## The thin pieces of a layer's sheet, by 16 x corner mask + links, in the order they stand from the art data's
+## `thin_row` (tools/art/terrain.py THINS).
+const THIN_PIECES: Array[int] = [
+	1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
+	18, 20, 22, 36, 40, 44, 52, 65, 66, 67, 82, 129, 136, 137, 168, 193,
+]
 ## The four cells that share each corner, as offsets from the cell.
 const CORNER_CELLS: Dictionary[int, Array] = {
 	NW: [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)],
@@ -171,7 +182,11 @@ static func tile(layer: StringName, cell: Vector2i, layout_id: StringName, terra
 	var row: int = art.plain_row.get(kind, 0) if layer == PLAIN else 0
 	var source: int = art.source_of[layer]
 	var atlas: Vector2i
-	if sand != FULL and layer != SAND:
+	var strip: int = thin(layer, cell, own, terrain, pools, palms)
+	if layer == PLAIN and strip >= 0:
+		source = art.plain_thin_sources[kind]
+		atlas = Vector2i(strip, sand)
+	elif sand != FULL and layer != SAND:
 		source = art.shore_source_of[layer]
 		# A lone sand cell (mask 0) keeps the cut piece: the fit, and so its variants, start at mask 1.
 		var block: int = row if layer == PLAIN else (shore_row(layer, cell, layout_id) if sand != 0 else 0)
@@ -182,8 +197,12 @@ static func tile(layer: StringName, cell: Vector2i, layout_id: StringName, terra
 		atlas = Vector2i(own, row)
 	else:
 		var piece: int = slope(layer, cell, terrain, pools, palms)
+		var row_of: int = art.slope_row
+		if piece < 0:
+			piece = strip
+			row_of = art.thin_row
 		@warning_ignore("integer_division")
-		atlas = Vector2i(own % COLUMNS, own / COLUMNS) if piece < 0 else Vector2i(piece % COLUMNS, art.slope_row + piece / COLUMNS)
+		atlas = Vector2i(own % COLUMNS, own / COLUMNS) if piece < 0 else Vector2i(piece % COLUMNS, row_of + piece / COLUMNS)
 	return {&"source": source, &"atlas": atlas, &"alternative": 0}
 
 
@@ -282,6 +301,32 @@ static func slope(layer: StringName, cell: Vector2i, terrain: GridTerrain, pools
 			if SLOPE_CORNERS.has(theirs) and _on_stair(layer, next, theirs, terrain, pools, palms):
 				return SLOPE_CORNERS.size() + inner
 	return -1
+
+
+## el-hilo-de-arena: the thin piece `cell` takes on `layer`, or -1: its mask `own` with an arm to every neighbour
+## its corners leave it cut from. Only a layer whose sheet holds them, and a plain ground with a source of them,
+## has them. Drawing only.
+static func thin(layer: StringName, cell: Vector2i, own: int, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i] = []) -> int:
+	if not (data().plain_thin_sources.has(terrain.terrain_at(cell)) if layer == PLAIN else data().thin_layers.has(layer)):
+		return -1
+	var found: int = links(layer, cell, own, terrain, pools, palms)
+	return THIN_PIECES.find(16 * own + found) if found != 0 else -1
+
+
+## The sides across which `cell`, whose corner mask is `own`, meets a member of `layer` with no land corner
+## between them, as the bits of LINK_SIDES. A tide pool stands by itself, a ring of sand round its water: it is
+## land to its corners, but no arm leaves it and none reaches it.
+static func links(layer: StringName, cell: Vector2i, own: int, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i] = []) -> int:
+	var kind: DataEnums.Terrain = terrain.terrain_at(cell)
+	var found: int = 0
+	if layer == SAND and pools.has(cell):
+		return found
+	for side: int in LINK_SIDES:
+		if layer == SAND and pools.has(cell + LINK_SIDES[side]):
+			continue
+		if own & LINK_CORNERS[side] == 0 and _counts(layer, cell + LINK_SIDES[side], kind, terrain, pools, palms):
+			found |= side
+	return found
 
 
 # True when both diagonal neighbours the slope of a cell with land at `corner` alone runs between
