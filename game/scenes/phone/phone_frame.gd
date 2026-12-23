@@ -3,8 +3,8 @@ extends Node
 ## con-los-dedos: the game on a phone. The game itself (GameShell) is the one a computer runs, drawn in a
 ## view of exactly 640×360 in the middle of the glass; this is what stands round it: the scale that fits,
 ## the touch buttons over it and in the bars at its sides, each finger's way to the right place, and
-## the phone's own habits (the back gesture, leaving the app). The project starts here only with the
-## "mobile" feature (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
+## the phone's own habits (the back gesture, leaving the app). On a phone PhoneDoor brings the program here once
+## the game is ready (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const EVEN_DOTS: Shader = preload("res://scenes/phone/even_dots.gdshader")
@@ -54,6 +54,8 @@ var surface: PhoneSurface = PhoneSurface.new()
 var edges: PhoneEdges = PhoneEdges.new()
 ## que-duerma-la-pantalla: when the phone may put its screen out.
 var nap: PhoneNap = PhoneNap.new()
+## con-el-telefono-callao: whether the phone can be heard.
+var quiet: PhoneQuiet = PhoneQuiet.new()
 ## a-su-paso: how many pictures a second it is asked for. Its screen may offer 120: the game moves at 60.
 var pace: PhonePace = PhonePace.new()
 ## telefono-humilde: what is looked at in every other picture when there are 30.
@@ -241,6 +243,8 @@ func _exit_tree() -> void:
 	(multiplayer as SceneMultiplayer).root_path = _before[&"root"]
 	# Last: the window laid the glass out once more as it got its scale back.
 	SiteArrow.frame = SiteArrow.FRAME
+	controls.place_written(false)
+	WrittenSounds.unasked = false
 
 
 # The prompts' letters for the buttons, after every other letter of the game's two fonts.
@@ -271,6 +275,7 @@ func _lay_out() -> void:
 	if _speed != null:
 		print("PHONE NUMBERS %s" % Vector2i(readout_numbers().get_center()))
 	SiteArrow.frame = SiteArrow.FRAME if TouchNames.away else controls.arrow_frame()
+	controls.place_written(not TouchNames.away)
 	_place_picture()
 
 
@@ -311,6 +316,9 @@ func _process(delta: float) -> void:
 	_keep_pace(delta)
 	edges.keep(fit, TouchNames.glass() and is_played())
 	nap.pass_time(delta, controls.mode == TouchControls.Mode.PLAY or NetManager.is_online())
+	if quiet.pass_time(delta) and _speed != null:
+		print("PHONE SOUND %d" % quiet.heard)
+	WrittenSounds.unasked = quiet.writes(shell.settings)
 	if shell.settings.left_handed != controls.left_handed:
 		_lay_out()
 	if _speed != null:
@@ -503,8 +511,11 @@ func _input(event: InputEvent) -> void:
 
 # con-mando-y-teclas: whether the player plays on the glass or with something in their hands.
 func _watch_hands(event: InputEvent) -> void:
-	nap.touched()
-	_stirred = true
+	var pushed := event as InputEventJoypadMotion
+	# A stick at rest drifts: nobody is there.
+	if pushed == null or absf(pushed.axis_value) >= InputLabels.PUSHED:
+		nap.touched()
+		_stirred = true
 	var touch := event as InputEventScreenTouch
 	if touch != null and touch.pressed:
 		_down[touch.index] = true
@@ -529,6 +540,7 @@ func put_glass(there: bool) -> void:
 	words.in_fingers(there)
 	controls.visible = there
 	SiteArrow.frame = controls.arrow_frame() if there else SiteArrow.FRAME
+	controls.place_written(there)
 	if there:
 		_name_buttons(InputLabels.Device.GAMEPAD)
 
@@ -557,9 +569,13 @@ func _land(finger: int, at: Vector2) -> void:
 		# What it covered is not what this finger meant.
 		if not readout_numbers().has_point(at):
 			return
+	if _asleep():
+		if not controls.press_asleep(finger, fit.to_units(at)):
+			_keeper().ask_wake()
+		return
 	if finger != _showed_by and controls.press(finger, fit.to_units(at)):
 		return
-	if not _asleep() and not _list_open() and bag.press(finger, _on_picture(at)):
+	if not _list_open() and bag.press(finger, _on_picture(at)):
 		return
 	if _map() != null and _map().press(finger, _on_picture(at)):
 		return
@@ -572,7 +588,7 @@ func _land(finger: int, at: Vector2) -> void:
 		# Whoever tries it can choose with their own eyes.
 		pace.by_hand = PhonePace.EVEN if Engine.max_fps == PhonePace.FULL else PhonePace.FULL
 		return
-	if _close_list(_on_picture(at)) or _get_up():
+	if _close_list(_on_picture(at)):
 		return
 	if _panel_finger < 0 and panels.press(_hud(), _on_picture(at)):
 		_panel_finger = finger
@@ -591,15 +607,7 @@ func _land(finger: int, at: Vector2) -> void:
 		_pressed.notification(Control.NOTIFICATION_SCROLL_BEGIN)
 
 
-# en-la-mano: a tap anywhere gets a player who sleeps or sits up, as any key does; the island never hears the
-# pointer. It touches nothing else.
-func _get_up() -> bool:
-	if not _asleep():
-		return false
-	_keeper().ask_wake()
-	return true
-
-
+# en-la-mano: a tap anywhere gets a player who sleeps or sits up, as any key does.
 func _asleep() -> bool:
 	return controls.mode == TouchControls.Mode.PLAY and _keeper() != null and _keeper().local_state() != RestKeeper.State.AWAKE
 
@@ -701,9 +709,13 @@ func _close_list(at: Vector2) -> bool:
 
 
 ## Where a tap at `at` goes: there, or on the nearest button or text field within a finger's width that
-## nothing covers. On a button that cannot be pressed now it does nothing, as a click.
+## nothing covers. On a button that cannot be pressed now it does nothing, as a click. The cells of a volume take
+## the finger that is on them, whatever stands beside.
 func _aimed(at: Vector2) -> Vector2:
 	if _list_open():
+		return at
+	_point(at, false)
+	if view.gui_get_hovered_control() is LevelBar:
 		return at
 	var near: Array[Control] = _tappable().filter(func(control: Control) -> bool: return _off(control, at) < TAP_REACH)
 	near.sort_custom(func(a: Control, b: Control) -> bool: return _off(a, at) < _off(b, at))

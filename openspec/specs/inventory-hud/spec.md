@@ -1641,6 +1641,19 @@ The foot of every window whose rows are chosen with the arrows (a talk's choices
 - **WHEN** the trade panel opens
 - **THEN** its foot reads "[↑/↓] Mover  [E] Cambiar  [Esc] Salir"
 
+### Requirement: No line covers what a press does
+At either size of letters the interact prompt and what the local player says SHALL NOT share a place with the line under the objective about resting, nor with each other: the prompt steps under that line, and what is said under the player moves clear of the prompt. With no such line on show nothing moves. The rule holds for exactly 1 player.
+
+#### Scenario: Solo beside the raft, by day
+- **GIVEN** one offline player with large letters beside a finished raft, in the sun
+- **WHEN** the line says where to wait for the night
+- **THEN** the raft's prompt stands under it, and its first row reads whole
+
+#### Scenario: Solo, a word as the launch begins
+- **GIVEN** one offline player whose line hangs under them
+- **WHEN** the prompt of the work that begins goes there
+- **THEN** both can be read
+
 ### Requirement: What a press put in is said
 When a player's press on a build site or a raft's job, or their choice in the raft's list, puts materials in, that player's notice row SHALL say what went in, in the recipe's order, with the sound of a thing set down: "Pusiste: Madera de la costa x4, Cámara x1, Soga x3". A heavy find that goes in from their hands is said the same way. In co-op the host tells only the player who pressed. Solo the same.
 

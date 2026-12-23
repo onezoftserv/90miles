@@ -154,6 +154,18 @@ func test_solo_a_new_scene_is_read_to_its_end() -> void:
 	assert_eq(card.texts().size(), 2, "a press writes the next, as ever")
 
 
+func test_on_a_phones_glass_the_hint_names_the_phones_own_back() -> void:
+	InputLabels.current = InputLabels.Device.GAMEPAD
+	TouchNames.on = true
+	var said: String = _card(true).hint.text
+	TouchNames.away = true
+	var with_a_gamepad: String = _card(true).hint.text
+	TouchNames.away = false
+	TouchNames.on = false
+	assert_eq(said, "Pulsa para seguir · «Atrás» del teléfono: al resumen", "no button of the glass is there to be named")
+	assert_eq(with_a_gamepad, LibretaEnding.HINT_KNOWN % InputLabels.close_label(InputLabels.Device.GAMEPAD))
+
+
 func test_the_hint_names_the_gamepads_button() -> void:
 	InputLabels.current = InputLabels.Device.GAMEPAD
 	var card := _card(true)
