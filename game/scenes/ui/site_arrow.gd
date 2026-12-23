@@ -5,7 +5,7 @@ extends Control
 ## line from the view's centre to the site crosses `frame`, which keeps it off the HUD's windows, the
 ## horizon band and the bottom band. The art comes in two kit icons, a straight and a diagonal arrow,
 ## turned by quarter turns into eight directions: pixel art is never turned to any other angle. It
-## reads the site by name, never another build site or anything secret. Drawing only.
+## reads the site by name and what the goal is about, never another build site or anything secret. Drawing only.
 ## la-pantalla-responde: when the site leaves the view the arrow nudges twice the way it points, and then
 ## stands still: not when a window that covered it goes, nor again within QUIET_MS.
 
@@ -41,7 +41,8 @@ var local_peer: int = CoopSession.HOST_ID
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## Whether the HUD wants the arrow away (a screen, the crafting list or a sign note).
 var held: bool = false
-## no-ha-pasado: the goal is a roof against the hurricane: the arrow points at `shelter` (session pixels made
+## no-ha-pasado: the goal leads somewhere else than the raft (a roof against the hurricane, la-otra-salida: another
+## way off): the arrow points at `shelter` (session pixels made
 ## global), and at nothing when that is not finite: a pit to dig, or a player already under cover.
 var sheltering: bool = false
 var shelter: Vector2 = Vector2.INF

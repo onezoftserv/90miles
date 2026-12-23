@@ -49,10 +49,18 @@ signal set_piece_pressed(site: SetPieceSite)
 signal tapped_a_hold
 ## la-pantalla-responde: a timed hold was seen through on this screen. For a sound.
 signal hold_finished
+## aqui-no: a press with nothing in reach to take it: the HUD says why the thing in hand is not set up here.
+signal pressed_on_nothing
 
+## la-otra-salida: the raft's sail, the crossing it is for and the weather that one needs.
+const SAIL_FITTING: StringName = &"raft_vela"
+const SAIL_ROUTE: StringName = &"tarp_sail"
+const BREEZE: StringName = &"brisa"
+## aqui-no: seconds a prompt has to be gone for a press to be about nothing it offered.
+const OFFER_GONE_S: float = 1.0
 const INTERACT_ACTION: StringName = &"interact"
 ## a-la-primera: the words of the raft's work point while the raft is whole.
-const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
+const RAFT_WHOLE_WORK: StringName = Raft.WHOLE_WORK
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
@@ -157,6 +165,8 @@ var _knows_ringless: bool = false
 # many rings they have filled (a person to talk to looks like one press).
 var _tapped: Interactable = null
 var _tapped_ago_s: float = 0.0
+# aqui-no: the seconds since the prompt last offered something.
+var _offered_ago_s: float = 0.0
 # sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
 var _pressed_s: float = 0.0
 var _stood: bool = false
@@ -295,6 +305,18 @@ static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, loc
 ## none when no boat would see it or the route is not seen at launch. It never refuses the launch.
 static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	return route_launch_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, player, run_session, words, locale)
+
+
+## la-otra-salida (ui-shell "The sail and the breeze"): with the sail fitted, on an island that has the crossing
+## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too.
+static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if raft == null or run_session == null or run_session.climate == null or not raft.fittings.has(SAIL_FITTING):
+		return shown
+	var routes := run_session.get_node_or_null(^"Routes") as IslandRoutes
+	if routes != null and routes.offers(SAIL_ROUTE):
+		shown.append(words.line(&"sail_breeze" if run_session.climate.weather_id == BREEZE else &"sail_calm", locale))
+	return shown
 
 
 ## la-caleta: the same warning for any `route` seen at launch, boarded where `player` stands: a carrier
@@ -634,6 +656,7 @@ func tick(delta: float) -> void:
 	var let_go: bool = _was_held and not held
 	_was_held = held
 	_tapped_ago_s += delta
+	_offered_ago_s = 0.0 if visible else _offered_ago_s + delta
 	if fresh:
 		_held_s = 0.0
 	elif held:
@@ -665,6 +688,9 @@ func tick(delta: float) -> void:
 		target = _pick()
 	elif fresh:
 		_lock_pressed()
+		# What showed a moment ago is what the press was for: picked up by it, or a hutía that ran.
+		if target == null and _offered_ago_s >= OFFER_GONE_S:
+			pressed_on_nothing.emit()
 	elif not _press.keeps(body, LOCK_REACH_PX):
 		target = null
 	if target == null:
@@ -711,6 +737,7 @@ func tick(delta: float) -> void:
 	if raft != null and target == raft.interactable:
 		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
+		shown.append_array(sail_lines(raft, session, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
