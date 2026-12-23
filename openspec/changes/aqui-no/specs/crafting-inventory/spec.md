@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: What is in hand says where
-When a player presses interact with nothing in reach to take the press, holding a line away from deep water, a spear or a net out of the shallows, or a trap off the sand, the notice row SHALL say where it does its work, naming the item: "%s: arrímate a donde el agua es honda.", "%s: eso es en lo bajito, con los pies en el fondo." or "%s: eso se arma en la arena.". It goes before what the ground says. Exactly 1 player, offline, the same.
+When a player presses interact with nothing in reach to take the press, holding a line away from deep water, a spear or a net out of the shallows, or a trap off the sand, the notice row SHALL say where it does its work, naming the item: "%s: arrímate a donde el agua es honda.", "%s: eso es en lo bajito, con los pies en el fondo." or "%s: eso se arma en la arena.". It goes before what the ground says. For a second after a prompt went, neither is said. Exactly 1 player, offline, the same.
 
 #### Scenario: Solo, the line inland
 - **GIVEN** exactly one offline player with the nylon and hook in hand, far from deep water and from anything to press

@@ -72,6 +72,8 @@ func _press() -> String:
 	hud.notice.clear()
 	body.intent.interact_held = false
 	hud.prompt.tick(0.1)
+	hud.prompt.tick(InteractPrompt.OFFER_GONE_S)
+	hud.prompt.tick(0.1)
 	body.intent.interact_held = true
 	hud.prompt.tick(0.1)
 	body.intent.interact_held = false
@@ -134,6 +136,19 @@ func test_solo_what_is_in_hand_says_where_it_works() -> void:
 	_stand_on(DataEnums.Terrain.SHALLOWS)
 	_press()
 	assert_true(hud.prompt.offers_press(), "in the shallows the spear has its own prompt")
+
+
+func test_solo_a_press_that_comes_late_says_nothing() -> void:
+	_carry(&"spear")
+	_stand_on(DataEnums.Terrain.SHALLOWS)
+	hud.prompt.tick(0.1)
+	assert_true(hud.prompt.offers_press())
+	_stand_on(DataEnums.Terrain.ROCK)
+	hud.prompt.tick(0.1)
+	hud.notice.clear()
+	body.intent.interact_held = true
+	hud.prompt.tick(0.1)
+	assert_eq(hud.notice.shown_text(), "", "what was there a moment ago is what the press was for")
 
 
 func test_solo_the_lines_fit_the_row_in_both_languages() -> void:

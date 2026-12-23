@@ -54,6 +54,8 @@ signal pressed_on_nothing
 const SAIL_FITTING: StringName = &"raft_vela"
 const SAIL_ROUTE: StringName = &"tarp_sail"
 const BREEZE: StringName = &"brisa"
+## aqui-no: seconds a prompt has to be gone for a press to be about nothing it offered.
+const OFFER_GONE_S: float = 1.0
 const INTERACT_ACTION: StringName = &"interact"
 ## a-la-primera: the words of the raft's work point while the raft is whole.
 const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
@@ -155,6 +157,8 @@ var _knows_ringless: bool = false
 # many rings they have filled (a person to talk to looks like one press).
 var _tapped: Interactable = null
 var _tapped_ago_s: float = 0.0
+# aqui-no: the seconds since the prompt last offered something.
+var _offered_ago_s: float = 0.0
 # sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
 var _pressed_s: float = 0.0
 var _stood: bool = false
@@ -618,6 +622,7 @@ func tick(delta: float) -> void:
 	var let_go: bool = _was_held and not held
 	_was_held = held
 	_tapped_ago_s += delta
+	_offered_ago_s = 0.0 if visible else _offered_ago_s + delta
 	if fresh:
 		_held_s = 0.0
 	elif held:
@@ -648,10 +653,9 @@ func tick(delta: float) -> void:
 		_press.reset()
 		target = _pick()
 	elif fresh:
-		var offered: bool = visible
 		_lock_pressed()
-		# What showed and is gone was picked up by this same press.
-		if target == null and not offered:
+		# What showed a moment ago is what the press was for: picked up by it, or a hutía that ran.
+		if target == null and _offered_ago_s >= OFFER_GONE_S:
 			pressed_on_nothing.emit()
 	elif not _press.keeps(body, LOCK_REACH_PX):
 		target = null

@@ -4,7 +4,7 @@
 - **Said on the press, not always.** A rope or a fish is in hand half of the time; a line over the head for as long as one walks the beach with it would be noise. A press asks, and gets an answer.
 - **Only when the ground is all that stops them.** With a material missing nothing is said: the press was probably for something else, and the card lists what a thing takes.
 - **The thing is named**, because the player may have pressed for another reason and must know what the line is about.
-- **What a press picks up says nothing more.** A press that had a prompt on show is that prompt's.
+- **A press that comes late says nothing.** For a second after a prompt goes, a press is still that prompt's: the thing was picked up, or the hutía ran.
 - **The rules are untouched.** The tide's sand still takes no structure (la-marea-baja): it would stand in the sea.
 
 ## Solo
