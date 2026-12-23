@@ -6,9 +6,19 @@ extends Node
 ##   is about.
 ## - A chase that is over with nobody caught.
 ## - Anybody a soldier takes hold of, and anybody who is free of them again, from where they are.
+## - a-la-pelota: the launch that brings a friend back because it has no gas to take them any further (SinGasolina), or
+##   the whole party from the station, in place of that freeing; and the bag of food the cook gave this player.
 ## What a soldier shouts and whistles is his own (CreatureData "Sounds", read by CreatureSounds), and what the boat
 ## calls is RunSounds'. The first sight of anything makes no sound. It writes nothing to the session, adds no synced
 ## property and draws no random number, so it never changes the simulation, and it is the same solo and offline.
+
+
+## What is heard `left_s` from now by itself, from nowhere in particular.
+class Later:
+	extends RefCounted
+	var id: StringName = &""
+	var left_s: float = 0.0
+
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -22,6 +32,12 @@ var _hidden: bool = false
 var _hidden_s: float = -INF
 # By peer: in a soldier's hands as last seen.
 var _captive := ChangeWatch.new()
+# a-la-pelota: when the scene of a party that was caught last played; and by peer, when somebody let go as it ended is to
+# be heard free, if word does not come first that they were brought back.
+var _scene_s: float = -INF
+var _freed: Dictionary[int, float] = {}
+var _soon: Array[Later] = []
+var _launch_s: float = -INF
 # A chase is on, and the seconds since the last guard who ran after somebody.
 var _chase: bool = false
 var _quiet_s: float = 0.0
@@ -49,6 +65,10 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = GuardSoundTuning.standard()
 	out.bind(run_session, peer_id)
 	_captive.settle_s = tuning.settle_s
+	var station := SinGasolina.of(session)
+	if not station.set_ashore.is_connected(_on_set_ashore):
+		station.set_ashore.connect(_on_set_ashore)
+		station.back_from_the_station.connect(_on_brought_back)
 	_bound = true
 	step(0.0)
 
@@ -58,6 +78,7 @@ func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
 	_now_s += delta
+	_step_soon(delta)
 	var about: bool = false
 	var chasing: bool = false
 	for node: Node in session.entities.get_children():
@@ -97,6 +118,9 @@ func _step_eye(about: bool) -> void:
 func _step_captives() -> bool:
 	var any: bool = false
 	var here: Array[int] = []
+	var scene := CaptureScene.of(session)
+	if scene != null and scene.playing:
+		_scene_s = _now_s
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
 		if not is_instance_valid(body):
@@ -108,9 +132,60 @@ func _step_captives() -> bool:
 		if change > 0.0:
 			out.place(tuning.grab_id, body.global_position)
 		elif change < 0.0 and not body.meters.dead:
+			_freed[peer] = _now_s + (tuning.one_moment_s if _now_s - _scene_s < tuning.one_moment_s else 0.0)
+		if _now_s >= _freed.get(peer, INF):
+			_freed.erase(peer)
 			out.place(tuning.free_id, body.global_position)
 	_captive.keep_only(here)
 	return any
+
+
+# --- a-la-pelota: brought back ---------------------------------------------------------------------
+
+# Every peer reads who it is, wherever they are, so every peer hears it: only its side says where.
+func _on_set_ashore(peer: int, _nth: int, jabita: bool) -> void:
+	_let_go(peer)
+	var body: PlayerBody = session.body(peer)
+	if not is_instance_valid(body):
+		return
+	var own: bool = peer == local_peer
+	# One launch brings all it has aboard.
+	if _now_s - _launch_s >= tuning.one_moment_s:
+		_launch_s = _now_s
+		out.play(tuning.launch_id, 0.0 if own else tuning.launch_db, 0.0 if own else out.bearing(body.global_position))
+	if own and jabita:
+		_later(tuning.jabita_id, tuning.jabita_after_s)
+
+
+# The whole party, this player with it: a breath later, for what was taken from them is told first (AlarmSounds).
+func _on_brought_back() -> void:
+	for peer: int in session.peer_ids():
+		_let_go(peer)
+	_later(tuning.launch_id, tuning.launch_after_s)
+	var body: PlayerBody = session.body(local_peer)
+	if is_instance_valid(body) and not body.meters.dead:
+		_later(tuning.jabita_id, tuning.launch_after_s + tuning.jabita_after_s)
+
+
+# `peer` is free, and that is told by the launch: a guest may still be sent how they were a moment ago.
+func _let_go(peer: int) -> void:
+	_captive.forget(peer)
+	_freed.erase(peer)
+
+
+func _later(id: StringName, wait_s: float) -> void:
+	var later := Later.new()
+	later.id = id
+	later.left_s = wait_s
+	_soon.append(later)
+
+
+func _step_soon(delta: float) -> void:
+	for later: Later in _soon.duplicate():
+		later.left_s -= delta
+		if later.left_s <= 0.0:
+			_soon.erase(later)
+			out.play(later.id)
 
 
 # A chase ends when no guard has run after anybody for a while; with somebody caught there is nothing to be glad of.

@@ -182,10 +182,13 @@ func _do(window: Control, choice: int) -> void:
 	elif window is ScenePanel:
 		if (window as ScenePanel).can_skip():
 			(window as ScenePanel).scene.skip()
-	elif window is SkyPanel:
-		(window as SkyPanel).point()
 	elif window is DominoDialPanel:
 		# Over the middle of the half it goes up, and under it down, as its arrows say.
 		(window as DominoDialPanel).turn(1 if _from.y < (window as DominoDialPanel).dial_rect(choice).get_center().y else -1)
+	elif window is CraftList:
+		(window as CraftList).choose(choice)
 	else:
-		window.call(&"choose", choice)
+		# The one that was lit as the finger landed. a-la-pelota: heard as the key's is.
+		if not window is SkyPanel:
+			window.set(&"highlighted", choice)
+		(window as HudHoldPanel).choose_lit()
