@@ -180,9 +180,10 @@ func _write_next() -> void:
 	if picture != null and index < scene_count:
 		_write_caption(page, index == 0)
 	else:
+		# Before the scene closes: a card that comes in now slides as one, and has no lines to walk.
+		_card_feed.before()
 		if caption.visible:
 			_close_scene()
-		_card_feed.before()
 		_lines.add_child(_entry(page))
 		_card_feed.write()
 	var carry: float = minf(_left_s, 0.0)
@@ -246,7 +247,7 @@ func _write_caption(page: Dictionary, first: bool) -> void:
 
 # las-estampas: the scene is read: the caption goes, the centred card comes and the shade comes down.
 func _close_scene() -> void:
-	HudGhost.leave(caption, Vector2.DOWN)
+	HudGhost.leave(caption, Vector2.DOWN, true)
 	caption.visible = false
 	_center.visible = true
 	HudPop.play(card, HudPop.SLIDE, Vector2.DOWN)

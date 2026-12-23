@@ -4,7 +4,8 @@ extends Node
 ## as it always did, so a press, a rect and a reading time never wait for a farewell; what goes is a
 ## copy of its picture (its nodes with no script, group or signal), which moves 1, 2 and 4 px on its
 ## way while it thins in three even steps, 0.15 s in all, and is freed. The copy is an internal child
-## of the piece's own parent, under everything else there, so no layout, count or search sees it.
+## of the piece's own parent, under everything else there, so no layout, count or search sees it. A piece
+## that lies on a picture of that same parent leaves its copy `over` all of it, or nobody would see it.
 
 const NODE_NAME: StringName = &"HudGhost"
 const STEP_S: float = 0.05
@@ -19,7 +20,7 @@ var _began: int = -1
 
 ## Leaves a copy of `piece`, on show now, going `way`. Call it before the piece hides. Returns the
 ## copy, or null when there was nothing to see.
-static func leave(piece: Control, way: Vector2 = Vector2.ZERO) -> Control:
+static func leave(piece: Control, way: Vector2 = Vector2.ZERO, over: bool = false) -> Control:
 	if piece == null or not piece.is_inside_tree() or not piece.is_visible_in_tree() or piece.modulate.a <= 0.0:
 		return null
 	var parent: Node = piece.get_parent()
@@ -32,7 +33,7 @@ static func leave(piece: Control, way: Vector2 = Vector2.ZERO) -> Control:
 	copy.name = NODE_NAME
 	if parent is Container:
 		copy.top_level = true
-	parent.add_child(copy, false, Node.INTERNAL_MODE_FRONT)
+	parent.add_child(copy, false, Node.INTERNAL_MODE_BACK if over else Node.INTERNAL_MODE_FRONT)
 	_match(piece, copy)
 	copy.global_position = piece.global_position
 	var ghost := HudGhost.new()

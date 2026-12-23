@@ -4,8 +4,9 @@ extends RefCounted
 ## written one under another in a `box` on a `sheet` of paper that is as tall as they are. A new line used
 ## to be there in one frame while the paper grew and the lines before it jumped up. Now the paper is drawn
 ## up from where its top edge was, the lines on it walk from where they were (HudPop.walk, 0.1 s), and the
-## new one comes in last, 4 px under its place, clear of the one that walks, and two steps faint. On the drawing only: every rect is the
-## final one at once, and the time to read a line is counted from the frame it is written, as before.
+## new one comes in last, 4 px under its place, clear of the one that walks, and two steps faint. On the
+## drawing only: every rect is the final one at once, and the time to read a line is counted from the frame
+## it is written, as before.
 ## Call `before`, change the box, call `write`.
 
 var _box: Container = null

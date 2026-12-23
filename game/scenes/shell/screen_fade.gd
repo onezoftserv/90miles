@@ -58,6 +58,8 @@ var opening: bool = false
 ## de-una-pantalla-a-otra: the last press of all fell while nothing under the fade could be seen, the one
 ## that skipped it included. The shell keeps it, and its release, from a menu's buttons.
 var pressed_in_the_dark: bool = false
+# The still under the shade is of a screen this fade was still clearing: how covered that one already is.
+var _still_alpha: float = 0.0
 # Seconds into this phase, and how long it lasts.
 var _phase_s: float = 0.0
 var _length_s: float = 0.0
@@ -265,6 +267,11 @@ func _start_out(to: Color, seconds: float) -> void:
 		_busy_s = 0.0
 		_clear_line()
 		_freeze()
+	elif phase == Phase.IN and seconds > 0.0:
+		# de-una-pantalla-a-otra: it covers again before it was clear (a quick "Otra vez"): what was on
+		# show stays under the shade here too, or the next picture would be there on a cut.
+		if _freeze():
+			_still_alpha = shade.color.a
 	colour = to
 	if phase == Phase.HOLD:
 		_draw_state()
@@ -318,20 +325,22 @@ func _clear_line() -> void:
 
 # A still of the last frame drawn, shown under the shade while it covers: the game under the fade
 # has already changed (the next island is built in the same frame), and the fade out is of what
-# the player was looking at. Nothing on a display that draws nothing.
-func _freeze() -> void:
+# the player was looking at. Nothing on a display that draws nothing. Returns whether there is one.
+func _freeze() -> bool:
 	if frozen == null or not tuning.freeze_frame or DisplayServer.get_name() == "headless":
-		return
+		return false
 	var view: Viewport = get_viewport()
 	var picture: ViewportTexture = view.get_texture() if view != null else null
 	var still: Image = picture.get_image() if picture != null else null
 	if still == null or still.is_empty():
-		return
+		return false
 	frozen.texture = ImageTexture.create_from_image(still)
 	frozen.visible = true
+	return true
 
 
 func _drop_frozen() -> void:
+	_still_alpha = 0.0
 	if frozen != null:
 		frozen.visible = false
 		frozen.texture = null
@@ -342,6 +351,7 @@ func _draw_state() -> void:
 		return
 	visible = phase != Phase.IDLE
 	var shown: float = roundf(alpha * SHADE_STEPS) / SHADE_STEPS
-	shade.color = Color(colour, shown)
+	# A still that has a shade of its own on it takes only what is missing.
+	shade.color = Color(colour, clampf((shown - _still_alpha) / (1.0 - _still_alpha), 0.0, 1.0) if _still_alpha < 1.0 else 1.0)
 	header_label.modulate.a = shown
 	text_label.modulate.a = shown

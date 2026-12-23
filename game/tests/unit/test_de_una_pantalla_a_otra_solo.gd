@@ -339,6 +339,23 @@ func test_a_death_on_a_fade_already_falling_takes_no_breath() -> void:
 	assert_true(fade.is_opaque())
 
 
+func test_a_fade_that_covers_again_takes_the_still_it_finds() -> void:
+	var fade: ScreenFade = _shell().fade
+	fade.cover(Color.BLACK)
+	_run(fade, fade.tuning.out_s + fade.tuning.bare_hold_s + fade.tuning.in_s * 0.5)
+	assert_eq(fade.phase, ScreenFade.Phase.IN)
+	var seen: float = fade.shade.color.a
+	fade.cover(Color.BLACK)
+	# What a display would have done: the still has the shade of its frame on it.
+	fade._still_alpha = seen
+	fade._draw_state()
+	assert_almost_eq(fade.shade.color.a, 0.0, 0.01, "no darker than it was")
+	_run(fade, fade.tuning.out_s * 0.5 + STEP_S)
+	assert_true(fade.is_opaque())
+	assert_eq(fade.shade.color.a, 1.0, "and covered in the end")
+	assert_eq(fade._still_alpha, 0.0)
+
+
 func test_the_shade_goes_over_in_eight_even_steps() -> void:
 	var fade := FADE_SCENE.instantiate() as ScreenFade
 	add_child_autofree(fade)
@@ -531,6 +548,27 @@ func test_the_captions_arrive_one_after_another() -> void:
 		assert_eq(HudPop.offset_of(line), Vector2.ZERO, "all at rest within 0.15 s")
 	assert_eq((fresh.get_child(0) as CanvasItem).self_modulate.a, 1.0)
 	assert_signal_emit_count(card, "line_written", 4)
+
+
+func test_the_caption_leaves_over_the_picture_as_the_card_slides_in() -> void:
+	var card := ENDING_SCENE.instantiate() as LibretaEnding
+	add_child_autofree(card)
+	card.set_process(false)
+	var pages: Array[Dictionary] = [{"header": "", "text": "Todos."}, {"header": "", "text": "Uno."}, {"header": "Día 1", "text": "Salimos con la luna de testigo."}]
+	card.play(pages, 2, EndingPicture.for_album(&"ending_todos", "", GameState.content))
+	await wait_process_frames(2)
+	card.advance(LibretaEnding.ACCEPT_DELAY_S)
+	card.skip()
+	await wait_seconds(0.3)
+	card.skip()
+	await get_tree().process_frame
+	assert_false(card.caption.visible, "the caption is gone at once")
+	var copy := card.get_child(card.get_child_count(true) - 1, true) as Control
+	assert_true(copy != null and copy.get_child(copy.get_child_count() - 1) is HudGhost, "its copy lies over the picture, or nobody sees it leave")
+	assert_gt(HudPop.offset_of(card.card).y, 0.0, "the card slides up into its place")
+	await wait_seconds(0.3)
+	assert_eq(HudPop.offset_of(card.card), Vector2.ZERO)
+	assert_false(is_instance_valid(copy) and copy.is_inside_tree(), "and nothing is left behind")
 
 
 # --- La captura (guardacostas-stealth "Capture staging") ---

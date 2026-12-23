@@ -31,7 +31,7 @@ In the game itself, every change between a menu and a run SHALL go through the s
 ## MODIFIED Requirements
 
 ### Requirement: Screen fade
-The shell SHALL own one screen fade, drawn over the HUD and the screens and under the run menu, on this peer only. Its shade goes over in 8 even steps, never a smooth ramp. It is drawing only: it SHALL never delay, pause or change the simulation, take input away from the game, or send anything to another peer; the host waits for no peer's fade, and the game is live under it. Its times and colours are data (`game/resources/fade_tuning.tres`): 0.4 s out, 0.4 s in, a 1.5 s hold while a libreta line shows and 0.15 s otherwise. A key, button or mouse press later than 0.25 s into a travel or ending fade clears it within 0.2 s and still reaches the game. On a menu that nobody can see yet (the screen still darkens or is covered) that press picks nothing: the menu keeps its focus and hears the next one. The screen SHALL never stay covered: 5 s after it stopped being clear the fade clears itself, whatever asked for it. The fade runs while the tree is paused. Other features drive it through `fade_out(colour, seconds)`, which covers the screen until `fade_in(seconds)` (asking again starts the 5 s anew), and `is_busy()`. Exactly 1 player, offline, gets every fade; nothing here needs a teammate.
+The shell SHALL own one screen fade, drawn over the HUD and the screens and under the run menu, on this peer only. Its shade goes over in 8 even steps, never a smooth ramp. It is drawing only: it SHALL never delay, pause or change the simulation, take input away from the game, or send anything to another peer; the host waits for no peer's fade, and the game is live under it. Its times and colours are data (`game/resources/fade_tuning.tres`): 0.4 s out, 0.4 s in, a 1.5 s hold while a libreta line shows and 0.15 s otherwise. A key, button or mouse press later than 0.25 s into a travel or ending fade clears it within 0.2 s and still reaches the game. On a menu that nobody can see yet (the screen still darkens or is covered) that press picks nothing: the menu keeps its focus and hears the next one. A fade that starts before the last one was clear SHALL darken what is on show at that moment, and never cut to what stands under it. The screen SHALL never stay covered: 5 s after it stopped being clear the fade clears itself, whatever asked for it. The fade runs while the tree is paused. Other features drive it through `fade_out(colour, seconds)`, which covers the screen until `fade_in(seconds)` (asking again starts the 5 s anew), and `is_busy()`. Exactly 1 player, offline, gets every fade; nothing here needs a teammate.
 
 #### Scenario: A threshold by itself
 - **GIVEN** a clear screen
@@ -57,6 +57,11 @@ The shell SHALL own one screen fade, drawn over the HUD and the screens and unde
 - **GIVEN** exactly 1 player, offline, and a clear screen
 - **WHEN** a travel fade runs
 - **THEN** every shade drawn is a whole eighth of its colour
+
+#### Scenario: Solo, a second fade before the first is clear
+- **GIVEN** a solo player, offline, whose summary is coming up out of the dark
+- **WHEN** they pick "Otra vez"
+- **THEN** the summary darkens again from the shade it had, and the new run is not seen until the screen has been covered
 
 #### Scenario: A press on a menu in the dark
 - **GIVEN** a solo player who left a run, the title already under a screen that darkens, its first button in focus
