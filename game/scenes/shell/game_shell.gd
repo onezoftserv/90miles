@@ -57,8 +57,6 @@ const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 ## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
 const PUT_AWAY_S: float = 3.0
-## aunque-se-caiga: a run lost with the player alive counts from this island on.
-const CUT_FROM_ISLAND: int = 2
 ## ultima-vuelta: how often the picture's fit to the window is looked at.
 const FIT_EVERY_S: float = 0.5
 
@@ -135,7 +133,10 @@ var _next_look: SceneTreeTimer = null
 # line for under it.
 var _cut: RunSummary = null
 var _cut_peer: int = 0
-var _cut_note: String = ""
+# irse-tambien-cuenta: the profile it was counted in, until its summary is left; and whether it was a lone player's, who
+# can go again from there.
+var _cut_perfil: Perfil = null
+var _cut_alone: bool = false
 ## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
@@ -182,16 +183,25 @@ func _exit_tree() -> void:
 	IslandSource.give_up()
 	GameState.experiencia_level = 0
 	InputLabels.forget()
+	_close_cut()
 
 
-# aunque-se-caiga: closing the window is leaving the run too.
+# aunque-se-caiga: closing the window is leaving the run too. The host's own is kept as it goes, like a lone player's,
+# unless its file is still another window's: nobody could go on with it.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_looks_away = true
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		_looks_away = false
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and flow == Flow.RUN:
-		_leave_dead()
+	if what != NOTIFICATION_WM_CLOSE_REQUEST or not is_inside_tree() or flow != Flow.RUN or session == null:
+		return
+	var saving := RunSaveKeeper.of(session)
+	if not session.multiplayer.is_server():
+		_add_up_cut(RunSummary.CutBy.LEAVING)
+	elif saving != null and saving.waits():
+		_add_up_cut(RunSummary.CutBy.GIVING_UP)
+	# Once the run is kept, and before the game takes it apart.
+	session.hang_up.call_deferred()
 
 
 func _ready() -> void:
@@ -782,6 +792,8 @@ func _join(address: String, join_port: int) -> void:
 ## join screen, which opens if it is not showing.
 func _join_target(target: NetJoinTarget) -> void:
 	_going_on = {}
+	# irse-tambien-cuenta: the run they go into reads the profile from the disk.
+	_save_cut()
 	# The old run goes before the peer is swapped.
 	_end_run()
 	_joining = true
@@ -978,8 +990,8 @@ func _on_host_lost() -> void:
 	# con-nombre-y-apellido: the menus' sea behind the window and not a black screen: the run is going.
 	_backdrop.visible = true
 	flow = Flow.HOST_LOST
-	if in_run and session != null and not session.put_away:
-		_add_up_cut(SummaryScreen.CUT_NOTE)
+	if in_run and session != null:
+		_add_up_cut(RunSummary.CutBy.SAVED if session.put_away else RunSummary.CutBy.LINE)
 	play_shell_music(flow)
 	MenuSounds.say(MenuSoundTuning.Said.KEPT if session != null and session.put_away else MenuSoundTuning.Said.DROPPED)
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
@@ -1013,6 +1025,9 @@ func _return_to_run(target: NetJoinTarget) -> void:
 func join_again() -> bool:
 	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
 		return false
+	# irse-tambien-cuenta: nobody may be there to answer.
+	if flow == Flow.RUN and session != null:
+		_add_up_cut(RunSummary.CutBy.SAVED if session.put_away else RunSummary.CutBy.LINE)
 	_return_to_run(_request.target)
 	return true
 
@@ -1035,7 +1050,7 @@ func _on_host_away() -> void:
 		hud.set_screen_shown(true)
 	away_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(away_screen)
-	away_screen.back_requested.connect(back_to_title)
+	away_screen.back_requested.connect(_abandon if flow == Flow.RUN else back_to_title)
 	away_screen.tell_away()
 
 
@@ -1126,6 +1141,7 @@ func _begin_solo(going_on: Dictionary) -> void:
 
 ## "Otra vez": a clean solo run from the summary. The old run ends before the peer is swapped.
 func _restart_solo() -> void:
+	_close_cut()
 	_end_run()
 	start_solo()
 
@@ -1174,22 +1190,21 @@ func _to_the_boat() -> void:
 	show_lobby(false)
 
 
+# The run's player leaves it, or gives it up. The menu's word comes at the end of the frame, and the host may have gone
+# in it: then the window over the run has the way out.
 func _abandon() -> void:
+	if flow != Flow.RUN or session == null:
+		return
+	_add_up_cut(RunSummary.CutBy.GIVING_UP if session.multiplayer.is_server() else RunSummary.CutBy.LEAVING)
 	var saving := RunSaveKeeper.of(session)
-	if saving != null:
+	if saving != null and _cut != null:
+		saving.stop()
+	elif saving != null:
 		saving.over()
-	_leave_dead()
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.give_up()
 	back_to_title()
-
-
-# aunque-se-caiga: a guest who leaves dead has nothing left to do in the run, and it was their run too.
-func _leave_dead() -> void:
-	var recuerdos := RecuerdosKeeper.of(session)
-	if recuerdos != null and not session.multiplayer.is_server() and recuerdos.own_body() != null and recuerdos.own_body().meters.dead:
-		_add_up_cut(SummaryScreen.LEFT_NOTE)
 
 
 # la-pausa-larga: "Guardar y salir". A disk that refuses keeps the player in the run, told so.
@@ -1202,6 +1217,9 @@ func _leave_for_later() -> void:
 			var until_s: float = clock.call() + PUT_AWAY_S
 			while is_instance_valid(session) and session.waits_to_be_heard() and clock.call() < until_s:
 				await get_tree().process_frame
+			# irse-tambien-cuenta: given up or over while it waited: that screen stays.
+			if flow != Flow.RUN:
+				return
 			back_to_title()
 			(screen as TitleScreen).focus_button(&"Host")
 		else:
@@ -1214,6 +1232,8 @@ func _leave_for_later() -> void:
 ## Ends the run (if any), cancels a host or join under way, goes offline and shows the title; before it, once, the
 ## summary of a run a guest did not get back into (aunque-se-caiga).
 func back_to_title() -> void:
+	if _cut == null:
+		_close_cut()
 	_request = null
 	_joining = false
 	_rematch_lobby = false
@@ -1221,6 +1241,8 @@ func back_to_title() -> void:
 	_party_mile = 0
 	_party_landings = 0
 	_going_on = {}
+	if session != null:
+		session.hang_up()
 	_end_run()
 	NetManager.leave()
 	if _cut != null:
@@ -1762,26 +1784,29 @@ func _collect() -> RunSummary:
 	return made
 
 
-# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it dead). What it was
-# worth to them is counted now, while it stands; the run's end takes its place if they come back into it. The
-# summary shows on their way to the title. Nothing for a run hardly begun: the first island with the player alive.
-func _add_up_cut(why: String) -> void:
+# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it). What it was worth to
+# them is counted now, while it stands; the run's end takes its place if they come back into it. The summary shows on
+# their way to the title. irse-tambien-cuenta: a run given up counts the same, for good. Nothing for a run hardly
+# begun: the first island with the player alive.
+func _add_up_cut(by: RunSummary.CutBy) -> void:
 	if _cut != null:
 		return
 	var libreta := LibretaKeeper.of(session)
 	var recuerdos := RecuerdosKeeper.of(session)
 	var body: PlayerBody = recuerdos.own_body() if recuerdos != null else null
-	if libreta == null or body == null or (travel.islands_reached < CUT_FROM_ISLAND and not body.meters.dead):
+	if libreta == null or body == null or not libreta.counts_now():
 		return
 	# As it is, for the way back.
 	libreta.put_aside()
 	_cut = _collect()
-	_cut.cut_short()
-	_cut.guest = true
 	_cut_peer = session.peer_of(body)
-	_cut_note = why
+	_cut.cut_short(by, _cut_peer)
+	_cut.last_one = by == RunSummary.CutBy.LEAVING and not body.meters.dead and not session.others_play_on(_cut_peer)
+	# Only who hosts gives a run up, a lone player too. The connection may be gone, so it is not asked.
+	_cut.guest = by != RunSummary.CutBy.GIVING_UP
+	_cut_alone = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	libreta.close_run(_cut)
-	_cut.unsaved = libreta.perfil.unsaved
+	_cut_perfil = libreta.perfil
 
 
 # aunque-se-caiga: they are not going back, and the run is gone: what it was worth.
@@ -1792,24 +1817,51 @@ func _show_cut() -> void:
 	# There is no run behind this one.
 	_backdrop.visible = true
 	summary.clock = clock
-	summary.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
+	summary.perfil = _cut_perfil
 	# They may have been in a lobby since, and spent some there.
+	summary.perfil.refresh()
 	made.count_points_left(summary.perfil)
 	Recuerdos.turn_goal(summary.perfil)
 	made.closest = Recuerdos.closest_text(summary.perfil)
 	summary.perfil.keep_read(made.unread_lines)
 	summary.perfil.save()
-	summary.show_summary(made, "", _cut_peer)
-	summary.show_host_left(_cut_note)
+	made.unsaved = summary.perfil.unsaved
 	summary.home_requested.connect(back_to_title)
+	if made.cut_by != RunSummary.CutBy.GIVING_UP:
+		summary.show_summary(made, "", _cut_peer)
+		var leaving: String = SummaryScreen.LEFT_LAST_NOTE if made.last_one else SummaryScreen.LEFT_NOTE
+		summary.show_host_left(leaving if made.cut_by == RunSummary.CutBy.LEAVING else SummaryScreen.CUT_NOTE)
+		return
+	summary.show_summary(made, "Otra vez" if _cut_alone else "", _cut_peer)
+	if _cut_alone:
+		summary.settings = settings
+		summary.restart_requested.connect(_load.bind(_restart_solo))
 
 
 # aunque-se-caiga: a guest is in a run again. In the one they lost, its end tells what nobody has read yet.
 func _put_cut_by() -> void:
 	var libreta := LibretaKeeper.of(session)
-	if _cut != null and GuestBook.fits(travel, libreta.perfil.guest_run):
+	# irse-tambien-cuenta: a count the disk never took was not paid, and that end pays it all.
+	var counted: bool = _cut_perfil != null and not _cut_perfil.unsaved
+	if _cut != null and counted and GuestBook.fits(travel, libreta.perfil.guest_run):
 		libreta.unread = _cut
+	# Another run will not pay it.
+	if _cut_perfil != null and _cut_perfil.run_key != travel.run_seed():
+		_save_cut()
 	_cut = null
+	_cut_perfil = null
+
+
+# irse-tambien-cuenta: that summary is left. No run stands behind it to save its profile once more, on a disk that was
+# full and may have room by now. The run's file goes only once the profile has it (_kept_in).
+func _close_cut() -> void:
+	_save_cut()
+	_cut_perfil = null
+
+
+func _save_cut() -> void:
+	if _cut_perfil != null and _cut_perfil.unsaved:
+		_cut_perfil.save()
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was
