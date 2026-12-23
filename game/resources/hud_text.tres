@@ -504,6 +504,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"drop": PackedStringArray("Soltar", "Drop"),
 &"give": PackedStringArray("Dar", "Give"),
 &"toss": PackedStringArray("Lanzar", "Throw"),
+&"pitch": PackedStringArray("Lanzar pa'l bate", "Pitch"),
 &"give_float": PackedStringArray("+1 %s", "+1 %s"),
 &"gave_float": PackedStringArray("-1 %s", "-1 %s"),
 &"journey_mile": PackedStringArray("Milla %d de %d", "Mile %d of %d"),

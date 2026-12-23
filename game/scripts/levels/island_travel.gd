@@ -73,7 +73,7 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
-	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME,
+	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME, SinGasolina.NODE_NAME, AlBate.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island
@@ -187,6 +187,12 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 		keeper.devuelto_reached.connect(end_devuelto)
 		# el-acta: an outcome that sends the party nowhere sets it down here.
 		keeper.released_here.connect(_on_released_here)
+	# sin-gasolina: whoever was rowed away is set ashore again where the party landed.
+	var sin_gasolina := SinGasolina.of(session)
+	sin_gasolina.beach = _free_landing
+	island_loaded.connect(func(_loaded: SandbarIsland) -> void:
+		sin_gasolina.on_new_island()
+		AlBate.of(session).on_new_island())
 	prepare_next()
 
 
@@ -836,6 +842,21 @@ func _on_released_here() -> void:
 		var spawner := session.get_node_or_null(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
 		if spawner != null:
 			spawner.send_patrol_to_port()
+
+
+# sin-gasolina: the first of the island's landing cells that nobody stands on, or the first of all.
+func _free_landing() -> Vector2:
+	var cells: Array[Vector2i] = island.built.landing_cells()
+	if cells.is_empty():
+		cells = [island.built.solo_spawn]
+	for cell: Vector2i in cells:
+		var at: Vector2 = IslandLayout.cell_center(cell)
+		var stood_on: bool = session.peer_ids().any(func(peer_id: int) -> bool:
+			var body := session.body(peer_id)
+			return body != null and not session.off_island(peer_id) and body.position.distance_to(at) < float(IslandLayout.TILE))
+		if not stood_on:
+			return at
+	return IslandLayout.cell_center(cells[0])
 
 
 ## Client: a joiner or rejoined player hears which island the host is on and who waits there. It

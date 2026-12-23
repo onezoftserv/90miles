@@ -10,6 +10,10 @@ extends Node
 ##   meter <n> <name> <value>
 ##   down <n>                     lays player n down, to be revived
 ##   die <n>                      player n dies at once
+##   row <n>                      the coast guard catches player n and rows them away at once
+##   near <n> <creature> [px]    stands player n beside the first creature of that kind
+##   who                          prints the island and what lives on it
+##   bat <n>                      player n gets a stick five tiles from the host's player, who gets coconuts
 ##   live                         everybody is alive with full meters (ask both sides)
 ##   launch [route]               everybody leaves at once, on a raft or by that route of the island's
 ##   sea <share>                  at sea, that share of the way gone, with nothing more ahead (ask both sides)
@@ -85,10 +89,38 @@ func _run(words: PackedStringArray) -> bool:
 			who.meters.health = 0.0
 		"die":
 			who.meters._die(DeathCause.OTHER)
+		"row":
+			CaptureRules.capture(who, who, (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol)
+			CaptureScene.of(session).on_rowed_out([who] as Array[PlayerBody], who.global_position)
+			return who.taken
+		"bat":
+			# The named player takes a stick in hand five tiles from the host's, who has coconuts.
+			var pitcher := session.body(CoopSession.HOST_ID)
+			who.position = pitcher.position + Vector2(-80.0, 0.0)
+			who.inventory.add(&"driftwood", 1)
+			pitcher.inventory.add(&"coco", 3)
+		"near":
+			# The player goes to stand by the nearest creature of the kind named, or the first one laid.
+			for node: Node in session.entities.get_children():
+				var found := node as Creature
+				if found != null and found.data.id == StringName(words[2]):
+					who.global_position = found.global_position + Vector2(words[3].to_float() if words.size() > 3 else 48.0, 0.0)
+					print("NEAR %s at %s" % [words[2], CreatureNav.cell_of(found.global_position)])
+					return true
+			return false
+		"who":
+			var kinds: Dictionary[StringName, int] = {}
+			for node: Node in session.entities.get_children():
+				if node is Creature:
+					kinds[(node as Creature).data.id] = kinds.get((node as Creature).data.id, 0) + 1
+			print("WHO %s" % kinds)
+			return true
 		"live":
 			for peer: int in session.peer_ids():
 				var meters: SurvivalMeters = session.body(peer).meters
 				meters.dead = false
+				if meters.downed:
+					meters.revive()
 				for meter: StringName in [&"health", &"energy", &"hunger", &"thirst", &"morale"]:
 					meters.set(meter, 100.0)
 		"launch":
@@ -122,12 +154,26 @@ func _run(words: PackedStringArray) -> bool:
 		"clock":
 			WeatherManager.stop()
 			WeatherManager.sky.start_at(words[1].to_float())
+		"run":
+			WeatherManager.running = true
+		"warn":
+			WeatherManager.sky.weather.warn_weather(StringName(words[1]))
+		"weather":
+			WeatherManager.sky.weather.start_weather(StringName(words[1]))
 		"creatures":
 			for node: Node in session.entities.get_children():
 				if node is Creature:
 					node.queue_free()
 		"island":
-			shell.travel.travel(StringName(words[1]))
+			# island <chain> [n]: the next island of that chain, or its nth of the journey.
+			if words.size() < 3:
+				shell.travel.travel(StringName(words[1]))
+				return true
+			var arrivals: Dictionary = {}
+			for peer: int in session.peer_ids():
+				arrivals[peer] = {"health": 100.0, "energy": 100.0}
+			var there: Dictionary = shell.travel.resolve(StringName(words[1]), words[2].to_int())
+			session.travel_to.rpc(words[1], words[2].to_int(), there.get("island_hash", ""), arrivals, 0.0)
 		"raft":
 			shell.island.beach_raft(100.0)
 		"at":

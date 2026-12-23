@@ -1618,11 +1618,7 @@ func _enter_rider(peer: int, index: int) -> void:
 func _bind_body(body: PlayerBody) -> void:
 	body.terrain = sea
 	body.swim_energy_factor = 0.0
-	var rect := sea_rect()
-	body.camera.limit_left = int(rect.position.x)
-	body.camera.limit_top = int(rect.position.y)
-	body.camera.limit_right = int(rect.end.x)
-	body.camera.limit_bottom = int(rect.end.y)
+	body.hold_inside(Rect2i(sea_rect()))
 
 
 func _make_point(kind: RescuePoint.Kind, swimmer: int, hold_s: float) -> RescuePoint:
