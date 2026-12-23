@@ -40,7 +40,10 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var surface_id: StringName = &"come_up"
 @export var lie_down_id: StringName = &"lie_down"
 @export var get_up_id: StringName = &"get_up"
-## Whoever a blow got up this few seconds ago makes no other sound getting up.
+## They are heard this long after they stop resting: longer than the host's next state takes to a guest
+## (player.tscn, StateSync), for only that one says what woke them.
+@export var get_up_after_s: float = 0.15
+## Whoever a blow took no longer than this before they stopped resting makes no other sound getting up.
 @export var struck_within_s: float = 0.4
 ## al-lado: a pull at a creature's grip. How often it is heard at most is the sound's own gap.
 @export var tug_id: StringName = &"grip_tug"
@@ -107,8 +110,8 @@ func problems() -> PackedStringArray:
 			seen[id] = true
 	if done_within_s <= 0.0 or mate_done_within_s <= 0.0 or landed_within_s <= 0.0 or drag_step_px <= 0.0 or drag_jump_px <= drag_step_px or settle_s < 0.0:
 		found.append("its times and steps must be above 0, and a jump longer than a drag's step")
-	if struck_within_s < 0.0 or haul_step_px <= 0.0 or drag_jump_px <= haul_step_px:
-		found.append("a body is dragged by steps above 0 and shorter than a jump")
+	if struck_within_s < 0.0 or get_up_after_s < 0.0 or haul_step_px <= 0.0 or drag_jump_px <= haul_step_px:
+		found.append("getting up needs times not below 0, and a drag steps above 0 and shorter than a jump")
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
 	for id: StringName in [get_up_id, tug_id, haul_id, landed_id]:
 		if bank.entry(id) == null:

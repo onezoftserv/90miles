@@ -89,6 +89,7 @@ dive_id = &"dive_under"
 surface_id = &"come_up"
 lie_down_id = &"lie_down"
 get_up_id = &"get_up"
+get_up_after_s = 0.15
 struck_within_s = 0.4
 tug_id = &"grip_tug"
 haul_id = &"body_drag"

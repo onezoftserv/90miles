@@ -38,6 +38,7 @@ hurt_db = -2.0
 hurt_big_db = 1.0
 hurt_big_pitch = 0.84
 one_blow_s = 0.15
+blow_wait_s = 0.07
 meal_actions = Array[int]([0, 1, 2, 21])
 meal_within_s = 0.3
 settle_s = 2.0

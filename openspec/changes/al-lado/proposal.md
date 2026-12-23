@@ -1,6 +1,6 @@
 ## Why
 
-In co-op you see your friend beside you: their numbers float, they blink, they eat, a fish flies to their hands. You hear almost none of it. A friend can be bitten twice behind your back, lose their line in the middle of a run, or point at something from the other side of death, and the game stays silent. Two things a lone player does are silent too: getting up from sleep, and pulling at what has hold of them.
+In co-op you see your friend beside you: they blink when they are hit, their numbers float when they eat, a fish flies to their hands. You hear almost none of it. A friend can be bitten twice behind your back, lose their line in the middle of a run, or point at something from the other side of death, and the game stays silent. Two things a lone player does are silent too: getting up from sleep, and pulling at what has hold of them.
 
 ## What Changes
 

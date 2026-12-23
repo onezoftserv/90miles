@@ -14,6 +14,7 @@ var actions: Array[int] = []
 class Went:
 	extends RefCounted
 	var peer: int = 0
+	var id: StringName = &""
 	var item: ItemData = null
 	var at_s: float = 0.0
 
@@ -21,12 +22,15 @@ class Went:
 # By peer: how many of each item they held, and the uses left in them, at the last look.
 var _held: Dictionary[int, Dictionary] = {}
 var _went: Array[Went] = []
+# What was handed or thrown to somebody, and is not seen to go from the bag yet.
+var _given: Array[Went] = []
 
 
 ## One look at `peer`'s `bag`. The first only learns what is in it.
 func look(peer: int, bag: Inventory, now_s: float) -> void:
-	while not _went.is_empty() and now_s - _went[0].at_s > keep_s:
-		_went.pop_front()
+	for list: Array[Went] in [_went, _given]:
+		while not list.is_empty() and now_s - list[0].at_s > keep_s:
+			list.pop_front()
 	if bag == null:
 		return
 	# Added up by item: a thing put in another pocket has not gone.
@@ -40,15 +44,36 @@ func look(peer: int, bag: Inventory, now_s: float) -> void:
 		return
 	for id: StringName in was:
 		var left: Vector2i = now.get(id, Vector2i.ZERO)
-		if left.x >= (was[id] as Vector2i).x and left.y >= (was[id] as Vector2i).y:
+		if (left.x >= (was[id] as Vector2i).x and left.y >= (was[id] as Vector2i).y) or _strike(_given, peer, id):
 			continue
 		var item: ItemData = bag.item_for(id)
 		if item != null and item.uses.any(func(use: ItemUseData) -> bool: return use != null and actions.has(int(use.action))):
 			var gone := Went.new()
 			gone.peer = peer
+			gone.id = id
 			gone.item = item
 			gone.at_s = now_s
 			_went.append(gone)
+
+
+## `peer` gave one `id` away: it is nobody's meal, whether this or the bag is told first.
+func give(peer: int, id: StringName, now_s: float) -> void:
+	if _strike(_went, peer, id):
+		return
+	var given := Went.new()
+	given.peer = peer
+	given.id = id
+	given.at_s = now_s
+	_given.append(given)
+
+
+# Whether `list` has one `id` of `peer`'s; it is taken out of it.
+func _strike(list: Array[Went], peer: int, id: StringName) -> bool:
+	for one: Went in list:
+		if one.peer == peer and one.id == id:
+			list.erase(one)
+			return true
+	return false
 
 
 ## What `peer` has just used of their own, or null. It is theirs then, and nobody else's meal.

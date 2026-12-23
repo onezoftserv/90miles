@@ -33,6 +33,10 @@ var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager
 var _standing := ChangeWatch.new()
 # By peer: whether their signal is gone (this peer's own row: the host's, as a guest).
 var _signal := ChangeWatch.new()
+# By peer: since when they are silent, and how long that must last to be believed. When the party last slept in haste.
+var _silent_s: Dictionary[int, float] = {}
+var _believed_after_s: Dictionary[int, float] = {}
+var _hurried_s: float = -INF
 var _body: PlayerBody = null
 var _practica: Practica = null
 var _oficio: Oficio = null
@@ -269,11 +273,36 @@ func _step_signals() -> void:
 			continue
 		here.append(peer)
 		var own: bool = peer == local_peer
-		var away: bool = body.net.waits_for_host() if own else session.is_silent(peer) or session.is_dropped(peer)
+		var away: bool = body.net.waits_for_host() if own else _is_away(peer)
 		var change: float = _signal.observe(peer, 1.0 if away else 0.0, _now_s)
 		if change != 0.0:
 			out.play(tuning.signal_gone_id if change > 0.0 else tuning.signal_back_id, 0.0, 0.0 if own else out.bearing(body.global_position))
 	_signal.keep_only(here)
+	for peer: int in _silent_s.keys():
+		if not here.has(peer):
+			_silent_s.erase(peer)
+
+
+# Whether `peer`'s signal is gone for whoever listens. The host counts a silence on the world's clock, and that one is
+# turned up while the whole party rests (RestKeeper): one word lost on the way is a silence then. So a silence of such
+# an hour, or begun in it, is believed once it has lasted as long as one takes by day. Whoever is given up is gone.
+func _is_away(peer: int) -> bool:
+	if _all_rest():
+		_hurried_s = _now_s
+	if session.is_dropped(peer):
+		return true
+	if not session.is_silent(peer):
+		_silent_s.erase(peer)
+		return false
+	if not _silent_s.has(peer):
+		_silent_s[peer] = _now_s
+		_believed_after_s[peer] = PlayerNet.SILENCE_S if _now_s - _hurried_s < PlayerNet.SILENCE_S else 0.0
+	return _now_s - _silent_s[peer] >= _believed_after_s[peer]
+
+
+func _all_rest() -> bool:
+	var rest := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	return rest != null and rest.asleep > 0 and rest.asleep >= rest.needed
 
 
 # They come back under a new peer id, and are still the friend who was gone.

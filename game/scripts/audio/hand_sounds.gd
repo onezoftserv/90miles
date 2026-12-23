@@ -43,6 +43,8 @@ var _rests: Dictionary[int, int] = {}
 # By peer: their health as last seen and when a blow last took some, and where a dragged body was and how far it came.
 var _healths: Dictionary[int, float] = {}
 var _struck_s: Dictionary[int, float] = {}
+# By peer: when they stopped resting, until it is known whether they got up by themselves.
+var _woke_s: Dictionary[int, float] = {}
 var _hauled: Dictionary[int, Vector3] = {}
 # Since when each player is here.
 var _seen := ChangeWatch.new()
@@ -120,7 +122,7 @@ func step(delta: float) -> void:
 		_step_moves(peer, body)
 		_step_rest(peer, body)
 		_step_hauled(peer, body)
-	for marks: Dictionary in [_held, _moves, _rests, _healths, _struck_s, _hauled, _fished_s]:
+	for marks: Dictionary in [_held, _moves, _rests, _healths, _struck_s, _woke_s, _hauled, _fished_s]:
 		for peer: int in marks.keys():
 			if not here.has(peer):
 				marks.erase(peer)
@@ -137,6 +139,11 @@ func step(delta: float) -> void:
 # How far below this player's own a sound of `peer`'s is.
 func _of(peer: int) -> float:
 	return 0.0 if peer == local_peer else tuning.mate_db
+
+
+# What `id` is counted under when it is `peer`'s.
+func _guard(peer: int, id: StringName) -> StringName:
+	return &"" if peer == local_peer else CueOut.others(id)
 
 
 # --- holds ----------------------------------------------------------------------------------------
@@ -189,6 +196,8 @@ func _end_hold(peer: int, held: Held) -> void:
 		out.place(sound.done_id, held.at, _of(peer))
 	if tuning.fishing_prompts.has(held.prompt_id):
 		_fished_s[peer] = _now_s
+	else:
+		_fished_s.erase(peer)
 
 
 # Listens to what the drawing of this player's line tells.
@@ -232,19 +241,26 @@ func _step_rest(peer: int, body: PlayerBody) -> void:
 	if _healths.get(peer, health) - health >= HurtCues.tuning().change_margin:
 		_struck_s[peer] = _now_s
 	_healths[peer] = health
-	if now == was or not _seen.settled(peer, _now_s):
-		return
-	if was == RestKeeper.State.AWAKE and now != RestKeeper.State.DOMINO:
-		out.place(tuning.lie_down_id, body.global_position, _of(peer))
-	elif now == RestKeeper.State.AWAKE and was != RestKeeper.State.DOMINO and _gets_up(peer, body):
-		out.place(tuning.get_up_id, body.global_position, _of(peer))
+	if now != RestKeeper.State.AWAKE:
+		_woke_s.erase(peer)
+	if now != was and _seen.settled(peer, _now_s):
+		if was == RestKeeper.State.AWAKE and now != RestKeeper.State.DOMINO:
+			out.place(tuning.lie_down_id, body.global_position, _of(peer))
+		elif now == RestKeeper.State.AWAKE and was != RestKeeper.State.DOMINO:
+			_woke_s[peer] = _now_s
+	# A guest is told at once that somebody is up, and with the next state of the host's what woke them.
+	if _woke_s.has(peer) and _now_s - _woke_s[peer] >= tuning.get_up_after_s:
+		if _gets_up(peer, body):
+			out.place(tuning.get_up_id, body.global_position, _of(peer), 0.0, 1.0, _guard(peer, tuning.get_up_id))
+		_woke_s.erase(peer)
 
 
-# Whether they get up on their own feet, and not under a blow, which is heard already.
+# Whether whoever has just woken got up on their own feet, and not under a blow, which is heard already.
 func _gets_up(peer: int, body: PlayerBody) -> bool:
-	if body.left_island or body.captive or body.taken or body.downed or body.meters.downed or body.meters.dead:
+	# A body is down that has fallen, is dead or was given up.
+	if body.left_island or body.captive or body.taken or body.downed:
 		return false
-	return _now_s - float(_struck_s.get(peer, -INF)) > tuning.struck_within_s
+	return float(_struck_s.get(peer, -INF)) < _woke_s[peer] - tuning.struck_within_s
 
 
 # A friend who is down, or a player who is gone, pulled over the ground by the arms. A soldier leads a captive by the
@@ -288,15 +304,16 @@ func _on_caught(target: Node2D) -> void:
 	if peer <= 0 or peer == local_peer or not _has_fished(peer):
 		return
 	_fished_s.erase(peer)
-	out.place(tuning.landed_id, body.global_position, _of(peer))
+	out.place(tuning.landed_id, body.global_position, _of(peer), 0.0, 1.0, _guard(peer, tuning.landed_id))
 
 
-# Their hold may still be shown for a moment when the fish is already there: the two come over the network apart.
+# Whether the last hold `peer`'s player finished was a fishing one, just now. It may still be shown for a moment when
+# the fish is already there: the two come over the network apart.
 func _has_fished(peer: int) -> bool:
-	if _now_s - float(_fished_s.get(peer, -INF)) <= tuning.landed_within_s:
-		return true
 	var held: Held = _held.get(peer)
-	return held != null and tuning.fishing_prompts.has(held.prompt_id) and held.takes_s - held.lasted_s <= tuning.mate_done_within_s
+	if held != null and held.takes_s - held.lasted_s <= tuning.mate_done_within_s:
+		return tuning.fishing_prompts.has(held.prompt_id)
+	return _now_s - float(_fished_s.get(peer, -INF)) <= tuning.landed_within_s
 
 
 # --- this player's bag ----------------------------------------------------------------------------

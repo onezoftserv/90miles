@@ -66,6 +66,9 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 @export var hurt_big_pitch: float = 0.84
 ## A blow that takes the listener too, this close in seconds, is heard once: as their own.
 @export var one_blow_s: float = 0.15
+## A friend's is told this long after it is read, a little longer than two players' states can come to a guest apart
+## (player.tscn, StateSync), for the listener's own may be the later of the two.
+@export var blow_wait_s: float = 0.07
 ## The uses (ItemUseData.UseAction) that are a meal, a drink or a cure: heard as HandSoundTuning.use_ids has them.
 @export var meal_actions: Array[int] = [0, 1, 2, 21]
 ## A friend who is better at once, and a thing gone from a bag, are one meal when no further apart than this, in
@@ -102,7 +105,7 @@ func problems() -> PackedStringArray:
 		found.append("the pause between snores must be above 0 and rise")
 	if missed_after_s < 0.0:
 		found.append("nothing lands before it is thrown")
-	if one_blow_s < 0.0 or meal_within_s <= 0.0 or settle_s < 0.0 or hurt_big_pitch <= 0.0:
+	if one_blow_s < 0.0 or blow_wait_s < 0.0 or meal_within_s <= 0.0 or settle_s < 0.0 or hurt_big_pitch <= 0.0:
 		found.append("a friend's blow and meal need times and a pitch above 0")
 	var hands: HandSoundTuning = HandSoundTuning.standard()
 	for action: int in meal_actions:

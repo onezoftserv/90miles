@@ -16,15 +16,16 @@ const HOME: Vector2 = Vector2(200.0, 200.0)
 const TILE: float = 16.0
 const STEP_S: float = 0.1
 const NONE: Array[StringName] = []
+const MANAGER_SCRIPT: Script = preload("res://scripts/autoload/audio_manager.gd")
 
 
 ## Stands in for the AudioManager: what was asked for.
 class Ear extends Node:
-	## Each one-shot: [id, db, pan, pitch].
+	## Each one-shot: [id, db, pan, pitch, guard].
 	var shots: Array[Array] = []
 
-	func play_sfx_at(id: StringName, db: float = 0.0, pan: float = 0.0, pitch: float = 1.0, _take: int = -1, _guard: StringName = &"") -> void:
-		shots.append([id, db, pan, pitch])
+	func play_sfx_at(id: StringName, db: float = 0.0, pan: float = 0.0, pitch: float = 1.0, _take: int = -1, guard: StringName = &"") -> void:
+		shots.append([id, db, pan, pitch, guard])
 
 	func count(id: StringName) -> int:
 		return shots.filter(func(shot: Array) -> bool: return shot[0] == id).size()
@@ -53,6 +54,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Engine.time_scale = 1.0
 	WeatherManager.stop()
 	NetManager.leave()
 
@@ -175,6 +177,37 @@ func test_solo_whoever_a_blow_wakes_hears_the_blow() -> void:
 	_run(1.0)
 	assert_eq(ear.count(&"get_up"), 0)
 	assert_eq(ear.count(&"mate_hurt"), 0, "and their own is the bars' to tell")
+	# And hurt again when they have been up for a while, that is no reason to unsay it.
+	body.rest_state = RestKeeper.State.SLEEP
+	_run(1.0)
+	body.rest_state = RestKeeper.State.AWAKE
+	_run(1.0)
+	_lose(HOST, 12.0)
+	_run(1.0)
+	assert_eq(ear.count(&"get_up"), 1)
+
+
+## On a guest the word that they are up comes at once, and what woke them with the next state of the host's.
+func test_solo_what_woke_them_may_be_read_a_moment_later() -> void:
+	_party([])
+	var body := session.body(HOST)
+	_settle()
+	body.rest_state = RestKeeper.State.SLEEP
+	_step()
+	ear.shots.clear()
+	body.rest_state = RestKeeper.State.AWAKE
+	_step()
+	_lose(HOST, 12.0)
+	_run(1.0)
+	assert_eq(_heard(), NONE)
+	body.rest_state = RestKeeper.State.SIESTA
+	_step()
+	ear.shots.clear()
+	body.rest_state = RestKeeper.State.AWAKE
+	_step()
+	body.rest_state = RestKeeper.State.SIESTA
+	_run(1.0)
+	assert_eq(ear.count(&"get_up"), 0, "down again at once")
 
 
 func test_solo_each_pull_at_a_grip_is_heard_and_a_held_key_is_one() -> void:
@@ -221,7 +254,19 @@ func test_solo_none_of_a_friends_sounds_are_heard() -> void:
 	session.body(HOST).net.net_silent = true
 	_run(2.0)
 	assert_eq(_heard(), NONE)
-	assert_null(session.get_node_or_null(NodePath(AnimaView.NODE_NAME)))
+
+
+func test_solo_the_dead_do_not_help_themselves() -> void:
+	_party([])
+	var view := AnimaView.of(session)
+	view.out.audio = ear
+	for dead: bool in [false, true]:
+		session.body(HOST).meters.dead = dead
+		for act: int in [Anima.Act.POINT, Anima.Act.NUDGE]:
+			assert_false(session.answer_anima(HOST, act, HOME))
+	assert_eq(_heard(), NONE)
+	session.anima_shown.emit(HOST, Anima.Act.POINT, HOME, HOME)
+	assert_eq(_heard(), [&"anima_point"] as Array[StringName], "and this is where it would have been heard")
 
 
 # --- a friend's blow ------------------------------------------------------------------------------
@@ -230,15 +275,16 @@ func test_a_friends_blow_is_heard_at_once_from_their_side_and_a_big_one_is_lower
 	_party([TITA])
 	_settle()
 	_lose(TITA, 10.0)
-	_step()
+	_run(0.2)
 	assert_eq(ear.count(&"mate_hurt"), 1)
+	assert_lt(COMPANY.blow_wait_s, 0.1, "nobody can tell it from at once")
 	var small: Array = ear.first(&"mate_hurt")
 	assert_gt(float(small[2]), 0.0, "Tita is on the right")
 	assert_eq(float(small[3]), 1.0)
 	_run(1.0)
 	assert_eq(_heard(), [&"mate_hurt"] as Array[StringName], "once")
 	_lose(TITA, 30.0)
-	_step()
+	_run(0.2)
 	var big: Array = ear.first(&"mate_hurt")
 	assert_gt(float(big[1]), float(small[1]))
 	assert_lt(float(big[3]), 1.0)
@@ -269,6 +315,39 @@ func test_a_blow_that_takes_both_is_the_listeners_own() -> void:
 	_lose(HOST, 10.0)
 	_run(0.5)
 	assert_eq(ear.count(&"mate_hurt"), 0)
+	# Read one after the other, as a guest may, whichever comes first.
+	_lose(HOST, 10.0)
+	_step()
+	_lose(TITA, 10.0)
+	_run(0.5)
+	assert_eq(ear.count(&"mate_hurt"), 0)
+	_lose(TITA, 10.0)
+	company.step(0.05)
+	_lose(HOST, 10.0)
+	_run(0.5)
+	assert_eq(ear.count(&"mate_hurt"), 0)
+
+
+func test_two_blows_apart_are_two() -> void:
+	_party([TITA])
+	_settle()
+	_lose(HOST, 10.0)
+	_run(COMPANY.one_blow_s + STEP_S)
+	_lose(TITA, 10.0)
+	_run(0.5)
+	assert_eq(ear.count(&"mate_hurt"), 1)
+
+
+func test_whoever_is_taken_or_gone_is_not_heard_hurt() -> void:
+	for flag: StringName in [&"taken", &"left_island"]:
+		_party([TITA])
+		_settle()
+		session.body(TITA).set(flag, true)
+		_step()
+		ear.shots.clear()
+		_lose(TITA, 10.0)
+		_run(0.5)
+		assert_eq(_heard(), NONE, "%s" % flag)
 
 
 func test_far_off_a_blow_is_not_heard() -> void:
@@ -321,6 +400,7 @@ func test_a_friends_meal_is_heard_by_what_it_is() -> void:
 		_step()
 		assert_eq(ear.count(pair[1]), 1, "%s" % pair[0])
 		assert_lt(float(ear.first(pair[1])[1]), 0.0, "softer than one's own")
+		assert_eq(ear.first(pair[1])[4], StringName("others_%s" % pair[1]), "and never in its place")
 		_run(1.0)
 		assert_eq(_heard(), [pair[1]] as Array[StringName], "%s: once" % pair[0])
 
@@ -367,6 +447,70 @@ func test_what_only_changes_hands_or_pockets_is_no_meal() -> void:
 	assert_eq(_heard(), NONE, "set down, and nobody ate it")
 
 
+## The food goes to her bag while she gets better by something else: whatever is told first, nobody ate it.
+func test_what_is_handed_to_a_friend_who_drinks_is_no_meal() -> void:
+	_party([TITA, PEPE])
+	_settle()
+	var slot: int = _give(PEPE, &"crab_cooked")
+	session.body(TITA).meters.thirst = 40.0
+	_run(1.0)
+	ear.shots.clear()
+	assert_eq(session.give_for(PEPE, slot, TITA), HandOver.Reason.OK)
+	session.body(TITA).meters.thirst = 80.0
+	_run(1.0)
+	assert_eq(_heard(), [&"hand_over"] as Array[StringName])
+	_give(PEPE, &"crab_cooked")
+	session.body(TITA).meters.thirst = 40.0
+	_run(1.0)
+	ear.shots.clear()
+	session.item_tossed.emit(PEPE, TITA, &"crab_cooked", true)
+	_step()
+	session.body(PEPE).inventory.remove_id(&"crab_cooked")
+	session.body(TITA).meters.thirst = 80.0
+	_run(1.0)
+	assert_eq(ear.count(&"munch"), 0, "thrown, and the bags told after it")
+	_give(PEPE, &"crab_cooked")
+	session.body(TITA).meters.thirst = 40.0
+	_run(1.0)
+	ear.shots.clear()
+	session.body(PEPE).inventory.remove_id(&"crab_cooked")
+	_step()
+	session.item_handed.emit(PEPE, TITA, &"crab_cooked")
+	session.body(TITA).meters.thirst = 80.0
+	_run(1.0)
+	assert_eq(_heard(), [&"hand_over"] as Array[StringName], "or before it")
+
+
+func test_food_gone_from_a_bag_out_of_reach_is_not_what_she_had() -> void:
+	_party([TITA, PEPE])
+	session.body(PEPE).position = session.body(TITA).position + Vector2(0.0, 10.0 * TILE)
+	_settle()
+	_give(PEPE, &"crab_cooked")
+	session.body(TITA).meters.thirst = 40.0
+	_run(1.0)
+	ear.shots.clear()
+	session.body(PEPE).inventory.remove_id(&"crab_cooked")
+	session.body(TITA).meters.thirst = 80.0
+	_run(1.0)
+	assert_eq(_heard(), NONE)
+
+
+func test_water_that_gets_a_friend_up_is_heard_as_that() -> void:
+	_party([TITA, PEPE])
+	_settle()
+	var slot: int = _give(PEPE, &"well_cup")
+	var tita := session.body(TITA)
+	tita.meters.health = 0.0
+	tita.meters.downed = true
+	tita.set_downed(true)
+	_run(1.0)
+	ear.shots.clear()
+	assert_true(session.use_for(PEPE, slot, 1, TITA))
+	_run(1.0)
+	assert_false(tita.meters.downed)
+	assert_eq(_heard(), [&"back_up"] as Array[StringName])
+
+
 func test_a_friend_fed_by_another_is_heard_and_by_the_listener_is_not_heard_twice() -> void:
 	_party([TITA, PEPE])
 	_settle()
@@ -392,6 +536,14 @@ func test_news_of_the_bag_and_of_the_meters_may_come_apart() -> void:
 	session.body(TITA).inventory.remove_id(&"crab_cooked")
 	_step()
 	assert_eq(_heard(), [&"munch"] as Array[StringName])
+	_give(TITA, &"crab_cooked")
+	_run(0.5)
+	session.body(TITA).inventory.remove_id(&"crab_cooked")
+	_run(0.2)
+	assert_eq(ear.count(&"munch"), 0)
+	session.body(TITA).meters.hunger = 70.0
+	_step()
+	assert_eq(_heard(), [&"munch"] as Array[StringName], "and the other way round")
 
 
 # --- a friend's catch -----------------------------------------------------------------------------
@@ -432,6 +584,7 @@ func test_a_friends_fish_is_heard_as_it_reaches_their_hands() -> void:
 	assert_eq(ear.count(&"fish_landed"), 1)
 	assert_lt(float(ear.first(&"fish_landed")[1]), 0.0)
 	assert_gt(float(ear.first(&"fish_landed")[2]), 0.0)
+	assert_eq(ear.first(&"fish_landed")[4], &"others_fish_landed")
 
 
 func test_a_cup_dipped_in_the_sea_is_no_fish() -> void:
@@ -441,6 +594,21 @@ func test_a_cup_dipped_in_the_sea_is_no_fish() -> void:
 	_step()
 	_fly(TITA, &"seawater_cup")
 	assert_eq(ear.count(&"sea_scoop"), 1, "the dip itself")
+	assert_eq(ear.count(&"fish_landed"), 0)
+	# Nor right after a cast that brought up nothing.
+	_run(HANDS.landed_within_s)
+	_fish(TITA, &"net_cast", 1.0)
+	_step()
+	_fish(TITA, &"sea_scoop", 0.5)
+	_step()
+	assert_lt(hands._now_s - float(hands._fished_s.get(TITA, hands._now_s)), HANDS.landed_within_s)
+	_fly(TITA, &"seawater_cup")
+	assert_eq(ear.count(&"sea_scoop"), 2)
+	assert_eq(ear.count(&"fish_landed"), 0)
+	# And what flies to their hands long after a cast did not come from it.
+	_fish(TITA, &"net_cast", 1.0)
+	_run(HANDS.landed_within_s)
+	_fly(TITA, &"seawater_cup")
 	assert_eq(ear.count(&"fish_landed"), 0)
 
 
@@ -463,16 +631,65 @@ func test_a_friend_getting_up_is_softer_and_nobody_gets_up_who_fell() -> void:
 	_step()
 	ear.shots.clear()
 	body.rest_state = RestKeeper.State.AWAKE
-	_step()
+	_run(0.5)
 	assert_eq(ear.count(&"get_up"), 1)
 	assert_lt(float(ear.first(&"get_up")[1]), 0.0)
-	body.rest_state = RestKeeper.State.SLEEP
+	assert_eq(ear.first(&"get_up")[4], &"others_get_up")
+	# Whatever became of them, told with the news that they do not rest any more or a moment after it.
+	var fates: Dictionary[String, Callable] = {
+		"down": func() -> void: session.body(TITA).meters.downed = true,
+		"given up": func() -> void: session._on_peer_disconnected(TITA),
+		"dead": func() -> void: session.body(TITA).meters.dead = true,
+		"a captive": func() -> void: session.body(TITA).captive = true,
+		"taken": func() -> void: session.body(TITA).taken = true,
+		"gone": func() -> void: session.body(TITA).left_island = true,
+	}
+	for fate: String in fates:
+		for late: bool in [false, true]:
+			_party([TITA])
+			body = session.body(TITA)
+			_settle()
+			body.rest_state = RestKeeper.State.SLEEP
+			_run(0.5)
+			body.rest_state = RestKeeper.State.AWAKE
+			if late:
+				_step()
+			fates[fate].call()
+			_run(1.0)
+			assert_eq(ear.count(&"get_up"), 0, "%s, %s" % [fate, "late" if late else "at once"])
+
+
+## With the real gap of each sound: a friend's never takes the place of one's own.
+func test_ones_own_is_heard_beside_a_friends() -> void:
+	_party([TITA], TITA)
+	var manager: Node = MANAGER_SCRIPT.new()
+	manager.set(&"clock", func() -> float: return hands._now_s)
+	add_child_autofree(manager)
+	var placed: Array[Array] = []
+	manager.connect(&"sfx_placed", func(id: StringName, db: float, _pan: float, _pitch: float) -> void: placed.append([id, db]))
+	hands.out.audio = manager
+	company.out.audio = manager
+	_settle()
+	for peer: int in session.peer_ids():
+		session.body(peer).rest_state = RestKeeper.State.SLEEP
+	_run(1.0)
+	placed.clear()
+	for peer: int in session.peer_ids():
+		session.body(peer).rest_state = RestKeeper.State.AWAKE
+	_run(1.0)
+	var levels: Array = placed.map(func(shot: Array) -> float: return shot[1])
+	assert_eq(placed.map(func(shot: Array) -> StringName: return shot[0]), [&"get_up", &"get_up"], "one's own, and the friend's")
+	assert_eq(levels.max(), 0.0, "one's own is there")
+	assert_lt(float(levels.min()), 0.0)
+	var theirs: int = _give(HOST, &"crab_cooked")
+	var mine: int = _give(TITA, &"crab_cooked")
+	_run(1.0)
+	placed.clear()
+	assert_true(session.use_for(HOST, theirs, 0, 0))
 	_step()
-	ear.shots.clear()
-	body.meters.downed = true
-	body.rest_state = RestKeeper.State.AWAKE
-	_step()
-	assert_eq(ear.count(&"get_up"), 0)
+	hands._on_use_sent(mine, 0, 0)
+	assert_eq(placed.map(func(shot: Array) -> StringName: return shot[0]), [&"munch", &"munch"])
+	assert_eq(float(placed.back()[1]), 0.0)
 
 
 # `by` walks `tiles` to the left with whoever they hold.
@@ -492,7 +709,11 @@ func test_a_friend_dragged_scrapes_over_the_ground_and_stops_with_them() -> void
 	_run(0.5)
 	ear.shots.clear()
 	tita.drag_handle.use(session.body(PEPE))
-	_haul(tita, session.body(PEPE), 6.0)
+	var lay_at: Vector2 = tita.position
+	while ear.count(&"body_drag") == 0 and tita.position.distance_to(lay_at) < 2.0 * HANDS.haul_step_px:
+		_haul(tita, session.body(PEPE), 3.0 / TILE)
+	assert_lt(tita.position.distance_to(lay_at), HANDS.haul_step_px / 2.0, "heard as the pull starts")
+	_haul(tita, session.body(PEPE), 5.0)
 	assert_eq(tita.movement_state, MovementStep.Move.DRAGGED)
 	assert_between(ear.count(&"body_drag"), 4, 6, "a slide every tile or so")
 	ear.shots.clear()
@@ -504,6 +725,24 @@ func test_a_friend_dragged_scrapes_over_the_ground_and_stops_with_them() -> void
 	ground.fill_rect(Rect2i(0, 0, 60, 60), DataEnums.Terrain.SHALLOWS)
 	_haul(tita, session.body(PEPE), 4.0)
 	assert_eq(ear.count(&"body_drag"), 0, "it floats")
+
+
+func test_on_a_deck_there_is_no_sand() -> void:
+	_party([TITA, PEPE])
+	_settle()
+	var riders: Array[int] = [HOST, TITA, PEPE]
+	CrossingRig.launch_on(session, &"raft", riders, 100.0, 60.0)
+	for nth: int in riders.size():
+		session.body(riders[nth]).terrain = ground
+		session.body(riders[nth]).position = HOME + Vector2(nth * TILE, 0.0)
+	var tita := session.body(TITA)
+	tita.meters.downed = true
+	tita.set_downed(true)
+	_run(0.5)
+	tita.drag_handle.use(session.body(PEPE))
+	_haul(tita, session.body(PEPE), 4.0)
+	assert_eq(tita.movement_state, MovementStep.Move.DRAGGED)
+	assert_eq(ear.count(&"body_drag"), 0)
 
 
 func test_a_captive_walks_and_does_not_slide() -> void:
@@ -546,6 +785,53 @@ func test_a_silence_that_ends_is_a_signal_back() -> void:
 	session.body(TITA).net.net_silent = false
 	_run(1.0)
 	assert_eq(_heard(), [&"signal_gone", &"signal_back"] as Array[StringName])
+
+
+## The host counts a silence on the world's clock, and a party asleep turns that up: a word lost on the way is a silence
+## of two seconds then. Tita is dead and only says that she is there, four times a second.
+func test_a_night_slept_fast_loses_nobodys_signal() -> void:
+	_party([TITA])
+	_settle()
+	var keeper := RestKeeper.new()
+	keeper.name = RestKeeper.NODE_NAME
+	keeper.rate_sink = func(_rate: float) -> void: pass
+	session.add_child(keeper)
+	keeper.asleep = 1
+	keeper.needed = 1
+	Engine.time_scale = RestTuning.standard().sleep_rate
+	var silences: Array[int] = [0]
+	var frame := func(speaks: bool) -> void:
+		if speaks:
+			session._line.hear(TITA)
+		var was: bool = session.is_silent(TITA)
+		session._step_line(0.05 * Engine.time_scale)
+		alarms._process(0.05 * Engine.time_scale)
+		silences[0] += 1 if session.is_silent(TITA) and not was else 0
+	for i: int in 400:
+		frame.call(i % 5 == 0 and i % 20 != 0)
+	assert_gt(silences[0], 10, "the host's word on it comes and goes")
+	assert_eq(_heard(), NONE)
+	for i: int in 60:
+		frame.call(false)
+	assert_eq(_heard(), [&"signal_gone"] as Array[StringName], "three seconds of nothing is a line that is gone")
+	frame.call(true)
+	assert_eq(_heard(), [&"signal_back"] as Array[StringName])
+	# They wake just before the flag goes up: most of that silence was counted fast as well.
+	for i: int in 5:
+		frame.call(false)
+	assert_false(session.is_silent(TITA))
+	Engine.time_scale = 1.0
+	keeper.asleep = 0
+	for i: int in 10:
+		frame.call(false)
+	assert_true(session.is_silent(TITA))
+	frame.call(true)
+	assert_eq(_heard(), NONE)
+	# And one who is given up is gone at once, asleep or not.
+	keeper.asleep = 1
+	session._on_peer_disconnected(TITA)
+	frame.call(false)
+	assert_eq(_heard(), [&"signal_gone"] as Array[StringName])
 
 
 func test_whoever_never_comes_back_makes_no_second_sound() -> void:

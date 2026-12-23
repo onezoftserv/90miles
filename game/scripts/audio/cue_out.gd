@@ -43,11 +43,16 @@ func play(id: StringName, db_offset: float = 0.0, side: float = 0.0, pitch: floa
 		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch, -1, guard)
 
 
-## Plays `id` from `at`, unless that is out of hearing; `side` leans it further to one side.
-func place(id: StringName, at: Vector2, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0) -> void:
+## Plays `id` from `at`, unless that is out of hearing; `side` leans it further to one side; `guard` as in `play`.
+func place(id: StringName, at: Vector2, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0, guard: StringName = &"") -> void:
 	var heard: Variant = _heard(at)
 	if heard != null:
-		play(id, (heard as Vector2).x + db_offset, (heard as Vector2).y + side, pitch)
+		play(id, (heard as Vector2).x + db_offset, (heard as Vector2).y + side, pitch, guard)
+
+
+## The guard for `id` when somebody else makes it: it never takes the place of the listener's own.
+static func others(id: StringName) -> StringName:
+	return StringName("others_%s" % id)
 
 
 ## The side `at` is heard from, 0 out of hearing.

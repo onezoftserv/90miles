@@ -12,5 +12,5 @@
 ## 3. Checks
 
 - [x] 3.1 `test_al_lado_solo.gd`: with one offline player getting up and the tug, and none of the rest; in one session with others all of it.
-- [x] 3.2 `test_al_lado_net.gd`: over a real line, a blow, a meal, a fish, a body dragged and a signal that goes and comes back.
+- [x] 3.2 `test_al_lado_net.gd`: over a real line, a blow, a meal, a fish, a body dragged, a friend who gets up or is beaten out of sleep, and a signal that goes and comes back.
 - [x] 3.3 Import twice, the Python tool suites, the related GUT scripts, smoke.

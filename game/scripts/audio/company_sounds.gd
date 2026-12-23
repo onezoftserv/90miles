@@ -50,6 +50,9 @@ class Friend:
 	var hit: float = 0.0
 	var better: bool = false
 	var cured: int = 0
+	## A blow read and not told yet: how hard, 0 with none, and when.
+	var blow: float = 0.0
+	var blow_s: float = -INF
 	## When they were better at once with nothing yet to say why, whether a wound was part of it, and whether it got
 	## them up off the ground.
 	var better_s: float = -INF
@@ -131,6 +134,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	out.bind(run_session, peer_id)
 	if not session.item_tossed.is_connected(_on_tossed):
 		session.item_tossed.connect(_on_tossed)
+		session.item_handed.connect(_on_handed)
 		Suertes.of(session).told.connect(_on_told)
 		Llegadas.of(session).arrived.connect(_on_arrived)
 	_bound = true
@@ -256,7 +260,7 @@ func _walk(walker: Walker, ear: Vector2) -> void:
 	var lost: Variant = tuning.distance_db(walker.tiles, walker.reach)
 	if lost != null:
 		var side: float = tuning.side(walker.at.x - ear.x, TILE_PX)
-		out.play(walker.id, walker.db + float(lost) + (ground.other_foot_db if other else 0.0), side, ground.other_foot_pitch if other else 1.0, StringName("others_%s" % walker.id))
+		out.play(walker.id, walker.db + float(lost) + (ground.other_foot_db if other else 0.0), side, ground.other_foot_pitch if other else 1.0, CueOut.others(walker.id))
 
 
 # --- sleep ----------------------------------------------------------------------------------------
@@ -309,11 +313,24 @@ func _step_friends(own: PlayerBody, delta: float) -> void:
 			if not fed.has(peer) and _step_meal(peer, own, own_bag):
 				fed.append(peer)
 	for peer: int in here:
-		var friend: Friend = _friends[peer]
-		if friend.hit > 0.0 and not fed.has(peer) and friend.body != own and _is_told(peer) and _now_s - _own_blow_s > tuning.one_blow_s:
-			var big: bool = friend.hit >= HurtCues.tuning().big_hit - MeterBar.EPSILON
-			out.place(tuning.hurt_id, friend.body.global_position, tuning.hurt_big_db if big else tuning.hurt_db, 0.0, tuning.hurt_big_pitch if big else 1.0)
-		friend.was_down = _is_down(friend.body)
+		_step_blow(peer, own, fed.has(peer))
+		_friends[peer].was_down = _is_down(_friends[peer].body)
+
+
+# The blow `peer`'s player took, told a moment after it is read: on a guest one blow to two players may be read off the
+# friend first and off the listener a few frames later, and it is the listener's own then. `ate`: food that hurt.
+func _step_blow(peer: int, own: PlayerBody, ate: bool) -> void:
+	var friend: Friend = _friends[peer]
+	if friend.hit > 0.0 and friend.blow <= 0.0:
+		friend.blow_s = _now_s
+	friend.blow = maxf(friend.blow, friend.hit)
+	if ate or friend.body == own or not _is_told(peer) or _own_blow_s >= friend.blow_s - tuning.one_blow_s:
+		friend.blow = 0.0
+	if friend.blow <= 0.0 or _now_s - friend.blow_s < tuning.blow_wait_s:
+		return
+	var big: bool = friend.blow >= HurtCues.tuning().big_hit - MeterBar.EPSILON
+	friend.blow = 0.0
+	out.place(tuning.hurt_id, friend.body.global_position, tuning.hurt_big_db if big else tuning.hurt_db, 0.0, tuning.hurt_big_pitch if big else 1.0)
 
 
 # Whether what happens to `peer`'s player is news: they are here a while, in play, and no other sound says it.
@@ -343,7 +360,8 @@ func _step_meal(peer: int, own: PlayerBody, own_bag: bool) -> bool:
 	friend.better_s = -INF
 	# Whoever gives it hears their own hands do it, and whoever is got up with it is heard getting up.
 	if friend.body != own and gone.peer != local_peer and not friend.got_up and _is_told(peer):
-		out.place(hands.use_ids.get(_meals.use_of(gone.item, friend.by_cure), &""), friend.body.global_position, hands.mate_db)
+		var id: StringName = hands.use_ids.get(_meals.use_of(gone.item, friend.by_cure), &"")
+		out.place(id, friend.body.global_position, hands.mate_db, 0.0, 1.0, CueOut.others(id))
 	return true
 
 
@@ -358,7 +376,13 @@ func _beside(peer: int) -> Array[int]:
 
 # --- what friends do together ---------------------------------------------------------------------
 
-func _on_tossed(from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
+# What is given away has gone from a bag and nobody ate it.
+func _on_handed(from_peer: int, _to_peer: int, item_id: StringName) -> void:
+	_meals.give(from_peer, item_id, _now_s)
+
+
+func _on_tossed(from_peer: int, to_peer: int, item_id: StringName, caught: bool) -> void:
+	_meals.give(from_peer, item_id, _now_s)
 	var giver: PlayerBody = session.body(from_peer)
 	var to: PlayerBody = session.body(to_peer)
 	if giver == null or to == null:

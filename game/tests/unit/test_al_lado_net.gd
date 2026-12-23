@@ -1,7 +1,7 @@
 extends GutTest
 ## al-lado over ENet on localhost (NetHarness): what a guest hears of the host's player is what really comes over the
-## line and in the order it comes: a blow, a meal, a fish out of the water and a friend who is dragged; and the host hears
-## a guest's signal go and come back. Nothing is sent for any of it.
+## line and in the order it comes: a blow, a meal, a fish out of the water, a friend who is dragged and one who gets up
+## or is beaten out of sleep; and the host hears a guest's signal go and come back. Nothing is sent for any of it.
 
 const SPAWNS: Array[Vector2] = [Vector2(120.0, 40.0), Vector2(104.0, 40.0), Vector2(88.0, 40.0), Vector2(72.0, 40.0)]
 const T := DataEnums.Terrain
@@ -50,6 +50,13 @@ func _shore(session: CoopSession) -> void:
 		for y: int in range(-8, 12):
 			terrain.set_cell(Vector2i(x, y), T.DEEP)
 	session.terrain = terrain
+	var keeper := RestKeeper.new()
+	keeper.name = RestKeeper.NODE_NAME
+	keeper.rate_sink = func(_rate: float) -> void: pass
+	keeper.threat_source = func() -> bool: return false
+	keeper.storm_source = func() -> bool: return false
+	session.add_child(keeper)
+	keeper.setup(session)
 
 
 func _still(body: PlayerBody, held: bool = false) -> void:
@@ -132,6 +139,39 @@ func test_a_guest_hears_the_host_dragged() -> void:
 	assert_true(await _comes(&"body_drag"))
 	await wait_seconds(1.5)
 	assert_between(ear.ids.count(&"body_drag"), 2, 6)
+
+
+## The host's word that somebody is up comes at once, and their health with the next state: a few times over, for how far
+## apart they come is chance.
+func test_a_guest_hears_who_gets_up_and_not_who_is_beaten_out_of_sleep() -> void:
+	var host := await _pair()
+	if host == null:
+		return
+	var rest := host.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	var peers: Array[int] = host.peer_ids()
+	var bed := BedData.new()
+	for nth: int in 4:
+		for peer: int in peers:
+			assert_eq(rest.lie_in_bed(peer, bed), RestKeeper.Note.NONE)
+		await wait_seconds(0.6)
+		ear.ids.clear()
+		for peer: int in peers:
+			host.body(peer).meters.harm(12.0, DeathCause.OTHER)
+		await wait_seconds(0.6)
+		assert_eq(rest.state_of(peers[0]) + rest.state_of(peers[1]), 0, "both are up")
+		assert_eq(ear.ids, [] as Array[StringName], "nobody got up, and the one blow is the guest's own")
+	assert_eq(rest.lie_in_bed(1, bed), RestKeeper.Note.NONE)
+	await wait_seconds(0.6)
+	ear.ids.clear()
+	host.body(1).meters.harm(12.0, DeathCause.OTHER)
+	await wait_seconds(0.6)
+	assert_eq(ear.ids, [&"mate_hurt"] as Array[StringName])
+	assert_eq(rest.lie_in_bed(1, bed), RestKeeper.Note.NONE)
+	await wait_seconds(0.6)
+	ear.ids.clear()
+	rest.wake_for(1, RestKeeper.Note.NONE)
+	await wait_seconds(0.6)
+	assert_eq(ear.ids, [&"get_up"] as Array[StringName])
 
 
 func test_the_host_hears_a_guests_signal_go_and_come_back() -> void:
