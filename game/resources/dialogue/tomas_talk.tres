@@ -21,8 +21,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"tomas_greet_2"
 speaker_id = &"tomas"
-text_es = "Tomás. Ochenta años. Me conozco cada cayo de aquí a Cayo Hueso: por dónde se sale, cuándo pasa la lancha, dónde comen los delfines."
-text_en = "Tomás. Eighty years old. I know every cay from here to Key West: the way out, when the patrol boat passes, where the dolphins feed."
+text_es = "Tomás. Ochenta años. Me conozco cada cayo de aquí a Cayo Hueso: por dónde se sale, dónde se queda uno, dónde comen los delfines."
+text_en = "Tomás. Eighty years old. I know every cay from here to Key West: the ways out, the ways to get stuck, where the dolphins feed."
 
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")
@@ -491,8 +491,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"tomas_greet_otra_vez_b_2"
 speaker_id = &"tomas"
-text_es = "En el sesenta y dos aprendí a contar lanchas. La de aquí pasa a su hora, y las rodillas me suenan a la misma. Pregunta lo que quieras."
-text_en = "In sixty-two I learned to count patrol boats. The one here keeps its hours, and my knees creak on the same schedule. Ask me whatever you like."
+text_es = "En el sesenta y dos aprendí a contar lanchas. La de aquí pasa a su hora, y las rodillas me suenan a la misma. Por dónde se sale, eso sí me lo sé."
+text_en = "In sixty-two I learned to count patrol boats. The one here keeps its hours, and my knees creak on the same schedule. The way out, now that I do know."
 
 [sub_resource type="Resource" id="State_greet_otra_vez_b"]
 script = ExtResource("2_state")

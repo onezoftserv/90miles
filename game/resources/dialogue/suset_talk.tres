@@ -37,8 +37,8 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"suset_chat_2"
 speaker_id = &"suset"
-text_es = "Si oyes un ronquido en la orilla, no es Gary. Gary ronca en inglés. Eso es un cocodrilo."
-text_en = "If you hear snoring by the shore, it isn't Gary. Gary snores in English. That's a crocodile."
+text_es = "Si ves dos ojitos en la orilla, no es Gary. Gary mira en inglés. Eso es un cocodrilo."
+text_en = "If you see two little eyes by the shore, it isn't Gary. Gary stares in English. That's a crocodile."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_suset_chat_3"]

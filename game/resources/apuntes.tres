@@ -36,8 +36,8 @@ calm_only = true
 [sub_resource type="Resource" id="Apunte_reef_shark"]
 script = ExtResource("2_row")
 creature_id = &"reef_shark"
-text_es = "El tiburón no ataca de una: da vueltas, cada vez más cerca, como inspector buscando la multa."
-text_en = "The shark doesn't strike right away: it circles, closer each time, like an inspector looking for the fine."
+text_es = "El tiburón no ataca de una: da vueltas, como inspector buscando la multa. Cuando levanta la aleta, ya viene."
+text_en = "The shark doesn't strike right away: it circles, like an inspector looking for the fine. When the fin rises, here it comes."
 perk = 1
 perk_es = "Marca al tiburón cuando empieza a rondar."
 perk_en = "Marks the shark when it starts to prowl."
@@ -146,8 +146,8 @@ mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 [sub_resource type="Resource" id="Apunte_cocodrilo"]
 script = ExtResource("2_row")
 creature_id = &"cocodrilo"
-text_es = "El cocodrilo caza de noche y pegao a la orilla. Lo que se le tire al agua se lo come primero, y mientras traga no agarra a nadie."
-text_en = "The crocodile hunts at night and hugs the bank. Whatever you throw it, it eats first, and while it swallows it grabs nobody."
+text_es = "El cocodrilo caza de noche y pegao a la orilla. El cangrejo o el pescao que se le tire al lao se lo come primero, y mientras traga no agarra a nadie."
+text_en = "The crocodile hunts at night and hugs the bank. A crab or a fish thrown right beside it, it eats first, and while it swallows it grabs nobody."
 perk = 1
 perk_es = "Marca los ojitos del cocodrilo en el canal."
 perk_en = "Marks the crocodile's eyes in the channel."
@@ -178,8 +178,8 @@ mark_states = Array[StringName]([&"DRIFT"])
 [sub_resource type="Resource" id="Apunte_erizos"]
 script = ExtResource("2_row")
 creature_id = &"erizos"
-text_es = "Los erizos no se mueven: el que se pincha es porque no miró. Pa' cruzar el bajo, chancletas de goma o nadando por arriba."
-text_en = "Urchins don't move: whoever gets pricked didn't look. To cross the shallows, tire sandals, or swim over them."
+text_es = "Los erizos no se mueven: el que se pincha es porque no miró. Pa' cruzar el bajo, chancletas de goma: nadando te pinchas igual."
+text_en = "Urchins don't move: whoever gets pricked didn't look. To cross the shallows, tire sandals: swimming, you get pricked all the same."
 perk = 1
 perk_es = "Marca los erizos en la orilla."
 perk_en = "Marks the urchins in the shallows."
@@ -220,8 +220,8 @@ mark_states = Array[StringName]([&"HIDDEN"])
 [sub_resource type="Resource" id="Apunte_raya"]
 script = ExtResource("2_row")
 creature_id = &"raya"
-text_es = "La raya se esconde en el bajo. Agachao y arrastrando los pies no te pica: se va ella sola."
-text_en = "The stingray hides in the shallows. Crouched and shuffling your feet, it won't sting you: it leaves on its own."
+text_es = "La raya se esconde en el bajo. Agachao y arrastrando los pies no te pica, pero de ahí no hay quien la mueva."
+text_en = "The stingray hides in the shallows. Crouched and shuffling your feet, it won't sting you, but nobody gets it to move."
 perk = 1
 perk_es = "Marca las rayas en el bajo."
 perk_en = "Marks the stingrays in the shallows."

@@ -347,8 +347,8 @@ func _nearest_in_reach(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	var best: PlayerBody = null
 	var best_px: float = INF
 	for body: PlayerBody in world.players():
-		var move: MovementStep.Move = body.movement_state
-		if move == MovementStep.Move.CROUCH or move == MovementStep.Move.CRAWL:
+		# dicho-y-hecho: in the water a crouch is a dive, or a swim with crouch still held once the breath ran out.
+		if StaticHazard.keeps_low(body):
 			continue
 		var gap: float = body.global_position.distance_to(creature.position)
 		if _in_reach(creature, body) and gap < best_px and _may_take(creature, world, body):

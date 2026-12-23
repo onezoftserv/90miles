@@ -113,8 +113,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_poison_1")])
 script = ExtResource("3_dl")
 id = &"tip_fall_1"
 speaker_id = &"narrator"
-text_es = "No camines por el borde del farallón. Y si una plancha cruje, no te pares arriba de ella: sigue, o pasa agachado."
-text_en = "Don't walk along the cliff's edge. And if a plate creaks, don't stand on it: keep going, or cross it crouched."
+text_es = "No camines por el borde del farallón. Y si una plancha cruje, a ese paso te vas pa'bajo: agáchate, o crúzala corriendo."
+text_en = "Don't walk along the cliff's edge. And if a plate creaks, at that pace you're going through: crouch, or run across."
 
 [sub_resource type="Resource" id="State_fall"]
 script = ExtResource("2_ds")

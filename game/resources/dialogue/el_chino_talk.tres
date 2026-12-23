@@ -126,8 +126,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"el_chino_chat_2"
 speaker_id = &"el_chino"
-text_es = "Agáchate en la manigua y no te muevas. La lancha mira lo que se mueve, igualito que el CDR."
-text_en = "Crouch in the brush and don't move. The patrol boat watches whatever moves, just like the block committee."
+text_es = "Agáchate en la manigua y no te pares. La lancha mira al que saca la cabeza, igualito que el CDR."
+text_en = "Crouch in the brush and don't stand up. The patrol boat watches whoever sticks their head out, just like the block committee."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_chino_chat_3"]
