@@ -35,7 +35,7 @@ const PATH: String = "res://resources/light_tuning.tres"
 ## this many tiles past its half width; the cutter lights its hull and, every `beam_glint_step_tiles`,
 ## the band its beam lays down the sea.
 @export var glint_tiles: float = 0.75
-@export var beam_glint_step_tiles: float = 2.5
+@export var beam_glint_step_tiles: float = 1.25
 ## Seconds all of the dark takes to come on or lift at its fastest: on landing, on putting to sea.
 @export var fade_s: float = 6.0
 ## el-tiempo-se-ve-venir: the night comes down slowly (NightFall): over the last `dusk_s` of dusk to

@@ -32,11 +32,15 @@ func is_loop(id: StringName) -> bool:
 	return entry != null and entry.loop
 
 
-func play(id: StringName, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0) -> void:
+## `guard`: what its repeat interval is counted under, its own id left out (AudioManager.play_sfx).
+func play(id: StringName, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0, guard: StringName = &"") -> void:
 	if id.is_empty():
 		return
 	played.append(id)
-	_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch)
+	if guard.is_empty():
+		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch)
+	else:
+		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch, -1, guard)
 
 
 ## Plays `id` from `at`, unless that is out of hearing; `side` leans it further to one side.
@@ -54,8 +58,8 @@ func side_of(at: Vector2) -> float:
 
 ## The side `at` lies on, however far it is.
 func bearing(at: Vector2) -> float:
-	var body: PlayerBody = _session.body(_peer) if is_instance_valid(_session) else null
-	return hearing.side(at, body.global_position) if is_instance_valid(body) else 0.0
+	var ear: Variant = EarSpot.at(_session, _peer)
+	return hearing.side(at, ear as Vector2) if ear != null else 0.0
 
 
 ## Holds the loop `id` at `level` (0 silences it), from `side`.
@@ -81,8 +85,8 @@ func hush(kept: Array[StringName] = []) -> void:
 
 # How a cue at `at` is heard by this peer's player: x its dB, y its side; null out of hearing.
 func _heard(at: Vector2) -> Variant:
-	var body: PlayerBody = _session.body(_peer) if is_instance_valid(_session) else null
-	return hearing.placement(at, body.global_position) if is_instance_valid(body) else null
+	var ear: Variant = EarSpot.at(_session, _peer)
+	return hearing.placement(at, ear as Vector2) if ear != null else null
 
 
 func _out() -> Node:

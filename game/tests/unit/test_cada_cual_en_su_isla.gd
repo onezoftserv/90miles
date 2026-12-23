@@ -22,7 +22,9 @@ func before_each() -> void:
 
 func after_each() -> void:
 	rig.after()
+	RunSave.enabled = false
 	RunSave.new(Perfil.path_beside(rig.settings_path)).forget()
+	RunSave.enabled = false
 
 
 # The NPC figures standing in the run that the host did not place on the island it is on.

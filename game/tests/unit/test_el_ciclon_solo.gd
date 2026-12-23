@@ -77,8 +77,9 @@ func _solo_shell() -> GameShell:
 
 # A solo shell on the storm key with the sky's clock stopped (the test turns it). Null when the travel
 # did not land there.
-func _on_the_key() -> GameShell:
+func _on_the_key(with_creatures: bool = false) -> GameShell:
 	var shell: GameShell = _solo_shell()
+	shell.island.with_creatures = with_creatures
 	assert_eq(shell.travel.next_id(), CHAIN)
 	shell.travel.travel(shell.travel.next_id())
 	await wait_until(func() -> bool: return on_the_key(shell), LAND_S)
@@ -516,6 +517,34 @@ func test_nothing_leaves_until_it_passes_and_the_raft_says_why() -> void:
 		# primera-hora: a first press a patrol boat would see by day only warns.
 		launched = shell.session.start_route_for(CoopSession.HOST_ID, &"raft")
 	assert_true(launched, "after it the raft sails")
+
+
+# la-espera-del-ciclon: the storm keeps the party ashore six and a half minutes, by which the norte was at
+# its worst: the trade wind the game promises after it came with "Norte duro" and the roughest crossing.
+func test_the_wait_the_storm_forces_is_not_the_partys() -> void:
+	var shell: GameShell = await _on_the_key(true)
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var raft := _build_raft(shell)
+	assert_not_null(raft)
+	if raft == null:
+		return
+	assert_true(_tie(shell, raft))
+	var spawner := shell.session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	assert_not_null(spawner)
+	spawner._physics_process(200.0)
+	assert_eq(spawner.world.stay_s, 0.0, "warned: nobody can leave")
+	_turn(shell, WARNING_S + 1.0)
+	assert_true(HurricaneKeeper.of(shell.session).is_blowing())
+	spawner._physics_process(200.0)
+	assert_eq(spawner.world.stay_s, 0.0, "nor while it blows")
+	_turn(shell, STORM_S + 1.0)
+	assert_eq(sky_of(shell).norte, 0, "the sea is as calm as on landing")
+	assert_eq(Crossing.norte_stages(shell.session), 0, "and the crossing out as rough as the island makes it")
+	assert_false(LaunchSight.waits_for_dark(shell.session, raft.global_position), "no boat sees her now")
+	spawner._physics_process(2.0)
+	assert_eq(spawner.world.stay_s, 2.0, "from then on the wait is the party's")
 
 
 func test_after_it_the_wreck_field_holds_three_times_its_pickings() -> void:

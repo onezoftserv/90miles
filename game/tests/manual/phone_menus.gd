@@ -29,10 +29,12 @@ func tour() -> void:
 	await _oficios(title)
 	await _recuerdos(shell)
 	title = shell.screen as TitleScreen
+	# Runs only made up: the title is not to look for them.
+	title.look_again = Callable()
 	title.offer_run(3, 12)
 	title.ask_solo()
 	await look("question", title._question)
-	title._on_answered(false)
+	title._close_question(&"Solo")
 	title.offer_group_run(4, 23, ["Yusimí", "Maikel", "Dayana"])
 	title.ask_host()
 	await look("question_of_three", title._question)

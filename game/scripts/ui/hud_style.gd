@@ -139,13 +139,18 @@ static func cut(text: String, width: float, font: Font = FONT, font_px: int = FO
 	return text.left(_fitting(text, room, font, font_px)).strip_edges(false, true) + ELLIPSIS
 
 
-## The words of `text`, a bracketed key's name whole. lo-chiquito: so is a short aside ("(+6 útil)"), and
-## the dot between two things stays with the first, so no row starts with it.
+## What opens a word that a Label never starts a row with, even after a space ("¡Me cagó! ...Bueno").
+const NEVER_FIRST: String = ".,;:!?)]"
+
+
+## The words of `text`, a bracketed key's name whole and (cada-letrero-en-su-sitio) as a Label breaks them:
+## counted as breaking where it never does, "me! ...Well" left a last row of one short word. lo-chiquito: a short
+## aside ("(+6 útil)") is whole too, and the dot between two things stays with the first, so no row starts with it.
 static func words_of(text: String) -> PackedStringArray:
 	var words := PackedStringArray()
 	for word: String in text.split(" ", false):
 		var last: int = words.size() - 1
-		if last >= 0 and words[last].rfind("[") > words[last].rfind("]") and text.find("]") >= 0:
+		if last >= 0 and ((words[last].rfind("[") > words[last].rfind("]") and text.find("]") >= 0) or NEVER_FIRST.contains(word[0])):
 			words[last] += " " + word
 		elif last >= 0 and (word == DOT or (words[last].begins_with("(") and not words[last].contains(" ") and not words[last].contains(")") and word.contains(")"))):
 			words[last] += " " + word

@@ -16,12 +16,10 @@ var _since: Dictionary[String, int] = {}
 var _mine: Dictionary = {}
 
 
-## Starts keeping the party's run. Null, keeping nothing, while another copy plays the run kept there.
-static func attach_party(to: IslandTravel, save: PartySave, played_s: Callable) -> PartySaveKeeper:
-	if save.in_use(save.read()):
-		return null
+## Keeps the party's run in `save`, from `begin` or `go_on` on.
+static func attach_party(to: IslandTravel, save: PartySave, played_s: Callable, furthest: Callable) -> PartySaveKeeper:
 	var keeper := PartySaveKeeper.new()
-	keeper._keep(to, save, played_s)
+	keeper._keep(to, save, played_s, furthest)
 	to.session.player_spawned.connect(keeper._on_player_spawned)
 	to.session.player_leaving.connect(keeper._on_player_leaving)
 	return keeper

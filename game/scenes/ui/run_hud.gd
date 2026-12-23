@@ -129,6 +129,8 @@ var worn_watch: WornWatch
 var marea_watch: MareaWatch
 ## el-caloron: the weather's start line, once.
 var weather_watch: WeatherWatch
+## candela-lejos: the guard drawn by the players' own smoke or noise, on the notice row.
+var lure_watch: LureWatch
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -421,6 +423,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	weather_watch = WeatherWatch.new()
 	add_child(weather_watch)
 	weather_watch.bind(session, local_peer_id, notice)
+	lure_watch = LureWatch.new()
+	add_child(lure_watch)
+	lure_watch.bind(session, local_peer_id, notice)
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -475,13 +480,14 @@ func _ready() -> void:
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
-	site_arrow.avoid = panel_rects
+	site_arrow.avoid = arrow_avoid_rects
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+	floats.avoid = panel_rects
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -601,6 +607,8 @@ func set_screen_shown(value: bool) -> void:
 		perch_watch.screen_shown = value
 	if weather_watch != null:
 		weather_watch.screen_shown = value
+	if lure_watch != null:
+		lure_watch.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:
@@ -701,6 +709,16 @@ func top_window_rects() -> Array[Rect2]:
 	for rect: Rect2 in panel_rects():
 		if rect.position.y < TOP_WINDOW_Y:
 			rects.append(rect)
+	return rects
+
+
+## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what the
+## player is saying, whose first row it was drawn over.
+func arrow_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		rects.append(bubble)
 	return rects
 
 
@@ -915,10 +933,10 @@ func _say_fall(key: StringName, seconds: float, locale: String) -> void:
 ## hidden while a sign note is open (or another paper card covers it, la-travesia) or a screen is
 ## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
-	var line: String = ""
+	var goal := Objective.Goal.new()
 	if not screen_shown and not paper_over_rows():
-		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
-	objective_row.show_line(line)
+		goal = Objective.from(session, local_peer, objective_layout(), _text, locale)
+	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.

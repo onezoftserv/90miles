@@ -81,8 +81,8 @@ func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
 	_step_gusts(delta)
-	var body: PlayerBody = session.body(local_peer)
-	var ashore: bool = is_instance_valid(body) and body.terrain != null and Crossing.ridden_by(session, local_peer) == null
+	var body: PlayerBody = EarSpot.body(session, local_peer)
+	var ashore: bool = is_instance_valid(body) and body.terrain != null and Crossing.ridden_by(session, EarSpot.peer(session, local_peer)) == null
 	var ground: int = body.terrain.get_instance_id() if ashore else 0
 	if ground != _ground:
 		_ground = ground
@@ -153,12 +153,13 @@ func _step_fires(body: PlayerBody) -> void:
 	var lit: Dictionary[int, bool] = {}
 	var nearest: float = INF
 	var at: Vector2 = Vector2.ZERO
+	var ear: Variant = EarSpot.at(session, local_peer)
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP) if is_inside_tree() else []:
 		var place := node as Node2D
 		if place == null or place.is_queued_for_deletion() or not session.is_ancestor_of(place):
 			continue
-		if body != null:
-			var tiles: float = place.global_position.distance_to(body.global_position) / TILE_PX
+		if body != null and ear != null:
+			var tiles: float = place.global_position.distance_to(ear as Vector2) / TILE_PX
 			if tiles < nearest:
 				nearest = tiles
 				at = place.global_position
@@ -227,7 +228,7 @@ func _step_wells() -> void:
 
 func _step_lightning(delta: float) -> void:
 	# At sea it is the crossing's own (SeaLightning): the mast hums before a bolt.
-	var keeper: LightningKeeper = SeaLightning.ridden(session, local_peer)
+	var keeper: LightningKeeper = SeaLightning.ridden(session, EarSpot.peer(session, local_peer))
 	if keeper == null:
 		keeper = LightningKeeper.of(session)
 	if keeper != _lightning and is_instance_valid(keeper):
