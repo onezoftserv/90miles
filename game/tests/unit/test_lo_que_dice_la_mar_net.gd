@@ -140,6 +140,12 @@ func test_papers_left_on_the_beach_do_not_count_and_the_refusal_says_what_nobody
 	var stream := GameState.content.get_entry(&"routes", STREAM) as RouteData
 	mate.global_position += Vector2(RouteLauncher.board_radius_px(stream, [mate] as Array[PlayerBody]) + 64.0, 0.0)
 	assert_eq(routes.launch_route(GameState.content.get_entry(&"routes", &"raft") as RouteData, host.body(1)).id, &"raft", "what stays on the beach is not aboard")
+	# Nor when the Stream is asked for by its own name, as a client's request may.
+	refused.clear()
+	assert_false(host.start_route_for(1, STREAM), "nobody aboard steers")
+	assert_eq(refused.size(), 1)
+	if refused.size() == 1:
+		assert_string_contains(refused[0], words.tool_phrase(DataEnums.Capability.STEER, "es"), "it names what stayed on the beach")
 	mate.global_position = host.body(1).global_position
 	client.start_route(&"raft")
 	assert_true(await wait_until(func() -> bool: return started.get(host) == STREAM and started.get(client) == STREAM, TIMEOUT_S), "beside the raft she is, and she may launch it too")
