@@ -55,8 +55,9 @@ const MAX_LOG: int = 100
 ##   it in the language of now; "end" stays the word of then, for a run written before and an id since gone.
 const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
 const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of", "raft"]
-## aunque-se-caiga: the run went on without this player when it was counted (their host was lost, or they left
-## it dead). Should they come back into it and see it end, that count takes this one's place.
+## aunque-se-caiga, irse-tambien-cuenta: the run may go on without this player, who was counted as it stood (the line
+## fell, they left it, or its host left it for later; never a run given up). Should they come back into it and see
+## it end, that count takes this one's place.
 const LOG_CUT: String = "cut"
 ## aunque-se-caiga: on such an entry, what that count has paid beside its islands: the XP it left carried (a
 ## DataEnums.Skill number to XP), what it added to the counts, the best mile before the run, and
@@ -136,8 +137,8 @@ var album_killed: PackedStringArray = []
 ## este-lugar: the places told so far, by POI id.
 var places: PackedStringArray = []
 ## la-experiencia: the Experiencia level the next run starts at (0..max), and the runs this install
-## finished (every player dead, returned or landed), the landings among them and the furthest
-## island any of them reached.
+## counted (every player dead, returned, landed, stayed, cut short or given up), the landings among them and
+## the furthest island any of them reached.
 var experiencia_level: int = 0
 var runs: int = 0
 var landings: int = 0

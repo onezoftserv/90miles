@@ -127,8 +127,8 @@ var _seen_at: Dictionary[String, float] = {}
 # By file, the kept run (its last save) the player said may go for a new one.
 var _may_go: Dictionary[String, float] = {}
 var _next_look: SceneTreeTimer = null
-# aunque-se-caiga: what the run a guest lost was worth, counted and not shown yet, with their player's id and the
-# line for under it.
+# aunque-se-caiga, irse-tambien-cuenta: what a run left, lost or given up was worth, counted and not shown yet, with
+# the id of its player (_show_cut picks the line for under it).
 var _cut: RunSummary = null
 var _cut_peer: int = 0
 # irse-tambien-cuenta: the profile it was counted in, until its summary is left; and whether it was a lone player's, who
