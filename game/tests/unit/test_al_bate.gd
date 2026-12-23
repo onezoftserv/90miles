@@ -198,8 +198,8 @@ func test_the_lines_are_in_both_languages() -> void:
 
 func test_the_key_is_named_in_the_players_language() -> void:
 	var before: String = Habla.locale
-	Habla.locale = "es"
+	Habla.set_locale("es")
 	assert_eq(InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.Device.KEYBOARD), "Espacio")
-	Habla.locale = "en"
+	Habla.set_locale("en")
 	assert_eq(InputLabels.label_for(PlayerInput.ATTACK_ACTION, InputLabels.Device.KEYBOARD), "Space")
-	Habla.locale = before
+	Habla.set_locale(before)

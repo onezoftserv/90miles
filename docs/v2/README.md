@@ -7,12 +7,15 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 | `docs/v2/new-content.md` | What each run brings that is new: the base, the six pieces and the hotel |
 | `docs/v2/daily-seeds-challenges.md` | The daily run, a run's number shared as four words, and the challenges |
 | `docs/v2/steam.md` | Joining a friend through Steam, achievements, score tables |
+| `docs/v2/art/README.md` | How the new content looks: finished drawings, sizes and places for each change, to copy as they are |
 
 ## Changes already written
 
-One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue` and `hay-puesto` (two each), `felo-y-el-tareco` and `y-la-balsa-otra-vez` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue` and `hay-puesto` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez` and `un-pasito-al-fondo` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
+
+A change with a page in `docs/v2/art/` is drawn already: whoever builds it copies the sheets and decides nothing about how it looks.
 
 | Order | Change | What a player notices | Needs |
 | --- | --- | --- | --- |
@@ -33,6 +36,7 @@ One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `do
 | 12 | `otros-cuatro-sitios` | Four more places to land: a hotel pool, a line of people camping outside a store, a movie shoot and somebody's fifteenth birthday | `tres-luces` |
 | 13 | `y-la-balsa-otra-vez` | Three more things that happen to the raft you landed with: two people have it out fishing, a booby is sitting on an egg on it, or the swell left it in the bushes | `y-la-balsa`, `se-vende-balsa` |
 | 14 | `mas-letra-chiquita` | Five more headings on the paper: a current that pushes you to one side, a fog where rocks are heard before they are seen, a squall that leaves you water, the plane that drops food, and somebody else's fire with the guard's dinghy left alone | `el-amarillo`, `hay-puesto`, `y-la-balsa` |
+| 15 | `un-pasito-al-fondo` | Three more who want a lift, and two of the six in most of the man's runs: one with a week of television in a stack that leans, two exes who do not speak and send each other word through you, and an inspector on his day off who tickets whatever you fish out | `hay-puesto`, `mas-letra-chiquita`, `vecinos-de-mar` |
 
 The order is the one of the building table in `docs/v2/new-content.md`.
 

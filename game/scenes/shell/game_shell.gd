@@ -583,6 +583,7 @@ func show_lobby(is_host: bool) -> void:
 			session.change_pinta(_own_pinta()))
 	lobby.raft_changed.connect(_on_raft_changed)
 	lobby.follow_raft(session.run_record)
+	lobby.own_id = session.multiplayer.get_unique_id()
 	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)

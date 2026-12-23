@@ -151,15 +151,22 @@ static func layer_cells(layer: StringName, terrain: GridTerrain, pools: Array[Ve
 ## of its kin (la-piedra: TerrainArtData.plain_kin).
 static func corner_mask(layer: StringName, cell: Vector2i, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i] = []) -> int:
 	var own: DataEnums.Terrain = terrain.terrain_at(cell)
+	# The four corners share the cell itself and its sides, so each neighbour is asked about once.
+	if not _counts(layer, cell, own, terrain, pools, palms):
+		return 0
+	var north: bool = _counts(layer, cell + Vector2i.UP, own, terrain, pools, palms)
+	var south: bool = _counts(layer, cell + Vector2i.DOWN, own, terrain, pools, palms)
+	var west: bool = _counts(layer, cell + Vector2i.LEFT, own, terrain, pools, palms)
+	var east: bool = _counts(layer, cell + Vector2i.RIGHT, own, terrain, pools, palms)
 	var mask: int = 0
-	for corner: int in CORNER_CELLS:
-		var land: bool = true
-		for offset: Vector2i in CORNER_CELLS[corner]:
-			if not _counts(layer, cell + offset, own, terrain, pools, palms):
-				land = false
-				break
-		if land:
-			mask |= corner
+	if north and west and _counts(layer, cell + Vector2i(-1, -1), own, terrain, pools, palms):
+		mask |= NW
+	if north and east and _counts(layer, cell + Vector2i(1, -1), own, terrain, pools, palms):
+		mask |= NE
+	if south and west and _counts(layer, cell + Vector2i(-1, 1), own, terrain, pools, palms):
+		mask |= SW
+	if south and east and _counts(layer, cell + Vector2i(1, 1), own, terrain, pools, palms):
+		mask |= SE
 	return mask
 
 

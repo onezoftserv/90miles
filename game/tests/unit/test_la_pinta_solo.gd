@@ -49,4 +49,5 @@ func test_the_look_picked_in_ajustes_walks_the_solo_run() -> void:
 	look.step(0.0)
 	assert_eq(look.look_data.body_id, Pinta.body_of(picked))
 	assert_eq(look.look_data.hair_id, Pinta.hair_of(picked))
-	assert_eq(look.look_data.outfit_id, BodyArt.standard().look_for_slot(0).outfit_id, "the clothes stay the slot's")
+	assert_eq(look.look_data.outfit_id, Pinta.CLOTHES[&"body_woman"], "the clothes in a woman's cut (se-ve-el-cambio)")
+	assert_eq((look.sprite.material as ShaderMaterial).get_shader_parameter(&"slot_row"), 1, "in the slot's colour")

@@ -26,6 +26,8 @@ const REACH: float = 12.0
 const BESIDE: float = 8.0
 const BEHIND_PX: float = 7.0
 const NOTHING_UNDER: float = 0.0
+## computadora-humilde: a picture this far off the screen, in px, looks for nobody behind it.
+const NEAR_VIEW: float = 48.0
 ## los-trastos-del-monte: the hole round what lies on the ground is the find's own shape and this much more
 ## on every side, or a place with its finds about it would be all holes. A find's frame leaves a pixel
 ## round what it draws, so one is clear and the hole's edge is the next.
@@ -110,8 +112,12 @@ func _wear() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not _sprite.is_visible_in_tree():
-		return
+	if _sprite.is_visible_in_tree() and _is_near_view():
+		look_behind()
+
+
+## Opens the picture round whoever and whatever is behind it now, and closes it when nothing is.
+func look_behind() -> void:
 	var points: PackedVector3Array = points_behind()
 	var finds: PackedVector4Array = finds_behind()
 	if points.is_empty() and finds.is_empty() and _clear:
@@ -129,6 +135,13 @@ func _process(_delta: float) -> void:
 	look.set_shader_parameter(&"finds", finds)
 
 
+# computadora-humilde: whether the picture is on the screen, or could be by the time this frame is drawn (the
+# camera may move after this).
+func _is_near_view() -> bool:
+	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * _sprite.get_viewport_rect()
+	return view.grow(NEAR_VIEW).intersects(Rect2(_sprite.global_position + rect_of(_sprite).position, rect_of(_sprite).size))
+
+
 ## Who stands behind the picture now, each (x, y, radius) in the world with y at the feet.
 func points_behind() -> PackedVector3Array:
 	var found := PackedVector3Array()
@@ -142,10 +155,11 @@ func points_behind() -> PackedVector3Array:
 	for thing: Variant in _everything(get_tree()):
 		if found.size() >= GrowthView.POINTS:
 			break
-		if not is_instance_valid(thing) or lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
+		if not is_instance_valid(thing):
 			continue
+		# Where it is first: hardly anything is behind this one picture.
 		var at: Vector2 = (thing as Node2D).global_position
-		if hides.has_point(at):
+		if hides.has_point(at) and not lies(thing as Node2D) and (thing as Node2D).is_visible_in_tree():
 			found.append(Vector3(at.x, at.y, GrowthView.THING_RADIUS))
 	return found
 
@@ -155,22 +169,24 @@ func points_behind() -> PackedVector3Array:
 func finds_behind() -> PackedVector4Array:
 	var found := PackedVector4Array()
 	var hides: Rect2 = _hides()
+	var foot: float = _sprite.global_position.y + foot_px
 	for thing: Variant in _everything(get_tree()):
 		if found.size() >= GrowthView.POINTS:
 			break
-		if not is_instance_valid(thing) or not lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
-			continue
-		# What is concealed gives nothing away.
-		var item := thing as WorldItem
-		if item != null and item.concealed and not item.revealed:
+		if not is_instance_valid(thing):
 			continue
 		var at: Vector2 = (thing as Node2D).global_position
 		var aside: float = absf(at.x - _sprite.global_position.x)
-		var foot: float = _sprite.global_position.y + foot_px
 		if is_equal_approx(at.y, foot):
 			if aside <= BESIDE or aside >= hides.size.x / 2.0 - REACH - BESIDE:
 				continue
 		elif not hides.has_point(at) or at.y + behind_px >= foot:
+			continue
+		if not lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
+			continue
+		# What is concealed gives nothing away.
+		var item := thing as WorldItem
+		if item != null and item.concealed and not item.revealed:
 			continue
 		var hole: Rect2 = picture_of(thing as Node2D).grow(FIND_ROOM)
 		found.append(Vector4(roundf(hole.position.x), roundf(hole.position.y), roundf(hole.end.x), roundf(hole.end.y)))

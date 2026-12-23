@@ -98,6 +98,10 @@ var raft_name: String = "":
 		_refresh_heading()
 ## al-bote: the Recuerdos page while it is open, else null.
 var recuerdos: RecuerdosScreen = null
+## se-ve-el-cambio: this window's own peer id (the shell sets it) and the look slot dealt to it, which the look
+## window shows.
+var own_id: int = CoopSession.HOST_ID
+var _own_slot: int = 0
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -181,7 +185,12 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 	for peer_id: int in order:
 		var tag: String = HOST_TAG if peer_id == host_id else READING_TAG if reading.has(peer_id) else ""
 		_add_row(roster[peer_id] + (Habla.t(tag) if not tag.is_empty() else ""))
-		standing.append([] if tag == READING_TAG else looks.get(peer_id, [standing.size(), ""]))
+		var look: Array = looks.get(peer_id, [standing.size(), ""])
+		standing.append([] if tag == READING_TAG else look)
+		if peer_id == own_id and look[0] != _own_slot:
+			_own_slot = look[0]
+			if pinta_screen != null:
+				pinta_screen.sit(_own_slot)
 	_aboard = _rows.get_child_count()
 	crew.show_crew(standing)
 	if _opening:
@@ -361,7 +370,7 @@ func ask_pinta() -> void:
 	MenuLook.hold_behind(panel, true)
 	pinta_screen.changed.connect(pinta_changed.emit)
 	pinta_screen.closed.connect(_on_pinta_closed)
-	pinta_screen.ask(settings)
+	pinta_screen.ask(settings, _own_slot)
 
 
 func _on_pinta_closed() -> void:

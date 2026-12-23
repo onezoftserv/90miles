@@ -43,14 +43,15 @@ func test_each_row_steps_round_its_list() -> void:
 	assert_eq(Pinta.stepped(pinta, 2, -1), "body_man:2:hair_6")
 
 
-func test_a_pinta_changes_body_skin_and_hair_and_keeps_the_outfit() -> void:
+func test_a_pinta_changes_body_skin_and_hair_and_the_cut_of_the_clothes() -> void:
 	var base := BodyArt.standard().look_for_slot(0)
 	var look := Pinta.apply(base, "body_woman:0:hair_5")
 	assert_ne(look, base, "a new look; the slot's is never changed")
 	assert_eq(look.body_id, &"body_woman")
 	assert_eq(look.skin_row, 0)
 	assert_eq(look.hair_id, &"hair_5")
-	assert_eq(look.outfit_id, base.outfit_id)
+	assert_eq(look.outfit_id, &"outfit_tee_saya", "the same clothes in a woman's cut (se-ve-el-cambio)")
+	assert_eq(Pinta.apply(base, "body_man:0:hair_5").outfit_id, base.outfit_id, "a man keeps the seat's")
 	assert_eq(Pinta.apply(base, ""), base, "no pinta: the slot's own look")
 	assert_eq(Pinta.from_look(base), Pinta.make(base.body_id, base.skin_row, base.hair_id))
 	var composed := LookComposer.compose(look)
@@ -96,7 +97,7 @@ func test_the_window_steps_saves_and_goes_back_to_the_usual_look() -> void:
 	assert_true(screen.slot_button.disabled, "already the usual look")
 	var start: String = screen.shown_pinta()
 	screen.step(0, 1)
-	assert_eq(settings.pinta, Pinta.stepped(start, 0, 1))
+	assert_eq(settings.pinta, "body_woman:2:hair_6", "%s, the other body with its usual hair (se-ve-el-cambio)" % start)
 	assert_signal_emitted_with_parameters(screen, "changed", [settings.pinta])
 	assert_eq(GameSettings.load_from(settings_path).pinta, settings.pinta, "saved at once")
 	assert_false(screen.slot_button.disabled)

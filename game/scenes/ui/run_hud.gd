@@ -462,6 +462,7 @@ func _ready() -> void:
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
+	strip.danger_called = danger_called
 	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
 	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
@@ -1044,10 +1045,18 @@ func foot_y() -> float:
 	return notice.top_y()
 
 
-## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial)
-## lies over `place`, where a page of the libreta would be: the page waits for it, asked by name.
+## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial;
+## la-primera-pagina: a talk, a trade, any window they choose in) lies over `place`, where a page of the
+## libreta would be: the page waits for it, asked by name. A sign's note holds it wherever it lies, and so does
+## the run menu with its map, which stops nothing in co-op.
 func opened_over(place: Rect2) -> bool:
+	if not input_open() or sign_note.is_open():
+		return true
 	var opened: Array[Rect2] = []
+	for id: int in _open_lists:
+		var window := instance_from_id(id) as Control
+		if window != null and window.is_visible_in_tree() and window.has_method(&"panel_rect"):
+			opened.append(window.call(&"panel_rect"))
 	if craft_list.panel.is_visible_in_tree():
 		opened.append(craft_list.panel.get_global_rect())
 	if strip.card != null and strip.card.is_visible_in_tree():
@@ -1055,6 +1064,13 @@ func opened_over(place: Rect2) -> bool:
 	if wheel != null and wheel.visible:
 		opened.append(wheel.area())
 	return opened.any(func(window: Rect2) -> bool: return window.intersects(place))
+
+
+## la-primera-pagina: whether an interact press now has something to do: what the prompt names, or a note
+## or a window that takes it, the run menu too (asked by name: a page of the libreta is not put away by such a
+## press).
+func press_is_taken() -> bool:
+	return not input_open() or list_open or prompt.offers_press() or (is_instance_valid(_local_body) and _local_body.hud_holds_interact)
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.
@@ -1327,7 +1343,11 @@ func _on_animo_mark(word: String) -> void:
 		return
 	if not is_instance_valid(_local_body) or meters.shown() != _local_body.meters:
 		return
-	notice.show_line(_text.line(&"animo_mark", CoopSession.locale_of(session)) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+	var locale: String = CoopSession.locale_of(session)
+	# la-primera-pagina: visions come from the sun, a mushroom or the rum too, with Ánimo at 100: the notice
+	# says what they do, not a state of the meter.
+	var seeing: bool = word == meters.shown().animo.vision_word(locale)
+	notice.show_line(_text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 
 
 func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> void:

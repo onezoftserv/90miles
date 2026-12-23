@@ -732,18 +732,15 @@ func _add_frontier(i: int, frontier: Array[int], seen: Dictionary[int, bool]) ->
 
 # Every deep cell touching land (8 ways) becomes shallows: land always has its ring of shallows.
 func _ring_shallows() -> void:
-	var to_shallow: Array[int] = []
+	# Looked for from the land, the lesser part of every island; the ring itself is no land, so none grows on it.
 	for i: int in _ground.size():
-		if _ground[i] != T.DEEP:
+		if _ground[i] == T.DEEP or not LAND.has(_ground[i]):
 			continue
 		var cell: Vector2i = _cell(i)
 		for step: Vector2i in STEPS8:
 			var near: Vector2i = cell + step
-			if _inside(near) and LAND.has(_ground[_at(near)]):
-				to_shallow.append(i)
-				break
-	for i: int in to_shallow:
-		_ground[i] = T.SHALLOWS
+			if _inside(near) and _ground[_at(near)] == T.DEEP:
+				_ground[_at(near)] = T.SHALLOWS
 
 
 # --- measures --------------------------------------------------------------------------
@@ -795,28 +792,11 @@ func _bfs(sources: Array[int], passable: Array[DataEnums.Terrain]) -> PackedInt3
 
 # Tiles (Chebyshev) from each cell to the nearest water.
 func _to_water() -> PackedInt32Array:
-	var dist := PackedInt32Array()
-	dist.resize(_ground.size())
-	dist.fill(-1)
-	var queue := PackedInt32Array()
-	for i: int in _ground.size():
-		if WATER.has(_ground[i]):
-			dist[i] = 0
-			queue.append(i)
-	var head: int = 0
-	while head < queue.size():
-		var i: int = queue[head]
-		head += 1
-		var cell: Vector2i = _cell(i)
-		for step: Vector2i in STEPS8:
-			var near: Vector2i = cell + step
-			if not _inside(near):
-				continue
-			var n: int = _at(near)
-			if dist[n] < 0:
-				dist[n] = dist[i] + 1
-				queue.append(n)
-	return dist
+	var grid := IslandGrid.new(_w, _h)
+	var water: PackedInt32Array = grid.mask_of(_ground, WATER)
+	if not water.has(1):
+		return grid.filled(-1)
+	return grid.chebyshev_from(water)
 
 
 func _square(site: int, reach: int) -> Array[int]:

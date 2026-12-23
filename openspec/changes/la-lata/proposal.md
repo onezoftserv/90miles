@@ -32,7 +32,7 @@ None.
 
 ## Impact
 
-- New: `scripts/run/lata.gd` (what fits, the swap, the road, pure), `scripts/run/lata_tuning.gd` with `resources/lata_tuning.tres`, `scripts/run/lata_keeper.gd` (a child of the travel), `scenes/structures/lata_spot.gd`, one small drawing (`assets/art/structures/lata.png`: empty, closed, hung).
+- New: `scripts/run/lata.gd` (what fits, the swap, the road, pure), `scripts/run/lata_tuning.gd` with `resources/lata_tuning.tres`, `scripts/run/lata_keeper.gd` (a child of the travel), `scenes/structures/lata_spot.gd`, its drawings, which are done (`docs/v2/art/la-lata.md`): the tin (`assets/art/structures/lata.png`: open, closed, hung) and its sign (`sign_lata.png`).
 - Changed: `scripts/run/perfil.gd` (one section with one field), `quien_sigue.gd` (one more question while drawing), `run_kind.gd` (its table), `run_save_keeper.gd` and `party_save_keeper.gd` (`landed_with`), `run_snapshot.gd` (a row), `scripts/npc/npc_keeper.gd` (`ways_take`), `scripts/run/libreta_keeper.gd`, `scripts/levels/rumbo_post.gd`, `scenes/ui/rumbo_words.gd`, `scenes/shell/summary_screen.gd`, `scenes/shell/game_shell.gd` (hangs the keeper), `resources/hud_text.tres`, `tests/helpers/run_bot.gd` (`tin` in `--meta-parts`).
 - About 1,500 lines with tests, texts and documents, in two pull requests: first the tin, the swap, the last page and the bot's table (about 1,050), then the road: the number, the arrow and its page (about 450). Between them the game is whole, since the forks offer the right island nine times in ten with no help. For scale: the points were 568 (#161), the shovel's pit 1,225 (#211), the grave 1,971 (#330).
 - The buried finds of today stay as they are: the tin takes nobody's place.

@@ -3,7 +3,8 @@ extends RefCounted
 ## la-pinta: the look a player picks for themself (body, skin and hair), carried as one short
 ## string, "body:skin:hair" (e.g. "body_woman:1:hair_3"), so it fits a join request and the
 ## player spawner's data. Empty means the slot's own look (art-pass "Four slots, four looks"). The
-## clothing keeps the slot's colour, so players are still told apart. Drawing only: a pinta never
+## clothing keeps the slot's colour, so players are still told apart, in the body's own cut (`CLOTHES`: a man
+## and a woman in the same clothes were two pixels apart, se-ve-el-cambio). Drawing only: a pinta never
 ## changes the simulation. pelos-ganados: beside the pack's eight hairs there are heads to win
 ## (`LookPart.is_won`): an install offers the ones its profile holds (`Estrenos`, `Perfil.looks`). The host takes any
 ## of them from a client, as it takes a keepsake: a profile is its owner's, and a hat changes nothing.
@@ -15,6 +16,11 @@ const SEPARATOR: String = ":"
 const BODIES: Array[StringName] = [&"body_man", &"body_woman"]
 ## Names of each body in Ajustes, Spanish (English through en.po).
 const BODY_NAMES: PackedStringArray = ["Hombre", "Mujer"]
+## se-ve-el-cambio: what a player wears on each body, both cuts in the clothing key ramp.
+const CLOTHES: Dictionary[StringName, StringName] = {&"body_man": &"outfit_tee_shorts", &"body_woman": &"outfit_tee_saya"}
+## se-ve-el-cambio: the hairs the seats' looks (BodyArt.slot_looks) give each body, each beside the one that
+## takes its place on the other body.
+const USUAL_HAIRS: Dictionary[StringName, Array] = {&"body_man": [&"hair_0", &"hair_3"], &"body_woman": [&"hair_6", &"hair_2"]}
 ## Rows of palette/skin_ramps.png: claro, trigueño, moreno.
 const SKIN_NAMES: PackedStringArray = ["Claro", "Trigueño", "Moreno"]
 ## The hairs a player may pick: the pack's eight, numbered in the picker. The companions' heads and
@@ -136,8 +142,9 @@ static func from_look(base: PlayerLookData) -> String:
 	return make(body, clampi(base.skin_row, 0, SKIN_NAMES.size() - 1), hair)
 
 
-## `base` with `pinta`'s body, skin and hair (its outfit and item kept), or `base` itself when the
-## pinta is empty or not valid. A new resource: the slot looks are never changed.
+## `base` with `pinta`'s body, skin and hair, its clothes in that body's cut (any other outfit and the item
+## are kept), or `base` itself when the pinta is empty or not valid. A new resource: the slot looks are never
+## changed.
 static func apply(base: PlayerLookData, pinta: String) -> PlayerLookData:
 	if look_of(pinta).is_empty() or base == null:
 		return base
@@ -146,6 +153,8 @@ static func apply(base: PlayerLookData, pinta: String) -> PlayerLookData:
 	look.body_id = body_of(pinta)
 	look.skin_row = skin_of(pinta)
 	look.hair_id = hair_of(pinta)
+	if CLOTHES.values().has(base.outfit_id):
+		look.outfit_id = CLOTHES[look.body_id]
 	return look
 
 
@@ -165,6 +174,13 @@ static func stepped(pinta: String, part: int, step: int, hairs: Array[StringName
 		2:
 			hair_id = hairs[posmod(maxi(hairs.find(hair_id), 0) + step, hairs.size())]
 	return make(BODIES[body], skin, hair_id)
+
+
+## se-ve-el-cambio: the hair that comes with changing from body `from` to body `to` in `hair`: a usual one of
+## the first gives way to the second's, any other was picked and stays.
+static func hair_on(to: StringName, from: StringName, hair: StringName) -> StringName:
+	var usual: int = (USUAL_HAIRS.get(from, []) as Array).find(hair)
+	return USUAL_HAIRS[to][usual] if usual >= 0 and USUAL_HAIRS.has(to) else hair
 
 
 ## The words the picker shows for `pinta`'s body, skin and hair, in this install's language.
