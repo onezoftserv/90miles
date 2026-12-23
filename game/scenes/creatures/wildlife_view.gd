@@ -7,7 +7,9 @@ extends Node2D
 ## against the threats this peer can see in the host-synced state: every creature whose data has a
 ## `scare_radius_tiles`, a patrol boat's dinghy while its squad is out, and a crossing's warned
 ## shark fins. An animal bolts when a threat comes within that radius of it, away from the threat,
-## so the animals between a threat and a player go off before the threat gets there. It reads the
+## so the animals between a threat and a player go off before the threat gets there. la-mar-se-lo-lleva:
+## the sea over an animal's own spot (the king tide, a storm's surge) is one more threat to it, and it
+## comes back once the spot has been dry for its while. It reads the
 ## session and writes nothing: no animal is on the simulation, blocks a step or is ever synced.
 ## Like DecorView it reads its parent and the session by their fields, never by their classes: the
 ## island and crossing scenes hold this script, so naming those classes here would load in a ring.
@@ -82,7 +84,8 @@ func step(delta: float) -> void:
 	for node: Node2D in critters:
 		var critter := node as WildlifeCritter
 		var out: bool = critter.kind.phases.is_empty() or critter.kind.phases.has(phase)
-		# la-tierra-viva: nor does one stay where the sea has come over its spot.
+		# la-mar-se-lo-lleva, la-tierra-viva: nor does one stay where the sea has come over its spot: it leaves as at
+		# the end of its hours, sooner, and comes back to dry sand.
 		critter.wet = ground != null and not _stands(ground, critter)
 		out = out and not critter.wet
 		if fresh and not out:

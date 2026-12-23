@@ -2,10 +2,10 @@ class_name EndingLife
 extends Node
 ## de-una-pantalla-a-otra (endings-progression "The ending's picture lives"; design D6): what moves in an
 ## ending's picture while its scene is read. The people breathe, each out of step with the next; the palms
-## give a pixel to the breeze; one lamp of the coast goes out for a moment now and then; by day a gull
-## crosses over them with its shadow under it; and a place that is all water (the cutter's deck) rides the
-## swell. Everything is found in the picture that was built (its figures, its palms by their file, its
-## lamps, its ground, its hour), so a new drawing of it lives the same. Whole pixels and few steps; each is
+## give a pixel to the breeze; by day a gull crosses over them with its shadow under it; and a place that is
+## all water (the cutter's deck) rides the swell. The lamps of a coast burn steady: the last crossing has just
+## taught that the real ones don't flicker. Everything is found in the picture that was built (its figures, its
+## palms by their file, its ground, its hour), so a new drawing of it lives the same. Whole pixels and few steps; each is
 ## a pure function of the seconds since the picture came up and an index, so host and clients agree. The
 ## album's stamps have none of it: they are photos.
 
@@ -25,9 +25,6 @@ const SWAY_HALF_S: float = 1.3
 const SWAY_APART_S: float = 0.55
 const CROWN: float = 0.5
 const PALM_FILE: String = "palm"
-## Twice a second one lamp, never the same twice running, is out for this long.
-const LAMP_EVERY_S: float = 0.5
-const LAMP_OUT_S: float = 0.2
 ## A gull crosses every GULL_EVERY_S, the first soon after the picture comes up; a pixel a frame.
 const GULL_FRAMES: SpriteFrames = preload("res://assets/art/creatures/galleguito_frames.tres")
 const GULL_ANIMATION: StringName = &"hover_side"
@@ -49,7 +46,6 @@ var clock_s: float = 0.0
 # Per figure: {sprite, still, breath, offset}; per palm the same, `breath` being its leaning drawing.
 var _people: Array[Dictionary] = []
 var _palms: Array[Dictionary] = []
-var _lamps: EndingPicture.Lamps = null
 var _gull: Node2D = null
 var _bird: Sprite2D = null
 # What rides the swell, when the whole place is afloat.
@@ -77,8 +73,6 @@ func show_at(seconds: float) -> void:
 		_turn(_people[index], breathes_in(index, seconds))
 	for index: int in _palms.size():
 		_turn(_palms[index], leans(index, seconds))
-	if _lamps != null:
-		_lamps.out = -1 if HurtCues.reduce_flashes else lamp_out(_lamps.points.size(), seconds)
 	if _gull != null:
 		_fly(seconds)
 	for part: Node2D in _afloat:
@@ -95,18 +89,6 @@ static func leans(index: int, seconds: float) -> bool:
 	return posmod(floori((seconds + index * SWAY_APART_S) / SWAY_HALF_S), 2) == 1
 
 
-## Which of `count` lamps is out now, or -1.
-static func lamp_out(count: int, seconds: float) -> int:
-	if count < 2 or fposmod(seconds, LAMP_EVERY_S) >= LAMP_OUT_S:
-		return -1
-	# Steps of one and two thirds of the row: no two running are the same or side by side.
-	var turn: int = floori(seconds / LAMP_EVERY_S)
-	var step: int = maxi(1, floori(count * 0.618))
-	while step > 1 and _shares_a_factor(step, count):
-		step -= 1
-	return posmod(turn * step, count)
-
-
 ## Pixels the place has gone down with the swell now.
 static func swell_px(seconds: float) -> float:
 	return float(posmod(floori(seconds / SWELL_HALF_S), 2))
@@ -119,14 +101,6 @@ static func gull_x(turn: int, seconds: float) -> float:
 	return roundf(EndingArtData.VIEW.x - gone if posmod(turn, 2) == 1 else gone)
 
 
-static func _shares_a_factor(a: int, b: int) -> bool:
-	while b != 0:
-		var rest: int = a % b
-		a = b
-		b = rest
-	return a > 1
-
-
 func _find(picture: EndingPicture) -> void:
 	var stage := picture.get_node_or_null(NodePath(EndingPicture.STAGE_NAME)) as Node2D
 	if stage == null:
@@ -137,9 +111,6 @@ func _find(picture: EndingPicture) -> void:
 			_people.append(_two_of(figure, _breath_of))
 		elif child is Sprite2D and _is_palm((child as Sprite2D).texture):
 			_palms.append(_two_of(child as Sprite2D, _lean_of))
-	var layer: Node = picture.get_node_or_null(NodePath(EndingPicture.LAMPS_NAME))
-	if layer != null and layer.get_child_count() > 0:
-		_lamps = layer.get_child(0) as EndingPicture.Lamps
 	if picture.art != null and picture.art.tint.get_luminance() >= DAY_LUMINANCE:
 		_gull = _made_gull()
 		picture.add_child(_gull)

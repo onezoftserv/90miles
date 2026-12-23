@@ -31,6 +31,11 @@ var sky: WorldSky = null
 ## How dark the screen is now, 0 to `tuning.darkness`.
 var level: float = 0.0
 
+# de-una-pantalla-a-otra: the next picture with this peer's player in it is as dark as it should be at once: the
+# first one of a run, and what a fade has covered. One that comes up while the night lifts is clear: a run
+# begins on the first second of a dawn, and there was no night before it.
+var _settles: bool = true
+
 # la-candela-viva: the clear places as they are drawn, opening and closing over a moment; and, from the last
 # `world_lights`, how deep each light's edge breathes and where its lights end and the sea's glints begin.
 var _ease: NightEase = NightEase.new()
@@ -70,8 +75,12 @@ func _process(delta: float) -> void:
 	var target: float = target_darkness(crossing != null)
 	if body == null:
 		target = 0.0
+	if sky != null and NightFall.is_lifting(sky.clock, tuning):
+		target = 0.0 if _settles else minf(target, level)
 	var rate: float = tuning.darkness / tuning.fade_s if tuning.fade_s > 0.0 else INF
-	level = move_toward(level, target, rate * delta)
+	level = target if _settles else move_toward(level, target, rate * delta)
+	if body != null:
+		_settles = false
 	_rect.visible = level > 0.0
 	if not _rect.visible:
 		return
@@ -96,6 +105,11 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"said_seen", seen)
 	_material.set_shader_parameter(&"said", plates)
 	_material.set_shader_parameter(&"view_size", get_viewport().get_visible_rect().size)
+
+
+## de-una-pantalla-a-otra: no night is seen falling, or lifting, as a fade clears (DayNightTint.snap).
+func settle() -> void:
+	_settles = true
 
 
 ## que-se-lea: the plates of what is said in this session as they are drawn now, in screen pixels (left, top,

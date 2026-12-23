@@ -40,13 +40,20 @@ const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
 const CUT_NOTE: String = "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+## irse-tambien-cuenta: the same for the last one alive, whose place is kept for as long as their body waits.
+const LEFT_LAST_NOTE: String = "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
 const CUT_HEADING: String = "Se cayó la conexión"
+## irse-tambien-cuenta: the headings of a run its player left on their feet, and of one given up.
+const LEFT_HEADING: String = "Hasta aquí por hoy"
+const GIVEN_UP_HEADING: String = "Aquí lo dejaste"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando al anfitrión…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
 ## the way there.
 const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo con calma."
 const BOAT_TEXT: String = "Al bote"
+## de-una-pantalla-a-otra: what moves the focus along the row of buttons.
+const FOCUS_ACTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
@@ -284,7 +291,9 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return
-	if click == null and not event.is_action(&"ui_accept"):
+	# de-una-pantalla-a-otra: whoever dies walking still pushes the stick: that moves no focus nobody can see.
+	var turns: bool = waits and FOCUS_ACTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
+	if click == null and not turns and not event.is_action(&"ui_accept"):
 		return
 	var drags: bool = click != null and panel.is_visible_in_tree() and scroll.get_global_rect().has_point(click.position)
 	if not drags:
@@ -421,7 +430,9 @@ func _refill_experiencia() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if recuerdos != null or window != null or ending != null:
 		return
-	if event.is_action_pressed(&"ui_down", true):
+	if _is_unseen() and (event.is_action(&"ui_down") or event.is_action(&"ui_up")):
+		pass
+	elif event.is_action_pressed(&"ui_down", true):
 		scroll.scroll_vertical += SCROLL_STEP_PX
 	elif event.is_action_pressed(&"ui_up", true):
 		scroll.scroll_vertical -= SCROLL_STEP_PX
@@ -859,6 +870,11 @@ func _on_ending_finished() -> void:
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
 	if shown.cut and not _is_dead(shown, local_peer):
+		match shown.cut_by:
+			RunSummary.CutBy.LEAVING, RunSummary.CutBy.SAVED:
+				return LEFT_HEADING
+			RunSummary.CutBy.GIVING_UP:
+				return GIVEN_UP_HEADING
 		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:

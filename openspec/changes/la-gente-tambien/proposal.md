@@ -19,6 +19,6 @@ The owner asked for a full pass over the art, each thing by itself (2026-12-22).
 
 ## Impact
 
-- Specs: art-pass (seven requirements modified, fifteen added), npcs-dialogue ("Companions drawn aboard" modified).
+- Specs: art-pass (seven requirements modified, fifteen added), npcs-dialogue ("Companions drawn aboard" and "What a companion brings" modified).
 - Code: new `PersonLife`, `PersonTuning` (`person_tuning.tres`), `PersonVoice`, `CompanionLook`, `CompanionSpread`, `HelpingHand`, `ThrowLook`, `AboardLife`, `SoldierLife`, `DinghyCrew`, `CaptiveLook`, `PlayerActs`, `ChatGesture`, `DragLook`, `DragTrail`, `HeavyLook`, `RopeLine`, `CrowdManners`, `RadioNotes`, `GroundLook`, `DominoTable`, `LanchaTrip`; `PlayerLook`, `NpcBody`, `BalseroMate`, `CompanionBody`, `SetPiecePeople`, `SquadLook`, `DinghyLook` and `CrossingCompanionsLook` use them.
-- Drawing only: no body moves, no rule, time, cost or roll changes, and nothing new is sent. No sound is played; the moments that want one are signals.
+- Drawing only, but for one thing: the host lays what a companion brings 12 px before the player, towards the companion, and not under them. No body moves, no rule, time, cost or roll changes, and nothing new is sent. No sound is played; the moments that want one are signals.

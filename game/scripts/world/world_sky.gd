@@ -106,6 +106,14 @@ func weather_tint() -> Color:
 	return colour
 
 
+## cada-cosa-con-su-tiempo: whether what flies can go up and see the island from there: not in what keeps the
+## patrol boats in port (a squall, the hurricane), nor in what blinds a lookout (fog).
+func clear_from_above() -> bool:
+	if weather == null or weather.current == null:
+		return true
+	return not weather.current.patrols_in_port and SightCone.sight_works(weather.current.disabled_senses)
+
+
 ## The dark horizon line shows while a weather with that tell is warned.
 func horizon_line_visible() -> bool:
 	return weather.pending != null and weather.pending.tell == WeatherData.Tell.HORIZON_LINE

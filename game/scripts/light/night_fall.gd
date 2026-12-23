@@ -20,6 +20,11 @@ static func share(clock: DayClock, tuning: LightTuning) -> float:
 	return 0.0
 
 
+## Whether the night's dark is on its way up now: the first `open_s` seconds after it.
+static func is_lifting(clock: DayClock, tuning: LightTuning) -> bool:
+	return tuning.dark_phases.has((clock.phase() + 3) % DayClock.PHASE_STARTS.size()) and clock.phase_elapsed_s() < tuning.open_s
+
+
 ## How far the local player sees with no light at all now, in tiles, where the night leaves them
 ## `settled` of them: farther while it still closes in, as eyes get used to the dark. Whole pixels.
 static func sight_tiles(clock: DayClock, tuning: LightTuning, settled: float, tile_px: float) -> float:

@@ -386,17 +386,9 @@ class Lamps extends Node2D:
 	const LAMP_GLOW: Color = Color(0.875, 0.443, 0.149, 0.45)
 
 	var points: PackedVector2Array = PackedVector2Array()
-	## de-una-pantalla-a-otra: the lamp that is out now, or -1 (EndingLife).
-	var out: int = -1:
-		set(value):
-			if out != value:
-				out = value
-				queue_redraw()
 
 	func _draw() -> void:
-		for index: int in points.size():
-			if index == out:
-				continue
-			var at: Vector2 = points[index].round()
+		for point: Vector2 in points:
+			var at: Vector2 = point.round()
 			draw_rect(Rect2(at - Vector2.ONE, Vector2(3.0, 3.0)), LAMP_GLOW)
 			draw_rect(Rect2(at, Vector2.ONE), LAMP)

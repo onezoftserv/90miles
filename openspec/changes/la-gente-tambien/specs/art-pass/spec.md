@@ -56,7 +56,7 @@ While a build moves on near a companion whose skill makes that build faster, the
 - **THEN** Papo steps up and works with his hands, Dayana does not, and Papo steps back when the player lets go
 
 ### Requirement: What a companion needs and fears shows on its body
-A standing companion that has meters SHALL show thirst and hunger with the same marks and from the same points as a player's body does. A companion that is frightened SHALL be drawn with its back to the nearest lit fire, trembling a pixel in short bursts. Neither shows while it walks or swims.
+A standing companion that has meters SHALL show thirst and hunger with the same gestures ("Meter idles") and from the same points as a player's body does. A companion that is frightened SHALL be drawn with its back to the nearest lit fire, trembling a pixel in short bursts. Neither shows while it walks or swims.
 
 #### Scenario: Solo, El Chino by the fire
 - **GIVEN** one offline player with El Chino, who fears a fire in view of a patrol
@@ -68,8 +68,8 @@ When a companion throws its stone or its rope, every peer SHALL draw the arm goi
 
 #### Scenario: Solo, Yusnavy's rope
 - **GIVEN** one offline player swimming within reach of Yusnavy's rope
-- **WHEN** she throws it
-- **THEN** a rope goes from her hands to the player, and the player's figure comes in along it to where the body already is
+- **WHEN** he throws it
+- **THEN** a rope goes from his hands to the player, and the player's figure comes in along it to where the body already is
 
 ### Requirement: A companion's death is seen
 A companion that dies before a player's eyes SHALL fall over its feet toward the side it faced, as a player does, lie there, and turn grey half a second later. One first seen dead lies there from the start, and one the water took was not on its feet: it does not stand up to fall.
@@ -287,17 +287,17 @@ Every peer SHALL draw each shore soldier as a person of the people pack recolour
 - **THEN** every edge pixel is the palette's black
 
 ### Requirement: Patrol boat and dinghy look
-Every peer SHALL draw the patrol boat, while it is in sight, as a launch whose opaque bounds are wider and taller than the raft's 64×32 deck, seen side-on and mirrored by its heading, with its searchlight starting at the lamp on a post amidships, so the place its light is measured from is over the middle of its hull. Its dinghy, while out, SHALL show with oars: rowed over the water between the boat and the landing by two soldiers in the guard's own looks who sit in it, lying on its keel as it is hauled over dry sand, and lying empty on the landing beach while the squad is ashore, sorted by its own place on the beach. Both are outlined in black.
+Every peer SHALL draw the patrol boat, while it is in sight, as a launch whose opaque bounds, from the side, are wider and taller than the raft's 64×32 deck, seen from the side and mirrored by its heading, or from an end as "The patrol's boats are seen from the side they show" says, with its searchlight starting at the lamp on a post amidships, so the place its light is measured from is over the middle of its hull. Its dinghy, while out, SHALL show with oars: rowed over the water between the boat and the landing by the squad's three soldiers, in the looks they will have ashore, who sit in it, lying on its keel as it is hauled over dry sand, and lying empty on the landing beach while the squad is ashore, sorted by its own place on the beach. Both are outlined in black.
 
 #### Scenario: The boat is bigger than the raft's deck
-- **GIVEN** the boat's frames and the crossing's 4×2-tile deck
+- **GIVEN** the boat's side frames and the crossing's 4×2-tile deck
 - **WHEN** their opaque bounds are measured
-- **THEN** the boat's are wider and taller than the deck in every frame
+- **THEN** the boat's are wider and taller than the deck in every one of them
 
 #### Scenario: A solo player sees the dinghy land
 - **GIVEN** a solo player on the sandbar whose spot brings a squad
 - **WHEN** the dinghy reaches the landing and the squad steps ashore
-- **THEN** the dinghy shows two soldiers rowing on the way in, then is hauled over the sand with its oars in, then lies empty on the landing beach, and a player walking past it sorts in front of or behind it by foot position
+- **THEN** the dinghy shows three soldiers rowing on the way in, then is hauled over the sand with its oars in, then lies empty on the landing beach, and a player walking past it sorts in front of or behind it by foot position
 
 #### Scenario: A client sees the dinghy beached
 - **GIVEN** a host and a client on the sandbar with a squad ashore

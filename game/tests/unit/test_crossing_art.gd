@@ -954,7 +954,9 @@ func test_host_and_client_draw_riders_and_the_shark_over_the_sea_and_the_deck() 
 			assert_true(look.is_playing(), "%s: and the glide plays" % peer)
 	var line := func() -> bool: return _water_line_on(client_crossing.body_of(client_id))
 	assert_true(await wait_until(line, TIMEOUT_S), "the client draws its own swimmer at the water line")
-	assert_true(_water_line_on(host_crossing.body_of(client_id)), "so does the host")
+	# del-agua-a-la-balsa: each peer lets its swimmer into the water by its own clock.
+	var hosts_line := func() -> bool: return _water_line_on(host_crossing.body_of(client_id))
+	assert_true(await wait_until(hosts_line, TIMEOUT_S), "so does the host")
 	# art-mood-pass D6: the client's crests are the host's at the client's plan time and position, so
 	# both peers draw the same crests from the clock and the position they share.
 	var client_crests: Array = (client_crossing.get_node(^"Crests") as CrossingCrests).shown()

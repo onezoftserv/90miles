@@ -119,6 +119,30 @@ func test_the_first_page_clears_with_nobody_stepping_it() -> void:
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 
 
+func test_a_runs_first_morning_is_clear_and_a_night_gone_on_with_is_dark_at_once() -> void:
+	var shell := _shell()
+	var light := LightTuning.standard()
+	_start(shell)
+	var night := shell.tint.get_node(^"NightDarkness") as NightDarkness
+	night.set_process(false)
+	WeatherManager.stop()
+	for second: float in [0.0, 0.5, 2.0, 4.0, 8.0, light.open_s + 1.0]:
+		WeatherManager.sky.start_at(second)
+		night._process(0.5)
+		assert_eq(night.level, 0.0, "%s s into the first dawn it is day" % second)
+	var midnight: float = DayClock.PHASE_STARTS[DataEnums.DayPhase.NIGHT] + light.close_s + 5.0
+	WeatherManager.sky.start_at(midnight)
+	night._process(0.1)
+	assert_between(night.level, 0.001, light.darkness * 0.1, "a night that comes down in plain sight takes its time")
+	shell.tint.snap()
+	night._process(0.1)
+	assert_almost_eq(night.level, light.darkness, 0.001, "behind a fade it is down at once")
+	# The dawn after it lifts it little by little, as ever.
+	WeatherManager.sky.start_at(light.open_s * 0.5)
+	night._process(0.1)
+	assert_between(night.level, light.darkness * 0.9, light.darkness, "and the morning opens it slowly")
+
+
 func test_a_shell_a_test_or_a_tool_holds_turns_no_page() -> void:
 	var shell := _shell(false)
 	assert_false(shell.turns_pages())
@@ -264,6 +288,22 @@ func test_a_press_in_the_dark_skips_the_page_and_picks_nothing() -> void:
 	get_viewport().push_input(_key(KEY_DOWN, false))
 	assert_ne(get_viewport().gui_get_focus_owner(), focus, "a press on the clear screen works as always")
 	assert_false(fade.pressed_in_the_dark)
+
+
+func test_a_direction_pressed_in_the_dark_moves_no_focus() -> void:
+	var shell := _shell()
+	var fade: ScreenFade = shell.fade
+	_start(shell)
+	_run(fade, _page_s(fade))
+	shell.back_to_title()
+	await wait_process_frames(2)
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	_run(fade, 0.3)
+	assert_true(fade.is_dark())
+	get_viewport().push_input(_key(KEY_DOWN, true))
+	get_viewport().push_input(_key(KEY_DOWN, false))
+	assert_same(get_viewport().gui_get_focus_owner(), focus, "the title keeps its focus")
+	assert_eq(fade.phase, ScreenFade.Phase.IN, "and clears")
 
 
 func test_the_host_lost_screen_stands_over_the_page_and_takes_presses() -> void:
@@ -523,6 +563,14 @@ func test_no_button_of_the_summary_takes_a_press_in_the_dark() -> void:
 	now_s = 1.0
 	assert_true(fade.is_dark())
 	assert_false(summary.accepts_presses(), "its 0.8 s are over, but nobody has seen it")
+	# Whoever dies walking is still pushing.
+	await wait_process_frames(2)
+	assert_same(get_viewport().gui_get_focus_owner(), summary.restart_button)
+	for keycode: Key in [KEY_RIGHT, KEY_LEFT, KEY_TAB, KEY_DOWN]:
+		get_viewport().push_input(_key(keycode, true))
+		get_viewport().push_input(_key(keycode, false))
+		assert_same(get_viewport().gui_get_focus_owner(), summary.restart_button, "%s in the dark moves nothing" % OS.get_keycode_string(keycode))
+	assert_eq(summary.scroll.scroll_vertical, 0, "nor the list")
 	_run(fade, 0.35)
 	assert_false(fade.is_dark())
 	assert_true(summary.accepts_presses(), "it takes them as it comes up")
@@ -609,31 +657,22 @@ func test_the_people_of_an_ending_breathe_out_of_step() -> void:
 	assert_lt(together, 130, "and not in unison")
 
 
-func test_one_lamp_is_out_now_and_then_and_never_the_same_twice_running() -> void:
-	for count: int in [2, 3, 6, 9, 14]:
-		var last: int = -1
-		for turn: int in 40:
-			var out: int = EndingLife.lamp_out(count, turn * EndingLife.LAMP_EVERY_S + 0.05)
-			assert_between(out, 0, count - 1)
-			assert_ne(out, last)
-			last = out
-			assert_eq(EndingLife.lamp_out(count, turn * EndingLife.LAMP_EVERY_S + EndingLife.LAMP_OUT_S + 0.05), -1, "then all are lit")
-	assert_eq(EndingLife.lamp_out(1, 0.05), -1, "a lone lamp stays")
-
-
-func test_reducir_destellos_keeps_the_lamps_lit() -> void:
+func test_the_lamps_of_the_true_coast_burn_steady() -> void:
+	# On the last crossing the ones that flicker are the false ones (tres-luces): this picture comes right after it.
 	var picture := _drawn(&"ending_se_quedaron")
 	var life := EndingLife.give(picture)
 	life.set_process(false)
-	if life._lamps == null:
-		life._lamps = EndingPicture.Lamps.new()
-		life._lamps.points = PackedVector2Array([Vector2.ZERO, Vector2(8.0, 0.0), Vector2(16.0, 0.0)])
-		picture.add_child(life._lamps)
-	life.show_at(0.05)
-	assert_gte(life._lamps.out, 0, "one is out")
-	HurtCues.reduce_flashes = true
-	life.show_at(0.55)
-	assert_eq(life._lamps.out, -1, "none is")
+	var layer: Node = picture.get_node_or_null(NodePath(EndingPicture.LAMPS_NAME))
+	assert_not_null(layer, "it has a coast with lamps")
+	var lamps := layer.get_child(0) as EndingPicture.Lamps
+	var drawn: Array[int] = [0]
+	lamps.draw.connect(func() -> void: drawn[0] += 1)
+	await wait_process_frames(3)
+	drawn[0] = 0
+	for step: int in 20:
+		life.show_at(step * 0.1)
+		await wait_process_frames(1)
+	assert_eq(drawn[0], 0, "nothing about them changes")
 
 
 func test_a_gull_crosses_by_day_and_sleeps_at_night() -> void:
