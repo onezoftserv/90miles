@@ -201,6 +201,9 @@ SPEC_IDS = {
     "swing_fist", "swing_thrust", "throw_out", "crab_pinch", "jaws_snap", "rat_nip", "body_fall",
     "wings_down", "skid", "bird_splash", "float_plop", "float_dip", "bench_tap", "bench_rasp",
     "wreck_under", "weed_off", "sand_dig",
+    # 2026-12-23, change al-lado: what happens to a friend beside you: a blow they take, getting up, a body dragged, a signal lost and found, what the dead point at, and your own tug at what grips you.
+    "mate_hurt", "get_up", "body_drag", "signal_gone", "signal_back", "anima_point", "anima_nudge",
+    "grip_tug",
 }
 
 

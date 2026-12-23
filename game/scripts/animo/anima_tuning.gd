@@ -33,6 +33,9 @@ const PATH: String = "res://resources/anima_tuning.tres"
 @export var mark_alpha: float
 ## The sound cue (a sound bank id) of the cold gust; an id the bank lacks is silent.
 @export var gust_cue: StringName = &""
+## al-lado: the cues of a point and of a nudge, soft and heard from the mark.
+@export var point_cue: StringName = &""
+@export var nudge_cue: StringName = &""
 ## The line under the watching line for a dead player ("%s" three times: the point, warn and nudge
 ## keys), Spanish first.
 @export var hint_es: String = ""
@@ -45,6 +48,16 @@ static func standard() -> AnimaTuning:
 	if _standard == null:
 		_standard = load(PATH) as AnimaTuning
 	return _standard
+
+
+## What is wrong with it, one line each.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for id: StringName in [gust_cue, point_cue, nudge_cue]:
+		if bank.entry(id) == null:
+			found.append("the cue '%s' is not in the sound bank" % id)
+	return found
 
 
 ## Seconds before `act` may be done again.

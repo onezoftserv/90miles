@@ -8,6 +8,8 @@ extends Node
 ##   setting things down, breaking a tool, losing a hat, and pressing for what will not fit in the bag.
 ## - a-su-tiempo: anybody's float as it dips and as the line leaves the water, when it is drawn (FishingLook).
 ## - Anybody going under and coming up for air, lying down to sleep, or lifting, dragging and dropping a heavy find.
+## - al-lado: anybody getting up again, a body dragged over the ground, a fish that reaches a friend's hands, and this
+##   peer's own player pulling at what grips them.
 ## - A thing handed over, a branch cut in the mangrove, a flare thrown, a net over an animal, and the dominoes lock.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
 ## joins, or goes on with a run, learns how everybody is a moment after seeing them. It writes nothing to the session, adds no synced property or RPC and
@@ -38,12 +40,17 @@ class Held extends RefCounted:
 var _held: Dictionary[int, Held] = {}
 var _moves: Dictionary[int, int] = {}
 var _rests: Dictionary[int, int] = {}
+# By peer: their health as last seen and when a blow last took some, and where a dragged body was and how far it came.
+var _healths: Dictionary[int, float] = {}
+var _struck_s: Dictionary[int, float] = {}
+var _hauled: Dictionary[int, Vector3] = {}
 # Since when each player is here.
 var _seen := ChangeWatch.new()
 # The own bag as last seen: each slot's item and uses, how many fish it held, and what is due to leave it by hand.
 var _slots: Array[Array] = []
 var _fish: int = -1
-var _fished_s: float = -INF
+# By peer: when a hold that fishes was last done.
+var _fished_s: Dictionary[int, float] = {}
 var _left_hand_s: float = -INF
 var _pressed: bool = false
 # Each heavy find's carriers and place, and how far it has been dragged since its last scrape.
@@ -84,6 +91,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		strip.give_sent.connect(_on_give_sent)
 		strip.toss_sent.connect(_on_give_sent)
 	session.item_handed.connect(_on_handed)
+	session.child_entered_tree.connect(_on_child)
 	_bound = true
 	step(0.0)
 
@@ -111,7 +119,8 @@ func step(delta: float) -> void:
 		_seen.observe(peer, 0.0, _now_s)
 		_step_moves(peer, body)
 		_step_rest(peer, body)
-	for marks: Dictionary in [_held, _moves, _rests]:
+		_step_hauled(peer, body)
+	for marks: Dictionary in [_held, _moves, _rests, _healths, _struck_s, _hauled, _fished_s]:
 		for peer: int in marks.keys():
 			if not here.has(peer):
 				marks.erase(peer)
@@ -178,8 +187,8 @@ func _end_hold(peer: int, held: Held) -> void:
 	var sound: HoldSound = tuning.hold_for(held.prompt_id)
 	if sound != null:
 		out.place(sound.done_id, held.at, _of(peer))
-	if peer == local_peer and tuning.fishing_prompts.has(held.prompt_id):
-		_fished_s = _now_s
+	if tuning.fishing_prompts.has(held.prompt_id):
+		_fished_s[peer] = _now_s
 
 
 # Listens to what the drawing of this player's line tells.
@@ -219,8 +228,75 @@ func _step_rest(peer: int, body: PlayerBody) -> void:
 	var now: int = body.rest_state
 	var was: int = _rests.get(peer, now)
 	_rests[peer] = now
-	if was == RestKeeper.State.AWAKE and now != was and now != RestKeeper.State.DOMINO and _seen.settled(peer, _now_s):
+	var health: float = body.meters.health
+	if _healths.get(peer, health) - health >= HurtCues.tuning().change_margin:
+		_struck_s[peer] = _now_s
+	_healths[peer] = health
+	if now == was or not _seen.settled(peer, _now_s):
+		return
+	if was == RestKeeper.State.AWAKE and now != RestKeeper.State.DOMINO:
 		out.place(tuning.lie_down_id, body.global_position, _of(peer))
+	elif now == RestKeeper.State.AWAKE and was != RestKeeper.State.DOMINO and _gets_up(peer, body):
+		out.place(tuning.get_up_id, body.global_position, _of(peer))
+
+
+# Whether they get up on their own feet, and not under a blow, which is heard already.
+func _gets_up(peer: int, body: PlayerBody) -> bool:
+	if body.left_island or body.captive or body.taken or body.downed or body.meters.downed or body.meters.dead:
+		return false
+	return _now_s - float(_struck_s.get(peer, -INF)) > tuning.struck_within_s
+
+
+# A friend who is down, or a player who is gone, pulled over the ground by the arms. A soldier leads a captive by the
+# same handle: that one walks. Over water, and on a deck, there is nothing for the body to slide on.
+func _step_hauled(peer: int, body: PlayerBody) -> void:
+	if body.movement_state != MovementStep.Move.DRAGGED or body.captive or body.taken or body.left_island:
+		_hauled.erase(peer)
+		return
+	var at: Vector2 = body.global_position
+	# The first pull is heard as it starts.
+	var was: Vector3 = _hauled.get(peer, Vector3(at.x, at.y, tuning.haul_step_px))
+	var moved: float = at.distance_to(Vector2(was.x, was.y))
+	var far: float = was.z + (moved if moved < tuning.drag_jump_px else 0.0)
+	if moved > 0.0 and moved < tuning.drag_jump_px and far >= tuning.haul_step_px and _seen.settled(peer, _now_s):
+		far = 0.0
+		if _on_ground(peer, body):
+			out.place(tuning.haul_id, at)
+	_hauled[peer] = Vector3(at.x, at.y, far)
+
+
+func _on_ground(peer: int, body: PlayerBody) -> bool:
+	if Crossing.ridden_by(session, peer) != null:
+		return false
+	return body.terrain == null or not TerrainQuery.is_water(body.terrain.terrain_at(body.cell()))
+
+
+# --- a friend's catch -----------------------------------------------------------------------------
+
+# A fish on its way to somebody's hands (TakeFly): heard as it gets there.
+func _on_child(node: Node) -> void:
+	var fly := node as TakeFly
+	if fly != null and fly.fished:
+		fly.arrived.connect(_on_caught)
+
+
+# This peer's own catch is told by the bag it goes into. A cup dipped in the sea flies the same way and is no fish:
+# only somebody who has just fished has caught one.
+func _on_caught(target: Node2D) -> void:
+	var body := target as PlayerBody
+	var peer: int = session.peer_of(body) if body != null and is_instance_valid(session) else 0
+	if peer <= 0 or peer == local_peer or not _has_fished(peer):
+		return
+	_fished_s.erase(peer)
+	out.place(tuning.landed_id, body.global_position, _of(peer))
+
+
+# Their hold may still be shown for a moment when the fish is already there: the two come over the network apart.
+func _has_fished(peer: int) -> bool:
+	if _now_s - float(_fished_s.get(peer, -INF)) <= tuning.landed_within_s:
+		return true
+	var held: Held = _held.get(peer)
+	return held != null and tuning.fishing_prompts.has(held.prompt_id) and held.takes_s - held.lasted_s <= tuning.mate_done_within_s
 
 
 # --- this player's bag ----------------------------------------------------------------------------
@@ -243,8 +319,8 @@ func _step_bag() -> void:
 		return
 	var bag: Inventory = _body.inventory
 	var fish: int = bag.count_id(Spoilage.tuning().cast_item_id)
-	if _fish >= 0 and fish > _fish and _now_s - _fished_s <= tuning.landed_within_s:
-		_fished_s = -INF
+	if _fish >= 0 and fish > _fish and _now_s - float(_fished_s.get(local_peer, -INF)) <= tuning.landed_within_s:
+		_fished_s.erase(local_peer)
 		out.play(tuning.landed_id)
 	_fish = fish
 	if _may_leave_whole():
@@ -280,7 +356,7 @@ func _worn_out(bag: Inventory, was: Array, now: Array[Array]) -> bool:
 
 
 func _on_fished(line_key: StringName) -> void:
-	_fished_s = -INF
+	_fished_s.erase(local_peer)
 	out.play(tuning.landed_id if line_key == HandWork.NO_ROOM else tuning.nothing_id)
 
 
@@ -315,6 +391,11 @@ func _step_press() -> void:
 	var down: bool = is_instance_valid(_body) and _body.intent != null and _body.intent.interact_held
 	var fresh: bool = down and not _pressed
 	_pressed = down
+	# The prompt names no thing while something holds them: each pull is an answer to the press alone.
+	if fresh and _body.gripped:
+		if not _body.meters.downed and not _body.meters.dead:
+			out.play(tuning.tug_id)
+		return
 	if not fresh or not is_instance_valid(prompt) or not is_instance_valid(prompt.target):
 		return
 	# What goes into the dug pit is in the pit.

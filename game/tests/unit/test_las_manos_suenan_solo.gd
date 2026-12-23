@@ -350,7 +350,8 @@ func test_who_is_asleep_as_you_join_does_not_lie_down_again() -> void:
 	body.rest_state = RestKeeper.State.AWAKE
 	body.movement_state = MovementStep.Move.SWIM
 	_run(0.1)
-	assert_eq(_heard(), [&"come_up"] as Array[StringName])
+	# 2026-12-23, change al-lado: getting up is heard too, for by now they have been here a while.
+	assert_eq(_heard(), [&"come_up", &"get_up"] as Array[StringName])
 	body.rest_state = RestKeeper.State.SIESTA
 	_run(0.1)
 	assert_eq(_heard(), [&"lie_down"] as Array[StringName])
@@ -374,6 +375,8 @@ func test_a_dive_a_breath_and_lying_down() -> void:
 	assert_eq(_heard(), [&"lie_down"] as Array[StringName])
 	body.rest_state = RestKeeper.State.AWAKE
 	_run(0.1)
+	# 2026-12-23, change al-lado: getting up from sleep has a sound now, and is heard before they sit at the table.
+	assert_eq(_heard(), [&"get_up"] as Array[StringName])
 	body.rest_state = RestKeeper.State.DOMINO
 	_run(0.5)
 	assert_eq(_heard(), NONE, "nobody lies down at the dominoes table")

@@ -35,10 +35,18 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var hat_id: StringName = &"hat_off"
 
 @export_group("The body")
-## Under the water and out of it again; and down to sleep.
+## Under the water and out of it again; down to sleep; and al-lado: up from it.
 @export var dive_id: StringName = &"dive_under"
 @export var surface_id: StringName = &"come_up"
 @export var lie_down_id: StringName = &"lie_down"
+@export var get_up_id: StringName = &"get_up"
+## Whoever a blow got up this few seconds ago makes no other sound getting up.
+@export var struck_within_s: float = 0.4
+## al-lado: a pull at a creature's grip. How often it is heard at most is the sound's own gap.
+@export var tug_id: StringName = &"grip_tug"
+## al-lado: a body dragged by the arms, every so many pixels (`drag_jump_px` holds for it too).
+@export var haul_id: StringName = &"body_drag"
+@export var haul_step_px: float = 18.0
 ## A teammate's, against this player's own.
 @export var mate_db: float = -4.0
 
@@ -99,4 +107,10 @@ func problems() -> PackedStringArray:
 			seen[id] = true
 	if done_within_s <= 0.0 or mate_done_within_s <= 0.0 or landed_within_s <= 0.0 or drag_step_px <= 0.0 or drag_jump_px <= drag_step_px or settle_s < 0.0:
 		found.append("its times and steps must be above 0, and a jump longer than a drag's step")
+	if struck_within_s < 0.0 or haul_step_px <= 0.0 or drag_jump_px <= haul_step_px:
+		found.append("a body is dragged by steps above 0 and shorter than a jump")
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for id: StringName in [get_up_id, tug_id, haul_id, landed_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
 	return found

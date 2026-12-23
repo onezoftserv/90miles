@@ -5,6 +5,7 @@ extends Node
 ## - Its own player going down, on their last stand (a loop), dead, up again; hungry, hurt, worn out, dizzy with the
 ##   sun, out of breath in the water; a wound that starts and one that is cured; robbed.
 ## - A teammate falling, wherever they are: that one is for running.
+## - al-lado: a friend's signal lost and found again, wherever they are, and for a guest the host's (never solo).
 ## - Night on its way, and what the guards kept.
 ## - What goes right: a skill, a recipe, a new animal, a way off, a page, a favour, a companion who joins (or is
 ##   lost), a feat and a boss.
@@ -30,6 +31,8 @@ var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager
 
 # By peer: how each player was last seen.
 var _standing := ChangeWatch.new()
+# By peer: whether their signal is gone (this peer's own row: the host's, as a guest).
+var _signal := ChangeWatch.new()
 var _body: PlayerBody = null
 var _practica: Practica = null
 var _oficio: Oficio = null
@@ -77,12 +80,14 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = AlarmSoundTuning.standard()
 	out.bind(run_session, peer_id)
 	_standing.settle_s = tuning.settle_s
+	_signal.settle_s = tuning.settle_s
 	_hunger = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_health = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_energy = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_was_dusk = phase_source.call() == DataEnums.DayPhase.DUSK
 	session.route_found.connect(_on_news.bind(tuning.way_id).unbind(1))
 	session.feat_heard.connect(_on_feat)
+	session.player_rebound.connect(_on_rebound)
 	if session.capture != null:
 		session.capture.confiscation_shown.connect(_on_confiscated)
 	_bound = true
@@ -96,6 +101,7 @@ func step(delta: float) -> void:
 	_now_s += delta
 	_follow_body()
 	_step_party()
+	_step_signals()
 	_step_meters()
 	_step_wounds()
 	_step_dusk()
@@ -251,6 +257,28 @@ func _on_died(peer: int) -> void:
 	var body: PlayerBody = session.body(peer) if is_instance_valid(session) else null
 	if is_instance_valid(body):
 		_tell_standing(peer, body, Standing.DEAD)
+
+
+# A friend who says nothing and is then given up is one signal lost, and a kept place taken again is one signal back.
+# Whoever is taken out of the run while away makes no sound: nobody came back.
+func _step_signals() -> void:
+	var here: Array[int] = []
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if not is_instance_valid(body):
+			continue
+		here.append(peer)
+		var own: bool = peer == local_peer
+		var away: bool = body.net.waits_for_host() if own else session.is_silent(peer) or session.is_dropped(peer)
+		var change: float = _signal.observe(peer, 1.0 if away else 0.0, _now_s)
+		if change != 0.0:
+			out.play(tuning.signal_gone_id if change > 0.0 else tuning.signal_back_id, 0.0, 0.0 if own else out.bearing(body.global_position))
+	_signal.keep_only(here)
+
+
+# They come back under a new peer id, and are still the friend who was gone.
+func _on_rebound(old_peer: int, new_peer: int, _of: PlayerBody) -> void:
+	_signal.move(old_peer, new_peer)
 
 
 func _step_companions() -> void:

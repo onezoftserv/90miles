@@ -118,6 +118,9 @@ GENERATED_IDS = {
     "swing_fist", "swing_thrust", "throw_out", "crab_pinch", "jaws_snap", "rat_nip", "body_fall",
     "wings_down", "skid", "bird_splash", "float_plop", "float_dip", "bench_tap", "bench_rasp",
     "wreck_under", "weed_off", "sand_dig",
+    # 2026-12-23, change al-lado: what happens to a friend beside you: a blow they take, getting up, a body dragged, a signal lost and found, what the dead point at, and your own tug at what grips you.
+    "mate_hurt", "get_up", "body_drag", "signal_gone", "signal_back", "anima_point", "anima_nudge",
+    "grip_tug",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -166,7 +169,8 @@ STRUCK = ("hit_flesh", "hit_shell", "hit_fish", "hit_rock", "hit_big", "hit_meta
           "creature_death", "body_fall", "crab_pinch", "jaws_snap", "rat_nip", "croc_snap", "shark_lunge", "spear_jab",
           "bird_splash", "float_plop", "float_dip", "coco_thud", "ram_crunch", "put_down", "heavy_drop", "tool_break",
           "work_wood", "work_hammer", "work_sand", "work_leaf", "bench_tap", "bench_rasp", "gull_squawk", "line_bite",
-          "wings_down", "sand_dig", "skid", "box_lands", "find_box", "machete_cut", "net_over", "moray_bite")
+          "wings_down", "sand_dig", "skid", "box_lands", "find_box", "machete_cut", "net_over", "moray_bite",
+          "mate_hurt", "grip_tug", "anima_nudge")
 
 
 class VoiceTest(unittest.TestCase):

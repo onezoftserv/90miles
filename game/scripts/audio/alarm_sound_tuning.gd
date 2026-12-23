@@ -16,6 +16,9 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 @export var last_stand_id: StringName = &"last_stand"
 ## A teammate's, against this player's own.
 @export var mate_db: float = -3.0
+## al-lado: a friend's signal is lost, silent first or gone at once, and is back; for a guest, the host's too.
+@export var signal_gone_id: StringName = &"signal_gone"
+@export var signal_back_id: StringName = &"signal_back"
 
 @export_group("The meters")
 ## Falling to `low_at` plays it once, and it can play again once the meter has been over `rearm_above`.
@@ -74,4 +77,8 @@ func problems() -> PackedStringArray:
 	for key: StringName in boss_feats:
 		if not FeatLines.standard().has_feat(key):
 			found.append("%s is no feat" % key)
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for id: StringName in [signal_gone_id, signal_back_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
 	return found

@@ -7,6 +7,8 @@ extends Node
 ## - A snore now and then for each player asleep, this one's own as well.
 ## - What friends do together (entre-socios), as every peer is told of it: a throw, and the catch or the bonk where it
 ##   lands; the hand game's dare, count, hands and end; and somebody new, hidden aboard or at the door.
+## - What befalls a friend beside them (al-lado): a blow they take, and what they eat, drink or put on a wound. What
+##   MetersHud tells, of this peer's own player or of the friend a dead one watches, is left to it.
 ## Its dice (the pause between two snores) are its own. It writes nothing to the session, adds no synced property and
 ## draws none of the game's random numbers, so it never changes the simulation, and it is the same solo and offline.
 
@@ -36,12 +38,52 @@ class Later:
 	var left_s: float = 0.0
 
 
+## One player's meters as last seen, to tell a blow and a meal from what goes on slowly.
+class Friend:
+	extends RefCounted
+	const MEALS: Array[DataEnums.Meter] = [DataEnums.Meter.HEALTH, DataEnums.Meter.HUNGER, DataEnums.Meter.THIRST, DataEnums.Meter.ENERGY]
+	var body: PlayerBody = null
+	var watches: Dictionary[DataEnums.Meter, MeterWatch] = {}
+	var cures := StatusWatch.new()
+	var was_down: bool = false
+	## What this look found: how hard they were hit, whether they are better at once, and which wounds are gone.
+	var hit: float = 0.0
+	var better: bool = false
+	var cured: int = 0
+	## When they were better at once with nothing yet to say why, whether a wound was part of it, and whether it got
+	## them up off the ground.
+	var better_s: float = -INF
+	var by_cure: bool = false
+	var got_up: bool = false
+
+	func _init(of: PlayerBody) -> void:
+		body = of
+		var cues: HurtCueTuning = HurtCues.tuning()
+		for meter: DataEnums.Meter in MEALS:
+			watches[meter] = MeterWatch.new(cues.change_margin, cues.steady_forget_s)
+
+	func look(delta: float) -> void:
+		var meters: SurvivalMeters = body.meters
+		hit = 0.0
+		better = false
+		for meter: DataEnums.Meter in MEALS:
+			var change: MeterWatch.Change = watches[meter].observe(meters.value(meter), meters.dead, delta)
+			better = better or change == MeterWatch.Change.JUMP
+			if change == MeterWatch.Change.HIT and meter == DataEnums.Meter.HEALTH:
+				hit = -watches[meter].last_change
+		cured = cures.observe(meters.status_flags, meters.dead)
+
+
 var session: CoopSession = null
 ## The peer whose player this is.
 var local_peer: int = CoopSession.HOST_ID
 var tuning: CompanySoundTuning = null
 ## Which step each ground gives, as this player's own (PatrolCues).
 var ground: PatrolCueTuning = null
+## What each use sounds like, and how much softer a friend's is, as this player's own hands (HandSounds).
+var hands: HandSoundTuning = null
+## The wounds whose end is told (AlarmSounds).
+var alarms: AlarmSoundTuning = null
 ## Plays what this notices, around this peer's player.
 var out := CueOut.new()
 
@@ -53,6 +95,12 @@ var _other_foot: Dictionary[int, bool] = {}
 # By peer: seconds to a sleeper's next snore.
 var _snores: Dictionary[int, float] = {}
 var _soon: Array[Later] = []
+# By peer: their meters as last seen; since when each is here; what went out of the bags; and the listener's last blow.
+var _friends: Dictionary[int, Friend] = {}
+var _here := ChangeWatch.new()
+var _meals := MealWatch.new()
+var _own_blow_s: float = -INF
+var _now_s: float = 0.0
 var _bound: bool = false
 
 
@@ -73,6 +121,13 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = CompanySoundTuning.standard()
 	if ground == null:
 		ground = load(PatrolCueTuning.STANDARD_PATH) as PatrolCueTuning
+	if hands == null:
+		hands = HandSoundTuning.standard()
+	if alarms == null:
+		alarms = AlarmSoundTuning.standard()
+	_here.settle_s = tuning.settle_s
+	_meals.keep_s = tuning.meal_within_s
+	_meals.actions = tuning.meal_actions
 	out.bind(run_session, peer_id)
 	if not session.item_tossed.is_connected(_on_tossed):
 		session.item_tossed.connect(_on_tossed)
@@ -91,13 +146,16 @@ func seed_dice(value: int) -> void:
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
+	_now_s += delta
 	_step_soon(delta)
 	var own: PlayerBody = EarSpot.body(session, local_peer)
 	if not is_instance_valid(own):
 		_last_at.clear()
+		_friends.clear()
 		return
 	_step_walkers(own)
 	_step_sleepers(own, delta)
+	_step_friends(own, delta)
 
 
 # --- steps ----------------------------------------------------------------------------------------
@@ -221,6 +279,81 @@ func _step_sleepers(own: PlayerBody, delta: float) -> void:
 			out.play(tuning.snore_id, tuning.own_snore_db, 0.0, pitch)
 		else:
 			out.place(tuning.snore_id, body.global_position, 0.0, 0.0, pitch)
+
+
+# --- what befalls a friend ------------------------------------------------------------------------
+
+func _step_friends(own: PlayerBody, delta: float) -> void:
+	var here: Array[int] = []
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if not is_instance_valid(body) or body.meters == null:
+			continue
+		here.append(peer)
+		_here.observe(peer, 0.0, _now_s)
+		if not _friends.has(peer) or _friends[peer].body != body:
+			_friends[peer] = Friend.new(body)
+		_friends[peer].look(delta)
+		_meals.look(peer, body.inventory, _now_s)
+		if body == own and _friends[peer].hit > 0.0:
+			_own_blow_s = _now_s
+	for peer: int in _friends.keys():
+		if not here.has(peer):
+			_friends.erase(peer)
+	_here.keep_only(here)
+	_meals.keep_only(here)
+	# Everybody's own bag first: what is left then went into somebody else.
+	var fed: Array[int] = []
+	for own_bag: bool in [true, false]:
+		for peer: int in here:
+			if not fed.has(peer) and _step_meal(peer, own, own_bag):
+				fed.append(peer)
+	for peer: int in here:
+		var friend: Friend = _friends[peer]
+		if friend.hit > 0.0 and not fed.has(peer) and friend.body != own and _is_told(peer) and _now_s - _own_blow_s > tuning.one_blow_s:
+			var big: bool = friend.hit >= HurtCues.tuning().big_hit - MeterBar.EPSILON
+			out.place(tuning.hurt_id, friend.body.global_position, tuning.hurt_big_db if big else tuning.hurt_db, 0.0, tuning.hurt_big_pitch if big else 1.0)
+		friend.was_down = _is_down(friend.body)
+
+
+# Whether what happens to `peer`'s player is news: they are here a while, in play, and no other sound says it.
+func _is_told(peer: int) -> bool:
+	var body: PlayerBody = _friends[peer].body
+	return _here.settled(peer, _now_s) and not body.left_island and not body.taken and not body.meters.dead and not _is_down(body)
+
+
+static func _is_down(body: PlayerBody) -> bool:
+	return body.meters.downed or body.meters.last_stand
+
+
+# Whether `peer`'s player has just had something out of their own bag (`own_bag`), or out of one beside them.
+func _step_meal(peer: int, own: PlayerBody, own_bag: bool) -> bool:
+	var friend: Friend = _friends[peer]
+	if own_bag:
+		var dressed: bool = friend.cured != 0 and alarms.cured.any(func(status: int) -> bool: return (friend.cured & (1 << status)) != 0)
+		if friend.better or dressed:
+			friend.better_s = _now_s
+			friend.by_cure = dressed
+			friend.got_up = friend.was_down
+	if _now_s - friend.better_s > tuning.meal_within_s:
+		return false
+	var gone: MealWatch.Went = _meals.take(peer) if own_bag else _meals.take_from(_beside(peer))
+	if gone == null:
+		return false
+	friend.better_s = -INF
+	# Whoever gives it hears their own hands do it, and whoever is got up with it is heard getting up.
+	if friend.body != own and gone.peer != local_peer and not friend.got_up and _is_told(peer):
+		out.place(hands.use_ids.get(_meals.use_of(gone.item, friend.by_cure), &""), friend.body.global_position, hands.mate_db)
+	return true
+
+
+# The players near enough to `peer`'s to feed them.
+func _beside(peer: int) -> Array[int]:
+	var near: Array[int] = []
+	for other: int in _friends:
+		if other != peer and _friends[other].body.global_position.distance_to(_friends[peer].body.global_position) <= PlayerBody.HOLD_REACH_PX:
+			near.append(other)
+	return near
 
 
 # --- what friends do together ---------------------------------------------------------------------
