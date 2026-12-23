@@ -10,4 +10,5 @@
 - [x] 8. `PortraitTalk` on the scene panel and the talk panel
 - [x] 9. `test_de_una_pantalla_a_otra_solo.gd` (1 player), `test_de_una_pantalla_a_otra_net.gd` (host and client), and the tests of the pieces touched
 - [x] 10. `ScreenFade.close_on` and `CrossRise`: a death closes on whoever fell last, on land, aboard and in the water, and the cross is planted after it
-- [x] 11. Watched in the running game, before and after: start, death, summary, home, a landing and its totals, La captura, five endings
+- [x] 11. `LeafTurn`: the libreta's leaf and the sides of Recuerdos turn
+- [x] 12. Watched in the running game, before and after: start, death, summary, home, a landing and its totals, La captura, five endings

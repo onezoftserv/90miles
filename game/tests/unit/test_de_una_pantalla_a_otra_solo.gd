@@ -687,6 +687,7 @@ func test_the_libretas_days_come_in_one_by_one_and_a_full_leaf_turns() -> void:
 	add_child_autofree(card)
 	card.set_process(false)
 	var pages: Array[Dictionary] = []
+	watch_signals(card)
 	for day: int in 40:
 		pages.append({"header": "Día %d" % (day + 1), "text": "Otro día de sol y de remo, y la costa que no aparece."})
 	card.play(pages)
@@ -703,16 +704,39 @@ func test_the_libretas_days_come_in_one_by_one_and_a_full_leaf_turns() -> void:
 	assert_eq(card._left.get_child_count(), 1, "the writing goes on at the top of a clean pair at once")
 	var fresh := card._left.get_child(0) as Control
 	assert_eq(HudPop.offset_of(fresh), Vector2(0.0, 4.0), "its line comes in as every other does")
-	var going: int = 0
-	for leaf: VBoxContainer in [card._left, card._right] as Array[VBoxContainer]:
-		for node: Node in leaf.get_parent().get_children(true):
-			going += int(String(node.name).begins_with(String(HudGhost.NODE_NAME)))
-	assert_eq(going, 2, "and what was written is seen to go")
+	assert_signal_emit_count(card, "leaf_turned", 1)
 	await wait_seconds(0.3)
 	assert_eq(HudPop.offset_of(fresh), Vector2.ZERO)
-	for leaf: VBoxContainer in [card._left, card._right] as Array[VBoxContainer]:
-		for node: Node in leaf.get_parent().get_children(true):
-			assert_false(String(node.name).begins_with(String(HudGhost.NODE_NAME)), "nothing is left of it")
+
+
+func test_a_leaf_uncovers_the_new_page_from_right_to_left_and_back() -> void:
+	var page := Control.new()
+	add_child_autofree(page)
+	var sheet := ColorRect.new()
+	sheet.position = Vector2(30.0, 6.0)
+	sheet.size = Vector2(140.0, 50.0)
+	page.add_child(sheet)
+	assert_null(LeafTurn.play(sheet), "nothing on a display that draws nothing")
+	var still := GradientTexture2D.new()
+	for back: bool in [false, true]:
+		var leaf := LeafTurn.turn(sheet, still, back)
+		leaf.set_process(false)
+		assert_eq(Rect2(leaf.position, leaf.size), Rect2(sheet.position, sheet.size))
+		assert_eq(leaf.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it takes no press")
+		assert_eq(page.get_child_count(), 1, "and no count of the page sees it")
+		var edges: Array[float] = [leaf.edge_px()]
+		for _step: int in LeafTurn.STEPS - 1:
+			leaf.step(LeafTurn.STEP_S)
+			edges.append(leaf.edge_px())
+		var steps: Array[float] = [20.0, 40.0, 60.0, 80.0, 100.0, 120.0]
+		if not back:
+			steps.reverse()
+		assert_eq(edges, steps)
+		leaf.step(LeafTurn.STEP_S)
+		assert_true(leaf.is_queued_for_deletion(), "over in 0.3 s")
+	var first := LeafTurn.turn(sheet, still)
+	LeafTurn.turn(sheet, still)
+	assert_true(first.is_queued_for_deletion(), "one at a time")
 
 
 # --- La captura (guardacostas-stealth "Capture staging") ---

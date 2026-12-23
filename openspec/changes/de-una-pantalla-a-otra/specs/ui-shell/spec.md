@@ -28,6 +28,19 @@ In the game itself, every change between a menu and a run SHALL go through the s
 - **WHEN** half a second passes
 - **THEN** the island, the pick-ups, the player's place and meters are the same
 
+### Requirement: A leaf turns
+When the ending's libreta turns its leaf, and when the Recuerdos page goes from one of its sides to another, the old page SHALL lie over the new one and be uncovered in 0.3 s, in 6 even steps, by the edge of a leaf that goes from right to left, or from left to right when it is a page the player has already passed. The new page SHALL have its words, places, focus and clicks from the first frame, and the leaf SHALL take no press. Drawing only: nothing waits for it. Solo and co-op are the same.
+
+#### Scenario: Solo, both leaves full
+- **GIVEN** a solo landing whose libreta has filled both leaves
+- **WHEN** the next day is written
+- **THEN** a leaf crosses the libreta from right to left, and the day stands at the top of a clean pair
+
+#### Scenario: Solo, back to the keepsakes
+- **GIVEN** a solo player on the "Finales" side of the Recuerdos page
+- **WHEN** they pick "Recuerdos"
+- **THEN** the leaf goes from left to right, and the first keepsake has the focus at once
+
 ## MODIFIED Requirements
 
 ### Requirement: Screen fade

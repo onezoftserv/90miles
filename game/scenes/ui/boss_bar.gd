@@ -115,6 +115,8 @@ static func _say_goodbye(where_id: int, last_plate: BossPlate) -> void:
 	last.share = last_plate.share
 	last.line = last_plate.line
 	where.add_child(last, false, Node.INTERNAL_MODE_BACK)
+	# Now, not a frame later: the blow's part is drawn from the first.
+	last_plate.answer(0.0, false)
 
 
 ## Reads the boss and this peer's player and redraws.

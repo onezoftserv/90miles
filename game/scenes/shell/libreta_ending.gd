@@ -21,6 +21,8 @@ extends Control
 signal finished
 ## de-una-pantalla-a-otra: a line of the scene or of the libreta came in.
 signal line_written
+## de-una-pantalla-a-otra: both leaves were full, or the landing begins a clean pair: the leaf turns.
+signal leaf_turned
 
 ## A press this soon after the card shows is a button still held from the run: it skips nothing.
 const ACCEPT_DELAY_S: float = 0.5
@@ -34,6 +36,8 @@ const LEAF_PX: float = 252.0
 const LEFT_PX: float = 270.0
 const RIGHT_PX: float = 292.0
 const DAY_ROOM_PX: int = 2
+## The libreta's cover, over and under its paper.
+const COVER_PX: float = 6.0
 const PHOTO_SCENE: PackedScene = preload("res://scenes/shell/sight_picture.tscn")
 const PHOTO: Vector2 = Vector2(250.0, 132.0)
 const ACTIONS: Array[StringName] = [&"ui_accept", &"interact"]
@@ -266,10 +270,10 @@ func _write_on_leaf(entry: Control) -> void:
 
 
 # la-libreta-de-vuelta: the leaf turns: a clean pair, to be written from the top of its left leaf.
-# de-una-pantalla-a-otra: what was written goes the way the leaf does.
+# de-una-pantalla-a-otra: and it is seen to turn.
 func _turn() -> void:
-	for leaf: VBoxContainer in [_left, _right] as Array[VBoxContainer]:
-		HudGhost.leave(leaf, Vector2.LEFT, true)
+	LeafTurn.play(_book, false, COVER_PX)
+	leaf_turned.emit()
 	_wipe(_left)
 	_wipe(_right)
 	_landing = false

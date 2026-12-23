@@ -24,7 +24,7 @@ While the scene of an ending is read, its picture SHALL move as the game does: e
 - **THEN** nobody in it moves
 
 ### Requirement: The captions arrive one after another
-A new line on the ending's caption, or on the libreta's card after it, SHALL come in from 4 px under its place, faint in its first two steps, while the paper grows to its new height and the lines before it walk to theirs, all within 0.15 s. When the scene is read the caption SHALL leave downwards as the card slides in, and the shade SHALL come down over the picture in 8 even steps. Every line has its final place, its full text and its whole reading time from the frame it is written. Solo and co-op are the same.
+A new line on the ending's caption, or on the libreta's leaves after it, SHALL come in from 4 px under its place, faint in its first two steps, while the caption's paper grows to its new height and the lines before it walk to theirs, all within 0.15 s. When the scene is read the caption SHALL leave downwards as the libreta slides in, and the shade SHALL come down over the picture in 8 even steps. Every line has its final place, its full text and its whole reading time from the frame it is written. Solo and co-op are the same.
 
 #### Scenario: Solo, the third line of a scene
 - **GIVEN** a solo landing's scene with two lines on the caption
@@ -57,7 +57,7 @@ For 0.8 s after the run summary shows, its buttons SHALL take no press from the 
 - **THEN** the screen clears, no button is picked, and the next press works
 
 ### Requirement: The landing card
-When the party lands at the end of the journey (`IslandTravel.journey_landed`, `landed`), each player who is alive SHALL see the landing card before the run summary: the cream paper card, centred on a dark screen, writes that player's libreta back one entry at a time under its day and mile, then a line written on land (the `landing` pool of 4, picked from the run seed; one of them says that arriving was the hard part and that now begins "la otra cola: la de los papeles"), then the answer to that run's promise (the `promise_kept` pool, the same position as the promise). Each entry stays for its reading time (1 s plus 1 s per 15 characters) before the next is written; a press (accept, interact or a click) writes the next at once, except in the first 0.5 s. No time SHALL pass on the card, and no press turn an entry, while the fade of the landing still hides it. After the last entry's reading time and 3 s more, or a press, the card ends and, on a page turned (ui-shell "A run begins and ends on a page turned"), the summary shows with the heading "Llegaste: noventa millas", the libreta listed under the rows, and its 0.8 s press gate starting then. The longest libreta SHALL fit the card on the 640×360 screen. A player who is dead when the party lands sees no card: their summary shows their libreta unfinished. A release by capture from the last island is not a landing.
+When the party lands at the end of the journey (`IslandTravel.journey_landed`, `landed`), each player who is alive SHALL see the landing card before the run summary: the libreta itself, open on a dark screen, writes that player's days back one entry at a time under their day and mile, down its left leaf and then its right, then, beginning a leaf of its own, a line written on land (the `landing` pool of 4, picked from the run seed; one of them says that arriving was the hard part and that now begins "la otra cola: la de los papeles"), then the answer to that run's promise (the `promise_kept` pool, the same position as the promise). Each entry stays for its reading time (1 s plus 1 s per 15 characters) before the next is written; a press (accept, interact or a click) writes the next at once, except in the first 0.5 s. No time SHALL pass on the card, and no press turn an entry, while the fade of the landing still hides it. After the last entry's reading time and 3 s more, or a press, the card ends and, on a page turned (ui-shell "A run begins and ends on a page turned"), the summary shows with the heading "Llegaste: noventa millas", the libreta listed under the rows, and its 0.8 s press gate starting then. When the ending has a picture, a photo cut from it around whoever stands in it SHALL stand over the line written on land, drawn a pixel for a pixel. An entry with no room under the last one SHALL go whole on the next leaf, and when both are full the leaf SHALL turn to a clean pair; the landing SHALL turn it too when the days have reached the right leaf. No entry is cut and nothing stands under the hint at the screen's foot. The words SHALL be as large as the player asked in the settings, here and on the caption. The longest line of every island, with the landing and the answer, SHALL fit one open pair on the 640×360 screen with normal letters. A player who is dead when the party lands sees no card: their summary shows their libreta unfinished. A release by capture from the last island is not a landing.
 
 #### Scenario: Solo landing
 - GIVEN a 1-player offline run on the journey's last island with a line for every island reached
@@ -73,6 +73,21 @@ When the party lands at the end of the journey (`IslandTravel.journey_landed`, `
 - GIVEN a 2-player run in which one player died on island 4 and the other lands
 - WHEN the run ends
 - THEN the survivor sees the landing card, and the dead player's summary shows "Fin del viaje" with their libreta up to island 4 and no card (with 1 player this case cannot arise: a solo death ends the run before any landing)
+
+#### Scenario: One player lands and sees the photo
+- **GIVEN** one offline player who lands after five islands with a line each
+- **WHEN** the card writes the line on land
+- **THEN** the five days stand on the left leaf, and the right one shows the ending's photo with that player in it, the line under it and then the promise's answer
+
+#### Scenario: More days than a leaf holds
+- **GIVEN** a libreta whose days have reached the right leaf
+- **WHEN** the line on land is written
+- **THEN** the leaf turns, and the photo, the line and the answer stand on a clean pair
+
+#### Scenario: Large letters
+- **GIVEN** the large letters chosen in the settings
+- **WHEN** a player lands
+- **THEN** the caption and the libreta are written large, the caption stays in the lower half of the screen, and every entry on show is whole
 
 #### Scenario: Solo, nothing read in the white
 - GIVEN a 1-player offline run that lands, its landing fade still covering the screen

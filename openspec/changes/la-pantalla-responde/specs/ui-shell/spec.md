@@ -73,12 +73,12 @@ The crafting list and the panels that open in its place SHALL slide in 4 px from
 - **THEN** it is gone on that frame
 
 ### Requirement: A boss's bar arrives
-A boss's bar and the hurricane's SHALL grow from their middle to their whole length in 0.2 s, and then show their words. What a blow took SHALL stay in cream on the bar for 0.4 s and drain over 0.5 s. When a boss becomes enraged its bar SHALL shake 1 px for 0.3 s; any other new line under a bar pops. A bar that goes, because its boss is far, or slain, or the hurricane has passed, SHALL thin out in 0.3 s; after a last blow it first shows what that blow took. The bar's filled part SHALL be the true share from the first frame. With "Reducir destellos" on nothing shakes. Each peer draws it from the state it holds. Solo the same.
+The window of a boss's bar and the hurricane's SHALL grow from its middle to its whole width in 0.2 s, and then show its picture, its bar and its words. What a blow took SHALL stay in cream on the bar for 0.4 s and drain over 0.5 s. When a boss becomes enraged its window SHALL shake 1 px for 0.3 s; any other new line under a bar pops. A window that goes, because its boss is far, or slain, or the hurricane has passed, SHALL thin out in 0.3 s; after a last blow it first shows what that blow took, with the picture of a boss out of the fight and no line. The bar's filled part SHALL be the true share from the first frame. With "Reducir destellos" on nothing shakes. Each peer draws it from the state it holds. Solo the same.
 
 #### Scenario: Solo, the tiger shark comes near
 - **GIVEN** a solo player, offline, on a cay the tiger shark circles
 - **WHEN** it comes within 18 tiles
-- **THEN** its bar grows from the middle and then shows its name and what it does
+- **THEN** its window grows from the middle and then shows its picture, its name and what it does
 
 #### Scenario: Solo, the last blow
 - **GIVEN** a solo player, offline, and a boss with 10 points of health left
