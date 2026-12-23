@@ -123,6 +123,8 @@ const TIMED: Array[StringName] = [&"meter", &"rate_per_s", &"time_left_s", &"cau
 const RESULT: Array[StringName] = [&"route_id", &"integrity", &"broken", &"drift_offset_tiles", &"riders", &"maximum",
 	&"fittings", &"launched", &"stove", &"caught", &"tubes_left", &"floats_worn"]
 const SLOT: Array[StringName] = [&"item_id", &"count", &"uses_left", &"spoil_left_s", &"worn"]
+## cada-oficio-cumple: in each stack, whether its item spoiled when the run was kept.
+const SPOILS: StringName = &"spoils"
 const ENTRY: Array[StringName] = [&"layout_id", &"index", &"off_graph"]
 
 
@@ -276,15 +278,26 @@ static func stacks_out(slots: Array[InventorySlot]) -> Array[Dictionary]:
 	for slot: InventorySlot in slots:
 		var stack: Dictionary = fields_out(slot, SLOT)
 		stack[&"bundle"] = stacks_out(slot.bundle)
+		stack[SPOILS] = _spoil_s(slot.item_id) > 0.0
 		out.append(stack)
 	return out
 
 
+# cada-oficio-cumple: the seconds the item `id` keeps for, 0 for one that never spoils.
+static func _spoil_s(id: StringName) -> float:
+	var item := GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
+	return item.spoil_s if item != null else 0.0
+
+
+## cada-oficio-cumple: food kept by a build in which it did not spoil has no freshness written down, and is
+## fresh now, not rotten. A file from before `SPOILS` tells no rotten fish from it, and is given both fresh.
 static func stacks_in(stacks: Array) -> Array[InventorySlot]:
 	var out: Array[InventorySlot] = []
 	for stack: Dictionary in stacks:
 		var slot := InventorySlot.new()
 		fields_in(slot, stack, SLOT)
+		if slot.spoil_left_s <= 0.0 and not stack.get(SPOILS, false):
+			slot.spoil_left_s = _spoil_s(slot.item_id)
 		slot.bundle = stacks_in(stack[&"bundle"])
 		out.append(slot)
 	return out
