@@ -6,11 +6,14 @@ extends Node
 ##   done (HandSoundTuning.holds, by the prompt's id). A teammate's is read off the row the host sends (WorkShown).
 ## - This peer's own player eating, drinking, bandaging (by the action of what they use), fishing from the shore,
 ##   setting things down, breaking a tool, losing a hat, and pressing for what will not fit in the bag.
+## - a-su-tiempo: anybody's float as it dips and as the line leaves the water, when it is drawn (FishingLook).
 ## - Anybody going under and coming up for air, lying down to sleep, or lifting, dragging and dropping a heavy find.
 ## - A thing handed over, a branch cut in the mangrove, a flare thrown, a net over an animal, and the dominoes lock.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
 ## joins, or goes on with a run, learns how everybody is a moment after seeing them. It writes nothing to the session, adds no synced property or RPC and
 ## draws no random number, so it never changes the simulation, and it works the same solo and offline.
+
+const LOOK: NodePath = ^"Look"
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -104,6 +107,7 @@ func step(delta: float) -> void:
 			continue
 		here[peer] = true
 		_step_hold(peer, body, delta)
+		_follow_fishing(peer, body)
 		_seen.observe(peer, 0.0, _now_s)
 		_step_moves(peer, body)
 		_step_rest(peer, body)
@@ -176,6 +180,25 @@ func _end_hold(peer: int, held: Held) -> void:
 		out.place(sound.done_id, held.at, _of(peer))
 	if peer == local_peer and tuning.fishing_prompts.has(held.prompt_id):
 		_fished_s = _now_s
+
+
+# Listens to what the drawing of this player's line tells.
+func _follow_fishing(peer: int, body: PlayerBody) -> void:
+	var look := body.get_node_or_null(LOOK) as PlayerLook
+	if look == null or look.hands.fishing.float_dipped.is_connected(_on_dipped):
+		return
+	look.hands.fishing.float_dipped.connect(_on_dipped.bind(peer))
+	look.hands.fishing.splashed.connect(_on_line_splashed.bind(peer, look.hands.fishing))
+
+
+func _on_dipped(at: Vector2, peer: int) -> void:
+	out.place(tuning.dip_id, at, _of(peer))
+
+
+# The cast has its own plop (the hold's start), and so do the net and the spear: this is the line coming back.
+func _on_line_splashed(at: Vector2, peer: int, fishing: FishingLook) -> void:
+	if fishing.kind == FishingLook.Kind.LINE and fishing.ended_s >= 0.0:
+		out.place(tuning.line_out_id, at, _of(peer))
 
 
 # --- bodies ---------------------------------------------------------------------------------------

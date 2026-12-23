@@ -84,6 +84,10 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 ## A mat of sargassum takes hold, and the current starts to take the vessel past its line.
 @export var mat_id: StringName = &"sargassum_grab"
 @export var current_id: StringName = &"current_pull"
+## a-su-tiempo: the last tuft of the mat lets go of the hull, and the water closes over a vessel that came apart, as
+## each is drawn (CrossingWeed, CrossingWreck).
+@export var mat_gone_id: StringName = &"weed_off"
+@export var wreck_under_id: StringName = &"wreck_under"
 ## Whoever comes by and is not met is heard going, this much softer.
 @export var away_db: float = -6.0
 

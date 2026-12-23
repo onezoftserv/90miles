@@ -20,6 +20,9 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var fishing_prompts: Array[StringName] = []
 @export var landed_id: StringName = &"fish_landed"
 @export var nothing_id: StringName = &"empty_try"
+## a-su-tiempo: the float goes under at a nibble, and the line leaves the water (FishingLook).
+@export var dip_id: StringName = &"float_dip"
+@export var line_out_id: StringName = &"float_plop"
 ## A fish in the bag this soon after such a hold came from it.
 @export var landed_within_s: float = 1.5
 

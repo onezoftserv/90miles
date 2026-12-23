@@ -61,6 +61,9 @@ const UNWRITTEN: Array[StringName] = [
 	# los-menus-contestan: the menus, whose words are already on the screen.
 	&"note_shut", &"card_in", &"pencil_line", &"run_kept", &"no_answer", &"line_dropped", &"sample_ambience",
 	&"sample_music",
+	# a-su-tiempo: one's own hands, and what is on the screen as it is heard.
+	&"swing_fist", &"swing_thrust", &"throw_out", &"body_fall", &"wings_down", &"skid", &"float_plop", &"bench_tap",
+	&"bench_rasp", &"sand_dig",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

@@ -60,3 +60,5 @@ enum Escape {
 @export var shy_tiles: float = 1.0
 ## SoundBank id heard near one as it scatters (WorldSounds); its bank interval makes a flock one sound. Empty is silent.
 @export var scatter_sound_id: StringName = &""
+## a-su-tiempo: heard as one comes down on its spot again, or is all the way in the sand.
+@export var settle_sound_id: StringName = &""

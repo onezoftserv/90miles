@@ -113,6 +113,14 @@ func blow_in_s() -> float:
 	return maxf(life_s * BLOW_SHARE + flight_s - _age_s, 0.0)
 
 
+## Seconds until the swing is heard through the air (0: it has been): a stroke as the arm crosses, a thing thrown as
+## it leaves the hand (a-su-tiempo).
+func stroke_in_s() -> float:
+	if style == Style.THROW:
+		return maxf(blow_in_s() - WorldItem.THROW_S, 0.0)
+	return maxf(life_s * STROKE_FRAME / FRAMES - _age_s, 0.0)
+
+
 ## How long what a swing did at `at` (global pixels) waits before `asker` shows it on this peer: the seconds
 ## left to the blow of the landed swing aimed nearest there, or 0 when none is under way (a trap, a fire, a
 ## client that hears of the blow after it saw the stroke).

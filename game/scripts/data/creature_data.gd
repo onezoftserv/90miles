@@ -417,6 +417,9 @@ enum BossKind {
 @export var hurt_sound_id: StringName = &""
 ## As its `windup` starts (the drawn tell before a hit).
 @export var windup_sound_id: StringName = &""
+## a-su-tiempo: as its jaws, claws or teeth are seen to shut (CreatureLook.snapped), on somebody or on the air. Empty
+## for one whose state says it already (the crocodile, the sharks, the moray).
+@export var bite_sound_id: StringName = &""
 ## Where it died (beside the death puff, which has a sound of its own).
 @export var death_sound_id: StringName = &""
 ## Its brain's state name (CreatureBrain.names()) -> the sound played as it turns to that state. la-guardia-y-los-bichos:

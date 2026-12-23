@@ -31,7 +31,8 @@ extends Node
 ##   peer holds): a fish taking it, and the line parting or the fish landed as the fight ends.
 ## - el-casco-por-dentro: the wreck's rotten plates (DeckKeeper): a plate taking somebody's weight, and
 ##   one giving, each from its own cell; the plate that drops this peer's own player splashes too.
-## - el-animo-se-oye: ambient animals bolting before a threat (WildlifeView.scattered).
+## - el-animo-se-oye: ambient animals bolting before a threat (WildlifeView.scattered); a-su-tiempo: and landing
+##   again, or digging themselves in (WildlifeView.settled).
 ## - cada-cayo-suena: the places with a voice of their own (PlaceSpeaker): a set piece while it is open,
 ##   a standing POI, and the dominoes table while a game is on. A loop is heard as a generator's hum is;
 ##   a one-shot comes back after a gap drawn by this peer's own dice, which nothing else reads.
@@ -404,6 +405,7 @@ func _watch_wildlife() -> void:
 	for node: Node in get_tree().get_nodes_in_group(WildlifeView.GROUP):
 		if node.has_signal(&"scattered") and not node.is_connected(&"scattered", _on_scattered):
 			node.connect(&"scattered", _on_scattered)
+			node.connect(&"settled", _on_scattered)
 
 
 func _on_scattered(at: Vector2, sound_id: StringName) -> void:

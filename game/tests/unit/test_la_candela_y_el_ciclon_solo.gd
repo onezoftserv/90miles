@@ -253,6 +253,33 @@ func test_the_hurricane_is_warned_howls_and_lets_go() -> void:
 	assert_eq(_heard(), [] as Array[StringName], "no more gusts")
 
 
+# a-su-tiempo: the gust one sees cross the screen is the one heard.
+func test_a_gust_that_is_drawn_is_the_one_heard() -> void:
+	_listen()
+	_run(3.0)
+	weather = &"squall"
+	_run(TUNING.gust_gap_s.x + 0.2)
+	assert_eq(_heard(), [&"gust"] as Array[StringName], "none is drawn yet: the dice blow")
+	var storm := StormOverlay.new()
+	storm.set_process(false)
+	add_child_autofree(storm)
+	_run(IslandSounds.STORM_SCAN_S + 0.2)
+	_run(TUNING.gust_drawn_s.x)
+	_heard()
+	storm.gust_rose.emit(0.6)
+	assert_eq(_heard(), [&"gust"] as Array[StringName], "as it is seen")
+	storm.gust_rose.emit(0.6)
+	assert_eq(_heard(), [] as Array[StringName], "the sky runs while one sleeps: not one on another")
+	_run(TUNING.gust_drawn_s.y - 0.5)
+	assert_eq(_heard(), [] as Array[StringName], "the dice wait for the next one drawn")
+	_run(1.0)
+	assert_eq(_heard(), [&"gust"] as Array[StringName], "none came (the flashes turned down): the dice blow again")
+	weather = &"brisa"
+	_run(0.2)
+	storm.gust_rose.emit(0.6)
+	assert_eq(_heard(), [] as Array[StringName])
+
+
 func test_the_bed_under_the_hurricane_is_a_storms_and_the_norte_builds_the_wind() -> void:
 	var bank: SoundBank = ear.bank
 	assert_true(RunAmbience.is_squall(&"huracan", bank), "wind, rain and thunder")

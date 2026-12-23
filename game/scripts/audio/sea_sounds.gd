@@ -8,6 +8,7 @@ extends Node
 ##   apart from what its open leaks drain, which is no hit; the raft coming apart, floating again, and mended.
 ## - A leak opening, running and plugged; each from where it is.
 ## - A rider going into the water, climbing back, tied down and let loose; louder for this peer's own.
+## - a-su-tiempo: the weed that lets go of a hull and the water that closes over a wreck, as each is drawn.
 ## - Each stroke of a paddle, as the hands that hold it pull (PlayerLook.gesture_beat), from its side.
 ## - The raft's ropes (entre-socios): each pull of the hands on one, the knot that makes it fast, and the blow that
 ##   the tight ones take; and the rope of a raft in tow, now and then.
@@ -18,6 +19,8 @@ extends Node
 
 const TILE_PX: float = 16.0
 const LOOK: NodePath = ^"Look"
+const WEED: NodePath = ^"Weed"
+const WRECK: NodePath = ^"Wreck"
 const ROW: StringName = &"row"
 ## A rope is heard made fast again only once it has been seen this slack: the host's word may put a guest's a hair back.
 const SLACK_AGAIN: float = 0.5
@@ -130,6 +133,7 @@ func _seed(crossing: Crossing) -> void:
 	if fresh:
 		out.play(crossing.route.launch_sound_id)
 	_follow_hands(crossing)
+	_follow_water(crossing)
 
 
 # --- the hull -------------------------------------------------------------------------------------
@@ -262,6 +266,22 @@ func _follow_hands(crossing: Crossing) -> void:
 		var look := body.get_node_or_null(LOOK) as PlayerLook if is_instance_valid(body) else null
 		if look != null and not look.gesture_beat.is_connected(_on_gesture_beat):
 			look.gesture_beat.connect(_on_gesture_beat.bind(body))
+
+
+# Listens to what the drawing of the water round the hulls tells: the weed that lets go, the wreck that goes under.
+func _follow_water(crossing: Crossing) -> void:
+	var weed := crossing.get_node_or_null(WEED) as CrossingWeed
+	if weed != null and not weed.let_go.is_connected(_on_seen):
+		weed.let_go.connect(_on_seen.bind(crossing.get_instance_id(), tuning.mat_gone_id))
+	var wreck := crossing.get_node_or_null(WRECK) as CrossingWreck
+	if wreck != null and not wreck.went_under.is_connected(_on_seen):
+		wreck.went_under.connect(_on_seen.bind(crossing.get_instance_id(), tuning.wreck_under_id))
+
+
+# `at` is in the session's own coordinates.
+func _on_seen(at: Vector2, crossing_key: int, id: StringName) -> void:
+	if crossing_key == _key and is_instance_valid(session):
+		out.place(id, session.to_global(at))
 
 
 func _on_gesture_beat(gesture: StringName, _frame: int, body: PlayerBody) -> void:

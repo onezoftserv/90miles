@@ -114,6 +114,10 @@ GENERATED_IDS = {
     # 2026-12-23, change los-menus-contestan: what the menus and the papers never said: a note put down, the storyteller's card, a line written in the libreta, a run put away for later, nobody at the other end, the host's line that drops, and one small wave and four plucks to hear a volume by.
     "note_shut", "card_in", "pencil_line", "run_kept", "no_answer", "line_dropped", "sample_ambience",
     "sample_music",
+    # 2026-12-23, change a-su-tiempo: what the new animations show: a fist, a spear and a throw through the air; claws, jaws and a rat's teeth that shut; an animal that comes down, a bird that lands or dives, feet that brake, a crab that digs in; a float, a file and a mallet at the bench; a wreck that goes under and weed that lets go.
+    "swing_fist", "swing_thrust", "throw_out", "crab_pinch", "jaws_snap", "rat_nip", "body_fall",
+    "wings_down", "skid", "bird_splash", "float_plop", "float_dip", "bench_tap", "bench_rasp",
+    "wreck_under", "weed_off", "sand_dig",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -156,6 +160,12 @@ def part(**fields):
     base = {"length": 0.5}
     base.update(fields)
     return base
+
+# 2026-12-23, change a-su-tiempo: what is heard as it is seen to strike, shut or land, with nothing before it.
+STRUCK = ("hit_flesh", "hit_shell", "hit_fish", "hit_rock", "hit_big", "hit_metal", "hurt_hit", "hurt_big", "raft_hit",
+          "creature_death", "body_fall", "crab_pinch", "jaws_snap", "rat_nip", "croc_snap", "shark_lunge", "spear_jab",
+          "bird_splash", "float_plop", "float_dip", "coco_thud", "ram_crunch", "put_down", "heavy_drop", "tool_break",
+          "work_wood", "work_hammer", "work_sand", "work_leaf", "bench_tap", "bench_rasp", "gull_squawk", "line_bite")
 
 
 class VoiceTest(unittest.TestCase):
@@ -332,6 +342,16 @@ class RecipeTest(unittest.TestCase):
                 self.assertLess(abs(louder), 1.5, f"{name} is as loud as the first")
                 for other, theirs in takes[:number - 1]:
                     self.assertGreater(rms([a - b for a, b in zip(samples, theirs)]), 0.01, f"{name} is not {other} again")
+
+    def test_a_blow_is_heard_as_it_is_seen(self):
+        # a-su-tiempo: what is played as something is seen to strike, shut or land is there within 60 ms.
+        window = sfx.RATE // 200
+        for sid in STRUCK:
+            sound = next(s for s in self.recipe["sounds"] if s["id"] == sid)
+            samples = sfx.render_sound(sound)
+            levels = [sum(x * x for x in samples[i:i + window]) for i in range(0, len(samples) - window, window)]
+            attack_s = next(i for i, level in enumerate(levels) if level >= 0.25 * max(levels)) * window / sfx.RATE
+            self.assertLessEqual(attack_s, 0.06, sid)
 
     def test_a_sound_heard_all_the_time_has_takes(self):
         """The bot's runs hear these more than ten times each (tests/manual/sound_log.tscn)."""

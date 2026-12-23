@@ -24,8 +24,11 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export_group("Combat")
 ## A creature struck whose data names no hurt sound plays this.
 @export var default_hurt_id: StringName = &"hit_flesh"
-## Every swing (SwingArc), landed or not.
+## Every swing (SwingArc), landed or not, and the styles (SwingArc.Style) that go through the air another way: a spear
+## thrust, a bare fist, a thing thrown. Heard this long before the arm crosses, for a whoosh swells to its loudest.
 @export var swing_id: StringName = &"swing"
+@export var swing_ids: Dictionary[int, StringName] = {}
+@export_range(0.0, 0.2, 0.005) var swing_lead_s: float = 0.05
 ## Every death puff (DeathPuff).
 @export var death_puff_id: StringName = &"creature_death"
 ## los-rincones: what a player took down coming apart, and the same while one of these weathers blows: the
@@ -40,6 +43,17 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 
 ## el-ambiente: every build puff (BuildPuff), a build finished.
 @export var build_done_id: StringName = &"build_done"
+
+@export_group("Moves")
+## a-su-tiempo: what an animal's drawing tells (CreatureLook): a bird that leaves the ground, comes down on it, or goes
+## into the water after a fish; a runner that brakes; and a dead one that comes down on the ground or turns over in the
+## water (FallenLook.fell). A big one's end has its own splash.
+@export var take_off_id: StringName = &"wings_up"
+@export var touch_down_id: StringName = &"wings_down"
+@export var dive_splash_id: StringName = &"bird_splash"
+@export var skid_id: StringName = &"skid"
+@export var fall_id: StringName = &"body_fall"
+@export var fall_in_water_id: StringName = &"drop_plop"
 
 @export_group("Boss")
 ## When a boss's bar first shows for this peer, and when it turns enraged.

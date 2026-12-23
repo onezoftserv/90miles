@@ -68,5 +68,6 @@ give_up_sound_db = -2.0
 pack_call_tiles = 5.0
 pack_call_max = 2
 windup_s = 0.6
+bite_sound_id = &"crab_pinch"
 hurt_sound_id = &"hit_shell"
 windup_sound_id = &"crab_click"
