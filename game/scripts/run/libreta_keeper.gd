@@ -18,6 +18,8 @@ const NODE_NAME: StringName = &"Libreta"
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
 ## The note a run before left, on the sandbar (island 1), beside the hut note.
 const NOTE_NAME: StringName = &"LibretaNote"
+## a-la-vista: the last run's note is a page under a stone, as it says (StructureArtData.sign_looks).
+const NOTE_LOOK: StringName = &"papel"
 const NOTE_OFFSET: Vector2i = Vector2i(2, 0)
 const SANDBAR_INDEX: int = 1
 ## A beached raft under this integrity is badly worn (the launch warning's line).
@@ -393,6 +395,7 @@ func _place_note() -> void:
 	marker.position = IslandLayout.cell_center(cell)
 	marker.line_es = Libreta.left_note(lines, "es", perfil.last_line_es, perfil.last_line_en)
 	marker.line_en = Libreta.left_note(lines, "en", perfil.last_line_es, perfil.last_line_en)
+	marker.look = NOTE_LOOK
 	session.add_child(marker)
 
 

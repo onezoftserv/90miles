@@ -4,22 +4,30 @@ extends Node2D
 ## the frame its integrity has on the beach. Drawing only: nobody boards it, nothing hits it, and it goes
 ## with the boat if the boat breaks. It reads RaftTow every frame, so every peer and a joiner draw the
 ## same. `Tow` in crossing.tscn, under the hazards and the deck.
+## a-la-vista: both hulls are the pictures' own (DeckArt): the raft comes whole, a rope's length behind the
+## stern the boat is drawn with, tied at its two front corners.
 
-const ROPE_COLOR: Color = Color("8a6f30")
 const FOAM_COLOR: Color = Color(0.56078434, 0.8784314, 0.9411765, 1.0)
-## Pixels of open rope between the boat's stern and the raft.
+## Pixels of open water between the boat's stern and the raft.
 const ROPE_PX: float = 14.0
-## The row of the raft's frame the sea comes up to, as the deck's (CrossingDeck.water_line_row).
+## The raft's hull from its frame's middle, and the frame's row the sea comes up to, for a sheet that names none.
+const DECK: Rect2 = Rect2(-32.0, -16.0, 64.0, 32.0)
 const WATER_ROW: int = 26
 ## Seconds the raft takes to reach the wave the boat has just climbed.
 const LATE_S: float = 0.5
+## Where the two ropes are made fast: out from the middle at the stern, in from the raft's sides, and down from its front.
+const STERN_PX: float = 7.0
+const CORNER_PX: float = 18.0
+const FRONT_PX: float = 4.0
 
 var hull: Sprite2D = null
+## The ropes, over the raft's front log.
+var ropes: Node2D = null
 var _age_s: float = 0.0
 # The boat's rise and fall over the last LATE_S: x the second, y the pixels.
 var _waves: Array[Vector2] = []
-var _stern: Vector2 = Vector2.ZERO
-var _bow: Vector2 = Vector2.ZERO
+# The ropes' ends, stern then raft, west then east.
+var _ends: PackedVector2Array = PackedVector2Array()
 
 
 func _init() -> void:
@@ -27,45 +35,65 @@ func _init() -> void:
 	hull = Sprite2D.new()
 	hull.material = VesselHull.water(FOAM_COLOR)
 	add_child(hull)
+	ropes = Node2D.new()
+	ropes.draw.connect(_draw_ropes)
+	add_child(ropes)
 
 
 func _process(delta: float) -> void:
 	_age_s += delta
-	var texture: Texture2D = _shown()
+	var frames: SpriteFrames = StructureArtData.standard().raft
+	var texture: Texture2D = _shown(frames)
 	visible = texture != null
 	if not visible:
 		return
-	if texture != hull.texture:
-		VesselHull.show_frame(hull, texture, WATER_ROW)
 	var crossing := get_parent() as Crossing
 	var ride := CrossingRide.of(crossing)
-	var size: Vector2 = texture.get_size()
+	var raft: Rect2 = DeckArt.hull(frames, DECK)
+	var row: int = DeckArt.water_row(frames, WATER_ROW)
+	if texture != hull.texture:
+		VesselHull.show_frame(hull, texture, row, raft.size.x)
 	var boat: Vector2 = ride.moved(0) if ride != null else Vector2.ZERO
 	_waves.append(Vector2(_age_s, boat.y))
 	while _waves.size() > 1 and _waves[1].x <= _age_s - LATE_S:
 		_waves.remove_at(0)
-	# It follows where the boat has been, not where it is.
-	var aside: float = float(ride.track_px(ROPE_PX + size.y / 2.0)) if ride != null else 0.0
-	_stern = Vector2(crossing.deck_center().x, crossing.deck_rect().end.y) - position
-	hull.position = (_stern + Vector2(aside, ROPE_PX + size.y / 2.0)).round()
-	VesselHull.ride(hull, Vector2(0.0, _waves[0].y), 0, WATER_ROW, ride.water_px(0) if ride != null else 0)
-	_bow = hull.position + Vector2(0.0, _waves[0].y - size.y / 2.0)
-	_stern += boat
-	queue_redraw()
+	var towing: Rect2 = CrossingRide.drawn_rect(crossing, 0)
+	var stern := Vector2(crossing.deck_center().x, towing.end.y) - position
+	# Its front edge a rope's length behind the stern; it follows where the boat has been, not where it is.
+	var back: float = ROPE_PX - raft.position.y
+	var aside: float = float(ride.track_px(back)) if ride != null else 0.0
+	hull.position = (stern + Vector2(aside, back)).round()
+	var rise := Vector2(0.0, _waves[0].y)
+	VesselHull.ride(hull, rise, 0, row, ride.water_px(0) if ride != null else 0)
+	var front: Vector2 = hull.position + rise + Vector2(0.0, raft.position.y + FRONT_PX)
+	_ends = PackedVector2Array()
+	for side: float in [-1.0, 1.0]:
+		_ends.append((stern + boat + Vector2(side * STERN_PX, -1.0)).round())
+		_ends.append((front + Vector2(side * (raft.size.x / 2.0 - CORNER_PX), 0.0)).round())
+	ropes.queue_redraw()
 
 
-func _shown() -> Texture2D:
+## The raft's hull as it is drawn now, in the crossing's coordinates; empty while nothing is towed.
+func raft_rect() -> Rect2:
+	if not visible or hull.texture == null:
+		return Rect2()
+	var raft: Rect2 = DeckArt.hull(StructureArtData.standard().raft, DECK)
+	return Rect2(position + hull.position + raft.position, raft.size)
+
+
+func _shown(frames: SpriteFrames) -> Texture2D:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.route == null or not crossing.integrity.intact():
 		return null
 	var raft: Node2D = RaftTow.astern(crossing.session(), crossing.route)
-	var frames: SpriteFrames = StructureArtData.standard().raft
 	if raft == null or frames == null:
 		return null
 	var frame: StringName = StructureArt.vessel_frame(raft.get(&"integrity"), raft.get(&"max_integrity"))
 	return frames.get_frame_texture(frame, 0) if frames.has_animation(frame) else null
 
 
-func _draw() -> void:
-	for side: float in [-1.0, 1.0]:
-		draw_line(_stern + Vector2(side * 6.0, -2.0), _bow + Vector2(side * 10.0, 3.0), ROPE_COLOR, 1.0)
+# As the fisherman's line: a light rope with a dark edge.
+func _draw_ropes() -> void:
+	for width: float in [3.0, 1.0]:
+		for from: int in range(0, _ends.size(), 2):
+			ropes.draw_line(_ends[from], _ends[from + 1], CrossingFishermanLook.ROPE_EDGE if width > 1.0 else CrossingFishermanLook.ROPE, width)
