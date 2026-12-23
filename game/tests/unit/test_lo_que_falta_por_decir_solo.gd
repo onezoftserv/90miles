@@ -110,6 +110,42 @@ func test_solo_what_the_sea_took_is_named() -> void:
 	assert_eq(crossing.overboard.line_for(crossing, CoopSession.HOST_ID, "en"), "The sea took it (Pliers).")
 
 
+func test_solo_two_things_lost_together_each_sink_under_their_own_name() -> void:
+	_sail()
+	var overboard: CrossingOverboard = crossing.overboard
+	for id: StringName in [&"pliers", &"rope"]:
+		body.inventory.add(id, 1)
+		body.held_slot = 0
+		assert_false(overboard.fell_in(crossing, CoopSession.HOST_ID).is_empty())
+		assert_string_contains(overboard.line_for(crossing, CoopSession.HOST_ID, "en"), "(%s)" % PlantLooks.name_of(id, crossing, "en"))
+		crossing.elapsed_s += 1.0
+	var client := CrossingOverboard.new()
+	for name: String in ["Pliers", "Rope"]:
+		# Nobody reads a line in between: a danger's may have the row.
+		overboard._sink(crossing, overboard.adrift[0])
+		client.read(overboard.to_array(), crossing)
+		for side: CrossingOverboard in [overboard, client]:
+			assert_eq(side.line_for(crossing, CoopSession.HOST_ID, "en"), "The sea took it (%s)." % name)
+		crossing.elapsed_s += 1.0
+
+
+func test_solo_a_fruit_nobody_knows_goes_in_under_its_looks_name() -> void:
+	_sail()
+	var id: StringName = &""
+	for item: ItemData in PlantLooks.plants():
+		if PlantLooks.hides(item, crossing) and CrossingOverboard.drops(item):
+			id = item.id
+			break
+	assert_ne(id, &"", "an unknown one to throw")
+	var real: String = (GameState.content.get_entry(&"items", id) as ItemData).get_display_name("es")
+	body.inventory.add(id, 1)
+	body.held_slot = 0
+	crossing.overboard.fell_in(crossing, CoopSession.HOST_ID)
+	var line: String = crossing.overboard.line_for(crossing, CoopSession.HOST_ID, "es")
+	assert_string_contains(line, "(%s)" % PlantLooks.name_of(id, crossing, "es"))
+	assert_false(line.contains(real), "the sea does not tell which it was")
+
+
 func test_solo_a_swimmer_never_goes_under_the_hud() -> void:
 	_sail()
 	assert_false(hud.viewer_in_trouble(), "aboard a page may show")
@@ -145,10 +181,24 @@ func test_solo_what_the_landing_took_is_said_once() -> void:
 	assert_false(wear.say(notice, text, "es"), "the row is taken: it waits")
 	notice.clear()
 	assert_true(wear.say(notice, text, "es"))
-	assert_eq(notice.shown_text(), "Con el arribo se aflojaron las amarras: 30 menos a la balsa. Remiéndala.")
+	assert_eq(notice.shown_text(), "Con el arribo se aflojaron las amarras: 30 menos a la balsa. Se remienda con soga y un palo.")
 	notice.clear()
 	wear.step(5.0, _readout(10.0), false)
 	assert_false(wear.say(notice, text, "es"), "what the raft loses ashore is another matter")
+
+
+func test_solo_a_raft_built_after_a_lost_one_was_loosened_by_no_landing() -> void:
+	var wear := LandingWear.new()
+	wear.step(0.1, _readout(118.0), true)
+	for i: int in 20:
+		wear.step(0.1, null, false, true)
+	wear.step(2.0, _readout(100.0), false)
+	assert_eq(wear.lost, 0, "the one that sailed is gone: this one is new")
+	wear.step(0.1, _readout(118.0), true)
+	for i: int in 20:
+		wear.step(0.1, null, false, false)
+	wear.step(2.0, _readout(100.0), false)
+	assert_eq(wear.lost, 18, "a landing shown under a page is still a landing")
 
 
 func test_a_landing_that_cost_nothing_or_a_board_says_nothing() -> void:

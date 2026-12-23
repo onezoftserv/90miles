@@ -1177,7 +1177,8 @@ func refresh_raft(locale: String) -> void:
 	var readout: RaftReadout = null if screen_shown else RaftChip.find(session, _text, locale, CROSSING_HUD_GROUP, source)
 	var window: Rect2 = meters.panel_rect()
 	raft_chip.show_readout(readout, source[0] if not source.is_empty() else null, Vector2(window.position.x, window.end.y + RAFT_CHIP_GAP_PX), window.size.x)
-	landing_wear.step(get_process_delta_time(), readout, not source.is_empty())
+	var no_raft: bool = readout == null and not screen_shown and not screen_covered() and not session.has_left(local_peer) and session.get_node_or_null(RaftChip.RAFT_NAME) == null
+	landing_wear.step(get_process_delta_time(), readout, not source.is_empty(), no_raft)
 	if not screen_shown and not screen_covered():
 		landing_wear.say(notice, _text, locale)
 	if companion_badges != null:

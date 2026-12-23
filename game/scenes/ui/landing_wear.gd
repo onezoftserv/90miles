@@ -17,13 +17,19 @@ var lost: int = 0
 
 var _at_sea: float = NONE
 var _ashore_s: float = 0.0
+var _bare_s: float = 0.0
 
 
 ## One frame of `delta` seconds: `readout` is what the chip shows (null: no vessel, or the HUD is away),
-## `sailing` whether it is the vessel of a crossing.
-func step(delta: float, readout: RaftReadout, sailing: bool) -> void:
+## `sailing` whether it is the vessel of a crossing, `no_raft` whether the player is ashore on an island with no
+## raft: the one that sailed is lost then, and the next is another raft.
+func step(delta: float, readout: RaftReadout, sailing: bool, no_raft: bool = false) -> void:
 	if readout == null:
+		_bare_s = _bare_s + delta if no_raft else 0.0
+		if _bare_s >= SETTLE_S:
+			_at_sea = NONE
 		return
+	_bare_s = 0.0
 	if sailing:
 		_at_sea = readout.value if readout.is_raft else NONE
 		_ashore_s = 0.0

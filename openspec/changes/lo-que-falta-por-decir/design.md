@@ -8,7 +8,7 @@
 Rejected: moving the camera with a swimmer (rocks and shouts are read against the vessel's place), and fading the HUD over them (it is what they need to read just then).
 
 ## D3. Names of what the sea takes
-The wire says when a thing sank and not which. Each peer already has the list of what floats with its owner, so it notes there what of each rider's went in last and what sinks first. Nothing more is sent.
+The wire said when a thing sank and not which. The host notes the item of each rider's that went in last and the one that sank last, as it happens, and sends both beside the times. A peer guessing it from what still floats was tried and dropped: with two things lost a second apart, or a danger's line over the row, it named the wrong one. The name is the one its reader knows, so an unknown fruit goes in under its look's (`PlantLooks.name_of`).
 
 ## D4. The landing's wear
 `LandingWear` compares the raft's points at the end of the crossing with those a second after the landing (a client may hear them late) and waits for a free notice row. It says it once; what the raft loses ashore is another matter.

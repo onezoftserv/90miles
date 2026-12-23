@@ -22,8 +22,8 @@ var npc: NpcData = null
 var trader: TraderData = null
 var highlighted: int = 0
 var _answer: String = ""
-# The item the last answer was about: another one in the hand asks anew.
-var _offered: StringName = &""
+# The slot in the hand when the last answer came: another slot asks anew, and what a trade lays in the same one does not.
+var _asked_slot: int = -1
 var _pays: StripSlot = StripSlot.new()
 var _gets: StripSlot = StripSlot.new()
 var _arrow: TextureRect = TextureRect.new()
@@ -65,7 +65,7 @@ func show_for(of_npc: NpcData, of_trader: TraderData, speaker: Node2D) -> bool:
 	trader = of_trader
 	highlighted = 0
 	_answer = ""
-	_offered = &""
+	_asked_slot = -1
 	least_rows = head_rows + choice_count() + ANSWER_LINES
 	return _start(speaker, of_trader.reach_tiles * IslandLayout.TILE)
 
@@ -153,8 +153,9 @@ func _refresh() -> void:
 	_clear_rows(row)
 	# The trader's answer above the keys, at the foot of the window.
 	_set_row(FOOT_ROW, text.line(&"trade_foot", locale) % (_move_keys() + [_key(INTERACT_ACTION), _close_key()]))
-	if held != null and held.id != _offered:
-		_offered = held.id
+	var slot: int = body.held_slot if body != null else -1
+	if slot != _asked_slot:
+		_asked_slot = slot
 		_answer = ""
 	var answer_rows: PackedStringArray = wrapped(_answer if not _answer.is_empty() else hand_line())
 	for index: int in mini(answer_rows.size(), ANSWER_LINES):
@@ -166,6 +167,8 @@ func _refresh() -> void:
 ## lo-que-falta-por-decir: until the trader has answered, how what is held out is changed: the panel opens on
 ## whatever was in the hand, and nothing said that the strip's own keys still work.
 func hand_line() -> String:
+	if TouchNames.on:
+		return text.line(&"trade_hand_touch", locale)
 	if _device() == InputLabels.Device.GAMEPAD:
 		return text.line(&"trade_hand_pad", locale) % [_key(InventoryStrip.PREV_ACTION), _key(InventoryStrip.NEXT_ACTION)]
 	return text.line(&"trade_hand", locale)

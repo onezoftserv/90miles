@@ -14,7 +14,7 @@ On a crossing no rider, aboard or in the water, SHALL go where the HUD covers th
 - **THEN** they are still seen over the bag
 
 ### Requirement: What the sea takes has a name
-The line that says a rider's thing floats, or that the sea took it, SHALL end with the thing's name in the reader's language.
+The line that says a rider's thing floats, or that the sea took it, SHALL end with the name of that very thing in the reader's language, as its reader knows it: an unidentified plant goes by its look's name.
 
 #### Scenario: Solo, the pliers go in
 - **GIVEN** one offline player who falls in with the pliers in their hand
