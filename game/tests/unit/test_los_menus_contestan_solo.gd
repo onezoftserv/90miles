@@ -466,12 +466,14 @@ func test_the_landing_card_is_written_with_a_pencil() -> void:
 		ending._step()
 		assert_eq(_said(), [&"pencil_line"] as Array[StringName])
 	ending._step()
-	assert_eq(_said(), NONE, "and nothing more is written")
+	# 2026-12-23, change cada-cosa-a-su-hora: the libreta is heard shut (before: nothing), and what is said over a
+	# scene's picture is no writing (before: a pencil).
+	assert_eq(_said(), [&"note_shut"] as Array[StringName], "and nothing more is written")
 	# The scene over its picture gives way to the libreta.
 	ending.play(pages, 2, EndingPicture.new())
 	_said()
 	ending._step()
-	assert_eq(_said(), [&"pencil_line"] as Array[StringName])
+	assert_eq(_said(), NONE)
 	ending._step()
 	assert_eq(_said(), [&"page_turn"] as Array[StringName])
 

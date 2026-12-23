@@ -30,6 +30,8 @@ extends Control
 ## to something new has a badge.
 ## antes-de-zarpar: it opens with what the next run sets out with, the oficio and the keepsakes. A lone
 ## player's "Otra vez" passes no lobby, so "Tu oficio" and "Tu pinta" open those windows here.
+## cada-cosa-a-su-hora: it tells one thing at a time, once the fade has cleared: a death's bells ring out, a record is
+## cheered, what was won comes out row by row, and when all of it is `told` MenuSounds plays the level and the tune.
 
 signal home_requested
 signal restart_requested
@@ -64,6 +66,9 @@ const PRIZES_HEADING: String = "Lo que ganaste"
 ## Seconds before the first prize shows, and between one and the next.
 const PRIZE_FIRST_S: float = 0.5
 const PRIZE_EVERY_S: float = 0.35
+## cada-cosa-a-su-hora: seconds the bells of a death ring, and from a record's cheer to the first prize.
+const BELLS_S: float = 2.4
+const AFTER_CHEER_S: float = 0.6
 ## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
@@ -105,8 +110,6 @@ const ALBUM_NEW: String = " (+%d)"
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
-## Seconds the bells of a death ring before a lost run's tune answers them.
-const LOST_TUNE_AFTER_S: float = 2.4
 ## The list's inset grows with its rows up to this height, then scrolls.
 const INSET_CAP_PX: float = 200.0
 ## con-el-dedo-al-final: a phone's page gives the list all the room there is, and it needs no more than this.
@@ -124,8 +127,12 @@ var summary: RunSummary
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
-# Seconds until a lost run's tune, 0 with none to come.
-var _lost_tune_in_s: float = 0.0
+# cada-cosa-a-su-hora: seconds that something else still has the ear: the bells, or the cheer just heard.
+var _ear_taken_s: float = 0.0
+## A press brought the rest of what was won out at once.
+var hurried: bool = false
+# Seconds until the falling tune of a lost run's scene, 0 with none to come.
+var _scene_tune_in_s: float = 0.0
 ## lo-ganado: the profile the run was counted in, for the Recuerdos page; null hides the button.
 var perfil: Perfil = null:
 	set(value):
@@ -208,6 +215,7 @@ static func format_texts(found: int) -> String:
 func _ready() -> void:
 	(heading.get_parent().get_node(^"Rule") as Control).add_sibling(strip)
 	strip.visible = false
+	strip.cheered.connect(func() -> void: _ear_taken_s = AFTER_CHEER_S)
 	var totals: Dictionary[StringName, Label] = {
 		&"islands": islands, &"days": days, &"time": run_length, &"company": companions, &"texts": texts, &"album": album,
 	}
@@ -231,17 +239,13 @@ func accepts_presses() -> bool:
 
 
 func _process(delta: float) -> void:
-	# siempre-a-la-vista: under a fade there is nothing to see yet: no prize comes out, and the delay is still whole.
+	# siempre-a-la-vista: under a fade there is nothing to see yet, and the delay is still whole.
 	if _prizes_shown < _prizes.size() or _dark_left_s > 0.0:
-		var fade: ScreenFade = ScreenFade.over(self)
-		if fade != null and fade.is_busy():
-			_dark_left_s = ACCEPT_DELAY_S
-		else:
-			_dark_left_s -= delta
-			step_prizes(delta)
-	if _lost_tune_in_s > 0.0:
-		_lost_tune_in_s -= delta
-		if _lost_tune_in_s <= 0.0:
+		_dark_left_s = ACCEPT_DELAY_S if ScreenFade.hides(self) else _dark_left_s - delta
+	step_prizes(EarClock.s(delta))
+	if _scene_tune_in_s > 0.0:
+		_scene_tune_in_s -= EarClock.s(delta)
+		if _scene_tune_in_s <= 0.0:
 			AudioManager.play_sfx(&"lost_tune")
 	if home_button.mouse_filter == Control.MOUSE_FILTER_IGNORE and accepts_presses():
 		_hold_buttons(false)
@@ -429,12 +433,15 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	shown_at_s = clock.call()
 	# Until the first frame has looked for a fade.
 	_dark_left_s = 0.001
-	# el-ambiente: the summary opens on a tune, bright for a landing, falling for a lost run.
-	# A lost run's falls after the bells of whoever died last (AlarmSounds), never over them.
+	# el-ambiente: a run's end has its tune, bright for a landing, falling for a lost run. cada-cosa-a-su-hora: a lost
+	# run's comes last of all (`falls`, MenuSounds), or over its scene when it has one, once the ram has died away.
+	_scene_tune_in_s = 0.0
+	hurried = false
 	if shown.ending or shown.stayed:
 		AudioManager.play_sfx(&"landing_tune")
-	else:
-		_lost_tune_in_s = LOST_TUNE_AFTER_S
+	elif shown.plays_ending():
+		_scene_tune_in_s = BELLS_S
+	_ear_taken_s = BELLS_S if bells_ring(shown) else 0.0
 	# la-musica: then the ending's theme, which fades in under the tune and stays until a menu.
 	if AudioManager.bank != null:
 		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)
@@ -443,6 +450,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	_pinta = String(shown.looks.get(local_peer, {}).get("pinta", ""))
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
 	strip.show_run(shown)
+	strip.ringing_s = _ear_taken_s
 	islands.text = Habla.t("Islas: %d") % shown.islands_reached
 	days.text = Habla.t("Días: %d") % shown.days
 	run_length.text = format_length(shown.length_s)
@@ -528,19 +536,27 @@ func prize_lines() -> Array[String]:
 
 
 ## The prizes come out one after another while the summary can be seen; all at once under "Reducir
-## destellos". MenuSounds is heard with each. Tests step it by hand.
+## destellos". cada-cosa-a-su-hora: after the bells and the cheer of a record. MenuSounds is heard with each.
+## Tests step it by hand.
 func step_prizes(delta: float) -> void:
-	if _prizes_shown >= _prizes.size() or not panel.is_visible_in_tree():
+	_ear_taken_s = maxf(_ear_taken_s - delta, 0.0)
+	if (_prizes_shown >= _prizes.size() and _prize_left_s <= 0.0) or not _in_sight():
 		return
 	_prize_left_s -= delta
+	if _ear_taken_s > 0.0 or strip.is_cheer_due():
+		# The first one's own wait passes meanwhile.
+		_prize_left_s = maxf(_prize_left_s, 0.0)
+		return
 	while _prizes_shown < _prizes.size() and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes):
 		_prizes[_prizes_shown].modulate.a = 1.0
 		_prizes_shown += 1
 		_prize_left_s += PRIZE_EVERY_S
 
 
-## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again.
+## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again. cada-cosa-a-su-hora: one press
+## is heard as one thing (`hurried`), and the level and the tune still wait for the bells and the cheer.
 func show_all_prizes() -> void:
+	hurried = true
 	for row: PrizeRow in _prizes:
 		row.modulate.a = 1.0
 	_prizes_shown = _prizes.size()
@@ -561,6 +577,32 @@ func _show_goal(words: String) -> void:
 ## How many of the prizes have come out.
 func prizes_shown() -> int:
 	return _prizes_shown
+
+
+## cada-cosa-a-su-hora: whether nothing more of the run is to come out: it can be seen, the bells and the cheer are
+## over and every prize is on show.
+func told() -> bool:
+	return _in_sight() and _ear_taken_s <= 0.0 and not strip.is_cheer_due() and _prizes_shown >= _prizes.size() \
+			and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes)
+
+
+## cada-cosa-a-su-hora: whether the run on show closes on the falling tune: a lost one that had it over no scene. A
+## line that dropped is no loss for whoever was alive: their run may go on.
+func falls() -> bool:
+	return summary != null and not summary.ending and not summary.stayed and not summary.plays_ending() \
+			and (_died or not summary.cut)
+
+
+## cada-cosa-a-su-hora: whether `shown` comes up while bells ring: the last death ended the run. A party that landed
+## or stayed lost whoever died long before, and so did a run cut short.
+static func bells_ring(shown: RunSummary) -> bool:
+	return not shown.cut and not shown.landed and not shown.stayed and not shown.plays_ending() \
+			and shown.entries.any(func(entry: Dictionary) -> bool: return entry.get("dead", false))
+
+
+# Whether the list can be seen: no scene, page or window is over it, nor the fade of the run's end.
+func _in_sight() -> bool:
+	return panel.is_visible_in_tree() and not ScreenFade.hides(self)
 
 
 ## The libreta's lines on show under the rows, top to bottom ("" lines never show).

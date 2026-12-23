@@ -107,7 +107,10 @@ func test_two_players_again() -> void:
 	var rows: Array[String] = ["Yuni (anfitrión)", "Papo"]
 	assert_true(await shells.wait(_in_new_lobby(papo, old_papo_session, rows)), "Papo's new lobby lists both")
 	assert_true(papo.menu_sounds.played.has(&"guamo"), "the conch calls whoever left the summary open")
-	assert_false(papo.menu_sounds.played.has(&"seat_in"), "in place of a chair")
+	# 2026-12-23, change cada-cosa-a-su-hora: he hears himself sit down as he presses "Al bote" (before: only the
+	# button). The call itself is still the conch alone.
+	var said: Array[StringName] = papo.menu_sounds.played
+	assert_lt(said.find(&"guamo"), said.find(&"seat_in"), "in place of a chair, which comes when he sits down")
 	assert_true(await shells.wait(func() -> bool: return _lobby_of(host).rows() == rows), "so does the host's")
 	assert_same(shells.peer_of(papo), papo_peer, "Papo's client opened no new connection")
 	assert_eq(shells.peer_id(papo), papo_id, "and kept its peer id")

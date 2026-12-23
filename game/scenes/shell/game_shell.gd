@@ -1114,6 +1114,8 @@ func _on_rematch_called() -> void:
 func _to_the_boat() -> void:
 	if session == null:
 		return
+	# cada-cosa-a-su-hora: they sit down, as the host hears them do.
+	MenuSounds.say(MenuSoundTuning.Said.ABOARD)
 	session.done_reading()
 	show_lobby(false)
 
