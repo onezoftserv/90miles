@@ -15,3 +15,6 @@ It lies on the nearest land to the raft, by the cells the salvage already uses, 
 - Brogue CE, the item library and vault blueprints with `MF_ADOPT_ITEM`: the key to a locked place is always reachable on the same level. Same idea: the place that asks for a mend holds the mend.
 - DCSS: the stairs out of a level never ask for an item found by luck. Same idea.
 - Don't Starve Together (wiki: Boat, Boat Patch): a leak is patched with what the player carried, and with none the boat sinks. Rejected here: at sea in that game there is time to come back from it, and our last bar is the end of the run.
+
+## Measured
+Careful bot, alone, three sets of seas, 40 seeds each. A raft lands on the last bar under 30 in 27 of those 120 runs, more often than the traced runs showed; most of those players carry a rope of their own. The same 27 runs played again with the rope: 20 landings where there were 19. So it opens the dead end and leaves the win rate where it was.

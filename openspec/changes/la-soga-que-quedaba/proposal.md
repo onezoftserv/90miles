@@ -11,4 +11,4 @@ A careful bot run (seed 30, third seas) landed on the final bar with its raft at
 - `ChainData.loose_raft_kit` (new, filled only on the final bar), `SandbarIsland.lay_loose_raft_kit`, one call in `IslandTravel._load`.
 - Spec: island-generation, new requirement "A rope for a raft too loose to leave".
 - With exactly 1 player, offline, it is the same rule, and the case the tests play.
-- Seen in 1 of 10 traced landings on the bar, all of them from lost runs, so the effect on win rates is small and upward. Told to whoever holds the difficulty.
+- Measured on the 27 runs of 120 that land there under the line: 20 landings, 19 without the rope (design.md). Told to whoever holds the difficulty.
