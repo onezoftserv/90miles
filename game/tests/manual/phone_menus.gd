@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary|report|settings|front]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=recuerdos|summary|report|settings|front]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -27,7 +27,7 @@ func tour() -> void:
 		(shell.screen as TitleScreen).name_prompt.skip()
 		await _summary(shell)
 		return
-	for page: Array in [["--only=report", _report], ["--only=settings", _settings], ["--only=front", _front]]:
+	for page: Array in [["--only=recuerdos", _recuerdos], ["--only=report", _report], ["--only=settings", _settings], ["--only=front", _front]]:
 		if page[0] in OS.get_cmdline_user_args():
 			(shell.screen as TitleScreen).name_prompt.skip()
 			await (page[1] as Callable).call(shell)

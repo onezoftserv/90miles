@@ -9,7 +9,7 @@ them. Google Play takes from two to eight and shows the first ones largest.
     --languages es      one language
     --only 03-almendron one picture
 
-Needs what page.py needs, but no ffmpeg. About three minutes on four cores.
+Needs what page.py needs, but no ffmpeg. About ten minutes on four cores.
 """
 import argparse
 import os
