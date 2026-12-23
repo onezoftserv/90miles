@@ -617,7 +617,9 @@ func _snapshot() -> Dictionary:
 	shot["crossings"] = seas
 	var travel := _travel()
 	shot["pending"] = str(travel._pending) if travel != null else ""
-	shot["entities"] = session.entities.get_child_count()
+	# What the host spawned there. Each screen also draws its own dust and splashes there (BeastFx, FallenLook), only
+	# where that player is near.
+	shot["entities"] = session.entities.get_children().filter(func(node: Node) -> bool: return node is Creature).size()
 	shot["pickup_count"] = session.pickups.get_child_count()
 	shot["kills"] = JSON.stringify(session.run_record.kills)
 	shot["dealt"] = _dealt()
