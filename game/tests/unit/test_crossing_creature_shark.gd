@@ -120,7 +120,8 @@ func test_solo_a_shark_asleep_before_its_pass_bites_nobody() -> void:
 	var body := crossing.body_of(1)
 	CrossingRig.run(crossing, 0.2)
 	assert_eq(body.inventory.count_id(&"carnada_dormida"), 0, "the bait is spent")
-	assert_eq((crossing.get_node(^"Hud") as CrossingHud).danger_line("es"), "", "nobody calls a fin that sleeps")
+	# a-bordo-no: spent in the water, they read about their own strength.
+	assert_false((crossing.get_node(^"Hud") as CrossingHud).danger_line("es").contains("leta"), "nobody calls a fin that sleeps")
 	assert_eq(_sharks(crossing).size(), 1, "it floats asleep")
 	CrossingRig.run(crossing, 3.0)
 	assert_false(body.meters.has_status(DataEnums.Status.BLEEDING), "nobody is bitten")

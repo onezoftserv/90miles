@@ -77,7 +77,7 @@ const RETURN_NOTICE_S: float = 6.0
 ## What it takes to read one: an alert that covers it sooner has it said again.
 const RETURN_READ_S: float = 4.0
 ## en-la-mala: how long the notice row says Ánimo's new mark ("Ánimo: Bajón").
-const ANIMO_NOTICE_S: float = 3.0
+const ANIMO_NOTICE_S: float = 5.0
 ## la-caridad-te-levanto: seconds the medal's line stays up.
 const MEDAL_LINE_S: float = 5.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
@@ -157,6 +157,8 @@ var _return_said: String = ""
 # The seconds `_return_said` still needs on the row, and whether another alert already took the row from it once.
 var _return_left_s: float = 0.0
 var _return_again: bool = false
+# lo-que-cuesta: this peer's player was crouching at the last look.
+var _crouched: bool = false
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
 var _thieves_told: Dictionary[StringName, String] = {}
@@ -515,6 +517,8 @@ func _ready() -> void:
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	meters.window_resized.connect(_stack_under_meters)
+	# por-que-se-mueve: the words beside the meters are part of their window for whatever is drawn near it.
+	meters.why_tags().add_to_group(AVOID_GROUP)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
 	strip.danger_called = danger_called
@@ -572,6 +576,7 @@ func _process(delta: float) -> void:
 	if session != null:
 		_follow_raft()
 		_say_returns(delta)
+		_say_no_dive()
 		refresh()
 
 
@@ -870,6 +875,15 @@ func shout_spare_rects() -> Array[Rect2]:
 		var from: Vector2 = world_to_hud(on_screen.position)
 		rects.append(Rect2(from, world_to_hud(on_screen.end) - from))
 	return rects
+
+
+# lo-que-cuesta: crouching in the water with too little energy to go under did nothing and said nothing.
+func _say_no_dive() -> void:
+	var body: PlayerBody = session.body(local_peer) if is_instance_valid(session) else null
+	var crouches: bool = body != null and body.intent != null and body.intent.crouch
+	if crouches and not _crouched and not screen_shown and body.dive_refused():
+		notice.show_line(_text.line(&"no_dive", CoopSession.locale_of(session)))
+	_crouched = crouches
 
 
 # dicho-a-tiempo: the notice row says that this work wants the button held. primero-el-remiendo: after what the
@@ -1656,7 +1670,13 @@ func _on_animo_mark(word: String) -> void:
 	# la-primera-pagina: visions come from the sun, a mushroom or the rum too, with Ánimo at 100: the notice
 	# says what they do, not a state of the meter.
 	var seeing: bool = word == meters.shown().animo.vision_word(locale)
-	notice.show_line(_text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+	var line: String = _text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word
+	# al-despertar: a word alone is no news: what the state does, and what lifts it. Not at sea, where nobody
+	# lights a fire nor finds company.
+	var tier: AnimoTier = meters.shown().animo_tier_data()
+	if not seeing and not session.has_left(local_peer) and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
+		line = "%s. %s" % [line, tier.means(locale)]
+	notice.show_line(line, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 
 
 func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> void:

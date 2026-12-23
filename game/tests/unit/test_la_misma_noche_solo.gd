@@ -97,7 +97,7 @@ func _sail(peer: int) -> Crossing:
 
 func test_solo_the_tip_is_the_one_there_was() -> void:
 	keeper._process(tuning.night_tip_after_s + 0.5)
-	assert_eq(keeper.hint_text(), "Fogatica y [R] al lado: la noche vuela")
+	assert_eq(keeper.hint_text(), "Fogatica y [R] al lado: descansas y la noche vuela")
 
 
 func test_with_a_friend_the_tip_asks_for_everyone_and_waits_for_whoever_sails() -> void:

@@ -91,6 +91,11 @@ func can_interact(_creature: Creature) -> bool:
 	return true
 
 
+## lo-que-cuesta: the energy its own verb takes from `by`, which the prompt says before they press.
+func energy_for(_creature: Creature, _by: Node) -> float:
+	return 0.0
+
+
 ## lo-que-no-responde: the line that says why `by`'s press would do nothing now, "" when it would answer. Read
 ## on every peer from the synced state.
 func wait_key(_by: PlayerBody) -> StringName:

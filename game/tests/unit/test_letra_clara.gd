@@ -112,3 +112,26 @@ func test_the_rest_hint_steps_under_the_libreta_card_solo() -> void:
 		await wait_process_frames(2)
 		overlay._process(0.0)
 		assert_eq(overlay.line_rect().position.y, RestOverlay.LINE_RECT.position.y, line)
+	# al-despertar: the longest offer there is, with the meters' own words on show: under them, and read.
+	overlay.note("", 0.0)
+	keeper.set_process(false)
+	var body := session.body(CoopSession.HOST_ID)
+	body.set_physics_process(false)
+	session.climate.phase = DataEnums.DayPhase.NIGHT
+	body.meters.energy = 22.0
+	body.meters.health = 40.0
+	for i: int in 80:
+		body.meters.tick(0.1, body._meter_context())
+		hud.meters.step(0.1)
+	assert_true(hud.meters.why_tags().visible, "alone in the dark, and it says so")
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		for locale: String in ["es", "en"]:
+			var offer: String = texts.line(&"rest_hint_sleep", locale) % "R" + SleepLines.offer(78.0, texts, locale, 60.0, 25.0)
+			overlay.hint(offer)
+			await wait_process_frames(2)
+			overlay._process(0.0)
+			assert_eq(overlay.line_shown(), offer, "read all the same")
+			for window: Rect2 in hud.panel_rects():
+				assert_false(overlay.line_rect().intersects(window), "%s clear of %s" % [overlay.line_rect(), window])
+	Letra.size = Letra.Size.NORMAL

@@ -165,7 +165,8 @@ func test_solo_what_is_a_sign_stays_where_it_is() -> void:
 	assert_eq(out.key_step(), 3)
 	for id: StringName in [&"died", &"boat_horn", &"fog_horn", &"cyclone_warn", &"landing_tune", &"lost_tune", &"arrival", &"night_near", &"sea_open", &"sea_shut", &"pickup"]:
 		assert_false(bank.entry(id).in_c, "%s" % id)
-		assert_almost_eq(_heard_at(out, id), 0.0, 12.0 * log(1.0 + bank.entry(id).pitch_spread) / log(2.0) + 0.01, "%s" % id)
+		# A share down is further in semitones than the same share up.
+		assert_almost_eq(_heard_at(out, id), 0.0, -12.0 * log(1.0 - bank.entry(id).pitch_spread) / log(2.0) + 0.01, "%s" % id)
 
 
 ## A test, and whatever writes a caption, reads the pitch that was asked for.

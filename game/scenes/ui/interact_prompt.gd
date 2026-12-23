@@ -69,6 +69,8 @@ const TAP_S: float = 0.5
 const AGAIN_S: float = 4.0
 ## la-primera-pagina: a hold this long says its seconds before it begins ("Armar Fogatica (12 s)").
 const SAYS_TIME_S: float = 4.0
+## lo-que-cuesta: a press that takes this much energy or more says so; a cast's 4 floats up when it is paid.
+const SAYS_ENERGY: float = 5.0
 ## bota-algo: the words of a thing the press passes over for want of room, by what the bag says of it.
 const PASSED_KEYS: Dictionary[StringName, StringName] = {BagRoom.NO_SLOT_KEY: &"passed_no_slot", BagRoom.TOO_HEAVY_KEY: &"passed_too_heavy"}
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
@@ -286,7 +288,8 @@ static func stage_line(site: BuildSite, words: HudText, locale: String) -> Strin
 
 ## The lines a build site's prompt adds for `player` (the local one), top first: the stage line of a
 ## staged site, "Sin fuerzas: come o descansa." while the build costs energy the player has none of, then
-## what is missing or, once all of it is in, the progress line (the stage's own on a staged site).
+## what is missing or, once all of it is in, what the rest of the stage takes from them ("Esta etapa: Energía
+## -30, Sed -8", lo-que-cuesta) and the progress line (the stage's own on a staged site).
 ## `bar` gets the progress the bar shows, or stays below 0 with no bar.
 static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, locale: String, bar: Array[float]) -> PackedStringArray:
 	var shown: PackedStringArray = []
@@ -299,9 +302,26 @@ static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, loc
 	if needs.is_empty():
 		var value: float = site.stage_progress()
 		bar[0] = value
+		var price: String = stage_price(site, player, words, locale)
+		if not price.is_empty():
+			needs.append(price)
 		needs.append(words.line(&"percent", locale) % roundi(value * 100.0))
 	shown.append_array(needs)
 	return shown
+
+
+## lo-que-cuesta: what the work left in the stage of `site` takes from `player` at their own pace: "Esta etapa:
+## Energía -30, Sed -8"; "" for work with no cost.
+static func stage_price(site: BuildSite, player: PlayerBody, words: HudText, locale: String) -> String:
+	if player == null or player.crafter == null or site.stage_count() == 0:
+		return ""
+	var takes: Vector2 = player.crafter.price_of(site.recipe, site.stage_end(site.stage_index()) - site.progress())
+	var said := PackedStringArray()
+	if takes.x >= 1.0:
+		said.append(EffectLine.change(DataEnums.Meter.ENERGY, -takes.x, words, locale))
+	if takes.y >= 1.0:
+		said.append(EffectLine.change(DataEnums.Meter.THIRST, -takes.y, words, locale))
+	return words.line(&"stage_price", locale) % ", ".join(said) if not said.is_empty() else ""
 
 
 ## The launch warning (inventory-hud "Launch warning") while a launch of `raft`'s route from where
@@ -359,7 +379,47 @@ static func tired_lines(player: PlayerBody, words: HudText, locale: String) -> P
 	var shown: PackedStringArray = []
 	if player != null and player.meters != null and player.meters.energy < CrossingTuning.standard().launch_tired_below:
 		shown.append(words.line(&"launch_tired", locale))
+	shown.append_array(hungry_lines(player, words, locale))
 	return shown
+
+
+## a-bordo-no (inventory-hud "The launch's strength warning"): the line a launch prompt adds while `player` has
+## Sed or Hambre under what a body needs to mend and carries something good for it: nothing is eaten or drunk
+## aboard. Rotten food is no such thing, and a plant nobody has named yet is not told apart by it.
+static func hungry_lines(player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if player == null or player.meters == null or player.inventory == null:
+		return shown
+	var meters: SurvivalMeters = player.meters
+	var dry: bool = meters.thirst < meters.tuning.mend_thirst_at
+	var empty: bool = meters.hunger < meters.tuning.mend_hunger_at
+	for slot: InventorySlot in player.inventory.slots:
+		if slot.is_empty():
+			continue
+		var item: ItemData = player.inventory.item_for(slot.item_id)
+		if Spoilage.state(item, slot) == Spoilage.State.PODRIDO or PlantLooks.hides(item, player):
+			continue
+		if (dry and _feeds(item, DataEnums.Meter.THIRST, player)) or (empty and _feeds(item, DataEnums.Meter.HUNGER, player)):
+			shown.append(words.line(&"launch_eat", locale))
+			break
+	return shown
+
+
+# Whether `player` can use `item` on themself now and ends with more of `meter` for it, all that it takes back
+# later counted (seawater, the rum).
+static func _feeds(item: ItemData, meter: DataEnums.Meter, player: PlayerBody) -> bool:
+	if item == null:
+		return false
+	for use: ItemUseData in item.uses:
+		if use.can_target_others or not ConditionCheck.all_hold(use.conditions, player):
+			continue
+		var gives: float = 0.0
+		for effect: EffectData in use.effects:
+			if effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.meter == meter:
+				gives += effect.amount
+		if gives > 0.0:
+			return true
+	return false
 
 
 ## no-te-cabe (crafting-inventory "A full bag says so"): the row over a thing that would go in `player`'s
@@ -739,6 +799,9 @@ func tick(delta: float) -> void:
 	shown.append_array(Candela.lines(target, body, text, _locale()))
 	shown.append_array(waiting_lines(target, body, text, _locale()))
 	shown.append_array(tool_lines(target, body, text, _locale()))
+	var water := target as DrinkSpot
+	if water != null and not water.effects.is_empty():
+		shown.append(water.effect_text(body, text, _locale()))
 	_bar_value = NO_BAR
 	_facts = PackedStringArray()
 	var site := target.get_parent() as BuildSite
@@ -795,10 +858,18 @@ func tick(delta: float) -> void:
 	_working = held and target.prompt_player() == null and not target is HandWork and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
 	if _working and shown.size() > 1:
 		# a-la-primera: a staged build's bar is its stage's, not the whole build's, so its stage is named by it.
-		var head: String = shown[0]
-		if site != null and site.stage_count() > 0 and not (body.player_input != null and body.player_input.keeps_press()):
-			head = stage_line(site, text, _locale())
-		shown = PackedStringArray([head, shown[shown.size() - 1]]) if _bar_value != NO_BAR else PackedStringArray([shown[0]])
+		var staged: bool = site != null and site.stage_count() > 0
+		var kept := PackedStringArray([stage_line(site, text, _locale()) if staged and not _press_kept() else shown[0]])
+		# lo-que-cuesta: work that goes slowly for want of strength says so all the while, in the name's place;
+		# under the stage's, or under how to let go, where one press holds (sin-apretar).
+		if site != null and site.needs_strength(body):
+			if staged or _press_kept():
+				kept.append(text.line(&"no_strength", _locale()))
+			else:
+				kept[0] = text.line(&"no_strength", _locale())
+		if _bar_value != NO_BAR:
+			kept.append(shown[shown.size() - 1])
+		shown = kept
 	_show(shown)
 
 
@@ -957,15 +1028,22 @@ func _pick_mute() -> Interactable:
 	return best
 
 
+# sin-apretar: whether one press is holding the job for the player now.
+func _press_kept() -> bool:
+	return body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press()
+
+
 # The head line, or the key with the verb and then the target when one line is too wide for both.
 func _lines_for(on: Interactable) -> PackedStringArray:
 	_seconds_px = 0.0
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
-	if body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press():
+	if _press_kept():
 		# sin-apretar: one press holds it, so what the button does now is let go.
 		return PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(LET_GO_VERB, _locale())]])
 	var bare := head_parts(on, body, key, text, _locale())
-	var parts := with_time(bare, on.hold_time_for(body), text, _locale())
+	# lo-que-cuesta: a body with no energy left pays none.
+	var energy: float = on.energy_for(body) if body.meters.energy > SurvivalMeters.EMPTY_EPSILON else 0.0
+	var parts := with_time(bare, on.hold_time_for(body), text, _locale(), energy, on.slowed_by_water(body))
 	_seconds_px = Letra.width_px("".join(parts)) - Letra.width_px("".join(bare))
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
@@ -980,12 +1058,21 @@ func _lines_for(on: Interactable) -> PackedStringArray:
 
 ## la-primera-pagina: `parts` (`head_parts`) with the seconds of a hold of `SAYS_TIME_S` or more at the end
 ## of what it names, or of its verb with nothing named; a name that ends in brackets takes them into its own.
-static func with_time(parts: PackedStringArray, hold_s: float, words: HudText, locale: String) -> PackedStringArray:
-	if hold_s < SAYS_TIME_S:
+## lo-que-cuesta: with why it is that long for soaked hands (`wet`), and the `energy` it takes of
+## `SAYS_ENERGY` or more, however short: "Fogatica (18 s, manos mojás, Energía -10)".
+static func with_time(parts: PackedStringArray, hold_s: float, words: HudText, locale: String, energy: float = 0.0, wet: bool = false) -> PackedStringArray:
+	var price := PackedStringArray()
+	if hold_s >= SAYS_TIME_S:
+		price.append(words.line(&"hold_seconds", locale) % ceili(hold_s - 0.01))
+		if wet:
+			price.append(words.line(&"hold_wet", locale))
+	if energy >= SAYS_ENERGY:
+		price.append(EffectLine.change(DataEnums.Meter.ENERGY, -energy, words, locale))
+	if price.is_empty():
 		return parts
 	var said: PackedStringArray = parts.duplicate()
 	var last: int = 0 if said[1].is_empty() else 1
-	var takes: String = words.line(&"hold_seconds", locale) % ceili(hold_s - 0.01)
+	var takes: String = ", ".join(price)
 	said[last] = "%s, %s)" % [said[last].trim_suffix(")"), takes] if said[last].ends_with(")") else "%s (%s)" % [said[last], takes]
 	return said
 

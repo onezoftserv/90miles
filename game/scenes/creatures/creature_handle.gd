@@ -40,11 +40,21 @@ func prompt_id_for(by: Node) -> StringName:
 	return tool_prompt_id(by)
 
 
-## Handing something over is a press; the creature's own verb keeps its hold.
+## Handing something over is a press; the creature's own verb keeps its hold. lo-que-cuesta: what would be
+## refused is not held for (a tired player filled the ring over a nest and nothing happened).
 func hold_time_for(by: Node) -> float:
-	if Feeding.held_counter(get_parent() as Creature, by) != null:
+	var creature := get_parent() as Creature
+	if Feeding.held_counter(creature, by) != null or (creature != null and not creature.wait_key(by).is_empty()):
 		return 0.0
 	return super(by)
+
+
+## lo-que-cuesta: what the creature's own verb takes from `by` (a nest kicked in).
+func energy_for(by: Node) -> float:
+	var creature := get_parent() as Creature
+	if creature == null or creature.brain == null or Feeding.held_counter(creature, by) != null:
+		return 0.0
+	return creature.brain.energy_for(creature, by)
 
 
 func tool_verb_for(by: Node) -> ToolVerb:

@@ -84,7 +84,7 @@ func test_a_client_sees_the_shared_progress_at_50_percent() -> void:
 		return is_equal_approx(hud.prompt.bar_progress(), 0.5)
 	assert_true(await wait_until(half, TIMEOUT_S), "the client's prompt shows the host's progress")
 	assert_same(hud.prompt.target, site.interactable, "over the client's own copy")
-	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Construir Balsa", "Etapa 2/4: Armar el piso", "50 %"]))
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Construir Balsa", "Etapa 2/4: Armar el piso", "Esta etapa: Energía -15, Sed -4", "50 %"]))
 
 
 func _as(identity: PlayerIdentity, player_name: String = "Papo") -> Callable:

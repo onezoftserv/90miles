@@ -566,7 +566,8 @@ static func wasted_line(action: ItemUseData, actor: PlayerBody, target: PlayerBo
 	var cures: Array[DataEnums.Status] = []
 	var had: bool = false
 	for effect: EffectData in action.effects:
-		if not EffectApplier.still_to_be_had(effect, actor, target):
+		# lo-que-cuesta: the reader's own: a friend beside who is full has not had theirs, and theirs is not why.
+		if effect != null and EffectApplier.had_already(effect, actor):
 			had = true
 			continue
 		if effect.kind == EffectData.Kind.METER_ADD and effect.amount > 0.0:
@@ -1202,9 +1203,10 @@ func _show_dimming(force: bool) -> void:
 
 
 ## la-cura: whether slot `index` holds an item one of whose uses cures a status the player has now
-## (the sábila while they bleed or are burnt). It reads the statuses every peer has synced.
+## (the sábila while they bleed or are burnt). It reads the statuses every peer has synced. a-bordo-no: never at
+## sea, where no use is allowed.
 func cures_now(index: int) -> bool:
-	if not _has_body() or UsePlan.may_stand_self(body, session):
+	if not _has_body() or at_sea() or UsePlan.may_stand_self(body, session):
 		return false
 	var item: ItemData = ItemUser.item_at(body, index)
 	if item == null:

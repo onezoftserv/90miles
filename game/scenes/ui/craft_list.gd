@@ -791,10 +791,33 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 			lines.append([text.line(&"makes", locale) % [recipe.output_count, made], false, null])
 	# la-primera-pagina: how long it takes these hands, a fire they build too; not what goes up in stages, which
 	# stops and goes on, and shows at its site how far it is.
-	var takes_s: float = body.crafter.seconds_now(recipe)
-	if not recipe.is_staged() and takes_s >= InteractPrompt.SAYS_TIME_S:
-		lines.append([text.line(&"takes_seconds", locale) % ceili(takes_s - 0.01), false, null])
+	# lo-que-cuesta: with why it is that long and what it takes from the body.
+	var takes: String = takes_line(recipe, body.crafter, text, locale)
+	if not takes.is_empty():
+		lines.append([takes, false, null])
+	if recipe.work_energy_per_s > 0.0 and body.meters.energy <= SurvivalMeters.EMPTY_EPSILON:
+		lines.append([text.line(&"no_strength", locale), true, null])
 	return lines
+
+
+## lo-que-cuesta: "Toma 20 s · Energía -10": the seconds `recipe` takes these hands (and "manos mojás" when that is
+## why), then the strength it takes; "" for what is done in a moment and costs nothing. What goes up in stages is
+## in no list: its own site says what each stage takes (InteractPrompt.stage_price).
+static func takes_line(recipe: RecipeData, crafter: Crafter, words: HudText, locale: String) -> String:
+	if recipe.is_staged():
+		return ""
+	var said := PackedStringArray()
+	var seconds: float = crafter.seconds_now(recipe)
+	if seconds >= InteractPrompt.SAYS_TIME_S:
+		said.append(words.line(&"takes_seconds", locale) % ceili(seconds - 0.01))
+		if crafter.wet_hands(recipe):
+			said[0] += ", " + words.line(&"hold_wet", locale)
+	var price: Vector2 = crafter.price_of(recipe)
+	if price.x >= InteractPrompt.SAYS_ENERGY:
+		said.append(EffectLine.change(DataEnums.Meter.ENERGY, -price.x, words, locale))
+	if price.y >= InteractPrompt.SAYS_ENERGY:
+		said.append(EffectLine.change(DataEnums.Meter.THIRST, -price.y, words, locale))
+	return EffectLine.SEPARATOR.join(said)
 
 
 # The picture `find` finds, looked for once each time the list opens: it goes through every item.

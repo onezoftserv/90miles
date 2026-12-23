@@ -22,6 +22,11 @@ extends Control
 ## en-un-hilo (ui-shell "Red edges on the brink"): while the bound body's Salud is nearly gone the edges
 ## stay red and breathe, deeper the less is left, and from higher up while a drain is taking it.
 
+## por-que-se-mueve (ui-shell "Why a meter moves", "Rows that rest hide"): beside each row a small word
+## (WhyTags) says why its meter moves out of the ordinary, or why it does not come back; what the word is
+## is MeterWhy's to say, asked of the body on show every `WHY_LOOK_S`. The Ánimo row, once on show, stays
+## until the meter has rested a while, so it never pops in at 100 nor out as it climbs.
+
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
 ## morale_up, morale_down); tests listen here.
 signal hurt_cued(id: StringName)
@@ -30,6 +35,12 @@ signal window_resized
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
 const MORALE_REST: float = 80.0
+## por-que-se-mueve: the Ánimo row stays on show this long after the meter last moved.
+const MORALE_LINGER_S: float = 6.0
+## How often the body on show is asked why its meters move.
+const WHY_LOOK_S: float = 0.2
+## A watched teammate who has moved less than this between two looks stands still.
+const STILL_PX: float = 1.0
 ## en-la-mala (harsh review 2026-12-12: the meter voice and the squall line could not be read under
 ## the sunstroke blur, while the prompt stayed sharp): the speech bubbles on screen stay clear of the
 ## blur, up to this many at once (the shader's array), each grown by CLEAR_PAD_PX for its outline.
@@ -71,6 +82,27 @@ var _draining: bool = false
 var _since_drain_s: float = INF
 # los-rincones: seconds of the listener's own time since the drain was last heard.
 var _drain_heard_s: float = INF
+## por-que-se-mueve: the words beside the rows; the key each row says and the arrow it says it for; how long
+## each meter's arrow still speaks of a sudden change, which its own float told; how long the body on show has
+## been still; and how long the Ánimo row has had nothing to show.
+var _why: WhyTags = WhyTags.new()
+# The words' text, held: each look asks for it, and a table nobody holds is read from the disk every time.
+var _text: HudText = HudText.load_default()
+var _why_keys: Dictionary[int, StringName] = {}
+var _why_marks: Dictionary[int, MeterTrend.Mark] = {}
+## How long ago a reason was last found for each row's word: an arrow remembers what has just ended for as
+## long as its window, and so does its word, no more.
+var _why_since_s: Dictionary[int, float] = {}
+## al-despertar: what the rest just ended did to each meter.
+var _bill: WakingBill = WakingBill.new()
+var _dark_look: bool = false
+var _sudden_s: Dictionary[int, float] = {}
+var _look_left_s: float = 0.0
+var _still_s: float = 0.0
+# Where the body on show was at the last look: a client is not told what a teammate's hands do, only where
+# they are.
+var _last_place: Vector2 = Vector2.INF
+var _morale_rested_s: float = INF
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _bars_box: VBoxContainer = $Panel/Bars
@@ -103,6 +135,8 @@ func _ready() -> void:
 	add_child(_veil)
 	move_child(_veil, _blur.get_index() + 1)
 	_veil.row = bar_for(DataEnums.Meter.MORALE)
+	add_child(_why)
+	move_child(_why, _panel.get_index())
 	_promise = PromiseMark.new()
 	_promise.row = bar_for(DataEnums.Meter.HEALTH)
 	_promise.bind(shown())
@@ -186,7 +220,11 @@ func row_shown(meter: DataEnums.Meter) -> bool:
 			var seeing: bool = _meters != null and is_instance_valid(_meters) and _meters.hallucinating
 			# luto: the row stays on show while a death holds Ánimo under its ceiling.
 			var mourning: bool = _meters != null and is_instance_valid(_meters) and Luto.carries(_meters)
-			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or (trend != null and trend.falling()) or seeing or mourning
+			# por-que-se-mueve: a fall too slow for an arrow (an oficio's manía at 100) is not shown until it is
+			# under the rest mark, and a row on show does not leave while the meter still climbs. al-despertar: nor
+			# while it says what a rest did to it.
+			var sinks: bool = trend != null and (trend.mark() == MeterTrend.Mark.DOWN or trend.mark() == MeterTrend.Mark.DOWN_FAST)
+			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or sinks or seeing or mourning or _morale_rested_s < MORALE_LINGER_S or _bill.change_of(DataEnums.Meter.MORALE) != 0
 	return true
 
 
@@ -241,6 +279,8 @@ func step(delta: float) -> void:
 	if (jumped or cheered) and not gains_told.call():
 		_cue(&"use_done" if jumped else &"morale_up")
 	_step_animo_cue(shown_meters)
+	_step_morale_rest(shown_meters, delta)
+	_step_why(shown_meters, delta)
 	_fill_status_rows()
 	_veil.step(delta)
 	# Whoever died sees straight again, as the haze and the veil go.
@@ -251,6 +291,7 @@ func step(delta: float) -> void:
 	if _promise != null:
 		_promise.step()
 	_refresh_rows()
+	_place_why(delta)
 	_step_flash(delta)
 	_since_drain_s += delta
 	_drain_heard_s += EarClock.s(delta)
@@ -326,6 +367,11 @@ func animo_veil() -> AnimoVeil:
 	return _veil
 
 
+## por-que-se-mueve: the words beside the rows.
+func why_tags() -> WhyTags:
+	return _why
+
+
 ## The red "Sangrando" word under the bars, shown while the player bleeds (status-sync): the
 ## bleeding row's word.
 func bleeding_tag() -> Label:
@@ -377,6 +423,76 @@ func _step_trend(bar: MeterBar, meters: SurvivalMeters, delta: float) -> void:
 	bar.show_trend(trend.mark())
 
 
+# por-que-se-mueve: how long the Ánimo row has had nothing to show: it moves (either way) or is low, or it rests.
+func _step_morale_rest(meters: SurvivalMeters, delta: float) -> void:
+	var trend: MeterTrend = _trends.get(DataEnums.Meter.MORALE)
+	if meters == null or trend == null:
+		return
+	var climbing: bool = bar_for(DataEnums.Meter.MORALE).visible and trend.rising()
+	if meters.morale < MORALE_REST or trend.mark() != MeterTrend.Mark.NONE or climbing:
+		_morale_rested_s = 0.0
+	else:
+		_morale_rested_s += delta
+
+
+# por-que-se-mueve: every WHY_LOOK_S the body on show is looked at, and each row says the word MeterWhy has
+# for its arrow. A sudden change moves the arrow for as long as the trend remembers it, and its float has
+# told it already: no word for it. While an arrow stays, so does its word, though its cause has just ended.
+func _step_why(meters: SurvivalMeters, delta: float) -> void:
+	for meter: int in _sudden_s:
+		_sudden_s[meter] = maxf(_sudden_s[meter] - delta, 0.0)
+	_bill.step(meters.get_parent() as PlayerBody if meters != null else null, meters, EarClock.s(delta), _dark_look)
+	_look_left_s -= delta
+	if _look_left_s > 0.0:
+		return
+	# What really went by since the last look: a slow frame makes it longer.
+	var went_s: float = WHY_LOOK_S - _look_left_s
+	_look_left_s = WHY_LOOK_S
+	var body: PlayerBody = meters.get_parent() as PlayerBody if meters != null else null
+	if meters == null:
+		return
+	var look := MeterWhy.of(meters, body)
+	_dark_look = look.alone_in_the_dark()
+	if look.context != null and body.net != null and body.net.role == PlayerNet.Role.REMOTE:
+		look.context.still = look.context.still and body.global_position.distance_to(_last_place) < STILL_PX
+		_last_place = body.global_position
+	_still_s = _still_s + went_s if look.context != null and look.context.still else 0.0
+	var locale: String = CoopSession.locale_of(CoopSession.of(body)) if body != null else Habla.locale
+	for bar: MeterBar in bars():
+		var trend: MeterTrend = _trends.get(bar.meter)
+		var mark: MeterTrend.Mark = trend.mark() if trend != null else MeterTrend.Mark.NONE
+		var key: StringName = &""
+		if float(_sudden_s.get(bar.meter, 0.0)) <= 0.0:
+			key = look.reason(bar.meter, mark, trend.rate() if trend != null else 0.0, _still_s)
+			_why_since_s[bar.meter] = 0.0 if key != &"" else float(_why_since_s.get(bar.meter, INF)) + went_s
+			if key == &"" and mark != MeterTrend.Mark.NONE and _why_marks.get(bar.meter) == mark and _why_since_s[bar.meter] <= MeterTrend.WINDOW_S and not (meters.dead or meters.downed or meters.last_stand):
+				key = _why_keys.get(bar.meter, &"")
+		_why_keys[bar.meter] = key
+		_why_marks[bar.meter] = mark
+		var woke: String = _bill.text_of(bar.meter, _text, locale)
+		if not woke.is_empty():
+			var up: bool = _bill.change_of(bar.meter) > 0
+			_why.say(bar.meter, woke, bar.trend_mark.color_of(MeterTrend.Mark.UP if up else MeterTrend.Mark.DOWN))
+			continue
+		var advice: bool = MeterWhy.ADVICE.has(key)
+		_why.say(bar.meter, MeterWhy.word(key, locale), HudStyle.CREAM if advice else bar.trend_mark.color_of(mark), advice)
+
+
+# Each word on its row's line, out of the window's right edge.
+func _place_why(delta: float) -> void:
+	_why.step(delta)
+	var rows: Dictionary[int, Rect2] = {}
+	var right: float = _panel.position.x + _panel.size.x
+	for bar: MeterBar in shown_bars():
+		rows[bar.meter] = Rect2(right, _panel.position.y + _bars_box.position.y + bar.position.y, 0.0, MeterBar.ROW_PX)
+	_why.place(rows)
+
+
+## The key of the word row `meter` says now (MeterWhy), or "".
+func why_key(meter: DataEnums.Meter) -> StringName:
+	return _why_keys.get(meter, &"")
+
+
 # Hides the rows at rest, shows the ones that are not, and keeps the window as small as its rows.
 func _refresh_rows() -> void:
 	for bar: MeterBar in bars():
@@ -400,6 +516,8 @@ func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 	if change == MeterWatch.Change.NONE:
 		return false
 	bar.show_change(old, value, change)
+	if change == MeterWatch.Change.JUMP or change == MeterWatch.Change.HIT:
+		_sudden_s[bar.meter] = MeterTrend.WINDOW_S
 	if bar.meter == DataEnums.Meter.HEALTH:
 		if change == MeterWatch.Change.HIT:
 			_on_hit(-watch.last_change)
@@ -497,6 +615,16 @@ func _forget() -> void:
 	_disheartened = false
 	_animo_tier = -1
 	_brink_alpha = 0.0
+	_why.clear()
+	_bill.reset()
+	_why_keys.clear()
+	_why_marks.clear()
+	_sudden_s.clear()
+	_look_left_s = 0.0
+	_still_s = 0.0
+	_last_place = Vector2.INF
+	_why_since_s.clear()
+	_morale_rested_s = INF
 	if _overlay.is_inside_tree():
 		_overlay.show_strength(0.0)
 		_brink.show_strength(0.0)

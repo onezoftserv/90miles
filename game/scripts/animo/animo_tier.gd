@@ -21,7 +21,15 @@ extends Resource
 @export var energy_floor: float
 ## The player sees los aparecidos in this tier (the synced `hallucinating` flag is on).
 @export var phantoms: bool
+## al-despertar: what the notice says after the word when a player falls into the tier: what it does to them, and
+## what lifts it. "" says nothing more.
+@export var means_es: String = ""
+@export var means_en: String = ""
 
 
 func display_name(locale: String = Habla.locale) -> String:
 	return Habla.both(name_es, name_en, locale)
+
+
+func means(locale: String = Habla.locale) -> String:
+	return Habla.both(means_es, means_en, locale)

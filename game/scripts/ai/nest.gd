@@ -66,6 +66,14 @@ func grow() -> void:
 	enter(State.QUIET)
 
 
+## lo-que-cuesta: what the kick takes. Every peer asks: a client's nest has no world and reads the same file.
+func energy_for(creature: Creature, _by: Node) -> float:
+	if state != State.QUIET:
+		return 0.0
+	var threat: ThreatTuning = creature.world.threat if creature.world != null else load(ThreatTuning.STANDARD_PATH) as ThreatTuning
+	return threat.kick_energy
+
+
 ## The kick: refused unless the nest is QUIET and the player has the energy.
 func shoo(creature: Creature, by: Node2D) -> bool:
 	var body := by as PlayerBody

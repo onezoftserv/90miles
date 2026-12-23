@@ -213,7 +213,7 @@ func test_the_sandbars_prompts() -> void:
 	_stand(body, _pickup(&"knife").global_position)
 	assert_eq(_first_line(), "[E] Recoger Cuchillo")
 	_stand(body, _palm(0).global_position)
-	assert_eq(_first_line(), "[E] Trepar la mata de coco")
+	assert_eq(_first_line(), "[E] Trepar la mata de coco (Energía -5)")
 	_stand(body, session.get_node("HutWorkbench").global_position)
 	assert_eq(_first_line(), "[E] Fabricar en el banco")
 	# la-que-falta: with a rope to put in; without one, a rope that lies on the site goes first.
@@ -290,7 +290,7 @@ func test_solo_shoos_the_gull_perched_over_its_palm_then_climbs() -> void:
 	for gull: Creature in gulls:
 		gull.global_position = palm.global_position + Vector2(0.0, -6.0 * TILE)
 	_stand(body, palm.global_position)
-	assert_eq(_first_line(), "[E] Trepar la mata de coco")
+	assert_eq(_first_line(), "[E] Trepar la mata de coco (Energía -5)")
 	_hold(body, 2.5)
 	assert_eq(body.inventory.count_id(&"coco"), 1, "the climb gives a coconut")
 
@@ -395,7 +395,7 @@ func test_with_every_input_in_the_site_shows_its_progress_as_a_bar() -> void:
 	site.deposit(body)
 	site.work(45.0 / 120.0)
 	_stand(body, site.global_position)
-	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Construir Balsa", "Etapa 2/4: Armar el piso", "50 %"]), "no Falta: line, the stage's bar at 50 %")
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Construir Balsa", "Etapa 2/4: Armar el piso", "Esta etapa: Energía -15, Sed -4", "50 %"]), "no Falta: line, the stage's bar at 50 %")
 	assert_almost_eq(hud.prompt.bar_progress(), 0.5, 0.001)
 	assert_true(hud.prompt.bar.visible)
 

@@ -63,6 +63,18 @@ func hold_time_for(by: Node) -> float:
 	return ToolVerbs.hold_time(tool_verb_for(by), hold_time_s)
 
 
+## lo-que-cuesta: the energy that doing this takes from `by` in one go, which the prompt says before they press;
+## 0 for nothing worth saying. What the interactable belongs to may answer for it (`energy_for`: a palm).
+func energy_for(by: Node) -> float:
+	var owner_node: Node = get_parent()
+	return owner_node.call(&"energy_for", by) if owner_node != null and owner_node.has_method(&"energy_for") else 0.0
+
+
+## lo-que-cuesta: whether being soaked is what makes `by` hold longer here.
+func slowed_by_water(_by: Node) -> bool:
+	return false
+
+
 ## The verb the tool in `by`'s hand gives on this interactable, or null for its own verb.
 func tool_verb_for(by: Node) -> ToolVerb:
 	return ToolVerbs.verb_for(tool_kind, hold_time_s, by)

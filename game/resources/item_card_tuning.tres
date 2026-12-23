@@ -45,7 +45,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"rotten": PackedStringArray("Podrío: no te lo comas", "Rotten: don't eat it"),
 &"seconds": PackedStringArray("%d s", "%d s"),
 &"spoils": PackedStringArray("Se echa a perder en %s", "Spoils in %s"),
-&"spoils_left": PackedStringArray("Fresco: quedan %s de %s", "Fresh: %s left of %s"),
+&"spoils_left": PackedStringArray("Fresco: %s más, después alimenta la mitad", "Fresh: %s more, then it feeds half as much"),
 &"stack": PackedStringArray("Caben %d en una casilla", "%d fit in one slot"),
 &"turning": PackedStringArray("Pasao: le quedan %s", "Turning: %s left"),
 &"unknown_does": PackedStringArray("¿?", "?"),

@@ -1720,7 +1720,7 @@ func _swim(body: PlayerBody, delta: float) -> void:
 	# relleno-de-goma: a float worn on the body halves what the water takes; el-salvavidas: so does
 	# clinging to a broken raft's tube.
 	var row: FloatRow = _float_row(body)
-	body.meters.spend_energy(tuning.pace_drain_per_s * route.swim_drain_multiplier * (row.sea_drain_factor if row != null else 1.0) * delta)
+	body.meters.spend_energy(_swim_drain_per_s(row) * delta)
 	# equipment: a worn life vest keeps a rider with no energy afloat (FLOAT_AT_ZERO_ENERGY).
 	if body.meters.energy <= EPSILON_S and not Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY):
 		body.meters.harm(tuning.drown_health_per_s * (row.drown_factor if row != null else 1.0) * delta, DeathCause.DROWNING)
@@ -1730,6 +1730,23 @@ func _swim(body: PlayerBody, delta: float) -> void:
 		var board := deck_rect_of(peer)
 		if boards[peer].intact() and board.has_point(body.global_position):
 			body.global_position = _edge_outside(body.global_position, board)
+
+
+func _swim_drain_per_s(row: FloatRow) -> float:
+	return tuning.pace_drain_per_s * route.swim_drain_multiplier * (row.sea_drain_factor if row != null else 1.0)
+
+
+## a-bordo-no: how many seconds of strength rider `peer` has left in the water before they start to drown, as
+## every peer reads it; INF for whoever is not in it, floats without any (a life vest), or is down: they can do
+## nothing about it and have no Salud left to lose.
+func strength_left_s(peer: int) -> float:
+	var body := body_of(peer)
+	if body == null or rider_state(peer) != Rider.IN_WATER or finished:
+		return INF
+	if body.meters.dead or body.meters.downed or body.meters.last_stand or Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY):
+		return INF
+	var drain: float = _swim_drain_per_s(_float_row(body))
+	return body.meters.energy / drain if drain > 0.0 else INF
 
 
 # A deck or board is not walkable from the water: a swimmer on it is moved to its nearest edge.

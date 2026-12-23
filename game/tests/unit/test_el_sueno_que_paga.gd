@@ -87,7 +87,7 @@ func test_solo_in_the_dark_is_told_once_how_the_night_goes_by() -> void:
 	keeper._process(tuning.night_tip_after_s - 0.5)
 	assert_eq(keeper.hint_text(), "", "not the moment the night falls")
 	keeper._process(1.0)
-	assert_eq(keeper.hint_text(), "Fogatica y [R] al lado: la noche vuela")
+	assert_eq(keeper.hint_text(), "Fogatica y [R] al lado: descansas y la noche vuela")
 	threat = true
 	assert_eq(keeper.hint_text(), "", "not while something comes")
 	threat = false

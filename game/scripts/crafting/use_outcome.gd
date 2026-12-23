@@ -120,6 +120,10 @@ class _Runs:
 		# The states first, so a body at 0 health is not taken down again on the copy.
 		copy.downed = real.downed
 		copy.last_stand = real.last_stand
+		# lo-que-cuesta: what a promise took off the top and the luto's ceiling hold on the copy too, so a remedy
+		# never promises, nor is spent on, what cannot land.
+		copy.health_max = real.health_max
+		copy.morale_ceiling = real.morale_ceiling
 		copy.thirst = real.thirst
 		copy.hunger = real.hunger
 		copy.heat = real.heat

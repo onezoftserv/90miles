@@ -407,6 +407,7 @@ func test_every_line_with_a_name_fits_its_row() -> void:
 		var called: String = ware.name_es + " VIII"
 		for locale: String in ["es", "en"]:
 			assert_lte(HudStyle.text_px(HudText.pick(crossing.broke_named, locale) % [called, 2]), EffectLine.MAX_PX, "%s breaks, %s" % [called, locale])
+			assert_lte(HudStyle.text_px(HudText.pick(crossing.broke_named_no_wood, locale) % [called, 2]), EffectLine.MAX_PX, "%s breaks with no wood, %s" % [called, locale])
 			assert_lte(HudStyle.text_px(HudText.pick(crossing.refloated_named, locale) % called), EffectLine.MAX_PX, "%s floats, %s" % [called, locale])
 			assert_lte(HudStyle.text_px(words.line(LaBalsa.BUILT_LINE, locale) % called), EffectLine.MAX_PX, "%s is built, %s" % [called, locale])
 
@@ -429,7 +430,8 @@ func test_solo_at_sea_a_raft_keeps_the_number_it_left_with() -> void:
 		return
 	var crossing: Crossing = shell.crossings[0]
 	var hud := crossing.get_node(^"Hud") as CrossingHud
-	var broke: String = HudText.pick(hud.text.broke_named, "es") % [_name().name_es, crossing.tuning.refloat_count]
+	# Changed 2026-12-23 (a-bordo-no): alone and with no wood, the line says that it is missing.
+	var broke: String = HudText.pick(hud.text.broke_named_no_wood, "es") % [_name().name_es, crossing.tuning.refloat_count]
 	hud._broke_line_until_s = crossing.elapsed_s + 5.0
 	assert_eq(hud.current_line("es"), broke)
 	LaBalsa.count_built(record)
