@@ -132,6 +132,12 @@ func test_solo_sunstroke_sees_double_in_whole_pixels_and_comes_and_goes_in_steps
 	assert_gt(places.size(), 3, "and the second one drifts")
 	var file: String = FileAccess.get_file_as_string("res://scenes/ui/sunstroke_blur.gdshader")
 	assert_false(file.contains("filter_linear"), "no pixel is softened")
+	meters.dead = true
+	hud.step(1.0 / 60.0)
+	assert_false(hud.blurred(), "whoever died is done with the heat")
+	meters.dead = false
+	hud.bind(meters)
+	assert_eq(sight.shown(), 1.0)
 	meters.sunstroke = false
 	assert_false(hud.blurred(), "it is over")
 	assert_true(sight.visible, "and goes in steps")

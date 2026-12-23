@@ -226,6 +226,9 @@ func step(delta: float) -> void:
 	_step_animo_cue(shown_meters)
 	_fill_status_rows()
 	_veil.step(delta)
+	# Whoever died sees straight again, as the haze and the veil go.
+	if _blur.on and shown_meters != null and shown_meters.dead:
+		_blur.turn(false)
 	_blur.step(delta)
 	_clear_bubbles()
 	if _promise != null:
