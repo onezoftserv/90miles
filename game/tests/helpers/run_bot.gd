@@ -2121,7 +2121,8 @@ func _build(agent: Agent) -> bool:
 		if item != null:
 			_begin_pickup(agent, item)
 			return true
-	if carried_here or site.work_room() > ROOM_EPSILON:
+	# It lets go ROOM_EPSILON short of a stage's end: what is left then is still work, or the raft is never built.
+	if carried_here or site.work_room() > BuildSite.STAGE_EPSILON:
 		# Out of energy with work to do: a meal first (the island-pressure bot's rule), unless idle.
 		if policy != Policy.IDLE and body.meters.energy <= 0.5 and site.recipe.work_energy_per_s > 0.0 and _feed(agent, DataEnums.Meter.HUNGER):
 			return true
