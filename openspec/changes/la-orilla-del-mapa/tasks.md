@@ -4,4 +4,4 @@
 ## 2. Checks
 - [x] 2.1 Solo: every side of the sandbar, the hurricane, a captive, a crossing (`test_la_orilla_del_mapa.gd`)
 - [x] 2.2 Host and client stop at the same place (`test_la_orilla_del_mapa_net.gd`)
-- [ ] 2.3 The hurricane played again in two real windows
+- [x] 2.3 The hurricane played again in two real windows
