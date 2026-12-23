@@ -6,7 +6,7 @@ extends Node
 ## the run.
 ## ahora-es-cuando (weather-daynight "What the weather is good for"): on an island the line goes by what
 ## is there: a squall says the patrol is in port, and with a raft on the beach that now is the time to
-## leave; a breeze says so to whoever has a sail.
+## leave; a breeze says so to whoever has a sail, where the island offers a way out that needs it.
 
 const LINE_S: float = 5.0
 
@@ -71,7 +71,7 @@ func field_for(weather: WeatherData) -> StringName:
 	var raft := session.get_node_or_null(RaftChip.RAFT_NAME) as Raft
 	var can_leave: bool = raft != null and raft.integrity > 0.0
 	# A sail by day under the guard's eyes is no advice: there the launch waits for the dark.
-	if can_leave and weather.sails_work and CrossingSail.fitted(raft.fittings) and not weather.sail_line.is_empty() and not LaunchSight.waits_for_dark(session, raft.global_position):
+	if can_leave and weather.sails_work and CrossingSail.fitted(raft.fittings) and not weather.sail_line.is_empty() and _opens_a_way_out(weather) and not LaunchSight.waits_for_dark(session, raft.global_position):
 		return &"sail_line"
 	if weather.patrols_in_port and not LaunchSight.boats_of(session).is_empty():
 		if can_leave and not weather.launch_line.is_empty():
@@ -79,6 +79,21 @@ func field_for(weather: WeatherData) -> StringName:
 		if not weather.guard_away_line.is_empty():
 			return &"guard_away_line"
 	return &"ashore_line" if not weather.ashore_line.is_empty() else &"start_line"
+
+
+# lo-que-dice-la-mar: whether a route offered here leaves on the raft and needs `weather` (the tarp sail in
+# the trade wind). The sail itself pulls the same in any weather, so elsewhere there is nothing to hurry for.
+func _opens_a_way_out(weather: WeatherData) -> bool:
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
+	if routes == null:
+		return false
+	for route: RouteData in routes.offered:
+		if route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.starter_id != BuildSite.RAFT:
+			continue
+		for condition: ConditionData in route.requirements:
+			if condition.kind == ConditionData.Kind.WEATHER_IS and condition.ref_id == weather.id and not condition.negate:
+				return true
+	return false
 
 
 func _current_id() -> StringName:

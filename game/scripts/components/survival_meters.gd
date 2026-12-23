@@ -33,6 +33,8 @@ enum MoraleEvent { ALLY_DIED, SQUALL, FIRE_LIT, SONG, TEXT_READ }
 ## la-promesa (survival-meters "La promesa"): none made, made and still owed (one self-revive
 ## waits), or kept (it stood the player up; the run has no other).
 enum Promise { NONE, OWED, KEPT }
+## The day of a limited effect that never comes back this run (`gains_taken`).
+const FOR_THE_RUN: int = -1
 
 const MAX_VALUE: float = 100.0
 const MAX_ENERGY: float = MAX_VALUE
@@ -264,6 +266,9 @@ var _timed: Array[MeterOverTime] = []
 ## efecto-entero "Drain multipliers": per meter, the multiplier on its drain (x) and the seconds it
 ## has left (y). Host only; advanced by tick. Thirst and hunger read it.
 var _drain_boosts: Dictionary[DataEnums.Meter, Vector2] = {}
+## lo-que-dice-la-tarjeta: the drain multipliers a poison brought (the manchineel's thirst), kept apart,
+## in the same shape, so a cure ends them and leaves the rest. Host only.
+var _poison_boosts: Dictionary[DataEnums.Meter, Vector2] = {}
 ## Effects waiting out their delay, and the seconds each has left (parallel arrays), advanced by tick.
 var _delayed_effects: Array[EffectData] = []
 var _delayed_left_s: Array[float] = []
@@ -300,6 +305,11 @@ var health_owed: float = 0.0
 ## dose), the "Envenenao" bar's full length; 0 while not poisoned. Poison has no tuned time, so the
 ## bar needs it. Synced.
 var poison_span_s: float = 0.0
+## lo-que-dice-la-tarjeta (crafting-inventory "An effect's limit"): the limited effects this player has
+## already had, in pairs: the effect's number (EffectApplier.number_of) and the day it landed, or
+## FOR_THE_RUN for one that comes once a run. The host writes it as it grants a claim; synced, so a
+## client's line and card promise only what the host will still give.
+var gains_taken: PackedInt32Array = PackedInt32Array()
 ## empapao (survival-meters "Mojao"): how wet the player is, 0 (dry) to `soak.wet_max`. The host
 ## raises it in the water and under open rain and lowers it as the player dries; while it is above
 ## 0 the SOAKED status is on. Synced, so every peer's "Mojao" bar drains with the host's.
@@ -445,50 +455,94 @@ func add(meter: DataEnums.Meter, amount: float, cause: StringName = &"") -> void
 
 ## el-aire-de-todos: takes `amount` off `meter` now as wear that goes on by itself (an oficio's
 ## manía), not as something the player did: energy worn away neither ends a breather nor starts its
-## wait again ("Catching your breath"), as energy spent does.
+## wait again ("Catching your breath"), as energy spent does. cada-oficio-cumple: Ánimo worn away goes
+## as slowly as the rest of it does for whoever carries the family's photo.
 func wear(meter: DataEnums.Meter, amount: float) -> void:
 	if dead or amount <= 0.0:
 		return
 	if meter == DataEnums.Meter.ENERGY:
 		energy -= amount
 	else:
-		_add_raw(meter, -amount)
+		_add_raw(meter, -amount * (morale_drain_factor if meter == DataEnums.Meter.MORALE else 1.0))
 	_update_states()
 
 
 ## efecto-entero "Drain multipliers": `meter` drains `multiplier` times as fast for `duration_s`
 ## seconds of ticks. A second one on the same meter keeps the stronger multiplier and the longer
 ## time (two manchineels are not ×4). Thirst and hunger read it; other meters keep their drains.
-func boost_drain(meter: DataEnums.Meter, multiplier: float, duration_s: float) -> void:
+## lo-que-dice-la-tarjeta: one whose `cause` is poison is the poison's, so the player reads as poisoned
+## while it runs and a cure ends it.
+func boost_drain(meter: DataEnums.Meter, multiplier: float, duration_s: float, cause: StringName = &"") -> void:
 	if dead or multiplier <= 0.0 or duration_s <= 0.0:
 		return
-	var held: Vector2 = _drain_boosts.get(meter, Vector2(1.0, 0.0))
-	_drain_boosts[meter] = Vector2(maxf(held.x, multiplier), maxf(held.y, duration_s))
+	var boosts: Dictionary[DataEnums.Meter, Vector2] = _poison_boosts if cause == DeathCause.POISON else _drain_boosts
+	var held: Vector2 = boosts.get(meter, Vector2(1.0, 0.0))
+	boosts[meter] = Vector2(maxf(held.x, multiplier), maxf(held.y, duration_s))
+	_poison_for(cause, duration_s)
 
 
-## The multiplier on `meter`'s drain now (1 with none running).
+## The multiplier on `meter`'s drain now (1 with none running): the stronger one when a poison's and
+## another run together.
 func drain_boost(meter: DataEnums.Meter) -> float:
-	var held: Vector2 = _drain_boosts.get(meter, Vector2(1.0, 0.0))
-	return held.x if held.y > 0.0 else 1.0
+	var strongest: float = 0.0
+	for boosts: Dictionary[DataEnums.Meter, Vector2] in [_drain_boosts, _poison_boosts]:
+		var held: Vector2 = boosts.get(meter, Vector2.ZERO)
+		if held.y > 0.0:
+			strongest = maxf(strongest, held.x)
+	return strongest if strongest > 0.0 else 1.0
 
 
 func _advance_drain_boosts(delta: float) -> void:
-	for meter: DataEnums.Meter in _drain_boosts.keys():
-		var held: Vector2 = _drain_boosts[meter]
-		held.y -= delta
-		if held.y <= 0.0:
-			_drain_boosts.erase(meter)
-		else:
-			_drain_boosts[meter] = held
+	for boosts: Dictionary[DataEnums.Meter, Vector2] in [_drain_boosts, _poison_boosts]:
+		for meter: DataEnums.Meter in boosts.keys():
+			var held: Vector2 = boosts[meter]
+			held.y -= delta
+			if held.y <= 0.0:
+				boosts.erase(meter)
+			else:
+				boosts[meter] = held
 
 
 ## Spreads `total` over `duration_s` seconds of ticks; instant when the duration is 0. A loss of
-## health records `cause` each step, as `add` does.
+## health records `cause` each step, as `add` does; one to poison is a poison that a cure ends.
 func add_over_time(meter: DataEnums.Meter, total: float, duration_s: float, cause: StringName = &"") -> void:
 	if duration_s <= 0.0:
 		add(meter, total, cause)
 		return
 	_timed.append(MeterOverTime.new(meter, total, duration_s, cause))
+	_poison_for(cause, duration_s)
+
+
+# lo-que-dice-la-tarjeta: what a poison does over time (the manchineel's loss and thirst, a lionfish's
+# spines) is the POISON status while it runs: "Envenenao" on every screen, and the noni ends it.
+func _poison_for(cause: StringName, seconds: float) -> void:
+	if cause == DeathCause.POISON:
+		start_draining_status(DataEnums.Status.POISON, seconds)
+
+
+# Cured, or over: nothing the poison was doing goes on.
+func _end_poison() -> void:
+	_poison_boosts.clear()
+	_timed.assign(_timed.filter(func(change: MeterOverTime) -> bool: return change.cause != DeathCause.POISON))
+
+
+## Host: the limited effect `number` landed on `day` (FOR_THE_RUN: the run's only time). What was had on
+## another day may be had again, so it is forgotten and the list stays short.
+func note_gain(number: int, day: int) -> void:
+	var kept := PackedInt32Array()
+	for at: int in range(0, gains_taken.size() - 1, 2):
+		if gains_taken[at] != number and (gains_taken[at + 1] == FOR_THE_RUN or gains_taken[at + 1] == day):
+			kept.append_array([gains_taken[at], gains_taken[at + 1]])
+	kept.append_array([number, day])
+	gains_taken = kept
+
+
+## Every peer: whether the limited effect `number` was had already, on `day` or for the whole run.
+func had_gain(number: int, day: int) -> bool:
+	for at: int in range(0, gains_taken.size() - 1, 2):
+		if gains_taken[at] == number and (gains_taken[at + 1] == FOR_THE_RUN or gains_taken[at + 1] == day):
+			return true
+	return false
 
 
 ## Holds `effect` for `delay_s` seconds of ticks, then emits `effect_due` once. Time does not run
@@ -561,6 +615,7 @@ func _wash_off() -> void:
 	_delayed_effects.clear()
 	_delayed_left_s.clear()
 	_drain_boosts.clear()
+	_poison_boosts.clear()
 	_status_left_s.clear()
 	_status_drain_per_s.clear()
 	_status_drain_left_s.clear()
@@ -708,6 +763,8 @@ func set_status(status: DataEnums.Status, active: bool) -> void:
 	if not active:
 		_status_drain_per_s.erase(status)
 		_status_drain_left_s.erase(status)
+		if status == DataEnums.Status.POISON:
+			_end_poison()
 	_write_bleeding_left()
 
 

@@ -34,6 +34,7 @@ lays = Array[ExtResource("9_spawn")]([SubResource("Lay_nails")])
 script = ExtResource("5_condition")
 kind = 13
 ref_id = &"mecanico"
+scope = 2
 
 [sub_resource type="Resource" id="Condition_papo"]
 script = ExtResource("5_condition")
@@ -56,6 +57,7 @@ children = Array[ExtResource("8_part")]([SubResource("Condition_mecanico"), SubR
 script = ExtResource("5_condition")
 kind = 13
 ref_id = &"mecanico"
+scope = 2
 negate = true
 
 [sub_resource type="Resource" id="Condition_no_papo"]

@@ -24,6 +24,7 @@ AudioManager="*res://scripts/autoload/audio_manager.gd"
 
 [debug]
 
+file_logging/enable_file_logging.mobile=true
 gdscript/warnings/untyped_declaration=2
 settings/gdscript/always_track_call_stacks=true
 

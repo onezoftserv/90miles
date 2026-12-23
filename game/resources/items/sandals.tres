@@ -13,8 +13,8 @@ spends_use = false
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_sandals")
-description_es = "Chancletas hechas de goma de carro y un poco de soga. Ni el erizo, ni la raya, ni las hormigas: con estas no pasa na'."
-description_en = "Sandals made from a car tire and a bit of rope. Not the urchin, not the stingray, not the ants: with these, nothing gets through."
+description_es = "Chancletas hechas de goma de carro y un poco de soga. Ni el erizo, ni la raya, ni las hormigas te hacen na'. El alacrán no cree en chancletas."
+description_en = "Sandals made from a car tire and a bit of rope. Not the urchin, not the stingray, not the ants: none of them can touch you. The scorpion doesn't believe in sandals."
 category = 5
 tags = Array[int]([5])
 weight = 0.5

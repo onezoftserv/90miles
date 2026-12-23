@@ -60,7 +60,7 @@ func _furnish() -> WildlifeView:
 	return view
 
 
-func test_the_kinds_are_data_built_from_frames_the_game_already_has() -> void:
+func test_the_kinds_are_data_with_frames_for_each_thing_they_do() -> void:
 	var tuning := WildlifeTuning.standard()
 	assert_gte(tuning.kinds.size(), 2)
 	var gull := _kind(&"shore_gull")
@@ -68,8 +68,12 @@ func test_the_kinds_are_data_built_from_frames_the_game_already_has() -> void:
 	assert_eq(gull.escape, WildlifeKind.Escape.FLY)
 	assert_eq(crab.escape, WildlifeKind.Escape.BURROW)
 	assert_eq(gull.frames, (GameState.content.get_entry(&"creatures", &"seagull") as CreatureData).sprite_frames)
-	assert_eq(crab.frames, (GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData).sprite_frames)
-	assert_lt(crab.draw_scale, 1.0, "a small crab, not the thief")
+	# los-bichos-vivos: its own small pictures, at their own size, never the thief's squeezed to half.
+	assert_eq(crab.draw_scale, 1.0)
+	var small: Vector2 = crab.frames.get_frame_texture(crab.idle_state, 0).get_size()
+	var thief: Vector2 = (GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData).sprite_frames.get_frame_texture(&"idle", 0).get_size()
+	assert_lte(small.x, thief.x / 2.0, "a small crab, not the thief")
+	assert_true(crab.frames.has_animation(WildlifeCritter.BURROW), "it is drawn going into the ground")
 	for kind: WildlifeKind in tuning.kinds:
 		for facing: Vector2 in [Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
 			assert_ne(CreatureAnim.pick(kind.frames.get_animation_names(), kind.idle_state, facing, false), &"", "%s stands" % kind.id)
@@ -92,8 +96,15 @@ func test_a_gull_lifts_away_from_a_threat_inside_its_radius_and_is_gone() -> voi
 	_run(gull, 0.5, _threat(threat, 6.0))
 	assert_gt(gull.position.x, before + 16.0, "it flies off, away")
 	assert_lt(gull.sprite.position.y, feet - 4.0, "and up")
-	_run(gull, 2.0, _threat(threat, 6.0))
+	# los-bichos-vivos: it never melts into the air: whole, it flies on until it is out of the picture.
+	var steps: int = 0
+	while gull.state == WildlifeCritter.State.FLEE and steps < 200:
+		assert_eq(gull.sprite.modulate.a, 1.0)
+		assert_true(gull.visible)
+		gull.step(0.05, _threat(threat, 6.0), NOBODY, true)
+		steps += 1
 	assert_eq(gull.state, WildlifeCritter.State.AWAY)
+	assert_false(gull.get_viewport_rect().has_point(gull.get_global_transform_with_canvas().origin), "gone from the picture")
 	assert_false(gull.visible)
 	assert_eq(gull.scatters, 1)
 
@@ -101,13 +112,18 @@ func test_a_gull_lifts_away_from_a_threat_inside_its_radius_and_is_gone() -> voi
 func test_it_stays_away_while_the_threat_is_near_and_comes_back_when_its_spot_is_clear() -> void:
 	var gull := _critter(&"shore_gull", Vector2(200.0, 200.0))
 	var near := _threat(Vector2(150.0, 200.0), 6.0)
-	_run(gull, 3.0, near)
+	_run(gull, 6.0, near)
 	assert_eq(gull.state, WildlifeCritter.State.AWAY)
 	_run(gull, gull.kind.return_s + 5.0, near)
 	assert_eq(gull.state, WildlifeCritter.State.AWAY, "the threat has not left")
 	_run(gull, gull.kind.return_s - 1.0, PackedVector3Array())
 	assert_eq(gull.state, WildlifeCritter.State.AWAY)
-	_run(gull, 1.5 + gull.kind.fade_in_s, PackedVector3Array())
+	_run(gull, 1.2, PackedVector3Array())
+	assert_eq(gull.state, WildlifeCritter.State.RETURN)
+	assert_lt(gull.sprite.position.y, gull.kind.foot_px - 16.0, "it comes in over the ground")
+	watch_signals(gull)
+	_run(gull, 4.0, PackedVector3Array())
+	assert_signal_emit_count(gull, "landed", 1)
 	assert_eq(gull.state, WildlifeCritter.State.IDLE)
 	assert_true(gull.visible)
 	assert_eq(gull.position, Vector2(200.0, 200.0), "back on its spot")
@@ -120,13 +136,18 @@ func test_a_small_crab_runs_a_few_steps_and_digs_in() -> void:
 	assert_eq(crab.state, WildlifeCritter.State.FLEE)
 	assert_lt(crab.position.y, 200.0, "away from a threat to the south is north")
 	assert_almost_eq(crab.position.x, 200.0, 0.01)
-	_run(crab, crab.kind.flee_s - crab.kind.burrow_s, threat)
-	var ran: Vector2 = crab.position
-	var tall: float = crab.sprite.scale.y
-	_run(crab, 0.15, threat)
+	var ran := Vector2.INF
+	var seen: Array[int] = []
+	watch_signals(crab)
+	while crab.state == WildlifeCritter.State.FLEE:
+		_run(crab, 0.05, threat)
+		if crab.sprite.animation == WildlifeCritter.BURROW and not seen.has(crab.sprite.frame):
+			ran = crab.position if ran == Vector2.INF else ran
+			seen.append(crab.sprite.frame)
 	assert_eq(crab.position, ran, "digging, it no longer runs")
-	assert_lt(crab.sprite.scale.y, tall, "it sinks into the sand")
-	_run(crab, 1.0, threat)
+	assert_eq(seen, [0, 1, 2, 3] as Array[int], "it goes into the sand one picture after another")
+	assert_eq(crab.sprite.scale, Vector2.ONE, "never squeezed")
+	assert_signal_emit_count(crab, "dug_in", 1)
 	assert_false(crab.visible)
 
 
@@ -149,7 +170,7 @@ func test_a_kind_is_out_only_in_its_phases() -> void:
 	_run(gull, 0.2, PackedVector3Array(), NOBODY, false)
 	assert_eq(gull.state, WildlifeCritter.State.ASLEEP)
 	assert_false(gull.visible)
-	_run(gull, 2.0, PackedVector3Array(), NOBODY, true)
+	_run(gull, 4.0, PackedVector3Array(), NOBODY, true)
 	assert_eq(gull.state, WildlifeCritter.State.IDLE)
 	assert_true(gull.visible)
 

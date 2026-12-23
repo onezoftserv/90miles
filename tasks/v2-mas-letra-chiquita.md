@@ -1,0 +1,2 @@
+## v2 (after 1.5
+- [x] The OpenSpec change for El amarillo's five other headings, written and not built (2026-12-23): `mas-letra-chiquita` (a current that pushes the raft to one side, a fog where rocks are heard before they are seen, a squall that leaves whoever is aboard some water, the plane that drops food, and somebody else's fire with the guard's dinghy left alone), with every line in both languages

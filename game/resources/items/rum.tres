@@ -43,8 +43,8 @@ effects = Array[ExtResource("1_tt8tt")]([SubResource("Resource_x4ias"), SubResou
 
 [resource]
 script = ExtResource("3_y3vnn")
-description_es = "Ron de la bodega de un barco de turistas. Tres buches: alegra, cansa y después da más sed. Pa' Papo es medicina."
-description_en = "Rum from a tourist boat's hold. Three swigs: it cheers you up, wears you out and then makes you thirstier. For Papo it's medicine."
+description_es = "Ron de botella, del bueno, no del que despachan a granel. Tres buches: alegra, cansa y después da más sed. Dos seguíos y ves visiones. Pa' Papo es medicina."
+description_en = "Bottled rum, the good kind, not the stuff they sell by the ladle. Three swigs: it cheers you up, wears you out and then makes you thirstier. Two in a row and you start seeing things. For Papo it's medicine."
 sprite = ExtResource("4_5thxo")
 category = 0
 durability = 3

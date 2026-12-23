@@ -8,7 +8,7 @@ extends RefCounted
 ## blow) and takes the start nearest `at_share` of the crossing. Every other beat in the window goes,
 ## except the squall's own. The side comes from a generator seeded from the plan, so the crossing's
 ## own takes no draw. No window and a squall to blame: a beat that only says the cutter stayed in
-## port. No window and no squall (a tow cut the crossing short): no cutter.
+## port. No window with or without the squall (a tow cut the crossing short): no cutter, and nothing said.
 
 const SALT: int = 0xc077e2
 ## Candidate starts are this far apart.
@@ -41,7 +41,7 @@ static func placed(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTun
 	if at < 0.0:
 		for item: RefCounted in plan.events:
 			kept.append(_copy(item as CrossingBeat))
-		if plan.squall_hit_s() >= 0.0:
+		if plan.squall_hit_s() >= 0.0 and _has_room(plan, tuning, cutter):
 			kept.append(CrossingBeat.create(minf(tuning.calm_start_s, plan.length_s), CrossingBeat.Kind.CUTTER, 0, whose + CrossingBeat.CUTTER_IN_PORT))
 		return CrossingPlan.create(plan.length_s, kept)
 	var from: float = at - cutter.lead_s
@@ -58,10 +58,10 @@ static func placed(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTun
 
 ## The sweep's start for `plan` nearest `wanted_s` (or `at_share` of it), or −1 when no window fits.
 static func start_s(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTuning, wanted_s: float = -1.0) -> float:
-	var earliest: float = tuning.calm_start_s + cutter.lead_s
-	var latest: float = plan.length_s - tuning.reef_before_end_s - (cutter.sweep_s + cutter.chase_s + cutter.after_s)
-	if latest < earliest - Crossing.EPSILON_S:
+	if not _has_room(plan, tuning, cutter):
 		return -1.0
+	var earliest: float = _earliest_s(tuning, cutter)
+	var latest: float = _latest_s(plan, tuning, cutter)
 	var hit: float = plan.squall_hit_s()
 	var wanted: float = clampf(wanted_s if wanted_s >= 0.0 else plan.length_s * cutter.at_share, earliest, latest)
 	var steps: int = ceili((latest - earliest) / STEP_S) + 1
@@ -73,6 +73,19 @@ static func start_s(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTu
 		if best < 0.0 or absf(at - wanted) < absf(best - wanted):
 			best = at
 	return best
+
+
+static func _earliest_s(tuning: CrossingTuning, cutter: CutterTuning) -> float:
+	return tuning.calm_start_s + cutter.lead_s
+
+
+static func _latest_s(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTuning) -> float:
+	return plan.length_s - tuning.reef_before_end_s - (cutter.sweep_s + cutter.chase_s + cutter.after_s)
+
+
+# lo-que-dice-la-mar: whether `plan` is long enough for the cutter's window, squall or no squall.
+static func _has_room(plan: CrossingPlan, tuning: CrossingTuning, cutter: CutterTuning) -> bool:
+	return _latest_s(plan, tuning, cutter) >= _earliest_s(tuning, cutter) - Crossing.EPSILON_S
 
 
 static func _meets_squall(at: float, hit: float, tuning: CrossingTuning, cutter: CutterTuning) -> bool:

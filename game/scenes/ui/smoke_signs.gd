@@ -104,7 +104,7 @@ func _place(delta: float) -> Rect2:
 	var point: Vector2 = _at(people[0])
 	if SiteArrow.VIEW.has_point(point):
 		return Rect2()
-	var frame: Rect2 = SiteArrow.FRAME
+	var frame: Rect2 = SiteArrow.frame
 	var half: Vector2 = tuning.size_px / 2.0
 	var centre: Vector2 = SiteArrow.place(point).get_center().clamp(frame.position + half, frame.end - half)
 	var blocked: Array[Rect2] = []

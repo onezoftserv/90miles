@@ -849,7 +849,13 @@ func _can_act(peer: int, body: PlayerBody) -> bool:
 
 # A lit fire near enough, or a roof overhead.
 func _has_bed(body: PlayerBody) -> bool:
-	return _roof.has(body.cell()) or _has_fire(body)
+	return _has_roof(body) or _has_fire(body)
+
+
+# lo-armado-cumple: whether a roof is overhead: the island's own (the hut, the house), or a ship's deck
+# over her rooms, as the terrain says (`is_roofed`: what keeps the rain off).
+func _has_roof(body: PlayerBody) -> bool:
+	return _roof.has(body.cell()) or (body.terrain != null and body.terrain.is_roofed(body.cell()))
 
 
 # A lit fire near enough (el-domino: the table plays by its light).
@@ -869,7 +875,7 @@ func _fires_near(body: PlayerBody) -> Array[Node2D]:
 
 # el-sueno-que-paga: whether `body` has no roof and every lit fire in reach burns low.
 func _fires_low(body: PlayerBody) -> bool:
-	if _roof.has(body.cell()):
+	if _has_roof(body):
 		return false
 	var near: Array[Node2D] = _fires_near(body)
 	for node: Node2D in near:
