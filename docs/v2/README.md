@@ -11,7 +11,7 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota` and `doblando-turno` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez` and `un-pasito-al-fondo` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota` and `doblando-turno` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez` and `un-pasito-al-fondo` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The first two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. The third comes after the daily's. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
 
@@ -60,7 +60,22 @@ Ten changes, one after another, about 8,700 lines with tests and documents. The 
 | 9 | `lo-que-toca-al-grupo` | The day's trip with friends, on other islands |
 | 10 | `la-cola-de-hoy` | The month's page and one's own line; a store's table plugs in here |
 
-Not asked for yet: the challenges ("las medidas"), planned in `docs/v2/daily-seeds-challenges.md`.
+### The challenges ("las medidas")
+
+Ten changes, after the ten of the daily. The first builds the window, the rubber stamp and everything under it, and shows nothing until the second gives it a medida to list. Then the order may change, except where the last column says so.
+
+| Order | Change | What a player notices | Needs |
+| --- | --- | --- | --- |
+| 1 | `las-medidas` | Whoever has landed, or has tried five times, may tick up to two rules that make the next trip another thing, and lands with a rubber stamp | The daily's ten |
+| 2 | `operativo-nacional` | A patrol on nearly every island. Once a day the boats run out of fuel for a minute: the loudhailer says at what time, and the day's strip has it marked | `las-medidas` |
+| 3 | `la-venganza-del-cangrejo` | The crabs raid from the first night on, and there are more of them. Leave them their ration at the nest by day and they stay in | `las-medidas` |
+| 4 | `temporada-ciclonica` | A squall every seven or eight minutes. A raft that is not tied takes the blow, and leaving with one on its way means meeting it at sea | `las-medidas` |
+| 5 | `equipaje-de-mano` | Six slots and not twelve. What you wear takes none and brings a pocket, and a bundle makes one slot of four things | `las-medidas` |
+| 6 | `ni-un-fosforo` | No lighter, flint or lamp lights. A neighbor's fire burns through the first night of most islands: hold a stick to it, and bring the flame home before it goes out | `las-medidas` |
+| 7 | `balsa-de-segunda-mano` | The raft leaves with a hole, always the same one. Every blow at sea knocks the plug out; a rag put in on the beach takes the first | `las-medidas` |
+| 8 | `ya-tienes-expediente` | The plane and the drone come for photos. Each photo is a cutter on the next crossing with a log before it, and two come one from each side. They have the one on your ID card already | `las-medidas` |
+| 9 | `el-encargo` | Your aunt gives you a box for your cousin. It weighs like a stove, it clucks, and you may not open it. Lose it and it gets to the next island before you do. What was in it is told when you land | `las-medidas`, `felo-y-el-tareco` |
+| 10 | `el-sabado-con-medida` | On Saturdays the day's trip brings one, the same for everybody | At least four of the eight |
 
 ## Things every change of v2 keeps
 
