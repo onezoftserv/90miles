@@ -191,10 +191,16 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 	var doing: StringName = &""
 	var at: Vector2 = Vector2.ZERO
 	if upright and not facing.moving():
-		var side: int = _paddling_side(body)
+		var sea: Crossing = _crossing_of(body)
+		var peer: int = sea.peer_of(body) if sea != null else 0
+		var side: int = sea.paddling_side(peer) if sea != null else 0
 		if side != 0:
 			doing = BodyGesture.ROW
 			at = Vector2(side * TILE_PX, 0.0)
+		elif sea != null and sea.ropes.hands.has(peer):
+			# jalen-parejo: at the raft's rope, for as long as they pull.
+			doing = BodyGesture.WORK
+			at = sea.ropes.spot_of(sea, sea.ropes.hands[peer]) - body.global_position
 		elif hands.doing != &"":
 			doing = hands.doing
 			at = hands.toward
@@ -209,17 +215,17 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 		facing.turn(hands.toward)
 
 
-# The side this body paddles on now, on the crossing it rides (0: it does not).
-func _paddling_side(body: PlayerBody) -> int:
+# The crossing this body rides now, or null.
+func _crossing_of(body: PlayerBody) -> Crossing:
 	var session := CoopSession.of(body)
 	if session == null:
-		return 0
+		return null
 	for child: Node in session.get_children():
 		# Two crossings can be under way at once: the one this body rides.
 		var crossing := child as Crossing
 		if crossing != null and not crossing.finished and crossing.peers().has(crossing.peer_of(body)):
-			return crossing.paddling_side(crossing.peer_of(body))
-	return 0
+			return crossing
+	return null
 
 
 # The gesture's animation now, or &"" when the pose itself shows (or the look has no such frames).
