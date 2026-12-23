@@ -9,6 +9,8 @@ extends Node
 ## - A leak opening, running and plugged; each from where it is.
 ## - A rider going into the water, climbing back, tied down and let loose; louder for this peer's own.
 ## - Each stroke of a paddle, as the hands that hold it pull (PlayerLook.gesture_beat), from its side.
+## - The raft's ropes (entre-socios): each pull of the hands on one, the knot that makes it fast, and the blow that
+##   the tight ones take; and the rope of a raft in tow, now and then.
 ## The swell, the sail, the stern line and the bolts are WorldSounds'; the cutter and the arrival RunSounds'.
 ## The first sight of a crossing only seeds, so a joiner hears nothing old. It writes nothing to the session,
 ## adds no synced property or RPC and never draws from the simulation's dice, so it never changes the
@@ -17,6 +19,8 @@ extends Node
 const TILE_PX: float = 16.0
 const LOOK: NodePath = ^"Look"
 const ROW: StringName = &"row"
+## A rope is heard made fast again only once it has been seen this slack: the host's word may put a guest's a hair back.
+const SLACK_AGAIN: float = 0.5
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -40,6 +44,11 @@ var _leaks: Dictionary[int, Vector2] = {}
 var _states: Dictionary[int, int] = {}
 var _swells: Dictionary[int, bool] = {}
 var _voice_in_s: float = 0.0
+# By rope: seconds to its next pull, and whether it was heard made fast. The blows the ropes had taken.
+var _pull_in_s: PackedFloat32Array = []
+var _made_fast: Array[bool] = []
+var _held: int = 0
+var _tow_in_s: float = 0.0
 var _dice := RandomNumberGenerator.new()
 var _bound: bool = false
 
@@ -85,6 +94,8 @@ func step(delta: float) -> void:
 	var broke: bool = _step_hull(crossing)
 	_step_leaks(crossing)
 	_step_riders(crossing, broke)
+	_step_ropes(crossing, delta)
+	_step_tow(crossing, delta)
 	_step_voice(crossing, delta)
 	_follow_hands(crossing)
 	_at_s = crossing.elapsed_s
@@ -109,6 +120,13 @@ func _seed(crossing: Crossing) -> void:
 	for index: int in crossing.swell.landed:
 		_swells[index] = true
 	_voice_in_s = _gap(crossing.route.ride_voice)
+	_pull_in_s.clear()
+	_pull_in_s.resize(crossing.ropes.pulled.size())
+	_made_fast.clear()
+	for index: int in crossing.ropes.pulled.size():
+		_made_fast.append(crossing.ropes.is_tight(index))
+	_held = crossing.ropes.held
+	_tow_in_s = tuning.tow_after_s
 	if fresh:
 		out.play(crossing.route.launch_sound_id)
 	_follow_hands(crossing)
@@ -256,6 +274,38 @@ func _on_gesture_beat(gesture: StringName, _frame: int, body: PlayerBody) -> voi
 	var side: int = crossing.paddling_side(peer)
 	if side != 0:
 		_place_rider(crossing.route.paddle_sound_id, crossing, peer, tuning.paddle_pan * side)
+
+
+# --- the ropes and the tow ------------------------------------------------------------------------
+
+func _step_ropes(crossing: Crossing, delta: float) -> void:
+	var ropes: CrossingRopes = crossing.ropes
+	for index: int in mini(ropes.pulled.size(), _pull_in_s.size()):
+		if ropes.is_tight(index) and not _made_fast[index]:
+			_made_fast[index] = true
+			out.place(tuning.rope_tight_id, ropes.spot_of(crossing, index))
+		elif ropes.pulled[index] < SLACK_AGAIN:
+			_made_fast[index] = false
+		_pull_in_s[index] = maxf(_pull_in_s[index] - delta, 0.0)
+		var pullers: int = ropes.hands_on(index)
+		if pullers > 0 and _pull_in_s[index] <= 0.0:
+			_pull_in_s[index] = tuning.haul_every_s if pullers == 1 else tuning.haul_together_s
+			var own: bool = ropes.hands.get(_ear_peer(), -1) == index
+			out.place(tuning.rope_haul_id, ropes.spot_of(crossing, index), 0.0 if own else tuning.mate_db)
+	if ropes.held > _held:
+		out.play(tuning.ropes_held_id)
+	_held = ropes.held
+
+
+# As its drawing (CrossingTowLook): a raft astern while the boat is whole.
+func _step_tow(crossing: Crossing, delta: float) -> void:
+	if not crossing.integrity.intact() or RaftTow.astern(session, crossing.route) == null:
+		_tow_in_s = tuning.tow_after_s
+		return
+	_tow_in_s -= delta
+	if _tow_in_s <= 0.0:
+		_tow_in_s = _dice.randf_range(tuning.tow_gap_s.x, tuning.tow_gap_s.y)
+		out.play(tuning.tow_id, 0.0, _dice.randf_range(-0.3, 0.3))
 
 
 # --- the vessel's own voice -----------------------------------------------------------------------

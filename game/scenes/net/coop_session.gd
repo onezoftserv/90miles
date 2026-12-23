@@ -1691,8 +1691,6 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	if now >= _toss_call_at.get(from_peer, -INF):
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
-	if from_peer == multiplayer.get_unique_id() or to_peer == multiplayer.get_unique_id():
-		AudioManager.play_sfx(&"swing")
 	if caught:
 		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:

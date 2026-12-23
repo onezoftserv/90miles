@@ -56,6 +56,8 @@ const UNWRITTEN: Array[StringName] = [
 	# los-rincones: what the screen shows as it is heard.
 	&"reef_crackle", &"hull_groan", &"no_north", &"river_run", &"tower_moan", &"bees", &"act_change", &"wear_on",
 	&"take_apart",
+	# entre-socios: one's own hands on a rope and in a game already on the screen.
+	&"rope_haul", &"toss_caught", &"hand_count", &"hand_shown", &"hand_draw", &"tow_creak",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")
