@@ -37,7 +37,7 @@ The first talk is the greeting (**first** or **again**), where he is going, what
 | chat 1 | En diciembre me saluda to' el barrio. Bueno, a mí no: a él. | In December the whole block says hello. Well, not to me. To him. |
 | chat 2 | Me hicieron una oferta por libra. Me ofendí. Él más, que le robaron dos en la pesa. | They offered me cash by the pound. I was insulted. So was he: they weighed him two short. |
 | chat 3 | En la casa se votó si iba en la mesa o a la mesa. Ganó por un voto: el de él. | At home we voted: on the table or at the table. He won by one vote. His own. |
-| his way | Por ahí es. Sal cuando quieras: él ya tiene el hocico apuntando y nos montamos solos. | That's the way. Leave when you like: his snout's pointing and we board ourselves. |
+| his way | Por ahí es. Sal cuando quieras: él ya tiene el hocico apuntando y nos montamos solos. | That's the way: his snout's pointing. Leave when you like, we'll get on by ourselves. |
 | the other way | Pa'llá no vamos: ahí tengo familia, y la familia tiene caldero. | Not that way. I've got family over there, and the family's got a big pot. |
 
 ### El que sabe
@@ -52,8 +52,8 @@ The first talk is the greeting (**first** or **again**), where he is going, what
 | what he does | Yo canto las piedras: babor es la izquierda, y estribor la que sobra. No fallo. Casi. | I'll call the rocks. Port's left, starboard's what's left. I never miss. Hardly ever. |
 | chat 1 | El que sabe, sabe, y el que no, es jefe. | Those who know, know. Those who don't are in charge. |
 | chat 2 | Del dominó del barrio me botaron. Y eso que yo ni jugaba: miraba. | They threw me out of the neighborhood domino game. I wasn't even playing. I was watching. |
-| chat 3 | Te dije «casi», ¿te acuerdas? Pues ese casi yo ya lo sabía. | I did say "hardly ever," remember? Well, I saw that one coming too. |
-| his way | Por ahí mismo. Sal cuando quieras, que yo me monto. Esas piedras me conocen. | Right that way. Leave when you like, I'll get on by myself. Those rocks know me. |
+| chat 3 | Te dije «casi», ¿te acuerdas? Lo dije por modestia. | I did say "hardly ever," remember? I was being modest. |
+| his way | Por ahí mismo. Sal cuando quieras, que yo me monto. Esas piedras me conocen. | That way, exactly. Leave when you like, I'll get on by myself. Those rocks know me. |
 | the other way | Por ahí no voy. Ahí las piedras cambian de lugar cuando uno no mira. | I'm not going that way. The rocks over there move when you're not looking. |
 
 ### El novio
@@ -62,10 +62,10 @@ The first talk is the greeting (**first** or **again**), where he is going, what
 | --- | --- | --- |
 | first, 1 | ¿Me viste? No me viste. Y el traje es alquilao: se devuelve el lunes. | Did you see me? You didn't see me. And the suit's a rental. It's due back Monday. |
 | first, 2 | Con ella to' bien. Es que van cuatro horas de fotos y falta mi lao izquierdo. | The bride and I are fine. It's four hours of photos, and my left side's still to go. |
-| first, 1, in a run in which there was a wedding on the beach | Tú fuiste a mi boda. Esta es la de los papeles, con fotógrafo. No me has visto. | You came to my wedding. This one's for the papers, with a photographer. You never saw me. |
-| again, 1 | Nos volvimos a casar, por las cervezas. Y mandaron al mismo fotógrafo. | We got married again, for the beer. And they sent the same photographer. |
-| again, 2 | ¡Mi testigo de confianza! Y otra vez no me has visto. | My trusted witness! And once again you haven't seen me. |
-| where | Mi rumbo es %s, en balsa o bote. El carro ya salió en las fotos. | I'm headed for %s, by raft or boat. No cars. The car was in the photos. |
+| first, 1, in a run in which there was a wedding on the beach | Tú fuiste a mi boda. Esta es la de los papeles, con fotógrafo. No me has visto. | You came to my wedding. This is the legal one, with a photographer. You never saw me. |
+| again, 1 | Nos volvimos a casar, pa' salir en las fotos. Y mandaron al mismo fotógrafo. | We got married again, to be in the pictures this time. They sent the same photographer. |
+| again, 2 | ¡Mi testigo de confianza! Y otra vez no me has visto. | My star witness! And once again, you never saw me. |
+| where | Mi rumbo es %s, en balsa o bote. El carro ya salió en las fotos. | I'm headed for %s, by raft or boat. No cars. The car's in the photos. |
 | what he does | Yo remo. Bailé el vals tres veces: aguanto lo que sea. | I'll paddle. I danced the waltz three times. I can take anything. |
 | chat 1 | Las fotos: con el carro, sin el carro, y pagando el carro. | The photos: with the car, without the car, and paying for the car. |
 | chat 2 | Invité a cuarenta. Vinieron noventa, y ciento diez se llevaron cajita. | I invited forty. Ninety came, and a hundred and ten went home with a party box. |
@@ -96,7 +96,7 @@ After a capture on the way, in the place of the greeting:
 | `sabe`, to his way | ¡Por ahí! ¡Al fin alguien me oye! | That way! Somebody finally listens to me! |
 | `sabe`, away | Por ahí no. Después no digas que no te lo dije. | Not that way. Don't say I didn't tell you. |
 | `novio`, to his way | ¡Dale, antes de que me enfoquen! | Go, before they get me in focus! |
-| `novio`, away | Me siento. De espaldas, por si acaso. | I'll sit down. With my back turned, just in case. |
+| `novio`, away | Me siento. De espaldas, que es mi mejor perfil. | I'll sit down. With my back turned. It's my best side. |
 
 ## 4. At sea
 
@@ -168,7 +168,7 @@ And when he is guessing, always to the same side:
 | paddles 1 | The first time he paddles | ¡Uno, dos! ¡Uno, dos! ¡El vals tenía un tres, y ahí fue que me perdí! | One, two! One, two! The waltz had a three in it. That's where I got lost! |
 | paddles 2 | The third time | ¡Dale, que si nos alcanzan son cien fotos más! | Pull! If they catch us it's a hundred more photos! |
 | light | The cutter's light is on the raft, once | ¡El flash! ¡Es el fotógrafo! | The flash! It's the photographer! |
-| calm 1 | | Dije que iba al baño. Eso fue antier. | I said I was going to the bathroom. That was the day before yesterday. |
+| calm 1 | | El fotógrafo pidió una sonrisa natural. Le dije que iba a buscarla. | The photographer wanted a natural smile. I said I'd go get it. |
 | calm 2 | | Me traje las cajitas. Con los nervios uno coge lo que haya. | I brought the party boxes. When you're nervous, you grab whatever's there. |
 | land | | ¡Tierra! ¿Se ve a alguien con un trípode? | Land! Do you see anybody with a tripod? |
 | broken | The raft breaks | ¡Adiós al depósito del traje! | There goes the deposit on the suit! |
@@ -181,10 +181,10 @@ He says it aloud, two and a half seconds after you land, as he gives you what he
 | --- | --- | --- | --- |
 | `puerco` | good | Ni un chillío en to' el viaje. Toma: es el agua y la merienda de él. | Not one squeal the whole way. Here: it's his water and his snack. |
 | `puerco` | fair | Chilló una sola vez. Toma, que él no es rencoroso. | He only squealed once. Here. He doesn't hold a grudge. |
-| `puerco` | poor | Llegó ronco, pero llegó, y en diciembre eso vale. Mira: te 'tá dando la pata. | He's hoarse, but he made it to land. Look, he's offering you his hoof. |
-| `sabe` | good | ¡Ni una piedra y ni un palo! Quédate la brújula, que me lleva la contraria. | Not one rock and not one log! Keep the compass. All it does is contradict me. |
+| `puerco` | poor | Llegó ronco, pero llegó, y en diciembre eso vale. Mira: te 'tá dando la pata. | Hoarse, but he made it. In December that's plenty. Look, he's offering a hoof. |
+| `sabe` | good | ¡Ni una piedra ni un palo! Quédate con la brújula, que me lleva la contraria. | Not one rock and not one log! Keep the compass. All it does is contradict me. |
 | `sabe` | fair | Ese golpe no cuenta: vino de frente. Toma, pa'l susto. | That bump doesn't count, it came at us head-on. Here, for your nerves. |
-| `sabe` | poor | Eso fue la balsa, que no oye. Siéntate, que te cuento las otras. | That was the raft. It doesn't listen. Sit, I'll tell you about the others. |
+| `sabe` | poor | Eso fue la balsa, que no oye. Siéntate, que te cuento las otras. | That was the raft. It doesn't listen. Sit, I'll tell you about the other times. |
 | `novio` | good | Llegamos enteros el traje y yo. Toma dos cajitas, que sobran cuarenta. | The suit and I both got here in one piece. Take two boxes. I've got forty left. |
 | `novio` | fair | Al traje se le fue un botón y a la balsa, una tabla. Toma, y no digas na'. | The suit lost a button and the raft lost a plank. Here, and not a word. |
 | `novio` | poor | El traje encogió dos tallas. Ponte aquí, que esta foto sí la quiero. | The suit shrank two sizes. Come stand here. This is one photo I do want. |
@@ -203,8 +203,8 @@ If you talk to him after that, in turns:
 | `sabe` 1 | Aquí me quedo, hasta que me canse de tener la razón. | I'm staying here till I get tired of being right. |
 | `sabe` 2 | ¿Pa' dónde sigues? Por ahí no es. Pero ve, ve. | Where are you headed next? That's not the way. But go on, go. |
 | `novio` 1 | La luna de miel es aquí. En el hotel nos daban dos noches y sin toalla. | This is the honeymoon. The hotel was two nights, towels not included. |
-| `novio` 2 | El traje se devuelve el lunes. No me dijeron de qué año. | The suit's due back Monday. They didn't say which year. |
-| any, somebody missing | Aquí 'toy. Hazme un cuento suyo, aunque sea mentira. | I'm right here. Tell me a story about them. It can be a lie. |
+| `novio` 2 | El traje se devuelve el lunes, que el martes se casa con otra. | The suit's due back Monday. On Tuesday it's marrying somebody else. |
+| any, somebody missing | Aquí 'toy. Cuéntame su peor costumbre: es la primera que se extraña. | I'm right here. Tell me their worst habit. It's the first one you miss. |
 
 What the groom gives is an item: **Cajita de fiesta** / **Party box**. *Cake, croqueta y ensalada fría, to' en el mismo hueco. El merengue sabe a croqueta.* / *Cake, a croqueta and pasta salad, all in one compartment. The frosting tastes like croqueta.*
 
@@ -214,7 +214,7 @@ In the place of his word on the print, in a player's first talk with him on an i
 
 | | Español | English |
 | --- | --- | --- |
-| `puerco` | El puerco paga pasaje de adulto. Es por el peso. | The pig rides at the adult fare. It goes by weight. |
+| `puerco` | El puerco paga pasaje de adulto. Es por el peso. | The pig pays adult fare. It goes by weight. |
 | `sabe` | Ese sabe de to'. Cuando diga «seguro», pregúntale otra vez. | That one knows everything. When he says "for sure," ask him again. |
 | `novio` | El del traje pidió asiento que no dé pa' la playa. | The one in the suit asked for a seat that doesn't face the beach. |
 

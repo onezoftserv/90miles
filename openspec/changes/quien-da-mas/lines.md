@@ -11,9 +11,9 @@ Two lines between the three of his business and the two of the offer, in the fir
 | `el_loco` | Esto lo pidió El Loco, el del cayo de piedra, por radio. Contesté yo, que no tengo radio. | El Loco, on the rocky cay, ordered this by radio. I took the call. I don't own a radio. |
 | `mirta` | Esto lo encargó Mirta, la del arrecife. Lleva tres negocios míos esperando. | Mirta, on the reef, ordered this. She's been waiting through three of my businesses. |
 | `tito` | Esto lo encargó Tito, el del último arrecife. Dice que ya lo vendió. | Tito, on the last reef, ordered this. He says he's already sold it. |
-| `caridad` | Esto lo pidió Caridad, la del faro, pa'l aula. Alumnos no tiene, pero el aula 'tá lista. | Caridad, at the lighthouse, ordered this for her classroom. It's ready. No students yet. |
+| `caridad` | Esto lo pidió Caridad, la del faro, pa'l aula. Ya na' más le faltan los alumnos. | Caridad, at the lighthouse, ordered this for her classroom. All she needs now is students. |
 | `turista` | Esto lo apartó un turista y se fue a ver el manglar un ratico. De eso hace once días. | A tourist put this on hold and went to see the mangroves. That was eleven days ago. |
-| after any of them | Y el que encarga paga más que nadie. Yo nunca he durao lo suficiente pa' cobrarlo. | And whoever orders pays best. I've never stayed in business long enough to collect. |
+| after any of them | Y el que encarga paga más que nadie. Yo nunca he durao lo suficiente pa' cobrarlo. | And whoever ordered it pays the most. I've never stayed open long enough to collect. |
 
 ## 2. The page on the island before
 
@@ -46,15 +46,15 @@ On the notice row, after the fork's line and its other pages.
 
 | State | Español | English |
 | --- | --- | --- |
-| `pide` | ¿Eso que dejaste en la playa se cambia? Arrímalo pa'cá, que yo de lejos no cambio. | Is that thing on the beach up for a swap? Bring it here. I don't swap from afar. |
-| `pide`, she ordered it | Eso que dejaste en la playa es mi encargo. Felo dijo «ya casi» hace tres negocios. Tráelo. | That's my order on the beach. Felo said "almost there" three businesses ago. Bring it. |
+| `pide` | ¿Eso que dejaste en la playa se cambia? Arrímalo pa'cá, que yo de lejos no cambio. | Is that thing on the beach up for a swap? Bring it here. I don't swap long-distance. |
+| `pide`, she ordered it | Eso que dejaste en la playa es mi encargo. Felo dijo «ya casi» hace tres negocios. Tráelo. | That's my order on the beach. Felo said "any day now" three businesses ago. Bring it. |
 | `cerca` | Un poquito más pa'cá, y suéltalo. Yo no muerdo. Eso tampoco, espero. | A little closer, and put it down. I don't bite. Neither does that thing, I hope. |
-| `oferta` | Te lo cambio por comida caliente pa' to' el que ande por aquí, y dos pescaos salaos. | For that, hot food for everybody standing here, and two salted fish on top. |
+| `oferta` | Te lo cambio por comida caliente pa' to' el que ande por aquí, y dos pescaos salaos. | For that, hot food for everybody standing here, and I'll throw in two salted fish. |
 | choice | Dárselo: comida caliente y 2 pescaos salaos | Give it to her: hot food and 2 salted fish |
 | `encargo` | Comida caliente pa' to's, dos pescaos salaos y mi neopreno. Lo que se encarga, se paga. | Hot food for everybody, two salted fish and my wetsuit scrap. You order it, you pay. |
 | choice, she ordered it | Dárselo: comida caliente, 2 pescaos salaos y 1 neopreno | Give it to her: hot food, 2 salted fish and 1 wetsuit scrap |
-| yes | Trato hecho. Y pa' qué lo quiero, eso no te lo cambio por na'. | Done deal. And what I want it for, that I won't swap for anything. |
-| no | Tú sabrás. Pero eso no se come ni se sala, y yo ya lo miré por to' los laos. | You know best. But you can't eat it and you can't salt it. I've looked it over. |
+| yes | Trato hecho. Y pa' qué lo quiero, eso no te lo cambio por na'. | Deal. What I want it for is the one thing I don't swap. |
+| no | Tú sabrás. Pero eso no se come ni se sala, y yo ya lo miré por to' los laos. | You know best. But you can't eat it and you can't salt it. Believe me, I checked. |
 | it is gone by then | ¿Y dónde 'tá? Se lo llevó la marea, seguro. Yo también le echo la culpa a ella. | So where is it? The tide took it, I'm sure. I blame the tide for everything too. |
 
 ### Tito
@@ -64,13 +64,13 @@ On the notice row, after the fork's line and its other pages.
 | `pide` | Eso que dejaste en la playa lo vendo yo en diez minutos. Tráelo y te lo demuestro. | That thing on the beach, I could sell it in ten minutes. Bring it and I'll prove it. |
 | `pide`, he ordered it | ¡Epa! ¿Eso es lo mío? Tráelo pa'cá, que ya tengo el pregón y me falta el artículo. | Whoa! Is that mine? Bring it over. I've got the pitch, I'm just missing the goods. |
 | `cerca` | ¡Casi, campeón! Dos pasitos más, y suéltalo aquí al lao mío. | Almost, champ! Two more steps, and put it down right here by me. |
-| `oferta` | Ocho clavos y un buchito de café. Y te lo digo llorando, que así se compra. | Eight nails and a sip of coffee. And I say it in tears, because that's how you buy. |
+| `oferta` | Ocho clavos y un buchito de café. Y te lo digo llorando, que así se compra. | Eight nails and a sip of coffee. Note the tears. That's how you buy. |
 | choice | Dárselo: 8 clavos y un buchito de café | Give it to him: 8 nails and a sip of coffee |
 | `encargo` | Ocho clavos, un buchito y un salvavidas. Con garantía: si no flota, me lo devuelves. | Eight nails, coffee and a life vest. It's guaranteed: if it doesn't float, bring it back. |
 | choice, he ordered it | Dárselo: 8 clavos, un buchito de café y 1 salvavidas | Give it to him: 8 nails, a sip of coffee and 1 life vest |
-| yes | ¡Comprao! Mañana lo ves aquí mismo, al doble y con historia. | Bought! Tomorrow you'll see it right here, for twice the price and with a story. |
+| yes | ¡Comprao! Mañana lo ves aquí mismo, al doble y con historia. | Sold! Tomorrow you'll see it right here, for twice the price and with a story. |
 | no | ¡Eso es regatear! Si aprendes a llorar, me quitas el puesto. | Now that's haggling! Learn to cry and you'll have my job. |
-| it is gone by then | Campeón, me 'tás vendiendo el hueco. Ese negocio lo inventé yo. | Champ, you're selling me the empty spot. I invented that one. |
+| it is gone by then | Campeón, me 'tás vendiendo el hueco. Ese negocio lo inventé yo. | Champ, you're selling me thin air. I invented that one. |
 
 ### Caridad
 
@@ -84,7 +84,7 @@ On the notice row, after the fork's line and its other pages.
 | `encargo` | Una soga, dos vasos de agua y las cortinas del aula, que a los alumnos les daban sueño. | A rope, two cups of water and the classroom curtains. They put the students to sleep. |
 | choice, she ordered it | Dárselo: 1 soga, 2 vasos de agua hervida y 2 trapos | Give it to her: 1 rope, 2 cups of boiled water and 2 rags |
 | yes | Muchas gracias. Mañana entra en el programa, en la clase de Historia. | Thank you very much. Tomorrow it goes on the syllabus, under History. |
-| no | Hace bien. Le pongo la falta, porque hay que ponerla, pero hace bien. | You are right. I am marking you absent, because I have to, but you are right. |
+| no | Hace bien. Le pongo la falta, porque hay que ponerla, pero hace bien. | Good for you. I still have to mark you absent, but good for you. |
 | it is gone by then | No lo veo. Y mire que llevo treinta años de práctica mirando. | I do not see it. And I have had thirty years of practice at looking. |
 
 ### El turista
@@ -99,7 +99,7 @@ On the notice row, after the fork's line and its other pages.
 | `encargo` | Los espejuelos, dos latas y mi sombrero. El sombrero no funciona: mírame a mí. | The sunglasses, two cans and my hat. The hat does not work: look at me. |
 | choice, he ordered it | Dárselo: espejuelos, 2 latas de carne rusa y 1 sombrero | Give it to him: sunglasses, 2 cans of Russian meat and 1 hat |
 | yes | ¡Gracias! ¿Esto cabe en el avión? ...¿Hay avión? | Thank you! This fits on the plane? ...There is a plane? |
-| no | Ah, comprendo. Es de la familia. | Ah, I understand. It is in the family. |
+| no | Ah, comprendo. Es de la familia. | Ah, I understand. It is family. |
 | it is gone by then | ¿Dónde está? Yo soy turista, pero no tanto. | Where is it? I am a tourist, but not that much. |
 
 ### The other balseros (`otros_balseros`, never `los_del_motor`)
@@ -113,8 +113,8 @@ They never ordered it: they have no `encargo`.
 | `oferta` | Una cámara y un coco. Si flota, va pa' la balsa. Y si no flota, también. | A tube and a coconut. If it floats, it goes on our raft. If it doesn't, it goes anyway. |
 | choice | Dárselo: 1 cámara y 1 coco | Give it to them: 1 inner tube and 1 coconut |
 | yes | Ya es nuestro. El peluquero lo quiere de sillón, y mi socio, de almohada. | It's ours now. The hairdresser wants it for a chair, and my buddy for a pillow. |
-| no | Haces bien, asere. Mi socio trajo un ventilador. Corriente no hay, pero ya tiene nombre. | Smart, asere. My buddy brought an electric fan. There's no power, but it has a name. |
-| it is gone by then | ¿Y dónde 'tá? Aquí las cosas se pierden mirándolas. | So where is it? Things around here get lost while you're looking at them. |
+| no | Se entiende, asere. Mi socio trajo un ventilador. Corriente no hay, pero ya tiene nombre. | Fair enough, asere. My buddy brought an electric fan. There's no power, but it has a name. |
+| it is gone by then | Se fue, asere. Aquí las cosas se pierden mirándolas. | It's gone, asere. Things around here get lost while you're looking at them. |
 
 ## 4. What the rest have to say of it
 
@@ -124,7 +124,7 @@ News ("Word gets round"), topic `tareco`: once a run for each player, while the 
 | --- | --- | --- |
 | `el_chino` | Con ese tareco en la playa, socio, a mí ya no me mira nadie. Qué descanso. | With that old thing on the beach, socio, nobody's looking at me anymore. What a relief. |
 | `tomas` | En el noventa y cuatro vi una balsa con un piano. La tuya le gana. | In ninety-four I saw a raft with a piano on it. Yours beats it. |
-| `garrido` | ¿Factura? Todo artículo sin factura se presume desviado. Con factura, también. | Receipt? Anything without a receipt is presumed to be State property. With one, too. |
+| `garrido` | ¿Factura? Todo artículo sin factura se presume desviado. Con factura, también. | Receipt? Anything without one is presumed State property. So is anything with one. |
 
 ## 5. The libreta
 

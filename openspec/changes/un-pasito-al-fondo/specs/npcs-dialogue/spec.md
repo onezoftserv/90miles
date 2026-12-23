@@ -109,7 +109,7 @@ A poor trip SHALL be worth 4 Ánimo to every living player within 8 tiles of him
 #### Scenario: Somebody is missing
 - **GIVEN** a party of two on two rafts, of whom the one who rode with the man who knows died on the way
 - **WHEN** the other lands
-- **THEN** he sits beside them, says "Ya sé quién falta. Ojalá no supiera. Siéntate, que hoy el que oye soy yo.", gives nothing, and when he is talked to says "Aquí 'toy. Hazme un cuento suyo, aunque sea mentira."
+- **THEN** he sits beside them, says "Ya sé quién falta. Ojalá no supiera. Siéntate, que hoy el que oye soy yo.", gives nothing, and when he is talked to says "Aquí 'toy. Cuéntame una de las suyas, aunque sea mentira."
 
 #### Scenario: Solo, a companion was lost
 - **GIVEN** one offline player who crossed with the groom and with Papo, and whose Papo drowned on the way
@@ -129,4 +129,4 @@ A poor trip SHALL be worth 4 Ánimo to every living player within 8 tiles of him
 #### Scenario: Solo, a hug from each side
 - **GIVEN** one offline player who lands with the exes, who shouted twice
 - **WHEN** 2.5 s have passed
-- **THEN** she says "Por fin 'tamos de acuerdo en algo: la culpa es tuya.", 3 s later he says "Ven, que lleva abrazo. Uno de cada lao.", nothing is laid on the sand and the player's Ánimo has risen by 4
+- **THEN** she says "La culpa la partimos en tres. A ti te toca el pedazo grande.", 3 s later he says "Ven, que lleva abrazo. Uno de cada lao.", nothing is laid on the sand and the player's Ánimo has risen by 4

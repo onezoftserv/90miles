@@ -33,13 +33,13 @@ A first talk is one greeting, the three lines of his business and the two of the
 
 | State | When | Español | English |
 | --- | --- | --- | --- |
-| greet, first | Never met | Felo, pa' servirte. El negocio se acabó, pero la atención sigue. | Felo, at your service. The business is over, but the service goes on. |
-| greet, again 1 | Met in an earlier run | ¡Tú otra vez! Adivina a qué me dedico ahora. | You again! Guess what line of work I'm in now. |
+| greet, first | Never met | Felo, pa' servirte. El negocio se acabó, pero la atención sigue. | Felo, at your service. The business is gone. The service isn't. |
+| greet, again 1 | Met in an earlier run | ¡Pasa, pasa! Adivina a qué me dedico ahora. | Come in, come in! Guess what line of work I'm in now. |
 | greet, again 2 | | ¡Llegas tarde! Acabo de cerrar. Yo siempre acabo de cerrar. | You're late! I just closed. I've always just closed. |
 | greet, again 3 | | ¡Volviste! Si es una queja, el de las quejas cerró antes que yo. | You're back! If it's a complaint, the complaints desk closed before I did. |
 | `sillon` 1 | | Barbero hasta esta mañana. Antes, electricista, hasta que llegó la luz. | Barber, up to this morning. Before that, electrician, until the power came back. |
 | `sillon` 2 | | La barbería no 'tá en la lista de lo prohibío. El sillón sí: lo pusieron a mano. | Barbering isn't on the forbidden list. The chair is. Somebody wrote it in by hand. |
-| `sillon` 3 | | Allá afuera te sientas un rato y te sube el ánimo. Eso sí: sentado no se rema. | Sit in it a while out there and your morale goes up. But nobody rows sitting down. |
+| `sillon` 3 | | Allá afuera te sientas un rato y te sube el ánimo. Eso sí: sentado no se rema. | Sit a while out there and your morale goes up. But you can't paddle from a barber's chair. |
 | `bicicleta` 1 | | Dueño de gimnasio hasta esta mañana. Este era el gimnasio. | Gym owner, up to this morning. This was the gym. |
 | `bicicleta` 2 | | Le quité las ruedas pa' que no se me fueran los clientes. | I took the wheels off so the customers wouldn't leave. |
 | `bicicleta` 3 | | Ahora mueve una bomba: tú pedaleas y ella saca el agua de la balsa. | Now it runs a pump: you pedal, and it bails out the raft. |
@@ -49,7 +49,7 @@ A first talk is one greeting, the three lines of his business and the two of the
 | `taza` 1 | | Plomero hasta esta mañana. Las tuberías 'tán nuevas: no conocen el agua. | Plumber, up to this morning. The pipes are like new: they've never met water. |
 | `taza` 2 | | Y una taza con su etiqueta. Aquí lo nuevo siempre es sospechoso. | And a toilet with the tag still on. Around here, new is always suspicious. |
 | `taza` 3 | | Pesa, y la turbonada te pega menos. Pero es tan blanca que la luz la ve siempre. | It's heavy, so squalls hit you less. But it's so white the searchlight always finds it. |
-| `telon` 1 | | Fotógrafo de fiestas hasta esta mañana. Se acabó la fiesta. | Party photographer, up to this morning. The party's over. |
+| `telon` 1 | | Fotógrafo de fiestas hasta esta mañana. To' el mundo sonrió, menos el que me cerró. | Party photographer, up to this morning. Everybody smiled but the man who shut me down. |
 | `telon` 2 | | Tener cámara se puede. Tener un telón con un yate pintao, no. | You can own a camera. A backdrop with a yacht painted on it, you can't. |
 | `telon` 3 | | De lejos, y una sola vez, eso es un yate. | From far away, and only once, that's a yacht. |
 | `busto` 1 | | Escultor hasta esta mañana. Hice un busto de nadie en particular. | Sculptor, up to this morning. I made a bust of nobody in particular. |
@@ -57,16 +57,16 @@ A first talk is one greeting, the three lines of his business and the two of the
 | `busto` 3 | | Si te alumbran, primero lo saludan y después preguntan. Ahí ganas unos segundos. | If they light you up, they salute first and ask later. That buys you a few seconds. |
 | offer 1 | | Llévate el tareco, que aquí me lo decomisan. Ponlo junto a la balsa y se va contigo. | Take the old thing, or they'll confiscate it. Leave it by the raft and it goes with you. |
 | offer 2, last | | Y allá afuera amárralo con una soga, que la marejada no pregunta. | And tie it down with a rope out there. The swell doesn't ask first. |
-| chat 1 | It is still by him | ¿Que por qué no me voy yo? ¿Y quién atiende el negocio? | Why don't I go myself? And who'd mind the shop? |
+| chat 1 | It is still by him | ¿Que por qué no me voy yo? ¿Y quién atiende el negocio? | Why don't I go myself? Then who'd mind the store? |
 | chat 2 | | Mañana abro otra cosa. No sé qué, pero el cartel ya 'tá. | Tomorrow I'm opening something else. No idea what, but the sign is ready. |
-| chat 3 | | Yo nunca he quebrao. No me han dao tiempo. | I've never gone broke. They've never given me the time. |
+| chat 3 | | Yo nunca he quebrao. No me han dao tiempo. | I've never gone broke. They've never given me time to. |
 | chat, taken | It has been carried off | Eso, arrástralo. Así empezó mi negocio de mudanzas. Y así acabó. | That's it, drag it. That's how my moving company started. And how it ended. |
-| news, `caloron` 1 | Word gets round | Con este calor cerré la heladería. Se me derritió el capital. | I closed the ice cream parlor in heat like this. My capital melted. |
-| news, `caloron` 2 | | Con este calor abrí un sauna. Es este. Siéntate. | In this heat I opened a sauna. This is it. Have a seat. |
-| news, `turbonada` 1 | | Viene agua. Mañana amanezco vendiendo paraguas. | Rain's coming. Tomorrow I wake up selling umbrellas. |
+| news, `caloron` 1 | Word gets round | Cerré la heladería por el calor. Se me derritió el capital. | I closed the ice cream parlor on account of the heat. My capital melted. |
+| news, `caloron` 2 | | Hoy abrí un sauna. Es este. Siéntate. | I opened a sauna today. This is it. Have a seat. |
+| news, `turbonada` 1 | | Viene agua. Mañana amanezco vendiendo paraguas. | Rain's coming. By morning I'll be in the umbrella business. |
 | news, `turbonada` 2 | | Qué ventolera. Ahí va el cartel del próximo negocio. | What a wind. There goes the sign for my next business. |
-| news, `neblina` 1 | | No se ve na'. La mejor hora pa' un negocio sin licencia. | Can't see a thing. The best time of day for a business with no license. |
-| news, `neblina` 2 | | Con esta neblina ni yo encuentro mi cartel. Y eso que lo pinté bien grande. | In this fog even I can't find my sign. And I painted it good and big. |
+| news, `neblina` 1 | | No se ve na'. La mejor hora pa' un negocio sin licencia. | Can't see a thing. Perfect weather for a business with no license. |
+| news, `neblina` 2 | | No encuentro mi cartel, y lo pinté bien grande. Si lo ves, dile que cerramos. | I can't find my sign, and I painted it big. If you see it, tell it we're closed. |
 
 ## 3. On the raft
 
@@ -93,7 +93,7 @@ Lost, on the row, when the sea takes it:
 
 | Id | Español | English |
 | --- | --- | --- |
-| `sillon` | Se fue el sillón. Cerrado por inventario. | There goes the chair. Closed for inventory. |
+| `sillon` | Se fue el sillón. Pa'l lavado de cabeza. | There goes the chair. Off to get a shampoo. |
 | `bicicleta` | Se fue la bicicleta. Sin ruedas, y mira cómo corre. | There goes the bike. No wheels, and look at it go. |
 | `colchon` | Se fue el colchón. Flota mejor que la balsa. | There goes the mattress. It floats better than the raft does. |
 | `taza` | Se fue la taza. Por fin le llegó el agua. | There goes the toilet. It finally got running water. |
@@ -141,7 +141,7 @@ Lost, on the row, when the sea takes it:
 
 | Id | Español | English |
 | --- | --- | --- |
-| `sillon` | Llegaste con un sillón de barbero. A la semana ya tenías cola, y nadie preguntó quién era el último. | You landed with a barber's chair. Within a week you had a line, and nobody asked who was last. |
+| `sillon` | Llegaste con un sillón de barbero. A la semana ya tenías clientes: uno se pela y seis vienen a dar su opinión. | You landed with a barber's chair. Within a week you had customers: one gets the haircut and six give their opinion. |
 | `bicicleta` | Llegaste con una bicicleta sin ruedas. Allá la gente paga por eso, y la pone frente al televisor. | You landed with a bike with no wheels. Over there people pay good money for one, and park it in front of the TV. |
 | `colchon` | Llegaste con tu propio colchón. A tu prima, que te guardaba el sofá, se le salieron las lágrimas. | You landed with your own mattress. Your cousin, who had been saving you the couch, shed tears of joy. |
 | `taza` | Cruzaste noventa millas con una taza de baño. En la primera esquina hay tres, en la acera, gratis. | You crossed ninety miles with a toilet. On the first corner there are three of them, out on the curb, free. |

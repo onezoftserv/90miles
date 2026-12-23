@@ -231,6 +231,7 @@ func save(open: bool = true, behind: bool = false) -> bool:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree():
+		travel.land_now()
 		leave()
 
 
