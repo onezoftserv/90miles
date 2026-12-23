@@ -23,6 +23,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 CELLS = {
     "fishing_boat": (96, 72), "bote_del_68": (96, 72), "wreck": (96, 72), "esquife": (64, 40), "bote_remos": (64, 40), "bote_familia": (88, 56),
     "patrol_boat": (112, 76), "dinghy": (56, 40), "jet_ski": (64, 48), "lancha_lancheros": (96, 48), "cutter": (160, 96), "cutter_us": (160, 96),
+    "patrol_boat_ends": (56, 104), "jet_ski_ends": (36, 64),
     "lancha_turistica": (112, 80), "lancha_de_pasaje": (112, 80), "campo_de_restos": (96, 60), "muelle_pescadores": (128, 54), "muelle_pescadores_oeste": (128, 54),
     "muelle_faro": (64, 48), "muelle_faro_oeste": (64, 48), "muelle_faro_sur": (40, 68), "muelle_faro_norte": (40, 68), "avioneta": (96, 64), "paquete_avioneta": (40, 56),
     "dron": (32, 20),
@@ -49,6 +50,10 @@ def edge_colours(frame, loose=()):
                 if not any(first <= y <= last and KEY_OF[pixel] in keys for first, last, keys in loose):
                     found.add(pixel)
     return found
+
+
+def same(one, other):
+    return all(one.get(x, y) == other.get(x, y) for y in range(one.height) for x in range(one.width))
 
 
 class BoatsTest(unittest.TestCase):
@@ -112,6 +117,21 @@ class BoatsTest(unittest.TestCase):
             for index, frame in enumerate(frames(name, self.painted["creatures/" + name])):
                 columns = [x for x in range(frame.width) if any(frame.alpha(x, y) for y in range(frame.height))]
                 self.assertGreaterEqual(columns[-1] - columns[0] + 1, people * PERSON, f"{name} {index}")
+
+    def test_the_launch_and_the_scooter_from_their_ends_are_the_same_craft(self):
+        """Four pictures from the stern, then four from the bow: as broad all the way, longer than broad."""
+        for name, broad in (("patrol_boat", 34), ("jet_ski", 14)):
+            cells = frames(name + "_ends", self.painted["creatures/" + name + "_ends"])
+            self.assertEqual(len(cells), 8, name)
+            for index, frame in enumerate(cells):
+                rows = [y for y in range(frame.height) if any(frame.alpha(x, y) for x in range(frame.width))]
+                columns = [x for x in range(frame.width) if any(frame.alpha(x, y) for y in range(frame.height))]
+                self.assertGreaterEqual(columns[-1] - columns[0] + 1, broad, f"{name} {index}")
+                self.assertGreater(len(rows), len(columns), f"{name} {index}")
+                self.assertLessEqual(abs((columns[0] + columns[-1] + 1) - frame.width), 4, f"{name} {index}: its middle in the cell's")
+            for first in (0, 4):
+                self.assertFalse(same(cells[first], cells[first + 1]), f"{name}: the wash moves")
+                self.assertFalse(same(cells[first], cells[first + 2]), f"{name}: and lies down when it stops")
 
     def test_the_lamps_hold_still_where_the_art_data_puts_them(self):
         lit = ((0xFB, 0xF2, 0x36), (255, 255, 255))

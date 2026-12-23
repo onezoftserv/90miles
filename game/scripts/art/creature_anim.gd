@@ -18,8 +18,9 @@ const UP: StringName = &"up"
 const DOWN: StringName = &"down"
 const MOVE: StringName = &"move"
 const IDLE: StringName = &"idle"
-## del-agua-a-la-balsa: the picture of an animal half turned, for a sheet that has one, and the width of frame from
-## which an animal is long enough to be seen turning.
+## del-agua-a-la-balsa: the picture of an animal half turned, for a sheet that has one: `turn` as it stands or goes,
+## `<state>_turn` in any other state it is seen whole in. And the width of frame from which an animal is long
+## enough to be seen turning.
 const TURN: StringName = &"turn"
 const LONG_PX: float = 24.0
 
@@ -126,8 +127,13 @@ func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, faci
 		return animation
 	var airborne: bool = art.airborne_states.has(String(state_name))
 	animation = pick(names, state_name, facing_drawn, moving or airborne)
-	if turn.turning() and names.has(String(TURN)):
-		animation = TURN
+	if turn.turning():
+		var seen: String = String(animation)
+		for view: StringName in [SIDE, UP, DOWN]:
+			seen = seen.trim_suffix("_" + String(view))
+		var turned: String = String(TURN) if StringName(seen) in [IDLE, MOVE] else "%s_%s" % [seen, TURN]
+		if names.has(turned):
+			animation = StringName(turned)
 	return animation
 
 

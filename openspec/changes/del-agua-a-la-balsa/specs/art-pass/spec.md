@@ -190,7 +190,7 @@ A shark that hunts swimmers off an island (the reef shark, the bull shark, El Ti
 - **THEN** it passes under the raft, and at its strike it is beside the swimmer
 
 ### Requirement: Long animals turn
-An animal whose frames are 24 px wide or more SHALL turn and not flip: to face the other side it passes through its up or down view, or through a `turn` picture where its sheet has one, and it leaves one view for another only once the new way is clearly the larger, so that one that swims along a diagonal keeps its view. A sheet with one view only waits a moment between two flips. A shorter animal faces as before, and one that sits on a player's head turns with them at once. Drawing only, the same on every peer and for one offline player.
+An animal whose frames are 24 px wide or more SHALL turn and not flip: to face the other side it passes through its up or down view, or through a `turn` picture where its sheet has one, and it leaves one view for another only once the new way is clearly the larger, so that one that swims along a diagonal keeps its view. The dogs, the hutía, the rat and the iguana have such a picture for when they stand or go, and El Viejo for when he is seen whole (`hunt_turn`, `return_turn`); no picture of a whole body is shown for one that hides. A sheet with one view only waits a moment between two flips. A shorter animal faces as before, and one that sits on a player's head turns with them at once. Drawing only, the same on every peer and for one offline player.
 
 #### Scenario: Solo, a shark comes about
 - **GIVEN** a solo player watching a reef shark that swims east
@@ -206,6 +206,19 @@ An animal whose frames are 24 px wide or more SHALL turn and not flip: to face t
 - **GIVEN** an animal whose frames have a `turn` animation
 - **WHEN** it turns
 - **THEN** that picture is shown, with no script edited
+
+### Requirement: The patrol's boats are seen from the side they show
+The coast guard's launch and the jet ski SHALL be drawn from the stern while they head up the picture and from the bow while they head down it, and from the side otherwise. One that turns right round SHALL be seen from an end for 0.4 s between its two sides. Its position, its searchlight and its rules stay as they are, and the drawn hull lies on the boat's position in every view. Drawing only, the same on every peer and for one offline player.
+
+#### Scenario: Solo, the lap goes round the point of the island
+- **GIVEN** a solo player on the beach and the launch on its lap
+- **WHEN** it turns north along the coast
+- **THEN** its stern and the wash behind it are seen, not its side sliding up the picture
+
+#### Scenario: It turns back
+- **GIVEN** a launch that heads east
+- **WHEN** it turns west
+- **THEN** its bow is seen for 0.4 s before its other side
 
 ### Requirement: What stands off the screen is drawn less often
 On each peer, a structure (a palm, a fire, a rain catcher, a raft and its site) on the screen or within 96 px of it SHALL have its look worked out every frame. One farther away SHALL have it worked out at least every 0.15 s, and its first frame SHALL be drawn wherever it is. A tall picture that turns see-through round whoever is behind it SHALL look for them only while some of it is on the screen, and SHALL be open in the frame it comes onto it. The same with one offline player and with four.

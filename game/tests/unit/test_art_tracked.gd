@@ -43,6 +43,8 @@ const CORD: PackedStringArray = ["f6dcb4", "d9a066", "c08a5a", "663931", "8f563b
 const LOOSE: Dictionary[String, Array] = {
 	"res://assets/art/creatures/jet_ski.png": [[31, 43, FOAM]],
 	"res://assets/art/creatures/patrol_boat.png": [[24, 34, RAIL], [58, 69, FOAM]],
+	"res://assets/art/creatures/jet_ski_ends.png": [[39, 57, FOAM]],
+	"res://assets/art/creatures/patrol_boat_ends.png": [[5, 27, RAIL], [56, 97, FOAM]],
 	"res://assets/art/creatures/cutter.png": [[38, 49, RAIL], [74, 87, FOAM]],
 	"res://assets/art/creatures/cutter_us.png": [[38, 49, RAIL], [74, 87, FOAM]],
 	"res://assets/art/creatures/esquife.png": [[30, 32, FOAM]],

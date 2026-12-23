@@ -533,6 +533,68 @@ func test_the_marks_of_a_hunter_drift_with_the_sea_on_a_crossing_alone() -> void
 
 # --- the raft's ropes ------------------------------------------------------------------------------
 
+# --- who turns -----------------------------------------------------------------------------------
+
+func test_solo_the_patrols_boats_come_about_and_are_seen_from_their_ends() -> void:
+	for id: StringName in [&"patrol_boat", &"jet_ski"]:
+		var rig := CreatureRig.make(self)
+		var boat := rig.creature(id, Vector2i(12, 12))
+		boat.state_id = PatrolRoute.State.LAP
+		var look := boat.get_node(^"PatrolLook") as PatrolLook
+		look.set_process(false)
+		boat.facing = Vector2.RIGHT
+		look.step(STEP_S)
+		assert_eq([look.view, look.mirrored], [CreatureAnim.SIDE, false], String(id))
+		boat.facing = Vector2.LEFT
+		var seen: Array[StringName] = []
+		var end_on_s: float = 0.0
+		for i: int in 60:
+			look.step(STEP_S)
+			if look.view != CreatureAnim.SIDE:
+				end_on_s += STEP_S
+				assert_false(look.hull.flip_h, "one picture for both ways")
+			if seen.is_empty() or seen[-1] != look.view:
+				seen.append(look.view)
+		assert_eq(seen, [CreatureAnim.DOWN, CreatureAnim.SIDE] as Array[StringName], "%s: its bow comes round, then its other side" % id)
+		assert_almost_eq(end_on_s, PatrolLook.COMES_ROUND_S, 2.0 * STEP_S)
+		assert_true(look.mirrored)
+		for way: Array in [[Vector2.UP, CreatureAnim.UP], [Vector2.DOWN, CreatureAnim.DOWN]]:
+			boat.facing = way[0]
+			for i: int in 60:
+				boat.position += (way[0] as Vector2) * 0.5
+				look.step(STEP_S)
+			assert_eq(look.view, way[1])
+			assert_eq(look.hull.animation, StringName("move_%s" % way[1]))
+			var picture: Vector2 = look.hull.sprite_frames.get_frame_texture(look.hull.animation, 0).get_size()
+			var corner: Vector2 = look.hull.position + look.hull.offset
+			assert_eq(corner.x, -picture.x * 0.5, "its middle on the boat's place")
+			assert_between(corner.y + picture.y, 8.0, 60.0, "its near end south of it")
+		# Along a diagonal it keeps the view it has.
+		boat.facing = Vector2(0.75, 0.7)
+		for i: int in 30:
+			look.step(STEP_S)
+		assert_eq(look.view, CreatureAnim.DOWN)
+
+
+func test_an_animal_that_comes_about_shows_the_front_of_it() -> void:
+	var art := load(CreatureArt.STANDARD_PATH) as CreatureArt
+	for row: Array in [[&"stray_dog", &"move", &"turn"], [&"stray_dog", &"idle", &"turn"], [&"perro_jibaro", &"move", &"turn"], [&"hutia", &"move", &"turn"],
+			[&"rata", &"move", &"turn"], [&"iguana", &"move", &"turn"], [&"el_viejo", &"hunt", &"hunt_turn"], [&"el_viejo", &"guard", &""], [&"perro_jibaro", &"growl", &""]]:
+		var data := GameState.content.get_entry(&"creatures", row[0]) as CreatureData
+		var anim := CreatureAnim.new()
+		for i: int in 30:
+			anim.observe(Vector2(i, 0.0), STEP_S)
+			anim.update(data.sprite_frames, art.entry(data.id), row[1], Vector2.RIGHT, STEP_S)
+		var shown: Array[StringName] = []
+		for i: int in 30:
+			anim.observe(Vector2(30 - i, 0.0), STEP_S)
+			var now: StringName = anim.update(data.sprite_frames, art.entry(data.id), row[1], Vector2.LEFT, STEP_S)
+			if String(now).ends_with("turn") and (shown.is_empty() or shown[-1] != now):
+				shown.append(now)
+				assert_true(CreatureAnim.flipped(now, anim.facing_drawn), "its head the new way already")
+		assert_eq(shown, ([] if row[2] == &"" else [row[2]]) as Array, "%s %s" % [row[0], row[1]])
+
+
 func test_who_pulls_a_rope_of_the_raft_works_at_it_with_both_hands() -> void:
 	var crossing := _crossing(&"raft")
 	var body := crossing.body_of(1)

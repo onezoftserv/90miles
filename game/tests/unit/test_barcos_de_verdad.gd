@@ -61,7 +61,12 @@ func test_every_boat_is_as_long_as_its_people() -> void:
 			assert_between(count, 1, ArtTuning.standard().max_creature_frames, "%s %s" % [sheet, animation])
 			for index: int in count:
 				var used: Rect2i = _used(frames.get_frame_texture(animation, index))
-				assert_gte(float(used.size.x), PERSON.x * float(ABOARD[sheet]), "%s %s %d" % [sheet, animation, index])
+				# del-agua-a-la-balsa: seen from its bow or its stern its length goes up the picture.
+				var end_on: bool = String(animation).ends_with("_up") or String(animation).ends_with("_down")
+				if end_on:
+					assert_between(float(used.size.x), PERSON.x * 1.2, float(used.size.y), "%s %s %d is seen end-on" % [sheet, animation, index])
+				else:
+					assert_gte(float(used.size.x), PERSON.x * float(ABOARD[sheet]), "%s %s %d" % [sheet, animation, index])
 				assert_gte(float(used.size.y), PERSON.y * 0.75, "%s %s %d stands out of the water" % [sheet, animation, index])
 
 

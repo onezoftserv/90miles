@@ -11,6 +11,8 @@ const HOLD: float = 1.3
 const TURN_S: float = 0.09
 const FLIP_S: float = 0.18
 
+## How long it shows the up or the down view on its way to the other side: a boat comes round slower than a fish.
+var through_s: float = TURN_S
 ## The facing to draw now.
 var drawn: Vector2 = Vector2.ZERO
 var _since_s: float = INF
@@ -41,7 +43,7 @@ func step(way: Vector2, views: bool, delta: float) -> Vector2:
 	if turns_back and views:
 		# Round by the view nearer to its way.
 		drawn = Vector2(0.0, -1.0 if way.y < 0.0 else 1.0)
-		_through_s = TURN_S
+		_through_s = through_s
 		_since_s = 0.0
 		return drawn
 	if turns_back and _since_s < FLIP_S:
