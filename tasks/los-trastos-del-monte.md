@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `los-trastos-del-monte` (2026-12-22): the places of the wild drawn again as big as they are beside a person: the almendrón (three cars: beached, with its drums, mended), the bus stop, the billboard, the antenna, the dead light, the wells, the pool, the quarry, the caves, the nests and the wedding; the pool and the pit lie under whoever walks round them, and a sign behind a tall picture shows through it, through a hole cut on the pixel grid. Drawing only. `test_los_trastos_del_monte.gd` (1 player, offline)
