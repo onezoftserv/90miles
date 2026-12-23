@@ -32,6 +32,11 @@ func can_interact(_creature: Creature) -> bool:
 	return state == State.QUIET
 
 
+## lo-que-no-responde: a player with less energy than a kick costs reads why before holding.
+func wait_key(by: PlayerBody) -> StringName:
+	return &"no_strength" if by.meters.energy < ThreatTuning.standard().kick_energy else &""
+
+
 ## la-cangrejera-no-tapa (player-movement "A nest is a thing"): a mound of sand, not an animal to shoo:
 ## the nearest wins between it and what lies beside it.
 func interact_priority() -> int:

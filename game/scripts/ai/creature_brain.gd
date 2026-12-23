@@ -89,6 +89,12 @@ func can_interact(_creature: Creature) -> bool:
 	return true
 
 
+## lo-que-no-responde: the line that says why `by`'s press would do nothing now, "" when it would answer. Read
+## on every peer from the synced state.
+func wait_key(_by: PlayerBody) -> StringName:
+	return &""
+
+
 ## Its shoo prompt's interaction priority: 1 beats the ground's 0 (a gull over its palm); a
 ## machine that stays by a rider ranks itself lower (creature-perch-ride).
 func interact_priority() -> int:

@@ -94,6 +94,11 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 @export var over_sound_id: StringName = &"raid_over"
 
 
+## The one the game ships: what every peer reads.
+static func standard() -> ThreatTuning:
+	return load(STANDARD_PATH) as ThreatTuning
+
+
 ## Whether island `index` (1-based) of the run has a nest and a raid.
 func has_raid(index: int) -> bool:
 	return index >= first_raid_index
