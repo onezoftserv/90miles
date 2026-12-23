@@ -1,8 +1,8 @@
 extends GutTest
 ## vale-la-pena (npcs-dialogue "What a companion gives"): each companion gives the party something it can
 ## feel, with exactly 1 player, offline (no hosting, no port, no second peer). The pure rules read from
-## the companions' own data; then the real shell: once an island one who finds things tosses one to the
-## lone player, only while it lacks nothing and never twice on an island; a nurse beside a hurt player
+## the companions' own data; then the real shell: one who finds things tosses one to the lone player as
+## an island begins and again on a long stay, only while it lacks nothing and never the same one twice; a nurse beside a hurt player
 ## gives health back while they are up; and at sea Papo plugs a leak by himself and beaches the raft
 ## with less harm.
 
@@ -66,6 +66,13 @@ func _step(seconds: float) -> void:
 		left -= 0.25
 
 
+# Fed and watered, so its badge asks for nothing.
+func _well(member: CompanionKeeper.Member) -> void:
+	member.flask = member.npc.companion.flask_max
+	member.state.thirst = CompanionState.FULL
+	member.state.hunger = CompanionState.FULL
+
+
 # The pick-ups of `item_id` lying on the island now.
 func _lying(item_id: StringName) -> Array[WorldItem]:
 	var found: Array[WorldItem] = []
@@ -92,7 +99,7 @@ func test_every_companion_gives_something() -> void:
 
 # --- what one finds ---------------------------------------------------------------------------------
 
-func test_solo_one_find_an_island_tossed_to_the_player() -> void:
+func test_solo_a_find_tossed_to_the_player_and_more_on_a_long_stay() -> void:
 	var body := await _run()
 	var member := _along(&"yusnavy", body)
 	var find: StringName = member.npc.companion.brings[0]
@@ -105,13 +112,19 @@ func test_solo_one_find_an_island_tossed_to_the_player() -> void:
 	var tossed: WorldItem = lying.back()
 	assert_lte(tossed.global_position.distance_to(body.global_position), 2.0 * PlayerBody.TILE_SIZE, "at their feet")
 	assert_true(tossed.fly_from.is_finite(), "it is seen flying")
-	_step(member.npc.companion.brings_after_s * 3.0)
-	assert_eq(_lying(find).size(), before + 1, "one an island, no more")
-	# An island begun again, or a run gone on with, gives no second one: the run's claims remember it.
-	member.brought_load = -1
-	member.bring_s = 0.0
-	_step(member.npc.companion.brings_after_s + 1.0)
-	assert_eq(_lying(find).size(), before + 1, "never twice on one island")
+	_step(member.npc.companion.brings_every_s - 5.0)
+	assert_eq(_lying(find).size(), before + 1, "the next takes minutes")
+	_well(member)
+	_step(10.0)
+	assert_eq(_lying(find).size(), before + 2, "a long stay gives another")
+	# An island begun again, or a run gone on with, gives the same ones no second time: the run's claims
+	# remember them, and it ends with as many as the island has.
+	for turn: int in member.npc.companion.brings_most + 2:
+		member.brought = 0
+		member.bring_s = 0.0
+		_well(member)
+		_step(member.npc.companion.brings_after_s + 1.0)
+	assert_eq(_lying(find).size(), before + member.npc.companion.brings_most, "no more than the island has")
 
 
 func test_one_that_lacks_something_finds_nothing_until_it_is_seen_to() -> void:

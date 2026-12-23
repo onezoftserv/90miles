@@ -44,7 +44,7 @@ max_swim_tiles = 12
 seats = 0
 last_island_call = &"phone_call"
 last_island_call_flag = &"yunior_el_telefono_done"
-brings = Array[StringName]([&"driftwood", &"rope", &"cloth", &"nails"])
+brings = Array[StringName]([&"driftwood", &"coco", &"nails", &"cloth", &"coco", &"rope"])
 
 [sub_resource type="Resource" id="Condition_charger"]
 script = ExtResource("8_condition")
