@@ -506,6 +506,7 @@
 "Guardado: %s": "Saved: %s",
 "Guardar en un archivo": "Save as a file",
 "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE": "THE LAST TIME THE GAME CLOSED SUDDENLY",
+"LA ÚLTIMA VEZ QUE JUGASTE": "THE LAST TIME YOU PLAYED",
 "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo».": "The game closed suddenly last time. Tell us in Settings, \"Report a problem.\"",
 "No se pudo guardar. Usa «Copiar».": "It could not be saved. Use \"Copy.\"",
 "¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:": "What were you doing when it happened? When you send it, write it here:",
@@ -531,6 +532,6 @@
 "Salir de la partida": "Leave the game",
 "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí.": "If %s saved the run you share (island %d), let them open it in their game. You come in here.",
 "¿Hospedar otro viaje?": "Host another run?",
-"¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión.": "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and tick 90 Millas. And make sure you all have the same version.",
+"¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión.": "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and check 90 Millas. And make sure you all have the same version.",
 "¿Salir de la partida?": "Leave the game?"
 }

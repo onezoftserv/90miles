@@ -655,6 +655,9 @@ msgstr "Playing from another house"
 msgid "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE"
 msgstr "THE LAST TIME THE GAME CLOSED SUDDENLY"
 
+msgid "LA ÚLTIMA VEZ QUE JUGASTE"
+msgstr "THE LAST TIME YOU PLAYED"
+
 msgid "La balsa"
 msgstr "The raft"
 
@@ -1574,7 +1577,7 @@ msgid "¿Hospedar otro viaje?"
 msgstr "Host another run?"
 
 msgid "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
-msgstr "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and tick 90 Millas. And make sure you all have the same version."
+msgstr "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and check 90 Millas. And make sure you all have the same version."
 
 msgid "¿No entra nadie? Que hospede alguien más: hay casas donde no se puede."
 msgstr "Can't anybody get in? Let a friend host: in some homes it can't be done."
