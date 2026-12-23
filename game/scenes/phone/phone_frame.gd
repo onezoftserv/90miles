@@ -3,8 +3,8 @@ extends Node
 ## con-los-dedos: the game on a phone. The game itself (GameShell) is the one a computer runs, drawn in a
 ## view of exactly 640×360 in the middle of the glass; this is what stands round it: the scale that fits,
 ## the touch buttons over it and in the bars at its sides, each finger's way to the right place, and
-## the phone's own habits (the back gesture, leaving the app). The project starts here only with the
-## "mobile" feature (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
+## the phone's own habits (the back gesture, leaving the app). On a phone PhoneDoor brings the program here once
+## the game is ready (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const EVEN_DOTS: Shader = preload("res://scenes/phone/even_dots.gdshader")
@@ -503,8 +503,11 @@ func _input(event: InputEvent) -> void:
 
 # con-mando-y-teclas: whether the player plays on the glass or with something in their hands.
 func _watch_hands(event: InputEvent) -> void:
-	nap.touched()
-	_stirred = true
+	var pushed := event as InputEventJoypadMotion
+	# A stick at rest drifts: nobody is there.
+	if pushed == null or absf(pushed.axis_value) >= InputLabels.PUSHED:
+		nap.touched()
+		_stirred = true
 	var touch := event as InputEventScreenTouch
 	if touch != null and touch.pressed:
 		_down[touch.index] = true

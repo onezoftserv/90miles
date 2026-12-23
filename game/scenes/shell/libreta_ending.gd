@@ -39,6 +39,8 @@ const PHOTO: Vector2 = Vector2(250.0, 132.0)
 const ACTIONS: Array[StringName] = [&"ui_accept", &"interact"]
 const HINT: String = "Pulsa para seguir"
 const HINT_KNOWN: String = "Pulsa para seguir · %s: al resumen"
+## con-los-dedos: the glass has no button over an ending; the phone's own back leaves it.
+const PHONE_BACK: String = "«Atrás» del teléfono"
 ## las-estampas: the shade over the libreta (as before), and how long it takes to come down over the
 ## picture once the scene's pages are read.
 const SHADE_ALPHA: float = 0.92
@@ -201,7 +203,8 @@ func _input(event: InputEvent) -> void:
 
 # The keys of the device in hand.
 func _say_keys() -> void:
-	var said: String = Habla.t(HINT_KNOWN) % InputLabels.close_label(InputLabels.current) if known else Habla.t(HINT)
+	var way_out: String = Habla.t(PHONE_BACK) if TouchNames.glass() else InputLabels.close_label(InputLabels.current)
+	var said: String = Habla.t(HINT_KNOWN) % way_out if known else Habla.t(HINT)
 	if hint.text != said:
 		hint.text = said
 

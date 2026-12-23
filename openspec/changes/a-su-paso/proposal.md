@@ -19,4 +19,4 @@ On a phone alone:
 
 - Specs: `phone-play`.
 - **Windows looks and plays the same**: `PhonePace` is used by `PhoneFrame`, which a computer never starts, and the box is put in by `FingerMenus`. The settings file has one more yes-or-no.
-- The world moves at the same speed either way: its steps are 60 a second, two to a picture at 30.
+- The world moves at the same speed either way: at 30 it takes half the steps, each twice as long (`telefono-humilde`).

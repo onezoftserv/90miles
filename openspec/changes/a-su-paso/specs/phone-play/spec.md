@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: An even pace on every phone
-A phone SHALL be asked for 60 pictures a second, or for 30 until the game is closed once it has drawn fewer than 50 a second for 8 seconds in a row of play. Menus and loads SHALL NOT count. The world SHALL move at the same speed at either. A computer SHALL draw as it did.
+A phone SHALL be asked for 60 pictures a second, or for 30: until the game is closed once it has drawn fewer than 50 a second for 8 seconds in a row of play, while "Gastar menos batería" is ticked, and while nobody touches it (`telefono-humilde`). Menus and loads SHALL NOT count. The world SHALL move at the same speed at either. A computer SHALL draw as it did.
 
 #### Scenario: A phone that cannot, alone
 - **GIVEN** exactly 1 player in a run on a phone, with no network

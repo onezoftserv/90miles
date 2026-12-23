@@ -3,12 +3,13 @@ extends RefCounted
 ## en-la-mano: what the game says on a phone in the place of a line that names keys, a gamepad or a computer.
 ## The shared lines stay as they are: PhoneFrame puts these before them while it stands, and takes them away.
 
-## A menu's line, as it is written in Spanish, and what a phone reads: Spanish, English.
+## A menu's line, as it is written in Spanish, and what a phone reads: Spanish, English. They stay with a gamepad or
+## keys in hand (con-mando-y-teclas), so each is true of a finger and of a button.
 const MENUS: Dictionary[String, Array] = {
-	"Zafarse manteniendo la tecla": ["Zafarse dejando el dedo puesto", "Break free by keeping your finger down"],
-	"Un toque en vez de mantener la tecla": ["Un toque en vez de dejar el dedo puesto", "One tap instead of keeping your finger down"],
-	"Vibración del mando": ["Vibración del teléfono", "Phone vibration"],
-	"Las teclas y los botones del mando para cada cosa.": ["Qué hace cada botón de la pantalla.", "What each button on the screen does."],
+	"Zafarse manteniendo la tecla": ["Zafarse manteniendo el botón", "Break free by holding the button"],
+	"Un toque en vez de mantener la tecla": ["Un toque en vez de mantener el botón", "One tap instead of holding the button"],
+	"Vibración del mando": ["Vibración", "Vibration"],
+	"Las teclas y los botones del mando para cada cosa.": ["Qué hace cada botón.", "What each button does."],
 	"Tu nombre, la pantalla, la escala y el volumen.": ["Tu nombre, el idioma, las letras y el volumen.", "Your name, the language, the letters and the volume."],
 	"Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777.": ["Abre una partida para hasta 4 jugadores y manda la invitación por mensaje.", "Open a game for up to 4 players and send the invitation in a message."],
 	"No se pudo guardar lo de este viaje: mira si queda espacio en el disco.": ["No se pudo guardar lo de este viaje: mira si queda espacio en el teléfono.", "This run could not be saved: see if the phone has room."],

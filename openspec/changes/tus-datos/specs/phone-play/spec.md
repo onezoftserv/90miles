@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: What the game knows of a player
-A phone's copy SHALL say, from its credits and with no network, what it keeps on the phone, what leaves it when playing with others and to whom, what a report carries, which permissions it has, and where to ask, in Spanish and English. The same text SHALL stand in `docs/release/privacy.md`. The copy SHALL ask for no permission that the text does not name, SHALL be left out of Android's backup, and SHALL call no web address.
+A phone's copy SHALL say, from its credits and with no network, what it keeps on the phone, what leaves it when playing with others and to whom, what a report carries, which permissions it has, and where to ask, in Spanish and English. The same text SHALL stand in `docs/release/privacy.md`. The copy SHALL ask for no permission that the text does not name, and SHALL call no web address.
 
 #### Scenario: Alone with no network
 - **GIVEN** exactly 1 player on a phone with no network

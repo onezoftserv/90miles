@@ -64,6 +64,8 @@ var _worded: Callable = Callable()
 # ultima-vuelta: and what writes its header again.
 var _headed: Callable = Callable()
 var _worded_for: InputLabels.Device = InputLabels.Device.KEYBOARD
+## con-mando-y-teclas: a phone's glass and a real gamepad are one device with two names for its buttons.
+var _worded_glass: bool = false
 # lo-justo: the card's left edge, which follows its width.
 var _left: float = UNDER_ROWS.x
 
@@ -152,7 +154,7 @@ func _process(delta: float) -> void:
 		return
 	_shown_s += delta
 	_left_s -= delta
-	if _worded.is_valid() and _worded_for != InputLabels.current:
+	if _worded.is_valid() and (_worded_for != InputLabels.current or _worded_glass != TouchNames.glass()):
 		_lay_out(header_label.text, _words_now(_body))
 	_step_down()
 	if _left_s <= 0.0:
@@ -204,6 +206,7 @@ func _next() -> void:
 # The page's words for the device in use now, in the language of now; `written` for a page nobody writes again.
 func _words_now(written: String) -> String:
 	_worded_for = InputLabels.current
+	_worded_glass = TouchNames.glass()
 	return _worded.call() as String if _worded.is_valid() else written
 
 

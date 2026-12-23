@@ -28,14 +28,14 @@ Aquí nadie se ríe del que se tiró al mar. El que se ríe es él: de la cola, 
 Lo que te espera
 
 • Más de una docena de maneras de salir de un cayo. Una balsa. Un carro de los cincuenta que flota. Una caguama agradecida. El bote de un pescador que todavía no sabe que te va a llevar.
-• Seis cayos por viaje, de nueve clases. Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer. Se reparten distinto cada vez.
+• Seis cayos por viaje, de nueve clases. Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer. Los dos primeros son siempre los mismos; los del medio cambian cada vez.
 • Un mar con carácter. Rayos, trombas, golpes de mar y tiburones. En tierra, cangrejos que vienen de noche, en cola, como pa'l pan.
 • Gente. Tomás, ochenta años y tercer intento. Un turista que sigue esperando la toalla. La presidenta del Comité de un cayo con tres vecinos y una chiva. El final depende de quién llegó.
 • Dominó. De noche, junto a la candela. Los cangrejos se comen lo que dejaste destapao.
 
 En el teléfono
 
-El mismo juego de la computadora, entero, con el teléfono de lado: la palanca a la izquierda, los botones a la derecha, y los menús y la jaba, tocándolos. Un viaje completo dura entre una hora y hora y media, y se deja a medias cuando quieras. Si te llaman, el juego para y se guarda; con socios, ellos ven que estás al teléfono y te esperan un rato.
+El mismo juego de la computadora, entero, con el teléfono de lado: la palanca a la izquierda, los botones a la derecha, y los menús y la jaba, tocándolos. Un viaje completo dura entre una hora y hora y media, y en tierra se puede guardar para otro día, pero ese cayo lo empiezas de nuevo. Si te llaman, el juego para y se guarda; con socios, ellos ven que estás al teléfono y te esperan un rato.
 
 Qué teléfono hace falta
 
@@ -55,7 +55,7 @@ Hay malas palabras; en Ajustes puedes marcar «Sin malas palabras». Hay violenc
 
 Tus datos
 
-Sin cuenta, sin anuncios y sin compras. El juego no recoge na'. Jugando con otros te conectas directo con el que hospeda, así que juega con gente que conozcas.
+Sin cuenta, sin anuncios y sin compras. El juego no nos manda na'. Jugando con otros, tu nombre y lo que haces van directo a quien hospeda, así que juega con gente que conozcas.
 
 Está hecho con ayuda de inteligencia artificial, dirigida por su autor. Mientras juegas no se genera nada con IA.
 

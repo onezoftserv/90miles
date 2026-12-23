@@ -556,6 +556,9 @@ msgstr "Endings"
 msgid "Fuentes"
 msgstr "Fonts"
 
+msgid "Fuera del aro: correr"
+msgstr "Past the ring: run"
+
 msgid "Gastar menos batería"
 msgstr "Use less battery"
 
@@ -597,9 +600,6 @@ msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
 msgid "Hasta aquí por hoy"
 msgstr "That's it for today"
-
-msgid "Hasta el borde: correr"
-msgstr "To the edge: run"
 
 msgid "Hay pelos y sombreros que se ganan en el camino."
 msgstr "There are hairstyles and hats to win along the way."
@@ -1542,6 +1542,9 @@ msgstr "Your first landing with somebody from the cays!"
 
 msgid "¡Tu viaje más rápido! Antes: %s."
 msgstr "Your fastest run to la Yuma! Before: %s."
+
+msgid "«Atrás» del teléfono"
+msgstr "the phone's Back"
 
 msgid "¿?"
 msgstr "???"

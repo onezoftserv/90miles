@@ -7,8 +7,8 @@ The Android copy SHALL carry a layered icon drawn from the game's icon, whose sa
 - **WHEN** a phone cuts the icon into a circle
 - **THEN** the sail, the sun and the balsero are inside it
 
-#### Scenario: The start, alone, on a phone in its light colours
-- **GIVEN** exactly 1 player and no network
+#### Scenario: The start
+- **GIVEN** exactly 1 player, no network and a phone in its light colours
 - **WHEN** they tap the icon
 - **THEN** they see the raft at sunset on the game's dark blue, then that blue alone for a moment at most
 - **AND** the title comes up out of it in under half a second

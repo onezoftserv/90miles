@@ -86,13 +86,13 @@ func test_the_phone_shakes_with_a_hit_and_a_softer_one_is_shorter() -> void:
 	assert_eq(_felt.size(), 4)
 
 
-func test_comodidad_turns_it_off_and_on_by_the_phones_name() -> void:
+func test_comodidad_turns_it_off_and_on_whoever_shakes() -> void:
 	var frame := _frame()
 	var comfort := COMFORT.instantiate() as ComfortScreen
 	frame.shell.add_child(comfort)
 	comfort.changed.connect(func() -> void: PadShake.on = frame.shell.settings.vibration)
 	comfort.ask(frame.shell.settings)
-	assert_eq(tr(comfort.vibration_box.text), "Vibración del teléfono")
+	assert_eq(tr(comfort.vibration_box.text), "Vibración")
 	comfort.vibration_box.button_pressed = false
 	comfort.vibration_box.button_pressed = true
 	assert_eq(_felt.size(), 1, "felt as it is turned on")
@@ -106,11 +106,11 @@ func test_a_phones_words_come_first_and_the_shared_ones_come_back() -> void:
 	assert_eq(Habla.t(line), "Gamepad vibration")
 	var frame := _frame()
 	Habla.set_locale("en")
-	assert_eq(Habla.t(line), "Phone vibration")
+	assert_eq(Habla.t(line), "Vibration")
 	assert_eq(Habla.t("Volver"), "Back", "every other line is the game's")
 	assert_eq(HudText.load_default().line(&"rest_get_up", "en"), "Tap to get up")
 	Habla.set_locale("es")
-	assert_eq(Habla.t(line), "Vibración del teléfono")
+	assert_eq(Habla.t(line), "Vibración")
 	assert_eq(HudText.load_default().line(&"rest_get_up", "es"), "Toca pa' levantarte")
 	assert_string_contains(NetBackendTable.load_shipped().failure_text(NetFailure.Reason.PORT_UNAVAILABLE, [7777], "es"), "7777. Si hay otra partida abierta en este teléfono")
 	remove_child(frame)

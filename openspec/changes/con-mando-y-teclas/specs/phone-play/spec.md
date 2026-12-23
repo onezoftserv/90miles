@@ -25,3 +25,40 @@ On a phone, a press of a real gamepad, or of a key bound to an action while no t
 - **GIVEN** exactly 1 player on a phone with only a gamepad
 - **WHEN** they open the credits
 - **THEN** a button has the focus, "Licencias" is reached and opened, and up and down read its text to the end
+
+#### Scenario: A stick that drifts
+- **GIVEN** exactly 1 player who left the phone on the title with a gamepad paired
+- **WHEN** its stick trembles at rest for three minutes
+- **THEN** the phone may put its screen out, as with no gamepad
+
+## MODIFIED Requirements
+
+### Requirement: Words for a phone
+On a phone played with fingers no menu line and no HUD line that can be shown SHALL name a key, a keyboard, a gamepad, a mouse or this computer, in Spanish or in English. With a gamepad or keys in hand the lines of play and "Controles" SHALL name theirs. A computer SHALL read the same lines as before.
+
+#### Scenario: Asleep
+- **WHEN** a player on a phone sleeps, alone
+- **THEN** the line says to tap to get up, and a tap anywhere does it without pressing what is under the finger
+
+#### Scenario: A trade with a gamepad
+- **GIVEN** exactly 1 player on a phone with a gamepad in hand
+- **WHEN** a trade opens
+- **THEN** the line on what is held out names the gamepad's buttons and nothing to tap
+
+### Requirement: The phone shakes
+On a phone played with fingers, each sound that shakes a gamepad SHALL shake the phone instead, for no longer than it would shake the gamepad, and a softer one for less time. With a gamepad in hand the gamepad SHALL shake and not the phone, and with keys nothing. The box in Comodidad SHALL turn it off and on for both. A computer SHALL shake only a gamepad in use.
+
+#### Scenario: A blow
+- **WHEN** a player on a phone is hit
+- **THEN** the phone shakes once, for less than half a second
+
+#### Scenario: Turned off
+- **WHEN** the box is not ticked
+- **THEN** nothing shakes
+
+### Requirement: A bag for a finger
+On a phone played with fingers, the slots of the player's bag SHALL be drawn between the stick and the other thumb's buttons, each as wide as that room allows and at most 34 of the picture's pixels, clear of every button and of the stick, with 12, 14 or 16 slots. On a computer the bag SHALL look and work as before.
+
+#### Scenario: Fourteen slots on a wide phone
+- **WHEN** a player alone wears the belt on a 20:9 phone
+- **THEN** the fourteen slots are 34 pixels wide, and the weight and the item's line stand beside them

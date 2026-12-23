@@ -278,11 +278,44 @@ func test_controles_lists_what_a_gamepad_and_the_keys_do_when_one_is_in_hand() -
 		assert_eq(card.find_child("Glass", true, false) == null, held)
 		if held:
 			assert_eq(card.grid.columns, 3)
+			assert_false(card.shown.has(&"fullscreen"), "a phone's picture always fills its glass")
 			for id: Variant in card.shown:
 				assert_false(TouchNames.has(" ".join(card.shown[id])), str(id))
 			assert_true(Rect2(Vector2.ZERO, PhoneFit.BASE).encloses(card.panel.get_global_rect()), "all of it is on the picture")
 		card.queue_free()
 		await _frames(1)
+
+
+func test_the_first_steps_page_names_what_is_in_the_hand_now() -> void:
+	await _run()
+	var card: LibretaCard = LibretaKeeper.of(frame.shell.session).card
+	card.clear()
+	var named := func() -> String: return InputLabels.label_for(&"interact", InputLabels.current)
+	card.show_page("Cómo se juega", named.call() as String, 30.0, false, true, named)
+	await _frames(2)
+	assert_true(TouchNames.has(card.text_shown()), card.text_shown())
+	_hear(_button(JOY_BUTTON_DPAD_UP, true))
+	_hear(_button(JOY_BUTTON_DPAD_UP, false))
+	await _frames(3)
+	assert_true(TouchNames.away)
+	assert_false(TouchNames.has(card.text_shown()), "the gamepad's: " + card.text_shown())
+	_hear(_touch(Vector2(1200.0, 300.0), true))
+	_hear(_touch(Vector2(1200.0, 300.0), false))
+	await _frames(6)
+	assert_true(TouchNames.has(card.text_shown()), "and the glass's again: " + card.text_shown())
+
+
+func test_a_stick_that_drifts_is_nobody_there() -> void:
+	_title()
+	await _frames(2)
+	frame.nap._still_s = PhoneNap.LEFT_ALONE_S
+	frame._stirred = false
+	frame._watch_hands(_pull(JOY_AXIS_LEFT_X, 0.05))
+	assert_eq(frame.nap._still_s, PhoneNap.LEFT_ALONE_S, "the phone may still sleep")
+	assert_false(frame._stirred)
+	frame._watch_hands(_pull(JOY_AXIS_LEFT_X, 0.8))
+	assert_eq(frame.nap._still_s, 0.0)
+	assert_true(frame._stirred)
 
 
 func test_a_computer_puts_nothing_away() -> void:

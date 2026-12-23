@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The glass explained
-On a phone "Controles" SHALL show the glass of that phone in small, with every button that play has on it in its place and what it does in words, with no words over a button, and SHALL say how to walk, how to run and what is tapped where it is, in Spanish and in English. On a computer it SHALL stay the list of keys and gamepad buttons.
+On a phone played with fingers "Controles" SHALL show the glass of that phone in small, with every button that play has on it in its place and what it does in words, with no words over a button, and SHALL say how to walk, how to run and what is tapped where it is, in Spanish and in English. Opened with a gamepad or keys in hand, and on a computer, it SHALL be the list of keys and gamepad buttons.
 
 #### Scenario: Alone in a run
 - **GIVEN** exactly 1 player in a run on a phone, with no network

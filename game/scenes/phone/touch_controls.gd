@@ -314,7 +314,7 @@ func set_mode(to: Mode) -> void:
 	_steer()
 
 
-# The pages of an ending turn with a tap; there is nothing to go back to.
+# The pages of an ending turn with a tap, and one read before is left with the phone's own back.
 func _ending_shown() -> bool:
 	var summary := shell.screen as SummaryScreen
 	return summary != null and summary.ending != null
