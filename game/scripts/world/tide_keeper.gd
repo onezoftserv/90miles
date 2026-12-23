@@ -61,6 +61,8 @@ signal surged(level: int)
 
 const NAME: StringName = &"Tide"
 const CACHE_NAME: StringName = &"Cache"
+## la-cueva-se-ve: GrowthView.LAID_GROUP, by its name alone: this script is read by the HUD, and that one is not.
+const LAID_GROUP: StringName = &"laid_on_growth"
 const HOST_ID: int = CoopSession.HOST_ID
 const CREATURES_NAME: StringName = &"Creatures"
 const TILE: float = float(IslandLayout.TILE)
@@ -198,6 +200,18 @@ static func of(session: CoopSession) -> TideKeeper:
 	return session.get_node_or_null(NodePath(NAME)) as TideKeeper
 
 
+## la-cueva-se-ve: the ground of the chamber and of the tide mark, in the world, for the plants to keep off
+## (GrowthView, which finds this node by LAID_GROUP): a crown over the hollow hides the whole find.
+func laid_on() -> Array[Rect2]:
+	var grounds: Array[Rect2] = []
+	var cells: Array[Vector2i] = chamber.duplicate()
+	if mark != TideBand.NO_CELL:
+		cells.append(mark)
+	for cell: Vector2i in cells:
+		grounds.append(Rect2(to_global(Vector2(cell) * TILE), Vector2.ONE * TILE))
+	return grounds
+
+
 ## Every peer: reads `built` and takes over the ground of `session`. Call once, with this node in it.
 func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tuning: TideTuning = null) -> void:
 	tuning = with_tuning if with_tuning != null else TideTuning.standard()
@@ -246,6 +260,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 		cache.hold_time_s = tuning.cache_hold_s
 		cache.interacted.connect(_on_cache_searched)
 		add_child(cache)
+		add_to_group(LAID_GROUP)
 	if session != null:
 		var base: TerrainQuery = built.terrain
 		if session.terrain == base or session.terrain == null:
