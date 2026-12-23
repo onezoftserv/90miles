@@ -1809,6 +1809,9 @@ func _choose(agent: Agent) -> void:
 		_note("peer %d: breather (thirst %.0f)" % [agent.peer, meters.thirst])
 		_begin_wait(agent, body.global_position, meters.tuning.breather_delay_s + breathe_to / meters.tuning.breather_energy_per_s)
 		return
+	# vale-la-pena: what is in the bag goes to the companion who is worse off, not into its own mouth.
+	if _share(agent):
+		return
 	if meters.thirst < drink_at:
 		if _feed(agent, DataEnums.Meter.THIRST):
 			return
@@ -2424,7 +2427,7 @@ func _run_task(agent: Agent) -> void:
 		_clear(agent)
 		return
 	# vale-la-pena: the raft can go now: what was being looked for a companion waits for the next island.
-	if not agent.mate_task.is_empty() and agent.task == agent.mate_task and int(agent.task_s) != int(agent.task_s - dt) and not _mates_dire() and _way_clear():
+	if not agent.mate_task.is_empty() and agent.task == agent.mate_task and int(agent.task_s) != int(agent.task_s - dt) and not _mates_low(MATE_DIRE_AT) and _way_clear():
 		_clear(agent)
 		return
 	# el-novato: something it steps away from can stand by the very cell it walks to. A novice stepped up
@@ -2680,6 +2683,10 @@ func _launch(agent: Agent) -> void:
 		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
 			_clear(agent)
 			return
+		# vale-la-pena: the wait for the dark is the time to see to a companion who asks.
+		if not _way_clear() and _mate_errands < MATE_ERRANDS and _mates_low(MATE_ASKS_AT):
+			_clear(agent)
+			return
 		# bien-comio-y-dormio: the wait for the dark is a good time to lie down.
 		if _rest_wanted(agent) and not _rest_goal(agent).is_empty():
 			_clear(agent)
@@ -2905,6 +2912,28 @@ func _step_mates(keeper: NpcKeeper, delta: float) -> void:
 			_note("%s is %s (thirst %.0f hunger %.0f)" % [id, end, member.state.thirst, member.state.hunger])
 
 
+# A companion who asks and is worse off than the bot (by as much as makes a teammate go first) gets what
+# is in the bag.
+func _share(agent: Agent) -> bool:
+	if policy == Policy.IDLE or companions.is_empty():
+		return false
+	for mate: CompanionBody in _mates():
+		var block: CompanionData = mate.data.companion
+		var state: CompanionState = CompanionState.of_node(mate)
+		if not block.has_meters:
+			continue
+		for drink: bool in [true, false]:
+			var level: float = state.thirst if drink else state.hunger
+			var mine: float = agent.body.meters.thirst if drink else agent.body.meters.hunger
+			if level > MATE_ASKS_AT or level > mine - 10.0:
+				continue
+			var slot: int = _mate_slot(agent.body, block, drink)
+			if slot >= 0:
+				_begin_hand(agent, mate, agent.body.inventory.slots[slot].item_id)
+				return true
+	return false
+
+
 # What a player who reads the badges does for a companion: the cure it asks for, a drink into a dry
 # flask (one that is not the last while nobody is parched), a meal when it says it is hungry. The
 # player's own thirst and hunger come first (`_choose`).
@@ -2983,11 +3012,11 @@ func _errand(agent: Agent) -> bool:
 	return true
 
 
-# Whether a companion is so low that the raft waits for them.
-func _mates_dire() -> bool:
+# Whether a companion's thirst or hunger is down to `level`.
+func _mates_low(level: float) -> bool:
 	for mate: CompanionBody in _mates():
 		var state: CompanionState = CompanionState.of_node(mate)
-		if mate.data.companion.has_meters and (state.thirst <= MATE_DIRE_AT or state.hunger <= MATE_DIRE_AT):
+		if mate.data.companion.has_meters and (state.thirst <= level or state.hunger <= level):
 			return true
 	return false
 
