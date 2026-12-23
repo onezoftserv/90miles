@@ -8,7 +8,7 @@ Day-night cycle, weather states, tides and the hurricane boss.
 ### Requirement: Day cycle
 A day SHALL last 12 real minutes: dawn 1, day 5, dusk 1, night 5. One in-game hour is 30 real seconds and the clock reads 06:00 when dawn starts, so the day phase runs 08:00–18:00, dusk 18:00–20:00 and night 20:00–06:00. `WeatherManager` drives a `CanvasModulate` color curve and emits `phase_changed`. (Clock added by survival-meters; `docs/GAME_DESIGN.md` §5.)
 
-`WeatherManager` owns the only clock: it emits `phase_changed` when a phase begins and `day_started` when dawn begins, and every other system (survival-meters' day phase and 10:00–16:00 midday window included) reads the time of day, the in-game hour and minute, the phase and midday from it. The clock runs on the host and pauses with the tree. A `CanvasModulate` in each playable scene takes a colour per phase from data (`game/resources/day_cycle.tres`), blends from the previous phase's colour over the first seconds of each phase, and multiplies the current weather's tint; HUD layers are not tinted. With exactly 1 player (solo, offline) the clock runs the same way with no second peer, and the solo pause freezes it.
+`WeatherManager` owns the only clock: it emits `phase_changed` when a phase begins and `day_started` when dawn begins, and every other system (survival-meters' day phase and 10:00–16:00 midday window included) reads the time of day, the in-game hour and minute, the phase and midday from it. The clock runs on the host and pauses with the tree. A `CanvasModulate` in each playable scene takes a colour per phase from data (`game/resources/day_cycle.tres`), blends from the colour the previous phase ended on over the first seconds of each phase, and multiplies the current weather's tint. Dusk does not stand still: from its own colour it slides on to the data's `dusk_end` by the time the night begins. The screen shows a change of weather over seconds (art-pass "The weather's colour comes on in seconds"); HUD layers are not tinted. With exactly 1 player (solo, offline) the clock runs the same way with no second peer, and the solo pause freezes it.
 
 #### Scenario: Dusk arrives
 - GIVEN a new day starting at dawn
@@ -33,12 +33,17 @@ A day SHALL last 12 real minutes: dawn 1, day 5, dusk 1, night 5. One in-game ho
 #### Scenario: Night tint
 - **GIVEN** calm weather and the night colour from the day-cycle data
 - **WHEN** the phase has been night for longer than the blend time
-- **THEN** the scene's `CanvasModulate` colour is the night colour times calm's tint
+- **THEN** the scene's `CanvasModulate` colour is the night colour times calm's tint, as before
 
 #### Scenario: Solo pause freezes the clock
 - **GIVEN** one player, offline, with the clock running
 - **WHEN** they pause
 - **THEN** the time of day does not change until they resume, and then it runs again from where it stopped
+
+#### Scenario: Dusk slides
+- **GIVEN** one offline player in calm weather as dusk begins
+- **WHEN** the minute of dusk passes and the night begins
+- **THEN** the tint darkens all the way, and in no half second does its luminance change by more than 0.05
 
 ### Requirement: Weather states
 The manager SHALL hold one of: calm (scorching), trade-wind, squall, fog, hurricane. Transitions other than the squall are rolled per phase with chain-based weights; the squall comes from the squall pressure (see "Squall pressure"); a squall is announced 60 s early by a dark horizon line; the hurricane is never rolled and comes only on the storm key, warned from the party's landing (see "Hurricane boss").
@@ -113,7 +118,7 @@ While it blows:
 - **The dark.** The island is as dark as night under the storm's tint, whatever the clock says; the fire's pool and a player's own sight still light it.
 - **The wind** pushes every exposed player downwind (player-movement "The hurricane's wind").
 - **The harm.** Every exposed player loses health (survival-meters "The hurricane's harm").
-- **The surge.** The sea climbs the island's land by rings, a ring being the land cells at the same Chebyshev distance from the island's built water: ring 1 at 40 s, ring 2 at 80 s and ring 3 at 120 s into the storm ("water rises 3 tiles over 2 minutes"), and goes back down, ring 3 at 180 s, ring 2 at 210 s and ring 1 at 240 s, when the storm ends. A flooded cell is shallows on every peer for movement and drawing while it is under; a player on it wades or swims, a pit on it shelters no one, a lit fire on it goes out and a pick-up lying on it is swept away (gone, on every peer). When the water goes down the cell is the ground it was (the tide band follows the tide again).
+- **The surge.** The sea climbs the island's land by rings, a ring being the land cells at the same Chebyshev distance from the island's built water: ring 1 at 40 s, ring 2 at 80 s and ring 3 at 120 s into the storm ("water rises 3 tiles over 2 minutes"), and goes back down, ring 3 at 180 s, ring 2 at 210 s and ring 1 at 240 s, when the storm ends. A flooded cell is shallows on every peer for movement and drawing while it is under; a player on it wades or swims, a pit on it shelters no one, a lit fire on it goes out and a pick-up lying on it is swept away (gone, on every peer) unless it floats (a tied bundle, a cooler), which stays where it lies. When the water goes down the cell is the ground it was (the tide band follows the tide again).
 - **What breaks.** When it comes in, every lit fire goes out (roofed or not), the host tears away every solar still and rain catcher (gone, on every peer, what they held with them), and smashes a raft that is not tied down (escape-routes "Tying the raft down"); a tied raft loses the hurricane's damage to a tied raft. Things lying on the ground stay unless the surge reaches them.
 - **Shelter.** A player standing on a roofed cell (the family's house) or in a pit that is not under water is sheltered: no wind, no harm.
 
@@ -148,6 +153,11 @@ When it passes (the trade wind comes in), the host lays again every pick-up of t
 - **GIVEN** a run on a reef, a lighthouse key or the final bar
 - **WHEN** the party lands and stays there
 - **THEN** no hurricane is warned or blows
+
+#### Scenario: Solo, a bundle on the first ring
+- **GIVEN** one offline player who left a rope and a tied bundle on the storm key's first ring
+- **WHEN** the surge floods it
+- **THEN** the rope is gone and the bundle is there
 
 ### Requirement: Weather sync
 Weather state and phase SHALL be host-authoritative and synced to clients on change and on join.
@@ -238,7 +248,7 @@ The day-cycle tints SHALL keep the world readable: at night the scene is dark, u
 
 #### Scenario: Dusk water stays blue
 - **GIVEN** the day-cycle data and the sea's ramps
-- **WHEN** the dusk tint is multiplied into the deep and the shallows ramps' base colours
+- **WHEN** the dusk tint, and the colour dusk ends on, are multiplied into the deep and the shallows ramps' base colours
 - **THEN** each result's blue channel is greater than its green one
 
 #### Scenario: Night is dark but readable
@@ -318,7 +328,7 @@ A squall SHALL be forecast before its horizon line. When the pressure is within 
 - **THEN** no line follows itself
 
 ### Requirement: No tint blend behind a fade
-While the screen fade fully covers the screen, the `CanvasModulate` of the run SHALL take the current day phase's own colour (times the weather's tint) with no blend from the phase before, and SHALL keep it for the rest of that phase, so a phase that began or was still blending in the dark is not seen blending when the fade clears. From the next phase on the tint blends as before. This is drawing on this peer only: the clock, the phase and what the host sends are unchanged. Exactly 1 player, offline, sees the same.
+While the screen fade fully covers the screen, the `CanvasModulate` of the run SHALL take the current day phase's own colour (times the weather's tint, which is the sky's at once) with no blend from the phase before, and SHALL keep it for the rest of that phase, so a phase or a weather that began or was still blending in the dark is not seen blending when the fade clears; no rain that is over and no veil on its way is left either. From the next phase on the tint blends as before. This is drawing on this peer only: the clock, the phase and what the host sends are unchanged. Exactly 1 player, offline, sees the same.
 
 #### Scenario: Covered at dawn
 - **GIVEN** one offline player's run at the first second of dawn, the tint still blending from night
@@ -331,7 +341,7 @@ While the screen fade fully covers the screen, the `CanvasModulate` of the run S
 - **THEN** the tint blends from the previous phase's colour as before
 
 ### Requirement: Night darkness
-In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL be darkened by `darkness` (0.8) everywhere except within `night_sight_tiles` (2.5) of that peer's own living player and within the pool of each lit fire (its company radius) and each lit light (lamp, torch, raft lamp, flare), with the dark coming on over `edge_tiles` in `edge_steps` hard steps and fading in and out over `fade_s` at the phase change. It is drawing only: the host never asks what a player could see, HUD layers are not darkened, and nothing a player may do changes. A lone player's screen follows the same rule.
+In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL be darkened by `darkness` (0.8) everywhere except within `night_sight_tiles` (2.5) of that peer's own living player and within the pool of each lit fire (its company radius) and each lit light (lamp, torch, raft lamp, flare), with the dark coming on over `edge_tiles` in `edge_steps` hard steps. The dark comes down slowly, by the clock alone: a `dusk_share` of it over the last `dusk_s` seconds of the phase before, all of it by `close_s` seconds into the night, and it opens again over the first `open_s` seconds after it, never faster than `fade_s` for the whole of it. While it closes the player's own circle closes too, from `dusk_sight_tiles` to `night_sight_tiles`. It is drawing only: the host never asks what a player could see, HUD layers are not darkened, and nothing a player may do changes. A lone player's screen follows the same rule.
 
 #### Scenario: A lamp shows more than bare eyes
 - **GIVEN** one offline player at night
@@ -343,28 +353,48 @@ In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL b
 - **WHEN** the player's interaction reaches it
 - **THEN** it is taken
 
+#### Scenario: The night closes in
+- **GIVEN** one offline player on an island in the last seconds of dusk
+- **WHEN** the night begins and `close_s` seconds pass
+- **THEN** the dark deepens and the circle closes a little at a time, and then they are `darkness` and `night_sight_tiles` exactly, until the dawn
+
+#### Scenario: A peer that joins at dusk
+- **GIVEN** a host in the last seconds of dusk
+- **WHEN** a client joins
+- **THEN** both screens are as dark as each other, for both read the same clock
+
 ### Requirement: The night goes faster while the party sleeps
-While every living player on the island is asleep (dead players, players who left by a route and taken captives are not counted; a downed, captive or disconnected player is counted and is not asleep; a player at the dominoes table counts as asleep, survival-meters "A night at the dominoes table"), the host SHALL run its simulation `sleep_rate` (6) times faster, and at the ordinary pace at every other time. A player asleep in a bed is asleep at any hour (survival-meters "A day in the family's bed"), so a party that all sleeps, some in a bed and the rest the night's sleep, or all in a bed in daylight, goes faster too. A player in a siesta or waiting for the dark (survival-meters "Waiting for the dark") counts as asleep too, so a party that all rests by day lets the day go by at the same pace. The faster pace is one switch on the host's time, so the clock, the weather cycle and its warnings, the raid's delay, warning and length, the patrols' laps, the fires' burn and the meters all advance through the same seconds they would have taken awake, in the same fixed steps: no time of day is set, no phase is skipped and no schedule is moved. The pace returns to ordinary the moment any counted player is not asleep, and when the island is left. Clients are not sped up: they follow the host's state, and the host sends the sky when the pace returns to ordinary. A party of one is everyone: a lone sleeping player's night goes faster, and so does a lone player's day in a bed (720 s of the clock in 120 s).
+While every living player on the island is asleep (dead players, players who left by a route and taken captives are not counted; a downed, captive or disconnected player is counted and is not asleep; a player at the dominoes table counts as asleep, survival-meters "A night at the dominoes table"), the host SHALL run its simulation `sleep_rate` (20) times faster, or `table_rate` (6) while anyone is at the dominoes table, whose eyes are open, and at the ordinary pace at every other time. The whole night (300 s) goes by in 15 s of the player's time. While anyone alive is out on a crossing the pace SHALL be the ordinary one, whoever sleeps: they steer with their own hands. A player asleep in a bed is asleep at any hour (survival-meters "A day in the family's bed"), so a party that all sleeps, some in a bed and the rest the night's sleep, or all in a bed in daylight, goes faster too. A player in a siesta or waiting for the dark (survival-meters "Waiting for the dark") counts as asleep too, so a party that all rests by day lets the day go by at the same pace. The faster pace is one switch on the host's time, so the clock, the weather cycle and its warnings, the raid's delay, warning and length, the patrols' laps, the fires' burn and the meters all advance through the same seconds they would have taken awake, in steps of the world no longer than `longest_step_s` (0.1 s): the host takes more steps a second instead of longer ones, and the usual number again when the pace returns. No time of day is set, no phase is skipped and no schedule is moved. The pace returns to ordinary the moment any counted player is not asleep, and when the island is left. Clients are not sped up: they follow the host's state, and the host sends the sky when the pace returns to ordinary. What waits on a person or a line on the host keeps real seconds meanwhile (coop-networking "Rest on every peer"). A party of one is everyone: a lone sleeping player's night goes faster, and so does a lone player's day in a bed (720 s of the clock in 36 s).
 
 #### Scenario: Solo
 - **GIVEN** one offline player asleep by a fire at night
 - **WHEN** the host next steps
-- **THEN** the pace is 6; when they get up it is 1
+- **THEN** the pace is 20; when they get up it is 1
+
+#### Scenario: Solo, no longer steps
+- **GIVEN** one offline player asleep, the pace 20
+- **WHEN** the host steps the world
+- **THEN** no step is longer than 0.1 s of the clock, and once they are up the world takes its usual 60 steps a second
+
+#### Scenario: A friend at sea
+- **GIVEN** two players, one alone on the raft in a crossing and the other asleep by a fire
+- **WHEN** the host steps
+- **THEN** the pace is 1 until the crossing ends, and then 20
 
 #### Scenario: The one clock
-- **GIVEN** the pace at 6 on the host
+- **GIVEN** the pace at 20 on the host
 - **WHEN** 30 frames pass
 - **THEN** the game's one clock has run more than three times the wall time, by its own advance
 
 #### Scenario: One awake
 - **GIVEN** a host and a client at night by a fire, the client's player asleep and the host's awake
 - **WHEN** time passes
-- **THEN** the pace stays 1; when the host's player sleeps too it becomes 6
+- **THEN** the pace stays 1; when the host's player sleeps too it becomes 20
 
 #### Scenario: Solo in the bed at noon
 - **GIVEN** one offline player asleep in the family's bed at noon
 - **WHEN** the host next steps
-- **THEN** the pace is 6, and it is 1 again when they get up
+- **THEN** the pace is 20, and it is 1 again when they get up
 
 #### Scenario: Solo at the table
 - **GIVEN** one offline player at the dominoes table with a companion at night
@@ -379,7 +409,7 @@ While every living player on the island is asleep (dead players, players who lef
 #### Scenario: One waits, one works
 - **GIVEN** a host and a client by day with the raft ready, the client's player waiting for the dark and the host's on their feet
 - **WHEN** time passes
-- **THEN** the pace stays 1; when the host's player waits too it becomes 6
+- **THEN** the pace stays 1; when the host's player waits too it becomes 20
 
 ### Requirement: The tide band is drawn as the island's ground
 The cells the tide uncovers SHALL be drawn by the island's own terrain art: as beach, with the island's shore foam where they meet water, while the tide is low, and as shallows while it is high. The island's ground SHALL be drawn again at each turn of the tide on every peer. Nothing but small wet marks is drawn over the band by the tide itself. Drawing changes nothing in the simulation.
@@ -589,7 +619,7 @@ In the dark phases each peer's player who rides a crossing under way SHALL have 
 - **THEN** the lamp's pool is clear and the glints past the limit are the ones left out
 
 ### Requirement: El norte
-On an island at ramp stage 1 or later (island 3, the first reef, and every island after it), the sea SHALL build with the party's stay there: the seconds with a raft on the beach that la-vigilancia counts (`CreatureWorld.stay_s`; the time it takes to build a raft does not count, a raft beached on landing counts from the landing). The norte level is the number of thresholds in the data (`norte_tuning.tres` `after_s`, rising: 120, 240 and 360 s) the stay has reached, from 0 (calm) to the number of thresholds; islands before the first reef never build. For a party of more than one, every threshold comes later by the data's `party_stretch` (0.5) of it for each player past the first, counted from the players alive when the island began (a death on the island does not bring the norte on sooner): four players' levels come at 300, 600 and 900 s. The host writes the level on the sky (`WorldSky.norte`) whenever it changes, and the sky's state carries it to clients under the optional key `norte` (a host state without it reads 0; one whose value is not an integer is refused). A new island, a restarted one included, starts at 0. Ashore only the grey sky reads it ("The norte's grey sky"): no meter, creature or patrol does. With exactly 1 player, offline, the same holds.
+On an island at ramp stage 1 or later (island 3, the first reef, and every island after it), the sea SHALL build with the party's stay there: the seconds with a raft on the beach that la-vigilancia counts (`CreatureWorld.stay_s`; the time it takes to build a raft does not count, a raft beached on landing counts from the landing; the waits the game itself asks for, for the dark and for the hurricane to pass, do not count). The norte level is the number of thresholds in the data (`norte_tuning.tres` `after_s`, rising: 120, 240 and 360 s) the stay has reached, from 0 (calm) to the number of thresholds; islands before the first reef never build. For a party of more than one, every threshold comes later by the data's `party_stretch` (0.5) of it for each player past the first, counted from the players alive when the island began (a death on the island does not bring the norte on sooner): four players' levels come at 300, 600 and 900 s. The host writes the level on the sky (`WorldSky.norte`) whenever it changes, and the sky's state carries it to clients under the optional key `norte` (a host state without it reads 0; one whose value is not an integer is refused). A new island, a restarted one included, starts at 0. Ashore only the grey sky reads it ("The norte's grey sky"): no meter, creature or patrol does. With exactly 1 player, offline, the same holds.
 
 #### Scenario: Solo on a reef
 - **GIVEN** one offline player on island 3 with a raft on the beach
@@ -615,6 +645,11 @@ On an island at ramp stage 1 or later (island 3, the first reef, and every islan
 - **GIVEN** a party that left island 4 at norte level 2
 - **WHEN** island 5 begins
 - **THEN** the level is 0
+
+#### Scenario: Solo, after the hurricane
+- **GIVEN** a solo player, offline, on the storm key with a tied raft
+- **WHEN** the hurricane has passed and the trade wind comes in
+- **THEN** the norte level is 0, the weather window reads "Brisa" and a raft launched now is rolled at the island's own stage
 
 ### Requirement: The norte's grey sky
 From the cloud level in the data (`norte_tuning.tres` `cloud_from_level`, 2) the sky SHALL close over: while the norte level on the sky is at it or above, a solar still and a drying rack count no sun (`crafting-inventory` "The solar still", "Drying rack"; they keep what they counted), and the sky's CanvasModulate colour is multiplied by the data's `cloud_tint` (drawing only). Below the cloud level, and on a new island, the sun is as before. Clients read the level from the sky's state, so they draw the same sky. Nothing else reads the grey sky: no meter, creature, patrol, crossing or other structure. With exactly 1 player, offline, the same holds.
@@ -682,7 +717,7 @@ On about one run in five, decided by the run seed, the reef islands SHALL carry 
 - **THEN** the tide's poison never rolls
 
 ### Requirement: The king tide
-On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from midday to dusk (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away. Each player SHALL hear it coming once before each king tide. Any other island and any other run SHALL be unchanged.
+On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from midday to dusk (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player SHALL hear it coming once before each king tide. Any other island and any other run SHALL be unchanged.
 
 #### Scenario: A lone player keeps their things by the palms
 - **GIVEN** one offline player on a king-tide run on the sandbar, with a rope left on open sand and another by a palm
@@ -750,12 +785,17 @@ On an island with mangrove, the mangrove cells beside the sea (within `mangrove_
 - **THEN** it has no rim
 
 ### Requirement: The tide mark and the chamber have art
-The tide mark SHALL be drawn as its own 16x16 stone, with the waterline and the warning ticks over it. The cave's chamber SHALL be drawn with its own 16x16 floor, dry at low tide and flooded at high tide. The water rising as the turn comes SHALL still be drawn over it. Both SHALL be own work in master palette colours, read from the structures' art data.
+The tide mark SHALL be drawn as a staff of its own, taller than a person, standing on its cell and sorted among the people by its feet, with the waterline climbing its painted face and the warning ticks beside it. The cave's chamber SHALL be drawn with its own 16x16 floor, dry at low tide and flooded at high tide. The water rising as the turn comes SHALL still be drawn over it. Both SHALL be own work in master palette colours, read from the structures' art data.
 
 #### Scenario: A lone player at the cave
 - **GIVEN** one offline player on a reef with a chamber
 - **WHEN** the tide turns from low to high
-- **THEN** the chamber's floor goes from the dry frame to the flooded one, and the mark's waterline climbs over the stone
+- **THEN** the chamber's floor goes from the dry frame to the flooded one, and the mark's waterline climbs its staff
+
+#### Scenario: A lone player beside the staff
+- **GIVEN** one offline player on a reef with a tide mark
+- **WHEN** they walk past its north side and then past its south side
+- **THEN** they are drawn behind the staff and then in front of it, and nothing of it blocks them
 
 ### Requirement: The secret cay's sea starts calm
 Reaching the secret cay SHALL set the norte to 0 on every peer, as reaching any new island does, though no creature lives there to count the stay.
@@ -798,15 +838,25 @@ Each peer SHALL draw the fog round the body it watches: through the warning, gre
 - **THEN** the grey is half closed half way through the warning, closed to 8 tiles while it holds, half open 4 s before its end and gone after it
 
 ### Requirement: The night leaves speech clear
-The night's tint and darkness SHALL NOT darken the plate or the words of a speech bubble, whoever speaks and wherever they stand on the screen; the speaker and the ground round the plate stay as dark as before. Drawing only, on each peer's own screen. The rule holds for exactly 1 player.
+The night's tint and darkness SHALL NOT darken the plate or the words of a speech bubble, whoever speaks and wherever they stand on the screen, from the first picture of the line on; the speaker and the ground round the plate and beside its tail stay as dark as before. As a line fades the dark SHALL close behind it, at least as fast as the line goes, so no lit ground is left where it was. Drawing only, on each peer's own screen. The rule holds for exactly 1 player.
 
 #### Scenario: Solo thought at night
 - **GIVEN** a 1-player night on an island, the player away from any light
 - **WHEN** they say a line
 - **THEN** its plate and words are drawn in their own colours and the ground beside it is dark
 
+#### Scenario: Solo thought over dark sand
+- **GIVEN** a 1-player night on an island, the player away from any light
+- **WHEN** they say a line
+- **THEN** no strip of lit sand shows under the plate, beside its tail
+
+#### Scenario: Solo thought that ends
+- **GIVEN** a 1-player night on an island, the player away from any light, and a line of theirs half faded
+- **WHEN** the screen is drawn
+- **THEN** less than half of the dark is held off where the plate is, and none once the line is gone
+
 ### Requirement: What the weather is good for
-As a squall starts, each peer's own player ashore SHALL say one line by what is on the island: with a raft on the beach and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail SHALL say that now is the time, unless a launch there must wait for the dark. With no sail nothing is said. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
+As a squall starts, each peer's own player ashore SHALL say one line by what is on the island: with a raft on the beach and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail SHALL say that now is the time where the island offers a way out on the raft that needs that wind, unless a launch there must wait for the dark. With no sail, or where no way out needs the wind, nothing is said: the sail pulls the same in any weather. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
 
 #### Scenario: Solo, a raft and a patrol
 - **WHEN** a squall starts on a patrolled island where a lone player has a raft on the beach
@@ -817,12 +867,17 @@ As a squall starts, each peer's own player ashore SHALL say one line by what is 
 - **THEN** the player says no fire will last, and nothing about a patrol
 
 #### Scenario: A sail and nobody watching
-- **WHEN** the trade wind starts, the raft has a sail and no patrol would see it leave
+- **WHEN** the trade wind starts on an island that offers the way out under sail, the raft has a sail and no patrol would see it leave
 - **THEN** the player says that with the sail it is now
 
 #### Scenario: A sail under the patrol's eyes
 - **WHEN** the trade wind starts by day on a patrolled island
 - **THEN** the player does not say to leave
+
+#### Scenario: Solo, a wind that opens nothing
+- **GIVEN** exactly one offline player on an island that offers no way out under sail, with a sail on the raft
+- **WHEN** the trade wind starts
+- **THEN** the player says nothing of leaving
 
 ### Requirement: The cave's tide is told
 On an island whose cave has an inner chamber with its crevice not yet searched, each peer's own player SHALL say, once an island each, within 5 tiles of the crevice: at high tide, that the back is full of water and opens at low tide (not after the other line was said); at low tide, that it is dry and has a crack in the rock. A player standing in the chamber in the tide's warning time before the flood SHALL say once that tide that the water is coming in. A player the flood catches there SHALL say so on their own screen, with the name of what it took from their hand, if anything; the host tells a caught client. None of it changes what the tide does, takes or holds. With exactly 1 player, offline, it SHALL be the same and nothing is sent.
@@ -846,3 +901,32 @@ On an island whose cave has an inner chamber with its crevice not yet searched, 
 #### Scenario: Searched already
 - **WHEN** a player comes near a crevice somebody searched
 - **THEN** nothing is said of it
+
+### Requirement: Going on is not a restart
+Going on with a kept run SHALL not be a restart of the island. A squall SHALL come when it was due: the pressure behind it is kept with the run. A hurricane warned or blowing SHALL keep the time it had left, and one that has passed SHALL not come again. A raft or a boat tied down against it SHALL still be tied, and a boat it took SHALL stay gone. The same holds with exactly 1 player, offline.
+
+#### Scenario: A squall about to break
+- **GIVEN** a solo player told that water is coming
+- **WHEN** they close the game and go on
+- **THEN** the squall comes after the same wait
+
+#### Scenario: Five seconds left
+- **GIVEN** a solo player on the storm key 5 s before the hurricane comes in
+- **WHEN** they close the game and go on
+- **THEN** it comes in within 5 s
+
+#### Scenario: Already passed
+- **GIVEN** a solo player who lived through the hurricane
+- **WHEN** they close the game and go on
+- **THEN** no hurricane is warned and the sea is open
+
+#### Scenario: Tied down
+- **GIVEN** a solo player on the storm key who tied the raft down, with less left of the warning than the ties stay open
+- **WHEN** they close the game and go on
+- **THEN** the raft is still tied and stands when the hurricane comes in
+- **AND** the ropes it took are neither given back nor asked for again
+
+#### Scenario: The family's boat
+- **GIVEN** a solo player on the storm key who tied the family's boat down, or left it loose when the hurricane came in
+- **WHEN** they close the game, during the storm or after it, and go on
+- **THEN** the tied boat is still tied and carries them once the storm has passed, and the lost one is still gone

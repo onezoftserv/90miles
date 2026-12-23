@@ -1,2 +1,0 @@
-## 7. Milestone E
-- [x] `a-grito-limpio`: the people ashore shout in other words (2026-12-22). The other balseros, the smugglers, the inspector, the informer, the committee and the boatman had one sentence for each shout; now two or three, and the screen shows one its player has not read. The three with the motor have two more quarrels, and a companion's hunger no longer opens each run with the same line. 70 lines in Spanish and English.

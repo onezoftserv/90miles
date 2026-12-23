@@ -42,7 +42,7 @@ Players SHALL have 12 slots and a weight limit (30); swimming with weight > 15 d
 - THEN it shows the host's 2 driftwood and has no way to change it
 
 ### Requirement: Recipes
-Recipes SHALL be `.tres` with inputs, output, station (none, workbench, fire), time, and skill multiplier. Core recipes per `docs/GAME_DESIGN.md` §6. A craft needs every input in the crafter's own inventory and every tool capability carried by the crafter; it consumes the inputs (and one use of each required tool per tool wear) only when it completes. A fast tool, when carried, replaces the time with that item's tool time. No recipe needs a second player: a solo player can craft every recipe alone.
+Recipes SHALL be `.tres` with inputs, output, station (none, workbench, fire), time, and skill multiplier. Core recipes per `docs/GAME_DESIGN.md` §6. A craft needs every input in the crafter's own inventory and every tool capability carried by the crafter; it consumes the inputs (and one use of each required tool per tool wear) only when it completes. A fast tool, when carried, replaces the time with that item's tool time: the one in hand when it can do the job, else the quickest carried, and that same one spends the use. No recipe needs a second player: a solo player can craft every recipe alone.
 
 #### Scenario: Workbench recipe
 - GIVEN a recipe `.tres` with station workbench
@@ -58,6 +58,11 @@ Recipes SHALL be `.tres` with inputs, output, station (none, workbench, fire), t
 - GIVEN one offline player holding the inputs and tools of every recipe in `game/resources/recipes/`
 - WHEN they craft each one at its station or build site
 - THEN every recipe completes with that one player
+
+#### Scenario: Solo, the lighter behind the flint
+- **GIVEN** one offline player whose bag has flint and steel first and a lighter after it, with neither in hand
+- **WHEN** they build a fire
+- **THEN** it takes 1 s and the lighter has one use less; with the flint and steel in hand it takes 10 s and the lighter loses none
 
 ### Requirement: Identification
 An unknown plant (an item with an identify group, which carries the unknown tag) SHALL show its run's look until its party identifies it. Identification is party-wide: once one player learns a plant, every player of the session knows it at once, and it stays known for the rest of the run and, through the profile, for every later run (endings-progression "Identified plants are kept"). Everything here works the same with exactly 1 player, offline.
@@ -197,7 +202,7 @@ A fire SHALL be a structure built from its recipe (3 driftwood + 1 tinder; 30 s 
 - **THEN** the fire still burns after the first 4.9 s and is out after the 5 s
 
 ### Requirement: Water structures
-A rain catcher SHALL yield rain cups while it rains (squall): 1 rain cup into the catcher for every 30 s of continuous rain while it holds fewer than 3, held there until a player takes it; rain that stops restarts the count toward the next cup and keeps the cups already in it, so a whole squall (120 s) leaves 3 in an untouched catcher. This changes `docs/ITEMS.md` and `docs/GAME_DESIGN.md` ("once per squall"). A solar still (`destilador`, "The solar still") SHALL yield 1 still cup for every 150 s of sun while the sun is up (dawn, day or dusk), holding at most 2, which changes the "1 per 12 in-game hours" of `docs/ITEMS.md`. Rain is the weather named by the recipe's `produce_on_weather_id` (`squall`), read from the climate the sky writes. One offline player builds, fills and empties both alone.
+A rain catcher SHALL yield rain cups while it rains, in any weather whose data rains (the squall, the hurricane): 1 rain cup into the catcher for every 30 s of continuous rain while it holds fewer than 3, held there until a player takes it; rain that stops restarts the count toward the next cup and keeps the cups already in it, so a whole squall (120 s) leaves 3 in an untouched catcher. This changes `docs/ITEMS.md` and `docs/GAME_DESIGN.md` ("once per squall"). A solar still (`destilador`, "The solar still") SHALL yield 1 still cup for every 150 s of sun while the sun is up (dawn, day or dusk), holding at most 2, which changes the "1 per 12 in-game hours" of `docs/ITEMS.md`. Rain is the climate's own `rain`, written by the sky from the weather's data; the recipe's `produce_on_weather_id` (`squall`) names one weather that always counts. One offline player builds, fills and empties both alone.
 
 #### Scenario: A rain cup fills during a squall
 - GIVEN a built rain catcher and a solo player
@@ -213,6 +218,11 @@ A rain catcher SHALL yield rain cups while it rains (squall): 1 rain cup into th
 - **GIVEN** a rain catcher holding 3 cups during a squall
 - **WHEN** a solo player takes them and the rain goes on for 30 s more
 - **THEN** the catcher holds 1 cup
+
+#### Scenario: Solo, the hurricane's rain
+- **GIVEN** one offline player who sets up a packed rain catcher while the hurricane blows
+- **WHEN** 30 s pass
+- **THEN** it holds 1 rain cup, and while it was empty it read "Vacío: se 'tá llenando."
 
 ### Requirement: Host-authoritative crafting
 Pick-ups, item uses, deposits, crafts and putting out fires SHALL be requests a player sends to the host; the host checks the sender's own inventory, reach and the recipe, applies the result and syncs it. A client never changes an inventory, a build site or a fire itself. A solo player is their own host and nothing is sent over a network.
@@ -232,6 +242,11 @@ Pick-ups, item uses, deposits, crafts and putting out fires SHALL be requests a 
 - WHEN the host receives their request to craft, deposit or use an item
 - THEN the host refuses it and nothing is consumed, while a teammate within reach can still revive them with a rain cup or a coconut and a knife
 - AND a solo player in a last stand, who has no teammate, may drink a reviving cup they carry to stand up, but cannot craft, deposit or use any other item
+
+#### Scenario: Going down during a craft, solo
+- GIVEN exactly one offline player half way through a bench craft
+- WHEN they fall into a last stand beside the bench (the same for a downed, captive or dead player)
+- THEN the craft ends, nothing is consumed and nothing is made
 
 ### Requirement: Coast cay items as data
 Nails (*clavos*), the mirror (*espejo*), aloe (*sábila*) and the lighter (*fosforera*) SHALL be item data files following `docs/ITEMS.md`: nails a material; the mirror a shiny tool with no use yet; aloe a medicine whose 1 s use, on the user or a teammate within reach, stops bleeding and heals 5 health at once (it also cures sunburn, which nothing gives yet); the lighter a tool with the fire-lighting capability and 20 uses that lights a fire in 1 s instead of 30 s and spends 1 use. All four pass the content check. Exactly 1 player can pick up and use them alone.
@@ -330,9 +345,9 @@ The still cup and the well cup SHALL revive like the rain cup: used on a downed 
 A player SHALL get from each food and edible plant of the batch the hunger and other meter changes `docs/ITEMS.md` gives, and, because it restores hunger, the meal energy (+10). A solo player eats alone, and one unit is used up per meal.
 
 #### Scenario: A solo player eats cooked fish
-- **GIVEN** one offline player with hunger 40 and energy 40 holding 2 cooked fish
+- **GIVEN** one offline player with hunger 40, energy 40 and health 50 holding 2 cooked fish
 - **WHEN** they eat one
-- **THEN** hunger is 75, energy is 50 and they hold 1 cooked fish
+- **THEN** hunger is 75, energy is 50, health is 60 and they hold 1 cooked fish
 
 #### Scenario: Guanábana feeds, waters and cheers
 - **GIVEN** one offline player with hunger 50, thirst 50 and morale 50 holding a guanábana
@@ -371,7 +386,7 @@ A machete SHALL open a coconut like the knife, spending one machete use per coco
 - **THEN** thirst rises by the coconut's amount, the coconut is gone and the machete has 59 uses left
 
 ### Requirement: Flint and steel light a fire
-Flint and steel SHALL be a fast tool for the fire: a player carrying them builds a fire in 10 s of work instead of the recipe's 30 s, and the flint never wears out: spending a use of an item with no use counter counts nothing off, so its slot never shows fewer than 0 uses. The lighter stays the faster tool (1 s, 20 uses). A solo player builds the fire alone.
+Flint and steel SHALL be a fast tool for the fire: a player carrying them builds a fire in 10 s of work instead of the recipe's 30 s, and the flint never wears out: spending a use of an item with no use counter counts nothing off, so its slot never shows fewer than 0 uses. The lighter stays the faster tool (1 s, 20 uses) and is the one used when both are carried, whichever slot it is in, unless the flint and steel are in hand. A solo player builds the fire alone.
 
 #### Scenario: A solo player's fire with flint and steel
 - **GIVEN** one offline player carrying flint and steel, three driftwood and dry grass, and no lighter
@@ -451,7 +466,7 @@ A build-site recipe MAY name a work cost in energy and thirst per second. Every 
 - **THEN** their energy is still 100
 
 ### Requirement: A use that changes nothing is refused
-The host SHALL refuse a use, changing and spending nothing, when none of its effects would change anything for its subject. That means each meter it adds to is already at its cap, or less than 1 point from it (energy's starving cap included), each status it cures is absent, there is no effect of another kind (a revive, an item given or taken, a route, a flag, a delay, a change over time or a loss), and the item leaves no remainder. Solo the same, offline.
+The host SHALL refuse a use, changing and spending nothing, when none of its effects would change anything for its subject. That means each meter it adds to is already at its cap, or less than 1 point from it (energy's starving cap included), each status it cures is absent, each effect whose limit is used up counts for nothing, an effect for the players nearby is weighed on each of them who can still have it, there is no other effect of another kind (a revive, an item given or taken, a route, a flag, a delay, a change over time or a loss), and the item leaves no remainder. Solo the same, offline.
 
 #### Scenario: Solo sábila with nothing to cure
 - **GIVEN** a solo player, offline, at full health who is neither bleeding nor sunburnt and holds sábila
@@ -477,6 +492,16 @@ The host SHALL refuse a use, changing and spending nothing, when none of its eff
 - **GIVEN** a client whose player is at full thirst, hunger and energy and holds a coconut
 - **WHEN** it sends that coconut's use anyway
 - **THEN** the host changes nothing and the coconut stays
+
+#### Scenario: Solo, a second milordo with no thirst
+- **GIVEN** a solo player, offline, at full thirst and 40 Ánimo who had a milordo today
+- **WHEN** they drink another
+- **THEN** it is refused and stays in the bag
+
+#### Scenario: A song for the friend beside
+- **GIVEN** a player at full Ánimo with a solar charger in the sun, and a teammate at 40 Ánimo beside them
+- **WHEN** they play it
+- **THEN** it is not refused and the teammate's Ánimo rises
 
 ### Requirement: Sábila on a teammate
 A sábila use sent for a teammate within reach SHALL treat that teammate on the host: their bleeding stops and they gain 5 health, and the user's own meters do not change. A teammate out of reach, or one with nothing to treat (not bleeding and at full health), is refused and the leaf stays. Solo has no teammate: the lone player treats themself the same way, offline.
@@ -507,7 +532,7 @@ A sábila use sent for a teammate within reach SHALL treat that teammate on the 
 - **THEN** they have 95 health and the leaf is gone
 
 ### Requirement: Ground craft
-A recipe marked `ground_craft` whose output is a structure SHALL be made with no workbench: the player holds interact where they stand for the recipe's time (or the carried fast tool's time) with every input and tool in their own inventory, and the host puts the finished structure on the centre of the cell under them. The cell must be ground the recipe allows (never water) with no build site, raft or other structure within 1.5 tiles of its centre. The hold is offered only to the player themself, only while it can succeed, and only when no other interactable is in reach. Letting go or walking out of reach of where the press began makes nothing and spends nothing. When it completes the host takes the inputs, spends one use of the fast tool or, without one, the recipe's `ground_energy` from the player, and spawns the structure on every peer; a client never makes it itself. A ground recipe is never placed as a build site and never listed at a workbench. The fogatica (`small_fire.tres`) is the first: 2 driftwood and 1 tinder on beach, dune, rock, scrub or shingle; 12 s and 10 energy by friction, 1 s with a lighter, 10 s with flint and steel; a fire that burns 150 s and is removed when it goes out, leaving no embers. One offline player makes it alone.
+A recipe marked `ground_craft` whose output is a structure SHALL be made with no workbench: the player holds interact where they stand for the recipe's time (or the carried fast tool's time) with every input and tool in their own inventory, and the host puts the finished structure on the centre of the cell under them. The cell must be ground the recipe allows (never water) with no build site, raft or other structure within 1.5 tiles of its centre. The hold is offered only to the player themself, only while it can succeed, and only when no other interactable is in reach. Letting go or walking out of reach of where the press began makes nothing and spends nothing. When it completes the host takes the inputs, spends one use of the fast tool or, without one, the recipe's `ground_energy` from the player, and spawns the structure on every peer; a client never makes it itself. A ground recipe is never placed as a build site and never listed at a workbench. The fogatica (`small_fire.tres`) is the first: 2 driftwood and 1 tinder on beach, dune, rock, scrub, shingle, hammock or cliff (a cliff cell is ground a player walks on, and a fire is no obstacle, so it closes no way; there it is the cliff fire of escape-routes); 12 s and 10 energy by friction, 1 s with a lighter, 10 s with flint and steel; a fire that burns 150 s and is removed when it goes out, leaving no embers. One offline player makes it alone.
 
 #### Scenario: Solo makes a fogatica on a reef
 - **GIVEN** one offline player on a generated reef who picked up 2 driftwood and 1 dry grass there and stands on the beach, with morale 50
@@ -543,6 +568,11 @@ A recipe marked `ground_craft` whose output is a structure SHALL be made with no
 - **GIVEN** a host and a client whose player carries the fogatica's inputs on open beach
 - **WHEN** the host completes that player's hold
 - **THEN** one lit fire stands there on both peers and the client's inventory shows the inputs gone
+
+#### Scenario: Solo lights one on the cliff
+- **GIVEN** one offline player on a generated rocky key's cliff top with 2 driftwood and 1 dry grass
+- **WHEN** they hold interact for the recipe's time
+- **THEN** a lit fogatica stands on that cliff cell
 
 ### Requirement: Feeding a fire
 A lit fire in its last `fire_low_s` (60) seconds SHALL burn low, and the host SHALL tell every peer so. A player carrying the feed item (`fire_feed_item_id`, driftwood) who holds interact on a low fire for `fire_feed_hold_s` (1 s) feeds it: the host takes one unit from that player and adds `fire_feed_s` (90 s) to the fire. A fire that is not low, or a player with no feed item, gets the put-out interaction as before. Feeding gives no morale and raises no smoke event. One player feeds a fire alone.
@@ -633,7 +663,7 @@ Each recipe that makes rope SHALL take at least three times the longest rope har
 - **THEN** each recipe takes 12 s or more and two units
 
 ### Requirement: Thrown flare
-The flare SHALL be a one-use item whose use throws it: the host takes it from the thrower and puts a burning flare where it lands, which is the farthest point that is not water on the line from the thrower `radius_tiles` along the way their body last moved (down before it ever moved); with no such point it lands at the thrower's feet when they stand on dry ground and is lost when they do not. It burns `duration_s` (times `wet_burn_mult` as fast under a weather that puts fires out) and then goes. No more than `max_burning` burn at once; one more is refused where it would land. The client sends only the use; every peer shows the flare where the host put it. One offline player throws it alone.
+The flare SHALL be a one-use item whose use throws it: the host takes it from the thrower and puts a burning flare where it lands, which is the farthest point that is not water on the line from the thrower `radius_tiles` along the way their body last moved (down before it ever moved); with no such point it lands at the thrower's feet when they stand on dry ground, and when they do not the throw is refused, the flare stays with them and they read "Pa' ese lao cae al agua y se apaga. Acércate a tierra.". It burns `duration_s` (times `wet_burn_mult` as fast under a weather that puts fires out) and then goes. No more than `max_burning` burn at once; one more is refused, stays with the thrower and says so. The client sends only the use; every peer shows the flare where the host put it. One offline player throws it alone.
 
 #### Scenario: Solo throws a flare along the beach
 - **GIVEN** one offline player facing east on a beach with 14 dry tiles ahead, carrying one flare
@@ -649,6 +679,11 @@ The flare SHALL be a one-use item whose use throws it: the host takes it from th
 - **GIVEN** a host and a client whose player carries a flare
 - **WHEN** the client uses it
 - **THEN** the host works out the landing, and both peers show the flare burning there
+
+#### Scenario: Solo, a swimmer facing the sea
+- **GIVEN** one offline player swimming with one flare, no dry ground within 7 tiles the way they face
+- **WHEN** they throw it, then turn to the beach and throw it again
+- **THEN** the first throw is refused with its line and the flare is still in the bag; the second lands on the beach and burns
 
 ### Requirement: Taking a structure down
 A recipe MAY name how its finished structure is taken down: `dismantle_s`, the seconds a player holds interact on it, and `dismantle_returns`, the items they get back. A structure whose recipe has no such time SHALL never be taken down. The hold is offered to any standing player in reach while the structure allows it, above the structure's own interaction; letting go early changes nothing. When it completes the host gives the returned items to that player, lays what does not fit on the structure's cell as pick-ups, and removes the structure on every peer; a client never removes it itself. The rain catcher is the first: 3 s, returning one packed kit (`rain_catcher_kit`), and only while it holds no water, so the water is taken first. No teammate is needed: one offline player takes it down alone.
@@ -734,7 +769,7 @@ The bidón SHALL be an item with 4 uses and two uses of its own, both with no wo
 - **THEN** it is refused and the bidón keeps its uses
 
 ### Requirement: Setting a light down
-A lamp or torch SHALL offer "Poner": the host takes the unit in hand out of the inventory and lays it as a pick-up where the player stands, with the uses it had. Lying there in a lit phase it is lit and burns its own fuel at the same rate; dry, it is replaced by its remainder item. Picking it up gives it back with the uses left. It is refused, changing nothing, where the player stands in water. A client never lays it itself.
+A lamp or torch SHALL offer "Poner": the host takes the unit in hand out of the inventory and lays it as a pick-up where the player stands, with the uses it had. Lying there in a lit phase it is lit and burns its own fuel at the same rate; dry, it is replaced by its remainder item. Picking it up gives it back with the uses left. It is refused, changing nothing, where the player stands in water, and the line reads "Ahí hay agua: eso va en tierra.". A client never lays it itself.
 
 #### Scenario: Solo sets a lamp down and takes it back
 - **GIVEN** one offline player at night whose chismosa has 4 uses
@@ -742,7 +777,7 @@ A lamp or torch SHALL offer "Poner": the host takes the unit in hand out of the 
 - **THEN** a chismosa lay lit at their feet, and they carry it again with 3 uses
 
 ### Requirement: Light recipes and the raft's lamp
-The workbench SHALL list *Chismosa* (1 broken bottle, 1 rag, 15 s: a dry chismosa) and *Mechón* (1 driftwood, 1 rag, 1 dry grass, 10 s: a torch). The raft SHALL take the fitting *Farol* (1 chismosa, 1 rope): a beached raft with it is a light in a lit phase that burns no fuel, and at sea rocks and debris do 0.9 of their damage.
+The workbench SHALL list *Chismosa* (1 broken bottle, 1 rag, 15 s: a dry chismosa) and *Mechón* (1 driftwood, 1 rag, 1 dry grass, 10 s: a torch). The raft SHALL take the fitting *Farol* (1 chismosa, 1 rope): a beached raft with it is a light in a lit phase that burns no fuel, and at sea rocks and debris do 0.9 of their damage at any hour and, in a lit phase, the lamp lights the deck and shows them sooner (crossing "The raft's lamp at sea").
 
 #### Scenario: A raft with the farol is lit at night
 - **GIVEN** a beached raft whose fittings include the farol
@@ -817,7 +852,7 @@ The run SHALL lay each found text of `found_pages.tres` as a pick-up beside its 
 - **THEN** only the first reef has the page, within 6 tiles of its empty raft; restarting that reef lays it again
 
 ### Requirement: Spoilage
-An item with `spoil_s` above 0 SHALL spoil while a player carries it: each stack keeps one freshness, `spoil_s` seconds when it enters an inventory fresh, counted down by the host for every carried stack on the island and at sea. A stack with less than the tuning's share left (40 %) is pasado, and at 0 it is podrido; it stays in its slot. A unit added to a stack averages its freshness with the stack's, by count; a unit handed to a teammate keeps the stack's freshness. Eating pasado food SHALL give the tuning's share (half) of each meter gain at once, podrido a quarter and the tuning's harm (12 health over 20 s). An item whose `spoil_s` is 0 never changes. The host's freshness of each stack SHALL reach every peer with the inventory, in whole percent, and SHALL be unchanged by travel between islands. Solo: one offline player's food spoils and is eaten by the same rules.
+An item with `spoil_s` above 0 SHALL spoil while a player carries it: each stack keeps one freshness, `spoil_s` seconds when it enters an inventory fresh, counted down by the host for every carried stack on the island and at sea. A stack with less than the tuning's share left (40 %) is pasado, and at 0 it is podrido; it stays in its slot. A unit added to a stack averages its freshness with the stack's, by count; a unit handed to a teammate keeps the stack's freshness. Eating pasado food SHALL give the tuning's share (half) of each meter gain at once, podrido a quarter and the tuning's harm (12 health over 20 s). An item whose `spoil_s` is 0 never changes. Everything that roasts SHALL spoil raw, and roasted it SHALL keep no less than raw and at most twice as long: raw fish, crab, hutía and iguana 900 s, and roasted 1800 s. The host's freshness of each stack SHALL reach every peer with the inventory, in whole percent, and SHALL be unchanged by travel between islands. Going on with a kept run SHALL give each stack the freshness it was kept with; one kept by a build in which its item did not spoil yet SHALL come back fresh, never podrida. Solo: one offline player's food spoils and is eaten by the same rules.
 
 #### Scenario: Solo food turns
 - **GIVEN** one offline player carrying 1 raw fish (900 s)
@@ -838,6 +873,16 @@ An item with `spoil_s` above 0 SHALL spoil while a player carries it: each stack
 - **GIVEN** a host and a client who carries 2 raw fish
 - **WHEN** the host's stack turns pasado, then podrido
 - **THEN** the client's copy of the stack is pasado, then podrido
+
+#### Scenario: Solo, a raw hutía turns
+- **GIVEN** one offline player carrying 1 raw hutía
+- **WHEN** 900 s pass
+- **THEN** it is podrida, and one roasted when fresh is still good
+
+#### Scenario: Solo, the hutía of a run kept before it spoiled
+- **GIVEN** one offline player's run kept by a build in which raw hutía never spoiled, with one in the bag
+- **WHEN** they go on with it in this one
+- **THEN** the hutía is fresh and starts to spoil from there; one that was podrida when the run was kept by this build is still podrida
 
 ### Requirement: Salting
 The salt item SHALL have one use per raw catch it salts (fish, lobster, crab): with that catch carried, a 4 s use takes one unit of it and one salt and gives one salted catch (`pescado_salao`), which never spoils. Only a catch that is not podrido is salted: the sound stack is the one taken when both are carried. With none of them carried the use is refused; with only podrido catch carried the refusal says salt does not save it. The Pescador's craft (*Salar la pesca*) SHALL take the same three raw catches (the `CATCH` tag), never cooked food, a pot or land meat. No recipe that asks for an input by tag takes podrido food. It needs no bench and no fire. Solo: one offline player salts alone.
@@ -866,7 +911,7 @@ A ground recipe that lists `ground_in_hand_ids` SHALL be offered only while one 
 - **THEN** it offers nothing; with 2 raw fish in hand it offers the drying rack
 
 ### Requirement: Drying rack
-The drying rack (`tendedero.tres`) SHALL be a ground recipe: 2 driftwood, 6 s, offered while raw fish, lobster or crab is in the player's hand, on any land, with no bench. A player with an item that dries (`dries_into`) in hand SHALL hang that stack on it by interacting, up to the tuning's 4 units of one item. While it is day, no wet weather (the squall) falls and no norte's grey sky (`weather-daynight` "The norte's grey sky") covers it, the hung food dries for the item's `dry_time_s`; adding more restarts that time. Night, rain and the grey sky SHALL NOT dry it. What hangs keeps spoiling until it is dry, and food that rots first never dries. A player with nothing to hang takes what hangs: the dried item once dry, else the food as it is. The rack's item, count and dried state SHALL reach every client. Solo: one offline player builds, hangs and collects alone.
+The drying rack (`tendedero.tres`) SHALL be a ground recipe: 2 driftwood, 6 s, offered while raw fish, lobster or crab is in the player's hand, on any land, with no bench. A player with an item that dries (`dries_into`) in hand SHALL hang that stack on it by interacting, up to the tuning's 4 units of one item; a stack already podrido is not hung. While it is day, no rain falls from any weather (the squall's, the hurricane's) and no norte's grey sky (`weather-daynight` "The norte's grey sky") covers it, the hung food dries for the item's `dry_time_s`; adding more restarts that time. Night, rain and the grey sky SHALL NOT dry it. What hangs keeps spoiling until it is dry, and food that rots first never dries: the rack says so and it is taken down as it is. A player with nothing to hang takes what hangs: the dried item once dry, else the food as it is. The rack's item, count, dried state and whether what hangs has rotted SHALL reach every client. Solo: one offline player builds, hangs and collects alone.
 
 #### Scenario: Solo dries the catch on a reef
 - **GIVEN** one offline player on a reef with no workbench, carrying 2 driftwood and 2 raw fish in hand
@@ -883,8 +928,18 @@ The drying rack (`tendedero.tres`) SHALL be a ground recipe: 2 driftwood, 6 s, o
 - **WHEN** 180 s of clear day pass
 - **THEN** the fish is not dry
 
+#### Scenario: Solo, a rotten fish at the rack
+- **GIVEN** one offline player with a podrido raw fish in hand beside an empty rack
+- **WHEN** they press
+- **THEN** nothing is hung, the fish stays in the hand and the rack reads "Eso ya 'tá podrío: no se seca."
+
+#### Scenario: Rotted before it dried
+- **GIVEN** a host and a client by a rack whose fish turns podrido in the night
+- **WHEN** either looks at it, by day as well
+- **THEN** both read "Se pudrió ahí tendío: ya no se seca.", and a press takes the rotten fish down and frees the rack
+
 ### Requirement: The pot
-A pot (`caldero`, the remainder of an eaten can) SHALL be set on any lit fire whose roasting sticks hold nothing, a ground fire included, by a player who has it in their hand, with one press and no workbench. While it stands there, a press with an ingredient in hand SHALL put one unit of it in (one use of an item with uses), up to the table's most (3). With at least the table's least (2) in it and either nothing in hand or a full pot, holding interact for the table's cook time (4 s) SHALL cook: the host reads the dish and its units from the cook tags of what went in (`game/resources/caldero.tres`), gives them to the cook (what they cannot carry lies by the fire) and empties the pot, which stays on the fire. With nothing in hand and less than a cook in it, or once the fire is out, a press SHALL give back what is raw in the pot as it went in and then the pot. A fire that leaves nothing SHALL leave the pot and what was in it on the ground when it goes out. With any other item in hand the pot SHALL offer nothing, so the fire's own prompts answer. The pot and what is in it are host state every client sees; a client never cooks. One offline player does all of it alone.
+A pot (`caldero`, the remainder of an eaten can) SHALL be set on any lit fire whose roasting sticks hold nothing, a ground fire included, by a player who has it in their hand, with one press and no workbench. While it stands there, a press with an ingredient in hand SHALL put one unit of it in (one use of an item with uses), up to the table's most (3); one that is opened with a tool goes in only as "What opens a can" says. With at least the table's least (2) in it and either nothing in hand or a full pot, holding interact for the table's cook time (4 s) SHALL cook: the host reads the dish and its units from the cook tags of what went in (`game/resources/caldero.tres`), gives them to the cook (what they cannot carry lies by the fire) and empties the pot, which stays on the fire. With nothing in hand and less than a cook in it, or once the fire is out, a press SHALL give back what is raw in the pot as it went in and then the pot. Over a raft's tin stove that has gone out, a player with something in hand who can light it SHALL be offered that instead (escape-routes "El fogón de lata"). A fire that leaves nothing SHALL leave the pot and what was in it on the ground when it goes out. With any other item in hand the pot SHALL offer nothing, so the fire's own prompts answer. The pot and what is in it are host state every client sees; a client never cooks. One offline player does all of it alone.
 
 #### Scenario: Solo cooks on a reef
 - **GIVEN** one offline player on a generated reef with no workbench, standing at a fogatica they lit, carrying the pot, 1 raw crab, 1 raw fish and 1 salt
@@ -905,6 +960,11 @@ A pot (`caldero`, the remainder of an eaten can) SHALL be set on any lit fire wh
 - **GIVEN** one offline player at a lit fire with a raw fish roasting on its sticks, holding the pot
 - **WHEN** they look at the fire
 - **THEN** the pot offers nothing; once they take the fish off, the pot can be set
+
+#### Scenario: Solo, a can for the pot
+- **GIVEN** one offline player at a pot on a lit fire, a can of meat in hand and nothing that opens it
+- **WHEN** they look at the pot and press
+- **THEN** a row says "Te falta con qué abrir la lata." and the can stays in hand; with pliers in the bag the row is gone, the can goes in, the pliers wear by one use and the empty can comes with the dish
 
 ### Requirement: Dishes come from cook tags
 What a mix becomes SHALL be read from a data table, never from a recipe per dish. Each ingredient row gives an item its cook tags; a FOOD item with no row counts as plain food; an item of the identify game, a dish of the pot and anything that is not food and has no row never go in. The dish rows are tried in order and the first whose `all_of`, `any_of` and `none_of` tags match the mix is the dish; a matching row gives one unit per ingredient of substance. Any other mix, and any mix a *podrío* unit went into, SHALL give one unit of the bad dish, which still restores hunger but less than half of a good serving. Shipped rows: a seasoning with catch, meat or plain food gives sancocho sazonao (Ánimo); salt with catch, meat or plain food gives sancocho salao (keeps at least twice as long); fruit with no catch, meat or salt gives compota (cools); catch, meat or plain food with no fruit gives sancocho. No dish carries a chance of poison.
@@ -971,7 +1031,7 @@ While a player is soaked, the time they take to light a fire SHALL be the soak t
 - **THEN** it takes the ordinary time
 
 ### Requirement: Sealed bundle
-A player SHALL be able to tie up to 4 whole inventory stacks into one inventory slot, a sealed bundle (`jaba_amarrada`), with no workbench. The open bundle (`jaba_abierta.tres`) is a ground recipe: 1 cloth and 1 rope, 3 s, offered while the cloth is in the player's hand. A press on it with a stack in hand puts that whole stack on it; a keepsake, a secret item and a bundle never go on it. With nothing in hand that can go on it, or once it holds 4, holding interact 2 s ties it and the bundle goes to that player's inventory as one slot (refused, changing nothing, with no free slot or past the weight limit). An empty open bundle is taken down for its cloth and rope. The bundle weighs its own weight plus what it holds. While it is sealed nothing counts, takes or uses what is inside: it is not food to a gull, a raid crab or a night thief, recipes and item uses do not see it, and it changes hands whole; only a capture's confiscation reaches inside. Opening it is the bundle's use (1.5 s on the use button): each stack that fits comes out as it went in (count, uses left, freshness) and what does not fit stays tied; when the last one is out the bundle is gone and 1 cloth is left. A use that would bring nothing out is refused with its own line. The host owns the contents and sends them with the inventory to the player who carries it. One offline player makes, fills, ties and opens a bundle alone.
+A player SHALL be able to tie up to 4 whole inventory stacks into one inventory slot, a sealed bundle (`jaba_amarrada`), with no workbench. The open bundle (`jaba_abierta.tres`) is a ground recipe: 1 cloth and 1 rope, 3 s, offered while the cloth is in the player's hand. A press on it with a stack in hand puts that whole stack on it; a keepsake, a secret item and a bundle never go on it. With nothing in hand that can go on it, or once it holds 4, holding interact 2 s ties it and the bundle goes to that player's inventory as one slot (refused, changing nothing, with no free slot or past the weight limit). An empty open bundle is taken down for its cloth and rope. The bundle weighs its own weight plus what it holds. While it is sealed nothing counts, takes or uses what is inside: it is not food to a gull, a raid crab or a night thief, recipes and item uses do not see it, and it changes hands whole; only a capture's confiscation reaches inside. It floats: the king tide and the hurricane's surge leave a bundle lying on the sand, or buried in a pit they flood, where it is, with what is tied in it. Opening it is the bundle's use (1.5 s on the use button): each stack that fits comes out as it went in (count, uses left, freshness) and what does not fit stays tied; when the last one is out the bundle is gone and 1 cloth is left. A use that would bring nothing out is refused with its own line. The host owns the contents and sends them with the inventory to the player who carries it. One offline player makes, fills, ties and opens a bundle alone.
 
 #### Scenario: Solo ties a bundle on a reef
 - **GIVEN** one offline player on a generated reef with no workbench, carrying 1 cloth, 1 rope, 2 raw fish and 1 coconut
@@ -992,6 +1052,11 @@ A player SHALL be able to tie up to 4 whole inventory stacks into one inventory 
 - **GIVEN** a captured player with a lighter and a fish tied in a bundle
 - **WHEN** the capture takes the fire sources
 - **THEN** the lighter is gone and the fish is still in the bundle
+
+#### Scenario: Solo, the king tide leaves it
+- **GIVEN** one offline player who left a tied bundle and a rope on the sandbar's open sand
+- **WHEN** the king tide comes in
+- **THEN** the rope is gone, and the bundle lies in the shallows where it was left
 
 ### Requirement: Freshness inside a bundle
 Food tied up in a sealed bundle SHALL keep spoiling per stack, on the host's clock, at its kind's pace: the kind's spoil factor times the pace of food carried loose.
@@ -1027,7 +1092,7 @@ In the inventory the host sends (one entry per slot, `[id, count, uses]`, with a
 - **THEN** the junk is left out and at most 8 stacks are kept
 
 ### Requirement: A remainder with no room
-When the last use of an item leaves a remainder item and the player's inventory cannot take it (no slot, or the weight limit), the host SHALL lay the remainder on the ground where the player stands, as an ordinary pick-up that every player sees and anyone may take. It SHALL NOT be lost without a trace on an island. An item given by a use's effect (the packed kit taken apart, the milordo) SHALL follow the same rule: the units that do not fit lie at the feet of the player who gets them. On a crossing, where nothing can lie on the ground, what does not fit is lost. A remainder that fits goes into the inventory as before. With exactly 1 player, offline, the rule is the same.
+When the last use of an item leaves a remainder item and the player's inventory cannot take it (no slot, or the weight limit), the host SHALL lay the remainder on the ground where the player stands, as an ordinary pick-up that every player sees and anyone may take. It SHALL NOT be lost without a trace on an island. An item given by a use's effect (the packed kit taken apart, the milordo) SHALL follow the same rule: the units that do not fit lie at the feet of the player who gets them. On a crossing, where nothing can lie on the ground, what does not fit SHALL float beside the deck of the player who gets it for the sea's float time (crossing "What the sea takes"); only a rider of a crossing with no deck loses it. A remainder that fits goes into the inventory as before. With exactly 1 player, offline, the rule is the same.
 
 #### Scenario: Solo, an empty can and a full bag
 - **GIVEN** one offline player on an island with two canned foods in one slot and every other slot full
@@ -1043,6 +1108,11 @@ When the last use of an item leaves a remainder item and the player's inventory 
 - **GIVEN** one offline player on an island with a packed rain catcher and every other slot full
 - **WHEN** they take it apart
 - **THEN** the tarp and both sticks are in their bag or on the ground where they stand
+
+#### Scenario: Solo, an empty can at sea
+- **GIVEN** one offline rider on a raft with every slot full
+- **WHEN** an item leaves a pot they have no room for
+- **THEN** the pot floats astern of the deck, theirs to take back while it floats
 
 ### Requirement: The solar still
 The solar still (`destilador.tres`) SHALL be a ground recipe: 1 plastic jug and 1 nailon, 3 s, offered while either is in hand, on the packed kit's ground (beach, dune, rock, scrub or shingle), with no bench. It counts sun only while the sun is up (the dawn, day and dusk phases), with no rain falling, under no norte's grey sky (`weather-daynight` "The norte's grey sky") and on a cell with no shade; night, rain, the grey sky and shade pause it and keep what it counted. A press takes the cups that fit. Its cups SHALL reach every client.
@@ -1263,7 +1333,7 @@ The host SHALL count the seconds of night each set trap lies on the ground, and 
 - **THEN** nothing lies beside it and it keeps its uses
 
 ### Requirement: The dawn's catch
-At the step from night to dawn, a trap that lay through at least 60 s of night and noted a creature SHALL catch one of the noted creatures on the tuning's half of dawns times the Pesca luck of whoever set it: that creature's loot lies beside the trap as a pick-up taken with a 1 s hold, shown to every client. A trap that lay through less night catches nothing. Every trap's night and visits then start again. Solo: one offline player empties the trap alone.
+At the step from night to dawn, a trap that lay through at least 60 s of night and noted a creature SHALL catch one of the noted creatures on the tuning's half of dawns times the Pesca luck of whoever set it: what that creature leaves in a trap (its `trap_loot`, or its loot when it names none) lies beside the trap as a pick-up taken with a 1 s hold, shown to every client. A trap that lay through less night catches nothing. Every trap's night and visits then start again. Solo: one offline player empties the trap alone.
 
 #### Scenario: A crab by the snare at night is a crab at dawn
 - **GIVEN** a snare of 7 uses set on the beach, and a land crab within 8 tiles of it during 60 s of night
@@ -1338,7 +1408,7 @@ While Yunior travels with the party (`companion_yunior_alive`), the run SHALL la
 - **THEN** the charger and the watch lie by its wrack where a player can walk, and the charger handed over there makes his call at once
 
 ### Requirement: A snare catches a hutía
-The snare SHALL list the hutía after the land crab among the creatures it catches, so a hutía that came within reach of a set snare during the night can be the dawn's catch on the same odds, hold and wear as a crab. A snare that noted both catches one of them. The net SHALL keep catching crabs only. Taking raw hutía out of a trap SHALL be Pesca practice for a trap's catch. Solo: one offline player sets, waits and takes it alone.
+The snare SHALL list the hutía after the land crab among the creatures it catches, so a hutía that came within reach of a set snare during the night can be the dawn's catch on the same odds, hold and wear as a crab. A snare that noted both catches one of them. The snare and the net SHALL list the night raid's red crab too (`raid_crab`), which gives one raw crab like the land crab. The net SHALL catch crabs only, of either kind. Taking raw hutía out of a trap SHALL be Pesca practice for a trap's catch. Solo: one offline player sets, waits and takes it alone.
 
 #### Scenario: A hutía by the snare at night is meat at dawn
 - **GIVEN** one offline player's snare of 7 uses set in the scrub, and a hutía within 8 tiles of it during 60 s of night
@@ -1354,6 +1424,11 @@ The snare SHALL list the hutía after the land crab among the creatures it catch
 - **GIVEN** a snare that noted a land crab and a hutía in the night
 - **WHEN** dawn comes and the dice fall under the chance
 - **THEN** exactly one of them is caught: a raw crab or a raw hutía, as the second roll picks
+
+#### Scenario: Solo, a red crab by the snare or the net
+- **GIVEN** one offline player's snare, and then their net, set on the beach with a red crab within 8 tiles through 60 s of night
+- **WHEN** dawn comes and the dice fall under the chance
+- **THEN** one raw crab lies beside it and it has one use less
 
 ### Requirement: A found page from a later island
 A found page SHALL be able to wait for a later island (`from_island`: it lies only on islands of that index or later) and to stay a one-off (`scaled_by_finds` false: a companion who finds texts does not lay it on more islands). Two rows of the table that lay the same item SHALL share its count of islands, and one item SHALL be laid at most once per island load. Ramón's photo (`foto_del_hijo`) SHALL be laid this way once a run, from island 4, beside the son's raft (`balsa_del_hijo`) or, where there is none, the empty raft (`balsa_vacia`), on the first island that has either. Solo and co-op are the same.
@@ -1501,12 +1576,22 @@ The bicycle tube (`camara_bici`, `docs/ITEMS.md` Materials) SHALL be a material 
 - **THEN** they hold 1 inner tube and no bicycle tube or cloth
 
 ### Requirement: An effect's limit
-An effect that names a limit SHALL fire at most once a day, once a run, or once per reader, as its limit says, for each player it lands on: the host keeps the claims in the run's record and skips the effect for a player who already claimed it within the limit, while the effects beside it still apply. An effect with no limit always fires. A lone player's effects are limited the same way.
+An effect that names a limit SHALL fire at most once a day, once a run, or once per reader, as its limit says, for each player it lands on: the host keeps the claims in the run's record and skips the effect for a player who already claimed it within the limit, while the effects beside it still apply. An effect with no limit always fires. What a player has already had SHALL reach every peer with their meters, so the row and the card of a client leave it out as the host's do, and it is kept with a saved run as the claims are: going on gives back both as they were on arrival, so what is promised is what is given. A lone player's effects are limited the same way.
 
 #### Scenario: Solo, a limited effect waits for the next day
 - **GIVEN** one offline player and an item whose use gives 5 morale limited to once a day
 - **WHEN** they use two of it on day 1 and one on day 2
 - **THEN** they gain 5 morale on day 1 and 5 on day 2
+
+#### Scenario: Solo, going on with a kept run
+- **GIVEN** one offline player who had a milordo today after coming ashore, and closed the game
+- **WHEN** they go on with the run and look at another
+- **THEN** its row says "Ánimo +3", and drinking it gives that
+
+#### Scenario: A client's line after the milordo
+- **GIVEN** a host and a client whose player drank a milordo today
+- **WHEN** the client reads the line of a second one
+- **THEN** it says "Sed +20" and no Ánimo, and the next day it says "Ánimo +3" again
 
 ### Requirement: The botija
 The botija (`botija`) SHALL be an item, the fuel jug with nothing left in it (`docs/ITEMS.md` "Oddities"; the old *son* groups blew their bass into a botija, `docs/LORE.md` §8). Its one use is to play it: 20 s, only within 2 tiles of a lit fire, never spent. When the use ends, every living player within 5 tiles of the one who played it gains 5 morale, once a day for each of them; when one of those players plays songs (a Músico, or whoever carries the *Casete de son*), each of them gains 5 more, also once a day. The note is a noise of 8 tiles at the player, heard by the patrol and the creatures by their own noise rules and by every peer as the botija's sound, so playing it again on the same day still sounds and gives no morale. Without a lit fire within 2 tiles the use is refused with the fire line. It plays no tune. With exactly 1 player, offline, the lone player gains the 5 (and the songs' 5 when they are the Músico or carry the cassette) once a day.
@@ -1581,11 +1666,11 @@ The VHF handset (`vhf`, an oddity of weight 1 with one charge) SHALL offer one u
 - **THEN** the use is refused with the static line, no flag is set and the handset is kept
 
 ### Requirement: A taken item flies into the hands
-When a player takes an item from the ground, every peer SHALL draw the item's icon flying from where it lay into that player's hands and shrinking; the item SHALL be in the bag at once.
+When a player takes an item from the ground, every peer SHALL draw the item's icon flying from where it lay into that player's hands, whole on its way and half its size as they close on it; from further off the flight SHALL take longer, up to 0.45 s, and go higher. The item SHALL be in the bag at once.
 
 #### Scenario: Taking raw crab
 - **WHEN** the lone player takes a raw crab from the ground
-- **THEN** it is in their bag and its icon flies into their hands and is gone within a quarter second
+- **THEN** it is in their bag and its icon flies into their hands and, from beside them, is gone within a quarter second
 
 #### Scenario: Co-op
 - **WHEN** the host gives a ground item to a client's player
@@ -1773,7 +1858,7 @@ Every fire, a ground fire included, SHALL have roasting sticks. At a lit fire, a
 - **THEN** the crab lies where it stood, still raw
 
 ### Requirement: The shovel-oar's pit
-A player with the shovel-oar in hand SHALL be able to dig a pit (`hueco`) as a ground recipe that needs the BURY_STASH capability, on beach, dune, scrub, hammock or casuarina ground, never rock, shingle or water. Digging takes the recipe's 8 s hold, 5 energy and one use of the shovel, and the prompt reads "Cavar Hueco". The pit's cell SHALL be shade on every peer: heat falls there as in shade, the sun's thirst factor stays off, a siesta may be taken there, and on land a player in it is hidden in any posture (guardacostas-stealth "Hidden states"). It is no roof: rain still soaks a player in a pit, a fire's smoke still rises from its cell, and the terrain view draws no roof shade for it. When the pit goes, its shade goes on every peer. A press with a stack in hand SHALL bury the whole stack ("Enterrar:" and the item's name), up to the tuning's `pit_stacks` (4) stacks; a sealed bundle goes in whole with what is tied in it. Keepsakes and the secret's items, which a bundle refuses, are never buried. A press with nothing in hand SHALL dig out every buried stack that fits in the player's bags ("Sacar del hueco:" with the first buried item's name and how many more), each as it went in; what does not fit stays buried. Buried food keeps spoiling at the carried pace. Nothing steals from a pit, a captive's confiscation never reaches it, and what is buried stays on the island when the party sails. The pit, its shade and the buried item ids are host state that every client and a late joiner see; a client's prompt says what the host will do, and only the host buries or digs out. Solo alternative: none needed; one offline player digs, shelters and buries alone.
+A player with the shovel-oar in hand SHALL be able to dig a pit (`hueco`) as a ground recipe that needs the BURY_STASH capability, on beach, dune, scrub, hammock or casuarina ground, never rock, shingle or water. Digging takes the recipe's 8 s hold, 5 energy and one use of the shovel, and the prompt reads "Cavar Hueco". The pit's cell SHALL be shade on every peer: heat falls there as in shade, the sun's thirst factor stays off, a siesta may be taken there, and on land a player in it is hidden in any posture (guardacostas-stealth "Hidden states"). It is no roof: rain still soaks a player in a pit, a fire's smoke still rises from its cell, and the terrain view draws no roof shade for it. When the pit goes, its shade goes on every peer. A press with a stack in hand SHALL bury the whole stack ("Enterrar:" and the item's name), up to the tuning's `pit_stacks` (4) stacks; a sealed bundle goes in whole with what is tied in it. Keepsakes and the secret's items, which a bundle refuses, are never buried. A press with nothing in hand SHALL dig out every buried stack that fits in the player's bags ("Sacar del hueco:" with the first buried item's name and how many more), each as it went in; what does not fit stays buried. Buried food keeps spoiling at the carried pace. The king tide takes what is buried in a pit it floods except what floats (a tied bundle, a cooler). Nothing steals from a pit, a captive's confiscation never reaches it, and what is buried stays on the island when the party sails. The pit, its shade and the buried item ids are host state that every client and a late joiner see; a client's prompt says what the host will do, and only the host buries or digs out. Solo alternative: none needed; one offline player digs, shelters and buries alone.
 
 #### Scenario: Solo digs a pit and sits out the midday sun in it
 - **GIVEN** one offline player on the sandbar's open sand with the shovel-oar in hand, at midday, with heat 50
@@ -1811,12 +1896,17 @@ A player with the shovel-oar in hand SHALL be able to dig a pit (`hueco`) as a g
 - **THEN** the host buries both, the client and a late joiner see them buried and the pit's shade on their own terrain; the client's second press brings both into its bags; when the pit goes, the shade goes on every peer
 
 ### Requirement: Cloth gloves are made at the bench
-The bench SHALL make cloth gloves from one cloth with a blade as the tool. Worn gloves SHALL keep shielding the hand from the oyster cut, and gloves carried but not worn SHALL NOT. Solo alternative: none needed; one player finds the cloth and the blade alone.
+The bench SHALL make cloth gloves from one cloth with a blade as the tool. Worn gloves SHALL keep shielding the hand from the oyster cut and from the guao's burn, and gloves carried but not worn SHALL NOT. Solo alternative: none needed; one player finds the cloth and the blade alone.
 
 #### Scenario: Solo, gloves from a rag
 - **GIVEN** exactly one offline player at the sandbar's bench with the sandbar's knife and a cloth
 - **WHEN** they make the gloves, put them on and pull an oyster
 - **THEN** the cloth is spent, the knife stays, and the oyster comes off without bleeding
+
+#### Scenario: Solo, guao with the gloves on
+- **GIVEN** exactly one offline player with the gloves worn beside a guao
+- **WHEN** they pick it
+- **THEN** it is in the bag and nothing burns; with the gloves in the bag the same pick burns
 
 ### Requirement: Every item has a source or a named wait
 The item-sources check SHALL count the loot of the places that dress the islands (parajes) as a source, early when the place dresses an island with a workbench.
@@ -1834,7 +1924,7 @@ The bench SHALL make tire sandals from one tire and one rope, with a blade as th
 - **THEN** the tire and rope are spent, the knife stays, and they hold tire sandals
 
 ### Requirement: Gear that adds slots
-A worn item with an inventory-slots modifier SHALL add that many slots to its wearer's strip, at most four in all, each item id once; carried and not worn it SHALL add none. Taking it off SHALL be refused, with a line that says why, while the stacks in the slots it adds do not fit in the rest. A worn item that leaves the bag another way SHALL move what its slots hold into empty slots and lay the rest at the player's feet. Every peer SHALL see the host's slot count. The Ex-militar SHALL start a run wearing the military belt. Solo alternative: none needed.
+A worn item with an inventory-slots modifier SHALL add that many slots to its wearer's strip, at most four in all, each item id once; carried and not worn it SHALL add none. Taking it off SHALL be refused, with a line that says why, while the stacks in the slots it adds do not fit in the rest. A worn item that leaves the bag another way SHALL move what its slots hold into empty slots and lay the rest at the player's feet, each with the uses and the freshness it had. A sealed bundle with no empty slot SHALL stay carried, and a loose stack that is not worn SHALL be laid in its place; with no such stack, what is inside is laid at the feet with what opening it leaves. Every peer SHALL see the host's slot count. The Ex-militar SHALL start a run wearing the military belt. Solo alternative: none needed.
 
 #### Scenario: Solo, the Ex-militar's fourteen slots
 - **GIVEN** exactly one offline player who starts a run as the Ex-militar
@@ -1849,13 +1939,33 @@ A worn item with an inventory-slots modifier SHALL add that many slots to its we
 - **WHEN** the inventory is replicated
 - **THEN** the client's copy has fourteen slots with that stack in the last
 
+#### Scenario: Handing the belt over with full pockets
+- **GIVEN** a host and a client, the host's player wearing the belt with every slot full and a machete of 2 uses in the last
+- **WHEN** they hand the belt to the client
+- **THEN** the machete lies at their feet with 2 uses, and a rotten crab there would lie rotten
+
+#### Scenario: A jaba in the pocket that goes
+- **GIVEN** the same player with a tied jaba in the last slot
+- **WHEN** the belt leaves
+- **THEN** the jaba is still carried, sealed, and a loose stack lies at their feet instead
+
+#### Scenario: Solo, opening a bundle with the belt worn
+- **GIVEN** exactly one offline player wearing the belt and carrying a tied jaba with 3 stacks inside, with room for them
+- **WHEN** they open it
+- **THEN** all 3 come out
+
 ### Requirement: Drain multipliers
-An item effect that multiplies a meter's drain SHALL make that player's thirst or hunger drain that many times as fast for its seconds. A second multiplier on the same meter SHALL keep the stronger multiplier and the longer time.
+An item effect that multiplies a meter's drain SHALL make that player's thirst or hunger drain that many times as fast for its seconds. A second multiplier on the same meter SHALL keep the stronger multiplier and the longer time. A multiplier whose cause is poison is part of a poison (survival-meters "Poison and burns drain health"), kept apart from the others: a cure of poison ends it and leaves the rest, and while both run the stronger one counts.
 
 #### Scenario: A lone player eats manchineel
 - **GIVEN** one offline player eating a manchineel
 - **WHEN** the use ends
 - **THEN** their thirst drains twice as fast for 60 s, then as before
+
+#### Scenario: Solo, a cure leaves what is no poison
+- **GIVEN** one offline player whose thirst is doubled by a manchineel and whose hunger is tripled by something else
+- **WHEN** they eat a noni
+- **THEN** their thirst drains as before and their hunger still three times as fast
 
 ### Requirement: Rolled outcomes
 The effects of one use that share a positive roll group SHALL be rolled once: one roll picks at most one of them, weighted by their chances, and the rest of the weights picks none. Effects outside a group run as before.
@@ -1965,7 +2075,7 @@ A cooler SHALL be a second kind of sealed bundle, with its own numbers. It works
   - it changes hands whole;
   - only a capture's confiscation reaches inside.
 - **Spoiling.** Food inside turns at half the carried pace ("Freshness inside a bundle").
-- **Floating.** A fall overboard never takes the empty cooler or the closed one.
+- **Floating.** A fall overboard never takes the empty cooler or the closed one, and neither does the king tide or the hurricane's surge.
 - **Opening it.** Opening the closed cooler is its use: "Abrir", a 1 s hold on the use button.
   - Each stack that fits comes out as it went in (count, uses left, freshness). What does not fit stays inside.
   - When the last stack is out, the empty cooler is left in the slot. No cloth and no rope come out or are spent.
@@ -2189,7 +2299,7 @@ An item use MAY have the action *Batir* (`MIX`): the item is stirred into someth
 - **THEN** it is refused as any use whose condition fails, and the sugar stays
 
 ### Requirement: A full bag says so
-Over a thing that would put an item in the player's bag, the prompt SHALL add a row while the bag has no room for it: "No te cabe: suelta algo con [G]." for the slots, "Pesa mucho: suelta algo con [G]." for the weight, with the give button's name on the device in use. A sealed bundle on the ground counts with what is tied up in it. Clean water drawn in cups (a well, the quarry's pit, a rain catcher, a still) is then drunk on the spot by a thirsty player, with the cup's effect and one cup spent, and the row says "No te cabe: lo bebes aquí."; the pool's never is. A thing the bag has no room for gives up the button to anything else within reach that the player can use, whatever the priority or the distance of either; alone, it keeps its prompt and its row. One offline player is the same.
+Over a thing that would put an item in the player's bag, the prompt SHALL add a row while the bag has no room for it: "No te cabe: suelta algo con [G]." for the slots, "Pesa mucho: suelta algo con [G]." for the weight, with the give button's name on the device in use. A sealed bundle on the ground counts with what is tied up in it. Aboard a deck at sea the lashing or a paddle is always within reach and takes the press; under its prompt a row SHALL name the item that goes by, or floats beside the deck, and would have had the press with room in the bag, for as long as it is within reach: "Coco: no te cabe. Suelta algo con [G]." or "Coco: pesa mucho. Suelta algo con [G]."; none for a plank, a bottle with a note or somebody to help, which go in no bag, and none for what a rider threw over. Clean water drawn in cups (a well, the quarry's pit, a rain catcher, a still) is then drunk on the spot by a thirsty player, with the cup's effect and one cup spent, and the row says "No te cabe: lo bebes aquí."; the pool's never is. A thing the bag has no room for gives up the button to anything else within reach that the player can use, whatever the priority or the distance of either; alone, it keeps its prompt and its row. One offline player is the same.
 
 #### Scenario: Solo with every slot taken
 - **GIVEN** one offline player with no free slot beside a rope on the ground
@@ -2210,6 +2320,11 @@ Over a thing that would put an item in the player's bag, the prompt SHALL add a 
 - **GIVEN** one offline player with a full bag, standing nearer to a log on the ground than to the raft's site it lies in
 - **WHEN** they look at the prompt and hold interact
 - **THEN** it names the raft's site, and the raft gets built
+
+#### Scenario: Solo, a coconut drifts by a full bag
+- **GIVEN** one offline rider at the rail with no free slot
+- **WHEN** a coconut drifts within reach
+- **THEN** the press is for the paddle or the lashing, and the prompt adds "Coco: no te cabe. Suelta algo con [G]."; with a slot free the press takes the coconut and nothing is added
 
 ### Requirement: A page among the roots
 A found page whose point of interest has no free dry cell within 3 tiles SHALL be laid on the nearest free cell a player can walk to of dry ground or mangrove roots. A page with dry ground that near is laid as before. The same with exactly 1 player, offline.
@@ -2293,7 +2408,7 @@ When a try at fishing by hand ends with no fish in the bag, the fisher's own not
 - **THEN** the client's screen says so and the host's does not
 
 ### Requirement: What a food or water structure waits for
-A trap, a drying line, a rain catcher and a solar still with nothing to give SHALL say what they wait for when a player stands in reach: an empty trap wants bait in hand, a robbed one a fire beside it, a baited one the whole night; an empty line a raw catch in hand, a hung one the sun it has or lacks; an empty catcher the rain, or that it is filling; an empty still the sun, or that it drips. With something to press, the row goes under the verb. With nothing to press for this player and nothing else in reach, the row shows alone with no key, and a press does nothing there. Once there is something to take, the row is gone. It reads what this peer holds; with exactly 1 player, offline, it is the same.
+A trap, a drying line, a rain catcher and a solar still with nothing to give SHALL say what they wait for when a player stands in reach: an empty trap wants bait in hand, a robbed one a fire beside it against the crabs and the night against the gull (which robs from dawn to dusk and minds no fire), a baited one the whole night; an empty line a raw catch in hand, or that the one in hand is rotten, a hung one the sun it has or lacks, or that it rotted there; an empty catcher the rain, or that it is filling; an empty still the sun, or that it drips. With something to press, the row goes under the verb. With nothing to press for this player and nothing else in reach, the row shows alone with no key, and a press does nothing there. Once there is something to take, the row is gone. It reads what this peer holds; with exactly 1 player, offline, it is the same.
 
 #### Scenario: Solo, a trap just built
 - **GIVEN** one offline player beside an empty trap with nothing in hand
@@ -2310,8 +2425,13 @@ A trap, a drying line, a rain catcher and a solar still with nothing to give SHA
 - **WHEN** a player looks at it
 - **THEN** it reads "Sin sol del día no se seca."
 
+#### Scenario: Solo, a trap a gull robbed
+- **GIVEN** one offline player's trap whose bait a gull took at dusk with a fire burning beside it
+- **WHEN** they look at it
+- **THEN** it reads "Te robaron la carnada. Al cangrejo lo aguanta una candela; a la gaviota, la noche."
+
 ### Requirement: Setting a stack down
-A player on an island and on their feet SHALL be able to set down the whole stack of one slot: it leaves their inventory and lies beside their feet, on the same kind of ground, clear of what already lies there, where any player takes it like anything else and crabs, gulls and raids find it. It lies as it was carried: its count, the uses left, its freshness, and what is tied up in a sealed bundle, which goes back in a bag whole or not at all. Food set down goes on spoiling at the pace it had in the bag. Taking back what was set down has none of the item's pick-up effects. The host checks and lays it; the request names a slot only. Nothing is set down on a crossing, in deep water, by a player who is down, dead or captive, and never a keepsake or something worn. With exactly one player, offline, all of this is the same.
+A player on an island and on their feet SHALL be able to set down the whole stack of one slot: it leaves their inventory and lies beside their feet, on the same kind of ground, clear of what already lies there, where any player takes it like anything else and crabs, gulls and raids find it. It lies as it was carried: its count, the uses left, its freshness, and what is tied up in a sealed bundle, which goes back in a bag whole or not at all. Food set down goes on spoiling at the pace it had in the bag. Taking back what was set down has none of the item's pick-up effects. The host checks and lays it; the request names a slot only. On a crossing, a rider aboard a deck that still floats (not tied down, not in the water) SHALL throw the stack over the side the same way, and it floats beside the deck (crossing "What the sea takes"); what never leaves a falling rider's hand (an item whose data sets `kept_overboard`: the knife, a sealed bundle) stays in the bag. Nothing is set down in deep water, by a player who is down, dead or captive, or who waits on the next shore, and never a keepsake or something worn. With exactly one player, offline, all of this is the same.
 
 #### Scenario: Solo makes room
 - **GIVEN** one offline player whose bag is at its weight limit with driftwood
@@ -2327,3 +2447,78 @@ A player on an island and on their feet SHALL be able to set down the whole stac
 - **GIVEN** a client with a sealed bundle in slot 1
 - **WHEN** it asks to set slot 1 down
 - **THEN** every peer sees one bundle lying there and knows its weight, and the host's player can take it whole
+
+#### Scenario: Solo makes room at sea
+- **GIVEN** one offline rider aboard the raft with every slot full, 3 nails in the first, and a coconut drifting by the rail
+- **WHEN** they set the nails down
+- **THEN** the 3 nails float beside the deck, nothing lies on it, and the coconut goes in the bag
+
+#### Scenario: Solo keeps the knife
+- **GIVEN** one offline rider aboard the raft
+- **WHEN** they try to set the knife down, or anything while they are in the water
+- **THEN** it stays in the bag and the line reads "En plena travesía no se puede."
+
+### Requirement: Hot food heals a little
+Food that comes off a fire SHALL give health to whoever eats it, at once, besides its hunger: 5 for a small bite (cooked crab, cooked turtle eggs, the grapefruit steak), 10 for a roast (cooked fish, hutía, iguana) and 15 for a pot dish (sancocho, salted or seasoned too). Food eaten raw, dried, canned or off the tree gives none, and neither does the pot's bad dish; noni and sábila keep their own. Turned food gives its share as it does of every gain ("Spoilage"). A hurt player may eat hot food on a full stomach for the health alone. The numbers are in each item's file. One offline player eats alone.
+
+#### Scenario: Solo, hurt and full
+- **GIVEN** one offline player at 50 health with hunger 100 holding a cooked fish
+- **WHEN** they eat it
+- **THEN** health is 60, hunger is 100 and the fish is gone
+
+#### Scenario: Solo, a fish that has turned
+- **GIVEN** one offline player at 50 health holding a cooked fish that is *pasao*
+- **WHEN** they eat it
+- **THEN** health is 55
+
+### Requirement: A trade's recipe says what it takes
+The text of an oficio's own recipe, of the page that teaches it and of the person who teaches it SHALL name what the recipe takes and nothing it does not ask for, and the page and the recipe SHALL say the same. Agua de sereno is made at any hour and in any weather, and says so. Salar la pesca takes one raw fish, lobster or crab, with no salt, no sun and no fire, and says so.
+
+#### Scenario: Solo, dew water at noon
+- **GIVEN** one offline Maestro at a bench at noon with a rag and dry grass
+- **WHEN** they read the recipe and make it
+- **THEN** the text says the grass keeps the dew at any hour, and the cup of water is made
+
+#### Scenario: Solo, what the sea gives
+- **GIVEN** one offline Pescador at a bench at night with no salt
+- **WHEN** they carry a raw fish, a lobster, a raw crab, a conch or oysters
+- **THEN** the first three can be salted, as the recipe and Ramón name them, and the other two cannot
+
+### Requirement: What opens a can
+A food that cannot be had without a tool (every use of it on oneself asks for one: the can, for something that opens a can) SHALL ask for the same tool wherever it is opened: in the hand, over the pot and for a companion. The tool wears as it does in the hand and what the food leaves (the empty can) goes to whoever opened it, or to the cook when it went in the pot ("What the pot's food leaves"). Without the tool nothing is taken and nothing changes, and the prompt over the pot or the companion SHALL say what is missing ("Te falta con qué abrir la lata."). Nor does the row of a lit fire ("The fire says what it can take") name one the player cannot open. A food that some use opens with no tool (a coconut, on a rock) is not held to this. The can's words SHALL name what opens it. One offline player is held to the same.
+
+#### Scenario: Solo, by hand or in the pot
+- **GIVEN** one offline player with 2 cans and a pair of pliers
+- **WHEN** they eat one and put the other in a pot
+- **THEN** the pliers have 2 uses less and they have 1 empty can, and the other when the pot is cooked
+
+### Requirement: A drink given is the drink taken
+A drink that stands a teammate up SHALL do to them, once up, everything it does to whoever drinks it: the suero quenches, heals and cools. A lone player in a last stand gets the same from their own.
+
+#### Scenario: The suero for a teammate
+- **GIVEN** a teammate down at 80 Calor
+- **WHEN** a player gives them a suero casero
+- **THEN** they stand, at 70 Calor
+
+#### Scenario: Solo, the last stand
+- **GIVEN** one offline player in a last stand at 80 Calor with a suero casero
+- **WHEN** they drink it
+- **THEN** they stand, at 70 Calor
+
+### Requirement: What the pot's food leaves
+What a food put whole in the pot leaves (the empty can, the conch's shell) SHALL come to whoever cooks it, with the dish, and not when it goes in: until then the food can still be taken back out whole, or spill whole with the pot, and leaves nothing. At sea, on the raft's stove, the cook is who eats the first portion. What does not fit the cook's bag follows "A remainder with no room". One offline player is held to the same.
+
+#### Scenario: Solo, a can in and out
+- **GIVEN** one offline player with one pot, one can and something that opens it, at a lit fire
+- **WHEN** they set the pot, put the can in and take it back out, twice
+- **THEN** they carry one can and one pot, and the opener has two uses less
+
+#### Scenario: Solo, cooked
+- **GIVEN** the same player with the can and a conch in the pot
+- **WHEN** they cook
+- **THEN** they have the dish, one empty can and the conch's horn
+
+#### Scenario: Solo, at sea
+- **GIVEN** one offline rider on a raft whose lit stove holds a can and a fish
+- **WHEN** they eat from it until it is empty
+- **THEN** they have one empty can
