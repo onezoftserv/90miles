@@ -60,7 +60,7 @@ The medidas SHALL open for a player when a run of theirs has landed, or when fiv
 
 #### Scenario: Solo, before that
 - **GIVEN** one offline player with four runs ended and none landed, on a day that is not a Saturday, who used nobody's message
-- **WHEN** they press "Jugar solo"
+- **WHEN** they press "Jugar a solas"
 - **THEN** there is no button for them in the window of oficios and no list of them in Recuerdos
 
 ### Requirement: The rubber stamp

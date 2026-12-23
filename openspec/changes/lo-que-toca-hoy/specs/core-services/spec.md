@@ -19,7 +19,7 @@ The lone player's daily, counted or repeated, SHALL be kept in a file apart from
 - **THEN** it is their sitting number 4
 
 ### Requirement: The days in the profile
-The profile SHALL keep the last 100 dailies a player started alone, each by its date: the trip's own name, whether it is under way or ended, when it ended, its sittings, its mark, its count ("The count of a trip") and what is needed to say again the line it ended with. It SHALL hold no text in any language. When two copies of the game save one profile, an ended day SHALL win over one under way, and of two under way the larger number of sittings. A copy of the game that knows nothing of dailies SHALL carry them untouched, and none of this SHALL make it set the profile aside. The profile stays on the player's computer; the same with exactly 1 player, offline.
+The profile SHALL keep the last 100 dailies a player started alone, each by its date: the trip's own name, whether it is under way or ended, when it began, its sittings, its mark, its count ("The count of a trip") and what is needed to say again the line it ended with. It SHALL hold no text in any language. When two copies of the game save one profile, an ended day SHALL win over one under way, and of two under way the larger number of sittings. A copy of the game that knows nothing of dailies SHALL carry them untouched, and none of this SHALL make it set the profile aside. The profile stays on the player's computer; the same with exactly 1 player, offline.
 
 #### Scenario: Solo, an old copy in between
 - **GIVEN** a profile with five days in it

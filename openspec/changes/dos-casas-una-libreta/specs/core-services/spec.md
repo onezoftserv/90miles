@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: What each computer gave
-The profile SHALL say how much of its runs, landings, points, lifetime counts, skill carried over and boosts bought was added on each computer, so that every one of those totals is the sum of what each computer gave and of what came before anybody wrote it down. Each save SHALL put whatever a total has moved since the last one, up or down, in this computer's part and in no other's. A computer SHALL be told by a short sum that names nobody, is made on that computer, and is not the same on two computers when the game's folder was copied from one to the other. A copy of the game that knows nothing of this SHALL carry it untouched, and what is played with it SHALL go in the part of the computer it was played on, at the next save of one that does. None of it SHALL be shown, change a total or make a save fail. The same with exactly 1 player, offline, with a store or without; in a party each player's own copy writes its own.
+The profile SHALL say how much of its runs, landings, points, lifetime counts, skill carried over, boosts and things for the raft was added on each computer, so that every one of those totals is the sum of what each computer gave and of what came before anybody wrote it down. Each save SHALL put whatever a total has moved since the last one, up or down, in this computer's part and in no other's. A computer SHALL have a name made by chance, that says nothing of whose it is and is kept outside the game's folder: so a folder that was copied from another computer, put back from an older copy or deleted is told from one that stayed. A part that another copy of the folder may have gone on with SHALL never be written again, and this computer begins a new one. Without that name, because it cannot be written, the part the profile says is this computer's SHALL do. A copy of the game that knows nothing of this SHALL carry it untouched, and what is played with it SHALL go in the part of the computer it was played on, at the next save of one that does. None of it SHALL be shown, change a total or make a save fail. The same with exactly 1 player, offline, with a store or without; in a party each player's own copy writes its own.
 
 #### Scenario: Solo, from v1
 - **GIVEN** one offline player with 40 runs in a profile of v1
@@ -23,8 +23,13 @@ The profile SHALL say how much of its runs, landings, points, lifetime counts, s
 - **WHEN** they play a run on the desktop
 - **THEN** it is in a part of its own and the laptop's is as it was
 
+#### Scenario: Solo, an older copy put back
+- **GIVEN** one player who saved the game's folder aside with 10 runs, played 3 more and put it back
+- **WHEN** they play a run
+- **THEN** it goes in a new part, and the page with 13 runs that may already be on Steam still says 13
+
 ### Requirement: Two libretas put together
-The game SHALL be able to join two profiles of one player that came from different computers, and the result SHALL hold what was played on both and nothing twice. For what each computer gave, the newer page of that computer SHALL stand; what came before SHALL count once when it is the same past and be added when it is another. Things kept for good (creatures, places, keepsakes, recipes, plants, looks, endings, logros, what was bought for the raft, lines read and heard) SHALL be all of both. The furthest island and mile SHALL be the greater. The log SHALL hold each run once, by the hour it ended, one that ended before one that was cut, and the last hundred. A choice (the last line, the cross, the raft's name and flag, the keepsakes that go along, the goal, the Experiencia level, the thing in the tin) SHALL be taken whole from the side that changed it last. A boost over its top rank SHALL give its points back. The result SHALL be the same whichever is joined to which, joining again SHALL change nothing, and joining SHALL never lower a total but by points spent. The same with exactly 1 player.
+The game SHALL be able to join two profiles of one player that came from different computers, and the result SHALL hold what was played on both and nothing twice. For what each computer gave, the newer page of that computer SHALL stand; what came before SHALL count once when it is the same past and be added when it is another. Two pasts are the same when their logs share a run; then each count SHALL be the greater of the two, and the points and what they bought SHALL be taken together from one of them. Things kept for good (creatures, places, keepsakes, recipes, plants, looks, endings, logros, lines read and heard) SHALL be all of both. The furthest island and mile SHALL be the greater. The log SHALL hold each run once, by the hour it ended, one that ended before one that was cut, and the last hundred. A choice (the last line, the cross, the raft's name and flag, the keepsakes that go along, the goal, the Experiencia level, the thing in the tin) SHALL be taken whole from the side where the player changed it last; a copy of an old one that only arrived is no change. A boost or a thing for the raft bought on two computers SHALL be there once and give the second price back, a boost sold on two SHALL pay once, and points spent twice on two different things SHALL be forgiven. The result SHALL be the same whichever is joined to which, joining again SHALL change nothing, and joining SHALL never lower a total but by points spent. The same with exactly 1 player.
 
 #### Scenario: Solo, two evenings offline
 - **GIVEN** one player whose laptop and desktop both hold 10 runs, who then plays 2 on the laptop on Monday and 1 on Tuesday, and 4 on the desktop on Wednesday, with no internet
@@ -37,14 +42,19 @@ The game SHALL be able to join two profiles of one player that came from differe
 - **THEN** there are 13 points
 
 #### Scenario: Solo, one boost bought twice
-- **GIVEN** a boost of one rank that costs 4, bought on the laptop and, before they had talked, on the desktop
+- **GIVEN** 4 points on both, and a boost of one rank that costs 4, bought on the laptop and, before they had talked, on the desktop
 - **WHEN** the two are joined
-- **THEN** the player has it once and 4 points came back
+- **THEN** the player has it once, there are no points, and nothing is owed
 
 #### Scenario: Solo, the machete in the tin
 - **GIVEN** a machete in the tin on both computers
 - **WHEN** the player takes it out on the laptop, and the two are joined on the desktop the next day
 - **THEN** the tin is empty on the desktop
+
+#### Scenario: Solo, an old choice passing through
+- **GIVEN** one player who named the raft "La Milagrosa" on the desktop on Monday and "Prima Yeya" on the laptop on Tuesday, with no internet
+- **WHEN** a third computer joins the desktop's page on Wednesday and all three meet on Thursday
+- **THEN** the raft is "Prima Yeya" on the three
 
 #### Scenario: Solo, a third computer
 - **GIVEN** three computers that joined two by two in any order, some of them twice
@@ -54,7 +64,13 @@ The game SHALL be able to join two profiles of one player that came from differe
 ## MODIFIED Requirements
 
 ### Requirement: The days in the profile
-The profile SHALL keep the last 100 dailies a player started alone, each by its date: the trip's own name, whether it is under way or ended, when it ended, on which computer it began, its sittings, its mark, its count ("The count of a trip") and what is needed to say again the line it ended with. It SHALL hold no text in any language. When two copies of the game save one profile, an ended day SHALL win over one under way, and of two under way the larger number of sittings. When the profiles of two computers are joined, of two ended trips of one date the one that ended first SHALL stand; of two under way each computer SHALL keep its own until one ends. A trip under way that began on another computer SHALL spend its day here and SHALL not be closed here for want of its file (the one exception to the mile 0 of "One try counts" for a lone player), and on its date the page SHALL say «Lo empezaste en otra computadora: allá lo sigues.» / "You started it on another computer. Continue it there." and start nothing. A copy of the game that knows nothing of dailies SHALL carry them untouched, and none of this SHALL make it set the profile aside. The profile leaves the player's computer only by "The libreta kept on Steam"; the same with exactly 1 player, offline.
+The profile SHALL keep the last 100 dailies a player started alone, each by its date: the trip's own name, whether it is under way or ended, when it began, on which computer, its sittings, its mark, its count ("The count of a trip") and what is needed to say again the line it ended with. It SHALL hold no text in any language. When two copies of the game save one profile, an ended day SHALL win over one under way, and of two under way the larger number of sittings.
+
+When the profiles of two computers are joined, the same trip in both SHALL be the one that is further along, and if it ended in both, the lower count. Of two trips of one date, a result that is in a store's table SHALL stand; then one that ended over one under way; and of two that ended, the one that began first. Of two under way each computer SHALL keep its own until one ends. A party's trips SHALL follow the same rules, and one that was closed with no result gives way to any other. A trip kept here whose date has another's result SHALL go on as a repeated one, so that nobody loses the island they were on.
+
+These are the exceptions to "One try counts", which asks only this computer: the trip that stands may be one that began second, when it went to the table or ended first; and a trip under way that began on another computer SHALL spend its day here without its file, SHALL not be closed here at mile 0, and can be gone on with here only if its file came too.
+
+A copy of the game that knows nothing of dailies SHALL carry them untouched, and none of this SHALL make it set the profile aside. The profile leaves the player's computer only by "The libreta kept on Steam"; the same with exactly 1 player, offline.
 
 #### Scenario: Solo, an old copy in between
 - **GIVEN** a profile with five days in it
@@ -72,6 +88,21 @@ The profile SHALL keep the last 100 dailies a player started alone, each by its 
 - **THEN** the desktop said that it is on another computer, and the laptop goes on from island 3 with one more sitting
 
 #### Scenario: Solo, one try on each
-- **GIVEN** one player who with no internet died at mile 27 on the laptop at noon and reached mile 60 on the desktop at three
-- **WHEN** the two are joined
+- **GIVEN** one player who with no internet set out on the laptop at noon and died at mile 27 at four, and on the desktop set out at one and reached mile 60 at three
+- **WHEN** the two are joined, and no table has either
 - **THEN** the day says mile 27 on both
+
+#### Scenario: Solo, the table spoke first
+- **GIVEN** the same player, whose mile 60 went to Steam's table at three
+- **WHEN** the two are joined
+- **THEN** the day says mile 60 on both, as the friends' line does
+
+#### Scenario: Solo, the party's left at home
+- **GIVEN** exactly 1 player who hosted the day's trip on the laptop and put it down on island 3, and whose desktop has joined that libreta
+- **WHEN** they open the desktop the next day, and then the laptop
+- **THEN** the laptop still offers to go on with it
+
+#### Scenario: Solo, halfway on one and ended on the other
+- **GIVEN** one player with the day's trip on island 4 of the laptop, who ended another try of that day on the desktop
+- **WHEN** the two are joined on the laptop and they go on with it
+- **THEN** the page has the desktop's result, and island 4 is there to be finished for the love of it

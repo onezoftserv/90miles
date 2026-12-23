@@ -8,7 +8,7 @@ Limits: a name 30 characters, what it asks 100, what is said 100, a hint 60, the
 
 | Id | Name | Name (EN) | Asks | Asks (EN) |
 | --- | --- | --- | --- | --- |
-| `first_run` | Por algo se empieza | You Gotta Start Somewhere | Termina un viaje, como sea. Dejarlo en la primera isla no cuenta. | Finish a run, any way at all. Quitting on the first island doesn't count. |
+| `first_run` | Por algo se empieza | You Gotta Start Somewhere | Termina un viaje, como sea. Abandonarlo en la primera isla no cuenta. | Finish a run, any way at all. Abandoning it on the first island doesn't count. |
 | `by_raft` | El invento camina | The Contraption Works | Cruza tres veces en balsa. | Cross by raft three times. |
 | `last_island` | Allá sí hay luz | The Lights Are On Over There | Llega a la última isla del viaje. | Reach the last island of the run. |
 | `landing` | Tocar tierra | Landfall | Llega al otro lado. | Reach the other side. |
@@ -20,7 +20,7 @@ Limits: a name 30 characters, what it asks 100, what is said 100, a hint 60, the
 | `turtle` | Me trajo la Vieja | La Vieja Drove Me | Cruza con la Vieja, la caguama. | Cross with La Vieja, the turtle. |
 | `almendron` | El almendrón flota | The Almendrón Floats | Cruza en el almendrón. | Cross in the almendrón, the fifties car. |
 | `no_animal` | No maté ni una mosca | Didn't Hurt a Fly | Llega sin que nadie de tu viaje mate ni atrape un animal. Pescar sí se puede. | Reach the other side with nobody in your crew killing or trapping an animal. Fishing is fine. |
-| `stamp` | Con cuño y to' | Stamped and Everything | Llega en un viaje con una medida en vigor y llévate el cuño. | Reach the other side on a run with a measure in force, and get the stamp. |
+| `stamp` | Con cuño y to' | Stamped and Everything | Llega en un viaje con una medida en vigor y llévate el cuño. | Reach the other side on a run with a measure in force, and get the rubber stamp. |
 | `scenes` | No me pierdo una | Wouldn't Miss It | Métete en dos de las que se arman en los cayos. | Get mixed up in two of the goings-on out on the cays. |
 | `every_cay` | De cabo a rabo | Cay to Shining Cay | Pisa las nueve clases de cayo del viaje, con la cara que tengan. | Set foot on all nine kinds of cay, whichever face they show. |
 | `ways_off` | De to' menos avión | Everything but a Plane | Sal de los cayos de ocho maneras distintas. | Leave the cays eight different ways. |
@@ -29,7 +29,7 @@ Limits: a name 30 characters, what it asks 100, what is said 100, a hint 60, the
 | `neighbours` | Vecinos hasta en el agua | Neighbors, Even Out Here | Conoce a cinco vecinos de los que andan en el mar. | Meet five of the neighbors out at sea. |
 | `dailies` | Diez en la cola | Tenth in Line | Termina el viaje del día en diez fechas distintas. Perder cuenta; abandonar, no. | Finish the daily run on ten different dates. Losing counts, giving up doesn't. |
 | `album` | Ya nos presentaron | We've Met | Ten cuarenta criaturas en el álbum. | Have forty creatures in your album. |
-| `runs` | Los quince | Sweet Fifteen | Termina quince viajes. Los que dejas en la primera isla no cuentan. | Finish fifteen runs. The ones you quit on the first island don't count. |
+| `runs` | Los quince | Sweet Fifteen | Termina quince viajes. Los que abandonas en la primera isla no cuentan. | Finish fifteen runs. The ones you abandon on the first island don't count. |
 | `every_oficio` | Pluriempleo | Moonlighting | Llega con cada uno de los siete oficios. | Land once with each of the seven oficios. |
 | `landings` | Voy y vengo | I Commute | Llega diez veces. | Land ten times. |
 | `every_companion` | Completo Camagüey | The Whole Nine | Pasa al otro lado a nueve de los diez de los cayos, en los viajes que hagan falta. | Take nine of the ten people of the cays across, in as many runs as it takes. |
@@ -54,7 +54,7 @@ On the summary, under the name, when it comes on a plate of its own; and on the 
 | `turtle` | Igualita que la tuya: ni corre ni te hace caso. | Just like yours back home: won't hurry, won't listen. |
 | `almendron` | Cruzó echando humo, que es como sabe andar. | It smoked the whole way over. That's how it knows it's running. |
 | `no_animal` | Y eso que los mosquitos se lo buscaron. | And the mosquitoes had it coming. |
-| `stamp` | Cuño, firma y fecha. Ahora na' más falta que alguien te pida el papel. | Stamp, signature and date. Now all you need is somebody who asks to see it. |
+| `stamp` | Cuño, firma y fecha. Ahora na' más falta que alguien te pida el papel. | Rubber stamp, signature and date. Now all you need is somebody who asks to see it. |
 | `scenes` | En plena fuga, y todavía con tiempo pa' quedarte a mirar. | In the middle of an escape, and you still found time to stop and watch. |
 | `every_cay` | Nueve cayos. Hay quien no conoce ni Guanabacoa. | Nine cays. Back home there are people who've never made it across the bay. |
 | `ways_off` | El avión también 'taba en la lista, pero le falta una pieza. | The plane was on the list too, but it's waiting on a part. |
@@ -64,8 +64,8 @@ On the summary, under the name, when it comes on a plate of its own; and on the 
 | `dailies` | Diez días de cola, y esta sí camina. | Ten days in line, and this one actually moves. |
 | `album` | Cuarenta, y ni uno preguntó por la familia. | Forty, and not one of them asked about the family. |
 | `runs` | Quince. En cualquier casa eso lleva fotos y un vestido alquilao. | Fifteen. In any Cuban home that means photos and a rented gown. |
-| `every_oficio` | Siete oficios, y tu madre todavía dice que no sabes hacer na'. | Seven trades, and your mother still says you can't do a thing. |
-| `landings` | Llegaste diez veces. Cómo vuelves a aparecer aquí, eso no lo sabe nadie. | You've made it ten times. How you keep turning up back here, nobody knows. |
+| `every_oficio` | Siete oficios, y tu madre todavía dice que no sabes hacer na'. | Seven oficios, and your mother still says you can't do a thing. |
+| `landings` | Diez llegadas. Cómo vuelves a aparecer aquí, eso no lo sabe nadie. | Ten landings. How you keep turning up back here, nobody knows. |
 | `every_companion` | Nueve: ya hay novena. Si aparece el que falta, que cante las bolas. | Nine of them: a full team. If the last one shows up, they can umpire. |
 | `stood_up` | Andabas por el piso buscando un medio. Eso le pasa a cualquiera. | You were just down there looking for a nickel. Could happen to anybody. |
 | `caught` | Ida y vuelta, y no cobraron el pasaje. | A round trip, and they didn't charge you for it. |

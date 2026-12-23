@@ -29,16 +29,16 @@ A copy of the game made for a store with achievements SHALL give that store each
 - **THEN** each copy gives its own player's logros to its own account
 
 ### Requirement: Another account of the store
-The profile SHALL remember, as a short sum that says no name, the accounts whose logros these are. The first account that comes SHALL be remembered without asking. When another one is ready at the title, and no other question stands there, the game SHALL ask once, with "Cancelar" and two answers, the focus on the second:
+The profile SHALL remember, as a short sum that says no name, the accounts whose logros these are. The first account that comes SHALL be remembered without asking. A profile with no run ended and no logro is nobody's: the account that is in SHALL take the place of the one remembered. When another one is ready at the title, and no other question stands there, the game SHALL ask once, with "Cancelar" and two answers, the focus on the second:
 
 | | Español | English |
 | --- | --- | --- |
 | Question | ¿Son tuyos también? | Are they yours too? |
-| Under it | En esta computadora ya hay recuerdos de otra cuenta de Steam. | This computer already has keepsakes from another Steam account. |
+| Under it | En esta computadora hay logros de otra cuenta de Steam. Si son tuyos, van también para esta. | This computer has achievements from another Steam account. If they're yours, this one gets them too. |
 | First answer | Son míos | They're mine |
 | Second answer | No son míos | Not mine |
 
-"Son míos" SHALL give that account everything won, then and later. "No son míos" SHALL give it only what is won while that account is the one in. "Cancelar" and Esc SHALL ask again at the next start. The question SHALL never show during a run, in a lobby or on a first launch. The profile itself does not change with the answer. The same with exactly 1 player.
+"Son míos" SHALL give that account everything won, at once and from then on. "No son míos" SHALL give it only what is won while that account is the one in. "Cancelar" and Esc SHALL ask again at the next start; until there is an answer the account SHALL get what one refused would. The question SHALL open over the title by itself, take no press for its first 0.8 seconds, and never show during a run, in a lobby or on a first launch before the player has given a name. What was won does not change with the answer. The same with exactly 1 player.
 
 #### Scenario: Solo, a brother
 - **GIVEN** a computer whose profile has eleven logros of one account, and a brother who signs in to Steam with his own
@@ -52,8 +52,13 @@ The profile SHALL remember, as a short sum that says no name, the accounts whose
 
 #### Scenario: Solo, no answer
 - **GIVEN** the question on the title
-- **WHEN** the player presses Esc
-- **THEN** nothing is given, and the next start asks again
+- **WHEN** the player presses Esc, and plays a run that wins one logro
+- **THEN** that account gets that one and nothing from before, and the next start asks again
+
+#### Scenario: Solo, a finger on its way
+- **GIVEN** one player who presses the title's first button at the moment the question opens
+- **WHEN** the press comes in its first half second
+- **THEN** the question is still there with no answer
 
 ### Requirement: The store's list is written from the files
 The names, the words in every language the store shows and the pictures that a store asks for SHALL be written by a tool from the logros' own files, so that no name is copied by hand. The tool SHALL fail, and name the file, when a text is missing, when an id has anything but small letters, digits and `_`, or when a picture has no cell. The ones with a hint SHALL be marked to stay hidden in the store until they are won.

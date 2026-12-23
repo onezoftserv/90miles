@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: Steam is asked once and never waited for
-The copy of the game made for Steam SHALL ask Steam once, when the game opens, whether it is there, and SHALL keep the answer for that launch. Only one part of the game starts Steam; the others ask that part. No screen, run, save, pause or way out SHALL wait for Steam, and nothing SHALL be said to a player because it is closed, out of date, offline or refuses the account, until they ask for something that needs it. When Steam closes while the game is open, the game SHALL go on as if it had never been there. A copy with no store, a test, a bot and a recording SHALL ask nothing and touch nothing of Steam's. The same with exactly 1 player, and in a party each copy asks its own.
+The copy of the game made for Steam SHALL ask Steam once, when the game opens, whether it is there, and SHALL keep the answer for that launch. Only one part of the game starts Steam; the others ask that part. No screen, run, save, pause or way out SHALL wait for Steam, and nothing SHALL be said to a player because it is closed, out of date, offline or refuses the account, until they ask for something that needs it. When Steam closes while the game is open, the game SHALL go on as if it had never been there. A copy with no store SHALL ask nothing and touch nothing of Steam's; so tests, bots and recordings, which run from the source, ask nothing either. The same with exactly 1 player, and in a party each copy asks its own.
 
 #### Scenario: Solo, Steam closed
 - **GIVEN** exactly 1 player, the Steam copy, and Steam not running
-- **WHEN** they open the game and pick "Jugar solo"
+- **WHEN** they open the game and pick "Jugar a solas"
 - **THEN** the run starts as in any other copy, with no line about Steam, and is kept and gone on with as always
 
 #### Scenario: Solo, Steam closes halfway

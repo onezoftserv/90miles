@@ -166,7 +166,7 @@ The Recuerdos page SHALL have one more side, "Logros" / "Achievements", behind a
 #### Scenario: Solo, a new profile
 - **GIVEN** one offline player who has not played yet
 - **WHEN** they open Recuerdos and then "Logros"
-- **THEN** the focus is on "Por algo se empieza", it reads "Termina un viaje, como sea. Dejarlo en la primera isla no cuenta.", and the foot says 0 of 27
+- **THEN** the focus is on "Por algo se empieza", it reads "Termina un viaje, como sea. Abandonarlo en la primera isla no cuenta.", and the foot says 0 of 27
 
 #### Scenario: Solo, seven landings
 - **GIVEN** one offline player with 7 landings

@@ -130,7 +130,7 @@ A party had one way in until now: one backend, one peer. With Steam that would f
 - **Hosting:** make a friends-only lobby with room for **5** and not 4, in case Steam still counts the friend who crashed (no page says). The session still seats 4. Write in the lobby: the host's Steam id, its version, its stamp and the older releases it can meet, players, island and day, and, if it is the daily, its date and serie. Then `create_host(0)`.
 - **Joining:** enter the lobby, read the host's id **from the lobby's data** (when an owner leaves, Steam gives the lobby to somebody else, and our host never moves), then `create_client(host id, 0)`. Not `host_with_lobby` / `connect_to_lobby`: those connect everybody with everybody. The tutorial's line `peer.server_relay = true` is not copied either: ours stays off for every way in, because friends only talk to the host.
 - **Arriving from Steam:** `+connect_lobby <id>` when Steam opens the game (read both from the command line and with `getLaunchCommandLine`), and `join_requested` when it is already open.
-- **Refusing:** the friend's game reads the places in the lobby and says "La partida está llena." without connecting, unless it was already in that party: then it calls anyway and the host decides, or a friend who crashed out of a full party could not take their own place back. The same exception holds when looking before asking and in "Unirse". If it does connect, the host sends the reason and lets the friend hang up, closing the line itself only after 2 seconds, because Steam throws away what has not gone out when a line is closed at once.
+- **Refusing:** the friend's game reads the places in the lobby and says "La partida está llena: ya van cuatro. Cuando alguien se baje, prueba otra vez." without connecting, unless it was already in that party: then it calls anyway and the host decides, or a friend who crashed out of a full party could not take their own place back. The same exception holds when looking before asking and in "Unirse". If it does connect, the host sends the reason and lets the friend hang up, closing the line itself only after 2 seconds, because Steam throws away what has not gone out when a line is closed at once.
 - **Leaving:** leave the lobby when the host is lost, close the peer by hand and drop every reference to it.
 
 What the seam needs before any Steam code (all of it testable without Steam):
@@ -272,7 +272,7 @@ Trading cards (offered only after a sales threshold Valve does not publish, and 
 3. The host quits, crashes, and opens again: everybody is told within 30 seconds, and "Volver a entrar" works for a friend and for a phone. A friend of a friend reads that they need another invitation, and gets in with one.
 4. Host, leave, join, host again without closing the game (an open fault in the add-on, #894: the old host kept answering).
 5. A computer that freezes for 10 seconds is not dropped. Valve's open library gives up at 10 s and ours waits 15 to 30, so the time has to be set on both ends; how, with this add-on, is still to be found.
-6. A fifth player reads "La partida está llena." and not "se cortó".
+6. A fifth player reads "La partida está llena: ya van cuatro. […]" and not "se cortó".
 7. A join that never answers ends by itself: the add-on, in the source we read, says nothing, so the time limit of Steam's own way decides (`join_timeout_s`, 15 s; by address it is 10 today).
 8. Steam's window over the game, with the normal picture and with the one for old graphics cards.
 9. A phone by address and a friend by invitation in the same party.
