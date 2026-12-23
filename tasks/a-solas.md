@@ -1,2 +1,2 @@
 ## 9. Milestone G
-- [x] `a-solas`: the final difficulty check of v1 (2026-12-23): a player alone is a fifth thirstier and the night gives no rest from it, because the careful one won nine runs in ten; a party drinks as before, and the sea's help eases thirst and hunger 5% a level
+- [x] `a-solas`: the final difficulty check of v1 (2026-12-23): the night takes a tenth off thirst, not half, and a player alone is a fifth thirstier with nothing off at night, because careful players landed seven and eight runs in ten; the sea's help eases thirst and hunger 4% a level
