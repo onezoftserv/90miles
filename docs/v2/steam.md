@@ -61,15 +61,15 @@ Words: a **lobby** is Steam's meeting room, where invitations point to. The **ba
 | 0b | *With the first release that wants to name an older one:* `check.py new.zip --with old.zip` already plays a whole run between the two, each hosting once, and compares the journey, the set pieces and the stamp each one works out by itself. Left: the rest of the list below, which somebody reads in the changes between the two commits | S | No |
 | 1 | The seam learns to invite: doors, lines for each way, last friend or address remembered, "Sacar del grupo", and a proof of who you are that no host can use elsewhere | M | No |
 | 2 | An invitation in the middle of something (Q3), and the two leftover messages of Q5 | S | No |
-| 3 | The Steam copy: add-on, preset, `build.py`, `build.yml` | M | The app number |
+| 3 | `la-copia-de-steam`: the Steam copy, how it is made, checked and sent, and the one place in the game that starts Steam | L | Only to send it |
 | 4 | `SteamBackend`: lobby, host, join, invitations, Steam closed | L | Yes, and two accounts on two computers |
 | 5 | "Unirse" with friends playing, name, friends list text, pause | S | Yes |
-| 6 | Logros, in every copy, and their mirror on Steam | M | Only the mirror |
-| 7 | La cola's Steam row (after the daily's own list) | S | Yes |
+| 6 | `los-logros`, in every copy, and `logros-en-steam`, their copy there | L and M | Only to see the second work |
+| 7 | `la-cola-en-steam`: the daily's table on Steam (after the ten changes of the daily) | M | To see it work |
 | 8 | Two houses, the list by hand, with real people; a Deck | M | Yes, and people |
-| 9 | The profile on two computers | M | Yes |
+| 9 | `dos-casas-una-libreta`: one profile on two computers | M | Yes, and two computers |
 
-S, M and L are small, medium and large. 1, 2 and 6 can be built and tested without an account, so v2 can start before the owner has one.
+S, M and L are small, medium and large. 1, 2, 3 and 6 can be built and tested without an account, and so can the code of 7 and 9, with a pretend Steam. So v2 can start before the owner has one.
 
 ## Playing together
 
@@ -219,21 +219,28 @@ What changed since the first draft of 25, and why, is in the change's `design.md
 
 ### Score tables
 
-Agreed with the daily's plan. The game keeps its own scores; a small "score table" seam has three rows: Steam, Google Play (empty) and none. The **Steam** row does six things: tell the date from Steam's clock, find or make today's table by name (`diario-<serie>-<date>-solo` or `-grupo`), read my own entry, send, read friends, read around me.
+Written as a change: `la-cola-en-steam`, the Steam row of the seam that `la-cola-de-hoy` makes. The game keeps its own scores; a store's table is a copy, and the seam has a class that answers nothing for every copy with no store.
 
-- One whole number and up to 64 more per entry; we use one and twelve. Steam allows 10,000 tables (two a day last about 13 years) and 10 sends in 10 minutes (we send two a try: a 0 at the start, the result at the end, and Steam keeps the best).
-- If my own entry cannot be read, nothing is sent until it can, so a second computer never slips in a better try. A result made offline waits in the profile: we found no page saying Steam would send it later.
-- In a group each one sends their own row; Steam has no entry for a party.
-- The player's own game writes the score, so anybody can send a false one. Tables that Valve's servers protect need a server of ours with a secret key. Friends first, and an entry can be deleted by hand.
-- A phone cannot write them: every write from outside Steam needs that secret key. An old public page can still be read, but Valve tells games not to count on it, so phones do without.
+- **Two tables a day,** `diario-<serie>-<date>-solo` and `-grupo`, made by the first who sends to them. Steam allows 10,000 for a game, which is more than 13 years. One whole number and up to 64 more for each entry; we use one and twelve.
+- **A 0 at the start and the result at the end.** The table keeps the best, but only if each sending says so: the add-on's own default lets a worse result take the place of a better one.
+- **A second try never pays.** Every result goes only after the table has said that this player has none there. If it cannot say, nothing goes, and the result waits in the profile for another start, for 7 days at most.
+- **In a group each one sends their own row;** Steam has no entry for a party.
+- **Whose it is.** A result goes only to the account that was in when its trip began, so a brother's never goes up under his sister's name.
+- **Anybody can send a false one,** because the player's own game writes it. Tables that only Valve's servers' keys can write need a server of ours. So friends come first, the page says that nobody checks, and the owner can delete an entry from outside the game.
+- **Looking makes nothing and waits for nothing:** the page shows one's own line first, and Steam's when it comes.
+- **Phones do without.** Every write from outside Steam needs that secret key, and Valve tells games not to count on the old public page for reading.
 
 ### The profile on two computers (Steam Cloud)
 
-It needs no code from us to copy files, and that is the danger. Rules:
+Written as a change: `dos-casas-una-libreta`. Steam can carry a file from one computer to the other, and that is the danger: it puts it over the one that is there and joins nothing.
 
-- **Only `perfil.cfg`**, named exactly. Never `settings.cfg` (it holds the player's id and secret, the last address joined, the player's own public address and this computer's screen), never `viaje.cfg` or `viaje-grupo.cfg` (a dead run would come back, and the second holds other people's data), never the side files (`.bak`, `.tmp`, `.sesion`, `.aparte`, `.turno`).
-- **Merge, not replace.** Steam puts one file in place of the other while the game is closed. `PerfilMerge` already joins two profiles, but only while the game runs. v2 keeps beside the profile, outside the cloud, the last profile this computer wrote and the one it started from, and a count of writes per computer inside the profile, in a section of its own. At the start the game can then tell "theirs already has mine" from "each of us has something", and joins them without counting anything twice.
-- It goes last, and it is off until that is built.
+- **Steam never touches `perfil.cfg`.** The game puts a copy in a box that Steam carries (its Remote Storage), one for each account, reads it once as it opens and joins the two. Whatever Steam does with the box, and whichever answer the player gives to its window, the profile here is whole. Letting Steam copy the file by itself was the first idea and was dropped.
+- **Each computer writes down what it has added to each count.** To join, take the newest page of each computer and add them up. The first rule of this plan (the last profile written and the one it started from) loses or doubles something as soon as somebody plays two evenings offline: we tried both in a model.
+- **What is no count** goes by its own rule: things kept for good are all of both, and a choice (the raft's name, the last line, the thing in the tin) is the last one made.
+- **Two profiles that never met** (v1 played on both computers) are asked about once.
+- **What never travels:** `settings.cfg` (the player's id and key, the last address joined, this computer's screen), a run left halfway (a dead run would come back, and a group's holds other people's data), and the part of a friend's run, which has their name in it.
+- **The day's trip** says on which computer it began. Without that the other computer would close an honest one for want of its file.
+- It goes last. The part inside the profile is small and is worth having in the first v2 that goes out.
 
 ### Small things
 
@@ -251,7 +258,7 @@ Trading cards (offered only after a sales threshold Valve does not publish, and 
 - **Add-on:** GodotSteam GDExtension, **4.24 or later** (2026-11-07, MIT, for the stock Godot 4.4 and up). Versions 4.17 to 4.23.2 let any friend in the party pass for the host (CVE-2026-123017). It includes the network peer. Look for new advisories before each release.
 - **The add-on is not committed.** The repository is public, and Valve's agreement allows its library to be handed out with the game and says nothing of source code on its own. One small script downloads the exact version and checks its sum, for `build.yml` and for the owner's computer.
 - **What is only visible after signing stays out of this repository.** One of the two agreements is a promise of secrecy: only facts from Valve's open pages go in documents, tasks and pull requests.
-- **`build.py`:** a "steam" target with its own preset (feature `steam`). Today it packs one program file and would leave the library out; it accepts exactly one Windows preset; and it looks for licences only under `game/assets`. The other copies must not contain the add-on.
+- **`build.py`:** a "steam" target (`la-copia-de-steam`): the Windows preset with the tag `steam`, exported from a folder of its own, because the add-on is unpacked there and nowhere else. The other copies must not contain it, and each zip is looked at for that.
 - **`check.py`** hosts by address, so the Steam copy is checked that way with Steam absent.
 - **Uploading:** by hand from the owner's computer the first times. Later from GitHub, with a separate Steam account that can only upload; its login is typed by the owner in GitHub's secrets, never sent to a chat. Making a version public is always the owner's press: Valve asks for the phone.
 - **Never shipped:** `steam_appid.txt`.
@@ -314,6 +321,7 @@ The rest is already right. Five rules keep it so:
 | Brogue CE (`platform.h`, `brogueConsole`, whose functions marked "Optional" a platform may leave out, `notifyEvent` among them) | Ways of connecting that only fill in what they have | |
 | DCSS (`hiscores.cc`, `hiscores_new_entry`) | The score goes in the game's own file first; anything online comes after | A server that plays the game for you |
 | Valve's own advice | Two copies of a save are the game's problem to solve | One folder for everything |
+| Google's guide to Android's old cloud save (2013) | What each device added, kept apart, so that two copies can be added up | Folding away a device that has been still for months |
 
 ## Sources
 
