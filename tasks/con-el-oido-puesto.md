@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `con-el-oido-puesto`: a call waits for the picture, a boss comes in once and only the furious one roars, a weapon breaks with its blow, Florida's lights have a side, what has no room falls in with a plop, a pencil while one studies an animal, the old crocodile eats and snores, the raft groans at its last quarter, one's own cut line, the album after the remark, and a friend who swims (2026-12-23)
