@@ -36,6 +36,15 @@ const LAST_PRINTED_KEY: int = 0xFFFF
 
 ## con-su-dibujo: the keys whose own names are long or are arrows, as the HUD writes them.
 const SHORT_KEYS: Dictionary[int, String] = {KEY_ESCAPE: "Esc", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→"}
+## Keys with a name instead of a letter, in Spanish: the game calls them so on the controls card and in a run.
+const NAMED_KEYS: Dictionary[int, String] = {
+	KEY_SHIFT: "Mayús",
+	KEY_CTRL: "Ctrl",
+	KEY_ALT: "Alt",
+	KEY_ENTER: "Intro",
+	KEY_SPACE: "Espacio",
+	KEY_TAB: "Tab",
+}
 
 ## The device this install's player used last, from the title on: what a HUD starts with. The shell keeps
 ## it (GameShell) and forgets it as it goes.
@@ -166,6 +175,8 @@ static func forget() -> void:
 static func key_label(physical: Key) -> String:
 	if SHORT_KEYS.has(physical):
 		return SHORT_KEYS[physical]
+	if NAMED_KEYS.has(physical):
+		return Habla.t(NAMED_KEYS[physical])
 	var printed: int = physical
 	if DisplayServer.get_name() != "headless" and not TouchNames.on:
 		printed = DisplayServer.keyboard_get_label_from_physical(physical)

@@ -41,6 +41,14 @@ enum Priority { NEWS, ALERT, REFUSAL }
 ## en-la-mala: the longest a line waits in the slot before it is dropped.
 const WAIT_MAX_S: float = 8.0
 
+## con-nombre-y-apellido: how far the row stands over its place, for a window under it (AnimaControl's).
+var raised_px: float = 0.0:
+	set(value):
+		if raised_px != value:
+			raised_px = value
+			if panel != null and panel.visible:
+				_place()
+
 var _left_s: float = 0.0
 # letra-entera: the line on show as it was given (the label holds it broken into rows) and its rows.
 var _text: String = ""
@@ -242,7 +250,17 @@ func fade() -> float:
 
 
 func _grow_px() -> float:
-	return Letra.row_px() * _rows - HudStyle.ROW_PX + (LARGE_RISE_PX if Letra.is_large() else 0.0)
+	return Letra.row_px() * _rows - HudStyle.ROW_PX + _lift_px()
+
+
+# How far the row's foot stands over its place at one row of normal letters.
+func _lift_px() -> float:
+	return raised_px + (LARGE_RISE_PX if Letra.is_large() else 0.0)
+
+
+## con-nombre-y-apellido: the row stands clear of whatever has its top at `y`; INF puts it back.
+func stand_over(y: float) -> void:
+	raised_px = maxf(0.0, ROW_Y + HudStyle.ROW_PX - (LARGE_RISE_PX if Letra.is_large() else 0.0) - y)
 
 
 func _place() -> void:

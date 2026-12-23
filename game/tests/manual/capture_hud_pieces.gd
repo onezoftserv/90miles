@@ -79,6 +79,7 @@ func _ready() -> void:
 		await _phantoms()
 		await _sky()
 		await _heard()
+		await _watching()
 	_shell.back_to_title()
 	await _frames(2)
 	get_tree().quit()
@@ -486,6 +487,26 @@ func _phantoms() -> void:
 			spot._place_figure(_body)
 	await _frames(4)
 	await _save("phantoms")
+
+
+# The view of a dead player among the living: who they watch, what their hands can do, and whether they return.
+# The last one: the run does not go on from it.
+func _watching() -> void:
+	if not _wanted("watching"):
+		return
+	var session := _shell.session
+	session._add_player(5)
+	session.roster[5] = CREW[5]
+	session.body(5).player_input.enabled = false
+	session.body(5).global_position = _body.global_position + Vector2(48.0, 12.0)
+	session.body(5).meters.health = 44.0
+	session.roster_updated.emit()
+	await _frames(4)
+	_body.meters._die(DeathCause.OTHER)
+	await _frames(SETTLE_FRAMES * 4)
+	_shell.hud.notice.show_line("The bag is out of fresh water." if Habla.english() else "Se acabó el agua dulce de la jaba.", 30.0, HudNotice.Priority.ALERT)
+	await _frames(12)
+	await _save("watching")
 
 
 # What is heard, in writing; a candle owed on the health bar; and the wait before a run.

@@ -20,3 +20,24 @@ While a run that cannot start yet is being made, the screen SHALL show the voyag
 - **GIVEN** one player who presses "Seguir el viaje" on a late island
 - **WHEN** the island is still being made
 - **THEN** the raft rides over the line until it is ready, and both go together
+
+### Requirement: The look of what a dead player reads
+While a dead player watches a teammate, the line that says whether they come back and the line of what their hands can do SHALL stand in one window centred over "Mirando a:", as wide as its words, with every key and button drawn as a key. A notice SHALL stand over that window, never on it, and go back to its own row when the window goes. A solo player has no such window: their death ends the run.
+
+#### Scenario: Dead beside a friend
+- **GIVEN** two players offline from the net on one machine, one of them dead and watching the other
+- **WHEN** a notice says that the water ran out
+- **THEN** the notice, the window of the two lines and "Mirando a:" stand one over another with none of their words covered
+
+#### Scenario: One player offline
+- **GIVEN** a run with exactly 1 player
+- **WHEN** they play
+- **THEN** no such window exists and the notices stay in their row
+
+### Requirement: One name for each key
+A key with a name instead of a letter SHALL have the same name in every line of the game: in Spanish Mayús, Ctrl, Alt, Intro, Espacio and Tab, in English Shift, Ctrl, Alt, Enter, Space and Tab.
+
+#### Scenario: The bar in Spanish
+- **GIVEN** one player with the game in Spanish and the keys as they come
+- **WHEN** a line of the run names the key that strikes
+- **THEN** it says "Espacio", as "Controles" does

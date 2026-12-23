@@ -52,6 +52,18 @@ func test_the_name_stands_clear_of_the_strip_and_the_strip_of_the_hair() -> void
 	assert_lte(HudStyle.text_px(tag.label.text), tag.label.size.x, "the longest name fits")
 
 
+# "Space" stood in the middle of the Spanish, and the controls card called the same key "Espacio".
+func test_a_named_key_has_one_name_in_the_whole_game() -> void:
+	for physical: Key in InputLabels.NAMED_KEYS:
+		assert_eq(InputLabels.key_label(physical), InputLabels.NAMED_KEYS[physical])
+		assert_eq(ControlsCard.key_word(physical), InputLabels.key_label(physical))
+	assert_eq(InputLabels.label_for(&"attack", InputLabels.Device.KEYBOARD), "Espacio")
+	Habla.set_locale("en")
+	assert_eq(InputLabels.label_for(&"attack", InputLabels.Device.KEYBOARD), "Space")
+	assert_eq(InputLabels.key_label(KEY_SHIFT), "Shift")
+	Habla.set_locale("es")
+
+
 func test_the_raft_rides_over_the_line_while_a_run_is_made() -> void:
 	var wait := LoadWait.new()
 	add_child_autofree(wait)
