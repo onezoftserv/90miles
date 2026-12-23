@@ -17,7 +17,7 @@ Several changes of the same day speak of the raft: how it is begun, mended, name
 - "Ponerle algo a La Ya Casi."
 - What lies on the raft's deck or within two tiles of any part of it, as drawn, rides with it.
 - The mark of low spirits is news when it changes, not when its language does.
-- Three requirements of changes not archived yet are put right in place: a tap that leaves the island with one press instead of a hold (`que-le-falta`), a guest whose phone ends the game (`irse-tambien-cuenta`), and what keeps its words when the language changes (`ultima-vuelta`).
+- Three requirements of today's changes are put right: a tap that leaves the island with one press instead of a hold (`que-le-falta`), a guest whose phone ends the game (`irse-tambien-cuenta`), and what keeps its words when the language changes (`ultima-vuelta`).
 - With exactly 1 player, offline: all of it is the same, but for the heading, which nobody alone is ever told.
 
 ## Capabilities
@@ -29,9 +29,10 @@ None.
 ### Modified Capabilities
 
 - `journey`: who is told that the heading is set.
-- `ui-shell`: the line of the last bar, the mark of low spirits.
+- `ui-shell`: the line of the last bar, the mark of low spirits, what keeps its words when the language changes.
 - `weather-daynight`: a squall says to leave only with a raft that may.
-- `inventory-hud`: a whole raft with a name.
+- `inventory-hud`: a whole raft with a name; a use that leaves the island, with one press instead of a hold.
+- `endings-progression`: a guest whose phone ends the game.
 - `player-movement`: what rides with the raft.
 
 ## Impact
