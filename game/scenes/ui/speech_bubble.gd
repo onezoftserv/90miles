@@ -349,8 +349,8 @@ func _clear_older() -> void:
 	if scale_y <= 0.0:
 		return
 	var older: Array[SpeechBubble] = _older()
-	# Each move can land on another older bubble; a few passes settle any pile seen in play.
-	for _pass: int in older.size():
+	# Each move can land on another older bubble, or under the prompt; a few passes settle any pile seen in play.
+	for _pass: int in older.size() * 2:
 		var moved: bool = false
 		var mine: Rect2 = screen_rect()
 		for other: SpeechBubble in older:
@@ -364,6 +364,20 @@ func _clear_older() -> void:
 				moved = true
 		if not moved:
 			return
+		_over_prompt()
+
+
+# dos-lineas: lifted clear of what a friend is saying, the plate can end under the prompt of something farther up (a
+# palm behind them both): the prompt is drawn over the words, so they go on over it.
+func _over_prompt() -> void:
+	var hud: InteractPrompt = _hud_prompt()
+	if hud == null or _under or not hud.visible:
+		return
+	var mine: Rect2 = _hud_rect(hud)
+	var prompt: Rect2 = hud.prompt_rect()
+	var px: float = mine.size.x / (label.size.x + PLATE_PAD.x * 2.0)
+	if px > 0.0 and mine.intersects(prompt):
+		position.y -= ceilf((mine.end.y - prompt.position.y + CLEAR_GAP_PX) / px)
 
 
 func _older() -> Array[SpeechBubble]:
