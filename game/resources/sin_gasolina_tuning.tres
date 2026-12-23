@@ -11,6 +11,7 @@ jabita = Dictionary[StringName, int]({
 &"compota": 1,
 &"milordo": 2
 })
+party_line = PackedStringArray("En la unidad te dieron agua con azúcar y un pan de la libreta.", "At the station they gave you sugar water and a ration-book roll.")
 waiting_line = PackedStringArray("Te sueltan en %s: andan buscando gasolina.", "They let you go in %s: they're out looking for gas.")
 soon_line = PackedStringArray("Ya casi te sueltan. Falta un cuño.", "They're about to let you go. One stamp missing.")
 gone_es = PackedStringArray("Se llevaron a %s. Con la gasolina que hay, no llegan lejos.", "%s va en la lancha. Vuelve en un rato, si aparece el cuño.", "Se llevaron a %s, y todavía iba discutiendo.")
