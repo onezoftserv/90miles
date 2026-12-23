@@ -11,7 +11,7 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota` and `doblando-turno` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez` and `un-pasito-al-fondo` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The first two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. The third comes after the daily's. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa`, `el-amarillo`, `donde-caimos`, `la-lata`, `el-frio-y-el-merengue`, `hay-puesto`, `veintiseis-palmas`, `se-te-nota`, `doblando-turno` and `dos-casas-una-libreta` (two each), `felo-y-el-tareco`, `y-la-balsa-otra-vez`, `un-pasito-al-fondo` and `la-copia-de-steam` (three each) and `mas-letra-chiquita` (four); their task lists say where each one ends. The first two tables do not wait for each other, but for `la-lata`: the daily's first three go in before it, because it needs `que-viaje-es`. The third comes after the daily's. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
 
