@@ -170,8 +170,9 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.get_parent().move_child(lists, 0)
 	lists.size_flags_horizontal = Control.SIZE_FILL
 	left.custom_minimum_size.x = 264.0
-	# "Lo visto" is a page with a list of its own.
-	screen.seen_page.visibility_changed.connect(func() -> void: lists.visible = not screen.seen_page.visible)
+	# "Lo visto" and "La balsa" are pages with a list of their own.
+	for page: Control in [screen.seen_page, screen.raft_page]:
+		page.visibility_changed.connect(func() -> void: lists.visible = not (screen.seen_page.visible or screen.raft_page.visible))
 	scrolled(screen.seen_page.words.get_parent() as Control)
 	# The button that gives a point back is a "-" and no wider.
 	screen.get_node(^"%Boosts").child_entered_tree.connect(func(row: Node) -> void:

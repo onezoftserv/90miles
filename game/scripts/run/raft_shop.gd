@@ -1,0 +1,74 @@
+class_name RaftShop
+extends RefCounted
+## la-balsa-con-nombre (endings-progression "A name for the raft"): once every boost is bought, Experiencia points
+## buy names for the raft and things to fly from its pole (LaBalsa.wares), on the Recuerdos page. What is bought is
+## kept for good and one of each is on at a time. Each player spends their own; the same alone and offline.
+
+## The lifetime count that says the page was open when a boost was given back.
+const OPENED: String = "raft_page_open"
+
+
+## Whether `perfil`'s page sells: with every boost bought, so a point never has to choose between a joke and a
+## rope; and from then on, whatever is given back.
+static func is_open(perfil: Perfil) -> bool:
+	return perfil != null and (not perfil.raft_wares.is_empty() or perfil.count_of(OPENED) > 0 or not Puntos.left_to_buy(perfil))
+
+
+## A boost is about to be given back (not saved): a page that is open stays so.
+static func stay_open(perfil: Perfil) -> void:
+	if is_open(perfil) and perfil.count_of(OPENED) == 0:
+		perfil.add_count(OPENED)
+
+
+static func owns(perfil: Perfil, id: StringName) -> bool:
+	return perfil != null and perfil.raft_wares.has(String(id))
+
+
+## Whether `id` is on: the name painted, or the thing that flies.
+static func is_on(perfil: Perfil, id: StringName) -> bool:
+	return owns(perfil, id) and (perfil.raft_name == String(id) or perfil.raft_flag == String(id))
+
+
+static func can_buy(perfil: Perfil, id: StringName) -> bool:
+	var wanted := LaBalsa.ware(id)
+	return wanted != null and is_open(perfil) and not owns(perfil, id) and perfil.puntos >= wanted.cost
+
+
+## Whether the page sells `perfil` something it does not have, whatever it has banked.
+static func left_to_buy(perfil: Perfil) -> bool:
+	return is_open(perfil) and LaBalsa.wares().all().any(func(entry: RaftWare) -> bool: return not owns(perfil, entry.id))
+
+
+## Whether the page has just opened for `perfil`: it sells, and nothing was bought there yet.
+static func can_start(perfil: Perfil) -> bool:
+	return is_open(perfil) and perfil.raft_wares.is_empty()
+
+
+## The page's press on `id`: buys it and puts it on; one already bought goes on, or comes off when it was on.
+## Saves. False, changing nothing, when it cannot be paid.
+static func press(perfil: Perfil, id: StringName) -> bool:
+	if perfil == null or LaBalsa.ware(id) == null:
+		return false
+	perfil.refresh()
+	var was_on: bool = is_on(perfil, id)
+	if not owns(perfil, id):
+		if not can_buy(perfil, id):
+			return false
+		perfil.puntos -= LaBalsa.ware(id).cost
+		perfil.raft_wares.append(String(id))
+	if LaBalsa.ware(id).is_name():
+		perfil.raft_name = "" if was_on else String(id)
+	else:
+		perfil.raft_flag = "" if was_on else String(id)
+	perfil.save()
+	return true
+
+
+## The id of the thing `perfil` flies, "" for none.
+static func flown_by(perfil: Perfil) -> String:
+	return perfil.raft_flag if perfil != null and owns(perfil, StringName(perfil.raft_flag)) and LaBalsa.flag_ware(StringName(perfil.raft_flag)) != null else ""
+
+
+## The id of the name `perfil` has on, "" for none.
+static func painted_by(perfil: Perfil) -> String:
+	return perfil.raft_name if perfil != null and owns(perfil, StringName(perfil.raft_name)) and LaBalsa.name_ware(StringName(perfil.raft_name)) != null else ""

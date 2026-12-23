@@ -86,6 +86,9 @@ var origin: Vector2 = Vector2.ZERO
 var serial: int = 0
 ## Host, la-misma-mar: the seed of this crossing's dice (SeaDice), which its creatures are dealt from too.
 var sea_seed: int = 0
+## la-balsa-con-nombre: which of the run's rafts this is, if it is one (LaBalsa.name_in): the last one built when
+## it left, whatever those ashore build after it. 0 on a peer that joined since: the last one built.
+var raft_number: int = 0
 ## The vessel's lateral position and its paddlers (crossing "Paddling").
 var steer: CrossingSteer = CrossingSteer.new()
 ## The open leaks (crossing "Leaks").
@@ -197,6 +200,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 	var crossing := SCENE.instantiate() as Crossing
 	crossing.name = node_name_for(number)
 	crossing.sea_seed = rng.seed if rng != null else 0
+	crossing.raft_number = LaBalsa.number(session.run_record)
 	session.add_child(crossing)
 	var rolled: CrossingPlan = null
 	if session.multiplayer.is_server():
@@ -649,6 +653,13 @@ func eased_hit() -> float:
 	return Experiencia.raft_hit_factor(Experiencia.run_level())
 
 
+## los-recuerdos-hablan: a rock or debris hit the party's raft and it is still in one piece: whoever's keepsake
+## took some of the hit hears so.
+func tell_hazard_held() -> void:
+	if not is_board_route() and integrity.intact():
+		Recuerdos.tell_riders(_living_bodies(), ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+
+
 ## las-rarezas: what the gear of a living rider aboard makes of a leak or a squall's hit, as a share of
 ## the usual (the hand pump); two pumps bail no better than one, and nobody aboard bails nothing.
 func bail_factor(stat: ModifierData.Stat) -> float:
@@ -952,6 +963,7 @@ func hole_vessel(beat: CrossingBeat) -> void:
 		return
 	var east: bool = beat.lane > steer.position + vessel_span_tiles().y + EPSILON_S
 	vessel.hit(tuning.debris_hit * (hazard_factor() * eased_hit() if vessel == integrity else 1.0))
+	tell_hazard_held()
 	if vessel.intact():
 		leaks.open(vessel_peer, east, tuning.max_leaks)
 	_dirty = true
@@ -1137,6 +1149,7 @@ func throw_in(peer: int) -> void:
 	body.meters.spend_energy(tuning.fall_in_energy / Practica.sea_factor(body))
 	# lo-que-se-lleva-el-mar: what they held goes into the water with them.
 	overboard.fell_in(self, peer)
+	Fechorias.tally(body, Fechorias.Deed.FELL_IN)
 
 
 func tie(peer: int) -> void:

@@ -358,6 +358,28 @@ static func riders_factor(riders: Array, stat: ModifierData.Stat) -> float:
 	return product
 
 
+## los-recuerdos-hablan, host: a hit of `stat` was made smaller for the vessel of `riders`: whoever's keepsake
+## did it hears so.
+static func tell_riders(riders: Array, stat: ModifierData.Stat) -> void:
+	for rider: Variant in riders:
+		if not rider is PlayerBody or not is_instance_valid(rider):
+			continue
+		var body := rider as PlayerBody
+		# What a dead rider carries holds nothing (riders_factor).
+		if body.meters != null and body.meters.dead:
+			continue
+		for keepsake: KeepsakeData in carried(body):
+			for modifier: ModifierData in keepsake.modifiers:
+				if modifier != null and modifier.stat == stat and modifier.scope == ModifierData.Scope.VESSEL:
+					body.hear_keepsake(keepsake.id)
+
+
+## los-recuerdos-hablan: what keepsake `id` says when it has done its work ("" for one that has nothing to say).
+static func acted_text(id: StringName) -> String:
+	var keepsake := data(id)
+	return Habla.field(keepsake, "acted") if keepsake != null else ""
+
+
 static func _factor(body: PlayerBody, stat: ModifierData.Stat, scope: ModifierData.Scope) -> float:
 	var product: float = 1.0
 	if body == null or not is_instance_valid(body) or body.inventory == null:

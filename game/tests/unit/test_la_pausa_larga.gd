@@ -93,6 +93,27 @@ func _to_island_two() -> void:
 	await wait_process_frames(3)
 
 
+# cada-cayo-su-linea: with nothing new to say about the cay, the hour and the raft choose the line. What was
+# written on arriving by day stays when the run is left there at night.
+func test_an_island_gone_back_to_keeps_its_line() -> void:
+	var perfil := Perfil.load_from(Perfil.path_beside(_path))
+	for state: DialogueStateData in (load("res://resources/dialogue/libreta_lines.tres") as DialogueData).states:
+		if state.state.begins_with("isle_"):
+			for line: DialogueLineData in state.lines:
+				perfil.keep_read([String(line.id)])
+	perfil.save()
+	_shell.start_solo()
+	await _to_island_two()
+	var before: Array[Dictionary] = LibretaKeeper.of(_shell.session).book().entries.duplicate(true)
+	assert_eq(before.size(), 1)
+	WeatherManager.sky.clock.set_time(DayClock.NIGHT_START_S + 60.0, 2)
+	assert_true(_kept().leave())
+	_shell.back_to_title()
+	assert_true(_shell.go_on_solo())
+	await wait_process_frames(4)
+	assert_eq(LibretaKeeper.of(_shell.session).book().entries, before)
+
+
 # What is lost on an island stays lost, and what is gained on it is not kept.
 func test_closing_the_game_undoes_nothing() -> void:
 	_shell.start_solo()
@@ -131,6 +152,17 @@ func test_closing_the_game_undoes_nothing() -> void:
 		assert_true(_shell.session.run_record.has_flag(mark), mark)
 	assert_false(_shell.session.run_record.has_flag(&"pescador_radio"))
 	assert_eq(WeatherManager.sky.clock.day, day)
+	await wait_process_frames(4)
+
+
+# los-recuerdos-hablan: what it said on the island the run was left on counts too.
+func test_a_keepsake_that_spoke_does_not_say_it_again() -> void:
+	_shell.start_solo()
+	_body().hear_keepsake(&"pluma_galleguito")
+	_kept().save()
+	await _cut()
+	assert_true(_shell.go_on_solo())
+	assert_eq(_body().keepsakes_heard, [&"pluma_galleguito"] as Array[StringName])
 	await wait_process_frames(4)
 
 

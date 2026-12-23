@@ -88,3 +88,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: consignas.png (ten pieces of wall, 36x32 each, one for each slogan of las-consignas: a word of it on a band of paint, broken its own way, and its mark in charcoal; painted by tools/art/trastos.py; invented slogans, no real one's design) and sign_muros.png (three lower ones, 32x22, whose slogan somebody answered in charcoal).
+
+Work: 90 Millas things that fly on the raft (la-balsa-con-nombre)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: raft_flags.png and raft_flags_frames.tres (a pole with a house dress, a coffee strainer, a floor cloth, a shopping bag, a shower curtain, a T-shirt, a sock, a torn banner or some boxers, four waving frames each); painted by tools/art/raft_flags.py

@@ -22,6 +22,8 @@ func _init() -> void:
 	z_index = -1
 	# Below a pick-up, a drag handle or a revive at the same spot (the rank la-cruz gave its cross).
 	priority = -1
+	# la-hoja-se-ve: a tree or a tall picture before it opens round it (SeeThrough.PLAIN_SIGHT).
+	add_to_group(&"in_plain_sight")
 
 
 ## Every peer: what the party has found so far.
@@ -53,6 +55,11 @@ func prompt_target(_by: Node, locale: String) -> String:
 
 func _draw() -> void:
 	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, look(), ART_FOOT_PX)
 
 
 ## art-objetos: the covers on their rock with a page more under the stone for each one found (up

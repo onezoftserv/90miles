@@ -26,7 +26,7 @@ signal player_disconnected(peer_id: int)
 ## Host: a dropped player was removed. Its inventory is dropped at `last_position` (session
 ## coordinates) once players carry inventories (crafting-inventory).
 signal player_removed(peer_id: int, last_position: Vector2)
-## Client: the host went away; the session has ended and its players are gone.
+## Client: the host went away; the session has ended and its players go right after this.
 signal host_lost
 ## me-estan-llamando, a client: the host's phone stopped the game for everybody (`host_away`), or lets it go on.
 signal host_away_changed
@@ -173,6 +173,10 @@ const INTENT_PRESSES_SHIFT: int = 3
 const RUN_AGE_KEY: String = "run_s"
 ## aunque-se-vaya-la-luz: the furthest mile the party has sailed to, for whoever joins.
 const SEA_MILE_KEY: String = "sea_mile"
+## aunque-se-caiga: 1 in the state of a client whose player is in the body it had in this run before.
+const OWN_BODY_KEY: String = "own_body"
+## ese-ya-me-lo-se: the summary's one-liners the host had read when the run began, the last at the end.
+const TOLD_KEY: String = "told"
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -191,6 +195,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# una-sola-cuenta: seconds the run has lasted, by the host.
 	RUN_AGE_KEY: TYPE_FLOAT,
 	SEA_MILE_KEY: TYPE_INT,
+	OWN_BODY_KEY: TYPE_INT,
+	TOLD_KEY: TYPE_PACKED_STRING_ARRAY,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,
@@ -254,6 +260,11 @@ var run_age: Callable
 var join_extras: Callable
 ## Player names by peer id (ui-shell). The host sets its own; the lobby fills in the others.
 var roster: Dictionary[int, String] = {}
+## al-bote: host, in a lobby: the clients still on the summary of the run before (peer id -> true), so the host
+## can wait for them.
+var reading: Dictionary[int, bool] = {}
+## al-bote: this client joined the new lobby from its summary, which is still up.
+var local_reading: bool = false
 ## The name this peer plays under (the host's goes into the roster at start(); a client sends
 ## it in its join request). Set by the shell from the settings.
 var local_name: String = GameSettings.DEFAULT_NAME
@@ -284,6 +295,9 @@ var before_the_rest: Callable = Callable()
 ## seguir-juntos: the run the lobby goes on with, {island, day, mine, arrival} (`mine`: this player was in it;
 ## `arrival`: what KeptIsland reads, so every peer has its island made meanwhile); empty for a new one.
 var kept_run: Dictionary = {}
+## los-viajes-del-grupo: the runs this group has ended with its host (x) and the furthest mile it got to (y), for its
+## lobby to say; the host tells whoever joins there.
+var group: Vector2i = Vector2i.ZERO
 ## seguir-juntos, host: the ids of the players who were in it.
 var kept_ids: Dictionary[String, bool] = {}
 ## seguir-juntos, client: the host left the run for later before it went away.
@@ -462,8 +476,7 @@ func begin_run() -> bool:
 		if multiplayer.get_peers().has(peer_id):
 			_admit(peer_id)
 	run_begun.rpc()
-	if before_the_rest.is_valid():
-		_catch_up_all()
+	_catch_up_all()
 	run_started.emit()
 	return true
 
@@ -553,6 +566,11 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	if phase == Phase.LOBBY and not kept_run.is_empty():
 		var landing: Dictionary = kept_run["arrival"]["landing"]
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
+	if phase == Phase.LOBBY and group.x > 0:
+		receive_group.rpc_id(sender, group.x, group.y)
+	# la-balsa-con-nombre: the lobby says which raft they are getting on.
+	if phase == Phase.LOBBY and not LaBalsa.painted_on(run_record).is_empty():
+		_send_run_flags(sender)
 	receive_lobby.rpc_id(sender, CrewLooks.with_roster(roster, looks_aboard()), phase == Phase.RUN and (reclaimed or not run_over), owner_map(), _removed, _removed_causes)
 	# After the reply, whose owner map puts every body under its current peer (crossing-late-join).
 	if _started and phase == Phase.RUN:
@@ -562,10 +580,13 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		Llegadas.of(self).welcome(sender, how)
 
 
-# seguir-juntos, host: the run was already going, so everybody from the lobby hears of it what anybody who
-# joins later does, once the island it began on is gone.
+# Host: everybody from the lobby hears what anybody who joins later does. seguir-juntos: a run left for
+# later was already going (so they hear once the island it began on is gone). la-ven-todos: a new one stands
+# from the moment the lobby opens, before there is anybody to tell who waits on its first island.
 func _catch_up_all() -> void:
 	await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	for peer_id: int in multiplayer.get_peers():
 		if roster.has(peer_id):
 			_catch_up(peer_id)
@@ -611,11 +632,33 @@ func has_returned(peer_id: int) -> bool:
 	return _returned.has(peer_id)
 
 
-## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`).
+## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`). Whoever waited in
+## the lobby hears it now (quien-ya-no-viene); a later joiner does as they join (receive_lobby).
 func restore_removed(names: Array, causes: Array) -> void:
 	for index: int in names.size():
 		_removed.append(names[index])
 		_removed_causes.append(causes[index])
+	for peer_id: int in roster:
+		if multiplayer.get_peers().has(peer_id):
+			receive_removed.rpc_id(peer_id, _removed, _removed_causes)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_removed(names: Array, causes: Array) -> void:
+	if _is_from_host():
+		_take_removed(names, causes)
+
+
+# Client: the host's whole list of removed players in place of this peer's.
+func _take_removed(names: Array, causes: Array) -> void:
+	_removed.clear()
+	_removed_causes.clear()
+	for index: int in names.size():
+		var removed_name: Variant = names[index]
+		if removed_name is String:
+			_removed.append(GameSettings.clean_name(removed_name))
+			var sent: Variant = causes[index] if index < causes.size() else null
+			_removed_causes.append(DeathCause.checked(sent, _catalog(), DeathCause.REMOVED))
 
 
 ## seguir-juntos, host: `removed_name` is among the players again, dead as they were.
@@ -677,17 +720,16 @@ func receive_kept_run(island_index: int, day: int, mine: bool, run_seed: int, to
 
 
 @rpc("authority", "call_remote", "reliable")
+func receive_group(runs: int, mile: int) -> void:
+	if _is_from_host():
+		group = Vector2i(maxi(runs, 0), clampi(mile, 0, Journey.total_miles()))
+
+
+@rpc("authority", "call_remote", "reliable")
 func receive_lobby(roster_data: Dictionary, in_run: bool, owners: Dictionary, removed: Array, removed_causes_data: Array) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
 		return
-	_removed.clear()
-	_removed_causes.clear()
-	for index: int in removed.size():
-		var removed_name: Variant = removed[index]
-		if removed_name is String:
-			_removed.append(GameSettings.clean_name(removed_name))
-			var sent: Variant = removed_causes_data[index] if index < removed_causes_data.size() else null
-			_removed_causes.append(DeathCause.checked(sent, _catalog(), DeathCause.REMOVED))
+	_take_removed(removed, removed_causes_data)
 	# Bodies re-bound before this peer joined still carry their first peer in the spawn data.
 	for spawned_as: Variant in owners:
 		var current: Variant = owners[spawned_as]
@@ -696,7 +738,31 @@ func receive_lobby(roster_data: Dictionary, in_run: bool, owners: Dictionary, re
 	roster = clean_roster(roster_data)
 	_crew_looks = CrewLooks.read(roster_data)
 	phase = Phase.RUN if in_run else Phase.LOBBY
+	if local_reading and not in_run:
+		note_reading.rpc_id(HOST_ID, true)
 	lobby_received.emit(in_run)
+
+
+## al-bote, client: this player is done with their summary.
+func done_reading() -> void:
+	if not local_reading:
+		return
+	local_reading = false
+	if phase == Phase.LOBBY and not multiplayer.is_server():
+		note_reading.rpc_id(HOST_ID, false)
+
+
+# al-bote, host: a client in the lobby is still on the summary of the run before, or is done with it.
+@rpc("any_peer", "call_remote", "reliable")
+func note_reading(on: bool) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or phase != Phase.LOBBY or not roster.has(sender) or reading.has(sender) == on:
+		return
+	if on:
+		reading[sender] = true
+	else:
+		reading.erase(sender)
+	roster_updated.emit()
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -760,7 +826,7 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 	rebind_player.rpc(old_peer, new_peer)
 	# lo-que-se-perdio: the flags first, as for a joiner (_admit).
 	_send_run_flags(new_peer)
-	receive_world_state.rpc_id(new_peer, join_state())
+	_tell_world(new_peer, true)
 	return true
 
 
@@ -2481,7 +2547,7 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 			TYPE_PACKED_STRING_ARRAY:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
 				# lo-que-se-perdio: the history holds more than one island a stop.
-				var most: int = MAX_HISTORY if key == "history" else MAX_ISLAND_INDEX
+				var most: int = MAX_HISTORY if key == "history" else Perfil.MAX_READ if key == TOLD_KEY else MAX_ISLAND_INDEX
 				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
 			TYPE_PACKED_BYTE_ARRAY:
@@ -2515,7 +2581,15 @@ func _admit(peer_id: int) -> void:
 		# lo-que-se-perdio: the flags first: the island and the crossing the world state brings are
 		# built by them (the almendrón's gate, Caridad's lamp).
 		_send_run_flags(peer_id)
-		receive_world_state.rpc_id(peer_id, join_state())
+		_tell_world(peer_id, _returned.has(peer_id))
+
+
+# Host: the run as it is, and whether `peer_id` plays the body it had in it before (aunque-se-caiga).
+func _tell_world(peer_id: int, own_body: bool) -> void:
+	var state: Dictionary = join_state()
+	if own_body:
+		state[OWN_BODY_KEY] = 1
+	receive_world_state.rpc_id(peer_id, state)
 
 
 # Host (coop-full-run): the run's kills so far, to a joiner or a player back in the run, so its
@@ -2621,6 +2695,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		# Nobody is in the world yet: the name just leaves the roster.
 		_limits.erase(peer_id)
 		_identities.release_peer(peer_id)
+		reading.erase(peer_id)
 		if roster.erase(peer_id):
 			_share_roster()
 		return
@@ -2669,6 +2744,8 @@ func _remove_player(peer_id: int) -> void:
 
 # Client: the session is over. Players and entities go; the level shows the host-lost screen.
 func _on_server_disconnected() -> void:
+	# aunque-se-caiga: told while everybody still stands, so the shell can add up what the run was worth.
+	host_lost.emit()
 	_bodies.clear()
 	_spawn_peer.clear()
 	for child: Node in players.get_children():
@@ -2677,7 +2754,6 @@ func _on_server_disconnected() -> void:
 		child.queue_free()
 	for child: Node in pickups.get_children():
 		child.queue_free()
-	host_lost.emit()
 
 
 func _add_player(peer_id: int) -> void:
@@ -2806,6 +2882,7 @@ func _spawn_player(data: Variant) -> Node:
 	new_body.fell.connect(_on_body_fell.bind(new_body))
 	new_body.robbed.connect(_on_body_robbed.bind(new_body))
 	new_body.fished.connect(_on_body_fished.bind(new_body))
+	new_body.keepsake_acted.connect(_on_keepsake_acted.bind(new_body))
 	return new_body
 
 
@@ -2926,6 +3003,22 @@ func receive_robbed(item_id: StringName, thief: StringName) -> void:
 	var own: PlayerBody = body(multiplayer.get_unique_id())
 	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
 		own.robbed.emit(item_id, thief)
+
+
+# los-recuerdos-hablan, host: a client's keepsake did its work for the first time: that client alone is told.
+func _on_keepsake_acted(id: StringName, holder: PlayerBody) -> void:
+	if not multiplayer.is_server():
+		return
+	var peer_id: int = peer_of(holder)
+	if peer_id != multiplayer.get_unique_id() and multiplayer.get_peers().has(peer_id):
+		receive_keepsake_acted.rpc_id(peer_id, id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_keepsake_acted(id: StringName) -> void:
+	var own: PlayerBody = body(multiplayer.get_unique_id())
+	if multiplayer.get_remote_sender_id() == HOST_ID and own != null:
+		own.hear_keepsake(id)
 
 
 # lo-que-pico, host: a client's player fished and has no fish to show for it: that client alone is told.

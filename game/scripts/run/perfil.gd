@@ -11,8 +11,9 @@ const FILE_NAME: String = "perfil.cfg"
 const VERSION: int = 1
 const META: String = "perfil"
 const SECTION: String = "libreta"
-## te-conozco: a sanity bound on the libreta lines remembered (there are about forty).
-const MAX_READ: int = 96
+## te-conozco: a sanity bound on the lines remembered: the libreta's, and since la-misma-piedra and ese-ya-me-lo-se
+## the summary's (the deaths', the ways off and the tips). There are about 240.
+const MAX_READ: int = 320
 ## la-cruz: the cross the last lone balsero left (the island, the cell and the epitaph's id).
 const CRUZ_SECTION: String = "cruz"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
@@ -53,7 +54,16 @@ const MAX_LOG: int = 100
 ## la-bitacora-en-tu-idioma: died_of: the id of what ended this peer's player (DeathCause), so the page names
 ##   it in the language of now; "end" stays the word of then, for a run written before and an id since gone.
 const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
-const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of"]
+const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of", "raft"]
+## aunque-se-caiga: the run went on without this player when it was counted (their host was lost, or they left
+## it dead). Should they come back into it and see it end, that count takes this one's place.
+const LOG_CUT: String = "cut"
+## aunque-se-caiga: on such an entry, what that count has paid beside its islands: the XP it left carried (a
+## DataEnums.Skill number to XP), what it added to the counts, and the best mile before the run.
+const LOG_PAID: String = "paid"
+const PAID_XP: String = "xp"
+const PAID_COUNTS: String = "counts"
+const PAID_BEST: String = "best"
 ## A sanity bound on a cause label read from the file.
 const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
@@ -83,9 +93,11 @@ const MAX_LOOKS: int = 64
 const MAX_COUNT_KEY: int = 48
 ## tu-parte-del-viaje: this player's part of the last run they were a guest in and did not see end (GuestBook).
 const GUEST_SECTION: String = "viaje_ajeno"
+## la-balsa-con-nombre: what was bought for the raft, and what is on.
+const BALSA_SECTION: String = "balsa"
 ## guardado-entero: the sections this build writes; any other one in the file is a newer build's and is
 ## saved back as it was. A new section of the profile goes here too.
-const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION, GUEST_SECTION]
+const SECTIONS: Array[String] = [META, SECTION, CRUZ_SECTION, LOGROS_SECTION, ALBUM_SECTION, EXPERIENCIA_SECTION, RECUERDOS_SECTION, COUNTS_SECTION, HERENCIA_SECTION, PUNTOS_SECTION, PLANTAS_SECTION, BITACORA_SECTION, PINTA_SECTION, FINALES_SECTION, GUEST_SECTION, BALSA_SECTION]
 ## dos-ventanas: what the profile keeps, by name (PerfilMerge says how each is put together). A new field of
 ## the profile goes here too.
 const FIELDS: Array[StringName] = [
@@ -94,6 +106,7 @@ const FIELDS: Array[StringName] = [
 	&"best_mile",
 	&"keepsakes", &"chosen_keepsakes", &"counts", &"carried_xp", &"taught_recipes", &"puntos", &"boost_ranks",
 	&"run_log", &"plants", &"looks", &"endings", &"unseen", &"run_key", &"guest_run",
+	&"raft_wares", &"raft_name", &"raft_flag",
 ]
 
 var path: String
@@ -157,6 +170,11 @@ var unsaved: bool = false
 var run_key: int = 0
 ## tu-parte-del-viaje: see GUEST_SECTION; empty with none.
 var guest_run: Dictionary = {}
+## la-balsa-con-nombre: what was bought for the raft (RaftShop), in the order bought, and what is on: the name painted
+## and the thing that flies ("" for none).
+var raft_wares: PackedStringArray = []
+var raft_name: String = ""
+var raft_flag: String = ""
 # The file as it was read, for what this build does not know in it.
 var _read_file: ConfigFile = null
 # dos-ventanas: this profile as last read or saved (its fields by name), and which save that was. Empty for
@@ -227,7 +245,9 @@ static func _load(file_path: String) -> Perfil:
 	made.best_island = _count(config.get_value(EXPERIENCIA_SECTION, "best_island", 0))
 	# A profile from before the miles were kept: its furthest island's, or all of them once it landed.
 	var known_mile: int = Journey.total_miles() if made.landings > 0 else Journey.mile_at(made.best_island)
-	made.best_mile = clampi(_count(config.get_value(EXPERIENCIA_SECTION, "best_mile", 0)), known_mile, Journey.total_miles())
+	# los-viajes-del-grupo: the last mile is a landing's, also in a profile that kept one from the breakers.
+	var last_mile: int = Journey.total_miles() - (0 if made.landings > 0 else 1)
+	made.best_mile = clampi(_count(config.get_value(EXPERIENCIA_SECTION, "best_mile", 0)), known_mile, last_mile)
 	made.keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "opened", PackedStringArray()))
 	made.chosen_keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "chosen", PackedStringArray()))
 	made.unseen = _ids(config.get_value(RECUERDOS_SECTION, "unseen", PackedStringArray())).slice(0, MAX_UNSEEN)
@@ -261,6 +281,11 @@ static func _load(file_path: String) -> Perfil:
 	made.run_key = key_value if key_value is int else 0
 	var guest: Variant = config.get_value(GUEST_SECTION, "part", {})
 	made.guest_run = guest if guest is Dictionary else {}
+	made.raft_wares = _ids(config.get_value(BALSA_SECTION, "bought", PackedStringArray())).slice(0, MAX_LOOKS)
+	var painted: Variant = config.get_value(BALSA_SECTION, "name", "")
+	made.raft_name = painted if painted is String else ""
+	var flown: Variant = config.get_value(BALSA_SECTION, "flag", "")
+	made.raft_flag = flown if flown is String else ""
 	made._base = made._fields()
 	return made
 
@@ -300,7 +325,26 @@ static func _log_details(d: Dictionary) -> Dictionary:
 	for key: String in LOG_TEXTS:
 		if (d.get(key) is String or d.get(key) is StringName) and not String(d[key]).is_empty():
 			kept[key] = String(d[key]).left(MAX_COUNT_KEY)
+	if d.get(LOG_CUT) is bool and d[LOG_CUT]:
+		kept[LOG_CUT] = true
+		if d.get(LOG_PAID) is Dictionary:
+			kept[LOG_PAID] = _paid(d[LOG_PAID])
 	return kept
+
+
+# aunque-se-caiga: what `d` says a run counted as it stood has paid, checked.
+static func _paid(d: Dictionary) -> Dictionary:
+	var xp: Dictionary = {}
+	if d.get(PAID_XP) is Dictionary:
+		for skill: int in Practica.SKILL_COUNT:
+			if _count(d[PAID_XP].get(skill, 0)) > 0:
+				xp[skill] = d[PAID_XP][skill]
+	var added: Dictionary = {}
+	if d.get(PAID_COUNTS) is Dictionary:
+		for key: Variant in d[PAID_COUNTS]:
+			if key is String and key.length() <= MAX_COUNT_KEY and _count(d[PAID_COUNTS][key]) > 0:
+				added[key] = d[PAID_COUNTS][key]
+	return {PAID_XP: xp, PAID_COUNTS: added, PAID_BEST: _count(d.get(PAID_BEST, 0))}
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -394,7 +438,8 @@ func save() -> bool:
 	if not _base.is_empty() and (_apart or SafeConfig.stamp(path, _is_ours) != _stamp) and SafeConfig.current(path, _is_ours) != null:
 		_apart = true
 		out = _load(path)
-		if run_key != 0 and out.run_key == run_key and not out._stamp.ends_with(_writer()):
+		# aunque-se-caiga: the other copy may have left the run before it ended, and more was saved since.
+		if run_key != 0 and ((out.run_key == run_key and not out._stamp.ends_with(_writer())) or (_logged(out.run_log, run_key) and not _logged(_base[&"run_log"], run_key))):
 			_shared_run = run_key
 		PerfilMerge.merge_into(out, self, _base, run_key != 0 and _shared_run == run_key)
 	unsaved = SafeConfig.save(out._to_config(), path, _is_ours, _writer()) != OK
@@ -404,6 +449,10 @@ func save() -> bool:
 			_base = _fields()
 	SafeConfig.let_go(path)
 	return not unsaved
+
+
+static func _logged(log: Array, key: int) -> bool:
+	return log.any(func(entry: Dictionary) -> bool: return entry.get("run", 0) == key)
 
 
 ## dos-ventanas: takes in what another copy of the game saved since this profile was read. Nothing when
@@ -497,6 +546,10 @@ func _to_config() -> ConfigFile:
 			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
 	if not guest_run.is_empty():
 		config.set_value(GUEST_SECTION, "part", guest_run)
+	if not raft_wares.is_empty():
+		config.set_value(BALSA_SECTION, "bought", raft_wares)
+		config.set_value(BALSA_SECTION, "name", raft_name)
+		config.set_value(BALSA_SECTION, "flag", raft_flag)
 	SafeConfig.keep_unknown(_read_file, config, SECTIONS)
 	return config
 
@@ -579,6 +632,30 @@ func log_run(islands_reached: int, days: int, landed: bool, cause: String, detai
 		run_log.resize(MAX_LOG)
 
 
+## aunque-se-caiga: takes the run being closed (`run_key`) out of the log and the count when it was counted as
+## it stood before, the runs after it moving up one, and returns its entry: its islands and its LOG_PAID are paid
+## already. Empty when it was not. Does not save.
+func recount_cut_run() -> Dictionary:
+	for i: int in run_log.size():
+		if run_key != 0 and run_log[i].get("run", 0) == run_key and run_log[i].get(LOG_CUT, false):
+			var entry: Dictionary = run_log[i]
+			run_log.remove_at(i)
+			for newer: int in i:
+				run_log[newer]["number"] = maxi(run_log[newer]["number"] - 1, 0)
+			runs = maxi(runs - 1, 0)
+			return entry
+	return {}
+
+
+## aunque-se-caiga: this peer's player is in run `key` again, but not in the body that was counted: what that one
+## learned is carried like anything learned before, and this one starts from there.
+func forget_counted_body(key: int) -> void:
+	for entry: Dictionary in run_log:
+		if entry.get("run", 0) == key and entry.has(LOG_PAID) and not entry[LOG_PAID][PAID_XP].is_empty():
+			entry[LOG_PAID][PAID_XP] = {}
+			save()
+
+
 ## cada-llegada-su-cuento: how many times this install's player has read telling `telling` (0 for the first) of
 ## ending `id`. An ending read before tellings were counted was read once, in its first.
 func times_read(id: String, telling: int = 0) -> int:
@@ -644,6 +721,12 @@ func keep_run(landed: bool, islands_reached: int, stayed: bool = false) -> int:
 		experiencia_level = Experiencia.next_level(experiencia_level, landed)
 	save()
 	return experiencia_level
+
+
+## otra-vez-de-este-lado: the landings this install's player lived to see. `landings` also counts the ones
+## their party made without them, which the log tells apart.
+func landings_seen() -> int:
+	return maxi(landings - run_log.filter(func(entry: Dictionary) -> bool: return entry["landed"] and entry["end"] != "").size(), 0)
 
 
 ## hasta-donde-llegaste: a run got `mile` miles from Cuba (below 0: not told). Returns the best before it.

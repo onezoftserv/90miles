@@ -312,6 +312,12 @@ class Call:
 		line = words
 
 
+func _afloat_line(broke: bool, called: String, planks: int, locale: String) -> String:
+	if called.is_empty():
+		return HudText.pick(text.broke_refloat, locale) % planks if broke else HudText.pick(text.refloated, locale)
+	return HudText.pick(text.broke_named, locale) % [called, planks] if broke else HudText.pick(text.refloated_named, locale) % called
+
+
 ## The line showing now, or "". el-aviso-primero: a raft just broken or afloat again first, then the
 ## dangers called (`danger_line`), and only with none of them the crossing's opening pages, how the last
 ## one went, and the news.
@@ -320,11 +326,10 @@ func current_line(locale: String = Habla.locale) -> String:
 	if crossing == null or crossing.plan == null:
 		return ""
 	var now: float = crossing.elapsed_s
-	# a-flote: a broken raft says how it floats again, and says it when it does.
-	if now < _broke_line_until_s:
-		return HudText.pick(text.broke_refloat, locale) % crossing.tuning.refloat_count
-	if now < _refloated_line_until_s:
-		return HudText.pick(text.refloated, locale)
+	# a-flote: a broken raft says how it floats again, and says it when it does, by name if it has one.
+	if now < maxf(_broke_line_until_s, _refloated_line_until_s):
+		var session := crossing.session()
+		return _afloat_line(now < _broke_line_until_s, LaBalsa.name_in(session.run_record, crossing.raft_number) if session != null else "", crossing.tuning.refloat_count, locale)
 	# lo-que-dice-la-mar: any other vessel that breaks says so, with what they held if it went in.
 	if now < _wrecked_line_until_s:
 		var dropped: String = crossing.overboard.line_for(crossing, _viewer(), locale)

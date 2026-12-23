@@ -146,6 +146,9 @@ func test_solo_with_every_boost_bought_the_points_say_so() -> void:
 	perfil.puntos = 12
 	for boost: StringName in Puntos.tuning().boosts:
 		perfil.boost_ranks[String(boost)] = Puntos.tuning().max_rank[boost]
+	assert_eq(_page(perfil).points.text, "Puntos: 12. Gástalos en la balsa.")
+	for ware: RaftWare in LaBalsa.wares().all():
+		perfil.raft_wares.append(String(ware.id))
 	assert_eq(_page(perfil).points.text, "Puntos: 12. Ya lo compraste todo.")
 	perfil.boost_ranks.erase("soga")
 	assert_eq(_page(perfil).points.text, "Puntos: 12")

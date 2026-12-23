@@ -325,6 +325,7 @@ func test_hiding_1_tile_from_your_own_fire_is_found_when_a_soldier_searches_it()
 	assert_true(_until(func() -> bool: return body.captive, 15.0, DT), "a found player is captured where they hide")
 	await wait_process_frames(2)
 	assert_true(CaptureScene.of(session).playing, "la_captura plays at once")
+	assert_eq(Fechorias.of(body).count(Fechorias.Deed.SEEN), 1, "otro-nombrete: found where they hid is seen, once")
 
 
 # --- outrunning a soldier ---------------------------------------------------------------------------
@@ -364,6 +365,7 @@ func test_running_straight_away_in_the_open_is_caught() -> void:
 	soldier.position = IslandLayout.cell_center(start)
 	soldier.facing = Vector2.RIGHT
 	(soldier.brain as SearchCapture).spot(soldier, body)
+	assert_eq(Fechorias.of(body).count(Fechorias.Deed.SEEN), 1, "otro-nombrete: a guard who saw them counts")
 	assert_eq(soldier.state_name(), &"CHASE")
 	assert_gt(patrol.soldier_chase_tiles_s, MovementModel.RUN_SPEED, "the soldier is faster than a run")
 	_act(&"run", true)
@@ -538,6 +540,7 @@ func test_a_swimmer_in_deep_water_is_chased_and_hauled_aboard() -> void:
 	assert_true(body.captive_aboard, "aboard the boat")
 	assert_false(body.can_be_freed(), "nobody can free a swimmer hauled aboard")
 	assert_eq(alerts.count(&"water"), 1)
+	assert_eq(Fechorias.of(body).count(Fechorias.Deed.SEEN), 1, "otro-nombrete: and a swimmer the boat saw")
 
 
 func test_swimming_for_the_shallows_breaks_the_chase() -> void:

@@ -35,12 +35,18 @@ const ISLAND_Z: int = -2
 
 var _shown: Array[StringName] = []
 var _sprites: Array[Sprite2D] = []
+# la-balsa-con-nombre: what the players fly, where the fittings stand.
+var _flags: RaftFlagsLook = RaftFlagsLook.create()
 
 
 static func create() -> RaftFittingsLook:
 	var look := RaftFittingsLook.new()
 	look.name = NODE_NAME
 	return look
+
+
+func _ready() -> void:
+	add_child(_flags)
 
 
 func _process(delta: float) -> void:
@@ -57,6 +63,7 @@ func step() -> void:
 	if source.has_method(&"deck_center"):
 		position = source.call(&"deck_center")
 		var vessel: Variant = source.get(&"integrity")
+		_flags.visible = vessel is VesselIntegrity and (vessel as VesselIntegrity).intact()
 		if vessel is VesselIntegrity and (vessel as VesselIntegrity).intact():
 			fitted.assign(source.get(&"fittings"))
 	else:
@@ -74,6 +81,8 @@ func step() -> void:
 # nothing moves.
 func _ride(source: Node) -> void:
 	var ride: Node = source.get_node_or_null(^"Ride")
+	for pole: AnimatedSprite2D in _flags.get_children():
+		pole.offset = (ride.call(&"moved_at", position + pole.position) if ride != null else Vector2.ZERO) - RaftFlagsLook.FOOT
 	for sprite: Sprite2D in _sprites:
 		sprite.offset = ride.call(&"moved_at", position + sprite.position) if ride != null else Vector2.ZERO
 
@@ -135,3 +144,5 @@ func _rebuild() -> void:
 			sprite.z_index = BEHIND.get(look, 0)
 			add_child(sprite)
 			_sprites.append(sprite)
+	# The poles stand on the near edge of the deck, in front of the tarp.
+	move_child(_flags, -1)
