@@ -27,6 +27,10 @@ extends Node
 ## lighthouse against the lit one; the water line also counts the broken wells fixed (wells_fixed).
 ## el-caserio: a hand-drawn island's id pins it the same way (--variant=coast_cay:caserio, the fishing
 ## village; --variant=coast_cay: the bunker).
+## bien-comio-y-dormio: --rest=0|1 turns resting a hurt off on or off for every policy (RunBot.rest; by
+## default the careful player does it); each run also prints a "RUNBOT rest ..." line: siestas and nights
+## lain down for, seconds of it, health that came back lying down, hot food eaten for a hurt, fires lit to
+## sleep by.
 ## el-hotel: and the fires lit to boil water (boil_fires), the cups that came off the sticks boiled
 ## (boiled), the raw cups drunk (raw_cups) and the drinks that made the drinker sick (sick).
 ## --seed-list=3,6,8 plays those seeds instead of --seeds/--from (the seeds whose fork offers an island).
@@ -114,6 +118,8 @@ var norte_hurry: bool = false
 var norte_read: bool = true
 ## la-pesca-del-bot: -1 the policy's own fishing and roasting, 0 none, 1 always (RunBot.fish).
 var fish: int = -1
+## bien-comio-y-dormio: -1 the policy's own resting of a hurt, 0 none, 1 always (RunBot.rest).
+var rest: int = -1
 ## la-misma-mar: the seas (RunBot.another_sea).
 var sea: int = 0
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
@@ -181,6 +187,8 @@ func _ready() -> void:
 			sea = int(arg.trim_prefix("--sea="))
 		elif arg.begins_with("--fish="):
 			fish = int(arg.trim_prefix("--fish="))
+		elif arg.begins_with("--rest="):
+			rest = int(arg.trim_prefix("--rest="))
 		elif arg.begins_with("--norte-hurry="):
 			norte_hurry = int(arg.trim_prefix("--norte-hurry=")) != 0
 		elif arg == "--verbose":
@@ -259,6 +267,7 @@ func _main() -> void:
 				bot.norte_hurry = norte_hurry
 				bot.norte_read = norte_read
 				bot.fish = fish
+				bot.rest = rest
 				bot.another_sea = sea
 				bot.run_flags = run_flags
 				bot.oficio = oficio
@@ -304,6 +313,8 @@ func _main() -> void:
 					print("RUNBOT mate seed=%d players=%d id=%s joined=%d drinks=%d meals=%d cures=%d gifts=%d end=%s" % [run_seed, party, id, int(mate["joined"]), int(mate["drinks"]), int(mate["meals"]), int(mate["cures"]), int(mate["gifts"]), mate["end"]])
 				var food: Dictionary = report.get("food", {})
 				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
+				var rested: Dictionary = report.get("rest", {})
+				print("RUNBOT rest seed=%d players=%d siestas=%d nights=%d rest_s=%d healed=%d meals=%d fires=%d" % [run_seed, party, int(rested.get("siestas", 0)), int(rested.get("nights", 0)), int(rested.get("rest_s", 0)), int(rested.get("healed", 0)), int(rested.get("meals", 0)), int(rested.get("fires", 0))])
 				var items: Dictionary = report.get("items", {})
 				var tallies: PackedStringArray = []
 				for id: StringName in items:

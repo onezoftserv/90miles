@@ -87,7 +87,8 @@ func test_a_restart_from_island_3_rebuilds_island_2_as_on_first_arrival() -> voi
 	if again.size() == 1:
 		assert_eq(again[0].global_position, first_spot, "where it lay on first arrival")
 	assert_eq(body.inventory.count_id(&"driftwood"), 1, "the player keeps the one they took")
-	assert_eq(body.meters.health, 70.0, "meters carry on")
+	# bien-comio-y-dormio: fed and watered, they start to mend with the first step ashore.
+	assert_almost_eq(body.meters.health, 70.0, 0.05, "meters carry on")
 	assert_eq(body.meters.energy, 40.0)
 	assert_eq(body.position, _landing_center(shell), "alone, on the first landing cell")
 	assert_eq(shell.travel.islands_reached, 3, "nothing counted twice")

@@ -205,6 +205,8 @@ Input Reader State:
         frame = (ROOT / "game/scenes/phone/phone_frame.gd").read_text(encoding="utf-8")
         self.assertIn('print("PHONE %s · %s @ %d · %s · %s"', frame)
         self.assertIsNone(check_android.last_screen(""))
+        self.assertTrue(check_android.IN_FRONT.search(f"  mCurrentFocus=Window{{1a u0 {check_android.PACKAGE}/com.godot.game.GodotApp}}"))
+        self.assertIsNone(check_android.IN_FRONT.search("  mCurrentFocus=Window{1a u0 com.android.intentresolver/.ChooserActivity}"))
         self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))
         self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
