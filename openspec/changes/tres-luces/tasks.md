@@ -14,7 +14,7 @@ One pull request, right after `donde-caimos`.
 
 ## 2. What is seen
 
-- [ ] 2.1 `CoastView` (`scenes/crossing/coast_view.gd`): the strip, the three groups (their number and spacing are data of each place), the mark with its words, the two that go out, the one light of a later raft; its lights in the night's `glints()`. The horizon's lights of before stand in the same free band.
+- [ ] 2.1 `CoastView` (`scenes/crossing/coast_view.gd`): the strip, the three groups (their number and spacing are data of each place: `lights`, offsets in pixels from the middle, a new field of its picture's file, `EndingArtData`, empty in the endings' own; the golf course two far apart, -16 and 16; the marina five, evenly spaced, every 10 from -20 to 20; the coffee window three side by side, -4, 0, 4; the dog beach three far apart, -18, 0, 18), the mark with its words, the two that go out, the one light of a later raft; its lights in the night's `glints()`. The horizon's lights of before stand in the same free band.
 - [ ] 2.2 The row (`crossing_hud.gd`): the dangers, then the cutter's last words for their 3 s (none after a chase), then the lights' lines; the one line of a later raft; the names from this peer's own profile. Two states more, `hint` and `short`, in the four `landfall_*.tres`.
 - [ ] 2.3 Import, smoke and GUT pass.
 

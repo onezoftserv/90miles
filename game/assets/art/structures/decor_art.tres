@@ -143,6 +143,7 @@ texture = SubResource("AtlasTexture_half_raft")
 script = ExtResource("2_look")
 decor_id = &"bote_varado"
 texture = SubResource("AtlasTexture_holed_boat")
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_rancho"]
 script = ExtResource("2_look")
@@ -152,6 +153,7 @@ texture = ExtResource("12_rancho")
 offset = Vector2(0, 8)
 foot = ExtResource("41_shack_shadow")
 foot_offset = Vector2(0, 6)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_faro"]
 script = ExtResource("2_look")
@@ -159,6 +161,7 @@ decor_id = &"faro_muerto"
 upright = true
 texture = ExtResource("13_faro")
 offset = Vector2(0, 8)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_palo"]
 script = ExtResource("2_look")
@@ -166,6 +169,7 @@ decor_id = &"palo_de_los_nombres"
 upright = true
 texture = ExtResource("14_palo")
 offset = Vector2(0, 8)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_ghost_net"]
 script = ExtResource("2_look")
@@ -370,6 +374,7 @@ decor_id = &"parada"
 upright = true
 texture = ExtResource("paraje_parada")
 offset = Vector2(0, 8)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_valla"]
 script = ExtResource("2_look")
@@ -377,6 +382,7 @@ decor_id = &"valla"
 upright = true
 texture = ExtResource("paraje_valla")
 offset = Vector2(0, 8)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_antena"]
 script = ExtResource("2_look")
@@ -384,6 +390,7 @@ decor_id = &"antena"
 upright = true
 texture = ExtResource("paraje_antena")
 offset = Vector2(0, 8)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_espantapajaros"]
 script = ExtResource("2_look")
@@ -391,6 +398,7 @@ decor_id = &"espantapajaros"
 upright = true
 texture = ExtResource("paraje_espantapajaros")
 offset = Vector2(0, 8)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_ciclo_balsa"]
 script = ExtResource("2_look")
@@ -398,6 +406,7 @@ decor_id = &"ciclo_balsa"
 upright = true
 texture = ExtResource("paraje_ciclo_balsa")
 offset = Vector2(0, 8)
+carries_words = true
 
 [sub_resource type="Resource" id="Resource_refri"]
 script = ExtResource("2_look")
@@ -405,6 +414,7 @@ decor_id = &"refri"
 upright = true
 texture = ExtResource("paraje_refri")
 offset = Vector2(0, 8)
+carries_words = true
 
 [resource]
 script = ExtResource("1_data")

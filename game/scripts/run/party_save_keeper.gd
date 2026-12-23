@@ -90,14 +90,14 @@ func leave() -> bool:
 	return true
 
 
-func save(open: bool = true) -> bool:
+func save(open: bool = true, behind: bool = false) -> bool:
 	if not _done and not _arrival.is_empty():
 		# Whoever joined a run already going brought what they had as they came in.
 		for body: PlayerBody in _bodies():
 			var id: String = _id(body)
 			if not id.is_empty() and not _arrival["players"].has(id) and (_has_come(id, body) or not open):
 				_arrival["players"][id] = _row(body)
-	return super(open)
+	return super(open, behind)
 
 
 # Whether everything the player starts with is theirs: their own game brings it a moment after they appear.

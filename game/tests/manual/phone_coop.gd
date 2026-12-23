@@ -3,7 +3,8 @@ extends Node
 ## a computer runs it; the client is the phone's frame, played by simulated fingers. In two shells:
 ##   godot --headless --path game res://tests/manual/phone_coop.tscn -- --mode=host --port=7831
 ##   godot --headless --path game res://tests/manual/phone_coop.tscn -- --mode=phone --port=7831
-## Each prints "PHONECOOP ok|BAD <what>" and "PHONECOOP done <bad>".
+## Each prints "PHONECOOP ok|BAD <what>" and "PHONECOOP done <bad>"; with a picture (xvfb-run,
+## --rendering-driver opengl3) the phone's `--out=<folder>` keeps some.
 
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -14,6 +15,7 @@ var phone: bool = false
 var hosts: bool = false
 var friend: bool = false
 var port: int = 7831
+var out: String = ""
 var shell: GameShell = null
 var frame: PhoneFrame = null
 var bad: int = 0
@@ -27,6 +29,9 @@ func _ready() -> void:
 			friend = arg == "--mode=friend"
 		elif arg.begins_with("--port="):
 			port = int(arg.trim_prefix("--port="))
+		elif arg.begins_with("--out="):
+			out = arg.trim_prefix("--out=")
+			DirAccess.make_dir_recursive_absolute(out)
 	Engine.max_fps = 60
 	var path: String = "user://phone_coop_%s_%d.cfg" % ["phone" if phone else "host", port]
 	for left: String in [path, Perfil.path_beside(path)]:
@@ -99,6 +104,17 @@ func _host() -> void:
 	session.quick_chat_shown.connect(func(peer: int, slot: int) -> void:
 		if peer != 1:
 			said.append(slot))
+	var hands := Suertes.of(session)
+	session.body(1).global_position = from + Vector2(20.0, 0.0)
+	await _until("the phone's player dares this one", func() -> bool: return hands.dared_by == others.call()[0])
+	await _wait(0.6)
+	hands.ask(others.call()[0])
+	await _until("and they are at it", func() -> bool: return hands.against != 0)
+	await _wait(1.5)
+	hands.choose(Suertes.Hand.ROCK)
+	await _until("the phone showed paper", func() -> bool:
+		var game: Suertes.Game = hands.game_of(others.call()[0])
+		return game != null and game.hands.get(others.call()[0], Suertes.NONE) == Suertes.Hand.PAPER)
 	await _until("the phone's player walks here", func() -> bool: return body.global_position.distance_to(from) > 24.0)
 	await _until("and crouches here", func() -> bool: return body.is_crouching() if body.has_method(&"is_crouching") else body.intent.crouch)
 	await _until("and says something", func() -> bool: return not said.is_empty())
@@ -120,6 +136,50 @@ func _slide(finger: int, at: Vector2) -> void:
 	Input.parse_input_event(event)
 
 
+func _shot(called: String) -> void:
+	if out.is_empty():
+		return
+	await RenderingServer.frame_post_draw
+	get_window().get_texture().get_image().save_png(out.path_join("%s.png" % called))
+
+
+func _tap(id: StringName) -> void:
+	_touch(1, frame.controls.button(id).center, true)
+	await _wait(0.1)
+	_touch(1, frame.controls.button(id).center, false)
+
+
+# a-quien-le-toca: rock, paper, scissors on the glass, with an empty hand.
+func _hands_game(session: CoopSession) -> void:
+	var hands := Suertes.of(session)
+	var strip: InventoryStrip = shell.hud.strip
+	if not await _until("the computer's player stands beside this one", func() -> bool: return strip.give_receiver() != null, 10.0):
+		return
+	# An empty slot, by a tap.
+	var slot: Rect2 = frame.bag.slot_rect(strip.slot_count() - 1, strip.slot_count())
+	var glass: Vector2 = frame.picture.position / float(frame.fit.scale) + slot.get_center()
+	_touch(1, glass, true)
+	await _wait(0.1)
+	_touch(1, glass, false)
+	await _wait(0.5)
+	check(ItemUser.item_at(strip.body, strip.selected) == null, "an empty slot by a tap")
+	check(frame.controls.button(&"give").useful, "the give button is bright beside a friend")
+	await _shot("dare")
+	await _tap(&"give")
+	if not await _until("the dare is taken", func() -> bool: return hands.against == 1, 10.0):
+		return
+	await _wait(0.5)
+	check([&"hand", &"use", &"give"].all(func(id: StringName) -> bool: return frame.controls.button(id).lit), "the three buttons light up")
+	await _shot("hands")
+	await _tap(&"use")
+	await _wait(0.2)
+	check(hands.chosen == Suertes.Hand.PAPER, "the middle one shows paper")
+	await _wait(0.6)
+	await _shot("waits")
+	await _until("it ends", func() -> bool: return hands.against == 0, 20.0)
+	await _shot("after")
+
+
 func _phone() -> void:
 	shell._join("127.0.0.1", port)
 	if not await _until("joined and in the run", func() -> bool: return shell.flow == GameShell.Flow.RUN and is_instance_valid(shell.hud) and shell.hud.strip.body != null, 40.0):
@@ -130,6 +190,7 @@ func _phone() -> void:
 	var body: PlayerBody = shell.hud.strip.body
 	var mate: PlayerBody = session.body(1)
 	check(is_instance_valid(mate), "the computer's player is here")
+	await _hands_game(session)
 	var from: Vector2 = body.global_position
 	var rest: Vector2 = frame.controls.stick_rest()
 	for way: Vector2 in [Vector2(0.0, -28.0), Vector2(-28.0, 0.0), Vector2(28.0, 0.0)]:

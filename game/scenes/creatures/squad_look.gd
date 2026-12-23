@@ -15,8 +15,8 @@ extends Node2D
 ##   la-chalupa: not once players stole it (`Creature.dinghy_stolen`).
 ## - A patrol boat speaks its squad's calls: when its `squad_serial` changes, a call window
 ##   (art-guardacostas D6, the session's `show_call`) shows over one of its soldiers a line of
-##   `squad_<call>_lines_<locale>` (formal Spanish in Spanish), picked by `squad_serial` mod the line
-##   count so every peer shows the same line. A landing or leaving call shows over the soldier nearest
+##   `squad_<call>_lines_<locale>` (formal Spanish in Spanish), the one this peer's player never read or
+##   read longest ago (atencion-atencion, CoopSession.called). A landing or leaving call shows over the soldier nearest
 ##   the landing, a spot call over a soldier giving chase.
 ## CreatureRig processes no frames, so tests drive `step` themselves.
 
@@ -256,7 +256,7 @@ func _speak(creature: Creature) -> void:
 	if lines.is_empty() or caller == null or session == null:
 		return
 	_pending_s = 0.0
-	last_call = lines[serial % lines.size()]
+	last_call = session.called("%s_squad_%s" % [creature.data.id, PatrolRoute.Call.find_key(creature.squad_call)], lines)
 	last_caller = caller
 	calls_shown += 1
 	session.show_call(caller, last_call)

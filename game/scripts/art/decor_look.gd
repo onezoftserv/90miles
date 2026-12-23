@@ -29,6 +29,9 @@ extends Resource
 ## Where the piece is drawn from its usual place, in pixels, inside its own cell: the embers sit on
 ## their cell's north edge, clear of the palm crown that hangs over its south half.
 @export var offset: Vector2 = Vector2.ZERO
+## a-la-vista: the words of the board that lies beside it are on the thing itself and in its picture (the paper on
+## a refrigerator's door, a scarecrow's cardboard): no board is drawn before it, and it is read where it stands.
+@export var carries_words: bool = false
 
 ## la-tierra-viva: where the piece stands in the water, in its picture's pixels, each (x, y, 1 when it is
 ## thick there): WaterMarks draws a ring round each while the ground under it is water.

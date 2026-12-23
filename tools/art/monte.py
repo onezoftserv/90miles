@@ -633,6 +633,8 @@ def antena():
         dot(image, 45, y + 1, "6")
     for y in (82, 84):
         rect(image, 43, y, 4, 1, "p")
+    # the paper in its nylon bag, tied to the pole at the height of the eyes
+    stamp(image, ("CwwwwC", "wddddw", "wwwwww", "wdddww", "wwwwww", "wddddw", "wwwwwC", "C8888s"), 23, 54)
     # stones that keep the pole up
     ball(image, 21, 91, 4.5, 3, "DdaF")
     ball(image, 14, 92, 3, 2, "DdaF")
@@ -686,6 +688,8 @@ def faro_muerto():
         rect(tube, 21, y, 3, 5, "n")
         rect(tube, 21, y - 1, 3, 1, "s")
     over(image, outline(tube, "n"))
+    # the plate riveted over its door
+    stamp(image, ("nnnnnnnnn", "nCwwwwwCn", "nwdddddwn", "nwwwwwwwn", "nCdddwwsn", "nnnnnnnnn"), 17, 79)
     # the near legs, slate, the rust only at the joints
     legs = canvas(44, 104)
     for row in range(top, foot + 1):

@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_sticks.png" id="19_sign_sticks"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_pintada.png" id="95_sign_pintada"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_pilote.png" id="28_sign_pilote"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sign_papel.png" id="99_sign_papel"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sign_tabla.png" id="99_sign_tabla"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_boya.png" id="90_sign_boya"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_slogan.png" id="20_sign_slogan"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/consignas.png" id="20_consignas"]
@@ -144,11 +146,13 @@ sign_looks = Dictionary[StringName, Texture2D]({
 &"muro_avanzada": SubResource("AtlasTexture_muro_avanzada"),
 &"muro_plan": SubResource("AtlasTexture_muro_plan"),
 &"muro_vigilancia": SubResource("AtlasTexture_muro_vigilancia"),
+&"papel": ExtResource("99_sign_papel"),
 &"pilote": ExtResource("28_sign_pilote"),
 &"pintada": ExtResource("95_sign_pintada"),
 &"radio": ExtResource("18_sign_radio"),
 &"slogan": ExtResource("20_sign_slogan"),
-&"sticks": ExtResource("19_sign_sticks")
+&"sticks": ExtResource("19_sign_sticks"),
+&"tabla": ExtResource("99_sign_tabla")
 })
 site_frames = Dictionary[StringName, SpriteFrames]({
 &"raft": ExtResource("13_site")

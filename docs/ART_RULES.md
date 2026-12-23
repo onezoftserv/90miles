@@ -40,4 +40,5 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 2. Draw the silhouette first, then the three tones, then the outline, then at most two or three details.
 3. Look at it at its real size on sand, on scrub and on the sea, at noon and at night.
 4. Sources go in `tools/art/fixes/<area>/`, the tools copy them into `game/assets/art/<area>/`. The painters are Python with no packs and no libraries: `tools/art/paint.py` is the brush box, `ground.py` paints the ground and the sea, `houses.py` the buildings, `boats.py`, `rafts.py`, `vessels.py` and `yachts.py` what floats, `plants.py` the trees, `trastos.py` and `monte.py` the things of the shore and of the wild, `bag_icons.py` and `things.py` the item icons, `drift.py` what drifts by on a crossing, and `title.py` the title's picture.
-5. `python3 -I tools/art/check.py game/assets/art` and the tests hold the rules a machine can hold.
+5. What a thing says is painted on it. A name on a bow or a paper on a door is in the picture (`DecorLook.carries_words`), and no signpost stands before it. What the words say lies on the ground is drawn lying (a-la-vista).
+6. `python3 -I tools/art/check.py game/assets/art` and the tests hold the rules a machine can hold.

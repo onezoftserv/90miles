@@ -313,6 +313,7 @@ func test_the_squad_leaves_with_its_captive_and_the_boat_resumes_its_lap() -> vo
 	assert_signal_emitted(brain, "rowed_out")
 	var rowed: Array = get_signal_parameters(brain, "rowed_out", 0)
 	assert_eq(rowed[0], [captive] as Array[PlayerBody], "with its captive")
+	assert_eq(boat.alert_cause, PatrolData.TAKEN, "atencion-atencion: and it does not call that nobody was found")
 	for soldier: Creature in spawned:
 		assert_true(not is_instance_valid(soldier) or soldier.is_queued_for_deletion(), "the soldiers went aboard")
 
@@ -551,6 +552,31 @@ func test_a_squall_recalls_the_squad_and_then_the_boat_leaves_sight() -> void:
 	assert_signal_emitted(brain, "rowed_out", "they rowed out with their captive")
 	assert_eq(boat.state_name(), &"AWAY", "then the boat leaves sight")
 	assert_eq(boat.squad_state, PatrolRoute.Squad.NONE)
+
+
+# atencion-atencion: with nobody caught, a squad that goes back aboard, and a search that ends, are called off
+# as they always were; with a swimmer aboard, the search ends on what they took.
+func test_what_a_boat_calls_as_it_goes_on_tells_whether_it_caught_somebody() -> void:
+	_land_squad()
+	brain.plan.elapsed_s = patrol.search_duration_s
+	var seconds: float = 0.0
+	while boat.state_name() == &"DOCKED" and seconds < 60.0:
+		_tick()
+		seconds += STEP_S
+	assert_eq(boat.state_name(), &"LAP")
+	assert_ne(boat.alert_cause, PatrolData.TAKEN, "nobody was caught")
+	for caught: bool in [false, true]:
+		var swimmer := _player(Vector2(2, 2))
+		swimmer.stealth_state = MovementStep.Stealth.SUBMERGED
+		if caught:
+			CaptureRules.capture(swimmer, boat, patrol, true)
+			brain.aboard.append(swimmer)
+		boat.alert_cause = PatrolData.ALERT_CAUSES.find(&"water")
+		brain.call(&"_search_from", swimmer.global_position)
+		var serial: int = boat.alert_serial
+		_run(patrol.alert_s + 1.0)
+		assert_eq(boat.alert_serial, serial + 1, "it calls once as it goes on")
+		assert_eq(boat.alert_cause == PatrolData.TAKEN, caught)
 
 
 # A swimmer hauled aboard rides with the boat; when it leaves sight it hands them to the keeper.
