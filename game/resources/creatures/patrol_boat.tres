@@ -76,6 +76,7 @@ give_up_lines_es = PackedStringArray("Sector sin novedad. Continuamos el recorri
 give_up_lines_en = PackedStringArray("Sector all clear. We continue the patrol.")
 haul_tiles = 1.0
 haul_s = 2.0
+haul_hold_s = 10.0
 chase_break_tiles = 10.0
 landing_speed_tiles_s = 2.0
 point_search_s = 3.0

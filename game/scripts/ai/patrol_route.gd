@@ -92,6 +92,8 @@ var locked: PlayerBody = null
 var chased: PlayerBody = null
 ## The swimmers hauled aboard (captives aboard), in the order they were hauled.
 var aboard: Array[PlayerBody] = []
+# sin-gasolina: seconds since the last of them was hauled aboard.
+var _aboard_s: float = 0.0
 ## The squad's plan while it is ashore, else null.
 var plan: SquadPlan = null
 ## The squad's soldiers ashore, in squad order.
@@ -288,6 +290,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if not _build(creature, world):
 		return
 	_watch_vigilance()
+	_hand_over_hauled(delta)
 	var weather: WeatherData = world.weather()
 	# la-moto: a patrol off duty in this phase (its data's active phases) stays in port as in a squall.
 	var in_port: bool = weather.patrols_in_port or not on_duty(creature.data, world.phase)
@@ -543,7 +546,13 @@ func _watch_water(weather: WeatherData) -> void:
 		if body.left_island or CreatureWorld.is_dropped(body) or aboard.has(body) or body.captive:
 			continue
 		if _triggers.water_spots(body.movement_state, body.global_position / TILE, _creature.position / TILE, weather.disabled_senses, true):
-			_respond(&"water", body)
+			# la-lancha-espera: with its squad ashore the boat only turns its light. A new alert would take it
+			# off DOCKED, and nobody would ever tell the squad to leave.
+			if state == State.DOCKED:
+				if locked == null:
+					_docked_spot(body, &"water")
+			else:
+				_respond(&"water", body)
 			return
 
 
@@ -699,6 +708,7 @@ func _tick_chase(delta: float) -> void:
 func _haul(body: PlayerBody) -> void:
 	if not aboard.has(body):
 		aboard.append(body)
+	_aboard_s = 0.0
 	CaptureRules.capture(body, _creature, _patrol, true)
 	_search_from(body.global_position)
 	captured.emit(body)
@@ -714,7 +724,17 @@ func _came_ashore(body: PlayerBody) -> void:
 		_search_from(body.global_position)
 
 
-# Host: the boat leaves sight with its captives aboard: the session's keeper takes them (their secret
+# Host (sin-gasolina): nobody can free a swimmer hauled aboard, so they do not sit there until the boat's
+# lap is over, thirsty and with nothing to do: they are taken a moment later.
+func _hand_over_hauled(delta: float) -> void:
+	if aboard.is_empty() or _patrol.haul_hold_s <= 0.0:
+		return
+	_aboard_s += delta
+	if _aboard_s >= _patrol.haul_hold_s:
+		_leave_with_aboard()
+
+
+# Host: the boat leaves sight with its captives aboard, or has held them long enough: the session's keeper takes them (their secret
 # items go on the land nearest the boat).
 func _leave_with_aboard() -> void:
 	_hold_aboard()

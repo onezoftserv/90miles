@@ -282,6 +282,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var hands := SuertesRow.new()
 		hands.hud = self
 		add_child(hands)
+		var held := TakenWait.new()
+		held.hud = self
+		add_child(held)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -427,6 +430,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.friends_back.connect(_on_friends_back)
 	Cangrejos.of(session).came.connect(_on_crab_came)
 	Llegadas.of(session).arrived.connect(_on_arrived)
+	SinGasolina.of(session).rowed_away.connect(_on_rowed_away)
+	SinGasolina.of(session).set_ashore.connect(_on_set_ashore)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -1222,6 +1227,21 @@ func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> vo
 	_return_lines.append(words.of_self(how, locale))
 	if brought:
 		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
+
+
+# sin-gasolina: the coast guard rowed a friend away; whoever it took reads the wait instead.
+func _on_rowed_away(peer_id: int, nth: int) -> void:
+	if peer_id != local_peer:
+		_return_lines.append(SinGasolinaTuning.standard().of_gone(nth, session.player_name(peer_id), CoopSession.locale_of(session)))
+
+
+# sin-gasolina: the coast guard set somebody ashore again.
+func _on_set_ashore(peer_id: int, nth: int, jabita: bool) -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	_return_lines.append(words.of_self(nth, locale) if peer_id == local_peer else words.of_them(nth, session.player_name(peer_id), locale))
+	if jabita and peer_id == local_peer:
+		_return_lines.append(words.of_jabita(locale))
 
 
 func _say_return(key: StringName, named: String = "") -> void:

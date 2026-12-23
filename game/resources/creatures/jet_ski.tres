@@ -36,6 +36,7 @@ give_up_lines_es = PackedStringArray("Na', se nos fue. Dale pa'l otro lao.")
 give_up_lines_en = PackedStringArray("Forget it, we lost them. Go around the other side.")
 haul_tiles = 1.0
 haul_s = 2.0
+haul_hold_s = 10.0
 chase_break_tiles = 10.0
 capture_standoff_s = 300.0
 

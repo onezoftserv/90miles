@@ -22,3 +22,4 @@ Each line is one question. "Yes" needs no note. For a "no", write the island and
 14. **Joining late.** Let one of you join when the others are already at sea. Did they know what to do on the raft? Did the stowaway joke land?
 15. **Throwing things.** Look at a friend a few steps away and hold the give key. Did you find it without being told? Did you ever throw something on purpose at somebody busy?
 16. **Nicknames at the end.** Did you read them out to each other? Was any of them unfair, or not funny the second time?
+17. **Caught, and let go.** Let the squad row one of you away while the other hides. Was the wait short enough? Did the empty bag hurt enough to be careful the next time?

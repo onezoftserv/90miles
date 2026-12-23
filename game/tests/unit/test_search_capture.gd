@@ -130,6 +130,30 @@ func _send_away(keep: Creature = null) -> void:
 		at += 1
 
 
+# --- the boat while its squad is ashore -------------------------------------------------------------
+
+# la-lancha-espera: a swimmer the boat sees meanwhile turns its light, and no more: it stays docked, its
+# squad's time goes on, and the squad leaves when it is up.
+func test_a_swimmer_seen_while_the_squad_is_ashore_never_makes_the_boat_forget_it() -> void:
+	var swimmer := _land_squad()
+	swimmer.global_position = boat.position + Vector2(3.0 * TILE, 0.0)
+	swimmer.stealth_state = MovementStep.Stealth.VISIBLE
+	swimmer.movement_state = MovementStep.Move.SWIM
+	watch_signals(boat)
+	_run(5.0)
+	assert_signal_emitted(boat, "patrol_alerted", "the boat sees them")
+	assert_eq(boat.state_name(), &"DOCKED", "and waits for its squad")
+	assert_eq(brain.locked, swimmer, "its light on them")
+	swimmer.global_position = Vector2(2.5, 2.5) * TILE
+	swimmer.stealth_state = MovementStep.Stealth.SUBMERGED
+	var seconds: float = 5.0
+	while brain.squad_ashore() and seconds < patrol.vigil_search_s(0) + 60.0:
+		_tick()
+		seconds += STEP_S
+	assert_false(brain.squad_ashore(), "the squad goes when its time is up")
+	assert_true(brain.soldiers.is_empty(), "no soldier left behind")
+
+
 # --- the landing ----------------------------------------------------------------------------------
 
 func test_a_land_alert_docks_the_boat_and_the_dinghy_rows_in_at_2_tiles_per_second() -> void:

@@ -10,6 +10,7 @@ extends Node
 ##   meter <n> <name> <value>
 ##   down <n>                     lays player n down, to be revived
 ##   die <n>                      player n dies at once
+##   row <n>                      the coast guard catches player n and rows them away at once
 ##   live                         everybody is alive with full meters (ask both sides)
 ##   launch                       everybody leaves on a raft at once
 ##   ropes <a> <b> <c> <d>        at sea, how tight each rope is, 0 to 1
@@ -82,6 +83,10 @@ func _run(words: PackedStringArray) -> bool:
 			who.meters.health = 0.0
 		"die":
 			who.meters._die(DeathCause.OTHER)
+		"row":
+			CaptureRules.capture(who, who, (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol)
+			CaptureScene.of(session).on_rowed_out([who] as Array[PlayerBody], who.global_position)
+			return who.taken
 		"live":
 			for peer: int in session.peer_ids():
 				var meters: SurvivalMeters = session.body(peer).meters

@@ -381,6 +381,7 @@ func _ready() -> void:
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
 	Llegadas.of(self)
+	SinGasolina.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
