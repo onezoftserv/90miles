@@ -8,7 +8,7 @@ extends Node2D
 ## health in it that turn orange and red where the teammate's own Salud row does. The night and the rain do
 ## not dim them: a hurt friend is found by them. They are drawn on a layer of their own that goes with the
 ## world, over the dark (NightDarkness) and the sky's tint and under the HUD. Friends hurt side by side have
-## their names one over another, never one on another.
+## their names one over another, never one on another, and none over what somebody says.
 
 ## The origin sits this far above the player's head anchor.
 const ANCHOR_GAP_PX: float = 2.0
@@ -63,6 +63,7 @@ func refresh() -> void:
 	visible = health < SurvivalMeters.MAX_VALUE
 	label.position.y = LABEL_TOP_PX - _raise_px()
 	_carry()
+	_give_way()
 	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
 	_fill.size.x = clampf(ceilf(STRIP_WIDTH * health / SurvivalMeters.MAX_VALUE), 0.0, STRIP_WIDTH)
 	_fill.color = color_at(health)
@@ -116,6 +117,26 @@ static func _stands_before(a: NameTag, b: NameTag) -> bool:
 func _carry() -> void:
 	over.visible = is_visible_in_tree()
 	over.offset = global_position
+
+
+# una-sola-cuenta: what somebody says is read whole. A name on its own layer would be drawn over the words, so what
+# a bubble covers of it goes while they last.
+func _give_way() -> void:
+	var name_free: bool = true
+	var strip_free: bool = true
+	if over.visible:
+		var here: Transform2D = get_global_transform_with_canvas()
+		var words: Rect2 = here * Rect2(name_rect(raised_px()).position - global_position, name_rect().size)
+		var bar: Rect2 = here * strip.get_rect()
+		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+			var bubble := node as SpeechBubble
+			# Their own words stand over their name already.
+			if bubble == null or bubble.get_parent() == get_parent() or not bubble.is_visible_in_tree() or bubble.get_viewport() != get_viewport():
+				continue
+			name_free = name_free and not bubble.screen_rect().intersects(words)
+			strip_free = strip_free and not bubble.screen_rect().intersects(bar)
+	label.visible = name_free
+	strip.visible = strip_free
 
 
 ## con-nombre-y-apellido: the strip's colour at `health`, by the steps of the meters' rows.

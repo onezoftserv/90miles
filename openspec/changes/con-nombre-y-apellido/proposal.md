@@ -21,6 +21,6 @@ The owner asked for a full pass over the art, "looking at each thing by itself" 
 
 ## Impact
 
-- Spec: `ui-shell`.
+- Spec: `ui-shell`, `coop-networking`.
 - Code: `NameTag`, `LoadWait`, `AnimaControl`, `SuertesRow`, `HudNotice.stand_over`, `InputLabels.NAMED_KEYS` (the controls card's list, moved).
 - No new art (the raft is the run summary's), no new text, no rule. When a name shows is the same.
