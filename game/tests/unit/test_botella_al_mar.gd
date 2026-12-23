@@ -204,6 +204,32 @@ func test_solo_a_run_that_found_its_bottle_meets_no_other() -> void:
 	assert_eq(keeper.found_count, 1)
 
 
+# sin-proxima-isla: its note sends the reader to the next island, and the last crossing has none after it.
+func test_solo_the_last_crossing_brings_no_bottle() -> void:
+	ShortJourney.use()
+	var shell := _shell()
+	shell.travel.travel(&"coast_cay")
+	await wait_process_frames(2)
+	assert_true(shell.travel.is_final_crossing(), "leaving the coast cay ends this journey")
+	var raft := GameState.content.get_entry(&"routes", &"raft") as RouteData
+	var band := DataEnums.DistanceBand.FAR
+	var left: int = shell.travel.journey_index()
+	var rng := RandomNumberGenerator.new()
+	var bottled: int = -1
+	for at: int in 300:
+		rng.seed = at
+		var plan := CrossingPlan.roll(raft, band, WeatherManager.sky, rng, CrossingTuning.standard(), 1, shell.travel.ramp_stage(), true, left)
+		if plan.find_piece(_piece()) >= 0:
+			bottled = at
+			break
+	assert_gte(bottled, 0, "the dice alone would put one there")
+	rng.seed = bottled
+	var crossing := Crossing.launch(shell.session, raft, [1] as Array[int], 100.0, band, rng)
+	assert_eq(crossing.plan.find_piece(_piece()), -1, "the last crossing's plan holds none")
+	assert_false(BotellaKeeper.of(shell.session).spent(), "and the run has found none")
+	ShortJourney.restore()
+
+
 func test_the_way_is_read_from_the_landing() -> void:
 	var shell := _shell()
 	var built: IslandLayout = shell.island.built

@@ -10,6 +10,10 @@ extends Node
 ##   la-cantera: a creature that hides (the scorpion under its stone) is seen once it shows.
 ##   la-lancha-con-foco: a big kind that keeps its distance (the patrol boat) is seen once it is well
 ##   inside the view, and one whose rules change with the dark has a line of its own by night.
+##   una-a-la-vez: with several in sight, those that can hurt go first, then the nearest. A line has its
+##   whole time before the next, and waits while the player says something else or the shell's fade covers
+##   the picture. Only a kind that can hurt cuts in, and never on another that can; the harmless line it cut
+##   is said again after it. A kind whose turn has not come is not kept as seen, so nothing is lost.
 ## - A kind the run's apuntes write down is kept as noted; next run it takes half the watching.
 ## - At the run's end the kinds killed this run (this peer's record: the host's, or solo) are kept.
 ## Works the same with exactly one player offline. Tests call `step` and read `said`.
@@ -28,7 +32,7 @@ const LOOK_S: float = 0.25
 ## A line is held 1.5 s plus 1 s per this many characters (the capture scene's reading pace).
 const CHARS_PER_S: float = 15.0
 const BASE_SHOW_S: float = 1.5
-## At most one first-sight line at a time: another waits this long after the last one began.
+## The least a harmless kind's line is up before one that can hurt cuts in on it.
 const GAP_S: float = 1.0
 
 var session: CoopSession = null
@@ -37,7 +41,15 @@ var perfil: Perfil = null
 var said: Array[String] = []
 
 var _look_left_s: float = 0.0
-var _quiet_left_s: float = 0.0
+# The line on show: how long it still needs, how long it has been up, its bubble and whether it warns.
+var _line_left_s: float = 0.0
+var _line_up_s: float = 0.0
+var _line_shown: String = ""
+var _line_warns: bool = false
+var _bubble: SpeechBubble = null
+# A harmless line that was cut, to say again.
+var _again: String = ""
+var _fade: ScreenFade = null
 
 
 ## Makes the album keeper of `keeper`'s run, beside it, reading and writing `keeper`'s profile.
@@ -75,24 +87,50 @@ func _process(delta: float) -> void:
 
 ## One frame of `delta` seconds: looks round every LOOK_S for a kind never seen before.
 func step(delta: float) -> void:
-	_quiet_left_s = maxf(_quiet_left_s - delta, 0.0)
+	_line_left_s = maxf(_line_left_s - delta, 0.0)
+	_line_up_s += delta
 	_look_left_s -= delta
 	if _look_left_s > 0.0:
 		return
 	_look_left_s = LOOK_S
-	if perfil == null or not is_instance_valid(session) or not session.is_inside_tree() or _quiet_left_s > 0.0:
+	if perfil == null or not is_instance_valid(session) or not session.is_inside_tree() or _covered():
 		return
 	var watcher := _local_body()
 	if watcher == null or watcher.meters.dead:
 		return
+	var found: CreatureData = _next(watcher)
+	if found != null and can_hurt(found):
+		if _line_left_s > 0.0:
+			if _line_warns or _line_up_s < GAP_S:
+				return
+			_again = _line_shown
+		_see(found, watcher)
+		return
+	if _line_left_s > 0.0 or _talking(watcher):
+		return
+	if found != null:
+		_see(found, watcher)
+	elif not _again.is_empty():
+		_say(_again, watcher, false)
+		_again = ""
+
+
+## una-a-la-vez: whether a kind's line is a warning: it bites, stings or strikes, or it is the coast guard's.
+static func can_hurt(data: CreatureData) -> bool:
+	return data.damage > 0.0 or data.patrol != null
+
+
+# The kind never seen before whose turn it is, or null: one that can hurt first, then the nearest.
+func _next(watcher: PlayerBody) -> CreatureData:
 	# el-ciclon: the hurricane has no body: it is seen once it blows on the watcher's island.
 	var storm := HurricaneKeeper.of(session)
 	if storm != null and storm.is_blowing() and not storm.boss_id.is_empty() and not perfil.has_seen(storm.boss_id):
 		var boss := GameState.content.get_entry(&"creatures", storm.boss_id) as CreatureData
 		if boss != null:
-			_see(boss, watcher)
-			return
+			return boss
 	var sight_px: float = SIGHT_TILES * CreatureNav.TILE
+	var best: CreatureData = null
+	var best_px: float = INF
 	for node: Node in session.get_tree().get_nodes_in_group(Creature.GROUP):
 		var creature := node as Creature
 		if creature == null or creature.data == null or creature.is_queued_for_deletion() or not session.is_ancestor_of(creature):
@@ -106,8 +144,28 @@ func step(delta: float) -> void:
 		# la-cantera: a creature that hides (the scorpion under its stone) is seen once it shows.
 		if creature.brain != null and not creature.brain.shows(creature):
 			continue
-		_see(creature.data, watcher)
-		return
+		var warns: bool = can_hurt(creature.data)
+		if best != null and warns != can_hurt(best):
+			if not warns:
+				continue
+		elif away.length() >= best_px:
+			continue
+		best = creature.data
+		best_px = away.length()
+	return best
+
+
+# Whether the player has something else over their head.
+func _talking(watcher: PlayerBody) -> bool:
+	var over: Node = watcher.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME))
+	return over != null and not over.is_queued_for_deletion() and over != _bubble
+
+
+# Whether the shell's fade is over this peer's picture.
+func _covered() -> bool:
+	if not is_instance_valid(_fade):
+		_fade = ScreenFade.over(self)
+	return _fade != null and _fade.is_busy()
 
 
 # A kind seen for the first time ever: kept, its line said over `watcher`, and told.
@@ -116,9 +174,16 @@ func _see(data: CreatureData, watcher: PlayerBody) -> void:
 	var line: String = _line(data)
 	if not line.is_empty():
 		said.append(line)
-		session.show_bubble(watcher, line, null, show_s_for(line))
-		_quiet_left_s = GAP_S
+		_say(line, watcher, can_hurt(data))
 	first_seen.emit(data.id, line)
+
+
+func _say(line: String, watcher: PlayerBody, warns: bool) -> void:
+	_bubble = session.show_bubble(watcher, line, null, show_s_for(line))
+	_line_shown = line
+	_line_warns = warns
+	_line_left_s = show_s_for(line)
+	_line_up_s = 0.0
 
 
 ## The run is over: the kinds killed this run are kept, and the summary gets the album's count.

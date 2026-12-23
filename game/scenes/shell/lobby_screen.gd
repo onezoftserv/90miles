@@ -28,6 +28,8 @@ const HEADING_COUNT: String = "A bordo (%d/%d)"
 const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
 ## seguir-juntos: a lobby that goes on with a run left for later.
 const KEPT_LINE: String = "Sigue el viaje: isla %d, día %d."
+## sigue-no-empieza: its host's button, where a new run reads "Empezar viaje".
+const GO_ON: String = "Seguir el viaje"
 const MISSING_LINE: String = "Faltan: %s. Pueden entrar después."
 const NOBODY_ALIVE: String = "En este viaje te moriste: espera a que entre alguien vivo."
 const LEAVE_TEXT: String = "Salir"

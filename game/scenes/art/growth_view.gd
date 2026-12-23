@@ -23,6 +23,8 @@ const GROUPS: Array[StringName] = [Creature.GROUP, NpcBody.GROUP, CompanionState
 const CREATURE_LOOK: NodePath = ^"Look"
 ## la-balsa-de-verdad: the sprites that lie on the ground and came after it: other balseros' raft.
 const LAID_GROUP: StringName = &"laid_on_growth"
+## What one of that group that is no sprite says its ground with: Array[Rect2], in the world.
+const LAID_ON: StringName = &"laid_on"
 
 ## Cells whose piece was cut away this stay.
 var cut_cells: Dictionary[Vector2i, bool] = {}
@@ -114,19 +116,27 @@ func _clear_cut() -> void:
 # What grows under a laid sprite goes, once for each, and the trees just in front of it.
 func _clear_laid() -> void:
 	for node: Node in get_tree().get_nodes_in_group(LAID_GROUP):
-		var laid := node as Sprite2D
-		if laid == null or _bared.has(laid.get_instance_id()):
+		if _bared.has(node.get_instance_id()):
 			continue
-		_bared[laid.get_instance_id()] = true
-		var ground: Rect2 = laid.global_transform * laid.get_rect()
-		for cell: Vector2i in get_used_cells():
-			var foot: Vector2 = to_global(map_to_local(cell))
-			var tall: bool = _drawn.growth.get(cell, Vector3i.ZERO).z > 0
-			var side: float = GrowthRule.COVER_SIDE * IslandLayout.TILE if tall else 0
-			var rows: float = GrowthRule.COVER_ROWS * IslandLayout.TILE if tall else 0
-			if ground.grow_individual(side, 0.0, side, rows).has_point(foot):
-				cut_cells[cell] = true
-				erase_cell(cell)
+		_bared[node.get_instance_id()] = true
+		# la-cueva-se-ve: what draws itself on the ground says where (the hollow the tide opens by the cave).
+		if node.has_method(LAID_ON):
+			for ground: Rect2 in node.call(LAID_ON):
+				_bare(ground)
+		elif node is Sprite2D:
+			_bare((node as Sprite2D).global_transform * (node as Sprite2D).get_rect())
+
+
+# What grows on `ground` goes, and the tall pieces whose crown would hang over it.
+func _bare(ground: Rect2) -> void:
+	for cell: Vector2i in get_used_cells():
+		var foot: Vector2 = to_global(map_to_local(cell))
+		var tall: bool = _drawn.growth.get(cell, Vector3i.ZERO).z > 0
+		var side: float = GrowthRule.COVER_SIDE * IslandLayout.TILE if tall else 0
+		var rows: float = GrowthRule.COVER_ROWS * IslandLayout.TILE if tall else 0
+		if ground.grow_individual(side, 0.0, side, rows).has_point(foot):
+			cut_cells[cell] = true
+			erase_cell(cell)
 
 
 # The things on the screen with a tall piece in front of them, nearest the middle of the screen first.

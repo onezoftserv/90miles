@@ -131,8 +131,8 @@ name_es = "El hoyo azul"
 name_en = "The blue hole"
 description_es = "Un cayo de caliza con un hueco redondo en el medio, azul oscuro, que baja hasta el mar por debajo de la piedra. Ni una cueva pa' coger sombra. Los peces león se pasean por el borde y abajo, en el fondo, brilla un motor."
 description_en = "A limestone cay with a round hole in its middle, dark blue, going down to the sea under the rock. Not one cave to get out of the sun. Lionfish drift around its edge, and down at the bottom a motor shines."
-landing_line_es = "Desde la balsa se veía un hoyo azul, allá pa'l {rumbo}, con algo brillando en el fondo. Y ni una cueva pa' coger sombra."
-landing_line_en = "From the raft you could see a blue hole, off to the {rumbo}, with something shining at the bottom. And not one cave for shade."
+landing_line_es = "Desde el mar se veía un hoyo azul, allá pa'l {rumbo}, con algo brillando en el fondo. Y ni una cueva pa' coger sombra."
+landing_line_en = "From the water you could see a blue hole, off to the {rumbo}, with something shining at the bottom. And not one cave for shade."
 signature_poi_id = &"hoyo_azul"
 poi_walk_s = Dictionary[StringName, Vector2]({
 &"hoyo_azul": Vector2(0, 60)

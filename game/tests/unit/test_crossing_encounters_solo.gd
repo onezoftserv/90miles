@@ -167,6 +167,35 @@ func test_solo_a_castaway_left_behind_saddens_the_rider() -> void:
 	crossing.queue_free()
 
 
+# por-que-se-puso-triste: a rock called at the same moment used to take the castaway's words for good.
+func test_solo_what_became_of_the_castaway_is_said_once_the_danger_has_passed() -> void:
+	var shell := _shell()
+	var crossing := _crossing_with(shell, CASTAWAY)
+	var hud := crossing.get_node(^"Hud") as CrossingHud
+	var lost: String = _tuning(CASTAWAY).lost_line[0]
+	CrossingRig.run(crossing, 39.0)
+	for second: int in 15:
+		if crossing.encounter_of(CASTAWAY).state == CrossingEncounter.LOST:
+			break
+		CrossingRig.run(crossing, 1.0)
+	assert_eq(crossing.encounter_of(CASTAWAY).state, CrossingEncounter.LOST)
+	hud._refresh()
+	hud._struck_line_until_s = crossing.elapsed_s + 6.0
+	for step: int in 11:
+		CrossingRig.run(crossing, 0.5)
+		hud._refresh()
+		assert_ne(hud.current_line("es"), lost, "the danger first")
+	var read_s: float = 0.0
+	for step: int in 40:
+		CrossingRig.run(crossing, 0.5)
+		hud._refresh()
+		if hud.current_line("es") == lost:
+			read_s += 0.5
+	assert_between(read_s, 2.5, 4.5, "then his line, for as long as it takes to read it")
+	assert_ne(hud.current_line("es"), lost, "and once only")
+	crossing.queue_free()
+
+
 func test_solo_the_turtle_is_freed_and_leaves_her_net() -> void:
 	var tuning := _tuning(TURTLE)
 	var shell := _shell()
