@@ -3,6 +3,11 @@
   "window_s": 0.05,
   "sustain_window_s": 0.4,
   "sustain_about": "el-volumen: a tier's sustain_max_db caps a sound's loudest 0.4 s (its held loudness plus its bank volume_db), so a long wash or a motor cannot outshout the short hits and cries its peak is matched to. mix.py --apply lowers a sound held above it.",
+  "small_speaker": {
+    "highpass_hz": 250,
+    "max_loss_db": 9.0,
+    "about": "en-cualquier-bocina: what a laptop's or a phone's speaker leaves of a sound, its loudest 50 ms over highpass_hz plus its bank volume_db, may be at most max_loss_db under the tier's target. --check fails for a sound it loses: its recipe needs a part higher up."
+  },
   "tiers": {
     "alarm": {"target_db": -14.0, "tolerance_db": 2.5, "sustain_max_db": -16.0, "about": "What the player must react to now: hurt, low thirst, the loudhailer, the cutter's siren, thunder, a hit on the vessel, strikes and stings, the boss, the end of a run.",
       "ids": ["hurt_hit", "hurt_big", "hurt_drain", "thirst_low", "loudhailer", "thunder", "arrival", "raft_hit", "shark_lunge", "moray_bite", "jelly_sting", "big_splash", "boss_sting", "boss_rage", "landing_tune", "lost_tune", "cutter_siren", "swell_call", "swell_crash", "tide_surge", "hit_rock", "hit_big", "hit_metal", "raft_break", "ram_crunch", "fin_rise", "gringo_siren", "cyclone_warn", "ground_crackle", "mate_down", "self_down", "died", "health_low", "out_of_breath", "robbed", "raid_near", "guard_whistle", "guard_grab", "patrol_alert", "croc_rise", "croc_snap", "gull_laugh", "manchineel"]},

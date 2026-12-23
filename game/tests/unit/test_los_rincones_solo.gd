@@ -345,6 +345,21 @@ func test_blood_lost_by_the_second_is_not_an_alarm_clock() -> void:
 	assert_between(cued.count(&"hurt_drain"), 1, 2, "in twenty seconds: %s" % [cued])
 
 
+## en-cualquier-bocina: a heartbeat of 60 Hz alone is not there on a laptop. How much of the beat moves fast:
+## the mean step between two samples against their mean size (0.017 for a 60 Hz tone at 22 kHz).
+func test_the_wound_is_heard_on_a_small_speaker_too() -> void:
+	var path: String = AudioManager.bank.entry(&"hurt_drain").stream.resource_path
+	var stream: AudioStreamWAV = AudioStreamWAV.load_from_file(path, {"compress/mode": 0})
+	assert_eq(stream.format, AudioStreamWAV.FORMAT_16_BITS)
+	var beat: int = mini(int(stream.mix_rate * 0.1), stream.data.size() / 2)
+	var steps: float = 0.0
+	var sizes: float = 0.0
+	for i: int in range(1, beat):
+		steps += absf(stream.data.decode_s16(i * 2) - stream.data.decode_s16(i * 2 - 2))
+		sizes += absf(stream.data.decode_s16(i * 2))
+	assert_gt(steps / maxf(sizes, 1.0), 0.04, "the first beat has more than its lows")
+
+
 # --- nothing changed ----------------------------------------------------------------------------
 
 func test_listening_changes_nothing() -> void:
