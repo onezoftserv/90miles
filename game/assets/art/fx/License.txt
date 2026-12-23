@@ -39,3 +39,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: trail_marks.png (24 frames of 16x16 in #8f563b and #663931: paired paw prints, two rows of pinpricks, and a dragged furrow with a boot print, each facing 8 ways); secret_glint.png (2 frames of a 9x9 four-point star, small and full); flare_burn.png (2 frames of 12x12: a flare lying on the sand, its burning end sputtering); hand_flame.png (2 frames of a 5x7 pale flame, tinted by the light's own glow); compass_dial.png (the broken compass's 24x24 face, a brass ring and cracked glass) and compass_needle.png (16 frames of 24x24: its red point and pale tail every 22.5 degrees); espejo_senas.png (el-espejo-brilla: 3 frames of 17x17, the signal mirror turned away, catching the sun and full in it); and their _frames.tres (compass_frames.tres holds the dial and the needle). Drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py
+
+Work: 90 Millas swings and fishing (las-manos-en-la-obra)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hands.png (40x40 cells round their middle: a blade's sweep and a spear's and a fist's thrust, struck to the right and down the screen, 2 frames each; the spear lying; the fishing float riding, dipped and under; the bare hook; a ring of ripples; a splash; the cast net gathered, opening, open, sunk under its floats and drawn in) and its hands_frames.tres. Drawn by tools/art/hands.py from tools/art/hands.txt
+
+Work: 90 Millas what an animal leaves (los-bichos-vivos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: beast_fx.png (four rows of four 24x16 frames: a puff of dust, a splash, a ring on the water and the dust of a skid) and beast_fx_frames.tres. Drawn by tools/art/beats.py

@@ -254,12 +254,13 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 
 
 ## faena-ajena: how far along this player's timed hold is, 0 to 1, or -1 when none is under way. Where
-## the world is authoritative (solo, the host) it is the hold itself; on a client, what the host sent.
+## the world is authoritative (solo, the host) it is the hold itself; on a client, what the host sent. A
+## craft at the bench is no hold and has no ring: the thing filling on the bench says it (MakingLook).
 func work_fraction() -> float:
 	var live: float = WorkShown.hold_fraction(interaction_hold, self)
 	if live >= 0.0:
 		return live
-	return work_shown.fraction()
+	return work_shown.fraction() if work_shown.prompt_id not in [BodyTask.BENCH, BodyTask.SITE] else -1.0
 
 
 ## The spot meter as a fraction of this player's spot time, 0 to 1 (the HUD's open eye).

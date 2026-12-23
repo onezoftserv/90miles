@@ -57,7 +57,7 @@ CLOTHES = (
     "outfit_bata", "outfit_delantal", "outfit_sayon", "outfit_farera", "outfit_vestido", "outfit_novia",
     "outfit_guayabera", "outfit_inspector", "outfit_hawaiana", "outfit_marinera", "outfit_pescador",
     "outfit_futbol", "outfit_lanchero", "outfit_merolico", "outfit_harapos", "outfit_mono",
-    "outfit_enfermera", "outfit_pelota", "outfit_jean", "outfit_traje",
+    "outfit_enfermera", "outfit_pelota", "outfit_jean", "outfit_traje", "outfit_tee_saya",
 )
 ## The clothing key ramp: highlight, base, shade, line.
 KEY_RAMP = palette.key_ramp()

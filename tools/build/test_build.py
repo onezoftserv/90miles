@@ -1,6 +1,7 @@
 """tools/build without Godot and without the network (el-paquete)."""
 import contextlib
 import io
+import json
 import re
 import struct
 import subprocess
@@ -109,6 +110,32 @@ class Zips(unittest.TestCase):
         for button in ("Hospedar partida", "Unirse", "Ajustes"):
             self.assertIn(f'text = "{button}"', title)
             self.assertIn(f'"{button}"', guide)
+
+    def test_the_players_guide_is_plain_text_in_both_languages(self):
+        for name in build.GUIDES:
+            text = build.guide(name)
+            self.assertRegex(text, r"\n5\. .*\n   \S", name)
+            self.assertIsNone(re.search(r"\*\*|^#|\]\(|`|—", text, re.M), name)
+            self.assertLessEqual(max(map(len, text.splitlines())), build.GUIDE_COLUMNS, name)
+        shapes = [re.findall(r"^(#+|-|\d+\.|\*\*)?.*$", (ROOT / "docs/release" / source).read_text(encoding="utf-8"), re.M) for source in build.GUIDES.values()]
+        self.assertEqual(*shapes, "the two languages say the same things in the same order")
+
+    def test_every_text_that_another_names_is_in_the_zip(self):
+        texts = build.our_texts("0.1.9", "1a2b3c4d5e6f")
+        self.assertEqual(list(texts), ["LEAME.txt", "GUIA.txt", "GUIDE.txt", "LICENCIA.txt"])
+        for name, text in texts.items():
+            self.assertEqual(set(re.findall(r"\w+\.txt", text)) - set(texts), set(), name)
+
+    def test_the_players_guide_names_what_the_menus_say(self):
+        menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))
+        spanish, english = (re.sub(r"\s+", " ", (ROOT / "docs/release" / source).read_text(encoding="utf-8")) for source in build.GUIDES.values())
+        named = [(said, now) for said in re.findall("«([^»]+)»", spanish) for text, now in menus.items() if text == said]
+        self.assertGreater(len(named), 20)
+        for said, now in named:
+            self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
+        outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
+        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía"})
+        self.assertTrue(any(text.startswith("Abierto.") for text in menus))
 
     def test_the_guide_tells_a_stranger_what_windows_may_do_and_how_to_remove_the_game(self):
         spanish, english = (ROOT / "tools/build/LEAME.txt").read_text(encoding="utf-8").split("\nENGLISH\n")

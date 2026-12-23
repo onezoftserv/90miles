@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="CreatureMotionTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/creature_motion_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+glide_s = 0.12
+glide_snap_px = 48.0
+strike_jump_px = 12.0
+rate_spread = 0.1
+max_step_fps = 12.0
+least_hold_s = 0.25
+tremble_from = 0.7
+tremble_s = 0.085
+release_from = 0.6
+bite_out_s = 0.05
+bite_hold_s = 0.12
+bite_back_s = 0.15
+bite_gap_px = 5.0
+bite_least_px = 4.0
+recoil_px = PackedFloat32Array(3.0, 2.0, 1.0)
+heavy_recoil_px = PackedFloat32Array(1.0, 1.0)
+recoil_step_s = 0.066
+startle_s = 0.12
+startle_back_s = 0.15
+startle_hop_px = 2.0
+run_px_s = 40.0
+run_s = 0.25
+settle_s = 0.1
+rise_step_s = 0.12
+rise_px = 3
+leap_s = 0.25
+leap_px = 5.0
+dip_s = 0.2
+dip_every_s = Vector2(3.0, 6.0)
+sink_step_s = 0.05
+spent_rate = 0.5
+spent_alpha = 0.6
+crouch_s = 0.08
+take_off_s = 0.35
+land_s = 0.3
+dive_fold_s = 0.1
+dive_down_s = 0.3
+dive_splash_s = 0.42
+dive_up_s = 0.6
+dive_fold_px = 2.0
+dive_out_px = 8.0
+hover_after_s = 0.3
+hover_px = Vector2(5.0, 2.5)
+hover_s = 4.0
+glide_hold_s = Vector2(0.5, 1.2)
+flap_s = Vector2(0.6, 1.4)
+high_px = 7.0
+stoop_px = 6.0
+fall_flash_s = 0.05
+fall_s = 0.15
+fall_slide_px = 5.0
+fall_hop_px = 4.0
+lie_s = 0.35
+lie_with_loot_s = 0.25
+lie_in_water_s = 0.55
+fade_step_s = 0.08
+sink_px_s = 10.0
+big_sink_px_s = 22.0
+big_death_s = 1.5
+max_fallen = 8

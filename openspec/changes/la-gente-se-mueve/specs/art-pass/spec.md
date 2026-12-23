@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Body gestures
-Every composed figure SHALL have gestures made from its own frames, in its own skin and clothing colours: blink, look round, work, swing, eat or drink, hurt, talk, cheer, row (from the side, with an oar), sit, nap and carry. While a player stands, walks or runs, their body SHALL show what it does on every peer: a blow that lands on them, a swing, an item taken, eating or drinking, rowing, timed work (a hold, a build, the bench) and a line they say, in that order when two happen at once; a player who does nothing blinks every few seconds and now and then looks round. A body SHALL be drawn turned to what it works on, takes or swings at, and to the way it faces when a swing hits nothing. A player at a drum's or a teammate's weight walks with full hands. A rider tied to the raft and a player at the dominoes SHALL sit; a player who naps or sleeps outside a bed SHALL sit with their eyes shut. Gestures are drawing only and never move the body. All of it is the same with exactly 1 player, offline.
+Every composed figure SHALL have gestures made from its own frames, in its own skin and clothing colours: blink, look round, work, swing, eat or drink, hurt, talk, cheer, row (from the side, with an oar), sit, nap and carry. While a player stands, walks or runs, their body SHALL show what it does on every peer: a blow that lands on them, a swing, an item taken, eating or drinking, rowing, timed work (a hold, a build, the bench) and a line they say, in that order when two happen at once; a player who does nothing blinks every few seconds and now and then looks round. A body SHALL be drawn turned to what it works on, takes or swings at, and to the way it faces when a swing hits nothing. A player at a drum's or a teammate's weight walks with full hands. A gesture the feet hide SHALL end in its own time and not be shown at the next stop. With two crossings under way, each rider SHALL be seen to row on the one they ride. A rider tied to the raft and a player at the dominoes SHALL sit; a player who naps or sleeps outside a bed SHALL sit with their eyes shut. Gestures are drawing only and never move the body. All of it is the same with exactly 1 player, offline.
 
 #### Scenario: A solo player takes a rain catcher down
 - **GIVEN** a 1-player run, offline, whose player stands to the right of a rain catcher, facing away from it
@@ -12,6 +12,16 @@ Every composed figure SHALL have gestures made from its own frames, in its own s
 - **GIVEN** a solo player facing left with nothing in reach
 - **WHEN** they swing
 - **THEN** the arm and what they hold sweep to the left
+
+#### Scenario: A sip on the way
+- **GIVEN** a solo player who drinks as they set off
+- **WHEN** they walk for a second and a half and stop
+- **THEN** they stand still, and do not drink again
+
+#### Scenario: Asleep in a bed
+- **GIVEN** a solo player, parched, who sleeps in the family's bed
+- **WHEN** their body is drawn
+- **THEN** no mark of thirst or hunger shows over the bed, and it is back when they get up
 
 #### Scenario: A client sees the host work
 - **GIVEN** a host and a client, the host beside a rain catcher
