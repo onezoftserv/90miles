@@ -20,6 +20,7 @@ extends Node
 ##   vessel, and the arrest line in place of the arrival when the ram ends the crossing. The American
 ##   cutter has an engine and a siren of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
 ## - lo-que-trae-la-mar: a lost ship's horn now and then in fog, on an island and at sea.
+## - con-el-corazon-en-la-boca: under a roof the rain and the wind are further away.
 ## The first state seen of a bag, thirst or boat only seeds, so a joiner hears nothing old;
 ## on a client, whose body or boat may show a default for a moment before the host's state
 ## lands, everything new only seeds for CLIENT_SETTLE_S.
@@ -238,9 +239,23 @@ func _step_ambience() -> void:
 	var squall: bool = RunAmbience.is_squall(weather_id, bank)
 	var breeze: bool = RunAmbience.is_breeze(weather_id, bank)
 	var fog: bool = bank.fog_weathers.has(weather_id)
-	var levels: Dictionary[StringName, float] = RunAmbience.levels(riding() != null, phase_source.call(), squall, bank, breeze, fog, norte_source.call())
+	var at_sea: bool = riding() != null
+	var levels: Dictionary[StringName, float] = RunAmbience.levels(at_sea, phase_source.call(), squall, bank, breeze, fog, norte_source.call())
+	if not at_sea and _under_a_roof():
+		levels[&"rain"] *= bank.rain_indoors
+		levels[&"wind"] *= bank.wind_indoors
 	for id: StringName in levels:
 		_out().set_loop_level(id, levels[id])
+
+
+# con-el-corazon-en-la-boca: whether the ears are where the rain is drawn thinner too (StormOverlay.sheltered): under a
+# roof or in a house. A pit keeps the hurricane off and not the rain. The loops' own fades take a door slowly.
+func _under_a_roof() -> bool:
+	var body: PlayerBody = EarSpot.body(session, local_peer)
+	var ear: Variant = EarSpot.at(session, local_peer)
+	if not is_instance_valid(body) or body.terrain == null or ear == null:
+		return false
+	return body.terrain.is_indoors(Vector2i((session.to_local(ear as Vector2) / TILE_PX).floor()))
 
 
 # lo-que-trae-la-mar: a ship lost somewhere in the fog, now and then, from anywhere. Nobody ever finds it.

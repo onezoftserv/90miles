@@ -21,10 +21,14 @@ extends Control
 ## left too, so every timed status row counts down on every peer.
 ## en-un-hilo (ui-shell "Red edges on the brink"): while the bound body's Salud is nearly gone the edges
 ## stay red and breathe, deeper the less is left, and from higher up while a drain is taking it.
+## con-el-corazon-en-la-boca (audio "A heart beats as life runs out", "Ánimo is heard"): a heart beats with that breath
+## while life runs out (HeartBeat), and Ánimo that climbs into a better tier by itself is heard as a jump of it is.
 
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
 ## morale_up, morale_down); tests listen here.
 signal hurt_cued(id: StringName)
+## con-el-corazon-en-la-boca: the heart was heard, so much over the bank's level.
+signal heart_beat(db: float)
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
 const MORALE_REST: float = 80.0
@@ -67,8 +71,11 @@ var _disheartened: bool = false
 var _animo_tier: int = -1
 var _draining: bool = false
 var _since_drain_s: float = INF
-# los-rincones: seconds of the listener's own time since the drain was last heard.
+# los-rincones: seconds of the listener's own time since the drain was last heard. con-el-corazon-en-la-boca: and since
+# morale_up was, or another sound in its place.
 var _drain_heard_s: float = INF
+var _animo_up_s: float = INF
+var _heart: HeartBeat = HeartBeat.new(_tuning)
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _bars_box: VBoxContainer = $Panel/Bars
@@ -112,6 +119,7 @@ func _ready() -> void:
 	_burnt_row.icon.texture = StatusIcons.burn()
 	# en-la-mala: this panel's own blur material, so the clear rects it sets are its own.
 	_blur.material = (_blur.material as ShaderMaterial).duplicate() as ShaderMaterial
+	AudioManager.sfx_played.connect(_on_heard)
 
 
 func _process(delta: float) -> void:
@@ -232,7 +240,7 @@ func step(delta: float) -> void:
 		bar.step(delta)
 	if (jumped or cheered) and not gains_told.call():
 		_cue(&"use_done" if jumped else &"morale_up")
-	_step_animo_cue(shown_meters)
+	_step_animo_cue(shown_meters, cheered, EarClock.s(delta))
 	_fill_status_rows()
 	_veil.step(delta)
 	_clear_bubbles()
@@ -245,6 +253,7 @@ func step(delta: float) -> void:
 	if _draining and _since_drain_s >= _tuning.glow_linger_s:
 		_draining = false
 	_step_brink(shown_meters, delta)
+	_step_heart(shown_meters, EarClock.s(delta))
 
 
 ## en-la-mala: the rects the blur keeps clear now, in the blur's own pixels (none while it is off).
@@ -392,6 +401,7 @@ func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 		if change == MeterWatch.Change.HIT:
 			_on_hit(-watch.last_change)
 		elif change == MeterWatch.Change.DRAIN:
+			_heart.lost(old - value)
 			_on_drain()
 	elif bar.meter == DataEnums.Meter.MORALE and change == MeterWatch.Change.HIT:
 		_disheartened = true
@@ -399,12 +409,17 @@ func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 
 
 # el-animo-se-oye: Ánimo lost at once, or a slow fall that has just reached a lower tier, sounds once.
-# The first tier seen of a body only sets where it starts.
-func _step_animo_cue(meters: SurvivalMeters) -> void:
+# The first tier seen of a body only sets where it starts. con-el-corazon-en-la-boca: a slow climb that has just reached a
+# better one sounds too, unless it `jumped`, which is told already.
+func _step_animo_cue(meters: SurvivalMeters, jumped: bool, delta: float) -> void:
 	var tier: int = meters.animo_tier if meters != null else -1
 	var dead: bool = meters == null or meters.dead
+	_animo_up_s = 0.0 if jumped else _animo_up_s + delta
 	if not dead and (_disheartened or (_animo_tier >= 0 and tier > _animo_tier)):
 		_cue(&"morale_down")
+	elif _on_their_feet(meters) and tier < _animo_tier and _animo_up_s >= _tuning.animo_up_gap_s:
+		_animo_up_s = 0.0
+		_cue(&"morale_up")
 	_disheartened = false
 	_animo_tier = -1 if dead else tier
 
@@ -458,14 +473,41 @@ func _step_brink(meters: SurvivalMeters, delta: float) -> void:
 	if meters != null and not meters.dead and meters.health <= from:
 		want = lerpf(_tuning.brink_alpha.y, _tuning.brink_alpha.x, clampf(meters.health / from, 0.0, 1.0))
 	_brink_alpha = move_toward(_brink_alpha, want, _tuning.brink_rate * delta)
-	_brink_age_s = _brink_age_s + delta if _brink_alpha > 0.0 else 0.0
+	# con-el-corazon-en-la-boca: in the player's own seconds, as the heart that beats with it: a night that goes by
+	# several times as fast does not make it pant.
+	_brink_age_s = _brink_age_s + EarClock.s(delta) if _brink_alpha > 0.0 else 0.0
 	var breath: float = 0.0
 	if not HurtCues.reduce_flashes and _tuning.brink_breath_s > 0.0:
 		breath = _tuning.brink_breath * (0.5 - 0.5 * cos(TAU * _brink_age_s / _tuning.brink_breath_s))
 	_brink.show_strength(_brink_alpha * (1.0 - breath))
 
 
+# con-el-corazon-en-la-boca: the heart, by the edge as it is with nothing turned down: "Reducir destellos" is for the eyes.
+func _step_heart(meters: SurvivalMeters, delta: float) -> void:
+	if meters == null:
+		return
+	var db: float = _heart.step(meters.health, _on_their_feet(meters), _draining, _brink_age_s, delta)
+	if db == HeartBeat.SILENT:
+		return
+	# It is the drain that is heard: its own cue does not come on top.
+	_drain_heard_s = 0.0
+	AudioManager.play_sfx_at(_tuning.heart_id, db)
+	hurt_cued.emit(_tuning.heart_id)
+	heart_beat.emit(db)
+
+
+static func _on_their_feet(meters: SurvivalMeters) -> bool:
+	return meters != null and not meters.dead and not meters.downed and not meters.last_stand
+
+
+# The heart lets the other alarms of the body speak (AlarmSounds, RunSounds).
+func _on_heard(id: StringName) -> void:
+	if _tuning.heart_waits_for.has(id):
+		_heart.hush()
+
+
 func _cue(id: StringName) -> void:
+	_heart.hush()
 	AudioManager.play_sfx(id)
 	hurt_cued.emit(id)
 
@@ -484,6 +526,8 @@ func _forget() -> void:
 	_drain_heard_s = INF
 	_disheartened = false
 	_animo_tier = -1
+	_animo_up_s = INF
+	_heart.reset()
 	_brink_alpha = 0.0
 	if _overlay.is_inside_tree():
 		_overlay.show_strength(0.0)

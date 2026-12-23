@@ -5483,4 +5483,6 @@ night_level = 1.0
 birds_day_level = 1.0
 birds_edge_level = 0.45
 rain_level = 1.0
+rain_indoors = 0.45
+wind_indoors = 0.55
 laps_night_level = 1.0

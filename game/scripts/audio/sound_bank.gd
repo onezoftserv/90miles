@@ -105,6 +105,9 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 @export var birds_day_level: float = 1.0
 @export var birds_edge_level: float = 0.45
 @export var rain_level: float = 1.0
+## con-el-corazon-en-la-boca: what a roof leaves of the rain and of the wind, for whoever stands under one ashore.
+@export_range(0.0, 1.0) var rain_indoors: float = 0.45
+@export_range(0.0, 1.0) var wind_indoors: float = 0.55
 ## lo-que-trae-la-mar: the sea lapping at the planks on a crossing by night.
 @export var laps_night_level: float = 1.0
 

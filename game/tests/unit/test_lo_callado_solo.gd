@@ -251,7 +251,9 @@ func test_every_sound_they_name_exists() -> void:
 
 
 func test_the_notes_that_say_no_are_the_ones_a_press_gets() -> void:
-	var denied: Array[int] = [N.NOT_TIME, N.NO_SHADE, N.NO_FIRE, N.THREAT, N.WET, N.THIRST, N.BED_STORM, N.TABLE_BUSY, N.TABLE_WET, N.TABLE_THREAT, N.TABLE_THIRST, N.TABLE_NOBODY, N.WAIT_SUN, N.WAIT_STORM]
+	var denied: Array[int] = [N.NOT_TIME, N.NO_SHADE, N.NO_FIRE, N.THREAT, N.WET, N.THIRST, N.BED_STORM, N.TABLE_BUSY, N.TABLE_WET, N.TABLE_THREAT, N.TABLE_THIRST, N.TABLE_NOBODY, N.WAIT_SUN, N.WAIT_STORM, N.AT_SEA]
+	# 2026-12-23, change con-el-corazon-en-la-boca: at sea the key got a line of its own in the place of NOT_TIME's, and
+	# went mute with it; it is refused as before.
 	assert_eq(HANDS.no_rest_notes, denied, "and none of the ones that say how a rest ended")
 
 
@@ -269,8 +271,17 @@ func test_the_choices_of_set_pieces_name_sounds_that_exist_and_the_quiet_ones_st
 		"cofre_del_capitan/atarraya": &"chest_open",
 		"cofre_del_capitan/cargador": &"chest_open",
 		"el_ahogado/enterrar": &"rite_bell",
+		# 2026-12-23, change con-el-corazon-en-la-boca: the three places that came after this list answer too.
+		"la_capsula/bengalas": &"find_box",
+		"la_capsula/acampada": &"find_box",
 		"la_cola/pedir_el_ultimo": &"water_pour",
 		"la_cola/organizarla": &"water_pour",
+		"la_maleta/comida": &"chest_open",
+		"la_maleta/suero": &"chest_open",
+		"la_maleta/botiquin": &"chest_open",
+		"la_que_no_salio/vela": &"take_apart",
+		"la_que_no_salio/clavos": &"take_apart",
+		"la_que_no_salio/camaras": &"take_apart",
 		"the_wedding/quedarse": &"maracas",
 		"the_wedding/brindar": &"water_pour",
 	} as Dictionary[String, StringName], "the wall that comes down is a noise already, and the dead man's pockets are nobody's joke")
