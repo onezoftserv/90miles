@@ -51,7 +51,7 @@ func _script_texts() -> PackedStringArray:
 	texts.append_array(PackedStringArray([
 		PauseMenu.ABANDON_QUESTION, PauseMenu.ABANDON_ACTION, GameShell.HOST_FAILED, LobbyScreen.MISSING_LINE, LobbyScreen.MISSING_ONE, LobbyScreen.CLOSE_LINE, HostLostScreen.PUT_AWAY_NEXT, HostLostScreen.PUT_AWAY_NEXT_DEAD, HostLostScreen.DEAD_NEXT, HostLostScreen.RETURNS_NEXT,
 		SummaryScreen.LANDED_HEADING, SummaryScreen.LIBRETA_HEADING, SummaryScreen.EXPERIENCIA_HEADING,
-		SummaryScreen.EXPERIENCIA_UP, SummaryScreen.EXPERIENCIA_DOWN, SummaryScreen.EXPERIENCIA_SAME,
+		SummaryScreen.EXPERIENCIA_UP, SummaryScreen.EXPERIENCIA_SAME, SummaryRow.RAISED, JourneyStrip.LANDED_LONGER, Recuerdos.CLOSEST,
 		SummaryScreen.EXPERIENCIA_DOWN_WITHOUT, SummaryScreen.EXPERIENCIA_GUEST, RecuerdosScreen.EASING_SHORT, RecuerdosScreen.EASING_SAME, RecuerdosScreen.LEVEL_OF_HOST, RecuerdosScreen.POINTS_DONE,
 		RecuerdosScreen.COST_SHORT, RecuerdosScreen.COST_SHORT_ONE, RecuerdosScreen.COST_OWNED, RecuerdosScreen.LOG_LANDED_WITHOUT, Recuerdos.FIRST_ENDING,
 		Recuerdos.UNREAD_ENDING, Recuerdos.GOAL_FIRST_ENDING, Recuerdos.GOAL_UNREAD_ENDING, Recuerdos.GOAL_DONE,

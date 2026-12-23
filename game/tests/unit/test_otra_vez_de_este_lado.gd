@@ -39,15 +39,16 @@ func test_every_landing_after_the_first_has_its_own_line() -> void:
 	var from := _lines()
 	assert_null(Libreta.landed_again(from, 1), "the first landing has the scene to itself")
 	var told := PackedStringArray()
-	for nth: int in range(2, 11):
+	for nth: int in range(2, 16):
 		var line := Libreta.landed_again(from, nth)
 		assert_false(line.text_es.is_empty() or line.text_en.is_empty(), "%d: in both languages" % nth)
 		assert_does_not_have(told, String(line.id), "landing %d says something new" % nth)
 		told.append(String(line.id))
-	for nth: int in range(11, 40):
+	for nth: int in range(16, 40):
 		assert_not_null(Libreta.landed_again(from, nth), "and there is always one")
-	for at: int in ["Segunda", "Tercera", "Cuarta", "Quinta", "Sexta"].size():
-		assert_string_starts_with(Libreta.landed_again(from, at + 2).text_es, ["Segunda", "Tercera", "Cuarta", "Quinta", "Sexta"][at])
+	var ordinals: Array[String] = ["Segunda", "Tercera", "Cuarta", "Quinta", "Sexta", "Séptima", "Octava", "Novena", "Décima"]
+	for at: int in ordinals.size():
+		assert_string_starts_with(Libreta.landed_again(from, at + 2).text_es, ordinals[at])
 
 
 # --- through the shell -------------------------------------------------------------------------------

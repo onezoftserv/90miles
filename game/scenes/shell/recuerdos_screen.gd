@@ -112,6 +112,8 @@ const LOG_LANDED_WITHOUT: String = "%d · Tu gente llegó, día %d"
 const LOG_LANDED_ONE_DAY: String = "%d · Llegaste en un día"
 ## A run named after its ending: "5 · Solo, día 4".
 const LOG_ENDING: String = "%d · %s, día %d"
+## A landing's length, the one the summary calls the fastest.
+const LOG_LENGTH: String = " · %s"
 
 ## The profile on show (beside the settings file), or null before `show_profile`.
 var perfil: Perfil = null
@@ -474,19 +476,21 @@ func toggle(id: StringName) -> bool:
 func _say_log() -> void:
 	if perfil == null or log_label == null:
 		return
+	# cuarenta-viajes: a run more is worth more than how long one took.
+	var fits: Callable = (func(row: String) -> bool: return _rows_in(log_label, row) == 1) if log_rows > 0 else Callable()
 	var runs: int = LOG_SHOWN
-	log_label.text = log_text(perfil, runs)
+	log_label.text = log_text(perfil, runs, fits)
 	while log_rows > 0 and runs > 1 and _rows_in(log_label) > log_rows:
 		runs -= 1
-		log_label.text = log_text(perfil, runs)
+		log_label.text = log_text(perfil, runs, fits)
 
 
-# How many rows `label`'s text takes at the least width it is given.
-static func _rows_in(label: Label) -> int:
+# How many rows `text` (`label`'s own when none is given) takes at the least width it is given.
+static func _rows_in(label: Label, text: String = label.text) -> int:
 	var font: Font = label.get_theme_font(&"font")
 	var tall: int = label.get_theme_font_size(&"font_size")
 	var rows: int = 0
-	for row: String in label.text.split("\n"):
+	for row: String in text.split("\n"):
 		var paragraph := TextParagraph.new()
 		paragraph.width = label.custom_minimum_size.x
 		paragraph.add_string(row, font, tall)
@@ -495,7 +499,8 @@ static func _rows_in(label: Label) -> int:
 
 
 ## la-bitacora: the log's text for `shown`: a heading and its last `runs`, newest first ("" with none).
-static func log_text(shown: Perfil, runs: int = LOG_SHOWN) -> String:
+## cuarenta-viajes: a landing's row ends with how long it took, while `fits` says that it does (always, with none).
+static func log_text(shown: Perfil, runs: int = LOG_SHOWN, fits: Callable = Callable()) -> String:
 	if shown == null or shown.run_log.is_empty():
 		return ""
 	var lines := PackedStringArray([Habla.t(LOG_HEADING)])
@@ -511,6 +516,11 @@ static func log_text(shown: Perfil, runs: int = LOG_SHOWN) -> String:
 			lines.append(Habla.t(LOG_LANDED) % [entry["number"], entry["days"]])
 		else:
 			lines.append(Habla.t(LOG_LOST) % [entry["number"], entry["islands"], entry["days"], _ended_by(entry)])
+		# cuarenta-viajes: whoever always lands read the same row seven times over.
+		if entry["landed"] and (entry["end"] as String).is_empty() and int(entry.get("seconds", 0)) > 0:
+			var timed: String = lines[-1] + LOG_LENGTH % SummaryScreen.format_length(entry["seconds"])
+			if not fits.is_valid() or fits.call(timed):
+				lines[-1] = timed
 	return "\n".join(lines)
 
 

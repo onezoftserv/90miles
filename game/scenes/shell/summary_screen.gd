@@ -86,8 +86,7 @@ const AFTER_CHEER_S: float = 0.6
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
 const EXPERIENCIA_UP: String = "Ayuda del mar: %d (antes %d). %s"
-const EXPERIENCIA_DOWN: String = "Ayuda del mar: %d (antes %d). Llegaste, y el mar se picó: eso es respeto."
-## una-meta-a-tu-alcance: the same for a player who had died before the party landed.
+## una-meta-a-tu-alcance: a landing's, for a player who had died before the party landed.
 const EXPERIENCIA_DOWN_WITHOUT: String = "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
 ## una-meta-a-tu-alcance: a client's level is for the runs it hosts or plays alone.
 const EXPERIENCIA_GUEST: String = "Esa ayuda es pa' tus viajes: en bote ajeno vale la de quien lo puso."
@@ -713,7 +712,9 @@ static func experiencia_text(shown: RunSummary, died: bool = false) -> String:
 	if shown.experiencia_after < 0:
 		return ""
 	if shown.experiencia_after < shown.experiencia_before:
-		return Habla.t(EXPERIENCIA_DOWN_WITHOUT if died else EXPERIENCIA_DOWN) % [shown.experiencia_after, shown.experiencia_before]
+		if died:
+			return Habla.t(EXPERIENCIA_DOWN_WITHOUT) % [shown.experiencia_after, shown.experiencia_before]
+		return Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, Experiencia.tuning().win_line(shown.nth_landing)]
 	var line: String = Experiencia.tuning().level_line(shown.experiencia_after, Habla.locale, shown.has_landed)
 	var text: String = Habla.t(EXPERIENCIA_SAME) % [shown.experiencia_after, line]
 	if shown.experiencia_after > shown.experiencia_before:

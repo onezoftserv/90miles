@@ -138,8 +138,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_drowning_1"), SubResou
 script = ExtResource("3_dl")
 id = &"tip_devuelto_1"
 speaker_id = &"narrator"
-text_es = "Cuando avisen que viene el guardacostas, a amarrarse to' el mundo: a ras de balsa, la luz pasa por arriba."
-text_en = "When you hear the cutter's coming, everybody ties down: flat against the raft, the light goes right over."
+text_es = "Cuando avisen que viene el guardacostas, amárrate, y el que venga contigo también: a ras de balsa, la luz pasa por arriba."
+text_en = "When you hear the cutter's coming, tie yourself down, and get anybody with you to do the same: lie flat on the raft and the light goes right over."
 
 [sub_resource type="Resource" id="Line_tip_devuelto_2"]
 script = ExtResource("3_dl")

@@ -368,6 +368,7 @@ func close_run(summary: RunSummary) -> void:
 	summary.experiencia_before = perfil.experiencia_level
 	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed or summary.cut)
 	summary.has_landed = perfil.landings > 0
+	summary.nth_landing = perfil.landings_seen()
 	# el-premio-en-la-mano: the album first, so a creature killed this run opens its keepsake tonight.
 	var album := AlbumKeeper.of(session)
 	if album != null:
