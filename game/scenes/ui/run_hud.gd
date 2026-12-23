@@ -210,6 +210,8 @@ var meter_voices: MeterVoices = null
 var written_sounds: WrittenSounds = null
 ## el-humito: the smoke of the people inland this peer's player has not met.
 var smoke: SmokeSigns = null
+## la-que-no-salio: the red rag of what somebody left far inland.
+var rag: InlandSign = null
 ## mira-pa-lla: what teammates point at, and the words of those out of view; null in solo.
 var party_marks: PartyMarks = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
@@ -331,6 +333,14 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	smoke.local_peer = local_peer_id
 	smoke.to_hud = world_to_hud
 	smoke.avoid = pointer_avoid_rects
+	# la-que-no-salio: and the rag on its pole, clear of the smoke too.
+	rag = InlandSign.new()
+	add_child(rag)
+	move_child(rag, teammate_pointers.get_index())
+	rag.session = session
+	rag.local_peer = local_peer_id
+	rag.to_hud = world_to_hud
+	rag.avoid = rag_avoid_rects
 	scene_panel = ScenePanel.new()
 	add_child(scene_panel)
 	scene_panel.bind(session)
@@ -722,11 +732,19 @@ func pointer_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
-## el-humito: and a teammate pointer keeps clear of the smoke too.
-func mate_avoid_rects() -> Array[Rect2]:
+## la-que-no-salio: and the rag inland keeps clear of the smoke.
+func rag_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = pointer_avoid_rects()
 	if smoke != null and smoke.shown():
 		rects.append(smoke.smoke_rect())
+	return rects
+
+
+## el-humito: and a teammate pointer keeps clear of the smoke too, and of the rag.
+func mate_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = rag_avoid_rects()
+	if rag != null and rag.shown():
+		rects.append(rag.rag_rect())
 	return rects
 
 
@@ -843,6 +861,9 @@ func refresh() -> void:
 	if smoke != null:
 		smoke.held = site_arrow.held
 		smoke.tick(get_process_delta_time())
+	if rag != null:
+		rag.held = site_arrow.held
+		rag.tick(get_process_delta_time())
 	teammate_pointers.tick(get_process_delta_time())
 	if party_marks != null:
 		party_marks.held = site_arrow.held

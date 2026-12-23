@@ -1,0 +1,37 @@
+# Design: la-que-no-salio
+
+## Context
+
+Set pieces with choices exist (`la-balsa-en-la-sala`): the site, the panel, the host's decision, the run flag that keeps it closed and what a joiner hears. They stand on drawn islands and aboard or beside a ship. The generated islands of the middle of the run have none that gives anything.
+
+## Reference games
+
+- **Brogue CE** (`src/variants/GlobalsBrogue.c`, "Mixed item library"): several things in the open, one to take, and the rest shut. Borrowed: everything is named before the choice. Rejected: putting it back.
+- **Shattered Pixel Dungeon** (`levels/rooms/special/CrystalVaultRoom.java`, `paint`): two prizes seen before one is taken; and `ui/Compass.java`, an arrow that points at the exit once it has been seen. Borrowed: a sign on the screen that points. Ours points before the place is seen, because the reason to walk is what is missing. Rejected: the key, and the prize that bites (`CrystalMimic`).
+- **DCSS** (`dungeon.cc`, `_place_minivaults`, `_place_extra_vaults`): small handmade places dropped into made levels wherever they fit. Borrowed: fit by the ground the piece needs, and a smaller piece where the ground is small.
+- **Don't Starve Together** (wiki, "Set Piece/DST"; `docs/REFERENCE_DST.md`, Set pieces): the failed survivor lying with their gear, and never a trap. Borrowed: somebody who set out before and did not go. Changed: ours did not die. They fell in love at the bus stop, got the visa, or are still in line for coffee.
+
+## Decisions
+
+**D1. Something new, not the same things farther.** The review's own proposal was to lay the nails, the tubes and the drums at the named places. Read on 160 islands, they mostly are: the median rope of a reef lies 81 tiles in. Nobody walks for the eleventh rope.
+
+**D2. One choice of three, each a plan for the crossings left.** The sail is speed; the nails and the lamp are 20 more of raft and rocks called earlier; the tubes are the fenders and the packing. Food, water or cures; a decoy, a fire or Ánimo. None is the answer every time: it depends on what the raft wears, what the bag holds and what hurts. One of the nine gives nothing to carry, for a full bag.
+
+**D3. Parts, not a finished fitting.** They are fitted at the raft like any others, at the usual cost of time.
+
+**D4. Dealt without a repeat.** Three pieces, two islands: the run's number shuffles them, island 3 takes the first and island 4 the second. The raft needs ground seven tiles wide, which the mangrove never has; there the run's spare stands in its place, so there is still no repeat.
+
+**D5. Where.** Half to 85 hundredths of the walk to the farthest ground, and 30 to 75 tiles: 6 to 15 s of walking on 96 islands measured. Clear of places (6 tiles), posts (4) and everything else (2), on the island's own dice. Every peer works it out from the island it built, so nothing is sent and the island's text is unchanged. The cell is among the island's taken cells, so what is rolled later keeps off it.
+- **Rejected:** a cell in the island's text. One more line to check in what a client reads, for something it can work out.
+- **Rejected:** beside the reef's empty raft, whose way the player already names on landing. The other islands have no such line, and two reasons to walk are better on two sides.
+
+**D6. The rag.** `el-humito`'s smoke says that somebody is there; this says that something is. The same place on the screen, the same weathers that hide it, the same class under both (`EdgeSign`), another shape and color, and it keeps clear of the smoke. It goes for good once the player has stood near the thing with it in view, or once somebody has taken from it. The line names the way once an island, 9 s after the landing, when the island's own line is over.
+
+**D7. Win rates.** Whoever goes gets something, so whoever goes wins a little more: that is what makes it worth it. Whoever does not is where they were. Both are measured (tasks 3.2) with the careful bot, which can now walk there, and the numbers go to whoever holds the difficulty.
+
+**D8. State.** The choice is the set piece's run flag, kept with a kept run and sent to a joiner like any other. Nothing new is kept.
+
+## Risks
+
+- [The same three every run] → two of three a run in shuffled order, nine choices, and one more is a `.tres`, a picture and an id. `docs/v2/new-content.md` has bigger things for these islands.
+- [The raft's picture is 120 px wide] → its ground is checked, 7 by 5 tiles, on every island a test reads.

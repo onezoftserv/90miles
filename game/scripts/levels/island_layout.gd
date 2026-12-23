@@ -67,6 +67,9 @@ var route_starts: Dictionary[StringName, Vector2i] = {}
 var poi_cells: Dictionary[StringName, Vector2i] = {}
 
 var _layout: IslandLayoutData
+# la-que-no-salio: `inland_cell`'s answer once asked for.
+var _inland: Vector2i = Vector2i(-1, -1)
+var _inland_read: bool = false
 var _problems: PackedStringArray = PackedStringArray()
 
 
@@ -278,8 +281,26 @@ func is_free(cell: Vector2i) -> bool:
 
 
 ## Every cell something already stands on: spawns, palms, pick-ups, tide pools, the workbench, the
-## raft site, drinking spots, signs, the chest and the decor.
+## raft site, drinking spots, signs, the chest and the decor; la-que-no-salio: and the cell kept for what
+## somebody left far inland.
 func taken_cells() -> Dictionary[Vector2i, bool]:
+	var taken: Dictionary[Vector2i, bool] = _laid_cells()
+	if inland_cell() != InlandPieces.NO_CELL:
+		taken[inland_cell()] = true
+	return taken
+
+
+## la-que-no-salio: the cell this island keeps for what somebody left far inland (InlandPieces.cell_for),
+## worked out the first time it is asked for; InlandPieces.NO_CELL on an island that keeps none.
+func inland_cell() -> Vector2i:
+	if not _inland_read:
+		_inland_read = true
+		_inland = InlandPieces.cell_for(self, _layout.rows if _layout != null else PackedStringArray(), _laid_cells())
+	return _inland
+
+
+# What the island's own rows stand and lay.
+func _laid_cells() -> Dictionary[Vector2i, bool]:
 	var taken: Dictionary[Vector2i, bool] = {solo_spawn: true}
 	var lists: Array[Array] = [coop_spawns, palms, tide_pools, drink_spots, [workbench, raft_site, chest]]
 	for list: Array in lists:

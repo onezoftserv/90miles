@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="PackedScene" path="res://scenes/art/la_capsula_look.tscn" id="4_look"]
+
+[sub_resource type="Resource" id="Effect_bengalas_flare"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"flare"
+count = 2
+
+[sub_resource type="Resource" id="Choice_bengalas"]
+script = ExtResource("2_choice")
+id = &"bengalas"
+label_es = "Las bengalas del desfile: 2 bengalas"
+label_en = "The parade flares: 2 flares"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_bengalas_flare")])
+outcome_es = "Dos bengalas sequitas. Eran pa'l desfile del 2000, que se suspendió por falta de bengalas."
+outcome_en = "Two flares, bone dry. They were for the 2000 parade, which was called off for lack of flares."
+
+[sub_resource type="Resource" id="Effect_acampada_lighter"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"lighter"
+
+[sub_resource type="Resource" id="Effect_acampada_torch"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"torch"
+count = 2
+
+[sub_resource type="Resource" id="Choice_acampada"]
+script = ExtResource("2_choice")
+id = &"acampada"
+label_es = "La acampada: 1 fosforera y 2 mechones"
+label_en = "The camping kit: 1 lighter and 2 torches"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_acampada_lighter"), SubResource("Effect_acampada_torch")])
+outcome_es = "La fosforera prendió a la primera. En el 86 hacían las cosas pa' durar, menos los planes."
+outcome_en = "The lighter caught first try. In '86 they made things to last, except the plans."
+
+[sub_resource type="Resource" id="Effect_cartas"]
+script = ExtResource("3_effect")
+target = 3
+meter = 5
+amount = 15.0
+radius_tiles = 6.0
+
+[sub_resource type="Resource" id="Choice_cartas"]
+script = ExtResource("2_choice")
+id = &"cartas"
+label_es = "Las cartas de los niños: +15 de Ánimo pa'l que esté cerca"
+label_en = "The kids' letters: +15 Morale for whoever is near"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_cartas")])
+outcome_es = "«En el 2000 to' el mundo va a tener carro volador.» Chama, casi: el tuyo flota."
+outcome_en = "\"In 2000 everybody will have a flying car.\" Almost, kid: ours floats."
+
+[resource]
+script = ExtResource("1_piece")
+id = &"la_capsula"
+name_es = "La cápsula del tiempo"
+name_en = "The time capsule"
+description_es = "Un bloque de cemento pintao: «CÁPSULA DEL TIEMPO, 1986. ABRIR EN EL 2000.» A nadie le tocó abrirla. Los niños de una escuela dejaron tres cosas y una regla: el que abra se lleva una."
+description_en = "A painted block of cement: \"TIME CAPSULE, 1986. OPEN IN 2000.\" Nobody ever got around to it. The kids of some school left three things and one rule: whoever opens it takes one."
+chain_ids = Array[StringName]([&"reef_traps", &"mangrove_maze", &"rock_colony", &"lighthouse_caridad"])
+min_island = 3
+scene = ExtResource("4_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_bengalas"), SubResource("Choice_acampada"), SubResource("Choice_cartas")])
