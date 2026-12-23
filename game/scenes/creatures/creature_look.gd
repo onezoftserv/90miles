@@ -62,6 +62,9 @@ var _nest: Vector2 = Vector2.ZERO
 var _palm: Node2D = null
 # What turns a tree see-through (a SeeThrough); null for the other creatures.
 var _through: Node = null
+## ultima-vuelta: the side it was last seen to look to, or the one it lies turned to.
+var looks_left: bool = false
+var _turned: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: DropShadow = $Shadow
@@ -130,7 +133,12 @@ func step(delta: float) -> void:
 	if started:
 		sprite.play(animation)
 	motion.show(sprite, entry, animation, delta, started)
-	sprite.flip_h = CreatureAnim.flipped(animation, facing)
+	if absf(facing.x) > CreatureAnim.SIDEWAYS:
+		looks_left = facing.x < 0.0
+	elif not _turned:
+		looks_left = CreatureAnim.rests_left(creature.position)
+	_turned = true
+	sprite.flip_h = CreatureAnim.flipped(animation, facing, looks_left)
 	var frame_height: float = frames.get_frame_texture(animation, 0).get_size().y
 	if rider != null:
 		_place_on_head(rider, frame_height)
@@ -169,6 +177,12 @@ func drawn_lift() -> float:
 static func offset_of(creature: Node) -> Vector2:
 	var look := creature.get_node_or_null(^"Look") as CreatureLook if creature != null else null
 	return look.motion.offset + Vector2(0.0, -look.motion.height_px) if look != null else Vector2.ZERO
+
+
+## ultima-vuelta: whether the creature is drawn looking left, for what stands beside its head.
+static func is_left(creature: Creature) -> bool:
+	var look := creature.get_node_or_null(^"Look") as CreatureLook
+	return look != null and look.looks_left
 
 
 # creature-perch-ride D8: a creature sitting on a player's head (`perch_peer`) is drawn on that

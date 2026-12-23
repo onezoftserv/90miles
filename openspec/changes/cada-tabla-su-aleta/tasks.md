@@ -13,7 +13,11 @@
 - [x] 3.1 A car broken at sea, or given out at the last shore, sets `almendron_hundido`; one rammed by a cutter does not.
 - [x] 3.2 The plea's answers without a car, a kept run, and whoever rejoins the island it left.
 
-## 4. Checks
+## 4. The squall behind the reef line
 
-- [x] 4.1 `test_cada_tabla_su_aleta_solo.gd`; more in `test_el_almendron_flotante_solo.gd`, `test_la_chalupa_solo.gd`, `test_un_favor_solo.gd`, `test_seguir_sin_perder.gd` and `test_lo_que_se_perdio_net.gd`.
-- [x] 4.2 The import, the smoke run, the tests that name what this touches, `openspec validate cada-tabla-su-aleta`.
+- [x] 4.1 A squall brought from the island that hits behind the reef line adds no hazard: it came up to two seconds before the reef's own rocks, in no time to dodge both.
+
+## 5. Checks
+
+- [x] 5.1 `test_crossing_pacing.gd`; `test_cada_tabla_su_aleta_solo.gd`; more in `test_el_almendron_flotante_solo.gd`, `test_la_chalupa_solo.gd`, `test_un_favor_solo.gd`, `test_seguir_sin_perder.gd` and `test_lo_que_se_perdio_net.gd`.
+- [x] 5.2 The import, the smoke run, the tests that name what this touches, `openspec validate cada-tabla-su-aleta`.

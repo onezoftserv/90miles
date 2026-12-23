@@ -184,6 +184,15 @@ func test_the_hosts_lobby_names_who_is_still_reading() -> void:
 	lobby.show_roster({5: "Papo", 1: "Yuni", 7: "Dayana"} as Dictionary[int, String], 1, {} as Dictionary[int, Array], {5: true} as Dictionary[int, bool])
 	assert_eq(lobby.crew.figures().map(func(figure: AnimatedSprite2D) -> float: return figure.position.x), [LobbyCrew.feet_of(0).x, LobbyCrew.feet_of(2).x], "Papo's place on the raft waits for him")
 	assert_eq(lobby.rows(), ["Yuni (hospeda)", "Papo (mirando lo que ganó)", "Dayana"] as Array[String])
+	# ultima-vuelta: each name right under its figure, however many rows another one takes.
+	await wait_process_frames(2)
+	var tops: Dictionary[float, bool] = {}
+	var tallest: float = 0.0
+	for name_row: Control in lobby._rows.get_children():
+		tops[name_row.position.y] = true
+		tallest = maxf(tallest, name_row.size.y)
+	assert_gt(tallest, Letra.row_px(), "Papo's takes more than a row")
+	assert_eq(tops.size(), 1, "and they all start at the same height")
 
 
 # With exactly 1 player hosting; a solo run has no lobby and its summary has the same page.

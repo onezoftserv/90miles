@@ -50,7 +50,11 @@ const OPEN_GROUP: StringName = &"hold_panels_open"
 
 var session: CoopSession = null
 var hud: RunHud = null
-var locale: String = CoopSession.DEFAULT_LOCALE
+## ultima-vuelta: the language of its words, asked each time (unless one was set by hand): the pause menu may change it
+## in the middle of a run.
+var locale: String = "":
+	get:
+		return CoopSession.locale_of(session) if locale.is_empty() else locale
 var text: HudText = HudText.load_default()
 ## What the window is open at, and how far the player may stand from it.
 var anchor: Node2D = null
@@ -223,7 +227,6 @@ func _bar_width(rect: Rect2) -> float:
 func bind(run_session: CoopSession, run_hud: RunHud = null) -> void:
 	session = run_session
 	hud = run_hud
-	locale = CoopSession.locale_of(session)
 
 
 func is_open() -> bool:
