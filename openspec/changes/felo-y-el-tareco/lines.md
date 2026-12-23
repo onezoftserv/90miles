@@ -72,9 +72,9 @@ A first talk is one greeting, the three lines of his business and the two of the
 
 | Where | Español | English |
 | --- | --- | --- |
-| the raft's launch prompt, it is tied | A bordo va: %s | Coming aboard: %s |
-| the same, it is loose | A bordo va, y sin soga: %s | Coming aboard, with no rope on it: %s |
-| the same, another heavy find by the raft | Se queda en la playa: %s | Staying on the beach: %s |
+| the raft's launch prompt, it is tied (v1's own, `raft_takes`) | Va en la balsa: %s. | Goes on the raft: %s. |
+| the same, it is loose | Va en la balsa, y sin soga: %s. | Goes on the raft, with no rope on it: %s. |
+| the same, another heavy find by the raft | Se queda en la playa: %s. | Staying on the beach: %s. |
 | prompt, it is loose and there is a rope in the bag | Amarrar %s (1 soga) | Tie down %s (1 rope) |
 | prompt, a swell is called, it is loose and there is no rope in the bag | Sujetar %s | Hold on to %s |
 | prompt, `sillon` | Sentarse | Sit down |

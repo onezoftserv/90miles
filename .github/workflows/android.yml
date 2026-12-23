@@ -7,6 +7,11 @@ name: Android
 
 on:
   workflow_dispatch:
+    inputs:
+      leaves:
+        description: "How many times more to leave the game and come back"
+        type: number
+        default: 0
   pull_request:
     paths:
       - ".github/workflows/android.yml"
@@ -108,11 +113,13 @@ jobs:
           python3 -I tools/build/build.py --for android-emulator --trial
 
       - name: Play it
+        env:
+          LEAVES: ${{ inputs.leaves || 0 }}
         run: |
           set -euo pipefail
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 emulator.log; exit 1; }
-          python3 -I tools/build/check_android.py --emulator build/*-android-emulator.apk
+          python3 -I tools/build/check_android.py --emulator --leaves "$LEAVES" build/*-android-emulator.apk
 
       # A cloud session cannot fetch an artifact: it reads them here (tools/build/log_pictures.py).
       - name: Print the pictures, small

@@ -71,6 +71,7 @@ func _on_fell(point: Vector2, _strike: int) -> void:
 	said += 1
 	var line: String = tuning.near_line(CoopSession.locale_of(session))
 	if ConditionCheck.can_speak(player):
+		line = OtrosOjos.say(session, &"rayo", line, CoopSession.locale_of(session))
 		last_line = line
 		session.show_bubble(player, line, null, tuning.line_s)
 	elif is_instance_valid(notice):

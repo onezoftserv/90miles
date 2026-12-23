@@ -461,19 +461,37 @@ func _deliver(find: HeavyLoad) -> void:
 			return
 
 
+## The finds that would sail with `raft` now, the nearest first, up to the table's count. lo-pesao-no-estorba:
+## beside her is beside any part of her: she lies four tiles long, and who drags a drum from inland comes to
+## her far end first.
+func cargo_for(raft: Raft) -> Array[HeavyLoad]:
+	var near: Array[HeavyLoad] = []
+	if raft == null or _session == null:
+		return near
+	var reach_px: float = table.cargo_reach_tiles * TILE
+	var length: Vector2 = Raft.length_from(_session.terrain, Vector2i((raft.position / TILE).floor()))
+	var gaps: Dictionary[HeavyLoad, float] = {}
+	for find: HeavyLoad in loads:
+		if find.consumed:
+			continue
+		var at: Vector2 = find.global_position
+		var gap: float = at.distance_to(Geometry2D.get_closest_point_to_segment(at, raft.global_position, raft.global_position + length))
+		if gap <= reach_px:
+			gaps[find] = gap
+			near.append(find)
+	near.sort_custom(func(a: HeavyLoad, b: HeavyLoad) -> bool: return gaps[a] < gaps[b] or (gaps[a] == gaps[b] and loads.find(a) < loads.find(b)))
+	return near.slice(0, table.raft_cargo)
+
+
 ## Host: `raft` sails. The finds left beside it ride with it, up to the table's count. The island calls
 ## it before it takes the launched raft away (lo-tuyo: listening to the route here heard it too late).
 func load_cargo(raft: Raft) -> void:
 	if raft == null or not _is_host() or _session == null:
 		return
-	var reach_px: float = table.cargo_reach_tiles * TILE
 	var items: Array[StringName] = []
-	for find: HeavyLoad in loads:
-		if items.size() >= table.raft_cargo:
-			break
-		if not find.consumed and find.global_position.distance_to(raft.global_position) <= reach_px:
-			items.append(find.item_id)
-			consume(find)
+	for find: HeavyLoad in cargo_for(raft):
+		items.append(find.item_id)
+		consume(find)
 	if items.is_empty():
 		return
 	# A split party's second raft adds its find to the first's, as their lockers do.
@@ -492,6 +510,45 @@ static func lose_cargo(session: CoopSession) -> void:
 		session.remove_meta(CARGO_META)
 
 
+## lo-pesao-no-estorba: the cells a find that rode in with the raft may be laid on, the best first: dry, with
+## nothing standing there, off the raft's berth (`IslandLayout.raft_berth`: on the cell she is mended from it
+## took every press) and within `reach_tiles` of her length, so that it sails with her again if nobody moves
+## it. First those within a hand of her work point, where a job on her takes the find from the ground, the
+## furthest of them from it. With no such cell the berth's own, but never the work point's.
+static func cargo_cells(built: IslandLayout, reach_tiles: float) -> Array[Vector2i]:
+	var site: Vector2i = built.raft_site
+	var work: Vector2i = site + Raft.work_side(built.terrain, site, built.palms)
+	var length: Vector2 = Raft.length_from(built.terrain, site)
+	var from: Vector2 = IslandLayout.cell_center(site)
+	var berth: Array[Vector2i] = IslandLayout.raft_berth(site, StructureArt.land_side(built.terrain, site))
+	var taken: Array[Vector2i] = _standing_cells(built)
+	taken.append(RumboKeeper.cell_near_site(built))
+	var free: Array[Vector2i] = []
+	var close: Array[Vector2i] = []
+	var out: int = ceili(reach_tiles + length.length() / TILE)
+	for y: int in range(-out, out + 1):
+		for x: int in range(-out, out + 1):
+			var cell: Vector2i = site + Vector2i(x, y)
+			var at: Vector2 = IslandLayout.cell_center(cell)
+			if cell == work or taken.has(cell) or TerrainQuery.is_water(built.terrain.terrain_at(cell)):
+				continue
+			if at.distance_to(Geometry2D.get_closest_point_to_segment(at, from, from + length)) <= reach_tiles * TILE:
+				(close if berth.has(cell) else free).append(cell)
+	var at_work: Vector2 = IslandLayout.cell_center(work)
+	var before := func(a: Vector2i, b: Vector2i) -> bool:
+		var to_a: float = IslandLayout.cell_center(a).distance_to(at_work)
+		var to_b: float = IslandLayout.cell_center(b).distance_to(at_work)
+		var by_hand: bool = to_a <= PlayerBody.HOLD_REACH_PX
+		if by_hand != (to_b <= PlayerBody.HOLD_REACH_PX):
+			return by_hand
+		if not is_equal_approx(to_a, to_b):
+			return to_a > to_b if by_hand else to_a < to_b
+		return _nearer(a, b, site)
+	free.sort_custom(before)
+	close.sort_custom(before)
+	return free if not free.is_empty() else close
+
+
 # Host: what rode with the raft from the island before lies beside this island's raft site.
 func _unload_cargo(built: IslandLayout) -> void:
 	var cargo: Variant = _session.get_meta(CARGO_META, {})
@@ -501,11 +558,7 @@ func _unload_cargo(built: IslandLayout) -> void:
 	var items: Variant = (cargo as Dictionary).get("items")
 	if not items is Array:
 		return
-	var spots: Array[Vector2i] = []
-	for step: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i(1, 1), Vector2i(-1, 1)]:
-		var cell: Vector2i = built.raft_site + step
-		if not TerrainQuery.is_water(built.terrain.terrain_at(cell)):
-			spots.append(cell)
+	var spots: Array[Vector2i] = cargo_cells(built, table.cargo_reach_tiles)
 	if spots.is_empty():
 		spots.append(built.raft_site)
 	var laid: int = 0

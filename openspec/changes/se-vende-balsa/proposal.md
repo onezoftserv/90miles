@@ -2,7 +2,7 @@
 
 ## Why
 
-`y-la-balsa` gives a reason to leave the raft behind. This is what comes of it. Whoever leaves in a skiff, in a rowboat or on a turtle lands with nothing, and has to build a raft from nothing or find another way off, on an island that lays wood for mending and not for building. So the other ways off are still a punishment. And a raft left on a beach is a story with no ending. This gives it the only one it can have here: somebody is selling it.
+`y-la-balsa` gives a reason to leave the raft behind. This is what comes of it. A boat brings the raft along in tow, but not one that somebody has. And whoever leaves with the dolphins, on a turtle, on the board or swimming lands with nothing, and has to build a raft from nothing or find another way off, on an island that lays wood for mending and not for building. So the other ways off are still a punishment. And a raft left on a beach is a story with no ending. This gives it the only one it can have here: somebody is selling it.
 
 ## What Changes
 

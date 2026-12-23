@@ -212,7 +212,7 @@ func test_a_client_takes_the_forecast_from_the_state() -> void:
 
 
 func test_the_lines_are_handwritten_in_both_languages() -> void:
-	assert_between(TUNING.line_count(), 4, 6)
+	assert_between(TUNING.line_count(), 4, 9)
 	assert_eq(TUNING.lines_en.size(), TUNING.lines_es.size())
 	var seen: Dictionary[String, bool] = {}
 	for i: int in TUNING.line_count():

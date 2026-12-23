@@ -165,7 +165,8 @@ func _one_of_each_prize() -> Array[RunPrize]:
 		RunPrize.look(Pinta.won_parts()[0]),
 		RunPrize.plants(PackedStringArray(["noni"])),
 		RunPrize.recipes(PackedStringArray(["nasa"])),
-		RunPrize.sights([DataEnums.ChainFamily.REEF] as Array[int]),
+		RunPrize.sights([LoVisto.isles()[0]] as Array[Sight], Vector2i(1, 17)),
+		RunPrize.ways([LoVisto.ways()[0]] as Array[Sight], Vector2i(2, 15)),
 		RunPrize.people([&"ramon"] as Array[StringName]),
 		RunPrize.landed_as(GameState.content.get_entry(&"backgrounds", &"pescador") as BackgroundData, 6),
 	] as Array[RunPrize]

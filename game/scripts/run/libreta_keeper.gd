@@ -18,6 +18,8 @@ const NODE_NAME: StringName = &"Libreta"
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
 ## The note a run before left, on the sandbar (island 1), beside the hut note.
 const NOTE_NAME: StringName = &"LibretaNote"
+## a-la-vista: the last run's note is a page under a stone, as it says (StructureArtData.sign_looks).
+const NOTE_LOOK: StringName = &"papel"
 const NOTE_OFFSET: Vector2i = Vector2i(2, 0)
 const SANDBAR_INDEX: int = 1
 ## A beached raft under this integrity is badly worn (the launch warning's line).
@@ -149,12 +151,18 @@ func arrive() -> Dictionary:
 func note(key: StringName, line: DialogueLineData) -> Dictionary:
 	if _local_dead():
 		return {}
-	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line)
+	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line, _sea_progress())
 	if entry.is_empty():
 		return entry
 	_show(entry)
 	line_written.emit(entry)
 	return entry
+
+
+# How much of this peer's crossing has gone by, as the HUD's miles count it; negative ashore.
+func _sea_progress() -> float:
+	var hud: Node = card.get_parent() if is_instance_valid(card) else null
+	return float(hud.call(&"journey_progress")) if hud != null and hud.has_method(&"journey_progress") else -1.0
 
 
 ## The party landed at the end of the journey: the line on land is written (once), unless this
@@ -374,9 +382,12 @@ func _place_note() -> void:
 	if travel.history.current_index() != SANDBAR_INDEX or left_note() != null:
 		return
 	var island: SandbarIsland = travel.island
-	if island == null or island.built.signs.is_empty():
+	if island == null:
 		return
-	var cell: Vector2i = island.built.signs[0]["cell"] + NOTE_OFFSET
+	var hut: Vector2i = _hut_sign(island)
+	if hut.x < 0:
+		return
+	var cell: Vector2i = hut + NOTE_OFFSET
 	if island.built.terrain.terrain_at(cell) != DataEnums.Terrain.BEACH:
 		return
 	var marker := IslandSign.new()
@@ -384,7 +395,18 @@ func _place_note() -> void:
 	marker.position = IslandLayout.cell_center(cell)
 	marker.line_es = Libreta.left_note(lines, "es", perfil.last_line_es, perfil.last_line_en)
 	marker.line_en = Libreta.left_note(lines, "en", perfil.last_line_es, perfil.last_line_en)
+	marker.look = NOTE_LOOK
 	session.add_child(marker)
+
+
+# la-nota-del-otro: the cell of the hut's own note: the layout's first sign, which its dressing's come after.
+# The built island lists them as the map is read, so on a dressed one another may come first.
+static func _hut_sign(island: SandbarIsland) -> Vector2i:
+	if not island.layout.signs.is_empty():
+		for entry: Dictionary in island.built.signs:
+			if (entry["sign"] as IslandSignData).glyph == island.layout.signs[0].glyph:
+				return entry["cell"]
+	return Vector2i(-1, -1)
 
 
 # What this peer holds on arrival: teammates dead so far, a badly worn beached raft, the night.

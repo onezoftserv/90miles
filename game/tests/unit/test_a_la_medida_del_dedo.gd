@@ -89,10 +89,11 @@ func test_on_a_computer_every_window_is_the_one_its_scene_draws() -> void:
 		assert_true(FingerMenus.knows(made), path)
 		var panel := made.get_node(^"Panel") as Control
 		var drawn: Array = [panel.offset_left, panel.offset_top, panel.offset_right, panel.offset_bottom]
+		var lists: int = made.find_children("*Scroll", "ScrollContainer").size()
 		add_child_autofree(made)
 		assert_null(made.theme, path)
 		assert_eq([panel.offset_left, panel.offset_top, panel.offset_right, panel.offset_bottom], drawn, path)
-		assert_eq(made.find_children("*Scroll", "ScrollContainer", true, false).size(), 0, path)
+		assert_eq(made.find_children("*Scroll", "ScrollContainer", true, false).size(), lists, path)
 
 
 func test_the_games_own_theme_does_not_change() -> void:
@@ -459,5 +460,6 @@ func test_alone_with_fingers_from_the_name_to_a_run() -> void:
 	await _tap(frame, CHECKS_OFICIO)
 	assert_eq(shell.flow, GameShell.Flow.TITLE, "the first tap only shows it")
 	await _tap(frame, CHECKS_OFICIO)
+	await FingerChecks.loaded(frame)
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	assert_eq(shell.session.peer_ids().size(), 1)

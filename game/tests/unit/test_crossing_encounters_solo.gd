@@ -86,9 +86,9 @@ func test_the_numbers_and_words_live_in_data() -> void:
 		for gift: StringName in encounter.gifts:
 			assert_not_null(GameState.content.get_entry(&"items", gift), String(gift))
 		for pair: PackedStringArray in [encounter.piece_name, encounter.taken_line, encounter.lost_line]:
-			assert_eq(pair.size(), 2, "Spanish then English")
+			assert_eq(pair.size() % 2, 0, "Spanish then English, in each of its ways")
 			for line: String in pair:
-				assert_lte(line.length(), 64, "the crossing's line fits: %s" % line)
+				assert_lte(HudStyle.wrap(line, CrossingHud.line_width()).size(), CrossingHud.LINE_ROWS, "the crossing's line fits: %s" % line)
 		assert_eq(encounter.chance_at(0, 1), 0.0, "never leaving the sandbar")
 		assert_almost_eq(encounter.chance_at(0, 2), encounter.chance, 0.0001, "from the coast cay on")
 		assert_almost_eq(encounter.chance_at(2, 4), encounter.chance + encounter.stage_chance * 2, 0.0001)
