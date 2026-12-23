@@ -334,8 +334,8 @@ text_en = "A coconut for breakfast, a coconut for lunch. I knew the diet already
 script = ExtResource("3_dl")
 id = &"libreta_stop_3_5"
 speaker_id = &"player"
-text_es = "Ya le cogí el ritmo: rema, achica, maldice, descansa. Maldecir es lo que mejor me sale."
-text_en = "I've got the rhythm now: row, bail, curse, rest. Cursing is the one I'm best at."
+text_es = "Ya le cogí el ritmo: cruza, sécate, maldice, descansa. Maldecir es lo que mejor me sale."
+text_en = "I've got the rhythm now: cross, dry off, curse, rest. Cursing is the one I'm best at."
 
 [sub_resource type="Resource" id="Line_libreta_stop_3_6"]
 script = ExtResource("3_dl")
@@ -465,8 +465,8 @@ text_en = "On the other side of this water, people are complaining about the tra
 script = ExtResource("3_dl")
 id = &"libreta_stop_5_6"
 speaker_id = &"player"
-text_es = "Se me pusieron las manos de madera. La balsa dice que somos parientes."
-text_en = "My hands have turned to wood. The raft says we're related."
+text_es = "Se me puso la piel de madera. Las matas de la orilla dicen que somos parientes."
+text_en = "My skin's turned to wood. The trees on the shore say we're related."
 
 [sub_resource type="Resource" id="Line_libreta_stop_5_7"]
 script = ExtResource("3_dl")
@@ -534,8 +534,8 @@ text_en = "I'm so close I started combing my hair. The comb gave up three teeth 
 script = ExtResource("3_dl")
 id = &"libreta_stop_6_7"
 speaker_id = &"player"
-text_es = "Le prometí a la balsa que no la cambio por un carro. Nos reímos un buen rato, ella y yo."
-text_en = "I promised the raft I'd never trade her in for a car. We both had a good laugh."
+text_es = "Le prometí al mar que no lo cambio por una piscina. Nos reímos un buen rato, él y yo."
+text_en = "I promised the sea I'd never trade it in for a swimming pool. We both had a good laugh."
 
 [sub_resource type="Resource" id="Line_libreta_stop_6_8"]
 script = ExtResource("3_dl")
@@ -691,8 +691,8 @@ text_en = "Their name is coming with me to the other shore. Riding free, just ho
 script = ExtResource("3_dl")
 id = &"libreta_mourning_4"
 speaker_id = &"player"
-text_es = "Me salió su canción, la que yo no soportaba en la balsa. La canté entera, y con los mismos gallos."
-text_en = "I caught myself singing their song, the one I couldn't stand on the raft. I sang it all, wrong notes included."
+text_es = "Me salió su canción, la que yo no soportaba en el viaje. La canté entera, y con los mismos gallos."
+text_en = "I caught myself singing their song, the one I couldn't stand on the way here. I sang it all, wrong notes included."
 
 [sub_resource type="Resource" id="Line_libreta_mourning_5"]
 script = ExtResource("3_dl")
@@ -705,8 +705,8 @@ text_en = "I still save them the joke of the day. Today's was bad. They'd have l
 script = ExtResource("3_dl")
 id = &"libreta_mourning_6"
 speaker_id = &"player"
-text_es = "En su puesto de la balsa va la jaba. No rema, no ronca y no protesta. Qué aburrimiento."
-text_en = "The bag rides in their spot on the raft now. It doesn't row, doesn't snore and doesn't complain. What a bore."
+text_es = "En su puesto va ahora la jaba. No ayuda, no ronca y no protesta. Qué aburrimiento."
+text_en = "The bag rides in their spot now. It doesn't help, doesn't snore and doesn't complain. What a bore."
 
 [sub_resource type="Resource" id="State_mourning"]
 script = ExtResource("2_ds")
