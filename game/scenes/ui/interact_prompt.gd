@@ -48,6 +48,10 @@ signal set_piece_pressed(site: SetPieceSite)
 ## dicho-a-tiempo: the local player tapped a thing whose work asks for the button held: the HUD says so.
 signal tapped_a_hold
 
+## la-otra-salida: the raft's sail, the crossing it is for and the weather that one needs.
+const SAIL_FITTING: StringName = &"raft_vela"
+const SAIL_ROUTE: StringName = &"tarp_sail"
+const BREEZE: StringName = &"brisa"
 const INTERACT_ACTION: StringName = &"interact"
 ## a-la-primera: the words of the raft's work point while the raft is whole.
 const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
@@ -284,6 +288,18 @@ static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, loc
 ## none when no boat would see it or the route is not seen at launch. It never refuses the launch.
 static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	return route_launch_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, player, run_session, words, locale)
+
+
+## la-otra-salida (inventory-hud "The sail and the breeze"): with the sail fitted, on an island that has the
+## crossing under sail, whether the breeze to use it is blowing: a launch without it is by paddle.
+static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if raft == null or run_session == null or run_session.climate == null or not raft.fittings.has(SAIL_FITTING):
+		return shown
+	var routes := run_session.get_node_or_null(^"Routes") as IslandRoutes
+	if routes != null and routes.offers(SAIL_ROUTE):
+		shown.append(words.line(&"sail_breeze" if run_session.climate.weather_id == BREEZE else &"sail_calm", locale))
+	return shown
 
 
 ## la-caleta: the same warning for any `route` seen at launch, boarded where `player` stands: a carrier
@@ -673,6 +689,7 @@ func tick(delta: float) -> void:
 	if raft != null and target == raft.interactable:
 		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
+		shown.append_array(sail_lines(raft, session, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))

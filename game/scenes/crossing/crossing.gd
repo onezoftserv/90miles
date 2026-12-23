@@ -1731,6 +1731,8 @@ func _enter_rider(peer: int, index: int) -> void:
 	if body == null:
 		return
 	_bind_body(body)
+	# la-otra-salida: what they were saying was about the island they just left.
+	session().hush(body)
 	body.global_position = _spot(index) if aboard else deck_center() + Vector2(0.0, (index - 1.5) * SPACING_PX)
 	_apply_flags()
 

@@ -1087,9 +1087,10 @@ func refresh_objective(locale: String) -> void:
 	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
 
 
-# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft.
+# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft;
+# la-otra-salida: nor away from the other way off the goal is about.
 func _guide_arrow(goal: Objective.Goal) -> void:
-	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step)
+	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step) or goal.cell != TerrainQuery.NO_CELL
 	site_arrow.shelter = session.to_global(IslandLayout.cell_center(goal.cell)) if goal.cell != TerrainQuery.NO_CELL else Vector2.INF
 
 

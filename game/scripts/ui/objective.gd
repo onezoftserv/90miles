@@ -28,12 +28,17 @@ extends RefCounted
 ##   DELIVER    everything is in hand: "Lleva to' pa' la balsa".
 ##   AWAITED    everything is in the teammates' hands, nothing in this player's: "Otros traen lo que falta".
 ##   WORK       everything is in: "Dale a la balsa: 40%".
+##   WAY_FIX    la-otra-salida: no raft begun, and another way off already worked on (the stranded launch
+##              bailed out, La Vieja cut loose): what it still takes, "La lancha: 1/4 clavos", or with that
+##              in hand "Lleva to' pa' la lancha". Its cell leads the arrow.
+##   WAY_LEAVE  no raft built, and such a way ready: "Vete en la lancha".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, WAY_FIX, WAY_LEAVE }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
+const ROUTES_NAME: NodePath = ^"Routes"
 
 
 ## no-ha-pasado: the steps that are about getting under cover: the arrow to the raft waits meanwhile.
@@ -46,7 +51,8 @@ class Goal:
 	var line: String = ""
 	## cada-cual-lo-suyo: GATHER's thing by its short name ("sogas"), else "".
 	var thing: String = ""
-	## no-ha-pasado: STORM_ROOF's nearest cell under cover, NO_CELL when there is none or no need of one.
+	## Where the arrow leads instead of the raft: no-ha-pasado's nearest cell under cover for STORM_ROOF,
+	## la-otra-salida's other way off. NO_CELL when there is none or no need of one.
 	var cell: Vector2i = TerrainQuery.NO_CELL
 
 	func _init(goal_step: Step = Step.NONE, goal_line: String = "") -> void:
@@ -68,7 +74,8 @@ static func fallen(session: CoopSession, peer: int, text: HudText, locale: Strin
 
 
 ## The goal of `peer`'s player in `session`, on the island `layout` (null: no launch line), in `locale`.
-static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text: HudText, locale: String) -> Goal:
+## Without `other_ways` only the raft counts (the libreta's raft line).
+static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text: HudText, locale: String, other_ways: bool = true) -> Goal:
 	if session == null or not is_instance_valid(session):
 		return Goal.new()
 	var down: Goal = fallen(session, peer, text, locale)
@@ -89,10 +96,62 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 		if hurricane != null and hurricane.sea_closed():
 			return Goal.new(Step.STORM_WAIT, text.objective_line(&"storm_wait", locale))
 		return launch(session, layout, text, locale)
+	var way: RouteSighting = other_way(session, site) if other_ways else null
+	if way != null:
+		return _by_way(way, session, peer, hurricane != null and hurricane.sea_closed(), text, locale)
 	if site == null or site.recipe == null:
 		return Goal.new()
 	var body := session.body(peer)
 	return for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer), seat_of(session, peer))
+
+
+## la-otra-salida: the way off that takes the raft's place in the goal while the raft is not built, or null: a
+## carrier someone has begun to free, feed or mend and that takes every pair of hands on the island. One
+## ready to leave comes before one half done, and one half done counts only while `site` holds nothing.
+static func other_way(session: CoopSession, site: BuildSite) -> RouteSighting:
+	var routes := session.get_node_or_null(ROUTES_NAME) as IslandRoutes
+	if routes == null:
+		return null
+	var raft_begun: bool = site != null and (site.progress() > 0.0 or not site.deposited.is_empty() or not site.tags_deposited.is_empty())
+	var half: RouteSighting = null
+	for way: RouteSighting in routes.sightings.values():
+		if not is_instance_valid(way) or way.route == null or not way.route.needs_care() or way.spurned or way.gone or not (way.freed or way.fed > 0):
+			continue
+		if way.route.capacity_mode == RouteData.CapacityMode.FIXED and hands(session).size() > way.route.capacity:
+			continue
+		if way.ready_to_ride():
+			return way
+		if half == null and not raft_begun:
+			half = way
+	return half
+
+
+# The goal at `way`: leave in it (once the hurricane has passed, once the patrol cannot see it), go back to
+# it with what it takes next, or find that. Its cell leads the arrow.
+static func _by_way(way: RouteSighting, session: CoopSession, peer: int, sea_closed: bool, text: HudText, locale: String) -> Goal:
+	var name: String = text.prompt_label(StringName("route_%s" % way.route.id), locale)
+	var goal := Goal.new(Step.WAY_LEAVE, text.objective_line(&"way_leave", locale) % name)
+	if way.ready_to_ride():
+		if sea_closed:
+			goal = Goal.new(Step.STORM_WAIT, text.objective_line(&"storm_wait", locale))
+		elif way.route.seen_at_launch and LaunchSight.waits_for_dark(session, way.global_position):
+			goal = Goal.new(Step.WAIT_DARK, text.objective_line(&"wait_dark", locale))
+	else:
+		var takes: Array[StringName] = way.route.care_items_at(way.fed)
+		var step: Vector2i = way.route.care_step_progress(way.fed)
+		var body := session.body(peer)
+		var have: int = step.x
+		for id: StringName in takes:
+			have += _own(body.inventory if body != null else null, id) + _in_bags(mates_bags(session, peer), id)
+		if have >= step.y or takes.is_empty():
+			goal = Goal.new(Step.WAY_FIX, (text.objective_line(&"way_back", locale) % name).replace("pa' el ", "pa'l "))
+		else:
+			var things := PackedStringArray()
+			for id: StringName in takes:
+				things.append(_noun(id, locale).to_lower())
+			goal = Goal.new(Step.WAY_FIX, text.objective_line(&"way_fix", locale) % [name.left(1).to_upper() + name.substr(1), have, step.y, (" or " if locale.begins_with("en") else " o ").join(things)])
+	goal.cell = CreatureNav.cell_of(session.to_local(way.global_position))
+	return goal
 
 
 # What the hurricane asks of `peer`'s player now, or null while there is still time for the usual goals
