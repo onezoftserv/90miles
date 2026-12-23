@@ -74,6 +74,10 @@ func test_the_top_band_holds_together() -> void:
 				line = line % 100
 			elif key.begins_with("fallen"):
 				line = line % 130
+			elif key.begins_with("raise"):
+				line = line % ["Yusimí Caridad R", 90]
+			elif key == &"awaited_one":
+				line = line % "Yusimí Caridad R"
 			if line.length() > best.length():
 				best = line
 		longest.append(best)

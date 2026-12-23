@@ -102,6 +102,13 @@ func test_a_rematch_keeps_the_slots_and_a_newcomer_takes_what_is_left() -> void:
 	assert_eq(looks, {1: [1, ""], 9: [2, ""], 4: [0, ""]} as Dictionary[int, Array])
 
 
+func test_two_of_a_kept_run_who_had_the_same_slot_do_not_share_it() -> void:
+	var looks := CrewLooks.deal([1, 9, 4] as Array[int], {1: 0, 9: 1, 4: 1} as Dictionary[int, int], {} as Dictionary[int, String])
+	assert_eq(looks, {1: [0, ""], 9: [1, ""], 4: [2, ""]} as Dictionary[int, Array])
+	looks = CrewLooks.deal([1, 9, 7, 4] as Array[int], {1: 0, 9: 1, 4: 1} as Dictionary[int, int], {} as Dictionary[int, String])
+	assert_eq(looks, {1: [0, ""], 9: [1, ""], 7: [2, ""], 4: [3, ""]} as Dictionary[int, Array])
+
+
 func test_what_arrives_is_checked() -> void:
 	var sent: Dictionary = CrewLooks.with_roster({1: "Yuni", 5: "Papo"} as Dictionary[int, String], {1: [0, WOMAN], 5: [1, ""]} as Dictionary[int, Array])
 	assert_eq(CrewLooks.read(sent), {1: [0, WOMAN], 5: [1, ""]} as Dictionary[int, Array])
