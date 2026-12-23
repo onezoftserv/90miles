@@ -8,6 +8,7 @@
 script = ExtResource("4_effect")
 kind = 3
 meter = 1
+cause = &"poison"
 multiplier = 1.5
 duration_s = 60.0
 

@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_libreta_1"), SubResource("Line_tania_libreta_2")])
 
+[sub_resource type="Resource" id="Line_tania_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"tania_libreta_known_1"
+speaker_id = &"player"
+text_es = "Tania otra vez. Dice que salgo en el blog, sin nombre y con los pies en la foto. Hashtag Gracias."
+text_en = "Tania again. She says I'm on her blog: no name, just my feet in the picture. Hashtag Thanks."
+
+[sub_resource type="Resource" id="Line_tania_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"tania_libreta_known_2"
+speaker_id = &"player"
+text_es = "Tania se sabe el horario de la lancha mejor que la lancha. Hoy la regañó por llegar tarde."
+text_en = "Tania knows the patrol boat's schedule better than the patrol boat does. Today she scolded it for being late."
+
+[sub_resource type="Resource" id="Line_tania_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"tania_libreta_known_3"
+speaker_id = &"player"
+text_es = "Me encontré a Tania. Diez minutos de conversación, cuatro hashtags y ni una coma. La extrañaba."
+text_en = "Ran into Tania. Ten minutes of talk, four hashtags and not one comma. I'd missed her."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_libreta_known_1"), SubResource("Line_tania_libreta_known_2"), SubResource("Line_tania_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"tania_libreta"

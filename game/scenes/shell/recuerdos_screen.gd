@@ -36,10 +36,13 @@ const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
 const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
 const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
+## cada-oficio-cumple: a guest's own level eases nothing in somebody else's run.
+const LEVEL_OF_HOST: String = "En la partida de otro cuenta el nivel del anfitrión."
 const ONE_LEVEL: String = "un nivel"
 const LEVELS: String = "%s niveles"
 const COUNT_WORDS: PackedStringArray = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
-const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Milla más lejana: %d de %d"
+## cada-oficio-cumple: the runs that landed, with this player alive or not (the log says which).
+const RECORD_LINE: String = "Travesías: %d · Llegaron: %d · Milla más lejana: %d de %d"
 ## la-bitacora: the creature album's count, after the record.
 const ALBUM_PART: String = " · Álbum: %d de %d"
 const RECORD_NONE: String = "Todavía no has salido al mar."
@@ -301,11 +304,12 @@ func show_side(to: PageSide) -> void:
 
 ## sin-regalo: what Experiencia `level` eases, in the tuning's numbers, and how a run moves it:
 ## "Sed y hambre −9%, coco y madera +75% por isla, ..." at level 3. The shares are the islands'
-## own, so the late islands stay thinner than the early ones.
+## own, so the late islands stay thinner than the early ones. cada-oficio-cumple: and whose level counts in
+## somebody else's run.
 static func easing_text(level: int) -> String:
 	var tuning := Experiencia.tuning()
 	var at: int = Experiencia.clamp_level(level, tuning)
-	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
+	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)] + " " + Habla.t(LEVEL_OF_HOST)
 	if at <= 0:
 		return Habla.t(EASING_NONE) + " " + steps
 	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),

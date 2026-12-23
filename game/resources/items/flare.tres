@@ -20,8 +20,8 @@ effects = Array[ExtResource("3_effect")]([SubResource("Resource_decoy")])
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_flare")
-description_es = "Una bengala de bote salvavidas, de las que nadie devolvió. Tírala pa' donde tú mires: mientras arde, la lancha mira pa'llá y no pa' ti. Una sola vez."
-description_en = "A lifeboat flare, one of those nobody handed back. Throw it the way you face: while it burns, the patrol boat looks there and not at you. One use."
+description_es = "Una bengala de bote salvavidas, de las que nadie devolvió. Tírala en tierra, pa' donde tú mires: mientras arde, la lancha mira pa'llá y no pa' ti. Si ya te persigue en el agua, ni la mira. Una sola vez."
+description_en = "A lifeboat flare, one of those nobody handed back. Throw it onto land, the way you face: while it burns, the patrol boat looks there and not at you. If it's already chasing you in the water, it won't even look. One use."
 category = 3
 tags = Array[int]([2])
 weight = 0.3

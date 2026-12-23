@@ -145,7 +145,7 @@ func test_a_second_capture_on_the_visit_sets_the_player_down_on_the_same_beach()
 	assert_false(lines.has(&"captura_aqui_plural"))
 	assert_true(lines.has(&"captura_puerto"))
 	assert_eq(lines.back(), &"captura_aqui_acta", "the act closes the scene")
-	assert_false(lines.has(&"captura_return_singular"), "not sent back")
+	assert_false(_said("captura_return_"), "not sent back")
 	assert_same(shell.island, island_before, "the same island, not a new one")
 	assert_eq(shell.travel.history.current_index(), 1)
 	assert_same(session.get_node_or_null(NodePath(SandbarIsland.RAFT_SITE_NAME)), site, "its raft site as it was")
@@ -168,6 +168,11 @@ func test_a_second_capture_on_the_visit_sets_the_player_down_on_the_same_beach()
 	assert_eq(_boats().size(), 1, "as many boats come back as left")
 
 
+# Whether the scene said a line whose id begins with `prefix`, whichever of its ways (otra-planilla).
+func _said(prefix: String) -> bool:
+	return lines.any(func(id: StringName) -> bool: return String(id).begins_with(prefix))
+
+
 func test_a_crossing_landing_closes_the_acta() -> void:
 	await _start()
 	await _capture()
@@ -179,8 +184,8 @@ func test_a_crossing_landing_closes_the_acta() -> void:
 	assert_false(session.run_record.has_flag(CaptureScene.ACTA_FLAG), "a crossing's landing is a fresh visit")
 	await _capture()
 	await _play_out()
-	assert_true(lines.has(&"captura_return_singular"), "sent back again")
-	assert_false(lines.has(&"captura_aqui_singular"))
+	assert_true(_said("captura_return_singular"), "sent back again, in other words (otra-planilla)")
+	assert_false(_said("captura_aqui_"))
 	assert_eq(shell.island.layout.id, SANDBAR)
 
 
@@ -195,7 +200,7 @@ func test_a_good_plea_still_releases_onward_and_the_next_cay_starts_with_its_pat
 	await _play_out()
 	assert_true(lines.has(&"captura_plea_medico_singular"))
 	assert_true(lines.has(&"captura_release_singular_acta"), "the plea's release outranks staying")
-	assert_false(lines.has(&"captura_aqui_singular"))
+	assert_false(_said("captura_aqui_"))
 	assert_eq(shell.island.layout.id, COAST, "released on the next cay")
 	assert_true(_boats().is_empty(), "its boats are in port too")
 	assert_gt(_spawner().patrol_in_port_s(), 0.0)
@@ -220,7 +225,9 @@ func test_the_outcome_that_stays_has_no_travel_and_ranks_between_the_release_and
 		elif entry.on_enter_effects.any(func(e: EffectData) -> bool: return e.kind == EffectData.Kind.TRAVEL_NEXT_ISLAND):
 			release = entry
 		else:
-			returns.append(entry)
+			# otra-planilla: another way to say the same is the same outcome.
+			if not returns.any(func(kept: DialogueStateData) -> bool: return kept.conditions == entry.conditions):
+				returns.append(entry)
 	assert_not_null(stays, "an outcome for a visit that already has its acta")
 	assert_not_null(release)
 	assert_eq(returns.size(), 2, "the car's return and the plain one")

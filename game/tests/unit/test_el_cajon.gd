@@ -305,10 +305,8 @@ func test_solo_cooks_on_the_fogon() -> void:
 	assert_eq(body.inventory.count_id(&"driftwood"), 0)
 	assert_eq(body.inventory.count_id(&"dry_grass"), 0)
 	assert_false(stove.is_in_group(PlayerBody.FIRE_GROUP), "a tin can is no campfire")
-	# The pot, from the can of the next meal, and two fish.
-	body.inventory.add(&"caldero", 1)
-	_hold(&"caldero")
-	assert_true(stove.pot.mount(body), "the pot goes on the lit stove")
+	# lo-que-dice-la-mar: the pot it was made with stands on it (it asked for a second one before).
+	assert_true(stove.pot.mounted, "the pot is on the lit stove")
 	body.inventory.add(FISH, 2)
 	_hold(FISH)
 	assert_true(stove.pot.add_from(body))

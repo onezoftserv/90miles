@@ -8,8 +8,8 @@
 script = ExtResource("3_line")
 id = &"papo_libreta_1"
 speaker_id = &"player"
-text_es = "Papo, mecánico. Dice que le hizo tres balsas a otros. Esta vez se viene con nosotros."
-text_en = "Papo, mechanic. Says he built three rafts for other people. This time he's coming with us."
+text_es = "Papo, mecánico. Dice que les hizo tres balsas a otros. Ya le va tocando montarse en una."
+text_en = "Papo, mechanic. Says he built three rafts for other people. He's about due to ride in one."
 
 [sub_resource type="Resource" id="Line_papo_libreta_2"]
 script = ExtResource("3_line")
@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_libreta_1"), SubResource("Line_papo_libreta_2")])
 
+[sub_resource type="Resource" id="Line_papo_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"papo_libreta_known_1"
+speaker_id = &"player"
+text_es = "Papo otra vez, debajo de la lancha. Dice que son diez minutos. Los conozco: son los de la otra vez."
+text_en = "Papo again, under the boat. He says ten more minutes. I know those ten minutes: they're the ones from last time."
+
+[sub_resource type="Resource" id="Line_papo_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"papo_libreta_known_2"
+speaker_id = &"player"
+text_es = "Papo me hizo oír el ruido nuevo de la lancha. Es el mismo ruido. No tuve corazón pa' decírselo."
+text_en = "Papo had me listen to the boat's new noise. It's the same noise. I didn't have the heart to tell him."
+
+[sub_resource type="Resource" id="Line_papo_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"papo_libreta_known_3"
+speaker_id = &"player"
+text_es = "Papo dice que mi balsa suena a rodamiento. Las balsas no llevan rodamientos. Ahora lo oigo yo también."
+text_en = "Papo says my raft sounds like a bad bearing. Rafts don't have bearings. Now I hear it too."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_libreta_known_1"), SubResource("Line_papo_libreta_known_2"), SubResource("Line_papo_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"papo_libreta"

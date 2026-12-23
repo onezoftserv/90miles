@@ -970,6 +970,9 @@ func _abandon() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null:
 		saving.over()
+	var libreta := LibretaKeeper.of(session)
+	if libreta != null:
+		libreta.give_up()
 	back_to_title()
 
 
@@ -1032,9 +1035,14 @@ func _build_run(as_client: bool = false) -> void:
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
-		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		var host_perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+		GameState.experiencia_level = host_perfil.experiencia_level
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
+		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
+		if _going_on.is_empty() and saves_runs():
+			_read_before(run_save() if solo else group_save(), host_perfil)
+		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
 		sea_mile = _going_on.get("mile", 0)
 		session.world_state[CoopSession.SEA_MILE_KEY] = sea_mile
@@ -1245,6 +1253,16 @@ func _on_world_state(state: Dictionary) -> void:
 		Experiencia.apply_to(session.body(peer_id))
 
 
+# el-cuerpo-no-se-repite: a new run takes the place of the one kept in `save`. What was read in that one is in the
+# profile since it was left (RunSaveKeeper.leave), unless it was cut short, by a crash or a power cut.
+func _read_before(save: RunSave, perfil: Perfil) -> void:
+	var kept: Dictionary = _kept_in(save)
+	var heard: PackedStringArray = kept.get("now", {}).get("heard", PackedStringArray())
+	if not heard.is_empty() and kept["open"]:
+		perfil.keep_heard(heard)
+		perfil.save()
+
+
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
@@ -1420,7 +1438,8 @@ func _check_run_over() -> void:
 	made.mile = _furthest_mile()
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
-	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
+	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0)
 	# lo-ganado: the ending read is kept, then the summary says what is closest now.
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
@@ -1497,10 +1516,13 @@ func _process(_delta: float) -> void:
 
 
 ## What this peer's rider sees while waiting on the shore after their crossing ended: who is still
-## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting.
+## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting there.
 static func waiting_text(run_session: CoopSession) -> String:
 	var own := run_session.body(run_session.multiplayer.get_unique_id())
 	if own == null or not own.left_island or own.meters.dead:
+		return ""
+	# sin-gasolina: rowed away by the coast guard, not ahead of anybody: the HUD counts for them.
+	if SinGasolina.of(run_session).waits(own):
 		return ""
 	var names: Array[String] = []
 	for peer_id: int in run_session.peer_ids():

@@ -30,6 +30,8 @@ var tuning: DriftTuning = DriftTuning.standard()
 var mode: Mode = Mode.NONE
 ## Plan time when a navigator last began holding the course (-1: never), on every peer.
 var held_at_s: float = -1.0
+## con-mas-cuento: how many times this peer has seen the course taken up again on this crossing.
+var times_held: int = 0
 ## Host, las-rarezas: the party left knowing its position (the GPS's reading), so whoever is aboard
 ## holds the course as a navigator does.
 var fixed: bool = false
@@ -124,7 +126,7 @@ func line_for(crossing: Crossing, text: CrossingText, locale: String) -> String:
 		return ""
 	var now: float = crossing.elapsed_s
 	if mode == Mode.HELD and held_at_s >= 0.0 and now >= held_at_s - Crossing.EPSILON_S and now < held_at_s + text.line_s:
-		return CrossingText.pick(text.drift_held, locale)
+		return crossing.words.line(crossing.session(), "rumbo", text.drift_held, locale, maxi(times_held - 1, 0))
 	if warning(crossing.route):
 		return CrossingText.pick(text.drift_warn, locale)
 	return ""
@@ -133,6 +135,7 @@ func line_for(crossing: Crossing, text: CrossingText, locale: String) -> String:
 func _set_mode(next: Mode, crossing: Crossing) -> void:
 	if next == Mode.HELD and mode != Mode.HELD:
 		held_at_s = crossing.elapsed_s
+		times_held += 1
 	mode = next
 
 

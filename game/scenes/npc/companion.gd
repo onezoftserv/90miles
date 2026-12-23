@@ -165,6 +165,13 @@ func prompt_target(by: Node, locale: String) -> String:
 	return own.call(&"prompt_for", self, by, locale)
 
 
+## lo-que-dice-la-tarjeta: the tool `by` is missing to open the food in their hand for it, or NONE
+## (InteractPrompt.tool_lines asks an interactable's parent).
+func missing_tool(by: Node) -> DataEnums.Capability:
+	var own := keeper()
+	return own.call(&"missing_tool", data.companion, by) if own != null and data != null and alive else DataEnums.Capability.NONE
+
+
 ## The run's CompanionKeeper on this peer (the one in its group with this node's multiplayer), or
 ## null. Found by its group, so this scene loads nothing of the run's keepers.
 func keeper() -> Node:

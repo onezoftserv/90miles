@@ -10,6 +10,9 @@ extends Node
 
 signal crafted(recipe: RecipeData)
 
+## cada-oficio-cumple: the raft's plain mend, whose pace every repair hold takes (`mend_factor`).
+const MEND: StringName = &"raft_mend"
+
 var body: PlayerBody
 
 var _recipes: Dictionary[StringName, RecipeData] = {}
@@ -140,14 +143,30 @@ func can_craft(recipe: RecipeData) -> bool:
 ## Seconds the craft takes this player: a carried fast tool replaces the recipe's own time, and a
 ## player whose background has the recipe's skill works it `skill_speed_multiplier` times as fast
 ## (a Mecánico mends and builds the raft at 2×; escape-routes "Shared crafting", island-stop). A
-## background's manía may slow it (recetas-de-oficio: `Oficio.work_factor`).
+## background's manía may slow it (recetas-de-oficio: `Oficio.work_factor`). cada-oficio-cumple: a mend
+## takes the pliers' share too when they are in hand, as a well's does (ToolVerbs.repair_share).
 func recipe_time(recipe: RecipeData) -> float:
 	var fast := _fast_item(recipe)
 	if fast != null and fast.tool_action_time_s >= 0.0:
 		return _wet_hands(recipe, fast.tool_action_time_s)
-	# la-practica: each level of Construcción works the tuning's share faster, on top of both.
+	var seconds: float = recipe.time_s
+	if recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR:
+		seconds *= ToolVerbs.repair_share(body)
 	# papo: a companion who builds and mends twice as fast works a raft beside the player.
-	return _wet_hands(recipe, recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0) * Practica.work_factor(body, recipe) * CompanionSkill.work_factor_at(body, recipe)))
+	return _wet_hands(recipe, seconds / (own_factor(recipe) * CompanionSkill.work_factor_at(body, recipe)))
+
+
+## How many times as fast this player works `recipe` for who they are: the background's skill, its
+## manía with what they carry and the song they hear, and (la-practica) each level of Construcción.
+func own_factor(recipe: RecipeData) -> float:
+	return _skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0) * Practica.work_factor(body, recipe)
+
+
+## cada-oficio-cumple: how many times as fast this player mends the raft for who they are, which is how
+## fast they hold any other repair (RepairWork). 1 with no mend among the recipes.
+func mend_factor() -> float:
+	var mend := recipe_for(MEND, false)
+	return own_factor(mend) if mend != null else 1.0
 
 
 # empapao: wet hands light a fire slower (SoakTuning.wet_hands_factor, on the recipes it names).
@@ -257,7 +276,7 @@ func make_on_ground(spot: Vector2) -> Node2D:
 	if recipe == null:
 		return null
 	var inventory := body.inventory
-	var fast: bool = _fast_item(recipe) != null
+	var fast: int = _fast_slot(recipe)
 	for id: StringName in recipe.inputs:
 		inventory.remove_id(id, recipe.inputs[id])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
@@ -265,8 +284,8 @@ func make_on_ground(spot: Vector2) -> Node2D:
 	for capability: DataEnums.Capability in recipe.tools:
 		for i: int in recipe.tool_wear:
 			inventory.spend_use(inventory.capability_slot(capability))
-	if fast:
-		inventory.spend_use(inventory.capability_slot(recipe.fast_tool))
+	if fast >= 0:
+		inventory.spend_use(fast)
 	else:
 		body.meters.spend_energy(recipe.ground_energy)
 	var at: Vector2 = IslandLayout.cell_center(SitePlacer.cell_at(spot))
@@ -382,7 +401,7 @@ func _advance_site(delta: float) -> void:
 		_end_site_work()
 		return
 	var seconds := recipe_time(recipe)
-	var fast_used: bool = _fast_item(recipe) != null
+	var fast: int = _fast_slot(recipe)
 	var work_s: float = delta * _speed(recipe)
 	if seconds > 0.0:
 		work_s = minf(work_s, _site.work_room() * seconds)
@@ -393,8 +412,8 @@ func _advance_site(delta: float) -> void:
 			return
 	_site.work(1.0 if seconds <= 0.0 else work_s / seconds)
 	if _site.built:
-		if fast_used:
-			body.inventory.spend_use(body.inventory.capability_slot(recipe.fast_tool))
+		if fast >= 0:
+			body.inventory.spend_use(fast)
 		cancel()
 		crafted.emit(recipe)
 
@@ -444,7 +463,7 @@ func _finish(recipe: RecipeData) -> bool:
 	if not can_craft(recipe):
 		return false
 	var before: Array = inventory.to_net()
-	var fast_slot: int = inventory.capability_slot(recipe.fast_tool) if _fast_item(recipe) != null else -1
+	var fast: int = _fast_slot(recipe)
 	for id: StringName in recipe.inputs:
 		inventory.remove_id(id, recipe.inputs[id])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
@@ -452,8 +471,8 @@ func _finish(recipe: RecipeData) -> bool:
 	for capability: DataEnums.Capability in recipe.tools:
 		for i: int in recipe.tool_wear:
 			inventory.spend_use(inventory.capability_slot(capability))
-	if fast_slot >= 0:
-		inventory.spend_use(inventory.capability_slot(recipe.fast_tool))
+	if fast >= 0:
+		inventory.spend_use(fast)
 	if not recipe.output_item_id.is_empty():
 		var short: int = recipe.output_count - inventory.add(recipe.output_item_id, recipe.output_count)
 		if short > 0 and body.left_island:
@@ -468,12 +487,37 @@ func _finish(recipe: RecipeData) -> bool:
 
 
 func _fast_item(recipe: RecipeData) -> ItemData:
+	var slot: int = _fast_slot(recipe)
+	return body.inventory.item_for(body.inventory.slots[slot].item_id) if slot >= 0 else null
+
+
+# cada-oficio-cumple: the slot of the fast tool that works `recipe` and spends the use: the one in hand
+# when it can do it (the player chose it), else the quickest carried, the first on a tie. -1 with none.
+func _fast_slot(recipe: RecipeData) -> int:
 	if recipe.fast_tool == DataEnums.Capability.NONE:
-		return null
-	var slot: int = body.inventory.capability_slot(recipe.fast_tool)
-	if slot < 0:
-		return null
-	return body.inventory.item_for(body.inventory.slots[slot].item_id)
+		return -1
+	var held: int = ToolVerbs.held_slot(body)
+	if held != ToolVerbs.NO_SLOT and _is_fast(held, recipe):
+		return held
+	var best: int = -1
+	var best_s: float = INF
+	for index: int in body.inventory.slots.size():
+		if not _is_fast(index, recipe):
+			continue
+		var takes: float = body.inventory.item_for(body.inventory.slots[index].item_id).tool_action_time_s
+		if takes < 0.0:
+			takes = recipe.time_s
+		if best < 0 or takes < best_s:
+			best = index
+			best_s = takes
+	return best
+
+
+# Whether the item in slot `index` works now and has `recipe`'s fast tool's capability.
+func _is_fast(index: int, recipe: RecipeData) -> bool:
+	if not body.inventory.in_effect(index):
+		return false
+	return body.inventory.item_for(body.inventory.slots[index].item_id).capabilities.has(recipe.fast_tool)
 
 
 func _in_reach(node: Node2D) -> bool:

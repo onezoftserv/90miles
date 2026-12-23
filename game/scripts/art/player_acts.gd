@@ -202,8 +202,11 @@ func _listen_to_duels(look: PlayerLook, body: PlayerBody, session: CoopSession, 
 		if session.body(one) == body:
 			return session.body(other)
 		return session.body(one) if session.body(other) == body else null
-	game.round_began.connect(func(one: int, other: int) -> void:
-		var foe: PlayerBody = against.call(one, other)
+	game.told.connect(func(moment: Suertes.Moment, one: int, other: int) -> void:
+		if moment == Suertes.Moment.LOST:
+			_end_duel(look, body, session, one)
+			return
+		var foe: PlayerBody = against.call(one, other) if moment == Suertes.Moment.ROUND else null
 		if foe != null:
 			duel.begin(foe))
 	game.hands_shown.connect(func(one: int, other: int, hand: int, other_hand: int) -> void:
@@ -213,13 +216,16 @@ func _listen_to_duels(look: PlayerLook, body: PlayerBody, session: CoopSession, 
 	game.ended.connect(func(one: int, other: int) -> void:
 		if against.call(one, other) != null:
 			duel.end())
-	game.lost.connect(func(peer_id: int) -> void:
-		if not is_instance_valid(look) or not is_instance_valid(body) or duel.against() == null:
-			return
-		if session.body(peer_id) == body:
-			duel.lose()
-		elif session.body(peer_id) == duel.against():
-			duel.win(look))
+
+
+# `loser` lost a round: this body, or the one it plays against.
+func _end_duel(look: PlayerLook, body: PlayerBody, session: CoopSession, loser: int) -> void:
+	if not is_instance_valid(look) or not is_instance_valid(body) or duel.against() == null:
+		return
+	if session.body(loser) == body:
+		duel.lose()
+	elif session.body(loser) == duel.against():
+		duel.win(look)
 
 
 # ahi-te-va: a thing thrown to somebody whose hands are busy comes down on them first.

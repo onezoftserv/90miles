@@ -96,6 +96,7 @@ taken_lines_es = PackedStringArray("Detención efectuada. Continuamos el recorri
 taken_lines_en = PackedStringArray("Arrest made. Continuing the patrol.", "Arrest made. Anyone still at large, please take a number.", "Arrest made. Complaints are handled from four to ten past four.", "Arrest made. A glass of water will be offered, if we find the glass.")
 haul_tiles = 1.0
 haul_s = 2.0
+haul_hold_s = 10.0
 chase_break_tiles = 10.0
 landing_speed_tiles_s = 2.0
 point_search_s = 3.0

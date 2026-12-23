@@ -162,6 +162,10 @@ func leave() -> bool:
 	if _done or not save(false):
 		return false
 	_done = true
+	# el-cuerpo-no-se-repite: whatever run is played next, this one's words were read.
+	var libreta := LibretaKeeper.of(travel.session)
+	if libreta != null:
+		libreta.give_up()
 	return true
 
 
@@ -278,7 +282,10 @@ func _shared_cost() -> Dictionary:
 			kept_flags[id] = true
 	var pressure: SquallPressure = travel.session.sky.weather.pressure
 	var storm := HurricaneKeeper.of(travel.session)
+	var recuerdos := RecuerdosKeeper.of(travel.session)
 	return {
+		# el-cuerpo-no-se-repite: what this peer's player has read is read, also what the island takes back.
+		"heard": recuerdos.heard() if recuerdos != null else PackedStringArray(),
 		"storm_passed": storm != null and storm.gone,
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),

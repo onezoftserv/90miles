@@ -23,7 +23,7 @@ extends Node2D
 ## - la-marea-viva: on a king-tide run's island (the run flag MareaViva.FLAG, which the host sets
 ##   and every client holds) the flood comes in each day from MareaViva.from_s to until_s: the cells
 ##   of MareaViva.flood_cells read as shallows on every peer, and as it comes in the host washes away
-##   what lies on them (pick-ups, a pit's stash). Every peer reads the same flag and clock, so nothing
+##   what lies on them (pick-ups, a pit's stash), less what floats (ItemData.floats). Every peer reads the same flag and clock, so nothing
 ##   of its own is sent.
 ## - las-noventa-millas (weather-daynight "The last tide"): an island whose chain is submerged at
 ##   high tide (the final bar) floods instead: no band, no chamber, no cache. Each sand cell's ring
@@ -40,7 +40,7 @@ extends Node2D
 ##   the level reads as shallows and goes back to its built ground when the sea falls below it; while
 ##   the level is above 0 the band and the surged sand stay under water whatever the day's tide or the
 ##   king tide does (`is_surged`). On the host each rise puts out a fire, takes every pick-up lying
-##   there (the spawner removes it on every client) and moves a creature off a cell it cannot use.
+##   there that does not float (the spawner removes it on every client) and moves a creature off a cell it cannot use.
 ## The same with exactly one player offline: the peer is the host and nothing is sent.
 
 ## The tide turned on this peer (also the first reading after the island loads).
@@ -408,7 +408,7 @@ func _wash() -> void:
 		var item := node as Node2D
 		if item == null or item.is_queued_for_deletion() or not ("item_id" in item):
 			continue
-		if under.has(SitePlacer.cell_at(item.position)):
+		if under.has(SitePlacer.cell_at(item.position)) and not _floats(item):
 			washed_count += 1
 			item.queue_free()
 	for node: Node in _session.entities.get_children():
@@ -417,6 +417,15 @@ func _wash() -> void:
 			continue
 		if under.has(SitePlacer.cell_at(_session.to_local(pit.global_position))):
 			washed_count += int(pit.call("wash_away"))
+
+
+# lo-armado-cumple: whether the pick-up `item` floats (a tied bundle, a cooler): the water that takes the
+# rest leaves it, in shallows anyone wades to and on the sand again once the sea goes down.
+static func _floats(item: Node) -> bool:
+	if not ("item_id" in item):
+		return false
+	var data := GameState.content.get_entry(&"items", item.get(&"item_id")) as ItemData
+	return data != null and data.floats
 
 
 func is_host() -> bool:
@@ -636,8 +645,8 @@ func _surge_to(level: int) -> void:
 	surged.emit(level)
 
 
-# Host (el-ciclon): the surge takes every pick-up lying on `cells`; the spawner removes it on every
-# client.
+# Host (el-ciclon): the surge takes every pick-up lying on `cells` that does not float; the spawner
+# removes it on every client.
 func _sweep_pickups(cells: Array[Vector2i]) -> void:
 	if cells.is_empty() or _session == null or not is_instance_valid(_session) or _session.pickups == null:
 		return
@@ -648,7 +657,7 @@ func _sweep_pickups(cells: Array[Vector2i]) -> void:
 		var item := node as Node2D
 		if item == null or item.is_queued_for_deletion():
 			continue
-		if reached.has(CreatureNav.cell_of(_session.to_local(item.global_position))):
+		if reached.has(CreatureNav.cell_of(_session.to_local(item.global_position))) and not _floats(item):
 			item.queue_free()
 			swept_count += 1
 

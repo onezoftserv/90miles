@@ -43,12 +43,18 @@ target = 1
 meter = 6
 amount = 10.0
 
+[sub_resource type="Resource" id="Effect_give_cool"]
+script = ExtResource("1_effect")
+target = 1
+meter = 3
+amount = -10.0
+
 [sub_resource type="Resource" id="Use_give"]
 script = ExtResource("3_use")
 action = 1
 time_s = 1.0
 can_target_others = true
-effects = Array[ExtResource("1_effect")]([SubResource("Effect_revive"), SubResource("Effect_give_thirst"), SubResource("Effect_give_health")])
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_revive"), SubResource("Effect_give_thirst"), SubResource("Effect_give_health"), SubResource("Effect_give_cool")])
 
 [resource]
 script = ExtResource("2_item")

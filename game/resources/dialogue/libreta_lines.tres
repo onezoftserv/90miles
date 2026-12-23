@@ -60,11 +60,67 @@ speaker_id = &"player"
 text_es = "No le dijiste na' a nadie. Dejaste la llave bajo la maceta y una nota pa' tu hermana: «No me esperes a comer. Te llamo de allá». Son noventa millas."
 text_en = "You told nobody. You left the key under the flowerpot and a note for your sister: \"Don't hold dinner for me. I'll call from over there.\" It's ninety miles."
 
+[sub_resource type="Resource" id="Line_libreta_promise_9"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_9"
+speaker_id = &"player"
+text_es = "Tu tía te dio su receta de flan forrada en nailon. «Allá hay leche to' los días», te dijo. «No me hagas quedar mal». Se lo juraste. Son noventa millas."
+text_en = "Your aunt gave you her flan recipe, wrapped in plastic. \"They have milk every day over there,\" she said. \"Don't embarrass me.\" You swore you wouldn't. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_10"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_10"
+speaker_id = &"player"
+text_es = "Dejaste el perro con la vecina. Le explicaste to' bien despacio, y le prometiste volver a buscarlo. Te dio la pata: trato hecho. Son noventa millas."
+text_en = "You left the dog with the neighbor. You explained it all to him very slowly, and promised to come back for him. He gave you his paw: it's a deal. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_11"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_11"
+speaker_id = &"player"
+text_es = "Tu madrina habló con la Virgen de parte tuya, y quedaste debiendo un ramo de girasoles. «Grande», aclaró. «Que no parezca de la bodega». Son noventa millas."
+text_en = "Your godmother had a word with the Virgin for you, and now you owe her sunflowers. \"A big bunch,\" she said. \"Not a bodega-sized one.\" It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_12"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_12"
+speaker_id = &"player"
+text_es = "En el trabajo dijiste que ibas al baño. Eso fue el martes. A la compañera que te cubre le prometiste una postal, pa' pegarla en la taquilla. Son noventa millas."
+text_en = "At work you said you were going to the bathroom. That was Tuesday. You promised the coworker who's covering for you a postcard for her locker. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_13"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_13"
+speaker_id = &"player"
+text_es = "Tu primo te prestó su reloj «hasta que llegues». No da la hora desde el noventa y seis, pero lo quiere de vuelta. Con pila. Son noventa millas."
+text_en = "Your cousin lent you his watch \"till you get there.\" It hasn't told the time since ninety-six, but he wants it back. With a battery. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_14"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_14"
+speaker_id = &"player"
+text_es = "Tu padre no es de discursos. Revisó la balsa, le cambió una tabla y te dio sus botas. «Me las mandas de vuelta», dijo. «Nuevas». Son noventa millas."
+text_en = "Your father isn't one for speeches. He checked the raft, replaced a plank and gave you his boots. \"Send them back,\" he said. \"New.\" It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_15"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_15"
+speaker_id = &"player"
+text_es = "A los muchachos de la cuadra les prometiste una pelota de las buenas. Firmada, pidieron. ¿Por quién? Por ti, si no aparece nadie mejor. Son noventa millas."
+text_en = "You promised the kids on your block a real baseball. Signed, they said. By who? By you, if nobody better turns up. It's ninety miles."
+
+[sub_resource type="Resource" id="Line_libreta_promise_16"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_16"
+speaker_id = &"player"
+text_es = "Le debías cien pesos al bodeguero. Te los perdonó a cambio de una carta que diga si es verdad lo de los supermercados. Son noventa millas."
+text_en = "You owed the man at the bodega a hundred pesos. He let it go in exchange for a letter saying whether it's true about the supermarkets. It's ninety miles."
+
 [sub_resource type="Resource" id="State_promise"]
 script = ExtResource("2_ds")
 state = &"promise"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_1"), SubResource("Line_libreta_promise_2"), SubResource("Line_libreta_promise_3"), SubResource("Line_libreta_promise_4"), SubResource("Line_libreta_promise_5"), SubResource("Line_libreta_promise_6"), SubResource("Line_libreta_promise_7"), SubResource("Line_libreta_promise_8")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_1"), SubResource("Line_libreta_promise_2"), SubResource("Line_libreta_promise_3"), SubResource("Line_libreta_promise_4"), SubResource("Line_libreta_promise_5"), SubResource("Line_libreta_promise_6"), SubResource("Line_libreta_promise_7"), SubResource("Line_libreta_promise_8"), SubResource("Line_libreta_promise_9"), SubResource("Line_libreta_promise_10"), SubResource("Line_libreta_promise_11"), SubResource("Line_libreta_promise_12"), SubResource("Line_libreta_promise_13"), SubResource("Line_libreta_promise_14"), SubResource("Line_libreta_promise_15"), SubResource("Line_libreta_promise_16")])
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_1"]
 script = ExtResource("3_dl")
@@ -122,11 +178,67 @@ speaker_id = &"player"
 text_es = "Lo primero, llamar a tu hermana. Esa comida se enfrió hace días."
 text_en = "First thing, call your sister. That dinner went cold days ago."
 
+[sub_resource type="Resource" id="Line_libreta_promise_kept_9"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_9"
+speaker_id = &"player"
+text_es = "Lo primero, la leche. Después, los huevos. Una receta de la tía no se hace esperar."
+text_en = "First thing, the milk. Then the eggs. You don't keep your aunt's recipe waiting."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_10"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_10"
+speaker_id = &"player"
+text_es = "Averiguar cuánto cobran por un perro en avión. Un trato es un trato: el tuyo va en ventanilla."
+text_en = "Find out what a plane ticket costs for a dog. A deal's a deal: yours gets the window seat."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_11"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_11"
+speaker_id = &"player"
+text_es = "Lo primero, los girasoles. Un ramo grande, que la madrina va a pedir la foto."
+text_en = "First thing, the sunflowers. A big bunch. Your godmother's going to ask for a picture."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_12"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_12"
+speaker_id = &"player"
+text_es = "Comprar la postal. La más chillona que haya, pa' que se vea desde el pasillo."
+text_en = "Buy the postcard. The loudest one they've got, so you can see it from the hallway."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_13"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_13"
+speaker_id = &"player"
+text_es = "Lo primero, una pila de reloj. Tantos años parao, y ahora sí va a tener qué contar."
+text_en = "First thing, a watch battery. Stopped all those years, and now it'll finally have something to tell."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_14"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_14"
+speaker_id = &"player"
+text_es = "Lo primero, unas botas. Nuevas, como dijo él. Las viejas llegaron, y dicen que cumplieron."
+text_en = "First thing, a pair of boots. New, like he said. The old ones made it here, and they say they've done their part."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_15"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_15"
+speaker_id = &"player"
+text_es = "Lo primero, una pelota de las buenas y un bolígrafo. Después, a practicar la firma."
+text_en = "First thing, a real baseball and a pen. After that, practice your signature."
+
+[sub_resource type="Resource" id="Line_libreta_promise_kept_16"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_kept_16"
+speaker_id = &"player"
+text_es = "Entrar a un supermercado y contarlo to'. Va a hacer falta más papel."
+text_en = "Walk into a supermarket and write it all down. You're going to need more paper."
+
 [sub_resource type="Resource" id="State_promise_kept"]
 script = ExtResource("2_ds")
 state = &"promise_kept"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_kept_1"), SubResource("Line_libreta_promise_kept_2"), SubResource("Line_libreta_promise_kept_3"), SubResource("Line_libreta_promise_kept_4"), SubResource("Line_libreta_promise_kept_5"), SubResource("Line_libreta_promise_kept_6"), SubResource("Line_libreta_promise_kept_7"), SubResource("Line_libreta_promise_kept_8")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_kept_1"), SubResource("Line_libreta_promise_kept_2"), SubResource("Line_libreta_promise_kept_3"), SubResource("Line_libreta_promise_kept_4"), SubResource("Line_libreta_promise_kept_5"), SubResource("Line_libreta_promise_kept_6"), SubResource("Line_libreta_promise_kept_7"), SubResource("Line_libreta_promise_kept_8"), SubResource("Line_libreta_promise_kept_9"), SubResource("Line_libreta_promise_kept_10"), SubResource("Line_libreta_promise_kept_11"), SubResource("Line_libreta_promise_kept_12"), SubResource("Line_libreta_promise_kept_13"), SubResource("Line_libreta_promise_kept_14"), SubResource("Line_libreta_promise_kept_15"), SubResource("Line_libreta_promise_kept_16")])
 
 [sub_resource type="Resource" id="Line_libreta_stop_2_1"]
 script = ExtResource("3_dl")
@@ -156,11 +268,39 @@ speaker_id = &"player"
 text_es = "Todavía huelo a tierra. Mañana ya huelo a sal, y pasado mañana a quién sabe qué."
 text_en = "I still smell of land. Tomorrow I'll smell of salt, and the day after of who knows what."
 
+[sub_resource type="Resource" id="Line_libreta_stop_2_5"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_2_5"
+speaker_id = &"player"
+text_es = "Aquí la corriente no se va: te lleva. A ver cómo se lo explico a mi vieja."
+text_en = "Out here the current never goes off. It just carries you off. Let's see how I explain that to my vieja."
+
+[sub_resource type="Resource" id="Line_libreta_stop_2_6"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_2_6"
+speaker_id = &"player"
+text_es = "Saqué la cuenta de lo que falta y la doblé bien chiquita. Así por lo menos cabe en el bolsillo."
+text_en = "I worked out how far is left and folded it up very small. At least that way it fits in my pocket."
+
+[sub_resource type="Resource" id="Line_libreta_stop_2_7"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_2_7"
+speaker_id = &"player"
+text_es = "Un tramo de viaje y ya tengo opinión sobre el mar. Le sobra sal y le falta acera."
+text_en = "One stretch in, and I already have opinions about the sea. Too much salt, not enough sidewalk."
+
+[sub_resource type="Resource" id="Line_libreta_stop_2_8"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_2_8"
+speaker_id = &"player"
+text_es = "Un cangrejo me preguntó de parte de quién venía. Le dije que de parte mía. Es la primera vez que lo digo."
+text_en = "A crab asked me who sent me. I told it I sent myself. First time I've ever said that."
+
 [sub_resource type="Resource" id="State_stop_2"]
 script = ExtResource("2_ds")
 state = &"stop_2"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_2_1"), SubResource("Line_libreta_stop_2_2"), SubResource("Line_libreta_stop_2_3"), SubResource("Line_libreta_stop_2_4")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_2_1"), SubResource("Line_libreta_stop_2_2"), SubResource("Line_libreta_stop_2_3"), SubResource("Line_libreta_stop_2_4"), SubResource("Line_libreta_stop_2_5"), SubResource("Line_libreta_stop_2_6"), SubResource("Line_libreta_stop_2_7"), SubResource("Line_libreta_stop_2_8")])
 
 [sub_resource type="Resource" id="Line_libreta_stop_3_1"]
 script = ExtResource("3_dl")
@@ -190,18 +330,46 @@ speaker_id = &"player"
 text_es = "Un coco pa' desayunar, un coco pa' almorzar. La dieta ya la conocía: na' más cambió el paisaje."
 text_en = "A coconut for breakfast, a coconut for lunch. I knew the diet already: only the view changed."
 
+[sub_resource type="Resource" id="Line_libreta_stop_3_5"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_3_5"
+speaker_id = &"player"
+text_es = "Ya le cogí el ritmo: cruza, sécate, maldice, descansa. Maldecir es lo que mejor me sale."
+text_en = "I've got the rhythm now: cross, dry off, curse, rest. Cursing is the one I'm best at."
+
+[sub_resource type="Resource" id="Line_libreta_stop_3_6"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_3_6"
+speaker_id = &"player"
+text_es = "Tengo arena en sitios donde yo no sabía que tenía sitios."
+text_en = "I've got sand in places I didn't know I had places."
+
+[sub_resource type="Resource" id="Line_libreta_stop_3_7"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_3_7"
+speaker_id = &"player"
+text_es = "Hoy me hablé en voz alta y me contesté con educación. En mi casa nadie contesta tan rápido."
+text_en = "Today I talked to myself out loud and got a polite answer. Nobody at home ever answers me that fast."
+
+[sub_resource type="Resource" id="Line_libreta_stop_3_8"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_3_8"
+speaker_id = &"player"
+text_es = "El mar no tiene hora de almuerzo ni cartelito de «vuelvo enseguida». Da gusto. Da miedo, pero da gusto."
+text_en = "The sea has no lunch hour and no \"back in five minutes\" sign. It's lovely. Scary, but lovely."
+
 [sub_resource type="Resource" id="State_stop_3"]
 script = ExtResource("2_ds")
 state = &"stop_3"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_3_1"), SubResource("Line_libreta_stop_3_2"), SubResource("Line_libreta_stop_3_3"), SubResource("Line_libreta_stop_3_4")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_3_1"), SubResource("Line_libreta_stop_3_2"), SubResource("Line_libreta_stop_3_3"), SubResource("Line_libreta_stop_3_4"), SubResource("Line_libreta_stop_3_5"), SubResource("Line_libreta_stop_3_6"), SubResource("Line_libreta_stop_3_7"), SubResource("Line_libreta_stop_3_8")])
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_1"]
 script = ExtResource("3_dl")
 id = &"libreta_stop_4_1"
 speaker_id = &"player"
-text_es = "La balsa cruje de noche como la cama de mi abuela. Las dos aguantan más de lo que parece."
-text_en = "The raft creaks at night like my abuela's bed. Both hold more than you'd think."
+text_es = "Los huesos me crujen de noche como la cama de mi abuela. Aguantan, igual que ella, más de lo que parece."
+text_en = "My bones creak at night like my abuela's bed. Both hold more than you'd think."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_2"]
 script = ExtResource("3_dl")
@@ -214,8 +382,8 @@ text_en = "I dreamed of a pan con bistec. I woke up chewing the rope."
 script = ExtResource("3_dl")
 id = &"libreta_stop_4_3"
 speaker_id = &"player"
-text_es = "Le hablo a la balsa desde ayer. Lo malo es que tiene razón en casi to'."
-text_en = "I've been talking to the raft since yesterday. The bad part is she's right about nearly everything."
+text_es = "Le hablo al mar desde ayer. Lo malo es que tiene razón en casi to'."
+text_en = "I've been talking to the sea since yesterday. The bad part is it's right about nearly everything."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_4"]
 script = ExtResource("3_dl")
@@ -224,11 +392,39 @@ speaker_id = &"player"
 text_es = "En mi casa a esta hora 'tán viendo la novela, si no se fue la luz. Aquí la luz no se va: se pone."
 text_en = "At home right now they're watching the novela, if the power's not out. Here the light doesn't go out: it sets."
 
+[sub_resource type="Resource" id="Line_libreta_stop_4_5"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_4_5"
+speaker_id = &"player"
+text_es = "Me duele to' lo que tengo, y dos o tres cosas que me parece que son prestadas."
+text_en = "Everything I own hurts, plus two or three things I think are borrowed."
+
+[sub_resource type="Resource" id="Line_libreta_stop_4_6"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_4_6"
+speaker_id = &"player"
+text_es = "Soñé que iba en guagua pa' mi casa. Desperté y el chofer era yo."
+text_en = "I dreamed I was on the guagua home. I woke up, and the driver was me."
+
+[sub_resource type="Resource" id="Line_libreta_stop_4_7"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_4_7"
+speaker_id = &"player"
+text_es = "El pan de la bodega nunca me supo a na'. Hoy lo extrañé con nombre y dos apellidos."
+text_en = "Bodega bread never tasted like anything. Today I missed it by first, middle and last name."
+
+[sub_resource type="Resource" id="Line_libreta_stop_4_8"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_4_8"
+speaker_id = &"player"
+text_es = "A estas alturas ya saludo a las olas por su nombre. A algunas no les hablo."
+text_en = "By now I greet the waves by name. Some of them I'm not speaking to."
+
 [sub_resource type="Resource" id="State_stop_4"]
 script = ExtResource("2_ds")
 state = &"stop_4"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_4_1"), SubResource("Line_libreta_stop_4_2"), SubResource("Line_libreta_stop_4_3"), SubResource("Line_libreta_stop_4_4")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_4_1"), SubResource("Line_libreta_stop_4_2"), SubResource("Line_libreta_stop_4_3"), SubResource("Line_libreta_stop_4_4"), SubResource("Line_libreta_stop_4_5"), SubResource("Line_libreta_stop_4_6"), SubResource("Line_libreta_stop_4_7"), SubResource("Line_libreta_stop_4_8")])
 
 [sub_resource type="Resource" id="Line_libreta_stop_5_1"]
 script = ExtResource("3_dl")
@@ -258,11 +454,39 @@ speaker_id = &"player"
 text_es = "Días sin ver un cartel con una consigna. El mar no promete na', y por eso le creo."
 text_en = "Days without seeing a billboard with a slogan. The sea promises nothing, and that's why I believe it."
 
+[sub_resource type="Resource" id="Line_libreta_stop_5_5"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_5_5"
+speaker_id = &"player"
+text_es = "Del otro lao del agua hay gente quejándose del tráfico. Ojalá me toque."
+text_en = "On the other side of this water, people are complaining about the traffic. I can't wait for my turn."
+
+[sub_resource type="Resource" id="Line_libreta_stop_5_6"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_5_6"
+speaker_id = &"player"
+text_es = "Se me puso la piel de madera. Las matas de la orilla dicen que somos parientes."
+text_en = "My skin's turned to wood. The trees on the shore say we're related."
+
+[sub_resource type="Resource" id="Line_libreta_stop_5_7"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_5_7"
+speaker_id = &"player"
+text_es = "Practiqué lo que voy a decir cuando llegue. Por ahora tengo «buenas» y un abrazo."
+text_en = "I practiced what I'm going to say when I get there. So far I've got \"hello\" and a hug."
+
+[sub_resource type="Resource" id="Line_libreta_stop_5_8"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_5_8"
+speaker_id = &"player"
+text_es = "Llevo días sin hacer una cola. Me puse un rato detrás de una gaviota, pa' no perder la costumbre."
+text_en = "I haven't stood in a line for days. I got behind a gull for a while, just to stay in practice."
+
 [sub_resource type="Resource" id="State_stop_5"]
 script = ExtResource("2_ds")
 state = &"stop_5"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_5_1"), SubResource("Line_libreta_stop_5_2"), SubResource("Line_libreta_stop_5_3"), SubResource("Line_libreta_stop_5_4")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_5_1"), SubResource("Line_libreta_stop_5_2"), SubResource("Line_libreta_stop_5_3"), SubResource("Line_libreta_stop_5_4"), SubResource("Line_libreta_stop_5_5"), SubResource("Line_libreta_stop_5_6"), SubResource("Line_libreta_stop_5_7"), SubResource("Line_libreta_stop_5_8")])
 
 [sub_resource type="Resource" id="Line_libreta_stop_6_1"]
 script = ExtResource("3_dl")
@@ -282,8 +506,8 @@ text_en = "At night there's a glow to the north that isn't the moon. I won't wri
 script = ExtResource("3_dl")
 id = &"libreta_stop_6_3"
 speaker_id = &"player"
-text_es = "Me queda un cuarto de camino y media balsa. Las cuentas no dan. Allá atrás nunca dieron, y aquí 'toy."
-text_en = "I've got a quarter of the way left and half a raft. The numbers don't add up. Back there they never did, and here I am."
+text_es = "Me queda un cuarto de camino y ni un cuarto de fuerzas. Las cuentas no dan. Allá atrás nunca dieron, y aquí 'toy."
+text_en = "A quarter of the way left, and less than that of me. The numbers don't add up. Back there they never did, and here I am."
 
 [sub_resource type="Resource" id="Line_libreta_stop_6_4"]
 script = ExtResource("3_dl")
@@ -292,11 +516,39 @@ speaker_id = &"player"
 text_es = "Ya no me acuerdo a qué sabe el agua fría. Dicen que allá sale de la pared, y con hielo."
 text_en = "I can't remember what cold water tastes like. They say over there it comes out of the wall, with ice."
 
+[sub_resource type="Resource" id="Line_libreta_stop_6_5"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_6_5"
+speaker_id = &"player"
+text_es = "Huele distinto. No sé si es la Florida o que por fin se me secó la ropa."
+text_en = "It smells different. Either that's Florida, or my clothes finally dried."
+
+[sub_resource type="Resource" id="Line_libreta_stop_6_6"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_6_6"
+speaker_id = &"player"
+text_es = "Falta tan poco que me puse a peinarme. El peine entregó tres dientes en el primer nudo."
+text_en = "I'm so close I started combing my hair. The comb gave up three teeth on the first knot."
+
+[sub_resource type="Resource" id="Line_libreta_stop_6_7"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_6_7"
+speaker_id = &"player"
+text_es = "Le prometí al mar que no lo cambio por una piscina. Nos reímos un buen rato, él y yo."
+text_en = "I promised the sea I'd never trade it in for a swimming pool. We both had a good laugh."
+
+[sub_resource type="Resource" id="Line_libreta_stop_6_8"]
+script = ExtResource("3_dl")
+id = &"libreta_stop_6_8"
+speaker_id = &"player"
+text_es = "Me puse a contar estrellas pa' no contar millas. Perdí las dos cuentas y dormí de lo más bien."
+text_en = "I counted stars so I wouldn't count miles. I lost track of both and slept just fine."
+
 [sub_resource type="Resource" id="State_stop_6"]
 script = ExtResource("2_ds")
 state = &"stop_6"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_6_1"), SubResource("Line_libreta_stop_6_2"), SubResource("Line_libreta_stop_6_3"), SubResource("Line_libreta_stop_6_4")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_6_1"), SubResource("Line_libreta_stop_6_2"), SubResource("Line_libreta_stop_6_3"), SubResource("Line_libreta_stop_6_4"), SubResource("Line_libreta_stop_6_5"), SubResource("Line_libreta_stop_6_6"), SubResource("Line_libreta_stop_6_7"), SubResource("Line_libreta_stop_6_8")])
 
 [sub_resource type="Resource" id="Line_libreta_other_1"]
 script = ExtResource("3_dl")
@@ -316,8 +568,8 @@ text_en = "Water on every side and not a drop. The sea is the biggest bodega I'v
 script = ExtResource("3_dl")
 id = &"libreta_other_3"
 speaker_id = &"player"
-text_es = "Amarré la balsa otra vez. Los nudos y yo ya nos tuteamos."
-text_en = "Lashed the raft again. The knots and I are on first-name terms now."
+text_es = "Amarré to' lo mío otra vez. Los nudos y yo ya nos tuteamos."
+text_en = "Tied up my things again. The knots and I are on first-name terms now."
 
 [sub_resource type="Resource" id="Line_libreta_other_4"]
 script = ExtResource("3_dl")
@@ -346,11 +598,32 @@ speaker_id = &"player"
 text_es = "Toqué tierra sin verme las manos. Como en los apagones, pero con más estrellas."
 text_en = "I touched land without seeing my own hands. Like the blackouts, but with more stars."
 
+[sub_resource type="Resource" id="Line_libreta_night_3"]
+script = ExtResource("3_dl")
+id = &"libreta_night_3"
+speaker_id = &"player"
+text_es = "Llegué de noche, y nadie me preguntó qué horas son esas de llegar. Se extraña."
+text_en = "I got in at night, and nobody asked if I knew what time it was. You miss that."
+
+[sub_resource type="Resource" id="Line_libreta_night_4"]
+script = ExtResource("3_dl")
+id = &"libreta_night_4"
+speaker_id = &"player"
+text_es = "Desembarqué a oscuras. Le di las buenas noches a un tronco y le pedí permiso a un cangrejo."
+text_en = "I came ashore in the dark. Said good evening to a log and excuse me to a crab."
+
+[sub_resource type="Resource" id="Line_libreta_night_5"]
+script = ExtResource("3_dl")
+id = &"libreta_night_5"
+speaker_id = &"player"
+text_es = "De noche to's los cayos son el mismo: uno donde te das en el dedo chiquito."
+text_en = "At night every cay is the same one: the one where you stub your little toe."
+
 [sub_resource type="Resource" id="State_night"]
 script = ExtResource("2_ds")
 state = &"night"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_night_1"), SubResource("Line_libreta_night_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_night_1"), SubResource("Line_libreta_night_2"), SubResource("Line_libreta_night_3"), SubResource("Line_libreta_night_4"), SubResource("Line_libreta_night_5")])
 
 [sub_resource type="Resource" id="Line_libreta_worn_1"]
 script = ExtResource("3_dl")
@@ -366,18 +639,39 @@ speaker_id = &"player"
 text_es = "Conté los nudos que quedan. Es más rápido que contar los que se soltaron."
 text_en = "I counted the knots that are left. It's quicker than counting the ones that came loose."
 
+[sub_resource type="Resource" id="Line_libreta_worn_3"]
+script = ExtResource("3_dl")
+id = &"libreta_worn_3"
+speaker_id = &"player"
+text_es = "La balsa y yo llegamos igual: con un nudo bueno y los demás de adorno."
+text_en = "The raft and I got here in the same shape: one good knot, and the rest are for show."
+
+[sub_resource type="Resource" id="Line_libreta_worn_4"]
+script = ExtResource("3_dl")
+id = &"libreta_worn_4"
+speaker_id = &"player"
+text_es = "Por el camino se me quedó un pedazo de balsa. Si alguien lo encuentra, que lo aproveche: flota."
+text_en = "I left a piece of raft somewhere on the way. Whoever finds it is welcome to it: it floats."
+
+[sub_resource type="Resource" id="Line_libreta_worn_5"]
+script = ExtResource("3_dl")
+id = &"libreta_worn_5"
+speaker_id = &"player"
+text_es = "Ya no es que a la balsa le entre agua: es que al agua le entra balsa."
+text_en = "This raft isn't taking on water anymore. The water's taking on raft."
+
 [sub_resource type="Resource" id="State_worn"]
 script = ExtResource("2_ds")
 state = &"worn"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_worn_1"), SubResource("Line_libreta_worn_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_worn_1"), SubResource("Line_libreta_worn_2"), SubResource("Line_libreta_worn_3"), SubResource("Line_libreta_worn_4"), SubResource("Line_libreta_worn_5")])
 
 [sub_resource type="Resource" id="Line_libreta_mourning_1"]
 script = ExtResource("3_dl")
 id = &"libreta_mourning_1"
 speaker_id = &"player"
-text_es = "Hoy somos menos en la balsa. Remé por su lado también. Hasta la bronca por el remo se extraña."
-text_en = "There are fewer of us on the raft today. I rowed their side too. I even miss the fights over the oar."
+text_es = "Hoy somos menos. Hice lo suyo y lo mío. Hasta la bronca por quién se levantaba primero se extraña."
+text_en = "There are fewer of us today. I did their chores and mine. I even miss the fights over who got up first."
 
 [sub_resource type="Resource" id="Line_libreta_mourning_2"]
 script = ExtResource("3_dl")
@@ -393,11 +687,32 @@ speaker_id = &"player"
 text_es = "Su nombre va conmigo hasta la otra orilla. Y sin pagar pasaje, como le gustaba."
 text_en = "Their name is coming with me to the other shore. Riding free, just how they liked it."
 
+[sub_resource type="Resource" id="Line_libreta_mourning_4"]
+script = ExtResource("3_dl")
+id = &"libreta_mourning_4"
+speaker_id = &"player"
+text_es = "Me salió su canción, la que yo no soportaba en el viaje. La canté entera, y con los mismos gallos."
+text_en = "I caught myself singing their song, the one I couldn't stand on the way here. I sang it all, wrong notes included."
+
+[sub_resource type="Resource" id="Line_libreta_mourning_5"]
+script = ExtResource("3_dl")
+id = &"libreta_mourning_5"
+speaker_id = &"player"
+text_es = "Le sigo guardando el chiste del día. El de hoy era malo. Me lo hubiera celebrado igual, por fastidiar."
+text_en = "I still save them the joke of the day. Today's was bad. They'd have laughed anyway, just to annoy me."
+
+[sub_resource type="Resource" id="Line_libreta_mourning_6"]
+script = ExtResource("3_dl")
+id = &"libreta_mourning_6"
+speaker_id = &"player"
+text_es = "En su puesto va ahora la jaba. No ayuda, no ronca y no protesta. Qué aburrimiento."
+text_en = "The bag rides in their spot now. It doesn't help, doesn't snore and doesn't complain. What a bore."
+
 [sub_resource type="Resource" id="State_mourning"]
 script = ExtResource("2_ds")
 state = &"mourning"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_mourning_1"), SubResource("Line_libreta_mourning_2"), SubResource("Line_libreta_mourning_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_mourning_1"), SubResource("Line_libreta_mourning_2"), SubResource("Line_libreta_mourning_3"), SubResource("Line_libreta_mourning_4"), SubResource("Line_libreta_mourning_5"), SubResource("Line_libreta_mourning_6")])
 
 [sub_resource type="Resource" id="Line_libreta_landing_1"]
 script = ExtResource("3_dl")
@@ -427,11 +742,39 @@ speaker_id = &"player"
 text_es = "Me senté en la arena y no hice na' un rato largo. Noventa millas. Ya mañana veo qué se hace con una vida entera."
 text_en = "I sat on the sand and did nothing for a long while. Ninety miles. Tomorrow I'll see what one does with a whole life."
 
+[sub_resource type="Resource" id="Line_libreta_landing_5"]
+script = ExtResource("3_dl")
+id = &"libreta_landing_5"
+speaker_id = &"player"
+text_es = "Pisé tierra y me dio mareo. Tanto mar, pa' que lo que se mueva sea la Florida."
+text_en = "I stepped on land and got dizzy. All that sea, and the thing that's moving is Florida."
+
+[sub_resource type="Resource" id="Line_libreta_landing_6"]
+script = ExtResource("3_dl")
+id = &"libreta_landing_6"
+speaker_id = &"player"
+text_es = "Lo primero que vi fue un cartel en inglés. No entendí na' y me gustó muchísimo."
+text_en = "The first thing I saw was a sign in English. I didn't understand a word, and I loved it."
+
+[sub_resource type="Resource" id="Line_libreta_landing_7"]
+script = ExtResource("3_dl")
+id = &"libreta_landing_7"
+speaker_id = &"player"
+text_es = "Alguien me preguntó si 'taba bien. Lo pensé un rato, en serio. Sí."
+text_en = "Somebody asked me if I was okay. I gave it some real thought. Yes."
+
+[sub_resource type="Resource" id="Line_libreta_landing_8"]
+script = ExtResource("3_dl")
+id = &"libreta_landing_8"
+speaker_id = &"player"
+text_es = "Se acabaron las noventa millas. Ahora tengo los brazos libres y no sé dónde ponerlos."
+text_en = "The ninety miles are over. Now my arms are free, and I don't know where to put them."
+
 [sub_resource type="Resource" id="State_landing"]
 script = ExtResource("2_ds")
 state = &"landing"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landing_1"), SubResource("Line_libreta_landing_2"), SubResource("Line_libreta_landing_3"), SubResource("Line_libreta_landing_4")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landing_1"), SubResource("Line_libreta_landing_2"), SubResource("Line_libreta_landing_3"), SubResource("Line_libreta_landing_4"), SubResource("Line_libreta_landing_5"), SubResource("Line_libreta_landing_6"), SubResource("Line_libreta_landing_7"), SubResource("Line_libreta_landing_8")])
 
 [sub_resource type="Resource" id="Line_libreta_left_note_1"]
 script = ExtResource("3_dl")

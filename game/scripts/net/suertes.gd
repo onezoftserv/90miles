@@ -8,14 +8,15 @@ extends Node
 
 ## What this peer shows changed: a dare, a game, its hands or its end.
 signal changed
-## Every peer, for the drawing and the sound (la-gente-tambien): two players begin a round, both show their
-## hands, `peer_id` lost, and it is over.
-signal round_began(one: int, other: int)
+## Every peer, for the drawing (la-gente-tambien): both show their hands, and it is over. What else happens `told` says.
 signal hands_shown(one: int, other: int, hand: int, other_hand: int)
-signal lost(peer_id: int)
 signal ended(one: int, other: int)
+## Every peer: a game between any two came to `moment`: `one` dares `other`, a round of theirs begins, their hands are
+## shown, `one` lost to `other` (0 when this peer joined after their last round began), or nobody did.
+signal told(moment: Moment, one: int, other: int)
 
 enum Hand { ROCK, PAPER, SCISSORS }
+enum Moment { DARE, ROUND, HANDS, LOST, DRAW }
 
 const NODE_NAME: StringName = &"Suertes"
 const TILE_PX: float = 16.0
@@ -44,6 +45,8 @@ var chosen: int = NONE
 var dared_by: int = 0
 var dared_left_s: float = 0.0
 
+# Every peer: who plays whom, both ways.
+var _facing: Dictionary[int, int] = {}
 var _games: Array[Game] = []
 # Host: whom each player dared, and when.
 var _dares: Dictionary[int, int] = {}
@@ -232,6 +235,7 @@ func _end(game: Game) -> void:
 @rpc("authority", "call_local", "reliable")
 func show_dare(peer_id: int, other: int) -> void:
 	_say(peer_id, SuertesTuning.pair(tuning.dare, _locale()))
+	told.emit(Moment.DARE, peer_id, other)
 	if other == multiplayer.get_unique_id():
 		dared_by = peer_id
 		dared_left_s = tuning.dare_stands_s
@@ -240,7 +244,9 @@ func show_dare(peer_id: int, other: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func show_round(one: int, other: int) -> void:
-	round_began.emit(one, other)
+	_facing[one] = other
+	_facing[other] = one
+	told.emit(Moment.ROUND, one, other)
 	var own: int = multiplayer.get_unique_id()
 	if own != one and own != other:
 		return
@@ -256,6 +262,7 @@ func show_hands(one: int, other: int, hand: int, other_hand: int) -> void:
 	_say(one, SuertesTuning.pick(tuning.hands_es, tuning.hands_en, hand, _locale()))
 	_say(other, SuertesTuning.pick(tuning.hands_es, tuning.hands_en, other_hand, _locale()))
 	hands_shown.emit(one, other, hand, other_hand)
+	told.emit(Moment.HANDS, one, other)
 	if against != 0 and [one, other].has(multiplayer.get_unique_id()):
 		choose_left_s = 0.0
 		changed.emit()
@@ -264,17 +271,20 @@ func show_hands(one: int, other: int, hand: int, other_hand: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func show_loser(peer_id: int, index: int) -> void:
 	_say(peer_id, SuertesTuning.pick(tuning.lost_es, tuning.lost_en, index, _locale()))
-	lost.emit(peer_id)
+	told.emit(Moment.LOST, peer_id, _facing.get(peer_id, 0))
 
 
 @rpc("authority", "call_local", "reliable")
-func show_draw(one: int, _other: int) -> void:
+func show_draw(one: int, other: int) -> void:
 	_say(one, SuertesTuning.pair(tuning.drawn, _locale()))
+	told.emit(Moment.DRAW, one, other)
 
 
 @rpc("authority", "call_local", "reliable")
 func show_end(one: int, other: int) -> void:
 	ended.emit(one, other)
+	_facing.erase(one)
+	_facing.erase(other)
 	if [one, other].has(multiplayer.get_unique_id()):
 		against = 0
 		chosen = NONE

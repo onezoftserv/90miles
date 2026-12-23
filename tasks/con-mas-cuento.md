@@ -1,0 +1,2 @@
+## 7. Milestone E
+- [x] `con-mas-cuento`: what a returning player still read in every run, in other words (2026-12-22). Chosen by writing down every text on the screen over 21 runs: the cutter's hails (27 instead of nine), what each crossing opens with, the jobs at sea, a rock, a swell, the far smoke, the crabs and the gull. The second rock of a crossing no longer repeats the first. What comes several times a run has six to nine ways. 86 lines in Spanish and English; the orders read at a glance keep one wording.

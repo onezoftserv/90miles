@@ -13,7 +13,10 @@ const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const MATES: Array[StringName] = [&"papo", &"dayana", &"el_chino", &"alfredo", &"marisol", &"tania", &"tomas", &"yusnavy", &"yunior", &"ramon"]
 ## What a companion has something to say about, and what everybody else has.
 const MATE_TOPICS: Array[StringName] = [&"murio", &"companero_murio", &"volvio", &"turbonada", &"neblina", &"caloron", &"rota",
-	&"companero_quedo", &"acta", &"ciclon", &"final", &"cielo", &"manglar", &"faro", &"piedra", &"naufragio"]
+	&"companero_quedo", &"acta", &"ciclon",
+	# lo-que-hicimos: what the party did.
+	&"tigre", &"cocodrilo", &"chalupa", &"chapuzon", &"robo", &"boda", &"favor", &"concurso", &"avioneta", &"fardo", &"nevera", &"sala",
+	&"cola", &"domino", &"multa", &"final", &"cielo", &"manglar", &"faro", &"piedra", &"naufragio"]
 ## Who says little: Rosita's talk is all about her hurricane, and la señora is met before any trouble.
 const FEW: Dictionary[StringName, int] = {&"rosita": 2, &"senora_del_cayo": 3}
 const OTHER_TOPICS: int = 5

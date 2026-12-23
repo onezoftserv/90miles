@@ -104,7 +104,7 @@ func _place(delta: float) -> Rect2:
 	var point: Vector2 = _at(people[0])
 	if SiteArrow.VIEW.has_point(point):
 		return Rect2()
-	var frame: Rect2 = SiteArrow.FRAME
+	var frame: Rect2 = SiteArrow.frame
 	var half: Vector2 = tuning.size_px / 2.0
 	var centre: Vector2 = SiteArrow.place(point).get_center().clamp(frame.position + half, frame.end - half)
 	var blocked: Array[Rect2] = []
@@ -149,7 +149,8 @@ func _remark() -> void:
 		return
 	_said_here = true
 	lines_said += 1
-	session.show_bubble(player, _text.line(LINE_KEY, CoopSession.locale_of(session)), null, tuning.line_s)
+	var locale: String = CoopSession.locale_of(session)
+	session.show_bubble(player, OtrosOjos.say(session, LINE_KEY, _text.line(LINE_KEY, locale), locale), null, tuning.line_s)
 
 
 func _draw() -> void:

@@ -9,7 +9,7 @@ extends Resource
 @export var item_id: StringName = &""
 ## Tiles of darkness it clears on a player's screen (drawing only).
 @export var light_radius_tiles: float = 3.0
-## The night raid's crabs keep this many tiles from it, as from a fire; 0 holds nobody back.
+## The crabs (the night raid's, and the beach's own) keep this many tiles from it, as from a fire; 0 holds nobody back.
 @export var crab_radius_tiles: float = 0.0
 ## A patrol in sight makes out a player standing in this light from this many tiles, times the
 ## patrol's own light_sight_factor (PatrolData); 0 gives nobody away.

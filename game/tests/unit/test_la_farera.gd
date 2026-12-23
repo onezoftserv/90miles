@@ -344,7 +344,13 @@ func test_the_beam_halves_the_straits_push() -> void:
 	assert_eq(raft.current_tiles_per_s, 0.0, "the route itself is left alone")
 	var own := raft.duplicate() as RouteData
 	own.current_tiles_per_s = 0.7
-	assert_eq(EstrechoPass.strait_route(own, tuning, true), own, "a vessel with more of its own keeps its own")
+	# lo-que-dice-la-mar: her light eases a vessel's own current too.
+	assert_almost_eq(EstrechoPass.strait_route(own, tuning, true).current_tiles_per_s, tuning.current_tiles_per_s * 0.5, 0.0001, "less of its own: the Strait's, eased")
+	own.current_tiles_per_s = 2.0
+	assert_same(EstrechoPass.strait_route(own, tuning, false), own, "more of its own: it keeps it")
+	assert_almost_eq(EstrechoPass.strait_route(own, tuning, true).current_tiles_per_s, 1.0, 0.0001, "and by her light half of it")
+	assert_eq(own.current_tiles_per_s, 2.0, "the route itself is left alone")
+	own.current_tiles_per_s = 0.7
 	assert_almost_eq(EstrechoPass.strait_route(own, tuning, false).current_tiles_per_s, tuning.current_tiles_per_s, 0.0001)
 	var swim := raft.duplicate() as RouteData
 	swim.riders_swim = true
@@ -472,7 +478,7 @@ func test_her_line_comes_before_el_chinos_in_todos() -> void:
 	var chino := GameState.content.get_entry(&"dialogue", (_npc(&"el_chino").dialogue_id)) as DialogueData
 	var his: String = ""
 	for state: DialogueStateData in chino.states:
-		if state.state == &"ending_credits":
+		if state.state == &"ending_credits" and his.is_empty():
 			his = state.lines[0].text_es
 	assert_gte(hers, 0)
 	assert_gt(texts.find(his), hers, "Caridad first, then El Chino's last word")

@@ -327,18 +327,35 @@ func smells() -> int:
 
 
 func _draw_marks() -> void:
+	_draw_smell_and_cross(_marks, SMELL_AT, WORN_RECT)
+
+
+# The wisps from `smell_at` to the left, and a cure's cross in the middle of `corner`.
+func _draw_smell_and_cross(on: CanvasItem, smell_at: Vector2, corner: Rect2) -> void:
 	for wisp: int in smells():
-		var at := SMELL_AT - Vector2(2.0 + wisp * SMELL_STEP_PX, 0.0)
+		var at := smell_at - Vector2(2.0 + wisp * SMELL_STEP_PX, 0.0)
 		for dot: Vector2 in SMELL:
-			_marks.draw_rect(Rect2(at + dot, Vector2.ONE).grow(1.0), HudStyle.OUTLINE)
+			on.draw_rect(Rect2(at + dot, Vector2.ONE).grow(1.0), HudStyle.OUTLINE)
 		for dot: Vector2 in SMELL:
-			_marks.draw_rect(Rect2(at + dot, Vector2.ONE), HudStyle.CREAM)
+			on.draw_rect(Rect2(at + dot, Vector2.ONE), HudStyle.CREAM)
 	if cure:
-		var middle: Vector2 = WORN_RECT.get_center().floor()
+		var middle: Vector2 = corner.get_center().floor()
 		for arm: Vector2 in [Vector2(5.0, 1.0), Vector2(1.0, 5.0)]:
-			_marks.draw_rect(Rect2(middle - (arm / 2.0).floor(), arm).grow(1.0), HudStyle.OUTLINE)
+			on.draw_rect(Rect2(middle - (arm / 2.0).floor(), arm).grow(1.0), HudStyle.OUTLINE)
 		for arm: Vector2 in [Vector2(5.0, 1.0), Vector2(1.0, 5.0)]:
-			_marks.draw_rect(Rect2(middle - (arm / 2.0).floor(), arm), CURE_COLOR)
+			on.draw_rect(Rect2(middle - (arm / 2.0).floor(), arm), CURE_COLOR)
+
+
+## la-jaba-en-la-mano: the marks of a slot as large as `wide`, in the same corners, drawn by `on`: the frame
+## and the cross of a cure, a worn item's square and the smell of food that has turned.
+func draw_marks_on(on: CanvasItem, wide: Vector2) -> void:
+	if cure:
+		on.draw_rect(Rect2(Vector2.ZERO, wide).grow(-CURE_WIDTH / 2.0), Color(CURE_COLOR, cure_alpha_at(_cure_s)), false, CURE_WIDTH)
+	var corner := Rect2(Vector2(WORN_RECT.position.x, floorf(wide.y) - (SIZE.y - WORN_RECT.position.y)), WORN_RECT.size)
+	if worn:
+		on.draw_rect(corner.grow(1.0), HudStyle.OUTLINE)
+		on.draw_rect(corner, WORN_COLOR)
+	_draw_smell_and_cross(on, Vector2(floorf(wide.x) - (SIZE.x - SMELL_AT.x), SMELL_AT.y), corner)
 
 
 func _gui_input(event: InputEvent) -> void:

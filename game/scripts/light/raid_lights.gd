@@ -3,7 +3,8 @@ extends RefCounted
 ## la-chismosa: how the night raid reads lamp light (island-threats "Raid counters" as modified).
 ## A lit lamp, torch or raft lamp keeps the raid's crabs out of its `crab_radius_tiles` the way a
 ## lit fire keeps them out of its light, when the raid's data says so
-## (ThreatTuning.lights_hold_raiders). Pure reads for NightRaid and CreatureWorld, host only.
+## (ThreatTuning.lights_hold_raiders). lo-armado-cumple: and the beach's own crab (NightThief, by its
+## `fears_lamps`). Pure reads for NightRaid, NightThief and CreatureWorld, host only.
 
 
 ## The lights that hold raiders back in `world`: none when the raid's data ignores lamps.

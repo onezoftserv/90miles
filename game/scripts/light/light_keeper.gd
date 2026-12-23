@@ -110,6 +110,20 @@ static func apply_decoy(effect: EffectData, actor: PlayerBody) -> void:
 		keeper.throw_flare(actor, effect.radius_tiles, effect.duration_s)
 
 
+## lo-armado-cumple: why an item's DECOY effect used by `actor` now would light nothing, or OK. The host
+## decides by it and every peer's HUD says it (a client from the way its own body last moved and the
+## flares it draws).
+static func decoy_reason(effect: EffectData, actor: PlayerBody) -> ItemUser.Reason:
+	var keeper := of(CoopSession.of(actor))
+	if keeper == null or actor == null or actor.terrain == null:
+		return ItemUser.Reason.OK
+	if effect.param == SET_PARAM:
+		return ItemUser.Reason.LIGHT_WATER if TerrainQuery.is_water(actor.terrain.terrain_at(actor.cell())) else ItemUser.Reason.OK
+	if keeper.flares_burning() >= keeper.flare_tuning.max_burning:
+		return ItemUser.Reason.FLARES_ENOUGH
+	return ItemUser.Reason.FLARE_LOST if keeper.landing_of(actor, effect.radius_tiles) == FlareThrow.NO_SPOT else ItemUser.Reason.OK
+
+
 func _ready() -> void:
 	if session == null:
 		session = get_parent() as CoopSession
@@ -125,6 +139,7 @@ func _physics_process(delta: float) -> void:
 	if is_host():
 		step(delta)
 	else:
+		_track_facing()
 		refresh()
 
 
@@ -283,7 +298,7 @@ func set_down(actor: PlayerBody, item_id: StringName) -> bool:
 func throw_flare(actor: PlayerBody, throw_tiles: float, burn_s: float) -> Vector2:
 	if not is_host() or actor == null or burn_s <= 0.0 or _flares.size() >= flare_tuning.max_burning:
 		return FlareThrow.NO_SPOT
-	var spot: Vector2 = FlareThrow.landing(actor.position, facing_of(actor), throw_tiles, actor.terrain, flare_tuning.sample_tiles)
+	var spot: Vector2 = landing_of(actor, throw_tiles)
 	if spot == FlareThrow.NO_SPOT:
 		return spot
 	_flare_serial += 1
@@ -294,7 +309,23 @@ func throw_flare(actor: PlayerBody, throw_tiles: float, burn_s: float) -> Vector
 	return spot
 
 
-## The way `body` faces on the host: the direction it last moved in (down before it ever moved).
+## Where a flare `actor` threw `throw_tiles` now would land, or FlareThrow.NO_SPOT.
+func landing_of(actor: PlayerBody, throw_tiles: float) -> Vector2:
+	return FlareThrow.landing(actor.position, facing_of(actor), throw_tiles, actor.terrain, flare_tuning.sample_tiles)
+
+
+## The flares burning now on this peer: the host's own count, or the ones a client draws.
+func flares_burning() -> int:
+	if is_host():
+		return _flares.size()
+	var count: int = 0
+	for spot: LightSpot in _spots.values():
+		if is_instance_valid(spot) and spot.source == LightSpot.Source.FLARE:
+			count += 1
+	return count
+
+
+## The way `body` faces: the direction it last moved in on this peer (down before it ever moved).
 func facing_of(body: PlayerBody) -> Vector2:
 	return _facing.get(session.peer_of(body), Vector2.DOWN) if session != null else Vector2.DOWN
 

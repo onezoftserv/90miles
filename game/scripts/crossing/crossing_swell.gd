@@ -129,7 +129,7 @@ func land(crossing: Crossing, beat: CrossingBeat) -> Array[int]:
 			if board != null and board.intact():
 				board.hit(tuning.board_hit)
 	elif not anyone_braced and crossing.integrity.intact():
-		crossing.integrity.hit(tuning.hit)
+		crossing.integrity.hit(tuning.hit * crossing.eased_hit())
 	for peer: int in swept:
 		crossing.throw_in(peer)
 	holders.clear()
@@ -213,9 +213,9 @@ func outcome_line(crossing: Crossing, peer: int, locale: String) -> String:
 		if beat.kind == CrossingBeat.Kind.SWELL and landed.has(index) and now >= beat.time_s and now < beat.time_s + tuning.line_s:
 			var state: Crossing.Rider = crossing.rider_state(peer)
 			if landed[index].has(peer):
-				return CrossingText.pick(tuning.swept, locale)
+				return crossing.words.line(crossing.session(), "golpe_barrio", tuning.swept, locale, _place_of(crossing, beat))
 			if state == Crossing.Rider.ABOARD or state == Crossing.Rider.TIED:
-				return CrossingText.pick(tuning.held, locale)
+				return crossing.words.line(crossing.session(), "golpe_aguanto", tuning.held, locale, _place_of(crossing, beat))
 	return ""
 
 
@@ -225,8 +225,18 @@ func call_line(crossing: Crossing, beat: CrossingBeat, peer: int, locale: String
 	if crossing.rider_state(peer) == Crossing.Rider.TIED:
 		return CrossingText.pick(tuning.tied, locale)
 	if is_holding(peer):
-		return CrossingText.pick(tuning.holding, locale)
+		return crossing.words.line(crossing.session(), "golpe_agarrate", tuning.holding, locale, _place_of(crossing, beat))
 	return CrossingText.pick(tuning.from_east if beat.side() == CrossingBeat.Side.EAST else tuning.from_west, locale)
+
+
+# con-mas-cuento: how many swells come before `beat` on this crossing, so each has a way of its own.
+func _place_of(crossing: Crossing, beat: CrossingBeat) -> int:
+	var before: int = 0
+	for event: RefCounted in crossing.plan.events:
+		var other := event as CrossingBeat
+		if other.kind == CrossingBeat.Kind.SWELL and other.time_s < beat.time_s:
+			before += 1
+	return before
 
 
 func _point(crossing: Crossing, rider: int) -> BracePoint:

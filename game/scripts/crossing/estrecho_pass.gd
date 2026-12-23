@@ -40,7 +40,9 @@ static func built(plan: CrossingPlan, tuning: CrossingTuning, estrecho: Estrecho
 	var beats: Array[CrossingBeat] = []
 	for item: RefCounted in plan.events:
 		var beat := item as CrossingBeat
-		var at: float = beat.time_s + (extra if beat.time_s >= rolled_reef - Crossing.EPSILON_S else 0.0)
+		# lo-que-dice-la-mar: a squall keeps the second the sky brings it, as in the tow.
+		var skys: bool = beat.kind == CrossingBeat.Kind.SQUALL_WARN or beat.kind == CrossingBeat.Kind.SQUALL
+		var at: float = beat.time_s + (extra if not skys and beat.time_s >= rolled_reef - Crossing.EPSILON_S else 0.0)
 		beats.append(CrossingBeat.create(at, beat.kind, beat.lane, beat.extra))
 	if estrecho.add_squall and not _has(beats, CrossingBeat.Kind.SQUALL):
 		beats = _with_squall(beats, plan.length_s, rolled_reef, tuning, estrecho)
@@ -72,19 +74,18 @@ static func built(plan: CrossingPlan, tuning: CrossingTuning, estrecho: Estrecho
 
 ## A copy of `route` riding the Strait's current, for a vessel with less of its own; swimmers' routes
 ## and routes with as much or more come back as they are (CrossingDrift.with_current, which the Gulf
-## Stream on mid and far crossings shares). la-farera: under Caridad's beam (`lit`) the Strait's push
-## is `beam_current_factor` of it.
+## Stream on mid and far crossings shares). la-farera: under Caridad's beam (`lit`) the current it
+## rides, the Strait's or its own (the sail's, the Gulf Stream's: lo-que-dice-la-mar), is
+## `beam_current_factor` of it, in a copy; a route with no current has nothing to ease.
 static func strait_route(route: RouteData, estrecho: EstrechoTuning = null, lit: bool = false) -> RouteData:
 	if estrecho == null:
 		estrecho = EstrechoTuning.standard()
-	return CrossingDrift.with_current(route, strait_push(estrecho, lit))
-
-
-## la-farera: the Strait's push, tiles a second east: `current_tiles_per_s`, times `beam_current_factor`
-## under Caridad's beam (`lit`).
-static func strait_push(estrecho: EstrechoTuning, lit: bool) -> float:
-	var push: float = maxf(estrecho.current_tiles_per_s, 0.0)
-	return push * clampf(estrecho.beam_current_factor, 0.0, 1.0) if lit else push
+	var dark: RouteData = CrossingDrift.with_current(route, maxf(estrecho.current_tiles_per_s, 0.0))
+	if not lit or dark == null or dark.current_tiles_per_s <= 0.0:
+		return dark
+	var eased := dark.duplicate() as RouteData
+	eased.current_tiles_per_s = dark.current_tiles_per_s * clampf(estrecho.beam_current_factor, 0.0, 1.0)
+	return eased
 
 
 ## el-canal-68: the fisherman's beat in `plan`, or null.

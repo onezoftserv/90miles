@@ -283,11 +283,11 @@ func state_lines(named: StringName, key: int, actor: PlayerBody = null) -> Array
 
 ## se-corrio-la-bola: what the NPC has to say to `actor` about what is going on: a line of the first topic, in file
 ## order, that holds for them and that the player `key` was not told; of a topic's ways to say it, the one
-## not heard yet, or heard longest ago. Null with nothing new.
-func fresh_news(key: int, actor: PlayerBody) -> DialogueLineData:
+## not heard yet, or heard longest ago. Null with nothing new. lo-que-hicimos: the topics in `aired` are left out.
+func fresh_news(key: int, actor: PlayerBody, aired: Array[StringName] = []) -> DialogueLineData:
 	var best: DialogueLineData = null
 	for line: DialogueLineData in _news_lines():
-		if best != null and line.slot != best.slot:
+		if (best != null and line.slot != best.slot) or aired.has(line.slot):
 			continue
 		if _told.has("%s|%d" % [line.slot, key]) or not ConditionCheck.all_hold(line.conditions, actor):
 			continue
@@ -387,6 +387,19 @@ func prompt_text(locale: String, give: bool = false, held: QuestData = null) -> 
 		return named
 	var form: String = DeathLines.text(state.lines[0], locale)
 	return form % named if form.contains("%s") else form
+
+
+## a-grito-limpio: the ways this person has to shout `named`: the entries of that state with lines, under
+## the conditions of the first of them, in file order.
+func ways(named: StringName) -> Array[DialogueStateData]:
+	var found: Array[DialogueStateData] = []
+	if dialogue == null:
+		return found
+	for state: DialogueStateData in dialogue.states:
+		if state != null and state.state == named and not state.lines.is_empty() \
+				and (found.is_empty() or state.conditions == found[0].conditions):
+			found.append(state)
+	return found
 
 
 ## The run flag set when the favour is done (the first when `of_favour` is null); empty with no

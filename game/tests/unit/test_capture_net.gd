@@ -210,6 +210,9 @@ func test_both_peers_show_the_same_lines_and_a_downed_teammate_stands_at_30_heal
 	host.body(id).meters.downed = true
 	host.body(id).meters.downed_time_left_s = 40.0
 	host.body(id).set_downed(true)
+	# otra-planilla: the host's player read the plain report in an earlier run, the client's player the second.
+	host.body(CoopSession.HOST_ID).heard_before = YaDicho.places(PackedInt32Array([YaDicho.key_of(&"captura_act_plural_acta")]))
+	host.body(id).heard_before = YaDicho.places(PackedInt32Array([YaDicho.key_of(&"captura_act_plural_b_acta")]))
 	# bien-comio-y-dormio: hungry, so nothing mends between standing up and the look at their health.
 	host.body(id).meters.hunger = 40.0
 	var host_lines: Array[StringName] = []
@@ -229,6 +232,7 @@ func test_both_peers_show_the_same_lines_and_a_downed_teammate_stands_at_30_heal
 		await wait_process_frames(1)
 	assert_true(await wait_until(func() -> bool: return not CaptureScene.of(client).playing and client_lines.size() == host_lines.size(), TIMEOUT_S))
 	assert_eq(client_lines, host_lines)
+	assert_true(client_lines.has(&"captura_act_plural_b_acta"), "the way the host's player has not heard, for both: %s" % [client_lines])
 	assert_true(await wait_until(func() -> bool: return not host.body(id).left_island, TIMEOUT_S), "both landed")
 	assert_false(host.body(id).meters.downed, "the downed teammate stands")
 	assert_almost_eq(host.body(id).meters.health, host.body(id).meters.tuning.revive_health, 0.001, "at 30 health")
