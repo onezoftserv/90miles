@@ -24,12 +24,12 @@ Every companion SHALL give the party something a player can feel, held as data i
 - **THEN** they have gained 2 from her, and twenty tiles from her they would have gained nothing from her
 
 ### Requirement: What a companion brings
-A companion whose block names things it brings SHALL, on the host, toss one of them (as many as its block says, one unless it does) to the nearest living player standing on dry ground within 4 tiles, 45 s after it stands on an island with its badge asking for nothing, and another each 180 s after that (Marisol 300 s), four an island at the most. The time SHALL not run while it asks for something (thirst, hunger, a dry flask, a cure, its health). Every peer SHALL see the thing fly from the companion to the player's feet, where it is a pick-up like any other. The run's claims SHALL remember each one by the island's number and its turn, so an island begun again or a run gone on with gives none of them a second time. The things SHALL come in the block's order, beginning at the island's number. With exactly one player offline it works the same.
+A companion whose block names things it brings SHALL, on the host, toss one of them (as many as its block says, one unless it does) to the nearest living player standing on dry ground within 4 tiles, 45 s after it stands on an island with its badge asking for nothing, or for nothing but a refill of a dry flask, and another each 180 s after that (Marisol 300 s), six an island at the most. The time SHALL not run while it asks for anything else (thirst, hunger, a cure, its health). Every peer SHALL see the thing fly from the companion to the player's feet, where it is a pick-up like any other. The run's claims SHALL remember each one by the island's number and its turn, so an island begun again or a run gone on with gives none of them a second time. The things SHALL come in the block's order, beginning at the island's number. With exactly one player offline it works the same.
 
 #### Scenario: Solo, one as an island begins and another on a long stay
 - **GIVEN** one offline player with Yusnavy beside them, his flask full
 - **WHEN** 45 s pass, and then 180 s more with him looked after
-- **THEN** one coconut flies to the player's feet, then another, and never more than four on that island
+- **THEN** one coconut flies to the player's feet, then another, and never more than six on that island
 
 #### Scenario: Solo, first things first
 - **GIVEN** one offline player with a thirsty Yusnavy, his flask dry

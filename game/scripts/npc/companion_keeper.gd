@@ -64,7 +64,7 @@ extends NpcRole
 ##   within its range ashore, which costs every living player its block's morale, once a creature
 ##   each landing.
 ## - What it gives (vale-la-pena): one that finds things tosses one to the nearest player as an
-##   island begins and again every few minutes of a long stay, while its badge asks for nothing
+##   island begins and again every few minutes of a long stay, while its badge asks for no more than a refill
 ##   (`_bring`), and one that tends gives health back to whoever is up beside it (`_tend`). What Papo does aboard is the crossing's (CompanionSkill.blocks_aboard).
 ## Works the same with exactly one player offline.
 
@@ -180,7 +180,7 @@ class Member extends RefCounted:
 	var rope_wait_s: float = 0.0
 	var night_ashore: bool = false
 	var calls: int = 0
-	## vale-la-pena, host: the seconds it has stood lacking nothing since it landed or last brought
+	## vale-la-pena, host: the seconds it has stood well since it landed or last brought
 	## something, and how many of this island's finds are given.
 	var bring_s: float = 0.0
 	var brought: int = 0
@@ -704,14 +704,15 @@ func _physics_process(delta: float) -> void:
 	_tend(delta)
 
 
-# vale-la-pena, host: a companion who finds things and lacks nothing tosses one to the nearest player as
-# an island begins, and again on a long stay; every peer sees it fly from its hands. The run's claims
-# remember each; the turns begin at the island's number.
+# vale-la-pena, host: a companion who finds things and is well (a dry flask is no matter) tosses one to
+# the nearest player as an island begins, and again on a long stay; every peer sees it fly from its
+# hands. The run's claims remember each; the turns begin at the island's number.
 func _bring(member: Member, delta: float) -> void:
 	var block: CompanionData = member.npc.companion
 	if block.brings.is_empty() or member.brought >= block.brings_most or keeper.travel == null:
 		return
-	if not CompanionVitals.skills_on(member.state, block) or CompanionNeed.of(member.state, block, _badge_tuning) != CompanionNeed.Kind.NONE:
+	var need: CompanionNeed.Kind = CompanionNeed.of(member.state, block, _badge_tuning)
+	if not CompanionVitals.skills_on(member.state, block) or (need != CompanionNeed.Kind.NONE and need != CompanionNeed.Kind.FLASK):
 		return
 	member.bring_s += delta
 	if member.bring_s < (block.brings_after_s if member.brought == 0 else block.brings_every_s):

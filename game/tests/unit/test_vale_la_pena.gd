@@ -2,9 +2,9 @@ extends GutTest
 ## vale-la-pena (npcs-dialogue "What a companion gives"): each companion gives the party something it can
 ## feel, with exactly 1 player, offline (no hosting, no port, no second peer). The pure rules read from
 ## the companions' own data; then the real shell: one who finds things tosses one to the lone player as
-## an island begins and again on a long stay, only while it lacks nothing and never the same one twice; a nurse beside a hurt player
-## gives health back while they are up; and at sea Papo plugs a leak by himself and beaches the raft
-## with less harm.
+## an island begins and again on a long stay, only while it is well and never the same one twice; a nurse
+## beside a hurt player gives health back while they are up; and at sea Papo plugs a leak by himself and
+## beaches the raft with less harm.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const FRAME_S: float = 1.0 / 60.0
@@ -140,6 +140,12 @@ func test_one_that_lacks_something_finds_nothing_until_it_is_seen_to() -> void:
 	member.state.thirst = 90.0
 	_step(member.npc.companion.brings_after_s + 5.0)
 	assert_eq(_lying(find).size(), before + 1, "watered, it does")
+	member.flask = 0.0
+	member.state.thirst = 90.0
+	_step(100.0)
+	member.state.thirst = 90.0
+	_step(member.npc.companion.brings_every_s - 100.0 + 5.0)
+	assert_eq(_lying(find).size(), before + 2, "a dry flask alone does not stop it")
 
 
 func test_solo_marisol_gives_for_two() -> void:

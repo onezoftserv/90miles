@@ -140,13 +140,13 @@ enum Ability {
 
 @export_group("What it gives")
 ## vale-la-pena: what it finds for the party: `brings_after_s` seconds after it stands on an island
-## lacking nothing (CompanionNeed.NONE) it tosses one of these to the nearest player, and another each
+## asking for nothing or a refill (CompanionNeed NONE, FLASK) it tosses one of these to the nearest player, and another each
 ## `brings_every_s` of a long stay, `brings_most` an island at the most. In turns, beginning at the
 ## island's number. Empty: it finds nothing.
 @export var brings: Array[StringName] = []
 @export var brings_after_s: float = 45.0
 @export var brings_every_s: float = 180.0
-@export_range(1, 8) var brings_most: int = 4
+@export_range(1, 8) var brings_most: int = 6
 ## How many of it (Marisol two: one from her and one from the stowaway).
 @export_range(1, 5) var brings_count: int = 1
 ## vale-la-pena: health it gives back each second to a player awake within its skill range (the best one
