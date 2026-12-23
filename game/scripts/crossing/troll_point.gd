@@ -48,9 +48,9 @@ func usable_by(by: Node) -> bool:
 
 
 ## The cast is a hold; with a fish on the press itself takes the line.
-func hold_time_for(_by: Node) -> float:
+func hold_time_for(by: Node) -> float:
 	if troll != null and troll.state == CrossingTroll.State.IN:
-		return troll.tuning.cast_hold_s
+		return _cast_hold_s(by)
 	return 0.0
 
 
@@ -69,8 +69,13 @@ func lasts_while_held(by: Node, held_s: float) -> bool:
 		return false
 	if troll.state != CrossingTroll.State.IN:
 		return true
-	var since_cast_s: float = held_s - troll.tuning.cast_hold_s
+	var since_cast_s: float = held_s - _cast_hold_s(by)
 	return since_cast_s >= -InteractionHold.TOLERANCE_S and since_cast_s < ANSWER_S
+
+
+# la-practica: each level of Pesca casts that much faster, as ashore (HandWork).
+func _cast_hold_s(by: Node) -> float:
+	return troll.tuning.cast_hold_s / maxf(Practica.fishing_factor(by as PlayerBody), 0.01)
 
 
 func release(by: Node) -> void:

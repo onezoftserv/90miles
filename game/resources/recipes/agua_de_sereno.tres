@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "Oficio de maestro: el trapo pasao por la hierba con el sereno de la madrugada y exprimido en un vaso. Geografía de sexto grado. El trapo no sale de esa."
-description_en = "A teacher's craft: the rag dragged through the grass in the small-hours dew and wrung into a cup. Sixth-grade geography. The rag doesn't survive it."
+description_es = "Oficio de maestro: la hierba guarda el sereno a cualquier hora. Se le pasa un trapo y se exprime en un vaso. Geografía de sexto grado. El trapo no sale de esa."
+description_en = "A teacher's craft: the grass keeps its dew at any hour. Drag a rag through it and wring it into a cup. Sixth-grade geography. The rag doesn't survive it."
 inputs = Dictionary[StringName, int]({
 &"cloth": 1,
 &"dry_grass": 1

@@ -6,13 +6,13 @@
 [sub_resource type="Resource" id="Apunte_land_crab"]
 script = ExtResource("2_row")
 creature_id = &"land_crab"
-text_es = "El cangrejo de noche primero mira lo que tú cargas y después levanta las muelas. Si lo veo fijarse en alguien, ya sé lo que viene."
-text_en = "At night the crab first eyes what you carry, then raises its claws. If I see it fix on someone, I know what's coming."
+text_es = "El cangrejo de noche va pa' la comida que dejaste tirá; la que cargas no le importa. Pero al que se le queda al lao le levanta las muelas: ese no cree en nadie."
+text_en = "At night the crab goes for the food you left lying around; what you carry doesn't interest it. But stand next to it and up go its claws: that one respects nobody."
 perk = 1
-perk_es = "Marca al cangrejo en cuanto se fija en alguien."
-perk_en = "Marks a crab the moment it fixes on someone."
+perk_es = "Marca al cangrejo que va a pellizcar a alguien o lo persigue."
+perk_en = "Marks a crab about to pinch someone, or chasing them."
 aware_states = Array[StringName]([&"STEAL", &"PINCH", &"CHASE"])
-mark_states = Array[StringName]([&"SEEK", &"CHASE"])
+mark_states = Array[StringName]([&"PINCH", &"CHASE"])
 
 [sub_resource type="Resource" id="Apunte_raid_crab"]
 script = ExtResource("2_row")
@@ -36,8 +36,8 @@ calm_only = true
 [sub_resource type="Resource" id="Apunte_reef_shark"]
 script = ExtResource("2_row")
 creature_id = &"reef_shark"
-text_es = "El tiburón no ataca de una: da vueltas, cada vez más cerca, como inspector buscando la multa."
-text_en = "The shark doesn't strike right away: it circles, closer each time, like an inspector looking for the fine."
+text_es = "El tiburón no ataca de una: da vueltas, como inspector buscando la multa. Cuando levanta la aleta, ya viene."
+text_en = "The shark doesn't strike right away: it circles, like an inspector looking for the fine. When the fin rises, here it comes."
 perk = 1
 perk_es = "Marca al tiburón cuando empieza a rondar."
 perk_en = "Marks the shark when it starts to prowl."
@@ -61,8 +61,8 @@ calm_only = true
 [sub_resource type="Resource" id="Apunte_hutia"]
 script = ExtResource("2_row")
 creature_id = &"hutia"
-text_es = "La jutía come tranquila y se queda tiesa cuando oye algo. El que camina suave, come jutía."
-text_en = "The hutía feeds in peace and freezes when it hears something. Whoever walks softly eats hutía."
+text_es = "La jutía come tranquila, pero al que viene corriendo lo ve de lejos. El que camina suave, come jutía."
+text_en = "The hutía feeds in peace, but it sees a runner coming from far off. Whoever walks softly eats hutía."
 aware_states = Array[StringName]([&"FLEE", &"COWER"])
 
 [sub_resource type="Resource" id="Apunte_stray_dog"]
@@ -118,7 +118,7 @@ perk = 1
 perk_es = "Marca al guardia cuando va derecho a un punto."
 perk_en = "Marks the guard when he heads straight for a point."
 aware_states = Array[StringName]([&"CHASE", &"ESCORT"])
-mark_states = Array[StringName]([&"POINT_SEARCH"])
+mark_states = Array[StringName]([&"SEARCH", &"POINT_SEARCH"])
 needs_unspotted = true
 
 [sub_resource type="Resource" id="Apunte_morena"]
@@ -146,8 +146,8 @@ mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 [sub_resource type="Resource" id="Apunte_cocodrilo"]
 script = ExtResource("2_row")
 creature_id = &"cocodrilo"
-text_es = "El cocodrilo caza de noche y pegao a la orilla. Lo que se le tire al agua se lo come primero, y mientras traga no agarra a nadie."
-text_en = "The crocodile hunts at night and hugs the bank. Whatever you throw it, it eats first, and while it swallows it grabs nobody."
+text_es = "El cocodrilo caza de noche y pegao a la orilla. El cangrejo o el pescao que se le tire al lao se lo come primero, y mientras traga no agarra a nadie."
+text_en = "The crocodile hunts at night and hugs the bank. A crab or a fish thrown right beside it, it eats first, and while it swallows it grabs nobody."
 perk = 1
 perk_es = "Marca los ojitos del cocodrilo en el canal."
 perk_en = "Marks the crocodile's eyes in the channel."
@@ -178,8 +178,8 @@ mark_states = Array[StringName]([&"DRIFT"])
 [sub_resource type="Resource" id="Apunte_erizos"]
 script = ExtResource("2_row")
 creature_id = &"erizos"
-text_es = "Los erizos no se mueven: el que se pincha es porque no miró. Pa' cruzar el bajo, chancletas de goma o nadando por arriba."
-text_en = "Urchins don't move: whoever gets pricked didn't look. To cross the shallows, tire sandals, or swim over them."
+text_es = "Los erizos no se mueven: el que se pincha es porque no miró. Pa' cruzar el bajo, chancletas de goma: nadando te pinchas igual."
+text_en = "Urchins don't move: whoever gets pricked didn't look. To cross the shallows, tire sandals: swimming, you get pricked all the same."
 perk = 1
 perk_es = "Marca los erizos en la orilla."
 perk_en = "Marks the urchins in the shallows."
@@ -220,8 +220,8 @@ mark_states = Array[StringName]([&"HIDDEN"])
 [sub_resource type="Resource" id="Apunte_raya"]
 script = ExtResource("2_row")
 creature_id = &"raya"
-text_es = "La raya se esconde en el bajo. Agachao y arrastrando los pies no te pica: se va ella sola."
-text_en = "The stingray hides in the shallows. Crouched and shuffling your feet, it won't sting you: it leaves on its own."
+text_es = "La raya se esconde en el bajo. Agachao y arrastrando los pies no te pica, pero de ahí no hay quien la mueva."
+text_en = "The stingray hides in the shallows. Crouched and shuffling your feet, it won't sting you, but nobody gets it to move."
 perk = 1
 perk_es = "Marca las rayas en el bajo."
 perk_en = "Marks the stingrays in the shallows."

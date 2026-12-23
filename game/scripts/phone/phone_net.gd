@@ -12,6 +12,8 @@ const MOBILE_ADAPTERS: PackedStringArray = ["rmnet", "ccmni", "pdp", "ppp", "cla
 
 ## What the lobby and the invitation say where a computer's lines name a computer, Windows or copying.
 const SEND_TEXT: String = "Mandar invitación"
+## un-fallo-en-el-telefono: the same menu for the text of "Contar un fallo".
+const SEND: String = "Mandar"
 const NO_WIFI: String = "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella."
 const LOBBY_NOTE: String = "Eso vale en la misma Wi-Fi. Si te vas a otra aplicación, el viaje se para pa' todo el mundo."
 const THIS_PHONE: String = "este teléfono"

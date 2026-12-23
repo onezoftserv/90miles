@@ -54,8 +54,8 @@ effects = Array[ExtResource("1_m5oei")]([SubResource("Resource_5i0oq"), SubResou
 
 [resource]
 script = ExtResource("5_ijs2u")
-description_es = "Ostiones del mangle. Saben a mar y le cortan las manos al que los arranca sin trapo: pa' eso se inventaron los guantes."
-description_en = "Oysters off the mangrove roots. They taste of the sea and cut the hands of whoever pulls them off without a rag: that's what gloves were invented for."
+description_es = "Ostiones del mangle. Saben a mar y le cortan las manos al que los arranca sin guantes puestos. De un trapo viejo salen unos: no hay pa' qué sangrar."
+description_en = "Oysters off the mangrove roots. They taste of the sea and cut the hands of whoever pulls them off without gloves on. An old rag makes a pair: no need to bleed."
 sprite = ExtResource("6_3fody")
 category = 1
 tags = Array[int]([0, 14])

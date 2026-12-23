@@ -50,6 +50,8 @@ func _held(id: StringName, count: int = 1) -> InventorySlot:
 	slot.item_id = id
 	slot.count = count
 	slot.uses_left = _item(id).durability
+	# lo-que-dice-la-tarjeta: as fresh as the bag takes it (a slot with nothing left holds food gone podrido).
+	slot.spoil_left_s = _item(id).spoil_s
 	return slot
 
 

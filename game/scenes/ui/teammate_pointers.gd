@@ -194,7 +194,7 @@ func pointer_of(peer_id: int) -> Mark:
 ## the frame, `step` pixels at a time and at most `tries` steps each way, that stays inside
 ## SiteArrow.FRAME and touches none; an empty rect where there is no such place.
 static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: int) -> Rect2:
-	var frame: Rect2 = SiteArrow.FRAME
+	var frame: Rect2 = SiteArrow.frame
 	var on_side: bool = rect.position.x <= frame.position.x or rect.end.x >= frame.end.x
 	var along: Vector2 = Vector2.DOWN if on_side else Vector2.RIGHT
 	for n: int in tries * 2 + 1:
@@ -209,7 +209,7 @@ static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: 
 ## Where a name `width` pixels wide goes beside the arrow at `rect` pointing `direction`: on the
 ## arrow's inner side (towards the view's centre), `gap` pixels off, kept inside SiteArrow.FRAME.
 static func name_place(rect: Rect2, direction: Vector2i, width: float, gap: float) -> Rect2:
-	var frame: Rect2 = SiteArrow.FRAME
+	var frame: Rect2 = SiteArrow.frame
 	var size := Vector2(ceilf(width), NAME_HEIGHT)
 	var centre: Vector2 = rect.get_center()
 	var at := Vector2(centre.x - size.x / 2.0, centre.y - size.y / 2.0)

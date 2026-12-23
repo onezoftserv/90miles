@@ -12,12 +12,14 @@ const GAP: int = 4
 const FOOT_WIDTH: float = 128.0
 ## A window that needs the room takes all of the picture but this.
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
+## The libreta read at the end, over the line that says to press.
+const ENDING_CARD: Vector2 = Vector2(560.0, 300.0)
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
 ## The person in "Tu pinta", in whole pixels of their drawing.
 const FIGURE_SCALE: float = 6.0
 ## What a finger presses or writes in, by the name of its class in the theme.
-const PRESSED: Array[StringName] = [&"Button", &"OptionButton", &"CheckBox", &"LineEdit"]
+const PRESSED: Array[StringName] = [&"Button", RecuerdosScreen.LOCKED_LOOK, &"OptionButton", &"CheckBox", &"LineEdit"]
 ## The bar beside a list with more than it shows.
 const BAR_WIDTH: float = 6.0
 ## The pictures of a box to tick or of a list that opens grow with the letters.
@@ -29,7 +31,7 @@ static var _theme: Theme = null
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
 	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen \
-			or node is RecuerdosScreen
+			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen
 
 
 static func lay_out(screen: Control) -> void:
@@ -46,6 +48,12 @@ static func lay_out(screen: Control) -> void:
 		_invite(screen as InviteScreen)
 	elif screen is RecuerdosScreen:
 		_recuerdos(screen as RecuerdosScreen)
+	elif screen is SummaryScreen:
+		_summary(screen as SummaryScreen)
+	elif screen is LibretaEnding:
+		_ending(screen as LibretaEnding)
+	elif screen is ReportScreen:
+		_report(screen as ReportScreen)
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -158,9 +166,13 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.get_parent().add_child(left)
 	for part: StringName in [&"%List", &"%Boosts", &"%EndingsSide"]:
 		_move(screen.get_node(NodePath(part)) as Control, left)
-	about.get_parent().move_child(scrolled(left), 0)
-	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
+	var lists := scrolled(left)
+	about.get_parent().move_child(lists, 0)
+	lists.size_flags_horizontal = Control.SIZE_FILL
 	left.custom_minimum_size.x = 264.0
+	# "Lo visto" is a page with a list of its own.
+	screen.seen_page.visibility_changed.connect(func() -> void: lists.visible = not screen.seen_page.visible)
+	scrolled(screen.seen_page.words.get_parent() as Control)
 	# The button that gives a point back is a "-" and no wider.
 	screen.get_node(^"%Boosts").child_entered_tree.connect(func(row: Node) -> void:
 		for button: Node in row.get_children():
@@ -178,17 +190,73 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 		box.visible = screen.level.visible)
 	# The picture keeps the size it was drawn for.
 	screen.stamp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_foot(screen.turn_button)
+	for button: Button in [screen.turn_button, screen.seen_button, screen.back_button]:
+		_foot(button)
+
+
+# The list takes what the heading and the buttons leave, with the second row of totals as its first. The three
+# doors stand at its right, where the thumb is; the foot has the two that end it.
+static func _summary(screen: SummaryScreen) -> void:
+	_page(screen.panel)
+	screen.inset_cap_px = TALL
+	var list := screen.get_node(^"%Rows") as Control
+	var inset := _rows()
+	screen.scroll.add_child(inset)
+	_move(screen.extras, inset)
+	_move(list, inset)
+	var middle := HBoxContainer.new()
+	middle.add_theme_constant_override(&"separation", GAP * 2)
+	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var place: int = screen.scroll.get_index()
+	screen.scroll.get_parent().add_child(middle)
+	middle.get_parent().move_child(middle, place)
+	_move(screen.scroll, middle)
+	screen.scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var doors := _rows()
+	doors.size_flags_horizontal = Control.SIZE_FILL
+	doors.alignment = BoxContainer.ALIGNMENT_END
+	middle.add_child(doors)
+	var buttons: Array[Button] = [screen.recuerdos_button, screen.oficio_button, screen.pinta_button]
+	# With none of them the list has that room too.
+	var shows := func() -> void: doors.visible = buttons.any(func(door: Button) -> bool: return door.visible)
+	for door: Button in buttons:
+		_move(door, doors)
+		door.visibility_changed.connect(shows)
+	shows.call()
+	_foot(screen.restart_button)
+	_foot(screen.home_button)
+
+
+# The large letters of a whole libreta are taller than the picture: the card is a page of one size, and what was
+# written last stays in sight.
+static func _ending(screen: LibretaEnding) -> void:
+	screen.caption.offset_left = -PAGE.size.x / 2.0 + GAP * 4
+	screen.caption.offset_right = PAGE.size.x / 2.0 - GAP * 4
+	screen.card.custom_minimum_size = ENDING_CARD
+	var bar: ScrollBar = scrolled(screen.get_node(^"%Lines") as Control).get_v_scroll_bar()
+	bar.changed.connect(func() -> void: bar.value = bar.max_value)
+
+
+# A phone's folders are closed to its owner: the text goes by whatever they write to people with.
+static func _report(screen: ReportScreen) -> void:
+	_page(screen.get_node(^"Panel") as Control)
+	screen.save_button.hide()
+	screen.copy = PhoneNet.send
+	screen.copy_button.text = PhoneNet.SEND
+	_foot(screen.copy_button)
 	_foot(screen.back_button)
 
 
 # --- pieces -----------------------------------------------------------------------------------------
 
-# As big as the picture lets it be.
+# As big as the picture lets it be. By its edges and not its size: before its first frame a text that wraps asks
+# for more height than it will have, and a size would keep that.
 static func _page(panel: Control) -> void:
 	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	panel.position = PAGE.position
-	panel.size = PAGE.size
+	panel.offset_left = PAGE.position.x
+	panel.offset_top = PAGE.position.y
+	panel.offset_right = PAGE.end.x
+	panel.offset_bottom = PAGE.end.y
 
 
 # In the middle, `width` wide and as tall as what it holds.

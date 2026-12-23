@@ -91,8 +91,8 @@ text_en = "Don't dig on the shore: the sea climbs three steps and fills your pit
 script = ExtResource("3_line")
 id = &"rosita_warn_4"
 speaker_id = &"rosita"
-text_es = "Los fogones, los alambiques, lo que tengas armao afuera... despídete. El ciclón no deja na' de pie."
-text_en = "Your fires, your stills, whatever you've got set up outside... say goodbye. The hurricane leaves nothing standing."
+text_es = "El fogón, el alambique, la lona de coger agua... despídete. El ciclón es como los inspectores: se lleva primero lo que más trabajo te costó."
+text_en = "Your fire, your still, the tarp you catch water with... say goodbye. The hurricane is like the inspectors: first it takes whatever cost you the most work."
 
 [sub_resource type="Resource" id="Line_rosita_warn_5"]
 script = ExtResource("3_line")

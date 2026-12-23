@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "Oficio de pescador: lo que saques del mar, abierto, salao y al sol. Comida que no pide candela ni cae mal."
-description_en = "A fisherman's craft: whatever you take from the sea, split, salted and left in the sun. Food that asks for no fire and never makes you sick."
+description_es = "Oficio de pescador: pescao, langosta o cangrejo crudo, abierto y curao en su propia sal. No pide sol ni candela, ni cae mal."
+description_en = "A fisherman's craft: raw fish, lobster or crab, split and cured in its own salt. It asks for no sun and no fire, and never makes you sick."
 input_tags = Dictionary[int, int]({
 16: 1
 })

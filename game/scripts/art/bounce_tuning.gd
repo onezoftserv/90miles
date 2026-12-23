@@ -32,10 +32,6 @@ const STANDARD_PATH: String = "res://resources/bounce_tuning.tres"
 @export var work_kick: float = 0.12
 ## It swung at something (a lunge into the swing).
 @export var swing_kick: float = -0.15
-## A creature's windup crouches it this much at its end (anticipation), and the strike's release
-## stretches it (the lunge).
-@export var windup_squash: float = 0.15
-@export var release_kick: float = -0.25
 
 ## --- Idle breath ---------------------------------------------------------------------------
 ## After standing still this long, the figure breathes: one pixel taller and back, each half

@@ -4,8 +4,8 @@ extends RefCounted
 ## SETs VESSEL_MOTOR_SHARE: the outboard on the stern) crosses the first stretch of the next crossing
 ## under power, on the one jug of fuel it has. The host's plan is cut as the boatman's tow cuts it
 ## (LancheroTow.towed: the share of its length goes, the beats in it never come, the rest come that
-## much sooner, a squall keeps its time), after the tow when the party has both; a crossing the cut
-## would leave shorter than the tuning's `motor_min_left_s` loses its worst beat instead. The motor is
+## much sooner, a squall keeps its time), after the tow when the party has both; the cut stops at the
+## tuning's `motor_min_left_s`, and only a crossing already that short loses its worst beat instead. The motor is
 ## spent as the crossing starts, on every peer, so the crossing, its snapshot, its result and the
 ## next island's raft no longer have it. Pure: nothing here reads the run or sends anything.
 ## The share and its floor are the boatman's tow's (el-lanchero, design.md D6), so the motor's two
@@ -26,7 +26,7 @@ static func applied(plan: CrossingPlan, fittings: Array[StringName], tuning: Cro
 	var cut: float = share(fittings)
 	if plan == null or tuning == null or cut <= 0.0:
 		return plan
-	return LancheroTow.towed(plan, cut, tuning.motor_min_left_s, tuning.min_gap_s, tuning.squall_blow_s)
+	return LancheroTow.towed(plan, cut, tuning.motor_min_left_s, tuning.min_gap_s, tuning.squall_blow_s, tuning.hazard_lead_s)
 
 
 ## `fittings` without the motors (spent as the crossing starts), the rest in order.

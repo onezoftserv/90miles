@@ -62,7 +62,9 @@ func take(crossing: Crossing, peer: int) -> bool:
 	var gifts: Array[StringName] = now.gifts if now != null else tuning.gifts
 	if body != null and not gifts.is_empty():
 		var gift: StringName = gifts[posmod(hash([crossing.elapsed_s, peer, crossing.plan.length_s]), gifts.size())]
-		body.inventory.add(gift, 1)
+		# lo-que-dice-la-mar: with no room for it, it floats beside the deck.
+		if body.inventory.add(gift, 1) < 1:
+			body.inventory.overflowed.emit(gift, 1, -1, -1.0)
 	crossing.touch()
 	return true
 

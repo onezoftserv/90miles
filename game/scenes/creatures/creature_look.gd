@@ -10,18 +10,27 @@ extends Node2D
 ## meter stands at (`rustle`, `alert`, `swarm`), when its frames have that animation.
 ## CreatureRig processes no frames, so the tests drive `step` themselves.
 
+## los-bichos-vivos: moments a later sound can go on, each emitted on every peer as that peer draws it: its bite
+## reached out, it took off, came down, dived into the water or onto the ground, took fright, skidded to a
+## stop, and went back under into hiding.
+signal snapped
+signal took_off
+signal landed
+signal splashed
+signal startled
+signal skidded
+signal submerged
+
 const WATERLINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
+const CUT_SHADER: Shader = preload("res://scenes/art/creature_cut.gdshader")
 ## A perched look sorts this far south of its creature's position, over the palm whose trunk base
 ## that position is, and its sprite is raised by as much.
 const PERCH_SORT_PX: float = 1.0
-## las-matas-de-verdad: a palm's crown is far above a gull's flight, so its feet glide between the two
-## heights in this many seconds instead of jumping.
+## las-matas-de-verdad: a palm's crown is far above a gull's flight, and no two palms are as tall: on its way
+## its feet come to the nest of its own palm, or leave it, in this many seconds.
 const PERCH_GLIDE_S: float = 0.3
 ## SeeThrough, loaded when first drawn and not named, or the scripts would load in a cycle (StructureLook).
 const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
-## el-rebote: a windup that ends from at least this far along is a strike released (one cut short
-## early is not).
-const RELEASE_FROM: float = 0.5
 ## art-bestiario: what a sleeping creature plays, and what a brainless one plays at each stir step
 ## past calm (Stir.Level RUSTLE, ALERT, SWARM).
 const SLEEP: StringName = &"sleep"
@@ -40,17 +49,15 @@ const AWAY_S: float = 0.125
 var _anim: CreatureAnim = CreatureAnim.new()
 ## palmas-al-viento: the palms' lean numbers, for a creature perched on a leaning crown.
 var _art_tuning: ArtTuning = ArtTuning.standard()
-## el-rebote: the drawn creature's squash and stretch: a blow squashes it, a windup crouches it
-## (anticipation) and its release stretches it (the lunge). Read from the synced `hit_serial` and
-## `windup`, so every peer draws the same beats.
-var bounce: BodyBounce = BodyBounce.new()
-var _seen_hits: int = -1
-var _last_windup: float = 0.0
+## los-bichos-vivos: how it moves: where a client draws it, its pictures' pace, its beats and its flight.
+var motion: CreatureMotion = CreatureMotion.new()
 # Seconds since the last step while out of the picture (at once for the first).
 var _unseen_s: float = AWAY_S
 var _stepped: bool = false
-# How far up to its perch the creature is drawn, 0 to 1; -1 before the first step, which starts it there.
+# How far into the nest of its palm the creature is drawn, 0 to 1; -1 before the first step, which starts it
+# there; and how far that nest is from its art entry's perch.
 var _perch_share: float = -1.0
+var _nest: Vector2 = Vector2.ZERO
 # The look of the palm it perches on (a StructureLook), kept while it stays there.
 var _palm: Node2D = null
 # What turns a tree see-through (a SeeThrough); null for the other creatures.
@@ -103,50 +110,65 @@ func step(delta: float) -> void:
 	var state: StringName = _state_name(creature)
 	var rider := _rider(creature)
 	var facing: Vector2 = _rider_facing(rider, creature.facing) if rider != null else creature.facing
+	motion.read(creature, entry, state, rider != null, delta)
+	_tell_moments()
+	if motion.heading != Vector2.ZERO:
+		facing = motion.heading
 	# On a head it stands still, however its rider moves.
 	_anim.observe(Vector2.ZERO if rider != null else creature.position, delta)
-	var animation: StringName = _anim.update(frames, entry, animation_key(creature, frames, state), facing, delta)
+	var key: StringName = motion.key_of(frames, entry, animation_key(creature, frames, state))
+	var animation: StringName = _anim.update(frames, entry, key, facing, delta)
+	var held: StringName = motion.forced(frames, key, sprite.animation)
+	animation = held if not held.is_empty() else animation
 	if animation.is_empty():
 		_show_nothing()
 		return
 	if sprite.sprite_frames != frames:
 		sprite.sprite_frames = frames
 	sprite.visible = true
-	if sprite.animation != animation or (not sprite.is_playing() and frames.get_animation_loop(animation)):
+	var started: bool = sprite.animation != animation or (not sprite.is_playing() and frames.get_animation_loop(animation))
+	if started:
 		sprite.play(animation)
+	motion.show(sprite, entry, animation, delta, started)
 	sprite.flip_h = CreatureAnim.flipped(animation, facing)
 	var frame_height: float = frames.get_frame_texture(animation, 0).get_size().y
 	if rider != null:
 		_place_on_head(rider, frame_height)
 		_perch_share = 0.0
-		sprite.scale = Vector2.ONE
 	else:
 		_place(entry, state, frame_height, delta)
-		_draw_bounce(creature, frame_height, delta)
 
 
-## el-rebote: the squash share drawn now, the windup's crouch included.
-func drawn_share() -> float:
-	return clampf(bounce.share + _last_windup * bounce.tuning.windup_squash, -bounce.tuning.max_share, bounce.tuning.max_share)
+func _tell_moments() -> void:
+	if motion.beats.bit:
+		snapped.emit()
+	if motion.beats.startled:
+		startled.emit()
+	if motion.beats.skidded:
+		skidded.emit()
+	if motion.went_under:
+		submerged.emit()
+	if motion.flight == null:
+		return
+	if motion.flight.took_off:
+		took_off.emit()
+	if motion.flight.landed:
+		landed.emit()
+	if motion.flight.splashed:
+		splashed.emit()
 
 
-# el-rebote: kicks on a new blow and on a windup's release, then scales the sprite about its feet
-# (the bottom of its frame, `frame_height` / 2 under the sprite's centre).
-func _draw_bounce(creature: Creature, frame_height: float, delta: float) -> void:
-	if _seen_hits < 0:
-		_seen_hits = creature.hit_serial
-	elif creature.hit_serial != _seen_hits:
-		_seen_hits = creature.hit_serial
-		bounce.kick(bounce.tuning.hit_kick)
-	var windup: float = clampf(creature.windup, 0.0, 1.0)
-	if windup <= 0.0 and _last_windup >= RELEASE_FROM:
-		bounce.kick(bounce.tuning.release_kick)
-	_last_windup = windup
-	bounce.step(delta, false)
-	var share: float = drawn_share()
-	var drawn := Vector2(1.0 + share * bounce.tuning.width_share, 1.0 - share)
-	sprite.scale = drawn
-	sprite.position.y += roundf(frame_height / 2.0 * (1.0 - drawn.y))
+## los-bichos-vivos: how far over its place the creature is drawn (a bird's height), for a mark that stands
+## over it, and where the drawing's own place is.
+func drawn_lift() -> float:
+	return motion.height_px
+
+
+## The offset of a mark that belongs to `creature`'s body from the creature's place: where its look is
+## drawn, on a client between two synced places, in a lunge or a recoil, up in the air.
+static func offset_of(creature: Node) -> Vector2:
+	var look := creature.get_node_or_null(^"Look") as CreatureLook if creature != null else null
+	return look.motion.offset + Vector2(0.0, -look.motion.height_px) if look != null else Vector2.ZERO
 
 
 # creature-perch-ride D8: a creature sitting on a player's head (`perch_peer`) is drawn on that
@@ -191,37 +213,44 @@ static func _rider_facing(rider: PlayerBody, fallback: Vector2) -> Vector2:
 
 
 # The look node 1 px south while perched; the sprite's feet on the foot line, lifted in the air or
-# on the perch, gliding from one to the other; the shadow on the ground; the water line for a water
-# creature; a creature as tall as a tree see-through round whoever stands behind it.
+# on the perch (los-bichos-vivos: on its way up or down between them), there in its own palm's nest; the shadow
+# on the ground; the water line for a water creature. A body that crouches goes down, its legs cut at the ground;
+# a creature as tall as a tree is see-through round whoever stands behind it.
 func _place(entry: CreatureArtEntry, state: StringName, frame_height: float, delta: float) -> void:
 	var perched: bool = not entry.perch_state.is_empty() and state == entry.perch_state
-	var airborne: bool = entry.airborne_states.has(String(state))
-	position = Vector2(0.0, PERCH_SORT_PX if perched else 0.0)
-	var feet := Vector2(0.0, entry.foot_px - (entry.air_lift_px if airborne else 0.0))
+	var sort_px: float = PERCH_SORT_PX if perched else 0.0
+	position = motion.offset + Vector2(0.0, sort_px)
+	var feet := Vector2(0.0, entry.foot_px - motion.height_px + motion.low_px)
 	var share: float = 1.0 if perched else 0.0
 	_perch_share = share if _perch_share < 0.0 else move_toward(_perch_share, share, delta / PERCH_GLIDE_S)
+	if perched:
+		_nest = _perch(entry) + Vector2(0.0, entry.perch_lift_px)
 	if _perch_share > 0.0:
-		feet = feet.lerp(_perch(entry), _perch_share)
+		feet += _nest * _perch_share
 		if _perch_share < 1.0:
 			feet = feet.round()
-	sprite.position = feet - Vector2(0.0, frame_height / 2.0 + position.y)
+	sprite.position = feet - Vector2(0.0, frame_height / 2.0 + sort_px)
 	shadow.visible = entry.has_shadow and not perched and not entry.water_line
-	if shadow.size != entry.shadow_size:
-		shadow.size = entry.shadow_size
-	shadow.position = Vector2(0.0, entry.shadow_y_px - position.y)
+	var size: DropShadow.Size = entry.shadow_under(motion.high())
+	if shadow.size != size:
+		shadow.size = size
+	shadow.position = Vector2(0.0, entry.shadow_y_px - sort_px)
 	if not entry.water_line:
-		_see_through(entry)
+		if motion.low_px > 0.0 and motion.height_px <= 0.0:
+			_cut(frame_height / 2.0 - motion.low_px)
+		else:
+			_see_through(entry)
 		if is_up() and is_instance_valid(_palm):
 			# Up in a crown that opens, a solid gull would stand on air and hide whoever is behind.
 			sprite.material = _palm.call(&"crown_material") as Material
 		return
 	z_index = UNDER_DECK_Z if entry.under_water > 0.0 and _at_a_crossing() else 0
 	var water := sprite.material as ShaderMaterial
-	if water == null:
+	if water == null or water.shader != WATERLINE_SHADER:
 		water = ShaderMaterial.new()
 		water.shader = WATERLINE_SHADER
 		sprite.material = water
-	water.set_shader_parameter(&"water_line_y", entry.water_line_px - frame_height / 2.0)
+	water.set_shader_parameter(&"water_line_y", entry.water_line_px - frame_height / 2.0 - motion.low_px + motion.height_px)
 	water.set_shader_parameter(&"under_water", entry.under_water)
 
 
@@ -235,6 +264,16 @@ func _at_a_crossing() -> bool:
 		if crossing.sea_rect().has_point(crossing.to_local(creature.global_position)):
 			return true
 	return false
+
+
+# The rows of a land creature's picture from `from_y` down are under the ground.
+func _cut(from_y: float) -> void:
+	var skin := sprite.material as ShaderMaterial
+	if skin == null or skin.shader != CUT_SHADER:
+		skin = ShaderMaterial.new()
+		skin.shader = CUT_SHADER
+		sprite.material = skin
+	skin.set_shader_parameter(&"cut_y", from_y)
 
 
 # Where a perched creature's feet are, from its position: in the nest of the palm whose trunk base that

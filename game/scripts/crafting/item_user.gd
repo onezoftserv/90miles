@@ -8,7 +8,9 @@ extends RefCounted
 ## Why a use would be refused (inventory-hud design D5), shared by the host and the HUD. The
 ## item's own reasons follow `use`'s checks in their order (EMPTY, NO_USE, NOT_TARGETABLE,
 ## TARGET_DEAD, NOT_DOWNED_TARGET, CONDITION, then NOTHING_TO_DO); the acting player's are DOWN,
-## AT_SEA and OUT_OF_REACH. OK: nothing stands in the way. NOTHING_TO_DO (damage-feedback,
+## AT_SEA and OUT_OF_REACH. lo-armado-cumple: a flare that would fall in the water (FLARE_LOST) or where
+## as many burn already as may (FLARES_ENOUGH), and a lamp set down in the water (LIGHT_WATER). OK:
+## nothing stands in the way. NOTHING_TO_DO (damage-feedback,
 ## crafting-inventory "A use that changes nothing is refused"): no effect would change anything for
 ## whoever it goes on (UseOutcome.changes_nothing) and the item leaves no remainder.
 enum Reason {
@@ -23,6 +25,9 @@ enum Reason {
 	AT_SEA,
 	OUT_OF_REACH,
 	NOTHING_TO_DO,
+	FLARE_LOST,
+	FLARES_ENOUGH,
+	LIGHT_WATER,
 }
 
 
@@ -142,11 +147,27 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 	# el-diario-y-el-sobre: a found text with pages can always be read again; one with none shows nothing.
 	if reads_text(action, item):
 		return Reason.OK if not (item as TextData).entries.is_empty() else Reason.NOTHING_TO_DO
+	# lo-armado-cumple: a light that would go nowhere stays in the hand.
+	var light: Reason = light_reason(action, actor)
+	if light != Reason.OK:
+		return light
 	# An item that leaves a remainder (a conch's horn) always gives something. fruta-roja: an unknown
 	# plant the party does not know is never "nothing to do": eating it is the test, and a refusal
 	# at full meters would tell a safe fruit from the manchineel.
 	if not actor.inventory.leaves_remainder(item) and not PlantLooks.hides(item, actor) and UseOutcome.changes_nothing(action, actor, target):
 		return Reason.NOTHING_TO_DO
+	return Reason.OK
+
+
+## lo-armado-cumple: why the light `action` throws or sets down would go nowhere from where `actor` stands
+## now (LightKeeper.decoy_reason), or OK: also for a use with no light in it.
+static func light_reason(action: ItemUseData, actor: PlayerBody) -> Reason:
+	for effect: EffectData in action.effects:
+		if effect.kind != EffectData.Kind.DECOY:
+			continue
+		var reason: Reason = LightKeeper.decoy_reason(effect, actor)
+		if reason != Reason.OK:
+			return reason
 	return Reason.OK
 
 
@@ -194,10 +215,56 @@ static func _practised(effect: EffectData, actor: PlayerBody) -> EffectData:
 	return grown
 
 
+## lo-que-dice-la-tarjeta (crafting-inventory "What opens a can"): the use of `item` on oneself that shows
+## what opens it, when none can be had without a tool (the can); null when one asks for no tool (a coconut
+## is cracked on a rock) and for no item. The pot and a companion's meal ask for what the hand does.
+static func opened_use(item: ItemData) -> ItemUseData:
+	var opened: ItemUseData = null
+	for action: ItemUseData in item.uses if item != null else ([] as Array[ItemUseData]):
+		if action == null or action.can_target_others:
+			continue
+		if not action.conditions.any(_asks_for_a_tool):
+			return null
+		if opened == null:
+			opened = action
+	return opened
+
+
+## The tool `actor` is missing to open `item`, or NONE: they carry one, or it takes none.
+static func missing_opener(item: ItemData, actor: PlayerBody) -> DataEnums.Capability:
+	var opened: ItemUseData = opened_use(item)
+	if opened == null or actor == null:
+		return DataEnums.Capability.NONE
+	for condition: ConditionData in opened.conditions:
+		if _asks_for_a_tool(condition) and actor.inventory.capability_slot(condition.capability) < 0:
+			return condition.capability
+	return DataEnums.Capability.NONE
+
+
+## Host: one unit (one use of an item with uses) leaves slot `index` of `actor`'s bag for the pot or for
+## a companion to eat, as if `actor` had it: what opens it wears, and what it leaves (the empty can, the
+## conch's shell) is theirs. Returns whether it left.
+static func hand_over_one(actor: PlayerBody, index: int) -> bool:
+	var item := item_at(actor, index)
+	if item == null or missing_opener(item, actor) != DataEnums.Capability.NONE:
+		return false
+	var opened: ItemUseData = opened_use(item)
+	if opened != null:
+		_spend_consumed_tools(opened, actor)
+	if item.durability <= 0:
+		return actor.inventory.take_from_slot(index, 1) == 1
+	actor.inventory.spend_use(index)
+	return true
+
+
+static func _asks_for_a_tool(condition: ConditionData) -> bool:
+	return condition != null and condition.kind == ConditionData.Kind.HAS_CAPABILITY and not condition.negate
+
+
 # A HAS_CAPABILITY condition with consume spends one use of the tool that satisfied it.
 static func _spend_consumed_tools(action: ItemUseData, actor: PlayerBody) -> void:
 	for condition: ConditionData in action.conditions:
-		if condition.kind == ConditionData.Kind.HAS_CAPABILITY and condition.consume and not condition.negate:
+		if _asks_for_a_tool(condition) and condition.consume:
 			actor.inventory.spend_use(actor.inventory.capability_slot(condition.capability))
 
 

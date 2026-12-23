@@ -117,9 +117,11 @@ func test_a_food_gives_a_companion_what_it_gives_a_player() -> void:
 
 
 func test_what_can_poison_or_hurt_is_turned_down() -> void:
-	for id: StringName in [&"fish_raw", &"crab_raw", &"hutia_raw", &"turtle_eggs", &"hongo_playa", &"canned_food"]:
+	for id: StringName in [&"fish_raw", &"crab_raw", &"hutia_raw", &"turtle_eggs", &"hongo_playa"]:
 		assert_true(CompanionVitals.harmful_food(_item(id)), "%s can poison or hurt" % id)
-	for id: StringName in [&"fish_cooked", &"crab_cooked", &"turtle_eggs_cooked", &"mango", &"guanabana", &"sea_grapes", &"compota"]:
+	for id: StringName in [&"fish_cooked", &"crab_cooked", &"turtle_eggs_cooked", &"mango", &"guanabana", &"sea_grapes", &"compota", &"canned_food"]:
+		# Re-pinned (lo-que-dice-la-tarjeta): what a can holds is neither raw, rotten nor unknown, which is
+		# all their refusals speak of, so they eat it. It was "canned_food can poison or hurt".
 		assert_false(CompanionVitals.harmful_food(_item(id)), "%s is safe" % id)
 	assert_false(CompanionVitals.harmful_food(null))
 	# la-marea-roja: on a red-tide run the sea's food can poison a companion too.

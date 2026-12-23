@@ -958,6 +958,14 @@ func recipe_lines(at_bench: bool) -> PackedStringArray:
 	return Recetario.lines(player, at_bench, _text, CoopSession.locale_of(session))
 
 
+## lo-armado-cumple: what each of the ground's recipes of `recipe_lines` is for, in the same order.
+func recipe_notes() -> PackedStringArray:
+	var player: PlayerBody = session.body(local_peer) if session != null else null
+	if player == null or session.off_island(local_peer):
+		return PackedStringArray()
+	return Recetario.about(player, false, CoopSession.locale_of(session))
+
+
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
 ## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
 ## note covers it (`paper_over_rows`) or a screen is over the run.

@@ -36,7 +36,7 @@ least = 6
 name_es = "Manos Llenas"
 name_en = "Open Hands"
 why_es = "dio %d cosas sin pedir na'. Eso en Cuba no lo hace ni la bodega."
-why_en = "gave away %d things and asked for nothing. Not even the ration store does that."
+why_en = "gave away %d things and asked for nothing. Not even the bodega does that."
 
 [sub_resource type="Resource" id="nombrete_04"]
 script = ExtResource("2_row")
@@ -174,7 +174,7 @@ script = ExtResource("2_row")
 name_es = "Reserva del Estado"
 name_en = "State Reserve"
 why_es = "guardando fuerzas pa' cuando haga falta. Que avisen."
-why_en = "saving strength for when it's needed. Let them know."
+why_en = "saving strength for when it's needed. Somebody give a shout."
 
 [sub_resource type="Resource" id="nombrete_19"]
 script = ExtResource("2_row")

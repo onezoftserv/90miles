@@ -161,7 +161,7 @@ func _draw() -> void:
 		if not is_instance_valid(creature):
 			continue
 		var watched := creature as Creature
-		var at: Vector2 = to_local(watched.global_position) + Vector2(-table.bar_size.x / 2.0, -table.bar_lift_px)
+		var at: Vector2 = to_local(watched.global_position) + CreatureLook.offset_of(watched).round() + Vector2(-table.bar_size.x / 2.0, -table.bar_lift_px)
 		draw_rect(Rect2(at - Vector2.ONE, table.bar_size + Vector2(2.0, 2.0)), table.bar_back)
 		draw_rect(Rect2(at, Vector2(table.bar_size.x * apuntes.progress(watched.data.id), table.bar_size.y)), table.bar_fill)
 	for spot: Vector2 in aware_marks:
