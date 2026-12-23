@@ -65,7 +65,7 @@ static func _dead(player_name: String, peer: int) -> Dictionary:
 	return {
 		"name": player_name, "dead": true, "cause": &"thirst", "cause_label": "sed",
 		"line": "Rodeado de agua por to's lados y se murió de sed. Como en la casa, pero con vista al mar.",
-		"line_id": &"death_thirst_1", "peer": peer, "tip": "Hierve el agua del pozo o recoge la de los cocos.",
+		"line_id": &"death_thirst_1", "peer": peer, "tip": "Hierve el agua del pozo o recoge la de los cocos.", "raised": true,
 	}
 
 

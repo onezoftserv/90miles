@@ -15,8 +15,8 @@ text_en = "There were other people on the cay. Another raft, another contraption
 script = ExtResource("3_line")
 id = &"otros_balseros_libreta_2"
 speaker_id = &"player"
-text_es = "Los otros balseros tienen de capitán a un peluquero. Nosotros no tenemos ni eso."
-text_en = "The other balseros have a hairdresser for a captain. We don't even have that."
+text_es = "Los otros balseros tienen de capitán a un peluquero. Yo no tengo ni eso."
+text_en = "The other balseros have a hairdresser for a captain. I don't even have that."
 emotion = 5
 
 [sub_resource type="Resource" id="State_met"]

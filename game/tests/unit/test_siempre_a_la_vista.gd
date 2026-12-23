@@ -5,7 +5,7 @@ extends GutTest
 
 const SUMMARY_SCENE: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
 const VIEW: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
-const GOAL: String = "Pa' la próxima: Nudo del pescador. Cruza tres veces en balsa. (2 de 3)"
+const GOAL: String = "Pa' la próxima, un recuerdo: Nudo del pescador. Cruza tres veces en balsa. (2 de 3)"
 
 var perfil_path: String = UserTmp.path("test_siempre_a_la_vista.cfg")
 var settings_path: String = UserTmp.path("test_siempre_a_la_vista_settings.cfg")

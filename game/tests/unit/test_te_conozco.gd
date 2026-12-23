@@ -190,9 +190,10 @@ func test_a_claim_is_checked() -> void:
 func test_a_line_is_read_again_only_once_the_others_were() -> void:
 	var perfil := Perfil.load_from(perfil_path)
 	var lines := DeathLines.from_catalog(GameState.content, Libreta.CONTENT_ID)
-	var pool: int = lines.count(&"stop_2")
+	# The two pools differ in size, so that they do not come round together (cuarenta-viajes).
+	var sizes: Array[int] = [lines.count(&"stop_2"), lines.count(Libreta.LANDING)]
 	var order: Array[StringName] = []
-	for run: int in pool * 2:
+	for run: int in sizes.max() * 2:
 		var book := Libreta.open(run * 31 + 5, 0, lines)
 		book.read_before = perfil.read_lines.duplicate()
 		order.append(book.write_arrival(2, 1)["id"])
@@ -201,6 +202,7 @@ func test_a_line_is_read_again_only_once_the_others_were() -> void:
 		perfil.save()
 		perfil = Perfil.load_from(perfil_path)
 	for at: int in 2:
+		var pool: int = sizes[at]
 		var first: Array[StringName] = []
 		var second: Array[StringName] = []
 		for run: int in pool:

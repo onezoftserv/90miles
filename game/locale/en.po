@@ -187,9 +187,6 @@ msgstr "Automatic"
 msgid "Ayuda del mar: %d (antes %d). %s"
 msgstr "The sea's help: %d (was %d). %s"
 
-msgid "Ayuda del mar: %d (antes %d). Llegaste, y el mar se picó: eso es respeto."
-msgstr "The sea's help: %d (was %d). You made it, and the sea got choppy about it: that's respect."
-
 msgid "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
 msgstr "The sea's help: %d (was %d). Your people made it, and the sea got choppy about it: that's respect."
 
@@ -703,6 +700,9 @@ msgstr "THE LAST TIME THE GAME CLOSED SUDDENLY"
 msgid "LA ÚLTIMA VEZ QUE JUGASTE"
 msgstr "THE LAST TIME YOU PLAYED"
 
+msgid "La Caridad ya te había levantado una vez en este viaje. Los milagros también van por la libreta: uno por cabeza."
+msgstr "The Virgencita had already gotten you up once this run. Miracles are rationed too: one a head."
+
 msgid "La balsa"
 msgstr "The raft"
 
@@ -943,6 +943,9 @@ msgstr "Again"
 msgid "Otra vez la misma piedra. A ver si con esto: %s"
 msgstr "Tripped on the same stone again. Let's see if this helps: %s"
 
+msgid "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: %s"
+msgstr "Tripped on the same stone again. I've told you before and I'm telling you again: %s"
+
 msgid "Otro final: %s"
 msgstr "Another ending: %s"
 
@@ -958,8 +961,8 @@ msgstr "For next time, another ending: %s"
 msgid "Pa' la próxima, un final: %s"
 msgstr "For next time, an ending: %s"
 
-msgid "Pa' la próxima: %s. %s"
-msgstr "For next time: %s. %s"
+msgid "Pa' la próxima, un recuerdo: %s. %s"
+msgstr "For next time, a keepsake: %s. %s"
 
 msgid "Pa' la próxima: en %s hay otra manera de salir, y no la has probao."
 msgstr "For next time: there's another way off %s, and you haven't tried it."
@@ -1378,8 +1381,8 @@ msgstr "Your phone isn't on any Wi-Fi. Join one, or share your own and have the 
 msgid "Tu viaje a medias: isla %d, día %d. Empiezas otra vez en la orilla de esa isla."
 msgstr "The run you left: island %d, day %d. You start again on that island's shore."
 
-msgid "Tu viaje más rápido: %s."
-msgstr "Your fastest run to la Yuma: %s."
+msgid "Tu viaje más rápido sigue siendo el de %s."
+msgstr "Your fastest run to la Yuma is still %s."
 
 msgid "Tus datos"
 msgstr "Your data"

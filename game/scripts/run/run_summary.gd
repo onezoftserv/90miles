@@ -54,6 +54,8 @@ var experiencia_after: int = -1
 ## una-meta-a-tu-alcance: some run of this peer's install has landed, this one included; and whether this
 ## peer sailed on someone else's boat, whose level the run plays.
 var has_landed: bool = false
+## cuarenta-viajes: how many times this install's player has lived to see land, this run included (0: not counted).
+var nth_landing: int = 0
 var guest: bool = false
 ## el-premio-en-la-mano: what this run won for this peer's install, in the order it shows: an ending read
 ## for the first time, backgrounds, keepsakes, hairs and hats, plants and recipes learned for good, and the
@@ -155,6 +157,9 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 		var player_name: String = session.player_name(peer_id)
 		if meters.dead:
 			made._add_dead(player_name, peer_id, DeathCause.of(meters), run_seed, lines, catalog, session.locale)
+			# cuarenta-viajes: known on the host and on this player's own machine, which is where it is read; not to a
+			# guest who dropped out and came back since, whose new body was never told.
+			made.entries[-1]["raised"] = meters.free_revive_spent
 		else:
 			var swam: bool = travel != null and travel.swam_in(peer_id)
 			made.add_survivor(player_name, peer_id, routes.route_left_by(peer_id), run_seed, arrival_lines, catalog, session.locale, swam)
@@ -357,6 +362,8 @@ func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, cat
 			tips[cause] = DeathLines.least_read(DeathLines.tips_of(cause, catalog), 0, read)
 			if tips[cause] != null:
 				said.append(String(tips[cause].id))
+		# cuarenta-viajes: they have read this very advice before (a creature's own text is always the same).
+		entry["told"] = tips[cause] == null or read.has(String(tips[cause].id))
 		if tips[cause] != null:
 			entry["tip"] = DeathLines.text(tips[cause], locale)
 	return said
