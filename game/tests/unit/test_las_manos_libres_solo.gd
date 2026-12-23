@@ -54,13 +54,13 @@ func test_solo_free_hands_hear_of_each_job_once() -> void:
 	var crossing := _quiet(1, true)
 	_hud(crossing)
 	assert_eq(_watch(crossing, text.job_quiet_s - 1.0), PackedStringArray(), "a breath first")
-	assert_eq(_watch(crossing, 80.0), PackedStringArray([text.job_paddle[0], text.job_bow[0], text.job_stern[0]]), "the paddle, the watch, then the line, once each")
+	assert_eq(_watch(crossing, 80.0), PackedStringArray([text.job_paddle[0], text.job_bow[0], text.job_stern[0], text.job_rope[0]]), "the paddle, the watch, the line, then the ropes, once each")
 
 
 func test_solo_without_a_line_there_is_no_word_of_fishing() -> void:
 	var crossing := _quiet()
 	_hud(crossing)
-	assert_eq(_watch(crossing, 80.0), PackedStringArray([text.job_paddle[0], text.job_bow[0]]))
+	assert_eq(_watch(crossing, 80.0), PackedStringArray([text.job_paddle[0], text.job_bow[0], text.job_rope[0]]))
 
 
 func test_solo_the_lookout_is_never_told_again() -> void:
@@ -71,7 +71,7 @@ func test_solo_the_lookout_is_never_told_again() -> void:
 	assert_true(CrossingJobs.learned.has(CrossingJobs.Job.BOW))
 	var next := _quiet()
 	_hud(next)
-	assert_eq(_watch(next, 80.0), PackedStringArray([text.job_paddle[0]]), "nor on the next crossing")
+	assert_eq(_watch(next, 80.0), PackedStringArray([text.job_paddle[0], text.job_rope[0]]), "nor on the next crossing")
 
 
 func test_solo_a_danger_takes_the_row() -> void:
@@ -92,15 +92,15 @@ func test_solo_busy_or_tied_hands_are_left_alone() -> void:
 
 func test_four_idle_riders_are_not_all_sent_to_the_bow() -> void:
 	var said: Array[String] = []
-	for peer: int in [1, 2]:
+	for place: int in 4:
 		var crossing := _quiet(4, true)
-		_hud(crossing, peer)
+		_hud(crossing, crossing.peers()[place])
 		said.append(_watch(crossing, text.job_quiet_s + 1.0)[0])
-	assert_eq(said, [text.job_paddle[0], text.job_stern[0]] as Array[String])
+	assert_eq(said, [text.job_paddle[0], text.job_stern[0], text.job_rope[0], text.job_rope[0]] as Array[String])
 
 
 func test_the_watch_taken_is_not_offered() -> void:
 	var crossing := _quiet(4)
 	_hud(crossing, 1)
 	crossing.body_of(3).global_position = crossing.bow_spot(3)
-	assert_eq(_watch(crossing, 60.0), PackedStringArray([text.lookout_on[0], text.job_paddle[0]]))
+	assert_eq(_watch(crossing, 60.0), PackedStringArray([text.lookout_on[0], text.job_paddle[0], text.job_rope[0]]))

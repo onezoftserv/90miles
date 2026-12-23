@@ -110,6 +110,8 @@ var drift: CrossingDrift = CrossingDrift.new()
 var overboard: CrossingOverboard = CrossingOverboard.new()
 ## golpe-de-mar (crossing "Golpe de mar"): who holds on, and the swells that landed.
 var swell: CrossingSwell = CrossingSwell.new()
+## jalen-parejo: the ropes that hold the shared deck together.
+var ropes: CrossingRopes = CrossingRopes.new()
 ## la-borda: what a rider's walk does at the edge of their deck.
 var edge: DeckEdge = DeckEdge.new()
 ## pesca-de-arrastre (crossing "Stern line"): the shared deck's hand line and the fish on it.
@@ -361,6 +363,7 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	# golpe-de-mar and pesca-de-arrastre: the hold-on points and the stern line, on every peer; the
 	# host (the peer that came with a plan it rolled) also rolls the line's bites.
 	swell.setup(self)
+	ropes.setup(self)
 	troll.setup(self)
 	# fogon-a-bordo: a fitted raft's stove and its point, on every peer.
 	stove.setup(self)
@@ -434,6 +437,20 @@ func _enter_stream() -> void:
 
 func peers() -> Array[int]:
 	return _peers
+
+
+## el-polizon: whether one more can turn up on the vessel: a shared one, afloat, with a place on its deck.
+func has_room() -> bool:
+	return not finished and integrity.intact() and not is_board_route() and _peers.size() < NetPeers.MAX_PLAYERS
+
+
+## Every peer (el-polizon): `peer` rides from here on.
+func take_on(peer: int) -> void:
+	if finished or _peers.has(peer):
+		return
+	_peers.append(peer)
+	_enter_rider(peer, _peers.size() - 1)
+	_dirty = true
 
 
 ## Host: the peers that have this crossing and get its plan, states and result.
@@ -538,6 +555,7 @@ func advance(delta: float) -> void:
 	if finished:
 		return
 	swell.step(self)
+	ropes.step(self, delta)
 	troll.step(self, delta)
 	stove.step(self, delta)
 	# el-rayo-en-el-palo: before the beats, so the first bolt finds the sail as the blow does.
@@ -572,7 +590,7 @@ func advance(delta: float) -> void:
 ## shows (the sea's centre when nothing was).
 func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 	if not is_board_route():
-		integrity.hit(amount * eased_hit())
+		integrity.hit(ropes.take(self, amount * eased_hit()))
 		_dirty = true
 		if shark:
 			_shark_dump(_peers)
@@ -625,7 +643,7 @@ func deck_shaded() -> bool:
 
 ## Every vessel takes the hit at once (a squall): the shared one, or every intact board.
 func hit_every_vessel(amount: float) -> void:
-	integrity.hit(amount * eased_hit())
+	integrity.hit(amount * eased_hit() if is_board_route() else ropes.take(self, amount * eased_hit()))
 	for peer: int in boards:
 		boards[peer].hit(amount)
 	_dirty = true
@@ -1030,6 +1048,7 @@ func bite_swimmer(peer: int, by: StringName = CreatureThreats.SHARK_ID) -> void:
 	if body == null:
 		return
 	body.meters.harm(tuning.shark_swimmer_damage, by)
+	Fechorias.tally(body, Fechorias.Deed.BITTEN)
 	body.meters.set_status(DataEnums.Status.BLEEDING, true)
 
 
@@ -1126,6 +1145,7 @@ func play_state() -> Dictionary:
 	# passes its blood added to the plan) and the bottle.
 	play["adrift"] = overboard.to_array()
 	play["swell"] = swell.to_array()
+	play["ropes"] = ropes.to_array()
 	play["troll"] = troll.to_array()
 	play["late"] = plan.late_array() if plan != null else []
 	play["bottle"] = bottle.to_array()
@@ -1148,6 +1168,7 @@ func apply_play(play: Dictionary) -> void:
 		plan.read_late(play["late"], troll.tuning.most_blood_sharks())
 	overboard.read(play.get("adrift"), self)
 	swell.read(play.get("swell"), self)
+	ropes.read(play.get("ropes"), self)
 	troll.read(play.get("troll"), self)
 	bottle.read(play.get("bottle"), self)
 	fardo.read(play.get("fardo"), self)
@@ -1289,6 +1310,7 @@ func _process(delta: float) -> void:
 		steer.extrapolate(delta, tuning)
 		# deriva-a-la-vista: and the drift, at the rate the host's mode names.
 		drift.extrapolate(self, delta)
+		ropes.grow(delta)
 		_refresh_play_points()
 
 func _fire(event: CrossingBeat) -> void:
@@ -1388,6 +1410,7 @@ func _show_refloated() -> void:
 func _on_broke() -> void:
 	_sink_deck()
 	leaks.clear_vessel(0)
+	ropes.fall_slack()
 	_sync_plug_points()
 	for peer: int in _peers:
 		throw_in(peer)
@@ -1442,6 +1465,7 @@ func _show_broken() -> void:
 	integrity.broken = true
 	_sink_deck()
 	leaks.clear_vessel(0)
+	ropes.fall_slack()
 	_sync_plug_points()
 
 
@@ -1703,6 +1727,7 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 		bailers.erase(old_peer)
 	overboard.rebind(old_peer, new_peer)
 	swell.rebind(old_peer, new_peer)
+	ropes.rebind(old_peer, new_peer)
 	troll.rebind(old_peer, new_peer)
 	stove.rebind(old_peer, new_peer)
 	bottle.rebind(old_peer, new_peer)

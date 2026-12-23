@@ -29,6 +29,9 @@ var target: Node2D = null
 var texture: Texture2D = null
 ## A catch: it comes out of the water where this peer drew the line, and not from `from`.
 var fished: bool = false
+## ahi-te-va: a throw brings its own time in the air and its own height; 0 is what the distance asks.
+var life_s: float = 0.0
+var hop_px: float = 0.0
 
 var _age_s: float = 0.0
 
@@ -67,10 +70,10 @@ func _process(delta: float) -> void:
 ## One frame of `delta` seconds of the flight.
 func step(delta: float) -> void:
 	_age_s += delta
-	var life_s: float = flight_s()
-	if _age_s >= life_s or target == null or not is_instance_valid(target):
+	var whole_s: float = flight_s()
+	if _age_s >= whole_s or target == null or not is_instance_valid(target):
 		# el-rebote: the hands close on it, the body dips.
-		if _age_s >= life_s and is_instance_valid(target):
+		if _age_s >= whole_s and is_instance_valid(target):
 			var look := target.get_node_or_null(^"Look")
 			if look != null and look.has_method(&"bounce_take"):
 				look.call(&"bounce_take")
@@ -79,19 +82,19 @@ func step(delta: float) -> void:
 		return
 	var t: float = progress()
 	var to: Vector2 = _hands()
-	global_position = (from.lerp(to, t * t) + Vector2(0.0, -sin(PI * t) * hop_px())).round()
+	global_position = (from.lerp(to, t * t) + Vector2(0.0, -sin(PI * t) * height_px())).round()
 	scale = Vector2.ONE * (END_SCALE if t >= HALF_FROM else 1.0)
 	queue_redraw()
 
 
 ## Seconds the whole flight takes: longer from further off.
 func flight_s() -> float:
-	return clampf(LIFE_S + (_gap_px() - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
+	return life_s if life_s > 0.0 else clampf(LIFE_S + (_gap_px() - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
 
 
 ## How high it goes.
-func hop_px() -> float:
-	return clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
+func height_px() -> float:
+	return hop_px if hop_px > 0.0 else clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
 
 
 ## The share of its flight done, 0 to 1.

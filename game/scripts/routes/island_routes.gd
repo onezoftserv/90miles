@@ -1144,6 +1144,15 @@ func _apply_departures(departures: Dictionary) -> void:
 	departed = kept
 
 
+## Every peer (el-polizon): `peer`, who joined with the others gone, is gone by `route_id` too. Nothing starts.
+## False for a route this island does not offer.
+func join_departed(peer: int, route_id: StringName) -> bool:
+	if _route(route_id) == null:
+		return false
+	departed[peer] = route_id
+	return true
+
+
 func _depart(route_id: StringName, peer_ids: Array[int]) -> void:
 	for peer: int in peer_ids:
 		departed[peer] = route_id

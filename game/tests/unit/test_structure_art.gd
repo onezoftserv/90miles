@@ -107,17 +107,20 @@ func test_a_solo_climb_on_a_nest_palm_leaves_the_nest_and_1_coconut() -> void:
 
 
 func test_the_palm_stands_on_its_trunk_base_with_the_nest_in_its_crown() -> void:
-	assert_eq(data.palm.get_size(), Vector2(32, 48))
+	assert_eq(data.palm.get_size(), Vector2(80, 88), "las-matas-de-verdad: three people tall")
 	var frame: Rect2 = StructureArt.foot_rect(Vector2.ZERO, data.palm.get_size())
-	assert_eq(frame, Rect2(-16, -48, 32, 48), "origin at the trunk base, bottom-centre")
-	assert_eq(data.nest_point, Vector2(0, -34), "design.md D18: about 34 px over the trunk base")
-	assert_true(frame.has_point(data.nest_point))
+	assert_eq(frame, Rect2(-40, -88, 80, 88), "origin at the trunk base, bottom-centre")
+	assert_eq(data.nest_point, Vector2(9, -68), "in the hollow of the nest, beside the eggs, on look 0's crown")
+	for look: int in data.palm_look_count():
+		assert_true(frame.has_point(data.perch_point(look)), "look %d: the nest on the frame" % look)
 
 
 ## art-prop-polish D4 (QP1 (a)): today's palm and two redrawn looks, lit from the upper left.
 const PALM_LOOKS: int = 3
-## The coconut overlays' middles on the palm's frame, for 1, 2 and 3 coconuts (structure_sheets.json).
-const COCONUT_MIDDLES: Array[Vector2i] = [Vector2i(12, 17), Vector2i(18, 17), Vector2i(15, 20)]
+## The coconut overlays' middles on look 0's frame, for 1, 2 and 3 coconuts (tools/art/plants.py).
+const COCONUT_MIDDLES: Array[Vector2i] = [Vector2i(40, 30), Vector2i(49, 31), Vector2i(44, 36)]
+## The trunk's foot on a palm's frame: its bottom-centre.
+const PALM_FOOT: Vector2i = Vector2i(40, 88)
 
 
 # The frame of every palm look, in look order.
@@ -140,6 +143,11 @@ func _row_middle(image: Image, row: int) -> float:
 	return -1.0 if first < 0 else (first + last + 1) / 2.0
 
 
+# How many pixels the opaque run on `row` spans; 0 when the row is empty.
+func _row_width(image: Image, row: int) -> int:
+	return image.get_region(Rect2i(0, row, image.get_width(), 1)).get_used_rect().size.x
+
+
 func test_the_palm_look_pick_is_the_cells_hash_and_gives_the_same_look_twice() -> void:
 	assert_eq(data.palm_look_count(), PALM_LOOKS, "QP1 (a): today's palm and two redrawn looks")
 	for layout: IslandLayoutData in [SANDBAR, COAST_CAY, CAYO_SIN_NORTE]:
@@ -158,20 +166,21 @@ func test_the_palm_look_pick_is_the_cells_hash_and_gives_the_same_look_twice() -
 
 func test_every_palm_look_keeps_the_trunk_base_and_holds_the_nest_and_the_coconuts() -> void:
 	assert_eq(data.palm_look_count(), PALM_LOOKS, "QP1 (a): three looks")
-	var nest_at := Vector2i(Vector2(16, 48) + data.nest_point)
+	assert_eq(data.palm_crown(0), Vector2.ZERO, "the overlays are drawn on look 0")
 	var frames := _palm_frames()
 	for look: int in frames.size():
 		var image: Image = frames[look]
-		assert_eq(Vector2(image.get_size()), Vector2(32, 48), "look %d: 32x48, as the palm" % look)
-		# The trunk base is today's: the flare's four rows, pixel for pixel, its foot centred.
-		for row: int in range(44, 48):
-			var base := Rect2i(0, row, 32, 1)
-			assert_eq(image.get_region(base).get_data(), frames[0].get_region(base).get_data(),
-				"look %d: the trunk base's row %d is today's" % [look, row])
-		assert_eq(_row_middle(image, 47), 16.0, "look %d: the foot on the palm's position" % look)
+		assert_eq(image.get_size(), frames[0].get_size(), "look %d: the same frame as the palm" % look)
+		# The foot every look stands on: the flare's four rows, no wider than a tile, on the palm's position.
+		for row: int in range(PALM_FOOT.y - 4, PALM_FOOT.y):
+			assert_eq(_row_middle(image, row), float(PALM_FOOT.x), "look %d: the foot's row %d on the palm's position" % [look, row])
+			assert_lte(_row_width(image, row), IslandLayout.TILE, "look %d: row %d within its tile" % [look, row])
+		var nest_at := PALM_FOOT + Vector2i(data.perch_point(look))
 		assert_gt(image.get_pixelv(nest_at).a, 0.0, "look %d: the crown under the nest point %s" % [look, nest_at])
 		for middle: Vector2i in COCONUT_MIDDLES:
-			assert_gt(image.get_pixelv(middle).a, 0.0, "look %d: the crown under the coconut at %s" % [look, middle])
+			var nut: Vector2i = middle + Vector2i(data.palm_crown(look))
+			# It hangs from a frond or from the trunk's top: the drawn palm is behind it or touches it.
+			assert_true(image.get_region(Rect2i(nut - Vector2i(4, 4), Vector2i(9, 9))).get_used_rect().has_area(), "look %d: the coconut at %s hangs from the crown" % [look, nut])
 
 
 func test_the_foot_shade_is_centred_under_each_look() -> void:
@@ -181,7 +190,7 @@ func test_the_foot_shade_is_centred_under_each_look() -> void:
 	for look: int in frames.size():
 		# The trunk's foot is its last row; the shade (shadow and decal) is centred on the
 		# palm's position, which is the frame's bottom-centre.
-		assert_eq(_row_middle(frames[look], 47) - 16.0, 0.0, "look %d: the foot centred over the shade" % look)
+		assert_eq(_row_middle(frames[look], PALM_FOOT.y - 1), float(PALM_FOOT.x), "look %d: the foot centred over the shade" % look)
 
 
 func test_every_palm_look_is_lit_from_the_upper_left_and_none_is_a_mirror() -> void:
@@ -189,7 +198,7 @@ func test_every_palm_look_is_lit_from_the_upper_left_and_none_is_a_mirror() -> v
 	assert_eq(frames.size(), PALM_LOOKS, "three looks")
 	for look: int in frames.size():
 		var image: Image = frames[look]
-		for row: int in range(30, 44):
+		for row: int in range(60, 87):
 			var first: int = -1
 			var last: int = -1
 			for x: int in image.get_width():
@@ -219,11 +228,13 @@ func test_a_sign_draws_its_look_or_the_board() -> void:
 	assert_eq(board.resource_path, "res://assets/art/structures/sign_post.png")
 	assert_same(data.sign_texture(&""), board, "no look: the board")
 	assert_same(data.sign_texture(&"no_such_look"), board, "an unknown look: the board")
-	for look: StringName in [&"radio", &"sticks", &"slogan"]:
+	var sizes: Dictionary[StringName, Vector2] = {
+		&"radio": Vector2(28, 32), &"sticks": Vector2(22, 27), &"slogan": Vector2(32, 22)}
+	for look: StringName in sizes:
 		var texture: Texture2D = data.sign_texture(look)
 		assert_not_null(texture, "%s has a texture" % look)
 		assert_ne(texture, board, "%s is not the board" % look)
-		assert_eq(texture.get_size(), Vector2(16, 16), "%s stands in a sign's 16x16 frame" % look)
+		assert_eq(texture.get_size(), sizes[look], "%s has a sign's size, near a person's" % look)
 	var marker := IslandSign.new()
 	marker.look = &"radio"
 	add_child_autofree(marker)
@@ -267,14 +278,14 @@ func test_the_rain_catcher_shows_water_while_it_holds_a_cup() -> void:
 	assert_eq(StructureArt.catcher_frame(3), StructureArt.CATCHER_WATER)
 	for frame: StringName in [StructureArt.CATCHER_EMPTY, StructureArt.CATCHER_WATER]:
 		assert_eq(data.rain_catcher.get_frame_count(frame), 1)
-		assert_eq(data.rain_catcher.get_frame_texture(frame, 0).get_size(), Vector2(16, 24))
+		assert_eq(data.rain_catcher.get_frame_texture(frame, 0).get_size(), Vector2(32, 32))
 
 
 func test_an_island_sign_draws_its_post_and_a_drink_spot_draws_nothing() -> void:
 	var post: Texture2D = data.still_for(StructureArt.kind_of(autofree(IslandSign.new())))
 	assert_not_null(post, "every sign uses the one post (design.md T17)")
 	if post != null:
-		assert_eq(post.get_size(), Vector2(16, 16))
+		assert_eq(post.get_size(), Vector2(26, 28))
 	assert_eq(StructureArt.kind_of(autofree(DrinkSpot.new())), &"", "the water shows where to drink")
 	assert_null(data.still_for(&""))
 
@@ -285,11 +296,11 @@ func test_the_workbench_and_the_stake_marker_have_their_sprites() -> void:
 	var bench_art: Texture2D = data.still_for(StructureArt.kind_of(bench))
 	assert_not_null(bench_art)
 	if bench_art != null:
-		assert_eq(bench_art.get_size(), Vector2(32, 16))
+		assert_eq(bench_art.get_size(), Vector2(40, 30))
 	var marker: Texture2D = data.still_for(StructureArt.KIND_STAKE)
 	assert_not_null(marker)
 	if marker != null:
-		assert_eq(marker.get_size(), Vector2(16, 16))
+		assert_eq(marker.get_size(), Vector2(28, 22))
 
 
 func test_raft_site_stages_follow_any_deposit_and_half_the_work() -> void:
@@ -304,7 +315,7 @@ func test_raft_site_stages_follow_any_deposit_and_half_the_work() -> void:
 	if stages != null:
 		for stage: StringName in [StructureArt.SITE_MARKED, StructureArt.SITE_MATERIALS, StructureArt.SITE_HALF_BUILT]:
 			assert_eq(stages.get_frame_count(stage), 1, String(stage))
-			assert_eq(stages.get_frame_texture(stage, 0).get_size(), Vector2(64, 32))
+			assert_eq(stages.get_frame_texture(stage, 0).get_size(), Vector2(96, 64))
 	assert_null(data.site_frames_for(&"fire"), "any other site is the stake marker")
 
 
@@ -352,7 +363,7 @@ func test_raft_frames_by_integrity() -> void:
 		assert_eq(StructureArt.raft_frame(integrity), cases[integrity], "integrity %s" % integrity)
 	for frame: StringName in [StructureArt.RAFT_WHOLE, StructureArt.RAFT_WORN, StructureArt.RAFT_BREAKING]:
 		assert_eq(data.raft.get_frame_count(frame), 1, String(frame))
-		assert_eq(data.raft.get_frame_texture(frame, 0).get_size(), Vector2(64, 32))
+		assert_eq(data.raft.get_frame_texture(frame, 0).get_size(), Vector2(96, 64))
 	assert_false(data.raft.has_animation(&"broken"), "no deck is drawn at 0")
 
 
@@ -368,14 +379,15 @@ func test_a_raft_whose_integrity_is_set_in_the_tree_shows_the_new_value() -> voi
 
 
 func test_the_site_and_raft_stand_bottom_centre_on_the_b_cell() -> void:
-	var size := Vector2(64, 32)
+	# la-balsa-de-verdad: 96x64 px, the 64x32 the rules know and what reaches past it.
+	var size := Vector2(96, 64)
 	var sandbar: Vector2 = IslandLayout.cell_center(IslandLayout.build(SANDBAR).raft_site)
 	assert_eq(sandbar, Vector2(504, 472), "(31,29)")
-	assert_eq(StructureArt.foot_rect(sandbar, size), Rect2(472, 440, 64, 32))
+	assert_eq(StructureArt.foot_rect(sandbar, size), Rect2(456, 408, 96, 64))
 	var cay: Vector2 = IslandLayout.cell_center(IslandLayout.build(COAST_CAY).raft_site)
 	assert_eq(cay, Vector2(312, 728), "(19,45)")
-	assert_eq(StructureArt.foot_rect(cay, size), Rect2(280, 696, 64, 32))
-	assert_eq(StructureArt.frame_offset(size), Vector2(-32, -32), "the offset of an uncentred sprite")
+	assert_eq(StructureArt.foot_rect(cay, size), Rect2(264, 664, 96, 64))
+	assert_eq(StructureArt.frame_offset(size), Vector2(-48, -64), "the offset of an uncentred sprite")
 	assert_eq(data.raft.get_frame_texture(StructureArt.RAFT_WHOLE, 0).get_size(), size)
 
 
@@ -445,7 +457,8 @@ func test_every_raft_frame_and_the_half_built_site_rest_on_land_at_each_site() -
 			var kind: StringName = case[0]
 			var frames: SpriteFrames = case[1]
 			var offset: Vector2 = data.look_offset(kind, side)
-			assert_between(-offset.x, 16.0, 24.0, "%s leans 16 to 24 px toward land" % kind)
+			# la-balsa-de-verdad: the picture is half as wide again, so it leans that much more to lie on the sand.
+			assert_between(-offset.x, 24.0, 40.0, "%s leans 24 to 40 px toward land" % kind)
 			for frame: StringName in case[2]:
 				var texture: Texture2D = frames.get_frame_texture(frame, 0)
 				var image := _frame_pixels(texture)
@@ -454,9 +467,9 @@ func test_every_raft_frame_and_the_half_built_site_rest_on_land_at_each_site() -
 				assert_eq(wet, [] as Array[String], "%s %s %s: its bottom rows over land" % [layout.id, kind, frame])
 				assert_eq(data.shadow_for(kind, frame), wide, "%s %s casts the WIDE shadow" % [kind, frame])
 				var shadow_at: Vector2 = origin + offset + data.shadow_offsets.get(kind, Vector2.ZERO)
-				var shadow := Image.create(30, 11, false, Image.FORMAT_RGBA8)
+				var shadow := Image.create(84, 22, false, Image.FORMAT_RGBA8)
 				shadow.fill(Color.BLACK)
-				var shadow_wet := _wet_cells(shadow, shadow_at - Vector2(15.0, 5.5), -INF, INF, built.terrain)
+				var shadow_wet := _wet_cells(shadow, shadow_at - Vector2(42.0, 11.0), -INF, INF, built.terrain)
 				assert_eq(shadow_wet, [] as Array[String], "%s %s %s: its shadow over land" % [layout.id, kind, frame])
 		for frame: StringName in [StructureArt.SITE_MARKED, StructureArt.SITE_MATERIALS]:
 			assert_eq(data.shadow_for(StructureArt.KIND_RAFT_SITE, frame), -1, "a %s site casts no shadow" % frame)

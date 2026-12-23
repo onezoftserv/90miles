@@ -29,6 +29,6 @@ The same 188 solo crossings, beat for beat: 119 fins and 65 squalls. Calls nobod
 
 Not changed here, because they move numbers.
 
-1. The squall is a tax. It takes 30 of the raft every time, 7.7 a short crossing and 25 to 30 on the last one, the largest loss on both, and nothing aboard lowers it: tying down saves the rider only. It would be a decision if someone could take something off it, for instance by lowering the sail or keeping the bow to the wind with a paddle.
+1. *(Answered by `jalen-parejo`: the raft's ropes, pulled tight before it, take up to four tenths off.)* The squall is a tax. It takes 30 of the raft every time, 7.7 a short crossing and 25 to 30 on the last one, the largest loss on both, and nothing aboard lowers it: tying down saves the rider only. It would be a decision if someone could take something off it, for instance by lowering the sail or keeping the bow to the wind with a paddle.
 2. A raft that breaks early on the 150 s last crossing is a certain death that takes 20 to 60 s to arrive, unless two pieces of driftwood are aboard. Four of 13 careful last crossings broke.
 3. The Strait thins out after the cutter: its window clears the beats round it, and the gap between asks grows to 21 s at the ninetieth percentile, on the crossing that should be the tightest.

@@ -9,7 +9,7 @@ extends Node2D
 ## it changes nothing the crossing does. `Boards` in crossing.tscn, at z -20 with the deck.
 
 ## The frame row the sea comes up to: the ripple row, with the fading rows under it.
-@export var water_line_row: int = 27
+@export var water_line_row: int = 43
 @export var foam_color: Color = Color.WHITE
 
 var _frames: SpriteFrames
@@ -60,7 +60,7 @@ func _follow() -> void:
 		sprite.position = crossing.deck_rect_of(peer).get_center()
 		var texture: Texture2D = _frames.get_frame_texture(shown, 0)
 		if sprite.texture != texture:
-			VesselHull.show_frame(sprite, texture, water_line_row)
+			VesselHull.show_frame(sprite, texture, water_line_row, CrossingRide.drawn_rect(crossing, slot).size.x)
 		var ride := CrossingRide.of(crossing)
 		if ride != null:
 			VesselHull.ride(sprite, ride.moved(slot), ride.roll(slot), water_line_row, ride.water_px(slot))

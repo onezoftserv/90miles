@@ -24,7 +24,7 @@ Question: does each of two or four players have something worth doing, do they n
 
 - **Downed:** 90 s in which friends can drag you to shade and stand you up with fresh water; the reviver gets morale for it.
 - **Needing each other:** handing things over, "A Papo le hace más falta", two builders on one raft stage, the lookout and the bailer at sea.
-- **Late:** a friend who joins mid-run appears at once with the whole state of the run, and the island and the raft's cost grow by their share.
+- **Late:** a friend who joins mid-run appears at once with the whole state of the run, and the island and the raft's cost grow by their share. *(Not so at sea: played in three windows later the same day, whoever joined while the others were on the raft was left alone on the old island, and the others stood waiting. Fixed by `el-polizon`.)*
 - **Dropped:** they have 90 s to take their body back, and the others see who lost signal.
 
 ## Not answered

@@ -184,7 +184,7 @@ func test_the_net_is_drawn_on_its_rock_and_nothing_is_laid_on_it() -> void:
 	assert_not_null(look)
 	if look != null:
 		assert_eq(look.texture.resource_path, "res://assets/art/structures/red_fantasma.png")
-		assert_eq(piece["region"], Rect2(Vector2.ZERO, Vector2(32.0, 16.0)), "its whole frame")
+		assert_eq(piece["region"], Rect2(Vector2.ZERO, look.texture.get_size()), "its whole frame")
 	# Every keeper that lays something after the island is built keeps clear of it.
 	assert_true(BuriedCaches._standing_cells(island.built).has(anchor), "the buried caches keep clear")
 	assert_true(TideBand._standing(island.built).has(anchor), "the tide keeps clear")

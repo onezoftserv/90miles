@@ -1,6 +1,6 @@
 shader_type canvas_item;
 // a-la-medida: a building, a palm or a mast turns see-through round what stands behind it. SeeThrough
-// hands it the points and the picture's own foot, in the world.
+// hands it the points, the finds and the picture's own foot, in the world.
 
 #include "res://scenes/art/see_through.gdshaderinc"
 
@@ -13,5 +13,5 @@ void vertex() {
 }
 
 void fragment() {
-	COLOR.a *= art_left_over(world, foot);
+	COLOR = art_opened(COLOR, world, foot);
 }

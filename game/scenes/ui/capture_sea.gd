@@ -52,8 +52,11 @@ func _ready() -> void:
 	line.shader = CrossingCutterLook.WATER_LINE_SHADER
 	line.set_shader_parameter(&"foam_color", CrossingCutterLook.FOAM)
 	if _art != null:
-		line.set_shader_parameter(&"water_line_y", float(_art.cutter_water_row))
+		# The sprite is centred: its rows count from its middle.
+		line.set_shader_parameter(&"water_line_y", float(_art.cutter_water_row) - _art.cutter_cell.y * 0.5)
 	hull.material = line
+	# barcos-de-verdad: her bow to the west, so that the light on her bridge looks at the water it falls on.
+	hull.flip_h = true
 	add_child(hull)
 
 
@@ -94,7 +97,7 @@ func _frames() -> SpriteFrames:
 func _draw_light() -> void:
 	if _art == null or not hull.visible:
 		return
-	var lamp: Vector2 = hull.position - Vector2(_art.cutter_cell) * 0.5 + _art.cutter_lamp(false)
+	var lamp: Vector2 = hull.position - Vector2(_art.cutter_cell) * 0.5 + _art.cutter_lamp(hull.flip_h)
 	var pool: Vector2 = HULL_AT + POOL_AT
 	var ring := PackedVector2Array()
 	for i: int in POOL_POINTS:

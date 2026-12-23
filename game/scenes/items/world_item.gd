@@ -26,7 +26,7 @@ const MAX_HARVEST_HOLD_S: float = 30.0
 ## where it lies, and can be taken, from the first frame.
 const FLY_S: float = 0.35
 const FLY_HOP_PX: float = 10.0
-const FLY_MAX_PX: float = 64.0
+const FLY_MAX_PX: float = 128.0
 ## las-manos-en-la-obra D2: a weapon thrown from the hand goes flat and fast instead, as far as it reaches,
 ## once the arm has swung; what is set down drops from the hands with hardly a hop.
 const THROW_S: float = 0.12

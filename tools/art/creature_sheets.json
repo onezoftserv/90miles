@@ -67,18 +67,19 @@
     },
     {
       "id": "patrol_boat",
-      "size": [384, 48],
-      "cell": [96, 48],
+      "size": [448, 76],
+      "cell": [112, 76],
       "layers": [
         {"hand": "patrol_boat.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [24, 34], "colours": ["#cbdbfc", "#847e87"]}, {"rows": [58, 69], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
       "id": "dinghy",
-      "size": [96, 16],
-      "cell": [32, 16],
+      "size": [168, 40],
+      "cell": [56, 40],
       "layers": [
         {"hand": "dinghy.png"}
       ],
@@ -97,8 +98,8 @@
     },
     {
       "id": "bote_del_68",
-      "size": [96, 32],
-      "cell": [48, 32],
+      "size": [192, 72],
+      "cell": [96, 72],
       "layers": [
         {"hand": "bote_del_68.png"}
       ],
@@ -107,8 +108,8 @@
     },
     {
       "id": "fishing_boat",
-      "size": [96, 32],
-      "cell": [48, 32],
+      "size": [192, 72],
+      "cell": [96, 72],
       "layers": [
         {"hand": "fishing_boat.png"}
       ],
@@ -117,8 +118,8 @@
     },
     {
       "id": "wreck",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [576, 72],
+      "cell": [96, 72],
       "layers": [
         {"hand": "wreck.png"}
       ],
@@ -127,18 +128,19 @@
     },
     {
       "id": "esquife",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [384, 40],
+      "cell": [64, 40],
       "layers": [
         {"hand": "esquife.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [30, 32], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
       "id": "bote_remos",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [384, 40],
+      "cell": [64, 40],
       "layers": [
         {"hand": "bote_remos.png"}
       ],
@@ -147,18 +149,19 @@
     },
     {
       "id": "bote_familia",
-      "size": [288, 32],
-      "cell": [48, 32],
+      "size": [528, 56],
+      "cell": [88, 56],
       "layers": [
         {"hand": "bote_familia.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [42, 44], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
       "id": "lancha_lancheros",
-      "size": [128, 24],
-      "cell": [64, 24],
+      "size": [192, 48],
+      "cell": [96, 48],
       "layers": [
         {"hand": "lancha_lancheros.png"}
       ],
@@ -177,22 +180,24 @@
     },
     {
       "id": "cutter",
-      "size": [384, 48],
-      "cell": [96, 48],
+      "size": [640, 96],
+      "cell": [160, 96],
       "layers": [
         {"hand": "cutter.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [38, 49], "colours": ["#cbdbfc", "#847e87"]}, {"rows": [74, 87], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
       "id": "cutter_us",
-      "size": [384, 48],
-      "cell": [96, 48],
+      "size": [640, 96],
+      "cell": [160, 96],
       "layers": [
         {"hand": "cutter_us.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [38, 49], "colours": ["#cbdbfc", "#847e87"]}, {"rows": [74, 87], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
@@ -307,8 +312,8 @@
     },
     {
       "id": "manzanillo_arbol",
-      "size": [128, 32],
-      "cell": [32, 32],
+      "size": [224, 60],
+      "cell": [56, 60],
       "layers": [
         {"hand": "manzanillo_arbol.png"}
       ],
@@ -337,12 +342,13 @@
     },
     {
       "id": "jet_ski",
-      "size": [128, 16],
-      "cell": [32, 16],
+      "size": [256, 48],
+      "cell": [64, 48],
       "layers": [
         {"hand": "jet_ski.png"}
       ],
       "rim": true,
+      "loose": [{"rows": [31, 43], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
       "outline": "#000000"
     },
     {
@@ -512,6 +518,14 @@
       "layers": [
         {"hand": "rata.png"}
       ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "crab_nest",
+      "size": [112, 20],
+      "cell": [28, 20],
+      "layers": [{"hand": "crab_nest.png"}],
       "rim": true,
       "outline": "#000000"
     }

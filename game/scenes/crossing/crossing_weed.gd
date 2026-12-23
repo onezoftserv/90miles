@@ -103,7 +103,7 @@ func tufts() -> Array[Dictionary]:
 	if crossing == null:
 		return shown
 	for index: int in _held:
-		var rect: Rect2 = CrossingRide.hull_rect(crossing, index)
+		var rect: Rect2 = CrossingRide.drawn_rect(crossing, index)
 		var places: Array[Vector3] = _places(crossing)
 		for nth: int in places.size():
 			if crossing.elapsed_s < _held[index].x + CATCH_S * nth:

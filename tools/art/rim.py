@@ -7,7 +7,8 @@ recoloured only where one of its open sides is open in the body's mask too; one 
 the body covers keeps its colour. With --grow, a piece that has no ring of its own (a rough
 hand-made icon) gets a 1 px ring grown into the transparent pixels round it, only where an opaque
 pixel that is not already an outline colour touches them; an edge still left open at the cell
-border is then recoloured.
+border is then recoloured. A sheet's `loose` parts keep their colours at an edge: foam, mud and thin steel
+rails have no outline (docs/ART_RULES.md), so a recipe names them by the rows of the frame and their colours.
 
 Usage: python -I tools/art/rim.py <in.png> <out.png> [--cell N] [--outline #rrggbb] [--over body.png]
        [--grow] [--packs <dir>]
@@ -47,12 +48,23 @@ def _inside(box, x, y):
     return left <= x < left + width and top <= y < top + height
 
 
-def rim(image, outline_colours, cell=None, over=None, outline=None, grow=False, foam=False):
+def loose_parts(listed):
+    """A recipe's "loose" list, [{"rows": [first, last], "colours": ["#rrggbb", ...]}], as (first, last, colours)."""
+    return tuple((int(part["rows"][0]), int(part["rows"][1]), frozenset(png.parse_colour(c)[:3] for c in part["colours"])) for part in listed or ())
+
+
+def is_loose(loose, row, pixel):
+    """Whether a pixel on `row` of its frame belongs to a part that has no outline."""
+    return any(first <= row <= last and tuple(pixel[:3]) in colours for first, last, colours in loose)
+
+
+def rim(image, outline_colours, cell=None, over=None, outline=None, grow=False, foam=False, loose=()):
     """The rimmed piece, as a new image; `image` is not changed.
 
     `cell` is an int (square cells), a (width, height) pair or None (the whole image); `over` is
-    the body sheet an overlay is drawn on; `outline` forces one outline colour; with `foam` the loose
-    drops of water beside the piece keep their colour (palette.foam_specks).
+    the body sheet an overlay is drawn on; `outline` forces one outline colour; `loose` names
+    the parts that have none (loose_parts); with `foam` the loose drops of water beside the piece keep
+    their colour (palette.foam_specks).
     """
     outline_set = [tuple(c[:3]) for c in outline_colours]
     forced = tuple(outline[:3]) if outline is not None else None
@@ -60,7 +72,7 @@ def rim(image, outline_colours, cell=None, over=None, outline=None, grow=False, 
     for box in _cells(image, cell):
         if grow:
             _grow(image, out, box, outline_set, forced)
-        _recolour(out, box, outline_set, forced, over, palette.foam_specks(out, box) if foam else set())
+        _recolour(out, box, outline_set, forced, over, palette.foam_specks(out, box) if foam else set(), loose)
     return out
 
 
@@ -78,13 +90,13 @@ def _grow(source, out, box, outline_set, forced):
                     break
 
 
-def _recolour(out, box, outline_set, forced, over, kept):
+def _recolour(out, box, outline_set, forced, over, kept, loose=()):
     snapshot = out.copy()
     left, top, width, height = box
     for y in range(top, top + height):
         for x in range(left, left + width):
             pixel = snapshot.get(x, y)
-            if pixel[3] == 0 or (x, y) in kept:
+            if pixel[3] == 0 or (x, y) in kept or is_loose(loose, y - top, pixel):
                 continue
             sides = _open_sides(snapshot, box, x, y)
             if not sides:

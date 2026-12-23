@@ -6,6 +6,7 @@
 [sub_resource type="Resource" id="Consigna_gallo"]
 script = ExtResource("2_consigna")
 id = &"gallo"
+look = &"consigna_gallo"
 text_es = "EL CAYO PRODUCE, EL CAYO RESISTE, EL CAYO INFORMA"
 text_en = "THE CAY PRODUCES, THE CAY RESISTS, THE CAY REPORTS"
 mark_a_es = "un gallo"
@@ -16,6 +17,7 @@ mark_the_en = "the rooster"
 [sub_resource type="Resource" id="Consigna_caracol"]
 script = ExtResource("2_consigna")
 id = &"caracol"
+look = &"consigna_caracol"
 text_es = "CADA VECINO, UN CENTINELA; CADA CENTINELA, UN INFORME"
 text_en = "EVERY NEIGHBOR A SENTRY; EVERY SENTRY A REPORT"
 mark_a_es = "un caracol"
@@ -26,6 +28,7 @@ mark_the_en = "the conch"
 [sub_resource type="Resource" id="Consigna_palma"]
 script = ExtResource("2_consigna")
 id = &"palma"
+look = &"consigna_palma"
 text_es = "LA ESCASEZ ES TRANSITORIA; LA CONSIGNA, PERMANENTE"
 text_en = "THE SHORTAGE IS TEMPORARY; THE SLOGAN, PERMANENT"
 mark_a_es = "una palma"
@@ -36,6 +39,7 @@ mark_the_en = "the palm"
 [sub_resource type="Resource" id="Consigna_anzuelo"]
 script = ExtResource("2_consigna")
 id = &"anzuelo"
+look = &"consigna_anzuelo"
 text_es = "EL PLAN SE CUMPLE AUNQUE NO HAYA CON QUÉ"
 text_en = "THE PLAN IS MET EVEN WITH NOTHING TO MEET IT WITH"
 mark_a_es = "un anzuelo"
@@ -46,6 +50,7 @@ mark_the_en = "the hook"
 [sub_resource type="Resource" id="Consigna_pez"]
 script = ExtResource("2_consigna")
 id = &"pez"
+look = &"consigna_pez"
 text_es = "MÁS REUNIONES, MEJORES ACUERDOS, MISMOS RESULTADOS"
 text_en = "MORE MEETINGS, BETTER RESOLUTIONS, SAME RESULTS"
 mark_a_es = "un pez"
@@ -56,6 +61,7 @@ mark_the_en = "the fish"
 [sub_resource type="Resource" id="Consigna_langosta"]
 script = ExtResource("2_consigna")
 id = &"langosta"
+look = &"consigna_langosta"
 text_es = "LA LANGOSTA ES DEL PUEBLO, ADMINISTRADA POR QUIEN CORRESPONDE"
 text_en = "THE LOBSTER BELONGS TO THE PEOPLE, ADMINISTERED BY THE APPROPRIATE PARTY"
 mark_a_es = "una langosta"
@@ -66,6 +72,7 @@ mark_the_en = "the lobster"
 [sub_resource type="Resource" id="Consigna_chancleta"]
 script = ExtResource("2_consigna")
 id = &"chancleta"
+look = &"consigna_chancleta"
 text_es = "QUIEN SE VA NO HACE FALTA; QUIEN SE QUEDA HACE LA COLA"
 text_en = "WHOEVER LEAVES IS NOT NEEDED; WHOEVER STAYS STANDS IN LINE"
 mark_a_es = "una chancleta"
@@ -76,6 +83,7 @@ mark_the_en = "the flip-flop"
 [sub_resource type="Resource" id="Consigna_machete"]
 script = ExtResource("2_consigna")
 id = &"machete"
+look = &"consigna_machete"
 text_es = "TODOS AL TRABAJO VOLUNTARIO, QUE ES OBLIGATORIO"
 text_en = "EVERYONE TO VOLUNTARY WORK, WHICH IS COMPULSORY"
 mark_a_es = "un machete"
@@ -86,6 +94,7 @@ mark_the_en = "the machete"
 [sub_resource type="Resource" id="Consigna_sol"]
 script = ExtResource("2_consigna")
 id = &"sol"
+look = &"consigna_sol"
 text_es = "ESTE CAYO NO SE VENDE NI SE ARRIENDA: SE ADMINISTRA"
 text_en = "THIS CAY IS NOT FOR SALE OR FOR RENT: IT IS ADMINISTERED"
 mark_a_es = "un sol"
@@ -96,6 +105,7 @@ mark_the_en = "the sun"
 [sub_resource type="Resource" id="Consigna_ojo"]
 script = ExtResource("2_consigna")
 id = &"ojo"
+look = &"consigna_ojo"
 text_es = "NUESTRO DEBER ES VIGILAR; EL SUYO, SER VIGILADO"
 text_en = "OUR DUTY IS TO WATCH; YOURS, TO BE WATCHED"
 mark_a_es = "un ojo"

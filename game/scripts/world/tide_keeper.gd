@@ -76,6 +76,12 @@ const DROP_STEPS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEF
 const WET_SPECK: Color = Color("#8f563b")
 const WATER: Color = Color("#5b6ee1")
 const NOTCH: Color = Color("#ac3232")
+## The tide mark's staff: its foot from its cell's middle, its painted face in the frame, and where its
+## first warning tick goes.
+const MARK_NAME: StringName = &"Mark"
+const MARK_FOOT_PX: float = 8.0
+const MARK_FACE: Rect2 = Rect2(6.0, 3.0, 6.0, 25.0)
+const MARK_TICK: Vector2 = Vector2(17.0, 22.0)
 ## el-farallon: the chamber's neighbours by bit (north 1, east 2, south 4, west 8), and how much of the
 ## flood shows over the dry floor when the turn is due.
 const CHAMBER_STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
@@ -87,6 +93,8 @@ var live: GridTerrain = null
 var band: Array[Vector2i] = []
 var chamber: Array[Vector2i] = []
 var mark: Vector2i = TideBand.NO_CELL
+## The staff drawn on `mark`, or null where there is none.
+var mark_view: Node2D = null
 var cache: CaveCache = null
 ## The tide on this peer.
 var low: bool = false
@@ -215,6 +223,8 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 		if caves:
 			chamber = TideBand.chamber(built, tuning, chamber_seed)
 		mark = TideBand.mark_cell(built, chamber)
+		if mark != TideBand.NO_CELL:
+			_stand_mark()
 		pools = built.tide_pools.duplicate()
 		rim = TideBand.mangrove_rim(built, tuning.mangrove_flood_tiles)
 		for cell: Vector2i in rim:
@@ -929,7 +939,8 @@ func _draw() -> void:
 			draw_texture_rect_region(_tide_art().tide_chamber, at, dry)
 			if coming > 0.0:
 				draw_texture_rect_region(_tide_art().tide_chamber, at, Rect2(dry.position + Vector2(0.0, TILE), dry.size), Color(1.0, 1.0, 1.0, coming * COMING_WATER))
-	_draw_mark()
+	if mark_view != null:
+		mark_view.queue_redraw()
 
 
 ## el-farallon: the sides on which `cell`'s chamber goes on (north 1, east 2, south 4, west 8), the column
@@ -942,23 +953,33 @@ static func chamber_sides(cell: Vector2i, cells: Array[Vector2i]) -> int:
 	return sides
 
 
-# The tide mark on the rocks: a notched stone with the waterline on it. Wet up to the line; one red
-# tick per warning step as the turn comes.
+# The tide mark on the rocks: a staff as tall as a person with its painted face, a notch across its middle
+# and the water on it. Wet up to the line; one red tick beside it per warning step as the turn comes.
 func _draw_mark() -> void:
-	if mark == TideBand.NO_CELL:
-		return
-	var foot: Vector2 = Vector2(mark) * TILE + Vector2(5.0, 2.0)
-	draw_texture(_tide_art().tide_mark, Vector2(mark) * TILE)
-	var wet: float = floorf(mark_level() * 10.0)
-	draw_rect(Rect2(foot + Vector2(1.0, 11.0 - wet), Vector2(4.0, wet)), Color(WATER, 0.8))
+	var texture: Texture2D = _tide_art().tide_mark
+	var corner: Vector2 = Vector2(-texture.get_size().x / 2.0, MARK_FOOT_PX - texture.get_size().y)
+	mark_view.draw_texture(texture, corner)
+	var wet: float = floorf(mark_level() * MARK_FACE.size.y)
+	mark_view.draw_rect(Rect2(corner + MARK_FACE.position + Vector2(0.0, MARK_FACE.size.y - wet), Vector2(MARK_FACE.size.x, wet)), Color(WATER, 0.8))
 	for i: int in _warn:
-		draw_rect(Rect2(foot + Vector2(7.0, 9.0 - float(i) * 3.0), Vector2(2.0, 2.0)), NOTCH)
+		mark_view.draw_rect(Rect2(corner + MARK_TICK + Vector2(0.0, -float(i) * 4.0), Vector2(2.0, 2.0)), NOTCH)
 
 
 func _tide_art() -> StructureArtData:
 	if _art == null:
 		_art = StructureArtData.standard()
 	return _art
+
+
+# los-trastos-de-la-playa: the staff stands, so it is sorted among the people round it and not under them.
+func _stand_mark() -> void:
+	y_sort_enabled = true
+	mark_view = Node2D.new()
+	mark_view.name = MARK_NAME
+	mark_view.z_index = -z_index
+	mark_view.position = IslandLayout.cell_center(mark)
+	mark_view.draw.connect(_draw_mark)
+	add_child(mark_view)
 
 
 ## The waterline on the mark, 0 (lowest) to 1 (highest): under the notch at low tide, over it at
