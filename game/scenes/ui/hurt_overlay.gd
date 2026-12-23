@@ -2,12 +2,15 @@ class_name HurtOverlay
 extends ColorRect
 ## ui-shell "Hit flash at the screen edges" (damage-feedback design D5): the red edge band over the
 ## whole screen. It ignores the mouse and is no HUD panel, so marks never avoid it. MetersHud sets
-## its strength each frame; at 0 it hides.
+## its strength each frame; at 0 it hides. en-un-hilo: a second one, deeper, is the edge that stays while
+## Salud is nearly gone (`reach`).
 
 const SHADER: Shader = preload("res://scenes/ui/hurt_overlay.gdshader")
 
 var _material: ShaderMaterial = ShaderMaterial.new()
 var _strength: float = 0.0
+## How deep the band reaches in, in HUD pixels; 0 is the flash's own.
+var reach: float = 0.0
 
 
 func _init() -> void:
@@ -24,7 +27,7 @@ func _init() -> void:
 func _ready() -> void:
 	var tuning := HurtCues.tuning()
 	_material.set_shader_parameter(&"flash_color", tuning.flash_color)
-	_material.set_shader_parameter(&"edge_px", tuning.edge_px)
+	_material.set_shader_parameter(&"edge_px", reach if reach > 0.0 else tuning.edge_px)
 	_fit()
 
 

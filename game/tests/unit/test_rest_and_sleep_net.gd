@@ -162,7 +162,7 @@ func test_the_day_goes_by_only_when_both_wait() -> void:
 	assert_eq(RunHud.state_word(host.body(net.peer_id(client)), false), TeammateBlock.RESTING_WORD, "their row says it too")
 	var shaded: TerrainQuery = host.body(1).terrain
 	host.body(1).terrain = GridTerrain.new()
-	assert_eq(hosts.hint_text(), "1 de 2 descansan. [R] a la sombra", "out in the sun: where to join them")
+	assert_eq(hosts.hint_text(), "1 de 2 descansan. [R] bajo techo", "out in the sun: where to join them")
 	host.body(1).terrain = shaded
 	await wait_physics_frames(5)
 	assert_eq(rates, [] as Array[float], "the host's player is still at work: the day keeps its pace")

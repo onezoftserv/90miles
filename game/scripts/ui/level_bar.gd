@@ -1,8 +1,12 @@
 class_name LevelBar
 extends Control
 ## a-la-entrada: a level as ten small cells, the lit ones first, so a volume is seen before its number is
-## read (Shattered Pixel Dungeon's sliders). Only a picture: the buttons beside it change the level. Its
+## read (Shattered Pixel Dungeon's sliders). a-la-primera: pressing a cell, or dragging along them, picks that
+## level (`picked`; before the first cell, 0); the buttons beside it are for one step, and for no mouse. Its
 ## colours are its theme variation's, on paper and in a run's dark windows.
+
+## A press or a drag chose `level`: whoever owns the bar applies it, and sets `level` back.
+signal picked(level: int)
 
 const PAPER: StringName = &"PaperLevel"
 const CELL: Vector2 = Vector2(6.0, 9.0)
@@ -21,12 +25,28 @@ var level: int = 0:
 
 func _init() -> void:
 	theme_type_variation = PAPER
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 func _ready() -> void:
 	custom_minimum_size = Vector2((cell.x + GAP) * most + GAP, cell.y + 2.0 * GAP)
+
+
+func _gui_input(event: InputEvent) -> void:
+	var press := event as InputEventMouseButton
+	var drag := event as InputEventMouseMotion
+	if (press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT) or (drag != null and drag.button_mask & MOUSE_BUTTON_MASK_LEFT != 0):
+		var level_there: int = level_at((event as InputEventMouse).position.x)
+		if level_there != level:
+			picked.emit(level_there)
+		accept_event()
+
+
+## The level whose last cell is at `x` (this bar's pixels): 0 before the first cell.
+func level_at(x: float) -> int:
+	return clampi(ceili((x - GAP) / (CELL.x + GAP)), 0, most)
 
 
 func _draw() -> void:

@@ -51,7 +51,7 @@ func ask(source: GameSettings) -> void:
 	(first if not first.disabled else ups[&"volume"]).grab_focus()
 
 
-## `part`'s volume one step (10 %) down (-1) or up (1).
+## `part`'s volume `direction` steps of 10 %, down (below 0) or up.
 func step(part: StringName, direction: int) -> void:
 	var before: int = settings.get(part)
 	settings.set(part, before + direction)
@@ -73,6 +73,7 @@ func _add_row(part: StringName) -> void:
 	row.add_child(label)
 	downs[part] = _add_step(row, "-", part, -1)
 	bars[part] = LevelBar.new()
+	bars[part].picked.connect(func(level: int) -> void: step(part, level - int(settings.get(part))))
 	row.add_child(bars[part])
 	ups[part] = _add_step(row, "+", part, 1)
 	var value := Label.new()

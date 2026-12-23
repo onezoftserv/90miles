@@ -84,6 +84,13 @@ const RAFT: StringName = &"raft"
 ## cutter onto the next crossing.
 const LANCHA_FLAG: StringName = &"lancha_seis_aviso"
 const MEND: StringName = &"raft_mend"
+## la-que-no-salio: what the bot takes from each thing left inland, the fittings it makes of the tubes, how
+## far round it what it took lies, and the thirst and energy it wants before the walk.
+const INLAND_PICKS: Dictionary[StringName, StringName] = {&"la_que_no_salio": &"camaras", &"la_maleta": &"suero", &"la_capsula": &"cartas"}
+const INLAND_FITTINGS: Dictionary[StringName, StringName] = {&"raft_defensas": &"inner_tube", &"raft_relleno": &"inner_tube"}
+const INLAND_LAY_TILES: float = 3.0
+const INLAND_THIRST: float = 45.0
+const INLAND_ENERGY: float = 30.0
 const DRIFTWOOD: StringName = &"driftwood"
 const ROPE: StringName = &"rope"
 const KNIFE: StringName = &"knife"
@@ -140,7 +147,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie", &"boil", &"roast", &"craft", &"bed"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie", &"boil", &"roast", &"craft", &"bed", &"inland"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -257,6 +264,10 @@ class Agent extends RefCounted:
 	var purpose: StringName = &""
 	## la-cama: the game second the family's bed may be tried again after the keeper said no.
 	var bed_again_s: float = -100.0
+	## The recipe the raft job under way was opened for (a mend unless it is a fitting).
+	var job_recipe: StringName = MEND
+	## la-que-no-salio: how many of the things it took inland it has gone to pick up.
+	var inland_picks: int = 0
 	## bien-comio-y-dormio: the game second a rest may be tried again.
 	var rest_again_s: float = -100.0
 	## vale-la-pena: the task it does for a companion, dropped when the raft can leave.
@@ -289,6 +300,9 @@ var knows_fish: bool = false
 var rest: int = -1
 ## Whether this run rests (set from `rest` and the policy).
 var knows_rest: bool = false
+## la-que-no-salio: -1 the careful player walks to what somebody left far inland, takes one thing of it and
+## fits it on the raft; 0 nobody does, 1 every policy (`--inland=0|1`).
+var inland: int = -1
 var players: int = 1
 var run_seed: int = 1
 ## el-faro: the heading at a fork (the table's --heading): "first" keeps the deal's first offer and
@@ -519,6 +533,8 @@ var _fish_after_s: float = 0.0
 var _bad_cells: Dictionary[Vector2i, bool] = {}
 var _roasted_ids: Dictionary[StringName, bool] = {}
 var _roast_after_s: float = 0.0
+# la-que-no-salio: things stood inland, taken from, and fittings made of them.
+var _inland_counts: Dictionary[StringName, int] = {&"taken": 0, &"fitted": 0}
 # vale-la-pena: the companions still to join (NPC id -> island), what the run did with each (NPC id ->
 # counts and how it ended), the errands run for them on this island and the seconds a launch waited.
 var _mates_due: Dictionary[StringName, int] = {}
@@ -766,7 +782,7 @@ func _finish() -> void:
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"food": _food_counts.duplicate(), "items": _items.duplicate(true),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "rest": _rest_counts.duplicate(), "lancha": _lancha_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "planes": _plane_report(), "contests": _contest_report(), "cama": _cama_report(), "rest": _rest_counts.duplicate(), "inland": _inland_counts.duplicate(), "lancha": _lancha_report(),
 		"mates": _mate_counts.duplicate(true),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
@@ -1169,6 +1185,8 @@ func _enter_island() -> void:
 	_mate_wait_s = 0.0
 	_roast_after_s = 0.0
 	_bad_cells.clear()
+	for agent: Agent in agents:
+		agent.inland_picks = 0
 	var raft := _raft()
 	_stop = {
 		"index": shell.travel.history.current_index(), "id": String(shell.travel.history.current_id()),
@@ -1877,6 +1895,9 @@ func _choose(agent: Agent) -> void:
 			return
 	elif _mend(agent, raft):
 		return
+	# la-que-no-salio: the raft mended, the careful player goes for what somebody left inland.
+	if _inland_errand(agent):
+		return
 	if policy == Policy.ATTENTIVE and _stock(agent):
 		return
 	if _rest_errand(agent):
@@ -2155,6 +2176,7 @@ func _mend(agent: Agent, raft: Raft) -> bool:
 	var have_wood: bool = body.inventory.count_id(DRIFTWOOD) > 0
 	var have_rope: bool = body.inventory.count_id(ROPE) > 0
 	if have_wood and have_rope:
+		agent.job_recipe = MEND
 		_begin(agent, &"mend", raft, raft.work_point.global_position)
 		return true
 	var need: StringName = DRIFTWOOD if not have_wood else ROPE
@@ -2608,7 +2630,10 @@ func _run_task(agent: Agent) -> void:
 					_begin_wait(agent, body.global_position, 2.0)
 					return
 			if raft.job == null:
-				if raft.integrity > float(agent.count_before):
+				if agent.job_recipe != MEND:
+					_inland_counts[&"fitted"] += 1 if raft.fittings.has(agent.job_recipe) else 0
+					_note("fitted %s, raft %.0f of %.0f" % [agent.job_recipe, raft.integrity, raft.max_integrity])
+				elif raft.integrity > float(agent.count_before):
 					_stop["mends"] += 1
 					_note("mend to %.0f" % raft.integrity)
 				_clear(agent)
@@ -2682,6 +2707,8 @@ func _run_task(agent: Agent) -> void:
 			_boil_here(agent)
 		&"bed":
 			_bed_here(agent)
+		&"inland":
+			_inland_here(agent)
 		&"wait":
 			agent.wait_s -= dt
 			if agent.wait_s <= 0.0:
@@ -4743,6 +4770,58 @@ func _set_piece_report() -> Dictionary:
 
 # --- el-apagon: the resort's generator -----------------------------------------------------------
 
+# --- la-que-no-salio: what somebody left far inland ----------------------------------------------
+
+# With the raft whole and the sky clear, the walk to it and one thing taken; then what was taken picked up
+# and made into the raft's fittings. The novice walks by it: the rag is there for whoever looks up.
+func _inland_errand(agent: Agent) -> bool:
+	if inland == 0 or inland < 0 and policy != Policy.ATTENTIVE or _raft() == null or _raid_on():
+		return false
+	var body := agent.body
+	for id: StringName in INLAND_PICKS:
+		var site := session.get_node_or_null(NodePath(SetPieceSite.NAME_FORMAT % id)) as SetPieceSite
+		if site == null or _bad.has(site.get_instance_id()):
+			continue
+		if site.is_open():
+			if sky.norte >= 1 or body.meters.thirst < INLAND_THIRST or body.meters.energy < INLAND_ENERGY:
+				return false
+			for other: Agent in agents:
+				if other != agent and other.task == &"inland":
+					return false
+			_begin(agent, &"inland", site, site.global_position)
+			return agent.task == &"inland"
+		var left: WorldItem = _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.global_position.distance_to(site.global_position) <= INLAND_LAY_TILES * TILE)
+		if left != null and agent.inland_picks < 6:
+			agent.inland_picks += 1
+			_begin_pickup(agent, left)
+			return true
+	return _fit_inland(agent)
+
+
+func _inland_here(agent: Agent) -> void:
+	var site := agent.target as SetPieceSite
+	agent.body.intent = MoveIntent.new()
+	if site.is_open() and site.decide(agent.peer, INLAND_PICKS[site.piece.id]):
+		_inland_counts[&"taken"] += 1
+	else:
+		_bad[site.get_instance_id()] = true
+	_clear(agent)
+
+
+# A tube and a rope to spare go on the raft; the rope of a mend kit stays in the bag.
+func _fit_inland(agent: Agent) -> bool:
+	var raft := _raft()
+	if _inland_counts[&"taken"] == 0:
+		return false
+	for id: StringName in INLAND_FITTINGS:
+		if raft.fittings.has(id) or agent.body.inventory.count_id(INLAND_FITTINGS[id]) == 0 or agent.body.inventory.count_id(ROPE) == 0:
+			continue
+		agent.job_recipe = id
+		_begin(agent, &"mend", raft, raft.work_point.global_position)
+		return agent.task == &"mend"
+	return false
+
+
 # Every bot keeps the run's generators' counters (no bot rule starts one, so a start is news).
 func _watch_generators() -> void:
 	for node: Node in session.get_children():
@@ -5290,7 +5369,7 @@ func _use(agent: Agent, slot: int, use_index: int, target_peer: int) -> bool:
 
 
 func _craft(agent: Agent, raft: Raft) -> bool:
-	return session.craft_for(agent.peer, MEND, session.get_path_to(raft))
+	return session.craft_for(agent.peer, agent.job_recipe, session.get_path_to(raft))
 
 
 func _cell(at: Vector2) -> Vector2i:

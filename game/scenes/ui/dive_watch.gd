@@ -7,26 +7,43 @@ extends Node
 ## follows every hole the session stands (HoleDive.GROUP; the island stands them before it is loaded),
 ## so a new island's hole is followed as it comes; a count a joiner hears with the join state is no
 ## news. It writes nothing to the run, and is the same on the host, a client and a solo player.
+## aguanta-abajo (island-generation "The dive says how it is done"): a viewer who swims over what lies there is
+## told which button takes them down and to hold it, and one who came up before it gave is told that; the same at
+## a yacht's shut hatch (SunkenVaults).
 
 const LINE_S: float = 3.0
+const HOW_LINE: StringName = &"dive_how"
+const SHORT_LINE: StringName = &"dive_short"
+const DIVE_ACTION: StringName = &"crouch"
+## Seconds before a viewer who stays, or comes back, is told again how to go down, until a dive has worked here.
+const HOW_AGAIN_S: float = 12.0
 
 var session: CoopSession = null
 var notice: HudNotice = null
+## The peer this HUD is for: whose dives it speaks of (the connection may be gone while the HUD still runs).
+var peer_id: int = CoopSession.HOST_ID
 var words: HudText = HudText.load_default()
 ## The line shown last ("" before the first), for tests.
 var last_line: String = ""
+# aguanta-abajo: the seconds until the how may be told again; and of the viewer's dive under way over something:
+# whether there is one, and what had been brought up or opened as it began.
+var _how_wait_s: float = 0.0
+var _down: bool = false
+var _done_before: int = 0
 
 
 func _init() -> void:
 	name = "DiveWatch"
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	step()
+	guide(delta)
 
 
 ## Follows `run_session`'s holes from now on, writing on `row`.
-func bind(run_session: CoopSession, row: HudNotice) -> void:
+func bind(run_session: CoopSession, row: HudNotice, own_peer: int = CoopSession.HOST_ID) -> void:
+	peer_id = own_peer
 	session = run_session
 	notice = row
 
@@ -41,6 +58,52 @@ func step() -> void:
 			continue
 		dive.dive_counted.connect(_on_dive_counted.bind(dive))
 		dive.prize_raised.connect(_on_prize_raised.bind(dive))
+
+
+## `delta` seconds of what the viewer is told of the button that dives: over something that still takes dives, and
+## when they come up before it gave.
+func guide(delta: float) -> void:
+	_how_wait_s = maxf(_how_wait_s - delta, 0.0)
+	var body: PlayerBody = session.body(peer_id) if is_instance_valid(session) and session.is_inside_tree() else null
+	if body == null or body.meters.dead or body.downed or body.left_island:
+		_down = false
+		return
+	var under: bool = body.movement_state == MovementStep.Move.DIVE
+	if _down and not under:
+		_down = false
+		if _waits_under(body.global_position) and _done_so_far() == _done_before:
+			_tell(SHORT_LINE)
+		return
+	if not _waits_under(body.global_position):
+		_down = false
+		return
+	if under and not _down:
+		_down = true
+		_done_before = _done_so_far()
+	elif not under and _how_wait_s <= 0.0 and _done_so_far() == 0 and body.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT]:
+		_tell(HOW_LINE)
+
+
+# Whether a dive at `position` (the session's) would work at something: a prize still down, or a shut hatch.
+func _waits_under(position: Vector2) -> bool:
+	var dive := HoleDive.of(session)
+	if dive != null and not dive.raised and dive.in_reach(position):
+		return true
+	var vaults := SunkenVaults.of(session)
+	return vaults != null and vaults.left() > 0 and vaults.in_reach(position) >= 0
+
+
+# The dives counted and the hatches opened on this island so far.
+func _done_so_far() -> int:
+	var dive := HoleDive.of(session)
+	var vaults := SunkenVaults.of(session)
+	return (dive.count if dive != null else 0) + (vaults.opened_count() if vaults != null else 0)
+
+
+func _tell(key: StringName) -> void:
+	_how_wait_s = HOW_AGAIN_S
+	var locale: String = CoopSession.locale_of(session)
+	_show(words.line(key, locale) % InputLabels.label_for(DIVE_ACTION, InputLabels.current, words, locale))
 
 
 ## The counted-dive line of `dive` in `locale`, with the count.

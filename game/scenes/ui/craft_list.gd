@@ -257,11 +257,19 @@ func open_raft(at: Raft) -> void:
 	bench = null
 	raft = at
 	_recipes = _offered_on_raft()
-	_start()
+	_start(_first_to_do())
 
 
-func _start() -> void:
-	highlighted = 0
+# a-la-primera: the raft's list opens on the first thing it can still take, not on one it has.
+func _first_to_do() -> int:
+	for index: int in _recipes.size():
+		if not raft.refusal(_recipes[index]) in [&"raft_has_it", &"raft_whole"]:
+			return index
+	return 0
+
+
+func _start(row: int = 0) -> void:
+	highlighted = row
 	_first_row = 0
 	_pictures.clear()
 	_hold()
@@ -452,6 +460,7 @@ func _may_stay_open() -> bool:
 		return false
 	if body.downed or body.left_island:
 		return false
+	# From where its press was answered: a raft's jobs answer all along it, not only at their own point.
 	return anchor.distance_from(body.global_position) <= PlayerBody.HOLD_REACH_PX
 
 

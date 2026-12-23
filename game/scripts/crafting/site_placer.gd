@@ -94,13 +94,32 @@ static func cell_at(at: Vector2) -> Vector2i:
 ## The free cell nearest `at` among the cell under it and its neighbours: land the recipe allows
 ## (any land but the roots when it lists none), not `bench_cell`, with nothing of `taken` within
 ## half a tile of its centre. Empty when there is none; a tie goes to the first in reading order.
+## a-la-primera: a cell the bench's own picture hides (`hidden_by`) is the last choice, after the ones a step
+## farther: a fire laid there burned, and called the patrol, with nothing to see.
 static func free_cell(at: Vector2, bench_cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery, taken: Array[Vector2]) -> Array[Vector2i]:
+	for reach: int in [1, 2]:
+		var seen := _nearest(at, reach, bench_cell, recipe, terrain, taken, true)
+		if not seen.is_empty():
+			return seen
+	return _nearest(at, 1, bench_cell, recipe, terrain, taken, false)
+
+
+## a-la-primera: whether what stands on `cell` is behind the bench on `bench_cell`: the table is drawn wider
+## than its cell and a tile and more tall.
+static func hidden_by(bench_cell: Vector2i, cell: Vector2i) -> bool:
+	var off: Vector2i = cell - bench_cell
+	return absi(off.x) <= 1 and (off.y == 0 or off.y == -1)
+
+
+static func _nearest(at: Vector2, reach: int, bench_cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery, taken: Array[Vector2], in_sight: bool) -> Array[Vector2i]:
 	var here := cell_at(at)
 	var best: Array[Vector2i] = []
 	var best_distance: float = INF
-	for dy: int in range(-1, 2):
-		for dx: int in range(-1, 2):
+	for dy: int in range(-reach, reach + 1):
+		for dx: int in range(-reach, reach + 1):
 			var cell := here + Vector2i(dx, dy)
+			if in_sight and hidden_by(bench_cell, cell):
+				continue
 			if not _fits(cell, bench_cell, recipe, terrain, taken):
 				continue
 			var distance: float = at.distance_squared_to(IslandLayout.cell_center(cell))
