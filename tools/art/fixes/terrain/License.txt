@@ -4,7 +4,7 @@ Work: 90 Millas ground and sea (la-isla-de-nuevo)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: fills.png, fill_keys.png, own_sand.png, own_dune.png, own_brush.png, own_brush_shore.png, own_plain.png, own_water.png, own_foam.png, thicket.png, thicket_front.png, leaf_litter.png, mud.png, penon.png, farallon.png and chinas.png (all painted by tools/art/ground.py; run it again to change them).
+Files: fills.png, fill_keys.png, own_sand.png, own_sand_thin.png, own_tips.png, own_dune.png, own_brush.png, own_brush_shore.png, own_plain.png, own_water.png, own_foam.png, thicket.png, thicket_front.png, leaf_litter.png, mud.png, penon.png, farallon.png and chinas.png (all painted by tools/art/ground.py; run it again to change them).
 
 Work: 90 Millas terrain hand fixes
 Author: 90 Millas
