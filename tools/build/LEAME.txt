@@ -34,7 +34,7 @@ ENGLISH
 1. Extract the whole folder from the zip and open "90 Millas.exe". Nothing to install.
    Windows may say "Windows protected your PC" because the program is not signed:
    "More info", then "Run anyway", if you trust who gave you the zip.
-2. The language is under "Ajustes" on the title screen.
+2. For English, press "Language: English" on the first window. Later it is under "Ajustes".
 3. To play together everyone needs the same version (it is on the title screen). One
    player hosts, presses "Copy invitation" and sends the message; the rest copy all of
    it, open "Join" and press "Paste". That works in the same house. From different
