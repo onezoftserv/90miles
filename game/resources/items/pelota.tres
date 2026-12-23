@@ -29,7 +29,7 @@ effects = Array[ExtResource("3_effect")]([SubResource("Effect_morale"), SubResou
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon")
-description_es = "Una pelota con más salitre que cuero. Tírasela a un bicho y le duele; después ve tú a buscarla, que aquí no hay recogebolas. O tírala pa'rriba un rato, que eso también es vivir. Y si un socio tiene un palo en la mano, ¡al bate!"
+description_es = "Una pelota con más salitre que cuero. Tírasela a un bicho y le duele; después ve tú a buscarla, que aquí no hay recogebolas. O tírala pa'rriba un rato, que eso también es vivir. Y si alguien tiene un palo en la mano, ¡al bate!"
 description_en = "A baseball with more salt in it than leather. Throw it at a critter and it hurts; then go fetch it, there's no ball boy here. Or just toss it up for a while: that's living too. And if a friend has a stick in hand, batter up!"
 category = 6
 short_name_es = "bola"

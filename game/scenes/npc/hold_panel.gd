@@ -388,7 +388,7 @@ func _may_stay_open() -> bool:
 		return false
 	if not is_instance_valid(anchor) or not anchor.is_inside_tree() or anchor.is_queued_for_deletion():
 		return false
-	return body.global_position.distance_to(anchor.global_position) <= reach_px
+	return NpcBody.gap(anchor, body.global_position) <= reach_px
 
 
 func _body() -> PlayerBody:

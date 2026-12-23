@@ -34,6 +34,9 @@ const SLACK: float = 8.0
 const BAG_GAP: float = 4.0
 ## The buttons that a player on their feet never has on the glass.
 const NOT_IN_PLAY: Array[StringName] = [&"back", &"up", &"down", &"left", &"right"]
+## la-zurda: with no bars these stay at the right: on the other side they would stand on the player's numbers,
+## and over there they are above the stick's reach.
+const NEVER_TURNED_ON_PICTURE: Array[StringName] = [&"menu", &"map", &"rest", &"chat"]
 ## How far a finger slides from the chat button to pick a phrase.
 const WHEEL_REACH: float = 34.0
 const DISC: Color = Color(HudStyle.OUTLINE, 0.55)
@@ -43,6 +46,9 @@ const DIM: float = 0.45
 const RIM_WIDTH: float = 1.5
 ## The game looks at its buttons once a frame: a tap shorter than this many frames still counts.
 const MIN_FRAMES: int = 3
+## a-su-paso: and it sees a button up only a whole frame after it came up, which on a slow phone is longer than
+## a quick finger takes to press again: that press waits its turn.
+const UP_FRAMES: int = 2
 
 const STICK_X: JoyAxis = JOY_AXIS_LEFT_X
 const STICK_Y: JoyAxis = JOY_AXIS_LEFT_Y
@@ -57,6 +63,8 @@ var shell: GameShell = null
 ## The bag on the glass, whose row a tap picks from before the stick has it; PhoneFrame sets it.
 var bag: TouchBag = null
 var mode: Mode = Mode.MENU
+## la-zurda: the stick under the right thumb and the buttons under the left one.
+var left_handed: bool = false
 var buttons: Array[TouchButton] = []
 ## Every event sent, for whoever wants to hear them; PhoneFrame hands them to the engine.
 var send: Callable = func(event: InputEvent) -> void: Input.parse_input_event(event)
@@ -73,6 +81,8 @@ var _prompt_finger: int = -1
 var _wheel_from: Vector2 = Vector2.ZERO
 # The player is out of the run and watches a teammate.
 var _watching: bool = false
+# telefono-humilde: what is on the glass now, as it was drawn last.
+var _drawn: Array = []
 
 
 func _ready() -> void:
@@ -129,21 +139,41 @@ func lay_out(to: PhoneFit) -> void:
 	else:
 		# With no bars they stand over the picture: clear of the bag's row at its foot, of a window's rows at
 		# its left, and along the right edge, under the windows of the top band.
+		var top: float = fit.over_picture()
 		_put(&"use", Vector2(r - 70.0, b - 57.0), 20.0)
 		_put(&"crouch", Vector2(r - 66.0, b - 100.0), 19.0)
 		_put(&"up", Vector2(r - 20.0, b - 130.0), 20.0)
 		_put(&"down", Vector2(r - 20.0, b - 86.0), 20.0)
-		_put(&"menu", Vector2(r - 16.0, 84.0), 16.0)
-		_put(&"map", Vector2(r - 16.0, 120.0), 16.0)
-		_put(&"rest", Vector2(r - 54.0, 84.0), 16.0)
-		_put(&"chat", Vector2(r - 54.0, 120.0), 16.0)
+		_put(&"menu", Vector2(r - 16.0, top + 84.0), 16.0)
+		_put(&"map", Vector2(r - 16.0, top + 120.0), 16.0)
+		_put(&"rest", Vector2(r - 54.0, top + 84.0), 16.0)
+		_put(&"chat", Vector2(r - 54.0, top + 120.0), 16.0)
 	_put_sideways()
 	queue_redraw()
 
 
+## la-zurda: whether `id` is on the other side of the glass now. With no bars a window's rows are at the left
+## of the picture, so its buttons stay at the right.
+func is_turned(id: StringName) -> bool:
+	return left_handed and (fit.has_bars() or (mode != Mode.WINDOW and id not in NEVER_TURNED_ON_PICTURE))
+
+
+# Every place is written as the right hand has it.
 func _put(id: StringName, at: Vector2, radius: float) -> void:
-	_by_id[id].center = at
+	_by_id[id].center = Vector2(_across(at.x), at.y) if is_turned(id) else at
 	_by_id[id].radius = radius
+
+
+# The same place seen from the other side of what the camera hole leaves.
+func _across(x: float) -> float:
+	return fit.left() + fit.right() - x
+
+
+# Turned with the rest, left would be at the right of right.
+func _put_pair(left: float, right: float, y: float, radius: float) -> void:
+	var turned: bool = is_turned(&"left")
+	_put(&"left", Vector2(right if turned else left, y), radius)
+	_put(&"right", Vector2(left if turned else right, y), radius)
 
 
 # Back is beside the hand while a window is open, and in the bar, off the picture, in a menu: smaller where
@@ -155,7 +185,7 @@ func _put_back() -> void:
 	if mode != Mode.MENU:
 		_put(&"back", Vector2(fit.right() - 78.0, fit.bottom() - 24.0), 20.0)
 		return
-	var free: float = fit.right() - fit.bar() - PhoneFit.BASE.x
+	var free: float = fit.bar() - fit.left() if left_handed else fit.right() - fit.bar() - PhoneFit.BASE.x
 	var radius: float = minf(20.0, free / 2.0)
 	_put(&"back", Vector2(fit.right() - clampf(free - radius, radius, 27.0), fit.bottom() - 24.0), radius)
 
@@ -164,14 +194,11 @@ func _put_back() -> void:
 func _put_sideways() -> void:
 	var b: float = fit.bottom()
 	if _watching:
-		_put(&"left", Vector2(fit.bar() + 176.0, b - 22.0), 20.0)
-		_put(&"right", Vector2(fit.bar() + 464.0, b - 22.0), 20.0)
+		_put_pair(fit.bar() + 176.0, fit.bar() + 464.0, b - 22.0, 20.0)
 	elif fit.has_bars():
-		_put(&"left", Vector2(fit.left() + 80.0, b - 34.0), 22.0)
-		_put(&"right", Vector2(fit.left() + 130.0, b - 34.0), 22.0)
+		_put_pair(fit.left() + 80.0, fit.left() + 130.0, b - 34.0, 22.0)
 	else:
-		_put(&"left", Vector2(fit.left() + 18.0, b - 34.0), 18.0)
-		_put(&"right", Vector2(fit.left() + 56.0, b - 34.0), 18.0)
+		_put_pair(fit.left() + 18.0, fit.left() + 56.0, b - 34.0, 18.0)
 
 
 ## la-jaba-en-la-mano: from where to where, in the picture, the bag's row has the glass to itself: between
@@ -187,14 +214,17 @@ func arrow_frame() -> Rect2:
 
 
 # `band` of the picture without its ends that the stick at rest and the buttons of play cover, `gap` clear of
-# them. Whatever is in the picture's right half is the right thumb's.
+# them. Whatever is in the picture's right half is at its right end.
 func _free_of(band: Rect2, gap: float) -> Rect2:
 	var from: float = band.position.x
 	var to: float = band.end.x
 	var discs: Array[Rect2] = [Rect2(stick_rest(), Vector2.ZERO).grow(STICK_RADIUS)]
+	# As they are in play, though a window has them aside now.
+	var aside: bool = left_handed and not fit.has_bars() and mode == Mode.WINDOW
 	for made: TouchButton in buttons:
 		if made.id not in NOT_IN_PLAY:
-			discs.append(Rect2(made.center, Vector2.ZERO).grow(made.radius))
+			var back: bool = aside and made.id not in NEVER_TURNED_ON_PICTURE
+			discs.append(Rect2(Vector2(_across(made.center.x), made.center.y) if back else made.center, Vector2.ZERO).grow(made.radius))
 	for disc: Rect2 in discs:
 		var at := Rect2(fit.to_picture(disc.position * fit.scale), disc.size)
 		if at.end.y <= band.position.y or at.position.y >= band.end.y:
@@ -208,16 +238,27 @@ func _free_of(band: Rect2, gap: float) -> Rect2:
 
 ## Where the stick rests while no thumb is on it.
 func stick_rest() -> Vector2:
-	return Vector2(fit.left() + STICK_RADIUS + 4.0, fit.bottom() - STICK_RADIUS - 14.0)
+	var at := Vector2(fit.left() + STICK_RADIUS + 4.0, fit.bottom() - STICK_RADIUS - 14.0)
+	return Vector2(_across(at.x), at.y) if left_handed else at
 
 
 func _process(_delta: float) -> void:
-	for made: TouchButton in buttons:
-		if made.leaving and Engine.get_process_frames() - made.since >= MIN_FRAMES:
-			_let_go(made)
+	_be_seen()
 	set_mode(_mode_now())
 	_read_use()
-	queue_redraw()
+	var now: Array = _to_draw()
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
+
+
+# What a finger was too quick for goes out once the game has had the frames to see what came before.
+func _be_seen() -> void:
+	for made: TouchButton in buttons:
+		if made.waiting and Engine.get_process_frames() - made.up_since >= UP_FRAMES:
+			_push(made)
+		if made.leaving and not made.waiting and Engine.get_process_frames() - made.since >= MIN_FRAMES:
+			_let_go(made)
 
 
 # What the player is doing, read from the shell and its HUD.
@@ -241,6 +282,8 @@ func body() -> PlayerBody:
 func set_mode(to: Mode) -> void:
 	if mode != to:
 		mode = to
+		if left_handed and not fit.has_bars():
+			lay_out(fit)
 		_put_back()
 	var party: bool = is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.wheel != null
 	var away: bool = is_instance_valid(shell) and shell.flow != GameShell.Flow.TITLE and not _ending_shown()
@@ -328,7 +371,7 @@ func press(finger: int, at: Vector2) -> bool:
 		return true
 	if mode == Mode.PLAY and _stick_finger < 0 and _is_sticks(at):
 		_stick_finger = finger
-		_stick_at = at.max(Vector2(fit.left() + STICK_RADIUS, 0.0)).min(Vector2(INF, fit.bottom() - STICK_RADIUS))
+		_stick_at = Vector2(clampf(at.x, fit.left() + STICK_RADIUS, fit.right() - STICK_RADIUS), minf(at.y, fit.bottom() - STICK_RADIUS))
 		_stick_to = at
 		_steer()
 		return true
@@ -402,7 +445,10 @@ func _is_sticks(at: Vector2) -> bool:
 	# The first slots may be within its reach, and a tap there picks one.
 	if _on_bag(at):
 		return false
-	return at.x <= fit.bar() + STICK_REACH and at.y >= fit.size().y * STICK_TOP
+	var in_picture: float = at.x - fit.bar()
+	if left_handed:
+		in_picture = PhoneFit.BASE.x - in_picture
+	return in_picture <= STICK_REACH and at.y >= fit.size().y * STICK_TOP
 
 
 # The prompt over a thing is a button too: the finger on it does what it says.
@@ -416,6 +462,9 @@ func _on_prompt(at: Vector2) -> bool:
 func _push(made: TouchButton) -> void:
 	made.down = true
 	made.since = Engine.get_process_frames()
+	made.waiting = made.since - made.up_since < UP_FRAMES
+	if made.waiting:
+		return
 	if made.id == &"back":
 		# A gamepad's B is also its crouch: here it only ever closes, the map and the libreta too.
 		PlayerInput.take(made.event(true))
@@ -424,7 +473,7 @@ func _push(made: TouchButton) -> void:
 
 # The finger is off it: it goes up now, or once the game has had the frames to see it down.
 func _let_go_soon(made: TouchButton) -> void:
-	if Engine.get_process_frames() - made.since >= MIN_FRAMES:
+	if not made.waiting and Engine.get_process_frames() - made.since >= MIN_FRAMES:
 		_let_go(made)
 	else:
 		made.leaving = true
@@ -434,6 +483,11 @@ func _let_go(made: TouchButton) -> void:
 	made.down = false
 	made.leaving = false
 	made.finger = -1
+	if made.waiting:
+		# The game never saw it down.
+		made.waiting = false
+		return
+	made.up_since = Engine.get_process_frames()
 	send.call(made.event(false))
 	# After the wheel saw where the finger left it.
 	if made.id == &"chat":
@@ -455,6 +509,8 @@ func run_at(way: Vector2) -> float:
 	var room: float = INF
 	if way.x < 0.0:
 		room = _stick_at.x / -way.x
+	elif way.x > 0.0:
+		room = (fit.size().x - _stick_at.x) / way.x
 	if way.y > 0.0:
 		room = minf(room, (fit.size().y - _stick_at.y) / way.y)
 	return minf(RUN_AT, room - THUMB_EDGE)
@@ -478,6 +534,7 @@ func _set_running(on: bool) -> void:
 		return
 	_running = on
 	var press_run := InputEventJoypadButton.new()
+	press_run.device = TouchNames.DEVICE
 	press_run.button_index = RUN_BUTTON
 	press_run.pressed = on
 	send.call(press_run)
@@ -491,6 +548,7 @@ func _aim_wheel(way: Vector2) -> void:
 
 static func _axis(which: JoyAxis, value: float) -> InputEventJoypadMotion:
 	var moved := InputEventJoypadMotion.new()
+	moved.device = TouchNames.DEVICE
 	moved.axis = which
 	moved.axis_value = value
 	return moved
@@ -498,10 +556,21 @@ static func _axis(which: JoyAxis, value: float) -> InputEventJoypadMotion:
 
 # --- drawing ----------------------------------------------------------------------------------------
 
+# telefono-humilde: all that _draw reads and that changes with no `lay_out`. The rings are smooth, which makes them
+# the dearest thing of a picture to draw again.
+func _to_draw() -> Array:
+	var now: Array = [mode, _stick_finger >= 0, _stick_at, _stick_to, _running, left_handed]
+	for made: TouchButton in buttons:
+		now.append(made.center if made.shown else Vector2.INF)
+		now.append(made.down or made.lit)
+		now.append(made.useful)
+	return now
+
+
 func _draw() -> void:
 	if icons == null:
 		return
-	var px: float = float(fit.scale)
+	var px: float = fit.scale
 	if mode == Mode.PLAY:
 		_draw_stick(px)
 	for index: int in buttons.size():
@@ -522,12 +591,16 @@ func _draw_stick(px: float) -> void:
 
 func _draw_button(made: TouchButton, px: float) -> void:
 	var bright: bool = made.down or made.lit
-	var fade: float = 1.0 if made.useful or bright else DIM
-	draw_circle(made.center * px, made.radius * px, DISC_DOWN if bright else Color(DISC, DISC.a * fade), true, -1.0, true)
-	draw_circle(made.center * px, made.radius * px, HudStyle.SUN if bright else Color(RIM, RIM.a * fade), false, RIM_WIDTH * px, true)
-	# Whole screen pixels for each of the picture's, so it stays sharp at any size of button.
-	var dot: float = maxf(1.0, roundf(made.radius * px / 13.0))
+	paint(self, icons, made.id, made.center * px, made.radius * px, RIM_WIDTH * px, bright, 1.0 if made.useful or bright else DIM)
+
+
+## The button `id` on `canvas`, in its own pixels: `bright` as under a finger, dim as `fade` says.
+static func paint(canvas: CanvasItem, pictures: Texture2D, id: StringName, center: Vector2, radius: float, rim: float, bright: bool, fade: float) -> void:
+	canvas.draw_circle(center, radius, DISC_DOWN if bright else Color(DISC, DISC.a * fade), true, -1.0, true)
+	canvas.draw_circle(center, radius, HudStyle.SUN if bright else Color(RIM, RIM.a * fade), false, rim, true)
+	# Whole pixels for each of the picture's, so it stays sharp at any size of button.
+	var dot: float = maxf(1.0, roundf(radius / 13.0))
 	var side: float = dot * ICON_PX
-	var from: Vector2 = (made.center * px - Vector2(side, side) / 2.0).round()
-	var cell := Rect2(TouchNames.PICTURES.find(made.id) * ICON_PX, 0.0, ICON_PX, ICON_PX)
-	draw_texture_rect_region(icons, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if bright else Color(1.0, 1.0, 1.0, fade))
+	var from: Vector2 = (center - Vector2(side, side) / 2.0).round()
+	var cell := Rect2(TouchNames.PICTURES.find(id) * ICON_PX, 0.0, ICON_PX, ICON_PX)
+	canvas.draw_texture_rect_region(pictures, Rect2(from, Vector2(side, side)), cell, HudStyle.SUN if bright else Color(1.0, 1.0, 1.0, fade))

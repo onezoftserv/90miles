@@ -31,4 +31,4 @@ func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
 		if meters.has_status(DataEnums.Status.BLEEDING) or meters.energy < crossing.tuning.shark_energy_threshold:
 			crossing.bite_swimmer(peer)
 			return
-	crossing.hit_vessel(crossing.shark_hit_for(event), true)
+	crossing.hit_vessel(crossing.shark_hit_for(event), true, crossing.circled_by(event))

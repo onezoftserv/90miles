@@ -49,15 +49,27 @@ static func next_pass_s(nodes: Array[Node]) -> float:
 	return best
 
 
-## The patrol boats' creatures of `at`'s world (the creatures group, same peer).
+## The patrol boats' creatures of `at`'s world (the creatures group, same peer). While the weather keeps
+## them in port the ones away are left out, for none comes however its clock stands; one docked with its squad
+## ashore is still here.
 static func boats_of(at: Node) -> Array[Node]:
 	var found: Array[Node] = []
 	if at == null or not at.is_inside_tree():
 		return found
+	var none_come: bool = in_port(at)
 	for node: Node in at.get_tree().get_nodes_in_group(&"creatures"):
+		if none_come and int(node.get(&"state_id")) == AWAY_STATE:
+			continue
 		if node.multiplayer == at.multiplayer and seconds_to_pass(node) >= 0.0:
 			found.append(node)
 	return found
+
+
+## Whether the sky over `at`'s run keeps the patrol boats in port now (a squall, the hurricane). Every peer.
+static func in_port(at: Node) -> bool:
+	var session := CoopSession.of(at)
+	var sky: WorldSky = session.sky if session != null and session.sky != null else WeatherManager.sky
+	return sky != null and sky.weather != null and sky.weather.current != null and sky.weather.current.patrols_in_port
 
 
 ## "1:20" for 80 seconds (rounded up, so 0:00 only once it is here).

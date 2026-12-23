@@ -27,18 +27,12 @@ extends Resource
 
 ## The name of `boost` in `locale` ("" when unknown).
 func name_of(boost: StringName, locale: String = Habla.locale) -> String:
-	return _pick(names.get(boost, PackedStringArray()), locale)
+	return Habla.of_pair(names.get(boost, PackedStringArray()), locale)
 
 
 ## What one rank of `boost` does, in `locale`.
 func effect_of(boost: StringName, locale: String = Habla.locale) -> String:
-	return _pick(effects.get(boost, PackedStringArray()), locale)
-
-
-static func _pick(pair: PackedStringArray, locale: String) -> String:
-	if pair.is_empty():
-		return ""
-	return pair[1] if locale.begins_with("en") and pair.size() > 1 else pair[0]
+	return Habla.of_pair(effects.get(boost, PackedStringArray()), locale)
 
 
 ## What is wrong with this table ("" lists nothing).

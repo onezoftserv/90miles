@@ -52,7 +52,7 @@ func _begin(now_us: int, ticks: int) -> void:
 	_longest_us = 0
 	if _memory_us < 0 or now_us - _memory_us >= int(MEMORY_S * 1000000.0):
 		_memory_us = now_us
-		memory_mb = _memory()
+		memory_mb = memory()
 
 
 func text() -> String:
@@ -81,9 +81,9 @@ func _log_error(_function: String, file: String, line: int, code: String, ration
 	_mutex.unlock()
 
 
-# What the phone counts as this program's memory. The engine's own count is empty in a release build, and
-# a phone does not let a program read its own /proc.
-static func _memory() -> int:
+## What the phone counts as this program's memory. The engine's own count is empty in a release build, and
+## a phone does not let a program read its own /proc.
+static func memory() -> int:
 	if OS.has_feature("android"):
 		var debug: JavaClass = JavaClassWrapper.wrap("android.os.Debug")
 		return int(debug.call("getPss")) / 1024 if debug != null else 0

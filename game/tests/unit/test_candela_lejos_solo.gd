@@ -99,6 +99,35 @@ func test_solo_a_fire_far_from_the_raft_opens_the_sea_until_the_squad_is_back() 
 	assert_eq(watch.said.back(), LureWatch.WATCHING_LINE)
 
 
+# palabra-de-balsero: a squall sends the boat to port and fog blinds it, so nobody "watches the sea again".
+func test_solo_nobody_watches_the_sea_after_a_squall_or_in_fog() -> void:
+	for weather: StringName in [&"squall", &"neblina"]:
+		WeatherManager.sky.weather.start_weather(&"calm")
+		watch.said.clear()
+		_light(_fire_cell(true)).queue_free()
+		assert_eq(watch.said, [LureWatch.SMOKE_LINE] as Array[StringName], String(weather))
+		WeatherManager.sky.weather.start_weather(weather)
+		brain._squad_gone()
+		watch.step()
+		assert_null(LaunchSight.seen_in(session, raft_px), "no boat sees a launch: %s" % weather)
+		assert_eq(watch.said, [LureWatch.SMOKE_LINE] as Array[StringName], "and nothing says one does: %s" % weather)
+		await wait_physics_frames(2)
+
+
+# Nor does a fire beside the raft bring "from there they see the raft" in fog.
+func test_solo_in_fog_a_fire_by_the_raft_shows_no_one_the_raft() -> void:
+	(session.get_node(Objective.RAFT_SITE_NAME) as BuildSite).built = true
+	assert_true(Objective.raft_built(session))
+	for weather: StringName in [&"calm", &"neblina"]:
+		WeatherManager.sky.weather.start_weather(weather)
+		watch.said.clear()
+		_light(_fire_cell(false)).queue_free()
+		assert_eq(watch.said.has(LureWatch.NEAR_LINE), weather == &"calm", String(weather))
+		brain._squad_gone()
+		watch.step()
+		await wait_physics_frames(2)
+
+
 func test_solo_a_fire_by_the_raft_hides_nothing() -> void:
 	_light(_fire_cell(false))
 	assert_true(brain.squad_ashore())

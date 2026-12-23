@@ -23,7 +23,8 @@ static func slips(screen: Control) -> PackedStringArray:
 		elif _is_pressed(control):
 			stands.append(control)
 			_press(control, found)
-		elif control is PanelContainer:
+		# "_focus" is the ring that Godot draws round a list which has the focus.
+		elif control is PanelContainer and control.name != &"_focus":
 			windows.append(control)
 			_place(control, found)
 	for i: int in stands.size():

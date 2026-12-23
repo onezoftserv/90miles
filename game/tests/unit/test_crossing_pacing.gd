@@ -60,10 +60,12 @@ func _rolled_times(plan: CrossingPlan) -> Array[float]:
 func _problem(plan: CrossingPlan, riders: int) -> String:
 	var max_gap: float = tuning.max_gap_s * pow(tuning.rider_gap_factor, riders - 1)
 	var hit: float = plan.squall_hit_s()
-	if hit >= plan.length_s:
+	var reef: float = plan.length_s - tuning.reef_before_end_s
+	# Behind the reef line it paces nothing.
+	var behind: bool = hit > reef
+	if behind:
 		hit = -1.0
 	var blow_end: float = hit + tuning.squall_blow_s
-	var reef: float = plan.length_s - tuning.reef_before_end_s
 	var rolled := _rolled_times(plan)
 	for at: float in rolled:
 		if at < tuning.calm_start_s - EPS:
@@ -82,6 +84,8 @@ func _problem(plan: CrossingPlan, riders: int) -> String:
 	if reef_rocks != 2:
 		return "%d reef rocks" % reef_rocks
 	var times := _times(plan)
+	if behind:
+		times.pop_back()
 	if absf(times[-1] - reef) > EPS:
 		return "the last beat at %.2f s, not the reef line at %.2f s" % [times[-1], reef]
 	for index: int in range(1, times.size()):
@@ -119,6 +123,28 @@ func test_a_solo_plan_never_goes_quiet() -> void:
 			if failures <= 5:
 				fail_test("seed %d: %s" % [seed_value, problem])
 	assert_eq(failures, 0, "every solo plan keeps the pacing rules")
+
+
+## cada-tabla-su-aleta: a squall warned on the island hits whenever it was going to, behind the reef line too, and
+## there the reef's own rocks are the hazard before it: one more came on top of them, in no time to dodge both.
+func test_a_squall_brought_from_the_island_keeps_the_pacing_whenever_it_hits() -> void:
+	var squall := GameState.content.get_entry(WorldSky.WEATHER_TYPE, &"squall") as WeatherData
+	var route := _raft()
+	var behind: int = 0
+	for riders: int in [1, 4]:
+		var problems: Array[String] = []
+		for hit_s: int in range(0, 96):
+			for seed_value: int in range(1, 13):
+				sky.weather.pending = squall
+				sky.weather.pending_in_s = float(hit_s)
+				var plan := _roll(route, seed_value, riders)
+				if float(hit_s) > plan.length_s - tuning.reef_before_end_s and float(hit_s) < plan.length_s:
+					behind += 1
+				var problem := _problem(plan, riders)
+				if problem != "":
+					problems.append("hit at %d s, seed %d: %s" % [hit_s, seed_value, problem])
+		assert_eq(problems.size(), 0, "%d riders: %s" % [riders, problems.slice(0, 5)])
+	assert_gt(behind, 10, "the squalls behind the reef line are among them")
 
 
 func test_four_riders_get_a_denser_plan() -> void:

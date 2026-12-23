@@ -125,9 +125,7 @@ const LAUNCH_LINE_MAX: int = 27
 
 ## The launch line in `locale` (English, else Spanish); "" when the island has none.
 func launch_line(locale: String = Habla.locale) -> String:
-	if locale.begins_with("en") and not launch_line_en.is_empty():
-		return launch_line_en
-	return launch_line_es
+	return Habla.both(launch_line_es, launch_line_en, locale)
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

@@ -102,7 +102,7 @@ func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
 		var afloat: bool = crossing.integrity.intact()
 		for board: VesselIntegrity in crossing.boards.values():
 			afloat = afloat or board.intact()
-		arrives_at = crossing.hit_vessel(crossing.shark_hit_for(event), true)
+		arrives_at = crossing.hit_vessel(crossing.shark_hit_for(event), true, crossing.circled_by(event))
 		# A vessel strike lands 1 tile off the hit deck's edge on the pass's side, never on the planks.
 		strikes_at = crossing.strike_spot(event, arrives_at) if afloat else arrives_at + SHARK_OFFSET_PX
 	# The warned shark stops circling its spot and goes beside its victim; one never warned (a

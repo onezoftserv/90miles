@@ -121,7 +121,7 @@ func test_the_numbers_are_data() -> void:
 
 func test_every_line_is_in_the_hud_text_in_both_languages() -> void:
 	var text := HudText.load_default()
-	var keys: Array[StringName] = RestKeeper.LINE_KEYS.duplicate()
+	var keys: Array[StringName] = RestKeeper.LINE_KEYS + RestKeeper.PARTY_LINE_KEYS
 	for note: int in RestKeeper.NOTE_KEYS:
 		keys.append(RestKeeper.NOTE_KEYS[note])
 	assert_eq(RestKeeper.NOTE_KEYS.size(), RestKeeper.Note.size() - 1, "a line for every note but NONE")

@@ -97,7 +97,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_rob_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "¡Quieto ahí! ¿Dónde 'tá el fardo? Suelta to' lo que tengas."
+text_es = "¡No te muevas! ¿Dónde 'tá el fardo? Suelta to' lo que tengas."
 text_en = "Hold it! Where's the bale? Drop everything you've got."
 
 [sub_resource type="Resource" id="State_call_rob"]
@@ -121,7 +121,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_got_away_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "¡Déjalo, que ya aparecerá! ¡Pa' la lancha!"
+text_es = "¡Deja, que ya aparecerá! ¡Pa' la lancha!"
 text_en = "Leave it, it'll turn up! To the boat!"
 
 [sub_resource type="Resource" id="State_call_got_away"]
@@ -205,7 +205,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_rob_b_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "¡Quieto ahí! El fardo, y con intereses: to' lo demás. ¡Suelta!"
+text_es = "¡Frena ahí! El fardo, y con intereses: to' lo demás. ¡Suelta!"
 text_en = "Hold it! The bale, plus interest: everything else. Drop it!"
 
 [sub_resource type="Resource" id="State_call_rob_b"]
@@ -217,7 +217,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_rob_c_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "¡Quieto ahí! Venimos por lo nuestro y cobramos la visita. ¡Suelta to'!"
+text_es = "¡Quédate ahí mismo! Venimos por lo nuestro y cobramos la visita. ¡Suelta to'!"
 text_en = "Hold it! We came for what's ours, and house calls are extra. Drop it all!"
 
 [sub_resource type="Resource" id="State_call_rob_c"]
@@ -253,7 +253,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_got_away_b_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "¡Déjalo! ¡El próximo fardo lo amarramos! ¡Pa' la lancha!"
+text_es = "¡Deja! ¡El próximo fardo lo amarramos! ¡Pa' la lancha!"
 text_en = "Leave it! Next time we tie the bale down! To the boat!"
 
 [sub_resource type="Resource" id="State_call_got_away_b"]

@@ -91,10 +91,9 @@ enum CountScope {
 ## What the keepsake does, for its card. la-medalla-avisa: with `revive_spent`, one whose free revive stood
 ## its holder up this run says so instead.
 func effect_text(locale: String, revive_spent: bool = false) -> String:
-	var english: bool = locale.begins_with("en")
 	if revive_spent and free_revives_per_run > 0 and not spent_es.is_empty():
-		return spent_en if english and not spent_en.is_empty() else spent_es
-	return effect_en if english and not effect_en.is_empty() else effect_es
+		return Habla.both(spent_es, spent_en, locale)
+	return Habla.both(effect_es, effect_en, locale)
 
 
 ## ItemData's references plus unlock_ref_ids, whose folder depends on unlock. Quest ids are not

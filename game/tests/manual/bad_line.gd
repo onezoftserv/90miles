@@ -47,6 +47,9 @@ class Tracer:
 
 var acts: PackedStringArray = ["walk", "chase", "press", "fight", "dodge", "cuts", "stalls", "sea", "back"]
 var control_port: int = 0
+## telefono-humilde: who plays as a cheap phone does, with 30 pictures and 30 steps a second
+## (`--phones=host,client1`).
+var phones: PackedStringArray = []
 var _relay: PacketPeerUDP = null
 var _trace: FileAccess = null
 var _seen: Dictionary[String, Variant] = {}
@@ -60,7 +63,12 @@ func _ready() -> void:
 			acts = arg.trim_prefix("--acts=").split(",", false)
 		elif arg.begins_with("--control="):
 			control_port = int(arg.trim_prefix("--control="))
+		elif arg.begins_with("--phones="):
+			phones = arg.trim_prefix("--phones=").split(",", false)
 	super()
+	if phones.has(_who()):
+		Engine.max_fps = PhonePace.EVEN
+		Engine.physics_ticks_per_second = PhonePace.EVEN
 	_trace = FileAccess.open(dir.path_join("trace_%s.csv" % _who()), FileAccess.WRITE)
 	var tracer := Tracer.new()
 	tracer.hook = _trace_frame

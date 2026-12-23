@@ -1,15 +1,18 @@
 class_name BalseroMate
 extends Node2D
 ## los-otros-balseros (art-pass "The other balseros' look"): one of a group of other balseros besides
-## the one who talks, a child of that one's NpcBody on every peer. Drawing only: it has no talk point,
-## no collision and no place in the players' group. The host says when it walks and along what path
-## (BalserosKeeper.walk); each peer walks it alone, so nothing is synced while it goes.
+## the one who talks, a child of that one's NpcBody on every peer. It has no talk point of its own, no
+## collision and no place in the players' group, but the camp's talk answers where it stands while it is home
+## (TalkPoint), on the host too: its position is not only drawing. The host says when it walks and along what
+## path (BalserosKeeper.walk); each peer walks it alone, so nothing is synced while it goes.
 
 ## con-quien-hablas: the trees open round one of them as round any person (GrowthView.GROUPS names it).
 const GROUP: StringName = &"balsero_mates"
 const SHADOW: PackedScene = preload("res://scenes/art/shadow.tscn")
 const NAME_FORMAT: String = "Mate%d"
 const TILE: float = 16.0
+## con-algo-en-la-mano: this near its place it is there.
+const HOME_PX: float = 2.0
 ## What it brings back is drawn over its hands.
 const CARRY_OFFSET: Vector2 = Vector2(0.0, -6.0)
 const FIGURE_OFFSET: Vector2 = Vector2(-16.0, -27.0)
@@ -19,6 +22,8 @@ var look_id: StringName = &""
 var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
 ## The icon of what it carries back.
 var carried: Sprite2D = Sprite2D.new()
+# con-algo-en-la-mano: its place in the camp, in its parent's space.
+var _home: Vector2 = Vector2.ZERO
 # The walk under way, in its parent's space, the next point of it and its speed.
 var _path: PackedVector2Array = PackedVector2Array()
 var _next: int = 0
@@ -33,6 +38,7 @@ func setup(of_look: StringName, index: int, at: Vector2) -> void:
 	look_id = of_look
 	name = NAME_FORMAT % index
 	position = at
+	_home = at
 	add_child(SHADOW.instantiate())
 	sprite.name = "Sprite"
 	sprite.centered = false
@@ -49,8 +55,20 @@ func setup(of_look: StringName, index: int, at: Vector2) -> void:
 	_play(Vector2.ZERO)
 
 
+## con-algo-en-la-mano: whether it stands in its own place in the camp.
+func is_home() -> bool:
+	return position.distance_to(_home) < HOME_PX
+
+
 func is_walking() -> bool:
 	return _next < _path.size()
+
+
+## con-algo-en-la-mano: where it is and what is left of its walk, in its parent's space.
+func way_left() -> PackedVector2Array:
+	var way: PackedVector2Array = _path.slice(_next)
+	way.insert(0, position)
+	return way
 
 
 ## Walks along `path` (its parent's space) at `tiles_s`, showing `icon` over its hands (null: nothing).

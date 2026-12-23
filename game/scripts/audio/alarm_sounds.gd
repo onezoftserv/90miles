@@ -339,7 +339,7 @@ func _step_signals() -> void:
 			continue
 		here.append(peer)
 		var own: bool = peer == local_peer
-		var away: bool = body.net.waits_for_host() if own else session.is_dropped(peer) or session.is_silent(peer)
+		var away: bool = body.net.is_cut_off() if own else session.is_dropped(peer) or session.is_silent(peer)
 		var change: float = _signal.observe(peer, 1.0 if away else 0.0, _now_s)
 		if change != 0.0:
 			out.play(tuning.signal_gone_id if change > 0.0 else tuning.signal_back_id, 0.0, 0.0 if own else out.bearing(body.global_position))

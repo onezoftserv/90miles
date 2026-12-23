@@ -8,7 +8,7 @@ extends SceneTree
 ## checks that nothing pauses and his own intent stands still. The host (Yuni) checks that its clock
 ## and run go on and that its copy of Papo stands still while his menu is open. Papo then confirms
 ## "Abandonar" and checks he is on the title, offline; the host checks its HUD lists Papo as
-## "Desconectado". The two sides meet through a file both processes share (user://, the same
+## "Sin conexión". The two sides meet through a file both processes share (user://, the same
 ## project). Each check prints "RUNMENU PASS|FAIL <what>", and a failed check makes the run quit
 ## non-zero; the launcher also reads both logs for engine errors. Compiled before the autoloads
 ## exist, so it names no project class.
@@ -106,10 +106,10 @@ func _host() -> void:
 	var dropped := func() -> bool:
 		hud.call("refresh")
 		for row: String in hud.call("teammate_rows"):
-			if row.begins_with("Papo ") and row.ends_with("Desconectado"):
+			if row.begins_with("Papo ") and row.ends_with("Sin conexión"):
 				return true
 		return false
-	await _wait_for("the HUD listing Papo as Desconectado", dropped, 30.0)
+	await _wait_for("the HUD listing Papo as Sin conexión", dropped, 30.0)
 	_check("the host's run goes on", shell.get("flow") == FLOW_RUN)
 
 
@@ -194,7 +194,7 @@ func _lobby_client() -> void:
 		return
 	var lobby: Node = shell.get("screen")
 	print("RUNMENU client seats: %s" % [lobby.call("seats")])
-	_check("four seats, two of them Libre", lobby.call("seats") == ["Yuni (anfitrión)", "Papo", "Libre", "Libre"])
+	_check("four seats, two of them Libre", lobby.call("seats") == ["Yuni (hospeda)", "Papo", "Libre", "Libre"])
 	_check("Papo's button reads Salir", (lobby.get("leave_button") as Button).text == "Salir")
 	_write_state("client_seated")
 	if not await _wait_for("the host-lost screen", func() -> bool: return shell.get("flow") == FLOW_HOST_LOST, 30.0):

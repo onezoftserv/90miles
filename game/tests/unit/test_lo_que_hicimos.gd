@@ -11,6 +11,7 @@ const MATES: Array[StringName] = [&"papo", &"dayana", &"el_chino", &"alfredo", &
 const DEEDS: Array[StringName] = [&"tigre", &"cocodrilo", &"chalupa", &"chapuzon", &"robo", &"boda", &"favor", &"concurso",
 	&"avioneta", &"fardo", &"nevera", &"sala", &"cola", &"domino", &"multa"]
 const TIGER: StringName = &"feat_drive_off_el_tigre"
+const BALE_OWNERS: StringName = &"lancheros_del_fardo"
 const WEDDING: StringName = &"set_piece:the_wedding:quedarse"
 
 var settings_path: String = UserTmp.path("test_lo_que_hicimos_settings.cfg")
@@ -77,9 +78,9 @@ func _flags(line: DialogueLineData) -> Array[StringName]:
 # The flags the game sets for what a party does: feats, set-piece choices, favours, and the keepers' own.
 func _real_flags() -> Dictionary[StringName, bool]:
 	var real: Dictionary[StringName, bool] = {
-		InspectorKeeper.FINED_FLAG: true, RunRecord.DOMINOES_FLAG: true, AvionetaTuning.standard().flag: true,
+		InspectorKeeper.FINED_FLAG: true, RunRecord.DOMINOES_FLAG: true, AvionetaTuning.standard().box_flag: true,
 		ChalupaTuning.standard().flag: true, ChapuzonTuning.standard().robbed_flag: true, FardoTuning.standard().taken_flag: true,
-		NeveraDeriva.flag(): true,
+		NeveraDeriva.flag(): true, SmugglersData.of(BALE_OWNERS).met_flag: true,
 	}
 	for key: StringName in FeatLines.standard().lines:
 		real[StringName(RunRecord.FEAT_FLAG % key)] = true
@@ -124,6 +125,17 @@ func test_nobody_thanks_the_player_for_a_favour_done_to_themselves() -> void:
 	for id: StringName in MATES:
 		for quest: QuestData in (GameState.content.get_entry(&"npcs", id) as NpcData).quests:
 			assert_false(flags.has(StringName(NpcTalk.DONE_FLAG % quest.id)), "%s is one of the companions" % id)
+
+
+# palabra-de-balsero: "sleep with one eye open" is for whoever still has the package to be asked for.
+func test_solo_nobody_warns_of_the_bale_once_its_owners_came_for_it() -> void:
+	var body := _open()
+	var record := shell.session.run_record
+	var chino := _keeper().talk_of(CHINO)
+	record.set_flag(FardoTuning.standard().taken_flag)
+	assert_eq(chino.fresh_news(body.get_instance_id(), body).id, &"el_chino_noticias_fardo", "they are coming for it")
+	record.set_flag(SmugglersData.of(BALE_OWNERS).met_flag)
+	assert_null(chino.fresh_news(body.get_instance_id(), body), "they came, and never come back")
 
 
 func test_a_companion_brings_it_up_and_on_this_island_only_one_does() -> void:

@@ -6,7 +6,7 @@ extends NpcRole
 ## - Host: checks the asker (alive, standing, has met the trader, within reach, not asking faster
 ##   than the trader's gap), reads the item in their hand from its own copy of their inventory,
 ##   prices the offer by the trader's wariness, takes the units, hands over the goods (what does
-##   not fit lies at the trader's feet) or applies the favour, counts the stock, and answers the
+##   not fit lies at the trader's feet, or by the nearest of a camp's people) or applies the favour, counts the stock, and answers the
 ##   asker alone. A gift takes one unit and calms the trader; so does doing the NPC's favour.
 ## - Every peer: keeps each trader's wariness and what was sold (`set_state`), which the panel
 ##   prices by. Nothing is kept between runs.
@@ -190,7 +190,7 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 		return TradeRules.Answer.NOT_NOW
 	if not keeper.has_talked(id, player) or offer_index < GIFT or offer_index >= trader.offers.size():
 		return TradeRules.Answer.NOT_NOW
-	if player.global_position.distance_to(npc_body.global_position) > trader.reach_tiles * IslandLayout.TILE:
+	if NpcBody.gap(npc_body, player.global_position) > trader.reach_tiles * IslandLayout.TILE:
 		return TradeRules.Answer.NOT_NOW
 	if _asked_at.has(peer) and _now_s - _asked_at[peer] < trader.ask_gap_s:
 		return TradeRules.Answer.NOT_NOW
@@ -221,7 +221,7 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	else:
 		var left: int = offer.count - player.inventory.add(offer.item_id, offer.count)
 		if left > 0:
-			session().spawn_pickup(offer.item_id, left, npc_body.position)
+			session().spawn_pickup(offer.item_id, left, npc_body.hands_over_at(player))
 		# fruta-roja (crafting-inventory "What names a plant"): the trader names what he sells.
 		IdentifyKeeper.name_for(session(), offer.item_id)
 	var sold: PackedInt32Array = _sold.get(id, PackedInt32Array())

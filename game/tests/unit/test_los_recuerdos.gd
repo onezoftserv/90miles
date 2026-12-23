@@ -81,6 +81,17 @@ func test_each_keepsake_opens_on_its_own_record() -> void:
 	assert_eq(read.count_of(Perfil.ROUTE_COUNT % "raft"), 3)
 
 
+# sin-soga-pero-zarpa: a raft under sail or out on the Stream is a raft too, and "Cruza tres veces en balsa" is so.
+func test_solo_a_raft_under_sail_or_on_the_stream_counts_for_the_knot() -> void:
+	var perfil := Perfil.load_from(perfil_path)
+	perfil.add_count(Perfil.ROUTE_COUNT % "raft")
+	perfil.add_count(Perfil.ROUTE_COUNT % "tarp_sail")
+	perfil.add_count(Perfil.ROUTE_COUNT % "turtle", 4)
+	assert_false(Recuerdos.earned(Recuerdos.data(&"nudo_pescador"), perfil), "two on a raft, and a turtle is none")
+	perfil.add_count(Perfil.ROUTE_COUNT % "gulf_stream")
+	assert_true(Recuerdos.earned(Recuerdos.data(&"nudo_pescador"), perfil))
+
+
 func test_a_crab_kill_does_not_open_the_knife() -> void:
 	var perfil := Perfil.load_from(perfil_path)
 	perfil.album_killed.append("land_crab")

@@ -1,6 +1,6 @@
 extends GutTest
 ## oficio-cierto through the shell with exactly 1 player, offline (no hosting, no port, no second
-## peer): "Jugar solo" asks the oficio first, the pick starts the run as that background with its kit
+## peer): "Jugar a solas" asks the oficio first, the pick starts the run as that background with its kit
 ## in the bag, "Volver" leaves the title as it was, and each background starts a run with its own kit
 ## and nothing else. The bare-player rules are in test_oficio_cierto.gd, host and client in
 ## test_oficio_cierto_net.gd.
@@ -104,7 +104,7 @@ func test_volver_leaves_the_title_as_it_was() -> void:
 	await wait_process_frames(2)
 	assert_null(title.oficio_screen, "the window is gone")
 	assert_eq(shell.flow, GameShell.Flow.TITLE, "and no run started")
-	assert_eq(get_viewport().gui_get_focus_owner(), title.buttons()[0], "Jugar solo has the focus back")
+	assert_eq(get_viewport().gui_get_focus_owner(), title.buttons()[0], "Jugar a solas has the focus back")
 	assert_eq(GameSettings.load_from(settings_path).background_id, &"medico", "the saved oficio is unchanged")
 
 

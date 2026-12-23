@@ -123,7 +123,7 @@ emotion = 6
 script = ExtResource("6_ofart")
 id = &"us_out_acta"
 speaker_id = &"rodriguez"
-text_es = "Se hace constar la entrega de los interceptados: hidratados, alimentados y con frazada."
+text_es = "Se hace constar la entrega del personal interceptado: hidratado, alimentado y con frazada."
 text_en = "Let it be recorded that the intercepted were handed over: hydrated, fed and with a blanket."
 
 [sub_resource type="Resource" id="Line_us_out_one"]

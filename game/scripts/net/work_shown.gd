@@ -51,13 +51,13 @@ static func hold_under_way(hold: InteractionHold, by: Node) -> bool:
 	return under_way_s(hold, by) > 0.0
 
 
-## The row the host writes for `by`'s `hold`: [prompt id, the thing's position, seconds held, seconds it
+## The row the host writes for `by`'s `hold`: [prompt id, where the thing is nearest them, seconds held, seconds it
 ## takes], or [] when no timed press is under way.
 static func to_net(hold: InteractionHold, by: Node) -> Array:
 	if not hold_under_way(hold, by):
 		return []
 	var target: Interactable = hold.target
-	return [target.prompt_id_for(by), target.global_position, hold.progress_s, target.hold_time_for(by)]
+	return [target.prompt_id_for(by), target.spot_for((by as Node2D).global_position), hold.progress_s, target.hold_time_for(by)]
 
 
 ## las-manos-en-la-obra: the row the host writes while `crafter` makes something at a bench: BodyTask.BENCH, the

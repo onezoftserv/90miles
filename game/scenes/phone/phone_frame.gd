@@ -7,13 +7,12 @@ extends Node
 ## "mobile" feature (project.godot, run/main_scene.mobile): on a computer none of this is loaded.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-## A phone's screen may ask for 120 pictures a second: the game moves at 60 and the battery matters.
-const MAX_FPS: int = 60
-## What a tap on the readout changes to and back, so whoever tries it can choose with their own eyes.
-const FEWER_FPS: int = 30
+const EVEN_DOTS: Shader = preload("res://scenes/phone/even_dots.gdshader")
 ## A phone that falls behind makes at most this many steps of the world a picture: a slow moment, and not
 ## pictures longer and longer (the engine's own 8).
 const MAX_STEPS: int = 4
+## The same while a night runs fast: nobody steers then, and more of them make it shorter.
+const FAST_STEPS: int = 8
 ## A tap this far from a menu's button (in the picture's pixels) still presses it.
 const TAP_REACH: float = 14.0
 ## Clear of the keyboard that covers the lower half, this many of the picture's pixels under the field.
@@ -21,11 +20,13 @@ const KEYBOARD_GAP: float = 12.0
 ## A build made to be tried on a phone (the "phone_trial" feature of its export) says how fast it goes.
 const TRIAL_FEATURE: String = "phone_trial"
 const READOUT_S: float = 0.5
-## The readout is at the right, over the bar between its buttons, or over the menu's button with no bars;
+## The readout is at the right (at the left for a left hand), over the bar between its buttons, or over the menu's button with no bars;
 ## its numbers take this much. In the picture's pixels.
 const READOUT_BAR_Y: float = 52.0
 const READOUT_Y: float = 12.0
 const READOUT_NUMBERS: Vector2 = Vector2(80.0, 48.0)
+const MEASURE_LETTERS: float = 16.0
+const MEASURE_GROUND: Color = Color("14203a")
 ## Such a build also writes a line in the phone's log this often, and whenever the screen changes.
 const LOG_S: float = 2.0
 ## How often the phone is asked where its camera hole is: turned round, the other bar has it.
@@ -35,6 +36,9 @@ const NET_S: float = 2.0
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
+## When the title was first seen whole, in milliseconds since the program began; 0 before that.
+static var opened_ms: int = 0
+
 var shell: GameShell = null
 ## What of the screen the camera hole and the round corners leave, in its pixels; tests answer it.
 var safe_area: Callable = func() -> Rect2: return Rect2(DisplayServer.get_display_safe_area()) if OS.has_feature("mobile") else Rect2()
@@ -46,6 +50,23 @@ var words: PhoneWords = PhoneWords.new()
 var wait: PhoneWait = PhoneWait.new()
 ## la-pantalla-en-negro: the picture back when the phone lost it.
 var surface: PhoneSurface = PhoneSurface.new()
+## el-borde-es-tuyo: whose the screen's edges are.
+var edges: PhoneEdges = PhoneEdges.new()
+## que-duerma-la-pantalla: when the phone may put its screen out.
+var nap: PhoneNap = PhoneNap.new()
+## a-su-paso: how many pictures a second it is asked for. Its screen may offer 120: the game moves at 60.
+var pace: PhonePace = PhonePace.new()
+## telefono-humilde: what is looked at in every other picture when there are 30.
+var thrift: PhoneThrift = PhoneThrift.new()
+## In a copy made to be tried: the measure that runs, or null.
+var measure: PhoneMeasure = null
+# What it found, over everything until a finger comes.
+var _found: Label = null
+# The fingers on the glass, and whether any hand has done anything since the last picture.
+var _down: Dictionary[int, bool] = {}
+var _stirred: bool = false
+## con-mando-y-teclas: the finger that only brought the buttons back, or -1.
+var _showed_by: int = -1
 ## toca-la-fila: a finger in the windows of a run.
 var panels: FingerPanels = FingerPanels.new()
 # The finger in one of them, or -1.
@@ -71,6 +92,7 @@ var _logged: String = ""
 var _speed: PhoneSpeed = null
 # What the rest of the program was set to before this frame stood in it.
 var _before: Dictionary[StringName, Variant] = {}
+var _dots: ShaderMaterial = ShaderMaterial.new()
 
 @onready var picture: SubViewportContainer = $Picture
 @onready var view: SubViewport = $Picture/View
@@ -85,7 +107,13 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_dots.shader = EVEN_DOTS
 	TouchNames.on = true
+	if PhoneMeasure.asked:
+		PhoneMeasure.asked = false
+		PhoneMeasure.write_settings()
+		settings_path = PhoneMeasure.PATH
+		measure = PhoneMeasure.new(self)
 	InputLabels.forget()
 	_teach_symbols()
 	words.speak()
@@ -94,12 +122,12 @@ func _ready() -> void:
 		say_speed()
 	_before = {
 		&"trail": RunTrail.enabled,
-		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame,
+		&"mouse": Input.emulate_mouse_from_touch, &"fps": Engine.max_fps, &"steps": Engine.max_physics_steps_per_frame, &"ticks": Engine.physics_ticks_per_second,
 		&"back": get_tree().quit_on_go_back,
 		&"scale": get_window().content_scale_mode, &"root": (multiplayer as SceneMultiplayer).root_path,
 	}
 	Input.emulate_mouse_from_touch = false
-	Engine.max_fps = MAX_FPS
+	Engine.max_fps = pace.limit()
 	Engine.max_physics_steps_per_frame = MAX_STEPS
 	get_tree().quit_on_go_back = false
 	# The glass is drawn at the screen's own pixels; only the game's view is 640×360.
@@ -109,6 +137,7 @@ func _ready() -> void:
 	# un-fallo-en-el-telefono: the trail looks for the game at the program's root, and on a phone that is this frame.
 	if get_tree().current_scene == self:
 		RunTrail.enabled = true
+		open_softly()
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.framed = true
 	# As under a computer's root: a pause stops the run, and only this frame goes on.
@@ -124,7 +153,12 @@ func _ready() -> void:
 	controls.bag = bag
 	bag.shell = shell
 	get_window().size_changed.connect(_lay_out)
+	# Before anything of the game hears the event, so what it names is already the right button.
+	get_window().window_input.connect(_watch_hands)
+	Input.joy_connection_changed.connect(_on_pad_connected)
 	_lay_out()
+	if measure != null:
+		add_child(measure)
 
 
 # What a phone's player would choose in "Comodidad", on the first launch: words big enough to read in
@@ -138,6 +172,18 @@ func _first_choices() -> void:
 	settings.save()
 
 
+## sin-un-salto: the title comes up out of the ground that the phone has shown since the tap on the icon.
+func open_softly() -> PhoneOpening:
+	var opening := PhoneOpening.new(view)
+	opening.cleared.connect(func() -> void:
+		if opened_ms == 0:
+			opened_ms = Time.get_ticks_msec()
+		if OS.has_feature(TRIAL_FEATURE):
+			print("PHONE OPENS after %d ms" % Time.get_ticks_msec()))
+	add_child(opening)
+	return opening
+
+
 ## Shows how fast it goes and what went wrong, as a copy made to be tried does.
 func say_speed() -> void:
 	_speed = PhoneSpeed.new()
@@ -149,7 +195,8 @@ func say_speed() -> void:
 ## Where the readout's numbers are, in the screen's pixels.
 func readout_numbers() -> Rect2:
 	var top: float = READOUT_BAR_Y if fit.has_bars() else READOUT_Y
-	return Rect2(Vector2(fit.right() - READOUT_NUMBERS.x, top) * fit.scale, READOUT_NUMBERS * fit.scale)
+	var from: float = fit.left() if controls.left_handed and fit.has_bars() else fit.right() - READOUT_NUMBERS.x
+	return Rect2(Vector2(from, top) * fit.scale, READOUT_NUMBERS * fit.scale)
 
 
 # Every window the game opens passes here before it is shown.
@@ -163,19 +210,30 @@ func _on_node(node: Node) -> void:
 		list.scroll_started.connect(_glides.bind(list, true))
 		list.scroll_ended.connect(_glides.bind(list, false))
 		list.tree_exiting.connect(_glides.bind(list, false))
+	elif node is GlassPicture:
+		(node as GlassPicture).glass = controls
 	elif FingerMenus.knows(node):
 		node.ready.connect(FingerMenus.lay_out.bind(node), CONNECT_ONE_SHOT)
+	elif PhoneThrift.knows(node):
+		if node.is_node_ready():
+			thrift.take(node)
+		else:
+			node.ready.connect(thrift.take.bind(node), CONNECT_ONE_SHOT)
 
 
 func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_on_node)
+	get_window().window_input.disconnect(_watch_hands)
+	Input.joy_connection_changed.disconnect(_on_pad_connected)
 	TouchNames.on = false
+	TouchNames.away = false
 	RunTrail.enabled = _before[&"trail"]
 	words.forget()
 	InputLabels.forget()
 	Input.emulate_mouse_from_touch = _before[&"mouse"]
 	Engine.max_fps = _before[&"fps"]
 	Engine.max_physics_steps_per_frame = _before[&"steps"]
+	Engine.physics_ticks_per_second = _before[&"ticks"]
 	if _speed != null:
 		OS.remove_logger(_speed)
 	get_tree().quit_on_go_back = _before[&"back"]
@@ -199,12 +257,20 @@ func _teach_symbols() -> void:
 func _lay_out() -> void:
 	_safe = safe_area.call()
 	fit = PhoneFit.new(Vector2(get_window().size), _safe)
+	controls.left_handed = shell.settings.left_handed
 	picture.scale = Vector2(fit.scale, fit.scale)
-	readout.scale = picture.scale
-	readout.position = Vector2(readout_numbers().end.x - readout.size.x * fit.scale, readout_numbers().position.y)
+	# llena-la-pantalla: between two whole numbers nearest makes one column wider than the next.
+	var whole: bool = fit.is_whole()
+	picture.material = null if whole else _dots
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if whole else CanvasItem.TEXTURE_FILTER_LINEAR
+	_dots.set_shader_parameter(&"zoom", fit.scale)
+	readout.scale = Vector2.ONE * floorf(fit.scale)
+	readout.position = Vector2(readout_numbers().end.x - readout.size.x * readout.scale.x, readout_numbers().position.y)
 	controls.lay_out(fit)
 	bag.lay_out(fit, controls.bag_room(TouchBag.TOP_PX))
-	SiteArrow.frame = controls.arrow_frame()
+	if _speed != null:
+		print("PHONE NUMBERS %s" % Vector2i(readout_numbers().get_center()))
+	SiteArrow.frame = SiteArrow.FRAME if TouchNames.away else controls.arrow_frame()
 	_place_picture()
 
 
@@ -218,7 +284,35 @@ func _place_picture() -> void:
 	picture.position = at.floor()
 
 
+## Whether somebody is walking the island or the sea: no menu, no window and no load over it.
+func is_played() -> bool:
+	return controls.mode == TouchControls.Mode.PLAY and not shell.load_wait.is_up()
+
+
+func _keep_pace(delta: float) -> void:
+	pace.saves = shell.settings.saves_battery
+	pace.pass_time(delta, _stirred or not _down.is_empty() or Input.is_anything_pressed())
+	_stirred = false
+	pace.drawn(Time.get_ticks_usec(), is_played())
+	thrift.picture(delta, pace.limit() == PhonePace.EVEN)
+	# While everybody sleeps the night runs fast, in as many steps as it needs (RestKeeper).
+	var fast: bool = Engine.time_scale > 1.0
+	Engine.max_physics_steps_per_frame = FAST_STEPS if fast else MAX_STEPS
+	if not fast:
+		Engine.physics_ticks_per_second = pace.limit()
+	if Engine.max_fps == pace.limit():
+		return
+	Engine.max_fps = pace.limit()
+	if _speed != null:
+		print("PHONE PACE %d" % Engine.max_fps)
+
+
 func _process(delta: float) -> void:
+	_keep_pace(delta)
+	edges.keep(fit, TouchNames.glass() and is_played())
+	nap.pass_time(delta, controls.mode == TouchControls.Mode.PLAY or NetManager.is_online())
+	if shell.settings.left_handed != controls.left_handed:
+		_lay_out()
 	if _speed != null:
 		_say_speed(delta)
 	panels.watch(_hud())
@@ -254,6 +348,31 @@ func _watch_network() -> void:
 	info.addresses = now
 	if lobby != null:
 		lobby.set_addresses(now, info.port)
+
+
+# The frame starts again, in the measure's own profile or back in the player's.
+func _begin_measure(on: bool) -> void:
+	PhoneMeasure.asked = on
+	if not on:
+		PhoneMeasure.forget_files()
+	get_tree().reload_current_scene.call_deferred()
+
+
+## What the measure found, until a finger comes.
+func show_measure(text: String) -> void:
+	var page := Label.new()
+	page.text = text
+	page.label_settings = null
+	page.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_theme_font_size_override(&"font_size", roundi(MEASURE_LETTERS * floorf(fit.scale)))
+	var ground := StyleBoxFlat.new()
+	ground.bg_color = MEASURE_GROUND
+	page.add_theme_stylebox_override(&"normal", ground)
+	page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	page.offset_left = fit.left() * fit.scale + 20.0
+	page.offset_right = -page.offset_left - READOUT_NUMBERS.x * fit.scale
+	readout.get_parent().add_child(page)
+	_found = page
 
 
 func _log_network() -> void:
@@ -311,8 +430,12 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			surface.left()
 			if is_node_ready():
+				_down.clear()
+				_showed_by = -1
 				controls.let_all_go()
 				bag.let_go()
+				if _map() != null:
+					_map().let_go()
 				_lift_picture_finger()
 				_lift_panel_finger()
 				keep_run()
@@ -321,6 +444,7 @@ func _notification(what: int) -> void:
 		# The one that comes even when nothing is drawn: RESUMED waits for a picture.
 		NOTIFICATION_APPLICATION_FOCUS_IN:
 			surface.came_back()
+			nap.touched()
 		NOTIFICATION_APPLICATION_RESUMED:
 			if is_node_ready():
 				call.come_back(shell)
@@ -351,7 +475,7 @@ func _input(event: InputEvent) -> void:
 	if touch != null:
 		if touch.canceled:
 			# The phone took the finger away (a gesture of its own, a call): it chose nothing.
-			if controls.release(touch.index) or bag.release(touch.index):
+			if controls.release(touch.index) or bag.release(touch.index) or (_map() != null and _map().release(touch.index, true)):
 				pass
 			elif touch.index == _picture_finger:
 				_lift_picture_finger()
@@ -361,8 +485,12 @@ func _input(event: InputEvent) -> void:
 			_land(touch.index, touch.position)
 		else:
 			_lift(touch.index, touch.position)
+		if not touch.pressed and touch.index == _showed_by:
+			_showed_by = -1
 	elif moved != null:
 		if controls.drag(moved.index, fit.to_units(moved.position)) or bag.drag(moved.index, _on_picture(moved.position)):
+			pass
+		elif _map() != null and _map().drag(moved.index, _on_picture(moved.position)):
 			pass
 		elif moved.index == _picture_finger:
 			_point(_on_picture(moved.position), true)
@@ -373,17 +501,76 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+# con-mando-y-teclas: whether the player plays on the glass or with something in their hands.
+func _watch_hands(event: InputEvent) -> void:
+	nap.touched()
+	_stirred = true
+	var touch := event as InputEventScreenTouch
+	if touch != null and touch.pressed:
+		_down[touch.index] = true
+	elif touch != null:
+		_down.erase(touch.index)
+	if touch != null and touch.pressed and TouchNames.away:
+		put_glass(true)
+		# The finger that brings the buttons back must not press one unseen.
+		_showed_by = touch.index
+	elif not TouchNames.away and PhoneHands.picks_up(event, view.gui_get_focus_owner() is LineEdit):
+		put_glass(false)
+		_name_buttons(InputLabels.device_after(event, InputLabels.current))
+
+
+## The buttons on the glass, there or put away. Nothing of theirs stays pressed.
+func put_glass(there: bool) -> void:
+	controls.let_all_go()
+	bag.let_go()
+	_lift_picture_finger()
+	_lift_panel_finger()
+	TouchNames.away = not there
+	words.in_fingers(there)
+	controls.visible = there
+	SiteArrow.frame = controls.arrow_frame() if there else SiteArrow.FRAME
+	if there:
+		_name_buttons(InputLabels.Device.GAMEPAD)
+
+
+func _name_buttons(device: InputLabels.Device) -> void:
+	InputLabels.current = device
+	if _hud() != null:
+		_hud().set_device(device)
+		# The glass and a gamepad are one device to it, and their buttons have other names.
+		_hud().strip.refresh()
+
+
+# A gamepad that is gone, or has no battery left, leaves nobody without buttons.
+func _on_pad_connected(_device: int, connected: bool) -> void:
+	if not connected and TouchNames.away and InputLabels.current == InputLabels.Device.GAMEPAD:
+		put_glass(true)
+
+
 func _land(finger: int, at: Vector2) -> void:
+	if finger == _showed_by and controls.mode == TouchControls.Mode.PLAY:
+		return
 	if shell.load_wait.is_up():
 		return
-	if controls.press(finger, fit.to_units(at)):
+	if is_instance_valid(_found):
+		_found.queue_free()
+		# What it covered is not what this finger meant.
+		if not readout_numbers().has_point(at):
+			return
+	if finger != _showed_by and controls.press(finger, fit.to_units(at)):
 		return
 	if not _asleep() and not _list_open() and bag.press(finger, _on_picture(at)):
+		return
+	if _map() != null and _map().press(finger, _on_picture(at)):
 		return
 	if _picture_finger >= 0:
 		return
 	if _speed != null and readout_numbers().has_point(at):
-		Engine.max_fps = FEWER_FPS if Engine.max_fps == MAX_FPS else MAX_FPS
+		if shell.screen is TitleScreen:
+			_begin_measure(measure == null)
+			return
+		# Whoever tries it can choose with their own eyes.
+		pace.by_hand = PhonePace.EVEN if Engine.max_fps == PhonePace.FULL else PhonePace.FULL
 		return
 	if _close_list(_on_picture(at)) or _get_up():
 		return
@@ -421,6 +608,11 @@ func _keeper() -> RestKeeper:
 	return shell.session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper if is_instance_valid(shell.session) else null
 
 
+# The chart that is open, or null.
+func _map() -> FingerMap:
+	return get_tree().get_first_node_in_group(FingerMap.GROUP) as FingerMap
+
+
 # The run's HUD, or null outside one.
 func _hud() -> RunHud:
 	return shell.hud if is_instance_valid(shell.hud) else null
@@ -436,7 +628,7 @@ func _lift(finger: int, at: Vector2) -> void:
 		_panel_finger = -1
 		panels.release()
 		return
-	if controls.release(finger) or bag.release(finger) or finger != _picture_finger:
+	if controls.release(finger) or bag.release(finger) or (_map() != null and _map().release(finger)) or finger != _picture_finger:
 		return
 	var on: Vector2 = _on_picture(at)
 	# A fingertip rolls as it lifts: near what it pressed, it lifts from there.

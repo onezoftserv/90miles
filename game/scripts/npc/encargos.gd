@@ -34,7 +34,7 @@ static func lines(keeper: NpcKeeper, player: PlayerBody, text: HudText, locale: 
 
 ## "Llévale a Ramón 2 de madera de la costa. 1/2." (the count only for a step that asks for one item).
 static func step_line(step: QuestStepData, player: PlayerBody, locale: String) -> String:
-	var words: String = step.description_en if locale.begins_with("en") and not step.description_en.is_empty() else step.description_es
+	var words: String = Habla.both(step.description_es, step.description_en, locale)
 	if step.conditions.size() != 1 or step.conditions[0] == null or step.conditions[0].kind != ConditionData.Kind.HAS_ITEM:
 		return words
 	var need: int = maxi(1, roundi(step.conditions[0].amount))
@@ -67,4 +67,4 @@ static func _cures(keeper: NpcKeeper, player: PlayerBody, text: HudText, locale:
 
 
 static func _name_of(status: CompanionStatusData, locale: String) -> String:
-	return status.name_en if locale.begins_with("en") and not status.name_en.is_empty() else status.name_es
+	return Habla.both(status.name_es, status.name_en, locale)

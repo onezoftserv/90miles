@@ -25,21 +25,21 @@ static func row_width() -> float:
 static func label_of(choice: ChoiceData, locale: String) -> String:
 	if choice == null:
 		return ""
-	return choice.label_en if locale.begins_with("en") and not choice.label_en.is_empty() else choice.label_es
+	return Habla.both(choice.label_es, choice.label_en, locale)
 
 
 ## The line a refused `choice` shows in `locale`.
 static func refusal_of(choice: ChoiceData, locale: String) -> String:
 	if choice == null:
 		return ""
-	return choice.refusal_en if locale.begins_with("en") and not choice.refusal_en.is_empty() else choice.refusal_es
+	return Habla.both(choice.refusal_es, choice.refusal_en, locale)
 
 
 ## `piece`'s words in `locale`.
 static func words_of(piece: SetPieceData, locale: String) -> String:
 	if piece == null:
 		return ""
-	return piece.description_en if locale.begins_with("en") and not piece.description_en.is_empty() else piece.description_es
+	return Habla.both(piece.description_es, piece.description_en, locale)
 
 
 ## The panel's rows for `piece` with `choices` on show, in `locale`, the keys' row left out: the name,

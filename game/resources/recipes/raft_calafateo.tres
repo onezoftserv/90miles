@@ -6,7 +6,7 @@
 [resource]
 script = ExtResource("1_recipe")
 icon = ExtResource("icon")
-description_es = "Oficio de mecánico: un trapo torcido, metido a presión en la costura. Ni soga ni madera."
+description_es = "Oficio de {mecánico|mecánica}: un trapo torcido, metido a presión en la costura. Ni soga ni madera."
 description_en = "A mechanic's craft: a twisted rag forced into the seam. No rope, no wood."
 inputs = Dictionary[StringName, int]({
 &"cloth": 1

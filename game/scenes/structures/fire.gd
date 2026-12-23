@@ -31,6 +31,9 @@ var low: bool = false:
 		low = value
 		if is_node_ready():
 			_show_lit()
+## la-misma-noche: the tens of seconds of wood left, rounded down: the host's, synced like `lit`, so that a
+## friend's screen knows how long it still burns.
+var tens_left: int = 0
 ## Seconds a lighting burns: the tuning's, or the recipe's own (`on_built`).
 var burn_s: float = 0.0
 ## Goes when it goes out, leaving no embers (a fire made on the ground).
@@ -64,7 +67,7 @@ func _ready() -> void:
 ## The session's entity spawner adds it to a fire it spawns: `lit` from the host, with the spawn and
 ## on each change (structure-state-sync design D3).
 func attach_sync() -> void:
-	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:lit", ".:low"])))
+	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:lit", ".:low", ".:tens_left"])))
 	# caldero: the pot and its state exist on every peer before the spawn's first state lands.
 	Caldero.attach_to(self)
 	add_child(Caldero.sync_for())
@@ -175,6 +178,7 @@ func _rained_out(delta: float) -> bool:
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		advance(delta)
+		tens_left = floori(burn_left_s / 10.0)
 
 
 # In the lit fires and interactable while lit (its look reads `lit` too).

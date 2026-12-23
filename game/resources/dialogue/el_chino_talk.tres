@@ -12,8 +12,8 @@
 script = ExtResource("3_line")
 id = &"el_chino_greet_1"
 speaker_id = &"el_chino"
-text_es = "¡Shhh! Agáchate, socio, agáchate. La lancha pasó dos veces ya. ¿Tú tienes cara de chivato? No, tú tienes cara de balsero. Bien."
-text_en = "Shhh! Get down, socio, get down. The patrol boat went by twice already. You got a snitch's face? No, you got a balsero's face. Good."
+text_es = "¡Shhh! Agáchate, socio, agáchate. La lancha pasó dos veces ya. ¿Tú tienes cara de {chivato|chivata}? No, tú tienes cara de {balsero|balsera}. Bien."
+text_en = "Shhh! Get down, socio, get down. The patrol boat went by twice already. You got a snitch's face? No, you got a {balsero|balsera}'s face. Good."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_el_chino_greet_2"]
@@ -46,8 +46,8 @@ chain_family = 2
 script = ExtResource("3_line")
 id = &"el_chino_greet_roots_1"
 speaker_id = &"el_chino"
-text_es = "¡Shhh! Agáchate, socio, métete en el mangle. La lancha subió por el caño dos veces ya, y entre estas raíces no me ve ni el satélite. ¿Tú tienes cara de chivato? No, tú tienes cara de balsero. Bien."
-text_en = "Shhh! Get down, socio, get into the mangrove. The patrol boat came up the channel twice already, and in these roots not even the satellite can see me. You got a snitch's face? No, you got a balsero's face. Good."
+text_es = "¡Shhh! Agáchate, socio, métete en el mangle. La lancha subió por el caño dos veces ya, y entre estas raíces no me ve ni el satélite. ¿Tú tienes cara de {chivato|chivata}? No, tú tienes cara de {balsero|balsera}. Bien."
+text_en = "Shhh! Get down, socio, get into the mangrove. The patrol boat came up the channel twice already, and in these roots not even the satellite can see me. You got a snitch's face? No, you got a {balsero|balsera}'s face. Good."
 emotion = 4
 
 [sub_resource type="Resource" id="State_greet_roots"]
@@ -181,8 +181,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_fire_1"), SubRe
 script = ExtResource("3_line")
 id = &"el_chino_ending_credits_1"
 speaker_id = &"narrator"
-text_es = "Y el Chino, que no se calla ni en tierra firme, lo cuenta to' de un tirón: «Noventa millas, socio. Sin tarjeta, sin wifi, sin permiso. Conectados de verdad»."
-text_en = "And El Chino, who won't shut up even on dry land, tells it all in one breath: \"Ninety miles, socio. No card, no wifi, no permit. Connected for real.\""
+text_es = "Y el Chino, que no se calla ni en tierra firme, lo cuenta to' de un tirón: «Noventa millas, {socio|socio}. Sin tarjeta, sin wifi, sin permiso. Conectados de verdad»."
+text_en = "And El Chino, who won't shut up even on dry land, tells it all in one breath: \"Ninety miles, {socio|socio}. No card, no wifi, no permit. Connected for real.\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_el_chino_ending_credits_2"]
@@ -327,8 +327,8 @@ emotion = 3
 script = ExtResource("3_line")
 id = &"el_chino_ending_table"
 speaker_id = &"narrator"
-text_es = "El Chino se trepa a la mata más alta con el teléfono en la mano, buscando una raya. «Aquí no hay wifi, socio». Lo dice contento."
-text_en = "El Chino climbs the tallest palm with his phone in his hand, looking for one bar. \"No wifi here, socio.\" He says it happily."
+text_es = "El Chino se trepa a la mata más alta con el teléfono en la mano, buscando una raya. «Aquí no hay wifi, {socio|socio}». Lo dice contento."
+text_en = "El Chino climbs the tallest palm with his phone in his hand, looking for one bar. \"No wifi here, {socio|socio}.\" He says it happily."
 
 [sub_resource type="Resource" id="State_ending_table"]
 script = ExtResource("2_state")
@@ -403,7 +403,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_otra_vez_
 script = ExtResource("3_line")
 id = &"el_chino_greet_otra_vez_b_1"
 speaker_id = &"el_chino"
-text_es = "Quieto ahí. ¿Te acuerdas de la contraseña? ¿No? Bien: nunca hubo. El que venga con una es de ellos."
+text_es = "Frena ahí. ¿Te acuerdas de la contraseña? ¿No? Bien: nunca hubo. El que venga con una es de ellos."
 text_en = "Hold it. Remember the password? No? Good, there never was one. Anybody who shows up with one is with them."
 emotion = 4
 
@@ -1057,7 +1057,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("4_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_el_chino_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -1074,6 +1074,12 @@ script = ExtResource("4_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_el_chino_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"el_chino_noticias_fardo"
@@ -1082,7 +1088,7 @@ text_es = "Ese paquete no es tuyo ni mío, socio. Es de gente que sabe contar, y
 text_en = "That package isn't yours or mine, socio. It belongs to people who can count, and outrun the patrol boat."
 emotion = 4
 slot = &"fardo"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("4_condition")
@@ -1350,8 +1356,8 @@ text_en = "Papo, can you fix my phone?"
 script = ExtResource("3_line")
 id = &"el_chino_con_papo_2"
 speaker_id = &"papo"
-text_es = "Depende, mijo. ¿Es de carburador o de inyección?"
-text_en = "Depends, mijo. Carburetor or fuel injection?"
+text_es = "Depende, {mijo|mijo}. ¿Es de carburador o de inyección?"
+text_en = "Depends, {mijo|mijo}. Carburetor or fuel injection?"
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_papo"]
@@ -1463,15 +1469,15 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_con_tomas_1"), 
 script = ExtResource("3_line")
 id = &"el_chino_con_ramon_1"
 speaker_id = &"el_chino"
-text_es = "Ramón, baje la voz, socio, que nos oyen."
-text_en = "Ramón, keep it down, socio, they'll hear us."
+text_es = "Ramón, baje la voz, {socio|socio}, que nos oyen."
+text_en = "Ramón, keep it down, {socio|socio}, they'll hear us."
 
 [sub_resource type="Resource" id="Line_el_chino_con_ramon_2"]
 script = ExtResource("3_line")
 id = &"el_chino_con_ramon_2"
 speaker_id = &"ramon"
-text_es = "¿Quién, mijo? Si a mí no me hace caso ni la langosta."
-text_en = "Who, mijo? Not even the lobsters listen to me."
+text_es = "¿Quién, {mijo|mijo}? Si a mí no me hace caso ni la langosta."
+text_en = "Who, {mijo|mijo}? Not even the lobsters listen to me."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_ramon"]
@@ -1682,8 +1688,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_mar_salida_1"),
 script = ExtResource("3_line")
 id = &"el_chino_ending_credits_1_b"
 speaker_id = &"narrator"
-text_es = "El Chino ya encontró un wifi, la clave y un cliente: «Sí, socio, en vivo desde la Florida. Noventa millas, y mira eso: cinco rayas»."
-text_en = "El Chino has already found some wifi, the password and a customer: \"Yes, socio, live from Florida. Ninety miles, and look at that: five bars.\""
+text_es = "El Chino ya encontró un wifi, la clave y un cliente: «Sí, {socio|socio}, en vivo desde la Florida. Noventa millas, y mira eso: cinco rayas»."
+text_en = "El Chino has already found some wifi, the password and a customer: \"Yes, {socio|socio}, live from Florida. Ninety miles, and look at that: five bars.\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_el_chino_ending_credits_2_b"]
@@ -1716,8 +1722,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_chair_b"
 script = ExtResource("3_line")
 id = &"el_chino_ending_table_b"
 speaker_id = &"narrator"
-text_es = "El Chino monta un servicio de recaos: los grita él mismo desde la duna. «Cobertura total, socio». Y es verdad: se oye en to' el cayo."
-text_en = "El Chino starts a message service: he shouts the messages himself, from the top of the dune. \"Full coverage, socio.\" It's true, too: you can hear him all over the cay."
+text_es = "El Chino monta un servicio de recaos: los grita él mismo desde la duna. «Cobertura total, {socio|socio}». Y es verdad: se oye en to' el cayo."
+text_en = "El Chino starts a message service: he shouts the messages himself, from the top of the dune. \"Full coverage, {socio|socio}.\" It's true, too: you can hear him all over the cay."
 
 [sub_resource type="Resource" id="State_ending_table_b"]
 script = ExtResource("2_state")
@@ -1728,8 +1734,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table_b")])
 script = ExtResource("3_line")
 id = &"el_chino_ending_beach_kid_b"
 speaker_id = &"narrator"
-text_es = "El Chino le consigue a Yunior su primer helado de este lao y se come la mitad. «Comisión, socio»."
-text_en = "El Chino gets Yunior his first ice cream on this side and eats half of it. \"Commission, socio.\""
+text_es = "El Chino le consigue a Yunior su primer helado de este lao y se come la mitad. «Comisión, {socio|socio}»."
+text_en = "El Chino gets Yunior his first ice cream on this side and eats half of it. \"Commission, {socio|socio}.\""
 
 [sub_resource type="Resource" id="State_ending_beach_kid_b"]
 script = ExtResource("2_state")

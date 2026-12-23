@@ -25,7 +25,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"tito_greet_3"
 speaker_id = &"tito"
-text_es = "Aquí tengo soga, tela, clavos y un termo de café. Yo no te conozco, así que el precio es de desconocido. Regálame algo y nos vamos conociendo."
+text_es = "Aquí tengo soga, tela, clavos y un termo de café. Yo no te conozco, así que el precio es pa' desconocidos. Regálame algo y nos vamos conociendo."
 text_en = "I've got rope, rags, nails and a thermos of coffee. I don't know you, so you get the stranger's price. Give me a little gift and we'll get acquainted."
 
 [sub_resource type="Resource" id="State_greet"]
@@ -269,7 +269,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"tito_greet_otra_vez_2"
 speaker_id = &"tito"
-text_es = "El precio, eso sí, es de desconocido: cada viaje se empieza de cero. Regálame algo y se me refresca la memoria."
+text_es = "El precio, eso sí, es pa' desconocidos: cada viaje se empieza de cero. Regálame algo y se me refresca la memoria."
 text_en = "But you still get the stranger's price: every trip we start from scratch. Give me a little something and it'll refresh my memory."
 emotion = 5
 
@@ -448,8 +448,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"tito_noticias_caloron_b"
 speaker_id = &"tito"
-text_es = "¡Vayaaa, el abanico! Es un cartón y el aire lo pones tú. La sombra va por la casa."
-text_en = "Get your faaan! It's a piece of cardboard, you supply the breeze. The shade's on the house."
+text_es = "¡Vayaaa, el abanico! Es un cartón y el aire lo pones tú. La sombra también, que aquí no hay."
+text_en = "Get your faaan! It's a piece of cardboard, you supply the breeze. And the shade: there's none here."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
