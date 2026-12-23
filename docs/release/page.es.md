@@ -17,13 +17,13 @@ Aquí nadie se ríe del que se tiró al mar. El que se ríe es él: de la cola, 
 ## Lo que te espera
 
 - **Más de una docena de maneras de salir de un cayo.** Una balsa. Un carro de los cincuenta que flota. Una caguama agradecida. Una manada de delfines. El bote de un pescador que todavía no sabe que te va a llevar.
-- **Seis cayos por viaje, de nueve clases.** Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer, un caserío donde a lo mejor hay boda. Los dos primeros te los vas a aprender de memoria; los del medio cambian cada vez.
+- **Seis cayos por viaje, de los dieciocho que hay.** Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer, un caserío donde a lo mejor hay boda. Los dos primeros te los vas a aprender de memoria; los del medio cambian cada vez.
 - **Un mar con carácter.** Rayos, trombas, golpes de mar y tiburones. En tierra, cangrejos que vienen de noche, en cola, como pa'l pan.
 - **Gente.** Tomás, ochenta años y tercer intento: dice que a la tercera va la vencida. Un turista que sigue esperando la toalla. La presidenta del Comité de un cayo con tres vecinos y una chiva. Algunos se montan contigo, y el final depende de quién llegó.
 - **Dominó.** De noche, junto a la candela. Sube el ánimo como na'. Los cangrejos se comen lo que dejaste destapao.
 - **Solo es solo de verdad.** Se gana con una persona, sin internet y sin esperar por nadie. Con socios hay más manos, y más gente opinando.
 
-Es difícil. Las primeras veces no vas a llegar. Lo que aprendes no se pierde, y algo te llevas al próximo viaje.
+Es difícil. Las primeras veces no vas a llegar. Lo que aprendes no se pierde del todo, y algo te llevas al próximo viaje.
 
 ## Pa' jugar
 
@@ -53,7 +53,7 @@ Lo que tú quieras. Nosotros sugerimos 4,99 dólares. Si no puedes, o el banco n
 
 Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás la pegan en «Unirse». Todos necesitan la misma versión.
 
-Quien hospeda le da permiso al juego cuando Windows pregunte por la red, estén en la misma casa o no. Desde casas distintas, entra además en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede alguien más. Y sí, sabemos que es un trámite.
+Quien hospeda le da permiso al juego cuando Windows pregunte por la red, estén en la misma casa o no. Desde casas distintas, entra además en «Desde otra casa», le da a «Abrir por internet» y copia la invitación de esa misma ventana, no la otra: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede alguien más. Y sí, sabemos que es un trámite.
 
 Que hospede quien tenga la computadora más rápida, que es la que más trabaja. Pa' tres socios, su internet tiene que subir más o menos 1 Mbit/s. Los demás se unen con cualquier internet de casa o con los datos del teléfono. Donde mejor va es hasta unos 150 ms de ping con quien hospeda, y hasta 300 se deja jugar.
 
@@ -65,7 +65,7 @@ Se va a romper algo, como to' en esta vida. Entra en «Ajustes», «Contar un fa
 
 ## Antes de que se lo pongas al niño
 
-Hay malas palabras en español y en inglés; en Ajustes puedes marcar «Sin malas palabras». Hay violencia contra animales, como en los muñequitos pero con goticas de sangre, gente que muere en el mar y en los cayos (a veces con entierro), sin sangre ni detalles, ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas y un muchacho de 12 años que puede no llegar. Lo recomendamos de 16 años pa'rriba.
+Hay malas palabras en español y en inglés; en Ajustes puedes marcar «Sin malas palabras». Hay violencia contra animales, como en los muñequitos pero con goticas de sangre, gente que muere en el mar y en los cayos (a veces con entierro), sin sangre ni detalles, ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas, y una embarazada y un muchacho de 12 años que pueden no llegar. Lo recomendamos de 16 años pa'rriba.
 
 ## Tus datos
 

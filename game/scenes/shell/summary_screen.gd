@@ -1016,7 +1016,9 @@ func _fit_inset() -> void:
 	# en-que-paro: and never so tall that the window leaves the screen.
 	var others: float = panel.get_combined_minimum_size().y - inset.get_combined_minimum_size().y
 	var cap: float = minf(inset_cap_px, size.y - EDGE_PX * 2.0 - others)
-	var fitted: float = minf(_rows.get_combined_minimum_size().y, cap - border)
+	# lo-que-quedaba-suelto: the tail of a "g" hangs a pixel under its row, and the list ended with the last one.
+	var under: float = scroll.get_theme_stylebox(&"panel").get_minimum_size().y
+	var fitted: float = minf(_rows.get_combined_minimum_size().y + under, cap - border)
 	if not is_equal_approx(scroll.custom_minimum_size.y, fitted):
 		scroll.custom_minimum_size.y = fitted
 
