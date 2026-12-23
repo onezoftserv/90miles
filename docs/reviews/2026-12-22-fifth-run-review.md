@@ -14,7 +14,7 @@ Method: the running game played by key (the first cay, the captures, boats, swim
 | 4 | Alone, the Músico has nothing: their skill lifts others, and they build slower. 18 and 16 of 40 landed on two sets of seas, against 23 and 26 for the Pescador. Seventeen died of thirst on the first, thirteen of them after the raft was not ready by the first dusk | `candela-lejos` gives the maracas a use alone (they carry 12 tiles, and the patrol comes to look). The numbers are below |
 | 5 | Islands 3 and 4 hold the most people and set pieces and are left in under two minutes: median stays of 108 and 106 s. The raft lands at 58, the wood to mend it washes up beside it, and nothing inland is needed | `la-que-no-salio` |
 | 6 | No single raft fitting shows in the wins. Given free at the start, one at a time, 40 runs land 27 times (the drum), 25 (nails), 24 (packing), 23 (fenders), 23 (lamp), against 23 with none. All five together land 29 and, on a second set of seas, 34 against 26. Building one is a gesture; building them all is a plan | Numbers, below |
-| 7 | Salt is one pick-up in ten (22 a run, three or four an island) and a run uses two or three | Proposal B |
+| 7 | Salt is one pick-up in ten (22 a run, three or four an island) and a run uses two or three | None needed: counted wrong, see below |
 
 ## Numbers, for whoever holds the difficulty
 
@@ -50,6 +50,6 @@ Being caught on purpose on the first cay costs the fire sources and sends the pa
 
 **A. A reason to go inland on islands 3 and 4.** Not more clock and not less wood. The reef's flotsam line gives the wood for one mend at the raft; what makes the raft *better* (nails, the tube, the drum) could lie at the named places and no longer on the beach. A player who only wants to leave still leaves; one who wants a raft that reaches Florida walks. It moves finds and adds none, so it needs one measured pass by whoever holds the difficulty. *Done another way, as `la-que-no-salio` (2026-12-23):* measured on the ground, most finds already lie far inland (the reef's ropes at a median of 81 tiles), so moving more there changes little. What was missing was something to want and a way to know it is there: each of the two islands now holds one thing somebody left, one pick of three, and a red rag that shows the way.
 
-**B. Salt in handfuls.** Half as many patches, two pinches each. The ground gets quieter and nobody has less salt.
+**B. Salt in handfuls.** *Withdrawn (2026-12-23).* The count behind finding 7 was of handfuls and not of pick-ups. An island lays two crusts of two handfuls each (`FoodTuning.salt_spots`, `salt_units`), which is what this asked for.
 
 **C. Something new after run twenty.** What a run holds is seen by the sixth (play-again review). `docs/v2/new-content.md` is the answer and nothing here adds to it.
