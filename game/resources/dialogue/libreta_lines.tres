@@ -268,6 +268,138 @@ state = &"promise_kept"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_kept_1"), SubResource("Line_libreta_promise_kept_2"), SubResource("Line_libreta_promise_kept_3"), SubResource("Line_libreta_promise_kept_4"), SubResource("Line_libreta_promise_kept_5"), SubResource("Line_libreta_promise_kept_6"), SubResource("Line_libreta_promise_kept_7"), SubResource("Line_libreta_promise_kept_8"), SubResource("Line_libreta_promise_kept_9"), SubResource("Line_libreta_promise_kept_10"), SubResource("Line_libreta_promise_kept_11"), SubResource("Line_libreta_promise_kept_12"), SubResource("Line_libreta_promise_kept_13"), SubResource("Line_libreta_promise_kept_14"), SubResource("Line_libreta_promise_kept_15"), SubResource("Line_libreta_promise_kept_16"), SubResource("Line_libreta_promise_kept_17"), SubResource("Line_libreta_promise_kept_18")])
 
+[sub_resource type="Resource" id="Line_libreta_promise_owed_1"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_1"
+speaker_id = &"player"
+text_es = "Tu vieja sigue contando en la cuadra lo de tu trabajo en Varadero. Ya te ascendió dos veces."
+text_en = "Your vieja is still telling the whole block about your job in Varadero. She's promoted you twice already."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_2"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_2"
+speaker_id = &"player"
+text_es = "El techo sigue igual: el que quiera bañarse, que espere a que llueva. Tu hermano 'tá pensando en cobrar la entrada."
+text_en = "The roof's the same as ever: anybody who wants a shower waits for rain. Your brother's thinking of charging admission."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_3"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_3"
+speaker_id = &"player"
+text_es = "Tu hija ya le puso nombre al caballo. Tú no se lo prometiste, pero en su lista va primero que la muñeca y el cake."
+text_en = "Your daughter has already named the horse. You never promised her one, but it tops her list, above the doll and the cake."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_4"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_4"
+speaker_id = &"player"
+text_es = "Las pastillas del abuelo aparecieron por otro lao. El ventilador lo tiene apuntao a tu nombre, y de tres velocidades."
+text_en = "Your abuelo's pills turned up some other way. Not the fan: that one's still down under your name, and he wants three speeds."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_5"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_5"
+speaker_id = &"player"
+text_es = "Tu mujer practica los nudos en la tendedera. Dice que la próxima balsa la amarra ella."
+text_en = "Your wife is practicing her knots on the clothesline. She says she's lashing the next raft herself."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_6"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_6"
+speaker_id = &"player"
+text_es = "El vecino sigue sin su foto. Dice que al próximo le regala las dos cámaras: la de tractor y la de retratar."
+text_en = "The neighbor still has no photo. The next one gets two things from him for free, he says: an inner tube and a camera."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_7"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_7"
+speaker_id = &"player"
+text_es = "Tu amigo se quedó sin gorra y sin tenis. Anda en chancletas y dice que es la moda de este año."
+text_en = "Your friend is out a cap and a pair of sneakers. He goes around in flip-flops and says it's this year's fashion."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_8"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_8"
+speaker_id = &"player"
+text_es = "Tu hermana te guardó el plato con un papel: «No se toca». Tu cuñado ya preguntó dos veces cuándo se vence el papel."
+text_en = "Your sister put your plate away with a note: \"Hands off.\" Your brother-in-law has asked twice when the note expires."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_9"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_9"
+speaker_id = &"player"
+text_es = "Se perdió la receta del flan, con nailon y to'. Tu tía se la sabe de memoria, y al papel le había cambiado un ingrediente."
+text_en = "The flan recipe is lost, plastic and all. Your aunt knows it by heart, and she'd changed one ingredient on the paper."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_10"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_10"
+speaker_id = &"player"
+text_es = "El perro ya puso las reglas en casa de la vecina: él duerme en la cama y ella en el sofá."
+text_en = "The dog has laid down the rules at the neighbor's: he gets the bed and she gets the sofa."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_11"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_11"
+speaker_id = &"player"
+text_es = "A la Virgen le quedaste debiendo los girasoles. Tu madrina le 'tá pidiendo que te los deje a plazos."
+text_en = "You still owe the Virgin her sunflowers. Your godmother is talking her into a payment plan."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_12"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_12"
+speaker_id = &"player"
+text_es = "En el trabajo sigues en el baño. La compañera ya te firmó la asistencia de to' el mes."
+text_en = "At work, you're still in the bathroom. Your coworker has signed you in for the whole month."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_13"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_13"
+speaker_id = &"player"
+text_es = "El reloj de tu primo sigue en el noventa y seis. Acierta dos veces al día, y él dice que hay ministerios que ni eso."
+text_en = "Your cousin's watch is still in ninety-six. It's right twice a day, and he says some ministries can't manage that."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_14"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_14"
+speaker_id = &"player"
+text_es = "Tu padre no dijo na' de las botas. Se puso a hacer unas con goma de tractor, y ya le hacen cola en la puerta."
+text_en = "Your father didn't say a word about the boots. He started making some out of tractor tires, and there's a line at the door."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_15"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_15"
+speaker_id = &"player"
+text_es = "Los muchachos siguen con la pelota de trapo. La firmaron ellos mismos, los nueve, pa' cuando valga algo."
+text_en = "The kids are still playing with the rag ball. They signed it themselves, all nine of them, for when it's worth something."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_16"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_16"
+speaker_id = &"player"
+text_es = "El bodeguero sigue sin carta, así que los supermercados los cuenta él. Ya va por un pasillo entero de queso."
+text_en = "The man at the bodega got no letter, so he describes the supermarkets himself. He's up to a whole aisle of cheese."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_17"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_17"
+speaker_id = &"player"
+text_es = "El que te compró el refrigerador se dio cuenta de que no enfría y vino a reclamar. Tu suegra le vendió la garantía."
+text_en = "The man who bought your fridge found out it doesn't get cold and came to complain. Your mother-in-law sold him the warranty."
+
+[sub_resource type="Resource" id="Line_libreta_promise_owed_18"]
+script = ExtResource("3_dl")
+id = &"libreta_promise_owed_18"
+speaker_id = &"player"
+text_es = "Tu abuela sigue jugando tu fecha en la bolita. Dice que si vuelve a salir te perdona lo que le debes. La mitad."
+text_en = "Your abuela keeps playing your birthday on la bolita. If it comes up again, she'll forgive what you owe her. Half of it."
+
+[sub_resource type="Resource" id="State_promise_owed"]
+script = ExtResource("2_ds")
+state = &"promise_owed"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_owed_1"), SubResource("Line_libreta_promise_owed_2"), SubResource("Line_libreta_promise_owed_3"), SubResource("Line_libreta_promise_owed_4"), SubResource("Line_libreta_promise_owed_5"), SubResource("Line_libreta_promise_owed_6"), SubResource("Line_libreta_promise_owed_7"), SubResource("Line_libreta_promise_owed_8"), SubResource("Line_libreta_promise_owed_9"), SubResource("Line_libreta_promise_owed_10"), SubResource("Line_libreta_promise_owed_11"), SubResource("Line_libreta_promise_owed_12"), SubResource("Line_libreta_promise_owed_13"), SubResource("Line_libreta_promise_owed_14"), SubResource("Line_libreta_promise_owed_15"), SubResource("Line_libreta_promise_owed_16"), SubResource("Line_libreta_promise_owed_17"), SubResource("Line_libreta_promise_owed_18")])
+
 [sub_resource type="Resource" id="Line_libreta_stop_2_1"]
 script = ExtResource("3_dl")
 id = &"libreta_stop_2_1"
@@ -1077,6 +1209,74 @@ state = &"worn"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_worn_1"), SubResource("Line_libreta_worn_2"), SubResource("Line_libreta_worn_3"), SubResource("Line_libreta_worn_4"), SubResource("Line_libreta_worn_5"), SubResource("Line_libreta_worn_6"), SubResource("Line_libreta_worn_7"), SubResource("Line_libreta_worn_8")])
 
+[sub_resource type="Resource" id="Line_libreta_captured_1"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_1"
+speaker_id = &"player"
+text_es = "Me cogió la guardia. El del acta me preguntó si era la primera vez. Dije que sí, y los dos miramos pa' otro lao."
+text_en = "The guard caught me. The one with the form asked if it was my first time. I said yes, and we both looked the other way."
+
+[sub_resource type="Resource" id="Line_libreta_captured_2"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_2"
+speaker_id = &"player"
+text_es = "La guardia preguntó pa' dónde iba. Dije que a dar una vuelta. El que mandaba miró el mar y me dijo: «Larga, la vuelta»."
+text_en = "The guard asked where I was headed. Just out for a ride, I said. The one in charge looked at the sea and said, \"Long ride.\""
+
+[sub_resource type="Resource" id="Line_libreta_captured_3"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_3"
+speaker_id = &"player"
+text_es = "Prometí que no lo vuelvo a hacer, con los dedos cruzados. El guardia dijo que muy bien, y los cruzó también."
+text_en = "I promised not to do it again, with my fingers crossed. The guard said very good, and crossed his too."
+
+[sub_resource type="Resource" id="Line_libreta_captured_4"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_4"
+speaker_id = &"player"
+text_es = "Al guardia le daba más pena que a mí. Me preguntó bajito a cómo 'tán las cámaras."
+text_en = "The guard was more embarrassed than I was. He asked me, very quietly, what inner tubes are going for."
+
+[sub_resource type="Resource" id="Line_libreta_captured_5"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_5"
+speaker_id = &"player"
+text_es = "El guardia hablaba conmigo y miraba pa'l norte. Le dije que sí, que es por ahí."
+text_en = "The guard talked to me and kept looking north. I told him yes, it's that way."
+
+[sub_resource type="Resource" id="State_captured"]
+script = ExtResource("2_ds")
+state = &"captured"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_captured_2"), SubResource("Line_libreta_captured_1"), SubResource("Line_libreta_captured_3"), SubResource("Line_libreta_captured_4"), SubResource("Line_libreta_captured_5")])
+
+[sub_resource type="Resource" id="Line_libreta_captured_us_1"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_us_1"
+speaker_id = &"player"
+text_es = "Los americanos me dieron agua, comida y una frazada. Después me leyeron un papel. Con el papel me sentí en casa."
+text_en = "The Americans gave me water, food and a blanket. Then they read me a paper. The paper made me feel at home."
+
+[sub_resource type="Resource" id="Line_libreta_captured_us_2"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_us_2"
+speaker_id = &"player"
+text_es = "La teniente de los americanos me trató como familia: me dio de comer, le dio pena y me viró pa'trás."
+text_en = "The American lieutenant treated me like family: she fed me, felt bad about it and sent me back."
+
+[sub_resource type="Resource" id="Line_libreta_captured_us_3"]
+script = ExtResource("3_dl")
+id = &"libreta_captured_us_3"
+speaker_id = &"player"
+text_es = "Me cogieron los americanos. Nunca me habían virado con tanta educación."
+text_en = "The Americans caught me. I've never been turned away so politely."
+
+[sub_resource type="Resource" id="State_captured_us"]
+script = ExtResource("2_ds")
+state = &"captured_us"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_captured_us_1"), SubResource("Line_libreta_captured_us_2"), SubResource("Line_libreta_captured_us_3")])
+
 [sub_resource type="Resource" id="Line_libreta_mourning_1"]
 script = ExtResource("3_dl")
 id = &"libreta_mourning_1"
@@ -1294,5 +1494,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_left_default_1")])
 script = ExtResource("1_dd")
 name_es = "La libreta"
 kind = 1
-states = Array[ExtResource("2_ds")]([SubResource("State_promise"), SubResource("State_promise_kept"), SubResource("State_stop_2"), SubResource("State_stop_3"), SubResource("State_stop_4"), SubResource("State_stop_5"), SubResource("State_stop_6"), SubResource("State_isle_coast_cay"), SubResource("State_isle_coast_cay_caserio"), SubResource("State_isle_reef_traps"), SubResource("State_isle_reef_traps_hoyo"), SubResource("State_isle_mangrove_maze"), SubResource("State_isle_mangrove_maze_rio"), SubResource("State_isle_rock_colony"), SubResource("State_isle_rock_colony_cantera"), SubResource("State_isle_lighthouse_caridad"), SubResource("State_isle_lighthouse_caridad_apagado"), SubResource("State_isle_storm_family"), SubResource("State_isle_storm_family_hotel"), SubResource("State_isle_wreck_freighter"), SubResource("State_isle_wreck_freighter_yates"), SubResource("State_isle_final_sandbar"), SubResource("State_isle_final_sandbar_boya"), SubResource("State_other"), SubResource("State_night"), SubResource("State_worn"), SubResource("State_mourning"), SubResource("State_landing"), SubResource("State_landed_again"), SubResource("State_landed_often"), SubResource("State_left_note"), SubResource("State_left_default")])
+states = Array[ExtResource("2_ds")]([SubResource("State_promise"), SubResource("State_promise_kept"), SubResource("State_promise_owed"), SubResource("State_stop_2"), SubResource("State_stop_3"), SubResource("State_stop_4"), SubResource("State_stop_5"), SubResource("State_stop_6"), SubResource("State_isle_coast_cay"), SubResource("State_isle_coast_cay_caserio"), SubResource("State_isle_reef_traps"), SubResource("State_isle_reef_traps_hoyo"), SubResource("State_isle_mangrove_maze"), SubResource("State_isle_mangrove_maze_rio"), SubResource("State_isle_rock_colony"), SubResource("State_isle_rock_colony_cantera"), SubResource("State_isle_lighthouse_caridad"), SubResource("State_isle_lighthouse_caridad_apagado"), SubResource("State_isle_storm_family"), SubResource("State_isle_storm_family_hotel"), SubResource("State_isle_wreck_freighter"), SubResource("State_isle_wreck_freighter_yates"), SubResource("State_isle_final_sandbar"), SubResource("State_isle_final_sandbar_boya"), SubResource("State_other"), SubResource("State_night"), SubResource("State_worn"), SubResource("State_captured"), SubResource("State_captured_us"), SubResource("State_mourning"), SubResource("State_landing"), SubResource("State_landed_again"), SubResource("State_landed_often"), SubResource("State_left_note"), SubResource("State_left_default")])
 id = &"libreta_lines"

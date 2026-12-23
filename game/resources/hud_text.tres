@@ -705,6 +705,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"route_land": PackedStringArray("Tierra", "Land"),
 &"route_mile": PackedStringArray("Milla %d", "Mile %d"),
 &"rumbo_fork": PackedStringArray("Más pa'lante el rumbo se parte: %s. La flecha al lao de la balsa dice pa' dónde.", "The way splits up ahead: %s. The arrow by the raft says which way."),
+&"rumbo_faces": PackedStringArray("En %s hay veces que encuentras otra cosa, y no la has visto.", "Sometimes you'll find something different at %s, and you haven't seen it yet."),
+&"rumbo_faces_and": PackedStringArray(" y en ", " and "),
 &"rumbo_held": PackedStringArray("Ya saliste pa' %s. El rumbo no se cambia.", "You've already set off for %s. The heading can't change now."),
 &"rumbo_held_needle": PackedStringArray("Ya saliste siguiendo la aguja. El rumbo no se cambia.", "You've already set off after the needle. The heading can't change now."),
 &"rumbo_needle": PackedStringArray("seguir la aguja", "follow the needle"),

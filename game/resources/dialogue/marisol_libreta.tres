@@ -15,8 +15,8 @@ text_en = "Marisol. Seven months, one coconut and more patience than all of us p
 script = ExtResource("3_line")
 id = &"marisol_libreta_2"
 speaker_id = &"player"
-text_es = "No nada. Balsa o lancha, nunca la tabla ni los delfines. Y bebe por dos."
-text_en = "She can't swim. Raft or launch, never the board or the dolphins. And she drinks for two."
+text_es = "Marisol no nada. Balsa o lancha, nunca la tabla ni los delfines. Y bebe por dos."
+text_en = "Marisol can't swim. Raft or launch, never the board or the dolphins. And she drinks for two."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

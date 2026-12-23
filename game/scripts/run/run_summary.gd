@@ -25,6 +25,10 @@ var best_mile_before: int = 0
 var raft_name: String = ""
 var days: int = 1
 var length_s: float = 0.0
+## tu-mejor-viaje: for a landing this peer's player lived, their shortest one before it (0: none), and whether it is
+## their first with somebody picked up on a cay, after landing without.
+var best_trip_before_s: int = 0
+var first_with_people: bool = false
 ## papo: companions who reached land with the party, and those met and lost (dead, left behind, or
 ## still with a party that never landed). Found texts stay 0 until they exist. One that stayed of its
 ## own will (tomas, STAYED) is neither.
@@ -71,6 +75,8 @@ var points_full: bool = false
 var points_useful: bool = true
 ## la-balsa-con-nombre: every boost is bought and nothing for the raft yet: the points have a new use.
 var points_open_raft: bool = false
+## cada-cosa-su-nombre: a name for it that the bank pays for tonight; "" for none.
+var points_raft_name: String = ""
 ## el-premio-en-la-mano: some were spent on the Recuerdos page since the run ended.
 var points_spent: bool = false
 var entries: Array[Dictionary] = []
@@ -173,13 +179,19 @@ func take_in(unread: RunSummary) -> void:
 
 ## el-premio-en-la-mano: what is left in `perfil`'s bank now, some of it spent since the run ended.
 func count_points_left(perfil: Perfil) -> void:
-	points_open_raft = RaftShop.can_start(perfil)
-	if points_banked == perfil.puntos and points_useful == Puntos.anything_left(perfil):
-		return
+	var had: int = points_banked
+	var were_useful: bool = points_useful
+	count_points(perfil)
+	points_spent = points_spent or had != points_banked or were_useful != points_useful
+
+
+## los-puntos: what `perfil`'s bank holds and what it is good for.
+func count_points(perfil: Perfil) -> void:
 	points_banked = perfil.puntos
 	points_full = perfil.puntos >= Puntos.tuning().max_banked
 	points_useful = Puntos.anything_left(perfil)
-	points_spent = true
+	points_open_raft = RaftShop.can_start(perfil)
+	points_raft_name = RaftShop.name_in_reach(perfil)
 
 
 ## The names of the prizes of `kind`, in order.
@@ -265,8 +277,9 @@ static func jokes_in(read: PackedStringArray, catalog: ContentCatalog) -> Packed
 ## la-misma-piedra: `peer_id`, this peer's player, reads for each cause a tip they have not read yet, the first of
 ## it: `read` holds the ids of the lines their profile read (the last at the end), and `ended_before` how the run
 ## before this one ended for them, as the log says it. `sent_back`: a cutter took them home, so whoever is alive did
-## not arrive, and their row says no line. Returns the ids of all this summary says: every row's one-liner
-## (ese-ya-me-lo-se) and nickname (otro-nombrete), and the tips.
+## not arrive: their row says no line, and this peer's player's own the tip for that (lo-prometido-es-deuda).
+## Returns the ids of all this summary says: every row's one-liner (ese-ya-me-lo-se) and nickname
+## (otro-nombrete), and the tips.
 func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, catalog: ContentCatalog, locale: String = Habla.locale, sent_back: bool = false) -> PackedStringArray:
 	var said := PackedStringArray()
 	var tips: Dictionary[StringName, DialogueLineData] = {}
@@ -278,11 +291,14 @@ func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, cat
 		var nickname_id := String(entry.get("nickname_id", &""))
 		if not nickname_id.is_empty():
 			said.append(nickname_id)
-		if peer_id == 0 or not dead:
+		# lo-prometido-es-deuda: being taken back home from the last crossing can be met with, too.
+		var returned: bool = sent_back and not dead and entry["peer"] == peer_id
+		if peer_id == 0 or not (dead or returned):
 			continue
-		if entry["peer"] == peer_id and not ended_before.is_empty() and ended_before == entry["cause_label"]:
+		var cause: StringName = DeathLines.RETURNED if returned else entry["cause"]
+		var ended: String = String(cause) if returned else entry["cause_label"]
+		if entry["peer"] == peer_id and not ended_before.is_empty() and ended_before == ended:
 			entry["again"] = true
-		var cause: StringName = entry["cause"]
 		if not tips.has(cause):
 			tips[cause] = DeathLines.least_read(DeathLines.tips_of(cause, catalog), 0, read)
 			if tips[cause] != null:

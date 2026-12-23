@@ -113,7 +113,7 @@ func test_solo_a_finished_run_is_logged_with_its_cause() -> void:
 	summary.islands_reached = 2
 	summary.days = 3
 	summary.mile = 13
-	summary.length_s = 754.6
+	summary.length_s = 755.6
 	GameState.experiencia_level = 2
 	summary.entries.append({"name": "Yo", "dead": true, "cause": &"reef_shark", "cause_label": "Tiburón de arrecife", "peer": 1})
 	LibretaKeeper.of(shell.session).close_run(summary)

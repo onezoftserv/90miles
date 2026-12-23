@@ -80,7 +80,7 @@ func test_a_summary_remembers_all_it_said() -> void:
 	var made := _ended(1, 1)
 	var said: PackedStringArray = made.speak_anew(2, [], "", GameState.content, "es")
 	assert_eq(said, PackedStringArray(["death_thirst_1", "tip_thirst_1", "arrival_raft_1"]))
-	assert_eq(made.speak_anew(2, [], "", GameState.content, "es", true), PackedStringArray(["death_thirst_1", "tip_thirst_1"]), "sent back: nobody arrived")
+	assert_eq(made.speak_anew(2, [], "", GameState.content, "es", true), PackedStringArray(["death_thirst_1", "tip_thirst_1", "tip_devuelto_1"]), "sent back: nobody arrived")
 	made.cut_short()
 	assert_eq(made.speak_anew(1, [], "", GameState.content, "es"), PackedStringArray(["death_thirst_1", "tip_thirst_1"]), "cut short: only the dead have a line")
 

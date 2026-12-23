@@ -178,7 +178,7 @@ func test_every_tip_belongs_to_a_cause_and_is_in_both_languages() -> void:
 	var data := GameState.content.get_entry(&"dialogue", DeathLines.TIPS_ID) as DialogueData
 	assert_eq(data.kind, DialogueData.Kind.DEATH_TIPS)
 	for state: DialogueStateData in data.states:
-		assert_true(DeathCause.FIXED.has(state.state) or GameState.content.has_entry(&"creatures", state.state), "%s is a cause" % state.state)
+		assert_true(DeathCause.FIXED.has(state.state) or GameState.content.has_entry(&"creatures", state.state) or state.state == DeathLines.RETURNED, "%s is a cause" % state.state)
 		for line: DialogueLineData in state.lines:
 			assert_false(_swears(line.text_es), "%s needs no soft variant" % line.id)
 			assert_ne(line.text_en, "", "%s has its English" % line.id)

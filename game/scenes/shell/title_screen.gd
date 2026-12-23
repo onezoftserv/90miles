@@ -34,7 +34,7 @@ const DESCRIPTIONS: Array[String] = [
 	"Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla.",
 	HOST_DESCRIPTION,
 	"Entra a la partida de un amigo con su dirección IP.",
-	"Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje.",
+	"Lo que te llevas de una travesía a otra: lo aprendido, los puntos y los recuerdos que escoges.",
 	"Tu nombre, la pantalla, la escala y el volumen.",
 	"Las teclas y los botones del mando para cada cosa.",
 	"Quién hizo el arte y las fuentes del juego, y con qué licencias.",

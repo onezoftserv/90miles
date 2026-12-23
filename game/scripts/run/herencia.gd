@@ -78,19 +78,8 @@ static func paid_by(before: Dictionary, after: Dictionary, paid: Dictionary) -> 
 	return out
 
 
-## The summary's line for `kept` (Herencia.keep's rows) in Spanish: "Pes 1 · Con 2"; "" for none.
-static func kept_line(kept: Array[Dictionary]) -> String:
-	var tuning := PracticaTuning.standard()
-	if tuning == null:
-		return ""
-	var parts := PackedStringArray()
-	for row: Dictionary in kept:
-		parts.append(tuning.row_entry % [tuning.short_name(row["skill"], Habla.locale), row["level"]])
-	return tuning.row_separator.join(parts)
-
-
-## el-premio-en-la-mano: `raised` (Herencia.keep's rows) in whole words: "Pesca 1, Construcción 2"; "" for
-## none.
+## el-premio-en-la-mano: `raised` (Herencia.keep's or carried_levels' rows) in whole words: "Pesca 1,
+## Construcción 2"; "" for none.
 static func raised_line(raised: Array[Dictionary]) -> String:
 	var tuning := PracticaTuning.standard()
 	if tuning == null:

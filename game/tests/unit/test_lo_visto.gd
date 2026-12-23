@@ -92,11 +92,11 @@ func test_solo_the_words_lead_from_what_the_player_knows() -> void:
 	assert_eq(LoVisto.words(_named(isles, "El faro a oscuras"), perfil, isles), "Donde viste el cayo del faro hay veces que encuentras otra cosa.")
 	assert_eq(LoVisto.words(_named(isles, "El cayo del faro"), perfil, isles), "Pasaste por ahí una vez.")
 	var ways: Array[Sight] = LoVisto.ways()
-	assert_eq(LoVisto.words(_named(ways, "El bote de remos"), perfil, isles), "En el cayo del faro hay otra manera de salir.")
+	assert_eq(LoVisto.words(_named(ways, "El bote de remos"), perfil, isles), "En el cayo del faro hay otra manera de salir. En el muelle queda algo lleno de agua de lluvia que todavía flota. Le falta con qué remar.")
 	assert_string_contains(LoVisto.words(_named(ways, "El bote de la familia"), perfil, isles), "todavía no has visto, por la milla 52")
 	assert_string_contains(LoVisto.words(_named(ways, "La chalupa de la guardia"), perfil, isles), "Cuando la guardia se baja")
 	var yachts := _perfil([Perfil.ISLE_COUNT % "wreck_freighter.yates"])
-	assert_eq(LoVisto.words(_named(ways, "La lancha varada"), yachts, isles), "En el cementerio de yates hay otra manera de salir.", "the yachts have a launch of their own in the freighter's place")
+	assert_eq(LoVisto.words(_named(ways, "La lancha varada"), yachts, isles).get_slice(".", 0), "En el cementerio de yates hay veces que aparece otra manera de salir", "the yachts have a launch of their own in the freighter's place")
 
 
 func test_a_cay_counted_before_its_variants_were_is_the_standard_one() -> void:
@@ -133,7 +133,7 @@ func test_solo_the_page_turns_to_what_was_seen_and_back() -> void:
 	rows[0].grab_focus()
 	assert_eq(page.seen_page.title.text, "El banco de arena")
 	assert_string_contains(page.seen_page.about.text, "media luna de arena")
-	assert_eq(page.note.text, LoVistoPage.NOTE)
+	assert_eq(page.note.text, "Cayos: 1 de %d · Maneras de salir, más abajo: 1 de %d · Gente conocida: 0 de 25" % [LoVisto.isles().size(), LoVisto.ways().size()])
 	page.turn_button.pressed.emit()
 	assert_true(page.showing_endings, "from here to the endings")
 	assert_false(page.seen_page.visible)
@@ -188,7 +188,7 @@ func test_the_page_opens_on_what_is_missing_however_far_down() -> void:
 
 func test_solo_with_everything_seen_the_page_says_so() -> void:
 	var perfil := _perfil()
-	for sight: Sight in LoVisto.isles() + LoVisto.ways():
+	for sight: Sight in LoVisto.isles() + LoVisto.ways() + LoVisto.people(perfil):
 		perfil.add_count(sight.keys[0])
 	var page := PAGE_SCENE.instantiate() as RecuerdosScreen
 	add_child_autofree(page)
@@ -240,12 +240,14 @@ func test_solo_the_next_thing_to_try_may_be_another_way_off() -> void:
 	assert_eq(Recuerdos.closest_text(perfil), "", "not before island 3")
 	perfil.best_island = 3
 	var said := PackedStringArray()
-	for i: int in 4:
+	for i: int in 2:
 		perfil.runs = 4 + i
+		Recuerdos.turn_goal(perfil)
 		said.append(Recuerdos.closest_text(perfil))
-	assert_has(said, "Pa' la próxima: en el cayo del arrecife hay otra manera de salir, y no la has probao.")
+	# algo-que-querer: the reef's other ways off stand there in some runs only, and it says so.
+	assert_has(said, "Pa' la próxima: en el cayo del arrecife hay veces que aparece otra manera de salir, y no la has probao.")
 	assert_has(said, "Pa' la próxima: en el banco de arena hay otra manera de salir, y no la has probao.")
-	assert_has(Recuerdos.goal_lines(perfil), "En el banco de arena hay otra manera de salir, y no la has probao." if perfil.runs % 2 == 0 else "En el cayo del arrecife hay otra manera de salir, y no la has probao.")
+	assert_eq(said[-1], "Pa' la próxima: " + Recuerdos.goal_lines(perfil)[0].replace("En el", "en el"), "the libreta says the same")
 	for way: Sight in LoVisto.ways():
 		perfil.add_count(way.keys[0])
 	assert_eq(Recuerdos.closest_text(perfil), "", "nothing left")

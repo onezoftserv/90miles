@@ -71,3 +71,26 @@ func test_a_group_that_landed_knows_the_way() -> void:
 	_summary_of(papo).restart_button.pressed.emit()
 	for shell: GameShell in [host, papo] as Array[GameShell]:
 		assert_true(await shells.wait(func() -> bool: return (shell.screen as LobbyScreen).rematch_line.text == "Viaje 4 de este grupo, que ya sabe llegar."), "one lost run later they still do")
+
+
+## tu-mejor-viaje: the group's landings are counted as the run ends, and every screen says them.
+func test_a_group_that_keeps_making_it_reads_how_often() -> void:
+	var host := shells.add_host("Yuni", func() -> int: return 7)
+	var papo := await shells.join_lobby("Papo")
+	assert_true(await shells.begin_run(), "in the run")
+	host._party_runs = 2
+	host._party_mile = Journey.total_miles()
+	host._party_landings = 1
+	host.travel.landed = true
+	assert_true(await shells.end_run())
+	assert_eq(host._party_landings, 2, "this one too")
+	assert_eq(papo._party_landings, 0, "the host counts, and only the host")
+	_summary_of(host).shown_at_s -= SummaryScreen.ACCEPT_DELAY_S
+	_summary_of(host).show_all_prizes()
+	_summary_of(host).shown_at_s -= SummaryScreen.ACCEPT_DELAY_S
+	_summary_of(host).restart_button.pressed.emit()
+	assert_true(await shells.wait(func() -> bool: return _summary_of(papo) != null and _summary_of(papo).restart_button.visible), "Papo can go to the boat")
+	_summary_of(papo).shown_at_s -= SummaryScreen.ACCEPT_DELAY_S
+	_summary_of(papo).restart_button.pressed.emit()
+	for shell: GameShell in [host, papo] as Array[GameShell]:
+		assert_true(await shells.wait(func() -> bool: return (shell.screen as LobbyScreen).rematch_line.text == "Viaje 4 de este grupo. Ya llegaron 2 veces."), "both read it")

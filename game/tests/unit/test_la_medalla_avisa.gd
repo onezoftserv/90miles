@@ -112,6 +112,8 @@ func test_the_libretas_goal_is_the_one_the_title_named() -> void:
 		perfil.runs = runs
 		perfil.best_island = mini(runs, 6)
 		perfil.keepsakes = PackedStringArray(["foto_familia"])
+		for i: int in runs:
+			Recuerdos.turn_goal(perfil)
 		var lines: PackedStringArray = Recuerdos.goal_lines(perfil)
 		assert_eq(lines.size(), 1)
 		var tail: String = lines[0].trim_prefix("Un final: ").trim_prefix("Otro final: ")
@@ -152,6 +154,7 @@ func test_a_goal_for_another_oficio_gives_way() -> void:
 	var named: int = 0
 	for runs: int in range(1, 40):
 		perfil.runs = runs
+		Recuerdos.turn_goal(perfil)
 		var next: String = Recuerdos.closest_text(perfil)
 		var fisher: String = Recuerdos.goal_lines(perfil, {Recuerdos.OFICIO_NOW: "pescador"})[-1]
 		var musician: String = Recuerdos.goal_lines(perfil, {Recuerdos.OFICIO_NOW: "musico"})[-1]

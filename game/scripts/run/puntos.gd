@@ -63,6 +63,11 @@ static func anything_left(perfil: Perfil) -> bool:
 	return left_to_buy(perfil) or RaftShop.left_to_buy(perfil)
 
 
+## siempre-a-la-vista: whether what `perfil` has banked buys a boost now, or the raft's page has just opened.
+static func can_spend(perfil: Perfil) -> bool:
+	return tuning() != null and (tuning().boosts.any(func(boost: StringName) -> bool: return can_buy(perfil, boost)) or RaftShop.can_start(perfil))
+
+
 ## Buys one rank of `boost` and saves. False, changing nothing, when it cannot.
 static func buy(perfil: Perfil, boost: StringName) -> bool:
 	if perfil != null:

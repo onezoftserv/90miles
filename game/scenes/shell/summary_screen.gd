@@ -25,6 +25,9 @@ extends Control
 ## en-que-paro: every total has its picture and they stand in one row while they fit, a line runs beside each
 ## heading, a picture stands before each line about the next run, and the libreta's pages read as a list, the
 ## day and the mile on the left. The window never leaves the screen: the list gives way first.
+## siempre-a-la-vista: the closest thing left to win stands on a plate of its own over the buttons, whatever the list
+## holds. A press while the prizes still come out shows them all, and the buttons wait again. A button that leads
+## to something new has a badge.
 ## antes-de-zarpar: it opens with what the next run sets out with, the oficio and the keepsakes. A lone
 ## player's "Otra vez" passes no lobby, so "Tu oficio" and "Tu pinta" open those windows here.
 
@@ -64,35 +67,40 @@ const PRIZE_EVERY_S: float = 0.35
 ## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
-const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
-const EXPERIENCIA_DOWN: String = "Nivel %d (era %d). Llegaste, y el mar se picó: eso es respeto."
+const EXPERIENCIA_UP: String = "Ayuda del mar: %d (antes %d). %s"
+const EXPERIENCIA_DOWN: String = "Ayuda del mar: %d (antes %d). Llegaste, y el mar se picó: eso es respeto."
 ## una-meta-a-tu-alcance: the same for a player who had died before the party landed.
-const EXPERIENCIA_DOWN_WITHOUT: String = "Nivel %d (era %d). Tu gente llegó, y el mar se picó: eso es respeto."
+const EXPERIENCIA_DOWN_WITHOUT: String = "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
 ## una-meta-a-tu-alcance: a client's level is for the runs it hosts or plays alone.
-const EXPERIENCIA_GUEST: String = "Eso es pa' tus viajes: en bote ajeno manda el nivel del dueño."
-const EXPERIENCIA_SAME: String = "Nivel %d. %s"
+const EXPERIENCIA_GUEST: String = "Esa ayuda es pa' tus viajes: en bote ajeno vale la del dueño."
+const EXPERIENCIA_SAME: String = "Ayuda del mar: %d. %s"
 ## antes-de-zarpar: the oficio and the keepsakes the next run sets out with.
 const SETS_OUT_AS: String = "Sales de %s."
 const SETS_OUT_WITH: String = "En tu bulto: %s."
+## algo-que-querer: the oficio the next run plays has never landed, and another one has.
+const NEVER_LANDED: String = "Ese todavía no ha visto la Yuma."
 const OFICIO_SCENE: String = "res://scenes/shell/oficio_screen.tscn"
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
 ## la-herencia: the skills this run raised for the next one.
 const CARRIED: String = "Lo aprendido se queda. Ya sales con: %s."
-## los-puntos: the points this run banked.
-const POINTS_FULL: String = "Puntos de experiencia: tienes %d y no caben más. Gástalos en Recuerdos."
-## lo-ganado: the ending read, when it is not a new one.
-const ENDING_READ: String = "Final: %s. Llevas %d de %d."
+## los-puntos: what this run banked and what there is. cada-cosa-su-nombre: and that no more fit.
+const POINTS: String = "Puntos: +%d (tienes %d)."
+const POINTS_UP_FULL: String = "Puntos: +%d (tienes %d y no caben más)."
+const POINTS_FULL: String = "Puntos: tienes %d y no caben más."
+const POINTS_HAVE: String = "Puntos: tienes %d."
+## el-premio-en-la-mano: after spending some on the page.
+const POINTS_LEFT: String = "Puntos: te quedan %d."
+## What they are for. la-balsa-con-nombre: with every boost bought and nothing for the raft yet, a name for it, by
+## its own words when the bank pays for one.
+const POINTS_SPEND: String = "Gástalos en Recuerdos."
+const POINTS_RAFT_NAME: String = "Te alcanza pa' ponerle a la balsa «%s», en Recuerdos."
+const POINTS_RAFT: String = "Ya compraste todo lo que ayuda. Ve juntando: los puntos también sirven pa' ponerle nombre a la balsa, en Recuerdos."
 ## guardado-entero: the profile could not be written.
 const UNSAVED: String = "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
-## el-premio-en-la-mano: the same after spending some on the page.
-const POINTS_LEFT: String = "Puntos de experiencia: te quedan %d."
 const SCROLL_STEP_PX: int = 32
 const RECUERDOS_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 ## el-premio-en-la-mano: the kinds of creature seen first in this run, after the album's total.
 const ALBUM_NEW: String = " (+%d)"
-## la-balsa-con-nombre: every boost bought, and nothing for the raft yet.
-const POINTS_RAFT: String = "Puntos de experiencia: tienes %d. Ya compraste todo lo que ayuda: ahora le ponen nombre a la balsa, en Recuerdos."
-const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
@@ -102,6 +110,9 @@ const LOST_TUNE_AFTER_S: float = 2.4
 const INSET_CAP_PX: float = 200.0
 ## con-el-dedo-al-final: a phone's page gives the list all the room there is, and it needs no more than this.
 var inset_cap_px: float = INSET_CAP_PX
+## siempre-a-la-vista: the most a row of the goal takes; a phone's stands beside the foot's buttons and has less.
+const GOAL_PX: float = 520.0
+var goal_px: float = GOAL_PX
 ## en-que-paro: what is left between the window and the screen's edge, above and below.
 const EDGE_PX: float = 6.0
 const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
@@ -145,6 +156,11 @@ var _prize_left_s: float = 0.0
 var _died: bool = false
 # las-estampas-guardadas: this player's look, for the pictures on the Finales page.
 var _pinta: String = ""
+# siempre-a-la-vista: what is left of the delay since the shell's fade cleared.
+var _dark_left_s: float = 0.0
+# siempre-a-la-vista: the oficio and look windows have been opened from here, so their buttons tell nothing new.
+var _seen_oficio: bool = false
+var _seen_pinta: bool = false
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = %Heading
@@ -166,6 +182,8 @@ var _pinta: String = ""
 @onready var oficio_button: Button = %Oficio
 @onready var pinta_button: Button = %Pinta
 @onready var _rows: VBoxContainer = %Rows
+@onready var goal_plate: PanelContainer = %GoalPlate
+@onready var goal: Label = %Goal
 
 
 ## "m:ss" for a run length in seconds (never negative).
@@ -194,6 +212,7 @@ func _ready() -> void:
 	}
 	for mark: StringName in totals:
 		(totals[mark].get_parent().get_node(^"Mark") as TextureRect).texture = ART.marks[mark]
+	(%Flag as TextureRect).texture = ART.marks[&"next"]
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
 	recuerdos_button.pressed.connect(open_recuerdos)
@@ -211,7 +230,14 @@ func accepts_presses() -> bool:
 
 
 func _process(delta: float) -> void:
-	step_prizes(delta)
+	# siempre-a-la-vista: under a fade there is nothing to see yet: no prize comes out, and the delay is still whole.
+	if _prizes_shown < _prizes.size() or _dark_left_s > 0.0:
+		var fade: ScreenFade = ScreenFade.over(self)
+		if fade != null and fade.is_busy():
+			_dark_left_s = ACCEPT_DELAY_S
+		else:
+			_dark_left_s -= delta
+			step_prizes(delta)
 	if _lost_tune_in_s > 0.0:
 		_lost_tune_in_s -= delta
 		if _lost_tune_in_s <= 0.0:
@@ -223,12 +249,23 @@ func _process(delta: float) -> void:
 
 
 # An accept press or release during the gate is dropped here, before the focused button sees it,
-# so nothing is kept for later.
+# so nothing is kept for later. siempre-a-la-vista: past the delay, one made while prizes are still coming brings
+# them all out and starts the delay again. The wheel always reaches the list, and so does a press on it: a finger
+# drags it, and there is nothing in it to press.
 func _input(event: InputEvent) -> void:
-	if accepts_presses() or not is_inside_tree():
+	var waits: bool = not accepts_presses() or _dark_left_s > 0.0
+	if not is_inside_tree() or (not waits and (_prizes_shown >= _prizes.size() or not panel.is_visible_in_tree())):
 		return
-	if event.is_action(&"ui_accept") or event is InputEventMouseButton:
+	var click := event as InputEventMouseButton
+	if click != null and click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+		return
+	if click == null and not event.is_action(&"ui_accept"):
+		return
+	var drags: bool = click != null and panel.is_visible_in_tree() and scroll.get_global_rect().has_point(click.position)
+	if not drags:
 		get_viewport().set_input_as_handled()
+	if not waits and event.is_pressed() and not event.is_echo():
+		show_all_prizes()
 
 
 func _on_home() -> void:
@@ -263,17 +300,22 @@ func _close_recuerdos() -> void:
 	panel.visible = true
 	if summary != null:
 		summary.count_points_left(perfil)
+	_show_doors()
 	_refill_experiencia()
 	recuerdos_button.grab_focus()
 
 
 ## antes-de-zarpar: opens the oficio window over the summary, on the oficio this run opened when there is
-## one. A pick is for the next run, and leaves "Otra vez" focused.
+## one, else on the one the page has just named (algo-que-querer). A pick is for the next run, and leaves "Otra vez" focused.
 func open_oficio() -> void:
 	if not accepts_presses() or settings == null or recuerdos != null or window != null:
 		return
+	_seen_oficio = true
 	var screen := (load(OFICIO_SCENE) as PackedScene).instantiate() as OficioScreen
 	screen.heading_text = OficioScreen.START_HEADING
+	var other: BackgroundData = other_oficio()
+	if other != null:
+		screen.open_on = other.id
 	for prize: RunPrize in summary.prizes if summary != null else [] as Array[RunPrize]:
 		if prize.kind == RunPrize.Kind.OFICIO:
 			screen.open_on = prize.id
@@ -288,6 +330,7 @@ func open_oficio() -> void:
 func open_pinta() -> void:
 	if not accepts_presses() or settings == null or recuerdos != null or window != null:
 		return
+	_seen_pinta = true
 	var screen := (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	_open_window(screen)
 	screen.closed.connect(_close_window.bind(pinta_button))
@@ -306,15 +349,24 @@ func _close_window(focused: Button) -> void:
 	window.queue_free()
 	window = null
 	panel.visible = true
+	_show_doors()
 	_refill_experiencia()
 	focused.grab_focus()
 
 
-# The buttons that open a page need what the page is about.
+# The buttons that open a page need what the page is about. siempre-a-la-vista: one with something new behind it
+# has the badge: what was won and not looked at, points that buy something, an oficio or a look this run opened.
 func _show_doors() -> void:
 	recuerdos_button.visible = perfil != null
 	oficio_button.visible = settings != null
 	pinta_button.visible = settings != null
+	NewBadge.show_on(recuerdos_button, perfil != null and (not perfil.unseen.is_empty() or Puntos.can_spend(perfil)))
+	NewBadge.show_on(oficio_button, not _seen_oficio and _won(RunPrize.Kind.OFICIO))
+	NewBadge.show_on(pinta_button, not _seen_pinta and _won(RunPrize.Kind.LOOK))
+
+
+func _won(kind: RunPrize.Kind) -> bool:
+	return summary != null and summary.prizes.any(func(prize: RunPrize) -> bool: return prize.kind == kind)
 
 
 # "Para el próximo viaje" again, after something it says changed.
@@ -338,8 +390,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_up", true):
 		scroll.scroll_vertical -= SCROLL_STEP_PX
 	elif TouchNames.on and event.is_action_pressed(&"ui_cancel"):
-		# con-los-dedos: a phone's back goes on to the title.
-		_on_home()
+		# con-los-dedos: a phone's back goes on to the title. siempre-a-la-vista: like any press, not in the dark, and
+		# the first one with prizes still to come shows them.
+		if _dark_left_s <= 0.0 and accepts_presses():
+			if _prizes_shown < _prizes.size():
+				show_all_prizes()
+			else:
+				_on_home()
 	else:
 		return
 	if is_inside_tree():
@@ -358,6 +415,8 @@ func _hold_buttons(held: bool) -> void:
 func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int = 1) -> void:
 	summary = shown
 	shown_at_s = clock.call()
+	# Until the first frame has looked for a fade.
+	_dark_left_s = 0.001
 	# el-ambiente: the summary opens on a tune, bright for a landing, falling for a lost run.
 	# A lost run's falls after the bells of whoever died last (AlarmSounds), never over them.
 	if shown.ending or shown.stayed:
@@ -397,6 +456,8 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 		if not is_own(entry, local_peer):
 			_show_entry(entry, tipped, false)
 	_show_libreta(shown)
+	_show_goal(shown.closest)
+	_show_doors()
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
 	_first_button().grab_focus()
@@ -464,6 +525,25 @@ func step_prizes(delta: float) -> void:
 		_prizes[_prizes_shown].modulate.a = 1.0
 		_prizes_shown += 1
 		_prize_left_s += PRIZE_EVERY_S
+
+
+## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again.
+func show_all_prizes() -> void:
+	for row: PrizeRow in _prizes:
+		row.modulate.a = 1.0
+	_prizes_shown = _prizes.size()
+	shown_at_s = clock.call()
+
+
+# siempre-a-la-vista: what is closest to win, on its own plate, as wide as its words; no plate with nothing to say.
+func _show_goal(words: String) -> void:
+	goal.text = words
+	# A Label counts the space after a row's last word too. A phone's letters are the large ones.
+	var font: Font = goal.get_theme_font(&"font")
+	var font_px: int = goal.get_theme_font_size(&"font_size")
+	var space: float = HudStyle.text_px(" ", font, font_px) + 1.0
+	goal.custom_minimum_size.x = HudStyle.snug_px(words, goal_px - space, font, font_px) + space
+	goal_plate.visible = not words.is_empty()
 
 
 ## How many of the prizes have come out.
@@ -563,16 +643,21 @@ func _show_experiencia(shown: RunSummary) -> void:
 
 func _fill_experiencia(box: Node, shown: RunSummary) -> void:
 	var lines: Array[String] = won_lines(shown, _died)
+	var other: BackgroundData = other_oficio()
+	var dare: String = Habla.field(other, "dare") if other != null else ""
+	if not dare.is_empty():
+		lines.push_front(dare)
 	var sets_out: String = sets_out_with()
 	if not sets_out.is_empty():
 		lines.push_front(sets_out)
+	(box as Control).visible = not lines.is_empty()
 	for won: String in lines:
 		var row := HBoxContainer.new()
 		row.set_meta(&"experiencia_row", true)
 		row.add_theme_constant_override(&"separation", 6)
 		box.add_child(row)
 		var mark := TextureRect.new()
-		mark.texture = ART.marks[&"bag" if won == sets_out else mark_of(won, shown)]
+		mark.texture = ART.marks[&"bag" if won == sets_out else &"learned" if won == dare else mark_of(won, shown)]
 		mark.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		mark.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(mark)
@@ -587,13 +672,9 @@ func _fill_experiencia(box: Node, shown: RunSummary) -> void:
 static func mark_of(line: String, shown: RunSummary) -> StringName:
 	if line == Habla.t(UNSAVED):
 		return &"unsaved"
-	if line == shown.closest:
-		return &"next"
 	if not shown.carried.is_empty() and line == Habla.t(CARRIED) % shown.carried:
 		return &"learned"
-	if line == Habla.t(ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total]:
-		return &"ending"
-	if line in [Habla.t(POINTS_LEFT) % shown.points_banked, Habla.t(POINTS_FULL) % shown.points_banked, Habla.t(POINTS) % [shown.points_earned, shown.points_banked]]:
+	if line == points_line(shown):
 		return &"points"
 	return &"sea"
 
@@ -606,6 +687,8 @@ func sets_out_with() -> String:
 		var oficio := GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
 		if oficio != null:
 			parts.append(Habla.t(SETS_OUT_AS) % Habla.field(oficio, "name"))
+			if Recuerdos.is_untried_oficio(oficio.id, perfil):
+				parts.append(Habla.t(NEVER_LANDED))
 	if perfil != null:
 		var names := PackedStringArray()
 		for id: StringName in perfil.chosen():
@@ -617,30 +700,52 @@ func sets_out_with() -> String:
 	return " ".join(parts)
 
 
-## lo-ganado: the lines under "Para el próximo viaje", top to bottom: an ending read before, the points,
-## the skills raised and the level, and last the closest thing left to win. The points say nothing once
-## they buy nothing (la-balsa-con-nombre: every boost and everything for the raft).
+## algo-que-querer: an oficio this player has never landed with, for the next run; null when the one they set out
+## with is such a one. A party picks its own in the lobby, so there it is another than the one they played.
+func other_oficio() -> BackgroundData:
+	if perfil == null:
+		return null
+	var playing: String = settings.background_id if settings != null else perfil.run_log[0].get("oficio", "") if not perfil.run_log.is_empty() else ""
+	return Recuerdos.other_oficio(perfil, StringName(playing))
+
+
+## lo-ganado: the lines under "Para el próximo viaje", top to bottom: the points, the skills raised and the level.
+## The points say nothing once they buy nothing (la-balsa-con-nombre: every boost and everything for the raft).
+## siempre-a-la-vista: nor does a level that was 0 and stays 0.
 static func won_lines(shown: RunSummary, died: bool = false) -> Array[String]:
 	var lines: Array[String] = []
 	if shown.unsaved:
 		lines.append(Habla.t(UNSAVED))
-	if not shown.ending_name.is_empty() and not shown.ending_new:
-		lines.append(Habla.t(ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total])
-	if shown.points_open_raft:
-		lines.append(Habla.t(POINTS_RAFT) % shown.points_banked)
-	elif shown.points_useful and shown.points_spent:
-		if shown.points_banked > 0:
-			lines.append(Habla.t(POINTS_LEFT) % shown.points_banked)
-	elif shown.points_useful and shown.points_full:
-		lines.append(Habla.t(POINTS_FULL) % shown.points_banked)
-	elif shown.points_useful and shown.points_earned > 0:
-		lines.append(Habla.t(POINTS) % [shown.points_earned, shown.points_banked])
+	var points: String = points_line(shown)
+	if not points.is_empty():
+		lines.append(points)
 	if not shown.carried.is_empty():
 		lines.append(Habla.t(CARRIED) % shown.carried)
-	lines.append(experiencia_text(shown, died))
-	if not shown.closest.is_empty():
-		lines.append(shown.closest)
+	if shown.experiencia_before > 0 or shown.experiencia_after > 0:
+		lines.append(experiencia_text(shown, died))
 	return lines
+
+
+## los-puntos: what the run banked, what there is and what it is for; "" when points buy nothing any more, or
+## there is nothing to say of them.
+static func points_line(shown: RunSummary) -> String:
+	var up: Array[int] = [shown.points_earned, shown.points_banked]
+	var bank: String = ""
+	if not shown.points_useful:
+		return ""
+	if shown.points_spent:
+		bank = Habla.t(POINTS_LEFT) % shown.points_banked if shown.points_banked > 0 or shown.points_open_raft else ""
+	elif shown.points_earned > 0:
+		bank = Habla.t(POINTS_UP_FULL if shown.points_full else POINTS) % up
+	elif shown.points_full:
+		bank = Habla.t(POINTS_FULL) % shown.points_banked
+	elif shown.points_open_raft:
+		bank = Habla.t(POINTS_HAVE) % shown.points_banked
+	if bank.is_empty() or (shown.points_spent and not shown.points_open_raft):
+		return bank
+	if not shown.points_open_raft:
+		return bank + " " + Habla.t(POINTS_SPEND)
+	return bank + " " + (Habla.t(POINTS_RAFT_NAME) % shown.points_raft_name if not shown.points_raft_name.is_empty() else Habla.t(POINTS_RAFT))
 
 
 # A heading of the list, and a line to the list's edge.

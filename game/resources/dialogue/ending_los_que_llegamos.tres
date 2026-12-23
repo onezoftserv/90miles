@@ -213,8 +213,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_chair")])
 script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_hint"
 speaker_id = &"narrator"
-text_es = "Llega acompañado, aunque falte alguien."
-text_en = "Land with company, even if somebody's missing."
+text_es = "Llega con alguien más, de tu grupo o recogido en un cayo, aunque falte alguien."
+text_en = "Land with somebody else, a friend or someone picked up on a cay, even if somebody's missing."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")
