@@ -1,6 +1,6 @@
 # v2: the daily run, shared seeds and challenges
 
-Plan of 2026-12-22. Nothing here is built (v2 comes after v1 on Windows and 1.5 on Android). The daily, the clave and the score list are written as ten OpenSpec changes, in the order of `docs/v2/README.md`; this plan was brought up to date with them, "What writing them settled" says where they moved from the first idea, and where the two still differ the change is right. The challenges have no change yet. Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
+Plan of 2026-12-22. Nothing here is built (v2 comes after v1 on Windows and 1.5 on Android). The daily, the clave and the score list are written as ten OpenSpec changes, in the order of `docs/v2/README.md`, and so are the challenges, as ten more; this plan was brought up to date with them, "What writing them settled" says where they moved from the first idea, and where the two still differ the change is right.  Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
 
 **In short.** The daily needs no server and works alone and offline: every copy of the game turns the date into the same islands. The work that mattered most was the sea, which came out different for every player even with the same seed; since `la-misma-mar` (2026-12-22, in v1) the seed deals it too. Nothing has to change in v1.
 
@@ -28,7 +28,7 @@ The name is the ration shop's: today everybody gets the same.
    - playing it again "por amor al arte" stays shut until the counted try has ended;
    - one gone on with after its day has turned, or after an update that dealt other islands, goes on your month's page and not on the score table. An evening that runs past the hour in one sitting still counts.
 7. **The whole trip, six islands.** The aim is 60 to 90 minutes for a person. Nobody has timed a person yet; the careful bot lands in about 37.
-8. **Plain from Sunday to Friday; Saturday brings one medida** (a challenge), the same for all, also for whoever has not opened them yet. Only those the run bot shows do not cut the trip by more than one island. No medida changes how the score is counted.
+8. **Plain from Sunday to Friday; Saturday brings one medida** (a challenge), the same for all, also for whoever has not opened them yet. Only those with which the careful run bot lands at least half of what it lands without them. No medida changes how the score is counted.
 9. **The daily can hold the secret cay**, the same for everybody. The score table, the shared text and the island count never tell.
 10. **It opens after your first finished run**, whatever its end, so nobody's first sight of the game is a race.
 11. **Being let go does not carry you.** Today a Médico or a Maestro with good Ánimo talks the coast guard into setting the party down on the next island with everything they hold. As the day may deal just that oficio, in a daily (and with Operativo nacional) they are set down on the island where they were caught, or at sea on the one they had left, as the last island already does.
@@ -128,28 +128,26 @@ Each one is an official notice in formal Spanish, a plain line that says what ch
 
 ![Mock-up of the challenges' list, drawn outside the game](las-medidas.png)
 
-The first eight, in building order:
+The first eight, in building order. The first idea was one rule each that takes something away; each was tried with the run bot in a copy of the game, and all eight came back with something to do about it ("What writing them settled").
 
 | Medida | The notice, and the answer | What changes |
 | --- | --- | --- |
-| **Operativo nacional** | «Se refuerza la vigilancia en todo el archipiélago, según disponibilidad de combustible.» Pa' la guagua no hay, pero pa' buscarme a mí apareció. | A patrol on every island, but not on the last bar (it drowns in 6 minutes, and by day a boat would take away the choice of when to leave) nor on the secret cay |
-| **La venganza del cangrejo** | «El compañero cangrejo ha presentado una queja formal.» Y trajo testigos. | Raids from the first night, in bigger waves |
-| **Temporada ciclónica** | «La temporada ciclónica se extiende hasta nuevo aviso.» El aviso se lo llevó el viento. | A squall every 6 or 7 minutes and more at sea. Never without a gap: a sky that does not clear closes routes |
-| **Equipaje de mano** | «Se autorizan hasta seis (6) artículos por viajero, a medio peso.» ¿Y la balsa cuenta como artículo? | 6 slots instead of 12 and half the weight |
-| **Ni un fósforo** | «Queda suspendida toda candela por cuenta propia.» La del vecino va por cuenta del vecino. | You light nothing; other people's fires still burn. The raft needs no fire. Whether one player can win it is still to be played |
-| **Balsa de segunda mano** | «Medio de transporte entregado en buen estado, salvo el hueco.» El hueco sí 'tá en perfecto estado. | The raft leaves with a leak, one at a time |
-| **Te tienen fichao** | «El compañero del radar estrena prismáticos.» Saluda, que saliste en la foto. | The plane and the drone come wherever they can. The plane drops no box, and whoever the drone sees meets the American cutter on the next crossing (as they are today, both make the trip easier) |
-| **El encargo** | «Mijo, es una cajita de na' pa' tu primo. No la abras.» Pesa como una cocina y a veces cacarea. | You carry a heavy package to land. What was in it is told at the end |
+| **Operativo nacional** | «Se refuerza la vigilancia en todo el archipiélago, según disponibilidad de combustible.» O sea, hasta el mediodía. | A patrol on nearly every island (not on the shipwreck, the last bar, the hotel nor the secret cay). Once a day, at an hour that is announced, the fuel runs out for a minute |
+| **La venganza del cangrejo** | «El compañero cangrejo ha presentado una queja formal.» Y trajo testigos. | Raids from the first night, with more crabs. Food left at the nest by day, two pieces a head (sea grapes go three for one), and that night nobody comes out |
+| **Temporada ciclónica** | «La temporada ciclónica se extiende hasta nuevo aviso.» El aviso se lo llevó el viento. | A squall every seven or eight minutes. The raft is tied with a rope or loses half of itself; a squall felt at the launch is met at sea |
+| **Equipaje de mano** | «Se autorizan hasta seis (6) artículos por viajero.» ¿Y la balsa cuenta como artículo? | 6 slots instead of 12. What is worn takes none and adds a pocket; a rag and a rope make a bundle |
+| **Ni un fósforo** | «Queda suspendida toda candela por cuenta propia.» La del vecino va por cuenta del vecino. | Fire only comes from fire. A neighbor's burns through the first night of most islands, and a stick carries the flame |
+| **Balsa de segunda mano** | «Medio de transporte entregado en buen estado, salvo el hueco.» El hueco sí 'tá en perfecto estado. | One hole, always in the same place; each blow at sea opens it. A rag put in ashore takes the first |
+| **Ya tienes expediente** | «Se le informa que su expediente ya cruzó. Usted, todavía no.» ¿Y llegó seco? Porque yo no prometo na'. | The plane by day and the drone by night take pictures. Each photo is a cutter on the next crossing, two at the most, and each pushes a log down your lane. The ID card's is on file already |
+| **El encargo** | «Mi vida, es una cajita de na' pa' tu primo. No la abras.» Pesa como una cocina, y a veces cacarea. | You carry a heavy box to land. It gets there by itself if you lose it, but without it there is no stamp. What was in it is told at the end |
 
-- **How it is chosen:** up to two on a new trip or a clave; the ones that clash are greyed out (Temporada with Operativo, Balsa or Ni un fósforo; Equipaje with El encargo).
-- **What it gives:** a stamp on the summary and in Recuerdos for landing with it, also on Saturday's counted daily; not on a clave. No power and no points: points would push people to the hard ones only.
+- **How it is chosen:** up to two on a new trip or a clave; the ones that clash are closed (Temporada with Operativo, Ni un fósforo, Balsa and Expediente; Operativo with Expediente).
+- **What it gives:** a rubber stamp on the summary and in Recuerdos for landing with it, also on Saturday's counted daily; not on a clave. No power and no points: points would push people to the hard ones only.
 - **When it opens:** after a landing or five finished runs, because a novice may never land (the novice bot landed 0 of 20).
-- **How it is built:** one `ChallengeData` resource each (values to change, recipes closed, clashes, and a few named rules for what is not a number) and one static helper that applies them before the first island is made and puts everything back at the end. The run-wide Experiencia level is the model: it is on the host, reaches clients in `world_state` and is saved with the run. After that, most are one `.tres` and one test.
-- **Traps:** a changed resource must be held for the whole run, or Godot frees it and loads the old value (`PartyTuning` and `CrossingTuning` are not held today); generated islands are cached by seed and not by numbers; applying twice must do nothing; every value must be back after the run.
+- **How it is built:** one `MedidaData` resource each (values to change, recipes closed, clashes, and a few named rules for what is not a number) and one static helper that puts them on before the first island is made and takes everything off at the end. The run-wide Experiencia level is the model: it is on the host, reaches clients in `world_state` and is saved with the run. None of the eight is only numbers.
+- **How hard they are.** Alone, none takes away more than a few landings in twenty; two together take away as much as both. The window grades each from 1 to 3 and says that two multiply. The bot's numbers are in each change's `design.md`.
 - **Second set, after v2:** Cuota reducida (thin islands from the first), El norte se adelantó, Cita a las ocho (you have an appointment at the embassy), Apagón general.
 - **No:** no raft (it is the way out one player always has), half health (harder, not funnier), endless squall.
-
-None of the difficulty is measured yet. The bot can measure the first four with `--set` before anything is built.
 
 ## Alone, with friends, on a phone
 
@@ -196,15 +194,15 @@ Four things were worth doing in v1 because they were cheap, and all four are in 
 | 2 | La clave: `la-serie`, `que-viaje-es`, `la-clave` | M |
 | 3 | Lo que toca hoy: `soltar-no-es-llevar`, `el-oficio-que-te-toque`, `la-cuenta-del-viaje`, `lo-que-toca-hoy`, `lo-que-toca-al-grupo` | L |
 | 4 | La cola and the month's page: `la-cola-de-hoy`; Steam's row goes with the Steam change | M |
-| 5 | Las medidas: the mechanism with Operativo nacional and La venganza del cangrejo | M |
-| 6 | The other six, one small change each | S each |
-| 7 | Saturday's medida in the daily | S |
+| 5 | Las medidas: the mechanism, `las-medidas`, and with it `operativo-nacional` | L |
+| 6 | The other seven, a change each: `la-venganza-del-cangrejo`, `temporada-ciclonica`, `equipaje-de-mano`, `ni-un-fosforo`, `balsa-de-segunda-mano`, `ya-tienes-expediente`, `el-encargo` | S or M each |
+| 7 | Saturday's medida in the daily: `el-sabado-con-medida` | S |
 
-1 to 4 are written, about 8,700 lines with tests and documents. If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
+All of it is written: 1 to 4 about 8,700 lines with tests and documents, 5 to 7 about 7,700. If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
 
 **Not in v2:** a server of ours, Google Play's table, a weekly trip, a short daily, points for challenges, replays or ghosts.
 
-Texts that change when it is built are in the ten changes, but for the challenges': `endings-progression` "Challenges" (the list, the last bar) and `guardacostas-stealth` "Release at the next island" (Operativo asks for the daily's rule).
+Texts that change when it is built are in the twenty changes.
 
 ## What writing them settled
 
@@ -220,6 +218,9 @@ The first idea, what the changes say, and why. All of it is in the text above al
 | Giving up counts like any other end | It is a result, and counts for the profile no more than giving up any run | Or the first minute of a daily would be worth something, and of no other run |
 | Friends of somebody who already went play for the love of it | They do, and it spends their day | They could walk the six islands with a guide and then make them count |
 | One player can host the group's trip | It takes two to start | Alone it is a second try under a friendlier name |
+| A challenge is a normal game with one number changed | It is a rule with an answer: a minute with no fuel, a ration for the crabs, a rope, a bundle, a stick that burns, a rag, a roof to stand under | Tried with the bot, the numbers alone made the same trip longer (nine minutes more of waiting for the patrol) or changed nothing (the plane's report cleared the sea of rocks and was a present) |
+| Saturday's medida must not end trips more than an island earlier | With it the bot lands at least half of what it lands without it | The first rule let through a hurricane season that landed two of ten: what a hard one kills, it kills late |
+| Half the weight in Equipaje de mano, a clash between it and El encargo | Neither | Half the weight changed nothing in ten runs; the box takes the cargo spot and no slot |
 
 **One number for the owner's Duet chat:** with the dice of `la-misma-suerte` the sand flies come on the sandbar's first evening 6 times in 10, as their file says, and not nearly always, as today.
 
