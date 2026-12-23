@@ -131,6 +131,9 @@ func step(delta: float) -> void:
 	# A window opened, and under it there is room for fewer.
 	while _rows.size() > most():
 		_rows.erase(_first_to_go(_rows))
+	# The warnings that go on leave a row for the rest there too.
+	while _rows.filter(func(row: Row) -> bool: return row.lasting).size() > most() - 1:
+		_rows.erase(_first_to_go(_rows))
 	_show()
 
 

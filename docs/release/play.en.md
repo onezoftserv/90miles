@@ -28,7 +28,7 @@ Nobody here laughs at the people who took to the sea. They do the laughing: at t
 What you're in for
 
 • More than a dozen ways off a cay. A raft. A '50s car that floats. A grateful sea turtle. The boat of a fisherman who doesn't know yet that he's taking you.
-• Six cays a trip, out of eighteen. A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel. The first two are always the same; the middle ones change every time.
+• Six cays a trip, out of eighteen. A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel. You'll learn the first two by heart; the middle ones change every time.
 • A sea with a temper. Lightning, waterspouts, rogue swells and sharks. On land, crabs that come at night, in line, like it's bread day.
 • People. Tomás, eighty years old and on his third try. A tourist still waiting for his towel. The president of the block committee, on a cay with three neighbors and a goat. The ending depends on who made it.
 • Dominoes. At night, by the fire. The crabs eat whatever you left uncovered.

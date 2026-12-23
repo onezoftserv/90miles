@@ -55,7 +55,8 @@ WALKED = 12
 SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (.*?) @ (-?\d+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
 # What says why a game left for a moment came back to a black screen, or did not come back.
 ABOUT_THE_GAME = re.compile(rf"godot|{re.escape(PACKAGE)}|\bANR\b|lowmemorykiller|am_(?:kill|proc_died|anr)|AndroidRuntime|DEBUG   ", re.I)
-BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
+# On a slow emulator Android's own windows (the one that shares) stop answering too: only the game's silence counts.
+BROKEN = re.compile(rf"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in {re.escape(PACKAGE)}|E[/ ]godot\s*: ERROR")
 # Pictures of what a phone shows before the title, one after another.
 STARTING = 4
 # From the tap on the icon to the title nothing is lighter than this (0 to 255): the game opens on a dark ground.

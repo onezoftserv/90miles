@@ -125,7 +125,7 @@ func test_a_gamepad_puts_the_buttons_away_and_is_named() -> void:
 	assert_true(TouchNames.has(InputLabels.label_for(&"interact", hud.device)))
 	assert_false(hud.strip.slot_view(0).is_visible_in_tree(), "the bag is on the glass")
 	assert_eq(HudText.load_default().line(&"sky_arrows_gamepad", "es"), "Dedo")
-	frame.controls.body().inventory.add(&"coconut")
+	frame.controls.body().inventory.add(&"coco")
 	await _frames(2)
 	assert_true(TouchNames.has(hud.strip.item_line.text), hud.strip.item_line.text)
 	_hear(_touch(frame.controls.stick_rest() * frame.fit.scale, true))
@@ -192,6 +192,33 @@ func test_nor_does_it_in_a_window_of_the_run() -> void:
 	assert_true(frame.controls.button(&"hand").down)
 	_hear(_touch(_hand_at(), false))
 	await _frames(6)
+
+
+func test_alone_the_line_over_the_bag_names_no_button_under_an_open_list() -> void:
+	await _run()
+	var hud: RunHud = frame.shell.hud
+	var body: PlayerBody = frame.controls.body()
+	body.inventory.add(&"coco")
+	hud.strip.select(body.inventory.slots.find_custom(func(slot: InventorySlot) -> bool: return slot.item_id == &"coco"))
+	await _frames(2)
+	var in_play: String = hud.strip.item_line.text
+	assert_true(TouchNames.has(in_play), in_play)
+	for node: Node in frame.shell.session.find_children("*", "Workbench", true, false):
+		body.global_position = (node as Node2D).global_position + Vector2(0.0, 16.0)
+		hud.craft_list.open(node as Workbench)
+		break
+	await _frames(3)
+	assert_eq(frame.controls.mode, TouchControls.Mode.WINDOW, "use, give and attack are off the glass")
+	assert_eq(hud.strip.item_line.text, "Coco")
+	_hear(_button(JOY_BUTTON_DPAD_DOWN, true))
+	_hear(_button(JOY_BUTTON_DPAD_DOWN, false))
+	await _frames(2)
+	assert_string_contains(hud.strip.item_line.text, "Beber", "a gamepad's line is a computer's: its buttons are always there")
+	_hear(_touch(_hand_at(), true))
+	_hear(_touch(_hand_at(), false))
+	hud.craft_list.close()
+	await _frames(3)
+	assert_eq(hud.strip.item_line.text, in_play, "and back once it closes")
 
 
 func test_keys_are_named_as_keys_and_the_phones_back_still_opens_the_menu() -> void:

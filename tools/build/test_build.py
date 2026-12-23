@@ -415,6 +415,9 @@ Input Reader State:
         fit = (ROOT / "game/scripts/phone/phone_fit.gd").read_text(encoding="utf-8")
         self.assertIn(f"const WORTH_FILLING: float = {check_android.WORTH_FILLING}", fit)
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
+        self.assertEqual(check_android.errors_in("E/ActivityManager(5): ANR in com.android.intentresolver (com.android.intentresolver/.ChooserActivity)\n"), [])
+        silent = f"E/ActivityManager(5): ANR in {check_android.PACKAGE} ({check_android.PACKAGE}/com.godot.game.GodotApp)"
+        self.assertEqual(check_android.errors_in(silent), [silent])
 
     def test_the_check_waits_for_what_a_slow_phone_says_late(self):
         logs = ["", "I/godot: x\n", "I/godot: PHONE NET lo 127.0.0.1\n", "never read"]

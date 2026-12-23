@@ -1044,7 +1044,8 @@ func _return_to_run(target: NetJoinTarget) -> void:
 
 
 ## me-estan-llamando: joins the friend's game this copy is in, or has just lost, once more. False, with nothing
-## changed, when it hosts, plays alone or is in none, or when the host kept the run for another day.
+## changed, when it hosts, plays alone or is in none, or when this copy has heard that the host kept the run for
+## another day.
 func join_again() -> bool:
 	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
 		return false

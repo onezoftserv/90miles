@@ -19,10 +19,22 @@ On a phone played with fingers no menu line and no HUD line that can be shown SH
 #### Scenario: The first run, alone
 - **GIVEN** exactly 1 player on a phone's glass, on their first run
 - **WHEN** the page on how to play opens
-- **THEN** it says that past the ring one runs, and every button it names is on the glass
+- **THEN** it says that past the ring one runs, and that one tap works while "one press instead of holding" is on, and every button it names is on the glass
+
+#### Scenario: The bag under an open list, one player
+- **GIVEN** exactly 1 player on a phone's glass with a coconut picked in the bag
+- **WHEN** they open the crafting list
+- **THEN** the line over the bag says "Coco" and names no button, and the buttons are back in it when the list closes
+
+### Requirement: Fingers press the game's own screens
+A finger that lands on no control SHALL act as a pointer on the picture, and a tap up to 14 of the picture's pixels beside a button SHALL press it, but on the cells of a volume, which take the finger that is on them. A button that cannot be pressed now SHALL take the taps on it and do nothing, and one that a window covers SHALL take none. A tap beside an open list SHALL only close it. Choosing an oficio or a recipe SHALL take two taps, the first of which shows it. The phone's keyboard SHALL come only when a text field is tapped.
+
+#### Scenario: Reading before choosing
+- **WHEN** a player taps an oficio that is not the one they have
+- **THEN** its story shows and the heading says to tap again, and only the second tap starts the run
 
 ### Requirement: Back from a call
-A phone that was away from a friend's game for 8 s or more SHALL join it again by itself, once, into the same body if it still waits, and SHALL say how it goes. While the host's phone is away too, it SHALL wait with the others and join once the host is back. One that was away for less SHALL go on with the same connection. Pulling down the notices SHALL NOT count as leaving.
+A phone that was away from a friend's game for 8 s or more SHALL join it again by itself, once, into the same body if it still waits, and SHALL say how it goes. If it has heard that the host's phone is away too, it SHALL wait with the others and join once the host is back; if it has not, it tries once, and the join screen says that the host does not answer, with the address written. One that was away for less SHALL go on with the same connection. Pulling down the notices SHALL NOT count as leaving.
 
 #### Scenario: A minute away
 - **WHEN** a friend's phone comes back after a minute
@@ -30,10 +42,10 @@ A phone that was away from a friend's game for 8 s or more SHALL join it again b
 
 #### Scenario: The host has closed the game meanwhile
 - **WHEN** it cannot get in
-- **THEN** the join screen says so, with the address written, and nothing is tried again by itself; a run kept for another day keeps the window that says it
+- **THEN** the join screen says so, with the address written, and nothing is tried again by itself; when the phone has heard that the run is kept for another day, the window that says it stays and nothing is tried at all
 
 #### Scenario: Two phones away at once
-- **GIVEN** a host and a friend, both on phones, both looking at a message
+- **GIVEN** a host and a friend, both on phones: the host looks at a message, and then the friend at another
 - **WHEN** the friend comes back first, after a minute
 - **THEN** they are still in the run or the lobby, under the window that says who is awaited, and in it again once the host is back
 

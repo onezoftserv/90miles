@@ -28,7 +28,7 @@ Aquí nadie se ríe del que se tiró al mar. El que se ríe es él: de la cola, 
 Lo que te espera
 
 • Más de una docena de maneras de salir de un cayo. Una balsa. Un carro de los cincuenta que flota. Una caguama agradecida. El bote de un pescador que todavía no sabe que te va a llevar.
-• Seis cayos por viaje, de los dieciocho que hay. Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer. Los dos primeros son siempre los mismos; los del medio cambian cada vez.
+• Seis cayos por viaje, de los dieciocho que hay. Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer. Los dos primeros te los vas a aprender de memoria; los del medio cambian cada vez.
 • Un mar con carácter. Rayos, trombas, golpes de mar y tiburones. En tierra, cangrejos que vienen de noche, en cola, como pa'l pan.
 • Gente. Tomás, ochenta años y tercer intento. Un turista que sigue esperando la toalla. La presidenta del Comité de un cayo con tres vecinos y una chiva. El final depende de quién llegó.
 • Dominó. De noche, junto a la candela. Los cangrejos se comen lo que dejaste destapao.

@@ -244,11 +244,22 @@ func test_the_first_page_names_no_button_to_run_with_on_the_glass() -> void:
 		TouchNames.on = false
 		assert_false(on_glass.contains("%s"), on_glass)
 		assert_eq(on_glass.count("["), with_a_pad.count("[") - 1, on_glass)
-		assert_string_contains(on_glass, "fuera del aro, correr" if locale == "es" else "past the ring, run")
-		for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
-			Letra.size = size
-			assert_lte(Letra.wrap(on_glass, SignNote.snug_width(on_glass, text.line(&"controls_header", locale))).size(), LibretaCard.MAX_LINES, on_glass)
-		Letra.size = Letra.Size.NORMAL
+		assert_string_contains(on_glass, "sin soltarla, trabajar" if locale == "es" else "hold it to work")
+		# As a phone is set from its first launch: there letting go stops nothing.
+		PlayerInput.one_press = true
+		assert_eq(LibretaKeeper.how_to_play_text(text, locale, InputLabels.Device.GAMEPAD), with_a_pad, "a computer's page is the same with it")
+		TouchNames.on = true
+		var with_one_press: String = LibretaKeeper.how_to_play_text(text, locale, InputLabels.Device.GAMEPAD)
+		TouchNames.on = false
+		PlayerInput.one_press = false
+		assert_eq(with_one_press.count("["), on_glass.count("["), with_one_press)
+		assert_string_contains(with_one_press, "trabajar con un toque" if locale == "es" else "one tap to pick up, open or work")
+		for page: String in [on_glass, with_one_press]:
+			assert_string_contains(page, "fuera del aro, correr" if locale == "es" else "past the ring, run")
+			for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+				Letra.size = size
+				assert_lte(Letra.wrap(page, SignNote.snug_width(page, text.line(&"controls_header", locale))).size(), LibretaCard.MAX_LINES, page)
+			Letra.size = Letra.Size.NORMAL
 
 
 func _touch(frame: PhoneFrame, at: Vector2, down: bool) -> void:

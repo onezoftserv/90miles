@@ -498,7 +498,11 @@ static func how_to_play_text(text: HudText, locale: String, device: InputLabels.
 	for action: StringName in HOW_TO_PLAY_ACTIONS:
 		if not (on_glass and action == &"run"):
 			keys.append(InputLabels.label_for(action, device, text, locale))
-	return text.line(&"controls_page_touch" if on_glass else &"controls_page", locale) % keys
+	# al-alcance-del-dedo: a phone is set to "one press" from its first launch, and there letting go stops nothing.
+	var page: StringName = &"controls_page"
+	if on_glass:
+		page = &"controls_page_touch_once" if PlayerInput.one_press else &"controls_page_touch"
+	return text.line(page, locale) % keys
 
 
 func _show(entry: Dictionary) -> void:

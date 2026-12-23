@@ -2,8 +2,9 @@ class_name PhoneCall
 extends RefCounted
 ## me-estan-llamando: a phone that leaves the game (a call, a message, the lock) while playing with friends. The
 ## phone stops the program, so what the others must know is said as it goes; back after more than SHORT_S, a
-## friend's phone joins again by itself, for the line it left is old by then and answers late if at all. With the
-## host's phone away too nobody would answer: it waits with the others and joins once the host is back.
+## friend's phone joins again by itself, for the line it left is old by then and answers late if at all. Having
+## heard that the host's phone is away too, it waits with the others and joins once the host is back: nobody would
+## answer before.
 
 ## Away for less than this, the same line goes on.
 const SHORT_S: float = 8.0
@@ -37,6 +38,10 @@ func come_back(shell: GameShell) -> void:
 		if is_instance_valid(shell.session):
 			# What the host said meanwhile is still to be read.
 			shell.session.multiplayer.poll()
+			if shell.flow == GameShell.Flow.HOST_LOST:
+				# The line was found dead in that very reading: the old run is freed at the end of the frame, and then it joins.
+				shell.join_again.call_deferred()
+				return
 			if shell.session.host_away:
 				_wait_for_host(shell)
 				return
