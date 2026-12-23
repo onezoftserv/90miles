@@ -1,0 +1,3 @@
+- [x] 1.1 `MeterVoices.burnt_by_a_plant` and the set `burnt_sap`, four lines in Spanish and English.
+- [x] 1.2 Test, 1 player offline: a guao says a plant's line once, the sun its own, sábila is named for either; no plant's line speaks of shade or names the guao.
+- [x] 1.3 A burn already on when a run is taken up again, or on a friend found on joining, says nothing more; test with 1 player offline.

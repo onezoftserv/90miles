@@ -32,6 +32,8 @@ const WALKS: Dictionary[JoyButton, Side] = {
 	JOY_BUTTON_DPAD_LEFT: SIDE_LEFT, JOY_BUTTON_DPAD_RIGHT: SIDE_RIGHT,
 	JOY_BUTTON_DPAD_UP: SIDE_TOP, JOY_BUTTON_DPAD_DOWN: SIDE_BOTTOM,
 }
+## The menus' actions that leave a field being written in, and to which side.
+const LEAVES: Dictionary[StringName, Side] = {&"ui_down": SIDE_BOTTOM, &"ui_up": SIDE_TOP}
 const REPEAT_AFTER_S: float = 0.4
 const REPEAT_S: float = 0.09
 
@@ -56,11 +58,41 @@ var _held_s: float = 0.0
 ## From now on a gamepad's accept on `on` opens the letters under the heading `asks`.
 ## a-la-entrada: and the caret stands after what is written, not over its first letter.
 static func serve(on: LineEdit, kind_of: Kind, asks: String) -> void:
-	on.focus_entered.connect(func() -> void: on.caret_column = on.text.length())
+	on.focus_entered.connect(func() -> void:
+		on.caret_column = on.text.length()
+		# del-campo-se-sale: a LineEdit reached with an arrow key has the focus and is not written in.
+		if InputLabels.current == InputLabels.Device.KEYBOARD and _by_arrow():
+			on.edit()
+			on.deselect())
+	on.gui_input.connect(_leave_with_a_key.bind(on))
 	on.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventJoypadButton and event.is_action_pressed(&"ui_accept") and on.editable:
 			on.accept_event()
 			open(on, kind_of, asks))
+
+
+# del-campo-se-sale: a field that is being written in keeps Down, Up and Esc for itself, and they do nothing
+# there. Down and Up go to what is under or over it, and Esc stops the writing and goes on to the window, so
+# one press goes back from it.
+static func _leave_with_a_key(event: InputEvent, on: LineEdit) -> void:
+	if not on.is_editing() or on.has_ime_text():
+		return
+	if event.is_action_pressed(&"ui_cancel"):
+		on.unedit()
+		return
+	for way: StringName in LEAVES:
+		if event.is_action_pressed(way, true):
+			var next: Control = on.find_valid_focus_neighbor(LEAVES[way])
+			if next != null and next != on:
+				on.accept_event()
+				next.grab_focus()
+			return
+
+
+# Whether an arrow key (or what does its job) is down now.
+static func _by_arrow() -> bool:
+	return Input.is_action_pressed(&"ui_up") or Input.is_action_pressed(&"ui_down") \
+		or Input.is_action_pressed(&"ui_left") or Input.is_action_pressed(&"ui_right")
 
 
 static func open(on: LineEdit, kind_of: Kind, asks: String) -> PadKeyboard:

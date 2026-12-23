@@ -19,8 +19,8 @@ static func hold(body: PlayerBody) -> void:
 
 
 ## Puts `body` back in play on `ground` at `at`: visible and solid again, on the island's terrain,
-## with nothing left of the sea (no pin, no crossing swim drain, no stride) and no stale network
-## history, so a remote body does not slide there from the sea.
+## with nothing left of the sea (no pin, no crossing swim drain, no stride, no word said there) and no
+## stale network history, so a remote body does not slide there from the sea.
 static func land(body: PlayerBody, at: Vector2, ground: TerrainQuery) -> void:
 	if body.has_meta(HELD_COLLISION_META):
 		var saved: Array = body.get_meta(HELD_COLLISION_META)
@@ -39,6 +39,7 @@ static func land(body: PlayerBody, at: Vector2, ground: TerrainQuery) -> void:
 	if body.captive:
 		CaptureRules.release(body)
 	body.swim_energy_factor = 1.0
+	CoopSession.fall_silent(body)
 	body.terrain = ground
 	body.global_position = at
 	body.velocity = Vector2.ZERO

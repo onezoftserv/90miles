@@ -1,0 +1,2 @@
+- [x] 1.1 `VoiceTurns.apart`: friends begin a quarter of the lines apart.
+- [x] 1.2 Tests: 1 player offline, two and four friends, sets too short.

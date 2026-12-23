@@ -51,6 +51,19 @@ static func arrival_share(cycle: WeatherCycle, arrive_s: float) -> float:
 	return 1.0 - clampf(cycle.pending_in_s / arrive_s, 0.0, 1.0)
 
 
+## la-hija-del-diablo: whether the light rain of the storm `cycle` warns of is seen falling already, over a
+## player in the open (StormOverlay.rain_alpha). It wets nobody and hides no sun: the storm's own rain does.
+static func first_drops(cycle: WeatherCycle) -> bool:
+	if cycle == null or cycle.pending == null:
+		return false
+	var ramp: StormRampTuning = StormRampTuning.for_weather(cycle.pending.id)
+	if ramp == null:
+		return false
+	var stage: Stage = stage_of(cycle, ramp.weather_id, ramp.arrive_s)
+	var share: float = arrival_share(cycle, ramp.arrive_s) if stage == Stage.ARRIVAL else warning_share(cycle, ramp.arrive_s)
+	return strength(stage, share, ramp) >= ramp.rain_from
+
+
 ## The ramp of the storm `cycle` holds, warns of or forecasts, in that order, or null.
 static func tuning_of(cycle: WeatherCycle) -> StormRampTuning:
 	if cycle == null:

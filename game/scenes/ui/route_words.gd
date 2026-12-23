@@ -4,14 +4,14 @@ extends Node
 ## words for the escape routes. When the host refuses this peer's player a route, or a tended
 ## carrier's care step, the reason shows on the notice row with the refusal sound. When the host
 ## finds a route on the island, the island chain's hint for it shows on the notice row, a page of two
-## rows at a time. It reads the session's signals and writes nothing to the run, so a solo player,
+## rows at a time, after whatever the row already has to say (NoticePages). It reads the session's signals and writes nothing to the run, so a solo player,
 ## the host and every client read the same; a player away from the island hears no island's hint.
 
 const REFUSE_SOUND: StringName = &"refuse"
 ## Seconds a refusal shows.
 const REFUSAL_S: float = 3.0
-## Seconds each page of a hint shows.
-const PAGE_S: float = 6.0
+## una-pagina-tras-otra: whose pages these are on the row (NoticePages).
+const PAGES_BY: StringName = &"route"
 ## The session's routes node (the level names it so).
 const ROUTES_PATH: NodePath = ^"Routes"
 ## lo-que-se-lee-entero: what ends a sentence, and how many glyphs off an even cut a page may be to
@@ -27,16 +27,13 @@ var text: HudText = HudText.load_default()
 ## Where the refusal sound goes: the AudioManager service unless a test hands its own.
 var audio: Node = null
 
-var _pages: PackedStringArray = []
-var _page_left_s: float = 0.0
-
 
 func _init() -> void:
 	name = "RouteWords"
 
 
-func _process(delta: float) -> void:
-	step(delta)
+func _process(_delta: float) -> void:
+	step()
 
 
 ## Follows `run_session`'s route words from now on, writing on `row` for `peer_id`'s player (0: the
@@ -51,18 +48,15 @@ func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
 		session.route_found.connect(_on_found)
 
 
-## One frame: the hint's next page once the one on show has had its time.
-func step(delta: float) -> void:
-	if _pages.is_empty():
-		return
-	_page_left_s -= delta
-	if _page_left_s <= 0.0:
-		_show_page()
+## One frame: a player who is away from the island is told no more about it.
+func step() -> void:
+	if notice != null and is_instance_valid(session) and notice.pages.left() > 0 and session.off_island(viewer()):
+		notice.pages.clear()
 
 
 ## The pages of the hint still to come (tests).
 func pages_left() -> int:
-	return _pages.size()
+	return notice.pages.left(PAGES_BY) if notice != null else 0
 
 
 ## `line` cut into as few pages as fit the notice row's two rows each, broken at its spaces.
@@ -116,8 +110,6 @@ func _on_refused(_route_id: StringName, key: StringName, ref: StringName, amount
 	if line.is_empty():
 		return
 	notice.show_line(line, REFUSAL_S)
-	# A hint still paging waits for the refusal to be read.
-	_page_left_s = maxf(_page_left_s, REFUSAL_S)
 	var out: Node = audio if audio != null else AudioManager
 	out.call(&"play_sfx", REFUSE_SOUND)
 
@@ -131,13 +123,4 @@ func _on_found(route_id: StringName) -> void:
 	var hint: String = routes.hint_of(route_id, CoopSession.locale_of(session))
 	if hint.is_empty():
 		return
-	_pages = pages_of(hint)
-	_show_page()
-
-
-func _show_page() -> void:
-	if _pages.is_empty() or notice == null:
-		return
-	notice.show_line(_pages[0], PAGE_S, HudNotice.Priority.ALERT)
-	_pages.remove_at(0)
-	_page_left_s = PAGE_S
+	notice.pages.add(hint, PAGES_BY)
