@@ -29,7 +29,8 @@ static func changes_nothing(action: ItemUseData, actor: PlayerBody, target: Play
 			return false
 	var runs := _Runs.new()
 	for effect: EffectData in due:
-		_apply(effect, runs.scratch_for(EffectApplier.subject_of(effect, actor, target)))
+		for subject: PlayerBody in EffectApplier.lands_on(effect, actor, target):
+			_apply(effect, runs.scratch_for(subject))
 	var nothing: bool = runs.all_unchanged()
 	runs.free_all()
 	return nothing

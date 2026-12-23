@@ -391,6 +391,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"raft_whole": PackedStringArray("La balsa está entera.", "The raft is whole."),
 &"wasted_cures": PackedStringArray("No hay na' que curar.", "There's nothing to cure."),
 &"wasted_other": PackedStringArray("A %s no le hace falta.", "%s doesn't need it."),
+&"wasted_today": PackedStringArray("Por hoy ya no da más.", "That's all it gives today."),
 &"route_asked": PackedStringArray("Ya siguió de largo. Prueba en otra hora.", "It already went by. Try another hour."),
 &"route_build": PackedStringArray("Falta: %s.", "Missing: %s."),
 &"route_clear": PackedStringArray("Eso es con el día claro.", "Only on a clear day."),

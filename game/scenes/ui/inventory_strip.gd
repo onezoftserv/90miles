@@ -451,19 +451,24 @@ static func reads_band(condition: ConditionData) -> bool:
 
 ## Why `action` would do nothing (inventory-hud "Uses that would do nothing"): on a teammate, that
 ## they do not need it; else the line of the first meter it raises ("No tienes sed."), of the one
-## status it cures ("No 'tás sangrando."), or that there is nothing to cure.
+## status it cures ("No 'tás sangrando."), or that there is nothing to cure; lo-que-dice-la-tarjeta: of one
+## whose only gain was had today (the solar charger), that.
 static func wasted_line(action: ItemUseData, actor: PlayerBody, target: PlayerBody, target_name: String, words: HudText, locale: String = Habla.locale) -> String:
 	if target != null and target != actor:
 		return words.refusal(&"wasted_other", locale) % target_name
 	var cures: Array[DataEnums.Status] = []
+	var had: bool = false
 	for effect: EffectData in action.effects:
+		if not EffectApplier.still_to_be_had(effect, actor, target):
+			had = true
+			continue
 		if effect.kind == EffectData.Kind.METER_ADD and effect.amount > 0.0:
 			return words.wasted_meter(effect.meter, locale)
 		if effect.kind == EffectData.Kind.CURE_STATUS and not cures.has(effect.status):
 			cures.append(effect.status)
 	if cures.size() == 1:
 		return words.wasted_status(cures[0], locale)
-	return words.refusal(&"wasted_cures", locale)
+	return words.refusal(&"wasted_today" if had and cures.is_empty() else &"wasted_cures", locale)
 
 
 ## Whether the local player left the island by a route and is on the crossing (design D11).

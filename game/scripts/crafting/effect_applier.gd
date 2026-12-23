@@ -165,15 +165,19 @@ static func claimed(effect: EffectData, subject: PlayerBody) -> bool:
 	return true
 
 
-## lo-que-dice-la-tarjeta: whether `effect`, used now by `actor` on `target`, has anybody to land on: not
-## when its limit is used up for its subject, or for each of the players nearby it is for. Every peer
-## reads it (the meters' `gains_taken` is synced), so what is said is what the host gives.
+## lo-que-dice-la-tarjeta: who `effect`, used now by `actor` on `target`, would land on: its subject, or
+## each of the players nearby it is for, but for whoever has used up its limit. Every peer reads it (the
+## meters' `gains_taken` is synced), so what is said is what the host gives.
+static func lands_on(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> Array[PlayerBody]:
+	var subjects: Array[PlayerBody] = [_subject(effect, actor, target)]
+	if reaches_players_nearby(effect):
+		subjects = players_nearby(actor, effect.radius_tiles)
+	return subjects.filter(func(player: PlayerBody) -> bool: return not had_already(effect, player))
+
+
+## Whether anybody can still have `effect`, used now by `actor` on `target`: see `lands_on`.
 static func still_to_be_had(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> bool:
-	if effect == null or effect.limit == EffectData.Limit.NONE:
-		return true
-	if not reaches_players_nearby(effect):
-		return not had_already(effect, _subject(effect, actor, target))
-	return actor == null or players_nearby(actor, effect.radius_tiles).any(func(player: PlayerBody) -> bool: return not had_already(effect, player))
+	return effect == null or effect.limit == EffectData.Limit.NONE or actor == null or not lands_on(effect, actor, target).is_empty()
 
 
 ## Whether `subject` has had `effect` as often as its limit lets them, for today or for the run.

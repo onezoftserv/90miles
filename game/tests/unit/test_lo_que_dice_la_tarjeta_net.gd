@@ -121,3 +121,26 @@ func test_the_suero_cools_the_teammate_it_stands_up() -> void:
 	assert_almost_eq(down.meters.heat, 70.0, 1.0, "it says it cools you down")
 	var own := net.own_body(client)
 	assert_true(await wait_until(func() -> bool: return not own.meters.downed and own.meters.heat < 71.0, TIMEOUT_S), "and the client sees it")
+
+
+func test_the_chargers_songs_are_no_waste_while_a_friend_beside_needs_them() -> void:
+	if not await _join():
+		return
+	var player := host.body(CoopSession.HOST_ID)
+	var mate := host.body(net.peer_id(client))
+	player.global_position = mate.global_position + Vector2(16.0, 0.0)
+	var charger := GameState.content.get_entry(&"items", &"cargador_solar") as ItemData
+	player.meters.morale = 100.0
+	mate.meters.morale = 40.0
+	assert_false(UseOutcome.changes_nothing(charger.uses[0], player, null), "in great spirits, but the friend is not")
+	for effect: EffectData in charger.uses[0].effects:
+		EffectApplier.apply(effect, player, null)
+	assert_eq(mate.meters.morale, 46.0)
+	mate.meters.morale = 40.0
+	assert_true(UseOutcome.changes_nothing(charger.uses[0], player, null), "both have had today's")
+	assert_eq(InventoryStrip.wasted_line(charger.uses[0], player, null, "", words, "es"), words.refusal(&"wasted_today", "es"))
+	# On the client's own screen as on the host's.
+	var own := net.own_body(client)
+	assert_true(await wait_until(func() -> bool: return own.meters.gains_taken.size() > 0 and own.meters.morale < 41.0, TIMEOUT_S))
+	assert_true(UseOutcome.changes_nothing(charger.uses[0], own, null))
+	assert_eq(InventoryStrip.wasted_line(charger.uses[0], own, null, "", words, "en"), words.refusal(&"wasted_today", "en"))

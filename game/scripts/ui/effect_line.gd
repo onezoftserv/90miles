@@ -39,7 +39,8 @@ static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wor
 ## gain would land now ("(+6 útil)"): the card says what the item is worth, whoever holds it.
 ## `brief` (detalles-de-la-fauna: a line too long for the notice row) names one cured status, the
 ## first the taker has or else the first of all, and "y más" for the rest; and it says the harm first
-## (el-ingles-al-dia), so what a raw fish may do to you is never the part the row cuts.
+## (el-ingles-al-dia), and what the use takes from you (lo-que-dice-la-tarjeta), so what a raw or a
+## rotten fish does to you is never the part the row cuts.
 static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale, plain: bool = false, brief: bool = false) -> PackedStringArray:
 	if action == null:
 		return PackedStringArray()
@@ -85,7 +86,11 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 					changes.append(_change(DataEnums.Meter.ENERGY, meal, meal if plain else gain.y, words, locale))
 				if rolled:
 					changes = [words.line(&"effect_maybe", locale) % words.line(&"effect_and", locale).join(changes)]
-				parts.append_array(changes)
+				# A loss is told with the harms, so a long line never cuts it: the rum's thirst later on.
+				if brief and effect.amount < 0.0 and not UseOutcome.cools(effect):
+					harms.append_array(changes)
+				else:
+					parts.append_array(changes)
 			EffectData.Kind.CURE_STATUS:
 				if not cures.has(effect.status):
 					cures.append(effect.status)
@@ -148,6 +153,10 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 		if brief and cures.size() > 1:
 			cured = words.status_word(_first_borne(cures, target if target != null else actor), locale) + words.line(&"effect_more", locale)
 		parts[cure_at] = words.line(&"effect_cure", locale) % cured
+		# What it cures comes before what it feeds: on a long line the noni is still the noni.
+		if brief:
+			harms.append(parts[cure_at])
+			parts.remove_at(cure_at)
 	return harms + parts
 
 

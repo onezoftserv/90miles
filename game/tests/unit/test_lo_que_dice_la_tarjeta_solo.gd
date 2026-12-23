@@ -238,6 +238,26 @@ func test_solo_the_rum_warns_of_the_second_swig() -> void:
 	assert_string_contains(_item(&"rum").description_en, "Two in a row")
 
 
+func test_solo_a_row_too_long_cuts_what_it_feeds_and_never_what_it_costs_or_cures() -> void:
+	await _land()
+	_fill(100.0)
+	for locale: String in ["es", "en"]:
+		var costs := PackedStringArray(["2 seguíos: visiones", "Energía -10", "Sed -10 a los 60 s"] if locale == "es" else ["2 in a row: visions", "Energy -10", "Thirst -10 after 60 s"])
+		for cost: String in costs:
+			assert_string_contains(_line(&"rum", 0, locale), cost)
+	# A full stomach and a rotten steak: the 12 health is what there is to know.
+	var rotten: ItemUseData = Spoilage.action_for(_item(&"bistec_toronja").uses[0], Spoilage.State.PODRIDO)
+	assert_string_contains(EffectLine.text(rotten, body, null, words, "es"), "Salud -12 en 20 s")
+	assert_string_contains(EffectLine.text(rotten, body, null, words, "en"), "Health -12 over 20 s")
+	assert_string_contains(_line(&"noni", 0, "en"), "Cures poison")
+	for id: StringName in GameState.content.list_ids(&"items"):
+		for use: ItemUseData in _item(id).uses:
+			var now: ItemUseData = Spoilage.action_for(use, Spoilage.State.PODRIDO) if _item(id).spoil_s > 0.0 else use
+			for effect: EffectData in now.effects:
+				if effect.kind == EffectData.Kind.METER_ADD and effect.meter == M.HEALTH and effect.amount < 0.0:
+					assert_true(EffectLine.text(now, body, null, words, "en").contains("Health %d over" % roundi(effect.amount)), String(id))
+
+
 # --- once a day --------------------------------------------------------------------------------------
 
 func test_solo_a_gain_already_had_today_is_not_promised_again() -> void:
@@ -272,6 +292,28 @@ func test_solo_the_botija_and_the_ball_say_what_is_left_of_the_day() -> void:
 		for effect: EffectData in _item(id).uses[0].effects:
 			EffectApplier.apply(effect, body, null)
 		assert_eq(_line(id), "Hace ruido", "%s: only noise is left today" % id)
+
+
+func test_solo_the_chargers_second_time_of_the_day_is_refused_for_what_it_is() -> void:
+	await _land()
+	_fill(40.0)
+	body.climate.phase = DataEnums.DayPhase.DAY
+	body.climate.weather_id = &"brisa"
+	var slot: int = reef.in_hand(&"cargador_solar")
+	assert_string_contains(_line(&"cargador_solar"), "Ánimo +6")
+	assert_true(_use(&"cargador_solar"))
+	assert_eq(ItemUser.check(body, slot, 0), ItemUser.Reason.NOTHING_TO_DO, "its songs come once a day")
+	# At 46 Ánimo nobody is "de lo más bien": what is in the way is the day.
+	var strip: InventoryStrip = reef.shell.hud.strip
+	assert_eq(strip.refusal_line(ItemUser.Reason.NOTHING_TO_DO, slot, 0), words.refusal(&"wasted_today", "es"))
+	assert_eq(words.refusal(&"wasted_today", "es"), "Por hoy ya no da más.")
+	assert_eq(words.refusal(&"wasted_today", "en"), "That's all it gives today.")
+	body.inventory.add(&"milordo", 2)
+	assert_true(_use(&"milordo"))
+	body.meters.thirst = 100.0
+	assert_eq(strip.refusal_line(ItemUser.Reason.NOTHING_TO_DO, _slot(&"milordo"), 0), "No tienes sed.", "a drink is still for the thirst")
+	WeatherManager.sky.clock.day += 1
+	assert_eq(ItemUser.check(body, slot, 0), ItemUser.Reason.OK)
 
 
 # --- food that turned ---------------------------------------------------------------------------------
