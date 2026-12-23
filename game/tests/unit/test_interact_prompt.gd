@@ -157,6 +157,19 @@ func test_nothing_in_reach_shows_nothing() -> void:
 	assert_false(hud.prompt.visible)
 
 
+func test_nothing_is_offered_to_who_rests_or_plays_at_the_table() -> void:
+	var body := _run()
+	_stand(body, session.get_node("HutWorkbench").global_position)
+	assert_true(hud.prompt.visible)
+	for state: int in [PlayerBody.REST_TABLE, PlayerBody.REST_SLEEP]:
+		body.rest_state = state
+		_tick()
+		assert_false(hud.prompt.visible, "any key gets them up, E among them (%d)" % state)
+	body.rest_state = 0
+	_tick()
+	assert_true(hud.prompt.visible, "on their feet again")
+
+
 func test_hidden_while_down_with_the_list_paused_under_a_screen_or_gone() -> void:
 	var body := _run()
 	_stand(body, session.get_node("HutWorkbench").global_position)

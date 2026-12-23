@@ -127,6 +127,9 @@ const ACTION: StringName = &"rest"
 const HOST_ID: int = CoopSession.HOST_ID
 const MARK_NAME: StringName = &"RestMark"
 const MARK_OFFSET: Vector2 = Vector2(-2.0, -44.0)
+## la-ficha-en-alto: the tile over a player at the dominoes table, in the mark, and how far over the hair.
+const TILE_NAME: StringName = &"Tile"
+const TILE_GAP_PX: float = 1.0
 const CREATURES_NAME: String = "Creatures"
 ## Seconds between two looks at whether this peer's player could rest here (the hint).
 const HINT_EVERY_S: float = 0.25
@@ -1182,12 +1185,36 @@ func _mark(body: PlayerBody, on: bool) -> void:
 		mark.position = MARK_OFFSET
 		mark.z_index = 20
 		mark.add_theme_color_override(&"font_color", tuning.mark_color)
+		var tile := Sprite2D.new()
+		tile.name = TILE_NAME
+		tile.texture = tuning.table_mark
+		tile.centered = false
+		mark.add_child(tile)
 		body.add_child(mark)
 	if on:
-		mark.text = tuning.table_mark_text if body.rest_state == State.DOMINO else tuning.mark_text
+		var plays: bool = body.rest_state == State.DOMINO
+		mark.text = "" if plays else tuning.mark_text
+		var held := mark.get_node(NodePath(TILE_NAME)) as Sprite2D
+		held.visible = plays
+		if plays:
+			held.position = _tile_at(body) - MARK_OFFSET
 	elif not on and mark != null:
 		body.remove_child(mark)
 		mark.free()
+
+
+# la-ficha-en-alto: the corner, in whole pixels, of the tile over `body`, clear of the hair and of a hurt teammate's name.
+func _tile_at(body: PlayerBody) -> Vector2:
+	var look := body.get_node_or_null(NodePath(NameTag.LOOK_NAME)) as BodyLook
+	var tag := body.get_node_or_null(NodePath(BodyMarks.TAG_NAME)) as NameTag
+	var foot: float = NameTag.label_top_over(body) if tag != null and tag.visible else (look.head_anchor_y() if look != null else MARK_OFFSET.y)
+	return (Vector2(0.0, foot - TILE_GAP_PX) - tuning.table_mark.get_size() * Vector2(0.5, 1.0)).ceil()
+
+
+## Whether the tile of the dominoes table is over `body`.
+static func shows_tile(body: PlayerBody) -> bool:
+	var tile := body.get_node_or_null(NodePath("%s/%s" % [MARK_NAME, TILE_NAME])) as Sprite2D if body != null else null
+	return tile != null and tile.visible
 
 
 # This peer's own player: closed eyes while it rests, the lines over them, and the hint.
