@@ -6,9 +6,10 @@ extends Interactable
 ## only): the fogón's own frames, lit or cold, and the pot on it with its broth.
 
 const PROMPT_ID: StringName = &"fogon_eat"
-const TIN: Color = Color(0.52, 0.49, 0.53)
-const TIN_DARK: Color = Color(0.35, 0.34, 0.32)
-const BROTH: Color = Color(0.85, 0.63, 0.4)
+## lo-que-se-prende: the pot is the one that hangs over a fire ashore, `empty` or `broth_1` to `broth_3`,
+## its foot this far above the stove's.
+const POT: SpriteFrames = preload("res://assets/art/structures/caldero_frames.tres")
+const POT_FOOT_PX: float = -9.0
 ## Under the riders, over the deck (as the stern line).
 const LOOK_Z: int = -18
 
@@ -81,12 +82,13 @@ func _show_stove(shown: bool) -> void:
 func _draw() -> void:
 	if _drawn.is_empty() or not _drawn[0] or stove == null or not (stove.mounted or stove.portions > 0):
 		return
-	draw_set_transform(_drawn[1])
-	draw_rect(Rect2(-5.0, -13.0, 10.0, 7.0), TIN_DARK)
-	draw_rect(Rect2(-4.0, -12.0, 8.0, 5.0), TIN)
-	var count: int = stove.ids.size() + stove.portions
-	if count > 0:
-		draw_rect(Rect2(-4.0, -12.0, 8.0, mini(1 + count, 5)), BROTH)
+	PropLook.draw(self, POT, pot_look(), POT_FOOT_PX, _drawn[1])
+
+
+## The pot's look for what is in it.
+func pot_look() -> StringName:
+	var count: int = stove.ids.size() + stove.portions if stove != null else 0
+	return &"empty" if count <= 0 else StringName("broth_%d" % mini(count, 3))
 
 
 func _item(id: StringName) -> ItemData:

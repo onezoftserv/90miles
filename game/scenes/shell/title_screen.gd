@@ -22,6 +22,8 @@ signal join_requested
 ## los-recuerdos: the Recuerdos page (what carries between runs, and the keepsakes to bring).
 signal recuerdos_requested
 signal settings_requested
+## la-otra-lengua: the first launch's name window changed the language, already saved.
+signal language_changed
 signal controls_requested
 signal credits_requested
 signal quit_requested
@@ -67,7 +69,7 @@ const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.t
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
 ## The raft's two frames stand side by side in its texture; the second has the raft a pixel higher
 ## on the swell, and they swap every RAFT_BOB_S.
-const RAFT_FRAME: Vector2 = Vector2(80.0, 44.0)
+const RAFT_FRAME: Vector2 = Vector2(176.0, 108.0)
 const RAFT_BOB_S: float = 0.9
 ## a-la-entrada: the hint never goes below this row, where the version stands.
 const HINT_BOTTOM: float = 344.0
@@ -103,7 +105,7 @@ var settings: GameSettings = null
 @onready var _more: GridContainer = %More
 ## The description and the red band, beside the focused button.
 @onready var hint: VBoxContainer = %Hint
-## The raft silhouette on the sea, bobbing between its two frames.
+## The raft against the last sun, bobbing between its two frames.
 @onready var raft: TextureRect = %Raft
 
 var _bob_s: float = 0.0
@@ -331,6 +333,7 @@ func ask_name(source: GameSettings) -> void:
 	name_prompt = NAME_PROMPT_SCENE.instantiate() as NamePrompt
 	add_child(name_prompt)
 	name_prompt.closed.connect(_on_name_given)
+	name_prompt.language_changed.connect(language_changed.emit)
 	name_prompt.ask(source)
 
 

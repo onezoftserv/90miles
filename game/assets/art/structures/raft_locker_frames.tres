@@ -4,15 +4,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_empty_0"]
 atlas = ExtResource("1_sheet")
-region = Rect2(0, 0, 16, 16)
+region = Rect2(0, 0, 24, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_stocked_1"]
 atlas = ExtResource("1_sheet")
-region = Rect2(16, 0, 16, 16)
+region = Rect2(24, 0, 24, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_full_2"]
 atlas = ExtResource("1_sheet")
-region = Rect2(32, 0, 16, 16)
+region = Rect2(48, 0, 24, 24)
 
 [resource]
 animations = [{
@@ -22,15 +22,7 @@ animations = [{
 }],
 "loop": true,
 "name": &"empty",
-"speed": 1.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_full_2")
-}],
-"loop": true,
-"name": &"full",
-"speed": 1.0
+"speed": 5.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -38,5 +30,13 @@ animations = [{
 }],
 "loop": true,
 "name": &"stocked",
-"speed": 1.0
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_full_2")
+}],
+"loop": true,
+"name": &"full",
+"speed": 5.0
 }]

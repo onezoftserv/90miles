@@ -13,7 +13,7 @@ const PROMPT_TAKE: StringName = &"rack_take"
 ## per hung item, `ART_SLOT_PX` further right each.
 const ART: SpriteFrames = preload("res://assets/art/structures/tendedero_frames.tres")
 const ART_FOOT_PX: float = 0.0
-const ART_SLOT_PX: float = 5.0
+const ART_SLOT_PX: float = 8.0
 
 var tuning: FoodTuning = null
 var climate: ClimateState = null

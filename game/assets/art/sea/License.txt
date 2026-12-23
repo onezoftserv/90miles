@@ -26,13 +26,13 @@ Work: 90 Millas crossing sea
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: crests.png (3 frames of an 8x3 crest in the deep ramp and #4a85a8), wake_bow.png (2 frames of a 16x3 bow ripple), wake_stern.png (3 frames of a 32x24 stern V of dashes), flotsam_ring.png (2 frames of an 18x5 dashed ring) and plank.png (a 16x5 board with two nails, outlined in black); all drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (art-mood-pass D6-D9)
+Files: crests.png (3 frames of an 8x3 crest in the deep ramp and #4a85a8), wake_bow.png (2 frames of a 16x3 bow ripple), wake_stern.png (3 frames of a 32x24 stern V of dashes), and flotsam_ring.png (2 frames of an 18x5 dashed ring); all drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (art-mood-pass D6-D9)
 
 Work: 90 Millas crossing hazards
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: rock.png (a 32x16 wet rock head lit from the upper left, outlined in black, its bottom row the waterline), rock_surf.png (3 frames of a 36x6 broken foam collar swelling outward), debris.png (a 16x10 splintered board crossed by a buckled strip of tin with a bent nail, outlined in black) and debris_surf.png (2 frames of an 18x4 foam collar); all drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (art-crossing-hazards D2, D3, D5)
+Files: rock_surf.png (3 frames of a 36x6 broken foam collar swelling outward), and debris_surf.png (2 frames of an 18x4 foam collar); all drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (art-crossing-hazards D2, D3, D5)
 
 Work: 90 Millas waterspout and sargassum
 Author: 90 Millas
@@ -57,6 +57,12 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: naufrago.png (a 48x38 bearded castaway up to his chest in a truck tube, waving his shirt; the players' own MetroCity body with a head of ours, see ../characters/parts/License.txt) and tortuga_enredada.png (the first frame of ../creatures/turtle.png) and cardumen.png (the first frame of ../creatures/dolphin_pod.png); painted by tools/art/drift.py into tools/art/fixes/mood/ and copied by tools/art/mood.py (crossing-encounters, redrawn in lo-que-faltaba)
+
+Work: 90 Millas rock, debris and plank (la-balsa-de-verdad)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rock.png (a 32x28 head of worn reef rock, pale on top and dark with weed at the waterline, its bottom row), debris.png (16x19: a rusted drum tipped on its side and a snapped board) and plank.png (16x9: a length of board adrift with weed on it), all outlined in black; painted by tools/art/vessels.py into tools/art/fixes/mood/ and copied by tools/art/mood.py
 
 Work: 90 Millas what the sea does to a vessel
 Author: 90 Millas

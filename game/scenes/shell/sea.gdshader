@@ -10,7 +10,7 @@ uniform sampler2D city : filter_nearest, repeat_disable;
 uniform vec2 view_size = vec2(640.0, 360.0);
 // The first row of water, and the sun's column.
 uniform float horizon = 160.0;
-uniform float sun_x = 461.0;
+uniform float sun_x = 501.0;
 // How fast the cloud goes by, in px a second.
 uniform float cloud_pace = 1.4;
 

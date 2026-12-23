@@ -8,7 +8,7 @@ const WIDE_PHONE: Vector2i = Vector2i(2400, 1080)
 const PHONE_WITH_NO_BARS: Vector2i = Vector2i(1920, 1080)
 # Where tools/build/check_android.py taps (NAME, NAME_DONE and OFICIO).
 const CHECKS_NAME: Vector2 = Vector2(320.0, 170.0)
-const CHECKS_NAME_DONE: Vector2 = Vector2(320.0, 209.0)
+const CHECKS_NAME_DONE: Vector2 = Vector2(254.0, 209.0)
 const CHECKS_OFICIO: Vector2 = Vector2(104.0, 47.0)
 
 var settings_path: String = UserTmp.path("test_a_la_medida_del_dedo.cfg")

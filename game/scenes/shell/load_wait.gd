@@ -8,7 +8,7 @@ const LINES: Array[Array] = [
 	["Un momentico, que la isla se está peinando", "One sec, the island is fixing its hair"],
 	["Espérate, que están dando el viento por la libreta", "Hold on, they're handing out the wind on the ration book"],
 	["Ya va, ya va: el mar todavía está en la cola", "Coming, coming: the sea is still standing in line"],
-	["Tranquilo, asere, que el sol anda buscando guagua", "Easy, asere, the sun is still waiting for the bus"],
+	["Tranquilo, asere, que el sol anda buscando guagua", "Easy, asere, the sun is still out hunting for a guagua"],
 ]
 ## Over everything the game draws, its own fades and the pause menu too.
 const ON_TOP: int = 90

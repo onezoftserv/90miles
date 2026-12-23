@@ -141,7 +141,10 @@ static func _pinta(screen: PintaScreen) -> void:
 
 static func _invite(screen: InviteScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
+	screen.help.text = PhoneNet.HELP
 	screen.help.size_flags_vertical = Control.SIZE_EXPAND
+	screen.copy = PhoneNet.send
+	screen.copy_button.text = PhoneNet.SEND_TEXT
 	_foot(screen.copy_button)
 	_foot(screen.back_button)
 

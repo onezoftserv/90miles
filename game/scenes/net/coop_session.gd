@@ -84,6 +84,8 @@ signal join_state_sent(peer_id: int)
 ## Every peer (coop-hands "Hand-over"): the host moved one unit of `item_id` from `from_peer`'s
 ## player to `to_peer`'s. The HUD floats it over both.
 signal item_handed(from_peer: int, to_peer: int, item_id: StringName)
+## Every peer (ahi-te-va): `from_peer` threw one unit of `item_id` to `to_peer`, who caught it or not.
+signal item_tossed(from_peer: int, to_peer: int, item_id: StringName, caught: bool)
 ## This peer's hand-over was refused by the host (a HandOver.Reason), naming `to_peer`'s player.
 signal give_refused(reason: int, to_peer: int)
 ## rutas-claras, on the peer whose player asked: the host did not start `route_id` (or take a care
@@ -300,6 +302,8 @@ var _limits: Dictionary[int, PeerLimits] = {}
 var _voices_told: Dictionary[int, String] = {}
 # la-practica: skill XP the host told before the body spawned here.
 var _practica_told: Dictionary[int, PackedInt32Array] = {}
+# los-nombretes: the same for what a player has been up to.
+var _fechorias_told: Dictionary[int, PackedInt32Array] = {}
 ## Host: seconds left before each dropped client's player is removed.
 var _dropped: Dictionary[int, float] = {}
 # amigo-sin-senal: the host's count of each client's silence; on a client, seconds to its next sign of life.
@@ -324,6 +328,10 @@ var _unaware: Dictionary[int, bool] = {}
 var _joined: int = 0
 ## Host: numbers the pick-ups it spawns, so every peer gives a node the same name.
 var _pickup_serial: int = 0
+# ahi-te-va: the host counts the throws (each picks the next line); everybody, by thrower, when they may call
+# out again.
+var _toss_count: int = 0
+var _toss_call_at: Dictionary[int, float] = {}
 ## Host: the same for creatures, build sites and structures.
 var _creature_serial: int = 0
 var _companion_serial: int = 0
@@ -373,6 +381,9 @@ func _ready() -> void:
 	IdentifyKeeper.of(self)
 	# de-cangrejo: the dead who walk as crabs, on every peer.
 	Cangrejos.of(self)
+	# a-quien-le-toca: rock, paper, scissors between two of them.
+	Suertes.of(self)
+	Llegadas.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -504,10 +515,14 @@ func _take_over(sender: int, player_name: String, outcome: IdentityRegistry.Outc
 func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Outcome) -> void:
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
+	var came: bool = false
 	if not reclaimed:
 		roster[sender] = free_name(player_name, roster)
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
+			came = body(sender) != null
+	# el-polizon: before they hear of the crossings under way, so they find themselves in theirs.
+	var how: Llegadas.How = Llegadas.of(self).place(sender) if came else Llegadas.How.ASHORE
 	if phase == Phase.LOBBY and not kept_run.is_empty():
 		var landing: Dictionary = kept_run["arrival"]["landing"]
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
@@ -516,6 +531,8 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	if _started and phase == Phase.RUN:
 		_catch_up(sender)
 	_share_roster(sender)
+	if came:
+		Llegadas.of(self).welcome(sender, how)
 
 
 # seguir-juntos, host: the run was already going, so everybody from the lobby hears of it what anybody who
@@ -561,6 +578,10 @@ func peer_playing(id: String) -> int:
 ## added to it.
 func note_returned(peer_id: int) -> void:
 	_returned[peer_id] = true
+
+
+func has_returned(peer_id: int) -> bool:
+	return _returned.has(peer_id)
 
 
 ## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`).
@@ -1149,6 +1170,7 @@ func request_point(at: Vector2) -> void:
 	var limits: PeerLimits = _limits.get(sender)
 	if limits == null or not limits.allow_quick_chat(clock.call()):
 		return
+	Fechorias.tally(body(sender), Fechorias.Deed.POINTED)
 	show_point.rpc(sender, at)
 
 
@@ -1373,6 +1395,23 @@ func receive_practica(peer_id: int, xp: PackedInt32Array, quiet: bool) -> void:
 		_practica_told[peer_id] = xp
 
 
+## los-nombretes, host, to every other peer: what `peer_id`'s player has been up to (Fechorias.counts).
+func tell_fechorias(peer_id: int, counts: PackedInt32Array) -> void:
+	if multiplayer.is_server() and body(peer_id) != null and not multiplayer.get_peers().is_empty():
+		receive_fechorias.rpc(peer_id, counts)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_fechorias(peer_id: int, counts: PackedInt32Array) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	if body(peer_id) != null:
+		Fechorias.of(body(peer_id)).take(counts)
+	else:
+		# The body has not spawned here yet (a peer still joining): kept until it does.
+		_fechorias_told[peer_id] = counts
+
+
 ## This peer's player deposits what they carry into the build site at `site_path` and works it.
 func deposit(site_path: NodePath) -> void:
 	request_deposit.rpc_id(HOST_ID, site_path)
@@ -1481,6 +1520,7 @@ func give_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	var item_id: StringName = HandOver.give(giver, slot, to)
 	if item_id.is_empty():
 		return HandOver.Reason.FULL
+	Fechorias.tally(giver, Fechorias.Deed.GAVE)
 	show_handed.rpc(peer, target_peer, String(item_id))
 	return HandOver.Reason.OK
 
@@ -1499,6 +1539,80 @@ func receive_give_refused(reason: int, to_peer: int) -> void:
 	if not _is_from_host() or reason <= HandOver.Reason.OK or reason >= HandOver.Reason.size():
 		return
 	give_refused.emit(reason, to_peer)
+
+
+## ahi-te-va: this peer's player throws one unit of the item in `slot` to `target_peer`'s player, a few
+## tiles away. As for a hand-over, the host checks and moves it.
+func toss_item(slot: int, target_peer: int) -> void:
+	request_toss.rpc_id(HOST_ID, slot, target_peer)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_toss(slot: int, target_peer: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender: int = _sender()
+	var reason: HandOver.Reason = toss_for(sender, slot, target_peer)
+	if reason == HandOver.Reason.OK:
+		return
+	if sender == HOST_ID:
+		give_refused.emit(reason, target_peer)
+	elif _is_connected_peer(sender):
+		receive_give_refused.rpc_id(sender, reason, target_peer)
+
+
+## Host (coop-networking "Throwing to a teammate"): one unit of `peer`'s own slot `slot` goes to
+## `target_peer`'s player when their hands are free, else it lies at their feet, as it was in the bag.
+## Returns why it was refused (`Toss.check`), or OK.
+func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
+	var giver := _acting_body(peer)
+	if giver == null:
+		return HandOver.Reason.DOWN
+	var to: PlayerBody = body(target_peer) if target_peer != peer else null
+	var tuning := TossTuning.standard()
+	var reason: HandOver.Reason = Toss.check(giver, slot, to, has_left(peer), tuning, tuning.leeway_tiles)
+	if reason != HandOver.Reason.OK:
+		return reason
+	var item_id: StringName = giver.inventory.slots[slot].item_id
+	var caught: bool = Toss.catches(to)
+	if caught:
+		if HandOver.give(giver, slot, to).is_empty():
+			return HandOver.Reason.FULL
+	else:
+		_lay_stack(giver.inventory.take_one(slot), giver, to)
+	Fechorias.tally(giver, Fechorias.Deed.THREW if caught else Fechorias.Deed.BONKED)
+	if not caught:
+		Fechorias.tally(to, Fechorias.Deed.GOT_BONKED)
+	_toss_count += 1
+	show_tossed.rpc(peer, target_peer, String(item_id), caught, _toss_count)
+	return HandOver.Reason.OK
+
+
+## Every peer: the host let `from_peer` throw one unit of `item_id` to `to_peer`. A caught one flies to the
+## hands here; one that lands on somebody busy is drawn by the pick-up it became.
+@rpc("authority", "call_local", "reliable")
+func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nth: int) -> void:
+	if not _is_from_host() or item_id.length() > 64:
+		return
+	var giver := body(from_peer)
+	var to := body(to_peer)
+	if giver == null or to == null:
+		return
+	var tuning := TossTuning.standard()
+	var look := giver.get_node_or_null(^"Look")
+	if look != null and look.has_method(&"bounce_swing"):
+		look.call(&"bounce_swing", giver.global_position.direction_to(to.global_position))
+	var now: float = clock.call()
+	if now >= _toss_call_at.get(from_peer, -INF):
+		_toss_call_at[from_peer] = now + tuning.call_every_s
+		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
+	if from_peer == multiplayer.get_unique_id() or to_peer == multiplayer.get_unique_id():
+		AudioManager.play_sfx(&"swing")
+	if caught:
+		_fly_to(StringName(item_id), giver.global_position + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
+	else:
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+	item_tossed.emit(from_peer, to_peer, StringName(item_id), caught)
 
 
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
@@ -1520,12 +1634,16 @@ func set_down_for(peer: int, slot: int) -> WorldItem:
 	var player := _acting_body(peer)
 	if player == null or SetDown.check(player, slot, has_left(peer)) != SetDown.Reason.OK:
 		return null
+	return _lay_stack(player.inventory.take_whole(slot), player, player)
+
+
+# Host: lays `stack`, just taken out of `player`'s bag, at the feet of `beside`, flying from `player`'s hands.
+func _lay_stack(stack: InventorySlot, player: PlayerBody, beside: PlayerBody) -> WorldItem:
 	var lying: Array[Vector2] = []
 	for node: Node in pickups.get_children():
 		if node is WorldItem and not node.is_queued_for_deletion():
 			lying.append((node as WorldItem).position)
-	var at: Vector2 = Bulkheads.clear_of(terrain, SetDown.spot_for(player, lying))
-	var stack: InventorySlot = player.inventory.take_whole(slot)
+	var at: Vector2 = Bulkheads.clear_of(terrain, SetDown.spot_for(beside, lying))
 	_pickup_serial += 1
 	var item := pickup_spawner.spawn({
 		"name": "Pickup%d" % _pickup_serial, "item_id": stack.item_id, "count": stack.count, "position": at,
@@ -1637,13 +1755,13 @@ func receive_site_built(site_path: NodePath) -> void:
 		site.complete_from_host()
 
 
-# Host: whether `peer` may ask for something now (a site's live state): the host always, a client
-# within its action limit.
 ## Host: whether `peer` may ask for one more thing now (its requests are counted).
 func may_ask(peer: int) -> bool:
 	return _allow_request(peer)
 
 
+# Host: whether `peer` may ask for something now (a site's live state): the host always, a client
+# within its action limit.
 func _allow_request(peer: int) -> bool:
 	if peer == HOST_ID:
 		return true
@@ -1927,9 +2045,16 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
 	var player := body(peer_id)
 	if player == null or not at.is_finite():
 		return
+	_fly_to(item_id, at, player, TakeFly.LIFE_S, TakeFly.HOP_PX)
+
+
+# Draws `item_id` flying from `at` (global pixels) into `player`'s hands.
+func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float, hop_px: float) -> void:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
 	var fly := TakeFly.new()
 	fly.from = at
+	fly.life_s = life_s
+	fly.hop_px = hop_px
 	fly.target = player
 	# fruta-roja: an unknown plant flies as its run's look.
 	fly.texture = PlantLooks.shown_icon(item, self) if item != null else null
@@ -2606,6 +2731,12 @@ func _on_body_ready(peer_id: int, spawned: PlayerBody) -> void:
 		if practica != null:
 			practica.take_state(_practica_told[peer_id], true)
 		_practica_told.erase(peer_id)
+	if _fechorias_told.has(peer_id):
+		Fechorias.of(spawned).take(_fechorias_told[peer_id])
+		_fechorias_told.erase(peer_id)
+	spawned.meters.downed_changed.connect(func(down: bool) -> void:
+		if down:
+			Fechorias.tally(spawned, Fechorias.Deed.WENT_DOWN))
 	player_spawned.emit(peer_id, spawned)
 
 

@@ -331,6 +331,7 @@ static func is_swimming(body: PlayerBody) -> bool:
 ## A shark's strike: health and bleeding. The creature's id is the cause of death if it kills.
 func strike(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.harm(data.damage, data.id)
+	Fechorias.tally(body, Fechorias.Deed.BITTEN)
 	body.meters.set_status(DataEnums.Status.BLEEDING, true)
 
 
@@ -341,6 +342,7 @@ func bite(body: PlayerBody, data: CreatureData) -> void:
 		strike(body, data)
 		return
 	body.meters.harm(data.damage, data.id)
+	Fechorias.tally(body, Fechorias.Deed.BITTEN)
 	for effect: EffectData in data.contact_effects:
 		if effect != null:
 			EffectApplier.apply(effect, body, body)
@@ -349,12 +351,14 @@ func bite(body: PlayerBody, data: CreatureData) -> void:
 ## la-aguaviva: a man o' war's sting: health and the STUNG status (thirst drains faster a while).
 func sting(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.harm(data.damage, data.id)
+	Fechorias.tally(body, Fechorias.Deed.BITTEN)
 	body.meters.set_status(DataEnums.Status.STUNG, true)
 
 
 ## A crab's pinch: health only.
 func pinch(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.harm(data.damage, data.id)
+	Fechorias.tally(body, Fechorias.Deed.BITTEN)
 
 
 ## Takes `count` (at most what lies there) from a ground item; returns how many.

@@ -27,12 +27,27 @@ drawn_elsewhere = Array[StringName]([&"chalupa"])
 crossing_pod_offsets = Array[Vector2]([Vector2(-58, -10), Vector2(54, 8)])
 crossing_pod_phases = Array[int]([0, 1])
 offsets = Dictionary[int, Vector2]({
-1: Vector2(0, -7),
 4: Vector2(0, -2),
-5: Vector2(0, -6)
+5: Vector2(0, -22)
 })
 keeps_off = Dictionary[StringName, float]({
-&"fishing_boat": 40.0,
-&"dolphins": 24.0
+&"fishing_boat": 80.0,
+&"dolphins": 24.0,
+&"wreck_repair": 80.0,
+&"esquife": 56.0,
+&"bote_remos": 56.0,
+&"bote_familia": 72.0,
+&"esperanza_ii": 80.0,
+&"esperanza_nasas": 80.0
+})
+water_rows = Dictionary[StringName, int]({
+&"fishing_boat": 61,
+&"wreck_repair": 61,
+&"esquife": 35,
+&"bote_remos": 35,
+&"bote_familia": 48,
+&"esperanza_ii": 61,
+&"esperanza_nasas": 61
 })
 mirror = ExtResource("10_mirror")
+mirror_patch = Rect2(-19, -36, 10, 9)

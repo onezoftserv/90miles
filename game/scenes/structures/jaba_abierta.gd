@@ -23,7 +23,7 @@ const POINT_PRIORITY: int = 2
 ## to four, `ART_SLOT_PX` further right each.
 const ART: SpriteFrames = preload("res://assets/art/structures/jaba_abierta_frames.tres")
 const ART_FOOT_PX: float = 5.0
-const ART_SLOT_PX: float = 3.0
+const ART_SLOT_PX: float = 5.0
 ## How fast what lies on it turns, against food carried loose: the same pace, whatever the kind
 ## (a lid that is up keeps nothing cool).
 const OPEN_SPOIL_FACTOR: float = 1.0

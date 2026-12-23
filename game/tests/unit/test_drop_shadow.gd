@@ -12,7 +12,7 @@ const ART_GROUP: StringName = &"art_view"
 ## The scene's sizes, in order: 0 a player's, 1 a pick-up's (design.md K6), 2 the smallest, 3 a
 ## lying body's (art-sprite-polish D8), 4 a raft's on the sand (art-terrain-polish D3), each
 ## appended so the others keep their values.
-const SIZES: Array[Vector2i] = [Vector2i(12, 7), Vector2i(8, 4), Vector2i(6, 3), Vector2i(23, 5), Vector2i(30, 11)]
+const SIZES: Array[Vector2i] = [Vector2i(12, 7), Vector2i(8, 4), Vector2i(6, 3), Vector2i(23, 5), Vector2i(84, 22)]
 const PICKUP_SIZE: int = 1
 const GROUND_Z: int = -10
 

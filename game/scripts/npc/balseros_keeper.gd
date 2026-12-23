@@ -44,8 +44,11 @@ const PILE_CLEAR_TILES: float = 2.5
 const SAND: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE]
 ## Sanity bounds on a host message.
 const MAX_MATES: int = 6
-## The ground a beached raft lies on, in tiles.
-const RAFT_TILES: Vector2i = Vector2i(4, 2)
+## la-balsa-de-verdad: the ground their beached raft's picture lies on, in tiles round its middle; where the camp
+## has no such place, a row less.
+const RAFT_TILES: Vector2i = Vector2i(5, 3)
+## The rows in front of it where a palm would hang its crown over the raft.
+const CROWN_ROWS: int = 4
 const MAX_PATH: int = 512
 const MAX_PX: float = 65536.0
 
@@ -216,12 +219,11 @@ func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 		used.append_array(Array(other.spots))
 		used.append(other.pile)
 	if data.with_raft:
-		var at: int = spots.find_custom(func(spot: Vector2) -> bool: return _room_for_raft(spot, spots, used))
-		if at >= 0:
-			camp.raft.append(spots[at])
+		var place: Variant = _raft_place(spots, used, built.palms)
+		if place != null:
+			camp.raft.append(place)
 			# Nobody stands on it.
-			for x: int in range(-RAFT_TILES.x / 2, RAFT_TILES.x / 2 + 1):
-				used.append(spots[at] + Vector2(x * IslandLayout.TILE, 0.0))
+			used.append_array(_under_raft(place, RAFT_TILES.y))
 	var busy: Array[Vector2i] = [built.workbench, built.raft_site, RumboKeeper.cell_on(keeper.travel)]
 	var free_of_all := func(spot: Vector2) -> bool:
 		return not busy.any(func(cell: Vector2i) -> bool: return cell != NO_CELL and IslandLayout.cell_center(cell).distance_to(spot) < PILE_CLEAR_TILES * IslandLayout.TILE)
@@ -241,14 +243,43 @@ func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 	return camp
 
 
-# Whether a raft centred on `spot` lies whole on free ground, on nobody.
-static func _room_for_raft(spot: Vector2, free: Array[Vector2], used: Array[Vector2]) -> bool:
-	for y: int in RAFT_TILES.y:
-		for x: int in RAFT_TILES.x + 1:
-			var part: Vector2 = spot + Vector2(x - RAFT_TILES.x / 2, y - 1) * IslandLayout.TILE
-			if not free.has(part) or not _apart(part, used):
-				return false
-	return true
+# Where a raft lies among the `free` places: whole on them and under no palm's crown, or under one, or with a row
+# less, moved up so its foot stays out of the water. Null when the camp has no room for one.
+static func _raft_place(free: Array[Vector2], used: Array[Vector2], palms: Array[Vector2i]) -> Variant:
+	var whole: Array[Vector2] = free.filter(func(spot: Vector2) -> bool: return _room_for_raft(spot, free, used, RAFT_TILES.y))
+	for spot: Vector2 in whole:
+		if not _under_a_palm(spot, palms):
+			return spot
+	if not whole.is_empty():
+		return whole[0]
+	for spot: Vector2 in free:
+		if _room_for_raft(spot, free, used, RAFT_TILES.y - 1):
+			return spot + Vector2.UP * IslandLayout.TILE
+	return null
+
+
+# Whether a palm stands so near in front of a raft centred on `spot` that its crown hides it.
+static func _under_a_palm(spot: Vector2, palms: Array[Vector2i]) -> bool:
+	var cell: Vector2i = CreatureNav.cell_of(spot)
+	for y: int in range(1, CROWN_ROWS + 1):
+		for x: int in range(-RAFT_TILES.x / 2 - 1, RAFT_TILES.x / 2 + 2):
+			if palms.has(cell + Vector2i(x, y)):
+				return true
+	return false
+
+
+# Whether a raft centred on `spot` lies on free ground, on nobody, in the first `deep` of its rows.
+static func _room_for_raft(spot: Vector2, free: Array[Vector2], used: Array[Vector2], deep: int) -> bool:
+	return _under_raft(spot, deep).all(func(part: Vector2) -> bool: return free.has(part) and _apart(part, used))
+
+
+# The middles of the cells a raft centred on `spot` lies on, from the row behind it, `deep` rows.
+static func _under_raft(spot: Vector2, deep: int) -> Array[Vector2]:
+	var parts: Array[Vector2] = []
+	for y: int in deep:
+		for x: int in RAFT_TILES.x:
+			parts.append(spot + Vector2(x - RAFT_TILES.x / 2, y - 1) * IslandLayout.TILE)
+	return parts
 
 
 static func _apart(spot: Vector2, used: Array[Vector2]) -> bool:

@@ -210,6 +210,8 @@ func test_both_peers_show_the_same_lines_and_a_downed_teammate_stands_at_30_heal
 	host.body(id).meters.downed = true
 	host.body(id).meters.downed_time_left_s = 40.0
 	host.body(id).set_downed(true)
+	# bien-comio-y-dormio: hungry, so nothing mends between standing up and the look at their health.
+	host.body(id).meters.hunger = 40.0
 	var host_lines: Array[StringName] = []
 	var client_lines: Array[StringName] = []
 	CaptureScene.of(host).line_changed.connect(func() -> void: host_lines.append(CaptureScene.of(host).current_line_id))
