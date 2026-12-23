@@ -247,6 +247,24 @@ func test_solo_a_job_nobody_can_go_on_with_says_it_too() -> void:
 	assert_eq(_way_said(), Vector2i.ZERO, "with something for it in the bag, the work comes first")
 
 
+# A job's press is over at once and keeps the button while it is down, however far one walks with it.
+func test_solo_there_with_the_button_still_down_it_sends_nobody_on() -> void:
+	_ashore(100.0)
+	body.global_position = raft.work_point.global_position
+	hud.craft_list.open_raft(raft)
+	assert_true(hud.craft_list.choose(_row("Toldo")))
+	_prompt_at(raft.work_point.global_position)
+	body.intent.interact_held = true
+	_prompt_at(raft.work_point.global_position)
+	assert_ne(_way_said(), Vector2i.ZERO, "%s" % hud.prompt.lines())
+	_prompt_at(raft.global_position)
+	assert_same(hud.prompt.target, raft.job.interactable, "still the job's")
+	assert_eq(_way_said(), Vector2i.ZERO, "where she sails from: %s" % hud.prompt.lines())
+	body.intent.interact_held = false
+	_prompt_at(raft.global_position)
+	assert_same(hud.prompt.target, raft.interactable, "let go, the launch")
+
+
 func test_solo_whoever_the_guard_leads_away_reads_no_prompt() -> void:
 	_ashore(100.0)
 	assert_gt(_prompt_at(raft.work_point.global_position).size(), 0)

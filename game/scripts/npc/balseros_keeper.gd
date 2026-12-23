@@ -48,6 +48,8 @@ const PILE_CLEAR_TILES: float = 2.5
 const SAND: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE]
 ## Sanity bounds on a host message.
 const MAX_MATES: int = 6
+## No mate can set out: a player is beside each.
+const NOBODY: int = -1
 ## la-balsa-de-verdad: the ground their beached raft's picture lies on, in tiles round its middle; where the camp
 ## has no such place, a row less.
 const RAFT_TILES: Vector2i = Vector2i(5, 3)
@@ -419,9 +421,10 @@ func step(delta: float) -> void:
 			_step_trip(id, data, camp, delta)
 		elif not camp.looks.is_empty() and not (storm != null and storm.is_blowing()) and data.gather_phases.has(sky().clock.phase()):
 			camp.wait_s -= delta
-			if camp.wait_s <= 0.0 and not _guarded(camp.spots[_next_out(camp)], data):
+			var mate: int = _next_out(camp, data) if camp.wait_s <= 0.0 else NOBODY
+			if mate != NOBODY:
 				camp.wait_s = data.gather_every_s
-				_set_out(id, data, camp)
+				_set_out(id, data, camp, mate)
 
 
 # Host: they go on arguing while somebody they see is near, each line the next one's turn.
@@ -456,9 +459,8 @@ func bicker(npc_id: String, turn: int) -> void:
 	session().call_shown.emit(body if who == 0 else mate_of(id, who - 1), DeathLines.text(said, CoopSession.locale_of(session())))
 
 
-# Host: a mate sets out for the nearest thing worth the walk, if there is one.
-func _set_out(id: StringName, data: BalserosData, camp: Camp) -> void:
-	var mate: int = _next_out(camp)
+# Host: `mate` sets out for the nearest thing worth the walk, if there is one.
+func _set_out(id: StringName, data: BalserosData, camp: Camp, mate: int) -> void:
 	var from: Vector2 = camp.spots[mate]
 	var best: Trip = null
 	var best_px: float = data.gather_tiles * IslandLayout.TILE
@@ -479,12 +481,17 @@ func _set_out(id: StringName, data: BalserosData, camp: Camp) -> void:
 	walk.rpc(String(id), mate, best.path, "")
 
 
-# Host: whose turn it is to go: one after another, as they bring things.
-func _next_out(camp: Camp) -> int:
+# Host: whose turn it is to go: one after another, as they bring things. con-algo-en-la-mano: whoever has a player
+# beside them lets the next one go; NOBODY while they all do.
+func _next_out(camp: Camp, data: BalserosData) -> int:
 	var count: int = 0
 	for item_id: StringName in camp.taken:
 		count += camp.taken[item_id]
-	return count % camp.looks.size()
+	for off: int in camp.looks.size():
+		var mate: int = (count + off) % camp.looks.size()
+		if not _guarded(camp.spots[mate], data):
+			return mate
+	return NOBODY
 
 
 # Host: a trip to each palm with coconuts to spare and each thing the island laid that the group takes

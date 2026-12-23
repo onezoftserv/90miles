@@ -221,7 +221,7 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	else:
 		var left: int = offer.count - player.inventory.add(offer.item_id, offer.count)
 		if left > 0:
-			session().spawn_pickup(offer.item_id, left, npc_body.position)
+			session().spawn_pickup(offer.item_id, left, npc_body.hands_over_at(player))
 		# fruta-roja (crafting-inventory "What names a plant"): the trader names what he sells.
 		IdentifyKeeper.name_for(session(), offer.item_id)
 	var sold: PackedInt32Array = _sold.get(id, PackedInt32Array())

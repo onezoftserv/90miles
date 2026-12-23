@@ -397,6 +397,9 @@ static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession
 	if goal.step != Objective.Step.LAUNCH:
 		return PackedStringArray()
 	var way: Vector2i = CreatureNav.cell_of(raft.global_position) - CreatureNav.cell_of(player.global_position)
+	# Already there, with the button still down on a job begun a step back: it is the launch's once let go.
+	if way == Vector2i.ZERO:
+		return PackedStringArray()
 	return PackedStringArray([words.line(&"raft_board", locale) % words.line(VariantWatch.heading_key(way), locale)])
 
 

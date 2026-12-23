@@ -714,7 +714,8 @@ func _pay(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> 
 			continue
 		var left: int = effect.count - player.inventory.add(effect.ref_id, effect.count)
 		if left > 0:
-			session.spawn_pickup(effect.ref_id, left, at)
+			var giver := body_of(talk.npc.id)
+			session.spawn_pickup(effect.ref_id, left, giver.hands_over_at(player) if giver != null else at)
 	session.run_record.set_flag(talk.done_flag(favour))
 
 

@@ -13,7 +13,7 @@ A third play of the first two islands as somebody new, in English, on the versio
 - At the bench, a build with nothing for it in the bag is dimmed and refused with "Te faltan materiales.", as every other row is, and so is one whose site already lies unfinished ("Eso ya está en obra."). One stick is enough to begin a fire: a site is still filled bit by bit, by one player or by several.
 - While the goal is to set off, the prompt of the raft's work, and of a job on her that the player has nothing for, says which way the launch is from where they stand: "Pa' zarpar, párate más al este." ("To set off, stand farther east.").
 - The player's guide said to stand beside the raft and hold E to leave. It says to stand on her, that she sails from one end only and that the prompt tells which, in both languages.
-- A camp's talk answers at any of its people who stands in their place, with the prompt over that one; the talk, its choices and its trade go on from there, the player looks at that one, and nobody of the camp walks off for a coconut while a player is beside them. Who joins while one of them is out sees them out.
+- A camp's talk answers at any of its people who stands in their place, with the prompt over that one; the talk, its choices and its trade go on from there, the player looks at that one, what does not fit in the bag lies at that one's feet, and nobody of the camp walks off for a coconut while a player is beside them. Who joins while one of them is out sees them out.
 - Whoever the guard leads away reads no prompt: it offered them work they could not do.
 
 ## Capabilities
@@ -27,6 +27,8 @@ A third play of the first two islands as somebody new, in English, on the versio
 
 - `inventory-hud`: "Choosing a recipe", "Crafting list contents".
 - `crafting-inventory`: "Workbench".
+- `npcs-dialogue`: "The other balseros compete", "Talking to a standing NPC", "Choices in a talk" (the pending `felo-y-el-tareco`, which restates the last one, says the same).
+- `coop-networking`: "The other balseros on every peer".
 
 ## Impact
 

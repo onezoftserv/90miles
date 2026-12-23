@@ -1,9 +1,10 @@
 class_name BalseroMate
 extends Node2D
 ## los-otros-balseros (art-pass "The other balseros' look"): one of a group of other balseros besides
-## the one who talks, a child of that one's NpcBody on every peer. Drawing only: it has no talk point,
-## no collision and no place in the players' group. The host says when it walks and along what path
-## (BalserosKeeper.walk); each peer walks it alone, so nothing is synced while it goes.
+## the one who talks, a child of that one's NpcBody on every peer. It has no talk point of its own, no
+## collision and no place in the players' group, but the camp's talk answers where it stands while it is home
+## (TalkPoint), on the host too: its position is not only drawing. The host says when it walks and along what
+## path (BalserosKeeper.walk); each peer walks it alone, so nothing is synced while it goes.
 
 ## con-quien-hablas: the trees open round one of them as round any person (GrowthView.GROUPS names it).
 const GROUP: StringName = &"balsero_mates"

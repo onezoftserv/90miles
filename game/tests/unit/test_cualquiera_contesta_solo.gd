@@ -86,6 +86,28 @@ func test_solo_the_talk_and_the_trade_go_on_from_there() -> void:
 		assert_ne(keeper.trade._decide(1, CAMP, 0, &"rope"), TradeRules.Answer.NOT_NOW, "and swap")
 
 
+func test_solo_what_does_not_fit_lies_by_the_one_they_swap_with() -> void:
+	await _land()
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	var far: BalseroMate = _mates()[-1]
+	body.global_position = _beyond(far)
+	lead.interactable.use(body)
+	keeper.panel.close()
+	PeopleRig.empty_hands(body)
+	PeopleRig.hold(body, &"rope", 10)
+	body.inventory.tuning = body.inventory.tuning.duplicate()
+	body.inventory.tuning.weight_limit = 1.0
+	keeper.trade.advance(10.0)
+	assert_eq(keeper.trade._decide(1, CAMP, 0, &"rope"), TradeRules.Answer.OK)
+	assert_eq(body.inventory.count_id(&"inner_tube"), 0, "no room for it")
+	var lying: Array[WorldItem] = []
+	for node: Node in shell.session.find_children("*", "WorldItem", true, false):
+		var item := node as WorldItem
+		if item.item_id == &"inner_tube" and item.global_position.distance_to(far.global_position) < TILE:
+			lying.append(item)
+	assert_eq(lying.size(), 1, "it is at the feet of the one they swapped with")
+
+
 # Talking holds the button only for the greeting: while it does, the hands and the eyes are on that one.
 func test_solo_the_player_faces_the_one_they_talk_to() -> void:
 	await _land()
@@ -117,6 +139,23 @@ func test_solo_nobody_walks_off_from_who_talks_to_them() -> void:
 	var way: PackedVector2Array = mate.way_left()
 	assert_eq(way[0], mate.position, "what is left of it, from where they are")
 	assert_eq(way[-1] + lead.position, camp.trip.path[-1])
+
+
+func test_solo_the_next_one_goes_while_a_player_is_beside_the_first() -> void:
+	await _land()
+	var data := keeper.balseros.balseros_of(CAMP)
+	var camp := BalserosKeeper.Camp.new()
+	var here: Vector2 = body.position
+	var away: Vector2 = here + Vector2(500.0, 0.0)
+	camp.looks = [&"a", &"b"]
+	camp.spots = [away, away]
+	assert_eq(keeper.balseros._next_out(camp, data), 0, "one after another")
+	camp.taken[&"coco"] = 1
+	assert_eq(keeper.balseros._next_out(camp, data), 1)
+	camp.spots = [away, here]
+	assert_eq(keeper.balseros._next_out(camp, data), 0, "the second one is talking: the first goes again")
+	camp.spots = [here, here]
+	assert_eq(keeper.balseros._next_out(camp, data), BalserosKeeper.NOBODY)
 
 
 func test_solo_nobody_talks_where_nobody_stands() -> void:

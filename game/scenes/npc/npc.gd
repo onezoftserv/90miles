@@ -25,6 +25,12 @@ static func gap(speaker: Node2D, from: Vector2) -> float:
 	return npc.interactable.distance_from(from) if npc != null else from.distance_to(speaker.global_position)
 
 
+## con-algo-en-la-mano: where the one of them nearest `player` stands, in the session's coordinates: what does not
+## fit in the bag is left there, by whoever they are talking to.
+func hands_over_at(player: Node2D) -> Vector2:
+	return transform * to_local(interactable.spot_for(player.global_position))
+
+
 ## The figure NPC `npc` is drawn as in the world and in the talk panel: its own portrait when its
 ## data has one, else its look's standing frame.
 static func portrait_of(npc: NpcData) -> Texture2D:
