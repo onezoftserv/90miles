@@ -117,6 +117,9 @@ func test_solo_on_the_steel_buoy_there_is_no_ground_for_it() -> void:
 	var grid := body.terrain as GridTerrain
 	grid.cells[body.cell()] = DataEnums.Terrain.STEEL_DECK
 	assert_eq(_press(), "Destilador: aquí no hay suelo pa' eso.")
+	_carry(&"nailon", [&"plastic_jug"])
+	grid.cells[body.cell()] = DataEnums.Terrain.SHALLOWS
+	assert_eq(_press(), "Destilador: aquí no hay suelo pa' eso.", "nor in the water beside it")
 
 
 func test_solo_at_sea_no_ground_is_looked_for() -> void:

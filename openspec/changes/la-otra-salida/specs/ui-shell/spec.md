@@ -36,7 +36,7 @@ When a player sets off, any hint about the island's ways off or the fork ahead S
 - **THEN** the row is empty of it at sea
 
 ### Requirement: The sail and the breeze
-With a sail fitted, on an island that has the crossing under sail, the raft's launch prompt SHALL say whether the breeze that shortens the crossing further is blowing; the sail pulls without it. Where the Gulf Stream would carry whoever boards (escape-routes "Ride the Gulf Stream") it says nothing of the breeze, which would not shorten that crossing. It never refuses the launch.
+With a sail fitted, on an island that has the crossing under sail, the raft's launch prompt SHALL say whether the breeze that shortens the crossing further is blowing; the sail pulls without it. Where whoever boards could ride the Gulf Stream (escape-routes "Ride the Gulf Stream") it says nothing of the breeze, which would not shorten that crossing. It never refuses the launch.
 
 #### Scenario: A calm morning
 - **WHEN** a lone player stands at a raft with its sail up and no breeze blows

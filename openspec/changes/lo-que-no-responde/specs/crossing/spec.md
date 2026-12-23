@@ -4,7 +4,7 @@
 A call on the crossing HUD's line row, and what the cutter's pass says, SHALL ask only what its reader can do where they are and what helps them there. Where the reader is comes from the crossing itself, never from the route's name: on a shared deck, on a board of their own, in the water with their vessel still afloat, or in the water with nothing to climb on.
 - A squall's near call SHALL tell a loose rider to tie down only on a shared vessel whose route a squall throws riders from; on a board, which has no rope, it says that it will knock them off and to climb right back on; on a vessel no squall throws riders from, that nobody goes in; in the water, what it says today. One that asks nothing of its reader SHALL be said once, for the line's time.
 - The cutter's warning and its call SHALL name the rope only on a shared deck, where a rider tied down is not seen; on a board they say to paddle for the dark; in the water, to keep the head low, and once it has seen the vessel, to climb aboard and paddle for the dark; a rider whose own board is gone is told that it saw the others. No line of either cutter SHALL tell anybody to get down on the deck, which hides nobody.
-- A fin, the boss's included, SHALL be called to a rider in the water without the order to shoo it: to climb aboard with a vessel beside them, with none that it leaves alone who does not bleed and is not worn out, or, to one who bleeds or is worn out, that it comes for them.
+- A fin, the boss's included, SHALL be called to a rider in the water without the order to shoo it: to climb aboard with a vessel beside them, with none that it leaves alone who does not bleed and is not worn out, or, to one who bleeds or is worn out, that it smells them (it takes one such swimmer a pass, so it promises nobody that it is them).
 - A swell SHALL NOT be called to a rider in the water, whom it does not sweep.
 - A rider who goes in as their vessel breaks for good SHALL be told to swim, not to climb back up, with what they dropped if they dropped anything. A living carrier (the turtle) dives, and is not said to break.
 Each peer reads its own row from what it already has; nothing more is sent. With exactly 1 player, offline, the same.
@@ -47,4 +47,4 @@ Each peer reads its own row from what it already has; nothing more is sent. With
 #### Scenario: Solo, bleeding in the water
 - **GIVEN** one offline player swimming with nothing to climb on, bleeding, and a fin to the west
 - **WHEN** it is called
-- **THEN** the row reads "¡Aleta por la izquierda! Huele sangre o cansancio: viene por ti."
+- **THEN** the row reads "¡Aleta por la izquierda! Huele sangre o cansancio, y tú hueles a eso."

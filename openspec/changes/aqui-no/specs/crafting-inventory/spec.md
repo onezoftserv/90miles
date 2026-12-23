@@ -17,7 +17,7 @@ When a player presses interact with nothing in reach to take the press, and they
 - **THEN** the notice row reads "Destilador: aquí no, que la mar sube hasta acá. Busca lo alto." and both are still in the bag
 
 #### Scenario: Solo, on the buoy
-- **GIVEN** exactly one offline player on the steel buoy with all a still takes
+- **GIVEN** exactly one offline player on the steel buoy with a plastic sheet in hand and a plastic jug in the bag
 - **WHEN** they press interact away from the raft, on the deck or in the water beside it
 - **THEN** the notice row reads "Destilador: aquí no hay suelo pa' eso."
 

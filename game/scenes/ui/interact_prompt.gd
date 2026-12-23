@@ -305,7 +305,7 @@ static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSessio
 
 ## la-otra-salida (ui-shell "The sail and the breeze"): with the sail fitted, on an island that has the crossing
 ## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too. Not a word
-## where the Gulf Stream would carry `player`: that crossing is the shorter one, and a breeze takes its place.
+## where `player` could ride the Gulf Stream: that crossing is the shorter one, and a breeze takes its place.
 static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String, player: PlayerBody = null) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if raft == null or run_session == null or run_session.climate == null or not raft.fittings.has(SAIL_FITTING):
