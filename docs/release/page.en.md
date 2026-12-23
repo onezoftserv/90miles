@@ -30,13 +30,13 @@ It's hard. You won't make it the first few times. What you learn isn't lost, and
 | | |
 | --- | --- |
 | Players | 1 to 4, each on their own PC |
-| A full trip | an hour to an hour and a half if you reach land; the first ones end sooner. You can stop and go on another day, but you start that cay over |
+| A full run | an hour to an hour and a half if you reach land; the first ones end sooner. You can stop and go on another day, but you start that cay over |
 | Languages | Spanish (the original) and English |
 | Controls | keyboard and mouse, or a controller; most of it can be remapped |
 | PC | 64-bit Windows 10 or 11; no separate graphics card needed |
 | Size | [so many] MB to download |
 | Installing | nothing to install: extract the folder and open "90 Millas.exe" |
-| Guide | GUIDE.txt, in the zip: how a trip goes, the first cay without spoiling its surprises, and what to do when nobody can get in |
+| Guide | GUIDE.txt, in the zip: how a run goes, the first cay without spoiling its surprises, and what to do when nobody can get in |
 
 The game starts in Spanish. The first window has a "Language: English" button; later, the language is in "Ajustes".
 
