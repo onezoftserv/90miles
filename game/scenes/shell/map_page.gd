@@ -177,13 +177,9 @@ func mates() -> Array[StringName]:
 	if session == null or not is_instance_valid(session):
 		return kinds
 	var own: PlayerBody = keeper.viewer() if is_instance_valid(keeper) else null
-	var others: Array[int] = []
-	for peer_id: int in session.peer_ids():
+	for peer_id: int in session.peers_by_place():
 		if session.body(peer_id) != own:
-			others.append(peer_id)
-	others.sort_custom(func(a: int, b: int) -> bool: return session.body(a).look_slot < session.body(b).look_slot)
-	for peer_id: int in others:
-		kinds.append(StringName(MATE + str(peer_id)))
+			kinds.append(StringName(MATE + str(peer_id)))
 	return kinds
 
 

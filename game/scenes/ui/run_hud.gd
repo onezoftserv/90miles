@@ -1101,13 +1101,9 @@ func refresh() -> void:
 	if solo:
 		return
 	var others: Array[int] = []
-	for peer_id: int in session.peer_ids():
+	for peer_id: int in session.peers_by_place():
 		if peer_id != local_peer:
 			others.append(peer_id)
-	# cual-es-cual: by the place each has in the party, the same on every screen and in every trip.
-	others.sort_custom(func(a: int, b: int) -> bool:
-		var places: Vector2i = Vector2i(session.body(a).look_slot, session.body(b).look_slot)
-		return places.x < places.y if places.x != places.y else a < b)
 	# A host playing alone has no teammate yet: no empty window in the corner.
 	teammates_panel.visible = not others.is_empty()
 	while _teammates.get_child_count() > others.size():

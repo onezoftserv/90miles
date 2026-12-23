@@ -13,7 +13,7 @@ Four players, in four windows and in both languages, looked for each other for a
 - **With a controller, Down from "Tu pinta" landed on "Cerrar partida",** one press away from sending everybody home.
 
 ## What Changes
-- Whoever picked no look is dealt no friend's hair: the host deals their usual look with another one. A look somebody picked is never changed; "Tu pinta" shows the friends aboard and says whose hair one has.
+- Whoever picked no look is never dealt a friend's hair, in the lobby or on joining a trip: the host deals their usual look with another one. A look somebody picked is never changed; "Tu pinta" shows the friends aboard and says whose hair one has.
 - Each friend keeps their place, and with it their colour, for as long as the party lasts and the next time they play with the same host.
 - A friend who cannot be told by their clothes (in the water with another friend about, in the dark of an island, in the fog) has their name over their head, in their colour. So does a dead friend's crab.
 - The map marks each friend with the square of the crew list, and its legend says their names.

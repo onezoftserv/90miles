@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A friend hard to make out has their name over them
-A living teammate's name SHALL show over their head, with no health strip while their health is full, for as long as this player cannot tell them by their clothes: while they swim, float or dive and there are two or more living friends it could be, all of them ashore as this player is or all of them on the crossing; while the dark of an island's night, as this screen draws it, hides them; and while the fog hides them from this player. It SHALL go one second after they can be seen again, so that it does not blink at the edge of a light. By day and dry, inside a light, and aboard a raft at night, no name shows for this. Each peer decides it for its own screen; nothing is sent and the simulation never changes. A dead friend's crab has its player's name in the same colour. With exactly 1 player there is nobody to name.
+A living teammate's name SHALL show over their head, with no health strip while their health is full, for as long as this player cannot tell them by their clothes: while they swim, float or dive and there are two or more living friends it could be where they are, on the island or on the crossing; while the dark of an island's night, as this screen draws it, hides them; and while the fog hides them from whoever this screen looks at, the player or, once they are dead or gone from the island, the friend they watch. It SHALL go one second after they can be seen again, so that it does not blink at the edge of a light. By day and dry, inside a light, and aboard a raft at night, no name shows for this. Each peer decides it for its own screen; nothing is sent and the simulation never changes. A dead friend's crab has its player's name in the same colour. With exactly 1 player there is nobody to name.
 
 #### Scenario: Three heads in the water
 - **GIVEN** four players on an island by day, three of them swimming
@@ -12,6 +12,11 @@ A living teammate's name SHALL show over their head, with no health strip while 
 - **GIVEN** four players on a crossing by day, three of them in the water
 - **WHEN** the fourth looks at them
 - **THEN** each of the three has their name over their head
+
+#### Scenario: The rest are at sea
+- **GIVEN** a player still ashore whose three friends set out, two of them now in the water
+- **WHEN** they watch the crossing
+- **THEN** each of the two has their name over their head
 
 #### Scenario: The only friend there is
 - **GIVEN** two players on an island by day, one of them swimming
@@ -275,3 +280,32 @@ The player name SHALL be at most 16 characters, default "Balsero". Cleaning remo
 - **GIVEN** a game in English and a friend called "Salir"
 - **WHEN** the lobby, the crew list and the map show their name
 - **THEN** it reads "Salir"
+
+### Requirement: The game speaks to who the player is
+Each screen SHALL read its texts for its own player: a woman when their body, or before a run the look picked in the seat they sit in, is a woman's; in a lobby whoever picked none has the look the host dealt them. A change of body in "Tu pinta" SHALL change the words at once, and changing it back SHALL change them back. It works the same with exactly 1 player, offline.
+
+Whoever gave no name SHALL be shown as "Balsera" when she is a woman and "Balsero" when he is a man, with the same number, on every screen; the name in the settings and in the party's list stays "Balsero". Where a run writes down somebody who is no longer there (a kept co-op run, a guest's own part of one, a player removed after a drop), it keeps the name as it was shown. A name somebody wrote stays as it is.
+
+In the run's summary, each player's nickname and the line of how they arrived or were lost SHALL be in that player's form, and the title of the ending where only one arrived SHALL be in the form of the one who did.
+
+The window where a trade is picked, and the endings kept in "Recuerdos", SHALL draw the player's own seat's look when they picked none, and in a lobby the one the host dealt them (coop-networking "Nobody is dealt a friend's hair").
+
+#### Scenario: Solo, there and back
+- **GIVEN** exactly one offline player with no name of their own, in the title's Ajustes
+- **WHEN** they pick a woman in "Tu pinta", and later a man
+- **THEN** the name reads "Balsera", and later "Balsero"
+
+#### Scenario: A man and a woman in one raft
+- **GIVEN** a run with a man and a woman
+- **WHEN** her character says she is soaked
+- **THEN** both screens read it in her form
+
+#### Scenario: The only one who arrived
+- **GIVEN** a run where only a woman landed
+- **WHEN** the summary opens on a man's screen
+- **THEN** the ending is called "Sola"
+
+#### Scenario: A hair dealt by the host
+- **GIVEN** a client in the lobby who picked no look and whose usual hair is on somebody else
+- **WHEN** they open "Tu oficio", and then "Recuerdos"
+- **THEN** both draw them with the hair they have on the lobby's raft

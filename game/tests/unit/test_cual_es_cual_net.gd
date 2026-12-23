@@ -97,6 +97,22 @@ func test_another_night_each_has_the_place_they_had() -> void:
 	await _settled({"Yuni": 0, "Papo": 2, "Dayana": 1, "Tito": 3} as Dictionary[String, int], "of two who had the same, the first one in has it")
 
 
+# Tito stayed home tonight: his place goes to the new friend before that of Papo, who is only out for a moment.
+func test_whoever_stepped_out_is_waited_for_before_whoever_is_not_here_tonight() -> void:
+	var before: Dictionary[String, int] = {ids["Papo"].id: 1, ids["Dayana"].id: 2, ids["Tito"].id: 3}
+	net.add_host(func(session: CoopSession) -> void:
+		_as("Yuni").call(session)
+		session.looks_before.assign(before), true, true)
+	var papo := await _join("Papo")
+	await _join("Dayana")
+	net.drop(papo)
+	await _settled({"Yuni": 0, "Dayana": 2} as Dictionary[String, int], "Papo stepped out")
+	await _join("Chela")
+	await _settled({"Yuni": 0, "Dayana": 2, "Chela": 3} as Dictionary[String, int], "she is new")
+	await _join("Papo")
+	await _settled({"Yuni": 0, "Papo": 1, "Dayana": 2, "Chela": 3} as Dictionary[String, int], "back in his own clothes")
+
+
 func test_the_run_spawns_the_heads_the_lobby_showed() -> void:
 	# The host picked the usual hair of the second place, and the third that of the host's.
 	var host := net.add_host(_as("Yuni", "body_woman:1:hair_6"), true, true)

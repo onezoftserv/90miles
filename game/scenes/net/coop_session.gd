@@ -324,9 +324,9 @@ var capture: CaptureScene = null
 var run_record: RunRecord = RunRecord.new()  # Host: this run's flags, creature counts and effect limits; a client keeps the kills it is shown (coop-full-run) and the host's flags (los-finales).
 ## los-finales, host: how many run-flag messages it has sent (a set to a joiner counts once).
 var run_flags_sent: int = 0
-## Host, in a rematch (art-pass "Look slots in a rematch"): the look slot each peer kept from the
-## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
-## start() from the old session's look_slots(); empty for any other run.
+## Host (art-pass "Look slots in a rematch", cual-es-cual): the look slot of each peer who has one, by peer id. The
+## shell sets it before start() from the old session's look_slots(), whose ids stay, or from a kept run's host; the
+## lobby adds whoever comes in (_keep_seat).
 var carried_looks: Dictionary[int, int] = {}
 ## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
 ## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
@@ -1282,6 +1282,16 @@ func peer_ids() -> Array[int]:
 		if is_instance_valid(_bodies[id]):
 			ids.append(id)
 	ids.sort()
+	return ids
+
+
+## cual-es-cual: the same by the place each has in the party, which is one order on every screen and in every trip: a
+## peer's number is drawn anew each time they come in.
+func peers_by_place() -> Array[int]:
+	var ids: Array[int] = peer_ids()
+	ids.sort_custom(func(a: int, b: int) -> bool:
+		var places := Vector2i(body(a).look_slot, body(b).look_slot)
+		return places.x < places.y if places.x != places.y else a < b)
 	return ids
 
 

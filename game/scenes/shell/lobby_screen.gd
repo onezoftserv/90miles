@@ -482,7 +482,7 @@ func ask_oficio() -> void:
 	add_child(oficio_screen)
 	MenuLook.hold_behind(panel, true)
 	oficio_screen.closed.connect(_on_oficio_closed)
-	oficio_screen.ask(settings, _own_slot)
+	oficio_screen.ask(settings, _own_slot, _own_look)
 
 
 func _on_oficio_closed() -> void:
@@ -504,7 +504,7 @@ func ask_recuerdos() -> void:
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_on_recuerdos_closed)
 	recuerdos.raft_changed.connect(raft_changed.emit)
-	recuerdos.pinta = settings.pinta if settings != null else ""
+	recuerdos.pinta = settings.pinta if settings != null and not settings.pinta.is_empty() else _own_look
 	recuerdos.slot = _own_slot
 	recuerdos.show_profile(perfil_source.call())
 

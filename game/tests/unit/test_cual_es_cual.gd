@@ -196,6 +196,27 @@ func test_the_look_window_shows_the_hair_the_host_dealt() -> void:
 	assert_string_starts_with(window.note.text, PintaScreen.DEALT_NOTE)
 
 
+func test_the_other_windows_of_the_lobby_show_it_too() -> void:
+	var lobby := _lobby(GUEST)
+	var given: String = CrewLooks.unlike(1, "", [&"hair_6"] as Array[StringName])
+	var roster: Dictionary[int, String] = {1: "Yuni", GUEST: "Papo"}
+	lobby.show_roster(roster, 1, {1: [0, "body_woman:0:hair_6"], GUEST: [1, given]} as Dictionary[int, Array])
+	lobby.ask_oficio()
+	assert_eq(lobby.oficio_screen.place.pinta, given)
+	lobby._on_oficio_closed()
+	lobby.ask_recuerdos()
+	assert_eq(lobby.recuerdos.pinta, given)
+	lobby._on_recuerdos_closed()
+	# With a look of their own, it is that one, also before the host has heard of it.
+	lobby.settings.pinta = "body_man:2:hair_4"
+	lobby.ask_oficio()
+	assert_eq(lobby.oficio_screen.place.pinta, "body_man:2:hair_4")
+	lobby._on_oficio_closed()
+	lobby.ask_recuerdos()
+	assert_eq(lobby.recuerdos.pinta, "body_man:2:hair_4")
+	lobby._on_recuerdos_closed()
+
+
 func test_the_note_names_two_and_three_friends_as_one_says_them() -> void:
 	for told: Array in [
 		[["José"], "José", "José"], [["José", "Dayana"], "José y Dayana", "José and Dayana"], [["José", "Dayana", "Iván"], "José, Dayana e Iván", "José, Dayana and Iván"],
@@ -275,6 +296,11 @@ func test_a_name_cut_short_is_nobody_elses() -> void:
 		[["Maximiliano", "Maximiliano Rey", "Papo"], ["Maximil…", "Maximi…R", "P"]], [["El Flaco Miguel", "El Flaco Mario", "El Flaco Manolo"], ["El Fl…Mi", "El F…Mar", "El F…Man"]],
 	]:
 		assert_eq(ShortNames.marks_of(PackedStringArray(told[0]), 8), PackedStringArray(told[1]))
+	for alike: Array in [["El Flaco de la B", "El Flaco de Lima", "Yuni"], ["Maximiliano", "Maximiliana", "Dayana"]]:
+		var marks := ShortNames.marks_of(PackedStringArray(alike), 8)
+		assert_ne(marks[0], marks[1])
+		for mark: String in marks:
+			assert_lte(mark.length(), 9, "%s" % [marks])
 
 
 func test_no_two_short_names_are_ever_the_same() -> void:
@@ -348,6 +374,9 @@ func test_the_list_of_friends_goes_by_place() -> void:
 	assert_eq(rows.size(), 3)
 	for i: int in 3:
 		assert_string_starts_with(rows[i], ["Yuni", "José Ángel", "José Luis"][i])
+	assert_eq(hud.session.peers_by_place(), [1, 4, 3, 2] as Array[int])
+	var others: Array[PlayerBody] = SpectateView.watchable(hud.session, hud.session.body(1))
+	assert_eq(others.map(func(body: PlayerBody) -> int: return hud.session.peer_of(body)), [4, 3, 2], "the dead go from one to the next as the list has them")
 
 
 func test_a_head_in_the_water_has_its_name_when_it_could_be_another() -> void:
@@ -393,6 +422,11 @@ func test_heads_in_the_water_at_sea_have_their_names_too() -> void:
 	routes.departed.erase(3)
 	routes.departed.erase(4)
 	assert_false(HardToSee.is_so(session, 1, session.body(2)), "the other two are still ashore")
+	# And the other way round: whoever stayed watches the three who went.
+	for peer_id: int in range(1, 5):
+		routes.departed[peer_id] = &"raft"
+	routes.departed.erase(1)
+	assert_true(HardToSee.is_so(session, 1, session.body(2)), "one of three out there")
 
 
 func test_a_friend_in_the_dark_has_their_name_also_when_there_is_but_one() -> void:
@@ -424,13 +458,17 @@ func test_the_moonlit_sea_and_the_day_hide_nobody() -> void:
 	assert_false(dark.hides(Vector2(5000.0, 5000.0)))
 
 
-func test_a_friend_in_the_fog_is_hidden_past_what_one_sees() -> void:
-	var fog: WeatherData = null
+func _fog() -> WeatherData:
 	for id: StringName in GameState.content.list_ids(&"weather"):
 		var kind := GameState.content.get_entry(&"weather", id) as WeatherData
 		if kind != null and kind.visibility_tiles > 0:
-			fog = kind
-	assert_not_null(fog)
+			return kind
+	fail_test("no weather hides anything")
+	return null
+
+
+func test_a_friend_in_the_fog_is_hidden_past_what_one_sees() -> void:
+	var fog: WeatherData = _fog()
 	var sky: WorldSky = WeatherManager.sky
 	assert_false(FogOverlay.hides(sky, Vector2.ZERO, Vector2(900.0, 0.0)))
 	sky.weather.current = fog
@@ -443,6 +481,28 @@ func test_a_friend_in_the_fog_is_hidden_past_what_one_sees() -> void:
 	assert_true(HardToSee.is_so(hud.session, 1, friend), "so their name goes over them")
 	friend.global_position = hud.session.body(1).global_position + Vector2(16.0, 0.0)
 	assert_false(HardToSee.is_so(hud.session, 1, friend))
+
+
+# FogOverlay clears the ground round whoever this screen follows.
+func test_whoever_watches_a_friend_reads_the_names_of_those_hidden_from_them() -> void:
+	var sky: WorldSky = WeatherManager.sky
+	sky.weather.current = _fog()
+	sky.weather.current_left_s = sky.weather.current.duration_s
+	var hud := _party(3)
+	var session: CoopSession = hud.session
+	var far := Vector2((sky.weather.current.visibility_tiles + 1) * 16.0, 0.0)
+	session.body(2).global_position = session.body(1).global_position + far * 3.0
+	session.body(3).global_position = session.body(2).global_position + far
+	for gone: String in ["dead", "on the next shore"]:
+		session.body(1).meters.dead = gone == "dead"
+		session.body(1).left_island = gone != "dead"
+		session.watched = session.body(2)
+		assert_true(HardToSee.is_so(session, 1, session.body(3)), gone)
+		assert_false(HardToSee.is_so(session, 1, session.body(2)), "%s: the one they watch stands in the clear" % gone)
+		session.body(3).global_position = session.body(1).global_position
+		assert_true(HardToSee.is_so(session, 1, session.body(3)), "%s: beside one's own body is as far from them" % gone)
+		session.body(3).global_position = session.body(2).global_position + far
+	session.watched = null
 
 
 func test_the_crab_of_the_dead_has_its_players_colour() -> void:
