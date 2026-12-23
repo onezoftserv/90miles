@@ -14,3 +14,4 @@
 - [x] 2.1 Cards and lines corrected in both languages
 - [x] 2.2 `docs/ITEMS.md` and `docs/BESTIARY.md` where they repeated it
 - [x] 3.1 `test_lo_armado_cumple.gd`, `test_lo_armado_cumple_solo.gd` (1 player, offline), `test_lo_armado_cumple_net.gd`
+- [x] 4.1 Second reading: a weapon whose last use breaks in the blow is no bare hand; a flare's or a lamp's dimmed slot brightens where it may be used; the oyster roots' place, the king tide's warning and the line of a lamp in the water say what is true

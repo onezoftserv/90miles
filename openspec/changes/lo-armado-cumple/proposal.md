@@ -22,11 +22,11 @@ The game keeps the promise:
 - **A man o' war** stings the bare hand that strikes it, also when that blow kills it.
 - **The libreta** says under each thing made on the ground what it is for and what ruins it. Ten descriptions were written for things no bench lists, and nobody could read them; nine are read there now (what the raft takes was already in the list of ways out).
 
-The words change: the cards of the gloves, the oysters, the rag, the torch, the flare, the tarp and the sandals; the recipes of the snare and the rack; the line of a robbed trap; the land crab's and the man o' war's notes and the death tip.
+The words change: the cards of the gloves, the oysters, the rag, the torch, the flare, the tarp and the sandals; the recipes of the snare and the rack; the line of a robbed trap; the land crab's and the man o' war's notes and the death tip; the oyster roots' place, which promised that a knife saves the hand; and the king tide's warning, which now speaks of what lies loose.
 
 ## Impact
 
-- Specs: creatures-ai, crafting-inventory, weather-daynight, survival-meters, libreta, inventory-hud (requirements modified).
-- Code: `night_thief.gd`, `drift_trap.gd`, `creature.gd`, `tide_keeper.gd`, `hueco.gd`, `rain_catcher.gd`, `tendedero.gd`, `trap_keeper.gd`, `rest_keeper.gd`, `light_keeper.gd`, `item_user.gd`, `recetario.gd`, `libreta_page.gd`; data in items, creatures, recipes and `hud_text.tres`.
+- Specs: creatures-ai, crafting-inventory, weather-daynight, survival-meters, libreta, inventory-hud, content-data (requirements modified).
+- Code: `night_thief.gd`, `drift_trap.gd`, `creature.gd`, `tide_keeper.gd`, `hueco.gd`, `rain_catcher.gd`, `tendedero.gd`, `trap_keeper.gd`, `rest_keeper.gd`, `light_keeper.gd`, `item_user.gd`, `inventory_strip.gd`, `pelea.gd`, `recetario.gd`, `libreta_page.gd`; data in items, creatures, recipes and `hud_text.tres`.
 - One new synced value: whether what hangs on a rack has rotted.
 - One player offline gets all of it; nothing asks for a second.
