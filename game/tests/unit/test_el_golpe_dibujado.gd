@@ -87,7 +87,7 @@ func test_the_cut_trail_joins_itself_and_is_whole() -> void:
 	autofree(keeper)
 	keeper.tuning = TrochaTuning.standard()
 	var art: Texture2D = keeper.tuning.trail_art
-	assert_eq(art.get_size(), Vector2(16, 2) * TrochaKeeper.TILE, "a column for each way of going on, two rows of marks")
+	assert_eq(art.get_size(), Vector2(16, 3) * TrochaKeeper.TILE, "a column for each way of going on, two rows of marks, and the knot's row")
 	for cell: Vector2i in [Vector2i(3, 3), Vector2i(4, 3), Vector2i(4, 4)]:
 		keeper._add(cell)
 	assert_eq(keeper.sides(Vector2i(3, 3)), 2, "on to the east")
@@ -95,11 +95,18 @@ func test_the_cut_trail_joins_itself_and_is_whole() -> void:
 	assert_eq(keeper.sides(Vector2i(4, 4)), 1, "back to the north")
 	assert_eq(keeper.tile_of(Vector2i(4, 4)), Rect2(16, 0, 16, 16))
 	assert_eq(keeper.tile_of(Vector2i(4, 3)), Rect2(12 * 16, 16, 16, 16), "its neighbour has other marks")
+	assert_eq(keeper.knots(), [] as Array[Vector2i], "three cells of a corner leave nothing uncut between them")
+	keeper._add(Vector2i(3, 4))
+	assert_eq(keeper.knots(), [Vector2i(4, 4)] as Array[Vector2i], "the middle of a patch of four is mud too")
 	var image: Image = art.get_image()
+	assert_eq(image.get_pixelv(Vector2i(TrochaKeeper.KNOT.get_center())).a, 1.0, "the knot covers the middle")
 	for shape: int in 16:
 		for row: int in 2:
 			var at := Vector2i(shape, row) * 16
 			assert_eq(image.get_pixelv(at + Vector2i(8, 8)).a, 1.0, "mud in the middle of %d" % shape)
-			var edges: Array[Vector2i] = [Vector2i(8, 0), Vector2i(15, 8), Vector2i(8, 15), Vector2i(0, 8)]
+			# A chopped stalk may stand on a closed side, a pixel wide; the trail itself goes out six wide.
+			var edges: Array[Vector2i] = [Vector2i(5, 0), Vector2i(15, 5), Vector2i(5, 15), Vector2i(0, 5)]
 			for side: int in 4:
-				assert_eq(image.get_pixelv(at + edges[side]).a > 0.0, (shape & (1 << side)) != 0, "shape %d reaches side %d only where the trail goes on" % [shape, side])
+				var along: Vector2i = Vector2i(1, 0) if side % 2 == 0 else Vector2i(0, 1)
+				var mud: bool = range(6).all(func(step: int) -> bool: return image.get_pixelv(at + edges[side] + along * step).a > 0.0)
+				assert_eq(mud, (shape & (1 << side)) != 0, "shape %d reaches side %d only where the trail goes on" % [shape, side])

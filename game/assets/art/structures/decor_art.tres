@@ -26,7 +26,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/colonia_de_aves.png" id="22_bird_colony"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/cueva_radio.png" id="23_radio_cave"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/mojon.png" id="24_cairn"]
-[ext_resource type="Texture2D" path="res://assets/art/structures/pocetas.png" id="25_rock_pools"]
+[ext_resource type="Texture2D" path="res://assets/art/terrain/pocetas.png" id="25_rock_pools"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/casuarinas.png" id="26_grove"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/campo_de_restos.png" id="27_wreck_field"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/planta_electrica.png" id="28_generator_shed"]
@@ -36,6 +36,11 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/caseta_alquiler.png" id="40_rental_shack"]
 [ext_resource type="PackedScene" path="res://scenes/art/faro_tower.tscn" id="32_faro_scene"]
 [ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_64x12.png" id="41_shack_shadow"]
+[ext_resource type="PackedScene" path="res://scenes/art/muelle_faro.tscn" id="bv_faro_dock"]
+[ext_resource type="PackedScene" path="res://scenes/art/muelle_pescadores.tscn" id="bv_village_dock"]
+[ext_resource type="PackedScene" path="res://scenes/art/lancha_turistica.tscn" id="bv_tour_boat"]
+[ext_resource type="PackedScene" path="res://scenes/art/lancha_de_pasaje.tscn" id="bv_passenger_launch"]
+[ext_resource type="PackedScene" path="res://scenes/art/campo_de_restos.tscn" id="bv_wreck_field"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/muelle_pescadores.png" id="33_village_dock"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/balsa_vacia.png" id="be_empty_raft"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/balsa_marcada.png" id="be_marked_raft"]
@@ -61,11 +66,11 @@ region = Rect2(16, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_half_raft"]
 atlas = ExtResource("10_raft_site")
-region = Rect2(64, 0, 64, 32)
+region = Rect2(96, 0, 96, 64)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_holed_boat"]
 atlas = ExtResource("11_boat_deck")
-region = Rect2(128, 0, 64, 32)
+region = Rect2(192, 0, 96, 80)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_smoke"]
 animations = [{
@@ -166,6 +171,7 @@ offset = Vector2(0, 8)
 script = ExtResource("2_look")
 decor_id = &"red_fantasma"
 texture = ExtResource("13_net")
+offset = Vector2(0, 14)
 
 [sub_resource type="Resource" id="Resource_haul_out"]
 script = ExtResource("2_look")
@@ -187,7 +193,7 @@ script = ExtResource("2_look")
 decor_id = &"lighthouse_dock"
 upright = true
 texture = ExtResource("16_faro_dock")
-offset = Vector2(0, 8)
+scene = ExtResource("bv_faro_dock")
 
 [sub_resource type="Resource" id="Resource_faro_garden"]
 script = ExtResource("2_look")
@@ -201,7 +207,7 @@ script = ExtResource("2_look")
 decor_id = &"lancha_turistica"
 upright = true
 texture = ExtResource("18_tour_boat")
-offset = Vector2(0, 8)
+scene = ExtResource("bv_tour_boat")
 
 [sub_resource type="Resource" id="Resource_hardwood"]
 script = ExtResource("2_look")
@@ -214,6 +220,7 @@ offset = Vector2(0, 8)
 script = ExtResource("2_look")
 decor_id = &"cangrejal"
 texture = ExtResource("20_crab_mounds")
+offset = Vector2(0, 14)
 
 [sub_resource type="Resource" id="Resource_skiff_stake"]
 script = ExtResource("2_look")
@@ -245,6 +252,7 @@ offset = Vector2(0, 8)
 script = ExtResource("2_look")
 decor_id = &"pocetas"
 texture = ExtResource("25_rock_pools")
+offset = Vector2(0, 8)
 
 [sub_resource type="Resource" id="Resource_grove"]
 script = ExtResource("2_look")
@@ -258,7 +266,7 @@ script = ExtResource("2_look")
 decor_id = &"campo_de_restos"
 upright = true
 texture = ExtResource("27_wreck_field")
-offset = Vector2(0, 8)
+scene = ExtResource("bv_wreck_field")
 
 [sub_resource type="Resource" id="Resource_generator_shed"]
 script = ExtResource("2_look")
@@ -276,15 +284,16 @@ texture = ExtResource("29_rusted_well")
 [sub_resource type="Resource" id="Resource_village_dock"]
 script = ExtResource("2_look")
 decor_id = &"muelle"
+upright = true
 texture = ExtResource("33_village_dock")
-offset = Vector2(-32, 4)
+scene = ExtResource("bv_village_dock")
 
 [sub_resource type="Resource" id="Resource_passenger_launch"]
 script = ExtResource("2_look")
 decor_id = &"lancha_de_pasaje"
 upright = true
 texture = ExtResource("30_passenger_launch")
-offset = Vector2(0, 8)
+scene = ExtResource("bv_passenger_launch")
 
 [sub_resource type="Resource" id="Resource_blue_hole"]
 script = ExtResource("2_look")

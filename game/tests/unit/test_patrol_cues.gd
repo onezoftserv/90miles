@@ -331,7 +331,10 @@ func test_the_look_draws_a_hull_and_a_cone_rotated_to_the_beam_only_while_the_li
 	look.step(0.0)
 	assert_true(look.hull_visible, "the hull in its lap")
 	assert_true(look.hull.visible, "the launch's sprite (art-guardacostas D3)")
-	assert_eq(look.hull.offset, GuardacostasArt.standard().hull_offset(look.mirrored), "its lamp on the boat")
+	assert_eq(look.hull.position + look.hull.offset, GuardacostasArt.standard().hull_offset(look.mirrored), "its lamp on the boat")
+	# barcos-de-verdad: its water line is well south of its lamp, and who swims between the two is behind it.
+	assert_eq(look.hull.position.y, float(GuardacostasArt.standard().hull_water_row - GuardacostasArt.standard().hull_lamp_px.y) - PatrolLook.AFLOAT_PX, "sorted by where it floats")
+	assert_true(boat.y_sort_enabled and look.y_sort_enabled, "in the same order as the swimmers")
 	assert_true(boat.light_on)
 	assert_true(look.light.visible, "the light is on at night")
 	assert_almost_eq(look.light.rotation, deg_to_rad(boat.beam), 0.0001, "rotated to the beam")

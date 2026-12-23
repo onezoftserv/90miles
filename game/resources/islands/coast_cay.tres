@@ -101,7 +101,7 @@ text_en = "\"THE WORM LEAVES, THE HOMELAND STAYS,\" and under it, in charcoal: \
 [sub_resource type="Resource" id="Resource_sign_c"]
 script = ExtResource("4_sign")
 glyph = "c"
-look = &"slogan"
+look = &"muro_vigilancia"
 text_es = "«VIGILANCIA REVOLUCIONARIA» — y la garita vacía. Debajo, rayado con un clavo: «Los guardias se mudaron pa'l guardacostas. Si te alumbra, amárrate pegao al piso o rema pa'l lado oscuro»."
 text_en = "\"REVOLUTIONARY VIGILANCE,\" over an empty guard post. Under it, scratched with a nail: \"The guards moved to the cutter. If its light finds you, tie yourself down flat or paddle for the dark side.\""
 

@@ -146,26 +146,31 @@ func test_the_boat_floats_off_the_beach_it_is_called_from() -> void:
 	var drawn := boat.get_node(NodePath(RouteSightingLook.NODE_NAME)) as RouteSightingLook
 	drawn.visible = false
 	drawn.step()
-	assert_eq(drawn.offset, art.offset_for(boat.route.vessel) + drawn.shift)
+	assert_eq(drawn.offset, art.offset_for_route(boat.route))
+	assert_eq(drawn.position, drawn.shift, "it sorts by where it lies")
 	assert_lte(drawn.shift.length(), art.keeps_off[BOAT] + 1.0)
 	assert_eq(boat.position, IslandLayout.cell_center(CreatureNav.cell_of(boat.position)), "it is still called from its cell")
-	var size: Vector2 = art.fishing_boat.get_frame_texture(SightingArt.BOAT_IDLE, 0).get_size()
-	assert_eq(SightingArt._ashore(boat.position + drawn.offset, size, session.terrain), 0, "all of it on water")
+	var hull: Rect2 = art.afloat_rect(boat.route)
+	hull.position += boat.position + drawn.shift
+	assert_eq(SightingArt._ashore(hull, session.terrain), 0, "all of its hull on water")
 	look.step(0.0)
 	assert_eq(look.patch().position, art.mirror_patch.position + drawn.shift, "the sun falls on it where it is drawn")
 
 
-func test_the_step_out_is_the_shortest_and_a_wreck_takes_none() -> void:
+func test_the_step_out_is_the_shortest_and_only_a_named_route_takes_one() -> void:
 	# Sand from x 5 on, the sea west of it; the boat's cell is the last of the water.
 	var ground := GridTerrain.new()
 	for y: int in 12:
-		for x: int in 12:
+		for x: int in range(-8, 12):
 			ground.set_cell(Vector2i(x, y), T.SHALLOWS if x < 5 else T.BEACH)
 	var art := SightingArt.standard()
 	var at: Vector2 = IslandLayout.cell_center(Vector2i(4, 6))
 	var route := GameState.content.get_entry(&"routes", BOAT) as RouteData
 	var step: Vector2 = art.shift_for(route, at, ground)
-	assert_eq(step, Vector2(-16.0, 0.0), "straight out, and no further than it takes")
-	assert_eq(art.shift_for(route, IslandLayout.cell_center(Vector2i(2, 6)), ground), Vector2.ZERO, "already afloat")
+	assert_eq(step, Vector2(-40.0, 0.0), "straight out, and no further than its hull takes")
+	assert_eq(art.shift_for(route, IslandLayout.cell_center(Vector2i(1, 6)), ground), Vector2.ZERO, "already afloat")
+	# barcos-de-verdad: the launch that ran aground is as long, and lies in the water like the rest.
 	var wreck := GameState.content.get_entry(&"routes", &"wreck_repair") as RouteData
-	assert_eq(art.shift_for(wreck, at, ground), Vector2.ZERO, "a wreck lies where it lies")
+	assert_eq(art.shift_for(wreck, at, ground), step, "a hull is never drawn over the sand")
+	var car := GameState.content.get_entry(&"routes", &"almendron") as RouteData
+	assert_eq(art.shift_for(car, at, ground), Vector2.ZERO, "the car on its drums stays where it is")

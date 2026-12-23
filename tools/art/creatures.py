@@ -19,7 +19,7 @@ download folder, and nothing at all when a sheet is refused. Run again on the sa
 the same PNGs byte for byte.
 
 Usage: python -I tools/art/creatures.py [--packs <dir>] [--recipe tools/art/creature_sheets.json]
-       [--fixes tools/art/fixes/creatures] [--out game/assets/art]
+       [--fixes tools/art/fixes/creatures] [--out game/assets/art] [--only <sheet> ...]
 """
 import argparse
 import json
@@ -56,6 +56,16 @@ def load_recipe(path=DEFAULT_RECIPE):
     if not isinstance(recipe, dict) or not isinstance(recipe.get("sheets"), list):
         raise CreatureArtError(f"{path} has no \"sheets\" list")
     return recipe
+
+
+def only(recipe, names):
+    """The recipe with the sheets of `names` alone (manzanillo_arbol, as its "id" has it); all of them for none."""
+    if not names:
+        return recipe
+    missing = set(names) - {sheet.get("id") for sheet in recipe["sheets"]}
+    if missing:
+        raise CreatureArtError(f"no sheet named {', '.join(sorted(missing))} in the recipe")
+    return dict(recipe, sheets=[sheet for sheet in recipe["sheets"] if sheet.get("id") in names])
 
 
 def need(entry, key, where):
@@ -171,8 +181,8 @@ def hand_layer(layer, fixes, size, where):
     return piece
 
 
-def outline_problems(image, outline, cell, name):
-    """Each frame cell's edge pixels that are not an outline colour, as messages."""
+def outline_problems(image, outline, cell, name, loose=()):
+    """Each frame cell's edge pixels that are not an outline colour, as messages; `loose` parts have none."""
     problems = []
     width, height = cell
     for top in range(0, image.height, height):
@@ -181,14 +191,14 @@ def outline_problems(image, outline, cell, name):
             for y in range(top, top + height):
                 for x in range(left, left + width):
                     pixel = image.get(x, y)
-                    if not pixel[3] or pixel[:3] in outline or (x, y) in foam:
+                    if not pixel[3] or pixel[:3] in outline or (x, y) in foam or rim.is_loose(loose, y - top, pixel):
                         continue
                     if any(not (left <= x + dx < left + width and top <= y + dy < top + height) or not image.alpha(x + dx, y + dy) for dx, dy in NEIGHBOURS):
                         problems.append(f"{name}: {png.colour_hex(pixel[:3])} at ({x}, {y}) is on the edge of cell ({left // width}, {top // height}) and not an outline colour")
     return problems
 
 
-def checked(image, name, allowed, outline, cell):
+def checked(image, name, allowed, outline, cell, loose=()):
     for y in range(image.height):
         for x in range(image.width):
             pixel = image.get(x, y)
@@ -196,7 +206,7 @@ def checked(image, name, allowed, outline, cell):
                 raise CreatureArtError(f"{name}: a half-transparent pixel at ({x}, {y})")
             if pixel[3] and pixel[:3] not in allowed:
                 raise CreatureArtError(f"{name}: {png.colour_hex(pixel[:3])} at ({x}, {y}) is not in the master palette")
-    problems = outline_problems(image, outline, cell, name)
+    problems = outline_problems(image, outline, cell, name, loose)
     if problems:
         raise CreatureArtError(f"{problems[0]} ({len(problems)} pixels in all)")
     return image
@@ -222,9 +232,10 @@ def build_sheet(entry, sources, fixes, allowed, outline):
         forced = colour(entry["outline"], sheet_id)
         if forced not in outline:
             raise CreatureArtError(f"{sheet_id}: its outline {png.colour_hex(forced)} is not an outline colour")
+    loose = rim.loose_parts(entry.get("loose"))
     if entry.get("rim", False):
-        sheet = rim.rim(sheet, sorted(outline), cell=tuple(cell), outline=forced, foam=True)
-    return f"{FOLDER}/{sheet_id}.png", checked(sheet, sheet_id, allowed, outline, cell)
+        sheet = rim.rim(sheet, sorted(outline), cell=tuple(cell), outline=forced, foam=True, loose=loose)
+    return f"{FOLDER}/{sheet_id}.png", checked(sheet, sheet_id, allowed, outline, cell, loose)
 
 
 def _out_folder(out, packs):
@@ -253,9 +264,10 @@ def main(argv=None):
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
     parser.add_argument("--tuning", default=str(palette.TUNING), help="art_tuning.tres, for the outline set")
+    parser.add_argument("--only", nargs="+", metavar="NAME", help="build these sheets of the recipe and leave the others as they are")
     args = parser.parse_args(argv)
     try:
-        build(load_recipe(args.recipe), args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set(args.tuning))
+        build(only(load_recipe(args.recipe), args.only), args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set(args.tuning))
     except (CreatureArtError, png.PngError) as error:
         print(f"creatures: {error}", file=sys.stderr)
         return 1

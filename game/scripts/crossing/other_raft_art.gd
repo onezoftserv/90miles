@@ -6,9 +6,9 @@ extends RefCounted
 
 const RAFT: SpriteFrames = preload("res://assets/art/structures/raft_frames.tres")
 const SEATED: StringName = &"crouch_down"
-const SIZE: Vector2i = Vector2i(64, 48)
+const SIZE: Vector2i = Vector2i(96, 78)
 ## Where each person's frame goes, the ones behind first.
-const SEATS: Array[Vector2i] = [Vector2i(16, 2), Vector2i(2, 6), Vector2i(30, 6)]
+const SEATS: Array[Vector2i] = [Vector2i(32, 8), Vector2i(12, 18), Vector2i(51, 19)]
 
 # Look ids joined -> the composed texture.
 static var _made: Dictionary[String, Texture2D] = {}

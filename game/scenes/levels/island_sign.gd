@@ -28,6 +28,8 @@ var poi_id: StringName = &""
 # The level makes signs with new(), so the sign post's look is added here (drawing only).
 func _init() -> void:
 	add_child(StructureLook.create())
+	# los-trastos-del-monte: it shows through a tall picture before it (SeeThrough.PLAIN_SIGHT).
+	add_to_group(&"in_plain_sight")
 
 
 func _ready() -> void:

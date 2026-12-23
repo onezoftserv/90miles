@@ -27,6 +27,8 @@ var icon: Sprite2D = null
 
 static func create(load_item: StringName, at: Vector2, keeper: Node) -> HeavyLoad:
 	var made := HeavyLoad.new()
+	# los-trastos-del-monte: it shows through a tall picture before it (SeeThrough.PLAIN_SIGHT).
+	made.add_to_group(&"in_plain_sight")
 	made.item_id = load_item
 	made.position = at
 	made.net_target = at

@@ -8,10 +8,10 @@ extends RefCounted
 const BLOCK_SALT: int = 0x51f15e
 const PICK_SALT: int = 0x2c1b3c
 const LOOK_SALT: int = 7919
-## A tall piece is up to three cells wide and three high, standing on its cell's middle: the feet it
-## would cover are up to one cell to the side and this many rows behind it.
+## A tall piece is up to three and a half cells wide and four and a half high, standing on its cell's
+## middle: the feet it would cover are up to one cell to the side and this many rows behind it.
 const COVER_SIDE: int = 1
-const COVER_ROWS: int = 2
+const COVER_ROWS: int = 3
 ## Room round a place (a POI, a sign, the bench, the raft's site, a roof): nothing tall this near.
 const PLACE_ROOM: int = 2
 
@@ -59,8 +59,10 @@ static func piece_at(seed_value: int, cell: Vector2i, look: GrowthLook) -> int:
 
 
 ## The cells of `built` where nothing grows (`clear`: whatever it was drawn with stands or lies there)
-## and where nothing tall does (`open`: it would cover one of those, or crowd a place).
-static func clearings(built: IslandLayout) -> Array[Dictionary]:
+## and where nothing tall does (`open`: it would cover one of those, or crowd a place). `catalog` holds the
+## places: the thread that makes the next island passes its own, never the game's (cada-hilo-con-lo-suyo).
+static func clearings(built: IslandLayout, catalog: ContentCatalog = null) -> Array[Dictionary]:
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var clear: Dictionary[Vector2i, bool] = built.taken_cells()
 	var open: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in clear:
@@ -80,4 +82,30 @@ static func clearings(built: IslandLayout) -> Array[Dictionary]:
 				open[near] = true
 				if absi(x) <= 1 and absi(y) <= 1:
 					clear[near] = true
+	# los-trastos-del-monte: no bush in the hotel's pool.
+	for id: StringName in built.poi_cells:
+		var poi := content.get_entry(&"pois", id) as PoiData if content != null else null
+		for cell: Vector2i in pit_cells(poi, built.poi_cells[id]):
+			clear[cell] = true
+	# la-balsa-de-verdad: nor through the deck of the raft that lies ashore, or over it.
+	for cell: Vector2i in RaftBed.under(built.terrain, built.raft_site):
+		clear[cell] = true
+		for y: int in range(0, COVER_ROWS + 1):
+			for x: int in range(-COVER_SIDE, COVER_SIDE + 1):
+				open[cell + Vector2i(x, y)] = true
 	return [clear, open]
+
+
+## los-trastos-del-monte: the cells the picture of `poi`'s flat fitting (PoiData.fitting_flat) lies on when
+## it stands at `cell`; none for a place that stands.
+static func pit_cells(poi: PoiData, cell: Vector2i) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	if poi == null or not poi.fitting_flat or poi.fitting_frames == null:
+		return found
+	var frames: SpriteFrames = poi.fitting_frames
+	var size: Vector2 = frames.get_frame_texture(frames.get_animation_names()[0], 0).get_size()
+	var side: int = ceili((size.x - IslandLayout.TILE) / 2.0 / IslandLayout.TILE)
+	for y: int in range(-ceili((size.y - IslandLayout.TILE / 2.0) / IslandLayout.TILE), 1):
+		for x: int in range(-side, side + 1):
+			found.append(cell + Vector2i(x, y))
+	return found

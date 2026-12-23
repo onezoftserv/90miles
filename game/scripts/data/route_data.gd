@@ -135,6 +135,10 @@ enum DumpTrigger {
 ## its last already in (the car's fittings stay; it wants a fresh fuel jug), and one unit of each item
 ## that last step takes is laid on the island. Off on every route but the almendrón.
 @export var beached_on_arrival: bool = false
+## a-remolque: a boat that brings the party's finished raft along in tow, tied astern: if it lands whole,
+## the raft left standing on the island is beached on the next as one that crossed. Off on every route
+## that has no boat to pull with (swimmers, a board, La Vieja) and on the raft itself.
+@export var tows_raft: bool = false
 ## Landing spread in tiles, minimum and maximum (crossing "Arrival scatter"). The default (0, 5)
 ## lands riders on the landing cells; a wider one, such as the board's (10, 20), puts each rider
 ## on a beach cell within that range of every rider already placed.

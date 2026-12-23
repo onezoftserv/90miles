@@ -7,5 +7,5 @@
 script = ExtResource("1_art")
 frames = ExtResource("2_frames")
 gap_px = 6.0
-top_px = -18.0
+top_px = -43.0
 reach_tiles = 6
