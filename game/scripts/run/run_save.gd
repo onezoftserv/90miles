@@ -141,8 +141,8 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 	state[&"timed"] = now["timed"]
 	state[RunSnapshot.PLAYER][&"falls"] = now["falls"]
 	# los-recuerdos-hablan: what has spoken on this island too (a file from before has no such list).
-	if now.get("heard") is Array:
-		state[RunSnapshot.PLAYER][&"keepsakes_heard"] = now["heard"]
+	if now.get("keepsakes_heard") is Array:
+		state[RunSnapshot.PLAYER][&"keepsakes_heard"] = now["keepsakes_heard"]
 	var lent: Dictionary = state.get(RunSnapshot.OFICIO, {}).get(&"_lent", {})
 	for id: StringName in lent:
 		lent[id] = mini(lent[id], now["lent"].get(id, 0))
