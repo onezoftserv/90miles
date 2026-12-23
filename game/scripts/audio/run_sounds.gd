@@ -222,7 +222,8 @@ func _step_thunder(delta: float) -> void:
 
 
 func _step_patrol() -> void:
-	var eye: Vector2 = _body.global_position if is_instance_valid(_body) else Vector2.ZERO
+	var ear: Variant = EarSpot.at(session, local_peer)
+	var eye: Vector2 = ear as Vector2 if ear != null else Vector2.ZERO
 	var loudest: float = 0.0
 	# lo-que-no-suena: a patrol whose motor is another loop (the jet-ski) is heard on that loop,
 	# the loudest of its kind; every other loop heard before falls silent when none is near.
@@ -301,9 +302,10 @@ func _step_cutter() -> void:
 
 
 func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
-	if result == null or not result.riders.has(local_peer):
+	var ear_peer: int = EarSpot.peer(session, local_peer)
+	if result == null or not result.riders.has(ear_peer):
 		return
-	var rider: Dictionary = result.riders[local_peer]
+	var rider: Dictionary = result.riders[ear_peer]
 	if bool(rider.get("dead", false)):
 		return
 	# el-megafono: the ram ends the crossing in the step it comes, so its arrest line is the

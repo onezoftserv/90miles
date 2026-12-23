@@ -22,3 +22,9 @@ One offline player hears with their own ears, alive and dead: `watched` is never
 ## Risks
 
 - **A listener that is written later and looks up the own body.** The rule is in the spec and in `EarSpot`'s own words, and the review of a new listener starts there.
+
+## What the second reading changed (2026-12-22)
+
+- Six older sounds still asked the own body: the patrol's motor, the end of a crossing, a coconut, a bolt, a nest and an animal that gives up. A fire, the drone, the plane and the radio measured from the friend while a crab walked elsewhere.
+- On boards each has a hull of their own: turning from one friend to another is no hit and no mending.
+- `EarSpot` names no class that a creature does not know already. With `Cangrejos` in it, the creatures' scene led back to the island's while that was being read, and the raft's building site was missing. A test holds the site.

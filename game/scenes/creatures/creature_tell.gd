@@ -175,8 +175,8 @@ func _on_screen(creature: Creature) -> bool:
 	var session := CoopSession.of(creature)
 	if session == null:
 		return true
-	var mine: PlayerBody = session.body(multiplayer.get_unique_id())
-	if mine == null:
+	var ear: Variant = EarSpot.at(session, multiplayer.get_unique_id())
+	if ear == null:
 		return false
-	var gap: Vector2 = (creature.global_position - mine.global_position).abs()
+	var gap: Vector2 = (creature.global_position - (ear as Vector2)).abs()
 	return gap.x <= HEAR_PX.x and gap.y <= HEAR_PX.y

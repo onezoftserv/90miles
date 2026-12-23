@@ -20,6 +20,8 @@ const STANDARD_PATH: String = "res://resources/corner_sounds.tres"
 @export var wear_id: StringName = &"wear_on"
 @export_range(-24.0, 0.0) var wear_off_db: float = -4.0
 @export var wear_off_pitch: float = 0.82
+## Seconds after a body is first seen before what it wears is news: a kept bag comes a moment later.
+@export var settle_s: float = 2.0
 ## The patrol's crew in the water, again and again while they swim.
 @export var swim_id: StringName = &"swim_party"
 @export var swim_gap_s: Vector2 = Vector2(5.0, 11.0)
@@ -38,6 +40,6 @@ func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
 	if swim_gap_s.x <= 0.0 or swim_gap_s.y < swim_gap_s.x:
 		found.append("the pause between two splashes must be above 0 and rise")
-	if wear_off_pitch <= 0.0:
-		found.append("its pitch must be above 0")
+	if wear_off_pitch <= 0.0 or settle_s < 0.0:
+		found.append("its pitch must be above 0, and its seconds not below")
 	return found

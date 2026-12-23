@@ -14,8 +14,8 @@ class Ear extends Node:
 	## Each one-shot: [id, db, pan, pitch].
 	var shots: Array[Array] = []
 
-	func play_sfx_at(id: StringName, db: float = 0.0, pan: float = 0.0, pitch: float = 1.0, _take: int = -1) -> void:
-		shots.append([id, db, pan, pitch])
+	func play_sfx_at(id: StringName, db: float = 0.0, pan: float = 0.0, pitch: float = 1.0, _take: int = -1, guard: StringName = &"") -> void:
+		shots.append([id, db, pan, pitch, guard])
 
 
 var settings_path: String = UserTmp.path("test_los_pasos_ajenos_solo.cfg")
@@ -128,6 +128,23 @@ func test_nobody_steps_who_stands_or_is_put_somewhere() -> void:
 	assert_eq(_heard(), NONE)
 
 
+func test_a_friend_aboard_walks_on_the_deck() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 60.0)
+	var steps := CompanySounds.new()
+	steps.out.audio = ear
+	add_child_autofree(steps)
+	steps.set_process(false)
+	steps.bind(crossing.session(), CoopSession.HOST_ID)
+	var friend := crossing.body_of(2)
+	for i: int in 16:
+		friend.position.x += 2.0 if i % 8 < 4 else -2.0
+		steps.step(STEP_S)
+	assert_gt(ear.shots.size(), 0)
+	for shot: Array in ear.shots:
+		assert_eq(shot[0], crossing.route.deck_step_id, "and not on sand")
+		assert_eq(shot[4], StringName("others_%s" % crossing.route.deck_step_id), "counted apart from your own")
+
+
 func test_a_companion_walks_on_the_ground_under_them_and_softer_than_you() -> void:
 	var friend := (load(CompanionBody.SCENE_PATH) as PackedScene).instantiate() as CompanionBody
 	session.entities.add_child(friend)
@@ -142,6 +159,22 @@ func test_a_companion_walks_on_the_ground_under_them_and_softer_than_you() -> vo
 	for shot: Array in ear.shots:
 		assert_true(shot[0] == ground.land_cue_id or ground.ground_cue_ids.values().has(shot[0]), "%s is a step" % shot[0])
 		assert_lt(float(shot[1]), ground.walk_db, "softer than the listener's own")
+
+
+func test_a_friends_step_never_takes_the_place_of_your_own() -> void:
+	var manager: Node = (load("res://scripts/autoload/audio_manager.gd") as Script).new()
+	var now_s: Array[float] = [10.0]
+	manager.clock = func() -> float: return now_s[0]
+	add_child_autofree(manager)
+	watch_signals(manager)
+	var out := CueOut.new()
+	out.audio = manager
+	out.play(&"footstep", -20.0, 0.5, 1.0, &"others_footstep")
+	now_s[0] += 0.05
+	manager.play_sfx(&"footstep")
+	assert_signal_emit_count(manager, "sfx_played", 2, "both feet are heard")
+	out.play(&"footstep", -20.0, -0.5, 1.0, &"others_footstep")
+	assert_signal_emit_count(manager, "sfx_played", 2, "a crowd's are one at a time")
 
 
 func test_whoever_sleeps_snores_now_and_then() -> void:

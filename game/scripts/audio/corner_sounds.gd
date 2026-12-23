@@ -29,6 +29,8 @@ var _box_falls: bool = false
 var _splash_s: float = -1.0
 var _body: PlayerBody = null
 var _worn: Dictionary[StringName, bool] = {}
+# Seconds this body has been followed.
+var _dressed_s: float = 0.0
 var _act_shown: bool = false
 var _bound: bool = false
 
@@ -62,7 +64,7 @@ func step(delta: float) -> void:
 	_step_lookouts()
 	_step_box()
 	_step_swim(delta)
-	_step_worn()
+	_step_worn(delta)
 	_step_act()
 
 
@@ -133,11 +135,13 @@ func _step_swim(delta: float) -> void:
 	out.place(tuning.swim_id, session.to_global(swim.anchor_px))
 
 
-func _step_worn() -> void:
+func _step_worn(delta: float) -> void:
 	var body: PlayerBody = session.body(local_peer)
 	if not is_instance_valid(body) or body.inventory == null:
 		_body = null
 		return
+	# A kept bag, and a joiner's, comes a moment after the body: what is in it was worn already.
+	_dressed_s = _dressed_s + delta if body == _body else 0.0
 	var worn: Dictionary[StringName, bool] = {}
 	var held: Dictionary[StringName, bool] = {}
 	for slot: InventorySlot in body.inventory.slots:
@@ -146,7 +150,7 @@ func _step_worn() -> void:
 		held[slot.item_id] = true
 		if slot.worn:
 			worn[slot.item_id] = true
-	if body == _body:
+	if _dressed_s > tuning.settle_s:
 		# One sound for a hat that takes another's place; what is worn no more because it is gone (the wind, a
 		# tumble, a gift) is told by whoever took it.
 		if worn.keys().any(func(id: StringName) -> bool: return not _worn.has(id)):
@@ -160,7 +164,9 @@ func _step_worn() -> void:
 # --- the journey ----------------------------------------------------------------------------------
 
 func _step_act() -> void:
-	var shown: bool = is_instance_valid(miles) and miles.is_visible_in_tree() and miles.announcing()
-	if shown and not _act_shown:
+	# A note may cover the row while the name is up: it comes back, and is not news twice.
+	if not is_instance_valid(miles) or not miles.announcing():
+		_act_shown = false
+	elif not _act_shown and miles.is_visible_in_tree():
+		_act_shown = true
 		out.play(tuning.act_id)
-	_act_shown = shown

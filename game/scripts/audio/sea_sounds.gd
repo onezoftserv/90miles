@@ -28,6 +28,8 @@ var out := CueOut.new()
 # The crossing last read (its instance id, 0 for none) and what it showed, and the most its leaks can
 # have drained since its hull last changed.
 var _key: int = 0
+# Whose ride it was: on a board route each has a vessel of their own, and whoever watches may turn to another.
+var _ear: int = 0
 var _at_s: float = 0.0
 var _drained: float = 0.0
 var _value: float = 0.0
@@ -77,7 +79,7 @@ func step(delta: float) -> void:
 		_key = 0
 		out.hush()
 		return
-	if crossing.get_instance_id() != _key:
+	if crossing.get_instance_id() != _key or _ear_peer() != _ear:
 		_seed(crossing)
 		return
 	var broke: bool = _step_hull(crossing)
@@ -90,7 +92,9 @@ func step(delta: float) -> void:
 
 # The first sight of `crossing`: its launch if it just left, and no more than what it shows now.
 func _seed(crossing: Crossing) -> void:
+	var fresh: bool = crossing.get_instance_id() != _key and crossing.elapsed_s <= tuning.fresh_s
 	_key = crossing.get_instance_id()
+	_ear = _ear_peer()
 	_at_s = crossing.elapsed_s
 	_drained = 0.0
 	var vessel: VesselIntegrity = crossing.vessel_of(_ear_peer())
@@ -105,7 +109,7 @@ func _seed(crossing: Crossing) -> void:
 	for index: int in crossing.swell.landed:
 		_swells[index] = true
 	_voice_in_s = _gap(crossing.route.ride_voice)
-	if crossing.elapsed_s <= tuning.fresh_s:
+	if fresh:
 		out.play(crossing.route.launch_sound_id)
 	_follow_hands(crossing)
 

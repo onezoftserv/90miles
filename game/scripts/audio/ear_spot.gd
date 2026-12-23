@@ -5,6 +5,11 @@ extends RefCounted
 ## around the place where they fell. While they walk as a crab they hear from the crab. Solo there is nobody to watch,
 ## so it is always their own.
 ## For what is around a player only: what a listener tells of its own player's body, bag and hands stays theirs.
+## Every creature asks it, so it names no class that a creature does not know already: with Cangrejos named here the
+## creatures' scene led back to the island's while that was being read, and the raft's site was not there.
+
+## Where the crabs of a session are (Cangrejos.NODE_NAME).
+const CRABS: NodePath = ^"Cangrejos"
 
 
 ## The body listened with: the watched teammate's, or `peer_id`'s own; null with neither.
@@ -23,9 +28,10 @@ static func peer(session: CoopSession, peer_id: int) -> int:
 static func at(session: CoopSession, peer_id: int) -> Variant:
 	if not is_instance_valid(session):
 		return null
-	var crabs := session.get_node_or_null(NodePath(Cangrejos.NODE_NAME)) as Cangrejos
-	if crabs != null and crabs.has(peer_id):
-		return crabs.looks[peer_id].global_position
+	var crabs: Node = session.get_node_or_null(CRABS)
+	var looks: Dictionary = crabs.get(&"looks") if crabs != null else {}
+	if looks.has(peer_id) and is_instance_valid(looks[peer_id]):
+		return (looks[peer_id] as Node2D).global_position
 	var heard_with: PlayerBody = body(session, peer_id)
 	return heard_with.global_position if is_instance_valid(heard_with) else null
 

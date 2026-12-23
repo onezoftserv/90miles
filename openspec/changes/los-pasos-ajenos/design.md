@@ -27,3 +27,8 @@ One offline player hears the soldiers, their companions and their own snore. Tea
 ## Risks
 
 - **Steps under steps.** A party of four on rock is a lot of clacks. The 7 dB and the distance keep them behind your own, and only four are ever heard.
+
+## What the second reading changed (2026-12-22)
+
+- A friend's step and one's own are the same sound, and a sound plays once in a tenth of a second: two people who walk side by side took each other's steps away. Others' are counted apart (`guard` in `AudioManager.play_sfx`), all of them together, so a crowd is still one step at a time.
+- A friend aboard walks on the deck, as oneself, and not on sand.

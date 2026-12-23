@@ -31,3 +31,8 @@ Everything here is heard by one offline player in their own run. Nothing needs a
 
 - **Too much at once.** Beds are the quietest tier, the voices have gaps of 6 to 35 seconds, and all fade within 14 tiles.
 - **A trapped animal in a snare is not told.** Only the host knows of it at dawn, and telling would need a new message. Its catch lies there to be seen.
+
+## What the second reading changed (2026-12-22)
+
+- The hat of a kept run was put on again as the run opened: what a body wears in its first two seconds was worn already (`settle_s`).
+- The next act's name is told once, also when a note covers the row for a moment.

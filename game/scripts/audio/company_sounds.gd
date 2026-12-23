@@ -107,10 +107,11 @@ func _step_walkers(own: PlayerBody) -> void:
 # Everybody but this peer's own player who is on their feet ashore.
 func _walkers(own: PlayerBody) -> Array[Walker]:
 	var found: Array[Walker] = []
+	var ride: Crossing = Crossing.ridden_by(session, EarSpot.peer(session, local_peer))
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
 		if peer != local_peer and is_instance_valid(body) and _on_foot(body):
-			found.append(_walker(body, ground.ground_cue(_ground_under(body, own)), tuning.friend_db + ground.ground_level_db(body.movement_state, false), tuning.friend_tiles))
+			found.append(_walker(body, _step_id(body, own, Crossing.ridden_by(session, peer)), tuning.friend_db + ground.ground_level_db(body.movement_state, false), tuning.friend_tiles))
 	for node: Node in session.entities.get_children():
 		if node.is_queued_for_deletion():
 			continue
@@ -118,7 +119,7 @@ func _walkers(own: PlayerBody) -> Array[Walker]:
 			found.append(_walker(node as Creature, tuning.boot_id, 0.0, tuning.boot_tiles))
 		elif node is CompanionBody and (node as CompanionBody).visible and (node as CompanionBody).alive and not (node as CompanionBody).fled:
 			var friend := node as CompanionBody
-			found.append(_walker(friend, ground.ground_cue(_ground_under(friend, own)), tuning.friend_db + ground.walk_db, tuning.friend_tiles))
+			found.append(_walker(friend, _step_id(friend, own, ride), tuning.friend_db + ground.walk_db, tuning.friend_tiles))
 	var crabs: Cangrejos = _crabs()
 	if crabs != null:
 		for peer: int in crabs.looks:
@@ -150,6 +151,11 @@ static func _on_foot(body: PlayerBody) -> bool:
 	return not StepNoise.in_water(body.movement_state) and body.movement_state != MovementStep.Move.DRAGGED
 
 
+# What a step of `node`'s sounds like: the deck's aboard `ride`, as this peer's own (PatrolCues), else the ground's.
+func _step_id(node: Node2D, own: PlayerBody, ride: Crossing) -> StringName:
+	return ride.route.deck_step_id if ride != null else ground.ground_cue(_ground_under(node, own))
+
+
 static func _ground_under(node: Node2D, own: PlayerBody) -> DataEnums.Terrain:
 	if own.terrain == null:
 		return DataEnums.Terrain.BEACH
@@ -175,7 +181,7 @@ func _walk(walker: Walker, ear: Vector2) -> void:
 	var lost: Variant = tuning.distance_db(walker.tiles, walker.reach)
 	if lost != null:
 		var side: float = tuning.side(walker.at.x - ear.x, TILE_PX)
-		out.play(walker.id, walker.db + float(lost) + (ground.other_foot_db if other else 0.0), side, ground.other_foot_pitch if other else 1.0)
+		out.play(walker.id, walker.db + float(lost) + (ground.other_foot_db if other else 0.0), side, ground.other_foot_pitch if other else 1.0, StringName("others_%s" % walker.id))
 
 
 # --- sleep ----------------------------------------------------------------------------------------

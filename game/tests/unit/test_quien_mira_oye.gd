@@ -25,6 +25,19 @@ class Ear extends Node:
 	func set_loop_level(id: StringName, level: float) -> void:
 		loops[id] = level
 
+	func set_loop_pan(_id: StringName, _pan: float) -> void:
+		pass
+
+	func loop_pan(_id: StringName) -> float:
+		return 0.0
+
+	func ids() -> Array[StringName]:
+		var list: Array[StringName] = []
+		for shot: Array in shots:
+			list.append(shot[0])
+		shots.clear()
+		return list
+
 
 var ear: Ear
 var session: CoopSession
@@ -123,6 +136,63 @@ func test_the_place_and_its_tune_are_the_friends() -> void:
 	assert_eq(vitrola.place_now(), Vitrola.Place.NOWHERE)
 
 
+func test_a_patrol_boats_motor_is_heard_where_it_is_watched() -> void:
+	_party({2: Vector2(80.0, 0.0) * TILE})
+	var boat := session.spawn_creature(GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData, Vector2(84.0, 0.0) * TILE)
+	boat.set_physics_process(false)
+	boat.state_id = PatrolRoute.State.LAP
+	var run := RunSounds.new()
+	run.audio = ear
+	add_child_autofree(run)
+	run.set_process(false)
+	run.bind(session, CoopSession.HOST_ID)
+	run._step_patrol()
+	assert_eq(float(ear.loops.get(&"patrol_motor", 0.0)), 0.0, "alive, 84 tiles off")
+	_die()
+	run._step_patrol()
+	assert_gt(float(ear.loops.get(&"patrol_motor", 0.0)), 0.0, "beside the friend on the screen")
+
+
+func test_a_coconut_a_bolt_and_a_nest_are_heard_beside_the_friend() -> void:
+	_party({2: Vector2(80.0, 0.0) * TILE})
+	_die()
+	var beside: Vector2 = Vector2(82.0, 0.0) * TILE
+	var drops := CocoDrops.furnish(session, [] as Array[Palm], [] as Array[Vector2i], ground, 1)
+	drops.set_physics_process(false)
+	watch_signals(AudioManager)
+	drops._cue(Vector2(2.0, 0.0) * TILE)
+	assert_signal_not_emitted(AudioManager, "sfx_played", "where one fell")
+	drops._cue(beside)
+	assert_signal_emit_count(AudioManager, "sfx_played", 1)
+	var nest := session.spawn_creature(GameState.content.get_entry(&"creatures", &"crab_nest") as CreatureData, beside)
+	nest.set_physics_process(false)
+	for look: Node in nest.find_children("*", "", true, false):
+		if look is CreatureMood or look is CreatureTell:
+			assert_true(look._on_screen(nest), "%s" % look.name)
+
+
+func test_another_board_is_not_a_hit_on_this_one() -> void:
+	var crossing := CrossingRig.make(self, &"tabla", 3, 60.0, 60.0)
+	session = crossing.session()
+	var sea := SeaSounds.new()
+	sea.out.audio = ear
+	add_child_autofree(sea)
+	sea.set_process(false)
+	session.watched = crossing.body_of(2)
+	sea.bind(session, CoopSession.HOST_ID)
+	assert_true(ear.ids().has(crossing.route.launch_sound_id), "they leave")
+	crossing.vessel_of(3).value = 20.0
+	session.watched = crossing.body_of(3)
+	for i: int in 3:
+		sea.step(0.1)
+	assert_eq(ear.ids(), [] as Array[StringName], "nothing struck, and nobody leaves twice")
+	session.watched = crossing.body_of(2)
+	for i: int in 3:
+		sea.step(0.1)
+	assert_eq(ear.ids(), [] as Array[StringName], "and nothing was mended")
+	session.watched = null
+
+
 func test_the_ears_go_with_the_view_and_come_back() -> void:
 	_party({2: Vector2(10.0, 0.0) * TILE, 3: Vector2(20.0, 0.0) * TILE})
 	_die()
@@ -144,6 +214,7 @@ func test_a_crab_hears_from_where_it_stands() -> void:
 	crab.set_process(false)
 	crabs.add_child(crab)
 	crabs.looks[CoopSession.HOST_ID] = crab
+	assert_eq(EarSpot.CRABS, NodePath(Cangrejos.NODE_NAME))
 	assert_eq(EarSpot.at(session, CoopSession.HOST_ID), crab.global_position)
 	assert_eq(EarSpot.body(session, CoopSession.HOST_ID), session.body(2), "the place it is in is still the friend's")
 	crabs.looks.clear()

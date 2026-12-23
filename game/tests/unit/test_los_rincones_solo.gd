@@ -62,6 +62,7 @@ func before_each() -> void:
 	corners.set_process(false)
 	corners.out.audio = ear
 	corners.step(STEP_S)
+	corners.step(corners.tuning.settle_s)
 	ear.shots.clear()
 
 
@@ -96,6 +97,10 @@ func _structure(recipe_id: StringName) -> Node2D:
 
 
 # --- the data -----------------------------------------------------------------------------------
+
+func test_the_island_is_whole() -> void:
+	assert_not_null(session.get_node_or_null(NodePath(SandbarIsland.RAFT_SITE_NAME)), "the raft's site opened")
+
 
 func test_every_sound_they_name_exists() -> void:
 	assert_eq(CORNERS.problems(), PackedStringArray())
@@ -190,6 +195,26 @@ func test_what_you_put_on_and_take_off() -> void:
 	assert_eq(_heard(), NONE, "gone is not taken off")
 
 
+func test_the_hat_of_a_kept_run_is_not_put_on_again() -> void:
+	var gear: StringName = &""
+	for id: StringName in GameState.content.list_ids(&"items"):
+		if (GameState.content.get_entry(&"items", id) as ItemData).equip_slot != ItemData.EquipSlot.NONE:
+			gear = id
+			break
+	var late := CornerSounds.new()
+	late.out.audio = ear
+	add_child_autofree(late)
+	late.set_process(false)
+	late.bind(session, CoopSession.HOST_ID)
+	# RunSaveKeeper fills the bag once the run is on the screen.
+	body.inventory.add(gear, 1)
+	for slot: InventorySlot in body.inventory.slots:
+		slot.worn = slot.item_id == gear
+	for i: int in 30:
+		late.step(STEP_S)
+	assert_eq(_heard(), NONE)
+
+
 # --- the journey ----------------------------------------------------------------------------------
 
 func test_the_next_acts_name_is_heard_as_it_shows() -> void:
@@ -209,6 +234,12 @@ func test_the_next_acts_name_is_heard_as_it_shows() -> void:
 	corners.step(STEP_S)
 	corners.step(STEP_S)
 	assert_eq(_heard(), [&"act_change"] as Array[StringName])
+	miles.visible = false
+	corners.step(STEP_S)
+	miles.visible = true
+	corners.step(STEP_S)
+	assert_true(miles.announcing())
+	assert_eq(_heard(), NONE, "a note that covers it for a moment makes it no news")
 
 
 # --- what comes apart -----------------------------------------------------------------------------
