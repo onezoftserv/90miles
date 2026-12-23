@@ -38,8 +38,9 @@ extends Node
 ## `full`. Either way the host emits `table_ended`; the keeper of the game pays for a full one. They are
 ## awake: their screen is not darkened, the table gives no energy and the night runs at its `table_rate`.
 ##
-## la-espera (survival-meters "Waiting for the dark"): a sixth state, WAIT. When the raft is built and a
-## patrol boat would see it launch by day (Objective.raft_waits), a player in shade may lie down until
+## la-espera (survival-meters "Waiting for the dark"): a sixth state, WAIT. When the raft is built, or
+## la-otra-salida another way off is ready, and a patrol boat would see it launch by day
+## (Objective.leaving_waits), a player in shade may lie down until
 ## the dark. It counts as asleep for the faster pace, as the siesta does, so a party with nothing left to
 ## do lets the day go by in seconds and pays the same thirst and hunger for it, and the body rests as in
 ## a siesta (el-sueno-cunde). It ends at nightfall, or as soon as the launch may go (a squall, fog), and by
@@ -345,7 +346,7 @@ func local_state() -> State:
 
 
 ## What `body` would do if it lay down now: sleep at night, a siesta at siesta time, la-espera: the wait
-## for the dark while the raft waits for it, aguantar-el-ciclon: the wait for the hurricane to pass while
+## for the dark while what they leave on waits for it, aguantar-el-ciclon: the wait for the hurricane to pass while
 ## it blows (at night too, in a pit with no fire to sleep by), else nothing.
 func kind_for(body: PlayerBody) -> State:
 	if body.climate.phase == DataEnums.DayPhase.NIGHT:
@@ -795,7 +796,7 @@ func _blowing() -> bool:
 func _raft_waits() -> bool:
 	if wait_source.is_valid():
 		return bool(wait_source.call())
-	return Objective.raft_waits(_session)
+	return Objective.leaving_waits(_session)
 
 
 # la-cama: one host step of a day in a bed: neither the hour, nor a fire, nor an empty meter gets them
@@ -1308,8 +1309,8 @@ func hint_text() -> String:
 	if why == Note.NONE:
 		var kind: State = kind_for(body)
 		key = &"rest_hint_storm" if kind == State.WAIT and _blowing() else HINT_KEYS[kind]
-	elif why == Note.WAIT_SUN and body.global_position.distance_to(Objective.launch_point(_session)) <= tuning.wait_hint_tiles * PlayerBody.TILE_SIZE:
-		# la-espera: beside the ready raft, out in the sun: where to wait.
+	elif why == Note.WAIT_SUN and body.global_position.distance_to(Objective.leave_point(_session)) <= tuning.wait_hint_tiles * PlayerBody.TILE_SIZE:
+		# la-espera: beside what they leave on, out in the sun: where to wait.
 		key = &"rest_hint_wait_shade"
 	elif why == Note.NO_FIRE and _tip_due(body):
 		key = &"rest_night_tip" if needed <= 1 else &"rest_night_tip_party"
@@ -1384,14 +1385,14 @@ func _count_bedless(delta: float, state: State) -> void:
 
 
 # el-sueno-que-paga: whether to tell this player now how the night goes by: once a night, a moment into
-# it, while there is night left worth the fire, the raft is not built (they should leave instead) and
+# it, while there is night left worth the fire, there is nothing to leave on (they should leave instead) and
 # nothing is coming that they know of. la-misma-noche: nor while a friend is at sea, for time does not race then.
 func _tip_due(body: PlayerBody) -> bool:
 	if _friend_at_sea():
 		return false
 	if _bedless_s < tuning.night_tip_after_s or _bedless_s >= tuning.night_tip_after_s + tuning.night_tip_s:
 		return false
-	return SleepLines.night_left_s(body.climate.time_of_day_s) >= tuning.night_tip_left_s and not Objective.raft_built(_session) and not _threat()
+	return SleepLines.night_left_s(body.climate.time_of_day_s) >= tuning.night_tip_left_s and not Objective.can_leave(_session) and not _threat()
 
 
 func _open_eyes() -> void:

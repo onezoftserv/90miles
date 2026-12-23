@@ -955,8 +955,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"meter_health_50_9"
 speaker_id = &"player"
-text_es = "Barriga llena, agua, y esto se cierra solo. Despacio, como to' aquí."
-text_en = "Full belly, water, and this heals by itself. Slowly, like everything here."
+text_es = "Barriga llena, agua y tierra firme, y esto se cierra solo. Despacio, como to'."
+text_en = "Full belly, water, dry land, and this heals itself. Slowly, like everything."
 
 [sub_resource type="Resource" id="State_health_50"]
 script = ExtResource("2_ds")

@@ -59,7 +59,7 @@ What a peer's own player gains SHALL NOT be heard with the bag's `pickup`, nor w
 - **THEN** they hear `out_of_gas` and `put_down`, and no `use_done`
 
 ### Requirement: The launch with no gas is heard
-- When the coast guard sets a taken player ashore, every peer SHALL hear `launch_id` in place of `free_id`, wherever they are, from the side where that is: `launch_db` for a friend, and at full level for oneself. Two who are set ashore within `one_moment_s` SHALL be one launch, and no launch SHALL start while another is still heard. Whoever is given a bag of food SHALL hear `jabita_id` `jabita_after_s` later, and nobody else SHALL.
+- When the coast guard sets a taken player ashore, every peer SHALL hear `launch_id` in place of `free_id`, wherever they are, from the side where that is: `launch_db` for a friend, and at full level for oneself. Two who are set ashore within `one_moment_s` SHALL be one launch, at full level and from no side for each of them when it lands them together, and no launch SHALL start while another is still heard. Whoever is given a bag of food SHALL hear `jabita_id` `jabita_after_s` later, and nobody else SHALL.
 - When the station sends the whole party back, every peer SHALL hear `launch_id` once, `launch_after_s` after they land, and `jabita_id` after it.
 - As a player is rowed away, nothing more than the boat's own `rowed_off_id` SHALL be heard.
 - Whoever gets free in any other way SHALL be heard with `free_id` as before. Right after the scene of a capture that MAY be up to `one_moment_s` later.
@@ -104,3 +104,47 @@ On a phone, a tap that does what is lit in a window of choices SHALL be heard as
 - **GIVEN** one offline player on a phone
 - **WHEN** they tap the lit answer to a question, and then the lit row of a locker
 - **THEN** `ui_press` is heard for the first, and `pickup` alone for the second
+
+## MODIFIED Requirements
+
+### Requirement: The hunt is heard
+- While something watches this peer's own player (`spot_shown` above 0) and they are neither in cover nor captive, the loop `eye_fill` SHALL be held at a level that grows with the eye, and be silent otherwise.
+- As this peer's own player goes into cover while a soldier is ashore or a patrol boat is in sight, `hidden` SHALL be heard, no oftener than every `hidden_gap_s`.
+- `lost_them` SHALL be heard once `lost_after_s` have passed with no guard chasing anybody after one did, unless somebody was caught.
+- Every peer near SHALL hear `guard_grab` as a player is captured and `guard_free` as one gets free, from where they are. Whoever the coast guard brings back SHALL be heard as "The launch with no gas is heard" says, and not with `guard_free`.
+- The sounds of this requirement SHALL write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and be the same solo and offline.
+
+#### Scenario: Solo, a chase that is lost
+- **GIVEN** one offline player and a soldier searching
+- **WHEN** he chases them, and then loses them for good
+- **THEN** `guard_whistle` is heard once and, after `lost_after_s`, `lost_them` once
+
+#### Scenario: Solo, caught
+- **GIVEN** one offline player chased by a soldier
+- **WHEN** he catches them
+- **THEN** `guard_grab` is heard once and `lost_them` is not
+
+### Requirement: Pick-up cue
+`pickup` SHALL play when the player's bag gains an item, whether picked up or crafted, unless another sound tells that gain ("What another sound tells is not told again"). Taking items out, spending a use, and the first state a peer sees of a bag SHALL play nothing.
+
+#### Scenario: Solo pick-up
+- **GIVEN** a solo run, offline, with exactly 1 player
+- **WHEN** the player picks up a piece of driftwood
+- **THEN** `pickup` plays once
+
+#### Scenario: Joining with a full bag is silent
+- **GIVEN** a client rejoining a run with 4 items in their bag
+- **WHEN** the host's state arrives
+- **THEN** `pickup` does not play
+
+### Requirement: Ánimo is heard
+For the body whose meters the HUD shows, Ánimo falling at once by the hit margin, or falling into a lower Ánimo tier, SHALL play `morale_down` once; Ánimo jumping up SHALL play `morale_up`, unless another meter jumped in the same frame, which plays `use_done` alone, or another sound tells that gain ("What another sound tells is not told again"), and then neither plays. The first tier seen of a body SHALL only set where it starts.
+
+#### Scenario: Solo, a slow fall into the low tier
+- **GIVEN** one offline player at 50.5 Ánimo
+- **WHEN** it drifts down to 49 in small steps
+- **THEN** `morale_down` plays once, as the tier changes
+
+#### Scenario: Solo, a joke lifts them
+- **WHEN** Ánimo rises by 10 at once and nothing else moves
+- **THEN** `morale_up` plays, and `use_done` does not

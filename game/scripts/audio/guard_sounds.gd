@@ -38,6 +38,8 @@ var _scene_s: float = -INF
 var _freed: Dictionary[int, float] = {}
 var _soon: Array[Later] = []
 var _launch_s: float = -INF
+# Who has just been set ashore, not told yet.
+var _ashore: Array[int] = []
 # A chase is on, and the seconds since the last guard who ran after somebody.
 var _chase: bool = false
 var _quiet_s: float = 0.0
@@ -78,6 +80,7 @@ func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
 	_now_s += delta
+	_step_ashore()
 	_step_soon(delta)
 	var about: bool = false
 	var chasing: bool = false
@@ -142,19 +145,31 @@ func _step_captives() -> bool:
 
 # --- a-la-pelota: brought back ---------------------------------------------------------------------
 
-# Every peer reads who it is, wherever they are, so every peer hears it: only its side says where.
+# Told in the next step, for one launch may bring two, one word each.
 func _on_set_ashore(peer: int, _nth: int, jabita: bool) -> void:
 	_let_go(peer)
-	var body: PlayerBody = session.body(peer)
-	if not is_instance_valid(body):
+	if not is_instance_valid(session.body(peer)):
 		return
-	var own: bool = peer == local_peer
-	# One launch brings all it has aboard.
-	if _now_s - _launch_s >= tuning.one_moment_s:
-		_launch_s = _now_s
-		out.play(tuning.launch_id, 0.0 if own else tuning.launch_db, 0.0 if own else out.bearing(body.global_position))
-	if own and jabita:
+	_ashore.append(peer)
+	if peer == local_peer and jabita:
 		_later(tuning.jabita_id, tuning.jabita_after_s)
+
+
+# Every peer reads who it is, wherever they are, so every peer hears it: only its side says where. Whoever is aboard
+# hears it as their own.
+func _step_ashore() -> void:
+	if _ashore.is_empty():
+		return
+	var aboard: Array[int] = _ashore.duplicate()
+	_ashore.clear()
+	if _now_s - _launch_s < tuning.one_moment_s:
+		return
+	_launch_s = _now_s
+	var body: PlayerBody = session.body(aboard[0])
+	if aboard.has(local_peer):
+		out.play(tuning.launch_id)
+	elif is_instance_valid(body):
+		out.play(tuning.launch_id, tuning.launch_db, out.bearing(body.global_position))
 
 
 # The whole party, this player with it: a breath later, for what was taken from them is told first (AlarmSounds).

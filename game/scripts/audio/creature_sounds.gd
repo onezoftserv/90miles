@@ -18,7 +18,10 @@ extends Node
 ##   the host counted it: the whoosh as the arm crosses, then the hurt and the death. And what an animal's drawing
 ##   tells as it is drawn (CreatureLook, FallenLook): jaws that shut, wings that lift or land, a dive's splash, feet
 ##   that brake, a body that comes down.
-## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged.
+## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged. con-el-oido-puesto: the sting
+##   once for each boss, and again only after its bar has been away a good while; the roar only from one that can be
+##   furious (its bar has a line for it), as the blow that did it is seen to land.
+## - con-el-oido-puesto: a creature asleep whose data says so snores now and then (CreatureData.asleep_sound_id).
 ## - A sighting's call as its carrier shows off the beach, and the turtle's care (the net cut, each
 ##   fish fed); a raft stove catching.
 ## - la-botija: a noise the host told every peer of (CoopSession.noise_heard), as the sound the
@@ -39,10 +42,11 @@ var audio: Node = null
 ## Cues played, in order (tests and the capture read it): each the id.
 var played: Array[StringName] = []
 
-# A sound that waits for what is seen: which, where from, and the seconds left.
+# A sound that waits for what is seen: which, where from (or, as a bar's, from nowhere), and the seconds left.
 class Due extends RefCounted:
 	var id: StringName = &""
 	var at: Vector2 = Vector2.ZERO
+	var placed: bool = true
 	var left_s: float = 0.0
 
 
@@ -60,6 +64,9 @@ var _sightings: Dictionary[StringName, Array] = {}
 var _stoves: Dictionary[int, bool] = {}
 var _stove_nodes: Array[Node] = []
 var _scan_in_s: float = 0.0
+# con-el-oido-puesto: by instance id, when each boss's bar was last up, and the seconds to each sleeper's next snore.
+var _bars: Dictionary[int, float] = {}
+var _snores: Dictionary[int, float] = {}
 # The loops creatures were heard with, and the level each was last asked for.
 var _loops: Dictionary[StringName, float] = {}
 
@@ -101,7 +108,7 @@ func step(delta: float) -> void:
 		return
 	_now_s += delta
 	_step_due(delta)
-	_step_creatures()
+	_step_creatures(delta)
 	_step_sightings()
 	_scan_in_s -= delta
 	if _scan_in_s <= 0.0:
@@ -113,7 +120,7 @@ func step(delta: float) -> void:
 
 # --- creatures -----------------------------------------------------------------------------------
 
-func _step_creatures() -> void:
+func _step_creatures(delta: float) -> void:
 	var seen: Dictionary[int, bool] = {}
 	# Loop id -> how it is heard from the nearest creature with it: x the level, y the side.
 	var held: Dictionary[StringName, Vector2] = {}
@@ -132,11 +139,16 @@ func _step_creatures() -> void:
 			"voice": creature.voice_serial,
 			"at": creature.global_position,
 			"data": creature.data,
-			"boss": bar != null and bar.shown,
-			"rage": bar != null and bar.shown and bar.share < TigerHunt.RAGE_SHARE,
+			"rage": creature.data.bar_lines.has(BossBar.ENRAGED) and TigerHunt.enraged(creature),
 		}
 		var was: Dictionary = _creatures.get(key, {})
 		_creatures[key] = now
+		var bar_up: bool = bar != null and bar.shown
+		if bar_up and not was.is_empty() and _now_s - float(_bars.get(key, -INF)) > tuning.boss_again_s:
+			_play(tuning.boss_sting_id)
+		if bar_up:
+			_bars[key] = _now_s
+		_step_sleeper(creature, was.is_empty(), delta)
 		var loop_id: StringName = creature.data.state_loop_ids.get(now["state"], &"")
 		if not loop_id.is_empty() and from != null:
 			var heard: Variant = tuning.placement(creature.global_position, from)
@@ -159,14 +171,15 @@ func _step_creatures() -> void:
 			_place_in(blow_s, data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
 		if int(now["voice"]) > int(was["voice"]):
 			_place(data.voice_sound_id, at)
-		if now["boss"] and not was["boss"]:
-			_play(tuning.boss_sting_id)
-		if now["rage"] and not was["rage"]:
-			_play(tuning.boss_rage_id)
+		if bar_up and now["rage"] and not was["rage"]:
+			# Its health may reach a guest a moment before or after the blow does.
+			_play_in(SwingArc.until_blow(session, at), tuning.boss_rage_id)
 	for key: int in _creatures.keys():
 		if not seen.has(key):
 			var gone: Dictionary = _creatures[key]
 			_creatures.erase(key)
+			_bars.erase(key)
+			_snores.erase(key)
 			_on_vanished(gone["at"], gone["data"])
 	for id: StringName in _loops.keys() + held.keys():
 		var level: Vector2 = held.get(id, Vector2.ZERO)
@@ -181,6 +194,22 @@ static func state_of(creature: Creature) -> StringName:
 	names.assign(creature.brain.names())
 	var shown: int = creature.brain.shown_state(creature.state_id, creature.windup)
 	return names[shown] if shown >= 0 and shown < names.size() else &""
+
+
+# con-el-oido-puesto: `creature` asleep snores, soon after it nods off and then every so often, always the same: an old
+# animal, and no dice. One found asleep (`first`) is some way into it already.
+func _step_sleeper(creature: Creature, first: bool, delta: float) -> void:
+	var key: int = creature.get_instance_id()
+	if not creature.asleep or creature.data.asleep_sound_id.is_empty():
+		_snores.erase(key)
+		return
+	if not _snores.has(key):
+		_snores[key] = tuning.asleep_every_s if first else tuning.asleep_after_s
+		return
+	_snores[key] -= delta
+	if _snores[key] <= 0.0:
+		_snores[key] = tuning.asleep_every_s
+		_place(creature.data.asleep_sound_id, creature.global_position, tuning.asleep_db, creature.data.asleep_pitch)
 
 
 # Listens to what the drawing of `creature` tells: this frame's bite, wings, splash or skid.
@@ -334,15 +363,27 @@ func _place_in(wait_s: float, id: StringName, at: Vector2) -> void:
 	_due.append(due)
 
 
+# The same for what is heard from nowhere in particular.
+func _play_in(wait_s: float, id: StringName) -> void:
+	if wait_s <= 0.0:
+		_play(id)
+		return
+	_place_in(wait_s, id, Vector2.ZERO)
+	(_due.back() as Due).placed = false
+
+
 func _step_due(delta: float) -> void:
 	for due: Due in _due.duplicate():
 		due.left_s -= delta
 		if due.left_s <= 0.0:
 			_due.erase(due)
-			_place(due.id, due.at)
+			if due.placed:
+				_place(due.id, due.at)
+			else:
+				_play(due.id)
 
 
-func _place(id: StringName, at: Vector2) -> void:
+func _place(id: StringName, at: Vector2, db_offset: float = 0.0, pitch: float = 1.0) -> void:
 	if id.is_empty():
 		return
 	var from: Variant = ear()
@@ -352,7 +393,7 @@ func _place(id: StringName, at: Vector2) -> void:
 	if heard == null:
 		return
 	played.append(id)
-	_out().play_sfx_at(id, heard.x, heard.y)
+	_out().play_sfx_at(id, heard.x + db_offset, heard.y, pitch)
 
 
 func _play(id: StringName) -> void:

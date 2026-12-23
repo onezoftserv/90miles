@@ -190,6 +190,22 @@ func test_solo_on_the_first_island_the_games_own_raft_and_boat() -> void:
 	keeper.set_physics_process(false)
 	_clock(P.DAY, MORNING_S)
 	assert_false(Objective.raft_waits(session), "no raft: nothing waits")
+	# la-otra-salida: with no raft and a launch ready to leave on, the same wait.
+	assert_false(Objective.leaving_waits(session))
+	var way := RouteSighting.new()
+	way.route = GameState.content.get_entry(&"routes", &"wreck_repair") as RouteData
+	way.freed = true
+	way.fed = way.route.care_units()
+	way.position = Objective.launch_point(session)
+	add_child_autofree(way)
+	var routes := session.get_node(Objective.ROUTES_NAME) as IslandRoutes
+	routes.sightings[&"wreck_repair"] = way
+	assert_true(way.ready_to_ride() and Objective.leaving_waits(session), "the boat sees that one leave too")
+	_stand_on(shell.travel.island.built.shelter_cells[0])
+	assert_eq(keeper.kind_for(body), S.WAIT)
+	assert_eq(keeper.rest_for(1), N.NONE, "so one can lie down till dark")
+	keeper.wake_for(1, N.NONE)
+	routes.sightings.erase(&"wreck_repair")
 	var site := session.get_node(Objective.RAFT_SITE_NAME) as BuildSite
 	site.built = true
 	assert_eq(Objective.raft_waits(session), Objective.launch_waits(session), "the goal row's own rule")
