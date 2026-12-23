@@ -167,6 +167,9 @@ func test_solo_the_panel_follows_a_talk_and_the_host_trades() -> void:
 	body.inventory.slots[hand] = kept
 	TouchNames.on = true
 	assert_eq(trades.panel.hand_line(), "Ofreces lo que tienes en la mano: toca otra cosa abajo pa' cambiarlo.")
+	TouchNames.away = true
+	assert_false(trades.panel.hand_line().contains("toca"), "with a gamepad or keys in hand there is nothing to tap: " + trades.panel.hand_line())
+	TouchNames.away = false
 	TouchNames.on = false
 	body.inventory.add(&"driftwood", 1)
 	for slot: int in body.inventory.slots.size():

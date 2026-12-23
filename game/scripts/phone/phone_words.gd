@@ -3,12 +3,13 @@ extends RefCounted
 ## en-la-mano: what the game says on a phone in the place of a line that names keys, a gamepad or a computer.
 ## The shared lines stay as they are: PhoneFrame puts these before them while it stands, and takes them away.
 
-## A menu's line, as it is written in Spanish, and what a phone reads: Spanish, English.
+## A menu's line, as it is written in Spanish, and what a phone reads: Spanish, English. They stay with a gamepad or
+## keys in hand (con-mando-y-teclas), so each is true of a finger and of a button.
 const MENUS: Dictionary[String, Array] = {
-	"Zafarse manteniendo la tecla": ["Zafarse dejando el dedo puesto", "Break free by keeping your finger down"],
-	"Un toque en vez de mantener la tecla": ["Un toque en vez de dejar el dedo puesto", "One tap instead of keeping your finger down"],
-	"Vibración del mando": ["Vibración del teléfono", "Phone vibration"],
-	"Las teclas y los botones del mando para cada cosa.": ["Qué hace cada botón de la pantalla.", "What each button on the screen does."],
+	"Zafarse manteniendo la tecla": ["Zafarse manteniendo el botón", "Break free by holding the button"],
+	"Un toque en vez de mantener la tecla": ["Un toque en vez de mantener el botón", "One tap instead of holding the button"],
+	"Vibración del mando": ["Vibración", "Vibration"],
+	"Las teclas y los botones del mando para cada cosa.": ["Qué hace cada botón.", "What each button does."],
 	"Tu nombre, la pantalla, la escala y el volumen.": ["Tu nombre, el idioma, las letras y el volumen.", "Your name, the language, the letters and the volume."],
 	"Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777.": ["Abre una partida para hasta 4 jugadores y manda la invitación por mensaje.", "Open a game for up to 4 players and send the invitation in a message."],
 	"No se pudo guardar lo de este viaje: mira si queda espacio en el disco.": ["No se pudo guardar lo de este viaje: mira si queda espacio en el teléfono.", "This run could not be saved: see if the phone has room."],
@@ -34,9 +35,10 @@ const LOCALES: PackedStringArray = ["es", "en"]
 
 # One table of menu words a language, looked up before the game's own.
 var _menus: Array[Translation] = []
-# The two files, held so that whoever loads them reads these lines, and what each said before.
+# The file, held so that whoever loads it reads these lines; the lines of NetManager's own copy of its table; and
+# what each said before.
 var _lines: Resource = null
-var _failures: Resource = null
+var _failures: Dictionary = {}
 var _lines_before: Dictionary = {}
 var _failures_before: Dictionary = {}
 
@@ -58,9 +60,9 @@ func speak() -> void:
 		for table: Translation in own:
 			TranslationServer.add_translation(table)
 	_lines = load(HudText.PATH)
-	_failures = load(NetBackendTable.PATH)
+	_failures = NetManager.table.failure_texts
 	in_fingers(true)
-	_failures_before = _swap(_failures.get(&"failure_texts"), FAILURES)
+	_failures_before = _swap(_failures, FAILURES)
 
 
 func forget() -> void:
@@ -70,9 +72,9 @@ func forget() -> void:
 		TranslationServer.remove_translation(words)
 	_menus.clear()
 	in_fingers(false)
-	_swap(_failures.get(&"failure_texts"), _failures_before)
+	_swap(_failures, _failures_before)
 	_lines = null
-	_failures = null
+	_failures = {}
 
 
 ## con-mando-y-teclas: with a gamepad or a keyboard in hand the lines of play name its buttons, as on a computer.

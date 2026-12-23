@@ -1482,6 +1482,8 @@ static func watching_text(text: HudText, watched_name: String, dropped: bool, in
 	var who: String = text.line(&"watching_dropped" if dropped else &"watching", locale) % watched_name
 	if not choice:
 		return who
+	if TouchNames.glass():
+		return "%s  %s" % [who, text.line(&"watch_keys", locale) % [TouchNames.letter(&"left"), TouchNames.letter(&"right")]]
 	# The walk keys on a keyboard, the D-pad on a gamepad (the walk actions name the stick there).
 	var keyboard: bool = input_device == InputLabels.Device.KEYBOARD
 	var keys: String = text.line(&"watch_keys", locale) % [

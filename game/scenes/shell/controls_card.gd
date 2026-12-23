@@ -141,6 +141,9 @@ func refresh() -> void:
 		_add_cells(["", KEYBOARD_HEADING, GAMEPAD_HEADING], HEADS)
 	var text := HudText.load_default()
 	for row: Dictionary in ROWS:
+		# A phone's picture always fills its glass.
+		if row["id"] == &"fullscreen" and TouchNames.on:
+			continue
 		var group: bool = row.get("group", false)
 		if group and _in_run and _solo:
 			continue

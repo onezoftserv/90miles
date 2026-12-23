@@ -70,7 +70,7 @@ func _script_texts() -> PackedStringArray:
 		SummaryScreen.CUT_NOTE, SummaryScreen.SAVED_NOTE, SummaryScreen.SAVED_NOTE_DEAD, SummaryScreen.CUT_NOTE_DEAD, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS, HostLostScreen.NEXT_STEP_IN_RUN,
 		SummaryScreen.LEFT_HEADING, SummaryScreen.GIVEN_UP_HEADING, RecuerdosKeeper.LEFT_CAUSE, RecuerdosKeeper.SAVED_CAUSE, PauseMenu.ABANDON_LINE_DEAD, PauseMenu.ABANDON_LINE_HELD, PauseMenu.ABANDON_LINE_LAST, PauseMenu.ABANDON_LINE_END,
 		PauseMenu.TAKE_LINE, PauseMenu.SAVE_INSTEAD, SummaryScreen.LEFT_LAST_NOTE, SummaryScreen.CALLED_OFF_HEADING, SummaryScreen.CALLED_OFF_NOTE, RecuerdosKeeper.CALLED_OFF_CAUSE,
-		HostLostScreen.CALLED_OFF_TITLE, HostLostScreen.CALLED_OFF, HostLostScreen.CALLED_OFF_NEXT, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
+		HostLostScreen.CALLED_OFF_TITLE, HostLostScreen.CALLED_OFF, HostLostScreen.CALLED_OFF_NEXT, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN, LibretaEnding.PHONE_BACK,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.NEVER_LANDED, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")

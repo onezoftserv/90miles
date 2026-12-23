@@ -1,0 +1,3 @@
+## v2 (after 1.5; decided by the owner on 2026-11-08)
+- [x] The changes for playing through Steam, written and not built (2026-12-23): `sacar-del-grupo`, `mas-de-una-entrada`, `te-invitan-a-otra`, `lo-dicho-tarde`, `por-steam` and `tu-gente-en-steam`, with their order in `docs/v2/README.md` ("Through Steam"). `docs/v2/steam.md` was read again against the code and corrected: four messages and not two are sent "unreliable, in order", who you are is proven with a signature since v1 (`la-firma`), and how to set Steam's time limits is known
+- [ ] Before `por-steam`: read the source of GodotSteam 4.24 where a person can download it, with the list of questions of its first task

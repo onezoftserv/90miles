@@ -488,6 +488,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"sky_foot": PackedStringArray("[%s] Mirar  [%s] Esa  [%s] Salir", "[%s] Look  [%s] Point  [%s] Leave"),
 &"sky_arrows_keyboard": PackedStringArray("Flechas", "Arrows"),
 &"sky_arrows_gamepad": PackedStringArray("Cruz", "D-pad"),
+&"controls_page_touch": PackedStringArray("%s: caminar; fuera del aro, correr. [%s]: agacharte y esconderte. [%s]: recoger y abrir; sin soltarla, trabajar. [%s]: usar lo que tienes en la mano. [%s]: pegar. El agua cansa.", "%s: walk; past the ring, run. [%s]: crouch and hide. [%s]: pick up and open; hold it to work. [%s]: use what you hold. [%s]: hit. Moving in water tires you."),
+&"controls_page_touch_once": PackedStringArray("%s: caminar; fuera del aro, correr. [%s]: agacharte y esconderte. [%s]: recoger, abrir y trabajar con un toque. [%s]: usar lo que tienes en la mano. [%s]: pegar. El agua cansa.", "%s: walk; past the ring, run. [%s]: crouch and hide. [%s]: one tap to pick up, open or work. [%s]: use what you hold. [%s]: hit. Moving in water tires you."),
 &"trade_foot": PackedStringArray("[%s/%s] Mover  [%s] Cambiar  [%s] Salir", "[%s/%s] Move  [%s] Trade  [%s] Leave"),
 &"trade_gift": PackedStringArray("Regalar: %s x1", "Give a gift: %s x1"),
 &"trade_gift_none": PackedStringArray("Regalar algo", "Give a gift"),
