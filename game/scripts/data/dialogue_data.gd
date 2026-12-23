@@ -18,6 +18,9 @@ enum Kind {
 	METER_VOICES,
 	## What to do next time (que-no-te-pase), one state per cause of death.
 	DEATH_TIPS,
+	## con-otros-ojos: the other ways a player has to say what they say on every run (OtrosOjos), one state
+	## per thing said ("norte_1").
+	OWN_WORDS,
 }
 
 ## What the set is for.
