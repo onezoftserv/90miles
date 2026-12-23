@@ -103,7 +103,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"FoundPages": [&"travel", &"session", &"table"],
 	&"Lectura": [&"travel", &"session", &"sign_note", &"sent_count", &"_queue", &"_paper"],
 	&"Botella": [&"travel", &"session", &"tuning", &"sign_note", &"sent_count", &"_marker", &"_paper"],
-	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen"],
+	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen", &"_post_on", &"_post_cell"],
 	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"_closed", &"_reading"],
 	&"Apuntes": [&"libreta_keeper", &"session", &"table", &"apuntes", &"watching", &"aware_marks", &"landing_marks"],
 	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s"],
