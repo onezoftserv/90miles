@@ -16,7 +16,7 @@
 
 ## Numbers
 
-NUMBERS
+The careful bot (attentive, sight 11), seeds 1 to 20, solo, on the same main with and without this change. With a battery laid beside the raft on the first island, so that it rides in: 3 of 20 land before, 15 of 20 after (before, two runs never ended, held at the raft or at the fire till the two-hour limit; thirteen died of thirst and two of hunger). With nothing beside the raft: 16 of 20 and 16 of 20, the same runs to the letter. So the change gives nothing away: a run with a heavy thing aboard is now about as hard as one without.
 
 ## Solo
 
