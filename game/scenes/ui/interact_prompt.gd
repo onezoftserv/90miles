@@ -54,6 +54,8 @@ const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
+## aguanta-abajo: two taps on the same thing within this many seconds ask why nothing happens.
+const AGAIN_S: float = 4.0
 ## la-primera-pagina: a hold this long says its seconds before it begins ("Armar Fogatica (12 s)").
 const SAYS_TIME_S: float = 4.0
 ## bota-algo: the words of a thing the press passes over for want of room, by what the bag says of it.
@@ -141,6 +143,10 @@ var _held_s: float = 0.0
 var _knows_hold: bool = false
 # a-la-primera: and one on work that shows no ring (a paddle, a rope): having filled rings says nothing of it.
 var _knows_ringless: bool = false
+# aguanta-abajo: what was tapped last and the seconds since: the same tapped again is a question after all, however
+# many rings they have filled (a person to talk to looks like one press).
+var _tapped: Interactable = null
+var _tapped_ago_s: float = 0.0
 # sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
 var _pressed_s: float = 0.0
 var _stood: bool = false
@@ -581,6 +587,7 @@ func tick(delta: float) -> void:
 	var fresh: bool = held and not _was_held
 	var let_go: bool = _was_held and not held
 	_was_held = held
+	_tapped_ago_s += delta
 	if fresh:
 		_held_s = 0.0
 	elif held:
@@ -601,8 +608,12 @@ func tick(delta: float) -> void:
 			if _held_s >= TAP_S:
 				_knows_hold = true
 				_knows_ringless = _knows_ringless or ringless
-			elif not PlayerInput.one_press and not (_knows_ringless if ringless else _knows_hold) and (ringless or _wanted_holding(target)):
-				tapped_a_hold.emit()
+			elif not PlayerInput.one_press and (ringless or _wanted_holding(target)):
+				var again: bool = is_instance_valid(_tapped) and _tapped == target and _tapped_ago_s <= AGAIN_S
+				if again or not (_knows_ringless if ringless else _knows_hold):
+					tapped_a_hold.emit()
+				_tapped = target
+				_tapped_ago_s = 0.0
 		_press.reset()
 		target = _pick()
 	elif fresh:

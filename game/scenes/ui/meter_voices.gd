@@ -16,9 +16,20 @@ const CONTENT_ID: StringName = &"meter_voices"
 const TUNING_PATH: String = "res://resources/meter_voice_tuning.tres"
 ## la-orilla: the water's line sets in the same dialogue.
 const SWIM_KEY: StringName = &"swim_first"
+const FAR_OUT_TILES: int = 3
 const WINDED_KEY: StringName = &"winded"
 ## quemao (survival-meters "A burn is said"): said once as a burn starts.
 const BURNT_KEY: StringName = &"burnt"
+# Whether nothing to stand on is within FAR_OUT_TILES of `player`.
+static func _far_out(player: PlayerBody) -> bool:
+	var here: Vector2i = CreatureNav.cell_of(player.global_position)
+	for y: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
+		for x: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
+			if not TerrainQuery.is_water(player.terrain.terrain_at(here + Vector2i(x, y))):
+				return false
+	return true
+
+
 ## lo-que-te-cura (survival-meters "A wound is said"): the line sets of the other wounds, the status each
 ## speaks of (sunstroke is no status), the worst first; and those said when the cure is in the bag.
 const SUNSTROKE_KEY: StringName = &"sunstroke"
@@ -173,7 +184,8 @@ func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: Playe
 
 
 ## la-orilla (first-time player review, 2026-12-12): the water's two lines, each due once: SWIM_KEY
-## the first time a player swims in a run ("swimming tires"), WINDED_KEY when they run dry in the
+## the first time a player swims out from the land in a run (aguanta-abajo: not a step from the beach, nor in the
+## flooded room of a ship, where "out here" is not true) ("swimming tires"), WINDED_KEY when they run dry in the
 ## water and float (said again only after they got their breath back). "" when neither is due.
 func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if not player.winded:
@@ -183,7 +195,7 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if player.winded and not _winded_said.has(peer_id):
 		_winded_said[peer_id] = true
 		return WINDED_KEY
-	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id):
+	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and _far_out(player):
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""
