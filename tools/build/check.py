@@ -16,13 +16,15 @@ of the zip is started as a player would start it, in a folder and with saves of 
 - two programs play a co-op run together, one hosting and one joining (coop_full_run.gd).
 
 --window plays the first of them in a window and saves a picture of it in --logs. --quick leaves out
-the two long runs. --with an older release's zip also plays a whole co-op run between the two copies,
-every island to the shore, each hosting once (about half an hour): what a build must pass before it is
-handed out naming that release (build.py --meets, nos-entendemos).
+the two long runs. --with an older release's zip, given again for each one, is what a fix passes before
+anybody gets it (build.py --meets, nos-entendemos and el-remiendo): the older copy plays four whole runs, is
+closed in the middle of another, and the new one opened on the same computer finds its profile whole and goes on with that
+run; then the two play a whole co-op run, every island to the shore, each hosting once (about half an hour).
 """
 import argparse
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -39,7 +41,12 @@ COLOUR = re.compile(r"\x1b\[[0-9;]*m")
 ENGINE_NOISE = ("Signal: 'tree_exiting', callable: ''", "still in use at exit")
 # How long after its first save each launch of the run to cut lives, in seconds.
 CUTS_S = (0.0, 0.31, 0.77, 1.43, 2.09)
+# What a well fed body mends before the next launch reads it; each of the wounds player.gd deals is twice this.
+MENDED = 0.1
+# The past the older copy plays: a run as a novice, the others as somebody who learnt. Enough of them for one to land.
+PAST_RUNS = 4
 KEPT = re.compile(r"^BUILD (kept|on) seed=(-?\d+) health=([\d.]+)$", re.M)
+PROFILE = re.compile(r"^BUILD profile (\w+) (\S+)$", re.M)
 CLASS_NAME = re.compile(r"^class_name (\w+)", re.M)
 
 
@@ -128,11 +135,12 @@ def need(said: str, words: str, what: str) -> None:
         raise CheckError(f"{what}: never said {words!r}\n{said[-1500:]}")
 
 
-def cut(copy: Copy) -> None:
-    """Kills the program in the middle of a run it saves every frame, and sees the next launch go on with it."""
+def cut(copy: Copy, times: tuple[float, ...] = CUTS_S, name_of: str = "cut") -> tuple[str, float]:
+    """Kills the program in the middle of a run it saves every frame, and sees the next launch go on with it.
+    Returns the run and the health its file ends with."""
     last: tuple[str, float] | None = None
-    for number, after_s in enumerate(CUTS_S, 1):
-        name, process = copy.start(f"cut{number}", "--do=cut")
+    for number, after_s in enumerate(times, 1):
+        name, process = copy.start(f"{name_of}{number}", "--do=cut")
         try:
             end = time.monotonic() + 120
             while "BUILD kept" not in copy.said(name) and process.poll() is None and time.monotonic() < end:
@@ -146,10 +154,47 @@ def cut(copy: Copy) -> None:
         if ended is not None or errors_in(said) or "BUILD FAIL" in said:
             raise CheckError(f"{name}: exit {ended}\n{said[-1500:]}")
         last = goes_on(name, said, last)
-    said = copy.finish(copy.start("leave", "--do=leave"), 240)
-    need(said, "BUILD done leave fails=0", "leave")
-    goes_on("leave", said, last)
-    need(said, f"BUILD told {last[0]}", "leave")
+    return last
+
+
+def leave(copy: Copy, last: tuple[str, float], name: str = "leave") -> str:
+    """The launch after the cut: it says so, goes on with that run, leaves it for later and gives it up."""
+    said = copy.finish(copy.start(name, "--do=leave"), 240)
+    need(said, "BUILD done leave fails=0", name)
+    goes_on(name, said, last)
+    need(said, f"BUILD told {last[0]}", name)
+    return said
+
+
+def lost(before: str, after: str) -> list[str]:
+    """What the profile `before` tells of and `after` reads otherwise, by name. A newer copy may know more things."""
+    old, new = dict(PROFILE.findall(before)), dict(PROFILE.findall(after))
+    if not old:
+        raise CheckError(f"the older copy never told its profile\n{before[-1500:]}")
+    return sorted(name for name, value in old.items() if new.get(name) != value)
+
+
+def upgraded(new: Copy, old: Copy, saves: Path, mount: str, name: str) -> None:
+    """The player's own computer when they change the older copy for the new one: the same folder of saves."""
+    before, after = Copy(old.program, saves, old.logs), Copy(new.program, saves, new.logs)
+    # A player with a past: the bot plays a few runs and spends what they gave in Recuerdos.
+    past_said = before.finish(before.start(f"{name}past", mount, "--scene=res://tests/manual/career.tscn", "--name=past", f"--runs={PAST_RUNS}",
+                                           "--policies=novice,attentive", "--spend"), 1800)
+    for said in (" won=true ", " buys "):
+        # A profile where nothing happened reads the same in any copy.
+        need(past_said, said, f"{name}past (give it more PAST_RUNS)")
+    past = next(saves.rglob("career_past_perfil.cfg"))
+    past.replace(past.with_name("perfil.cfg"))
+    need(before.finish(before.start(f"{name}first", "--do=first"), 240), "BUILD done first fails=0", f"{name}first")
+    last = cut(before, CUTS_S[-1:], f"{name}cut")
+    # Read in a copy of the folder: the notice that the game closed suddenly shows once, and the new copy has to give it.
+    apart = Copy(old.program, saves.with_name(f"{saves.name} read"), old.logs)
+    shutil.copytree(saves, apart.saves, dirs_exist_ok=True)
+    told = apart.finish(apart.start(f"{name}reads", "--do=second"), 120)
+    need(told, f"BUILD profile runs {PAST_RUNS}\n", f"{name}reads")
+    wrong = lost(told, leave(after, last, f"{name}goes-on"))
+    if wrong:
+        raise CheckError(f"{name}goes-on: the new copy reads other values in the profile's {', '.join(wrong)}")
 
 
 def goes_on(name: str, said: str, last: tuple[str, float] | None) -> tuple[str, float]:
@@ -157,7 +202,7 @@ def goes_on(name: str, said: str, last: tuple[str, float] | None) -> tuple[str, 
     lines = KEPT.findall(said)
     if not lines or (last is not None and lines[0][0] != "on"):
         raise CheckError(f"{name}: the run was not gone on with\n{said[-1500:]}")
-    if last is not None and (lines[0][1] != last[0] or float(lines[0][2]) > last[1] + 0.01):
+    if last is not None and (lines[0][1] != last[0] or float(lines[0][2]) > last[1] + MENDED):
         raise CheckError(f"{name}: went on with run {lines[0][1]} at {lines[0][2]} health, the file had run {last[0]} at {last[1]}")
     return lines[-1][1], float(lines[-1][2])
 
@@ -180,7 +225,7 @@ def together(host: Copy, guest: Copy, shared: Path, mount: str, name: str, whole
                 process.kill()
 
 
-def check(zipped: Path, logs: Path, window: bool, quick: bool, older: Path | None) -> None:
+def check(zipped: Path, logs: Path, window: bool, quick: bool, older: list[Path]) -> None:
     with tempfile.TemporaryDirectory(prefix="90 millas ", ignore_cleanup_errors=True) as held:
         folder = Path(held)
         copy = Copy(unpack(zipped, folder / "amigo"), folder / "saves", logs.resolve())
@@ -202,15 +247,17 @@ def check(zipped: Path, logs: Path, window: bool, quick: bool, older: Path | Non
 
         need(copy.finish(copy.start("again", "--do=second"), 120), "BUILD done second fails=0", "again")
         print("PASS another launch keeps the name and the settings", flush=True)
-        cut(copy)
+        leave(copy, cut(copy))
         print(f"PASS a run cut {len(CUTS_S)} times goes on, is left for later and given up", flush=True)
         pack_tests(tests)
-        if older is not None:
-            old = Copy(unpack(older, folder / "older"), folder / "older saves", logs.resolve())
+        for number, release in enumerate(older, 1):
+            old = Copy(unpack(release, folder / f"older {number}"), folder / f"older saves {number}", logs.resolve())
             old.follow(True)
-            together(copy, old, folder / "new hosts", mount, "new-hosts-", whole=True)
-            together(old, copy, folder / "old hosts", mount, "old-hosts-", whole=True)
-            print(f"PASS plays a whole run with {older.name}, each hosting once", flush=True)
+            upgraded(copy, old, folder / f"same computer {number}", mount, f"older{number}-")
+            print(f"PASS opened after {release.name}, it has the same profile and goes on with its run", flush=True)
+            together(copy, old, folder / f"new hosts {number}", mount, f"older{number}-new-hosts-", whole=True)
+            together(old, copy, folder / f"old hosts {number}", mount, f"older{number}-old-hosts-", whole=True)
+            print(f"PASS plays a whole run with {release.name}, each hosting once", flush=True)
         if quick:
             return
 
@@ -228,7 +275,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--logs", type=Path, default=ROOT / "build/check")
     parser.add_argument("--window", action="store_true", help="play the solo run in a window and keep a picture of it")
     parser.add_argument("--quick", action="store_true", help="leave out the bot's run and the co-op run")
-    parser.add_argument("--with", dest="older", type=Path, help="an older release's zip, to play the co-op run with")
+    parser.add_argument("--with", dest="older", type=Path, action="append", default=[], help="an older release's zip: its saves and a co-op run with it; may be given again")
     asked = parser.parse_args(argv)
     try:
         check(asked.zip, asked.logs, asked.window, asked.quick, asked.older)

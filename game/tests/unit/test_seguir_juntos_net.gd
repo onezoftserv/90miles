@@ -133,6 +133,29 @@ func test_everybody_takes_their_own_part_back() -> void:
 
 
 # la-pagina-de-hoy: nobody reads the first day's promise again.
+## no-ha-pasado: who comes in first is not who came in first the other day.
+func test_everybody_is_drawn_as_the_person_they_were() -> void:
+	var friends := await _begin(["Papo", "Yeny"])
+	var papo: GameShell = friends[0]
+	var yeny: GameShell = friends[1]
+	var his: int = _on_host(papo).look_slot
+	var hers: int = _on_host(yeny).look_slot
+	assert_ne(his, hers)
+	await _to_island_two()
+	await _leave(friends)
+	shells.go_on_group()
+	assert_true(await _back(yeny))
+	assert_true(await _back(papo))
+	var aboard: Dictionary[int, Array] = host.session.looks_aboard()
+	assert_eq(aboard[shells.peer_id(yeny)][0], hers, "on the lobby's raft already")
+	assert_eq(aboard[shells.peer_id(papo)][0], his)
+	assert_eq(aboard[CoopSession.HOST_ID][0], 0)
+	assert_true(await shells.begin_run())
+	assert_eq(_on_host(yeny).look_slot, hers)
+	assert_eq(_on_host(papo).look_slot, his)
+	assert_eq(papo.session.body(shells.peer_id(papo)).look_slot, his, "and on his own screen")
+
+
 func test_each_libreta_opens_on_its_own_page_of_the_island() -> void:
 	var friends := await _begin(["Papo"])
 	await _to_island_two()

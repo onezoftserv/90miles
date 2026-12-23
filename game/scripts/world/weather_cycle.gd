@@ -24,6 +24,9 @@ signal weather_forecast(weather_id: StringName)
 const DEFAULT_ID: StringName = &"calm"
 ## el-alisio: no chain family known (no family source, or one that answers none).
 const NO_FAMILY: int = -1
+## no-ha-pasado: a client counts the weather down on its own, and may get to its next change this much
+## before the host does (WorldSky, for the hours too). Its own change stands then: nothing goes back.
+const AHEAD_S: float = 3.0
 ## Float slack when a countdown reaches zero.
 const EPSILON_S: float = 0.000001
 
@@ -137,8 +140,7 @@ func call_off(id: StringName) -> void:
 		pending = null
 		pending_in_s = -1.0
 	elif current != null and current.id == id:
-		var next_id: StringName = current.followed_by_weather_id if not current.followed_by_weather_id.is_empty() else DEFAULT_ID
-		_start(_states[next_id] if _states.has(next_id) else _states[DEFAULT_ID])
+		_start(_follower(current))
 
 
 func advance(delta: float) -> void:
@@ -150,8 +152,7 @@ func advance(delta: float) -> void:
 	if current_left_s > 0.0:
 		current_left_s -= delta
 		if current_left_s <= EPSILON_S:
-			var next_id: StringName = current.followed_by_weather_id if not current.followed_by_weather_id.is_empty() else DEFAULT_ID
-			_start(_states[next_id] if _states.has(next_id) else _states[DEFAULT_ID])
+			_start(_follower(current))
 	_advance_pressure(delta)
 
 
@@ -189,6 +190,26 @@ func apply(weather_id: StringName, left_s: float, pending_id: StringName, pendin
 	pending_in_s = pending_left_s if pending != null else -1.0
 	if changed:
 		weather_changed.emit(weather_id)
+
+
+## no-ha-pasado, client: takes the host's state as `apply` does, but keeps a change that came here a moment
+## (AHEAD_S) before the host's: the warned weather that is in already, or the one that follows a weather in
+## its last seconds. Without it the sky went back to the old weather, and what waits for a storm to pass
+## took that for its end.
+func follow(weather_id: StringName, left_s: float, pending_id: StringName, pending_left_s: float) -> void:
+	if current != null and current.id != weather_id:
+		if pending_id == current.id and pending_left_s <= AHEAD_S:
+			var left_here: float = current.duration_s + maxf(pending_left_s, 0.0) if current.duration_s > 0.0 else 0.0
+			apply(pending_id, left_here, &"", -1.0)
+			return
+		if pending_id.is_empty() and pending == null and left_s > 0.0 and left_s <= AHEAD_S and _follower(_states[weather_id]) == current:
+			return
+	apply(weather_id, left_s, pending_id, pending_left_s)
+
+
+# The weather that comes in when `state` has blown its time.
+func _follower(state: WeatherData) -> WeatherData:
+	return _states.get(state.followed_by_weather_id, _states[DEFAULT_ID])
 
 
 ## Chance in 0..1 that `id` is the roll among `states` in `phase` on an island of chain `family`

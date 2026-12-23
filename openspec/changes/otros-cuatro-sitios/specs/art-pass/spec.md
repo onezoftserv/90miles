@@ -7,10 +7,10 @@ Each place to land SHALL have a picture made as the endings' are ("Ending pictur
 - The marina: a dock of planks with its lamps lit, yachts of the kinds the game has, moored and whole, and a man with a clipboard beside a price board that asks so much for a bare foot.
 - The coffee window: a sidewalk, a shopfront with its window open and lit, a counter with small cups, the lady inside and three people arguing in front of it.
 - The dog beach: sand and the water's edge, a parasol with a row of bowls and folded towels, a sign with a paw, three dogs of three kinds, one of them a dachshund, and a lady bending over hers.
-- The hotel pool: a terrace of tiles with a clean pool full to its edge, sunbeds with their towels rolled, a trolley of towels with its man, and in the water two rows of ladies in flowered caps with their teacher on the edge.
-- The line outside the store: a sidewalk, a store with its shutter down and its window lit, and along it a tent, a man in a sleeping bag, two people sitting on boxes and one with a sheet of paper.
-- The movie shoot: the sand, higher up, with a raft that has never been in the water, two lights on stands, a camera, the director in a cap and a man with a bucket.
-- The fifteenth birthday: the golf course's lawn with no golf, a flowered arch, a table with its cake, paper lanterns, a canal wall behind, the girl in pink with her father, an aunt counting, and two couples.
+- The hotel pool: a terrace of tiles with a clean pool full to its edge, sunbeds with their towels rolled, a trolley with a tower of towels and its man, and in the water two rows of ladies in flowered caps with their teacher on the edge.
+- The line outside the store: a sidewalk, a store with its shutter down and a wide lit window with a single telephone in it, and along it two tents, a man in a sleeping bag, two people on crates at their dominoes and a lady in pyjamas with a list as long as she is.
+- The movie shoot: the sand, higher up, with a raft that has never been in the water, two lights on stands, a camera, the director in a cap, a man with a bucket and the wardrobe woman by her rack of shirts, torn all alike.
+- The fifteenth birthday: the golf course's lawn with no golf, a flowered arch, a table with its cake, paper lanterns, a canal wall behind, the girl in pink with her father, an aunt counting, two couples on a dance floor laid on the grass, and one with nobody to dance with.
 
 Up to 4 players and 5 companions SHALL stand whole in each picture, clear of its people and props and of the caption written over it.
 
