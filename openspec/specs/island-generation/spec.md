@@ -879,7 +879,7 @@ A generated island's growth SHALL depend only on the chain's template, the growt
 - **THEN** its island is the template's size and its hash differs from the host's
 
 ### Requirement: Buried caches
-After an island is built, its keeper SHALL roll buried caches from `game/resources/buried_caches.tres` without changing the island's layout or hash: with the table's chance (0.6) the island gets up to the table's count (1) of caches, each on a beach cell reachable on foot from the first landing cell, at least 8 tiles of walking from it and more than 2 tiles from every spawn, palm, pick-up, tide pool, drinking spot, sign, hut cell, the workbench, the raft's site, the chest and the decor. A cache rolled on the arrow post's cell (journey "The arrow post") SHALL lie on the free dry cell beside it instead, and no other cache moves. The roll's seed is the layout's rows and the island's place in the journey, so every peer places the same caches with nothing sent. An off-graph layout (the secret cay) gets none. A cache shows as a patch of turned sand with two crossed sticks and takes interact: with nothing that digs in hand the hold is 6 s and costs the digger 5 energy; with a digging tool in hand it follows the tool's row (player-movement "The tool in hand"). The first completed hold opens it, on the host: two different rows of the table, picked by weight from a roll that depends only on the island and the cache, are laid beside the hole as ordinary pick-ups; the cache shows as an open hole, takes no more holds, and every client and every later joiner sees it open. A client never opens a cache by itself. Solo: one offline player finds and opens a cache alone, with or without a tool.
+After an island is built, its keeper SHALL roll buried caches from `game/resources/buried_caches.tres` without changing the island's layout or hash: with the table's chance (0.6) the island gets up to the table's count (1) of caches, each on a beach cell reachable on foot from the first landing cell, at least 8 tiles of walking from it and more than 2 tiles from every spawn, palm, pick-up, tide pool, drinking spot, sign, hut cell, the workbench, the raft's site, the chest and the decor. A cache rolled on the arrow post's cell (journey "The arrow post") SHALL lie on the free dry cell beside it instead, and no other cache moves. The roll's seed is the layout's rows and the island's place in the journey, so every peer places the same caches with nothing sent. An off-graph layout (the secret cay) gets none. A cache shows as a patch of turned sand with two crossed sticks and takes interact: with nothing that digs in hand the hold is 6 s and costs the digger 5 energy; with a digging tool in hand it follows the tool's row (player-movement "The tool in hand"). The first completed hold opens it, on the host: two different rows of the table, picked by weight from a roll that depends only on the island and the cache, are laid beside the hole as ordinary pick-ups; the cache shows as an open hole, takes no more holds, and every client and every later joiner sees it open. A cache under water (the king tide) SHALL neither show nor take a hold until its cell is dry again. A client never opens a cache by itself. Solo: one offline player finds and opens a cache alone, with or without a tool.
 
 #### Scenario: Solo, bare hands
 - **GIVEN** one offline player with 80 energy and nothing that digs, beside a buried cache
@@ -910,6 +910,11 @@ After an island is built, its keeper SHALL roll buried caches from `game/resourc
 - **GIVEN** the secret cay
 - **WHEN** it is furnished
 - **THEN** it has no buried cache
+
+#### Scenario: The king tide over a cache
+- **GIVEN** one offline player on a king-tide run whose cache lies on sand the tide floods
+- **WHEN** the tide comes in, and then goes out at dusk
+- **THEN** the cache is neither seen nor offered while it is in, and both once it is out
 
 ### Requirement: Places with an aura
 An on-graph island SHALL stand at most one set piece that names an Ánimo aura. The piece is picked on every peer from the layout alone (its rows and the island's number in the run): by weight among the island set pieces whose `min_island` is at most the island's number, after which the piece's own `chance` decides whether it stands. It stands on a free sand cell that is at least `place_min_walk_tiles` of walking from the first landing cell and `place_clear_tiles` clear of everything else standing on the island and of its buried caches. A piece that names a standing POI (the wrecked raft: `balsa_vacia`) is that POI on an island that has it under its own look: its aura and its rite are there, nothing more is drawn, and it reads the POI's description. Nothing is sent for it. The piece is a flavour sign: looking at it opens its text on the reader's HUD and changes nothing. The sandbar (island 1) and an off-graph layout get none. A one-player island gets the same piece on the same cell.
@@ -1002,7 +1007,7 @@ The contents of a box SHALL come from the box table: the table's number of picks
 - **THEN** nothing more is dropped
 
 ### Requirement: Tracks in the sand
-An island on the journey's graph SHALL have, with the chance in `trail_tuning.tres`, one trail: 3 to 5 track marks along a walked way on dry ground from a start at least `min_walk_tiles` from the landing to an end, and one of three ends (a catch, an ambush, the island's buried cache where it has one). The trail SHALL be worked out after the island is built, from the layout's rows and the island's place in the journey alone, so every peer has the same trail with nothing sent; the layout and its hash are unchanged. By day (`phases`) the first mark shows, and a living player within `reveal_tiles` of the newest mark finds the next; with every mark found, a living player within `reveal_tiles` of the end ends the trail. At night no mark shows and nothing is found. The weather `washed_weather_id` removes the trail for good. The host alone decides what is found and tells each client; a joiner gets the state after its island has loaded. Solo: one offline player follows it alone, and nothing is sent.
+An island on the journey's graph SHALL have, with the chance in `trail_tuning.tres`, one trail: 3 to 5 track marks along a walked way on dry ground from a start at least `min_walk_tiles` from the landing to an end, and one of three ends (a catch, an ambush, the island's buried cache where it has one). The trail SHALL be worked out after the island is built, from the layout's rows and the island's place in the journey alone, so every peer has the same trail with nothing sent; the layout and its hash are unchanged. By day (`phases`) the first mark shows, and a living player within `reveal_tiles` of the newest mark finds the next; with every mark found, a living player within `reveal_tiles` of the end ends the trail. At night no mark shows and nothing is found. A mark under water (the king tide) does not show, and nothing is found while the newest mark is, nor the last mark while the trail's end is; once dry they are as they were. The weather `washed_weather_id` removes the trail for good. The host alone decides what is found and tells each client; a joiner gets the state after its island has loaded. Solo: one offline player follows it alone, and nothing is sent.
 
 #### Scenario: The same trail on every peer
 - **GIVEN** any island of the game at journey places 1 to 8
@@ -1028,6 +1033,11 @@ An island on the journey's graph SHALL have, with the chance in `trail_tuning.tr
 - **GIVEN** a client's copy of a 3-mark trail
 - **WHEN** the host's state (3 found, not ended) arrives, then (ended, washed)
 - **THEN** it shows 3 marks by day, then none, and it never brings a creature out itself
+
+#### Scenario: The king tide over a track
+- **GIVEN** one offline player on a king-tide run whose first mark lies on sand the tide floods
+- **WHEN** they stand on it with the tide in, and again by day with the tide out
+- **THEN** no mark shows and nothing is found under the water, and the next mark is found on the dry sand
 
 ### Requirement: Heavy finds
 After a reef is built, its heavy finds SHALL be rolled by their keeper from the layout alone (its rows and its place in the journey), the same on every peer with nothing sent, without changing the island generator or the island's hash. A reef has heavy finds with the table's chance (0.7), at most the table's count (1), each a row of `heavy_loads.tres` picked by weight, on a free cell of the table's ground (beach, shingle or reef flat) that is reachable on foot from the first landing cell, at least 8 tiles of walking from it, and more than 2 tiles from everything that stands on the island and from its buried cache. Islands of other families and off-graph layouts get none. The same for 1 to 4 players: one offline player finds and moves it alone.
@@ -1110,7 +1120,7 @@ From the tuning's island number on (the third, counting the run's first as 1), a
 - **THEN** their Salud is still 10
 
 ### Requirement: The soaked manual
-On one island of each run, picked from the run seed among the islands `island_min` to `island_max` (2 to 5) and never an off-graph layout, the island SHALL hold a soaked manual: a stand on a dry land cell 4 to 14 steps of walking from the first landing cell, and `pages` (3) loose pages on dry land cells at least 10 steps from the landing and 8 tiles from the page or stand picked before, every cell reachable on foot and clear of everything that stands on the island. The cells are picked after the island is built, from its rows and its place in the journey, so every peer lays them the same and the generator is untouched; an island with room for fewer than `pages_min` (2) pages holds none. On the host, a completed hold on a page (1 s) finds it for the whole party; while pages are missing the stand's prompt only counts them ("Mirar el manual (1/3)") and does nothing; with every page found, a completed hold on the stand (3 s, "Armar el manual (3/3)") puts it together once and applies the data's reward, TEACH_RECIPE to the solver's party through the taught-recipe path. Every client sees pages found and the manual done, and a joiner finds them as they stand. With exactly 1 player offline that player finds every page and learns the recipe alone, and nothing is sent.
+On one island of each run, picked from the run seed among the islands `island_min` to `island_max` (2 to 5) and never an off-graph layout, the island SHALL hold a soaked manual: a stand on a dry land cell 4 to 14 steps of walking from the first landing cell, and `pages` (3) loose pages on dry land cells at least 10 steps from the landing and 8 tiles from the page or stand picked before, every cell reachable on foot and clear of everything that stands on the island. The cells are picked after the island is built, from its rows and its place in the journey, so every peer lays them the same and the generator is untouched; an island with room for fewer than `pages_min` (2) pages holds none. On the host, a completed hold on a page (1 s) finds it for the whole party; while pages are missing the stand's prompt counts them ("Mirar el manual (1/3)") and a press tells the player who made it, and nobody else, what the thing is and how many pages it lacks; every page found is said on every player's own screen with how many are left, and the last one says where the covers are; with every page found, a completed hold on the stand (3 s, "Armar el manual (3/3)") puts it together once and applies the data's reward, TEACH_RECIPE to the solver's party through the taught-recipe path. Every client sees pages found and the manual done, and a joiner finds them as they stand. With exactly 1 player offline that player finds every page and learns the recipe alone, and nothing is sent.
 
 #### Scenario: One island a run
 - **GIVEN** run seed 7
@@ -1125,7 +1135,7 @@ On one island of each run, picked from the run seed among the islands `island_mi
 #### Scenario: Solved alone
 - **GIVEN** 1 player, offline, on the manual's island
 - **WHEN** they hold on the stand, then on each page, then on the stand again
-- **THEN** the first hold does nothing and the prompt reads "el manual (0/3)"; each page is found; the last hold puts it together, the player knows `raft_amarre` for the run, the stand cannot be used again and nothing was sent
+- **THEN** the first press says that three pages are missing and the prompt reads "el manual (0/3)"; each page is found; the last hold puts it together, the player knows `raft_amarre` for the run, the stand cannot be used again and nothing was sent
 
 #### Scenario: Solved by a party
 - **GIVEN** a host, a client and a later joiner
@@ -2512,7 +2522,7 @@ A chain route row MAY mark its starter POI as required (`starter_required`). Whe
 - **THEN** its routes do not include the board, it has no `bench` line and no start for the board, and the raft is still offered first
 
 ### Requirement: The drone over the far islands
-On an on-graph island whose chain fits the drone's set piece (`the_drone`: the far and final bands, so the storm key, the shipwreck, the last bar and the buoy; content-data "A set piece's place filters"), the drone SHALL come when the piece's roll holds for that island: `chance` 0.1 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. It comes once in the stay, at a moment on dice of its own between 40 and 100 s (data) after the island is furnished; while no player is on the island (every one put to sea, gone by a route or dead) the moment waits. The host starts its pass then: with those dice it picks the player it comes for among the players out on the island (on their feet, nobody's captive, not taken, not at sea), or the middle of the island when nobody is out, a heading and a turn. The drone flies in along the heading at 2.5 tiles a second (data) to a circle of 5 tiles round that point, circles it for 18 s and flies off along the heading, 28 tiles in and out; every player on the island reads that a US Coast Guard drone has come and the question: wave or hide.
+On an on-graph island whose chain fits the drone's set piece (`the_drone`: the far and final bands, so the storm key, the shipwreck, the last bar and the buoy; content-data "A set piece's place filters"), the drone SHALL come when the piece's roll holds for that island: `chance` 0.1 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. It comes once in the stay, at a moment on dice of its own between 40 and 100 s (data) after the island is furnished; while no player is on the island (every one put to sea, gone by a route or dead) the moment waits, and it waits too while the weather keeps the patrol boats in port (a squall, the hurricane) or blinds a lookout (fog). The host starts its pass then: with those dice it picks the player it comes for among the players out on the island (on their feet, nobody's captive, not taken, not at sea), or the middle of the island when nobody is out, a heading and a turn. The drone flies in along the heading at 2.5 tiles a second (data) to a circle of 5 tiles round that point, circles it for 18 s and flies off along the heading, 28 tiles in and out; every player on the island reads that a US Coast Guard drone has come and the question: wave or hide.
 
 While it flies, a player out in the open (out on the island, on a cell that no roof or dry pit shelters, not swimming or diving) whose place is within 9 tiles (data) of the point under the drone MAY hold interact 1.5 s to wave at it; the prompt offers it only when nothing else is in reach. The first wave held to its end while that holds SHALL be seen: the drone blinks and dips, the host sets the run flag `pescador_dron` (its line: content-data "Flag lines"; what it brings: crossing "The Miami fisherman on the Strait"), and no later wave on that pass does anything. A player who hides or does not wave changes nothing. The drone calls no patrol, lays nothing and moves nothing of the island's. When it has flown off with no wave seen, every player on the island reads that it went north; a player off the island reads neither line. Solo: the one offline player is the one it comes for and waves alone.
 
@@ -2550,6 +2560,11 @@ While it flies, a player out in the open (out on the island, on a cell that no r
 - **GIVEN** one run seed with the drone pinned to stand and pinned not to stand on island 5
 - **WHEN** the island is built and furnished
 - **THEN** its rows, POIs, pick-ups and creatures are the same
+
+#### Scenario: Solo, a sky it can see through
+- **GIVEN** one offline player on the storm key, the drone's roll holding there and its moment come in fog, in a squall or in the hurricane
+- **WHEN** the weather clears
+- **THEN** it did not come before, nothing was read of it, and it comes now
 
 ### Requirement: The radio contest at El Loco's cave
 On an on-graph island whose chain fits the radio contest's set piece (`radio_contest`: the rocky key by its chain id, in both its looks, the colony and the quarry; content-data "A set piece's place filters") and that holds the piece's POI (the radio cave), the contest SHALL stand when the piece's roll holds for that island: `chance` 0.5 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. A run in which the contest was won (its choice's run flag) never stands it again.
@@ -2954,7 +2969,7 @@ The funeral's set piece (`the_funeral`) SHALL stand once for every companion who
 - **THEN** no grave stands
 
 ### Requirement: The patrol that stops
-The set piece `patrol_stops` SHALL stand on an island whose own chain family is one whose patrol lands squads (sandbar, coast, mangrove, reef or rocky key), from island 2, never off the graph, on its own dice with chance 0.25, never at run seed 0. Where it stands, the host SHALL anchor the island's first boat with a squad the first time that boat is on its lap (not alerting, not in port, its dinghy not stolen), no squad is ashore on the island, a living player is on the island and the day clock is in the DAY phase before 14:00, unless the run already holds the flag `set_piece:patrol_stops:anclada`, which the host reads at that moment and then sets. Every player on the island SHALL read «¡La lancha de la guardia echó el ancla! La tripulación se tiró al agua y Rodríguez se acostó en la proa a coger sol.». The boat stays anchored where it stood until dusk (18:00) unless something wakes it (guardacostas-stealth "A boat at anchor"). Once a stay and once a run. Solo: the one offline player meets it the same way.
+The set piece `patrol_stops` SHALL stand on an island whose own chain family is one whose patrol lands squads (sandbar, coast, mangrove, reef or rocky key), from island 2, never off the graph, on its own dice with chance 0.25, never at run seed 0. Where it stands, the host SHALL anchor the island's first boat with a squad the first time that boat is on its lap (not alerting, not in port, its dinghy not stolen), no squad is ashore on the island, a living player is on the island, the sun gets through the weather (`direct_sun`: not in fog, not in a squall, not in the hurricane; nor under a norte's closed sky, from its cloud level on) and the day clock is in the DAY phase before 14:00, unless the run already holds the flag `set_piece:patrol_stops:anclada`, which the host reads at that moment and then sets. Every player on the island SHALL read «¡La lancha de la guardia echó el ancla! La tripulación se tiró al agua y Rodríguez se acostó en la proa a coger sol.». The boat stays anchored where it stood until dusk (18:00) unless something wakes it (guardacostas-stealth "A boat at anchor"). Once a stay and once a run. Solo: the one offline player meets it the same way.
 
 #### Scenario: Solo, the anchor
 - **GIVEN** one offline player on the coast cay at 09:00, the piece standing and the boat coming onto its lap
@@ -2970,6 +2985,11 @@ The set piece `patrol_stops` SHALL stand on an island whose own chain family is 
 - **GIVEN** a run whose boat already anchored on an earlier island
 - **WHEN** the piece stands again on a later island and its boat comes onto its lap at 09:00
 - **THEN** it does not anchor
+
+#### Scenario: Solo, no sunbathing in a fog
+- **GIVEN** one offline player on the coast cay in the morning, in fog, the piece standing and the boat on its lap
+- **WHEN** the boat passes, and then the fog lifts before 14:00
+- **THEN** it does not anchor and nothing is read while the fog lasts, and it anchors once the sun is out
 
 ### Requirement: Robbing the anchored boat
 While the boat is anchored and not yet robbed, a player who can act, is no captive and swims or floats at the surface within 1.5 tiles of its stern (2.5 tiles behind its centre) SHALL be offered *Registrar la lancha* (2 s). When the hold completes the host SHALL give the holder the piece's contents (a flare and a life vest), all or nothing, set the run flag `set_piece:patrol_stops:robada`, offer the stern no more on any peer, and the holder reads «Te llevaste de la lancha una bengala y un chaleco salvavidas.». With no room for all of it nothing is taken and only the holder reads «No tienes dónde cargar lo de la lancha.». A player under water (diving) is not offered it. Solo: the one player robs it the same way.
@@ -3016,12 +3036,17 @@ A POI MAY name read effects for its sign (`PoiData.sign_read_effects`). When a p
 - **THEN** nothing is told to the host and nothing changes
 
 ### Requirement: A choice that takes time
-A set piece's choice with `after_s` SHALL, when taken, start a wait instead of closing the piece: its line is read by everyone, and it is due `after_s` seconds later on the run's clock, so whatever makes the clock faster shortens it. Meanwhile the piece SHALL stay open with its other choices, and one of them taken SHALL call the wait off. The prompt SHALL show the seconds left, then that it is due.
+A set piece's choice with `after_s` SHALL, when taken, start a wait instead of closing the piece: its line is read by everyone, and it is due `after_s` seconds later on the run's clock, so whatever makes the clock faster shortens it. Meanwhile the piece SHALL stay open with its other choices, and one of them taken SHALL call the wait off. The prompt SHALL show the hours of the clock left, as the HUD counts them, then that it is close and that it is time.
 
 #### Scenario: A lone player loses patience
 - **GIVEN** one offline player waiting
 - **WHEN** they take another of the piece's choices
 - **THEN** that one closes the piece and the wait never pays
+
+#### Scenario: A lone player looks at the wedding
+- **GIVEN** one offline player who chose to stay for the wedding, 360 s of the clock away
+- **WHEN** they look at its prompt then, 20 s before it, and once it is due
+- **THEN** it says "(faltan 12 h)", "(ya casi)" and "(¡ya es hora!)", and in English "(in 12 h)", "(any minute now)" and "(it's time!)"
 
 ### Requirement: A turn that is kept
 Once a wait is due, the host SHALL give it to the nearest player who can act, holds its needs and stands within the site's reach, as if they had just picked it; with nobody there every player SHALL be told once and it SHALL keep.
@@ -3539,7 +3564,7 @@ The ground the raft is drawn over SHALL be the four cells from its site toward t
 - **THEN** neither is under the raft
 
 ### Requirement: Every thing within a hand's reach
-Every fixed thing a player can use SHALL have a spot a player can stand on where the interact button is its own. To that end nobody and nothing the host stands or lays after the island is built (NPCs, balseros' camps, slogans, the domino box and its clue) SHALL be on the ground the raft is drawn over or on the cells round its site, on or beside the cell of a carrier other than their own, or on the cell of the manual's stand or pages, the place of Ánimo or a buried cache; an NPC with no other cell to stand on stands as if none of these were there. The manual's stand and pages SHALL lie off the raft's ground and at least two tiles from the place of Ánimo and the heavy finds, and the place of Ánimo at least two tiles from the heavy finds; one drawn too near goes to the nearest free cell that is not, and the others stay where they were drawn. The raft's jobs SHALL open on a side with no palm where there is one. Every peer finds the same cells. The same with exactly 1 player, offline.
+Every fixed thing a player can use SHALL have a spot a player can stand on where the interact button is its own. To that end nobody and nothing the host stands or lays after the island is built (NPCs, balseros' camps, slogans, the domino box and its clue) SHALL be on the ground the raft is drawn over or on the cells round its site, on or beside the cell of a carrier other than their own, or on the cell of the manual's stand or pages, the place of Ánimo or a buried cache; an NPC with no other cell to stand on stands as if none of these were there. The manual's stand and pages SHALL lie more than two tiles off every cell the raft is drawn over, where her work would answer before them, and at least two tiles from the place of Ánimo and the heavy finds, and the place of Ánimo at least two tiles from the heavy finds; one drawn too near goes to the nearest free cell that is not, and the others stay where they were drawn. The raft's jobs SHALL open on a side with no palm where there is one. Every peer finds the same cells. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, everything answers
 - **GIVEN** one offline player on islands of several run seeds, with the raft's site and again with the raft built
@@ -3550,6 +3575,11 @@ Every fixed thing a player can use SHALL have a spot a player can stand on where
 - **GIVEN** one offline player on a reef whose shrine is drawn on the cell of its heavy find
 - **WHEN** the island is furnished
 - **THEN** the shrine stands two tiles or more from the find, which can be taken hold of
+
+#### Scenario: Solo reads the page by the raft
+- **GIVEN** one offline player on the island that holds the manual, in a run whose dice draw a page on the ground the raft is drawn over
+- **WHEN** they stand on the page
+- **THEN** it lies where the raft no longer answers, and the button picks it up
 
 ### Requirement: A place is told
 The first time ever that a player on their feet comes within 6 tiles of a place that stands on the island and has words of its own, the libreta's card SHALL show that player the place's name over those words, in the player's language. The place told SHALL be kept in that install's profile and never told again, on that run or a later one. It SHALL wait while another page is on the card, and SHALL NOT be told on an island whose variant has broken that place. Every standing place SHALL have a name and words that fit the card whole in Spanish and in English. It SHALL be local to each player: nothing is sent and nothing in the simulation reads it. With exactly 1 player, offline, it SHALL be the same.
@@ -3664,3 +3694,100 @@ The cave's inner chamber (The low-tide chamber) and its tide mark SHALL NOT lie 
 - **GIVEN** reefs and rocky keys at islands 3 to 5 for several run seeds
 - **WHEN** each chamber is worked out
 - **THEN** its first cell, which holds the find, is on ground the cave's rock does not hide, and there is a chamber wherever there was one
+
+### Requirement: Something left far inland
+On the journey's islands 3 and 4 (`inland_pieces_tuning.tres`: `islands`), generated from the reef, mangrove, rocky key or lighthouse chain, one set piece SHALL stand far from the landing, on every peer with no message. Which one SHALL come from the tuning's pieces shuffled by the run seed, one an island in that order, so a run never holds the same one twice while others are left; ground without `room` for a `wide` piece SHALL take the last piece dealt instead. Its cell SHALL come from dice of the island's own rows, among the cells whose walk from the first landing cell is between `walk_share` of the walk to the island's farthest ground (0.5 to 0.85) and within `walk_tiles` (28 to 55), with the ground of `room` round it (else `small_room`), 6 tiles clear of the island's places, out of the reach of a boat's keeper (`kept_routes`: more than 19 tiles from El Viejo's skiff), 4 of its creatures' posts and 2 of everything else that stands; with none so far, the farthest that is clear. The cell SHALL count among the island's taken cells. No terrain, place, pick-up or route of the island SHALL move for it. Run seed 0 stands none.
+
+Each piece SHALL be a set piece with three choices, named with what they give, of which one is taken: *La que no salió* (a tarp and a rope; 4 nails, a chismosa and a rope; or 2 inner tubes and 2 ropes), *La maleta de la suegra* (3 cans; 2 suero casero; or 3 aloe and 2 rags) and *La cápsula del tiempo* (2 flares; a lighter and 2 torches; or +15 Ánimo to every player within 6 tiles). With any of them come the two coconuts tied to the rag's pole. What is given SHALL lie on the ground before it. A choice closes it for the run.
+
+#### Scenario: Solo, the walk pays
+- **GIVEN** one offline player on island 3 of a run whose number deals the raft that never left
+- **WHEN** they walk to it, press interact and choose "La vela"
+- **THEN** a tarp, a rope and two coconuts lie before it, it stands in pieces without its sail, and it can't be chosen from again
+
+#### Scenario: Two islands, two things
+- **GIVEN** the runs 1 to 200
+- **WHEN** islands 3 and 4 are dealt
+- **THEN** the two pieces are never the same, and each of the three comes in more than a quarter of the runs on each island
+
+#### Scenario: No room for a raft
+- **GIVEN** a mangrove island where the run's number deals the raft that never left
+- **WHEN** the island loads
+- **THEN** the run's third piece stands there
+
+#### Scenario: Nothing else moves
+- **GIVEN** any island of those chains
+- **WHEN** it is made
+- **THEN** its text and its hash are what they were before this change
+
+#### Scenario: Two players
+- **GIVEN** a host and a client on the same island
+- **WHEN** the client chooses the children's letters with the host beside them
+- **THEN** both gain 15 Ánimo, and both see the capsule open without its letters, as does a player who joins later
+
+### Requirement: A rope for a raft too loose to leave
+A chain SHALL be able to name a loose-raft kit (`ChainData.loose_raft_kit`): when the party's raft lands there standing but under the line at which a launch is refused, the host lays the kit on the land nearest the raft, one pick-up per item. Every chain's kit is empty but the final bar's, which is one rope, so that with the bar's driftwood the raft can be mended once and launched. A raft that can launch finds no kit. With exactly 1 player, offline, the lone player finds the same rope.
+
+#### Scenario: Solo lands on the bar with a raft that would be refused
+- **GIVEN** a solo player, offline, whose raft lands on a final bar at under 30 integrity and above 0
+- **WHEN** the island is loaded
+- **THEN** the raft stands, one rope lies on the bar with its driftwood, and one mend takes the raft past the refusal line
+
+#### Scenario: Solo lands on the bar with a raft that can leave
+- **GIVEN** a solo player, offline, whose raft lands on a final bar at 30 integrity or more
+- **WHEN** the island is loaded
+- **THEN** no rope lies on the bar
+
+### Requirement: The dive says how it is done
+Whoever swims where a dive would raise a prize or open a hatch SHALL be told which button to hold, or to press once where one press keeps them down (the option, and any touch screen), on the device in use, until a dive has worked on that island. Whoever comes up from there before it gave SHALL be told that they came up too soon; or, when the air ran out, to go down again right over it. Whoever has not the strength a dive starts with SHALL be told to float until they get their breath, in the place of any of these.
+
+#### Scenario: Solo, over the engine
+- **GIVEN** one offline player who swims over the outboard in the freighter's engine room
+- **WHEN** they have made no dive yet
+- **THEN** the notice says to hold the dive button and stay under, once and not every frame
+
+#### Scenario: Solo, a tap
+- **GIVEN** the same player
+- **WHEN** they come up after half a second
+- **THEN** nothing is counted and the notice says they came up too soon
+
+#### Scenario: Solo, they know how
+- **GIVEN** one offline player who has opened a yacht's hatch
+- **WHEN** they swim over the next one
+- **THEN** the notice does not explain the dive again
+
+#### Scenario: Solo, one press
+- **GIVEN** one offline player with "Agacharse y correr con un toque" on
+- **WHEN** they swim over the engine
+- **THEN** the notice says to press the dive button once and stay under
+
+#### Scenario: Solo, worn out
+- **GIVEN** one offline player over the engine with 10 of energy or less, or winded
+- **WHEN** they swim there, or come up from a dive that raised nothing
+- **THEN** the notice says that without strength nobody dives, and to float without swimming
+
+#### Scenario: Solo, out of air
+- **GIVEN** one offline player whose dive began to one side of the engine
+- **WHEN** the air runs out with nothing raised
+- **THEN** the notice says so, and to go down again right over it
+
+### Requirement: An island kept is the island asked for
+An island made ahead or kept in memory SHALL be handed out only for the run seed, stop and journey it was made for. The same holds for exactly 1 player, offline.
+
+#### Scenario: Two journeys, one seed
+- **GIVEN** exactly 1 player, offline, and two journeys that may both stop at a reef on island 3
+- **WHEN** the reef of one is made and then the other's is asked for with the same seed
+- **THEN** each gets its own
+
+### Requirement: No find lies in the raft's site
+A find that the map of a drawn island (the sandbar, the coast cay, the secret cay, and their other faces) puts on the ground the picture of the raft's site covers SHALL be laid beside it, on the nearest free land at least a tile away from that ground and not north of where it lay (there the words over whoever works at the site would cover it), at the water's edge when it lay there, the same on every peer. When there is no such land within twelve steps it SHALL stay where the map put it. The map, the seeds and every other find do not change, and a generated island lays its finds by its own rules. On every island a salt crust or the old net ("Salt crusts and the old net") that the dice put on that ground, a tile from it or on a find laid beside it SHALL lie on the nearest cell its own rules allow instead, so whoever comes to work at the raft is offered the raft. The same with exactly 1 player, offline.
+
+#### Scenario: Solo on the sandbar
+- **GIVEN** exactly one player offline on the sandbar, whose map draws a board and a rope where the raft goes up
+- **WHEN** the island is built
+- **THEN** neither lies in the site, both lie on free sand within a few steps of it, and all the island's finds are there
+
+#### Scenario: Solo, salt by the last raft
+- **GIVEN** exactly one player offline on a final sandbar whose dice put a salt crust beside the raft's site
+- **WHEN** they stand at the site
+- **THEN** the words over them offer the raft, and the crust lies farther along the water

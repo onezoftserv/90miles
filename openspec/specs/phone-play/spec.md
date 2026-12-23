@@ -84,7 +84,7 @@ On a phone a menu SHALL be read in the large letters, and whatever is pressed in
 
 #### Scenario: Alone, from the name to the run
 - **GIVEN** exactly 1 player on a phone, with no network
-- **WHEN** they write their name, press "Jugar solo", tap an oficio and tap it again
+- **WHEN** they write their name, press "Jugar a solas", tap an oficio and tap it again
 - **THEN** the run starts, and each tap was on something at least 32 pixels high
 
 #### Scenario: A computer
