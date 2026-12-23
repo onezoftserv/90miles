@@ -17,7 +17,7 @@ const SEND: String = "Mandar"
 const NO_WIFI: String = "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella."
 const LOBBY_NOTE: String = "Eso vale en la misma Wi-Fi. Si te vas a otra aplicación, el viaje se para pa' todo el mundo."
 const THIS_PHONE: String = "este teléfono"
-const HELP: String = "¿No entra nadie? Que hospede alguien más: hay casas donde no se puede."
+const HELP: String = "Para abrirlo a mano: el puerto UDP %d para %s, en la página de tu router, que suele ser %s."
 
 ## Hands a text to the phone's menu for sending; false when there is none. Tests replace it.
 static var hand_over: Callable = _through_the_phone

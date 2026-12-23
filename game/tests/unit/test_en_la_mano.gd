@@ -15,7 +15,11 @@ const NEVER_SHOWN: Array[String] = [
 	# The lobby and its invitation: PhoneNet has a phone's own.
 	"Esta computadora no está en ninguna red: nadie podrá unirse.", "esta computadora",
 	"Eso vale en la misma casa. Si Windows pregunta por la red, dale permiso al juego.",
-	"Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede alguien más: hay casas donde no se puede.",
+	"Si Windows pregunta por la red, dale permiso al juego. Para abrirlo a mano: el puerto UDP %d para %s, en la página de tu router, que suele ser %s.",
+	# toc-toc: only where Windows' firewall can be read (WindowsDoor).
+	"Verlo en Windows",
+	"Windows no deja entrar a nadie a este juego. Ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas.",
+	"Windows deja entrar a tus amigos en unas redes y en otras no. Si no entra nadie, ve a «Permitir una aplicación a través del firewall» y marca las dos casillas de 90 Millas.",
 ]
 
 var settings_path: String = UserTmp.path("test_en_la_mano.cfg")
