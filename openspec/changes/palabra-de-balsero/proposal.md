@@ -10,7 +10,7 @@ About a hundred changes went in after the first check of the game's promises, an
 - **A nickname counts what it says.** Ropes pulled tight are counted (nobody could earn that one), getting oneself up is no first aid, and what a snare caught did not come out of the water.
 - **The red tide is this cay's.** Its smell is said once on each red reef, by what it poisons: fish, oysters, conch, lobster.
 - **A guest knows what a lost host means**: join at once if the line was theirs, wait if the host's game closed, and nothing to wait for if the host gave the run up, which the host is now told loses it.
-- **Leaving a party says what it costs you.** A guest on the ground or with the guard reads that what is theirs is lost if the wait ends so; the host reads that giving the run up loses it also for whoever left before, and how to keep it. A host who does not answer is not said to have closed the game: the line may have dropped, and then there are seconds left to come back in; and whoever hopped to another network reads to look at that first.
+- **Leaving a party says what it costs you.** A guest on the ground or with the guard reads that they come back without their things if the wait ends so; the host reads how to go on with the run another day, where that can be done. (`irse-tambien-cuenta` landed first and gives the rest of those lines; the requirement is in that change.)
 - **A job ashore can be done.** Sea water, rum and beer are no drinks to take to a friend, the coconut is thrown by whoever has one, and the fire that draws the guard is lit on the shore, where a boat sees it.
 - **A lost signal is heard whenever it is written**, and a fly, or a boat that takes people away, is written as what it is.
 - **La Vieja dives.** At sea, the turtle's end sounds like a dive, not like a raft breaking.
@@ -35,7 +35,6 @@ None.
 
 ## Impact
 
-- Archive after `el-que-se-va-primero`: both change "Abandoning a run" (`ui-shell`), and this one's text is the newer.
 - Also the texts of two changes not archived yet: `manos-en-la-orilla` (what counts as a drink, where the fire is lit) and `quien-toca` (a host who does not answer).
 - Code: `shore_jobs.gd`, `alarm_sounds.gd`, `game_shell.gd`, `join_screen.gd`, `title_screen.gd`, `patrol_forecast.gd`, `launch_sight.gd`, `lure_watch.gd`, `humareda.gd`, `avioneta_keeper.gd`, `avioneta_tuning.gd`, `ending_scene.gd`, `practica.gd`, `practica_tuning.gd`, `item_user.gd`, `world_item.gd`, `crossing_ropes.gd`, `sea_sounds.gd`, `sea_sound_tuning.gd`, `marea_watch.gd`, and the lines of `host_lost_screen.gd`, `pause_menu.gd`, `summary_screen.gd` and `balsa_page.gd`.
 - Data: the ten companions' talks, Caridad's page, the player's voice, three endings' words, the nicknames, the sound bank's captions, two routes, the crossing's and the ropes' lines, the last crossing's opening, the guide.

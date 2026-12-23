@@ -59,11 +59,13 @@ const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of", "raft"]
 ## it dead). Should they come back into it and see it end, that count takes this one's place.
 const LOG_CUT: String = "cut"
 ## aunque-se-caiga: on such an entry, what that count has paid beside its islands: the XP it left carried (a
-## DataEnums.Skill number to XP), what it added to the counts, and the best mile before the run.
+## DataEnums.Skill number to XP), what it added to the counts, the best mile before the run, and
+## (irse-tambien-cuenta) the points it banked, fewer than its islands when the bank was full.
 const LOG_PAID: String = "paid"
 const PAID_XP: String = "xp"
 const PAID_COUNTS: String = "counts"
 const PAID_BEST: String = "best"
+const PAID_POINTS: String = "points"
 ## A sanity bound on a cause label read from the file.
 const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
@@ -352,7 +354,10 @@ static func _paid(d: Dictionary) -> Dictionary:
 		for key: Variant in d[PAID_COUNTS]:
 			if key is String and key.length() <= MAX_COUNT_KEY and _count(d[PAID_COUNTS][key]) > 0:
 				added[key] = d[PAID_COUNTS][key]
-	return {PAID_XP: xp, PAID_COUNTS: added, PAID_BEST: _count(d.get(PAID_BEST, 0))}
+	var kept: Dictionary = {PAID_XP: xp, PAID_COUNTS: added, PAID_BEST: _count(d.get(PAID_BEST, 0))}
+	if d.get(PAID_POINTS) is int:
+		kept[PAID_POINTS] = _count(d[PAID_POINTS])
+	return kept
 
 
 # A saved count, or 0 when the file holds something else or a negative number.

@@ -219,11 +219,11 @@ func test_a_host_alone_opens_menu_with_its_line_and_pauses_nothing() -> void:
 	assert_false(get_tree().paused)
 	assert_eq(menu.role(), PauseMenu.Role.HOST)
 	menu.ask_abandon()
-	assert_eq((menu.view as ConfirmBox).line.text, "La partida se cierra y el viaje se pierde para todos, también lo de quien ya se fue.")
+	assert_eq((menu.view as ConfirmBox).line.text, "La partida se cierra y el viaje se pierde para todos.")
 	menu.close_view()
 	menu.leave_button.visible = true
 	menu.ask_abandon()
-	assert_string_ends_with((menu.view as ConfirmBox).line.text, "ya se fue. Para seguirlo otro día: «Guardar y salir».", "and how not to lose it, while that can be done")
+	assert_string_ends_with((menu.view as ConfirmBox).line.text, "para todos. Para seguirlo otro día: «Guardar y salir».", "and how not to lose it, while that can be done")
 
 
 func test_a_co_op_menu_holds_only_the_local_player() -> void:
@@ -250,12 +250,12 @@ func test_a_co_op_menu_holds_only_the_local_player() -> void:
 		menu.close_view()
 		own.set(in_trouble, true)
 		menu.ask_abandon()
-		assert_eq((menu.view as ConfirmBox).line.text, PauseMenu.ABANDON_LINE_TROUBLE, in_trouble)
+		assert_eq((menu.view as ConfirmBox).line.text, PauseMenu.ABANDON_LINE_HELD, in_trouble)
 		own.set(in_trouble, false)
 	menu.close_view()
 	own.meters.downed = true
 	menu.ask_abandon()
-	assert_eq((menu.view as ConfirmBox).line.text, PauseMenu.ABANDON_LINE_TROUBLE, "downed")
+	assert_eq((menu.view as ConfirmBox).line.text, PauseMenu.ABANDON_LINE_HELD, "downed")
 	own.meters.downed = false
 	menu.resume()
 	assert_false(own.menu_holds_input, "let go once it closes")
