@@ -2,8 +2,8 @@
 
 ## 1. What each one gives
 
-- [x] 1.1 `CompanionData` "What it gives": `brings`, `brings_after_s`, `tends_health_per_s`, `plugs_leak_s`, `landing_wear_factor`; the seven companions' data.
-- [x] 1.2 `CompanionKeeper`: one find an island, tossed to the nearest player, by the run's claims; health to whoever is up beside a nurse.
+- [x] 1.1 `CompanionData` "What it gives": `brings`, `brings_after_s`, `brings_every_s`, `brings_most`, `brings_count`, `tends_health_per_s`, `plugs_leak_s`, `landing_wear_factor`; the seven companions' data.
+- [x] 1.2 `CompanionKeeper`: finds tossed to the nearest player as an island begins and again on a long stay, by the run's claims; health to whoever is up beside a nurse.
 - [x] 1.3 `Crossing`: a companion aboard plugs the shared deck's leaks; `IslandTravel.arrival_integrity`: less wear with him aboard.
 
 ## 2. Checks

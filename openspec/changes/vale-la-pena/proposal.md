@@ -4,7 +4,7 @@
 
 ## What Changes
 
-- **Each companion gives something you can feel.** Papo plugs leaks at sea by himself and beaches the raft with less harm. Dayana and Doctor Alfredo give health back while you are up beside them, not only asleep. On each island Yusnavy tosses you a coconut, Marisol two (one from her, one from the stowaway), Ramón a salted fish, and Yunior a stick, a rope, a rag or nails. El Chino, Tania and Tomás keep what they do.
+- **Each companion gives something you can feel.** Papo plugs leaks at sea by himself and beaches the raft with less harm. Dayana and Doctor Alfredo give health back while you are up beside them, not only asleep. On each island, and again every few minutes of a long stay, Yusnavy tosses you a coconut, Marisol two (one from her, one from the stowaway), Ramón a salted fish or a coconut, and Yunior a stick, a coconut, nails, a rag or a rope. El Chino, Tania and Tomás keep what they do.
 - **Look after them and they give.** The one who brings things does it only while their badge asks for nothing.
 - **The run bot can take companions along**, and looks after them with the real hand-over, so this can be measured again.
 - What they say does not change, and neither does what they need.

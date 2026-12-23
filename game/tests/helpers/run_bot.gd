@@ -87,6 +87,9 @@ const MEND: StringName = &"raft_mend"
 const DRIFTWOOD: StringName = &"driftwood"
 const ROPE: StringName = &"rope"
 const KNIFE: StringName = &"knife"
+## What the bot never puts down to make room, and what only when nothing else can go.
+const KEEPS: Array[StringName] = [&"knife", &"fishing_line", &"nailon", &"plastic_jug"]
+const WORKS_WITH: Array[StringName] = [&"driftwood", &"rope", &"dry_grass", &"inner_tube"]
 ## A teammate's blade is fetched from this near; farther, a coconut is cracked without one.
 const BLADE_FETCH_TILES: float = 8.0
 const COCO: StringName = &"coco"
@@ -2463,6 +2466,8 @@ func _run_task(agent: Agent) -> void:
 					_bad[item.get_instance_id()] = true
 				_clear(agent)
 				return
+			if agent.hold_s <= 0.0 and _party_can_use(body.inventory.item_for(agent.slot_id), DataEnums.Meter.THIRST):
+				_make_room(agent, agent.slot_id)
 			# A press, or the pick-up's hold (a hidden one, a lobster out of its trap).
 			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
 			agent.hold_s += dt
@@ -2471,6 +2476,8 @@ func _run_task(agent: Agent) -> void:
 			if not is_instance_valid(palm) or palm.coconuts <= 0 or body.inventory.count_id(COCO) > agent.count_before or agent.hold_s > palm.hold_s + 1.0:
 				_clear(agent)
 				return
+			if agent.hold_s <= 0.0:
+				_make_room(agent, COCO)
 			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
 			agent.hold_s += dt
 		&"spot":
@@ -5079,6 +5086,26 @@ func _nearest_pickup(agent: Agent, fits: Callable) -> WorldItem:
 			best = item
 			best_d = d
 	return best
+
+
+# vale-la-pena: with no room in the bag for water, whoever can read puts something down for it (the
+# game's set-down) and leaves it there: what no errand of the bot asks for first, then what one does. It
+# used to stand at a palm with a full bag until it died of thirst.
+func _make_room(agent: Agent, id: StringName) -> void:
+	var inventory := agent.body.inventory
+	if policy == Policy.IDLE:
+		return
+	for spare: bool in [true, false]:
+		for index: int in inventory.slots.size():
+			if inventory.room_for(id) == Inventory.Room.ROOM_OK:
+				return
+			var item := ItemUser.item_at(agent.body, index)
+			if item == null or KEEPS.has(item.id) or (spare and WORKS_WITH.has(item.id)) or _use_index(item, DataEnums.Meter.THIRST) >= 0 or (spare and _use_index(item, DataEnums.Meter.HUNGER) >= 0):
+				continue
+			var laid := session.set_down_for(agent.peer, index)
+			if laid != null:
+				_bad[laid.get_instance_id()] = true
+				_note("peer %d: puts a %s down to make room for a %s" % [agent.peer, item.id, id])
 
 
 # Units of `id` in pick-ups an agent is on its way to.
