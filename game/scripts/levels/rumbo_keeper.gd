@@ -11,9 +11,11 @@ extends Node
 
 const NODE_NAME: StringName = &"Rumbos"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
-## The post stands at least this many cells from the raft site (clear of the raft's drawing) and as
-## near as that allows.
+## The post stands at least this many cells from the raft site and as near as that allows.
 const SITE_GAP: int = 3
+## la-flecha-aparte: and this many from every cell the raft is drawn over, so it never stands up through her deck
+## and whoever is aboard has her under the button and not the post (InteractionPicker.REACH_PX is less).
+const RAFT_GAP: int = 2
 ## seguir-la-aguja: seconds between looks at whether the choices ahead changed (a piece picked up or
 ## dropped changes them with no signal of the travel keeper).
 const CHECK_S: float = 0.5
@@ -51,7 +53,8 @@ static func of(of_session: CoopSession) -> RumboKeeper:
 
 
 ## The cell the post stands on for the island `on` is on: the free dry cell nearest the raft site
-## (the solo spawn, else the landing, on an island with none) at least SITE_GAP cells from it, ties
+## (the solo spawn, else the landing, on an island with none) at least SITE_GAP cells from it and RAFT_GAP
+## from the raft as she is drawn there (or not, where no cell is), ties
 ## to the upper, then the left cell; NO_CELL with no fork ahead or no such cell. Pure: every peer
 ## (and the NPC keeper, which never stands anyone there) gets the same cell.
 static func cell_on(on: IslandTravel) -> Vector2i:
@@ -70,6 +73,11 @@ static func cell_near_site(built: IslandLayout) -> Vector2i:
 		if landings.is_empty():
 			return NO_CELL
 		goal = landings[0]
+	var by_raft: Dictionary[Vector2i, bool] = {}
+	for under: Vector2i in RaftBed.under(built.terrain, built.raft_site):
+		for x: int in range(1 - RAFT_GAP, RAFT_GAP):
+			for y: int in range(1 - RAFT_GAP, RAFT_GAP):
+				by_raft[under + Vector2i(x, y)] = true
 	var best: Vector2i = NO_CELL
 	var best_distance: int = -1
 	# free_cells lists upper rows first, then left to right, so the first of equals wins.
@@ -78,7 +86,9 @@ static func cell_near_site(built: IslandLayout) -> Vector2i:
 		var distance: int = offset.x * offset.x + offset.y * offset.y
 		if distance < SITE_GAP * SITE_GAP:
 			continue
-		if best_distance < 0 or distance < best_distance:
+		var clear: bool = not by_raft.has(cell)
+		var was_clear: bool = best != NO_CELL and not by_raft.has(best)
+		if best_distance < 0 or (clear and not was_clear) or (clear == was_clear and distance < best_distance):
 			best = cell
 			best_distance = distance
 	return best
