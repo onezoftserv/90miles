@@ -1,6 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/oficio_screen.gd" id="1_oficio"]
+[ext_resource type="Script" path="res://scenes/shell/oficio_scene.gd" id="2_scene"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/mark_skill.png" id="3_skill"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/mark_knows.png" id="4_knows"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/mark_kit.png" id="5_kit"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/mark_mania.png" id="6_mania"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/mark_landed.png" id="7_landed"]
 
 [node name="OficioScreen" type="Control"]
 layout_mode = 3
@@ -22,11 +28,15 @@ color = Color(0, 0, 0, 0.4)
 
 [node name="Panel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 80.0
-offset_top = 48.0
-offset_right = 560.0
-offset_bottom = 312.0
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_right = 240.0
 grow_horizontal = 2
 grow_vertical = 2
 
@@ -41,6 +51,9 @@ theme_type_variation = &"PanelHeading"
 text = "Tu oficio"
 horizontal_alignment = 1
 
+[node name="Rule" type="HSeparator" parent="Panel/Rows"]
+layout_mode = 2
+
 [node name="Columns" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -50,46 +63,149 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="About" type="VBoxContainer" parent="Panel/Rows/Columns"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Story" type="HBoxContainer" parent="Panel/Rows/Columns/About"]
+unique_name_in_owner = true
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Description" type="Label" parent="Panel/Rows/Columns/About"]
+[node name="Place" type="TextureRect" parent="Panel/Rows/Columns/About/Story"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(112, 64)
 layout_mode = 2
+size_flags_vertical = 0
+stretch_mode = 2
+script = ExtResource("2_scene")
+
+[node name="Description" type="Label" parent="Panel/Rows/Columns/About/Story"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
 theme_type_variation = &"PanelLabel"
 autowrap_mode = 3
 
-[node name="Skill" type="Label" parent="Panel/Rows/Columns/About"]
+[node name="StoryRule" type="HSeparator" parent="Panel/Rows/Columns/About"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
+
+[node name="SkillRow" type="HBoxContainer" parent="Panel/Rows/Columns/About"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Mark" type="TextureRect" parent="Panel/Rows/Columns/About/SkillRow"]
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_skill")
+stretch_mode = 2
+
+[node name="Skill" type="Label" parent="Panel/Rows/Columns/About/SkillRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"PanelLabel"
 autowrap_mode = 3
 
-[node name="Knows" type="Label" parent="Panel/Rows/Columns/About"]
+[node name="KnowsRow" type="HBoxContainer" parent="Panel/Rows/Columns/About"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 0)
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Mark" type="TextureRect" parent="Panel/Rows/Columns/About/KnowsRow"]
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_knows")
+stretch_mode = 2
+
+[node name="Knows" type="Label" parent="Panel/Rows/Columns/About/KnowsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"PanelLabel"
 autowrap_mode = 3
 
-[node name="Kit" type="Label" parent="Panel/Rows/Columns/About"]
+[node name="KnowsItems" type="HBoxContainer" parent="Panel/Rows/Columns/About/KnowsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="KitRow" type="HBoxContainer" parent="Panel/Rows/Columns/About"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Mark" type="TextureRect" parent="Panel/Rows/Columns/About/KitRow"]
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_kit")
+stretch_mode = 2
+
+[node name="Kit" type="Label" parent="Panel/Rows/Columns/About/KitRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"PanelLabel"
 autowrap_mode = 3
 
-[node name="Mania" type="Label" parent="Panel/Rows/Columns/About"]
+[node name="KitItems" type="HBoxContainer" parent="Panel/Rows/Columns/About/KitRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(280, 0)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="ManiaRow" type="HBoxContainer" parent="Panel/Rows/Columns/About"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Mark" type="TextureRect" parent="Panel/Rows/Columns/About/ManiaRow"]
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("6_mania")
+stretch_mode = 2
+
+[node name="Mania" type="Label" parent="Panel/Rows/Columns/About/ManiaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 theme_type_variation = &"PanelLabel"
+autowrap_mode = 3
+
+[node name="LandingsRow" type="HBoxContainer" parent="Panel/Rows/Columns/About"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Mark" type="TextureRect" parent="Panel/Rows/Columns/About/LandingsRow"]
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("7_landed")
+stretch_mode = 2
+
+[node name="Landings" type="Label" parent="Panel/Rows/Columns/About/LandingsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"PanelQuiet"
 autowrap_mode = 3
 
 [node name="Back" type="Button" parent="Panel/Rows"]

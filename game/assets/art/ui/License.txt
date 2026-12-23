@@ -1,3 +1,27 @@
+Work: 90 Millas signs of what is coming (lo-que-viene)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: crossing_marks.png (cells of 18x12: the shores and what the party rides), tide_mark.png (cells of 14x18), boat_chip_day.png, boat_chip_night.png and boat_chip_outline.png (17x10) and squall_bank.png (128x18, repeats), drawn by tools/art/horizon.py in the master palette
+
+Work: 90 Millas smoke inland (el-humo-se-ve)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: smoke_sign.png (a loop of 8 cells of 26x40), drawn by tools/art/smoke.py in the master palette
+
+Work: 90 Millas bosses' faces (la-cara-del-jefe)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boss_el_tigre.png, boss_el_viejo.png and boss_huracan.png (cells of 34x26: calm, about to hurt, out of the fight), drawn by tools/art/bosses.py in the master palette
+
+Work: 90 Millas run's end (en-que-paro)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: journey_strait.png (560x36: the Strait from Havana to Miami), journey_isles.png, journey_raft.png, journey_flag.png, journey_ends.png (what a player died of) and journey_marks.png (beside the totals), drawn by tools/art/journey.py in the master palette
+
 Work: 90 Millas logo (a-la-entrada)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -9,6 +33,30 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lobby_raft.png (368x60: a deck of logs over two inner tubes with a patched sail, an oar and a jug, on the sea), drawn by tools/art/lobby.py in the master palette
+
+Work: 90 Millas notebook and chart (las-paginas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: libreta_open.png and chart_sheet.png (580x322), chart_rose.png, route_*.png and chart_*.png (the marks of the route and of the map), drawn by tools/art/libreta.py in the master palette
+
+Work: 90 Millas oficio places and mirror (cada-oficio-su-lugar)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: oficio_*.png (112x64, where each oficio comes from; oficio_sello.png is 16x16), mark_*.png (11x11) and pinta_mirror.png (36x40), drawn by tools/art/oficios.py in the master palette
+
+Work: 90 Millas Recuerdos page (la-vitrina)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: vitrina_cays.png and vitrina_ways.png (cells of 22x16, the second row not seen yet), vitrina_endings.png (cells of 22x16), vitrina_boosts.png (16x16 each) and vitrina_case.png (48x46), drawn by tools/art/vitrina.py in the master palette
+
+Work: 90 Millas pointer and opening picture (desde-que-abre)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pointer_arrow.png, pointer_hand.png and pointer_text.png (16x16), drawn by tools/art/pointers.py in the master palette, and boot_splash.png (640x360), the title's own picture without its words, shot by game/tests/manual/capture_menus.tscn --only=boot_splash
 
 Work: 90 Millas HUD window kit
 Author: 90 Millas

@@ -363,6 +363,7 @@ func put_on_glass(row: Rect2, room_end: float = INF) -> void:
 
 ## Redraws everything from the bound body's inventory.
 func refresh() -> void:
+	_show_notice()
 	if not _has_body():
 		visible = false
 		return
@@ -380,7 +381,16 @@ func refresh() -> void:
 	_show_dimming(true)
 
 
+# quien-mira-se-entera: the notices stay while the player watches a teammate; the run HUD holds their row beside this
+# strip, so they do not go away with it.
+func _show_notice() -> void:
+	notice.visible = _has_body() and not screen_shown and (watching or not body.left_island)
+	if watching:
+		notice.show_rest("")
+
+
 func _process(delta: float) -> void:
+	_show_notice()
 	if not _has_body() or body.left_island or screen_shown or watching:
 		visible = false
 		_cancel_use()
@@ -874,7 +884,7 @@ func _make_card() -> void:
 	card_hint = Label.new()
 	card_hint.name = "CardHint"
 	card_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card_hint.clip_text = true
+	card_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 	card_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	card_hint.visible = false
 	add_child(card_hint)
@@ -955,6 +965,7 @@ func _rebuild(count: int) -> void:
 	for i: int in count:
 		var view := StripSlot.new()
 		view.name = "Slot%d" % (i + 1)
+		view.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		view.clicked.connect(_on_slot_clicked.bind(i))
 		_slots.add_child(view)
 		_views.append(view)
@@ -1082,13 +1093,19 @@ func _show_line() -> void:
 		# la-primera-pagina: the key that hits, for a weapon in hand; at sea nobody swings.
 		if item.weapon_damage > 0.0 and not at_sea():
 			line = with_give(line, _hit_key, text.line(&"hit", locale), "")
-		if to != null:
+		# con-nombre-y-apellido: with a dare standing, or three hands to choose from, the line over this one
+		# says what the keys do now.
+		if hands_taken:
+			line = ""
+		elif to != null and Suertes.of(session).dared_by != 0:
+			pass
+		elif to != null:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif far != null:
 			line = with_give(line, _give_key, text.line(&"pitch" if AlBate.of(session).would_pitch(item.id, far) else &"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop_sea" if at_sea() else &"drop", locale), "")
-	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0:
+	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0 and Suertes.of(session).dared_by == 0:
 		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:
 		item_line.text = line
@@ -1096,7 +1113,7 @@ func _show_line() -> void:
 	item_line.visible = not line.is_empty()
 	item_line_panel.visible = item_line.visible
 	# con-su-dibujo: nothing is used while a window of the player's is open, so what it would do waits.
-	notice.show_rest("" if list_open.call() else effects)
+	notice.show_rest("" if list_open.call() or hands_taken else effects)
 
 
 ## Whether slot `index` holds an item with a use the use button would refuse now (dimmed).

@@ -200,16 +200,16 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_raft_5"
 speaker_id = &"narrator"
-text_es = "Llegó sin papeles, sin zapatos y sin apuro. Lo demás ya aparecerá."
-text_en = "Landed with no papers, no shoes and no hurry. The rest will turn up."
+text_es = "Llegó sin zapatos. Por suerte era una playa, y nadie se dio cuenta."
+text_en = "Landed without shoes. Luckily it was a beach, and nobody noticed."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_raft_6"]
 script = ExtResource("3_dl")
 id = &"arrival_raft_6"
 speaker_id = &"narrator"
-text_es = "Esa balsa no pasaba una inspección. El Estrecho la inspeccionó y la dejó pasar."
-text_en = "That raft would never pass an inspection. The Straits inspected it and let it through."
+text_es = "Un ingeniero le dijo que esa balsa no flotaba. El ingeniero sigue allá."
+text_en = "An engineer said that raft would never float. The engineer's still back in Cuba."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_raft_7"]
@@ -224,8 +224,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_raft_8"
 speaker_id = &"narrator"
-text_es = "Pisó la arena y se siguió meciendo, como en el sillón del portal. Na' más faltaban el café y el chisme."
-text_en = "Stepped ashore still rocking, like on the porch back home. All that was missing was the coffee and the gossip."
+text_es = "Pisó la arena y se siguió meciendo, como en el sillón del portal. Por costumbre, empezó un chisme."
+text_en = "Stepped ashore still rocking, like on the porch back home. Out of habit, started in on the gossip."
 emotion = 5
 
 [sub_resource type="Resource" id="State_raft"]
@@ -314,8 +314,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_almendron_1"
 speaker_id = &"narrator"
-text_es = "Llegó en un almendrón del 50 que flotaba. Los carros americanos no se hunden, los hunden."
-text_en = "Arrived in a fifties almendrón that floated. American cars don't sink, they get sunk."
+text_es = "Llegó en un almendrón del 50. El somatón se lo hizo el mar, y pasó."
+text_en = "Arrived in a fifties almendrón. The sea did the inspection, and it passed."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_almendron_2"]
@@ -446,8 +446,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_wrecked_3"
 speaker_id = &"narrator"
-text_es = "A mitad de camino hubo que bajarse y seguir por su cuenta. Igualito que en la guagua."
-text_en = "Halfway across it was everybody off, finish on your own. Just like on the guagua."
+text_es = "La embarcación terminó en seis pedazos, y el que venía arriba, en uno. Salió ganando."
+text_en = "The ride ended up in six pieces, the rider in one. Call it a win."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_wrecked_4"]
@@ -455,7 +455,7 @@ script = ExtResource("3_dl")
 id = &"arrival_wrecked_4"
 speaker_id = &"narrator"
 text_es = "Salió en transporte propio y llegó a nado. El problema del transporte lo persigue a uno."
-text_en = "Set off in private transport and came in swimming. The transport problem follows you anywhere."
+text_en = "Set off in a private vehicle and came in swimming. The public transportation crisis follows you everywhere."
 emotion = 5
 
 [sub_resource type="Resource" id="State_wrecked"]

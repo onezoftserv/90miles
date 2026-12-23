@@ -272,3 +272,17 @@ func test_a_page_with_no_notes_has_no_notes_section() -> void:
 	add_child_autofree(page)
 	page.show_state(Libreta.open(7, 0), 2, -1.0, "es")
 	assert_eq(page.apunte_buttons().size(), 0)
+
+
+# lo-chiquito: what stands over a creature being studied is a scrap with a line on it, not a bar.
+func test_solo_the_pencil_writes_across_the_scrap() -> void:
+	assert_eq(table.problems(), PackedStringArray())
+	var keeper := _keeper(_shell())
+	assert_eq([keeper.written_px(0.0), keeper.written_px(0.5), keeper.written_px(1.0)], [0, table.line_px / 2, table.line_px])
+	var paper := Rect2(Vector2.ONE, table.scrap.get_size() - Vector2(3.0, 3.0))
+	for i: int in table.line_px:
+		var dot := Rect2(table.line_at + Vector2(i, table.line_hand[i % table.line_hand.size()]), Vector2.ONE)
+		assert_true(paper.encloses(dot), "pixel %d of the line is on the paper" % i)
+	var bubble := (load("res://scenes/ui/speech_bubble.tscn") as PackedScene).instantiate() as SpeechBubble
+	assert_lt(keeper.z_index, bubble.z_index, "under what the player says")
+	bubble.free()

@@ -93,21 +93,26 @@ func direction() -> Vector2i:
 	return DIRECTIONS[_octant] if _octant >= 0 else Vector2i.ZERO
 
 
-## The 9×9 rect, in whole pixels, centred where the line from CENTRE to `point` leaves `frame`.
-static func place(point: Vector2) -> Rect2:
+## `band`, a sign's own, less what a phone's buttons take of the picture's two sides (`frame`).
+static func free_of(band: Rect2) -> Rect2:
+	return band.intersection(Rect2(frame.position.x, band.position.y, frame.size.x, band.size.y))
+
+
+## The 9×9 rect, in whole pixels, centred where the line from CENTRE to `point` leaves `within`.
+static func place(point: Vector2, within: Rect2 = frame) -> Rect2:
 	var ray: Vector2 = point - CENTRE
 	var reach: float = INF
 	if ray.x > 0.0:
-		reach = minf(reach, (frame.end.x - CENTRE.x) / ray.x)
+		reach = minf(reach, (within.end.x - CENTRE.x) / ray.x)
 	elif ray.x < 0.0:
-		reach = minf(reach, (frame.position.x - CENTRE.x) / ray.x)
+		reach = minf(reach, (within.position.x - CENTRE.x) / ray.x)
 	if ray.y > 0.0:
-		reach = minf(reach, (frame.end.y - CENTRE.y) / ray.y)
+		reach = minf(reach, (within.end.y - CENTRE.y) / ray.y)
 	elif ray.y < 0.0:
-		reach = minf(reach, (frame.position.y - CENTRE.y) / ray.y)
+		reach = minf(reach, (within.position.y - CENTRE.y) / ray.y)
 	var exit: Vector2 = CENTRE + ray * (reach if is_finite(reach) else 0.0)
 	var half: Vector2 = ARROW_SIZE / 2.0
-	var centre: Vector2 = exit.clamp(frame.position + half, frame.end - half)
+	var centre: Vector2 = exit.clamp(within.position + half, within.end - half)
 	return Rect2((centre - half).floor(), ARROW_SIZE)
 
 
@@ -118,14 +123,14 @@ static func octant_of(point: Vector2) -> int:
 
 
 func _draw() -> void:
-	if _octant < 0:
-		return
-	# Even octants are the straight arrow turned from east; odd ones the diagonal turned from
-	# north-east (octant 7), each by whole quarter turns.
-	var texture: Texture2D = straight if _octant % 2 == 0 else diagonal
-	if texture == null:
-		return
-	var quarter_turns: int = _octant / 2 if _octant % 2 == 0 else ((_octant + 1) / 2) % 4
-	draw_set_transform(_rect.position + ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, Vector2.ONE)
-	draw_texture(texture, -ARROW_SIZE / 2.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _octant >= 0 and straight != null and diagonal != null:
+		draw_arrow(self, _octant, _rect.position + ARROW_SIZE / 2.0, straight, diagonal)
+
+
+## Draws on `on` the arrow of octant `octant` with its middle at `at`: even octants are the straight one turned
+## from east, odd ones the diagonal turned from north-east (octant 7), each by whole quarter turns.
+static func draw_arrow(on: CanvasItem, octant: int, at: Vector2, east: Texture2D, north_east: Texture2D) -> void:
+	var quarter_turns: int = octant / 2 if octant % 2 == 0 else ((octant + 1) / 2) % 4
+	on.draw_set_transform(at, float(quarter_turns) * PI / 2.0, Vector2.ONE)
+	on.draw_texture(east if octant % 2 == 0 else north_east, -ARROW_SIZE / 2.0)
+	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

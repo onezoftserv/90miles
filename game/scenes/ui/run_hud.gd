@@ -42,6 +42,8 @@ const HUD_PANELS: Array[StringName] = [&"HudPanel", &"HudPanelThin", &"HudPanelT
 ## HUD pieces that are not HUD panels but that the interact prompt keeps clear of too (secret-cay's
 ## needle and note join it).
 const AVOID_GROUP: StringName = &"hud_avoid"
+## con-ojos-frescos: the clear pixels under a box that is drawn past its own rect.
+const CLEAR_PX: float = 1.0
 ## A HUD panel whose top is above this is one of the top windows (art-guardacostas D8).
 const TOP_WINDOW_Y: float = 20.0
 
@@ -300,6 +302,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		party_marks.arrows = teammate_pointers
 		party_marks.to_hud = world_to_hud
 		party_marks.avoid = shout_avoid_rects
+		party_marks.spare = shout_spare_rects
+		prompt.plates = party_marks.plate_rects
 		party_marks.bind(session, local_peer_id)
 		wheel.pointed.connect(func() -> void: party_marks.point(device))
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
@@ -357,6 +361,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(aparecidos, marks.get_index())
 	aparecidos.to_hud = world_to_hud
 	aparecidos.arrow_source = site_arrow
+	aparecidos.avoid = top_window_rects
 	aparecidos.screen_shown = screen_shown
 	aparecidos.bind(session, local_peer_id)
 	# island-threats: the night raid's warning on the notice row.
@@ -459,6 +464,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 func _ready() -> void:
 	add_to_group(GROUP)
 	notice = strip.notice
+	# quien-mira-se-entera: whoever watches a teammate has no strip, and reads the notices all the same.
+	notice.reparent(self, false)
+	move_child(notice, strip.get_index() + 1)
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
@@ -690,7 +698,10 @@ func panel_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for box: PanelContainer in panel_boxes():
 		if HUD_PANELS.has(box.theme_type_variation) and box.is_visible_in_tree():
-			rects.append(box.get_global_rect())
+			# con-ojos-frescos: what is drawn of a box under its own rect, and a clear pixel, or the border of a
+			# bubble that stands right under it is hidden.
+			var under: float = box.get_theme_stylebox(&"panel").get_expand_margin(SIDE_BOTTOM)
+			rects.append(box.get_global_rect().grow_side(SIDE_BOTTOM, under + CLEAR_PX if under > 0.0 else 0.0))
 	for node: Node in get_tree().get_nodes_in_group(AVOID_GROUP):
 		var piece := node as Control
 		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree():
@@ -706,6 +717,11 @@ func panel_rects() -> Array[Rect2]:
 		var drawn: Rect2 = bar.call(&"drawn_rect")
 		if drawn.has_area():
 			rects.append(drawn)
+	# con-ojos-frescos: and the window of the dominoes table, whose overlay stands outside the session.
+	for node: Node in get_tree().get_nodes_in_group(RestOverlay.GROUP):
+		var rest := node as RestOverlay
+		if rest != null and session != null and rest.session == session and rest.table_shown():
+			rects.append(rest.table_rect())
 	return rects
 
 
@@ -749,13 +765,32 @@ func mate_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
-## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows.
+## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows. con-ojos-frescos: and of the prompt.
 func shout_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = mate_avoid_rects()
+	if prompt.is_visible_in_tree():
+		rects.append(prompt.prompt_rect())
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
 		rects.append(mark.rect)
 		if mark.name_rect.has_area():
 			rects.append(mark.name_rect)
+	return rects
+
+
+## con-ojos-frescos: and of the names over the friends' heads and this player's own figure, while there is a side
+## without them.
+func shout_spare_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if is_instance_valid(_local_body) and _local_body.is_visible_in_tree():
+		rects.append(prompt.body_rect(_local_body))
+	for node: Node in get_tree().get_nodes_in_group(NameTag.GROUP):
+		var tag := node as NameTag
+		if tag == null or not tag.is_visible_in_tree() or CoopSession.of(tag) != session:
+			continue
+		var words: Rect2 = tag.name_rect(tag.raised_px())
+		var on_screen: Rect2 = tag.get_global_transform_with_canvas() * Rect2(words.position - tag.global_position, words.size)
+		var from: Vector2 = world_to_hud(on_screen.position)
+		rects.append(Rect2(from, world_to_hud(on_screen.end) - from))
 	return rects
 
 
@@ -852,7 +887,7 @@ func refresh() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
 	# mareas (ui-shell "Tide mark"): the tide beside the clock, on an island.
-	TideMark.refresh_on(self, session, clock.get_parent() as Control)
+	TideMark.refresh_on(self, session, clock.get_parent() as Control, session.off_island(local_peer))
 	refresh_objective(locale)
 	refresh_journey(locale)
 	refresh_raft(locale)
@@ -1009,12 +1044,18 @@ func crossing_off_journey() -> bool:
 ## the sign note's place; under the rows it covers nothing. Asked by name, `is_showing` and
 ## `card_rect`, so this HUD does not depend on it).
 func paper_over_rows() -> bool:
-	if sign_note.is_open():
+	return sign_note.is_open() or under_paper(ROWS_BAND)
+
+
+## con-ojos-frescos: whether a paper open over the run (a sign's note, the libreta's card, the night sky) lies on
+## `rect`, in HUD pixels. A small piece of the top gives way whole: half a dial at a paper's edge says nothing.
+func under_paper(rect: Rect2) -> bool:
+	if sign_note.is_open() and sign_note.card_rect().intersects(rect):
 		return true
 	for child: Node in get_children():
 		if child == sign_note or not child.has_method(&"card_rect") or not child.has_method(&"is_showing") or not child.call(&"is_showing"):
 			continue
-		if (child.call(&"card_rect") as Rect2).intersects(ROWS_BAND):
+		if (child.call(&"card_rect") as Rect2).intersects(rect):
 			return true
 	return false
 
@@ -1094,6 +1135,29 @@ func refresh_raft(locale: String) -> void:
 	if companion_badges != null:
 		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
 		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
+	# con-ojos-frescos: what a window opened over the left column would cut in two goes whole while it is open. Its
+	# place stays, or the next one would move up into the cut.
+	var windows: Array[Rect2] = _opened_windows()
+	if not staged:
+		raft_chip.modulate.a = 0.0 if _is_cut(raft_chip.get_rect(), windows) else 1.0
+	if companion_badges != null:
+		companion_badges.hide_under(windows)
+
+
+# The windows open over the run: the crafting list, a trade, a set piece, a raft's locker, a choice.
+func _opened_windows() -> Array[Rect2]:
+	var opened: Array[Rect2] = []
+	if craft_list.is_open():
+		opened.append(CraftList.window())
+	for id: int in _open_lists:
+		var window := instance_from_id(id) as HudHoldPanel
+		if window != null and window.is_visible_in_tree():
+			opened.append(window.panel_rect())
+	return opened
+
+
+static func _is_cut(place: Rect2, windows: Array[Rect2]) -> bool:
+	return windows.any(func(window: Rect2) -> bool: return window.intersects(place))
 
 
 ## The island whose launch line the objective row reads: `island_layout`, else the current island.
@@ -1384,6 +1448,7 @@ func _bind_local(player: PlayerBody) -> void:
 	craft_list.bind(player, session)
 	sign_note.bind(player, session)
 	needle.bind(player, session)
+	needle.covered = under_paper
 	note_label.bind(session)
 	_follow_practica(Practica.of(player))
 
@@ -1397,10 +1462,9 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var told: String = _text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)]
-	var tip: String = creature.theft_tip_en if locale.begins_with("en") else creature.theft_tip_es
-	if not tip.is_empty() and not _thieves_told.has(thief):
+	if creature.theft_tip_ways() > 0 and not _thieves_told.has(thief):
 		_thieves_told[thief] = true
-		told += " " + tip
+		told += " " + creature.theft_tip(locale, session.way_of("robo_%s" % thief, creature.theft_tip_ways()))
 	notice.show_line(told, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 

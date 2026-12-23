@@ -1,0 +1,5 @@
+Work: 90 Millas postcards of the cays (las-postales)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: one PNG of 282x126 for each cay and each of its variants, named by its id (sandbar.png, sandbar_gemelos.png and on), taken in the running game by tests/manual/capture_postales.tscn, one pixel to a world pixel, at noon, each colour the nearest of the master palette. What stands in them is the game's own art; the packs some people and animals build on are credited in assets/CREDITS.md and in the game

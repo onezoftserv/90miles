@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "Dos palos clavaos en el suelo, con la pesca en la mano. Lo que tiendas se seca con el sol del día; de noche y con lluvia, no."
-description_en = "Two sticks in the ground, with the catch in your hand. What you hang dries in the day's sun; at night and in the rain it doesn't."
+description_es = "Dos palos clavaos en el suelo; ármalo con la pesca en la mano. Lo que tiendas se seca con el sol del día; de noche y con lluvia, no."
+description_en = "Two sticks in the ground; set it up with the catch in your hand. What you hang dries in the day's sun; at night and in the rain it doesn't."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 2
 })

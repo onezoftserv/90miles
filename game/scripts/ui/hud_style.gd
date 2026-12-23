@@ -35,12 +35,17 @@ const GREEN: Color = Color(0.41568627, 0.74509804, 0.18823529)
 ## as each needs, so a line is measured in pixels, never counted in letters.
 const FONT: Font = preload("res://assets/fonts/NoventaChica.ttf")
 const FONT_PX: int = 8
+const DOT: String = "·"
 ## letra-entera: the height of one row of the HUD's font in a thin window (two rows show in 20).
 const ROW_PX: float = 10.0
 const ELLIPSIS: String = "…"
 ## lo-justo: the room a window as wide as its words leaves at each end of them.
 const WORDS_PAD: float = 4.0
 const SNUG_KEPT: int = 128
+## con-ojos-frescos: how long a paragraph's last row is at least, of the width it has, and by how much that width
+## is narrowed until it is (see `kept_px`).
+const LAST_ROW_LEAST: float = 0.25
+const KEPT_STEP_PX: float = 4.0
 
 ## lo-justo: the widths `snug_px` has worked out, by text, width and size.
 static var _snug: Dictionary[Array, float] = {}
@@ -83,7 +88,7 @@ static func wrap(text: String, width: float, font: Font = FONT, font_px: int = F
 ## one row is as wide as its words, and a longer one breaks into even rows, so no row is left with one
 ## short word. A line break in `text` stays one. Kept for each text, since some windows ask every frame.
 static func snug_px(text: String, width: float, font: Font = FONT, font_px: int = FONT_PX) -> float:
-	var key: Array = [text, width, font_px]
+	var key: Array = [text, width, font_px, font.get_instance_id()]
 	if _snug.has(key):
 		return _snug[key]
 	var most: int = _row_count(text, width, font, font_px)
@@ -111,6 +116,76 @@ static func snug_px(text: String, width: float, font: Font = FONT, font_px: int 
 ## lo-justo: `text` in the rows it takes at `width`, all about as long.
 static func balance(text: String, width: float, font: Font = FONT, font_px: int = FONT_PX) -> PackedStringArray:
 	return HudStyle.wrap(text, snug_px(text, width, font, font_px), font, font_px)
+
+
+## con-ojos-frescos: `label`, whose words are in it already, as wide as they need when it may be `width` wide: its
+## rows come out about as long as each other, in the label's own letters, and none holds one short word.
+static func even(label: Label, width: float) -> void:
+	label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else Control.SIZE_SHRINK_BEGIN
+	var edges: float = label.get_theme_stylebox(&"normal").get_minimum_size().x
+	var room: float = width - edges - _space_px(label)
+	label.custom_minimum_size.x = snug_px(_words_in(label), room, label.get_theme_font(&"font"), label.get_theme_font_size(&"font_size")) + width - room
+
+
+## con-ojos-frescos: how much of `width` `text` takes so that no paragraph of it ends in a row shorter than
+## LAST_ROW_LEAST of the others: all of it, unless a last row holds one short word.
+static func kept_px(text: String, width: float, font: Font = FONT, font_px: int = FONT_PX) -> float:
+	var least: float = snug_px(text, width, font, font_px)
+	var wide: float = width
+	while wide > least and not _ends_well(text, wide, font, font_px):
+		wide -= KEPT_STEP_PX
+	return maxf(wide, least)
+
+
+static func _ends_well(text: String, width: float, font: Font, font_px: int) -> bool:
+	for paragraph: String in text.split("\n"):
+		var rows: PackedStringArray = HudStyle.wrap(paragraph, width, font, font_px)
+		if rows.size() > 1 and text_px(rows[-1], font, font_px) < width * LAST_ROW_LEAST:
+			return false
+	return true
+
+
+## con-ojos-frescos: `label` keeps the width its window gives it, and its words `kept_px` of that, whatever is
+## written in it from now on. To be asked once for each label.
+static func keep_rows(label: Label) -> void:
+	label.draw.connect(_keep_rows.bind(label), CONNECT_DEFERRED)
+
+
+static func _keep_rows(label: Label) -> void:
+	var words: String = _words_in(label)
+	var font: Font = label.get_theme_font(&"font")
+	var font_px: int = label.get_theme_font_size(&"font_size")
+	var now: Array = [words, label.size.x, label.theme_type_variation, font_px]
+	if label.get_meta(&"kept", []) == now:
+		return
+	label.set_meta(&"kept", now)
+	if label.has_meta(&"kept_box"):
+		label.remove_meta(&"kept_box")
+		label.remove_theme_stylebox_override(&"normal")
+	var room: float = label.size.x - label.get_theme_stylebox(&"normal").get_minimum_size().x - _space_px(label)
+	if words.is_empty() or room <= 0.0:
+		return
+	# A last row that ends in the pixels of that space fits the label, which counts none after its last word.
+	if label.get_line_count() < _row_count(words, room, font, font_px):
+		return
+	var free: float = floorf(room - kept_px(words, room, font, font_px))
+	if free <= 0.0:
+		return
+	var box := label.get_theme_stylebox(&"normal").duplicate() as StyleBox
+	var left: float = floorf(free / 2.0) if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else 0.0
+	box.content_margin_left = box.get_margin(SIDE_LEFT) + left
+	box.content_margin_right = box.get_margin(SIDE_RIGHT) + free - left
+	label.set_meta(&"kept_box", true)
+	label.add_theme_stylebox_override(&"normal", box)
+
+
+static func _words_in(label: Label) -> String:
+	return label.text if label.auto_translate_mode == Node.AUTO_TRANSLATE_MODE_DISABLED else label.atr(label.text)
+
+
+# What a Label counts after a row's last word.
+static func _space_px(label: Label) -> float:
+	return text_px(" ", label.get_theme_font(&"font"), label.get_theme_font_size(&"font_size")) + 1.0
 
 
 ## lo-justo: how wide the widest of `rows` is drawn.
@@ -143,12 +218,15 @@ const NEVER_FIRST: String = ".,;:!?)]"
 
 
 ## The words of `text`, a bracketed key's name whole and (cada-letrero-en-su-sitio) as a Label breaks them:
-## counted as breaking where it never does, "me! ...Well" left a last row of one short word.
+## counted as breaking where it never does, "me! ...Well" left a last row of one short word. lo-chiquito: a short
+## aside ("(+6 útil)") is whole too, and the dot between two things stays with the first, so no row starts with it.
 static func words_of(text: String) -> PackedStringArray:
 	var words := PackedStringArray()
 	for word: String in text.split(" ", false):
 		var last: int = words.size() - 1
 		if last >= 0 and ((words[last].rfind("[") > words[last].rfind("]") and text.find("]") >= 0) or NEVER_FIRST.contains(word[0])):
+			words[last] += " " + word
+		elif last >= 0 and (word == DOT or (words[last].begins_with("(") and not words[last].contains(" ") and not words[last].contains(")") and word.contains(")"))):
 			words[last] += " " + word
 		else:
 			words.append(word)

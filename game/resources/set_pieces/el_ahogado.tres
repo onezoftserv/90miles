@@ -84,8 +84,8 @@ id = &"registrar"
 label_es = "Sacarle el paquete y seguir"
 label_en = "Take the packet and go on"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_letters"), SubResource("Effect_watch"), SubResource("Effect_watch_given"), SubResource("Effect_shame")])
-outcome_es = "El paquete 'taba seco: el hombre sabía amarrar. Se quedó ahí, de cara al norte, y le dijimos «ahorita venimos», como se dice en Cuba."
-outcome_en = "The packet was dry: the man knew how to tie a knot. He stayed there, facing north, and we told him \"be right back,\" the way Cubans say it."
+outcome_es = "El paquete 'taba seco: el hombre sabía amarrar. Se quedó ahí, de cara al norte, y le dijimos «ahorita venimos». Él sabe lo que es ahorita."
+outcome_en = "The packet was dry: the man knew how to tie a knot. He stayed there, facing north, and we told him \"be right back.\" He knows how long that is in Cuba."
 
 [resource]
 script = ExtResource("1_piece")

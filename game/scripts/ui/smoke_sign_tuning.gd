@@ -14,17 +14,10 @@ const PATH: String = "res://resources/smoke_sign_tuning.tres"
 @export var line_delay_s: float
 @export var line_s: float
 @export var lines_a_run: int
-## The wisp: its box on the view's edge, how many puffs climb it, how long one takes, how far it sways,
-## and the radius of a grown puff.
+## The smoke's loop, cells of `size_px` in a row (tools/art/smoke.py), and the seconds each one shows.
+@export var sheet: Texture2D
 @export var size_px: Vector2
-@export var puffs: int
-@export var rise_s: float
-@export var sway_px: float
-@export var puff_px: float
-@export var smoke_color: Color
-@export var shade_color: Color
-@export var outline_color: Color
-@export var ember_color: Color
+@export var cell_s: float
 
 
 static func standard() -> SmokeSignTuning:

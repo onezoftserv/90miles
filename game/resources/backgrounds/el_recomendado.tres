@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/oficio_el_recomendado.png" id="portrait"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/oficio_sello.png" id="icon"]
 
 [sub_resource type="Resource" id="Modifier_build"]
 script = ExtResource("2_modifier")
@@ -19,6 +21,8 @@ description_es = "Entró a la empresa por una carta de recomendación y nunca su
 description_en = "Got into the state company on a letter of recommendation and never quite learned what for. Twenty years of meetings left him two things: he can't do a thing with his hands, and he no longer talks, he recites."
 skill_summary_es = "Ninguna: modo difícil. Habla en consignas"
 skill_summary_en = "None: hard mode. Speaks in slogans"
+portrait = ExtResource("portrait")
+icon = ExtResource("icon")
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_build"), SubResource("Modifier_repair")])
 mania_es = "To' le cuesta: trabaja más lento y la sed, el hambre, el cansancio y el desánimo le llegan antes."
 mania_en = "Everything costs him: he works slower, and thirst, hunger, tiredness and gloom reach him sooner."

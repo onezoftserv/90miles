@@ -209,8 +209,8 @@ func _show() -> void:
 		var words := cell.get_child(0) as Label
 		words.text = _rows[i].text
 		Letra.dress(words)
-		# Rows Letra.row_px() apart, whatever the font leaves over and under its letters; the last holds its tail.
-		cell.custom_minimum_size = Vector2(Letra.width_px(words.text), tall if i < _rows.size() - 1 else Letra.text_px(1))
+		# Rows Letra.row_px() apart, whatever the font leaves over and under its letters.
+		cell.custom_minimum_size = Vector2(Letra.width_px(words.text), tall)
 		words.position.y = maxf(floorf((tall - words.get_minimum_size().y) / 2.0), 0.0)
 	reset_size()
 	position = CORNER - Vector2(0.0, size.y)

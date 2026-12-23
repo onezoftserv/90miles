@@ -47,8 +47,8 @@ outcome_sound_id = &"chest_open"
 label_es = "El cargador solar: un rato de música cada día claro"
 label_en = "The solar charger: a bit of music every clear day"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_cargador")])
-outcome_es = "Un cargador solar en un barco de los sesenta: otro balsero lo guardó aquí, y tan bien guardao que se le olvidó dónde. Las otras gavetas hicieron clac."
-outcome_en = "A solar charger on a sixties ship: some other balsero put it away so well that they forgot where. The other drawers went clack."
+outcome_es = "Un cargador solar en un barco de los sesenta: o el capitán era un adelantao, o aquí durmió otro balsero. Las otras gavetas hicieron clac."
+outcome_en = "A solar charger on a sixties ship: either the captain was ahead of his time, or another balsero slept here. The other drawers locked with a clack."
 
 [resource]
 script = ExtResource("1_piece")

@@ -26,30 +26,31 @@ func _init() -> void:
 	add_child(_panel)
 
 
-## The note's window for `rows` lines beside the list's window `list`, in the list's coordinates.
-static func rect_for(rows: int, list: Rect2) -> Rect2:
+## The note's window for `rows` lines beside the list's window `list`, in the list's coordinates: as wide as it may
+## be, or `words_px` for its words.
+static func rect_for(rows: int, list: Rect2, words_px: float = INF) -> Rect2:
 	var left: float = list.end.x + GAP_PX
 	var tall: float = rows * Letra.list_row_px() + 2.0 * PADDING.y + Letra.tail_px()
-	return Rect2(left, list.end.y - tall, minf(WIDTH_PX, VIEW_WIDTH_PX - EDGE_PX - left), tall)
+	return Rect2(left, list.end.y - tall, minf(ceilf(words_px) + 2.0 * PADDING.x, minf(WIDTH_PX, VIEW_WIDTH_PX - EDGE_PX - left)), tall)
 
 
 ## `words` broken into the rows the note shows beside `list`.
 static func rows_of(words: String, list: Rect2) -> PackedStringArray:
-	return Letra.wrap(words, rect_for(1, list).size.x - 2.0 * PADDING.x)
+	return Letra.balance(words, rect_for(1, list).size.x - 2.0 * PADDING.x)
 
 
 ## Shows `words` beside the list's window `list`; none hides the note.
 func show_words(words: String, list: Rect2) -> void:
 	var said: PackedStringArray = rows_of(words, list)
 	visible = not said.is_empty()
-	var rect: Rect2 = rect_for(said.size(), list)
+	var rect: Rect2 = rect_for(said.size(), list, Letra.widest_px(said))
 	position = rect.position
 	size = rect.size
 	_panel.size = rect.size
 	while _rows.size() < said.size():
 		var label := Label.new()
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(label)
 		_rows.append(label)

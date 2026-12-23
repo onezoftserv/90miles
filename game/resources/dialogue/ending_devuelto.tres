@@ -23,7 +23,7 @@ slot = &"wave"
 script = ExtResource("3_dl")
 id = &"ending_devuelto_deck"
 speaker_id = &"narrator"
-text_es = "La cubierta del guardacostas huele a gasoil y a café recalentado. Por lo menos no es de chícharo."
+text_es = "La cubierta del guardacostas huele a petróleo y a café recalentado. Por lo menos no es de chícharo."
 text_en = "The cutter's deck smells of diesel and reheated coffee. At least this coffee isn't cut with split peas."
 emotion = 2
 
@@ -267,7 +267,7 @@ script = ExtResource("3_dl")
 id = &"ending_devuelto_epilogue_trato_3"
 speaker_id = &"narrator"
 text_es = "Nombras a la maestra Caridad. El oficial la busca en su lista, y no 'tá. Claro: la lista buena es la de ella."
-text_en = "You mention Caridad, the teacher. The officer checks the list, and she isn't on it. Of course not: the good list is hers."
+text_en = "You mention Caridad, the teacher. The officer checks his list, and she isn't on it. Of course not: she keeps the better list."
 emotion = 2
 
 [sub_resource type="Resource" id="State_telling_2"]

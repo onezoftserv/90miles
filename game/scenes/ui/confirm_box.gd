@@ -21,6 +21,7 @@ const CANCEL_TEXT: String = "Cancelar"
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	cancel_button.text = CANCEL_TEXT
 	cancel_button.pressed.connect(cancelled.emit)
 	confirm_button.pressed.connect(confirmed.emit)

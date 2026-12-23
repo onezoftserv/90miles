@@ -12,7 +12,7 @@ On a phone alone:
 
 - The summary takes the whole picture. Its list has the room that the heading and the buttons leave, with the second row of totals (companions, texts, album) as its first line, and scrolls under a finger.
 - "Recuerdos", "Tu oficio" and "Tu pinta" stand one over another at the right of the list, by the thumb. "Otra vez" and "Volver al inicio" are alone at the foot, so nobody starts a run when they meant to open a page.
-- The scene and the libreta that play before it are in the large letters. The libreta is a page of one size, and what was written last stays in sight.
+- The scene and the libreta that play before it are in the large letters. The libreta turns its leaves by itself, and what was written last stays in sight.
 
 ## Impact
 

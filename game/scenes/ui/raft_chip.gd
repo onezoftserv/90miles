@@ -53,7 +53,7 @@ func _ready() -> void:
 	_label.custom_minimum_size = Vector2(0.0, 10.0)
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.clip_text = true
+	_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 	var head := HBoxContainer.new()
 	head.name = &"Head"
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE

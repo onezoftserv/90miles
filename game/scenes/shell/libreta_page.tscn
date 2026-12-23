@@ -1,6 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/libreta_page.gd" id="1_page"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/libreta_open.png" id="2_book"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/route_isle.png" id="3_isle"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/route_raft.png" id="4_raft"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/route_cuba.png" id="5_cuba"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/route_land.png" id="6_land"]
+
+[sub_resource type="StyleBoxEmpty" id="room_over"]
+content_margin_top = 3.0
 
 [node name="LibretaPage" type="Control"]
 layout_mode = 3
@@ -10,6 +18,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_page")
+isle = ExtResource("3_isle")
+raft = ExtResource("4_raft")
+cuba = ExtResource("5_cuba")
+land = ExtResource("6_land")
+
+[node name="Book" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 6.0
+offset_right = 610.0
+offset_bottom = 328.0
+mouse_filter = 2
+texture = ExtResource("2_book")
 
 [node name="Page" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -18,23 +39,23 @@ offset_left = 36.0
 offset_top = 12.0
 offset_right = 604.0
 offset_bottom = 322.0
-theme_type_variation = &"HudNote"
+theme_type_variation = &"PaperOver"
 
 [node name="Margin" type="MarginContainer" parent="Page"]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="Columns" type="HBoxContainer" parent="Page/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 0
 
 [node name="Writing" type="VBoxContainer" parent="Page/Margin/Columns"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Page/Margin/Columns/Writing"]
 unique_name_in_owner = true
@@ -47,6 +68,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("room_over")
 horizontal_scroll_mode = 0
 
 [node name="Lines" type="VBoxContainer" parent="Page/Margin/Columns/Writing/Scroll"]
@@ -56,14 +78,33 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Fold" type="ColorRect" parent="Page/Margin/Columns"]
-custom_minimum_size = Vector2(1, 0)
+[node name="More" type="Label" parent="Page/Margin/Columns/Writing"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudNoteHead"
+horizontal_alignment = 1
+
+[node name="CutCover" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+mouse_filter = 2
+color = Color(1, 0.92941177, 0.87058824, 1)
+
+[node name="HeadCover" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+mouse_filter = 2
+color = Color(1, 0.92941177, 0.87058824, 1)
+
+[node name="Fold" type="Control" parent="Page/Margin/Columns"]
+custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.13333333, 0.1254902, 0.20392157, 0.35)
 
 [node name="Route" type="VBoxContainer" parent="Page/Margin/Columns"]
-custom_minimum_size = Vector2(244, 0)
+custom_minimum_size = Vector2(256, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
@@ -96,7 +137,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 276.0
-offset_top = 328.0
+offset_top = 333.0
 offset_right = 364.0
-offset_bottom = 348.0
+offset_bottom = 354.0
 text = "Volver"

@@ -212,3 +212,17 @@ func test_solo_a_note_under_the_clock_waits_behind_a_sign() -> void:
 	hud.sign_note.close()
 	await wait_process_frames(3)
 	assert_eq(hud.note_label.self_modulate.a, 1.0, "read once the sign is closed")
+
+
+# lo-chiquito: an aside in brackets stays whole, and no row starts with the dot between two things.
+func test_a_row_breaks_where_a_thing_ends() -> void:
+	assert_eq(HudStyle.words_of("Sed +15 (+2 útil) · Hambre +5"), PackedStringArray(["Sed", "+15", "(+2 útil) ·", "Hambre", "+5"]))
+	assert_eq(HudStyle.words_of("Dale (con las dos manos) duro"), PackedStringArray(["Dale", "(con", "las", "dos", "manos)", "duro"]), "a long one may break")
+	assert_eq(HudStyle.words_of("Pulsa [Cruz ↑] (o +)"), PackedStringArray(["Pulsa", "[Cruz ↑]", "(o +)"]))
+	var line: String = "Sed +15 (+2 útil) · Hambre +5 (+0 útil) · Energía +10 (+0 útil) · Calor -20"
+	for wide: int in range(70, 320, 10):
+		var rows: PackedStringArray = HudStyle.wrap(line, wide)
+		assert_eq(" ".join(rows), line, "nothing is lost at %d" % wide)
+		for row: String in rows:
+			assert_false(row.begins_with("·"), "%d: %s" % [wide, row])
+			assert_eq(row.count("("), row.count(")"), "%d: %s" % [wide, row])

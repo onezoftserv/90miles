@@ -38,7 +38,7 @@ weight = 0.4
 starter_poi_id = &"caseta_alquiler"
 starter_required = true
 hint_es = "En la caseta de alquiler de la excursión queda una tabla, a lo mejor dos, con lona, madera dura y soga pa' armarle vela a una en el banco. Con la brisa que deja la turbonada, el que la monte se va volando."
-hint_en = "The tour's rental shack still has a board, maybe two, with a tarp, hardwood and rope to rig one with a sail at the workbench. In the trade wind the squall leaves, whoever rides it flies."
+hint_en = "The tour's rental shack still has a board, maybe two, with a tarp, hardwood and rope to rig one with a sail at the workbench. In the trade wind after the squall, whoever rides it flies."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")

@@ -9,7 +9,7 @@ extends RefCounted
 
 ## As tall as a choice gets, with its words, and as a window gets to make room for them.
 const CHOICE_PX: float = 28.0
-const WINDOW_PX: float = 226.0
+const WINDOW_PX: float = 228.0
 ## A window that has just opened under a finger that was tapping something else takes no tap for this long.
 const JUST_OPENED_MS: int = 400
 ## A finger that moves this far is pulling the list, or has thought better of it.

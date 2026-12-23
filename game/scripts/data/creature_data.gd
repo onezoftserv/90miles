@@ -144,6 +144,9 @@ enum BossKind {
 @export_multiline var theft_tip_es: String = ""
 ## la-gaviota-de-verdad: the English tip.
 @export_multiline var theft_tip_en: String = ""
+## disco-rayao: the tip's other ways, pairs, Spanish then English, flattened (add at the end: each player's
+## game remembers by their place which it has shown).
+@export var theft_tip_more: PackedStringArray = []
 ## el-album: what a balsero says the first time they ever see one (Don't Starve Together's examine
 ## line), in Spanish; empty says nothing.
 @export_multiline var sight_line_es: String = ""
@@ -405,6 +408,9 @@ enum BossKind {
 ## lo-que-hace-el-jefe: what its bar says it is doing (Spanish, English), by its brain's state in lower
 ## case, then &"asleep", &"windup" (about to hit), &"enraged" (under half its health) and &"default" for any other moment.
 @export var bar_lines: Dictionary[StringName, PackedStringArray] = {}
+## la-cara-del-jefe: its face in the bar's window, three cells in a row (BossPlate.CELL, tools/art/bosses.py):
+## most of the time, about to hurt, out of the fight.
+@export var bar_face: Texture2D = null
 ## WEATHER proxies only: the WeatherData id that runs the fight (hurricane).
 @export var boss_weather_id: StringName = &""
 ## DialogueData id played at the encounter (beat_boss_<id>).
@@ -454,3 +460,16 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"boss_weather_id": &"weather",
 		&"story_beat_id": &"dialogue",
 	}
+
+
+## The tip in `locale`, in its way number `way` (0 the plain one); "" with none.
+func theft_tip(locale: String, way: int = 0) -> String:
+	var at: int = posmod(way, theft_tip_ways()) if theft_tip_ways() > 0 else 0
+	if at == 0:
+		return theft_tip_en if locale.begins_with("en") else theft_tip_es
+	return theft_tip_more[(at - 1) * 2 + (1 if locale.begins_with("en") else 0)]
+
+
+## How many ways the tip has; 0 with none.
+func theft_tip_ways() -> int:
+	return 0 if theft_tip_es.is_empty() else 1 + floori(theft_tip_more.size() / 2.0)
