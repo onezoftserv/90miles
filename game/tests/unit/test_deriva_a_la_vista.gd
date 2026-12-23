@@ -130,6 +130,8 @@ func test_the_strip_grows_a_drift_gauge_only_where_it_drifts() -> void:
 	assert_eq((coast_hud.get_node("Strip") as Control).size, CrossingHud.STRIP_RECT.size)
 	var crossing := CrossingRig.make(self, &"tarp_sail", 1, 100.0, 60.0)
 	var hud := _hud(crossing)
+	# Held there: the current goes on pulling while the HUD settles, the more the slower the computer draws.
+	crossing.set_physics_process(false)
 	crossing.drift.offset_tiles = CrossingDrift.cap_of(crossing.route) * 0.25
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_true(hud.shows_drift())

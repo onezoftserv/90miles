@@ -26,4 +26,4 @@ While a boat that tows is whole, a finished raft stands on the island left and n
 #### Scenario: Solo, drawn astern
 - **GIVEN** exactly one player, offline, who left in the mended launch with a finished raft on the beach
 - **WHEN** the crossing is under way
-- **THEN** the raft is drawn behind the launch, and not once the launch has broken
+- **THEN** the raft is drawn behind the launch, and once the launch has broken it goes down with it (art-pass "A raft in tow goes down with its boat")
