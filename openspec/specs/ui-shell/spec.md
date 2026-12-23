@@ -4038,6 +4038,19 @@ On a client, the fade that ends a crossing SHALL stay covered from the moment it
 - **WHEN** a third joins before the island is built
 - **THEN** all three land on it together
 
+### Requirement: The map costs nothing to keep open
+The map page SHALL work out the island's drawing only when what the map knows of it changes. A player walking on it, a page of another size or another language SHALL not work it out again. What the page shows SHALL be the same either way.
+
+#### Scenario: A friend walks, two players
+- **GIVEN** the host with the map open while a friend walks along the beach
+- **WHEN** the friend's pin moves
+- **THEN** only the pins are drawn elsewhere, and the island's drawing is the one made before
+
+#### Scenario: More of the island seen, exactly 1 player, offline
+- **GIVEN** a solo player's map
+- **WHEN** they have seen more of the island
+- **THEN** the page shows it
+
 ### Requirement: The crew list says who is after what
 While a teammate's goal row names a thing to find, their block in the crew list SHALL show that thing's short name in grey in the state word's place. A state word ("Cayó", "Descansa" and the rest) takes that place whenever there is one. Solo has no crew list.
 
