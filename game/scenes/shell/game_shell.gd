@@ -77,6 +77,8 @@ var host_lost_screen: HostLostScreen
 ## me-estan-llamando: the window while the host's phone is away, or null.
 var away_screen: HostLostScreen = null
 var _focus_before: Variant = null
+# mirando-pa-otro-lado: another window has the player's eyes and keys.
+var _looks_away: bool = false
 ## The run's HUD, or null outside a run.
 var hud: RunHud
 
@@ -184,6 +186,10 @@ func _exit_tree() -> void:
 
 # aunque-se-caiga: closing the window is leaving the run too.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_looks_away = true
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_looks_away = false
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and flow == Flow.RUN:
 		_leave_dead()
 
@@ -810,8 +816,14 @@ func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	if not _going_on.is_empty():
 		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
 		for id: String in _going_on["players"]:
+			# no-ha-pasado: a run kept by an older copy says nothing of looks: the order they come in deals them.
+			var look: int = _going_on["players"][id].get("look", -1)
 			if id != _going_on["host"]:
 				session.remember_player(id, _going_on["players"][id]["hash"])
+				if look >= 0:
+					session.looks_away[id] = look
+			elif look >= 0:
+				session.carried_looks = {CoopSession.HOST_ID: look}
 		session.before_the_rest = _go_on_together
 	session.local_name = settings.player_name
 	session.roster_updated.connect(_refresh_lobby)
@@ -1058,6 +1070,14 @@ func start_solo() -> void:
 	_begin_solo({})
 	if saves_runs():
 		_keep_run(run_save())
+	_wait_for_eyes()
+
+
+# mirando-pa-otro-lado: a solo run that is there when the player has gone to another window waits on its menu, as
+# one they leave does (PauseMenu): it had no menu to stop it yet when they went.
+func _wait_for_eyes() -> void:
+	if _looks_away and hud != null:
+		hud.pause_menu.pause_alone()
 
 
 ## la-pausa-larga: goes on with the solo run kept beside the profile. False, with nothing changed, when
@@ -1071,6 +1091,7 @@ func go_on_solo() -> bool:
 	_begin_solo(run)
 	_run_started_s = clock.call() - float(run["played_s"])
 	RunSaveKeeper.attach(travel, save, _run_age, _furthest_mile).go_on(run)
+	_wait_for_eyes()
 	return true
 
 

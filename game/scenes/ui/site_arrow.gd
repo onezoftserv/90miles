@@ -32,6 +32,10 @@ var local_peer: int = CoopSession.HOST_ID
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## Whether the HUD wants the arrow away (a screen, the crafting list or a sign note).
 var held: bool = false
+## no-ha-pasado: the goal is a roof against the hurricane: the arrow points at `shelter` (session pixels made
+## global), and at nothing when that is not finite: a pit to dig, or a player already under cover.
+var sheltering: bool = false
+var shelter: Vector2 = Vector2.INF
 ## The rects the arrow never covers (RunHud.panel_rects): where its place would touch one, as under
 ## the libreta's card while a page is on show, it stays away until the rect goes.
 var avoid: Callable = func() -> Array[Rect2]: return []
@@ -50,8 +54,10 @@ func tick() -> void:
 	var rect := Rect2()
 	var octant: int = -1
 	var target := site()
-	if not held and target != null and is_instance_valid(session) and not session.has_left(local_peer):
-		var point: Vector2 = to_hud.call(target.get_global_transform_with_canvas().origin)
+	var leads: bool = shelter.is_finite() if sheltering else target != null
+	if not held and leads and is_instance_valid(session) and not session.has_left(local_peer):
+		var at: Vector2 = session.get_canvas_transform() * shelter if sheltering else target.get_global_transform_with_canvas().origin
+		var point: Vector2 = to_hud.call(at)
 		if not VIEW.has_point(point):
 			rect = place(point)
 			octant = octant_of(point)
