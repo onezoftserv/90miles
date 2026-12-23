@@ -16,6 +16,8 @@ const FOOT_WIDTH: float = 128.0
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 ## a-su-paso, in Comodidad.
 const BATTERY: String = "Gastar menos batería"
+## la-zurda, beside it.
+const LEFT_HAND: String = "Para zurdos"
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
 ## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
@@ -307,22 +309,28 @@ static func _comfort(screen: ComfortScreen) -> void:
 	_middle(screen.get_node(^"Panel") as Control, 560.0)
 	for picker: OptionButton in [screen.size_picker, screen.shake_picker]:
 		picker.custom_minimum_size.x = 160.0
-	# a-su-paso: a box that only a phone has, beside the one for what is felt in the hand.
+	# Two that only a phone has, each beside one of the short ones: seven rows would not fit.
+	_own_box(screen, screen.reduce_flashes_box, &"LeftHand", LEFT_HAND, &"left_handed")
+	_own_box(screen, screen.vibration_box, &"Battery", BATTERY, &"saves_battery")
+	_foot(screen.back_button)
+
+
+# A yes-or-no of the settings that a computer does not ask, in the same row as `beside`.
+static func _own_box(screen: ComfortScreen, beside: CheckBox, called: StringName, words: String, setting: StringName) -> void:
 	var row := HBoxContainer.new()
-	screen.vibration_box.add_sibling(row)
-	var battery := CheckBox.new()
-	battery.name = &"Battery"
-	battery.text = BATTERY
-	for box: CheckBox in [screen.vibration_box, battery]:
-		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_move(screen.vibration_box, row)
-	row.add_child(battery)
-	battery.toggled.connect(func(on: bool) -> void:
-		screen.settings.saves_battery = on
+	beside.add_sibling(row)
+	_move(beside, row)
+	var box := CheckBox.new()
+	box.name = called
+	box.text = words
+	row.add_child(box)
+	for each: CheckBox in [beside, box]:
+		each.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.toggled.connect(func(on: bool) -> void:
+		screen.settings.set(setting, on)
 		screen._keep())
 	# The window is told whose settings it shows after it is laid out, and then its first picker has the focus.
-	screen.size_picker.focus_entered.connect(func() -> void: battery.set_pressed_no_signal(screen.settings.saves_battery))
-	_foot(screen.back_button)
+	screen.size_picker.focus_entered.connect(func() -> void: box.set_pressed_no_signal(screen.settings.get(setting)))
 
 
 static func _join(screen: JoinScreen) -> void:

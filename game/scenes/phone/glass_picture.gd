@@ -30,6 +30,8 @@ const TAPS: String = "Lo demás se toca ahí mismo: una casilla de la bolsa, la 
 ## Where those words go: under the first rows, off the columns.
 const TAPS_WITH_BARS: Rect2 = Rect2(300.0, 46.0, 320.0, 124.0)
 const TAPS_WITH_NO_BARS: Rect2 = Rect2(16.0, 138.0, 316.0, 122.0)
+## la-zurda: the map's words are at that side then.
+const TAPS_WITH_NO_BARS_TURNED: Rect2 = Rect2(308.0, 156.0, 316.0, 104.0)
 ## From a button to where the column of words begins, and from the words to their line.
 const OFF: float = 14.0
 const LINE_GAP: float = 3.0
@@ -112,6 +114,8 @@ func _read() -> void:
 	_stand(_walks, glass.stick_rest().y + WALKS_ROW)
 	_stand(_runs, glass.stick_rest().y + RUNS_ROW)
 	var free: Rect2 = TAPS_WITH_BARS if _fit.has_bars() else TAPS_WITH_NO_BARS
+	if glass.left_handed:
+		free = Rect2(_fit.size().x - free.end.x, free.position.y, free.size.x, free.size.y) if _fit.has_bars() else TAPS_WITH_NO_BARS_TURNED
 	# By its edges: words that wrap ask for more height than they will have until their first frame.
 	var at := Rect2((_from + free.position * _px).floor(), (free.size * _px).floor())
 	_taps.offset_left = at.position.x
@@ -134,7 +138,7 @@ func _label(words: String) -> Label:
 	return made
 
 
-# Beside its column: the left thumb's words begin there and the right one's end.
+# Beside its column: the words at the left begin there and those at the right end. With no `id` they are the stick's.
 func _stand(label: Label, row: float, id: StringName = &"") -> void:
 	label.reset_size()
 	var at: float = _from.x + _column(_is_left(id)) * _px
@@ -142,7 +146,8 @@ func _stand(label: Label, row: float, id: StringName = &"") -> void:
 
 
 func _is_left(id: StringName) -> bool:
-	return id == &"" or glass.button(id).center.x < _fit.size().x / 2.0
+	var at: Vector2 = glass.stick_rest() if id == &"" else glass.button(id).center
+	return at.x < _fit.size().x / 2.0
 
 
 func _rows() -> Dictionary[StringName, Array]:
@@ -170,7 +175,9 @@ func _spread() -> void:
 
 # Clear of every button and the stick on that side.
 func _column(left: bool) -> float:
-	var edge: float = glass.stick_rest().x + TouchControls.STICK_RADIUS if left else _fit.size().x
+	var edge: float = 0.0 if left else _fit.size().x
+	if _is_left(&"") == left:
+		edge = glass.stick_rest().x + TouchControls.STICK_RADIUS * (1.0 if left else -1.0)
 	for id: StringName in SAYS:
 		var made: TouchButton = glass.button(id)
 		if _is_left(id) == left:

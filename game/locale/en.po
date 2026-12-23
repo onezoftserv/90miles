@@ -865,6 +865,9 @@ msgstr "For the next run"
 msgid "Para unirse: %s"
 msgstr "To join: %s"
 
+msgid "Para zurdos"
+msgstr "Left-handed"
+
 msgid "Pasaste por ahí %d veces."
 msgstr "You've been there %d times."
 

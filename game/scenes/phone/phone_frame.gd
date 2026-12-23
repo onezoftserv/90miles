@@ -17,7 +17,7 @@ const KEYBOARD_GAP: float = 12.0
 ## A build made to be tried on a phone (the "phone_trial" feature of its export) says how fast it goes.
 const TRIAL_FEATURE: String = "phone_trial"
 const READOUT_S: float = 0.5
-## The readout is at the right, over the bar between its buttons, or over the menu's button with no bars;
+## The readout is at the right (at the left for a left hand), over the bar between its buttons, or over the menu's button with no bars;
 ## its numbers take this much. In the picture's pixels.
 const READOUT_BAR_Y: float = 52.0
 const READOUT_Y: float = 12.0
@@ -147,7 +147,8 @@ func say_speed() -> void:
 ## Where the readout's numbers are, in the screen's pixels.
 func readout_numbers() -> Rect2:
 	var top: float = READOUT_BAR_Y if fit.has_bars() else READOUT_Y
-	return Rect2(Vector2(fit.right() - READOUT_NUMBERS.x, top) * fit.scale, READOUT_NUMBERS * fit.scale)
+	var from: float = fit.left() if controls.left_handed and fit.has_bars() else fit.right() - READOUT_NUMBERS.x
+	return Rect2(Vector2(from, top) * fit.scale, READOUT_NUMBERS * fit.scale)
 
 
 # Every window the game opens passes here before it is shown.
@@ -199,6 +200,7 @@ func _teach_symbols() -> void:
 func _lay_out() -> void:
 	_safe = safe_area.call()
 	fit = PhoneFit.new(Vector2(get_window().size), _safe)
+	controls.left_handed = shell.settings.left_handed
 	picture.scale = Vector2(fit.scale, fit.scale)
 	readout.scale = picture.scale
 	readout.position = Vector2(readout_numbers().end.x - readout.size.x * fit.scale, readout_numbers().position.y)
@@ -235,6 +237,8 @@ func _keep_pace() -> void:
 
 func _process(delta: float) -> void:
 	_keep_pace()
+	if shell.settings.left_handed != controls.left_handed:
+		_lay_out()
 	if _speed != null:
 		_say_speed(delta)
 	panels.watch(_hud())
