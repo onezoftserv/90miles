@@ -7,9 +7,12 @@ extends Node
 
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-const DEADLINE_S: float = 75.0
 
+var deadline_s: float = 75.0
 var phone: bool = false
+## A phone that hosts, and a computer that joins: only phone_call.gd plays those.
+var hosts: bool = false
+var friend: bool = false
 var port: int = 7831
 var shell: GameShell = null
 var frame: PhoneFrame = null
@@ -18,12 +21,14 @@ var bad: int = 0
 
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
-		if arg == "--mode=phone":
-			phone = true
+		if arg.begins_with("--mode="):
+			phone = arg.begins_with("--mode=phone")
+			hosts = arg == "--mode=phone_host"
+			friend = arg == "--mode=friend"
 		elif arg.begins_with("--port="):
 			port = int(arg.trim_prefix("--port="))
 	Engine.max_fps = 60
-	var path: String = "user://phone_coop_%s.cfg" % ("phone" if phone else "host")
+	var path: String = "user://phone_coop_%s_%d.cfg" % ["phone" if phone else "host", port]
 	for left: String in [path, Perfil.path_beside(path)]:
 		if FileAccess.file_exists(left):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(left))
@@ -32,7 +37,7 @@ func _ready() -> void:
 	settings.name_asked = true
 	settings.one_press = phone
 	settings.save()
-	get_tree().create_timer(DEADLINE_S).timeout.connect(_finish.bind("in time", false))
+	get_tree().create_timer(deadline_s).timeout.connect(_finish.bind("in time", false))
 	if phone:
 		get_window().size = Vector2i(2400, 1080)
 		frame = FRAME_SCENE.instantiate() as PhoneFrame

@@ -1,0 +1,67 @@
+## ADDED Requirements
+
+### Requirement: The man in yellow's turn
+What a run number brings SHALL include El amarillo ("The small print of a heading" of `journey`), as one thing certain on island 2; and the book of what came out SHALL mark him as it marks who stands on an island that is walked. So the choice of the host's next number gives him his 3 points when he has not come in more than 10 trips. Which prints his forks have SHALL not count. A number that was given (the daily, a clave) keeps him, whoever plays it. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, he is due
+- **GIVEN** one offline player with 30 trips who last met him on trip 15, with nothing else due, and eight numbers of which only the fourth deals him
+- **WHEN** a run is started
+- **THEN** it starts with the fourth
+
+### Requirement: The man in yellow on the last page
+When any player of the run has talked with him, its credits SHALL have his line (`lines.md`), the same on every peer: one for the endings that land and one for the run that is sent home. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, the postcard
+- **GIVEN** one offline player who talked to him on island 3
+- **WHEN** they land and the ending plays
+- **THEN** its credits say "El de amarillo sigue en su flecha, esperando algo que pase vacío. Le mandaste una postal. El correo todavía no ha pasao."
+
+#### Scenario: One of two talked with him
+- **GIVEN** a party of two of whom only the client talked to him
+- **WHEN** they land and the ending plays
+- **THEN** both read his line, each in their own language
+
+## MODIFIED Requirements
+
+### Requirement: The host's next number
+When a run is built by the player who hosts it or plays alone, and neither a kept run nor anything else gives its number, the game SHALL draw eight numbers, the first as before and the rest from it, and start the run with the best of the eight. A number that deals something this player is not up to yet SHALL be passed over while they are drawn, and never be one of the eight: a neighbour ("A neighbour's turn") in a profile's first 2 trips; Felo ("Felo's turn") in the first trip the book itself has seen begin, El amarillo ("The man in yellow's turn") in the first 3 of those, and somebody for the raft ("The raft's turn") in the first 4, so whoever comes from an older version, whose book is new, has those trips without them too. After 400 numbers drawn the eight are filled with whatever comes next. Of the eight, a number whose first two islands would both show the looks the last trip marked there SHALL come after every other; then the more points the better, 3 for each thing due on islands 1 and 2 and 1 for each due further on, counted to 3 at most; and among equals the first drawn. A thing is due when the book never marked it or it has waited more than 10 trips ("The book of what came out"). The first trip of a profile SHALL count no points: it starts with the first of the eight. Choosing SHALL write nothing, SHALL draw once from the global dice, SHALL never give 0, and SHALL not look at the secret cay, the party's size or anybody's results. The numbers in this requirement are data. A guest's book plays no part. With exactly 1 player offline it is the player's own book.
+
+#### Scenario: Solo, not the same two islands again
+- **GIVEN** one offline player whose last trip showed the crescent and the standard coast cay
+- **WHEN** they start 200 runs, each from that same book
+- **THEN** none opens with both of those looks unless all eight numbers did
+
+#### Scenario: Solo, what has waited longest enough
+- **GIVEN** one offline player with 30 trips, whose book marks everything on trip 29 but the wedding, marked on trip 12 and so 19 trips waiting, and eight numbers of which only the fifth holds it
+- **WHEN** a run is started
+- **THEN** it starts with the fifth
+
+#### Scenario: Solo, no prize for a crowd
+- **GIVEN** the same book with two things due, and eight numbers of which the second brings one of them on island 2 and the sixth brings both
+- **WHEN** a run is started
+- **THEN** it starts with the second
+
+#### Scenario: Solo, the first run ever
+- **GIVEN** one offline player with an empty profile, and a first number drawn that deals a neighbour, a second that deals the clerk, a third that deals Felo, a fourth that deals El amarillo and a fifth that deals none of them
+- **WHEN** they start a run
+- **THEN** it starts with the fifth
+
+#### Scenario: Solo, four quiet trips
+- **GIVEN** one offline player with an empty profile
+- **WHEN** they start 1,000 runs for each of their first five trips
+- **THEN** none of the first deals Felo, none of the first two deals a neighbour, none of the first three deals El amarillo, none of the first four deals anybody for the raft, and at least 400 of the second deal Felo, of the fourth El amarillo and of the fifth somebody for the raft
+
+#### Scenario: Solo, a veteran with a new book
+- **GIVEN** one offline player with 40 finished runs whose profile has no book yet
+- **WHEN** they start their first four runs with this version
+- **THEN** any of them may bring a neighbour, the first does not bring Felo, the first three do not bring El amarillo, and none brings anybody for the raft
+
+#### Scenario: Solo, a run that was put down
+- **GIVEN** one offline player going on with a kept run
+- **WHEN** it is built
+- **THEN** it has its own number and nothing was chosen
+
+#### Scenario: The host's book, not the guest's
+- **GIVEN** a host and a client with different books
+- **WHEN** the host opens a lobby and starts
+- **THEN** the number is the one the host's book chooses, and both peers stand on the same island
