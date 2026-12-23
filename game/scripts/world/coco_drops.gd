@@ -260,12 +260,12 @@ func _standing(body: PlayerBody) -> bool:
 	return not body.meters.dead and not body.meters.downed and not body.meters.last_stand and not body.left_island and not body.taken
 
 
-# The landing's cue, for a viewer whose own player is near enough to hear it.
+# The landing's cue, for a viewer near enough to hear it (EarSpot).
 func _cue(at: Vector2) -> void:
 	if tuning == null or tuning.land_sound_id.is_empty() or session == null or not _connected():
 		return
-	var mine := session.body(multiplayer.get_unique_id())
-	if mine != null and mine.position.distance_to(at) <= tuning.hear_tiles * TILE:
+	var ear: Variant = EarSpot.at(session, multiplayer.get_unique_id())
+	if ear != null and session.to_local(ear as Vector2).distance_to(at) <= tuning.hear_tiles * TILE:
 		AudioManager.play_sfx(tuning.land_sound_id, tuning.land_sound_db)
 
 

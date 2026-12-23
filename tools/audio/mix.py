@@ -13,6 +13,11 @@ sustain is also measured: its loudest `sustain_window_s` window (RMS over the wh
 file padded with silence when shorter) plus its volume_db. A tier with a `sustain_max_db` fails
 --check for a sound whose sustain is above it, and --apply lowers that sound until it is not.
 
+en-cualquier-bocina: a laptop's or a phone's speaker plays next to nothing under about 250 Hz, so a
+sound made only of lows measures right and is not there. Each WAV is measured again with its lows taken
+away (`small_speaker` in mix.json): what is left may fall at most `max_loss_db` under the tier's target.
+--apply cannot mend that: the recipe needs a part higher up.
+
 Usage: python -I tools/audio/mix.py [--report] [--check] [--apply]
 """
 import argparse
@@ -96,6 +101,54 @@ def sustain_db(path, window_s):
     return 20.0 * math.log10(max(math.sqrt(best / size) / 32768.0, 1e-9))
 
 
+def small_speaker_db(path, window_s, highpass_hz):
+    """The loudest `window_s` window's RMS in dBFS of what a small speaker plays: the file through a
+    second-order high-pass (12 dB an octave). None for an Ogg: the music is played by a whole band."""
+    if str(path).endswith(".ogg"):
+        return None
+    with wave.open(str(path)) as handle:
+        rate = handle.getframerate()
+        channels = handle.getnchannels()
+        samples = array.array("h", handle.readframes(handle.getnframes()))
+    turn = 2.0 * math.pi * highpass_hz / rate
+    alpha = math.sin(turn) / math.sqrt(2.0)
+    cos = math.cos(turn)
+    b0 = (1.0 + cos) / 2.0 / (1.0 + alpha)
+    a1, a2 = -2.0 * cos / (1.0 + alpha), (1.0 - alpha) / (1.0 + alpha)
+    frames = len(samples) // channels
+    squares = [0.0] * frames
+    for channel in range(channels):
+        x1 = x2 = y1 = y2 = 0.0
+        for i, x in enumerate(samples[channel::channels]):
+            y = b0 * (x - 2.0 * x1 + x2) - a1 * y1 - a2 * y2
+            x2, x1, y2, y1 = x1, x, y1, y
+            squares[i] += y * y
+    size = max(int(rate * window_s), 1)
+    hop = max(size // 4, 1)
+    sums = [0.0]
+    for square in squares:
+        sums.append(sums[-1] + square)
+    best = max(sums[min(start + size, frames)] - sums[start] for start in range(0, max(frames - size, 0) + 1, hop))
+    return 20.0 * math.log10(max(math.sqrt(best / size / channels) / 32768.0, 1e-9))
+
+
+def lost_on_a_small_speaker(mix, text, game=GAME):
+    """[(id, tier, level on a small speaker, the least it may be)] for every sound a small speaker loses."""
+    small = mix.get("small_speaker")
+    if small is None:
+        return []
+    owner = tier_of(mix)
+    lost = []
+    for sid, entry in bank_entries(text).items():
+        if sid not in owner:
+            continue
+        file_db = small_speaker_db(game / entry["path"], mix["window_s"], small["highpass_hz"])
+        least = mix["tiers"][owner[sid]]["target_db"] - small["max_loss_db"]
+        if file_db is not None and file_db + entry["volume_db"] < least:
+            lost.append((sid, owner[sid], file_db + entry["volume_db"], least))
+    return lost
+
+
 def tier_of(mix):
     owner = {}
     for name, tier in mix["tiers"].items():
@@ -164,6 +217,8 @@ def main(argv=None):
         text = apply(mix, text)
         BANK.write_text(text, encoding="utf-8")
     rows, problems = measure(mix, text)
+    for sid, tier, level, least in lost_on_a_small_speaker(mix, text):
+        problems.append(f"{sid} ({tier}) plays at {level:.1f} dB on a small speaker, under {least:.1f}: its recipe needs a part over 250 Hz")
     if args.report or not (args.check or args.apply):
         for sid, tier, loud, target, tol, _, held, _, ceiling in sorted(rows, key=lambda r: (r[1], r[0])):
             limit = f", held max {ceiling:.1f}" if ceiling is not None else ""

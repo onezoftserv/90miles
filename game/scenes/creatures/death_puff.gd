@@ -13,6 +13,9 @@ const PUFF: StringName = &"puff"
 
 var quiet: bool = false
 
+## los-rincones: it was a thing that came apart (a camp piece taken down, or taken by the storm), not an animal.
+var of_thing: bool = false
+
 var _age_s: float = 0.0
 var _shown: int = -1
 var _waits: bool = true

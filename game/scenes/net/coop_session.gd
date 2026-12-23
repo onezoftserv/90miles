@@ -131,6 +131,8 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const SPEECH_BUBBLE_SCENE: PackedScene = preload("res://scenes/ui/speech_bubble.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
 const BUBBLE_NAME: StringName = &"SpeechBubble"
+## los-rincones: the name an animal dies under when nobody counts its death: a puff with no name at all is a thing's.
+const UNCOUNTED_KILL: StringName = &"-"
 ## The entity spawner's payload kinds (creatures-ai's creatures, inventory-hud's sites and
 ## structures); a payload with no kind is a creature.
 const KIND_CREATURE: String = "creature"
@@ -297,6 +299,9 @@ var run_flags_sent: int = 0
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
 var carried_looks: Dictionary[int, int] = {}
+## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
+## This peer's view only: never sent, never read by the simulation.
+var watched: PlayerBody = null
 
 var _bodies: Dictionary[int, PlayerBody] = {}
 ## Host: the island asks already answered ("peer|island|index"); request_island answers each once.
@@ -2158,8 +2163,9 @@ func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float
 
 ## Host (la-pelea): a creature of `id` died at `at` (global pixels); every peer draws the puff, and
 ## each client counts the kill in its own run record, so its album keeps the run's kills as the
-## host's does (coop-full-run). los-bichos-vivos: `who` is the creature's node name, the same on every peer:
-## a client's copies stand where they were a moment ago, so in a bunch the place alone names the wrong one.
+## host's does (coop-full-run). With no `id` it is a thing that came apart (los-rincones). los-bichos-vivos:
+## `who` is the creature's node name, the same on every peer: a client's copies stand where they were a moment
+## ago, so in a bunch the place alone names the wrong one.
 func show_kill(at: Vector2, id: StringName = &"", who: StringName = &"") -> void:
 	if multiplayer.is_server():
 		draw_kill.rpc(at, String(id), String(who))
@@ -2170,6 +2176,8 @@ func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	if not at.is_finite():
 		return
 	var puff := DeathPuff.new()
+	# los-rincones: with no creature's name it is a thing that came apart, and sounds like one.
+	puff.of_thing = id.is_empty()
 	# los-bichos-vivos: an animal that is seen to fall raises its own dust as it lands.
 	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
 	add_child(puff)
