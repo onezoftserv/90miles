@@ -456,12 +456,18 @@ func _downed_teammates() -> int:
 ## This player rides a crossing: they left the island by a route (the session's departures, the rule
 ## UsePlan refuses item use at sea by), or they walk on a crossing's sea under way in the session. Read
 ## by duck typing: naming the crossing's class here would preload its scene from the player's script.
-# remainder-drop: host. A remainder with no room in the bag is laid where the player stands. On a
-# crossing there is no ground to lay it on, and it goes over the side.
+# remainder-drop: host. What has no room in the bag is laid where the player stands. On a crossing
+# there is no ground to lay it on: it goes over the side and floats beside the deck a while
+# (lo-que-dice-la-mar; asked by name, as `_departed` reads the crossing).
 func _on_inventory_overflowed(item_id: StringName, count: int, uses: int, spoil_left_s: float) -> void:
-	if not is_inside_tree() or not multiplayer.is_server() or left_island or _departed():
+	if not is_inside_tree() or not multiplayer.is_server():
 		return
 	var session := CoopSession.of(self)
+	if left_island or _departed():
+		for child: Node in session.get_children() if session != null else []:
+			if child.has_method(&"lay_afloat") and child.call(&"lay_afloat", self, item_id, count, uses, spoil_left_s):
+				return
+		return
 	if session != null:
 		var laid: WorldItem = session.spawn_pickup(item_id, count, position, 0.0, position + HANDS_PX)
 		if laid != null:

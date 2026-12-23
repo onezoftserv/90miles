@@ -743,17 +743,36 @@ func is_tangled() -> bool:
 
 
 ## el-sargazo, host: a sargassum mat caught the vessel (`beat_hits_vessel`): paddling is halved for
-## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it.
+## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it;
+## what does not fit in their bag floats beside the deck (all of it, by the first of them, when nobody
+## has room: lo-que-dice-la-mar).
 func tangle_in(_beat: CrossingBeat) -> void:
 	tangled_until_s = maxf(tangled_until_s, elapsed_s + tuning.sargassum_hold_s)
+	var hands: PlayerBody = null
+	var got: int = 0
 	for peer: int in _peers:
-		if rider_state(peer) != Rider.ABOARD:
+		var body := body_of(peer) if rider_state(peer) == Rider.ABOARD else null
+		if body == null or body.meters.dead:
 			continue
-		var body := body_of(peer)
-		if body != null and not body.meters.dead and body.inventory.add(SARGASSUM_FISH, tuning.sargassum_fish) > 0:
-			fished += 1
+		got = body.inventory.add(SARGASSUM_FISH, tuning.sargassum_fish)
+		if got > 0 or hands == null:
+			hands = body
+		if got > 0:
 			break
+	if hands != null:
+		fished += 1
+		if got < tuning.sargassum_fish:
+			hands.inventory.overflowed.emit(SARGASSUM_FISH, tuning.sargassum_fish - got, -1, -1.0)
 	_dirty = true
+
+
+## lo-que-dice-la-mar, host: what had no room in the bag of `body`, a rider of this crossing, floats
+## beside their deck (CrossingOverboard.lay). The player asks it by name when their bag overflows at sea.
+## False when they do not ride here or there is no deck.
+func lay_afloat(body: PlayerBody, item_id: StringName, count: int, uses: int, spoil_left_s: float) -> bool:
+	if finished or not _peers.has(peer_of(body)):
+		return false
+	return not overboard.lay(self, peer_of(body), item_id, count, uses, spoil_left_s).is_empty()
 
 
 ## el-sargazo: the riders' line while a mat floats on the sea ahead (it is drawn already); empty with

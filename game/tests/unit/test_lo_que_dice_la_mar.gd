@@ -482,3 +482,133 @@ func test_caridads_light_eases_the_current_of_every_route_it_is_said_on() -> voi
 			said = said or _row(crossing) == estrecho.beam_opening[0]
 		assert_eq(said, crossing.route.current_tiles_per_s > 0.0, "%s" % id)
 		crossing.queue_free()
+
+
+# --- what does not fit in the bag at sea -----------------------------------------------------------
+
+## A bag with every slot taken by something that stacks with nothing the sea gives.
+func _fill(body: PlayerBody) -> void:
+	for slot: InventorySlot in body.inventory.slots:
+		slot.clear()
+	for index: int in body.inventory.slots.size():
+		body.inventory.slots[index].item_id = &"machete"
+		body.inventory.slots[index].count = 1
+		body.inventory.slots[index].uses_left = 5
+	body.held_slot = ToolVerbs.NO_SLOT
+
+
+## What floats beside `crossing`'s deck now, item -> count.
+func _afloat(crossing: Crossing) -> Dictionary[StringName, int]:
+	var found: Dictionary[StringName, int] = {}
+	for entry: Dictionary in crossing.overboard.adrift:
+		found[entry["item"]] = int(found.get(entry["item"], 0)) + int(entry["count"])
+	return found
+
+
+func test_a_gift_that_does_not_fit_floats_beside_the_deck() -> void:
+	for encounter: EncounterTuning in tuning.encounters:
+		if encounter.gifts.is_empty():
+			continue
+		var crossing := _aboard(&"raft", 60.0, [])
+		var body := crossing.body_of(1)
+		_fill(body)
+		var met := crossing.encounter_of(encounter.piece_id)
+		assert_true(met.take(crossing, 1), "%s" % encounter.piece_id)
+		var floats: Dictionary[StringName, int] = _afloat(crossing)
+		assert_eq(floats.values(), [1], "%s: the gift floats" % encounter.piece_id)
+		if floats.size() == 1:
+			assert_true(encounter.gifts.has(floats.keys()[0]) or met.mood(crossing) != null, "%s" % [floats])
+		# With a hand free it is fished out from the deck, as anything that fell in.
+		body.inventory.slots[0].clear()
+		assert_true(crossing.overboard.take(crossing, int(crossing.overboard.adrift[0]["id"]), 1))
+		assert_eq(body.inventory.count_id(floats.keys()[0]), 1)
+		assert_true(crossing.overboard.adrift.is_empty())
+		crossing.queue_free()
+
+
+func test_a_landed_fish_and_the_mats_float_when_the_bag_is_full() -> void:
+	var troll := TrollTuning.standard()
+	var crossing := _aboard(&"raft", 60.0, [])
+	_fill(crossing.body_of(1))
+	crossing.troll._land(crossing, 1)
+	assert_eq(_afloat(crossing), {troll.landed_item: troll.landed_count} as Dictionary[StringName, int], "the stern line's catch")
+	var mat := _aboard(&"raft", 60.0, [CrossingBeat.create(30.0, K.DEBRIS, 0, CrossingBeat.SARGASSUM)])
+	_fill(mat.body_of(1))
+	mat.tangle_in(mat.plan.beat_at(0))
+	assert_eq(_afloat(mat), {Crossing.SARGASSUM_FISH: tuning.sargassum_fish} as Dictionary[StringName, int], "the mat's fish")
+	# Room for one of the two: one in the bag, one afloat.
+	var one := _aboard(&"raft", 60.0, [CrossingBeat.create(30.0, K.DEBRIS, 0, CrossingBeat.SARGASSUM)])
+	var body := one.body_of(1)
+	_fill(body)
+	var fish := GameState.content.get_entry(&"items", Crossing.SARGASSUM_FISH) as ItemData
+	body.inventory.slots[0].item_id = Crossing.SARGASSUM_FISH
+	body.inventory.slots[0].count = fish.stack_size - 1
+	body.inventory.slots[0].spoil_left_s = -1.0
+	one.tangle_in(one.plan.beat_at(0))
+	assert_eq(body.inventory.count_id(Crossing.SARGASSUM_FISH), fish.stack_size, "one went in")
+	assert_eq(_afloat(one), {Crossing.SARGASSUM_FISH: tuning.sargassum_fish - 1} as Dictionary[StringName, int], "and the other floats")
+
+
+func test_what_an_item_leaves_behind_at_sea_floats_too() -> void:
+	# A can eaten with a full bag leaves its pot: ashore it lies at the feet, at sea it floats.
+	var crossing := _aboard(&"raft", 60.0, [])
+	var body := crossing.body_of(1)
+	_fill(body)
+	body.inventory.overflowed.emit(&"caldero", 1, -1, -1.0)
+	assert_eq(_afloat(crossing), {&"caldero": 1} as Dictionary[StringName, int])
+	# Nothing of a rider who swims with no vessel is kept: there is no deck to float beside.
+	var swum := _aboard(&"binoculars_swim", 60.0, [])
+	swum.body_of(1).inventory.overflowed.emit(&"caldero", 1, -1, -1.0)
+	assert_true(swum.overboard.adrift.is_empty())
+
+
+# --- small rules of the sea ------------------------------------------------------------------------
+
+func test_a_swell_takes_less_off_the_raft_at_a_higher_level_as_every_hit_does() -> void:
+	var usual: int = GameState.experiencia_level
+	var lost: Dictionary[int, float] = {}
+	for level: int in [0, 8]:
+		GameState.experiencia_level = level
+		var beat := CrossingBeat.create(20.0, K.SWELL, 0, CrossingBeat.Side.WEST)
+		var crossing := _aboard(&"raft", 60.0, [beat])
+		var before: float = crossing.integrity.value
+		crossing.swell.land(crossing, crossing.plan.beat_at(0))
+		lost[level] = before - crossing.integrity.value
+		assert_almost_eq(lost[level], crossing.swell.tuning.hit * Experiencia.raft_hit_factor(level), 0.001, "level %d" % level)
+	GameState.experiencia_level = usual
+	assert_lt(lost[8], lost[0])
+
+
+func test_a_practised_fisher_casts_and_reels_the_stern_line_faster() -> void:
+	var seconds: Dictionary[int, float] = {}
+	var casts: Dictionary[int, float] = {}
+	for level: int in [0, 3]:
+		var crossing := _aboard(&"raft", 90.0, [])
+		var body := crossing.body_of(1)
+		body.inventory.add(&"fishing_line", 1)
+		var practica := Practica.of(body)
+		if level > 0:
+			practica._xp[DataEnums.Skill.FISHING] = practica.tuning.xp_for(level)
+		assert_eq(practica.level(DataEnums.Skill.FISHING), level)
+		var point := crossing.troll.point
+		body.global_position = point.global_position
+		casts[level] = point.hold_time_for(body)
+		assert_almost_eq(casts[level], crossing.troll.tuning.cast_hold_s / Practica.fishing_factor(body), 0.0001)
+		# The press of the cast lasts as long as its own hold, not the beginner's.
+		assert_true(point.lasts_while_held(body, casts[level]))
+		crossing.troll.bites.assign([1.0])
+		crossing.troll.state = CrossingTroll.State.OUT
+		CrossingRig.run(crossing, 1.2)
+		crossing.troll.take_line(crossing, 1)
+		var spent: float = 0.0
+		while crossing.troll.state == CrossingTroll.State.FIGHT and spent < 40.0:
+			body.intent = MoveIntent.create(Vector2.ZERO, false, false, not crossing.troll.running)
+			if not crossing.troll.running:
+				crossing.troll.take_line(crossing, 1)
+			body.meters.energy = 100.0
+			crossing.advance(0.1)
+			spent += 0.1
+		assert_eq(crossing.troll.outcome, CrossingTroll.Outcome.LANDED, "level %d lands it" % level)
+		seconds[level] = spent
+	assert_lt(casts[3], casts[0], "he pays it out faster")
+	assert_lt(seconds[3], seconds[0] - 0.5, "and reels it in faster: %s" % [seconds])
