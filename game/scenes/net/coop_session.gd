@@ -1870,8 +1870,9 @@ func _is_own(node: Node) -> bool:
 
 
 ## Host: `peer` uses an item from their own slot on `target_peer`'s player (0: themself), who
-## must be within reach. Downed means immobile: only a solo last stand may act, and only to
-## stand themself up (`UsePlan.actor_reason`, the check the HUD runs too).
+## must be within reach. Downed means immobile: only a last stand, or (en-el-suelo) a downed player with
+## nobody left standing to help, may act, and only to stand themself up (`UsePlan.actor_reason`, the check
+## the HUD runs too).
 func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 	var player := _acting_body(peer, true)
 	if player == null:
@@ -1881,7 +1882,7 @@ func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 		target = body(target_peer)
 		if target == null:
 			return false
-	if UsePlan.actor_reason(player, has_left(peer), slot, use_index, target) != ItemUser.Reason.OK:
+	if UsePlan.actor_reason(player, has_left(peer), slot, use_index, target, UsePlan.may_stand_self(player, self)) != ItemUser.Reason.OK:
 		return false
 	var was_downed: bool = target != null and target.meters.downed
 	var used: bool = ItemUser.use(player, slot, use_index, target)
@@ -1947,13 +1948,13 @@ func _sender() -> int:
 
 
 # `peer`'s body if it may act now: alive and on their feet (a downed player or one in a last
-# stand lies still, unless `allow_last_stand`), and not a captive (guardacostas-capture: a captive
+# stand lies still, unless `allow_last_stand` and nobody is left to help them), and not a captive (guardacostas-capture: a captive
 # keeps only quick chat, which does not ask here); the host is trusted, a client is rate limited.
 func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 	var player := body(peer)
-	if player == null or player.meters.dead or player.meters.downed or player.captive or has_left(peer):
+	if player == null or player.meters.dead or player.captive or has_left(peer):
 		return null
-	if player.meters.last_stand and not allow_last_stand:
+	if (player.meters.downed or player.meters.last_stand) and not (allow_last_stand and UsePlan.may_stand_self(player, self)):
 		return null
 	if peer != HOST_ID:
 		var limits: PeerLimits = _limits.get(peer)
@@ -1966,12 +1967,15 @@ func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 ## it to every client and removes it there when it is taken. Returns null on a client.
 ## tuning-pass-1: `hold_s` above 0 is the pick-up's harvest hold (CraftingTuning.harvest_hold).
 ## loot-fling: a finite `from` has every peer draw it flying from there to `at`. el-casco-por-dentro:
-## what would come to rest in a bulkhead lies beside it instead (Bulkheads.clear_of).
+## what would come to rest in a bulkhead lies beside it instead (Bulkheads.clear_of); al-pie-de-la-flecha:
+## and what would on the arrow post's cell, beside the post.
 func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0, from: Vector2 = Vector2.INF) -> WorldItem:
 	if not multiplayer.is_server():
 		return null
 	_pickup_serial += 1
-	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": Bulkheads.clear_of(terrain, at)}
+	var rest: Vector2 = Bulkheads.clear_of(terrain, at)
+	var rumbos := RumboKeeper.of(self)
+	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": rumbos.clear_of_post(rest) if rumbos != null else rest}
 	if hold_s > 0.0:
 		data["hold_s"] = hold_s
 	if from.is_finite():

@@ -68,6 +68,13 @@ static func pick_cells(built: IslandLayout, rows: BuriedCacheTable, cache_seed: 
 		var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
 		picked.append(cell)
 		free = free.filter(func(other: Vector2i) -> bool: return _apart(other, cell) > rows.clear_tiles)
+	# al-pie-de-la-flecha: never under the arrow post, whose press it took until it was dug up. Moved after
+	# the rolls, so no other cache of any run changes.
+	if not picked.is_empty():
+		var under: int = picked.find(RumboKeeper.cell_near_site(built))
+		var beside: Vector2i = RumboKeeper.cell_beside(built, picked[under]) if under >= 0 else RumboKeeper.NO_CELL
+		if beside != RumboKeeper.NO_CELL:
+			picked[under] = beside
 	picked.sort_custom(_reading_order)
 	return picked
 

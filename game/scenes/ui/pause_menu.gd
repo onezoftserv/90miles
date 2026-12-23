@@ -183,6 +183,8 @@ func _show_practica() -> void:
 
 ## Closes the menu (and any view) and lets the run go on.
 func resume() -> bool:
+	# la-b-no-agacha: a gamepad's B is also crouch.
+	PlayerInput.take_new()
 	close_view()
 	if session != null and is_instance_valid(session):
 		session.set_paused(false)

@@ -479,13 +479,14 @@ func _ready() -> void:
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
-	site_arrow.avoid = panel_rects
+	site_arrow.avoid = arrow_avoid_rects
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+	floats.avoid = panel_rects
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -710,6 +711,16 @@ func top_window_rects() -> Array[Rect2]:
 	return rects
 
 
+## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what the
+## player is saying, whose first row it was drawn over.
+func arrow_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		rects.append(bubble)
+	return rects
+
+
 ## What a teammate pointer keeps clear of: every HUD panel on show and the raft-site arrow.
 func pointer_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
@@ -915,10 +926,10 @@ func _refresh_deck_fall(locale: String) -> void:
 ## hidden while a sign note is open (or another paper card covers it, la-travesia) or a screen is
 ## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
-	var line: String = ""
+	var goal := Objective.Goal.new()
 	if not screen_shown and not paper_over_rows():
-		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
-	objective_row.show_line(line)
+		goal = Objective.from(session, local_peer, objective_layout(), _text, locale)
+	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.

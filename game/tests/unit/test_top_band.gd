@@ -72,6 +72,8 @@ func test_the_top_band_holds_together() -> void:
 				line = line % [6, 6, "cámaras" if locale == "es" else "tubes"]
 			elif key == &"work":
 				line = line % 100
+			elif key.begins_with("fallen"):
+				line = line % 130
 			if line.length() > best.length():
 				best = line
 		longest.append(best)
