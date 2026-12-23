@@ -18,6 +18,7 @@ None.
 
 - `survival-meters`: "Thirst", "Solo play".
 - `endings-progression`: "Experiencia levels (world easing)".
+- `crossing` and `crafting-inventory`: the lone player's thirst in four scenarios.
 
 ## Impact
 
