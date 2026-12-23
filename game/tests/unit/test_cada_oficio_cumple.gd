@@ -453,6 +453,8 @@ func test_solo_the_salted_catch_says_what_it_takes() -> void:
 	for text: String in [recipe.description_en, _teaches(&"ramon_la_nasa_done_teach").text_en, _teaches(&"ramon_watched_ramon_la_nasa_done_3").text_en]:
 		assert_string_contains(text, "lobster or crab")
 		assert_false(text.contains("whatever you take from the sea") or text.contains("in the sun"), text)
+	var catch := GameState.content.get_entry(&"items", &"pescado_salao") as ItemData
+	assert_false(catch.description_es.contains("al sol") or catch.description_en.contains("in the sun"), "no card says the sun dried it")
 
 
 func _teaches(id: StringName) -> DialogueLineData:

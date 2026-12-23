@@ -8,8 +8,8 @@ extends Interactable
 ##   `start_hold_s` to pour it in whole, `seconds_per_use` of running for each use it had, and it runs;
 ##   with none the prompt says it needs fuel and a press does nothing. OFF with fuel left (stopped by
 ##   hand): the same hold starts it, no jug. RUNNING: a short hold stops it, its fuel kept. CUT (the
-##   apagón): a hold of `fix_hold_s`, divided by the best repair speed of a companion near it (as the
-##   broken well), runs it again on the fuel it had.
+##   apagón): a hold of `fix_hold_s`, at the mender's pace (RepairWork, as the broken well), runs it
+##   again on the fuel it had.
 ## - It burns fuel while it runs, by day too; at none left it stops, and everyone on the island reads so.
 ## - While it runs it is a fixed light (LightKeeper.FIXED_GROUP): in a lit phase the keeper stands its
 ##   light kind on the cell of its light's POI (the hotel's anchor), else on the generator.

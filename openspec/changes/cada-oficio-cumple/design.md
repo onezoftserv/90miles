@@ -18,6 +18,9 @@
 - **A landing without you still counts.** What is counted does not change (the owner's rule: a party lands together); only the words stop saying "llegaste".
 - **The perk marks what the words say**, so the crab going for food on the ground is no longer marked: with somebody near it the next state is the claws, and those are.
 
+- **What was kept before.** Raw hutía and iguana did not spoil until now, so a run kept by an older build has them with no freshness, and that read as podrida. A stack now writes down whether its item spoiled when it was kept (`RunSnapshot.SPOILS`), and one that says no comes back fresh. Files from before the mark cannot tell a rotten fish from it, so that fish comes back fresh too, once: better than a bag that rots while the game is closed.
+- **Five tiles is under the patrol's ear.** A forced lock carries 10 tiles and the patrol only heeds noises of 8 or more (`noise_alert_min_radius_tiles`), so no guard comes for a lock the Ex-militar forces; the animals still hear it at 5. The prompt still says it sounds, because it does.
+
 ## Notes for the archive
 
 "Stirred in steps", "A background's manía", "What the run won" and "Oficio and look from the summary" are written here on top of `cada-bicho-en-su-ley`, `el-aire-de-todos`, `el-premio-en-la-mano` and `antes-de-zarpar`, which are merged and not archived yet: archive those first.

@@ -47,7 +47,7 @@ Flint and steel SHALL be a fast tool for the fire: a player carrying them builds
 - **THEN** the fire takes 10 s of work, and the flint and steel are still in their inventory afterwards with no use counted below zero
 
 ### Requirement: Spoilage
-An item with `spoil_s` above 0 SHALL spoil while a player carries it: each stack keeps one freshness, `spoil_s` seconds when it enters an inventory fresh, counted down by the host for every carried stack on the island and at sea. A stack with less than the tuning's share left (40 %) is pasado, and at 0 it is podrido; it stays in its slot. A unit added to a stack averages its freshness with the stack's, by count; a unit handed to a teammate keeps the stack's freshness. Eating pasado food SHALL give the tuning's share (half) of each meter gain at once, podrido a quarter and the tuning's harm (12 health over 20 s). An item whose `spoil_s` is 0 never changes. Everything that roasts SHALL spoil raw, and roasted it SHALL keep no less than raw and at most twice as long: raw fish, crab, hutía and iguana 900 s, and roasted 1800 s. The host's freshness of each stack SHALL reach every peer with the inventory, in whole percent, and SHALL be unchanged by travel between islands. Solo: one offline player's food spoils and is eaten by the same rules.
+An item with `spoil_s` above 0 SHALL spoil while a player carries it: each stack keeps one freshness, `spoil_s` seconds when it enters an inventory fresh, counted down by the host for every carried stack on the island and at sea. A stack with less than the tuning's share left (40 %) is pasado, and at 0 it is podrido; it stays in its slot. A unit added to a stack averages its freshness with the stack's, by count; a unit handed to a teammate keeps the stack's freshness. Eating pasado food SHALL give the tuning's share (half) of each meter gain at once, podrido a quarter and the tuning's harm (12 health over 20 s). An item whose `spoil_s` is 0 never changes. Everything that roasts SHALL spoil raw, and roasted it SHALL keep no less than raw and at most twice as long: raw fish, crab, hutía and iguana 900 s, and roasted 1800 s. The host's freshness of each stack SHALL reach every peer with the inventory, in whole percent, and SHALL be unchanged by travel between islands. Going on with a kept run SHALL give each stack the freshness it was kept with; one kept by a build in which its item did not spoil yet SHALL come back fresh, never podrida. Solo: one offline player's food spoils and is eaten by the same rules.
 
 #### Scenario: Solo food turns
 - **GIVEN** one offline player carrying 1 raw fish (900 s)
@@ -73,3 +73,8 @@ An item with `spoil_s` above 0 SHALL spoil while a player carries it: each stack
 - **GIVEN** one offline player carrying 1 raw hutía
 - **WHEN** 900 s pass
 - **THEN** it is podrida, and one roasted when fresh is still good
+
+#### Scenario: Solo, the hutía of a run kept before it spoiled
+- **GIVEN** one offline player's run kept by a build in which raw hutía never spoiled, with one in the bag
+- **WHEN** they go on with it in this one
+- **THEN** the hutía is fresh and starts to spoil from there; one that was podrida when the run was kept by this build is still podrida

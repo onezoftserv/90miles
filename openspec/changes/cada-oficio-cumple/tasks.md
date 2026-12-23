@@ -17,6 +17,7 @@
 
 - [x] 3.1 Agua de sereno: any hour, in the recipe and on the page. Salar la pesca: what it takes, in the recipe, the item and Ramón's two lines.
 - [x] 3.2 Raw hutía and iguana spoil; the roasting tip is true of all that roasts.
+- [x] 3.3 The raw meat of a run kept before it spoiled is fresh on going on (`test_seguir_sin_perder.gd`).
 
 ## 4. What the install keeps
 
