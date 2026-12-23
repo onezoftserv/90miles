@@ -13,21 +13,41 @@ by_name = Dictionary[StringName, StringName]({
 &"Back": &"ui_back",
 &"Cancel": &"ui_back",
 &"Leave": &"ui_back",
+&"PauseMenu/Leave": &"ui_press",
 &"Libreta": &"",
 &"Mapa": &"",
-&"Return": &"ui_back",
 &"VolumeDown": &"ui_slide",
 &"VolumeUp": &"ui_slide"
 })
 spoken_for = Array[StringName]([&"page_turn", &"keepsake_pick", &"locker_open", &"landing_tune", &"lost_tune", &"begin_trip"])
 move_within_s = 0.12
+move_gap_s = 0.08
 map_open_id = &"map_open"
 map_close_id = &"map_close"
 page_id = &"page_turn"
+note_shut_id = &"note_shut"
+line_id = &"pencil_line"
+card_id = &"card_in"
+card_wait_s = 0.25
+card_news_s = 0.4
+card_spoken_for = Array[StringName]([&"chest_open", &"fresh_page", &"way_found", &"feat_done", &"favour_done", &"boss_won", &"party_join"])
 choice_id = &"choice_open"
 seat_in_id = &"seat_in"
 seat_out_id = &"seat_out"
 begin_id = &"begin_trip"
+look_after_s = 0.6
+refused_id = &"refuse"
+no_answer_id = &"no_answer"
+kept_id = &"run_kept"
+dropped_id = &"line_dropped"
+called_id = &"guamo"
+done_id = &"keepsake_pick"
+samples = Dictionary[StringName, StringName]({
+&"ambience": &"sample_ambience",
+&"music": &"sample_music"
+})
+voices_part = &"voices"
+only_waiting = Array[StringName]([&"music"])
 prize_id = &"prize"
 prize_big_id = &"prize_big"
 prize_gap_s = 0.28
