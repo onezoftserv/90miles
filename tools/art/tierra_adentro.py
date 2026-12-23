@@ -30,6 +30,21 @@ RAG = (
 )
 
 
+COCOS = (
+    "...T....",
+    ".gGT....",
+    "gGGGgG..",
+    "GGGgGGG.",
+    ".vGGGGv.",
+    "...vvv..",
+)
+
+
+def cocos(image, x, y):
+    """Two green coconuts tied together, for whoever walks this far."""
+    lay(image, COCOS, x, y, "n")
+
+
 def flag(image, x, foot, height, tilt=0):
     """A driftwood pole stuck in the sand with the red rag tied at its top; `tilt` px it leans to the right."""
     pole = canvas(image.width, image.height)
@@ -105,6 +120,7 @@ def never_left(taken):
         cardboard(image, 76, 74)
         lay(image, LAMP, 26, 62, "n")
         lay(image, RAG, 61, 5, "n")
+        cocos(image, 62, 30)
         return image
     under = canvas(120, 110)
     for at in ((8, 98), (52, 100), (94, 97)):
@@ -132,6 +148,8 @@ def suitcase(taken):
     open: the lid up behind, the lining, and what was left (0 the food, 1 the suero, 2 the first-aid kit)."""
     image = canvas(*SMALL)
     flag(image, 38, 42, 38, 3)
+    if taken is None:
+        cocos(image, 43, 14)
     case = canvas(*SMALL)
     if taken is None:
         rect(case, 4, 19, 32, 3, "t")
@@ -186,6 +204,8 @@ def capsule(taken):
     Opened, its lid leans on its side and what was left shows (0 the flares, 1 the camping kit, 2 the letters)."""
     image = canvas(*SMALL)
     flag(image, 39, 42, 40, 2)
+    if taken is None:
+        cocos(image, 43, 13)
     body = canvas(*SMALL)
     top = 17
     rect(body, 6, top, 30, 25, "E")

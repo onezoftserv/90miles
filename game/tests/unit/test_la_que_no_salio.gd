@@ -5,6 +5,8 @@ extends GutTest
 ## test_la_que_no_salio_solo.gd and test_la_que_no_salio_net.gd.
 
 const SEEDS: int = 200
+## What hangs from the rag's pole for whoever gets there.
+const COCOS: int = 2
 ## Islands read as the game builds them: a run seed for each chain at the index it is dealt.
 const ISLANDS: Array[Array] = [
 	[&"reef_traps", 3, 11], [&"reef_traps", 4, 12], [&"mangrove_maze", 3, 13], [&"mangrove_maze", 4, 14],
@@ -93,9 +95,15 @@ func test_every_choice_counts_what_it_gives() -> void:
 	for id: StringName in tuning.pieces:
 		var piece := _piece(id)
 		assert_eq(piece.choices.size(), 3, String(id))
+		assert_string_contains(piece.description_es, "%d cocos" % COCOS)
+		assert_string_contains(piece.description_en, "%d coconuts" % COCOS)
 		for choice: ChoiceData in piece.choices:
 			assert_false(choice.outcome_es.is_empty() or choice.outcome_en.is_empty(), "%s/%s says what happened" % [id, choice.id])
+			var drinks: Array[EffectData] = choice.effects.filter(func(effect: EffectData) -> bool: return effect.ref_id == &"coco")
+			assert_eq(drinks.map(func(effect: EffectData) -> int: return effect.count), [COCOS], "%s/%s: the walk's own water, whatever is chosen" % [id, choice.id])
 			for effect: EffectData in choice.effects:
+				if effect.ref_id == &"coco":
+					continue
 				var where: String = "%s/%s" % [id, choice.id]
 				if effect.kind == EffectData.Kind.GIVE_ITEM:
 					assert_eq(effect.target, EffectData.Target.POSITION, "%s: it lies there for whoever wants it" % where)

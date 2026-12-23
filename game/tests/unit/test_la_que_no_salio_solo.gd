@@ -113,6 +113,7 @@ func test_solo_the_walk_pays_once() -> void:
 	await wait_process_frames(2)
 	assert_eq(_lying_by(site, &"tarp"), 1, "the tarp lies before it")
 	assert_eq(_lying_by(site, &"rope"), 1)
+	assert_eq(_lying_by(site, &"coco"), 2, "with the pole's coconuts")
 	assert_eq(_lying_by(site, &"nails") + _lying_by(site, &"inner_tube"), 0, "and nothing else")
 	assert_false(site.is_open())
 	assert_eq((site.look as SetPieceProp).frame, 1, "in pieces, without its sail")
