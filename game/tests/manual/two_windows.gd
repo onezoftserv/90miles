@@ -87,6 +87,12 @@ func _run(words: PackedStringArray) -> bool:
 			CaptureRules.capture(who, who, (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol)
 			CaptureScene.of(session).on_rowed_out([who] as Array[PlayerBody], who.global_position)
 			return who.taken
+		"bat":
+			# The named player takes a stick in hand five tiles from the host's, who has coconuts.
+			var pitcher := session.body(CoopSession.HOST_ID)
+			who.position = pitcher.position + Vector2(-80.0, 0.0)
+			who.inventory.add(&"driftwood", 1)
+			pitcher.inventory.add(&"coco", 3)
 		"live":
 			for peer: int in session.peer_ids():
 				var meters: SurvivalMeters = session.body(peer).meters

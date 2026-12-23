@@ -23,3 +23,4 @@ Each line is one question. "Yes" needs no note. For a "no", write the island and
 15. **Throwing things.** Look at a friend a few steps away and hold the give key. Did you find it without being told? Did you ever throw something on purpose at somebody busy?
 16. **Nicknames at the end.** Did you read them out to each other? Was any of them unfair, or not funny the second time?
 17. **Caught, and let go.** Let the squad row one of you away while the other hides. Was the wait short enough? Did the empty bag hurt enough to be careful the next time?
+18. **Batter up.** With the raft ready and the night to wait for, take a piece of driftwood in hand and have your friend throw you a coconut; press the attack button as it arrives. Could you hit it over the internet? Did anybody run to catch it? Did you play until dark or stop at three?

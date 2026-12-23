@@ -380,6 +380,7 @@ func _ready() -> void:
 	Cangrejos.of(self)
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
+	AlBate.of(self)
 	Llegadas.of(self)
 	SinGasolina.of(self)
 	if phrases == null:
@@ -1572,6 +1573,11 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	if reason != HandOver.Reason.OK:
 		return reason
 	var item_id: StringName = giver.inventory.slots[slot].item_id
+	# al-bate: a ball to somebody with a stick in hand is a pitch.
+	if AlBate.of(self).would_pitch(item_id, to):
+		AlBate.of(self).pitch(peer, slot, target_peer)
+		Fechorias.tally(giver, Fechorias.Deed.THREW)
+		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
@@ -1960,6 +1966,9 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	var player := _acting_body(peer)
 	if player == null or player.left_island or player.movement_state == MovementStep.Move.DIVE:
 		return Pelea.Outcome.REFUSED
+	# al-bate: with a pitch on its way, the press is a swing at the ball.
+	if AlBate.of(self).swing(peer):
+		return Pelea.Outcome.MISSED
 	var candidates: Array[Node] = []
 	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
 		if _is_own(node):

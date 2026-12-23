@@ -73,7 +73,7 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
-	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME, SinGasolina.NODE_NAME,
+	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME, SinGasolina.NODE_NAME, AlBate.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island
@@ -190,7 +190,9 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 	# sin-gasolina: whoever was rowed away is set ashore again where the party landed.
 	var sin_gasolina := SinGasolina.of(session)
 	sin_gasolina.beach = _free_landing
-	island_loaded.connect(func(_loaded: SandbarIsland) -> void: sin_gasolina.on_new_island())
+	island_loaded.connect(func(_loaded: SandbarIsland) -> void:
+		sin_gasolina.on_new_island()
+		AlBate.of(session).on_new_island())
 	prepare_next()
 
 
