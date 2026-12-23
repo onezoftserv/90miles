@@ -72,21 +72,21 @@ script = ExtResource("3_dl")
 id = &"libreta_promise_10"
 speaker_id = &"player"
 text_es = "Dejaste el perro con la vecina. Le explicaste to' bien despacio, y le prometiste volver a buscarlo. Te dio la pata: trato hecho. Son noventa millas."
-text_en = "You left the dog with the neighbor. You explained it all to him very slowly, and promised to come back for him. He gave you his paw: it's a deal. It's ninety miles."
+text_en = "You left your dog with the neighbor. You explained it all to the dog, very slowly, and promised to come back for him. He gave you his paw: it's a deal. It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_11"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_11"
 speaker_id = &"player"
 text_es = "Tu madrina habló con la Virgen de parte tuya, y quedaste debiendo un ramo de girasoles. «Grande», aclaró. «Que no parezca de la bodega». Son noventa millas."
-text_en = "Your godmother had a word with the Virgin for you, and now you owe her sunflowers. \"A big bunch,\" she said. \"Not a bodega-sized one.\" It's ninety miles."
+text_en = "Your godmother had a word with the Virgencita for you, and now you owe her sunflowers. \"A big bunch,\" she said. \"Not a bodega-sized one.\" It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_12"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_12"
 speaker_id = &"player"
 text_es = "En el trabajo dijiste que ibas al baño. Eso fue el martes. A la compañera que te cubre le prometiste una postal, pa' pegarla en la taquilla. Son noventa millas."
-text_en = "At work you said you were going to the bathroom. That was Tuesday. You promised the coworker who's covering for you a postcard for her locker. It's ninety miles."
+text_en = "At work you said you were going to the bathroom. That was Tuesday. A coworker's covering for you, and you promised her a postcard for her locker. It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_13"]
 script = ExtResource("3_dl")
@@ -133,8 +133,8 @@ text_en = "First thing, call your vieja. She'll say she knew all along."
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_2"
 speaker_id = &"player"
-text_es = "Lo primero, las tejas. Ese techo ya esperó bastante."
-text_en = "First thing, the roof tiles. That roof has waited long enough."
+text_es = "Lo primero, las tejas. Ese techo ya tuvo bastante paciencia."
+text_en = "First thing, the roof tiles. That roof's been patient enough."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_3"]
 script = ExtResource("3_dl")
@@ -182,8 +182,8 @@ text_en = "First thing, call your sister. That dinner went cold days ago."
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_9"
 speaker_id = &"player"
-text_es = "Lo primero, la leche. Después, los huevos. Una receta de la tía no se hace esperar."
-text_en = "First thing, the milk. Then the eggs. You don't keep your aunt's recipe waiting."
+text_es = "Lo primero, la leche y los huevos. Si el flan no cuaja, a la tía se le manda foto de otro."
+text_en = "First thing, milk and eggs. If the flan doesn't set, your aunt gets a picture of somebody else's."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_10"]
 script = ExtResource("3_dl")
@@ -203,8 +203,8 @@ text_en = "First thing, the sunflowers. A big bunch. Your godmother's going to a
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_12"
 speaker_id = &"player"
-text_es = "Comprar la postal. La más chillona que haya, pa' que se vea desde el pasillo."
-text_en = "Buy the postcard. The loudest one they've got, so you can see it from the hallway."
+text_es = "Comprar la postal y ponerle por detrás: «Ya salí del baño»."
+text_en = "Buy the postcard and write on the back: \"I'm out of the bathroom.\""
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_13"]
 script = ExtResource("3_dl")
@@ -217,8 +217,8 @@ text_en = "First thing, a watch battery. Stopped all those years, and now it'll 
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_14"
 speaker_id = &"player"
-text_es = "Lo primero, unas botas. Nuevas, como dijo él. Las viejas llegaron, y dicen que cumplieron."
-text_en = "First thing, a pair of boots. New, like he said. The old ones made it here, and they say they've done their part."
+text_es = "Lo primero, unas botas. Nuevas, como dijo él. Las viejas llegaron, una más que la otra."
+text_en = "First thing, a pair of boots. New, like he said. The old ones made it here: all of the left, most of the right."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_15"]
 script = ExtResource("3_dl")
@@ -273,14 +273,14 @@ script = ExtResource("3_dl")
 id = &"libreta_stop_2_5"
 speaker_id = &"player"
 text_es = "Aquí la corriente no se va: te lleva. A ver cómo se lo explico a mi vieja."
-text_en = "Out here the current never goes off. It just carries you off. Let's see how I explain that to my vieja."
+text_en = "No blackouts out here: the current never goes off, it carries you off. Let's see how I explain that to my vieja."
 
 [sub_resource type="Resource" id="Line_libreta_stop_2_6"]
 script = ExtResource("3_dl")
 id = &"libreta_stop_2_6"
 speaker_id = &"player"
 text_es = "Saqué la cuenta de lo que falta y la doblé bien chiquita. Así por lo menos cabe en el bolsillo."
-text_en = "I worked out how far is left and folded it up very small. At least that way it fits in my pocket."
+text_en = "I wrote down how far is left and folded the paper up very small. At least that way it fits in my pocket."
 
 [sub_resource type="Resource" id="Line_libreta_stop_2_7"]
 script = ExtResource("3_dl")
@@ -334,8 +334,8 @@ text_en = "A coconut for breakfast, a coconut for lunch. I knew the diet already
 script = ExtResource("3_dl")
 id = &"libreta_stop_3_5"
 speaker_id = &"player"
-text_es = "Ya le cogí el ritmo: cruza, sécate, maldice, descansa. Maldecir es lo que mejor me sale."
-text_en = "I've got the rhythm now: cross, dry off, curse, rest. Cursing is the one I'm best at."
+text_es = "Ya le cogí el ritmo: cruzar, secarme, mentarle la madre al viento y descansar. Lo tercero me sale solo."
+text_en = "I've got the rhythm now: cross, dry off, cuss out the wind, rest. The third one comes naturally."
 
 [sub_resource type="Resource" id="Line_libreta_stop_3_6"]
 script = ExtResource("3_dl")
@@ -348,8 +348,8 @@ text_en = "I've got sand in places I didn't know I had places."
 script = ExtResource("3_dl")
 id = &"libreta_stop_3_7"
 speaker_id = &"player"
-text_es = "Hoy me hablé en voz alta y me contesté con educación. En mi casa nadie contesta tan rápido."
-text_en = "Today I talked to myself out loud and got a polite answer. Nobody at home ever answers me that fast."
+text_es = "Hoy me hablé en voz alta y me contesté con educación. Se ve que no somos familia."
+text_en = "Today I talked to myself out loud. I was so polite about it, you'd never guess we're family."
 
 [sub_resource type="Resource" id="Line_libreta_stop_3_8"]
 script = ExtResource("3_dl")
@@ -369,7 +369,7 @@ script = ExtResource("3_dl")
 id = &"libreta_stop_4_1"
 speaker_id = &"player"
 text_es = "Los huesos me crujen de noche como la cama de mi abuela. Aguantan, igual que ella, más de lo que parece."
-text_en = "My bones creak at night like my abuela's bed. Both hold more than you'd think."
+text_en = "My bones creak at night like my abuela's bed. Both hold up better than they sound."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_2"]
 script = ExtResource("3_dl")
@@ -411,7 +411,7 @@ script = ExtResource("3_dl")
 id = &"libreta_stop_4_7"
 speaker_id = &"player"
 text_es = "El pan de la bodega nunca me supo a na'. Hoy lo extrañé con nombre y dos apellidos."
-text_en = "Bodega bread never tasted like anything. Today I missed it by first, middle and last name."
+text_en = "Bodega bread never tasted like anything. Today I'd have traded a shoe for a bite of that nothing."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_8"]
 script = ExtResource("3_dl")
@@ -609,8 +609,8 @@ text_en = "I got in at night, and nobody asked if I knew what time it was. You m
 script = ExtResource("3_dl")
 id = &"libreta_night_4"
 speaker_id = &"player"
-text_es = "Desembarqué a oscuras. Le di las buenas noches a un tronco y le pedí permiso a un cangrejo."
-text_en = "I came ashore in the dark. Said good evening to a log and excuse me to a crab."
+text_es = "Desembarqué a oscuras. Tropecé con algo y le pedí disculpas. Era un coco."
+text_en = "I landed in the dark, tripped over something and apologized to it. It was a coconut."
 
 [sub_resource type="Resource" id="Line_libreta_night_5"]
 script = ExtResource("3_dl")
@@ -684,8 +684,8 @@ text_en = "I kept their share of the water, out of habit. Then I drank it in the
 script = ExtResource("3_dl")
 id = &"libreta_mourning_3"
 speaker_id = &"player"
-text_es = "Su nombre va conmigo hasta la otra orilla. Y sin pagar pasaje, como le gustaba."
-text_en = "Their name is coming with me to the other shore. Riding free, just how they liked it."
+text_es = "Su nombre va conmigo hasta la otra orilla. Allá lo grito, que en silencio no sabía llegar."
+text_en = "Their name's coming with me to the other shore. I'll holler it when I land: they never could arrive quietly."
 
 [sub_resource type="Resource" id="Line_libreta_mourning_4"]
 script = ExtResource("3_dl")

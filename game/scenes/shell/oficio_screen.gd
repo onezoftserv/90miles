@@ -36,8 +36,8 @@ const LOCKED_MARK: String = "%s  (cerrado)"
 const LOCKED_LINE: String = "Cerrado. Se abre cuando una travesía tuya llegue al otro lado."
 ## antes-de-zarpar: what the profile knows of the focused oficio's landings, once any run has landed.
 ## cada-oficio-cumple: of the runs, because a player who died on the way counts theirs when the party lands.
-const LANDED_ONCE: String = "Con este oficio ya llegó un viaje tuyo."
-const LANDED_TIMES: String = "Con este oficio ya llegaron %d viajes tuyos."
+const LANDED_ONCE: String = "Este ya vio la Yuma una vez."
+const LANDED_TIMES: String = "Este ya vio la Yuma %d veces."
 const NEVER_LANDED: String = "Este todavía no ha visto la Yuma."
 const CONTENT_TYPE: StringName = &"backgrounds"
 const RECIPES: StringName = &"recipes"

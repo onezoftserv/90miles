@@ -714,10 +714,10 @@ func bow_spots() -> Array[Vector2]:
 const SARGASSUM_FISH: StringName = &"fish_raw"
 const SARGASSUM_LINE: PackedStringArray = [
 	"Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish.",
-	"Sargazo al frente: el potrero del mar. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum ahead: the sea's own cow pasture. If it grabs us it's double the paddling, but there's fish under it.",
+	"Sargazo al frente: aquí nadie ha chapeao. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum ahead: nobody's mowed the sea. If it grabs us it's double the paddling, but there's fish under it.",
 	"El mar no se ha peinao: sargazo. Si nos enreda se rema el doble, pero debajo hay pescao.", "The sea hasn't combed its hair: sargassum. If it tangles us it's double the paddling, but there's fish under it.",
 	"Sargazo: ahí 'tá la ensalada. Si nos agarra se rema el doble, pero debajo viene el pescao.", "Sargassum: there's the salad. If it grabs us it's double the paddling, but the fish is right underneath.",
-	"Sargazo, pegajoso como tía en cumpleaños. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum, clingy as a birthday aunt. If it grabs us it's double the paddling, but there's fish under it.",
+	"Sargazo, pegajoso como tía en cumpleaños. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum, clingy as an aunt at a birthday. If it grabs us it's double the paddling, but there's fish under it.",
 ]
 
 

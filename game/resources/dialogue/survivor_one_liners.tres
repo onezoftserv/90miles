@@ -282,8 +282,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"arrival_almendron_1"
 speaker_id = &"narrator"
-text_es = "Llegó en un almendrón del 50 que flotaba. Los carros americanos no se hunden, los hunden."
-text_en = "Arrived in a fifties almendrón that floated. American cars don't sink, they get sunk."
+text_es = "Llegó en un almendrón del 50. El somatón se lo hizo el mar, y pasó."
+text_en = "Arrived in a fifties almendrón. The sea did the inspection, and it passed."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_arrival_almendron_2"]

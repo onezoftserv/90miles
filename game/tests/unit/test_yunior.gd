@@ -138,7 +138,7 @@ func test_his_endings() -> void:
 	assert_has(_texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", died)), chair, "his phone on the empty chair")
 	var left: Dictionary[StringName, int] = {YUNIOR: EndingRoleData.NpcEndState.LEFT_BEHIND}
 	var solo: Array[String] = _texts(EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "en", left))
-	assert_has(solo, "On the cay's sand there's a goal of two sticks and a name written with a finger: Yunior, number ten. Under it, the score: Yunior twelve, crabs one.", "Solo keeps the last trace he left")
+	assert_has(solo, "Back on the cay there's a goal made of two sticks, and a name in the sand: Yunior, number ten. Under it, the score: Yunior twelve, crabs one.", "Solo keeps the last trace he left")
 	assert_does_not_have(_texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", arrived)), chair, "no chair while he is here")
 
 

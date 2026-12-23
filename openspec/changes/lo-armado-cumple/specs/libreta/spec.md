@@ -21,4 +21,4 @@ Ashore, the libreta page SHALL list, under what people asked, "Pa' armar donde e
 #### Scenario: Solo, what the rack is for
 - **GIVEN** one offline player ashore with 2 driftwood in the bag
 - **WHEN** they open the libreta
-- **THEN** under the rack's line it reads "Dos palos clavaos en el suelo, con la pesca en la mano. Lo que tiendas se seca con el sol del día; de noche y con lluvia, no."
+- **THEN** under the rack's line it reads "Dos palos clavaos en el suelo; ármalo con la pesca en la mano. Lo que tiendas se seca con el sol del día; de noche y con lluvia, no."

@@ -107,8 +107,8 @@ text_en = "Going, going, gone! One of these days I'll learn to charge for things
 script = ExtResource("3_line")
 id = &"tito_trade_ok_4"
 speaker_id = &"tito"
-text_es = "Hecho. Vuelve cuando quieras, que el gerente soy yo."
-text_en = "Done. Come back any time: I'm the manager."
+text_es = "Hecho. Las quejas, al gerente. Soy yo, y hoy no vine."
+text_en = "Done. Complaints go to the manager. That's me, and I'm not in today."
 
 [sub_resource type="Resource" id="State_trade_ok"]
 script = ExtResource("2_state")
@@ -134,8 +134,8 @@ text_en = "Little gifts like that build trust."
 script = ExtResource("3_line")
 id = &"tito_trade_gift_3"
 speaker_id = &"tito"
-text_es = "¿Gratis? Esa palabra la pregono yo to' los días, pero a mí nunca me había tocao."
-text_en = "Free? I shout that word every day, but it never once happened to me."
+text_es = "¿Gratis? Repítelo, campeón, que esa palabra yo no la trabajo."
+text_en = "Free? Say that again, champ: I don't carry that word."
 
 [sub_resource type="Resource" id="State_trade_gift"]
 script = ExtResource("2_state")
@@ -261,8 +261,8 @@ ref_id = &"tito"
 script = ExtResource("3_line")
 id = &"tito_greet_otra_vez_1"
 speaker_id = &"tito"
-text_es = "¡Epa! Yo a ti te conozco. ¿Vienes a devolver algo? No me digas: aquí no hay devoluciones, ni aunque no te hayas llevao na'."
-text_en = "Hey! I know you. Here to return something? Don't tell me: no returns here, not even if you never took a thing."
+text_es = "¡Epa! Yo a ti te conozco. Si vienes a devolver algo, tú a mí no."
+text_en = "Hey! I know you. If you're here to return something, you don't know me."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tito_greet_otra_vez_2"]
@@ -293,7 +293,7 @@ script = ExtResource("3_line")
 id = &"tito_greet_de_siempre_b_2"
 speaker_id = &"tito"
 text_es = "De palabra te rebajo lo que quieras. El precio baja con regalito, como siempre."
-text_en = "Just talking, I'll knock off as much as you like. The real price only drops with a little gift, as always."
+text_en = "I'll promise you any discount you like. The actual price only drops with a little gift, as always."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_de_siempre_b"]
@@ -388,8 +388,8 @@ ref_id = &"neblina"
 script = ExtResource("3_line")
 id = &"tito_noticias_neblina"
 speaker_id = &"tito"
-text_es = "Con esta neblina no me encuentra el inspector. El cliente tampoco. Este negocio es así: o me ven los dos o no me ve ninguno."
-text_en = "In this fog the inspector can't find me. Neither can the customers. That's how this business works: either they both see me or nobody does."
+text_es = "¡Bendita neblina! El inspector no me encuentra. ¡Maldita neblina! El cliente tampoco."
+text_en = "Bless this fog! The inspector can't find me. Curse this fog! Neither can the customers."
 emotion = 5
 slot = &"neblina"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
@@ -438,8 +438,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbo
 script = ExtResource("3_line")
 id = &"tito_noticias_neblina_b"
 speaker_id = &"tito"
-text_es = "¡Vayaaa, la neblina fresquecita! Llévate la que quieras, si la puedes agarrar."
-text_en = "Come and get iiit, nice fresh fog! Take all you want, if you can hold on to it."
+text_es = "Hoy se compra bien, campeón: con esta neblina no se le ven los defectos a na'."
+text_en = "Good day to shop, champ: in this fog you can't see what's wrong with anything."
 emotion = 5
 slot = &"neblina"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
@@ -448,8 +448,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"tito_noticias_caloron_b"
 speaker_id = &"tito"
-text_es = "¡Vayaaa, el abanico! Es un cartón, y es el mío. Tú coge sombra, que esa no la cobro."
-text_en = "Get your faaan! It's a piece of cardboard, and it's mine. You take the shade: I don't charge for that."
+text_es = "¡Vayaaa, el abanico! Es un cartón y el aire lo pones tú. La sombra va por la casa."
+text_en = "Get your faaan! It's a piece of cardboard, you supply the breeze. The shade's on the house."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])

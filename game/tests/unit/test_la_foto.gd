@@ -24,7 +24,7 @@ const DECK_ES: String = "Al guardacostas Ramón no tiene que presentarse. «Otra
 const BOAT_ES: String = "En el muelle alguien pregunta si es verdad que un viejo de Cojímar nos llevó un tramo en su bote. Es verdad. Él viró pa'trás, a seguir buscando."
 ## The plain pages each slot sits after.
 const NINO_FIRST_ES: String = "Yunior es el primero en pisar la arena. Se vira pa' contar con los dedos, como le enseñaron en la escuela."
-const DEVUELTO_DECK_ES: String = "La cubierta del guardacostas huele a gasoil y a café recalentado. Por lo menos no es de chícharo."
+const DEVUELTO_DECK_ES: String = "La cubierta del guardacostas huele a petróleo y a café recalentado. Por lo menos no es de chícharo."
 ## A landing card's page is read in one go: Ramón's ending lines stay this short.
 const PAGE_CHARS: int = 160
 

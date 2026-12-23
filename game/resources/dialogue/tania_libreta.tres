@@ -28,7 +28,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_libreta_1"), SubRe
 script = ExtResource("3_line")
 id = &"tania_libreta_known_1"
 speaker_id = &"player"
-text_es = "Tania otra vez. Dice que salgo en el blog, sin nombre y con los pies en la foto. Hashtag Gracias."
+text_es = "Tania otra vez. Dice que salgo en el blog: sin nombre, y en la foto na' más los pies. Hashtag Gracias."
 text_en = "Tania again. She says I'm on her blog: no name, just my feet in the picture. Hashtag Thanks."
 
 [sub_resource type="Resource" id="Line_tania_libreta_known_2"]
@@ -42,8 +42,8 @@ text_en = "Tania knows the patrol boat's schedule better than the patrol boat do
 script = ExtResource("3_line")
 id = &"tania_libreta_known_3"
 speaker_id = &"player"
-text_es = "Me encontré a Tania. Diez minutos de conversación, cuatro hashtags y ni una coma. La extrañaba."
-text_en = "Ran into Tania. Ten minutes of talk, four hashtags and not one comma. I'd missed her."
+text_es = "Me encontré a Tania. Diez minutos de conversación, cuarenta hashtags y ni una coma. La extrañaba."
+text_en = "Ran into Tania. Ten minutes of talk, forty hashtags and not one comma. I'd missed her."
 
 [sub_resource type="Resource" id="State_known"]
 script = ExtResource("2_state")

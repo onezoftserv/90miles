@@ -38,7 +38,7 @@ script = ExtResource("3_line")
 id = &"fefa_chat_1"
 speaker_id = &"fefa"
 text_es = "Ramón, el de las nasas, le pregunta a to' el mundo por una balsa azul. Yo le digo que los hijos no llaman: el mío tiene dos teléfonos, y tampoco."
-text_en = "Ramón, the one with the traps, asks everybody about a blue raft. I tell him sons don't call. Mine has two phones, and still nothing."
+text_en = "Ramón with the traps asks everybody about his son's blue raft. I tell him sons don't call. Mine has two phones, and still nothing."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_fefa_chat_2"]
@@ -184,15 +184,15 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_prompt_1")])
 script = ExtResource("3_line")
 id = &"fefa_trade_ok_1"
 speaker_id = &"fefa"
-text_es = "Trato hecho, mijo. Y que conste en acta."
-text_en = "Done deal, mijo. Let the minutes show it."
+text_es = "Trato hecho, mijo. Y de esto no se levanta acta."
+text_en = "Done deal, mijo. And this one stays out of the minutes."
 
 [sub_resource type="Resource" id="Line_fefa_trade_ok_2"]
 script = ExtResource("3_line")
 id = &"fefa_trade_ok_2"
 speaker_id = &"fefa"
 text_es = "Hecho, mi vida. Yo no vi na', y mira que yo lo veo to'."
-text_en = "Done, love. I didn't see a thing, and I see everything."
+text_en = "Done, honey. I didn't see a thing, and I see everything."
 
 [sub_resource type="Resource" id="Line_fefa_trade_ok_3"]
 script = ExtResource("3_line")
@@ -232,14 +232,14 @@ script = ExtResource("3_line")
 id = &"fefa_trade_short_1"
 speaker_id = &"fefa"
 text_es = "Con eso no me alcanza, mi vida."
-text_en = "That won't cover it, love."
+text_en = "That won't cover it, honey."
 
 [sub_resource type="Resource" id="Line_fefa_trade_short_2"]
 script = ExtResource("3_line")
 id = &"fefa_trade_short_2"
 speaker_id = &"fefa"
 text_es = "Te falta, mi vida. Y yo de contar sé: he contao cuadras completas."
-text_en = "You're short, love. And I know how to count: I've counted whole blocks."
+text_en = "You're short, honey. And I can count: I've done headcounts of whole city blocks."
 
 [sub_resource type="Resource" id="State_trade_short"]
 script = ExtResource("2_state")
@@ -278,8 +278,8 @@ text_en = "None of that left, mijo. It flew off the shelf."
 script = ExtResource("3_line")
 id = &"fefa_trade_sold_out_2"
 speaker_id = &"fefa"
-text_es = "Se acabó, mijo. Aquí lo único que no se acaba es el chisme."
-text_en = "All gone, mijo. The only thing that never runs out here is gossip."
+text_es = "Se acabó, mijo. Me queda el chisme de quién se lo llevó."
+text_en = "All gone, mijo. I've still got the gossip on who took it."
 
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")
@@ -357,7 +357,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_de_siempre_b_2"
 speaker_id = &"fefa"
 text_es = "De día, cambio. Con el bombillo encendío, guardia. Y café, cuando aparezca, pa' ti también."
-text_en = "By day, trade. With the bulb on, guard duty. And coffee, whenever it turns up, for you too."
+text_en = "By day we trade. Once the bulb's on, I'm on guard. And if coffee ever turns up, there's some for you."
 emotion = 1
 
 [sub_resource type="Resource" id="State_greet_de_siempre_b"]
@@ -394,7 +394,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_otra_vez_b_1"
 speaker_id = &"fefa"
 text_es = "¡Mira quién asoma! La chiva te reconoció primero, y esa no reconoce ni al delegado."
-text_en = "Look who's peeking in! The goat recognized you first, and she doesn't even recognize the delegate."
+text_en = "Look who's peeking in! The goat recognized you before I did, and she doesn't even recognize the government."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_fefa_greet_otra_vez_b_2"]
@@ -420,8 +420,8 @@ ref_id = &"alguien_murio"
 script = ExtResource("3_line")
 id = &"fefa_noticias_murio"
 speaker_id = &"fefa"
-text_es = "Me enteré, mijo. Ven, siéntate. La chiva te cedió la sombra, por unanimidad."
-text_en = "I heard, mijo. Come, sit down. The goat gave up her shade for you, by unanimous vote."
+text_es = "Me enteré, mijo. Ven, siéntate. La chiva te cedió el puesto, por unanimidad."
+text_en = "I heard, mijo. Come, sit down. The goat gave you her seat, by unanimous vote."
 emotion = 7
 slot = &"murio"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_murio")])
@@ -450,8 +450,8 @@ ref_id = &"neblina"
 script = ExtResource("3_line")
 id = &"fefa_noticias_neblina"
 speaker_id = &"fefa"
-text_es = "Con esta neblina no puedo vigilar a nadie. Mandé a la chiva, que esa se guía por el olor."
-text_en = "In this fog I can't keep watch on anybody. I sent the goat: she goes by smell."
+text_es = "Así no puedo vigilar a nadie. Mandé a la chiva, que esa se guía por el olor."
+text_en = "I can't keep watch on anybody in this. I sent the goat: she goes by smell."
 emotion = 5
 slot = &"neblina"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
@@ -480,8 +480,8 @@ ref_id = &"ya_hay_acta"
 script = ExtResource("3_line")
 id = &"fefa_noticias_acta"
 speaker_id = &"fefa"
-text_es = "¡Ay, mijo, ya supe lo de tu planilla! Y que conste que esa no la mandé yo. Esa semana yo 'taba sin bolígrafo."
-text_en = "Oh, mijo, I heard they wrote you up! And for the record, it wasn't me. I was out of pens that week."
+text_es = "¡Ay, mijo, ya supe lo de tu planilla! Y que conste que esa no la mandé yo. Yo, antes de informar, brindo café."
+text_en = "Oh, mijo, I heard they wrote you up! And for the record, it wasn't me. Before I report anybody, I give them coffee."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
@@ -500,8 +500,8 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbo
 script = ExtResource("3_line")
 id = &"fefa_noticias_neblina_b"
 speaker_id = &"fefa"
-text_es = "No se ve ni la casa de enfrente, mijo. Treinta años y es la primera vez. ¡Qué nervios!"
-text_en = "I can't even see the house across the way, mijo. First time in thirty years. My poor nerves!"
+text_es = "No se ve ni la casa de enfrente, mijo. Sonó la puerta y no sé quién entró. ¡Qué nervios!"
+text_en = "I can't even see the house across the way, mijo. I heard their door, and I don't know who went in. My poor nerves!"
 emotion = 5
 slot = &"neblina"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
@@ -510,7 +510,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"fefa_noticias_caloron_b"
 speaker_id = &"fefa"
-text_es = "Ponte algo en la cabeza, mijo, que este sol no respeta ni a la presidenta del comité."
+text_es = "Ponte algo en la cabeza, mijo, que este sol no respeta ni a la presidenta del Comité."
 text_en = "Put something on your head, mijo: this sun doesn't even respect the president of the Comité."
 emotion = 5
 slot = &"caloron"
@@ -520,7 +520,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_calor
 script = ExtResource("3_line")
 id = &"fefa_noticias_acta_b"
 speaker_id = &"fefa"
-text_es = "¿A ver esa planilla? No, mijo, esto 'tá mal lleno. Si me dejan a mí, sales hasta con diploma."
+text_es = "¿A ver esa planilla? No, mijo, esto 'tá mal llenao. Si me dejan a mí, sales hasta con diploma."
 text_en = "Let me see that form. No, mijo, this is all filled out wrong. If they'd left it to me, you'd have gotten a diploma."
 emotion = 5
 slot = &"acta"

@@ -17,6 +17,7 @@ const BY_KIND: Array[DialogueData.Kind] = [DialogueData.Kind.DEATH_LINES, Dialog
 ## Each heavy line, with what it laughs at or how it goes on.
 const LAUGHS: Dictionary[StringName, String] = {
 	&"alfredo_noticias_avioneta": "he is not crying, it is the sodium",
+	&"papo_noticias_yates": "a minute of silence, and it is for six engines",
 	&"papo_noticias_chapuzon": "the patrol boat had better not come crying about its mirror",
 	&"alfredo_greet_1": "he came back for his mother's funeral and got stuck: the next line laughs at it",
 	&"alfredo_greet_dark_2": "he buried her good and straight, or she would scold him",
@@ -25,7 +26,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"alfredo_greet_dark_otra_vez_b_1": "he dug it with a string: nobody hands that teacher crooked work",
 	&"alfredo_greet_dark_3": "it goes on: somebody still has to read him his letter",
 	&"caridad_la_carta_done_alfredo_2": "a full house, and croquetas",
-	&"caridad_la_carta_told_1": "no wonder he never found a mistake",
+	&"caridad_la_carta_told_1": "four clean copies, and he did not find one mistake",
 	&"caridad_leccion_ask_2": "the one who sank is the Big Dipper",
 	&"caridad_ending_letter_told": "twenty years late is on time for the Cuban mail",
 	&"caridad_ending_letter_found": "she is already correcting his reply",
@@ -57,9 +58,9 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"duelo_epitaph_6": "left enough stories for a good while",
 	&"duelo_rite_cross_1": "a hotel view, and no wristband",
 	&"duelo_luto_rite_1": "they ended up telling the stories",
-	&"duelo_luto_rite_2": "the signal up there is no better",
+	&"duelo_luto_rite_2": "the reception up there is no better",
 	&"duelo_luto_rite_3": "rowing for two: they owe me one",
-	&"duelo_luto_rite_4": "how badly they sang",
+	&"duelo_luto_rite_4": "how they cheated at dominoes",
 	&"duelo_memorial_rite_1": "what a knot",
 	&"duelo_memorial_rite_2": "pulled the vest off over their head because of the heat",
 	&"duelo_memorial_rite_3": "empty hands and tremendous optimism",
@@ -71,7 +72,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"duelo_cruz_before_3": "a hard head and an open hand",
 	&"libreta_mourning_1": "even the fights over who got up first are missed",
 	&"libreta_mourning_2": "their water, drunk in their name: wasting it is a sin",
-	&"libreta_mourning_3": "travels without paying the fare",
+	&"libreta_mourning_3": "shouted on landing: they never could arrive quietly",
 }
 
 var heavy: RegEx = RegEx.create_from_string(HEAVY)

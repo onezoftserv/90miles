@@ -208,12 +208,6 @@ msgstr "Companions: %s"
 msgid "Completo"
 msgstr "Full"
 
-msgid "Con este oficio ya llegaron %d viajes tuyos."
-msgstr "%d of your runs with this oficio have landed."
-
-msgid "Con este oficio ya llegó un viaje tuyo."
-msgstr "One of your runs with this oficio has landed."
-
 msgid "Con esto podemos arreglarlo. El juego no manda nada: lo mandas tú. No lleva tu nombre ni tu dirección."
 msgstr "With this we can fix it. The game sends nothing: you do. Your name and your address are not in it."
 
@@ -462,6 +456,12 @@ msgstr "This one hasn't seen la Yuma yet."
 
 msgid "Este viaje se pierde."
 msgstr "This run is lost."
+
+msgid "Este ya vio la Yuma %d veces."
+msgstr "This one has seen la Yuma %d times."
+
+msgid "Este ya vio la Yuma una vez."
+msgstr "This one has seen la Yuma once."
 
 msgid "Experiencia %d de %d. %s"
 msgstr "Experience %d of %d. %s"

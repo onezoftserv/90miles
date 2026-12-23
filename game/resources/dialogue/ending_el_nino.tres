@@ -247,8 +247,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
 script = ExtResource("3_dl")
 id = &"ending_el_nino_first_2"
 speaker_id = &"narrator"
-text_es = "Yunior pisa la arena, se tira boca arriba y hace un ángel, como los de las películas de nieve. Le sale más arena que ángel."
-text_en = "Yunior steps onto the sand, flops on his back and makes an angel, like in the snow movies. It comes out more sand than angel."
+text_es = "Yunior pisa la arena, se tira boca arriba y hace un ángel, como en las películas de nieve. «Igualito, y sin abrigo», dice."
+text_en = "Yunior steps onto the sand, flops on his back and makes an angel, like in the snow movies. \"Same thing, no coat,\" he says."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_first_3"]
@@ -264,7 +264,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_phone_2"
 speaker_id = &"narrator"
 text_es = "En la gasolinera le prestan un teléfono, y él pide también un refresco, «pa' la llamada». El número no lo busca: se lo sabe cantao."
-text_en = "At the gas station they lend him a phone, and he asks for a soda too, \"for the call.\" He doesn't look up the number: he knows it as a song."
+text_en = "At the gas station they lend him a phone, and he asks for a soda too, \"for the call.\" He doesn't look up the number: he could sing it in his sleep."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_phone_3"]
@@ -272,7 +272,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_phone_3"
 speaker_id = &"narrator"
 text_es = "En una cafetería le prestan un teléfono. Marca, oye la voz, y por primera vez en to' el viaje se queda sin palabras. Le dura dos segundos."
-text_en = "At a diner they lend him a phone. He dials, hears the voice, and for the first time in the whole trip he has nothing to say. It lasts two seconds."
+text_en = "At a diner they lend him a phone. He dials, hears his mom's voice, and for the first time in the whole trip he has nothing to say. It lasts two seconds."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_call_2"]
@@ -280,7 +280,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_call_2"
 speaker_id = &"yunior"
 text_es = "—¿Mami? ¿A que no adivinas dónde 'toy? No, más lejos. ¡Más lejos! ¡Frío, frío! ¡Caliente, mami! ¡Llegué!"
-text_en = "\"Mami? Bet you can't guess where I am. No, farther. Farther! Cold, cold! Hot, mami! I made it!\""
+text_en = "\"Mami? Bet you can't guess where I am. Nope, farther. Farther! Cold! Still cold! Hot, mami! I made it!\""
 emotion = 7
 
 [sub_resource type="Resource" id="Line_call_3"]
@@ -343,8 +343,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_el_nino_epilogue_pilote_2"
 speaker_id = &"narrator"
-text_es = "Pisamos arena: lo difícil ya pasó. Lo que queda es hacer cola, y pa' eso sobra entrenamiento."
-text_en = "We're on the sand: the hard part's over. All that's left is standing in line, and we've trained for that."
+text_es = "Pisamos arena: con los dos pies, y con testigos. Los pilotes, pa' los pelícanos."
+text_en = "We're standing on sand: both feet, with witnesses. The pilings out there are for pelicans."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_pilote_3"]
@@ -447,8 +447,8 @@ emotion = 1
 script = ExtResource("3_dl")
 id = &"ending_el_nino_vessel_dolphin_pod_3"
 speaker_id = &"yunior"
-text_es = "—¡Los delfines hablan! Dijeron «iiii». Eso es «buena suerte». Yo les entiendo."
-text_en = "\"Dolphins talk! They said 'eeee.' That means 'good luck.' I understand them.\""
+text_es = "—¡Los delfines hablan! Dijeron «iiii». ¿Que qué quiere decir? «Iiii», asere. 'Tá clarito."
+text_en = "\"Dolphins talk! They said 'eeee.' What's it mean? 'Eeee,' asere. Obviously.\""
 emotion = 1
 
 [sub_resource type="Resource" id="Line_vessel_any_2"]
@@ -471,8 +471,8 @@ emotion = 1
 script = ExtResource("3_dl")
 id = &"ending_el_nino_count_2"
 speaker_id = &"narrator"
-text_es = "A los que faltan Yunior los cuenta igual, y les pone la nota: cien puntos. «Cuando lleguen se lo digo», dice."
-text_en = "Yunior counts the ones who are missing too, and grades them: a hundred points. \"I'll tell them when they get here,\" he says."
+text_es = "A los que faltan Yunior los pone en el equipo igual. «Entran en el segundo tiempo», dice."
+text_en = "Yunior puts the ones who are missing on the team anyway. \"They're playing the second half,\" he says."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_count_3"]
@@ -480,7 +480,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_count_3"
 speaker_id = &"narrator"
 text_es = "Yunior hace dos colas en la arena: los que llegaron y los que vienen. En la segunda se coló un cangrejo, y lo dejó de encargao."
-text_en = "Yunior draws two lines in the sand: the ones who got here and the ones on their way. A crab cut into the second one, and he left it in charge."
+text_en = "Yunior starts two lines on the sand: one for whoever got here, one for whoever's still coming. A crab cuts into the second, so he puts it in charge."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_epilogue_trato_2"]

@@ -314,8 +314,8 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"rosita_greet_otra_vez_2"
 speaker_id = &"rosita"
-text_es = "Ya tú sabes: la balsa a los palos gordos, con dos sogas. Y cuando llegue el ciclón, pa' dentro de mi casa; si no te da tiempo, cava un hueco en la duna."
-text_en = "You know how it goes: the raft to the thick posts, with two ropes. And when the hurricane hits, into my house; if there's no time, dig a pit in the dune."
+text_es = "Ya tú sabes: balsa a los palos gordos, dos sogas. Entra el ciclón y tú pa' mi casa; si no da tiempo, hueco en la duna."
+text_en = "You know the drill: raft to the thick posts, two ropes. Hurricane hits? Get in my house. No time? Dig a pit in the dune."
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
 script = ExtResource("2_state")
