@@ -476,7 +476,7 @@ func _ready() -> void:
 	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
 	prompt.to_hud = world_to_hud
-	prompt.avoid = panel_rects
+	prompt.avoid = prompt_avoid_rects
 	prompt.marks = marks
 	craft_list.notice = notice
 	craft_list.input_open = input_open
@@ -722,6 +722,16 @@ func panel_rects() -> Array[Rect2]:
 		var rest := node as RestOverlay
 		if rest != null and session != null and rest.session == session and rest.table_shown():
 			rects.append(rest.table_rect())
+	return rects
+
+
+## What the prompt, and what a player says, keep clear of: every HUD panel on show and, dos-lineas, the line
+## under the objective about resting, which with large letters covered what the button does.
+func prompt_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	var keeper := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper if is_instance_valid(session) else null
+	if keeper != null and is_instance_valid(keeper.overlay) and not keeper.overlay.line_shown().is_empty():
+		rects.append(keeper.overlay.line_rect())
 	return rects
 
 

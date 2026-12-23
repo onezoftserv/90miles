@@ -16,6 +16,7 @@ const WALK_SHARE: float = 0.7
 const PAST_RUN: float = 5.0
 ## One press in this many goes on the prompt itself and not on the hand's button.
 const PROMPT_EVERY: int = 3
+const TALK_SPEED: float = 3.0
 const NAMES: Dictionary[int, StringName] = {
 	JOY_BUTTON_A: &"hand", JOY_BUTTON_X: &"use", JOY_BUTTON_Y: &"give", JOY_BUTTON_BACK: &"map",
 	JOY_BUTTON_RIGHT_STICK: &"rest", JOY_BUTTON_LEFT_STICK: &"card", JOY_BUTTON_RIGHT_SHOULDER: &"chat",
@@ -494,7 +495,15 @@ func _tour_card() -> void:
 	_expect(not strip.card_shown(), "card closed", _card_says())
 
 
+# The walk to whoever it is at `speed`, and what they say at a player's own pace.
+func _talk(agent: Agent, to: Node2D) -> void:
+	_go_at(minf(speed, TALK_SPEED))
+	await super(agent, to)
+	_go_at(1.0)
+
+
 func _try_window(window: Control) -> void:
+	_go_at(1.0)
 	await _wait_ms(FingerPanels.JUST_OPENED_MS + 50)
 	if window is NpcTalkPanel:
 		await _shot("talk")
