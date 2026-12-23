@@ -1350,6 +1350,7 @@ func _build_run(as_client: bool = false) -> void:
 	session.add_child(travel)
 	travel.setup(session, island)
 	travel.is_dimming = _is_dimming
+	travel.leaves_threads = true
 	travel.island_loaded.connect(_on_island_loaded)
 	travel.left_the_chain.connect(_check_run_over)
 	# la-travesia: this peer's libreta (its profile sits beside the settings file).
