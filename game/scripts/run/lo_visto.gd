@@ -1,0 +1,217 @@
+class_name LoVisto
+extends RefCounted
+## lo-visto (endings-progression "What has been seen"): what this install's player has seen of the journey
+## and what is left: every cay a run can stop at, each variant apart, and every way off one. It reads the
+## journey, the chains, the islands and the routes, so a new cay or a new way off is on the page with no
+## script change. The secret cay is on none of them and is never named nor counted.
+## The page (LoVistoPage), the run summary's prizes and the closest goal read it. The same with exactly one
+## player offline; in co-op each peer reads its own profile.
+
+## A cay's place in the profile's counts: "<island or chain id>" or "<id>.<variant id>" (Perfil.ISLE_COUNT).
+const VARIANT_MARK: String = "."
+
+const NOT_SEEN_AT: String = "Queda por la milla %s."
+const NOT_SEEN_FORK: String = "Queda por la milla %s. Escógelo donde el camino se parte en dos."
+## The same cay stands there in another way.
+const OTHER_FACE: String = "Donde viste %s hay veces que encuentras otra cosa."
+const WAY_FROM: String = "En %s hay otra manera de salir."
+const WAY_FROM_UNSEEN: String = "Se sale así de un cayo que todavía no has visto, por la milla %s."
+const OR: String = "%s o la %s"
+const ISLE_TIMES: String = "Pasaste por ahí %d veces."
+const ISLE_ONCE: String = "Pasaste por ahí una vez."
+const WAY_TIMES: String = "Saliste así %d veces."
+const WAY_ONCE: String = "Saliste así una vez."
+
+
+## Every cay of the journey, in the order a run meets them, each variant after its standard.
+static func isles(catalog: ContentCatalog = null) -> Array[Sight]:
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	var found: Array[Sight] = []
+	if source == null:
+		return found
+	var stops: Dictionary[StringName, PackedInt32Array] = {}
+	for index: int in range(1, Journey.island_count() + 1):
+		for id: StringName in Journey.pool(index):
+			var at: PackedInt32Array = stops.get(id, PackedInt32Array())
+			at.append(index)
+			stops[id] = at
+	for id: StringName in stops:
+		var entry: ContentData = _isle_entry(id, source)
+		if entry == null:
+			continue
+		found.append(_isle(entry, null, stops[id]))
+		for variant: ChainVariantData in entry.get(&"variants"):
+			if variant != null and not variant.id.is_empty():
+				found.append(_isle(entry, variant, stops[id]))
+	return found
+
+
+## Every way off a cay, by name (La Esperanza II is one, whoever mends it), in the order the journey offers
+## them; the ones no cay's table lists go last.
+static func ways(catalog: ContentCatalog = null) -> Array[Sight]:
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	var found: Array[Sight] = []
+	if source == null:
+		return found
+	var by_name: Dictionary[String, Sight] = {}
+	for isle: Sight in isles(source):
+		for id: StringName in _offered(isle, source):
+			var way: Sight = _way(id, source, by_name, found)
+			if way != null and not way.from.has(isle):
+				way.from.append(isle)
+	for id: StringName in source.list_ids(&"routes"):
+		_way(id, source, by_name, found)
+	return found
+
+
+## How many times `sight` was seen (a cay) or used (a way off). A cay counted before the variants were is the
+## standard one.
+static func times(sight: Sight, perfil: Perfil) -> int:
+	if perfil == null:
+		return 0
+	var total: int = 0
+	for key: String in sight.keys:
+		total += perfil.count_of(key)
+	if sight.family >= 0 and sight.variant.is_empty():
+		total += maxi(perfil.count_of(Perfil.FAMILY_COUNT % sight.family) - _isle_visits(sight, perfil), 0)
+	return total
+
+
+static func seen(sight: Sight, perfil: Perfil) -> bool:
+	return times(sight, perfil) > 0
+
+
+## x seen of y.
+static func count(sights: Array[Sight], perfil: Perfil) -> Vector2i:
+	return Vector2i(sights.filter(func(sight: Sight) -> bool: return seen(sight, perfil)).size(), sights.size())
+
+
+## What the page says of `sight`: what it is and how many times, or where to look for it.
+static func words(sight: Sight, perfil: Perfil, known: Array[Sight]) -> String:
+	var often: int = times(sight, perfil)
+	if often <= 0:
+		return _where(sight, perfil, known)
+	var is_way: bool = sight.family < 0
+	if often == 1:
+		return Habla.t(WAY_ONCE if is_way else ISLE_ONCE)
+	return Habla.t(WAY_TIMES if is_way else ISLE_TIMES) % often
+
+
+## The first mile a cay not seen yet may be at (0 for a way off).
+static func first_mile(sight: Sight) -> int:
+	return Journey.mile_at(sight.stops[0]) if not sight.stops.is_empty() else 0
+
+
+## The count key of the island on `layout`, or "" for the secret cay.
+static func key_of(layout: IslandLayoutData) -> String:
+	if layout == null or layout.off_graph:
+		return ""
+	return _key(IslandSource.source_id(layout), ChainVariants.variant_id(layout))
+
+
+## What a cay is called in the middle of a sentence: "el cayo del faro".
+static func mid_sentence(text: String) -> String:
+	return text.left(1).to_lower() + text.substr(1)
+
+
+static func _where(sight: Sight, perfil: Perfil, known: Array[Sight]) -> String:
+	if not sight.hint.is_empty():
+		return sight.hint
+	if sight.family < 0:
+		for isle: Sight in sight.from:
+			if seen(isle, perfil):
+				return Habla.t(WAY_FROM) % mid_sentence(isle.name)
+		return Habla.t(WAY_FROM_UNSEEN) % Journey.mile_at(sight.from[0].stops[0]) if not sight.from.is_empty() else ""
+	for other: Sight in known:
+		if other.isle == sight.isle and other != sight and seen(other, perfil):
+			return Habla.t(OTHER_FACE) % mid_sentence(other.name)
+	var miles: String = str(first_mile(sight))
+	for i: int in range(1, sight.stops.size()):
+		var next: String = str(Journey.mile_at(sight.stops[i]))
+		miles = Habla.t(OR) % [miles, next] if i == sight.stops.size() - 1 else "%s, %s" % [miles, next]
+	var fork: bool = Array(sight.stops).all(func(index: int) -> bool: return Journey.pool(index).size() > 1)
+	return Habla.t(NOT_SEEN_FORK if fork else NOT_SEEN_AT) % miles
+
+
+static func _isle_entry(id: StringName, source: ContentCatalog) -> ContentData:
+	for kind: StringName in [&"islands", &"chains"]:
+		var entry := source.get_entry(kind, id) as ContentData
+		if entry != null:
+			return entry
+	return null
+
+
+static func _isle(entry: ContentData, variant: ChainVariantData, stops: PackedInt32Array) -> Sight:
+	var made := Sight.new()
+	made.isle = entry.id
+	made.variant = variant.id if variant != null else &""
+	made.stops = stops
+	made.family = (entry as ChainData).family if entry is ChainData else (entry as IslandLayoutData).chain_family
+	made.keys = PackedStringArray([_key(made.isle, made.variant)])
+	made.name = Habla.field(variant, "name") if variant != null else ""
+	if made.name.is_empty():
+		made.name = Habla.field(entry, "name")
+	made.about = Habla.field(variant, "description") if variant != null else ""
+	if made.about.is_empty():
+		made.about = Habla.field(entry, "description")
+	return made
+
+
+static func _key(isle: StringName, variant: StringName) -> String:
+	return Perfil.ISLE_COUNT % (String(isle) if variant.is_empty() else String(isle) + VARIANT_MARK + String(variant))
+
+
+# The visits to every variant of `sight`'s cay that were counted apart.
+static func _isle_visits(sight: Sight, perfil: Perfil) -> int:
+	var total: int = 0
+	var own: String = _key(sight.isle, &"")
+	for key: String in perfil.counts:
+		if key == own or key.begins_with(own + VARIANT_MARK):
+			total += perfil.counts[key]
+	return total
+
+
+# The route ids `isle` offers, its variant's own among them.
+static func _offered(isle: Sight, source: ContentCatalog) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	var entry: ContentData = _isle_entry(isle.isle, source)
+	var variant: ChainVariantData = null
+	for listed: ChainVariantData in entry.get(&"variants"):
+		if listed != null and listed.id == isle.variant and not isle.variant.is_empty():
+			variant = listed
+	var rows: Array[ChainRouteEntryData] = []
+	if entry is ChainData:
+		rows.append_array((entry as ChainData).routes)
+	else:
+		var layout: IslandLayoutData = variant.layout if variant != null and variant.layout != null else entry as IslandLayoutData
+		ids.append_array(layout.route_ids)
+		rows.append_array(layout.route_rows)
+	if variant != null:
+		# Only the chain's own rows are left out: the yachts put a launch of their own in the freighter's place.
+		rows = rows.filter(func(row: ChainRouteEntryData) -> bool: return row != null and not variant.absent_route_ids.has(row.route_id))
+		rows.append_array(variant.routes)
+	for row: ChainRouteEntryData in rows:
+		if row != null and not ids.has(row.route_id):
+			ids.append(row.route_id)
+	return ids
+
+
+# The way off `id`, made and put at the end of `found` the first time its name comes.
+static func _way(id: StringName, source: ContentCatalog, by_name: Dictionary[String, Sight], found: Array[Sight]) -> Sight:
+	var route := source.get_entry(&"routes", id) as RouteData
+	if route == null:
+		return null
+	var way: Sight = by_name.get(route.name_es)
+	if way == null:
+		way = Sight.new()
+		way.name = Habla.field(route, "name")
+		way.about = Habla.field(route, "description")
+		way.hint = Habla.field(route, "untried_hint")
+		way.known_from_start = route.starts_discovered
+		by_name[route.name_es] = way
+		found.append(way)
+	way.known_from_start = way.known_from_start and route.starts_discovered
+	var key: String = Perfil.ROUTE_COUNT % String(id)
+	if not way.keys.has(key):
+		way.keys.append(key)
+	return way

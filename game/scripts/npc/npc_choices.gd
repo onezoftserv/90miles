@@ -123,7 +123,7 @@ func decide(peer: int, id: StringName, line_id: StringName, choice_id: StringNam
 	var talk := keeper.talk_of(id)
 	var npc_body := keeper.body_of(id)
 	var player := session().body(peer)
-	if talk == null or npc_body == null or not NpcRole.can_act(player) or not talk.has_met(player.get_instance_id()):
+	if talk == null or npc_body == null or not NpcRole.can_act(player) or not keeper.has_talked(id, player):
 		return false
 	if player.global_position.distance_to(npc_body.global_position) > REACH_TILES * IslandLayout.TILE:
 		return false

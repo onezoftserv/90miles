@@ -479,13 +479,14 @@ func _ready() -> void:
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
-	site_arrow.avoid = panel_rects
+	site_arrow.avoid = arrow_avoid_rects
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+	floats.avoid = panel_rects
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -710,6 +711,16 @@ func top_window_rects() -> Array[Rect2]:
 	return rects
 
 
+## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what the
+## player is saying, whose first row it was drawn over.
+func arrow_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		rects.append(bubble)
+	return rects
+
+
 ## What a teammate pointer keeps clear of: every HUD panel on show and the raft-site arrow.
 func pointer_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
@@ -893,7 +904,7 @@ func _refresh_fall(locale: String) -> void:
 		_falls_seen = 0
 		return
 	if body.falls > _falls_seen:
-		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+		_say_fall(&"cliff_fall", HudNotice.AUTO_S, locale)
 		AudioManager.play_sfx(&"big_splash")
 	_falls_seen = body.falls
 
@@ -906,19 +917,25 @@ func _refresh_deck_fall(locale: String) -> void:
 	var id: int = keeper.get_instance_id() if keeper != null else 0
 	var falls: int = keeper.falls_of(local_peer) if keeper != null else 0
 	if falls > (_deck_falls_seen if id == _deck_id else 0):
-		notice.show_line(_text.line(&"deck_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		_say_fall(&"deck_fall", HudNotice.SHOW_S, locale)
 	_deck_id = id
 	_deck_falls_seen = falls
+
+
+# A fall's line, which waits its turn when that fall is what the medal saved them from (la-medalla-avisa).
+func _say_fall(key: StringName, seconds: float, locale: String) -> void:
+	var saved: bool = notice.has_line(_text.line(&"medal_raised", locale))
+	notice.show_line(_text.line(key, locale), seconds, HudNotice.Priority.NEWS if saved else HudNotice.Priority.ALERT)
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
 ## hidden while a sign note is open (or another paper card covers it, la-travesia) or a screen is
 ## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
-	var line: String = ""
+	var goal := Objective.Goal.new()
 	if not screen_shown and not paper_over_rows():
-		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
-	objective_row.show_line(line)
+		goal = Objective.from(session, local_peer, objective_layout(), _text, locale)
+	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
