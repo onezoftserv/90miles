@@ -177,6 +177,14 @@ class Zips(unittest.TestCase):
         for name, text in texts.items():
             self.assertEqual(set(re.findall(r"\w+\.txt", text)) - set(texts), set(), name)
 
+    def test_the_credits_fit_in_notepad(self):
+        text = "90 MILLAS: CRÉDITOS / CREDITS\n\n" + "una palabra " * 20 + "\n\nDawnLike\n    Página / Page: https://example.org/" + "a" * 90 + "\n"
+        rows = build.folded(text).splitlines()
+        self.assertEqual(" ".join(rows).split(), text.split(), "no word is lost")
+        self.assertLessEqual(max(len(row) for row in rows if "https" not in row), build.GUIDE_COLUMNS)
+        self.assertEqual(rows[-1], text.splitlines()[-1], "an address stays whole")
+        self.assertEqual(build.folded(text).count("\n\n"), 2)
+
     def test_the_players_guide_names_what_the_menus_say(self):
         menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))
         spanish, english = (re.sub(r"\s+", " ", (ROOT / "docs/release" / source).read_text(encoding="utf-8")) for source in build.GUIDES.values())

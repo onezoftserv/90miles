@@ -7,8 +7,13 @@
 ## 2. The pictures
 
 - [x] 2.1 A job of the Build that prints them, small, and never makes it red
-- [ ] 2.2 Read from a cloud session, and looked at
+- [x] 2.2 Read from a cloud session, and looked at: nothing cut off, no black window, the language it should be
 
 ## 3. The candidate
 
-- [ ] 3.1 The Build of a candidate, every step green
+- [x] 3.1 The Build of a candidate, every step green: 0.1.1637-b4b1f37, 29 pictures, nothing failed
+
+## 4. The credits
+
+- [x] 4.1 Every picture, sound and font in the candidate looked up in the credits and the licences; two rows were missing from `CREDITS.md`
+- [x] 4.2 CREDITOS.txt folds as the guide does, and no copy names the test plugin
