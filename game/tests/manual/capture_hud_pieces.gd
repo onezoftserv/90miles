@@ -18,6 +18,7 @@ extends Node
 ##   coming     what says something is coming: the clouds of a squall, the tide at each height, the patrol boat, and
 ##              the crossing's strip with each thing one can ride (coming_strips)
 ##   phantoms   the figures of los aparecidos side by side, on the sand and in the water
+##   resting_night, resting_siesta, resting_bed, resting_party   eyes closed: what a sleeper reads and sees
 ##   sky, sky_guided   the night sky window, with her charts and on her first ask
 ##   said, trade, choice, piece, locker, dials   the windows people and things open, set up at the player
 
@@ -79,6 +80,7 @@ func _ready() -> void:
 		await _phantoms()
 		await _sky()
 		await _heard()
+		await _resting()
 		await _watching()
 	_shell.back_to_title()
 	await _frames(2)
@@ -487,6 +489,50 @@ func _phantoms() -> void:
 			spot._place_figure(_body)
 	await _frames(4)
 	await _save("phantoms")
+
+
+# quien-duerme: eyes closed: the night by a fire, a siesta in the shade, and two of a party asleep.
+func _resting() -> void:
+	if not _wanted("resting"):
+		return
+	var session := _shell.session
+	var keeper := session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	keeper.set_physics_process(false)
+	var time_s: float = session.climate.time_of_day_s
+	var fire := Node2D.new()
+	session.add_child(fire)
+	fire.global_position = _body.global_position + Vector2(20.0, 0.0)
+	fire.add_to_group(PlayerBody.FIRE_GROUP)
+	for kind: Array in [["resting_night", RestKeeper.State.SLEEP, 540.0], ["resting_siesta", RestKeeper.State.SIESTA, NOON_S], ["resting_bed", RestKeeper.State.BED, 120.0]]:
+		WeatherManager.sky.start_at(kind[2])
+		keeper._states = {1: kind[1]} as Dictionary[int, int]
+		_body.rest_state = kind[1]
+		await _frames(SETTLE_FRAMES * 3)
+		await _save(kind[0])
+	session._add_player(5)
+	session.roster[5] = CREW[5]
+	session._add_player(6)
+	session.roster[6] = CREW[6]
+	WeatherManager.sky.start_at(540.0)
+	keeper._states = {1: RestKeeper.State.SLEEP, 5: RestKeeper.State.SLEEP} as Dictionary[int, int]
+	keeper.asleep = 2
+	keeper.needed = 3
+	await _frames(SETTLE_FRAMES * 2)
+	await _save("resting_party")
+	keeper._states = {} as Dictionary[int, int]
+	await _frames(SETTLE_FRAMES)
+	keeper._states = {1: RestKeeper.State.DOMINO, 5: RestKeeper.State.DOMINO} as Dictionary[int, int]
+	await _frames(SETTLE_FRAMES * 2)
+	await _save("resting_table")
+	keeper._states = {} as Dictionary[int, int]
+	_body.rest_state = 0
+	for peer: int in [5, 6]:
+		session._remove_player(peer)
+		session.roster.erase(peer)
+	fire.queue_free()
+	WeatherManager.sky.start_at(time_s)
+	keeper.set_physics_process(true)
+	await _frames(SETTLE_FRAMES)
 
 
 # The view of a dead player among the living: who they watch, what their hands can do, and whether they return.

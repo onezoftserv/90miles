@@ -5,7 +5,9 @@ extends CanvasLayer
 ## the fade and under the run menu): what they are doing, how many of the party sleep, and how to
 ## get up. With the eyes open it shows one short line for a moment (why they could not lie down,
 ## what woke them) or the standing hint that a rest is possible here. Drawing only: the RestKeeper
-## tells it what to show and nothing reads it back.
+## tells it what to show and nothing reads it back. quien-duerme: over the lines, a RestPicture of
+## whoever sleeps; the lines of a player awake at the dominoes table stand in a window under the
+## objective, off the player and the table.
 
 ## el-sueno-claro: one above ScreenFade's layer (8), so the lines are drawn over the closed eyes
 ## whatever the order of the two in the tree (two CanvasLayers on one layer stack by their index
@@ -29,6 +31,13 @@ const DIM_COLOR: Color = Color(0.72, 0.66, 0.58)
 const Z_COUNT: int = 3
 const Z_RISE_S: float = 2.4
 const Z_FROM: Vector2 = Vector2(372.0, 148.0)
+## quien-duerme: where the picture's top and the first row under it stand, how far the rows are from one
+## another, and how much more the last, how to get up, stands apart; at the table they are tighter.
+const PICTURE_Y: float = 80.0
+const ROWS_Y: float = 173.0
+const ROW_PX: float = 18.0
+const LAST_ROW_PX: float = 6.0
+const TABLE_ROW_PX: float = 12.0
 const Z_RISE: Vector2 = Vector2(14.0, -40.0)
 const Z_COLOR: Color = Color(0.86, 0.92, 1.0)
 
@@ -52,14 +61,24 @@ var _count: Label
 var _wake: Label
 var _line: Label
 var _line_panel: PanelContainer
+## quien-duerme: who sleeps, over the lines, and the window behind the lines of the dominoes table.
+var _picture: RestPicture
+var _table: PanelContainer
 
 
 func _init() -> void:
 	layer = LAYER
-	_clock = _centred(Rect2(0.0, 128.0, VIEW.x, 14.0), DIM_COLOR)
-	_title = _centred(Rect2(0.0, 150.0, VIEW.x, 16.0), TEXT_COLOR)
-	_count = _centred(Rect2(0.0, 170.0, VIEW.x, 14.0), TEXT_COLOR)
-	_wake = _centred(Rect2(0.0, 196.0, VIEW.x, 14.0), DIM_COLOR)
+	_table = PanelContainer.new()
+	_table.theme_type_variation = &"HudPanelThin"
+	_table.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_table)
+	_picture = RestPicture.new()
+	_picture.position = Vector2(floorf((VIEW.x - RestPicture.SIZE_PX.x) * 0.5), PICTURE_Y)
+	add_child(_picture)
+	_clock = _centred(DIM_COLOR)
+	_title = _centred(TEXT_COLOR)
+	_count = _centred(TEXT_COLOR)
+	_wake = _centred(DIM_COLOR)
 	_line_panel = PanelContainer.new()
 	_line_panel.theme_type_variation = &"HudPanelThin"
 	_line_panel.position = LINE_RECT.position
@@ -99,7 +118,7 @@ func _draw_zs() -> void:
 		var z: Label = _zs[i]
 		z.visible = _title.visible and not _eyes_open
 		var t: float = fmod(_z_s / Z_RISE_S + float(i) / float(_zs.size()), 1.0)
-		z.position = (Z_FROM + Z_RISE * t).floor()
+		z.position = ((_picture.position + _picture.z_from if _picture.visible else Z_FROM) + Z_RISE * t).floor()
 		z.modulate.a = clampf(minf(t * 4.0, (1.0 - t) * 3.0), 0.0, 1.0)
 
 
@@ -119,6 +138,8 @@ func _place_line() -> void:
 			if hud == null or hud.session != own:
 				continue
 			var windows: Array[Rect2] = hud.panel_rects()
+			if _table.visible:
+				windows.append(table_rect())
 			for i: int in 4:
 				var moved: bool = false
 				for blocker: Rect2 in windows:
@@ -152,8 +173,52 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 	_count.visible = not count.is_empty()
 	_wake.visible = true
 	_eyes_open = eyes_open
+	_picture.visible = _picture.visible and not eyes_open
+	_place_rows()
 	_draw_zs()
 	_draw_line()
+
+
+## quien-duerme: who sleeps, this player first, what they sleep by and the hour in seconds since dawn.
+func show_sleepers(who: Array[Dictionary], by: RestPicture.By, time_s: float) -> void:
+	_picture.show_sleepers(who, by, time_s)
+	_picture.visible = _title.visible and not _eyes_open and not who.is_empty()
+
+
+func picture() -> RestPicture:
+	return _picture
+
+
+func table_shown() -> bool:
+	return _table.visible
+
+
+## The window behind the lines of the dominoes table.
+func table_rect() -> Rect2:
+	return Rect2(_table.position, _table.size)
+
+
+# The rows under the picture; at the table, tight in their window under the objective's row.
+func _place_rows() -> void:
+	var rows: Array[Label] = [_clock, _title, _count, _wake]
+	_table.visible = _eyes_open
+	var y: float = LINE_RECT.position.y + 1.0 if _eyes_open else ROWS_Y
+	var wide: float = 0.0
+	var step: float = maxf(TABLE_ROW_PX if _eyes_open else ROW_PX, Letra.row_px() + 1.0)
+	for row: Label in rows:
+		if not row.visible:
+			continue
+		_place_row(row, y + (LAST_ROW_PX if row == _wake and not _eyes_open else 0.0))
+		wide = maxf(wide, Letra.width_px(row.text))
+		y += step
+	_table.size = Vector2(wide + 2.0 * HudStyle.WORDS_PAD, y - LINE_RECT.position.y + 1.0)
+	_table.position = Vector2(floorf((VIEW.x - _table.size.x) * 0.5), LINE_RECT.position.y)
+
+
+func _place_row(row: Label, y: float) -> void:
+	Letra.dress(row)
+	row.position = Vector2(0.0, y)
+	row.size = Vector2(VIEW.x, Letra.row_px() + 1.0)
 
 
 ## Eyes open: the lines, the hour and the "z" go.
@@ -162,6 +227,8 @@ func show_awake() -> void:
 	_title.visible = false
 	_count.visible = false
 	_wake.visible = false
+	_picture.visible = false
+	_table.visible = false
 	_eyes_open = false
 	_draw_zs()
 	_draw_line()
@@ -231,10 +298,9 @@ func _line_wanted() -> bool:
 	return _note_left_s > 0.0 or _hint_passes or not _under_page
 
 
-func _centred(rect: Rect2, colour: Color) -> Label:
+func _centred(colour: Color) -> Label:
 	var label := Label.new()
-	label.position = rect.position
-	label.size = rect.size
+	label.size.x = VIEW.x
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.add_theme_color_override(&"font_color", colour)
