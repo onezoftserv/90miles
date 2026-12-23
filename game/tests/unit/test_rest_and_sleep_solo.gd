@@ -3,9 +3,8 @@ extends GutTest
 ## player takes a siesta in shade at midday (energy back, extra thirst, eyes closed), is got up by
 ## a press, a hit, the hour or an empty thirst, and is refused in the sun, in water and at the wrong
 ## hour; at night they sleep by a lit fire or under a roof, the host's time runs faster while they
-## do (they are the whole party), a raid's warning or a dead fire wakes them, and reaching dawn
-## after enough sleep gives the full night's energy through `SurvivalMeters.sleep_night`. The
-## keeper is stepped by hand in 0.1 s steps, and the rate goes to a recorder, never the engine,
+## do (they are the whole party), a raid's warning or a dead fire wakes them, and dawn gets them up
+## with the energy that came back second by second (test_el_sueno_cunde.gd). The keeper is stepped by hand in 0.1 s steps, and the rate goes to a recorder, never the engine,
 ## except in the one test that checks the engine's switch.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -111,9 +110,12 @@ func test_the_numbers_are_data() -> void:
 	assert_eq(tuning.siesta_energy_per_s, 0.4)
 	assert_eq(tuning.siesta_thirst_per_s, 0.1)
 	assert_eq(tuning.sleep_fire_radius_tiles, 5.0)
-	assert_eq(tuning.sleep_rate, 6.0)
+	assert_eq(tuning.sleep_energy_per_s, 0.7, "21 an hour: five hours fill an empty bar")
+	assert_eq(tuning.sleep_rate, 20.0)
+	assert_eq(tuning.table_rate, 6.0)
+	assert_eq(tuning.longest_step_s, 0.1)
 	assert_eq(tuning.full_night_s, 150.0, "half the night")
-	assert_lte(tuning.sleep_rate, 8.0, "no more physics steps a frame than the engine takes")
+	assert_lte(tuning.sleep_rate / tuning.longest_step_s / 60.0, 8.0, "no more physics steps a frame than the engine takes")
 	assert_lt(tuning.close_eyes_s + 1.0, fade.tuning.safety_s, "asked again long before the fade's safety time")
 
 
@@ -190,7 +192,7 @@ func test_the_hint_shows_only_where_a_rest_is_possible() -> void:
 	_stand_on(SUN)
 	assert_eq(keeper.hint_text(), "")
 	var fire := _night_by_a_fire()
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (5 h y descansas)")
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir")
 	fire.remove_from_group(PlayerBody.FIRE_GROUP)
 	assert_eq(keeper.hint_text(), "")
 
@@ -225,6 +227,7 @@ func test_the_siesta_ends_at_three_and_when_thirst_runs_out() -> void:
 
 
 func test_eyes_closed_and_open_on_this_peer() -> void:
+	body.meters.energy = 40.0
 	keeper.rest_for(1)
 	keeper._process(0.016)
 	assert_true(fade.is_busy(), "the eyes close")
@@ -321,22 +324,24 @@ func test_the_fire_going_out_wakes_the_sleeper() -> void:
 	assert_eq(keeper.last_note, N.WOKE_FIRE)
 
 
-func test_dawn_after_enough_sleep_gives_the_full_nights_energy() -> void:
+func test_dawn_after_a_whole_nights_sleep_pays_nothing_on_top() -> void:
 	_night_by_a_fire()
 	body.meters.energy = 10.0
 	keeper.rest_for(1)
-	_run(tuning.full_night_s, false)
-	assert_eq(body.meters.energy, 10.0, "nothing until dawn")
+	_run(100.0, false)
+	assert_almost_eq(body.meters.energy, 10.0 + 100.0 * tuning.sleep_energy_per_s, 0.01, "it came with every second")
+	_run(tuning.full_night_s - 100.0, false)
+	body.meters.energy = 40.0
 	_clock(P.DAWN, 0.0)
 	keeper.step(STEP_S)
 	assert_eq(keeper.state_of(1), S.AWAKE)
 	assert_eq(keeper.last_note, N.WOKE_RESTED)
-	assert_eq(body.meters.energy, 10.0 + survival.sleep_energy, "sleep_night has its caller")
+	assert_eq(body.meters.energy, 40.0, "dawn only gets them up")
 	assert_eq(rates.back(), 1.0)
 	assert_eq(keeper.slept_s(1), 0.0)
 
 
-func test_dawn_after_too_little_sleep_gives_nothing() -> void:
+func test_dawn_after_a_short_sleep_leaves_what_it_gave() -> void:
 	_night_by_a_fire()
 	body.meters.energy = 10.0
 	keeper.rest_for(1)
@@ -344,7 +349,7 @@ func test_dawn_after_too_little_sleep_gives_nothing() -> void:
 	_clock(P.DAWN, 0.0)
 	keeper.step(STEP_S)
 	assert_eq(keeper.last_note, N.WOKE_DAWN)
-	assert_eq(body.meters.energy, 10.0)
+	assert_almost_eq(body.meters.energy, minf(10.0 + (tuning.full_night_s - 10.0) * tuning.sleep_energy_per_s, 100.0), 0.01)
 
 
 func test_a_downed_or_dead_player_does_not_rest() -> void:
