@@ -20,3 +20,11 @@ While the body whose meters the HUD shows is alive with 25 Salud or less, or 40 
 #### Scenario: Reduce flashes
 - **GIVEN** a player with "Reducir destellos" on at 10 Salud
 - **THEN** the edges are red and do not change from one frame to the next
+
+### Requirement: Low in the water
+The spoken lines for energy and health at 50 and at 25 SHALL have words of their own for a player who is swimming, said in their place: they ask for something that floats or a way out of the water, and never speak of sitting, resting or a remedy. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, the raft gone
+- **GIVEN** one offline player swimming where their raft came apart
+- **WHEN** their energy falls under 50
+- **THEN** their character asks for something that floats, and does not say they will sit down
