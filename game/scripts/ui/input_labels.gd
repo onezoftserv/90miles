@@ -35,6 +35,7 @@ const PUSHED: float = 0.5
 const LAST_PRINTED_KEY: int = 0xFFFF
 
 ## con-su-dibujo: the keys whose own names are long or are arrows, as the HUD writes them.
+const ARROWS: PackedStringArray = ["↑", "↓"]
 const SHORT_KEYS: Dictionary[int, String] = {KEY_ESCAPE: "Esc", KEY_UP: "↑", KEY_DOWN: "↓", KEY_LEFT: "←", KEY_RIGHT: "→"}
 
 ## The device this install's player used last, from the title on: what a HUD starts with. The shell keeps
@@ -61,7 +62,9 @@ static func label_for(action: StringName, device: Device, text: HudText = null, 
 		for event: InputEvent in events:
 			var key := event as InputEventKey
 			if key != null:
-				return key_label(key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode)
+				var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+				# la-primera-pagina: the one long name a run says in every hand's line, in the player's language.
+				return names.line(&"key_space", locale) if code == KEY_SPACE else key_label(code)
 		for event: InputEvent in events:
 			var mouse := event as InputEventMouseButton
 			if mouse != null:
@@ -69,6 +72,13 @@ static func label_for(action: StringName, device: Device, text: HudText = null, 
 		return ""
 	var all: PackedStringArray = pad_labels(action, names, locale)
 	return all[0] if not all.is_empty() else ""
+
+
+## la-primera-pagina: the label of a key that moves a highlight, for a window's foot: a gamepad's "Cruz ↑" is
+## its arrow there, so the foot keeps its one row.
+static func arrow_label(action: StringName, device: Device, text: HudText = null, locale: String = Habla.locale) -> String:
+	var named: String = label_for(action, device, text, locale)
+	return named.right(1) if ARROWS.has(named.right(1)) else named
 
 
 ## Every gamepad input of `action`, by the names of the gamepad in use: its buttons, then its sticks and

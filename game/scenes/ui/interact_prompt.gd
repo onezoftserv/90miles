@@ -52,6 +52,8 @@ const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
+## la-primera-pagina: a hold this long says its seconds before it begins ("Armar Fogatica (12 s)").
+const SAYS_TIME_S: float = 4.0
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
 const GRIP_VERB: StringName = &"break_free"
 ## comodidad: the same, for a player who holds the key instead.
@@ -630,6 +632,12 @@ func lines() -> PackedStringArray:
 	return shown
 
 
+## la-primera-pagina: whether a press now does something the prompt says: what it is over, or getting loose
+## of a grip.
+func offers_press() -> bool:
+	return visible and (is_instance_valid(target) or (is_instance_valid(body) and body.gripped))
+
+
 ## The prompt's rect in HUD pixels.
 func prompt_rect() -> Rect2:
 	return get_global_rect()
@@ -749,7 +757,7 @@ func _lines_for(on: Interactable) -> PackedStringArray:
 	if body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press():
 		# sin-apretar: one press holds it, so what the button does now is let go.
 		return PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(LET_GO_VERB, _locale())]])
-	var parts := head_parts(on, body, key, text, _locale())
+	var parts := with_time(head_parts(on, body, key, text, _locale()), on.hold_time_for(body) if _has_ring(on) else 0.0, text, _locale())
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
 	var whole: String = "%s %s" % [parts[0], parts[1]]
@@ -759,6 +767,18 @@ func _lines_for(on: Interactable) -> PackedStringArray:
 	if Letra.width_px(whole) <= room or parts[0].ends_with("]") or Letra.width_px(parts[0]) > room or Letra.width_px(parts[1]) > TEXT_PX:
 		return PackedStringArray([whole])
 	return parts
+
+
+## la-primera-pagina: `parts` (`head_parts`) with the seconds of a hold of `SAYS_TIME_S` or more at the end
+## of what it names, or of its verb with nothing named; a name that ends in brackets takes them into its own.
+static func with_time(parts: PackedStringArray, hold_s: float, words: HudText, locale: String) -> PackedStringArray:
+	if hold_s < SAYS_TIME_S:
+		return parts
+	var said: PackedStringArray = parts.duplicate()
+	var last: int = 0 if said[1].is_empty() else 1
+	var takes: String = words.line(&"hold_seconds", locale) % ceili(hold_s - 0.01)
+	said[last] = "%s, %s)" % [said[last].trim_suffix(")"), takes] if said[last].ends_with(")") else "%s (%s)" % [said[last], takes]
+	return said
 
 
 # The first line's room, beside the ring of a timed hold.

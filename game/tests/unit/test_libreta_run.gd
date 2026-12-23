@@ -207,7 +207,13 @@ func test_the_note_stands_two_cells_east_of_the_hut_note_within_reach() -> void:
 	# Reading it opens the sign note, as any sign does.
 	shell.hud.sign_note.open(note)
 	assert_true(shell.hud.sign_note.is_open())
-	assert_false(LibretaKeeper.of(shell.session).card.is_showing(), "one paper note at a time")
+	# la-primera-pagina: the card waits under it instead of throwing its pages away.
+	var card: LibretaCard = LibretaKeeper.of(shell.session).card
+	card._process(0.1)
+	assert_false(card.visible, "one paper note at a time")
+	shell.hud.sign_note.close()
+	card._process(0.1)
+	assert_true(card.visible, "and the card comes back")
 
 
 func test_a_landing_fills_the_summary_and_keeps_the_line_written_on_land() -> void:

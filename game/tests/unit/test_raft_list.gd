@@ -151,9 +151,9 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 	# Re-pinned 2026-12-22 (primero-remienda): on a worn raft the list opens on the mend.
 	assert_eq(hud.craft_list.highlighted, _row("Remiendo"), "the mend highlighted first")
 	hud.craft_list.highlight(_row("Clavazón"))
-	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["Balsa y máximo: +20", "4/4 Clavos"]), "the clavazón highlighted")
+	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["Balsa y máximo: +20", "4/4 Clavos", "Toma 20 s"]), "the clavazón highlighted")
 	hud.craft_list.highlight(_row("Remiendo"))
-	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["Balsa +35", "1/1 Madera de la costa", "1/1 Soga"]), "the mend")
+	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["Balsa +35", "1/1 Madera de la costa", "1/1 Soga", "Toma 10 s"]), "the mend")
 	assert_signal_emit_count(hud.craft_list, SENT, 0, "opening sends nothing")
 	assert_false(get_tree().paused, "the list does not pause")
 

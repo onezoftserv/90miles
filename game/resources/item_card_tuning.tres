@@ -33,7 +33,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"dries": PackedStringArray("Tendido al sol: %s", "Hung in the sun: %s"),
 &"fuel": PackedStringArray("Leña: +%s de candela", "Fuel: +%s of fire"),
 &"good_for": PackedStringArray("Sirve pa' %s", "Use it to %s"),
-&"hint": PackedStringArray("[%s] Ficha", "[%s] Card"),
+&"hint": PackedStringArray("[%s] Ficha", "[%s] Info"),
 &"hit": PackedStringArray("Golpe: %d", "Hit: %d"),
 &"hit_bleeds": PackedStringArray("lo deja sangrando", "leaves it bleeding"),
 &"hit_reach": PackedStringArray("llega a %d pasos", "reaches %d steps"),

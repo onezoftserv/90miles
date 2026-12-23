@@ -131,6 +131,13 @@ func recipe_time(recipe: RecipeData) -> float:
 	return _wet_hands(recipe, recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0) * Practica.work_factor(body, recipe) * CompanionSkill.work_factor_at(body, recipe)))
 
 
+## la-primera-pagina: the seconds the craft takes this player as they are now: `recipe_time`, slower with no
+## energy left. What a list says before the work begins, and what the ring counts.
+func seconds_now(recipe: RecipeData) -> float:
+	var speed: float = _speed(recipe)
+	return recipe_time(recipe) / speed if speed > 0.0 else recipe_time(recipe)
+
+
 # empapao: wet hands light a fire slower (SoakTuning.wet_hands_factor, on the recipes it names).
 # Every peer reads the synced status, so the HUD's ring and the host's hold agree.
 func _wet_hands(recipe: RecipeData, seconds: float) -> float:
