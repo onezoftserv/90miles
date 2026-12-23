@@ -77,7 +77,7 @@ In the repository:
 
 - [ ] The final trailer, screenshots and cover, once the art and music of the last pass are in main
 - [ ] The size of the download written in both pages, in place of the [brackets]. GitHub's address is already there and leads to the zip once the release is published; the draft's own address opens for nobody else
-- [ ] Counted from the first copy that goes out, because it cannot be mended afterwards: what v2's achievements will ask for (change `lo-vivido-cuenta`)
+- [x] Counted from the first copy that goes out, because it cannot be mended afterwards: what v2's achievements will ask for (change `lo-vivido-cuenta`)
 - [ ] The version: `config/version` in `game/project.godot` goes from 0.1 to 1.0 on the build that goes out
 
 By a person:
