@@ -75,17 +75,18 @@ func _order(place: int) -> Array[Job]:
 	return order
 
 
-## What the row says of the job on it, or "".
-func line(locale: String) -> String:
+## What the row says of the job on it in `crossing`, or "" (con-mas-cuento: in the way this peer's player has not
+## read).
+func line(crossing: Crossing, locale: String) -> String:
 	match showing:
 		Job.BOW:
-			return CrossingText.pick(text.job_bow, locale)
+			return crossing.words.line(crossing.session(), "oficio_proa", text.job_bow, locale)
 		Job.STERN:
-			return CrossingText.pick(text.job_stern, locale)
+			return crossing.words.line(crossing.session(), "oficio_popa", text.job_stern, locale)
 		Job.PADDLE:
-			return CrossingText.pick(text.job_paddle, locale)
+			return crossing.words.line(crossing.session(), "oficio_remo", text.job_paddle, locale)
 		Job.ROPE:
-			return CrossingText.pick(text.job_rope, locale)
+			return crossing.words.line(crossing.session(), "oficio_soga", text.job_rope, locale)
 	return ""
 
 

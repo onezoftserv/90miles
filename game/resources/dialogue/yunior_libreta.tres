@@ -15,8 +15,8 @@ text_en = "Yunior. Twelve. Eats like a bird and talks like a radio."
 script = ExtResource("3_line")
 id = &"yunior_libreta_2"
 speaker_id = &"player"
-text_es = "Lo encontré solo en el cayo, guardándole el puesto a un tío que llega tarde a to'. Le di de comer y ya no se despega."
-text_en = "Found him alone on the cay, saving a spot for an uncle who's late to everything. I fed him and now he won't leave my side."
+text_es = "Lo encontré solo en el cayo, guardándole el puesto a un tío que llega tarde a to'. Me preguntó el nombre, y si he visto un tiburón."
+text_en = "Found him alone on the cay, saving a spot for an uncle who's late to everything. He asked my name, and if I've ever seen a shark."
 
 [sub_resource type="Resource" id="Line_yunior_libreta_3"]
 script = ExtResource("3_line")
@@ -31,8 +31,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_libreta_1"), SubResource("Line_yunior_libreta_2"), SubResource("Line_yunior_libreta_3")])
 
+[sub_resource type="Resource" id="Line_yunior_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"yunior_libreta_known_1"
+speaker_id = &"player"
+text_es = "Yunior otra vez. Dice que creció. Lo que creció es la lista de preguntas."
+text_en = "Yunior again. He says he's grown. What's grown is his list of questions."
+
+[sub_resource type="Resource" id="Line_yunior_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"yunior_libreta_known_2"
+speaker_id = &"player"
+text_es = "Yunior me reconoció a cien metros y me lo gritó como a doscientos. De milagro no nos oyó la lancha."
+text_en = "Yunior knew me from a hundred yards off and yelled it loud enough for two hundred. Amazing the patrol boat didn't hear."
+
+[sub_resource type="Resource" id="Line_yunior_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"yunior_libreta_known_3"
+speaker_id = &"player"
+text_es = "Yunior le guarda el puesto a su tío, y ahora me lo guarda a mí también, por si llego tarde."
+text_en = "Yunior's saving his uncle's spot, and now he saves one for me too, in case I'm late."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_libreta_known_1"), SubResource("Line_yunior_libreta_known_2"), SubResource("Line_yunior_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yunior"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"yunior_libreta"

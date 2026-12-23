@@ -43,8 +43,12 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	made.session.world_state_received.connect(func(_state: Dictionary) -> void: made._opening.clear())
 	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
 	if scene != null:
+		scene.heard_place = made.said_place
 		scene.scene_started.connect(made._on_capture_scene)
-		scene.line_changed.connect(func() -> void: made.met(scene.current_speaker_id))
+		scene.line_changed.connect(func() -> void:
+			made.met(scene.current_speaker_id)
+			# otra-planilla: the next run's scene starts with what this one did not say.
+			made.note_said([scene.current_line_id] as Array[StringName]))
 		# el-estrecho: returned on the final crossing is caught by the coast guard too (the Pluma).
 		scene.devuelto_reached.connect(made._on_capture_scene)
 	return made
@@ -133,6 +137,18 @@ func note_said(lines: Array[StringName]) -> void:
 	for id: StringName in lines:
 		_heard.erase(String(id))
 		_heard.append(String(id))
+
+
+## el-cuerpo-no-se-repite: the lines said to this peer's player, or by them, this run, the last at the end.
+func heard() -> PackedStringArray:
+	return _heard.duplicate()
+
+
+## el-cuerpo-no-se-repite: what was read in this run goes to the profile, for a run that will not be closed: one
+## given up, left for later, or that a guest leaves. It was read all the same. Does not save.
+func keep_words() -> void:
+	if not _closed and perfil != null:
+		perfil.keep_heard(_heard)
 
 
 ## con-otros-ojos: how lately line `id` was said, this run's after every other run's: 0 for never.

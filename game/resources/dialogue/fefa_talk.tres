@@ -531,8 +531,118 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_noticias_murio"), SubResource("Line_fefa_noticias_turbonada"), SubResource("Line_fefa_noticias_turbonada_b"), SubResource("Line_fefa_noticias_neblina"), SubResource("Line_fefa_noticias_neblina_b"), SubResource("Line_fefa_noticias_caloron"), SubResource("Line_fefa_noticias_caloron_b"), SubResource("Line_fefa_noticias_acta"), SubResource("Line_fefa_noticias_acta_b")])
 
+[sub_resource type="Resource" id="Line_fefa_call_notice_b_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_notice_b_1"
+speaker_id = &"fefa"
+text_es = "¡Alto! Esa luz es del Comité y se usa con permiso. ¿Quién va?"
+text_en = "Halt! That's Comité light, by permit only. Who goes there?"
+
+[sub_resource type="Resource" id="State_call_notice_b"]
+script = ExtResource("2_state")
+state = &"call_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_notice_b_1")])
+
+[sub_resource type="Resource" id="Line_fefa_call_notice_c_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_notice_c_1"
+speaker_id = &"fefa"
+text_es = "¡Alto! La única autorizada en esta luz es la chiva. ¿Quién va?"
+text_en = "Halt! Only the goat is authorized in this light. Who goes there?"
+
+[sub_resource type="Resource" id="State_call_notice_c"]
+script = ExtResource("2_state")
+state = &"call_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_notice_c_1")])
+
+[sub_resource type="Resource" id="Line_fefa_call_tell_b_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_tell_b_1"
+speaker_id = &"fefa"
+text_es = "¡Nombre y número de libreta, o despeje el portal!"
+text_en = "Name and ration book number, or clear the porch!"
+
+[sub_resource type="Resource" id="Line_fefa_call_tell_b_2"]
+script = ExtResource("3_line")
+id = &"fefa_call_tell_b_2"
+speaker_id = &"fefa"
+text_es = "¡Segundo aviso! ¡El tercero lo da la guardia!"
+text_en = "Second warning! The guard gives the third!"
+
+[sub_resource type="Resource" id="State_call_tell_b"]
+script = ExtResource("2_state")
+state = &"call_tell"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_tell_b_1"), SubResource("Line_fefa_call_tell_b_2")])
+
+[sub_resource type="Resource" id="Line_fefa_call_tell_c_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_tell_c_1"
+speaker_id = &"fefa"
+text_es = "¡Diga quién es o salga de la luz, que esa corriente es del pueblo!"
+text_en = "Say who you are or step out of the light! That's the people's power!"
+
+[sub_resource type="Resource" id="Line_fefa_call_tell_c_2"]
+script = ExtResource("3_line")
+id = &"fefa_call_tell_c_2"
+speaker_id = &"fefa"
+text_es = "¡La paciencia venía racionada y se acabó! ¡Voy a dar parte!"
+text_en = "Patience is rationed, and you've used it up! I'm reporting this!"
+
+[sub_resource type="Resource" id="State_call_tell_c"]
+script = ExtResource("2_state")
+state = &"call_tell"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_tell_c_1"), SubResource("Line_fefa_call_tell_c_2")])
+
+[sub_resource type="Resource" id="Line_fefa_call_inform_b_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_inform_b_1"
+speaker_id = &"fefa"
+text_es = "¡Guardia! ¡Actividad no planificada en el portal del Comité!"
+text_en = "Guard! Unplanned activity on the Comité's porch!"
+
+[sub_resource type="Resource" id="State_call_inform_b"]
+script = ExtResource("2_state")
+state = &"call_inform"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_inform_b_1")])
+
+[sub_resource type="Resource" id="Line_fefa_call_inform_c_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_inform_c_1"
+speaker_id = &"fefa"
+text_es = "¡Guardia! ¡Hay gente en el portal, y no es reunión!"
+text_en = "Guard! There are people on the porch, and it's not a meeting!"
+
+[sub_resource type="Resource" id="State_call_inform_c"]
+script = ExtResource("2_state")
+state = &"call_inform"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_inform_c_1")])
+
+[sub_resource type="Resource" id="Line_fefa_call_forget_b_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_forget_b_1"
+speaker_id = &"fefa"
+text_es = "Falsa alarma. Se anota como viento."
+text_en = "False alarm. To be recorded as wind."
+
+[sub_resource type="Resource" id="State_call_forget_b"]
+script = ExtResource("2_state")
+state = &"call_forget"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_forget_b_1")])
+
+[sub_resource type="Resource" id="Line_fefa_call_forget_c_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_forget_c_1"
+speaker_id = &"fefa"
+text_es = "Sin novedad. Sería una asamblea de cangrejos."
+text_en = "Nothing to report. Probably crabs holding an assembly."
+
+[sub_resource type="Resource" id="State_call_forget_c"]
+script = ExtResource("2_state")
+state = &"call_forget"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_forget_c_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"fefa"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_night"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_call_forget"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_night"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_call_forget"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias"), SubResource("State_call_notice_b"), SubResource("State_call_notice_c"), SubResource("State_call_tell_b"), SubResource("State_call_tell_c"), SubResource("State_call_inform_b"), SubResource("State_call_inform_c"), SubResource("State_call_forget_b"), SubResource("State_call_forget_c")])
 id = &"fefa_talk"

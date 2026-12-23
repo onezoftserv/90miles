@@ -31,8 +31,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_1"), SubResource("Line_ramon_libreta_2"), SubResource("Line_ramon_libreta_3")])
 
+[sub_resource type="Resource" id="Line_ramon_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_known_1"
+speaker_id = &"player"
+text_es = "Ramón me hizo el cuento de siempre, y yo puse cara de que no me lo sabía. Se dio cuenta enseguida."
+text_en = "Ramón told me his usual story, and I put on a face like I'd never heard it. He saw right through it."
+
+[sub_resource type="Resource" id="Line_ramon_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_known_2"
+speaker_id = &"player"
+text_es = "El viejo de las nasas dice que el mar no le contesta, pero que por lo menos no lo pone en espera con musiquita."
+text_en = "The old man with the traps says the sea won't answer him, but at least it doesn't put him on hold with music."
+
+[sub_resource type="Resource" id="Line_ramon_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_known_3"
+speaker_id = &"player"
+text_es = "Saludé a Ramón de lejos y me contestó sin virarse. Me conoce por el chapoteo."
+text_en = "I waved to Ramón from way off, and he answered without turning around. He knows me by my splashing."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_known_1"), SubResource("Line_ramon_libreta_known_2"), SubResource("Line_ramon_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"ramon_libreta"

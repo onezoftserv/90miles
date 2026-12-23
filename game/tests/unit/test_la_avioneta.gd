@@ -135,15 +135,18 @@ func test_the_lieutenants_scene_feeds_the_party_and_sends_it_back_with_its_fire(
 	assert_not_null(scene)
 	var npc := GameState.content.get_entry(&"npcs", scene.npc_id) as NpcData
 	assert_not_null(npc.portrait, "her portrait")
-	var outcomes: int = 0
+	# otra-planilla: each is told in more than one way, with one priority for them all.
+	var outcomes: Dictionary[int, int] = {}
 	for state: DialogueStateData in scene.states:
 		for line: DialogueLineData in state.lines:
 			assert_false(line.text_en.is_empty(), "%s in English" % line.id)
 		if state.state != &"outcome":
 			continue
-		outcomes += 1
+		outcomes[state.priority] = outcomes.get(state.priority, 0) + 1
 		assert_true(CaptureScene.travels(state))
 		assert_false(CaptureScene.goes_on(state), "back, not on")
 		for effect: EffectData in state.on_enter_effects:
 			assert_ne(effect.kind, EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, "she takes no matches")
-	assert_eq(outcomes, 2, "with the car aboard and without")
+	assert_eq(outcomes.size(), 2, "with the car aboard and without")
+	for priority: int in outcomes:
+		assert_gte(outcomes[priority], 2, "and neither always in the same words")

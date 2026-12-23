@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_libreta_1"), SubResource("Line_dayana_libreta_2")])
 
+[sub_resource type="Resource" id="Line_dayana_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"dayana_libreta_known_1"
+speaker_id = &"player"
+text_es = "Dayana otra vez, y otra vez con ese tobillo. Le dije que se cuidara. Eso no se le dice a una enfermera."
+text_en = "Dayana again, and that ankle again. I told her to take care of herself. You don't say that to a nurse."
+
+[sub_resource type="Resource" id="Line_dayana_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"dayana_libreta_known_2"
+speaker_id = &"player"
+text_es = "La enfermera me reconoció por la forma de caminar. Dice que sigo pisando mal."
+text_en = "The nurse recognized me by my walk. She says I'm still doing it wrong."
+
+[sub_resource type="Resource" id="Line_dayana_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"dayana_libreta_known_3"
+speaker_id = &"player"
+text_es = "Dayana me tocó la frente antes de saludarme. Ya somos familia."
+text_en = "Dayana felt my forehead before she said hello. We're family now."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_libreta_known_1"), SubResource("Line_dayana_libreta_known_2"), SubResource("Line_dayana_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"dayana_libreta"

@@ -1,0 +1,2 @@
+## 7. Milestone E
+- [x] `lo-que-hicimos`: the companions talk about what the party did (2026-12-22). Each of the ten has a line for fifteen deeds (El Tigre and El Viejo beaten, the guard's dinghy taken, the wedding, the raft in the living room, a favor, a fine), said once a run, over the head or in a talk. On one island only one companion calls out the same thing. 150 lines in Spanish and English.

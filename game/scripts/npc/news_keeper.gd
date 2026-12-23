@@ -9,6 +9,7 @@ extends NpcRole
 ## - Host: ashore, now and then, one companion says over its head what it has to say to a player near it, so
 ##   nobody needs to press a button to hear that they noticed. Everybody on the island reads it, so it has
 ##   told them all. After a loss, ashore or on the way there, they give it a while.
+##   lo-que-hicimos: one companion a topic on each island; the others have theirs on the next one, or when asked.
 ## - Host (hablando-se-entiende, npcs-dialogue "Two companions talk"): with no news, two companions who
 ##   stand together near a player say their exchange, once a run: the opener's state `con_<other>` holds
 ##   both lines, the second in the other's voice and over the other's head. Nobody jokes on an island where
@@ -40,6 +41,8 @@ const ANSWER_MIN_S: float = 2.5
 
 ## Host: companion id -> how many times it spoke up this run; whoever spoke least goes first.
 var spoken: Dictionary[StringName, int] = {}
+## Host, lo-que-hicimos: the topics a companion has called out on this island: nobody calls out the same thing here.
+var aired: Array[StringName] = []
 ## Host: the pairs who have had their exchange this run, "opener|other".
 var chatted: Array[String] = []
 ## Host: the party lost somebody on this island or on the way to it, so no two companions joke before the
@@ -64,6 +67,7 @@ func island_ready() -> void:
 	_wait_s = FIRST_S
 	_answer_s = 0.0
 	mourning = false
+	aired.clear()
 	_look_round()
 	_hush()
 	var broke: bool = keeper.travel != null and keeper.travel.landed_results.any(func(each: CrossingResult) -> bool: return each.broken)
@@ -105,13 +109,14 @@ func speak_up() -> bool:
 		var near: Array[PlayerBody] = _near(companions.members[id].body)
 		if near.is_empty():
 			continue
-		var line := keeper.talk_of(id).fresh_news(near[0].get_instance_id(), near[0])
+		var line := keeper.talk_of(id).fresh_news(near[0].get_instance_id(), near[0], aired)
 		if line != null:
 			speaker = id
 			words = line
 	if words == null:
 		return false
 	spoken[speaker] = spoken.get(speaker, 0) + 1
+	aired.append(words.slot)
 	var talk := keeper.talk_of(speaker)
 	for peer_id: int in session().peer_ids():
 		var player := session().body(peer_id)

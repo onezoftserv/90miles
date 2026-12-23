@@ -378,8 +378,128 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_noticias_murio"), SubResource("Line_garrido_noticias_turbonada"), SubResource("Line_garrido_noticias_turbonada_b"), SubResource("Line_garrido_noticias_neblina"), SubResource("Line_garrido_noticias_neblina_b"), SubResource("Line_garrido_noticias_caloron"), SubResource("Line_garrido_noticias_caloron_b"), SubResource("Line_garrido_noticias_acta"), SubResource("Line_garrido_noticias_acta_b")])
 
+[sub_resource type="Resource" id="Line_garrido_call_halt_b_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_halt_b_1"
+speaker_id = &"garrido"
+text_es = "¡Alto! Inspección Pesquera. No se mueva nadie, ni el pescado."
+text_en = "Halt! Fisheries Inspection. Nobody move, and that includes the fish."
+
+[sub_resource type="Resource" id="State_call_halt_b"]
+script = ExtResource("2_state")
+state = &"call_halt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_halt_b_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_halt_c_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_halt_c_1"
+speaker_id = &"garrido"
+text_es = "¡Alto! Inspección Pesquera. Correr constituye otra infracción."
+text_en = "Halt! Fisheries Inspection. Running constitutes a second infraction."
+
+[sub_resource type="Resource" id="State_call_halt_c"]
+script = ExtResource("2_state")
+state = &"call_halt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_halt_c_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_seize_b_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_seize_b_1"
+speaker_id = &"garrido"
+text_es = "Decomisado. La multa se cobra hoy; el recibo, el mes que viene."
+text_en = "Confiscated. The fine is collected today; the receipt, next month."
+
+[sub_resource type="Resource" id="State_call_seize_b"]
+script = ExtResource("2_state")
+state = &"call_seize"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_seize_b_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_seize_c_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_seize_c_1"
+speaker_id = &"garrido"
+text_es = "Se decomisa y se multa. Que conste en acta que huele fresco."
+text_en = "Confiscated and fined. Let the record show that it smells fresh."
+
+[sub_resource type="Resource" id="State_call_seize_c"]
+script = ExtResource("2_state")
+state = &"call_seize"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_seize_c_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_no_fine_b_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_no_fine_b_1"
+speaker_id = &"garrido"
+text_es = "Decomisado. Sin multa: al ver sus bolsillos, casi le dejo algo yo."
+text_en = "Confiscated. No fine: I saw your pockets and nearly left you something."
+
+[sub_resource type="Resource" id="State_call_no_fine_b"]
+script = ExtResource("2_state")
+state = &"call_no_fine"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_no_fine_b_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_no_fine_c_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_no_fine_c_1"
+speaker_id = &"garrido"
+text_es = "Decomisado. Multa no procede: la vida se me adelantó."
+text_en = "Confiscated. No fine applies: life beat me to it."
+
+[sub_resource type="Resource" id="State_call_no_fine_c"]
+script = ExtResource("2_state")
+state = &"call_no_fine"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_no_fine_c_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_clean_b_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_clean_b_1"
+speaker_id = &"garrido"
+text_es = "Sin producto. Siga, y disculpe la ilusión."
+text_en = "No product. Carry on, and forgive me for hoping."
+
+[sub_resource type="Resource" id="State_call_clean_b"]
+script = ExtResource("2_state")
+state = &"call_clean"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_clean_b_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_clean_c_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_clean_c_1"
+speaker_id = &"garrido"
+text_es = "Ni producto ni pretexto. Puede continuar."
+text_en = "No product, no pretext. You may carry on."
+
+[sub_resource type="Resource" id="State_call_clean_c"]
+script = ExtResource("2_state")
+state = &"call_clean"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_clean_c_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_ran_b_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_ran_b_1"
+speaker_id = &"garrido"
+text_es = "¡Fuga! ¡Que conste que hubo persecución! ¡Se avisa a la lancha!"
+text_en = "Fugitive! Let the record show I gave chase! Notifying the patrol boat!"
+
+[sub_resource type="Resource" id="State_call_ran_b"]
+script = ExtResource("2_state")
+state = &"call_ran"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_ran_b_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_ran_c_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_ran_c_1"
+speaker_id = &"garrido"
+text_es = "¡Fuga! ¡Se da parte a la lancha, que dispone de motor y yo no!"
+text_en = "Fugitive! Notifying the patrol boat: it has a motor and I don't!"
+
+[sub_resource type="Resource" id="State_call_ran_c"]
+script = ExtResource("2_state")
+state = &"call_ran"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_ran_c_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"garrido"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_halt_b"), SubResource("State_call_halt_c"), SubResource("State_call_seize_b"), SubResource("State_call_seize_c"), SubResource("State_call_no_fine_b"), SubResource("State_call_no_fine_c"), SubResource("State_call_clean_b"), SubResource("State_call_clean_c"), SubResource("State_call_ran_b"), SubResource("State_call_ran_c")])
 id = &"garrido_talk"

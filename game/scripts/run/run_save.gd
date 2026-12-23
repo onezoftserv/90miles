@@ -10,6 +10,8 @@ const SECTION: String = "viaje"
 const FORMAT: int = 1
 ## What is good to have much of: the least of the two is kept.
 const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"energy", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
+## el-cuerpo-no-se-repite: the part of the state that holds the lines read (RecuerdosKeeper.NODE_NAME).
+const HEARD_PART: StringName = &"Recuerdos"
 const COMPANION_GOOD: Array[String] = ["health", "thirst", "hunger", "flask", "doses"]
 
 ## Off in a game shell that a test, a bot or a recording runs: only the game itself keeps runs.
@@ -163,6 +165,9 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	for id: StringName in tuning.kept_flags:
 		if now["flags"].has(id):
 			run["state"][RunSnapshot.RECORD][&"flags"][id] = true
+	# el-cuerpo-no-se-repite: nobody reads again what was said on the island (a run kept before does not say).
+	if now.has("heard") and run["state"].has(HEARD_PART):
+		run["state"][HEARD_PART][&"_heard"] = now["heard"]
 	run["sky"] = now["sky"]
 	run["squall"] = now.get("squall", {})
 	run["storm_passed"] = now.get("storm_passed", false)

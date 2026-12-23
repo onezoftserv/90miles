@@ -216,7 +216,8 @@ func read(data: Variant) -> void:
 func opening_line(crossing: Crossing, clock_s: float, locale: String, peer: int = 0) -> String:
 	if crossing.in_strait or phase(crossing) != Phase.AWAY or clock_s >= tuning.line_s * 2.0:
 		return ""
-	return CrossingText.pick(CrossingCalls.cutter_warning(crossing, peer, tuning), locale)
+	var words: PackedStringArray = CrossingCalls.cutter_warning(crossing, peer, tuning)
+	return _way(crossing, "warn_start", words, locale) if words == tuning.warn_start else CrossingText.pick(words, locale)
 
 
 ## el-aviso-primero: when the riders last called the cutter out: its light on one side, or that it has

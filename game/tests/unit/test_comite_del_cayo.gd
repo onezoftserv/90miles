@@ -136,9 +136,9 @@ func test_solo_at_night_the_light_sees_and_the_dark_does_not() -> void:
 	body.global_position = lamp
 	comite.step(STEP_S)
 	comite.step(data.watch.grace_s * 0.45)
-	assert_eq(keeper.last_call, &"fefa_call_tell_1")
+	assert_eq(keeper.last_call, &"fefa_call_tell_b_1", "she warned once before: in other words now")
 	comite.step(data.watch.grace_s * 0.3)
-	assert_eq(keeper.last_call, &"fefa_call_tell_2")
+	assert_eq(keeper.last_call, &"fefa_call_tell_b_2", "and the second warning belongs to it")
 	var noises: int = shell.session.events.noise_count
 	comite.step(data.watch.grace_s * 0.4)
 	assert_eq(watch.state, InformerWatch.State.INFORMED)
