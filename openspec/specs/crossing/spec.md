@@ -366,11 +366,11 @@ On a board route each rider SHALL ride their own board, which starts at the rout
 - **THEN** the first board breaks and its rider is in the water, while the second rider is still aboard a board at 60
 
 ### Requirement: Board hits
-A shark pass on a board crossing SHALL first take a swimmer who meets its strike conditions, as on any crossing; otherwise it hits one intact board. A rock or debris SHALL hit one intact board when its lane overlaps the row of boards (crossing "Scrolling hazards"), and none when it misses the row. The first such board hit takes the first rider's board, and each later one takes the next intact board in rider order, wrapping round. With exactly 1 player, the lone board takes every hit.
+A shark pass on a board crossing SHALL first take a swimmer who meets its strike conditions, as on any crossing; otherwise it hits one intact board. A rock or debris SHALL hit one intact board when its lane overlaps the row of boards (crossing "Scrolling hazards"), and none when it misses the row. The first such board hit takes the first rider's board, and each later one takes the next intact board in rider order, wrapping round. A shark pass takes its turn as its fin comes, shooed or not, and strikes the board it circles; when that one broke meanwhile it strikes none. With exactly 1 player, the lone board takes every hit.
 
 #### Scenario: Hits go round the boards
 - **GIVEN** 3 riders aboard their boards at 60, nobody in the water
-- **WHEN** a rock and then a shark pass come
+- **WHEN** a rock comes, and then the fin of a shark pass and its strike
 - **THEN** the first rider's board is at 20, the second rider's at 40, and the third rider's at 60
 
 #### Scenario: A broken board is skipped
@@ -382,6 +382,11 @@ A shark pass on a board crossing SHALL first take a swimmer who meets its strike
 - **GIVEN** 3 riders aboard their boards at 60, the row on the line
 - **WHEN** a rock passes in lane 6
 - **THEN** every board is still at 60
+
+#### Scenario: A rock between the fin and the strike
+- **GIVEN** 2 riders aboard their boards at 60 and a fin that circles the first one's
+- **WHEN** a rock hits before the shark strikes
+- **THEN** the rock takes the second board, and the shark the first
 
 ### Requirement: Shark dumps
 On a route whose dump triggers include a shark attack, a shark hit on a vessel SHALL throw that vessel's riders who are aboard and not tied down into the water, at the usual fall-in cost. On a board route that is the one rider of the hit board. Routes without the trigger are unchanged. With exactly 1 player, the lone rider is the one thrown in.
@@ -656,7 +661,7 @@ A flotsam beat SHALL carry one piece from the crossing tuning's flotsam table (a
 - **THEN** the client carries the coconut and the host carries nothing new, on both peers
 
 ### Requirement: Shooing the shark
-A shark pass's fin SHALL circle 1 tile off the side its pass names for the 5 s before the strike: beside the shared vessel's edge, beside the board next in turn, or beside the swimmers with no vessel. A rider aboard within 1 tile of the fin who holds interact on it for 1 s before the strike shoos it: it leaves and bites and hits nothing. A hold still running at the strike shoos nothing. A solo rider shoos alone, or a lone swimmer climbs aboard before the strike.
+A shark pass's fin SHALL circle 1 tile off the side its pass names for the 5 s before the strike: beside the shared vessel's edge, beside the board next in turn, or beside the swimmers with no vessel. A rider aboard within 1 tile of the fin who holds interact on it for 1 s before the strike shoos it: it leaves and bites and hits nothing. On a route whose riders each ride a board, the rider of the board it circles SHALL reach it from anywhere on that board, on either side and wherever the board stands in the row, and nobody SHALL reach it from another board. A hold still running at the strike shoos nothing. A solo rider shoos alone, or a lone swimmer climbs aboard before the strike.
 
 #### Scenario: Solo shoos the shark
 - **GIVEN** a 1-player raft crossing at integrity 100 whose shark pass strikes at 30 s on the west side
@@ -677,6 +682,11 @@ A shark pass's fin SHALL circle 1 tile off the side its pass names for the 5 s b
 - **GIVEN** a 2-player raft crossing whose client swims at energy 15 and whose shark pass strikes at 30 s on the east side
 - **WHEN** the host stands at the east edge and holds interact on the fin from 26 s to 27 s
 - **THEN** the shark leaves, the client's health is unchanged and the raft is at 100
+
+#### Scenario: Three boards, the inner side of the last one
+- **GIVEN** three riders on a board each, and a fin that circles the first one's board on the side of the other two
+- **WHEN** its rider holds interact from anywhere on the board
+- **THEN** the shark leaves, and neither of the others could have reached it
 
 ### Requirement: Jobs aboard
 Paddling, plugging a leak, taking flotsam from the deck and shooing the shark SHALL each need a rider aboard and not tied down. A tied rider keeps only untying; a swimmer keeps only climbing back, being pulled and touching flotsam. So tying down early for a squall costs the jobs that come before it. A solo rider faces the same trade.
@@ -728,7 +738,7 @@ The host's rolled plan SHALL roll no beat in the first 6 s, put its first rolled
 - **THEN** both rocks pass the raft and it is still at 100, while a raft left on the line takes the west rock and is at 60
 
 ### Requirement: The squall's blow in the plan
-A squall's blow (the 15 s after its hit) SHALL hold no rolled beat, and it overrides Crossing pacing's calm start, first-beat window and spacing, but it never moves the reef line. A rock or debris falls in the 10 s before a squall hit at 16 s or later. The same holds with exactly 1 player.
+A squall's blow (the 15 s after its hit) SHALL hold no rolled beat, and it overrides Crossing pacing's calm start, first-beat window and spacing, but it never moves the reef line. A rock or debris falls in the 10 s before a squall hit at 16 s or later. A squall that hits behind the reef line SHALL move no beat and add none: the reef's own rocks are the hazard before it, and no beat comes less than the pacing's minimum gap before them. The same holds with exactly 1 player.
 
 #### Scenario: The squall's blow is left clear
 - **GIVEN** a rolled plan whose squall hits at 50 s
@@ -744,6 +754,11 @@ A squall's blow (the 15 s after its hit) SHALL hold no rolled beat, and it overr
 - **GIVEN** a 1-player 75 s raft crossing whose squall hits at 62 s, the player tied down, and whose reef line has its gap at lane 3 at 71 s
 - **WHEN** the player unties at once after the hit and holds the east paddle from 66 s to 70 s
 - **THEN** the raft is 3 tiles east of the line at 70 s, both reef rocks pass it at 71 s, and the raft is at 70
+
+#### Scenario: Solo meets no rock on top of the reef line
+- **GIVEN** a 1-player 60 s raft crossing launched with a squall warned on the island to hit 58 s in, two seconds behind the reef line at 56 s
+- **WHEN** its plan is rolled
+- **THEN** no rolled beat falls after 53 s, the reef line is at 56 s, and the squall hits at 58 s
 
 ### Requirement: Crossing HUD and telegraphs
 Each peer in a crossing SHALL draw, top-centre below the day phase and clear of the sign note's place, a progress strip from the departure island to the next (the vessel at the elapsed share) and the vessel's integrity out of its maximum. Short lines show: 30 s and 10 s before a squall hit, when a fin appears (naming its side, and to go there and hold the key to shoo it), and when a leak opens; which of them has the row is "A danger's call comes first". Hazards, flotsam, leaks and fins are drawn where the host's state puts them. While a note is up on the rider's HUD (secret-cay "Note on the HUD until the reading panel") the strip and its line SHALL stand under it, however many rows it takes, and go back when it leaves. Drawing never changes the crossing. A solo player sees the same.
@@ -897,12 +912,12 @@ Every arrival SHALL loosen the beached raft: the raft that "Beaching by vessel" 
 - **THEN** the beached raft is at 36, where at level 0 it would be lost
 
 ### Requirement: Launch warning and refusal
-A raft's launch SHALL be refused while the raft stands under 30 integrity: the route does not start, nothing is spent, nobody leaves, and the launch prompt shows "La balsa no aguanta otro viaje." in place of the warning. From 30 up to but not including 50 the launch goes and the prompt shows the warning line. Both lines read the raft's integrity, not a share of its maximum (this replaces "below half its maximum": a fitted raft at 55 of 120 no longer warns). Only a raft launched from its build site is refused; boards, cars and swimmers never are. A refused raft is mended at its work point (1 driftwood and 1 rope for +35, escape-routes "Mending a built raft"; +20 until tuning-pass-1, 2026-12-10) until it reaches 30. With exactly 1 player the same holds, and a lone player is never stranded: every generated reef holds, within walking reach of the landing, the driftwood and rope for at least two mends, and a raft lost at 0 leaves a site (holding its salvage when the landing took it, "Salvage from a raft lost to the landing") with the materials for a new raft on the island.
+A raft's launch SHALL be refused while the raft stands under 30 integrity: the route does not start, nothing is spent, nobody leaves. The raft then answers with its work instead of its launch, from any side (escape-routes "Raft work comes before the launch"), and that prompt shows the raft's state and "La balsa no aguanta otro viaje: primero el remiendo." in place of the warning. From 30 up to but not including 50 the launch goes and the prompt shows the warning line. Both lines read the raft's integrity, not a share of its maximum (this replaces "below half its maximum": a fitted raft at 55 of 120 no longer warns). Only a raft launched from its build site is refused; boards, cars and swimmers never are. A refused raft is mended from its list (1 driftwood and 1 rope for +35, escape-routes "Mending a built raft"; +20 until tuning-pass-1, 2026-12-10) until it reaches 30. With exactly 1 player the same holds, and a lone player is never stranded: every generated reef holds, within walking reach of the landing, the driftwood and rope for at least two mends, and a raft lost at 0 leaves a site (holding its salvage when the landing took it, "Salvage from a raft lost to the landing") with the materials for a new raft on the island.
 
 #### Scenario: Solo is refused at 29
 - **GIVEN** a 1-player run with a beached raft at 29
 - **WHEN** the player holds interact on the raft
-- **THEN** no crossing starts, the raft stays at 29 on the beach and the prompt reads "La balsa no aguanta otro viaje."
+- **THEN** no crossing starts, the raft stays at 29 on the beach, its list is open and the prompt had read "[E] Arreglar la balsa" and "La balsa no aguanta otro viaje: primero el remiendo."
 
 #### Scenario: Solo launches at 30
 - **GIVEN** a 1-player run with a beached raft at 30
@@ -2549,3 +2564,45 @@ While the crossing's line row says something else, the words for how an encounte
 - **GIVEN** one offline player on a raft crossing whose castaway has just drifted past untaken
 - **WHEN** the row says for 6 s that the raft was struck
 - **THEN** the row then says that the castaway fell behind, for its usual time, and once only
+
+### Requirement: The bottle in other words
+The line this peer's libreta keeps for a bottle found (`BottleTuning.libreta_found`) SHALL have at least three ways in Spanish and English, each of at most 125 characters and each saying to look for a pole on the next island. The way written SHALL be one this install's player has not read, the first of them first, and once all were read the one read longest ago.
+
+#### Scenario: Solo, three runs with a bottle
+- **GIVEN** exactly one offline player who finds a bottle in three runs in a row
+- **WHEN** each note is closed
+- **THEN** the three libretas tell it in three different ways
+
+### Requirement: A rider stays in sight
+On a crossing no rider, aboard or in the water, SHALL go where the HUD covers the sea: the strip under the goal, the crossing's bar and its notice at the top, and the strip under the bag at the bottom. What a rider lost SHALL float in the part in sight as well. The host holds every rider to it, and a client's own prediction stops at the same line.
+
+#### Scenario: Solo, swimming north
+- **GIVEN** one offline player in the water on a crossing
+- **WHEN** they swim up for twelve seconds
+- **THEN** their head is still seen under the notice
+
+#### Scenario: Solo, swimming south
+- **GIVEN** that player
+- **WHEN** they swim down for twelve seconds
+- **THEN** they are still seen over the bag
+
+### Requirement: What the sea takes has a name
+The line that says a rider's thing floats, or that the sea took it, SHALL end with the name of that very thing in the reader's language, as its reader knows it: an unidentified plant goes by its look's name.
+
+#### Scenario: Solo, the pliers go in
+- **GIVEN** one offline player who falls in with the pliers in their hand
+- **WHEN** the line shows
+- **THEN** it reads "¡Al agua! Súbete. Lo tuyo flota (Alicate)."
+
+### Requirement: A fin is called to whom it concerns
+On a route whose riders each ride a board, a fin's call SHALL be read in full only by the rider of the board it circles: its side, to stay on the board, and to hold to shoo it, until it strikes or is shooed. Every other rider on a board SHALL read, for the line's time and no longer, that it is at another board and out of reach from theirs. The boss's pass SHALL be named as hers in both. A client on a board SHALL read neither before the host has said where the fin is. A rider in the water, and a rider of a shared vessel, SHALL read what they did. With exactly 1 player, offline, the rider's board is the one it circles.
+
+#### Scenario: Solo on a board
+- **GIVEN** exactly one offline player on a board and a fin to the west
+- **WHEN** it is called
+- **THEN** the row reads "¡Aleta por la izquierda! No te bajes: mantén pa' espantarla.", and holding interact from anywhere on the board shoos it with the player still aboard
+
+#### Scenario: Two boards
+- **GIVEN** two riders on a board each and a fin that circles the first one's
+- **WHEN** it is called
+- **THEN** the first reads its side, and the second "¡Aleta en otra tabla! Desde la tuya no la alcanzas.", for 3 s

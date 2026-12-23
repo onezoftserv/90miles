@@ -166,7 +166,7 @@ Only fresh-water cups SHALL revive: coconut, rain cup, still cup and well cup. S
 - THEN they stand at 30 health
 
 ### Requirement: Workbench
-A workbench (a flat rock or a wreck table placed by the level) SHALL be a station and an interactable: a player within 1 tile can craft any known workbench recipe whose inputs and tools they carry, or place the site of any known build-site recipe whose output is a structure. Crafting sets the crafting state for the hunger drain while it runs, and stops if the player leaves the bench's reach.
+A workbench (a flat rock or a wreck table placed by the level) SHALL be a station and an interactable: a player within 1 tile can craft any known workbench recipe whose inputs and tools they carry, or, carrying any of its materials, place the site of any known build-site recipe whose output is a structure (inventory-hud "Choosing a recipe" refuses it at the list; the host lays any site it is asked for). Crafting sets the crafting state for the hunger drain while it runs, and stops if the player leaves the bench's reach.
 
 #### Scenario: Solo workbench craft
 - GIVEN one offline player at a workbench holding a workbench recipe's inputs
@@ -174,7 +174,7 @@ A workbench (a flat rock or a wreck table placed by the level) SHALL be a statio
 - THEN the output is in their inventory
 
 #### Scenario: Solo places a fire site at the bench
-- **GIVEN** one offline player within 1 tile of a workbench, carrying nothing, standing on a free land cell that is not the bench's
+- **GIVEN** one offline player within 1 tile of a workbench, carrying 1 driftwood, standing on a free land cell that is not the bench's
 - **WHEN** they choose the fire recipe there
 - **THEN** an empty fire site lies on the land cell under them, ready for deposits
 
@@ -275,7 +275,7 @@ An effect with a delay SHALL apply on the host that many seconds after its sourc
 - THEN the effect lands after the rest of its 30 s, not before
 
 ### Requirement: Placing a build site
-When a player places a build-site recipe at a workbench in their reach, the host SHALL put an empty site of that recipe on the free cell nearest the player within 1 tile whose terrain the recipe allows (any land when it lists none): not the bench's cell and not one holding a structure or a site. An island holds at most one unfinished site per recipe; a second request, or one with no free cell, changes nothing. A solo player places and builds sites alone.
+When a player places a build-site recipe at a workbench in their reach, the host SHALL put an empty site of that recipe on the free cell nearest the player within 1 tile whose terrain the recipe allows (any land when it lists none): not the bench's cell and not one holding a structure or a site. The cells the bench's picture hides (beside it, behind it and the corners behind) SHALL be taken only when no other cell within 2 tiles is free. An island holds at most one unfinished site per recipe; a second request, or one with no free cell, changes nothing. A solo player places and builds sites alone.
 
 #### Scenario: One unfinished fire
 - **GIVEN** one offline player who placed a fire site and has not built it
@@ -286,6 +286,11 @@ When a player places a build-site recipe at a workbench in their reach, the host
 - **GIVEN** a client within 1 tile of the workbench
 - **WHEN** it asks for a rain catcher site
 - **THEN** the host places the site by the client's own player, at a cell the host picks; the request carries no position
+
+#### Scenario: Solo, ordered from behind the bench
+- **GIVEN** one offline player standing right behind the workbench
+- **WHEN** they choose the fire
+- **THEN** its site lies on a cell the bench does not hide
 
 ### Requirement: Placed sites on every peer
 A site placed at a workbench, its deposits of items and of tags, its progress and the structure it becomes SHALL reach every player in the session, and players who join later get the current state. The structure exists once on every peer and its build effects apply once, on the host. Solo the same.
@@ -2522,3 +2527,19 @@ What a food put whole in the pot leaves (the empty can, the conch's shell) SHALL
 - **GIVEN** one offline rider on a raft whose lit stove holds a can and a fish
 - **WHEN** they eat from it until it is empty
 - **THEN** they have one empty can
+
+### Requirement: Bench work chosen again
+Choosing at the same workbench the recipe already under way there SHALL change nothing: the work goes on from where it was. Another recipe, or another bench, starts anew. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, pressed twice
+- **GIVEN** one offline player halfway through twisting a rope
+- **WHEN** they choose it again at that bench
+- **THEN** half of it is still done
+
+### Requirement: The bench answers along its width
+A workbench SHALL be within reach from any spot of its drawn width, 16 px to each side of its middle, for its list, its work and its sites alike. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, at the end of the table
+- **GIVEN** one offline player a tile and a half from the end of the table, farther than that from its middle
+- **WHEN** they look at the prompt
+- **THEN** it offers the bench

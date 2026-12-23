@@ -100,12 +100,12 @@ NPCs, companions, routes and creatures SHALL set flags consumed by `endings-prog
 - THEN `galleguito_a_bordo` is set once and `endings-progression` can read it
 
 ### Requirement: A standing NPC on the journey
-An NPC whose data has presence `STANDING` and a spawn rule with timing `ON_GENERATE` SHALL stand on each island whose index lies in the rule's island range and whose chain is one of the rule's chains, on at most `max_per_run` islands of a run. The host SHALL choose the cell: the free dry cell (beach, dune, scrub or rock) nearest the anchor of the rule's POI on the generated island that a player can walk to from the landing, never the anchor itself; or, when the island has no such POI, the nearest such cell 3 or more cells from the first landing cell. The host SHALL tell every peer, and every player who joins later, where the NPC stands, and each peer SHALL show the NPC there, at the same node path, until the island's furniture goes. An island loaded again (a restart) SHALL show the NPC on the same cell. The NPC SHALL not move, SHALL have no meters and SHALL belong to no group that creatures, patrols or the capture rules read, so it is never a target and cannot be hurt. Its figure SHALL be composed from the tracked people parts with a clothing ramp of its own, not a look slot's. In v1 a matching rule always places (chance and conditions are not rolled). Ramón (`game/resources/npcs/ramon.tres`) SHALL stand on island 3, the first reef of the journey, beside the `lobster_traps` POI, and on no other island.
+An NPC whose data has presence `STANDING` and a spawn rule with timing `ON_GENERATE` SHALL stand on each island whose index lies in the rule's island range and whose chain is one of the rule's chains, on at most `max_per_run` islands of a run. The host SHALL choose the cell: the free dry cell (beach, dune, scrub or rock) nearest the anchor of the rule's POI on the generated island that a player can walk to from the landing, never the anchor itself; or, when the island has no such POI, the nearest such cell 3 or more cells from the first landing cell; and from there the NPC steps aside when nobody would see them ("Whoever talks is seen"). The host SHALL tell every peer, and every player who joins later, where the NPC stands, and each peer SHALL show the NPC there, at the same node path, until the island's furniture goes. An island loaded again (a restart) SHALL show the NPC on the same cell. The NPC SHALL not move, SHALL have no meters and SHALL belong to no group that creatures, patrols or the capture rules read, so it is never a target and cannot be hurt. Its figure SHALL be composed from the tracked people parts with a clothing ramp of its own, not a look slot's. In v1 a matching rule always places (chance and conditions are not rolled). Ramón (`game/resources/npcs/ramon.tres`) SHALL stand on island 3, the first reef of the journey, beside the `lobster_traps` POI, and on no other island.
 
 #### Scenario: Solo, the first reef
 - GIVEN a 1-player offline run
 - WHEN the player reaches islands 1, 2, 3 and 4 in turn
-- THEN Ramón stands on island 3 only, on the cell nearest the lobster traps' anchor that fits, and islands 1, 2 and 4 have no NPC
+- THEN Ramón stands on island 3 only, on the cell nearest the lobster traps' anchor that fits and is in plain sight, and islands 1, 2 and 4 have no NPC
 
 #### Scenario: Solo, a restart keeps him
 - GIVEN a 1-player offline run that left island 3 for island 4
@@ -128,7 +128,7 @@ An NPC whose data has presence `STANDING` and a spawn rule with timing `ON_GENER
 - THEN the joiner shows Ramón at the host's position and knows the favour is done
 
 ### Requirement: Talking to a standing NPC
-A standing NPC SHALL have a talk point with a held interact of 0.5 s whose prompt reads the NPC's own prompt line with its name ("[E] Hablar con Ramón"). The hold is the host's interaction; when it completes, the host SHALL choose the lines and send them only to the player who talked. That player's HUD SHALL show the talk panel: the capture scene's card with the NPC's figure as the portrait, its name, and the line in the player's language revealed at 40 characters a second. A line stays for the capture scene's hold (1 s plus 1 s per 15 characters of the Spanish text, never less than its reveal plus 2 s) and then gives way to the next; an interact press shows the whole line, and a press on a whole line goes to the next. The panel SHALL close after the last line, on a pause press, when the player is more than 3 tiles from the NPC, goes down, dies or leaves, when a screen or the capture scene takes the HUD, or when the NPC goes. The panel SHALL never pause or block the run; while it is open, and until interact is released after it closes, the player's intent carries no interact press and the interact prompt is hidden. Nobody else sees the panel. Every line SHALL have Spanish and English and wrap to at most 4 lines of the panel in both.
+A standing NPC SHALL have a talk point with a held interact of 0.5 s whose prompt reads the NPC's own prompt line with its name ("[E] Hablar con Ramón"). The hold is the host's interaction; when it completes, the host SHALL choose the lines and send them only to the player who talked. That player's HUD SHALL show the talk panel: the capture scene's card with the NPC's figure as the portrait, its name, and the line in the player's language revealed at 40 characters a second. A line stays for the capture scene's hold (1 s plus 1 s per 15 characters of the Spanish text, never less than its reveal plus 2 s) and then gives way to the next; an interact press shows the whole line, and a press on a whole line goes to the next. The panel SHALL close after the last line, on a pause press, when the player is more than 3 tiles from the NPC (from the nearest of its people, for a camp: "A camp answers at any of its people"), goes down, dies or leaves, when a screen or the capture scene takes the HUD, or when the NPC goes. The panel SHALL never pause or block the run; while it is open, and until interact is released after it closes, the player's intent carries no interact press and the interact prompt is hidden. Nobody else sees the panel. Every line SHALL have Spanish and English and wrap to at most 4 lines of the panel in both.
 
 #### Scenario: Solo, the prompt and the hold
 - GIVEN a 1-player offline run on island 3
@@ -169,7 +169,7 @@ Per player and per run, a standing NPC's talks SHALL play, from the NPC's `Dialo
 - **THEN** the second hears the first `chat` line
 
 ### Requirement: One favour
-A standing NPC's first quest SHALL be its one favour, kept in the libreta of each player who was asked ("What people asked, in the libreta") and in no other quest log. While it is open, a player who has already met the NPC and for whom every step's conditions hold SHALL see the favour's prompt line ("[E] Darle la madera a Ramón"); their completed hold SHALL make the host apply every step's `on_complete` effects to that player, pay the quest's rewards to that player (an item that does not fit their inventory is laid at the NPC's feet), mark the favour done for the whole party, set the run flag `<quest id>_done`, tell every peer, and play `<quest>_done` to that player. A first talk SHALL never take anything. A player for whom the conditions do not hold gets the `<quest>_active` closing line and nothing is taken or paid. Once done, the favour SHALL never be taken or paid again in that run, by any player. Ramón's favour (`ramon_la_nasa`) SHALL ask for 2 driftwood held by the talking player and pay 1 lobster and 2 rope; his first refusal line SHALL be "Con eso no arreglo ni una jaula de grillos." Solo: one player does the whole favour alone, and the reef's own beach holds the driftwood. Co-op: any one player does it, once, for the party.
+A standing NPC's first quest SHALL be its one favour, kept in the libreta of each player who was asked ("What people asked, in the libreta") and in no other quest log. While it is open, a player who has already met the NPC and for whom every step's conditions hold SHALL see the favour's prompt line ("[E] Darle la madera a Ramón"); their completed hold SHALL make the host apply every step's `on_complete` effects to that player, pay the quest's rewards to that player (an item that does not fit their inventory is laid at the NPC's feet, or by the nearest of its people, for a camp), mark the favour done for the whole party, set the run flag `<quest id>_done`, tell every peer, and play `<quest>_done` to that player. A first talk SHALL never take anything. A player for whom the conditions do not hold gets the `<quest>_active` closing line and nothing is taken or paid. Once done, the favour SHALL never be taken or paid again in that run, by any player. Ramón's favour (`ramon_la_nasa`) SHALL ask for 2 driftwood held by the talking player and pay 1 lobster and 2 rope; his first refusal line SHALL be "Con eso no arreglo ni una jaula de grillos." Solo: one player does the whole favour alone, and the reef's own beach holds the driftwood. Co-op: any one player does it, once, for the party.
 
 #### Scenario: Solo, the favour
 - GIVEN a 1-player offline run on island 3 whose player has met Ramón and holds 3 driftwood
@@ -351,7 +351,7 @@ A standing NPC with a trader file SHALL trade. The file lists his offers (an ite
 - **THEN** both stand on island 5 only, on the reef, and no NPC's rule names island 6 with the reef's chain
 
 ### Requirement: Paying with what you hold out
-A trade SHALL be an intent: the player picks a row and the host decides. The host SHALL check that the asker is alive, standing, has met the trader and is within his reach, read the held item from its own copy of the inventory, and price the offer as its worth times (1 + markup x wariness), rounded up. The player pays in units of the one held item, rounded up, with no change given. On success the host takes the units, gives the goods (what does not fit lies at the trader's feet) or applies the favour, counts the stock, and answers the asker alone with the trader's own line. An item worth nothing, too few units, and an offer with no stock left SHALL each be refused with their own line and take nothing. A client SHALL never change an inventory itself.
+A trade SHALL be an intent: the player picks a row and the host decides. The host SHALL check that the asker is alive, standing, has met the trader and is within his reach (of the nearest of its people, for a camp), read the held item from its own copy of the inventory, and price the offer as its worth times (1 + markup x wariness), rounded up. The player pays in units of the one held item, rounded up, with no change given. On success the host takes the units, gives the goods (what does not fit lies at the trader's feet, or by the nearest of its people, for a camp) or applies the favour, counts the stock, and answers the asker alone with the trader's own line. An item worth nothing, too few units, and an offer with no stock left SHALL each be refused with their own line and take nothing. A client SHALL never change an inventory itself.
 
 #### Scenario: Solo buys rope from a calm Ramón
 - **GIVEN** one offline player holding 3 coconuts (worth 2 each) and Ramón with wariness 0
@@ -973,7 +973,7 @@ Yunior's ending roles SHALL read his errands from the run's flags. *El Niño* (a
 - **THEN** the empty chair holds the charged-phone line and not the plain one; without the flag it holds the plain one
 
 ### Requirement: Later favours
-A standing NPC's quests after its first SHALL be favours it takes by hand, each done once a run for the whole party. A player who has already met the NPC and for whom every step's conditions of an open favour hold SHALL see that favour's prompt line (`<quest>_prompt`); when several hold, the first open favour in the NPC's list is the one shown and the one paid. The hold SHALL make the host apply that favour's steps' `on_complete` effects to the player, pay its rewards to the player (an item that does not fit lies at the NPC's feet), mark it done, set the run flag `<quest id>_done`, tell every peer and every player who joins later, and play `<quest>_done` to the player. A first talk SHALL never take anything; but when the player holds, at that first talk, what a later favour asks for, the talk SHALL play that favour's `<quest>_offer` after the greeting in place of the first favour's offer. The first favour keeps the rules of "One favour". Solo: one player does any favour alone. Co-op: any one player does it, once, for the party.
+A standing NPC's quests after its first SHALL be favours it takes by hand, each done once a run for the whole party. A player who has already met the NPC and for whom every step's conditions of an open favour hold SHALL see that favour's prompt line (`<quest>_prompt`); when several hold, the first open favour in the NPC's list is the one shown and the one paid. The hold SHALL make the host apply that favour's steps' `on_complete` effects to the player, pay its rewards to the player (an item that does not fit lies at the NPC's feet, or by the nearest of its people, for a camp), mark it done, set the run flag `<quest id>_done`, tell every peer and every player who joins later, and play `<quest>_done` to the player. A first talk SHALL never take anything; but when the player holds, at that first talk, what a later favour asks for, the talk SHALL play that favour's `<quest>_offer` after the greeting in place of the first favour's offer. The first favour keeps the rules of "One favour". Solo: one player does any favour alone. Co-op: any one player does it, once, for the party.
 
 #### Scenario: Solo, the later favour is shown
 - **GIVEN** one offline player who has met Ramón, holds Ramón's photo and holds no driftwood
@@ -1078,7 +1078,7 @@ A favour after an NPC's first that has `<quest>_active` lines SHALL be asked in 
 - **THEN** he does not remind them, and four traps they carry would still pay the favour
 
 ### Requirement: What a favour lays
-A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for it (`lays`: spawn entries). It MAY name `join` in place of a favour: the things are then laid as the NPC says the lines it joins the party with. The host SHALL lay them the first time that favour is asked on an island where that rule stands the NPC, and again each time that island loads anew while the favour is open and was asked, never twice on one load. ITEM rows SHALL be laid as pick-ups that every peer and every player who joins later see, with the harvest hold of their set; their cells are cells of their terrain within their reach of the NPC's cell that a player walks to from it, beside one of their listed terrains when they list any, apart from each other, never on another NPC's cell or under an interactable; when fewer cells fit than a row needs, the cells are drawn again without the listed side terrain, then without the spacing. CREATURE rows SHALL be laid as the island's creatures, one beside each item laid before them in laying order, on a cell of their terrain at exactly their reach from that item, else nearer, never on the item. A row whose chance is under 1 is laid only when its draw comes up. The draw is seeded by the run seed, the island number, the NPC and the favour, so the same run lays the same cells. An ITEM row MAY be laid `only_short`: its count is then what the favour takes, and the host SHALL lay only what is missing after what every living player on the island carries and what lies on its ground, and nothing when a player there can already pay the favour; those cells also keep off the raft's ground and the other places kept clear for the interact button. A favour that nobody has been asked lays nothing, and an island where nobody talks to the NPC keeps its loot and creatures. Solo: one player's ask lays everything.
+A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for it (`lays`: spawn entries). It MAY name `join` in place of a favour: the things are then laid as the NPC says the lines it joins the party with. The host SHALL lay them the first time that favour is asked on an island where that rule stands the NPC, and again each time that island loads anew while the favour is open and was asked, never twice on one load. ITEM rows SHALL be laid as pick-ups that every peer and every player who joins later see, with the harvest hold of their set; their cells are cells of their terrain within their reach of the NPC's place (the cell nearest it, whether or not they stepped aside from there: "Whoever talks is seen") that a player walks to from it, beside one of their listed terrains when they list any, apart from each other, never on another NPC's cell or under an interactable; when fewer cells fit than a row needs, the cells are drawn again without the listed side terrain, then without the spacing. CREATURE rows SHALL be laid as the island's creatures, one beside each item laid before them in laying order, on a cell of their terrain at exactly their reach from that item, else nearer, never on the item. A row whose chance is under 1 is laid only when its draw comes up. The draw is seeded by the run seed, the island number, the NPC and the favour, so the same run lays the same cells. An ITEM row MAY be laid `only_short`: its count is then what the favour takes, and the host SHALL lay only what is missing after what every living player on the island carries and what lies on its ground, and nothing when a player there can already pay the favour; those cells also keep off the raft's ground and the other places kept clear for the interact button. A favour that nobody has been asked lays nothing, and an island where nobody talks to the NPC keeps its loot and creatures. Solo: one player's ask lays everything.
 
 #### Scenario: Nothing before the ask
 - **GIVEN** one offline player on the first reef who has not paid *La nasa*
@@ -1227,7 +1227,7 @@ While Doctor Alfredo is with the party, the talk that gives the letter SHALL add
 - **THEN** no choice opens and neither flag is set
 
 ### Requirement: Choices in a talk
-A dialogue state MAY end with one to three choices, each with words in Spanish and English, conditions, effects and the state whose lines follow. When a talk with a standing NPC runs to its last line on the peer of the player who talked, and the state that holds that line has choices whose conditions hold for that player, a choice panel SHALL open on that player's HUD at the NPC: the NPC's portrait and name, one row per choice, and the keys, in a window as wide as its words centred where the talk's card stood. Up and down move the highlight, interact asks the host for the highlighted choice, pause closes the panel and picks nothing; it also closes as the trade panel does (out of reach, downed, the HUD taken). The host SHALL accept the ask only from a player who can act, has met the NPC, stands within 3 tiles of it, and whose last talk with that NPC ended on that line, for a choice of that line's state whose conditions hold for them; then it applies the choice's effects to that player and the NPC says the choice's next lines to them alone, and that offer is spent (the last of those lines is what a later choice may answer). Any other ask changes nothing. An NPC that trades keeps its trade panel after a talk and opens no choices. Solo: the ask is a local call and the one player picks. Co-op: only the player who talked picks; run flags the choice sets reach every peer.
+A dialogue state MAY end with one to three choices, each with words in Spanish and English, conditions, effects and the state whose lines follow. When a talk with a standing NPC runs to its last line on the peer of the player who talked, and the state that holds that line has choices whose conditions hold for that player, a choice panel SHALL open on that player's HUD at the NPC: the NPC's portrait and name, one row per choice, and the keys, in a window as wide as its words centred where the talk's card stood. Up and down move the highlight, interact asks the host for the highlighted choice, pause closes the panel and picks nothing; it also closes as the trade panel does (out of reach, downed, the HUD taken). The host SHALL accept the ask only from a player who can act, has met the NPC, stands within 3 tiles of it (of the nearest of its people, for a camp), and whose last talk with that NPC ended on that line, for a choice of that line's state whose conditions hold for them; then it applies the choice's effects to that player and the NPC says the choice's next lines to them alone, and that offer is spent (the last of those lines is what a later choice may answer). Any other ask changes nothing. An NPC that trades keeps its trade panel after a talk and opens no choices. Solo: the ask is a local call and the one player picks. Co-op: only the player who talked picks; run flags the choice sets reach every peer.
 
 #### Scenario: Solo, a pick
 - **GIVEN** one offline player whose talk ended on a line whose state has two choices that hold for them
@@ -2036,7 +2036,7 @@ A standing NPC with a balseros file SHALL be a group: the one who talks, and one
 - **THEN** no camp stands there
 
 ### Requirement: The other balseros compete
-By day, every 45 s, one mate SHALL walk to the nearest coconut on a palm or piece of driftwood the island laid, within 24 tiles, take one unit if it is still there, and carry it to the pile. They SHALL take at most 3 units of each a stay, never a palm's last coconut, never from the last 3 of an item lying for each player of the party, never a thing a player laid down, and never one within 3 tiles of a living player.
+By day, every 45 s, one mate SHALL walk to the nearest coconut on a palm or piece of driftwood the island laid, within 24 tiles, take one unit if it is still there, and carry it to the pile. They SHALL take at most 3 units of each a stay, never a palm's last coconut, never from the last 3 of an item lying for each player of the party, never a thing a player laid down, and never one within 3 tiles of a living player. A mate with a living player within 3 tiles of their place SHALL stay, and the next one goes instead; with a player beside each, whoever may go first goes once a player leaves.
 
 #### Scenario: A mate takes driftwood
 - **GIVEN** one offline player far from a piece of driftwood the island laid, by day
@@ -2732,3 +2732,105 @@ What a line says SHALL be true under the conditions it is said: nobody SHALL off
 - **GIVEN** a lone player who talks with the lady of the cay beside her palm, on a day of heat
 - **WHEN** she says what to do about the sun
 - **THEN** every way sends them under a roof, and none to the shade beside her
+
+### Requirement: Whoever talks is seen
+The host SHALL stand a person, a camp's mates and its pile where no palm's drawing hides a quarter or more of a figure (the cell behind its foot and the crown over the four rows behind) and not right beside a fixed thing that answers the interact button: a palm, the workbench, the raft's site, the arrow post, the chest, a sign, drinking water, a set piece, the manual, the place of Ánimo or a page by a POI. The same island and run SHALL give the same cells. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, the camp that calls you
+- **GIVEN** one offline player on the coast cay's village, where the balseros camp by the last palm
+- **WHEN** they walk up to the one who shouted, from any side
+- **THEN** no palm hides the talker, the mates or the pile, none of them stands right beside the bench, a palm or the arrow post, and the button talks to them
+
+#### Scenario: Solo, the page by the camp
+- **GIVEN** one offline player on a reef where the balseros camp by the palm grove whose songbook lies there
+- **WHEN** the camp is pitched
+- **THEN** neither its pile nor a mate is on the songbook's cell
+
+#### Scenario: Solo, the first person of the game
+- **GIVEN** one offline player on the sandbar with la señora del cayo by her palm
+- **WHEN** they look for her
+- **THEN** she stands in plain sight within 5 tiles of that palm
+
+### Requirement: How far a person steps aside
+"Whoever talks is seen" SHALL choose among the cells a rule allows: its ground, its tiles apart and the cells closed to people come first. A person SHALL take the clear cell nearest their place when it is at most 4 tiles farther than the nearest cell of all; else, by the same measure, the nearest that no palm hides; else the nearest. A camp's mates and pile SHALL take theirs round the talker, within the camp, in the same order, and never on a page by a POI.
+
+#### Scenario: Solo, nowhere else to stand
+- **GIVEN** one offline player on an island where every cell within 4 tiles of a person's nearest is hidden by palms
+- **WHEN** the host stands that person
+- **THEN** they stand on the nearest cell, as before
+
+#### Scenario: Solo, who hides still hides
+- **GIVEN** one offline player on the coast cay where El Chino hides in the scrub
+- **WHEN** the host stands him
+- **THEN** he is on a scrub cell
+
+### Requirement: What the seed lays does not follow the people
+What is laid by dice that ask where the people are (the locked box and its clue, the slogans and their cache, a favour's things, the boatman's parts, the found pages) SHALL be drawn by the people's places, as if nobody had stepped aside from them. Only what somebody then stands on SHALL go to the nearest free cell. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, the seed's box stays
+- **GIVEN** one offline player on an island whose people stepped aside
+- **WHEN** the locked box and its clue are laid
+- **THEN** each lies where the same run seed laid it when nobody did, unless somebody stands there
+
+### Requirement: The trade window says how to offer something else
+Until the trader answers, the trade window SHALL say that the offer is what the player holds and which buttons change it, on the device in use, a touch screen included. When the player picks another slot, the trader's old answer SHALL go and the hint come back.
+
+#### Scenario: Solo, an offer turned down
+- **GIVEN** one offline player whose offer a trader refused
+- **WHEN** they hold another thing
+- **THEN** the refusal goes and the window says again how to change the offer
+
+### Requirement: The box and the bale are talked about while they are true
+A companion's word about the American plane's drop SHALL wait until its box is on the ground, and SHALL still be told on later islands. A companion's word about the bale SHALL be told only until its owners have come for it, for they never come back in that run.
+
+#### Scenario: Solo, seen from the air
+- **GIVEN** one offline player with a companion, seen by the plane on its first pass
+- **WHEN** the plane has not dropped its box yet
+- **THEN** the companion says nothing about food that came down
+- **AND** once the box lies on the ground, they do
+
+#### Scenario: The owners have been
+- **GIVEN** a party that hauled the bale aboard, and its owners came and left
+- **WHEN** a companion who had not spoken of it is talked to on the next island
+- **THEN** they do not warn of somebody coming for the package
+
+### Requirement: Tania's forecast knows the boats are in port
+While the weather keeps the patrol boats in port, Tania's forecast and her badge SHALL leave out every boat that is away. A boat docked with its squad ashore SHALL still count as here.
+
+#### Scenario: Solo, a squall stops the boat halfway round
+- **GIVEN** one offline player with Tania, and a squall that starts while the patrol boat is on its lap
+- **WHEN** they talk to her during the squall
+- **THEN** she does not say the boat is about to come, and her badge has no patrol line
+
+### Requirement: A camp answers at any of its people
+The talk point of a standing NPC with mates (a balseros camp) SHALL answer within reach of the one who talks and of each mate who stands in their own place, with the prompt over the nearest of them. Whatever ends the talk, a choice or a trade for being too far away is measured to the nearest of them too, and the player's figure looks at that one. A mate who is out gathering answers nowhere, and neither does the place they left, on the screen of a player who joined meanwhile too. What does not fit in the bag, of a swap or of a favour's pay, is left by that one, and what a favour pays that does fit flies from them. No mate SHALL set out while a living player is within `player_gap_tiles` of their place; another one goes instead. The pile keeps its own point. An NPC who stands alone answers from their own spot. Solo the same.
+
+#### Scenario: Solo walks up to the other one
+- **GIVEN** one offline player on the coast cay with a camp of two, the mate two tiles or more from the one who talks
+- **WHEN** they stand on the mate's far side and hold interact
+- **THEN** the prompt "[E] Hablar con los balseros" was over the mate, the talk opens and stays open, and what they have is traded for from there
+
+#### Scenario: Solo, nobody there
+- **GIVEN** one offline player at the place of a mate who has gone for a coconut, out of the others' reach
+- **WHEN** the prompt is worked out
+- **THEN** nobody is offered to talk to, and once the mate is back they are
+
+#### Scenario: Solo, nobody walks off
+- **GIVEN** one offline player beside a mate whose turn it is to gather
+- **WHEN** the time to set out comes
+- **THEN** the mate stays; another one goes if there is one, and otherwise they set out once the player is more than 3 tiles away
+
+#### Scenario: Solo, a full bag
+- **GIVEN** one offline player with no room in the bag, beside a mate two tiles or more from the one who talks
+- **WHEN** they swap for an inner tube there
+- **THEN** it lies at that mate's feet
+
+#### Scenario: Joining while one is out
+- **GIVEN** a host on the coast cay with a mate out for a coconut
+- **WHEN** another player joins
+- **THEN** on their screen the mate is where the host has it, and the place it left offers no talk
+
+#### Scenario: Somebody alone
+- **GIVEN** an NPC with no mates
+- **WHEN** a player stands near them
+- **THEN** they answer within the usual reach of their own spot
