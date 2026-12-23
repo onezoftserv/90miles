@@ -39,7 +39,7 @@ El mismo juego de la computadora, entero, con el teléfono de lado: la palanca a
 
 Qué teléfono hace falta
 
-Android 10, 3 GB de memoria y un teléfono del 2021 pa'cá que no sea de los más baratos: un Moto G31 o un Galaxy A05 van bien, y un Galaxy A13 va lento. En uno más viejo o más flojito no prometemos na': si abre, va a paso de guagua. Si vas a hospedar a tres socios, que hospede el del teléfono bueno, o la computadora.
+Android 10, 3 GB de memoria y un teléfono del 2021 pa'cá que no sea de los más baratos: un Moto G31 o un Galaxy A05 van bien, y un Galaxy A13 va lento. En uno más viejo o más flojito no prometemos na': si abre, va a paso de guagua. Si vas a hospedar a tres socios, que hospede quien tenga el teléfono bueno, o la computadora.
 
 Solo es solo de verdad
 
@@ -47,7 +47,7 @@ Se gana con una persona, sin internet y sin esperar por nadie. Es difícil. Las 
 
 Con socios
 
-Uno hospeda y manda la invitación por donde quiera; los demás la pegan en «Unirse». Juegan juntos teléfonos y computadoras, si todos tienen la misma versión. En la misma Wi-Fi funciona y ya. Desde casas distintas, el que hospeda entra en «Desde otra casa», le da a «Abrir por internet» y copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano. Con datos móviles casi nunca se puede: entonces que hospede otro. Y sí, sabemos que es un trámite.
+Uno hospeda y manda la invitación por donde quiera; los demás la pegan en «Unirse». Juegan juntos teléfonos y computadoras, si todos tienen la misma versión. En la misma Wi-Fi funciona y ya. Desde casas distintas, quien hospeda entra en «Desde otra casa», le da a «Abrir por internet» y copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano. Con datos móviles casi nunca se puede: entonces que hospede alguien más. Y sí, sabemos que es un trámite.
 
 Antes de que se lo pongas al niño
 

@@ -205,8 +205,10 @@ func _play(agent: Agent, want: MoveIntent, was: MoveIntent, seconds: float) -> v
 func _pass(want: MoveIntent, until_s: float, seconds: float) -> void:
 	var stop_s: float = until_s - seconds * (1.0 - minf(want.direction.length(), 1.0))
 	var stopped: bool = want.direction == Vector2.ZERO
+	# On a phone at 30 a push shorter than a step of the world would never be walked.
+	var step_then: int = Engine.get_physics_frames()
 	while game_s < until_s - 0.001 and not _over:
-		if not stopped and game_s >= stop_s - 0.001:
+		if not stopped and game_s >= stop_s - 0.001 and Engine.get_physics_frames() > step_then + 1:
 			stopped = true
 			_thumb(Vector2.ZERO, 0.0)
 		await _frames(1)
@@ -303,7 +305,7 @@ func _first_launch() -> void:
 			break
 		await _go_back()
 	_expect(shell.screen is TitleScreen, "back at the title", "it is %s" % shell.screen)
-	await _press_text("Jugar solo")
+	await _press_text("Jugar a solas")
 	title = shell.screen as TitleScreen
 	await _shot("oficio")
 	_expect(title.oficio_screen != null, "an oficio asked", "no window")
@@ -447,7 +449,7 @@ func _tour_windows(agent: Agent) -> void:
 	await _tour_card()
 	_expect(not agent.body.intent.crouch, "standing after back", "the player ducked")
 	for node: Node in tree.get_nodes_in_group(NpcBody.GROUP) + tree.get_nodes_in_group(CompanionState.GROUP):
-		if _over or not is_instance_valid(agent.body) or not is_instance_valid(node):
+		if not _still_plays(agent) or not is_instance_valid(node):
 			break
 		await _talk(agent, node as Node2D)
 	if is_instance_valid(agent.body):
@@ -529,7 +531,13 @@ func _read_the_end(summary: SummaryScreen) -> void:
 		await _tap_at(_on_glass(PhoneFit.BASE * Vector2(0.5, 0.4)))
 		await _frames(20)
 	_expect(summary.ending == null, "ending", "still on a page after %d taps" % pages)
+	_go_at(1.0)
 	await _frames(150)
+	# While the prizes still come out one by one, a touch only shows them all.
+	var tries: int = 0
+	while tries < 1200 and not (summary.accepts_presses() and summary._prizes_shown >= summary._prizes.size()):
+		tries += 1
+		await _frames(1)
 	await _shot("summary")
 	_said("summary after %d taps: %s" % [pages, summary.rows()])
 	if summary.recuerdos_button.is_visible_in_tree():

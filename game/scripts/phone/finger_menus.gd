@@ -251,7 +251,7 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.add_child(more)
 	for label: Label in [screen.level, screen.record, screen.log_label]:
 		_move(label, more)
-	# It scrolls there, so it tells every run it has.
+	# It scrolls there, so none of the last runs it tells (RecuerdosScreen.LOG_SHOWN) is left out for room.
 	screen.log_rows = 0
 	var box := scrolled(more)
 	# The endings' side has a picture there instead.

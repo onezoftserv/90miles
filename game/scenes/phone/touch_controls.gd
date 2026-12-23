@@ -334,10 +334,12 @@ func set_mode(to: Mode) -> void:
 			&"up", &"down":
 				made.shown = mode == Mode.WINDOW
 			&"left", &"right":
-				made.shown = sky or watching
+				made.shown = sky or (watching and _somebody_else())
 			&"hand":
 				made.shown = mode != Mode.MENU
-			&"attack", &"crouch", &"rest", &"card":
+			&"attack":
+				made.shown = mode == Mode.PLAY and (not watching or _makes_a_crab())
+			&"crouch", &"rest", &"card":
 				made.shown = mode == Mode.PLAY and not watching
 			&"chat":
 				made.shown = mode == Mode.PLAY and party
@@ -350,6 +352,22 @@ func set_mode(to: Mode) -> void:
 		_laid = laid
 		place_written(not TouchNames.away)
 	_steer()
+
+
+# Whether the arrows either side of the watched friend's name have anybody to go to (de-a-dos).
+func _somebody_else() -> bool:
+	return shell.hud.spectate.has_choice() and not is_instance_valid(shell.hud.spectate.crab)
+
+
+# de-cangrejo: whoever watches as an ánima turns into a crab with the attack button, and back with it.
+func _makes_a_crab() -> bool:
+	var anima: AnimaControl = _anima()
+	return anima != null and anima.offers_crab()
+
+
+# The hands of a dead player in a party, or null alone.
+func _anima() -> AnimaControl:
+	return shell.hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
 
 
 # The pages of an ending turn with a tap, and one read before is left with the phone's own back.
@@ -378,6 +396,11 @@ func _read_use() -> void:
 		_by_id[&"hand"].useful = true
 		return
 	var hud: RunHud = shell.hud
+	var anima: AnimaControl = _anima()
+	if anima != null and anima.active():
+		for id: StringName in [&"hand", &"use", &"give"]:
+			_by_id[id].useful = true
+		return
 	_by_id[&"hand"].useful = is_instance_valid(hud.prompt.target) or (hud.scene_panel != null and hud.scene_panel.visible)
 	var carries: bool = false
 	if player != null and hud.strip.selected < player.inventory.slots.size():
