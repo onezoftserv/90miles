@@ -233,6 +233,22 @@ Input Reader State:
         self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
 
+    def test_a_check_that_failed_says_what_the_phone_did_with_the_game(self):
+        line = "I/godot (9): PHONE TITLE MENU · x @ 1 · 30 fps · 33.0 ms · 100% · 400 MB · (10, 20)"
+        told = [f"I/ActivityTaskManager(5): Displayed {check_android.PACKAGE}/com.godot.game.GodotApp", "E/ActivityManager(5): ANR in io.nadie", "I/godot (9): [90] back"]
+        log = "\n".join([told[0], "I/WifiHAL(3): scanning", line, *told[1:], line])
+        self.assertTrue(check_android.SCREEN_LINE.search(line))
+        self.assertEqual(check_android.end_of(log), told)
+        self.assertEqual(check_android.end_of(log, 1), told[-1:])
+
+    def test_of_all_its_threads_it_shows_the_one_that_draws_and_the_phones(self):
+        stacks = ("----- pid 7 at 2026-12-23 -----\nCmd line: x\n\n"
+                  '"v.noventamillas" sysTid=7\n    #00 pc 1  libc.so (syscall+28)\n\n"Signal Catcher" sysTid=8\n    #00 pc 2  libc.so\n\n'
+                  '"GLThread 42" sysTid=9\n    #00 pc 3  libEGL.so (eglSwapBuffers+4)\n')
+        self.assertEqual(check_android.own_threads(stacks), ['"v.noventamillas" sysTid=7', "    #00 pc 1  libc.so (syscall+28)",
+                                                             '"GLThread 42" sysTid=9', "    #00 pc 3  libEGL.so (eglSwapBuffers+4)"])
+        self.assertEqual(check_android.own_threads("denied"), ["denied"])
+
 
 class Checks(unittest.TestCase):
     def test_errors_are_told_from_the_engines_noise(self):
