@@ -298,7 +298,7 @@ As the HUD's row of miles shows the name of the next act, and nothing of the she
 - **THEN** `act_change` is heard once
 
 ### Requirement: What goes right is heard
-- This peer SHALL hear, once each as it happens: a skill level and a recipe of its own player, an animal new to its album, a way off learned, what the guards kept, a favour done, a companion who joins and one who dies, a feat of the party, and `boss_won` in place of `feat_done` for the feats listed in `boss_feats`. A page of the libreta SHALL sound only when no other news did in the last 0.8 s. While a screen of the shell covers the picture a page SHALL wait, and SHALL be dropped if that screen shows its words. A level that a landing gives SHALL wait as "A landing says one thing at a time" says.
+- This peer SHALL hear, once each as it happens: a skill level and a recipe of its own player, a way off learned, what the guards kept, a favour done, a companion who joins and one who dies, a feat of the party, and `boss_won` in place of `feat_done` for the feats listed in `boss_feats`. An animal new to its album SHALL be heard as "The album waits for the remark" says. A page of the libreta SHALL sound only when no other news did in the last 0.8 s. While a screen of the shell covers the picture a page SHALL wait, and SHALL be dropped if that screen shows its words. A level that a landing gives SHALL wait as "A landing says one thing at a time" says.
 - A promise made and one kept SHALL have sounds of their own, and one kept SHALL be heard in place of `back_up`.
 
 #### Scenario: Solo, El Tigre driven off
