@@ -102,6 +102,8 @@ func test_one_board_one_rider_and_the_teammate_stays() -> void:
 	var names := RouteStay.names(GameState.content.get_entry(&"routes", &"tabla") as RouteData, rider, host, "es")
 	assert_eq(names, PackedStringArray([host.player_name(other)]), "the launch warning names the teammate with no board")
 	assert_eq(InteractPrompt.stay_line(names, HudText.load_default(), "es"), HudText.load_default().line(&"companion_stays", "es") % host.player_name(other))
+	host.use_for(1, _slot_of(rider, &"tabla_vela"), 0, 0)  # the first press only warns who stays (uno-se-apura)
+	assert_true(rider.inventory.count_id(&"tabla_vela") == 1, "and the board is still in hand")
 	assert_true(host.use_for(1, _slot_of(rider, &"tabla_vela"), 0, 0), "off on the one board")
 	assert_eq(started.get(host), [1] as Array[int], "only its owner rides")
 	assert_true(await wait_until(func() -> bool: return started.get(client) == ([1] as Array[int]), TIMEOUT_S), "the client sees the same departure")

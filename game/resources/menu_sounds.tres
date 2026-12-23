@@ -57,4 +57,6 @@ lost_after_s = 0.9
 lost_after_big_s = 2.0
 prize_gap_s = 0.28
 level_after_s = 0.7
-prize_step = 0.06
+prize_steps = PackedFloat32Array(0, 2, 4, 7, 9, 12)
+strum_gap_s = 0.12
+prize_big_s = 1.8

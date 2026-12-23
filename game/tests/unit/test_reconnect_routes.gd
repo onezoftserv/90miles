@@ -67,6 +67,7 @@ func test_a_rejoined_player_swims_away_under_their_current_peer() -> void:
 	for i: int in rejoined.inventory.slots.size():
 		var slot := rejoined.inventory.slots[i]
 		if not slot.is_empty() and slot.item_id == &"binoculars":
+			ItemUser.use(rejoined, i, 0)  # the first press only warns who stays (uno-se-apura)
 			ItemUser.use(rejoined, i, 0)
 			break
 	assert_eq(started.size(), 1, "the swim starts")
@@ -81,6 +82,7 @@ func test_a_rejoined_player_starts_a_route_by_peer_lookup() -> void:
 	WeatherManager.sky.weather.apply(&"calm", 100.0, &"", -1.0)
 	rejoined.inventory.add(&"binoculars", 1)
 	rejoined.meters.energy = 100.0
+	routes.start_for(9, &"binoculars_swim")  # the first press only warns who stays (uno-se-apura)
 	assert_true(routes.start_for(9, &"binoculars_swim"))
 	assert_eq(routes.route_left_by(9), &"binoculars_swim")
 
@@ -90,6 +92,7 @@ func test_a_player_who_left_and_rejoins_is_still_gone() -> void:
 	WeatherManager.sky.weather.apply(&"calm", 100.0, &"", -1.0)
 	swimmer.inventory.add(&"binoculars", 1)
 	swimmer.meters.energy = 100.0
+	routes.start_for(7, &"binoculars_swim")  # the first press only warns who stays (uno-se-apura)
 	assert_true(routes.start_for(7, &"binoculars_swim"))
 	session._rebind_body(7, 9)
 	assert_eq(routes.route_left_by(9), &"binoculars_swim", "the departure follows the body")

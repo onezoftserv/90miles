@@ -39,7 +39,7 @@ const HOST_ID: int = 1
 const DISCOVER_EVERY_S: float = 1.0
 ## primera-hora: a launch a patrol boat would see is only a warning on the first press; a second
 ## press within this many seconds is the launch it sees (and the spot that follows).
-const SEEN_CONFIRM_S: float = 6.0
+const CONFIRM_S: float = 6.0
 ## Cells (4-neighbour steps) apart two sightings keep.
 const SIGHTING_APART_TILES: int = 4
 ## cada-cosa-a-mano: tiles a carrier keeps from the ground the raft lies on: twice the reach of a hand, so
@@ -105,6 +105,8 @@ var _discover_s: float = 0.0
 ## primera-hora, host: seconds of island time, and when each peer was last warned of the boat's sight.
 var _clock_s: float = 0.0
 var _seen_warned_s: Dictionary[int, float] = {}
+# uno-se-apura: the same for the warning of a friend who would stay ashore.
+var _leaves_warned_s: Dictionary[int, float] = {}
 
 var _session: CoopSession
 # las-nasas: the island's ground and size (place_sightings), where a granted carrier is put on the host.
@@ -647,8 +649,8 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		var seen_by: Creature = LaunchSight.seen_in(_session, sender.global_position)
 		if seen_by != null:
 			# primera-hora: the first press in the boat's sight is only the warning, as the prompt's
-			# (nothing spent, no spot); a second press within SEEN_CONFIRM_S is the launch it sees.
-			if not _confirms_seen(peer):
+			# (nothing spent, no spot); a second press within CONFIRM_S is the launch it sees.
+			if not _confirms(_seen_warned_s, peer):
 				var lit: bool = seen_by.data.patrol.searchlight_phases.has(_session.climate.phase)
 				_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEEN_LIGHT if lit else RouteRefusal.SEEN_DAY))
 				return false
@@ -662,6 +664,11 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		# rutas-claras: a swimmer who cannot ride hears which of their own rules fails (the energy).
 		if route.capacity_mode == RouteData.CapacityMode.PER_SWIMMER:
 			_refuse(peer, route_id, RouteRefusal.of_conditions(route.rider_requirements, sender))
+		return false
+	# uno-se-apura: a launch that would leave a friend ashore is only a warning the first time (nothing spent).
+	var left: Array[PlayerBody] = RouteStay.friends(_session, _on_island(), riders)
+	if not left.is_empty() and not _confirms(_leaves_warned_s, peer):
+		_warn_of(left, peer, route_id)
 		return false
 	# fishing-boat: the carrier may not stop; it is asked once an in-game hour, and a refusal spends nothing.
 	# la-candela-del-farallon: unless its sure conditions hold for the hailer (a beacon on the cliffs).
@@ -749,15 +756,24 @@ func _send_off(route: RouteData, anchor: Variant, riders: Array[PlayerBody]) -> 
 	_depart(route_id, peers)
 
 
-# primera-hora, host: true when `peer` was warned of the boat's sight within SEEN_CONFIRM_S, so this
-# press is the second; otherwise this press is the warning, and it is remembered.
-func _confirms_seen(peer: int) -> bool:
-	var warned_s: float = _seen_warned_s.get(peer, -INF)
-	if _clock_s - warned_s <= SEEN_CONFIRM_S:
-		_seen_warned_s.erase(peer)
+# primera-hora, uno-se-apura, host: true when `peer` was warned within CONFIRM_S (`book` keeps when), so
+# this press is the second; otherwise this press is the warning, and it is remembered.
+func _confirms(book: Dictionary[int, float], peer: int) -> bool:
+	var warned_s: float = book.get(peer, -INF)
+	if _clock_s - warned_s <= CONFIRM_S:
+		book.erase(peer)
 		return true
-	_seen_warned_s[peer] = _clock_s
+	book[peer] = _clock_s
 	return false
+
+
+# uno-se-apura, host: the first press of a launch that leaves friends ashore: whoever pressed reads who
+# stays, and each of those friends reads who is about to go.
+func _warn_of(left: Array[PlayerBody], peer: int, route_id: StringName) -> void:
+	var one: String = _session.player_name(peer_of(left[0]))
+	_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.LEAVES, StringName(one)) if left.size() == 1 else RouteRefusal.reason(RouteRefusal.LEAVES_MORE, &"", left.size()))
+	for friend: PlayerBody in left:
+		_refuse(peer_of(friend), route_id, RouteRefusal.reason(RouteRefusal.GOING, StringName(_session.player_name(peer))))
 
 
 ## tarp-sail, gulf-stream: what a launch asked of `route` by `sender` sails. A launch from the built
@@ -777,6 +793,13 @@ func launch_route(route: RouteData, sender: PlayerBody, boarding: Array[PlayerBo
 		if RouteLauncher.can_start(other, sender, boarding if not boarding.is_empty() else _boarding(other, sender, _structure_at(other))):
 			return other
 	return route
+
+
+## Whether `sender`, and whoever would board with them, could leave on the raft's variant `route_id` now
+## (`launch_route`): offered, found, and with all it asks.
+func variant_holds(route_id: StringName, sender: PlayerBody) -> bool:
+	var route: RouteData = _route(route_id)
+	return route != null and sender != null and is_discovered(route_id) and RouteLauncher.can_start(route, sender, _boarding(route, sender, _structure_at(route)))
 
 
 # lo-que-dice-la-mar: who would ride `route` with `sender` leaving from `anchor` (null: nowhere yet), the

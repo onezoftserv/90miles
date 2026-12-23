@@ -31,6 +31,9 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 @export var warning_min_s: float = 12.0
 ## Seconds after the wave leaves the nest at which every raider still out goes home.
 @export var raid_length_s: float = 90.0
+## ni-los-cangrejos: weathers that keep the crabs in their nest: no raid starts while one blows, and one that is
+## out goes home.
+@export var den_weather_ids: Array[StringName] = []
 
 @export_group("Wave")
 ## Raiders per player at ramp stage 0 (the token raid of the first raided island).
@@ -56,8 +59,8 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 ## los-cangrejos-hacen-cola: pinches all the thieves of a kind on an island give one player, however
 ## many beaches they came out on: 6 crabs × 3, a beach's worth.
 @export var thief_bites_per_player: int = 18
-## A player standing within this many tiles of a beached raft is out of the raiders' reach, and no
-## raider steps closer to the raft than this.
+## A player standing anywhere on a beached raft, or within this many tiles of the cell she sails from, is out of
+## the raiders' reach, and no raider steps there (CreatureWorld.on_raft).
 @export var raft_safe_tiles: float = 1.25
 ## la-chismosa: a lit lamp, torch or flare holds raiders out of its own crab radius (LightKind), as
 ## a lit fire holds them out of its light. false: raiders ignore lamps.
@@ -92,6 +95,11 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 @export var warning_sound_id: StringName = &"raid_near"
 ## los-avisos: and the end of it: the last of the wave is dead or back in the sand.
 @export var over_sound_id: StringName = &"raid_over"
+
+
+## The one the game ships: what every peer reads.
+static func standard() -> ThreatTuning:
+	return load(STANDARD_PATH) as ThreatTuning
 
 
 ## Whether island `index` (1-based) of the run has a nest and a raid.

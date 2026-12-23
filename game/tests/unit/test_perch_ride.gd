@@ -291,3 +291,18 @@ func test_a_4_player_final_crossing_places_it_and_pays_each_player_once() -> voi
 	for peer: int in [1, 2, 3, 4]:
 		var morale: float = riders.crossing.body_of(peer).meters.morale
 		assert_eq(morale, 70.0, "player %d: +10 from the gull once, +5 from each bird" % peer)
+
+
+# lo-que-no-responde: a press while it circles, hops or waits over a swimmer does nothing, so none is offered.
+func test_it_is_offered_only_from_a_head() -> void:
+	var riders := _crossing()
+	var gull := _gull(riders)
+	_run(riders, 1.0)
+	gull._physics_process(0.0)
+	assert_false(gull.interactable.enabled, "circling")
+	_until_perched(riders)
+	gull._physics_process(0.0)
+	assert_true(gull.interactable.enabled, "on the head")
+	gull.shoo(riders.crossing.body_of(1))
+	gull._physics_process(0.0)
+	assert_false(gull.interactable.enabled, "sent off it")

@@ -50,11 +50,11 @@ func _log(perfil: Perfil, landed: bool, seconds: int, cause: String = "", more: 
 func test_the_words_of_a_landing() -> void:
 	assert_eq(JourneyStrip.words_for(_landing(2554.0, 0)), "Milla 90 de 90. Se acabó el mar.", "the first is only that")
 	assert_eq(JourneyStrip.words_for(_landing(1808.0, 1960)), "Milla 90 de 90. ¡Tu viaje más rápido! Antes: 32:40.")
-	assert_eq(JourneyStrip.words_for(_landing(2155.0, 1631)), "Milla 90 de 90. Tu viaje más rápido: 27:11.")
-	assert_eq(JourneyStrip.words_for(_landing(1631.0, 1631)), "Milla 90 de 90. Tu viaje más rápido: 27:11.", "the same is no record")
+	assert_eq(JourneyStrip.words_for(_landing(2155.0, 1631)), "Milla 90 de 90. Tu viaje más rápido sigue siendo el de 27:11.")
+	assert_eq(JourneyStrip.words_for(_landing(1631.0, 1631)), "Milla 90 de 90. Tu viaje más rápido sigue siendo el de 27:11.", "the same is no record")
 	# "Duración" shows whole seconds gone by, and so does everything it is compared with.
 	assert_eq(JourneyStrip.words_for(_landing(1630.7, 1631)), "Milla 90 de 90. ¡Tu viaje más rápido! Antes: 27:11.")
-	assert_eq(JourneyStrip.words_for(_landing(1631.7, 1631)), "Milla 90 de 90. Tu viaje más rápido: 27:11.")
+	assert_eq(JourneyStrip.words_for(_landing(1631.7, 1631)), "Milla 90 de 90. Tu viaje más rápido sigue siendo el de 27:11.")
 	var with_people := _landing(1808.0, 1960)
 	with_people.first_with_people = true
 	assert_eq(JourneyStrip.words_for(with_people), "Milla 90 de 90. ¡Primera vez con gente de los cayos!", "people before the clock")

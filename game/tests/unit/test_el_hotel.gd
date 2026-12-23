@@ -29,8 +29,8 @@ const HOUSE: StringName = &"casa_de_la_familia"
 const POOL_WATER: StringName = &"agua_de_piscina"
 const BOILED: StringName = &"agua_hervida"
 const INDEX: int = 5
-const LINE_ES: String = "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro."
-const LINE_EN: String = "A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside."
+const LINE_ES: String = "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro conmigo adentro."
+const LINE_EN: String = "A half-built hotel! If it's stood this many hurricanes, it'll stand one more with me inside."
 ## Run seeds whose storm key at island 5 draws the hotel, and the standard (ChainVariants.pick on the
 ## shipped weights; the tests below check them).
 const HOTEL_SEED: int = 2

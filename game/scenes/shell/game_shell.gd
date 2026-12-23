@@ -907,7 +907,10 @@ func _continue(request: NetRequest) -> void:
 func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
-	if not _going_on.is_empty():
+	if _going_on.is_empty():
+		# A kept trip deals the clothes its own people had in it, below, and nobody else's before theirs.
+		session.looks_away.assign(settings.crew)
+	else:
 		# a-las-claras: a run left for later is still the group's, with what they had behind them.
 		var behind: Vector3i = _going_on.get("group", Vector3i.ZERO)
 		_party_runs = behind.x
@@ -936,6 +939,7 @@ func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 # The host's run has begun, everybody who was in the lobby in it.
 func _on_party_begun() -> void:
 	_enter_run()
+	_remember_crew()
 	if not _going_on.is_empty():
 		_going_on = {}
 		var saving := RunSaveKeeper.of(session) as PartySaveKeeper
@@ -1566,7 +1570,7 @@ func _enter_run() -> void:
 	menu.language_changed.connect(apply_language)
 	menu.keys_changed.connect(apply_keys)
 	menu.volume_changed.connect(apply_volume)
-	# sound-pass: this peer's cues; freed with the HUD, which stops every loop when the run ends.
+	# sound-pass: this peer's cues; freed with the HUD, which lets the run's loops go out when the run ends.
 	var sounds := RunSounds.new()
 	hud.add_child(sounds)
 	sounds.bind(session, session.multiplayer.get_unique_id(), hud.needle)
@@ -1725,11 +1729,21 @@ func _end_run() -> void:
 	sea_mile = 0
 	_giving_up = false
 	if session != null:
+		_remember_crew()
 		session.free()
 		session = null
 	if island != null:
 		island.free()
 		island = null
+
+
+# cual-es-cual, the host: the colour of everybody who played here, for the next time (a client's session holds none).
+func _remember_crew() -> void:
+	var before: Dictionary[String, int] = settings.crew.duplicate()
+	for id: String in session.looks_away:
+		settings.remember_seat(id, session.looks_away[id])
+	if settings.crew != before or settings.crew.keys() != before.keys():
+		settings.save()
 
 
 func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:

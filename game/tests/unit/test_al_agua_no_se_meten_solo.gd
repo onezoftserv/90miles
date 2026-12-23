@@ -69,12 +69,13 @@ func test_solo_food_in_the_water_is_let_be() -> void:
 	assert_eq(item.count, 2)
 
 
-func test_solo_one_the_tide_catches_walks_out() -> void:
+# (One the tide itself catches is put on dry ground by the tide: TideKeeper.)
+func test_solo_one_that_stands_in_the_water_walks_out() -> void:
 	var crab := rig.creature(&"land_crab", Vector2i(SHORE - 1, 15))
 	for y: int in CreatureRig.SIZE.y:
 		for x: int in [SHORE - 1, SHORE - 2]:
 			rig.world.nav.set_tide_cell(Vector2i(x, y), DataEnums.Terrain.SHALLOWS)
-	assert_true(_wet(crab), "the tide came in under it")
+	assert_true(_wet(crab), "it stands in the water")
 	rig.run(3.0)
 	assert_false(_wet(crab), "and it is out in three seconds")
 	assert_lt(CreatureNav.cell_of(crab.position).x, SHORE - 2)

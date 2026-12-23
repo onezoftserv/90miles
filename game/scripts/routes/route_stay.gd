@@ -1,9 +1,9 @@
 class_name RouteStay
 extends RefCounted
 ## la-tabla (inventory-hud "Launch warning"): who a launch started from a carried item (the rigged
-## board) would leave ashore, for the item line's warning before the use: each teammate on the island
-## standing within the route's boarding radius of the sender who could not ride (no board of their
-## own, bleeding), then each companion the launch would leave (a-bordo's `staying_names`, found by its
+## board) would leave ashore, for the item line's warning before the use: each friend on the island who would
+## not ride (far off, no board of their own, bleeding: `friends`), then each companion the launch would leave
+## (a-bordo's `staying_names`, found by its
 ## group). Read on the state this peer sees; it never refuses the launch.
 
 
@@ -15,6 +15,26 @@ static func route_of(item: ItemData, use_index: int) -> RouteData:
 		if effect.kind == EffectData.Kind.START_ROUTE and not effect.ref_id.is_empty():
 			return GameState.content.get_entry(&"routes", effect.ref_id) as RouteData
 	return null
+
+
+## uno-se-apura: the friends among `candidates` whom a launch with `riders` would leave ashore though they
+## could still come: living, in play, free and connected. One who is down counts: they need the others most.
+static func friends(run_session: CoopSession, candidates: Array[PlayerBody], riders: Array[PlayerBody]) -> Array[PlayerBody]:
+	var left: Array[PlayerBody] = []
+	for other: PlayerBody in candidates:
+		if other == null or riders.has(other) or other.meters.dead or other.captive or other.taken:
+			continue
+		var peer: int = run_session.peer_of(other)
+		if not run_session.off_island(peer) and not run_session.is_dropped(peer):
+			left.append(other)
+	return left
+
+
+## uno-se-apura: `names` as they are said: "Papo", "Papo y chela", "Papo, chela y Yuni".
+static func said(names: PackedStringArray, locale: String) -> String:
+	if names.size() < 2:
+		return "".join(names)
+	return ", ".join(names.slice(0, -1)) + MissingForUse.AND["en" if locale.begins_with("en") else "es"] + names[-1]
 
 
 ## The names, in `locale`, of who would stay if `sender` started `route` where they stand now.
@@ -29,11 +49,8 @@ static func names(route: RouteData, sender: PlayerBody, run_session: CoopSession
 			candidates.append(other)
 	var anchor: Vector2 = sender.global_position
 	var riders: Array[PlayerBody] = RouteLauncher.riders(route, sender, candidates, anchor)
-	var radius_px: float = RouteLauncher.board_radius_px(route, candidates)
-	for other: PlayerBody in candidates:
-		if other == sender or riders.has(other) or other.meters.dead:
-			continue
-		if other.global_position.distance_to(anchor) <= radius_px:
+	for other: PlayerBody in friends(run_session, candidates, riders):
+		if other != sender:
 			found.append(run_session.player_name(run_session.peer_of(other)))
 	if not sender.is_inside_tree():
 		return found

@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://scripts/ui/map_tuning.gd" id="1_map"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/chart_you.png" id="m_you"]
-[ext_resource type="Texture2D" path="res://assets/art/ui/chart_mate.png" id="m_mate"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/chart_raft.png" id="m_raft"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/chart_bench.png" id="m_bench"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/chart_shelter.png" id="m_shelter"]
@@ -42,7 +41,6 @@ terrain_inks = Dictionary[int, Color]({
 charted_alpha = 0.45
 mark_art = Dictionary[StringName, Texture2D]({
 &"you": ExtResource("m_you"),
-&"mate": ExtResource("m_mate"),
 &"raft": ExtResource("m_raft"),
 &"bench": ExtResource("m_bench"),
 &"shelter": ExtResource("m_shelter"),
@@ -62,7 +60,6 @@ words = Dictionary[StringName, PackedStringArray]({
 &"at_sea": PackedStringArray("En el mar", "At sea"),
 &"no_island": PackedStringArray("Sin isla a la vista", "No island in sight"),
 &"you": PackedStringArray("Tú", "You"),
-&"mate": PackedStringArray("Los tuyos", "Your party"),
 &"raft": PackedStringArray("Balsa", "Raft"),
 &"bench": PackedStringArray("Banco", "Bench"),
 &"shelter": PackedStringArray("Refugio", "Shelter"),

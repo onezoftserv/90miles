@@ -132,7 +132,7 @@ When something that did not fit in a rider's bag goes over the side, `drop_plop`
 - **THEN** both hear one `drop_plop`, the host a softer one
 
 ### Requirement: A vessel nearly gone is heard
-When what is left of the vessel this peer's player rides falls to `weak_share` of its whole, where its bar turns red, `hull_weary` SHALL be heard once, `weak_after_s` later, and again only after it was mended to more than `weak_rearm_share`. It SHALL NOT be heard for the blow that breaks the vessel, for one afloat again after a break, for one already so low when first seen, nor on a route with no hull. On a route with a board for each rider it SHALL be one's own board's. What carries the riders and is alive does not come apart: as it dives, `big_splash` SHALL be heard and `raft_break` SHALL NOT.
+When what is left of the vessel this peer's player rides falls to `weak_share` of its whole, where its bar turns red, `hull_weary` SHALL be heard once, `weak_after_s` later, and again only after it was mended to more than `weak_rearm_share`. It SHALL NOT be heard for the blow that breaks the vessel, for one afloat again after a break, for one already so low when first seen, nor on a route with no hull. On a route with a board for each rider it SHALL be one's own board's. What carries the riders and is alive does not come apart: when its strength runs out it dives, and `big_splash` SHALL be heard in place of `raft_break` ("A living carrier dives").
 
 #### Scenario: Solo, the last quarter
 - **GIVEN** one offline player on a raft at 40 % of its planks

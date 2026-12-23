@@ -155,6 +155,8 @@ func test_a_friend_on_a_phone_is_heard_to_walk_evenly() -> void:
 	steps.set_process(false)
 	steps.bind(crossing.session(), CoopSession.HOST_ID)
 	var friend := crossing.body_of(2)
+	# From beside the one who hears, for the whole walk to be within earshot.
+	friend.position = crossing.body_of(CoopSession.HOST_ID).position + Vector2(8.0, 0.0)
 	var heard_at: Array[int] = []
 	for i: int in range(1, 65):
 		friend.drawn_off.x += 2.0

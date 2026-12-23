@@ -166,7 +166,7 @@ func test_with_three_teammates_every_arrow_says_whose_it_is() -> void:
 		taken.append(mark.name_rect)
 		taken.append(mark.rect)
 		var ink: Color = TeammateBlock.chip_color(host.body(mark.peer_id).look_slot)
-		assert_eq(mark.ink, ink.lerp(Color.WHITE, hud.teammate_pointers.tuning.name_lighten), "in the colour of their square in the list")
+		assert_eq(mark.ink, ink.lerp(Color.WHITE, TeammateBlock.NAME_LIGHTEN), "in the colour of their square in the list")
 	names.sort()
 	assert_eq(names, ["Chelita", "Papo", "Tito"] as Array[String], "the start of a long name is enough")
 	# All to the south, side by side: con-nombre-y-apellido: one's whole name read as the name of all, so each has

@@ -58,16 +58,25 @@ static func ground_fits(cell: Vector2i, recipe: RecipeData, terrain: TerrainQuer
 
 ## aqui-no (crafting-inventory "The ground says why not"): why `recipe`'s structure may not go on `cell`, as a
 ## HudText refusal key, for a cell `ground_fits` refused: water, the tide's sand, a ground it does not take, or
-## something else standing too close.
+## something else standing too close; `ground_none` where no dry cell of the island takes it (the buoy).
 static func ground_refusal(cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery) -> StringName:
 	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
+	if not _has_ground(recipe, terrain):
+		return &"ground_none"
 	if TerrainQuery.is_water(ground):
-		return &"light_water"
+		return &"ground_water"
 	if is_tidal(cell, terrain):
 		return &"ground_tide"
 	if NO_FOOTING.has(ground) if recipe.placement_terrain.is_empty() else not recipe.placement_terrain.has(ground):
 		return &"ground_wrong"
 	return &"ground_near"
+
+
+static func _has_ground(recipe: RecipeData, terrain: TerrainQuery) -> bool:
+	var grid := terrain as GridTerrain
+	if grid == null or grid.cells.is_empty() or recipe.placement_terrain.is_empty() or recipe.placement_terrain.has(grid.default_terrain):
+		return true
+	return grid.cells.keys().any(func(cell: Vector2i) -> bool: return recipe.placement_terrain.has(grid.cells[cell]) and not grid.tidal.has(cell))
 
 
 ## la-marea-baja: whether the sea takes `cell` back at times (sand the low tide or the king tide

@@ -48,6 +48,12 @@ func interact_priority() -> int:
 	return -1
 
 
+## lo-que-no-responde: only a gull on a head can be sent off it. While it circles, hops or waits over a
+## swimmer a press would do nothing, so nothing is offered.
+func can_interact(_creature: Creature) -> bool:
+	return state == State.PERCH
+
+
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if world.crossing == null:
 		return

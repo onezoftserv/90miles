@@ -399,12 +399,6 @@ func has_own_interaction() -> bool:
 	return _interactive and brain != null and brain.can_interact(self)
 
 
-## lo-que-cuesta: the line that says why its own verb would do nothing for `by` now (too tired to kick a nest in),
-## or &"" (InteractPrompt.waiting_lines).
-func wait_key(by: Node) -> StringName:
-	return brain.wait_key(self, by) if has_own_interaction() and CreatureHandle.holds_for(data, by) else &""
-
-
 # Host: its stir meter hears the world's noises.
 func _listen() -> void:
 	if _listening or world == null or not is_instance_valid(world.events):
@@ -416,6 +410,14 @@ func _listen() -> void:
 func _on_world_noise(at: Vector2, radius_tiles: float, source: StringName) -> void:
 	if stir != null and data != null and data.stir != null:
 		stir.hear(self, at, radius_tiles, source)
+
+
+## lo-que-no-responde (InteractPrompt.waiting_lines): why `by`'s press on it would do nothing now, or "". What
+## the player gives it from the hand is always taken.
+func wait_key(by: Node) -> StringName:
+	if brain == null or not by is PlayerBody or not _interactive or Feeding.held_counter(self, by) != null:
+		return &""
+	return brain.wait_key(by as PlayerBody)
 
 
 ## A player shoos it from `by`; true if it fled. Out of reach (the counter's radius) is refused.

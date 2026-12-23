@@ -88,6 +88,9 @@ func _opens_a_way_out(weather: WeatherData) -> bool:
 	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
 	if routes == null:
 		return false
+	# dormido-no-muerde: who can ride the Gulf Stream has a shorter crossing, and a breeze takes its place.
+	if routes.variant_holds(InteractPrompt.STREAM_ROUTE, session.body(local_peer)):
+		return false
 	for route: RouteData in routes.offered:
 		if route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.starter_id != BuildSite.RAFT:
 			continue

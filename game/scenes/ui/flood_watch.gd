@@ -64,6 +64,12 @@ func hint(locale: String = Habla.locale) -> String:
 	return word if left < 0.0 or keeper.tuning == null else keeper.tuning.flood_window(word, left, locale)
 
 
+## la-cuenta-no-se-tapa: whether the bar still has time left, which the hint counts.
+func is_counting() -> bool:
+	var keeper: TideKeeper = _keeper()
+	return keeper != null and keeper.bar_floods and keeper.bar_left_s() >= 0.0
+
+
 ## One frame of reading: a new step breaks its wave at once and is told once, when the picture is `clear`
 ## and no screen is over the run; a fall (a new island) is quiet, and so is a step on a bar already left.
 func step(clear: bool = true) -> void:

@@ -32,6 +32,11 @@ func can_interact(_creature: Creature) -> bool:
 	return state == State.QUIET
 
 
+## lo-que-no-responde: a player with less energy than a kick costs reads why before holding.
+func wait_key(by: PlayerBody) -> StringName:
+	return &"no_strength" if by.meters.energy < ThreatTuning.standard().kick_energy else &""
+
+
 ## la-cangrejera-no-tapa (player-movement "A nest is a thing"): a mound of sand, not an animal to shoo:
 ## the nearest wins between it and what lies beside it.
 func interact_priority() -> int:
@@ -67,12 +72,6 @@ func energy_for(creature: Creature, _by: Node) -> float:
 		return 0.0
 	var threat: ThreatTuning = creature.world.threat if creature.world != null else load(ThreatTuning.STANDARD_PATH) as ThreatTuning
 	return threat.kick_energy
-
-
-## lo-que-cuesta: too tired to kick it in, which the host refuses.
-func wait_key(creature: Creature, by: Node) -> StringName:
-	var body := by as PlayerBody
-	return &"no_strength" if body != null and body.meters.energy < energy_for(creature, by) else &""
 
 
 ## The kick: refused unless the nest is QUIET and the player has the energy.

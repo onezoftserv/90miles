@@ -12,6 +12,8 @@ const SHADOW_FIELDS: Array[String] = [
 	# coop-networking "Disconnect handling": every peer knows a dropped player (dropped-teammate-state).
 	"PlayerNet:net_dropped",
 	"PlayerNet:net_energy",
+	# uno-se-apura: every peer knows a teammate who left the keyboard.
+	"PlayerNet:net_idle",
 	"PlayerNet:net_model_state",
 	"PlayerNet:net_movement",
 	"PlayerNet:net_position",

@@ -6,7 +6,8 @@ extends Node
 ## and (la-marea-viva) once before each king tide comes in on this peer's island (TideKeeper).
 ## la-cueva-avisa (weather-daynight "The cave's tide is told"): near a cave with an inner chamber the
 ## player says, once an island each, that it is under water or that the low tide opened it; in there, that
-## the water is coming in; and, caught by it, what it took.
+## the water is coming in; and, caught by it, what it took. hueco-entre-piedras: where there is no cave (the
+## coast cay, the lighthouse) the chamber is told as what it is there, a hollow in the rocks.
 ## In a bubble only this peer sees, or on the notice row when the player cannot speak. Drawing only:
 ## it writes nothing to the run.
 
@@ -108,10 +109,12 @@ func _follow_cave(keeper: TideKeeper) -> void:
 		return
 	if keeper.low and not _cave_open_said:
 		_cave_open_said = true
-		_say(player, text.line(&"cave_open", locale), &"cave_open")
+		var open: StringName = &"cave_open" if keeper.in_cave else &"hollow_open"
+		_say(player, text.line(open, locale), open)
 	elif not keeper.low and not _cave_shut_said and not _cave_open_said:
 		_cave_shut_said = true
-		_say(player, text.line(&"cave_shut", locale), &"cave_shut")
+		var shut: StringName = &"cave_shut" if keeper.in_cave else &"hollow_shut"
+		_say(player, text.line(shut, locale), shut)
 
 
 # The flood caught this peer's player in the chamber: said with what it took from their hand.

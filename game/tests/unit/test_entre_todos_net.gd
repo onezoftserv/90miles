@@ -62,6 +62,8 @@ func test_two_friends_do_not_fetch_the_same_tubes() -> void:
 	host.body(papo).meters.downed = true
 	assert_eq(_goal(host, 1).step, Objective.Step.RAISE, "first things first (de-a-dos)")
 	host.body(papo).captive = true
+	assert_eq(_goal(host, 1).step, Objective.Step.FREE, "the guard has him: that first (uno-se-apura)")
+	host.body(papo).captive_aboard = true
 	assert_eq(_goal(host, 1).line, "Arma la balsa: 0/2 cámaras")
 
 

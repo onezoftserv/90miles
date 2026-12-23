@@ -5,6 +5,7 @@ extends GutTest
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const LEAD: String = "Pa' que no te pase otra vez: "
 const LEAD_AGAIN: String = "Otra vez la misma piedra. A ver si con esto: "
+const LEAD_TOLD: String = "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
 const COAST: StringName = &"coast_cay"
 
 var settings_path: String = UserTmp.path("test_lo_prometido_es_deuda_settings.cfg")
@@ -130,7 +131,7 @@ func test_being_taken_home_teaches_something_new_each_time() -> void:
 		shell.back_to_title()
 		shell.free()
 	var told: Array[DialogueLineData] = DeathLines.tips_of(DeathLines.RETURNED, GameState.content)
-	assert_eq(tips, [LEAD + told[0].text_es, LEAD_AGAIN + told[1].text_es, LEAD_AGAIN + told[0].text_es] as Array[String])
+	assert_eq(tips, [LEAD + told[0].text_es, LEAD_AGAIN + told[1].text_es, LEAD_TOLD + told[0].text_es] as Array[String])
 
 
 func test_whoever_arrives_gets_no_tip() -> void:

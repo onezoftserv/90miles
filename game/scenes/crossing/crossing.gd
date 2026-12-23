@@ -41,6 +41,10 @@ const BOARD_STEP_TILES: int = 3
 const ORIGIN_Y_PX: float = -4096.0
 const ORIGIN_STEP_PX: float = 1024.0
 const SPACING_PX: float = 8.0
+## cual-es-cual: how far from one rider of a party to the next, and the most from the first to the last: past it a
+## worn raft has lost its boards.
+const PARTY_SPACING_PX: float = 14.0
+const PARTY_ROW_PX: float = 34.0
 ## Just outside the deck edge: where a swimmer pushed off the deck ends up.
 const EDGE_GAP_PX: float = 1.0
 ## lo-que-falta-por-decir: how much of the sea's top and bottom lies under the HUD (the goal, the crossing's bar
@@ -1768,7 +1772,7 @@ func _enter_rider(peer: int, index: int) -> void:
 	if body == null:
 		return
 	_bind_body(body)
-	body.global_position = _spot(index) if aboard else deck_center() + Vector2(0.0, (index - 1.5) * SPACING_PX)
+	body.global_position = _spot(index) if aboard else deck_center() + Vector2(0.0, _apart(index))
 	_apply_flags()
 
 
@@ -2376,7 +2380,15 @@ func _deck_cells() -> Rect2i:
 
 
 func _deck_spot(index: int) -> Vector2:
-	return deck_center() + Vector2((index - 1.5) * SPACING_PX, 0.0)
+	return deck_center() + Vector2(_apart(index), 0.0)
+
+
+# How far from the middle rider slot `index` starts. cual-es-cual: a party in a row round the middle, or the two in
+# front hide the one behind them; alone, where a crossing always began.
+func _apart(index: int) -> float:
+	if _peers.size() < 2:
+		return -1.5 * SPACING_PX
+	return (index - (_peers.size() - 1) / 2.0) * minf(PARTY_SPACING_PX, floorf(PARTY_ROW_PX / (_peers.size() - 1)))
 
 
 # Where rider slot `index` stands aboard: the middle of their board, or their spot on the deck.

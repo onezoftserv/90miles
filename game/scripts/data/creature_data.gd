@@ -156,6 +156,10 @@ enum BossKind {
 ## change with the dark; empty says the line above at any hour.
 @export_multiline var night_sight_line_es: String = ""
 @export_multiline var night_sight_line_en: String = ""
+## un-tiburon-y-sangrando: what they say instead when they are bleeding that first time, for a kind that
+## goes for blood; it comes before the night's. Empty says the line of the hour.
+@export_multiline var bleeding_sight_line_es: String = ""
+@export_multiline var bleeding_sight_line_en: String = ""
 ## la-lancha-con-foco: a big kind that keeps its distance is seen as soon as it is well inside the
 ## view (AlbumKeeper.VIEW_TILES), not at a creature's few tiles.
 @export var seen_from_afar: bool = false
@@ -378,6 +382,9 @@ enum BossKind {
 ## lo-armado-cumple (NIGHT_THIEF): a lit lamp, torch or flare holds it out of its own crab
 ## radius (LightKind), as a lit fire holds it out of its light. false: it minds only a fire (the ship's rat).
 @export var fears_lamps: bool = false
+## la-balsa-es-refugio (NIGHT_THIEF): it never climbs a beached raft (CreatureWorld.on_raft): no food on her is
+## for it, and nobody aboard is pinched. false: it walks over her (the ship's rat). Raiders and dogs never do.
+@export var keeps_off_rafts: bool = false
 ## cada-cual-en-su-cubierta (PATROL_CIRCLE_STRIKE): how many times faster than `speed_tiles_s` it swims
 ## to where it was called (`PatrolCircleStrike.call_to`), until it is there or has somebody to circle.
 @export var called_speed_mult: float = 1.0

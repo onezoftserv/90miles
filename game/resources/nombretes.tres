@@ -232,7 +232,7 @@ least = 2
 name_es = "Cara Conocida"
 name_en = "Familiar Face"
 why_es = "los guardias le echaron el ojo %d veces. Ya casi saludan."
-why_en = "the guards laid eyes on them %d times. They almost wave by now."
+why_en = "got spotted by the guards %d times. They almost wave by now."
 
 [sub_resource type="Resource" id="nombrete_23"]
 script = ExtResource("2_row")

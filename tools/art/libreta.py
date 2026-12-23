@@ -203,16 +203,6 @@ MARKS = {
         "..prp..",
         "...p...",
     ),
-    "chart_mate.png": (
-        ".ppppp.",
-        "piiiinp",
-        "pi11inp",
-        "pi11inp",
-        "piiinnp",
-        ".pinnp.",
-        "..pnp..",
-        "...p...",
-    ),
     "chart_raft.png": (
         "...pp....",
         "...p1p...",

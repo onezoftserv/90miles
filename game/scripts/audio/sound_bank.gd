@@ -44,8 +44,9 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## Each step's level on top of the last one's, in dB: a higher blip cuts through more, so it is softer.
 @export var pickup_step_db: float = -1.0
 ## How far a run may be tuned from the file's pitch, as a share of it, drawn once a run. The bank entry's own spread
-## is 0: with a new one for each blip the scale would be out of tune.
-@export_range(0.0, 0.5, 0.01) var pickup_spread: float = 0.04
+## is 0: with a new one for each blip the scale would be out of tune. a-tono: a sixth of a semitone, for more is out
+## of tune with the music.
+@export_range(0.0, 0.5, 0.01) var pickup_spread: float = 0.01
 
 @export_group("Low thirst")
 ## thirst_low plays when thirst falls to this or less: the Sed bar's pulse step (MeterBar.CRITICAL_LOW).
@@ -89,6 +90,11 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## la-vitrola: the level (0 to 1) from which a score asked for takes the turn of those under it (SoundData.turn).
 ## A radio heard from far off, under this, silences nobody.
 @export_range(0.0, 1.0) var turn_level: float = 0.1
+## a-tono: the level (0 to 1) from which a score is heard well enough for a tune to be in its key (SoundData.key_step).
+@export_range(0.0, 1.0) var key_level: float = 0.3
+## a-tono: seconds over which a run's loops go out as it ends (AudioManager.stop_run_loops), but for one whose own fade
+## is shorter.
+@export var run_out_s: float = 1.5
 
 @export_group("Ambience")
 ## Loop levels (0 to 1, on top of each loop's bank level).
@@ -179,6 +185,10 @@ func problems() -> PackedStringArray:
 			found.append("%s goes round, so it has one take" % sound.id)
 		if sound.loop != loops(sound.stream, sound.loop):
 			found.append("%s's loop flag is %s but its file %s" % [sound.id, sound.loop, "loops" if sound.loop == false else "does not loop"])
+		if sound.in_c and sound.loop:
+			found.append("%s goes round, so it follows no key" % sound.id)
+		if sound.key_step != 0 and not (sound.loop and sound.bus == SoundData.Bus.MUSIC):
+			found.append("%s is no score, so it has no key" % sound.id)
 	return found
 
 

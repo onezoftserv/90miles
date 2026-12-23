@@ -55,6 +55,7 @@ signal pressed_on_nothing
 ## la-otra-salida: the raft's sail, the crossing it is for and the weather that one needs.
 const SAIL_FITTING: StringName = &"raft_vela"
 const SAIL_ROUTE: StringName = &"tarp_sail"
+const STREAM_ROUTE: StringName = &"gulf_stream"
 const BREEZE: StringName = &"brisa"
 ## aqui-no: seconds a prompt has to be gone for a press to be about nothing it offered.
 const OFFER_GONE_S: float = 1.0
@@ -214,6 +215,9 @@ static func head_parts(on: Interactable, by: Node, key: String, words: HudText, 
 	if not verb.is_empty():
 		lead = "%s %s" % [lead, verb]
 	var named: String = "" if on.hides_contents else on.prompt_target(by, locale)
+	# pa-remendar: "[E] Recoger el cancionero". A person's or an animal's name keeps its capital.
+	if on.get_parent() is WorldItem:
+		named = Habla.inside(named)
 	if named.is_empty():
 		# inventory-hud "Vessel words in crossing prompts" (menu-clarity design D8): the route's
 		# own vessel first ("tie_down.car"), else the plain words (the raft's).
@@ -328,13 +332,14 @@ static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSessio
 
 
 ## la-otra-salida (ui-shell "The sail and the breeze"): with the sail fitted, on an island that has the crossing
-## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too.
-static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too. Not a word
+## where `player` could ride the Gulf Stream: that crossing is the shorter one, and a breeze takes its place.
+static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String, player: PlayerBody = null) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if raft == null or run_session == null or run_session.climate == null or not raft.fittings.has(SAIL_FITTING):
 		return shown
 	var routes := run_session.get_node_or_null(^"Routes") as IslandRoutes
-	if routes != null and routes.offers(SAIL_ROUTE):
+	if routes != null and routes.offers(SAIL_ROUTE) and not routes.variant_holds(STREAM_ROUTE, player):
 		shown.append(words.line(&"sail_breeze" if run_session.climate.weather_id == BREEZE else &"sail_calm", locale))
 	return shown
 
@@ -497,30 +502,48 @@ static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession
 	return PackedStringArray([words.line(&"raft_board", locale) % words.line(VariantWatch.heading_key(way), locale)])
 
 
+## pa-remendar (inventory-hud "The launch says where the mending is"): the line the launch prompt of `raft` adds while
+## the goal on the island `island` is to mend her. The launch answers round her own cell and the mending all over the
+## rest of her, so whoever came to mend and stopped there set off on a raft that falls apart.
+static func mend_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, island: IslandLayoutData, words: HudText, locale: String) -> PackedStringArray:
+	if player == null or run_session == null or raft.work_point == null:
+		return PackedStringArray()
+	var goal := Objective.from(run_session, run_session.peer_of(player), island, words, locale)
+	var way: Vector2i = CreatureNav.cell_of(raft.work_point.global_position) - CreatureNav.cell_of(player.global_position)
+	if goal.step != Objective.Step.MEND or way == Vector2i.ZERO:
+		return PackedStringArray()
+	return PackedStringArray([words.line(&"raft_mend", locale) % words.line(VariantWatch.heading_key(way), locale)])
+
+
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
 ## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_PX, are
-## counted ("Se quedan 3 compañeros"). None when everyone boards. The keeper is found by its group.
+## counted ("Se quedan 3 compañeros"). uno-se-apura: the friends who play and would stay are named before
+## them, wherever they are on the island. None when everyone boards. The keeper is found by its group.
 ## It never refuses the launch.
 static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if route == null or player == null or run_session == null or not player.is_inside_tree():
-		return shown
-	var keeper: Node = null
-	for node: Node in player.get_tree().get_nodes_in_group(&"companion_keepers"):
-		if node.multiplayer == run_session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"staying_names"):
-			keeper = node
-			break
-	if keeper == null:
 		return shown
 	var candidates: Array[PlayerBody] = []
 	for peer: int in run_session.peer_ids():
 		var other := run_session.body(peer)
 		if other != null and not other.left_island:
 			candidates.append(other)
-	var riding: int = maxi(RouteLauncher.riders(route, player, candidates, anchor).size(), 1)
-	var names: PackedStringArray = keeper.call(&"staying_names", route, anchor, riding, locale)
+	var riders: Array[PlayerBody] = RouteLauncher.riders(route, player, candidates, anchor)
+	var names := PackedStringArray()
+	# uno-se-apura: the friends who would stay come first.
+	if not riders.is_empty():
+		for friend: PlayerBody in RouteStay.friends(run_session, candidates, riders):
+			names.append(run_session.player_name(run_session.peer_of(friend)))
+	var keeper: Node = null
+	for node: Node in player.get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer == run_session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"staying_names"):
+			keeper = node
+			break
+	if keeper != null:
+		names.append_array(keeper.call(&"staying_names", route, anchor, maxi(riders.size(), 1), locale))
 	var stays: String = stay_line(names, words, locale)
 	if not stays.is_empty():
 		shown.append(stays)
@@ -799,8 +822,9 @@ func tick(delta: float) -> void:
 	var raft := target.get_parent() as Raft
 	if raft != null and target == raft.interactable:
 		_facts = raft_facts(raft, text, _locale())
+		shown.append_array(mend_lines(raft, body, session, layout.call(), text, _locale()))
 		shown.append_array(raft_lines(raft, text, _locale()))
-		shown.append_array(sail_lines(raft, session, text, _locale()))
+		shown.append_array(sail_lines(raft, session, text, _locale(), body))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))

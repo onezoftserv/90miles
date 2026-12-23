@@ -86,6 +86,12 @@ And 24 more solo runs on the whole join, eight each by a learner, a novice and s
 
 The last two came from another thread playing the pages by hand. A first run could bank one point while the cheapest boost costs two, and the page offered nothing for it: it now says what the cheapest one costs. And a keepsake just won, taken out of the bag in Recuerdos, still read "Ya va en tu bulto." on the way back.
 
+## Forty runs in a row (2026-12-23)
+
+After all of the above, three careers of forty runs each on one profile: one player who does not learn, one who does, and that one again in English. Four readers went through every page and each of their 23 points was checked against the code: 15 were real (`cuarenta-viajes`). The pull holds for twelve to sixteen runs. From there the prizes run out, which v2's daily run and challenges are for, but some of the wear was ours: the libreta's lines about the night came back every eight runs while others were never read, the goal named only the first way off each cay, eleven landings lowered the sea's help with one same sentence, and seven landings were seven equal rows in the logbook. A rule that stays: **pools that turn together have sizes with no common factor** (the raft's joke 8, the line on land 9, the line of landing often 5), or their lines come round arm in arm.
+
+Six of those 120 runs stopped for ever. It was the test player only: its bag was full and it would not put anything down to pick up the last plank (mended in `bot-con-la-jaba-llena`).
+
 ## Looked at and left
 
 - **A score with a ranked table**, prizes for time played or at random: the references have them and they do not fit a crossing with friends.

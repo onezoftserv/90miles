@@ -14,6 +14,7 @@ warning_s = 24.0
 warning_less_per_stage_s = 3.0
 warning_min_s = 12.0
 raid_length_s = 90.0
+den_weather_ids = Array[StringName]([&"huracan"])
 wave_token = 2
 wave_base = 3
 wave_per_stage = 1

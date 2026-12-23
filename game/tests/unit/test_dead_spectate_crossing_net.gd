@@ -94,6 +94,7 @@ func _papo_swims(host: CoopSession, papo_id: int) -> Crossing:
 	WeatherManager.sky.weather.apply(&"calm", 100.0, &"", -1.0)
 	host.body(papo_id).inventory.add(&"binoculars", 1)
 	host.body(papo_id).meters.energy = 100.0
+	host.start_route_for(papo_id, &"binoculars_swim")  # the first press only warns who stays (uno-se-apura)
 	assert_true(host.start_route_for(papo_id, &"binoculars_swim"), "Papo swims off")
 	var crossing := host.get_node_or_null("Crossing0") as Crossing
 	if crossing != null:

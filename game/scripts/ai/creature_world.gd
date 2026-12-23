@@ -9,6 +9,9 @@ extends RefCounted
 const FOOD_TAG: DataEnums.ItemTag = DataEnums.ItemTag.FOOD
 ## los-recuerdos-hablan: `negator_of` for a counter that asks for a tag and no item of its own.
 const NEGATED_BY_TAG: StringName = &"by_tag"
+## la-balsa-es-refugio: how far behind a beached raft's cells (`RaftBed`) somebody still has her under their feet: 11 px
+## of her picture, and the 4 px from a body's position to its soles.
+const DECK_BACK_PX: float = 15.0
 
 var terrain: GridTerrain = GridTerrain.new()
 var nav: CreatureNav = null
@@ -55,9 +58,19 @@ var thief_pinches: Dictionary[StringName, Dictionary] = {}
 # The island's patrol loop and the rules' read-only sea distances, built once for every boat.
 var _patrol_loops: Dictionary[String, PatrolLoop] = {}
 var _patrol_rules: PatrolTriggers = null
+# la-balsa-es-refugio: the beached rafts, with the tick they were read in and how many structures stood then
+# (`_read_rafts`), and the ground each covers, by instance id (`deck_of`).
+var _rafts: Array[Node2D] = []
+var _rafts_frame: int = -1
+var _rafts_count: int = -1
+var _decks: Dictionary[int, Rect2] = {}
 # cangrejos-ligeros: the food among `pickups` and what it was read from (_food_nodes).
 var _food: Array[WorldItem] = []
 var _food_read: Array[int] = []
+# la-balsa-es-refugio: of `_food`, what lies on no raft (`food_ashore`), and whether it was sorted since the food
+# and the rafts were read.
+var _ashore: Array[WorldItem] = []
+var _ashore_read: bool = false
 
 
 ## A world on `on`'s sea for the creatures that ride along with it, writing its session's record.
@@ -272,22 +285,51 @@ func fire_covering(position: Vector2) -> Node2D:
 	return null
 
 
-## Beached rafts (island-threats "Raid counters"): built Raft structures, by position.
+## Beached rafts (island-threats "Raid counters"): built Raft structures, by position; none of the island just left.
 func rafts() -> Array[Node2D]:
-	var found: Array[Node2D] = []
-	for node: Node in _tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
-		if node is Raft and not node.is_queued_for_deletion():
-			found.append(node as Node2D)
-	return found
+	_read_rafts()
+	return _rafts.filter(func(raft: Variant) -> bool: return is_instance_valid(raft) and not WorldEvents.is_leaving(raft as Node2D))
 
 
-## Whether `position` is on a beached raft: within the raft's safe radius.
+# la-balsa-es-refugio: the rafts are read once a tick however many creatures ask, and again when a structure
+# came or went.
+func _read_rafts() -> void:
+	var tree := _tree()
+	var frame: int = Engine.get_physics_frames()
+	var count: int = tree.get_node_count_in_group(PlayerBody.STRUCTURE_GROUP)
+	if frame == _rafts_frame and count == _rafts_count:
+		return
+	_rafts_frame = frame
+	_rafts_count = count
+	_ashore_read = false
+	_rafts.clear()
+	for node: Node in tree.get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+		if node is Raft:
+			_rafts.append(node as Node2D)
+
+
+## Whether `position` is on a beached raft: anywhere on her as she is drawn (la-balsa-es-refugio), or within the
+## raft's safe radius of the cell she sails from. Every crab asks it at every step and of every piece of food, so
+## where she lies comes first, and whether she is still there only when it is on her.
 func on_raft(position: Vector2) -> bool:
+	_read_rafts()
 	var reach: float = threat.raft_safe_tiles * CreatureNav.TILE
-	for raft: Node2D in rafts():
-		if raft.global_position.distance_to(position) <= reach:
+	for entry: Variant in _rafts:
+		if not is_instance_valid(entry):
+			continue
+		var raft := entry as Node2D
+		if (raft.global_position.distance_to(position) <= reach or deck_of(raft).has_point(position)) and not WorldEvents.is_leaving(raft):
 			return true
 	return false
+
+
+## la-balsa-es-refugio: the ground whoever is aboard the beached `raft` stands on: her cells, and DECK_BACK_PX
+## more behind them. She lies where the island was built with room for her and never moves, so it is read once.
+func deck_of(raft: Node2D) -> Rect2:
+	var id: int = raft.get_instance_id()
+	if not _decks.has(id):
+		_decks[id] = RaftBed.deck(terrain, CreatureNav.cell_of(raft.global_position)).grow_side(SIDE_TOP, DECK_BACK_PX)
+	return _decks[id]
 
 
 ## Whether `position` is in water (shallows included).
@@ -325,10 +367,25 @@ func singer_near(position: Vector2) -> PlayerBody:
 
 ## Food lying on the ground, in a stable order.
 func food_pickups() -> Array[WorldItem]:
-	var found: Array[WorldItem] = []
+	return _not_eaten(_food_nodes()) if pickups != null else [] as Array[WorldItem]
+
+
+## la-balsa-es-refugio: the same without what lies on a beached raft. Sorted once a tick: a party keeps a dozen
+## things to eat on her, and every crab of the island would ask about each at every step.
+func food_ashore() -> Array[WorldItem]:
 	if pickups == null:
-		return found
-	for item: WorldItem in _food_nodes():
+		return []
+	_read_rafts()
+	var food: Array[WorldItem] = _food_nodes()
+	if not _ashore_read:
+		_ashore_read = true
+		_ashore = food.filter(func(item: WorldItem) -> bool: return not on_raft(item.position))
+	return _not_eaten(_ashore)
+
+
+static func _not_eaten(food: Array[WorldItem]) -> Array[WorldItem]:
+	var found: Array[WorldItem] = []
+	for item: WorldItem in food:
 		if item.count > 0 and not item.is_queued_for_deletion():
 			found.append(item)
 	return found
@@ -342,6 +399,7 @@ func _food_nodes() -> Array[WorldItem]:
 	var read: Array[int] = [Engine.get_physics_frames(), pickups.get_instance_id(), count, last]
 	if read != _food_read:
 		_food_read = read
+		_ashore_read = false
 		_food.clear()
 		for node: Node in pickups.get_children():
 			var item := node as WorldItem

@@ -272,7 +272,7 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa" or "" for a
+## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa", "En la luna" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
@@ -288,6 +288,8 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
 	if player.rest_state != RestKeeper.State.AWAKE and player.rest_state != RestKeeper.State.DOMINO:
 		return TeammateBlock.RESTING_WORD
+	if player.net != null and player.net.net_idle:
+		return TeammateBlock.IDLE_WORD
 	return ""
 
 
@@ -895,7 +897,8 @@ func _say_hold() -> void:
 # what the player could set up. With neither, nothing is said.
 func _say_ground() -> void:
 	var body: PlayerBody = prompt.body
-	if body == null or body.crafter == null:
+	# At sea there is no ground to look for.
+	if body == null or body.crafter == null or (session != null and session.has_left(session.peer_of(body))):
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var named: String = ""
@@ -1101,6 +1104,10 @@ func refresh() -> void:
 	for peer_id: int in session.peer_ids():
 		if peer_id != local_peer:
 			others.append(peer_id)
+	# cual-es-cual: by the place each has in the party, the same on every screen and in every trip.
+	others.sort_custom(func(a: int, b: int) -> bool:
+		var places: Vector2i = Vector2i(session.body(a).look_slot, session.body(b).look_slot)
+		return places.x < places.y if places.x != places.y else a < b)
 	# A host playing alone has no teammate yet: no empty window in the corner.
 	teammates_panel.visible = not others.is_empty()
 	while _teammates.get_child_count() > others.size():
@@ -1176,7 +1183,7 @@ func refresh_objective(locale: String) -> void:
 	_guide_arrow(goal)
 	if paper_over_rows():
 		goal = Objective.Goal.new()
-	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE])
+	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE, Objective.Step.CAPTIVE, Objective.Step.FREE])
 
 
 # no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft;
@@ -1184,6 +1191,7 @@ func refresh_objective(locale: String) -> void:
 func _guide_arrow(goal: Objective.Goal) -> void:
 	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step) or goal.cell != TerrainQuery.NO_CELL
 	site_arrow.shelter = session.to_global(IslandLayout.cell_center(goal.cell)) if goal.cell != TerrainQuery.NO_CELL else Vector2.INF
+	site_arrow.marks = goal.step == Objective.Step.STORM_ROOF
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
@@ -1408,22 +1416,26 @@ func objective_layout() -> IslandLayoutData:
 	return (island as Object).get(&"layout") as IslandLayoutData
 
 
-## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
-## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
-## squall forecast's hint, then (el-ciclon) the hurricane's countdown while it is warned ("Ciclón
-## 2:00"), then (las-noventa-millas) the last tide's step on the final bar ("Sube la marea"), then
-## (el-norte) the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last
-## (el-alisio) the name of a wind that fills a sail ("Brisa").
+## What the weather window holds, one thing at a time. la-cuenta-no-se-tapa: first what is running out, whatever
+## the sky does meanwhile: (el-ciclon) the hurricane's countdown while it is warned ("Ciclón 2:00"), then
+## (las-noventa-millas) the time the final bar's sand has left ("Sube la marea 3:00"). Then (art-mood-pass D5) the
+## current weather's own name, in the session's language, while that weather is not clear (a squall: "Turbonada" or
+## "Squall"), the squall forecast's hint, the last tide's last word once there is nothing left to count, (el-norte)
+## the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last (el-alisio) the name of a wind
+## that fills a sail ("Brisa").
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
-	var shown: String = weather_name(session.climate.weather_id, locale)
+	# al-agua: the bar's tide is no news to a player who has left it.
+	var tide: String = flood_watch.hint(locale) if flood_watch != null and not session.off_island(local_peer) else ""
+	var shown: String = hurricane_watch.hint(locale) if hurricane_watch != null else ""
+	if shown.is_empty() and flood_watch != null and flood_watch.is_counting():
+		shown = tide
+	if shown.is_empty():
+		shown = weather_name(session.climate.weather_id, locale)
 	if shown.is_empty() and squall_forecast != null:
 		shown = squall_forecast.hint(locale)
-	if shown.is_empty() and hurricane_watch != null:
-		shown = hurricane_watch.hint(locale)
-	# al-agua: the bar's tide is no news to a player who has left it.
-	if shown.is_empty() and flood_watch != null and not session.off_island(local_peer):
-		shown = flood_watch.hint(locale)
+	if shown.is_empty():
+		shown = tide
 	if shown.is_empty() and norte_watch != null:
 		shown = norte_watch.hint(locale)
 	if shown.is_empty():
@@ -1801,4 +1813,5 @@ func _follow(peer_id: int) -> void:
 	tag.name = TAG_NAME
 	tag.player_name = session.player_name(peer_id)
 	tag.meters = player.meters
+	tag.lost = HardToSee.is_so.bind(session, local_peer, player)
 	player.add_child(tag)

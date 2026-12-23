@@ -71,6 +71,18 @@ func test_solo_nothing_is_said_of_the_sun_in_the_shade_or_late_in_the_day() -> v
 	assert_eq(_said(), "", "in the shade")
 
 
+# ni-los-cangrejos: under the green sky of a hurricane nobody has the sun to laugh at, and what matters then is a roof.
+func test_solo_the_first_drops_of_a_hurricane_are_not_told_as_rain_with_sun() -> void:
+	sky.weather.apply(WeatherCycle.DEFAULT_ID, 0.0, &"huracan", 8.0)
+	sky.advance(0.01)
+	assert_true(sky.climate.midday, "noon")
+	assert_true(StormRamp.first_drops(sky.weather), "it drizzles")
+	forecast.step()
+	assert_eq(_said(), "")
+	_warned(29.0)
+	assert_has(Array(TUNING.sunshower_es), _said(), "the next squall still gets its line")
+
+
 func test_the_drops_that_are_drawn_are_the_ones_it_speaks_of() -> void:
 	var storm := StormOverlay.new()
 	storm.sky = sky

@@ -28,6 +28,8 @@ static var woman: bool = false
 
 ## Both forms of a word, a man's and a woman's. A brace with no bar is somebody else's: {rumbo}, {pista}.
 const MARK: String = "\\{([^{}|]*)\\|([^{}|]*)\\}"
+## How a name begins that gives up its capital inside a sentence (`inside`).
+const ARTICLES: PackedStringArray = ["El ", "La ", "Los ", "Las ", "Un ", "Una ", "Unos ", "Unas ", "The ", "A ", "An "]
 ## What a man is called, and a woman, in both languages. Only as a call, with a sign or an edge at each side
 ## ("Agua, socio."): "mi socio duerme" stays. A call to somebody who is not the player says so with a mark,
 ## "{socio|socio}". "Asere", "mi amor" and "caballero" are for anybody.
@@ -105,6 +107,15 @@ static func of_pair(pair: PackedStringArray, in_locale: String = locale, her: bo
 ## mijo-y-mija: the same from two lists, row `at` of `es` and of `en`; "" with no such row.
 static func of_lists(es: PackedStringArray, en: PackedStringArray, at: int, in_locale: String = locale, her: bool = woman) -> String:
 	return "" if at < 0 or at >= es.size() else both(es[at], en[at] if at < en.size() else "", in_locale, her)
+
+
+## pa-remendar: a name as it reads inside a sentence: "El cayo del faro" is "el cayo del faro" there, "The
+## songbook" is "the songbook". One that begins with no article keeps its capital.
+static func inside(called: String) -> String:
+	for article: String in ARTICLES:
+		if called.begins_with(article):
+			return called[0].to_lower() + called.substr(1)
+	return called
 
 
 ## el-ingles: whether `raw` is a language Ajustes offers.

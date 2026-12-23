@@ -24,7 +24,7 @@ const LANDED: String = "Se acabó el mar."
 ## to beat.
 const LANDED_WITH_PEOPLE: String = "¡Primera vez con gente de los cayos!"
 const LANDED_SHORTEST: String = "¡Tu viaje más rápido! Antes: %s."
-const LANDED_LONGER: String = "Tu viaje más rápido: %s."
+const LANDED_LONGER: String = "Tu viaje más rápido sigue siendo el de %s."
 ## The party landed and this player had died on the way.
 const LANDED_WITHOUT: String = "Tu gente llegó. Que te guarden café."
 const STAYED: String = "Y aquí se está de lo más bien."
