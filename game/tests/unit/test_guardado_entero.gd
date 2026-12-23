@@ -50,6 +50,8 @@ func _full(points: int) -> Perfil:
 	perfil.guest_run = {"run": 7, "island": 2}
 	perfil.puntos = points
 	perfil.boost_ranks = {"agua": 1}
+	perfil.raft_wares = ["name_merma", "flag_jabita"]
+	perfil.raft_name = "name_merma"
 	return perfil
 
 

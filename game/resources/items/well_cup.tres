@@ -38,8 +38,8 @@ effects = Array[ExtResource("1_bvp3u")]([SubResource("Resource_h0wd6"), SubResou
 
 [resource]
 script = ExtResource("3_mkfbd")
-description_es = "Agua del pozo del faro. Fría, limpia y sin cola: aquí no hay que marcar pa' coger agua."
-description_en = "Water from the lighthouse well. Cold, clean and no line: out here you don't have to mark your place to get water."
+description_es = "Agua de pozo, fría y limpia. Casi nunca hay que marcar pa' cogerla, y eso solo ya vale el viaje."
+description_en = "Well water, cold and clean. You hardly ever have to stand in line for it, and that alone is worth the trip."
 sprite = ExtResource("4_m2jeb")
 category = 0
 tags = Array[int]([1])

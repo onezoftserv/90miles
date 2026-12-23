@@ -63,6 +63,9 @@ extends NpcRole
 ##   gone makes the giver its feeder. One with panic creatures (sharks) shouts as one of them comes
 ##   within its range ashore, which costs every living player its block's morale, once a creature
 ##   each landing.
+## - What it gives (vale-la-pena): one that finds things tosses one to the nearest player as an
+##   island begins and again every few minutes of a long stay, while its badge asks for no more than a refill
+##   (`_bring`), and one that tends gives health back to whoever is up beside it (`_tend`). What Papo does aboard is the crossing's (CompanionSkill.blocks_aboard).
 ## Works the same with exactly one player offline.
 
 enum Where {
@@ -129,6 +132,8 @@ const INSISTED: StringName = &"insisted"
 const FED: StringName = &"fed"
 const FOOD_FULL: StringName = &"food_full"
 const FOOD_REFUSED: StringName = &"food_refused"
+## lo-que-dice-la-tarjeta: good food from the sea, turned down for the red tide and for nothing else.
+const FOOD_RED_TIDE: StringName = &"food_red_tide"
 const HUNGRY: StringName = &"hungry"
 ## la-jama: the feed prompt's HUD line ("Darle de comer a %s").
 const FEED_PROMPT: StringName = &"companion_feed"
@@ -142,6 +147,10 @@ const MAX_NAMED_ROUTES: int = 16
 const FLEE_SEARCH_CELLS: int = 24
 ## A sanity bound on a host message.
 const MAX_RIDERS: int = 8
+## vale-la-pena: the run's claim on what a companion brings on an island (its id, the island's number,
+## which of its finds there), and how near the player it tosses it to must stand.
+const BRING_CLAIM: String = "trae_%s@%d.%d"
+const BRING_REACH_TILES: float = 4.0
 ## Every keeper joins it, so a companion body finds its own (CompanionBody.keeper).
 const GROUP: StringName = &"companion_keepers"
 
@@ -173,6 +182,10 @@ class Member extends RefCounted:
 	var rope_wait_s: float = 0.0
 	var night_ashore: bool = false
 	var calls: int = 0
+	## vale-la-pena, host: the seconds it has stood well since it landed or last brought
+	## something, and how many of this island's finds are given.
+	var bring_s: float = 0.0
+	var brought: int = 0
 	## tania, host: talked back out of the water during this landing (cleared once no squad is
 	## ashore), and where in the water it runs to.
 	var calmed: bool = false
@@ -377,21 +390,21 @@ func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, _
 	if npc == null or npc.companion == null or npc.companion.follow_mode != CompanionData.FollowMode.FIRST_FEEDER or has_joined(id):
 		return ""
 	var item := held_item(by)
-	if item == null or CompanionVitals.fill_of(npc.companion, item.id) > 0.0 or CompanionVitals.food_gain(item) <= 0.0:
+	if _meal_of(item, npc.companion, by) <= 0.0:
 		return ""
 	return _hud_text.line(FEED_PROMPT, locale) % npc.get_display_name(locale)
 
 
 # Host, yunior: `player` talks to companion `id` standing at `at`, which joins by a meal: food in
 # their hand that it eats is taken, one, and it joins with that meal eaten and `player` as its feeder
-# (JOIN); food it will not eat stays in the hand (FOOD_REFUSED); with nothing to eat it asks (ASK_FOOD).
+# (JOIN); food it will not eat stays in the hand (`_refusal`); with nothing to eat it asks (ASK_FOOD).
 func _first_meal(id: StringName, player: PlayerBody, block: CompanionData, at: Vector2) -> StringName:
 	var item := held_item(player)
-	var gain: float = CompanionVitals.food_gain(item) if item != null and CompanionVitals.fill_of(block, item.id) <= 0.0 else 0.0
+	var gain: float = _meal_of(item, block, player)
 	if gain <= 0.0:
 		return ASK_FOOD
-	if not _eats(item, player) or player.inventory.take_from_slot(player.held_slot, 1) < 1:
-		return FOOD_REFUSED
+	if not _eats(item, player) or not ItemUser.hand_over_one(player, player.held_slot):
+		return _refusal(item, player)
 	# After the talk is answered, as any joining: the standing figure is the one being talked to.
 	_join.call_deferred(id, at, gain, player)
 	return JOIN
@@ -475,8 +488,7 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var block: CompanionData = member.npc.companion
 	var item := held_item(by)
 	var fill: float = CompanionVitals.fill_of(block, item.id) if item != null else 0.0
-	# la-jama: what its flask takes is drink, never food (a coconut still fills the flask).
-	var gain: float = CompanionVitals.food_gain(item) if item != null and block.has_meters and fill <= 0.0 else 0.0
+	var gain: float = _meal_of(item, block, by) if block.has_meters else 0.0
 	var lines: Array[StringName] = []
 	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
 	# los-encargos: the favour `by` can pay now, asked before the hand-over is changed by anything else.
@@ -689,6 +701,51 @@ func _physics_process(delta: float) -> void:
 			continue
 		_walk(member, delta)
 		_use_arm(member, delta)
+		_bring(member, delta)
+	_tend(delta)
+
+
+# vale-la-pena, host: a companion who finds things and is well (a dry flask is no matter) tosses one to
+# the nearest player as an island begins, and again on a long stay; every peer sees it fly from its
+# hands. The run's claims remember each; the turns begin at the island's number.
+func _bring(member: Member, delta: float) -> void:
+	var block: CompanionData = member.npc.companion
+	if block.brings.is_empty() or member.brought >= block.brings_most or keeper.travel == null:
+		return
+	var need: CompanionNeed.Kind = CompanionNeed.of(member.state, block, _badge_tuning)
+	if not CompanionVitals.skills_on(member.state, block) or (need != CompanionNeed.Kind.NONE and need != CompanionNeed.Kind.FLASK):
+		return
+	member.bring_s += delta
+	if member.bring_s < (block.brings_after_s if member.brought == 0 else block.brings_every_s):
+		return
+	var player: PlayerBody = CompanionFollow.leader(member.body.global_position, _players())
+	if player == null or player.global_position.distance_to(member.body.global_position) > BRING_REACH_TILES * CreatureNav.TILE:
+		return
+	var built: IslandLayout = keeper.travel.island.built if keeper.travel.island != null else null
+	if built != null and TerrainQuery.is_water(built.terrain.terrain_at(CreatureNav.cell_of(player.global_position))):
+		return
+	# What this island already gave (begun again, or gone on with) is not given twice: the next one is.
+	var index: int = keeper.travel.history.current_index()
+	member.bring_s = 0.0
+	while member.brought < block.brings_most:
+		var turn: int = member.brought
+		member.brought += 1
+		if not session().run_record.claim(BRING_CLAIM % [member.npc.id, index, turn], EffectData.Limit.ONCE_PER_RUN, 0):
+			continue
+		var find: StringName = block.brings[posmod(index - 1 + turn, block.brings.size())]
+		session().spawn_pickup(find, maxi(block.brings_count, 1), player.global_position, 0.0, member.body.global_position)
+		return
+
+
+# vale-la-pena, host: a companion who tends (Dayana, Alfredo) gives health back to every living player
+# near it who is up; one resting is tended by the night's rest (RestKeeper).
+func _tend(delta: float) -> void:
+	for player: PlayerBody in _players():
+		if player.meters.dead or player.downed or player.left_island or player.rest_state != 0 or player.meters.health >= player.meters.health_max:
+			continue
+		var rate: float = CompanionSkill.tends_at(player)
+		if rate > 0.0:
+			player.meters.add(DataEnums.Meter.HEALTH, rate * delta)
 
 
 # tania: a companion that flees squads runs for the water while a squad lands (unless talked back
@@ -990,6 +1047,8 @@ func _spawn(member: Member, at: Vector2) -> void:
 	member.load_serial = _loads
 	member.follow = null
 	member.night_ashore = false
+	member.bring_s = 0.0
+	member.brought = 0
 	# yunior: a new landing starts clean (each creature frightens it once a landing).
 	member.panicked.clear()
 	member.body = session().spawn_companion(member.npc.id, at)
@@ -1285,7 +1344,25 @@ func _food_in_hand(body: CompanionBody, by: PlayerBody) -> bool:
 	if item == null or body.data == null or body.data.companion == null or not body.alive:
 		return false
 	var block: CompanionData = body.data.companion
-	return block.has_meters and CompanionVitals.fill_of(block, item.id) <= 0.0 and CompanionVitals.food_gain(item) > 0.0
+	return block.has_meters and _meal_of(item, block, by) > 0.0
+
+
+# The hunger `item`, in `by`'s hand, gives a companion of `block`; 0 for none. la-jama: what its flask
+# takes is drink, never food (a coconut still fills the flask). lo-que-dice-la-tarjeta: nor is a can that
+# `by` carries nothing to open, so nobody turns it down for being raw or rotten.
+static func _meal_of(item: ItemData, block: CompanionData, by: PlayerBody) -> float:
+	if item == null or CompanionVitals.fill_of(block, item.id) > 0.0 or ItemUser.missing_opener(item, by) != DataEnums.Capability.NONE:
+		return 0.0
+	return CompanionVitals.food_gain(item)
+
+
+## Every peer, lo-que-dice-la-tarjeta: the tool `by` is missing to open the food in their hand for a
+## companion of `block`, or NONE. The prompt over it says so (InteractPrompt.tool_lines).
+static func missing_tool(block: CompanionData, by: PlayerBody) -> DataEnums.Capability:
+	var item := held_item(by)
+	if block == null or not block.has_meters or CompanionVitals.food_gain(item) <= 0.0:
+		return DataEnums.Capability.NONE
+	return ItemUser.missing_opener(item, by)
 
 
 # Host, la-jama: `member` is handed `item` from `by`'s hand: it eats one (its hunger rises by `gain`)
@@ -1294,8 +1371,8 @@ func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> Strin
 	var block: CompanionData = member.npc.companion
 	if member.state.hunger >= block.fed_full_at:
 		return FOOD_FULL
-	if not _eats(item, by) or by.inventory.take_from_slot(by.held_slot, 1) < 1:
-		return FOOD_REFUSED
+	if not _eats(item, by) or not ItemUser.hand_over_one(by, by.held_slot):
+		return _refusal(item, by)
 	member.state.hunger = minf(member.state.hunger + gain, CompanionState.FULL)
 	if is_instance_valid(member.body):
 		member.body.show_state(member.state)
@@ -1313,6 +1390,13 @@ func _eats(item: ItemData, by: PlayerBody) -> bool:
 	if CompanionVitals.harmful_food(item, record) or PlantLooks.hides(item, session()):
 		return false
 	return Spoilage.state_at(by, by.held_slot) != Spoilage.State.PODRIDO
+
+
+# Host, lo-que-dice-la-tarjeta: what a companion says of the `item` it will not eat from `by`'s hand: raw,
+# rotten or unknown, or, with nothing else wrong with it, the red tide.
+func _refusal(item: ItemData, by: PlayerBody) -> StringName:
+	var sound: bool = Spoilage.state_at(by, by.held_slot) != Spoilage.State.PODRIDO and not PlantLooks.hides(item, session())
+	return FOOD_RED_TIDE if sound and not CompanionVitals.harmful_food(item) else FOOD_REFUSED
 
 
 # Host, yunior: `member`'s feeder while that player can be followed (alive, on the island and not at
@@ -1353,7 +1437,8 @@ func joined_party(npc_id: String) -> void:
 
 
 ## Every peer, from the host (yusnavy): companion `npc_id` calls out line `index` (wrapping) of its
-## dialogue state `state_name` over its body, as the standing NPCs' calls are shown; a line in another
+## dialogue state `state_name` over its body, as the standing NPCs' calls are shown (lines that take turns
+## in the one this peer's player has not read, a-grito-limpio); a line in another
 ## companion's voice (hablando-se-entiende) shows over that one.
 @rpc("authority", "call_local", "reliable")
 func call_out(npc_id: String, state_name: String, index: int) -> void:
@@ -1364,19 +1449,15 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 	var body := body_of(id)
 	if npc_talk == null or npc_talk.dialogue == null or body == null:
 		return
-	for state: DialogueStateData in npc_talk.dialogue.states:
-		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
-			var line: DialogueLineData = state.lines[index % state.lines.size()]
-			last_call = line.id
-			# nadie-empieza-de-cero: what is said over a head was said too.
-			var recuerdos := RecuerdosKeeper.of(session())
-			if recuerdos != null:
-				recuerdos.note_said([line.id])
-			if line.speaker_id != id and members.has(line.speaker_id):
-				body = body_of(line.speaker_id)
-			if body != null:
-				session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
-			return
+	# nadie-empieza-de-cero: what is said over a head was said too, and Gritos keeps it.
+	var line := keeper.gritos.line(session(), npc_talk, StringName(state_name), index)
+	if line == null:
+		return
+	last_call = line.id
+	if line.speaker_id != id and members.has(line.speaker_id):
+		body = body_of(line.speaker_id)
+	if body != null:
+		session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
 
 
 ## Every peer, from the host (tomas): companion `npc_id` calls out line `index` (wrapping) of its
@@ -1397,15 +1478,14 @@ func call_routes(npc_id: String, state_name: String, index: int, route_ids: Pack
 			names.append(route.get_display_name(locale))
 	if names.is_empty():
 		return
-	for state: DialogueStateData in npc_talk.dialogue.states:
-		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
-			var line: DialogueLineData = state.lines[index % state.lines.size()]
-			last_call = line.id
-			var body := body_of(id)
-			var text: String = DeathLines.text(line, locale)
-			if body != null and text.contains("%s"):
-				session().call_shown.emit(body, text % ", ".join(names))
-			return
+	var line := keeper.gritos.line(session(), npc_talk, StringName(state_name), index)
+	if line == null:
+		return
+	last_call = line.id
+	var body := body_of(id)
+	var text: String = DeathLines.text(line, locale)
+	if body != null and text.contains("%s"):
+		session().call_shown.emit(body, text % ", ".join(names))
 
 
 # tomas: whether an active status keeps `member` where it is of its own will: the host asks its

@@ -162,7 +162,7 @@ func _draw() -> void:
 		if not is_instance_valid(creature):
 			continue
 		var watched := creature as Creature
-		_draw_note(to_local(watched.global_position).round(), apuntes.progress(watched.data.id))
+		_draw_note((to_local(watched.global_position) + CreatureLook.offset_of(watched)).round(), apuntes.progress(watched.data.id))
 	for spot: Vector2 in aware_marks:
 		_draw_mark(to_local(spot) + Vector2(0.0, -table.mark_lift_px))
 	for spot: Vector2 in landing_marks:

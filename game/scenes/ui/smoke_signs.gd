@@ -14,6 +14,9 @@ extends Control
 ## lejos-de-la-boca: the band the sign keeps to, right under the rows at the top. The raft arrow's starts as low as
 ## the windows at the sides end, and a sign this tall hung from there over the player's head and what they said.
 const FRAME: Rect2 = Rect2(8.0, 48.0, 624.0, 252.0)
+## Where four rows of large letters stand over the player's head: they reach up into the band, so with those a sign
+## to the north starts beside them, and does not step aside each time somebody speaks.
+const LARGE_WORDS: Rect2 = Rect2(234.0, 80.0, 172.0, 100.0)
 const LINE_KEY: StringName = &"smoke_sign"
 ## Steps of 8 px along the frame's edge the smoke tries each way to get clear of a window (the libreta's
 ## card is 240 px wide).
@@ -136,11 +139,15 @@ func _place(delta: float) -> Rect2:
 		return Rect2()
 	var room: Vector2 = sign_px()
 	var half: Vector2 = room / 2.0
+	# la-jaba-en-la-mano: on a phone, what the buttons leave of it.
+	var frame: Rect2 = SiteArrow.free_of(FRAME)
 	_octant = SiteArrow.octant_of(point)
-	var centre: Vector2 = SiteArrow.place(point, FRAME).get_center().clamp(FRAME.position + half, FRAME.end - half)
+	var centre: Vector2 = SiteArrow.place(point, frame).get_center().clamp(frame.position + half, frame.end - half)
 	var blocked: Array[Rect2] = []
 	blocked.assign(avoid.call())
-	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES, FRAME)
+	if Letra.is_large():
+		blocked.append(LARGE_WORDS)
+	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES, frame)
 
 
 # The whole camp is met with the first of its people.
@@ -180,7 +187,8 @@ func _remark() -> void:
 		return
 	_said_here = true
 	lines_said += 1
-	session.show_bubble(player, _text.line(LINE_KEY, CoopSession.locale_of(session)), null, tuning.line_s)
+	var locale: String = CoopSession.locale_of(session)
+	session.show_bubble(player, OtrosOjos.say(session, LINE_KEY, _text.line(LINE_KEY, locale), locale), null, tuning.line_s)
 
 
 ## Which cell of the loop shows now.

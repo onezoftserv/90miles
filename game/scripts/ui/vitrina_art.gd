@@ -10,7 +10,7 @@ const STANDARD_PATH: String = "res://resources/vitrina_art.tres"
 ## One picture on the sheets.
 const CELL: Vector2 = Vector2(22.0, 16.0)
 ## How many sides the page has.
-const SIDES: int = 3
+const SIDES: int = 4
 
 ## The sheets: a column each, in the order of their ids; on the first two, the second row is the ones not seen.
 @export var cays: Texture2D = null

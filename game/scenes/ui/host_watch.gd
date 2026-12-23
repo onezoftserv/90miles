@@ -1,7 +1,8 @@
 class_name HostWatch
 extends Node
 ## vuelve-a-entrar (coop-networking "A silent host is said"): while the host has said nothing for
-## PlayerNet.SILENCE_S this peer's notice row says so, for as long as it lasts, and once that it is back.
+## PlayerNet.SILENCE_S, or nothing of this peer's gets there and its player stands still for it
+## (donde-ibas), this peer's notice row says so, for as long as it lasts, and once that it is back.
 ## Never on the host nor solo, where there is no line to lose; nor while the host's phone is away, which has
 ## a window of its own (me-estan-llamando). Reads only.
 
@@ -37,7 +38,7 @@ func step() -> void:
 	if not is_instance_valid(session) or not is_instance_valid(notice):
 		return
 	var player: PlayerBody = session.body(local_peer)
-	var waits: bool = player != null and player.net.waits_for_host() and not session.host_away
+	var waits: bool = player != null and player.net.is_cut_off() and not session.host_away
 	var locale: String = CoopSession.locale_of(session)
 	var line: String = _text.line(SILENT, locale)
 	if waits and notice.shown_text() != line:

@@ -17,6 +17,8 @@ extends Control
 ## then its right one, and when both are full the leaf turns and the writing goes on at the top of a clean
 ## pair. An entry is never cut in two. The words are as large as the player asked (Letra). The landing
 ## begins the right leaf, under a photo of itself: the ending's picture, around whoever stands in it.
+## otra-vez-de-este-lado: a scene this player has read before can be left for the summary with one press of
+## Esc or a gamepad's B, and the hint says so; a new one is read to its end.
 
 signal finished
 
@@ -35,6 +37,8 @@ const DAY_ROOM_PX: int = 2
 const PHOTO_SCENE: PackedScene = preload("res://scenes/shell/sight_picture.tscn")
 const PHOTO: Vector2 = Vector2(250.0, 132.0)
 const ACTIONS: Array[StringName] = [&"ui_accept", &"interact"]
+const HINT: String = "Pulsa para seguir"
+const HINT_KNOWN: String = "Pulsa para seguir · %s: al resumen"
 ## las-estampas: the shade over the libreta (as before), and how long it takes to come down over the
 ## picture once the scene's pages are read.
 const SHADE_ALPHA: float = 0.92
@@ -47,6 +51,8 @@ const CAPTION_PX: Array[float] = [456.0, 580.0]
 
 ## las-estampas: the picture behind the scene's pages while the card plays, else null.
 var picture: EndingPicture = null
+## otra-vez-de-este-lado: this player has read the ending's scene before; set before `play`.
+var known: bool = false
 ## las-estampas: how many of the pages are the scene's, written on the caption (0 without a picture).
 var scene_count: int = 0
 ## la-libreta-de-vuelta: which page is the landing's first (-1: none), and the photo over it, else null.
@@ -75,6 +81,7 @@ var _shade_t: float = SHADE_S
 @onready var _view: SubViewport = %View
 @onready var _scene_title: Label = %SceneTitle
 @onready var _scene_lines: VBoxContainer = %SceneLines
+@onready var hint: Label = %Hint
 
 
 ## Reads `pages` back, the first at once. las-estampas: with `shown`, the ending's picture, the first
@@ -91,6 +98,7 @@ func play(pages: Array[Dictionary], scene_pages: int = 0, shown: EndingPicture =
 	for box: VBoxContainer in [_left, _right, _scene_lines]:
 		_wipe(box)
 	_show_picture(shown, scene_pages)
+	_say_keys()
 	if _pages.is_empty():
 		_finish()
 	else:
@@ -164,12 +172,24 @@ func skip() -> void:
 		_step()
 
 
+## otra-vez-de-este-lado: the rest of a scene read before is left: straight to the summary, which has the
+## libreta too. Nothing for a new scene, nor in the first ACCEPT_DELAY_S.
+func leave() -> void:
+	if _playing and known and _age_s >= ACCEPT_DELAY_S:
+		_finish()
+
+
 func _process(delta: float) -> void:
+	_say_keys()
 	advance(delta)
 
 
 func _input(event: InputEvent) -> void:
 	if not _playing or event.is_echo():
+		return
+	if known and InputLabels.closes(event):
+		get_viewport().set_input_as_handled()
+		leave()
 		return
 	var pressed: bool = event is InputEventMouseButton and (event as InputEventMouseButton).pressed
 	for action: StringName in ACTIONS:
@@ -177,6 +197,13 @@ func _input(event: InputEvent) -> void:
 	if pressed:
 		get_viewport().set_input_as_handled()
 		skip()
+
+
+# The keys of the device in hand.
+func _say_keys() -> void:
+	var said: String = Habla.t(HINT_KNOWN) % InputLabels.close_label(InputLabels.current) if known else Habla.t(HINT)
+	if hint.text != said:
+		hint.text = said
 
 
 func _step() -> void:

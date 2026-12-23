@@ -73,6 +73,24 @@ func test_one_run_played_in_both_windows_counts_once() -> void:
 	_check_shared()
 
 
+# el-cuerpo-no-se-repite: what was read again is what was read last, whoever saves second.
+func test_what_was_read_again_stays_the_last_read() -> void:
+	var first := Perfil.new(_path)
+	first.keep_heard(["a", "b", "c", "d"])
+	first.keep_read(["x", "y", "z"])
+	assert_true(first.save())
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	one.keep_heard(["c", "e"])
+	assert_true(one.save())
+	two.keep_heard(["a", "f", "b"])
+	two.keep_read(["x"])
+	assert_true(two.save())
+	var kept := Perfil.load_from(_path)
+	assert_eq(Array(kept.heard_lines), ["d", "c", "e", "a", "f", "b"])
+	assert_eq(Array(kept.read_lines), ["y", "z", "x"])
+
+
 func test_one_run_closed_by_both_windows_at_the_same_moment_counts_once() -> void:
 	_start()
 	var host := Perfil.load_from(_path)
@@ -119,6 +137,23 @@ func test_points_are_spent_once() -> void:
 	assert_true(Perfil.load_from(_path).boost_ranks.is_empty())
 
 
+# la-misma-piedra: the order says what was read longest ago, and the other window's saves don't undo it.
+func test_lines_read_again_go_to_the_end() -> void:
+	var before := Perfil.new(_path)
+	before.keep_read(["tip_1", "tip_2", "tip_3"])
+	before.keep_heard(["a", "b", "c"])
+	before.save()
+	var mine := Perfil.load_from(_path)
+	var other := Perfil.load_from(_path)
+	other.keep_read(["tip_4"])
+	other.save()
+	mine.keep_read(["tip_1", "tip_5"])
+	mine.keep_heard(["b"])
+	mine.save()
+	assert_eq(Perfil.load_from(_path).read_lines, PackedStringArray(["tip_2", "tip_3", "tip_4", "tip_1", "tip_5"]))
+	assert_eq(Perfil.load_from(_path).heard_lines, PackedStringArray(["a", "c", "b"]))
+
+
 func test_a_keepsake_put_back_stays_back() -> void:
 	var first := Perfil.new(_path)
 	first.keepsakes = ["medalla", "foto"]
@@ -130,6 +165,20 @@ func test_a_keepsake_put_back_stays_back() -> void:
 	assert_false(one.toggle_chosen(&"medalla"))
 	assert_true(two.toggle_chosen(&"foto"))
 	assert_eq(Array(Perfil.load_from(_path).chosen_keepsakes), ["foto"])
+
+
+# aunque-se-caiga: the host refuses whoever brings three.
+func test_each_window_puts_one_on_and_no_more_than_two_stay() -> void:
+	var start := Perfil.new(_path)
+	start.keepsakes = ["casete_son", "cuchillo_abuelo", "foto_familia"]
+	start.chosen_keepsakes = ["casete_son"]
+	start.save()
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	two.toggle_chosen(&"cuchillo_abuelo", Recuerdos.MAX_CHOSEN)
+	one.chosen_keepsakes.append("foto_familia")
+	one.save()
+	assert_eq(Perfil.load_from(_path).chosen(), [&"casete_son", &"cuchillo_abuelo"] as Array[StringName], "the one there first stays")
 
 
 func test_a_broken_file_never_takes_from_what_this_window_holds() -> void:
@@ -174,7 +223,7 @@ func test_a_turn_left_by_a_dead_game_is_taken_over() -> void:
 
 
 func test_every_kept_field_is_named() -> void:
-	var apart: Array[String] = ["path", "unsaved"]
+	var apart: Array[String] = ["path", "unsaved", "held"]
 	for property: Dictionary in Perfil.new(_path).get_property_list():
 		var field: String = property["name"]
 		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not field.begins_with("_") and not apart.has(field):

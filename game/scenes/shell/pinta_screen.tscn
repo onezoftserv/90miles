@@ -58,7 +58,7 @@ theme_override_constants/separation = 10
 
 [node name="Preview" type="TextureRect" parent="Panel/Rows/Columns"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(108, 120)
+custom_minimum_size = Vector2(108, 126)
 layout_mode = 2
 size_flags_vertical = 0
 texture_filter = 1

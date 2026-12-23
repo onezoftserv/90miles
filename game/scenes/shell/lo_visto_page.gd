@@ -68,6 +68,7 @@ func _add_group(heading: String, group: Array[Sight]) -> void:
 		button.focus_entered.connect(describe.bind(sight))
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
+		MenuLook.follow_ring(scroll, button)
 		RowPicture.show_on(button, RecuerdosScreen.ART.of_sight(sight, LoVisto.seen(sight, _perfil)))
 
 
@@ -119,6 +120,7 @@ func _bring_into_view(row: Button) -> void:
 	await tree.process_frame
 	if is_instance_valid(row) and row.has_focus():
 		scroll.ensure_control_visible(row)
+		MenuLook.show_ring(scroll, row)
 
 
 ## The line under the page.

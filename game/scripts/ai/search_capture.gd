@@ -217,6 +217,8 @@ func _hidden_near(world: CreatureWorld, cell: Vector2i) -> PlayerBody:
 # --- chasing and capturing ------------------------------------------------------------------------
 
 func _chase(creature: Creature, body: PlayerBody) -> void:
+	if squad != null:
+		squad.note_seen(body)
 	if squad != null and squad.plan != null:
 		squad.plan.drop_point(index)
 	_forget_tracks()
@@ -262,7 +264,7 @@ func _tick_chase(creature: Creature, world: CreatureWorld, delta: float) -> void
 		creature.facing = to.normalized()
 	if creature.position.distance_to(target.global_position) <= patrol.capture_touch_tiles * CreatureNav.TILE + EPSILON:
 		touch_s += delta
-		if touch_s >= patrol.capture_touch_s - EPSILON:
+		if touch_s >= patrol.capture_touch_s + world.line_wait_s(target) - EPSILON:
 			_capture(creature, target)
 	else:
 		touch_s = 0.0

@@ -23,6 +23,10 @@ const LEGEND: Array[StringName] = [&"you", &"mate", &"raft", &"water", &"palm", 
 const LEGEND_GAP_PX: float = 9.0
 const LEGEND_MARK_GAP_PX: float = 3.0
 const LEGEND_FONT_PX: int = 8
+## con-ojos-frescos: from the pictures' middle to the foot of the words, so a capital stands as high as they do.
+const LEGEND_BASE_PX: float = 5.0
+## What stands beside a roof or the raft rather than under it.
+const STEP_ASIDE: Array[StringName] = [MapKeeper.BENCH, MapKeeper.SIGN]
 ## The marks that stand on their tip, on the point they mark.
 const PINS: Array[StringName] = [&"you", &"mate"]
 ## The chart's frame: its band's width and the length of its light and dark pieces.
@@ -168,14 +172,8 @@ func _draw_island() -> void:
 				_chart.draw_rect(box, _ink(terrain, known))
 			if not WATERS.has(terrain) and px > 1:
 				_draw_coast(layout, cell, box, known)
-	var roofs: Array[Vector2i] = []
-	for mark: Dictionary in keeper.landmarks():
-		if mark["kind"] == MapKeeper.SHELTER:
-			roofs.append(mark["cell"])
-		else:
-			_draw_mark(_chart, mark["kind"], origin + (Vector2(mark["cell"] as Vector2i) + Vector2(0.5, 0.5)) * px)
-	for middle: Vector2 in places_of(roofs):
-		_draw_mark(_chart, MapKeeper.SHELTER, origin + (middle + Vector2(0.5, 0.5)) * px)
+	for mark: Array in chart_marks(origin, px):
+		_chart.draw_texture(tuning.mark_art[mark[0]], (mark[1] as Rect2).position)
 	for mark: Array in party_marks():
 		_draw_mark(_chart, mark[0], Vector2(mark[1] as Vector2i))
 
@@ -262,8 +260,60 @@ func _draw_legend() -> void:
 		_draw_mark(_legend, kind, Vector2(x + mark_size * 0.5, mid + (_mark_size(kind).y * 0.5 if PINS.has(kind) else 0.0)))
 		x += mark_size + LEGEND_MARK_GAP_PX
 		var words: String = tuning.word(kind, locale)
-		_legend.draw_string(font, Vector2(x, mid + LEGEND_FONT_PX * 0.35), words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX, INK)
+		_legend.draw_string(font, Vector2(x, roundf(mid) + LEGEND_BASE_PX), words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX, INK)
 		x += font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX).x + LEGEND_GAP_PX
+
+
+## con-ojos-frescos: each landmark known, [kind, where its picture goes], in the order they are drawn. All stand on
+## their own place but a bench or a sign that would cover another mark, or lie under one: that one stands
+## beside it, a pixel clear, on the nearer side.
+func chart_marks(origin: Vector2, px: int) -> Array[Array]:
+	var marks: Array[Array] = []
+	var taken: Array[Rect2] = []
+	var movable: Array[Array] = []
+	var roofs: Array[Vector2i] = []
+	for mark: Dictionary in keeper.landmarks():
+		var kind: StringName = mark["kind"]
+		if kind == MapKeeper.SHELTER:
+			roofs.append(mark["cell"])
+			continue
+		if not tuning.mark_art.has(kind):
+			continue
+		var place: Array = [kind, _mark_rect(kind, origin + (Vector2(mark["cell"] as Vector2i) + Vector2(0.5, 0.5)) * px)]
+		(movable if STEP_ASIDE.has(kind) else marks).append(place)
+		if not STEP_ASIDE.has(kind):
+			taken.append(place[1])
+	for middle: Vector2 in places_of(roofs):
+		var roof: Rect2 = _mark_rect(MapKeeper.SHELTER, origin + (middle + Vector2(0.5, 0.5)) * px)
+		marks.append([MapKeeper.SHELTER, roof])
+		taken.append(roof)
+	for mark: Array in movable:
+		mark[1] = beside(mark[1], taken)
+		marks.append(mark)
+		taken.append(mark[1])
+	return marks
+
+
+## `box`, or where it goes, sideways and as little as it can, to be a pixel clear of all of `taken`.
+static func beside(box: Rect2, taken: Array[Rect2]) -> Rect2:
+	var best: Rect2 = box
+	var least: float = INF
+	var tries: Array[float] = [box.position.x]
+	for other: Rect2 in taken:
+		tries.append(other.position.x - box.size.x - 1.0)
+		tries.append(other.end.x + 1.0)
+	for x: float in tries:
+		var tried := Rect2(Vector2(x, box.position.y), box.size)
+		var far: float = absf(x - box.position.x)
+		if far < least and not taken.any(func(other: Rect2) -> bool: return other.intersects(tried)):
+			best = tried
+			least = far
+	return best
+
+
+func _mark_rect(kind: StringName, middle: Vector2) -> Rect2:
+	var extent: Vector2 = _mark_size(kind)
+	return Rect2((middle - extent * 0.5).round(), extent)
 
 
 # The picture of `kind`: a pin with its tip on `at`, anything else with its middle there.

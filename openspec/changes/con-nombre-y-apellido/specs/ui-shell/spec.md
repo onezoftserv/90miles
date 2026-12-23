@@ -39,6 +39,14 @@ While a dead player watches a teammate, the line that says whether they come bac
 - **WHEN** they play
 - **THEN** no such window exists
 
+### Requirement: The look of the wait of whoever was rowed away
+While a co-op player waits for the coast guard to set them ashore, the line that counts the time left SHALL stand in a window as wide as it is, over the watching line and apart from it, with the notices over it, and marks of the world SHALL keep off it. Solo never gets here: a lone player rowed away has the run's end.
+
+#### Scenario: Rowed away
+- **GIVEN** a client whose player the coast guard rowed away, watching the host
+- **WHEN** the wait is counted
+- **THEN** "Te sueltan en 0:48: andan buscando gasolina." stands in its own window over "Mirando a:"
+
 ### Requirement: One name for each key
 A key with a name instead of a letter SHALL have the same name in every line of the game: in Spanish Mayús, Ctrl, Alt, Intro, Espacio and Tab, in English Shift, Ctrl, Alt, Enter, Space and Tab.
 
@@ -75,3 +83,28 @@ In the window of letters a gamepad writes with, what is written SHALL stand in a
 - **GIVEN** one player with a gamepad at their first launch
 - **WHEN** they write their name
 - **THEN** it grows in a field over the letters, and under them X, Y and Start are drawn beside what they do
+
+## MODIFIED Requirements
+
+### Requirement: Whose arrow it is
+While two or more living teammates are on the local player's island, the pointer of each one who is out of view and on their feet SHALL carry the start of their name (8 glyphs at most, data) beside it, in the colour of their square in the crew list lightened to read over the ground; where that would touch a HUD window it carries the first letter instead, and where that would too, nothing. Arrows so near each other that a name of one would touch another's arrow or name SHALL each carry the first letter, so one friend's name never reads as the name of all. Every arrow is placed before any name. With one teammate the pointer carries no name while they stand. With exactly 1 player, offline, nothing is drawn.
+
+#### Scenario: Three friends the same way
+- **GIVEN** four players on one island and three of them far to the east of the host's view
+- **WHEN** the host's HUD refreshes
+- **THEN** three arrows show on the east side, each with its own friend's name in that friend's colour, and no name or arrow touches another
+
+#### Scenario: Three friends side by side
+- **GIVEN** the same three far to the south, their arrows in a row at the foot of the view
+- **WHEN** the host's HUD refreshes
+- **THEN** each arrow has its own friend's first letter in that friend's colour
+
+#### Scenario: Two players
+- **GIVEN** a host and one client on the island, the client out of view and standing
+- **WHEN** the host's HUD refreshes
+- **THEN** the arrow has no name
+
+#### Scenario: Solo
+- **GIVEN** one offline player
+- **WHEN** the raft site is out of view
+- **THEN** only the raft's arrow shows, with no name

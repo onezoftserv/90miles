@@ -6,12 +6,17 @@ extends Control
 ## (cada-oficio-su-lugar). "La de siempre" goes back to the slot's own look. Every
 ## change is saved at once (`changed`); Esc or "Volver" closes. It opens over Ajustes and over the
 ## lobby. pelos-ganados: the hair row goes on with the hairs and hats this install's profile has won;
-## the ones left to win are never named. The clothing keeps the slot's colour in the run; the window shows the first slot's.
+## the ones left to win are never named. se-ve-el-cambio: the window shows the seat the player has (the first
+## one's outside a lobby), in its colour; a change of body brings that body's usual hair, unless the player picked
+## theirs, and going back gives back the one it had.
 
 ## The window is done and can go.
 signal closed
 ## The install's pinta changed (already saved): the lobby tells the host.
 signal changed(pinta: String)
+
+## The rows, top to bottom (`step`).
+enum Row { BODY, SKIN, HAIR }
 
 const HEADING: String = "Tu pinta"
 const BODY_ROW: String = "Cuerpo: %s"
@@ -22,18 +27,19 @@ const SLOT_NOTE: String = "Ahora: la pinta de siempre."
 const OWN_NOTE: String = "Ahora: tu pinta. La ropa lleva el color de tu puesto."
 const TO_WIN_NOTE: String = "Hay pelos y sombreros que se ganan en el camino."
 const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
-## The preview's scale and the slot whose colour it wears (slot 0, ramp row 1).
+## The preview's scale.
 const PREVIEW_SCALE: float = 3.0
-const PREVIEW_SLOT_ROW: int = 1
 ## cada-oficio-su-lugar: the ways the figure turns, and where its feet are on the mirror's picture
 ## (MIRROR_FEET of tools/art/oficios.py), which is MIRROR_PX big and shown at the figure's own scale.
 const PREVIEW_WAYS: Array[Facing.Dir] = [Facing.Dir.DOWN, Facing.Dir.LEFT, Facing.Dir.UP, Facing.Dir.RIGHT]
-const MIRROR_FEET: Vector2 = Vector2(18.0, 35.0)
-const MIRROR_PX: Vector2 = Vector2(36.0, 40.0)
+const MIRROR_FEET: Vector2 = Vector2(18.0, 37.0)
+const MIRROR_PX: Vector2 = Vector2(36.0, 42.0)
 
 var settings: GameSettings
 ## The install's profile, beside its settings: what it has won.
 var perfil: Perfil = null
+## The look slot the player has (0-3): whose usual look and colour the window shows.
+var seat: int = 0
 
 @onready var body_button: Button = %BodyRow
 @onready var skin_button: Button = %SkinRow
@@ -50,6 +56,7 @@ var _facing: int = 0
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	(%Heading as Label).text = HEADING
 	slot_button.text = SLOT_TEXT
 	preview = AnimatedSprite2D.new()
@@ -79,24 +86,45 @@ func rows() -> Array[Button]:
 	return [body_button, skin_button, hair_button]
 
 
-## Shows `source`'s pinta and saves into it from now on.
-func ask(source: GameSettings) -> void:
+## Shows `source`'s pinta, on whoever has look slot `slot`, and saves into it from now on.
+func ask(source: GameSettings, slot: int = 0) -> void:
 	settings = source
 	perfil = Perfil.load_from(Perfil.path_beside(source.path))
-	_show()
+	sit(slot)
 	body_button.grab_focus()
 
 
-## The pinta the rows show: the install's own, or (for the slot's look) the first slot's.
+## The player has look slot `slot` now (somebody left the lobby, and they moved up).
+func sit(slot: int) -> void:
+	seat = clampi(slot, 0, NetPeers.MAX_PLAYERS - 1)
+	if preview.material is ShaderMaterial:
+		# Row 0 of player_ramps.png is the key ramp.
+		(preview.material as ShaderMaterial).set_shader_parameter(&"slot_row", seat + 1)
+	_show()
+
+
+## The pinta the rows show: the install's own, or the look of the player's seat.
 func shown_pinta() -> String:
 	if settings != null and not settings.pinta.is_empty():
 		return settings.pinta
-	return Pinta.from_look(BodyArt.standard().look_for_slot(0))
+	return Pinta.from_look(BodyArt.standard().look_for_slot(seat))
 
 
-## Steps row `row` (0 body, 1 skin, 2 hair) by `direction` and saves.
+## Steps row `row` (`Row`) by `direction` and saves.
 func step(row: int, direction: int) -> void:
-	_keep(Pinta.stepped(shown_pinta(), row, direction, Estrenos.offered(perfil)))
+	if settings == null:
+		return
+	var was: String = shown_pinta()
+	var now: String = Pinta.stepped(was, row, direction, Estrenos.offered(perfil))
+	match row:
+		Row.BODY:
+			settings.hair_left[Pinta.body_of(was)] = Pinta.hair_of(was)
+			var body: StringName = Pinta.body_of(now)
+			var hair: StringName = settings.hair_left.get(body, Pinta.hair_on(body, Pinta.body_of(was), Pinta.hair_of(was)))
+			now = Pinta.make(body, Pinta.skin_of(now), hair)
+		Row.HAIR:
+			settings.hair_left.clear()
+	_keep(now)
 
 
 ## Turns the figure a quarter round.
@@ -107,6 +135,9 @@ func turn() -> void:
 
 ## Back to the slot's own look.
 func use_slot_look() -> void:
+	if settings == null:
+		return
+	settings.hair_left.clear()
 	_keep("")
 
 
@@ -115,10 +146,11 @@ func close() -> void:
 
 
 func _keep(pinta: String) -> void:
-	if settings == null:
-		return
 	settings.pinta = Pinta.checked(pinta)
 	settings.save()
+	# Whoever is seen from behind turns to the front for a change.
+	_facing = 0
+	(%Turn as Timer).start()
 	_show()
 	changed.emit(settings.pinta)
 
@@ -134,7 +166,7 @@ func _show() -> void:
 	if Estrenos.left_to_win(perfil):
 		note.text += " " + Habla.t(TO_WIN_NOTE)
 	slot_button.disabled = not own
-	var look := Pinta.apply(BodyArt.standard().look_for_slot(0), pinta)
+	var look := Pinta.apply(BodyArt.standard().look_for_slot(seat), pinta)
 	var composed := LookComposer.compose(look)
 	if preview != null and composed != null and composed.frames != null:
 		preview.sprite_frames = composed.frames
@@ -149,14 +181,13 @@ func _walk() -> void:
 		preview.play(walk)
 
 
-# The player look's own shader, with the first slot's clothing colour.
+# The player look's own shader, dry; `sit` gives it the seat's clothing colour.
 func _preview_material() -> ShaderMaterial:
 	var look := (load(LOOK_SCENE) as PackedScene).instantiate()
 	var sprite := look.get_node_or_null(^"Sprite") as AnimatedSprite2D
 	var material: ShaderMaterial = null
 	if sprite != null and sprite.material is ShaderMaterial:
 		material = (sprite.material as ShaderMaterial).duplicate() as ShaderMaterial
-		material.set_shader_parameter(&"slot_row", PREVIEW_SLOT_ROW)
 		material.set_shader_parameter(&"water_line_on", false)
 	look.free()
 	return material

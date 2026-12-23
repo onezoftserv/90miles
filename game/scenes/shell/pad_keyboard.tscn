@@ -49,7 +49,7 @@ unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"PanelLabel"
-clip_text = true
+text_overrun_behavior = 1
 
 [node name="Keys" type="VBoxContainer" parent="Panel/Rows"]
 unique_name_in_owner = true

@@ -428,7 +428,7 @@ func _on_nest_dug(by: Node, route_id: StringName) -> void:
 	var digger := by as PlayerBody
 	if digger == null:
 		return
-	_session.spawn_pickup(nest.route.nest_item_id, nest.route.nest_count, nest.position + Vector2(0.0, IslandLayout.TILE))
+	_session.spawn_pickup(nest.route.nest_item_id, nest.route.nest_count, nest.position + Vector2(0.0, IslandLayout.TILE), 0.0, nest.position)
 	_set_spurned(route_id)
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_nest.rpc(route_id)
@@ -626,8 +626,10 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEA_CLOSED))
 		return false
 	# rutas-claras: a requirement that does not hold says which (the clear day, the fire, the item).
-	if not RouteLauncher.can_start(route, sender):
-		_refuse(peer, route_id, RouteRefusal.of_conditions(route.requirements, sender))
+	# lo-que-dice-la-mar: it names what nobody who would board has.
+	var boarding: Array[PlayerBody] = _boarding(route, sender, anchor)
+	if not RouteLauncher.can_start(route, sender, boarding):
+		_refuse(peer, route_id, RouteRefusal.of_conditions(route.requirements, sender, boarding))
 		return false
 	# turtle-route: a carrier that needs care carries nobody until it is freed and fed.
 	if not carrier_ready(route):
@@ -689,8 +691,8 @@ func start_for(peer: int, route_id: StringName) -> bool:
 ## las-noventa-millas (escape-routes "The tide takes the bar"), host: the last tide takes the island.
 ## Every player still on it who could board (not dead, downed, in a last stand, captive or taken) leaves on the raft
 ## as it stands, wherever they are: no requirement, no refusal line, no patrol sight, nothing spent.
-## The raft's variant (the sail in the trade wind, the Gulf Stream) sails when it holds for the first
-## of them, as a launch from the raft picks; companions beside the raft board as on any launch. With
+## The raft's variant (the sail in the trade wind, the Gulf Stream) sails when it holds for them,
+## the first of them launching, as a launch from the raft picks; companions beside the raft board as on any launch. With
 ## no raft standing (the site never finished) nothing leaves. Returns the route that left, or empty.
 func force_out() -> StringName:
 	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
@@ -708,7 +710,7 @@ func force_out() -> StringName:
 		if anchor == null:
 			continue
 		discover_check()
-		var sails: RouteData = launch_route(route, riders[0])
+		var sails: RouteData = launch_route(route, riders[0], riders)
 		_send_off(sails, anchor, riders)
 		return sails.id
 	return &""
@@ -757,17 +759,32 @@ func _confirms_seen(peer: int) -> bool:
 
 ## tarp-sail, gulf-stream: what a launch asked of `route` by `sender` sails. A launch from the built
 ## structure itself (a BUILD_SITE route named as its recipe: the raft) hands over to the first offered,
-## discovered route from the same structure whose requirements hold for the sender (the raft under
-## sail in the trade wind, the raft riding the Gulf Stream); otherwise it is `route`.
-func launch_route(route: RouteData, sender: PlayerBody) -> RouteData:
+## discovered route from the same structure whose requirements hold for the sender and whoever would
+## board with them (the raft under sail in the trade wind, the raft riding the Gulf Stream); otherwise
+## it is `route`. lo-que-dice-la-mar: `boarding` says who leaves (the last tide takes everybody); empty,
+## the players beside the structure do.
+func launch_route(route: RouteData, sender: PlayerBody, boarding: Array[PlayerBody] = []) -> RouteData:
 	if route == null or sender == null or route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.id != route.starter_id:
 		return route
 	for other: RouteData in offered:
 		if other == route or other.starter_kind != RouteData.StarterKind.BUILD_SITE or other.starter_id != route.starter_id:
 			continue
-		if is_discovered(other.id) and RouteLauncher.can_start(other, sender):
+		if not is_discovered(other.id):
+			continue
+		if RouteLauncher.can_start(other, sender, boarding if not boarding.is_empty() else _boarding(other, sender, _structure_at(other))):
 			return other
 	return route
+
+
+# lo-que-dice-la-mar: who would ride `route` with `sender` leaving from `anchor` (null: nowhere yet), the
+# sender alone when they could not board.
+func _boarding(route: RouteData, sender: PlayerBody, anchor: Variant) -> Array[PlayerBody]:
+	var riders: Array[PlayerBody] = []
+	if anchor is Vector2:
+		riders = RouteLauncher.riders(route, sender, _on_island(), anchor)
+	if riders.is_empty():
+		riders.append(sender)
+	return riders
 
 
 ## Whether `route`'s carrier takes riders: always, except a tended carrier (turtle-route) that is not
@@ -885,7 +902,9 @@ static func loose(integrity: float) -> bool:
 
 
 ## Host, tomas: marks every offered route not yet discovered as discovered (an old balsero who knows
-## each way off), each with `route_discovered`; the ids marked, in offer order.
+## each way off), each with `route_discovered`; the ids marked, in offer order. Whoever asks shows them in
+## words of its own (his call, the lookout's pages), so no hint shows here; se-queda-escrito: every peer's
+## libreta keeps them, as it keeps a route found on foot.
 func reveal_all() -> Array[StringName]:
 	var found: Array[StringName] = []
 	for route: RouteData in offered:
@@ -893,7 +912,10 @@ func reveal_all() -> Array[StringName]:
 			continue
 		discovered[route.id] = true
 		found.append(route.id)
+		_keep_told(route.id)
 		route_discovered.emit(route.id)
+	if not found.is_empty() and is_instance_valid(_session) and not _session.multiplayer.get_peers().is_empty():
+		receive_told.rpc(found)
 	return found
 
 
@@ -923,6 +945,7 @@ func reveal_from_keepsakes() -> void:
 					continue
 				for route_id: StringName in reveal_hidden(effect.count):
 					hidden.erase(route_id)
+					player.hear_keepsake(keepsake.id)
 
 
 ## la-gente-del-cayo, host (escape-routes "Someone who shows the ways out"): shows the last `count` offered
@@ -1037,6 +1060,7 @@ func receive_found(route_id: StringName) -> void:
 
 
 ## A joiner (la-libreta-contesta): the routes already found here, for the libreta; no hint shows again.
+## se-queda-escrito: and every client, those that somebody who knows them all has just named.
 @rpc("authority", "call_remote", "reliable")
 func receive_told(route_ids: Array) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:

@@ -414,7 +414,7 @@ func _hunt(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 		return true
 	match state:
 		State.SET:
-			_crouch(creature, target, delta)
+			_crouch(creature, world, target, delta)
 		State.DART:
 			_dart(creature, world, target, delta)
 		_:
@@ -438,14 +438,14 @@ func _stalk(creature: Creature, world: CreatureWorld, target: PlayerBody, delta:
 		enter(State.SET)
 
 
-func _crouch(creature: Creature, target: PlayerBody, delta: float) -> void:
+func _crouch(creature: Creature, world: CreatureWorld, target: PlayerBody, delta: float) -> void:
 	enter(State.SET)
 	if target.global_position != creature.position:
 		creature.facing = (target.global_position - creature.position).normalized()
 	_set_s += delta
 	var tell: float = maxf(creature.data.windup_s, 0.01)
 	creature.windup = clampf(_set_s / tell, 0.0, 1.0)
-	if _set_s >= tell:
+	if _set_s >= tell + world.line_wait_s(target):
 		creature.windup = 0.0
 		_dart_s = 0.0
 		darts += 1

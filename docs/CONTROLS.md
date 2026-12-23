@@ -16,9 +16,9 @@ No key, mouse button or gamepad button is bound to two of these actions (`test_i
 | `crouch` | Crouch while held; dive in deep water | Ctrl or C | B (button 1) or LT (left trigger) |
 | `interact` | Use what the prompt names; choose in the crafting list | E | A (button 0) |
 | `use_item` | Use the selected item (hold for its time) | F | X (button 2) |
-| `give_item` | Hand one unit of the selected item to the teammate within 1 tile (hold 0.4 s; co-op only, `coop-hands`) | G | Y (button 3) |
+| `give_item` | Hand one unit of the selected item to the teammate within 1 tile (hold 0.4 s, `coop-hands`); with nobody that near, set the whole stack down (`suelta-algo`); on a crossing, throw it over the side (`bota-algo`) | G | Y (button 3) |
 | `attack` | Swing what you hold at the nearest creature in reach; a bare hand without a weapon (la-pelea) | Space | RT (right trigger) |
-| `item_card` | Show the selected item's card while held | V | LS, the left stick pressed (button 7) |
+| `item_card` | Show the selected item's card while held; a tap keeps it open until the next press, another action, a step or two away or a danger (`la-primera-pagina`) | V | LS, the left stick pressed (button 7) |
 | `rest` | Lie down to rest or sleep | R | RS, the right stick pressed (button 8) |
 | `map` | The run menu straight on the map; again to go on, as Esc and a gamepad's B do | M | Back (button 4) |
 | `slot_1` ... `slot_9` | Select screen slots 1 to 9 | 1 ... 9 (number row) | none |

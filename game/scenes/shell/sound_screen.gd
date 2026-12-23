@@ -9,6 +9,9 @@ signal closed
 ## A volume or "Escribir en pantalla lo que suena" changed, already saved: the shell applies it.
 signal changed
 
+## los-menus-contestan: `part`'s volume moved (as heard: `changed` has gone out already).
+signal stepped(part: StringName)
+
 ## The rows, by GameSettings' names.
 const ROWS: Dictionary[StringName, String] = {
 	&"volume": "General", &"music": "Música", &"ambience": "Ambiente", &"effects": "Efectos",
@@ -56,6 +59,7 @@ func step(part: StringName, direction: int) -> void:
 		return
 	settings.save()
 	changed.emit()
+	stepped.emit(part)
 	_show()
 
 

@@ -25,8 +25,8 @@ starting_items = Dictionary[StringName, int]({
 })
 perks = Array[int]([5])
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_mania")])
-mania_es = "Manos de consultorio: remienda la balsa más despacio."
-mania_en = "Clinic hands: slower at mending the raft."
+mania_es = "Manos de consultorio: remienda más despacio."
+mania_en = "Clinic hands: slower at mending."
 id = &"medico"
 name_es = "Médico"
 name_en = "Médico (doctor)"

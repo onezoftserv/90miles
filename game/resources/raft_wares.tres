@@ -1,0 +1,279 @@
+[gd_resource type="Resource" script_class="RaftWareList" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/raft_ware_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/run/raft_ware.gd" id="2_ware"]
+
+[sub_resource type="Resource" id="name_reina"]
+script = ExtResource("2_ware")
+id = &"name_reina"
+cost = 3
+name_es = "La Reina del Solar"
+name_en = "La Reina del Solar"
+gloss_en = "Queen of the Tenement"
+line_es = "Se da tanta lija que ya no le queda pintura."
+line_en = "Puts on so many airs, one of them blew the paint off."
+
+[sub_resource type="Resource" id="name_insumergible"]
+script = ExtResource("2_ware")
+id = &"name_insumergible"
+cost = 3
+name_es = "La Insumergible"
+name_en = "La Insumergible"
+gloss_en = "The Unsinkable"
+line_es = "Eso lo dice la pintura. A la madera no le han preguntao."
+line_en = "So says the paint. Nobody's asked the wood."
+
+[sub_resource type="Resource" id="name_merma"]
+script = ExtResource("2_ware")
+id = &"name_merma"
+cost = 3
+name_es = "La Merma"
+name_en = "La Merma"
+gloss_en = "Inventory Shrinkage"
+line_es = "Zarpa con diez tablas y llega con siete: 'tá dentro de la norma."
+line_en = "Leaves with ten planks, lands with seven. On the form, that's normal."
+
+[sub_resource type="Resource" id="name_cuno"]
+script = ExtResource("2_ware")
+id = &"name_cuno"
+cost = 3
+name_es = "Falta un Cuño"
+name_en = "Falta un Cuño"
+gloss_en = "Missing a Stamp"
+line_es = "El cuño apareció. Ahora lo que no hay es tinta."
+line_en = "The stamp turned up. Now they're out of ink."
+
+[sub_resource type="Resource" id="name_alante"]
+script = ExtResource("2_ware")
+id = &"name_alante"
+cost = 3
+name_es = "Yo Iba Alante"
+name_en = "Yo Iba Alante"
+gloss_en = "I Was in Line First"
+line_es = "Que lo diga la señora de la sombrilla, que me vio marcar."
+line_en = "Ask the lady with the umbrella. And don't argue: she has an umbrella."
+
+[sub_resource type="Resource" id="name_medio"]
+script = ExtResource("2_ware")
+id = &"name_medio"
+cost = 3
+name_es = "El Medio Básico"
+name_en = "El Medio Básico"
+gloss_en = "State Property"
+line_es = "En el inventario del trabajo todavía aparece como dos burós y una tarima."
+line_en = "Down at the office, it's still on the books as two desks and a podium."
+
+[sub_resource type="Resource" id="name_atras"]
+script = ExtResource("2_ware")
+id = &"name_atras"
+cost = 3
+name_es = "Atrás Viene Otra"
+name_en = "Atrás Viene Otra"
+gloss_en = "Another One's Right Behind"
+line_es = "Y viene vacía. Lo juró el chofer, sin mirar pa'trás."
+line_en = "And it's empty. The driver swore it, without looking back."
+
+[sub_resource type="Resource" id="name_termo"]
+script = ExtResource("2_ware")
+id = &"name_termo"
+cost = 3
+name_es = "La Termoeléctrica"
+name_en = "La Termoeléctrica"
+gloss_en = "The Power Plant"
+line_es = "Avería: salidero en la caldera. Y eso que caldera no tiene."
+line_en = "Down for repairs: leak in the boiler. It doesn't have a boiler."
+
+[sub_resource type="Resource" id="name_cambios"]
+script = ExtResource("2_ware")
+id = &"name_cambios"
+cost = 3
+name_es = "Sujeta a Cambios"
+name_en = "Sujeta a Cambios"
+gloss_en = "Subject to Change"
+line_es = "También a dos sogas y a la tendedera de tu tía, que la anda buscando."
+line_en = "Also subject to your aunt, who wants her clothesline back."
+
+[sub_resource type="Resource" id="name_camaron"]
+script = ExtResource("2_ware")
+id = &"name_camaron"
+cost = 3
+name_es = "El Camarón Dormido"
+name_en = "El Camarón Dormido"
+gloss_en = "The Sleeping Shrimp"
+line_es = "Se lo lleva la corriente. Ese es el plan."
+line_en = "A shrimp that nods off gets carried away by the current. That's the plan."
+
+[sub_resource type="Resource" id="name_mami"]
+script = ExtResource("2_ware")
+id = &"name_mami"
+cost = 3
+name_es = "Mami No Sabe"
+name_en = "Mami No Sabe"
+gloss_en = "Mami Doesn't Know"
+line_es = "Sabe. ¿Quién tú crees que te metió el abrigo en la jaba?"
+line_en = "She knows. Who do you think packed your coat?"
+
+[sub_resource type="Resource" id="name_masomenos"]
+script = ExtResource("2_ware")
+id = &"name_masomenos"
+cost = 3
+name_es = "Más o Menos"
+name_en = "Más o Menos"
+gloss_en = "More or Less"
+line_es = "Es lo que contesté cuando me preguntaron si sabía nadar."
+line_en = "That's what I said when they asked if I could swim."
+
+[sub_resource type="Resource" id="name_nada"]
+script = ExtResource("2_ware")
+id = &"name_nada"
+cost = 3
+name_es = "Eso No Es Na'"
+name_en = "Eso No Es Na'"
+gloss_en = "Oh, That's Nothing"
+line_es = "Así le dijo mi abuela al ciclón, aguantando la puerta."
+line_en = "What my grandma told the hurricane, while holding the door shut."
+
+[sub_resource type="Resource" id="name_bien"]
+script = ExtResource("2_ware")
+id = &"name_bien"
+cost = 3
+name_es = "Aquí Todo Bien"
+name_en = "Aquí Todo Bien"
+gloss_en = "All Good Here"
+line_es = "Se dice por teléfono, con una mano. Con la otra se achica."
+line_en = "You say it with the phone in one hand. The other hand is bailing."
+
+[sub_resource type="Resource" id="name_puerta"]
+script = ExtResource("2_ware")
+id = &"name_puerta"
+cost = 3
+name_es = "No Tires la Puerta"
+name_en = "No Tires la Puerta"
+gloss_en = "Don't Slam the Door"
+line_es = "No busques la puerta. Ya la tiraron."
+line_en = "Don't look for the door. Somebody slammed it."
+
+[sub_resource type="Resource" id="name_yacasi"]
+script = ExtResource("2_ware")
+id = &"name_yacasi"
+cost = 3
+name_es = "La Ya Casi"
+name_en = "La Ya Casi"
+gloss_en = "Almost There"
+line_es = "Lleva veinte años llegando."
+line_en = "Has been for twenty years."
+
+[sub_resource type="Resource" id="name_croqueta"]
+script = ExtResource("2_ware")
+id = &"name_croqueta"
+cost = 3
+name_es = "La Croqueta"
+name_en = "La Croqueta"
+gloss_en = "The Croqueta"
+line_es = "No preguntes qué lleva. El que la hizo tampoco quiso saber."
+line_en = "Don't ask what's in it. Whoever made it didn't want to know either."
+
+[sub_resource type="Resource" id="name_telodije"]
+script = ExtResource("2_ware")
+id = &"name_telodije"
+cost = 3
+name_es = "Te Lo Dije"
+name_en = "Te Lo Dije"
+gloss_en = "I Told You So"
+line_es = "El nombre lo puso mi suegra, antes del primer clavo."
+line_en = "My mother-in-law named it, before the first nail went in."
+
+[sub_resource type="Resource" id="flag_bata"]
+script = ExtResource("2_ware")
+id = &"flag_bata"
+cost = 4
+name_es = "La bata de casa"
+name_en = "The housecoat"
+line_es = "Ha ido a la bodega, al médico y a la boda de la prima. Le faltaba el mar."
+line_en = "It's been to the bodega, the doctor and my cousin's wedding. The ocean was next."
+look = &"bata"
+
+[sub_resource type="Resource" id="flag_colador"]
+script = ExtResource("2_ware")
+id = &"flag_colador"
+cost = 4
+name_es = "El colador de café"
+name_en = "The coffee strainer"
+line_es = "Veinte años colando lo que venga. Una vez fue café."
+line_en = "Twenty years of straining whatever came along. Once, it was coffee."
+look = &"colador"
+
+[sub_resource type="Resource" id="flag_frazada"]
+script = ExtResource("2_ware")
+id = &"flag_frazada"
+cost = 4
+name_es = "La frazada de piso"
+name_en = "The mop rag"
+line_es = "En mi barrio, con una de estas se pide matrimonio."
+line_en = "So hard to find that in my neighborhood you can propose with one."
+look = &"frazada"
+
+[sub_resource type="Resource" id="flag_jabita"]
+script = ExtResource("2_ware")
+id = &"flag_jabita"
+cost = 4
+name_es = "La jabita de nailon"
+name_en = "The plastic bag"
+line_es = "Se lava, se tiende y se hereda."
+line_en = "Wash it, hang it out to dry, leave it to your grandkids."
+look = &"jabita"
+
+[sub_resource type="Resource" id="flag_cortina"]
+script = ExtResource("2_ware")
+id = &"flag_cortina"
+cost = 4
+name_es = "La cortina del baño"
+name_en = "The shower curtain"
+line_es = "Los paticos llevaban diez años en el baño y no conocían el agua."
+line_en = "Ten years in the bathroom, and the ducks had never seen water."
+look = &"cortina"
+
+[sub_resource type="Resource" id="flag_pulover"]
+script = ExtResource("2_ware")
+id = &"flag_pulover"
+cost = 4
+name_es = "El pulóver de evento"
+name_en = "The conference T-shirt"
+line_es = "Del Quinto Encuentro Nacional de Encuentros. Fui por la merienda."
+line_en = "From the Fifth National Conference on Conferences. I went for the sandwich."
+look = &"pulover"
+
+[sub_resource type="Resource" id="flag_media"]
+script = ExtResource("2_ware")
+id = &"flag_media"
+cost = 4
+name_es = "La media sin pareja"
+name_en = "The lone sock"
+line_es = "La otra se fue alante y ya le 'tá haciendo los papeles."
+line_en = "The other one went on ahead, and it's filing the papers to bring this one over."
+look = &"media"
+
+[sub_resource type="Resource" id="flag_cartel"]
+script = ExtResource("2_ware")
+id = &"flag_cartel"
+cost = 4
+name_es = "El pedazo de cartel"
+name_en = "The torn banner"
+line_es = "Se rompió y quedó «...MOS». El principio lo pone cada cual."
+line_en = "It ripped. What's left says \"-MOS\", as in \"we will\". Will what? Fill it in yourself."
+look = &"cartel"
+
+[sub_resource type="Resource" id="flag_calzoncillo"]
+script = ExtResource("2_ware")
+id = &"flag_calzoncillo"
+cost = 4
+name_es = "El calzoncillo"
+name_en = "The boxer shorts"
+line_es = "Es de saco de harina. En el fondillo todavía dice «Peso neto: 50 kg»."
+line_en = "Made from a flour sack. The seat still says \"Net weight: 110 lb.\""
+look = &"calzoncillo"
+
+[resource]
+script = ExtResource("1_list")
+names = Array[ExtResource("2_ware")]([SubResource("name_reina"), SubResource("name_insumergible"), SubResource("name_merma"), SubResource("name_cuno"), SubResource("name_alante"), SubResource("name_medio"), SubResource("name_atras"), SubResource("name_termo"), SubResource("name_cambios"), SubResource("name_camaron"), SubResource("name_mami"), SubResource("name_masomenos"), SubResource("name_nada"), SubResource("name_bien"), SubResource("name_puerta"), SubResource("name_yacasi"), SubResource("name_croqueta"), SubResource("name_telodije")])
+flags = Array[ExtResource("2_ware")]([SubResource("flag_bata"), SubResource("flag_colador"), SubResource("flag_frazada"), SubResource("flag_jabita"), SubResource("flag_cortina"), SubResource("flag_pulover"), SubResource("flag_media"), SubResource("flag_cartel"), SubResource("flag_calzoncillo")])

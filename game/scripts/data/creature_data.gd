@@ -144,6 +144,9 @@ enum BossKind {
 @export_multiline var theft_tip_es: String = ""
 ## la-gaviota-de-verdad: the English tip.
 @export_multiline var theft_tip_en: String = ""
+## disco-rayao: the tip's other ways, pairs, Spanish then English, flattened (add at the end: each player's
+## game remembers by their place which it has shown).
+@export var theft_tip_more: PackedStringArray = []
 ## el-album: what a balsero says the first time they ever see one (Don't Starve Together's examine
 ## line), in Spanish; empty says nothing.
 @export_multiline var sight_line_es: String = ""
@@ -300,6 +303,9 @@ enum BossKind {
 @export var replaces_creature_ids: Array[StringName] = []
 ## ItemData id -> count dropped when killed, trapped or caught.
 @export var loot: Dictionary[StringName, int] = {}
+## lo-armado-cumple: what a trap that caught it overnight holds at dawn (TrapKeeper), when that is not
+## its `loot`: the raid's crab, which leaves nothing where it is beaten down. Empty: its loot.
+@export var trap_loot: Dictionary[StringName, int] = {}
 
 @export_group("Tells")
 ## creature-tells: a chase ends once the creature is this many tiles from where the chase began; 0 means no leash.
@@ -369,6 +375,9 @@ enum BossKind {
 ## cada-cual-en-su-cubierta (NIGHT_THIEF): ground it never steps on, whatever lies there (the land crab
 ## and a ship's plates): it goes for no food on it and gives up whoever stands on it.
 @export var shunned_terrain: Array[DataEnums.Terrain] = []
+## lo-armado-cumple (NIGHT_THIEF): a lit lamp, torch or flare holds it out of its own crab
+## radius (LightKind), as a lit fire holds it out of its light. false: it minds only a fire (the ship's rat).
+@export var fears_lamps: bool = false
 ## cada-cual-en-su-cubierta (PATROL_CIRCLE_STRIKE): how many times faster than `speed_tiles_s` it swims
 ## to where it was called (`PatrolCircleStrike.call_to`), until it is there or has somebody to circle.
 @export var called_speed_mult: float = 1.0
@@ -441,6 +450,20 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"offers_route_id": &"routes",
 		&"replaces_creature_ids": &"creatures",
 		&"loot": &"items",
+		&"trap_loot": &"items",
 		&"boss_weather_id": &"weather",
 		&"story_beat_id": &"dialogue",
 	}
+
+
+## The tip in `locale`, in its way number `way` (0 the plain one); "" with none.
+func theft_tip(locale: String, way: int = 0) -> String:
+	var at: int = posmod(way, theft_tip_ways()) if theft_tip_ways() > 0 else 0
+	if at == 0:
+		return theft_tip_en if locale.begins_with("en") else theft_tip_es
+	return theft_tip_more[(at - 1) * 2 + (1 if locale.begins_with("en") else 0)]
+
+
+## How many ways the tip has; 0 with none.
+func theft_tip_ways() -> int:
+	return 0 if theft_tip_es.is_empty() else 1 + floori(theft_tip_more.size() / 2.0)

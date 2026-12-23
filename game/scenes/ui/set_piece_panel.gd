@@ -94,4 +94,4 @@ func _refresh() -> void:
 		var entry: int = SetPieceRows.entry_at(index, _entry_rows)
 		_set_row(index, rows[index], entry >= 0 and is_dimmed(entry), entry >= 0 and entry == highlighted)
 	_clear_rows(rows.size())
-	_set_row(PANEL_LINES - 1, text.line(FOOT_KEY, locale) % [_key(INTERACT_ACTION), _close_key()])
+	_set_row(PANEL_LINES - 1, text.line(FOOT_KEY, locale) % (_move_keys() + [_key(INTERACT_ACTION), _close_key()]))

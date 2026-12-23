@@ -155,3 +155,43 @@ func test_solo_the_crossings_fin_rises_in_the_last_second_before_its_pass() -> v
 	assert_gt(tell.windup_shown, 0.85, "drawn from the host's own clock")
 	CrossingRig.run(crossing, 0.3)
 	assert_eq(shark.windup, 0.0, "down with the strike")
+
+
+# lo-esquivaste: at 1 the strike is on its way, though its harm may wait for a friend's line.
+func test_a_full_windup_is_drawn_as_the_strike() -> void:
+	var crab := rig.creature(&"raid_crab", Vector2i(3, 10))
+	var tell := _tell(crab)
+	crab.windup = 0.95
+	tell.step(0.1)
+	assert_gt(tell.windup_shown, 0.9)
+	crab.windup = 1.0
+	tell.step(0.1)
+	assert_eq(tell.windup_shown, 0.0, "the claws have come down")
+	assert_eq(crab.windup, 1.0, "read, never written")
+
+
+# One that runs in to bite has let go of nothing until it runs.
+func test_a_dog_that_waits_to_spring_stays_at_the_end_of_its_warning() -> void:
+	var crab := rig.creature(&"raid_crab", Vector2i(3, 10))
+	var entry := CreatureArtEntry.new()
+	crab.windup = 1.0
+	assert_eq(CreatureTell.shown_of(crab, entry), 0.0)
+	entry.bite_states = PackedStringArray(["back"])
+	assert_eq(CreatureTell.shown_of(crab, entry), 1.0)
+	crab.windup = 0.4
+	assert_eq(CreatureTell.shown_of(crab, entry), 0.4)
+	crab.windup = 0.0
+	assert_eq(CreatureTell.shown_of(crab, entry), 0.0)
+
+
+# A bird that has watched the line long enough takes the fish when one bites: its warning lasts until then.
+func test_a_bird_ready_to_take_the_fish_keeps_its_warning() -> void:
+	for id: StringName in [&"pelican", &"rabihorcado"]:
+		var bird := rig.creature(id, Vector2i(3, 10))
+		var tell := _tell(bird)
+		bird.state_id = bird.brain.names().find(&"WATCH")
+		bird.windup = 1.0
+		(bird.get_node(^"Look") as CreatureLook).step(0.1)
+		tell.step(0.1)
+		assert_eq(tell.windup_shown, 1.0, "%s" % id)
+		assert_true(tell.marked, "%s: the red mark stays" % id)

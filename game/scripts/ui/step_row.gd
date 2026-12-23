@@ -14,6 +14,8 @@ signal stepped(direction: int)
 ## The arrows' room at each end, and how much of the left end goes back when pressed.
 const ARROW_GAP: float = 6.0
 const BACK_PX: float = 24.0
+## What steps the row besides a press, and which way.
+const KEYS: Dictionary[StringName, int] = {&"ui_left": -1, &"ui_right": 1}
 
 # The press under way began on the left arrow.
 var _going_back: bool = false
@@ -28,12 +30,18 @@ func _gui_input(event: InputEvent) -> void:
 	if click != null and click.button_index == MOUSE_BUTTON_LEFT:
 		if click.pressed:
 			_going_back = arrow != null and click.position.x < BACK_PX
-	elif event.is_action_pressed(&"ui_left"):
-		stepped.emit(-1)
+		else:
+			# Let go outside, no press comes: the next one, from a key, goes on.
+			set_deferred(&"_going_back", false)
+		return
+	for action: StringName in KEYS:
+		if not event.is_action_pressed(action):
+			continue
+		# se-ve-el-cambio: a stick reports a press with every move past its dead zone: only the first is one.
+		if not event is InputEventJoypadMotion or Input.is_action_just_pressed_by_event(action, event):
+			stepped.emit(KEYS[action])
 		accept_event()
-	elif event.is_action_pressed(&"ui_right"):
-		stepped.emit(1)
-		accept_event()
+		return
 
 
 func _pressed() -> void:

@@ -34,6 +34,51 @@ static func heal_per_night_at(at: Node2D) -> float:
 	return best
 
 
+## vale-la-pena: the health a second a companion near `at` gives back to a player awake there: the best
+## one's (0 with none).
+static func tends_at(at: Node2D) -> float:
+	var best: float = 0.0
+	for block: CompanionData in blocks_near(at):
+		best = maxf(best, block.tends_health_per_s)
+	return best
+
+
+## vale-la-pena: the blocks of the companions aboard with any of `peers`, as `at`'s peer has them (the
+## companion keeper, found by its group). A status that turns a companion's skills off is not known at sea.
+static func blocks_aboard(at: Node, peers: Array[int]) -> Array[CompanionData]:
+	var found: Array[CompanionData] = []
+	if at == null or not at.is_inside_tree():
+		return found
+	for node: Node in at.get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer != at.multiplayer or node.is_queued_for_deletion() or not node.has_method(&"aboard_with"):
+			continue
+		for id: StringName in node.call(&"aboard_with", peers):
+			var npc := GameState.content.get_entry(&"npcs", id) as NpcData
+			if npc != null and npc.companion != null:
+				found.append(npc.companion)
+		break
+	return found
+
+
+## vale-la-pena: the seconds an open leak on a shared deck waits for the companions `blocks` aboard to plug
+## it: the quickest one's, 0 when none does.
+static func plug_wait(blocks: Array[CompanionData]) -> float:
+	var best: float = 0.0
+	for block: CompanionData in blocks:
+		if block.plugs_leak_s > 0.0 and (best <= 0.0 or block.plugs_leak_s < best):
+			best = block.plugs_leak_s
+	return best
+
+
+## vale-la-pena: what the landing's wear is multiplied by with the companions `blocks` aboard: the best
+## one's factor, never above 1.
+static func landing_wear(blocks: Array[CompanionData]) -> float:
+	var best: float = 1.0
+	for block: CompanionData in blocks:
+		best = minf(best, maxf(block.landing_wear_factor, 0.0))
+	return best
+
+
 ## el-chino: the `stat` modifiers of the companions near `at` (his PATROL_SPOT_TIME for the spot
 ## meter's Stealth seam, SpotMeter.stealth_bonus_s); the best one per companion.
 static func modifiers_near(at: Node2D, stat: int) -> Array[ModifierData]:

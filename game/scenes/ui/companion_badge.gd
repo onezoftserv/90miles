@@ -54,7 +54,7 @@ func _init() -> void:
 		piece.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(piece)
 	for label: Label in [name_label, need_label]:
-		label.clip_text = true
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 

@@ -23,7 +23,7 @@ slot = &"wave"
 script = ExtResource("3_dl")
 id = &"ending_devuelto_deck"
 speaker_id = &"narrator"
-text_es = "La cubierta del guardacostas huele a gasoil y a café recalentado. Por lo menos no es de chícharo."
+text_es = "La cubierta del guardacostas huele a petróleo y a café recalentado. Por lo menos no es de chícharo."
 text_en = "The cutter's deck smells of diesel and reheated coffee. At least this coffee isn't cut with split peas."
 emotion = 2
 
@@ -142,10 +142,148 @@ script = ExtResource("2_ds")
 state = &"hint"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
 
+[sub_resource type="Resource" id="Line_deck_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_deck_2"
+speaker_id = &"narrator"
+text_es = "En la cubierta del guardacostas reparten frazadas y galletas. La frazada raspa. La galleta también."
+text_en = "On the cutter's deck they hand out blankets and crackers. The blanket is scratchy. So is the cracker."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_deck_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_deck_3"
+speaker_id = &"narrator"
+text_es = "La cubierta del guardacostas 'tá tan limpia que da pena mojarla. La mojas igual."
+text_en = "The cutter's deck is so clean it's a shame to drip on it. You drip on it anyway."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_notice_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_notice_2"
+speaker_id = &"guardacostas"
+text_es = "Se les informa que serán devueltos a su país de origen. En cubierta quedan prohibidos la pesca, el dominó y las opiniones."
+text_en = "Be advised that you will be returned to your country of origin. Fishing, dominoes and opinions are prohibited on deck."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_notice_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_notice_3"
+speaker_id = &"guardacostas"
+text_es = "Serán devueltos a su país de origen sin costo alguno. No es necesario que lo agradezcan."
+text_en = "You will be returned to your country of origin at no cost to you. There is no need to thank us."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_lights_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_lights_2"
+speaker_id = &"narrator"
+text_es = "La Florida 'tá ahí mismo, encendía. Se oye hasta la música, y es la misma que ponen en tu cuadra."
+text_en = "Florida is right there, all lit up. You can even hear the music, and it's the same stuff they play on your block."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_lights_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_lights_3"
+speaker_id = &"narrator"
+text_es = "La Florida se va achicando por la popa. Le dices adiós sin ceremonia, como a quien vas a ver otra vez."
+text_en = "Florida shrinks off the stern. You wave goodbye without any fuss, the way you do to somebody you'll be seeing again."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_next_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_next_2"
+speaker_id = &"player"
+text_es = "Ya me sé el camino."
+text_en = "Now I know the way."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_next_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_next_3"
+speaker_id = &"player"
+text_es = "Eso fue el ensayo. Con tiburones, pero ensayo."
+text_en = "That was the rehearsal. With sharks, but a rehearsal."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_epilogue_galleguito_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_galleguito_2"
+speaker_id = &"narrator"
+text_es = "El galleguito no se da por detenido: le roba una galleta al capitán y sale volando pa'l norte."
+text_en = "The gull doesn't consider himself detained: he steals a cracker from the captain and flies off north."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_epilogue_galleguito_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_galleguito_3"
+speaker_id = &"narrator"
+text_es = "Al galleguito le toman los datos. Nombre: ninguno. Ocupación: ladrón. Firma en la gorra del oficial y se va."
+text_en = "They take down the gull's details. Name: none. Occupation: thief. He signs the officer's cap and leaves."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_epilogue_almendron_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_almendron_2"
+speaker_id = &"narrator"
+text_es = "La llave del almendrón suena en el bolsillo a cada paso. Ningún acuerdo migratorio dice na' de llaves."
+text_en = "The almendrón's key jingles in your pocket at every step. No migration agreement says a thing about keys."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_almendron_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_almendron_3"
+speaker_id = &"narrator"
+text_es = "Guardas la llave del almendrón. Motor se consigue. Carrocería se consigue. Llave, ya tienes."
+text_en = "You hold on to the almendrón's key. An engine, you can find. Doors and fenders, you can find. The key, you've already got."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_hundido_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_hundido_2"
+speaker_id = &"narrator"
+text_es = "El almendrón se quedó en el fondo. Los peces ya preguntan cuánto cobra hasta el arrecife."
+text_en = "The almendrón stayed on the bottom. The fish are already asking how much it is to the reef."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_hundido_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_hundido_3"
+speaker_id = &"narrator"
+text_es = "El almendrón se quedó en el fondo. Por primera vez en setenta años no le falta agua al radiador."
+text_en = "The almendrón stayed on the bottom. For the first time in seventy years, the radiator isn't short of water."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_trato_2"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_trato_2"
+speaker_id = &"narrator"
+text_es = "Preguntas por Rodríguez. «¿Cuál de los once?», te contestan."
+text_en = "You ask for Rodríguez. \"Which of the eleven?\" they answer."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_trato_3"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_trato_3"
+speaker_id = &"narrator"
+text_es = "Nombras a la maestra Caridad. El oficial la busca en su lista, y no 'tá. Claro: la lista buena es la de ella."
+text_en = "You mention Caridad, the teacher. The officer checks his list, and she isn't on it. Of course not: she keeps the better list."
+emotion = 2
+
+[sub_resource type="Resource" id="State_telling_2"]
+script = ExtResource("2_ds")
+state = &"telling_2"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_deck_2"), SubResource("Line_notice_2"), SubResource("Line_lights_2"), SubResource("Line_next_2"), SubResource("Line_epilogue_galleguito_2"), SubResource("Line_epilogue_almendron_2"), SubResource("Line_epilogue_hundido_2"), SubResource("Line_epilogue_trato_2")])
+
+[sub_resource type="Resource" id="State_telling_3"]
+script = ExtResource("2_ds")
+state = &"telling_3"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_deck_3"), SubResource("Line_notice_3"), SubResource("Line_lights_3"), SubResource("Line_next_3"), SubResource("Line_epilogue_galleguito_3"), SubResource("Line_epilogue_almendron_3"), SubResource("Line_epilogue_hundido_3"), SubResource("Line_epilogue_trato_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Devuelto"
 kind = 2
 ending = 3
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_hint")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_hint"), SubResource("State_telling_2"), SubResource("State_telling_3")])
 id = &"ending_devuelto"

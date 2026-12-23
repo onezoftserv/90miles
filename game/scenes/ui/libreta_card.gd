@@ -10,7 +10,9 @@ extends Control
 ## shows the run's promise and each island's line on this peer only. It never pauses or
 ## holds anything: the player moves and acts under it, and the interact prompt keeps clear of it. A
 ## page leaves by itself after its reading time (1 s plus 1 s per 15 characters), or at once on an
-## interact press, which still reaches the game. Pages asked for while one shows wait their turn.
+## interact press that has nothing else to do, which still reaches the game (la-primera-pagina: a press
+## on what the prompt names, or that a note or a window takes, leaves the page). A page that `stays`
+## leaves only by its reading time. Pages asked for while one shows wait their turn.
 
 signal page_shown(header: String, body: String)
 ## The last page left and nothing waits.
@@ -42,15 +44,20 @@ const DISMISS_AFTER_S: float = 0.4
 ## en-alta-mar: while a cutter bears down (its HUD, asked by name) no page shows: the one on show steps
 ## aside with the time it has left, and comes back after.
 ## lo-justo: nor while a window the player opened lies where the page would be.
+## la-primera-pagina: nor under a sign's note, wherever it lies: one paper at a time.
 var held: bool = false
 
-# Pages waiting: {header, body, hold_s}.
+# Pages waiting: {header, body, hold_s, low, stays}.
 var _queue: Array[Dictionary] = []
 var _showing: bool = false
 var _left_s: float = 0.0
 var _shown_s: float = 0.0
 # The page showing sits at the foot of the screen (`show_page`).
 var _low: bool = false
+# la-primera-pagina: no press puts the page showing away.
+var _stays: bool = false
+# con-ojos-frescos: the words of the page on show as they came, before its rows were broken.
+var _body: String = ""
 var _origin: Vector2 = UNDER_ROWS
 # lo-justo: the card's left edge, which follows its width.
 var _left: float = UNDER_ROWS.x
@@ -69,11 +76,12 @@ func _ready() -> void:
 
 
 ## Shows `body` under `header` for its reading time (or `hold_s` when given), after any page
-## already showing or waiting. `low` puts it at the foot of the screen, as at sea.
-func show_page(header: String, body: String, hold_s: float = -1.0, low: bool = false) -> void:
+## already showing or waiting. `low` puts it at the foot of the screen, as at sea. `stays`: no press
+## puts it away before that time.
+func show_page(header: String, body: String, hold_s: float = -1.0, low: bool = false, stays: bool = false) -> void:
 	if body.is_empty():
 		return
-	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body), "low": low})
+	_queue.append({"header": header, "body": body, "hold_s": hold_s if hold_s >= 0.0 else Libreta.reading_time(body), "low": low, "stays": stays})
 	if not _showing:
 		_next()
 
@@ -88,7 +96,7 @@ func header_shown() -> String:
 
 
 func text_shown() -> String:
-	return text_label.text if _showing else ""
+	return _body if _showing else ""
 
 
 ## Seconds the page on show still has.
@@ -114,7 +122,7 @@ func dismiss() -> void:
 		_next()
 
 
-## Every page leaves: the one on show and those waiting (another note opened, or the run ended).
+## Every page leaves: the one on show and those waiting (the run ended).
 func clear() -> void:
 	_queue.clear()
 	if _showing:
@@ -134,13 +142,22 @@ func _process(delta: float) -> void:
 	if _left_s <= 0.0:
 		_next()
 	elif origin() != _origin:
-		_lay_out(header_label.text, text_label.text)
+		_lay_out(header_label.text, _body)
 
 
 # The press is not taken: it still reaches the player, so the card never blocks play.
 func _input(event: InputEvent) -> void:
-	if _showing and not held and _shown_s >= DISMISS_AFTER_S and not event.is_echo() and event.is_action_pressed(DISMISS_ACTION):
+	if not _showing or held or _stays or _shown_s < DISMISS_AFTER_S or event.is_echo() or not event.is_action_pressed(DISMISS_ACTION):
+		return
+	if not _press_is_taken():
 		dismiss()
+
+
+# la-primera-pagina: whether the press is for something else, which the HUD (asked by name) knows: the
+# player worked, talked or closed a window, and was not done reading.
+func _press_is_taken() -> bool:
+	var hud: Node = get_parent()
+	return hud != null and hud.has_method(&"press_is_taken") and hud.call(&"press_is_taken") == true
 
 
 func _next() -> void:
@@ -153,6 +170,7 @@ func _next() -> void:
 	_showing = true
 	_left_s = page["hold_s"]
 	_low = page["low"]
+	_stays = page["stays"]
 	_shown_s = 0.0
 	_lay_out(page["header"], page["body"])
 	_step_down()
@@ -205,6 +223,7 @@ func origin() -> Vector2:
 
 # The header on one line, the text wrapped under it, the card as tall as both.
 func _lay_out(header: String, body: String) -> void:
+	_body = body
 	var row: float = Letra.row_px()
 	var wide: float = SignNote.snug_width(body, header)
 	_left = SignNote.left_of(wide)
@@ -213,7 +232,8 @@ func _lay_out(header: String, body: String) -> void:
 	header_label.text = header
 	header_label.size = Vector2(wide, row)
 	text_label.size = Vector2(wide, row)
-	text_label.text = body
+	# con-ojos-frescos: a key's name is never broken ("[Palanca izq.]"), or it would not be drawn as a key.
+	text_label.text = "\n".join(Letra.wrap(body, wide)) if body.contains("[") else body
 	var text_height: float = Letra.text_px(maxi(text_label.get_line_count(), 1))
 	card.size = Vector2(wide + 2.0 * PADDING.x, 2.0 * PADDING.y + row + GAP + text_height)
 	# At sea the card stands on its bottom edge, so its place follows its height.

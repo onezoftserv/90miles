@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_go.png" id="4_go"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_quit.png" id="5_leave"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_pinta.png" id="9_pinta"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_recuerdos.png" id="10_recuerdos"]
 
 [node name="LobbyScreen" type="Control"]
 layout_mode = 3
@@ -121,37 +122,59 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Yours" type="HBoxContainer" parent="Panel/Box"]
+[node name="Choices" type="VBoxContainer" parent="Panel/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 6
+
+[node name="Yours" type="HBoxContainer" parent="Panel/Box/Choices"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="Oficio" type="Button" parent="Panel/Box/Yours"]
+[node name="Oficio" type="Button" parent="Panel/Box/Choices/Yours"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Tu oficio: Pescador"
 
-[node name="Pinta" type="Button" parent="Panel/Box/Yours"]
+[node name="Pinta" type="Button" parent="Panel/Box/Choices/Yours"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Tu pinta"
 icon = ExtResource("9_pinta")
 
-[node name="Buttons" type="HBoxContainer" parent="Panel/Box"]
+[node name="Recuerdos" type="Button" parent="Panel/Box/Choices/Yours"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Recuerdos"
+icon = ExtResource("10_recuerdos")
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Box/Choices"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="Start" type="Button" parent="Panel/Box/Buttons"]
+[node name="Start" type="Button" parent="Panel/Box/Choices/Buttons"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Empezar viaje"
 icon = ExtResource("4_go")
 
-[node name="Leave" type="Button" parent="Panel/Box/Buttons"]
+[node name="Leave" type="Button" parent="Panel/Box/Choices/Buttons"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 26)
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Salir"
 icon = ExtResource("5_leave")

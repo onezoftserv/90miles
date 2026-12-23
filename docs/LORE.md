@@ -5,7 +5,7 @@ The historical backdrop for writers, with a source for every claim. The run is s
 Rules for using it:
 
 - **No real person is named or drawn**, and nobody real is quoted. Several sources name private families, officers and judges. None of those names may enter the game.
-- **General history may appear in game text** (found texts, item descriptions, loading tips, NPC memories): sections 1–3, 4 except the "Handle with care" bullet, 5 (first two bullets and the chugs bullet), 6 (first three bullets), 7 (second bullet) and 8 except the gull video.
+- **General history may appear in game text** (found texts, item descriptions, loading tips, NPC memories): sections 1–3, 4 except the "Handle with care" bullet, 5 (first two bullets and the chugs bullet), 6 (first three bullets), 7 (second bullet), 8 except the gull video and 9.
 - **Specific incidents are writer inspiration only** and are never retold with dates, places or numbers: the 1994 tugboat, the 2003 and 2004 car-boats, the 2014 and 2022 windsurfers, the living-room raft, the 2006 piling, the 2016 lighthouse, the 2016 and 2025 strandings and the 2024 gull video.
 - **No brands, logos or real songs.** Stations are generic ("la emisora oficial", "una emisora de Miami").
 - **The living laugh; nobody laughs at a death** (owner, 2026-12-22, in place of "nothing jokes about the dead or the missing"). As at a Cuban wake, with its coffee, its gossip and the best stories: people laugh at their own troubles, at the gear, at the system, and with the quirks of whoever they miss. No line finds a death itself funny, none jokes about the real incidents below, and the game never shows a death count.
@@ -75,6 +75,19 @@ Rules for using it:
 - Brown boobies (*pájaro bobo*) often rest on buoys and channel markers, and now and then one rides a boat. https://www.allaboutbirds.org/guide/Brown_Booby/lifehistory · https://www.cbsnews.com/boston/news/boaters-get-glimpse-of-rare-booby-bird-in-boston-harbor/ (one example)
 - Early Cuban *son* groups played bass by blowing into a *botija*, an earthenware jar of the kind once used to ship olive oil and wine from Spain. The game's botija is a fuel jug, a fictional stand-in. https://en.wikipedia.org/wiki/Botija_(instrument)
 
+## 9. Hotels
+
+For the hotel of v2 (*Todo incluido*, `openspec/changes/veintiseis-palmas` and the two after it). The hotel in the game is invented, name and all: no real hotel, chain, key or beach is named, drawn or meant.
+
+- For years Cubans could not stay in the hotels kept for foreigners. The ban was lifted on 31 March 2008: anybody with an identity card may take a room, if they can pay for it, and most cannot. At the game's hotel nobody says, in the present, that Cubans are not allowed (two older lines elsewhere joke about not being let in, and they stay). What the player lacks is a room. https://www.cbsnews.com/news/cuba-allows-citizens-to-stay-in-hotels
+- Cubans are among the guests, often because a relative abroad pays. The official count of national tourists was about 1.5 million from January to September 2024. The relative who pays is common knowledge and has no source here. https://en.cibercuba.com/node/315308
+- A travel agency in Varadero sold day passes to all-inclusive hotels in Cuban pesos in 2022. The page gives prices and no hours; that the game's pass ends at six is invention. https://www.directoriocubano.info/panorama/pasadias-en-varadero-precios-en-pesos-cubanos
+- 2024 was a poor year for the hotels: 2.2 million visitors from abroad by December against a goal of 3.2, with blackouts and shortages blamed for it. Some large hotels have generators. So the game's hotel is short of guests and not of towels. https://thedailyherald.sx/business/cuba-tourism-struggles-as-blackouts-and-shortages-deter-foreign-visitors
+- Stone causeways (*pedraplenes*) tie some keys to the main island so that visitors can reach them. The one to Cayo Coco, about 12 miles, cut the tide off from the bay behind it and killed mangrove and fish there. The game says "el pedraplén" and names none. https://www.pbs.org/wnet/nature/cuba-the-accidental-eden-the-causeway-to-cayo-coco/5808
+- One outlet, quoting workers it does not name, reported hotels that used gardeners, painters, masons and pool cleaners without ever hiring them formally, and paid them in cash: the hotels' doing, not theirs. So in the game nobody is surprised by somebody with a cap and a rake whom nobody knows. https://www.cubanet.org/the-unofficial-workers-of-the-cuban-tourism-industry/ · https://www.cubanet.org/destacados/los-trabajadores-fantasmas-del-turismo-cubano/
+
+How to laugh here: at the signs, the towels, the song, the paperwork and how politely one is thrown out. Never at anybody for being poor or hungry, never at how anybody looks, and the people who work there are nobody's fools: not lazy, not crooked, not servile, and on the player's side.
+
 ---
 
 ## Where the lore shows up
@@ -94,5 +107,6 @@ The status column was checked against `game/resources` on 2026-12-14 (lore revie
 | 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI | Built (`balsa_vacia`; drawn, some with the orange cross, by `la-balsa-encalla`, 2026-12-22) |
 | 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); envelope entries 4–5 built (`el-diario-y-el-sobre`: the January 2017 note, a printout of the international bombo's form, never sent); wet foot, dry foot in Tomás's lines |
 | 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item | *El galleguito* built (the ride in `creature-perch-ride`; the shipped gull and its lines in `el-galleguito`, 2026-12-16), and *La botija* (`la-botija`, 2026-12-15: the emptied fuel jug blown at a fire, a fictional stand-in for the son groups' jar). *Pasajeros de pluma* built as three creatures: the songbird and the booby (`el-pajarito-y-el-bobo`, 2026-12-16) and the frigatebird (`ladrones-de-pesca`, 2026-12-14) |
+| 9 hotels | The hotel on island 2, its guard, its day pass and its cap | Island | Not built (after v2's six: `veintiseis-palmas`, `se-te-nota`, `doblando-turno`) |
 
 The change `openspec/changes/archive/2026-12-10-balsero-lore/` holds the per-addition source table in its `design.md`.

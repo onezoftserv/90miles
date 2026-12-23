@@ -57,6 +57,7 @@ var _row_room: StyleBoxEmpty = StyleBoxEmpty.new()
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	for label: String in PAD_NAMES:
 		names_picker.add_item(label)
 	names_picker.item_selected.connect(func(index: int) -> void:
@@ -90,6 +91,8 @@ func ask(source: GameSettings, solo_run: bool = false) -> void:
 	names_picker.select(settings.pad_names)
 	refresh()
 	key_buttons[KeyBinds.KEY_ACTIONS[0]].grab_focus()
+	# con-ojos-frescos: the rows have no places yet, and the ring asked for a pixel or two of a list with none.
+	scroll.set_deferred(&"scroll_vertical", 0)
 
 
 func _add_row(action: StringName) -> void:
@@ -121,6 +124,7 @@ func _add_button(action: StringName, keyboard: bool) -> Button:
 	button.pressed.connect(wait_for.bind(action, keyboard))
 	cell.add_child(button)
 	list.add_child(cell)
+	MenuLook.follow_ring(scroll, button)
 	return button
 
 
@@ -198,6 +202,7 @@ func _input(event: InputEvent) -> void:
 		waiting = &""
 		hint.text = HINT
 		refresh()
+		MenuSounds.say(MenuSoundTuning.Said.BACK)
 		return
 	_take(code)
 
@@ -208,11 +213,13 @@ func _take(code: String) -> void:
 		KeyBinds.Result.RESERVED:
 			# Still waiting: the next press may be a good one.
 			hint.text = RESERVED
+			MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 			return
 		KeyBinds.Result.SWAPPED:
 			hint.text = Habla.t(SWAPPED) % Habla.t(LABELS[KeyBinds.swapped_with])
 		KeyBinds.Result.SET:
 			hint.text = HINT
+	MenuSounds.say(MenuSoundTuning.Said.TAKEN)
 	waiting = &""
 	_keep()
 

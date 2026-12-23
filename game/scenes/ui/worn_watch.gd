@@ -88,6 +88,9 @@ func step() -> void:
 
 
 func _say(player: PlayerBody, line: String) -> void:
+	# quien-mira-se-entera: a dead player reads the notices, and can take no hat off.
+	if player.meters != null and player.meters.dead:
+		return
 	last_line = line
 	if screen_shown or line.is_empty():
 		return

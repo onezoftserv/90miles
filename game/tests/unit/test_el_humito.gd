@@ -23,6 +23,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Letra.size = Letra.Size.NORMAL
 	_weather(&"calm")
 	if net != null:
 		net.teardown()
@@ -209,3 +210,25 @@ func test_solo_the_sign_stays_up_and_does_not_move_when_the_player_speaks() -> v
 	smoke.tick(0.0)
 	assert_eq(smoke.smoke_rect(), alone)
 	assert_false(plate.intersects(smoke.window_rect()))
+
+
+# With large letters four rows reach into the band: the sign to the north starts beside them, before anybody speaks.
+func test_solo_the_sign_does_not_move_for_large_words_either() -> void:
+	Letra.size = Letra.Size.LARGE
+	await _solo()
+	_person(session, &"ramon", HOME - Vector2(0.0, 40.0) * TILE)
+	session.show_bubble(body, "Una sombra plana enterrá en el bajo: una raya. Arrastra los pies y no la pises.")
+	var bubble := body.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	await wait_process_frames(2)
+	smoke.tick(0.1)
+	var alone: Rect2 = smoke.smoke_rect()
+	assert_true(alone.has_area())
+	assert_eq(alone.position.y, SmokeSigns.FRAME.position.y, "still right under the rows at the top")
+	var plate: Rect2 = bubble.screen_rect()
+	assert_eq(roundi((bubble.label.size.y - SpeechBubble.TOP_ROOM_PX) / Letra.row_px()), 4, "four rows of it")
+	assert_lt(plate.position.y, alone.end.y, "as high as the sign")
+	assert_true(SmokeSigns.LARGE_WORDS.encloses(plate.intersection(Rect2(0.0, 0.0, 640.0, 180.0))), str(plate))
+	smoke.avoid = func() -> Array[Rect2]: return [plate] as Array[Rect2]
+	smoke.tick(0.0)
+	assert_eq(smoke.smoke_rect(), alone)
+	assert_false(plate.intersects(alone))

@@ -361,7 +361,7 @@ func test_the_hurricane_goes_in_the_album_when_it_blows_and_in_the_libreta_from_
 	assert_not_null(notes, "the notes keeper")
 	if album == null or notes == null:
 		return
-	album.said.clear()
+	AlbumRig.hush(album)
 	album.perfil.album_seen = PackedStringArray()
 	var boss := GameState.content.get_entry(&"creatures", &"el_ciclon") as CreatureData
 	var body := shell.session.body(1)

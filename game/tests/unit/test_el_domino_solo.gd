@@ -285,7 +285,7 @@ func test_solo_a_whole_night_with_papo() -> void:
 	assert_eq(keeper.overlay.title_shown(), "Jugando dominó…")
 	assert_eq(keeper.overlay.count_shown(), "", "a party of one: no count")
 	_night(shell, 10.0)
-	assert_eq(rates, [rest_tuning.sleep_rate] as Array[float], "the lone player at the table: the faster night")
+	assert_eq(rates, [rest_tuning.table_rate] as Array[float], "the lone player at the table: the faster night")
 	var left_s: float = DayClock.DAY_S - session.climate.time_of_day_s
 	_night(shell, left_s + 1.0)
 	assert_ne(session.climate.phase, DataEnums.DayPhase.NIGHT, "dawn")

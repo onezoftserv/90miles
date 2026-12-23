@@ -15,27 +15,69 @@ text_en = "Drink before thirst reaches zero: coconut, well or rain. From the sea
 script = ExtResource("3_dl")
 id = &"tip_thirst_2"
 speaker_id = &"narrator"
-text_es = "No zarpes con los pomos vacíos, que en la mar no hay pozo."
-text_en = "Don't set off with empty jugs: there's no well at sea."
+text_es = "Toma bien antes de zarpar: en la mar no hay pozo, y a bordo no se toma na' de lo que llevas."
+text_en = "Drink up before you set off: there's no well at sea, and aboard you can't drink what you carry."
+
+[sub_resource type="Resource" id="Line_tip_thirst_3"]
+script = ExtResource("3_dl")
+id = &"tip_thirst_3"
+speaker_id = &"narrator"
+text_es = "Al sol la sed corre al doble, y nadando al triple. De día busca la sombra, y lo pesado hazlo con la fresca."
+text_en = "The sun doubles your thirst, and swimming triples it. By day keep to the shade, and leave the heavy work for the cool hours."
+
+[sub_resource type="Resource" id="Line_tip_thirst_4"]
+script = ExtResource("3_dl")
+id = &"tip_thirst_4"
+speaker_id = &"narrator"
+text_es = "Cuando avisen que viene agua, ten armao el recogedor de lluvia: una turbonada te llena tres vasos."
+text_en = "When a squall is called, have the rain catcher up: it fills three cups."
+
+[sub_resource type="Resource" id="Line_tip_thirst_5"]
+script = ExtResource("3_dl")
+id = &"tip_thirst_5"
+speaker_id = &"narrator"
+text_es = "Del tercer cayo en adelante hay un nailon cerca de donde llegas: con un pomo plástico y al sol hace un destilador, y te da agua dulce."
+text_en = "From the third cay on there's a plastic sheet near where you land: with a plastic jug, in the sun, it makes a solar still and gives you fresh water."
+
+[sub_resource type="Resource" id="Line_tip_thirst_6"]
+script = ExtResource("3_dl")
+id = &"tip_thirst_6"
+speaker_id = &"narrator"
+text_es = "Guarda un coco y el cuchillo pa'l final: si te caes en tierra y no queda nadie, tómatelo en seguida y te paras otra vez."
+text_en = "Save a coconut and the knife for the end: if you go down on land with nobody left, drink it right away and you stand up again."
 
 [sub_resource type="Resource" id="State_thirst"]
 script = ExtResource("2_ds")
 state = &"thirst"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_thirst_1"), SubResource("Line_tip_thirst_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_thirst_1"), SubResource("Line_tip_thirst_2"), SubResource("Line_tip_thirst_3"), SubResource("Line_tip_thirst_4"), SubResource("Line_tip_thirst_5"), SubResource("Line_tip_thirst_6")])
 
 [sub_resource type="Resource" id="Line_tip_hunger_1"]
 script = ExtResource("3_dl")
 id = &"tip_hunger_1"
 speaker_id = &"narrator"
-text_es = "Come antes de que el hambre llegue a cero. Lo asado dura el doble que lo crudo."
-text_en = "Eat before hunger reaches zero. Roasted food keeps twice as long as raw."
+text_es = "Come antes de que el hambre llegue a cero. Lo asado dura hasta el doble que lo crudo."
+text_en = "Eat before hunger reaches zero. Roasted food keeps up to twice as long as raw."
+
+[sub_resource type="Resource" id="Line_tip_hunger_2"]
+script = ExtResource("3_dl")
+id = &"tip_hunger_2"
+speaker_id = &"narrator"
+text_es = "Trabajando y nadando el hambre corre al doble. Come algo antes de ponerte a amarrar la balsa."
+text_en = "Working and swimming double your hunger. Eat something before you start lashing the raft."
+
+[sub_resource type="Resource" id="Line_tip_hunger_3"]
+script = ExtResource("3_dl")
+id = &"tip_hunger_3"
+speaker_id = &"narrator"
+text_es = "Con nylon y anzuelo comes donde lo hondo llegue cerca de la orilla. El cangrejo se acaba; el mar, no."
+text_en = "A fishing line and hook feed you wherever the deep comes close to shore. Crabs run out; the sea doesn't."
 
 [sub_resource type="Resource" id="State_hunger"]
 script = ExtResource("2_ds")
 state = &"hunger"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_hunger_1")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_hunger_1"), SubResource("Line_tip_hunger_2"), SubResource("Line_tip_hunger_3")])
 
 [sub_resource type="Resource" id="Line_tip_drowning_1"]
 script = ExtResource("3_dl")
@@ -51,11 +93,46 @@ speaker_id = &"narrator"
 text_es = "Repara la balsa y descansa antes de zarpar: si se rompe en la mar, te toca nadar."
 text_en = "Mend the raft and rest before you set off: if it breaks at sea, you have to swim."
 
+[sub_resource type="Resource" id="Line_tip_drowning_3"]
+script = ExtResource("3_dl")
+id = &"tip_drowning_3"
+speaker_id = &"narrator"
+text_es = "Zarpa con dos maderas en la jaba: si la balsa se desbarata en la mar, con ellas la reflotas una vez."
+text_en = "Set off with two pieces of driftwood in your bag: if the raft falls apart at sea, they float it again, once."
+
+[sub_resource type="Resource" id="Line_tip_drowning_4"]
+script = ExtResource("3_dl")
+id = &"tip_drowning_4"
+speaker_id = &"narrator"
+text_es = "Cuando griten la turbonada, amárrate: al que 'tá suelto lo tira pa'l agua."
+text_en = "When the squall is called, tie yourself down: it throws whoever is loose into the water."
+
+[sub_resource type="Resource" id="Line_tip_drowning_5"]
+script = ExtResource("3_dl")
+id = &"tip_drowning_5"
+speaker_id = &"narrator"
+text_es = "Si viene una piedra derecho pa' ti, agarra el remo de un lado y quítale la balsa de alante."
+text_en = "If a rock is coming straight at you, take the paddle on one side and move the raft out of its way."
+
+[sub_resource type="Resource" id="Line_tip_drowning_6"]
+script = ExtResource("3_dl")
+id = &"tip_drowning_6"
+speaker_id = &"narrator"
+text_es = "Tapa los huecos en seguida y engancha las tablas que pasen flotando: cada una remienda la balsa."
+text_en = "Plug the leaks right away and grab the planks that float by: each one mends the raft."
+
+[sub_resource type="Resource" id="Line_tip_drowning_7"]
+script = ExtResource("3_dl")
+id = &"tip_drowning_7"
+speaker_id = &"narrator"
+text_es = "Si te sobra una cámara, cruza con ella terciá (en la mano): en el agua la energía te dura el doble."
+text_en = "If you have an inner tube to spare, cross with it in your hand: if you end up in the water, your energy lasts twice as long."
+
 [sub_resource type="Resource" id="State_drowning"]
 script = ExtResource("2_ds")
 state = &"drowning"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_drowning_1"), SubResource("Line_tip_drowning_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_drowning_1"), SubResource("Line_tip_drowning_2"), SubResource("Line_tip_drowning_3"), SubResource("Line_tip_drowning_4"), SubResource("Line_tip_drowning_5"), SubResource("Line_tip_drowning_6"), SubResource("Line_tip_drowning_7")])
 
 [sub_resource type="Resource" id="Line_tip_rock_1"]
 script = ExtResource("3_dl")
@@ -87,8 +164,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_debris_1")])
 script = ExtResource("3_dl")
 id = &"tip_rotten_1"
 speaker_id = &"narrator"
-text_es = "Lo que echa peste en la jaba 'tá podrido: no te lo comas. Lo asado dura el doble que lo crudo."
-text_en = "What stinks in your bag is rotten: don't eat it. Roasted food keeps twice as long as raw."
+text_es = "Lo que echa peste en la jaba 'tá podrido: no te lo comas. Lo asado dura hasta el doble que lo crudo."
+text_en = "What stinks in your bag is rotten: don't eat it. Roasted food keeps up to twice as long as raw."
 
 [sub_resource type="Resource" id="State_rotten"]
 script = ExtResource("2_ds")
@@ -113,8 +190,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_poison_1")])
 script = ExtResource("3_dl")
 id = &"tip_fall_1"
 speaker_id = &"narrator"
-text_es = "No camines por el borde del farallón. Y si una plancha cruje, no te pares arriba de ella: sigue, o pasa agachado."
-text_en = "Don't walk along the cliff's edge. And if a plate creaks, don't stand on it: keep going, or cross it crouched."
+text_es = "No camines por el borde del farallón. Y si una plancha cruje, a ese paso te vas pa'bajo: agáchate, o crúzala corriendo."
+text_en = "Don't walk along the cliff's edge. And if a plate creaks, walking will put you through it: crouch, or run across."
 
 [sub_resource type="Resource" id="State_fall"]
 script = ExtResource("2_ds")
@@ -269,8 +346,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_iguana_1")])
 script = ExtResource("3_dl")
 id = &"tip_aguaviva_1"
 speaker_id = &"narrator"
-text_es = "Mira el agua antes de meterte en la orilla. Con un palo o la lanza la apartas; con la mano, te pica."
-text_en = "Look before you step into the shallows. A stick or the spear pushes it away; a bare hand gets stung."
+text_es = "Mira bien antes de meterte en la orilla. Con el cuchillo o la lanza quitas el agua mala del medio; con la mano limpia, te pica."
+text_en = "Look for man o' war before you step into the shallows. The knife or the spear clears one away; a bare hand gets stung."
 
 [sub_resource type="Resource" id="State_aguaviva"]
 script = ExtResource("2_ds")

@@ -42,10 +42,12 @@ func _init() -> void:
 	_words.name = "Words"
 	_words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_words.add_theme_constant_override(&"separation", 2)
+	_words.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(_words)
 	end.name = "End"
 	end.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	end.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	end.custom_minimum_size.y = WELL_PX
 	add_child(end)
 	# Clear of the list's scroll bar.
 	var clear := Control.new()
@@ -60,12 +62,16 @@ func _init() -> void:
 
 ## Shows a RunSummary entry: fate, one-liner and tip (each hidden when there is none). `look` is the
 ## player's own ({slot, pinta}, RunSummary.looks); a player who was removed has none and shows a shadow.
-func show_entry(entry: Dictionary, look: Dictionary = {}) -> void:
+## `own`: the reader's own row.
+func show_entry(entry: Dictionary, look: Dictionary = {}, own: bool = true) -> void:
 	_show_figure(entry.get("dead", false), look)
 	_show_end(entry)
 	var player_name: String = entry.get("name", GameSettings.DEFAULT_NAME)
 	if entry.get("dead", false):
 		fate.text = Habla.t("%s: Murió (%s)") % [player_name, entry.get("cause_label", "")]
+	elif entry.get("cut", false):
+		# aunque-se-caiga: nobody here knows how it ended for them.
+		fate.text = Habla.t("%s: Sigue de viaje") % player_name
 	else:
 		fate.text = Habla.t("%s: Sobrevivió") % player_name
 		if entry.has("route"):
@@ -75,7 +81,14 @@ func show_entry(entry: Dictionary, look: Dictionary = {}) -> void:
 	line.text = entry.get("line", "")
 	line.visible = not line.text.is_empty()
 	var advice: String = entry.get("tip", "")
-	set_tip(Habla.t("Pa' que no te pase otra vez: %s") % advice if not advice.is_empty() else "")
+	var lead: String = "Pa' que no te pase otra vez: %s"
+	if not own:
+		# ese-ya-me-lo-se: it happened to them, not to the reader.
+		lead = "Pa' que no te pase a ti: %s"
+	elif entry.get("again", false):
+		# la-misma-piedra: the run before ended the same way.
+		lead = "Otra vez la misma piedra. A ver si con esto: %s"
+	set_tip(Habla.t(lead) % advice if not advice.is_empty() else "")
 
 
 ## Shows `text` under the one-liner; an empty text hides the line again.
@@ -114,5 +127,6 @@ func _make_label(label_name: String) -> Label:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if label_name != "Fate":
 		label.visible = false
+	HudStyle.keep_rows(label)
 	_words.add_child(label)
 	return label

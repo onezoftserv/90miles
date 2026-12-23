@@ -276,6 +276,14 @@ func test_what_a_dead_player_reads_stands_in_a_window() -> void:
 	var window: Rect2 = keys.panel.get_rect()
 	assert_lte(window.end.y, hud.watching_panel.position.y - 1.0, "over the watching line")
 	assert_almost_eq(window.get_center().x, hud.watching_panel.get_rect().get_center().x, 1.0)
+	# las-teclas-del-anima: in both languages inside the screen, and marks of the world keep off it.
+	for locale: String in ["es", "en"]:
+		session.locale = locale
+		keys._process(0.0)
+		window = keys.panel.get_global_rect()
+		assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(window), "%s: %s" % [locale, window])
+		assert_true(hud.panel_rects().any(func(rect: Rect2) -> bool: return rect.encloses(window)), locale)
+	session.locale = "es"
 	hud.notice.show_line("Se acabó el agua.", 5.0, HudNotice.Priority.ALERT)
 	hud.body_tells.watch()
 	hud.body_tells.step(60.0)
@@ -315,6 +323,29 @@ func test_a_dead_player_reads_no_line_about_their_own_bag() -> void:
 	hud.strip._process(0.0)
 	assert_eq(hud.notice.rest_text(), "")
 	assert_true(hud.notice.visible)
+
+
+# quien-mira-se-entera: "off with the hat or the wind has it" to somebody with no hands. One who is down still hears it.
+func test_a_dead_player_reads_nothing_of_the_hat_they_wore() -> void:
+	_party([TITA])
+	var own: PlayerBody = session.body(HOST)
+	own.inventory.add(&"straw_hat", 1)
+	var slot: InventorySlot = own.inventory.slots.filter(func(s: InventorySlot) -> bool: return s.item_id == &"straw_hat")[0]
+	slot.worn = true
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, false)
+	hud.refresh()
+	var watch: WornWatch = hud.worn_watch
+	assert_false(ConditionCheck.can_speak(own) and own.meters.dead)
+	own.meters.dead = true
+	watch._say(own, "Viene la turbonada.")
+	assert_eq(watch.last_line, "")
+	assert_eq(hud.notice.shown_text(), "")
+	own.meters.dead = false
+	own.meters.downed = true
+	watch._say(own, "Viene la turbonada.")
+	assert_eq(watch.last_line, "Viene la turbonada.")
 
 
 # Exactly 1 player, offline: the row goes with the bag, as it always did.

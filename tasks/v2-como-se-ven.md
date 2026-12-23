@@ -1,0 +1,2 @@
+## v2 (after 1.5; decided by the owner on 2026-11-08)
+- [x] How the first seven pieces of v2's new content look, drawn before anybody builds them (2026-12-23): `docs/v2/art/`, a page a change with finished sheets, looks and data files at their real size, boards beside the game's own people by day, at night and in fog, the rows that copy them in and what the code has to give. `vecinos-de-mar`, `y-la-balsa`, `felo-y-el-tareco`, `el-amarillo`, `donde-caimos`, `tres-luces` and `la-lata` say to take them as they are. Nothing is in the game

@@ -30,6 +30,26 @@ region = Rect2(180, 0, 36, 20)
 atlas = ExtResource("1_sheet")
 region = Rect2(216, 0, 36, 20)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_7_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(252, 0, 36, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(288, 0, 36, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_9_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(324, 0, 36, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_10_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(360, 0, 36, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(396, 0, 36, 20)
+
 [resource]
 animations = [{
 "frames": [{
@@ -77,4 +97,37 @@ animations = [{
 "loop": true,
 "name": &"cower",
 "speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7_0")
+}],
+"loop": false,
+"name": &"windup",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_9_0")
+}],
+"loop": false,
+"name": &"bite",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_10_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_11_0")
+}],
+"loop": false,
+"name": &"die",
+"speed": 6.0
 }]

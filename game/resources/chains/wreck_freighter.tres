@@ -34,8 +34,8 @@ hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
 route_id = &"tarp_sail"
-hint_es = "Con la vela puesta en la balsa, espera la brisa: la deja la turbonada, y algunas mañanas se levanta sola. Recógela si avisan otra turbonada."
-hint_en = "With the sail on the raft, wait for the trade wind: the squall leaves it behind, and some mornings it rises on its own. Furl it if another squall is called."
+hint_es = "Con la vela puesta en la balsa, espera la brisa: aquí sopla después de la turbonada. Recoge la vela si avisan otra."
+hint_en = "With the sail on the raft, wait for the trade wind that follows the squall. Furl the sail if another squall is called."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
@@ -83,8 +83,8 @@ route_id = &"tabla"
 weight = 0.5
 starter_poi_id = &"caseta_club"
 starter_required = true
-hint_es = "En la caseta del club náutico hay lona, madera dura, soga y un banco pa' armarle vela a una tabla. La tabla 'tá en el «Miss Hialeah». Con la brisa, cada uno en la suya."
-hint_en = "The yacht club's shed has a tarp, hardwood, rope and a workbench to rig a sail on a board. The board is on the \"Miss Hialeah.\" In the trade wind, each on their own."
+hint_es = "En la caseta del club náutico hay lona, madera dura, soga y un banco pa' armarle vela a una tabla. La tabla 'tá en el «Miss Hialeah», y es una sola. Con la brisa, el que la monte se va volando."
+hint_en = "The yacht club's shed has a tarp, hardwood, rope and a workbench to rig a sail on a board. The board is on the \"Miss Hialeah,\" and there's just the one. In the trade wind, whoever rides it flies."
 
 [sub_resource type="Resource" id="Resource_yates"]
 script = ExtResource("4_variant")

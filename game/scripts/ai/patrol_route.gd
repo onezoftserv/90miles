@@ -81,6 +81,8 @@ const TILE: float = 16.0
 const SMOKE_CHECK_S: float = 1.0
 ## How far ahead of the boat the facing looks, in seconds of its lap.
 const FACING_LOOKAHEAD_S: float = 0.1
+## sin-brincos: a heading this near the one it has (half a degree) is no turn.
+const LEAST_TURN: float = 0.01
 ## Tiles per second a boat off its loop (after a chase) makes its way back while it searches.
 const RETURN_SPEED_TILES_S: float = 3.0
 
@@ -92,6 +94,10 @@ var locked: PlayerBody = null
 var chased: PlayerBody = null
 ## The swimmers hauled aboard (captives aboard), in the order they were hauled.
 var aboard: Array[PlayerBody] = []
+# sin-gasolina: seconds since the last of them was hauled aboard.
+var _aboard_s: float = 0.0
+# atencion-atencion: somebody hauled aboard was taken since the boat last called an alert off.
+var _took: bool = false
 ## The squad's plan while it is ashore, else null.
 var plan: SquadPlan = null
 ## The squad's soldiers ashore, in squad order.
@@ -143,6 +149,8 @@ var _dock_px: Vector2 = Vector2.INF
 # lap), and whether it already reported in this pass.
 var _pass_missed: bool = false
 var _reported: bool = false
+# otro-nombrete: the instance ids of the players counted as seen in this alert.
+var _seen: PackedInt64Array = []
 
 
 func names() -> Array[StringName]:
@@ -187,6 +195,12 @@ func in_sight() -> bool:
 	return is_in_sight_state(state)
 
 
+func enter(new_state: int) -> void:
+	super(new_state)
+	if not alerting():
+		_seen.clear()
+
+
 ## True while the boat is alerting.
 func alerting() -> bool:
 	return is_alert_state(state)
@@ -223,6 +237,7 @@ func spot(body: PlayerBody, cause: StringName) -> void:
 	# bengala: while a flare this boat went for burns, it looks there and spots nobody.
 	if decoyed():
 		return
+	note_seen(body)
 	if state == State.DOCKED:
 		_docked_spot(body, cause)
 		return
@@ -232,6 +247,16 @@ func spot(body: PlayerBody, cause: StringName) -> void:
 			_creature.patrol_alerted.emit(cause, body.global_position)
 		return
 	_respond(cause, body)
+
+
+## otro-nombrete, host: the boat or a soldier of its squad laid eyes on `body`, which their nickname may count:
+## once an alert (once a pass, for a boat that only passes by), however many look and however long.
+func note_seen(body: PlayerBody) -> void:
+	if _patrol.passes_by and _reported:
+		return
+	if not _seen.has(body.get_instance_id()):
+		_seen.append(body.get_instance_id())
+		Fechorias.tally(body, Fechorias.Deed.SEEN)
 
 
 ## island-pressure D5 (guardacostas-stealth "A seen launch is a spot"): LaunchSight saw `body` launch.
@@ -288,6 +313,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if not _build(creature, world):
 		return
 	_watch_vigilance()
+	_hand_over_hauled(delta)
 	var weather: WeatherData = world.weather()
 	# la-moto: a patrol off duty in this phase (its data's active phases) stays in port as in a squall.
 	var in_port: bool = weather.patrols_in_port or not on_duty(creature.data, world.phase)
@@ -406,10 +432,12 @@ func _follow_loop() -> void:
 				_smoke_s = SMOKE_CHECK_S
 			enter(State.LAP)
 			var lap_t: float = PatrolLoop.lap_time(clock_s, _patrol.horizon_warning_s)
-			var ahead: Vector2 = _loop.pose_at(lap_t + FACING_LOOKAHEAD_S) - _loop.pose_at(lap_t)
+			var ahead: Vector2 = (_loop.pose_at(lap_t + FACING_LOOKAHEAD_S) - _loop.pose_at(lap_t)).normalized()
 			_creature.position = _loop.pose_px(lap_t)
-			if ahead != Vector2.ZERO:
-				_creature.facing = ahead.normalized()
+			# sin-brincos: along one side of the loop it differs in its last digits from step to step. That
+			# is no turn, and a client would be sent each of them.
+			if ahead != Vector2.ZERO and _creature.facing.distance_to(ahead) > LEAST_TURN:
+				_creature.facing = ahead
 	_phase = phase
 
 
@@ -488,6 +516,7 @@ func _lock_holds(weather: WeatherData) -> bool:
 
 # por-que-vinieron: the next loudhailer line, and what it is about, on every peer.
 func _call_out(cause: StringName) -> void:
+	_took = false
 	_creature.alert_cause = maxi(PatrolData.ALERT_CAUSES.find(cause), 0)
 	_creature.alert_serial += 1
 
@@ -495,8 +524,9 @@ func _call_out(cause: StringName) -> void:
 # The alert is over: the next loudhailer line on every peer, and atencion-atencion: whether it goes on its
 # way with somebody it caught (`taken`), whose friends do not read that nobody was found.
 func _call_off(taken: bool) -> void:
-	if taken:
+	if taken or _took:
 		_creature.alert_cause = PatrolData.TAKEN
+	_took = false
 	_creature.alert_serial += 1
 
 
@@ -551,7 +581,14 @@ func _watch_water(weather: WeatherData) -> void:
 		if body.left_island or CreatureWorld.is_dropped(body) or aboard.has(body) or body.captive:
 			continue
 		if _triggers.water_spots(body.movement_state, body.global_position / TILE, _creature.position / TILE, weather.disabled_senses, true):
-			_respond(&"water", body)
+			note_seen(body)
+			# la-lancha-espera: with its squad ashore the boat only turns its light. A new alert would take it
+			# off DOCKED, and nobody would ever tell the squad to leave.
+			if state == State.DOCKED:
+				if locked == null:
+					_docked_spot(body, &"water")
+			else:
+				_respond(&"water", body)
 			return
 
 
@@ -688,7 +725,7 @@ func _tick_chase(delta: float) -> void:
 	var cell: Vector2i = CreatureNav.cell_of(chased.global_position)
 	var submerged: bool = chased.stealth_state == MovementStep.Stealth.SUBMERGED
 	var before: Vector2 = _creature.position
-	var step := _chase.step(before / TILE, chased.global_position / TILE, _world.terrain.terrain_at(cell), submerged, delta, _is_deep)
+	var step := _chase.step(before / TILE, chased.global_position / TILE, _world.terrain.terrain_at(cell), submerged, delta, _is_deep, _world.line_wait_s(chased))
 	_creature.position = step.position * TILE
 	if _creature.position != before:
 		_creature.facing = (_creature.position - before).normalized()
@@ -707,6 +744,7 @@ func _tick_chase(delta: float) -> void:
 func _haul(body: PlayerBody) -> void:
 	if not aboard.has(body):
 		aboard.append(body)
+	_aboard_s = 0.0
 	CaptureRules.capture(body, _creature, _patrol, true)
 	_search_from(body.global_position)
 	captured.emit(body)
@@ -722,7 +760,17 @@ func _came_ashore(body: PlayerBody) -> void:
 		_search_from(body.global_position)
 
 
-# Host: the boat leaves sight with its captives aboard: the session's keeper takes them (their secret
+# Host (sin-gasolina): nobody can free a swimmer hauled aboard, so they do not sit there until the boat's
+# lap is over, thirsty and with nothing to do: they are taken a moment later.
+func _hand_over_hauled(delta: float) -> void:
+	if aboard.is_empty() or _patrol.haul_hold_s <= 0.0:
+		return
+	_aboard_s += delta
+	if _aboard_s >= _patrol.haul_hold_s:
+		_leave_with_aboard()
+
+
+# Host: the boat leaves sight with its captives aboard, or has held them long enough: the session's keeper takes them (their secret
 # items go on the land nearest the boat).
 func _leave_with_aboard() -> void:
 	_hold_aboard()
@@ -731,6 +779,7 @@ func _leave_with_aboard() -> void:
 	var ashore: Vector2i = SquadPlan.landing_cell(_creature.position / TILE, _world.terrain.cells)
 	var leaving: Array[PlayerBody] = aboard.duplicate()
 	aboard.clear()
+	_took = true
 	rowed_out.emit(leaving, IslandLayout.cell_center(ashore))
 
 

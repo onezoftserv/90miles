@@ -64,6 +64,7 @@ func _init(shown: RunPrize) -> void:
 		label.theme_type_variation = &"PanelLabel"
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		HudStyle.keep_rows(label)
 		words.add_child(label)
 	title.name = "Title"
 	title.text = shown.title()

@@ -110,9 +110,12 @@ func test_a_client_moving_wakes_only_itself() -> void:
 	var peer: int = net.peer_id(client)
 	var hosts := _keeper(host)
 	var clients := _keeper(client)
+	host.body(peer).meters.energy = 20.0
 	hosts.ask_rest()
 	clients.ask_rest()
 	assert_true(await wait_until(func() -> bool: return hosts.all_asleep() and clients.local_state() == S.SLEEP, TIMEOUT_S))
+	# el-sueno-cunde: the client watches its own energy fill as the host gives it.
+	assert_true(await wait_until(func() -> bool: return clients.overlay.energy_shown() > 20.3 and clients.overlay.energy_shown() < 30.0, TIMEOUT_S), "a client's bar fills over its closed eyes")
 	clients.ask_wake()
 	assert_true(await wait_until(func() -> bool: return hosts.state_of(peer) == S.AWAKE and clients.local_state() == S.AWAKE, TIMEOUT_S), "the client is up")
 	assert_eq(hosts.state_of(1), S.SLEEP, "the host's player sleeps on")

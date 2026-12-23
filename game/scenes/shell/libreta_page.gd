@@ -49,10 +49,11 @@ const SCROLL_STEP_PX: int = 20
 const SCROLL_UP: StringName = &"ui_up"
 const SCROLL_DOWN: StringName = &"ui_down"
 ## The route's drawing, in the track's own pixels: the track's x, the space kept under the first
-## stop and above the land mark, and the marks' sizes.
+## stop and above the land mark, and the marks' sizes. con-ojos-frescos: the two shores fill that space, so each
+## ends where the sea does.
 const TRACK_X: float = 104.0
-const TRACK_PAD_PX: float = 8.0
-const TRACK_TOP_PAD_PX: float = 16.0
+const TRACK_PAD_PX: float = 10.0
+const TRACK_TOP_PAD_PX: float = 10.0
 ## The way ahead: dots this long and this far apart.
 const DASH: Vector2 = Vector2(2.0, 4.0)
 ## The two shores' left edge, and how far each stands from its mark.
@@ -69,7 +70,14 @@ const INK: Color = HudStyle.OUTLINE
 const PARTY: Color = Color(0.6745098, 0.19607843, 0.19607843)
 ## The room between a section's heading and the line under it.
 const RULE_ROOM_PX: float = 3.0
+## How far an accent on a capital stands over its row.
+const ACCENT_PX: float = 2.0
+## And how far the tail of a "g" hangs under it.
+const TAIL_PX: float = 1.0
+## The islands and the dots of the way ahead; their names are lighter only down to NOTE_ALPHA.
 const AHEAD_ALPHA: float = 0.55
+## lo-armado-cumple: what a recipe is for, under it: lighter than the recipe and still easy to read.
+const NOTE_ALPHA: float = 0.75
 
 ## The route's pictures: a stop, the party's raft, and the two shores.
 @export var isle: Texture2D
@@ -94,6 +102,8 @@ var _signature: Array = []
 ## takes it out. Local, like the libreta.
 var apuntes: Apuntes = null
 var _apunte_buttons: Array[Button] = []
+# What finds a count before its thing (`_counts_kept`).
+static var _count_room: RegEx = null
 var _notes_version: int = -1
 ## el-album-page: this peer's album (the profile the album keeper reads; null: none), listed last.
 var album: Perfil = null
@@ -125,6 +135,8 @@ var _written_goals: PackedStringArray = []
 ## (Recetario, through the run HUD), after what was asked; read and emptied like them.
 var make_here: PackedStringArray = []
 var make_bench: PackedStringArray = []
+## lo-armado-cumple: what each line of `make_here` is for, faded under it (a bench reads its own out).
+var make_notes: PackedStringArray = []
 var _written_make: Array[PackedStringArray] = []
 # One column of name labels per fork marked (deal order, top to bottom), and each column's stop.
 var _fork_rows: Array[Array] = []
@@ -140,6 +152,8 @@ var _fork_stops: PackedInt32Array = []
 @onready var _lines: VBoxContainer = %Lines
 @onready var _track: Control = %Track
 @onready var more: Label = %More
+@onready var cut_cover: ColorRect = %CutCover
+@onready var head_cover: ColorRect = %HeadCover
 
 
 func _ready() -> void:
@@ -193,6 +207,7 @@ func follow() -> void:
 		var people: Node = session.get_node_or_null(NPCS_PATH)
 		make_here = _recipes(false)
 		make_bench = _recipes(true)
+		make_notes = hud.call(&"recipe_notes") if hud != null and is_instance_valid(hud) and hud.has_method(&"recipe_notes") else PackedStringArray()
 		asked = people.call(&"errand_lines") if people != null else PackedStringArray()
 		var keepsakes: Node = session.get_node_or_null(RECUERDOS_PATH)
 		goals = keepsakes.call(&"goal_lines") if keepsakes != null else PackedStringArray()
@@ -469,7 +484,7 @@ func _write_pages() -> void:
 	_write_section(&"way_out_title", way_out)
 	_write_section(&"errand_title", asked)
 	_write_section(&"goal_title", goals)
-	_write_section(&"make_here_title", make_here)
+	_write_section(&"make_here_title", make_here, make_notes)
 	_write_section(&"make_bench_title", make_bench)
 	for entry: Dictionary in _pages:
 		var box := VBoxContainer.new()
@@ -482,17 +497,29 @@ func _write_pages() -> void:
 	_write_album()
 
 
-# One headed block of `lines` at the page's foot so far; nothing without lines.
-func _write_section(title: StringName, lines: PackedStringArray) -> void:
+# One headed block of `lines` at the page's foot so far, each with its own of `notes` faded under it when
+# there is one; nothing without lines.
+func _write_section(title: StringName, lines: PackedStringArray, notes: PackedStringArray = []) -> void:
 	if lines.is_empty():
 		return
 	var block := VBoxContainer.new()
 	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	block.add_theme_constant_override(&"separation", 2)
 	block.add_child(_head(text.line(title, locale), true))
-	for line: String in lines:
-		block.add_child(_label(line, true))
+	for i: int in lines.size():
+		block.add_child(_label(_counts_kept(lines[i]), true))
+		if i < notes.size() and not notes[i].is_empty():
+			var note := _label(notes[i], true)
+			note.modulate.a = NOTE_ALPHA
+			block.add_child(note)
 	_lines.add_child(block)
+
+
+# con-ojos-frescos: "0/3 Soga" never breaks between the count and its thing.
+static func _counts_kept(line: String) -> String:
+	if _count_room == null:
+		_count_room = RegEx.create_from_string("(\\d+/\\d+) ")
+	return _count_room.sub(line, "$1\u00a0", true)
 
 
 ## el-album-page: the album's rows as shown, in order (tests read them).
@@ -534,7 +561,7 @@ func _write_album() -> void:
 	if seen < rows.size():
 		var left := _label(text.line(&"album_unseen", locale) % (rows.size() - seen), true)
 		left.set_meta(&"album", &"")
-		left.modulate.a = AHEAD_ALPHA
+		left.modulate.a = NOTE_ALPHA
 		_lines.add_child(left)
 
 
@@ -559,6 +586,9 @@ func _write_apuntes() -> void:
 		if Letra.is_large():
 			button.add_theme_font_override(&"font", Letra.font())
 			button.add_theme_font_size_override(&"font_size", Letra.font_px())
+		else:
+			# con-ojos-frescos: a Button's rows stand as far apart as a Label's.
+			button.add_theme_constant_override(&"line_spacing", int(HudStyle.ROW_PX) - int(HudStyle.FONT.get_height(HudStyle.FONT_PX)))
 		button.text = (APUNTE_IN_USE if row["in_use"] else APUNTE_KEPT) % shown
 		button.set_meta(&"apunte", row["id"])
 		button.pressed.connect(toggle_apunte.bind(row["id"]))
@@ -585,6 +615,44 @@ func more_below() -> bool:
 
 func _show_more() -> void:
 	more.visible = more_below()
+	_hide_cut_row.call_deferred()
+
+
+# con-ojos-frescos: a row that shows only its accents, or half of its letters, over the page's foot or under its
+# head is covered in the page's own colour until it is scrolled to. The rows beside it stay whole: where the tails
+# of one and the accents of the next share a line of pixels, that line is left.
+func _hide_cut_row() -> void:
+	var view: Rect2 = scroll.get_global_rect()
+	var shared: float = 0.0 if Letra.is_large() else TAIL_PX
+	var top: float = view.position.y
+	var foot: float = view.end.y
+	for row: Rect2 in _rows_written():
+		if more.visible and row.position.y < view.end.y and row.end.y > view.end.y:
+			foot = minf(foot, row.position.y + shared)
+		elif scroll.scroll_vertical > 0 and row.position.y < view.position.y and row.end.y > view.position.y:
+			top = maxf(top, row.end.y - shared)
+	_cover(cut_cover, view, foot, view.end.y)
+	_cover(head_cover, view, view.position.y, top)
+
+
+func _cover(cover: ColorRect, view: Rect2, from: float, to: float) -> void:
+	cover.visible = from < to
+	cover.global_position = Vector2(view.position.x, from)
+	cover.size = Vector2(_lines.size.x, to - from)
+
+
+# Where each row of the writing is on the screen, with the accents that stand over it and the tails under it (the
+# large letters have both inside).
+func _rows_written() -> Array[Rect2]:
+	var rows: Array[Rect2] = []
+	var over: float = 0.0 if Letra.is_large() else ACCENT_PX
+	var under: float = 0.0 if Letra.is_large() else TAIL_PX
+	for piece: Control in _lines.find_children("*", "Label", true, false) + _lines.find_children("*", "Button", true, false):
+		var tall: float = piece.get_theme_font(&"font").get_height(piece.get_theme_font_size(&"font_size"))
+		var step: float = tall + float(piece.get_theme_constant(&"line_spacing"))
+		for i: int in maxi(roundi(piece.size.y / step), 1):
+			rows.append(Rect2(piece.global_position + Vector2(0.0, i * step - over), Vector2(piece.size.x, over + tall + under)))
+	return rows
 
 
 # A heading: a day's, or (`ruled`) a section's, underlined across the page.
@@ -628,18 +696,18 @@ func _build_labels() -> void:
 		var here: bool = marks[i]["state"] == JourneyRow.Stop.CURRENT
 		var ahead: bool = marks[i]["state"] == JourneyRow.Stop.AHEAD
 		label.add_theme_color_override(&"font_color", PARTY if here else INK)
-		label.modulate.a = AHEAD_ALPHA if ahead else 1.0
+		label.modulate.a = NOTE_ALPHA if ahead else 1.0
 		_track.add_child(label)
 		_stop_labels.append(label)
 	var ashore := _label("%s · %s" % [text.line(&"route_mile", locale) % Journey.total_miles(), text.line(&"route_land", locale)])
-	ashore.modulate.a = AHEAD_ALPHA
+	ashore.modulate.a = NOTE_ALPHA
 	_track.add_child(ashore)
 	_stop_labels.append(ashore)
 	var english: bool = locale.begins_with("en")
 	for act: int in Journey.data().act_starts.size():
 		var label := _label(Journey.act_name(act, english))
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		label.modulate.a = 1.0 if act <= Journey.act(index) else AHEAD_ALPHA
+		label.modulate.a = 1.0 if act <= Journey.act(index) else NOTE_ALPHA
 		_track.add_child(label)
 		_act_labels.append(label)
 	for fork: Dictionary in fork_marks():
@@ -647,7 +715,7 @@ func _build_labels() -> void:
 		for option: Dictionary in fork["options"]:
 			var name_label := _label(option["name"])
 			name_label.add_theme_color_override(&"font_color", INK)
-			name_label.modulate.a = 1.0 if option["inked"] else AHEAD_ALPHA
+			name_label.modulate.a = 1.0 if option["inked"] else NOTE_ALPHA
 			_track.add_child(name_label)
 			row.append(name_label)
 		_fork_rows.append(row)
@@ -696,7 +764,12 @@ func _draw_track() -> void:
 		var high: float = 0.0 if act == _act_labels.size() - 1 else span.y
 		_track.draw_rect(Rect2(0.0, high, _track.size.x, low - high), Color(SEA, SEA_ALPHA * float(act + 1)))
 		if act > 0:
+			# The stop's name is on this same line, and no dash strikes it through.
+			var stop: Label = _stop_labels[Journey.data().act_starts[act] - 1]
+			var named := Vector2(TRACK_X - 7.0, LABEL_X + stop.get_minimum_size().x + 2.0)
 			for x: int in range(0, int(_track.size.x), 6):
+				if float(x) + 3.0 > named.x and float(x) < named.y:
+					continue
 				_track.draw_rect(Rect2(float(x), low, 3.0, 1.0), Color(INK, 0.3))
 	_track.draw_texture(cuba, Vector2(SHORE_X, bottom - SHORE_PX))
 	_track.draw_texture(land, Vector2(SHORE_X, top + SHORE_PX - float(land.get_height())))

@@ -51,6 +51,8 @@ const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 ## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
 const PUT_AWAY_S: float = 3.0
+## aunque-se-caiga: a run lost with the player alive counts from this island on.
+const CUT_FROM_ISLAND: int = 2
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -118,6 +120,11 @@ var _seen_at: Dictionary[String, float] = {}
 # By file, the kept run (its last save) the player said may go for a new one.
 var _may_go: Dictionary[String, float] = {}
 var _next_look: SceneTreeTimer = null
+# aunque-se-caiga: what the run a guest lost was worth, counted and not shown yet, with their player's id and the
+# line for under it.
+var _cut: RunSummary = null
+var _cut_peer: int = 0
+var _cut_note: String = ""
 ## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
@@ -132,6 +139,10 @@ var _joining: bool = false
 # The next lobby is a rematch (the host's "Otra vez"): it says so, until the run starts or the
 # player goes home (menu-clarity design D7).
 var _rematch_lobby: bool = false
+# los-viajes-del-grupo: the runs the group has ended with this host and the furthest mile it got to. In memory, until
+# the host goes back to the title; its session tells everybody who joins the next lobby (CoopSession.group).
+var _party_runs: int = 0
+var _party_mile: int = 0
 
 ## The world's own 640×360 view (ui-shell "Pixel filter"); the HUD and screens are outside it.
 @onready var world_view: SubViewportContainer = $WorldView
@@ -156,6 +167,12 @@ func _exit_tree() -> void:
 	InputLabels.forget()
 
 
+# aunque-se-caiga: closing the window is leaving the run too.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and flow == Flow.RUN:
+		_leave_dead()
+
+
 func _ready() -> void:
 	settings = GameSettings.load_from(settings_path)
 	# The player id is kept from the first launch on (coop-reconnect).
@@ -164,6 +181,7 @@ func _ready() -> void:
 		if not settings.fullscreen_stored:
 			settings.fullscreen = _screen_is_small()
 		settings.save()
+	_come_home()
 	NetManager.join_failed.connect(_on_join_failed)
 	NetManager.host_failed.connect(_on_host_failed)
 	NetManager.outside_join_requested.connect(_on_outside_join)
@@ -176,6 +194,7 @@ func _ready() -> void:
 	trail = RunTrail.attach(self)
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
+	menu_sounds.own_look = _own_look
 	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
@@ -215,6 +234,8 @@ func apply_display() -> void:
 		return
 	if settings.fullscreen:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		var screen := DisplayServer.screen_get_size(DisplayServer.window_get_current_screen())
+		_leave_window(BootWindow.whole_lines(screen), BootWindow.own_scale(screen))
 		return
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	# el-mando-entero: below 640×360 the whole-number scale has no size left and cuts the view.
@@ -223,13 +244,40 @@ func apply_display() -> void:
 	var usable := DisplayServer.screen_get_usable_rect(screen_index)
 	var bar := _title_bar_px()
 	var size := DisplayFit.window_size(DisplayFit.window_scale(settings.ui_scale, usable.size, bar))
+	var corner := DisplayFit.window_corner(usable, size, bar)
 	DisplayServer.window_set_size(size)
-	DisplayServer.window_set_position(DisplayFit.window_corner(usable, size, bar))
+	DisplayServer.window_set_position(corner)
+	_leave_window(BootWindow.window_lines(size, corner))
+
+
+# abre-como-se-cerro: how the window is now, for the next time the game opens. The engine opens on the first
+# screen, so a window on another one leaves nothing.
+func _leave_window(lines: String, scale: int = 0) -> void:
+	if settings_path != GameSettings.DEFAULT_PATH:
+		return
+	if DisplayServer.window_get_current_screen() == DisplayServer.get_primary_screen():
+		BootWindow.keep(lines, scale)
+	else:
+		BootWindow.forget()
+
+
+# abre-como-se-cerro: a place is counted from the corner of all the screens together. With another screen plugged in or
+# gone since then it can lie on the wrong one, and the window would stay there; the engine always opens on the first.
+func _come_home() -> void:
+	if framed or DisplayServer.get_name() == "headless" or settings_path != GameSettings.DEFAULT_PATH:
+		return
+	var kept: bool = int(ProjectSettings.get_setting("display/window/size/initial_position_type", 1)) == 0
+	if kept and DisplayServer.window_get_current_screen() != DisplayServer.get_primary_screen():
+		DisplayServer.window_set_current_screen(DisplayServer.get_primary_screen())
 
 
 func _screen_is_small() -> bool:
 	if framed or DisplayServer.get_name() == "headless":
 		return false
+	# abre-como-se-cerro: the settings can be gone and the window's own lines not. On the whole screen it has no bar
+	# to measure.
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	var screen_index := DisplayServer.window_get_current_screen()
 	return DisplayFit.wants_whole_screen(DisplayServer.screen_get_size(screen_index), DisplayServer.screen_get_usable_rect(screen_index).size, _title_bar_px())
 
@@ -556,12 +604,18 @@ func show_lobby(is_host: bool) -> void:
 	var lobby := _show(LOBBY_SCENE, Flow.LOBBY) as LobbyScreen
 	lobby.is_host = is_host
 	lobby.rematch = _rematch_lobby
+	_show_group(lobby)
 	# oficio-cierto: each player picks their oficio in the lobby, kept in these settings.
 	lobby.settings = settings
-	lobby.pinta_changed.connect(func(pinta: String) -> void:
+	# al-bote: what they have won, to pick from before the run.
+	lobby.perfil_source = func() -> Perfil: return Perfil.load_from(Perfil.path_beside(settings_path))
+	lobby.pinta_changed.connect(func(_pinta: String) -> void:
 		if is_instance_valid(session):
-			session.change_pinta(pinta))
-	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
+			session.change_pinta(_own_pinta()))
+	lobby.raft_changed.connect(_on_raft_changed)
+	lobby.follow_raft(session.run_record)
+	lobby.own_id = session.multiplayer.get_unique_id()
+	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
 	if is_host:
@@ -575,6 +629,28 @@ func show_lobby(is_host: bool) -> void:
 			lobby.note.text = note
 		lobby.start_requested.connect(_begin_party_run)
 	lobby.back_requested.connect(back_to_title)
+
+
+# la-balsa-con-nombre: this player's look with what they fly on the raft.
+func _own_pinta() -> String:
+	return Pinta.with_flag(settings.pinta, RaftShop.flown_by(Perfil.load_from(Perfil.path_beside(settings_path))))
+
+
+# la-balsa-con-nombre: the raft's page changed what this player flies or, the host's, the name. A client may be on
+# it with its summary still up, already in the next lobby (al-bote).
+func _on_raft_changed() -> void:
+	if not is_instance_valid(session):
+		return
+	var own := Perfil.load_from(Perfil.path_beside(settings_path))
+	session.change_pinta(Pinta.with_flag(session.local_pinta, RaftShop.flown_by(own)))
+	if session.multiplayer.is_server() and _going_on.is_empty():
+		LaBalsa.call_raft(session.run_record, RaftShop.painted_by(own))
+
+
+# los-viajes-del-grupo: which trip of the group is about to start, once this peer knows.
+func _show_group(lobby: LobbyScreen) -> void:
+	if session.group.x > 0:
+		lobby.show_party(session.group.x + 1, session.group.y)
 
 
 # seguir-juntos: the lobby says which run goes on and, to its host, who of it has not come yet. What each
@@ -594,6 +670,7 @@ func _show_kept_run(lobby: LobbyScreen) -> void:
 	if session.kept_run["mine"]:
 		lobby.settings = null
 	lobby.show_line(line)
+	lobby.start_button.text = LobbyScreen.GO_ON
 
 
 # "Empezar viaje". A host who died in the run they go on with needs somebody alive in it.
@@ -607,6 +684,7 @@ func _begin_party_run() -> void:
 			alive = alive or (peer_id != CoopSession.HOST_ID and not row["dead"])
 		if not alive:
 			(screen as LobbyScreen).show_line(LobbyScreen.NOBODY_ALIVE)
+			MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 			return
 	session.begin_run()
 
@@ -659,6 +737,7 @@ func _continue(request: NetRequest) -> void:
 func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
+	session.group = Vector2i(_party_runs, _party_mile)
 	if not _going_on.is_empty():
 		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
 		for id: String in _going_on["players"]:
@@ -706,7 +785,7 @@ func _on_joining() -> void:
 	session.lobby_received.connect(func(in_run: bool) -> void:
 		if in_run:
 			_enter_run()
-		else:
+		elif not (session.local_reading and flow == Flow.SUMMARY):
 			show_lobby(false))
 	session.run_started.connect(_enter_run)
 	session.start()
@@ -721,6 +800,7 @@ func _show_host_failure() -> void:
 		return
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
 	title.show_error(text if not text.is_empty() else Habla.t(HOST_FAILED) % port)
+	MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
 # Hosting failed after the request returned: back to the title, which says why.
@@ -745,7 +825,7 @@ func _on_join_failed() -> void:
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED)
+	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 
 # An invite or a platform "join game". Taken on the next idle step if a menu screen shows,
@@ -779,7 +859,7 @@ func _take_outside_join() -> void:
 func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
-		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
+		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
 		if not session.kept_run.is_empty():
 			_show_kept_run(lobby)
 
@@ -793,16 +873,18 @@ func _on_host_lost() -> void:
 		_end_run.call_deferred()
 		if not screen is JoinScreen:
 			show_join()
-		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED))
+		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
+		MenuSounds.say(MenuSoundTuning.Said.LEFT)
 		_backdrop.visible = true
 		_end_run.call_deferred()
 		return
 	# vuelve-a-entrar: in a run the body waits, so the way back is one press.
-	var way_back: NetJoinTarget = _request.target if flow == Flow.RUN and _request != null and _request.kind == NetRequest.Kind.JOIN else null
+	var in_run: bool = flow == Flow.RUN
+	var way_back: NetJoinTarget = _request.target if in_run and _request != null and _request.kind == NetRequest.Kind.JOIN else null
 	_close_screen()
 	# An open run menu closes first, so it neither keeps the focus nor holds the input (design D8).
 	if hud != null and hud.pause_menu != null:
@@ -810,6 +892,10 @@ func _on_host_lost() -> void:
 	# con-nombre-y-apellido: the menus' sea behind the window and not a black screen: the run is going.
 	_backdrop.visible = true
 	flow = Flow.HOST_LOST
+	if in_run and session != null and not session.put_away:
+		_add_up_cut(SummaryScreen.CUT_NOTE)
+	play_shell_music(flow)
+	MenuSounds.say(MenuSoundTuning.Said.KEPT if session != null and session.put_away else MenuSoundTuning.Said.DROPPED)
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
 	host_lost_screen.back_requested.connect(_leave_host_lost)
@@ -881,6 +967,12 @@ func _leave_host_lost() -> void:
 		host_lost_screen.queue_free()
 		host_lost_screen = null
 	back_to_title()
+
+
+# los-menus-contestan: the look slot of this machine's player, whose instrument they talk with (0 with no run).
+func _own_look() -> int:
+	var own: PlayerBody = session.body(session.multiplayer.get_unique_id()) if is_instance_valid(session) else null
+	return own.look_slot if own != null else 0
 
 
 ## Solo: the offline peer, a session that spawns the one player at once, straight to the run. Any
@@ -964,7 +1056,23 @@ func _on_rematch_called() -> void:
 	if session == null or session.multiplayer.is_server():
 		return
 	_rematch_lobby = true
+	MenuSounds.say(MenuSoundTuning.Said.CALLED)
+	# al-bote: whoever is still reading how it went keeps their summary up, and goes when they are done.
+	var reading: SummaryScreen = screen as SummaryScreen if flow == Flow.SUMMARY else null
 	_on_joining()
+	if reading == null:
+		show_lobby(false)
+		return
+	session.local_reading = true
+	_backdrop.visible = true
+	reading.show_boat_ready()
+
+
+# al-bote: a client's "Al bote" on its summary: the lobby it is already in shows, and the host is told.
+func _to_the_boat() -> void:
+	if session == null:
+		return
+	session.done_reading()
 	show_lobby(false)
 
 
@@ -972,13 +1080,25 @@ func _abandon() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null:
 		saving.over()
+	_leave_dead()
+	var libreta := LibretaKeeper.of(session)
+	if libreta != null:
+		libreta.give_up()
 	back_to_title()
+
+
+# aunque-se-caiga: a guest who leaves dead has nothing left to do in the run, and it was their run too.
+func _leave_dead() -> void:
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null and not session.multiplayer.is_server() and recuerdos.own_body() != null and recuerdos.own_body().meters.dead:
+		_add_up_cut(SummaryScreen.LEFT_NOTE)
 
 
 # la-pausa-larga: "Guardar y salir". A disk that refuses keeps the player in the run, told so.
 func _leave_for_later() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null and saving.leave():
+		MenuSounds.say(MenuSoundTuning.Said.KEPT)
 		if saving is PartySaveKeeper:
 			# The word that the run is kept gets there before the connection closes.
 			var until_s: float = clock.call() + PUT_AWAY_S
@@ -990,17 +1110,24 @@ func _leave_for_later() -> void:
 			back_to_title()
 	elif hud != null:
 		hud.notice.show_line(RunSaveKeeper.REFUSED)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
-## Ends the run (if any), cancels a host or join under way, goes offline and shows the title.
+## Ends the run (if any), cancels a host or join under way, goes offline and shows the title; before it, once, the
+## summary of a run a guest did not get back into (aunque-se-caiga).
 func back_to_title() -> void:
 	_request = null
 	_joining = false
 	_rematch_lobby = false
+	_party_runs = 0
+	_party_mile = 0
 	_going_on = {}
 	_end_run()
 	NetManager.leave()
-	show_title()
+	if _cut != null:
+		_show_cut()
+	else:
+		show_title()
 
 
 # A client's session exists before its connection completes, so only the caller knows it will not
@@ -1022,7 +1149,7 @@ func _build_run(as_client: bool = false) -> void:
 	_world.add_child(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
 	session.locale = Habla.locale
-	session.local_pinta = _going_on.get("pinta", settings.pinta)
+	session.local_pinta = _going_on.get("pinta", _own_pinta())
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky
@@ -1034,12 +1161,24 @@ func _build_run(as_client: bool = false) -> void:
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
-		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		var host_perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+		# ese-ya-me-lo-se: the jokes its player has read, so no screen says them again while there are others.
+		session.world_state[CoopSession.TOLD_KEY] = RunSummary.jokes_in(host_perfil.read_lines, GameState.content)
+		GameState.experiencia_level = host_perfil.experiencia_level
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
+		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
+		if _going_on.is_empty() and saves_runs():
+			_read_before(run_save() if solo else group_save(), host_perfil)
+		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
 		sea_mile = _going_on.get("mile", 0)
 		session.world_state[CoopSession.SEA_MILE_KEY] = sea_mile
+		# la-balsa-con-nombre: the run's raft carries its host's name. A run gone on with keeps its own.
+		if _going_on.is_empty():
+			LaBalsa.call_raft(session.run_record, RaftShop.painted_by(host_perfil))
+		else:
+			LaBalsa.call_as_kept(session.run_record, _going_on["state"].get(RunSnapshot.RECORD, {}).get(&"flags", {}))
 	else:
 		GameState.experiencia_level = 0
 		session.world_state_received.connect(_on_world_state)
@@ -1063,6 +1202,9 @@ func _build_run(as_client: bool = false) -> void:
 	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
 	# travel-fade: an island's line is also read on the fade that brings the island in.
 	LibretaKeeper.of(session).line_written.connect(_on_libreta_line)
+	LibretaKeeper.of(session).taken_up.connect(_put_cut_by)
+	if not _going_on.is_empty():
+		LibretaKeeper.of(session).kept_read = _going_on["state"].get(RunSnapshot.LIBRETA, {}).get(&"read_before")
 	# first-voices: the run's standing NPCs (Ramón on the first reef).
 	NpcKeeper.attach(travel)
 	# recetas-de-oficio: the run's found pages (the mechanic's page beside the first empty raft).
@@ -1247,6 +1389,16 @@ func _on_world_state(state: Dictionary) -> void:
 		Experiencia.apply_to(session.body(peer_id))
 
 
+# el-cuerpo-no-se-repite: a new run takes the place of the one kept in `save`. What was read in that one is in the
+# profile since it was left (RunSaveKeeper.leave), unless it was cut short, by a crash or a power cut.
+func _read_before(save: RunSave, perfil: Perfil) -> void:
+	var kept: Dictionary = _kept_in(save)
+	var heard: PackedStringArray = kept.get("now", {}).get("heard", PackedStringArray())
+	if not heard.is_empty() and kept["open"]:
+		perfil.keep_heard(heard)
+		perfil.save()
+
+
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
@@ -1417,12 +1569,14 @@ func _check_run_over() -> void:
 	for node: Node in crossings:
 		if is_instance_valid(node):
 			node.set_physics_process(false)
-	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
-			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
-	made.mile = _furthest_mile()
+	var made: RunSummary = _collect()
+	if not solo and session.multiplayer.is_server():
+		_party_runs += 1
+		_party_mile = maxi(_party_mile, made.mile)
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
-	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
+	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0)
 	# lo-ganado: the ending read is kept, then the summary says what is closest now.
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
@@ -1451,16 +1605,74 @@ func _check_run_over() -> void:
 	# Solo starts again alone; a co-op host starts a rematch; a client waits for the host. The
 	# heading reads this peer's own fate, and the 0.8 s gate runs on the shell's clock.
 	summary.clock = clock
+	# The run's own profile object: a keeper still standing behind the summary never saves over it. al-bote:
+	# before the summary shows, so a client's focus is on what they won and not on the way out.
+	summary.perfil = run_perfil
 	summary.show_summary(made, "Otra vez" if solo or hosting else "", session.multiplayer.get_unique_id())
 	if not solo and not hosting:
 		summary.show_waiting_for_host()
-	# The run's own profile object: a keeper still standing behind the summary never saves over it.
-	summary.perfil = run_perfil
+		summary.raft_changed.connect(_on_raft_changed)
 	# antes-de-zarpar: a lone player goes again with no lobby in between, so the summary has its windows.
 	if solo:
 		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
-	summary.restart_requested.connect(_load.bind(_restart_solo) if solo else _rematch)
+	summary.restart_requested.connect(_load.bind(_restart_solo) if solo else (_rematch if hosting else _to_the_boat))
+
+
+func _collect() -> RunSummary:
+	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
+			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
+	made.mile = _furthest_mile()
+	return made
+
+
+# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it dead). What it was
+# worth to them is counted now, while it stands; the run's end takes its place if they come back into it. The
+# summary shows on their way to the title. Nothing for a run hardly begun: the first island with the player alive.
+func _add_up_cut(why: String) -> void:
+	if _cut != null:
+		return
+	var libreta := LibretaKeeper.of(session)
+	var recuerdos := RecuerdosKeeper.of(session)
+	var body: PlayerBody = recuerdos.own_body() if recuerdos != null else null
+	if libreta == null or body == null or (travel.islands_reached < CUT_FROM_ISLAND and not body.meters.dead):
+		return
+	# As it is, for the way back.
+	libreta.put_aside()
+	_cut = _collect()
+	_cut.cut_short()
+	_cut.guest = true
+	_cut_peer = session.peer_of(body)
+	_cut_note = why
+	libreta.close_run(_cut)
+	_cut.unsaved = libreta.perfil.unsaved
+
+
+# aunque-se-caiga: they are not going back, and the run is gone: what it was worth.
+func _show_cut() -> void:
+	var made: RunSummary = _cut
+	_cut = null
+	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
+	# There is no run behind this one.
+	_backdrop.visible = true
+	summary.clock = clock
+	summary.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
+	# They may have been in a lobby since, and spent some there.
+	made.count_points_left(summary.perfil)
+	made.closest = Recuerdos.closest_text(summary.perfil)
+	summary.perfil.keep_read(made.unread_lines)
+	summary.perfil.save()
+	summary.show_summary(made, "", _cut_peer)
+	summary.show_host_left(_cut_note)
+	summary.home_requested.connect(back_to_title)
+
+
+# aunque-se-caiga: a guest is in a run again. In the one they lost, its end tells what nobody has read yet.
+func _put_cut_by() -> void:
+	var libreta := LibretaKeeper.of(session)
+	if _cut != null and GuestBook.fits(travel, libreta.perfil.guest_run):
+		libreta.unread = _cut
+	_cut = null
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was
@@ -1490,6 +1702,9 @@ func _process(_delta: float) -> void:
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()
+	# guardar-sin-tirones: read at leisure here, not all at once as the first run ends.
+	if flow != Flow.RUN:
+		Pinta.read_one()
 	if _wait_label != null and session != null:
 		var text: String = waiting_text(session)
 		_wait_label.text = text
@@ -1497,10 +1712,13 @@ func _process(_delta: float) -> void:
 
 
 ## What this peer's rider sees while waiting on the shore after their crossing ended: who is still
-## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting.
+## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting there.
 static func waiting_text(run_session: CoopSession) -> String:
 	var own := run_session.body(run_session.multiplayer.get_unique_id())
 	if own == null or not own.left_island or own.meters.dead:
+		return ""
+	# sin-gasolina: rowed away by the coast guard, not ahead of anybody: the HUD counts for them.
+	if SinGasolina.of(run_session).waits(own):
 		return ""
 	var names: Array[String] = []
 	for peer_id: int in run_session.peer_ids():

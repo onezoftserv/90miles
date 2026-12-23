@@ -33,14 +33,46 @@ class TheCut(unittest.TestCase):
         alone = {shot["take"] for shot in CUT["trailer"] if parties.get(shot["take"], "").count(",") == 2}
         self.assertIn("mar", alone)
 
+    def test_the_clips_of_the_posts(self) -> None:
+        clips = page.clips_of(CUT)
+        self.assertEqual(sorted(clips), ["balsa", "ciclon", "planes"])
+        for name, shots in clips.items():
+            length = sum(CUT["trailer"][i]["s"] for i in shots)
+            self.assertTrue(6 <= length <= 30, f"{name}: {length:.1f} s")
+            self.assertEqual(CUT["trailer"][shots[-1]]["take"], "titulo", name)
+
     def test_the_stores_least_number_of_screenshots(self) -> None:
         self.assertGreaterEqual(len(CUT["shots"]), 5)
 
+    def test_the_form_asks_for_pictures_that_are_made(self) -> None:
+        form = (page.ROOT / "docs/release/form.md").read_text(encoding="utf-8")
+        covers = re.findall(r"covers/([\w-]+)\.png", form)
+        shots = re.findall(r"`(0\d-[\w-]+)`", form)
+        self.assertLessEqual({"itch-cover", "itch-banner"}, set(covers))
+        self.assertLessEqual(set(covers), {cover["name"] for cover in CUT["covers"]})
+        self.assertEqual({"itch-cover", "itch-banner"}, set(re.findall(r"covers/([\w-]+)\.gif", form)))
+        self.assertLessEqual({"itch-cover", "itch-banner"}, {cover["name"] for cover in CUT["covers"] if cover.get("frames", 1) > 1})
+        moving = set(re.findall(r"`(?:moving/)?([\w-]+)\.gif`", form))
+        self.assertTrue(moving, "the pictures for the page's text")
+        self.assertLessEqual(moving, {picture["name"] for picture in CUT["moving"]})
+        self.assertTrue(3 <= len(shots) <= 5, "what itch.io advises")
+        self.assertLessEqual(set(shots), {shot["name"] for shot in CUT["shots"]})
+        tags = re.search(r"\| Tags.*?\| (.*?)\. ", form).group(1).split(", ")
+        self.assertLessEqual(len(tags), 10)
+
+    def test_the_press_gets_both_languages_and_covers_that_are_made(self) -> None:
+        files = page.press_files(CUT)
+        for language in page.LANGUAGES:
+            self.assertEqual(sum(f"-{language}.mp4" in name for name in files), 1 + len(page.clips_of(CUT)))
+            self.assertEqual(sum(name.startswith(f"fotos/{language}/") for name in files), len(CUT["shots"]))
+        self.assertLessEqual(set(page.PRESS_COVERS), {cover["name"] for cover in CUT["covers"]})
+        self.assertEqual(len(set(files.values())), len(files))
+
     def test_a_wrong_cut_is_refused_before_filming(self) -> None:
-        cut = {"trailer": [{"take": "nadie", "at": 0, "s": 1}, {"take": "mar", "at": 0, "s": 0, "es": "Hola"}, {"take": "mar", "at": 1, "s": 1, "zoom": 1.5}],
-               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie"}], "covers": [], "music": "assets/audio/loops/nada.ogg"}
+        cut = {"trailer": [{"take": "nadie", "at": 0, "s": 1}, {"take": "mar", "at": 0, "s": 0, "es": "Hola"}, {"take": "mar", "at": 1, "s": 1, "zoom": 1.5, "clip": "x"}],
+               "shots": [{"name": "a", "take": "mar"}, {"name": "a", "take": "nadie"}], "covers": [], "moving": [{"name": "m", "take": "nadie"}], "music": "assets/audio/loops/nada.ogg"}
         found = "\n".join(page.problems(cut, TAKES))
-        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "zoom is 1 or 2", "screenshot a: there is no take nadie", "two are called a", "nada.ogg, is not in the game"):
+        for words in ("shot 1 (nadie): there is no such take", "one language only", "for 0 s", "zoom is 1 or 2", "closes every clip", "screenshot a: there is no take nadie", "moving picture m: there is no take nadie", "two are called a", "nada.ogg, is not in the game"):
             self.assertIn(words, found)
 
 
@@ -76,8 +108,15 @@ class AShot(unittest.TestCase):
         with self.assertRaisesRegex(page.PageError, "the take has 6.0"):
             page.shot_command({"take": "boda", "at": 5.0, "s": 2.0}, self.FILM, Path("t"), None, Path("o.mkv"))
 
+    def test_a_moving_picture_fits_the_column_of_the_page_in_whole_pixels(self) -> None:
+        self.assertEqual(page.MOVING[0] * 2, 560)
+        self.assertEqual(page.crop_of({"window": page.MOVING, "center": [190, 175]}), (280, 158, 50, 96))
+        command = page.gif_command(Path("t/f%08d.png"), 230, 180, 60, 4, "crop=280:158:50:96,", Path("o.gif"))
+        self.assertEqual(command[command.index("-start_number") + 1], "230")
+        self.assertIn("trim=end_frame=180,crop=280:158:50:96,framestep=4,", command[command.index("-filter_complex") + 1])
+
     def test_a_scene_with_and_without_the_hud_is_filmed_twice_and_no_more(self) -> None:
-        cut = {"trailer": [{"take": "mar"}, {"take": "mar"}], "shots": [{"take": "mar", "hud": True}, {"take": "mar"}]}
+        cut = {"trailer": [{"take": "mar"}, {"take": "mar"}], "moving": [{"take": "mar"}], "shots": [{"take": "mar", "hud": True}, {"take": "mar"}]}
         self.assertEqual([take.folder for take in page.takes_of(cut, ["es"], {"trailer", "shots"})], ["mar-es", "mar-es-hud"])
 
 

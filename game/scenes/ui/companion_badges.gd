@@ -56,6 +56,12 @@ func place(top_left: Vector2, width: float) -> void:
 	_layout()
 
 
+## con-ojos-frescos: the badges that one of `windows`, opened over them, would cut in two go whole while it is there.
+func hide_under(windows: Array[Rect2]) -> void:
+	for row: Control in _badges:
+		row.modulate.a = 0.0 if windows.any(func(window: Rect2) -> bool: return window.intersects(row.get_rect())) else 1.0
+
+
 ## The companions of this run now, in tree order, at most `max_badges`.
 func companions() -> Array[CompanionState]:
 	var found: Array[CompanionState] = []

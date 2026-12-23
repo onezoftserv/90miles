@@ -1,0 +1,2 @@
+- [x] 1.1 A later island takes the first one's place in the scene.
+- [x] 1.2 Tests with 1 player, offline.

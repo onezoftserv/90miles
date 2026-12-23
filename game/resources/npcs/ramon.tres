@@ -175,6 +175,8 @@ flask_max = 100.0
 flask_sip = 20.0
 flask_sip_below = 60.0
 flask_fills = Dictionary[StringName, float]({
+&"agua_hervida": 50.0,
+&"bolsa_de_agua": 50.0,
 &"coco": 30.0,
 &"rain_cup": 50.0,
 &"rum": 100.0,
@@ -183,6 +185,7 @@ flask_fills = Dictionary[StringName, float]({
 &"well_cup": 75.0
 })
 seats = 1
+brings = Array[StringName]([&"pescado_salao", &"coco"])
 
 [sub_resource type="Resource" id="Condition_ramon_alive"]
 script = ExtResource("5_condition")
@@ -259,8 +262,8 @@ count = 4
 [sub_resource type="Resource" id="Step_pull_traps"]
 script = ExtResource("4_step")
 id = &"pull_traps"
-description_es = "Hálale a Ramón sus cuatro nasas de boya roja, en el borde del arrecife."
-description_en = "Pull Ramón's four red-buoy traps at the reef's edge."
+description_es = "Hálale a Ramón sus cuatro nasas de boya roja, en el bajo, cerca de él."
+description_en = "Pull Ramón's four red-buoy traps, in the shallows close to him."
 conditions = Array[ExtResource("5_condition")]([SubResource("Condition_traps")])
 on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take_traps")])
 
@@ -280,8 +283,8 @@ script = ExtResource("3_quest")
 id = &"ramon_las_nasas"
 name_es = "Las nasas"
 name_en = "The traps"
-description_es = "Ramón tiene cuatro nasas de boya roja en el borde del arrecife y la espalda no le da pa' halarlas. Hálaselas y te lleva en La Esperanza II al próximo cayo. Caben cuatro y él se cuenta."
-description_en = "Ramón has four red-buoy traps at the reef's edge and his back won't let him pull them. Pull them for him and he'll take you to the next cay on La Esperanza II. She holds four and he counts himself."
+description_es = "Ramón tiene cuatro nasas de boya roja en el bajo, cerca de él, y la espalda no le da pa' halarlas. Hálaselas y te lleva en La Esperanza II al próximo cayo. Caben cuatro y él se cuenta."
+description_en = "Ramón has four red-buoy traps in the shallows close to him and his back won't let him pull them. Pull them for him and he'll take you to the next cay on La Esperanza II. She holds four and he counts himself."
 steps = Array[ExtResource("4_step")]([SubResource("Step_pull_traps")])
 rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_rope_three"), SubResource("Effect_grant_boat")])
 

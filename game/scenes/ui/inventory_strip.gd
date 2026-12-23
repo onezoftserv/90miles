@@ -63,8 +63,19 @@ const USE_ACTION: StringName = &"use_item"
 ## selected item to the nearest standing teammate within 1 tile (`HandOver`). With no such teammate
 ## (solo always) it does nothing and the line names no give key.
 const GIVE_ACTION: StringName = &"give_item"
+## la-primera-pagina: the key that hits, which the line names for a weapon in hand.
+const HIT_ACTION: StringName = &"attack"
 ## item-card: held, it shows the selected item's card.
 const CARD_ACTION: StringName = &"item_card"
+## la-primera-pagina: let go sooner than this it was a tap, and the card stays until the next press, a key
+## that does something, a step or two away, or a danger.
+const CARD_TAP_S: float = 0.35
+const CARD_STEPS_PX: float = 24.0
+## Health lost at once by this much is a blow, not a thirst.
+const CARD_BLOW: float = 3.0
+const CARD_CLOSERS: Array[StringName] = [
+	&"interact", USE_ACTION, GIVE_ACTION, HIT_ACTION, &"rest", &"map", &"quick_chat", &"list_up", &"list_down", &"pause",
+]
 ## The card hint's rect, from the strip row's top-right corner.
 const HINT_RISE: float = 3.0
 const SLOT_ACTION_FORMAT: String = "slot_%d"
@@ -77,6 +88,9 @@ const REFUSAL_KEYS: Dictionary[ItemUser.Reason, StringName] = {
 	ItemUser.Reason.NO_USE: &"no_use",
 	ItemUser.Reason.DOWN: &"down",
 	ItemUser.Reason.AT_SEA: &"at_sea",
+	ItemUser.Reason.FLARE_LOST: &"flare_lost",
+	ItemUser.Reason.FLARES_ENOUGH: &"flares_enough",
+	ItemUser.Reason.LIGHT_WATER: &"light_water",
 }
 const NOT_NOW_KEY: StringName = &"not_now"
 const CONDITION_KEY: StringName = &"condition"
@@ -98,6 +112,8 @@ var screen_shown: bool = false
 var watching: bool = false
 ## Whether the crafting list holds the input, so the use button does nothing; RunHud answers.
 var list_open: Callable = func() -> bool: return false
+## la-primera-pagina: whether a danger is called at sea now; RunHud answers.
+var danger_called: Callable = func() -> bool: return false
 # Typed with the base class: a typed array of one of our own classes can leak at exit.
 var _views: Array[Control] = []
 var _inventory: Inventory = null
@@ -115,6 +131,14 @@ var _use_press: PressLatch = PressLatch.new()
 var hands_taken: bool = false
 var _give_press: PressLatch = PressLatch.new()
 var _card_press: PressLatch = PressLatch.new()
+# la-primera-pagina: how long the card button has been down, and, for a card a tap keeps open, where the
+# player stood, their health, and the danger that was already known.
+var _card_s: float = 0.0
+var _card_was_down: bool = false
+var _card_from: Vector2 = Vector2.ZERO
+var _card_health: float = 0.0
+var _card_alert: String = ""
+var _card_danger: bool = false
 # en-el-suelo: whether the hand already went to the cup this time on the ground.
 var _reached_for_cup: bool = false
 # The use being held, with its slot and that slot's item when the hold began; null for none.
@@ -123,6 +147,7 @@ var _use_slot: int = -1
 var _use_item_id: StringName = &""
 var _party: PartyTuning = PartyTuning.standard()
 var _give_key: String = ""
+var _hit_key: String = ""
 var _give_timer: PressTimer = PressTimer.new()
 var _give_latched: bool = false
 # The hand-over being held: its slot, that slot's item and the teammate; -1 and null for none.
@@ -131,6 +156,7 @@ var _give_item_id: StringName = &""
 var _give_to: PlayerBody = null
 # suelta-algo: the hold under way sets the stack down instead of handing one over.
 var _dropping: bool = false
+var _dropping_at_sea: bool = false
 # ahi-te-va: the hold under way throws it to a friend a few tiles away.
 var _tossing: bool = false
 ## How many times the dimming was worked out (a test reads it: never every frame).
@@ -149,6 +175,13 @@ var _card_key: String = ""
 var _card_inputs: Array = []
 # The names of what each item goes into, by item id and locale.
 var _recipe_names: Dictionary[String, PackedStringArray] = {}
+## la-jaba-en-la-mano: where a phone's glass draws the slots, wide enough for a finger (`put_on_glass`);
+## empty, as on a computer, the strip draws its own.
+var row_on_glass: Rect2 = Rect2()
+## A finger rests on the selected slot there: its card shows, as under the card button.
+var card_on_glass: bool = false
+# How far right what stands beside that row may reach.
+var _room_end: float = INF
 
 @onready var panel: PanelContainer = $Panel
 @onready var item_line_panel: PanelContainer = $ItemLinePanel
@@ -311,9 +344,21 @@ func slot_view(index: int) -> StripSlot:
 
 ## The row of slots in HUD coordinates.
 func strip_rect() -> Rect2:
+	if row_on_glass.has_area():
+		return row_on_glass
 	var width: float = _views.size() * StripSlot.SIZE.x + maxf(_views.size() - 1, 0.0) * SLOT_GAP
 	var top: float = VIEW_SIZE.y - BOTTOM_MARGIN - StripSlot.SIZE.y
 	return Rect2(floorf((VIEW_SIZE.x - width) / 2.0), top, width, StripSlot.SIZE.y)
+
+
+## la-jaba-en-la-mano: the slots are drawn on a phone's glass, in `row`; what stands at its right keeps
+## short of `room_end`, or goes over the row's end. An empty row gives them back.
+func put_on_glass(row: Rect2, room_end: float = INF) -> void:
+	if row == row_on_glass and room_end == _room_end:
+		return
+	row_on_glass = row
+	_room_end = room_end
+	_layout()
 
 
 ## Redraws everything from the bound body's inventory.
@@ -327,6 +372,7 @@ func refresh() -> void:
 	visible = not body.left_island and not screen_shown and not watching
 	_use_key = InputLabels.label_for(USE_ACTION, device, text, _locale())
 	_give_key = InputLabels.label_for(GIVE_ACTION, device, text, _locale()) if InputMap.has_action(GIVE_ACTION) else ""
+	_hit_key = InputLabels.label_for(HIT_ACTION, device, text, _locale())
 	_card_key = InputLabels.label_for(CARD_ACTION, device, text, _locale()) if InputMap.has_action(CARD_ACTION) else ""
 	_show_slots()
 	_show_selection()
@@ -360,7 +406,7 @@ func _process(delta: float) -> void:
 	_hold_selected()
 	_update_use(delta)
 	_update_give(delta)
-	_update_card()
+	_update_card(delta)
 	# A downed teammate may have come into reach, which changes the use the line names.
 	_show_line()
 	_show_dimming(false)
@@ -482,19 +528,24 @@ static func reads_band(condition: ConditionData) -> bool:
 
 ## Why `action` would do nothing (inventory-hud "Uses that would do nothing"): on a teammate, that
 ## they do not need it; else the line of the first meter it raises ("No tienes sed."), of the one
-## status it cures ("No 'tás sangrando."), or that there is nothing to cure.
+## status it cures ("No 'tás sangrando."), or that there is nothing to cure; lo-que-dice-la-tarjeta: of one
+## whose only gain was had today (the solar charger), that.
 static func wasted_line(action: ItemUseData, actor: PlayerBody, target: PlayerBody, target_name: String, words: HudText, locale: String = Habla.locale) -> String:
 	if target != null and target != actor:
 		return words.refusal(&"wasted_other", locale) % target_name
 	var cures: Array[DataEnums.Status] = []
+	var had: bool = false
 	for effect: EffectData in action.effects:
+		if not EffectApplier.still_to_be_had(effect, actor, target):
+			had = true
+			continue
 		if effect.kind == EffectData.Kind.METER_ADD and effect.amount > 0.0:
 			return words.wasted_meter(effect.meter, locale)
 		if effect.kind == EffectData.Kind.CURE_STATUS and not cures.has(effect.status):
 			cures.append(effect.status)
 	if cures.size() == 1:
 		return words.wasted_status(cures[0], locale)
-	return words.refusal(&"wasted_cures", locale)
+	return words.refusal(&"wasted_today" if had and cures.is_empty() else &"wasted_cures", locale)
 
 
 ## Whether the local player left the island by a route and is on the crossing (design D11).
@@ -514,10 +565,42 @@ func _use_down() -> bool:
 
 
 # sin-apretar: the card button's hold; one press keeps the card open until the next, while there is
-# something to read about.
-func _card_down(holds_item: bool) -> bool:
+# something to read about. la-primera-pagina: so does a tap for a player who holds, until they go on with
+# something else (`_puts_card_away`); a longer press is a hold, and ends as it comes up.
+func _card_down(holds_item: bool, delta: float) -> bool:
+	if card_on_glass:
+		return true
 	var down: bool = InputMap.has_action(CARD_ACTION) and Input.is_action_pressed(CARD_ACTION)
-	return _card_press.read(PlayerInput.one_press, down, holds_item and accepts_input())
+	var goes_on: bool = holds_item and accepts_input()
+	if not PlayerInput.one_press:
+		goes_on = goes_on and _card_s < CARD_TAP_S and not _puts_card_away()
+	if down and not _card_was_down:
+		_card_s = 0.0
+		_card_from = body.global_position
+		_card_health = body.meters.health
+		_card_alert = notice.shown_text()
+		_card_danger = danger_called.call()
+	elif down:
+		_card_s += delta
+	_card_was_down = down
+	return _card_press.update(down, goes_on)
+
+
+# la-primera-pagina: whether the player has gone on with something else since the tap that opened the card:
+# a key that acts, a step or two, or a danger they did not know of then (a blow, a grip, a new alert on the
+# notice row, a call at sea).
+func _puts_card_away() -> bool:
+	for action: StringName in CARD_CLOSERS:
+		if InputMap.has_action(action) and Input.is_action_just_pressed(action):
+			return true
+	var blow: bool = _card_health - body.meters.health >= CARD_BLOW
+	_card_health = body.meters.health
+	if blow or body.gripped or body.global_position.distance_to(_card_from) > CARD_STEPS_PX:
+		return true
+	if notice.shown_priority() == HudNotice.Priority.ALERT and notice.shown_text() != _card_alert:
+		return true
+	_card_danger = _card_danger and danger_called.call()
+	return not _card_danger and danger_called.call()
 
 
 # One frame of the use button: a fresh press picks and checks the use, a held one times it.
@@ -639,10 +722,11 @@ func _update_give(delta: float) -> void:
 
 
 func _begin_give() -> void:
-	var to := give_receiver()
+	# bota-algo: nothing is given at sea, whoever stands there, so the key throws it over the side.
+	var to: PlayerBody = give_receiver() if not at_sea() else null
 	# a-quien-le-toca: a dare that stands is taken with the same key, and an empty hand dares.
 	var darer: int = Suertes.of(session).dared_by if to != null else 0
-	if darer != 0 or (to != null and ItemUser.item_at(body, selected) == null and not at_sea()):
+	if darer != 0 or (to != null and ItemUser.item_at(body, selected) == null):
 		Suertes.of(session).ask(darer if darer != 0 else session.peer_of(to))
 		return
 	if ItemUser.item_at(body, selected) == null:
@@ -676,6 +760,7 @@ func _begin_set_down() -> void:
 		AudioManager.play_sfx(REFUSE_SOUND)
 		return
 	_dropping = true
+	_dropping_at_sea = at_sea()
 	_give_slot = selected
 	_give_item_id = body.inventory.slots[selected].item_id
 	_give_timer.start(_party.handover_hold_s)
@@ -683,8 +768,9 @@ func _begin_set_down() -> void:
 
 func _same_give() -> bool:
 	if _dropping:
-		# A teammate who steps up meanwhile ends it: the same button would now give.
-		return selected == _give_slot and body.inventory.slots[selected].item_id == _give_item_id and give_receiver() == null and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
+		# A teammate who steps up meanwhile ends it: the same button would now give (not at sea).
+		# Nor does what was begun on the sand end in the sea because somebody launched meanwhile.
+		return selected == _give_slot and body.inventory.slots[selected].item_id == _give_item_id and at_sea() == _dropping_at_sea and (at_sea() or give_receiver() == null) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 	if selected != _give_slot or body.inventory.slots[selected].item_id != _give_item_id or not is_instance_valid(_give_to):
 		return false
 	return _give_reason(_give_to, _tossing) == HandOver.Reason.OK
@@ -760,12 +846,14 @@ func card_text(index: int) -> ItemCardText:
 		return ItemCardText.new()
 	var locale := _locale()
 	var solo: bool = session == null or not is_instance_valid(session) or session.peer_ids().size() <= 1
-	return ItemCardText.build(item, body.inventory.slots[index], body, card_tuning, text, locale, recipes_for(item, locale), solo)
+	var rotten: bool = Spoilage.state_at(body, index) == Spoilage.State.PODRIDO
+	return ItemCardText.build(item, body.inventory.slots[index], body, card_tuning, text, locale, recipes_for(item, locale, rotten), solo)
 
 
-## The names of the recipes `item` goes into, by id or by one of its tags, in the catalog's order.
-func recipes_for(item: ItemData, locale: String) -> PackedStringArray:
-	var key: String = "%s|%s" % [item.id, locale]
+## The names of the recipes `item` goes into, by id or by one of its tags, in the catalog's order. One
+## `rotten` counts for no tag (la-sal: "un pescado" is never a podrido one), only by its id.
+func recipes_for(item: ItemData, locale: String, rotten: bool = false) -> PackedStringArray:
+	var key: String = "%s|%s|%s" % [item.id, locale, rotten]
 	if _recipe_names.has(key):
 		return _recipe_names[key]
 	var names: PackedStringArray = []
@@ -777,7 +865,7 @@ func recipes_for(item: ItemData, locale: String) -> PackedStringArray:
 		for stage: BuildStageData in recipe.stages:
 			takes = takes or (stage != null and stage.inputs.has(item.id))
 		for tag: DataEnums.ItemTag in recipe.input_tags:
-			takes = takes or item.tags.has(tag)
+			takes = takes or (item.tags.has(tag) and not rotten)
 		var recipe_name: String = recipe.get_display_name(locale)
 		if takes and not recipe_name.is_empty() and not names.has(recipe_name):
 			names.append(recipe_name)
@@ -796,7 +884,7 @@ func _make_card() -> void:
 	card_hint = Label.new()
 	card_hint.name = "CardHint"
 	card_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card_hint.clip_text = true
+	card_hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 	card_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	card_hint.visible = false
 	add_child(card_hint)
@@ -807,18 +895,20 @@ func _make_card() -> void:
 
 # One frame of the card button: held on a slot that holds an item, the card shows; the rows are
 # built again only when what they read changes.
-func _update_card() -> void:
+func _update_card(delta: float) -> void:
 	if card == null:
 		return
 	var holds_item: bool = ItemUser.item_at(body, selected) != null
-	_show_card_hint(holds_item)
-	var wanted: bool = _card_down(holds_item)
+	var wanted: bool = _card_down(holds_item, delta)
+	_show_card_hint(holds_item, wanted and _card_press.holds())
 	if not holds_item or not wanted or not accepts_input():
 		_hide_card()
 		return
 	var held := body.inventory.slots[selected]
 	# Freshness left is read to the 10 s: the card says minutes, or seconds under two minutes.
 	var inputs: Array = [selected, held.item_id, held.count, held.uses_left, _locale(), body.inventory.tuning.weight_limit, floori(ItemCardText.spoil_left(held, card_tuning) / 10.0)]
+	# lo-que-dice-la-tarjeta: and the card of food that turns while it is read turns with it.
+	inputs.append(Spoilage.state_at(body, selected))
 	# fruta-roja: an open card of an unknown plant turns into the whole card once it is named.
 	inputs.append(PlantLooks.hides(ItemUser.item_at(body, selected), body))
 	inputs.append(Letra.size)
@@ -836,9 +926,13 @@ func _hide_card() -> void:
 	_card_inputs = []
 
 
-# "[V] Ficha" right of the strip, above the weight, while the selected slot holds an item.
-func _show_card_hint(holds_item: bool) -> void:
-	var line: String = card_tuning.word(&"hint", _locale()) % _card_key if holds_item and not _card_key.is_empty() else ""
+# "[V] Ficha" right of the strip, above the weight, while the selected slot holds an item; "[V] Cerrar" while
+# a press keeps the card open with the key up.
+func _show_card_hint(holds_item: bool, stays: bool = false) -> void:
+	var line: String = text.line(&"close_note", _locale()) if stays else card_tuning.word(&"hint", _locale())
+	# On a phone's glass the card has its own button in sight.
+	var named: bool = holds_item and not _card_key.is_empty() and not row_on_glass.has_area()
+	line = line % _card_key if named else ""
 	if card_hint.text != line:
 		card_hint.text = line
 		_place_side(card_hint_panel, card_hint, -HINT_RISE)
@@ -888,6 +982,7 @@ func _layout() -> void:
 	var row := strip_rect()
 	for i: int in _views.size():
 		_views[i].position = row.position + Vector2(i * (StripSlot.SIZE.x + SLOT_GAP), 0.0)
+	_slots.visible = not row_on_glass.has_area()
 	_place(panel, row)
 	_place_line()
 	_place_side(weight_panel, weight_label, WEIGHT_DROP)
@@ -900,6 +995,8 @@ func _place_side(window: PanelContainer, words: Label, drop: float) -> void:
 	var row := strip_rect()
 	var width: float = minf(HudStyle.text_px(words.text) + 2.0 * WORDS_PAD, WEIGHT_WIDTH)
 	var rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + drop, width, LINE_HEIGHT)
+	if rect.end.x > _room_end:
+		rect.position = Vector2(row.end.x - width, row.position.y - LINE_RISE)
 	_place(window, rect)
 	_place(words, rect.grow_individual(-WORDS_PAD, 0.0, 0.0, 0.0))
 
@@ -993,6 +1090,9 @@ func _show_line() -> void:
 		# suelta-algo: with nobody in reach the same key sets the stack down.
 		var droppable: bool = to == null and is_instance_valid(session) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 		line = item_line_text(shown_name, _use_key, verb, teammate)
+		# la-primera-pagina: the key that hits, for a weapon in hand; at sea nobody swings.
+		if item.weapon_damage > 0.0 and not at_sea():
+			line = with_give(line, _hit_key, text.line(&"hit", locale), "")
 		# con-nombre-y-apellido: with a dare standing, or three hands to choose from, the line over this one
 		# says what the keys do now.
 		if hands_taken:
@@ -1002,9 +1102,9 @@ func _show_line() -> void:
 		elif to != null:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif far != null:
-			line = with_give(line, _give_key, text.line(&"toss", locale), session.player_name(session.peer_of(far)))
+			line = with_give(line, _give_key, text.line(&"pitch" if AlBate.of(session).would_pitch(item.id, far) else &"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
-			line = with_give(line, _give_key, text.line(&"drop", locale), "")
+			line = with_give(line, _give_key, text.line(&"drop_sea" if at_sea() else &"drop", locale), "")
 	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0 and Suertes.of(session).dared_by == 0:
 		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:
@@ -1058,9 +1158,17 @@ func cures_now(index: int) -> bool:
 
 
 # What the refusal check reads besides the inventory: being at sea, being down, the meters (whole
-# points: a use is wasted only within a point of full) and the statuses.
+# points: a use is wasted only within a point of full), the statuses and (lo-armado-cumple), for a flare or
+# a lamp in the bag, whether its light would go anywhere from where the player stands and faces.
 func _dimming_inputs() -> Array:
-	var inputs: Array = [at_sea(), body.downed, body.meters.status_flags]
+	# lo-que-dice-la-tarjeta: and what comes once a day, already had or to be had again.
+	var inputs: Array = [at_sea(), body.downed, body.meters.status_flags, body.meters.gains_taken, WeatherManager.sky.clock.day]
+	for index: int in body.inventory.slots.size():
+		var item: ItemData = ItemUser.item_at(body, index)
+		if item == null:
+			continue
+		for use: ItemUseData in item.uses:
+			inputs.append(ItemUser.light_reason(use, body))
 	for meter: DataEnums.Meter in [DataEnums.Meter.THIRST, DataEnums.Meter.HUNGER, DataEnums.Meter.HEAT, DataEnums.Meter.ENERGY, DataEnums.Meter.MORALE, DataEnums.Meter.HEALTH]:
 		inputs.append(roundi(body.meters.value(meter)))
 	return inputs

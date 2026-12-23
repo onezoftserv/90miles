@@ -14,12 +14,22 @@ The oficio window SHALL show, beside the focused oficio's words, a picture of th
 - **THEN** his place is dark and empty beside the line that says how he opens
 
 ### Requirement: The mirror of Tu pinta
-"Tu pinta" SHALL show the player's figure walking in a mirror and turning round, so the look is seen from every side. Each row SHALL have an arrow at both ends: a press on the row goes on to the next choice, and a press on its left arrow goes back, with a mouse or a finger; the left and right keys and a gamepad go both ways too. On a phone the mirror SHALL be twice as big and the arrows SHALL be buttons of their own beside the row.
+"Tu pinta" SHALL show the player's figure walking in a mirror and turning round, so the look is seen from every side; a change turns it to the front. Each row SHALL have an arrow at both ends: a press on the row goes on to the next choice, and a press on its left arrow goes back, with a mouse or a finger; the left and right keys and a gamepad go both ways too. On a phone the mirror SHALL be twice as big and the arrows SHALL be buttons of their own beside the row.
 
 #### Scenario: Going back with the mouse
 - **GIVEN** exactly 1 player, offline, with "Tu pinta" open
 - **WHEN** they click the hair row and then its left arrow
 - **THEN** the first click shows the next hair and the second one the hair they had
+
+#### Scenario: Seen from behind
+- **GIVEN** exactly 1 player, offline, with "Tu pinta" open and the figure turned away
+- **WHEN** they press the body's row
+- **THEN** the figure turns to the front with its new body
+
+#### Scenario: A press let go outside
+- **GIVEN** exactly 1 player, offline, who pressed a row's left arrow and let go of the button away from it
+- **WHEN** they press Enter on the row
+- **THEN** it goes on, not back
 
 #### Scenario: Alone on a phone
 - **GIVEN** exactly 1 player on a phone, with "Tu pinta" open

@@ -128,9 +128,7 @@ func test_a_line_that_drops_and_comes_back_costs_nothing_at_the_landing() -> voi
 	shells.silence_input()
 	assert_true(await shells.wait(func() -> bool: return Oficio.of(_own(papo)).has_learned(RECIPE)), "knowing the recipe")
 	assert_eq(_own(papo).background_id, _own(yeny).background_id, "with the oficio he set out with")
-	for shell: GameShell in shells.shells:
-		shell.travel._mark_landed()
-	assert_true(await shells.end_run(), "the run ends")
+	assert_true(await shells.land_run(), "the run ends")
 	var his := _perfil(papo)
 	var hers := _perfil(yeny)
 	assert_eq(_shown(papo), _shown(yeny), "the summary shows him what it shows her")

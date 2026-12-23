@@ -19,6 +19,8 @@ const LOOK_NAME: StringName = &"BodyLook"
 const GROUP: StringName = &"name_tags"
 ## Clear pixels between two names side by side, their dark lines among them.
 const BETWEEN_NAMES_PX: float = 3.0
+## con-ojos-frescos: a sign this far into a name only touches it.
+const TOUCH_PX: float = 2.0
 
 ## Set again when the name reaches the host after the spawn (a join during the run).
 var player_name: String = "":
@@ -55,7 +57,8 @@ func _process(_delta: float) -> void:
 
 func refresh() -> void:
 	if get_parent() != null:
-		position = Vector2(0.0, label_top_over(get_parent()) - LABEL_TOP_PX)
+		var body := get_parent() as PlayerBody
+		position = Vector2(0.0, label_top_over(get_parent()) - LABEL_TOP_PX) + (body.drawn_off if body != null else Vector2.ZERO)
 	if meters == null:
 		_carry()
 		return
@@ -98,8 +101,10 @@ func _raise_px() -> float:
 		while moved:
 			moved = false
 			for other: Rect2 in taken:
-				if other.grow_individual(BETWEEN_NAMES_PX, 0.0, BETWEEN_NAMES_PX, 0.0).intersects(tag.name_rect(up)):
-					up = tag.name_rect().position.y - other.position.y + HudStyle.ROW_PX
+				# Only ever higher: rounded, a name can touch the one it has just been set on, for good.
+				var over_it: float = tag.name_rect().position.y - other.position.y + HudStyle.ROW_PX
+				if over_it > up and other.grow_individual(BETWEEN_NAMES_PX, 0.0, BETWEEN_NAMES_PX, 0.0).intersects(tag.name_rect(up)):
+					up = over_it
 					moved = true
 		if tag == self:
 			return up
@@ -120,7 +125,8 @@ func _carry() -> void:
 
 
 # una-sola-cuenta: what somebody says is read whole. A name on its own layer would be drawn over the words, so what
-# a bubble covers of it goes while they last.
+# a bubble covers of it goes while they last. con-ojos-frescos: under a sign of the HUD (the prompt, the plate of
+# what a friend points at) name and strip go together: half a name read as a smudge, and the strip as the sign's.
 func _give_way() -> void:
 	var name_free: bool = true
 	var strip_free: bool = true
@@ -135,8 +141,29 @@ func _give_way() -> void:
 				continue
 			name_free = name_free and not bubble.screen_rect().intersects(words)
 			strip_free = strip_free and not bubble.screen_rect().intersects(bar)
+		if name_free and _under_a_sign(words):
+			name_free = false
+			strip_free = false
 	label.visible = name_free
 	strip.visible = strip_free
+
+
+# Whether the prompt or a plate of the HUD this player is seen under covers `words`, a rect on the screen of the
+# world. A sign that only touches them takes nothing.
+func _under_a_sign(words: Rect2) -> bool:
+	var mine: CoopSession = CoopSession.of(self)
+	for node: Node in get_tree().get_nodes_in_group(InteractPrompt.GROUP):
+		var prompt := node as InteractPrompt
+		if prompt == null or mine == null or prompt.session != mine:
+			continue
+		var from: Vector2 = prompt.to_hud.call(words.position)
+		var drawn := Rect2(from, (prompt.to_hud.call(words.end) as Vector2) - from)
+		if prompt.is_visible_in_tree() and prompt.modulate.a > 0.0 and prompt.prompt_rect().grow(-TOUCH_PX).intersects(drawn):
+			return true
+		for plate: Rect2 in prompt.plates.call():
+			if plate.grow(-TOUCH_PX).intersects(drawn):
+				return true
+	return false
 
 
 ## con-nombre-y-apellido: the strip's colour at `health`, by the steps of the meters' rows.

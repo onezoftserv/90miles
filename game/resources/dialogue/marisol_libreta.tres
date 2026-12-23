@@ -24,8 +24,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_libreta_1"), SubResource("Line_marisol_libreta_2")])
 
+[sub_resource type="Resource" id="Line_marisol_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"marisol_libreta_known_1"
+speaker_id = &"player"
+text_es = "Marisol otra vez, con la barriga por delante y el coco en la mano. Me brindó un buchito, medido."
+text_en = "Marisol again, belly first, coconut in hand. She offered me a sip. A measured one."
+
+[sub_resource type="Resource" id="Line_marisol_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"marisol_libreta_known_2"
+speaker_id = &"player"
+text_es = "Me senté un rato al lao de Marisol. Cabemos los tres, y el más chiquito es el que más sitio coge."
+text_en = "Sat with Marisol for a while. There's room for the three of us, and the smallest one takes up most of it."
+
+[sub_resource type="Resource" id="Line_marisol_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"marisol_libreta_known_3"
+speaker_id = &"player"
+text_es = "Le llevé a Marisol tres nombres pa'l bebé. Ya tiene uno pa' hembra y otro pa' varón. Los míos, pa' la balsa."
+text_en = "I brought Marisol three names for the baby. She's already got one for a girl and one for a boy. Mine can go on the raft."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_libreta_known_1"), SubResource("Line_marisol_libreta_known_2"), SubResource("Line_marisol_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
 id = &"marisol_libreta"

@@ -538,11 +538,30 @@ def first_evening(game: Game) -> None:
     Tell.ask("[90] closed" in game.log(), "and it says goodbye in its log")
     if not Tell.ask(game.start(), "it opens the day after"):
         return None
+    opens_as_it_was(game, "the-day-after")
+    desk.front(game.window)
+    desk.press("f11")
+    time.sleep(1.5)
+    game.close()
+    if Tell.ask(game.start(), "left on the whole screen, it opens again"):
+        opens_as_it_was(game, "the-whole-screen-again")
+        desk.front(game.window)
+        desk.press("f11")
+        time.sleep(1)
+        game.close()
+    return None
+
+
+def opens_as_it_was(game: Game, name: str) -> None:
+    """abre-como-se-cerro: the window that waits is already the title's, so nothing jumps."""
+    desk = game.desk
+    waiting = desk.frame(game.window)[1]
+    desk.picture(f"{name}-waiting")
     game.until("screen TITLE")
     time.sleep(4)
-    desk.picture("the-day-after")
-    game.close()
-    return None
+    title = desk.frame(game.window)[1]
+    Tell.ask(waiting == title, f"the window waits where the title comes: {waiting}, then {title}")
+    desk.picture(name)
 
 
 def saved(game: Game) -> str:

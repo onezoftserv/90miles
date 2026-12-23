@@ -49,6 +49,8 @@ var _soldier: bool = false
 var _pending_s: float = 0.0
 var _art: GuardacostasArt = GuardacostasArt.standard()
 var _glint_side: float = 0.0
+## los-bichos-vivos: on a client, where the dinghy is drawn between two synced places.
+var _row: DrawnGlide = null
 
 
 func _ready() -> void:
@@ -74,7 +76,7 @@ func step(delta: float) -> void:
 		if out:
 			var landing: Vector2 = IslandLayout.cell_center(creature.landing)
 			dinghy_px = creature.global_position.lerp(landing, clampf(creature.dinghy_t, 0.0, 1.0))
-		_draw_dinghy(creature, out)
+		_draw_dinghy(creature, out, delta)
 		_speak(creature)
 	queue_redraw()
 
@@ -97,7 +99,10 @@ func _draw() -> void:
 func _draw_soldier(creature: Creature, delta: float) -> void:
 	if soldier_sprite == null:
 		_make_soldier(creature)
-	facing.observe(creature.global_position, delta)
+	facing.observe(creature.global_position - creature.let_go_px(), delta)
+	if not facing.moving():
+		# He sees along the creature's facing: standing, he is drawn looking there.
+		facing.turn(creature.facing)
 	pose = PlayerPose.Pose.WALK if facing.moving() else PlayerPose.Pose.STANDING
 	var animation: StringName = PlayerPose.animation(pose, facing.dir)
 	if soldier_sprite.sprite_frames != null and soldier_sprite.sprite_frames.has_animation(animation):
@@ -141,8 +146,9 @@ func _make_soldier(creature: Creature) -> void:
 
 
 # The dinghy as a child of the boat's creature node, so it sorts by its own place on the beach.
-func _draw_dinghy(creature: Creature, out: bool) -> void:
+func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 	if not out:
+		_row = null
 		if dinghy != null:
 			dinghy.hide_dinghy()
 		return
@@ -152,7 +158,9 @@ func _draw_dinghy(creature: Creature, out: bool) -> void:
 		dinghy.add_to_group(&"art_view")
 		creature.add_child(dinghy)
 	var beached: bool = creature.dinghy_t >= 1.0 and creature.squad_state == PatrolRoute.Squad.ASHORE
-	dinghy.show_at(dinghy_px, beached)
+	if _row == null and DrawnGlide.wanted(creature):
+		_row = DrawnGlide.new()
+	dinghy.show_at(dinghy_px + (_row.follow(dinghy_px, delta) if _row != null else Vector2.ZERO), beached)
 
 
 # A new squad call: a call window over one of this boat's soldiers. On a client the call can arrive

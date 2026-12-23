@@ -2,13 +2,15 @@ class_name SiteArrow
 extends Control
 ## hud-clarity, ui-shell "Raft-site arrow" and "When the raft-site arrow hides": while the level's raft
 ## site (or the raft built on it) has its centre off screen, one 9×9 arrow points at it from where the
-## line from the view's centre to the site crosses FRAME, which keeps it off the HUD's windows, the
+## line from the view's centre to the site crosses `frame`, which keeps it off the HUD's windows, the
 ## horizon band and the bottom band. The art comes in two kit icons, a straight and a diagonal arrow,
 ## turned by quarter turns into eight directions: pixel art is never turned to any other angle. It
 ## reads the site by name, never another build site or anything secret. Drawing only.
 
 ## The band the arrow's rect keeps to: under the top windows, above the bottom band.
 const FRAME: Rect2 = Rect2(8.0, 96.0, 624.0, 204.0)
+## la-jaba-en-la-mano: FRAME, or what a phone's buttons leave of it (PhoneFrame).
+static var frame: Rect2 = FRAME
 ## The view, in HUD pixels, less a margin: a site centre outside it is off screen.
 const VIEW: Rect2 = Rect2(4.0, 4.0, 632.0, 352.0)
 const CENTRE: Vector2 = Vector2(320.0, 180.0)
@@ -91,21 +93,26 @@ func direction() -> Vector2i:
 	return DIRECTIONS[_octant] if _octant >= 0 else Vector2i.ZERO
 
 
-## The 9×9 rect, in whole pixels, centred where the line from CENTRE to `point` leaves `frame`.
-static func place(point: Vector2, frame: Rect2 = FRAME) -> Rect2:
+## `band`, a sign's own, less what a phone's buttons take of the picture's two sides (`frame`).
+static func free_of(band: Rect2) -> Rect2:
+	return band.intersection(Rect2(frame.position.x, band.position.y, frame.size.x, band.size.y))
+
+
+## The 9×9 rect, in whole pixels, centred where the line from CENTRE to `point` leaves `within`.
+static func place(point: Vector2, within: Rect2 = frame) -> Rect2:
 	var ray: Vector2 = point - CENTRE
 	var reach: float = INF
 	if ray.x > 0.0:
-		reach = minf(reach, (frame.end.x - CENTRE.x) / ray.x)
+		reach = minf(reach, (within.end.x - CENTRE.x) / ray.x)
 	elif ray.x < 0.0:
-		reach = minf(reach, (frame.position.x - CENTRE.x) / ray.x)
+		reach = minf(reach, (within.position.x - CENTRE.x) / ray.x)
 	if ray.y > 0.0:
-		reach = minf(reach, (frame.end.y - CENTRE.y) / ray.y)
+		reach = minf(reach, (within.end.y - CENTRE.y) / ray.y)
 	elif ray.y < 0.0:
-		reach = minf(reach, (frame.position.y - CENTRE.y) / ray.y)
+		reach = minf(reach, (within.position.y - CENTRE.y) / ray.y)
 	var exit: Vector2 = CENTRE + ray * (reach if is_finite(reach) else 0.0)
 	var half: Vector2 = ARROW_SIZE / 2.0
-	var centre: Vector2 = exit.clamp(frame.position + half, frame.end - half)
+	var centre: Vector2 = exit.clamp(within.position + half, within.end - half)
 	return Rect2((centre - half).floor(), ARROW_SIZE)
 
 

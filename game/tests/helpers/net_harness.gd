@@ -14,12 +14,25 @@ extends RefCounted
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const TIMEOUT_S: float = 5.0
+## How long a silent connection of a test lasts.
+const PATIENCE_MS: int = 600000
 
 var port: int = 0
 var branches: Array[Node] = []
 var apis: Array[SceneMultiplayer] = []
 var sessions: Array[CoopSession] = []
 var _test: GutTest
+
+
+## Every peer of a test lives in this one process, so a machine with too much to do stops them all at once, at
+## times for longer than ENet waits (NetPeers.TIMEOUT_MIN_MS), and a connection that nobody closed would go.
+static func wait_for_a_busy_machine(peer: MultiplayerPeer) -> void:
+	# A weak reference, so the peer's own signal does not keep the peer alive.
+	var line: WeakRef = weakref(peer)
+	peer.peer_connected.connect(func(peer_id: int) -> void:
+		var connection: ENetPacketPeer = (line.get_ref() as ENetMultiplayerPeer).get_peer(peer_id)
+		if connection != null:
+			connection.set_timeout(NetPeers.TIMEOUT_LIMIT, PATIENCE_MS, PATIENCE_MS))
 
 
 func _init(test: GutTest) -> void:
@@ -34,6 +47,7 @@ func add_host(setup: Callable = Callable(), started: bool = true, lobby: bool = 
 	port = NetPeers.bound_port(peer)
 	apis[0].multiplayer_peer = peer
 	EnetBackend.keep_throttle_open(peer)
+	wait_for_a_busy_machine(peer)
 	if started:
 		session.start(lobby)
 	return session
@@ -60,6 +74,7 @@ func wait_connected(session: CoopSession) -> bool:
 func add_client(setup: Callable = Callable()) -> CoopSession:
 	var session := _add_branch("Client%d" % branches.size(), setup)
 	apis[apis.size() - 1].multiplayer_peer = NetPeers.create_client("127.0.0.1", port)
+	wait_for_a_busy_machine(apis[apis.size() - 1].multiplayer_peer)
 	session.start()
 	return session
 
@@ -70,6 +85,7 @@ func add_client(setup: Callable = Callable()) -> CoopSession:
 func add_silent_client(setup: Callable = Callable()) -> CoopSession:
 	var session := _add_branch("Client%d" % branches.size(), setup)
 	apis[apis.size() - 1].multiplayer_peer = NetPeers.create_client("127.0.0.1", port)
+	wait_for_a_busy_machine(apis[apis.size() - 1].multiplayer_peer)
 	return session
 
 

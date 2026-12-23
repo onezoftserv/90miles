@@ -2,6 +2,7 @@
 
 - [x] 1.1 Rows about as long as each other.
 - [x] 1.2 The six postcards whose cays were redrawn, taken again.
+- [x] 1.3 What to press, on a plate (`test_las_estampas_card`).
 
 ## 2. Checks
 

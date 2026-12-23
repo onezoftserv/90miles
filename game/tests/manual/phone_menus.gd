@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=summary|report]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -23,6 +23,14 @@ func tour() -> void:
 	# A computer's screen counts as one a finger drags only with this.
 	Input.emulate_touch_from_mouse = true
 	var shell: GameShell = frame.shell
+	if "--only=summary" in OS.get_cmdline_user_args():
+		(shell.screen as TitleScreen).name_prompt.skip()
+		await _summary(shell)
+		return
+	if "--only=report" in OS.get_cmdline_user_args():
+		(shell.screen as TitleScreen).name_prompt.skip()
+		await _report(shell)
+		return
 	var title := shell.screen as TitleScreen
 	await look("name", title.name_prompt)
 	title.name_prompt.skip()
@@ -41,6 +49,40 @@ func tour() -> void:
 	title._close_question(&"Host")
 	title.host_requested.emit()
 	await _lobby(shell)
+	await _summary(shell)
+	await _report(shell)
+
+
+# "Contar un fallo" from the title, and in a run.
+func _report(shell: GameShell) -> void:
+	var hand_over: Callable = PhoneNet.hand_over
+	PhoneNet.hand_over = func(_text: String) -> bool: return true
+	shell.show_settings()
+	await wait(0.3)
+	await _report_over(shell.screen as SettingsScreen, "report")
+	shell.start_solo()
+	await wait(3.0)
+	frame.go_back()
+	await wait(0.3)
+	var menu: PauseMenu = shell.hud.pause_menu
+	menu.open_settings()
+	await wait(0.3)
+	await _report_over(menu.view as SettingsScreen, "report_run")
+	# Godot breaks as it closes on a lambda of this script that a static variable still holds.
+	PhoneNet.hand_over = hand_over
+	shell.back_to_title()
+
+
+func _report_over(settings: SettingsScreen, called: String) -> void:
+	settings.open_report()
+	var screen: ReportScreen = settings.report_screen
+	await look(called, screen)
+	screen.scroll.scroll_vertical = 100000
+	await look(called + "_end", screen)
+	await tap_button(screen.copy_button)
+	await look(called + "_sent", screen)
+	await tap_button(screen.back_button)
+	check(settings.report_screen == null, "%s: back to Ajustes" % called)
 
 
 func _oficios(title: TitleScreen) -> void:
@@ -89,6 +131,40 @@ func _lobby(shell: GameShell) -> void:
 		for box: Node in menu.find_children("*", "ConfirmBox", true, false):
 			await look("run_" + String(button.name).to_lower(), box as Control)
 			(box as ConfirmBox).cancelled.emit()
+	shell.back_to_title()
+	await wait(0.5)
+
+
+# The fullest summary, a short one, and what opens over it.
+func _summary(shell: GameShell) -> void:
+	var landing := preload("res://scenes/shell/summary_screen.tscn").instantiate() as SummaryScreen
+	shell.screen.add_child(landing)
+	landing.show_summary(FullSummary.landed(), "Otra vez")
+	for page: int in 40:
+		if landing.ending == null:
+			break
+		await wait(LibretaEnding.ACCEPT_DELAY_S + 0.1 if page == 0 else 0.2)
+		if page % 3 == 0:
+			await look("ending_%d" % page, landing.ending)
+		landing.ending.skip()
+	landing.free()
+	for full: bool in [true, false]:
+		var screen := preload("res://scenes/shell/summary_screen.tscn").instantiate() as SummaryScreen
+		shell.screen.add_child(screen)
+		if full:
+			screen.perfil = Perfil.load_from(Perfil.path_beside(frame.settings_path))
+			screen.settings = shell.settings
+		screen.show_summary(FullSummary.make(full, 4 if full else 2), "Otra vez" if full else "")
+		if not full:
+			screen.show_waiting_for_host()
+		await wait(3.0)
+		var called: String = "summary" if full else "summary_guest"
+		await look(called, screen)
+		screen.scroll.scroll_vertical = 220
+		await look(called + "_further", screen)
+		screen.scroll.scroll_vertical = 100000
+		await look(called + "_end", screen)
+		screen.free()
 
 
 # A new player's page, and one of somebody who has played for long.

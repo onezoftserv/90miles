@@ -66,6 +66,16 @@ func panel_rect() -> Rect2:
 	return Rect2(WINDOW_AT, Vector2(WINDOW_WIDTH, SKY_AT.y + tuning.sky_size.y + ROW_GAP_PX + rows_px + PADDING.y))
 
 
+## con-ojos-frescos: the night sky is a paper for the HUD, asked by name: the journey's row and the small pieces of
+## the top that it would cut in two go while it is open.
+func card_rect() -> Rect2:
+	return panel_rect()
+
+
+func is_showing() -> bool:
+	return is_open()
+
+
 ## Opens the panel on `of_sky` at `at_turn` for `of_mode`, at `at` (her body, or the player's own for
 ## her charts) with `reach` pixels to stand within. The highlight starts on the brightest star in
 ## view that is not the pole star.

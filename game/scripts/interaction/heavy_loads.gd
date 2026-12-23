@@ -359,6 +359,29 @@ func _physics_process(delta: float) -> void:
 	advance(delta)
 
 
+func _process(delta: float) -> void:
+	if is_inside_tree() and _is_host():
+		draw_off(delta)
+
+
+## Host (camina-parejo D9): draws each find behind its carriers' figures, as far off its place as they are
+## off their bodies. One nobody carries any more goes to its place in a few frames.
+func draw_off(delta: float) -> void:
+	for find: HeavyLoad in loads:
+		var off: Vector2 = Vector2.ZERO
+		var count: int = 0
+		for peer: int in find.carriers:
+			var body: PlayerBody = _session.body(peer) if _session != null else null
+			if body != null:
+				off += body.drawn_off
+				count += 1
+		if count > 0:
+			find.drawn_off = off / float(count)
+		elif find.drawn_off != Vector2.ZERO:
+			var left: Vector2 = find.drawn_off * exp(-delta / NetMotion.SETTLE_S)
+			find.drawn_off = left if left.length() >= NetMotion.SETTLED_PX else Vector2.ZERO
+
+
 ## Host: one step: carriers who can no longer carry let go, each carried find follows its carriers
 ## and goes into a build that needs it, and the clients hear where the carried ones are.
 func advance(delta: float) -> void:

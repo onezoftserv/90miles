@@ -142,9 +142,9 @@ func problems() -> PackedStringArray:
 			continue
 		if sound.takes.has(null):
 			found.append("%s has a take with no file" % sound.id)
-		if sound.bus == SoundData.Bus.TALK and sound.takes.size() != SoundData.SYLLABLES - 1:
+		if sound.bus == SoundData.Bus.TALK and sound.take_count() != SoundData.SYLLABLES - 1:
 			found.append("%s talks, so it has a take a vowel" % sound.id)
-		if sound.loop and not sound.takes.is_empty():
+		if sound.loop and sound.take_count() > 0:
 			found.append("%s goes round, so it has one take" % sound.id)
 		if sound.loop != loops(sound.stream, sound.loop):
 			found.append("%s's loop flag is %s but its file %s" % [sound.id, sound.loop, "loops" if sound.loop == false else "does not loop"])

@@ -145,14 +145,27 @@ func test_a_row_goes_on_with_a_press_and_back_by_its_left_arrow() -> void:
 	assert_eq(settings.pinta, Pinta.stepped(start, 2, -1), "and round to the last one")
 	await _press(&"ui_accept")
 	assert_eq(settings.pinta, start, "Enter goes on, whatever the last click was")
+	# Pressed on the left arrow and let go off the row: nothing changes, and it is forgotten.
+	await _click(row, 6.0, row.size.y * 6.0)
+	assert_eq(settings.pinta, start)
+	row.grab_focus()
+	await _press(&"ui_accept")
+	assert_eq(settings.pinta, Pinta.stepped(start, 2, 1), "Enter goes on")
 
 
-func _click(button: Button, x: float) -> void:
+# A click `x` in from `button`'s left end, let go `off` pixels under where it was pressed.
+func _click(button: Button, x: float, off: float = 0.0) -> void:
 	for down: bool in [true, false]:
+		if not down and off != 0.0:
+			var away := InputEventMouseMotion.new()
+			away.button_mask = MOUSE_BUTTON_MASK_LEFT
+			away.position = button.global_position + Vector2(x, button.size.y * 0.5 + off)
+			away.global_position = away.position
+			get_viewport().push_input(away, true)
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = down
-		event.position = button.global_position + Vector2(x, button.size.y * 0.5)
+		event.position = button.global_position + Vector2(x, button.size.y * 0.5 + (0.0 if down else off))
 		event.global_position = event.position
 		get_viewport().push_input(event, true)
 	await wait_process_frames(1)
@@ -180,9 +193,11 @@ func test_the_figure_stands_in_the_mirror_and_turns_round() -> void:
 		screen.turn()
 	assert_eq(seen, [[&"walk_down", false], [&"walk_side", true], [&"walk_up", false], [&"walk_side", false]] as Array[Array])
 	assert_eq(screen.preview.animation, &"walk_down", "and round again")
-	screen.turn()
-	screen.step(2, 1)
-	assert_eq([screen.preview.animation, screen.preview.flip_h], [&"walk_side", true], "a new hair is seen from the same side")
+	for row: int in 3:
+		screen.turn()
+		screen.turn()
+		screen.step(row, 1)
+		assert_eq([screen.preview.animation, screen.preview.flip_h], [&"walk_down", false], "a change is seen from the front")
 
 
 func test_the_lobby_names_the_oficio_with_its_tool() -> void:

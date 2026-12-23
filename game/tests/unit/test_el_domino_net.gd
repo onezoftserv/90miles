@@ -110,7 +110,7 @@ func test_a_clients_deal_seats_both_on_both_peers() -> void:
 	assert_eq(_mark_of(client.body(1)), "[::]", "and on the client")
 	assert_eq(net.own_body(client).rest_state, S.DOMINO as int, "the client's own body stays put")
 	assert_true(await wait_until(func() -> bool: return clients.table_count_text() == "2 de 2 jugando o durmiendo", TIMEOUT_S))
-	assert_true(await wait_until(func() -> bool: return rates == ([rest_tuning.sleep_rate] as Array[float]), TIMEOUT_S), "the whole party at the table: the faster night")
+	assert_true(await wait_until(func() -> bool: return rates == ([rest_tuning.table_rate] as Array[float]), TIMEOUT_S), "the whole party at the table: the faster night")
 	await wait_process_frames(2)
 	assert_eq(clients.overlay.title_shown(), "Jugando dominó…", "the client's screen")
 	assert_eq(clients.overlay.count_shown(), "2 de 2 jugando o durmiendo")

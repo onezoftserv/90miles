@@ -1,0 +1,303 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/raft_flags.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="bata_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="bata_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="bata_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="bata_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="colador_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 30, 24, 30)
+
+[sub_resource type="AtlasTexture" id="colador_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 30, 24, 30)
+
+[sub_resource type="AtlasTexture" id="colador_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 30, 24, 30)
+
+[sub_resource type="AtlasTexture" id="colador_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 30, 24, 30)
+
+[sub_resource type="AtlasTexture" id="frazada_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 60, 24, 30)
+
+[sub_resource type="AtlasTexture" id="frazada_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 60, 24, 30)
+
+[sub_resource type="AtlasTexture" id="frazada_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 60, 24, 30)
+
+[sub_resource type="AtlasTexture" id="frazada_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 60, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jabita_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 90, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jabita_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 90, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jabita_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 90, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jabita_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 90, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cortina_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 120, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cortina_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 120, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cortina_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 120, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cortina_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 120, 24, 30)
+
+[sub_resource type="AtlasTexture" id="pulover_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 150, 24, 30)
+
+[sub_resource type="AtlasTexture" id="pulover_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 150, 24, 30)
+
+[sub_resource type="AtlasTexture" id="pulover_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 150, 24, 30)
+
+[sub_resource type="AtlasTexture" id="pulover_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 150, 24, 30)
+
+[sub_resource type="AtlasTexture" id="media_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 180, 24, 30)
+
+[sub_resource type="AtlasTexture" id="media_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 180, 24, 30)
+
+[sub_resource type="AtlasTexture" id="media_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 180, 24, 30)
+
+[sub_resource type="AtlasTexture" id="media_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 180, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cartel_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 210, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cartel_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 210, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cartel_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 210, 24, 30)
+
+[sub_resource type="AtlasTexture" id="cartel_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 210, 24, 30)
+
+[sub_resource type="AtlasTexture" id="calzoncillo_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 240, 24, 30)
+
+[sub_resource type="AtlasTexture" id="calzoncillo_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(24, 240, 24, 30)
+
+[sub_resource type="AtlasTexture" id="calzoncillo_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 240, 24, 30)
+
+[sub_resource type="AtlasTexture" id="calzoncillo_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(72, 240, 24, 30)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("bata_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("bata_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("bata_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("bata_3")
+}],
+"loop": true,
+"name": &"bata",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("colador_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("colador_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("colador_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("colador_3")
+}],
+"loop": true,
+"name": &"colador",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("frazada_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("frazada_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("frazada_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("frazada_3")
+}],
+"loop": true,
+"name": &"frazada",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("jabita_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("jabita_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("jabita_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("jabita_3")
+}],
+"loop": true,
+"name": &"jabita",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cortina_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cortina_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("cortina_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("cortina_3")
+}],
+"loop": true,
+"name": &"cortina",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("pulover_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("pulover_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("pulover_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("pulover_3")
+}],
+"loop": true,
+"name": &"pulover",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("media_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("media_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("media_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("media_3")
+}],
+"loop": true,
+"name": &"media",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cartel_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cartel_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("cartel_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("cartel_3")
+}],
+"loop": true,
+"name": &"cartel",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("calzoncillo_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("calzoncillo_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("calzoncillo_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("calzoncillo_3")
+}],
+"loop": true,
+"name": &"calzoncillo",
+"speed": 5.0
+}]

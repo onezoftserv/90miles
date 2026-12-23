@@ -82,9 +82,13 @@ var _was_upright: bool = false
 var bounce: BodyBounce = BodyBounce.new()
 ## la-polvareda: the sand a running body kicks up at its heels.
 var run_dust: RunDust = null
+## las-manos-en-la-obra: the prints it leaves on the sand.
+var sand_prints: SandPrints = SandPrints.new()
 ## la-gente-se-mueve: what the body does with itself (work, a swing, a drink, a blink), and the frame its
 ## last beat was told for.
 var gesture: BodyGesture = BodyGesture.new()
+## las-manos-en-la-obra: what its hands hold and do: a tool, a line in the water, a meal, a thing on the bench.
+var hands: HandsLook = HandsLook.new()
 var _shown: StringName = &""
 var _shown_frame: int = -1
 var _was_moving: bool = false
@@ -116,6 +120,8 @@ func _ready() -> void:
 	tube_front.position = swim_ring.position
 	need_mark = NeedTellMark.new()
 	add_child(need_mark)
+	add_child(hands)
+	add_child(sand_prints)
 	run_dust = RunDust.new()
 	run_dust.name = &"RunDust"
 	add_child(run_dust)
@@ -134,15 +140,19 @@ func step(delta: float) -> void:
 	if body.look_slot != _slot or body.pinta != _pinta:
 		_pinta = body.pinta
 		_show_slot(body.look_slot)
-	facing.observe(body.global_position, delta)
-	position = ride_px
+	# camina-parejo: a figure let back to where its body stands walks nowhere, and turns to nothing.
+	var let_go: Vector2 = body.net.motion.let_go if body.net != null else Vector2.ZERO
+	facing.observe(body.global_position + body.drawn_off - let_go, delta)
+	position = ride_px + body.drawn_off
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
 	pose = PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body))
 	_step_fall(delta)
 	_step_need(body, meters, delta)
+	hands.read(body, self, delta)
 	_step_gesture(body, delta)
 	_draw_pose(body.heavy_hands)
+	hands.show_over(body, self, delta)
 	_tell_beat()
 	# la-cama D7: asleep in a bed, the body is the sleeper the bed draws under its net.
 	if body.rest_state == PlayerBody.REST_BED:
@@ -155,7 +165,8 @@ func step(delta: float) -> void:
 	_draw_hurt(meters, delta)
 	_draw_bounce(meters, delta)
 	if run_dust != null:
-		run_dust.step(delta, pose == PlayerPose.Pose.RUN and facing.moving(), _dir_vector(facing.dir))
+		run_dust.step(delta, pose == PlayerPose.Pose.RUN and facing.moving(), _dir_vector(facing.dir), body.terrain.terrain_at(body.cell()))
+	sand_prints.step(delta, body, pose in [PlayerPose.Pose.WALK, PlayerPose.Pose.RUN, PlayerPose.Pose.CROUCH])
 
 
 # Composes (or takes from the cache) the slot's look and colours the clothing in the slot's row.
@@ -180,20 +191,18 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 		if side != 0:
 			doing = BodyGesture.ROW
 			at = Vector2(side * TILE_PX, 0.0)
-		elif WorkShown.hold_under_way(body.interaction_hold, body):
-			doing = BodyGesture.WORK
-			at = body.interaction_hold.target.global_position - body.global_position
-		elif body.work_shown.active():
-			doing = BodyGesture.WORK
-			at = body.work_shown.at - body.global_position
-		elif body.crafter != null and body.crafter.is_crafting():
-			doing = BodyGesture.WORK
-			at = body.crafter.work_at() - body.global_position
+		elif hands.doing != &"":
+			doing = hands.doing
+			at = hands.toward
 		elif body.has_node(NodePath(CoopSession.BUBBLE_NAME)):
 			doing = BodyGesture.TALK
+	gesture.asked_frame = hands.frame if doing != &"" and doing == hands.doing else -1
 	gesture.step(delta, upright, facing.moving(), doing, at)
 	if gesture.now != &"" and gesture.toward.length() >= FACE_PX:
 		facing.turn(gesture.toward)
+	elif hands.doing == BodyGesture.FISH and not facing.moving():
+		# In the shallows only the head shows: it looks at the water it fishes.
+		facing.turn(hands.toward)
 
 
 # The side this body paddles on now, on the crossing it rides (0: it does not).
@@ -202,8 +211,9 @@ func _paddling_side(body: PlayerBody) -> int:
 	if session == null:
 		return 0
 	for child: Node in session.get_children():
+		# Two crossings can be under way at once: the one this body rides.
 		var crossing := child as Crossing
-		if crossing != null and not crossing.finished:
+		if crossing != null and not crossing.finished and crossing.peers().has(crossing.peer_of(body)):
 			return crossing.paddling_side(crossing.peer_of(body))
 	return 0
 
@@ -281,7 +291,7 @@ func _draw_bush_front(body: PlayerBody) -> void:
 	bush_cell = NO_BUSH
 	var brush := _brush_layer(body)
 	if brush != null and PlayerPose.shows_body(pose) and not PlayerPose.shows_water_line(pose):
-		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position))
+		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position + body.drawn_off))
 		var source: int = brush.get_cell_source_id(cell)
 		var atlas_source := brush.tile_set.get_source(source) as TileSetAtlasSource if source >= 0 else null
 		if atlas_source != null:
@@ -423,7 +433,10 @@ func fall_angle() -> float:
 # lying (a late joiner's view, a rejoin), one that goes down in the water and one that is dragged
 # do not fall.
 func _step_fall(delta: float) -> void:
+	var fell: bool = falling()
 	_fall_left_s = maxf(_fall_left_s - delta, 0.0)
+	if fell and not falling():
+		_thud()
 	_still_left_s = maxf(_still_left_s - delta, 0.0)
 	var lying: bool = PlayerPose.lies(pose)
 	if not lying:
@@ -435,12 +448,20 @@ func _step_fall(delta: float) -> void:
 	_was_upright = PlayerPose.shows_body(pose) and not lying and not PlayerPose.shows_water_line(pose)
 
 
-# body-tells "Meter idles": the worst need shows only on a body that stands.
+# las-manos-en-la-obra D12: the falling body meets the ground: its dust opens round it.
+func _thud() -> void:
+	var body := get_parent() as PlayerBody
+	if PlayerPose.lies(pose) and body.get_parent() is Node2D:
+		PropPop.thud(body.get_parent() as Node2D, body.position + Vector2(0.0, 2.0), GroundDust.colours(body.terrain.terrain_at(body.cell())))
+
+
+# body-tells "Meter idles": the worst need shows only on a body that stands, and on no sleeper in a bed, who is
+# not drawn (la-cama D7).
 func _step_need(body: PlayerBody, meters: SurvivalMeters, delta: float) -> void:
 	if need_mark == null or need_tell.tuning == null:
 		return
 	var need: NeedTell.Need = NeedTell.Need.NONE
-	if pose == PlayerPose.Pose.STANDING and meters != null:
+	if pose == PlayerPose.Pose.STANDING and meters != null and body.rest_state != PlayerBody.REST_BED:
 		need = need_tell.observe(meters, delta)
 	else:
 		need_tell.reset()
@@ -467,7 +488,8 @@ func _draw_hurt(meters: SurvivalMeters, delta: float) -> void:
 	if _material != null:
 		var reduce: bool = HurtCues.reduce_flashes
 		_material.set_shader_parameter(&"hurt_white", _blink.white(reduce))
-		_material.set_shader_parameter(&"hurt_hidden", _blink.hidden(reduce))
+		# A body that falls or lies is never hidden: the fall is the thing to see (las-manos-en-la-obra D12).
+		_material.set_shader_parameter(&"hurt_hidden", _blink.hidden(reduce) and not PlayerPose.lies(pose))
 		_material.set_shader_parameter(&"hurt_tint", _tuning.tint_color if _blink.tinted(reduce) else Color(0.0, 0.0, 0.0, 0.0))
 	_blink.advance(delta)
 
@@ -507,6 +529,14 @@ func bounce_work() -> void:
 func bounce_swing(toward: Vector2 = Vector2.ZERO) -> void:
 	bounce.kick(bounce.tuning.swing_kick)
 	gesture.play(BodyGesture.SWING, toward * FACE_PX)
+
+
+## las-manos-en-la-obra: how much lower than on a standing body the hands are drawn, in px: a crouched one's,
+## a swimmer's.
+func hands_drop() -> float:
+	if PlayerPose.shows_water_line(pose):
+		return PlayerPose.SWIM_DROP_PX - 2.0
+	return 3.0 if pose in [PlayerPose.Pose.CROUCH, PlayerPose.Pose.CRAWL] else 0.0
 
 
 ## la-gente-se-mueve: the body throws its arms up (a landing, a win).

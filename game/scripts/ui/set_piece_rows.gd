@@ -55,14 +55,14 @@ static func rows_for(piece: SetPieceData, choices: Array[ChoiceData], locale: St
 	var entries: Array[PackedStringArray] = []
 	var entry_count: int = 0
 	for choice: ChoiceData in choices:
-		var wrapped: PackedStringArray = Letra.wrap(label_of(choice, locale), row_width())
+		var wrapped: PackedStringArray = Letra.balance(label_of(choice, locale), row_width())
 		if wrapped.size() > CHOICE_ROWS:
 			wrapped = wrapped.slice(0, CHOICE_ROWS)
 			wrapped[CHOICE_ROWS - 1] = _cut(wrapped[CHOICE_ROWS - 1])
 		entries.append(wrapped)
 		entry_count += wrapped.size()
 	var room: int = ROWS - 1 - rows.size() - entry_count
-	var words: PackedStringArray = Letra.wrap(words_of(piece, locale), row_width())
+	var words: PackedStringArray = Letra.balance(words_of(piece, locale), row_width())
 	if words.size() > room:
 		words = words.slice(0, maxi(room, 0))
 		if not words.is_empty():
@@ -82,7 +82,7 @@ static func fits(piece: SetPieceData, locale: String) -> bool:
 		return true
 	var entry_count: int = 0
 	for choice: ChoiceData in piece.choices:
-		var wrapped: PackedStringArray = Letra.wrap(label_of(choice, locale), row_width())
+		var wrapped: PackedStringArray = Letra.balance(label_of(choice, locale), row_width())
 		if wrapped.size() > CHOICE_ROWS:
 			return false
 		entry_count += wrapped.size()

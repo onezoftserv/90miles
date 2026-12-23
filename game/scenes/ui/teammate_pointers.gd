@@ -4,7 +4,9 @@ extends Control
 ## island has their centre off screen, one 9×9 arrow points at them from where the line from the
 ## view's centre to them crosses the raft-site arrow's FRAME, in the same eight directions and with
 ## the same two kit icons, tinted green. A downed teammate's arrow is red, blinks (steady with
-## reduce flashes on) and carries their name beside it. A pointer never covers a HUD window, the
+## reduce flashes on) and carries their name beside it. por-donde-anda: with two or more teammates to
+## find, every pointer says whose it is, in the colour of its square in the crew list: the start of the name, or its first
+## letter where that has no room. A pointer never covers a HUD window, the
 ## raft-site arrow or another pointer: it steps along the frame's edge until it is clear, and stays
 ## away where no step is. All of them go while the local player is at sea or a screen, the crafting
 ## list or a sign note is up. Alone there is no teammate and nothing is drawn (no companion NPC
@@ -14,6 +16,10 @@ const TUNING_PATH: String = "res://resources/teammate_pointer_tuning.tres"
 const FONT_SIZE: int = 8
 ## The name's row height in pixels.
 const NAME_HEIGHT: float = 10.0
+## What an accent takes over a capital, for a name that stands under its arrow.
+const ACCENT_PX: float = 2.0
+## Words that a name cut short does not end in.
+const HANGING: PackedStringArray = ["de", "del", "la", "las", "los", "el", "y", "of", "the"]
 
 ## The two 9×9 kit arrows (set in run_hud.tscn): straight pointing east, diagonal pointing north-east.
 @export var straight: Texture2D = null
@@ -47,7 +53,9 @@ class Mark:
 	var octant: int = -1
 	var downed: bool = false
 	var player_name: String = ""
-	## Where the downed teammate's name is drawn; empty with no name.
+	## The colour of the name.
+	var ink: Color = Color.WHITE
+	## Where the name is drawn; empty with no name.
 	var name_rect: Rect2 = Rect2()
 	## body-tells: drawn larger for the moment after the teammate went down.
 	var emphasised: bool = false
@@ -58,7 +66,7 @@ class Mark:
 	func same(other: Mark) -> bool:
 		return peer_id == other.peer_id and rect == other.rect and octant == other.octant \
 			and downed == other.downed and player_name == other.player_name and name_rect == other.name_rect \
-			and emphasised == other.emphasised
+			and emphasised == other.emphasised and ink == other.ink
 
 
 func _ready() -> void:
@@ -76,7 +84,8 @@ func tick(delta: float = 0.0) -> void:
 	if not held and tuning != null and is_instance_valid(session) and not session.has_left(local_peer):
 		var blocked: Array[Rect2] = []
 		blocked.assign(avoid.call())
-		for peer_id: int in targets():
+		var party: Array[int] = targets()
+		for peer_id: int in party:
 			var player := session.body(peer_id)
 			var point: Vector2 = to_hud.call(player.get_global_transform_with_canvas().origin)
 			if SiteArrow.VIEW.has_point(point):
@@ -93,11 +102,15 @@ func tick(delta: float = 0.0) -> void:
 			blocked.append(rect)
 			if mark.downed:
 				mark.player_name = session.player_name(peer_id).left(tuning.name_glyphs)
+				mark.ink = tuning.downed_name_color
 				var beside: Rect2 = name_place(rect, mark.direction(), name_width(mark.player_name), tuning.name_gap_px)
 				if not _touches(beside, blocked):
 					mark.name_rect = beside
 					blocked.append(beside)
 			marks.append(mark)
+		# After every arrow has its place, so a name never pushes one away.
+		if party.size() >= 2:
+			_name_the_standing(marks, blocked)
 	var any_downed: bool = false
 	for mark: Mark in marks:
 		any_downed = any_downed or mark.downed
@@ -111,6 +124,47 @@ func tick(delta: float = 0.0) -> void:
 		_marks = marks
 		_blink_on = blink_on
 		queue_redraw()
+
+
+# por-donde-anda: whose arrow each is, for the teammates on their feet: the start of the name, or its first
+# letter where that touches something, or nothing. con-nombre-y-apellido: friends who go the same way have their
+# first letters, each under its own arrow, or one's name reads as the name of all.
+func _name_the_standing(marks: Array[Mark], blocked: Array[Rect2]) -> void:
+	var names: Dictionary[Mark, String] = {}
+	var places: Dictionary[Mark, Rect2] = {}
+	for mark: Mark in marks:
+		if not mark.downed:
+			names[mark] = start_of(session.player_name(mark.peer_id), tuning.standing_glyphs)
+			places[mark] = _beside(mark, names[mark])
+	for mark: Mark in names:
+		mark.ink = TeammateBlock.chip_color(session.body(mark.peer_id).look_slot).lerp(Color.WHITE, tuning.name_lighten)
+		var together: bool = names.keys().any(func(other: Mark) -> bool:
+			return other != mark and (places[mark].intersects(places[other]) or places[mark].intersects(other.rect) or places[other].intersects(mark.rect)))
+		for text: String in ([] if together else [names[mark]]) + [names[mark].left(1)]:
+			var beside: Rect2 = _beside(mark, text)
+			if not text.is_empty() and not _touches(beside, blocked):
+				mark.player_name = text
+				mark.name_rect = beside
+				blocked.append(beside)
+				break
+
+
+## con-ojos-frescos: the start of `whole`, `glyphs` letters at most: its first words, with no "de" or "la" left
+## hanging ("Ñico de los Palotes" is "Ñico"), or the start of a first word that is longer.
+static func start_of(whole: String, glyphs: int) -> String:
+	var kept: String = whole.strip_edges()
+	if kept.length() <= glyphs:
+		return kept
+	var words: PackedStringArray = kept.left(glyphs + 1).split(" ")
+	# The last one is cut, or what is after the last whole one: nothing.
+	words.remove_at(words.size() - 1)
+	while words.size() > 1 and HANGING.has(words[-1].to_lower()):
+		words.remove_at(words.size() - 1)
+	return kept.left(glyphs) if words.is_empty() else " ".join(words)
+
+
+func _beside(mark: Mark, text: String) -> Rect2:
+	return name_place(mark.rect, mark.direction(), name_width(text), tuning.name_gap_px)
 
 
 ## The peers a pointer may point at, the downed first, then by peer id: every other player who is
@@ -167,7 +221,7 @@ func pointer_of(peer_id: int) -> Mark:
 ## `rect` itself where it touches none of `blocked`; otherwise the nearest place along its edge of
 ## the frame, `step` pixels at a time and at most `tries` steps each way, that stays inside
 ## `frame` and touches none; an empty rect where there is no such place.
-static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: int, frame: Rect2 = SiteArrow.FRAME) -> Rect2:
+static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: int, frame: Rect2 = SiteArrow.frame) -> Rect2:
 	var on_side: bool = rect.position.x <= frame.position.x or rect.end.x >= frame.end.x
 	var along: Vector2 = Vector2.DOWN if on_side else Vector2.RIGHT
 	for n: int in tries * 2 + 1:
@@ -182,7 +236,7 @@ static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: 
 ## Where a name `width` pixels wide goes beside the arrow at `rect` pointing `direction`: on the
 ## arrow's inner side (towards the view's centre), `gap` pixels off, kept inside SiteArrow.FRAME.
 static func name_place(rect: Rect2, direction: Vector2i, width: float, gap: float) -> Rect2:
-	var frame: Rect2 = SiteArrow.FRAME
+	var frame: Rect2 = SiteArrow.frame
 	var size := Vector2(ceilf(width), NAME_HEIGHT)
 	var centre: Vector2 = rect.get_center()
 	var at := Vector2(centre.x - size.x / 2.0, centre.y - size.y / 2.0)
@@ -190,7 +244,8 @@ static func name_place(rect: Rect2, direction: Vector2i, width: float, gap: floa
 	if on_side:
 		at.x = rect.end.x + gap if rect.position.x <= frame.position.x else rect.position.x - gap - size.x
 	elif direction.y < 0 or (direction.y == 0 and centre.y < frame.get_center().y):
-		at.y = rect.end.y + gap
+		# con-ojos-frescos: the accent of a capital stands over its letter.
+		at.y = rect.end.y + gap + ACCENT_PX
 	else:
 		at.y = rect.position.y - gap - size.y
 	at = at.clamp(frame.position, (frame.end - size).max(frame.position))
@@ -242,4 +297,4 @@ func _draw() -> void:
 		if mark.name_rect.has_area() and font != null:
 			var base := Vector2(mark.name_rect.position.x, mark.name_rect.position.y + NAME_HEIGHT - 2.0)
 			draw_string_outline(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, 2, HudStyle.OUTLINE)
-			draw_string(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, tuning.downed_name_color)
+			draw_string(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, mark.ink)

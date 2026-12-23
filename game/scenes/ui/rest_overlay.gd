@@ -2,12 +2,12 @@ class_name RestOverlay
 extends CanvasLayer
 ## rest-and-sleep (ui-shell "Eyes closed"): what this peer reads while its own player rests, over
 ## the ScreenFade that closes their eyes (the same layer, later in the tree, so it is drawn above
-## the fade and under the run menu): what they are doing, how many of the party sleep, and how to
-## get up. With the eyes open it shows one short line for a moment (why they could not lie down,
-## what woke them) or the standing hint that a rest is possible here. Drawing only: the RestKeeper
-## tells it what to show and nothing reads it back. quien-duerme: over the lines, a RestPicture of
-## whoever sleeps; the lines of a player awake at the dominoes table stand in a window under the
-## objective, off the player and the table.
+## the fade and under the run menu): what they are doing, how many of the party sleep, their energy
+## filling (el-sueno-cunde) and how to get up. With the eyes open it shows one short line for a moment
+## (why they could not lie down, what woke them) or the standing hint that a rest is possible here.
+## Drawing only: the RestKeeper tells it what to show and nothing reads it back. quien-duerme: over the
+## lines, a RestPicture of whoever sleeps; the lines of a player awake at the dominoes table stand in a
+## window under the objective, off the player and the table.
 
 ## el-sueno-claro: one above ScreenFade's layer (8), so the lines are drawn over the closed eyes
 ## whatever the order of the two in the tree (two CanvasLayers on one layer stack by their index
@@ -31,15 +31,24 @@ const DIM_COLOR: Color = Color(0.72, 0.66, 0.58)
 const Z_COUNT: int = 3
 const Z_RISE_S: float = 2.4
 const Z_FROM: Vector2 = Vector2(372.0, 148.0)
+## con-ojos-frescos: every overlay, so a HUD finds the one of its session (it stands outside it).
+const GROUP: StringName = &"rest_overlays"
 ## quien-duerme: where the picture's top and the first row under it stand, how far the rows are from one
 ## another, and how much more the last, how to get up, stands apart; at the table they are tighter.
 const PICTURE_Y: float = 80.0
 const ROWS_Y: float = 173.0
+## con-ojos-frescos: a palm is taller than a fire and a bed: with one, all of it goes down this far, or the top of
+## the screen cuts its crown.
+const PALM_DOWN_PX: float = 32.0
 const ROW_PX: float = 18.0
 const LAST_ROW_PX: float = 6.0
 const TABLE_ROW_PX: float = 12.0
 const Z_RISE: Vector2 = Vector2(14.0, -40.0)
 const Z_COLOR: Color = Color(0.86, 0.92, 1.0)
+## el-sueno-cunde: the energy bar over closed eyes, the HUD's own (which the fade covers), in a row of its
+## own between the count and how to get up, this far under the row's top.
+const ENERGY_SCENE: PackedScene = preload("res://scenes/ui/energy_bar.tscn")
+const ENERGY_DOWN_PX: float = 2.0
 
 ## el-sueno-claro: the session whose HUD the line steps under; found up the tree when not given (the
 ## keeper gives it when it moves this overlay beside the shell's fade, out of the session).
@@ -52,12 +61,15 @@ var _under_page: bool = false
 ## el-domino: the resting lines are on show over open eyes (the dominoes table), so the short line shows
 ## under them too.
 var _eyes_open: bool = false
+# How far down the picture and its rows stand now.
+var _down_px: float = 0.0
 var _title: Label
-## el-sueno-claro: the hour while the eyes are closed (it runs six times faster while the party sleeps).
+## el-sueno-claro: the hour while the eyes are closed (it races while the whole party sleeps).
 var _clock: Label
 var _zs: Array[Label] = []
 var _z_s: float = 0.0
 var _count: Label
+var _energy: MeterBar
 var _wake: Label
 var _line: Label
 var _line_panel: PanelContainer
@@ -68,6 +80,7 @@ var _table: PanelContainer
 
 func _init() -> void:
 	layer = LAYER
+	add_to_group(GROUP)
 	_table = PanelContainer.new()
 	_table.theme_type_variation = &"HudPanelThin"
 	_table.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -78,6 +91,9 @@ func _init() -> void:
 	_clock = _centred(DIM_COLOR)
 	_title = _centred(TEXT_COLOR)
 	_count = _centred(TEXT_COLOR)
+	_energy = ENERGY_SCENE.instantiate() as MeterBar
+	add_child(_energy)
+	_energy.size = _energy.get_combined_minimum_size()
 	_wake = _centred(DIM_COLOR)
 	_line_panel = PanelContainer.new()
 	_line_panel.theme_type_variation = &"HudPanelThin"
@@ -102,7 +118,7 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	if _note_left_s > 0.0:
-		_note_left_s -= delta
+		_note_left_s -= EarClock.s(delta)
 		if _note_left_s <= 0.0:
 			_draw_line()
 	_place_line()
@@ -150,6 +166,9 @@ func _hud_windows() -> Array[Rect2]:
 		var hud := node as RunHud
 		if hud != null and hud.session == own:
 			windows.append_array(hud.panel_rects())
+	# Its own window is among them.
+	if _table.visible:
+		windows.erase(table_rect())
 	return windows
 
 
@@ -186,6 +205,8 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 	_count.visible = not count.is_empty()
 	_wake.visible = true
 	_eyes_open = eyes_open
+	if eyes_open:
+		_energy.visible = false
 	_picture.visible = _picture.visible and not eyes_open
 	_place_rows()
 	_draw_zs()
@@ -196,6 +217,11 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 func show_sleepers(who: Array[Dictionary], by: RestPicture.By, time_s: float) -> void:
 	_picture.show_sleepers(who, by, time_s)
 	_picture.visible = _title.visible and not _eyes_open and not who.is_empty()
+	var down: float = PALM_DOWN_PX if by == RestPicture.By.PALM and _picture.visible else 0.0
+	if down != _down_px:
+		_down_px = down
+		_picture.position.y = PICTURE_Y + _down_px
+		_place_rows()
 
 
 func picture() -> RestPicture:
@@ -222,7 +248,7 @@ func _place_rows() -> void:
 			wide = maxf(wide, Letra.width_px(row.text))
 	_table.visible = _eyes_open
 	var step: float = maxf(TABLE_ROW_PX if _eyes_open else ROW_PX, Letra.row_px() + 1.0)
-	var y: float = ROWS_Y
+	var y: float = ROWS_Y + _down_px
 	if _eyes_open:
 		var room := Vector2(wide + 2.0 * HudStyle.WORDS_PAD, step * rows.size() + 2.0)
 		var at: Rect2 = _under(Rect2(Vector2(floorf((VIEW.x - room.x) * 0.5), LINE_RECT.position.y), room), _hud_windows())
@@ -230,6 +256,9 @@ func _place_rows() -> void:
 		_table.size = at.size
 		y = at.position.y + 1.0
 	for row: Label in rows:
+		if row == _wake and _energy.visible:
+			_energy.position = Vector2(floorf((VIEW.x - _energy.size.x) * 0.5), y + ENERGY_DOWN_PX)
+			y += step
 		_place_row(row, y + (LAST_ROW_PX if row == _wake and not _eyes_open else 0.0))
 		y += step
 
@@ -240,8 +269,18 @@ func _place_row(row: Label, y: float) -> void:
 	row.size = Vector2(VIEW.x, Letra.row_px() + 1.0)
 
 
-## Eyes open: the lines, the hour and the "z" go.
+## el-sueno-cunde: with the eyes closed, the energy the player has now, `rising` while the rest still gives
+## more.
+func show_energy(energy: float, rising: bool) -> void:
+	_energy.visible = _title.visible and not _eyes_open
+	_energy.show_value(energy)
+	_energy.show_trend(MeterTrend.Mark.UP if rising else MeterTrend.Mark.NONE)
+	_place_rows()
+
+
+## Eyes open: the lines, the hour, the energy and the "z" go.
 func show_awake() -> void:
+	_energy.visible = false
 	_clock.visible = false
 	_title.visible = false
 	_count.visible = false
@@ -291,6 +330,11 @@ func zs_shown() -> int:
 		if z.visible:
 			shown += 1
 	return shown
+
+
+## el-sueno-cunde: the energy on show while the eyes are closed, or -1.
+func energy_shown() -> float:
+	return _energy.bar.value if _energy.visible else -1.0
 
 
 func count_shown() -> String:

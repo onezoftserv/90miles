@@ -14,6 +14,8 @@ signal return_requested
 ## What the player can do next (run-menu design D8).
 const NEXT_STEP: String = "Vuelve al inicio para unirte otra vez o jugar solo."
 const NEXT_STEP_IN_RUN: String = "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
+## aunque-se-caiga: the host's game keeps the run as it goes, so one that crashed can be opened again.
+const RUN_WAITS: String = "Y si se cerró, el anfitrión puede abrir el viaje otra vez con lo tuyo dentro."
 
 ## seguir-juntos: the host left the run for later.
 const PUT_AWAY_TITLE: String = "Viaje guardado"
@@ -39,6 +41,7 @@ var _waits: bool = false
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	next_step.text = NEXT_STEP
 	back_button.pressed.connect(back_requested.emit)
 	return_button.pressed.connect(return_requested.emit)
@@ -47,7 +50,7 @@ func _ready() -> void:
 
 ## vuelve-a-entrar: the run may still be on: the way back shows, with the focus.
 func offer_return() -> void:
-	next_step.text = Habla.t(NEXT_STEP_IN_RUN) % roundi(CoopSession.DISCONNECT_DOWNED_S)
+	next_step.text = "%s %s" % [Habla.t(NEXT_STEP_IN_RUN) % roundi(CoopSession.DISCONNECT_DOWNED_S), Habla.t(RUN_WAITS)]
 	return_button.visible = true
 	return_button.grab_focus()
 

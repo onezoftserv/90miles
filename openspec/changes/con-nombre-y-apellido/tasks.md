@@ -3,6 +3,7 @@
 - [x] 1.1 The name's outline, the framed strip and its colours, over the dark.
 - [x] 1.2 The raft over the wait.
 - [x] 1.3 The dead player's window, the dare's line with the notice over it, and one name for each key.
+- [x] 1.4 The window of whoever was rowed away, and the letters under arrows side by side.
 
 ## 2. Checks
 

@@ -145,6 +145,30 @@ func test_a_friend_aboard_walks_on_the_deck() -> void:
 		assert_eq(shot[4], StringName("others_%s" % crossing.route.deck_step_id), "counted apart from your own")
 
 
+# camina-parejo: on the host a friend's body takes their steps as a phone's line brings them, eight at once. What
+# is heard goes with the figure, which walks evenly.
+func test_a_friend_on_a_phone_is_heard_to_walk_evenly() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 60.0)
+	var steps := CompanySounds.new()
+	steps.out.audio = ear
+	add_child_autofree(steps)
+	steps.set_process(false)
+	steps.bind(crossing.session(), CoopSession.HOST_ID)
+	var friend := crossing.body_of(2)
+	var heard_at: Array[int] = []
+	for i: int in range(1, 65):
+		friend.drawn_off.x += 2.0
+		if i % 8 == 0:
+			friend.position.x += 16.0
+			friend.drawn_off.x -= 16.0
+		steps.step(STEP_S)
+		if _heard() != NONE:
+			heard_at.append(i)
+	assert_eq(heard_at.size(), floori(64.0 * 2.0 / TILE / COMPANY.stride_tiles))
+	for i: int in range(1, heard_at.size()):
+		assert_between(heard_at[i] - heard_at[i - 1], 7, 8, "a step a stride, one after the other")
+
+
 func test_a_companion_walks_on_the_ground_under_them_and_softer_than_you() -> void:
 	var friend := (load(CompanionBody.SCENE_PATH) as PackedScene).instantiate() as CompanionBody
 	session.entities.add_child(friend)

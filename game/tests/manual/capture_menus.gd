@@ -197,6 +197,10 @@ func _menus() -> void:
 				{1: [0, ""], 5: [1, "body_man:2:hair_5"], 6: [2, "body_woman:1:hair_3"], 7: [3, ""]} as Dictionary[int, Array])
 			await _frames(4)
 			await _shot("menu_lobby_full")
+			lobby.show_roster({1: "Yuni", 5: "Papo", 6: "Dayana", 7: "El Flaco de la B"} as Dictionary[int, String], 1,
+				{1: [0, ""], 5: [1, "body_man:2:hair_5"], 6: [2, "body_woman:1:hair_3"], 7: [3, ""]} as Dictionary[int, Array], {7: true} as Dictionary[int, bool])
+			await _frames(4)
+			await _shot("menu_lobby_reading")
 			lobby.call("ask_close")
 			await _frames(4)
 			await _shot("menu_lobby_confirm")
@@ -249,6 +253,15 @@ func _run() -> void:
 		summary.show_summary(made, "Otra vez", 1)
 		await _frames(6)
 		await _shot("menu_summary_arrival")
+		summary.show_waiting_for_host()
+		summary.show_boat_ready()
+		await _frames(6)
+		await _shot("menu_summary_boat")
+		made.cut_short()
+		summary.show_summary(made, "", 1)
+		summary.show_host_left(SummaryScreen.CUT_NOTE)
+		await _frames(6)
+		await _shot("menu_summary_cut")
 	await _host_alone()
 
 

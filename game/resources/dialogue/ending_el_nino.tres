@@ -243,10 +243,276 @@ script = ExtResource("2_ds")
 state = &"hint"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_hint")])
 
+[sub_resource type="Resource" id="Line_first_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_first_2"
+speaker_id = &"narrator"
+text_es = "Yunior pisa la arena, se tira boca arriba y hace un ángel, como en las películas de nieve. «Igualito, y sin abrigo», dice."
+text_en = "Yunior steps onto the sand, flops on his back and makes an angel, like in the snow movies. \"Same thing, no coat,\" he says."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_first_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_first_3"
+speaker_id = &"narrator"
+text_es = "Yunior pisa la arena y pregunta si aquí se puede correr. Le dicen que sí. ¿Y gritar? También. ¿Y las dos cosas a la vez?"
+text_en = "Yunior steps onto the sand and asks if you're allowed to run here. They tell him yes. And yell? That too. What about both at once?"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_phone_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_phone_2"
+speaker_id = &"narrator"
+text_es = "En la gasolinera le prestan un teléfono, y él pide también un refresco, «pa' la llamada». El número no lo busca: se lo sabe cantao."
+text_en = "At the gas station they lend him a phone, and he asks for a soda too, \"for the call.\" He doesn't look up the number: he could sing it in his sleep."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_phone_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_phone_3"
+speaker_id = &"narrator"
+text_es = "En una cafetería le prestan un teléfono. Marca, oye la voz, y por primera vez en to' el viaje se queda sin palabras. Le dura dos segundos."
+text_en = "At a diner they lend him a phone. He dials, hears his mom's voice, and for the first time in the whole trip he has nothing to say. It lasts two seconds."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_call_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_call_2"
+speaker_id = &"yunior"
+text_es = "—¿Mami? ¿A que no adivinas dónde 'toy? No, más lejos. ¡Más lejos! ¡Frío, frío! ¡Caliente, mami! ¡Llegué!"
+text_en = "\"Mami? Bet you can't guess where I am. Nope, farther. Farther! Cold! Still cold! Hot, mami! I made it!\""
+emotion = 7
+
+[sub_resource type="Resource" id="Line_call_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_call_3"
+speaker_id = &"yunior"
+text_es = "—¿Mami? …Sí. Sí, comí. Sí, me abrigué. No, mami, los tiburones no pegan na'."
+text_en = "\"Mami? ...Yes. Yes, I ate. Yes, I kept warm. No, mami, you can't catch anything from sharks.\""
+emotion = 7
+
+[sub_resource type="Resource" id="Line_offside_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_offside_2"
+speaker_id = &"yunior"
+text_es = "—Y yo ayudé, mami. Conté las olas. Alguien tiene que contar las olas."
+text_en = "\"And I helped, mami. I counted the waves. Somebody has to count the waves.\""
+emotion = 5
+
+[sub_resource type="Resource" id="Line_offside_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_offside_3"
+speaker_id = &"yunior"
+text_es = "—¿Escuela? ¿Aquí también hay escuela? ¡Eso nadie me lo dijo!"
+text_en = "\"School? They have school here too? Nobody told me that!\""
+emotion = 5
+
+[sub_resource type="Resource" id="Line_epilogue_galleguito_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_galleguito_2"
+speaker_id = &"narrator"
+text_es = "El galleguito da una vuelta por la playa y pregunta a gritos dónde se desayuna."
+text_en = "The gull takes a turn around the beach and asks, at the top of his lungs, where a bird can get breakfast."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_epilogue_galleguito_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_galleguito_3"
+speaker_id = &"narrator"
+text_es = "El galleguito conoce a otro galleguito. A los dos minutos ya 'tán discutiendo: llegó a su casa."
+text_en = "The gull meets another gull. Two minutes later they're arguing: he's home."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_epilogue_almendron_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_almendron_2"
+speaker_id = &"narrator"
+text_es = "El almendrón no llegó a la aduana, y mejor: había que explicarlo pieza por pieza."
+text_en = "The almendrón never made it to customs, and just as well: you'd have had to explain it part by part."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_almendron_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_almendron_3"
+speaker_id = &"narrator"
+text_es = "La llave del almendrón sigue en el bolsillo. De este lado no abre na', pero acompaña."
+text_en = "The almendrón's key is still in your pocket. It doesn't open anything on this side, but it's good company."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_pilote_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_pilote_2"
+speaker_id = &"narrator"
+text_es = "Pisamos arena: con los dos pies, y con testigos. Los pilotes, pa' los pelícanos."
+text_en = "We're standing on sand: both feet, with witnesses. The pilings out there are for pelicans."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_epilogue_pilote_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_pilote_3"
+speaker_id = &"narrator"
+text_es = "Pisamos arena. Ahora vienen las planillas, y esas también marean."
+text_en = "We're on the sand. Now come the forms, and those can make you seasick too."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_fin_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_fin_2"
+speaker_id = &"yunior"
+text_es = "—Esto se acabó, pero no se vayan, que falta lo mejor: la parte donde como. ¡Fin! La segunda parte la dirijo yo."
+text_en = "\"That's it, but don't leave, the best part's coming: the part where I eat. The end! I'm directing the sequel.\""
+emotion = 5
+
+[sub_resource type="Resource" id="Line_fin_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_fin_3"
+speaker_id = &"yunior"
+text_es = "—Fin. Los animales que salieron en esta película no cobraron. Yo tampoco. Eso hay que hablarlo."
+text_en = "\"The end. The animals in this movie didn't get paid. Neither did I. We need to talk about that.\""
+emotion = 5
+
+[sub_resource type="Resource" id="Line_vessel_raft_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_raft_2"
+speaker_id = &"yunior"
+text_es = "—¡La balsa se paró sola! ¿Eso es un edificio de Miami? Ah, no. Es una mata de coco."
+text_en = "\"The raft stopped by itself! Is that a Miami skyscraper? Oh, no. It's a coconut palm.\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_raft_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_raft_3"
+speaker_id = &"yunior"
+text_es = "—¡Frené yo! La balsa venía rapidísimo, le dije «¡so!» y paró."
+text_en = "\"I braked! The raft was coming in super fast, I told it 'whoa!' and it stopped.\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_boat_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_boat_2"
+speaker_id = &"yunior"
+text_es = "—¡Tierra a la vista! Bueno, ya 'tamos arriba de ella, pero yo quería decirlo."
+text_en = "\"Land ho! Okay, we're already on it, but I wanted to say it.\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_boat_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_boat_3"
+speaker_id = &"yunior"
+text_es = "—¡Llegamos, y me mareé una sola vez! Bueno, dos. La segunda fue por hambre, esa no cuenta."
+text_en = "\"We're here, and I only got seasick once! Okay, twice. The second time was from being hungry, that doesn't count.\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_turtle_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_turtle_2"
+speaker_id = &"yunior"
+text_es = "—¡La Vieja no chocó ni una vez! ¡Y mira que no tiene espejos!"
+text_en = "\"La Vieja didn't crash once! And she doesn't even have mirrors!\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_turtle_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_turtle_3"
+speaker_id = &"yunior"
+text_es = "—¿Nos podemos quedar con ella? ¿No? ¿Y si la baño yo?"
+text_en = "\"Can we keep her? No? What if I'm the one who gives her baths?\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_swimmers_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_swimmers_2"
+speaker_id = &"yunior"
+text_es = "—¡Yo toqué primero! El que llegue de último friega. ¿Quién llegó de último? ¡To' el mundo!"
+text_en = "\"I touched first! Last one in does the dishes. Who was last? Everybody!\""
+emotion = 5
+
+[sub_resource type="Resource" id="Line_vessel_swimmers_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_swimmers_3"
+speaker_id = &"yunior"
+text_es = "—¡Tengo los dedos como pasas! ¡Mira, mira! ¡Ya soy un viejito!"
+text_en = "\"My fingers look like raisins! Look, look! I'm a little old man already!\""
+emotion = 5
+
+[sub_resource type="Resource" id="Line_vessel_dolphin_pod_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_dolphin_pod_2"
+speaker_id = &"yunior"
+text_es = "—¡Uno me chocó los cinco! Bueno, la aleta. ¡Un delfín me chocó la aleta, asere!"
+text_en = "\"One of them gave me a high five! Well, a high fin. A dolphin gave me a high fin, asere!\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_dolphin_pod_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_dolphin_pod_3"
+speaker_id = &"yunior"
+text_es = "—¡Los delfines hablan! Dijeron «iiii». ¿Que qué quiere decir? «Iiii», asere. 'Tá clarito."
+text_en = "\"Dolphins talk! They said 'eeee.' What's it mean? 'Eeee,' asere. Obviously.\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_any_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_any_2"
+speaker_id = &"yunior"
+text_es = "—¿Ya llegamos? ¿Y ahora? ¿Y ahora? ¿De verdad? ¡Llegamos!"
+text_en = "\"Are we there yet? How about now? And now? For real? We're here!\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_vessel_any_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_vessel_any_3"
+speaker_id = &"yunior"
+text_es = "—¡Gané! ¿Qué gané? No sé, ¡pero gané!"
+text_en = "\"I won! What did I win? I don't know, but I won!\""
+emotion = 1
+
+[sub_resource type="Resource" id="Line_count_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_count_2"
+speaker_id = &"narrator"
+text_es = "A los que faltan Yunior los pone en el equipo igual. «Entran en el segundo tiempo», dice."
+text_en = "Yunior puts the ones who are missing on the team anyway. \"They're playing the second half,\" he says."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_count_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_count_3"
+speaker_id = &"narrator"
+text_es = "Yunior hace dos colas en la arena: los que llegaron y los que vienen. En la segunda se coló un cangrejo, y lo dejó de encargao."
+text_en = "Yunior starts two lines on the sand: one for whoever got here, one for whoever's still coming. A crab cuts into the second, so he puts it in charge."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_epilogue_trato_2"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_trato_2"
+speaker_id = &"narrator"
+text_es = "Esa noche, en el informe de Rodríguez, cierta embarcación «no fue avistada». La letra es preciosa: tuvo buena maestra."
+text_en = "That night, in Rodríguez's report, a certain vessel \"was not sighted.\" The handwriting is beautiful: he had a good teacher."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_epilogue_trato_3"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_epilogue_trato_3"
+speaker_id = &"narrator"
+text_es = "Esa noche Rodríguez ensaya el nudo que la maestra Caridad nunca le pudo enseñar. A la tercera le sale, y mira pa'l faro, por si ella lo vio."
+text_en = "That night Rodríguez practices the knot Caridad never managed to teach him. On the third try he gets it, and looks to the lighthouse, in case she saw."
+emotion = 7
+
+[sub_resource type="Resource" id="State_telling_2"]
+script = ExtResource("2_ds")
+state = &"telling_2"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_first_2"), SubResource("Line_phone_2"), SubResource("Line_call_2"), SubResource("Line_offside_2"), SubResource("Line_epilogue_galleguito_2"), SubResource("Line_epilogue_almendron_2"), SubResource("Line_epilogue_pilote_2"), SubResource("Line_fin_2"), SubResource("Line_vessel_raft_2"), SubResource("Line_vessel_boat_2"), SubResource("Line_vessel_turtle_2"), SubResource("Line_vessel_swimmers_2"), SubResource("Line_vessel_dolphin_pod_2"), SubResource("Line_vessel_any_2"), SubResource("Line_count_2"), SubResource("Line_epilogue_trato_2")])
+
+[sub_resource type="Resource" id="State_telling_3"]
+script = ExtResource("2_ds")
+state = &"telling_3"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_first_3"), SubResource("Line_phone_3"), SubResource("Line_call_3"), SubResource("Line_offside_3"), SubResource("Line_epilogue_galleguito_3"), SubResource("Line_epilogue_almendron_3"), SubResource("Line_epilogue_pilote_3"), SubResource("Line_fin_3"), SubResource("Line_vessel_raft_3"), SubResource("Line_vessel_boat_3"), SubResource("Line_vessel_turtle_3"), SubResource("Line_vessel_swimmers_3"), SubResource("Line_vessel_dolphin_pod_3"), SubResource("Line_vessel_any_3"), SubResource("Line_count_3"), SubResource("Line_epilogue_trato_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: El Niño"
 kind = 2
 ending = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss"), SubResource("State_hint")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss"), SubResource("State_hint"), SubResource("State_telling_2"), SubResource("State_telling_3")])
 id = &"ending_el_nino"

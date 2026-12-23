@@ -374,8 +374,8 @@ func test_the_project_enlarges_the_640_by_360_picture_in_whole_steps() -> void:
 	assert_eq(String(ProjectSettings.get_setting("display/window/stretch/scale_mode")), "integer", "by whole numbers")
 	assert_eq(int(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter")), 0, "with nearest filtering (the setting's 0 is Nearest, 1 Linear)")
 	var window_size := Vector2i(
-			int(ProjectSettings.get_setting("display/window/size/window_width_override")),
-			int(ProjectSettings.get_setting("display/window/size/window_height_override")))
+			int(ProjectFile.value("display/window/size/window_width_override")),
+			int(ProjectFile.value("display/window/size/window_height_override")))
 	assert_eq(window_size.x % 640, 0, "the default window is a whole multiple of the base width")
 	assert_eq(window_size.y % 360, 0, "and of its height")
 	@warning_ignore("integer_division")

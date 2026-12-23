@@ -66,6 +66,8 @@ static func refresh_on(hud: Node, session: CoopSession, beside: Control, away: b
 	if not shown:
 		return mark
 	mark.global_position = (beside.global_position + Vector2(-MARK_SIZE.x - GAP_PX, 0.0)).floor()
+	# con-ojos-frescos: a paper that would cut it in two has it go whole.
+	mark.visible = not hud.has_method(&"under_paper") or not hud.call(&"under_paper", Rect2(mark.global_position, MARK_SIZE))
 	if keeper.bar_floods:
 		mark.show_flood(keeper.bar_step, keeper.bar_steps(), keeper.bar_warning())
 	else:

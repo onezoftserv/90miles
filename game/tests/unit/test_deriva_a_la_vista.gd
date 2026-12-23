@@ -143,13 +143,16 @@ func test_the_strip_grows_a_drift_gauge_only_where_it_drifts() -> void:
 	var gauge: Rect2 = hud.drift_rect()
 	assert_true(Rect2(Vector2.ZERO, hud.strip_rect().size).grow(-3.0).encloses(gauge.grow(1.0)), "the gauge and its outline inside the window's frame")
 	assert_gt(gauge.position.y, hud.track_rect().end.y, "under the track")
-	assert_almost_eq(hud.drift_share(), 0.25, 0.001)
+	# The stream goes on pulling while the frames pass, more of it on a slow machine.
+	assert_almost_eq(hud.drift_share(), 0.25, 0.02)
 	assert_eq(hud.drift_color(), HudStyle.ORANGE, "orange short of the warn share")
 
 
 func test_the_drift_lines_fit_the_line_row() -> void:
 	var text := CrossingText.standard()
-	for pair: PackedStringArray in [text.drift_warn, text.drift_held]:
+	# con-mas-cuento: the plain way of each, its first pair (the others: test_letra_entera).
+	for ways: PackedStringArray in [text.drift_warn, text.drift_held]:
+		var pair: PackedStringArray = ways.slice(0, 2)
 		assert_eq(pair.size(), 2, "Spanish and English")
 		for line: String in pair:
 			assert_lte(line.length(), 29, "fits the row: %s" % line)

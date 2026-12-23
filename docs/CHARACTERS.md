@@ -4,6 +4,8 @@ Every NPC in the game, with backstory, where they appear, what they want, what t
 
 Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targets the system and daily life; no invented quotes from real politicians.
 
+A joke has one owner (`leido-en-frio`, 2026-12-23): before writing one, search the game for it. Who keeps which is listed in that change's `design.md`.
+
 ---
 
 ## Important NPCs (AI dialogue)
@@ -13,6 +15,8 @@ Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targe
 **Age:** 61. **Found on:** any island, docked at a cove with his boat *La Esperanza II*.
 
 **In the build today (`first-voices`, 2026-12-08).** Of this entry only a first voice is built. Ramón stands, certain, on the first reef of the journey (island 3) beside the lobster traps, handwritten (v1), with no boat drawn. He has an introduction, lines that rotate, and one favour once a run, shared by the party: 2 driftwood to mend a trap, paid with 1 lobster and 2 rope. The first talk writes a line in the player's libreta. *Las nasas*, *La foto*, *El trato* and the boat came later, in changes of their own.
+
+**Along with you (`vale-la-pena`, 2026-12-22).** On each island, and again every three minutes of a long stay (six at the most), he tosses you a pescado salao or a coconut, by turns.
 
 **La foto (`la-foto`, 2026-12-13).** From island 4 the photo lies as a found page beside his son's blue raft (`balsa_del_hijo`, on an island that stands it) or, failing that, beside an empty raft, once a run. Ramón also waits on the journey's last island, a few cells from the landing. Handed the photo, he gives the fuel drum he was saving, opens the *Nudo del pescador* for every player of the party, and joins for the final crossing as a companion with his own flask and no skill (he never joins on a talk, and no companion lot rolls him). He then has lines in the endings: the beach of *Todos* and *El Niño*, the pier of *Los que llegamos*, his empty chair there (one line if he died, another if he was left on the last cay), and the cutter's deck in *Devuelto*. If the party rode his boat but never brought him the photo, *Los que llegamos* mentions him at the pier. In his lines the son is Rolandito, a made-up name. Since `first-voices`, the ride off the sandbar (`la-esperanza`) and La Esperanza II's cove on the coast cay (`la-caleta`) are built too.
 
@@ -70,7 +74,7 @@ Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targe
 - *El teléfono:* find a solar charger (wreck loot). He calls his mother on the final island. Whether the call connects depends on the ending.
 - *Tío:* he asks you to look for his uncle. The uncle's body is on a later island. Players can lie or tell him.
 
-**Mechanics.** He eats half rations, cannot swim far, and panics near sharks (morale −10 to everyone). He is small enough to ride the turtle with one adult. He fits anywhere.
+**Mechanics.** He eats half rations, cannot swim far, and panics near sharks (morale −10 to everyone). He is small enough to ride the turtle with one adult. He fits anywhere. Small hands find things: on each island, and again every three minutes of a long stay (six at the most), with nothing wrong with him, he tosses you a stick, a coconut, nails, a rag, another coconut or a rope, by turns (`vale-la-pena`).
 
 **Changes the ending.** If Yunior reaches land, the secret ending *El Niño* plays. If he dies, every ending is colder; his death does not select an ending (*Solo* plays only when exactly one person survives).
 
@@ -117,11 +121,11 @@ Every companion is drawn with a head of their own and clothes no player slot or 
 
 #### Dayana — AI
 
-**Age:** 29. Nurse from Holguín, left because her salary bought eight eggs. Found on a reef island with a broken ankle, splinting it herself. **Skill:** heals the party (+health per night). **Need:** cannot walk fast until healed with aloe + bandage; needs to be carried on crossings. **Ending:** in *Todos* she is the one who finds a phone and calls everyone's family. **Voice:** blunt, clinical, funny about blood; swears at wounds, not people.
+**Age:** 29. Nurse from Holguín, left because her salary bought eight eggs. Found on a reef island with a broken ankle, splinting it herself. **Skill:** heals the party (+health per night, and a little while you are up beside her). **Need:** cannot walk fast until healed with aloe + bandage; needs to be carried on crossings. **Ending:** in *Todos* she is the one who finds a phone and calls everyone's family. **Voice:** blunt, clinical, funny about blood; swears at wounds, not people. Calls everybody *mi amor*, in English too.
 
 #### Papo — AI
 
-**Age:** 52. Former mechanic for the state bus company; built three rafts for other people before building his own. Found alone on a wreck island, repairing the boat you need. **Skill:** builds and repairs twice as fast. **Need:** drinks; has a flask and a thirst meter that drains faster. Morale crashes if the flask is empty. **Ending:** in *Los que llegamos* he is the empty chair if lost. **Voice:** tells jokes about the Chevy he kept alive for 40 years; every object is "a thing of nothing, mijo, give me ten minutes."
+**Age:** 52. Former mechanic for the state bus company; built three rafts for other people before building his own. Found alone on a wreck island, repairing the boat you need. **Skill:** builds and repairs twice as fast; aboard, he plugs leaks by himself and beaches the raft with less harm. **Need:** drinks; has a flask and a thirst meter that drains faster. Morale crashes if the flask is empty. **Ending:** in *Los que llegamos* he is the empty chair if lost. **Voice:** tells jokes about the Chevy he kept alive for 40 years; every object is "a thing of nothing, mijo, give me ten minutes."
 
 #### El Chino — AI
 
@@ -129,15 +133,15 @@ Every companion is drawn with a head of their own and clothes no player slot or 
 
 #### Marisol — AI
 
-**Age:** 24. Seven months pregnant, from Cienfuegos; her husband was on the raft, and she has not seen him since it flipped: he must be looking for parking, she says. Found on a sandbar under a palm, rationing one coconut a day. **Skill:** none while pregnant, but every NPC in the game softens toward a party with her (Rodríguez releases a party with Marisol on the first capture, once). **Need:** thirst ×1.5, hunger ×1.25 (she eats for two), cannot swim at all, cannot climb; must ride a raft, boat or almendrón (never the board, which dumps its rider). Morale −15 to everyone if she is left behind. **Ending:** in *Todos* the credits say the baby's name. **Voice:** quiet, very funny when she decides to be, calls the baby *el polizón* (the stowaway).
+**Age:** 24. Seven months pregnant, from Cienfuegos; her husband was on the raft, and she has not seen him since it flipped: he must be looking for parking, she says. Found on a sandbar under a palm, rationing one coconut a day. **Skill:** none while pregnant, but every NPC in the game softens toward a party with her (Rodríguez releases a party with Marisol on the first capture, once). On each island, and again every five minutes of a long stay (six times at the most), she tosses you two coconuts she put by, one from her and one from *el polizón*. **Need:** thirst ×1.5, hunger ×1.25 (she eats for two), cannot swim at all, cannot climb; must ride a raft, boat or almendrón (never the board, which dumps its rider). Morale −15 to everyone if she is left behind. **Ending:** in *Todos* the credits say the baby's name. **Voice:** quiet, very funny when she decides to be, calls the baby *el polizón* (the stowaway).
 
 #### Doctor Alfredo — AI
 
-**Age:** 67. Left in 1994, lived in Hialeah for 25 years, came back in 2019 to bury his mother and could not get out again when the borders closed. Found on the lighthouse key arguing with Caridad about Martí. **Skill:** full Médico (identifies every plant, heals 2× Dayana's rate, reads expired medicine). **Need:** heart condition: cannot run or swim; needs a pill each day from the expired-medicine pool or health −20 per day. **Ending:** in *Los que llegamos* he is the one who speaks at the pier if he made it; if he died, his bag of pills is on the empty chair. **Voice:** Spanglish; says "en Hialeah" every third sentence; swears in English, prays in Spanish.
+**Age:** 67. Left in 1994, lived in Hialeah for 25 years, came back in 2019 to bury his mother and could not get out again when the borders closed. Found on the lighthouse key arguing with Caridad about Martí. **Skill:** full Médico (identifies every plant, heals 2× Dayana's rate, asleep or up, reads expired medicine). **Need:** heart condition: cannot run or swim; needs a pill each day from the expired-medicine pool or health −20 per day. **Ending:** in *Los que llegamos* he is the one who speaks at the pier if he made it; if he died, his bag of pills is on the empty chair. **Voice:** Spanglish; says "en Hialeah" every third sentence; swears in English, prays in Spanish. Calls people *mijo*; "man" is seasoning, one line in eight at most (`leido-en-frio`, 2026-12-23).
 
 #### Yusnavy — AI
 
-**Age:** 31. Left-handed pitcher, had a tryout with a Dominican academy and never got the visa. Found on the rocky key throwing stones at gulls with frightening accuracy (built by `cada-cual-en-su-cayo`: by the bird colony whenever the run has not met him yet; on some runs he is on a reef cay instead). **Skill:** thrown weapons do 3× damage (rocks, coconuts, the baseball); throws rope to a swimmer 10 tiles out. **Need:** his arm: swimming more than 20 tiles injures it (−skill until rested a night). **Ending:** if he reaches land, the *Pelota firmada* keepsake unlocks for everyone in the party. **Voice:** counts everything in innings; describes sharks as batters.
+**Age:** 31. Left-handed pitcher, had a tryout with a Dominican academy and never got the visa. Found on the rocky key throwing stones at gulls with frightening accuracy (built by `cada-cual-en-su-cayo`: by the bird colony whenever the run has not met him yet; on some runs he is on a reef cay instead). **Skill:** thrown weapons do 3× damage (rocks, coconuts, the baseball); throws rope to a swimmer 10 tiles out; on each island, and again every three minutes of a long stay (six at the most), he brings down the coconut nobody climbs to and tosses it to you. **Need:** his arm: swimming more than 20 tiles injures it (−skill until rested a night). **Ending:** if he reaches land, the *Pelota firmada* keepsake unlocks for everyone in the party. **Voice:** counts everything in innings; describes sharks as batters.
 
 #### Tania, la bloguera — AI
 

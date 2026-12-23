@@ -19,6 +19,9 @@
   {"name": "check_off", "kind": "box", "size": [9, 9], "outline": "#222034", "fill": "#ffedde"},
   {"name": "check_on", "kind": "box", "size": [9, 9], "outline": "#222034", "fill": "#ffedde",
    "tick": {"colour": "#222034", "pixels": [[2, 4], [2, 5], [3, 5], [3, 6], [4, 5], [4, 6], [5, 3], [5, 4], [6, 2], [6, 3]]}},
+  {"name": "check_off_dark", "kind": "box", "size": [9, 9], "outline": "#ffedde", "fill": "#222034"},
+  {"name": "check_on_dark", "kind": "box", "size": [9, 9], "outline": "#ffedde", "fill": "#222034",
+   "tick": {"colour": "#fbf236", "pixels": [[2, 4], [2, 5], [3, 5], [3, 6], [4, 5], [4, 6], [5, 3], [5, 4], [6, 2], [6, 3]]}},
   {"name": "arrow_down", "kind": "icon", "size": [7, 4], "layers": [{"colour": "#ffedde", "rows": ["#######", ".#####.", "..###..", "...#..."]}]},
   {"name": "radio_off", "kind": "icon", "size": [7, 7], "layers": [{"colour": "#ffedde", "rows": ["..###..", ".#...#.", "#.....#", "#.....#", "#.....#", ".#...#.", "..###.."]}]},
   {"name": "radio_on", "kind": "icon", "size": [7, 7], "layers": [

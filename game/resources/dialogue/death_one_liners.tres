@@ -52,11 +52,43 @@ text_es = "Rodeao de agua y sin poder tomarla. Como el hotel: se ve de lejos y n
 text_en = "Water on every side and none to drink. Like the hotel: you can see it, but it isn't for you."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_death_thirst_7"]
+script = ExtResource("3_dl")
+id = &"death_thirst_7"
+speaker_id = &"narrator"
+text_es = "Pidió un vaso de agua. Le dijeron que hiciera la cola."
+text_en = "Asked for a glass of water. Was told to get in line."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_thirst_8"]
+script = ExtResource("3_dl")
+id = &"death_thirst_8"
+speaker_id = &"narrator"
+text_es = "Puso los cubos desde la madrugada, como en la cuadra. El agua vino cuando no había nadie en casa."
+text_en = "Put the buckets out before dawn, like back on the block. The water came when nobody was home."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_thirst_9"]
+script = ExtResource("3_dl")
+id = &"death_thirst_9"
+speaker_id = &"narrator"
+text_es = "Llevaba años subiendo cubos al cuarto piso. Aquí no había escalera, y agua tampoco."
+text_en = "Years of hauling buckets up to the fourth floor. No stairs out here, and no water either."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_thirst_10"]
+script = ExtResource("3_dl")
+id = &"death_thirst_10"
+speaker_id = &"narrator"
+text_es = "Toda la vida les puso su vaso de agua a los muertos. Ahora, por fin, le toca uno."
+text_en = "Spent a lifetime setting out a glass of water for the dead. Now it's time to collect."
+emotion = 5
+
 [sub_resource type="Resource" id="State_thirst"]
 script = ExtResource("2_ds")
 state = &"thirst"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_death_thirst_1"), SubResource("Line_death_thirst_2"), SubResource("Line_death_thirst_3"), SubResource("Line_death_thirst_4"), SubResource("Line_death_thirst_5"), SubResource("Line_death_thirst_6")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_thirst_1"), SubResource("Line_death_thirst_2"), SubResource("Line_death_thirst_3"), SubResource("Line_death_thirst_4"), SubResource("Line_death_thirst_5"), SubResource("Line_death_thirst_6"), SubResource("Line_death_thirst_7"), SubResource("Line_death_thirst_8"), SubResource("Line_death_thirst_9"), SubResource("Line_death_thirst_10")])
 
 [sub_resource type="Resource" id="Line_death_hunger_1"]
 script = ExtResource("3_dl")
@@ -82,11 +114,27 @@ text_es = "Se pasó el viaje hablando de lechón asao. El lechón nunca se dio p
 text_en = "Spent the whole trip talking about roast pork. The pork never got the message."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_death_hunger_4"]
+script = ExtResource("3_dl")
+id = &"death_hunger_4"
+speaker_id = &"narrator"
+text_es = "El mar tenía carta, como el restaurante del Estado: langosta, pargo, camarones. De eso, no quedaba na'."
+text_en = "The sea had a menu, like a State restaurant: lobster, snapper, shrimp. And they were out of all of it."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_hunger_5"]
+script = ExtResource("3_dl")
+id = &"death_hunger_5"
+speaker_id = &"narrator"
+text_es = "Dejó tres meses de libreta sin coger. La bodega aclara que igual no habían venido."
+text_en = "Left three months of rations uncollected. The bodega says they never came in anyway."
+emotion = 6
+
 [sub_resource type="Resource" id="State_hunger"]
 script = ExtResource("2_ds")
 state = &"hunger"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_death_hunger_1"), SubResource("Line_death_hunger_2"), SubResource("Line_death_hunger_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_hunger_1"), SubResource("Line_death_hunger_2"), SubResource("Line_death_hunger_3"), SubResource("Line_death_hunger_4"), SubResource("Line_death_hunger_5")])
 
 [sub_resource type="Resource" id="Line_death_drowning_1"]
 script = ExtResource("3_dl")
@@ -136,11 +184,43 @@ text_es = "El noticiero dijo mar en calma. También dijo que había pan."
 text_en = "The news said calm seas. It also said there was bread."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_death_drowning_7"]
+script = ExtResource("3_dl")
+id = &"death_drowning_7"
+speaker_id = &"narrator"
+text_es = "Buscó el fondo con el pie. Pa' esa zona no había fondos."
+text_en = "Felt for the bottom with one foot. No budget for a bottom out here."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_death_drowning_8"]
+script = ExtResource("3_dl")
+id = &"death_drowning_8"
+speaker_id = &"narrator"
+text_es = "Gritó auxilio. Eso no es aquí: eso es en la otra ventanilla."
+text_en = "Called for help. Wrong window: that's the next one over."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_death_drowning_9"]
+script = ExtResource("3_dl")
+id = &"death_drowning_9"
+speaker_id = &"narrator"
+text_es = "El chaleco salvavidas sí 'taba en el plan. En el del año que viene."
+text_en = "The life jacket was in the plan all right. In next year's."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_death_drowning_10"]
+script = ExtResource("3_dl")
+id = &"death_drowning_10"
+speaker_id = &"narrator"
+text_es = "La abuela decía: hasta tres horas después de comer, no te mojes. Con lo que había de comer, ni hacía falta el reloj."
+text_en = "Grandma said no swimming for three hours after you eat. With so little to eat, nobody needed a clock."
+emotion = 2
+
 [sub_resource type="Resource" id="State_drowning"]
 script = ExtResource("2_ds")
 state = &"drowning"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_death_drowning_1"), SubResource("Line_death_drowning_2"), SubResource("Line_death_drowning_3"), SubResource("Line_death_drowning_4"), SubResource("Line_death_drowning_5"), SubResource("Line_death_drowning_6")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_drowning_1"), SubResource("Line_death_drowning_2"), SubResource("Line_death_drowning_3"), SubResource("Line_death_drowning_4"), SubResource("Line_death_drowning_5"), SubResource("Line_death_drowning_6"), SubResource("Line_death_drowning_7"), SubResource("Line_death_drowning_8"), SubResource("Line_death_drowning_9"), SubResource("Line_death_drowning_10")])
 
 [sub_resource type="Resource" id="Line_death_reef_shark_1"]
 script = ExtResource("3_dl")

@@ -14,10 +14,12 @@ three minutes:
   pull request's content and the other way round, and the test that loads every test script;
 - the tool tests either side changed, whose counts of art and sounds both can raise by one.
 
-It does not replace CI: merge only a pull request whose own checks are green. A change to documents
-alone, on either side, needs none of this, and the script says so at once.
+It does not replace CI. Given a pull request's number it ends by asking GitHub (`gh`) about the pull
+request's own checks, and says "merge it now" only when every one of them is green: no job of CI sums
+the others up (ci.yml says why). A change to documents alone, on either side, needs none of the rest,
+and the script says so at once.
 
-Standard library only, with git and Godot. From the repository root:
+Standard library only, with git, Godot and gh. From the repository root:
     python3 -I tools/ci/merge_check.py 384            # a pull request
     python3 -I tools/ci/merge_check.py HEAD           # what you have committed
 """
@@ -52,12 +54,19 @@ TOOL_TESTS = [
     "-m unittest discover -s tools/ci -p test_*.py",
     "-m unittest discover -s tools/build -p test_*.py",
     "-m unittest discover -s tools/page -p test_*.py",
+    "-m unittest discover -s tools/net -p test_*.py",
 ]
+# ci.yml's jobs, as GitHub names their checks (test_merge_check.py compares the two): the first runs
+# for every change, the rest for any that is not documents alone.
+JOBS = ["Import, smoke and tool tests", *(f"Unit tests (GUT {shard} of 4)" for shard in (1, 2, 3, 4)), "Co-op full run (host + three clients)"]
+# The step that does the work of each job after the first. For documents alone it is skipped and the job
+# ends green all the same, so only this step tells whether the tests ran (test_merge_check.py compares).
+WORK = ["Unit tests (GUT, one process a core)", "Four players play a whole run"]
 UNKNOWN_S = 5.0
 _COLOUR = re.compile(r"\x1b\[[0-9;]*m")
-# GUT asks GitHub for its newest version when the editor starts. With no answer (a rate limit, no network) it logs
-# an error, which says nothing about the project.
-_ERROR = re.compile(r"^(ERROR|SCRIPT ERROR):(?! \[GUT\] .*\bversion\b)", re.MULTILINE)
+# GUT asks GitHub for its newest version as the editor opens, once a day and always in this check's fresh home;
+# GitHub refuses when the address has asked too often, which says nothing about either side.
+_ERROR = re.compile(r"^(ERROR|SCRIPT ERROR):(?! \[GUT\] Could not get version info)", re.MULTILINE)
 
 
 class Failed(Exception):
@@ -82,6 +91,53 @@ def fetch(change: str, base: str) -> tuple[str, str]:
         git("fetch", "--quiet", REMOTE, f"refs/pull/{change}/head")
         change = "FETCH_HEAD"
     return git("rev-parse", "--verify", f"{change}^{{commit}}"), main
+
+
+def not_green(checks: list[dict], jobs: list[str]) -> list[str]:
+    """What keeps these checks (GitHub's check runs of one commit) from being green: each one that has
+    not passed, and each of `jobs` that is not there. Of two of one name the newer counts. A check may be
+    skipped only when it is none of `jobs`."""
+    newest: dict[str, dict] = {}
+    for one in sorted(checks, key=lambda one: one["id"]):
+        newest[one["name"]] = one
+    problems = [f"{job}: not started" for job in jobs if job not in newest]
+    for name, one in newest.items():
+        state = one["conclusion"] if one["status"] == "completed" else one["status"]
+        if state != "success" and (name in jobs or state not in ("skipped", "neutral")):
+            problems.append(f"{name}: {state}")
+    return problems
+
+
+def github(path: str) -> dict:
+    """What GitHub's API answers about `path` of this repository."""
+    repository = re.sub(r"(\.git)?/?$", "", git("remote", "get-url", REMOTE)).replace(":", "/").split("/")[-2:]
+    try:
+        done = subprocess.run(["gh", "api", f"repos/{'/'.join(repository)}/{path}"], stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    except FileNotFoundError:
+        raise Failed("gh is not installed, so nobody asked GitHub whether its own checks are green") from None
+    try:
+        answer = json.loads(done.stdout) if done.returncode == 0 else None
+    except ValueError:
+        answer = None
+    if not isinstance(answer, dict):
+        raise Failed(f"GitHub did not say whether its own checks are green:\n{done.stdout}{done.stderr}")
+    return answer
+
+
+def own_checks(head: str, jobs: list[str]) -> None:
+    """Raises Failed unless GitHub says that every check of the pull request's commit `head` passed, and
+    that the jobs after the first ran their tests. One commit can have two runs, against two bases: green
+    jobs of a run that saw documents alone say nothing about the code, and hide the red ones of the other."""
+    checks = github(f"commits/{head}/check-runs?per_page=100").get("check_runs", [])
+    problems = not_green(checks, jobs)
+    if not problems:
+        newest = {one["name"]: one["id"] for one in sorted(checks, key=lambda one: one["id"])}
+        for job in jobs[1:]:
+            steps = github(f"actions/jobs/{newest[job]}").get("steps", [])  # a job's check has the job's id
+            if not any(step["name"] in WORK and step["conclusion"] == "success" for step in steps):
+                problems.append(f"{job}: green without running its tests, as for documents alone. Merge main into it and push")
+    if problems:
+        raise Failed("\n".join(["its own checks are not all green:", *problems]))
 
 
 def test_scripts(paths: list[str]) -> set[str]:
@@ -168,12 +224,17 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     began = time.monotonic()
     name = f"PR {args.change}" if args.change.isdigit() else args.change
+    waiting = False  # whether only the pull request's own checks are left to look at
     try:
         head, main_now = fetch(args.change, args.base)
         parted = git("merge-base", main_now, head)
         theirs, ours = changed.changed_paths(parted, main_now), changed.changed_paths(parted, head)
+        jobs = JOBS if changed.needs_full_run(ours) else JOBS[:1]
         if not any(not changed.is_document(path) for path in theirs) or not any(not changed.is_document(path) for path in ours):
             git("merge-tree", "--write-tree", "--name-only", main_now, head)  # fails on a conflict
+            if args.change.isdigit():
+                waiting = True
+                own_checks(head, jobs)
             print(f"{name}: only documents changed on one side since {parted[:8]}, so its own checks still hold.")
             return 0
         print(f"{name} ({head[:8]}) with main ({main_now[:8]}), parted at {parted[:8]}:", flush=True)
@@ -184,8 +245,14 @@ def main(argv: list[str]) -> int:
                 check(folder, theirs + ours, args.godot)
             finally:
                 subprocess.run(["git", "worktree", "remove", "--force", str(folder)], capture_output=True)
+        if args.change.isdigit():
+            waiting = True
+            own_checks(head, jobs)
     except Failed as failure:
         print(failure)
+        if waiting:
+            print(f"\n{name} works with main {main_now[:8]}, but do not merge it before its own checks are green.", file=sys.stderr)
+            return 1
         print(f"\n{name} does not work with main as it is now: merge main into it, fix it and push.", file=sys.stderr)
         return 1
     print(f"{name} works with main {main_now[:8]} ({time.monotonic() - began:.0f} s). Merge it now, or run this again if main moves first.")

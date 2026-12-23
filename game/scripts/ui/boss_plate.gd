@@ -19,9 +19,9 @@ const FACE_AT: Vector2 = Vector2(4.0, 4.0)
 const COLUMN_X: float = 43.0
 const END_PAD: float = 6.0
 const TITLE_BASE_Y: float = 11.0
-const BAR_Y: float = 14.0
+const BAR_Y: float = 13.0
 const LINE_BASE_Y: float = 30.0
-## How far a notch stands out over and under the bar.
+## How far a notch stands out over the bar; never under it, where it would read as an accent on the line.
 const NOTCH_PX: float = 1.0
 const WINDOW: StringName = &"HudPanel"
 const WINDOW_WARNED: StringName = &"HudWarned"
@@ -111,7 +111,6 @@ func _bar(box: Rect2) -> void:
 		var x: float = inside.position.x + roundf(inside.size.x * notch)
 		draw_rect(Rect2(x, inside.position.y, 1.0, inside.size.y), get_theme_color(&"edge"))
 		draw_rect(Rect2(x - 1.0, box.position.y - NOTCH_PX, 3.0, NOTCH_PX), HudStyle.ORANGE)
-		draw_rect(Rect2(x - 1.0, box.end.y, 3.0, NOTCH_PX), HudStyle.ORANGE)
 
 
 func _words(base_y: float, text: String, colour: Color) -> void:

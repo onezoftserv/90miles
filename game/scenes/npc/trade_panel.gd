@@ -12,6 +12,8 @@ extends HudHoldPanel
 ## strip's own slots.
 
 const ANSWER_LINES: int = 2
+## con-ojos-frescos: the trader's answer has a colour of its own, or it reads as one more offer of the list.
+const ANSWER_COLOR: Color = Color("#d9a066")
 const SLOT_GAP_PX: float = 8.0
 const ARROW_GAP_PX: float = 2.0
 
@@ -147,10 +149,11 @@ func _refresh() -> void:
 	row += 1
 	_clear_rows(row)
 	# The trader's answer above the keys, at the foot of the window.
-	_set_row(FOOT_ROW, text.line(&"trade_foot", locale) % [_key(INTERACT_ACTION), _close_key()])
+	_set_row(FOOT_ROW, text.line(&"trade_foot", locale) % (_move_keys() + [_key(INTERACT_ACTION), _close_key()]))
 	var answer_rows: PackedStringArray = wrapped(_answer)
 	for index: int in mini(answer_rows.size(), ANSWER_LINES):
 		_set_row(least_rows - ANSWER_LINES + index, answer_rows[index])
+		_rows[least_rows - ANSWER_LINES + index].self_modulate = ANSWER_COLOR
 	_show_slots(body, held, unit)
 
 
@@ -169,6 +172,6 @@ func _show_slots(body: PlayerBody, held: ItemData, unit: int) -> void:
 	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0)
 
 
-## `line` broken at words into rows of the window's width.
+## `line` broken at words into rows that end before the slots (la-primera-pagina).
 static func wrapped(line: String) -> PackedStringArray:
-	return Letra.wrap(line, row_width())
+	return Letra.wrap(line, list_px())

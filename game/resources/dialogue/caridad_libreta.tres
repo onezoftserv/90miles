@@ -22,8 +22,8 @@ text_en = "Caridad, the lighthouse woman. She taught navigation until they threw
 script = ExtResource("3_line")
 id = &"caridad_libreta_3"
 speaker_id = &"player"
-text_es = "La vieja del faro no se mete al agua desde el noventa y cuatro. No le pregunté por qué: con esa mujer, la que pregunta es ella."
-text_en = "The old woman at the lighthouse hasn't set foot in the water since ninety-four. I didn't ask why: with her, she's the one who asks the questions."
+text_es = "La vieja del faro no se mete al agua desde el noventa y cuatro. No pregunté por qué: con esa mujer, la que pregunta es ella."
+text_en = "The lighthouse lady hasn't been in the water since ninety-four. I didn't ask why: in that house, she does the asking."
 
 [sub_resource type="Resource" id="State_00_met"]
 script = ExtResource("2_state")
@@ -31,8 +31,35 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_libreta_1"), SubResource("Line_caridad_libreta_2"), SubResource("Line_caridad_libreta_3")])
 
+[sub_resource type="Resource" id="Line_caridad_libreta_known_1"]
+script = ExtResource("3_line")
+id = &"caridad_libreta_known_1"
+speaker_id = &"player"
+text_es = "Caridad me pasó lista en la puerta del faro. Contesté «presente» sin darme cuenta."
+text_en = "Caridad called the roll at the lighthouse door. I said \"present\" before I knew it."
+
+[sub_resource type="Resource" id="Line_caridad_libreta_known_2"]
+script = ExtResource("3_line")
+id = &"caridad_libreta_known_2"
+speaker_id = &"player"
+text_es = "Volví al faro. Me revisó los nudos y la ortografía, en ese orden. En una de las dos voy mejorando."
+text_en = "Back at the lighthouse. She checked my knots and my spelling, in that order. I'm improving at one of them."
+
+[sub_resource type="Resource" id="Line_caridad_libreta_known_3"]
+script = ExtResource("3_line")
+id = &"caridad_libreta_known_3"
+speaker_id = &"player"
+text_es = "La maestra del faro se acordaba de mí, y de la palabra que escribí mal la otra vez."
+text_en = "The teacher at the lighthouse remembered me, and the word I spelled wrong last time."
+
+[sub_resource type="Resource" id="State_known"]
+script = ExtResource("2_state")
+state = &"known"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_libreta_known_1"), SubResource("Line_caridad_libreta_known_2"), SubResource("Line_caridad_libreta_known_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"caridad"
-states = Array[ExtResource("2_state")]([SubResource("State_00_met")])
+states = Array[ExtResource("2_state")]([SubResource("State_00_met"), SubResource("State_known")])
 id = &"caridad_libreta"

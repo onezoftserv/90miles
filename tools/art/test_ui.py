@@ -49,6 +49,7 @@ class RealKit(UiBase):
             "slot_empty": (8, 8), "slot_selected_empty": (8, 8), "button": (10, 10),
             "button_hover": (10, 10), "button_pressed": (10, 10), "focus_ring": (6, 6), "line_edit": (8, 8),
             "scroll_track": (6, 6), "scroll_grabber": (6, 8), "check_off": (9, 9), "check_on": (9, 9),
+            "check_off_dark": (9, 9), "check_on_dark": (9, 9),
             "arrow_down": (7, 4), "radio_off": (7, 7), "radio_on": (7, 7),
             "clock_moon": (7, 7), "clock_sun": (7, 7),
             "meter_health": (7, 7), "meter_thirst": (7, 7), "meter_hunger": (7, 7), "meter_energy": (7, 7),

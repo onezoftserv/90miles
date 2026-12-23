@@ -6,7 +6,8 @@ extends Node
 ## Saves title.png and recuerdos.png (the staged profile: level 3, five runs, five keepsakes open
 ## and one chosen, carried skills, points and the log), closed.png and boost.png (a closed keepsake and a boost
 ## under the focus), finales.png and finales_unread.png, seen.png, seen_unseen.png, seen_way.png and seen_way_unseen.png (the other
-## sides), and empty.png (a new player's page).
+## sides), balsa_closed.png, balsa.png and balsa_flag.png (the raft's, before and after every boost is bought), and
+## empty.png (a new player's page).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SETTINGS_PATH: String = "user://capture_recuerdos_settings.cfg"
@@ -65,6 +66,16 @@ func _ready() -> void:
 		if page.seen_page.sights[i].keys.has("route_turtle"):
 			await _look_at(page.seen_page.buttons()[i], "seen_way.png")
 	await _look_at(page.seen_page.buttons()[-2], "seen_way_unseen.png")
+	page.show_side(RecuerdosScreen.PageSide.RAFT)
+	await _look_at(page.raft_page.buttons()[0], "balsa_closed.png")
+	for boost: StringName in Puntos.tuning().boosts:
+		page.perfil.boost_ranks[String(boost)] = Puntos.tuning().max_rank.get(boost, 1)
+	RaftShop.press(page.perfil, &"name_reina")
+	page.show_side(RecuerdosScreen.PageSide.KEEPSAKES)
+	await _frames(5)
+	page.show_side(RecuerdosScreen.PageSide.RAFT)
+	await _look_at(page.raft_page.buttons()[0], "balsa.png")
+	await _look_at(page.raft_page.buttons()[-2], "balsa_flag.png")
 	page.show_side(RecuerdosScreen.PageSide.KEEPSAKES)
 	page.show_profile(Perfil.load_from("user://nobody_recuerdos.cfg"))
 	await _frames(20)

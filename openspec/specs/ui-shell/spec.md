@@ -1192,12 +1192,12 @@ Each client SHALL draw a small mark (three dots drifting over the head) over eve
 - **THEN** no mark is drawn
 
 ### Requirement: Spoken meter lines
-When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or below 25, or their Calor rises above 50 or above 75, their character SHALL say one short handwritten line in the speech bubble over their head. When their thirst or hunger reaches 0 they SHALL say a line that names it as what is killing them (at least two lines each), and while either is at 0 that line is said in place of any Salud line. The heat lines name a roof or the water, and never a palm as shade. The lines are content (`game/resources/dialogue/meter_voices.tres`): at least three per meter and step, in Spanish with the spoken contractions and in English, some of them hints about what to do. The nth time a player says a step, the variant is (run seed + the player's look slot + n) modulo the number of variants, so the same line is never said twice running. Every peer works this out from the meters the host replicates and shows the line over the speaker, so teammates see it; nothing is sent for it and it never changes the simulation. A solo player, offline, sees their own lines the same way.
+When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or below 25, or their Calor rises above 50 or above 75, their character SHALL say one short handwritten line in the speech bubble over their head. When their thirst or hunger reaches 0 they SHALL say a line that names it as what is killing them (at least two lines each), and while either is at 0 that line is said in place of any Salud line. The heat lines name a roof or the water, and never a palm as shade. The lines are content (`game/resources/dialogue/meter_voices.tres`): at least eight per meter and step and at least three for each wound, cure and swim, in Spanish with the spoken contractions and in English, some of them hints about what to do. Each set of lines SHALL start a run where a run's worth of them in a row (four) is what the host's player has not read, in the order they are written, or read the longest ago when all were, by the host's profile; every joiner gets those places, and how many times each player has spoken from each set, with the state of the run. The nth time a player speaks from a set, the variant is (the set's start + the player's look slot + n) modulo the number of variants, a wound's set too, so the same line is never said twice running. In a run with no such places the start is the run seed. Every peer works this out from the meters the host replicates and shows the line over the speaker, so teammates see it; nothing is sent for a line and it never changes the simulation. Each peer keeps the lines its screen showed, its own player's and the others', in its profile when the run ends, is given up or is replaced by a new one. A solo player, offline, sees their own lines the same way, by their own profile.
 
 #### Scenario: A solo player gets thirsty
 - **GIVEN** a solo run, offline, with exactly 1 player whose meters are full
 - **WHEN** their thirst falls to 45
-- **THEN** a bubble over their own head shows one of the `thirst_50` lines in Spanish, the one the run seed picks, for the show time in the tuning
+- **THEN** a bubble over their own head shows one of the `thirst_50` lines in Spanish, the one the set starts at, for the show time in the tuning
 
 #### Scenario: Calor counts the other way
 - **GIVEN** a host and a client, both on their feet
@@ -1213,6 +1213,36 @@ When a living player's thirst, hunger, energy, Ánimo or Salud falls below 50 or
 - **GIVEN** one offline player whose thirst has just reached 0
 - **WHEN** their Salud falls past 50 and past 25
 - **THEN** they say `thirst_0` lines and no `health_50` or `health_25` line
+
+#### Scenario: Solo, many ways to be thirsty
+- **GIVEN** a solo player, offline
+- **WHEN** their thirst falls below 50 eight times in one run
+- **THEN** they say eight different lines, and each step of the other meters has as many
+
+#### Scenario: Solo, the next run goes on
+- **GIVEN** a solo player, offline, who said the first four `thirst_50` lines in their first run
+- **WHEN** their thirst falls below 50 in the next run
+- **THEN** they say the fifth, and the first four come back only once all the others were said
+
+#### Scenario: Solo, a run given up
+- **GIVEN** a solo player, offline, who said the first two `thirst_50` lines
+- **WHEN** they give the run up, start another and get thirsty
+- **THEN** they say the third, and the run given up is not counted
+
+#### Scenario: A guest, alone the next day
+- **GIVEN** a player whose profile holds the second to the fifth `heat_50` lines, read as a guest
+- **WHEN** they start a run of their own and the sun gets to them
+- **THEN** the set starts at the sixth line
+
+#### Scenario: A late joiner
+- **GIVEN** a host whose player was burnt twice before a client joined
+- **WHEN** the sun burns them again
+- **THEN** both screens show the third line of the set
+
+#### Scenario: Solo, burnt twice
+- **GIVEN** one offline player
+- **WHEN** the sun burns them, aloe cures it, and it burns them again
+- **THEN** the second `burnt` line is not the first one
 
 ### Requirement: Spoken meter lines never spam
 A step SHALL be said once and not again until the meter has climbed at least the re-arm margin above it. At least the cooldown SHALL pass between any two lines of one player, and at least the repeat time before the same player says the same step again; a step that falls due meanwhile waits and is said afterwards only if the meter is still below it, the lowest step first. A player who is downed, in a last stand, hidden, already under a speech bubble, or whose HUD shows a full screen says no line until that ends; a dead player says none. A meter already below a step when the player is first seen is not spoken about. The steps, the margin, both times, the settle time, the show time and the wrap width are data (`game/resources/meter_voice_tuning.tres`). Solo, the rule is the same.
@@ -2659,3 +2689,55 @@ A key or button named between brackets in any text SHALL be drawn as one key cap
 - **GIVEN** exactly 1 player, offline, using a gamepad, and a line with "[Cruz ↑]" at the end of a row
 - **WHEN** the row is broken
 - **THEN** the key is whole on one row
+
+### Requirement: The same news in other words
+What this peer's own player says on their own on every run SHALL have at least two other ways besides its first, in Spanish and in English: the landing line of each kind of island that has one, each level of the norte, each step of the last tide (the sandbar's and the buoy's), the line a weather starts with, lightning that falls near, each moment of the hurricane, the red tide and the king tide. A squall felt coming SHALL have at least nine. The texts other requirements quote for these are the first ways.
+
+When the player says one, the way SHALL be the first of those they never said, in this run or in an earlier one that ended, the first way before the others; with all said, the one said longest ago. What is said is kept with the run, saved with it, and goes to the profile when the run ends.
+
+Every way SHALL name the same thing, give the way to the same place, tell the same advice and take at most 120 characters. Each peer chooses for its own screen; nothing is sent and the run does not change. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, four runs
+- **GIVEN** exactly one player, offline, on a new profile
+- **WHEN** the norte's first level comes in each of four runs
+- **THEN** the first run says it as it always was, the second and the third in two other ways, and the fourth as the first
+
+#### Scenario: Solo, twice in a run
+- **GIVEN** exactly one player, offline, on whom two squalls fall on the same island
+- **WHEN** the second starts
+- **THEN** they do not say what they said at the first
+
+#### Scenario: Solo, the way to the place
+- **GIVEN** exactly one player, offline, on their second run to a reef with a blue hole
+- **WHEN** they land
+- **THEN** they speak of the hole in other words, and still say which way it lies
+
+### Requirement: The smoke, the crabs and the gull in other words
+What this peer's own player says of the first smoke seen inland, the line as the crabs leave their nest, and what a rider says of the gull on their head (as it lands there, on seeing it at sea, when it steals and when it leaves something) SHALL have at least two other ways besides the first, in Spanish and in English, chosen as in "The same news in other words". Each SHALL still say what the first does: that there are people by the smoke, that the crabs are stopped by water or fire, that the gull means land is near. The crabs' line fits the notice row. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the smoke of the next run
+- **GIVEN** exactly one player, offline, who said their line about the smoke in an earlier run
+- **WHEN** they see the smoke of people they have not met
+- **THEN** they say in other words that somebody is over there
+
+### Requirement: The lines that came back most have more ways
+What this peer's own player says of the norte's first two levels, of lightning close by and of the smoke of somebody not met yet SHALL have at least six ways each; of the norte's third level, five; and of the sea cave whose back is under water or has just dried, three each. On the crossing, the squall far off SHALL have at least six, the sargassum ahead five, what sank four and the hit the ropes took eight. The gull's tip, added to the notice of its first theft in a run, SHALL have at least four.
+
+The first is the plain one, and each peer's game SHALL show the first way its player has not read, in this run or an earlier one of their profile, then the one read longest ago, and keep it while it shows. A second hit the ropes take on one crossing is told in another way than the first.
+
+Every way SHALL tell the same fact and the same advice: that it only gets worse, that there is no water without sun, to get down, which way the people are, what the sargassum costs and gives, to shoo the gull or tie the bundle. All are in Spanish and English and spoken in Cuban. Nothing is sent and no rule changes. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the ropes on the next crossing
+- **GIVEN** a lone player whose ropes took part of two hits on a crossing
+- **WHEN** they take another on the next crossing
+- **THEN** the row tells it in a third way
+
+#### Scenario: Solo, the sargassum in six crossings
+- **GIVEN** a lone player who meets a mat of sargassum in each of six crossings
+- **WHEN** it is called
+- **THEN** the first five are told in five ways, the plain one first, and the sixth as the first
+
+#### Scenario: Solo, the gull robs a returning player
+- **GIVEN** a lone player robbed by a gull in an earlier run
+- **WHEN** a gull robs them for the first time in this one
+- **THEN** the notice names what it took and gives the same tip in other words

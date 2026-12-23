@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SinGasolinaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/stealth/sin_gasolina_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+wait_s = 60.0
+thirst_to = 70.0
+hunger_to = 50.0
+jabita = Dictionary[StringName, int]({
+&"compota": 1,
+&"milordo": 2
+})
+party_line = PackedStringArray("En la unidad te dieron agua con azúcar y un pan de la libreta.", "At the station they gave you sugar water and a ration-book roll.")
+waiting_line = PackedStringArray("Te sueltan en %s: andan buscando gasolina.", "They let you go in %s: they're out looking for gas.")
+soon_line = PackedStringArray("Ya casi te sueltan. Falta un cuño.", "They're about to let you go. One stamp missing.")
+gone_es = PackedStringArray("Se llevaron a %s. Con la gasolina que hay, no llegan lejos.", "%s va en la lancha. Vuelve en un rato, si aparece el cuño.", "Se llevaron a %s, y todavía iba discutiendo.")
+gone_en = PackedStringArray("They took %s. With the gas they've got, they won't get far.", "%s is on the patrol boat. Back in a while, if somebody finds the stamp.", "They took %s, still arguing.")
+self_es = PackedStringArray("No hay gasolina pa'l traslado. Agua con azúcar, y pa' la orilla.", "Se acabó la tinta del acta. Te dan agua y pan, y te sueltan hasta nuevo aviso.", "En la unidad te dieron lo que había: agua con azúcar. Rodríguez te devuelve.")
+self_en = PackedStringArray("No gas for the transfer. A glass of sugar water, and back to the beach.", "The report ran out of ink. Water, bread, and you're free until further notice.", "At the station they gave you what they had: sugar water. Rodríguez brings you back.")
+others_es = PackedStringArray("Soltaron a %s: no había gasolina pa'l traslado.", "Devolvieron a %s. En la unidad no aguantaban más sus chistes.", "%s está en la orilla otra vez. Faltaba un cuño y nadie sabía cuál.")
+jabita_line = PackedStringArray("La cocinera de la unidad te armó una jabita: dos milordos y una compota.", "The station's cook packed you a little bag: two milordos and a compote.")
+others_en = PackedStringArray("They let %s go: no gas for the transfer.", "They sent %s back. The station couldn't take any more of the jokes.", "%s is on the beach again. A stamp was missing and nobody knew which.")

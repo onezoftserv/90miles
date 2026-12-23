@@ -3,10 +3,12 @@ extends GutTest
 ## who joined late, in real shells over ENet (ShellHarness) on a short journey's last island: Tomás has
 ## asked to stay there. Yuni and Papo leave on the raft; Tito stays with him and dies on the sand, which
 ## ends the run with Tomás still on the island. He stayed of his own will, so all three read his wave.
-## Before, the clients counted him lost and left it out.
+## Before, the clients counted him lost and left it out. The host has read this ending in an earlier run
+## (cada-llegada-su-cuento): all three read its second telling, the late joiner too.
 
 const LAST: StringName = &"coast_cay"
 const TOMAS: StringName = &"tomas"
+const LANDED: String = "ending_los_que_llegamos"
 const LAND_S: float = 40.0
 const SYNC_S: float = 10.0
 
@@ -31,6 +33,8 @@ func after_each() -> void:
 
 
 func test_everybody_reads_that_tomas_stayed() -> void:
+	# The host's profile, as the harness is about to open it.
+	Perfil.load_from(Perfil.path_beside(UserTmp.path("test_shell_harness_host.cfg"))).keep_ending(LANDED)
 	var host := shells.add_host("Yuni", func() -> int: return 7)
 	var papo := await shells.join_lobby("Papo")
 	assert_not_null(papo)
@@ -68,6 +72,9 @@ func test_everybody_reads_that_tomas_stayed() -> void:
 		var shown: RunSummary = (shell.screen as SummaryScreen).summary
 		assert_eq(shown.companion_fates.get(TOMAS), EndingRoleData.NpcEndState.STAYED, "%s: he stayed" % shell.session.local_name)
 		assert_eq(shown.companions_lost, 0)
+		assert_eq(shown.ending_telling, 1, "%s: the host's next telling" % shell.session.local_name)
+		var read: int = 0 if shell == tito else 1
+		assert_eq(Perfil.load_from(Perfil.path_beside(shell.settings_path)).times_read(LANDED, 1), read, "%s: kept by whoever read it" % shell.session.local_name)
 	assert_eq(_pages(papo), _pages(host), "the same pages for Papo")
 	assert_eq(_pages(tito), _pages(host), "and for Tito")
 

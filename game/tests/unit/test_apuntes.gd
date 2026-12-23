@@ -213,9 +213,11 @@ func test_solo_the_patrol_is_watched_only_with_the_eye_shut() -> void:
 	assert_true(keeper.apuntes.is_in_use(SOLDIER))
 	keeper.step(0.1)
 	assert_eq(keeper.aware_marks.size(), 0)
-	_state(soldier, &"POINT_SEARCH")
-	keeper.step(0.1)
-	assert_eq(keeper.aware_marks, [soldier.global_position] as Array[Vector2])
+	# cada-oficio-cumple: SEARCH is the walk to the point, POINT_SEARCH the look round once on it.
+	for heading: StringName in [&"SEARCH", &"POINT_SEARCH"]:
+		_state(soldier, heading)
+		keeper.step(0.1)
+		assert_eq(keeper.aware_marks, [soldier.global_position] as Array[Vector2], heading)
 	keeper.apuntes.toggle(SOLDIER)
 	keeper.step(0.1)
 	assert_eq(keeper.aware_marks.size(), 0, "a note kept out of use marks nothing")

@@ -20,13 +20,13 @@ const PLANTS: StringName = &"plants"
 const KEPT: Dictionary[StringName, Array] = {
 	WALK: [&"islands_reached", &"headings", &"needle_declined"],
 	RECORD: [&"flags", &"creature_counts", &"kills", &"launches", &"claims"],
-	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
+	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"keepsakes_heard", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
-	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_vision_doses",
+	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_poison_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
 		&"promise_health", &"free_revives", &"free_revive_spent", &"morale_drain_factor", &"thirst_boost_factor", &"thirst", &"hunger",
-		&"heat", &"energy", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
-		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed",
+		&"heat", &"energy", &"rested", &"morale", &"health", &"wetness", &"vision_left_s", &"sunstroke", &"hallucinating",
+		&"bleeding_left_s", &"burn_left_s", &"stung_left_s", &"poison_left_s", &"poison_span_s", &"health_owed", &"gains_taken",
 		&"status_flags", &"downed_time_left_s", &"downed", &"last_stand", &"came_back"],
 	OFICIO: [&"_learned", &"_lent"],
 	PRACTICA: [&"_xp", &"_own"],
@@ -49,7 +49,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"_told"],
 	&"Npcs/Companions": [],
 	&"Npcs/SignTalk": [&"said", &"_told"],
-	&"Npcs/Noticias": [&"spoken", &"chatted", &"mourning", &"gone"],
+	&"Npcs/Noticias": [&"spoken", &"aired", &"chatted", &"mourning", &"gone"],
 	&"Npcs/CharlaDeMar": [&"said"],
 	&"Npcs/Leccion": [&"_progress", &"_charts_given"],
 	&"Npcs/Choices": [],
@@ -83,7 +83,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	LIBRETA: [&"lines", &"run_seed"],
 	APUNTES: [&"table", &"version"],
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
-	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"_note_for", &"roles", &"trade",
+	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
 		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"sea_talk", &"_cells", &"_talking_to",
 		&"_errand_text"],
@@ -109,10 +109,11 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Lectura": [&"travel", &"session", &"sign_note", &"sent_count", &"_queue", &"_paper"],
 	&"Botella": [&"travel", &"session", &"tuning", &"sign_note", &"sent_count", &"_marker", &"_paper"],
 	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen", &"_post_on", &"_post_cell"],
-	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"_closed", &"_reading",
-		&"_guest", &"_begun", &"_taken_up"],
+	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"unread", &"kept_read", &"_closed", &"_reading",
+		&"_guest", &"_begun", &"_taken_up", &"_opening"],
 	&"Apuntes": [&"libreta_keeper", &"session", &"table", &"apuntes", &"watching", &"aware_marks", &"landing_marks"],
-	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s"],
+	&"Album": [&"session", &"perfil", &"_look_left_s", &"_quiet_left_s", &"_line_left_s", &"_line_up_s", &"_line_shown",
+		&"_line_warns", &"_bubble", &"_again", &"_fade"],
 	&"Lugares": [&"libreta_keeper", &"_look_left_s"],
 	&"Recuerdos": [&"session", &"perfil", &"_opening", &"_closed", &"_body"],
 }
@@ -129,6 +130,8 @@ const TIMED: Array[StringName] = [&"meter", &"rate_per_s", &"time_left_s", &"cau
 const RESULT: Array[StringName] = [&"route_id", &"integrity", &"broken", &"drift_offset_tiles", &"riders", &"maximum",
 	&"fittings", &"launched", &"stove", &"caught", &"tubes_left", &"floats_worn"]
 const SLOT: Array[StringName] = [&"item_id", &"count", &"uses_left", &"spoil_left_s", &"worn"]
+## cada-oficio-cumple: in each stack, whether its item spoiled when the run was kept.
+const SPOILS: StringName = &"spoils"
 const ENTRY: Array[StringName] = [&"layout_id", &"index", &"off_graph"]
 
 
@@ -198,6 +201,10 @@ static func put(travel: IslandTravel, from: Dictionary) -> void:
 		var values: Variant = kept.get(part)
 		if thing != null and values is Dictionary and not OWN.has(part):
 			fields_in(thing, values, KEPT[part])
+	# el-cuerpo-no-se-repite: the lines go on after those said before the run was left.
+	var recuerdos := RecuerdosKeeper.of(travel.session)
+	if recuerdos != null:
+		travel.session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, recuerdos.said_place, GameState.content)
 	# la-misma-mar: the next crossing goes on from the number it would have had.
 	Crossing.follow_serial(travel.session, travel.session.run_record.launched())
 	travel.history.entries.clear()
@@ -210,6 +217,7 @@ static func put(travel: IslandTravel, from: Dictionary) -> void:
 	var oficio := Oficio.of(_body(travel))
 	if oficio != null:
 		oficio._changed()
+	LibretaKeeper.of(travel.session).go_on()
 
 
 ## The object that part `part` of a run is, or null when this run has none; `of` is whose, for a part of OWN.
@@ -284,15 +292,26 @@ static func stacks_out(slots: Array[InventorySlot]) -> Array[Dictionary]:
 	for slot: InventorySlot in slots:
 		var stack: Dictionary = fields_out(slot, SLOT)
 		stack[&"bundle"] = stacks_out(slot.bundle)
+		stack[SPOILS] = _spoil_s(slot.item_id) > 0.0
 		out.append(stack)
 	return out
 
 
+# cada-oficio-cumple: the seconds the item `id` keeps for, 0 for one that never spoils.
+static func _spoil_s(id: StringName) -> float:
+	var item := GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
+	return item.spoil_s if item != null else 0.0
+
+
+## cada-oficio-cumple: food kept by a build in which it did not spoil has no freshness written down, and is
+## fresh now, not rotten. A file from before `SPOILS` tells no rotten fish from it, and is given both fresh.
 static func stacks_in(stacks: Array) -> Array[InventorySlot]:
 	var out: Array[InventorySlot] = []
 	for stack: Dictionary in stacks:
 		var slot := InventorySlot.new()
 		fields_in(slot, stack, SLOT)
+		if slot.spoil_left_s <= 0.0 and not stack.get(SPOILS, false):
+			slot.spoil_left_s = _spoil_s(slot.item_id)
 		slot.bundle = stacks_in(stack[&"bundle"])
 		out.append(slot)
 	return out

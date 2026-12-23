@@ -99,12 +99,19 @@ const SPEC_IDS: PackedStringArray = [
 	# hull, a river, a lighthouse, an old garden and the cay where no compass settles; a loose door, a rocking
 	# chair and the pebbles of a quarry; a cup ready, a trap full, a box that lands, the view from the tower,
 	# the next act, a crew that swims, something put on; and a thing taken down or taken by the storm.
+	# 2026-12-23, change entre-socios: re-pinned on purpose, the bank gains what friends do together: a rope
+	# hauled in and made fast, the blow the ropes take, a throw caught or landed on a head, the hand game, a
+	# stowaway and whoever turns up, and the raft in tow.
+	# 2026-12-23, change los-menus-contestan: re-pinned on purpose, the bank gains what the menus and the
+	# papers never said: a note put down, the storyteller's card, a line written in the libreta, a run put
+	# away for later, nobody at the other end, the host's line that drops, and one small wave and four plucks
+	# to hear a volume by.
 	"act_change", "album_new", "all_better", "almendron_motor", "almendron_start", "anima_gust", "arrival",
 	"back_up", "bag_full", "balsa_saluda", "bandage", "bees", "begin_trip", "belly_turn", "big_splash",
 	"bird_chirp", "birds_day", "bleed_start", "boat_horn", "booby_honk", "boot_step", "boss_rage", "boss_sting",
-	"boss_won", "botija_note", "box_lands", "build_done", "campana_boya", "care_done", "casuarinas", "caught_small",
-	"cave_drip", "chest_open", "choice_open", "climb_aboard", "coco_thud", "colony", "colony_stir", "come_up",
-	"compass_rattle", "cork_pop", "crab_click", "crab_feet", "crab_quit", "crab_scurry", "crabs_march",
+	"boss_won", "botija_note", "box_lands", "build_done", "campana_boya", "card_in", "care_done", "casuarinas",
+	"caught_small", "cave_drip", "chest_open", "choice_open", "climb_aboard", "coco_thud", "colony", "colony_stir",
+	"come_up", "compass_rattle", "cork_pop", "crab_click", "crab_feet", "crab_quit", "crab_scurry", "crabs_march",
 	"creature_death", "croc_rise", "croc_snap", "cup_ready", "current_pull", "cutter_siren", "cyclone_gone",
 	"cyclone_howl", "cyclone_warn", "deck_break", "deck_creak", "dial_tick", "died", "dive_under", "dog_bark",
 	"dog_growl", "dog_huff", "dog_wag", "dolphin_chatter", "dolphin_talk", "drink_gulp", "drone_buzz", "drop_plop",
@@ -115,33 +122,36 @@ const SPEC_IDS: PackedStringArray = [
 	"generator_hum", "gofast_motor", "great_lamp", "gringo_motor", "gringo_siren", "ground_crackle", "guamo",
 	"guard_free", "guard_grab", "guard_whistle", "gull_laugh", "gull_scream", "gull_squawk", "gulp_wings", "gust",
 	"habla_armonica", "habla_clarinete", "habla_corneta", "habla_fagot", "habla_flauta", "habla_ocarina",
-	"habla_peine", "habla_saxo", "habla_trombon", "habla_trompeta", "habla_tuba", "habla_violin", "hand_over",
-	"hat_off", "health_low", "heavy_drag", "heavy_drop", "heavy_lift", "hidden", "hit_big", "hit_fish", "hit_flesh",
-	"hit_metal", "hit_palos", "hit_rock", "hit_shell", "hull_groan", "hunger_low", "hurt_big", "hurt_drain",
-	"hurt_hit", "hutia_squeak", "informer_call", "jelly_sting", "jetski_motor", "keepsake_pick", "laguna",
-	"lancha_motor", "landing_tune", "lash_plank", "last_stand", "launch_raft", "leak_run", "leak_spurt", "lie_down",
-	"line_away", "line_bite", "line_creak", "line_run", "line_snap", "line_throw", "lock_give", "lock_wrong",
-	"locker_open", "look_out", "loose_door", "lost_them", "lost_tune", "loudhailer", "machete_cut", "manchineel",
-	"manglar", "map_close", "map_open", "maracas", "mate_down", "monte", "morale_down", "morale_up", "moray_bite",
-	"moray_rise", "mosquito_whine", "motor_catch", "munch", "murmullo", "music_boss", "music_danger", "music_night",
+	"habla_peine", "habla_saxo", "habla_trombon", "habla_trompeta", "habla_tuba", "habla_violin", "hand_count",
+	"hand_dare", "hand_draw", "hand_lost", "hand_over", "hand_shown", "hat_off", "health_low", "heavy_drag",
+	"heavy_drop", "heavy_lift", "hidden", "hit_big", "hit_fish", "hit_flesh", "hit_metal", "hit_palos", "hit_rock",
+	"hit_shell", "hull_groan", "hunger_low", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "informer_call",
+	"jelly_sting", "jetski_motor", "keepsake_pick", "laguna", "lancha_motor", "landing_tune", "lash_plank",
+	"last_stand", "launch_raft", "leak_run", "leak_spurt", "lie_down", "line_away", "line_bite", "line_creak",
+	"line_dropped", "line_run", "line_snap", "line_throw", "lock_give", "lock_wrong", "locker_open", "look_out",
+	"loose_door", "lost_them", "lost_tune", "loudhailer", "machete_cut", "manchineel", "manglar", "map_close",
+	"map_open", "maracas", "mate_down", "monte", "morale_down", "morale_up", "moray_bite", "moray_rise",
+	"mosquito_whine", "motor_catch", "munch", "murmullo", "music_boss", "music_danger", "music_night",
 	"music_night_criolla", "music_patrol", "music_title", "neon_buzz", "nest_stir", "net_cast", "net_cut",
-	"net_over", "night", "night_falls", "night_near", "no_north", "oar_pull", "oar_stroke", "out_of_breath",
-	"pack_howl", "paddle_dip", "page_turn", "palm_shake", "party_gone", "party_join", "patrol_alert", "patrol_calm",
-	"patrol_motor", "pelican_plunge", "pesquero_motor", "pickup", "picua_dart", "ping_mark", "plane_engine",
-	"plug_pop", "pot_bubble", "pot_stir", "prize", "prize_big", "promise_kept", "promise_made", "put_down",
-	"quarry_pebbles", "radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "radio_sintonia",
-	"raft_break", "raft_hit", "raft_refloat", "raid_near", "raid_over", "rain", "ram_crunch", "ranas", "recipe_new",
-	"reef_crackle", "refuse", "remora_suck", "rite_bell", "river_run", "roast_ready", "robbed", "rocking_chair",
-	"rompe_cerca", "rompiente", "rooster", "rope_slack", "rope_tie", "sail_cloth", "sail_rip", "sargassum_grab",
-	"scorch", "sea", "sea_day", "sea_laps", "sea_night", "sea_scoop", "sea_storm", "seat_in", "seat_out",
-	"self_down", "shark_lunge", "shark_off", "silbido", "sink_glug", "sizzle_on", "skill_up", "smoke_crackle",
-	"snake_hiss", "snore", "song_bolero", "song_guaguanco", "song_son", "spear_jab", "squeeze", "step_brush",
-	"step_mud", "step_rock", "step_steel", "step_wet", "step_wood", "stove_hiss", "sun_dizzy", "surf", "swell_call",
-	"swell_crash", "swim_party", "swim_stroke", "swing", "take_apart", "take_away", "thirst_low", "thunder",
-	"tide_ebb", "tide_flood", "tide_surge", "tired_low", "tool_break", "tower_moan", "trade_done", "trap_full",
-	"tromba", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef",
-	"tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "turtle_sigh", "ui_back",
-	"ui_move", "ui_press", "ui_slide", "ui_tick", "ui_toggle", "use_done", "wall_fall", "washed_off", "water_pour",
+	"net_over", "night", "night_falls", "night_near", "no_answer", "no_north", "note_shut", "oar_pull",
+	"oar_stroke", "out_of_breath", "pack_howl", "paddle_dip", "page_turn", "palm_shake", "party_gone", "party_join",
+	"patrol_alert", "patrol_calm", "patrol_motor", "pelican_plunge", "pencil_line", "pesquero_motor", "pickup",
+	"picua_dart", "ping_mark", "plane_engine", "plug_pop", "pot_bubble", "pot_stir", "prize", "prize_big",
+	"promise_kept", "promise_made", "put_down", "quarry_pebbles", "radio_concurso", "radio_faena", "radio_novela",
+	"radio_pelota", "radio_sintonia", "raft_break", "raft_hit", "raft_refloat", "raid_near", "raid_over", "rain",
+	"ram_crunch", "ranas", "recipe_new", "reef_crackle", "refuse", "remora_suck", "rite_bell", "river_run",
+	"roast_ready", "robbed", "rocking_chair", "rompe_cerca", "rompiente", "rooster", "rope_haul", "rope_slack",
+	"rope_tie", "rope_tight", "ropes_held", "run_kept", "sail_cloth", "sail_rip", "sample_ambience", "sample_music",
+	"sargassum_grab", "scorch", "sea", "sea_day", "sea_laps", "sea_night", "sea_scoop", "sea_storm", "seat_in",
+	"seat_out", "self_down", "shark_lunge", "shark_off", "silbido", "sink_glug", "sizzle_on", "skill_up",
+	"smoke_crackle", "snake_hiss", "snore", "song_bolero", "song_guaguanco", "song_son", "spear_jab", "squeeze",
+	"step_brush", "step_mud", "step_rock", "step_steel", "step_wet", "step_wood", "stove_hiss", "stowaway",
+	"sun_dizzy", "surf", "swell_call", "swell_crash", "swim_party", "swim_stroke", "swing", "take_apart",
+	"take_away", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "tired_low", "tool_break",
+	"toss_caught", "toss_missed", "tow_creak", "tower_moan", "trade_done", "trap_full", "tromba", "tun_tun",
+	"tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky",
+	"tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "turtle_sigh", "ui_back", "ui_move",
+	"ui_press", "ui_slide", "ui_tick", "ui_toggle", "use_done", "wall_fall", "washed_off", "water_pour",
 	"way_found", "wear_on", "well_down", "well_up", "whale_blow", "wind", "wings_up", "work_hammer", "work_leaf",
 	"work_rag", "work_sand", "work_saw", "work_wood",
 ]
@@ -204,6 +214,11 @@ const MUSIC_LOOPS: Array[StringName] = [
 ]
 ## la-banda: the scores that play once, over the summary's card, on the effects bus.
 const MUSIC_ONCE: Array[StringName] = [&"landing_tune", &"lost_tune"]
+## los-menus-contestan: what "Sonido" plays as a volume is turned goes by that volume.
+const SAMPLES: Dictionary[StringName, SoundData.Bus] = {
+	&"sample_ambience": SoundData.Bus.AMBIENCE,
+	&"sample_music": SoundData.Bus.MUSIC,
+}
 
 
 func test_loops_are_music_or_ambience_and_effects_are_effects_but_the_motor_warns() -> void:
@@ -213,6 +228,7 @@ func test_loops_are_music_or_ambience_and_effects_are_effects_but_the_motor_warn
 			expected = SoundData.Bus.MUSIC
 		if entry.stream.resource_path.begins_with(SoundBank.TALK_FOLDER):
 			expected = SoundData.Bus.TALK
+		expected = SAMPLES.get(entry.id, expected)
 		assert_eq(entry.bus, expected, "%s's bus" % entry.id)
 
 

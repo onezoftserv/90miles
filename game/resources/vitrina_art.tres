@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_recuerdos.png" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/journey_marks.png" id="marks"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_map.png" id="seen"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_raft.png" id="raft"]
 
 [sub_resource type="AtlasTexture" id="boost_aguante"]
 atlas = ExtResource("boosts")
@@ -33,4 +34,4 @@ boosts = Dictionary[StringName, Texture2D]({
 &"aguante": SubResource("boost_aguante"),
 &"cuero": SubResource("boost_cuero")
 })
-sides = Array[Texture2D]([ExtResource("keepsakes"), SubResource("side_endings"), ExtResource("seen")])
+sides = Array[Texture2D]([ExtResource("keepsakes"), SubResource("side_endings"), ExtResource("seen"), ExtResource("raft")])

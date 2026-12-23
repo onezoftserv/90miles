@@ -200,7 +200,8 @@ func _say(delta: float, live: Dictionary[int, bool]) -> void:
 			continue
 		if not ConditionCheck.can_speak(speaker):
 			continue
-		var text: String = pending.line.text_in(CoopSession.locale_of(session))
+		var locale: String = CoopSession.locale_of(session)
+		var text: String = OtrosOjos.say(session, pending.line.id, pending.line.text_in(locale), locale)
 		session.show_bubble(speaker, text)
 		said.append(pending.line.id)
 		said_by.append(pending.peer)

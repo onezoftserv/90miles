@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AlBateTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/net/al_bate_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+balls = Dictionary[StringName, float]({
+&"coco": 0.65,
+&"noni": 0.8,
+&"pelota": 1.0
+})
+bats = Array[StringName]([&"driftwood", &"hardwood", &"shovel_oar"])
+pitch_s = 0.9
+homer_s = 0.07
+hit_s = 0.18
+foul_s = 0.28
+homer_tiles = 10.0
+hit_tiles = 6.0
+foul_tiles = 3.0
+pull_deg = 40.0
+foul_deg = 100.0
+fly_s_per_tile = 0.16
+fly_least_s = 0.5
+hop_px = 22.0
+catch_tiles = 1.25
+strikes_out = 3
+animo = 4.0
+animo_every_s = 240.0
+noise_tiles = 4.0
+cue = PackedStringArray("¡Dale! %s", "Swing! %s")
+pitch_es = PackedStringArray("¡Ahí va la recta!", "¡Curva, y sin aviso!", "¡Dale, cuarto bate!", "¡Esta va con salitre!", "¡Al bate, que se acaba el día!")
+pitch_en = PackedStringArray("Here's the fastball!", "Curveball, no warning!", "Come on, cleanup hitter!", "This one's got salt on it!", "Batter up, we're losing daylight!")
+strike_es = PackedStringArray("¡Eso fue bola!", "Me dio el sol en la cara.", "El palo 'tá virao.", "¡Árbitro vendío!", "'Toy calentando.")
+strike_en = PackedStringArray("That was a ball!", "The sun was in my eyes.", "This stick is crooked.", "The ump's been bought!", "I'm warming up.")
+struck_out_es = PackedStringArray("Ponchao. Y sin desayunar.", "Ponchao. Que nadie se entere en el barrio.", "Tres strikes. Pido que revisen el video.")
+struck_out_en = PackedStringArray("Struck out. On an empty stomach, too.", "Struck out. Nobody tell the neighborhood.", "Three strikes. I want a video review.")
+foul_es = PackedStringArray("¡Foul! Pero sonó lindo.", "¡Pa'l público!", "¡Casi! Casi es una palabra muy cubana.")
+foul_en = PackedStringArray("Foul! Sounded pretty, though.", "Into the crowd!", "Almost! A very Cuban word, almost.")
+hit_es = PackedStringArray("¡Línea por el centro!", "¡Hit! ¡Corre, que yo miro!", "¡Le di! ¿Vieron? ¡Le di!", "¡Eso pica y se extiende!")
+hit_en = PackedStringArray("Line drive up the middle!", "Base hit! You run, I'll watch!", "I hit it! Did you see? I hit it!", "It bounces and it keeps going!")
+homer_es = PackedStringArray("¡Esa no la encuentra ni la Interpol!", "¡Esa llega a la Yuma primero que nosotros!", "¡Se fue! ¡Que mande algo cuando llegue!", "¡Botao! ¡Que alguien la traiga, que es la única!")
+homer_en = PackedStringArray("Not even Interpol finds that one!", "That one gets to la Yuma before we do!", "It's gone! It better send money home!", "Out of the park! Somebody fetch it, it's the only one!")
+out_es = PackedStringArray("¡Out! ¡Pa'l banco!", "¡La cogí! ¡Y con una mano!", "¡Out por regla, y por lindo!", "¡A mis manos no se les va na'!")
+out_en = PackedStringArray("Out! Have a seat!", "Got it! One-handed!", "Out by the rules, and with style!", "Nothing gets past these hands!")

@@ -10,7 +10,7 @@
 
 ## Decisions
 
-1. **All the lines, not a chosen few.** The writers that speak of the player's own body (a hot head, food stolen, a skill learned) stay silent by themselves once it is dead. What is left is what the party shares. A list of what a ghost may read would be one more thing to keep right with every new notice.
+1. **All the lines, not a chosen few.** The writers that speak of the player's own body (a hot head, food stolen, a skill learned) stay silent by themselves once it is dead, all but the hat's in a squall (`WornWatch`), which now asks. What is left is what the party shares. A list of what a ghost may read would be one more thing to keep right with every new notice.
 2. **The row stands beside the bag, not in it.** `RunHud` takes it out of the strip when it is made; the strip still says when it shows. No writer changes.
 3. **Over the ánima's window**, 2 px clear of it, with `HudNotice.stand_over`, as it already stands over the three hands.
 4. **The resting line goes.** What the coconut in a dead player's hand would do is no use to them.

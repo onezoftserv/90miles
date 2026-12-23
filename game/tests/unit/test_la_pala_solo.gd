@@ -124,7 +124,7 @@ func test_a_lone_player_digs_a_pit_and_sits_out_the_midday_sun_in_it() -> void:
 	assert_false(body.terrain.is_shaded(OPEN_SAND), "open sand has no shade")
 	var shovel: ItemData = GameState.content.get_entry(&"items", SHOVEL) as ItemData
 	var recipe := GameState.content.get_entry(&"recipes", &"hueco") as RecipeData
-	assert_eq(_prompt(), "[E] Cavar %s" % recipe.name_es, "the prompt offers to dig a pit")
+	assert_eq(_prompt(), "[E] Cavar %s (%d s)" % [recipe.name_es, int(recipe.time_s)], "the prompt offers to dig a pit, la-primera-pagina: and says how long")
 	_hold(recipe.time_s - 0.5)
 	assert_null(_pit(), "half a second short of the hold, no pit")
 	_hold(recipe.time_s)

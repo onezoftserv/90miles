@@ -7,7 +7,7 @@ plays stands with their feet at FEET (`scenes/shell/oficio_scene.gd`), so nothin
 place. No outside pack; no lettering, no real sign, no emblem.
 
 Also `mark_*.png` (11x11), what each line under the picture is about; `oficio_sello.png` (16x16), the list
-icon of the one oficio with no tool; `pinta_mirror.png` (36x40), the mirror of "Tu pinta", and `step_arrow.png`
+icon of the one oficio with no tool; `pinta_mirror.png` (36x42), the mirror of "Tu pinta", and `step_arrow.png`
 (5x7), the arrow at the ends of its rows.
 
 Usage: python3 -I tools/art/oficios.py [--out FOLDER]
@@ -307,8 +307,6 @@ def medico():
     rect(image, 0, 24, W, 1, "L")
     rect(image, 0, 25, W, 1, "x")
     rect(image, 0, 41, W, 1, "L")
-    for x in (31, 32, 33):
-        dot(image, x, 3, "s")
     tiles(image, 42, "E", "s", "a")
     # The cabinet: glass doors, one flask and a cobweb.
     shade_under(image, 5, 56, 26, "a")
@@ -635,8 +633,8 @@ SELLO = (
 STEP = ("1....", "111..", "1111.", "11111", "1111.", "111..", "1....")
 
 # The wardrobe's mirror of "Tu pinta", shown three times its size, as the figure in it is.
-MIRROR = (36, 40)
-MIRROR_FEET = (18, 35)
+MIRROR = (36, 42)
+MIRROR_FEET = (18, 37)
 
 
 def mirror():
@@ -650,10 +648,10 @@ def mirror():
     rect(image, 3, 3, w - 6, h - 6, "p")
     # The room it shows: the wall, its band and the floor.
     rect(image, 4, 4, w - 8, h - 8, "9")
-    rect(image, 4, 4, w - 8, 13, "M")
-    rect(image, 4, 17, w - 8, 1, "z")
-    rect(image, 4, 28, w - 8, 1, "7")
-    rect(image, 4, 29, w - 8, h - 33, "8")
+    rect(image, 4, 4, w - 8, 15, "M")
+    rect(image, 4, 19, w - 8, 1, "z")
+    rect(image, 4, 30, w - 8, 1, "7")
+    rect(image, 4, 31, w - 8, h - 35, "8")
     ellipse(image, MIRROR_FEET[0], MIRROR_FEET[1] - 1, 9, 2, "7")
     # The light on the glass.
     for x, long in ((7, 9), (9, 6), (27, 5)):

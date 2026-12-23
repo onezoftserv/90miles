@@ -93,7 +93,7 @@ func test_in_a_run_it_goes_when_it_rests_and_comes_back_as_it_moves() -> void:
 
 
 func test_the_program_opens_on_the_titles_picture() -> void:
-	var path: String = str(ProjectSettings.get_setting(BOOT + "image"))
+	var path: String = str(ProjectFile.value(BOOT + "image"))
 	assert_false(bool(ProjectSettings.get_setting(BOOT + "use_filter")), "enlarged by whole pixels")
 	var picture: Image = (load(path) as Texture2D).get_image()
 	assert_eq(picture.get_size(), DisplayFit.BASE_SIZE)

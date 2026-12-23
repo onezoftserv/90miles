@@ -29,6 +29,8 @@ const EXTENSIONS: Array[String] = ["tres", "res"]
 var _root: String
 var _types: Dictionary[StringName, Script]
 var _cache: Dictionary[String, ContentData] = {}
+# Type -> its file names, once read. Only for the game's own folders, which never change while it runs.
+var _listed: Dictionary[StringName, PackedStringArray] = {}
 
 
 func _init(root: String = DEFAULT_ROOT, types: Dictionary[StringName, Script] = DEFAULT_TYPES) -> void:
@@ -42,6 +44,7 @@ func _init(root: String = DEFAULT_ROOT, types: Dictionary[StringName, Script] = 
 func thread_copy() -> ContentCatalog:
 	var copy := ContentCatalog.new(_root, _types)
 	copy._cache = _cache.duplicate()
+	copy._listed = _listed.duplicate()
 	return copy
 
 
@@ -68,6 +71,8 @@ func folder_path(type: StringName) -> String:
 
 ## Content file names in the folder of `type` (with extension), sorted.
 func list_files(type: StringName) -> PackedStringArray:
+	if _listed.has(type):
+		return _listed[type]
 	var files: PackedStringArray = []
 	var folder := folder_path(type)
 	if not has_type(type) or not DirAccess.dir_exists_absolute(folder):
@@ -76,6 +81,8 @@ func list_files(type: StringName) -> PackedStringArray:
 		if not entry.ends_with("/") and EXTENSIONS.has(entry.get_extension()):
 			files.append(entry)
 	files.sort()
+	if _root.begins_with("res://"):
+		_listed[type] = files
 	return files
 
 

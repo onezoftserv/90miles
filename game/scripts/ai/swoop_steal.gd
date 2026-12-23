@@ -108,16 +108,24 @@ func _find_target(creature: Creature, world: CreatureWorld) -> Node2D:
 	var best: Node2D = null
 	var best_dist: float = INF
 	var candidates: Array[Node2D] = []
+	# los-recuerdos-hablan: whoever's feather the gull would have swooped on without it.
+	var spared: PlayerBody = null
+	var spared_dist: float = INF
 	for item: WorldItem in world.food_pickups():
 		candidates.append(item)
 	for body: PlayerBody in world.players():
-		if CreatureWorld.carries_negator(creature.data, body):
+		if CreatureWorld.is_swimming(body) or body.inventory.held_food().is_empty():
 			continue
-		if not CreatureWorld.is_swimming(body) and not body.inventory.held_food().is_empty():
+		if not CreatureWorld.carries_negator(creature.data, body):
 			candidates.append(body)
+		elif body.global_position.distance_to(creature.nest) <= sight_px and creature.position.distance_to(body.global_position) < spared_dist:
+			spared = body
+			spared_dist = creature.position.distance_to(body.global_position)
 	for candidate: Node2D in candidates:
 		var dist: float = creature.position.distance_to(candidate.global_position)
 		if candidate.global_position.distance_to(creature.nest) <= sight_px and dist < best_dist:
 			best = candidate
 			best_dist = dist
+	if spared != null and spared_dist < best_dist:
+		spared.hear_keepsake(CreatureWorld.negator_of(creature.data, spared))
 	return best

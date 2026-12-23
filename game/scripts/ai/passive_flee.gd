@@ -262,7 +262,7 @@ func _hold_bay(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	var windup_s: float = maxf(data.windup_s, 0.05)
 	_windup_done_s += delta
 	creature.windup = clampf(_windup_done_s / windup_s, 0.0, 1.0)
-	if _windup_done_s >= windup_s - 0.0001:
+	if _windup_done_s >= windup_s + world.line_wait_s(from) - 0.0001:
 		world.pinch(from, data)
 		bites += 1
 		_windup_done_s = 0.0

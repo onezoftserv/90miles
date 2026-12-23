@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/shell/ending_stamp.tscn" id="2_stamp"]
 [ext_resource type="PackedScene" path="res://scenes/shell/lo_visto_page.tscn" id="3_seen"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_case.png" id="4_case"]
+[ext_resource type="PackedScene" path="res://scenes/shell/balsa_page.tscn" id="4_raft"]
 
 [node name="RecuerdosScreen" type="Control"]
 layout_mode = 3
@@ -153,6 +154,11 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
+[node name="RaftPage" parent="Panel/Box/Columns" instance=ExtResource("4_raft")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
 [node name="Note" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -173,6 +179,11 @@ text = "Finales"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Lo visto"
+
+[node name="RaftSide" type="Button" parent="Panel/Box/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "La balsa"
 
 [node name="Back" type="Button" parent="Panel/Box/Buttons"]
 unique_name_in_owner = true

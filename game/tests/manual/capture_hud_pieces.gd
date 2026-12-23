@@ -20,6 +20,7 @@ extends Node
 ##   phantoms   the figures of los aparecidos side by side, on the sand and in the water
 ##   resting_night, resting_siesta, resting_bed, resting_party   eyes closed: what a sleeper reads and sees
 ##   suertes_dared, suertes_hands   rock, paper, scissors with a friend
+##   watching   a dead player among the living; and taken, only when --only names it, one the coast guard rowed away
 ##   sky, sky_guided   the night sky window, with her charts and on her first ask
 ##   said, trade, choice, piece, locker, dials   the windows people and things open, set up at the player
 
@@ -583,10 +584,19 @@ func _resting() -> void:
 	await _frames(SETTLE_FRAMES)
 
 
+# Rowed away by the coast guard: how long until they let them go.
+func _taken() -> void:
+	var boat := (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol
+	CaptureRules.capture(_body, _body, boat)
+	CaptureScene.of(_shell.session).on_rowed_out([_body] as Array[PlayerBody], _body.position)
+	await _frames(SETTLE_FRAMES * 4)
+	await _save("taken")
+
+
 # The view of a dead player among the living: who they watch, what their hands can do, and whether they return.
 # The last one: the run does not go on from it.
 func _watching() -> void:
-	if not _wanted("watching"):
+	if not (_wanted("watching") or _only.has("taken")):
 		return
 	var session := _shell.session
 	session._add_player(5)
@@ -596,6 +606,8 @@ func _watching() -> void:
 	session.body(5).meters.health = 44.0
 	session.roster_updated.emit()
 	await _frames(4)
+	if _only.has("taken"):
+		await _taken()
 	_body.meters._die(DeathCause.OTHER)
 	await _frames(SETTLE_FRAMES * 4)
 	var hud := _shell.hud
@@ -661,7 +673,7 @@ func _windows() -> void:
 	if _wanted("trade"):
 		keeper.trade.panel.show_for(GameState.content.get_entry(&"npcs", &"tito") as NpcData, TraderData.of(&"tito"), _body)
 		keeper.trade.panel._move(1)
-		keeper.trade.panel.show_answer("Tú sabes que yo no cojo cualquier cosa, pero contigo hacemos una excepción, consorte.")
+		keeper.trade.panel.show_answer("Tú sabes que yo no cojo cualquier cosa, consorte.")
 		await _frames(8)
 		await _save("trade")
 		keeper.trade.panel.close()

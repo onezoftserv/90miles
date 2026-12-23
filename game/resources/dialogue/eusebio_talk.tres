@@ -307,8 +307,8 @@ ref_id = &"neblina"
 script = ExtResource("3_line")
 id = &"eusebio_noticias_neblina"
 speaker_id = &"eusebio"
-text_es = "No veo na'. Y que conste que hoy es verdad."
-text_en = "I can't see a thing. And let the record show that today it's true."
+text_es = "No veo na', y hoy es verdad. Así que apunto de oído."
+text_en = "I can't see a thing, and today it's true. So I'm taking notes by ear."
 emotion = 5
 slot = &"neblina"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
@@ -322,8 +322,8 @@ ref_id = &"caloron"
 script = ExtResource("3_line")
 id = &"eusebio_noticias_caloron"
 speaker_id = &"eusebio"
-text_es = "Con este calor hasta la vigilancia suda. Yo vigilo mejor sentao, a la sombra y con los ojos cerraos."
-text_en = "In this heat even vigilance sweats. I keep watch best sitting down, in the shade, with my eyes shut."
+text_es = "Yo vigilo mejor sentao, a la sombra y con los ojos cerraos. Es una técnica."
+text_en = "I keep watch best sitting down, in the shade, with my eyes closed. It's a technique."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
@@ -337,8 +337,8 @@ ref_id = &"ya_hay_acta"
 script = ExtResource("3_line")
 id = &"eusebio_noticias_acta"
 speaker_id = &"eusebio"
-text_es = "¿Planilla? Esa no la hice yo. Las mías llevan margen, y las firmo con cariño."
-text_en = "A form? That one wasn't mine. Mine have margins, and I sign them with affection."
+text_es = "¿Planilla? Esa no la hice yo. Las mías llevan margen, índice y dedicatoria."
+text_en = "A form? That one wasn't mine. Mine have margins, an index and a dedication."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
@@ -367,8 +367,8 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"eusebio_noticias_caloron_b"
 speaker_id = &"eusebio"
-text_es = "Con este sol se me borra la tinta. Qué alivio pa' to' el mundo."
-text_en = "This sun's fading my ink. What a relief for everybody."
+text_es = "El sudor me 'tá borrando el informe. Qué alivio pa' to' el mundo."
+text_en = "My sweat's smudging the report. What a relief for everybody."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
@@ -388,8 +388,94 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_noticias_murio"), SubResource("Line_eusebio_noticias_turbonada"), SubResource("Line_eusebio_noticias_turbonada_b"), SubResource("Line_eusebio_noticias_neblina"), SubResource("Line_eusebio_noticias_neblina_b"), SubResource("Line_eusebio_noticias_caloron"), SubResource("Line_eusebio_noticias_caloron_b"), SubResource("Line_eusebio_noticias_acta"), SubResource("Line_eusebio_noticias_acta_b")])
 
+[sub_resource type="Resource" id="Line_eusebio_call_notice_b_1"]
+script = ExtResource("3_line")
+id = &"eusebio_call_notice_b_1"
+speaker_id = &"eusebio"
+text_es = "¡Compañeros! Esa llegada ya consta en mi cuaderno, con buena letra."
+text_en = "Compañeros! That landing is already in my notebook, in neat handwriting."
+
+[sub_resource type="Resource" id="State_call_notice_b"]
+script = ExtResource("2_state")
+state = &"call_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_call_notice_b_1")])
+
+[sub_resource type="Resource" id="Line_eusebio_call_notice_c_1"]
+script = ExtResource("3_line")
+id = &"eusebio_call_notice_c_1"
+speaker_id = &"eusebio"
+text_es = "¡Compañeros! Presencia observada y anotada. La de la gaviota también."
+text_en = "Compañeros! Presence observed and noted. The seagull's, too."
+
+[sub_resource type="Resource" id="State_call_notice_c"]
+script = ExtResource("2_state")
+state = &"call_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_call_notice_c_1")])
+
+[sub_resource type="Resource" id="Line_eusebio_call_tell_b_1"]
+script = ExtResource("3_line")
+id = &"eusebio_call_tell_b_1"
+speaker_id = &"eusebio"
+text_es = "¡Compañero, que el lápiz ya tiene punta! ¿Y el detallito?"
+text_en = "Compañero, my pencil's sharp! Where's that little something?"
+
+[sub_resource type="Resource" id="Line_eusebio_call_tell_b_2"]
+script = ExtResource("3_line")
+id = &"eusebio_call_tell_b_2"
+speaker_id = &"eusebio"
+text_es = "¡Voy por la segunda página del informe! ¡Y la lancha lee rápido!"
+text_en = "I'm on page two of the report! And the patrol boat reads fast!"
+
+[sub_resource type="Resource" id="State_call_tell_b"]
+script = ExtResource("2_state")
+state = &"call_tell"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_call_tell_b_1"), SubResource("Line_eusebio_call_tell_b_2")])
+
+[sub_resource type="Resource" id="Line_eusebio_call_tell_c_1"]
+script = ExtResource("3_line")
+id = &"eusebio_call_tell_c_1"
+speaker_id = &"eusebio"
+text_es = "¡Un detallito, compañero, y yo no vi na' de na'!"
+text_en = "A little something, compañero, and I didn't see a thing!"
+
+[sub_resource type="Resource" id="Line_eusebio_call_tell_c_2"]
+script = ExtResource("3_line")
+id = &"eusebio_call_tell_c_2"
+speaker_id = &"eusebio"
+text_es = "¡Se me acaba la discreción, y la lancha 'tá al llegar!"
+text_en = "My discretion's running out, and the patrol boat's due any minute!"
+
+[sub_resource type="Resource" id="State_call_tell_c"]
+script = ExtResource("2_state")
+state = &"call_tell"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_call_tell_c_1"), SubResource("Line_eusebio_call_tell_c_2")])
+
+[sub_resource type="Resource" id="Line_eusebio_call_inform_b_1"]
+script = ExtResource("3_line")
+id = &"eusebio_call_inform_b_1"
+speaker_id = &"eusebio"
+text_es = "¡Guardia! ¡Novedad en el cayo! ¡Y apunten que avisó Eusebio!"
+text_en = "Guard! Incident on the cay! And write down that Eusebio called it in!"
+
+[sub_resource type="Resource" id="State_call_inform_b"]
+script = ExtResource("2_state")
+state = &"call_inform"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_call_inform_b_1")])
+
+[sub_resource type="Resource" id="Line_eusebio_call_inform_c_1"]
+script = ExtResource("3_line")
+id = &"eusebio_call_inform_c_1"
+speaker_id = &"eusebio"
+text_es = "¡Guardia! ¡Aquí! ¡Tengo la hora, el lugar y el número de zapato!"
+text_en = "Guard! Over here! I've got the time, the place and the shoe size!"
+
+[sub_resource type="Resource" id="State_call_inform_c"]
+script = ExtResource("2_state")
+state = &"call_inform"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_call_inform_c_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"eusebio"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_notice_b"), SubResource("State_call_notice_c"), SubResource("State_call_tell_b"), SubResource("State_call_tell_c"), SubResource("State_call_inform_b"), SubResource("State_call_inform_c")])
 id = &"eusebio_talk"

@@ -18,8 +18,12 @@ extends Control
 ## lo-visto: "Lo visto" turns it to a third side, the cays and the ways off seen and still to see (LoVistoPage).
 ## la-vitrina: every row has its picture (RowPicture, VitrinaArt), what is closed as a dark shape; the one looked
 ## at stands in a glass case over its words; the level, the points and the log's heading are drawn, not only said.
+## la-balsa-con-nombre: "La balsa" turns it to a fourth, the names and the things to fly that points buy once
+## every boost is bought (BalsaPage); its button has the badge from then until the first one is bought.
 
 signal back_requested
+## la-balsa-con-nombre: the raft's page changed what the raft is called or what flies on it (already saved).
+signal raft_changed
 
 const ART: VitrinaArt = preload(VitrinaArt.STANDARD_PATH)
 ## la-vitrina: how large the thing in the case is drawn, in whole pixels of its own.
@@ -27,8 +31,8 @@ const CASE_SCALE: float = 2.0
 ## A keepsake's row, with a check box or without one.
 const ROW_PX: float = 19.0
 
-## The three sides of the page. "Finales" and "Lo visto" lead to theirs, and on it to "Recuerdos".
-enum PageSide { KEEPSAKES, ENDINGS, SEEN }
+## The four sides of the page. "Finales", "Lo visto" and "La balsa" lead to theirs, and on it to "Recuerdos".
+enum PageSide { KEEPSAKES, ENDINGS, SEEN, RAFT }
 
 ## la-bulla: the page turning as it opens or a boost is given back, and the chime of a choice.
 const PAGE_SOUND: StringName = &"page_turn"
@@ -44,10 +48,13 @@ const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
 const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
 const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
+## cada-oficio-cumple: a guest's own level eases nothing in somebody else's run.
+const LEVEL_OF_HOST: String = "En la partida de otro cuenta el nivel del anfitrión."
 const ONE_LEVEL: String = "un nivel"
 const LEVELS: String = "%s niveles"
 const COUNT_WORDS: PackedStringArray = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
-const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Milla más lejana: %d de %d"
+## cada-oficio-cumple: the runs that landed, with this player alive or not (the log says which).
+const RECORD_LINE: String = "Travesías: %d · Llegaron: %d · Milla más lejana: %d de %d"
 ## la-bitacora: the creature album's count, after the record.
 const ALBUM_PART: String = " · Álbum: %d de %d"
 const RECORD_NONE: String = "Todavía no has salido al mar."
@@ -66,6 +73,8 @@ const BACK_TEXT: String = "Volver"
 ## los-puntos: the points heading, a boost's row and its give-back button.
 const POINTS_LINE: String = "Puntos: %d"
 const POINTS_DONE: String = "Puntos: %d. Ya lo compraste todo."
+## la-balsa-con-nombre: every boost bought, and the raft's page still sells.
+const POINTS_RAFT: String = "Puntos: %d. Gástalos en la balsa."
 const BOOST_TEXT: String = "%s %d/%d"
 const REFUND_TEXT: String = "−"
 ## la-bitacora: the last runs, newest first.
@@ -84,6 +93,7 @@ const COST_OWNED: String = "Ya es tuyo. Con − te devuelven %d puntos."
 ## lo-ganado: the endings' side of the page.
 const ENDINGS_HEADING: String = "Finales"
 const SEEN_HEADING: String = "Lo visto"
+const RAFT_HEADING: String = "La balsa"
 const ENDINGS_NOTE: String = "Has leído %d de %d. Los que faltan dicen cómo se llega."
 const ENDINGS_ALL_NOTE: String = "Ya los leíste todos."
 const UNREAD_NAME: String = "¿?"
@@ -132,6 +142,8 @@ var _news: Array[StringName] = []
 @onready var turn_button: Button = %Turn
 @onready var seen_button: Button = %Seen
 @onready var seen_page: LoVistoPage = %SeenPage
+@onready var raft_button: Button = %RaftSide
+@onready var raft_page: BalsaPage = %RaftPage
 @onready var stamp: EndingStamp = %Stamp
 @onready var endings_log: Label = %EndingsLog
 @onready var case_box: Control = %Case
@@ -144,6 +156,7 @@ var _news: Array[StringName] = []
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	heading.text = HEADING
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(back_requested.emit)
@@ -156,6 +169,9 @@ func _ready() -> void:
 		AfterWords.put(log_shown, rule, true)
 	turn_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.ENDINGS else PageSide.ENDINGS))
 	seen_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.SEEN else PageSide.SEEN))
+	raft_button.pressed.connect(func() -> void: show_side(PageSide.KEEPSAKES if side == PageSide.RAFT else PageSide.RAFT))
+	raft_page.changed.connect(_refresh)
+	raft_page.changed.connect(raft_changed.emit)
 
 
 ## Shows `shown` (this install's profile): the level, the record and the keepsakes. The first
@@ -221,6 +237,7 @@ func show_profile(shown: Perfil) -> void:
 		_boosts.add_child(row)
 	_list_endings()
 	seen_page.show_profile(shown)
+	raft_page.show_profile(shown)
 	_news.clear()
 	turn_page(false)
 	_look()
@@ -237,7 +254,7 @@ func show_profile(shown: Perfil) -> void:
 func _look() -> void:
 	if perfil == null:
 		return
-	if side != PageSide.SEEN:
+	if side == PageSide.KEEPSAKES or showing_endings:
 		_news.append_array(perfil.look_at(ending_ids if showing_endings else ids))
 	_mark_news(buttons(), ids)
 	_mark_news(ending_buttons(), ending_ids)
@@ -306,18 +323,21 @@ func turn_page(to_endings: bool) -> void:
 func show_side(to: PageSide) -> void:
 	var turned: bool = side != to
 	side = to
-	heading.text = [HEADING, ENDINGS_HEADING, SEEN_HEADING][to]
+	heading.text = [HEADING, ENDINGS_HEADING, SEEN_HEADING, RAFT_HEADING][to]
 	turn_button.text = HEADING if to == PageSide.ENDINGS else ENDINGS_HEADING
 	seen_button.text = HEADING if to == PageSide.SEEN else SEEN_HEADING
+	raft_button.text = HEADING if to == PageSide.RAFT else RAFT_HEADING
 	turn_button.icon = ART.sides[PageSide.KEEPSAKES if to == PageSide.ENDINGS else PageSide.ENDINGS]
 	seen_button.icon = ART.sides[PageSide.KEEPSAKES if to == PageSide.SEEN else PageSide.SEEN]
+	raft_button.icon = ART.sides[PageSide.KEEPSAKES if to == PageSide.RAFT else PageSide.RAFT]
 	for part: Control in [_list, _boosts, level, record, log_label] as Array[Control]:
 		part.visible = to == PageSide.KEEPSAKES
 	_endings_side.visible = to == PageSide.ENDINGS
 	stamp.visible = to == PageSide.ENDINGS
 	case_box.visible = to == PageSide.KEEPSAKES
-	_about.visible = to != PageSide.SEEN
+	_about.visible = to == PageSide.KEEPSAKES or to == PageSide.ENDINGS
 	seen_page.visible = to == PageSide.SEEN
+	raft_page.visible = to == PageSide.RAFT
 	if not turned:
 		return
 	AudioManager.play_sfx(PAGE_SOUND)
@@ -325,6 +345,10 @@ func show_side(to: PageSide) -> void:
 	_refresh()
 	if to == PageSide.SEEN:
 		seen_page.take_focus()
+		return
+	if to == PageSide.RAFT:
+		raft_page.refresh()
+		raft_page.take_focus()
 		return
 	var open: PackedStringArray = PackedStringArray()
 	if perfil != null:
@@ -336,11 +360,12 @@ func show_side(to: PageSide) -> void:
 
 ## sin-regalo: what Experiencia `level` eases, in the tuning's numbers, and how a run moves it:
 ## "Sed y hambre −9%, coco y madera +75% por isla, ..." at level 3. The shares are the islands'
-## own, so the late islands stay thinner than the early ones.
+## own, so the late islands stay thinner than the early ones. cada-oficio-cumple: and whose level counts in
+## somebody else's run.
 static func easing_text(level: int) -> String:
 	var tuning := Experiencia.tuning()
 	var at: int = Experiencia.clamp_level(level, tuning)
-	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
+	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)] + " " + Habla.t(LEVEL_OF_HOST)
 	if at <= 0:
 		return Habla.t(EASING_NONE) + " " + steps
 	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
@@ -415,6 +440,8 @@ func toggle(id: StringName) -> bool:
 	_refresh()
 	if now != was:
 		AudioManager.play_sfx(PICK_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	if not was and not now and perfil.has_keepsake(id):
 		note.text = Habla.t(FULL_NOTE) % Recuerdos.MAX_CHOSEN
 	return now
@@ -513,6 +540,8 @@ func buy_boost(boost: StringName) -> bool:
 	_refresh()
 	if bought:
 		AudioManager.play_sfx(PICK_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	return bought
 
 
@@ -523,6 +552,8 @@ func refund_boost(boost: StringName) -> bool:
 	_refresh()
 	if given:
 		AudioManager.play_sfx(PAGE_SOUND)
+	else:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 	return given
 
 
@@ -535,8 +566,9 @@ func _give_back(boost: StringName, buy: Button) -> void:
 
 func _refresh() -> void:
 	if perfil != null:
-		points.text = Habla.t(POINTS_LINE if Puntos.left_to_buy(perfil) else POINTS_DONE) % perfil.puntos
+		points.text = Habla.t(POINTS_LINE if Puntos.left_to_buy(perfil) else POINTS_RAFT if RaftShop.left_to_buy(perfil) else POINTS_DONE) % perfil.puntos
 		_points_bar.level = perfil.puntos
+		NewBadge.show_on(raft_button, RaftShop.can_start(perfil) and side != PageSide.RAFT)
 		var boost_list: Array[StringName] = Puntos.tuning().boosts
 		var shown_boosts := boost_buttons()
 		for i: int in mini(shown_boosts.size(), boost_list.size()):
@@ -557,6 +589,9 @@ func _refresh() -> void:
 		shown_buttons[i].icon = get_theme_icon(&"checked" if perfil.chosen().has(ids[i]) else &"unchecked", CHECK_THEME) if open else null
 	if side == PageSide.SEEN:
 		note.text = seen_page.note()
+		return
+	if side == PageSide.RAFT:
+		note.text = raft_page.note()
 		return
 	if showing_endings:
 		var read: int = Finales.seen(perfil)

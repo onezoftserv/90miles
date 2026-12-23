@@ -21,6 +21,9 @@ const PATH: String = "res://resources/overboard_tuning.tres"
 ## The fish-out point's priority among the jobs in reach: above the pull handle of the swimmer
 ## beside it (the thing sinks in seconds; the swimmer can still be pulled after).
 @export var grab_priority: int = 4
+## bota-algo: the same for a thing thrown over to make room: under what they made it for and a swimmer, over the
+## lashing and the paddles, which are always in reach (a leak and a fish on the line go first by `AdriftPoint.usable_by`).
+@export var thrown_priority: int = 1
 ## It blinks through its last seconds.
 @export var blink_s: float = 2.0
 ## At most this many things float at once (the oldest sinks first).
@@ -30,6 +33,10 @@ const PATH: String = "res://resources/overboard_tuning.tres"
 ## Spanish then English: the line a rider reads when what they held went into the water, and when
 ## it sank.
 @export var dropped: PackedStringArray = PackedStringArray()
+## lo-que-dice-la-mar: the same when they went in because the vessel broke: nothing to climb back on.
+@export var dropped_broken: PackedStringArray = PackedStringArray()
+## The same when what carried them is alive (the turtle) and dived.
+@export var dropped_dived: PackedStringArray = PackedStringArray()
 @export var sank: PackedStringArray = PackedStringArray()
 
 static var _standard: OverboardTuning = null

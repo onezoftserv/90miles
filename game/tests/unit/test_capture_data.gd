@@ -156,7 +156,10 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 	for entry: DialogueStateData in scene.states:
 		if not by_state.has(entry.state):
 			by_state[entry.state] = []
-		by_state[entry.state].append(entry)
+		# otra-planilla (2026-12-23): entries with the same priority and conditions are ways to say the same;
+		# the table counts each once, by its plain way.
+		if not by_state[entry.state].any(func(kept: DialogueStateData) -> bool: return kept.priority == entry.priority and kept.conditions == entry.conditions):
+			by_state[entry.state].append(entry)
 	# por-que-vinieron (2026-12-22): one more state for each thing that brings the guard, read after the act.
 	assert_eq(by_state.keys().size(), 4 + PatrolData.ALERT_CAUSES.size() - 1)
 	for state: StringName in [&"open", &"act", &"plea", &"outcome"]:

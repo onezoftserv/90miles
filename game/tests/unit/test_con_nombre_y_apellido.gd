@@ -92,6 +92,25 @@ func test_friends_side_by_side_have_their_names_one_over_another() -> void:
 	assert_eq([tags[0].raised_px(), tags[2].raised_px()], [0.0, 0.0], "alone, each over their own head")
 
 
+# At the sea's north edge and in an island's top rows a raised name still touched, by a rounding, the one it had been
+# set on: it was raised to the same place for ever, and the game stood still.
+func test_no_two_places_keep_the_names_climbing() -> void:
+	var tags: Array[NameTag] = [_tag(40.0), _tag(60.0)]
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 90
+	for top: float in [-4096.0, 0.0, -512.0]:
+		for i: int in 400:
+			var y: float = top + dice.randf_range(4.0, 44.0)
+			(tags[0].get_parent() as Node2D).position = Vector2(200.0 + dice.randf(), y)
+			(tags[1].get_parent() as Node2D).position = Vector2(210.0 + dice.randf(), y + dice.randf_range(0.0, 10.0))
+			for tag: NameTag in tags:
+				tag.refresh()
+			var gap: float = tags[0].name_rect(tags[0].raised_px()).end.y - tags[1].name_rect(tags[1].raised_px()).position.y
+			if gap > 0.01:
+				fail_test("%f on %f" % [tags[0].global_position.y, tags[1].global_position.y])
+	assert_gt(tags[0].raised_px(), 0.0, "it got here, and the one behind stands higher")
+
+
 # "Space" stood in the middle of the Spanish, and the controls card called the same key "Espacio".
 func test_a_named_key_has_one_name_in_the_whole_game() -> void:
 	for physical: Key in InputLabels.NAMED_KEYS:

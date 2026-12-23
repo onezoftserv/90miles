@@ -42,6 +42,8 @@ const HUD_PANELS: Array[StringName] = [&"HudPanel", &"HudPanelThin", &"HudPanelT
 ## HUD pieces that are not HUD panels but that the interact prompt keeps clear of too (secret-cay's
 ## needle and note join it).
 const AVOID_GROUP: StringName = &"hud_avoid"
+## con-ojos-frescos: the clear pixels under a box that is drawn past its own rect.
+const CLEAR_PX: float = 1.0
 ## A HUD panel whose top is above this is one of the top windows (art-guardacostas D8).
 const TOP_WINDOW_Y: float = 20.0
 
@@ -285,6 +287,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var hands := SuertesRow.new()
 		hands.hud = self
 		add_child(hands)
+		var held := TakenWait.new()
+		held.hud = self
+		add_child(held)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -297,6 +302,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		party_marks.arrows = teammate_pointers
 		party_marks.to_hud = world_to_hud
 		party_marks.avoid = shout_avoid_rects
+		party_marks.spare = shout_spare_rects
+		prompt.plates = party_marks.plate_rects
 		party_marks.bind(session, local_peer_id)
 		wheel.pointed.connect(func() -> void: party_marks.point(device))
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
@@ -340,6 +347,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(call_windows, floats.get_index() + 1)
 	call_windows.to_hud = world_to_hud
 	call_windows.avoid = call_avoid_rects
+	call_windows.covered = screen_covered
 	call_windows.screen_shown = screen_shown
 	call_windows.bind(session, local_peer_id)
 	set_device(device)
@@ -434,6 +442,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.friends_back.connect(_on_friends_back)
 	Cangrejos.of(session).came.connect(_on_crab_came)
 	Llegadas.of(session).arrived.connect(_on_arrived)
+	SinGasolina.of(session).rowed_away.connect(_on_rowed_away)
+	SinGasolina.of(session).set_ashore.connect(_on_set_ashore)
+	SinGasolina.of(session).back_from_the_station.connect(_on_back_from_the_station)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -460,6 +471,7 @@ func _ready() -> void:
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
+	strip.danger_called = danger_called
 	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
 	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
@@ -686,7 +698,10 @@ func panel_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for box: PanelContainer in panel_boxes():
 		if HUD_PANELS.has(box.theme_type_variation) and box.is_visible_in_tree():
-			rects.append(box.get_global_rect())
+			# con-ojos-frescos: what is drawn of a box under its own rect, and a clear pixel, or the border of a
+			# bubble that stands right under it is hidden.
+			var under: float = box.get_theme_stylebox(&"panel").get_expand_margin(SIDE_BOTTOM)
+			rects.append(box.get_global_rect().grow_side(SIDE_BOTTOM, under + CLEAR_PX if under > 0.0 else 0.0))
 	for node: Node in get_tree().get_nodes_in_group(AVOID_GROUP):
 		var piece := node as Control
 		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree():
@@ -702,6 +717,11 @@ func panel_rects() -> Array[Rect2]:
 		var drawn: Rect2 = bar.call(&"drawn_rect")
 		if drawn.has_area():
 			rects.append(drawn)
+	# con-ojos-frescos: and the window of the dominoes table, whose overlay stands outside the session.
+	for node: Node in get_tree().get_nodes_in_group(RestOverlay.GROUP):
+		var rest := node as RestOverlay
+		if rest != null and session != null and rest.session == session and rest.table_shown():
+			rects.append(rest.table_rect())
 	return rects
 
 
@@ -745,13 +765,32 @@ func mate_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
-## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows.
+## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows. con-ojos-frescos: and of the prompt.
 func shout_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = mate_avoid_rects()
+	if prompt.is_visible_in_tree():
+		rects.append(prompt.prompt_rect())
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
 		rects.append(mark.rect)
 		if mark.name_rect.has_area():
 			rects.append(mark.name_rect)
+	return rects
+
+
+## con-ojos-frescos: and of the names over the friends' heads and this player's own figure, while there is a side
+## without them.
+func shout_spare_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if is_instance_valid(_local_body) and _local_body.is_visible_in_tree():
+		rects.append(prompt.body_rect(_local_body))
+	for node: Node in get_tree().get_nodes_in_group(NameTag.GROUP):
+		var tag := node as NameTag
+		if tag == null or not tag.is_visible_in_tree() or CoopSession.of(tag) != session:
+			continue
+		var words: Rect2 = tag.name_rect(tag.raised_px())
+		var on_screen: Rect2 = tag.get_global_transform_with_canvas() * Rect2(words.position - tag.global_position, words.size)
+		var from: Vector2 = world_to_hud(on_screen.position)
+		rects.append(Rect2(from, world_to_hud(on_screen.end) - from))
 	return rects
 
 
@@ -956,6 +995,14 @@ func recipe_lines(at_bench: bool) -> PackedStringArray:
 	return Recetario.lines(player, at_bench, _text, CoopSession.locale_of(session))
 
 
+## lo-armado-cumple: what each of the ground's recipes of `recipe_lines` is for, in the same order.
+func recipe_notes() -> PackedStringArray:
+	var player: PlayerBody = session.body(local_peer) if session != null else null
+	if player == null or session.off_island(local_peer):
+		return PackedStringArray()
+	return Recetario.about(player, false, CoopSession.locale_of(session))
+
+
 ## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
 ## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
 ## note covers it (`paper_over_rows`) or a screen is over the run.
@@ -997,12 +1044,18 @@ func crossing_off_journey() -> bool:
 ## the sign note's place; under the rows it covers nothing. Asked by name, `is_showing` and
 ## `card_rect`, so this HUD does not depend on it).
 func paper_over_rows() -> bool:
-	if sign_note.is_open():
+	return sign_note.is_open() or under_paper(ROWS_BAND)
+
+
+## con-ojos-frescos: whether a paper open over the run (a sign's note, the libreta's card, the night sky) lies on
+## `rect`, in HUD pixels. A small piece of the top gives way whole: half a dial at a paper's edge says nothing.
+func under_paper(rect: Rect2) -> bool:
+	if sign_note.is_open() and sign_note.card_rect().intersects(rect):
 		return true
 	for child: Node in get_children():
 		if child == sign_note or not child.has_method(&"card_rect") or not child.has_method(&"is_showing") or not child.call(&"is_showing"):
 			continue
-		if (child.call(&"card_rect") as Rect2).intersects(ROWS_BAND):
+		if (child.call(&"card_rect") as Rect2).intersects(rect):
 			return true
 	return false
 
@@ -1034,10 +1087,18 @@ func foot_y() -> float:
 	return notice.top_y()
 
 
-## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial)
-## lies over `place`, where a page of the libreta would be: the page waits for it, asked by name.
+## lo-justo: whether a window the player opened (the crafting list, the item's card, the quick-chat dial;
+## la-primera-pagina: a talk, a trade, any window they choose in) lies over `place`, where a page of the
+## libreta would be: the page waits for it, asked by name. A sign's note holds it wherever it lies, and so does
+## the run menu with its map, which stops nothing in co-op.
 func opened_over(place: Rect2) -> bool:
+	if not input_open() or sign_note.is_open():
+		return true
 	var opened: Array[Rect2] = []
+	for id: int in _open_lists:
+		var window := instance_from_id(id) as Control
+		if window != null and window.is_visible_in_tree() and window.has_method(&"panel_rect"):
+			opened.append(window.call(&"panel_rect"))
 	if craft_list.panel.is_visible_in_tree():
 		opened.append(craft_list.panel.get_global_rect())
 	if strip.card != null and strip.card.is_visible_in_tree():
@@ -1045,6 +1106,13 @@ func opened_over(place: Rect2) -> bool:
 	if wheel != null and wheel.visible:
 		opened.append(wheel.area())
 	return opened.any(func(window: Rect2) -> bool: return window.intersects(place))
+
+
+## la-primera-pagina: whether an interact press now has something to do: what the prompt names, or a note
+## or a window that takes it, the run menu too (asked by name: a page of the libreta is not put away by such a
+## press).
+func press_is_taken() -> bool:
+	return not input_open() or list_open or prompt.offers_press() or (is_instance_valid(_local_body) and _local_body.hud_holds_interact)
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.
@@ -1067,6 +1135,29 @@ func refresh_raft(locale: String) -> void:
 	if companion_badges != null:
 		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
 		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
+	# con-ojos-frescos: what a window opened over the left column would cut in two goes whole while it is open. Its
+	# place stays, or the next one would move up into the cut.
+	var windows: Array[Rect2] = _opened_windows()
+	if not staged:
+		raft_chip.modulate.a = 0.0 if _is_cut(raft_chip.get_rect(), windows) else 1.0
+	if companion_badges != null:
+		companion_badges.hide_under(windows)
+
+
+# The windows open over the run: the crafting list, a trade, a set piece, a raft's locker, a choice.
+func _opened_windows() -> Array[Rect2]:
+	var opened: Array[Rect2] = []
+	if craft_list.is_open():
+		opened.append(CraftList.window())
+	for id: int in _open_lists:
+		var window := instance_from_id(id) as HudHoldPanel
+		if window != null and window.is_visible_in_tree():
+			opened.append(window.panel_rect())
+	return opened
+
+
+static func _is_cut(place: Rect2, windows: Array[Rect2]) -> bool:
+	return windows.any(func(window: Rect2) -> bool: return window.intersects(place))
 
 
 ## The island whose launch line the objective row reads: `island_layout`, else the current island.
@@ -1253,6 +1344,34 @@ func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> vo
 		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
 
 
+# sin-gasolina: the coast guard rowed a friend away; whoever it took reads the wait instead.
+func _on_rowed_away(peer_id: int, nth: int) -> void:
+	if peer_id != local_peer:
+		_return_lines.append(SinGasolinaTuning.standard().of_gone(nth, session.player_name(peer_id), CoopSession.locale_of(session)))
+
+
+# sin-gasolina: the coast guard set somebody ashore again.
+func _on_set_ashore(peer_id: int, nth: int, jabita: bool) -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	_return_lines.append(words.of_self(nth, locale) if peer_id == local_peer else words.of_them(nth, session.player_name(peer_id), locale))
+	if jabita and peer_id == local_peer:
+		_return_lines.append(words.of_jabita(locale))
+
+
+# agua-con-azucar: the whole party was sent back, and the station's cook sent nobody off empty-handed.
+func _on_back_from_the_station() -> void:
+	var words: SinGasolinaTuning = SinGasolinaTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	if is_instance_valid(_local_body) and not _local_body.meters.dead:
+		# What was taken from them is on the row already: it is read first.
+		if _return_lines.is_empty() and notice.shown_priority() == HudNotice.Priority.ALERT:
+			_return_said = notice.shown_text()
+			_return_left_s = RETURN_READ_S
+		_return_lines.append(words.of_party(locale))
+		_return_lines.append(words.of_jabita(locale))
+
+
 func _say_return(key: StringName, named: String = "") -> void:
 	var line: String = _text.line(key, CoopSession.locale_of(session))
 	_return_lines.append(line if named.is_empty() else line % named)
@@ -1289,7 +1408,11 @@ func _on_animo_mark(word: String) -> void:
 		return
 	if not is_instance_valid(_local_body) or meters.shown() != _local_body.meters:
 		return
-	notice.show_line(_text.line(&"animo_mark", CoopSession.locale_of(session)) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+	var locale: String = CoopSession.locale_of(session)
+	# la-primera-pagina: visions come from the sun, a mushroom or the rum too, with Ánimo at 100: the notice
+	# says what they do, not a state of the meter.
+	var seeing: bool = word == meters.shown().animo.vision_word(locale)
+	notice.show_line(_text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 
 
 func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> void:
@@ -1314,6 +1437,8 @@ func _bind_local(player: PlayerBody) -> void:
 		player.fished.connect(_on_fished)
 	if not player.meters.free_revive_used.is_connected(_on_free_revive_used):
 		player.meters.free_revive_used.connect(_on_free_revive_used)
+	if not player.keepsake_acted.is_connected(_on_keepsake_acted):
+		player.keepsake_acted.connect(_on_keepsake_acted)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1323,6 +1448,7 @@ func _bind_local(player: PlayerBody) -> void:
 	craft_list.bind(player, session)
 	sign_note.bind(player, session)
 	needle.bind(player, session)
+	needle.covered = under_paper
 	note_label.bind(session)
 	_follow_practica(Practica.of(player))
 
@@ -1336,10 +1462,9 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var told: String = _text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)]
-	var tip: String = creature.theft_tip_en if locale.begins_with("en") else creature.theft_tip_es
-	if not tip.is_empty() and not _thieves_told.has(thief):
+	if creature.theft_tip_ways() > 0 and not _thieves_told.has(thief):
 		_thieves_told[thief] = true
-		told += " " + tip
+		told += " " + creature.theft_tip(locale, session.way_of("robo_%s" % thief, creature.theft_tip_ways()))
 	notice.show_line(told, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 
@@ -1356,6 +1481,11 @@ func _on_free_revive_used() -> void:
 	var tuning: PromesaTuning = PromesaTuning.standard()
 	notice.show_line(_text.line(&"medal_raised", CoopSession.locale_of(session)), MEDAL_LINE_S, HudNotice.Priority.ALERT)
 	PromiseMark.play_cue(tuning.kept_cue)
+
+
+# los-recuerdos-hablan: a keepsake of the local player's did its work, once a run.
+func _on_keepsake_acted(id: StringName) -> void:
+	notice.show_line(Recuerdos.acted_text(id), HudNotice.AUTO_S, HudNotice.Priority.NEWS)
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo

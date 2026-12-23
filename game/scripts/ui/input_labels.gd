@@ -31,6 +31,9 @@ const PAUSE_ACTION: StringName = &"pause"
 ## A stick or trigger pushed this far is in a hand, not drifting.
 const PUSHED: float = 0.5
 
+## What `arrow_label` leaves of a gamepad's "Cruz ↑".
+const ARROWS: PackedStringArray = ["↑", "↓"]
+
 ## Above this keycode Godot's keys are named keys (Shift, F11, arrows), not printed characters.
 const LAST_PRINTED_KEY: int = 0xFFFF
 
@@ -78,6 +81,13 @@ static func label_for(action: StringName, device: Device, text: HudText = null, 
 		return ""
 	var all: PackedStringArray = pad_labels(action, names, locale)
 	return all[0] if not all.is_empty() else ""
+
+
+## la-primera-pagina: the label of a key that moves a highlight, for a window's foot: a gamepad's "Cruz ↑" is
+## its arrow there, so the foot keeps its one row.
+static func arrow_label(action: StringName, device: Device, text: HudText = null, locale: String = Habla.locale) -> String:
+	var named: String = label_for(action, device, text, locale)
+	return named.right(1) if ARROWS.has(named.right(1)) else named
 
 
 ## Every gamepad input of `action`, by the names of the gamepad in use: its buttons, then its sticks and

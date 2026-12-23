@@ -59,6 +59,9 @@ const STEER_SEND_S: float = 0.1
 const CUT_SLACK_PX: float = 4.0
 const SCENE: PackedScene = preload("res://scenes/crossing/crossing.tscn")
 
+# computadora-humilde: the ids of the crossings made and not freed yet, oldest first (_in).
+static var _made: Array[int] = []
+
 var route: RouteData
 var plan: CrossingPlan
 var tuning: CrossingTuning = CrossingTuning.standard()
@@ -83,6 +86,9 @@ var origin: Vector2 = Vector2.ZERO
 var serial: int = 0
 ## Host, la-misma-mar: the seed of this crossing's dice (SeaDice), which its creatures are dealt from too.
 var sea_seed: int = 0
+## la-balsa-con-nombre: which of the run's rafts this is, if it is one (LaBalsa.name_in): the last one built when
+## it left, whatever those ashore build after it. 0 on a peer that joined since: the last one built.
+var raft_number: int = 0
 ## The vessel's lateral position and its paddlers (crossing "Paddling").
 var steer: CrossingSteer = CrossingSteer.new()
 ## The open leaks (crossing "Leaks").
@@ -95,7 +101,7 @@ var fins: Dictionary[int, Vector2] = {}
 var shooed: Dictionary[int, bool] = {}
 
 ## coop-hands "Raft stations": the rider on watch at the bow (the vigía), or 0; the beats warned
-## early because of one (beat index -> true); and each achicador's quick-plug window (peer -> the
+## early because of one, or by the raft's lamp (beat index -> true); and each achicador's quick-plug window (peer -> the
 ## crossing time it ends). The host decides all three; clients hold what it sent.
 var lookout: int = 0
 var early: Dictionary[int, bool] = {}
@@ -160,6 +166,8 @@ var _lash: RescuePoint
 # a-flote: the point on a broken raft's deck where a rider in the water floats it again.
 var _refloat_point: RescuePoint
 var _dirty: bool = true
+# vale-la-pena, host: the seconds a companion aboard has been at the shared deck's oldest leak.
+var _crew_plug_s: float = 0.0
 var _resync_left_s: float = 0.0
 var _scroll_px: float = 0.0
 # Events up to this time have fired (a hair past the clock, so 0.1 s steps meet exact times).
@@ -178,6 +186,11 @@ var _grab_points: Dictionary[int, RescuePoint] = {}
 var _shoo_points: Dictionary[int, RescuePoint] = {}
 
 
+func _init() -> void:
+	_made = _made.filter(func(id: int) -> bool: return is_instance_id_valid(id))
+	_made.append(get_instance_id())
+
+
 ## Builds the crossing for `peer_ids` under `session`. The host rolls and sends the plan; a client
 ## waits for it. Called on every peer when `IslandRoutes.route_started` fires. fogon-a-bordo: the
 ## host seeds a fitted raft's stove with `stove_state` (IslandRoutes.departure_stove).
@@ -187,6 +200,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 	var crossing := SCENE.instantiate() as Crossing
 	crossing.name = node_name_for(number)
 	crossing.sea_seed = rng.seed if rng != null else 0
+	crossing.raft_number = LaBalsa.number(session.run_record)
 	session.add_child(crossing)
 	var rolled: CrossingPlan = null
 	if session.multiplayer.is_server():
@@ -216,8 +230,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# el-hoyo-azul (crossing "The outboard on the raft"): a fitted outboard pushes the raft over the
 		# first stretch too, on its one jug of fuel.
 		rolled = MotorPush.applied(rolled, fitted, crossing.tuning)
-		# botella-al-mar: a run that already found its bottle meets no other.
-		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
+		# botella-al-mar: a run that already found its bottle meets no other, and the last crossing none.
+		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning, final)
 		# el-fardo: set piece 10, the bale adrift, on its own dice; before the cutter's, the Strait's and
 		# the tiger's passes, which may clear it from their windows.
 		var run_seed_value: Variant = session.world_state.get("run_seed", 0)
@@ -286,14 +300,31 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 	return crossing
 
 
+# computadora-humilde: `session`'s crossings, oldest first, without going through all of its children: every
+# creature asks this of every player, several times a step.
+static func _in(session: Node) -> Array[Crossing]:
+	var found: Array[Crossing] = []
+	for id: int in _made:
+		var crossing := instance_from_id(id) as Crossing
+		if crossing != null and crossing.get_parent() == session:
+			found.append(crossing)
+	return found
+
+
+## noche-con-cuatro: whether there is any crossing at all, of whichever session.
+static func is_any() -> bool:
+	while not _made.is_empty() and not is_instance_id_valid(_made[0]):
+		_made.remove_at(0)
+	return not _made.is_empty()
+
+
 ## mar-de-luna: the crossing under way in `session` that `peer` rides (not ended, with a plan), or
 ## null. Every peer can ask: a client's crossing has its plan from the host.
 static func ridden_by(session: Node, peer: int) -> Crossing:
 	if session == null or peer == 0:
 		return null
-	for child: Node in session.get_children():
-		var crossing := child as Crossing
-		if crossing != null and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion() and crossing.peers().has(peer):
+	for crossing: Crossing in _in(session):
+		if not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion() and crossing.peers().has(peer):
 			return crossing
 	return null
 
@@ -301,9 +332,8 @@ static func ridden_by(session: Node, peer: int) -> Crossing:
 ## Host: the crossings under way in `session` (not ended, with a plan), oldest first.
 static func under_way(session: CoopSession) -> Array[Crossing]:
 	var list: Array[Crossing] = []
-	for child: Node in session.get_children():
-		var crossing := child as Crossing
-		if crossing != null and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion():
+	for crossing: Crossing in _in(session):
+		if not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion():
 			list.append(crossing)
 	return list
 
@@ -337,6 +367,7 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	route = started
 	plan = rolled
 	_peers = peer_ids.duplicate()
+	add_to_group(LightKeeper.FIXED_GROUP)
 	serial = number
 	origin = Vector2(number * ORIGIN_STEP_PX, ORIGIN_Y_PX)
 	# Swimmers and board riders share no vessel: the shared one has no integrity, so no deck or lashing.
@@ -622,6 +653,13 @@ func eased_hit() -> float:
 	return Experiencia.raft_hit_factor(Experiencia.run_level())
 
 
+## los-recuerdos-hablan: a rock or debris hit the party's raft and it is still in one piece: whoever's keepsake
+## took some of the hit hears so.
+func tell_hazard_held() -> void:
+	if not is_board_route() and integrity.intact():
+		Recuerdos.tell_riders(_living_bodies(), ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+
+
 ## las-rarezas: what the gear of a living rider aboard makes of a leak or a squall's hit, as a share of
 ## the usual (the hand pump); two pumps bail no better than one, and nobody aboard bails nothing.
 func bail_factor(stat: ModifierData.Stat) -> float:
@@ -691,9 +729,16 @@ func bow_spots() -> Array[Vector2]:
 	return spots
 
 
-## el-sargazo: what a mat holds, and what the riders say while one floats ahead.
+## el-sargazo: what a mat holds, and what the riders say while one floats ahead, in as many ways (LineWays:
+## pairs, flattened).
 const SARGASSUM_FISH: StringName = &"fish_raw"
-const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish."]
+const SARGASSUM_LINE: PackedStringArray = [
+	"Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish.",
+	"Sargazo al frente: aquí nadie ha chapeao. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum ahead: nobody's mowed the sea. If it grabs us it's double the paddling, but there's fish under it.",
+	"El mar no se ha peinao: sargazo. Si nos enreda se rema el doble, pero debajo hay pescao.", "The sea hasn't combed its hair: sargassum. If it tangles us it's double the paddling, but there's fish under it.",
+	"Sargazo: ahí 'tá la ensalada. Si nos agarra se rema el doble, pero debajo viene el pescao.", "Sargassum: there's the salad. If it grabs us it's double the paddling, but the fish is right underneath.",
+	"Sargazo, pegajoso como tía en cumpleaños. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum, clingy as an aunt at a birthday. If it grabs us it's double the paddling, but there's fish under it.",
+]
 
 
 ## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
@@ -706,12 +751,38 @@ func early_lead_s() -> float:
 	return tuning.vigia_lead_s if lookout != 0 else 0.0
 
 
-## Whether beat `index` was warned early by a lookout.
+## Whether beat `index` was warned early, by a lookout or by the raft's lamp.
 func warned_early(index: int) -> bool:
 	return early.has(index)
 
 
-## The rocks and debris a lookout has called that are still beyond the sea's north edge.
+## Seconds before its usual warning that rock or debris `index` was called: the vigía's lead, or the
+## lamp's with nobody on watch; 0 when it was not.
+func called_lead_s(index: int) -> float:
+	if not early.has(index):
+		return 0.0
+	return tuning.lamp_lead_s if lookout == 0 and farol_lit() else tuning.vigia_lead_s
+
+
+## lo-que-dice-la-mar: whether the raft's lamp burns now: fitted, on a raft that floats, in the phases
+## every light is lit in. Every peer reads it alike.
+func farol_lit() -> bool:
+	if finished or not integrity.intact() or not fittings.has(LightTuning.standard().raft_fitting_id):
+		return false
+	var keeper := LightKeeper.of(_session)
+	return keeper != null and keeper.lit_now()
+
+
+## The raft's lamp as a fixed light (LightKeeper.FIXED_GROUP): its light on the deck while it burns.
+func light_kind_now() -> LightKind:
+	return LightTuning.standard().raft_kind if farol_lit() else null
+
+
+func light_point() -> Vector2:
+	return to_global(deck_center())
+
+
+## The rocks and debris a lookout or the lamp has called that are still beyond the sea's north edge.
 func early_beats() -> Array[CrossingBeat]:
 	var list: Array[CrossingBeat] = []
 	if plan == null:
@@ -763,17 +834,48 @@ func is_tangled() -> bool:
 
 
 ## el-sargazo, host: a sargassum mat caught the vessel (`beat_hits_vessel`): paddling is halved for
-## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it.
+## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it;
+## what does not fit in their bag floats beside the deck (all of it, by the first of them, when nobody
+## has room: lo-que-dice-la-mar).
 func tangle_in(_beat: CrossingBeat) -> void:
 	tangled_until_s = maxf(tangled_until_s, elapsed_s + tuning.sargassum_hold_s)
+	var hands: PlayerBody = null
+	var got: int = 0
 	for peer: int in _peers:
-		if rider_state(peer) != Rider.ABOARD:
+		var body := body_of(peer) if rider_state(peer) == Rider.ABOARD else null
+		if body == null or body.meters.dead:
 			continue
-		var body := body_of(peer)
-		if body != null and not body.meters.dead and body.inventory.add(SARGASSUM_FISH, tuning.sargassum_fish) > 0:
-			fished += 1
+		got = body.inventory.add(SARGASSUM_FISH, tuning.sargassum_fish)
+		if got > 0 or hands == null:
+			hands = body
+		if got > 0:
 			break
+	if hands != null:
+		fished += 1
+		if got < tuning.sargassum_fish:
+			hands.inventory.overflowed.emit(SARGASSUM_FISH, tuning.sargassum_fish - got, -1, -1.0)
 	_dirty = true
+
+
+## lo-que-dice-la-mar, host: what had no room in the bag of `body`, a rider of this crossing, floats
+## beside their deck (CrossingOverboard.lay). The player asks it by name when their bag overflows at sea.
+## False when they do not ride here or there is no deck.
+func lay_afloat(body: PlayerBody, item_id: StringName, count: int, uses: int, spoil_left_s: float) -> bool:
+	if finished or not _peers.has(peer_of(body)):
+		return false
+	return not overboard.lay(self, peer_of(body), item_id, count, uses, spoil_left_s).is_empty()
+
+
+## bota-algo: whether `body` rides aboard a deck of this crossing that still floats. The player asks it by name.
+func has_on_deck(body: PlayerBody) -> bool:
+	var peer: int = peer_of(body)
+	return not finished and _peers.has(peer) and rider_state(peer) == Rider.ABOARD and vessel_of(peer).intact()
+
+
+## bota-algo, host: `stack`, just taken out of the bag of `body`, goes over the side of their deck and floats there
+## as what they had no room for does.
+func throw_over(body: PlayerBody, stack: InventorySlot) -> void:
+	overboard.throw_over(self, peer_of(body), stack)
 
 
 ## el-sargazo: the riders' line while a mat floats on the sea ahead (it is drawn already); empty with
@@ -784,7 +886,7 @@ func sargassum_line(locale: String) -> String:
 	for item: RefCounted in plan.events:
 		var beat := item as CrossingBeat
 		if beat.is_sargassum() and elapsed_s >= beat.time_s - tuning.hazard_lead_s - EPSILON_S and elapsed_s < beat.time_s + tuning.sargassum_hold_s - EPSILON_S:
-			return SARGASSUM_LINE[0] if locale.begins_with("es") else SARGASSUM_LINE[1]
+			return words.line(session(), "sargazo", SARGASSUM_LINE, locale)
 	return ""
 
 
@@ -880,6 +982,7 @@ func hole_vessel(beat: CrossingBeat) -> void:
 		return
 	var east: bool = beat.lane > steer.position + vessel_span_tiles().y + EPSILON_S
 	vessel.hit(tuning.debris_hit * (hazard_factor() * eased_hit() if vessel == integrity else 1.0))
+	tell_hazard_held()
 	if vessel.intact():
 		leaks.open(vessel_peer, east, tuning.max_leaks)
 	_dirty = true
@@ -1035,6 +1138,14 @@ func flotsam_name(index: int, locale: String) -> String:
 	return item.get_display_name(locale) if item != null else ""
 
 
+## bota-algo: the item the flotsam piece of beat `index` puts in a bag, or &"" for one that goes in none (a plank, a
+## bottle, somebody to help).
+func flotsam_item(index: int) -> StringName:
+	var beat := plan.beat_at(index) if plan != null else null
+	var piece: StringName = tuning.flotsam_piece(beat.extra) if beat != null else &""
+	return piece if encounter_of(piece) == null and GameState.content.get_entry(&"items", piece) != null else &""
+
+
 ## la-balsa-de-al-lao: the grab prompt's id for the piece of beat `index`: its encounter's own, or the
 ## grab's.
 func flotsam_prompt(index: int) -> StringName:
@@ -1065,6 +1176,7 @@ func throw_in(peer: int) -> void:
 	body.meters.spend_energy(tuning.fall_in_energy / Practica.sea_factor(body))
 	# lo-que-se-lleva-el-mar: what they held goes into the water with them.
 	overboard.fell_in(self, peer)
+	Fechorias.tally(body, Fechorias.Deed.FELL_IN)
 
 
 func tie(peer: int) -> void:
@@ -1618,11 +1730,7 @@ func _enter_rider(peer: int, index: int) -> void:
 func _bind_body(body: PlayerBody) -> void:
 	body.terrain = sea
 	body.swim_energy_factor = 0.0
-	var rect := sea_rect()
-	body.camera.limit_left = int(rect.position.x)
-	body.camera.limit_top = int(rect.position.y)
-	body.camera.limit_right = int(rect.end.x)
-	body.camera.limit_bottom = int(rect.end.y)
+	body.hold_inside(Rect2i(sea_rect()))
 
 
 func _make_point(kind: RescuePoint.Kind, swimmer: int, hold_s: float) -> RescuePoint:
@@ -1861,8 +1969,8 @@ func _sync_shoo_points() -> void:
 # Host (coop-hands "Vigía"): who stands watch. A rider counts while aboard, untied, on their feet,
 # connected, not paddling and within reach of their bow spot; after `vigia_stand_s` of that they
 # are the lookout, and stay it until they stop counting (the first such rider in rider order when
-# the watch is free). While there is one, each rock and debris within the vigía's lead of its usual
-# warning is called early.
+# the watch is free). While there is one, or with the raft's lamp lit, each rock and debris within the
+# lead of its usual warning is called early.
 func _watch_bow(delta: float) -> void:
 	var paddling: Array[int] = _active_paddlers()
 	var reach_px: float = tuning.vigia_reach_tiles * TILE_PX
@@ -1880,14 +1988,15 @@ func _watch_bow(delta: float) -> void:
 	if watch != lookout:
 		lookout = watch
 		_dirty = true
-	if lookout == 0:
+	var lead: float = maxf(early_lead_s(), tuning.lamp_lead_s if farol_lit() else 0.0)
+	if lead <= 0.0:
 		return
 	for index: int in plan.events.size():
 		var beat := plan.events[index] as CrossingBeat
 		if (beat.kind != CrossingBeat.Kind.ROCK and beat.kind != CrossingBeat.Kind.DEBRIS) or early.has(index):
 			continue
 		var usual_s: float = beat.time_s - tuning.hazard_lead_s
-		if elapsed_s >= usual_s - tuning.vigia_lead_s - EPSILON_S and elapsed_s < usual_s - EPSILON_S:
+		if elapsed_s >= usual_s - lead - EPSILON_S and elapsed_s < usual_s - EPSILON_S:
 			early[index] = true
 			_dirty = true
 
@@ -1912,6 +2021,28 @@ func _drain_leaks(delta: float) -> void:
 		var vessel: VesselIntegrity = boards.get(vessel_peer) as VesselIntegrity if vessel_peer != 0 else integrity
 		if vessel != null and vessel.intact():
 			vessel.hit(tuning.leak_drain_per_s * bailed * delta)
+	_crew_plugs(delta)
+
+
+# Host, vale-la-pena: a companion aboard who plugs leaks (Papo) closes the shared deck's oldest one once
+# it has been at it for its time; the next takes as long again. Boards carry no companion.
+func _crew_plugs(delta: float) -> void:
+	if leaks.count_on(0) == 0 or not integrity.intact():
+		_crew_plug_s = 0.0
+		return
+	var wait_s: float = CompanionSkill.plug_wait(CompanionSkill.blocks_aboard(self, _peers))
+	if wait_s <= 0.0:
+		return
+	_crew_plug_s += delta
+	if _crew_plug_s < wait_s:
+		return
+	_crew_plug_s = 0.0
+	for leak: Dictionary in leaks.list:
+		if leak["vessel"] == 0:
+			leaks.plug(leak["id"])
+			break
+	_dirty = true
+	_sync_plug_points()
 
 
 # Every peer: one plug point on each open leak, for the riders aboard that vessel.

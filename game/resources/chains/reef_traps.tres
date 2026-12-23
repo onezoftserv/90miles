@@ -41,8 +41,8 @@ hint_en = "La Vieja is tangled in a ghost net snagged on the rocks of the shore.
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
 route_id = &"tarp_sail"
-hint_es = "Con la vela puesta en la balsa, espera la brisa: la deja la turbonada, y algunas mañanas se levanta sola. Recógela si avisan otra turbonada."
-hint_en = "With the sail on the raft, wait for the trade wind: the squall leaves it behind, and some mornings it rises on its own. Furl it if another squall is called."
+hint_es = "Con la vela puesta en la balsa, espera la brisa: sopla después de la turbonada, y algunas mañanas se levanta sola. Recoge la vela si avisan otra turbonada."
+hint_en = "With the sail on the raft, wait for the trade wind: it follows the squall, and some mornings it rises on its own. Furl the sail if another squall is called."
 
 [sub_resource type="Resource" id="Resource_wreck"]
 script = ExtResource("2_route")
@@ -63,8 +63,8 @@ route_id = &"tabla"
 weight = 0.4
 starter_poi_id = &"caseta_alquiler"
 starter_required = true
-hint_es = "En la caseta de alquiler hay tablas, lona, madera dura y soga, y un banco pa' armarles vela. Con la brisa, cada uno en su tabla."
-hint_en = "The rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the trade wind, each on their own board."
+hint_es = "En la caseta de alquiler queda una tabla, a lo mejor dos, con lona, madera dura y soga pa' armarle vela a una en el banco. Con la brisa, el que la monte se va volando."
+hint_en = "The rental shack still has a board, maybe two, with a tarp, hardwood and rope to rig one with a sail at the workbench. In the trade wind, whoever rides it flies."
 
 [sub_resource type="Resource" id="Resource_not_sunk"]
 script = ExtResource("90_condition")
@@ -131,8 +131,8 @@ name_es = "El hoyo azul"
 name_en = "The blue hole"
 description_es = "Un cayo de caliza con un hueco redondo en el medio, azul oscuro, que baja hasta el mar por debajo de la piedra. Ni una cueva pa' coger sombra. Los peces león se pasean por el borde y abajo, en el fondo, brilla un motor."
 description_en = "A limestone cay with a round hole in its middle, dark blue, going down to the sea under the rock. Not one cave to get out of the sun. Lionfish drift around its edge, and down at the bottom a motor shines."
-landing_line_es = "Desde la balsa se veía un hoyo azul, allá pa'l {rumbo}, con algo brillando en el fondo. Y ni una cueva pa' coger sombra."
-landing_line_en = "From the raft you could see a blue hole, off to the {rumbo}, with something shining at the bottom. And not one cave for shade."
+landing_line_es = "Desde el mar se veía un hoyo azul, allá pa'l {rumbo}, con algo brillando en el fondo. Y ni una cueva pa' coger sombra."
+landing_line_en = "From the water you could see a blue hole, off to the {rumbo}, with something shining at the bottom. And not one cave for shade."
 signature_poi_id = &"hoyo_azul"
 poi_walk_s = Dictionary[StringName, Vector2]({
 &"hoyo_azul": Vector2(0, 60)

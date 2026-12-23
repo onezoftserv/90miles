@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
 
 [sub_resource type="Resource" id="Line_lancheros_del_fardo_offer_1"]
 script = ExtResource("3_line")
@@ -176,8 +177,104 @@ script = ExtResource("2_state")
 state = &"arrive_notice"
 lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_arrive_notice_1")])
 
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_deal_b_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_deal_b_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Oye! Ese fardo tiene dueño, y el dueño vino de buenas. Ven."
+text_en = "Hey! That bale has an owner, and the owner's in a good mood. Come here."
+
+[sub_resource type="Resource" id="State_call_deal_b"]
+script = ExtResource("2_state")
+state = &"call_deal"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_deal_b_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_deal_c_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_deal_c_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Oye! ¿Tú no has visto un fardo? Claro que sí. Ven, que hay negocio."
+text_en = "Hey! Seen a bale? Sure you have. Come here, let's talk business."
+
+[sub_resource type="Resource" id="State_call_deal_c"]
+script = ExtResource("2_state")
+state = &"call_deal"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_deal_c_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_rob_b_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_rob_b_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Quieto ahí! El fardo, y con intereses: to' lo demás. ¡Suelta!"
+text_en = "Hold it! The bale, plus interest: everything else. Drop it!"
+
+[sub_resource type="Resource" id="State_call_rob_b"]
+script = ExtResource("2_state")
+state = &"call_rob"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_rob_b_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_rob_c_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_rob_c_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Quieto ahí! Venimos por lo nuestro y cobramos la visita. ¡Suelta to'!"
+text_en = "Hold it! We came for what's ours, and house calls are extra. Drop it all!"
+
+[sub_resource type="Resource" id="State_call_rob_c"]
+script = ExtResource("2_state")
+state = &"call_rob"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_rob_c_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_robbed_b_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_robbed_b_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Listo, cuentas claras. La propina la escogimos nosotros. ¡Arranca!"
+text_en = "There, all square. We helped ourselves to a tip. Start her up!"
+
+[sub_resource type="Resource" id="State_call_robbed_b"]
+script = ExtResource("2_state")
+state = &"call_robbed"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_robbed_b_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_robbed_c_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_robbed_c_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Lo nuestro, y un recuerdito de la playa. ¡Arranca!"
+text_en = "What's ours, and a little souvenir from the beach. Start her up!"
+
+[sub_resource type="Resource" id="State_call_robbed_c"]
+script = ExtResource("2_state")
+state = &"call_robbed"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_robbed_c_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_got_away_b_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_got_away_b_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Déjalo! ¡El próximo fardo lo amarramos! ¡Pa' la lancha!"
+text_en = "Leave it! Next time we tie the bale down! To the boat!"
+
+[sub_resource type="Resource" id="State_call_got_away_b"]
+script = ExtResource("2_state")
+state = &"call_got_away"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_got_away_b_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_got_away_c_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_got_away_c_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Ya, ya! ¡Yo soy lanchero, no maratonista! ¡Pa' la lancha!"
+text_en = "Enough! I drive boats, I don't run marathons! To the boat!"
+
+[sub_resource type="Resource" id="State_call_got_away_c"]
+script = ExtResource("2_state")
+state = &"call_got_away"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_got_away_c_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"lancheros_del_fardo"
-states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice"), SubResource("State_arrive_notice")])
+states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice"), SubResource("State_arrive_notice"), SubResource("State_call_deal_b"), SubResource("State_call_deal_c"), SubResource("State_call_rob_b"), SubResource("State_call_rob_c"), SubResource("State_call_robbed_b"), SubResource("State_call_robbed_c"), SubResource("State_call_got_away_b"), SubResource("State_call_got_away_c")])
 id = &"lancheros_del_fardo_talk"

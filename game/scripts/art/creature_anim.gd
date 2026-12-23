@@ -9,7 +9,7 @@ extends RefCounted
 ## changed within the last MOTION_WINDOW_S, and a one-shot of the creature art data playing once
 ## after a state change it saw. Nothing here writes the creature.
 
-## Longer than the 0.1 s between the positions a client receives (Creature.SYNC_INTERVAL_S).
+## Longer than a client holds a creature still when a state of the host's is late (sin-brincos).
 const MOTION_WINDOW_S: float = 0.15
 ## Float steps of a frame's delta summed past the window still count as past it.
 const WINDOW_EPSILON_S: float = 0.0001
@@ -109,8 +109,12 @@ func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, faci
 	if state_name != _state:
 		var first_seen: bool = _state.is_empty()
 		_state = state_name
-		_one_shot = &"" if first_seen else StringName(art.one_shots.get(state_name, &""))
-		_one_shot_left_s = length_s(frames, _one_shot) if names.has(String(_one_shot)) else 0.0
+		var next: StringName = &"" if first_seen else StringName(art.one_shots.get(state_name, &""))
+		# lo-esquivaste: two states in a row with the same one-shot (a strike, and the turn away from it) play it
+		# once.
+		if next.is_empty() or next != _one_shot:
+			_one_shot = next
+			_one_shot_left_s = length_s(frames, _one_shot) if names.has(String(_one_shot)) else 0.0
 	if _one_shot_left_s > 0.0:
 		animation = _one_shot
 		return animation

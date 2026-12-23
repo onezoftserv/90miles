@@ -138,3 +138,55 @@ func test_the_client_points_at_the_host() -> void:
 		return now != null and now.downed
 	assert_true(await wait_until(downed, TIMEOUT_S), "downed reaches the client")
 	assert_eq(_pointers(hud).pointer_of(CoopSession.HOST_ID).player_name, "Yuni")
+
+
+# por-donde-anda: with two friends or more out there, each arrow says whose it is.
+func test_with_three_teammates_every_arrow_says_whose_it_is() -> void:
+	var host := net.add_host(_named("Yuni"))
+	var papo := await net.join(_named("Papo"))
+	var chela := await net.join(_named("Chelita la de la esquina"))
+	var tito := await net.join(_named("Tito"))
+	assert_true(await net.settle())
+	net.silence_input()
+	var hud := _hud(host)
+	# All three to the east, one above another: the arrows stack up the side and each keeps its name.
+	host.body(net.peer_id(papo)).global_position = FAR
+	host.body(net.peer_id(chela)).global_position = FAR
+	host.body(net.peer_id(tito)).global_position = FAR
+	var shown: Array[TeammatePointers.Mark] = _pointers(hud).pointers()
+	assert_eq(shown.size(), 3)
+	var names: Array[String] = []
+	var taken: Array[Rect2] = []
+	for mark: TeammatePointers.Mark in shown:
+		names.append(mark.player_name)
+		assert_true(mark.name_rect.has_area(), "%s has its place" % mark.player_name)
+		_clear_of_windows(hud, mark.name_rect, "the name")
+		for other: Rect2 in taken:
+			assert_false(mark.name_rect.intersects(other), "names and arrows keep off each other")
+		taken.append(mark.name_rect)
+		taken.append(mark.rect)
+		var ink: Color = TeammateBlock.chip_color(host.body(mark.peer_id).look_slot)
+		assert_eq(mark.ink, ink.lerp(Color.WHITE, hud.teammate_pointers.tuning.name_lighten), "in the colour of their square in the list")
+	names.sort()
+	assert_eq(names, ["Chelita", "Papo", "Tito"] as Array[String], "the start of a long name is enough")
+	# All to the south, side by side: con-nombre-y-apellido: one's whole name read as the name of all, so each has
+	# its first letter, never a pile.
+	for peer_id: int in host.peer_ids():
+		if peer_id != CoopSession.HOST_ID:
+			host.body(peer_id).global_position = Vector2(320.0, 2000.0)
+	taken.clear()
+	names.clear()
+	for mark: TeammatePointers.Mark in _pointers(hud).pointers():
+		if mark.name_rect.has_area():
+			names.append(mark.player_name)
+			for other: Rect2 in taken:
+				assert_false(mark.name_rect.intersects(other), "no pile of names")
+			taken.append(mark.name_rect)
+	names.sort()
+	assert_eq(names, ["C", "P", "T"] as Array[String], "every arrow says whose it is")
+	# One left to find: the plain arrow says enough.
+	host.body(net.peer_id(papo)).meters.dead = true
+	host.body(net.peer_id(tito)).meters.dead = true
+	shown = _pointers(hud).pointers()
+	assert_eq(shown.size(), 1)
+	assert_false(shown[0].name_rect.has_area(), "no name with one teammate")

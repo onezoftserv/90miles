@@ -38,8 +38,9 @@ const LIST_COMMA: String = ", "
 const LOCKED_MARK: String = "%s  (cerrado)"
 const LOCKED_LINE: String = "Cerrado. Se abre cuando una travesía tuya llegue al otro lado."
 ## antes-de-zarpar: what the profile knows of the focused oficio's landings, once any run has landed.
-const LANDED_ONCE: String = "Con este oficio ya llegaste una vez."
-const LANDED_TIMES: String = "Con este oficio ya llegaste %d veces."
+## cada-oficio-cumple: of the runs, because a player who died on the way counts theirs when the party lands.
+const LANDED_ONCE: String = "Este ya vio la Yuma una vez."
+const LANDED_TIMES: String = "Este ya vio la Yuma %d veces."
 const NEVER_LANDED: String = "Este todavía no ha visto la Yuma."
 ## antes-de-zarpar: the flag's node on a button of the list, and its distance from the button's end.
 const LANDED_FLAG: StringName = &"Landed"
@@ -133,6 +134,7 @@ static func kit_line(catalog: ContentCatalog, background_id: StringName) -> Stri
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	heading.text = heading_text
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(close)
@@ -157,6 +159,7 @@ func ask(source: GameSettings) -> void:
 		button.text = CHOSEN_MARK % Habla.field(data, "name") if id == saved else Habla.field(data, "name")
 		if is_locked(id):
 			button.text = Habla.t(LOCKED_MARK) % Habla.field(data, "name")
+			button.theme_type_variation = RecuerdosScreen.LOCKED_LOOK
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.icon = data.icon
 		button.pressed.connect(_on_pressed.bind(id))
@@ -331,7 +334,7 @@ func _height_in(room: float) -> float:
 			var px: int = words.get_theme_font_size(&"font_size")
 			var rows: int = HudStyle.wrap(words.text, room - taken, font, px).size()
 			row_tall = maxf(row_tall, rows * font.get_height(px) + (rows - 1) * words.get_theme_constant(&"line_spacing"))
-		tall += row_tall
+		tall += maxf(row_tall, part.custom_minimum_size.y)
 	return tall + maxi(parts - 1, 0) * about.get_theme_constant(&"separation")
 
 
@@ -351,6 +354,7 @@ func _on_pressed(id: StringName) -> void:
 func pick(id: StringName) -> void:
 	if is_locked(id):
 		describe(id)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return
 	if not GameState.content.has_entry(CONTENT_TYPE, id):
 		return

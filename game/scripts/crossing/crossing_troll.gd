@@ -118,6 +118,13 @@ func can_fish(crossing: Crossing, by: PlayerBody) -> bool:
 	return crossing.rider_state(crossing.peer_of(by)) == Crossing.Rider.ABOARD and by.inventory.capability_slot(LINE_CAPABILITY) >= 0
 
 
+## bota-algo: whether a fish is on and `by` could take the line from where they stand.
+func fish_in_reach(by: PlayerBody) -> bool:
+	if (state != State.BITE and state != State.FIGHT) or not is_instance_valid(point) or not point.usable_by(by):
+		return false
+	return point.distance_from(by.global_position) <= InteractionPicker.REACH_PX
+
+
 ## Host: `peer` completed the cast hold: the line goes out.
 func cast(crossing: Crossing) -> bool:
 	if state != State.IN:
@@ -275,7 +282,8 @@ func _fight(crossing: Crossing, delta: float) -> void:
 	else:
 		tension = maxf(tension - tuning.ease_per_s * delta, 0.0)
 	if reeler != 0 and not running:
-		progress += tuning.reel_per_s * delta
+		# la-practica: each level of Pesca reels that much faster, as it fishes ashore.
+		progress += tuning.reel_per_s * Practica.fishing_factor(crossing.body_of(reeler)) * delta
 	elif running:
 		progress = maxf(progress - tuning.slip_per_s * delta, 0.0)
 	if tension >= 1.0 - Crossing.EPSILON_S:
@@ -308,7 +316,9 @@ func _holds(crossing: Crossing, peer: int) -> bool:
 func _land(crossing: Crossing, peer: int) -> void:
 	var body := crossing.body_of(peer)
 	if body != null:
-		body.inventory.add(tuning.landed_item, tuning.landed_count)
+		var short: int = tuning.landed_count - body.inventory.add(tuning.landed_item, tuning.landed_count)
+		if short > 0:
+			body.inventory.overflowed.emit(tuning.landed_item, short, -1, -1.0)
 		# la-practica: a fish landed on the stern line is Pesca practice.
 		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.LINE_CATCH)
 	_wear(crossing, peer, tuning.land_wear)

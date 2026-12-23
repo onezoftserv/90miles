@@ -199,8 +199,8 @@ func test_a_solo_player_says_the_line_over_their_own_head() -> void:
 	if bubble == null:
 		return
 	var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
-	var expected := lines.line_for(&"thirst_50", voices.pick_seed(body), 0)
-	assert_eq(bubble.text, expected.text_es, "Spanish first, picked from the run seed")
+	var expected := lines.line_for(&"thirst_50", voices.first_of(voices.lines, &"thirst_50", body), 0)
+	assert_eq(bubble.text, expected.text_es, "Spanish first, the one the set starts at this run")
 	assert_eq(bubble.show_s, voices.tuning.show_s)
 	assert_eq(bubble.label.autowrap_mode, TextServer.AUTOWRAP_WORD_SMART, "a long line wraps")
 	assert_eq(get_signal_parameters(voices, "line_spoken")[1], &"thirst_50")

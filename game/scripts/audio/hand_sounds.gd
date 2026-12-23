@@ -79,6 +79,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		strip.use_sent.connect(_on_use_sent)
 		strip.set_down_sent.connect(_on_set_down)
 		strip.give_sent.connect(_on_give_sent)
+		strip.toss_sent.connect(_on_give_sent)
 	session.item_handed.connect(_on_handed)
 	_bound = true
 	step(0.0)
@@ -272,7 +273,9 @@ func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
 
 func _on_set_down(_slot: int) -> void:
 	_left_hand_s = _now_s
-	out.play(tuning.set_down_id)
+	# bota-algo: at sea it falls in the water, which SeaSigns plays for everybody.
+	if not strip.at_sea():
+		out.play(tuning.set_down_id)
 
 
 func _on_give_sent(_slot: int, _target_peer: int) -> void:

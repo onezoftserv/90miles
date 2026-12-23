@@ -2189,3 +2189,63 @@ Every crossing a run launches SHALL be rolled from dice the host seeds with the 
 - **GIVEN** one offline player who crossed once, left the run on the second island and goes on with it later
 - **WHEN** they launch from there
 - **THEN** the sea is the one the run would have met without the pause
+
+### Requirement: The cutter in other words
+Both cutters SHALL have several ways to say each thing: at least eight hails for the sweep and three each to close in, to take the riders aboard, and for the riders to tell how a pass ended (gone by, lost in the dark, kept in port by a squall). The first is the plain one. On each pass each rider's own game SHALL show, as each line first comes up, the first way they have not read, in this run or an earlier one of their profile, then the one read longest ago, and keep it while it shows. The riders' orders (who comes, from which side, that they were seen) keep one wording. The loudhailer speaks formally and the riders in Cuban, in Spanish and English, each line within the two rows of the crossing's line. Words only: the pass, its times and its sounds do not change. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, two runs
+- **GIVEN** a lone player whose first run met the cutter off the coast and lay flat under its light
+- **WHEN** they meet it on their next run
+- **THEN** it hails them in words they have not read, and so do they when the light has gone by
+
+#### Scenario: Solo, one hail at a time
+- **GIVEN** a lone player under the sweep
+- **WHEN** a hail is on the line
+- **THEN** its words stay the same until the next one comes
+
+### Requirement: What the sea brings, in other words
+Each line said of what is met on a crossing SHALL have at least three ways: each encounter's as it comes into sight, is taken or is left behind, and the same for each mood of the other balseros' raft; the bale's two; each thing that floats by; and the fisherman's pages, all of them together. The first is the plain one. On each crossing each rider's own game SHALL show, as a line first comes up, the first way its player has not read, in this run or an earlier one of their profile, then the one read longest ago, and keep it while it shows. The bottle SHALL hold one of at least six papers, dealt by the run's seed, the same for every rider.
+
+Every way SHALL tell the same thing: who it is, whether they came aboard or stayed behind, and in every paper, that something waits on the next island at the foot of a pole with a rag. A line of the crossing's row fits its two rows, a remark 120 characters. All are in Spanish and English and spoken in Cuban. The orders (fins, rocks, squalls, swells) keep one wording. Words only: no chance, gift, Ánimo or time changes, and nothing is sent. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a castaway in each run
+- **GIVEN** a lone player who pulls a castaway aboard in each of four runs of one profile
+- **WHEN** they read the line each time
+- **THEN** the first run shows the plain one, the second and the third two others, and the fourth the plain one again
+
+#### Scenario: Solo, the same thing floats by again
+- **GIVEN** a lone player who saw the made bed go by in an earlier run
+- **WHEN** it goes by again
+- **THEN** they remark on it in other words
+
+#### Scenario: The raft that was robbed
+- **GIVEN** a player who has met the other raft in peace, and robbed its people in this run
+- **WHEN** it comes into sight
+- **THEN** they read the plain line of those who were robbed
+
+#### Scenario: Solo, the fisherman's two pages
+- **GIVEN** a lone player on their second last crossing with the fisherman
+- **WHEN** he comes alongside and then lets go
+- **THEN** both pages are of one speech, and not the one of the first time
+
+### Requirement: What a crossing says every time, in other words
+The cutter that closes the coast SHALL have at least 27 hails for its sweep. These lines of a crossing SHALL have at least three ways each, in Spanish and in English: the cutter's warning, the Gulf Stream's line, a squall still far, the paddle, the watch at the bow, the hand line and the ropes named to free hands, a rock that hit, the course taken up again, and a swell being held through, held and lost; those a run shows several times (a rock that hit, the Gulf Stream's line, the watch at the bow, a swell held through and held) SHALL have at least six. The Straits' opening SHALL have at least three ways of its pages, and as many as they read when the fisherman is coming; both pages shown are of one way. The texts other requirements quote for these are the first ways.
+
+Each player's own game SHALL show the first way they have not read, in this run or an earlier one of their profile, the first way before the others, and once all were read the one read longest ago. A way stays the same while it shows. When the same thing happens again on one crossing (another rock, another swell, the course lost and taken up again), it SHALL be told in the next way and not in the words of the time before.
+
+Every way SHALL give the same instruction as the first where the first gives one, and fit the row's two lines. What is ahead and from which side it comes keeps one wording. Words only: nothing is sent and the crossing does not change. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, three crossings
+- **GIVEN** exactly one player, offline, on a new profile
+- **WHEN** three crossings open with the cutter's warning
+- **THEN** the first is warned as always, and the second and the third in two other ways, each of which says to lie down or make for the dark side
+
+#### Scenario: Solo, the second rock
+- **GIVEN** exactly one player, offline, on whose raft a rock has just hit
+- **WHEN** a second rock hits on the same crossing
+- **THEN** the row says it in other words than the first time
+
+#### Scenario: Solo, the last stretch
+- **GIVEN** exactly one player, offline, on their second run to the Straits
+- **WHEN** the crossing opens
+- **THEN** its two pages are the two pages of one way they have not read

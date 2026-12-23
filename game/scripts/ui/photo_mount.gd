@@ -32,11 +32,14 @@ func _draw() -> void:
 			var long: float = float(CORNER_PX - row)
 			var y: float = size.y - 1.0 - row if low else float(row)
 			_dash(right, y, long, PAPER)
-			# The fold takes the light at the top, and every corner has its dark edge to the picture.
+			# Every corner has its dark edge to the page and to the picture, and the fold takes the light at the top.
 			if row == 0:
-				_dash(right, y, long, LIGHT if not low else EDGE)
+				_dash(right, y, long, EDGE)
+			elif row == 1 and not low:
+				_dash(right, y, long, LIGHT)
 			var last: float = size.x - long if right else long - 1.0
 			draw_rect(Rect2(last, y, 1.0, 1.0), EDGE)
+			draw_rect(Rect2(size.x - 1.0 if right else 0.0, y, 1.0, 1.0), EDGE)
 
 
 func _dash(right: bool, y: float, long: float, colour: Color) -> void:

@@ -40,6 +40,18 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 	return best
 
 
+## bota-algo: the thing within reach that would have the press before `picked` if the bag had room for it. Asked at
+## sea, where a paddle or the lashing is always in reach and a coconut comes before them. Null for none.
+static func passed_over(origin: Vector2, candidates: Array[Interactable], player: PlayerBody, picked: Interactable) -> Interactable:
+	var best: Interactable = picked
+	for candidate: Interactable in candidates:
+		if best == null or not is_instance_valid(candidate) or not candidate.enabled or candidate.priority <= best.priority:
+			continue
+		if candidate.distance_from(origin) <= REACH_PX and candidate.usable_by(player) and not _fits(candidate, player):
+			best = candidate
+	return best if best != picked else null
+
+
 # cada-cosa-a-mano: whether `candidate`, `distance` away, goes before `best` of the same standing: the nearer
 # does; on the same spot a loose find goes before a fixed thing, and the first listed before another.
 static func _nearer(candidate: Interactable, distance: float, best: Interactable, best_distance: float) -> bool:

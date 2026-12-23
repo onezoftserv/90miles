@@ -34,6 +34,9 @@ func _main() -> void:
 	tuning.silent_after_s = 0.0
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = _path
+	# The bot holds the tree paused between its steps: only this node goes on, to tell what was kept.
+	shell.process_mode = Node.PROCESS_MODE_PAUSABLE
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(shell)
 	var bot := RunBot.new()
 	bot.lent_shell = shell

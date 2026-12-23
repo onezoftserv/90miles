@@ -227,6 +227,11 @@ func marker_rect(player: PlayerBody) -> Rect2:
 	return mark_rect(player) if has_mark(player) else eye_rect(player)
 
 
+## lo-que-hace-el-de-al-lado: every mark of whichever kind on show, in HUD pixels.
+func marker_rects() -> Array[Rect2]:
+	return _rects + _eye_rects + _rope_rects + _ring_rects
+
+
 ## The mark's rect over `player` in HUD pixels, or an empty rect without one.
 func mark_rect(player: PlayerBody) -> Rect2:
 	var index: int = _marked.find(player)
@@ -293,7 +298,7 @@ func _dripping(player: PlayerBody) -> bool:
 func _shoulders(player: PlayerBody) -> Vector2:
 	var look := player.get_node_or_null(^"BodyLook") as BodyLook
 	var head: float = look.head_y() if look != null else 0.0
-	var at: Vector2 = to_hud.call(player.get_global_transform_with_canvas() * Vector2(0.0, head * SHOULDER_SHARE))
+	var at: Vector2 = to_hud.call(player.get_global_transform_with_canvas() * (Vector2(0.0, head * SHOULDER_SHARE) + player.drawn_off))
 	return at.round()
 
 
@@ -306,7 +311,7 @@ func _hidden(player: PlayerBody) -> bool:
 # Centred over the body, its bottom HEAD_GAP_PX above the head or the shown name tag.
 func _place(player: PlayerBody, mark_size: Vector2 = MARK_SIZE) -> Rect2:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
-	var anchor: Vector2 = to_hud.call(canvas.origin)
+	var anchor: Vector2 = to_hud.call(canvas * Vector2(player.drawn_off.x, 0.0))
 	var head: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(player)))
 	var bottom: float = roundf(head.y) - HEAD_GAP_PX
 	return Rect2(Vector2(roundf(anchor.x - mark_size.x / 2.0), bottom - mark_size.y), mark_size)
@@ -316,7 +321,7 @@ func _place(player: PlayerBody, mark_size: Vector2 = MARK_SIZE) -> Rect2:
 # tag shows, else the head.
 func _top_of(player: PlayerBody) -> float:
 	var look := player.get_node_or_null(^"BodyLook") as BodyLook
-	var top: float = look.head_y() if look != null else 0.0
+	var top: float = (look.head_y() if look != null else 0.0) + player.drawn_off.y
 	var tag := player.get_node_or_null(NodePath(TAG_NAME)) as NameTag
 	if tag != null and tag.visible and tag.label != null:
 		top = minf(top, tag.position.y + tag.label.position.y)

@@ -15,6 +15,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0.13333334, 0.1254902, 0.20392157, 1)
 boot_splash/image="res://assets/art/ui/boot_splash.png"
 boot_splash/use_filter=false
+config/project_settings_override="user://ventana.cfg"
 config/icon="res://assets/art/ui/app_icon.png"
 
 [autoload]
@@ -27,6 +28,7 @@ AudioManager="*res://scripts/autoload/audio_manager.gd"
 
 [debug]
 
+file_logging/enable_file_logging.mobile=true
 gdscript/warnings/untyped_declaration=2
 settings/gdscript/always_track_call_stacks=true
 
@@ -266,6 +268,7 @@ list_right={
 [internationalization]
 
 locale/fallback="es"
+locale/include_text_server_data=true
 locale/translations=PackedStringArray("res://locale/en.po")
 
 [rendering]

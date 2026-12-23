@@ -41,6 +41,7 @@ func go_on(run: Dictionary) -> void:
 		if run["players"][other]["dead"]:
 			session.restore_removed([run["players"][other]["name"]], [run["players"][other]["cause"]])
 	RunSnapshot.put(travel, run["state"])
+	Fechorias.of(_body()).tell()
 	# Who a companion crossed with are peer ids of connections long gone: they land beside the host.
 	for member: CompanionKeeper.Member in NpcKeeper.of(session).companions.members.values():
 		if member.where == CompanionKeeper.Where.ABOARD:
@@ -90,14 +91,14 @@ func leave() -> bool:
 	return true
 
 
-func save(open: bool = true) -> bool:
+func save(open: bool = true, behind: bool = false) -> bool:
 	if not _done and not _arrival.is_empty():
 		# Whoever joined a run already going brought what they had as they came in.
 		for body: PlayerBody in _bodies():
 			var id: String = _id(body)
 			if not id.is_empty() and not _arrival["players"].has(id) and (_has_come(id, body) or not open):
 				_arrival["players"][id] = _row(body)
-	return super(open)
+	return super(open, behind)
 
 
 # Whether everything the player starts with is theirs: their own game brings it a moment after they appear.
@@ -199,6 +200,8 @@ func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 	var row: Dictionary = _arrival["players"][id]
 	travel.session.note_returned(peer_id)
 	RunSnapshot.put_own(travel, row["state"], body)
+	# otro-nombrete: and what they had been up to, which every summary reads.
+	Fechorias.of(body).tell()
 	# seguir-sin-perder: the downed seconds they bought are back: the meters' bonus is worked out again.
 	Experiencia.apply_to(body)
 	RunSnapshot.meet_again(travel, row["key"], body.get_instance_id())

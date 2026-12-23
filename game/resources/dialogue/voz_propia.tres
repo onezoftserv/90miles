@@ -121,8 +121,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_llegada_reef_traps_hoyo_3"
 speaker_id = &"player"
-text_es = "Vi un hoyo azul pa'l {rumbo}. Algo brilla en el fondo, y lo que brilla siempre 'tá hondo. Cueva pa' la sombra, ninguna."
-text_en = "I saw a blue hole off to the {rumbo}. Something's shining down there: shiny stuff's always deep. No cave for shade."
+text_es = "Vi un hoyo azul pa'l {rumbo}. Algo brilla en el fondo: o es un tesoro, o es una lata. Cueva pa' la sombra, ninguna."
+text_en = "I saw a blue hole off to the {rumbo}. Something's shining down there: treasure, or a can. No cave for shade."
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_reef_traps_hoyo"]
@@ -218,8 +218,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_storm_famil
 script = ExtResource("3_dl")
 id = &"propia_llegada_mangrove_maze_rio_2"
 speaker_id = &"player"
-text_es = "Un cayo con río y to'. Qué lujo. Lo malo es el vecino: en el río vive un toro. Nadie se mete solo."
-text_en = "A cay with its own river. Fancy. The trouble's the neighbor: a bull shark. Nobody goes in alone."
+text_es = "Un cayo con río y to'. Lo malo es el vecino: en el río vive un toro. Nadie se mete solo."
+text_en = "A cay with its own river. The trouble's the neighbor: a bull shark. Nobody goes in alone."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_mangrove_maze_rio_3"]
@@ -247,8 +247,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_llegada_coast_cay_caserio_3"
 speaker_id = &"player"
-text_es = "Un caserío pa'l este, y ni una cola en ninguna puerta. Ahí no queda nadie."
-text_en = "A fishing village to the east, and not a line at any door. There's nobody left there."
+text_es = "Un caserío vacío, allá pa'l este: ni una cola en ninguna puerta."
+text_en = "An empty fishing village, off to the east. So empty there isn't even a line."
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_coast_cay_caserio"]
@@ -345,7 +345,7 @@ script = ExtResource("3_dl")
 id = &"propia_llegada_ese_2"
 speaker_id = &"player"
 text_es = "Un cayo en ese: el que lo dibujó venía de una fiesta. Allá pa'l {rumbo} hay una balsa vacía."
-text_en = "An S-shaped cay: whoever drew it was coming from a party. Off to the {rumbo} there's an empty raft."
+text_en = "An S-shaped cay: whoever drew it was walking home from a party. Off to the {rumbo} there's an empty raft."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_ese_3"]
@@ -373,8 +373,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_llegada_barra_3"
 speaker_id = &"player"
-text_es = "Un cayo largo y curvo: hamaca de gigante, y yo durmiendo en el piso. Pa'l {rumbo} hay una balsa encallá, sin nadie."
-text_en = "A long, curved cay: a giant's hammock, and I'm sleeping on the ground. An empty raft's aground off to the {rumbo}."
+text_es = "Un cayo largo y curvo: sonríe, y eso que no me ha olido. Pa'l {rumbo} hay una balsa encallá, sin nadie."
+text_en = "A long, curved cay: it's smiling, so it hasn't smelled me yet. An empty raft's aground off to the {rumbo}."
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_barra"]
@@ -398,10 +398,34 @@ text_es = "El mar se levantó de mal humor y vienen nubes del norte. Mientras m�
 text_en = "The sea woke up in a bad mood and there are clouds from the north. The later we go, the worse the trip."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_norte_1_4"]
+script = ExtResource("3_dl")
+id = &"propia_norte_1_4"
+speaker_id = &"player"
+text_es = "El norte avisó que viene, y ese sí cumple. Mientras más espere, peor se pone el mar."
+text_en = "The norte says it's coming, and that one keeps its word. The longer I wait, the worse the sea gets."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_1_5"]
+script = ExtResource("3_dl")
+id = &"propia_norte_1_5"
+speaker_id = &"player"
+text_es = "Nubes del norte y el mar bailando. Ahora es un bolero; si espero, es un guaguancó."
+text_en = "Clouds from the north, and the sea's dancing. Right now it's a slow bolero; if I wait, it'll be a wild guaguancó."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_1_6"]
+script = ExtResource("3_dl")
+id = &"propia_norte_1_6"
+speaker_id = &"player"
+text_es = "Se 'tá armando un norte. Esto es la cola del pan: mientras más te demores, peor te toca."
+text_en = "There's a norte brewing. It's like the bread line: the later you go, the worse it gets."
+emotion = 5
+
 [sub_resource type="Resource" id="State_norte_1"]
 script = ExtResource("2_ds")
 state = &"norte_1"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_1_2"), SubResource("Line_propia_norte_1_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_1_2"), SubResource("Line_propia_norte_1_3"), SubResource("Line_propia_norte_1_4"), SubResource("Line_propia_norte_1_5"), SubResource("Line_propia_norte_1_6")])
 
 [sub_resource type="Resource" id="Line_propia_norte_2_2"]
 script = ExtResource("3_dl")
@@ -415,14 +439,38 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_norte_2_3"
 speaker_id = &"player"
-text_es = "Ni un rayito de sol. El destilador se declaró en huelga, y el mar viene con más ganas."
-text_en = "Not one ray of sun. The still's gone on strike, and the sea's coming on stronger."
+text_es = "Ni un rayito de sol. El destilador quedó interrupto, y el mar viene con más ganas."
+text_en = "Not one ray of sun. The still's been furloughed, and the sea's coming on stronger."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_2_4"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_4"
+speaker_id = &"player"
+text_es = "Hasta el sol se fue del país. Sin él no se saca agua, y el mar sigue creciendo."
+text_en = "Even the sun's left the country. Without it, no water from the still, and the sea keeps building."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_2_5"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_5"
+speaker_id = &"player"
+text_es = "Se acabó el sol, y nadie sabe cuándo entra más. El destilador no da ni una gota, y el mar crece."
+text_en = "We're out of sun, and nobody knows when more's coming in. The still won't give a drop, and the sea's building."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_2_6"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_6"
+speaker_id = &"player"
+text_es = "Tanto que me quejé del sol, y ahora hace falta: sin él no se saca agua. Y el mar, creciendo."
+text_en = "All that griping about the sun, and now I need it: without it, no water from the still. And the sea keeps building."
 emotion = 5
 
 [sub_resource type="Resource" id="State_norte_2"]
 script = ExtResource("2_ds")
 state = &"norte_2"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_2_2"), SubResource("Line_propia_norte_2_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_2_2"), SubResource("Line_propia_norte_2_3"), SubResource("Line_propia_norte_2_4"), SubResource("Line_propia_norte_2_5"), SubResource("Line_propia_norte_2_6")])
 
 [sub_resource type="Resource" id="Line_propia_norte_3_2"]
 script = ExtResource("3_dl")
@@ -440,10 +488,26 @@ text_es = "El norte se mudó pa'cá. Salir es un riesgo, pero él no se va a ir 
 text_en = "The norte's moved in. Going out's a risk, but it isn't going to leave first."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_norte_3_4"]
+script = ExtResource("3_dl")
+id = &"propia_norte_3_4"
+speaker_id = &"player"
+text_es = "El norte 'tá a to' volumen, como el vecino los domingos. Salir 'tá duro, y esperar no lo baja."
+text_en = "The norte's at full volume, like the neighbor on Sundays. Going out's rough, and waiting won't turn it down."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_3_5"]
+script = ExtResource("3_dl")
+id = &"propia_norte_3_5"
+speaker_id = &"player"
+text_es = "Este norte despeina hasta a los calvos. Salir es un peligro, y quedarse no lo calma."
+text_en = "This norte could mess up a bald man's hair. Going out's dangerous, and staying won't calm it down."
+emotion = 5
+
 [sub_resource type="Resource" id="State_norte_3"]
 script = ExtResource("2_ds")
 state = &"norte_3"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_3_2"), SubResource("Line_propia_norte_3_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_3_2"), SubResource("Line_propia_norte_3_3"), SubResource("Line_propia_norte_3_4"), SubResource("Line_propia_norte_3_5")])
 
 [sub_resource type="Resource" id="Line_propia_marea_1_2"]
 script = ExtResource("3_dl")
@@ -457,8 +521,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_marea_1_3"
 speaker_id = &"player"
-text_es = "O yo 'toy engordando o este banco se 'tá achicando. Es la marea, que sube."
-text_en = "Either I'm putting on weight or this sandbar's shrinking. It's the tide, coming up."
+text_es = "O yo 'toy engordando, o la marea se 'tá comiendo el banco."
+text_en = "Either I'm putting on weight, or the tide's eating the sandbar."
 emotion = 5
 
 [sub_resource type="Resource" id="State_marea_1"]
@@ -512,8 +576,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_marea_3_2"), SubRes
 script = ExtResource("3_dl")
 id = &"propia_marea_boya_1_2"
 speaker_id = &"player"
-text_es = "La marejada se subió a la boya sin pagar. Viene por la orilla."
-text_en = "The swell hopped on the buoy without paying. It's coming in over the rim."
+text_es = "La marejada ya puso un pie en la boya. Viene por la orilla."
+text_en = "The swell's already got one foot on the buoy. It's coming over the edge."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_marea_boya_1_3"]
@@ -583,8 +647,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_clima_squall_ashore_line_3"
 speaker_id = &"player"
-text_es = "¡Se rompió la tubería de allá arriba! Con esta agua no aguanta ninguna candela."
-text_en = "A pipe burst up there! No fire's going to last in this rain."
+text_es = "¡Allá arriba 'tán baldeando! Con esta agua no aguanta ninguna candela."
+text_en = "Somebody's hosing down the floor up there! No fire's going to last in this rain."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_clima_squall_ashore_line_4"]
@@ -633,7 +697,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_clima_squall_guard_
 script = ExtResource("3_dl")
 id = &"propia_clima_squall_launch_line_2"
 speaker_id = &"player"
-text_es = "Con esta agua no hay lancha. Si me voy a mojar, que sea yéndome. Eso sí, la balsa va a brincar."
+text_es = "La lancha no sale con esta agua. Si me voy a mojar, que sea yéndome. Eso sí, la balsa va a brincar."
 text_en = "No patrol boat in this rain. If I'm getting wet, I might as well be leaving. The raft's going to buck, though."
 emotion = 5
 
@@ -649,8 +713,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_clima_squall_launch_line_4"
 speaker_id = &"player"
-text_es = "Con esta agua la lancha 'tá en el puerto, tomando café. Pa' irse es ahora, aunque el mar sacuda la balsa."
-text_en = "In this rain the patrol boat's in port, having coffee. If I'm leaving, it's now, though the sea will shake the raft."
+text_es = "La lancha se quedó en el puerto, tomando café. Pa' irse es ahora, aunque el mar sacuda la balsa."
+text_en = "The patrol boat stayed in port, having coffee. If I'm leaving, now's the time, though the sea will shake the raft."
 emotion = 5
 
 [sub_resource type="Resource" id="State_clima_squall_launch_line"]
@@ -662,8 +726,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_clima_squall_launch
 script = ExtResource("3_dl")
 id = &"propia_clima_brisa_sail_line_2"
 speaker_id = &"player"
-text_es = "¡Brisa! Motor gratis pa' la vela. Y es ahora, que lo gratis se acaba."
-text_en = "A breeze! A free engine for the sail. Use it now: free never lasts."
+text_es = "¡Brisa! Ya era hora de que empujara otro. La vela, y ahora mismo."
+text_en = "A breeze! About time somebody else did the pushing. Get the sail up, now."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_clima_brisa_sail_line_3"]
@@ -671,7 +735,7 @@ script = ExtResource("3_dl")
 id = &"propia_clima_brisa_sail_line_3"
 speaker_id = &"player"
 text_es = "Sopla que da gusto. Con la vela es ahora, antes que se canse."
-text_en = "It's blowing just right. If I'm using the sail, it's now, before the wind gets tired."
+text_en = "It's blowing just right. Get the sail up now, before the wind gets tired."
 emotion = 5
 
 [sub_resource type="Resource" id="State_clima_brisa_sail_line"]
@@ -683,24 +747,24 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_clima_brisa_sail_li
 script = ExtResource("3_dl")
 id = &"propia_clima_caloron_start_line_2"
 speaker_id = &"player"
-text_es = "¡Qué calorón! Hoy hasta la sombra anda buscando sombra."
-text_en = "What a heat dome! Today even the shade is looking for shade."
+text_es = "¡Qué calorón! Escupí y no llegó al piso."
+text_en = "What a heat dome! I spat and it never hit the ground."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_clima_caloron_start_line_3"]
 script = ExtResource("3_dl")
 id = &"propia_clima_caloron_start_line_3"
 speaker_id = &"player"
-text_es = "El sol 'tá trabajando doble turno. Hoy se suda sin hacer na'."
-text_en = "The sun's working a double shift. Today you sweat doing nothing at all."
+text_es = "Qué calorón. 'Toy probando no hacer na', a ver si no sudo. No da resultao."
+text_en = "Heat dome. I'm trying out doing nothing at all, to see if I stop sweating. It's not working."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_clima_caloron_start_line_4"]
 script = ExtResource("3_dl")
 id = &"propia_clima_caloron_start_line_4"
 speaker_id = &"player"
-text_es = "Qué calorón. Si me quedo quieto, me sirven con arroz."
-text_en = "What a heat dome. If I stay still, they'll serve me with rice."
+text_es = "Qué calorón. La brisa vino, probó y se fue."
+text_en = "Heat dome today. The breeze stopped by, took one look and left."
 emotion = 5
 
 [sub_resource type="Resource" id="State_clima_caloron_start_line"]
@@ -712,16 +776,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_clima_caloron_start
 script = ExtResource("3_dl")
 id = &"propia_clima_neblina_start_line_2"
 speaker_id = &"player"
-text_es = "Neblina. No se ve ni qué viene ni quién. Mejor pa' mí: a mí tampoco me ven."
-text_en = "Fog. You can't see what's coming, or who. Fine by me: they can't see me either."
+text_es = "Neblina. Hoy un guardia me pasa por al lao y lo más que me pide es un cigarro."
+text_en = "Fog. Today a guard could walk right past me, and all he'd do is bum a cigarette."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_clima_neblina_start_line_3"]
 script = ExtResource("3_dl")
 id = &"propia_clima_neblina_start_line_3"
 speaker_id = &"player"
-text_es = "Con esta neblina no me encuentro ni los pies. Y si no me encuentro yo, menos me encuentran los guardias."
-text_en = "In this fog I can't find my own feet. And if I can't find me, neither can the guards."
+text_es = "Neblina cerrá. Los guardias no ven na', y hoy no es que 'tén mirando pa'l otro lao."
+text_en = "Thick fog. The guards can't see a thing, and for once it's not because they're looking the other way."
 emotion = 5
 
 [sub_resource type="Resource" id="State_clima_neblina_start_line"]
@@ -745,10 +809,34 @@ text_es = "¡Fotos no, gracias! ¡Pa'l piso, pa'l piso!"
 text_en = "No pictures, please! Get down, get down!"
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_rayo_4"]
+script = ExtResource("3_dl")
+id = &"propia_rayo_4"
+speaker_id = &"player"
+text_es = "¡Vino la luz, y de qué manera! ¡Pa'l piso!"
+text_en = "Power's back, and how! Get down!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_rayo_5"]
+script = ExtResource("3_dl")
+id = &"propia_rayo_5"
+speaker_id = &"player"
+text_es = "¡Oye, que yo no debo la corriente! ¡Pa'l piso!"
+text_en = "Hey, I'm all paid up on the electric bill! Get down!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_rayo_6"]
+script = ExtResource("3_dl")
+id = &"propia_rayo_6"
+speaker_id = &"player"
+text_es = "¡Changó, mi padre, apunta pa'l otro lao! ¡Pa'l piso!"
+text_en = "Changó, lord of thunder, aim the other way! Get down!"
+emotion = 5
+
 [sub_resource type="Resource" id="State_rayo"]
 script = ExtResource("2_ds")
 state = &"rayo"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_rayo_2"), SubResource("Line_propia_rayo_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_rayo_2"), SubResource("Line_propia_rayo_3"), SubResource("Line_propia_rayo_4"), SubResource("Line_propia_rayo_5"), SubResource("Line_propia_rayo_6")])
 
 [sub_resource type="Resource" id="Line_propia_ciclon_warned_2"]
 script = ExtResource("3_dl")
@@ -855,9 +943,233 @@ script = ExtResource("2_ds")
 state = &"marea_viva_coming"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_marea_viva_coming_2"), SubResource("Line_propia_marea_viva_coming_3")])
 
+[sub_resource type="Resource" id="Line_propia_smoke_sign_2"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_2"
+speaker_id = &"player"
+text_es = "Humo por allá: alguien cocina, y no convidó."
+text_en = "Smoke over that way: somebody's cooking, and nobody invited me."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_smoke_sign_3"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_3"
+speaker_id = &"player"
+text_es = "Humo por allá: hay gente, y con fósforos. Esos tienen contactos."
+text_en = "Smoke over that way: people, and with matches. They must know somebody."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_smoke_sign_4"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_4"
+speaker_id = &"player"
+text_es = "Humo por allá. O hay gente, o la isla empezó a fumar."
+text_en = "Smoke over that way. Either there's people, or the island took up smoking."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_smoke_sign_5"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_5"
+speaker_id = &"player"
+text_es = "Mira pa'llá: humo. Eso es gente. En mi cuadra, con ese humo, ya tenía al Comité en la puerta."
+text_en = "Look over there: smoke. That means people. Back home, the block committee would be at the door by now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_smoke_sign_6"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_6"
+speaker_id = &"player"
+text_es = "Por allá sale humo: hay gente. Ojalá sea café, y ojalá brinden."
+text_en = "Smoke over that way: there's people. Here's hoping it's coffee, and that they share."
+emotion = 5
+
+[sub_resource type="Resource" id="State_smoke_sign"]
+script = ExtResource("2_ds")
+state = &"smoke_sign"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_smoke_sign_2"), SubResource("Line_propia_smoke_sign_3"), SubResource("Line_propia_smoke_sign_4"), SubResource("Line_propia_smoke_sign_5"), SubResource("Line_propia_smoke_sign_6")])
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_2"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_2"
+speaker_id = &"player"
+text_es = "¡Cangrejos, y vienen en brigada! Al agua o a la candela."
+text_en = "Crabs, a whole work brigade of them! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_3"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_3"
+speaker_id = &"player"
+text_es = "¡Cangrejos! ¡Agua o candela, que el menú soy yo!"
+text_en = "Crabs! Water or fire, because I'm on the menu!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_4"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_4"
+speaker_id = &"player"
+text_es = "¡Vienen los cangrejos, y con hambre atrasá! Al agua o a la candela."
+text_en = "Here come the crabs, and they've skipped a few meals! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_5"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_5"
+speaker_id = &"player"
+text_es = "¡Se me llenó esto de cangrejos! ¡Al agua o a la candela, corriendo!"
+text_en = "Crabs everywhere! To the water or the fire, quick!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_6"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_6"
+speaker_id = &"player"
+text_es = "¡Los cangrejos vienen de visita, y no avisaron! Al agua o a la candela."
+text_en = "The crabs are dropping by unannounced! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cangrejos_7"]
+script = ExtResource("3_dl")
+id = &"propia_cangrejos_7"
+speaker_id = &"player"
+text_es = "¡El cangrejo camina de lao, pero llega derechito! ¡Al agua o a la candela!"
+text_en = "Crabs walk sideways, but they come straight at you! To the water or the fire!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_cangrejos"]
+script = ExtResource("2_ds")
+state = &"cangrejos"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cangrejos_2"), SubResource("Line_propia_cangrejos_3"), SubResource("Line_propia_cangrejos_4"), SubResource("Line_propia_cangrejos_5"), SubResource("Line_propia_cangrejos_6"), SubResource("Line_propia_cangrejos_7")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_rider_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_rider_2"
+speaker_id = &"player"
+text_es = "Se me montó un pájaro en la cabeza y ni dio los buenos días."
+text_en = "A bird landed on my head and didn't even say good morning."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_rider_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_rider_3"
+speaker_id = &"player"
+text_es = "Mira eso: ya tengo inquilino, y no paga."
+text_en = "Look at that: I've got a tenant already, and it doesn't pay."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_rider"]
+script = ExtResource("2_ds")
+state = &"galleguito_rider"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_rider_2"), SubResource("Line_propia_galleguito_rider_3")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_seen_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_seen_2"
+speaker_id = &"player"
+text_es = "Déjalo quieto: ese pájaro duerme en tierra y no vuela de más. Falta poco."
+text_en = "Leave it be: that bird sleeps ashore and won't waste a flap. We're close."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_seen_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_seen_3"
+speaker_id = &"player"
+text_es = "Ese pájaro es de costa y ya sacó la cuenta: 'tamos cerca."
+text_en = "That's a shore bird, and it did the math: we're close."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_seen"]
+script = ExtResource("2_ds")
+state = &"galleguito_seen"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_seen_2"), SubResource("Line_propia_galleguito_seen_3")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_theft_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_theft_2"
+speaker_id = &"player"
+text_es = "¡Me robó desde mi propia cabeza! Hay que reconocerle el descaro."
+text_en = "Robbed, right off the top of my head! You have to respect the nerve."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_theft_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_theft_3"
+speaker_id = &"player"
+text_es = "¡Ladrón! ...Na', que coma. Él también salió sin na'."
+text_en = "Thief! ...Eh, let it eat. It left home with nothing, too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_theft"]
+script = ExtResource("2_ds")
+state = &"galleguito_theft"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_theft_2"), SubResource("Line_propia_galleguito_theft_3")])
+
+[sub_resource type="Resource" id="Line_propia_galleguito_dropping_2"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_dropping_2"
+speaker_id = &"player"
+text_es = "Me bautizó el galleguito. Ya soy de la Florida."
+text_en = "The gull christened me. I'm a Floridian now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_galleguito_dropping_3"]
+script = ExtResource("3_dl")
+id = &"propia_galleguito_dropping_3"
+speaker_id = &"player"
+text_es = "¡Regalo del galleguito! La primera suerte que me llega por correo aéreo."
+text_en = "A present from the gull! First good luck I ever got by airmail."
+emotion = 5
+
+[sub_resource type="Resource" id="State_galleguito_dropping"]
+script = ExtResource("2_ds")
+state = &"galleguito_dropping"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_dropping_2"), SubResource("Line_propia_galleguito_dropping_3")])
+
+[sub_resource type="Resource" id="Line_propia_cave_shut_2"]
+script = ExtResource("3_dl")
+id = &"propia_cave_shut_2"
+speaker_id = &"player"
+text_es = "El fondo de la cueva 'tá ocupao: lo tiene el mar. Cuando baje la marea, vuelvo."
+text_en = "The back of the cave's occupied: the sea's got it. When the tide's low, I'll come back."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cave_shut_3"]
+script = ExtResource("3_dl")
+id = &"propia_cave_shut_3"
+speaker_id = &"player"
+text_es = "El fondo de la cueva es como el de la guagua: dicen que 'tá vacío, y 'tá lleno. De agua. Vuelvo con la marea baja."
+text_en = "The back of this cave is like a guagua: they swear it's empty, and it's full. Of water. I'll be back at low tide."
+emotion = 5
+
+[sub_resource type="Resource" id="State_cave_shut"]
+script = ExtResource("2_ds")
+state = &"cave_shut"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cave_shut_2"), SubResource("Line_propia_cave_shut_3")])
+
+[sub_resource type="Resource" id="Line_propia_cave_open_2"]
+script = ExtResource("3_dl")
+id = &"propia_cave_open_2"
+speaker_id = &"player"
+text_es = "El mar salió un momento y dejó seco el fondo de la cueva. Hay una grieta en la piedra."
+text_en = "The sea stepped out for a minute and left the back of the cave dry. There's a crack in the rock."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cave_open_3"]
+script = ExtResource("3_dl")
+id = &"propia_cave_open_3"
+speaker_id = &"player"
+text_es = "Marea baja: la cueva abrió al público. Allá en el fondo hay una grieta en la piedra."
+text_en = "Low tide: the cave's open to the public. There's a crack in the rock at the back."
+emotion = 5
+
+[sub_resource type="Resource" id="State_cave_open"]
+script = ExtResource("2_ds")
+state = &"cave_open"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cave_open_2"), SubResource("Line_propia_cave_open_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Lo que dice el jugador de otra manera"
 kind = 9
-states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming")])
+states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open")])
 id = &"voz_propia"

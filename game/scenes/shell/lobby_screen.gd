@@ -25,9 +25,17 @@ const FREE_SEAT: String = "Libre"
 const SEAT_WIDTH: float = LobbyCrew.STEP_X
 const HEADING: String = "A bordo"
 const HEADING_COUNT: String = "A bordo (%d/%d)"
+## la-balsa-con-nombre: the host's raft has a name.
+const HEADING_NAMED: String = "A bordo de %s (%d/%d)"
 const REMATCH_LINE: String = "Otro viaje con el mismo grupo."
+## los-viajes-del-grupo: what the group has behind it, in place of the line above.
+const PARTY_LINE: String = "Viaje %d de este grupo. Lo más lejos: milla %d."
+const PARTY_ASHORE: String = "Viaje %d de este grupo. Lo más lejos: todavía se ve Cuba."
+const PARTY_LANDED: String = "Viaje %d de este grupo, que ya sabe llegar."
 ## seguir-juntos: a lobby that goes on with a run left for later.
 const KEPT_LINE: String = "Sigue el viaje: isla %d, día %d."
+## sigue-no-empieza: its host's button, where a new run reads "Empezar viaje".
+const GO_ON: String = "Seguir el viaje"
 const MISSING_LINE: String = "Faltan: %s. Pueden entrar después."
 const NOBODY_ALIVE: String = "En este viaje te moriste: espera a que entre alguien vivo."
 const LEAVE_TEXT: String = "Salir"
@@ -47,6 +55,10 @@ const MAX_OTHER_ADDRESSES: int = 2
 const OFICIO_TEXT: String = "Tu oficio: %s"
 ## la-pinta: loaded when the button is pressed, never preloaded.
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
+## al-bote: loaded when the button is pressed too.
+const RECUERDOS_SCENE: String = "res://scenes/shell/recuerdos_screen.tscn"
+## al-bote: beside a friend still on the summary of the run before (the host's lobby only).
+const READING_TAG: String = " (mirando lo que ganó)"
 
 ## Set before the screen enters the tree, or later (the buttons follow).
 var is_host: bool = true:
@@ -65,14 +77,33 @@ var confirm: ConfirmBox = null
 ## oficio-cierto: the install's settings (the shell sets them); without them there is no oficio row.
 var settings: GameSettings = null:
 	set(value):
+		var changed: bool = settings != value
 		settings = value
-		_refresh_oficio()
+		# al-bote: with the oficio row there, the focus is on it (dos-tocayos), whichever came first.
+		if changed:
+			_refresh_role()
 ## oficio-cierto: the oficio window while it is open, else null.
 var oficio_screen: OficioScreen = null
 ## la-invitacion: the window for friends in other houses while it is open, else null.
 var invite_screen: InviteScreen = null
 ## la-pinta: the look window while it is open, else null.
 var pinta_screen: PintaScreen = null
+## al-bote: reads this install's profile for "Recuerdos" (the shell sets it); without it the button hides.
+var perfil_source: Callable = Callable():
+	set(value):
+		perfil_source = value
+		_refresh_oficio()
+## la-balsa-con-nombre: the name of the raft they are getting on, "" for none (`follow_raft`).
+var raft_name: String = "":
+	set(value):
+		raft_name = value
+		_refresh_heading()
+## al-bote: the Recuerdos page while it is open, else null.
+var recuerdos: RecuerdosScreen = null
+## se-ve-el-cambio: this window's own peer id (the shell sets it) and the look slot dealt to it, which the look
+## window shows.
+var own_id: int = CoopSession.HOST_ID
+var _own_slot: int = 0
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -82,8 +113,9 @@ var _has_others: bool = false
 # la-invitacion: this computer's address at home and the port opened, for the window about other houses.
 var _home_address: String = ""
 var _port: int = 0
-# How many seats are filled.
+# How many seats are filled, and by whom.
 var _aboard: int = 0
+var _seated: Array[int] = []
 
 @onready var panel: Control = $Panel
 @onready var start_button: Button = %Start
@@ -103,9 +135,11 @@ var _aboard: int = 0
 @onready var _rows: HBoxContainer = %Rows
 @onready var oficio_button: Button = %Oficio
 @onready var pinta_button: Button = %Pinta
+@onready var recuerdos_button: Button = %Recuerdos
 
 
 func _ready() -> void:
+	MenuLook.keep_rows(self)
 	start_button.pressed.connect(start_requested.emit)
 	leave_button.pressed.connect(_on_leave)
 	copy_button.pressed.connect(_on_copy)
@@ -116,6 +150,7 @@ func _ready() -> void:
 	rematch_line.visible = rematch
 	oficio_button.pressed.connect(ask_oficio)
 	pinta_button.pressed.connect(ask_pinta)
+	recuerdos_button.pressed.connect(ask_recuerdos)
 	_refresh_oficio()
 	_refresh_role()
 
@@ -123,7 +158,7 @@ func _ready() -> void:
 # Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that; on a phone
 # the back button and gesture press it (con-los-dedos).
 func _unhandled_input(event: InputEvent) -> void:
-	if oficio_screen != null or pinta_screen != null or invite_screen != null:
+	if _window_open():
 		return
 	if event.is_action_pressed(&"ui_cancel") and (not is_host or TouchNames.on):
 		_on_leave()
@@ -131,10 +166,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _window_open() -> bool:
+	return oficio_screen != null or pinta_screen != null or invite_screen != null or recuerdos != null
+
+
 ## Four seats: the host first, then the others in join order, then "Libre"; the heading counts
 ## who is aboard. While the session opens there are no seats. `looks` is each peer's [look slot, pinta]
-## (CoopSession.looks_aboard); a peer without one stands in the look of their seat.
-func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOST_ID, looks: Dictionary[int, Array] = {}) -> void:
+## (CoopSession.looks_aboard); a peer without one stands in the look of their seat. al-bote: the peers in `reading`
+## are still on the summary of the run before: their rows say so, and their place on the raft waits for them.
+func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOST_ID, looks: Dictionary[int, Array] = {}, reading: Dictionary[int, bool] = {}) -> void:
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -147,8 +187,15 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		if peer_id != host_id:
 			order.append(peer_id)
 	for peer_id: int in order:
-		_add_row(roster[peer_id] + (Habla.t(HOST_TAG) if peer_id == host_id else ""))
-		standing.append(looks.get(peer_id, [standing.size(), ""]))
+		var tag: String = HOST_TAG if peer_id == host_id else READING_TAG if reading.has(peer_id) else ""
+		_add_row(roster[peer_id] + (Habla.t(tag) if not tag.is_empty() else ""))
+		var look: Array = looks.get(peer_id, [standing.size(), ""])
+		standing.append([] if tag == READING_TAG else look)
+		if peer_id == own_id and look[0] != _own_slot:
+			_own_slot = look[0]
+			if pinta_screen != null:
+				pinta_screen.sit(_own_slot)
+	_seated = order
 	_aboard = _rows.get_child_count()
 	crew.show_crew(standing)
 	if _opening:
@@ -156,7 +203,26 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		return
 	for i: int in range(_aboard, SEATS):
 		_add_row(FREE_SEAT, true)
-	heading.text = Habla.t(HEADING_COUNT) % [_aboard, SEATS]
+	_refresh_heading()
+
+
+## la-balsa-con-nombre: the heading says the name of `record`'s raft, and goes on saying it as it changes.
+func follow_raft(record: RunRecord) -> void:
+	raft_name = LaBalsa.name_in(record)
+	record.flag_changed.connect(_on_flag_changed.bind(record))
+
+
+func _on_flag_changed(_id: StringName, _now: bool, record: RunRecord) -> void:
+	raft_name = LaBalsa.name_in(record)
+
+
+func _refresh_heading() -> void:
+	if not is_node_ready() or _opening:
+		return
+	if raft_name.is_empty():
+		heading.text = Habla.t(HEADING_COUNT) % [_aboard, SEATS]
+	else:
+		heading.text = Habla.t(HEADING_NAMED) % [raft_name, _aboard, SEATS]
 
 
 ## The host's lobby while a slower backend opens the session: nobody listed, no "Empezar viaje",
@@ -216,6 +282,11 @@ func _on_invite_closed() -> void:
 	invite_button.grab_focus()
 
 
+## los-menus-contestan: this peer's own seat, or -1 while it has none.
+func own_seat() -> int:
+	return _seated.find(multiplayer.get_unique_id())
+
+
 ## The filled seats' names, top to bottom.
 func rows() -> Array[String]:
 	var texts: Array[String] = []
@@ -231,6 +302,17 @@ func seats() -> Array[String]:
 	for child: Node in _rows.get_children():
 		texts.append((child as Label).text)
 	return texts
+
+
+## los-viajes-del-grupo: a rematch's line for a group about to set out on its `trip`th run, that got to `mile` at
+## the furthest (the last mile only by landing: GameShell._furthest_mile).
+func show_party(trip: int, mile: int) -> void:
+	if mile >= Journey.total_miles():
+		show_line(Habla.t(PARTY_LANDED) % trip)
+	elif mile <= 0:
+		show_line(Habla.t(PARTY_ASHORE) % trip)
+	else:
+		show_line(Habla.t(PARTY_LINE) % [trip, mile])
 
 
 ## seguir-juntos: `text` under the heading.
@@ -254,6 +336,7 @@ func ask_close() -> void:
 		return
 	confirm = CONFIRM_SCENE.instantiate() as ConfirmBox
 	add_child(confirm)
+	MenuLook.hold_behind(panel, true)
 	confirm.ask(CLOSE_QUESTION, CLOSE_LINE, CLOSE_ACTION, true)
 	confirm.confirmed.connect(func() -> void:
 		_close_confirm()
@@ -267,6 +350,7 @@ func _close_confirm() -> void:
 	if confirm != null:
 		confirm.queue_free()
 		confirm = null
+		MenuLook.hold_behind(panel, false)
 
 
 func _add_row(text: String, free: bool = false) -> void:
@@ -278,6 +362,7 @@ func _add_row(text: String, free: bool = false) -> void:
 	row.text = text
 	if free:
 		row.set_meta(&"free", true)
+	HudStyle.keep_rows(row)
 	_rows.add_child(row)
 
 
@@ -285,16 +370,20 @@ func _add_row(text: String, free: bool = false) -> void:
 signal pinta_changed(pinta: String)
 
 
+## la-balsa-con-nombre: the player changed on the Recuerdos page what their raft is called or what they fly on it
+## (already saved). At once: the host may start the run with the page still open.
+signal raft_changed
+
 ## la-pinta: opens the look window over the lobby.
 func ask_pinta() -> void:
-	if pinta_screen != null or oficio_screen != null or settings == null:
+	if _window_open() or settings == null:
 		return
 	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	add_child(pinta_screen)
 	MenuLook.hold_behind(panel, true)
 	pinta_screen.changed.connect(pinta_changed.emit)
 	pinta_screen.closed.connect(_on_pinta_closed)
-	pinta_screen.ask(settings)
+	pinta_screen.ask(settings, _own_slot)
 
 
 func _on_pinta_closed() -> void:
@@ -308,7 +397,7 @@ func _on_pinta_closed() -> void:
 
 ## oficio-cierto: opens the oficio window over the lobby; closing it shows the oficio kept.
 func ask_oficio() -> void:
-	if oficio_screen != null or settings == null:
+	if _window_open() or settings == null:
 		return
 	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
 	add_child(oficio_screen)
@@ -327,6 +416,28 @@ func _on_oficio_closed() -> void:
 		oficio_button.grab_focus()
 
 
+## al-bote: opens the Recuerdos page over the lobby: what goes along, the points and the endings.
+func ask_recuerdos() -> void:
+	if _window_open() or not perfil_source.is_valid():
+		return
+	recuerdos = (load(RECUERDOS_SCENE) as PackedScene).instantiate() as RecuerdosScreen
+	panel.visible = false
+	add_child(recuerdos)
+	recuerdos.back_requested.connect(_on_recuerdos_closed)
+	recuerdos.raft_changed.connect(raft_changed.emit)
+	recuerdos.pinta = settings.pinta if settings != null else ""
+	recuerdos.show_profile(perfil_source.call())
+
+
+func _on_recuerdos_closed() -> void:
+	panel.visible = true
+	if recuerdos != null:
+		recuerdos.queue_free()
+		recuerdos = null
+	if recuerdos_button.visible:
+		recuerdos_button.grab_focus()
+
+
 func _refresh_oficio() -> void:
 	if not is_node_ready():
 		return
@@ -339,6 +450,7 @@ func _refresh_oficio() -> void:
 	oficio_button.visible = settings != null and not _opening
 	pinta_button.visible = oficio_button.visible
 	_yours_rule.visible = oficio_button.visible
+	recuerdos_button.visible = oficio_button.visible and perfil_source.is_valid()
 
 
 func _refresh_role() -> void:
@@ -354,6 +466,8 @@ func _refresh_role() -> void:
 	note_row.visible = host_view
 	waiting.visible = not host_view
 	leave_button.text = CLOSE_TEXT if host_view else LEAVE_TEXT
+	# con-ojos-frescos: with "Empezar viaje" beside it both rows of buttons are as wide; alone it is as wide as its word.
+	leave_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if host_view else Control.SIZE_EXPAND | Control.SIZE_SHRINK_CENTER
 	if _opening:
 		waiting.text = OPENING
 	_refresh_oficio()

@@ -140,8 +140,13 @@ func tour() -> void:
 	popup = ajustes.language_picker.get_popup()
 	await tap(on_picture(Vector2(popup.position) + Vector2(popup.size) * Vector2(0.5, 0.25)))
 	check(shell.settings.language == "es", "and back")
-	await tap(glass(&"back"))
-	check(shell.flow == GameShell.Flow.TITLE, "the back button leaves Ajustes")
+	# With no bars there is no such button over a menu, but the phone's own gesture.
+	if frame.fit.has_bars():
+		await tap(glass(&"back"))
+	else:
+		frame.go_back()
+		await wait(0.2)
+	check(shell.flow == GameShell.Flow.TITLE, "back leaves Ajustes")
 	title = shell.screen as TitleScreen
 	await tap_button(title.buttons()[0])
 	await wait(0.3)
@@ -178,9 +183,19 @@ func tour() -> void:
 	check(body.intent.run and body.intent.direction.x < -0.9, "a long push runs left")
 	await shot("running")
 	# A second finger taps a slot while the thumb walks.
-	await tap(on_picture(shell.hud.strip.strip_rect().position + Vector2(3.0 * 28.0 + 13.0, 13.0)), 2)
+	var slots: int = shell.hud.strip.slot_count()
+	await tap(on_picture(frame.bag.slot_rect(3, slots).get_center()), 2)
 	check(shell.hud.strip.selected == 3, "a second finger picks a slot while walking (%d)" % shell.hud.strip.selected)
 	touch(1, rest, false)
+	touch(2, on_picture(frame.bag.slot_rect(3, slots).get_center()), true)
+	await wait(0.1)
+	slide(2, on_picture(frame.bag.slot_rect(0, slots).get_center()))
+	await wait(0.1)
+	await shot("bag_sliding")
+	await wait(TouchBag.HOLD_S + 0.1)
+	check(shell.hud.strip.selected == 0 and shell.hud.strip.card_shown(), "a finger that slides along the bag picks, and one that rests reads the card")
+	await shot("bag_card")
+	touch(2, on_picture(frame.bag.slot_rect(0, slots).get_center()), false)
 	await wait(0.2)
 	check(body.intent.direction == Vector2.ZERO and not body.intent.run, "letting go stops")
 	check(body.global_position.distance_to(from) > 1.0, "the player moved")

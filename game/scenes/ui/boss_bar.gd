@@ -3,8 +3,8 @@ extends CanvasLayer
 ## el-tigre: a bodied boss's bar at the top of the screen on every peer (Don't Starve Together's
 ## boss health bar): its name, its health, and one line of what it does now, shown while this
 ## peer's player is near it. The boss creature adds it as its child; drawing only, it reads the
-## synced creature (`health_left`, the state) and changes nothing. It also draws the boss larger
-## than its kind. la-cara-del-jefe: drawn in a window of the HUD's with the boss's face (`BossPlate`).
+## synced creature (`health_left`, the state) and changes nothing. la-cara-del-jefe: drawn in a window of the
+## HUD's with the boss's face (`BossPlate`).
 
 const NODE_NAME: StringName = &"BossBar"
 ## Above the run HUD (layer 3), under menus.
@@ -16,8 +16,6 @@ const NEAR_TILES: float = 18.0
 ## pushes it down while it is up, so the rest of the time it leaves the world round the player alone.
 const TOP_PX: float = 46.0
 const GAP_PX: float = 2.0
-## How much larger than its kind the boss is drawn.
-const BOSS_SCALE: float = 1.6
 ## la-barra: the bars on show (the hurricane's too), which the speech bubbles and the marks over the
 ## world keep clear of (RunHud.panel_rects). Each answers `drawn_rect`.
 const GROUP: StringName = &"boss_bars"
@@ -56,9 +54,6 @@ func _ready() -> void:
 	if creature != null:
 		plate.face = creature.data.bar_face
 		plate.notch = TigerHunt.RAGE_SHARE if creature.data.bar_lines.has(ENRAGED) else -1.0
-		var look := creature.get_node_or_null(^"Look") as Node2D
-		if look != null:
-			look.scale = Vector2(BOSS_SCALE, BOSS_SCALE)
 
 
 func _process(_delta: float) -> void:

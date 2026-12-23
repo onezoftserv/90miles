@@ -296,3 +296,27 @@ func _rows_across(line: Label, width: float) -> int:
 	var rows: int = wide.get_line_count()
 	wide.free()
 	return rows
+
+
+# renglones-parejos (solo, a landing on light sand): what to press stands on a plate as wide as it is, in the middle,
+# clear of the caption and of the view's edge, in both languages and both sizes of letter.
+func test_solo_what_to_press_has_a_plate() -> void:
+	var view: Rect2 = get_viewport().get_visible_rect()
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		for language: String in ["es", "en"]:
+			Habla.set_locale(language)
+			var card := _new_card()
+			card.play(_pages_of("Esc", 1), 1, _drawn_for(DataEnums.Ending.SOLO))
+			card.advance(LibretaEnding.ACCEPT_DELAY_S)
+			await wait_process_frames(2)
+			var plate := card.hint.get_parent().get_parent() as PanelContainer
+			assert_eq(plate.theme_type_variation, &"HudPanelThin")
+			var stands: Rect2 = plate.get_global_rect()
+			assert_true(stands.encloses(card.hint.get_global_rect()), "%s: the words are on it" % language)
+			assert_lt(stands.size.x, Letra.width_px(card.hint.text) + 20.0, "as wide as they are")
+			assert_almost_eq(stands.get_center().x, view.get_center().x, 1.0, "in the middle")
+			assert_false(stands.intersects(card.caption.get_global_rect()), "clear of the caption")
+			assert_true(view.grow(-2.0).encloses(stands), "and of the view's edge")
+	Habla.set_locale("es")
+	Letra.size = Letra.Size.NORMAL
