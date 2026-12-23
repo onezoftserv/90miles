@@ -259,6 +259,39 @@ func test_the_keys_are_only_for_a_dead_coop_player_who_watches() -> void:
 	assert_eq(AnimaControl.act_of(press), A.WARN)
 
 
+# las-teclas-del-anima: both lines on a plate of their own over the watching line, each key a key cap.
+func test_the_lines_stand_on_plates_with_their_keys_as_caps() -> void:
+	_party([TITA])
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, false)
+	hud.refresh()
+	session.body(HOST).meters._die(DeathCause.OTHER)
+	hud.spectate.update()
+	hud.refresh_watching()
+	var keys := hud.get_node(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
+	for locale: String in ["es", "en"]:
+		session.locale = locale
+		hud.watching_panel.visible = true
+		await wait_process_frames(2)
+		assert_true(keys.hint_shown())
+		var plates: Array[Rect2] = [hud.watching_panel.get_global_rect()]
+		for named: NodePath in [^"Hint", ^"Returns"]:
+			var label := keys.get_node(named) as Label
+			assert_true(label.visible)
+			assert_eq(label.get_theme_stylebox(&"normal"), hud.strip.item_line_panel.get_theme_stylebox(&"panel"), "the bag line's plate")
+			var rect: Rect2 = label.get_global_rect()
+			assert_eq(rect.position, rect.position.round(), "on whole pixels")
+			assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(rect), "%s in the screen: %s" % [label.text, rect])
+			for other: Rect2 in plates:
+				assert_false(other.intersects(rect), "%s apart from the others" % label.text)
+			plates.append(rect)
+			assert_true(hud.panel_rects().has(rect), "marks keep off it")
+		var hint: String = (keys.get_node(^"Hint") as Label).text
+		for action: StringName in AnimaControl.ACTIONS:
+			assert_string_contains(hint, "[%s]" % InputLabels.label_for(action, hud.device, HudText.load_default(), locale))
+
+
 func test_a_solo_hud_has_no_anima_keys() -> void:
 	# Exactly 1 player, offline: nothing changes for them.
 	_party([])
