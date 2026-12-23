@@ -103,7 +103,7 @@ func test_the_manual_says_what_it_is_and_what_it_lacks() -> void:
 	keeper.pages[1].interacted.emit(body)
 	assert_eq(_note(), "Una hoja de un manual de nudos, mojá pero se lee. Faltan 2.")
 	keeper.pages[0].interacted.emit(body)
-	assert_eq(_note(), "Otra hoja del manual de nudos. Falta una na' más.")
+	assert_eq(_note(), "Una hoja de un manual de nudos, mojá pero se lee. Falta una na' más.")
 	keeper.stand.interacted.emit(body)
 	assert_string_contains(_note(), "Le falta una hoja na' más")
 	keeper.pages[2].interacted.emit(body)

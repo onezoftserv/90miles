@@ -525,6 +525,7 @@ func _ready() -> void:
 	follow_list(craft_list)
 	prompt.bench_pressed.connect(craft_list.open)
 	prompt.tapped_a_hold.connect(_say_hold)
+	prompt.pressed_on_nothing.connect(_say_ground)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
 	follow_list(sign_note)
@@ -871,6 +872,26 @@ func _say_hold() -> void:
 	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
 
 
+# aqui-no: a press with nothing in reach says where what is in hand does its work, or why the ground will not have
+# what the player could set up. With neither, nothing is said.
+func _say_ground() -> void:
+	var body: PlayerBody = prompt.body
+	if body == null or body.crafter == null:
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var named: String = ""
+	var why: StringName = body.crafter.hand_work.place_refusal(body) if body.crafter.hand_work != null else &""
+	if not why.is_empty():
+		named = ToolVerbs.held_item(body).get_display_name(locale)
+	else:
+		why = body.crafter.ground_refusal(body.position)
+		if why.is_empty():
+			return
+		named = body.crafter.ground_wish().get_display_name(locale)
+	var line: String = prompt.text.refusal(why, locale)
+	notice.show_line(line % named if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
+
+
 # sin-soga-pero-zarpa: with a fish on the stern line it says when to let go too, or the line parts.
 func _hold_line() -> String:
 	var troll := prompt.target as TrollPoint
@@ -1138,9 +1159,10 @@ func refresh_objective(locale: String) -> void:
 	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE])
 
 
-# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft.
+# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft;
+# la-otra-salida: nor away from the other way off the goal is about.
 func _guide_arrow(goal: Objective.Goal) -> void:
-	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step)
+	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step) or goal.cell != TerrainQuery.NO_CELL
 	site_arrow.shelter = session.to_global(IslandLayout.cell_center(goal.cell)) if goal.cell != TerrainQuery.NO_CELL else Vector2.INF
 
 
