@@ -336,7 +336,7 @@ func test_late_refusals_carry_a_reason() -> void:
 	assert_eq(joining.reason, NetFailure.Reason.FULL)
 	assert_eq(_seen, ["join_failed FULL offline"] as Array[String])
 	assert_signal_emit_count(NetManager, "join_failed", 1)
-	assert_eq(NetManager.failure_text(NetManager.last_failure), "La partida está llena.")
+	assert_eq(NetManager.failure_text(NetManager.last_failure), "La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.")
 	assert_eq(fake.calls, PackedStringArray(["start", "host", "leave", "join", "leave"]))
 	assert_true(_offline())
 

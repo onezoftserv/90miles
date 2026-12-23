@@ -209,11 +209,7 @@ func test_another_run_with_the_same_host_counts_the_one_that_was_lost() -> void:
 
 
 # Only the guest's line fell, and it took longer than the 90 s to come back: another body, in the same run.
-func test_a_new_body_in_the_same_run_starts_from_what_the_first_one_learned() -> void:
-	await _to_island(2)
-	await _learn(40)
-	Oficio.of(host.session.body(shells.peer_id(papo))).learn(&"raft_amarre")
-	assert_true(await shells.wait(func() -> bool: return Oficio.of(papo.session.body(shells.peer_id(papo))).learned_ids().has("raft_amarre")), "and a recipe")
+func _out_and_back() -> void:
 	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
 	var old_peer: int = shells.peer_id(papo)
 	papo.session._give_host_up.call_deferred(shells.peer_of(papo))
@@ -221,9 +217,43 @@ func test_a_new_body_in_the_same_run_starts_from_what_the_first_one_learned() ->
 	host.session.shorten_drop(old_peer, 0.1)
 	assert_true(await shells.wait(func() -> bool: return host.session.body(old_peer) == null, SYNC_S), "and his body is gone")
 	await _try_the_way_back()
-	var learned: int = _perfil().carried_xp.get(int(S.BUILDING), 0)
+
+
+func _in_the_run_again() -> void:
 	shells.rejoin(papo)
 	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.RUN and papo.session.body(shells.peer_id(papo)) != null, SYNC_S), "in the run again")
+
+
+func _learn_amarre() -> void:
+	Oficio.of(host.session.body(shells.peer_id(papo))).learn(&"raft_amarre")
+	assert_true(await shells.wait(func() -> bool: return Oficio.of(papo.session.body(shells.peer_id(papo))).learned_ids().has("raft_amarre")), "and a recipe")
+
+
+# el-que-se-va-primero: on his feet and free, he goes on with all of it, and the run counts once.
+func test_a_new_body_in_the_same_run_goes_on_with_what_the_first_one_learned() -> void:
+	await _to_island(2)
+	await _learn(40)
+	await _learn_amarre()
+	await _out_and_back()
+	assert_gt(_perfil().carried_xp.get(int(S.BUILDING), 0), 0, "it counted when he fell out")
+	await _in_the_run_again()
+	assert_true(await shells.wait(func() -> bool: return _xp() == 40, SYNC_S), "all he had learned")
+	await _learn(60)
+	assert_true(await shells.end_run(), "it ends")
+	assert_eq(_perfil().runs, 1)
+	assert_eq(_perfil().carried_xp.get(int(S.BUILDING), 0), int(60 * Experiencia.tuning().carry_share_loss), "once")
+	assert_true(_perfil().taught_recipes.has("raft_amarre"))
+
+
+# The guard had him: his part does not wait, and he starts from what he takes from run to run.
+func test_a_new_body_whose_part_did_not_wait_starts_from_what_the_first_one_learned() -> void:
+	await _to_island(2)
+	await _learn(40)
+	await _learn_amarre()
+	host.session.body(shells.peer_id(papo)).set_captive(true)
+	await _out_and_back()
+	var learned: int = _perfil().carried_xp.get(int(S.BUILDING), 0)
+	await _in_the_run_again()
 	assert_true(await shells.wait(func() -> bool: return _xp() == learned, SYNC_S), "with what he had learned")
 	await _learn(learned + 20)
 	assert_true(await shells.end_run(), "it ends")

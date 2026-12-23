@@ -20,6 +20,9 @@ signal joined
 ## The client could not reach the host; the game is back on the offline peer. The reason is in
 ## last_failure.
 signal join_failed
+## quien-toca, host: somebody knocked and could not come in: why (VERSION_DIFFERS, BUILD_DIFFERS or FULL), and
+## their game's version, or their name when the party is full.
+signal turned_away(reason: NetFailure.Reason, who: String)
 ## The host went away; the game is back on the offline peer.
 signal host_lost
 ## Hosting failed after request_host() returned; the game is back on the offline peer. The
@@ -370,12 +373,14 @@ func _on_peer_met(peer_id: int) -> void:
 
 
 # The other side's version. The same: let it in. Another: the client leaves and says why; the
-# host only waits for it to go (HELLO_TIMEOUT_S at most).
+# host says who knocked (turned_away) and waits for it to go (HELLO_TIMEOUT_S at most).
 func _on_hello(peer_id: int, data: PackedByteArray) -> void:
 	var differs: NetFailure.Reason = NetVersion.compare(data)
 	if differs == NetFailure.Reason.NONE:
 		(multiplayer as SceneMultiplayer).complete_auth(peer_id)
-	elif not multiplayer.is_server():
+	elif multiplayer.is_server():
+		turned_away.emit(differs, NetVersion.version_in(data))
+	else:
 		var named: Array = [NetVersion.version(), NetVersion.version_in(data)]
 		# After the poll that brought it: the peer closes under it otherwise.
 		_fail_join.call_deferred(differs, named if differs == NetFailure.Reason.VERSION_DIFFERS else [])

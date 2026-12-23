@@ -28,6 +28,12 @@ enum Flow {
 	RECUERDOS,
 }
 
+## el-que-se-va-primero: said as an island begins, STOP_WAITS_S in, to whoever has played for STOP_AFTER_S.
+const STOP_HERE: String = "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
+const STOP_HERE_GUEST: String = "Buen momento pa' parar, si hace falta: que guarde el anfitrión."
+const STOP_AFTER_S: float = 25.0 * 60.0
+const STOP_WAITS_S: float = 8.0
+const STOP_SHOWS_S: float = 6.0
 const TITLE_SCENE: PackedScene = preload("res://scenes/shell/title_screen.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CREDITS_SCENE: PackedScene = preload("res://scenes/shell/credits_screen.tscn")
@@ -134,6 +140,10 @@ var _display_applied: Vector2i = Vector2i(-1, -1)
 var _wait_label: Label
 # This shell's last host or join request (pending, or ready with its peer installed), or null.
 var _request: NetRequest
+# el-que-se-va-primero: when this evening's play began, or the player last heard that a stop costs nothing.
+var _sat_down_s: float = 0.0
+# quien-toca: the game this copy was last inside of when its host left (its target's label), "" when none.
+var _was_in: String = ""
 # A join of this shell is under way: from the request until it fails, is cancelled, or its lobby
 # or run shows.
 var _joining: bool = false
@@ -186,6 +196,7 @@ func _ready() -> void:
 	NetManager.join_failed.connect(_on_join_failed)
 	NetManager.host_failed.connect(_on_host_failed)
 	NetManager.outside_join_requested.connect(_on_outside_join)
+	NetManager.turned_away.connect(_on_turned_away)
 	death_lines = DeathLines.from_catalog(GameState.content)
 	arrival_lines = DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID)
 	rematch = RunRematch.new()
@@ -321,7 +332,17 @@ func show_title() -> void:
 	title.go_on_requested.connect(_on_go_on)
 	title.go_on_group_requested.connect(_load.bind(_on_go_on_group))
 	# una-meta-a-tu-alcance: the last run's closing line, for whoever comes back another day.
-	title.show_goal(Perfil.load_from(Perfil.path_beside(settings_path)))
+	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+	title.show_goal(perfil)
+	# el-que-se-va-primero: and who has the run they left as a guest.
+	var whose: Dictionary = GuestBook.whose(perfil.guest_run)
+	if not whose.is_empty():
+		title.tell_guest_run(whose[GuestBook.HOST], whose[GuestBook.ISLAND], not perfil.guest_run.has(GuestBook.TOLD))
+		title.guest_run_told.connect(func() -> void:
+			# As it is by now: the album may have been looked at meanwhile.
+			var latest := Perfil.load_from(Perfil.path_beside(settings_path))
+			latest.guest_run[GuestBook.TOLD] = true
+			latest.save())
 	title.run_let_go.connect(func(party: bool, at: float) -> void: _may_go[(group_save() if party else run_save()).path] = at)
 	_seen_at.clear()
 	_may_go.clear()
@@ -635,6 +656,13 @@ func show_lobby(is_host: bool) -> void:
 	lobby.back_requested.connect(back_to_title)
 
 
+# quien-toca: the lobby is where the host waits for friends, so that is where it reads who could not come in.
+func _on_turned_away(reason: NetFailure.Reason, who: String) -> void:
+	var lobby := screen as LobbyScreen
+	if lobby != null:
+		lobby.show_turned_away(reason, who)
+
+
 # la-balsa-con-nombre: this player's look with what they fly on the raft.
 func _own_pinta() -> String:
 	return Pinta.with_flag(settings.pinta, RaftShop.flown_by(Perfil.load_from(Perfil.path_beside(settings_path))))
@@ -824,11 +852,15 @@ func _on_join_failed() -> void:
 	if not _joining and not screen is JoinScreen:
 		return
 	_joining = false
+	var asked: String = _request.target.label if _request != null and _request.target != null else ""
 	_request = null
 	_end_run()
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
+	# quien-toca: a door that opened before needs no firewall advice; its host has not opened it again.
+	if NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in:
+		text = JoinScreen.NOT_OPEN_YET
 	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 
@@ -879,6 +911,7 @@ func _on_host_lost() -> void:
 			show_join()
 		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
+	_was_in = _request.target.label if _request != null and _request.target != null else ""
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
@@ -1237,6 +1270,7 @@ func _enter_run() -> void:
 		return
 	_close_screen()
 	flow = Flow.RUN
+	_sat_down_s = clock.call()
 	play_shell_music(Flow.RUN)
 	menu_sounds.trip_begins()
 	if not _run_age_heard:
@@ -1579,6 +1613,19 @@ func _on_island_loaded(loaded: SandbarIsland) -> void:
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)
+	_offer_a_stop()
+
+
+# el-que-se-va-primero: whoever has played for a good while hears, as an island begins, that this is where a
+# stop costs nothing. Once for each such while, and after the arrival's own lines.
+func _offer_a_stop() -> void:
+	if flow != Flow.RUN or not saves_runs() or clock.call() - _sat_down_s < STOP_AFTER_S:
+		return
+	_sat_down_s = clock.call()
+	var stopping: CoopSession = session
+	await get_tree().create_timer(STOP_WAITS_S).timeout
+	if is_instance_valid(stopping) and stopping == session and flow == Flow.RUN and hud != null:
+		hud.notice.show_line(STOP_HERE if session.multiplayer.is_server() else STOP_HERE_GUEST, STOP_SHOWS_S, HudNotice.Priority.NEWS)
 
 
 # The run ends when nobody is left playing and no island is next: every player is dead, or has

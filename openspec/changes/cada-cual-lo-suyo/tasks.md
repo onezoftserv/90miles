@@ -1,0 +1,4 @@
+- [x] 1.1 `Objective`: places, shares, and the row for each place
+- [x] 1.2 The crew list's errand (`TeammateBlock`, `RunHud`)
+- [x] 1.3 Tests: `test_cada_cual_lo_suyo.gd` (with one player too), `test_entre_todos_net.gd` (two peers)
+- [x] 1.4 Seen in four real windows, and with a friend joining three others on island 3

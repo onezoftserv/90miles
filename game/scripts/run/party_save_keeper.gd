@@ -10,6 +10,9 @@ const COMING_MS: int = 1000
 
 ## Player ids whose part waits in the file for them to come back.
 var _away: Dictionary[String, bool] = {}
+## el-que-se-va-primero: of those, who left on this island: {row, cost}, what they went with and what the
+## island had cost them by then. On the next one what they went with is their part.
+var _left_here: Dictionary[String, Dictionary] = {}
 # When each player was first seen with their oficio.
 var _since: Dictionary[String, int] = {}
 # The host's own row, while the others have not come in yet.
@@ -61,6 +64,8 @@ func go_on(run: Dictionary) -> void:
 			_arrival["players"][id]["bag"].append_array(RunSnapshot.stacks_out(over))
 		_lay_at_feet(over, _body())
 	_go_on_with_stay(run["stay_s"])
+	# The clock of the run is not going yet.
+	_here_since_s = run["played_s"]
 
 
 ## Those who were in the lobby are in the run: the host may lie dead or caught in it now.
@@ -133,7 +138,8 @@ func _reached(landing: Dictionary) -> Dictionary:
 	var rows: Dictionary = {}
 	var before: Dictionary = _arrival.get("players", {})
 	for id: String in _away:
-		rows[id] = before[id]
+		rows[id] = _left_here[id]["row"] if _left_here.has(id) else before[id]
+	_left_here.clear()
 	var state: Dictionary = RunSnapshot.take(travel)
 	for part: StringName in RunSnapshot.OWN + [&"timed"]:
 		state.erase(part)
@@ -171,20 +177,21 @@ func _cost() -> Dictionary:
 		var id: String = _id(body)
 		if id.is_empty():
 			continue
-		var cost: Dictionary = _own_cost(body)
-		cost["own"] = {}
-		_count(body.inventory.slots, cost["own"])
-		cost["captive"] = body.captive or body.taken
-		cost["dead"] = body.meters.dead
-		cost["cause"] = body.meters.death_cause
-		players[id] = cost
+		players[id] = _player_cost(body)
+	for id: String in _left_here:
+		var gone: Dictionary = _left_here[id]["cost"]
+		players[id] = gone
+		for item: StringName in gone["own"]:
+			_add(out["items"], item, gone["own"][item]["count"], gone["own"][item]["uses"], gone["own"][item]["spoil"])
 	out["players"] = players
 	var names: Array[String] = travel.session.removed_names()
 	var causes: Array[StringName] = travel.session.removed_causes()
-	# The dead whose part waits are named by it.
+	# The dead who are away are named by their part (`go_on`). Whoever left alive goes on missing by name.
 	for id: String in _away:
+		if not _arrival["players"][id]["dead"]:
+			continue
 		var at: int = names.find(_arrival["players"][id]["name"])
-		if _arrival["players"][id]["dead"] and at >= 0:
+		if at >= 0:
 			names.remove_at(at)
 			causes.remove_at(at)
 	out["removed"] = names
@@ -192,12 +199,23 @@ func _cost() -> Dictionary:
 	return out
 
 
+func _player_cost(body: PlayerBody) -> Dictionary:
+	var cost: Dictionary = _own_cost(body)
+	cost["own"] = {}
+	_count(body.inventory.slots, cost["own"])
+	cost["captive"] = body.captive or body.taken
+	cost["dead"] = body.meters.dead
+	cost["cause"] = body.meters.death_cause
+	return cost
+
+
 func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 	_watch(body)
 	var id: String = travel.session.player_id_of(peer_id)
 	if not _away.erase(id):
 		return
-	var row: Dictionary = _arrival["players"][id]
+	var row: Dictionary = _left_here[id]["row"] if _left_here.has(id) else _arrival["players"][id]
+	_left_here.erase(id)
 	travel.session.note_returned(peer_id)
 	RunSnapshot.put_own(travel, row["state"], body)
 	# otro-nombrete: and what they had been up to, which every summary reads.
@@ -213,7 +231,8 @@ func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 		oficio._tell_voice()
 		if oficio.practica != null:
 			oficio.practica._tell(true)
-	if row["dead"]:
+	# Dead or gone, they were counted out; they are among the players again.
+	if travel.session.removed_names().has(row["name"]):
 		travel.session.forget_removed(row["name"])
 	_suffer(row, body)
 	_now()
@@ -241,16 +260,27 @@ func _meet_book(key: int, peer_id: int) -> void:
 		PeerBook.move(lectura._reads, key, peer_id)
 
 
-# Somebody who dropped is taken out of the run: the dead stay dead in the file, anybody else is gone.
+# Somebody who dropped and did not come back is taken out of the run. The dead stay dead in the file. Whoever
+# is still on their feet after lying there all that while, and free, goes with what they carry, and it waits for
+# them (el-que-se-va-primero). Anybody else is gone: leaving is no way out of trouble.
 func _on_player_leaving(peer_id: int, body: PlayerBody) -> void:
 	var id: String = travel.session.player_id_of(peer_id)
 	if id.is_empty() or _done or _arrival.is_empty():
 		return
-	_arrival["players"].erase(id)
 	_since.erase(id)
 	if body.meters.dead:
 		_arrival["players"][id] = _row(body)
 		# What they carried is laid down where they lay.
 		_arrival["players"][id]["bag"] = []
 		_away[id] = true
+	elif body.captive or body.taken or body.meters.downed or body.meters.last_stand:
+		_arrival["players"].erase(id)
+	else:
+		var row: Dictionary = _row(body)
+		if not _arrival["players"].has(id):
+			_arrival["players"][id] = row.duplicate(true)
+		_left_here[id] = {"row": row, "cost": _player_cost(body)}
+		_away[id] = true
+		# Their id is theirs while they are away.
+		travel.session.remember_player(id, row["hash"])
 	_now()

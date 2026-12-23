@@ -40,6 +40,8 @@ func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--stage="):
 			stage_path = arg.trim_prefix("--stage=")
+		if arg.begins_with("--version="):
+			ProjectSettings.set_setting(NetVersion.VERSION_SETTING, arg.trim_prefix("--version="))
 	RunSave.enabled = true
 	shell = SHELL.instantiate() as GameShell
 	add_child(shell)
@@ -68,6 +70,13 @@ func _player(which: String) -> PlayerBody:
 
 
 func _run(words: PackedStringArray) -> bool:
+	if words[0] == "close":
+		# What the engine does when a player presses the window's X, once the answer is written.
+		(func() -> void:
+			await get_tree().create_timer(0.3).timeout
+			get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+			get_tree().quit()).call()
+		return true
 	var session: CoopSession = shell.session
 	if session == null:
 		return false

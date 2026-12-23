@@ -104,9 +104,11 @@ func test_fifth_player_is_refused() -> void:
 	for i: int in 3:
 		assert_not_null(await net.join(_client), "client %d joined" % (i + 1))
 	var fifth := net.add_client(_client)
-	await wait_seconds(1.0)
+	# quien-toca: the host gives them a moment to read why, then closes.
+	var out := func() -> bool: return fifth.multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED
+	assert_true(await wait_until(out, CoopSession.REFUSED_LEAVES_S + TIMEOUT_S), "put out though they never hang up")
 	assert_eq(host.peer_ids().size(), 4, "the four players stay")
-	assert_ne(fifth.multiplayer.multiplayer_peer.get_connection_status(), MultiplayerPeer.CONNECTION_CONNECTED)
+	await wait_process_frames(2)
 	assert_eq(fifth.peer_ids().size(), 0)
 
 

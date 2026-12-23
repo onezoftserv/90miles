@@ -240,6 +240,6 @@ func test_a_co_op_menu_holds_only_the_local_player() -> void:
 	assert_false(host.body(1).menu_holds_input, "the host's player is not")
 	assert_eq(menu.role(), PauseMenu.Role.CLIENT)
 	menu.ask_abandon()
-	assert_eq((menu.view as ConfirmBox).line.text, "Sales de la partida. Tu balsero espera 90 s por si vuelves.")
+	assert_eq((menu.view as ConfirmBox).line.text, PauseMenu.ABANDON_LINES[PauseMenu.Role.CLIENT])
 	menu.resume()
 	assert_false(own.menu_holds_input, "let go once it closes")
