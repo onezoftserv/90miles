@@ -260,7 +260,7 @@ func set_busy(on: bool) -> void:
 	for peer: int in _peers_in_run():
 		receive_busy.rpc_id(peer, on)
 		sent_count += 1
-	_say(BUSY_LINE if on else WATCHING_LINE)
+	_say_busy()
 	busy_changed.emit(on)
 
 
@@ -342,7 +342,7 @@ func receive_busy(on: bool) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or fire_px == NO_POINT or on == busy:
 		return
 	busy = on
-	_say(BUSY_LINE if on else WATCHING_LINE)
+	_say_busy()
 	busy_changed.emit(on)
 
 
@@ -390,6 +390,15 @@ func _docked_for_fire() -> bool:
 		if route.dock_point_px().distance_to(_fire_global) <= SAME_POINT_PX:
 			return true
 	return false
+
+
+# The line of the guard drawn to the fire, or back at sea: with a squall over the island the boat goes to port, and in
+# fog it sees nothing, so then nobody watches the sea again and nothing is said.
+func _say_busy() -> void:
+	if busy:
+		_say(BUSY_LINE)
+	elif _session == null or not is_instance_valid(_session) or not LaunchSight.blind_in(LaunchSight.weather_of(_session)):
+		_say(WATCHING_LINE)
 
 
 # This peer's player reads `key` while on the island: at sea, or gone by a route, it reads nothing.

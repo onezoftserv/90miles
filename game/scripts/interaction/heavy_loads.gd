@@ -166,7 +166,8 @@ static func pick(built: IslandLayout, rows: HeavyTable, find_seed: int, avoid: A
 	rng.seed = find_seed
 	if rng.randf() >= rows.island_chance:
 		return picked
-	var free: Array[Vector2i] = free_cells(built, rows, avoid)
+	var ground: Array[Vector2i] = free_cells(built, rows, avoid)
+	var free: Array[Vector2i] = ground
 	while picked.size() < rows.max_per_island and not free.is_empty():
 		var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
 		var row := rows.roll(rng)
@@ -174,6 +175,11 @@ static func pick(built: IslandLayout, rows: HeavyTable, find_seed: int, avoid: A
 			break
 		picked.append({"cell": cell, "item_id": row.item_id})
 		free = free.filter(func(other: Vector2i) -> bool: return _apart(other, cell) > rows.clear_tiles)
+	# la-flecha-aparte: never under the arrow post, whose press it took until somebody carried it off.
+	for entry: Dictionary in picked:
+		var room: Array[Vector2i] = ground.filter(func(cell: Vector2i) -> bool:
+			return picked.all(func(other: Dictionary) -> bool: return other == entry or _apart(cell, other["cell"]) > rows.clear_tiles))
+		entry["cell"] = RumboKeeper.off_post(built, entry["cell"], room)
 	picked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _reading_order(a["cell"], b["cell"]))
 	return picked
 

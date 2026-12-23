@@ -255,7 +255,7 @@ func test_the_tables_state_and_its_lines() -> void:
 		if pair.size() == 2:
 			assert_false(pair[0].is_empty() or pair[1].is_empty(), String(key))
 	assert_eq(keeper.note_text(N.TABLE_SAT), "¡A lavar las fichas! La noche es de dominó.")
-	assert_eq(keeper.note_text(N.TABLE_NOBODY), "Pa' jugar dominó hace falta con quién. Solo no se juega.")
+	assert_eq(keeper.note_text(N.TABLE_NOBODY), "Pa' jugar dominó hace falta con quién. A solas no se juega.")
 	assert_eq(keeper.note_text(N.TABLE_BROKEN), "Alguien se paró de la mesa. Se acabó la partida.")
 	assert_eq(keeper.note_text(N.TABLE_DARK), "Se apagó la candela y ya no se ven las fichas. Se acabó la partida.")
 	assert_eq(keeper.note_text(N.TABLE_SHORT), "Amaneció con la partida a medias.")

@@ -55,14 +55,14 @@ alignment = 1
 [node name="Message" type="Label" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Se perdió la conexión con el anfitrión."
+text = "Se perdió la conexión con quien hospeda."
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Next" type="Label" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Vuelve al inicio para unirte otra vez o jugar solo."
+text = "Vuelve al inicio para unirte otra vez o jugar a solas."
 horizontal_alignment = 1
 autowrap_mode = 2
 

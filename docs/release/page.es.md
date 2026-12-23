@@ -10,7 +10,7 @@
 
 Son noventa millas hasta la Florida. Tienes dos cámaras de camión, seis palos, tres sogas y un plan. El plan es malísimo.
 
-*90 Millas* es un juego de supervivencia para jugar solo o con hasta tres socios. La balsa se te parte saliendo de Cuba, y de ahí pa'lante vas de cayo en cayo: busca agua, haz candela, escóndete de los guardafronteras, arma otra balsa y vuelve a salir. Si no llegas, empiezas otra vez, y el viaje ya es otro.
+*90 Millas* es un juego de supervivencia para jugar a solas o con hasta tres socios. La balsa se te parte saliendo de Cuba, y de ahí pa'lante vas de cayo en cayo: busca agua, haz candela, escóndete de los guardafronteras, arma otra balsa y vuelve a salir. Si no llegas, empiezas otra vez, y el viaje ya es otro.
 
 Aquí nadie se ríe del que se tiró al mar. El que se ríe es él: de la cola, de la consigna y de la planilla en tres copias cuando no hay papel carbón.
 
@@ -53,9 +53,9 @@ Lo que tú quieras. Nosotros sugerimos 4,99 dólares. Si no puedes, o el banco n
 
 Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás la pegan en «Unirse». Todos necesitan la misma versión.
 
-El que hospeda le da permiso al juego cuando Windows pregunte por la red, estén en la misma casa o no. Desde casas distintas, entra además en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede otro. Y sí, sabemos que es un trámite.
+Quien hospeda le da permiso al juego cuando Windows pregunte por la red, estén en la misma casa o no. Desde casas distintas, entra además en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede alguien más. Y sí, sabemos que es un trámite.
 
-Que hospede el que tenga la computadora más rápida, que es la que más trabaja. Pa' tres socios, su internet tiene que subir más o menos 1 Mbit/s. Los demás se unen con cualquier internet de casa o con los datos del teléfono. Donde mejor va es hasta unos 150 ms de ping con el que hospeda, y hasta 300 se deja jugar.
+Que hospede quien tenga la computadora más rápida, que es la que más trabaja. Pa' tres socios, su internet tiene que subir más o menos 1 Mbit/s. Los demás se unen con cualquier internet de casa o con los datos del teléfono. Donde mejor va es hasta unos 150 ms de ping con quien hospeda, y hasta 300 se deja jugar.
 
 ## Si algo se rompe
 
@@ -69,7 +69,7 @@ Hay malas palabras en español y en inglés; en Ajustes puedes marcar «Sin mala
 
 ## Tus datos
 
-El juego no recoge na', no pide cuenta y no llama a ningún servidor nuestro. Cuando juegas con otros te conectas directo con el que hospeda, así que él y tú pueden ver la dirección IP del otro: juega con gente que conozcas.
+El juego no recoge na', no pide cuenta y no llama a ningún servidor nuestro. Cuando juegas con otros te conectas directo con quien hospeda, así que cada cual puede ver la dirección IP del otro lado: juega con gente que conozcas.
 
 ## Cómo se hizo
 

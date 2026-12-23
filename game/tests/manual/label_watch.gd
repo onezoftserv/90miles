@@ -5,7 +5,7 @@ extends "res://tests/manual/run_bot_movie.gd"
 ## window. From the repository root, one run (seed 2 takes about three minutes):
 ##   godot --headless --path game --fixed-fps 30 res://tests/manual/label_watch.tscn -- \
 ##     --seed=2 --policy=attentive --party=1 --every=0.5 --lang=en --out=/tmp/labels.json
-## The file is {text: {"place": path's end, "bad": [what is wrong]}}. A text inside a scroll is never
+## `--look=body_woman:1:hair_6` plays it as a woman (mijo-y-mija). The file is {text: {"place": path's end, "bad": [what is wrong]}}. A text inside a scroll is never
 ## "hidden": the player scrolls to it.
 
 const LOOK_EVERY_FRAMES: int = 2
@@ -56,6 +56,9 @@ func _keep(drawn: Control, text: String, in_world: bool) -> void:
 	for row: String in text.split("\n", false):
 		if watch.is_wrong(row.strip_edges()):
 			found.append("the other language")
+		# mijo-y-mija: "{mojao|mojá}" reached the screen unread.
+		if row.contains("|"):
+			found.append("a mark")
 	if drawn is Label and drawn.is_visible_in_tree() and drawn.modulate.a > 0.1:
 		found.append_array(_cuts(drawn as Label, text, in_world))
 	var kept: Array = texts[text]["bad"]

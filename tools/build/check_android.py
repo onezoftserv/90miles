@@ -20,6 +20,7 @@ import argparse
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -31,12 +32,17 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/check-android"
 PACKAGE = "io.github.onezoftserv.noventamillas"
 PICTURE = (640, 360)
+WORTH_FILLING = 1.1
+# The phone's own setting for "back" by sliding in from an edge, which an emulated one starts without.
+GESTURES = "com.android.internal.systemui.navbar.gestural"
+# Where an emulated phone keeps its backups: in itself, with no account.
+LOCAL_BACKUP = "com.android.localtransport/.LocalTransport"
 # Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
 # with, the name window's field and its button, an oficio.
-SOLO = (160, 178)
-GO_ON = (160, 178)
-HOST = (160, 226)
-SEND = (464, 184)
+SOLO = (108, 220)
+GO_ON = (108, 220)
+HOST = (532, 220)
+SEND = (528, 185)
 NAME = (320, 170)
 NAME_DONE = (254, 209)
 OFICIO = (104, 57)
@@ -52,6 +58,12 @@ ABOUT_THE_GAME = re.compile(rf"godot|{re.escape(PACKAGE)}|\bANR\b|lowmemorykille
 BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
 # Pictures of what a phone shows before the title, one after another.
 STARTING = 4
+# From the tap on the icon to the title nothing is lighter than this (0 to 255): the game opens on a dark ground.
+LIGHTEST = 90
+# The start on film, at the phone's own pace: how long, and in what square both ways of holding it fit.
+FILM = "/sdcard/90-millas-start.mp4"
+FILM_S = 20
+FILM_SIDE = 1200
 # The window the phone gives its keys to is the game's.
 IN_FRONT = re.compile(r"mCurrentFocus=.*" + re.escape(PACKAGE))
 # Seconds away from the game, one after another.
@@ -81,15 +93,27 @@ LAST_LINE = re.compile(r"PHONE LAST (\w+)")
 CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
 
-def picture_scale(width: int, height: int) -> int:
-    """PhoneFit's whole-number scale of the picture on a screen."""
-    return max(1, min(width // PICTURE[0], height // PICTURE[1]))
+def picture_scale(width: int, height: int) -> float:
+    """PhoneFit.best_scale: a whole number, or all of the screen where that wins a tenth or more."""
+    whole = max(1, min(width // PICTURE[0], height // PICTURE[1]))
+    most = min(width / PICTURE[0], height / PICTURE[1])
+    return most if most >= whole * WORTH_FILLING else whole
 
 
 def on_glass(point: tuple[int, int], width: int, height: int) -> tuple[int, int]:
     """Where a point of the picture is on a screen: the picture is in its middle."""
     scale = picture_scale(width, height)
-    return ((width - PICTURE[0] * scale) // 2 + point[0] * scale, (height - PICTURE[1] * scale) // 2 + point[1] * scale)
+    return (int((width - PICTURE[0] * scale) // 2 + point[0] * scale), int((height - PICTURE[1] * scale) // 2 + point[1] * scale))
+
+
+def ground_in(held: bytes) -> tuple[int, int, int] | None:
+    """The colour beside the icon in what `screencap` gives with no -p: the width, the height, two numbers more and
+    every point's four. Nothing while the phone still stands upright, which is not the game."""
+    width, height = struct.unpack_from("<II", held)
+    if width < height:
+        return None
+    at = len(held) - 4 * width * height + 4 * (height // 4 * width + width // 4)
+    return held[at], held[at + 1], held[at + 2]
 
 
 def last_screen(log: str) -> Screen | None:
@@ -160,6 +184,20 @@ class Phone:
         self.shots += 1
         (OUT / f"{self.shots:02d}_{called}.png").write_bytes(self.run("exec-out", "screencap", "-p", binary=True))
 
+    def film(self) -> subprocess.Popen:
+        """Starts filming the screen; the phone stops by itself."""
+        return subprocess.Popen([self.adb, "shell", "screenrecord", "--time-limit", str(FILM_S), "--bit-rate", "1500000",
+                                 "--size", f"{FILM_SIDE}x{FILM_SIDE}", FILM], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def keep_film(self, filming: subprocess.Popen) -> None:
+        """A film is to be looked at: a phone that cannot make one fails nothing."""
+        try:
+            filming.wait(timeout=FILM_S + 20)
+            self.run("pull", FILM, str(OUT / "start.mp4"))
+            self.shell("rm", FILM)
+        except (CheckError, subprocess.TimeoutExpired) as error:
+            print(f"PHONE CHECK no film of the start: {error}", flush=True)
+
     def tap(self, point: tuple[int, int]) -> None:
         x, y = on_glass(point, self.width, self.height)
         self.shell("input", "tap", str(x), str(y))
@@ -227,6 +265,16 @@ class Phone:
             time.sleep(1.0)
         return True
 
+    def until_it_writes(self, what: str, seconds: float) -> None:
+        """Waits for a line newer than those the log has."""
+        end = time.monotonic() + seconds
+        written = len(SCREEN_LINE.findall(self.log()))
+        while len(SCREEN_LINE.findall(self.log())) <= written:
+            if time.monotonic() >= end:
+                self.shot("silent")
+                raise CheckError(f"{what}: the game writes nothing more")
+            time.sleep(1.0)
+
     def until_back_in_front(self, what: str, seconds: float) -> None:
         """Waits for another program's window to be gone and for the game to write again: its last line is older
         than that window, and a key pressed before then is not the game's."""
@@ -236,12 +284,7 @@ class Phone:
                 self.shot("covered")
                 raise CheckError(f"{what}: another window is still in front")
             time.sleep(1.0)
-        written = len(SCREEN_LINE.findall(self.log()))
-        while len(SCREEN_LINE.findall(self.log())) <= written:
-            if time.monotonic() >= end:
-                self.shot("silent")
-                raise CheckError(f"{what}: the game writes nothing more")
-            time.sleep(1.0)
+        self.until_it_writes(what, end - time.monotonic())
 
     def until(self, flow: str, mode: str, what: str, seconds: float) -> Screen:
         """Waits for the log to say that `flow mode` is on screen."""
@@ -257,6 +300,25 @@ class Phone:
             time.sleep(1.0)
         self.shot("stuck")
         raise CheckError(f"{what}: the screen still says {last_screen(self.log())}")
+
+
+def edges(phone: Phone) -> None:
+    """A thumb that walks in from the screen's edge is not the phone's "back", and in a menu it is. The first one
+    only brings the phone's bars out, so there are two each time."""
+    y = phone.height * 0.75
+    for _thumb in range(2):
+        phone.shell("input", "swipe", "1", str(round(y)), str(phone.width // 5), str(round(y)), "250")
+        time.sleep(0.8)
+    time.sleep(1.5)
+    phone.until("RUN", "PLAY", "a thumb from the edge walks and opens nothing", 10)
+    phone.shot("edge")
+    phone.shell("input", "keyevent", KEY_BACK)
+    phone.until("RUN", "MENU", "the menu opens again", 20)
+    # From the right, where the menu has nothing to press.
+    for _thumb in range(2):
+        phone.shell("input", "swipe", str(phone.width - 2), str(phone.height // 2), str(phone.width * 4 // 5), str(phone.height // 2), "250")
+        time.sleep(0.8)
+    phone.until("RUN", "PLAY", "and there the edge is the phone's back", 10)
 
 
 def last_said(read: Callable[[], str], line: re.Pattern[str], seconds: float, pause: float = 1.0) -> str:
@@ -302,17 +364,26 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.shell("settings", "put", "secure", "immersive_mode_confirmations", "confirmed")
     phone.shell("input", "keyevent", KEY_WAKE)
     phone.shell("wm", "dismiss-keyguard")
+    # Before the game starts: Android makes a program that is open again when this changes.
+    phone.shell("cmd", "overlay", "enable-exclusive", "--category", GESTURES)
+    time.sleep(3.0)
     phone.run("logcat", "-c")
     phone.drawer()
+    filming = phone.film()
+    time.sleep(1.0)
     begun = time.monotonic()
     phone.start()
     for _picture in range(STARTING):
+        ground = ground_in(phone.run("exec-out", "screencap", binary=True))
         phone.shot("starting")
+        if ground is not None and max(ground) > LIGHTEST:
+            wrong.append(f"the start shows a light sheet {ground} before the night of the title")
     shown = phone.until("TITLE", "MENU", "the title shows", 120)
     print(f"PHONE CHECK the title took {time.monotonic() - begun:.0f} s", flush=True)
     phone.width, phone.height = shown.width, shown.height
     if phone.width < phone.height:
         raise CheckError(f"the game stands upright: {phone.width}x{phone.height}")
+    phone.keep_film(filming)
     time.sleep(3.0)
     phone.shot("title")
     phone.tap(NAME)
@@ -351,6 +422,7 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.shot("menu")
     phone.shell("input", "keyevent", KEY_BACK)
     phone.until("RUN", "PLAY", "and closes it", 20)
+    edges(phone)
     leaves(phone, leave)
     before = phone.pid()
     phone.shell("input", "keyevent", KEY_HOME)
@@ -432,6 +504,33 @@ def dies(phone: Phone) -> list[str]:
     return [] if said == "crashed" else [f"the game that died in a run counts as {said}"]
 
 
+def new_phone(phone: Phone, apk: Path) -> list[str]:
+    """The phone's own backup has the game's files, and a copy installed afresh gets them back. It takes the game
+    away, so only on an emulator, which keeps the backup in itself."""
+    was = last_screen(phone.log()).name
+    # A program in sight is not copied.
+    phone.shell("input", "keyevent", KEY_HOME)
+    time.sleep(4.0)
+    phone.shell("bmgr", "enable", "true")
+    phone.shell("bmgr", "transport", LOCAL_BACKUP)
+    said = phone.shell("bmgr", "backupnow", PACKAGE)
+    if f"Package {PACKAGE} with result: Success" not in said:
+        return [f"the phone's backup leaves the game out: {' '.join(said.split())[:300]}"]
+    phone.run("uninstall", PACKAGE)
+    phone.run("install", str(apk), seconds=300)
+    phone.start()
+    phone.until_it_writes("on a new phone", 90)
+    now = phone.until("TITLE", "MENU", "a new phone shows the title", 60)
+    time.sleep(3.0)
+    phone.shot("new_phone")
+    if now.name != was:
+        return [f"a new phone calls the player {now.name} and not {was}"]
+    phone.tap(GO_ON)
+    phone.until("RUN", "PLAY", "and the run goes on there", 90)
+    phone.shot("new_phone_run")
+    return []
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Play the Android copy on the phone or emulator joined by adb.")
     parser.add_argument("apk", type=Path)
@@ -449,6 +548,7 @@ def main(argv: list[str] | None = None) -> int:
         wrong = play(phone, asked.apk, asked.leaves)
         if asked.emulator:
             wrong += dies(phone)
+            wrong += new_phone(phone, asked.apk)
         problem = "; ".join(wrong)
     except (CheckError, subprocess.TimeoutExpired) as error:
         problem = str(error)

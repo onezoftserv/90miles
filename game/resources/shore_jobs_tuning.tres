@@ -10,5 +10,6 @@ show_s = 6.0
 thirsty_below = 35.0
 drinks_each = 1
 meals_each = 1
+drink_gain = 10.0
 by_the_raft_tiles = 8.0
 play_tiles = 6.0

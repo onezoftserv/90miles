@@ -49,7 +49,7 @@ const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%
 const EASING_NONE: String = "El mar todavía no te afloja nada."
 const LEVEL_STEPS: String = "Si pierdes, la ayuda sube %s; si llegas, baja %s."
 ## cada-oficio-cumple: a guest's own level eases nothing in somebody else's run.
-const LEVEL_OF_HOST: String = "En la partida de otro cuenta la ayuda del anfitrión."
+const LEVEL_OF_HOST: String = "En partida ajena cuenta la ayuda de quien hospeda."
 const ONE_LEVEL: String = "un nivel"
 const LEVELS: String = "%s niveles"
 const COUNT_WORDS: PackedStringArray = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
@@ -86,7 +86,8 @@ const REFUND_TEXT: String = "−"
 const LOG_HEADING: String = "Bitácora"
 const LOG_LANDED: String = "%d · Llegaste en %d días"
 const LOG_LOST: String = "%d · Isla %d, día %d · %s"
-const LOG_SHOWN: int = 4
+## ultima-vuelta: as many as LOG_ROWS holds under its heading; it was four, over an empty half of the page.
+const LOG_SHOWN: int = 7
 ## la-vitrina: the most rows the log takes under the glass case, its heading among them, so the page keeps its size;
 ## the oldest run goes first.
 const LOG_ROWS: int = 8
@@ -122,6 +123,8 @@ var ending_ids: Array[StringName] = []
 ## las-estampas-guardadas: the look the player stands in on the endings' pictures ("" for the slot's own);
 ## whoever opens the page sets it before `show_profile`.
 var pinta: String = ""
+## mijo-y-mija: and the seat they had, whose own look stands there when they picked none.
+var slot: int = 0
 ## la-vitrina: the room of the log under the glass case, in rows; 0 where it scrolls (FingerMenus).
 var log_rows: int = LOG_ROWS:
 	set(value):
@@ -204,6 +207,7 @@ func show_profile(shown: Perfil) -> void:
 	endings_log.text = log_text(shown)
 	_say_log()
 	stamp.pinta = pinta
+	stamp.slot = slot
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()

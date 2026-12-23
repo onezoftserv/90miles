@@ -20,10 +20,15 @@ const HUMAREDA_NAME: StringName = &"Humareda"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 
 
+## Whether no patrol boat sees the sea in `weather`: in port (a squall) or blinded (fog).
+static func blind_in(weather: WeatherData) -> bool:
+	return weather != null and (weather.patrols_in_port or weather.disabled_senses.has(DataEnums.Sense.SIGHT))
+
+
 ## The first boat (by member index) of `boats` that sees a launch at `point_px` in `phase` and
 ## `weather`, or null when none does.
 static func seen_by(boats: Array[Creature], phase: DataEnums.DayPhase, weather: WeatherData, point_px: Vector2) -> Creature:
-	if weather != null and (weather.patrols_in_port or weather.disabled_senses.has(DataEnums.Sense.SIGHT)):
+	if blind_in(weather):
 		return null
 	var first: Creature = null
 	for boat: Creature in boats:

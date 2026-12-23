@@ -40,9 +40,20 @@ var palm_look: int = -1
 var lean_skew: float = 0.0
 ## art-mood-pass D2: a fire's light, made on its first step (other kinds never have one).
 var fire_light: PointLight2D = null
+## ultima-vuelta: how far behind its foot it is sorted, in px: a bench or a board with room behind it
+## (DecorArtData.depth_at; the island sets it). Nobody is stopped by either, and whoever stood on its row was
+## drawn behind it, head and all, as were the finds a row behind.
+var depth: float = 0.0
+## ultima-vuelta: what lies in a raft's site, made the first time one is drawn.
+var pieces: RaftPieces = null
 var _art: ArtTuning = ArtTuning.standard()
 # Seconds since the palm was last shaken (`rattle`).
 var _rattled_s: float = INF
+# telefono-humilde: what this step shows. A sprite hidden and shown again is drawn anew, so each is told once.
+var _still_on: bool = false
+var _coconuts_on: bool = false
+var _nest_on: bool = false
+var _sprite_on: bool = false
 
 @onready var shadow: DropShadow = $Shadow
 ## Palms, the workbench, the stake marker and the sign post: one frame.
@@ -83,10 +94,10 @@ func step() -> void:
 		kind = StructureArt.KIND_RAFT_SITE
 	var lean: Vector2 = _lean(structure, kind)
 	z_index = UNDERFOOT_Z if data.underfoot.has(kind) else 0
-	still.visible = false
-	coconuts.visible = false
-	nest.visible = false
-	sprite.visible = false
+	_still_on = false
+	_coconuts_on = false
+	_nest_on = false
+	_sprite_on = false
 	match kind:
 		StructureArt.KIND_PALM:
 			_show_palm(structure as Palm)
@@ -98,6 +109,7 @@ func step() -> void:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
 		StructureArt.KIND_RAFT_SITE:
 			_play(stages, StructureArt.site_stage(site.deposited, site.tags_deposited, site.progress()), lean)
+			_lay_pieces(site)
 		StructureArt.KIND_RAFT:
 			# By the share of its maximum, which a fitting raises (island-stop), leaning toward land (C14).
 			_play(data.raft, StructureArt.vessel_frame((structure as Raft).integrity, (structure as Raft).max_integrity), lean)
@@ -110,14 +122,44 @@ func step() -> void:
 			# a-la-vista: words written on a thing (a boat's name, a paper on a door) are in the thing's picture.
 			_show_still(null if (structure as IslandSign).on_thing else data.sign_texture((structure as IslandSign).look))
 			# los-trastos-del-monte: a tall one (the buoy's, the piling's) opens round whoever is behind it.
-			if still.visible and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
+			if _still_on and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
 				(load(SEE_THROUGH_PATH) as GDScript).call(&"over", still)
 		StructureArt.KIND_LOCKER:
 			var locker := structure as RaftLocker
 			_play(data.raft_locker, StructureArt.locker_frame(locker.used(), locker.slot_count()))
 		StructureArt.KIND_STOVE:
 			_play(data.raft_stove, StructureArt.stove_frame((structure as RaftStove).lit))
-	_place_shadow(kind, frame(), still.visible or sprite.visible, lean)
+	still.visible = _still_on
+	coconuts.visible = _coconuts_on
+	nest.visible = _nest_on
+	sprite.visible = _sprite_on
+	_place_shadow(kind, frame(), _still_on or _sprite_on, lean)
+	_stand_back(structure as CanvasItem)
+
+
+# ultima-vuelta: the picture stays where it is and is sorted `depth` px farther back.
+func _stand_back(structure: CanvasItem) -> void:
+	if depth <= 0.0 or structure == null:
+		return
+	structure.y_sort_enabled = true
+	position.y = -depth
+	still.position.y = depth
+	if shadow.visible:
+		shadow.position.y += depth
+
+
+# ultima-vuelta: the plan in the sand and what is put in, until the half-built raft stands there.
+func _lay_pieces(site: BuildSite) -> void:
+	var lies: bool = _sprite_on and sprite.animation != StructureArt.SITE_HALF_BUILT
+	if lies and pieces == null:
+		pieces = RaftPieces.new()
+		pieces.name = "Pieces"
+		add_child(pieces)
+	if pieces == null:
+		return
+	pieces.visible = lies
+	if lies:
+		pieces.show_what_is_in(site.deposited, site.recipe.inputs, sprite.offset)
 
 
 # a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a
@@ -179,11 +221,11 @@ func _show_palm(palm: Palm) -> void:
 	if shown > 0 and shown <= data.coconut_overlays.size():
 		coconuts.texture = data.coconut_overlays[shown - 1]
 		coconuts.offset = crown
-		coconuts.visible = true
+		_coconuts_on = true
 	if layout != null and StructureArt.shows_nest(palm.get_index(), layout.nest_palms):
 		nest.texture = data.nest
 		nest.offset = crown
-		nest.visible = true
+		_nest_on = true
 	# palmas-al-viento D3: the crown leans in the wind about the trunk base, its coconuts and nest
 	# with it; upright in any weather that does not lean the palms.
 	lean_skew = PalmWind.skew_now(PalmWind.cell_of(palm.global_position), _art) + PalmWind.rattle(_rattled_s)
@@ -214,7 +256,7 @@ func _show_still(texture: Texture2D) -> void:
 		return
 	still.texture = texture
 	still.offset = StructureArt.frame_offset(texture.get_size())
-	still.visible = true
+	_still_on = true
 
 
 func _play(frames: SpriteFrames, animation: StringName, lean: Vector2 = Vector2.ZERO) -> void:
@@ -225,7 +267,7 @@ func _play(frames: SpriteFrames, animation: StringName, lean: Vector2 = Vector2.
 	if sprite.animation != animation or not sprite.is_playing():
 		sprite.play(animation)
 	sprite.offset = StructureArt.frame_offset(frames.get_frame_texture(animation, 0).get_size()) + lean
-	sprite.visible = true
+	_sprite_on = true
 
 
 # art-terrain-polish D3 (C14): how far a kind with a look offset (the raft and its site) leans toward

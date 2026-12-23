@@ -140,6 +140,20 @@ func can_craft(recipe: RecipeData) -> bool:
 	return true
 
 
+## con-algo-en-la-mano (inventory-hud "Choosing a recipe"): whether this player carries anything `recipe` is made
+## of, so there is something to begin it with. True for a recipe made of nothing.
+func can_begin(recipe: RecipeData) -> bool:
+	if recipe.inputs.is_empty() and recipe.input_tags.is_empty():
+		return true
+	for id: StringName in recipe.inputs:
+		if body.inventory.count_id(id) > 0:
+			return true
+	for tag: DataEnums.ItemTag in recipe.input_tags:
+		if body.inventory.count_tag(tag, true) > 0:
+			return true
+	return false
+
+
 ## Seconds the craft takes this player: a carried fast tool replaces the recipe's own time, and a
 ## player whose background has the recipe's skill works it `skill_speed_multiplier` times as fast
 ## (a Mecánico mends and builds the raft at 2×; escape-routes "Shared crafting", island-stop). A

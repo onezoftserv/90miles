@@ -3,7 +3,7 @@ extends Node
 ## amigo-sin-senal (coop-networking "A silent teammate is said"): the notice row says once when a
 ## teammate's signal goes, and once when it is back. Their row in the teammate list says "Sin señal"
 ## meanwhile (RunHud.state_word). A teammate given up as disconnected gets no line here: their row's
-## "Desconectado" says it. One whose phone took them out of the game (me-estan-llamando) is said to be on it, and
+## "Sin conexión" says it. One whose phone took them out of the game (me-estan-llamando) is said to be on it, and
 ## to be back. Solo has no teammates. Reads only.
 
 const SILENT: StringName = &"friend_silent"

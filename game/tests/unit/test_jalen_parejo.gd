@@ -8,12 +8,14 @@ var tuning: RopesTuning = RopesTuning.standard()
 
 
 func before_each() -> void:
+	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
 
 
 func after_each() -> void:
 	WeatherManager.stop()
+	NetManager.leave()
 
 
 func _raft(players: int = 1, beats: Array[RefCounted] = []) -> Crossing:
@@ -37,6 +39,7 @@ func test_solo_a_rope_comes_tight_in_eight_seconds() -> void:
 	CrossingRig.run(crossing, 0.5)
 	assert_eq(crossing.ropes.tight_count(), 1)
 	assert_false(crossing.ropes.hands.has(1), "and their hands are free")
+	assert_eq(Fechorias.of(crossing.body_of(1)).count(Fechorias.Deed.ROPED), 1, "and it counts for a nickname")
 
 
 func test_solo_what_was_pulled_stays_pulled() -> void:
@@ -46,6 +49,7 @@ func test_solo_what_was_pulled_stays_pulled() -> void:
 	crossing.body_of(1).intent = MoveIntent.new()
 	CrossingRig.run(crossing, 5.0)
 	assert_almost_eq(crossing.ropes.pulled[0], 0.5, 0.03)
+	assert_eq(Fechorias.of(crossing.body_of(1)).count(Fechorias.Deed.ROPED), 0, "half a rope is no rope")
 
 
 func test_two_on_one_rope_pull_much_faster() -> void:

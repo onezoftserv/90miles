@@ -40,12 +40,13 @@ func size() -> int:
 	return _lines.size()
 
 
-## The phrase in `locale` ("es" first; English falls back to Spanish), or "" for no phrase.
-func text(slot: int, locale: String = Habla.locale) -> String:
+## The phrase in `locale` ("es" first; English falls back to Spanish), or "" for no phrase. `her`: the player who
+## says it.
+func text(slot: int, locale: String = Habla.locale, her: bool = Habla.woman) -> String:
 	var line := _line(slot)
 	if line == null:
 		return ""
-	return line.text_in(locale)
+	return line.text_in(locale, false, her)
 
 
 func line_id(slot: int) -> StringName:

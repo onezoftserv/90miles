@@ -158,7 +158,7 @@ func tick(delta: float) -> void:
 		var line := spoken.line_for(key, first_of(spoken, key, player), turn)
 		if line == null:
 			continue
-		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session)), null, tuning.show_s)
+		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session), false, player.is_woman()), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
 		line_spoken.emit(peer_id, key, line.id)
 		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.
@@ -202,19 +202,21 @@ func _by_palm(peer_id: int, player: PlayerBody) -> bool:
 	return false
 
 
-# Whether nothing to stand on is within FAR_OUT_TILES of `player`.
+# Whether nothing to stand on, land or shallows, is within FAR_OUT_TILES of `player`.
 static func _far_out(player: PlayerBody) -> bool:
 	var here: Vector2i = CreatureNav.cell_of(player.global_position)
 	for y: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
 		for x: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
-			if not TerrainQuery.is_water(player.terrain.terrain_at(here + Vector2i(x, y))):
+			var ground: DataEnums.Terrain = player.terrain.terrain_at(here + Vector2i(x, y))
+			if not TerrainQuery.is_water(ground) or TerrainQuery.stands_in(ground):
 				return false
 	return true
 
 
 ## la-orilla (first-time player review, 2026-12-12): the water's two lines, each due once: SWIM_KEY
 ## the first time a player swims out from the land in a run (aguanta-abajo: not a step from the beach, nor in the
-## flooded room of a ship, where "out here" is not true) ("swimming tires"), WINDED_KEY when they run dry in the
+## flooded room of a ship, where "out here" is not true, nor on a crossing, whose sea has no way back to
+## a shore) ("swimming tires"), WINDED_KEY when they run dry in the
 ## water and float (said again only after they got their breath back). "" when neither is due.
 func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if not player.winded:
@@ -224,7 +226,7 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if player.winded and not _winded_said.has(peer_id):
 		_winded_said[peer_id] = true
 		return WINDED_KEY
-	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and _far_out(player):
+	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and not session.off_island(peer_id) and _far_out(player):
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""
@@ -321,7 +323,7 @@ func _draining_key(peer_id: int, player: PlayerBody) -> StringName:
 ## agua-dulce (ui-shell "Spoken water know-how"): the line that tells `player` how to make water with
 ## what they carry, each due once per island (the rain line once per squall warning): RAIN_HINT_KEY in
 ## a squall's warning with the packed catcher in the bag; STILL_HINT_KEY thirsty with a nailon and a
-## jug and no still standing; DISTIL_HINT_KEY thirsty near a lit fire with a jug and the pot (carried
+## jug, no still standing and sun for one (el-destilador-a-su-hora); DISTIL_HINT_KEY thirsty near a lit fire with a jug and the pot (carried
 ## or standing on that fire). "" when none is due or the player cannot speak now. A peer reads the
 ## bag it knows (its own player's; every bag on the host).
 func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
@@ -331,13 +333,14 @@ func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
 	if _quiet(player) or player.inventory == null:
 		return &""
 	var bag: Inventory = player.inventory
-	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0:
+	# A catcher stands on sand too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.
+	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0 and not session.off_island(peer_id):
 		_rain_said[peer_id] = true
 		return RAIN_HINT_KEY
 	if player.meters.thirst >= tuning.hint_thirst or bag.count_id(JUG_ID) <= 0:
 		return &""
 	var island: int = _island_number()
-	if bag.count_id(NAILON_ID) > 0 and not _said(peer_id, STILL_HINT_KEY, island) and not _still_standing():
+	if bag.count_id(NAILON_ID) > 0 and not _said(peer_id, STILL_HINT_KEY, island) and not _still_standing() and _sun_for_a_still(peer_id, player):
 		_hints_said[_hint_key(peer_id, STILL_HINT_KEY, island)] = true
 		return STILL_HINT_KEY
 	if not _said(peer_id, DISTIL_HINT_KEY, island) and _pot_fire_near(player, bag.count_id(POT_ID) > 0):
@@ -367,6 +370,15 @@ func _hint_key(peer_id: int, key: StringName, island: int) -> String:
 
 func _said(peer_id: int, key: StringName, island: int) -> bool:
 	return _hints_said.has(_hint_key(peer_id, key, island))
+
+
+# el-destilador-a-su-hora: whether a still set up here and now would drip: ashore and out of the water, by day,
+# with no rain, fog or grey sky. Until then the tip waits, and is said once it does (still thirsty, that is).
+func _sun_for_a_still(peer_id: int, player: PlayerBody) -> bool:
+	if session.off_island(peer_id) or player.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT, MovementStep.Move.DIVE]:
+		return false
+	var level: int = session.sky.norte if session.sky != null else 0
+	return SolarStill.sun_out(session.climate, level, NorteTuning.standard())
 
 
 # Whether a solar still stands on the island now.

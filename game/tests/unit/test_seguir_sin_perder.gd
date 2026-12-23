@@ -237,6 +237,20 @@ func test_a_car_that_left_the_shore_is_not_there_again() -> void:
 	assert_false(routes.sightings.has(CAR))
 
 
+# cada-tabla-su-aleta: closed with the car in pieces and its rider swimming still, the sea has it all the same.
+func test_a_car_that_broke_at_sea_is_not_afloat_again() -> void:
+	_shell.start_solo()
+	var car := GameState.content.get_entry(&"routes", CAR) as RouteData
+	var crossing := Crossing.launch(_shell.session, car, [1] as Array[int], 100.0, DataEnums.DistanceBand.COAST, RandomNumberGenerator.new())
+	assert_eq(_keeper()._shared_cost()["flags"].has(car.sunk_flag), false, "whole, it is nobody's loss")
+	crossing.integrity.hit(1000.0)
+	assert_false(_shell.session.run_record.has_flag(car.sunk_flag), "the crossing is not over")
+	await _close_and_go_on()
+	assert_true(_shell.session.run_record.has_flag(car.sunk_flag))
+	var rows: Array[ChainRouteEntryData] = []
+	assert_true(IslandRoutes.closed_by_run(_shell.session.run_record, &"reef_traps", rows).has(CAR), "no island offers it")
+
+
 # `raft`: the party comes ashore on the key on its raft; `ropes` are in the bag when it does.
 func _to_the_storm_key(raft: bool = false, ropes: int = 0) -> void:
 	Journey.use(Ciclon.storm_journey())

@@ -102,7 +102,7 @@ text_en = "We've stopped fighting. Well: we've stopped fighting about the motor.
 script = ExtResource("3_line")
 id = &"los_del_motor_motor_de_la_discordia_met_after_1"
 speaker_id = &"los_del_motor"
-text_es = "¡Tú vienes con el del motor! Aquí te queremos como familia, o sea, a gritos."
+text_es = "¡Tú vienes con la gente que arregló el motor! Aquí te queremos como familia, o sea, a gritos."
 text_en = "You're with the one who fixed the motor! We love you like family here, that is, at the top of our lungs."
 emotion = 1
 

@@ -35,14 +35,16 @@ static func standard() -> LlegadasTuning:
 
 ## What the others read of `named`, who came `how`; `nth` picks the line, the same on every peer.
 func of_them(how: Llegadas.How, nth: int, named: String, locale: String) -> String:
-	var english: bool = locale.begins_with("en")
-	var lines: PackedStringArray = ashore_en if english else ashore_es
+	var es: PackedStringArray = ashore_es
+	var en: PackedStringArray = ashore_en
 	match how:
 		Llegadas.How.ABOARD:
-			lines = aboard_en if english else aboard_es
+			es = aboard_es
+			en = aboard_en
 		Llegadas.How.AHEAD:
-			lines = ahead_en if english else ahead_es
-	return "" if lines.is_empty() else lines[posmod(nth, lines.size())] % named
+			es = ahead_es
+			en = ahead_en
+	return "" if es.is_empty() else Habla.of_lists(es, en, posmod(nth, es.size()), locale) % named
 
 
 func of_self(how: Llegadas.How, locale: String) -> String:
@@ -56,4 +58,4 @@ func of_self(how: Llegadas.How, locale: String) -> String:
 
 
 static func in_locale(pair: PackedStringArray, locale: String) -> String:
-	return "" if pair.size() < 2 else pair[1 if locale.begins_with("en") else 0]
+	return Habla.of_pair(pair, locale)

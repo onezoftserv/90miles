@@ -34,7 +34,7 @@ func test_a_host_alone_stands_on_the_raft() -> void:
 	lobby.show_roster({1: "Yuni"} as Dictionary[int, String], 1, {1: [0, WOMAN]} as Dictionary[int, Array])
 	await wait_process_frames(2)
 	assert_eq(lobby.crew.figures().size(), 1)
-	assert_eq(lobby.seats(), ["Yuni (anfitrión)", "Libre", "Libre", "Libre"] as Array[String])
+	assert_eq(lobby.seats(), ["Yuni (hospeda)", "Libre", "Libre", "Libre"] as Array[String])
 	var look := Pinta.apply(BodyArt.standard().look_for_slot(0), WOMAN)
 	assert_eq(lobby.crew.figures()[0].sprite_frames, LookComposer.compose(look).frames, "in the look they picked")
 
@@ -100,6 +100,13 @@ func test_a_new_party_is_dealt_the_slots_in_order() -> void:
 func test_a_rematch_keeps_the_slots_and_a_newcomer_takes_what_is_left() -> void:
 	var looks := CrewLooks.deal([1, 9, 4] as Array[int], {1: 1, 4: 0} as Dictionary[int, int], {} as Dictionary[int, String])
 	assert_eq(looks, {1: [1, ""], 9: [2, ""], 4: [0, ""]} as Dictionary[int, Array])
+
+
+func test_two_of_a_kept_run_who_had_the_same_slot_do_not_share_it() -> void:
+	var looks := CrewLooks.deal([1, 9, 4] as Array[int], {1: 0, 9: 1, 4: 1} as Dictionary[int, int], {} as Dictionary[int, String])
+	assert_eq(looks, {1: [0, ""], 9: [1, ""], 4: [2, ""]} as Dictionary[int, Array])
+	looks = CrewLooks.deal([1, 9, 7, 4] as Array[int], {1: 0, 9: 1, 4: 1} as Dictionary[int, int], {} as Dictionary[int, String])
+	assert_eq(looks, {1: [0, ""], 9: [1, ""], 7: [2, ""], 4: [3, ""]} as Dictionary[int, Array])
 
 
 func test_what_arrives_is_checked() -> void:

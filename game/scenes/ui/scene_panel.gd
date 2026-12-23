@@ -46,7 +46,11 @@ const DRAIN_COLOR: Color = HudStyle.OUTLINE
 const INTERACT_ACTION: StringName = &"interact"
 
 var scene: CaptureScene = null
-var locale: String = CoopSession.DEFAULT_LOCALE
+## ultima-vuelta: the language of its words, asked each time (unless one was set by hand): the pause menu may change it
+## in the middle of a run.
+var locale: String = "":
+	get:
+		return CoopSession.locale_of(_session) if locale.is_empty() else locale
 var screen_shown: bool = false
 ## The device the interact key is named for (the HUD passes it on).
 var device: InputLabels.Device = InputLabels.Device.KEYBOARD
@@ -100,7 +104,6 @@ func _init() -> void:
 func bind(session: CoopSession) -> void:
 	_session = session
 	scene = session.capture if session != null else null
-	locale = CoopSession.locale_of(session)
 
 
 func _process(delta: float) -> void:
@@ -120,7 +123,7 @@ func step(delta: float) -> void:
 		_name.text = scene.current_speaker_name(locale)
 		_text.text = scene.current_text(locale)
 		# The hold the host keeps: of the Spanish text, whatever this peer reads.
-		_hold_s = CaptureScene.hold_s(scene.current_text("es"))
+		_hold_s = scene.current_hold_s()
 		_portrait.texture = portrait_for(scene, _session)
 		_saying = Habladera.of(_text.text, scene.current_emotion())
 		_voice = _voice_of_line()

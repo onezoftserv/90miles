@@ -109,6 +109,16 @@ static func cup_slot(body: PlayerBody) -> int:
 	return -1
 
 
+## de-a-dos: the first of `body`'s slots that would stand `friend`, on the ground, up, or -1.
+static func friend_cup_slot(body: PlayerBody, friend: PlayerBody) -> int:
+	for slot: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, slot)
+		var use: int = first_reviving_use(item, true) if item != null else -1
+		if use >= 0 and ItemUser.check(body, slot, use, friend) == ItemUser.Reason.OK:
+			return slot
+	return -1
+
+
 ## en-el-suelo: whether what `body` has in `slot` would stand them up now.
 static func stands_up(body: PlayerBody, slot: int) -> bool:
 	var item := ItemUser.item_at(body, slot)

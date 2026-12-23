@@ -67,9 +67,7 @@ extends ContentData
 
 ## The manía line in `locale` (Spanish unless it starts with "en" and an English line exists).
 func mania_for(locale: String = Habla.locale) -> String:
-	if locale.begins_with("en") and not mania_en.is_empty():
-		return mania_en
-	return mania_es
+	return Habla.both(mania_es, mania_en, locale)
 
 
 ## The product of this background's MULTIPLY modifiers of `stat`, 1 with none.

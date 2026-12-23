@@ -38,7 +38,7 @@ effects = Array[ExtResource("c_effect")]([SubResource("Take_rope"), SubResource(
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_tire")
-description_es = "Una goma de carro, lisa de tanto rodar. Con un filo y una soga le sacas un par de chancletas donde 'tés parao: ni el erizo, ni la raya, ni las hormigas te hacen na'."
+description_es = "Una goma de carro, lisa de tanto rodar. Con un filo y una soga le sacas un par de chancletas ahí mismo: ni el erizo, ni la raya, ni las hormigas te hacen na'."
 description_en = "A car tire, worn smooth from so much rolling. With a blade and a rope you can cut a pair of sandals out of it right where you stand: no urchin, stingray or ant will bother you."
 category = 4
 tags = Array[int]([4])

@@ -30,7 +30,7 @@ static func of(body: PlayerBody) -> BodyTask:
 	if holds:
 		var target: Interactable = body.interaction_hold.target
 		task.prompt_id = target.prompt_id_for(body)
-		task.at = target.global_position
+		task.at = target.spot_for(body.global_position)
 		task.takes_s = hold_s
 		task.fraction = clampf(body.interaction_hold.progress_s / hold_s, 0.0, 1.0)
 		return task

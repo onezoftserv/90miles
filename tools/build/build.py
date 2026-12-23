@@ -27,7 +27,8 @@ that says how fast it goes at the top of the screen; a tap there changes between
 second. --debug makes a slower one that also writes the game's own errors: a release copy goes on in
 silence after one, or just closes. --for android-32 is the same copy for a phone whose Android is of 32
 bits, as many cheap and old ones are: those refuse the other one. --for android-emulator is that debug copy for the emulator of a
-computer (tools/build/check_android.py).
+computer (tools/build/check_android.py), and --for android-measure the one that runs as fast as a player's
+(tools/build/measure_android.py).
 
 --for android-store writes the App Bundle Google Play asks for, build/90-millas-<version>-android-store.aab
 (OpenSpec change para-la-tienda): both kinds of phone in one file, of which Google gives each phone its
@@ -54,6 +55,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bundle  # noqa: E402
+import opening  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "90 Millas"
@@ -66,6 +68,7 @@ PROGRAMS = {
     "android": ("Android", "90-millas.apk"),
     "android-32": ("Android", "90-millas.apk"),
     "android-emulator": ("Android", "90-millas.apk"),
+    "android-measure": ("Android", "90-millas.apk"),
     "android-store": ("Android", "90-millas.aab"),
 }
 # What each Android copy runs on; the preset itself is for a phone.
@@ -73,6 +76,7 @@ ANDROID_MACHINES = {
     "android": ("arm64-v8a",),
     "android-32": ("armeabi-v7a",),
     "android-emulator": ("x86_64",),
+    "android-measure": ("x86_64",),
     "android-store": ("arm64-v8a", "armeabi-v7a"),
 }
 # PhoneFrame.TRIAL_FEATURE.
@@ -147,8 +151,9 @@ def presets_with_version(presets: str, version: str) -> str:
     return done
 
 
-def android_presets(presets: str, version: str, code: int, target: str, trial: bool) -> str:
-    """The presets with the Android one's version, the machines of `target` and whether it is a copy to try."""
+def android_presets(presets: str, version: str, code: int, target: str, trial: bool, template: Path | None = None) -> str:
+    """The presets with the Android one's version, the machines of `target`, whether it is a copy to try and the
+    `template` that Godot makes it from when it is not its own."""
     head, found, mine = presets.partition('name="Android"')
     if not found:
         raise BuildError("game/export_presets.cfg has no Android preset")
@@ -157,6 +162,8 @@ def android_presets(presets: str, version: str, code: int, target: str, trial: b
     # Godot makes a bundle only with Gradle; an APK does not need it.
     store = target == "android-store"
     changes |= {"gradle_build/use_gradle_build": str(store).lower(), "gradle_build/export_format": str(int(store))}
+    if template is not None:
+        changes |= {f"custom_template/{kind}": f'"{template.as_posix()}"' for kind in ("debug", "release")}
     if trial:
         changes["custom_features"] = f'"{TRIAL_FEATURE}"'
     for key, value in changes.items():
@@ -181,8 +188,8 @@ def with_phone_textures(project: str) -> str:
 
 
 def without_editor_plugins(project: str) -> str:
-    """The test plugin asks GitHub for its newest version when an editor stays open, and Gradle keeps it open for
-    minutes: a refused answer is an error, and an error stops the build."""
+    """No copy carries the test plugin, so none names it. It also asks GitHub for its newest version when an editor
+    stays open, and Gradle keeps it open for minutes: a refused answer is an error, and an error stops the build."""
     return re.sub(r"^\[editor_plugins\]\n.*?(?=^\[|\Z)", "", project, flags=re.M | re.S)
 
 
@@ -207,6 +214,16 @@ def export_mode(target: str, debug: bool) -> list[str]:
     if target == "android-store":
         return ["--install-android-build-template", "--export-release"]
     return ["--export-debug" if target == "android-emulator" or debug and target in ANDROID_MACHINES else "--export-release"]
+
+
+def own_template(godot: str, presets: str, folder: Path, target: str, debug: bool) -> Path:
+    """Godot's template of this version with the first ground a phone shows in the game's colour (opening.py)."""
+    version = subprocess.run([godot, "--version"], capture_output=True, check=True).stdout.decode().strip().splitlines()[-1]
+    name = f"android_{export_mode(target, debug)[-1].removeprefix('--export-')}.apk"
+    try:
+        return opening.template_with_ground(opening.templates(version) / name, folder / f"{target}-{name}", opening.colour_of(presets))
+    except opening.OpeningError as error:
+        raise BuildError(str(error)) from error
 
 
 def is_in(commit: str, name: str, root: Path = ROOT) -> bool:
@@ -294,6 +311,14 @@ def guide(name: str) -> str:
     return "\n".join(rows) + "\n"
 
 
+def folded(text: str) -> str:
+    """The long paragraphs of the credits, as narrow as the guide: Notepad may not fold them. An address stays whole."""
+    rows: list[str] = []
+    for line in text.splitlines():
+        rows += [line] if line.startswith(" ") else textwrap.wrap(line, GUIDE_COLUMNS, break_long_words=False, break_on_hyphens=False) or [""]
+    return "\n".join(rows) + "\n"
+
+
 def terms() -> str:
     """What a player may do with the copy."""
     return (Path(__file__).parent / "LICENCIA.txt").read_text(encoding="utf-8")
@@ -348,7 +373,7 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         written = with_meets(with_version(project.read_text(encoding="utf-8"), version), meets)
         phones = [target for target in targets if target in ANDROID_MACHINES]
         env = android_settings(folder) if phones else None
-        project.write_text(without_editor_plugins(with_phone_textures(written)) if phones else written, encoding="utf-8", newline="\n")
+        project.write_text(without_editor_plugins(with_phone_textures(written) if phones else written), encoding="utf-8", newline="\n")
         presets = game / "export_presets.cfg"
         presets.write_text(presets_with_version(presets.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
@@ -358,14 +383,17 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         for script, name in WRITTEN_BY_THE_GAME.items():
             shutil.copy(Path(__file__).parent / script, folder)
             run_godot(godot, ["--path", "game", "-s", str(folder / script), "--", str(folder / "written.txt")], folder, name)
-            texts[f"LICENCIAS/{name}"] = (folder / "written.txt").read_text(encoding="utf-8")
+            text = (folder / "written.txt").read_text(encoding="utf-8")
+            texts[f"LICENCIAS/{name}"] = folded(text) if name == "CREDITOS.txt" else text
         texts |= {f"LICENCIAS/{name}": text for name, text in font_licences(game).items()}
         for target in targets:
             preset, file = PROGRAMS[target]
             program = folder / target / file
             program.parent.mkdir()
             if target in phones:
-                presets.write_text(android_presets(presets.read_text(encoding="utf-8"), version, android_code(commit), target, trial), encoding="utf-8", newline="\n")
+                asked = presets.read_text(encoding="utf-8")
+                own = None if target == "android-store" else own_template(godot, asked, folder, target, debug)
+                presets.write_text(android_presets(asked, version, android_code(commit), target, trial, own), encoding="utf-8", newline="\n")
             run_godot(godot, ["--path", "game", *export_mode(target, debug), preset, str(program)], folder, f"the {preset} export", minutes=30, env=env)
             if not program.is_file():
                 raise BuildError(f"the {preset} export wrote no program")
@@ -393,7 +421,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ref", default="HEAD", help="the commit to build, or a version already made (default: HEAD)")
     parser.add_argument("--which", metavar="VERSION", help="only say which commit a version was made of")
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
-    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android, android-32, android-store or android-emulator; may be given again")
+    parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android, android-32, android-store, android-emulator or android-measure; may be given again")
     parser.add_argument("--meets", action="append", default=[], help="an older release this build may play with, newest first; may be given again")
     parser.add_argument("--trial", action="store_true", help="an Android copy that says how fast it goes")
     parser.add_argument("--debug", action="store_true", help="an Android copy that writes the game's own errors, and is slower")

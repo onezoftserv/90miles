@@ -12,6 +12,11 @@ const AT_S: float = 20.0
 var tuning: CutterTuning = CutterTuning.standard()
 
 
+# Whatever ran before may have left a fog, which hides the raft from every beam.
+func before_each() -> void:
+	WeatherManager.sky.start_at(0.0)
+
+
 func after_each() -> void:
 	WeatherManager.stop()
 

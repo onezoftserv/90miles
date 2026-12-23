@@ -13,13 +13,13 @@ What a friend would tell you on the dock before you go. It doesn't give away the
 
 ## The first cay
 
-1. **Walk the shore and search the hut:** there's rope in both. The sea brings in wood and inner tubes. The yellow arrow says where the raft gets built: put everything in there with E, and hold it to build.
+1. **Walk the shore and search the hut:** there's rope in both. The sea brings in wood and inner tubes. The yellow arrow on its own says where the raft gets built: put everything in there with E, and hold it to build. The one with the smoke says where there are people.
 2. **Drink before you're thirsty.** Climb coconut palms with E. Hold F to drink a coconut; with a knife you get more out of it.
 3. **At midday, find a roof.** While the bar says "Midday," the sun knocks anybody down. The hut gives shade, and the water cools you off. A coconut palm gives you coconuts, not shade.
-4. **Eat and rest.** Building the raft without help takes more energy than you can hold. Stand still for a few seconds and some comes back.
+4. **Eat and rest.** Building the raft without help takes more energy than almost anybody can hold. When you have almost none left, stand still for a few seconds and a little comes back.
 5. **R is for lying down:** at night, under a roof or by a fire; by day, in the shade, at siesta time or once the raft is ready. Time flies while you sleep; with friends, only if everybody lies down.
 6. **Talk to people.** Whoever is shouting at you has something to say. Walk up and hold E.
-7. **Leave at night.** By day the patrol boat sees you. At night or in a squall, not so much. Stand by the raft and hold E.
+7. **Leave at night.** By day the patrol boat sees you. At night or in a squall, not so much. Stand on the raft where it says "Set off" and hold E. You set off from one end only: once the bar tells you to set off, if E is for fixing the raft up or fitting something to it, it also tells you which way to move.
 8. **At sea, move around the raft.** Stand at the left or right edge and hold E: the raft goes that way. Shoo off a fin the same way, from the side it's coming at. If you see the patrol boat, paddle the other way, or tie yourself down with E in the middle.
 9. **The raft lands beat up.** Mend it before you leave again. A raft that's falling apart won't take you.
 
@@ -49,17 +49,17 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 
 **Once you're playing.**
 
-- The raft takes whoever is right beside it when somebody sets off. Anyone farther away stays, and has to find their own way off.
-- Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife.
+- The raft takes whoever is on their feet near the end it sets off from. Gather there: the other end can already be too far. If somebody is on the ground, get them up first. Anyone left behind has to find their own way off.
+- Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife. That's on land. At sea nobody can give water: whoever goes down has to hold on until you land. On their own, they hold on for the seconds the sea's help and Grit give them (both under "Recuerdos"), and on a first run that's zero: the run ends right there.
 - Friends can come in halfway through a run: the host opens the menu with Esc and presses "Invite." Anybody in the host's house uses the first invitation, so keep it.
-- If somebody's connection drops, their balsero waits 90 seconds: they press "Rejoin." After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: either they rejoin within those 90 seconds, or the host saves and quits. If it keeps happening, let somebody with a steadier connection host.
+- If somebody's connection drops, their body waits 90 seconds, or 30 if the others have already crossed: they should press "Rejoin" fast. After that, what's theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: rejoin as soon as you can, and what's yours is kept the same way. If it keeps happening, let somebody with a steadier connection host.
 
 ## What is saved
 
 - **The run saves itself.** To leave it for another day: Esc and "Save and quit," always on land. With friends, only the host has that button, and it saves for everybody.
 - **When you come back, that cay starts over:** you're on the shore, and what you did or picked up there is gone. What you lost doesn't come back. So the best time to quit is right after you land.
 - **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join from the same computer, also whoever left before the others.
-- **From one run to the next you keep** what you learned, your points, the keepsakes you have opened, the recipes you learned and the animals you have seen. Before you start another, stop by "Recuerdos" (your keepsakes), on the first screen: that's where you spend your points and pick up to two keepsakes for the run.
+- **From one run to the next you keep** what you learned, your points, the keepsakes you have opened and the animals you have seen. A recipe from somebody else's trade is good for that run only. Before you start another, stop by "Recuerdos" (your keepsakes), on the first screen: that's where you spend your points and pick up to two keepsakes for the run.
 
 ## Settings that help
 

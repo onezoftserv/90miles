@@ -30,7 +30,7 @@ enum Flow {
 
 ## el-que-se-va-primero: said as an island begins, STOP_WAITS_S in, to whoever has played for STOP_AFTER_S.
 const STOP_HERE: String = "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
-const STOP_HERE_GUEST: String = "Buen momento pa' parar, si hace falta: que guarde el anfitrión."
+const STOP_HERE_GUEST: String = "Buen momento pa' parar, si hace falta: que guarde quien hospeda."
 const STOP_AFTER_S: float = 25.0 * 60.0
 const STOP_WAITS_S: float = 8.0
 const STOP_SHOWS_S: float = 6.0
@@ -57,6 +57,8 @@ const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 ## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
 const PUT_AWAY_S: float = 3.0
+## ultima-vuelta: how often the picture's fit to the window is looked at.
+const FIT_EVERY_S: float = 0.5
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -127,8 +129,8 @@ var _seen_at: Dictionary[String, float] = {}
 # By file, the kept run (its last save) the player said may go for a new one.
 var _may_go: Dictionary[String, float] = {}
 var _next_look: SceneTreeTimer = null
-# aunque-se-caiga: what the run a guest lost was worth, counted and not shown yet, with their player's id and the
-# line for under it.
+# aunque-se-caiga, irse-tambien-cuenta: what a run left, lost or given up was worth, counted and not shown yet, with
+# the id of its player (_show_cut picks the line for under it).
 var _cut: RunSummary = null
 var _cut_peer: int = 0
 # irse-tambien-cuenta: the profile it was counted in, until its summary is left; and whether it was a lone player's, who
@@ -179,6 +181,7 @@ func _init() -> void:
 # (another shell, a test) starts on a level it never chose.
 func _exit_tree() -> void:
 	IslandSource.give_up()
+	Habla.woman = false
 	GameState.experiencia_level = 0
 	InputLabels.forget()
 	_close_cut()
@@ -222,6 +225,7 @@ func _ready() -> void:
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
+	_look_at_the_fit()
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
 	menu_sounds.own_look = _own_look
@@ -237,6 +241,7 @@ func _ready() -> void:
 	apply_pixel_filter()
 	apply_comfort()
 	apply_speech()
+	apply_own_look()
 	apply_language()
 	apply_volume()
 	apply_keys()
@@ -320,6 +325,36 @@ func _title_bar_px() -> int:
 	return maxi(0, DisplayServer.window_get_position().y - DisplayServer.window_get_position_with_decorations().y)
 
 
+# ultima-vuelta: on a busy computer the last change of size as the whole screen opens can be lost between the
+# system and the engine (seen on Linux, one start in ten): the picture stayed as small as the window was a moment
+# before, with black all round it, until the player switched the window by hand.
+# Looked at in a pause too: the whole screen can be switched on from the pause menu.
+func _look_at_the_fit() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var look := Timer.new()
+	look.name = "FitLook"
+	look.process_mode = Node.PROCESS_MODE_ALWAYS
+	look.ignore_time_scale = true
+	look.wait_time = FIT_EVERY_S
+	look.autostart = true
+	look.timeout.connect(_fit_the_picture)
+	add_child(look)
+
+
+func _fit_the_picture() -> void:
+	if framed:
+		return
+	var real: Vector2i = DisplayServer.window_get_size()
+	var fitted: Vector2i = get_window().size
+	if DisplayFit.is_misfit(fitted, real):
+		RunTrail.say_refitted(fitted, real)
+		get_window().size = real
+		# The engine forgets the least size as it takes a new one (el-mando-entero, apply_display).
+		if not settings.fullscreen:
+			DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
+
+
 # What of the settings sizes the window: fullscreen and the scale.
 func _display_wanted() -> Vector2i:
 	return Vector2i(int(settings.fullscreen), settings.ui_scale)
@@ -337,7 +372,8 @@ func apply_pixel_filter() -> void:
 
 func show_title() -> void:
 	var title := _show(TITLE_SCENE, Flow.TITLE) as TitleScreen
-	# oficio-cierto: "Jugar solo" asks the oficio first and keeps it in these settings.
+	apply_own_look()
+	# oficio-cierto: "Jugar a solas" asks the oficio first and keeps it in these settings.
 	title.settings = settings
 	title.solo_requested.connect(_load.bind(start_solo))
 	title.host_requested.connect(_load.bind(start_host))
@@ -514,6 +550,7 @@ func show_settings() -> void:
 	settings_screen.speech_changed.connect(apply_speech)
 	settings_screen.language_changed.connect(apply_language)
 	settings_screen.volume_changed.connect(apply_volume)
+	settings_screen.pinta_changed.connect(apply_own_look)
 
 
 ## art-pass "Credits screen": who made the art and fonts, offline; Volver and Esc go back to the
@@ -560,12 +597,26 @@ func apply_speech() -> void:
 	Habla.soft = settings.soft_speech
 
 
+## mijo-y-mija: whether this install's own player is a woman, which every text on this screen reads from Habla:
+## by their body once they have one, else by the look in the settings in the seat they are in (a seat of its own
+## look can be either).
+func apply_own_look() -> void:
+	var own: PlayerBody = session.body(multiplayer.get_unique_id()) if is_instance_valid(session) and session.is_inside_tree() else null
+	if own != null:
+		Habla.woman = own.is_woman()
+		return
+	var lobby := screen as LobbyScreen
+	Habla.woman = Pinta.is_woman(settings.pinta, lobby.own_slot() if lobby != null else 0)
+
+
 ## el-ingles "Idioma": the menus' translation, the data's language and the run's HUD (the session's
 ## locale, read by every keeper and panel through CoopSession.locale_of).
 func apply_language() -> void:
 	Habla.set_locale(settings.language)
 	if is_instance_valid(session):
 		session.locale = Habla.locale
+	if hud != null:
+		hud.say_again()
 
 
 ## las-teclas-tuyas: the player's own keys and buttons, in the input map; a run's strip names them at
@@ -653,12 +704,14 @@ func show_lobby(is_host: bool) -> void:
 	# al-bote: what they have won, to pick from before the run.
 	lobby.perfil_source = func() -> Perfil: return Perfil.load_from(Perfil.path_beside(settings_path))
 	lobby.pinta_changed.connect(func(_pinta: String) -> void:
+		apply_own_look()
 		if is_instance_valid(session):
 			session.change_pinta(_own_pinta()))
 	lobby.raft_changed.connect(_on_raft_changed)
 	lobby.follow_raft(session.run_record)
 	lobby.own_id = session.multiplayer.get_unique_id()
 	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
+	apply_own_look()
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
 	if is_host:
@@ -884,9 +937,13 @@ func _on_join_failed() -> void:
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	# quien-toca: a door that opened before needs no firewall advice; its host has not opened it again.
+	# quien-toca: a door that opened before needs no firewall advice: the line dropped, or its host closed the game.
 	if NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in:
-		text = JoinScreen.NOT_OPEN_YET
+		text = Habla.t(JoinScreen.NOT_OPEN_YET)
+		if NetManager.last_failure == NetFailure.Reason.NO_ANSWER_OUTSIDE:
+			text = "%s %s" % [text, Habla.t(JoinScreen.PORT_AGAIN)]
+		elif NetManager.last_failure == NetFailure.Reason.HOME_ADDRESS:
+			text = "%s %s" % [text, Habla.t(JoinScreen.SAME_NET)]
 	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 
@@ -922,6 +979,7 @@ func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
 		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
+		apply_own_look()
 		if not session.kept_run.is_empty():
 			_show_kept_run(lobby)
 
@@ -1056,8 +1114,17 @@ func start_solo() -> void:
 # mirando-pa-otro-lado: a solo run that is there when the player has gone to another window waits on its menu, as
 # one they leave does (PauseMenu): it had no menu to stop it yet when they went.
 func _wait_for_eyes() -> void:
-	if _looks_away and hud != null:
-		hud.pause_menu.pause_alone()
+	if not _looks_away or hud == null:
+		return
+	# sin-soga-pero-zarpa: nothing of this run has had a frame: the map has no island yet, and the clock, the miles and the light
+	# are those of a first dawn, also in one gone on with. They are brought up to it before it stops.
+	MapKeeper.of(session).step()
+	hud.clock.shown_day = 0
+	hud.journey_row.forget()
+	hud.refresh()
+	tint.snap()
+	tint.step(0.0)
+	hud.pause_menu.pause_alone()
 
 
 ## la-pausa-larga: goes on with the solo run kept beside the profile. False, with nothing changed, when
@@ -1535,6 +1602,7 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	IslandArrival.fit_camera(body, island.bounds)
 	# recetas-de-oficio: this peer's own player plays the background this install saved.
 	if _peer_id == multiplayer.get_unique_id():
+		apply_own_look()
 		_choose_oficio(body)
 		# los-recuerdos: this peer's player brings the keepsakes its profile chose.
 		var recuerdos := RecuerdosKeeper.of(session)
@@ -1545,6 +1613,7 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 # recetas-de-oficio: a rejoined player asks the host again, and hears what its body is and learned.
 func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void:
 	if new_peer == multiplayer.get_unique_id():
+		apply_own_look()
 		_choose_oficio(body)
 		# tu-parte-del-viaje: what they learned in it is still theirs at the end.
 		var recuerdos := RecuerdosKeeper.of(session)
@@ -1881,7 +1950,7 @@ static func waiting_text(run_session: CoopSession) -> String:
 		if not other.left_island and not other.meters.dead:
 			var shown: String = run_session.player_name(peer_id)
 			if run_session.is_dropped(peer_id):
-				shown += Habla.t(" (desconectado)")
+				shown += Habla.t(" ({desconectado|desconectada})", run_session.is_woman(peer_id))
 			names.append(shown)
 	if names.is_empty():
 		return ""

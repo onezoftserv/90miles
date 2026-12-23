@@ -35,7 +35,11 @@ var screen_shown: bool = false:
 	set(value):
 		screen_shown = value
 		visible = not value
-var locale: String = Habla.locale
+## ultima-vuelta: the language of its words, asked each time (unless one was set by hand): the pause menu may change it
+## in the middle of a run.
+var locale: String = "":
+	get:
+		return CoopSession.locale_of(session) if locale.is_empty() else locale
 
 var _tuning: HurtCueTuning = HurtCues.tuning()
 var _text: HudText = HudText.load_default()

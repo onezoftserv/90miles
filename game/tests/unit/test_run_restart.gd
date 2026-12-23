@@ -6,7 +6,7 @@ extends GutTest
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 var settings_path: String = UserTmp.path("test_run_restart_settings.cfg")
-const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
+const HOST_LEFT_NOTE: String = "Quien hospeda cerró la partida."
 
 var _seeds: Array[int] = []
 
@@ -198,7 +198,7 @@ func test_a_host_alone_gets_otra_vez_and_a_lobby_of_one() -> void:
 	summary.restart_button.pressed.emit()
 	assert_eq(shell.flow, GameShell.Flow.LOBBY)
 	var lobby := shell.screen as LobbyScreen
-	assert_eq(lobby.rows(), ["Balsero (anfitrión)"] as Array[String], "the host alone")
+	assert_eq(lobby.rows(), ["Balsero (hospeda)"] as Array[String], "the host alone")
 	assert_true(lobby.start_button.visible, "with Empezar viaje")
 	assert_same(shell.multiplayer.multiplayer_peer, peer, "on the port it already opened")
 	assert_same(shell._request, request, "NetManager was asked for nothing")

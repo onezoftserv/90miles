@@ -9,6 +9,7 @@ signal fullscreen_switched
 
 const DEFAULT_PATH: String = "user://settings.cfg"
 const DEFAULT_NAME: String = "Balsero"
+const DEFAULT_NAME_HER: String = "Balsera"
 const MAX_NAME_LENGTH: int = 16
 ## Code points a name never keeps: zero-width spaces and joiners, direction marks, bidi
 ## embeddings and overrides, invisible operators and isolates, and the BOM.
@@ -31,7 +32,7 @@ const MAX_BACKGROUND_LENGTH: int = 32
 var path: String
 var player_name: String = DEFAULT_NAME:
 	set(value):
-		player_name = clean_name(value)
+		player_name = called(clean_name(value), false)
 var fullscreen: bool = false
 ## como-un-extrano: the file already said window or whole screen, so the first launch chooses nothing.
 var fullscreen_stored: bool = false
@@ -52,6 +53,10 @@ var one_press: bool = false
 var toggles_pace: bool = false
 ## el-mando-tiembla: a gamepad in hand shakes with what happens to the player.
 var vibration: bool = true
+## a-su-paso, on a phone alone: half the pictures a second, for the battery.
+var saves_battery: bool = false
+## la-zurda, on a phone alone: the stick under the right thumb and the buttons under the left one.
+var left_handed: bool = false
 ## The volume (sound-pass), 0 to MAX_VOLUME, shown as 0 to 100 % in Ajustes; AudioManager plays at
 ## volume / MAX_VOLUME. Never synced.
 var volume: int = DEFAULT_VOLUME:
@@ -96,7 +101,7 @@ var pad_names: int = 0:
 	set(value):
 		pad_names = clampi(value, 0, InputLabels.Pad.size())
 ## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
-## leaves this computer.
+## leaves this computer (a phone's own backup takes it along with the rest: telefono-nuevo).
 var last_address: String = ""
 ## la-invitacion: the public address this install's player wrote for friends in other houses, "" before
 ## the first. It leaves this computer only inside the invitation they copy.
@@ -182,6 +187,12 @@ static func _load(file_path: String) -> GameSettings:
 	var vibration_value: Variant = config.get_value("play", "vibration", true)
 	if vibration_value is bool:
 		settings.vibration = vibration_value
+	var battery_value: Variant = config.get_value("play", "saves_battery", false)
+	if battery_value is bool:
+		settings.saves_battery = battery_value
+	var left_value: Variant = config.get_value("play", "left_handed", false)
+	if left_value is bool:
+		settings.left_handed = left_value
 	var language_value: Variant = config.get_value("text", "language", "es")
 	if language_value is String and Habla.is_locale(language_value):
 		settings.language = language_value
@@ -267,6 +278,8 @@ func _to_config() -> ConfigFile:
 	config.set_value("play", "one_press", one_press)
 	config.set_value("play", "toggles_pace", toggles_pace)
 	config.set_value("play", "vibration", vibration)
+	config.set_value("play", "saves_battery", saves_battery)
+	config.set_value("play", "left_handed", left_handed)
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("play", "last_address", last_address)
 	config.set_value("play", "public_address", public_address)
@@ -297,6 +310,16 @@ static func is_background_id(raw: String) -> bool:
 		if not (lower or digit or code == 0x5F):
 			return false
 	return true
+
+
+## mijo-y-mija: `raw` as it is shown: the name of whoever gave none, "Balsero" or "Balsero 3", goes with who
+## they are (`her`: a woman). A name somebody wrote stays as it is.
+static func called(raw: String, her: bool = Habla.woman) -> String:
+	var stem: String = raw.left(DEFAULT_NAME.length())
+	var rest: String = raw.substr(DEFAULT_NAME.length())
+	if (stem != DEFAULT_NAME and stem != DEFAULT_NAME_HER) or not (rest.is_empty() or (rest.begins_with(" ") and rest.substr(1).is_valid_int())):
+		return raw
+	return (DEFAULT_NAME_HER if her else DEFAULT_NAME) + rest
 
 
 ## A name with control, text-direction and invisible characters removed, trimmed and cut to

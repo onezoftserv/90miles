@@ -126,7 +126,7 @@ needs_unspotted = true
 [sub_resource type="Resource" id="Apunte_morena"]
 script = ExtResource("2_row")
 creature_id = &"morena"
-text_es = "La morena no sale a buscarte: espera en su hueco a que pases parao y bien cerquita. Agachao y de lao no se entera."
+text_es = "La morena no sale a buscarte: espera en su hueco a que pases {parao|pará} y bien cerquita. Agáchate, pasa de lao y no se entera."
 text_en = "The moray doesn't come looking: it waits in its hole for you to pass upright and close. Crouched and sideways, it never notices."
 perk = 1
 perk_es = "Marca el hueco de la morena mientras espera."
@@ -211,7 +211,7 @@ mark_states = Array[StringName]([&"HIDDEN"])
 [sub_resource type="Resource" id="Apunte_boa"]
 script = ExtResource("2_row")
 creature_id = &"boa"
-text_es = "El majá duerme en la maleza del jardín viejo y agarra al que pasa parao por al lao. Por el trillo o agachao no se despierta."
+text_es = "El majá duerme en la maleza del jardín viejo y agarra al que pasa parao por al lao. Ve por el trillo o agáchate, y no se despierta."
 text_en = "The boa sleeps in the old garden's scrub and grabs whoever walks upright past it. Keep to the path or crouch and it never wakes."
 perk = 1
 perk_es = "Marca la maleza donde duerme el majá."
@@ -222,7 +222,7 @@ mark_states = Array[StringName]([&"HIDDEN"])
 [sub_resource type="Resource" id="Apunte_raya"]
 script = ExtResource("2_row")
 creature_id = &"raya"
-text_es = "La raya se esconde en el bajo. Agachao y arrastrando los pies no te pica, pero de ahí no hay quien la mueva."
+text_es = "La raya se esconde en el bajo. Agáchate, arrastra los pies y no te pica, pero de ahí no hay quien la mueva."
 text_en = "The stingray hides in the shallows. Crouch and shuffle your feet and it won't sting you, but nobody's getting it to move."
 perk = 1
 perk_es = "Marca las rayas en el bajo."
@@ -242,8 +242,8 @@ mark_states = Array[StringName]([&"HOVER", &"BITE"])
 [sub_resource type="Resource" id="Apunte_manzanillo"]
 script = ExtResource("2_row")
 creature_id = &"manzanillo_arbol"
-text_es = "El manzanillo da buena sombra, pero cuando llueve la leche que gotea de sus hojas quema el cuero. Con lluvia, lejos de él."
-text_en = "The manchineel gives good shade, but when it rains the milk dripping off its leaves burns the skin. In the rain, keep away from it."
+text_es = "El manzanillo parece buena sombra, y no da ninguna. Y cuando llueve, la leche que gotea de sus hojas quema el cuero. Con lluvia, lejos de él."
+text_en = "The manchineel looks like good shade and gives none. And when it rains, the milk dripping off its leaves burns the skin. In the rain, keep away from it."
 perk = 1
 perk_es = "Marca los manzanillos."
 perk_en = "Marks the manchineel trees."
@@ -385,7 +385,7 @@ mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 [sub_resource type="Resource" id="Apunte_lancha_de_las_seis"]
 script = ExtResource("2_row")
 creature_id = &"lancha_de_las_seis"
-text_es = "La lancha de las seis pasa a las seis en punto, da una vuelta rápida y se va: no para por na'. Pero el que ve, lo cuenta por el radio, y el guardacostas te espera a la salida. Al amanecer, bajo techo o agachao en el monte."
+text_es = "La lancha de las seis pasa a las seis en punto, da una vuelta rápida y se va: no para por na'. Pero el que ve, lo cuenta por el radio, y el guardacostas te espera a la salida. Al amanecer, bajo techo o {agachao|agachá} en el monte."
 text_en = "The six o'clock launch comes at six on the dot, makes one quick round and goes: it stops for nothing. But it radios in whoever it sees, and the cutter waits for you when you leave. At dawn, under a roof or crouched in the brush."
 away_states = Array[StringName]([&"AWAY", &"HORIZON"])
 needs_unspotted = true

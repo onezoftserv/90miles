@@ -123,6 +123,28 @@ func test_a_thirsty_friend_comes_first_for_whoever_has_a_drink() -> void:
 	assert_ne(jobs.next_job(), ShoreJobs.Job.THIRSTY, "they have their own")
 
 
+# palabra-de-balsero: a drink is what still helps when it has done its work, and a coconut is thrown by whoever has one.
+func test_sea_water_and_a_noni_send_nobody_to_a_friend() -> void:
+	var all: Array[CoopSession] = [net.add_host(_setup), await net.join(_setup)]
+	assert_true(await net.settle())
+	net.silence_input()
+	var host := all[0]
+	var me := host.body(1)
+	var friend := host.body(net.peer_id(all[1]))
+	var jobs := _jobs(host, 1)
+	friend.meters.thirst = 20.0
+	for no_drink: StringName in [&"seawater_cup", &"rum", &"cerveza", &"oysters"] as Array[StringName]:
+		me.inventory.add(no_drink, 1)
+		assert_false(jobs._is_open(ShoreJobs.Job.THIRSTY), String(no_drink))
+		assert_eq(jobs._carried(DataEnums.Meter.THIRST), 0, String(no_drink))
+	assert_gt(jobs._carried(DataEnums.Meter.HUNGER), 0, "oysters are food")
+	me.inventory.add(&"noni", 1)
+	assert_eq(jobs._playmate(), 0, "a noni is no coconut")
+	me.inventory.add(&"coco", 1)
+	assert_true(jobs._is_open(ShoreJobs.Job.THIRSTY))
+	assert_eq(jobs._playmate(), net.peer_id(all[1]))
+
+
 func test_what_the_whole_party_carries_counts() -> void:
 	var all := await _four()
 	var ids: Array[int] = all[0].peer_ids()

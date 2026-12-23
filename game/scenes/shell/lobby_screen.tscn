@@ -122,7 +122,7 @@ text = "Desde otra casa"
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PanelLabel"
-text = "Esperando al anfitrión…"
+text = "Esperando a quien hospeda…"
 horizontal_alignment = 1
 
 [node name="YoursRule" type="HSeparator" parent="Panel/Box"]

@@ -30,8 +30,9 @@ const SELF: Script = SaborSong
 
 
 func name_for(locale: String = Habla.locale) -> String:
-	return name_en if locale.begins_with("en") and not name_en.is_empty() else name_es
+	return Habla.both(name_es, name_en, locale)
 
 
-func call_for(locale: String = Habla.locale) -> String:
-	return call_en if locale.begins_with("en") and not call_en.is_empty() else call_es
+## `her`: the Músico who calls it.
+func call_for(locale: String = Habla.locale, her: bool = Habla.woman) -> String:
+	return Habla.both(call_es, call_en, locale, her)

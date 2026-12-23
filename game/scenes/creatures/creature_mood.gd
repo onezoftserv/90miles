@@ -68,6 +68,8 @@ var sounds_played: int = 0
 var _clock_s: float = 0.0
 var _serial: int = -1
 var _facing_left: bool = false
+# telefono-humilde: whether the last picture had anything of it: nothing after nothing is not drawn again.
+var _drew: bool = false
 
 
 func _ready() -> void:
@@ -96,6 +98,8 @@ func step(delta: float) -> void:
 	hungry = CreatureTell.state_of(creature) == HUNGRY_STATE
 	if absf(creature.facing.x) > 0.01:
 		_facing_left = creature.facing.x < 0.0
+	else:
+		_facing_left = CreatureLook.is_left(creature)
 	if _serial < 0:
 		_serial = creature.voice_serial
 	elif creature.voice_serial != _serial:
@@ -103,8 +107,10 @@ func step(delta: float) -> void:
 		bark_left_s = BARK_S
 		barks_shown += 1
 	bark_left_s = maxf(bark_left_s - delta, 0.0)
-	if not plain or level > 0:
+	var draws: bool = (not plain or level > 0) and (not shape.is_empty() or sleeping or level > 0 or bark_left_s > 0.0 or hungry)
+	if draws or _drew:
 		queue_redraw()
+	_drew = draws
 
 
 func _draw() -> void:

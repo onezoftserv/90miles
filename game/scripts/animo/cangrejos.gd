@@ -297,7 +297,7 @@ func show_crabs(peers: PackedInt32Array, spots: PackedVector2Array, items: Packe
 
 @rpc("authority", "call_local", "reliable")
 func show_joke(peer_id: int, index: int) -> void:
-	var line: String = tuning.joke(index, CoopSession.locale_of(session))
+	var line: String = tuning.joke(index, CoopSession.locale_of(session), session.is_woman(peer_id))
 	if looks.has(peer_id) and not line.is_empty():
 		session.show_bubble(looks[peer_id], line)
 
@@ -316,6 +316,7 @@ func _draw_all(peers: PackedInt32Array, spots: PackedVector2Array, items: Packed
 		if not looks.has(peer_id):
 			looks[peer_id] = CangrejoLook.make(tuning, session.player_name(peer_id), spots[nth])
 			looks[peer_id].look_slot = session.body(peer_id).look_slot
+			looks[peer_id].woman = session.is_woman(peer_id)
 			add_child(looks[peer_id])
 			PromiseMark.play_cue(tuning.come_cue)
 			came.emit(peer_id)

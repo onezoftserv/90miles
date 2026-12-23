@@ -1,6 +1,6 @@
 extends GutTest
 ## build-verification "Solo offline on the shipped backend": the main scene boots to the title on
-## the backend the shipped table picks (ENet), and "Jugar solo" runs on the offline peer with no
+## the backend the shipped table picks (ENet), and "Jugar a solas" runs on the offline peer with no
 ## host, join or leave call and no port opened. Exactly 1 player, offline. The smoke run boots the
 ## same scene but asserts nothing about the network, so the check lives here.
 

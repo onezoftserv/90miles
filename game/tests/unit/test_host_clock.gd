@@ -156,5 +156,35 @@ func test_a_repeated_or_older_state_changes_nothing() -> void:
 
 
 func test_the_hosts_steps_are_the_engines() -> void:
-	assert_eq(HostClock.step_now(), Engine.get_physics_frames())
+	var from: int = HostClock.step_now() - Engine.get_physics_frames()
+	await wait_physics_frames(3)
+	assert_eq(HostClock.step_now() - Engine.get_physics_frames(), from)
 	assert_almost_eq(HostClock.seconds(90), 1.5, 0.0001)
+
+
+# telefono-humilde: a phone's world takes 60 steps a second or 30, and changes as it is played.
+func test_a_phone_that_takes_thirty_tells_the_same_time() -> void:
+	var usual: int = Engine.physics_ticks_per_second
+	var from: int = HostClock.step_now()
+	var due: int = 0
+	for rate: int in [60, 30, 60, 30]:
+		Engine.physics_ticks_per_second = rate
+		assert_eq(HostClock.step_now() - from, due, "a change of pace is no time")
+		assert_almost_eq(HostClock.seconds(90), 1.5, 0.0001)
+		var before: int = Engine.get_physics_frames()
+		await wait_physics_frames(6)
+		due += (Engine.get_physics_frames() - before) * 60 / rate
+		assert_eq(HostClock.step_now() - from, due, "at %d steps a second" % rate)
+	Engine.physics_ticks_per_second = usual
+	HostClock.step_now()
+
+
+# The fast night takes 200 on every copy (el-sueno-cunde).
+func test_who_takes_sixty_or_more_counts_one_for_each() -> void:
+	var usual: int = Engine.physics_ticks_per_second
+	var each: Dictionary[int, int] = {}
+	for rate: int in [30, 60, 200]:
+		Engine.physics_ticks_per_second = rate
+		each[rate] = HostClock.in_one()
+	Engine.physics_ticks_per_second = usual
+	assert_eq(each, {30: 2, 60: 1, 200: 1} as Dictionary[int, int])

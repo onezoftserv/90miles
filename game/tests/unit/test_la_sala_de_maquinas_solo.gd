@@ -212,6 +212,94 @@ func test_the_lone_player_over_the_engine_is_told_how_to_go_down_and_when_they_c
 	assert_string_starts_with(lines.last_line, "Un tirón más al motor (1/3).", "a dive that counted is no short one")
 
 
+# sin-soga-pero-zarpa: whoever crouches with one press is told to press once (holding would let go).
+func test_the_lone_player_who_dives_with_one_press_is_told_to_press_once() -> void:
+	var body: PlayerBody = await _aboard()
+	assert_not_null(body)
+	if body == null:
+		return
+	var dive := HoleDive.of(shell.session)
+	dive.set_physics_process(false)
+	var lines: DiveWatch = shell.hud.dive_watch
+	lines.set_process(false)
+	body.global_position = IslandLayout.cell_center(dive.middle_cell)
+	body.intent = MoveIntent.create()
+	body.advance(STEP_S)
+	PlayerInput.toggles_pace = true
+	lines.guide(STEP_S)
+	var how: String = lines.last_line
+	_told_dive(body, dive, lines, 0.5)
+	var short: String = lines.last_line
+	PlayerInput.toggles_pace = false
+	assert_eq(how, "Aquí abajo hay algo. Dale una vez a [Ctrl] y aguanta abajo.")
+	assert_eq(short, "Subiste antes de tiempo. Dale una sola vez a [Ctrl] y espera abajo hasta que ceda.")
+
+
+# sin-soga-pero-zarpa: the button does nothing to whoever is worn out, so it is not what they are told of.
+func test_the_lone_player_too_worn_out_to_dive_is_told_to_float() -> void:
+	var body: PlayerBody = await _aboard()
+	assert_not_null(body)
+	if body == null:
+		return
+	var dive := HoleDive.of(shell.session)
+	dive.set_physics_process(false)
+	var lines: DiveWatch = shell.hud.dive_watch
+	lines.set_process(false)
+	body.global_position = IslandLayout.cell_center(dive.middle_cell)
+	body.intent = MoveIntent.create()
+	body.meters.energy = MovementModel.DIVE_ENERGY_COST
+	body.advance(STEP_S)
+	lines.guide(STEP_S)
+	assert_eq(lines.last_line, "Sin fuerzas no se baja. Flota sin nadar hasta coger aire.")
+	_told_dive(body, dive, lines, 0.5)
+	assert_ne(body.movement_state, MovementStep.Move.DIVE, "it is so: the button does nothing")
+	# With a little more they go down, and the dive takes it.
+	body.meters.energy = MovementModel.DIVE_ENERGY_COST + 5.0
+	lines.last_line = ""
+	_told_dive(body, dive, lines, 0.5)
+	assert_eq(lines.last_line, "Sin fuerzas no se baja. Flota sin nadar hasta coger aire.", "up too soon, and with nothing left for another")
+
+
+# sin-soga-pero-zarpa: a dive begun a little to one side ends with the air, not with the player's hand.
+func test_the_lone_player_whose_air_ran_out_is_told_to_go_down_right_over_it() -> void:
+	var body: PlayerBody = await _aboard()
+	assert_not_null(body)
+	if body == null:
+		return
+	var dive := HoleDive.of(shell.session)
+	dive.set_physics_process(false)
+	var lines: DiveWatch = shell.hud.dive_watch
+	lines.set_process(false)
+	var over: Vector2 = IslandLayout.cell_center(dive.middle_cell)
+	var beside: Vector2 = _water_out_of_reach(dive)
+	assert_ne(beside, Vector2.ZERO, "water beside it too")
+	body.global_position = beside
+	body.intent = MoveIntent.create(Vector2.ZERO, false, true)
+	var bodies: Array[PlayerBody] = [body]
+	for i: int in roundi((MovementModel.DIVE_MAX_S + 1.0) / STEP_S):
+		if i == roundi((MovementModel.DIVE_MAX_S - 1.0) / STEP_S):
+			body.global_position = over
+		body.advance(STEP_S)
+		dive.watch(bodies, STEP_S)
+		lines.guide(STEP_S)
+	assert_eq(dive.count, 0, "only the last second was over it")
+	assert_eq(lines.last_line, "Se te acabó el aire. Suelta [Ctrl] y vuelve a bajar justo encima.")
+
+
+# The middle of the nearest water a player swims in from which a dive does not count.
+func _water_out_of_reach(dive: HoleDive) -> Vector2:
+	var best: Vector2 = Vector2.ZERO
+	var over: Vector2 = IslandLayout.cell_center(dive.middle_cell)
+	for y: int in range(-12, 13):
+		for x: int in range(-12, 13):
+			var cell: Vector2i = dive.middle_cell + Vector2i(x, y)
+			var at: Vector2 = IslandLayout.cell_center(cell)
+			if TerrainQuery.is_water(shell.session.terrain.terrain_at(cell)) and not dive.in_reach(at):
+				if best == Vector2.ZERO or at.distance_to(over) < best.distance_to(over):
+					best = at
+	return best
+
+
 func _told_dive(body: PlayerBody, dive: HoleDive, lines: DiveWatch, seconds: float) -> void:
 	var bodies: Array[PlayerBody] = [body]
 	body.intent = MoveIntent.create(Vector2.ZERO, false, true)

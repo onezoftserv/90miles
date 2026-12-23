@@ -44,7 +44,11 @@ const SKIP_AFTER_S: float = 0.2
 
 var session: CoopSession = null
 var hud: RunHud = null
-var locale: String = CoopSession.DEFAULT_LOCALE
+## ultima-vuelta: the language of its words, asked each time (unless one was set by hand): the pause menu may change it
+## in the middle of a run.
+var locale: String = "":
+	get:
+		return CoopSession.locale_of(session) if locale.is_empty() else locale
 ## Seconds since the current line was shown.
 var elapsed_s: float = 0.0
 
@@ -98,7 +102,6 @@ func _init() -> void:
 func bind(run_session: CoopSession, run_hud: RunHud = null) -> void:
 	session = run_session
 	hud = run_hud
-	locale = CoopSession.locale_of(session)
 
 
 ## Plays `lines` as `npc` says them, standing at `speaker` (null: no distance check).
@@ -239,7 +242,7 @@ func _next() -> void:
 	_saying = Habladera.of(_text.text, _lines[_index].emotion)
 	_voice = _voice_for(_lines[_index], voice)
 	# The hold of the Spanish text, as the capture scene's, whatever this peer reads.
-	_hold_s = CaptureScene.hold_s(_lines[_index].text_es)
+	_hold_s = CaptureScene.hold_s(Habla.said(_lines[_index].text_es, false))
 	for label: Label in [_name, _text, _key]:
 		Letra.dress(label)
 	_layout(clampi(ScenePanel.wrap_count(_text.text), 1, MAX_LINES + (ScenePanel.EXTRA_LARGE_LINES if Letra.is_large() else 0)))
@@ -276,7 +279,7 @@ func _may_stay_open() -> bool:
 		return false
 	if _speaker == null:
 		return true
-	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and body.global_position.distance_to(_speaker.global_position) <= LEAVE_PX
+	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and NpcBody.gap(_speaker, body.global_position) <= LEAVE_PX
 
 
 func _body() -> PlayerBody:

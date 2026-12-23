@@ -182,6 +182,18 @@ func test_it_comes_apart_floats_again_and_is_mended() -> void:
 	assert_eq(ear.ids().back(), &"lash_plank")
 
 
+# palabra-de-balsero: La Vieja dives, she does not come apart.
+func test_solo_the_turtle_dives_with_a_splash() -> void:
+	var crossing := CrossingRig.make(self, &"turtle", 1, 80.0, 60.0)
+	_listen(crossing)
+	ear.shots.clear()
+	crossing.hit_vessel(100.0)
+	_ride(crossing, 0.2)
+	assert_true(crossing.vessel_of(1).broken)
+	assert_true(ear.ids().has(&"big_splash"))
+	assert_false(ear.ids().has(&"raft_break"))
+
+
 # a-su-tiempo: the weed that lets go and the water that closes over a wreck, as their drawings tell it.
 func test_the_weed_lets_go_and_the_wreck_goes_under_when_they_are_seen_to() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
