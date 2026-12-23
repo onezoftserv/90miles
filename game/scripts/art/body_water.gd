@@ -213,9 +213,10 @@ func _read_sea(body: PlayerBody) -> void:
 	_now.hauling = afloat and _hauls(body, peer)
 
 
-# The place on the side of `deck`, as it is drawn, nearest to `from`.
+# The place on the side of the vessel on `deck`, as it is drawn, nearest to `from`.
 func _edge_of(deck: Rect2, from: Vector2) -> Vector2:
-	var edge: Vector2 = from.clamp(deck.position, deck.end)
+	var hull: Rect2 = CrossingRide.sides(crossing, deck)
+	var edge: Vector2 = from.clamp(hull.position, hull.end)
 	return edge + CrossingRide.at(crossing, edge)
 
 

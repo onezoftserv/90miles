@@ -153,11 +153,17 @@ func _go_for(creature: Creature, body: PlayerBody, size: FishSize) -> void:
 		_who = null
 		_prey = Vector2.INF
 		return
-	_prey = body.global_position
+	_prey = _drawn(body)
 	if body != _who or act == Act.NONE:
 		_side = _side_of(creature, body, size)
 		_lift_px = LIFT_PX if creature.brain is EscortStrike and _north_of_a_deck(body) else 0.0
 	_who = body
+
+
+# Where `body` is drawn: one at the side of a vessel is moved out to the edge of its picture (CrossingRide.beside).
+static func _drawn(body: PlayerBody) -> Vector2:
+	var look := body.get_node_or_null(^"Look") as PlayerLook
+	return body.global_position + (look.ride_px if look != null else Vector2.ZERO)
 
 
 static func _north_of_a_deck(body: PlayerBody) -> bool:
@@ -214,7 +220,7 @@ func _go() -> void:
 
 func _draw_act(creature: Creature, size: FishSize) -> void:
 	if (act == Act.TURNING or act == Act.RUSHING) and is_instance_valid(_who):
-		_prey = _who.global_position
+		_prey = _drawn(_who)
 	heading = Vector2.ZERO
 	bite = -1
 	var here: Vector2 = creature.global_position + _stands
