@@ -170,7 +170,7 @@ The batch's items SHALL refer only to content that is shipped. A rule that needs
 
 #### Scenario: No dangling reference
 - **WHEN** the content check runs over the batch
-- **THEN** no item of the batch names a missing item, creature, weather or background, and the snare and the net catch only the land crab
+- **THEN** no item of the batch names a missing item, creature, weather or background, the net catches only the two crabs (the land crab and the red one) and the snare those and the hutía
 
 #### Scenario: The follow-ups are logged
 - **WHEN** `TASKS.md` is read after this change
@@ -748,3 +748,16 @@ The game SHALL ship *Azúcar* (`azucar`), a material that stacks to 5 and is nev
 - **GIVEN** one offline player at thirst 40 and morale 40 with two milordos
 - **WHEN** they drink both on the same day
 - **THEN** each gives +20 thirst, the first +3 Ánimo and the second no Ánimo
+
+### Requirement: Sunken vault data
+A POI MAY be a vault under water (`sunken_vault` on its data): how many of the island's the party may open, the seconds and reach of the dive that opens it, what it holds, its name and what is seen of it in both languages, and its frames. The content check SHALL report a sunken vault on a POI that does not stand, a pick count, dive time or reach that is not positive, one that holds nothing, a row that is not an item with one positive count, a missing name or note in either language, and a missing sheet. Its items are checked as references. Adding a sunken vault to another island is a data change.
+
+#### Scenario: The yachts load
+- **GIVEN** the content catalog
+- **WHEN** it loads the six yachts
+- **THEN** each asks 3 s and allows 3 of the set, and the content check reports no errors
+
+#### Scenario: An unusable vault
+- **GIVEN** a POI that does not stand, with a sunken vault of no picks, no contents, no English note and no sheet
+- **WHEN** the content check runs
+- **THEN** it reports five errors

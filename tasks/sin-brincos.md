@@ -1,2 +1,0 @@
-## 5. Milestone C
-- [x] `sin-brincos`: animals, companions and friends move smoothly for whoever joins, on any line (2026-12-22): everything the host moves is drawn by the host's clock, as late as the line needs and no later, and what stands still is sent twice a second instead of ten. Measured with two copies over a relay (`tools/net/bad_line.py`): from about 430 jumps a minute on a phone's line to none
