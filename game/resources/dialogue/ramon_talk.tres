@@ -695,8 +695,8 @@ ref_id = &"companion_ramon_alive"
 script = ExtResource("3_line")
 id = &"ramon_chat_companion_1"
 speaker_id = &"ramon"
-text_es = "Este último tramo yo lo conozco. Hay una corriente que te coge de lao: tú rema duro contra ella, que yo te acompaño y rezo."
-text_en = "I know this last stretch. There's a current that takes you from the side: you paddle hard against it, and I'll keep you company and pray."
+text_es = "Este último tramo yo lo conozco. Hay una corriente que te coge de lao: no te me caigas al agua, que contigo arriba tira menos. Yo te acompaño y rezo."
+text_en = "I know this last stretch. There's a current that takes you from the side: don't go falling in on me, it pulls less with you aboard. I'll keep you company and pray."
 
 [sub_resource type="Resource" id="Line_ramon_chat_companion_2"]
 script = ExtResource("3_line")

@@ -529,7 +529,18 @@ func test_ramon_promises_no_course() -> void:
 			if line.text_es.contains("Este último tramo yo lo conozco"):
 				found += 1
 				assert_false(line.text_es.contains("te digo") or line.text_en.contains("tell you"), line.text_es)
+				# Nor an order that does nothing: no paddle moves the drift, a rider aboard cuts it.
+				assert_false(line.text_es.contains("rema") or line.text_en.contains("paddle"), line.text_es)
+				assert_true(line.text_es.contains("contigo arriba") and line.text_en.contains("with you aboard"), line.text_es)
 	assert_eq(found, 1)
+	# What he does say is so: by the Strait's current, the push with the rider aboard, paddling or not,
+	# and with nobody aboard.
+	var crossing := _aboard(&"gulf_stream", 60.0, [])
+	var aboard: float = crossing.drift.rate(crossing)
+	crossing.steer.start(1, CrossingSteer.WEST)
+	assert_eq(crossing.drift.rate(crossing), aboard, "paddling against it changes nothing")
+	crossing.throw_in(1)
+	assert_gt(crossing.drift.rate(crossing), aboard, "in the water it pulls more")
 
 
 # --- Caridad's light on the last crossing ----------------------------------------------------------
