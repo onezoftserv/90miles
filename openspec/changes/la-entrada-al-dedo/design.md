@@ -8,6 +8,6 @@
 
 **D3. The goal is measured with its own letters.** The title makes the goal's plate as wide as its words, with the small letters' widths. On a phone the plate is measured again with the large ones each time its words change.
 
-**D4. The most each may hold.** The tests fill the title with a run waiting, a goal of two rows, the longest failure and every button's line; the lobby with four names, three addresses and a line over them; the pause menu with every button and both lines. `FingerChecks.slips` finds nothing in any of them, on a phone with bars at its sides and on one without.
+**D4. The most each may hold.** The tests fill the title with a run waiting, a goal of two rows, the longest failure and every button's line; the lobby with four names, three addresses and a line over them; the pause menu with every button and both lines. Somebody who knocked and could not come in (`quien-toca`) is told in the place of the note about the network and of the journey's line, which come back when that line goes: all of them together are taller than the picture. `FingerChecks.slips` finds nothing in any of them, on a phone with bars at its sides and on one without.
 
 **Solo.** One test leaves a run alone from the pause menu and goes on with it from the title, all by taps.
