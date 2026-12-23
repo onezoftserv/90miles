@@ -84,7 +84,8 @@ func test_the_swim_lays_its_binoculars_and_skips_the_last_island() -> void:
 	assert_false(swim.offered_on_last_island, "a swim cannot reach Florida")
 	assert_eq(swim.discover_conditions[0].kind, ConditionData.Kind.HAS_ITEM, "found with the binoculars in hand")
 	for id: StringName in GameState.content.list_ids(&"routes"):
-		if id != SWIM:
+		# la-ultima-parada: nor does the car, which sinks at its last shore.
+		if id != SWIM and id != &"almendron":
 			assert_true((GameState.content.get_entry(&"routes", id) as RouteData).offered_on_last_island, "%s is offered there" % id)
 	var row_hint: String = ""
 	for row: ChainRouteEntryData in (GameState.content.get_entry(&"chains", &"reef_traps") as ChainData).routes:

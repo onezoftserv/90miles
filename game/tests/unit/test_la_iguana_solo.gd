@@ -23,6 +23,8 @@ const LAND_S: float = 20.0
 const STEP_S: float = 0.1
 ## 11:00 on the island's clock.
 const NOON_S: float = 150.0
+## Longer than any line of the album is up.
+const LINE_S: float = 10.0
 var settings_path: String = UserTmp.path("test_la_iguana_solo_settings.cfg")
 
 
@@ -245,6 +247,8 @@ func test_the_album_says_its_line_once_and_the_libreta_marks_it_basking() -> voi
 	var notes := ApuntesKeeper.of(shell.session)
 	album.set_process(false)
 	notes.set_process(false)
+	# una-a-la-vez: nothing is said under the fade, nor over another line.
+	ScreenFade.over(album).fade_in(0.0)
 	album.perfil.album_seen = PackedStringArray()
 	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
 	album.said.clear()
@@ -258,7 +262,7 @@ func test_the_album_says_its_line_once_and_the_libreta_marks_it_basking() -> voi
 	_step(iguana, body, STEP_S)
 	assert_eq(iguana.state_name(), &"BASK", "it has not noticed the watcher")
 	var data := GameState.content.get_entry(&"creatures", IGUANA) as CreatureData
-	album.step(AlbumKeeper.LOOK_S)
+	album.step(LINE_S)
 	assert_eq(album.said.count(data.sight_line_es), 1, "the album says its line: %s" % [album.said])
 	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
 	assert_eq(album.said.count(data.sight_line_es), 1, "once")

@@ -34,11 +34,12 @@ static func keeper(session: Node) -> Node:
 	return null
 
 
-## Host: `plan` as this run may meet it: without its bottle once the run has found its share.
-static func allowed(plan: CrossingPlan, session: Node, tuning: CrossingTuning) -> CrossingPlan:
+## Host: `plan` as this run may meet it: without its bottle once the run has found its share, or on the
+## `last` crossing: the note speaks of the next island, and there is none (sin-proxima-isla).
+static func allowed(plan: CrossingPlan, session: Node, tuning: CrossingTuning, last: bool = false) -> CrossingPlan:
 	var bottle_keeper: Node = keeper(session)
 	var index: int = piece(tuning)
-	if plan == null or bottle_keeper == null or index < 0 or plan.find_piece(index) < 0 or not bottle_keeper.call(&"spent"):
+	if plan == null or bottle_keeper == null or index < 0 or plan.find_piece(index) < 0 or not (last or bottle_keeper.call(&"spent")):
 		return plan
 	return plan.without_piece(index)
 

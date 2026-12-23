@@ -125,3 +125,33 @@ func test_a_capture_landing_beaches_nothing() -> void:
 	shell.travel._capture_landing = true
 	await _land_after(shell, _result(CAR, 90.0))
 	assert_false(_offers_car(shell), "a capture's landing brings no car")
+
+
+# la-ultima-parada: the last sea is not the car's. Exactly 1 player, offline.
+func test_the_car_goes_no_further_than_the_last_island() -> void:
+	var shell := _shell()
+	while not Journey.is_last(shell.travel.history.current_index() + 1):
+		await _land_after(shell, _result(&"raft", 80.0))
+	await _land_after(shell, _result(CAR, 90.0))
+	assert_true(shell.travel.on_last_island())
+	assert_false(_offers_car(shell), "the last island offers no car")
+	assert_false(_routes(shell).sightings.has(CAR), "and none floats there")
+	assert_gt(_routes(shell).offered.size(), 0, "there is another way out")
+	assert_eq(shell.travel.spent_carrier().id, CAR)
+	var words := shell.hud.rumbo_words
+	for locale: String in ["es", "en"]:
+		shell.session.locale = locale
+		var line: String = words.spent_line(locale)
+		assert_false(line.is_empty())
+		assert_lte(RouteWords.pages_of(line).size(), 2, line)
+	shell.session.locale = "es"
+	words.step(RumboWords.ARRIVAL_DELAY_S + 0.1)
+	assert_eq(words.last_line, words.spent_line("es"), "the row says where the car stayed")
+
+
+func test_a_raft_on_the_last_island_says_nothing_of_a_car() -> void:
+	var shell := _shell()
+	while not Journey.is_last(shell.travel.history.current_index()):
+		await _land_after(shell, _result(&"raft", 80.0))
+	assert_null(shell.travel.spent_carrier())
+	assert_eq(shell.hud.rumbo_words.spent_line("es"), "")

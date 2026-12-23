@@ -1,0 +1,2 @@
+- [x] 1.1 The button's words; a test with 1 player.
+- [x] 1.2 The blue hole's landing line, in both languages.

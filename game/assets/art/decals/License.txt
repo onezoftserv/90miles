@@ -10,6 +10,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: portal_tablas.png (a porch of planks); portal_losas.png (a porch of worn chequered tiles); portal_cemento.png (a cracked cement slab), 48x48 each, three tiles by three, on the master palette. Painted by tools/art/houses.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py.
 
+Work: 90 Millas cave floor (la-cueva-se-ve)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: suelo_cueva.png (the limestone cave's floor of damp stone with the hollow the drip fills, 48x48). Painted by tools/art/monte.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py.
+
 Work: 90 Millas things that lie on the sand (los-trastos-de-la-playa)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

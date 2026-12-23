@@ -266,7 +266,7 @@ func test_solo_a_swimmer_is_never_lost_under_a_dock_or_a_hull() -> void:
 	for piece: Sprite2D in pieces:
 		var through := piece.get_node(NodePath(SeeThrough.NODE)) as SeeThrough
 		var middle: float = SeeThrough.rect_of(piece).get_center().x
-		for behind: float in [1.0, 4.0, 12.0]:
+		for behind: float in [0.0, 1.0, 4.0, 12.0]:
 			var body: PlayerBody = _swimmer(piece.global_position + Vector2(middle, -behind))
 			assert_eq(through.points_behind().size(), 1, "%s: %d px past its foot" % [piece.name, int(behind)])
 			through.look_behind()

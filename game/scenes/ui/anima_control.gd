@@ -7,6 +7,8 @@ extends Control
 ## watched teammate on a gamepad, kept within reach of that teammate. It also shows one hint line
 ## over the watching line, with each key dimmed by nothing: the host alone keeps the cooldowns, and
 ## an ask too soon is simply not answered. It sends asks and draws its own cursor; nothing else.
+## las-teclas-del-anima: the hint, and the line over it that says whether they come back, each stand on the
+## plate of the bag's line (hidden for the dead) and draw their keys as key caps.
 
 const NODE_NAME: StringName = &"AnimaControl"
 const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
@@ -14,9 +16,8 @@ const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
 const CRAB_ACTION: StringName = &"attack"
 const CRAB_ASKS: Array[Cangrejos.Ask] = [Cangrejos.Ask.CARRY, Cangrejos.Ask.SNAP, Cangrejos.Ask.JOKE]
 const WALK_AGAIN_S: float = 0.1
-## The hint sits this far above the watching panel's top.
-const HINT_RISE_PX: float = 11.0
-const HINT_HEIGHT_PX: float = 10.0
+## Between the watching panel and the hint's plate, and between that and the plate over it.
+const PLATE_GAP_PX: float = 2.0
 
 var hud: RunHud = null
 var tuning: AnimaTuning = AnimaTuning.standard()
@@ -46,6 +47,9 @@ func _ready() -> void:
 		label.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
 		label.add_theme_constant_override(&"outline_size", 2)
 		label.visible = false
+		if hud != null:
+			label.add_theme_stylebox_override(&"normal", hud.strip.item_line_panel.get_theme_stylebox(&"panel"))
+		label.add_to_group(RunHud.AVOID_GROUP)
 		add_child(label)
 
 
@@ -140,17 +144,16 @@ func _process(delta: float) -> void:
 		_returns.visible = on
 	if not on:
 		return
-	var panel: Control = hud.watching_panel
-	_hint.position = Vector2(panel.position.x, panel.position.y - HINT_RISE_PX)
-	_hint.size = Vector2(panel.size.x, HINT_HEIGHT_PX)
-	_hint.text = hint_text(hud.device, HudText.load_default(), CoopSession.locale_of(hud.session))
-	_returns.position = _hint.position - Vector2(0.0, HINT_RISE_PX)
-	_returns.size = _hint.size
-	_returns.text = returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
-	# Wider than the panel under them, they keep its middle.
+	var text := HudText.load_default()
+	var locale: String = CoopSession.locale_of(hud.session)
+	_hint.text = hint_text(hud.device, text, locale)
+	_returns.text = returns_text(text, locale)
+	var top: float = hud.watching_panel.position.y
 	for label: Label in [_hint, _returns]:
-		var over_px: float = maxf(label.get_minimum_size().x - panel.size.x, 0.0)
-		label.position.x -= roundf(over_px / 2.0)
+		# As wide as its words, in the middle of the watching line.
+		label.size = label.get_minimum_size()
+		top -= label.size.y + PLATE_GAP_PX
+		label.position = Vector2(roundf(hud.watching_panel.position.x + (hud.watching_panel.size.x - label.size.x) * 0.5), top)
 
 
 # de-cangrejo: the key, the walk (said again while it lasts) and whose view it is.

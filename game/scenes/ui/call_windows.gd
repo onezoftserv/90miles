@@ -1,7 +1,7 @@
 class_name CallWindows
 extends Control
 ## art-guardacostas D6 (spec "Call windows"): the loudhailer's lines and the squad's calls, each in a
-## small dark window of the HUD over its speaker, in the HUD's 8 px font. The session's `call_shown`
+## small dark window of the HUD over its speaker, in the letters the player asked for (Letra). The session's `call_shown`
 ## signal brings each call; a window holds at most MAX_ROWS rows of TEXT_PX pixels, wrapped at
 ## words, and stays `show_s` seconds. Each frame a window is placed from its speaker's canvas position
 ## mapped into the HUD (`to_hud`): its bottom TAIL_PX over the speaker's top, centred, at whole pixels;
@@ -23,6 +23,8 @@ enum Side { BOTTOM, TOP, LEFT, RIGHT }
 ## The window's theme variation: the `window_thin` stylebox with content margins 4/1/4/1.
 const VARIATION: StringName = &"HudCall"
 const TEXT_PX: float = 160.0
+## tambien-en-grande: the same with large letters, half as wide again.
+const LARGE_TEXT_PX: float = 240.0
 const MAX_ROWS: int = 4
 ## The space between the window and its speaker, which the tail fills.
 const TAIL_PX: float = 3.0
@@ -36,6 +38,9 @@ const VIEW: Vector2 = Vector2(640.0, 360.0)
 const TOP_BAND_Y: float = 120.0
 ## A call stays at least this long.
 const MIN_S: float = 3.0
+## la-voz-espera: a call said while the shell's fade covers this peer's picture starts its time when the
+## picture is back, or this long after it was said: whoever sleeps through it wakes to no old news.
+const COVER_WAIT_S: float = 3.0
 ## Characters read per second, after the first second.
 const READ_CHARS_PER_S: float = 15.0
 ## The tail's colour: the window's own dark fill (#222034).
@@ -55,6 +60,8 @@ var local_peer: int = 0
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects a window keeps clear of: the top windows and the prompt.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## Whether the shell's fade is over this peer's picture.
+var covered: Callable = func() -> bool: return false
 ## Nothing is drawn while a screen is shown over the run.
 var screen_shown: bool = false
 ## How many calls have been shown.
@@ -68,6 +75,7 @@ class Shown extends RefCounted:
 	var speaker: Node2D
 	var text: String
 	var left_s: float
+	var wait_s: float = 0.0
 	var panel: PanelContainer
 	var rect: Rect2
 	var anchor: Vector2
@@ -114,9 +122,14 @@ static func sea_look_of(speaker: Node2D) -> Node:
 	return drawn_by if drawn_by != null and drawn_by.is_in_group(SEA_SPEAKERS_GROUP) else null
 
 
-## `text` split into even rows of at most TEXT_PX pixels at its spaces (a longer word is cut).
+## The widest a row of a call is drawn.
+static func text_px() -> float:
+	return LARGE_TEXT_PX if Letra.is_large() else TEXT_PX
+
+
+## `text` split into even rows of at most `text_px` pixels at its spaces (a longer word is cut).
 static func rows(text: String) -> PackedStringArray:
-	return HudStyle.balance(text, TEXT_PX)
+	return Letra.balance(text, text_px())
 
 
 ## How long a call of `text` stays: 1 s plus 1 s per 15 characters, at least MIN_S.
@@ -226,8 +239,10 @@ func show_call(speaker: Node2D, text: String) -> void:
 		_calls.append(shown)
 	shown.text = text
 	shown.left_s = show_s(text)
+	shown.wait_s = COVER_WAIT_S if covered.call() else 0.0
 	calls_shown += 1
 	var label := shown.panel.get_child(0) as Label
+	Letra.dress(label)
 	label.text = "\n".join(rows(text))
 	shown.panel.reset_size()
 	tick(0.0)
@@ -262,8 +277,13 @@ func side_of(index: int) -> int:
 
 ## Runs the calls' clocks `delta` seconds on and places the windows for this frame.
 func tick(delta: float) -> void:
+	var under_fade: bool = covered.call()
 	for shown: Shown in _calls.duplicate():
-		shown.left_s -= delta
+		if under_fade and shown.wait_s > 0.0:
+			shown.wait_s -= delta
+		else:
+			shown.wait_s = 0.0
+			shown.left_s -= delta
 		if shown.left_s <= 0.0 or not is_instance_valid(shown.speaker) or not shown.speaker.is_inside_tree() or not hears(shown.speaker):
 			_calls.erase(shown)
 			shown.panel.queue_free()
