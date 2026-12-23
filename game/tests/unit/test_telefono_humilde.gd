@@ -68,21 +68,12 @@ func test_a_phone_nobody_touches_is_shown_thirty_and_sixty_at_the_first_touch() 
 	assert_eq(pace.limit(), PhonePace.FULL, "a thumb that rests on the stick is steering")
 
 
-func test_the_world_steps_as_often_as_it_is_drawn_but_for_a_phone_that_hosts() -> void:
+func test_alone_the_world_steps_as_often_as_it_is_drawn_and_with_friends_sixty_times() -> void:
 	var pace := PhonePace.new()
 	assert_eq(pace.steps(false), PhonePace.FULL)
 	pace.saves = true
 	assert_eq(pace.steps(false), PhonePace.EVEN)
 	assert_eq(pace.steps(true), PhonePace.FULL)
-
-
-func test_a_host_s_time_is_read_the_same_however_often_this_copy_steps() -> void:
-	var before: int = Engine.physics_ticks_per_second
-	Engine.physics_ticks_per_second = PhonePace.EVEN
-	var read_s: float = HostClock.seconds(600)
-	Engine.physics_ticks_per_second = before
-	assert_almost_eq(read_s, 10.0, 0.001)
-	assert_almost_eq(HostClock.seconds(600), 10.0, 0.001)
 
 
 func test_getting_loose_by_holding_taps_as_often_a_second() -> void:
@@ -120,6 +111,17 @@ func test_alone_on_a_phone_that_draws_thirty_the_world_goes_as_fast() -> void:
 		walked.append(body.position.distance_to(from))
 	assert_gt(walked[0], 16.0, "it walks")
 	assert_almost_eq(walked[1], walked[0], 2.0)
+	# Asleep: the night takes the steps it needs, and the frame leaves them alone (el-sueno-cunde).
+	var keeper := frame.shell.session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	keeper.process_mode = Node.PROCESS_MODE_DISABLED
+	keeper.rate_sink.call(RestTuning.standard().sleep_rate)
+	await _frames(3)
+	assert_almost_eq(Engine.time_scale / Engine.physics_ticks_per_second, RestTuning.standard().longest_step_s, 0.0001)
+	assert_eq(Engine.max_physics_steps_per_frame, PhoneFrame.FAST_STEPS)
+	keeper.rate_sink.call(1.0)
+	await _frames(3)
+	assert_eq(Engine.physics_ticks_per_second, PhonePace.EVEN, "and awake it has its own again")
+	assert_eq(Engine.max_physics_steps_per_frame, PhoneFrame.MAX_STEPS)
 	frame.free()
 	assert_eq(Engine.physics_ticks_per_second, before, "a computer's is what it was")
 

@@ -11,6 +11,8 @@ const EVEN_DOTS: Shader = preload("res://scenes/phone/even_dots.gdshader")
 ## A phone that falls behind makes at most this many steps of the world a picture: a slow moment, and not
 ## pictures longer and longer (the engine's own 8).
 const MAX_STEPS: int = 4
+## The same while a night runs fast: nobody steers then, and more of them make it shorter.
+const FAST_STEPS: int = 8
 ## A tap this far from a menu's button (in the picture's pixels) still presses it.
 const TAP_REACH: float = 14.0
 ## Clear of the keyboard that covers the lower half, this many of the picture's pixels under the field.
@@ -287,7 +289,11 @@ func _keep_pace(delta: float) -> void:
 	_stirred = false
 	pace.drawn(Time.get_ticks_usec(), is_played())
 	thrift.picture(delta, pace.limit() == PhonePace.EVEN)
-	Engine.physics_ticks_per_second = pace.steps(NetManager.is_online() and multiplayer.is_server() or measure != null and measure.hosts)
+	# While everybody sleeps the night runs fast, in as many steps as it needs (RestKeeper).
+	var fast: bool = Engine.time_scale > 1.0
+	Engine.max_physics_steps_per_frame = FAST_STEPS if fast else MAX_STEPS
+	if not fast:
+		Engine.physics_ticks_per_second = pace.steps(NetManager.is_online() or measure != null and measure.hosts)
 	if Engine.max_fps == pace.limit():
 		return
 	Engine.max_fps = pace.limit()

@@ -8,7 +8,7 @@ Many of those who will play on a phone have a cheap one: 3 GB of memory, a weak 
 
 On a phone alone:
 
-- **At 30 pictures a second the world takes 30 steps a second**, each twice as long, and not 60. The steps are most of the work. A phone that hosts friends keeps 60, because their copies tell the time by them.
+- **At 30 pictures a second the world takes 30 steps a second**, each twice as long, and not 60. The steps are most of the work. In a run with friends it keeps 60, because the copies tell each other's time by them.
 - **What only tells is looked at in turns.** At 30 pictures, the sounds, the bars, the signs and the things lying about look for news in every other picture, half of them in one and half in the next.
 - **A phone nobody touches is shown 30**, whatever it can draw: the title, a menu, a long piece of work, the player who waits for the night. The first touch brings the 60 back.
 - **A copy made to be tried measures the phone it is on**: a press on its numbers in the title takes the player through the heaviest places for a minute and a half and says what each cost.

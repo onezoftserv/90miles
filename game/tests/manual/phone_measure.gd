@@ -38,7 +38,7 @@ class Idle extends PhoneThrift:
 
 
 class AsBefore extends PhonePace:
-	func steps(_hosts: bool) -> int:
+	func steps(_company: bool) -> int:
 		return FULL
 
 	func pass_time(_delta: float, _held: bool) -> void:
