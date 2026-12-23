@@ -4,7 +4,7 @@
 
 Esta es la política de privacidad de 90 Millas, y es corta porque hay poco que contar.
 
-No recogemos nada. El juego no pide cuenta, no tiene anuncios, no anota lo que haces para nadie y no llama a ningún servidor nuestro, porque no tenemos ninguno. Aquí el único chivato eres tú.
+No recogemos nada. El juego no pide cuenta, no tiene anuncios, no anota lo que haces para nadie y no llama a ningún servidor nuestro, porque no tenemos ninguno. Chivatos ya tuvimos bastantes.
 
 Lo que se queda en tu teléfono: el nombre que escribes, tus ajustes, el número de tu juego, la dirección de la última partida a la que entraste y la de tu casa si la escribiste, el viaje que dejaste a medias, lo que llevas vivido y un registro de lo que hizo el programa. Si hospedas, también el nombre y las cosas de cada socio, para seguir otro día. Nadie más lo lee. Cuando borras el juego, se borra con él. Si tienes encendida la copia de seguridad de Android, tu teléfono guarda también todo eso en tu cuenta de Google, y un teléfono nuevo te trae los recuerdos. Eso es entre tú y Google: nosotros no lo vemos.
 
@@ -28,7 +28,7 @@ El enlace: [github.com/onezoftserv/90miles/issues](https://github.com/onezoftser
 
 This is the privacy policy of 90 Millas, and it is short because there is little to tell.
 
-We collect nothing. The game asks for no account, has no ads, keeps no notes on you for anybody and calls no server of ours, because we have none. The only chivato (snitch) here is you.
+We collect nothing. The game asks for no account, has no ads, keeps no notes on you for anybody and calls no server of ours, because we have none. We've had our fill of chivatos (snitches).
 
 What stays on your phone: the name you write, your settings, your game's number, the address of the last game you joined and your home's if you wrote it, the run you left halfway, what you have lived through and a log of what the program did. If you host, also the name and the things of each friend, to go on another day. Nobody else reads it. When you delete the game, it is deleted too. If Android's backup is on, your phone also keeps all that in your Google account, and a new phone brings your memories along. That is between you and Google: we never see it.
 

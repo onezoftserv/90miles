@@ -12,4 +12,4 @@
 - [x] 1.11 The second cut, from what four readers with fresh eyes said (D7): people who do things, the answer to the question in the same take, the wave with four aboard on the fourth day, close-ups for the store, and no swimmer among dolphins
 - [x] 1.12 The third cut, from what five more said (D8): every plan fails on screen, four friends bat a coconut, Florida is named, and the end says that it plays online and can cost nothing
 - [x] 1.13 Five repairs after a blind comparison of both cuts (D9): the captain's face, the wave twice as large, whole balloons, a cleaner last card, the bolt that hits the mast
-- [ ] 1.10 The final pictures, when the art pass is in main
+- [x] 1.10 The final pictures, when the art pass is in main (filmed on 2026-12-23)

@@ -9,11 +9,15 @@ from a copy of it, so the checkout is left alone.
 
 The version is the project's own number and how many commits led to the one built, "0.1.863": the same
 commit gives the same version on any machine and nobody raises it by hand. A commit that is not on
-main also names itself, "0.1.863-1a2b3c4".
+main also names itself, "0.1.863-1a2b3c4". A fix to v1 is made on a branch named v1 that leaves from the
+commit players have (el-remiendo), and its builds are named like main's.
 
 Two builds play together only when they are the same one, unless the newer names the older (OpenSpec
 change nos-entendemos): --meets 0.1.863 lets this build play with that release. Name only a release that
 was played with this build, each hosting once: check.py new.zip --with old.zip.
+
+--ref takes a version too, so --ref 0.1.863 makes that release again, and --which 0.1.863 only says which
+commit it was made of: what to look for when a player's report names its version.
 
 --for android writes build/90-millas-<version>-android.apk instead, for a phone (con-los-dedos). It
 asks for more: ANDROID_HOME with platform-tools and build-tools, JAVA_HOME, and the key that signs it in
@@ -36,6 +40,7 @@ Needs git with the whole history and Godot's export templates of the same versio
 the editor installs them (Editor > Manage Export Templates).
 """
 import argparse
+import bisect
 import io
 import os
 import re
@@ -54,6 +59,9 @@ import opening  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "90 Millas"
+# Where the copies for players are made: main, and the branch where the released v1 is mended (el-remiendo).
+# v1 comes first: main may keep commits from before its number went up that say what a fix of v1 says.
+LINES = ("v1", "main")
 PROGRAMS = {
     "windows": ("Windows", f"{NAME}.exe"),
     "linux": ("Linux", "90-millas.x86_64"),
@@ -218,16 +226,54 @@ def own_template(godot: str, presets: str, folder: Path, target: str, debug: boo
         raise BuildError(str(error)) from error
 
 
+def is_in(commit: str, name: str, root: Path = ROOT) -> bool:
+    return subprocess.run(["git", "merge-base", "--is-ancestor", commit, name], cwd=root, capture_output=True, check=False).returncode == 0
+
+
+def lines_there(root: Path = ROOT) -> dict[str, list[str]]:
+    """Each of LINES this checkout knows, with the names git has for it."""
+    known = {line: [name for name in (f"origin/{line}", line) if subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", f"{name}^{{commit}}"], cwd=root, capture_output=True, check=False).returncode == 0] for line in LINES}
+    return {line: names for line, names in known.items() if names}
+
+
+def base_at(commit: str, root: Path = ROOT) -> str:
+    return base_version(git("show", f"{commit}:game/project.godot", root=root))
+
+
 def commit_version(ref: str, root: Path = ROOT) -> tuple[str, str]:
-    """(version, commit) of `ref`."""
+    """(version, commit) of `ref`, which may be a version."""
     if git("rev-parse", "--is-shallow-repository", root=root) == "true":
         raise BuildError("this checkout has only part of the history, so its commits cannot be counted: git fetch --unshallow")
+    if BUILD_VERSION.fullmatch(ref):
+        return ref, commit_of(ref, root)
     commit = git("rev-parse", "--verify", f"{ref}^{{commit}}", root=root)
-    commits = int(git("rev-list", "--count", commit, root=root))
-    mains = [name for name in ("origin/main", "main") if subprocess.run(
-        ["git", "merge-base", "--is-ancestor", commit, name], cwd=root, capture_output=True, check=False).returncode == 0]
-    project = git("show", f"{commit}:game/project.godot", root=root)
-    return version_of(base_version(project), commits, bool(mains), commit), commit
+    base, lines = base_at(commit, root), lines_there(root)
+    mine = [line for line, names in lines.items() if any(is_in(commit, name, root) for name in names)]
+    # Two lines that say the same number would give it to two different copies.
+    same = [line for line, names in lines.items() if mine and line not in mine and base_at(names[0], root) == base]
+    if same:
+        raise BuildError(f"{same[0]} says {base} too, so two different copies could get the same number: raise config/version in game/project.godot on main")
+    return version_of(base, int(git("rev-list", "--count", commit, root=root)), bool(mine), commit), commit
+
+
+def commit_of(version: str, root: Path = ROOT) -> str:
+    """The commit a build with this version was made of."""
+    number, _dash, named = version.partition("-")
+    base, _dot, count = number.rpartition(".")
+    if named:
+        found = [git("rev-parse", "--verify", f"{named}^{{commit}}", root=root)]
+    else:
+        # Down the first parents the count only falls, so at most one commit of each line has it.
+        found = []
+        for name in (name for names in lines_there(root).values() for name in names):
+            line = git("rev-list", "--first-parent", "--reverse", name, root=root).splitlines()
+            at = bisect.bisect_left(line, int(count), key=lambda commit: int(git("rev-list", "--count", commit, root=root)))
+            found += line[at:at + 1]
+    for commit in found:
+        if base_at(commit, root) == base and int(git("rev-list", "--count", commit, root=root)) == int(count):
+            return commit
+    raise BuildError(f"no commit here gives version {version}: git fetch origin, and look at the number again")
 
 
 def android_code(commit: str, root: Path = ROOT) -> int:
@@ -363,7 +409,8 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Make the copy of the game to hand to a friend.")
     parser.add_argument("--godot", default=os.environ.get("GODOT", "godot"), help="the Godot editor (default: $GODOT, or godot)")
-    parser.add_argument("--ref", default="HEAD", help="the commit to build (default: HEAD)")
+    parser.add_argument("--ref", default="HEAD", help="the commit to build, or a version already made (default: HEAD)")
+    parser.add_argument("--which", metavar="VERSION", help="only say which commit a version was made of")
     parser.add_argument("--out", type=Path, default=ROOT / "build", help="the folder for the zips (default: build/)")
     parser.add_argument("--for", dest="targets", action="append", choices=sorted(PROGRAMS), help="windows (the default), linux, android, android-32, android-store, android-emulator or android-measure; may be given again")
     parser.add_argument("--meets", action="append", default=[], help="an older release this build may play with, newest first; may be given again")
@@ -373,6 +420,9 @@ def main(argv: list[str] | None = None) -> int:
     if "android-store" in (asked.targets or []) and (asked.trial or asked.debug):
         parser.error("the store's copy is for players: neither --trial nor --debug")
     try:
+        if asked.which:
+            print(commit_version(asked.which)[1])
+            return 0
         build(asked.godot, asked.ref, asked.out, asked.targets or ["windows"], asked.meets, asked.trial, asked.debug)
     except (BuildError, subprocess.TimeoutExpired) as error:
         print(f"build: {error}", file=sys.stderr)
