@@ -22,6 +22,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	rig.after()
+	RunSave.enabled = false
 	RunSave.new(Perfil.path_beside(rig.settings_path)).forget()
 
 
