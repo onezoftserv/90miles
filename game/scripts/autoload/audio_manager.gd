@@ -47,16 +47,22 @@ var _last_take: Dictionary[StringName, int] = {}
 var _turn: int = 0
 ## la-musica-callada: each loop's stream as played, a copy with no resource path (see _loop_stream).
 var _loop_streams: Dictionary[StringName, AudioStream] = {}
+# sin-esperar-la-orquesta: reads the bank's files behind the title; null once all are in.
+var _warmer: SoundWarmer = null
 
 
 func _ready() -> void:
 	AudioBuses.ensure()
 	if bank == null:
 		bank = load(SoundBank.STANDARD_PATH) as SoundBank
+	_warmer = SoundWarmer.new(bank)
+	_warmer.start()
 	_rng.randomize()
 
 
 func _process(delta: float) -> void:
+	if _warmer != null and not _warmer.step():
+		_warmer = null
 	step_loops(EarClock.s(delta))
 
 
@@ -69,7 +75,7 @@ func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1, guard: Str
 	if id == &"":
 		return
 	var sound: SoundData = bank.entry(id) if bank != null else null
-	if sound == null or sound.stream == null or sound.loop:
+	if sound == null or not sound.has_file() or sound.loop:
 		_warn_once(id, "is not a one-shot in the sound bank")
 		return
 	var now: float = clock.call()
@@ -97,9 +103,9 @@ func play_ui(id: StringName, pitch: float = 1.0) -> void:
 
 # las-tomas: the file this play is: any of the sound's takes but the one just heard.
 func _next_take(sound: SoundData) -> AudioStream:
-	if sound.takes.is_empty():
-		return sound.stream
-	var number: int = _rng.randi_range(0, sound.takes.size() - 1)
+	if sound.take_count() == 0:
+		return sound.take(0)
+	var number: int = _rng.randi_range(0, sound.take_count() - 1)
 	if _last_take.has(sound.id) and number >= _last_take[sound.id]:
 		number += 1
 	_last_take[sound.id] = number
@@ -107,7 +113,7 @@ func _next_take(sound: SoundData) -> AudioStream:
 
 
 func _take_of(sound: SoundData, number: int) -> AudioStream:
-	return sound.stream if number <= 0 or number > sound.takes.size() else sound.takes[number - 1]
+	return sound.take(number if number > 0 and number <= sound.take_count() else 0)
 
 
 ## patrol-sounds: plays the one-shot `id` as play_sfx does, heard from one side (`pan`: -1 left, 0
@@ -134,7 +140,7 @@ func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch
 ## toward the level over its fade time; at 0 it fades out and stops.
 func set_loop_level(id: StringName, level: float) -> void:
 	var sound: SoundData = bank.entry(id) if bank != null else null
-	if sound == null or sound.stream == null or not sound.loop:
+	if sound == null or not sound.has_file() or not sound.loop:
 		_warn_once(id, "is not a loop in the sound bank")
 		return
 	var target: float = clampf(level, 0.0, 1.0)
@@ -165,7 +171,7 @@ func set_loop_level(id: StringName, level: float) -> void:
 ## loop of the bank does nothing and warns once.
 func set_loop_pan(id: StringName, pan: float) -> void:
 	var sound: SoundData = bank.entry(id) if bank != null else null
-	if sound == null or sound.stream == null or not sound.loop:
+	if sound == null or not sound.has_file() or not sound.loop:
 		_warn_once(id, "is not a loop in the sound bank")
 		return
 	var side: float = clampf(pan, -1.0, 1.0)
@@ -241,13 +247,16 @@ func music_target(id: StringName) -> float:
 ## True when the bank lists `id` as a loop with a file.
 func has_loop(id: StringName) -> bool:
 	var sound: SoundData = bank.entry(id) if bank != null else null
-	return sound != null and sound.stream != null and sound.loop
+	return sound != null and sound.has_file() and sound.loop
 
 
 ## la-musica: the title's loop plays from the first frame, so at quit a loop can still hold its
 ## stream; every loop is stopped and freed as the autoload leaves the tree.
 func _exit_tree() -> void:
 	stop_loops()
+	if _warmer != null:
+		_warmer.finish()
+		_warmer = null
 
 
 ## Stops every loop at once, with no fade (a run ending).

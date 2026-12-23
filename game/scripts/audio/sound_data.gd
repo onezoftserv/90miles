@@ -17,11 +17,14 @@ const SYLLABLES: int = 5
 
 ## What callers ask for: AudioManager.play_sfx(id) or set_loop_level(id, level).
 @export var id: StringName = &""
-@export var stream: AudioStream = null
+## sin-esperar-la-orquesta: the file it plays, by name and not as a resource: the bank opens in no time, and each
+## file is read behind the title (SoundWarmer) or at the latest as it is first asked for. A path and not a uid: the
+## tools that set the levels read these names in the bank's text.
+@export_file_path("*.wav", "*.ogg") var file: String = ""
 ## las-tomas: other takes of the same sound, for a one-shot heard over and over (a step, a knock): each play is
-## one of them or `stream`, never the one just heard. Empty for a sound that is a signal, which is always itself.
-## la-habladera: a `habla_*` voice's takes are its syllables e, i, o and u (`stream` is its a), asked for by number.
-@export var takes: Array[AudioStream] = []
+## one of them or `file`, never the one just heard. Empty for a sound that is a signal, which is always itself.
+## la-habladera: a `habla_*` voice's takes are its syllables e, i, o and u (`file` is its a), asked for by number.
+@export_file_path("*.wav", "*.ogg") var take_files: PackedStringArray = []
 @export var bus: Bus = Bus.SFX
 ## The level at which it plays, before the volume setting and any loop level or db offset.
 @export_range(-60.0, 0.0, 0.5) var volume_db: float = 0.0
@@ -48,3 +51,65 @@ const SYLLABLES: int = 5
 ## la-vitrola: whose turn it is when two scores are asked for at once: only the highest plays, and the others
 ## wait where they were (AudioManager). 0 takes no part: every sound that is not a run's music.
 @export_range(0, 9) var turn: int = 0
+
+# What was read, by number: 0 is `file` and the rest `take_files`. A take that has not been asked for is missing.
+var _read: Dictionary[int, AudioStream] = {}
+
+## The sound of `file`, read now if nobody asked for it before. Checks may put one here that is in no file.
+var stream: AudioStream:
+	get:
+		return take(0)
+	set(value):
+		_read[0] = value
+
+## The sounds of `take_files`, all of them read (for checks: to play one, ask for `take`).
+var takes: Array[AudioStream]:
+	get:
+		var found: Array[AudioStream] = []
+		for number: int in range(1, take_count() + 1):
+			found.append(take(number))
+		return found
+	set(value):
+		take_files = PackedStringArray()
+		for number: int in value.size():
+			take_files.append(value[number].resource_path if value[number] != null else "")
+			_read[number + 1] = value[number]
+
+
+## How many takes there are beside `file`. Reads nothing.
+func take_count() -> int:
+	return take_files.size()
+
+
+## Whether there is anything to play at all. Reads nothing.
+func has_file() -> bool:
+	return not file.is_empty() or _read.get(0) != null
+
+
+## Take `number` (0 for `file`), read now if it was not yet. Null for one that is not there.
+func take(number: int) -> AudioStream:
+	if _read.has(number):
+		return _read[number]
+	var path: String = path_of(number)
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return null
+	_read[number] = ResourceLoader.load(path) as AudioStream
+	return _read[number]
+
+
+## Take `number`'s file, "" for none.
+func path_of(number: int) -> String:
+	if number == 0:
+		return file
+	return take_files[number - 1] if number > 0 and number <= take_files.size() else ""
+
+
+## Whether take `number` is in memory.
+func is_read(number: int) -> bool:
+	return _read.has(number)
+
+
+## `read` is take `number`, read by somebody else (SoundWarmer).
+func keep(number: int, read: AudioStream) -> void:
+	if read != null and not _read.has(number):
+		_read[number] = read
