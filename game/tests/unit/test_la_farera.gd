@@ -317,7 +317,7 @@ func test_the_choice_rows_fit_the_panel() -> void:
 	var text := HudText.load_default()
 	for locale: String in ["es", "en"]:
 		assert_lte(Letra.width_px(text.line(&"choice_head", locale) % _npc().get_display_name(locale)), HudHoldPanel.row_width())
-		assert_lte(Letra.width_px(text.line(&"choice_foot", locale) % ["E", "Esc"]), HudHoldPanel.row_width())
+		assert_lte(Letra.width_px(text.line(&"choice_foot", locale) % ["↑", "↓", "E", "Esc"]), HudHoldPanel.row_width())
 
 
 func test_her_look_is_a_grey_bun() -> void:

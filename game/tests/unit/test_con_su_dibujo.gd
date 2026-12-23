@@ -143,7 +143,8 @@ func test_solo_a_slot_is_lit_for_what_is_carried_and_dark_for_what_is_short() ->
 	var list := hud.craft_list
 	list.open(bench)
 	assert_eq(list.title_text(), "Fogata")
-	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido con: Fosforera"]))
+	# la-primera-pagina: and how long the work takes.
+	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido con: Fosforera", "Toma 30 s"]))
 	assert_eq(list._wells[0].theme_type_variation, CraftList.WELL)
 	assert_eq(list._wells[1].theme_type_variation, CraftList.WELL_SHORT)
 	assert_eq(list._wells[2].theme_type_variation, CraftList.WELL, "the speed-up is never a lack")

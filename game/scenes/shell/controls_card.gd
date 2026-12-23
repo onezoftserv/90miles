@@ -46,16 +46,6 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"map", "label": "Mapa", "keys": [&"map"], "pad": [&"map"]},
 	{"id": &"fullscreen", "label": "Pantalla completa", "keys": [&"toggle_fullscreen"], "pad": []},
 ]
-## Named keys in words that fit the card; a printed key reads as the keyboard layout prints it.
-const KEY_WORDS: Dictionary[int, String] = {
-	KEY_ESCAPE: "Esc",
-	KEY_SHIFT: "Mayús",
-	KEY_CTRL: "Ctrl",
-	KEY_ALT: "Alt",
-	KEY_ENTER: "Intro",
-	KEY_SPACE: "Espacio",
-	KEY_TAB: "Tab",
-}
 ## The arrow keys, and their words for a font that lacks the glyph.
 const ARROWS: Dictionary[int, String] = {
 	KEY_UP: "↑",
@@ -256,11 +246,9 @@ static func _first_key(action: StringName, cap: String = BARE) -> String:
 	return all[0] if not all.is_empty() else ""
 
 
-## How the card names `physical`: a short word for a named key, an arrow (or its word when the
-## body font lacks it), else what the keyboard layout prints.
+## How the card names `physical`: an arrow, or its word when the body font lacks it, else as the whole game
+## names it (InputLabels).
 static func key_word(physical: Key) -> String:
-	if KEY_WORDS.has(physical):
-		return Habla.t(KEY_WORDS[physical])
 	if ARROWS.has(physical):
 		return ARROWS[physical] if body_font_has(ARROWS[physical]) else Habla.t(ARROW_WORDS[physical])
 	return InputLabels.key_label(physical)

@@ -133,16 +133,20 @@ static func soft_channels(depth_bytes: PackedByteArray, size: Vector2i, cell_px:
 		g = maxi(g, high) if wanted_g[index] > 0.5 else mini(g, low)
 		channels[index * 2] = r
 		channels[index * 2 + 1] = mini(g, r)
-	var centres: Array[Vector2] = []
+	# A centre is read between its own texel and those round it (the warp is a quarter of a cell), so only
+	# a cell beside another step can show another step.
+	var beside: PackedInt32Array = _beside_another(depth_bytes, size)
+	var centres: PackedVector2Array = PackedVector2Array()
+	centres.resize(count)
 	var known: Dictionary[Vector3i, float] = {}
-	for y: int in size.y:
-		for x: int in size.x:
-			var centre: Vector2 = (Vector2(x, y) + Vector2(0.5, 0.5)) * cell_px
-			centres.append(centre + warp_offset(centre, known))
+	for index: int in beside:
+		@warning_ignore("integer_division")
+		var centre: Vector2 = (Vector2(index % size.x, index / size.x) + Vector2(0.5, 0.5)) * cell_px
+		centres[index] = centre + warp_offset(centre, known)
 	var settled: bool = false
 	while not settled:
 		settled = true
-		for index: int in count:
+		for index: int in beside:
 			var seen: Vector2 = sample(channels, size, cell_px, centres[index])
 			var r_holds: bool = seen.x >= 0.5 + SOFT_MARGIN if wanted_r[index] > 0.5 else seen.x <= 0.5 - SOFT_MARGIN
 			var g_holds: bool = seen.y >= 0.5 + SOFT_MARGIN if wanted_g[index] > 0.5 else seen.y <= 0.5 - SOFT_MARGIN
@@ -152,6 +156,25 @@ static func soft_channels(depth_bytes: PackedByteArray, size: Vector2i, cell_px:
 				channels[index * 2 + 1] = roundi(wanted_g[index] * 255.0)
 				settled = false
 	return channels
+
+
+# The cells with another step among the eight round them, in reading order.
+static func _beside_another(depth_bytes: PackedByteArray, size: Vector2i) -> PackedInt32Array:
+	var found: PackedInt32Array = PackedInt32Array()
+	for y: int in size.y:
+		var first_row: int = maxi(0, y - 1)
+		var last_row: int = mini(size.y - 1, y + 1)
+		for x: int in size.x:
+			var own: int = depth_bytes[y * size.x + x]
+			var from: int = maxi(0, x - 1)
+			var to: int = mini(size.x - 1, x + 1)
+			var other: bool = false
+			for row: int in range(first_row, last_row + 1):
+				for index: int in range(row * size.x + from, row * size.x + to + 1):
+					other = other or depth_bytes[index] != own
+			if other:
+				found.append(y * size.x + x)
+	return found
 
 
 ## la-isla-de-nuevo: what the lagoon at the shore and the drop before the deep are drawn by, as RG8 bytes:

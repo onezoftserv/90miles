@@ -518,6 +518,9 @@ func _find_spot(poi: PoiData, rng: RandomNumberGenerator) -> Dictionary:
 			candidates.append(anchors[poi.id])
 	else:
 		for i: int in terrain.size():
+			# Most of the grid is water nobody walks to: out by one look, before the rest is asked.
+			if walk[i] < loose.x or walk[i] > loose.y:
+				continue
 			var cell: Vector2i = grid.cell_of(i)
 			if _anchor_fits(poi, cell, loose):
 				candidates.append(cell)
@@ -632,6 +635,8 @@ func _lay_entry(entry: SpawnEntryData, poi_id: StringName, anchor: Vector2i, amb
 	var aboard: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in rooms.get(entry.room, []):
 		aboard[cell] = true
+	# The walk from which a row's `far_share` starts: one look at the whole grid, not one for each cell.
+	var far_from: int = ceili(entry.far_share * float(_farthest_walk())) if ambient and entry.far_share > 0.0 else 0
 	var fits := func(cell: Vector2i) -> bool:
 		if not entry.room.is_empty():
 			return aboard.has(cell)
@@ -646,7 +651,7 @@ func _lay_entry(entry: SpawnEntryData, poi_id: StringName, anchor: Vector2i, amb
 		if not entry.beside_terrain.is_empty() and not _beside(cell, entry.beside_terrain):
 			return false
 		if ambient:
-			return entry.far_share <= 0.0 or walk[grid.index_of(cell)] >= ceili(entry.far_share * float(_farthest_walk()))
+			return entry.far_share <= 0.0 or walk[grid.index_of(cell)] >= far_from
 		if entry.within_tiles <= 0:
 			return cell == anchor
 		return _squared(cell, anchor) <= entry.within_tiles * entry.within_tiles
@@ -673,8 +678,10 @@ func _pick_cells(count: int, apart: int, anchor: Vector2i, within: int, fits: Ca
 	var pool: Array[Vector2i] = []
 	if within < 0:
 		for i: int in terrain.size():
+			if walk[i] < 0 or taken.has(i):
+				continue
 			var cell: Vector2i = grid.cell_of(i)
-			if not taken.has(i) and walk[i] >= 0 and fits.call(cell):
+			if fits.call(cell):
 				pool.append(cell)
 	else:
 		for y: int in range(anchor.y - within, anchor.y + within + 1):
