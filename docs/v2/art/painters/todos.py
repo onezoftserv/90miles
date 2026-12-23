@@ -1,5 +1,5 @@
-"""The board of the first page (docs/v2/art/README.md): everybody and most things of v2's first pieces in
-one picture, beside a person, at one size. It reads the finished sheets, so build.py paints it last: python3 -I docs/v2/art/painters/todos.py
+"""The two boards of the first page (docs/v2/art/README.md): everybody and most things of v2 beside a person, at one
+size. It reads the finished sheets, so build.py paints it last: python3 -I docs/v2/art/painters/todos.py
 """
 import pathlib
 import sys
@@ -74,7 +74,8 @@ def cart():
     return trimmed(out)
 
 
-def main():
+def first():
+    """vecinos-de-mar, y-la-balsa, felo-y-el-tareco, el-amarillo, la-lata and donde-caimos."""
     sea = [sheet("vecinos", 0, 48 * index, 64, 48) for index in range(9)]
     rows = [
         row("sea", sea[:5], 56),
@@ -93,7 +94,38 @@ def main():
                       for cell in ((0, 166, 32, 26), (32, 166, 32, 32), (64, 166, 32, 32), (96, 166, 32, 32))]
             + [sheet("landfall_perros", 150, 0, 32, 32)], 52),
     ]
-    kit.write(kit.scaled(kit.stacked(rows, 2), TIMES), "todos", kit.BOARDS)
+    return rows
+
+
+def second():
+    """vecinos-que-vuelven, se-vende-balsa, el-frio-y-el-merengue, hay-puesto, un-pasito-al-fondo, y-la-balsa-otra-vez
+    and otros-cuatro-sitios."""
+    boat = [sheet("vecinos_dos", 0, 48 * index, 64, 48) for index in (0, 1, 4)]
+    return [
+        row("sea", boat + [sheet("vecinos_dos", 0, 288, 64, 48), sheet("puerco", 256, 0, 32, 24)], 56),
+        row("beach", [who("la_del_bote"), who("el_del_bote"), sheet("balsa_en_venta", 0, 0, 56, 64),
+                      sheet("cartel_venta", 0, 0, 26, 39), who("el_que_busca_al_perro")]
+            + [sheet("boba", 38 * index, 0, 38, 28) for index in (0, 2)] + [sheet("nido_boba", 108, 0, 36, 24),
+                                                                         sheet("seagull_laugh", 16, 0, 16, 16)], 72),
+        row("beach", [who("pasajero_puerco"), sheet("puerco", 64, 0, 32, 24), who("pasajero_sabe"),
+                      who("pasajero_novio"), who("balsera_novia"), sheet("cajita", 0, 0, 16, 16),
+                      sheet("tareco", 520, 0, 40, 40), sheet("tareco", 560, 0, 40, 40),
+                      sheet("tareco", 640, 0, 40, 40)], 52),
+        row("beach", [who("pasajero_paquete"), sheet("bultos", 0, 0, 48, 40), sheet("bultos", 0, 80, 48, 40),
+                      who("pasajero_la_ex"), who("pasajero_el_ex"), who("pasajero_civil")]
+            + [sheet("maletin", 24 * index, 0, 24, 30) for index in (0, 3)], 52),
+        row("beach", [who("el_de_las_toallas"), sheet("landfall_piscina", 242, 153, 34, 42), who("la_de_la_lista"),
+                      sheet("landfall_cola", 128, 94, 32, 32), sheet("landfall_cola", 160, 94, 32, 32),
+                      sheet("landfall_cola", 0, 94, 64, 46)], 56),
+        row("beach", [sheet("landfall_pelicula", *cell) for cell in ((118, 126, 40, 31), (190, 126, 62, 46))]
+            + [sheet("landfall_quince", *cell) for cell in ((274, 40, 62, 48), (274, 90, 36, 31), (46, 122, 32, 32),
+                                                            (80, 122, 28, 30))], 58),
+    ]
+
+
+def main():
+    for name, rows in (("todos", first()), ("todos_dos", second())):
+        kit.write(kit.scaled(kit.stacked(rows, 2), TIMES), name, kit.BOARDS)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@
 
 ## 2. The man and the sale
 
-- [ ] 2.1 `balsa_en_venta.tscn`: the man, the sign and the raft on its side, cells from `NpcPlacement.free_cells` less the four lists that `BalserosKeeper._pitch` uses, the heading post, the crates and the box; his call and his lines by `show_call`, his walk off. The chain when it was left with the clerk.
+- [ ] 2.1 `balsa_en_venta.tscn`: the man, the sign and the raft on its side, cells from `NpcPlacement.free_cells` less the four lists that `BalserosKeeper._pitch` uses, the heading post, the crates and the box, by the table "Where the four stand" of `docs/v2/art/se-vende-balsa.md` (the raft's two cells a row under his and to the west first, then to the east, then on his own row); his call and his lines by `show_call`, his walk off. The chain when it was left with the clerk.
 - [ ] 2.2 The sale through `EnVenta` and `VentaPanel` with no question, the raft's integrity under his words, the row dimmed while the island's raft is built.
 - [ ] 2.3 `VesselLay` learns to lay a raft as it was: deposits back on the sand, its integrity, then `refit` (also with no fittings), which sends both.
 - [ ] 2.4 Import, smoke and GUT pass.
@@ -16,7 +16,7 @@
 ## 3. Words, memory and looks
 
 - [ ] 3.1 `lines.md` whole, in both languages; the libreta's two lines, the one for `pasa` on the island right after by the peers that rode (`travel.landed_results`); the last page's two and their order over `dejada`; Ramón's among his `noticias`.
-- [ ] 3.2 The raft on its side and the sign; `tools/art` lists; captures on each kind of island, in both sizes of letters, looked at one by one.
+- [ ] 3.2 The raft on its side with its chain, and the sign up and folded: the sheets, the tool rows and the anchors of `docs/v2/art/se-vende-balsa.md` as they are, and the `License.txt` of the folder. What the code has to give for them (the page's list): his words 30 px over his place and his prompt's top edge 30 px under it, by the field that `y-la-balsa` 3.7 gives speakers and targets; the raft a `Sprite2D` with the chain as its child, two solid cells and `SeeThrough.over` with `foot_px` 0; the folded sign as `BalseroMate.walk`'s icon; the lamp of `el-amarillo` with this page's circle, drawing only; a sign look `cartel_venta`. Captures on each kind of island, by day and by night, with 1, 4 and 9, in both sizes of letters, looked at one by one.
 - [ ] 3.3 Import, smoke and GUT pass.
 
 ## 4. Tests

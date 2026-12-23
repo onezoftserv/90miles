@@ -1,8 +1,8 @@
 """Paints every drawing of v2 again: python3 -I docs/v2/art/painters/build.py [name ...]
 
 With `V2_ART_OUT=<folder>` it writes there and not in docs/v2/art, to compare (the pictures of the landing places
-need data/*_ground.png copied into it first). Several painters at once, one Python each, in no order: no painter
-reads what another one writes.
+need data/*_ground.png copied into it first). Several painters at once, one Python each, a round after another: whoever
+reads what another one writes is in a later round.
 """
 import concurrent.futures
 import os
@@ -11,10 +11,13 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-PAINTERS = ("vecinos", "balsa", "felo", "amarillo", "lata", "caimos_golf", "caimos_marina", "caimos_ventanita",
-            "caimos_perros", "luces")
-## Reads the sheets the others write, so it goes last.
-LAST = "todos"
+ROUNDS = (
+    ("vecinos", "balsa", "felo", "amarillo", "lata", "caimos_golf", "caimos_marina", "caimos_ventanita",
+     "caimos_perros", "luces", "vuelven", "pasajeros", "caimos_piscina", "caimos_cola", "caimos_pelicula",
+     "caimos_quince", "luces_a", "luces_b", "rompientes"),
+    ("venta", "animales", "merengue", "pasito", "sitios_a"),
+    ("todos",),
+)
 
 
 def paint(name):
@@ -29,10 +32,10 @@ def told(name, done):
 
 
 def main(names):
+    broken = 0
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
-        broken = sum([told(*made) for made in pool.map(paint, [n for n in names or PAINTERS if n != LAST])])
-    if not names or LAST in names:
-        broken += told(*paint(LAST))
+        for round_names in ROUNDS:
+            broken += sum([told(*made) for made in pool.map(paint, [n for n in round_names if not names or n in names])])
     return 1 if broken else 0
 
 
