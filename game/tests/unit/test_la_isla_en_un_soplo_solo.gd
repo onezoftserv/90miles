@@ -126,6 +126,7 @@ func test_a_map_reads_the_same_glyph_by_glyph() -> void:
 		assert_eq(built.pickups.size(), plain.pickups.size(), "%s: how much lies about" % id)
 		for i: int in mini(built.pickups.size(), plain.pickups.size()):
 			if bed.has(plain.pickups[i]["cell"]):
+				plain.pickups[i]["map_cell"] = plain.pickups[i]["cell"]
 				plain.pickups[i]["cell"] = built.pickups[i]["cell"]
 		assert_eq(built.pickups, plain.pickups, "%s: what lies about" % id)
 		assert_eq(built.creature_posts, plain.creature_posts, "%s: the animals" % id)
