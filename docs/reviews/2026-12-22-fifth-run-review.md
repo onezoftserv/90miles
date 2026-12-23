@@ -33,6 +33,14 @@ Nothing here was changed. Careful bot, alone, seeds 1 to 40, `--sea=1` unless it
 - **An oficio that wins by itself.** The best on one set of seas (Maestro) is third on the other. One does lose by itself: the Músico, finding 4.
 - **A fork that is always right.** Runs through each island 3, 4 and 5 won between 40 and 80%, and the seeds behind the two ends are three or four.
 
+## How a run is lost (2026-12-23)
+
+58 lost runs of the careful bot, alone, over three sets of seas: thirst 32, drowning 11 (ten of them on the last crossing, the raft gone on the way), the hammerhead 4, El Viejo 3, hunger 3, the American cutter 2, a shark 1, and 2 the bot got stuck in. The two commonest were played by hand to the end card, asking whether somebody could tell it was coming and what to do.
+
+- **Thirst.** The words are there (a line at 50, at 25 and when it starts to kill; a heart that beats; a tip on the end card that says what to do next time). The picture was not: 50 seconds from full health to dead, on a sunny beach like any other. `en-un-hilo` keeps the edges red.
+- **Drowning.** The raft breaking says what to do about it. After that, energy runs out in about 45 s and health in 20 more, and the character spent them saying they would sit down and wanted an aloe. `en-un-hilo` gives the swimmer their own words.
+- Not changed, for whoever holds the difficulty: from a lost raft at mile 78 a rested swimmer with nothing in the bag dies at mile 88.
+
 ## A mild trick left in
 
 Being caught on purpose on the first cay costs the fire sources and sends the patrol to port for five minutes, so a player with the raft's materials in hand can build and leave by day. The second capture on one visit costs the same. It is slower than the decoy and takes the lighter, so it is no longer the best answer to anything.
