@@ -151,6 +151,7 @@ const MAX_RIDERS: int = 8
 ## which of its finds there), and how near the player it tosses it to must stand.
 const BRING_CLAIM: String = "trae_%s@%d.%d"
 const BRING_REACH_TILES: float = 4.0
+const BRING_BEFORE_PX: float = 12.0
 ## Every keeper joins it, so a companion body finds its own (CompanionBody.keeper).
 const GROUP: StringName = &"companion_keepers"
 
@@ -733,7 +734,11 @@ func _bring(member: Member, delta: float) -> void:
 		if not session().run_record.claim(BRING_CLAIM % [member.npc.id, index, turn], EffectData.Limit.ONCE_PER_RUN, 0):
 			continue
 		var find: StringName = block.brings[posmod(index - 1 + turn, block.brings.size())]
-		session().spawn_pickup(find, maxi(block.brings_count, 1), player.global_position, 0.0, member.body.global_position)
+		# la-gente-tambien: before their feet, not under them, where nobody saw it.
+		var at: Vector2 = player.global_position.move_toward(member.body.global_position, BRING_BEFORE_PX)
+		if built != null and TerrainQuery.is_water(built.terrain.terrain_at(CreatureNav.cell_of(at))):
+			at = player.global_position
+		session().spawn_pickup(find, maxi(block.brings_count, 1), at, 0.0, member.body.global_position)
 		return
 
 

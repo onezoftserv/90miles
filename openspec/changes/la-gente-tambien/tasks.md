@@ -23,6 +23,7 @@
 - [x] 21. The batter waits for a pitch, the ball spins, trails and lands (`BattingStance`, `BallFly`), and the guard rows a friend back (`DinghyDrop`), with tests in `test_la_gente_juega.gd`
 - [x] 22. The dead player's crab digs in and out, carries whole things, dances and wades (`CangrejoLook`), in `test_la_gente_juega.gd`
 - [x] 23. A third reading, by somebody who had not written it: a look that leaves stops listening to the session, a queue that went before you came is not seen to go, the lancha's near side keeps its place, and a stone goes to the animal it hits on a joined copy too; tests in `test_la_gente_tambien.gd` and `test_la_cola.gd`
+- [x] 24. What a companion gives (`vale-la-pena`) is seen: `CaringHand`, `TendMark`, the find that leaves the hand (`WorldItem.hand_px`) and Papo at the leak (`AboardLife`), with `test_lo_que_dan_solo.gd`
 
 ## Frame cost
 

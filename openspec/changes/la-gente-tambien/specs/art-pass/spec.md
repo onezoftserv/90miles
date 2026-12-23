@@ -80,12 +80,30 @@ A companion that dies before a player's eyes SHALL fall over its feet toward the
 - **THEN** it turns to the ground over about a third of a second, on a lying shadow, and only then loses its colour
 
 ### Requirement: Companions aboard live
-A companion seated on a crossing's deck SHALL breathe, look out to sea now and then, turn to a swell that is coming, tremble in the last moments before it lands (not with "Reducir destellos"), slide 4 pixels along the planks when it lands and come back, stand and reach out to a rider in the water, and throw its arms up when the rider is back, and only then: nobody cheers one the sea kept. When the deck breaks it SHALL swim from its seat to its place in the water. Every peer draws the same from the crossing's own clock and plan. A companion does no work aboard and is not drawn at any.
+A companion seated on a crossing's deck SHALL breathe, look out to sea now and then, turn to a swell that is coming, tremble in the last moments before it lands (not with "Reducir destellos"), slide 4 pixels along the planks when it lands and come back, stand and reach out to a rider in the water, and throw its arms up when the rider is back, and only then: nobody cheers one the sea kept. When the deck breaks it SHALL swim from its seat to its place in the water. Every peer draws the same from the crossing's own clock and plan. A companion is drawn at no work aboard that it does not do.
 
 #### Scenario: Solo, a swell with Papo aboard
 - **GIVEN** one offline player on a raft with Papo
 - **WHEN** a swell comes from the west and throws the player into the sea
 - **THEN** Papo turned west before it landed, slides with it, gets up, reaches out to the player, and cheers when they are back on deck
+
+### Requirement: What a companion gives is seen
+On every peer, a thing a companion found SHALL leave its hands with its arm's swing and fly from there to before the player's feet. A companion that tends SHALL, once every 5 s while a hurt player who is up stands within its skill's range, put its hands to them for 1.5 s when they are 2 tiles away or less, and a small green cross SHALL go up beside that player. A companion aboard that plugs leaks SHALL get up from its seat while the shared deck has a leak, walk along the planks to the oldest one, work at it with its hands and go back to its seat once it is plugged. None of it SHALL give, heal or plug anything: the host's own rules do.
+
+#### Scenario: Solo, a coconut
+- **GIVEN** one offline player with Yusnavy two tiles away
+- **WHEN** he tosses a coconut
+- **THEN** his arm swings and the coconut goes from his hands to the sand before the player
+
+#### Scenario: Solo, Dayana's hands
+- **GIVEN** one offline player with 60 health and Dayana beside them
+- **WHEN** 5 s pass
+- **THEN** her hands were on them for a second and a half and a green cross went up
+
+#### Scenario: Solo, Papo at the leak
+- **GIVEN** one offline player at sea with Papo seated aboard
+- **WHEN** a leak opens and is then plugged
+- **THEN** he walks to it, works at it and is seated again
 
 ### Requirement: Soldiers show what they are doing
 Every peer SHALL draw a shore soldier turned the way it really looks while it stands. When it starts a chase it SHALL hop and show a mark over its cap for 0.7 seconds, and run with the frames of a run and dust at its heels. While it searches a place it SHALL bend over it and rise again. When it catches a player its arm goes out. A peer that first sees a soldier already chasing SHALL see it run, with no hop and no mark. All of it is read from the soldier's synced place, state and facing.

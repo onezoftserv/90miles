@@ -8,20 +8,26 @@ extends Node
 ## - what it needs and what it fears, on its body;
 ## - across the board from a player who deals the dominoes (DominoTable), and at a build its skill helps
 ##   (HelpingHand);
-## - its stone and its rope as they leave its hands (ThrowLook);
+## - its stone and its rope as they leave its hands (ThrowLook), and what it found, tossed to a player;
+## - its care for a hurt player beside it (CaringHand);
 ## - its death: it falls as a player does, and lies.
 ## `step(delta)` is one frame; `_process` calls it and the tests drive it.
 
 ## It hits the ground: the sound's moment.
 signal fell_down
-## A stone leaves its hand, or its rope.
+## A stone leaves its hand, or its rope, or something it found (FIND).
 signal threw(call: StringName)
+## Its care has done a player some good (now and then while it lasts).
+signal tended(player: PlayerBody)
 
 const NODE_NAME: StringName = &"Look"
 const SHADOW: NodePath = ^"Shadow"
 const WATER: Shader = preload("res://scenes/art/waterline.gdshader")
 const STONE: StringName = &"stone"
 const ROPE: StringName = &"rope"
+const FIND: StringName = &"find"
+## What leaves this near its place, and nobody else's, came out of its hands.
+const FROM_HAND_PX: float = 12.0
 ## A figure's feet line under its place.
 const FEET_LINE_PX: float = 4.0
 
@@ -34,6 +40,7 @@ var apart: Vector2 = Vector2.ZERO
 var _body: CompanionBody = null
 var _spread: CompanionSpread = CompanionSpread.new()
 var _help: HelpingHand = HelpingHand.new()
+var _care: CaringHand = CaringHand.new()
 var _needs: BodyTellTuning = BodyTellTuning.standard()
 var _tuning: PersonTuning = PersonTuning.standard()
 var _water: ShaderMaterial = null
@@ -68,6 +75,9 @@ func _ready() -> void:
 	_body.add_child.call_deferred(run_dust)
 	PersonVoice.hear_calls(_body, life.speak)
 	_body.called.connect(_on_called)
+	var session := CoopSession.of(_body)
+	if session != null and not _body.data.companion.brings.is_empty():
+		session.pickups.child_entered_tree.connect(_on_find)
 
 
 func _process(delta: float) -> void:
@@ -103,6 +113,13 @@ func step(delta: float) -> void:
 	elif work != Vector2.ZERO:
 		doing = BodyGesture.WORK
 	need = _need()
+	_care.step(delta, _body)
+	if _care.told:
+		TendMark.over(_care.patient)
+		tended.emit(_care.patient)
+	if doing == &"" and _care.hands_on and table == null:
+		doing = BodyGesture.WORK
+		work = _care.patient.global_position - drawn - apart
 	if doing == &"" and need != NeedTell.Need.NONE:
 		doing = NeedTell.GESTURES[need]
 	life.step(delta, drawn + apart, _body, doing, work if doing == BodyGesture.WORK else Vector2.ZERO)
@@ -145,6 +162,24 @@ func _on_called(state: StringName) -> void:
 	life.bounce.kick(life.bounce.tuning.swing_kick)
 	life.gesture.play(BodyGesture.SWING, made._to - from)
 	threw.emit(state)
+
+
+# Something it found flies to a player (CompanionKeeper): it comes out of its hands. Its place in the session is
+# where the flight starts, on every peer.
+func _on_find(node: Node) -> void:
+	var item := node as WorldItem
+	if item == null or not _body.alive or not item.fly_from.is_finite() or not _body.data.companion.brings.has(item.item_id):
+		return
+	var gap: float = item.fly_from.distance_to(_body.position)
+	if gap > FROM_HAND_PX:
+		return
+	for player: Node in _body.get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		if player.multiplayer == _body.multiplayer and (player as PlayerBody).position.distance_to(item.fly_from) < gap:
+			return
+	life.bounce.kick(life.bounce.tuning.swing_kick)
+	life.gesture.play(BodyGesture.SWING, item.position - item.fly_from)
+	item.hand_px = -ThrowLook.HAND.y
+	threw.emit(FIND)
 
 
 ## Its place in the party, from the bodies' order in their group, the same on every peer.

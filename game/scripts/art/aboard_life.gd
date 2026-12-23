@@ -4,7 +4,9 @@ extends RefCounted
 ## peer has of it (its clock, its plan and where its riders are), so all of them see the same: it sits in its
 ## seat and breathes, looks out to sea now and then, turns to a swell that is coming and holds on, slides and
 ## comes back when it lands, gets up and reaches out to a rider in the water, and swims from its seat to the
-## others when the deck breaks, and there to keep up with the vessel. A companion does no work aboard, so none is drawn at it.
+## others when the deck breaks, and there to keep up with the vessel. One who plugs leaks (Papo) gets up, goes to the
+## oldest one the shared deck has, works at it with his hands and goes back to his seat; the others do no work aboard,
+## so none of them is drawn at it.
 ## It writes nothing: CrossingCompanionsLook asks it for the frame and the place.
 
 ## A look out to sea: once in this long, for this long, each companion at its own moment.
@@ -26,6 +28,9 @@ const WELCOME_FPS: float = 6.0
 ## How fast one swims from the broken deck to the others.
 const SWIM_PX_S: float = 34.0
 const NOWHERE: Vector2 = Vector2.INF
+## Along the planks to a leak and back, and how far from its crack he stops, on the side he came from.
+const WALK_PX_S: float = 40.0
+const AT_LEAK: Vector2 = Vector2(9.0, 1.0)
 ## Feet stay this far inside the planks.
 const RIM_PX: float = 3.0
 
@@ -44,10 +49,15 @@ var _sea_way: float = 1.0
 var _out_peer: int = 0
 var _was_up: bool = false
 var _welcome_s: float = 0.0
+# Whether it plugs leaks, and how far from its seat it is.
+var _plugs: bool = false
+var _gone: Vector2 = Vector2.ZERO
 
 
 func _init(id: StringName, frames: SpriteFrames) -> void:
 	_own = absi(hash(id))
+	var npc := GameState.content.get_entry(&"npcs", id) as NpcData if GameState.content != null else null
+	_plugs = npc != null and npc.companion != null and npc.companion.plugs_leak_s > 0.0
 	life = PersonLife.new(_own, frames)
 	life.notices = false
 
@@ -62,8 +72,10 @@ func step(delta: float, crossing: Crossing, index: int, spot: Vector2, on_deck: 
 	life.asked = &""
 	life.heed = Vector2.ZERO
 	if not on_deck:
+		_gone = Vector2.ZERO
 		_swim(delta, crossing, index, spot)
 		return
+	var leak: Vector2 = _leak(crossing) if _plugs else NOWHERE
 	var out: Vector2 = _rider_out(crossing, spot)
 	if out == NOWHERE and _out_peer != 0:
 		# Back on the planks; for one the sea kept nobody throws their arms up.
@@ -77,6 +89,9 @@ func step(delta: float, crossing: Crossing, index: int, spot: Vector2, on_deck: 
 	if swell != Vector2.ZERO:
 		life.heed = swell
 		slid = slide(crossing, now)
+	elif leak != NOWHERE or _gone != Vector2.ZERO:
+		_go_to_leak(delta, crossing, index, spot, leak)
+		return
 	elif out != NOWHERE:
 		life.heed = out - spot
 		life.asked = BodyGesture.USE
@@ -91,10 +106,38 @@ func step(delta: float, crossing: Crossing, index: int, spot: Vector2, on_deck: 
 		life.bounce.kick(life.bounce.tuning.start_kick if up else life.bounce.tuning.stop_kick)
 	_was_up = up
 	life.rest_in(&"sit_down")
-	# Drawn from one place on the vessel: it never walks there.
-	life.step(delta, crossing.deck_center())
+	# Drawn from one place on the vessel: only a leak has it walk there.
+	life.step(delta, crossing.deck_center() + _gone.round())
+	_stand_at(crossing, spot + _gone + slid + Vector2(_shake(crossing, now, index), 0.0))
+
+
+# Every peer: up from its seat to `leak`, hands on it till it is plugged (the host counts the time), and back.
+func _go_to_leak(delta: float, crossing: Crossing, index: int, spot: Vector2, leak: Vector2) -> void:
+	var goal: Vector2 = Vector2.ZERO
+	if leak != NOWHERE:
+		goal = leak + AT_LEAK * Vector2(1.0 if spot.x > leak.x else -1.0, 1.0) - spot
+	if not _was_up:
+		life.bounce.kick(life.bounce.tuning.start_kick)
+	_was_up = true
+	_gone = _gone.move_toward(goal, WALK_PX_S * delta)
+	var there: bool = _gone == goal and leak != NOWHERE
+	life.rest_in(&"idle_down")
+	# As it moves on the vessel, which goes on under it.
+	life.step(delta, crossing.deck_center() + _gone.round(), null, BodyGesture.WORK if there else &"", leak - spot - _gone if there else Vector2.ZERO)
+	_stand_at(crossing, spot + _gone + Vector2(_shake(crossing, crossing.elapsed_s, index), 0.0))
+
+
+func _stand_at(crossing: Crossing, place: Vector2) -> void:
 	var deck: Rect2 = crossing.deck_rect().grow(-RIM_PX)
-	at = (spot + slid + Vector2(_shake(crossing, now, index), 0.0)).round().clamp(deck.position, deck.end)
+	at = place.round().clamp(deck.position, deck.end)
+
+
+# The shared deck's oldest open leak, the one the host has it plug (Crossing), or NOWHERE.
+static func _leak(crossing: Crossing) -> Vector2:
+	for leak: Dictionary in crossing.leaks.list:
+		if leak["vessel"] == 0:
+			return crossing.leak_position(leak)
+	return NOWHERE
 
 
 ## Whether the companion with the hash `own` looks out to sea at `now` on the crossing's clock.
