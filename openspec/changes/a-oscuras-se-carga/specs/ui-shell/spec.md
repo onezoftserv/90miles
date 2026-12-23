@@ -18,6 +18,11 @@ In the running game, the island a crossing leads to SHALL be built once the trav
 - **WHEN** the run is left for the title
 - **THEN** no island is built
 
+#### Scenario: The window closed meanwhile
+- **GIVEN** a solo player whose raft has crossed with a rope in its crate, and whose screen is getting dark
+- **WHEN** the game's window is closed, and the run is gone on with
+- **THEN** the player is on the next island, with the raft and the rope
+
 #### Scenario: A host who did not ride
 - **GIVEN** a dead host whose party has just crossed
 - **WHEN** the next island is due

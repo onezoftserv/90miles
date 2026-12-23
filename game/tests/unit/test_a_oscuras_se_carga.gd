@@ -16,6 +16,8 @@ func before_each() -> void:
 func after_each() -> void:
 	WeatherManager.stop()
 	NetManager.leave()
+	RunSave.new(Perfil.path_beside(settings_path)).forget()
+	RunSave.enabled = false
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -111,3 +113,35 @@ func test_a_run_left_while_it_gets_dark_lands_nowhere() -> void:
 	await wait_seconds(0.8)
 	assert_eq(shell.flow, GameShell.Flow.TITLE)
 	assert_eq(dark[0], -1.0)
+
+
+func test_closing_the_window_as_it_gets_dark_keeps_the_crossing() -> void:
+	RunSave.enabled = true
+	var shell := _run()
+	var stack := InventorySlot.new()
+	stack.item_id = &"rope"
+	stack.count = 2
+	shell.travel.stow_cargo(&"raft", [stack] as Array[InventorySlot])
+	var result := _result()
+	result.fittings.append(&"raft_cajon")
+	shell._on_crossing_ended(result, Crossing.new())
+	await wait_process_frames(2)
+	assert_eq(shell.travel.history.current_index(), 1, "still getting dark")
+	RunSaveKeeper.of(shell.session).notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_eq(shell.travel.history.current_index(), 2, "it lands before the game goes")
+	await wait_process_frames(3)
+	assert_eq(shell.travel.history.current_index(), 2, "once")
+	shell.back_to_title()
+	await wait_process_frames(2)
+	shell.covers_loads = false
+	assert_true(shell.go_on_solo())
+	assert_eq(shell.travel.history.current_index(), 2)
+	var raft := shell.session.get_node_or_null(NodePath(IslandTravel.RAFT_NAME)) as Raft
+	assert_not_null(raft)
+	assert_gt(raft.integrity, 0.0, "with the raft")
+	var ropes: int = 0
+	for locker: Node in shell.session.find_children("*", "Node", true, false):
+		if locker is RaftLocker:
+			ropes += (locker as RaftLocker).contents.count_id(&"rope")
+	assert_eq(ropes, 2, "and what it carried")
+	await wait_process_frames(4)

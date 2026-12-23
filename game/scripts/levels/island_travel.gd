@@ -1190,6 +1190,14 @@ func _travel_when_idle() -> void:
 	_travel_queued = false
 
 
+## Host (a-oscuras-se-carga): the party that has crossed and waits for the dark lands now: the game is closing, and
+## the crossing it finished counts. Nothing when no landing waits.
+func land_now() -> void:
+	if _due_ms > 0 and check() == Outcome.TRAVEL:
+		travel(next_id())
+	_due_ms = 0
+
+
 # a-oscuras-se-carga: never longer than DARK_MS, whatever becomes of the fade.
 func _waits_for_the_dark() -> bool:
 	if not is_dimming.is_valid():

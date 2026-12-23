@@ -1,7 +1,7 @@
 ## 1. In the dark
 
 - [x] 1.1 `GameShell.covers_loads` in the running game; test a new run behind the line, solo.
-- [x] 1.2 `IslandTravel.is_dimming`; test the island built on a covered screen, a host who did not ride, a stuck fade, leaving meanwhile, all solo.
+- [x] 1.2 `IslandTravel.is_dimming`; test the island built on a covered screen, a host who did not ride, a stuck fade, leaving meanwhile, the window closed meanwhile, all solo.
 
 ## 2. Checks
 
