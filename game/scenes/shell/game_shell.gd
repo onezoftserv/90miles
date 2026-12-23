@@ -94,6 +94,8 @@ var death_lines: DeathLines
 var arrival_lines: DeathLines
 ## The host's rematch call, on a child named "Rematch" that outlives every run (design D2).
 var rematch: RunRematch
+## los-avisos: what every menu sounds like, for as long as the game runs.
+var menu_sounds: MenuSounds
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
 ## en-un-dos-por-tres: the line over the picture while a kept run's island is still being made.
@@ -160,6 +162,9 @@ func _ready() -> void:
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
+	# los-avisos: every menu's sounds, for as long as the game runs.
+	menu_sounds = MenuSounds.new()
+	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
 	load_wait = LoadWait.new()
@@ -263,6 +268,7 @@ func show_title() -> void:
 	title.join_requested.connect(show_join)
 	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
+	title.language_changed.connect(apply_language)
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
@@ -501,7 +507,8 @@ func show_lobby(is_host: bool) -> void:
 		if info != null:
 			lobby.set_addresses(info.addresses, info.port)
 		var note: String = NetManager.lobby_note()
-		if not note.is_empty():
+		# A phone's lobby has its own (hospeda-el-telefono).
+		if not note.is_empty() and not TouchNames.on:
 			lobby.note.text = note
 		lobby.start_requested.connect(_begin_party_run)
 	lobby.back_requested.connect(back_to_title)
@@ -984,6 +991,7 @@ func _enter_run() -> void:
 	_close_screen()
 	flow = Flow.RUN
 	play_shell_music(Flow.RUN)
+	menu_sounds.trip_begins()
 	if not _run_age_heard:
 		_run_started_s = clock.call()
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
@@ -1056,6 +1064,19 @@ func _enter_run() -> void:
 	var island_sounds := IslandSounds.new()
 	hud.add_child(island_sounds)
 	island_sounds.bind(session, session.multiplayer.get_unique_id())
+	# las-manos-suenan: what the players' hands and bodies do ashore; freed with the HUD.
+	var hand_sounds := HandSounds.new()
+	hud.add_child(hand_sounds)
+	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
+	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
+	# los-avisos: what goes wrong and what goes right with this peer's player and their party; freed with the HUD.
+	var alarm_sounds := AlarmSounds.new()
+	hud.add_child(alarm_sounds)
+	alarm_sounds.bind(session, session.multiplayer.get_unique_id())
+	# la-guardia-y-los-bichos: the hunt as this peer's player hears it; freed with the HUD.
+	var guard_sounds := GuardSounds.new()
+	hud.add_child(guard_sounds)
+	guard_sounds.bind(session, session.multiplayer.get_unique_id())
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.

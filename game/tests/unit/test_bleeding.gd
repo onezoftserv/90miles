@@ -49,6 +49,8 @@ func test_bleeding_never_takes_the_last_point() -> void:
 
 func test_bleeding_ends_120_s_after_the_wound() -> void:
 	var meters := _meters()
+	# bien-comio-y-dormio: hungry, so nothing mends and the wound alone moves the health.
+	meters.hunger = 40.0
 	meters.set_status(BLEEDING, true)
 	assert_eq(meters.status_time_left(BLEEDING), 120.0)
 	_run(meters, 119.5)
@@ -76,6 +78,8 @@ func test_a_second_wound_restarts_the_time_and_does_not_stack() -> void:
 
 func test_a_cure_stops_the_drain_and_the_count() -> void:
 	var meters := _meters()
+	# bien-comio-y-dormio: hungry, so nothing mends and the wound alone moves the health.
+	meters.hunger = 40.0
 	meters.set_status(BLEEDING, true)
 	_run(meters, 10.0)
 	meters.set_status(BLEEDING, false)

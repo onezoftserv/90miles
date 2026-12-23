@@ -1,11 +1,12 @@
 class_name SummaryRow
 extends VBoxContainer
 ## One player's row on the run summary (endings-progression "Cause of death on the run summary"):
-## the fate ("Balsero: Murió (sed)"), the Cuban one-liner under it, and, for a death,
+## the fate ("Balsero: Murió (sed)"), their nickname and what for (los-nombretes), the Cuban one-liner under it, and, for a death,
 ## what to do next time (que-no-te-pase), hidden when there is nothing to say. Built in code, like the
 ## rest of the summary's labels.
 
 var fate: Label
+var nickname: Label
 var line: Label
 var tip: Label
 
@@ -13,6 +14,7 @@ var tip: Label
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	fate = _make_label("Fate")
+	nickname = _make_label("Nickname")
 	line = _make_label("Line")
 	tip = _make_label("Tip")
 
@@ -26,6 +28,8 @@ func show_entry(entry: Dictionary) -> void:
 		fate.text = Habla.t("%s: Sobrevivió") % player_name
 		if entry.has("route"):
 			fate.text += Habla.t(" (se fue en: %s)") % entry["route"]
+	nickname.text = entry.get("nickname", "")
+	nickname.visible = not nickname.text.is_empty()
 	line.text = entry.get("line", "")
 	line.visible = not line.text.is_empty()
 	var advice: String = entry.get("tip", "")

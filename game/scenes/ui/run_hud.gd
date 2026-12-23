@@ -280,6 +280,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var anima_keys := AnimaControl.new()
 		anima_keys.hud = self
 		add_child(anima_keys)
+		var hands := SuertesRow.new()
+		hands.hud = self
+		add_child(hands)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -424,6 +427,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.raft_salvaged.connect(_on_raft_salvaged)
 	session.friends_back.connect(_on_friends_back)
 	Cangrejos.of(session).came.connect(_on_crab_came)
+	Llegadas.of(session).arrived.connect(_on_arrived)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -447,7 +451,8 @@ func _ready() -> void:
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
-	prompt.input_open = input_open
+	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
+	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
 	prompt.to_hud = world_to_hud
 	prompt.avoid = panel_rects
@@ -1212,6 +1217,18 @@ func _on_crab_came(peer_id: int) -> void:
 		return
 	_crabs_said.append(peer_id)
 	_say_return(&"crab_came", session.player_name(peer_id))
+
+
+# el-polizon: somebody joined the run. They read where they are and what they bring; the others, who came.
+func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> void:
+	var words: LlegadasTuning = LlegadasTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	if peer_id != local_peer:
+		_return_lines.append(words.of_them(how, nth, session.player_name(peer_id), locale))
+		return
+	_return_lines.append(words.of_self(how, locale))
+	if brought:
+		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
 
 
 func _say_return(key: StringName, named: String = "") -> void:

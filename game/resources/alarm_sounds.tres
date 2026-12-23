@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="AlarmSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/alarm_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+self_down_id = &"self_down"
+mate_down_id = &"mate_down"
+died_id = &"died"
+up_id = &"back_up"
+last_stand_id = &"last_stand"
+mate_db = -3.0
+hunger_id = &"hunger_low"
+health_id = &"health_low"
+tired_id = &"tired_low"
+low_at = 25.0
+rearm_above = 35.0
+sunstroke_id = &"sun_dizzy"
+winded_id = &"out_of_breath"
+gap_s = 1.4
+status_ids = Dictionary[int, StringName]({
+1: &"bleed_start",
+3: &"belly_turn"
+})
+cured = Array[int]([1, 3, 6, 7])
+better_id = &"all_better"
+robbed_id = &"robbed"
+robbers = Dictionary[StringName, StringName]({
+&"seagull": &"gull_laugh"
+})
+night_near_id = &"night_near"
+taken_away_id = &"take_away"
+skill_id = &"skill_up"
+recipe_id = &"recipe_new"
+animal_id = &"album_new"
+way_id = &"way_found"
+page_id = &"fresh_page"
+favour_id = &"favour_done"
+joined_id = &"party_join"
+lost_id = &"party_gone"
+feat_id = &"feat_done"
+boss_feats = Array[StringName]([&"drive_off_el_tigre", &"kill_el_tigre", &"drive_off_el_viejo", &"kill_el_viejo"])
+boss_id = &"boss_won"
+settle_s = 2.0

@@ -80,6 +80,8 @@ func test_solo_swimmer_at_30_outlasts_a_wound_with_no_sabila() -> void:
 	swimmer.meters.solo = true
 	swimmer.meters.health = 30.0
 	swimmer.meters.energy = 19.0
+	# bien-comio-y-dormio: hungry, so nothing mends and the wound alone moves the health.
+	swimmer.meters.hunger = 40.0
 	var shark := rig.shark(Vector2i(19, 15))
 	rig.run(6.1)
 	assert_eq(swimmer.meters.health, 5.0, "struck once")

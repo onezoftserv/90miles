@@ -268,6 +268,7 @@ func _joke(peer_id: int, crab: Crab) -> bool:
 		if now_s - _laughed_at_s.get(other, -INF) >= tuning.laugh_every_s:
 			_laughed_at_s[other] = now_s
 			body.meters.add(DataEnums.Meter.MORALE, tuning.laugh_animo)
+	Fechorias.tally(session.body(peer_id), Fechorias.Deed.JOKED)
 	show_joke.rpc(peer_id, randi() % tuning.jokes_es.size())
 	return true
 

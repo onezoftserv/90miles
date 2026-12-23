@@ -160,6 +160,13 @@ static func uses_mark(oficio: Oficio, recipe_id: StringName) -> String:
 	return " (%d)" % oficio.uses_left(recipe_id)
 
 
+## Whether this player has `recipe_id` for good (their oficio's, or learned): there is nothing to lend
+## or teach them.
+func knows_for_good(recipe_id: StringName) -> bool:
+	var recipe := body.crafter.recipe_for(recipe_id, false) if body != null else null
+	return recipe != null and (recipe.open_to(background_id()) or _learned.has(recipe_id))
+
+
 ## Host: somebody lends this player `recipe_id` for `uses` makes. False, changing nothing, for an id
 ## that is no recipe, one they already know for good, or no uses; a second loan of the same recipe
 ## adds its uses (up to MAX_USES). The owning peer is told.
@@ -168,7 +175,7 @@ func lend(recipe_id: StringName, uses: int) -> bool:
 	if session != null and not session.multiplayer.is_server():
 		return false
 	var recipe := body.crafter.recipe_for(recipe_id, false) if body != null else null
-	if recipe == null or uses <= 0 or recipe.open_to(background_id()) or _learned.has(recipe_id):
+	if recipe == null or uses <= 0 or knows_for_good(recipe_id):
 		return false
 	_lent[recipe_id] = mini(_lent.get(recipe_id, 0) + uses, MAX_USES)
 	_changed()

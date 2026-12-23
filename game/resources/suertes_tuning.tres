@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SuertesTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/net/suertes_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+dare_stands_s = 10.0
+dare_every_s = 4.0
+choose_s = 5.0
+show_s = 1.6
+rounds = 3
+apart_tiles = 3.0
+animo = 4.0
+animo_every_s = 240.0
+hands_es = PackedStringArray("¡Piedra!", "¡Papel!", "¡Tijera!")
+hands_en = PackedStringArray("Rock!", "Paper!", "Scissors!")
+dare = PackedStringArray("¿Piedra, papel o tijera? El que pierda va por el agua.", "Rock, paper, scissors? Loser goes for the water.")
+lost_es = PackedStringArray("Otra vez yo. Esto 'tá arreglao.", "Me tocó. Como siempre, sin elecciones.", "Yo dejé que ganaras, pa' que te animes.", "Pido un recuento.", "Perdí. Pero con dignidá, eh.", "Con esta suerte salí yo de Cuba.", "Ni a esto gano, caballero.", "Voy, voy. Pero protestando.")
+lost_en = PackedStringArray("Me again. This thing is rigged.", "It's on me. As usual, nobody voted.", "I let you win, to cheer you up.", "I demand a recount.", "I lost. But with dignity, eh.", "That's the luck I left Cuba with.", "I can't even win at this, caballero.", "Going, going. Under protest.")
+drawn = PackedStringArray("Empate otra vez. Pues vamos los dos.", "Another draw. Fine, we both go.")

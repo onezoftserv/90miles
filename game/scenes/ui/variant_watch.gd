@@ -77,6 +77,9 @@ func step(delta: float) -> void:
 		return
 	var landed: IslandLayoutData = _pending
 	_pending = null
+	# el-polizon: whoever joined aboard the others' raft never stood on it.
+	if session.off_island(local_peer):
+		return
 	_announce(landed)
 
 

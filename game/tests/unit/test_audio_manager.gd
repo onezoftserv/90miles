@@ -49,6 +49,27 @@ func test_a_one_shot_plays_and_is_reported() -> void:
 	assert_almost_eq(voice.volume_db, -10.0, 0.001)
 
 
+func test_a_menu_sound_takes_a_voice_that_has_finished_before_one_still_heard() -> void:
+	var voices: Array[AudioStreamPlayer] = []
+	for i: int in AudioBuses.UI_VOICES:
+		manager.play_ui(&"blip")
+		voices.append(manager.last_voice())
+		now_s += 1.0
+	voices[3].stop()
+	manager.play_ui(&"blip")
+	assert_eq(manager.last_voice(), voices[3], "not the oldest, which may still ring")
+
+
+func test_the_bank_finds_an_id_again_after_its_entries_change() -> void:
+	assert_eq(bank.entry(&"bed").id, &"bed")
+	var blip: SoundData = bank.entry(&"blip")
+	bank.entries = [bank.entry(&"bed"), blip]
+	assert_eq(bank.entry(&"bed").id, &"bed")
+	assert_eq(bank.entry(&"blip"), blip)
+	bank.entries = [blip]
+	assert_null(bank.entry(&"bed"))
+
+
 func test_requests_inside_the_repeat_interval_play_once() -> void:
 	manager.play_sfx(&"blip")
 	manager.play_sfx(&"blip")
@@ -79,11 +100,37 @@ func test_a_db_offset_lowers_the_voice() -> void:
 	assert_almost_eq(manager.last_voice().volume_db, -22.0, 0.001)
 
 
-func test_voices_are_a_pool_of_eight() -> void:
-	for i: int in 12:
+func test_voices_are_a_pool() -> void:
+	for i: int in AudioBuses.VOICES + 4:
 		now_s += 1.0
 		manager.play_sfx(&"blip")
 	assert_eq(manager.voice_count(), AudioBuses.VOICES)
+
+
+# los-avisos: a voice that has finished is taken before one still being heard.
+func test_a_finished_voice_goes_before_one_still_heard() -> void:
+	for i: int in AudioBuses.VOICES:
+		now_s += 1.0
+		manager.play_sfx(&"blip")
+	var first: AudioStreamPlayer = manager.get_node("Voice0") as AudioStreamPlayer
+	var fifth: AudioStreamPlayer = manager.get_node("Voice4") as AudioStreamPlayer
+	first.play()
+	fifth.stop()
+	for i: int in AudioBuses.VOICES:
+		var voice := manager.get_node("Voice%d" % i) as AudioStreamPlayer
+		if voice != fifth and not voice.playing:
+			voice.play()
+	now_s += 1.0
+	manager.play_sfx(&"blip")
+	assert_eq(manager.last_voice(), fifth)
+
+
+# los-avisos: the menus have voices of their own, which the solo pause does not freeze.
+func test_the_menus_play_on_their_own_voices() -> void:
+	manager.play_ui(&"blip", 1.5)
+	assert_eq(manager.voice_count(), 0, "none of the run's")
+	assert_eq(manager.last_voice().process_mode, Node.PROCESS_MODE_ALWAYS)
+	assert_almost_eq(manager.last_voice().pitch_scale, 1.5, 0.2)
 
 
 func test_a_loop_id_is_not_a_one_shot() -> void:

@@ -334,6 +334,10 @@ func current_line(locale: String = Habla.locale) -> String:
 	var swell_line: String = crossing.swell.outcome_line(crossing, _viewer(), locale)
 	if not swell_line.is_empty():
 		return swell_line
+	# jalen-parejo: the ropes took part of a hit.
+	var rope_line: String = crossing.ropes.line_for(crossing, locale)
+	if not rope_line.is_empty():
+		return rope_line
 	var opening: String = _opening_line(crossing, locale)
 	if not opening.is_empty():
 		return opening

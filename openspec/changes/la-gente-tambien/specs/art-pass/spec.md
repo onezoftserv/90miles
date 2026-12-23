@@ -160,6 +160,24 @@ A quick-chat phrase SHALL move the body of the player who says it, on every peer
 - **WHEN** they say *¡Dale!*
 - **THEN** their body hops once, as it would with others there
 
+### Requirement: Friends at play are seen playing
+Two players at rock, paper, scissors SHALL be drawn face to face on every peer, each beating time with its fist while the hands are chosen and holding its hand out as both show, with the stone, the sheet or the scissors over it, the one that wins held higher than the one it beats; that one shakes and goes under, the loser's shoulders fall and the winner jumps. A draw begins again, and it ends at once when the game does. A thing thrown to somebody whose hands are busy SHALL make them start as it comes down on them. It is drawing only: nobody is held, moved or hurt, nothing more is sent, and it settles nothing. With one player there is nobody to play with and nothing is drawn.
+
+#### Scenario: Paper against stone
+- **GIVEN** a host and a client at rock, paper, scissors
+- **WHEN** the host shows paper and the client stone
+- **THEN** both peers draw the sheet over one hand and the stone over the other, the stone goes under, the client's shoulders fall and the host jumps
+
+#### Scenario: A coconut nobody could catch
+- **GIVEN** a player at a timed job
+- **WHEN** a friend throws them a coconut
+- **THEN** they start as it reaches them, their Salud is unchanged, and it lies at their feet
+
+#### Scenario: Solo
+- **GIVEN** one offline player
+- **WHEN** they stand on the beach
+- **THEN** none of this is drawn
+
 ### Requirement: The dominoes have a table
 While players sit at the dominoes, every peer SHALL draw a table between them, each player sitting round it and facing it, at most 14 pixels from their own place. With one player the table stands beside them and the nearest companion who may take the seat is drawn sitting across from them. Tiles are laid one after another with a lean and a slap, and washed when the hand is out. The table is set down when the game starts and fades when it ends. It is drawing only: nothing is sent, and the rules of the game do not know of it.
 

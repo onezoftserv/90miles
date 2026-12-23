@@ -12,6 +12,8 @@ enum Answer {
 	SHORT,
 	SOLD_OUT,
 	NOT_NOW,
+	## A favour that would give the asker nothing: they know already what it lends.
+	KNOWN,
 }
 
 ## The dialogue state a trader answers each `Answer` with (the trader's own lines).
@@ -22,6 +24,8 @@ const ANSWER_STATES: Dictionary[int, StringName] = {
 	Answer.SHORT: &"trade_short",
 	Answer.SOLD_OUT: &"trade_sold_out",
 }
+## `Answer.KNOWN`'s state, apart: only a trader whose favour teaches or lends a recipe has its lines.
+const KNOWN_STATE: StringName = &"trade_known"
 
 
 ## The price of an offer worth `value` to a trader `wariness` wary (0..1): value x (1 + markup x

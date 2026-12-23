@@ -46,6 +46,7 @@ func _on_interacted(by: Node) -> void:
 	var session := CoopSession.of(player)
 	if session != null:
 		session.show_take(COCONUT_ID, global_position + CROWN_PX, player)
+	Fechorias.tally(player, Fechorias.Deed.CLIMBED)
 	# tool-verbs: a machete in hand knocks the coconut down from the ground, so nobody climbs
 	# and nobody pays the climb.
 	if interactable.used_verb != null:

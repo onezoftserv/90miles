@@ -1023,8 +1023,193 @@ state = &"join_again"
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_join_again_b_1")])
 choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
+[sub_resource type="Resource" id="Line_dayana_mar_salida_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_salida_1"
+speaker_id = &"dayana"
+text_es = "¿Tomaste agua? Entonces dale, mi amor."
+text_en = "Did you drink some water? Then let's go, love."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_dayana_mar_salida_2"]
+script = ExtResource("3_line")
+id = &"dayana_mar_salida_2"
+speaker_id = &"dayana"
+text_es = "Voy sentá, por orden de la enfermera. Que soy yo."
+text_en = "I'm sitting down, nurse's orders. My own."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_dayana_mar_salida_3"]
+script = ExtResource("3_line")
+id = &"dayana_mar_salida_3"
+speaker_id = &"dayana"
+text_es = "Si te mareas, pa' ese lao, mi amor."
+text_en = "If you get seasick, use that side, love."
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_dayana_mar_calma_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_calma_1"
+speaker_id = &"dayana"
+text_es = "Doce años de guardia y nunca me senté tanto rato."
+text_en = "Twelve years of shifts and I never sat down this long."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_dayana_mar_calma_2"]
+script = ExtResource("3_line")
+id = &"dayana_mar_calma_2"
+speaker_id = &"dayana"
+text_es = "El tobillo dice que no va a llover. Miente mucho."
+text_en = "My ankle says it won't rain. It lies a lot."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_dayana_mar_calma_3"]
+script = ExtResource("3_line")
+id = &"dayana_mar_calma_3"
+speaker_id = &"dayana"
+text_es = "Enséñame las manos. Ampollas. Vas bien."
+text_en = "Show me your hands. Blisters. You're doing fine."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_dayana_mar_calma_4"]
+script = ExtResource("3_line")
+id = &"dayana_mar_calma_4"
+speaker_id = &"dayana"
+text_es = "Y nadie gritando desde la cama ocho. Qué gloria."
+text_en = "And nobody's yelling from bed eight. Heaven."
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_dayana_mar_tiburon_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_tiburon_1"
+speaker_id = &"dayana"
+text_es = "Cuéntate los dedos, mi amor. ¿Diez? Seguimos."
+text_en = "Count your fingers, love. Ten? We're good."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_dayana_mar_tiburon_2"]
+script = ExtResource("3_line")
+id = &"dayana_mar_tiburon_2"
+speaker_id = &"dayana"
+text_es = "Ese vino sin turno. Que espere."
+text_en = "That one had no appointment. He can wait."
+emotion = 5
+slot = &"tiburon"
+
+[sub_resource type="Resource" id="Line_dayana_mar_golpe_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_golpe_1"
+speaker_id = &"dayana"
+text_es = "¿Te diste? Enséñame. Que me enseñes, te dije."
+text_en = "Did you get hurt? Show me. I said, show me."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_dayana_mar_golpe_2"]
+script = ExtResource("3_line")
+id = &"dayana_mar_golpe_2"
+speaker_id = &"dayana"
+text_es = "Eso deja morao, mi amor. A nosotros también."
+text_en = "That'll bruise, love. Us too."
+emotion = 5
+slot = &"golpe"
+
+[sub_resource type="Resource" id="Line_dayana_mar_turbonada_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_turbonada_1"
+speaker_id = &"dayana"
+text_es = "Aprovecha y lávate esos arañazos, mi amor."
+text_en = "Good time to wash those scratches, love."
+emotion = 5
+slot = &"turbonada"
+
+[sub_resource type="Resource" id="Line_dayana_mar_tierra_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_tierra_1"
+speaker_id = &"dayana"
+text_es = "Tierra. Bájame despacito, que soy frágil."
+text_en = "Land. Set me down easy, I'm fragile."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_dayana_mar_tierra_2"]
+script = ExtResource("3_line")
+id = &"dayana_mar_tierra_2"
+speaker_id = &"dayana"
+text_es = "¿Ves? No se me desmayó nadie. Casi."
+text_en = "See? Nobody fainted on me. Almost."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_dayana_mar_tierra_3"]
+script = ExtResource("3_line")
+id = &"dayana_mar_tierra_3"
+speaker_id = &"dayana"
+text_es = "Ahí 'tá. Cojeando, pero llegamos."
+text_en = "There it is. Limping, but we made it."
+emotion = 1
+slot = &"tierra"
+
+[sub_resource type="Resource" id="Line_dayana_mar_yuma_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_yuma_1"
+speaker_id = &"dayana"
+text_es = "Tómate el pulso, mi amor. ¿A mil? Eso es la Yuma."
+text_en = "Take your pulse, love. Racing? That's la Yuma."
+emotion = 1
+slot = &"yuma"
+
+[sub_resource type="Resource" id="Line_dayana_mar_borda_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_borda_1"
+speaker_id = &"dayana"
+text_es = "¡Nada pa'cá, mi amor! ¡Después te regaño!"
+text_en = "Swim over here, love! I'll scold you later!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_dayana_mar_borda_2"]
+script = ExtResource("3_line")
+id = &"dayana_mar_borda_2"
+speaker_id = &"dayana"
+text_es = "¡Hoy no tocaba baño, mi amor! ¡Sube!"
+text_en = "It's not bath day, love! Climb up!"
+emotion = 4
+slot = &"borda"
+
+[sub_resource type="Resource" id="Line_dayana_mar_agua_1"]
+script = ExtResource("3_line")
+id = &"dayana_mar_agua_1"
+speaker_id = &"dayana"
+text_es = "¡Coge aire! ¡Con la cabeza afuera, mi amor!"
+text_en = "Breathe! With your head above water, love!"
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="Line_dayana_mar_agua_2"]
+script = ExtResource("3_line")
+id = &"dayana_mar_agua_2"
+speaker_id = &"dayana"
+text_es = "En el agua no cojea nadie, mi amor. Mira tú."
+text_en = "Nobody limps in the water, love. How about that."
+emotion = 4
+slot = &"agua"
+
+[sub_resource type="Resource" id="State_mar"]
+script = ExtResource("2_state")
+state = &"mar"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_mar_salida_1"), SubResource("Line_dayana_mar_salida_2"), SubResource("Line_dayana_mar_salida_3"), SubResource("Line_dayana_mar_calma_1"), SubResource("Line_dayana_mar_calma_2"), SubResource("Line_dayana_mar_calma_3"), SubResource("Line_dayana_mar_calma_4"), SubResource("Line_dayana_mar_tiburon_1"), SubResource("Line_dayana_mar_tiburon_2"), SubResource("Line_dayana_mar_golpe_1"), SubResource("Line_dayana_mar_golpe_2"), SubResource("Line_dayana_mar_turbonada_1"), SubResource("Line_dayana_mar_tierra_1"), SubResource("Line_dayana_mar_tierra_2"), SubResource("Line_dayana_mar_tierra_3"), SubResource("Line_dayana_mar_yuma_1"), SubResource("Line_dayana_mar_borda_1"), SubResource("Line_dayana_mar_borda_2"), SubResource("Line_dayana_mar_agua_1"), SubResource("Line_dayana_mar_agua_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_yunior"), SubResource("State_con_ramon"), SubResource("State_join_again_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_calls"), SubResource("State_ending_beach_kid"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_yunior"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar")])
 id = &"dayana_talk"
