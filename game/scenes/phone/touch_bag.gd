@@ -63,10 +63,10 @@ static func row_of(count: int, within: Vector2) -> Rect2:
 	return Rect2(left, TOP_PX, wide, TALL_PX)
 
 
-## The strip whose slots are here now, or null: outside a run, at sea, under a menu, and while the run's
-## picture is covered, the strip has them back.
+## The strip whose slots are here now, or null: outside a run, at sea, under a menu, with a gamepad or keys in
+## hand, and while the run's picture is covered, the strip has them back.
 func strip() -> InventoryStrip:
-	if not is_instance_valid(shell) or not is_instance_valid(shell.hud) or shell.flow != GameShell.Flow.RUN:
+	if TouchNames.away or not is_instance_valid(shell) or not is_instance_valid(shell.hud) or shell.flow != GameShell.Flow.RUN:
 		return null
 	var found: InventoryStrip = shell.hud.strip
 	if not is_instance_valid(found) or not is_instance_valid(found.body) or not found.is_visible_in_tree():

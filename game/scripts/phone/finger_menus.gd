@@ -65,6 +65,8 @@ static func lay_out(screen: Node) -> void:
 	# A window over the whole game is a layer, and what is laid out is its frame.
 	var root := (screen if screen is Control else screen.get_node(^"%Frame")) as Control
 	root.theme = theme()
+	# What is moved loses the focus, which a gamepad cannot do without.
+	var held: Control = root.get_viewport().gui_get_focus_owner()
 	if screen is NamePrompt:
 		_name(screen as NamePrompt)
 	elif screen is ConfirmBox:
@@ -103,6 +105,8 @@ static func lay_out(screen: Node) -> void:
 		_controls(screen as ControlsCard)
 	elif screen is LicencesPage:
 		_licences(screen as LicencesPage)
+	if held != null and root.get_viewport().gui_get_focus_owner() == null and held.is_visible_in_tree():
+		held.grab_focus()
 
 
 ## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
@@ -461,6 +465,10 @@ static func _lobby(screen: LobbyScreen) -> void:
 
 # The player's own glass in small, in the place of the list. The card writes its rows again for a run.
 static func _controls(card: ControlsCard) -> void:
+	if TouchNames.away:
+		# con-mando-y-teclas: with either in hand, the list a computer shows, in its own letters.
+		card.theme = null
+		return
 	_page(card.panel)
 	card.get_node(^"Panel/Rows/Rule").queue_free()
 	card.grid.hide()

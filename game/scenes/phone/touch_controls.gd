@@ -528,6 +528,7 @@ func _set_running(on: bool) -> void:
 		return
 	_running = on
 	var press_run := InputEventJoypadButton.new()
+	press_run.device = TouchNames.DEVICE
 	press_run.button_index = RUN_BUTTON
 	press_run.pressed = on
 	send.call(press_run)
@@ -541,6 +542,7 @@ func _aim_wheel(way: Vector2) -> void:
 
 static func _axis(which: JoyAxis, value: float) -> InputEventJoypadMotion:
 	var moved := InputEventJoypadMotion.new()
+	moved.device = TouchNames.DEVICE
 	moved.axis = which
 	moved.axis_value = value
 	return moved

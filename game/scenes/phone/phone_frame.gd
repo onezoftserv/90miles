@@ -45,6 +45,8 @@ var wait: PhoneWait = PhoneWait.new()
 var surface: PhoneSurface = PhoneSurface.new()
 ## a-su-paso: how many pictures a second it is asked for. Its screen may offer 120: the game moves at 60.
 var pace: PhonePace = PhonePace.new()
+## con-mando-y-teclas: the finger that only brought the buttons back, or -1.
+var _showed_by: int = -1
 ## toca-la-fila: a finger in the windows of a run.
 var panels: FingerPanels = FingerPanels.new()
 # The finger in one of them, or -1.
@@ -125,6 +127,9 @@ func _ready() -> void:
 	controls.bag = bag
 	bag.shell = shell
 	get_window().size_changed.connect(_lay_out)
+	# Before anything of the game hears the event, so what it names is already the right button.
+	get_window().window_input.connect(_watch_hands)
+	Input.joy_connection_changed.connect(_on_pad_connected)
 	_lay_out()
 
 
@@ -173,7 +178,10 @@ func _on_node(node: Node) -> void:
 
 func _exit_tree() -> void:
 	get_tree().node_added.disconnect(_on_node)
+	get_window().window_input.disconnect(_watch_hands)
+	Input.joy_connection_changed.disconnect(_on_pad_connected)
 	TouchNames.on = false
+	TouchNames.away = false
 	RunTrail.enabled = _before[&"trail"]
 	words.forget()
 	InputLabels.forget()
@@ -214,7 +222,7 @@ func _lay_out() -> void:
 	readout.position = Vector2(readout_numbers().end.x - readout.size.x * readout.scale.x, readout_numbers().position.y)
 	controls.lay_out(fit)
 	bag.lay_out(fit, controls.bag_room(TouchBag.TOP_PX))
-	SiteArrow.frame = controls.arrow_frame()
+	SiteArrow.frame = SiteArrow.FRAME if TouchNames.away else controls.arrow_frame()
 	_place_picture()
 
 
@@ -389,6 +397,8 @@ func _input(event: InputEvent) -> void:
 			_land(touch.index, touch.position)
 		else:
 			_lift(touch.index, touch.position)
+		if not touch.pressed and touch.index == _showed_by:
+			_showed_by = -1
 	elif moved != null:
 		if controls.drag(moved.index, fit.to_units(moved.position)) or bag.drag(moved.index, _on_picture(moved.position)):
 			pass
@@ -401,7 +411,46 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+# con-mando-y-teclas: whether the player plays on the glass or with something in their hands.
+func _watch_hands(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch != null and touch.pressed and TouchNames.away:
+		put_glass(true)
+		# In play the finger that brings a button back must not press it unseen.
+		_showed_by = touch.index if controls.mode == TouchControls.Mode.PLAY else -1
+	elif not TouchNames.away and PhoneHands.picks_up(event, view.gui_get_focus_owner() is LineEdit):
+		put_glass(false)
+		_name_buttons(InputLabels.device_after(event, InputLabels.current))
+
+
+## The buttons on the glass, there or put away. Nothing of theirs stays pressed.
+func put_glass(there: bool) -> void:
+	controls.let_all_go()
+	bag.let_go()
+	_lift_picture_finger()
+	_lift_panel_finger()
+	TouchNames.away = not there
+	controls.visible = there
+	SiteArrow.frame = controls.arrow_frame() if there else SiteArrow.FRAME
+	if there:
+		_name_buttons(InputLabels.Device.GAMEPAD)
+
+
+func _name_buttons(device: InputLabels.Device) -> void:
+	InputLabels.current = device
+	if _hud() != null:
+		_hud().set_device(device)
+
+
+# A gamepad that is gone, or has no battery left, leaves nobody without buttons.
+func _on_pad_connected(_device: int, connected: bool) -> void:
+	if not connected and TouchNames.away and InputLabels.current == InputLabels.Device.GAMEPAD:
+		put_glass(true)
+
+
 func _land(finger: int, at: Vector2) -> void:
+	if finger == _showed_by:
+		return
 	if shell.load_wait.is_up():
 		return
 	if controls.press(finger, fit.to_units(at)):

@@ -17,6 +17,8 @@ func measure(called: String, screen: Control) -> void:
 	await get_tree().process_frame
 	var slips: PackedStringArray = FingerChecks.slips(screen)
 	check(slips.is_empty(), "%s %s" % [called, "" if slips.is_empty() else "\n    " + "\n    ".join(slips)])
+	# The libreta's last leaves have no button: any press turns them.
+	check(screen is LibretaEnding or screen.get_viewport().gui_get_focus_owner() != null, "%s: a gamepad has where to start" % called)
 
 
 func tour() -> void:
