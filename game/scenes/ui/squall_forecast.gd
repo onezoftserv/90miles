@@ -97,7 +97,7 @@ func _announce() -> void:
 		last_line = tuning.line(index)
 		_said += 1
 		OtrosOjos.keep(session, _ids()[index])
-		session.show_bubble(player, tuning.line(index, locale), null, tuning.line_s)
+		session.say_in_turn(player, tuning.line(index, locale), tuning.line_s)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(locale), tuning.line_s, HudNotice.Priority.ALERT)
 

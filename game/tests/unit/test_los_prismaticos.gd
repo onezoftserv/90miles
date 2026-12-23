@@ -126,8 +126,10 @@ func test_solo_finds_the_binoculars_on_the_sandbar_and_swims_off() -> void:
 	routes.discover_check()
 	assert_true(routes.is_discovered(SWIM), "found with them in hand on a clear day")
 	# en-la-mala: the hint is an alert, so it waits while the refusal is read, then shows.
-	assert_true(notice.waiting_text().begins_with("Con los prismáticos"), "its hint waits behind the refusal")
+	assert_eq(notice.shown_text(), "Eso es con el día claro.", "its hint waits behind the refusal")
+	assert_gt(notice.pages.left(RouteWords.PAGES_BY), 0)
 	notice.clear()
+	notice.pages.step(0.0)
 	assert_true(notice.shown_text().begins_with("Con los prismáticos"), "its hint shows")
 	body.meters.energy = 90.0
 	assert_false(routes.start_for(1, SWIM))

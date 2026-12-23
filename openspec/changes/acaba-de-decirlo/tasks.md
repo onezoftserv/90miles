@@ -1,0 +1,4 @@
+- [x] 1.1 `CoopSession.say_in_turn`: a line waits for the one before to be read, and comes back if it is cut short.
+- [x] 1.2 The weather, squall, norte, hurricane, tide, worn things and landing lines take their turn.
+- [x] 1.3 Tests with 1 player offline: order, a danger, a chat phrase, old news, fog over the sunstroke's line.
+- [x] 1.4 What was being said goes when its speaker is taken to sea or lands, with a test of one offline player.

@@ -2,7 +2,8 @@ class_name RumboWords
 extends Node
 ## los-rumbos: this peer's HUD words for the forks of the journey, on the notice row. A few seconds
 ## after the party lands on an island with a fork ahead (after the travel fade), the row names the
-## islands the fork offers and where the arrow post stands, a page of two rows at a time. When a
+## islands the fork offers and where the arrow post stands, a page of two rows at a time, after the hint of
+## a way off if there is one (NoticePages). When a
 ## player turns the heading, the row names the new one ("Rumbo: …" for this peer's own turn). When a
 ## crossing leaves and the heading holds, whoever is still ashore reads where it went. It reads the
 ## travel keeper's signals and writes nothing to the run, so a solo player, the host and every client
@@ -18,8 +19,8 @@ extends Node
 
 ## Seconds after an island loads before the fork is told: the travel fade is over by then.
 const ARRIVAL_DELAY_S: float = 3.0
-## Seconds each page shows.
-const PAGE_S: float = 6.0
+## una-pagina-tras-otra: whose pages these are on the row (NoticePages).
+const PAGES_BY: StringName = &"rumbo"
 ## Seconds a turn or a held heading shows.
 const LINE_S: float = 4.0
 ## The session's island keeper, by name (GameShell names its IslandTravel so).
@@ -39,8 +40,6 @@ var text: HudText = HudText.load_default()
 var last_line: String = ""
 
 var _travel: Node = null
-var _pages: PackedStringArray = []
-var _page_left_s: float = 0.0
 # Seconds left before the fork ahead is told; negative while nothing is due.
 var _arrival_left_s: float = -1.0
 
@@ -69,18 +68,12 @@ func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
 	_follow_lookouts()
 
 
-## One frame: the fork is told once the arrival delay is over, then its next page once the one on
-## show has had its time.
+## One frame: the fork is told once the arrival delay is over.
 func step(delta: float) -> void:
 	if _arrival_left_s >= 0.0:
 		_arrival_left_s -= delta
 		if _arrival_left_s < 0.0:
 			_tell_fork()
-	if _pages.is_empty():
-		return
-	_page_left_s -= delta
-	if _page_left_s <= 0.0:
-		_show_page()
 
 
 ## The peer whose view this is.
@@ -145,7 +138,7 @@ func lookout_line(ahead: Array[Array], next_only: bool, locale: String) -> Strin
 
 ## The pages of the fork's line still to come (tests).
 func pages_left() -> int:
-	return _pages.size()
+	return notice.pages.left(PAGES_BY) if notice != null else 0
 
 
 ## Whether a fork lies ahead of the island the party is on, or the needle is offered (seguir-la-aguja),
@@ -166,7 +159,7 @@ func spent_line(locale: String) -> String:
 
 
 func _on_island_loaded(_loaded: Node) -> void:
-	_pages.clear()
+	_forget_pages()
 	_arrival_left_s = ARRIVAL_DELAY_S if fork_ahead() or not spent_line(CoopSession.locale_of(session)).is_empty() else -1.0
 	_follow_lookouts()
 
@@ -192,13 +185,14 @@ func _on_looked_out(_by_peer: int, found: PackedStringArray, lookout: Node) -> v
 	var next_only: bool = int(lookout.get(&"vantage")) == PoiData.Vantage.NEXT_ISLAND
 	last_line = lookout_line(ahead, next_only, locale)
 	_arrival_left_s = -1.0
-	_pages = RouteWords.pages_of(last_line)
+	_forget_pages()
+	var lines := PackedStringArray([last_line])
 	var routes := session.get_node_or_null(ROUTES_PATH)
 	for route_id: String in found:
 		var hint: String = String(routes.call(&"hint_of", StringName(route_id), locale)) if routes != null else ""
 		if not hint.is_empty():
-			_pages.append_array(RouteWords.pages_of(hint))
-	_show_page()
+			lines.append(hint)
+	notice.pages.answer(lines, PAGES_BY)
 
 
 # la-neblina: a player went up a lookout in the fog: nothing to see.
@@ -207,8 +201,8 @@ func _on_fogged_in(_by_peer: int) -> void:
 		return
 	last_line = text.line(&"lookout_fog", CoopSession.locale_of(session))
 	_arrival_left_s = -1.0
-	_pages = RouteWords.pages_of(last_line)
-	_show_page()
+	_forget_pages()
+	notice.pages.answer(PackedStringArray([last_line]), PAGES_BY)
 
 
 func _tell_fork() -> void:
@@ -223,9 +217,9 @@ func _tell_fork() -> void:
 		last_line = spent_line(locale)
 		if last_line.is_empty():
 			return
-	_pages = RouteWords.pages_of(last_line)
-	_pages.append_array(_faces_pages(offered, locale))
-	_show_page()
+	_forget_pages()
+	notice.pages.add(last_line, PAGES_BY)
+	_add_faces(offered, locale)
 
 
 func _on_heading_changed(_index: int, island_id: StringName, by_peer: int) -> void:
@@ -238,11 +232,10 @@ func _on_heading_changed(_index: int, island_id: StringName, by_peer: int) -> vo
 		last_line = text.line(&"rumbo_turned_self", locale) % name_of
 	else:
 		last_line = text.line(&"rumbo_turned", locale) % [session.player_name(by_peer), name_of]
-	_pages.clear()
-	if by_peer == viewer():
-		_pages = _faces_pages([island_id] as Array[StringName], locale)
-		_page_left_s = LINE_S
+	_forget_pages()
 	notice.show_line(last_line, LINE_S, HudNotice.Priority.ALERT)
+	if by_peer == viewer():
+		_add_faces([island_id] as Array[StringName], locale)
 
 
 func _on_heading_held() -> void:
@@ -256,22 +249,18 @@ func _on_heading_held() -> void:
 		last_line = text.line(&"rumbo_held_needle", locale)
 	else:
 		last_line = held_line(heading, locale)
-	_pages.clear()
+	_forget_pages()
 	notice.show_line(last_line, LINE_S, HudNotice.Priority.ALERT)
 
 
-func _faces_pages(offered: Array[StringName], locale: String) -> PackedStringArray:
+# What was still to be said here no longer holds.
+func _forget_pages() -> void:
+	if notice != null:
+		notice.pages.drop(PAGES_BY)
+
+
+# lo-que-te-falta: what is still to be seen at the cays `offered`, after what the row already has to say.
+func _add_faces(offered: Array[StringName], locale: String) -> void:
 	var line: String = faces_line(offered, locale)
-	return RouteWords.pages_of(line) if not line.is_empty() else PackedStringArray()
-
-
-func _show_page() -> void:
-	if _pages.is_empty() or notice == null:
-		return
-	# They speak of the island: whoever has left it, or was taken off it, reads no more of them.
-	if is_instance_valid(session) and session.off_island(viewer()):
-		_pages.clear()
-		return
-	notice.show_line(_pages[0], PAGE_S, HudNotice.Priority.ALERT)
-	_pages.remove_at(0)
-	_page_left_s = PAGE_S
+	if not line.is_empty():
+		notice.pages.add(line, PAGES_BY)

@@ -8,7 +8,7 @@ const S := DataEnums.Status
 const CONTENT: StringName = MeterVoices.CONTENT_ID
 ## What nearly every run says once or more, and the fewest ways it has.
 const EVERY_RUN: Dictionary[StringName, int] = {&"heat_50": 14, &"heat_25": 14, &"energy_50": 14, &"energy_25": 12,
-	&"thirst_50": 10, &"burnt": 6, &"sunstroke": 6, &"swim_first": 6, &"bleeding": 5, &"stung": 5, &"winded": 5}
+	&"thirst_50": 10, &"burnt": 8, &"sunstroke": 8, &"swim_first": 6, &"bleeding": 5, &"stung": 5, &"winded": 5}
 const LONGEST: int = 85
 
 var rig: PeopleRig
@@ -194,7 +194,7 @@ func test_what_a_friend_says_is_read_here() -> void:
 	friend.meters.set_status(S.SUNBURN, true)
 	said = []
 	voices.tick(0.1)
-	assert_eq(said, _ids(&"burnt", friend.look_slot, 1))
+	assert_eq(said, _ids(&"burnt", VoiceTurns.apart(friend.look_slot, voices.lines.count(&"burnt")), 1))
 	assert_true(RecuerdosKeeper.of(shell.session).heard().has(String(said[0])), "kept with what this player read")
 	var slot: int = friend.look_slot
 	shell.session._add_player(3)

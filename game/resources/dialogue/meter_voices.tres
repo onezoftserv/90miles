@@ -1243,11 +1243,27 @@ text_es = "El sol me puso el cuño en la espalda. Sábila, o me dura hasta maña
 text_en = "The sun put its rubber stamp on my back. Aloe, or it's there till tomorrow."
 emotion = 3
 
+[sub_resource type="Resource" id="Line_burnt_7"]
+script = ExtResource("3_dl")
+id = &"burnt_7"
+speaker_id = &"player"
+text_es = "Que nadie me dé palmaditas en la espalda, que grito. Sábila, y huirle al sol."
+text_en = "Nobody pat me on the back or I'll scream. Aloe, and keep out of the sun."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_8"]
+script = ExtResource("3_dl")
+id = &"burnt_8"
+speaker_id = &"player"
+text_es = "Arde más que una multa del inspector. Sábila, y pa' la sombra."
+text_en = "It burns worse than a fine from the inspector. Aloe, and into the shade."
+emotion = 3
+
 [sub_resource type="Resource" id="State_burnt"]
 script = ExtResource("2_ds")
 state = &"burnt"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_1"), SubResource("Line_burnt_2"), SubResource("Line_burnt_3"), SubResource("Line_burnt_4"), SubResource("Line_burnt_5"), SubResource("Line_burnt_6")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_1"), SubResource("Line_burnt_2"), SubResource("Line_burnt_3"), SubResource("Line_burnt_4"), SubResource("Line_burnt_5"), SubResource("Line_burnt_6"), SubResource("Line_burnt_7"), SubResource("Line_burnt_8")])
 
 [sub_resource type="Resource" id="Line_thirst_0_1"]
 script = ExtResource("3_dl")
@@ -1373,11 +1389,27 @@ text_es = "Veo borroso, como el televisor ruso de mi abuela. Sombra y agua, a ve
 text_en = "It's all blurry, like my grandma's Russian TV. Shade and water, and maybe the picture comes back."
 emotion = 3
 
+[sub_resource type="Resource" id="Line_sunstroke_7"]
+script = ExtResource("3_dl")
+id = &"sunstroke_7"
+speaker_id = &"player"
+text_es = "Saludé a un cangrejo creyendo que era mi tío. Sombra y agua, antes que me conteste."
+text_en = "I said hi to a crab, thinking it was my uncle. Shade and water, before it answers."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_sunstroke_8"]
+script = ExtResource("3_dl")
+id = &"sunstroke_8"
+speaker_id = &"player"
+text_es = "La cabeza me suena como una maraca. Sombra, un coco, y pasito a pasito."
+text_en = "My head's rattling like a maraca. Shade, a coconut, and one little step at a time."
+emotion = 3
+
 [sub_resource type="Resource" id="State_sunstroke"]
 script = ExtResource("2_ds")
 state = &"sunstroke"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_1"), SubResource("Line_sunstroke_2"), SubResource("Line_sunstroke_3"), SubResource("Line_sunstroke_4"), SubResource("Line_sunstroke_5"), SubResource("Line_sunstroke_6")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_1"), SubResource("Line_sunstroke_2"), SubResource("Line_sunstroke_3"), SubResource("Line_sunstroke_4"), SubResource("Line_sunstroke_5"), SubResource("Line_sunstroke_6"), SubResource("Line_sunstroke_7"), SubResource("Line_sunstroke_8")])
 
 [sub_resource type="Resource" id="Line_poisoned_1"]
 script = ExtResource("3_dl")

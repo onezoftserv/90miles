@@ -125,6 +125,8 @@ func animation_for_route(route: RouteData, stage: int) -> StringName:
 ## water, else the one that leaves least of it ashore. None for a carrier that does not keep off.
 ## barcos-de-verdad: among those it takes the first that also leaves the boat clear of `docks` (rects in
 ## the same pixels), so a boat tied at a dock lies along it and not under it.
+## fuera-de-la-arena: the ground is read at its driest, whatever the tide is now: a boat that came in over
+## sand the sea had covered would be left lying on it when the water goes down.
 func shift_for(route: RouteData, at: Vector2, terrain: TerrainQuery, docks: Array[Rect2] = []) -> Vector2:
 	if route == null or terrain == null or not keeps_off.has(route.id):
 		return Vector2.ZERO
@@ -178,14 +180,17 @@ func offset_for_route(route: RouteData) -> Vector2:
 	return Vector2(0.0, float_px - float(water_rows[route.id]) + _frame_size(route).y * 0.5)
 
 
-# How many of the cells under `rect` (world pixels) are not water.
+# How many of the cells under `rect` (world pixels) are not water, or are not at some hour of the tide.
 static func _ashore(rect: Rect2, terrain: TerrainQuery) -> int:
+	var ground: TerrainQuery = RaftBed.built(terrain)
+	var grid := terrain as GridTerrain
 	var from := Vector2i((rect.position / IslandLayout.TILE).floor())
 	var to := Vector2i(((rect.end - Vector2.ONE) / IslandLayout.TILE).floor())
 	var count: int = 0
 	for y: int in range(from.y, to.y + 1):
 		for x: int in range(from.x, to.x + 1):
-			if not TerrainQuery.is_water(terrain.terrain_at(Vector2i(x, y))):
+			var cell := Vector2i(x, y)
+			if not TerrainQuery.is_water(ground.terrain_at(cell)) or (grid != null and grid.tidal.has(cell)):
 				count += 1
 	return count
 

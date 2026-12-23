@@ -239,7 +239,7 @@ func _wound_key(peer_id: int, player: PlayerBody) -> StringName:
 		if not on:
 			_wounds_said.erase(mark)
 			continue
-		if due != &"" or _wounds_said.has(mark) or _quiet(player):
+		if due != &"" or _wounds_said.has(mark) or _quiet(player, true):
 			continue
 		_wounds_said[mark] = true
 		var cure: StringName = cure_key(player, status)
@@ -385,10 +385,12 @@ func lines_of(player: PlayerBody) -> DeathLines:
 
 ## The place in the set `key` of `spoken` where `player`'s turns begin: where the host's profile says the set
 ## goes on (el-cuerpo-no-se-repite, VoiceTurns), or the run's seed in a run with no such word; and the
-## player's look slot on from there. So every peer picks the same line and two players do not start on the same one.
+## player's look slot on from there (VoiceTurns.apart). So every peer picks the same line and two players do not
+## start on the same one, nor, in a set of eight lines or more, come to it when one of them has spoken once more
+## than the other.
 func first_of(spoken: DeathLines, key: StringName, player: PlayerBody) -> int:
 	var start: int = VoiceTurns.start_of(session.world_state.get(VoiceTurns.STATE_KEY), CONTENT_ID, dialogue_of(spoken, player), key, GameState.content)
-	return (start if start >= 0 else int(session.world_state.get("run_seed", 0))) + player.look_slot
+	return (start if start >= 0 else int(session.world_state.get("run_seed", 0))) + VoiceTurns.apart(player.look_slot, spoken.count(key))
 
 
 ## The dialogue `spoken`, one of `lines_of(player)`'s, was read from.
@@ -432,8 +434,15 @@ func _waits_a_turn(player: PlayerBody) -> bool:
 
 
 # Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, beside a friend who
-# is speaking, or held.
-func _quiet(player: PlayerBody) -> bool:
+# is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
+func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	var meters: SurvivalMeters = player.meters
 	return held or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
-		or player.has_node(NodePath(CoopSession.BUBBLE_NAME)) or _waits_a_turn(player)
+		or _speaking(player, cuts_in) or _waits_a_turn(player)
+
+
+# acaba-de-decirlo: whether `player` has a line over their head. A wound (`cuts_in`) goes over one that waited
+# its turn (the sky, the tide), and that one is said again after it (CoopSession.show_bubble).
+func _speaking(player: PlayerBody, cuts_in: bool) -> bool:
+	var up := player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	return up != null and not (cuts_in and up.in_turn)

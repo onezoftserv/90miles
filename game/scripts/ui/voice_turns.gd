@@ -20,6 +20,8 @@ const MAX_SETS: int = 255
 const MAX_BYTES: int = MAX_SETS * NetPeers.MAX_PLAYERS
 ## About how many times a run says a line of one set: a set starts where that many in a row are the least read.
 const A_RUN_SAYS: int = 4
+## cada-cual-por-su-lao: the quarter of a set each look slot begins at: the first two halves apart.
+const QUARTERS: Array[int] = [0, 2, 1, 3]
 
 
 ## The dialogues a body speaks from in `catalog`: the common one `common`, then each background's own.
@@ -61,6 +63,16 @@ static func start_of(turns: Variant, common: StringName, id: StringName, key: St
 		return -1
 	var at: int = _index_of(common, id, key, catalog)
 	return (turns as PackedByteArray)[at] if at >= 0 and at < (turns as PackedByteArray).size() else -1
+
+
+## cada-cual-por-su-lao: how far along a set of `count` lines the player of look slot `slot` begins, so that friends
+## who speak of the same thing at the same time, one of them for the second time, do not say the same words: a
+## quarter of the set from each other, two friends half of it. That holds for four in a set of eight lines or more;
+## in one of four to seven only slots 0 and 1, and 2 and 3, are safe. A set too short: one line on from each other.
+static func apart(slot: int, count: int) -> int:
+	if count < NetPeers.MAX_PLAYERS:
+		return slot
+	return count * QUARTERS[posmod(slot, QUARTERS.size())] / QUARTERS.size()
 
 
 ## The player of look slot `slot` speaks from the set `key` of dialogue `id` once more: which time it is this run,
