@@ -21,6 +21,8 @@ const LEAD_S: float = 30.0
 const TELL_S: float = 1.5
 const GAP_MAX_S: float = 15.0
 const HARM: float = 20.0
+## A fed player mends a little while the two machines talk, more of it on a loaded one.
+const MEND: float = 0.2
 
 var shells: ShellHarness
 ## What each side heard: {point, strike}.
@@ -187,7 +189,7 @@ func test_the_hosts_strike_is_marked_and_falls_on_the_clients_screen_at_the_same
 		assert_eq(own.view.scorches.spots[0]["strike"], keeper.view.scorches.spots[0]["strike"], "with the same look")
 	assert_eq(LightningView.bolt_seed(own.journey_index, strike), LightningView.bolt_seed(keeper.journey_index, strike), "the same jags on both screens")
 	assert_eq(own.strikes, keeper.strikes)
-	assert_almost_eq(yuni.meters.health, health - HARM, 0.01, "Yuni struck on the host")
+	assert_almost_eq(yuni.meters.health, health - HARM, MEND, "Yuni struck on the host")
 	var shown := func() -> bool: return absf(papo.session.body(CoopSession.HOST_ID).meters.health - yuni.meters.health) < 0.5
 	assert_true(await shells.wait(shown, SYNC_S), "and Papo's screen shows Yuni's health")
 
@@ -213,7 +215,7 @@ func test_the_clients_player_is_struck_on_the_host_and_he_alone_says_it() -> voi
 		return
 	assert_eq(host_marks[0]["point"], on_host.position, "at Papo, as the host has him")
 	_storm(host, TELL_S)
-	assert_almost_eq(on_host.meters.health, health - HARM, 0.01, "the host takes 20 from Papo")
+	assert_almost_eq(on_host.meters.health, health - HARM, MEND, "the host takes 20 from Papo")
 	assert_eq(on_host.meters._last_harm, DeathCause.LIGHTNING)
 	var own := papo.session.body(papo_peer)
 	assert_true(await shells.wait(func() -> bool: return absf(own.meters.health - on_host.meters.health) < 0.5, SYNC_S), "his screen shows it")
