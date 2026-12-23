@@ -13,6 +13,7 @@ const SOUND_SCENE: PackedScene = preload("res://scenes/shell/sound_screen.tscn")
 const KEYS_SCENE: PackedScene = preload("res://scenes/shell/keys_screen.tscn")
 const INVITE_SCENE: PackedScene = preload("res://scenes/shell/invite_screen.tscn")
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
+const SUMMARY_SCENE: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
 const NOTE_SCENE: PackedScene = preload("res://scenes/ui/note_label.tscn")
 const TUNING: MenuSoundTuning = preload("res://resources/menu_sounds.tres")
 const NONE: Array[StringName] = []
@@ -22,8 +23,11 @@ const FRAME_S: float = 0.02
 class Ear extends Node:
 	var bank: SoundBank = load(SoundBank.STANDARD_PATH) as SoundBank
 
-	func play_ui(_id: StringName, _pitch: float = 1.0) -> void:
-		pass
+	## The pitch of the last one.
+	var pitch: float = 0.0
+
+	func play_ui(_id: StringName, at: float = 1.0) -> void:
+		pitch = at
 
 
 var settings_path: String = UserTmp.path("test_los_menus_contestan_settings.cfg")
@@ -123,6 +127,15 @@ func test_a_join_that_nobody_answers_and_one_that_was_no_address() -> void:
 	join.show_failed()
 	assert_eq(_said(), [&"no_answer"] as Array[StringName])
 	assert_eq(_said(), NONE, "once")
+	join.show_failed("La partida está llena.", NetFailure.Reason.FULL)
+	assert_eq(_said(), [&"no_answer"] as Array[StringName], "engaged")
+	join.show_failed("", NetFailure.Reason.NAME_UNKNOWN)
+	assert_eq(_said(), [&"refuse"] as Array[StringName], "that is nobody's name")
+	join.show_failed("", NetFailure.Reason.JOIN_DROPPED)
+	assert_eq(_said(), [&"line_dropped"] as Array[StringName], "it was there and it went")
+	join.clipboard = func() -> String: return "  "
+	join.paste()
+	assert_eq(_said(), [&"refuse"] as Array[StringName], "nothing to paste")
 
 
 func test_enter_in_a_field_and_the_letters_of_the_pad() -> void:
@@ -225,6 +238,7 @@ func test_a_volume_is_heard_by_what_it_turns() -> void:
 	assert_eq(_said(), [&"sample_ambience"] as Array[StringName])
 	sound.step(TUNING.voices_part, -1)
 	assert_eq(_said(), [HabladeraTuning.standard().player_sound(0)] as Array[StringName], "the player's own voice")
+	assert_almost_eq(ear.pitch, HabladeraTuning.standard().player_pitch(0), 0.001, "as high as they talk")
 	sound.step(&"music", -1)
 	assert_eq(_said(), NONE, "the title's tune is playing: it is the sample")
 	get_tree().paused = true
@@ -235,19 +249,64 @@ func test_a_volume_is_heard_by_what_it_turns() -> void:
 	assert_eq(_said(), [&"ui_press"] as Array[StringName], "the effects are heard by the press itself")
 
 
+func test_the_voices_are_tried_with_the_look_worn_in_the_run() -> void:
+	_shell()
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell.session.body(CoopSession.HOST_ID).look_slot = 2
+	var sound := _over(SOUND_SCENE) as SoundScreen
+	sound.ask(_settings())
+	_said()
+	sound.step(TUNING.voices_part, -1)
+	assert_eq(_said(), [HablaVoice.of_player(2).id] as Array[StringName])
+
+
+func _push(way: StringName) -> void:
+	var event := InputEventAction.new()
+	event.action = way
+	event.pressed = true
+	menus._input(event)
+
+
 func test_a_direction_held_down_ticks_at_a_walk() -> void:
 	_shell()
 	var first := Button.new()
 	shell.add_child(first)
+	first.grab_focus()
+	_said()
 	first.focus_entered.emit()
 	assert_eq(_said(), NONE, "nobody moved it")
 	Input.action_press(&"ui_down")
+	_push(&"ui_down")
+	now_s += TUNING.move_within_s * 2.0
 	var ticks: int = 0
 	for frame: int in 20:
 		first.focus_entered.emit()
 		ticks += _said().size()
 	Input.action_release(&"ui_down")
 	assert_between(float(ticks), 3.0, ceilf(20.0 * FRAME_S / TUNING.move_gap_s) + 1.0, "it walks, and does not buzz")
+	# A list that drops down goes round and round under a held key.
+	var list := PopupMenu.new()
+	shell.add_child(list)
+	ticks = 0
+	for frame: int in 20:
+		list.id_focused.emit(frame)
+		ticks += _said().size()
+	assert_between(float(ticks), 3.0, ceilf(20.0 * FRAME_S / TUNING.move_gap_s) + 1.0, "nor does that")
+
+
+func test_the_stick_that_walks_the_player_moves_no_menu() -> void:
+	_shell()
+	var button := Button.new()
+	shell.add_child(button)
+	get_viewport().gui_release_focus()
+	Input.action_press(&"ui_right")
+	_push(&"ui_right")
+	button.focus_entered.emit()
+	assert_eq(_said(), NONE, "the run ended with the stick still over")
+	now_s += 1.0
+	button.focus_entered.emit()
+	assert_eq(_said(), NONE)
+	Input.action_release(&"ui_right")
 
 
 # --- the lobby ----------------------------------------------------------------------------------
@@ -288,9 +347,22 @@ func test_a_friend_in_a_new_shirt_says_a_syllable() -> void:
 	assert_eq(_said(), [HablaVoice.of_player(1).id] as Array[StringName], "their own instrument, once")
 	assert_eq(_said(), NONE)
 	lobby.show_roster(two, 1, {1: [0, "2.0.0.0"], 5: [1, "3.0.0.0"]} as Dictionary[int, Array])
-	now_s += TUNING.look_after_s
 	_said()
+	now_s += TUNING.look_after_s
 	assert_eq(_said(), NONE, "one's own was heard in its window")
+	# Two friends at the mirror, a moment apart: each says theirs.
+	var three: Dictionary[int, String] = {1: "Yuni", 5: "Papo", 7: "Cuca"}
+	lobby.show_roster(three, 1, {1: [0, ""], 5: [1, ""], 7: [2, ""]} as Dictionary[int, Array])
+	_said()
+	lobby.show_roster(three, 1, {1: [0, ""], 5: [1, "2.0.0.0"], 7: [2, ""]} as Dictionary[int, Array])
+	_said()
+	now_s += TUNING.look_after_s / 2.0
+	lobby.show_roster(three, 1, {1: [0, ""], 5: [1, "2.0.0.0"], 7: [2, "2.0.0.0"]} as Dictionary[int, Array])
+	_said()
+	now_s += TUNING.look_after_s / 2.0
+	assert_eq(_said(), [HablaVoice.of_player(1).id] as Array[StringName])
+	now_s += TUNING.look_after_s / 2.0
+	assert_eq(_said(), [HablaVoice.of_player(2).id] as Array[StringName])
 
 
 # --- the run that stops -------------------------------------------------------------------------
@@ -304,6 +376,8 @@ func test_a_line_that_drops_and_a_run_that_is_kept() -> void:
 	shell._on_host_lost()
 	assert_eq(_said(), [&"line_dropped"] as Array[StringName])
 	assert_eq(AudioManager.loop_target(music), 1.0, "and the window that says so is not silent")
+	(shell.host_lost_screen.find_child("Return", true, false) as Button).pressed.emit()
+	assert_eq(_said(), [&"ui_press"] as Array[StringName], "going back in is no step back")
 	shell._leave_host_lost()
 	await wait_process_frames(2)
 	_said()
@@ -314,13 +388,27 @@ func test_a_line_that_drops_and_a_run_that_is_kept() -> void:
 	assert_eq(_said(), [&"run_kept"] as Array[StringName], "the host kept it for another day")
 
 
+func test_a_host_that_goes_from_the_summary_gets_up() -> void:
+	_shell()
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell._show(SUMMARY_SCENE, GameShell.Flow.SUMMARY)
+	_said()
+	shell._on_host_lost()
+	assert_eq(_said(), [&"seat_out"] as Array[StringName])
+
+
 func test_leaving_a_run_for_later_is_heard_as_kept() -> void:
 	RunSave.enabled = true
 	_shell()
 	(shell.screen as TitleScreen).solo_requested.emit()
 	assert_true(await wait_until(func() -> bool: return not RunSaveKeeper.of(shell.session)._arrival.is_empty(), 10.0))
+	var menu: PauseMenu = shell.hud.pause_menu
+	menu.open()
 	_said()
-	shell._leave_for_later()
+	menu.leave_button.pressed.emit()
+	assert_eq(_said(), [&"ui_press"] as Array[StringName], "it asks first, and that is no step back")
+	(menu.view as ConfirmBox).confirmed.emit()
+	await wait_process_frames(1)
 	assert_eq(_said(), [&"run_kept"] as Array[StringName])
 	assert_eq(shell.flow, GameShell.Flow.TITLE)
 
@@ -379,6 +467,13 @@ func test_the_landing_card_is_written_with_a_pencil() -> void:
 		assert_eq(_said(), [&"pencil_line"] as Array[StringName])
 	ending._step()
 	assert_eq(_said(), NONE, "and nothing more is written")
+	# The scene over its picture gives way to the libreta.
+	ending.play(pages, 2, EndingPicture.new())
+	_said()
+	ending._step()
+	assert_eq(_said(), [&"pencil_line"] as Array[StringName])
+	ending._step()
+	assert_eq(_said(), [&"page_turn"] as Array[StringName])
 
 
 func test_the_storytellers_card_is_heard_unless_the_thing_itself_was() -> void:
@@ -404,7 +499,15 @@ func test_the_storytellers_card_is_heard_unless_the_thing_itself_was() -> void:
 			menus._on_played(&"chest_open")
 		now_s += TUNING.card_wait_s
 		assert_eq(_said(), NONE)
+	# The radio and the motors go on and on: they are news as they come up.
 	now_s += 5.0
+	menus._on_loop(&"radio_concurso", 1.0)
+	note.show_text("¡Y seguimos en el aire!")
+	_said()
+	now_s += TUNING.card_wait_s
+	assert_eq(_said(), NONE)
+	now_s += 5.0
+	menus._on_loop(&"radio_concurso", 0.8)
 	menus._on_played(&"step_sand")
 	note.show_text("Aquí hubo gente.")
 	now_s += TUNING.card_wait_s

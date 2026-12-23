@@ -13,4 +13,5 @@
 ## 3. Checks
 
 - [x] 3.1 `test_los_menus_contestan_solo.gd`, one player at this machine.
-- [x] 3.2 Import twice, the Python tool suites, the GUT scripts of every screen touched, smoke.
+- [x] 3.2 A second reading: whose voice "Voces" is tried with, a list under a held key, the stick that walks the player, a radio that comes up as news, two friends at the mirror, "Guardar y salir" as a press.
+- [x] 3.3 Import twice, the Python tool suites, the GUT scripts of every screen touched, smoke.

@@ -2,8 +2,8 @@
 
 ### Requirement: A screen answers
 - A screen SHALL be able to say one of nine things (`MenuSoundTuning.Said`: refused, no answer, kept, dropped, called, left, done, taken, back) and the one listener SHALL play its sound from `game/resources/menu_sounds.tres`, once, in place of the press that led to it. With no listener nothing SHALL happen.
-- Refused SHALL be said for an address that is none, nothing to paste, a key the game keeps, an oficio still locked, a keepsake or a rank that cannot be had or given back, a run that cannot be kept, a router that does not open the port and a host that could not start. A join that fails SHALL be `no_answer`, a port that opens `keepsake_pick`, a key taken `ui_toggle` and one left as it was `ui_back`.
-- While a direction is held the highlight SHALL tick no more often than `move_gap_s`. Enter in a text field, a letter written with the gamepad and a thing sent to be made SHALL be heard as presses, a look tried on as `ui_toggle`, and the list of things to make as a window that opens and shuts.
+- Refused SHALL be said for an address that is none, nothing to paste, a key the game keeps, an oficio still locked, a keepsake or a rank that cannot be had or given back, a run that cannot be kept, a router that does not open the port and a host that could not start. A join that fails SHALL be `no_answer`, or `line_dropped` when the host was reached and lost, or refused when what was typed is nobody's name or no address; a port that opens `keepsake_pick`, a key taken `ui_toggle` and one left as it was `ui_back`.
+- While a direction is held the highlight SHALL tick no more often than `move_gap_s`, in a list that drops down too. A direction held since before a menu came up, with the player walking, SHALL not tick. Enter in a text field, a letter written with the gamepad and a thing sent to be made SHALL be heard as presses, a look tried on as `ui_toggle`, and the list of things to make as a window that opens and shuts.
 
 #### Scenario: Solo, a key the game keeps
 - **GIVEN** one player in "Cambiar teclas" with a row waiting for its key
@@ -27,7 +27,7 @@
 ### Requirement: Papers are heard as they are seen
 - A sign or a found page SHALL be `page_turn` as it opens or is turned, and `note_shut` as it is put down.
 - Each line written on the landing card after its first SHALL be `pencil_line`, and the scene that gives way to the libreta `page_turn`.
-- The storyteller's card SHALL be `card_in`, `card_wait_s` after it comes up, unless a sound that has a caption or is listed in `card_spoken_for` was heard since `card_news_s` before it. While another window lies over the card it SHALL wait, and a card that has gone SHALL say nothing.
+- The storyteller's card SHALL be `card_in`, `card_wait_s` after it comes up, unless a sound that has a caption or is listed in `card_spoken_for` was heard, or a loop that has one came up, since `card_news_s` before it. While another window lies over the card it SHALL wait, and a card that has gone SHALL say nothing.
 
 #### Scenario: Solo, the generator coughs
 - **GIVEN** one offline player who starts a generator, which is heard
@@ -36,7 +36,7 @@
 
 ### Requirement: The lobby says who sits down
 - A guest SHALL hear `seat_in` once as their lobby first lists who is aboard. The host's call to another trip SHALL be `guamo` in its place.
-- When somebody else aboard changes their look and leaves it so for `look_after_s`, one syllable of that seat's instrument SHALL be heard.
+- When somebody else aboard changes their look and leaves it so for `look_after_s`, one syllable of that seat's instrument SHALL be heard, for each who does.
 
 #### Scenario: Forty shirts
 - **GIVEN** a lobby with a friend in it

@@ -173,6 +173,7 @@ func _ready() -> void:
 	trail = RunTrail.attach(self)
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
+	menu_sounds.own_look = _own_look
 	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
@@ -747,7 +748,7 @@ func _on_join_failed() -> void:
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED)
+	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 
 # An invite or a platform "join game". Taken on the next idle step if a menu screen shows,
@@ -795,7 +796,7 @@ func _on_host_lost() -> void:
 		_end_run.call_deferred()
 		if not screen is JoinScreen:
 			show_join()
-		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED))
+		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
@@ -884,6 +885,12 @@ func _leave_host_lost() -> void:
 		host_lost_screen.queue_free()
 		host_lost_screen = null
 	back_to_title()
+
+
+# los-menus-contestan: the look slot of this machine's player, whose instrument they talk with (0 with no run).
+func _own_look() -> int:
+	var own: PlayerBody = session.body(session.multiplayer.get_unique_id()) if is_instance_valid(session) else null
+	return own.look_slot if own != null else 0
 
 
 ## Solo: the offline peer, a session that spawns the one player at once, straight to the run. Any

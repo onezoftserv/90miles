@@ -17,8 +17,8 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK }
 @export var toggle_id: StringName = &"ui_toggle"
 @export var slide_id: StringName = &"ui_slide"
 @export var back_id: StringName = &"ui_back"
-## Buttons with a sound of their own, by node name (every screen calls its back button "Back"). An empty id is a
-## button that opens something heard by itself.
+## Buttons with a sound of their own, by node name (every screen calls its back button "Back"), or by "Screen/Name"
+## where another screen has one of the same name. An empty id is a button that opens something heard by itself.
 @export var by_name: Dictionary[StringName, StringName] = {}
 ## Sounds the screens play for themselves: in the frame one of these is heard, a press says nothing.
 @export var spoken_for: Array[StringName] = []

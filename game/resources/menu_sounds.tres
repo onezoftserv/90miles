@@ -13,6 +13,7 @@ by_name = Dictionary[StringName, StringName]({
 &"Back": &"ui_back",
 &"Cancel": &"ui_back",
 &"Leave": &"ui_back",
+&"PauseMenu/Leave": &"ui_press",
 &"Libreta": &"",
 &"Mapa": &"",
 &"VolumeDown": &"ui_slide",

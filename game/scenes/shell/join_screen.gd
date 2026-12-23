@@ -99,11 +99,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+## los-menus-contestan: how a join that fails is heard: an engaged tone, the line that drops, or a no to what is
+## no address.
+static func said_of(reason: NetFailure.Reason) -> MenuSoundTuning.Said:
+	match reason:
+		NetFailure.Reason.NAME_UNKNOWN, NetFailure.Reason.INVALID_TARGET:
+			return MenuSoundTuning.Said.REFUSED
+		NetFailure.Reason.JOIN_DROPPED, NetFailure.Reason.HOST_LEFT:
+			return MenuSoundTuning.Said.DROPPED
+	return MenuSoundTuning.Said.NO_ANSWER
+
+
 ## The join failed: `text` is the reason's line (FAILED when blank). The field can be edited again
 ## and "Conectar" tries again.
-func show_failed(text: String = FAILED) -> void:
+func show_failed(text: String = FAILED, reason: NetFailure.Reason = NetFailure.Reason.NONE) -> void:
 	_show_status(text if not text.is_empty() else FAILED, true)
-	MenuSounds.say(MenuSoundTuning.Said.NO_ANSWER)
+	MenuSounds.say(said_of(reason))
 	address_field.editable = true
 	connect_button.disabled = false
 	paste_button.disabled = false
