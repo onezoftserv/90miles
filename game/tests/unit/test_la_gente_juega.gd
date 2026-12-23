@@ -91,6 +91,7 @@ func test_both_beat_time_face_to_face_until_the_hands_show() -> void:
 	assert_eq([rock.hand, rock.beats], [H.ROCK, -1])
 	assert_gt(paper.spot().x, 0.0, "over the hand, on the other one's side")
 	assert_lt(rock.spot().x, 0.0)
+	assert_lte(paper.spot().y, rock.spot().y - 2.0 * DuelHand.LEVEL_PX, "paper over stone")
 	paper.step(1.2)
 	rock.step(1.2)
 	assert_true(paper.visible)

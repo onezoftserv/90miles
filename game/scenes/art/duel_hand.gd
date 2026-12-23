@@ -11,7 +11,9 @@ const GIVES_AT_S: float = 0.7
 const SHAKE_S: float = 0.3
 const SHAKE_STEPS_S: float = 12.0
 const REACH_PX: float = 13.0
-## Between two who stand close the things stay this far from the middle, so both are seen.
+## The one that wins is held this much higher and the beaten one this much lower: paper over stone. In a draw
+## the two are side by side instead, this far from the middle.
+const LEVEL_PX: float = 5.0
 const HALF_PX: float = 5.0
 const UP_PX: float = -9.0
 const OVER_Z: int = 1
@@ -50,8 +52,9 @@ func spot() -> Vector2:
 	var shake: float = 0.0
 	if beats < 0 and _age_s >= GIVES_AT_S:
 		shake = 1.0 if floori(_age_s * SHAKE_STEPS_S) % 2 == 0 else -1.0
-	var reach: float = clampf(maxf(absf(toward.x), absf(toward.y)) / 2.0 - HALF_PX, HALF_PX, REACH_PX)
-	return (way * reach + Vector2(shake, UP_PX - up)).round()
+	var middle: float = maxf(absf(toward.x), absf(toward.y)) / 2.0 - (HALF_PX if beats == 0 else 0.0)
+	var reach: float = clampf(middle, HALF_PX, REACH_PX)
+	return (way * reach + Vector2(shake, UP_PX - up - LEVEL_PX * float(beats))).round()
 
 
 func _draw() -> void:

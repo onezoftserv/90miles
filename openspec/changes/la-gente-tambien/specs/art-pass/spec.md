@@ -161,7 +161,7 @@ A quick-chat phrase SHALL move the body of the player who says it, on every peer
 - **THEN** their body hops once, as it would with others there
 
 ### Requirement: Friends at play are seen playing
-Two players at rock, paper, scissors SHALL be drawn face to face on every peer, each beating time with its fist while the hands are chosen and holding its hand out as both show, with the stone, the sheet or the scissors over it; the one that is beaten shakes and goes under, the loser's shoulders fall and the winner jumps. A draw begins again, and it ends at once when the game does. A thing thrown to somebody whose hands are busy SHALL make them start as it comes down on them. It is drawing only: nobody is held, moved or hurt, nothing more is sent, and it settles nothing. With one player there is nobody to play with and nothing is drawn.
+Two players at rock, paper, scissors SHALL be drawn face to face on every peer, each beating time with its fist while the hands are chosen and holding its hand out as both show, with the stone, the sheet or the scissors over it, the one that wins held higher than the one it beats; that one shakes and goes under, the loser's shoulders fall and the winner jumps. A draw begins again, and it ends at once when the game does. A thing thrown to somebody whose hands are busy SHALL make them start as it comes down on them. It is drawing only: nobody is held, moved or hurt, nothing more is sent, and it settles nothing. With one player there is nobody to play with and nothing is drawn.
 
 #### Scenario: Paper against stone
 - **GIVEN** a host and a client at rock, paper, scissors
