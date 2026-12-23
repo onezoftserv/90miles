@@ -96,7 +96,7 @@ func test_a_solo_player_behind_the_hut_shows_through_it() -> void:
 	var behind: PackedVector3Array = shade.points_behind()
 	assert_true(_holds(behind, body.global_position), "whoever stands behind the wall is one of its points: %s" % [behind])
 	var look := hut.material as ShaderMaterial
-	assert_eq(look.get_shader_parameter(&"foot"), hut.global_position.y, "and the picture knows its own foot")
+	assert_eq(look.get_shader_parameter(&"foot"), hut.global_position.y + SeeThrough.BEHIND_PX, "and it opens from its own foot on")
 	body.global_position = hut.global_position + Vector2(0.0, TILE * 1.5)
 	assert_false(_holds(shade.points_behind(), body.global_position), "in front of it, it stays whole")
 	body.global_position = hut.global_position + Vector2(0.0, -TILE * 12.0)
