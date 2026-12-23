@@ -86,6 +86,39 @@ func test_solo_the_talk_and_the_trade_go_on_from_there() -> void:
 		assert_ne(keeper.trade._decide(1, CAMP, 0, &"rope"), TradeRules.Answer.NOT_NOW, "and swap")
 
 
+# Talking holds the button only for the greeting: while it does, the hands and the eyes are on that one.
+func test_solo_the_player_faces_the_one_they_talk_to() -> void:
+	await _land()
+	for mate: BalseroMate in _mates():
+		body.global_position = _beyond(mate)
+		body.interaction_hold.target = lead.interactable
+		body.interaction_hold.completed = false
+		body.interaction_hold.progress_s = 0.1
+		lead.interactable.hold_time_s = 1.0
+		assert_eq(BodyTask.of(body).at, mate.global_position, "%s" % mate.name)
+		assert_eq(WorkShown.to_net(body.interaction_hold, body)[1], mate.global_position, "and on everyone's screen")
+
+
+func test_solo_nobody_walks_off_from_who_talks_to_them() -> void:
+	await _land()
+	var camp := keeper.balseros.camp_of(CAMP)
+	var mate: BalseroMate = _mates()[0]
+	body.global_position = _beyond(mate)
+	camp.wait_s = 0.0
+	for step: int in 20:
+		keeper.balseros.step(STEP_S)
+	assert_null(camp.trip, "somebody is beside them")
+	body.global_position = lead.global_position + Vector2(-2000.0, -2000.0)
+	keeper.balseros.step(STEP_S)
+	assert_not_null(camp.trip, "and off they go once alone")
+	assert_true(mate.is_walking())
+	for step: int in 10:
+		mate.step(STEP_S)
+	var way: PackedVector2Array = mate.way_left()
+	assert_eq(way[0], mate.position, "what is left of it, from where they are")
+	assert_eq(way[-1] + lead.position, camp.trip.path[-1])
+
+
 func test_solo_nobody_talks_where_nobody_stands() -> void:
 	await _land()
 	var checked: int = 0

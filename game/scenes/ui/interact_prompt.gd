@@ -387,13 +387,17 @@ static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, lo
 	return shown
 
 
-## con-algo-en-la-mano (inventory-hud "The land side says where she sails from"): the line the prompt of `raft`'s
-## work adds while the goal is to set off and `player` could, for the launch answers only on the raft.
+## con-algo-en-la-mano (inventory-hud "The raft's work says where she sails from"): the line the prompt of `raft`'s
+## work, or of a job laid there, adds while the goal is to set off and her launch waits for nothing of `player`'s.
+## The launch answers only round her own cell, one end of a raft six tiles long, so the line says which way that is.
 static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	if player == null or run_session == null or raft.launch_waits(player):
 		return PackedStringArray()
 	var goal := Objective.from(run_session, run_session.peer_of(player), null, words, locale)
-	return PackedStringArray([words.line(&"raft_board", locale)]) if goal.step == Objective.Step.LAUNCH else PackedStringArray()
+	if goal.step != Objective.Step.LAUNCH:
+		return PackedStringArray()
+	var way: Vector2i = CreatureNav.cell_of(raft.global_position) - CreatureNav.cell_of(player.global_position)
+	return PackedStringArray([words.line(&"raft_board", locale) % words.line(VariantWatch.heading_key(way), locale)])
 
 
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
@@ -672,6 +676,8 @@ func tick(delta: float) -> void:
 		var laid := site as RaftJob
 		if laid != null and is_instance_valid(laid.raft) and laid.raft.wont_sail():
 			shown.append(CrossingText.pick(CrossingText.standard().raft_refused, _locale()))
+		elif laid != null and is_instance_valid(laid.raft):
+			shown.append_array(board_lines(laid.raft, body, session, text, _locale()))
 		shown.append_array(build_lines(site, body, text, _locale(), bar))
 		_bar_value = bar[0]
 	# dicho-a-tiempo: a palm that has given its last coconut says so before anybody climbs it.
@@ -777,7 +783,7 @@ func _goes_on() -> bool:
 
 
 func _can_show() -> bool:
-	if not is_instance_valid(body) or body.left_island or body.downed or screen_shown:
+	if not is_instance_valid(body) or body.left_island or body.downed or body.captive or screen_shown:
 		return false
 	# la-ficha-en-alto: at the dominoes table any key gets the player up, so nothing else is offered on E.
 	if body.rest_state != 0:

@@ -1,8 +1,8 @@
 extends GutTest
 ## con-algo-en-la-mano with exactly 1 player, offline, on the coast cay (inventory-hud "Choosing a recipe",
-## "The land side says where she sails from"): at the bench a build nobody can begin is dimmed and refused, and
-## leaves no empty site in front of it; beside a raft that is ready to go, the prompt of its work says where to
-## stand to set off, and only while the goal is to set off.
+## "The raft's work says where she sails from"): at the bench a build nobody can begin is dimmed and refused, and
+## leaves no empty site in front of it; on and beside a raft that is ready to go, the prompt of its work says which
+## way the launch is, and only while the goal is to set off.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -10,7 +10,11 @@ const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const COAST_CAY: IslandLayoutData = preload("res://resources/islands/coast_cay.tres")
 const STEP_S: float = 0.1
 const NIGHT_S: float = 450.0
-const ABOARD: String = "Pa' zarpar, súbete a la balsa."
+const ABOARD: String = "Pa' zarpar, párate más al %s."
+const WAYS: Dictionary[String, Vector2i] = {
+	"norte": Vector2i(0, -1), "sur": Vector2i(0, 1), "este": Vector2i(1, 0), "oeste": Vector2i(-1, 0),
+	"noreste": Vector2i(1, -1), "noroeste": Vector2i(-1, -1), "sureste": Vector2i(1, 1), "suroeste": Vector2i(-1, 1),
+}
 
 var session: CoopSession
 var hud: RunHud
@@ -134,20 +138,117 @@ func _prompt_at(spot: Vector2) -> PackedStringArray:
 	return hud.prompt.lines()
 
 
-func test_solo_the_land_side_says_where_to_set_off_from() -> void:
+# The way the prompt sends whoever would set off from where they stand, as a step; ZERO when it does not say.
+func _way_said() -> Vector2i:
+	for line: String in hud.prompt.lines():
+		for heading: String in WAYS:
+			if line == ABOARD % heading:
+				return WAYS[heading]
+	return Vector2i.ZERO
+
+
+# Every cell of the raft as she lies drawn, and those a hand's reach off her.
+func _on_her_and_beside() -> Array[Vector2i]:
+	var deck: Array[Vector2i] = RaftBed.under(session.terrain, CreatureNav.cell_of(raft.global_position))
+	assert_eq(deck.size() % 6, 0, "six tiles long")
+	var cells: Array[Vector2i] = []
+	for cell: Vector2i in deck:
+		for step: Vector2i in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if not cells.has(cell + step):
+				cells.append(cell + step)
+	return cells
+
+
+# Follows what the prompt says from `cell`, a cell at a time, until the button is the launch's.
+func _walk_to_the_launch(cell: Vector2i) -> void:
+	var at: Vector2i = cell
+	for step: int in 9:
+		_prompt_at(IslandLayout.cell_center(at))
+		if hud.prompt.target == raft.interactable:
+			return
+		assert_same(hud.prompt.target, raft.work_point, "from %s, at %s" % [cell, at])
+		var way: Vector2i = _way_said()
+		assert_ne(way, Vector2i.ZERO, "from %s, at %s it says where: %s" % [cell, at, hud.prompt.lines()])
+		if way == Vector2i.ZERO:
+			return
+		at += way
+	fail_test("from %s it never got to where she sails from" % cell)
+
+
+func test_solo_from_anywhere_on_her_it_leads_to_the_launch() -> void:
 	_ashore(100.0)
-	var beside: PackedStringArray = _prompt_at(raft.work_point.global_position)
-	assert_same(hud.prompt.target, raft.work_point, "the land side offers her work")
-	assert_true(beside.has(ABOARD), "%s" % beside)
+	assert_eq(session.peer_ids().size(), 1, "exactly one player")
+	var asked: int = 0
+	for cell: Vector2i in _on_her_and_beside():
+		_prompt_at(IslandLayout.cell_center(cell))
+		if hud.prompt.target == raft.work_point:
+			asked += 1
+			_walk_to_the_launch(cell)
+	assert_gt(asked, 10, "her work has the button on most of her")
 	var on_her: PackedStringArray = _prompt_at(raft.global_position)
-	assert_same(hud.prompt.target, raft.interactable, "and on her, the launch")
-	assert_false(on_her.has(ABOARD), "%s" % on_her)
+	assert_same(hud.prompt.target, raft.interactable, "at her own cell, the launch")
+	assert_eq(_way_said(), Vector2i.ZERO, "%s" % on_her)
+
+
+# This reef's raft leans east and is worked from the south; nothing else lies about her.
+func test_solo_the_same_on_a_raft_that_leans_the_other_way() -> void:
+	var rig := PeopleRig.new(self, "test_con_algo_en_la_mano_solo")
+	rig.before()
+	ChainVariants.unpin_all()
+	SetPieceSites.unpin_all()
+	NpcPlacement.unpin_all()
+	var shell: GameShell = rig.shell(7)
+	await rig.go_to(shell, 5)
+	WeatherManager.sky.start_at(NIGHT_S)
+	WeatherManager.stop()
+	session = shell.session
+	hud = shell.hud
+	body = session.body(1)
+	body.set_physics_process(false)
+	body.player_input.enabled = false
+	shell.travel.island.beach_raft(100.0)
+	raft = session.get_node_or_null("Raft") as Raft
+	assert_eq(StructureArt.land_side(session.terrain, CreatureNav.cell_of(raft.position)), 1)
+	var asked: int = 0
+	for cell: Vector2i in RaftBed.under(session.terrain, CreatureNav.cell_of(raft.position)):
+		_prompt_at(IslandLayout.cell_center(cell))
+		if hud.prompt.target == raft.work_point:
+			asked += 1
+			_walk_to_the_launch(cell)
+	assert_gt(asked, 10, "her work has the button on most of her")
+	rig.after()
 
 
 func test_solo_nothing_of_it_while_the_goal_is_another() -> void:
 	_ashore(40.0)
-	assert_false(_prompt_at(raft.work_point.global_position).has(ABOARD), "a loose raft: mend her")
+	_prompt_at(raft.work_point.global_position)
+	assert_eq(_way_said(), Vector2i.ZERO, "a loose raft: mend her")
 	raft.integrity = 10.0
-	assert_false(_prompt_at(raft.work_point.global_position).has(ABOARD), "one that won't sail")
+	_prompt_at(raft.work_point.global_position)
+	assert_eq(_way_said(), Vector2i.ZERO, "one that won't sail")
 	raft.integrity = 100.0
-	assert_true(_prompt_at(raft.work_point.global_position).has(ABOARD))
+	_prompt_at(raft.work_point.global_position)
+	assert_ne(_way_said(), Vector2i.ZERO)
+
+
+# A fitting laid on her that nothing in the bag goes into holds nobody back, and takes the button from her work.
+func test_solo_a_job_nobody_can_go_on_with_says_it_too() -> void:
+	_ashore(100.0)
+	body.global_position = raft.work_point.global_position
+	hud.craft_list.open_raft(raft)
+	var row: int = _row("Toldo")
+	assert_true(hud.craft_list.choose(row), "a raft that can sail takes the job with nothing for it")
+	assert_not_null(raft.job)
+	_prompt_at(raft.work_point.global_position)
+	assert_same(hud.prompt.target, raft.job.interactable)
+	assert_ne(_way_said(), Vector2i.ZERO, "%s" % hud.prompt.lines())
+	body.inventory.add(raft.job.recipe.inputs.keys()[0], 1)
+	_prompt_at(raft.work_point.global_position)
+	assert_eq(_way_said(), Vector2i.ZERO, "with something for it in the bag, the work comes first")
+
+
+func test_solo_whoever_the_guard_leads_away_reads_no_prompt() -> void:
+	_ashore(100.0)
+	assert_gt(_prompt_at(raft.work_point.global_position).size(), 0)
+	body.captive = true
+	assert_eq(_prompt_at(raft.work_point.global_position).size(), 0, "their hands are tied")

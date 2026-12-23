@@ -63,6 +63,13 @@ func is_walking() -> bool:
 	return _next < _path.size()
 
 
+## con-algo-en-la-mano: where it is and what is left of its walk, in its parent's space.
+func way_left() -> PackedVector2Array:
+	var way: PackedVector2Array = _path.slice(_next)
+	way.insert(0, position)
+	return way
+
+
 ## Walks along `path` (its parent's space) at `tiles_s`, showing `icon` over its hands (null: nothing).
 func walk(path: PackedVector2Array, tiles_s: float, icon: Texture2D) -> void:
 	_path = path
