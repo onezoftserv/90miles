@@ -19,3 +19,4 @@
 - [x] 17. The tide that comes up round somebody who stands still takes their name down with their head; a test in `test_del_agua_segunda_mirada_solo.gd`
 - [x] 18. Who turns: the launch and the jet ski from the stern and the bow (`patrol_boat_ends.png`, `jet_ski_ends.png`, `PatrolLook.view`), a front view for the dogs, the hutía, the rat, the iguana and El Viejo; two tests in `test_del_agua_segunda_mirada_solo.gd`
 - [x] 19. What goes over the side flies, splashes, floats at its water line and sinks (`AdriftPoint`); three tests in `test_adrift_point.gd`
+- [x] 20. A last reading (2 faults, on a client: whom a strike landed on, what goes over the side before its first frame), each with a test

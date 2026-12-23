@@ -2323,6 +2323,10 @@ func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
 	add_child(puff)
 	puff.global_position = at
+	# la-pantalla-responde: the body may go before its last health comes. Its bar knows how it went.
+	var gone := entities.get_node_or_null(NodePath(who)) as Creature if not _is_unsafe_node_name(who) else null
+	if gone != null:
+		gone.slain = true
 	# The host counted it where it died. A client counts only a kind it knows.
 	if not multiplayer.is_server() and not id.is_empty() and _catalog().has_entry(&"creatures", StringName(id)):
 		run_record.count_kill(StringName(id))

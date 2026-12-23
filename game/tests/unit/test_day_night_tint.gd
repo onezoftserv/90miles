@@ -57,6 +57,23 @@ func test_solo_a_warning_already_told_shows_its_clouds_at_once() -> void:
 	assert_eq(line.bank_at().y, 0.0)
 
 
+# A run gone on with: its HUD is there first, and then the sky it had, under the page that opens on it.
+func test_solo_a_sky_that_comes_under_the_page_is_there_when_it_opens() -> void:
+	var fade := (load("res://scenes/shell/screen_fade.tscn") as PackedScene).instantiate() as ScreenFade
+	add_child_autofree(fade)
+	fade.set_process(false)
+	fade.opening = true
+	sky.start_at(200.0)
+	var line := HorizonLine.new()
+	line.sky = sky
+	add_child_autofree(line)
+	line._process(0.016)
+	assert_false(line.visible)
+	sky.weather.warn_weather(&"squall")
+	line._process(0.016)
+	assert_eq(line.bank_at().y, 0.0, "already down")
+
+
 # --- art-mood-pass C33a ("A readable night and dusk", design D1): properties, not numbers, because
 # the tints are provisional data (weather-daynight "Calm and squall data") ---
 

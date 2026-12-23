@@ -35,7 +35,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	var warned: bool = sky.horizon_line_visible()
 	var real_s: float = EarClock.s(delta)
-	_down = move_toward(_down, 1.0 if warned else 0.0, real_s / (COME_S if warned else LIFT_S))
+	# A run gone on with has its sky after its HUD: until its first picture is seen nothing comes down.
+	_down = float(warned) if ScreenFade.opens_over(self) else move_toward(_down, 1.0 if warned else 0.0, real_s / (COME_S if warned else LIFT_S))
 	visible = warned or _down > 0.0
 	if not visible:
 		return

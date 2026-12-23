@@ -528,6 +528,21 @@ func test_no_button_of_the_summary_takes_a_press_in_the_dark() -> void:
 	assert_true(summary.accepts_presses(), "it takes them as it comes up")
 
 
+# The one a guest is shown when the run they lost their line to is over for them.
+func test_the_summary_of_a_run_cut_short_waits_for_the_dark_too() -> void:
+	var shell := _shell()
+	var made := RunSummary.new()
+	made.entries = [{"name": "Yuni", "dead": false, "cause": &"", "cause_label": "", "line": "", "line_id": &"", "peer": 1, "route": "", "route_id": &""}] as Array[Dictionary]
+	shell._cut = made
+	shell.fade.cover(Color.BLACK)
+	shell._show_cut()
+	var summary := shell.screen as SummaryScreen
+	now_s += 1.0
+	assert_true(shell.fade.is_dark())
+	assert_false(summary.accepts_presses(), "nobody has seen it")
+	assert_true(summary.turn_page.is_valid())
+
+
 func _landed() -> RunSummary:
 	var made := RunSummary.new()
 	made.landed = true

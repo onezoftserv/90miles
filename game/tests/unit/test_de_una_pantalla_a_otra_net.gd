@@ -2,7 +2,7 @@ extends GutTest
 ## de-una-pantalla-a-otra (ui-shell "A run begins and ends on a page turned") with two real shells over ENet
 ## on localhost (ShellHarness): each peer turns its own page, and nobody waits for another's. With the
 ## host's fade standing still over a dark screen, the client's run starts, its page clears, its run ends on
-## its own summary, and the host's "Otra vez" takes it to the new lobby.
+## its own summary, and after the host's "Otra vez" it goes to the new lobby when it is done reading.
 
 const SEEDS: Array[int] = [101, 202, 303]
 
@@ -54,5 +54,12 @@ func test_nobody_waits_for_a_teammates_page() -> void:
 	assert_eq(host.fade.phase, ScreenFade.Phase.OUT, "under its page, which stands still")
 	var there := func() -> bool:
 		return papo.flow == GameShell.Flow.LOBBY and papo.session != null and papo.session.get_instance_id() != old_session
-	assert_true(await shells.wait(there), "and the client is in it")
-	assert_true(await shells.wait(func() -> bool: return not papo.fade.is_busy()), "on a page of its own that clears")
+	var reading := papo.screen as SummaryScreen
+	assert_true(await shells.wait(func() -> bool: return reading.restart_button.visible), "the client is called")
+	assert_eq(papo.screen, reading, "and reads on")
+	assert_false(papo.fade.is_busy(), "with no page turned under them")
+	reading.shown_at_s -= SummaryScreen.ACCEPT_DELAY_S
+	reading.restart_button.pressed.emit()
+	assert_true(there.call(), "in the new lobby when they say so")
+	assert_true(papo.fade.is_busy(), "on a page of their own")
+	assert_true(await shells.wait(func() -> bool: return not papo.fade.is_busy()), "that clears")

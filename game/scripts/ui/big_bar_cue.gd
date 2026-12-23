@@ -12,11 +12,14 @@ const GROW_STEPS: int = 6
 const LEAVE_S: float = 0.3
 const LEAVE_STEPS: int = 3
 const LOST_COLOR: Color = HudStyle.CREAM
-## Less than this at once is a bar running down (the hurricane's time), not a blow.
+## Less than this at once is no blow.
 const MIN_BLOW: float = 0.004
 ## How far to the right of its place the face is drawn, one value a step of HudPop's.
 const FLINCH: PackedFloat32Array = [-2.0, -2.0, -1.0]
 const LUNGE: PackedFloat32Array = [1.0, 2.0, 2.0, 1.0]
+
+## Whether a bar that drops was hit. The hurricane's is time: it runs down, in jumps on a client while the host sleeps.
+var takes_blows: bool = true
 
 var _trail: LossTrail = LossTrail.new()
 var _on: bool = false
@@ -32,7 +35,7 @@ var _face_age_s: float = INF
 
 ## One frame of a bar that is `on` or not, at `share` and saying `line`: whether anything is drawn.
 func step(delta: float, on: bool, share: float, line: String) -> bool:
-	var blow: bool = share < _share - MIN_BLOW
+	var blow: bool = takes_blows and share < _share - MIN_BLOW
 	if on and not _on:
 		if not _drawn:
 			_age_s = 0.0

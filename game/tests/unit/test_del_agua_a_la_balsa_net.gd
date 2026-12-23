@@ -91,6 +91,40 @@ func test_who_joins_while_the_host_swims_sees_a_swimmer_and_no_fall() -> void:
 
 # --- on a crossing: a mirror that is told only what the host sends ------------------------------
 
+# The shark a client draws goes along the host's clock: it is still on its circle, beside one swimmer, when the word
+# comes that it struck another.
+func test_a_strike_is_drawn_on_the_one_it_landed_on() -> void:
+	var host := net.add_host(_beach)
+	var client := await net.join(_beach)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var circled := client.body(CoopSession.HOST_ID)
+	var bitten := net.own_body(client)
+	var at: Vector2 = Vector2(280.0, 120.0)
+	for body: PlayerBody in [circled, bitten]:
+		body.auto_advance = false
+		body.set_physics_process(false)
+		body.movement_state = MovementStep.Move.SWIM
+	circled.position = at
+	bitten.position = at + Vector2(24.0, 0.0)
+	host.spawn_creature(GameState.content.get_entry(&"creatures", &"reef_shark") as CreatureData, at)
+	assert_true(await wait_until(func() -> bool: return client.entities.get_child_count() == 1, TIMEOUT_S))
+	var theirs := client.entities.get_child(0) as Creature
+	await wait_physics_frames(2)
+	theirs.set_physics_process(false)
+	circled.position = at
+	bitten.position = at + Vector2(24.0, 0.0)
+	var swim := (theirs.get_node(^"Look") as CreatureLook).swim
+	theirs.position = at
+	theirs.net_position = at
+	assert_eq(swim._struck(theirs), circled)
+	theirs.net_position = at + Vector2(24.0, 0.0)
+	assert_eq(theirs.position, at, "it is drawn where it was")
+	assert_eq(swim._struck(theirs), bitten, "and its jaws go to the one it struck")
+
+
 func _pair(beats: Array[RefCounted] = []) -> Array[Crossing]:
 	var pair: Array[Crossing] = []
 	for index: int in 2:

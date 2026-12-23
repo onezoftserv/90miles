@@ -146,7 +146,8 @@ func refresh(crossing: Crossing) -> void:
 		var id: int = entry["id"]
 		afloat.append(id)
 		var point := _points.get(id) as AdriftPoint
-		if not is_instance_valid(point):
+		var is_new: bool = not is_instance_valid(point)
+		if is_new:
 			point = AdriftPoint.new()
 			point.crossing = crossing
 			point.overboard = self
@@ -160,6 +161,9 @@ func refresh(crossing: Crossing) -> void:
 		point.draw_offset = Vector2(0.0, tuning.reach_in_tiles * Crossing.TILE_PX)
 		point.global_position = position_of(crossing, entry) - point.draw_offset
 		point.enabled = not crossing.finished
+		if is_new:
+			# A client's is drawn before its first frame: it is in the hands already.
+			point.step(0.0)
 	for id: int in _points.keys():
 		if not afloat.has(id):
 			if is_instance_valid(_points[id]):

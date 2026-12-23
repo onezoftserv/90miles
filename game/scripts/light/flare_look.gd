@@ -98,7 +98,10 @@ func at() -> Vector2:
 
 # The hand it left, from the light's place (LightKeeper says whose); INF when nobody here threw it.
 func _hand_it_left() -> Vector2:
-	return to_local(spot.stands_on.global_position) + HAND if is_instance_valid(spot.stands_on) else Vector2.INF
+	if not is_instance_valid(spot.stands_on):
+		return Vector2.INF
+	var body := spot.stands_on as PlayerBody
+	return to_local(spot.stands_on.global_position + (body.drawn_off if body != null else Vector2.ZERO)) + HAND
 
 
 func _burn_frame() -> Texture2D:

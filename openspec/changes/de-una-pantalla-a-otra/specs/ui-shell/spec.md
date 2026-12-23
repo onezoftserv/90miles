@@ -21,7 +21,7 @@ In the game itself, every change between a menu and a run SHALL go through the s
 #### Scenario: Nobody waits for a teammate's page
 - **GIVEN** a host and a client, the host's fade standing still over a dark screen
 - **WHEN** the run starts, ends, and the host picks "Otra vez"
-- **THEN** the client's run, summary and new lobby come when they always did, each on a page of its own that clears
+- **THEN** the client's run, summary and new lobby come when they always did, each on a page of its own that clears; one still reading their summary has no page turned under them, and goes on a page of their own at "Al bote"
 
 #### Scenario: The same run under it
 - **GIVEN** the same solo run started twice from one seed, with and without a page

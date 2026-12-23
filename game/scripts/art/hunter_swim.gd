@@ -122,14 +122,16 @@ func _likely(creature: Creature) -> PlayerBody:
 	return best
 
 
-# Whom it struck: the one it rushed at, unless the strike left it beside somebody else. One it killed counts.
+# Whom it struck: the one it rushed at, unless the strike left it beside somebody else. One it killed counts. By the
+# place that came with the strike: a client still draws it on its circle, behind the host's word.
 func _struck(creature: Creature) -> PlayerBody:
-	if is_instance_valid(_who) and _who.global_position.distance_to(creature.global_position) <= STRUCK_PX:
+	var there: Vector2 = creature.global_position + creature.net_position - creature.position
+	if is_instance_valid(_who) and _who.global_position.distance_to(there) <= STRUCK_PX:
 		return _who
 	var best: PlayerBody = null
 	var least: float = STRUCK_PX
 	for body: PlayerBody in _swimmers(creature):
-		var gap: float = body.global_position.distance_to(creature.global_position)
+		var gap: float = body.global_position.distance_to(there)
 		if gap <= least:
 			least = gap
 			best = body

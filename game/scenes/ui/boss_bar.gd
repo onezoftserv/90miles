@@ -74,7 +74,7 @@ func _process(delta: float) -> void:
 
 
 func _raging() -> bool:
-	return share < TigerHunt.RAGE_SHARE
+	return plate.notch >= 0.0 and share < plate.notch
 
 
 # la-pantalla-responde: what the window draws follows what it reads in its own time.
@@ -97,7 +97,7 @@ func _exit_tree() -> void:
 	var creature := get_parent() as Creature
 	if creature == null or creature.data == null or not shown or creature.get_parent() == null:
 		return
-	var left: float = clampf(creature.health_left / maxf(float(creature.data.health), 1.0), 0.0, 1.0)
+	var left: float = 0.0 if creature.slain else clampf(creature.health_left / maxf(float(creature.data.health), 1.0), 0.0, 1.0)
 	var last_plate: BossPlate = plate.twin()
 	last_plate.say(plate.title, line if left > 0.0 else "", left, plate.mood if left > 0.0 else BossPlate.Mood.OUT, false)
 	_say_goodbye.call_deferred(creature.get_parent().get_instance_id(), last_plate)

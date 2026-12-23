@@ -13,3 +13,4 @@
 - [x] 11. `test_la_pantalla_responde_solo.gd` (1 player), `test_la_pantalla_responde_net.gd` (host and client), and the tests of the pieces touched
 - [x] 12. Watched in the running game, before and after, ashore and at sea, with and without "Reducir destellos"
 - [x] 13. A boss's face flinches and lunges, and a squall's clouds come down, move and lift
+- [x] 14. A last reading (6 faults: a boss that dies mid bite, a bar that never saw its last blow, a boss that cannot be enraged, the hurricane's time in jumps, a squall gone on with, a friend's bubble), each with a test

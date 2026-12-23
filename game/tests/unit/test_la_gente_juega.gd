@@ -212,7 +212,12 @@ func test_a_pitch_nobody_swings_at_ends_in_their_hands() -> void:
 	_draw(0.3)
 	ball.step(bate.tuning.pitch_s + 0.01)
 	assert_eq(ball.position, session.body(HOST).position, "it goes where they stand now")
+	session.body(HOST).drawn_off = Vector2(5.0, -3.0)
+	ball.step(0.0)
+	assert_eq(ball.position, session.body(HOST).position + Vector2(5.0, -3.0), "a friend's hands are where they are drawn")
+	session.body(HOST).drawn_off = Vector2.ZERO
 	assert_false(ball.is_queued_for_deletion(), "a late swing still reaches it")
+	assert_eq(ball.stays_s, bate.tuning.foul_s, "and no line to wait for, alone")
 	ball.step(bate.tuning.foul_s)
 	assert_true(ball.is_queued_for_deletion())
 	await wait_process_frames(1)

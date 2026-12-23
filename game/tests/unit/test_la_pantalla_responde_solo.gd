@@ -574,6 +574,38 @@ func test_solo_a_slain_bosss_bar_says_goodbye_and_leaves_nothing() -> void:
 	assert_null(_last_bar(), "gone")
 
 
+func test_solo_a_boss_that_dies_mid_bite_ends_with_no_lunge() -> void:
+	var plate := BossPlate.new()
+	plate.say("El tigre", "Muerde", 0.1, BossPlate.Mood.ABOUT_TO_HURT, true)
+	plate.answer(1.0, true)
+	plate.answer(1.0, true)
+	var last: BossPlate = autofree(plate.twin())
+	plate.free()
+	assert_eq([last.title, last.line, last.share, last.mood, last.warned], ["El tigre", "Muerde", 0.1, BossPlate.Mood.ABOUT_TO_HURT, true], "it goes on from what it showed")
+	last.say("El tigre", "", 0.0, BossPlate.Mood.OUT, false)
+	last.answer(HudPop.STEP_S, true)
+	assert_lte(last.cue.face_px(), 0.0, "a blow, and no jaws that open")
+
+
+func test_solo_only_a_boss_that_can_be_enraged_shakes() -> void:
+	var body := _run()
+	body.player_input.enabled = true
+	var data := GameState.content.get_entry(&"creatures", &"el_viejo") as CreatureData
+	assert_false(data.bar_lines.has(BossBar.ENRAGED))
+	var viejo := session.spawn_creature(data, session.to_local(body.global_position + Vector2(40.0, 40.0)))
+	viejo.set_physics_process(false)
+	var bar := viejo.get_node(NodePath(BossBar.NODE_NAME)) as BossBar
+	bar.set_process(false)
+	watch_signals(bar)
+	bar._process(FRAME_S)
+	assert_true(bar.shown)
+	viejo.health_left = data.health * 0.3
+	bar._process(FRAME_S)
+	assert_almost_eq(bar.share, 0.3, 0.01)
+	assert_signal_not_emitted(bar, "raged")
+	assert_eq(_offset(bar.plate), Vector2.ZERO)
+
+
 func _last_bar() -> BossBar:
 	for child: Node in session.entities.get_children(true):
 		if child is BossBar and not child.is_queued_for_deletion():
@@ -618,13 +650,16 @@ func test_solo_a_bar_that_goes_thins_in_steps() -> void:
 
 
 func test_solo_the_hurricanes_time_running_down_is_no_blow() -> void:
-	var cue := BigBarCue.new()
+	var cue: BigBarCue = (autofree(StormBar.new()) as StormBar).plate.cue
 	for i: int in 60:
 		cue.step(FRAME_S, true, 1.0 - 0.0001 * i, "Sube el mar")
 	assert_false(cue._trail.is_running())
-	cue.step(FRAME_S, true, 0.992, "Baja el mar")
+	cue.step(FRAME_S, true, 0.95, "Sube el mar")
+	assert_false(cue._trail.is_running(), "nor is a jump of it, with the host asleep")
+	assert_eq(cue.face_px(), 0.0)
+	cue.step(FRAME_S, true, 0.95, "Baja el mar")
 	assert_eq(cue.line_rise(), HudPop.POP[0], "its new line pops")
-	cue.step(FRAME_S, false, 0.992, "Baja el mar")
+	cue.step(FRAME_S, false, 0.95, "Baja el mar")
 	assert_eq(cue.alpha(), 0.75, "and it goes with no wait")
 
 
@@ -784,6 +819,10 @@ func test_solo_a_plate_with_a_long_way_to_go_is_there_as_soon() -> void:
 	for i: int in 6:
 		bubble._walk(FRAME_S)
 	assert_eq(HudPop.offset_of(bubble.label), Vector2.ZERO, "and there within 0.15 s")
+	body.drawn_off = Vector2(9.0, -6.0)
+	bubble.refresh()
+	bubble._walk(FRAME_S)
+	assert_eq(HudPop.offset_of(bubble.label), Vector2.ZERO, "and a friend's figure and their words step together")
 
 
 func test_solo_a_cost_floats_clear_of_the_prompt() -> void:

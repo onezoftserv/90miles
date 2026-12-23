@@ -86,6 +86,11 @@ func twin() -> BossPlate:
 	other.size = size
 	other.face = face
 	other.notch = notch
+	other.title = title
+	other.line = line
+	other.share = share
+	other.mood = mood
+	other.warned = warned
 	other.cue = cue
 	cue = BigBarCue.new()
 	return other

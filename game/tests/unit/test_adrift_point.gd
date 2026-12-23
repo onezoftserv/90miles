@@ -33,6 +33,15 @@ func _point(crossing: Crossing) -> AdriftPoint:
 	return null
 
 
+# The same thing as whoever hears of it `seconds` after it went over makes it.
+func _told_of(crossing: Crossing, seconds: float) -> AdriftPoint:
+	_point(crossing).queue_free()
+	crossing.overboard._points.clear()
+	crossing.elapsed_s = float(crossing.overboard.adrift[0]["from_s"]) + seconds
+	crossing.overboard.refresh(crossing)
+	return _point(crossing)
+
+
 func test_solo_the_swimmer_is_not_offered_the_hold_and_a_rider_aboard_is() -> void:
 	var crossing := _adrift()
 	var point := _point(crossing)
@@ -75,10 +84,19 @@ func test_solo_it_flies_out_of_the_hands_and_falls_in() -> void:
 	assert_eq(point._marks.rings(), 1, "a ring opens where it fell")
 
 
+# A client's is made when the host's word comes, and may be drawn before it has had a frame of its own.
+func test_one_just_told_of_is_in_the_hands_before_its_first_frame() -> void:
+	var crossing := _adrift()
+	var point := _told_of(crossing, 0.0)
+	assert_true(point.in_the_air())
+	assert_eq(point.z_index, AdriftPoint.FLY_Z)
+	assert_eq(point.drawn_at(), (crossing.body_of(1).global_position + crossing.body_of(1).drawn_off + TakeFly.HANDS).round())
+
+
 func test_solo_whoever_comes_later_finds_it_afloat() -> void:
 	var crossing := _adrift()
-	var point := _point(crossing)
-	crossing.elapsed_s = float(crossing.overboard.adrift[0]["from_s"]) + 1.0
+	var point := _told_of(crossing, 1.0)
+	assert_eq(point.drawn_at(), point.floats_at())
 	point.step(CrossingRig.STEP_S)
 	assert_eq(point.drawn_at(), point.floats_at())
 	assert_true(point._marks == null, "with no splash of its own")

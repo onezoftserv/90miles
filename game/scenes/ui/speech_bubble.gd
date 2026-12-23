@@ -158,9 +158,10 @@ func _process(delta: float) -> void:
 
 
 # The drawing goes to the plate's new place instead of jumping there. Steps as small as the head's own
-# bob are closed in the frame they come.
+# bob are closed in the frame they come. How far a friend is drawn from their body is no move of the plate's.
 func _walk(delta: float) -> void:
-	var at: Vector2 = position + label.position
+	var speaker := get_parent() as PlayerBody
+	var at: Vector2 = position + label.position - (speaker.drawn_off if speaker != null else Vector2.ZERO)
 	if _was_at != Vector2.INF and _age_s > POP_S:
 		var before: Vector2 = _behind
 		_behind += _was_at - at

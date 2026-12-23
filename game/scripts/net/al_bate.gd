@@ -125,8 +125,18 @@ func is_coming() -> bool:
 
 ## Host: how late `peer_id`'s presses come, counted from when the host sent what they answer.
 func lag_s(peer_id: int) -> float:
+	return 0.0 if peer_id == CoopSession.HOST_ID else _round_trip_s(peer_id)
+
+
+# How long after a ball reaches `batter` this peer may still be told of a late swing at it: the host waits as long as
+# their line takes, and its word takes as long to come back.
+func _answer_s(batter: int) -> float:
+	return tuning.foul_s + (lag_s(batter) if multiplayer.is_server() else maxf(_round_trip_s(CoopSession.HOST_ID), Pelea.LINE_SLACK_S))
+
+
+func _round_trip_s(peer_id: int) -> float:
 	var peer := multiplayer.multiplayer_peer as ENetMultiplayerPeer
-	if peer_id == CoopSession.HOST_ID or peer == null:
+	if peer == null:
 		return 0.0
 	var line: ENetPacketPeer = peer.get_peer(peer_id)
 	return 0.0 if line == null else clampf(line.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME) / 1000.0, 0.0, MOST_LAG_S)
@@ -309,7 +319,7 @@ func show_pitch(pitcher: int, batter: int, item_id: String, nth: int) -> void:
 	_end_pitch(batter)
 	var fly := _draw_fly(StringName(item_id), giver.position + giver.drawn_off, to.position + to.drawn_off, tuning.pitch_s, tuning.hop_px * 0.5, to if batter == multiplayer.get_unique_id() else null)
 	fly.batter = to.get_node_or_null(^"Look") as PlayerLook
-	fly.stays_s = tuning.foul_s
+	fly.stays_s = _answer_s(batter)
 	if fly.batter != null:
 		var held := ToolVerbs.held_item(to) if multiplayer.is_server() or batter == multiplayer.get_unique_id() else null
 		if held == null or not tuning.bats.has(held.id):

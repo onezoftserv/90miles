@@ -55,7 +55,8 @@ func step(delta: float) -> void:
 		return
 	if is_instance_valid(batter):
 		# A pitch follows its batter, as the host's does.
-		to = (batter.get_parent() as Node2D).position
+		var body := batter.get_parent() as PlayerBody
+		to = body.position + body.drawn_off
 	position = from.lerp(to, progress()).round()
 	queue_redraw()
 

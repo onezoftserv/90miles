@@ -25,6 +25,7 @@ func _init() -> void:
 	name = NODE_NAME
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	plate.theme_type_variation = BossPlate.TIME_BAR
+	plate.cue.takes_blows = false
 	add_child(plate)
 
 

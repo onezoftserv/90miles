@@ -52,8 +52,10 @@ func test_a_client_sees_the_blow_and_the_last_of_a_bosss_bar() -> void:
 	assert_true(await wait_until(func() -> bool: return bar.share < 0.25, TIMEOUT_S), "the host's blow")
 	assert_true(bar.plate.cue._trail.is_running(), "its lost part shows")
 	assert_signal_emit_count(bar, "raged", 1)
-	tiger.queue_free()
+	assert_true(tiger.struck(data.health, null))
 	assert_true(await wait_until(func() -> bool: return _last_bar(client) != null, TIMEOUT_S), "the client's bar has its last moment too")
+	var last := _last_bar(client)
+	assert_eq([last.share, last.plate.mood, last.plate.line], [0.0, BossPlate.Mood.OUT, ""], "empty, its eyes shut")
 	assert_eq(client.entities.get_child_count(), 0, "and is no creature of the island")
 	assert_true(await wait_until(func() -> bool: return _last_bar(client) == null, TIMEOUT_S), "and leaves nothing")
 

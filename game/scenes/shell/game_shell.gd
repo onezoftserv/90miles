@@ -1101,11 +1101,12 @@ func _rematch() -> void:
 func _on_rematch_called() -> void:
 	if session == null or session.multiplayer.is_server():
 		return
-	turn_page()
 	_rematch_lobby = true
 	MenuSounds.say(MenuSoundTuning.Said.CALLED)
 	# al-bote: whoever is still reading how it went keeps their summary up, and goes when they are done.
 	var reading: SummaryScreen = screen as SummaryScreen if flow == Flow.SUMMARY else null
+	if reading == null:
+		turn_page()
 	_on_joining()
 	if reading == null:
 		show_lobby(false)
@@ -1119,6 +1120,7 @@ func _on_rematch_called() -> void:
 func _to_the_boat() -> void:
 	if session == null:
 		return
+	turn_page()
 	session.done_reading()
 	show_lobby(false)
 
@@ -1746,6 +1748,9 @@ func _show_cut() -> void:
 	# There is no run behind this one.
 	_backdrop.visible = true
 	summary.clock = clock
+	if turns_pages():
+		summary.turn_page = turn_page
+		summary.in_the_dark = fade.is_dark
 	summary.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
 	# They may have been in a lobby since, and spent some there.
 	made.count_points_left(summary.perfil)
