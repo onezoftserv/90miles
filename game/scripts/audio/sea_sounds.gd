@@ -6,6 +6,7 @@ extends Node
 ##   (RouteData.ride_voice): a motor's loop, or an oar, a breath or a dolphin again and again.
 ## - A hit, by what struck (sticks, a rock, a squall or a waterspout) and by what the vessel is (a car's tin),
 ##   apart from what its open leaks drain, which is no hit; the raft coming apart, floating again, and mended.
+## - con-el-oido-puesto: the vessel nearly gone, as its bar turns red, for everybody aboard.
 ## - A leak opening, running and plugged; each from where it is.
 ## - A rider going into the water, climbing back, tied down and let loose; louder for this peer's own.
 ## - a-su-tiempo: the weed that lets go of a hull and the water that closes over a wreck, as each is drawn.
@@ -42,6 +43,10 @@ var _drained: float = 0.0
 var _value: float = 0.0
 var _broken: bool = false
 var _refloated: bool = false
+# con-el-oido-puesto: what is left of the vessel falling to its last share, and the seconds until that is heard (below 0:
+# it is not).
+var _weak: ThresholdCue = null
+var _weak_in_s: float = -1.0
 # Its open leaks (id -> where), its riders' states, and the swells that had landed.
 var _leaks: Dictionary[int, Vector2] = {}
 var _states: Dictionary[int, int] = {}
@@ -74,6 +79,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	local_peer = peer_id
 	if tuning == null:
 		tuning = SeaSoundTuning.standard()
+	_weak = ThresholdCue.new(tuning.weak_share, tuning.weak_rearm_share)
 	out.bind(run_session, peer_id)
 	_dice.randomize()
 	_bound = true
@@ -95,6 +101,7 @@ func step(delta: float) -> void:
 		_seed(crossing)
 		return
 	var broke: bool = _step_hull(crossing)
+	_step_weak(crossing, delta)
 	_step_leaks(crossing)
 	_step_riders(crossing, broke)
 	_step_ropes(crossing, delta)
@@ -115,6 +122,9 @@ func _seed(crossing: Crossing) -> void:
 	_value = vessel.value
 	_broken = vessel.broken
 	_refloated = vessel.refloated
+	_weak.reset()
+	_weak_in_s = -1.0
+	_look_weak(vessel)
 	_leaks = _leaks_of(crossing)
 	_states.clear()
 	for peer: int in crossing.peers():
@@ -165,6 +175,29 @@ func _step_hull(crossing: Crossing) -> bool:
 	elif was - vessel.value - drained > tuning.hit_over:
 		out.play(hit_sound(crossing))
 	return broke
+
+
+# con-el-oido-puesto: the blow (or the leak) that leaves the vessel at its last is told a moment after it: everybody is
+# looking at the waves then. One that broke her has said it already, and a raft that floats again on her last planks is
+# good news.
+func _step_weak(crossing: Crossing, delta: float) -> void:
+	var vessel: VesselIntegrity = crossing.vessel_of(_ear_peer())
+	if not vessel.intact():
+		_weak.reset()
+		_weak_in_s = -1.0
+		return
+	if _look_weak(vessel):
+		_weak_in_s = tuning.weak_after_s
+	elif _weak_in_s >= 0.0:
+		_weak_in_s -= delta
+		if _weak_in_s <= 0.0:
+			_weak_in_s = -1.0
+			out.play(tuning.weak_id)
+
+
+# Whether `vessel` came down to its last share since the last look.
+func _look_weak(vessel: VesselIntegrity) -> bool:
+	return vessel.has_integrity() and _weak.observe(vessel.value / vessel.maximum)
 
 
 ## What a hit on `crossing`'s vessel now sounds like: by the beat that struck it, then by what the vessel is.

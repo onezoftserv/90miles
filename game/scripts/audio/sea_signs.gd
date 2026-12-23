@@ -11,8 +11,11 @@ extends Node
 ##   their instrument as people ashore talk (Habladera), once. The rest of the strip is the riders' own remark.
 ## - The stern line thrown, running and creaking as it loads, and a fish that got away.
 ## - What somebody held falling in, and sinking for good; a bottle uncorked; the stove put out, and a plate eaten.
+##   con-el-oido-puesto: and what went over the side for want of room in a bag.
 ## - The current taking the vessel east past the line's warning.
 ## - The last crossing's lights: Florida nearer and nearer, and the false ones buzzing for whoever believes them.
+##   con-el-oido-puesto: the moment the true ones come up, and each shore from where it is drawn, so as the vessel is
+##   paddled to one side they move over to the other.
 ## The first sight of a crossing only seeds. It writes nothing to the session, adds no synced property or RPC and
 ## never draws from the simulation's dice, so it never changes the simulation, and it works the same solo and
 ## offline.
@@ -61,12 +64,14 @@ var _creak: float = 1.0
 var _dropped: Dictionary[int, float] = {}
 var _sank: Dictionary[int, float] = {}
 var _plops: Dictionary[int, float] = {}
-# bota-algo: the newest stack thrown over the side that was heard (CrossingOverboard's ids only grow).
-var _last_thrown: int = 0
+# The newest thing afloat that was looked at (CrossingOverboard's ids only grow).
+var _last_adrift: int = 0
 var _bottle: int = 0
 var _doused_s: float = -1.0
 var _eaten_s: float = -1.0
 var _dragged: bool = false
+# con-el-oido-puesto: whether Florida's lights were up.
+var _shore_up: bool = false
 var _bound: bool = false
 
 
@@ -117,7 +122,7 @@ func step(delta: float) -> void:
 	_step_line(crossing, delta, fresh)
 	_step_overboard(crossing, delta, fresh)
 	_step_deck(crossing, fresh)
-	_step_shore(crossing)
+	_step_shore(crossing, fresh)
 
 
 func _forget() -> void:
@@ -131,7 +136,8 @@ func _forget() -> void:
 	_dropped.clear()
 	_sank.clear()
 	_plops.clear()
-	_last_thrown = 0
+	_last_adrift = 0
+	_shore_up = false
 
 
 # --- what to dodge --------------------------------------------------------------------------------
@@ -171,7 +177,12 @@ func _grown(from: float, near: float) -> float:
 
 # The side a lane beat bears down on, from the vessel.
 func _lane_side(crossing: Crossing, beat: CrossingBeat) -> float:
-	return clampf((beat.lane - crossing.steer.position) / maxf(tuning.lane_tiles, 0.1), -1.0, 1.0) * tuning.lane_pan
+	return _side_of_lane(crossing, float(beat.lane))
+
+
+# The side `lane` (tiles east of the line) lies on, from the vessel.
+func _side_of_lane(crossing: Crossing, lane: float) -> float:
+	return clampf((lane - crossing.steer.position) / maxf(tuning.lane_tiles, 0.1), -1.0, 1.0) * tuning.lane_pan
 
 
 # --- fins, the lookout and the mats ---------------------------------------------------------------
@@ -387,13 +398,20 @@ func _step_overboard(crossing: Crossing, delta: float, fresh: bool) -> void:
 		if _plops[peer] <= 0.0:
 			_plops.erase(peer)
 			_place_rider(tuning.plop_id, crossing, peer)
-	# bota-algo: a stack thrown over the side.
-	var last: int = _last_thrown
+	# bota-algo: a stack thrown over the side. con-el-oido-puesto: and what had no room in the bag (lay_afloat), a moment
+	# after the gift or the fish it was; what they held as they fell in is heard above already.
+	var last: int = _last_adrift
 	for entry: Dictionary in crossing.overboard.adrift:
-		if entry["thrown"] and int(entry["id"]) > last:
-			_last_thrown = maxi(_last_thrown, int(entry["id"]))
-			if not fresh:
-				_place_rider(tuning.plop_id, crossing, int(entry["owner"]))
+		if int(entry["id"]) <= last:
+			continue
+		_last_adrift = maxi(_last_adrift, int(entry["id"]))
+		var owner_peer: int = int(entry["owner"])
+		if fresh:
+			continue
+		if entry["thrown"]:
+			_place_rider(tuning.plop_id, crossing, owner_peer)
+		elif not is_equal_approx(float(entry["from_s"]), crossing.overboard.dropped_at.get(owner_peer, -1.0)):
+			_plops[owner_peer] = tuning.plop_after_s
 
 
 func _step_deck(crossing: Crossing, fresh: bool) -> void:
@@ -423,17 +441,23 @@ func _place_rider(id: StringName, crossing: Crossing, peer: int) -> void:
 
 # --- the last crossing's lights -------------------------------------------------------------------
 
-func _step_shore(crossing: Crossing) -> void:
+# con-el-oido-puesto: the lights are up once a run, and that is the sight of it. Both shores stand over a lane of the sea
+# (FalseShoreView): Florida dead ahead on the line, the false ones off it.
+func _step_shore(crossing: Crossing, fresh: bool) -> void:
 	var lights: FalseShore = crossing.fe
 	var body: PlayerBody = crossing.body_of(_ear_peer())
-	if not lights.true_shown(crossing):
+	var up: bool = lights.true_shown(crossing)
+	if up and not _shore_up and not fresh:
+		out.play(tuning.shore_seen_id, tuning.shore_seen_db, _side_of_lane(crossing, 0.0))
+	_shore_up = up
+	if not up:
 		out.ask(tuning.shore_id, 0.0)
 		out.ask(tuning.false_shore_id, 0.0)
 		return
 	var from_s: float = lights.window(crossing).x
-	out.ask(tuning.shore_id, _grown(tuning.shore_from, inverse_lerp(from_s, crossing.plan.length_s, crossing.elapsed_s)))
+	out.ask(tuning.shore_id, _grown(tuning.shore_from, inverse_lerp(from_s, crossing.plan.length_s, crossing.elapsed_s)), _side_of_lane(crossing, 0.0))
 	var fooled: bool = lights.false_shown(crossing) and is_instance_valid(body) and lights.believes(body.meters)
-	out.ask(tuning.false_shore_id, 1.0 if fooled else 0.0, lights.side(crossing) * tuning.lane_pan)
+	out.ask(tuning.false_shore_id, 1.0 if fooled else 0.0, _side_of_lane(crossing, lights.false_lane(crossing)))
 
 
 # The peer this one hears with: its own, or the teammate it watches.

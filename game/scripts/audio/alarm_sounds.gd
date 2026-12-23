@@ -6,10 +6,12 @@ extends Node
 ##   sun, out of breath in the water; a wound that starts and one that is cured; robbed.
 ## - A teammate falling, wherever they are: that one is for running.
 ## - al-lado: a friend's signal lost and found again, wherever they are, and for a guest the host's (never solo).
+##   con-el-oido-puesto: that one as the row on the screen has it, and back only once the line holds.
 ## - Night on its way, and what the guards kept.
 ## - What goes right: a skill, a recipe, a new animal, a way off, a page, a favour, a companion who joins (or is
 ##   lost), a feat and a boss; and, lo-callado, a plant the party can put a name to.
 ## - lo-callado: food in its own player's bag that has turned: a fly comes to have a look.
+## - con-el-oido-puesto: a pencil now and then while its own player studies an animal for the libreta.
 ## - recien-llegao: the last seconds of a whole party on the ground, for each of them; and the record of a keepsake that
 ##   this run has completed for its own player.
 ## Two warnings of the body never fall on each other: the worse one waits for no one and the other is said after.
@@ -34,8 +36,10 @@ var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager
 
 # By peer: how each player was last seen.
 var _standing := ChangeWatch.new()
-# By peer: whether their signal is gone (this peer's own row: the host's, as a guest).
+# By peer: whether their signal is gone (this peer's own row: the host's, as a guest). con-el-oido-puesto: and when the
+# line to the host was last seen cut.
 var _signal := ChangeWatch.new()
+var _cut_s: float = -INF
 var _body: PlayerBody = null
 var _practica: Practica = null
 var _oficio: Oficio = null
@@ -65,6 +69,9 @@ var _now_s: float = 0.0
 var _news_s: float = -INF
 var _page_in: bool = false
 var _promise_s: float = -INF
+# con-el-oido-puesto: seconds until a new animal is told (below 0: none is), and until the pencil is heard again.
+var _animal_s: float = -1.0
+var _pencil_s: float = 0.0
 # recien-llegao: the keepsakes whose record this run had completed when last looked at, when they are looked at next, when
 # one was completed that is still to be told (INF for none), since when nothing keeps it waiting, and when a deed was last
 # celebrated by itself and somebody last died.
@@ -125,6 +132,8 @@ func step(delta: float) -> void:
 	_step_dusk()
 	_step_keepers()
 	_step_companions()
+	_step_animal(delta)
+	_step_notes(delta)
 	# The libreta writes down most news as it happens: the page is heard only when it is the news.
 	if _page_in and _now_s - _news_s > PAGE_AFTER_NEWS_S:
 		_on_news(tuning.page_id)
@@ -339,11 +348,19 @@ func _step_signals() -> void:
 			continue
 		here.append(peer)
 		var own: bool = peer == local_peer
-		var away: bool = body.net.waits_for_host() if own else session.is_dropped(peer) or session.is_silent(peer)
+		var away: bool = _is_cut(body) if own else session.is_dropped(peer) or session.is_silent(peer)
 		var change: float = _signal.observe(peer, 1.0 if away else 0.0, _now_s)
 		if change != 0.0:
 			out.play(tuning.signal_gone_id if change > 0.0 else tuning.signal_back_id, 0.0, 0.0 if own else out.bearing(body.global_position))
 	_signal.keep_only(here)
+
+
+# con-el-oido-puesto: whether a guest's own line is cut, one way or both, as the row on the screen asks (HostWatch). A
+# line that comes and goes is one cut line until it has been good for a while.
+func _is_cut(body: PlayerBody) -> bool:
+	if body.net.is_cut_off():
+		_cut_s = _now_s
+	return _now_s - _cut_s < tuning.signal_good_s
 
 
 # They come back under a new peer id, and are still the friend who was gone.
@@ -391,7 +408,7 @@ func _step_keepers() -> void:
 	if album != _album:
 		_album = album
 		if album != null:
-			album.first_seen.connect(_on_news.bind(tuning.animal_id).unbind(2))
+			album.first_seen.connect(_on_animal)
 	var plants: IdentifyKeeper = IdentifyKeeper.find(session)
 	if plants != _plants:
 		_plants = plants
@@ -403,6 +420,66 @@ func _step_keepers() -> void:
 		_card = card
 		if card != null:
 			card.page_shown.connect(_on_page)
+
+
+# con-el-oido-puesto: the album waits for what the player says of the animal, which is heard at once. It is news from
+# now on all the same: the libreta's page of it stays quiet. Two kinds in that time are one chime.
+func _on_animal(_creature_id: StringName, line: String) -> void:
+	if not _settled():
+		return
+	_news_s = _now_s
+	if _animal_s >= 0.0:
+		return
+	if line.is_empty():
+		_on_news(tuning.animal_id)
+	else:
+		_animal_s = tuning.animal_after_s
+
+
+func _step_animal(delta: float) -> void:
+	if _animal_s < 0.0:
+		return
+	_animal_s -= delta
+	if _animal_s <= 0.0:
+		_animal_s = -1.0
+		# Whoever it has got the better of by then has other things to hear.
+		if is_instance_valid(_body) and not (_body.meters.dead or _body.meters.downed or _body.meters.last_stand):
+			_on_news(tuning.animal_id)
+
+
+# con-el-oido-puesto: the pencil that is drawn over an animal being watched (ApuntesKeeper), heard every so often as the
+# note gets on, and not at its end, where the page has its own sound. It stops with the watching.
+func _step_notes(delta: float) -> void:
+	var left: Vector2 = _studied()
+	if left.x <= 0.0:
+		_pencil_s = tuning.note_after_s
+		return
+	_pencil_s -= delta
+	if left.y < tuning.note_end_s:
+		# The next note, if two are on their way, does not begin under the page of this one.
+		_pencil_s = tuning.note_after_s
+	if _pencil_s > 0.0:
+		return
+	_pencil_s = tuning.note_every_s
+	# Whoever has their hands at something writes nothing.
+	if _body.intent == null or not _body.intent.interact_held:
+		out.play(tuning.note_id, tuning.note_db)
+
+
+# How the note that is furthest on goes, in seconds: x watched, y still to go; nothing with none.
+func _studied() -> Vector2:
+	var best := Vector2.ZERO
+	var keeper: ApuntesKeeper = ApuntesKeeper.of(session) if is_instance_valid(_body) else null
+	if keeper == null or keeper.apuntes == null or keeper.table == null:
+		return best
+	for row: Apunte in keeper.table.rows:
+		if row == null or keeper.apuntes.has(row.creature_id):
+			continue
+		var takes_s: float = keeper.apuntes.watch_s_for(row.creature_id)
+		var watched_s: float = keeper.apuntes.progress(row.creature_id) * takes_s
+		if watched_s > best.x:
+			best = Vector2(watched_s, takes_s - watched_s)
+	return best
 
 
 func _on_page(_header: String, _text: String) -> void:
