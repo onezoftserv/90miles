@@ -305,6 +305,13 @@ static func _in(session: Node) -> Array[Crossing]:
 	return found
 
 
+## noche-con-cuatro: whether there is any crossing at all, of whichever session.
+static func is_any() -> bool:
+	while not _made.is_empty() and not is_instance_id_valid(_made[0]):
+		_made.remove_at(0)
+	return not _made.is_empty()
+
+
 ## mar-de-luna: the crossing under way in `session` that `peer` rides (not ended, with a plan), or
 ## null. Every peer can ask: a client's crossing has its plan from the host.
 static func ridden_by(session: Node, peer: int) -> Crossing:
