@@ -319,6 +319,8 @@ func test_the_first_steps_page_names_what_is_in_the_hand_now() -> void:
 	card.clear()
 	var named := func() -> String: return InputLabels.label_for(&"interact", InputLabels.current)
 	card.show_page("Cómo se juega", named.call() as String, 30.0, false, true, named)
+	# It waits for the run's first picture to be in, and is worded for the hand as it shows.
+	assert_true(await wait_until(func() -> bool: return card.visible, 10.0))
 	await _frames(2)
 	assert_true(TouchNames.has(card.text_shown()), card.text_shown())
 	_hear(_button(JOY_BUTTON_DPAD_UP, true))
