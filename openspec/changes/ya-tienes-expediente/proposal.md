@@ -10,7 +10,7 @@ The game already has the two cameras. A plane that flies over one island in five
 
 - **They already have one photo.** The one on the ID card: it brings the Cuban cutter to the very first crossing, which has none today.
 - **The plane comes by day on every island it can, from the third on,** once a stay. It drops nothing. Whoever is in the open, or a fire that is lit, is a photo.
-- **The drone comes by night on island 2 and on every island of the middle and the far stretch.** Whoever is in the open for a second, or a fire of theirs, is a photo. It cannot be waved at: one can pose.
+- **The drone comes by night on island 2 and on every island of the middle and the far stretch.** It turns once over the place and goes. Whoever is in the open for a second, or a fire of theirs, is a photo. It cannot be waved at: one can pose.
 - **Each photo is an American cutter on the next crossing,** one for each camera. Two come at once, one from each side: there is no dark side, so either everybody ties down or everybody is seen.
 - **The sea does not clear for them.** The rocks that would fall while the light sweeps come before or after it, the driftwood stays, and each cutter pushes one piece more down the raft's own lane. The rope hides you and does not paddle.
 - **How you came out** is told each time.

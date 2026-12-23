@@ -41,7 +41,7 @@ Read against main at `7106203d` on 2026-12-23; the facts with their files and li
 
 For the Duet chat (the merge does not wait): 0.3 of walking speed; 12 to 18 steps on the first island and 30 to 45 after; 10 Ánimo; 10 and 20 s between clucks; 8 tiles of noise.
 
-NUMBERS_GO_HERE
+Tried in a copy of the game with the careful run bot, alone, run numbers 1 to 20: with ten of Ánimo taken at every landing, which is the worst way to play it, it landed 15 where it lands 16. The drag itself is not in that number, for the bot does not drag: what it costs is half a minute an island for whoever fetches it. Grade 1, and it goes on Saturdays.
 
 ## References
 

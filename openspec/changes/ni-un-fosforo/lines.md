@@ -24,11 +24,12 @@ Which one is told goes by the island's number, with the four points of the compa
 
 | Where | Español | English |
 | --- | --- | --- |
-| Island 1 | ¡Humo pa'l %s! Ahí 'tá tu fósforo: ve con un palo en la mano, y llega antes que la guardia. | Smoke to the %s! There's your match. Go with a stick in hand, and get there before the guard does. |
-| Island 2 | ¡Humo pa'l %s! Otra candela sola. Llega antes que la guardia, que ellos no piden permiso. | Smoke to the %s! Another fire all alone. Get there before the guard does. They never ask permission. |
+| Island 1 | ¡Humo pa'l %s! Ahí 'tá tu fósforo: ve con un palo en la mano. Si hay guardia, deja que se aburra. | Smoke to the %s! There's your match. Go with a stick in hand. If the guard's there, let them get bored. |
+| Island 2 | ¡Humo pa'l %s! Otra candela sola. La guardia la huele primero, pero ellos nunca traen palo. | Smoke to the %s! Another fire all alone. The guard will smell it first, but they never bring a stick. |
 | Island 3 | ¡Humo pa'l %s! Alguien prende y se va. Con lo que cuesta un fósforo. | Smoke to the %s! Somebody lights them and leaves. Do they know what a match costs? |
 | Island 4 | ¡Humo pa'l %s! El dueño nunca 'tá. Esa candela debe ser del Estado. | Smoke to the %s! The owner's never in. That fire must belong to the State. |
 | Island 5 | ¡Humo pa'l %s! Ya es la hora de la visita. | Smoke to the %s! Visiting hours. |
+| Row, it is lit again after the rain | ¡Otra vez humo pa'l %s! Al vecino no lo apaga ni la lluvia. | Smoke to the %s again! Not even the rain can put the neighbor out. |
 | Row, its last 60 s, if nobody has taken a flame from it | La candela del vecino se 'tá apagando. Si la querías, era pa' ahora. | The neighbor's fire is dying down. If you wanted it, now's the time. |
 | Row, on taking the first cup | El vecino dejó el agua puesta, ya hervida. En mi edificio eso se cobra. | The neighbor left the water on, already boiled. In my building they'd charge for that. |
 | Row, a boat that came for the smoke leaves (in place of today's "La guardia volvió a la lancha: ya miran el mar otra vez.") | La lancha recogió a los suyos y se fue. Vino na' más que por el humo. | The boat picked up its people and left. It only came for the smoke. |
@@ -50,8 +51,7 @@ Which one is told goes by the island's number, with the four points of the compa
 | Row, it went out: three seconds out of the hand | Se te apagó el palo. La candela quiere que la lleven de la mano. | Your stick went out. A flame likes to be held by the hand. |
 | Prompt that puts out one's own fire, with no other flame on the island | Apagarla (otra no hay) | Put it out (the only one) |
 | Row, a fire of one's own, the first time in the run | Candela prestada, pero ya es la tuya. Échale leña, que la del vecino queda lejos. | It was borrowed, but it's yours now. Keep it fed. The neighbor's is a long walk away. |
-| Row, the lamp hung on the raft with a flame beside it | El farol va prendido: con ese prendes en el otro cayo. | The lamp's lit and coming along. You can light things from it on the next cay. |
-| Row, a squall puts out the raft's lamp | Se apagó el farol. Otra vez a tocarle la puerta al vecino. | The lamp's out. Back to knocking on the neighbor's door. |
+| Row, the lamp hung on the raft with a flame beside it | El farol ya va prendido. Desde hoy, el vecino con candela eres tú. | The lamp's lit and coming along. From now on, the neighbor with the fire is you. |
 | Libreta, the first time in the run that a fire of one's own catches from the neighbor's | Le cogí candela al vecino y no había vecino. Le dejé un «gracias» en la arena, por si es delicao. | I took fire from the neighbor and there was no neighbor. I wrote "thanks" in the sand, in case he's touchy. |
 
 ## 4. In place of words that would lie
@@ -61,4 +61,9 @@ Which one is told goes by the island's number, with the four points of the compa
 | Refused: sleeping with no fire nor roof (today "La fogatica lleva %s.") | Sin candela ni techo no se duerme. Busca la del vecino, o una casa. | No sleeping without a fire or a roof. Find the neighbor's, or a house. |
 | The trap robbed (today "Al cangrejo lo aguanta una candela…") | Te robaron la carnada. Al cangrejo lo aguanta una candela, aunque sea prestada; a la gaviota, la noche. | The bait was stolen. A fire stops the crabs, even a borrowed one; the dark stops the gull. |
 | The fishing boat, by night with no fire beside (today "Sin candela al lado no te ven.") | Sin candela al lado no te ven. Trae una, o espera el día y hazle señas. | Without a fire beside you, they won't see you. Bring one, or wait for daylight and signal. |
+| The card of the flint | Una piedra y un pedazo de acero. Chispas da; candela, desde el aviso, no. | A stone and a piece of steel. It still gives sparks. Fire, since the notice, no. |
+| The card of the lighter | Una fosforera de gas. La chispa la tiene; el permiso, no. | A gas lighter. It's got the spark. It hasn't got the permit. |
+| The card of the newspaper | Un periódico oficial de hace unos años, seco y completico. Cada hoja es yesca, si hay candela al lado. Leerlo también calienta, pero por dentro. | An official newspaper from some years ago, dry and whole. Each sheet is tinder, if there's a fire beside it. Reading it warms you too, but on the inside. |
+| The card of the raft's stove, its second sentence (today "Con un palo y yesca prende, y cocina igualito que la candela.") | Prende con un palo, yesca y una candela al lado, y cocina igualito que la ajena. | A stick, tinder and a fire beside it light it, and it cooks just as well as the neighbor's. |
+| The tip after a death by the raid (today "… o prende candela.") | Vienen de noche a buscar comida. Métete al agua hasta los tobillos, súbete a la balsa o arrímate a una candela. | They come at night looking for food. Stand ankle-deep in the water, get on the raft or get close to a fire. |
 | Row, the raid leaves the nest (today "Pa'l agua o pa' la candela.") | ¡Los cangrejos, caballero! ¡Pa'l agua, o a la candela del que tenga! | Crabs! Into the water, or over to whoever's got a fire! |

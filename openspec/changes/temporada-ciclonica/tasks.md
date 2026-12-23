@@ -7,7 +7,7 @@
 ## 2. The rope
 
 - [ ] 2.1 `Raft`: when it may be tied with the rule on (felt or warned, 2 s before it falls), what a squall takes from a loose one; a half-fed job closed and given back as the tie is chosen; the job's card; the drawing with the rope that the hurricane's tie already has.
-- [ ] 2.2 `SandbarIsland` tells the raft, on the host, that a squall has begun; the two rows to the party on that island, and the libreta's line.
+- [ ] 2.2 `SandbarIsland` tells the raft, on the host, that a squall has begun; the rows to the party on that island (loose, tied, half built), and the libreta's line.
 - [ ] 2.3 `Objective`: one step more with its two wordings (design D7); the launch prompt's hint.
 - [ ] 2.4 A run put down with the raft tied and gone on with.
 - [ ] 2.5 Import, smoke and GUT pass.

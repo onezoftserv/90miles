@@ -41,7 +41,22 @@ Read against main at `7106203d` on 2026-12-23; the facts with files and lines ar
 
 For the Duet chat (the merge does not wait): the chance (certain), the gap of 60 s, 20 s of warning, between 10:00 and 15:00.
 
-NUMBERS_GO_HERE
+Tried in a copy of the game with the run bot, alone, run numbers 1 to 20, each against itself without the medida (`v2-specs/medidas/tries/operativo.md`). In the copy the hour was one for the whole trip, on the first day too, always between ten and three. Careful / middling:
+
+| | Today | A boat everywhere, no gap | With the gap of 60 s |
+| --- | --- | --- | --- |
+| Landed, of 20 | 16 / 7 | 13 / 8 | 12 / 8 |
+| Minutes of a trip, median | 39 / 46 | 43 / 52 | 39 / 40 |
+| Seconds on island 2, median | 287 / 416 | 287 / 416 | 137 / 216 |
+| Seconds on islands 3 to 5, median | 120 / 152 | 394 / 461 | 203 / 229 |
+| Lowest water of a trip, median | 32 / 25 | 26 / 7 | 28 / 24 |
+| Arrests | 2 / 7 | 4 / 5 | 1 / 5 |
+
+Without the gap the rule is a tax, three times the wait on the middle islands. The gap gives most of it back and makes island 2 quicker than today. The careful one lands less and the middling one does not: grade 2, and it goes on Saturdays.
+
+**Why sixty.** On ten numbers, gaps of 30, 60 and 120 s landed 6, 5 and 8, which is noise; what tells is who used them. Of 86 with a boat about and a raft standing 44 were used, nearly half within two seconds of the engine dying and nine of 48 after thirty. Of the 42 let go, 38 had a squall, when the boats are in port anyway. **Water first:** all seven who left in a gap with thirst under 50 died of it. The bot of the build drinks before it goes (D16), and the loudspeaker saying the hour at dawn is what gives a person time to.
+
+**Four together** built their raft so quickly that all five groups were gone from the first beach in its first gap, 136 to 281 s after waking, and one of five landed where two do without it. That is one more reason for the late hour of the first day (D4), which begins at 300 s; it is not measured.
 
 ## References
 

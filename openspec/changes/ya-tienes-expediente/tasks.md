@@ -1,6 +1,6 @@
 ## 1. The file
 
-- [ ] 1.1 `resources/medidas/expediente.tres` with every text of `lines.md`, number 64, grade 3, clashes `operativo` and `temporada`, rule `expediente`; `on_saturdays` as task 5.1 finds. `expediente_tuning.tres` (one pass, 11 tiles, 1 s, 5 of Ánimo and 10 for a group, two at the most, one pushed piece each) and its class.
+- [ ] 1.1 `resources/medidas/expediente.tres` with every text of `lines.md`, number 64, grade 3, clashes `operativo` and `temporada`, rule `expediente`; `on_saturdays` as task 5.1 finds. `expediente_tuning.tres` (one pass, 11 tiles, 1 s, 5 of Ánimo and 10 for a group, two at the most, one pushed piece each) and its class; the value `drone_tuning.tres:circle_s` 12.
 - [ ] 1.2 `Expediente`: the three flags, the card's set as a run begins, kept with the run (`kept_flags`), spent at a launch that is not the last; the file's number; the hint under the prompt of every way off.
 - [ ] 1.3 Import, smoke and GUT pass.
 
@@ -29,7 +29,7 @@
 
 ## 5. Measure, documents and checks
 
-- [ ] 5.1 The bot with `--medidas=expediente`: careful, middling and novice, 40 numbers alone and 20 with four, against none, and each pair with the medidas already built, 20 numbers alone; photos by each camera, cutters met, seen and caught; to the Duet chat. If the careful one lands less than half of the numbers it lands without it, it is not for Saturdays (`el-sabado-con-medida` D3).
+- [ ] 5.1 The bot with `--medidas=expediente`: careful, middling and novice, 40 numbers alone and 20 with four, against none, and each pair with the medidas already built, 20 numbers alone; photos by each camera, cutters met, seen and caught; one that hides and one that does not, for the circle of 12 s is not tried; to the Duet chat. If the careful one lands less than half of the numbers it lands without it, it is not for Saturdays (`el-sabado-con-medida` D3).
 - [ ] 5.2 Captures: the plane over a reef, the drone over a fire, two beams on one raft with one and with four aboard.
 - [ ] 5.3 `docs/GAME_DESIGN.md` §8 and §14, `docs/ISLANDS.md`, `docs/CONTENT_MANIFEST.md`, `docs/JOKES.md`, `tasks/ya-tienes-expediente.md`.
 - [ ] 5.4 Import twice, smoke, GUT, the Python tool suites, `openspec validate`.

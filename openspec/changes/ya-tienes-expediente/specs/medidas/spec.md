@@ -56,7 +56,7 @@ A lit fire, for the plane and for the drone, is one that a player of the run lai
 - **THEN** the plane comes within its moment, once, and not again in that stay
 
 ### Requirement: The drone takes pictures
-It is the exception to "The drone over the far islands" (`island-generation`). With this medida the drone SHALL come on island 2 and on every island of the mid and the far band, by night only, once in each stay, at its moment after the landing or after dark, and not on the last bar nor on the buoy. Its moment SHALL wait while the plane is there, and while a raid is warned or out. It flies as today. It SHALL take one photo of whoever it has in the open within its sight for 1 s (data) together, or of a lit fire, and go on its way. Whoever is hidden, under a roof, in a dry pit, swimming or under the water is not in the open; whoever wades is. It cannot be waved at and brings no fisherman.
+It is the exception to "The drone over the far islands" (`island-generation`). With this medida the drone SHALL come on island 2 and on every island of the mid and the far band, by night only, once in each stay, at its moment after the landing or after dark, and not on the last bar nor on the buoy. Its moment SHALL wait while the plane is there, and while a raid is warned or out. It flies as today, with one turn over the place in 12 s (data) in the place of 18. It SHALL take one photo of whoever it has in the open within its sight for 1 s (data) together, or of a lit fire, and go on its way. Whoever is hidden, under a roof, in a dry pit, swimming or under the water is not in the open; whoever wades is. It cannot be waved at and brings no fisherman.
 
 In the place of the wave the prompt SHALL offer to pose, from the moment the drone is heard and at any distance, to whoever is in the open, until their photo is taken. It has no length of its own: whoever is holding it as the photo is taken SHALL get 5 of Ánimo. With two or more on the island, when every living player there is in the photo and poses, each SHALL get 10, and the row says it is a group photo.
 
@@ -74,7 +74,7 @@ Whoever sleeps in the open SHALL be woken as it comes, and so SHALL whoever slee
 
 #### Scenario: Solo, in the water
 - **GIVEN** the same player with no fire lit, who swims out as it comes
-- **WHEN** it has circled its 18 s over them, head up or not
+- **WHEN** it has circled its 12 s over them, head up or not
 - **THEN** it leaves with no photo
 
 #### Scenario: Solo, crabs and drone

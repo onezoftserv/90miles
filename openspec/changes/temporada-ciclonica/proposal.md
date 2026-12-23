@@ -9,7 +9,7 @@ What is missing is what every Cuban does when the sky goes dark: run and tie thi
 ## What Changes
 
 - **A squall every seven or eight minutes**, the first one as the first night begins, where a run has one every fourteen.
-- **An untied raft on the beach takes the blow:** 50, never below the 30 that a launch asks for.
+- **An untied raft on the beach takes the blow:** 30, as much as one takes at sea, and never below the 30 that a launch asks for.
 - **A raft can be tied on any island** from when somebody feels the squall coming: one rope, three seconds. It stays tied until it sails. On the storm key it is the same job, for one rope and not two.
 - **A squall that is already felt as you launch goes with you.** It hits at the minute it was going to, at sea if you are still there. Today the one squall the sky has promised is the one that cannot touch you.
 - **What the rain gives is what it gives:** water, wood, coconuts, a guard in port. More of it.

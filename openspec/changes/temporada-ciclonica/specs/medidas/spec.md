@@ -25,7 +25,7 @@ It does not go with Operativo nacional nor with Ya tienes expediente, because bo
 ### Requirement: An untied raft
 With this medida a raft on the beach of any island SHALL offer "Amarrar la balsa" from when a squall is felt until 2 s before it falls, for 1 rope and 3 s of work, fed and worked as a mend is. It is the exception to "Tying the raft down" (`escape-routes`), which offers it only on the storm key, for 2: there it is offered as it was, for 1; to "Raft jobs are shared" (`escape-routes`), by which no job starts until the open one is finished; and to "Squall forecast" (`weather-daynight`), by which a squall that is felt changes nothing. Choosing it SHALL close an unfinished job on the raft as a launch does: what was put in goes back to who put it, and a tie is never refused because a mend is open. Tied, the raft stays tied until it sails, and the rope is spent.
 
-When a squall begins over a built raft that is not tied, it SHALL lose 50 of its integrity (data), never below the 30 a launch asks for, and one below it loses nothing. A tied one loses nothing. A raft being built, one at sea, a boat, a car and a board are not of this. To everybody on that island the row SHALL say, as the squall begins, what a loose raft lost, if it lost anything; and as the squall ends, that a tied one held, if it is still there. The tie is host state, seen by every client and by whoever joins later, and kept with the run.
+When a squall begins over a built raft that is not tied, it SHALL lose 30 of its integrity (data), never below the 30 a launch asks for, and one below it loses nothing. A tied one loses nothing. A raft being built, one at sea, a boat, a car and a board are not of this. To everybody on that island the row SHALL say, as the squall begins, what a loose raft lost, if it lost anything; and as the squall ends, that a tied one held, if it is still there. Over a raft half built it SHALL say once in the run that the wind had nothing to take. The tie is host state, seen by every client and by whoever joins later, and kept with the run.
 
 While a squall is felt or warned and the raft is built, loose and over 30, the row of the goal SHALL ask for the rope or for setting off, if one could leave now unseen, and for the rope alone while the launch would wait for the dark or somebody has the raft; at 30 or less it says what it said. It comes after the player's own fall, "at sea" and the hurricane's steps, and before the rest: the exception to "Objective at launch and at sea" and "Objective waits for the dark" (`ui-shell`). With exactly 1 player, offline, one does it alone.
 
@@ -37,7 +37,7 @@ While a squall is felt or warned and the raft is built, loose and over 30, the r
 #### Scenario: Solo, loose
 - **GIVEN** the same player who has no rope
 - **WHEN** the squall falls
-- **THEN** the raft has 30, and the row says it was loose and that it lost 50
+- **THEN** the raft has 50, and the row says it was loose and that it lost 30
 
 #### Scenario: Solo, already battered
 - **GIVEN** one offline player whose loose raft has 45, and another's with 20

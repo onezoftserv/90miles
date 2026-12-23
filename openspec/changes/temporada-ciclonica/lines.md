@@ -31,6 +31,7 @@ Grade 2, «Aprieta». Not with Operativo nacional nor with Ya tienes expediente 
 | from the second on | Amarrada y entera. Los golpes los cogió el palo. | Tied and in one piece. The post took the beating. |
 | Row, as one begins over a loose raft that loses something: first | La balsa se quedó suelta y la turbonada bailó con ella: le quitó %d. | The raft was loose, and the squall danced with it. It lost %d. |
 | from the second on | Otra vez suelta, y otra vez el baile: %d menos. Con una soga no la saca a bailar nadie. | Loose again, and off dancing again: down %d. Tie one rope on her and nobody asks her to dance. |
+| Row, as one begins over a raft half built, once in the run | La balsa 'tá a medio hacer: el viento la miró y le dio pena. | The raft's only half built. The wind took one look and felt sorry for it. |
 | Libreta, the first one it held | Amarré la balsa con una soga y aguantó el agua. Mi cuarto en La Habana nunca salió tan bien. | I tied the raft with one rope and it held through the rain. My room in Havana never did that well. |
 
 ## 3. Another one
