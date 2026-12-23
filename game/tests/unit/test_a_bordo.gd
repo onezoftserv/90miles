@@ -54,7 +54,7 @@ func test_the_cutter_sheet_loads_within_budget() -> void:
 		for index: int in art.cutter_frames.get_frame_count(name):
 			var texture: Texture2D = art.cutter_frames.get_frame_texture(name, index)
 			assert_eq(Vector2i(texture.get_size()), art.cutter_cell, "%s %d is one cell" % [name, index])
-	assert_eq(art.cutter_cell, Vector2i(96, 48))
+	assert_eq(art.cutter_cell, Vector2i(160, 96))
 	# The lens: lit yellow in the sweep, dark in the second half of the call's blink.
 	var lit: Image = art.cutter_frames.get_frame_texture(CrossingCutterLook.SWEEP, 0).get_image()
 	var dark: Image = art.cutter_frames.get_frame_texture(CrossingCutterLook.CALL, 1).get_image()

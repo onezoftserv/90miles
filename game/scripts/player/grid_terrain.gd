@@ -23,6 +23,9 @@ var tidal: Dictionary[Vector2i, bool] = {}
 ## null when this is the built ground. What every peer must work out alike, whatever the tide was when it
 ## arrived, reads this one (the patrol boats' lap).
 var built: GridTerrain = null
+## la-balsa-de-verdad: the cells of the built ground where something stands for good (a palm, a place, a sign, the
+## bench, the chest), for what lies on it (RaftBed, the only one that reads it).
+var standing: Dictionary[Vector2i, bool] = {}
 
 func set_cell(cell: Vector2i, terrain: DataEnums.Terrain) -> void:
 	cells[cell] = terrain

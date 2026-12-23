@@ -11,8 +11,9 @@ extends DataPart
 ## Seconds one dive must spend within `reach_tiles` of the hull to force the hatch; coming up first
 ## leaves it shut, and the next dive starts from nothing.
 @export var dive_s: float = 3.0
-## How near (tiles, from the POI's anchor) a dive works at the hatch.
-@export var reach_tiles: float = 1.5
+## How near (tiles, from the POI's anchor) a dive works at the hatch: from the middle of a hull five to six tiles
+## long almost to its ends (yates-de-verdad).
+@export var reach_tiles: float = 2.5
 ## What is inside, ITEM rows with one count each: into the diver's bag, and what does not fit floats up
 ## beside the hull.
 @export var contents: Array[SpawnEntryData] = []

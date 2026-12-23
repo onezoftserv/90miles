@@ -12,5 +12,5 @@ shader_parameter/clouds = ExtResource("3_clouds")
 shader_parameter/city = ExtResource("4_city")
 shader_parameter/view_size = Vector2(640, 360)
 shader_parameter/horizon = 160.0
-shader_parameter/sun_x = 461.0
+shader_parameter/sun_x = 501.0
 shader_parameter/cloud_pace = 1.4

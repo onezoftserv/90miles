@@ -22,14 +22,13 @@ const TILE_LAYERS: Array[StringName] = [&"Sand", &"Dune", &"Plain", &"Shore", &"
 const LAND_LAYERS: Array[StringName] = [&"Sand", &"Dune", &"Brush", &"Plain"]
 const SEA_SHADER: String = "res://scenes/art/sea/world_sea.gdshader"
 const SHORE_SHADER: String = "res://scenes/art/sea/shore.gdshader"
-## Decal sources (design.md K36): the tide pool, and the shade set whose row 4 holds the palm's foot.
+## Decal sources (design.md K36): the tide pool, and the shade set whose row 4 holds the spot shades.
 const POOL_SOURCE: int = 0
 const SHADE_SOURCE: int = 1
-const PALM_SHADE: Vector2i = Vector2i(0, 4)
-## The two halves of the wide spot shade on row 4 that lay under the raft site (design.md K39).
-## art-terrain-polish D3 (C14) moved the raft's shade to its look; they stay on the sheet, laid
-## nowhere.
-const WIDE_HALVES: Array[Vector2i] = [Vector2i(1, 4), Vector2i(2, 4)]
+## The wide shade on row 4, two tiles across, that lay under the raft site (design.md K39) until
+## art-terrain-polish D3 (C14) moved the raft's shade to its look. las-matas-de-verdad lays it under
+## the crowns: palms and trees, and nothing else.
+const CROWN_SHADE: Vector2i = Vector2i(1, 4)
 ## Frames a one-tile walk may take at walking speed, with room to spare.
 const WALK_FRAMES: int = 240
 
@@ -243,7 +242,7 @@ func test_the_soft_deep_edge_keeps_every_water_cells_centre_on_its_step() -> voi
 					continue
 				var centre: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE
 				var seen: Color = SeaShaderChecks.sample(soft, size, TILE, centre + SeaMask.warp_offset(centre))
-				if SeaShaderChecks.row_for(seen, deep, shallows, brackish) != TerrainArt.depth_step(kind):
+				if SeaShaderChecks.row_for(seen, deep, shallows, brackish) != bytes[index]:
 					wrong += 1
 					if wrong < 5:
 						fail_test("%s %s (terrain %d): its centre shows another step, r %.3f g %.3f" % [layout.id, cell, kind, seen.r, seen.g])
@@ -418,7 +417,7 @@ func test_pools_get_the_pool_tile_and_palm_bases_the_shade() -> void:
 		assert_eq(_tile_at(island, &"Decals", pool), [POOL_SOURCE, Vector2i.ZERO, 0], "pool %s" % pool)
 	assert_eq(island.built.palms.size(), 6)
 	for palm: Vector2i in island.built.palms:
-		assert_eq(_tile_at(island, &"Decals", palm), [SHADE_SOURCE, PALM_SHADE, 0], "palm base %s" % palm)
+		assert_eq(_tile_at(island, &"Decals", palm), [SHADE_SOURCE, CROWN_SHADE, 0], "palm base %s" % palm)
 
 
 ## art-terrain-polish D3 (C14): the raft's shade is its look's WIDE drop shadow, so no decal lies
@@ -430,15 +429,12 @@ func test_the_raft_site_has_no_decal_and_the_workbench_is_shaded() -> void:
 		assert_true(site.x > 0, "%s has a raft site" % layout.id)
 		for step: int in range(0, 3):
 			assert_eq(_tile_at(island, &"Decals", site - Vector2i(step, 0))[0], -1, "%s: no decal %d cells west of the site" % [layout.id, step])
-		var decals := _layer(island, &"Decals")
-		for cell: Vector2i in decals.get_used_cells():
-			if decals.get_cell_source_id(cell) == SHADE_SOURCE:
-				assert_false(WIDE_HALVES.has(decals.get_cell_atlas_coords(cell)), "%s: no wide half at %s" % [layout.id, cell])
 		var bench: Vector2i = island.built.workbench
 		if layout == SANDBAR:
 			assert_true(bench.x > 0, "the sandbar has a workbench")
 		if bench.x >= 0:
 			assert_eq(_tile_at(island, &"Decals", bench)[0], SHADE_SOURCE, "%s: the workbench cell is shaded" % layout.id)
+			assert_ne(_tile_at(island, &"Decals", bench)[1], CROWN_SHADE, "%s: with no crown over it" % layout.id)
 
 
 func test_the_coast_cays_shaded_cells_get_the_corner_set() -> void:
@@ -649,3 +645,24 @@ func test_a_solo_sandbar_sea_draws_the_darker_shallows() -> void:
 		assert_true(palette.has(ArtChecks.rgb_key(ramps.get_pixel(shade, shallows_row))), "shallows shade %d is on the palette" % shade)
 	var base: Color = ramps.get_pixel(1, shallows_row)
 	assert_gte(ArtChecks.contrast_ratio(tuning.land_grounds[&"sand"], base), 1.45, "the shallows' base stands apart from the sand")
+
+
+## los-trastos-del-monte: a brackish pond closed by land is one water: the shallows that ring it are drawn
+## brackish, and the sea's shallows, brackish ones that open on the deep included, keep their own look.
+func test_a_closed_pond_is_one_water() -> void:
+	var art: TerrainArtData = TerrainArt.data()
+	var pond := GridTerrain.new()
+	var rows: PackedStringArray = [".......~~", ".-----.~~", ".-bbb-.-~", ".-----.b~", ".......~~"]
+	var kinds: Dictionary[String, DataEnums.Terrain] = {".": DataEnums.Terrain.BEACH, "-": DataEnums.Terrain.SHALLOWS, "b": DataEnums.Terrain.BRACKISH, "~": DataEnums.Terrain.DEEP}
+	for y: int in rows.size():
+		for x: int in rows[y].length():
+			pond.set_cell(Vector2i(x, y), kinds[rows[y][x]])
+	var ring: Dictionary[Vector2i, bool] = SeaMask.pond_cells(pond)
+	assert_eq(ring.size(), 12, "the whole ring, and only it")
+	assert_false(ring.has(Vector2i(7, 2)), "the river mouth's shallows are the sea's")
+	var bytes: PackedByteArray = SeaMask.depth_bytes(Vector2i(9, 5), pond)
+	assert_eq(bytes[1 * 9 + 1], art.depth_steps[DataEnums.Terrain.BRACKISH], "its corner is the pond's water")
+	assert_eq(bytes[2 * 9 + 7], art.depth_steps[DataEnums.Terrain.SHALLOWS])
+	assert_eq(pond.terrain_at(Vector2i(1, 1)), DataEnums.Terrain.SHALLOWS, "the ground itself is what it was")
+	var built: IslandLayout = IslandLayout.build(COAST_CAY)
+	assert_eq(SeaMask.pond_cells(built.terrain).size(), 34, "the lagoon's ring")

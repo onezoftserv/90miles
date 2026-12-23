@@ -42,7 +42,8 @@ game/assets/art/:
   (art-prop-polish D5) the sheet grows by one corner set per depth band, from row 5: the shade
   under a shelter, its alpha falling row by row from "north" on the hut's north edge to "south"
   at the last band's last row, in the mask's straight quadrants, softened on their open sides.
-- "copies": hand-drawn sources of the fixes folder, checked and copied.
+- "copies": hand-drawn sources of the fixes folder, checked and copied (--only <target> ... writes the
+  named ones alone, and reads no pack).
 
 Each set, the plain sheet and the foam take a hand-fix overlay <name>.png from --fixes, blended
 last (an opaque pixel replaces, #ff00ff erases); the plain tiles and the foam follow the fixed
@@ -52,7 +53,7 @@ must be in the master palette. Nothing is written inside a download folder, and 
 when a sheet is refused.
 
 Usage: python -I tools/art/terrain.py [--packs <dir>] [--recipe tools/art/terrain_tiles.json]
-       [--fixes tools/art/fixes/terrain] [--out game/assets/art]
+       [--fixes tools/art/fixes/terrain] [--out game/assets/art] [--only <copy> ...]
 """
 import argparse
 import json
@@ -1120,6 +1121,23 @@ def _copies(entries, fixes):
     return copies
 
 
+def copy_only(recipe, names, packs, fixes, out, palette_colours, log=print):
+    """Checks and writes the copies of `names` alone (terrain/trocha.png, as its "to" has it), with no pack read."""
+    copies = _copies([entry for entry in section(recipe, "copies", list) if entry.get("to") in names], fixes)
+    missing = set(names) - set(copies)
+    if missing:
+        raise TerrainError(f"no copy named {', '.join(sorted(missing))} in the recipe")
+    out = _out_folder(out, packs)
+    _refuse_final_paths(copies, out, packs, fixes)
+    for name, image in copies.items():
+        checked(image, name, palette_colours)
+    for name, image in copies.items():
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        png.write_png(out / name, image)
+        log(f"terrain: {name} ({image.width}x{image.height})")
+    return copies
+
+
 def _out_folder(out, packs):
     return guard.out_folder(out, packs, TerrainError)
 
@@ -1246,8 +1264,12 @@ def main(argv=None):
     parser.add_argument("--fixes", default=str(DEFAULT_FIXES))
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
+    parser.add_argument("--only", nargs="+", metavar="NAME", help="write these copies of the recipe and leave the other sheets as they are")
     args = parser.parse_args(argv)
     try:
+        if args.only:
+            copy_only(load_recipe(args.recipe), args.only, args.packs, args.fixes, args.out, palette.load_palette(args.palette))
+            return 0
         build(load_recipe(args.recipe), args.packs, args.fixes, args.out, palette.load_palette(args.palette))
     except (TerrainError, png.PngError, OSError) as error:
         print(f"terrain: {error}", file=sys.stderr)

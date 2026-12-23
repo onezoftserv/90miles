@@ -204,7 +204,7 @@ func test_the_well_has_a_broken_frame() -> void:
 	assert_not_null(broken, "the well's frames draw it broken")
 	if broken == null or up == null:
 		return
-	assert_eq(broken.get_size(), up.get_size(), "the same 24x24 as the bucket's frames")
-	assert_eq(broken.region, Rect2(48, 0, 24, 24), "the sheet's third frame")
+	assert_eq(broken.get_size(), up.get_size(), "the same size as the bucket's frames")
+	assert_eq(broken.region, Rect2(Vector2(up.get_width() * 2.0, 0.0), up.get_size()), "the sheet's third frame")
 	var image: Image = broken.get_image()
 	assert_false(image.is_invisible(), "something is drawn there")

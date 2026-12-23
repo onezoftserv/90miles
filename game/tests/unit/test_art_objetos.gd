@@ -13,21 +13,21 @@ const CELL_16: Vector2 = Vector2(16, 16)
 # Each object's sheet (its class's own ART), every look it can draw, and its cell size.
 func _sheets() -> Array[Dictionary]:
 	return [
-		{"name": "nasa", "art": Nasa.ART, "looks": [&"empty", &"baited", &"full", &"full_2", &"robbed"], "cell": CELL_16},
-		{"name": "tendedero", "art": Tendedero.ART, "looks": [&"rack", &"raw", &"dried"], "cell": Vector2(30, 20)},
-		{"name": "jaba_abierta", "art": JabaAbierta.ART, "looks": [&"open", &"load"], "cell": CELL_16},
-		{"name": "caldero", "art": Caldero.ART, "looks": [&"empty", &"broth_1", &"broth_2", &"broth_3"], "cell": Vector2(16, 12)},
-		{"name": "animo_places", "art": AnimoPlace.ART, "looks": [&"shrine", &"wreck", &"stones", &"flower"], "cell": Vector2(32, 24)},
-		{"name": "chest", "art": Chest.ART, "looks": [&"closed", &"open"], "cell": CELL_16},
-		{"name": "domino_box", "art": DominoBox.ART, "looks": [&"locked", &"open"], "cell": CELL_16},
-		{"name": "comite_post", "art": ComitePost.ART, "looks": [&"dark", &"lit"], "cell": Vector2(24, 32)},
-		{"name": "bottle_wreck", "art": BottleWreckLook.ART, "looks": [&"marker"], "cell": Vector2(24, 32)},
-		{"name": "buried_cache", "art": BuriedCache.ART, "looks": [&"buried", &"dug"], "cell": CELL_16},
-		{"name": "manual_stand", "art": ManualStand.ART, "looks": [&"found_0", &"found_1", &"found_2", &"found_3", &"done"], "cell": CELL_16},
-		{"name": "manual_page", "art": ManualPage.ART, "looks": [&"page"], "cell": CELL_16},
-		{"name": "cave_cache", "art": CaveCache.ART, "looks": [&"closed", &"opened"], "cell": CELL_16},
-		{"name": "rite_flowers", "art": RitePoint.ART, "looks": [&"wild", &"laid"], "cell": CELL_16},
-		{"name": "promise_candle", "art": PromisePoint.ART, "looks": [&"unlit", &"lit"], "cell": CELL_16},
+		{"name": "nasa", "art": Nasa.ART, "looks": [&"empty", &"baited", &"full", &"full_2", &"robbed"], "cell": Vector2(36, 24)},
+		{"name": "tendedero", "art": Tendedero.ART, "looks": [&"rack", &"raw", &"dried"], "cell": Vector2(44, 30)},
+		{"name": "jaba_abierta", "art": JabaAbierta.ART, "looks": [&"open", &"load"], "cell": Vector2(34, 20)},
+		{"name": "caldero", "art": Caldero.ART, "looks": [&"empty", &"broth_1", &"broth_2", &"broth_3"], "cell": Vector2(20, 15)},
+		{"name": "animo_places", "art": AnimoPlace.ART, "looks": [&"shrine", &"wreck", &"stones", &"flower"], "cell": Vector2(48, 44)},
+		{"name": "chest", "art": Chest.ART, "looks": [&"closed", &"open"], "cell": Vector2(24, 24)},
+		{"name": "domino_box", "art": DominoBox.ART, "looks": [&"locked", &"open"], "cell": Vector2(26, 24)},
+		{"name": "comite_post", "art": ComitePost.ART, "looks": [&"dark", &"lit"], "cell": Vector2(48, 56)},
+		{"name": "bottle_wreck", "art": BottleWreckLook.ART, "looks": [&"marker"], "cell": Vector2(48, 40)},
+		{"name": "buried_cache", "art": BuriedCache.ART, "looks": [&"buried", &"dug"], "cell": Vector2(28, 18)},
+		{"name": "manual_stand", "art": ManualStand.ART, "looks": [&"found_0", &"found_1", &"found_2", &"found_3", &"done"], "cell": Vector2(30, 22)},
+		{"name": "manual_page", "art": ManualPage.ART, "looks": [&"page"], "cell": Vector2(18, 16)},
+		{"name": "cave_cache", "art": CaveCache.ART, "looks": [&"closed", &"opened"], "cell": Vector2(24, 16)},
+		{"name": "rite_flowers", "art": RitePoint.ART, "looks": [&"wild", &"laid"], "cell": Vector2(28, 21)},
+		{"name": "promise_candle", "art": PromisePoint.ART, "looks": [&"unlit", &"lit"], "cell": Vector2(24, 22)},
 	]
 
 
@@ -98,7 +98,7 @@ func test_the_rack_and_the_bundle_draw_one_piece_per_item_up_to_four() -> void:
 	assert_eq(Tendedero.hung_drawn(6, 4), 4, "the rack's slots cap it")
 	assert_eq(Tendedero.hung_drawn(6, 8), 4, "the frame has room for four")
 	assert_eq(Tendedero.hung_drawn(3, 2), 2)
-	# The fourth piece still lies inside the 30 px frame.
+	# The fourth piece still lies inside the 44 px frame.
 	var frame: Texture2D = PropLook.frame_of(Tendedero.ART, &"raw")
 	var used: Rect2i = frame.get_image().get_used_rect()
 	assert_true(used.end.x + 3 * Tendedero.ART_SLOT_PX <= frame.get_size().x, "four hung pieces fit the rack")

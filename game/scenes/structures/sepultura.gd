@@ -22,11 +22,11 @@ const TARGET_LINE: StringName = &"entierro_target"
 const CONTENT_TYPE: StringName = &"npcs"
 ## art-pass "The grave's look": the open pit beside the body, the buried cache's mound once closed and
 ## the gull's flight frames circling over it.
-const PIT_ART: SpriteFrames = preload("res://assets/art/structures/hueco_frames.tres")
+const PIT_ART: SpriteFrames = preload("res://assets/art/decals/hueco_frames.tres")
 const PIT_LOOK: StringName = &"open"
 const PIT_FOOT_PX: float = 8.0
 const PIT_OFFSET: Vector2 = Vector2(14.0, 0.0)
-const MOUND_ART: SpriteFrames = preload("res://assets/art/structures/buried_cache_frames.tres")
+const MOUND_ART: SpriteFrames = preload("res://assets/art/decals/buried_cache_frames.tres")
 const MOUND_LOOK: StringName = &"buried"
 const MOUND_FOOT_PX: float = 4.0
 const GULL_ART: SpriteFrames = preload("res://assets/art/creatures/seagull_frames.tres")

@@ -1,6 +1,6 @@
 # v2: new content
 
-Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The base, part 1 and most of part 2 already have theirs, ready to build: `quien-es-el-ultimo`, `vecinos-de-mar`, `vecinos-que-vuelven`, `y-la-balsa` and `se-vende-balsa`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
+Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The base, part 1, most of part 2 and the first of part 3 already have theirs, ready to build: `quien-es-el-ultimo`, `vecinos-de-mar`, `vecinos-que-vuelven`, `y-la-balsa`, `se-vende-balsa` and `felo-y-el-tareco`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
 
 **In short.** Somebody with 20 runs behind them does not need more places. They need the places they already cross in a hurry to ask them something. So this plan has six things that change what every run asks, a small piece in front of them that deals what exists so the unseen comes first, and one new island, after the six. On paper, of the next 20 runs of somebody who already has 20, about 18 bring nothing they have not met today; with all of this, 3 or 4 would.
 
@@ -11,13 +11,13 @@ Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change,
 | Base | **¿Quién es el último?** | dealing | What comes out is what you have not seen lately | Every ordinary run | 850 lines |
 | 1 | **Vecinos de mar** | sea events | Somebody going about their day, in the two crossings where nobody is met today | 1 run of 2 | 2,650, in 2 parts |
 | 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 1 run of 2, on island 3 or 4; 4 of 5 once all five cards exist | 5,800, in 4 parts |
-| 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 4,700, in 2 parts |
+| 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 6,000, in 2 parts |
 | 4 | **El amarillo** | person, forks | The arrow at the fork has a price, a vote and, later, a passenger | 2 or 3 times a run | 5,600, in 3 parts |
 | 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 2,500, in 2 parts |
 | 6 | **Lo guardao** | between runs | You bury one thing for whoever comes next, which is you | Once a run, if you want | 1,000 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 6,000, in 3 parts |
 
-The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 23,100 lines in 15 pull requests. The first seven pieces, 13,050 lines, are already a v2 that can go out: with them alone the 18 become about 5.
+The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 24,400 lines in 17 pull requests. The first seven pieces, 14,350 lines, are already a v2 that can go out: with them alone the 18 become about 5.
 
 Words used below: a **run** is a whole trip, landed or not. A **seed** is the number a run's islands are dealt from. A **card** is one of the several ways the same thing can come out. The **host** is the player whose game the others joined; alone, it is you. The **last bar** is the sixth and last island, before the last crossing. The **bot** is a program that plays the game by itself; "careful" and "novice" are two ways it plays. **Lines** are lines added, tests and documents included, compared with pull requests already merged.
 
@@ -212,7 +212,17 @@ You drag it to the raft, or two of you carry it. It takes the raft's one heavy p
 
 **At run 20** you have had each business about once, with other buyers in another order each time. This is also the "second person for the first islands, one who changes" that "Keep characters fresh across runs" asked for, and it gives Ramón and the rest something to ask that is not the same trap.
 
-**Size.** Felo, eight businesses, their thing on the raft and Ramón's offer: about 2,900 lines; the bale adrift (#334, 1,789) and four people without a role (#368, 1,413) make 3,202 together. The swaps with everybody else, and the last page: about 1,800. Some 16 small drawings. **Reuses** heavy finds, dragged by one and carried by two, one of which already rides to the next island (`HeavyLoads`); people composed from parts; trades as data; the counts of who you met. **New:** the thing on the deck, which every player's copy must know about at sea; what each thing does there; and the deal of who wants what, which picks somebody on this run's road. A saved run already keeps what rides beside the raft (#507).
+**What writing it settled.** `felo-y-el-tareco` has Felo, six of the eight businesses, Ramón's offer and the last page; every line, in both languages, is in its `lines.md`. Read against the code and played on paper, several things above came out differently:
+
+- There is nothing to accept. The thing lies beside him from the start, and dragging it off is the yes: you see a toilet under a palm before anybody has explained it.
+- The fridge and the cake go with the other buyers, because what makes them different from the rest is who wants them and which animals do.
+- A big thing has to work for whoever plays well. The backdrop and the bust used to help only once the searchlight had found you, and a careful player is never found. Now being taken for a captain is worth standing up for: 10 Ánimo for everybody aboard, once a run.
+- The toilet takes the edge off a squall and cannot be hidden from the cutter. If they find you, throw it over: they stop for it, because it is new.
+- The rope is the price, and it is paid on island 1: the beach has exactly the ropes the raft takes, so whoever wants one more twists it from dry grass before leaving. The raft's prompt says so.
+- The chair's share is each rider's, so "next!" means something with friends.
+- Not in the first trip of a new player, whose first island teaches the raft.
+
+**Size.** Felo, six businesses, their thing on the raft, Ramón's offer and the last page: about 4,200 lines, in three pull requests (the things that need no hands, the three you use by hand, Ramón). It is half as much again as this plan first said, because a thing on the deck touches the swell, the squall, the cutter, the libreta and what every player's copy knows. The other two businesses and the swaps with everybody else: about 1,800. Some 16 small drawings. **Reuses** heavy finds, dragged by one and carried by two, one of which already rides to the next island (`HeavyLoads`); people composed from parts; trades as data; the counts of who you met. **New:** the thing on the deck, which every player's copy must know about at sea; what each thing does there; and the deal of who wants what, which picks somebody on this run's road. A saved run already keeps what rides beside the raft (#507).
 
 **Where it can go wrong.** It is the most text of the six. One line for each person and one for each thing, never one for each pair. If one buyer always pays best, the joke becomes a delivery. The planned challenge "El encargo" is a heavy package that cannot be opened or sold: it uses the same carrying, so whoever builds the second reads the first.
 
@@ -371,22 +381,22 @@ Here hiding works backwards. Walk upright and slowly, with a towel on your shoul
 | 1 | Base: ¿Quién es el último? (`quien-es-el-ultimo`) | 850 |
 | 2 | Vecinos de mar, the eight on the water (`vecinos-de-mar`) | 1,900 |
 | 3 | ¿Y la balsa?, with Retenida and En venta (`y-la-balsa`, in 2 pull requests) | 3,200 |
-| 4 | Felo, his eight businesses and the thing on the raft | 2,900 |
+| 4 | Felo, six businesses and the thing on the raft (`felo-y-el-tareco`, in 3 pull requests) | 4,200 |
 | 5 | El amarillo: the man, the vote, six prices | 1,700 |
 | 6 | ¿Dónde caímos?, with four places | 1,500 |
 | 7 | Lo guardao | 1,000 |
-| | **13,050 lines so far. v2 could go out here** | |
+| | **14,350 lines so far. v2 could go out here** | |
 | 8 | The two neighbours who come back (`vecinos-que-vuelven`) | 750 |
 | 9 | Your raft for sale on the next island (`se-vende-balsa`) | 800 |
-| 10 | Who wants Felo's thing, and the last page | 1,800 |
+| 10 | Who wants Felo's thing, the fridge and the cake | 1,800 |
 | 11 | The first three passengers | 2,200 |
 | 12 | Four more places to land | 1,000 |
 | 13 | The other three raft cards | 1,800 |
 | 14 | The other three passengers and six prices | 1,700 |
-| | **23,100 lines: the base and the six, whole** | |
+| | **24,400 lines: the base and the six, whole** | |
 | After | Todo incluido: the place, the staff, passing for a guest (3 pull requests) | 6,000 |
 
-The biggest is Felo's first part, 2,900 lines; the dominoes night had 2,474 (#329).
+The biggest pull request is Felo's first, about 2,500 lines; the dominoes night had 2,474 (#329).
 
 ## What a run looks like with all of it
 
@@ -459,7 +469,7 @@ One thing, and it is on its way (`desde-el-cayo`, #541). The written rule says s
 
 Three, each with what happens if nobody answers.
 
-1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pieces in 15 pull requests, about 23,100 lines.* It may go out any time after the seventh piece, at 13,050.
+1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pieces in 17 pull requests, about 24,400 lines.* It may go out any time after the seventh piece, at 14,350.
 2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 6,000 more lines.
 3. **Loading the dice.** The base makes an ordinary run avoid what you have just seen. *Yes.* Without it the rest still works, and repeats more.
 

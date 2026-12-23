@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/boda_mesa.png" id="t_cake"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/cama_familia.png" id="t_cama"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/bote_remos_deck.png" id="t_bote_con_hueco"]
-[ext_resource type="Texture2D" path="res://assets/art/structures/rite_flowers.png" id="t_flores"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sea_flowers.png" id="t_flores"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/domino_box.png" id="t_domino"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/board.png" id="t_tabla"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/nevera_abierta.png" id="t_nevera"]
@@ -18,77 +18,77 @@
 script = ExtResource("2_sight")
 id = &"balsa_vacia"
 texture = ExtResource("t_balsa_vacia")
-region = Rect2(0, 5, 64, 23)
+region = Rect2(0, 0, 96, 57)
 line = PackedStringArray("Una balsa vacía. Ojalá los hayan recogido, y con café.", "An empty raft. I hope somebody picked them up, and had coffee on.")
 
 [sub_resource type="Resource" id="s_balsa_marcada"]
 script = ExtResource("2_sight")
 id = &"balsa_marcada"
 texture = ExtResource("t_balsa_marcada")
-region = Rect2(0, 5, 64, 23)
+region = Rect2(0, 0, 96, 57)
 line = PackedStringArray("Esa 'tá marcá: a los de esa ya los recogieron. O eso dicen.", "That one's marked: those people got picked up. Or so they say.")
 
 [sub_resource type="Resource" id="s_almendron"]
 script = ExtResource("2_sight")
 id = &"almendron"
 texture = ExtResource("t_almendron")
-region = Rect2(0, 0, 64, 24)
+region = Rect2(192, 8, 96, 48)
 line = PackedStringArray("¡Un almendrón! Y seguro que todavía cobra el pasaje.", "An almendrón! And I bet that old taxi still charges the fare.")
 
 [sub_resource type="Resource" id="s_lista_de_la_cola"]
 script = ExtResource("2_sight")
 id = &"lista_de_la_cola"
 texture = ExtResource("t_lista_de_la_cola")
-region = Rect2(0, 0, 16, 20)
+region = Rect2(0, 0, 20, 27)
 line = PackedStringArray("La lista de la cola, flotando. ¿Quién es el último?", "The list for the line, floating. Who's last?")
 
 [sub_resource type="Resource" id="s_cake"]
 script = ExtResource("2_sight")
 id = &"cake"
 texture = ExtResource("t_cake")
-region = Rect2(0, 0, 32, 20)
+region = Rect2(0, 0, 52, 37)
 line = PackedStringArray("Un cake con mesa y to'. Ni en mis quince vi uno así.", "A cake, table and all. I didn't get one like that when I turned fifteen.")
 
 [sub_resource type="Resource" id="s_cama"]
 script = ExtResource("2_sight")
 id = &"cama"
 texture = ExtResource("t_cama")
-region = Rect2(0, 8, 24, 13)
+region = Rect2(0, 17, 44, 17)
 line = PackedStringArray("Una cama tendía. Alguien se fue con cuarto y to'.", "A made bed. Somebody left and took the bedroom along.")
 
 [sub_resource type="Resource" id="s_bote_con_hueco"]
 script = ExtResource("2_sight")
 id = &"bote_con_hueco"
 texture = ExtResource("t_bote_con_hueco")
-region = Rect2(128, 4, 64, 24)
+region = Rect2(192, 4, 96, 60)
 line = PackedStringArray("Un bote con un hueco. Con razón lo vendían tan barato.", "A boat with a hole in it. No wonder it was going so cheap.")
 
 [sub_resource type="Resource" id="s_flores"]
 script = ExtResource("2_sight")
 id = &"flores"
 texture = ExtResource("t_flores")
-region = Rect2(0, 2, 27, 13)
+region = Rect2(0, 0, 36, 16)
 line = PackedStringArray("Flores en el medio del mar. Alguien quedó bien con alguien.", "Flowers, way out here. Somebody just scored points with somebody.")
 
 [sub_resource type="Resource" id="s_domino"]
 script = ExtResource("2_sight")
 id = &"domino"
 texture = ExtResource("t_domino")
-region = Rect2(0, 3, 32, 10)
+region = Rect2(0, 6, 26, 14)
 line = PackedStringArray("Un dominó. Y yo sin pareja.", "A set of dominoes. And me without a partner.")
 
 [sub_resource type="Resource" id="s_tabla"]
 script = ExtResource("2_sight")
 id = &"tabla"
 texture = ExtResource("t_tabla")
-region = Rect2(5, 2, 9, 25)
+region = Rect2(12, 0, 28, 43)
 line = PackedStringArray("Una tabla sin nadie arriba. Aquí se 'tán yendo hasta las tablas.", "A board with nobody on it. Even the boards are leaving now.")
 
 [sub_resource type="Resource" id="s_nevera"]
 script = ExtResource("2_sight")
 id = &"nevera"
 texture = ExtResource("t_nevera")
-region = Rect2(1, 1, 20, 11)
+region = Rect2(0, 0, 28, 19)
 line = PackedStringArray("Una nevera abierta. Vacía, como la de mi casa.", "An open cooler. Empty, like the fridge at home.")
 
 [resource]
