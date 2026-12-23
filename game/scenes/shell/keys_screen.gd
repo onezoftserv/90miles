@@ -76,7 +76,7 @@ func _ready() -> void:
 		heads.add_child(head)
 	# The headings stay over their columns beside the scroll bar the rows leave room for.
 	var beside := Control.new()
-	beside.custom_minimum_size.x = scroll.get_v_scroll_bar().get_combined_minimum_size().x
+	beside.custom_minimum_size.x = scroll.get_v_scroll_bar().get_combined_minimum_size().x + scroll.get_theme_constant(&"scrollbar_h_separation")
 	heads.add_child(beside)
 
 
