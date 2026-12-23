@@ -461,6 +461,9 @@ func _complete() -> void:
 		get_parent().add_child(structure)
 		if structure.has_method(&"on_built"):
 			structure.call(&"on_built", recipe)
+	# la-balsa-con-nombre: a raft built after one was lost carries a number.
+	if recipe.id == RAFT and session != null and session.multiplayer.is_server():
+		LaBalsa.count_built(session.run_record)
 	_puff(structure)
 	completed.emit(structure)
 	# Out of the tree at once, so the structure and any later site can take this name.

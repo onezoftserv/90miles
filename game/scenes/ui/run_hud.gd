@@ -1373,6 +1373,8 @@ func _bind_local(player: PlayerBody) -> void:
 		player.fished.connect(_on_fished)
 	if not player.meters.free_revive_used.is_connected(_on_free_revive_used):
 		player.meters.free_revive_used.connect(_on_free_revive_used)
+	if not player.keepsake_acted.is_connected(_on_keepsake_acted):
+		player.keepsake_acted.connect(_on_keepsake_acted)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1414,6 +1416,11 @@ func _on_free_revive_used() -> void:
 	var tuning: PromesaTuning = PromesaTuning.standard()
 	notice.show_line(_text.line(&"medal_raised", CoopSession.locale_of(session)), MEDAL_LINE_S, HudNotice.Priority.ALERT)
 	PromiseMark.play_cue(tuning.kept_cue)
+
+
+# los-recuerdos-hablan: a keepsake of the local player's did its work, once a run.
+func _on_keepsake_acted(id: StringName) -> void:
+	notice.show_line(Recuerdos.acted_text(id), HudNotice.AUTO_S, HudNotice.Priority.NEWS)
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo

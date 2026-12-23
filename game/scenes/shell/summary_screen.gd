@@ -27,10 +27,20 @@ extends Control
 
 signal home_requested
 signal restart_requested
+## la-balsa-con-nombre: the player changed on the Recuerdos page what their raft is called or what they fly on it.
+signal raft_changed
 
 const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
+## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
+const CUT_NOTE: String = "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
+const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+const CUT_HEADING: String = "Se cayó la conexión"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando al anfitrión…"
+## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
+## the way there.
+const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo con calma."
+const BOAT_TEXT: String = "Al bote"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
@@ -77,6 +87,8 @@ const SCROLL_STEP_PX: int = 32
 const RECUERDOS_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 ## el-premio-en-la-mano: the kinds of creature seen first in this run, after the album's total.
 const ALBUM_NEW: String = " (+%d)"
+## la-balsa-con-nombre: every boost bought, and nothing for the raft yet.
+const POINTS_RAFT: String = "Puntos de experiencia: tienes %d. Ya compraste todo lo que ayuda: ahora le ponen nombre a la balsa, en Recuerdos."
 const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
@@ -225,6 +237,7 @@ func open_recuerdos() -> void:
 	recuerdos = RECUERDOS_SCENE.instantiate() as RecuerdosScreen
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_close_recuerdos)
+	recuerdos.raft_changed.connect(raft_changed.emit)
 	recuerdos.pinta = _pinta
 	recuerdos.show_profile(perfil)
 
@@ -235,19 +248,10 @@ func _close_recuerdos() -> void:
 	recuerdos.queue_free()
 	recuerdos = null
 	panel.visible = true
-	_count_points_left()
+	if summary != null:
+		summary.count_points_left(perfil)
 	_refill_experiencia()
 	recuerdos_button.grab_focus()
-
-
-# el-premio-en-la-mano: back from the page, the summary says the points that are left now.
-func _count_points_left() -> void:
-	if summary == null or (summary.points_banked == perfil.puntos and summary.points_useful == Puntos.left_to_buy(perfil)):
-		return
-	summary.points_banked = perfil.puntos
-	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
-	summary.points_useful = Puntos.left_to_buy(perfil)
-	summary.points_spent = true
 
 
 ## antes-de-zarpar: opens the oficio window over the summary, on the oficio this run opened when there is
@@ -371,16 +375,16 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	var tipped: Dictionary[StringName, bool] = {}
 	for entry: Dictionary in shown.entries:
 		if is_own(entry, local_peer):
-			_show_entry(entry, tipped)
+			_show_entry(entry, tipped, true)
 	_show_prizes(shown)
 	_show_experiencia(shown)
 	for entry: Dictionary in shown.entries:
 		if not is_own(entry, local_peer):
-			_show_entry(entry, tipped)
+			_show_entry(entry, tipped, false)
 	_show_libreta(shown)
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
-	(restart_button if restart_button.visible else home_button).grab_focus()
+	_first_button().grab_focus()
 	_fit_inset()
 	# el-estrecho: a `devuelto` run is no landing, but its scene still plays on the card (a player dead
 	# at a landing still sees none).
@@ -396,10 +400,10 @@ static func is_own(entry: Dictionary, local_peer: int) -> bool:
 
 # The row of `entry`. The tip for a cause is said once (`tipped`: the causes said): this peer's own row is
 # the first shown, so it has theirs.
-func _show_entry(entry: Dictionary, tipped: Dictionary[StringName, bool]) -> void:
+func _show_entry(entry: Dictionary, tipped: Dictionary[StringName, bool], own: bool) -> void:
 	var made := SummaryRow.new()
 	_rows.add_child(made)
-	made.show_entry(entry)
+	made.show_entry(entry, own)
 	var cause: StringName = entry.get("cause", &"")
 	if tipped.has(cause):
 		made.set_tip("")
@@ -465,7 +469,7 @@ func libreta_lines() -> Array[String]:
 
 # Under the players: "La libreta", then each page's header and line. Nothing for an empty libreta.
 func _show_libreta(shown: RunSummary) -> void:
-	var pages: Array[Dictionary] = shown.libreta + shown.landing
+	var pages: Array[Dictionary] = shown.again + shown.libreta + shown.landing
 	if pages.is_empty():
 		return
 	var box := VBoxContainer.new()
@@ -559,14 +563,16 @@ func sets_out_with() -> String:
 
 ## lo-ganado: the lines under "Para el próximo viaje", top to bottom: an ending read before, the points,
 ## the skills raised and the level, and last the closest thing left to win. The points say nothing once
-## every boost is bought.
+## they buy nothing (la-balsa-con-nombre: every boost and everything for the raft).
 static func won_lines(shown: RunSummary, died: bool = false) -> Array[String]:
 	var lines: Array[String] = []
 	if shown.unsaved:
 		lines.append(Habla.t(UNSAVED))
 	if not shown.ending_name.is_empty() and not shown.ending_new:
 		lines.append(Habla.t(ENDING_READ) % [shown.ending_name, shown.endings_seen, shown.endings_total])
-	if shown.points_useful and shown.points_spent:
+	if shown.points_open_raft:
+		lines.append(Habla.t(POINTS_RAFT) % shown.points_banked)
+	elif shown.points_useful and shown.points_spent:
 		if shown.points_banked > 0:
 			lines.append(Habla.t(POINTS_LEFT) % shown.points_banked)
 	elif shown.points_useful and shown.points_full:
@@ -600,8 +606,9 @@ func _play_ending(shown: RunSummary) -> void:
 	var picture: EndingPicture = picture_for(shown)
 	var scene_pages: int = shown.ending_pages.size() if picture != null else 0
 	# el-estrecho: the ending's scene first; a landing then reads the libreta back.
+	ending.known = shown.ending_known()
 	if shown.ending:
-		ending.play(shown.ending_pages + shown.libreta + shown.landing, scene_pages, picture)
+		ending.play(shown.ending_pages + shown.again + shown.libreta + shown.landing, scene_pages, picture)
 	else:
 		ending.play(shown.ending_pages, scene_pages, picture)
 
@@ -627,12 +634,14 @@ func _on_ending_finished() -> void:
 	panel.visible = true
 	shown_at_s = clock.call()
 	_hold_buttons(true)
-	(restart_button if restart_button.visible else home_button).grab_focus()
+	_first_button().grab_focus()
 
 
 ## "Llegaste" when `local_peer`'s entry is alive and left by a route, else "Fin del viaje" (also
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
+	if shown.cut and not _is_dead(shown, local_peer):
+		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:
 		return RETURNED_HEADING
@@ -669,9 +678,29 @@ func show_waiting_for_host() -> void:
 	note.visible = true
 
 
+# al-bote: the button in focus when the summary shows: the way on, else (a client who waits) what they won.
+# Leaving the party is never one careless press away.
+func _first_button() -> Button:
+	if restart_button.visible:
+		return restart_button
+	return recuerdos_button if recuerdos_button.visible else home_button
+
+
+## al-bote: a client's host has the next run's lobby open. Nothing on show closes, the landing card
+## included; "Al bote" (`restart_requested`) takes this player there when they are done.
+func show_boat_ready() -> void:
+	note.text = BOAT_NOTE
+	note.visible = true
+	restart_button.text = BOAT_TEXT
+	restart_button.visible = true
+	if ending == null and recuerdos == null and window == null:
+		restart_button.grab_focus()
+
+
 ## A client whose host left after the run: the summary stays, with a note and only the way home.
-func show_host_left() -> void:
-	note.text = HOST_LEFT_NOTE
+## aunque-se-caiga: `text` says it another way.
+func show_host_left(text: String = HOST_LEFT_NOTE) -> void:
+	note.text = text
 	note.visible = true
 	restart_button.visible = false
 	home_button.grab_focus()

@@ -64,6 +64,8 @@ func line_for_flag(id: StringName) -> String:
 	var words := HudText.load_default()
 	if words == null:
 		return ""
+	if LaBalsa.is_built_flag(id):
+		return LaBalsa.built_line(session.run_record, CoopSession.locale_of(session))
 	return words.flag_line(id, CoopSession.locale_of(session))
 
 

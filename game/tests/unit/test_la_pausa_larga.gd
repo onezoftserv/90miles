@@ -93,6 +93,27 @@ func _to_island_two() -> void:
 	await wait_process_frames(3)
 
 
+# cada-cayo-su-linea: with nothing new to say about the cay, the hour and the raft choose the line. What was
+# written on arriving by day stays when the run is left there at night.
+func test_an_island_gone_back_to_keeps_its_line() -> void:
+	var perfil := Perfil.load_from(Perfil.path_beside(_path))
+	for state: DialogueStateData in (load("res://resources/dialogue/libreta_lines.tres") as DialogueData).states:
+		if state.state.begins_with("isle_"):
+			for line: DialogueLineData in state.lines:
+				perfil.keep_read([String(line.id)])
+	perfil.save()
+	_shell.start_solo()
+	await _to_island_two()
+	var before: Array[Dictionary] = LibretaKeeper.of(_shell.session).book().entries.duplicate(true)
+	assert_eq(before.size(), 1)
+	WeatherManager.sky.clock.set_time(DayClock.NIGHT_START_S + 60.0, 2)
+	assert_true(_kept().leave())
+	_shell.back_to_title()
+	assert_true(_shell.go_on_solo())
+	await wait_process_frames(4)
+	assert_eq(LibretaKeeper.of(_shell.session).book().entries, before)
+
+
 # What is lost on an island stays lost, and what is gained on it is not kept.
 func test_closing_the_game_undoes_nothing() -> void:
 	_shell.start_solo()
@@ -100,6 +121,7 @@ func test_closing_the_game_undoes_nothing() -> void:
 	_body().inventory.add(&"coco", 2)
 	_body().meters.health = 80.0
 	_body().meters.hunger = 50.0
+	_body().meters.energy = 20.0
 	await _to_island_two()
 	var ropes: int = _bag(&"rope")
 	var nuts: int = _bag(&"coco")
@@ -109,6 +131,8 @@ func test_closing_the_game_undoes_nothing() -> void:
 	_body().inventory.add(&"rope", 1)
 	_body().meters.health = 30.0
 	_body().meters.hunger = 90.0
+	_body().meters.rest(50.0, 1.3, 0.0)
+	_body().meters.add(DataEnums.Meter.ENERGY, 10.0)
 	_body().meters.set_status(DataEnums.Status.BLEEDING, true)
 	for mark: StringName in [&"inspector_fined", RunRecord.CAUGHT_FLAG, RunRecord.HUNTED_FLAG]:
 		_shell.session.run_record.set_flag(mark)
@@ -122,11 +146,23 @@ func test_closing_the_game_undoes_nothing() -> void:
 	assert_eq(_bag(&"coco"), nuts - 1)
 	assert_almost_eq(_body().meters.health, 30.0, 0.5)
 	assert_almost_eq(_body().meters.hunger, 50.0, 0.5)
+	assert_almost_eq(_body().meters.energy, 85.0, 0.5, "el-sueno-cunde: the hours slept are spent, so what they gave stays; the meal is on the island again, so what it gave does not")
 	assert_true(_body().meters.has_status(DataEnums.Status.BLEEDING))
 	for mark: StringName in [&"inspector_fined", RunRecord.CAUGHT_FLAG, RunRecord.HUNTED_FLAG]:
 		assert_true(_shell.session.run_record.has_flag(mark), mark)
 	assert_false(_shell.session.run_record.has_flag(&"pescador_radio"))
 	assert_eq(WeatherManager.sky.clock.day, day)
+	await wait_process_frames(4)
+
+
+# los-recuerdos-hablan: what it said on the island the run was left on counts too.
+func test_a_keepsake_that_spoke_does_not_say_it_again() -> void:
+	_shell.start_solo()
+	_body().hear_keepsake(&"pluma_galleguito")
+	_kept().save()
+	await _cut()
+	assert_true(_shell.go_on_solo())
+	assert_eq(_body().keepsakes_heard, [&"pluma_galleguito"] as Array[StringName])
 	await wait_process_frames(4)
 
 

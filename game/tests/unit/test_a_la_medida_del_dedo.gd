@@ -234,6 +234,8 @@ func test_recuerdos_and_every_ending_fit_a_finger() -> void:
 			var pale := ThemeDB.get_project_theme().get_stylebox(&"normal", RecuerdosScreen.LOCKED_LOOK) as StyleBoxTexture
 			assert_eq((closed.get_theme_stylebox(&"normal") as StyleBoxTexture).modulate_color, pale.modulate_color, "what is locked looks locked")
 			assert_ne((screen.back_button.get_theme_stylebox(&"normal") as StyleBoxTexture).modulate_color, pale.modulate_color)
+			screen.show_side(RecuerdosScreen.PageSide.RAFT)
+			await _is_for_a_finger(screen, "RAFT, %s" % language)
 			screen.show_side(RecuerdosScreen.PageSide.KEEPSAKES)
 			await _is_for_a_finger(screen, "back to the first side, %s" % language)
 			assert_true(FingerChecks.seen(screen.buttons()[0]).has_area())

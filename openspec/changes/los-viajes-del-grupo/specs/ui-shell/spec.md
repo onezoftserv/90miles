@@ -1,0 +1,74 @@
+## ADDED Requirements
+
+### Requirement: What the group has behind it
+The lobby that follows "Otra vez" SHALL say, in place of "Otro viaje con el mismo grupo.", which trip of this group is about to start and the furthest mile it got to: "Viaje 3 de este grupo. Lo más lejos: milla 45." ("Trip 3 for this group. Farthest: mile 45."); for a group that never left the first cay, "Viaje 2 de este grupo. Lo más lejos: todavía se ve Cuba." ("Trip 2 for this group. Farthest: Cuba is still in sight."); once the group has reached land, "Viaje 4 de este grupo, que ya sabe llegar." ("Trip 4 for this group. They know the way by now."). The host counts the runs that ended with them as host, in memory only, and tells it to everybody who comes into that lobby, so every lobby says the same, that of somebody who came late or back included; whoever goes back to the title forgets it. The last mile is told only of a landing: a raft lost in the breakers got to the one before it, here, on the summary and in the profile, also one that kept mile 90 before this rule and never landed. A lobby with no run behind it says neither. Solo: exactly 1 player, offline, has no lobby and counts nothing.
+
+#### Scenario: The second trip
+- **GIVEN** a host and a client whose first run ended on the first cay
+- **WHEN** the host picks "Otra vez" and the client "Al bote"
+- **THEN** both lobbies say it is trip 2 of this group, and that Cuba is still in sight
+
+#### Scenario: Somebody who sailed with another group
+- **GIVEN** a client whose game had ended five runs with somebody else before it joined this host
+- **WHEN** the first run with this host ends and the host picks "Otra vez"
+- **THEN** both lobbies say it is trip 2 of this group
+
+#### Scenario: Back to the lobby after the call
+- **GIVEN** a client who went back to the title after the first run, and a host who then picked "Otra vez"
+- **WHEN** the client joins that host again before the run starts
+- **THEN** their lobby says it is trip 2 of this group, as the host's does
+
+#### Scenario: Whoever goes home
+- **GIVEN** a client in that lobby
+- **WHEN** they go back to the title and host a game of their own
+- **THEN** its lobby says nothing of trips
+
+#### Scenario: A run alone
+- **GIVEN** exactly 1 player, offline, whose run has ended
+- **WHEN** they pick "Otra vez"
+- **THEN** the next run starts, and no trip was counted
+
+## MODIFIED Requirements
+
+### Requirement: Lobby
+The lobby SHALL show four seats, the host first and marked, then the others in join order, with empty seats reading "Libre"; its heading counts who is aboard ("A bordo (2/4)"). Only the host can start ("Empezar viaje"), alone or with others; clients see that they wait for the host. The host's lobby shows its local addresses first, then how others join from the active backend ("Inviting from the lobby"). A lobby opened by "Otra vez" says which trip of the group is about to start ("What the group has behind it"), or "Otro viaje con el mismo grupo." in a game that has ended no run with it. Under the seats stand, in one row, "Tu oficio: <nombre>", "Tu pinta" and "Recuerdos", which opens this install's Recuerdos page over the lobby; what is chosen there counts for the run about to start. The place on the raft of a friend who is still on the summary of the run before stays empty until they come. A client's focus on arrival SHALL be on "Tu oficio", never on the button that leaves. Solo never shows the lobby: a lone player has the same three on the run summary.
+
+#### Scenario: Two players meet
+- **GIVEN** a host named Yuni in the lobby
+- **WHEN** a client named Papo joins
+- **THEN** both lobbies read "A bordo (2/4)" over the seats Yuni (anfitrión), Papo, Libre and Libre, and only Yuni's has "Empezar viaje"
+
+#### Scenario: Host on another port
+- **GIVEN** a host that opened UDP port 7780
+- **WHEN** its lobby shows
+- **THEN** the host's LAN addresses show with ":7780", and the steps under "Desde otra casa" name port 7780
+
+#### Scenario: A host alone
+- **GIVEN** exactly 1 player hosting, with nobody joined
+- **WHEN** the lobby shows
+- **THEN** it reads "A bordo (1/4)" with three seats "Libre" and "Empezar viaje" focused
+
+#### Scenario: The rematch lobby
+- **GIVEN** a host and a client on their run summaries
+- **WHEN** the host picks "Otra vez"
+- **THEN** both lobbies say that it is trip 2 of this group and read "A bordo (2/4)" once the client is listed
+
+#### Scenario: The host closes the lobby
+- **GIVEN** a host's lobby with a joined client
+- **WHEN** the host picks "Cerrar partida"
+- **THEN** "¿Cerrar la partida? Los demás vuelven al inicio." shows with "Cancelar" focused; "Cancelar" keeps the lobby, and "Cerrar" returns the host to the title and the client to the host-lost screen
+
+#### Scenario: A host alone closes at once
+- **GIVEN** exactly 1 player hosting, with nobody joined
+- **WHEN** they pick "Cerrar partida"
+- **THEN** the title shows with no question asked and the game is offline
+
+#### Scenario: Recuerdos in the lobby
+- **GIVEN** exactly 1 player hosting, with a keepsake open and not chosen
+- **WHEN** they open "Recuerdos" in the lobby, choose it, go back and start the run
+- **THEN** the keepsake is in their bag, and "Recuerdos" had the focus when the page closed
+
+#### Scenario: A careless press does not leave
+- **GIVEN** a client whose lobby has just shown
+- **WHEN** they press the accept button once
+- **THEN** their oficio window opens and they are still aboard

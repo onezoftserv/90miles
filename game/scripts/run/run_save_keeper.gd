@@ -23,6 +23,8 @@ var mile: Callable = Callable()
 var is_free: Callable = Callable()
 
 var _arrival: Dictionary = {}
+# The arrival was just taken: the island's line in the libreta is written after it (cada-cayo-su-linea).
+var _line_due: bool = false
 var _wait_s: float = 0.0
 # As the file has them.
 var _was_caught: bool = false
@@ -219,7 +221,8 @@ func _notification(what: int) -> void:
 
 # A fall in health or a capture is written at once: closing the game never takes them back.
 func _process(delta: float) -> void:
-	_wait_s -= delta
+	# el-sueno-cunde: a night that flies by is not twenty times as many saves.
+	_wait_s -= EarClock.s(delta)
 	if _body() != null and (_caught() != _was_caught or _bodies().any(_is_hurt)):
 		_now()
 	if _wait_s <= 0.0 and not file.is_busy():
@@ -237,9 +240,15 @@ func _now() -> void:
 func _on_landing_due(landing: Dictionary) -> void:
 	if not _done:
 		_arrival = _reached(landing)
+		_line_due = true
 
 
 func _on_island_loaded(_loaded: SandbarIsland) -> void:
+	# The line written on arriving is kept with the arrival: gone back to at another hour, or with a worse raft,
+	# the island would write another.
+	if _line_due and _arrival.has("state"):
+		_arrival["state"][RunSnapshot.LIBRETA] = RunSnapshot.fields_out(LibretaKeeper.of(travel.session).book(), RunSnapshot.KEPT[RunSnapshot.LIBRETA])
+	_line_due = false
 	_note_lying()
 	_now()
 
@@ -269,6 +278,7 @@ func _own_cost(body: PlayerBody) -> Dictionary:
 		"meters": RunSnapshot.fields_out(body.meters, RunSnapshot.KEPT[RunSnapshot.METERS]),
 		"timed": RunSnapshot.list_out(body.meters._timed, RunSnapshot.TIMED), "falls": body.falls,
 		"lent": oficio._lent.duplicate() if oficio != null else {},
+		"keepsakes_heard": body.keepsakes_heard.duplicate(),
 	}
 
 

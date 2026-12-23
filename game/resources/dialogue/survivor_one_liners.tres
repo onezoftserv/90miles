@@ -196,11 +196,43 @@ text_es = "Despacito, sin apuro, como la guagua, pero sin cola: la Vieja cumpli�
 text_en = "Slowly, in no hurry, like the guagua, but with no line: La Vieja delivered."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_arrival_raft_5"]
+script = ExtResource("3_dl")
+id = &"arrival_raft_5"
+speaker_id = &"narrator"
+text_es = "Llegó sin papeles, sin zapatos y sin apuro. Lo demás ya aparecerá."
+text_en = "Landed with no papers, no shoes and no hurry. The rest will turn up."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_raft_6"]
+script = ExtResource("3_dl")
+id = &"arrival_raft_6"
+speaker_id = &"narrator"
+text_es = "Esa balsa no pasaba una inspección. El Estrecho la inspeccionó y la dejó pasar."
+text_en = "That raft would never pass an inspection. The Straits inspected it and let it through."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_raft_7"]
+script = ExtResource("3_dl")
+id = &"arrival_raft_7"
+speaker_id = &"narrator"
+text_es = "Llegó a remo antes que la guagua. La guagua todavía 'tá en la primera parada."
+text_en = "Got here by paddle before the guagua did. The guagua is still at the first stop."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_raft_8"]
+script = ExtResource("3_dl")
+id = &"arrival_raft_8"
+speaker_id = &"narrator"
+text_es = "Pisó la arena y se siguió meciendo, como en el sillón del portal. Na' más faltaban el café y el chisme."
+text_en = "Stepped ashore still rocking, like on the porch back home. All that was missing was the coffee and the gossip."
+emotion = 5
+
 [sub_resource type="Resource" id="State_raft"]
 script = ExtResource("2_ds")
 state = &"raft"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_raft_1"), SubResource("Line_arrival_raft_2"), SubResource("Line_arrival_raft_3"), SubResource("Line_arrival_raft_4")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_raft_1"), SubResource("Line_arrival_raft_2"), SubResource("Line_arrival_raft_3"), SubResource("Line_arrival_raft_4"), SubResource("Line_arrival_raft_5"), SubResource("Line_arrival_raft_6"), SubResource("Line_arrival_raft_7"), SubResource("Line_arrival_raft_8")])
 
 [sub_resource type="Resource" id="State_binoculars_swim"]
 script = ExtResource("2_ds")
@@ -410,11 +442,27 @@ text_es = "Lo que traía dijo hasta aquí. Los brazos pidieron la palabra, y lle
 text_en = "The ride said this is as far as it goes. The arms asked for the floor, and made it."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_arrival_wrecked_3"]
+script = ExtResource("3_dl")
+id = &"arrival_wrecked_3"
+speaker_id = &"narrator"
+text_es = "A mitad de camino hubo que bajarse y seguir por su cuenta. Igualito que en la guagua."
+text_en = "Halfway across it was everybody off, finish on your own. Just like on the guagua."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_wrecked_4"]
+script = ExtResource("3_dl")
+id = &"arrival_wrecked_4"
+speaker_id = &"narrator"
+text_es = "Salió en transporte propio y llegó a nado. El problema del transporte lo persigue a uno."
+text_en = "Set off in private transport and came in swimming. The transport problem follows you anywhere."
+emotion = 5
+
 [sub_resource type="Resource" id="State_wrecked"]
 script = ExtResource("2_ds")
 state = &"wrecked"
 pick = 1
-lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_wrecked_1"), SubResource("Line_arrival_wrecked_2")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_wrecked_1"), SubResource("Line_arrival_wrecked_2"), SubResource("Line_arrival_wrecked_3"), SubResource("Line_arrival_wrecked_4")])
 
 [resource]
 script = ExtResource("1_dd")

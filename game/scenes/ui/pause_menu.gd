@@ -44,6 +44,8 @@ const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.HOST: "La partida se cierra para todos.",
 	Role.CLIENT: "Sales de la partida. Tu balsero espera 90 s por si vuelves.",
 }
+## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
+const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."
 const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
 const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
 ## seguir-juntos: the same for the host of a co-op run.
@@ -202,6 +204,11 @@ func role() -> Role:
 	return Role.HOST if session.multiplayer.is_server() else Role.CLIENT
 
 
+func _own_dead() -> bool:
+	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
+	return body != null and body.meters.dead
+
+
 ## The libreta so far and the route, on paper (libreta-page): it reads this peer's libreta and,
 ## through the run HUD this menu is on, where the party is. Nothing is sent and nothing changes.
 func open_libreta() -> void:
@@ -297,7 +304,7 @@ func ask_abandon() -> void:
 	var box := CONFIRM_SCENE.instantiate() as ConfirmBox
 	_open_view(box, abandon_button)
 	MenuLook.to_run(box)
-	box.ask(ABANDON_QUESTION, ABANDON_LINES[role()], ABANDON_ACTION)
+	box.ask(ABANDON_QUESTION, ABANDON_LINE_DEAD if role() == Role.CLIENT and _own_dead() else ABANDON_LINES[role()], ABANDON_ACTION)
 	box.confirmed.connect(_on_abandon_confirmed)
 	box.cancelled.connect(close_view)
 
