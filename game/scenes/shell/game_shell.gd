@@ -561,6 +561,7 @@ func show_lobby(is_host: bool) -> void:
 	lobby.pinta_changed.connect(func(pinta: String) -> void:
 		if is_instance_valid(session):
 			session.change_pinta(pinta))
+	lobby.own_id = session.multiplayer.get_unique_id()
 	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard())
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
@@ -1516,10 +1517,13 @@ func _process(_delta: float) -> void:
 
 
 ## What this peer's rider sees while waiting on the shore after their crossing ended: who is still
-## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting.
+## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting there.
 static func waiting_text(run_session: CoopSession) -> String:
 	var own := run_session.body(run_session.multiplayer.get_unique_id())
 	if own == null or not own.left_island or own.meters.dead:
+		return ""
+	# sin-gasolina: rowed away by the coast guard, not ahead of anybody: the HUD counts for them.
+	if SinGasolina.of(run_session).waits(own):
 		return ""
 	var names: Array[String] = []
 	for peer_id: int in run_session.peer_ids():

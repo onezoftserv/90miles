@@ -76,8 +76,8 @@ text_en = "When it rains, the rock pools fill up. The radio doesn't say that, I 
 script = ExtResource("3_line")
 id = &"el_loco_chat_6"
 speaker_id = &"el_loco"
-text_es = "Cuidao arriba en el risco, que el viento empuja y abajo no hay arena: hay agua honda. Las gaviotas, en cambio, van y vienen sin papeles."
-text_en = "Careful up on the cliff: the wind pushes, and down below there's no sand, there's deep water. The gulls, meanwhile, come and go without papers."
+text_es = "Cuidao arriba en el risco, que con un paso de más te vas, y abajo no hay arena: hay agua honda. Las gaviotas, en cambio, van y vienen sin papeles."
+text_en = "Careful up on the cliff: one step too many and off you go, and down below there's no sand, there's deep water. The gulls, meanwhile, come and go without papers."
 
 [sub_resource type="Resource" id="Line_el_loco_chat_7"]
 script = ExtResource("3_line")

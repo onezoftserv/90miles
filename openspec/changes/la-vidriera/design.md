@@ -10,7 +10,7 @@ The run bot can already be filmed (`tests/manual/run_bot_movie.tscn`), but where
 
 ## D3. Words and cover are painted by the game
 
-The captions use the theme's title letters, and the cover uses the title screen's logo, sea and raft as they are that day. A new logo or a new font needs no change here. The cover shows what the title already shows, the raft against the sun, plus a fin: the game laughs at its problems, and that is the picture of one.
+The captions use the theme's title letters, and the cover uses the title screen's logo, sea and raft as they are that day. The logo stands over the cover in pixels of its own, as large as whole numbers let it, because a logo wide enough for the title is wider than a small cover's picture; a new one needs no change here. The sea is laid by where the title's painting has its horizon and its sun, so the shore of Havana comes into the wide covers by itself. The cover shows what the title already shows, the raft against the sun, plus a fin: the game laughs at its problems, and that is the picture of one.
 
 ## D4. The trailer is a joke with a shape
 

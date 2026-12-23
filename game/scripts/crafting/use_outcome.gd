@@ -22,12 +22,15 @@ const METERS: Array[DataEnums.Meter] = [
 static func changes_nothing(action: ItemUseData, actor: PlayerBody, target: PlayerBody) -> bool:
 	if action == null or action.effects.is_empty() or actor == null:
 		return false
-	for effect: EffectData in action.effects:
+	# lo-que-dice-la-tarjeta: an effect whose limit is used up (the milordo's cheer, once a day) does nothing.
+	var due: Array[EffectData] = action.effects.filter(func(effect: EffectData) -> bool: return EffectApplier.still_to_be_had(effect, actor, target))
+	for effect: EffectData in due:
 		if not tried(effect):
 			return false
 	var runs := _Runs.new()
-	for effect: EffectData in action.effects:
-		_apply(effect, runs.scratch_for(EffectApplier.subject_of(effect, actor, target)))
+	for effect: EffectData in due:
+		for subject: PlayerBody in EffectApplier.lands_on(effect, actor, target):
+			_apply(effect, runs.scratch_for(subject))
 	var nothing: bool = runs.all_unchanged()
 	runs.free_all()
 	return nothing
@@ -49,7 +52,7 @@ static func useful_gains(action: ItemUseData, actor: PlayerBody, target: PlayerB
 				revived.revive()
 			gains.append(Vector2.ZERO)
 			continue
-		if not tried(effect):
+		if not tried(effect) or not EffectApplier.still_to_be_had(effect, actor, target):
 			gains.append(Vector2.ZERO)
 			continue
 		var subject := EffectApplier.subject_of(effect, actor, target)

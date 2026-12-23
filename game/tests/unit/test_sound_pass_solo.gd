@@ -93,10 +93,13 @@ func test_solo_pick_up_plays_once_and_using_plays_nothing() -> void:
 			break
 	assert_not_null(item, "the sandbar has pick-ups")
 	item.interactable.interacted.emit(body)
+	# 2026-12-23, change entre-socios: it is told a frame later, once it is known that nobody threw it.
+	sounds.step(0.0)
 	assert_eq(_count(&"pickup"), 1, "picking it up plays pickup")
 	var taken: StringName = body.inventory.slots[0].item_id
 	AudioManager.reset_guard()
 	body.inventory.remove_id(taken, 1)
+	sounds.step(0.0)
 	assert_eq(_count(&"pickup"), 1, "taking it out plays nothing")
 
 

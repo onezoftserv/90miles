@@ -10,7 +10,8 @@ extends Node
 
 const TITLE_SCENE: PackedScene = preload("res://scenes/shell/title_screen.tscn")
 const FIN: Texture2D = preload("res://assets/art/creatures/reef_shark.png")
-const FIN_FRAME: Rect2 = Rect2(0.0, 0.0, 32.0, 16.0)
+# Of the shark, what stands out of the water: the back fin and the tip of the tail.
+const FIN_FRAME: Rect2 = Rect2(0.0, 5.0, 32.0, 6.0)
 const VIEW: Vector2i = Vector2i(640, 360)
 ## A caption's letters, the largest that keep it to two lines; its widest line and its distance from the
 ## picture's edge, in view pixels.
@@ -22,11 +23,15 @@ const CAPTION_OUTLINE: int = 8
 const INK: Color = Color(0.133, 0.125, 0.204)
 const PAPER: Color = Color(1.0, 0.98, 0.93)
 ## The logo may take this much of a cover's width.
-const LOGO_SHARE: float = 0.92
-## The title's sea, as its shader names these; one it no longer has is left alone.
+const LOGO_SHARE: float = 0.97
+## page.py starts this with that many frames to each second.
+const PAINT_FPS: float = 60.0
+## A cover's water: the name of its clock, and how many seconds of the title's it goes before coming back.
+const SEA_CLOCK: String = "own_clock"
+const SEA_GOES_S: float = 2.5
+## Where the title's painting has the water's first row and the sun, as its shader names them.
 const HORIZON: StringName = &"horizon"
 const SUN_X: StringName = &"sun_x"
-const VIEW_SIZE: StringName = &"view_size"
 
 var _logo: Image = null
 var _raft: Image = null
@@ -52,7 +57,10 @@ func _main() -> void:
 		_logo = await _piece(&"logo")
 		_raft = await _piece(&"raft")
 	for cover: Dictionary in papers["covers"]:
-		await _save(await _cover(cover), cover["file"])
+		var pictures: Array[Image] = await _cover(cover)
+		await _save(pictures[0], cover["file"])
+		for i: int in pictures.size() if cover.has("frames_file") else 0:
+			await _save(pictures[i], String(cover["frames_file"]) % i)
 	print("VIDRIERA painted %d" % ((papers["captions"] as Array).size() + (papers["covers"] as Array).size()))
 	get_tree().quit()
 
@@ -115,67 +123,103 @@ func _piece(kind: StringName) -> Image:
 	return image
 
 
-# A cover of `size` pixels, each picture pixel `pixel` of them wide: the title's evening sea with the sun
-# low in the middle, the raft in front of it, a fin behind the raft and the logo above.
-func _cover(cover: Dictionary) -> Image:
+# A cover of `size` pixels: the title's evening sea, each of its pixels `pixel` wide, the raft in front of
+# the sun, a fin behind the raft, and over it the logo, as large as whole pixels let it stand (or just as
+# wide as its share, with "logo_fits", where the whole size below is too small to read). One picture,
+# or the `frames` of one that moves.
+func _cover(cover: Dictionary) -> Array[Image]:
 	var size := Vector2i(int(cover["size"][0]), int(cover["size"][1]))
+	var images: Array[Image] = []
+	if cover.get("clear", false):
+		images.append(Image.create_empty(size.x, size.y, false, Image.FORMAT_RGBA8))
+	else:
+		images = await _scene(size, cover)
+	if cover.get("logo", true):
+		var times: int = maxi(1, floori(size.x * float(cover.get("logo_share", LOGO_SHARE)) / _logo.get_width()))
+		var logo: Image = _logo.duplicate() as Image
+		if cover.get("logo_fits", false):
+			# Between two whole sizes: enlarged by whole pixels, and then brought down to the width it has.
+			times = 8
+		logo.resize(logo.get_width() * times, logo.get_height() * times, Image.INTERPOLATE_NEAREST)
+		if cover.get("logo_fits", false):
+			var wide: float = size.x * float(cover.get("logo_share", LOGO_SHARE))
+			logo.resize(roundi(wide), roundi(wide * _logo.get_height() / _logo.get_width()), Image.INTERPOLATE_LANCZOS)
+		var top: int = roundi(size.y * float(cover.get("logo_y", 0.06)))
+		if cover.get("clear", false):
+			top = (size.y - logo.get_height()) / 2
+		var left: int = roundi(size.x * float(cover.get("logo_x", 0.5))) - logo.get_width() / 2
+		for image: Image in images:
+			image.blend_rect(logo, Rect2i(Vector2i.ZERO, logo.get_size()), Vector2i(left, top))
+	return images
+
+
+# The sea of a cover, with the raft and the fin on it. When it moves, the raft rides the swell, the fin goes
+# by and comes round again, and the water goes and comes back, so the last frame leads into the first.
+func _scene(size: Vector2i, cover: Dictionary) -> Array[Image]:
 	var pixel: int = int(cover["pixel"])
 	var art := Vector2i(ceili(float(size.x) / pixel), ceili(float(size.y) / pixel))
-	var clear: bool = cover.get("clear", false)
-	var view := _view(art, clear)
+	var view := _view(art, false)
 	# Where the sea begins, and what stands on it.
 	var sea_y: int = roundi(art.y * float(cover.get("sea", 0.62)))
 	var middle: int = roundi(art.x * float(cover.get("middle", 0.5)))
-	if not clear:
-		view.add_child(_sea(art, sea_y, middle))
-	if cover.get("raft", true) and not clear:
+	var sea := _sea(art, sea_y, middle + int(cover.get("sun", 0)))
+	view.add_child(sea)
+	var raft: Sprite2D = null
+	var fin_sprite: Sprite2D = null
+	if cover.get("raft", true):
 		var deck: int = sea_y + roundi(_raft.get_height() * 0.28)
-		_put(view, _raft, Vector2i(middle - _raft.get_width() / 2, deck - _raft.get_height()))
+		raft = _put(view, _raft, Vector2i(middle - _raft.get_width() / 2, deck - _raft.get_height()))
 		var fin := AtlasTexture.new()
 		fin.atlas = FIN
 		fin.region = FIN_FRAME
-		_put(view, fin.get_image(), Vector2i(middle + int(cover.get("fin", 46)), deck + int(cover.get("fin_y", -4))))
-	if cover.get("logo", true):
-		var times: int = maxi(1, floori(art.x * float(cover.get("logo_share", LOGO_SHARE)) / _logo.get_width()))
-		var logo: Image = _logo.duplicate() as Image
-		logo.resize(logo.get_width() * times, logo.get_height() * times, Image.INTERPOLATE_NEAREST)
-		var top: int = roundi(art.y * float(cover.get("logo_y", 0.1)))
-		if clear:
-			top = (art.y - logo.get_height()) / 2
-		_put(view, logo, Vector2i(roundi(art.x * float(cover.get("logo_x", 0.5))) - logo.get_width() / 2, top))
-	var image: Image = await _taken(view)
-	image.resize(art.x * pixel, art.y * pixel, Image.INTERPOLATE_NEAREST)
-	return image.get_region(Rect2i(Vector2i((art.x * pixel - size.x) / 2, (art.y * pixel - size.y) / 2), size))
+		fin_sprite = _put(view, fin.get_image(), Vector2i(middle + int(cover.get("fin", 46)), deck + int(cover.get("fin_y", 3))))
+	var frames: int = int(cover.get("frames", 1))
+	var raft_y: float = raft.position.y if raft != null else 0.0
+	var fin_x: float = fin_sprite.position.x if fin_sprite != null else 0.0
+	var images: Array[Image] = []
+	for i: int in frames:
+		var share: float = float(i) / frames
+		(sea.material as ShaderMaterial).set_shader_parameter(SEA_CLOCK, SEA_GOES_S * (0.5 - 0.5 * cos(share * TAU)))
+		if frames > 1 and raft != null:
+			raft.position.y = raft_y + roundf(sin(share * TAU * 2.0))
+			fin_sprite.position.x = roundf(wrapf(fin_x + share * (art.x + FIN_FRAME.size.x), -FIN_FRAME.size.x, art.x))
+		await _drawn(3 if i == 0 else roundi(PAINT_FPS / float(cover["fps"])))
+		var image: Image = view.get_texture().get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		image.resize(art.x * pixel, art.y * pixel, Image.INTERPOLATE_NEAREST)
+		images.append(image.get_region(Rect2i(Vector2i((art.x * pixel - size.x) / 2, (art.y * pixel - size.y) / 2), size)))
+	view.queue_free()
+	return images
 
 
-# The title's own sea, laid so its horizon and its sun fall where the cover wants them. It keeps the
-# title's height, so the sun keeps its size.
-func _sea(art: Vector2i, sea_y: int, middle: int) -> ColorRect:
+# The title's own evening, at its own size, laid so the water begins at `sea_y` and the sun goes down
+# `sun` px to the right of the raft, or as near as the painting reaches: the shore of Havana is on its left.
+func _sea(art: Vector2i, sea_y: int, sun: int) -> ColorRect:
 	var title := TITLE_SCENE.instantiate() as TitleScreen
 	var sea := (title.get_node(^"%Sea") as ColorRect).duplicate() as ColorRect
 	title.free()
-	var laid := Vector2(maxf(VIEW.x, art.x), maxf(VIEW.y, art.y * 1.7))
+	var painted := sea.material.duplicate() as ShaderMaterial
+	# The title's own water, moved by our clock and not by the engine's.
+	var by_clock := Shader.new()
+	by_clock.code = painted.shader.code.replace("shader_type canvas_item;", "shader_type canvas_item;\nuniform float %s = 0.0;" % SEA_CLOCK).replace("TIME", SEA_CLOCK)
+	painted.shader = by_clock
+	# The clouds stand still, so a cover is the same each time and one that moves can go round.
+	painted.set_shader_parameter(&"cloud_pace", 0.0)
+	sea.material = painted
 	sea.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	sea.size = laid
-	var material := (sea.material as ShaderMaterial).duplicate() as ShaderMaterial
-	var names: Array[StringName] = []
-	for uniform: Dictionary in material.shader.get_shader_uniform_list():
-		names.append(uniform["name"])
-	var horizon: float = 0.5
-	for pair: Array in [[HORIZON, horizon], [SUN_X, 0.5], [VIEW_SIZE, laid]]:
-		if names.has(pair[0]):
-			material.set_shader_parameter(pair[0], pair[1])
-	sea.material = material
-	sea.position = Vector2(roundf(middle - laid.x * 0.5), roundf(sea_y - laid.y * horizon))
+	sea.size = VIEW
+	var left: float = clampf(sun - float(painted.get_shader_parameter(SUN_X)), art.x - VIEW.x, 0.0)
+	sea.position = Vector2(roundf(left), sea_y - float(painted.get_shader_parameter(HORIZON)))
 	return sea
 
 
-func _put(view: SubViewport, image: Image, at: Vector2i) -> void:
+func _put(view: SubViewport, image: Image, at: Vector2i) -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = ImageTexture.create_from_image(image)
 	sprite.centered = false
 	sprite.position = Vector2(at)
 	view.add_child(sprite)
+	return sprite
 
 
 func _view(size: Vector2i, clear: bool) -> SubViewport:
@@ -188,8 +232,8 @@ func _view(size: Vector2i, clear: bool) -> SubViewport:
 	return view
 
 
-func _drawn() -> void:
-	for i: int in 3:
+func _drawn(frames: int = 3) -> void:
+	for i: int in frames:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 

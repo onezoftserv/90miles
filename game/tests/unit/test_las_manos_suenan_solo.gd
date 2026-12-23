@@ -243,6 +243,13 @@ func test_a_worn_out_tool_breaks_and_one_set_down_does_not() -> void:
 	body.inventory.remove_id(tool.id)
 	_run(0.5)
 	assert_eq(_heard(), [&"put_down"] as Array[StringName], "set down on its last use")
+	_run(1.5)
+	body.inventory.add(tool.id, 1, 1)
+	_run(0.1)
+	strip.toss_sent.emit(_slot_of(tool.id), 9)
+	body.inventory.remove_id(tool.id)
+	_run(0.5)
+	assert_eq(_heard(), NONE, "thrown to a friend on its last use")
 
 
 func _tool() -> ItemData:

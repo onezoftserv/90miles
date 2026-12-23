@@ -68,9 +68,11 @@ func test_solo_twice_in_a_run_is_two_ways() -> void:
 func test_solo_reaching_the_same_kind_of_cay_on_the_next_run() -> void:
 	ChainVariants.pin(REEF, &"hoyo")
 	var said: Array[String] = []
+	var plain: String = ""
 	for run: int in 2:
 		shell = rig.shell()
 		await rig.go_to(shell, 3)
+		plain = ChainVariants.landing_line(shell.island.layout, "es").split("{rumbo}")[0]
 		assert_eq(ChainVariants.landing_key(shell.island.layout), &"llegada_reef_traps_hoyo")
 		var bubble: Node = shell.session.body(1).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME))
 		if bubble != null:
@@ -80,7 +82,7 @@ func test_solo_reaching_the_same_kind_of_cay_on_the_next_run() -> void:
 		said.append(shell.hud.variant_watch.last_line)
 		assert_false(said[run].contains(VariantWatch.HEADING), "the way to the hole is told: %s" % said[run])
 		_end_run()
-	assert_true(said[0].begins_with("Desde la balsa se veía un hoyo azul"), said[0])
+	assert_true(plain.contains("hoyo azul") and said[0].begins_with(plain), said[0])
 	assert_true(said[1].begins_with("Hay un hoyo azul"), said[1])
 
 

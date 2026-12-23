@@ -9,6 +9,9 @@ const SEED: int = 7
 const NEXT_SEED: int = 8
 ## Another window's run.
 const OTHER_SEED: int = 99
+## Another window's silence counts in real seconds, and a busy machine takes longer than the game's own limit to
+## start two runs. Here it is over only when a test says so.
+const NEVER_S: float = 600.0
 
 var _shell: GameShell
 var _path: String
@@ -21,6 +24,7 @@ func before_each() -> void:
 	RunSave.enabled = true
 	_tuning = RunSaveTuning.standard()
 	_silent_s = _tuning.silent_after_s
+	_tuning.silent_after_s = NEVER_S
 	_path = UserTmp.path("test_aunque_se_vaya_la_luz.cfg")
 	_forget()
 	_shell = _open()
@@ -136,7 +140,7 @@ func _it_is_over(save: RunSave) -> void:
 	_shell._offer_runs()
 	assert_false(_title().go_on.visible)
 	assert_true(save.read().is_empty())
-	_tuning.silent_after_s = _silent_s
+	_tuning.silent_after_s = NEVER_S
 
 
 func _keeper() -> RunSaveKeeper:
@@ -382,7 +386,7 @@ func test_again_from_the_summary_takes_no_other_windows_run() -> void:
 		assert_eq(_shell.flow, GameShell.Flow.RUN)
 		assert_false(_keeper().save())
 		assert_eq(_kept_seed(save), OTHER_SEED, "crashed" if open else "left for later")
-		_tuning.silent_after_s = _silent_s
+		_tuning.silent_after_s = NEVER_S
 		_shell.back_to_title()
 		save.forget()
 

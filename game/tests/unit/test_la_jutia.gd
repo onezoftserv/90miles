@@ -108,8 +108,8 @@ func _night_then_dawn(keeper: TrapKeeper, seconds: float) -> void:
 
 
 func test_the_snare_lists_the_hutia_after_the_crab_and_the_net_does_not() -> void:
-	assert_eq(_item(SNARE).trap_catches, [CRAB, HUTIA] as Array[StringName], "the snare: the crab, then the hutía")
-	assert_eq(_item(NET).trap_catches, [CRAB] as Array[StringName], "the net: crabs only")
+	assert_eq(_item(SNARE).trap_catches, [CRAB, HUTIA, &"raid_crab"] as Array[StringName], "the snare: the crab, the hutía, then the red crab")
+	assert_eq(_item(NET).trap_catches, [CRAB, &"raid_crab"] as Array[StringName], "the net: crabs only, of either kind")
 	assert_true(PracticaTuning.standard().trap_catches.has(HUTIA_RAW), "raw hutía out of a trap is practice")
 	assert_true(PracticaTuning.standard().trap_catches.has(CRAB_RAW), "and the crab still is")
 	var hutia := GameState.content.get_entry(&"creatures", HUTIA) as CreatureData

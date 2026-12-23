@@ -208,11 +208,11 @@ msgstr "Companions: %s"
 msgid "Completo"
 msgstr "Full"
 
-msgid "Con este oficio ya llegaste %d veces."
-msgstr "You've landed with this oficio %d times."
+msgid "Con este oficio ya llegaron %d viajes tuyos."
+msgstr "%d of your runs with this oficio have landed."
 
-msgid "Con este oficio ya llegaste una vez."
-msgstr "You've landed with this oficio once."
+msgid "Con este oficio ya llegó un viaje tuyo."
+msgstr "One of your runs with this oficio has landed."
 
 msgid "Con esto podemos arreglarlo. El juego no manda nada: lo mandas tú. No lleva tu nombre ni tu dirección."
 msgstr "With this we can fix it. The game sends nothing: you do. Your name and your address are not in it."
@@ -382,14 +382,17 @@ msgstr "There's another way off %s, and you haven't tried it."
 msgid "En %s hay otra manera de salir."
 msgstr "There's another way off %s."
 
-msgid "En alta mar no hay dónde parar."
-msgstr "There is nowhere to stop on the open sea."
+msgid "En alta mar no hay dónde parar. En tierra sí."
+msgstr "You can't stop on the open sea. On land you can."
 
 msgid "En este viaje te moriste: espera a que entre alguien vivo."
 msgstr "You died in this run: wait for somebody alive to join."
 
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
+
+msgid "En la partida de otro cuenta el nivel del anfitrión."
+msgstr "In someone else's game, the host's level counts."
 
 msgid "En tu bulto: %s."
 msgstr "In your bag: %s."
@@ -467,7 +470,7 @@ msgid "Faltan: %s. Pueden entrar después."
 msgstr "Missing: %s. They can join later."
 
 msgid "Ficha del objeto"
-msgstr "Item card"
+msgstr "Item info"
 
 msgid "Filtro de píxeles"
 msgstr "Pixel filter"
@@ -667,6 +670,9 @@ msgstr "The others go back to the title."
 msgid "Los que faltan dicen por dónde quedan."
 msgstr "The ones you're missing say where they are."
 
+msgid "Mandar"
+msgstr "Send"
+
 msgid "Mandar invitación"
 msgstr "Send invitation"
 
@@ -846,6 +852,9 @@ msgstr "Skin: Dark"
 
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host forwards UDP port 7777 on their router."
+
+msgid "Primer viaje de %s que llega."
+msgstr "First run as %s that landed."
 
 msgid "Primera llegada de %s."
 msgstr "First landing as %s."
@@ -1027,8 +1036,8 @@ msgstr "You haven't gone to sea yet."
 msgid "Todavía no tienes recuerdos. Se abren jugando."
 msgstr "You have no keepsakes yet. They open as you play."
 
-msgid "Travesías: %d · Llegaste: %d · Milla más lejana: %d de %d"
-msgstr "Runs: %d · Made it: %d · Farthest mile: %d of %d"
+msgid "Travesías: %d · Llegaron: %d · Milla más lejana: %d de %d"
+msgstr "Runs: %d · Landed: %d · Farthest mile: %d of %d"
 
 msgid "Trigueño"
 msgstr "Olive"

@@ -9,10 +9,10 @@ extends Control
 ## that hides what it holds names only itself. Each frame it is placed from its target's canvas
 ## position mapped into the HUD: centred over it at whole pixels, its bottom edge 12 px above (or,
 ## over a player: 3 px above its name tag's label as placed on its head anchor, and above its hidden
-## mark; art-pass "Head anchor", design.md P5, P11), at most 240 px wide, inside x 4-636, y 22-302 and off
-## every HUD panel; a first line too wide puts its target on a second line, and a line still too
-## wide ends in "…". Drawn in the HUD layer, the night tint and the Suave filter leave it
-## alone. It hides while the player is down or gone, the crafting list or a sign note is open, the run is paused
+## mark; art-pass "Head anchor", design.md P5, P11), at most 240 px wide (and what a long hold's seconds
+## take, la-primera-pagina), inside x 4-636, y 22-302 and off every HUD panel; a first line too wide
+## puts its target on a second line, and a line still too wide ends in "…". Drawn in the HUD layer, the
+## night tint and the Suave filter leave it alone. It hides while the player is down or gone, the crafting list or a sign note is open, the run is paused
 ## or a screen is shown.
 ## A fresh interact press (the local body's intent, which is what the host's hold sees) locks the
 ## target as InteractionHold does (`PressTimer`): until release the prompt stays on it even when
@@ -52,6 +52,8 @@ const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
+## la-primera-pagina: a hold this long says its seconds before it begins ("Armar Fogatica (12 s)").
+const SAYS_TIME_S: float = 4.0
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
 const GRIP_VERB: StringName = &"break_free"
 ## comodidad: the same, for a player who holds the key instead.
@@ -137,6 +139,8 @@ var _bar_value: float = NO_BAR
 var _working: bool = false
 # con-su-dibujo: the lines that say how things are, in the quiet gray, so what to do and to mind stand out.
 var _facts: PackedStringArray = []
+# la-primera-pagina: what the seconds of a long hold add to every row's room.
+var _seconds_px: float = 0.0
 var _mark_at: Vector2 = NO_MARK
 var _mark_s: float = 0.0
 
@@ -313,6 +317,19 @@ static func waiting_lines(on: Interactable, player: PlayerBody, words: HudText, 
 	var key: StringName = owner_node.call(&"wait_key", player)
 	if not key.is_empty():
 		shown.append(words.line(key, locale))
+	return shown
+
+
+## lo-que-dice-la-tarjeta (crafting-inventory "What opens a can"): the row over the pot or a companion for
+## food in `player`'s hand that they carry nothing to open: "Te falta con qué abrir la lata."
+static func tool_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	var owner_node: Node = on.get_parent() if on != null else null
+	if owner_node == null or not owner_node.has_method(&"missing_tool"):
+		return shown
+	var tool: DataEnums.Capability = owner_node.call(&"missing_tool", player)
+	if tool != DataEnums.Capability.NONE:
+		shown.append(words.refusal(InventoryStrip.CONDITION_KEY, locale) % words.tool_phrase(tool, locale))
 	return shown
 
 
@@ -581,6 +598,7 @@ func tick(delta: float) -> void:
 	# la-candela-dice: a lit fire says what has to be in hand, and what is not done yet.
 	shown.append_array(Candela.lines(target, body, text, _locale()))
 	shown.append_array(waiting_lines(target, body, text, _locale()))
+	shown.append_array(tool_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
 	_facts = PackedStringArray()
 	var site := target.get_parent() as BuildSite
@@ -634,6 +652,12 @@ func lines() -> PackedStringArray:
 		if label.visible:
 			shown.append(label.text)
 	return shown
+
+
+## la-primera-pagina: whether a press now does something the prompt says: what it is over, or getting loose
+## of a grip.
+func offers_press() -> bool:
+	return visible and (is_instance_valid(target) or (is_instance_valid(body) and body.gripped))
 
 
 ## The prompt's rect in HUD pixels.
@@ -751,47 +775,68 @@ func _pick_mute() -> Interactable:
 
 # The head line, or the key with the verb and then the target when one line is too wide for both.
 func _lines_for(on: Interactable) -> PackedStringArray:
+	_seconds_px = 0.0
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
 	if body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press():
 		# sin-apretar: one press holds it, so what the button does now is let go.
 		return PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(LET_GO_VERB, _locale())]])
-	var parts := head_parts(on, body, key, text, _locale())
+	var bare := head_parts(on, body, key, text, _locale())
+	var parts := with_time(bare, on.hold_time_for(body), text, _locale())
+	_seconds_px = Letra.width_px("".join(parts)) - Letra.width_px("".join(bare))
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
 	var whole: String = "%s %s" % [parts[0], parts[1]]
 	var room: float = _first_line_px(on)
 	# el-precio-dicho: a half too wide for its own line, or a key left alone, runs on as one sentence
 	# instead (rows_of).
-	if Letra.width_px(whole) <= room or parts[0].ends_with("]") or Letra.width_px(parts[0]) > room or Letra.width_px(parts[1]) > TEXT_PX:
+	if Letra.width_px(whole) <= room or parts[0].ends_with("]") or Letra.width_px(parts[0]) > room or Letra.width_px(parts[1]) > _row_px():
 		return PackedStringArray([whole])
 	return parts
 
 
+## la-primera-pagina: `parts` (`head_parts`) with the seconds of a hold of `SAYS_TIME_S` or more at the end
+## of what it names, or of its verb with nothing named; a name that ends in brackets takes them into its own.
+static func with_time(parts: PackedStringArray, hold_s: float, words: HudText, locale: String) -> PackedStringArray:
+	if hold_s < SAYS_TIME_S:
+		return parts
+	var said: PackedStringArray = parts.duplicate()
+	var last: int = 0 if said[1].is_empty() else 1
+	var takes: String = words.line(&"hold_seconds", locale) % ceili(hold_s - 0.01)
+	said[last] = "%s, %s)" % [said[last].trim_suffix(")"), takes] if said[last].ends_with(")") else "%s (%s)" % [said[last], takes]
+	return said
+
+
+# la-primera-pagina: a row's room: the window grows by a long hold's seconds, so they never break a row that
+# was whole without them.
+func _row_px() -> float:
+	return TEXT_PX + _seconds_px
+
+
 # The first line's room, beside the ring of a timed hold.
 func _first_line_px(on: Interactable) -> float:
-	return TEXT_PX - (RING_SPACE if _has_ring(on) else 0.0)
+	return _row_px() - (RING_SPACE if _has_ring(on) else 0.0)
 
 
-# A timed hold: the interactable's own or (tool-verbs) the one the tool in the local hand gives.
+# A timed hold for the local player, whoever sets its time: the interactable, its owner (the pot), what is in
+# the hand (the line, the net) or (tool-verbs) the tool there.
 func _has_ring(on: Interactable) -> bool:
-	if on.hold_time_s > 0.0:
-		return true
-	return on.tool_verb_for(body) != null and on.hold_time_for(body) > 0.0
+	return on.hold_time_for(body) > 0.0
 
 
 ## el-precio-dicho: `said` as the prompt draws it: a line wider than the prompt goes on under itself,
 ## broken at its words, so what a press costs is never the part cut off. The first line has room for
-## `first_px` pixels (a hold's ring stands beside it); a last line with a bar is short and stays one.
-static func rows_of(said: PackedStringArray, first_px: float) -> PackedStringArray:
+## `first_px` pixels (a hold's ring stands beside it) and the others for `row_px`; a last line with a bar is
+## short and stays one.
+static func rows_of(said: PackedStringArray, first_px: float, row_px: float = TEXT_PX) -> PackedStringArray:
 	var rows := PackedStringArray()
 	for i: int in said.size():
-		rows.append_array(Letra.wrap(said[i], first_px if i == 0 else TEXT_PX))
+		rows.append_array(Letra.wrap(said[i], first_px if i == 0 else row_px))
 	return rows
 
 
 # Lays out `said` over the target; with a bar, the last line is its percentage.
 func _show(said: PackedStringArray) -> void:
-	var shown := rows_of(said, _first_line_px(target))
+	var shown := rows_of(said, _first_line_px(target), _row_px())
 	var indents: Array[float] = []
 	var width: float = 0.0
 	for i: int in shown.size():
@@ -801,7 +846,7 @@ func _show(said: PackedStringArray) -> void:
 		elif i == shown.size() - 1 and _bar_value != NO_BAR:
 			indent = BAR_SPACE
 		indents.append(indent)
-		shown[i] = Letra.cut(shown[i], TEXT_PX - indent)
+		shown[i] = Letra.cut(shown[i], _row_px() - indent)
 		width = maxf(width, Letra.width_px(shown[i]) + indent)
 	var box := Vector2(width + 2.0 * PAD_PX, shown.size() * Letra.row_px())
 	var player: PlayerBody = target.prompt_player()
