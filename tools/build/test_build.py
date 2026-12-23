@@ -143,6 +143,10 @@ class Android(unittest.TestCase):
         self.assertIn(f'const TRIAL_FEATURE: String = "{build.TRIAL_FEATURE}"', frame)
         self.assertIn(f'package/unique_name="{check_android.PACKAGE}"', self.presets)
 
+    def test_a_phone_may_go_online_and_shake_and_nothing_else(self):
+        asked = [line for line in self.presets.splitlines() if line.startswith("permissions/")]
+        self.assertEqual(asked, ["permissions/internet=true", "permissions/vibrate=true"])
+
     def test_only_the_copy_imports_a_phones_textures(self):
         project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
         self.assertNotIn("import_etc2_astc", project)

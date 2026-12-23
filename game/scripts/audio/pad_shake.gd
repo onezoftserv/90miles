@@ -3,8 +3,8 @@ extends Node
 ## el-mando-tiembla: the gamepad in the player's hands shakes with the sounds that happen to them: a hit,
 ## a blow on the hull, a wave breaking over the deck, a bite on the line. How hard is data beside each
 ## sound (SoundData.rumble). One per run, under its HUD. It listens to AudioManager, so the volume does
-## not matter and a placed sound shakes less from afar. Nothing shakes for who plays with keys. It writes
-## nothing and never changes the simulation.
+## not matter and a placed sound shakes less from afar. Nothing shakes for who plays with keys; on a phone
+## the phone does (PhoneShake). It writes nothing and never changes the simulation.
 
 ## What "Vibración del mando" shakes as it is turned on.
 const SAMPLE: Vector2 = Vector2(0.4, 0.6)
@@ -36,6 +36,10 @@ func _exit_tree() -> void:
 
 ## Shakes the gamepad in hand, its light motor `motors.x` and its heavy one `motors.y`, for `seconds`.
 static func shake(motors: Vector2, seconds: float) -> void:
+	if TouchNames.on:
+		if on and seconds > 0.0:
+			PhoneShake.shake(motors, seconds)
+		return
 	var pad: int = InputLabels.pad_in_hand()
 	if on and pad >= 0 and seconds > 0.0:
 		Input.start_joy_vibration(pad, clampf(motors.x, 0.0, 1.0), clampf(motors.y, 0.0, 1.0), seconds)
