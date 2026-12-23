@@ -82,10 +82,12 @@ func start_px() -> Vector2:
 ## states nothing is derived: the synced position and beam stand.
 func step_client(creature: Creature, delta: float) -> void:
 	refresh(creature)
-	if not runs(creature):
+	if not valid:
 		return
 	# la-vigilancia: the period at the boat's synced vigilance level, as the host's brain runs it.
 	period_s = patrol.vigil_period_s(creature.vigilance, PatrolLoop.period_s(patrol, PatrolLoop.experiencia_level()))
+	if not runs(creature):
+		return
 	var state: int = creature.state_id
 	creature.route_t = fposmod(creature.route_t + delta, period_s)
 	if state == PatrolRoute.State.LAP:
