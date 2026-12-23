@@ -7,8 +7,10 @@ extends Node2D
 ## goes to the cook. With an empty hand and less than a cook in it, or once the fire is out, the pot
 ## comes back with whatever raw was still in it (a raft's stove that whoever holds something can light
 ## is lit with the pot on it: lo-que-dice-la-mar). A fire that leaves nothing spills it on the ground
-## when it goes. Host state; `mounted`, `stew` and `spoiled` reach every client through the fire's
-## pot synchronizer (`sync_for`). It draws itself over the fire.
+## when it goes. una-lata-un-caldero: what went in can come back out whole, so what it leaves (the empty
+## can, the conch's shell) comes with the dish and not before.
+## Host state; `mounted`, `stew` and `spoiled` reach every client through the fire's pot synchronizer
+## (`sync_for`). It draws itself over the fire.
 ## agua-dulce (crafting-inventory "Distilling seawater"): with the table's distil item (a plastic jug)
 ## in hand at the empty pot on a fire that is `hot` (more than the table's distil burn left), a hold
 ## of the table's distil time gives one still cup and takes that burn off the fire (`burn_off` on the
@@ -161,7 +163,7 @@ func missing_tool(by: Node) -> DataEnums.Capability:
 
 
 ## Host: one unit of what `player` has in hand goes in (one use of an item with uses: a swig of rum),
-## opened with what opens it in the hand.
+## opened with what opens it in the hand. What it leaves comes when it is cooked (`cook`).
 func add_from(player: PlayerBody) -> bool:
 	if point_prompt(player) != PROMPT_ADD or missing_tool(player) != DataEnums.Capability.NONE:
 		return false
@@ -172,11 +174,11 @@ func add_from(player: PlayerBody) -> bool:
 		spoiled = true
 	_fresh.append(slot.spoil_left_s if item.spoil_s > 0.0 else -1.0)
 	stew = SEPARATOR.join(PackedStringArray(ids() + ([item.id] as Array[StringName])))
-	return ItemUser.hand_over_one(player, index)
+	return ItemUser.hand_over_one(player, index, not table.keeps_remainder(item))
 
 
-## Host: `player` cooks what is in the pot: the dish goes to them (what they cannot carry lies by
-## the fire) and the pot is empty, still on the fire.
+## Host: `player` cooks what is in the pot: the dish and what the food leaves (the empty can) go to
+## them (what they cannot carry lies by the fire) and the pot is empty, still on the fire.
 func cook(player: PlayerBody) -> bool:
 	if point_prompt(player) != PROMPT_COOK:
 		return false
@@ -187,6 +189,7 @@ func cook(player: PlayerBody) -> bool:
 	var got: int = player.inventory.add(dish, units)
 	if got < units:
 		_lay(dish, units - got)
+	table.give_remainders(mix, player.inventory, _item)
 	return true
 
 

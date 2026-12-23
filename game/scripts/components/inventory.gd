@@ -586,8 +586,9 @@ func leaves_remainder(item: ItemData) -> bool:
 	return item != null and not item.remainder_item_id.is_empty() and not (item.remainder_once and count_id(item.remainder_item_id) > 0)
 
 
-## Spends one use of the item in `index`. At 0 uses the unit goes and its remainder item arrives.
-func spend_use(index: int) -> void:
+## Spends one use of the item in `index`. At 0 uses the unit goes and its remainder item arrives, unless
+## `leaves` is false: what took the unit keeps it, and gives the remainder in its time (the pot).
+func spend_use(index: int, leaves: bool = true) -> void:
 	var slot := slots[index]
 	if slot.is_empty():
 		return
@@ -604,9 +605,15 @@ func spend_use(index: int) -> void:
 		slot.clear()
 	elif item.durability > 0:
 		slot.uses_left = item.durability
+	if leaves:
+		take_remainder(item)
+	changed.emit()
+
+
+## What an eaten or spent unit of `item` leaves comes to this bag, or lies by its owner when it does not fit.
+func take_remainder(item: ItemData) -> void:
 	if leaves_remainder(item) and add(item.remainder_item_id, 1) < 1:
 		overflowed.emit(item.remainder_item_id, 1, -1, -1.0)
-	changed.emit()
 
 
 func weight() -> float:

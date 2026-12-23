@@ -406,7 +406,7 @@ func test_solo_the_pot_asks_for_what_opens_the_can() -> void:
 	assert_eq(body.inventory.slots[_slot(&"pliers")].uses_left, before - 1)
 	assert_true(_use(&"canned_food"), "by hand, the other one")
 	assert_eq(body.inventory.slots[_slot(&"pliers")].uses_left, before - 2, "for the same wear")
-	assert_eq(body.inventory.count_id(&"caldero"), 2, "each can leaves its tin")
+	assert_eq(body.inventory.count_id(&"caldero"), 1, "the can eaten leaves its tin; the one in the pot, with the dish (una-lata-un-caldero)")
 	# A coconut cracks on a rock and salt opens itself: neither asks for anything.
 	for id: StringName in [&"coco", &"salt"]:
 		body.held_slot = reef.in_hand(id)
