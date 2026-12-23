@@ -145,7 +145,7 @@ func test_each_hears_the_end_of_their_own_run_in_order() -> void:
 
 func test_a_guest_whose_host_is_gone_hears_no_losing_tune() -> void:
 	host.travel.travel(host.travel.next_id())
-	assert_true(await shells.wait(func() -> bool: return papo.travel.history.current_index() == GameShell.CUT_FROM_ISLAND, SYNC_S))
+	assert_true(await shells.wait(func() -> bool: return papo.travel.history.current_index() == LibretaKeeper.COUNTS_FROM_ISLAND, SYNC_S))
 	await wait_seconds(0.5)
 	shells.go_home(host)
 	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))

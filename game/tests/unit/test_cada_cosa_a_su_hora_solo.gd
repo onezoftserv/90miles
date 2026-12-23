@@ -327,6 +327,18 @@ func test_a_line_that_dropped_has_no_losing_tune_for_whoever_was_alive() -> void
 	assert_eq(screen.heading.text, SummaryScreen.CUT_HEADING)
 
 
+## irse-tambien-cuenta: a run they gave up on their feet counts, and closes as they chose it.
+func test_solo_a_run_given_up_alive_has_no_losing_tune() -> void:
+	var made := _lost(1, false)
+	made.entries = [_alive()] as Array[Dictionary]
+	made.bells_s = 0.0
+	made.cut_short(RunSummary.CutBy.GIVING_UP, HOST)
+	_show(made, false)
+	_live(10.0)
+	_assert_told([[&"prize", SummaryScreen.PRIZE_FIRST_S]])
+	assert_eq(screen.heading.text, SummaryScreen.GIVEN_UP_HEADING)
+
+
 func test_a_line_that_dropped_after_their_own_death_has_it() -> void:
 	var made := _lost(1, false)
 	made.bells_s = 0.0

@@ -39,6 +39,11 @@
 - **WHEN** they stay there for a while and close it
 - **THEN** nothing of the run is heard meanwhile, the prizes still to come and the level are heard from half a second after they close it, and `lost_tune` is not
 
+#### Scenario: Solo, a run given up
+- **GIVEN** one offline player on their feet who gives the run up from its menu, once it counts
+- **WHEN** its summary has told what it was worth
+- **THEN** `lost_tune` is not heard
+
 #### Scenario: Solo, a press for all of it
 - **GIVEN** one offline player whose lost run won four small prizes, one of them out
 - **WHEN** they press to see the rest
