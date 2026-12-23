@@ -13,6 +13,7 @@ extends Node
 ##   row <n>                      the coast guard catches player n and rows them away at once
 ##   near <n> <creature> [px]    stands player n beside the first creature of that kind
 ##   who                          prints the island and what lives on it
+##   where                        prints where the players, the raft and what lives here are, and the players' meters
 ##   things [id]                  prints where the pick-ups lie, or those of that id
 ##   bat <n>                      player n gets a stick five tiles from the host's player, who gets coconuts
 ##   live                         everybody is alive with full meters (ask both sides)
@@ -118,6 +119,19 @@ func _run(words: PackedStringArray) -> bool:
 					print("NEAR %s at %s" % [words[2], CreatureNav.cell_of(found.global_position)])
 					return true
 			return false
+		"where":
+			# where: the players, the raft and what lives here, by cell. It changes nothing.
+			for peer: int in session.peer_ids():
+				var one := session.body(peer)
+				print("WHERE %s at %s health %d thirst %d hunger %d energy %d down %s dead %s" % [session.player_name(peer), (one.global_position / 16.0).snappedf(0.1), one.meters.health, one.meters.thirst, one.meters.hunger, one.meters.energy, one.meters.downed, one.meters.dead])
+			for name: StringName in [&"RaftSite", &"Raft"]:
+				var lying := session.get_node_or_null(NodePath(name)) as Node2D
+				if lying != null:
+					print("WHERE %s at %s" % [name, (lying.global_position / 16.0).snappedf(0.1)])
+			for node: Node in session.entities.get_children():
+				if node is Creature:
+					print("WHERE %s at %s" % [(node as Creature).data.id, ((node as Creature).global_position / 16.0).snappedf(0.1)])
+			return true
 		"who":
 			var kinds: Dictionary[StringName, int] = {}
 			for node: Node in session.entities.get_children():

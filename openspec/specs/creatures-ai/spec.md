@@ -184,7 +184,7 @@ A reef shark SHALL patrol water at least 2 tiles from land, investigate a swimme
 - THEN they reach it before the circle ends, are never struck, and the shark never enters a cell within 1 tile of land
 
 ### Requirement: Land crab night theft
-Land crabs SHALL spawn at night, 6 per beach (4-connected, 8+ beach cells) times the party scaling, and leave at dawn. Each takes 1 food item per minute from the nearest food pick-up on the ground. A crab never enters within 5 tiles of a lit fire, nor within the crab radius of a lit light (a chismosa, a torch or a burning flare, in hand or set down, or a fitting's, such as the resort's generator, while "Raid crabs and lamp light" holds): one caught inside leaves, one chasing a player inside gives up, and food lying within the radius plus 1.5 tiles is not taken. A fire lit at night start halves the crabs spawned and one lit later sends half the living crabs away (rounded down). A crab pinches a player who stays next to it for 5 damage, once a second, at most `thief_bites` (3) times in its life (one night); after the last pinch it runs off for 10 s and from then on it ignores players. A beach's 6 crabs can therefore take at most 90 health: a full-health player who never moves is not killed by land crabs alone. A crab never pinches a player a patrol squad holds (a captive led to the dinghy, sitting in it or aboard the boat) or took. The ship's rats, which run the same machine, mind a fire and no lamp. A lone player guards a stash alone with one fire or one lit lamp.
+Land crabs SHALL spawn at night, 6 per beach (4-connected, 8+ beach cells) times the party scaling, and leave at dawn. Each takes 1 food item per minute from the nearest food pick-up on the ground. A crab never enters within 5 tiles of a lit fire, nor within the crab radius of a lit light (a chismosa, a torch or a burning flare, in hand or set down, or a fitting's, such as the resort's generator, while "Raid crabs and lamp light" holds): one caught inside leaves, one chasing a player inside gives up, and food lying within the radius plus 1.5 tiles is not taken. A fire lit at night start halves the crabs spawned and one lit later sends half the living crabs away (rounded down). A crab pinches a player who stays next to it for 5 damage, once a second, at most `thief_bites` (3) times in its life (one night); after the last pinch it runs off for 10 s and from then on it ignores players. They take turns: no more than a pack (the crab that pinched and the `pack_call_max` its pinch calls: 3) pinch the same player at a time, and one that finds no place goes on with its food. However many beaches they came out on, all the land crabs of an island together pinch one player at most `thief_bites_per_player` (18) times in a night, a beach's 6 crabs × 3, and from then on leave that player alone. Land crabs can therefore take at most 90 health a night: a full-health player who never moves is not killed by land crabs alone. A crab never pinches a player a patrol squad holds (a captive led to the dinghy, sitting in it or aboard the boat) or took. The ship's rats, which run the same machine and take the same turns, mind a fire and no lamp. A lone player guards a stash alone with one fire or one lit lamp.
 
 #### Scenario: Solo night on the sandbar
 - GIVEN a 1-player sandbar at dusk with no fire
@@ -235,6 +235,21 @@ Land crabs SHALL spawn at night, 6 per beach (4-connected, 8+ beach cells) times
 - **GIVEN** the same crab with coconuts by the lamp and others 12 tiles from it
 - **WHEN** 90 s pass
 - **THEN** it took of the ones in the dark
+
+#### Scenario: Solo, more than one beach
+- **GIVEN** a 1-player night with a full-health player standing still among 12 land crabs, the crabs of two beaches
+- **WHEN** 300 s pass
+- **THEN** the player is at 10 health, as among six
+
+#### Scenario: Solo, they take turns
+- **GIVEN** a 1-player night with a player standing still among 12 land crabs, and food on the sand seven tiles off
+- **WHEN** half a second passes
+- **THEN** 3 of them are pinching the player and the other 9 are on their way to the food; after two and a half seconds the player has lost 30 health at most
+
+#### Scenario: Two on the same beach
+- **GIVEN** a full-health player standing still among 12 land crabs and another among 12 more
+- **WHEN** 300 s pass
+- **THEN** both were pinched and each has at least 10 health
 
 ### Requirement: Seagull swoop and steal
 Seagulls SHALL nest in two palms, 2 per palm, from dawn to dusk and perch at night. A gull swoops on food within 8 tiles of its nest (on the ground, or held: the first FOOD slot of a player on land, `Inventory.held_food()`), takes 1 item and flies off for 30 s before returning. A player within 2 tiles who interacts shoos it for 30 s. A gull never takes other slots and never damages anyone. A lone player keeps food by covering it, keeping it from the nests or shooing.
@@ -2351,3 +2366,11 @@ A strike with a tell at a player who joined SHALL land no sooner than that playe
 - **GIVEN** a client that always says it has seen the host's first step only
 - **WHEN** an animal strikes at it
 - **THEN** the strike waits 0.35 s and no more
+
+### Requirement: A warned shark that dies brings no pass
+When the reef shark of a crossing's shark pass is gone before the strike without having been shooed, the pass SHALL bite nobody and hit no vessel, and the crossing SHALL go on. It is the same with exactly 1 player.
+
+#### Scenario: Solo, the shark dies first
+- **GIVEN** a 1-player raft crossing at integrity 100 whose warned reef shark circles before a strike at 5 s
+- **WHEN** the shark is killed and the crossing passes 5 s
+- **THEN** the raft is still at 100, no reef shark shows, and no error is printed

@@ -15,7 +15,7 @@ When a run starts, each player SHALL see on their own HUD a cream paper card (th
 - THEN the card shows the promise of seed 3 for that player's slot (the profile has read none) under "Día 1 · Milla 0", the tree is not paused and the HUD takes input
 
 #### Scenario: Solo, the same seed again
-- GIVEN a 1-player offline run with run seed 11 that is abandoned
+- GIVEN a 1-player offline run with run seed 11 that is abandoned on its first island
 - WHEN a new 1-player run starts with seed 11
 - THEN it opens on the same promise
 
@@ -75,7 +75,7 @@ Each time the party arrives on an island of index 2 or more, each living player'
 #### Scenario: Solo capture restart
 - GIVEN a 1-player run whose libreta holds island 2's line
 - WHEN a capture restarts the previous island and the player then reaches island 2 again
-- THEN the libreta still holds exactly one line, the same one
+- THEN the libreta still holds exactly one line about that island, the same one, beside the guard's
 
 #### Scenario: Solo, four runs to island 2
 - GIVEN a 1-player profile that has read every line about the coast cay, and a pool of eight lines for island 2
@@ -124,7 +124,7 @@ Every libreta text SHALL be handwritten, Spanish first with an English line besi
 - **THEN** the line names no raft and no oar
 
 ### Requirement: Runs talk to each other
-When a run ends, by death or by landing, the last line of that player's libreta (the line written on land after a landing) SHALL be saved, in both languages, in `user://perfil.cfg`: a versioned file that holds nothing else and never a name. A run that wrote no line keeps the line before it. A missing, broken or newer-version file reads as empty. On the next run the sandbar, in each of its variants and however it is dressed, SHALL hold a second sign two cells east of the hut note, reading in the sign note "Una hoja de libreta que devolvió la mar, pa'l que venga detrás:" and that line, since the line speaks of a cay further on; before any run has left one it shows a default line. Each peer shows its own profile's line. Tests SHALL use a scratch path (the profile sits beside the settings file the shell is given), never the real file.
+When a run ends, by death or by landing, the last line of that player's libreta (the line written on land after a landing) SHALL be saved, in both languages, in `user://perfil.cfg`: a versioned file that holds nothing else and never a name. A run that wrote no line keeps the line before it. A missing, broken or newer-version file reads as empty. On the next run the sandbar, in each of its variants and however it is dressed, SHALL hold a second sign two cells east of the hut note, reading in the sign note "Una hoja de libreta que devolvió la mar, pa' quien venga detrás:" and that line, since the line speaks of a cay further on; before any run has left one it shows a default line. Each peer shows its own profile's line. Tests SHALL use a scratch path (the profile sits beside the settings file the shell is given), never the real file.
 
 #### Scenario: Solo first run
 - GIVEN a 1-player game with no profile file
@@ -147,7 +147,7 @@ When a run ends, by death or by landing, the last line of that player's libreta 
 - THEN the note says the sea sent the page back, and the line under it is the watch post's
 
 ### Requirement: The libreta in the run summary
-The run summary SHALL show, under the players' rows, this peer's libreta so far under "La libreta": each line beside its day and mile, in order, all the lines starting at the same column. A run that wrote no line shows no libreta.
+The run summary SHALL show, under the players' rows, this peer's libreta so far under "La libreta": each line beside its day and mile, in order, all the lines starting at the same column. A run that wrote no line shows no libreta, but for the page "Pendiente" of whoever died ("What was left promised").
 
 #### Scenario: Solo death on island 2
 - GIVEN a 1-player offline run that reached island 2 and died there
@@ -157,7 +157,7 @@ The run summary SHALL show, under the players' rows, this peer's libreta so far 
 #### Scenario: Solo death on the sandbar
 - GIVEN a 1-player offline run that died on island 1
 - WHEN the summary shows
-- THEN it shows no libreta
+- THEN the libreta holds the page "Pendiente" and no line about a cay
 
 ### Requirement: A broken pack in the libreta
 Breaking a feral dog pack (its second dog killed on an island) SHALL be a feat with a line: every peer writes it in its libreta once a run, as with a barracuda school broken. With exactly 1 player, offline, their own libreta gets it.
@@ -268,7 +268,7 @@ On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" pa
 - **THEN** the page is still there with the time it had left, and it says "[Espacio]: pegar."
 
 ### Requirement: The libreta says how to leave
-Ashore, the libreta page SHALL open with "Pa' salir de aquí" ("Ways off the cay"), before the promise. Its first line is the raft's: every input of the whole build as have/need by name, counting what is laid down and what this player carries, or, once nothing is missing, the objective row's line; an island with no raft has none. Under it goes the hint of each other way off found on this island, in the order found, for as long as the party is on the island. While the island offers one that has a hint and has not been found, a last line says that there is another way and to look, read the signs and ask, naming nothing. At sea the section is absent. A player who joins gets the ways off already found, with no notice shown for them. The page reads what this peer holds and changes nothing; with exactly 1 player, offline, it is the same.
+Ashore, the libreta page SHALL open with "Pa' salir de aquí" ("Ways off the cay"), before the promise. Its first line is the raft's: every input of the whole build as have/need by name, counting what is laid down and what this player carries, or, once nothing is missing, the objective row's line; an island with no raft has none. Under it goes the hint of each other way off found on this island whose carrier has not left for good ("A way off whose carrier has left"), in the order found, for as long as the party is on the island. While the island offers one that has a hint, has not been found and whose carrier has not left for good, a last line says that there is another way and to look, read the signs and ask, naming nothing. At sea the section is absent. A player who joins gets the ways off already found, with no notice shown for them. The page reads what this peer holds and changes nothing; with exactly 1 player, offline, it is the same.
 
 #### Scenario: What the raft still takes, solo
 - **GIVEN** one offline player on the sandbar with 2 inner tubes laid down and 2 driftwood in the bag
@@ -284,6 +284,11 @@ Ashore, the libreta page SHALL open with "Pa' salir de aquí" ("Ways off the cay
 - **GIVEN** a host whose party has found a way off this island
 - **WHEN** a friend joins and opens the libreta
 - **THEN** the hint is there, and the friend saw no notice for it
+
+#### Scenario: Solo, the boat the storm took
+- **GIVEN** one offline player on the storm key whose libreta has the hint of the family's boat
+- **WHEN** the hurricane takes the boat and they open the libreta
+- **THEN** that hint is gone, and no line says that there is another way on its account
 
 ### Requirement: Kinds seen from afar and by night
 A creature kind marked as seen from afar SHALL count as seen once it is within 18 tiles to either side and 9 tiles up or down of the player, instead of within 7 tiles; the patrol boat is the one kind so marked. A kind that has a night line SHALL have it said, in place of its sight line, when the first sight is at night. Either way the kind is kept as seen and nothing more is said of it. It is local to each player: alone and in co-op it works the same.
@@ -395,3 +400,65 @@ The libreta's page SHALL show no part of a row that its scrolled list cuts, neit
 - **GIVEN** exactly 1 player, offline, on the sandbar, whose bench stands at the hut's door
 - **WHEN** they open the map
 - **THEN** the bench is drawn beside the hut, and what no other mark covers stands on its own place
+
+### Requirement: What was left promised
+When a run ends with this peer's player dead, the libreta on the summary SHALL open with a page headed "Pendiente" ("Still owed"), before every page written on the trip: how things stand on the shore with the promise that run opened on. The lines are the `promise_owed` pool of `libreta_lines.tres`, one for each promise in the promises' order, in Spanish and English, of at most 125 characters. Each SHALL laugh at the thing promised, never at the wait or the death. A player who landed, was taken home or stayed with the family has no such page, and a run cut short has none; whoever died has it, whatever became of the others. It is not kept as the libreta's last line, so the next run's sandbar never shows it. Each peer reads its own.
+
+#### Scenario: Solo, lost on the second island
+- **GIVEN** a 1-player offline run that opened on the brother's roof and reached the coast cay
+- **WHEN** its player dies
+- **THEN** the summary's libreta opens with "Pendiente" and the line about the roof, and the cay's page comes after
+
+#### Scenario: Solo, a landing
+- **GIVEN** a 1-player offline run
+- **WHEN** its player lands
+- **THEN** no page is headed "Pendiente", and the last page answers the promise as before
+
+#### Scenario: One friend lands, the other died
+- **GIVEN** a 2-player run in which the client's player died and the host's landed
+- **WHEN** the summaries show
+- **THEN** the client's libreta opens with what they left promised, and the host's does not
+
+### Requirement: The guard in the libreta
+Each time the coast guard's scene ends and the party is let go, every living player's libreta SHALL gain a line about it, from the `captured` pool: the one this install's player has not read, in this run or an earlier one, the first of them first, and once all were read the one read longest ago. Caught by the American cutter, the line SHALL come from the `captured_us` pool and say that it was the Americans. The line SHALL claim nothing about where the party is taken, nor about a paper, which some of the scene's outcomes say was never written. Its day and mile are those of the place where the party is let go. A dead player's libreta gains none, and neither does a run that a cutter ends.
+
+#### Scenario: Solo, caught twice
+- **GIVEN** a 1-player offline run caught on the coast cay
+- **WHEN** the guard takes its player back and catches them again
+- **THEN** the libreta has two lines about the guard, in different words, and one about the cay
+
+#### Scenario: Solo, the Americans
+- **GIVEN** a 1-player offline run whose raft the American cutter stops off the last island
+- **WHEN** the lieutenant's scene ends
+- **THEN** the libreta's new line speaks of the Americans, and not of the guard
+
+#### Scenario: Solo, let go onto a cay not written about
+- **GIVEN** a 1-player offline run whose player talks the guard into letting them go on
+- **WHEN** the next island loads
+- **THEN** the card shows the line about the guard and then the island's own
+
+### Requirement: A note says who it is about
+Every line of a person's `*_libreta.tres` pools SHALL say who it is about by itself, in Spanish and in English: by their name, or by words that introduce somebody whose name the player does not know yet. A player reads it on the summary, or on the next run's sandbar, away from the person. `test_cuentas_claras.gd` lists the lines that introduce, with the words that do it.
+
+#### Scenario: Solo, read after the run
+- **GIVEN** a 1-player offline run in which the player met Marisol
+- **WHEN** the summary shows its libreta
+- **THEN** the line about her begins "Marisol no nada"
+
+#### Scenario: A line added without a name
+- **GIVEN** a new line in a person's pool that neither names nor introduces them
+- **WHEN** the test suite runs
+- **THEN** it fails and names the line
+
+### Requirement: The car that brought you is on the page
+While the carrier that brought the party floats off this landing, "Pa' salir de aquí" SHALL have a line that says so and what it takes to go on, or, once it wants for nothing, that it is ready: the route's own (`RouteData.beached_line_es`, `beached_ready_es` and their English), after the raft's and before the ways found. It goes when the carrier leaves with other riders. A way off that was granted on this island SHALL NOT keep up the line that says there is another and asks to look for it: whoever gave it said so. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, the car is still there
+- **GIVEN** one offline player whose almendrón brought them whole to an island with no car of its own, and who has found every other way off
+- **WHEN** they open the libreta
+- **THEN** it reads "El almendrón 'tá flotando en la orilla: con un bidón sigue viaje.", and nothing asks them to look for another way; with the drum in, it says to start it and go on
+
+#### Scenario: Solo, no car
+- **GIVEN** one offline player who landed on a raft
+- **WHEN** they open the libreta
+- **THEN** it says nothing of a car

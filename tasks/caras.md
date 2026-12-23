@@ -1,3 +1,0 @@
-## 9. Milestone G
-- [x] `caras`: faces their own family would be glad to see (2026-12-23): Papo keeps a row of skin between his eyes and a grey moustache parted in the middle, Ramón and El Loco have cheeks, a mouth and their white beard round the chin, the groom's collar has its tie's knot in it, and the red cap won in a run closes behind with a strap of its own brown, since each of them read as a white grin on a brown face
-  Mirta dries her fish in a blue apron instead of a white one, Tomás and the other rafter wear their neckerchief in navy, since in red it was a big red mouth, and the smugglers are no longer the darkest people of the cays; drawing only

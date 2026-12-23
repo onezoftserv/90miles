@@ -413,6 +413,16 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `por-donde-anda` (2026-12-23): with three or four players, the arrow to a friend out of sight says whose it is
 - [x] `sin-brincos`: animals, companions and friends move smoothly for whoever joins, on any line (2026-12-22): everything the host moves is drawn by the host's clock, as late as the line needs and no later, and what stands still is sent twice a second instead of ten. Measured with two copies over a relay (`tools/net/bad_line.py`): from about 430 jumps a minute on a phone's line to none
 - [x] `sin-gasolina` (2026-12-22): a player the coast guard rows away while a friend is free is set ashore again a minute later, with an empty bag and, once an island, a jabita of two milordos and a compote
+- [x] `cada-cual-lo-suyo` (2026-12-23): each friend looks for a different part of the raft, and the crew list says who is after what
+- [x] `con-un-ojo-abierto` (2026-12-23): whoever lies down sees the island until the last friend does too, instead of a dark screen
+- [x] `de-a-dos` (2026-12-23): found playing whole runs as two friends: each is sent for what lies near where they landed, the goal says to bring water to a friend on the ground, and lines about "the others" name the one friend there is
+- [x] `de-uno-en-uno` (2026-12-23): friends side by side complain one at a time, and never over your own line
+- [x] `donde-se-metio` (2026-12-23): the crew list says when the guard has a friend, and for how long
+- [x] `el-que-se-va-primero` (2026-12-23): a friend who leaves before the host saves keeps their part of the run; "Guardar y salir" says the minutes it costs, and a guest's title whose computer has the run
+- [x] `la-aleta-se-fue` (2026-12-23): a shark killed before its pass at sea no longer breaks the crossing
+- [x] `manos-en-la-orilla` (2026-12-23): with nothing left to do ashore, the notice row names something that helps
+- [x] `no-ha-pasado` (2026-12-23): found playing a whole run as four: friends are no longer told that the hurricane passed as it arrives, the arrow leads to the roof when the goal is one, arrows leave what friends say clear, and whoever comes back to a kept run has their own body
+- [x] `quien-toca` (2026-12-23): a fifth friend is told the game is full, the host sees who could not come in and why, and a lobby nobody reaches says where Windows' permission is
 
 ## 6. Milestone D — Threats and stealth
 
@@ -528,6 +538,9 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `otra-planilla`: a capture told in other words (2026-12-23). Rodríguez and the American lieutenant said the same thing word for word at every capture. Each part a returning player meets has two or three ways now, 84 lines, and the host plays the one its player has not heard, in this run or an earlier one. What a capture takes or decides does not change.
 - [x] `otra-vez-en-la-libreta`: the notebook knows who you know (2026-12-23). It wrote about people met in earlier runs as strangers; now each of the 16 has three lines for an old acquaintance. Sixteen promises open a run instead of eight, each stop has eight lines instead of four, and each feat three. 111 lines, picked so that none comes back before the others were read.
 - [x] `vale-la-pena`: a companion is worth taking alone (2026-12-23): Papo plugs leaks and beaches the raft with less harm, Dayana and Alfredo tend whoever is up beside them, Yusnavy, Marisol (two: she gives for two), Ramón and Yunior toss the player something as an island begins and again on a long stay, while they are well. The careful player alone wins 192 runs in 280 with one of them (181 before), and 27 in 40 with nobody. The run bot travels with companions (`--companions=`) and looks after them
+- [x] `con-algo-en-la-mano`: the bench refuses a fire with nothing to burn instead of leaving an empty site in front of itself, the raft says which way to walk to set off, and a camp answers at any of its people (2026-12-23, a third play of the first two islands as somebody new, in English)
+- [x] `con-quien-hablas`: whoever calls you is in sight, and E is theirs (2026-12-23): people, mates and piles step out from behind a palm and away from a bench, a post or a sign when there is room within four tiles (of 611 in 32 runs, 82 were hidden and 143 crowded; now 0 and 10), a person goes before a fixed thing about as near, and a set piece's wait is told in the clock's hours
+- [x] `la-flecha-aparte`: the arrow post stands clear of the raft (2026-12-23): on one reef in six it came up through her deck, and on most islands whoever stood on her back row turned the heading instead of leaving (F20)
 
 ## 8. Milestone F — AI dialogue: moved to v3
 
@@ -764,7 +777,7 @@ Challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11
 - [x] `la-isla-de-nuevo`: the ground and the sea redrawn whole (2026-12-22): 15 grounds painted by the place on the island and not by the tile, new bushes, dunes, rock and shore, a sea of five depths with calm patches, and the drawing rules in `docs/ART_RULES.md`
 - [ ] The full art pass goes on: houses, lighthouse, hotel, trees and boats at people's size (`docs/ART_RULES.md`), then the weak objects and item icons one by one
 - [x] `la-vidriera`: the release page, ready to put up (2026-12-22): the text in Spanish and English, where to release and what is left (`docs/release/`), and `tools/page/page.py`, which films the running game and writes the trailer, the screenshots and the cover with one command
-- [ ] The final trailer, screenshots and cover, once the last art and music pass is in main: run `tools/page/page.py` again and look at every shot
+- [x] The final trailer, eleven screenshots in each language, covers, moving pictures and clips, filmed on 2026-12-23 with the new art, HUD and sounds, and every shot looked at. After any change of art, sound or text, run `tools/page/page.py` again
 - [ ] v1 on itch.io: the account, the page and the button are the owner's; the steps are in `docs/release/README.md`
 - [x] `letra-propia`: the game's own two fonts, drawn by hand (2026-12-22): each letter as wide as it needs, so lines are about 40 % shorter and far fewer are cut; every key and button name is drawn as a key cap; windows measure their words in pixels
 - [ ] Unknown plants avoid what lay on the island before (`Matas.furnish` runs while the old pick-ups are still queued to go). Read in the code, not played
@@ -877,6 +890,18 @@ Challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11
 - [x] `lo-callado`: the arrow post, food that turns, the rack, things put away, a no to lying down, the boatman's going, lights that die, what falls at one's feet and the outcome of set pieces are heard (2026-12-23)
 - [x] `que-no-canse`: steps in the brush, harvesting and the page are softer, things picked up in a row climb a scale, and a test holds what is heard all the time to little hiss (2026-12-23)
 - [x] `recien-llegao`: the sea left open and watched again, a friend rowed off, the last seconds of a whole party, the heavy find that goes aboard, the last prize of a kind and people at sea are heard (2026-12-23)
+- [x] `a-la-pelota`: a game of ball on the beach, the coast guard's launch with no gas and a deal as one sound are heard, and a finger's choice on a phone (2026-12-23)
+- [x] `bajo-techo`: whoever is seen inside a building is under its roof (2026-12-23): no sun, no rain, a siesta, the night with no fire and shelter from the hurricane in every hut, house, kiosk and bus stop, low tide's floor included and the sea never, with every seed's island as it was; and whoever gets hot beside a palm says, once a run, that it gives coconuts and no shade
+- [x] `caras`: faces their own family would be glad to see (2026-12-23): Papo keeps a row of skin between his eyes and a grey moustache parted in the middle, Ramón and El Loco have cheeks, a mouth and their white beard round the chin, the groom's collar has its tie's knot in it, and the red cap won in a run closes behind with a strap of its own brown, since each of them read as a white grin on a brown face
+  Mirta dries her fish in a blue apron instead of a white one, Tomás and the other rafter wear their neckerchief in navy, since in red it was a big red mouth, and the smugglers are no longer the darkest people of the cays; drawing only
+- [x] `el-ensayo-general`: the rehearsal of a release goes on with the saved run by the menus and shows its pictures to a cloud session (2026-12-23)
+- [x] `el-remiendo`: a fix to v1, rehearsed with two real copies and made one press (2026-12-23): v1 is mended on a branch of its own, the Build has a box for the versions players already have, and tries the new copy against each one's saves and in two whole runs together. The owner's steps are in `docs/release/README.md`, and ten answers for the comments in `docs/release/faq.*.md`
+- [ ] The day v1 is out, before anything else goes into main: the branch `v1` from the released commit, and `config/version` up to 1.5 in main (from then on a Build refuses two copies with one number)
+- [x] The release trailer, its clips and the screenshots are cut again, twice, from what reviews by Claude with fresh eyes said: it opens on the raft going up, every plan fails on screen, four friends bat a coconut, the game's lines can be read on a phone, and the end says it plays online and can cost nothing (`la-vidriera` D7 to D9, 2026-12-23)
+- [x] `la-ficha-en-alto`: whoever plays dominoes has a tile over their head and not the letters `[::]`, and nothing is offered on E while a player rests or plays, since any key gets them up (2026-12-23)
+- [x] `mijo-y-mija`: the game speaks to a woman player as a woman (2026-12-23). About 340 lines that took the player for a man are for anybody now, or hold both forms of a word and each screen reads its own player's: "mija", "socia", "mojá", "Balsera", "Pescadora", and "Sola" for the lone survivor's ending. Whoever sleeps in the family's bed is seen with their own head; the window where a trade is picked and *Recuerdos* draw the player's own seat; a woman's voice is higher.
+- [x] `mirando-pa-otro-lado`: a solo run that finishes loading while the player is in another window begins stopped, and the lobby no longer leaves drawings in memory (2026-12-23)
+- [x] `ultima-vuelta`: one more look at the first ten minutes (2026-12-23): words and notices clear of the open windows, nobody lost behind the bench, a first picture as dark as its hour, animals that look to both sides, and a raft's site that shows what has been put in it
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -1035,6 +1060,46 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `trato-junto-al-bote`: Ramón trades by his boat on island 2 (2026-12-22): his panel opened there and every trade was refused without a word.
 - [x] `una-a-la-vez`: what is said of an animal seen for the first time ever has its whole time, and neither it nor a greeting is said under the dark screen (2026-12-23)
 - [x] `una-lata-un-caldero`: a can put in the pot leaves its tin when it is cooked, not before: taken back out and put in again it gave a new pot every time, and a conch a new horn (2026-12-23)
+- [x] `a-la-primera`: the first half hour played key by key, with its silent faults fixed: bench work is seen, every hold fills its ring, a fire is never hidden, a tap answers, the volume bar is pressed, Esc leaves the host's lobby (2026-12-23)
+- [x] `a-oscuras-no-se-lee`: what the notice row says on arrival keeps its time until the picture comes, and two gulls at once leave the tip (2026-12-23)
+- [x] `acaba-de-decirlo`: a line the player says is read whole before the next one, and one a danger cuts short is said again (2026-12-23)
+- [x] `aguanta-abajo`: whoever swims over a sunken motor or a yacht's hatch is told which button to hold, and that they came up too soon (2026-12-23)
+- [x] `al-lao-de-la-candela`: sitting by a lit fire lifts your Ánimo by 4 a minute, as the player keeps asking for when it is low (2026-12-23)
+- [x] `al-mediodia-tambien-pasa`: when Ramón's boat passes the first sandbar at noon, the hint no longer speaks only of nights (2026-12-23)
+- [x] `algo-que-querer`: what the game names to try next is worth wanting (nobody who has landed is told to get caught, nothing is skipped, somebody you met comes first), and after a landing the summary names an oficio that has not seen la Yuma (2026-12-23)
+- [x] `cada-cosa-con-su-tiempo`: Rodríguez no longer sunbathes in a fog, and the drone waits for a sky it can see through (2026-12-23)
+- [x] `cada-cosa-su-nombre`: the level is "Ayuda del mar" and the points are "Puntos" on every page, so a landing no longer reads as experience lost; a full bank says so and names what it buys for the raft (2026-12-23)
+- [x] `cada-cual-por-su-lao`: friends who get hot, tired or thirsty at the same time say it in different words (2026-12-23)
+- [x] `cada-tabla-su-aleta`: a shark at the boards is called to whoever can shoo it, the libreta writes the car that brought the party, and the guard no longer says they sank a car the sea took (2026-12-23)
+- [x] `con-el-mando-en-la-mano`: a run played with a controller: the page with the keys follows the device in the hand, and on the ground the bag lights only what gets you up and says so (2026-12-23)
+- [x] `cuentas-claras`: tips that work as said, libreta notes that say who they are about, jokes that claim only what the run knows, and the bottle told in three ways (2026-12-23)
+- [x] `del-campo-se-sale`: the arrows leave a text field, so the first window's "Language: English" is reached with the keyboard, and one Esc goes back from "Unirse" and "Ajustes" (2026-12-23)
+- [x] `el-destilador-a-su-hora`: the tips about the still and the rain catcher wait until they can be done: not in a hurricane, at night, in the water or aboard the raft (2026-12-23)
+- [x] `en-un-hilo`: the edges of the screen stay red and breathe while your health is nearly gone, sooner when thirst, hunger, poison or blood is taking it, and a swimmer who is spent asks for something that floats (2026-12-23)
+- [x] `fuera-de-la-arena`: a boat that comes in over a flooded beach is not left lying on the sand, in front of the raft, when the sea goes down (2026-12-23)
+- [x] `irse-tambien-cuenta`: whoever leaves a run on their feet, or gives it up, is paid what it was worth from the second island on and sees the summary, also a guest whose host saves it for another day; coming back and finishing is still one run (2026-12-23)
+- [x] `la-hija-del-diablo`: when a squall's first drops fall with the noon sun still out, the player says so, and that it burns as before (2026-12-23)
+- [x] `la-mar-se-lo-lleva`: the full-moon tide takes the gulls, the low grass, the tracks and the buried cache with it instead of leaving them drawn on the water, and gives them back at dusk (2026-12-23)
+- [x] `la-misma-noche`: a friend reads the same energy by a dying fire as the host, "the night flies" is said only to whom it is true for, and the family's bed says it is for after the hurricane (2026-12-23)
+- [x] `la-que-no-salio`: islands 3 and 4 each hold something somebody left far inland (a raft that never left, a mother-in-law's suitcase, a school's time capsule), one thing of three to take, with a red rag that shows the way (2026-12-23)
+- [x] `la-soga-que-quedaba`: a raft that lands on the last bar too loose to launch finds one rope beside it, so it can be mended there as the game asks (2026-12-23)
+- [x] `lo-prometido-es-deuda`: a lost run says what became of the promise it opened on, being taken home from the last crossing teaches something, and the libreta writes down an arrest (2026-12-23)
+- [x] `lo-que-falta-por-decir`: the rest of a run played key by key: a swimmer is never hidden under the bars, a tap on a paddle says to hold it, the landing says what it took from the raft, what the sea takes has a name, the trade window says how to offer something else, and no page covers somebody on the ground (2026-12-23)
+- [x] `lo-que-manda-el-guardia`: friends' names and arrows no longer cover what the coast guard calls out, nor his call what a friend is saying (2026-12-23)
+- [x] `lo-que-se-llevo-el-ciclon`: the hurricane says that it took the raft nobody tied, what it shook off a tied one and that it tore up the still; the raft's list opens on the tie while there is time (2026-12-23)
+- [x] `lo-que-te-falta`: "Lo visto" says how many cays, ways off and people are left wherever it is scrolled, each way off says what to look for, and a fork says which cay you know still has another face (2026-12-23)
+- [x] `lo-que-ya-se-fue`: nobody is told to tie down a boat the hurricane has already taken, and the libreta drops the ways off that left (2026-12-23)
+- [x] `los-cangrejos-hacen-cola`: land crabs take turns, three at a player, and all of an island's together take no more than a beach of six would; a dozen took 95 health in two and a half seconds on the first night (2026-12-23)
+- [x] `ni-lo-del-otro`: the smoke and the arrows no longer cover what a friend is saying (2026-12-23)
+- [x] `otro-viaje-otra-isla`: a test that swaps the journey no longer leaves its island for the next one, which made two tests fail by the order they ran in (2026-12-23)
+- [x] `palabra-de-balsero`: what the last hundred changes say is what the game does (2026-12-23): some 9,100 new statements read against the code and 85 put right. Tania announces no boat in a squall, companions talk of the plane's box once it has fallen and of the bale until its owners have been, Tomás who stayed is not mourned, the nickname for the ropes can be earned, La Vieja dives instead of breaking up, and leaving a party says what it costs
+- [x] `primero-el-remiendo`: the raft's work comes before its launch (2026-12-23): a raft too worn to sail opens its list from anywhere on her picture and takes no fitting without its materials, a job laid goes before "Zarpar" for whoever can go on with it, choosing a job puts in what is carried, every press says what went in or that nothing did, "Falta" says what is already in the bag, and the raft's list dims what cannot be done yet
+- [x] `que-le-falta`: an item that waits for another names it instead of "Ahora no se puede", and the soaked manual says what it is and how many pages are left; no tap on the binoculars leaves the island, and a boss's bar no longer crosses the sea (2026-12-23)
+- [x] `siempre-a-la-vista`: what to try next stands over the summary's buttons, never off the page; one press too many shows the prizes instead of skipping them; a "!" on the buttons that hold something new (2026-12-23)
+- [x] `sin-soga-pero-zarpa`: on the last bar a raft that can leave is told to go when there is no rope to mend it with, a run that waits for a player who looked away shows its own map and day, and the hints of a dive, a fish on the line, the first swim, the fisherman's knot and the ending with everybody say what is so (2026-12-23)
+- [x] `tu-mejor-viaje`: a landing after the first has something to beat (first time with people, your shortest trip and the one before), and the group's lobby counts how often it has made it (2026-12-23)
+- [x] `una-mata-no-es-el-sol`: a burn from a plant says that a plant did it, instead of blaming the sun at night (2026-12-23)
+- [x] `una-pagina-tras-otra`: landing on an island, the hint about a way off is no longer wiped by the line about the fork ahead before anybody reads it; both are read, one after the other (2026-12-23)
 
 ### Designed, never listed (added 2026-12-22)
 
@@ -1058,7 +1123,7 @@ The same game on an Android phone, solo and in a run with friends on a computer.
 
 - [x] `con-los-dedos`: a phone copy from the build tool (`build.py --for android`), the same commit and version as the Windows one, and played on an emulated phone when a pull request touches what only a phone uses (2026-12-22)
 - [x] `con-los-dedos`: a stick and buttons beside the picture that are a gamepad to the game, the prompts naming them by their picture, taps on the menus, the bag and the prompt while a thumb walks, the run kept when the app is left, and joining a computer's game (2026-12-22)
-- [ ] Large letters from the first start, rows and buttons a finger can hit, the picture clear of the camera hole and round corners
+- [x] `la-entrada-al-dedo`: on a phone the title has a column under each thumb, and the lobby and the pause menu are a finger's size (2026-12-22)
 - [x] `me-estan-llamando`: with `con-los-dedos`, a phone that leaves the game: the run is written and waits in its menu, the back gesture opens and closes it, the screen stays awake in play, and friends read that the phone is away (2026-12-22)
 - [x] `hospeda-el-telefono`: with `con-los-dedos`, a phone and a computer play together either way: the phone joins by address or hosts (2026-12-22)
 - [ ] Speed and memory measured on a real phone, and what is too slow for one
@@ -1067,7 +1132,7 @@ The same game on an Android phone, solo and in a run with friends on a computer.
 - [x] `toca-la-fila`: on a phone a tap lights a choice and a tap on the lit one does it, in a trade, an answer, a set piece, the locker, the domino lock and the sky; a talk goes on and a note closes with a tap, and the crafting list is pulled (2026-12-22)
 - [x] `la-jaba-en-la-mano`: on a phone the bag's slots are up to 34 pixels wide and what they hold 1.6 times its size, a finger slides along them and rests on one to read its card (2026-12-22)
 - [x] `la-jaba-en-la-mano`: on a phone with no side bars no button covers the bag, its weight, a window's rows or an arrow at the edge
-- [ ] The map and the libreta for a finger: marks that can be told apart, a zoom, a list that shows there is more
+- [x] `la-libreta-al-dedo`: on a phone the libreta's route is in large letters, and its notes and "Volver" are as high as a finger needs (2026-12-22)
 - [x] `me-estan-llamando`: a call in the middle of a run with friends: the phone says that it leaves, the others read it and wait up to 3 minutes for a friend or for the host, and a friend's phone joins again by itself (2026-12-22)
 - [x] `hospeda-el-telefono`: a phone hosts: an address a friend can reach and never the mobile network's, the invitation sent by WhatsApp or whatever the phone has, and a lobby that notices when its owner joins or shares a Wi-Fi (2026-12-22)
 - [x] `en-la-mano`: a phone's own words where a line names a key, the gamepad or this computer, and a tap anywhere gets a sleeper up (2026-12-22)
@@ -1075,10 +1140,10 @@ The same game on an Android phone, solo and in a run with friends on a computer.
 - [x] `en-la-mano`: the time a phone is away with a call is no part of the run's length (2026-12-22)
 - [ ] Speed on a real phone: a mid-range one should hold 30 pictures a second alone but perhaps not 60, and not four players it hosts; measure one, then choose 30 or 60, and draw looks and sounds off the screen less often there
 - [x] `un-momentico`: on a phone a line covers every wait for a run, and the shaders of the night, the fog and the heat are drawn once under the first (2026-12-22)
-- [ ] The first store copy: a key of its own, the page's texts and pictures, the questions on age and data, the closed test Google asks of a personal account, and free or paid (people in Cuba can download free apps only)
+- [x] `la-ficha-del-telefono`: `docs/release/android.md` has where 1.5 goes out, the key, the store's answers and the owner's steps; `play.es.md` and `play.en.md` the listing's text inside Google Play's limits; one command each for the listing's icon and its top picture (2026-12-23)
 - [x] `la-b-no-agacha`: the gamepad's B that closes the map or the menu no longer leaves the player crouched (2026-12-22)
-- [ ] Finger-sized menus, the rest: the summary, the title, the pause menu, Ajustes, Sonido, Comodidad, Unirse, the lobby, the libreta and the credits, each when its new look is on main (`FingerMenus` holds the layouts, `FingerChecks` measures them)
-- [ ] A page in the game with the notices of the libraries inside Godot (`Engine.get_copyright_info()`): on a phone there is no LICENCIAS folder
+- [x] `la-libreta-al-dedo`: with `con-el-dedo-al-final`, `los-ajustes-al-dedo` and `la-entrada-al-dedo`, every menu of the game is laid out for a finger on a phone (2026-12-22)
+- [x] `las-licencias`: on a phone the credits open a page with every licence the copy carries, whole (2026-12-22)
 - [x] `un-fallo-en-el-telefono`: a phone keeps the game's log and knows a crash from being ended out of sight, and "Contar un fallo" is read under a finger and sent by WhatsApp or whatever the phone has (2026-12-22)
 - [x] `la-cara-del-telefono`: the phone's own icon, whole in every shape, and the raft at sunset instead of the engine's logo while the game starts (2026-12-22)
 - [ ] Try it with two real phones, one on the Wi-Fi that the other shares; `PHONE NET` in the log of a trial copy has the names of its networks
@@ -1089,6 +1154,26 @@ The same game on an Android phone, solo and in a run with friends on a computer.
 - [x] `para-la-tienda`: `build.py --for android-store` makes the App Bundle Google Play asks for and reads what is inside before it lets it out, `--for android-32` the APK for old phones, and a workflow makes the bundle on GitHub (2026-12-23)
 - [x] `piedra-papel-al-dedo`: on a phone the three hands of rock, paper, scissors are on the glass and light up, where only rock could be chosen, and the give button is bright beside a friend with an empty hand (2026-12-23)
 - [ ] The engine's bare first picture, before the title
+- [x] `a-su-paso`: a phone that cannot draw 60 pictures a second goes to an even 30 by itself, and "Gastar menos batería" in Comodidad asks for 30 from the start; and two quick taps are two presses however slow the phone is (2026-12-23)
+- [x] `con-mando-y-teclas`: on a phone the first press of a real gamepad or keyboard puts the glass's buttons away and names its own, and a finger brings them back (2026-12-23)
+- [ ] A real gamepad, clipped on and by Bluetooth, tried on a real phone
+- [x] `dos-lineas`: with large letters the prompt keeps clear of the line about resting, and what the player says keeps clear of the prompt, on a phone and on a computer; found by a robot player that holds a phone's glass with two thumbs (`pad_run.tscn -- --hands=thumbs`) (2026-12-23)
+- [x] `el-borde-es-tuyo`: a thumb that slides in from the screen's edge walks and no longer opens the menu as the phone's "back"; in a menu the gesture works as always (2026-12-23)
+- [x] `el-cristal-explicado`: on a phone "Controles" is a picture of its own glass with what each button does (2026-12-22)
+- [x] `el-mapa-con-dos-dedos`: on a phone the map opens on what is known, a finger drags it, two bring it nearer, and a tap on a mark or its name shows where all of that kind are (2026-12-22)
+- [x] `el-mapa-de-un-trazo`: the map page works out the island's drawing once and not at each step of a friend: 0.6 ms a drawing instead of 32, on every machine (2026-12-22)
+- [x] `la-ficha-del-telefono`: the listing's eight screenshots in each language, the phone's glass and all, with one command, `tools/page/phone_shots.py` (2026-12-23)
+- [x] `la-zurda`: "Para zurdos" in Comodidad, on a phone only, puts the stick under the right thumb and the buttons under the left one, and "Controles" turns with them (2026-12-23)
+- [x] `llena-la-pantalla`: on phones 1200 to 1344 pixels tall (Pixel Pro, many Xiaomi) the picture fills the screen, up to a quarter larger, with its dots kept even (2026-12-23)
+- [x] `los-ajustes-al-dedo`: on a phone Ajustes, Sonido, Comodidad, Unirse, the credits and the lost connection are read and used with a finger (2026-12-22)
+- [x] `que-duerma-la-pantalla`: a phone left on a menu for 3 minutes may put its screen out; never in play nor with friends (2026-12-23)
+- [x] `se-ve-que-abre`: while a phone makes the game ready, a small raft sails under the big one, from the first second or two and not after half a minute of a still picture (2026-12-23)
+- [ ] `se-ve-que-abre`: see on a real cheap phone how long the way is
+- [x] `sin-un-salto`: from the tap on the icon to the title a phone shows our raft on the game's dark blue, never a white sheet, and the title comes up out of it (2026-12-23)
+- [ ] `sin-un-salto`: look at the film of the start on GitHub's emulated phone, and at a real one
+- [x] `telefono-humilde`: a phone that draws 30 pictures a second works a quarter to a third less for each one, and half as often while nobody touches it; a copy made to be tried measures its phone by itself; and the release notes say which phones we can promise (2026-12-23)
+- [x] `telefono-nuevo`: a player's name, memories and saved run come along to a new phone, by Android's own backup (2026-12-23)
+- [x] `tus-datos`: on a phone the credits have a page that says what the game knows of a player and where it goes, which Google Play asks for; the same text is `docs/release/privacy.md` (2026-12-23)
 
 ## v2 (after 1.5; decided by the owner on 2026-11-08)
 
@@ -1134,6 +1219,9 @@ Both were in Milestone G:
 - [x] The OpenSpec change for El amarillo's five other headings, written and not built (2026-12-23): `mas-letra-chiquita` (a current that pushes the raft to one side, a fog where rocks are heard before they are seen, a squall that leaves whoever is aboard some water, the plane that drops food, and somebody else's fire with the guard's dinghy left alone), with every line in both languages
 - [x] The OpenSpec change for El amarillo's other three passengers, written and not built (2026-12-23): `un-pasito-al-fondo` (a man with a week of television in a stack that leans when you paddle too far to one side, two exes who do not speak and send each other word through you, and an inspector on his day off who tickets whatever you fish out; two of the six in most of the man's runs), with every line in both languages
 - [ ] The start of a run made shorter (after v1): about half of its 1.2 s is reading things for the first time (the first island's art, the players' scenes, the furniture). They could be read ahead behind the title, as the sounds are (`SoundWarmer`). Until then a line covers it (`a-oscuras-se-carga`)
+- [x] The OpenSpec changes for the challenges, written and not built (2026-12-23): `las-medidas` (the window with its list to tick, the rubber stamp, how they travel, are kept and shared), the eight themselves (`operativo-nacional`, `la-venganza-del-cangrejo`, `temporada-ciclonica`, `equipaje-de-mano`, `ni-un-fosforo`, `balsa-de-segunda-mano`, `ya-tienes-expediente`, `el-encargo`), each tried with the run bot in a copy of the game and given something to do about it, and `el-sabado-con-medida` (one for everybody on the day's trip of a Saturday), with every line in both languages
+- [x] How the rest of v2's new content looks, drawn before anybody builds it (2026-12-23): thirteen more pages in `docs/v2/art/` for `se-vende-balsa`, `y-la-balsa-otra-vez`, `vecinos-que-vuelven`, `el-frio-y-el-merengue`, `hay-puesto`, `un-pasito-al-fondo`, `otros-cuatro-sitios` and `mas-letra-chiquita`, with finished sheets, looks and data files, boards by day, at night and in fog, and every row tried in a copy of the game's art tools. Their task lists say to take them as they are. Nothing is in the game
+- [ ] How the hotel of v2 looks (`veintiseis-palmas`, `se-te-nota`, `doblando-turno`): being drawn, in `docs/v2/art/` as the others
 
 ## iPhone (after v2; decided by the owner on 2026-12-22)
 

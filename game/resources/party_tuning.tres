@@ -15,6 +15,7 @@ thin_after_stage = 0
 thin_floor_units = 1
 thin_floor_share = 0.2
 handover_hold_s = 0.4
+let_go_hold_s = 1.5
 revive_morale = 15.0
 downed_teammate_morale_per_s = 0.06666666666666667
 nudge_teammate_below = 25.0
