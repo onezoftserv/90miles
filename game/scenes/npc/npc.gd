@@ -49,3 +49,11 @@ func prompt_target(by: Node, locale: String) -> String:
 	if keeper == null:
 		return data.get_display_name(locale)
 	return keeper.prompt_for(data.id, by as PlayerBody, locale)
+
+
+## lo-que-dice-la-tarjeta: the tool `by` is missing to open the food in their hand for one that joins by a
+## meal (Yunior), or NONE (InteractPrompt.tool_lines asks an interactable's parent).
+func missing_tool(by: Node) -> DataEnums.Capability:
+	if keeper == null or keeper.companions == null or data == null or data.companion == null or data.companion.follow_mode != CompanionData.FollowMode.FIRST_FEEDER:
+		return DataEnums.Capability.NONE
+	return CompanionKeeper.missing_tool(data.companion, by as PlayerBody)

@@ -346,12 +346,27 @@ func test_solo_the_pot_asks_for_what_opens_the_can() -> void:
 	pot.interactable.interacted.emit(body)
 	assert_eq(pot.ids(), [&"canned_food"] as Array[StringName])
 	assert_eq(body.inventory.slots[_slot(&"pliers")].uses_left, before - 1)
+	assert_true(_use(&"canned_food"), "by hand, the other one")
+	assert_eq(body.inventory.slots[_slot(&"pliers")].uses_left, before - 2, "for the same wear")
+	assert_eq(body.inventory.count_id(&"caldero"), 2, "each can leaves its tin")
 	# A coconut cracks on a rock and salt opens itself: neither asks for anything.
 	for id: StringName in [&"coco", &"salt"]:
 		body.held_slot = reef.in_hand(id)
 		assert_eq(InteractPrompt.tool_lines(pot.interactable, body, words, "es"), PackedStringArray(), String(id))
 		pot.interactable.interacted.emit(body)
 	assert_eq(pot.ids(), [&"canned_food", &"coco", &"salt"] as Array[StringName])
+
+
+func test_solo_the_suero_that_stands_you_up_cools_you_too() -> void:
+	await _land()
+	body.meters.heat = 80.0
+	body.meters.thirst = 20.0
+	body.meters.harm(200.0, DeathCause.OTHER)
+	assert_true(body.meters.last_stand, "alone, a last stand")
+	body.inventory.add(&"suero_casero", 1)
+	assert_true(_use(&"suero_casero"))
+	assert_false(body.meters.last_stand)
+	assert_almost_eq(body.meters.heat, 70.0, 0.5)
 
 
 func test_solo_a_companion_eats_the_can_a_player_can_open() -> void:
@@ -380,11 +395,48 @@ func test_solo_a_companion_eats_the_can_a_player_can_open() -> void:
 	assert_string_starts_with(String(_heard()), "el_chino_fed")
 	assert_eq(body.inventory.slots[_slot(&"knife")].uses_left, before - 1, "the knife wears")
 	assert_eq(body.inventory.count_id(&"caldero"), 1, "and the empty can is the player's, as when they eat it")
+	# So is the horn a conch leaves.
+	member.state.hunger = 20.0
+	body.inventory.slots[_slot(&"canned_food")].clear()
+	reef.in_hand(&"conch")
+	chino.interactable.use(body)
+	assert_eq(body.inventory.count_id(&"conch"), 0)
+	assert_eq(body.inventory.count_id(&"conch_horn"), 1, "the shell stays with who opened it")
 	# Raw stays raw.
 	reef.in_hand(&"fish_raw")
 	chino.interactable.use(body)
 	assert_eq(body.inventory.count_id(&"fish_raw"), 1)
 	assert_string_starts_with(String(_heard()), "el_chino_food_refused")
+
+
+func test_solo_yunior_joins_on_a_can_a_player_can_open() -> void:
+	await _land()
+	var npcs := NpcKeeper.of(reef.session)
+	var keeper := CompanionKeeper.of(reef.session)
+	var yunior := GameState.content.get_entry(&"npcs", &"yunior") as NpcData
+	var standing := NpcKeeper.BODY_SCENE.instantiate() as NpcBody
+	standing.setup(yunior, npcs)
+	add_child_autofree(standing)
+	reef.in_hand(&"canned_food")
+	assert_eq(npcs.prompt_for(&"yunior", body, "es"), "Hablar con Yunior", "a shut can is no meal yet")
+	assert_eq(InteractPrompt.tool_lines(standing.interactable, body, words, "es"), PackedStringArray(["Te falta con qué abrir la lata."]))
+	assert_eq(keeper._first_meal(&"yunior", body, yunior.companion, body.global_position), CompanionKeeper.ASK_FOOD, "and he still asks for food")
+	assert_eq(body.inventory.count_id(&"canned_food"), 1)
+	body.inventory.add(&"pliers", 1)
+	assert_eq(npcs.prompt_for(&"yunior", body, "es"), "Darle de comer a Yunior")
+	assert_eq(InteractPrompt.tool_lines(standing.interactable, body, words, "es"), PackedStringArray())
+	assert_eq(keeper._first_meal(&"yunior", body, yunior.companion, body.global_position), CompanionKeeper.JOIN)
+	await wait_process_frames(2)
+	assert_true(keeper.has_joined(&"yunior"))
+	assert_eq(body.inventory.count_id(&"canned_food"), 0)
+	assert_eq(body.inventory.count_id(&"caldero"), 1)
+	# Nobody who joins by talking is handed a can on the way.
+	var talker := NpcKeeper.BODY_SCENE.instantiate() as NpcBody
+	talker.setup(GameState.content.get_entry(&"npcs", CHINO) as NpcData, npcs)
+	add_child_autofree(talker)
+	body.inventory.slots[_slot(&"pliers")].clear()
+	reef.in_hand(&"canned_food")
+	assert_eq(InteractPrompt.tool_lines(talker.interactable, body, words, "es"), PackedStringArray())
 
 
 func test_solo_a_companion_turns_the_seas_food_down_for_the_red_tide_and_says_so() -> void:
