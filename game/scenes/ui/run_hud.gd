@@ -849,19 +849,24 @@ func _say_hold() -> void:
 	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
 
 
-# aqui-no: what the player in front of the screen could set up from their hand, if the ground let them, and why
-# it does not. Nothing in hand to set up: nothing is said.
+# aqui-no: a press with nothing in reach says where what is in hand does its work, or why the ground will not have
+# what the player could set up. With neither, nothing is said.
 func _say_ground() -> void:
 	var body: PlayerBody = prompt.body
 	if body == null or body.crafter == null:
 		return
-	var why: StringName = body.crafter.ground_refusal(body.position)
-	if why.is_empty():
-		return
 	var locale: String = CoopSession.locale_of(session)
+	var named: String = ""
+	var why: StringName = body.crafter.hand_work.place_refusal(body) if body.crafter.hand_work != null else &""
+	if not why.is_empty():
+		named = ToolVerbs.held_item(body).get_display_name(locale)
+	else:
+		why = body.crafter.ground_refusal(body.position)
+		if why.is_empty():
+			return
+		named = body.crafter.ground_wish().get_display_name(locale)
 	var line: String = prompt.text.refusal(why, locale)
-	var recipe: RecipeData = body.crafter.ground_wish()
-	notice.show_line(line % recipe.get_display_name(locale) if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
+	notice.show_line(line % named if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
 
 
 func _hold_line() -> String:

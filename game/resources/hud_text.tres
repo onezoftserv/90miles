@@ -434,6 +434,9 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"ground_tide": PackedStringArray("%s: aquí no, que la mar sube hasta acá. Busca lo alto.", "%s: not here, the sea comes up this far. Find higher ground."),
 &"ground_wrong": PackedStringArray("%s: en este suelo no. Prueba en otro lao.", "%s: not on this ground. Try somewhere else."),
 &"ground_near": PackedStringArray("%s: aquí 'tá muy pegao a lo otro. Córrete un poco.", "%s: too close to what's already here. Move over a little."),
+&"hand_line": PackedStringArray("%s: arrímate a donde el agua es honda.", "%s: get closer to where the water is deep."),
+&"hand_shallows": PackedStringArray("%s: eso es en lo bajito, con los pies en el fondo.", "%s: that's for the shallows, feet on the bottom."),
+&"hand_trap": PackedStringArray("%s: eso se arma en la arena.", "%s: that gets set up on the sand."),
 &"light_water": PackedStringArray("Ahí hay agua: eso va en tierra.", "That's water: it goes on dry land."),
 &"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")
 })

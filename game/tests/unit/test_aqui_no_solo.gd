@@ -64,6 +64,7 @@ func _stand_on(kind: DataEnums.Terrain, tidal: bool = false) -> void:
 	body.terrain = ground
 	body.position = IslandLayout.cell_center(Vector2i(-50, -50))
 	body.crafter.ground_point._follow()
+	body.crafter.hand_work._follow()
 
 
 # One tap on the button; the notice row's line after it ("" when it says nothing).
@@ -94,6 +95,8 @@ func test_solo_dry_sand_offers_it() -> void:
 
 func test_solo_water_wrong_ground_and_a_neighbor_each_say_their_own() -> void:
 	_carry(&"plastic_jug", [&"nailon"])
+	# The jug in the shallows is filled; the sheet has nothing to do there.
+	_carry(&"nailon", [&"plastic_jug"])
 	_stand_on(DataEnums.Terrain.SHALLOWS)
 	assert_eq(_press(), "Ahí hay agua: eso va en tierra.")
 	_stand_on(DataEnums.Terrain.MANGROVE)
@@ -112,6 +115,25 @@ func test_solo_with_nothing_to_set_up_a_press_says_nothing() -> void:
 	assert_eq(_press(), "", "no sheet, no still: the ground is not what stops them")
 	_carry(&"rope", [&"nailon", &"plastic_jug"])
 	assert_eq(_press(), "", "and what is asked for is what is in hand")
+
+
+func test_solo_what_is_in_hand_says_where_it_works() -> void:
+	var lines: Dictionary[StringName, String] = {
+		&"fishing_line": "Nylon y anzuelo: arrímate a donde el agua es honda.",
+		&"spear": "%s: eso es en lo bajito, con los pies en el fondo.",
+		&"net": "%s: eso es en lo bajito, con los pies en el fondo.",
+		&"snare": "%s: eso se arma en la arena.",
+	}
+	for id: StringName in lines:
+		_carry(id)
+		_stand_on(DataEnums.Terrain.ROCK)
+		var item := GameState.content.get_entry(&"items", id) as ItemData
+		var line: String = lines[id]
+		assert_eq(_press(), line % item.get_display_name("es") if line.contains("%s") else line, String(id))
+	_carry(&"spear")
+	_stand_on(DataEnums.Terrain.SHALLOWS)
+	_press()
+	assert_true(hud.prompt.offers_press(), "in the shallows the spear has its own prompt")
 
 
 func test_solo_the_lines_fit_the_row_in_both_languages() -> void:
