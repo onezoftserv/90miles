@@ -16,6 +16,9 @@ walk_tiles = Vector2i(30, 75)
 place_tiles = 6
 post_tiles = 4
 clear_tiles = 2
+kept_routes = Dictionary[StringName, int]({
+&"esquife": 19
+})
 seen_tiles = 9.0
 line_delay_s = 9.0
 line_s = 4.5

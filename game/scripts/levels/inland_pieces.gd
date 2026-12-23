@@ -105,6 +105,9 @@ static func _shut(built: IslandLayout, taken: Dictionary[Vector2i, bool], tuning
 		_shut_round(shut, cell, tuning.clear_tiles)
 	for cell: Vector2i in built.poi_cells.values() + built.route_starts.values():
 		_shut_round(shut, cell, tuning.place_tiles)
+	for id: StringName in tuning.kept_routes:
+		if built.route_starts.has(id):
+			_shut_round(shut, built.route_starts[id], tuning.kept_routes[id])
 	for post: Dictionary in built.creature_posts:
 		_shut_round(shut, post["cell"], tuning.post_tiles)
 	return shut

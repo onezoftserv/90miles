@@ -72,6 +72,9 @@ func test_it_stands_a_good_walk_away_with_room_and_clear_of_everything() -> void
 		assert_eq(InlandPieces.has_room(built, cell, tuning.room), chain != &"mangrove_maze", "%s: room for a raft" % where)
 		for poi: StringName in built.poi_cells:
 			assert_gt(_apart(cell, built.poi_cells[poi]), tuning.place_tiles, "%s: %s" % [where, poi])
+		for route: StringName in tuning.kept_routes:
+			if built.route_starts.has(route):
+				assert_gt(_apart(cell, built.route_starts[route]), tuning.kept_routes[route], "%s: away from who keeps the %s" % [where, route])
 		for pickup: Dictionary in built.pickups:
 			assert_gt(_apart(cell, pickup["cell"]), tuning.clear_tiles, "%s: %s" % [where, pickup["item_id"]])
 		assert_eq(IslandLayout.build(layout).inland_cell(), cell, "%s: every peer reads the same" % where)

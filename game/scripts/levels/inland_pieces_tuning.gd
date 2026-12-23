@@ -29,6 +29,8 @@ const PATH: String = "res://resources/inland_pieces_tuning.tres"
 @export var place_tiles: int = 0
 @export var post_tiles: int = 0
 @export var clear_tiles: int = 0
+## And from a boat whose keeper bites, out of its boss bar's reach: RouteData id to tiles.
+@export var kept_routes: Dictionary[StringName, int] = {}
 @export_group("The rag")
 ## The rag on a pole at the view's edge: gone once this peer's player has stood this near with it in view.
 @export var seen_tiles: float = 0.0
