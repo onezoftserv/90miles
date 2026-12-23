@@ -95,6 +95,10 @@ const COCO: StringName = &"coco"
 ## how long (seconds an island) a launch waits for one.
 const MATE_ASKS_AT: float = 30.0
 const MATE_ERRANDS: int = 8
+## With a raft on the sand and the way clear, a long errand for them (a fish, a palm, the still) waits for
+## the next island unless they are this low: a badge that has just lit leaves them minutes, and a night
+## missed for it costs a day on the sand.
+const MATE_DIRE_AT: float = 10.0
 const MATE_REACH_TILES: float = 2.5
 const MATE_BOARD_TILES: float = 3.0
 const MATE_WAIT_S: float = 60.0
@@ -252,6 +256,8 @@ class Agent extends RefCounted:
 	var bed_again_s: float = -100.0
 	## bien-comio-y-dormio: the game second a rest may be tried again.
 	var rest_again_s: float = -100.0
+	## vale-la-pena: the task it does for a companion, dropped when the raft can leave.
+	var mate_task: StringName = &""
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -1782,6 +1788,7 @@ func _clear(agent: Agent) -> void:
 	agent.sneaking = false
 	agent.check_at_s = 0.0
 	agent.purpose = &""
+	agent.mate_task = &""
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
 		# agua-dulce: nothing stays in hand between tasks (a jug in hand would offer a still).
@@ -2416,6 +2423,10 @@ func _run_task(agent: Agent) -> void:
 	if agent.task == &"shallows" and not _raid_on() and not _hunted(body):
 		_clear(agent)
 		return
+	# vale-la-pena: the raft can go now: what was being looked for a companion waits for the next island.
+	if not agent.mate_task.is_empty() and agent.task == agent.mate_task and int(agent.task_s) != int(agent.task_s - dt) and not _mates_dire() and _way_clear():
+		_clear(agent)
+		return
 	# el-novato: something it steps away from can stand by the very cell it walks to. A novice stepped up
 	# and back there for five minutes, until it died of thirst; now it leaves that corner unwalked.
 	if agent.task == &"wait" and agent.explore_limit_s > 0.0 and not agent.arrived and agent.task_s > agent.explore_limit_s:
@@ -2922,21 +2933,21 @@ func _care(agent: Agent) -> bool:
 			if drink >= 0 and (parched or _carried_units(agent.body, DataEnums.Meter.THIRST) > 1):
 				_begin_hand(agent, mate, agent.body.inventory.slots[drink].item_id)
 				return true
-			if parched and drink < 0:
+			if parched and drink < 0 and (state.thirst <= MATE_DIRE_AT or not _way_clear()):
 				if _fetch_for_mate(agent, func(item: WorldItem) -> bool: return CompanionVitals.fill_of(block, item.item_id) > 0.0):
 					return true
 				if _mate_errands < MATE_ERRANDS and _gather_source(agent, DataEnums.Meter.THIRST):
-					_mate_errands += 1
-					return true
+					return _errand(agent)
 				# Nothing lies about: a cup off the still's fire, as for its own thirst.
 				if knows_water and _mate_errands < MATE_ERRANDS and _distil(agent):
-					_mate_errands += 1
-					return true
+					return _errand(agent)
 		if state.hunger <= MATE_ASKS_AT:
 			var food: int = _mate_slot(agent.body, block, false)
 			if food >= 0:
 				_begin_hand(agent, mate, agent.body.inventory.slots[food].item_id)
 				return true
+			if state.hunger > MATE_DIRE_AT and _way_clear():
+				continue
 			if _fetch_for_mate(agent, func(item: WorldItem) -> bool: return _mate_eats(block, agent.body.inventory.item_for(item.item_id))):
 				return true
 			# Nobody eats it raw: what is carried goes on a fire, or a fish is caught for it first.
@@ -2944,9 +2955,15 @@ func _care(agent: Agent) -> bool:
 				if _roast(agent, true):
 					return true
 			elif _mate_errands < MATE_ERRANDS and _fish(agent, false):
-				_mate_errands += 1
-				return true
+				return _errand(agent)
 	return false
+
+
+# Whether it is an hour to leave in: a raft (a loose one is mended first), no squall about and no boat
+# that sees it go; or dusk, when a careful player is already on the way back to it.
+func _way_clear() -> bool:
+	var raft := _raft()
+	return raft != null and not _squall_about() and (session.climate.phase == DataEnums.DayPhase.DUSK or LaunchSight.seen_in(session, raft.global_position) == null)
 
 
 func _fetch_for_mate(agent: Agent, fits: Callable) -> bool:
@@ -2955,9 +2972,24 @@ func _fetch_for_mate(agent: Agent, fits: Callable) -> bool:
 	var item := _nearest_pickup(agent, fits)
 	if item == null:
 		return false
-	_mate_errands += 1
 	_begin_pickup(agent, item)
+	return _errand(agent)
+
+
+# What it has just begun is for a companion: counted, and dropped if the raft can leave before it is done.
+func _errand(agent: Agent) -> bool:
+	_mate_errands += 1
+	agent.mate_task = agent.task
 	return true
+
+
+# Whether a companion is so low that the raft waits for them.
+func _mates_dire() -> bool:
+	for mate: CompanionBody in _mates():
+		var state: CompanionState = CompanionState.of_node(mate)
+		if mate.data.companion.has_meters and (state.thirst <= MATE_DIRE_AT or state.hunger <= MATE_DIRE_AT):
+			return true
+	return false
 
 
 # The slot of a carried drink its flask takes (`drink`), or of food it eats, or -1.
