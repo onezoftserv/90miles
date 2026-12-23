@@ -350,7 +350,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_greet_otra_vez_1"),
 script = ExtResource("3_line")
 id = &"papo_greet_otra_vez_b_1"
 speaker_id = &"papo"
-text_es = "Mira, llegó mi cliente fijo. Te cobro lo mismo de la otra vez: na'."
+text_es = "Mira, llegó mi {cliente fijo|clienta fija}. Te cobro lo mismo de la otra vez: na'."
 text_en = "Look, my regular's here. I'll charge you the same as last time: nothing."
 emotion = 5
 

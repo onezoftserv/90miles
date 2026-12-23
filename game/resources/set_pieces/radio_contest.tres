@@ -47,7 +47,7 @@ refusal_en = "Without a VHF radio there's nothing to call with."
 [resource]
 script = ExtResource("1_piece")
 description_es = "De noche, el radio de El Loco, sin pilas y to', coge una emisora de Miami que regala un premio a la primera balsa que llame. Con el alambre de la antena, un radio de mano llega."
-description_en = "At night El Loco's radio, no batteries and all, picks up a Miami station giving a prize to the first balsero who calls in. With the antenna wire, a VHF radio reaches it."
+description_en = "At night El Loco's radio, no batteries and all, picks up a Miami station giving a prize to the first raft that calls in. With the antenna wire, a VHF radio reaches it."
 chain_ids = Array[StringName]([&"rock_colony"])
 required_poi_ids = Array[StringName]([&"cueva_de_la_radio"])
 trigger_conditions = Array[ExtResource("4_condition")]([SubResource("Condition_night")])

@@ -177,6 +177,17 @@ func test_nobody_takes_the_player_for_a_man() -> void:
 	assert_eq(found, PackedStringArray(), "said to a woman too")
 
 
+## Alfredo's English: "You again, man." is said to the player. "Man, ..." that opens a sentence is nobody.
+func test_nobody_calls_her_man() -> void:
+	var man := RegEx.create_from_string("(?<=, )man(?=[,.!?])")
+	var found: PackedStringArray = []
+	for path: String in _files("tres"):
+		for line: String in FileAccess.get_file_as_string(path).split("\n"):
+			if man.search(Habla.said(line, true)) != null:
+				found.append("%s: %s" % [path.get_file(), line.left(120)])
+	assert_eq(found, PackedStringArray(), "said to a woman too")
+
+
 ## Said to somebody who is a man: Nano, in his sister's letter.
 const THIRD: PackedStringArray = ["vienes solo"]
 

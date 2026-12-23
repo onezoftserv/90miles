@@ -140,7 +140,7 @@ speaker_id = &"yusnavy"
 text_es = "Lanzador que nada no lanza. Eso lo sabe cualquier mánager. Déjame dormir una noche, coño."
 text_en = "A pitcher who swims doesn't pitch. Any manager knows that. Let me sleep one night, damn it."
 text_es_soft = "Lanzador que nada no lanza. Eso lo sabe cualquier mánager. Déjame dormir una noche, compadre."
-text_en_soft = "A pitcher who swims doesn't pitch. Any manager knows that. Let me sleep one night, man."
+text_en_soft = "A pitcher who swims doesn't pitch. Any manager knows that. Let me sleep one night, compadre."
 emotion = 3
 
 [sub_resource type="Resource" id="State_rest_needed"]
