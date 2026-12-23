@@ -30,6 +30,8 @@ const PATH: String = "res://resources/overboard_tuning.tres"
 ## Spanish then English: the line a rider reads when what they held went into the water, and when
 ## it sank.
 @export var dropped: PackedStringArray = PackedStringArray()
+## lo-que-dice-la-mar: the same when they went in because the vessel broke: nothing to climb back on.
+@export var dropped_broken: PackedStringArray = PackedStringArray()
 @export var sank: PackedStringArray = PackedStringArray()
 
 static var _standard: OverboardTuning = null

@@ -15,4 +15,5 @@ blink_s = 2.0
 max_adrift = 8
 line_s = 3.0
 dropped = PackedStringArray("¡Al agua! Súbete. Lo tuyo flota.", "Overboard! Climb up: your item floats.")
+dropped_broken = PackedStringArray("¡Se partió! A nadar. Lo tuyo flota.", "She broke up! Swim for it: your item floats.")
 sank = PackedStringArray("Se lo llevó el mar.", "The sea took it.")

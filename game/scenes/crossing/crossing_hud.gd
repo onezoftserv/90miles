@@ -74,6 +74,9 @@ var _lookout_line_until_s: float = -1.0
 var _could_refloat: bool = false
 var _was_refloated: bool = false
 var _broke_line_until_s: float = -1.0
+# lo-que-dice-la-mar: the line of a vessel that broke for good, and whether the viewer's was seen broken.
+var _wrecked_line_until_s: float = -1.0
+var _was_broken: bool = false
 var _refloated_line_until_s: float = -1.0
 # letra-entera: how many rows the line on show takes.
 var _line_rows: int = 1
@@ -300,6 +303,10 @@ func current_line(locale: String = Habla.locale) -> String:
 		return HudText.pick(text.broke_refloat, locale) % crossing.tuning.refloat_count
 	if now < _refloated_line_until_s:
 		return HudText.pick(text.refloated, locale)
+	# lo-que-dice-la-mar: any other vessel that breaks says so, with what they held if it went in.
+	if now < _wrecked_line_until_s:
+		var dropped: String = crossing.overboard.line_for(crossing, _viewer(), locale)
+		return dropped if not dropped.is_empty() else HudText.pick(text.broke_swim, locale)
 	var danger: String = danger_line(locale)
 	if not danger.is_empty():
 		return danger
@@ -316,7 +323,7 @@ func current_line(locale: String = Habla.locale) -> String:
 	if not opening.is_empty():
 		return opening
 	# el-guardacostas: the cutter's loudhailer and how its pass ended.
-	var cutter_line: String = _cutter_line(crossing, locale)
+	var cutter_line: String = crossing.cutter.line_for(crossing, locale, _viewer())
 	if not cutter_line.is_empty():
 		return cutter_line
 	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
@@ -393,7 +400,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
 	if cutter_at_s >= 0.0 and now < cutter_at_s + text.line_s:
-		calls.append(Call.new(cutter_at_s, INF, _cutter_line(crossing, locale)))
+		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale, _viewer())))
 	# la-tromba: from its call until it passes, with the side it bears down on now.
 	var spout: CrossingBeat = crossing.waterspout_coming()
 	if spout != null and swimmer == null:
@@ -404,8 +411,6 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	# Tied already, or with nothing left to tie to (a broken vessel, a crossing swum), a call is said once.
 	var tied: bool = crossing.rider_state(_viewer()) == Crossing.Rider.TIED
 	var settled: bool = tied or not _has_deck(crossing)
-	# a-nado: swimming with no deck to get back on: a squall has nobody to throw in, nor a swell to sweep.
-	var adrift: bool = swimmer != null and not _has_deck(crossing)
 	for index: int in crossing.plan.events.size():
 		var beat := crossing.plan.events[index] as CrossingBeat
 		if now >= beat.time_s - Crossing.EPSILON_S:
@@ -413,24 +418,20 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 		match beat.kind:
 			CrossingBeat.Kind.SQUALL:
 				var near_s: float = maxf(beat.time_s - text.squall_near_s - lead, 0.0)
-				if now >= near_s - Crossing.EPSILON_S and (not settled or _showing(now, near_s)):
-					var near: PackedStringArray = text.squall_near_tied if tied else text.squall_near
-					if adrift:
-						near = text.squall_swim
-					calls.append(Call.new(near_s, beat.time_s, HudText.pick(near, locale)))
+				# lo-que-dice-la-mar: in words for what the viewer rides, and once where it asks nothing.
+				if now >= near_s - Crossing.EPSILON_S and (CrossingCalls.squall_asks(crossing, _viewer()) or _showing(now, near_s)):
+					calls.append(Call.new(near_s, beat.time_s, HudText.pick(CrossingCalls.squall(crossing, _viewer(), text), locale)))
 			CrossingBeat.Kind.SHARK_PASS:
 				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
 				var fin_s: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
 				if now >= fin_s - Crossing.EPSILON_S and not crossing.is_shooed(beat):
 					# la-jefa-avisa: the tiger's pass is named as hers.
-					var east: bool = beat.side() == CrossingBeat.Side.EAST
-					var words: PackedStringArray = text.fin_east if east else text.fin_west
-					if crossing.is_boss_pass(index):
-						words = text.boss_east if east else text.boss_west
+					var words: PackedStringArray = CrossingCalls.fin(crossing, _viewer(), beat.side() == CrossingBeat.Side.EAST, crossing.is_boss_pass(index), text)
 					calls.append(Call.new(fin_s, beat.time_s, HudText.pick(words, locale)))
 			CrossingBeat.Kind.SWELL:
 				var swell_s: float = maxf(beat.time_s - crossing.swell.lead_s(crossing), 0.0)
-				if not adrift and now >= swell_s - Crossing.EPSILON_S and (not settled or _showing(now, swell_s)):
+				# a-nado: it sweeps nobody who is in the water already.
+				if swimmer == null and now >= swell_s - Crossing.EPSILON_S and (not settled or _showing(now, swell_s)):
 					calls.append(Call.new(swell_s, beat.time_s, crossing.swell.call_line(crossing, beat, _viewer(), locale)))
 		# piedra-al-frente: a rock or debris the vessel runs into as it goes, and the way round it. The call
 		# goes once letting go of the paddle is safe.
@@ -472,15 +473,6 @@ func _swimmer(crossing: Crossing) -> PlayerBody:
 	return body
 
 
-# el-guardacostas: the cutter's line now; a-nado: as it is called, a swimmer has nothing to tie to nor paddle.
-func _cutter_line(crossing: Crossing, locale: String) -> String:
-	var at: CrossingBeat = crossing.cutter.beat(crossing)
-	if _swimmer(crossing) != null and at != null and crossing.elapsed_s < crossing.cutter.called_at_s(crossing) + crossing.cutter.tuning.line_s \
-			and crossing.cutter.phase(crossing) in [CrossingCutter.Phase.CALLED, CrossingCutter.Phase.SWEEP]:
-		return HudText.pick(text.cutter_swim_east if at.cutter_side() == CrossingBeat.Side.EAST else text.cutter_swim_west, locale)
-	return crossing.cutter.line_for(crossing, locale)
-
-
 # piedra-al-frente: a rock that reached the vessel since the last frame has its word.
 func _see_strikes(crossing: Crossing) -> void:
 	var now: float = crossing.elapsed_s
@@ -506,12 +498,14 @@ func _course_line(crossing: Crossing, beat: CrossingBeat, locale: String) -> Str
 func _opening_line(crossing: Crossing, locale: String) -> String:
 	var clock_s: float = crossing.elapsed_s - _opening_held_s
 	if crossing.in_strait:
-		var page: String = EstrechoTuning.standard().opening_line(clock_s, locale, crossing.lamp_lit, _fisherman(crossing) != null)
+		# lo-que-dice-la-mar: her light eases the current, so its page is for a crossing that has one.
+		var eased: bool = crossing.lamp_lit and crossing.route.current_tiles_per_s > 0.0
+		var page: String = EstrechoTuning.standard().opening_line(clock_s, locale, eased, _fisherman(crossing) != null)
 		if not page.is_empty():
 			return page
 	if crossing.in_stream and clock_s < text.stream_line_s:
 		return HudText.pick(text.stream_opening, locale)
-	return crossing.cutter.opening_line(crossing, clock_s, locale)
+	return crossing.cutter.opening_line(crossing, clock_s, locale, _viewer())
 
 
 # The opening's clock waits for the dangers called over it, so its pages are read whole after them.
@@ -522,7 +516,7 @@ func _hold_opening(crossing: Crossing, locale: String, passed_s: float) -> void:
 
 # Whether the viewer has a vessel afloat to hold on to: the shared one, or their own board.
 func _has_deck(crossing: Crossing) -> bool:
-	return crossing.is_board_route() or crossing.integrity.intact()
+	return crossing.vessel_of(_viewer()).intact()
 
 
 func _fisherman(crossing: Crossing) -> CrossingBeat:
@@ -568,6 +562,10 @@ func _refresh() -> void:
 	if floatable and not _could_refloat:
 		_broke_line_until_s = crossing.elapsed_s + text.line_s * 2.0
 	_could_refloat = floatable
+	var broken: bool = crossing.vessel_of(_viewer()).broken
+	if broken and not _was_broken and not floatable:
+		_wrecked_line_until_s = crossing.elapsed_s + text.line_s
+	_was_broken = broken
 	var afloat_again: bool = crossing.integrity.refloated and crossing.integrity.intact()
 	if afloat_again and not _was_refloated:
 		_broke_line_until_s = -1.0

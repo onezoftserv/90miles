@@ -147,3 +147,338 @@ func test_a_crossing_already_at_the_floor_loses_its_worst_beat() -> void:
 		var cut := _cut(short, tow)
 		assert_eq(cut.length_s, FLOOR_S, "%s: nothing left to cut" % tow[0])
 		assert_eq(_beats(cut).map(func(beat: CrossingBeat) -> int: return beat.kind), [CrossingBeat.Kind.DEBRIS, CrossingBeat.Kind.ROCK], "%s: the shark goes" % tow[0])
+
+
+# --- the calls that fit the vessel -----------------------------------------------------------------
+
+const K := CrossingBeat.Kind
+const TIE_WORDS: Array[String] = ["márrate", "Tie down"]
+
+
+## One rider on `id` as the game launches it, its HUD theirs, with their energy full.
+func _aboard(id: StringName, length_s: float, beats: Array[RefCounted]) -> Crossing:
+	var route := GameState.content.get_entry(&"routes", id) as RouteData
+	var crossing := CrossingRig.make(self, id, 1, float(route.vessel_integrity), length_s, beats)
+	(crossing.get_node(^"Hud") as CrossingHud).local_peer = 1
+	crossing.body_of(1).meters.energy = 100.0
+	return crossing
+
+
+func _row(crossing: Crossing, locale: String = "es") -> String:
+	return (crossing.get_node(^"Hud") as CrossingHud).current_line(locale)
+
+
+## The rescue points of `kind` the lone rider could use from where the point is.
+func _usable(crossing: Crossing, kind: RescuePoint.Kind) -> int:
+	var found: int = 0
+	for child: Node in crossing.get_children():
+		var point := child as RescuePoint
+		if point != null and point.kind == kind and point.enabled and point.usable_by(crossing.body_of(1)):
+			found += 1
+	return found
+
+
+func _asks_to_tie(words: String) -> bool:
+	return TIE_WORDS.any(func(word: String) -> bool: return words.contains(word))
+
+
+## Every route whose riders sail something, by id.
+func _vessels() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id: StringName in GameState.content.list_ids(&"routes"):
+		var route := GameState.content.get_entry(&"routes", id) as RouteData
+		if not route.riders_swim and route.vessel_integrity > 0:
+			ids.append(id)
+	return ids
+
+
+func test_a_squalls_call_can_be_obeyed_on_every_vessel_and_helps() -> void:
+	var said: Dictionary[String, bool] = {}
+	for id: StringName in _vessels():
+		var route := GameState.content.get_entry(&"routes", id) as RouteData
+		var loose := _aboard(id, 60.0, [CrossingBeat.create(20.0, K.SQUALL)])
+		CrossingRig.run(loose, 10.5)
+		var words: String = _row(loose)
+		var english: String = _row(loose, "en")
+		said[words] = true
+		assert_false(words.is_empty(), "%s: the squall is called" % id)
+		assert_eq(_asks_to_tie(words), _asks_to_tie(english), "%s: both languages ask the same" % id)
+		var ropes: int = _usable(loose, RescuePoint.Kind.LASH)
+		if _asks_to_tie(words):
+			assert_gt(ropes, 0, "%s: \"%s\" and there is something to tie to" % [id, words])
+		CrossingRig.run(loose, 10.0)
+		var thrown: bool = loose.rider_state(1) == Crossing.Rider.IN_WATER
+		assert_eq(_asks_to_tie(words), thrown and ropes > 0, "%s: tying is asked where it saves the rider: \"%s\"" % [id, words])
+		if thrown and ropes == 0:
+			assert_gt(_usable(loose, RescuePoint.Kind.CLIMB), 0, "%s: \"%s\" and there is a board to climb back on" % [id, words])
+			assert_eq(route.vessel, DataEnums.Vessel.BOARD, "%s" % id)
+		loose.queue_free()
+		if ropes == 0 or not thrown:
+			continue
+		var tied := _aboard(id, 60.0, [CrossingBeat.create(20.0, K.SQUALL)])
+		CrossingRig.run(tied, 5.0)
+		tied.tie(1)
+		CrossingRig.run(tied, 5.5)
+		assert_eq(_row(tied), CrossingText.standard().squall_near_tied[0], "%s: tied already" % id)
+		CrossingRig.run(tied, 10.0)
+		assert_eq(tied.rider_state(1), Crossing.Rider.TIED, "%s: the rope held" % id)
+		tied.queue_free()
+	assert_eq(said.size(), 3, "a raft, a board and a boat are each called in their own words: %s" % [said.keys()])
+
+
+func test_a_call_that_asks_nothing_is_said_once() -> void:
+	var boat := _aboard(&"fishing_boat", 60.0, [CrossingBeat.create(20.0, K.SQUALL)])
+	CrossingRig.run(boat, 10.5)
+	assert_eq(_row(boat), CrossingText.standard().squall_boat[0])
+	CrossingRig.run(boat, 4.0)
+	assert_eq(_row(boat), "", "a boat's squall asks nothing: it leaves the row")
+	var board := _aboard(&"tabla", 60.0, [CrossingBeat.create(20.0, K.SQUALL)])
+	CrossingRig.run(board, 18.0)
+	assert_eq(_row(board), CrossingText.standard().squall_board[0], "a board's stays until it knocks them off")
+
+
+func test_the_cutters_calls_can_be_obeyed_on_every_vessel() -> void:
+	for american: bool in [false, true]:
+		var tuning_of := CutterTuning.of_americans() if american else CutterTuning.standard()
+		for id: StringName in _vessels():
+			for side: int in [CrossingBeat.Side.WEST, CrossingBeat.Side.EAST]:
+				var beat := CrossingBeat.create(24.0, K.CUTTER, 0, side + (CrossingBeat.CUTTER_AMERICAN if american else 0))
+				var crossing := _aboard(id, 90.0, [beat])
+				crossing.in_stream = false
+				var opening: String = _row(crossing)
+				CrossingRig.run(crossing, 24.0 - tuning_of.lead_s + 0.3)
+				var called: String = _row(crossing)
+				var ropes: int = _usable(crossing, RescuePoint.Kind.LASH)
+				for words: String in [opening, called]:
+					assert_false(words.is_empty(), "%s" % id)
+					if _asks_to_tie(words):
+						assert_gt(ropes, 0, "%s: \"%s\" and there is something to tie to" % [id, words])
+				assert_eq(_asks_to_tie(called), ropes > 0, "%s: the call names the rope where there is one: \"%s\"" % [id, called])
+				assert_string_contains(called, "izquierda" if side == CrossingBeat.Side.WEST else "derecha")
+				assert_string_contains(_row(crossing, "en"), "left" if side == CrossingBeat.Side.WEST else "right")
+				if ropes > 0:
+					crossing.tie(1)
+				for step: int in 100:
+					if ropes == 0:
+						var lane: float = crossing.cutter.dark_lane(crossing) - crossing.cutter.side_sign(crossing) * 0.5
+						crossing.steer.position = lane - crossing.vessel_span_tiles().y
+					CrossingRig.run(crossing, 0.1)
+				assert_lt(crossing.cutter.spotted_at_s, 0.0, "%s: whoever does as told is not seen" % id)
+				crossing.queue_free()
+
+
+func test_no_cutter_line_sends_anybody_to_the_floor() -> void:
+	for tuning_of: CutterTuning in [CutterTuning.standard(), CutterTuning.of_americans()]:
+		for property: Dictionary in tuning_of.get_property_list():
+			if property.type != TYPE_PACKED_STRING_ARRAY or (property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0:
+				continue
+			for words: String in tuning_of.get(property.name) as PackedStringArray:
+				for order: String in ["piso", "et down", "gáchate", "duck"]:
+					assert_false(words.contains(order), "crouching hides nobody at sea: %s, \"%s\"" % [property.name, words])
+
+
+func test_the_cutters_warning_to_a_swimmer_names_no_rope_and_no_paddle() -> void:
+	var crossing := _aboard(&"binoculars_swim", 90.0, [CrossingBeat.create(24.0, K.CUTTER, 0, CrossingBeat.Side.EAST)])
+	var opening: String = _row(crossing)
+	assert_eq(opening, CutterTuning.standard().warn_start_swim[0])
+	assert_false(_asks_to_tie(opening) or opening.contains("rema"), opening)
+
+
+func test_a_fin_is_called_to_a_swimmer_in_words_they_can_obey() -> void:
+	var text := CrossingText.standard()
+	for boss: bool in [false, true]:
+		# Aboard: shoo it.
+		var aboard := _finned(&"raft", boss)
+		assert_string_contains(_row(aboard), "spánta")
+		assert_gt(_usable(aboard, RescuePoint.Kind.SHOO), 0, "a rider aboard can")
+		# Overboard with the vessel beside them: climb.
+		for id: StringName in _vessels():
+			var crossing := _finned(id, boss)
+			crossing.throw_in(1)
+			CrossingRig.run(crossing, 0.1)
+			var words: String = _row(crossing)
+			assert_eq(words, (text.boss_swim_east if boss else text.fin_swim_east)[0], "%s" % id)
+			assert_eq(_usable(crossing, RescuePoint.Kind.SHOO), 0, "%s: nobody shoos from the water" % id)
+			assert_gt(_usable(crossing, RescuePoint.Kind.CLIMB), 0, "%s: \"%s\" and there is a way up" % [id, words])
+			crossing.body_of(1).meters.set_status(DataEnums.Status.BLEEDING, true)
+			crossing.bring_aboard(1)
+			CrossingRig.run(crossing, 0.1)
+			assert_string_contains(_row(crossing), "spánta", "%s: aboard again, shoo it" % id)
+			crossing.queue_free()
+	# With nothing to climb on, the words are the shark's own rule: it takes a swimmer who bleeds or is spent.
+	for id: StringName in [&"binoculars_swim", &"dolphins", &"turtle"] as Array[StringName]:
+		for hurt: bool in [false, true]:
+			var swum := _finned(id, false)
+			if swum.integrity.intact():
+				swum.hit_vessel(5000.0)
+				CrossingRig.run(swum, 0.1)
+			var body := swum.body_of(1)
+			body.meters.health = 100.0
+			body.meters.energy = 100.0
+			assert_eq((swum.get_node(^"Hud") as CrossingHud).danger_line("es"), text.fin_adrift_east[0], "%s" % id)
+			if hurt:
+				body.meters.set_status(DataEnums.Status.BLEEDING, true)
+			var before: float = body.meters.health
+			CrossingRig.run(swum, 6.0)
+			assert_eq(body.meters.health < before - swum.tuning.shark_swimmer_damage * 0.8, hurt, "%s: it only takes who bleeds (hurt %s)" % [id, hurt])
+			swum.queue_free()
+
+
+## A crossing on `route_id` with a fin from the east called and not struck yet.
+func _finned(route_id: StringName, boss: bool) -> Crossing:
+	var beat := CrossingBeat.create(20.0, K.SHARK_PASS, 0, CrossingBeat.Side.EAST)
+	var crossing := _aboard(route_id, 60.0, [beat])
+	if boss:
+		crossing.boss_pass = crossing.plan.index_of(beat)
+	CrossingRig.run(crossing, 20.0 - crossing.tuning.shark_lead_s + 0.3)
+	return crossing
+
+
+func test_a_swell_is_not_called_to_somebody_in_the_water() -> void:
+	var crossing := _aboard(&"raft", 60.0, [CrossingBeat.create(14.0, K.SWELL, 0, CrossingBeat.Side.EAST)])
+	crossing.throw_in(1)
+	CrossingRig.run(crossing, 13.0)
+	crossing.body_of(1).meters.energy = 100.0
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).danger_line("es"), "", "it sweeps nobody who swims")
+	crossing.bring_aboard(1)
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).danger_line("es"), crossing.swell.tuning.from_east[0], "aboard again: hold on")
+
+
+func test_who_goes_in_with_a_broken_vessel_is_not_told_to_climb() -> void:
+	var overboard := OverboardTuning.standard()
+	for id: StringName in _vessels():
+		var crossing := _aboard(id, 60.0, [])
+		var body := crossing.body_of(1)
+		for slot: InventorySlot in body.inventory.slots:
+			slot.clear()
+		body.inventory.add(&"rope", 1)
+		body.held_slot = 0
+		CrossingRig.run(crossing, 5.0)
+		crossing.throw_in(1)
+		CrossingRig.run(crossing, 0.1)
+		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), overboard.dropped[0], "%s: the vessel is there to climb" % id)
+		assert_gt(_usable(crossing, RescuePoint.Kind.CLIMB), 0, "%s" % id)
+		crossing.bring_aboard(1)
+		body.inventory.add(&"rope", 1)
+		CrossingRig.run(crossing, 4.0)
+		crossing.hit_vessel(5000.0)
+		CrossingRig.run(crossing, 0.1)
+		assert_eq(crossing.rider_state(1), Crossing.Rider.IN_WATER, "%s broke" % id)
+		assert_eq(_usable(crossing, RescuePoint.Kind.CLIMB), 0, "%s: nothing left to climb" % id)
+		assert_eq(crossing.overboard.line_for(crossing, 1, "es"), overboard.dropped_broken[0], "%s" % id)
+		assert_eq(crossing.overboard.line_for(crossing, 1, "en"), overboard.dropped_broken[1])
+		assert_false(crossing.overboard.adrift.is_empty(), "%s: and the item does float" % id)
+		crossing.queue_free()
+
+
+func test_a_vessel_that_breaks_under_empty_hands_says_so() -> void:
+	for id: StringName in [&"fishing_boat", &"tabla", &"turtle"] as Array[StringName]:
+		var crossing := _aboard(id, 60.0, [])
+		for slot: InventorySlot in crossing.body_of(1).inventory.slots:
+			slot.clear()
+		await wait_process_frames(2)
+		crossing.hit_vessel(5000.0)
+		await wait_process_frames(2)
+		assert_eq(_row(crossing), CrossingText.standard().broke_swim[0], "%s" % id)
+		crossing.queue_free()
+
+
+# --- the words of the routes -----------------------------------------------------------------------
+
+## Every chain row that offers `route_id`, a variant's own rows too, with the chain it is on.
+func _rows_of(route_id: StringName) -> Array[Array]:
+	var found: Array[Array] = []
+	for chain_id: StringName in GameState.content.list_ids(&"chains"):
+		var chain := GameState.content.get_entry(&"chains", chain_id) as ChainData
+		var rows: Array[ChainRouteEntryData] = []
+		rows.append_array(chain.routes)
+		for variant: ChainVariantData in chain.variants:
+			rows.append_array(variant.routes)
+		for row: ChainRouteEntryData in rows:
+			if row.route_id == route_id:
+				found.append([chain, row])
+	return found
+
+
+func test_a_sails_hint_promises_the_breeze_only_where_it_rises() -> void:
+	var breeze := GameState.content.get_entry(&"weather", &"brisa") as WeatherData
+	assert_eq(breeze.roll_weight, 0.0, "it rises only where its family weight says so")
+	var rows: Array[Array] = _rows_of(&"tarp_sail")
+	assert_gt(rows.size(), 3)
+	var alone: int = 0
+	for found: Array in rows + _rows_of(&"tabla"):
+		var chain := found[0] as ChainData
+		var row := found[1] as ChainRouteEntryData
+		var rises: bool = breeze.family_weights.get(int(chain.family), 0.0) > 0.0
+		var promised: bool = row.hint_es.contains("mañana")
+		assert_eq(row.hint_en.contains("morning"), promised, "%s: both languages say the same" % chain.id)
+		assert_true(rises or not promised, "%s: nobody waits for a morning breeze that never comes: \"%s\"" % [chain.id, row.hint_es])
+		alone += 1 if promised else 0
+	assert_eq(alone, 1, "the reef, where it does rise, still says so")
+
+
+func test_a_boards_hint_promises_no_board_each() -> void:
+	var most: int = 0
+	for poi_id: StringName in [&"caseta_alquiler", &"caseta_club"] as Array[StringName]:
+		var shack := GameState.content.get_entry(&"pois", poi_id) as PoiData
+		for entry: SpawnEntryData in shack.loot:
+			if entry.ref_id == &"tabla_surf":
+				most = maxi(most, entry.count.y)
+	assert_lt(most, NetPeers.MAX_PLAYERS, "a shack has fewer boards than a full crew")
+	var rows: Array[Array] = _rows_of(&"tabla")
+	assert_gt(rows.size(), 3)
+	for found: Array in rows:
+		var row := found[1] as ChainRouteEntryData
+		var where: StringName = (found[0] as ChainData).id
+		assert_false(row.hint_es.contains("cada uno") or row.hint_en.contains("each on"), "%s: \"%s\"" % [where, row.hint_es])
+		assert_true(row.hint_es.contains("una") and row.hint_en.contains("one"), "%s: it says how many there are" % where)
+
+
+func test_the_rowboats_hint_counts_its_oars() -> void:
+	var boat := GameState.content.get_entry(&"routes", &"bote_remos") as RouteData
+	var oars := boat.care_steps[0] as CareStepData
+	assert_eq(oars.count, 2, "it takes two")
+	assert_true(oars.item_ids.has(&"shovel_oar"), "a shovel oar is one of them")
+	for found: Array in _rows_of(&"bote_remos"):
+		var row := found[1] as ChainRouteEntryData
+		assert_string_contains(row.hint_es, "los dos remos")
+		assert_string_contains(row.hint_es, "vale por uno")
+		assert_string_contains(row.hint_en, "both oars")
+		assert_string_contains(row.hint_en, "counts as one")
+
+
+func test_ramon_promises_no_course() -> void:
+	# No companion holds the course (CrossingDrift reads the players aboard), so he does not say he will.
+	var talk := load("res://resources/dialogue/ramon_talk.tres") as DialogueData
+	var found: int = 0
+	for state: DialogueStateData in talk.states:
+		for line: DialogueLineData in state.lines:
+			if line.text_es.contains("Este último tramo yo lo conozco"):
+				found += 1
+				assert_false(line.text_es.contains("te digo") or line.text_en.contains("tell you"), line.text_es)
+	assert_eq(found, 1)
+
+
+# --- Caridad's light on the last crossing ----------------------------------------------------------
+
+func test_caridads_light_eases_the_current_of_every_route_it_is_said_on() -> void:
+	var estrecho := EstrechoTuning.standard()
+	for id: StringName in GameState.content.list_ids(&"routes"):
+		var route := GameState.content.get_entry(&"routes", id) as RouteData
+		var own: float = route.current_tiles_per_s
+		var dark: float = EstrechoPass.strait_route(route, estrecho, false).current_tiles_per_s
+		var lit: float = EstrechoPass.strait_route(route, estrecho, true).current_tiles_per_s
+		assert_eq(route.current_tiles_per_s, own, "%s: the game's own route is never written" % id)
+		assert_almost_eq(lit, dark * estrecho.beam_current_factor, 0.0001, "%s: by her light the current pulls less" % id)
+	# The page is said where there is a current to ease, and nowhere else.
+	for id: StringName in [&"raft", &"tarp_sail", &"gulf_stream", &"binoculars_swim"] as Array[StringName]:
+		var crossing := _aboard(id, 60.0, [])
+		crossing.fe.set_final(true)
+		crossing.session().run_record.set_flag(estrecho.beam_flag)
+		crossing.enter_strait()
+		var said: bool = false
+		for step: int in 40:
+			CrossingRig.run(crossing, 0.5)
+			said = said or _row(crossing) == estrecho.beam_opening[0]
+		assert_eq(said, crossing.route.current_tiles_per_s > 0.0, "%s" % id)
+		crossing.queue_free()
