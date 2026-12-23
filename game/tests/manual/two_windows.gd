@@ -153,7 +153,15 @@ func _run(words: PackedStringArray) -> bool:
 				if node is Creature:
 					node.queue_free()
 		"island":
-			shell.travel.travel(StringName(words[1]))
+			# island <chain> [n]: the next island of that chain, or its nth of the journey.
+			if words.size() < 3:
+				shell.travel.travel(StringName(words[1]))
+				return true
+			var arrivals: Dictionary = {}
+			for peer: int in session.peer_ids():
+				arrivals[peer] = {"health": 100.0, "energy": 100.0}
+			var there: Dictionary = shell.travel.resolve(StringName(words[1]), words[2].to_int())
+			session.travel_to.rpc(words[1], words[2].to_int(), there.get("island_hash", ""), arrivals, 0.0)
 		"raft":
 			shell.island.beach_raft(100.0)
 		"at":
