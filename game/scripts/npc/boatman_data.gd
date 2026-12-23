@@ -27,9 +27,9 @@ const PATH: String = "res://resources/npc_boatman_%s.tres"
 @export var tow_flag: StringName = &"lanchero_tow"
 ## The share of the next crossing's length the tow covers (its start is skipped).
 @export_range(0.0, 0.9) var tow_cut: float = 0.35
-## A crossing is never towed shorter than this many seconds; one that would be loses its worst
-## beat instead.
-@export var tow_min_left_s: float = 60.0
+## A crossing is never towed shorter than this many seconds: the tow covers what this leaves of its
+## share, and only a crossing already this short loses its worst beat instead.
+@export var tow_min_left_s: float = 20.0
 ## What he leaves at his feet when he goes with some parts but not enough.
 @export var consolation_item: StringName = &""
 @export var consolation_count: int = 1

@@ -7,7 +7,7 @@ extends GutTest
 const RAMON: StringName = &"ramon"
 const PAGE: PackedScene = preload("res://scenes/shell/libreta_page.tscn")
 const WOOD: String = "Llévale a Ramón 2 de madera de la costa. %d/2."
-const TRAPS: String = "Hálale a Ramón sus cuatro nasas de boya roja, en el borde del arrecife. %d/4."
+const TRAPS: String = "Hálale a Ramón sus cuatro nasas de boya roja, en el bajo, cerca de él. %d/4."
 const PHOTO: String = "Llévale a Ramón la foto de la balsa azul. 1/1."
 
 var rig: PeopleRig = PeopleRig.new(self, "test_lo_que_me_pidieron_solo")

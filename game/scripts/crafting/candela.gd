@@ -59,8 +59,10 @@ static func _pot_line(pot: Caldero, player: PlayerBody, words: HudText, locale: 
 		return ""
 	if count >= table.min_ingredients:
 		return words.line(&"pot_empty_hand", locale) if held != null else ""
-	# Food first: rum or salt alone makes no dish.
-	var found: ItemData = _first(player, func(item: ItemData) -> bool: return table.is_ingredient(item) and item.tags.has(DataEnums.ItemTag.FOOD))
+	# Food first: rum or salt alone makes no dish. lo-que-dice-la-tarjeta: a can this player has nothing to
+	# open does not go in.
+	var found: ItemData = _first(player, func(item: ItemData) -> bool:
+		return table.is_ingredient(item) and item.tags.has(DataEnums.ItemTag.FOOD) and ItemUser.missing_opener(item, player) == DataEnums.Capability.NONE)
 	if found != null:
 		return words.line(&"pot_hand", locale) % found.get_display_name(locale)
 	return words.line(&"pot_needs", locale) % table.min_ingredients
