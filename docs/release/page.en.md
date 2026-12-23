@@ -10,20 +10,20 @@
 
 It's ninety miles to Florida. You have two truck inner tubes, six pieces of driftwood, three ropes and a plan. It's a terrible plan.
 
-*90 Millas* ("90 Miles") is a survival game for one to four people. You are Cuban *balseros*, people who take to the sea on a raft they made at home. Yours breaks up on the way out, and from there you island-hop, cay by cay: find water, make fire, hide from the patrol boat, build another raft and head out again. If you don't make it, you start over, and the trip is a different one.
+*90 Millas* ("90 Miles") is a survival game for one to four people. You are Cuban *balseros*, people who take to the sea on a raft they made at home. Yours breaks up on the way out, and from there you island-hop, cay by cay: find water, make fire, hide from the patrol boat, build another raft and head out again. If you don't make it, you start over, and the next run is a different one.
 
 Nobody here laughs at the people who took to the sea. They do the laughing: at the line for bread, at the slogans, and at the form you fill in three times when there's no carbon paper.
 
 ## What you're in for
 
 - **More than a dozen ways off a cay.** A raft. A '50s car that floats. A grateful sea turtle. A pod of dolphins. The boat of a fisherman who doesn't know yet that he's taking you.
-- **Six cays a trip, out of nine kinds.** A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel, a fishing village where there might be a wedding on. You'll learn the first two by heart; the ones in the middle change every time.
+- **Six cays a run, out of nine kinds.** A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel, a fishing village where there might be a wedding on. You'll learn the first two by heart; the ones in the middle change every time.
 - **A sea with a temper.** Lightning, waterspouts, rogue waves and sharks. On land, crabs that come at night, lined up like they're waiting for bread.
 - **People.** Tomás, eighty years old and on his third try, who says third time's the charm. A tourist still waiting for his towel. The president of the block committee, on a cay with three neighbors and a goat. Some of them come with you, and the ending depends on who made it.
 - **Dominoes.** At night, by the fire. Nothing lifts your spirits like it. The crabs eat whatever you left uncovered.
 - **Solo means solo.** One person can win it, offline, waiting for nobody. With friends there are more hands, and more opinions.
 
-It's hard. You won't make it the first few times. What you learn isn't lost, and you take a little something into the next trip.
+It's hard. You won't make it the first few times. What you learn isn't lost, and you take a little something into the next run.
 
 ## Playing it
 

@@ -150,6 +150,14 @@ def clips_of(cut: dict) -> dict[str, list[int]]:
     return {name: shots + [len(cut["trailer"]) - 1] for name, shots in found.items()}
 
 
+def drop_old_shots(folder: Path, kept: set[str]) -> None:
+    """A screenshot that changed its name or its number leaves the old file behind, and a person who uploads
+    the folder would not know which of the two is good."""
+    for path in folder.glob("[0-9][0-9]-*.png"):
+        if path.name not in kept:
+            path.unlink()
+
+
 def press_files(cut: dict) -> dict[str, str]:
     """What the press gets: its place under build/page, by its place in the zip."""
     files = {}
@@ -351,6 +359,7 @@ class Page:
                 large = picture.convert("RGB").crop((left, top, left + width, top + height)).resize((VIEW[0] * SCALE, VIEW[1] * SCALE), Image.Resampling.NEAREST)
             made.append(folder / f"{shot['name']}.png")
             large.save(made[-1], optimize=True)
+        drop_old_shots(folder, {path.name for path in made})
         return made
 
     def press(self, cut: dict) -> Path:

@@ -119,7 +119,8 @@ func _toma_pelota() -> void:
 	body(1).inventory.add(&"driftwood", 1)
 	for slot: int in body(1).inventory.slots.size():
 		if body(1).inventory.slots[slot].item_id == &"driftwood":
-			body(1).held_slot = slot
+			# The hand is the strip's: it would take the first slot's thing again.
+			shell.hud.strip.select(slot)
 	body(2).inventory.add(&"coco", 1)
 	await seconds(1.0)
 	var game := AlBate.of(session)
@@ -138,9 +139,11 @@ func _toma_pelota() -> void:
 	game.swing(1)
 	go(3, Vector2(-1.0, 0.9).normalized(), true)
 	go(4, Vector2(-1.0, -0.9).normalized(), true)
-	await seconds(0.4)
+	# The stick is still going round and the ball has just left it.
+	await frames(10)
+	still("pelota_bateada")
+	await seconds(0.23)
 	halt(3)
-	still("pelota_al_aire")
 	await seconds(0.3)
 	halt(4)
 	await seconds(3.0)
@@ -209,7 +212,7 @@ func _toma_domino() -> void:
 
 ## The queue nobody remembers the reason of.
 func _toma_cola() -> void:
-	await _village(150.0, 2, &"la_cola", [Vector2(40.0, -18.0), Vector2(38.0, 6.0)])
+	await _village(150.0, 2, &"la_cola", [Vector2(40.0, -18.0), Vector2(52.0, 74.0)])
 	say(2, "¿Quién es el último?", "Who's last in line?")
 	rolls()
 	await _stills("cola", 6.0)
@@ -311,9 +314,7 @@ func _toma_balsa() -> void:
 				site.work(0.01)
 			await frames(1)
 			if stage == 2 and part == 16:
-				if with_hud:
-					# The objective's own share of the work done is written now and then: let it catch up.
-					await seconds(0.5)
+				# The two shares on screen are not the same one: the goal counts the whole raft, the prompt this stage.
 				still("balsa_a_medias")
 		await seconds(0.25)
 	halt(1)

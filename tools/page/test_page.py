@@ -2,6 +2,7 @@
 import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -105,6 +106,14 @@ class AShot(unittest.TestCase):
         self.assertEqual(page.crop_of({}), (640, 360, 0, 0))
         self.assertEqual(page.crop_of({"zoom": 2}), (320, 180, 160, 90))
         self.assertEqual(page.crop_of({"zoom": 2, "center": [100, 350]}), (320, 180, 0, 180))
+
+    def test_a_screenshot_that_changed_its_number_leaves_no_old_file(self) -> None:
+        with tempfile.TemporaryDirectory() as made:
+            folder = Path(made)
+            for name in ("05-aguanta.png", "05-pelota.png", "10-aguanta.png", "notes.png"):
+                (folder / name).touch()
+            page.drop_old_shots(folder, {"05-pelota.png", "10-aguanta.png"})
+            self.assertEqual(sorted(path.name for path in folder.iterdir()), ["05-pelota.png", "10-aguanta.png", "notes.png"])
 
     def test_it_takes_its_seconds_from_where_the_take_rolls(self) -> None:
         command = page.shot_command({"take": "boda", "at": 1.0, "s": 2.0}, self.FILM, Path("t"), None, Path("o.mkv"))

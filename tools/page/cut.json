@@ -9,7 +9,7 @@
     {"take": "caguama", "at": 1.0, "s": 1.8, "clip": "planes", "zoom": 2, "es": "Plan C: una caguama.", "en": "Plan C: a sea turtle."},
     {"take": "domino", "at": 1.0, "s": 2.4, "clip": "planes", "zoom": 2, "center": [168, 185], "es": "¿Se acabaron los planes? Dominó.", "en": "Out of plans? Dominoes."},
     {"take": "guardacostas", "at": 2.5, "s": 2.0, "hud": true, "zoom": 2, "center": [360, 138]},
-    {"take": "guardacostas", "at": 7.9, "s": 1.5, "hud": true, "zoom": 2, "center": [300, 170], "es": "El capitán también tiene que llenar la planilla.", "en": "The captain has a form to fill out too."},
+    {"take": "guardacostas", "at": 7.9, "s": 1.5, "hud": true, "zoom": 2, "center": [300, 170], "es": "El capitán también tiene que llenar la planilla.", "en": "The captain has a form\nto fill out too."},
     {"take": "guardacostas", "at": 9.4, "s": 1.9, "hud": true, "zoom": 2, "center": [300, 170], "es": "Tres copias,\ny no hay papel carbón.", "en": "Three copies,\nand there's no carbon paper."},
     {"take": "patrulla", "at": 0.0, "s": 2.6, "hud": true, "zoom": 2, "center": [250, 160]},
     {"take": "cangrejos", "at": 0.4, "s": 2.8, "zoom": 2, "center": [190, 175], "es": "De noche salen los cangrejos. Hacen su cola.", "en": "At night the crabs come out. They form a line."},
@@ -26,11 +26,11 @@
     {"name": "02-balsa", "take": "balsa", "still": "balsa_a_medias", "hud": true},
     {"name": "03-rayo", "take": "rayo", "still": "rayo_2", "hud": true},
     {"name": "04-patrulla", "take": "patrulla", "still": "patrulla_02", "hud": true},
-    {"name": "05-pelota", "take": "pelota", "still": "pelota_al_aire", "hud": false, "zoom": 2, "center": [416, 185]},
+    {"name": "05-pelota", "take": "pelota", "still": "pelota_bateada", "hud": false, "zoom": 2, "center": [416, 185]},
     {"name": "06-boda", "take": "boda", "still": "boda_05", "hud": false, "zoom": 2, "center": [345, 153]},
     {"name": "07-guardacostas", "take": "guardacostas", "still": "guardacostas_08", "hud": true},
     {"name": "08-caguama", "take": "caguama", "still": "caguama_08", "hud": false, "zoom": 2},
-    {"name": "09-cola", "take": "cola", "still": "cola_01", "hud": false, "zoom": 2, "center": [310, 190]},
+    {"name": "09-cola", "take": "cola", "still": "cola_01", "hud": false, "zoom": 2, "center": [310, 205]},
     {"name": "10-aguanta", "take": "aguanta", "still": "aguanta_02", "hud": true}
   ],
   "moving": [
