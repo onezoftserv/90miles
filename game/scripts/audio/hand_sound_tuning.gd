@@ -85,7 +85,8 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var fed_gap_s: float = 0.4
 ## What went in no longer than this ago by this player's own hands was heard already.
 @export var own_fed_s: float = 0.5
-## A guest is told that a build has more in it, and then whose it was: a friend's is heard this much later.
+## A guest is told that a build has more in it, and then whose it was: a friend's is heard this much later. And that a heavy
+## find is used up, and then, no later than this, that a boatman has it.
 @export var fed_after_s: float = 0.1
 
 @export_group("Around")

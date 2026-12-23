@@ -1,8 +1,8 @@
 extends GutTest
 ## quien-toca-se-oye (audio "Whoever cannot come in is heard to knock", "What a friend puts in a build is heard", "A heavy
-## find goes in with its weight", "Nobody snores with one eye open", "A volume's bar is heard as it is dragged") with
-## exactly 1 player, offline, and then in one session with others and no network: each thing once, nothing for what was
-## so already, and nothing changed by listening. Sound only.
+## find goes in with its weight", "Whoever sleeps is heard", "A volume is heard by what it turns") with exactly 1 player,
+## offline, and then in one session with others and no network: each thing once, nothing for what was so already, and
+## nothing changed by listening. Sound only.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const LOBBY_SCENE: PackedScene = preload("res://scenes/shell/lobby_screen.tscn")
@@ -22,6 +22,10 @@ const TILE: float = 16.0
 const STEP_S: float = 0.1
 const FRAME_S: float = 0.02
 const MOTOR: StringName = &"wreck_motor"
+const BATTERY: StringName = &"wreck_battery"
+const YOYO: StringName = &"yoyo"
+## The first island he waits on.
+const YOYOS_ISLAND: int = 4
 const NONE: Array[StringName] = []
 
 
@@ -53,6 +57,7 @@ var raft: Raft
 var site: BuildSite
 var hands: HandSounds
 var company: CompanySounds
+var people: PeopleRig = null
 var now_s: float = 10.0
 
 
@@ -71,6 +76,9 @@ func after_each() -> void:
 	WeatherManager.stop()
 	NetManager.leave()
 	_forget()
+	if people != null:
+		people.after()
+		people = null
 
 
 func _forget() -> void:
@@ -535,9 +543,42 @@ func test_a_friends_motor_falls_once_for_whoever_is_near() -> void:
 			assert_gt(raft.job.feed(tita), 0)
 		assert_true(motor.consumed)
 		_run(1.0)
-		assert_eq(_heard(), [HANDS.drop_id] as Array[StringName], "carried: %s" % carried)
+		# As loud as one's own, for it weighs the same in any hands, and never in the place of one's own.
+		assert_eq(ear.shots, [[HANDS.drop_id, 0.0, 0.0, 1.0, CueOut.others(HANDS.drop_id)]] as Array[Array], "carried: %s" % carried)
+		ear.shots.clear()
 		hands.free()
 		session.free()
+
+
+# A friend's motor in their hands at its job, the listener's player `tiles` away, and nothing heard yet.
+func _a_friend_holds_a_motor(tiles: float = 0.0) -> HeavyLoad:
+	_ashore(40.0, [TITA])
+	var tita: PlayerBody = session.body(TITA)
+	assert_true(raft.open_job_for(tita, _recipe(&"raft_fuera_borda")))
+	var motor := HeavyLoads.of(session).lay(MOTOR, tita.position + Vector2(8.0, 0.0))
+	assert_true(HeavyLoads.of(session).take(motor, tita))
+	session.body(HOST).global_position += Vector2(tiles * TILE, 0.0)
+	_run(0.5)
+	ear.shots.clear()
+	return motor
+
+
+func test_a_friends_motor_is_not_heard_from_the_other_end_of_the_island() -> void:
+	var motor := _a_friend_holds_a_motor(80.0)
+	HeavyLoads.of(session)._deliver(motor)
+	assert_true(motor.consumed)
+	_run(1.0)
+	assert_eq(_heard(), NONE)
+
+
+# One's own rope a moment before hides a friend's rope, and not their motor.
+func test_a_friends_motor_is_heard_right_after_ones_own_rope() -> void:
+	var motor := _a_friend_holds_a_motor()
+	_feed(HOST, &"rope", 1, raft.job)
+	hands.step(STEP_S)
+	HeavyLoads.of(session)._deliver(motor)
+	_run(1.0)
+	assert_eq(_heard(), [HANDS.set_down_id, HANDS.drop_id] as Array[StringName])
 
 
 # Two at one motor: the build is told whose it was by the first name only, and each hears it fall once.
@@ -556,6 +597,81 @@ func test_the_second_at_the_same_motor_hears_it_too() -> void:
 	keeper._deliver(motor)
 	_run(1.0)
 	assert_eq(_heard(), [HANDS.drop_id] as Array[StringName])
+
+
+# --- a boatman's motor -----------------------------------------------------------------------------
+
+# A run of the host's player, and `others`, on Yoyo's island: the host has met him, and listens.
+func _by_yoyo(others: Array[int] = []) -> void:
+	people = PeopleRig.new(self, "test_quien_toca_se_oye_yoyo")
+	people.before()
+	shell = people.shell()
+	await people.go_to(shell, YOYOS_ISLAND)
+	session = shell.session
+	for id: int in others:
+		session._add_player(id)
+		session.body(id).player_input.enabled = false
+	PeopleRig.talk(shell, YOYO)
+	_listen(HOST)
+	_run(HANDS.settle_s + 0.5)
+
+
+# A heavy find of `id` a tile from Yoyo's feet, seen there for a while.
+func _beside_yoyo(id: StringName) -> HeavyLoad:
+	var find := HeavyLoads.of(session).lay(id, NpcKeeper.of(session).body_of(YOYO).position + Vector2(TILE, 0.0))
+	_run(HANDS.settle_s + 0.5)
+	ear.shots.clear()
+	return find
+
+
+func test_solo_a_motor_yoyo_takes_off_the_ground_is_heard_to_go() -> void:
+	await _by_yoyo()
+	var motor := _beside_yoyo(MOTOR)
+	assert_eq(PeopleRig.talk(shell, YOYO), [&"yoyo_part_1"] as Array[StringName])
+	assert_true(motor.consumed, "he has it")
+	_run(1.0)
+	assert_eq(_heard(), [HANDS.drop_id] as Array[StringName], "once, with its weight")
+	# It is worth two parts of three: with the next his motor runs, and that is what is heard then.
+	var battery := _beside_yoyo(BATTERY)
+	assert_eq(PeopleRig.talk(shell, YOYO)[0], &"yoyo_fixed_1")
+	assert_true(battery.consumed)
+	_run(1.0)
+	assert_eq(_heard(), NONE, "WorldSounds plays the motor")
+
+
+func test_a_motor_yoyo_takes_out_of_a_friends_hands_is_heard_once() -> void:
+	await _by_yoyo([TITA])
+	var motor := _beside_yoyo(MOTOR)
+	session.body(TITA).global_position = motor.global_position
+	assert_true(HeavyLoads.of(session).take(motor, session.body(TITA)))
+	_run(0.5)
+	assert_eq(_heard(), [HANDS.lift_id] as Array[StringName])
+	PeopleRig.talk(shell, YOYO)
+	assert_true(motor.consumed)
+	assert_true(motor.carriers.is_empty(), "out of her hands")
+	_run(1.0)
+	assert_eq(_heard(), [HANDS.drop_id] as Array[StringName])
+
+
+# What the host tells a player who has just come: the find they see lying there is used up, and Yoyo has two parts.
+func test_whoever_has_just_come_hears_nothing_of_what_yoyo_took() -> void:
+	await _by_yoyo()
+	var motor := _beside_yoyo(MOTOR)
+	hands.free()
+	_listen(HOST)
+	hands.step(STEP_S)
+	PeopleRig.talk(shell, YOYO)
+	assert_true(motor.consumed)
+	_run(1.0)
+	assert_eq(_heard(), NONE)
+	# And a part out of a bag has no weight.
+	_run(HANDS.settle_s)
+	NpcKeeper.of(session).boatmen.job_of(YOYO).given = 0
+	session.body(HOST).inventory.add(&"spark_plug", 1)
+	PeopleRig.talk(shell, YOYO)
+	assert_eq(NpcKeeper.of(session).boatmen.given_of(YOYO), 1)
+	_run(1.0)
+	assert_does_not_have(_heard(), HANDS.drop_id)
 
 
 func test_what_was_in_it_before_is_no_news() -> void:
@@ -615,6 +731,12 @@ func _by_the_fire(others: Array[int], peer: int = HOST) -> RestKeeper:
 	company.bind(session, peer)
 	company.step(STEP_S)
 	return keeper
+
+
+# `peer`'s player dies, and the keeper counts who is left as it does on each of its steps.
+func _dies(keeper: RestKeeper, peer: int) -> void:
+	session.body(peer).meters.dead = true
+	keeper._share()
 
 
 # What the keeper tells every peer: how each of the party lies.
@@ -678,3 +800,52 @@ func test_the_one_lying_beside_a_sleeper_hears_the_other() -> void:
 	_lie(keeper, {HOST: S.SLEEP, TITA: S.SLEEP, PEPE: S.AWAKE} as Dictionary[int, int])
 	assert_true(keeper.waits_for_friends())
 	assert_between(_snores(40.0).size(), 4, 8, "hers alone")
+
+
+# The bells of a death carry over the whole island, and nobody laughs over them.
+func _bells_s() -> float:
+	return maxf((load(ear.bank.entry(AlarmSoundTuning.standard().died_id).file) as AudioStream).get_length(), SummaryScreen.BELLS_S)
+
+
+func test_a_friend_who_dies_is_not_followed_by_a_snore() -> void:
+	var keeper := _by_the_fire([TITA])
+	session.body(TITA).position += Vector2(60.0 * TILE, 0.0)
+	_lie(keeper, {HOST: S.SLEEP, TITA: S.AWAKE} as Dictionary[int, int])
+	assert_eq(_snores(20.0), [] as Array[float])
+	_dies(keeper, TITA)
+	assert_eq(keeper.needed, 1)
+	assert_false(keeper.waits_for_friends(), "nobody else is up: the eyes close")
+	var at: Array[float] = _snores(20.0)
+	assert_between(at.size(), 2, 4, "the night goes on")
+	assert_gt(at[0], _bells_s(), "after the bells")
+	assert_gte(at[0], COMPANY.snore_after_s, "as if they had just lain down")
+
+
+func test_nor_by_one_as_the_last_friend_lies_down_right_after() -> void:
+	var keeper := _by_the_fire([TITA, PEPE])
+	for peer: int in [TITA, PEPE]:
+		session.body(peer).position += Vector2(60.0 * TILE, 0.0)
+	_lie(keeper, {HOST: S.SLEEP, TITA: S.AWAKE, PEPE: S.AWAKE} as Dictionary[int, int])
+	assert_eq(_snores(20.0), [] as Array[float])
+	_dies(keeper, TITA)
+	assert_true(keeper.waits_for_friends(), "Pepe is still up")
+	assert_eq(_snores(0.5), [] as Array[float])
+	keeper._states[PEPE] = S.SLEEP
+	keeper._share()
+	assert_false(keeper.waits_for_friends())
+	var at: Array[float] = _snores(20.0)
+	assert_gt(at[0] + 0.5, _bells_s())
+
+
+func test_whoever_sleeps_already_holds_it_over_the_bells() -> void:
+	var keeper := _by_the_fire([TITA, PEPE])
+	session.body(TITA).position += Vector2(60.0 * TILE, 0.0)
+	_lie(keeper, {HOST: S.SLEEP, TITA: S.SLEEP, PEPE: S.SLEEP} as Dictionary[int, int])
+	# Whatever is left of each one's pause.
+	for left_s: float in [1.0, 3.0, 5.0]:
+		session.body(TITA).meters.dead = false
+		keeper._share()
+		_snores(left_s)
+		_dies(keeper, TITA)
+		var at: Array[float] = _snores(20.0)
+		assert_gt(at[0], _bells_s(), "neither one's own nor Pepe's beside them")

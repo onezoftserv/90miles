@@ -1,17 +1,20 @@
 extends GutTest
 ## quien-toca-se-oye (audio "Whoever cannot come in is heard to knock", "What a friend puts in a build is heard", "A heavy
-## find goes in with its weight", "Nobody snores with one eye open") over ENet on localhost, a host and a guest: the host
-## hears the knock and whoever knocked hears a no; what either puts in the raft's job is heard once by each, as their own or
-## as a friend's; whoever comes later hears nothing of it; and only the one with an eye open is quiet. Sound only.
+## find goes in with its weight", "Whoever sleeps is heard") over ENet on localhost, a host and a guest: the host hears the
+## knock and whoever knocked hears a no; what either puts in the raft's job is heard once by each, as their own or as a
+## friend's; whoever comes later hears nothing of it; what a boatman takes is heard by both; and only the one with an eye
+## open is quiet. Sound only.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 const SITE_SCENE: PackedScene = preload("res://scenes/structures/build_site.tscn")
+const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const HANDS: HandSoundTuning = preload("res://resources/hand_sounds.tres")
 const COMPANY: CompanySoundTuning = preload("res://resources/company_sounds.tres")
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]
 const RAFT_CELL: Vector2i = Vector2i(10, 6)
 const MOTOR: StringName = &"wreck_motor"
+const YOYO: StringName = &"yoyo"
 const HOST: int = CoopSession.HOST_ID
 const S := RestKeeper.State
 const TIMEOUT_S: float = 6.0
@@ -391,6 +394,62 @@ func test_a_share_that_changes_is_nobodys_wood() -> void:
 		await wait_seconds(AFTER_S)
 	assert_eq(copy.deposited[&"driftwood"], wood, "as much as before")
 	assert_eq(ear.fed(), [] as Array[StringName], "and nobody put it in")
+
+
+# --- a boatman's motor -----------------------------------------------------------------------------
+
+# Every peer: an island with its people, and the way to the next.
+func _with_people(session: CoopSession) -> void:
+	var island := ISLAND_SCENE.instantiate() as SandbarIsland
+	island.with_creatures = false
+	session.get_parent().add_child(island)
+	session.terrain = island.terrain
+	session.climate = island.climate
+	session.spawn_points = island.spawn_points(false)
+	island.furnish(session)
+	var travel := IslandTravel.new()
+	travel.name = "Travel"
+	session.add_child(travel)
+	travel.setup(session, island)
+	NpcKeeper.attach(travel)
+
+
+# The host says that the motor is used up, and then that Yoyo has it. A guest is told both in that order.
+func test_a_motor_yoyo_takes_out_of_a_guests_hands_is_heard_by_each() -> void:
+	net = NetHarness.new(self)
+	var host := net.add_host(_with_people)
+	host.world_state["run_seed"] = 7
+	var travel := host.get_node("Travel") as IslandTravel
+	for island: StringName in [&"coast_cay", &"reef_traps", &"reef_traps"]:
+		travel.travel(island)
+	await wait_process_frames(2)
+	var yoyo: NpcBody = NpcKeeper.of(host).body_of(YOYO)
+	assert_not_null(yoyo, "he waits on the second reef")
+	var guest := await net.join(_with_people)
+	assert_not_null(guest)
+	await _soon(func() -> bool: return NpcKeeper.of(guest).body_of(YOYO) != null, "the guest sees him")
+	net.silence_input()
+	var keeper := HeavyLoads.of(host)
+	keeper.set_physics_process(false)
+	var me: int = net.peer_id(guest)
+	for session: CoopSession in [host, guest]:
+		for peer: int in [HOST, me]:
+			session.body(peer).global_position = yoyo.global_position + Vector2(8.0, 0.0)
+	yoyo.interactable.use(host.body(HOST))
+	var ears: Array[Ear] = [_listen(HandSounds.new(), host), _listen(HandSounds.new(), guest)]
+	var motor := keeper.lay(MOTOR, yoyo.position + Vector2(16.0, 0.0))
+	assert_true(keeper.take(motor, host.body(me)))
+	var theirs: HeavyLoads = HeavyLoads.of(guest)
+	await _soon(func() -> bool: return theirs.loads.size() == keeper.loads.size() and not theirs.loads[-1].carriers.is_empty(), "the motor in the guest's hands")
+	await wait_seconds(HANDS.settle_s + 0.3)
+	for ear: Ear in ears:
+		ear.ids.clear()
+	yoyo.interactable.use(host.body(HOST))
+	assert_true(motor.consumed)
+	await _soon(func() -> bool: return theirs.loads[-1].consumed and NpcKeeper.of(guest).boatmen.given_of(YOYO) == 2, "he has it, on the guest's screen")
+	await wait_seconds(AFTER_S)
+	assert_eq(ears[0].fed(), [HANDS.drop_id] as Array[StringName], "on the host")
+	assert_eq(ears[1].fed(), [HANDS.drop_id] as Array[StringName], "on the guest")
 
 
 # --- one eye open ------------------------------------------------------------------------------------

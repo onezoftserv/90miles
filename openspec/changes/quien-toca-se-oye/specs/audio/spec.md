@@ -41,7 +41,8 @@
 - **THEN** `put_down` is heard once, and nothing after it
 
 ### Requirement: A heavy find goes in with its weight
-As a heavy find goes in a build or a job on the raft, out of somebody's hands or off the ground, `drop_id` SHALL be heard once by each peer near it, whoever brought it. Neither `set_down_id` nor a second `drop_id` SHALL be heard for it, nor for what goes in with it. A heavy find that a raft takes aboard is heard by "The heavy find is heard going aboard".
+- As a heavy find goes in a build or a job on the raft, out of somebody's hands or off the ground, `drop_id` SHALL be heard once by each peer near it, whoever brought it. Neither `set_down_id` nor a second `drop_id` SHALL be heard for it, nor for what goes in with it. A heavy find that a raft takes aboard is heard by "The heavy find is heard going aboard".
+- As a boatman takes a heavy find for his motor (npcs-dialogue "The boatman's dead motor"), out of somebody's hands or off the ground, `drop_id` SHALL be heard once from the find by each peer near it, unless his motor runs with it: then the motor's own catch is what is heard. What was his before this peer came SHALL make no sound.
 
 #### Scenario: Solo, a motor off the ground
 - **GIVEN** one offline player with two ropes, a motor by the raft and the motor's job open
@@ -57,6 +58,16 @@ As a heavy find goes in a build or a job on the raft, out of somebody's hands or
 - **GIVEN** a host and a guest at the raft, the motor in the guest's hands
 - **WHEN** it goes in
 - **THEN** each of the two hears `heavy_drop` once, and nothing else
+
+#### Scenario: Solo, a motor for Yoyo
+- **GIVEN** one offline player who has met Yoyo and left a wreck motor beside him
+- **WHEN** they hold interact on him
+- **THEN** the motor is gone and `heavy_drop` is heard once
+
+#### Scenario: Out of a friend's hands
+- **GIVEN** a host and a guest beside Yoyo, the motor in the guest's hands
+- **WHEN** the host gives him the parts
+- **THEN** each of the two hears `heavy_drop` once
 
 ## MODIFIED Requirements
 
@@ -81,7 +92,7 @@ As a heavy find goes in a build or a job on the raft, out of somebody's hands or
 - **THEN** `refuse` is heard once, and no `no_answer`
 
 ### Requirement: Bodies and heavy things are heard
-Every peer near SHALL hear, from its place: a player going under and coming up; a player lying down to rest; a thing handed from one player to another; a heavy find lifted, scraping each stretch it is dragged, and dropped, but for one that leaves the hands because it went in a build ("A heavy find goes in with its weight"); a branch cut in the mangrove, a flare thrown and a net falling on an animal. What a peer sees for the first time SHALL make no sound.
+Every peer near SHALL hear, from its place: a player going under and coming up; a player lying down to rest; a thing handed from one player to another; a heavy find lifted, scraping each stretch it is dragged, and dropped, but for one that leaves the hands because it went in a build or a boatman took it ("A heavy find goes in with its weight"); a branch cut in the mangrove, a flare thrown and a net falling on an animal. What a peer sees for the first time SHALL make no sound.
 
 #### Scenario: Solo, under a drone
 - **GIVEN** one offline player swimming
@@ -91,6 +102,7 @@ Every peer near SHALL hear, from its place: a player going under and coming up; 
 ### Requirement: Whoever sleeps is heard
 - Each player asleep (a nap, the night, a bed, or waiting for the others to wake) SHALL be heard to `snore`, from where they lie, `snore_after_s` after they lay down at the earliest and then after a gap within `snore_gap_s` drawn by each peer's own dice, in the listener's own time however fast the world runs. The listener's own is lower by `own_snore_db`, and each look has a pitch of its own.
 - While the listener's own player lies with one eye open, a friend being still up, their own snore SHALL NOT be heard, and the first SHALL come `eyes_shut_snore_s` after the last friend lies down. That SHALL be no less than the eyes take to close. Friends asleep near them are heard as ever.
+- For `snore_after_s` after somebody of the party on the island dies or leaves, no snore SHALL be heard, not even as the listener's eyes close because nobody else is up. That SHALL be longer than the bells of a death.
 
 #### Scenario: Solo, a night
 - **GIVEN** one offline player who lies down to sleep
@@ -101,6 +113,11 @@ Every peer near SHALL hear, from its place: a player going under and coming up; 
 - **GIVEN** a guest who lies down while the host goes on working near them
 - **WHEN** a minute passes, and then the host lies down too
 - **THEN** the guest hears no snore of their own in that minute and the first within two seconds of the host lying down, and the host heard the guest snore all along
+
+#### Scenario: The friend who was up dies
+- **GIVEN** a player who lies with one eye open, and the one friend who is up
+- **WHEN** the friend dies across the island
+- **THEN** the bells of `died` are heard to their end with no `snore` over them, and the player's first comes 4 seconds after the death or later
 
 ### Requirement: A volume is heard by what it turns
 - In "Sonido", a step of the ambience SHALL play `sample_ambience`, one of the voices a syllable of the player's own instrument, and one of the music `sample_music` while the run is paused, each at the volume just set, by the buttons or by the bar. The rest SHALL be heard by the button's own press, and on the bar by one `ui_slide` for each cell that it is pressed on or dragged to, there and in Ajustes. A cell that is the level already SHALL make no sound.

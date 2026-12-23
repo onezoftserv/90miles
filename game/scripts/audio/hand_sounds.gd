@@ -18,7 +18,7 @@ extends Node
 ## - con-el-oido-puesto: what this player hands an animal, as it eats it; and a weapon that breaks does so as its blow is
 ##   seen to land (SwingArc), not at the press.
 ## - quien-toca-se-oye: what a friend puts in a build or in a job on the raft, as every peer's copy of it fills up; and a
-##   heavy find that goes in one falls with its weight, once, whoever brought it.
+##   heavy find that goes in one, or that a boatman takes for his motor, falls with its weight, once, whoever brought it.
 ## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
 ## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
@@ -108,7 +108,7 @@ var _handed: Offer = null
 var _handed_until_s: float = -INF
 var _break_in_s: float = -1.0
 # Each heavy find's carriers and place, and how far it has been dragged since its last scrape; and the ones that have just
-# gone aboard.
+# gone aboard. quien-toca-se-oye: and since when it is seen, and when it was used up (INF: it is not; -INF: it was before).
 var _loads: Dictionary[int, Dictionary] = {}
 # quien-toca-se-oye: by build, or by raft for the jobs on her: what is in it. And when this player's own hands last put
 # in materials, and a heavy find, and when a friend's materials were last heard.
@@ -644,6 +644,9 @@ func _step_loads() -> void:
 	var keeper: HeavyLoads = HeavyLoads.of(session)
 	if keeper != null and not keeper.went_aboard.is_connected(_on_aboard):
 		keeper.went_aboard.connect(_on_aboard)
+	var npcs: NpcKeeper = NpcKeeper.of(session)
+	if npcs != null and npcs.boatmen != null and not npcs.boatmen.job_changed.is_connected(_on_boatmans_parts):
+		npcs.boatmen.job_changed.connect(_on_boatmans_parts.bind(npcs.boatmen))
 	var seen: Dictionary[int, bool] = {}
 	for find: HeavyLoad in keeper.loads if keeper != null else []:
 		if not is_instance_valid(find):
@@ -654,10 +657,13 @@ func _step_loads() -> void:
 		var was: Dictionary = _loads.get(key, {})
 		var held: bool = not find.carriers.is_empty()
 		if was.is_empty():
-			_loads[key] = {"held": held, "at": at, "far": 0.0}
+			_loads[key] = {"held": held, "at": at, "far": 0.0, "since": _now_s, "used": -INF if find.consumed else INF}
 			continue
+		if find.consumed and float(was["used"]) == INF:
+			was["used"] = _now_s
 		if held != bool(was["held"]):
-			# One that went in a build is heard as what it went into fills up (`_step_builds`).
+			# One that went in a build is heard as what it went into fills up (`_step_builds`), and one that a boatman took
+			# as he is said to have it (`_on_boatmans_parts`).
 			if held or not find.consumed or was.has("aboard"):
 				out.place(tuning.lift_id if held else tuning.drop_id, at)
 			was["far"] = 0.0
@@ -679,6 +685,23 @@ func _on_aboard(find: HeavyLoad) -> void:
 		out.place(tuning.lift_id, find.global_position)
 	elif _loads.has(find.get_instance_id()):
 		_loads[find.get_instance_id()]["aboard"] = true
+
+
+# quien-toca-se-oye: a boatman has been given parts. A heavy find that has just been used up is among them, off the ground or
+# out of somebody's hands (BoatmanKeeper.talk): every peer is told that first. When it makes his motor run, the motor is what
+# is heard (WorldSounds). Whoever has just come is told of both too, a moment after they first see the find.
+func _on_boatmans_parts(npc_id: StringName, boatmen: BoatmanKeeper) -> void:
+	var keeper: HeavyLoads = HeavyLoads.of(session)
+	if keeper == null or boatmen.fixed_of(npc_id):
+		return
+	for find: HeavyLoad in keeper.loads:
+		var was: Dictionary = _loads.get(find.get_instance_id(), {})
+		if not find.consumed or was.is_empty() or _now_s - float(was["since"]) < tuning.settle_s:
+			continue
+		# The look after it was told may have come first (INF: it has not).
+		if _now_s - float(was["used"]) <= tuning.fed_after_s:
+			out.place(tuning.drop_id, find.global_position)
+			return
 
 
 # --- builds ---------------------------------------------------------------------------------------

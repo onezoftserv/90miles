@@ -33,7 +33,8 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 
 @export_group("Sleep")
 @export var snore_id: StringName = &"snore"
-## Seconds after somebody lies down before the first snore, and between two.
+## Seconds after somebody lies down before the first snore, and between two. quien-toca-se-oye: and after one of the party
+## dies or leaves, whoever sleeps: longer than the bells of a death.
 @export var snore_after_s: float = 4.0
 @export var snore_gap_s: Vector2 = Vector2(5.0, 8.0)
 ## quien-toca-se-oye: whoever lies with one eye open, waiting for a friend, does not hear themselves snore. This long after
