@@ -4474,7 +4474,7 @@ func _inland_errand(agent: Agent) -> bool:
 		if site == null or _bad.has(site.get_instance_id()):
 			continue
 		if site.is_open():
-			if _hurried() or body.meters.thirst < INLAND_THIRST or body.meters.energy < INLAND_ENERGY:
+			if sky.norte >= 1 or body.meters.thirst < INLAND_THIRST or body.meters.energy < INLAND_ENERGY:
 				return false
 			for other: Agent in agents:
 				if other != agent and other.task == &"inland":
