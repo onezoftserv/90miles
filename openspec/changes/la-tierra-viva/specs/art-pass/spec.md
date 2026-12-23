@@ -102,8 +102,8 @@ A carrier's picture SHALL not appear or vanish from one frame to the next where 
 ## MODIFIED Requirements
 
 ### Requirement: Ambient wildlife scatters before a threat
-Islands and crossings SHALL show ambient wildlife from `wildlife_tuning.tres`, drawing only: on an island each kind stands on free cells of its terrains (no pick-up, palm, spawn, bench, site, sign or decor cell; a set gap apart; clear of the landing spawn), on the same cells on every peer; on a crossing the flying kinds keep station beside the vessel. A kind is out only in its day phases. The wildlife SHALL never be a session entity, be synced, block a step, be interacted with or change any meter, inventory or creature.
-Each peer SHALL read the threats from the host-synced state: every creature whose data has `scare_radius_tiles`, a patrol boat's dinghy while its squad is out (the boat's radius), and a crossing's warned shark fins that were not shooed (the reef shark's radius). An animal inside a threat's radius SHALL wait its own short reaction time and then get away along the line from the threat through itself: a flyer lifts and flies out of the picture, a burrower runs and digs in ("Shore animals leave and come back"). It stays gone while a threat reaches its spot and returns after the kind's `return_s` of calm. A player coming close SHALL only make it step or flutter aside, never scatter. Left alone, each animal SHALL stand, look about, do its kind's own beat (peck, lift its claws) and walk a few pixels, in its own time, inside its own tile; every distance to a threat or a player is measured from its spot, not from where it is drawn. A flyer SHALL come and go flying, its shadow left on the ground under it, and a burrower SHALL dig in and out picture by picture, never drawn squashed. When a kind's hours begin or end its animals SHALL come or go each at its own moment, and one whose spot the sea has covered SHALL leave. One offline player sees the wildlife between them and a threat go off before the threat arrives.
+Islands and crossings SHALL show ambient wildlife from `wildlife_tuning.tres`, drawing only: on an island each kind stands on free cells of its terrains (no pick-up, palm, spawn, bench, site, sign or decor cell; a set gap apart; clear of the landing spawn), on the same cells on every peer; on a crossing the flying kinds go along beside the vessel, each in its own way ("The gulls fly each their own way"). A kind is out only in its day phases. The wildlife SHALL never be a session entity, be synced, block a step, be interacted with or change any meter, inventory or creature.
+Each peer SHALL read the threats from the host-synced state: every creature whose data has `scare_radius_tiles`, a patrol boat's dinghy while its squad is out (the boat's radius), a crossing's warned shark fins that were not shooed (the reef shark's radius), a waterspout on the crossing's sea (4 tiles) and a squall's blow, which comes from windward and reaches every one. An animal inside a threat's radius SHALL wait its own short reaction time and then get away along the line from the threat through itself: a flyer lifts and flies out of the picture, a burrower runs and digs in ("Shore animals leave and come back"). It stays gone while a threat reaches its spot and returns after the kind's `return_s` of calm. A player coming close SHALL only make it step or flutter aside, never scatter. Left alone, each animal SHALL stand, look about, do its kind's own beat (peck, lift its claws) and walk a few pixels, in its own time, inside its own tile; every distance to a threat or a player is measured from its spot, not from where it is drawn. A flyer SHALL come and go flying, its shadow left on the ground under it, and a burrower SHALL dig in and out picture by picture, never drawn squashed. When a kind's hours begin or end its animals SHALL come or go each at its own moment, and one whose spot the sea has covered SHALL leave. One offline player sees the wildlife between them and a threat go off before the threat arrives.
 
 #### Scenario: Solo, the raid comes
 - **GIVEN** one offline player on an island with a small sand crab between them and a raid crab that marches at 3 tiles/s and scares 7 tiles
@@ -135,8 +135,13 @@ Each peer SHALL read the threats from the host-synced state: every creature whos
 - **WHEN** their hours end
 - **THEN** they lift off one after another and fly out, and none is gone from one frame to the next
 
+#### Scenario: A lone rider's gulls and the storm
+- **GIVEN** one offline rider on a raft with its gulls, a waterspout coming down a lane beside them and a squall later
+- **WHEN** the spout comes within 4 tiles of a gull, and when the squall blows
+- **THEN** that gull goes off away from the spout and the others stay, and the blow sweeps all of them off to leeward
+
 ### Requirement: Trees and plants on the ground
-Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangroves on prop roots in the mangrove, almácigo and júcaro in the hammock, sea grape and guano palm in the scrub, boulders and tufts on the rock), placed by the layout's hash on the island as it was built. They are drawing only: they block nothing, hide nobody, give nothing and burn nothing. None SHALL stand on a cell the island was drawn with, and no piece higher than its cell SHALL stand where it would cover one. The tide SHALL not move them; a trail cut through a cell SHALL clear it. They answer the wind as "What grows answers the wind" says.
+Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangroves on prop roots in the mangrove, almácigo and mahogany in the hammock, sea grape, guano palm, hibiscus and buttonwood in the scrub, boulders and tufts on the rock), placed by the layout's hash on the island as it was built. They are drawing only: they block nothing, hide nobody, give nothing and burn nothing. None SHALL stand on a cell the island was drawn with, and no piece higher than its cell SHALL stand where it would cover one, up to three rows behind it. The tide SHALL not move them; a trail cut through a cell SHALL clear it. They answer the wind as "What grows answers the wind" says.
 
 #### Scenario: The mangrove has mangroves
 - **GIVEN** the mangrove, the lighthouse key, the storm key and the reef built for one offline player
@@ -154,7 +159,7 @@ Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangrove
 - **THEN** that tree is gone and no other
 
 ### Requirement: Changing ground drawn without a freeze
-When the ground of an island changes under the party (the day's tide, the king tide, the hurricane's surge, the final bar's flood), what is drawn SHALL be worked out off the main thread, SHALL differ in no tile or mask from drawing the whole ground again, and SHALL replace the old picture when it is ready, tile for tile. Over the cells that turned, the sea's edge SHALL run as "The tide creeps" says; everywhere else it is replaced in one step. The ground that rules read changes at once, whatever is drawn. The next island's drawing SHALL be worked out with the island, before the party lands on it.
+When the ground of an island changes under the party (the day's tide, the king tide, the hurricane's surge, the final bar's flood), what is drawn SHALL be worked out off the main thread, SHALL differ in no tile or mask from drawing the whole ground again, and SHALL replace the old picture when it is ready, tile for tile. Over the cells that turned, the sea's edge SHALL run as "The tide creeps" says; everywhere else it is replaced in one step. The ground that rules read changes at once, whatever is drawn. The next island's drawing SHALL be worked out with the island, before the party lands on it. An island that is built again with the same ground SHALL be drawn from what was worked out for it before, while it is among the last kept.
 
 #### Scenario: The tide goes out for one offline player
 - **GIVEN** one offline player on the coast cay at high tide
@@ -166,10 +171,15 @@ When the ground of an island changes under the party (the day's tide, the king t
 - **WHEN** the party lands
 - **THEN** its ground is drawn from what was worked out then
 
+#### Scenario: An island that begins again for one offline player
+- **GIVEN** one offline player whose island begins again after a capture
+- **WHEN** it is built
+- **THEN** its ground is drawn from what was worked out the first time, and a ground that differs in one row is worked out for itself
+
 ### Requirement: A carrier keeps off the beach
-A route's carrier that swims or sails by (the fishing boat, the dolphins) SHALL be drawn out from the shore cell it is called from, by the shortest step up to its own reach that leaves its picture wholly on water, or the one that leaves least of it ashore when none does. A carrier that lies on the shore (a wreck, a moored boat, a turtle being tended) SHALL not move. The cell it is called from, and every rule read from it, SHALL stay the same. How it comes there and goes is "A sighting comes and goes". Drawing only.
+A route's carrier that swims, sails or floats (the fishing boat, the dolphins, the stranded launch, the skiff, the rowboat, the family's boat) SHALL be drawn out from the shore cell it is called from, by the shortest step up to its own reach that leaves what floats of it wholly on water, or the one that leaves least of it ashore when none does: a boat's hull round its water line, a swimmer's whole picture. A carrier that lies on the shore (a turtle being tended, the car on its drums) SHALL not move. The cell it is called from, and every rule read from it, SHALL stay the same. How it comes there and goes is "A sighting comes and goes". Drawing only.
 
 #### Scenario: Solo, the boat off a straight beach
 - **GIVEN** one offline player on a beach whose last cell of water is where the fishing boat is called from
 - **WHEN** the boat shows
-- **THEN** all of it is drawn on the water, and it is called from the same place
+- **THEN** all of its hull is drawn on the water, and it is called from the same place

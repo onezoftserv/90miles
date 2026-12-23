@@ -401,7 +401,7 @@ The raft SHALL take a fitting made of one spare inner tube: `raft_relleno.tres`,
 - **THEN** the raft reads 115/115, the tube and the rope are gone, and the tube floats nobody
 
 ### Requirement: El cajón
-The cajón fitting SHALL give the beached raft a shared locker of as many stacks as the fitting's data says (6), beside its work point. A tap SHALL open the locker panel for that player: stow the stack in hand, or take a slot's stack. Keepsakes and the secret's item SHALL NOT go in. Food in it SHALL turn at its carried pace. The host SHALL hold the stacks and only move them for a player in reach.
+The cajón fitting SHALL give the beached raft a shared locker of as many stacks as the fitting's data says (6), beside its work point. A tap SHALL open the locker panel for that player: stow the stack in hand, or take a slot's stack; the panel draws the locker's slots as the strip draws its own, the highlighted one in the ring. Keepsakes and the secret's item SHALL NOT go in. Food in it SHALL turn at its carried pace. The host SHALL hold the stacks and only move them for a player in reach.
 
 #### Scenario: A lone player stows and takes back
 - **GIVEN** exactly one player, offline, at a raft with the cajón and 3 cocos in hand
@@ -427,12 +427,17 @@ Clients SHALL send stow and take as intents to the host. Every peer SHALL see th
 - **THEN** the host's locker holds them, the client's copy shows them, and the client's player carries none
 
 ### Requirement: El fogón de lata
-The fogón fitting SHALL give the beached raft a tin stove. A hold with one fuel and one tinder SHALL light it for the tuning's time. While it burns the pot SHALL cook on it as on a fire. Lighting SHALL raise smoke, but it SHALL NOT count as a lit fire. A launch SHALL take the stove and the pot on it to sea (fogon-a-bordo, crossing "The fogón goes to sea"). Every peer SHALL see it lit and the pot on it.
+The fogón fitting SHALL give the beached raft a tin stove. A hold with one fuel and one tinder SHALL light it for the tuning's time. The pot the fitting is made with SHALL stand on it from the moment the work ends, so no second one is needed. While it burns the pot SHALL cook on it as on a fire. A player with something in hand who can light a cold stove SHALL light it with the pot on it; an empty hand, or one with nothing to light it with, SHALL be given what is in the pot and the pot back. Lighting SHALL raise smoke, but it SHALL NOT count as a lit fire. A launch SHALL take the stove and the pot on it to sea (fogon-a-bordo, crossing "The fogón goes to sea"). Every peer SHALL see it lit and the pot on it.
 
 #### Scenario: A lone player cooks on the raft
-- **GIVEN** exactly one player, offline, at a raft with the fogón, carrying a stick, dry grass, a pot and 2 raw fish
-- **WHEN** they light it, set the pot, put the fish in and cook
+- **GIVEN** exactly one player, offline, at a raft with the fogón, who spent their only pot on it, carrying a stick, dry grass and 2 raw fish
+- **WHEN** they light it, put the fish in and cook
 - **THEN** the dish is theirs, and when it burns out the pot offers its contents back
+
+#### Scenario: Solo, what crosses
+- **GIVEN** one offline player who launches with the stove lit and 2 raw fish in its pot, carrying a third
+- **WHEN** they press at the stove at sea
+- **THEN** they eat of the stew and the third fish stays in their bag: nothing more goes in the pot out there, as the fitting's note says
 
 ### Requirement: Sightings
 A route whose starter kind is SIGHTING SHALL be started from a carrier seen just off the beach. Every peer SHALL place one per offered SIGHTING route, at the same path, on the water cell (deep or shallows) with a land cell beside it that is nearest the raft site (the solo spawn without one), each at least 4 cells from the ones before. A carrier with no starter POI SHALL keep at least 3 tiles, in a straight line, from the ground the raft is drawn over, so that no spot is within reach of both; where no such water exists it SHALL take the nearest as if the raft were not there. It SHALL show and be usable only while every clock or weather requirement of the route holds on the shared clock; using it SHALL ask the host to start the route, and the host SHALL check every requirement as for any route. Riders SHALL gather within the route's boarding radius of the carrier. A SIGHTING route SHALL be discovered only by a player within its reveal radius of the carrier while it shows; the host SHALL check discovery at least once a second. Solo alternative: none needed; one player sees, finds and uses it alone.
@@ -589,7 +594,7 @@ The `tarp_sail` route SHALL be a BUILD_SITE route started by the raft itself (`g
 - **THEN** the launch is the raft route
 
 ### Requirement: The raft's variants
-A launch from a built structure (the BUILD_SITE route named as its recipe: the raft) SHALL sail the first offered, discovered route from the same structure whose requirements hold for the sender, and the raft route otherwise. Every route started from the raft SHALL leave a fresh raft site and carry the raft's locker, as the raft's own launch does. The same holds with exactly 1 player.
+A launch from a built structure (the BUILD_SITE route named as its recipe: the raft) SHALL sail the first offered, discovered route from the same structure whose requirements hold for the sender or, where the route's data says any player will do, for anybody the launch takes aboard, and the raft route otherwise. Every route started from the raft SHALL leave a fresh raft site and carry the raft's locker, as the raft's own launch does. The same holds with exactly 1 player.
 
 #### Scenario: The launch hands over
 - **GIVEN** an island offering the raft and the tarp sail, the raft fitted with the sail, the trade wind blowing and the tarp sail discovered
@@ -636,7 +641,7 @@ The `wreck_repair` route SHALL be a SIGHTING route (`game/resources/routes/wreck
 - **THEN** it is refused
 
 ### Requirement: Ride the Gulf Stream
-The `gulf_stream` route SHALL be a BUILD_SITE route started by the raft itself (`game/resources/routes/gulf_stream.tres`), needing the raft built and a sender who carries the compass and the charts and is a Maestro or has Navegación 2; it is found by a player carrying the charts. The compass and the charts are read as their capabilities (STEER, NAVIGATE_STREAM), so any item with those capabilities counts for them, and a start refused for one names the tool by what it does. An island offering it SHALL lay a compass and the charts. It takes everyone the raft takes, sails the raft, lasts 40–50 s and rides the Stream's east push of 2 tiles/s (crossing "Riding a current"). The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; a lone navigator launches and stays aboard.
+The `gulf_stream` route SHALL be a BUILD_SITE route started by the raft itself (`game/resources/routes/gulf_stream.tres`), needing the raft built and, among those the launch takes aboard, the compass, the charts and somebody who is a Maestro or has Navegación 2: three riders may bring one each, and whoever launches need have none of them. What a player on the beach out of the raft's reach carries SHALL NOT count, and a refusal names what nobody aboard has; it is found by a player carrying the charts. The compass and the charts are read as their capabilities (STEER, NAVIGATE_STREAM), so any item with those capabilities counts for them, and a start refused for one names the tool by what it does. An island offering it SHALL lay a compass and the charts. It takes everyone the raft takes, sails the raft, lasts 40–50 s and rides the Stream's east push of 2 tiles/s (crossing "Riding a current"). The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; a lone navigator launches and stays aboard.
 
 #### Scenario: Solo navigates the Stream
 - **GIVEN** exactly one offline player with Navegación 2 on an island offering the Stream, whose next island is the coast cay, with a beached raft
@@ -646,7 +651,7 @@ The `gulf_stream` route SHALL be a BUILD_SITE route started by the raft itself (
 #### Scenario: Refused for a missing tool
 - **GIVEN** exactly one offline Maestro with the charts, a beached raft and nothing that steers
 - **WHEN** they start the Gulf Stream
-- **THEN** nobody leaves and the refusal reads "Te falta con qué llevar el timón."
+- **THEN** nobody leaves and the refusal reads "Te falta con qué saber dónde queda el Norte (con las cartas, aguantas el rumbo)."
 
 #### Scenario: The secret instruments never count
 - **GIVEN** a player with Navegación 2 carrying the charts and the broken compass
@@ -657,6 +662,16 @@ The `gulf_stream` route SHALL be a BUILD_SITE route started by the raft itself (
 - **GIVEN** a solo navigator aboard the Stream
 - **WHEN** they are in the water for 20 s
 - **THEN** the drift reaches 40 tiles and the crossing is carried past the island
+
+#### Scenario: A crew shares what it takes
+- **GIVEN** a host with the compass and a client who is a Maestro and has the charts, both beside the built raft
+- **WHEN** the host launches the raft
+- **THEN** the Gulf Stream route starts for both, and its course is held whoever launched it
+
+#### Scenario: The papers stayed on the beach
+- **GIVEN** the same crew with the compass's bearer out of the raft's boarding reach
+- **WHEN** the other launches the raft
+- **THEN** the launch is the raft route
 
 ### Requirement: The turtle nest
 Where a carrier with a nest (`RouteData.nest_item_id`) is placed and the island's seeded `nest_chance` roll passes, the nest SHALL lie on the free dry beach cell nearest her. Holding interact for `nest_hold_s` SHALL dig it up once and lay its eggs beside the hole; from then on the carrier SHALL carry nobody on that island, her prompt saying why. Every peer SHALL hear the dig. Solo alternative: none needed.
@@ -1194,7 +1209,7 @@ A crossing on a route no shark follows (the dolphins) SHALL carry no pass of el 
 - **THEN** it carries no tiger pass
 
 ### Requirement: The almendrón beaches on arrival
-A route whose data says it beaches on arrival (`RouteData.beached_on_arrival`, the almendrón only) SHALL, when its crossing ends whole (not sunk, not carried past the island) on a landing that is not a capture's, be offered on the island the party lands on: its carrier floats on the shore water nearest the raft site (the solo spawn on an island with none), discovered, freed and with every care step in but the last (for the car, every fitting but the fuel jug), and one unit of the last step's item (one fuel jug) is laid on the island. Every peer and a joiner see the same carrier and care. An island that already offers the route keeps its own carrier and gets no second one, and the journey's last island offers none. With exactly 1 player the same holds.
+A route whose data says it beaches on arrival (`RouteData.beached_on_arrival`, the almendrón only) SHALL, when its crossing ends whole (not sunk, not carried past the island) on a landing that is not a capture's, be offered on the island the party lands on: its carrier floats on the shore water nearest the raft site (the solo spawn on an island with none), discovered, freed and with every care step in but the last (for the car, every fitting but the fuel jug), and one unit of the last step's item (one fuel jug) is laid on the island. Every peer and a joiner see the same carrier and care. An island that already offers the route keeps its own carrier and gets no second one, and the journey's last island offers none: there every player on the island SHALL read once, on the notice row a few seconds after landing, that the car came this far and no further. With exactly 1 player the same holds.
 
 #### Scenario: Solo lands with the car
 - **GIVEN** a 1-player run, offline, whose car crossing from the sandbar ends whole
@@ -1205,6 +1220,16 @@ A route whose data says it beaches on arrival (`RouteData.beached_on_arrival`, t
 - **GIVEN** a 1-player run whose car sank on the crossing
 - **WHEN** the player lands
 - **THEN** no car is offered on the island
+
+#### Scenario: Solo, the last island
+- **GIVEN** a 1-player run, offline, whose car crossing to the journey's last island ends whole
+- **WHEN** the player lands
+- **THEN** no car floats there nor is offered, the island's own routes are, and the notice row says the car went down at the shore
+
+#### Scenario: Solo, the last island by raft
+- **GIVEN** a 1-player run, offline, that lands on the journey's last island on its raft
+- **WHEN** the player lands
+- **THEN** nothing is said of a car
 
 ### Requirement: The family's boat
 Route `bote_familia` SHALL be the fishing boat of Rosita's family on the storm key: a carrier on the shore water nearest the family's house, showing at any hour and found by a player within 12 tiles of it. Every standard storm key SHALL offer it beside the raft and the tarp sail, its row guaranteed and starting at the house the island already stands, so nothing more is placed and no draw moves; Papo's launch still comes at half. A chain variant whose family is not there (the half-built hotel) SHALL NOT offer it. With exactly 1 player nothing differs.
@@ -1335,7 +1360,7 @@ A living player on the island who carries the keepsake *Pedazo de mapa* SHALL, o
 - **THEN** nothing is shown and the map still works on the next island
 
 ### Requirement: Pliers make repairs quicker
-A player with a tool in hand whose verb works repairs (the pliers' REPAIR: half the hold, no wear) SHALL hold half as long on a repair hold: a repair route's freeing hold and its care steps that have a hold of their own (the ones a mending companion shortens), a broken well's fix and a cut generator's fix. It multiplies with a mending companion's shortening. A stage whose own tool verb already sets its hold (the almendrón's shaft) keeps that hold with no second half. The tool never wears for it, and the hold's ring on every peer shows the host's hold. Solo: the one offline player bails, fixes and mends alone at that pace.
+A player with a tool in hand whose verb works repairs (the pliers' REPAIR: half the hold, no wear) SHALL hold half as long on a repair hold: a repair route's freeing hold and its care steps that have a hold of their own (the ones a mending companion shortens), a broken well's fix, a cut generator's fix, and a mend of the raft (the plain one, the Amarre marinero and the Calafateo). It multiplies with a mending companion's shortening. A stage whose own tool verb already sets its hold (the almendrón's shaft) keeps that hold with no second half. The tool never wears for it, and the hold's ring on every peer shows the host's hold. Solo: the one offline player bails, fixes and mends alone at that pace.
 
 #### Scenario: Solo bails the wreck in half the hold
 - **GIVEN** one offline player at the sandbar's wreck, which bails in 10 s
@@ -1346,6 +1371,11 @@ A player with a tool in hand whose verb works repairs (the pliers' REPAIR: half 
 - **GIVEN** a broken well whose fix holds 6 s and a player carrying its rope
 - **WHEN** the player takes pliers in hand
 - **THEN** the fix holds 3 s, and fixing it wears the pliers nothing
+
+#### Scenario: Solo, a mend of the raft
+- **GIVEN** one offline Pescador at a worn raft with a mend's driftwood and rope
+- **WHEN** they work it with pliers in hand
+- **THEN** the 10 s mend takes 5 s and the pliers lose no use; a fitting takes what it took before
 
 ### Requirement: The skiff's keeper is told
 The mangrove's hint for the skiff ("A found route's hint") SHALL name the old crocodile that guards it on its first page and say that it leaves at dusk to hunt, before it lists the skiff's work. It is read on seeing the skiff, out of the crocodile's reach. The same on both faces of the cay and with exactly 1 player, offline.
@@ -1367,3 +1397,67 @@ A route may name an item its carrier hears (`RouteData.hail_item_id`; the fishin
 - **GIVEN** the same player with something else in hand
 - **WHEN** they hail it
 - **THEN** the hour's own answer holds
+
+### Requirement: A boat tows the raft
+A route whose vessel is a boat (`RouteData.tows_raft`) SHALL bring the party's finished raft along: when the party lands by a crossing, a boat that tows ended it whole (not broken, not rammed, not carried past the island) and a finished raft still stands on the island left, that raft lands as "Beaching by vessel" says. Swimmers, the board, La Vieja, the dolphins and the almendrón tow nothing. While a finished raft stands on the island, a carrier ready to ride SHALL say in its prompt "Tu balsa va a remolque." ("Your raft comes in tow.") when it tows and "Tu balsa se queda aquí." ("Your raft stays behind.") when it does not, unless a living player ashore would not board. With exactly 1 player the same holds.
+
+#### Scenario: Solo, the mended launch
+- **GIVEN** exactly one player, offline, with a finished raft at 90 with a cajón holding 3 nails, beside the mended launch
+- **WHEN** they read its prompt, sail and land
+- **THEN** the prompt said "Tu balsa va a remolque." and the raft lies on the next island at 60 with its cajón and the 3 nails
+
+#### Scenario: Solo, the boat breaks
+- **GIVEN** exactly one player, offline, towing a finished raft
+- **WHEN** the boat breaks and they swim ashore
+- **THEN** no raft is beached
+
+#### Scenario: Solo, on La Vieja
+- **GIVEN** exactly one player, offline, with a finished raft on the island, beside La Vieja, fed
+- **WHEN** they read her prompt
+- **THEN** it says "Tu balsa se queda aquí."
+
+#### Scenario: Somebody stays
+- **GIVEN** three players, a finished raft, and Ramón's boat with two of them beside it
+- **WHEN** one of the two reads its prompt
+- **THEN** it says neither line, and if the third later sails the raft it lands as any raft does
+
+### Requirement: A repair goes at the mender's pace
+Every hold that is a repair (a stranded boat's freeing hold and its care steps with a hold of their own, a broken well's fix, a cut generator's) SHALL be divided by how many times as fast the player who holds it mends the raft: the factor of their oficio and its manía, their level of Construcción and a song they hear. With the pliers' half and a mending companion's factor everything multiplies, as at the raft. Every part SHALL be read from what the owning peer holds too, so the ring it draws is the host's hold. Loading fuel, freeing an animal and holds that are no repair keep their time. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, a Mecánico at every repair
+- **GIVEN** one offline Mecánico with no level of Construcción and empty hands, and one offline player with no oficio that mends
+- **WHEN** each holds the wreck's bail (10 s), a broken well's fix (6 s) and a cut generator's
+- **THEN** the Mecánico holds half as long at each, as at the raft
+
+#### Scenario: Solo, with Papo and the pliers
+- **GIVEN** one offline Mecánico with pliers in hand and Papo beside the well
+- **WHEN** they fix the well
+- **THEN** the 6 s fix takes 0.75 s
+
+#### Scenario: A client's ring is the host's hold
+- **GIVEN** a host and a client who is a Mecánico at a broken well with a rope
+- **WHEN** the client holds interact
+- **THEN** the ring on the client's screen fills in the time the host counts
+
+### Requirement: A route's words are true of the route
+What the game says of a way off an island (its hint, its description, the note of the place its vessel lies in, what a companion says of the crossing) SHALL hold for that route as its island lays it and its crossing runs: no weather named that the island's own sky does not bring, no more vessels, oars or pieces than the island is sure to lay, and no help promised that nobody gives. A hint MAY say what is likely as likely. Both languages SHALL say the same.
+
+#### Scenario: Solo at the rowboat
+- **GIVEN** exactly one offline player who found the rowboat
+- **WHEN** they read its hint and its description
+- **THEN** both say it takes two oars and that a paddle does for one
+
+#### Scenario: Solo at a sail's hint
+- **GIVEN** one offline player on Caridad's island or the wreck's, whose sky brings no trade wind of its own but after a squall
+- **WHEN** they read the tarp sail's hint
+- **THEN** it says the squall leaves the breeze, and to furl if another is called
+
+#### Scenario: One board, four riders
+- **GIVEN** a party of four on an island that lays one board and may lay a second
+- **WHEN** they read the board's hint
+- **THEN** it promises no board for each of them
+
+#### Scenario: Ramón aboard
+- **GIVEN** one offline player with Ramón along on the last island
+- **WHEN** he speaks of the crossing
+- **THEN** he says that the current takes you from the side and pulls less with you aboard, which is what the drift does; he neither orders a paddling that would change nothing nor offers to tell the way

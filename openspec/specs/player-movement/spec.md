@@ -166,7 +166,7 @@ A heavy find (the 55-gallon drum, the truck battery, the outboard motor; the row
 - **THEN** they no longer carry it and the drum lies on land
 
 ### Requirement: Delivering a heavy find
-A carried heavy find that comes within reach of an unfinished build site or raft job whose recipe still needs that item SHALL go into it as one unit, counted as its carrier's deposit, and be gone from the world on every peer. A raft job ended by a launch lays a heavy deposit back beside the raft instead of returning it to an inventory. The drum is the input of the raft fitting *Tanque de flote* (1 drum, 1 rope, 15 s), which adds 30 to the raft's maximum and integrity and rides with the raft. A heavy find left within 2 tiles of the built raft when that raft is launched rides with it, at most one per crossing, and lies beside the raft site of whatever island the raft comes ashore on, the secret cay included, also when the landing takes the raft apart; a find a launch-ended job lays back beside the raft counts. A raft that does not come ashore (lost at sea, or its party captured) takes the find with it. When a split party's rafts leave one island on two crossings, each find is kept, and all of them come ashore with the raft that does. A route that leaves the raft on the beach (a swim, the dolphins, a boat) takes none. Other systems ask the island's keeper for the finds near a point and use one up. One offline player does all of it alone.
+A carried heavy find that comes within reach of an unfinished build site or raft job whose recipe still needs that item SHALL go into it as one unit, counted as its carrier's deposit, and be gone from the world on every peer. A raft job ended by a launch lays a heavy deposit back beside the raft instead of returning it to an inventory. The drum is the input of the raft fitting *Tanque de flote* (1 drum, 1 rope, 15 s), which adds 30 to the raft's maximum and integrity and rides with the raft. A heavy find left within 2 tiles of any part of the built raft when that raft is launched rides with it, at most one per crossing, the nearest one, and the raft's launch prompt SHALL name it on every peer; it lies beside the raft site of whatever island the raft comes ashore on, the secret cay included, also when the landing takes the raft apart; a find a launch-ended job lays back beside the raft counts. There it SHALL lie on a dry cell with nothing standing on it, within 2 tiles of the raft's length, off the raft's own berth and off the arrow post's cell, near enough to the spot the raft is worked from that a job on the raft takes it without its being dragged; never on that spot, so that interact held there is the raft's. A raft that does not come ashore (lost at sea, or taken by the cutter with its party, sound or not) takes the find with it. When a split party's rafts leave one island on two crossings, each find is kept, and all of them come ashore with the raft that does. A route that leaves the raft on the beach (a swim, the dolphins, a boat) takes none. Other systems ask the island's keeper for the finds near a point and use one up. One offline player does all of it alone.
 
 #### Scenario: Solo lashes the drum under the raft
 - **GIVEN** one offline player who opened the float drum's job on a built raft and put in the rope
@@ -181,7 +181,7 @@ A carried heavy find that comes within reach of an unfinished build site or raft
 #### Scenario: Cargo
 - **GIVEN** a battery within 2 tiles of the built raft, a motor beside it and a drum far away, on island 3
 - **WHEN** the raft is launched and the party lands on island 4
-- **THEN** the battery alone is gone from island 3 and lies within a tile and a half of island 4's raft site
+- **THEN** the nearer of the two alone is gone from island 3 and lies within 2 tiles of the raft on island 4
 
 #### Scenario: A swimmer takes no cargo
 - **GIVEN** one offline player with a battery beside their built raft
@@ -197,6 +197,21 @@ A carried heavy find that comes within reach of an unfinished build site or raft
 - **GIVEN** a solo player whose raft carries a motor
 - **WHEN** the raft breaks up at sea and they reach the next island
 - **THEN** no motor lies there, then or after a later crossing
+
+#### Scenario: Solo mends the raft with the motor lying there
+- **GIVEN** one offline player whose worn raft brought a motor to a reef
+- **WHEN** they stand where the raft is mended from and hold interact
+- **THEN** the press is the raft's, and the motor lies beside her untouched
+
+#### Scenario: Solo, at the raft's far end
+- **GIVEN** one offline player who left a drum by the raft's land end and a motor three tiles further
+- **WHEN** they look at the launch and then sail
+- **THEN** the prompt said the drum goes, and it is the drum that lies by the raft on the next island
+
+#### Scenario: Solo, rammed with the raft sound
+- **GIVEN** a solo player whose raft carries a motor
+- **WHEN** the cutter takes them and the raft was still sound
+- **THEN** no motor lies on the island they are set down on, and no raft either
 
 ### Requirement: Walking through mangrove
 On a mangrove cell the player SHALL move at half their land speed in every posture (walking 2 tiles/s, running 3, crouching 1, crawling 0.5), with the same energy per second as on sand, and stay hidden in any posture. A sunstroke's speed factor applies on top. The host and every client compute it from the same terrain, so a client's prediction agrees with the host. Hardwood hammock is walked at full speed. With exactly 1 player, offline, nothing differs.
@@ -259,6 +274,11 @@ A press of `attack` (Space, the right trigger) SHALL ask the host to swing what 
 - **GIVEN** one offline Ex-militar who swings at nothing
 - **WHEN** the swing's noise is made
 - **THEN** it carries half the tuning's swing radius
+
+#### Scenario: A creature in mid-attack
+- **GIVEN** one offline player with a knife beside a barracuda darting at them
+- **WHEN** they hit it
+- **THEN** the blow does the knife's damage with no sneak multiplier
 
 ### Requirement: The camera shakes on a big hit
 The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, and settle within half a second at full shake. "Temblor de pantalla" sets how much of it shows: all, 0.4 of it, or none.
@@ -368,7 +388,7 @@ With "Un toque en vez de mantener la tecla" a press of interact SHALL stay held 
 - **THEN** the press is over and the line is not cast again by itself
 
 ### Requirement: Crouch and run by one press
-With "Agacharse y correr con un toque" a press of crouch SHALL duck the player until the next press, and a press of run SHALL make them run until the next press or until they have stood still for 0.5 s. A dive begun by one press lasts until the next press or the end of the air, and the next dive takes a press of its own. Walking into the water while ducked does not dive.
+With "Agacharse y correr con un toque" a press of crouch SHALL duck the player until the next press, and a press of run SHALL make them run until the next press or until they have stood still for 0.5 s. A dive begun by one press lasts until the next press or the end of the air, and the next dive takes a press of its own. Walking into the water while ducked does not dive. With the option on or off, the press that closes the run menu, or a page opened from play, SHALL begin no crouch, no run and no hold; a crouch held down since before the menu opened goes on after it.
 
 #### Scenario: Past the guard
 - **GIVEN** exactly 1 player with the option on
@@ -379,6 +399,11 @@ With "Agacharse y correr con un toque" a press of crouch SHALL duck the player u
 - **GIVEN** a player diving by one press
 - **WHEN** the air runs out
 - **THEN** they come up, and one press dives again
+
+#### Scenario: B puts the map away
+- **GIVEN** exactly 1 player, offline, with a gamepad, the option on and the map open
+- **WHEN** they close it with B
+- **THEN** the run goes on with the player standing, and the next B ducks them
 
 ### Requirement: A trail cut through the mangrove
 A player who stands on mangrove ground with an item in hand that can cut a path (the trail's data names the capability: CUT_PATH, the machete's) SHALL cut the cell they stand on, once: the host decides it each physics frame for every player on the island who is alive, on their feet, nobody's captive and not taken. A cut cell lasts the stay. On a cut mangrove cell any player wades at the trail's share of their speed (0.8) instead of the mangrove's half, and with a cutting tool in hand a player wades uncut mangrove at the trail's share too. The tool in hand loses one use for every 10 new cells that player cut; a cell already cut costs nothing. A cut cell is still mangrove for everything else: it still hides a player, still shades, keeps no rain off and floods with the tide (flooded, it is water). Bare hands and tools without the capability cut nothing. Each peer draws the cut cells as trampled mud and stumps, under the players; drawing never changes the simulation. Solo: the one offline player cuts and wades the trail alone.
@@ -449,3 +474,69 @@ A player who goes down, or whose client drops, SHALL let go at once of whatever 
 - **GIVEN** exactly 1 player halfway through a hold
 - **WHEN** they fall into their last stand
 - **THEN** the hold is over and gives nothing
+
+### Requirement: The edge of the map
+A player's own movement (steps, strokes, dives, the current's drift and the hurricane's push) SHALL NOT take them nearer than half a tile to the edge of the ground their camera is kept inside: the island's map, or the sea of the crossing they ride. The host applies it to every player and a client to its own predicted player, from the same ground, so both stop at the same place. A captive carried by the soldiers is not held. With exactly 1 player, offline, the rule is the same.
+
+#### Scenario: Solo, swimming out to sea
+- **GIVEN** one offline player with energy, swimming west beside the west side of the island's map
+- **WHEN** they keep swimming west for 6 s
+- **THEN** they are half a tile from the edge, in the picture, and can swim back east
+
+#### Scenario: The hurricane blows them out
+- **GIVEN** one offline player in the water on the storm's lee side while the hurricane pushes them west
+- **WHEN** the wind takes them to the edge of the map
+- **THEN** they stop there, still in the picture
+
+#### Scenario: A friend at the edge
+- **GIVEN** a host and a client whose player swims at the edge of the map
+- **WHEN** they keep swimming at it
+- **THEN** the host and the client show them at the same place, half a tile from the edge
+
+#### Scenario: Hauled off by the boat
+- **GIVEN** a captive sitting in the soldiers' dinghy
+- **WHEN** it leaves past the edge of the map
+- **THEN** the captive goes with it
+
+### Requirement: One's own swing shows at once
+A client SHALL see and hear its own player's swing on the frame of the press, by the same rules the host has for who may swing, with what and how soon ("The attack button"), and only once, however late the host's word of it comes. A thrown weapon SHALL be drawn when the host says so, and so SHALL a swing at a ball pitched to the player ("Batting"), once and with the stick, and any swing while the player's steps do not reach the host. The harm, and the mark of it on the creature, SHALL be the host's. The host SHALL take a client's swing up to 0.15 s before the weapon's period has passed, and the next period SHALL end no sooner for it. The host's own player, and one player alone offline, SHALL swing as always: on the frame of the press and with no slack.
+
+#### Scenario: A blow from another house
+- **GIVEN** a client whose line takes 0.25 s there and back
+- **WHEN** its player swings at a crab
+- **THEN** their arm swings on that frame, the crab flashes 0.25 s later, and no second swing is drawn
+
+#### Scenario: Two blows an uneven line brings together
+- **GIVEN** a client who swings twice, a weapon's period apart, on a line that brings the second one 0.1 s sooner than the first
+- **WHEN** both reach the host
+- **THEN** both are swung, and a third one 0.1 s too soon is not
+
+#### Scenario: The host stops for a moment
+- **GIVEN** a client who presses attack as the host stops for 1.7 s
+- **WHEN** the host goes on and its word of the swing comes
+- **THEN** no second swing is drawn
+
+#### Scenario: A ball thrown from another house
+- **GIVEN** a client with the baseball in hand and a crab in its reach
+- **WHEN** they press attack
+- **THEN** the arm throws once, when the host's word comes, with the ball leaving the hand
+
+#### Scenario: At bat from another house
+- **GIVEN** a client with a stick in hand and a coconut a friend has pitched to them
+- **WHEN** they press attack before it arrives
+- **THEN** nothing is drawn at the press, and as the host tells how it went their stick is seen and heard once
+
+#### Scenario: Aboard the raft
+- **GIVEN** a client on a crossing, where the host refuses every swing
+- **WHEN** they press attack
+- **THEN** nothing is drawn, as for the host's own player
+
+#### Scenario: Still recovering
+- **GIVEN** a client who has just swung
+- **WHEN** they press again 0.3 s later
+- **THEN** nothing is drawn and nothing is asked of the host
+
+#### Scenario: One player alone
+- **GIVEN** a run with exactly one player
+- **WHEN** they press attack
+- **THEN** the swing is drawn once, on that frame

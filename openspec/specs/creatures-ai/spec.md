@@ -184,7 +184,7 @@ A reef shark SHALL patrol water at least 2 tiles from land, investigate a swimme
 - THEN they reach it before the circle ends, are never struck, and the shark never enters a cell within 1 tile of land
 
 ### Requirement: Land crab night theft
-Land crabs SHALL spawn at night, 6 per beach (4-connected, 8+ beach cells) times the party scaling, and leave at dawn. Each takes 1 food item per minute from the nearest food pick-up on the ground. A crab never enters within 5 tiles of a lit fire. A fire lit at night start halves the crabs spawned and one lit later sends half the living crabs away (rounded down). A crab pinches a player who stays next to it for 5 damage, once a second, at most `thief_bites` (3) times in its life (one night); after the last pinch it runs off for 10 s and from then on it ignores players. A beach's 6 crabs can therefore take at most 90 health: a full-health player who never moves is not killed by land crabs alone. A crab never pinches a player a patrol squad holds (a captive led to the dinghy, sitting in it or aboard the boat) or took. A lone player guards a stash alone with one fire.
+Land crabs SHALL spawn at night, 6 per beach (4-connected, 8+ beach cells) times the party scaling, and leave at dawn. Each takes 1 food item per minute from the nearest food pick-up on the ground. A crab never enters within 5 tiles of a lit fire, nor within the crab radius of a lit light (a chismosa, a torch or a burning flare, in hand or set down, or a fitting's, such as the resort's generator, while "Raid crabs and lamp light" holds): one caught inside leaves, one chasing a player inside gives up, and food lying within the radius plus 1.5 tiles is not taken. A fire lit at night start halves the crabs spawned and one lit later sends half the living crabs away (rounded down). A crab pinches a player who stays next to it for 5 damage, once a second, at most `thief_bites` (3) times in its life (one night); after the last pinch it runs off for 10 s and from then on it ignores players. A beach's 6 crabs can therefore take at most 90 health: a full-health player who never moves is not killed by land crabs alone. A crab never pinches a player a patrol squad holds (a captive led to the dinghy, sitting in it or aboard the boat) or took. The ship's rats, which run the same machine, mind a fire and no lamp. A lone player guards a stash alone with one fire or one lit lamp.
 
 #### Scenario: Solo night on the sandbar
 - GIVEN a 1-player sandbar at dusk with no fire
@@ -225,6 +225,16 @@ Land crabs SHALL spawn at night, 6 per beach (4-connected, 8+ beach cells) times
 - **GIVEN** a 1-player night with the player a squad's captive, beside one land crab
 - **WHEN** 30 s pass
 - **THEN** the player is at 100 health and the crab never pinched
+
+#### Scenario: Solo, a stash by a lamp
+- **GIVEN** a 1-player night with 3 coconuts lying beside a lit chismosa, the player standing by it, and a land crab 8 tiles off
+- **WHEN** 90 s pass
+- **THEN** the crab was never closer to the lamp than 3 tiles, the coconuts are all there and the player was not pinched
+
+#### Scenario: Solo, food out of the lamp's reach
+- **GIVEN** the same crab with coconuts by the lamp and others 12 tiles from it
+- **WHEN** 90 s pass
+- **THEN** it took of the ones in the dark
 
 ### Requirement: Seagull swoop and steal
 Seagulls SHALL nest in two palms, 2 per palm, from dawn to dusk and perch at night. A gull swoops on food within 8 tiles of its nest (on the ground, or held: the first FOOD slot of a player on land, `Inventory.held_food()`), takes 1 item and flies off for 30 s before returning. A player within 2 tiles who interacts shoos it for 30 s. A gull never takes other slots and never damages anyone. A lone player keeps food by covering it, keeping it from the nests or shooing.
@@ -613,6 +623,11 @@ The nest (`crab_nest.tres`, behavior `NEST`) SHALL be dug by the tuning's rule: 
 - **WHEN** the nest's cell is picked
 - **THEN** it is land with no water beside it, walked at least 8 tiles from the landing, in scrub on the two handmade islands, and the same cell each time
 
+#### Scenario: The raid does not mend a kick
+- **GIVEN** one offline player who kicked the nest by day
+- **WHEN** that night's raid comes and goes home
+- **THEN** the nest cannot be kicked again before the night has ended
+
 ### Requirement: Held players are not a crab's prey
 A land crab and a raid crab SHALL never go for, bite or rob a player who is out of play in a squad's hands: a captive (led, seated in the dinghy or aboard the boat) or a taken player. Such a player is not counted when a raider looks for its quarry or for the nearest player; the patrol, the gulls and the sharks keep their own rules. With exactly 1 player, a captive whose capture scene is still running loses no health and no food to crabs.
 
@@ -738,7 +753,7 @@ While `threat_tuning.tres` says `lights_hold_raiders`, a lit light with a crab r
 - **THEN** the player has been bitten
 
 ### Requirement: Stirred in steps
-A creature's data SHALL be able to give it stir rules (`stir`): a radius, a gain per second for a player walking, running or swimming inside it that falls to nothing at the radius, a gain for a noise on the world's bus that reaches it, and a drain. A creature without them is stirred by nothing. The host SHALL keep one meter per such creature, filled only by players it sees moving (a crouch, a crawl, a float, a dive and standing still add nothing) and never by anything a client reports, and SHALL sync the step the meter stands at (calm, rustle, alert, swarm), which every peer draws on the creature. A brain MAY put its creature past stirring: the crab nest is stirred only while quiet.
+A creature's data SHALL be able to give it stir rules (`stir`): a radius, a gain per second for a player walking, running or swimming inside it that falls to nothing at the radius, a gain for a noise on the world's bus that reaches it, and a drain. The gain of a player who moves SHALL be multiplied by how much noise that player makes (NOISE_RADIUS, the Ex-militar's half). A creature without them is stirred by nothing. The host SHALL keep one meter per such creature, filled only by players it sees moving (a crouch, a crawl, a float, a dive and standing still add nothing) and never by anything a client reports, and SHALL sync the step the meter stands at (calm, rustle, alert, swarm), which every peer draws on the creature. A brain MAY put its creature past stirring: the crab nest is stirred only while quiet.
 
 #### Scenario: Solo runs beside the crab nest
 - **GIVEN** one offline player beside a quiet crab nest by day
@@ -764,6 +779,16 @@ A creature's data SHALL be able to give it stir rules (`stir`): a radius, a gain
 - **GIVEN** a crab nest one offline player has just kicked in
 - **WHEN** they run beside it for 4 s
 - **THEN** it stays calm and nothing comes out
+
+#### Scenario: Noise during a swarm is not saved up
+- **GIVEN** one offline player who set off a crab nest and struck the crabs beside it
+- **WHEN** they walk away and the swarm ends
+- **THEN** the meter starts again from 0 and the nest does not swarm again
+
+#### Scenario: Solo, the Ex-militar's steps
+- **GIVEN** one offline Ex-militar and, in another run, one offline Pescador, each beside a gull colony, a crab nest and a tied dog
+- **WHEN** they run back and forth one tile from it
+- **THEN** it takes the Ex-militar at least twice as long to set it off
 
 ### Requirement: A swarm calls creatures or draws the patrol
 At a full meter a stirred creature SHALL swarm for its data's `swarm_s`: it brings `swarm_count` creatures of `swarm_creature_id` out beside it, going for whoever stirred it, and raises a noise of `swarm_noise_tiles` on the world's bus, which a patrol boat answers by its own noise rule. Raiders it called SHALL be called home when the swarm ends and removed once home. A swarm's noise SHALL NOT stir another creature. Solo: every part works with one offline player; nothing here asks for a teammate.
@@ -849,6 +874,11 @@ A creature's `ITEM_FED` counters SHALL name what it takes, by item id or item ta
 - **GIVEN** one offline bleeding swimmer floating 2 tiles from a reef shark with sleepy bait in hand
 - **WHEN** 0.2 s pass
 - **THEN** the shark is asleep and the bait is gone; for the next 8 s the shark does not move and the swimmer loses no health
+
+#### Scenario: The unit in hand goes
+- **GIVEN** one offline player with a fresh fish in one slot and a nearly spoiled one in hand
+- **WHEN** they feed the stray
+- **THEN** the one in hand is used up and the fresh one stays
 
 ### Requirement: Sleep that shortens
 A SLEEP counter SHALL put its creature to sleep for the counter's `duration_s`; each later sleep of the same creature SHALL last the data's `sleep_repeat_factor` of the one before, never less than `sleep_min_s`. While asleep the creature's brain does not run, it is drawn asleep on every peer, and a crab nest's night raid does not start: the wait goes on when it wakes. Solo: it works with one offline player; nothing here asks for a teammate.
@@ -1413,7 +1443,7 @@ The reef chain's boss, el tigre, SHALL appear on the run's island 5 only. It SHA
 - **THEN** it leaves and strikes nobody for its drive-off time, then hunts again
 
 ### Requirement: Hidden ambush
-A creature with the hidden ambush behavior SHALL wait hidden in its hole and never leave it. A player who comes within its attack range and is not creeping SHALL make it rise over its windup, drawn on every peer. If that player is still in reach when the windup ends, it SHALL bite once for its damage and make them bleed. Then it SHALL go back into its hole and not rise again for its retreat time. Struck while hidden, it SHALL rise at once at whoever struck it. Solo: a lone player who creeps past, steps back during the tell, or kills it first is never bitten.
+A creature with the hidden ambush behavior SHALL wait hidden in its hole and never leave it. A player who comes within its attack range and is not creeping SHALL make it rise over its windup, drawn on every peer. Creeping is crouching or crawling on foot and, in the water, where a crouch is a dive, diving or swimming with crouch still held once the breath runs out. If that player is still in reach when the windup ends, it SHALL bite once for its damage and make them bleed. Then it SHALL go back into its hole and not rise again for its retreat time. Struck while hidden, it SHALL rise at once at whoever struck it. Solo: a lone player who creeps past, steps back during the tell, or kills it first is never bitten.
 
 #### Scenario: Step back during the tell
 - **GIVEN** a moray in its hole and a player who walks next to it
@@ -1430,8 +1460,13 @@ A creature with the hidden ambush behavior SHALL wait hidden in its hole and nev
 - **WHEN** the player strikes
 - **THEN** the sneak hit kills it and its raw fish lies in its hole
 
+#### Scenario: Solo creeps past in the shallows
+- **GIVEN** one offline player and a moray whose hole is in the shallows
+- **WHEN** they pass beside it holding crouch, longer than a dive lasts
+- **THEN** it stays hidden, and rises once they let go
+
 ### Requirement: Struck
-A creature whose data has health SHALL lose health when the host lands a player's hit on it, and every peer SHALL see it flash white. A struck creature that lives SHALL react through its brain: one that chases turns on its attacker and calls its kind, a gull flies off, a sleeper wakes. At no health left it SHALL die: its loot and anything it stole land where it stood, the run counts the kill, every peer sees a puff, and it is removed on every peer. It never dies twice. People and creatures with no health SHALL never be struck. Solo: one offline player's hit follows the same rules.
+A creature whose data has health SHALL lose health when the host lands a player's hit on it, and every peer SHALL see it flash white. A struck creature that lives SHALL react through its brain: one that chases turns on its attacker and calls its kind, a gull flies off, a sleeper wakes. At no health left it SHALL die: its loot and anything it stole land where it stood, what it stole with the freshness and uses it was taken with, the run counts the kill, every peer sees a puff, and it is removed on every peer. It never dies twice. People and creatures with no health SHALL never be struck. Solo: one offline player's hit follows the same rules.
 
 #### Scenario: A struck crab calls its kind
 - **GIVEN** two land crabs near a lone player
@@ -1447,6 +1482,16 @@ A creature whose data has health SHALL lose health when the host lands a player'
 - **GIVEN** a soldier of the shore squad next to a player with a machete
 - **WHEN** the player swings
 - **THEN** nothing is struck
+
+#### Scenario: A struck shark turns back
+- **GIVEN** one offline swimmer a reef shark has circled and let be
+- **WHEN** they hit it, its fin down
+- **THEN** it comes for them again
+
+#### Scenario: The stolen fish comes back as it was
+- **GIVEN** one offline player and a raid crab carrying a fish nearly spoiled
+- **WHEN** they kill the crab
+- **THEN** the fish lies there as near to spoiling as it was taken
 
 ### Requirement: A hit in the shark's tell
 A patrol-circle-strike creature struck during its tell with a weapon one of its WEAPON_HIT → FLEE counters names SHALL leave for that counter's duration and ignore the striker that long.
@@ -1464,7 +1509,7 @@ A patrol-circle-strike creature struck during its tell with a weapon one of its 
 - **THEN** the same happens
 
 ### Requirement: Drift trap
-A drift-trap creature SHALL drift through water only, within its leash of where it spawned, sting a player in the water who touches it, then rest for its retreat time; a strike SHALL push it away and a bare-handed strike SHALL sting the striker.
+A drift-trap creature SHALL drift through water only, within its leash of where it spawned, sting a player in the water who touches it, then rest for its retreat time; a strike it outlives SHALL push it away, and a bare-handed strike SHALL sting the striker whether it lives or that blow kills it. An item in hand that is no weapon (a stick of driftwood) counts as a bare hand; a weapon whose last use breaks in the blow does not.
 
 #### Scenario: A touch in the water
 - **WHEN** a player standing in the shallows comes within 0.6 tiles of a man o' war
@@ -1476,11 +1521,16 @@ A drift-trap creature SHALL drift through water only, within its leash of where 
 
 #### Scenario: A bare hand
 - **WHEN** a player with nothing in hand strikes it
-- **THEN** it is pushed away and the striker is stung
+- **THEN** the striker takes its damage and is stung, and it is dead (2 health) or, were it to live, pushed away
 
 #### Scenario: Solo
 - **WHEN** one player offline lands on reef island 3 of run seed 1
 - **THEN** men o' war drift in its shallows
+
+#### Scenario: Solo, a blade
+- **GIVEN** one offline player with a knife or a spear in hand beside a man o' war
+- **WHEN** they strike it
+- **THEN** it dies and nobody is stung
 
 ### Requirement: Pack swarm
 A pack-swarm creature SHALL spawn with its school, dart at and bite a player in the water within its sight who carries a SHINY item, prefer a SHINY item lying in the water as a decoy, turn on whoever strikes it, and scatter for good once its data's number of its kind have died on the island.
@@ -1521,12 +1571,22 @@ A killed creature's drops SHALL land a short way round its body, apart from each
 - **THEN** its meat flies out and lands the same way
 
 ### Requirement: The boss bar sits under the HUD's rows
-The bar a bodied boss shows near it SHALL be drawn below the clock, journey and objective rows and below the libreta's card under them, so it never covers them. Its line SHALL fit one line of the small font.
+The bar a bodied boss shows near it SHALL be drawn right below the clock, journey and objective rows, so it never covers them; while a card of the libreta, a note or a paper being read is up under those rows, it SHALL stand under that one. Its line SHALL fit one line of the small font. Speech bubbles, the interact prompt and the other marks over the world SHALL keep clear of it, and of the hurricane's bar, as they do of the HUD's windows.
 
 #### Scenario: Solo, near el tigre
 - **GIVEN** a 1-player run on island 5 within 18 tiles of el tigre, offline
 - **WHEN** the boss bar shows
-- **THEN** its title starts below the objective row and the libreta card, and "Milla 50 de 90" and the objective stay readable
+- **THEN** its window starts below the objective row, and "Milla 50 de 90" and the objective stay readable
+
+#### Scenario: A tall card
+- **GIVEN** a 1-player run in the hurricane, offline, and a libreta card of four lines on show
+- **WHEN** the storm's bar is drawn
+- **THEN** its window is under the card, and goes back up under the rows when the card leaves
+
+#### Scenario: Reading under a roof
+- **GIVEN** a 1-player run in the hurricane, offline, and a found page open in the player's hands
+- **WHEN** the storm's bar is drawn
+- **THEN** its window is under the page, none of whose words it covers, and goes back up when the page is put away
 
 ### Requirement: Behaviour never reads an object id
 A creature's behaviour SHALL depend only on the run's seed, its data and the game state, never on an engine object id, which shifts with anything created before it. An object id MAY be used only as an identity key (in a set or a map). The man o' war's wander pace SHALL come from its spawn name (the session's creature serial). So a seed plays the same run whatever else the process made first. With exactly 1 player the same holds.
@@ -1795,7 +1855,7 @@ A creature a set piece spawns MAY be given a post and a home range of its own, i
 - **THEN** they are drawn round where it swims, as before, and the reef shark's data names no home range
 
 ### Requirement: The crocodile in the channels
-Every mangrove key SHALL hide one or two crocodiles in its inland water: shallow or brackish cells within 1 tile of land, more than 3 tiles from deep water and at least 10 tiles from the stranded skiff. A crocodile SHALL lie sunk with only its eyes out. At night, or in fog, it SHALL rise, over a 1 s tell, at a player within 2 tiles, and if they are still in reach take 40 health and grab them ("Grab and rescue"). It SHALL NOT rise by day without fog, at a crouched or crawling player, at one in a lit fire's light, or at one who is down, captive or already held. Raw or roasted crab or fish lying within 2 tiles SHALL draw it first: it eats one piece and stays down 30 s. After any lunge it SHALL swim back to its spot and stay down 30 s. With exactly 1 player, offline, the same rules hold.
+Every mangrove key SHALL hide one or two crocodiles in its inland water: shallow or brackish cells within 1 tile of land, more than 3 tiles from deep water and at least 10 tiles from the stranded skiff. A crocodile SHALL lie sunk with only its eyes out. At night, or in fog, it SHALL rise, over a 1 s tell, at a player within 2 tiles, and if they are still in reach take 40 health and grab them ("Grab and rescue"). It SHALL NOT rise by day without fog, at a crouched or crawling player, one who crouches in the water included ("Hidden ambush"), at one in a lit fire's light, or at one who is down, captive or already held. Raw or roasted crab or fish lying within 2 tiles SHALL draw it first: it eats one piece and stays down 30 s. After any lunge it SHALL swim back to its spot and stay down 30 s. With exactly 1 player, offline, the same rules hold.
 
 #### Scenario: Solo, fog by day
 - **GIVEN** one offline player walking within 2 tiles of a crocodile by day
@@ -2200,3 +2260,94 @@ A raid crab SHALL plan its way round beached rafts, lit fires and the lights tha
 - **GIVEN** a 1-player night, a raid crab called home whose nest lies inside a lit fire's light
 - **WHEN** it has stood still for 8 s
 - **THEN** it leaves the island there and never entered the light
+
+### Requirement: El Tigre circles the yachts
+On a yacht graveyard the host SHALL give the island's El Tigre, spawned by her own rule, the six yachts as her beat: while she hunts nobody she swims to each in turn, in order round their middle, over and over, and driven off she comes back to it. Her hunt, tell, strike and drive-off are unchanged, and a shark with no beat patrols as it did. With no El Tigre on the island nothing is posted. The same holds for exactly 1 player.
+
+#### Scenario: Solo, she keeps to the yachts
+- **GIVEN** a yacht graveyard at island 5 with one offline player ashore
+- **WHEN** two minutes pass
+- **THEN** El Tigre has swum within 1.5 tiles of all six yachts and has never been more than 18 tiles from the nearest
+
+### Requirement: A creature of the island lets go of a rider
+A creature of an island SHALL NOT count a player who rides a crossing among its players: one that holds them SHALL let go, and it SHALL neither bite nor go for them. The crossing's own creatures SHALL still find its riders, and the island's creatures those still on it. Solo: the one player who leaves is let go the same.
+
+#### Scenario: Solo, seized and gone by the board
+- **GIVEN** one offline player in the crocodile's grip with a tabla de vela in the trade wind
+- **WHEN** they leave by the board
+- **THEN** they are let go, take no further damage and do not bleed, and the crocodile stays in its channel
+
+#### Scenario: One leaves, one stays
+- **GIVEN** a party of two, one of them aboard a crossing
+- **WHEN** the creatures look for players
+- **THEN** the island's find only the one ashore and the crossing's only the rider
+
+### Requirement: A boss's bar says what that boss is doing
+The line under a bodied boss's bar SHALL be that boss's own, taken from its data in the session's language by what every peer already holds: asleep, else about to hit, else its brain's state, else furious under half its health, else its usual line; a moment it has no line for falls to the next. El Viejo's SHALL say that he guards the boat, that his jaws are open (in the warning colour), that they have shut and it is time to hit or go, that he went hunting and the boat is alone, that he is coming back, that he was driven off, and that he sleeps. El Tigre's SHALL also warn, in that colour, while it circles a swimmer, that it is about to bite and where to hit it, and as it strikes. No two bosses share a line. The same for any party size and with exactly 1 player, offline.
+
+#### Scenario: Solo beside the skiff
+- **GIVEN** a 1-player run on the mangrove key, offline, with El Viejo lying by the skiff
+- **WHEN** the player comes into his reach
+- **THEN** the bar goes from "Cuida el bote: al que se arrima, lo muerde" to "¡Abrió la boca! ¡Échate pa'trás!", and to "Cerró la boca: dale ahora, o vete" once he has bitten
+
+#### Scenario: Solo in the water with el tigre
+- **GIVEN** a 1-player run on the shipwreck reef, offline, with the player swimming
+- **WHEN** el tigre circles them, and then raises its fin to strike
+- **THEN** the bar reads "Le da vueltas al que nada: ¡pa' la orilla!", then "¡Viene! ¡Dale en las agallas!"
+
+#### Scenario: The boat is free
+- **GIVEN** El Viejo gone hunting at dusk, with the player near him
+- **WHEN** the bar shows
+- **THEN** it reads "Se fue a cazar: el bote 'tá solo"
+
+### Requirement: What a tip says works
+The tip, note or place description about a creature or a piece of ground SHALL name only what works against it in the game, in both languages: a way past it, what it eats, where it waits and what tells its strike. A tip SHALL NOT give a creature's own behaviour (leaving, coming closer, making a sound) that it does not have. Solo and offline the texts are the same.
+
+#### Scenario: Solo shuffles past a stingray
+- **GIVEN** one offline player who has read the stingray's note
+- **WHEN** they shuffle over it crouched, and later walk back over it upright
+- **THEN** it does not sting the first time, has not moved, and stings the second, as the tip says
+
+#### Scenario: Solo swims over urchins
+- **GIVEN** one offline player in the shallows, barefoot
+- **WHEN** they swim over the urchins
+- **THEN** they are pricked, and neither the tip nor the note says swimming is a way across
+
+### Requirement: Many creatures ask cheaply and choose the same
+A creature looking for food or prey SHALL ask how far a thing is before anything costlier about it, and SHALL choose what it would by asking everything of every thing. A creature's warning SHALL be drawn again only while there is one to show, and once to clear it.
+
+#### Scenario: The food it may not take is nearer (1 player)
+- **WHEN** the nearest food is one the crab spares or outside its rounds
+- **THEN** it goes for the nearest one it may take, or for none
+
+#### Scenario: A quiet creature (1 player)
+- **WHEN** a creature neither winds up nor gives up
+- **THEN** its tell draws nothing, and draws at once when a windup starts
+
+### Requirement: A dodge counts on every line
+A strike with a tell at a player who joined SHALL land no sooner than that player's line, there and back, after its tell is full: `windup` stays at 1 for that time and the strike then lands by its own rules, on whoever is still in its reach. The host SHALL measure the line from the newest of its physics steps each of the client's messages says it has seen, as the mean and usual unevenness of about the last half second, and wait at most 0.35 s. An animal that travels while it warns (the sharks, the hammerhead, the needlefish) SHALL arrive when it always did and hold only its harm. The soldiers' hold before a capture and the boat's before a haul SHALL last that much longer. For the host's own player, and so solo, nothing waits: every strike lands as its tell fills.
+
+#### Scenario: A friend steps back in time on a slow line
+- **GIVEN** a client whose messages answer 0.2 s late and a moray with a 0.7 s tell that has risen at them
+- **WHEN** their step out of its reach comes to the host 0.8 s after it rose
+- **THEN** the moray, which was drawn striking at 0.7 s, bites the air
+
+#### Scenario: A friend who stays
+- **GIVEN** the same client and moray
+- **WHEN** they stand where they are
+- **THEN** it bites 0.9 s after it rose, as hard as ever
+
+#### Scenario: A friend who gets ashore as the shark strikes
+- **GIVEN** a bleeding client in the water whose line is 0.2 s there and back, and a reef shark whose circle ends
+- **WHEN** it is at them with its jaws out and they are out of the water before 0.2 s are over
+- **THEN** it has bitten the water, and swims off
+
+#### Scenario: Solo
+- **GIVEN** one offline player next to a moray, a land crab or a released raid crab, or circled by a shark
+- **WHEN** its tell is full
+- **THEN** it strikes on that frame
+
+#### Scenario: A message that lies
+- **GIVEN** a client that always says it has seen the host's first step only
+- **WHEN** an animal strikes at it
+- **THEN** the strike waits 0.35 s and no more

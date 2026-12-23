@@ -287,17 +287,17 @@ Every peer SHALL draw each shore soldier as a person of the people pack recolour
 - **THEN** every edge pixel is the palette's black
 
 ### Requirement: Patrol boat and dinghy look
-Every peer SHALL draw the patrol boat, while it is in sight, as a launch whose opaque bounds are wider and taller than the raft's frame, seen side-on and mirrored by its heading, with its searchlight starting at the lamp on its roof. Its dinghy, while out, SHALL show with oars and its crew: rowing over the water between the boat and the landing, lying on its keel as it is hauled over dry sand, and lying on the landing beach while the squad is ashore, sorted by its own place on the beach. Both are outlined in black.
+Every peer SHALL draw the patrol boat, while it is in sight, as a launch whose opaque bounds are wider and taller than the raft's 64×32 deck, seen side-on and mirrored by its heading, with its searchlight starting at the lamp on a post amidships, so the place its light is measured from is over the middle of its hull. Its dinghy, while out, SHALL show with oars: rowed over the water between the boat and the landing by two soldiers in the guard's own looks who sit in it, lying on its keel as it is hauled over dry sand, and lying empty on the landing beach while the squad is ashore, sorted by its own place on the beach. Both are outlined in black.
 
-#### Scenario: The boat is bigger than the raft
-- **GIVEN** the boat's frames and the raft's frames
+#### Scenario: The boat is bigger than the raft's deck
+- **GIVEN** the boat's frames and the crossing's 4×2-tile deck
 - **WHEN** their opaque bounds are measured
-- **THEN** the boat's are wider and taller than the raft's in every frame
+- **THEN** the boat's are wider and taller than the deck in every frame
 
 #### Scenario: A solo player sees the dinghy land
 - **GIVEN** a solo player on the sandbar whose spot brings a squad
 - **WHEN** the dinghy reaches the landing and the squad steps ashore
-- **THEN** the dinghy shows rowing on the way in, then hauled over the sand with its oars in, then lying on the landing beach, and a player walking past it sorts in front of or behind it by foot position
+- **THEN** the dinghy shows two soldiers rowing on the way in, then is hauled over the sand with its oars in, then lies empty on the landing beach, and a player walking past it sorts in front of or behind it by foot position
 
 #### Scenario: A client sees the dinghy beached
 - **GIVEN** a host and a client on the sandbar with a squad ashore

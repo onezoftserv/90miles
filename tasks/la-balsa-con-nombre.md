@@ -1,2 +1,0 @@
-### Whole-run review (2026-12-22)
-- [x] `la-balsa-con-nombre`: once every boost is bought, points buy a name for the raft (18 handwritten ones) and something to fly from its pole (9, drawn and waving), on a fourth side of Recuerdos; the host's name is on the lobby, the prompts, the built, broken and afloat-again lines and the summary, with "II" on the second raft, and each player flies their own thing on their corner (2026-12-23)
