@@ -36,17 +36,24 @@ func warn(event: CrossingBeat, crossing: Crossing, spot: Vector2) -> void:
 
 
 func shooed(event: CrossingBeat, _crossing: Crossing) -> void:
-	var shark := _sharks.get(event) as Creature
+	var shark := _shark_of(event)
 	_sharks.erase(event)
 	_spots.erase(event)
 	if is_instance_valid(shark):
 		shark.queue_free()
 
 
+# The shark of the warned pass `event`, or null: it may be dead before its pass, and
+# a freed body cannot be cast.
+func _shark_of(event: RefCounted) -> Creature:
+	var shark: Variant = _sharks.get(event)
+	return shark as Creature if is_instance_valid(shark) else null
+
+
 func tick(crossing: Crossing, delta: float) -> void:
 	_clock_s += delta
 	for event: RefCounted in _spots:
-		var shark := _sharks.get(event) as Creature
+		var shark := _shark_of(event)
 		if is_instance_valid(shark):
 			shark.position = _spots[event] + Vector2(cos(_clock_s * CIRCLE_RAD_PER_S), sin(_clock_s * CIRCLE_RAD_PER_S)) * CIRCLE_RADIUS_PX
 			# creature-tells "Drawn windups": the fin rises through the last `windup_s` before the pass.
@@ -72,6 +79,11 @@ func resolve(event: CrossingBeat, crossing: Crossing) -> void:
 
 
 func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
+	# la-aleta-se-fue: warned, and dead before its pass: nothing comes.
+	if _sharks.has(event) and _shark_of(event) == null:
+		_sharks.erase(event)
+		_spots.erase(event)
+		return
 	var data := GameState.content.get_entry(&"creatures", SHARK_ID) as CreatureData
 	var arrives_at: Vector2 = crossing.deck_center()
 	var bitten: bool = false
@@ -95,7 +107,7 @@ func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
 	# The warned shark stops circling its spot and goes beside its victim; one never warned (a
 	# restored crossing past its warning) comes now.
 	_spots.erase(event)
-	var waiting := _sharks.get(event) as Creature
+	var waiting := _shark_of(event)
 	_sharks.erase(event)
 	if is_instance_valid(waiting) and data != null:
 		waiting.position = strikes_at
