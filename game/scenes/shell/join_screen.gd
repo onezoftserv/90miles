@@ -19,7 +19,7 @@ const FAILED: String = "No se pudo conectar."
 ## quien-toca: nobody answers where this copy was playing until the host left.
 const NOT_OPEN_YET: String = "El anfitrión todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
 ## toc-toc: the same, for who came in by "Toc, toc": the host still calls at their door.
-const NOT_BACK_YET: String = "La conexión no ha vuelto. Si el anfitrión sigue en la partida, dale a «Conectar» otra vez: entras por donde mismo entraste."
+const NOT_BACK_YET: String = "La conexión no ha vuelto. Si la partida sigue abierta, dale a «Conectar» otra vez: entras por donde mismo entraste."
 ## The failures that only mean that nobody answered.
 const SILENCES: Array[NetFailure.Reason] = [NetFailure.Reason.UNREACHABLE, NetFailure.Reason.TIMED_OUT,
 		NetFailure.Reason.HOME_ADDRESS, NetFailure.Reason.NO_ANSWER_OUTSIDE]
@@ -27,7 +27,7 @@ const SILENCES: Array[NetFailure.Reason] = [NetFailure.Reason.UNREACHABLE, NetFa
 const NOTHING_TO_PASTE: String = "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
 const KNOCK_SCENE: PackedScene = preload("res://scenes/shell/toc_toc_screen.tscn")
 ## toc-toc: a friend's message, pasted where the host's goes.
-const THAT_KNOCKS: String = "Ese «Toc, toc» lo pega el anfitrión, en «Desde otra casa». Aquí va su invitación."
+const THAT_KNOCKS: String = "Ese «Toc, toc» lo pega quien hospeda, en «Desde otra casa». Aquí va su invitación."
 ## What to fix in a typed address, by NetPeers.Slip.
 const SLIPS: Dictionary[int, String] = {
 	NetPeers.Slip.BLANK: "Pega la invitación o escribe la IP del anfitrión.",

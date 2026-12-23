@@ -16,7 +16,7 @@ const MENUS: Dictionary[String, Array] = {
 	"Entra a la partida de un amigo con su dirección IP.": ["Entra a la partida de un amigo con la invitación que te mandó.", "Join a friend's game with the invitation they sent you."],
 	"¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión.": ["¿No entra nadie? Que se pongan en la misma wifi que tú. Si están en otra casa, mándales la invitación de «Desde otra casa». Y tengan todos la misma versión.", "Nobody getting in? Have them use the same Wi-Fi as you. If they are in another house, send them the invitation from \"From another house.\" And make sure you all have the same version."],
 	"Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip.": ["Alguien quiso entrar con otra copia de la misma versión. Bajen todos el juego otra vez del mismo lugar.", "Somebody tried to come in with another copy of the same version. Everybody should download the game again from the same place."],
-	"Copiado. Mándaselo al anfitrión y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso.": ["Mándaselo al anfitrión y espera aquí: en cuanto lo pegue, entras.", "Send it to the host and wait here: as soon as they paste it, you are in."],
+	"Copiado. Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso.": ["Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras.", "Send it to the host and wait here: as soon as they paste it, you are in."],
 }
 ## The same for the lines of hud_text.tres.
 const LINES: Dictionary[StringName, Array] = {

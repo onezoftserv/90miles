@@ -10,20 +10,20 @@ signal target_requested(target: NetJoinTarget)
 signal back_requested
 
 const WHY: String = "Un router no le abre a cualquiera, pero sí a quien él llamó primero. Así que los dos juegos se llaman a la vez, y cada router se cree que fue idea suya."
-const STEPS: String = "1. Tu IP pública: que la diga tu router, o búscala en internet («cuál es mi IP») y escríbela aquí.\n2. Copia el «Toc, toc», mándaselo al anfitrión y espera sin cerrar esta ventana. En cuanto lo pegue, entras."
+const STEPS: String = "1. Tu IP pública: que la diga tu router, o búscala en internet («cuál es mi IP») y escríbela aquí.\n2. Copia el «Toc, toc», mándaselo a quien hospeda y espera sin cerrar esta ventana. En cuanto lo pegue, entras."
 const ASK_ROUTER: String = "Preguntarle a mi router"
 const COPY_TEXT: String = "Copiar toc, toc"
 const SEND_TEXT: String = "Mandar toc, toc"
 ## What the window says of this house's router, by RouterPort.State.
 const ROUTER_LINES: Dictionary[int, String] = {
-	RouterPort.State.CLOSED: "Un toque: el juego le pregunta tu IP y le pide que deje entrar al anfitrión mientras jueguen.",
+	RouterPort.State.CLOSED: "Un toque: el juego le pregunta tu IP y le pide que le abra a la otra casa mientras jueguen.",
 	RouterPort.State.ASKING: "Hablando con tu router... Puede tardar unos segundos.",
 	RouterPort.State.OPEN: "Tu router dijo que sí.",
 	RouterPort.State.NO_ROUTER: "Tu router no contesta. No importa: con tu IP basta.",
 	RouterPort.State.REFUSED: "Tu router dijo que no. No importa: con tu IP basta.",
 	RouterPort.State.SHARED: "Tu router está detrás de otro. Busca tu IP y prueba: a veces entra y a veces no.",
 }
-const WAITING: String = "Copiado. Mándaselo al anfitrión y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso."
+const WAITING: String = "Copiado. Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso."
 const NO_DOOR: String = "No se pudo abrir un puerto. Prueba otra vez."
 const ERROR_STYLE: StringName = &"ErrorLabel"
 const STATUS_STYLE: StringName = &"PanelLabel"

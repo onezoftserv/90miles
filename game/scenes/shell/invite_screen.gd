@@ -8,7 +8,7 @@ extends Control
 
 signal back_requested
 
-const STEPS: String = "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Tu amigo no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y pégalo aquí."
+const STEPS: String = "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y pégalo aquí."
 ## Where most routers answer when this computer's address does not tell; and what this computer is called
 ## when it has no address of its own to show.
 const USUAL_ROUTER: String = "192.168.1.1"
@@ -39,13 +39,13 @@ const WINDOWS_LINES: Dictionary[int, String] = {
 }
 ## toc-toc: what became of the friend's message, by HostCalls.State.
 const CALL_LINES: Dictionary[int, String] = {
-	HostCalls.State.CALLING: "Llamando a casa de tu amigo. Que no cierre su ventana: suele ser un segundo, pero hay routers que tardan tres minutos.",
-	HostCalls.State.INSIDE: "Tu amigo ya está adentro.",
-	HostCalls.State.UNANSWERED: "Nadie contesta. Si tu amigo sigue esperando, entre esas dos casas no hay paso: que hospede otro, o abran el puerto a mano.",
+	HostCalls.State.CALLING: "Llamando a la otra casa. Que allá no cierren la ventana: suele ser un segundo, pero hay routers que tardan tres minutos.",
+	HostCalls.State.INSIDE: "Ya está adentro.",
+	HostCalls.State.UNANSWERED: "Nadie contesta. Si allá siguen esperando, entre esas dos casas no hay paso: que hospede alguien más, o abran el puerto a mano.",
 }
-const NO_KNOCK: String = "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandó tu amigo."
-const THAT_INVITES: String = "Eso es una invitación. Aquí va el «Toc, toc» que te mande tu amigo."
-const SAME_ADDRESS: String = "Tu amigo tiene tu misma dirección. Si está en tu casa, mándale la primera invitación, la de «Hospedar partida»."
+const NO_KNOCK: String = "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandaron."
+const THAT_INVITES: String = "Eso es una invitación. Aquí va el «Toc, toc» que te manden."
+const SAME_ADDRESS: String = "Esa casa tiene tu misma dirección. Si es la tuya, manda la primera invitación, la de «Hospedar partida»."
 const ERROR_STYLE: StringName = &"ErrorLabel"
 
 var settings: GameSettings = null

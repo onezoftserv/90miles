@@ -43,7 +43,7 @@ Measured in a small internet of Linux namespaces with real routers (`tools/net/t
 
 ## Limits
 - Tried between Linux routers, never between two real houses. `docs/PLAYTEST.md` asks for it.
-- That a Windows rule against the game lets in the answer to a call the game made follows from Microsoft's documents (an answer belongs to its call), but they do not say it in so many words. The check "Windows' wall" asks a real one, and also whether the game reads the rules without the administrator.
+- That a Windows rule against the game lets in the answer to a call the game made follows from Microsoft's documents (an answer belongs to its call), but they do not say it in so many words. The check "Windows' wall" asked a real one on 2026-12-23 (Windows Server 2025): it does, 25 answers of 25, and the game reads the rules without the administrator. A home Windows 11 was not tried (`docs/PLAYTEST.md`, item 19).
 - Two houses whose routers both answer strangers do not meet: each of them would have to call first. How many shop routers do that is not known.
 - The friend needs their public IPv4. A page that shows only the long IPv6 is refused with the reason.
 - Both have to be there within ten minutes of each other.

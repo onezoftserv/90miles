@@ -76,10 +76,10 @@ msgstr "(%d more lines here)"
 msgid "(no hay registro)"
 msgstr "(there is no log)"
 
-msgid "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Tu amigo no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y pégalo aquí."
-msgstr "1. Search the web for \"what is my IP\" and type it here. It can change.\n2. Copy the invitation and send it.\n3. Your friend can't get in? Have them send you the \"Knock, knock\" their game gives them. Copy it and paste it here."
+msgid "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y pégalo aquí."
+msgstr "1. Search the web for \"what is my IP\" and type it here. It can change.\n2. Copy the invitation and send it.\n3. Somebody can't get in? Have them send you the \"Knock, knock\" their game gives them. Copy it and paste it here."
 
-msgid "1. Tu IP pública: que la diga tu router, o búscala en internet («cuál es mi IP») y escríbela aquí.\n2. Copia el «Toc, toc», mándaselo al anfitrión y espera sin cerrar esta ventana. En cuanto lo pegue, entras."
+msgid "1. Tu IP pública: que la diga tu router, o búscala en internet («cuál es mi IP») y escríbela aquí.\n2. Copia el «Toc, toc», mándaselo a quien hospeda y espera sin cerrar esta ventana. En cuanto lo pegue, entras."
 msgstr "1. Your public IP: have your router say it, or search the web for \"what is my IP\" and type it here.\n2. Copy the \"Knock, knock,\" send it to the host and wait without closing this window. As soon as they paste it, you are in."
 
 msgid "90 MILLAS %s, FALLO"
@@ -292,7 +292,7 @@ msgstr "Copied"
 msgid "Copiada. Mándasela a tu amigo: la pega entera en «Unirse»."
 msgstr "Copied. Send it to your friend: they paste all of it under \"Join.\""
 
-msgid "Copiado. Mándaselo al anfitrión y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso."
+msgid "Copiado. Mándaselo a quien hospeda y espera aquí: en cuanto lo pegue, entras. Si Windows pregunta por la red, dale permiso."
 msgstr "Copied. Send it to the host and wait here: as soon as they paste it, you are in. If Windows asks about the network, allow it."
 
 msgid "Copiado. Pégalo en la página del juego o mándaselo a quien te lo dio."
@@ -469,8 +469,8 @@ msgstr "On the shore. Waiting for: %s"
 msgid "En la partida de otro cuenta la ayuda del anfitrión."
 msgstr "In someone else's game, the host's help counts."
 
-msgid "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandó tu amigo."
-msgstr "There is no \"Knock, knock\" in what you copied. Copy the whole message your friend sent you."
+msgid "En lo que copiaste no hay ningún «Toc, toc». Copia entero el mensaje que te mandaron."
+msgstr "There is no \"Knock, knock\" in what you copied. Copy the whole message they sent you."
 
 msgid "En tu bulto: %s."
 msgstr "In your bag: %s."
@@ -489,6 +489,9 @@ msgstr "It's yours. Press to put it on your raft."
 
 msgid "Esa ayuda es pa' tus viajes: en bote ajeno vale la del dueño."
 msgstr "That's for your own runs: on someone else's boat, their number counts, not yours."
+
+msgid "Esa casa tiene tu misma dirección. Si es la tuya, manda la primera invitación, la de «Hospedar partida»."
+msgstr "That house has the same address as yours. If it is yours, send the first invitation, the one under \"Host a game.\""
 
 msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
@@ -523,10 +526,10 @@ msgstr "Pick it in Recuerdos."
 msgid "Ese todavía no ha visto la Yuma."
 msgstr "That one hasn't seen la Yuma yet."
 
-msgid "Ese «Toc, toc» lo pega el anfitrión, en «Desde otra casa». Aquí va su invitación."
+msgid "Ese «Toc, toc» lo pega quien hospeda, en «Desde otra casa». Aquí va su invitación."
 msgstr "That \"Knock, knock\" is for the host to paste, under \"From another house.\" Their invitation goes here."
 
-msgid "Eso es una invitación. Aquí va el «Toc, toc» que te mande tu amigo."
+msgid "Eso es una invitación. Aquí va el «Toc, toc» que te manden."
 msgstr "That is an invitation. The \"Knock, knock\" your friend sends you goes here."
 
 msgid "Eso no se olvida ni con ron."
@@ -670,8 +673,8 @@ msgstr "THE LAST TIME THE GAME CLOSED SUDDENLY"
 msgid "La balsa"
 msgstr "The raft"
 
-msgid "La conexión no ha vuelto. Si el anfitrión sigue en la partida, dale a «Conectar» otra vez: entras por donde mismo entraste."
-msgstr "The connection is not back. If the host is still in the game, press \"Connect\" again: you go in the same way you did before."
+msgid "La conexión no ha vuelto. Si la partida sigue abierta, dale a «Conectar» otra vez: entras por donde mismo entraste."
+msgstr "The connection is not back. If the game is still open, press \"Connect\" again: you go in the same way you did before."
 
 msgid "La de siempre"
 msgstr "The usual look"
@@ -733,8 +736,8 @@ msgstr "List: left"
 msgid "Listo"
 msgstr "Done"
 
-msgid "Llamando a casa de tu amigo. Que no cierre su ventana: suele ser un segundo, pero hay routers que tardan tres minutos."
-msgstr "Calling your friend's house. They shouldn't close their window: it usually takes a second, but some routers take three minutes."
+msgid "Llamando a la otra casa. Que allá no cierren la ventana: suele ser un segundo, pero hay routers que tardan tres minutos."
+msgstr "Calling the other house. They shouldn't close their window: it usually takes a second, but some routers take three minutes."
 
 msgid "Llegaste"
 msgstr "You made it"
@@ -847,8 +850,8 @@ msgstr "Music"
 msgid "Nada"
 msgstr "None"
 
-msgid "Nadie contesta. Si tu amigo sigue esperando, entre esas dos casas no hay paso: que hospede otro, o abran el puerto a mano."
-msgstr "Nobody answers. If your friend is still waiting, there is no way through between those two houses: let somebody else host, or forward the port by hand."
+msgid "Nadie contesta. Si allá siguen esperando, entre esas dos casas no hay paso: que hospede alguien más, o abran el puerto a mano."
+msgstr "Nobody answers. If they are still waiting over there, there is no way through between those two houses: let somebody else host, or forward the port by hand."
 
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
 msgstr "No address has been copied. Copy the invitation the host sent you."
@@ -1231,12 +1234,6 @@ msgstr "Olive"
 msgid "Tu IP pública"
 msgstr "Your public IP"
 
-msgid "Tu amigo tiene tu misma dirección. Si está en tu casa, mándale la primera invitación, la de «Hospedar partida»."
-msgstr "Your friend has the same address as you. If they are in your house, send them the first invitation, the one under \"Host a game.\""
-
-msgid "Tu amigo ya está adentro."
-msgstr "Your friend is in."
-
 msgid "Tu balsa lleva un nombre y una cosa en el palo. No ayudan en nada: dan gusto."
 msgstr "Your raft takes one name and one thing on its pole. They're no help at all, just a pleasure."
 
@@ -1300,8 +1297,8 @@ msgstr "One press instead of holding the key"
 msgid "Un toque: el juego le pide al router que deje entrar a tus amigos, y lo cierra cuando acabe la partida."
 msgstr "One press: the game asks your router to let your friends in, and closes it when the game ends."
 
-msgid "Un toque: el juego le pregunta tu IP y le pide que deje entrar al anfitrión mientras jueguen."
-msgstr "One press: the game asks it for your IP and to let the host in while you play."
+msgid "Un toque: el juego le pregunta tu IP y le pide que le abra a la otra casa mientras jueguen."
+msgstr "One press: the game asks it for your IP and to open to the other house while you play."
 
 msgid "Un toque: señalar"
 msgstr "Quick press: point"
@@ -1407,6 +1404,9 @@ msgstr "She's the best-dressed raft in the Straits."
 
 msgid "Ya es tuyo. Con − te devuelven %d puntos."
 msgstr "It's yours. Press − to get %d points back."
+
+msgid "Ya está adentro."
+msgstr "They are in."
 
 msgid "Ya está: al acabar el viaje, %s entra en tus recuerdos."
 msgstr "Done: %s joins your keepsakes when the run ends."
