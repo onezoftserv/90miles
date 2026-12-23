@@ -442,14 +442,15 @@ func add(meter: DataEnums.Meter, amount: float, cause: StringName = &"") -> void
 
 ## el-aire-de-todos: takes `amount` off `meter` now as wear that goes on by itself (an oficio's
 ## manía), not as something the player did: energy worn away neither ends a breather nor starts its
-## wait again ("Catching your breath"), as energy spent does.
+## wait again ("Catching your breath"), as energy spent does. cada-oficio-cumple: Ánimo worn away goes
+## as slowly as the rest of it does for whoever carries the family's photo.
 func wear(meter: DataEnums.Meter, amount: float) -> void:
 	if dead or amount <= 0.0:
 		return
 	if meter == DataEnums.Meter.ENERGY:
 		energy -= amount
 	else:
-		_add_raw(meter, -amount)
+		_add_raw(meter, -amount * (morale_drain_factor if meter == DataEnums.Meter.MORALE else 1.0))
 	_update_states()
 
 

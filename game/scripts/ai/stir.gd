@@ -103,7 +103,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		var gap: float = at.distance_to(creature.position)
 		if not moved or gap > reach_px or reach_px <= 0.0:
 			continue
-		var gain: float = gain_of(rules, body.movement_state) * (1.0 - gap / reach_px)
+		# cada-oficio-cumple: the steps of someone who makes less noise stir it that much less.
+		var gain: float = gain_of(rules, body.movement_state) * Pelea.noise_factor(body) * (1.0 - gap / reach_px)
 		meter += gain * delta
 		if gain > best:
 			best = gain

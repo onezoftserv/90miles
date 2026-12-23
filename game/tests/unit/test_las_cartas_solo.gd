@@ -119,15 +119,15 @@ func test_a_tool_that_steers_takes_a_maestro_into_the_stream() -> void:
 
 func test_a_refused_stream_says_which_tool_it_wants() -> void:
 	# rutas-claras words a refused start. The stream asks for its tools by what they do now, so the
-	# line names that ("Te falta con qué llevar el timón."), not "Ahora no se puede.".
+	# line names that ("Te falta con qué saber dónde queda el Norte…"), not "Ahora no se puede.".
 	var words := HudText.load_default()
 	var steer := ConditionData.new()
 	steer.kind = ConditionData.Kind.HAS_CAPABILITY
 	steer.capability = DataEnums.Capability.STEER
 	var why: Dictionary = RouteRefusal.of_condition(steer)
 	assert_eq(why.get("key"), RouteRefusal.TOOL)
-	assert_eq(RouteRefusal.line(why.get("key"), why.get("ref"), why.get("amount"), words, "es"), "Te falta con qué llevar el timón.")
-	assert_eq(RouteRefusal.line(why.get("key"), why.get("ref"), why.get("amount"), words, "en"), "You need something to steer.")
+	assert_eq(RouteRefusal.line(why.get("key"), why.get("ref"), why.get("amount"), words, "es"), "Te falta con qué saber dónde queda el Norte (con las cartas, aguantas el rumbo).")
+	assert_eq(RouteRefusal.line(why.get("key"), why.get("ref"), why.get("amount"), words, "en"), "You need something to tell where north is (with the charts, you hold the course).")
 	steer.negate = true
 	assert_eq(RouteRefusal.of_condition(steer).get("key"), RouteRefusal.NOT_NOW, "a tool you must not carry has no line")
 	var body := _run()

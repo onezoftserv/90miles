@@ -214,8 +214,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"ramon_la_nasa_done_teach"
 speaker_id = &"ramon"
-text_es = "Y apréndete esto, que no pesa: lo que saques del mar lo abres, le das sal y pa'l sol. Así aguanta el viaje sin candela."
-text_en = "And learn this, it weighs nothing: whatever you take from the sea, you split it, salt it and put it out in the sun. That way it lasts the trip with no fire."
+text_es = "Y apréndete esto, que no pesa: el pescao, la langosta o el cangrejo lo abres y lo curas en su propia sal. Así aguanta el viaje sin candela."
+text_en = "And learn this, it weighs nothing: fish, lobster or crab, you split it and cure it in its own salt. That way it lasts the trip with no fire."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_ramon_la_nasa_done_3"]
@@ -459,8 +459,8 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"ramon_watched_ramon_la_nasa_done_3"
 speaker_id = &"ramon"
-text_es = "Y apréndete esto, bajito: lo que saques del mar lo abres, le das sal y pa'l sol. Así aguanta el viaje sin candela."
-text_en = "And learn this, quietly: whatever you take from the sea, you split it, salt it and put it out in the sun. That way it lasts the trip with no fire."
+text_es = "Y apréndete esto, bajito: el pescao, la langosta o el cangrejo lo abres y lo curas en su propia sal. Así aguanta el viaje sin candela."
+text_en = "And learn this, quietly: fish, lobster or crab, you split it and cure it in its own salt. That way it lasts the trip with no fire."
 
 [sub_resource type="Resource" id="State_watched_ramon_la_nasa_done"]
 script = ExtResource("2_state")

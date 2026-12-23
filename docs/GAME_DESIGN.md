@@ -160,7 +160,7 @@ It counts as changing nothing only when every meter it raises is within 1 point 
 
 **Building the raft** (`island-pressure`, 2026-11-23). The raft's site is built in four stages of 30 s each, by holding E: "Amarrar las cámaras" (2 inner tubes, 1 rope), "Armar el piso" (4 driftwood, 1 rope), "Amarrar la baranda" (2 driftwood, 1 rope) and "Apretar los nudos" (no inputs). Any input can be deposited at any time, but work stops at a stage whose inputs are missing; letting go keeps the work. Each worker pays 1 energy and 0.25 thirst per second worked, so the build costs 120 energy alone (60 for a Mecánico at 2×), more than a full bar: a solo builder eats coconuts mid-build. With no energy the work goes on at a quarter speed and costs only thirst (owner, 2026-11-24), so a builder who runs out of food is slowed, never stranded. Two players holding finish a stage in half the time, or one builds while the other gathers.
 
-**Mending the raft** (`island-stop`). Any built raft still on the island can be mended at its work point, on its land side. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico), gives +35 integrity (`tuning-pass-1`, 2026-12-10; it was +20, and a lone winning run took 13 mends), never goes above the raft's maximum, and can be repeated.
+**Mending the raft** (`island-stop`). Any built raft still on the island can be mended at its work point, on its land side. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico, half again with the pliers in hand), gives +35 integrity (`tuning-pass-1`, 2026-12-10; it was +20, and a lone winning run took 13 mends), never goes above the raft's maximum, and can be repeated.
 - There is one job on a raft at a time. Anyone deposits into it and anyone works it.
 - A launch ends an unfinished job and gives the deposits back.
 - A raft at 30 integrity or more can always sail on at once. Its prompt shows its integrity and warns below 50; below 30 the launch is refused ("La balsa no aguanta otro viaje.") until it is mended (`la-travesia`).
@@ -250,11 +250,11 @@ Each player picks a background at the start (`oficio-cierto`, 2026-12-12: "Jugar
 | Background | Starts with | Skill |
 | --- | --- | --- |
 | Pescador | Fishing line | Fishing: faster catches, better luck at the trap |
-| Mecánico | Pliers, 4 nails | Building: rafts, mends and fittings at twice the speed |
+| Mecánico | Pliers, 4 nails | Building: rafts, mends, fittings and every other repair (a boat, a well, a generator) at twice the speed |
 | Médico | 2 aloe, 2 rags | Medicine: better healing; in good spirits, talks the guards round after a capture, once a run |
 | Maestro | Nautical charts | Navigation: holds the course at sea; in good spirits, talks the guards round after a capture, once a run |
 | Músico | Coconut maracas | Morale: songs on the maracas lift the party |
-| Ex-militar | Machete | Stealth and combat: a second longer to spot, fights carry half as far, hits harder |
+| Ex-militar | Machete | Stealth and combat: a second longer to spot, fights and forced locks carry half as far, steps stir animals half as much, hits harder |
 
 The kit is handed once, as the run sets the background (a rejoin hands nothing). The Pescador's knife of the first design stays the sandbar's first find; the Maestro's notebook and the Músico's guitar were never built, so they carry the charts and the maracas. El Recomendado, opened by a landed run, starts with nothing.
 
@@ -312,14 +312,14 @@ Decided: multiple endings, based on who you saved and how.
 
 | Outcome | Ending |
 | --- | --- |
-| Everyone you met made it (at least one companion met) | *Todos.* The whole group walks up the beach together. |
-| Two or more survivors, but not *Todos* (someone you met was lost, or nobody was met) | *Los que llegamos.* Reunion on the pier; a chair stays empty. |
+| Everyone who came along made it (at least one companion joined; somebody met and left where they were is no loss) | *Todos.* The whole group walks up the beach together. |
+| Two or more survivors, but not *Todos* (someone who came along was lost, or nobody joined) | *Los que llegamos.* Reunion on the pier; a chair stays empty. |
 | Only one survivor (any party size, solo included) | *Solo.* A long silent walk. A phone call home. |
 | Whole party captured on the final crossing | *Devuelto.* Fade on the deck of the cutter. Ends the run as a loss (counts as a death) and unlocks a keepsake. |
 | Secret: Yunior reaches land | *El Niño.* A different voice reads the credits. |
 | The whole living party sits in the empty chair at the storm key's family's house | *Los que se quedan.* They live there. No landing and no loss. |
 
-Survivors are the players and companions who reach land. The first match wins, in this order: *Devuelto*, *Los que se quedan*, *El Niño*, *Solo*, *Todos*, *Los que llegamos*. A solo player who met nobody gets *Solo*; one who brings a companion to land can get *Todos*.
+Survivors are the players and companions who reach land. The first match wins, in this order: *Devuelto*, *Los que se quedan*, *El Niño*, *Solo*, *Todos*, *Los que llegamos*. A solo player who brought nobody gets *Solo*; one who brings a companion to land can get *Todos*.
 
 **Los que se quedan** (`los-que-se-quedan`, 2026-12-22). Rosita asks the party to stay, and they can. Once the hurricane has passed and someone has slept a day in the family's bed, the empty chair on the porch takes a 4 s hold ("Quedarse a vivir aquí (se acaba el viaje)"). In co-op it takes every living player's own hold, and walking away takes the word back. The run counts and banks its islands' points, but the Experiencia level does not move: it is neither a win nor a death. Every companion alive has a line at the table and whoever was lost leaves a plate that stays full. The epilogue lines below do not show in it.
 
@@ -347,7 +347,7 @@ Permadeath per run: a solo death ends it, and in co-op it ends when everybody is
 | Casete de son | Plays a *son* without a Músico, once a day | Land as a Músico |
 | Pelota firmada | Ánimo +10 to everyone near when thrown, once a day | Yusnavy reaches land |
 | Llave del almendrón | Building ×1.2 for the holder | Cross once by the almendrón |
-| Pluma de galleguito | Gulls never steal from the holder (island gulls and the final galleguito) | Be returned (*Devuelto*) once |
+| Pluma de galleguito | Gulls never take what the holder carries (island gulls and the final galleguito); food on the ground is anybody's | Be returned (*Devuelto*) once |
 
 ### Difficulty and carry-over ("Experiencia")
 

@@ -200,8 +200,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_stop_3_1"), SubRes
 script = ExtResource("3_dl")
 id = &"libreta_stop_4_1"
 speaker_id = &"player"
-text_es = "La balsa cruje de noche como la cama de mi abuela. Las dos aguantan más de lo que parece."
-text_en = "The raft creaks at night like my abuela's bed. Both hold more than you'd think."
+text_es = "Los huesos me crujen de noche como la cama de mi abuela. Aguantan, igual que ella, más de lo que parece."
+text_en = "My bones creak at night like my abuela's bed. Both hold more than you'd think."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_2"]
 script = ExtResource("3_dl")
@@ -214,8 +214,8 @@ text_en = "I dreamed of a pan con bistec. I woke up chewing the rope."
 script = ExtResource("3_dl")
 id = &"libreta_stop_4_3"
 speaker_id = &"player"
-text_es = "Le hablo a la balsa desde ayer. Lo malo es que tiene razón en casi to'."
-text_en = "I've been talking to the raft since yesterday. The bad part is she's right about nearly everything."
+text_es = "Le hablo al mar desde ayer. Lo malo es que tiene razón en casi to'."
+text_en = "I've been talking to the sea since yesterday. The bad part is it's right about nearly everything."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_4"]
 script = ExtResource("3_dl")
@@ -282,8 +282,8 @@ text_en = "At night there's a glow to the north that isn't the moon. I won't wri
 script = ExtResource("3_dl")
 id = &"libreta_stop_6_3"
 speaker_id = &"player"
-text_es = "Me queda un cuarto de camino y media balsa. Las cuentas no dan. Allá atrás nunca dieron, y aquí 'toy."
-text_en = "I've got a quarter of the way left and half a raft. The numbers don't add up. Back there they never did, and here I am."
+text_es = "Me queda un cuarto de camino y ni un cuarto de fuerzas. Las cuentas no dan. Allá atrás nunca dieron, y aquí 'toy."
+text_en = "A quarter of the way left, and less than that of me. The numbers don't add up. Back there they never did, and here I am."
 
 [sub_resource type="Resource" id="Line_libreta_stop_6_4"]
 script = ExtResource("3_dl")
@@ -316,8 +316,8 @@ text_en = "Water on every side and not a drop. The sea is the biggest bodega I'v
 script = ExtResource("3_dl")
 id = &"libreta_other_3"
 speaker_id = &"player"
-text_es = "Amarré la balsa otra vez. Los nudos y yo ya nos tuteamos."
-text_en = "Lashed the raft again. The knots and I are on first-name terms now."
+text_es = "Amarré to' lo mío otra vez. Los nudos y yo ya nos tuteamos."
+text_en = "Tied up my things again. The knots and I are on first-name terms now."
 
 [sub_resource type="Resource" id="Line_libreta_other_4"]
 script = ExtResource("3_dl")
@@ -376,8 +376,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_worn_1"), SubResou
 script = ExtResource("3_dl")
 id = &"libreta_mourning_1"
 speaker_id = &"player"
-text_es = "Hoy somos menos en la balsa. Remé por su lado también. Hasta la bronca por el remo se extraña."
-text_en = "There are fewer of us on the raft today. I rowed their side too. I even miss the fights over the oar."
+text_es = "Hoy somos menos. Hice lo suyo y lo mío. Hasta la bronca por quién se levantaba primero se extraña."
+text_en = "There are fewer of us today. I did their chores and mine. I even miss the fights over who got up first."
 
 [sub_resource type="Resource" id="Line_libreta_mourning_2"]
 script = ExtResource("3_dl")
