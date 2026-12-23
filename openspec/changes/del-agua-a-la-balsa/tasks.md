@@ -18,3 +18,4 @@
 - [x] 16. A raft in tow goes down with its boat (`CrossingWreck.drag_under`, `CrossingTowLook`), with a test in `test_a_remolque_solo.gd`; and the drift gauge's test no longer hangs on how fast the computer draws
 - [x] 17. The tide that comes up round somebody who stands still takes their name down with their head; a test in `test_del_agua_segunda_mirada_solo.gd`
 - [x] 18. Who turns: the launch and the jet ski from the stern and the bow (`patrol_boat_ends.png`, `jet_ski_ends.png`, `PatrolLook.view`), a front view for the dogs, the hutía, the rat, the iguana and El Viejo; two tests in `test_del_agua_segunda_mirada_solo.gd`
+- [x] 19. What goes over the side flies, splashes, floats at its water line and sinks (`AdriftPoint`); three tests in `test_adrift_point.gd`

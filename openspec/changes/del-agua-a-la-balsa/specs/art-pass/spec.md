@@ -233,6 +233,14 @@ On each peer, a structure (a palm, a fire, a rain catcher, a raft and its site) 
 - **WHEN** the hut comes onto the screen
 - **THEN** it is open round the crab in that frame
 
+### Requirement: What goes over the side is seen to go
+What a rider throws over, or lets go of as they fall in, SHALL fly out of their hands in an arc to where it floats, in 0.36 s, over the deck and whoever stands on it, and throw up the water where it falls. Afloat it SHALL be drawn down to its water line with a ring round it. Through its last 2 s it SHALL go under in whole pixels until nothing is left, and never blink. It SHALL follow the crossing's clock, so every peer draws the same and one who comes later finds it afloat. When and by whom it can be taken does not change. Solo the same.
+
+#### Scenario: Solo, making room
+- **GIVEN** a solo player, offline, on the raft with a full bag
+- **WHEN** they throw a coconut over the side
+- **THEN** it flies astern, splashes, floats in a ring and, if nobody takes it, sinks little by little
+
 ### Requirement: A raft in tow goes down with its boat
 When a boat breaks that a player has seen towing the party's raft, that player's screen SHALL not lose the raft in a frame: it stays where it lay for 0.9 s while its two ropes shorten, dragged down after the boat, then goes under by one end in 1.6 s, and the water boils where it went. It is drawing only: the raft is lost in the instant the boat breaks, and nobody can climb onto it. A player who comes in after that sees none of it. With exactly 1 player, offline, it is the same.
 
