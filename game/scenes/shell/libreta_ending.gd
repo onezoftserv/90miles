@@ -307,10 +307,22 @@ func _write_caption(page: Dictionary, first: bool) -> void:
 		_scene_title.text = page.get("text", "")
 		return
 	var line: VBoxContainer = _entry(page)
-	(line.get_child(-1) as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var words := line.get_child(-1) as Label
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# renglones-parejos: its rows about as long as each other, never a full row over a single word.
+	words.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	words.custom_minimum_size.x = Letra.label_px(words.text, caption_text_px())
+	words.size.x = words.custom_minimum_size.x
 	_scene_lines.add_child(line)
 	while _scene_lines.get_child_count() > CAPTION_LINES:
 		_scene_lines.get_child(0).free()
+
+
+## renglones-parejos: how wide a line of the caption may be: the caption without its edges.
+func caption_text_px() -> float:
+	var margin := caption.get_child(0) as MarginContainer
+	return CAPTION_PX[Letra.size] - caption.get_theme_stylebox(&"panel").get_minimum_size().x \
+			- margin.get_theme_constant(&"margin_left") - margin.get_theme_constant(&"margin_right")
 
 
 # las-estampas: the scene is read: the caption goes, the libreta comes and the shade comes down.
