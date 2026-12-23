@@ -84,6 +84,8 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: consignas.png (ten pieces of wall, 36x32 each, one for each slogan of las-consignas: a word of it on a band of paint, broken its own way, and its mark in charcoal; painted by tools/art/trastos.py; invented slogans, no real one's design) and sign_muros.png (three lower ones, 32x22, whose slogan somebody answered in charcoal).
 
+Work: 90 Millas things left inland (la-que-no-salio)
+Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: la_que_no_salio.png, la_maleta.png and la_capsula.png (painted whole by tools/art/tierra_adentro.py, the raft with the pieces of tools/art/rafts.py; run it again to change them).
