@@ -12,6 +12,8 @@ const STANDARD_PATH: String = "res://resources/habladera_tuning.tres"
 ## One of a group of people who talk (the other balseros) plays the group's instrument this much higher or
 ## lower, by their place in it, so two who argue are two.
 @export var mate_pitches: PackedFloat32Array = PackedFloat32Array([1.0])
+## los-pasos-ajenos: how much higher a player talks while they walk as a crab.
+@export var crab_pitch: float = 1.5
 ## The most notes of a line heard over a head: the start of it, and how it ends. The panel says it all.
 @export var call_notes: int = 8
 ## The most people heard talking over their heads at once; a new one takes the oldest's place.
