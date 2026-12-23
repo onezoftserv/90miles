@@ -179,8 +179,8 @@ func test_a_rock_meets_the_bow_when_it_hits_and_goes_round() -> void:
 	_run(crossing, 4.9)
 	assert_signal_not_emitted(hits, "struck")
 	var look: Dictionary = CrossingArt.hazard_look(crossing, rock)
-	var bottom: float = float(look["at"].y) + 16.0 + hits.shift_of(crossing, rock).y
-	assert_between(bottom - (crossing.deck_center().y - 16.0), -4.0, 6.0, "its foot at the bow, not under the planks")
+	var bottom: float = float(look["at"].y) + (look["texture"] as Texture2D).get_height() + hits.shift_of(crossing, rock).y
+	assert_between(bottom - CrossingRide.drawn_rect(crossing, 0).position.y, -4.0, 6.0, "its foot at the bow, not under the planks")
 	assert_eq(hits.shift_of(crossing, by), Vector2.ZERO, "one that goes by is drawn where it is")
 	var place: Vector2 = crossing.beat_center(rock)
 	_run(crossing, 0.2)
@@ -196,6 +196,49 @@ func test_a_rock_meets_the_bow_when_it_hits_and_goes_round() -> void:
 	_run(crossing, 2.0)
 	assert_true(hits.throws.is_empty(), "all of it has fallen")
 	assert_signal_emit_count(hits, "struck", 1)
+
+
+## la-balsa-de-verdad: the hulls are drawn wider than the rules' deck. What the rules let by is drawn clear of the
+## picture, and drifts there and back so slowly that no one sees it.
+func test_what_goes_by_never_slides_over_the_picture() -> void:
+	for route: StringName in [&"raft", &"fishing_boat", &"almendron"] as Array[StringName]:
+		var rock := _lane(6.0, K.ROCK, 3) as CrossingBeat
+		var crossing := _make(route, [rock] as Array[RefCounted])
+		var hits := CrossingHits.of(crossing)
+		var hull: Rect2 = CrossingRide.drawn_rect(crossing, 0)
+		var last: Array[float] = [0.0]
+		for i: int in roundi(9.0 / STEP_S):
+			crossing.advance(STEP_S)
+			_draw(crossing, STEP_S)
+			var shift: Vector2 = hits.shift_of(crossing, rock)
+			assert_eq(shift.y, 0.0)
+			if absf(shift.x - last[0]) > 1.5:
+				fail_test("%s: it jumps from %s to %s at %s" % [route, last[0], shift.x, crossing.elapsed_s])
+				return
+			last[0] = shift.x
+			var at: Vector2 = crossing.beat_center(rock) + shift
+			if absf(crossing.elapsed_s - rock.time_s) < 0.8:
+				assert_gte(at.x - 16.0, hull.end.x, "%s: clear of the picture" % route)
+		assert_eq(crossing.integrity.value, 100.0, "%s: the rules let it by" % route)
+		assert_eq(last[0], 0.0, "%s: and it is back in its place" % route)
+
+
+## The broken hull is drawn by the deck's own shader, a raft in two halves, and none of it is left once it is under.
+func test_a_wreck_is_the_hull_itself_in_the_pieces_it_breaks_into() -> void:
+	for row: Array in [[&"raft", 2], [&"tabla", 2], [&"fishing_boat", 1], [&"turtle", 1]]:
+		var crossing := _make(row[0])
+		_run(crossing, 0.2)
+		crossing.hit_vessel(400.0)
+		_run(crossing, 0.3)
+		var wreck := crossing.get_node("Wreck") as CrossingWreck
+		assert_eq(wreck.losses.size(), 1, String(row[0]))
+		assert_eq(wreck.losses[0].parts.size(), int(row[1]), "%s breaks into" % row[0])
+		for part: Sprite2D in wreck.losses[0].parts:
+			assert_true(part.material is ShaderMaterial, "it goes under the water line")
+		_run(crossing, 6.0)
+		assert_eq(wreck.losses.size(), 0)
+		await wait_physics_frames(2)
+		assert_eq(wreck.get_child_count(), 0, "%s: gone" % row[0])
 
 
 func test_each_blow_is_told_by_its_name_and_debris_comes_apart() -> void:

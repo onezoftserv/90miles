@@ -10,7 +10,7 @@ v2 comes after v1 on Windows and 1.5 on Android (owner, 2026-12-22). Until then 
 
 ## Changes already written
 
-One row, one pull request to build it. The two tables do not wait for each other. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
+One row is one pull request to build it, except `y-la-balsa` (two), `felo-y-el-tareco` (three) and `el-amarillo` (two); their task lists say where each one ends. The two tables do not wait for each other. Before starting any of them, check its file names against main: they were written against the code of 2026-12-22.
 
 ### New content
 
@@ -19,6 +19,9 @@ One row, one pull request to build it. The two tables do not wait for each other
 | 1 | `quien-es-el-ultimo` | A run never opens like the one before, and what has not come out for a long time gets its turn | Nothing |
 | 2 | `vecinos-de-mar` | In every second run somebody comes alongside on one of the first two crossings and asks for one small thing | `quien-es-el-ultimo` |
 | 3 | `y-la-balsa` | In every second run, on island 3 or 4, a clerk impounds your raft or a man sells it: wait, pay, or leave another way | `quien-es-el-ultimo`, `vecinos-de-mar` |
+| 4 | `felo-y-el-tareco` | In every second run, on island 1, a man whose business has just been closed and the enormous thing it left him: drag it to the raft, tie it, and cross with a toilet | `quien-es-el-ultimo`, `vecinos-de-mar`, `y-la-balsa` |
+| 5 | `el-amarillo` | In every second run, a man in yellow beside the arrow reads you the small print of each heading: much shorter with two sharks more, or no sharks and longer, or behind a cruise ship | `y-la-balsa`, `felo-y-el-tareco` |
+| 5 | `a-mano-alzada` | With friends, where he is, the heading is voted by a show of hands, and always approved unanimously. A tie goes to whoever lost on an island before | `el-amarillo` |
 | 8 | `vecinos-que-vuelven` | Two more neighbours, whom you find again on the next beach | `vecinos-de-mar` |
 | 9 | `se-vende-balsa` | Leave a raft behind and the next island has a man with a sign, selling it | `y-la-balsa` |
 

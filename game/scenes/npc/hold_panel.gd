@@ -13,6 +13,10 @@ extends Control
 
 signal opened
 signal closed
+## los-avisos, sound only (MenuSounds): the highlight moved, a row was chosen, the player shut the window.
+signal moved
+signal chosen
+signal dismissed
 
 ## The room of the tallest window; the crafting list's too.
 const RECT: Rect2 = Rect2(4.0, 154.0, 284.0, 148.0)
@@ -40,6 +44,8 @@ const UP_ACTION: StringName = &"list_up"
 const DOWN_ACTION: StringName = &"list_down"
 ## A press this soon after the window opens is the press that opened it: it chooses nothing.
 const SKIP_AFTER_S: float = 0.2
+## Every window that is open now is in this group (HandSounds: a thing put away here was not broken).
+const OPEN_GROUP: StringName = &"hold_panels_open"
 
 var session: CoopSession = null
 var hud: RunHud = null
@@ -197,6 +203,7 @@ func close() -> void:
 	_open = false
 	visible = false
 	anchor = null
+	remove_from_group(OPEN_GROUP)
 	closed.emit()
 
 
@@ -208,6 +215,7 @@ func _start(at: Node2D, reach: float) -> bool:
 	anchor = at
 	reach_px = reach
 	_open = true
+	add_to_group(OPEN_GROUP)
 	_open_s = 0.0
 	_hold()
 	_refresh()
@@ -242,15 +250,17 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
+		dismissed.emit()
 	elif event.is_action_pressed(UP_ACTION):
-		_tick()
 		_move(-1)
+		moved.emit()
 	elif event.is_action_pressed(DOWN_ACTION):
-		_tick()
 		_move(1)
+		moved.emit()
 	elif event.is_action_pressed(INTERACT_ACTION):
 		if _open_s >= SKIP_AFTER_S:
 			_choose()
+			chosen.emit()
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -259,11 +269,6 @@ func _input(event: InputEvent) -> void:
 ## The rows' texts and colours, from the state now.
 func _refresh() -> void:
 	pass
-
-
-# el-ambiente: a tick as the highlight moves, as in the crafting list.
-func _tick() -> void:
-	AudioManager.play_sfx(&"ui_tick")
 
 
 ## Up (-1) or down (1).

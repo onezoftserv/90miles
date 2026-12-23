@@ -104,6 +104,7 @@ var _dive: WeakRef = null
 ## cada-cayo-suena: this peer's phase of the day; tests replace it.
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
 var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
+var norte_source: Callable = func() -> int: return WeatherManager.sky.norte
 # Seconds until each speaking place is heard again (instance id of its PlaceVoice's owner -> seconds).
 var _gaps: Dictionary[int, float] = {}
 var _dice := RandomNumberGenerator.new()
@@ -661,10 +662,10 @@ func _speak(key: int, voice: PlaceVoice, at: Vector2, delta: float, from: Varian
 			_place(voice.sound_id, at, level_db + linear_to_db(reach))
 
 
-# la-candela-y-el-ciclon: whether a wind blows on the island now (a breeze, a squall, a hurricane).
+# la-candela-y-el-ciclon: whether a wind blows on the island now (a breeze, a squall, a hurricane, the norte).
 func _windy() -> bool:
 	var weather: StringName = weather_source.call()
-	return RunAmbience.is_squall(weather, _sounds()) or RunAmbience.is_breeze(weather, _sounds())
+	return int(norte_source.call()) > 0 or RunAmbience.is_squall(weather, _sounds()) or RunAmbience.is_breeze(weather, _sounds())
 
 
 func _is_loop(id: StringName) -> bool:

@@ -166,6 +166,25 @@ SPEC_IDS = {
     "coco_thud", "night_falls", "casuarinas", "cave_drip", "great_lamp", "fire_crackle", "fire_catch",
     "fire_feed", "fire_stamp", "fire_low", "roast_ready", "sizzle_on", "pot_stir", "pot_bubble",
     "well_down", "well_up",
+    # 2026-12-22, change las-manos-suenan: what hands do: a hammer, a saw, a machete in the mangrove, water poured and scooped, a gulp, a bandage, a net, a spear and what they bring up or do not, a find under the sand, a chest, a lock's dials, a thing set down, handed over, broken or with no room, a flare, a heavy load, maracas, a wall coming down, a hat gone with the wind; and a body diving, coming up and lying down.
+    "work_hammer", "work_saw", "machete_cut", "water_pour", "sea_scoop", "drink_gulp", "bandage",
+    "care_done", "dive_under", "come_up", "lie_down", "maracas", "wall_fall", "tool_break", "hat_off",
+    "find_box", "net_cast", "spear_jab", "fish_landed", "empty_try", "caught_small", "net_over",
+    "chest_open", "dial_tick", "lock_wrong", "lock_give", "put_down", "hand_over", "bag_full",
+    "flare_throw", "heavy_lift", "heavy_drag", "heavy_drop",
+    # 2026-12-22, change los-avisos: what the menus, the alarms and the prizes sound like: buttons, the map, a window of choices, the lobby and the start of the trip; hunger, health, tiredness, the sun, no breath, a wound and its cure, a theft, a friend or oneself down, dead and up again, the crabs' raid and its end, night near, a dead friend's gust; a skill, a recipe, a feat, a boss, a new animal, a promise, a favour, a companion, a way off, a page, what the guards keep, and the prizes of the summary.
+    "ui_move", "ui_slide", "ui_toggle", "ui_press", "ui_back", "map_open", "map_close", "choice_open",
+    "begin_trip", "seat_in", "seat_out", "ping_mark", "way_found", "take_away", "mate_down",
+    "self_down", "last_stand", "died", "back_up", "hunger_low", "health_low", "tired_low", "sun_dizzy",
+    "out_of_breath", "robbed", "raid_near", "raid_over", "night_near", "anima_gust", "bleed_start",
+    "belly_turn", "all_better", "fresh_page", "skill_up", "recipe_new", "feat_done", "boss_won",
+    "album_new", "promise_made", "promise_kept", "favour_done", "party_join", "party_gone", "prize",
+    "prize_big",
+    # 2026-12-22, change la-guardia-y-los-bichos: the guards and the animals that had no voice or somebody else's: a soldier's whistle, his grip and getting free, the eye that fills, the patrol's two calls, being hidden, a chase that is over; the crocodile, the feral dogs' howl, a dog before it darts and one that takes to you, the nest and the colony stirring and at rest, crabs marching and giving up, the laughing gull, the pelican, wings over a line, the bush bird, the booby, the manchineel, a grip that squeezes, and the informer's saucepan.
+    "guard_whistle", "guard_grab", "guard_free", "eye_fill", "patrol_alert", "patrol_calm", "croc_rise",
+    "croc_snap", "pack_howl", "dog_huff", "dog_wag", "nest_stir", "crab_quit", "crabs_march",
+    "colony_stir", "colony", "gull_laugh", "pelican_plunge", "gulp_wings", "bird_chirp", "booby_honk",
+    "manchineel", "squeeze", "informer_call", "lost_them", "hidden",
 }
 
 

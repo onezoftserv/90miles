@@ -28,6 +28,8 @@ signal player_disconnected(peer_id: int)
 signal player_removed(peer_id: int, last_position: Vector2)
 ## Client: the host went away; the session has ended and its players are gone.
 signal host_lost
+## me-estan-llamando, a client: the host's phone stopped the game for everybody (`host_away`), or lets it go on.
+signal host_away_changed
 ## A quick-chat phrase is shown over `peer_id`'s player (on every peer).
 signal quick_chat_shown(peer_id: int, slot: int)
 ## mira-pa-lla: `peer_id`'s player points at `at` (session coordinates), on every peer.
@@ -110,6 +112,8 @@ signal noise_heard(position: Vector2, source: StringName)
 ## the host as it sets it (offline too), on a client as the host's message about it arrives; never for
 ## the whole set a joiner receives. The note label reads the line the flag carries (HudText.flag_lines).
 signal run_flag_set_live(id: StringName)
+## los-avisos: every peer: a feat of the party was told (FeatLines key), for the libreta and for the ear.
+signal feat_heard(key: StringName)
 
 ## LOBBY gathers names and spawns nobody; RUN spawns every player (and every joiner at once).
 enum Phase {
@@ -148,6 +152,9 @@ const SHOO_INTERVAL_S: float = 0.25
 const HOST_GIVEN_UP_S: float = NetPeers.TIMEOUT_MAX_MS / 1000.0
 ## A dropped client's player stays downed this long before it is removed.
 const DISCONNECT_DOWNED_S: float = 90.0
+## me-estan-llamando: the wait for a phone that said it was leaving the game (a call, another app): the host's
+## for a player, whose body stays that long instead, and everybody's for a host.
+const AWAY_S: float = 180.0
 ## A connected peer that sends no join request within this time is disconnected.
 const JOIN_TIMEOUT_S: float = 10.0
 ## An intent may claim at most this much time (one slow frame).
@@ -305,6 +312,9 @@ var _fechorias_told: Dictionary[int, PackedInt32Array] = {}
 var _dropped: Dictionary[int, float] = {}
 # amigo-sin-senal: the host's count of each client's silence; on a client, seconds to its next sign of life.
 var _line: LineWatch = LineWatch.new()
+## me-estan-llamando, a client: the host's phone said that it was leaving the game and has not come back.
+var host_away: bool = false
+var _patience: LinePatience = LinePatience.new()
 var _beat_left_s: float = 0.0
 ## Host: seconds left for each connected peer to send its join request.
 var _awaiting: Dictionary[int, float] = {}
@@ -721,19 +731,24 @@ func _reclaim(old_peer: int, new_peer: int) -> bool:
 	_dropped.erase(old_peer)
 	_line.forget(old_peer)
 	reclaimed.net.net_dropped = false
+	reclaimed.net.net_away = false
 	_limits.erase(old_peer)
 	_limits[new_peer] = PeerLimits.new()
 	_rebind_body(old_peer, new_peer)
-	# Down only because the client dropped: it stands again. Meters that downed it keep it down.
-	var meters := reclaimed.meters
-	if not (meters.downed or meters.last_stand or meters.dead):
-		reclaimed.set_downed(false)
+	_stand_again(reclaimed)
 	PeerBook.move(_returned, old_peer, new_peer)
 	rebind_player.rpc(old_peer, new_peer)
 	# lo-que-se-perdio: the flags first, as for a joiner (_admit).
 	_send_run_flags(new_peer)
 	receive_world_state.rpc_id(new_peer, join_state())
 	return true
+
+
+# Down only because the client dropped: it stands again. Meters that downed it keep it down.
+func _stand_again(player: PlayerBody) -> void:
+	var meters := player.meters
+	if not (meters.downed or meters.last_stand or meters.dead):
+		player.set_downed(false)
 
 
 # Every peer: the body of `old_peer` now belongs to `new_peer` (the name goes with it).
@@ -874,6 +889,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			_dropped.erase(peer_id)
 			_remove_player(peer_id)
+			# Away and not gone: nobody is left for that connection to play.
+			_close_peer(peer_id)
 
 
 ## Whether `peer_id` dropped and its player is waiting out the countdown. The host owns the
@@ -894,6 +911,65 @@ func is_silent(peer_id: int) -> bool:
 	return player != null and player.net.net_silent and not is_dropped(peer_id)
 
 
+## me-estan-llamando: whether `peer_id` is dropped because their phone said so (a call, another app). Every peer
+## agrees, as with `is_dropped`.
+func is_away(peer_id: int) -> bool:
+	var player := body(peer_id)
+	return player != null and player.net.net_away and is_dropped(peer_id)
+
+
+## me-estan-llamando: this peer's phone is about to stop the game (`away`), or lets it go on: it says so at once,
+## for after this frame it may say nothing more. Nobody is told solo.
+func say_away(away: bool) -> void:
+	var line: MultiplayerPeer = multiplayer.multiplayer_peer
+	if line == null or line.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED or multiplayer.get_peers().is_empty():
+		return
+	if multiplayer.is_server():
+		_patience.wait(line, away)
+		receive_host_away.rpc(away)
+	else:
+		receive_away.rpc_id(HOST_ID, away)
+	NetPeers.send_now(line)
+
+
+# Host: `sender`'s phone took them out of the run, or they are back on the same line. Their body waits as a
+# dropped one does, longer.
+@rpc("any_peer", "call_remote", "reliable")
+func receive_away(away: bool) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	var player := body(sender)
+	if not multiplayer.is_server() or phase != Phase.RUN or player == null:
+		return
+	if away and not _dropped.has(sender):
+		player.net.net_away = true
+		_keep_body(sender, AWAY_S)
+	elif not away and player.net.net_away:
+		if party_full():
+			# Somebody else took the place: as a join that finds the party full.
+			_close_peer(sender)
+			return
+		_dropped.erase(sender)
+		_line.forget(sender)
+		player.net.net_dropped = false
+		player.net.net_away = false
+		_limits[sender] = PeerLimits.new()
+		_stand_again(player)
+
+
+# Client: the run waits for the host's phone.
+@rpc("authority", "call_remote", "reliable")
+func receive_host_away(away: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or away == host_away:
+		return
+	host_away = away
+	_patience.wait(multiplayer.multiplayer_peer, away)
+	var mine := body(multiplayer.get_unique_id())
+	if mine != null:
+		# It stands and waits from now, not once the silence is noticed; and goes on as soon.
+		mine.net.silent_s = PlayerNet.SILENCE_S if away else 0.0
+	host_away_changed.emit()
+
+
 # suelta-al-caer: a client whose host has said nothing for HOST_GIVEN_UP_S hangs up itself, and the poll
 # tells everyone as it does when the host hangs up (`_on_server_disconnected`). ENet asks again after twice as
 # long each time, so after a line that stuttered it could take over a minute to say so, of the 90 s the
@@ -912,6 +988,7 @@ func _step_line(delta: float) -> void:
 	var line: MultiplayerPeer = multiplayer.multiplayer_peer
 	if line == null or line.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
+	_patience.step(line, delta)
 	if multiplayer.is_server():
 		_line.step(delta)
 		for peer_id: int in _bodies:
@@ -920,7 +997,10 @@ func _step_line(delta: float) -> void:
 		return
 	_beat_left_s -= delta
 	var mine := body(multiplayer.get_unique_id())
-	if mine != null and mine.net.waits_for_host() and mine.net.silent_s >= HOST_GIVEN_UP_S:
+	var given_up: bool = mine != null and mine.net.waits_for_host() and mine.net.silent_s >= HOST_GIVEN_UP_S
+	if host_away:
+		given_up = _patience.waited_s >= AWAY_S
+	if given_up:
 		# Once this frame is over: the session is not half a client and half offline in the middle of it.
 		_give_host_up.call_deferred(line)
 		return
@@ -2022,6 +2102,8 @@ func tell_feat(key: StringName) -> void:
 @rpc("authority", "call_local", "reliable")
 func hear_feat(key: StringName) -> void:
 	var line: DialogueLineData = FeatLines.standard().line_for(key)
+	if line != null:
+		feat_heard.emit(key)
 	# By path, not by class: naming the libreta keeper's class here closes a preload cycle through
 	# the island scenes (build_site.tscn came back empty in some load orders).
 	var libreta: Node = get_node_or_null(LIBRETA_PATH)
@@ -2467,15 +2549,19 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		if roster.erase(peer_id):
 			_share_roster()
 		return
+	if body(peer_id) != null and not _dropped.has(peer_id):
+		_keep_body(peer_id, DISCONNECT_DOWNED_S)
+
+
+# Host: `peer_id`'s player is not at the keys: the body stays in the world, down, for `seconds`.
+func _keep_body(peer_id: int, seconds: float) -> void:
 	var dropped := body(peer_id)
-	if dropped == null or _dropped.has(peer_id):
-		return
 	dropped.set_downed(true)
 	dropped.net.net_dropped = true
 	dropped.net.net_silent = false
 	_line.forget(peer_id)
 	_limits.erase(peer_id)
-	_dropped[peer_id] = DISCONNECT_DOWNED_S
+	_dropped[peer_id] = seconds
 	player_disconnected.emit(peer_id)
 
 

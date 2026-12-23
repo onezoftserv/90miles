@@ -6,7 +6,7 @@ extends GutTest
 
 const WHALE: CreatureData = preload("res://resources/creatures/cachalote.tres")
 const TINT_SCENE: PackedScene = preload("res://scenes/world/day_night_tint.tscn")
-const POOLS: Texture2D = preload("res://assets/art/structures/pocetas.png")
+const POOLS: Texture2D = preload("res://assets/art/terrain/pocetas.png")
 
 
 func before_each() -> void:

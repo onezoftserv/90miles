@@ -14,11 +14,15 @@ signal went_under(at: Vector2)
 
 const STEP_S: float = SeaThrows.STEP_S
 const KICK: float = 0.9
-## The frame a broken hull is drawn from, and the row the sea comes up to in it.
+## The frame a broken hull is drawn from, and the row the sea comes up to in a board's.
 const FRAME: StringName = &"breaking"
-const WATER_ROW: int = 27
-const STRIP_PX: int = 4
+const BOARD_WATER_ROW: int = 43
+## Of every px a hull goes under, how much of it is seen as the hull going down; the rest is the sea coming up
+## over it from the stern.
+const SLIDE: float = 0.25
 const FOAM: Color = Color("cbdbfc")
+## The ripple round a hull going down: the deck's own (`Deck` in crossing.tscn).
+const HULL_FOAM: Color = Color("8fe0f0")
 const BREAK: Color = Color("45283c")
 ## `restos.png`: its frames, one size, and which is which.
 const PIECES: int = 6
@@ -54,8 +58,13 @@ class Loss:
 	extends RefCounted
 	var index: int = 0
 	var center: Vector2 = Vector2.ZERO
-	var texture: Texture2D = null
 	var going: Going = null
+	## What of the hull touches the water, from its center in px (DeckArt.hull).
+	var hull: Rect2 = Rect2()
+	## The sprites drawing it: the whole hull, or its two halves, west and east (a board's nose and tail).
+	var parts: Array[Sprite2D] = []
+	## The row of each of their frames that the sea comes up to.
+	var water_rows: PackedInt32Array = PackedInt32Array()
 	var age_s: float = 0.0
 	var under: bool = false
 
@@ -117,6 +126,7 @@ func step(delta: float) -> void:
 		loss.age_s += delta
 		if not loss.under and loss.age_s >= loss.going.wait_s + loss.going.sink_s:
 			loss.under = true
+			_free_parts(loss)
 			went_under.emit(loss.center)
 	losses = losses.filter(func(loss: Loss) -> bool: return loss.age_s < loss.going.wait_s + loss.going.sink_s + BOIL.size() * BOIL_HOLD * STEP_S)
 	if not crossing.can_refloat():
@@ -128,11 +138,13 @@ func step(delta: float) -> void:
 	var now: int = floori(_clock_s / STEP_S)
 	if now != _drawn or (losses.is_empty() and afloat.is_empty()):
 		_drawn = now
+		for loss: Loss in losses:
+			_sink(loss)
 		queue_redraw()
 
 
 ## How far a hull has gone under `age_s` after it broke, in px, at `share` of its half width from its middle
-## (-1 west, 1 east) and `deep` px of it over the water.
+## (-1 west, 1 east) and `deep` px of it over the water. A hull that parts leads at its broken middle.
 static func sunk_px(going: Going, age_s: float, share: float, deep: float) -> int:
 	var gone: float = floorf(maxf(age_s - going.wait_s, 0.0) / STEP_S) * STEP_S / going.sink_s
 	var lead: float = going.lead_px * (share + 1.0) / 2.0 if going.lead_px >= 0.0 else -going.lead_px * (1.0 - share) / 2.0
@@ -144,8 +156,8 @@ static func sunk_px(going: Going, age_s: float, share: float, deep: float) -> in
 
 func _draw() -> void:
 	for loss: Loss in losses:
-		if not loss.under:
-			_draw_hull(loss)
+		if not loss.under and loss.going.part_px > 0.0 and loss.parts.size() == 2 and loss.water_rows[0] == loss.water_rows[1]:
+			_draw_break(loss)
 		_draw_boil(loss)
 	for piece: Piece in afloat:
 		_draw_piece(piece)
@@ -156,9 +168,10 @@ func _break_up(crossing: Crossing, index: int) -> void:
 	var loss := Loss.new()
 	loss.index = index
 	loss.center = CrossingRide.hull_rect(crossing, index).get_center()
-	loss.texture = _picture(crossing)
 	loss.going = _going(crossing)
+	_dress(loss, crossing)
 	losses.append(loss)
+	_sink(loss)
 	var hits := CrossingHits.of(crossing)
 	if hits != null and loss.going.part_px > 0.0:
 		var wide: float = CrossingRide.hull_rect(crossing, index).size.x
@@ -187,6 +200,8 @@ func _break_up(crossing: Crossing, index: int) -> void:
 # The raft is lashed together and up again: what floated is in it, and the water it brings up runs off.
 func _rise(crossing: Crossing, index: int) -> void:
 	afloat.clear()
+	for loss: Loss in losses:
+		_free_parts(loss)
 	losses.clear()
 	var hits := CrossingHits.of(crossing)
 	if hits != null:
@@ -216,11 +231,76 @@ func _leave(frame: int, at: Vector2, wait_s: float, speed: Vector2, life_s: floa
 	afloat.append(piece)
 
 
-# The breaking frame of the hull this route's riders were on.
-func _picture(crossing: Crossing) -> Texture2D:
+# The sprites of the hull this route's riders were on, as it broke: whole, or cut in two where it parts.
+func _dress(loss: Loss, crossing: Crossing) -> void:
 	var art := StructureArtData.standard()
-	var frames: SpriteFrames = art.board if crossing.is_board_route() else CrossingDeck.frames_for(art, crossing.route)
-	return PropLook.frame_of(frames, FRAME)
+	var board: bool = crossing.is_board_route()
+	var frames: SpriteFrames = art.board if board else art.deck_frames(crossing.route)
+	var texture: Texture2D = PropLook.frame_of(frames, FRAME)
+	var deck: Vector2 = CrossingRide.hull_rect(crossing, loss.index).size
+	loss.hull = DeckArt.hull(frames, Rect2(-deck / 2.0, deck))
+	if texture == null:
+		return
+	var size: Vector2 = texture.get_size()
+	var row: int = BOARD_WATER_ROW if board else DeckArt.water_row(frames, floori(size.y / 2.0 + loss.hull.end.y))
+	if loss.going.part_px <= 0.0:
+		_add_part(loss, texture, Vector2.ZERO, row)
+	elif board:
+		# A board snaps across: its nose and its tail each go down on their own.
+		var middle: float = floorf(size.y / 2.0)
+		_add_part(loss, _cut(texture, Rect2(0.0, 0.0, size.x, middle)), Vector2(0.0, -middle / 2.0), int(middle))
+		_add_part(loss, _cut(texture, Rect2(0.0, middle, size.x, size.y - middle)), Vector2(0.0, middle / 2.0), row - int(middle))
+	else:
+		var half := Vector2(floorf(size.x / 2.0), size.y)
+		_add_part(loss, _cut(texture, Rect2(Vector2.ZERO, half)), Vector2(-half.x / 2.0, 0.0), row)
+		_add_part(loss, _cut(texture, Rect2(Vector2(half.x, 0.0), half)), Vector2(half.x / 2.0, 0.0), row)
+
+
+func _add_part(loss: Loss, texture: Texture2D, from: Vector2, water_row: int) -> void:
+	var sprite := Sprite2D.new()
+	sprite.show_behind_parent = true
+	sprite.position = loss.center + from
+	sprite.material = VesselHull.water(HULL_FOAM)
+	add_child(sprite)
+	VesselHull.show_frame(sprite, texture, water_row)
+	loss.parts.append(sprite)
+	loss.water_rows.append(water_row)
+
+
+static func _cut(texture: Texture2D, region: Rect2) -> AtlasTexture:
+	var piece := AtlasTexture.new()
+	var atlas := texture as AtlasTexture
+	piece.atlas = atlas.atlas if atlas != null else texture
+	piece.region = Rect2(region.position + (atlas.region.position if atlas != null else Vector2.ZERO), region.size)
+	return piece
+
+
+func _free_parts(loss: Loss) -> void:
+	for part: Sprite2D in loss.parts:
+		part.queue_free()
+	loss.parts.clear()
+
+
+# The hull goes under a step more: it settles, one end ahead of the other, and the sea comes up over it.
+func _sink(loss: Loss) -> void:
+	for index: int in loss.parts.size():
+		var part: Sprite2D = loss.parts[index]
+		var row: int = loss.water_rows[index]
+		var side: int = index * 2 - 1
+		var across: bool = loss.parts.size() == 2 and loss.water_rows[0] != loss.water_rows[1]
+		var top: int = 0 if across else floori(part.texture.get_size().y / 2.0 + loss.hull.position.y)
+		var down: int = clampi(sunk_px(loss.going, loss.age_s, 0.0, row - top), 0, row - top + ceili(absf(loss.going.lead_px)))
+		var roll: int = 0
+		var aside := Vector2.ZERO
+		if loss.going.part_px > 0.0:
+			var apart: float = minf(floorf(loss.age_s / 0.06), loss.going.part_px)
+			aside = Vector2(0.0, side * apart) if across else Vector2(side * apart, 0.0)
+			# Of a raft in two, the broken ends go first.
+			roll = 0 if across else -side * mini(down, roundi(loss.going.lead_px / 2.0))
+		else:
+			roll = roundi(signf(loss.going.lead_px) * minf(down, absf(loss.going.lead_px) / 2.0))
+		var slid: int = floori(down * SLIDE)
+		VesselHull.ride(part, aside + Vector2(0.0, slid), roll, row, slid - down)
 
 
 static func _going(crossing: Crossing) -> Going:
@@ -228,69 +308,35 @@ static func _going(crossing: Crossing) -> Going:
 		return Going.new(0.2, 0.6, 5.0, 3.0)
 	match crossing.route.vessel:
 		DataEnums.Vessel.TURTLE:
-			return Going.new(0.1, 0.9, 14.0, 0.0)
+			return Going.new(0.1, 1.0, 14.0, 0.0)
 		DataEnums.Vessel.CAR:
-			return Going.new(0.2, 1.8, 9.0, 0.0)
+			return Going.new(0.2, 1.8, 10.0, 0.0)
 		DataEnums.Vessel.BOAT:
 			return Going.new(0.2, 2.2, -12.0, 0.0)
 	return Going.new(0.25, 1.3, 9.0, 5.0)
 
 
-func _draw_hull(loss: Loss) -> void:
-	if loss.texture == null:
-		return
-	var size: Vector2 = loss.texture.get_size()
-	var origin: Vector2 = (loss.center - size / 2.0 - global_position).round()
-	var apart: float = minf(floorf(loss.age_s / 0.06), loss.going.part_px)
-	if loss.going.part_px > 0.0 and size.y > size.x:
-		# A board snaps across: its nose and its tail each go down on their own.
-		var middle: float = floorf(size.y / 2.0)
-		_draw_part(loss, origin + Vector2(0.0, -apart), Rect2(0.0, 0.0, size.x, middle))
-		_draw_part(loss, origin + Vector2(0.0, apart), Rect2(0.0, middle, size.x, WATER_ROW - middle))
-		return
-	var x: float = 0.0
-	while x < size.x:
-		var share: float = (x + STRIP_PX / 2.0) / size.x * 2.0 - 1.0
-		var down: int = clampi(sunk_px(loss.going, loss.age_s, share, WATER_ROW), 0, WATER_ROW)
-		var aside: float = signf(share) * apart
-		var shown: float = WATER_ROW - down
-		if shown > 0.0:
-			draw_texture_rect_region(loss.texture, Rect2(origin + Vector2(x + aside, down), Vector2(STRIP_PX, shown)), Rect2(x, 0.0, STRIP_PX, shown))
-			# The sea closes round it.
-			if down > 0:
-				draw_rect(Rect2(origin + Vector2(x + aside, WATER_ROW), Vector2(STRIP_PX - 1.0, 1.0)), FOAM)
-		x += STRIP_PX
-	if apart > 0.0:
-		_draw_break(loss, origin + Vector2(size.x / 2.0, 0.0), apart)
-
-
-# One piece of a hull that goes straight down behind its own water line.
-func _draw_part(loss: Loss, at: Vector2, region: Rect2) -> void:
-	var down: float = clampf(sunk_px(loss.going, loss.age_s, 0.0, region.size.y), 0.0, region.size.y)
-	if down >= region.size.y:
-		return
-	draw_texture_rect_region(loss.texture, Rect2(at + region.position + Vector2(0.0, down), region.size - Vector2(0.0, down)), Rect2(region.position, region.size - Vector2(0.0, down)))
-	draw_rect(Rect2(at + region.position + Vector2(3.0, region.size.y), Vector2(region.size.x - 6.0, 1.0)), FOAM)
-
-
 # The broken ends of the planks on both sides of the gap.
-func _draw_break(loss: Loss, middle: Vector2, apart: float) -> void:
-	var down: int = maxi(sunk_px(loss.going, loss.age_s, 0.0, WATER_ROW), 0)
-	for row: int in range(6, WATER_ROW - down, 3):
+func _draw_break(loss: Loss) -> void:
+	var apart: float = absf(loss.parts[0].offset.x)
+	var top: float = loss.center.y + loss.hull.position.y + loss.parts[0].offset.y
+	var down: int = maxi(sunk_px(loss.going, loss.age_s, 0.0, loss.hull.size.y), 0)
+	for row: int in range(3, floori(loss.hull.size.y) - maxi(down, 12) - 2, 3):
 		var long: float = 1.0 + posmod(row * 7, 3)
-		draw_rect(Rect2(middle + Vector2(-apart, down + row), Vector2(minf(long, apart), 1.0)), BREAK)
-		draw_rect(Rect2(middle + Vector2(apart - minf(long, apart), down + row + 1), Vector2(minf(long, apart), 1.0)), BREAK)
+		var at := Vector2(loss.center.x, top + row) - global_position
+		draw_rect(Rect2(at + Vector2(-apart, 0.0), Vector2(minf(long, apart), 1.0)), BREAK)
+		draw_rect(Rect2(at + Vector2(apart - minf(long, apart), 1.0), Vector2(minf(long, apart), 1.0)), BREAK)
 
 
 func _draw_boil(loss: Loss) -> void:
 	if bubbles_texture == null:
 		return
 	var size := Vector2(bubbles_texture.get_width() / float(BUBBLES), bubbles_texture.get_height())
-	var wide: float = loss.texture.get_width() if loss.texture != null else 0.0
 	# At the break first, then where each end goes down.
 	var places: Array[Vector3] = [Vector3(0.0, 6.0, 0.35)]
-	if wide > Crossing.TILE_PX:
-		places = [Vector3(0.0, 6.0, 0.3), Vector3(-18.0, 9.0, loss.going.wait_s + loss.going.sink_s * 0.7), Vector3(18.0, 8.0, loss.going.wait_s + loss.going.sink_s * 0.85)]
+	if loss.hull.size.x > Crossing.TILE_PX:
+		var out: float = floorf(loss.hull.size.x * 0.29)
+		places = [Vector3(0.0, 6.0, 0.3), Vector3(-out, 9.0, loss.going.wait_s + loss.going.sink_s * 0.7), Vector3(out, 8.0, loss.going.wait_s + loss.going.sink_s * 0.85)]
 	for place: Vector3 in places:
 		var step_now: int = floori((loss.age_s - place.z) / STEP_S)
 		if step_now < 0 or step_now >= BOIL.size() * BOIL_HOLD:

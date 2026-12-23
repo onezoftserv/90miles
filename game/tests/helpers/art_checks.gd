@@ -281,8 +281,9 @@ static func _pixel_failure(path: String, rule: String, offenders: PackedStringAr
 # --- Outline -------------------------------------------------------------------------------------
 
 ## In every `cell`-sized frame cell, each opaque texel with a transparent 4-neighbour (or one
-## outside its cell) is an outline colour; a failure is named by `rule`.
-static func check_outline(path: String, image: Image, outline: Dictionary, cell: Vector2i, rule: String = OUTLINE_RULE) -> PackedStringArray:
+## outside its cell) is an outline colour; a failure is named by `rule`. `loose` names the parts of the
+## frame that have no outline (is_loose).
+static func check_outline(path: String, image: Image, outline: Dictionary, cell: Vector2i, rule: String = OUTLINE_RULE, loose: Array = []) -> PackedStringArray:
 	var offenders: PackedStringArray = []
 	var count: int = 0
 	for cell_y: int in image.get_height() / cell.y:
@@ -293,7 +294,7 @@ static func check_outline(path: String, image: Image, outline: Dictionary, cell:
 				foam = foam_specks(image, rect)
 			for pixel: Vector2i in edge_pixels(image, rect):
 				var color: Color = image.get_pixelv(pixel)
-				if outline.has(rgb_key(color)) or foam.has(pixel):
+				if outline.has(rgb_key(color)) or foam.has(pixel) or is_loose(loose, pixel.y - rect.position.y, color):
 					continue
 				count += 1
 				if offenders.size() < MAX_LISTED:
@@ -331,6 +332,18 @@ static func foam_specks(image: Image, rect: Rect2i) -> Dictionary[Vector2i, bool
 				for pixel: Vector2i in group:
 					specks[pixel] = true
 	return specks
+
+
+## Whether a pixel on `row` of its frame belongs to a part with no outline (foam, mud, thin steel rails):
+## each of `loose` is [first row, last row, its colours in hex].
+static func is_loose(loose: Array, row: int, color: Color) -> bool:
+	for part: Array in loose:
+		var first: int = part[0]
+		var last: int = part[1]
+		var colours: PackedStringArray = part[2]
+		if row >= first and row <= last and colours.has(color.to_html(false)):
+			return true
+	return false
 
 
 ## The outline colours a sheet at `path` may use on its edge, from the outline set `colors`: the

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="PoiData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
-[ext_resource type="SpriteFrames" path="res://assets/art/structures/cantera_frames.tres" id="2_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/art/terrain/cantera_frames.tres" id="2_frames"]
 
 [resource]
 script = ExtResource("1_poi")
@@ -17,5 +17,6 @@ anchor_terrain = Array[int]([6])
 stands = true
 rows_behind = 1
 fitting_frames = ExtResource("2_frames")
+fitting_flat = true
 water_item_id = &"rain_cup"
 water_capacity_cups = 20

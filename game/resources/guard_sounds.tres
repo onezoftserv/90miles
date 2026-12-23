@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GuardSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/guard_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+eye_id = &"eye_fill"
+eye_floor = 0.35
+hidden_id = &"hidden"
+hidden_gap_s = 6.0
+lost_id = &"lost_them"
+lost_after_s = 1.5
+grab_id = &"guard_grab"
+free_id = &"guard_free"

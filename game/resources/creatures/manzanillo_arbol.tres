@@ -50,3 +50,6 @@ area_radius_tiles = 1.5
 party_rate_mult_per_extra_player = 1.0
 aura_effects = Array[ExtResource("4_effect")]([SubResource("Resource_sap")])
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_grows")])
+state_sound_ids = Dictionary[StringName, StringName]({
+&"BITE": &"manchineel"
+})

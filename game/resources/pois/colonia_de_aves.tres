@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="3_voice"]
 
 [sub_resource type="Resource" id="Resource_eggs"]
 script = ExtResource("2_spawn")
@@ -27,6 +28,12 @@ group = &"plumas"
 laid_last = true
 respawn = 3
 
+[sub_resource type="Resource" id="Resource_colony"]
+script = ExtResource("3_voice")
+sound_id = &"colony"
+phases = Array[int]([0, 1, 2])
+hear_tiles = 16.0
+
 [resource]
 script = ExtResource("1_poi")
 id = &"colonia_de_aves"
@@ -41,3 +48,4 @@ anchor_terrain = Array[int]([13])
 stands = true
 rows_behind = 1
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_eggs"), SubResource("Resource_plumas")])
+voice = SubResource("Resource_colony")

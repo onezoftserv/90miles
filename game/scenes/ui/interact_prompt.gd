@@ -609,6 +609,10 @@ func tick(delta: float) -> void:
 		shown.append_array(route_launch_lines(sighting.route, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(companion_lines(sighting.route, sighting.global_position, body, session, text, _locale()))
+		# a-remolque: whether the raft on the beach comes along.
+		var tow_key: StringName = RaftTow.line_key(sighting.route, sighting.global_position, body, session)
+		if not tow_key.is_empty():
+			shown.append(text.line(tow_key, _locale()))
 	# rutas-claras: a carrier being tended says what the step under way still takes.
 	if sighting != null:
 		shown.append_array(care_lines(sighting, body, text, _locale()))
