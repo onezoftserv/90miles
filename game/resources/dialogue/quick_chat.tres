@@ -27,7 +27,7 @@ emotion = 6
 script = ExtResource("5_utn4j")
 id = &"quick_chat_cuidao"
 speaker_id = &"player"
-text_es = "¡Cuida'o!"
+text_es = "¡Cuidao!"
 text_en = "Watch out!"
 emotion = 4
 

@@ -367,6 +367,9 @@ msgstr "From another house"
 msgid "Donde viste %s hay veces que encuentras otra cosa."
 msgstr "Where you saw %s, sometimes there's something else."
 
+msgid "Dos toques: señalar"
+msgstr "Two quick presses: point"
+
 msgid "Duración:"
 msgstr "Time:"
 
@@ -1125,6 +1128,9 @@ msgstr "Resume"
 
 msgid "Seguir el viaje"
 msgstr "Continue the run"
+
+msgid "Señalar (dos toques)"
+msgstr "Point (two quick presses)"
 
 msgid "Señalar (un toque)"
 msgstr "Point (quick press)"

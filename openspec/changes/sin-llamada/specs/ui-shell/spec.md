@@ -19,7 +19,7 @@ A background whose data names a `voice_dialogue_id` SHALL speak from that dialog
 - **THEN** the bubble is one of the common handwritten lines
 
 ### Requirement: The quick press
-In co-op the quick-chat button let go within 0.2 s SHALL point: at the spot under the mouse, or on a gamepad at the thing nearest where the walk stick leans. Held longer, it opens the wheel, whose phrases all fit inside its window with a line under them saying what the quick press does. At sea, where a quick press points at nothing, that line SHALL not show. The Controles card has a row for it.
+In co-op the quick-chat button let go within 0.2 s SHALL point: at the spot under the mouse, or on a gamepad at the thing nearest where the walk stick leans. Held longer, it opens the wheel, whose phrases all fit inside its window with a line under them saying what the quick press does. Where a quick press points at nothing (at sea, for somebody dead, with no friend connected) that line SHALL not show. With "Un toque en vez de mantener la tecla" on a keyboard or a gamepad, two presses within 0.35 s point and one opens the wheel, and the line and the Controles row say so. The Controles card has a row for it.
 
 #### Scenario: A quick press
 - **WHEN** a player presses and lets go of Q within 0.1 s
@@ -28,3 +28,12 @@ In co-op the quick-chat button let go within 0.2 s SHALL point: at the spot unde
 #### Scenario: The wheel at sea
 - **WHEN** a player on a crossing holds Q
 - **THEN** the eight phrases show and no line speaks of pointing
+
+#### Scenario: The dead do not point
+- **WHEN** a player who died ashore holds Q
+- **THEN** the phrases show and no line speaks of pointing
+
+#### Scenario: One press instead of a hold
+- **GIVEN** "Un toque en vez de mantener la tecla" on, at the keyboard
+- **WHEN** the wheel opens
+- **THEN** the line under it reads "Dos toques: señalar"

@@ -86,6 +86,60 @@ func test_the_hint_to_point_shows_only_where_a_press_points() -> void:
 	assert_false(hud.wheel._hint.visible, "at sea it does nothing, so nothing is promised")
 
 
+func test_the_dead_and_the_lonely_read_no_hint_to_point() -> void:
+	var session := _session([PAPO])
+	var hud := _hud(session)
+	session.body(ME).meters.dead = true
+	hud.wheel.open()
+	assert_false(hud.wheel._hint.visible, "the dead point with another key")
+	hud.wheel.release()
+	session.body(ME).meters.dead = false
+	session._dropped[PAPO] = 60.0
+	hud.wheel.open()
+	assert_false(hud.wheel._hint.visible, "nobody is there to look")
+
+
+func test_with_one_press_it_takes_two_to_point_and_the_words_say_so() -> void:
+	var session := _session([PAPO])
+	var hud := _hud(session)
+	PlayerInput.one_press = true
+	hud.wheel.open()
+	var said: String = (hud.wheel._hint.get_child(0) as Label).text
+	PlayerInput.one_press = false
+	hud.wheel.release()
+	hud.wheel.open()
+	assert_eq(said, "Dos toques: señalar")
+	assert_eq((hud.wheel._hint.get_child(0) as Label).text, "Un toque: señalar")
+
+
+func test_somebody_left_ashore_is_read_at_sea() -> void:
+	var session := _session([PAPO])
+	var hud := _hud(session)
+	var heard: Array[String] = []
+	hud.party_marks.said_elsewhere.connect(func(line: String) -> void: heard.append(line))
+	session.show_quick_chat.rpc(PAPO, 4)
+	assert_eq(heard, [] as Array[String], "in the same place the bubble is enough")
+	var routes := IslandRoutes.new()
+	routes.name = "Routes"
+	session.add_child(routes)
+	routes.departed[ME] = &"raft"
+	session.show_quick_chat.rpc(PAPO, 4)
+	assert_eq(heard, ["%s: ¡Espérate!" % session.player_name(PAPO)] as Array[String])
+
+
+func test_a_crab_speaks_from_where_it_walks() -> void:
+	var session := _session([PAPO])
+	var hud := _hud(session)
+	var keeper := Cangrejos.of(session)
+	var crab := CangrejoLook.make(keeper.tuning, "Papo", Vector2(4000.0, 0.0))
+	keeper.add_child(crab)
+	keeper.looks[PAPO] = crab
+	session.show_quick_chat.rpc(PAPO, 3)
+	assert_not_null(crab.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)))
+	assert_null(session.body(PAPO).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)))
+	assert_eq(hud.party_marks.shout_of(PAPO, false).follows, crab)
+
+
 func test_two_on_the_ground_at_sea_see_no_cup_lit() -> void:
 	var session := _session([PAPO])
 	var hud := _hud(session)

@@ -3,7 +3,7 @@ extends GutTest
 ## QUICK_CHAT dialogue), read in wheel order.
 
 const SPANISH: Array[String] = [
-	"¡Dale!", "¡Dame agua!", "¡Cuida'o!", "¡Ven pa'cá!", "¡Espérate!", "¡Ayuda!", "¡Gracias, asere!", "¡Vámonos!",
+	"¡Dale!", "¡Dame agua!", "¡Cuidao!", "¡Ven pa'cá!", "¡Espérate!", "¡Ayuda!", "¡Gracias, asere!", "¡Vámonos!",
 ]
 const ENGLISH: Array[String] = [
 	"¡Dale! OK!", "I need water!", "Watch out!", "Come here!", "Wait!", "Help!", "Thanks, asere!", "¡Vámonos! Let's go!",
