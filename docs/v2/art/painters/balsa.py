@@ -739,7 +739,7 @@ def screens():
     corner = (listener[0] - 320, listener[1] - 180)
     shade_view = finish(wait, "day", (), corner)
     goal(shade_view, "Retenida: 0/3 cuños, cierra en 8 h")
-    said(shade_view, "O espere a que cumpla mis ocho horas. La sombra es gratis; el agua, no.",
+    said(shade_view, "O espere a que cumpla mis ocho horas. Hay sombra. El agua está solicitada.",
          CLERK_AT[0] - corner[0], CLERK_AT[1] - corner[1] - WORDS_OVER)
     kit.write(kit.scaled(kit.stacked([window_view, shade_view], 2), 2), "balsa_pantalla_palabras", kit.BOARDS)
 

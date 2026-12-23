@@ -8,7 +8,7 @@
 ## 2. On the next beach
 
 - [ ] 2.1 `NpcSpawnRuleData.while_flag` and its check in `NpcKeeper._place_all`, which also refuses an `off_graph` island for a rule that has one; `LoQueTrae` leaves such a rule out.
-- [ ] 2.2 `la_del_bote` and `el_del_bote`: data, looks, talks laid out as design D5 says, the choice, the libreta pools, the prompt and what an examine says.
+- [ ] 2.2 `la_del_bote` and `el_del_bote`: data (his rule with `apart_tiles = 2`), looks (3.2), talks laid out as design D5 says, the choice, the libreta pools, the prompt and what an examine says.
 - [ ] 2.3 A can that does not fit lies at the talker's feet; the choice is offered once a run.
 - [ ] 2.4 `FoundPages.lay`: a page with no point of interest lies by the landing, on drawn islands too and never on the secret cay (design D7).
 - [ ] 2.5 `respuesta_mar` and `respuesta_mar_2`, their pages by answer, and the flag the first one's read sets.
@@ -16,7 +16,10 @@
 
 ## 3. The looks
 
-- [ ] 3.1 The rowboat with the two, the bottle with its paper, the two people ashore; a capture of each, by day and by night, on the raft and on the sand of islands 2 and 3.
+- [ ] 3.1 At sea, as `docs/v2/art/vecinos-que-vuelven.md` has it: its sheet, rows, places, frames and seconds are taken as they are. Copy `docs/v2/art/sheets/vecinos_dos.png` to `tools/art/fixes/mood/`, with its row of `mood_fx.json`, its name in the two `License.txt` and in `tools/art/test_mood.py`'s list; in `game/assets/CREDITS.md`, add `art/sea/vecinos_dos.png` to the row of the player's character parts. What the code has to give: `crossing_vecino_look.gd` picks the row by the page's table (going round until 2.5 s and after 9.5 with no answer, `turn_s` 1.2 in data; the row of the answer as soon as there is one; never turning while they speak), flipped in the east, with no wake; a second speaker node, both at the page's offsets of the row that shows; `SpeechBubble`, on top of `vecinos-de-mar` 4.2: over an older bubble it uses `wide_px` as soon as it takes more than one row, and once `_clear_older` has moved it up it asks `_step_aside` again with the HUD's windows; for the rider who reads the bottle, `keep_off` is the bottle's cell. Tests: the row at -2.8, 2.5, 9.4, 9.5 and 15.9 s with and without an answer; the two plates apart and clear of the HUD for every pair of lines, in both languages, both sizes of letters and on both sides.
+- [ ] 3.2 Ashore: the parts, looks, gestures and tool rows of the same page as they are: the entries of `docs/v2/art/painters/people_vuelven.json` in `tools/art/companions.json`, the new ids in the lists of `tools/art/test_companions.py` and `test_look_parts.gd`, `data/la_del_bote.tres` and `el_del_bote.tres` in `game/scenes/npc/looks/`, `gestures_vuelven.txt` at the end of `tools/art/gestures.txt`. What the code has to give: `NpcLookData.gestures`, if no change before this one has added it, with a test that the animation really changes; `NpcBody` plays the look's `waits_in` when it is one of its gestures, both people by one clock, mirrored for the one further west, and stands them in `idle_side` face to face once the run has `vecino:bote:paz`; a height of its own for their prompts (28 px).
+- [ ] 3.3 The two letters: `docs/v2/art/sheets/respuesta_mar.png` and `respuesta_mar_2.png` to `tools/art/fixes/items/`, with the page's two rows in `tools/art/item_icons.json`.
+- [ ] 3.4 A capture of each, by day and by night, looked at one by one beside the page's boards: both speaking in the west and in the east with each size of letters, each answer, the goodbye, the bottle before and after; the two on the sand of islands 2 and 3, before and after the choice, and the two letters by the landing.
 
 ## 4. Tests
 

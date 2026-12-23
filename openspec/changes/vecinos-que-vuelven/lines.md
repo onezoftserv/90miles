@@ -106,7 +106,7 @@ A rider speaks for the paper.
 | | Español | English |
 | --- | --- | --- |
 | first, name | Una botella que contestó | A bottle that wrote back |
-| first, description | Tu misma planilla, doblada al revés. Debajo de tu equis, alguien escribió. | Your own form, folded the other way. Under your check mark, somebody wrote back. |
+| first, description | Tu misma planilla, doblada al revés. Debajo de tu equis, alguien escribió. | Your own form, folded the other way. Under your X, somebody wrote back. |
 | first, heading | Llegó primero que tú | It got here before you did |
 | first, yes | ¡Menos mal! Llevo siete años mandando botellas y la única que me contestó fue la empresa eléctrica. Una pregunta, ya que 'tás ahí: ¿tú tienes sal? | Thank goodness! Seven years of sending bottles, and the only one who ever wrote back was the electric company. One question, since you're there: do you have any salt? |
 | first, no | Recibido: ahí no hay nadie. Gracias por avisar. Si aparece alguien, hazme el favor de preguntarle si tiene sal. | Received: nobody's there. Thanks for letting me know. If somebody turns up, do me a favor and ask them if they have any salt. |

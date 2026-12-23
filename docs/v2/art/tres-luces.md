@@ -63,7 +63,7 @@ Copy the three sheets to `tools/art/fixes/mood/` and add these rows to `tools/ar
 
 ### One place more
 
-A place's row in `costa_luces.png` is its number in `Landfall.IDS`: golf course, marina, coffee window, dog beach. A fifth place is:
+A place's row in `costa_luces.png` is its number in `Landfall.IDS`: golf course, marina, coffee window, dog beach. The next four are painted already ([the hotel pool's page](donde-caimos-piscina.md) says how their rows go in). Any other place is:
 
 1. One row more under the last, 24 px tall, with its five cells: what stands there, lit, chosen, ember, afterglow. In the painter: its name in `PLACES`, its lamps in `LAMPS`, its circles in `POOLS` and its drawing in `_stands`. The frame of the `mood_fx.json` row grows by 24.
 2. Its circles for the night in its picture's file, `coast_pools` (below).
@@ -72,7 +72,7 @@ Its lamps stay between columns 6 and 41, with no gap of 30 px or more among them
 
 ## The order of drawing
 
-From the back: sea (-40), crests (-38), **coast and what stands on it (-37)**, **lamps (-36)**, wake (-35), the towed raft (-32), what floats by (-31), hazards (-30), the lighthouse's beam (-29), the true and false lights (-28), swell (-25), cutter (-24), deck (-20). The weather falls over all of it (10) and the night's dark is a layer of its own (1). The mark and the words are in the HUD (3).
+From the back: sea (-40), crests (-38; the breakers of `mas-letra-chiquita` are at -37, never on this crossing), **coast and what stands on it (-37)**, **lamps (-36)**, wake (-35), the towed raft (-32), what floats by (-31), hazards (-30), the lighthouse's beam (-29), the true and false lights (-28), swell (-25), cutter (-24), deck (-20). The weather falls over all of it (10) and the night's dark is a layer of its own (1). The mark and the words are in the HUD (3).
 
 - `CoastView` is a `Node2D` in the group `art_view`, `z_as_relative` off, z -37. It draws the strip and then each place's first cell.
 - Its lamps are a child node at z -36 with a `CanvasItemMaterial` in `LIGHT_MODE_UNSHADED`, as `scripts/light/window_lights.gd` has: the hour's tint does not touch them.
@@ -89,7 +89,7 @@ From the back: sea (-40), crests (-38), **coast and what stands on it (-37)**, *
 | Coffee window | (24, 28) |
 | Dog beach | (14, 26), (30, 26) |
 
-A place's circles go when its afterglow goes. With three lights there are at most 7, of the 32 the shader takes.
+A place's circles go when its afterglow goes. With three lights there are at most 7 (8 with the places of `otros-cuatro-sitios`), of the 32 the shader takes.
 
 `EndingArtData.lights` exists already and is something else: the points of light of the picture seen ashore. The coast does not read it.
 
@@ -131,8 +131,8 @@ The strip fits between the goal's row (y 32 to 42) and the progress strip (y 68)
 ## Easy to undo by mistake
 
 - **Told apart by number and spacing.** Two far apart; six in one low row; one wide; two and two, small and high. The cart, the masts, the awning and the poodle only help, and so does their colour.
-- **Lamps of one place are never 30 px apart.** The last of one place and the first of the next are 34 px apart or more in all 24 deals. Farther apart, three places in a row read as one long string of lamps.
-- **The lamps are the pale warm of `#ffedde` and `#f6dcb4`, never `#fbf236`**: that yellow is the false lights'.
+- **Lamps of one place are never 30 px apart.** The last of one place and the first of the next are 34 px apart or more in all 24 deals of these four, and 30 or more with the four of `otros-cuatro-sitios`. Farther apart, three places in a row read as one long string of lamps.
+- **The lamps are the pale warm of `#ffedde` and `#f6dcb4`, never `#fbf236`**: that yellow is the false lights'. Only the movie shoot's are white.
 - **Black ring round each lamp**: by day it is all that keeps a pale lamp from being lost in the pale haze.
 - **The parasol's lamps are small and in two pairs**, with its foot between them. Even and large, they read as the windows of a bus.
 - **Nobody stands in the coffee window.** At this size a head behind the counter turns the hatch into a mask.
