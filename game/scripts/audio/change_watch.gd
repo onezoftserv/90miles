@@ -36,6 +36,12 @@ func move(old_key: int, new_key: int) -> void:
 	PeerBook.move(_first_seen_s, old_key, new_key)
 
 
+## a-la-pelota: `key` is as if never seen: what it changes to by itself in the next `settle_s` is no news.
+func forget(key: int) -> void:
+	_last.erase(key)
+	_first_seen_s.erase(key)
+
+
 ## Forgets every key not in `keys` (vessels and boats that are gone).
 func keep_only(keys: Array) -> void:
 	for key: int in _last.keys():

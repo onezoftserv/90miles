@@ -348,7 +348,7 @@ func _height_in(room: float) -> float:
 # con-los-dedos: a mouse reads an oficio by passing over it and a finger only by pressing it, so on a
 # phone the first tap shows it and the second picks it.
 func _on_pressed(id: StringName) -> void:
-	if TouchNames.on and _touched != id:
+	if TouchNames.glass() and _touched != id:
 		_touched = id
 		describe(id)
 		heading.text = heading_text if is_locked(id) else Habla.t(AGAIN_HEADING)

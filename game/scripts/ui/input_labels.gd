@@ -198,8 +198,11 @@ static func key_label(physical: Key) -> String:
 ## The last device after `event`, from `current`.
 static func device_after(event: InputEvent, current: Device) -> Device:
 	# con-los-dedos: on a phone's glass the buttons are a gamepad's, and a tap or a letter changes nothing.
-	if TouchNames.on:
+	if TouchNames.glass():
 		return Device.GAMEPAD
+	# con-mando-y-teclas: the phone's own back, with a gamepad or keys in hand.
+	if event.device == TouchNames.DEVICE:
+		return current
 	if event is InputEventJoypadButton:
 		return Device.GAMEPAD if event.is_pressed() else current
 	if event is InputEventJoypadMotion:

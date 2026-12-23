@@ -355,9 +355,10 @@ func test_solo_what_nobody_has_read_or_seen_says_no() -> void:
 	var page := RECUERDOS_SCENE.instantiate() as RecuerdosScreen
 	shell.add_child(page)
 	page.show_profile(perfil)
+	page.show_side(RecuerdosScreen.PageSide.ENDINGS)
+	# The page that turns speaks for its own frame, when the last one turned over a tenth of a second ago.
 	menus.step()
 	menus.played.clear()
-	page.show_side(RecuerdosScreen.PageSide.ENDINGS)
 	page.ending_buttons()[0].pressed.emit()
 	menus.step()
 	assert_eq(menus.played.back(), &"refuse", "no ending read yet")

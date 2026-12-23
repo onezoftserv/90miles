@@ -7,6 +7,7 @@ extends Node
 ## - A snore now and then for each player asleep, this one's own as well.
 ## - What friends do together (entre-socios), as every peer is told of it: a throw, and the catch or the bonk where it
 ##   lands; the hand game's dare, count, hands and end; and somebody new, hidden aboard or at the door.
+## - a-la-pelota: a game of ball on the beach (BallSounds).
 ## - What befalls a friend beside them (al-lado): a blow they take, and what they eat, drink or put on a wound. What
 ##   MetersHud tells, of this peer's own player or of the friend a dead one watches, is left to it.
 ## - recien-llegao: what a dead friend's crab carried, as it puts it down beside the living.
@@ -99,6 +100,8 @@ var hands: HandSoundTuning = null
 var alarms: AlarmSoundTuning = null
 ## Plays what this notices, around this peer's player.
 var out := CueOut.new()
+## a-la-pelota: the ball that is thrown to somebody with a stick.
+var ball := BallSounds.new()
 
 var _dice := RandomNumberGenerator.new()
 # By node: where they were last frame, the part of a stride walked since the last step, and the foot it falls on.
@@ -145,11 +148,14 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	_meals.keep_s = tuning.meal_within_s
 	_meals.actions = tuning.meal_actions
 	out.bind(run_session, peer_id)
+	ball.tuning = tuning
+	ball.bind(run_session, peer_id, out)
 	if not session.item_tossed.is_connected(_on_tossed):
 		session.item_tossed.connect(_on_tossed)
 		session.item_handed.connect(_on_handed)
 		Suertes.of(session).told.connect(_on_told)
 		Llegadas.of(session).arrived.connect(_on_arrived)
+		AlBate.of(session).pitched.connect(_on_pitched)
 	_bound = true
 	step(0.0)
 
@@ -165,6 +171,7 @@ func step(delta: float) -> void:
 		return
 	_now_s += delta
 	_step_soon(delta)
+	ball.step(delta)
 	var own: PlayerBody = EarSpot.body(session, local_peer)
 	if not is_instance_valid(own):
 		_last_at.clear()
@@ -449,6 +456,10 @@ func _on_tossed(from_peer: int, to_peer: int, item_id: StringName, caught: bool)
 	landing.db = db
 	landing.left_s = TossTuning.standard().fly_s(giver.global_position.distance_to(to.global_position)) if caught else tuning.missed_after_s
 	_soon.append(landing)
+
+
+func _on_pitched(pitcher: int, _batter: int, item_id: StringName) -> void:
+	_meals.give(pitcher, item_id, _now_s)
 
 
 func _step_soon(delta: float) -> void:

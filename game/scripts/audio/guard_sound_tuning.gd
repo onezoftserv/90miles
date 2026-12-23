@@ -22,6 +22,14 @@ const STANDARD_PATH: String = "res://resources/guard_sounds.tres"
 ## A soldier takes hold of somebody, and somebody is out of their hands again: anybody's, from where they are.
 @export var grab_id: StringName = &"guard_grab"
 @export var free_id: StringName = &"guard_free"
+## a-la-pelota: the launch that brings somebody back has no gas to go on: a friend's is news to everybody, this much
+## softer than one's own. The whole party's comes `launch_after_s` after they land, behind what was taken from them.
+@export var launch_id: StringName = &"out_of_gas"
+@export_range(-24.0, 0.0) var launch_db: float = -4.0
+@export var launch_after_s: float = 1.3
+## The bag of food from the station's cook, set in the listener's own hands once the launch is quiet.
+@export var jabita_id: StringName = &"put_down"
+@export var jabita_after_s: float = 2.2
 
 @export_group("The patrol's news")
 ## recien-llegao: the lines (LureWatch, Humareda) that say nobody watches the sea, that somebody does again, and that
@@ -52,11 +60,11 @@ static func standard() -> GuardSoundTuning:
 ## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	if hidden_gap_s < 0.0 or lost_after_s <= 0.0 or settle_s < 0.0 or sea_after_s < 0.0 or one_moment_s <= 0.0:
+	if minf(minf(hidden_gap_s, settle_s), minf(sea_after_s, launch_after_s)) < 0.0 or lost_after_s <= 0.0 or one_moment_s <= 0.0 or jabita_after_s <= 0.0:
 		found.append("its times must be above 0")
 	if open_lines.is_empty() or shut_line.is_empty() or spotted_line.is_empty():
 		found.append("a line about the sea is missing")
-	for id: StringName in [eye_id, hidden_id, lost_id, grab_id, free_id, sea_open_id, sea_shut_id, rowed_off_id]:
+	for id: StringName in [eye_id, hidden_id, lost_id, grab_id, free_id, sea_open_id, sea_shut_id, rowed_off_id, launch_id, jabita_id]:
 		if id.is_empty():
 			found.append("a sound's id is missing")
 	return found

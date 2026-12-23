@@ -19,6 +19,8 @@ PAGE = 16384
 MOST_MB = 200
 # Primitive.boolean_value.
 BOOLEAN = 8
+# Primitive.color_argb8_value and color_rgb8_value.
+COLOUR_ARGB, COLOUR_RGB = 9, 10
 
 
 def fields(data: bytes):
@@ -76,6 +78,28 @@ def manifest(data: bytes) -> list[tuple[str, dict[str, str]]]:
     return found
 
 
+def _inside(data: bytes | int, *way: int) -> list[bytes | int]:
+    """What stands at the end of `way`, a field's number inside another's, however many times each is there."""
+    found = [data]
+    for wanted in way:
+        found = [value for held in found if isinstance(held, bytes) for number, value in fields(held) if number == wanted]
+    return found
+
+
+def grounds(resources: bytes) -> list[str]:
+    """What each style says a phone shows from the tap on the icon until the game draws (sin-un-salto): a colour as
+    "#ff081f3d", or the name of somebody else's (aapt2's Resources.proto: ResourceTable, Style.Entry, Item)."""
+    said = []
+    # package, type, entry, config_value, value, compound_value, style, entry
+    for entry in _inside(resources, 2, 3, 3, 6, 2, 5, 2, 3):
+        if not any(isinstance(name, bytes) and name.endswith(b"windowSplashScreenBackground") for name in _inside(entry, 3, 3)):
+            continue
+        colours = [f"#{value | (0xFF000000 if number == COLOUR_RGB else 0):08x}" for prim in _inside(entry, 4, 7)
+                   for number, value in fields(prim) if number in (COLOUR_ARGB, COLOUR_RGB)]
+        said += colours or [name.decode() for name in _inside(entry, 4, 1, 3)] or ["nothing"]
+    return said
+
+
 def page_of(library: bytes) -> int:
     """The smallest page the parts of an ELF library are laid out for."""
     wide = library[4] == 2
@@ -125,6 +149,7 @@ def main() -> int:
     with zipfile.ZipFile(sys.argv[1]) as bundle:
         for name, attributes in manifest(bundle.read("base/manifest/AndroidManifest.xml")):
             print(name, " ".join(f"{key}={value}" for key, value in attributes.items()))
+        print("it opens on", ", ".join(grounds(bundle.read("base/resources.pb"))) or "the phone's own ground")
         for entry in sorted(bundle.infolist(), key=lambda entry: -entry.compress_size)[:12]:
             print(f"{entry.compress_size / 1e6:7.2f} MB  {entry.filename}")
     return 0

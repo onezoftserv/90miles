@@ -470,11 +470,16 @@ func _predict(delta: float) -> void:
 		_send_intents(_next_message())
 		return
 	_full_s = 0.0
-	buffer.push(body.intent, delta, _count_press(body.intent))
+	# telefono-humilde: a phone that takes the world 30 times a second walks two steps in each.
+	var steps: int = mini(HostClock.in_one(), PredictionBuffer.MAX_PENDING - buffer.size())
+	var step_s: float = delta / HostClock.in_one()
+	for step: int in steps:
+		buffer.push(body.intent, step_s, _count_press(body.intent))
 	if _untold_s >= QUIET_S:
 		_whole_until_seq = buffer.last_seq
 	_send_intents(_next_message())
-	body.advance(delta, false)
+	for step: int in steps:
+		body.advance(step_s, false)
 
 
 # The intents this frame's message carries; none for a frame that sends nothing.
