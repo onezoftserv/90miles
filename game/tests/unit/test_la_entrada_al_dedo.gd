@@ -163,6 +163,11 @@ func test_the_lobby_fits_a_finger_with_all_it_may_hold() -> void:
 		frame.shell.start_host()
 		var lobby := frame.shell.screen as LobbyScreen
 		await _is_for_a_finger(lobby, "the lobby, %s" % language)
+		lobby.show_turned_away(NetFailure.Reason.BUILD_DIFFERS, "")
+		await _is_for_a_finger(lobby, "somebody knocks, %s" % language)
+		lobby.show_roster({1: "Yusimí", 2: "Dayana"} as Dictionary[int, String])
+		assert_true(lobby.note.visible)
+		assert_false(lobby.knock.visible or lobby.rematch_line.visible, "a first journey has no such line")
 		lobby.show_line("El viaje del grupo: isla 6, día 123. Los que faltan entran por la orilla.")
 		lobby.show_roster(CREW)
 		for addresses: PackedStringArray in [["192.168.100.123", "10.0.0.17", "172.16.254.113"], ["192.168.100.123"], []] as Array[PackedStringArray]:
@@ -172,6 +177,18 @@ func test_the_lobby_fits_a_finger_with_all_it_may_hold() -> void:
 		lobby.show_roster(CREW, 1, {} as Dictionary[int, Array], READING)
 		lobby.set_addresses(["192.168.100.123", "10.0.0.17", "172.16.254.113"], 47777)
 		await _is_for_a_finger(lobby, "with three who still read, %s" % language)
+		for reason: NetFailure.Reason in [NetFailure.Reason.FULL, NetFailure.Reason.VERSION_DIFFERS, NetFailure.Reason.BUILD_DIFFERS]:
+			lobby.show_turned_away(reason, "Yusimí la de Regla" if reason == NetFailure.Reason.FULL else "1.5.10")
+			await _is_for_a_finger(lobby, "and one more who knocked (%d), %s" % [reason, language])
+			assert_true(lobby.knock.is_visible_in_tree())
+			assert_false(lobby.note.visible, "in the place of the note")
+			assert_true(lobby.panel.get_global_rect().encloses(lobby.knock.get_global_rect()))
+		# The network changes while it is told; and somebody leaves, so there is room again.
+		lobby.set_addresses(["192.168.100.123"], 47777)
+		assert_false(lobby.note.visible)
+		lobby.show_roster({1: "Yusimí", 2: "Maikel Wilfredo"} as Dictionary[int, String])
+		await _is_for_a_finger(lobby, "and one left, %s" % language)
+		assert_true(lobby.note.visible and lobby.rematch_line.visible and not lobby.knock.visible)
 		frame.shell.back_to_title())
 
 

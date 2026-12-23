@@ -492,6 +492,22 @@ static func _lobby(screen: LobbyScreen) -> void:
 	said.get_parent().move_child(said, 0)
 	_move(screen.addresses, said)
 	_move(screen.other_addresses, said)
+	# quien-toca: who could not come in, in the place of the note under the address and of the journey's line while it
+	# is told: all three together are taller than the picture.
+	_move(screen.knock, screen.note_row)
+	screen.note_row.move_child(screen.knock, 0)
+	screen.knock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var journey_waits: Array[bool] = [false]
+	var one: Callable = func() -> void:
+		screen.note.visible = screen.start_button.visible and not screen.knock.visible
+		if screen.knock.visible and screen.rematch_line.visible:
+			journey_waits[0] = true
+			screen.rematch_line.hide()
+		elif journey_waits[0] and not screen.knock.visible:
+			journey_waits[0] = false
+			screen.rematch_line.show()
+	for line: Label in [screen.knock, screen.note, screen.rematch_line]:
+		line.visibility_changed.connect(one)
 
 
 # The player's own glass in small, in the place of the list. The card writes its rows again for a run.
