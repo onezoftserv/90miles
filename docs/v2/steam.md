@@ -8,7 +8,7 @@ Plan of 2026-12-22. Nothing here is built, no account was opened and nothing was
 | --- | --- | --- |
 | **Invitations and Steam's own network** | A friend in any house joins with one press | The reason to do it |
 | **Two ways into the same party** | Steam friends by invitation, a phone or a copy from elsewhere by address | Yes. Tried with two address doors in a throwaway copy; Steam's own door is still to try, and if it fails the host picks one way at a time |
-| **Achievements** | About 25, all possible alone, most of them granted from what v1 already keeps | Yes |
+| **Achievements** | 27, all possible alone, most of them granted from what v1 already keeps | Yes |
 | **Score tables for the daily** | Friends first | Yes, one small piece |
 | **"Isla 3, día 4" in the friends list, the player's name, a pause when Steam's window opens** | Small and cheap | Yes |
 | **The profile on two computers (Steam Cloud)** | Keepsakes follow you | Yes, last, because two copies must be merged and not one thrown away |
@@ -45,7 +45,7 @@ Each has a default, which is what the plan assumes if nothing is said.
 3. **A small server so phones always get in with a code**, about $5 a month and somebody who looks after it. Default: no, until 1.5's testers say how often a phone stays out ("Playing with somebody on a phone").
 4. **The name the public sees.** Valve deals with the owner's legal name. Default: a studio name on the page. **Which one is for the owner to say**, any time before the "coming soon" page. We did not find it confirmed that Valve allows it, so nothing is published until the owner has seen the page and said yes.
 5. **Who answers players** once it is on sale. Default: an address made for the game, never the owner's own, with messages and reviews read once a week. We draft, the owner sends.
-6. **The names of the 25 achievements**, in the table under "Achievements". Default: as written there. Any of them can be swapped.
+6. **The names of the 27 achievements**, in the table under "Achievements". Default: as written there. Any of them can be swapped.
 
 **The work** is nine changes. Three can start before the account exists. The shortest version worth having is invitations, tested by real people in two houses (changes 1 to 5, then 8).
 
@@ -179,41 +179,43 @@ A game about Cubans has players there and family on both sides, so nothing may d
 - **The profile belongs to the computer's user and not to the Steam account.** It remembers which account it is mirrored to, and asks before giving everything to another one.
 - **Every one can be earned alone** and none asks for a second player. In a group a landing counts for whoever died on the way too: that is what v1 keeps.
 - A typed seed (clave) adds nothing to the counts, so it earns none, except that a creature first seen in one stays in the album. The daily's first try earns like any run. The secret cay stays a secret: no achievement names it.
-- Steam allows 100 at first. Each needs a name and a line in every language (Spanish twice, for Spain and Latin America, which are separate on Steam and get the same Cuban text) and two pictures of 256×256, made from the game's own art.
+- Steam allows 100 at first. Each needs a name and a line in every language (Spanish twice, for Spain and Latin America, which are separate on Steam and get the same Cuban text) and one picture of 256×256, made from the game's own art (Steamworks makes the grey one).
 
-A first set of 25. "v1" means the profile already keeps the fact, so whoever played v1 gets it at once.
+The list, 27 of them, is written whole in `openspec/changes/los-logros/`: what each reads, both languages, and what the player says of each. A profile from v1 gets on the first day whatever it already answers.
 
-| Logro | For | From |
+| Logro | In English | Asks |
 | --- | --- | --- |
-| Llegué * | Landing | v1 |
-| Por algo se empieza * | Finishing the first run: dead, sent back or landed (one given up counts too, from the second island on: the profile does not tell them apart) | v1 |
-| El mar me conoce | 25 runs | v1 |
-| Esto se me da | 10 landings | v1 |
-| Se ve la luz | Reaching the last bar | v1 |
-| Con lo que había * | Three crossings on a raft | v1 |
-| Taxi con aletas | Riding the dolphins | v1 |
-| Sin apuro | Riding the turtle | v1 |
-| El almendrón flota | Crossing in the fifties car | v1 |
-| De todo menos avión | Eight different ways to cross | v1 |
-| Turismo nacional | Setting foot on every kind of island | v1 |
-| Donde cabe uno caben dos | Bringing a companion ashore | v1 |
-| No se queda nadie | Bringing each of the ten ashore, over the runs | v1 |
-| Pluriempleo | Landing with each of the seven oficios | v1 |
-| Todavía no me toca * | Getting up after falling | v1 |
-| Paseo en lancha, cortesía del Estado * | Being caught by the coast guard | v1 |
-| A ese lo conozco | Every creature in the album | v1 |
-| Se viró la tortilla * | A shark killed by your party | v1 |
-| Hay más de una manera | All six endings | v1 |
-| Ni el polvo me vieron | Landing without ever being caught | v1 |
-| No maté ni una mosca | Landing without killing an animal or catching one for its meat; fishing is allowed | v1 |
-| Favor con favor se paga | Five favours finished | v1 |
-| Un día de fiesta | Living the wedding, the dominoes night, the queue at the well and the radio contest | v1 |
-| Cada cual en su casa | Driving off El Tigre or El Viejo without killing it | v1 |
-| Diez en la cola | Ten dailies counted | v2 |
+| Por algo se empieza * | You Gotta Start Somewhere | Finish a run, any way at all. |
+| Allá sí hay luz | The Lights Are On Over There | Reach the last island of the run. |
+| Llegué * | I Made It | Reach the other side. |
+| El invento camina * | The Contraption Works | Cross by raft three times. |
+| Donde cabe uno caben dos | Always Room for One More | Land with somebody from the cays. |
+| De to' menos avión | Everything but a Plane | Leave the cays eight different ways. |
+| De cabo a rabo | Cay to Shining Cay | Set foot on all nine kinds of cay. |
+| Botella con aletas | Stuck Out a Thumb, Got a Fin | Cross behind the dolphins. |
+| Me trajo la Vieja | La Vieja Drove Me | Cross with La Vieja, the turtle. |
+| El almendrón flota | The Almendrón Floats | Cross in the almendrón, the fifties car. |
+| Favor con favor se paga | One Good Turn Deserves Another | Finish five different favors. |
+| Vecinos hasta en el agua (v2) | There Goes the Neighborhood | Meet five of the neighbors out at sea. |
+| Ya nos presentaron | We've Met | Have forty creatures in your album. |
+| Se viró la tortilla * | The Tables Turned | Kill a shark, you or your people. |
+| Que lo resuelva otro | Somebody Else's Problem | Drive off El Tigre or El Viejo without killing it. |
+| No maté ni una mosca | Didn't Hurt a Fly | Land a run in which nobody killed or trapped an animal. Fishing is fine. |
+| Ni el polvo me vieron | Never Saw My Dust | Land three runs in which the coast guard caught nobody. |
+| No me pierdo una | Wouldn't Miss It | Live through two: the wedding, the dominoes night, the line at the well or the radio contest. |
+| Más finales que la novela | More Endings than a Telenovela | Read four different endings. |
+| Diez en la cola (v2) | Tenth in Line | Finish the daily run on ten different dates. |
+| Con cuño y to' (v2) | Stamped and Everything | Land with a measure on. |
+| Los quince | My Quince | Finish fifteen runs. |
+| Voy y vengo | I Commute | Land ten times. |
+| Pluriempleo | Moonlighting | Land once with each of the seven oficios. |
+| Completo Camagüey | All Aboard, All Ashore | Take all ten of them across, in as many runs as it takes. |
+| Todavía no me toca * | Not My Time Yet | Get up after going down. |
+| Paseo en lancha * | Compliments of the Coast Guard | Get caught by the coast guard. |
 
-\* These six are the feats that already open a keepsake. In Recuerdos they are one row, the keepsake with the logro's name on it, and not two prizes for the same thing.
+\* These six are feats that open a keepsake too. The summary puts the logro's name on the keepsake's prize, so nothing is told twice. In Recuerdos each has its row on both sides, because two of those keepsakes can be opened by another road, without the feat. "(v2)" marks the three that read something v1 did not have.
 
-The names are a first draft for a Cuban ear. Their lines and the English are still to be written, in change 6. El entierro and El ahogado never count for a logro: nobody gets a prize for a death.
+What changed since the first draft of 25, and why, is in the change's `design.md` (D12 and D13): eleven names were jokes the game already tells; "every creature", "all six endings" and "25 runs" were a wait and no feat, or sent the player to lose on purpose. Seven are a "¿?" with a hint until they are won, so that no surprise is spoiled and nobody goes looking to be caught. El entierro and El ahogado never count for a logro: nobody gets a prize for a death.
 
 ### Score tables
 
