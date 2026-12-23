@@ -1177,6 +1177,7 @@ func refresh_objective(locale: String) -> void:
 func _guide_arrow(goal: Objective.Goal) -> void:
 	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step) or goal.cell != TerrainQuery.NO_CELL
 	site_arrow.shelter = session.to_global(IslandLayout.cell_center(goal.cell)) if goal.cell != TerrainQuery.NO_CELL else Vector2.INF
+	site_arrow.marks = goal.step == Objective.Step.STORM_ROOF
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.

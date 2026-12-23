@@ -234,6 +234,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	live.current = built.terrain.current
 	live.shaded = built.terrain.shaded
 	live.indoors = built.terrain.indoors
+	live.open_shade = built.terrain.open_shade
 	live.structure_shade = built.terrain.structure_shade.duplicate()
 	live.built = built.terrain
 	if bar_floods:
@@ -617,6 +618,16 @@ func set_surge(keeper: HurricaneKeeper) -> void:
 ## el-ciclon: whether the hurricane's surge covers `cell` now on this peer.
 func is_surged(cell: Vector2i) -> bool:
 	return surge_level > 0 and rings.has(cell) and rings[cell] <= surge_level
+
+
+## techo-que-tape: whether the hurricane's surge covers `cell` now or will before it goes down: the rings it climbs, and
+## the sand that only the low tide lends.
+func surge_takes(cell: Vector2i) -> bool:
+	if surge == null or not is_instance_valid(surge) or surge.tuning == null or surge.weather == null:
+		return false
+	if not rings.has(cell):
+		return _built != null and TerrainQuery.is_water(_built.terrain.terrain_at(cell))
+	return is_surged(cell) or (rings[cell] <= surge.weather.water_rise_tiles and surge.tuning.sea_rising(surge.weather, surge.elapsed_s()))
 
 
 ## el-ciclon: the rings the surge covers now on this peer's sky (0 with no surge or no storm blowing).

@@ -355,7 +355,7 @@ static func _in_storm(session: CoopSession, peer: int, hurricane: HurricaneKeepe
 	if left_s > hurricane.tuning.goal_roof_from_s or session.terrain == null:
 		return null
 	var here: Vector2i = body.cell()
-	var roof: Vector2i = session.terrain.nearest_shelter(here)
+	var roof: Vector2i = _roof_that_holds(session, hurricane, here)
 	if roof == here:
 		return Goal.new(Step.STORM_HOLD, text.objective_line(&"storm_hold", locale))
 	if roof == TerrainQuery.NO_CELL:
@@ -363,6 +363,16 @@ static func _in_storm(session: CoopSession, peer: int, hurricane: HurricaneKeepe
 	var run := Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_roof", locale) % text.line(VariantWatch.heading_key(roof - here), locale))
 	run.cell = roof
 	return run
+
+
+# techo-que-tape: the nearest cover from `here` that the surge leaves dry, or the nearest there is when it takes them
+# all. Once the storm blows, whoever is under cover stays there, wet feet and all.
+static func _roof_that_holds(session: CoopSession, hurricane: HurricaneKeeper, here: Vector2i) -> Vector2i:
+	var tide := TideKeeper.of(session)
+	if tide == null or (hurricane.is_blowing() and session.terrain.is_sheltered(here)):
+		return session.terrain.nearest_shelter(here)
+	var dry: Vector2i = session.terrain.nearest_shelter(here, tide.surge_takes)
+	return dry if dry != TerrainQuery.NO_CELL else session.terrain.nearest_shelter(here)
 
 
 ## entre-todos: what the teammates of `peer`'s player who could bring it carry: standing, connected and

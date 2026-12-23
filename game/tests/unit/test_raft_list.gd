@@ -91,7 +91,7 @@ func test_solo_at_a_worn_raft() -> void:
 	body.global_position = raft.global_position
 	_frame()
 	assert_same(hud.prompt.target, raft.interactable)
-	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Balsa 48/100", WARNING]))
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Pa' remendar, párate más al norte.", "Balsa 48/100", WARNING]))
 	_key(KEY_E, true)
 	for i: int in 12:
 		_frame()
