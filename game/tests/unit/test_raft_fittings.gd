@@ -327,8 +327,7 @@ func test_the_fittings_are_drawn_on_the_beached_raft() -> void:
 	if raft_look != null:
 		raft_look.step()
 		var frame_size: Vector2 = raft_look.sprite.sprite_frames.get_frame_texture(raft_look.sprite.animation, 0).get_size()
-		var lean: Vector2 = raft_look.sprite.offset - StructureArt.frame_offset(frame_size)
-		assert_eq(look.position, RaftFittingsLook.ISLAND_CENTER + lean, "the fittings lean toward land with the raft (C14)")
+		assert_eq(look.position, raft_look.sprite.offset + frame_size / 2.0, "the fittings sit in the middle of the raft's picture and lean toward land with it (C14)")
 	assert_eq(raft.integrity, 70.0, "drawing changes nothing")
 	assert_eq(raft.fittings, _fit([CLAVAZON, DEFENSAS, TOLDO]))
 

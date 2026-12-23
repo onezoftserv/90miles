@@ -14,8 +14,8 @@ const CLAVAZON: StringName = &"raft_clavazon"
 const TANQUE: StringName = &"raft_tanque"
 const RELLENO: StringName = &"raft_relleno"
 const VELA: StringName = &"raft_vela"
-const FITTING_CELL: Vector2 = Vector2(32, 20)
-const SAIL_CELL: Vector2 = Vector2(32, 32)
+const FITTING_CELL: Vector2 = Vector2(80, 48)
+const SAIL_CELL: Vector2 = Vector2(64, 72)
 
 
 ## A stand-in for a beached raft: the look reads only its `fittings`.
@@ -49,8 +49,10 @@ func _still(frames: SpriteFrames, look: StringName, cell: Vector2) -> void:
 func test_every_fitting_and_sail_look_is_one_still_frame_of_its_sheet() -> void:
 	for id: StringName in RaftFittingsLook.PIECES:
 		_still(RaftFittingsLook.ART, (RaftFittingsLook.PIECES[id] as Array)[0], FITTING_CELL)
-	for look: StringName in [&"set", &"furled", &"ripped"]:
+	# la-balsa-de-verdad: the mast stands before the crew and its cloth behind them, a frame each.
+	for look: StringName in [&"set", &"furled", &"ripped", &"burnt"]:
 		_still(SailPoint.ART, look, SAIL_CELL)
+		_still(SailPoint.ART, StringName("%s_cloth" % look), SAIL_CELL)
 	assert_true(RaftFittingsLook.PIECES.has(RELLENO), "every fitting that showed still shows")
 	assert_false(RaftFittingsLook.PIECES.has(VELA), "at sea the mast point draws the sail")
 
@@ -126,9 +128,11 @@ func test_the_title_raft_bobs_on_its_own_copy_clear_of_the_menu() -> void:
 	assert_eq((other.raft.texture as AtlasTexture).region.position, Vector2.ZERO, "the other title keeps its own frame")
 	var raft_rect := Rect2(title.raft.position, title.raft.size)
 	var menu := title.get_node(^"%Menu") as Control
-	var panel := title.get_node(^"DescriptionPanel") as Control
 	assert_false(raft_rect.intersects(Rect2(menu.position, menu.size)), "clear of the menu")
-	assert_false(raft_rect.intersects(Rect2(panel.position, panel.size)), "clear of the description")
+	for button: Button in title.buttons():
+		button.grab_focus()
+		await wait_process_frames(1)
+		assert_false(raft_rect.intersects(title.hint.get_global_rect()), "clear of the description of '%s'" % button.text)
 	assert_eq(title.raft.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it never takes a click")
 
 

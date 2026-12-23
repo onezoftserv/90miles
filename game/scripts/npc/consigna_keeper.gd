@@ -31,7 +31,6 @@ const SIGN_NAME: String = "Consigna%d"
 const SIGN_PREFIX: String = "Consigna"
 const HINT_NAME: StringName = &"ConsignaHint"
 const CACHE_NAME: StringName = &"ConsignaCache"
-const SLOGAN_LOOK: StringName = &"slogan"
 const NOTE_KEY: String = "consigna_%s"
 const SOLVED_KEY: String = "consignas_solved_%d"
 ## Sanity bounds on a host message.
@@ -225,7 +224,7 @@ func _show_placed() -> void:
 			painted.position = cells[slot]
 			painted.line_es = table.sign_text(rows[slot], "es")
 			painted.line_en = table.sign_text(rows[slot], "en")
-			painted.look = SLOGAN_LOOK
+			painted.look = table.slogans[rows[slot]].look
 			session().add_child(painted)
 		var note := IslandSign.new()
 		note.name = HINT_NAME

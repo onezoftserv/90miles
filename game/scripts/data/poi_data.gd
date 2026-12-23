@@ -141,6 +141,9 @@ enum Vantage {
 ## la-cantera: the frames a fitting that stands on this POI draws (the quarry's pit: `up`, `down` and
 ## `dry`); empty, the fitting's own (the lighthouse well's). Drawing only, never the simulation.
 @export var fitting_frames: SpriteFrames = null
+## los-trastos-del-monte: that fitting lies in the ground (the hotel's pool, the quarry's pit): it is drawn
+## under everyone, whichever side of it they stand on. Drawing only.
+@export var fitting_flat: bool = false
 
 @export_group("Access")
 ## Tide needed to use it.

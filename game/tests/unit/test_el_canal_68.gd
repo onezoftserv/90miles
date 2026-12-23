@@ -239,7 +239,7 @@ func test_the_lamp_is_data() -> void:
 	assert_true(lamp.fuel_in_hand, "a dry lamp is offered only with a jug in hand")
 	assert_eq(lamp.night_flag, LAMP_FLAG)
 	assert_false(lamp.exhaust, "a lamp has no exhaust")
-	assert_eq(lamp.lamp_offset, Vector2(0.0, -28.0), "its flame at the mast's top")
+	assert_eq(lamp.lamp_offset, Vector2(0.0, -34.0), "its flame behind the mast's glass")
 	assert_not_null(lamp.light)
 	if lamp.light != null:
 		assert_almost_eq(lamp.light.light_radius_tiles, 4.5, 0.0001, "a carried lamp's pool")

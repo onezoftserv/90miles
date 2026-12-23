@@ -1,29 +1,17 @@
-Pack: Zelda-like tilesets and sprites
-Author: ArMM1998
-Licence: CC0 1.0
-Source: https://opengameart.org/content/zelda-like-tilesets-and-sprites
-Files: shade.png, rows 0 to 3 (the outline of the sand corner set, ../terrain/sand.png, filled with black at alpha 56 and thinned to alphas 18 and 38 on its edge pixels; none of its pixels)
-
 Work: 90 Millas shade spots
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: shade.png, row 4 (the soft foot shade and the two halves of the wide shade, black at alphas 20, 40 and 64)
-
-Work: 90 Millas pebbles
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: pebbles.png (art-terrain-polish C12: four pebble decals, two or three small stones in #9badb7, #847e87 and #595652, one tile per straight rock seam, each inside the sand strip the seam leaves: west, east, north and south)
-
-Work: 90 Millas hidden cay decor
-Author: 90 Millas
-Licence: All rights reserved (see LICENSE)
-Source: 90 Millas (own work)
-Files: decor_rope.png (art-prop-polish D6: the cut line's frayed end floating, with two ripples); decor_drag.png (the trough the raft left in the sand, one band down a slope of one row per two cells, 32x16, a pair of cells per copy); both drawn by hand in tools/art/fixes/terrain/ and copied by tools/art/terrain.py
+Files: shade.png, row 4 (the soft foot shade and the two halves of the wide shade, black at alphas 20, 40 and 64).
 
 Work: 90 Millas porch floors (a-la-medida)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: portal_tablas.png (a porch of planks), portal_losas.png (a porch of worn chequered tiles) and portal_cemento.png (a cracked cement slab), 48x48 each, three tiles by three, on the master palette; painted by tools/art/houses.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py
+Files: portal_tablas.png (a porch of planks); portal_losas.png (a porch of worn chequered tiles); portal_cemento.png (a cracked cement slab), 48x48 each, three tiles by three, on the master palette. Painted by tools/art/houses.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py.
+
+Work: 90 Millas things that lie on the sand (los-trastos-de-la-playa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pebbles.png (four 16x16 pebble decals, one tile per straight rock seam, each inside the sand strip the seam leaves: west, east, north and south); decor_rope.png (the cut line's frayed end floating, with its ripples, 24x16); decor_drag.png (the trough a raft left in the sand, one band down a slope of one row per two cells, a pair of cells per copy, 32x24); hueco.png (the dug pit seen from above, and with a tied cloth in it, two 28x24 frames); buried_cache.png (turned sand under crossed sticks, and the dug hole with the sticks beside it, two 28x18 frames); stake.png (a plot pegged out with string and a red pennant, 28x22). All. Painted by tools/art/trastos.py into tools/art/fixes/terrain/ and copied by tools/art/terrain.py.

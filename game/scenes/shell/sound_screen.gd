@@ -14,13 +14,15 @@ const ROWS: Dictionary[StringName, String] = {
 	&"volume": "General", &"music": "Música", &"ambience": "Ambiente", &"effects": "Efectos",
 	&"voices": "Voces",
 }
-const STEP_WIDTH: float = 24.0
-const VALUE_WIDTH: float = 48.0
+const STEP_WIDTH: float = 20.0
+const VALUE_WIDTH: float = 32.0
 
 var settings: GameSettings = GameSettings.new()
 var values: Dictionary[StringName, Label] = {}
 var downs: Dictionary[StringName, Button] = {}
 var ups: Dictionary[StringName, Button] = {}
+## a-la-entrada: each volume as cells, between its two buttons.
+var bars: Dictionary[StringName, LevelBar] = {}
 
 @onready var list: VBoxContainer = %List
 @onready var written_box: CheckBox = %Written
@@ -66,13 +68,15 @@ func _add_row(part: StringName) -> void:
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
 	downs[part] = _add_step(row, "-", part, -1)
+	bars[part] = LevelBar.new()
+	row.add_child(bars[part])
+	ups[part] = _add_step(row, "+", part, 1)
 	var value := Label.new()
 	value.custom_minimum_size.x = VALUE_WIDTH
 	value.theme_type_variation = &"PanelLabel"
-	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(value)
 	values[part] = value
-	ups[part] = _add_step(row, "+", part, 1)
 	list.add_child(row)
 
 
@@ -90,6 +94,7 @@ func _show() -> void:
 	for part: StringName in ROWS:
 		var level: int = settings.get(part)
 		values[part].text = "%d %%" % (level * 100 / GameSettings.MAX_VOLUME)
+		bars[part].level = level
 		_turn(downs[part], ups[part], level > 0)
 		_turn(ups[part], downs[part], level < GameSettings.MAX_VOLUME)
 

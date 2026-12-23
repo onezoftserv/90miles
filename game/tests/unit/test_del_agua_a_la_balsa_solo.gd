@@ -365,7 +365,8 @@ func test_a_pass_comes_circles_rushes_and_strikes_the_hull_at_the_beat_and_goes(
 			var crossing := _shark_crossing(&"raft", 7.0, side)
 			crossing.boss_pass = 0 if tiger else -1
 			var way: float = 1.0 if side == E else -1.0
-			var deck: Rect2 = crossing.deck_rect()
+			# The hull as it is drawn, past the deck of the rules.
+			var deck: Rect2 = CrossingRide.drawn_rect(crossing, 0)
 			var parts: Array[int] = []
 			var last: Array[Vector2] = [Vector2.INF]
 			var worst: Array[float] = [0.0]
@@ -445,7 +446,7 @@ func test_at_a_swimmer_it_dives_and_comes_up_with_its_jaws_on_them() -> void:
 		if t > -0.7 and t < -0.3:
 			hidden[0] = hidden[0] or not pass_shown.sprite.visible
 		if t >= 0.0 and t < 0.1:
-			gaps.append(sharks.drawn_box(0).position.x - body.global_position.x))
+			gaps.append(sharks.drawn_box(0).position.x - body.global_position.x - CrossingRide.beside(crossing, 1, body.global_position).x))
 	assert_true(hidden[0], "it goes under first")
 	assert_eq(told, [true] as Array[bool])
 	assert_gt(gaps.size(), 0)
@@ -606,7 +607,7 @@ func test_the_hammerhead_goes_under_the_planks_and_bites_beside_them() -> void:
 			most = maxf(most, last.distance_to(look.global_position))
 		last = look.global_position
 	assert_lt(look.z_index, (crossing.get_node(^"Deck") as Node2D).z_index, "the vessel hides what swims under it")
-	assert_eq(bites, [body.global_position] as Array[Vector2])
+	assert_eq(bites, [body.global_position + _look(body).ride_px] as Array[Vector2])
 	assert_lt(most, 12.0, "without a leap")
 
 

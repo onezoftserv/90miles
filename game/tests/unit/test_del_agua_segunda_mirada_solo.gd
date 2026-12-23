@@ -100,8 +100,10 @@ func test_a_climb_gets_up_at_the_edge_wherever_the_body_was_put() -> void:
 			if up_at.is_empty():
 				up_at.append(look.global_position - look.ride_px))
 	assert_eq(up_at.size(), 1)
-	var gap: float = minf(minf(absf(up_at[0].x - deck.position.x), absf(up_at[0].x - deck.end.x)), minf(absf(up_at[0].y - deck.position.y), absf(up_at[0].y - deck.end.y)))
-	assert_lt(gap, 4.0, "it kneels on the edge it came over: %s of %s" % [up_at[0], deck])
+	var sides: Rect2 = CrossingRide.sides(crossing, deck)
+	var gap: float = minf(minf(absf(up_at[0].x - sides.position.x), absf(up_at[0].x - sides.end.x)), minf(absf(up_at[0].y - sides.position.y), absf(up_at[0].y - sides.end.y)))
+	assert_lt(gap, 4.0, "it kneels on the edge it came over: %s of %s" % [up_at[0], sides])
+	assert_gt(sides.size.x, deck.size.x, "which is the picture's, past the deck")
 	assert_gt(walked[0], 6, "and walks from there")
 
 

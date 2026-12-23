@@ -13,14 +13,18 @@
 [resource]
 script = ExtResource("1_art")
 hull_frames = ExtResource("2_hull")
-hull_cell = Vector2i(96, 48)
-hull_lamp_px = Vector2i(49, 9)
+hull_cell = Vector2i(112, 76)
+hull_lamp_px = Vector2i(62, 39)
+hull_water_row = 68
 dinghy_frames = ExtResource("3_dinghy")
-dinghy_cell = Vector2i(32, 16)
-dinghy_foot_px = Vector2i(14, 11)
+dinghy_cell = Vector2i(56, 40)
+dinghy_foot_px = Vector2i(27, 33)
+dinghy_water_row = 34
+dinghy_seats = Array[Vector2i]([Vector2i(17, 24), Vector2i(35, 22)])
+dinghy_rail = PackedVector2Array(4, 22, 10, 23, 20, 24, 28, 23, 33, 21, 37, 20, 39, 19, 41, 17, 44, 14, 48, 11, 53, 8)
 soldier_looks = Array[ExtResource("1_look_script")]([ExtResource("4_soldado_1"), ExtResource("5_soldado_2"), ExtResource("6_soldada")])
 cutter_frames = ExtResource("7_cutter")
 american_cutter_frames = ExtResource("8_cutter_us")
-cutter_cell = Vector2i(96, 48)
-cutter_lamp_px = Vector2i(65, 4)
-cutter_water_row = 41
+cutter_cell = Vector2i(160, 96)
+cutter_lamp_px = Vector2i(112, 13)
+cutter_water_row = 86

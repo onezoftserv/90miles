@@ -7,10 +7,10 @@ extends Node2D
 ## there is no soldier here for any rule.
 
 ## The three places in the boat, bow toward +x, and those round it as they haul, from the keel's middle.
-const SEATS: Array[Vector2] = [Vector2(7.0, 1.0), Vector2(-1.0, 1.0), Vector2(-8.0, 1.0)]
-const HAULS: Array[Vector2] = [Vector2(15.0, 2.0), Vector2(0.0, -5.0), Vector2(-14.0, 3.0)]
+const SEATS: Array[Vector2] = [Vector2(10.0, 1.0), Vector2(1.0, 1.0), Vector2(-11.0, 1.0)]
+const HAULS: Array[Vector2] = [Vector2(27.0, 2.0), Vector2(0.0, -14.0), Vector2(-27.0, 3.0)]
 ## How far over the keel one who sits in the boat is drawn, and how far the pull at the oars bends them.
-const SEAT_LIFT_PX: float = 9.0
+const SEAT_LIFT_PX: float = 13.0
 const PULL_PX: float = 1.0
 ## In or out over the side: one after another.
 const OVER_S: float = 0.28

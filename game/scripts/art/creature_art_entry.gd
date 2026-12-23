@@ -14,9 +14,9 @@ extends Resource
 ## `move` frames whatever the motion (SPD CrystalWispSprite).
 @export var airborne_states: PackedStringArray = []
 @export var air_lift_px: float = 8.0
-## The perched state: the feet stand `perch_lift_px` above the creature's position (a gull on its
-## palm's crown nest point, the trunk base being its position), with no shadow; the look sorts
-## 1 px south of the position (design.md K4).
+## The perched state: the feet stand `perch_lift_px` above the creature's position, or, when a palm's
+## trunk base is that position, on that palm's own nest point (las-matas-de-verdad), with no shadow;
+## the look sorts 1 px south of the position (design.md K4).
 @export var perch_state: StringName = &""
 @export var perch_lift_px: float = 0.0
 ## Drawn at the water line (waterline.gdshader): the frame's rows from `water_line_px` (counted
@@ -26,6 +26,9 @@ extends Resource
 ## los-bichos-de-nuevo: how much of the body shows through the water below the line, 0 (cut off) to 1: a
 ## shark is seen whole, a dark shape in the water under its fin.
 @export_range(0.0, 1.0) var under_water: float = 0.0
+## A creature that is a tree (the manchineel, las-matas-de-verdad): see-through round whoever stands
+## behind it, as the growth's trees are (SeeThrough).
+@export var see_through: bool = false
 ## One-shots, keyed by the state entered: the animation plays once as a peer sees the state
 ## change to that one, then the picked animation again (`retreat` -> `strike`).
 @export var one_shots: Dictionary[StringName, StringName] = {}

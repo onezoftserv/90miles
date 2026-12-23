@@ -4,7 +4,8 @@ extends LifePart
 ## moored hull or a drowned tree while the ground under it is water (the tide may leave it dry), a bubble
 ## that comes up through the mangrove's black water, and the light that slides over a still pool (the
 ## `Glints` child, over the flat scenery; none with "Reducir destellos"). Each foot, cell and pool has its
-## own time. A foot is data: DecorLook.water_feet and glints.
+## own time. A foot is data: DecorLook.water_feet and glints, and a dock's own piles, on whichever side it runs out
+## (Pier.pile_feet).
 
 const RING: Vector2i = Vector2i(14, 5)
 const RING_FRAMES: int = 3
@@ -16,6 +17,9 @@ const WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.SHALLOWS, DataEnums.T
 ## Where a tree or a root meets the ground, from its cell's corner.
 const PLANT_FOOT: Vector2 = Vector2(8.0, 12.0)
 const POOL_MIDDLE: Vector2 = Vector2(6.0, 7.0)
+## Pier.GROUP and Pier.pile_feet, by name, as RouteSightingLook has them: a dock knows the island's scenes.
+const DOCKS: StringName = &"piers"
+const PILE_FEET: StringName = &"pile_feet"
 
 ## Each foot: (x, y, row of the ring), and whether it stands in black water.
 var feet: PackedVector3Array = PackedVector3Array()
@@ -24,6 +28,9 @@ var bubbles: PackedVector2Array = PackedVector2Array()
 var pools: PackedVector2Array = PackedVector2Array()
 
 var _clock_s: float = 0.0
+# How many of `feet` are not a dock's, and how many docks were up when theirs were added.
+var _own_feet: int = 0
+var _docks_seen: int = 0
 var _drawn_step: String = ""
 var _glints_step: String = ""
 var _rings: PackedVector3Array = PackedVector3Array()
@@ -43,6 +50,8 @@ func lay(ground: LifeGround) -> void:
 	in_black.clear()
 	bubbles.clear()
 	pools.clear()
+	_own_feet = 0
+	_docks_seen = 0
 	if ground == null:
 		return
 	var looks: DecorArtData = DecorArtData.standard()
@@ -69,6 +78,33 @@ func lay(ground: LifeGround) -> void:
 		pools.append(Vector2(cell) * LifeGround.TILE + POOL_MIDDLE)
 	for cell: Vector2i in ground.scatter(ground.black_water, tuning.bubble_block_tiles, tuning.bubble_share, 0xB0B0):
 		bubbles.append(LifeGround.centre(cell) + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 9) - 4), float(posmod(cell.x * 5 + cell.y * 11, 7) - 3)))
+	_own_feet = feet.size()
+
+
+# The docks of this island stand once its decor is up: their piles are read when their number changes.
+func _find_piles() -> void:
+	var docks: Array[Node] = get_tree().get_nodes_in_group(DOCKS) if is_inside_tree() else [] as Array[Node]
+	if docks.size() == _docks_seen:
+		return
+	_docks_seen = docks.size()
+	feet.resize(_own_feet)
+	in_black.resize(_own_feet)
+	var island: Node = _island()
+	for dock: Node in docks:
+		if island == null or not island.is_ancestor_of(dock):
+			continue
+		for foot: Vector2 in dock.call(PILE_FEET) as PackedVector2Array:
+			var at: Vector2 = to_local(foot).round()
+			feet.append(Vector3(at.x, at.y, 0.0))
+			in_black.append(false)
+
+
+# The nearest node over this one that has an island built (its decor hangs from the same one).
+func _island() -> Node:
+	var node: Node = get_parent()
+	while node != null and node.get(&"built") == null:
+		node = node.get_parent()
+	return node
 
 
 func pace() -> float:
@@ -77,6 +113,7 @@ func pace() -> float:
 
 func advance(delta: float, seen: LifeSeen) -> bool:
 	_clock_s += delta
+	_find_piles()
 	_rings.clear()
 	_ring_dark.clear()
 	for index: int in feet.size():

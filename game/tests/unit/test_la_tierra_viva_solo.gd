@@ -312,8 +312,10 @@ func test_solo_only_what_stands_in_water_is_ringed() -> void:
 	ground.cells[Vector2i(3, 2)] = DataEnums.Terrain.BEACH
 	assert_true(WaterMarks.is_wet(ground, Vector2(40.0, 40.0)))
 	assert_false(WaterMarks.is_wet(ground, Vector2(56.0, 40.0)), "the tide left it dry")
-	var dock: DecorLook = DecorArtData.standard().look_for(&"muelle", DataEnums.Terrain.SHALLOWS)
-	assert_gt(dock.water_feet.size(), 0, "a pile is data")
+	for name_of: String in ["muelle_faro", "muelle_pescadores"]:
+		var dock := (load("res://scenes/art/%s.tscn" % name_of) as PackedScene).instantiate() as Pier
+		add_child_autofree(dock)
+		assert_gt(dock.pile_feet().size(), 0, "%s stands on its piles" % name_of)
 
 
 # --- the tide -------------------------------------------------------------------------------------

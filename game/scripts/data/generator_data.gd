@@ -58,8 +58,9 @@ extends DataPart
 ## el-canal-68: where its lamp glows while it runs, in pixels from its cell's centre (the generator's
 ## bulb over the shed door; the buoy's lamp at the mast's top).
 @export var lamp_offset: Vector2 = Vector2(0.0, -14.0)
-## la-candela-viva: where its exhaust and its black smoke rise from, in pixels from its cell's centre.
-@export var exhaust_at: Vector2 = Vector2(5.0, -16.0)
+## lo-que-se-prende: where its smoke leaves, in pixels from its cell's centre (the mouth of the shed's
+## chimney). Read only with `exhaust`.
+@export var exhaust_offset: Vector2 = Vector2(0.0, -16.0)
 ## la-candela-viva: the part of its building's picture that shakes while it runs, and where that part's corner
 ## is from its cell's centre. None: nothing shakes.
 @export var engine: Texture2D = null

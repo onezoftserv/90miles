@@ -883,39 +883,6 @@ def tarp_camp():
     return finish(image)
 
 
-def hideout():
-    """The hideout in the mangrove: a blue tarp tied low between roots, a hammock's edge, a tin and a jug."""
-    image = canvas(56, 36)
-    for x0, x1 in ((3, 8), (9, 4), (47, 52), (53, 48)):
-        for i in range(26):
-            s = i / 25
-            x = round(x0 + (x1 - x0) * s + 2 * math.sin(s * 3))
-            rect(image, x, 9 + i, 2, 1, "3" if i % 6 else "B")
-            dot(image, x + 2, 9 + i, "b")
-    rect(image, 10, 16, 37, 18, "p")
-    rect(image, 10, 16, 37, 6, "n")
-    rect(image, 10, 29, 37, 5, "V")
-    for i in range(30):
-        s = i / 29
-        y = 23 + round(4 * 4 * s * (1 - s))
-        for d, key in enumerate("tT6B"[: 2 + round(2 * math.sin(s * math.pi))]):
-            dot(image, 14 + i, y + d, key)
-    stamp(image, ("CCC", "rRr", "rRr", "aaa"), 17, 30)
-    stamp(image, (".r..", "CCC.", "CCCC", "CsCs", "ssss"), 36, 29)
-    for y in range(5, 19):
-        t = (y - 5) / 13
-        left, right = round(10 - 7 * t), round(46 + 7 * t)
-        for x in range(left, right):
-            row = y - 5 + round(1.4 * math.sin((x - left) / (right - left) * math.pi))
-            key = "l" if row < 4 else ("U" if row < 10 else "i")
-            if noise(x // 5, y // 3, 121) < 0.1:
-                key = "v" if y % 2 else "e"
-            dot(image, x, y, key)
-    for x, y in ((3, 4), (12, 2), (40, 3), (47, 5)):
-        stamp(image, (".gG..", "GgGGe", "GGGev", ".eev."), x, y)
-    return finish(image)
-
-
 def porch_planks():
     """Three tiles by three of boards before a wooden house, their near edge lit: the shade under its eaves.
     Terrain, so it has no outline."""
@@ -1083,7 +1050,7 @@ BUILDINGS = {
     "casa_pescador_tumbada": lambda: fisher_house("tumbada"), "casa_pescador_azul": blue_house, "casa_pescador_guano": thatched_house,
     "casa_farero": keepers_house, "casa_farero_cerrada": lambda: keepers_house(True), "faro": lighthouse,
     "faro_apagado": lambda: lighthouse(True), "hotel_shell": hotel, "garita": watch_post, "lean_to": lean_to,
-    "portal_tablas": porch_planks, "portal_losas": porch_tiles, "portal_cemento": porch_slab, "caseta_alquiler": rental_shack, "rancho": tarp_camp, "escondite": hideout,
+    "portal_tablas": porch_planks, "portal_losas": porch_tiles, "portal_cemento": porch_slab, "caseta_alquiler": rental_shack, "rancho": tarp_camp,
     "casco_caseta": ship_bridge,
 }
 

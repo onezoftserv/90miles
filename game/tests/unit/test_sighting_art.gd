@@ -55,7 +55,7 @@ func test_the_sighting_art_loads_with_every_animation_its_look_plays() -> void:
 		return
 	var cases: Array = [
 		[art.dolphin_pod, [SightingArt.POD_SWIM], Vector2(64, 28)],
-		[art.fishing_boat, [SightingArt.BOAT_IDLE], Vector2(48, 32)],
+		[art.fishing_boat, [SightingArt.BOAT_IDLE], Vector2(96, 72)],
 		[art.turtle, [SightingArt.TURTLE_NETTED, SightingArt.TURTLE_FREED, SightingArt.TURTLE_SWIM], Vector2(32, 24)],
 	]
 	for case: Array in cases:
@@ -84,14 +84,14 @@ func test_the_crossing_holds_the_boat_deck_and_the_turtle_back() -> void:
 			continue
 		for frame: StringName in [StructureArt.RAFT_WHOLE, StructureArt.RAFT_WORN, StructureArt.RAFT_BREAKING]:
 			assert_true(frames.has_animation(frame), "%s" % frame)
-			assert_eq(frames.get_frame_texture(frame, 0).get_size(), Vector2(64, 32), "covers the 4x2 deck")
+			assert_eq(frames.get_frame_texture(frame, 0).get_size(), Vector2(96, 80) if frames == art.boat else Vector2(128, 112), "the 4x2 deck in its middle, and what reaches past it")
 
 
 func test_the_cajon_and_the_fogon_have_their_frames() -> void:
 	var art := StructureArtData.standard()
 	for frame: StringName in [StructureArt.LOCKER_EMPTY, StructureArt.LOCKER_STOCKED, StructureArt.LOCKER_FULL]:
 		assert_true(art.raft_locker.has_animation(frame), "cajón %s" % frame)
-		assert_eq(art.raft_locker.get_frame_texture(frame, 0).get_size(), Vector2(16, 16))
+		assert_eq(art.raft_locker.get_frame_texture(frame, 0).get_size(), Vector2(24, 24))
 	assert_eq(art.raft_stove.get_frame_count(StructureArt.FIRE_LIT), 3, "the fogón flickers in 3 frames")
 	assert_eq(art.raft_stove.get_frame_count(StructureArt.FIRE_OUT), 1)
 	assert_true(art.shadows.has(StructureArt.KIND_LOCKER))
@@ -163,7 +163,7 @@ func test_a_solo_pod_and_boat_show_their_loops_only_while_showing() -> void:
 	assert_gt(up, 0, "in place already for whoever lands in its hour")
 	assert_eq(boat_look.sprite_frames, _art().fishing_boat)
 	assert_eq(boat_look.animation, SightingArt.BOAT_IDLE)
-	assert_eq(boat_look.offset, _art().offset_for(BOAT))
+	assert_eq(boat_look.offset, _art().offset_for_route(boat.route))
 	pod.climate = null
 	await wait_process_frames(FRAMES_TO_SETTLE)
 	assert_false(pod.shown())

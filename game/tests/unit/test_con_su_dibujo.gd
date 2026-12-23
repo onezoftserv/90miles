@@ -4,6 +4,7 @@ extends GutTest
 ## clear of each other, in both languages and at both letter sizes.
 
 const LIST: GDScript = preload("res://tests/unit/test_craft_list.gd")
+const CARD: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
 const COAST_CAY: IslandLayoutData = preload("res://resources/islands/coast_cay.tres")
 const LOCALES: PackedStringArray = ["es", "en"]
 
@@ -212,3 +213,15 @@ func test_solo_a_window_is_as_tall_as_what_it_says() -> void:
 	assert_eq(panel.panel_rect().end.y, HudHoldPanel.RECT.end.y)
 	assert_gt(panel.panel_rect().size.y, short.size.y)
 	assert_true(HudHoldPanel.tallest().encloses(panel.panel_rect()))
+
+
+# 1 player, offline, large letters: a window that reaches the libreta's card is read over it.
+func test_solo_a_window_stands_over_the_libretas_card() -> void:
+	Letra.size = Letra.Size.LARGE
+	var layer := CanvasLayer.new()
+	add_child_autofree(layer)
+	var panel := HudHoldPanel.new()
+	var card := CARD.instantiate() as LibretaCard
+	layer.add_child(panel)
+	layer.add_child(card)
+	assert_gt(panel.z_index, card.z_index, "though the card came later")

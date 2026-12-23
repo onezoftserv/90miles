@@ -4,12 +4,18 @@ extends AnimatedSprite2D
 ## `art_view`. Every frame it reads its sighting (shown, vessel, care stage) and plays the animation
 ## SightingArt picks, centred on the sighting's origin and moved by the vessel's offset, and out over the
 ## water for one that keeps off the beach; hidden while the sighting is not showing. It never writes the
-## sighting, and each peer draws the stage it holds.
+## sighting, and each peer draws the stage it holds. barcos-de-verdad: a boat (SightingArt.water_rows) is
+## cut at its water line and turns see-through round whoever stands behind it; it sorts by where it lies.
 ## la-tierra-viva: a boat that keeps off the beach comes in from farther out and leaves the same way
 ## (SightingArrival), and the pod comes up one dolphin at a time (SightingPod); whoever lands in the middle
-## of its hour finds it in its place. A carrier with one picture that lies afloat rides the water by a pixel.
+## of its hour finds it in its place. A carrier with one picture that lies afloat dips by a pixel.
 
 const NODE_NAME: StringName = &"Look"
+## Pier.GROUP: named here so that this script, read early, does not read the island's.
+const DOCKS: StringName = &"piers"
+## los-trastos-del-monte: read when it is first needed, as site_placer.gd does: named as a class here it
+## closes a ring of loads with the session that leaves build_site.tscn empty.
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 ## la-tierra-viva: a window that opens after the island has been up this long is seen opening.
 const SEEN_AFTER_S: float = 1.0
 ## Seconds a carrier of one picture is up, and down, by a pixel.
@@ -17,12 +23,14 @@ const BOB_S: float = 0.8
 
 var data: SightingArt = SightingArt.standard()
 ## el-espejo-brilla: how far out the carrier is drawn from its sighting (SightingArt.shift_for), read from
-## the ground each time it comes into view; la-tierra-viva: and on its way in or out.
+## the ground each time it comes into view, and again when the island has put up a dock; la-tierra-viva: and
+## on its way in or out.
 var shift: Vector2 = Vector2.ZERO
 var arrival: SightingArrival = SightingArrival.new()
 var pod: SightingPod = null
 
 var _rest: Vector2 = Vector2.ZERO
+var _docks_seen: int = -1
 var _age_s: float = 0.0
 var _bobs: bool = false
 
@@ -65,6 +73,9 @@ func step(delta: float = 0.0) -> void:
 		return
 	if not visible:
 		_come_into_view(sighting, swims, slides, frames, wanted)
+	elif _docks_up() != _docks_seen:
+		_look_for_room(sighting, CoopSession.of(sighting))
+		position = _rest
 	if swims:
 		_swim(delta, here)
 		return
@@ -76,16 +87,23 @@ func step(delta: float = 0.0) -> void:
 		_slide(delta, here, sighting)
 		if not visible:
 			return
-	var bob: float = 1.0 if _bobs and fposmod(_age_s, BOB_S * 2.0) >= BOB_S else 0.0
-	shift = _rest + arrival.offset() + Vector2(0.0, bob)
-	offset = data.offset_for(sighting.route.vessel) + shift
+	shift = _rest + arrival.offset()
+	position = shift
+	# It dips into the water, whose line stays.
+	offset = data.offset_for_route(sighting.route) + Vector2(0.0, 1.0 if _bobs and fposmod(_age_s, BOB_S * 2.0) >= BOB_S else 0.0)
+	# A swimmer keeps the ripple painted in its own frames.
+	if data.water_rows.has(sighting.route.id):
+		BoatAfloat.put(self, data.float_px)
+	elif not has_node(^"SeeThrough"):
+		# los-trastos-del-monte: a car is as tall as who stands behind it.
+		(load(SEE_THROUGH_PATH) as GDScript).call(&"over", self)
 
 
 func _come_into_view(sighting: RouteSighting, swims: bool, slides: bool, frames: SpriteFrames, wanted: StringName) -> void:
-	# el-espejo-brilla: a boat and a pod keep off the beach they are called from.
 	var session := CoopSession.of(sighting)
-	_rest = data.shift_for(sighting.route, sighting.position, session.terrain) if session != null else Vector2.ZERO
+	_look_for_room(sighting, session)
 	shift = _rest
+	position = shift
 	var late: bool = _age_s > SEEN_AFTER_S
 	visible = true
 	arrival.going = 0
@@ -95,12 +113,24 @@ func _come_into_view(sighting: RouteSighting, swims: bool, slides: bool, frames:
 			pod = SightingPod.new()
 			add_child(pod)
 		pod.frames = frames
-		pod.position = data.offset_for(sighting.route.vessel) + _rest
+		pod.position = data.offset_for_route(sighting.route)
 		pod.come(not late)
 	elif slides and late and session != null:
 		arrival.come(_open_way(sighting, session))
-	var size: Vector2 = frames.get_frame_texture(wanted, 0).get_size()
-	_bobs = frames.get_frame_count(wanted) == 1 and session != null and SightingArt._ashore(sighting.position + data.offset_for(sighting.route.vessel) + _rest, size, session.terrain) == 0
+	_bobs = frames.get_frame_count(wanted) == 1 and session != null and SightingArt._ashore(_lies(sighting), session.terrain) == 0
+
+
+# el-espejo-brilla: a boat and a pod keep off the beach they are called from.
+func _look_for_room(sighting: RouteSighting, session: CoopSession) -> void:
+	_docks_seen = _docks_up()
+	_rest = data.shift_for(sighting.route, sighting.position, session.terrain, _docks(session)) if session != null else Vector2.ZERO
+
+
+# What has to lie on water of the carrier in its place, in the session's pixels.
+func _lies(sighting: RouteSighting) -> Rect2:
+	var lies: Rect2 = data.afloat_rect(sighting.route)
+	lies.position += sighting.position + _rest
+	return lies
 
 
 func _swim(delta: float, here: bool) -> void:
@@ -127,5 +157,19 @@ func _open_way(sighting: RouteSighting, session: CoopSession, out: bool = false)
 	var ways: Array[Vector2] = SightingArrival.FROM.duplicate()
 	if out:
 		ways.reverse()
-	var size: Vector2 = data.frames_for_route(sighting.route).get_frame_texture(data.animation_for_route(sighting.route, sighting.stage()), 0).get_size()
-	return SightingArrival.open_way(ways, sighting.position + data.offset_for(sighting.route.vessel) + _rest, size, session.terrain)
+	return SightingArrival.open_way(ways, _lies(sighting), session.terrain)
+
+
+func _docks_up() -> int:
+	return get_tree().get_node_count_in_group(DOCKS) if is_inside_tree() else 0
+
+
+# The docks of the island `session` plays on (its decor is the session's sibling), in the session's pixels.
+func _docks(session: CoopSession) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	var island: Node = session.get_parent()
+	for node: Node in get_tree().get_nodes_in_group(DOCKS):
+		if island != null and island.is_ancestor_of(node):
+			var dock: Rect2 = node.call(&"boards_rect")
+			found.append(Rect2(dock.position - session.global_position, dock.size))
+	return found

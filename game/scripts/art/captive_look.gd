@@ -13,7 +13,7 @@ const SAG_PX: float = 2.0
 const IN_BOAT_PX: float = 8.0
 const LOOK_EVERY_S: float = 0.15
 ## Seated in the boat: so far over the keel, and so far apart when there is more than one.
-const SEAT_LIFT_PX: float = 7.0
+const SEAT_LIFT_PX: float = DinghyCrew.SEAT_LIFT_PX
 const APART_PX: float = 7.0
 
 ## Whether they are led now, whether they sit in the boat, and whether they were caught this frame.

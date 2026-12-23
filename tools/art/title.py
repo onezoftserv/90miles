@@ -19,7 +19,7 @@ from paint import canvas, dot, key_at, line, noise, rect, soft_noise  # noqa: E4
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game/assets/art/ui"
 WIDTH, HORIZON = 640, 160
-SUN = (461, 160, 36)
+SUN = (501, 160, 36)
 # The order a 4x4 dither turns its pixels on.
 BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 # The sky from its top to the horizon: a colour and the row it is whole at.
@@ -76,7 +76,7 @@ def sky():
             elif d < r + 6 and dither(x, y, 0.62 - (d - r) / 11):
                 dot(image, x, y, "T")
     # Two bars of cloud over the sun's face.
-    for y, x0, x1 in ((143, 430, 474), (144, 424, 484), (145, 433, 470), (152, 452, 496), (153, 446, 499)):
+    for y, x0, x1 in ((143, 470, 514), (144, 464, 524), (145, 473, 510), (152, 492, 536), (153, 486, 539)):
         line(image, x0, y, x1, y, "o")
     return image
 
@@ -85,8 +85,8 @@ def clouds():
     """A bank of cumulus standing on the horizon, lit along its tops; it wraps at 640 px."""
     high = 64
     image = canvas(WIDTH, high)
-    heaps = ((40, 64, 20), (72, 60, 15), (12, 66, 13), (176, 64, 12), (196, 62, 17), (222, 66, 13), (300, 66, 11), (322, 60, 21), (350, 54, 25),
-             (380, 62, 19), (404, 66, 12), (506, 66, 12), (528, 62, 16), (556, 58, 20), (584, 64, 14))
+    heaps = ((80, 64, 20), (112, 60, 15), (52, 66, 13), (216, 64, 12), (236, 62, 17), (262, 66, 13), (340, 66, 11), (362, 60, 21), (390, 54, 25),
+             (420, 62, 19), (444, 66, 12), (546, 66, 12), (568, 62, 16), (596, 58, 20), (624, 64, 14))
     puffs = []
     for i, (hx, hy, hr) in enumerate(heaps):
         puffs.append((hx, hy, hr))

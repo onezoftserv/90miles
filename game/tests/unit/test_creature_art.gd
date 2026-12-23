@@ -593,6 +593,8 @@ func test_a_solo_players_gull_perches_on_the_nest_point_of_a_nest_palm_of_each_l
 	assert_eq(data.palm_look_count(), 3, "QP1 (a): three looks")
 	for index: int in data.palm_look_count():
 		look.palm_look = index
+		# las-matas-de-verdad: each look's trunk leans its own way, and the gull goes with the crown.
+		_look(gull).step(0.0)
 		_assert_perched(gull, gull.position, palm, "look %d" % index)
 		assert_eq(look.still.texture, data.palm_texture(index), "look %d drawn" % index)
 		assert_true(look.nest.visible, "look %d: its nest drawn" % index)

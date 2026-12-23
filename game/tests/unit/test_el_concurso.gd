@@ -480,7 +480,7 @@ func test_the_notes_rise_from_the_radio_while_on_the_air() -> void:
 	for note: Vector3 in notes:
 		assert_lte(note.y, radio.y, "above the radio")
 		assert_gte(note.y, radio.y + ConcursoView.NOTE_FROM.y - tuning.note_rise_px - 0.01, "no higher than its rise")
-		assert_lte(absf(note.x - radio.x), ConcursoView.NOTE_SIDE_PX + 1.01, "beside it")
+		assert_lte(absf(note.x - radio.x - ConcursoView.NOTE_FROM.x), ConcursoView.NOTE_SIDE_PX + 1.01, "beside its aerial")
 		assert_true(note.z > 0.0 and note.z <= 1.0, "fading as it goes")
 	_run(keeper, 151.0)
 	assert_true(keeper.view.notes().is_empty(), "none once the show is over")

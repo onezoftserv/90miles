@@ -16,10 +16,10 @@ signal fell_in(id: StringName)
 const LOOK_Z: int = -18
 ## The seats on the deck, from its centre (px), in order: the two ends first, then beside them a row up.
 const SEATS: Array[Vector2] = [Vector2(-24.0, 6.0), Vector2(24.0, 6.0), Vector2(-22.0, -9.0), Vector2(22.0, -9.0)]
-## Swimmers beside the riders: the first this far east of the deck (or of the sea's centre), the rest
+## Swimmers beside the riders: the first this far east of the hull as drawn (or of the sea's centre), the rest
 ## this far apart.
-const SWIM_FROM_PX: float = 12.0
-const SWIM_STEP_PX: float = 14.0
+const SWIM_FROM_PX: float = 18.0
+const SWIM_STEP_PX: float = 16.0
 const SEATED: StringName = &"sit_down"
 const SWIMMING: StringName = &"stroke_up"
 ## In the water they swim on the spot to keep up with the vessel: the strokes' frames, their pace on the
@@ -89,10 +89,10 @@ static func spot(crossing: Crossing, index: int, on_deck: bool) -> Vector2:
 	var centre: Vector2 = crossing.deck_center()
 	if on_deck:
 		return centre + SEATS[index % SEATS.size()]
-	var east: float = crossing.deck_rect().end.x if crossing.integrity.has_integrity() and not crossing.is_board_route() else centre.x
+	var east: float = CrossingRide.sides(crossing, crossing.deck_rect()).end.x if crossing.integrity.has_integrity() and not crossing.is_board_route() else centre.x
 	if crossing.is_board_route():
 		for peer: int in crossing.peers():
-			east = maxf(east, crossing.deck_rect_of(peer).end.x)
+			east = maxf(east, CrossingRide.sides(crossing, crossing.deck_rect_of(peer)).end.x)
 	return Vector2(east + SWIM_FROM_PX + SWIM_STEP_PX * index, centre.y)
 
 

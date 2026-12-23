@@ -153,9 +153,18 @@ func _meet(crossing: Crossing, index: int, beat: CrossingBeat, t: float, runs_on
 		# Warned later than its time (the blood of a fish called it).
 		from_s = t
 	made.from_s = from_s
-	made.pass_look = SharkPass.new(made.size, made.edge, made.side, _room(crossing, made.edge, made.side), from_s)
+	made.pass_look = _pass_at(crossing, made)
 	made.sprite = _make_sprite(made)
 	return made
+
+
+# The pass of `made` at the side of its hull as it is drawn: a picture reaches past the deck the rules know, whose edge
+# is `made.edge`, and jaws at that one would close inside the planks.
+static func _pass_at(crossing: Crossing, made: Shown) -> SharkPass:
+	var deck: Rect2 = crossing.deck_rect()
+	var past: float = 0.0 if crossing.is_board_route() else (CrossingArt.drawn_hull(crossing, deck).size.x - deck.size.x) / 2.0
+	var edge: Vector2 = made.edge + Vector2(made.side * past, 0.0)
+	return SharkPass.new(made.size, edge, made.side, _room(crossing, edge, made.side), made.from_s)
 
 
 # The open water from the hull's edge at `edge` out to its `side`, up to the next hull or the end of the sea.
@@ -220,7 +229,7 @@ func _choose(crossing: Crossing, pass_shown: Shown, t: float) -> void:
 	for peer: int in crossing.peers():
 		var body := crossing.body_of(peer)
 		if body != null and crossing.rider_state(peer) == Crossing.Rider.IN_WATER and PatrolCircleStrike.qualifies(body, shark):
-			prey = body.global_position + Vector2(0.0, PlayerLook.FEET_PX)
+			prey = body.global_position + CrossingRide.beside(crossing, peer, body.global_position) + Vector2(0.0, PlayerLook.FEET_PX)
 			var off: float = body.global_position.x - crossing.deck_rect_of(peer).get_center().x
 			side = signf(off) if absf(off) > 1.0 else pass_shown.side
 			break
@@ -259,7 +268,7 @@ func _seat(crossing: Crossing, pass_shown: Shown, t: float) -> SharkPass:
 	var was: Vector2 = look.at
 	var deep: float = look.depth
 	pass_shown.edge = edge
-	pass_shown.pass_look = SharkPass.new(pass_shown.size, edge, pass_shown.side, _room(crossing, edge, pass_shown.side), pass_shown.from_s)
+	pass_shown.pass_look = _pass_at(crossing, pass_shown)
 	pass_shown.pass_look.slip_from(was, deep, t, OVER_S)
 	return pass_shown.pass_look
 

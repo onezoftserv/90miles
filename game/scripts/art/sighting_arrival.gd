@@ -65,15 +65,15 @@ func alpha() -> float:
 	return clampf(ceilf(left_s / FADE_S * float(FADES)) / float(FADES), 0.0, 1.0)
 
 
-## The first of `ways` along which a frame of `size` centred on `middle` stays on the water of `terrain`
-## all the way out, else the one with least of it ashore.
-static func open_way(ways: Array[Vector2], middle: Vector2, size: Vector2, terrain: TerrainQuery) -> Vector2:
+## The first of `ways` along which what of a carrier lies on water, `lies` (SightingArt.afloat_rect in its
+## place), stays on the water of `terrain` all the way out, else the one with least of it ashore.
+static func open_way(ways: Array[Vector2], lies: Rect2, terrain: TerrainQuery) -> Vector2:
 	var best: Vector2 = ways[0]
 	var least: int = -1
 	for one: Vector2 in ways:
 		var ashore: int = 0
 		for step: int in range(1, 7):
-			ashore += SightingArt._ashore((middle + one * FAR_PX * float(step) / 6.0).round(), size, terrain)
+			ashore += SightingArt._ashore(Rect2((lies.position + one * FAR_PX * float(step) / 6.0).round(), lies.size), terrain)
 		if ashore == 0:
 			return one
 		if least < 0 or ashore < least:

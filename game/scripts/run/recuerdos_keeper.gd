@@ -22,6 +22,9 @@ var run_counts: Dictionary[String, int] = {}
 var _people: Dictionary[StringName, bool] = {}
 ## nadie-empieza-de-cero: the lines people said to this peer's player this run, in the order heard.
 var _heard: PackedStringArray = []
+## tu-parte-del-viaje: what the island the run opened on counted, until the host's first word. A client builds one
+## before it knows which the run is on, so the host's takes its place.
+var _opening: Array[String] = []
 var _closed: bool = false
 var _body: PlayerBody = null
 
@@ -35,6 +38,8 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	keeper.travel.add_child(made)
 	keeper.travel.island_loaded.connect(made._on_island_loaded)
 	made.reached(keeper.travel.chain_family())
+	made._opening.assign(made.run_counts.keys())
+	made.session.world_state_received.connect(func(_state: Dictionary) -> void: made._opening.clear())
 	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
 	if scene != null:
 		scene.scene_started.connect(made._on_capture_scene)
@@ -56,11 +61,7 @@ static func of(of_session: CoopSession) -> RecuerdosKeeper:
 func bring(body: PlayerBody) -> void:
 	if body == null or perfil == null:
 		return
-	if _body != body:
-		_body = body
-		if body.meters != null:
-			body.meters.downed_changed.connect(_on_downed_changed)
-			body.meters.last_stand_changed.connect(_on_downed_changed)
+	watch(body)
 	var ids: Array[StringName] = perfil.chosen()
 	var row: PackedInt32Array = perfil.carried_row()
 	var boosts: PackedStringArray = Puntos.to_list(perfil)
@@ -84,6 +85,17 @@ func bring(body: PlayerBody) -> void:
 			keeper.bring(perfil.plants)
 	else:
 		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants, known, heard)
+
+
+## `body` is this peer's own player: its getting up is watched, and what it learned goes to the profile at the
+## run's end. tu-parte-del-viaje: also the body a player who dropped comes back to, which brings nothing again.
+func watch(body: PlayerBody) -> void:
+	if body == null or _body == body:
+		return
+	_body = body
+	if body.meters != null:
+		body.meters.downed_changed.connect(_on_downed_changed)
+		body.meters.last_stand_changed.connect(_on_downed_changed)
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -125,6 +137,10 @@ func reached(family: int) -> void:
 
 
 func _on_island_loaded(loaded: SandbarIsland) -> void:
+	if not session.multiplayer.is_server():
+		for key: String in _opening:
+			run_counts.erase(key)
+	_opening.clear()
 	if loaded != null and loaded.layout != null and not loaded.layout.off_graph:
 		reached(loaded.layout.chain_family)
 

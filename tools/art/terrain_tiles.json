@@ -65,6 +65,9 @@
     {"from": "portal_tablas.png", "to": "decals/portal_tablas.png"},
     {"from": "portal_losas.png", "to": "decals/portal_losas.png"},
     {"from": "portal_cemento.png", "to": "decals/portal_cemento.png"},
+    {"from": "hueco.png", "to": "decals/hueco.png"},
+    {"from": "buried_cache.png", "to": "decals/buried_cache.png"},
+    {"from": "stake.png", "to": "decals/stake.png"},
     {"from": "trees.png", "to": "terrain/trees.png"},
     {"from": "shrubs.png", "to": "terrain/shrubs.png"},
     {"from": "low_plants.png", "to": "terrain/low_plants.png"},
@@ -76,6 +79,10 @@
     {"from": "farallon.png", "to": "terrain/farallon.png"},
     {"from": "chinas.png", "to": "terrain/chinas.png"},
     {"from": "tide_chamber.png", "to": "terrain/tide_chamber.png"},
-    {"from": "trocha.png", "to": "terrain/trocha.png"}
+    {"from": "trocha.png", "to": "terrain/trocha.png"},
+    {"from": "turtle_nest.png", "to": "terrain/turtle_nest.png"},
+    {"from": "pocetas.png", "to": "terrain/pocetas.png"},
+    {"from": "cantera.png", "to": "terrain/cantera.png"},
+    {"from": "piscina.png", "to": "terrain/piscina.png"}
   ]
 }

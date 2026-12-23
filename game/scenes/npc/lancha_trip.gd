@@ -21,13 +21,13 @@ const AWAY_S: float = 1.6
 const FADE_S: float = 0.45
 const AWAY_FARTHER: float = 1.4
 ## The hop from the boat to the sand, or back.
-const HOP_S: float = 0.32
-const HOP_PX: float = 7.0
+const HOP_S: float = 0.4
+const HOP_PX: float = 9.0
 ## The push before it floats: the boat rocks a pixel.
 const PUSH_S: float = 0.35
 const ROCK_S: float = 0.1
-## Where the crew stands in the boat, from the boat's near end, and over their feet line.
-const ABOARD: Vector2 = Vector2(24.0, -7.0)
+## The last of the way in the bow climbs the sand, and the water leaves its side.
+const CLIMB_PX: float = 14.0
 const WAKE_EVERY_S: float = 0.18
 const WAKE_BEHIND_PX: float = 4.0
 const FEET_PX: float = 4.0
@@ -40,6 +40,8 @@ var _way_px: float = OUT_PX
 var _body: NpcBody = null
 var _look: LanchaLook = null
 var _boat: Sprite2D = null
+var _near: NearSide = null
+var _hull_shadow: HullShadow = null
 var _crew: Sprite2D = null
 var _shadow: DropShadow = null
 var _frames: SpriteFrames = null
@@ -82,7 +84,12 @@ func _set_out() -> void:
 	_boat.texture = _look.sprite.sprite_frames.get_frame_texture(LanchaArt.BEACHED, 0)
 	_boat.flip_h = _look.sprite.flip_h
 	_boat.offset = _look.sprite.offset
+	var art := LanchaArt.standard()
+	_hull_shadow = HullShadow.create(art.shadow_half, art.shadow_at(int(_side)))
+	add_child(_hull_shadow)
 	add_child(_boat)
+	_near = NearSide.along(art.rail)
+	add_child(_near)
 	_shadow = SHADOW.instantiate() as DropShadow
 	add_child(_shadow)
 	_crew = Sprite2D.new()
@@ -120,7 +127,7 @@ func end() -> void:
 func _come(delta: float) -> void:
 	var left: float = 1.0 - clampf(age_s / IN_S, 0.0, 1.0)
 	var out: float = roundf(_way_px * left * left)
-	_boat.position.x = _side * out
+	_float(out)
 	_boat.modulate.a = _quarters(age_s / FADE_S)
 	_crew.modulate.a = _boat.modulate.a
 	if out > 0.0:
@@ -141,7 +148,7 @@ func _leave(delta: float) -> void:
 	var out: float = roundf(_way_px * AWAY_FARTHER * share * share)
 	if gone_s < 0.0 and age_s > HOP_S:
 		out = 1.0 if floori(age_s / ROCK_S) % 2 == 0 else 0.0
-	_boat.position.x = _side * out
+	_float(out)
 	if gone_s >= 0.0:
 		if not _landed:
 			_landed = true
@@ -154,16 +161,29 @@ func _leave(delta: float) -> void:
 		end()
 
 
+# The hull `out` pixels from where it lies on the sand: cut at the water, which leaves it as the bow climbs.
+func _float(out: float) -> void:
+	_boat.position.x = _side * out
+	var art := LanchaArt.standard()
+	var climbed: float = 1.0 - clampf(out / CLIMB_PX, 0.0, 1.0)
+	var dry: bool = _way_px < OUT_PX or climbed >= 1.0
+	var line: float = art.top_px + roundf(lerpf(float(art.water_row), float(_boat.texture.get_height()), climbed))
+	BoatAfloat.put(_boat, BoatAfloat.UNCUT_Y if dry else line)
+	_hull_shadow.visible = dry
+	_hull_shadow.position.x = art.shadow_at(int(_side)).x + _side * out
+
+
 # The crew: in the boat at `ashore` 0, on their own spot at 1, over the gunwale between.
 func _carry(boat_x: float, ashore: float, lands: bool) -> void:
-	var near: float = LanchaArt.standard().gap_px
-	var seat := Vector2(_side * (near + ABOARD.x) + boat_x, ABOARD.y)
+	var seat: Vector2 = LanchaArt.standard().aboard_at(int(_side)) + Vector2(boat_x, 0.0)
 	var at: Vector2 = seat.lerp(Vector2.ZERO, ashore)
 	_crew.position = Vector2(at.x, at.y - HOP_PX * 4.0 * ashore * (1.0 - ashore)).round()
 	_shadow.position = Vector2(at.x, PersonLife.SHADOW.y).round()
 	_shadow.visible = ashore > 0.3
-	# In the boat its side hides their feet.
-	move_child(_boat, 0 if ashore > 0.4 else -1)
+	# In the boat its side hides their legs.
+	_near.show_of(_boat.texture, _boat.position, _boat.offset, _boat.flip_h, _boat.material)
+	_near.modulate.a = _boat.modulate.a
+	move_child(_near, _crew.get_index() if ashore > 0.4 else -1)
 	var inland: bool = lands or ashore > 0.0
 	var pose: StringName = &"idle_side" if ashore >= 1.0 or ashore <= 0.0 else &"walk_side"
 	if _frames != null and _frames.has_animation(pose):
@@ -195,7 +215,7 @@ func _wake(delta: float, out: float) -> void:
 # The crew's own figure and boat, away while this one stands in for them.
 func _stand_in(on: bool) -> void:
 	if is_instance_valid(_look):
-		_look.sprite.visible = not on
+		_look.visible = not on
 	if is_instance_valid(_body):
 		_body.sprite.visible = not on
 		var shadow := _body.get_node_or_null(^"Shadow") as CanvasItem

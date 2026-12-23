@@ -77,7 +77,7 @@ A player's body that goes into the water or comes out of it SHALL be seen to go:
 #### Scenario: Over the edge it came to
 - **GIVEN** a solo rider who climbs aboard, whose place is in the middle of the deck
 - **WHEN** they get their knees on the planks
-- **THEN** they kneel at the deck's edge, and walk from there to their place
+- **THEN** they kneel at the vessel's edge as it is drawn, past the deck the rules count by, and walk from there to their place
 
 #### Scenario: Told before it is seen
 - **GIVEN** a client that is told a teammate swims a moment before that teammate is drawn off the rock they stood on
@@ -131,7 +131,7 @@ A crossing's shark pass SHALL be drawn from its warning to its end as one shark,
 #### Scenario: A lone rider's raft is struck
 - **GIVEN** one offline player on a raft with a shark pass at 12 s on the east side
 - **WHEN** the crossing runs to 18 s
-- **THEN** one shark is seen from its first ripple to its last, its jaws are on the east side of the hull at 12 s, and in no frame does it leap
+- **THEN** one shark is seen from its first ripple to its last, its jaws are on the east side of the hull, as it is drawn, at 12 s, and in no frame does it leap
 
 #### Scenario: At a swimmer
 - **GIVEN** a solo player who bleeds in the water beside their raft as a pass strikes

@@ -522,14 +522,14 @@ func test_the_smugglers_step_off_their_boat_and_leave_in_it() -> void:
 	for i: int in 200:
 		if trip.is_queued_for_deletion():
 			break
-		seen.append((trip.get_child(0) as Sprite2D).position.x)
+		seen.append(trip._boat.position.x)
 		trip.step(STEP_S)
 	assert_true(trip.is_queued_for_deletion(), "and is over in a moment")
 	assert_signal_emit_count(trip, "beached", 1)
 	assert_gt(seen[0], 40.0, "from the sea")
 	assert_eq(seen[seen.size() - 1], 0.0, "up on the sand")
 	assert_true(crew.sprite.visible)
-	assert_true(boat.sprite.visible, "their own figure and boat again")
+	assert_true(boat.visible, "their own figure and boat again")
 	var away := LanchaTrip.go(crew, false)
 	assert_not_null(away)
 	away.set_process(false)

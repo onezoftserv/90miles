@@ -18,12 +18,14 @@ const PROMPT_TAKE: StringName = &"roast_take"
 const POINT_PRIORITY: int = 2
 ## The fire's pot, found by name (no typed reference: the pot's script reads this one back).
 const POT_NODE: NodePath = ^"Caldero"
-## The pieces drawn: each icon at this size, this far apart, centred this far above the fire's foot,
-## on a stick of this colour (the dark wood outline tone).
-const ART_PIECE_PX: float = 10.0
-const ART_STEP_PX: float = 5.0
-const ART_RISE_PX: float = -9.0
-const STICK_COLOR: Color = Color("#45283c")
+## lo-que-se-prende: the spit (StructureArtData.spit) it stands round the fire while something is on it, its feet this far below
+## the fire's own point, and the pieces on its bar: their own icons at their own size, this far apart,
+## centred this far above that point.
+const ART_FOOT_PX: float = 3.0
+const ART_STEP_PX: float = 8.0
+const ART_RISE_PX: float = -14.0
+## la-candela-viva: how far over the bar a piece reaches, where its smoke starts.
+const PIECE_TOP_PX: float = 6.0
 
 var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 ## What is on the sticks, how many, and whether it is roasted.
@@ -66,7 +68,7 @@ func _ready() -> void:
 	add_child(interactable)
 	interactable.interacted.connect(_on_interacted)
 	_roasting = RoastSmoke.new()
-	_roasting.position = Vector2(0.0, ART_RISE_PX - ART_PIECE_PX / 2.0)
+	_roasting.position = Vector2(0.0, ART_RISE_PX - PIECE_TOP_PX)
 	add_child(_roasting)
 
 
@@ -232,14 +234,14 @@ func _draw() -> void:
 	var shown: ItemData = _item(yield_id())
 	var icon: Texture2D = shown.sprite if shown != null else null
 	var pieces: int = clampi(count, 1, slots())
-	var width: float = (pieces - 1) * ART_STEP_PX
-	var left: float = -width / 2.0
-	draw_line(Vector2(left - ART_PIECE_PX / 2.0 - 1.0, ART_RISE_PX + 1.0), Vector2(left + width + ART_PIECE_PX / 2.0 + 1.0, ART_RISE_PX + 1.0), STICK_COLOR, 1.0)
+	var spit: Texture2D = StructureArtData.standard().spit
+	if spit != null:
+		draw_texture(spit, PropLook.top_left(spit.get_size(), ART_FOOT_PX))
 	if icon == null:
 		return
+	var left: float = -(pieces - 1) * ART_STEP_PX / 2.0
 	for index: int in pieces:
-		var centre := Vector2(left + index * ART_STEP_PX, ART_RISE_PX - _hop_px)
-		draw_texture_rect(icon, Rect2(centre - Vector2.ONE * ART_PIECE_PX / 2.0, Vector2.ONE * ART_PIECE_PX), false)
+		draw_texture(icon, (Vector2(left + index * ART_STEP_PX, ART_RISE_PX - _hop_px) - icon.get_size() / 2.0).floor())
 
 
 func _clear() -> void:
