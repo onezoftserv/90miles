@@ -54,6 +54,14 @@ const INVITE_SCENE: PackedScene = preload("res://scenes/shell/invite_screen.tscn
 const COPY_TEXT: String = "Copiar invitación"
 const COPIED_TEXT: String = "Copiada"
 const MAX_OTHER_ADDRESSES: int = 2
+## quien-toca: who knocked and could not come in, for the host (show_turned_away()).
+const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. El del número más bajo tiene que bajar el juego nuevo."
+const KNOCK_BUILD: String = "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
+const KNOCK_FULL: String = "%s quiso entrar, pero ya son cuatro."
+## quien-toca: under the address once the host has been alone for ALONE_S: where the permission is that
+## Windows asks for only once.
+const NOBODY_COMES: String = "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
+const ALONE_S: float = 45.0
 const OFICIO_TEXT: String = "Tu oficio: %s"
 ## la-pinta: loaded when the button is pressed, never preloaded.
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
@@ -118,12 +126,17 @@ var _port: int = 0
 # How many seats are filled, and by whom.
 var _aboard: int = 0
 var _seated: Array[int] = []
+# quien-toca: seconds this host has waited with nobody else aboard, until NOBODY_COMES shows.
+var _alone_s: float = 0.0
+# The note it took the place of, back once somebody boards.
+var _usual_note: String = ""
 
 @onready var panel: Control = $Panel
 @onready var start_button: Button = %Start
 @onready var leave_button: Button = %Leave
 @onready var waiting: Label = %Waiting
 @onready var note: Label = %Note
+@onready var knock: Label = %Knock
 @onready var addresses: Label = %Addresses
 @onready var address_row: Control = %AddressRow
 @onready var note_row: Control = %NoteRow
@@ -157,6 +170,32 @@ func _ready() -> void:
 	_refresh_role()
 
 
+# quien-toca: nobody has come in for a while, so the note says where Windows keeps the permission.
+func _process(delta: float) -> void:
+	if not is_host or _opening or _port <= 0 or _aboard > 1 or TouchNames.on:
+		return
+	var before: float = _alone_s
+	_alone_s += delta
+	if before < ALONE_S and _alone_s >= ALONE_S:
+		_usual_note = note.text
+		note.text = NOBODY_COMES
+
+
+## quien-toca, host: somebody knocked and could not come in, `reason` and `who` as NetManager.turned_away
+## gives them. The line goes when somebody boards or leaves.
+func show_turned_away(reason: NetFailure.Reason, who: String) -> void:
+	if not is_host:
+		return
+	match reason:
+		NetFailure.Reason.VERSION_DIFFERS:
+			knock.text = Habla.t(KNOCK_VERSION) % [who, NetVersion.version()]
+		NetFailure.Reason.FULL:
+			knock.text = Habla.t(KNOCK_FULL) % who
+		_:
+			knock.text = KNOCK_BUILD
+	knock.visible = true
+
+
 # Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that; on a phone
 # the back button and gesture press it (con-los-dedos).
 func _unhandled_input(event: InputEvent) -> void:
@@ -180,6 +219,7 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
+	var before: int = _aboard
 	_aboard = 0
 	var standing: Array[Array] = []
 	var order: Array[int] = []
@@ -199,6 +239,11 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 				pinta_screen.sit(_own_slot)
 	_seated = order
 	_aboard = _rows.get_child_count()
+	if _aboard != before:
+		knock.visible = false
+	if _aboard > 1 and not _usual_note.is_empty():
+		note.text = _usual_note
+		_usual_note = ""
 	crew.show_crew(standing)
 	if _opening:
 		heading.text = HEADING

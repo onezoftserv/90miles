@@ -40,24 +40,25 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 **If nobody can get in**, check in this order:
 
 1. That the addresses are today's, because they change: your home's (the window keeps the last one you typed) and your computer's in the router's rule.
-2. That the host's Windows, and their antivirus, let the game through.
-3. That the host doesn't have a VPN on, like the one from work.
-4. That anybody in the host's house uses the first invitation, the one under "Host a game," and not the one from "From another house."
-5. That there aren't two routers, the company's and one of your own. Connect to the company's and host again, even if the game said it can't be done.
-6. Let somebody else host. Some internet companies put several homes behind one address, and from there you can join but not host. It's not your fault or the game's: it's an apartment building with one door and no doorbell.
+2. That everybody has the same version: the number is in the corner of the first screen. If somebody knocks with another one, the host reads it on theirs. And four is the most that fit.
+3. That the host's Windows, and their antivirus, let the game through. Windows asks only once. If you pressed "Cancel," look in it for "Allow an app through Windows Firewall," press "Change settings" and tick 90 Millas.
+4. That the host doesn't have a VPN on, like the one from work.
+5. That anybody in the host's house uses the first invitation, the one under "Host a game," and not the one from "From another house."
+6. That there aren't two routers, the company's and one of your own. Connect to the company's and host again, even if the game said it can't be done.
+7. Let somebody else host. Some internet companies put several homes behind one address, and from there you can join but not host. It's not your fault or the game's: it's an apartment building with one door and no doorbell.
 
 **Once you're playing.**
 
 - The raft takes whoever is right beside it when somebody sets off. Anyone farther away stays, and has to find their own way off.
 - Whoever goes down gets up if somebody gives them water with F, within 90 seconds. On your own, drink it yourself, and fast. A coconut works, but only with a knife.
 - Friends can come in halfway through a run: the host opens the menu with Esc and presses "Invite." Anybody in the host's house uses the first invitation, so keep it.
-- If somebody's connection drops, their balsero waits 90 seconds: they press "Rejoin." If the host's drops, the others are out and the game goes on: either they rejoin within those 90 seconds, or the host saves and quits. Let the one with the best connection host.
+- If somebody's connection drops, their balsero waits 90 seconds: they press "Rejoin." After that, what is theirs stays with the run, if they were on their feet and free: they can come in whenever they can. If the host's drops, the others are out and the game goes on: either they rejoin within those 90 seconds, or the host saves and quits. Let the one with the best connection host.
 
 ## What is saved
 
 - **The run saves itself.** To leave it for another day: Esc and "Save and quit," always on land. With friends, only the host has that button, and it saves for everybody.
 - **When you come back, that cay starts over:** you're on the shore, and what you did or picked up there is gone. What you lost doesn't come back. So the best time to quit is right after you land.
-- **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join.
+- **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join, also whoever left before the others.
 - **From one run to the next you keep** what you learned, your points, the keepsakes you have opened, the recipes you learned and the animals you have seen. Before you start another, stop by "Recuerdos" (your keepsakes), on the first screen: that's where you spend your points and pick up to two keepsakes for the run.
 
 ## Settings that help

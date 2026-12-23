@@ -109,7 +109,7 @@ static func needier(body: PlayerBody, action: ItemUseData, session: CoopSession,
 	var best: PlayerBody = null
 	var best_value: float = INF
 	for meter: DataEnums.Meter in [DataEnums.Meter.THIRST, DataEnums.Meter.HUNGER]:
-		if not _raises(action, meter) or body.meters.value(meter) <= tuning.nudge_own_above:
+		if not raises(action, meter) or body.meters.value(meter) <= tuning.nudge_own_above:
 			continue
 		for peer_id: int in session.peer_ids():
 			var other := session.body(peer_id)
@@ -124,7 +124,8 @@ static func needier(body: PlayerBody, action: ItemUseData, session: CoopSession,
 	return best
 
 
-static func _raises(action: ItemUseData, meter: DataEnums.Meter) -> bool:
+## Whether `action` puts `meter` up at once.
+static func raises(action: ItemUseData, meter: DataEnums.Meter) -> bool:
 	for effect: EffectData in action.effects:
 		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == meter and effect.amount > 0.0 and effect.delay_s <= 0.0 and effect.duration_s <= 0.0:
 			return true

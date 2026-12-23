@@ -25,6 +25,8 @@ var is_free: Callable = Callable()
 var _arrival: Dictionary = {}
 # The arrival was just taken: the island's line in the libreta is written after it (cada-cayo-su-linea).
 var _line_due: bool = false
+# el-que-se-va-primero: `played` as this island was reached, or gone back to.
+var _here_since_s: float = 0.0
 var _wait_s: float = 0.0
 # As the file has them.
 var _was_caught: bool = false
@@ -72,6 +74,7 @@ static func of(session: CoopSession) -> RunSaveKeeper:
 ## The run stands where it begins: the first island, new or gone back to.
 func begin() -> void:
 	_arrival = _reached({})
+	_here_since_s = _played_s()
 	_note_lying()
 	save()
 
@@ -95,6 +98,8 @@ func go_on(run: Dictionary) -> void:
 		_body().set_captive(true)
 		CaptureScene.of(session).queue_check()
 	_go_on_with_stay(run["stay_s"])
+	# The clock of the run is not going yet.
+	_here_since_s = run["played_s"]
 
 
 # The sky as the run left it, and what goes with it (seguir-sin-perder).
@@ -140,6 +145,16 @@ func _go_on_with_stay(stay_s: float) -> void:
 	var spawner := _spawner()
 	if spawner != null:
 		spawner.world.stay_s = maxf(spawner.world.stay_s, stay_s)
+
+
+## el-que-se-va-primero: whole minutes played on this island since it was reached or gone back to: what
+## leaving the run now takes back.
+func here_min() -> int:
+	return int(maxf(_played_s() - _here_since_s, 0.0) / 60.0)
+
+
+func _played_s() -> float:
+	return maxf(played.call(), 0.0) if played.is_valid() else 0.0
 
 
 ## Why the player can't leave the run for later now; "" when they can.
@@ -242,6 +257,7 @@ func _on_landing_due(landing: Dictionary) -> void:
 	if not _done:
 		_arrival = _reached(landing)
 		_line_due = true
+		_here_since_s = _played_s()
 
 
 func _on_island_loaded(_loaded: SandbarIsland) -> void:
