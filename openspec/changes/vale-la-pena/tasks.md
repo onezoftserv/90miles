@@ -10,4 +10,4 @@
 
 - [x] 2.1 `test_vale_la_pena.gd` (1 player, offline, through the shell).
 - [x] 2.2 The run bot travels with companions and looks after them; `--companions=` on its table.
-- [ ] 2.3 The careful player alone with nobody, with each one and with three, before and after, and the other players against their targets (design.md "Measured").
+- [x] 2.3 The careful player alone with nobody, with each one and with three, before and after, and the other players against their targets (design.md "Measured").
