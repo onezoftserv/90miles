@@ -86,7 +86,9 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 ## Seconds the raid line shows.
 @export var raid_line_s: float = 4.0
 ## SoundBank id played as the warning starts and as the wave leaves; empty plays nothing.
-@export var warning_sound_id: StringName = &"compass_rattle"
+@export var warning_sound_id: StringName = &"raid_near"
+## los-avisos: and the end of it: the last of the wave is dead or back in the sand.
+@export var over_sound_id: StringName = &"raid_over"
 
 
 ## Whether island `index` (1-based) of the run has a nest and a raid.

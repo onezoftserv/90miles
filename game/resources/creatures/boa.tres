@@ -51,3 +51,6 @@ hurt_sound_id = &"hit_flesh"
 state_sound_ids = Dictionary[StringName, StringName]({
 &"RISE": &"snake_hiss"
 })
+state_loop_ids = Dictionary[StringName, StringName]({
+&"HOLD": &"squeeze"
+})

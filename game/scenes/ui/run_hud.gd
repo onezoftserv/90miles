@@ -129,6 +129,8 @@ var worn_watch: WornWatch
 var marea_watch: MareaWatch
 ## el-caloron: the weather's start line, once.
 var weather_watch: WeatherWatch
+## candela-lejos: the guard drawn by the players' own smoke or noise, on the notice row.
+var lure_watch: LureWatch
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -250,12 +252,13 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído", "Sin señal", "Descansa" or "" for a teammate, the first that applies.
+## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Sin señal", "Descansa" or "" for a
+## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
 	if dropped:
-		return "Desconectado"
+		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
 		return "Caído"
 	if silent:
@@ -422,6 +425,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	weather_watch = WeatherWatch.new()
 	add_child(weather_watch)
 	weather_watch.bind(session, local_peer_id, notice)
+	lure_watch = LureWatch.new()
+	add_child(lure_watch)
+	lure_watch.bind(session, local_peer_id, notice)
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -604,6 +610,8 @@ func set_screen_shown(value: bool) -> void:
 		perch_watch.screen_shown = value
 	if weather_watch != null:
 		weather_watch.screen_shown = value
+	if lure_watch != null:
+		lure_watch.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:

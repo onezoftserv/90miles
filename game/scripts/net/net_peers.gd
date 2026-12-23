@@ -57,6 +57,13 @@ static func set_lenient_timeout(connection: ENetPacketPeer) -> void:
 		connection.set_timeout(TIMEOUT_LIMIT, TIMEOUT_MIN_MS, TIMEOUT_MAX_MS)
 
 
+## me-estan-llamando: what was just said leaves now: this program may not get to the next frame.
+static func send_now(line: MultiplayerPeer) -> void:
+	var enet := line as ENetMultiplayerPeer
+	if enet != null and enet.host != null:
+		enet.host.flush()
+
+
 ## Whether `address`:`port` can be joined at all (a well-formed IP or name, port 1 to 65535).
 static func is_valid_address(address: String, port: int) -> bool:
 	return is_well_formed(address.strip_edges()) and port >= 1 and port <= MAX_PORT
