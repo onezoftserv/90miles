@@ -19,7 +19,7 @@ When the use button is refused because of a condition of the item in hand, the n
 - **THEN** none of them answers "Ahora no se puede."
 
 ### Requirement: A use that leaves the island says so and is held
-An item whose use starts a way off the island SHALL name it on the bag line by where it takes the player ("Irse a nado" for the binoculars, "Zarpar" for the sail board), and the use SHALL be a hold of 1.5 s, as the other ways off are. A tap changes nothing and reads that the key is held. Exactly 1 player, offline, the same.
+An item whose use starts a way off the island SHALL name it on the bag line by where it takes the player ("Irse a nado" for the binoculars, "Zarpar" for the sail board), and the use SHALL be a hold of 1.5 s. A tap changes nothing and reads that the key is held. Exactly 1 player, offline, the same.
 
 #### Scenario: Solo, a tap to look through the binoculars
 - **GIVEN** one offline player, rested, on a clear day, with the binoculars in hand

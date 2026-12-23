@@ -23,6 +23,8 @@ extends Node2D
 signal job_done(recipe: RecipeData, gained: float)
 
 const NAMED_LABEL: String = "%s.named"
+## a-la-primera: what a raft with nothing to mend has its work named by.
+const WHOLE_WORK: StringName = &"raft_work.whole"
 const LAUNCH_HOLD_S: float = 1.0
 const WORK_POINT_NAME: StringName = &"WorkPoint"
 const JOB_NAME: StringName = &"Job"
@@ -30,8 +32,8 @@ const JOB_NAME: StringName = &"Job"
 ## would load in a cycle.
 const JOB_SCENE_PATH: String = "res://scenes/structures/raft_job.tscn"
 const HOST_ID: int = 1
-## lo-que-se-ve: how far along its own row the raft's hull goes from its cell, less the half tile a hand has to
-## spare.
+## lo-que-se-ve: the stretch of its own row, from its cell to its land side, that what rode with the raft is laid
+## beside (HeavyLoads.cargo_cells). As drawn she is longer: `hull_distance`.
 const FAR_END_PX: float = 48.0
 ## The work point's side is the first of these with the most land around it, the same on every peer.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
@@ -147,7 +149,9 @@ func prompt_target_at(point: Interactable, locale: String) -> String:
 	var words := HudText.load_default()
 	if called.is_empty() or words == null:
 		return ""
-	return words.prompt_label(StringName(NAMED_LABEL % point.prompt_id), locale) % called
+	# lo-dicho-dicho: a whole raft's work is putting something ON it (InteractPrompt.head_parts), so its name takes an "a".
+	var id: StringName = WHOLE_WORK if point == work_point and integrity >= max_integrity else point.prompt_id
+	return words.prompt_label(StringName(NAMED_LABEL % id), locale) % called
 
 
 func _ready() -> void:

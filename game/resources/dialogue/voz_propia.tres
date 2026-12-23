@@ -50,16 +50,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_wreck_freig
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_boya_2"
 speaker_id = &"player"
-text_es = "Noventa millas pa' acabar viviendo en una boya. Y la marejada subiendo. ¡Dale a la balsa, que lo próximo es Cayo Hueso!"
-text_en = "Ninety miles, and I end up living on a buoy. And the swell's building. Get to work on the raft, Key West is next!"
+text_es = "Noventa millas pa' acabar viviendo en una boya. Y la marejada subiendo. ¡Pa' la balsa, que lo próximo es Cayo Hueso!"
+text_en = "Ninety miles, and I end up living on a buoy. And the swell's building. Get to the raft, Key West is next!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_final_sandbar_boya_3"]
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_boya_3"
 speaker_id = &"player"
-text_es = "Un cayo de hierro, redondo y sin una mata: una boya. Y la marejada creciendo. ¡Dale a la balsa, que falta un tirón!"
-text_en = "An iron cay, round, not a tree on it: a buoy. And the swell's building. Get to work on the raft, just one more stretch!"
+text_es = "Un cayo de hierro, redondo y sin una mata: una boya. Y la marejada creciendo. ¡Dale pa' la balsa, que falta un tirón!"
+text_en = "An iron cay, round, not a tree on it: a buoy. And the swell's building. Get to the raft, just one more stretch!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_final_sandbar_boya"]
@@ -71,16 +71,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_final_sandb
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_2"
 speaker_id = &"player"
-text_es = "Un banco de arena con fecha de vencimiento: la marea viene subiendo. Dale a la balsa, que lo próximo es Cayo Hueso."
-text_en = "A sandbar with an expiration date: the tide's coming up. Get to work on the raft, Key West is next."
+text_es = "Un banco de arena con fecha de vencimiento: la marea viene subiendo. Dale pa' la balsa, que lo próximo es Cayo Hueso."
+text_en = "A sandbar with an expiration date: the tide's coming up. Get to the raft, Key West is next."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_final_sandbar_3"]
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_3"
 speaker_id = &"player"
-text_es = "Qué playa más linda. Dura lo que la marea quiera, y ya 'tá subiendo. ¡Dale a la balsa, que Cayo Hueso 'tá ahí mismo!"
-text_en = "Lovely beach. It'll last till the tide says so, and the tide's rising. Get to work on the raft, Key West's right there!"
+text_es = "Qué playa más linda. Dura lo que la marea quiera, y ya 'tá subiendo. ¡Dale pa' la balsa, que Cayo Hueso 'tá ahí mismo!"
+text_en = "Lovely beach. It'll last till the tide says so, and the tide's rising. Get to the raft, Key West's right there!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_final_sandbar"]

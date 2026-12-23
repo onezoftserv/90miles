@@ -114,7 +114,8 @@ func faces_line(offered: Array[StringName], locale: String) -> String:
 	return text.line(&"rumbo_faces", locale) % text.line(&"rumbo_faces_and", locale).join(names) if not names.is_empty() else ""
 
 
-## The line that the heading can't change any more: the party is on its way to the island `heading`.
+## The line that the heading can't change any more: somebody left for the island `heading`. Only who is still ashore
+## (or watches from there) reads it.
 func held_line(heading: StringName, locale: String) -> String:
 	return (text.line(&"rumbo_held", locale) % mid_sentence(Journey.island_name(heading, locale))).replace("pa' el ", "pa'l ")
 

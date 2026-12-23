@@ -59,10 +59,18 @@ func drop(by: StringName) -> void:
 		_on_show = null
 
 
-## Forgets everything that waits: the party has left what it was about.
+## Forgets everything that waits and takes the page on show off the row: the party has left what it was about.
 func clear() -> void:
 	_left.clear()
+	var said: Page = _on_show
 	_on_show = null
+	if said != null:
+		row.drop_line(said.text)
+
+
+## la-otra-salida: whether a page is on show or waits.
+func busy() -> bool:
+	return _on_show != null or not _left.is_empty()
 
 
 ## How many pages wait; of `by` alone when one is named.
