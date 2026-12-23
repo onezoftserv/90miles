@@ -619,6 +619,7 @@ func tick(delta: float) -> void:
 			var ringless: bool = _ringless_work(target)
 			if _held_s >= TAP_S:
 				_knows_hold = true
+				_tapped = null
 				_knows_ringless = _knows_ringless or ringless
 			elif not PlayerInput.one_press and (ringless or _wanted_holding(target)):
 				var again: bool = is_instance_valid(_tapped) and _tapped == target and _tapped_ago_s <= AGAIN_S
