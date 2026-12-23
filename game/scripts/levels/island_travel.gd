@@ -1396,6 +1396,9 @@ func _on_island_text_received(text: String) -> void:
 # raft, spots, signs and creature spawner). The host also frees the pick-ups and creatures: the
 # spawners take them off every client.
 func _clear_level() -> void:
+	var routes := session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	if routes != null:
+		routes.closing = true
 	island.get_parent().remove_child(island)
 	island.queue_free()
 	for child: Node in session.get_children():
