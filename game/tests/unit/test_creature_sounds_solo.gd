@@ -136,7 +136,7 @@ func test_a_windup_clicks_once_as_it_starts() -> void:
 func test_far_off_creatures_are_not_heard() -> void:
 	var shark := _creature(&"reef_shark", sounds.tuning.hear_tiles + 4.0)
 	_step()
-	_state(shark, &"STRIKE")
+	_state(shark, &"RETREAT")
 	_step()
 	assert_eq(placed, [] as Array[Array])
 

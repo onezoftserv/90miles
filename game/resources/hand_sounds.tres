@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="HandSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/hand_sound_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/audio/hold_sound.gd" id="2_hold"]
+
+[sub_resource type="Resource" id="Hold_bail"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"free_wreck_repair", &"free_esquife", &"free_bote_remos"])
+tick_id = &"sea_scoop"
+tick_every_s = 1.1
+
+[sub_resource type="Resource" id="Hold_rope"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"free_bote_familia", &"lash_almendron", &"drum_almendron", &"fix_well", &"jaba_tie", &"trap_set"])
+tick_id = &"rope_tie"
+tick_every_s = 1.4
+
+[sub_resource type="Resource" id="Hold_cast"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"net_cast"])
+start_id = &"net_cast"
+
+[sub_resource type="Resource" id="Hold_line"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"line_fish"])
+start_id = &"line_throw"
+
+[sub_resource type="Resource" id="Hold_spear"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"spear_fish"])
+done_id = &"spear_jab"
+
+[sub_resource type="Resource" id="Hold_find"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"dig_cache", &"dig_cache_tool", &"cave_cache"])
+done_id = &"find_box"
+
+[sub_resource type="Resource" id="Hold_open"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"open_chest", &"nevera_open"])
+done_id = &"chest_open"
+
+[sub_resource type="Resource" id="Hold_gulp"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"drink_shore"])
+done_id = &"drink_gulp"
+
+[sub_resource type="Resource" id="Hold_pour"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"draw_water", &"fuel_almendron"])
+done_id = &"water_pour"
+
+[sub_resource type="Resource" id="Hold_scoop"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"sea_scoop"])
+done_id = &"sea_scoop"
+
+[sub_resource type="Resource" id="Hold_caught"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"catch_creature", &"catch_creature_tool", &"trap_rat", &"nasa_take"])
+done_id = &"caught_small"
+
+[resource]
+script = ExtResource("1_tuning")
+holds = Array[ExtResource("2_hold")]([SubResource("Hold_bail"), SubResource("Hold_rope"), SubResource("Hold_cast"), SubResource("Hold_line"), SubResource("Hold_spear"), SubResource("Hold_find"), SubResource("Hold_open"), SubResource("Hold_gulp"), SubResource("Hold_pour"), SubResource("Hold_scoop"), SubResource("Hold_caught")])
+done_within_s = 0.2
+mate_done_within_s = 0.45
+use_ids = Dictionary[int, StringName]({
+0: &"munch",
+1: &"drink_gulp",
+2: &"bandage",
+13: &"work_hammer",
+19: &"pot_stir",
+14: &"chest_open",
+21: &"drink_gulp"
+})
+fishing_prompts = Array[StringName]([&"net_cast", &"net_untangle", &"spear_fish", &"line_fish"])
+landed_id = &"fish_landed"
+nothing_id = &"empty_try"
+landed_within_s = 1.5
+broke_id = &"tool_break"
+set_down_id = &"put_down"
+hand_over_id = &"hand_over"
+no_room_id = &"bag_full"
+hat_id = &"hat_off"
+dive_id = &"dive_under"
+surface_id = &"come_up"
+lie_down_id = &"lie_down"
+mate_db = -4.0
+lift_id = &"heavy_lift"
+drag_id = &"heavy_drag"
+drop_id = &"heavy_drop"
+drag_step_px = 14.0
+drag_jump_px = 40.0
+cut_id = &"machete_cut"
+flare_id = &"flare_throw"
+net_id = &"net_over"
+dial_id = &"dial_tick"
+wrong_id = &"lock_wrong"
+open_id = &"lock_give"

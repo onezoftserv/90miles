@@ -250,12 +250,13 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído", "Sin señal", "Descansa" or "" for a teammate, the first that applies.
+## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Sin señal", "Descansa" or "" for a
+## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
 	if dropped:
-		return "Desconectado"
+		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
 		return "Caído"
 	if silent:

@@ -60,6 +60,9 @@ const PUT_AWAY_S: float = 3.0
 var framed: bool = false
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
+## me-estan-llamando: the window while the host's phone is away, or null.
+var away_screen: HostLostScreen = null
+var _focus_before: Variant = null
 ## The run's HUD, or null outside a run.
 var hud: RunHud
 
@@ -91,6 +94,8 @@ var death_lines: DeathLines
 var arrival_lines: DeathLines
 ## The host's rematch call, on a child named "Rematch" that outlives every run (design D2).
 var rematch: RunRematch
+## los-avisos: what every menu sounds like, for as long as the game runs.
+var menu_sounds: MenuSounds
 ## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
 var fade: ScreenFade
 ## en-un-dos-por-tres: the line over the picture while a kept run's island is still being made.
@@ -157,6 +162,9 @@ func _ready() -> void:
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
+	# los-avisos: every menu's sounds, for as long as the game runs.
+	menu_sounds = MenuSounds.new()
+	add_child(menu_sounds)
 	fade = FADE_SCENE.instantiate() as ScreenFade
 	add_child(fade)
 	load_wait = LoadWait.new()
@@ -686,6 +694,7 @@ func _refresh_lobby() -> void:
 
 
 func _on_host_lost() -> void:
+	_close_away()
 	if _joining:
 		# Lost before the lobby or the run showed: a join that failed, said where it was asked.
 		_joining = false
@@ -732,6 +741,46 @@ func _return_to_run(target: NetJoinTarget) -> void:
 	show_join()
 	(screen as JoinScreen).show_connecting(target.label)
 	_join_target(target)
+
+
+## me-estan-llamando: joins the friend's game this copy is in, or has just lost, once more. False, with nothing
+## changed, when it hosts, plays alone or is in none.
+func join_again() -> bool:
+	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
+		return false
+	_return_to_run(_request.target)
+	return true
+
+
+# me-estan-llamando: the host's phone stopped the game for everybody: a window over the run or the lobby says so
+# until it is back. Under it nothing can be asked of a host who would answer it all late.
+func _on_host_away() -> void:
+	var away: bool = session != null and session.host_away and flow in [Flow.RUN, Flow.LOBBY]
+	if away == (away_screen != null):
+		return
+	if not away:
+		_close_away()
+		return
+	_focus_before = get_viewport().gui_get_focus_owner()
+	if hud != null:
+		hud.pause_menu.resume()
+		hud.set_screen_shown(true)
+	away_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
+	add_child(away_screen)
+	away_screen.back_requested.connect(back_to_title)
+	away_screen.tell_away()
+
+
+func _close_away() -> void:
+	if away_screen == null:
+		return
+	away_screen.queue_free()
+	away_screen = null
+	if hud != null:
+		hud.set_screen_shown(false)
+	if is_instance_valid(_focus_before) and (_focus_before as Control).is_visible_in_tree():
+		(_focus_before as Control).grab_focus()
+	_focus_before = null
 
 
 func _leave_host_lost() -> void:
@@ -907,6 +956,7 @@ func _build_run(as_client: bool = false) -> void:
 	session.local_identity = settings.identity
 	session.removal_recorded.connect(_on_removal_recorded)
 	session.host_lost.connect(_on_host_lost)
+	session.host_away_changed.connect(_on_host_away)
 	_world.add_child(session)
 	island.furnish(session)
 	travel = IslandTravel.new()
@@ -944,6 +994,7 @@ func _enter_run() -> void:
 	_close_screen()
 	flow = Flow.RUN
 	play_shell_music(Flow.RUN)
+	menu_sounds.trip_begins()
 	if not _run_age_heard:
 		_run_started_s = clock.call()
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
@@ -1016,6 +1067,19 @@ func _enter_run() -> void:
 	var island_sounds := IslandSounds.new()
 	hud.add_child(island_sounds)
 	island_sounds.bind(session, session.multiplayer.get_unique_id())
+	# las-manos-suenan: what the players' hands and bodies do ashore; freed with the HUD.
+	var hand_sounds := HandSounds.new()
+	hud.add_child(hand_sounds)
+	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
+	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
+	# los-avisos: what goes wrong and what goes right with this peer's player and their party; freed with the HUD.
+	var alarm_sounds := AlarmSounds.new()
+	hud.add_child(alarm_sounds)
+	alarm_sounds.bind(session, session.multiplayer.get_unique_id())
+	# la-guardia-y-los-bichos: the hunt as this peer's player hears it; freed with the HUD.
+	var guard_sounds := GuardSounds.new()
+	hud.add_child(guard_sounds)
+	guard_sounds.bind(session, session.multiplayer.get_unique_id())
 	# el-mando-tiembla: the gamepad in hand shakes with what happens to its player; freed with the HUD.
 	hud.add_child(PadShake.new())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
@@ -1053,6 +1117,13 @@ func _run_age() -> float:
 	return maxf(clock.call() - _run_started_s, 0.0) if flow == Flow.RUN else -1.0
 
 
+## en-la-mano: nobody played for `seconds` (a phone away with a call): they are no part of the run's length. Only
+## whoever keeps that length may say so: a client reads the host's.
+func leave_out(seconds: float) -> void:
+	if session != null and session.multiplayer.is_server():
+		_run_started_s += seconds
+
+
 # Client: the run began when the host says it did, so a player who joined later or loaded slower reads
 # the same length on the summary.
 func _on_run_age(seconds: float) -> void:
@@ -1077,6 +1148,7 @@ func _end_run() -> void:
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.put_aside()
+	_close_away()
 	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.

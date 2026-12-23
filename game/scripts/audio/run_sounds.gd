@@ -237,7 +237,8 @@ func _step_patrol() -> void:
 		var key: int = boat.get_instance_id()
 		seen.append(key)
 		if _serials.observe(key, float(boat.alert_serial), _now_s) > 0.0:
-			_out().play_sfx(&"loudhailer")
+			# la-guardia-y-los-bichos: what it calls out about is told by ear too: it has seen somebody, or it has not.
+			_out().play_sfx(bank.patrol_alert_id if PatrolRoute.is_alert_state(boat.state_id) else bank.patrol_calm_id)
 		var warning_s: float = boat.data.patrol.horizon_warning_s
 		var distance_tiles: float = boat.global_position.distance_to(eye) / TILE_PX
 		var level: float = PatrolSwell.level(boat.state_id, boat.route_t, warning_s, distance_tiles, bank)

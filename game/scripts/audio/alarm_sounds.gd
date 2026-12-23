@@ -1,0 +1,336 @@
+class_name AlarmSounds
+extends Node
+## los-avisos: one per peer, under the run's HUD beside HandSounds. Each frame it reads what this peer already holds
+## and plays what a player should not have to look at a bar to know:
+## - Its own player going down, on their last stand (a loop), dead, up again; hungry, hurt, worn out, dizzy with the
+##   sun, out of breath in the water; a wound that starts and one that is cured; robbed.
+## - A teammate falling, wherever they are: that one is for running.
+## - Night on its way, and what the guards kept.
+## - What goes right: a skill, a recipe, a new animal, a way off, a page, a favour, a companion who joins (or is
+##   lost), a feat and a boss.
+## Two warnings of the body never fall on each other: the worse one waits for no one and the other is said after.
+## What was so when a run was joined or gone on with makes no sound. It writes nothing to the session, adds no synced
+## property and draws no random number, so it never changes the simulation, and it is the same solo and offline.
+
+## How a player was last seen.
+enum Standing { UP, DOWN, DEAD }
+
+## A page of the libreta this soon after other news is that news written down; a player got up by a promise this soon
+## after it was kept hears the promise.
+const PAGE_AFTER_NEWS_S: float = 0.8
+const PROMISE_S: float = 0.5
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: AlarmSoundTuning = null
+## Plays what this notices, around this peer's player.
+var out := CueOut.new()
+var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
+
+# By peer: how each player was last seen.
+var _standing := ChangeWatch.new()
+var _body: PlayerBody = null
+var _practica: Practica = null
+var _oficio: Oficio = null
+var _hunger: ThresholdCue = null
+var _health: ThresholdCue = null
+var _energy: ThresholdCue = null
+var _dizzy: bool = false
+var _winded: bool = false
+var _flags: int = 0
+var _was_dusk: bool = false
+# The warnings waiting their turn, and the seconds until the next may be said.
+var _waiting: Array[StringName] = []
+var _quiet_s: float = 0.0
+var _npcs: NpcKeeper = null
+var _companions: CompanionKeeper = null
+# Each companion's fate as last seen, by NPC id.
+var _fates: Dictionary[StringName, int] = {}
+var _album: AlbumKeeper = null
+var _card: LibretaCard = null
+# Seconds this has listened, when the last news was heard, and whether a page of the libreta waits its turn.
+var _now_s: float = 0.0
+var _news_s: float = -INF
+var _page_in: bool = false
+var _promise_s: float = -INF
+var _bound: bool = false
+
+
+func _init() -> void:
+	name = "AlarmSounds"
+
+
+func _process(delta: float) -> void:
+	step(EarClock.s(delta))
+
+
+func _exit_tree() -> void:
+	out.hush()
+
+
+## Follows `run_session` from now on as `peer_id`'s player.
+func bind(run_session: CoopSession, peer_id: int) -> void:
+	session = run_session
+	local_peer = peer_id
+	if tuning == null:
+		tuning = AlarmSoundTuning.standard()
+	out.bind(run_session, peer_id)
+	_standing.settle_s = tuning.settle_s
+	_hunger = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
+	_health = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
+	_energy = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
+	_was_dusk = phase_source.call() == DataEnums.DayPhase.DUSK
+	session.route_found.connect(_on_news.bind(tuning.way_id).unbind(1))
+	session.feat_heard.connect(_on_feat)
+	if session.capture != null:
+		session.capture.confiscation_shown.connect(_on_confiscated)
+	_bound = true
+	step(0.0)
+
+
+## One frame of reading, `delta` seconds after the last.
+func step(delta: float) -> void:
+	if not _bound or not is_instance_valid(session):
+		return
+	_now_s += delta
+	_follow_body()
+	_step_party()
+	_step_meters()
+	_step_wounds()
+	_step_dusk()
+	_step_keepers()
+	_step_companions()
+	# The libreta writes down most news as it happens: the page is heard only when it is the news.
+	if _page_in and _now_s - _news_s > PAGE_AFTER_NEWS_S:
+		_on_news(tuning.page_id)
+	_page_in = false
+	_quiet_s = maxf(_quiet_s - delta, 0.0)
+	if _quiet_s <= 0.0 and not _waiting.is_empty():
+		_quiet_s = tuning.gap_s
+		out.play(_waiting.pop_front())
+
+
+# Whether a change seen now is news, and not what a joined or resumed run already had.
+func _settled() -> bool:
+	return _now_s > tuning.settle_s
+
+
+# --- this player's body ---------------------------------------------------------------------------
+
+func _follow_body() -> void:
+	var body: PlayerBody = session.body(local_peer)
+	if body == _body:
+		return
+	if is_instance_valid(_body):
+		_body.robbed.disconnect(_on_robbed)
+		_unhook(_body.meters, &"promise_kept", _on_promise_kept)
+	_unhook(_practica, &"leveled", _on_leveled)
+	_unhook(_oficio, &"learned", _on_learned)
+	_body = body
+	_practica = null
+	_oficio = null
+	_waiting.clear()
+	for cue: ThresholdCue in [_hunger, _health, _energy]:
+		cue.reset()
+	if not is_instance_valid(_body):
+		out.ask(tuning.last_stand_id, 0.0)
+		return
+	_dizzy = _body.meters.sunstroke
+	_winded = _body.winded
+	_flags = _body.meters.status_flags
+	_body.robbed.connect(_on_robbed)
+	_body.meters.promise_kept.connect(_on_promise_kept)
+	_practica = Practica.of(_body)
+	_oficio = Oficio.of(_body)
+	if _practica != null:
+		_practica.leveled.connect(_on_leveled)
+	if _oficio != null:
+		_oficio.learned.connect(_on_learned)
+
+
+func _step_meters() -> void:
+	if not is_instance_valid(_body):
+		return
+	var meters: SurvivalMeters = _body.meters
+	var well: bool = not meters.dead and not meters.downed and not meters.last_stand
+	out.ask(tuning.last_stand_id, 1.0 if meters.last_stand and not meters.dead else 0.0)
+	# Each value is read every frame, so one that fell while they were down is not told as they get up.
+	var hungry: bool = _hunger.observe(meters.hunger)
+	var hurt: bool = _health.observe(meters.health)
+	var tired: bool = _energy.observe(meters.energy)
+	var dizzy: bool = meters.sunstroke and not _dizzy
+	var winded: bool = _body.winded and not _winded
+	_dizzy = meters.sunstroke
+	_winded = _body.winded
+	if not well or not _settled():
+		return
+	# The worst first: they are said one at a time.
+	for pair: Array in [[hurt, tuning.health_id], [winded, tuning.winded_id], [dizzy, tuning.sunstroke_id], [hungry, tuning.hunger_id], [tired, tuning.tired_id]]:
+		if pair[0]:
+			_warn(pair[1])
+
+
+func _step_wounds() -> void:
+	if not is_instance_valid(_body):
+		return
+	var now: int = _body.meters.status_flags
+	var was: int = _flags
+	_flags = now
+	if now == was or not _settled() or _body.meters.dead:
+		return
+	for status: int in tuning.status_ids:
+		if (now & (1 << status)) != 0 and (was & (1 << status)) == 0:
+			_warn(tuning.status_ids[status])
+	for status: int in tuning.cured:
+		if (was & (1 << status)) != 0 and (now & (1 << status)) == 0:
+			out.play(tuning.better_id)
+			return
+
+
+# One warning at a time, each once.
+func _warn(id: StringName) -> void:
+	if not id.is_empty() and not _waiting.has(id):
+		_waiting.append(id)
+
+
+func _on_robbed(_item_id: StringName, thief: StringName) -> void:
+	out.play(tuning.robbers.get(thief, tuning.robbed_id))
+
+
+func _on_promise_kept() -> void:
+	_promise_s = _now_s
+
+
+func _on_leveled(_skill: DataEnums.Skill, _level: int) -> void:
+	_on_news(tuning.skill_id)
+
+
+func _on_learned(_recipe_id: StringName) -> void:
+	_on_news(tuning.recipe_id)
+
+
+# --- the party ------------------------------------------------------------------------------------
+
+func _step_party() -> void:
+	var here: Array[int] = []
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if not is_instance_valid(body):
+			continue
+		here.append(peer)
+		var meters: SurvivalMeters = body.meters
+		if not meters.died.is_connected(_on_died):
+			meters.died.connect(_on_died.bind(peer))
+		var now: int = Standing.DEAD if meters.dead else (Standing.DOWN if meters.downed or meters.last_stand else Standing.UP)
+		_tell_standing(peer, body, now)
+	_standing.keep_only(here)
+
+
+# What `peer`'s player is `now`, told if it is news: a run gone on with, or a friend whose first news comes a moment
+# after them, only says how things stand.
+func _tell_standing(peer: int, body: PlayerBody, now: int) -> void:
+	var change: int = roundi(_standing.observe(peer, now, _now_s))
+	if change == 0:
+		return
+	var own: bool = peer == local_peer
+	var side: float = 0.0 if own else out.bearing(body.global_position)
+	match now:
+		Standing.DOWN:
+			if change > 0:
+				out.play(tuning.self_down_id if own else tuning.mate_down_id, 0.0, side)
+		Standing.DEAD:
+			out.play(tuning.died_id, 0.0 if own else tuning.mate_db, side)
+		Standing.UP:
+			if not own or _now_s - _promise_s > PROMISE_S:
+				out.play(tuning.up_id, 0.0 if own else tuning.mate_db, side)
+
+
+# At once, and not on the next look: the death that ends a run takes the HUD with it, and this listener too.
+func _on_died(peer: int) -> void:
+	var body: PlayerBody = session.body(peer) if is_instance_valid(session) else null
+	if is_instance_valid(body):
+		_tell_standing(peer, body, Standing.DEAD)
+
+
+func _step_companions() -> void:
+	var keeper: CompanionKeeper = CompanionKeeper.of(session)
+	if keeper != _companions:
+		_companions = keeper
+		_fates.clear()
+		if keeper != null:
+			for id: StringName in keeper.members:
+				_fates[id] = keeper.members[id].fate
+	if _companions == null:
+		return
+	for id: StringName in _companions.members:
+		var fate: int = _companions.members[id].fate
+		if not _fates.has(id):
+			_on_news(tuning.joined_id)
+		elif fate != _fates[id] and fate == EndingRoleData.NpcEndState.DIED:
+			_on_news(tuning.lost_id)
+		_fates[id] = fate
+
+
+# --- the run --------------------------------------------------------------------------------------
+
+func _step_dusk() -> void:
+	var dusk: bool = phase_source.call() == DataEnums.DayPhase.DUSK
+	if dusk and not _was_dusk and is_instance_valid(_body) and not _body.meters.dead:
+		_on_news(tuning.night_near_id)
+	_was_dusk = dusk
+
+
+# The keepers of a run stand in its travel, which comes after the HUD in some tests and never in others.
+func _step_keepers() -> void:
+	var npcs: NpcKeeper = NpcKeeper.of(session)
+	if npcs != _npcs:
+		_npcs = npcs
+		if npcs != null:
+			npcs.quest_changed.connect(_on_favour)
+			npcs.favour_changed.connect(_on_later_favour)
+	var album: AlbumKeeper = AlbumKeeper.of(session)
+	if album != _album:
+		_album = album
+		if album != null:
+			album.first_seen.connect(_on_news.bind(tuning.animal_id).unbind(2))
+	var libreta: LibretaKeeper = LibretaKeeper.of(session)
+	var card: LibretaCard = libreta.card if libreta != null and is_instance_valid(libreta.card) else null
+	if card != _card:
+		_card = card
+		if card != null:
+			card.page_shown.connect(_on_page)
+
+
+func _on_page(_header: String, _text: String) -> void:
+	_page_in = true
+
+
+func _on_favour(_npc_id: StringName, done: bool) -> void:
+	if done:
+		_on_news(tuning.favour_id)
+
+
+func _on_later_favour(_npc_id: StringName, _quest_id: StringName, done: bool) -> void:
+	if done:
+		_on_news(tuning.favour_id)
+
+
+func _on_feat(key: StringName) -> void:
+	_on_news(tuning.boss_id if tuning.boss_feats.has(key) else tuning.feat_id)
+
+
+func _on_confiscated(ids: PackedStringArray) -> void:
+	if not ids.is_empty():
+		out.play(tuning.taken_away_id)
+
+
+func _on_news(id: StringName) -> void:
+	if _settled():
+		_news_s = _now_s
+		out.play(id)
+
+
+func _unhook(node: Node, signal_name: StringName, heard: Callable) -> void:
+	if is_instance_valid(node) and node.is_connected(signal_name, heard):
+		node.disconnect(signal_name, heard)

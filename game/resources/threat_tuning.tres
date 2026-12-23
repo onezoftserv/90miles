@@ -36,4 +36,5 @@ warning_en = "Here come the crabs!"
 raid_es = "¡Los cangrejos, caballero! Pa'l agua o pa' la candela."
 raid_en = "Crabs! Into the water or by the fire."
 raid_line_s = 4.0
-warning_sound_id = &"compass_rattle"
+warning_sound_id = &"raid_near"
+over_sound_id = &"raid_over"
