@@ -469,10 +469,10 @@ func _open_book() -> void:
 func _show_how_to_play() -> void:
 	if card == null or not is_instance_valid(card) or perfil == null or perfil.runs >= HOW_TO_PLAY_RUNS:
 		return
-	var locale: String = CoopSession.locale_of(session)
 	var text := HudText.load_default()
-	var worded: Callable = func() -> String: return how_to_play_text(text, locale, InputLabels.current)
-	card.show_page(text.line(&"controls_header", locale), worded.call() as String, -1.0, true, true, worded)
+	var worded: Callable = func() -> String: return how_to_play_text(text, CoopSession.locale_of(session), InputLabels.current)
+	var headed: Callable = func() -> String: return text.line(&"controls_header", CoopSession.locale_of(session))
+	card.show_page(headed.call() as String, worded.call() as String, -1.0, true, true, worded, headed)
 
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move
@@ -493,8 +493,9 @@ static func how_to_play_text(text: HudText, locale: String, device: InputLabels.
 func _show(entry: Dictionary) -> void:
 	if card == null or not is_instance_valid(card):
 		return
-	var locale: String = CoopSession.locale_of(session)
-	card.show_page(Libreta.header(entry, locale), Libreta.text(entry, locale))
+	var worded: Callable = func() -> String: return Libreta.text(entry, CoopSession.locale_of(session))
+	var headed: Callable = func() -> String: return Libreta.header(entry, CoopSession.locale_of(session))
+	card.show_page(headed.call() as String, worded.call() as String, -1.0, false, false, worded, headed)
 
 
 static func _page(entry: Dictionary, locale: String) -> Dictionary:

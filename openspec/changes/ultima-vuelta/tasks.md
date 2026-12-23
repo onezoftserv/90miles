@@ -2,8 +2,9 @@
 
 - [x] 1.1 `RunHud.words_avoid_rects`, asked by the bubble through the prompt.
 - [x] 1.2 A notice of two rows stands on the selected item's line while a window would cut it (`HudNotice.low_foot_y`).
-- [x] 1.3 A language changed during a run says everything again, at sea and in a pause too (`RunHud.say_again`, `CrossingHud.say_again`, the pause menu's levels); the logbook shows up to seven runs.
+- [x] 1.3 A language changed during a run says everything again, at sea and in a pause too (`RunHud.say_again`, `CrossingHud.say_again`, the pause menu's levels, the libreta's card, the quick-chat wheel), and the windows of people and things ask for it each time; the logbook shows up to seven runs.
 - [x] 1.4 A picture that lost its window's last change of size is fitted again, in a pause too, and the window keeps its least size (`DisplayFit.is_misfit`, `GameShell`).
+- [x] 1.5 In the lobby each name stands right under its figure, however many rows another one takes.
 
 ## 2. The world
 

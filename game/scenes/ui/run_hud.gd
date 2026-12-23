@@ -346,7 +346,6 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	written_sounds = WrittenSounds.new()
 	add_child(written_sounds)
 	move_child(written_sounds, strip.get_index())
-	floats.locale = CoopSession.locale_of(session)
 	floats.bind(session)
 	# el-humito: the smoke of the people inland, at the view's edge.
 	smoke = SmokeSigns.new()
@@ -993,6 +992,10 @@ func say_again() -> void:
 		storm_bar.step()
 	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
 		bar.call(&"step")
+	# The libreta's card and the quick-chat dial.
+	for piece: Node in get_children():
+		if piece.has_method(&"say_again"):
+			piece.call(&"say_again")
 	var at_sea: Node = viewer_crossing_hud()
 	if at_sea != null:
 		at_sea.call(&"say_again")

@@ -141,6 +141,33 @@ func test_solo_a_new_language_reaches_the_whole_hud_at_once() -> void:
 	session.locale = "es"
 
 
+# The windows of people and things are made once a run: they ask for the language each time they say something.
+func test_solo_people_and_boxes_speak_the_language_chosen_now() -> void:
+	var talk := NpcTalkPanel.new()
+	hud.add_child(talk)
+	talk.bind(session, hud)
+	var trade := TradePanel.new()
+	hud.add_child(trade)
+	trade.bind(session, hud)
+	var ramon := GameState.content.get_entry(&"npcs", &"ramon") as NpcData
+	var line: DialogueLineData = NpcTalk.create(ramon, GameState.content).dialogue.states[0].lines[0]
+	talk.play(ramon, [line] as Array[DialogueLineData])
+	assert_eq(talk.shown_text(), DeathLines.text(line, "es"))
+	talk.close()
+	session.locale = "en"
+	hud.say_again()
+	talk.play(ramon, [line] as Array[DialogueLineData])
+	assert_ne(DeathLines.text(line, "en"), DeathLines.text(line, "es"))
+	assert_eq(talk.shown_text(), DeathLines.text(line, "en"), "he answers in the new one")
+	var asked: int = 0
+	for node: Node in hud.find_children("*", "", true, false):
+		if &"locale" in node:
+			asked += 1
+			assert_eq(String(node.get(&"locale")), "en", String(hud.get_path_to(node)))
+	assert_gte(asked, 4, "the talk, the trade, the capture's scene and the words that float up")
+	session.locale = "es"
+
+
 # Whoever and whatever is on the row of the first island's bench and board, or on the one behind, is drawn over them.
 func test_solo_nobody_vanishes_behind_the_bench_or_the_board() -> void:
 	var board := session.get_node(^"Sign0") as IslandSign

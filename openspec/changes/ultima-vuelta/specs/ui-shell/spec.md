@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A language changed during a run reaches the screen at once
-When the language is changed from a run's pause menu, the HUD's lines, the selected item's line, the objective and every row of the pause menu, the skills' levels included, SHALL be in the new language at once, with no need to move, pick anything, open the menu again or close it: at sea the crossing's strip and its line too, and the companions, the storm and a boss by name. What was already said (a notice, a bubble, a note) SHALL keep the words it was said in. The same with exactly 1 player, offline.
+When the language is changed from a run's pause menu, the HUD's lines, the selected item's line, the objective and every row of the pause menu, the skills' levels included, SHALL be in the new language at once, with no need to move, pick anything, open the menu again or close it: at sea the crossing's strip and its line too, the companions, the storm and a boss by name, the libreta's card with the pages that wait behind it, and the quick-chat wheel. Whatever people, boxes, trades, set pieces and the capture's scene say from then on SHALL be in the new language. What was already said (a notice, a bubble, a note) SHALL keep the words it was said in. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, from Spanish to English
 - **GIVEN** exactly one player offline with the pause menu open in Spanish
@@ -12,6 +12,16 @@ When the language is changed from a run's pause menu, the HUD's lines, the selec
 - **GIVEN** exactly one player offline on a crossing, with "¡Amárrate, que ahí viene!" on the sea's row and the game paused
 - **WHEN** they pick English in the settings
 - **THEN** the row reads "Tie down, here it comes!" with the menu still open
+
+#### Scenario: Solo, on the first page
+- **GIVEN** exactly one player offline on their first run, with the promise on the libreta's card and "Cómo se juega" waiting behind it
+- **WHEN** they pick English in the settings
+- **THEN** the promise reads in English at once, and the page after it is "How to play"
+
+#### Scenario: Solo, Ramón afterwards
+- **GIVEN** exactly one player offline who changed Spanish for English in the middle of a run
+- **WHEN** they talk to Ramón
+- **THEN** he answers in English, and what he trades is listed in English
 
 ### Requirement: The logbook fills its page
 The logbook of Recuerdos SHALL list the last seven runs, or as many as there are when they are fewer. Beside the keepsakes, where a long cause of death takes two rows, the oldest SHALL be left out so that every line shown is whole; where the page scrolls all seven show. The same with exactly 1 player, offline.

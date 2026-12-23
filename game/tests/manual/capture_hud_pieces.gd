@@ -2,6 +2,8 @@ extends Node
 ## Manual capture of the run's HUD a piece at a time and together, for the HUD changes that follow
 ## letra-propia, run windowed (it needs a real renderer, so never headless and never in CI):
 ##   godot --path game res://tests/manual/capture_hud_pieces.tscn -- --out=<dir> [--locale=en] [--large] [--only=<a,b>]
+## ultima-vuelta: --then=en changes the language once the run is going, as the pause menu does: every picture must read as
+## with --locale=en.
 ## It hosts a run alone, seats three made-up teammates beside the host and sets each scene up by hand,
 ## in either language and at either size of letters. It writes, in <dir>:
 ##   crew       everything at once: six meters, a wound, a squall, the compass, three teammates
@@ -44,6 +46,7 @@ var _body: PlayerBody
 
 func _ready() -> void:
 	var locale: String = "es"
+	var then: String = ""
 	var large: bool = false
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
@@ -52,6 +55,8 @@ func _ready() -> void:
 			_only = arg.trim_prefix("--only=").split(",", false)
 		elif arg.begins_with("--locale="):
 			locale = arg.trim_prefix("--locale=")
+		elif arg.begins_with("--then="):
+			then = arg.trim_prefix("--then=")
 		elif arg == "--large":
 			large = true
 	if _out_dir.is_empty() or DisplayServer.get_name() == "headless":
@@ -65,6 +70,9 @@ func _ready() -> void:
 	add_child(_shell)
 	await _frames(5)
 	if await _begin():
+		if not then.is_empty():
+			_shell.settings.language = then
+			_shell.apply_language()
 		await _crew()
 		await _talk()
 		await _card()
