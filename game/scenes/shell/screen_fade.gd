@@ -327,5 +327,6 @@ func _draw_state() -> void:
 		return
 	visible = phase != Phase.IDLE
 	shade.color = Color(colour, alpha)
-	header_label.modulate.a = alpha
-	text_label.modulate.a = alpha
+	var told: float = clampf(inverse_lerp(tuning.words_from, 1.0, alpha), 0.0, 1.0)
+	header_label.modulate.a = told
+	text_label.modulate.a = told

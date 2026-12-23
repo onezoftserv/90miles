@@ -25,6 +25,8 @@ extends Control
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
 ## morale_up, morale_down); tests listen here.
 signal hurt_cued(id: StringName)
+## una-vuelta-mas: the window took a row or lost one, and what stands under it moves in the same picture.
+signal window_resized
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
 const MORALE_REST: float = 80.0
@@ -91,6 +93,7 @@ func shown() -> SurvivalMeters:
 
 
 func _ready() -> void:
+	_panel.resized.connect(window_resized.emit)
 	_brink.name = &"BrinkEdge"
 	_brink.reach = _tuning.brink_edge_px
 	add_child(_brink)
