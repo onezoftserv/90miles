@@ -19,6 +19,8 @@
 
 - [x] 3.5 The hole as a cut-out on the pixel grid, a find's as small as the find, and none for what is concealed
 
+- [x] 3.6 The shrine, the comité's porch, the wells, the arch and the tall signs sort by their foot and open; the candle before the shrine
+
 ## 4. Check
 
 - [x] 4.1 Tests: sizes against a person, feet, the car's states, flat pits with no bush in them, the wedding, no line round what lies in the ground, and with one offline player the car's deck, the bus stop, the hole's edge on the grid, the bird colony and the beached car

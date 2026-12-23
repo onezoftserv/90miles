@@ -80,6 +80,11 @@ var _rite_log: Array[Vector2i] = []
 var _remembered_placed: bool = false
 
 
+func _init() -> void:
+	# los-trastos-del-monte: a shrine is taller than who walks behind it, and sorts with them by its foot.
+	y_sort_enabled = true
+
+
 ## Every peer: puts the places of the island `built` from `layout`, the run's island number
 ## `journey_index`, in `session`. An off-graph layout (the secret cay) gets no set piece and no
 ## rite point; deaths there still weigh and still leave a cross.

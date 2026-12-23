@@ -248,6 +248,6 @@ func test_solo_a_raft_ashore_lies_on_land_on_every_shore() -> void:
 			var side: int = StructureArt.land_side(built.terrain, built.raft_site)
 			var drop: int = int(StructureArt.land_drop(built.terrain, built.raft_site, side)) / IslandLayout.TILE
 			var dry: int = 0
-			for under: Vector2i in StructureArt.raft_cells(built.raft_site, side, drop):
+			for under: Vector2i in RaftBed.cells(built.raft_site, side, drop):
 				dry += int(not TerrainQuery.is_water(built.terrain.terrain_at(under)))
-			assert_gte(dry * 2, StructureArt.RAFT_COLUMNS * StructureArt.RAFT_ROWS, "%s, seed %d: %d of 18 cells dry" % [place[0], seed_value, dry])
+			assert_gte(dry * 2, RaftBed.COLUMNS * RaftBed.ROWS, "%s, seed %d: %d of 18 cells dry" % [place[0], seed_value, dry])

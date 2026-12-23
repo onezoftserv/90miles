@@ -55,7 +55,7 @@ The almendrón SHALL have a picture for each step of its care: beached, a rusted
 - **THEN** the deck they walk on is the 64×32 it was, inside the car's picture, and the sea covers the car below its water row
 
 ### Requirement: What lies behind a big picture shows
-A picture that turns see-through round whoever stands behind it SHALL do the same round a sign, a chest, a box of dominoes and a heavy find, and round what lies on its own row inside its width. The hole SHALL be cut on the pixel grid in two hard steps, with no fade: three tenths of the picture left inside, and a closed edge of one pixel in the outline's tone where the picture is, one edge for holes that meet. Round a find it SHALL be no bigger than the find's own picture and its edge. What is concealed SHALL open nothing. A lower picture that still hides the ground behind it (24 to 40 px tall) SHALL open round loose items and those same things only, never round a person, who shows over it. The beached car SHALL turn see-through as the places do. Each peer reads its own screen, nothing hidden from a peer opens a circle, and it changes nothing of play.
+A picture that turns see-through round whoever stands behind it SHALL do the same round a sign, a chest, a box of dominoes and a heavy find, and round what lies on its own row inside its width. The hole SHALL be cut on the pixel grid in two hard steps, with no fade: three tenths of the picture left inside, and a closed edge of one pixel in the outline's tone where the picture is, one edge for holes that meet. Round a find it SHALL be no bigger than the find's own picture and its edge. What is concealed SHALL open nothing. A lower picture that still hides the ground behind it (24 to 40 px tall) SHALL open round loose items and those same things only, never round a person, who shows over it. The beached car, the shrine and the other Ánimo places, the comité's porch, a well that stands, the wedding's arch and a sign 40 px tall or more SHALL turn see-through as the places do, each sorted with the people by its foot; the comité's light lies on the ground under them, and the promise's candle is drawn before the shrine. Each peer reads its own screen, nothing hidden from a peer opens a circle, and it changes nothing of play.
 
 #### Scenario: The bus stop's sign, solo
 - **GIVEN** one offline player and a sign one cell behind the bus stop
@@ -66,6 +66,11 @@ A picture that turns see-through round whoever stands behind it SHALL do the sam
 - **GIVEN** a person and a loose egg behind the bird colony
 - **WHEN** it is drawn
 - **THEN** it is opened round the egg and not round the person
+
+#### Scenario: Solo behind the shrine
+- **GIVEN** one offline player at the Virgencita's shrine who has made their promise
+- **WHEN** they walk round behind it
+- **THEN** the shrine is drawn over them and opened round them, and the burning candle is seen before its stones
 
 ## MODIFIED Requirements
 

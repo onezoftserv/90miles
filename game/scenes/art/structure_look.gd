@@ -16,6 +16,8 @@ const NODE_NAME: StringName = &"Look"
 ## SeeThrough, loaded when a palm is drawn and not named: it reads the players, whose scripts load the
 ## palm and site scenes that hold this look, so naming it here would load them in a cycle.
 const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
+## The least height of a sign that hides somebody (SeeThrough.TALL_PX).
+const TALL_SIGN_PX: int = 40
 ## The fire's light reaches as far as its company (art-mood-pass D2).
 const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning.tres")
 
@@ -100,6 +102,9 @@ func step() -> void:
 			_show_still(data.still_for(kind))
 		StructureArt.KIND_SIGN:
 			_show_still(data.sign_texture((structure as IslandSign).look))
+			# los-trastos-del-monte: a tall one (the buoy's, the piling's) opens round whoever is behind it.
+			if still.visible and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
+				(load(SEE_THROUGH_PATH) as GDScript).call(&"over", still)
 		StructureArt.KIND_LOCKER:
 			var locker := structure as RaftLocker
 			_play(data.raft_locker, StructureArt.locker_frame(locker.used(), locker.slot_count()))

@@ -88,7 +88,7 @@ line = PackedStringArray("Una tabla sin nadie arriba. Aquí se 'tán yendo hasta
 script = ExtResource("2_sight")
 id = &"nevera"
 texture = ExtResource("t_nevera")
-region = Rect2(0, 1, 28, 18)
+region = Rect2(0, 0, 28, 19)
 line = PackedStringArray("Una nevera abierta. Vacía, como la de mi casa.", "An open cooler. Empty, like the fridge at home.")
 
 [resource]

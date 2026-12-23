@@ -87,6 +87,12 @@ static func clearings(built: IslandLayout, catalog: ContentCatalog = null) -> Ar
 		var poi := content.get_entry(&"pois", id) as PoiData if content != null else null
 		for cell: Vector2i in pit_cells(poi, built.poi_cells[id]):
 			clear[cell] = true
+	# la-balsa-de-verdad: nor through the deck of the raft that lies ashore, or over it.
+	for cell: Vector2i in RaftBed.under(built.terrain, built.raft_site):
+		clear[cell] = true
+		for y: int in range(0, COVER_ROWS + 1):
+			for x: int in range(-COVER_SIDE, COVER_SIDE + 1):
+				open[cell + Vector2i(x, y)] = true
 	return [clear, open]
 
 

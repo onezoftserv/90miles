@@ -96,6 +96,11 @@ func _draw() -> void:
 	PropLook.draw(self, ART, &"open" if opened else &"closed", ART_FOOT_PX)
 
 
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, &"open" if opened else &"closed", ART_FOOT_PX)
+
+
 # Host: one entry of the note by weight (RANDOM_ONE).
 func _pick_entry() -> StringName:
 	var note := GameState.content.get_entry(&"items", note_id) as TextData

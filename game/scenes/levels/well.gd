@@ -33,6 +33,7 @@ const HOST_ID: int = CoopSession.HOST_ID
 ## Its looks: the bucket up on the curb, or the rope down the shaft.
 const ART: SpriteFrames = preload("res://assets/art/structures/well_frames.tres")
 const ART_FOOT_PX: float = 2.0
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 ## los-trastos-del-monte: a fitting that lies in the ground (PoiData.fitting_flat) is drawn under the
 ## actors and their shadows.
 const FLAT_Z: int = -8
@@ -88,6 +89,10 @@ func setup(session: CoopSession, data: PoiData, starts_broken: bool = false) -> 
 	hold_time_s = HOLD_S
 	prompt_id = PROMPT_DRAW
 	z_index = FLAT_Z if data.fitting_flat else 0
+	# los-trastos-del-monte: a well with its frame is two people tall. Loaded and not named: SeeThrough knows the
+	# players, whose scripts reach this one.
+	if not data.fitting_flat:
+		(load(SEE_THROUGH_PATH) as GDScript).call(&"over", self)
 	broken = starts_broken
 	_started_broken = starts_broken
 	if broken:
@@ -109,6 +114,11 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	PropLook.draw(self, frames(), look(), ART_FOOT_PX)
+
+
+## Where its picture is round it, for it to open round whoever stands behind (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(frames(), look(), ART_FOOT_PX)
 
 
 ## la-cantera: the frames it draws: its POI's own (the quarry's pit), else the lighthouse well's.

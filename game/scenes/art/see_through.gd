@@ -30,8 +30,10 @@ const NOTHING_UNDER: float = 0.0
 ## on every side, or a place with its finds about it would be all holes. A find's frame leaves a pixel
 ## round what it draws, so one is clear and the hole's edge is the next.
 const FIND_ROOM: float = 1.0
-## Where a thing that draws itself without a sprite (a chest, a box of dominoes) shows, round its origin.
+## Where a thing that draws itself without a sprite shows, round its origin, when it does not say (PICTURE).
 const FIND_PICTURE := Rect2(-8.0, -14.0, 16.0, 16.0)
+## What a node that draws itself (a shrine, a well, a chest) says its picture's rect round its origin with.
+const PICTURE: StringName = &"picture_rect"
 
 # What could stand behind something, found once for every tall picture and kept for a moment.
 static var _things: Array[Node2D] = []
@@ -48,7 +50,7 @@ var _clear: bool = true
 var _low: bool = false
 
 
-## Makes `sprite` (a Sprite2D or an AnimatedSprite2D) see-through when it is tall enough to hide
+## Makes `sprite` (a Sprite2D, an AnimatedSprite2D or a node with a PICTURE of its own) see-through when it is tall enough to hide
 ## somebody, and returns the node that does it, or null for a low picture.
 static func over(sprite: Node2D) -> SeeThrough:
 	if sprite == null or rect_of(sprite).size.y < TALL_PX or sprite.has_node(NodePath(NODE)):
@@ -80,8 +82,10 @@ static func _on(sprite: Node2D, low: bool) -> SeeThrough:
 	return node
 
 
-## The picture's rect round its origin, whichever kind of sprite it is.
+## The picture's rect round its origin, whichever kind of sprite it is, or a node that draws its own.
 static func rect_of(sprite: Node2D) -> Rect2:
+	if sprite.has_method(PICTURE):
+		return sprite.call(PICTURE)
 	if sprite is Sprite2D:
 		return (sprite as Sprite2D).get_rect()
 	var moving := sprite as AnimatedSprite2D
@@ -180,6 +184,10 @@ static func lies(thing: Node2D) -> bool:
 
 ## Where the picture of a thing on the ground is, in the world: its biggest sprite's place.
 static func picture_of(thing: Node2D) -> Rect2:
+	if thing.has_method(PICTURE):
+		var own: Rect2 = thing.call(PICTURE)
+		if own.has_area():
+			return Rect2(thing.global_position + own.position, own.size)
 	var picture := Rect2(thing.global_position + FIND_PICTURE.position, FIND_PICTURE.size)
 	var most: float = 0.0
 	for node: Node in thing.find_children("*", "Sprite2D", true, false):

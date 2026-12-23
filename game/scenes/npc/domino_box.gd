@@ -46,6 +46,11 @@ func _draw() -> void:
 	PropLook.draw(self, ART, look(), ART_FOOT_PX)
 
 
+## Where its picture is round it, for a tall one before it to open there (SeeThrough.PICTURE).
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, look(), ART_FOOT_PX)
+
+
 ## art-objetos: `open` once the lock gave, else `locked`.
 func look() -> StringName:
 	return &"open" if opened else &"locked"

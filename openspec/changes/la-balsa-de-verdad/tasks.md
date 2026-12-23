@@ -36,3 +36,5 @@
 - [x] 6.1 Swimmers, flotsam, other rafts and sights beside the hull that is drawn; the sail and the awning see-through while something comes down behind them
 - [x] 6.2 The turtle's flippers clear of the fin, the tow line over the cloth, the float astern of the hull
 - [x] 6.3 Tests in `test_junto_al_casco_solo.gd`, with one player offline; each looked at again on the crossing
+- [x] 6.4 `RaftBed`: one bed whatever the tide, clear of what stands there and of bushes; the other balseros' raft on open ground
+- [x] 6.5 Tests in `test_la_cama_de_la_balsa_solo.gd`, with one player offline; looked at on the storm key, the reef and the mangrove

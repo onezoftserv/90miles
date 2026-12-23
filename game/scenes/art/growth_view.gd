@@ -7,7 +7,8 @@ extends TileMapLayer
 ## - A tall piece turns see-through round a body or a thing standing behind it (growth.gdshader):
 ##   every player, and the nearest things on the screen (creatures, people, pick-ups, structures). What
 ##   the game keeps from the player (a creature dug in, a cache still buried) never clears one.
-## - A cell the machete cut (TrochaKeeper) loses its piece.
+## - A cell the machete cut (TrochaKeeper) loses its piece, and so do those under a picture laid on the ground
+##   after the island was drawn (LAID_GROUP), with the tall ones whose crown would hang over it.
 
 ## The TerrainView whose ground this grows on, a sibling.
 const GROUND: NodePath = ^"../Terrain"
@@ -20,6 +21,8 @@ const PLAYER_RADIUS: float = 30.0
 const THING_RADIUS: float = 20.0
 const GROUPS: Array[StringName] = [Creature.GROUP, NpcBody.GROUP, CompanionState.GROUP, Interactable.GROUP, PlayerBody.STRUCTURE_GROUP]
 const CREATURE_LOOK: NodePath = ^"Look"
+## la-balsa-de-verdad: the sprites that lie on the ground and came after it: other balseros' raft.
+const LAID_GROUP: StringName = &"laid_on_growth"
 
 ## Cells whose piece was cut away this stay.
 var cut_cells: Dictionary[Vector2i, bool] = {}
@@ -29,6 +32,8 @@ var _cut_count: int = 0
 var _since_s: float = 0.0
 # The things behind a tree at the last look, each kept by its node.
 var _things: Array[Node2D] = []
+# The laid sprites whose ground is already bare, by instance id.
+var _bared: Dictionary[int, bool] = {}
 
 
 func _init() -> void:
@@ -47,6 +52,7 @@ func _process(delta: float) -> void:
 	if _since_s >= LOOK_EVERY_S:
 		_since_s = 0.0
 		_clear_cut()
+		_clear_laid()
 		_things = _behind_trees()
 	(material as ShaderMaterial).set_shader_parameter(&"seen", seen_points())
 
@@ -81,6 +87,7 @@ func _follow() -> void:
 	clear()
 	cut_cells.clear()
 	_cut_count = 0
+	_bared.clear()
 	if paint == null:
 		return
 	for cell: Vector2i in paint.growth:
@@ -102,6 +109,24 @@ func _clear_cut() -> void:
 		if not cut_cells.has(cell):
 			cut_cells[cell] = true
 			erase_cell(cell)
+
+
+# What grows under a laid sprite goes, once for each, and the trees just in front of it.
+func _clear_laid() -> void:
+	for node: Node in get_tree().get_nodes_in_group(LAID_GROUP):
+		var laid := node as Sprite2D
+		if laid == null or _bared.has(laid.get_instance_id()):
+			continue
+		_bared[laid.get_instance_id()] = true
+		var ground: Rect2 = laid.global_transform * laid.get_rect()
+		for cell: Vector2i in get_used_cells():
+			var foot: Vector2 = to_global(map_to_local(cell))
+			var tall: bool = _drawn.growth.get(cell, Vector3i.ZERO).z > 0
+			var side: float = GrowthRule.COVER_SIDE * IslandLayout.TILE if tall else 0
+			var rows: float = GrowthRule.COVER_ROWS * IslandLayout.TILE if tall else 0
+			if ground.grow_individual(side, 0.0, side, rows).has_point(foot):
+				cut_cells[cell] = true
+				erase_cell(cell)
 
 
 # The things on the screen with a tall piece in front of them, nearest the middle of the screen first.

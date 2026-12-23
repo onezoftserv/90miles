@@ -279,3 +279,88 @@ func test_solo_the_beached_car_opens_like_any_place() -> void:
 		return
 	assert_true(look.visible)
 	assert_not_null(look.get_node_or_null(NodePath(SeeThrough.NODE)), "and nobody is lost behind it")
+
+
+# --- what stands and hides somebody ------------------------------------------------------------
+
+# A lone player `off` px from the foot of `thing`, and where `clear` is open for them.
+func _open_for(session: CoopSession, clear: SeeThrough, thing: Node2D, off: Vector2) -> PackedVector3Array:
+	session.body(1).player_input.enabled = false
+	session.body(1).global_position = thing.global_position + off
+	SeeThrough._looked_at_ms = -1
+	return clear.points_behind()
+
+
+func _session() -> CoopSession:
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	return session
+
+
+## The shrine is taller than who walks behind it: it sorts with them by its foot and opens for them, and the
+## promise's candle stands before its stones, where a lone player sees whether it burns.
+func test_solo_the_shrine_opens_for_who_is_behind_it_and_shows_its_candle() -> void:
+	var session := _session()
+	var places := AnimoPlaces.new()
+	session.add_child(places)
+	assert_true(places.y_sort_enabled, "sorted with the people")
+	places.promesa = PromesaTuning.standard()
+	var shrine: AnimoPlace = places.stand(GameState.content.get_entry(&"set_pieces", AnimoPlace.SHAPE_SHRINE) as SetPieceData, Vector2(300, 300))
+	assert_gte(shrine.picture_rect().size.y, SeeThrough.TALL_PX)
+	var clear := shrine.get_node_or_null(NodePath(SeeThrough.NODE)) as SeeThrough
+	assert_not_null(clear, "tall enough to hide a person")
+	if clear == null:
+		return
+	assert_eq(_open_for(session, clear, shrine, Vector2(4, -20)).size(), 1, "one player, offline, behind it")
+	assert_true(_open_for(session, clear, shrine, Vector2(4, 12)).is_empty(), "nobody behind it, it is whole")
+	var candle: PromisePoint = places.promise_point
+	assert_not_null(candle, "the promise's point")
+	if candle != null:
+		assert_gt(candle.global_position.y, shrine.global_position.y, "drawn after the stones")
+		assert_eq(DrawOrder.absolute_z(candle), DrawOrder.absolute_z(shrine), "at their height")
+
+
+func test_solo_the_comites_porch_stands_behind_its_keeper_and_opens() -> void:
+	var session := _session()
+	var post := ComitePost.new()
+	post.data = ComiteData.of(&"fefa")
+	post.position = Vector2(300, 300)
+	session.add_child(post)
+	assert_lt(DrawOrder.absolute_z(post.pool), DrawOrder.absolute_z(post.porch), "the lamp's light lies on the ground")
+	assert_eq(DrawOrder.absolute_z(post.porch), 0, "the porch stands among the people")
+	assert_not_null(post.porch.texture)
+	assert_gte(post.porch.get_rect().size.y, SeeThrough.TALL_PX)
+	var clear := post.porch.get_node_or_null(NodePath(SeeThrough.NODE)) as SeeThrough
+	assert_not_null(clear)
+	if clear != null:
+		assert_eq(_open_for(session, clear, post, post.porch.get_rect().get_center() + Vector2(0, 10)).size(), 1, "one player, offline, behind it")
+		assert_true(_open_for(session, clear, post, Vector2(0, 14)).is_empty())
+
+
+func test_solo_a_well_an_arch_and_a_tall_sign_open_and_a_pit_does_not() -> void:
+	var session := _session()
+	for id: StringName in [&"lighthouse_well", &"cantera"]:
+		var well := Well.new()
+		session.add_child(well)
+		well.setup(session, GameState.content.get_entry(&"pois", id) as PoiData)
+		assert_eq(well.has_node(NodePath(SeeThrough.NODE)), id == &"lighthouse_well", "%s" % id)
+	var wedding := (load("res://scenes/art/la_boda_look.tscn") as PackedScene).instantiate() as SetPiecePeople
+	session.add_child(wedding)
+	for prop: Sprite2D in wedding.props:
+		assert_eq(prop.has_node(NodePath(SeeThrough.NODE)), prop.get_rect().size.y >= SeeThrough.TALL_PX, "%s" % prop.get_rect())
+	assert_true(wedding.props.any(func(prop: Sprite2D) -> bool: return prop.has_node(NodePath(SeeThrough.NODE))), "the arch")
+	assert_eq(float(StructureLook.TALL_SIGN_PX), SeeThrough.TALL_PX, "a sign is tall when any picture is")
+
+
+## A chest behind a big picture is seen whole through a hole of its own size.
+func test_solo_what_draws_itself_says_where_it_is() -> void:
+	var box := DominoBox.new()
+	add_child_autofree(box)
+	box.position = Vector2(100, 100)
+	var texture: Texture2D = PropLook.frame_of(DominoBox.ART, box.look())
+	assert_eq(SeeThrough.picture_of(box).size, texture.get_size())
+	assert_true(SeeThrough.picture_of(box).has_point(Vector2(100, 96)))
+	var plain := Node2D.new()
+	add_child_autofree(plain)
+	assert_eq(SeeThrough.picture_of(plain), SeeThrough.FIND_PICTURE, "the rest is a thing a tile big")

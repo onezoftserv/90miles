@@ -423,7 +423,7 @@ func _flotsam_crossing(item: StringName) -> Array:
 
 ## art-mood-pass 5.1 (D8), one player offline: a coconut in lane 3 is drawn from the coconut's icon,
 ## cut at its waterline with at least 9 rows above it, with a ring at the line, bobbing at most 1 px,
-## centred on the beat where the GRAB point's piece is.
+## centred on the beat where the GRAB point's piece is, or as few px aside as it takes to float clear of the hull.
 func test_a_solo_coconut_piece_is_drawn_from_its_icon_above_its_waterline_with_a_ring() -> void:
 	var made := _flotsam_crossing(&"coco")
 	var crossing: Crossing = made[0]
@@ -446,6 +446,8 @@ func test_a_solo_coconut_piece_is_drawn_from_its_icon_above_its_waterline_with_a
 		assert_not_null(look["ring"], "a ring at the line")
 		var centre: Vector2 = (look["at"] as Vector2) + Vector2(image.get_width(), 0.0) / 2.0 + Vector2(0.0, image.get_height() / 2.0)
 		var drawn_off: Vector2 = centre - (crossing.beat_center(beat) - hazards.global_position)
+		# la-balsa-de-verdad: the few px that keep it off the hull it goes by.
+		drawn_off.x -= CrossingHits.of(crossing).aside_of(crossing, crossing.beat_center(beat).x, image.get_width() / 2.0, crossing.elapsed_s - beat.time_s)
 		assert_lte(absf(drawn_off.x), 0.5, "centred on the beat")
 		assert_lte(absf(drawn_off.y), 1.5, "bobbing at most 1 px off the beat")
 		bobs[int(look["bob"])] = true

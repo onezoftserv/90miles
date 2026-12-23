@@ -334,6 +334,15 @@ func _read(layout: IslandLayoutData, catalog: ContentCatalog) -> void:
 			_problems.append("nest palm %d is not a palm" % index)
 	_read_starts()
 	_read_pois(catalog)
+	_mark_standing()
+
+
+# la-balsa-de-verdad: what stands on the island for good, told to its ground: the raft's picture keeps off it.
+func _mark_standing() -> void:
+	for cell: Vector2i in palms + hut_cells + [workbench, chest] + poi_cells.values() + route_starts.values():
+		terrain.standing[cell] = true
+	for entry: Dictionary in signs:
+		terrain.standing[entry["cell"]] = true
 
 
 # lo-que-se-ve: the ground right behind the hut, which its roof leans over and hides, is shade too. It is

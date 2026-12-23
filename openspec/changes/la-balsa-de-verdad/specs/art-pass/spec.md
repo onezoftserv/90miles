@@ -13,6 +13,16 @@ Every vessel's deck at sea (the balsa, the fishing boat, the mended launch, the 
 - **WHEN** the site, the raft or a fitting is drawn
 - **THEN** it leans to the side with the better ground, up to two rows south, so that at least half of the picture lies on land, and its prompt stays on the site
 
+#### Scenario: Solo, the tide goes out under a beached raft
+- **GIVEN** one offline player and a raft, or its site, on any island
+- **WHEN** the tide goes down and comes back
+- **THEN** it is drawn on the same tiles all the time, and a player who joins at any tide has it on the same ones
+
+#### Scenario: Solo, a mast or a palm beside the site
+- **GIVEN** one offline player on an island where something that stands for good is on one side of the raft's site
+- **WHEN** the raft is drawn
+- **THEN** it lies on the other side or south of it when there is room, and no bush or tree is drawn growing through its deck
+
 #### Scenario: Four aboard
 - **GIVEN** four players on each vessel with a deck of its own
 - **WHEN** it is drawn whole, worn and breaking
@@ -42,7 +52,7 @@ A vessel's picture reaches past the deck of the rules, and what is in the water 
 - **THEN** it is drawn beside the hull and not under it, and it can be grabbed from where it could be before
 
 ### Requirement: A raft ashore is underfoot
-A raft, its build site and the other balseros' raft SHALL be drawn over the sand and under every person, creature, item and shadow, so nobody who walks by or over them is hidden. What is built on a beached raft lies on it and under people too. Drawing only; interaction and collisions do not move. The same holds with exactly 1 player, offline.
+A raft, its build site and the other balseros' raft SHALL be drawn over the sand and under every person, creature, item and shadow, so nobody who walks by or over them is hidden. What is built on a beached raft lies on it and under people too. The other balseros' raft SHALL lie on five by three tiles of free ground of their camp with no palm in front of it when the camp has such a place, else as near to that as it has, with nobody standing on it and nothing growing through it. Drawing only; interaction and collisions do not move. The same holds with exactly 1 player, offline.
 
 #### Scenario: A solo player walks behind their raft
 - **GIVEN** one offline player and a built raft on the sandbar
