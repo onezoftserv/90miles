@@ -581,6 +581,20 @@ func _last_bar() -> BossBar:
 	return null
 
 
+func test_solo_a_bosss_face_lunges_as_its_jaws_open() -> void:
+	var plate: BossPlate = autofree(BossPlate.new())
+	plate.say("Tiburón", "Ronda", 1.0, BossPlate.Mood.CALM, false)
+	plate.answer(1.0, true)
+	plate.answer(1.0, true)
+	assert_eq(plate.cue.face_px(), 0.0)
+	plate.say("Tiburón", "Embiste", 1.0, BossPlate.Mood.ABOUT_TO_HURT, true)
+	plate.answer(HudPop.STEP_S, true)
+	assert_eq(plate.cue.face_px(), 2.0, "towards its words")
+	plate.say("Tiburón", "Muerde", 1.0, BossPlate.Mood.ABOUT_TO_HURT, true)
+	plate.answer(HudPop.STEP_S * 3.0, true)
+	assert_eq(plate.cue.face_px(), 0.0, "once for each time they open")
+
+
 func test_solo_a_bar_that_goes_thins_in_steps() -> void:
 	var cue := BigBarCue.new()
 	assert_false(cue.step(FRAME_S, false, 1.0, ""), "nothing to see before it")
@@ -589,8 +603,11 @@ func test_solo_a_bar_that_goes_thins_in_steps() -> void:
 	assert_eq(cue.line_rise(), 0.0, "its first line comes with it")
 	cue.step(1.0, true, 1.0, "Brava")
 	assert_eq(cue.line_rise(), HudPop.POP[0], "another one pops")
+	assert_eq(cue.face_px(), 0.0)
 	cue.step(1.0, true, 0.9, "Más brava")
 	assert_eq(cue.line_rise(), 0.0, "but not one that came with a blow")
+	assert_eq(cue.face_px(), BigBarCue.FLINCH[0], "its face flinches")
+	assert_true(cue.is_moving())
 	cue.step(1.0, true, 1.0, "Brava")
 	cue.step(1.0, true, 1.0, "Brava")
 	assert_true(cue.step(FRAME_S, false, 1.0, "Brava"))

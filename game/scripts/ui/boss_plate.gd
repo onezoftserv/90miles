@@ -67,11 +67,14 @@ static func size_of(text: String) -> Vector2:
 func say(new_title: String, new_line: String, new_share: float, new_mood: Mood, new_warned: bool) -> void:
 	if title == new_title and line == new_line and share == new_share and mood == new_mood and warned == new_warned:
 		return
+	var was: Mood = mood
 	title = new_title
 	line = new_line
 	share = new_share
 	mood = new_mood
 	warned = new_warned
+	if mood == Mood.ABOUT_TO_HURT and was != mood:
+		cue.lunge()
 	queue_redraw()
 
 
@@ -123,8 +126,9 @@ func _draw() -> void:
 	if not cue.words():
 		return
 	if face != null:
-		draw_rect(Rect2(FACE_AT, CELL).grow(1.0), HudStyle.TRACK)
-		draw_texture_rect_region(face, Rect2(FACE_AT, CELL), Rect2(Vector2(CELL.x * cell(), 0.0), CELL))
+		var at: Vector2 = FACE_AT + Vector2(cue.face_px(), 0.0)
+		draw_rect(Rect2(at, CELL).grow(1.0), HudStyle.TRACK)
+		draw_texture_rect_region(face, Rect2(at, CELL), Rect2(Vector2(CELL.x * cell(), 0.0), CELL))
 	_words(TITLE_BASE_Y, title, HudStyle.CREAM)
 	_bar(Rect2(COLUMN_X, BAR_Y, size.x - COLUMN_X - END_PAD, BAR_SIZE.y))
 	_words(LINE_BASE_Y + cue.line_rise(), line, HudStyle.SUN if warned else HudStyle.CREAM)

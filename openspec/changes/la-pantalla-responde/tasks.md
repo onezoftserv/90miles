@@ -12,3 +12,4 @@
 - [x] 10. The site arrow, the teammate's pointer and the status rows
 - [x] 11. `test_la_pantalla_responde_solo.gd` (1 player), `test_la_pantalla_responde_net.gd` (host and client), and the tests of the pieces touched
 - [x] 12. Watched in the running game, before and after, ashore and at sea, with and without "Reducir destellos"
+- [x] 13. A boss's face flinches and lunges, and a squall's clouds come down, move and lift

@@ -73,7 +73,7 @@ The crafting list and the panels that open in its place SHALL slide in 4 px from
 - **THEN** it is gone on that frame
 
 ### Requirement: A boss's bar arrives
-The window of a boss's bar and the hurricane's SHALL grow from its middle to its whole width in 0.2 s, and then show its picture, its bar and its words. What a blow took SHALL stay in cream on the bar for 0.4 s and drain over 0.5 s. When a boss becomes enraged its window SHALL shake 1 px for 0.3 s; any other new line under a bar pops. A window that goes, because its boss is far, or slain, or the hurricane has passed, SHALL thin out in 0.3 s; after a last blow it first shows what that blow took, with the picture of a boss out of the fight and no line. The bar's filled part SHALL be the true share from the first frame. With "Reducir destellos" on nothing shakes. Each peer draws it from the state it holds. Solo the same.
+The window of a boss's bar and the hurricane's SHALL grow from its middle to its whole width in 0.2 s, and then show its picture, its bar and its words. What a blow took SHALL stay in cream on the bar for 0.4 s and drain over 0.5 s. Its picture SHALL step back 2 px at a blow, and 2 px forward as the boss opens its jaws, and be back in its place within 0.15 s. When a boss becomes enraged its window SHALL shake 1 px for 0.3 s; any other new line under a bar pops. A window that goes, because its boss is far, or slain, or the hurricane has passed, SHALL thin out in 0.3 s; after a last blow it first shows what that blow took, with the picture of a boss out of the fight and no line. The bar's filled part SHALL be the true share from the first frame. With "Reducir destellos" on nothing shakes. Each peer draws it from the state it holds. Solo the same.
 
 #### Scenario: Solo, the tiger shark comes near
 - **GIVEN** a solo player, offline, on a cay the tiger shark circles
@@ -84,6 +84,14 @@ The window of a boss's bar and the hurricane's SHALL grow from its middle to its
 - **GIVEN** a solo player, offline, and a boss with 10 points of health left
 - **WHEN** a blow kills it
 - **THEN** its bar shows the lost part in cream, thins out and is gone within a second, and leaves nothing behind
+
+### Requirement: A squall's clouds come down
+The clouds along the top of the view that announce a squall SHALL come down from over the view in 2.5 s, move west 3 px a second while they show, and lift out of it in 1.2 s once the squall is here or gone, all in whole pixels. A player who comes in with the squall already announced SHALL find them in their place. Each peer draws them from the sky it holds. Solo the same.
+
+#### Scenario: Solo, a squall is announced
+- **GIVEN** a solo player, offline, under a clear sky
+- **WHEN** a squall is announced
+- **THEN** its clouds come down over the top of the view and move west until it is here
 
 ### Requirement: An arrow that comes up nudges
 The raft-site arrow SHALL nudge 2 px the way it points, twice within half a second, when it comes up because the site left the view (or was out of it when the run's screen came up), and then stand still. While the screen fades it waits, and nudges once the screen is clear. It SHALL not nudge when it comes back from under a window, a screen or a list, nor again within 4 s of the last time. A teammate's pointer SHALL nudge once when that teammate leaves the view. Their rects SHALL not move. Solo, the raft-site arrow does all of this and there are no pointers.

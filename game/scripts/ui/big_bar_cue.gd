@@ -4,8 +4,8 @@ extends RefCounted
 ## hurricane comes, takes a blow and goes. It grows from its middle in GROW_STEPS steps over GROW_S and
 ## its words come after it; the part a blow took stays in cream for a moment and then drains, as on the
 ## health bar; a new line pops; it goes in steps of its alpha over LEAVE_S, after the blow that ended it
-## has been seen. The bar's own numbers are always the true ones: only what is drawn takes its time. The
-## bar steps it once a frame.
+## has been seen. The face beside it flinches from a blow and lunges as it opens its jaws. The bar's own
+## numbers are always the true ones: only what is drawn takes its time. The bar steps it once a frame.
 
 const GROW_S: float = 0.2
 const GROW_STEPS: int = 6
@@ -14,6 +14,9 @@ const LEAVE_STEPS: int = 3
 const LOST_COLOR: Color = HudStyle.CREAM
 ## Less than this at once is a bar running down (the hurricane's time), not a blow.
 const MIN_BLOW: float = 0.004
+## How far to the right of its place the face is drawn, one value a step of HudPop's.
+const FLINCH: PackedFloat32Array = [-2.0, -2.0, -1.0]
+const LUNGE: PackedFloat32Array = [1.0, 2.0, 2.0, 1.0]
 
 var _trail: LossTrail = LossTrail.new()
 var _on: bool = false
@@ -23,6 +26,8 @@ var _left_s: float = 0.0
 var _share: float = 0.0
 var _line: String = ""
 var _line_age_s: float = INF
+var _face_moves: PackedFloat32Array = FLINCH
+var _face_age_s: float = INF
 
 
 ## One frame of a bar that is `on` or not, at `share` and saying `line`: whether anything is drawn.
@@ -46,8 +51,11 @@ func step(delta: float, on: bool, share: float, line: String) -> bool:
 	_drawn = on or _left_s > 0.001
 	if not _drawn:
 		return false
+	_face_age_s += delta
 	if blow:
 		_trail.lose(_share)
+		_face_moves = FLINCH
+		_face_age_s = 0.0
 	_share = share
 	_trail.step(delta, share)
 	_line_age_s += delta
@@ -60,7 +68,7 @@ func step(delta: float, on: bool, share: float, line: String) -> bool:
 
 ## Whether what is drawn is still on its way somewhere.
 func is_moving() -> bool:
-	return not _on or not words() or _trail.is_running() or line_rise() > 0.0
+	return not _on or not words() or _trail.is_running() or line_rise() > 0.0 or face_px() != 0.0
 
 
 ## The alpha it is drawn at.
@@ -87,6 +95,18 @@ func words() -> bool:
 ## How far under its place the line is drawn.
 func line_rise() -> float:
 	return maxf(HudPop.POP[0] - floorf(_line_age_s / HudPop.STEP_S + 0.01), 0.0) if _line_age_s < 1.0 else 0.0
+
+
+## The jaws have just opened.
+func lunge() -> void:
+	_face_moves = LUNGE
+	_face_age_s = 0.0
+
+
+## How far to the right of its place the face is drawn.
+func face_px() -> float:
+	var at: int = floori(minf(_face_age_s, 1.0) / HudPop.STEP_S + 0.01)
+	return _face_moves[at] if at < _face_moves.size() else 0.0
 
 
 ## Draws the lost part of `bar`, filled to `share`, on `canvas`.

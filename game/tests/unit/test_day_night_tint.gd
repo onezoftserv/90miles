@@ -29,12 +29,32 @@ func test_horizon_line_follows_the_warning() -> void:
 	sky.weather.warn_weather(&"squall")
 	line._process(0.016)
 	assert_true(line.visible)
+	var first: Vector2 = line.bank_at()
+	assert_lt(first.y, 0.0, "la-pantalla-responde: it comes down from over the view")
+	line._process(HorizonLine.COME_S)
+	assert_eq(line.bank_at().y, 0.0)
+	assert_lt(line.bank_at().x, first.x, "and goes west, in whole pixels")
+	assert_eq(line.bank_at(), line.bank_at().round())
 	sky.advance(59.9)
 	line._process(0.016)
 	assert_true(line.visible)
 	sky.advance(0.2)
-	line._process(0.016)
+	line._process(HorizonLine.LIFT_S * 0.5)
+	assert_true(line.visible, "it lifts")
+	assert_lt(line.bank_at().y, 0.0)
+	line._process(HorizonLine.LIFT_S)
 	assert_false(line.visible)
+
+
+func test_solo_a_warning_already_told_shows_its_clouds_at_once() -> void:
+	sky.start_at(200.0)
+	sky.weather.warn_weather(&"squall")
+	var line := HorizonLine.new()
+	line.sky = sky
+	add_child_autofree(line)
+	line._process(0.016)
+	assert_true(line.visible)
+	assert_eq(line.bank_at().y, 0.0)
 
 
 # --- art-mood-pass C33a ("A readable night and dusk", design D1): properties, not numbers, because
