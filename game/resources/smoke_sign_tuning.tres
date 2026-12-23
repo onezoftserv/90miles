@@ -11,5 +11,5 @@ line_delay_s = 12.0
 line_s = 4.0
 lines_a_run = 2
 sheet = ExtResource("2_sheet")
-size_px = Vector2(26, 40)
+size_px = Vector2(24, 30)
 cell_s = 0.12

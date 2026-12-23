@@ -8,7 +8,8 @@ extends Label
 const NODE_NAME: StringName = &"SuertesRow"
 const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
 const HEIGHT_PX: float = 10.0
-const RISE_PX: float = 26.0
+## con-nombre-y-apellido: between this window and the item line under it, and the notice over it.
+const GAP_PX: float = 2.0
 const HUD_WIDTH_PX: float = 640.0
 
 var hud: RunHud = null
@@ -60,12 +61,16 @@ func line(text: HudText, locale: String) -> String:
 
 func _process(_delta: float) -> void:
 	var says: String = line(HudText.load_default(), CoopSession.locale_of(hud.session)) if _keeper() != null else ""
+	if visible and says.is_empty():
+		hud.notice.stand_over(INF)
 	visible = not says.is_empty()
 	text = says
 	if visible:
-		var width: float = get_minimum_size().x
-		size = get_minimum_size()
-		position = Vector2(roundf((HUD_WIDTH_PX - width) * 0.5), hud.strip.strip_rect().position.y - RISE_PX)
+		Letra.dress(self)
+		size = get_combined_minimum_size()
+		var under: float = hud.strip.item_line_panel.position.y if hud.strip.item_line_panel.visible else hud.strip.strip_rect().position.y
+		position = Vector2(roundf((HUD_WIDTH_PX - size.x) * 0.5), under - GAP_PX - size.y)
+		hud.notice.stand_over(position.y - GAP_PX)
 	# The press that chose does nothing else either: the keys come back once let go.
 	_hold_keys(choosing() or (_held_body != null and ACTIONS.any(func(action: StringName) -> bool: return Input.is_action_pressed(action))))
 

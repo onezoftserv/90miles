@@ -40,7 +40,7 @@ const SHOTS: Dictionary[String, Array] = {
 	"storm_family": [5, Vector2(31.0, 21.5)],
 	"storm_family.hotel": [5, Vector2(33.0, 69.5)],
 	"wreck_freighter": [5, Vector2(69.0, 27.0)],
-	"wreck_freighter.yates": [5, Vector2(69.0, 14.0)],
+	"wreck_freighter.yates": [5, Vector2(65.5, 13.0)],
 	"final_sandbar": [6, Vector2(21.0, 23.0)],
 	"final_sandbar.boya": [6, Vector2(32.0, 24.5)],
 }

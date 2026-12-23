@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paints the smoke at the view's edge that says somebody keeps a fire over there (el-humo-se-ve):
-`game/assets/art/ui/smoke_sign.png`, a loop of 8 cells of 26x40 in a row (`scenes/ui/smoke_signs.gd`).
+`game/assets/art/ui/smoke_sign.png`, a loop of 8 cells of 24x30 in a row (`scenes/ui/smoke_signs.gd`).
 
 Puffs leave a small fire, grow, lean with the wind and come apart. Each has its own dark edge, so it reads on
 sand, on sea and at night. Own work, in the master palette.
@@ -18,12 +18,12 @@ from paint import ball, canvas, dot, outline, over, rect, stamp  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "game/assets/art/ui"
 NAME = "smoke_sign.png"
-CELL = (26, 40)
+CELL = (24, 30)
 FRAMES = 8
-PUFFS = 4
+PUFFS = 3
 W, H = CELL
 # Where the smoke leaves the fire.
-FOOT = (7, 32)
+FOOT = (7, 23)
 SMOKE = ["a", "s", "E", "w"]
 FLAMES = (("...o..", "..oo..", ".oyyo.", ".oywo."), ("..o...", "..oo..", ".oyo..", ".oywyo"))
 
@@ -31,15 +31,15 @@ FLAMES = (("...o..", "..oo..", ".oyyo.", ".oywo."), ("..o...", "..oo..", ".oyo..
 def puff(age, side):
     """One puff `age` old, 0 as it leaves the fire and 1 as it is gone."""
     image = canvas(W, H)
-    x = FOOT[0] + 11.0 * age ** 1.5 + 0.8 * math.sin(age * 7.0 + side)
-    y = FOOT[1] - 27.0 * age
+    x = FOOT[0] + 9.5 * age ** 1.5 + 0.8 * math.sin(age * 7.0 + side)
+    y = FOOT[1] - 18.5 * age
     if age > 0.86:
         # Coming apart.
         far = (age - 0.86) * 14.0
         for dx, dy, r in ((-3 - far, 1, 2.0), (3 + far, -1, 1.6), (0, -2 - far, 1.4)):
             ball(image, x + dx, y + dy, r, r, SMOKE[1:])
     else:
-        r = 1.5 + 4.4 * min(age * 1.35, 1.0)
+        r = 1.4 + 3.4 * min(age * 1.35, 1.0)
         ball(image, x, y, r, r * 0.86, SMOKE)
         if r > 3.0:
             ball(image, x + side * r * 0.62, y + r * 0.24, r * 0.62, r * 0.56, SMOKE)

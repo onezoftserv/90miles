@@ -19,6 +19,7 @@ extends Node
 ##              the crossing's strip with each thing one can ride (coming_strips)
 ##   phantoms   the figures of los aparecidos side by side, on the sand and in the water
 ##   resting_night, resting_siesta, resting_bed, resting_party   eyes closed: what a sleeper reads and sees
+##   suertes_dared, suertes_hands   rock, paper, scissors with a friend
 ##   sky, sky_guided   the night sky window, with her charts and on her first ask
 ##   said, trade, choice, piece, locker, dials   the windows people and things open, set up at the player
 
@@ -80,6 +81,7 @@ func _ready() -> void:
 		await _phantoms()
 		await _sky()
 		await _heard()
+		await _suertes()
 		await _resting()
 		await _watching()
 	_shell.back_to_title()
@@ -377,6 +379,9 @@ func _smoke() -> void:
 	var home: Vector2 = IslandLayout.cell_center(_shell.island.built.solo_spawn)
 	await _place(home)
 	(_shell.hud.find_child("LibretaCard", true, false) as LibretaCard).clear()
+	# Whoever this island has is met already: the sign is Ramón's.
+	for there: NpcBody in _shell.hud.smoke.unmet():
+		_shell.hud.smoke._met[there.get_instance_id()] = true
 	var person := (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate() as NpcBody
 	person.setup(GameState.content.get_entry(&"npcs", &"ramon") as NpcData, null)
 	_shell.session.add_child(person)
@@ -489,6 +494,32 @@ func _phantoms() -> void:
 			spot._place_figure(_body)
 	await _frames(4)
 	await _save("phantoms")
+
+
+# A friend's dare to rock, paper, scissors, and the three hands, with a notice at the same time.
+func _suertes() -> void:
+	if not _wanted("suertes"):
+		return
+	var session := _shell.session
+	session._add_player(5)
+	session.roster[5] = CREW[5]
+	session.body(5).player_input.enabled = false
+	session.body(5).global_position = _body.global_position + Vector2(20.0, 0.0)
+	await _frames(SETTLE_FRAMES)
+	var hands := Suertes.of(session)
+	hands.answer_dare(5, 1)
+	_shell.hud.notice.show_line("The bag is out of fresh water." if Habla.english() else "Se acabó el agua dulce de la jaba.", 30.0, HudNotice.Priority.ALERT)
+	await _frames(12)
+	await _save("suertes_dared")
+	hands.answer_dare(1, 5)
+	await _frames(12)
+	await _save("suertes_hands")
+	hands.answer_hand(1, 0)
+	hands.answer_hand(5, 1)
+	await _frames(SETTLE_FRAMES * 6)
+	session._remove_player(5)
+	session.roster.erase(5)
+	await _frames(SETTLE_FRAMES)
 
 
 # quien-duerme: eyes closed: the night by a fire, a siesta in the shade, and two of a party asleep.

@@ -78,3 +78,13 @@ func test_the_raft_rides_over_the_line_while_a_run_is_made() -> void:
 	busy[0] = false
 	await wait_seconds(1.0)
 	assert_false(wait.visible)
+
+
+# The three hands had their keys as bare letters in the middle of the words, on the notice's own row, while the
+# line under them still said that the same key gives the coconut away.
+func test_a_dare_s_keys_are_drawn_as_keys_and_nothing_else_claims_them() -> void:
+	var text := HudText.load_default()
+	for locale: String in ["es", "en"]:
+		assert_string_starts_with(text.line(&"suertes_dare", locale) % ["G", "Tita"], "[G] ")
+		assert_string_contains(text.line(&"suertes_dared", locale) % ["Tita", "G"], "[G] ")
+		assert_eq((text.line(&"suertes_hands", locale) % ["E", "F", "G"]).count("["), 3)

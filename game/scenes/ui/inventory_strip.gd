@@ -968,13 +968,19 @@ func _show_line() -> void:
 		# suelta-algo: with nobody in reach the same key sets the stack down.
 		var droppable: bool = to == null and is_instance_valid(session) and SetDown.check(body, selected, at_sea()) == SetDown.Reason.OK
 		line = item_line_text(shown_name, _use_key, verb, teammate)
-		if to != null:
+		# con-nombre-y-apellido: with a dare standing, or three hands to choose from, the line over this one
+		# says what the keys do now.
+		if hands_taken:
+			line = ""
+		elif to != null and Suertes.of(session).dared_by != 0:
+			pass
+		elif to != null:
 			line = with_give(line, _give_key, text.line(&"give", locale), receiver)
 		elif far != null:
 			line = with_give(line, _give_key, text.line(&"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop", locale), "")
-	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0:
+	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0 and Suertes.of(session).dared_by == 0:
 		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:
 		item_line.text = line
@@ -982,7 +988,7 @@ func _show_line() -> void:
 	item_line.visible = not line.is_empty()
 	item_line_panel.visible = item_line.visible
 	# con-su-dibujo: nothing is used while a window of the player's is open, so what it would do waits.
-	notice.show_rest("" if list_open.call() else effects)
+	notice.show_rest("" if list_open.call() or hands_taken else effects)
 
 
 ## Whether slot `index` holds an item with a use the use button would refuse now (dimmed).

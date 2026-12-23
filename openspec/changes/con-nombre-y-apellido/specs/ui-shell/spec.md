@@ -41,3 +41,11 @@ A key with a name instead of a letter SHALL have the same name in every line of 
 - **GIVEN** one player with the game in Spanish and the keys as they come
 - **WHEN** a line of the run names the key that strikes
 - **THEN** it says "Espacio", as "Controles" does
+
+### Requirement: The look of a dare
+While a friend dares the player to rock, paper, scissors, or the player has a hand to choose, the line of "The hands on screen" SHALL stand right over the item line, in the player's letter size, with every key and button drawn as a key, and a notice SHALL stand over it. Meanwhile the item line SHALL not say that the give key gives anything, and while a hand is to be chosen it SHALL not show at all. A solo player is never dared and has no such line.
+
+#### Scenario: Three hands and a notice
+- **GIVEN** two players, one of them choosing a hand with a coconut picked in the strip
+- **WHEN** a notice says that the water ran out
+- **THEN** the notice stands over the three hands, each beside its key, and nothing says that a key drinks or gives the coconut

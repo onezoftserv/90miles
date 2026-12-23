@@ -8,12 +8,19 @@ extends Control
 ## No smoke for somebody who hides (NpcData.shows_smoke), none in a weather that blinds sight, none for
 ## a player at sea, and it never covers a HUD window or an arrow. Each peer draws its own from the people
 ## every peer already has: nothing is sent and the simulation never changes. The same with 1 player.
-## el-humo-se-ve: puffs that leave a small fire, grow, lean and come apart, painted by tools/art/smoke.py.
+## el-humo-se-ve: puffs that leave a small fire, grow, lean and come apart, painted by tools/art/smoke.py, in
+## a small window of the HUD's with the raft arrow's own arrow beside it: on the bare sand of the view's edge
+## it was taken for a fire standing there.
 
 const LINE_KEY: StringName = &"smoke_sign"
 ## Steps of 8 px along the frame's edge the smoke tries each way to get clear of a window (the libreta's
 ## card is 240 px wide).
 const SLIDE_TRIES: int = 20
+## The window's edge round the smoke, and how far out of the window the arrow's middle stands.
+const PAD_PX: float = 2.0
+const ARROW_OUT_PX: float = 6.0
+const STRAIGHT: Texture2D = preload("res://assets/art/ui/arrow_straight.png")
+const DIAGONAL: Texture2D = preload("res://assets/art/ui/arrow_diagonal.png")
 
 var tuning: SmokeSignTuning = SmokeSignTuning.standard()
 var session: CoopSession = null
@@ -32,6 +39,7 @@ var _layout_id: int = 0
 var _stood_s: float = 0.0
 var _said_here: bool = false
 var _rect: Rect2 = Rect2()
+var _octant: int = 0
 var _t: float = 0.0
 var _text: HudText = HudText.load_default()
 
@@ -60,9 +68,28 @@ func shown() -> bool:
 	return _rect.has_area()
 
 
-## The smoke's rect in HUD pixels; empty while hidden.
+## The whole sign's rect in HUD pixels, window and arrow; empty while hidden.
 func smoke_rect() -> Rect2:
 	return _rect
+
+
+## The window's rect in it.
+func window_rect() -> Rect2:
+	return _rect.grow(-_arrow_room()) if shown() else Rect2()
+
+
+## How big the whole sign is: the smoke, its window's edge, and room for the arrow on any side.
+func sign_px() -> Vector2:
+	return tuning.size_px + Vector2.ONE * 2.0 * (PAD_PX + _arrow_room())
+
+
+## The way the sign points, one of SiteArrow.DIRECTIONS.
+func direction() -> Vector2i:
+	return SiteArrow.DIRECTIONS[_octant]
+
+
+func _arrow_room() -> float:
+	return ARROW_OUT_PX + floorf(SiteArrow.ARROW_SIZE.x * 0.5)
 
 
 ## The people this peer's player has yet to meet, the nearest first.
@@ -106,11 +133,13 @@ func _place(delta: float) -> Rect2:
 	if SiteArrow.VIEW.has_point(point):
 		return Rect2()
 	var frame: Rect2 = SiteArrow.FRAME
-	var half: Vector2 = tuning.size_px / 2.0
+	var room: Vector2 = sign_px()
+	var half: Vector2 = room / 2.0
+	_octant = SiteArrow.octant_of(point)
 	var centre: Vector2 = SiteArrow.place(point).get_center().clamp(frame.position + half, frame.end - half)
 	var blocked: Array[Rect2] = []
 	blocked.assign(avoid.call())
-	return TeammatePointers.clear_place(Rect2((centre - half).floor(), tuning.size_px), blocked, 8.0, SLIDE_TRIES)
+	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES)
 
 
 # The whole camp is met with the first of its people.
@@ -159,5 +188,11 @@ func cell() -> int:
 
 
 func _draw() -> void:
-	if shown():
-		draw_texture_rect_region(tuning.sheet, _rect, Rect2(Vector2(tuning.size_px.x * cell(), 0.0), tuning.size_px))
+	if not shown():
+		return
+	var window: Rect2 = window_rect()
+	draw_style_box(get_theme_stylebox(&"panel", &"HudPanelThin"), window)
+	draw_texture_rect_region(tuning.sheet, window.grow(-PAD_PX), Rect2(Vector2(tuning.size_px.x * cell(), 0.0), tuning.size_px))
+	var out := Vector2(direction())
+	var at: Vector2 = window.get_center().floor() + (out * (window.size * 0.5 + Vector2.ONE * ARROW_OUT_PX)).round()
+	SiteArrow.draw_arrow(self, _octant, at, STRAIGHT, DIAGONAL)

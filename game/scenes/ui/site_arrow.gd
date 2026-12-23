@@ -116,14 +116,14 @@ static func octant_of(point: Vector2) -> int:
 
 
 func _draw() -> void:
-	if _octant < 0:
-		return
-	# Even octants are the straight arrow turned from east; odd ones the diagonal turned from
-	# north-east (octant 7), each by whole quarter turns.
-	var texture: Texture2D = straight if _octant % 2 == 0 else diagonal
-	if texture == null:
-		return
-	var quarter_turns: int = _octant / 2 if _octant % 2 == 0 else ((_octant + 1) / 2) % 4
-	draw_set_transform(_rect.position + ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, Vector2.ONE)
-	draw_texture(texture, -ARROW_SIZE / 2.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _octant >= 0 and straight != null and diagonal != null:
+		draw_arrow(self, _octant, _rect.position + ARROW_SIZE / 2.0, straight, diagonal)
+
+
+## Draws on `on` the arrow of octant `octant` with its middle at `at`: even octants are the straight one turned
+## from east, odd ones the diagonal turned from north-east (octant 7), each by whole quarter turns.
+static func draw_arrow(on: CanvasItem, octant: int, at: Vector2, east: Texture2D, north_east: Texture2D) -> void:
+	var quarter_turns: int = octant / 2 if octant % 2 == 0 else ((octant + 1) / 2) % 4
+	on.draw_set_transform(at, float(quarter_turns) * PI / 2.0, Vector2.ONE)
+	on.draw_texture(east if octant % 2 == 0 else north_east, -ARROW_SIZE / 2.0)
+	on.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
