@@ -50,6 +50,8 @@ flask_empty_aura_id = &"pomo_vacio"
 seats = 1
 modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_build"), SubResource("Modifier_repair")])
 skill_range_tiles = 4.0
+plugs_leak_s = 4.0
+landing_wear_factor = 0.6
 
 [sub_resource type="Resource" id="Role_beach"]
 script = ExtResource("5_role")

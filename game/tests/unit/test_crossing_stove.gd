@@ -148,6 +148,20 @@ func test_portions_wait_in_the_pot_on_a_cold_stove_until_the_last() -> void:
 	assert_false(stove.eat(crossing, 1), "nothing left")
 
 
+# una-lata-un-caldero: the pot holds back the empty can until the can is cooked, at sea as ashore.
+func test_the_can_leaves_its_tin_to_whoever_cooks_it_at_sea() -> void:
+	var state := _two_fish()
+	state["ids"] = [&"canned_food", FISH] as Array[StringName]
+	var crossing := _at_sea(state)
+	var bag: Inventory = crossing.body_of(1).inventory
+	var had: int = bag.count_id(table.pot_item_id)
+	assert_true(crossing.stove.eat(crossing, 1))
+	assert_eq(bag.count_id(table.pot_item_id), had + 1)
+	while crossing.stove.has_portion():
+		assert_true(crossing.stove.eat(crossing, 1))
+	assert_eq(bag.count_id(table.pot_item_id), had + 1, "one can, one tin")
+
+
 func test_one_fish_is_no_stew() -> void:
 	var crossing := _at_sea({"lit": true, "burn_left_s": 30.0, "mounted": true, "ids": [FISH]})
 	assert_false(crossing.stove.has_portion())

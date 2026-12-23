@@ -194,6 +194,9 @@ SPEC_IDS = {
     # 2026-12-23, change entre-socios: what friends do together: a rope hauled in and made fast, the blow the ropes take, a throw caught or landed on a head, the hand game, a stowaway and whoever turns up, and the raft in tow.
     "rope_haul", "rope_tight", "ropes_held", "toss_caught", "toss_missed", "hand_dare", "hand_count",
     "hand_shown", "hand_lost", "hand_draw", "stowaway", "tun_tun", "tow_creak",
+    # 2026-12-23, change los-menus-contestan: what the menus and the papers never said: a note put down, the storyteller's card, a line written in the libreta, a run put away for later, nobody at the other end, the host's line that drops, and one small wave and four plucks to hear a volume by.
+    "note_shut", "card_in", "pencil_line", "run_kept", "no_answer", "line_dropped", "sample_ambience",
+    "sample_music",
 }
 
 

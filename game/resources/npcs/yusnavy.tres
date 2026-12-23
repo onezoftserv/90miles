@@ -62,6 +62,7 @@ rope_cooldown_s = 10.0
 statuses = Array[ExtResource("6_status")]([SubResource("Status_brazo")])
 swim_injury_tiles = 20.0
 swim_injury_status_id = &"brazo"
+brings = Array[StringName]([&"coco"])
 
 [sub_resource type="Resource" id="Role_inning"]
 script = ExtResource("5_role")
