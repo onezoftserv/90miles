@@ -387,6 +387,34 @@ func test_alone_the_menu_stops_the_run_as_it_does_on_a_computer() -> void:
 	assert_true(frame.shell.session.can_process())
 
 
+# piedra-papel-al-dedo. Rock, paper, scissors holds the hand as a window does, and its keys are three buttons.
+func test_the_three_hands_are_on_the_glass_and_alone_nothing_lights() -> void:
+	var frame := await _alone()
+	var strip: InventoryStrip = frame.shell.hud.strip
+	var three: Array[StringName] = [&"hand", &"use", &"give"]
+	for id: StringName in three:
+		assert_false(frame.controls.button(id).lit, "%s alone" % id)
+	for slot: int in strip.slot_count():
+		if ItemUser.item_at(strip.body, slot) == null:
+			strip.select(slot)
+	await _frames(2)
+	assert_false(frame.controls.button(&"give").useful, "nobody to dare and nothing to give")
+	strip.hands_taken = true
+	strip.body.hold_interact(self)
+	await _frames(2)
+	assert_eq(frame.controls.mode, TouchControls.Mode.PLAY)
+	for id: StringName in three:
+		assert_true(frame.controls.button(id).shown and frame.controls.button(id).lit, String(id))
+	strip.hands_taken = false
+	await _frames(2)
+	assert_eq(frame.controls.mode, TouchControls.Mode.WINDOW, "any other window")
+	strip.body.release_interact(self)
+	await _frames(2)
+	assert_eq(frame.controls.mode, TouchControls.Mode.PLAY)
+	for id: StringName in three:
+		assert_false(frame.controls.button(id).lit, "%s afterwards" % id)
+
+
 func test_a_tap_crouches_until_the_next_whatever_opens_between() -> void:
 	var frame := await _alone()
 	var input: PlayerInput = frame.controls.body().player_input
