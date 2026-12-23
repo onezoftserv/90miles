@@ -1057,7 +1057,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("4_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_el_chino_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -1074,6 +1074,12 @@ script = ExtResource("4_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_el_chino_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"el_chino_noticias_fardo"
@@ -1082,7 +1088,7 @@ text_es = "Ese paquete no es tuyo ni mío, socio. Es de gente que sabe contar, y
 text_en = "That package isn't yours or mine, socio. It belongs to people who can count, and outrun the patrol boat."
 emotion = 4
 slot = &"fardo"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("4_condition")

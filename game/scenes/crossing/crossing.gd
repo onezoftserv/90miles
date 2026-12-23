@@ -628,16 +628,17 @@ func advance(delta: float) -> void:
 ## board route the hit takes one board: the next intact one in rider order from the last hit,
 ## wrapping round (crossing "Board hits"); with none left it hits nothing. A shark hit (`shark`) on a
 ## route that dumps on a shark attack throws the hit vessel's riders who are aboard and not tied into
-## the water (crossing "Shark dumps"). Returns the centre of the deck that was hit, where the shark
-## shows (the sea's centre when nothing was).
-func hit_vessel(amount: float, shark: bool = false) -> Vector2:
+## the water (crossing "Shark dumps"). cada-tabla-su-aleta: a pass took its turn as its fin came, so it
+## strikes the board it `circled` (`circled_by`), and nothing if that one broke meanwhile. Returns the centre
+## of the deck that was hit, where the shark shows (the sea's centre when nothing was).
+func hit_vessel(amount: float, shark: bool = false, circled: int = 0) -> Vector2:
 	if not is_board_route():
 		integrity.hit(ropes.take(self, amount * eased_hit()))
 		_dirty = true
 		if shark:
 			_shark_dump(_peers)
 		return deck_center()
-	var peer: int = _next_board()
+	var peer: int = circled if circled != 0 else _next_board()
 	if peer == 0:
 		return deck_center()
 	var hit_at: Vector2 = deck_rect_of(peer).get_center()
@@ -1098,12 +1099,12 @@ func shoo_shark(index: int) -> bool:
 
 
 ## Host: where the shark pass `beat`'s fin circles: 1 tile off the side it names, beside the shared
-## deck, beside the board next in turn, or beside the swimmers with no vessel.
+## deck, beside the board next in turn (which is that board's turn), or beside the swimmers with no vessel.
 func fin_spot(beat: CrossingBeat) -> Vector2:
 	var east: bool = beat.side() == CrossingBeat.Side.EAST
 	var rect: Rect2 = deck_rect()
 	if is_board_route():
-		var peer: int = _peek_next_board()
+		var peer: int = _next_board()
 		rect = deck_rect_of(peer) if peer != 0 else _board_rect(0)
 	elif not integrity.has_integrity():
 		var middle := Vector2.ZERO
@@ -1116,6 +1117,25 @@ func fin_spot(beat: CrossingBeat) -> Vector2:
 		var centre: Vector2 = middle / count if count > 0 else deck_center()
 		rect = Rect2(centre - Vector2(TILE_PX, TILE_PX) * 0.5, Vector2(TILE_PX, TILE_PX))
 	return _beside(rect, east)
+
+
+## cada-tabla-su-aleta: whether the fin of beat `index` circles what `peer` rides: always off a board route; on one,
+## the board it was warned beside. Boards never move, so every peer reads the same.
+func fin_is_at(index: int, peer: int) -> bool:
+	if not is_board_route():
+		return true
+	var beat := plan.beat_at(index) if plan != null else null
+	return beat != null and fins.has(index) and (fins[index] as Vector2).is_equal_approx(_beside(deck_rect_of(peer), beat.side() == CrossingBeat.Side.EAST))
+
+
+## cada-tabla-su-aleta, host: whose board the fin of `beat` circles; 0 off a board route, or for a pass never warned.
+func circled_by(beat: CrossingBeat) -> int:
+	if not is_board_route():
+		return 0
+	for peer: int in _peers:
+		if fin_is_at(plan.index_of(beat), peer):
+			return peer
+	return 0
 
 
 ## Host: where the shark of `beat` strikes a vessel it hit, whose deck (or board) is centred at
@@ -1972,9 +1992,12 @@ func _sync_shoo_points() -> void:
 			point.target_id = index
 			point.priority = tuning.shoo_priority
 			_shoo_points[index] = point
-		# Half a tile nearer the vessel than the fin, so a rider at the deck's edge reaches it.
-		point.global_position = fins[index] + Vector2(signf(deck_center().x - fins[index].x) * TILE_PX * 0.5, 0.0)
 		var beat := plan.beat_at(index) if plan != null else null
+		# Half a tile nearer what it circles than the fin, so a rider at the deck's edge reaches it; for a board, on
+		# its very edge, so that its rider does from anywhere on it. cada-tabla-su-aleta: that is the way the pass came
+		# from, not the middle of the sea, which lies the other way for a board at either end of the row.
+		var inward: float = -1.0 if beat != null and beat.side() == CrossingBeat.Side.EAST else 1.0
+		point.global_position = fins[index] + Vector2(inward * TILE_PX * (1.0 if is_board_route() else 0.5), 0.0)
 		point.enabled = beat != null and elapsed_s < beat.time_s and not shooed.has(index)
 
 
@@ -2011,16 +2034,6 @@ func _watch_bow(delta: float) -> void:
 		if elapsed_s >= usual_s - lead - EPSILON_S and elapsed_s < usual_s - EPSILON_S:
 			early[index] = true
 			_dirty = true
-
-
-# Host: the board the next single-board hit would take, without taking the turn.
-func _peek_next_board() -> int:
-	for step: int in _peers.size():
-		var slot: int = (_board_turn + step) % _peers.size()
-		var board := boards.get(_peers[slot]) as VesselIntegrity
-		if board != null and board.intact():
-			return _peers[slot]
-	return 0
 
 
 # Host: each open leak drains its vessel (crossing "Leaks").

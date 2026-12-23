@@ -276,8 +276,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_insisted_1")])
 script = ExtResource("3_line")
 id = &"tomas_ending_beach_1"
 speaker_id = &"narrator"
-text_es = "Tomás se baja último, despacio, y se queda parado en la arena con los zapatos en la mano."
-text_en = "Tomás gets off last, slowly, and stands on the sand with his shoes in his hand."
+text_es = "Tomás pisa la arena despacio, y se queda parado ahí con los zapatos en la mano."
+text_en = "Tomás steps onto the sand slowly and stands there with his shoes in his hand."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_tomas_ending_beach_2"]
@@ -1130,7 +1130,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("4_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_tomas_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -1147,6 +1147,12 @@ script = ExtResource("4_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_tomas_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"tomas_noticias_fardo"
@@ -1155,7 +1161,7 @@ text_es = "En el setenta y dos llegó un paquete sin nombre. Vinieron cuatro a b
 text_en = "In seventy-two a package came with no name. Four men came to pick it up. None of them was the mailman."
 emotion = 5
 slot = &"fardo"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("4_condition")
@@ -1593,8 +1599,8 @@ slot = &"agua"
 script = ExtResource("3_line")
 id = &"tomas_mar_agua_2"
 speaker_id = &"tomas"
-text_es = "¡En el noventa y cuatro se rompió igual! ¡Dale, mijo!"
-text_en = "In ninety-four ours broke up too! Swim, mijo!"
+text_es = "¡En el noventa y cuatro acabé igual! ¡Dale, mijo!"
+text_en = "In ninety-four I ended up just the same! Go on, mijo!"
 emotion = 4
 slot = &"agua"
 

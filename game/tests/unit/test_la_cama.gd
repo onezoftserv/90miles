@@ -275,7 +275,7 @@ func test_the_refusals_come_in_their_order_and_are_told() -> void:
 	body.meters.thirst = 0.0
 	assert_eq(keeper.lie_in_bed(1, bed), N.BED_STORM, "the hurricane first")
 	assert_eq(keeper.last_note, N.BED_STORM)
-	assert_eq(keeper.note_text(N.BED_STORM), "Con el ciclón encima no se acuesta nadie.")
+	assert_eq(keeper.note_text(N.BED_STORM), "Esa cama, pa' cuando pase el ciclón.")
 	storm = false
 	assert_eq(keeper.lie_in_bed(1, bed), N.THREAT, "then a threat")
 	threat = false

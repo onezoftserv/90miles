@@ -55,6 +55,9 @@ msgstr "%s or %s"
 msgid "%s quiso entrar, pero ya son cuatro."
 msgstr "%s tried to come in, but there are four of you already."
 
+msgid "%s: Llegó hasta aquí"
+msgstr "%s: Got this far"
+
 msgid "%s: Murió (%s)"
 msgstr "%s: Died (%s)"
 
@@ -151,8 +154,14 @@ msgstr "Somebody tried to come in with another copy of the same version. Everybo
 msgid "Ambiente"
 msgstr "Ambience"
 
+msgid "Antes mira tu red: tiene que ser la misma que la de quien hospeda."
+msgstr "Check your network first: it has to be the same as the host's."
+
 msgid "Aprendiste a hacer: %s."
 msgstr "You learned to make: %s."
+
+msgid "Aquí lo dejaste"
+msgstr "You left it here"
 
 msgid "Arriba"
 msgstr "Up"
@@ -385,9 +394,6 @@ msgstr "The port must be a number from 1 to 65535."
 msgid "El que dejaste a medias se pierde."
 msgstr "The one you left halfway is lost."
 
-msgid "El que llevas con %s está guardado en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
-msgstr "The one you share with %s is saved in their game: let them open it there, and press \"Join\" yourself. Here you start a new one."
-
 msgid "El router dijo que no. A mano:"
 msgstr "The router said no. To do it by hand:"
 
@@ -400,14 +406,23 @@ msgstr "The party's run is saved: island %d, day %d. Continue it here."
 msgid "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
 msgstr "The run could not be saved. Is there room on the disk?"
 
-msgid "El viaje se guarda aquí con lo de cada uno, y los demás salen. Cuando lo abras otra vez, empiezan en la orilla de esta isla sin lo que hicieron ni encontraron en ella."
-msgstr "The run is saved here with what each player has, and the others leave. When you open it again, you all start on this island's shore, without what you did or found on it."
+msgid "El viaje se acaba aquí. Te llevas lo que ganaste."
+msgstr "The run ends here. You keep what you won."
+
+msgid "El viaje se guarda aquí con lo de cada uno y la partida se cierra para todos. Al abrirlo otra vez, se empieza en la orilla de esta isla, sin lo que se hizo ni se encontró en ella."
+msgstr "The run is saved here with what each player has, and the game closes for everyone. Opening it again starts on this island's shore, without what was done or found on it."
 
 msgid "El viaje se para hasta que cuelgue. ¿Tú le colgarías a tu mamá?"
 msgstr "The run stops until they hang up. Would you hang up on your mom?"
 
 msgid "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 msgstr "The run goes on without you. If you change your mind, join again."
+
+msgid "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, vuelves sin tus cosas."
+msgstr "The run goes on without you. Your body waits up to 90 s. If by then it is still on the ground or with the guard, you come back without your things."
+
+msgid "El viaje sigue sin ti. Tu cuerpo te espera hasta 90 s; luego lo tuyo queda en el viaje hasta que vuelvas. Si paran todos, que guarde quien hospeda."
+msgstr "The run goes on without you. Your body waits up to 90 s; then what's yours stays with the run until you're back. If you all stop, let the host save."
 
 msgid "Elegir objeto"
 msgstr "Pick item"
@@ -577,6 +592,9 @@ msgstr "Hunger"
 msgid "Has leído %d de %d. Los que faltan dicen cómo se llega."
 msgstr "You've read %d of %d. The ones you haven't say how to get there."
 
+msgid "Hasta aquí por hoy"
+msgstr "That's it for today"
+
 msgid "Hay pelos y sombreros que se ganan en el camino."
 msgstr "There are hairstyles and hats to win along the way."
 
@@ -637,8 +655,11 @@ msgstr "The usual look"
 msgid "La libreta"
 msgstr "The libreta"
 
-msgid "La partida se cierra para todos."
-msgstr "The game closes for everyone."
+msgid "La partida se cierra para todos. Te llevas lo que ganaste."
+msgstr "The game closes for everyone. You keep what you won."
+
+msgid "La partida se cierra y el viaje se pierde para todos."
+msgstr "The game closes and the run is lost for everyone."
 
 msgid "La partida sigue."
 msgstr "The game goes on."
@@ -739,9 +760,6 @@ msgstr "What you carry from one run to the next: what you learned, your points a
 msgid "Lo visto"
 msgstr "What you've seen"
 
-msgid "Los demás siguen. Tu cuerpo te espera 90 s; después, lo tuyo queda con el viaje de quien hospeda hasta que vuelvas. Si paran todos, que guarde quien hospeda."
-msgstr "The others play on. Your body waits 90 s; after that, what's yours stays with the host's run until you come back. If everybody is stopping, let the host save."
-
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
 
@@ -798,6 +816,12 @@ msgstr "None"
 
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandaron."
 msgstr "No address has been copied. Copy the invitation the host sent you."
+
+msgid "No queda nadie más en pie. Si te vas ahora, el viaje se acaba."
+msgstr "Nobody else is left standing. If you go now, the run ends."
+
+msgid "No queda nadie más en pie. Tu cuerpo te espera 90 s; si no vuelves, el viaje se acaba."
+msgstr "Nobody else is left standing. Your body waits 90 s; if you're not back, the run ends."
 
 msgid "No se pudo abrir el puerto %d."
 msgstr "Could not open port %d."
@@ -882,6 +906,9 @@ msgstr "For the pole: %d of %d"
 
 msgid "Para el próximo viaje"
 msgstr "For the next run"
+
+msgid "Para seguirlo otro día: «Guardar y salir»."
+msgstr "To go on with it another day: \"Save and quit\"."
 
 msgid "Para unirse: %s"
 msgstr "To join: %s"
@@ -1000,8 +1027,8 @@ msgstr "The host is on the phone."
 msgid "Quien hospeda guardó el viaje."
 msgstr "The host saved the run."
 
-msgid "Quien hospeda todavía no ha abierto la partida. Cuando la abra, dale a «Conectar» otra vez."
-msgstr "The host hasn't opened the game yet. Once they do, press \"Connect\" again."
+msgid "Quien hospeda no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
+msgstr "The host isn't answering. If the game is still open, press \"Connect\" again right away. If it closed, wait for them to open it."
 
 msgid "Quién hizo el arte y las fuentes del juego, y con qué licencias."
 msgstr "Who made the game's art and fonts, and under which licenses."
@@ -1030,8 +1057,8 @@ msgstr "Can make: what everybody can"
 msgid "Sales de %s."
 msgstr "You set out as %s."
 
-msgid "Sales de la partida y se te cuenta lo ganado hasta aquí."
-msgstr "You leave the game, and what you won so far counts."
+msgid "Sales de la partida y te llevas lo que ganaste hasta aquí."
+msgstr "You leave the game and keep what you won so far."
 
 msgid "Salir"
 msgstr "Exit"
@@ -1084,23 +1111,29 @@ msgstr "Continue the run"
 msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
 
+msgid "Si %s guardó el que llevan juntos, está en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
+msgstr "If %s saved the one you share, it's in their game: let them open it there, and press \"Join\" yourself. Here you start a new one."
+
 msgid "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí."
 msgstr "If %s saved the run you share (island %d), let them open it in their game. You come in here."
 
 msgid "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede alguien más: hay casas donde no se puede."
 msgstr "If Windows asks about the network, allow the game. Nobody can get in? Let a friend host: some houses can't."
 
-msgid "Si la partida sigue abierta, tu cuerpo te espera %d segundos."
-msgstr "If the game is still open, your body waits for you for %d seconds."
+msgid "Si fue tu línea, entra ya. Si se le cerró el juego a quien hospeda, entra cuando lo abra y sigues con lo tuyo."
+msgstr "If your line dropped, join now. If the host's game closed, join when they reopen it and go on with your things."
+
+msgid "Si la abrió de nuevo, que le dé otra vez a «Abrir por internet»."
+msgstr "If they opened it again, have them press \"Open to the internet\" again."
+
+msgid "Si la partida sigue abierta, tu cuerpo te espera hasta %d segundos."
+msgstr "If the game is still open, your body waits for you for up to %d seconds."
 
 msgid "Si no entran con esa: %s"
 msgstr "If that one fails: %s"
 
 msgid "Si pierdes, la ayuda sube %s; si llegas, baja %s."
 msgstr "Lose and the help goes up %s; reach la Yuma and it goes down %s."
-
-msgid "Si quien hospeda abre el viaje otra vez, entra y sigues por donde ibas."
-msgstr "If the host opens the run again, join and go on where you were."
 
 msgid "Sigue el viaje: isla %d, día %d."
 msgstr "The run goes on: island %d, day %d."
@@ -1113,6 +1146,9 @@ msgstr "No swearing"
 
 msgid "Sin señal"
 msgstr "No signal"
+
+msgid "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
+msgstr "Without you there's nobody left standing. If you change your mind, hurry."
 
 msgid "Solo"
 msgstr "Solo"
@@ -1131,6 +1167,9 @@ msgstr "%d short of your best."
 
 msgid "Te faltó una pa' tu marca."
 msgstr "One short of your best."
+
+msgid "Te llevas lo que ganaste."
+msgstr "You keep what you won."
 
 msgid "Te queda un solo oficio por pasar al otro lado."
 msgstr "Just one oficio left to take across."
@@ -1164,9 +1203,6 @@ msgstr "Olive"
 
 msgid "Tu IP pública"
 msgstr "Your public IP"
-
-msgid "Tu balsa lleva un nombre y una cosa en el palo. No ayudan en nada: dan gusto."
-msgstr "Your raft takes one name and one thing on its pole. They're no help at all, just a pleasure."
 
 msgid "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede alguien más."
 msgstr "Your internet provider shares one address among several homes, so it can't be done from here. Let a friend host."
@@ -1206,6 +1242,9 @@ msgstr "An ending: %s"
 
 msgid "Un momento"
 msgstr "One moment"
+
+msgid "Un nombre y una cosa en el palo: no ayudan, dan gusto. En partida ajena, el nombre lo pone quien hospeda."
+msgstr "One name and one thing on the pole: no help, just pleasure. In someone else's game, the host names the raft."
 
 msgid "Un toque en vez de mantener la tecla"
 msgstr "One press instead of holding the key"
@@ -1291,8 +1330,8 @@ msgstr "Go back to the title to join again or play solo."
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
-msgid "Y si se cerró, quien hospeda puede abrir el viaje otra vez con lo tuyo dentro."
-msgstr "And if it closed, the host can open the run again with your things in it."
+msgid "Y si a quien hospeda se le cerró el juego, puede abrir el viaje otra vez con lo tuyo dentro. Si lo abandonó, se acabó."
+msgstr "And if the host's game closed, they can open the run again with your things in it. If they gave the run up, that's that."
 
 msgid "Ya compraste todo lo que ayuda. Ve juntando: los puntos también sirven pa' ponerle nombre a la balsa, en Recuerdos."
 msgstr "You own everything that helps. Save up: points can also buy your raft a name, in Recuerdos."
@@ -1333,8 +1372,8 @@ msgstr "You've crossed with every one of them. Now what will you come up with?"
 msgid "Ya saliste de to' las maneras. Na' más te falta la visa."
 msgstr "You've left every way there is. All that's missing is the visa."
 
-msgid "Ya se está armando otro viaje. Mira lo tuyo con calma."
-msgstr "Another run is getting ready. Take your time."
+msgid "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda."
+msgstr "Another run is getting ready. Look around, but don't doze off: it leaves when the host says."
 
 msgid "Ya va en tu bulto."
 msgstr "It's already packed for your next run."
@@ -1402,6 +1441,9 @@ msgstr "the waterspout"
 msgid "las piedras"
 msgstr "the rocks"
 
+msgid "lo dejaste ahí"
+msgstr "you left it there"
+
 msgid "ninguno"
 msgstr "none"
 
@@ -1413,6 +1455,9 @@ msgstr "eight"
 
 msgid "palos en el agua"
 msgstr "debris in the water"
+
+msgid "quedó pa' otro día"
+msgstr "left for another day"
 
 msgid "se cayó la conexión"
 msgstr "the connection dropped"

@@ -1249,7 +1249,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_concu
 [sub_resource type="Resource" id="Cond_noticias_avioneta"]
 script = ExtResource("4_condition")
 kind = 5
-ref_id = &"avioneta_aviso"
+ref_id = &"avioneta_caja"
 
 [sub_resource type="Resource" id="Line_yunior_noticias_avioneta"]
 script = ExtResource("3_line")
@@ -1266,6 +1266,12 @@ script = ExtResource("4_condition")
 kind = 5
 ref_id = &"set_piece:the_bale:agarrado"
 
+[sub_resource type="Resource" id="Cond_noticias_fardo_abierto"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:cerrado"
+negate = true
+
 [sub_resource type="Resource" id="Line_yunior_noticias_fardo"]
 script = ExtResource("3_line")
 id = &"yunior_noticias_fardo"
@@ -1274,7 +1280,7 @@ text_es = "¿Y qué trae ese paquete? ¿Pelotas? ¿No? Asere, qué desperdicio d
 text_en = "What's in that package? Soccer balls? No? Asere, what a waste of a package."
 emotion = 5
 slot = &"fardo"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_fardo"), SubResource("Cond_noticias_fardo_abierto")])
 
 [sub_resource type="Resource" id="Cond_noticias_nevera"]
 script = ExtResource("4_condition")

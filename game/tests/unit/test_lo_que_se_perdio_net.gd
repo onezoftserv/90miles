@@ -194,6 +194,31 @@ func test_a_rejoined_player_sees_no_sunk_car() -> void:
 	await _sunk_car(true)
 
 
+# cada-tabla-su-aleta: Papo left in the island's own car, the sea took it with the host still ashore, and Papo's line
+# dropped. Back, he has left as the host has it, though nobody is offered that car any more.
+func test_a_rejoined_rider_of_a_car_that_sank_has_left_the_island() -> void:
+	var host := net.add_host(_setup)
+	var friend := await _aboard(host, true)
+	if friend == null:
+		return
+	for seed_try: int in range(1, 30):
+		host.world_state["run_seed"] = seed_try
+		var layout := _travel(host).resolve(REEF, 2).get("layout") as IslandLayoutData
+		if layout != null and layout.route_ids.has(CAR):
+			break
+	_travel(host).travel(REEF)
+	await wait_process_frames(3)
+	assert_true(_offered(host).has(CAR), "the reef holds the car")
+	(host.get_node("Routes") as IslandRoutes).departed[net.peer_id(friend)] = CAR
+	host.run_record.set_flag(SUNK)
+	await _leave(host, friend)
+	var late := await _come(host)
+	assert_false(_offered(late).has(CAR), "it is offered no more")
+	var peer: int = net.peer_id(late)
+	assert_true((host.get_node("Routes") as IslandRoutes).has_left(peer), "gone, on the host")
+	assert_true((late.get_node("Routes") as IslandRoutes).has_left(peer), "and on his own screen")
+
+
 func _chest(rejoin: bool) -> void:
 	var host := net.add_host(_setup)
 	var friend := await _aboard(host, rejoin)

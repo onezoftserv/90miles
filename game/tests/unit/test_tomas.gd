@@ -114,6 +114,21 @@ func test_his_lines_in_the_endings() -> void:
 		var texts := _texts(EndingScene.pages(ending, GameState.content, "es", stayed))
 		assert_eq(texts.find(WAVE), 1, "he waves in ending %d, right after the title" % ending)
 		assert_false(texts.has(CAP), "no chair for one who stayed")
+	# palabra-de-balsero: and nobody writes his name among the missing.
+	assert_eq(EndingScene.lost_count(stayed), 0)
+	for ending: int in [DataEnums.Ending.TODOS, DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.SOLO, DataEnums.Ending.EL_NINO]:
+		var scene := GameState.content.get_entry(EndingScene.CONTENT_TYPE, EndingScene.IDS[ending]) as DialogueData
+		var missing: Array[DialogueLineData] = EndingScene.own_lines(scene, EndingScene.LOSS_STATE)
+		for telling: int in EndingScene.tellings(scene):
+			var said := _texts(EndingScene.pages(ending, GameState.content, "es", stayed, EndingScene.NO_VESSEL, 0, {}, telling))
+			for line: DialogueLineData in missing:
+				assert_false(said.has(line.text_es), "ending %d, telling %d: %s" % [ending, telling, line.text_es])
+			for claim: String in ["Vinimos to's", "Llegamos to's", "no falta ni uno", "'tán to's"]:
+				assert_false(said.any(func(text: String) -> bool: return text.contains(claim)), "ending %d, telling %d says %s" % [ending, telling, claim])
+	for telling: int in 2:
+		var said := _texts(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", stayed, EndingScene.NO_VESSEL, 0, {&"caridad_lamp": true}, telling))
+		assert_true(said.any(func(text: String) -> bool: return text.contains("Caridad")), "her page is there")
+		assert_false(said.any(func(text: String) -> bool: return text.contains("sin que faltara nadie")), "telling %d" % telling)
 	# los-finales (2026-12-13): 4 -> 5, the piling line ("Pisamos arena...") is on every landing card.
 	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 5, "no companion: the slots stay empty")
 

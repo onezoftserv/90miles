@@ -202,19 +202,21 @@ func _by_palm(peer_id: int, player: PlayerBody) -> bool:
 	return false
 
 
-# Whether nothing to stand on is within FAR_OUT_TILES of `player`.
+# Whether nothing to stand on, land or shallows, is within FAR_OUT_TILES of `player`.
 static func _far_out(player: PlayerBody) -> bool:
 	var here: Vector2i = CreatureNav.cell_of(player.global_position)
 	for y: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
 		for x: int in range(-FAR_OUT_TILES, FAR_OUT_TILES + 1):
-			if not TerrainQuery.is_water(player.terrain.terrain_at(here + Vector2i(x, y))):
+			var ground: DataEnums.Terrain = player.terrain.terrain_at(here + Vector2i(x, y))
+			if not TerrainQuery.is_water(ground) or TerrainQuery.stands_in(ground):
 				return false
 	return true
 
 
 ## la-orilla (first-time player review, 2026-12-12): the water's two lines, each due once: SWIM_KEY
 ## the first time a player swims out from the land in a run (aguanta-abajo: not a step from the beach, nor in the
-## flooded room of a ship, where "out here" is not true) ("swimming tires"), WINDED_KEY when they run dry in the
+## flooded room of a ship, where "out here" is not true, nor on a crossing, whose sea has no way back to
+## a shore) ("swimming tires"), WINDED_KEY when they run dry in the
 ## water and float (said again only after they got their breath back). "" when neither is due.
 func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if not player.winded:
@@ -224,7 +226,7 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if player.winded and not _winded_said.has(peer_id):
 		_winded_said[peer_id] = true
 		return WINDED_KEY
-	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and _far_out(player):
+	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and not session.off_island(peer_id) and _far_out(player):
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""

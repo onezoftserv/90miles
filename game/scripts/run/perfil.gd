@@ -55,15 +55,18 @@ const MAX_LOG: int = 100
 ##   it in the language of now; "end" stays the word of then, for a run written before and an id since gone.
 const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
 const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of", "raft"]
-## aunque-se-caiga: the run went on without this player when it was counted (their host was lost, or they left
-## it dead). Should they come back into it and see it end, that count takes this one's place.
+## aunque-se-caiga, irse-tambien-cuenta: the run may go on without this player, who was counted as it stood (the line
+## fell, they left it, or its host left it for later; never a run given up). Should they come back into it and see
+## it end, that count takes this one's place.
 const LOG_CUT: String = "cut"
 ## aunque-se-caiga: on such an entry, what that count has paid beside its islands: the XP it left carried (a
-## DataEnums.Skill number to XP), what it added to the counts, and the best mile before the run.
+## DataEnums.Skill number to XP), what it added to the counts, the best mile before the run, and
+## (irse-tambien-cuenta) the points it banked, fewer than its islands when the bank was full.
 const LOG_PAID: String = "paid"
 const PAID_XP: String = "xp"
 const PAID_COUNTS: String = "counts"
 const PAID_BEST: String = "best"
+const PAID_POINTS: String = "points"
 ## A sanity bound on a cause label read from the file.
 const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
@@ -134,8 +137,8 @@ var album_killed: PackedStringArray = []
 ## este-lugar: the places told so far, by POI id.
 var places: PackedStringArray = []
 ## la-experiencia: the Experiencia level the next run starts at (0..max), and the runs this install
-## finished (every player dead, returned or landed), the landings among them and the furthest
-## island any of them reached.
+## counted (every player dead, returned, landed, stayed, cut short or given up), the landings among them and
+## the furthest island any of them reached.
 var experiencia_level: int = 0
 var runs: int = 0
 var landings: int = 0
@@ -352,7 +355,10 @@ static func _paid(d: Dictionary) -> Dictionary:
 		for key: Variant in d[PAID_COUNTS]:
 			if key is String and key.length() <= MAX_COUNT_KEY and _count(d[PAID_COUNTS][key]) > 0:
 				added[key] = d[PAID_COUNTS][key]
-	return {PAID_XP: xp, PAID_COUNTS: added, PAID_BEST: _count(d.get(PAID_BEST, 0))}
+	var kept: Dictionary = {PAID_XP: xp, PAID_COUNTS: added, PAID_BEST: _count(d.get(PAID_BEST, 0))}
+	if d.get(PAID_POINTS) is int:
+		kept[PAID_POINTS] = _count(d[PAID_POINTS])
+	return kept
 
 
 # A saved count, or 0 when the file holds something else or a negative number.

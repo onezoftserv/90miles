@@ -29,6 +29,7 @@ own_cap = 5
 other_cap = 3
 own_start_level = 1
 trap_catches = Array[StringName]([&"lobster", &"crab_raw", &"hutia_raw"])
+water_catches = Array[StringName]([&"lobster"])
 skill_names = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("Pesca", "Fishing"),
 2: PackedStringArray("Construcción", "Building"),

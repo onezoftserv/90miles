@@ -848,8 +848,11 @@ func _say_hold() -> void:
 	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
 
 
+# sin-soga-pero-zarpa: with a fish on the stern line it says when to let go too, or the line parts.
 func _hold_line() -> String:
-	return prompt.text.line(&"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session))
+	var troll := prompt.target as TrollPoint
+	var fish_on: bool = troll != null and troll.prompt_id_for(null) == TrollPoint.REEL_ID
+	return prompt.text.line(&"hold_it_fish" if fish_on else &"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session))
 
 
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the

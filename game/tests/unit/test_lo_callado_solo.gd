@@ -251,7 +251,7 @@ func test_every_sound_they_name_exists() -> void:
 
 
 func test_the_notes_that_say_no_are_the_ones_a_press_gets() -> void:
-	var denied: Array[int] = [N.NOT_TIME, N.NO_SHADE, N.NO_FIRE, N.THREAT, N.WET, N.THIRST, N.BED_STORM, N.TABLE_BUSY, N.TABLE_WET, N.TABLE_THREAT, N.TABLE_THIRST, N.TABLE_NOBODY, N.WAIT_SUN, N.WAIT_STORM]
+	var denied: Array[int] = [N.NOT_TIME, N.NO_SHADE, N.NO_FIRE, N.THREAT, N.WET, N.THIRST, N.BED_STORM, N.TABLE_BUSY, N.TABLE_WET, N.TABLE_THREAT, N.TABLE_THIRST, N.TABLE_NOBODY, N.WAIT_SUN, N.WAIT_STORM, N.AT_SEA, N.WAIT_WARNED]
 	assert_eq(HANDS.no_rest_notes, denied, "and none of the ones that say how a rest ended")
 
 
@@ -489,8 +489,8 @@ func test_solo_what_gets_a_sleeper_up_is_no_refusal() -> void:
 	rest.request_rest()
 	assert_eq(_heard(), [&"refuse"] as Array[StringName], "and now it is one")
 	body.meters.thirst = 100.0
-	# The two lines about the hurricane do both jobs too.
-	for note: int in [N.WAIT_STORM, N.BED_STORM]:
+	# The three lines about the hurricane do both jobs too.
+	for note: int in [N.WAIT_STORM, N.BED_STORM, N.WAIT_WARNED]:
 		_run(0.2)
 		rest.request_rest()
 		_run(0.2)

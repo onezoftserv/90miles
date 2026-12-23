@@ -834,6 +834,23 @@ func test_a_guest_hears_the_hosts_signal_go_and_come_back() -> void:
 	assert_eq(_heard(), [&"signal_back"] as Array[StringName])
 
 
+# palabra-de-balsero: the notice on screen also stands for a guest whose own way to the host is dead; so does the sound.
+func test_a_guest_whose_own_words_do_not_arrive_hears_it_too() -> void:
+	_party([TITA], TITA)
+	_settle()
+	var net: PlayerNet = session.body(TITA).net
+	net.role = PlayerNet.Role.PREDICTED
+	net.silent_s = 0.0
+	for step: int in PredictionBuffer.MAX_PENDING:
+		net.buffer.push(MoveIntent.new(), 0.016)
+	assert_true(net.is_cut_off() and not net.waits_for_host(), "the host is heard, the guest is not")
+	_run(3.0)
+	assert_eq(_heard(), [&"signal_gone"] as Array[StringName])
+	net.buffer.clear()
+	_run(1.0)
+	assert_eq(_heard(), [&"signal_back"] as Array[StringName])
+
+
 # --- the dead who help ----------------------------------------------------------------------------
 
 func test_a_point_and_a_nudge_are_heard_softly_from_the_mark() -> void:

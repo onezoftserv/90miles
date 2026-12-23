@@ -158,11 +158,12 @@ static func vessel_state(vessel: int) -> StringName:
 	return StringName(VESSEL_STATE_PREFIX + String(DataEnums.Vessel.keys()[vessel]).to_lower())
 
 
-## la-cuenta: how many companions in `fates` were lost (any fate but ARRIVED).
+## la-cuenta: how many companions in `fates` were lost: any fate but ARRIVED, or STAYED (Tomás on the last cay,
+## of his own will: nobody misses who asked to stay).
 static func lost_count(fates: Dictionary[StringName, int]) -> int:
 	var count: int = 0
 	for id: StringName in fates:
-		if fates[id] != EndingRoleData.NpcEndState.ARRIVED:
+		if fates[id] != EndingRoleData.NpcEndState.ARRIVED and fates[id] != EndingRoleData.NpcEndState.STAYED:
 			count += 1
 	return count
 

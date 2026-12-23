@@ -715,8 +715,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_wrong")]
 script = ExtResource("3_line")
 id = &"caridad_ending_credits_todos"
 speaker_id = &"narrator"
-text_es = "En el cayo del faro, Caridad apagó la lámpara cuando aclaró. Esa noche habían pasado to's, sin que faltara nadie."
-text_en = "On the lighthouse cay, Caridad put out the lamp at first light. That night they had all made it past her light, with nobody missing."
+text_es = "En el cayo del faro, Caridad apagó la lámpara cuando aclaró. Esa noche no se le perdió nadie."
+text_en = "On the lighthouse cay, Caridad put out the lamp at first light. She didn't lose a single one that night."
 emotion = 1
 
 [sub_resource type="Resource" id="State_33_ending_credits_todos"]

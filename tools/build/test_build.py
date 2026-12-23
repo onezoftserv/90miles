@@ -185,9 +185,12 @@ class Zips(unittest.TestCase):
         for said, now in named:
             self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
         outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
-        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía",
+        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía", "Zarpar",
                                    "firewall", "Permitir una aplicación", "Cambiar la configuración"})
         self.assertTrue(any(text.startswith("Abierto.") for text in menus))
+        # palabra-de-balsero: what the raft's own prompt says, which is in the HUD's words and not in the menus'.
+        self.assertIn('&"launch": PackedStringArray("Zarpar", "Set off")', (ROOT / "game/resources/hud_text.tres").read_text(encoding="utf-8"))
+        self.assertIn('it says "Set off"', english)
 
     def test_the_answers_name_what_the_menus_say(self):
         menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))

@@ -38,14 +38,19 @@ signal raft_changed
 
 const HOST_LEFT_NOTE: String = "Quien hospeda cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
-const CUT_NOTE: String = "Si quien hospeda abre el viaje otra vez, entra y sigues por donde ibas."
+const CUT_NOTE: String = "Si fue tu línea, entra ya. Si se le cerró el juego a quien hospeda, entra cuando lo abra y sigues con lo tuyo."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+## irse-tambien-cuenta: the same for the last one alive, whose place is kept for as long as their body waits.
+const LEFT_LAST_NOTE: String = "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
 const CUT_HEADING: String = "Se cayó la conexión"
+## irse-tambien-cuenta: the headings of a run its player left on their feet, and of one given up.
+const LEFT_HEADING: String = "Hasta aquí por hoy"
+const GIVEN_UP_HEADING: String = "Aquí lo dejaste"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando a quien hospeda…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
 ## the way there.
-const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo con calma."
+const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda."
 const BOAT_TEXT: String = "Al bote"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
@@ -839,6 +844,11 @@ func _on_ending_finished() -> void:
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
 	if shown.cut and not _is_dead(shown, local_peer):
+		match shown.cut_by:
+			RunSummary.CutBy.LEAVING, RunSummary.CutBy.SAVED:
+				return LEFT_HEADING
+			RunSummary.CutBy.GIVING_UP:
+				return GIVEN_UP_HEADING
 		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:

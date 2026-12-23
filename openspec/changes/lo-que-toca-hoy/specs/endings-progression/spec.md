@@ -45,7 +45,7 @@ The first trip a player starts on a date SHALL be the one that counts, and it is
 #### Scenario: Solo, enough
 - **GIVEN** one offline player at mile 20 in a counted daily
 - **WHEN** they pick "Abandonar viaje" and confirm
-- **THEN** the day says they gave up at mile 20, their Experiencia and points are what they were, and today's trip can only be repeated
+- **THEN** the day says they gave up at mile 20, their Experiencia level is what it was, the islands reached are paid as in any run given up, and today's trip can only be repeated
 
 #### Scenario: Solo, a file put back
 - **GIVEN** one offline player who copied the trip's file aside, died, and copied it back

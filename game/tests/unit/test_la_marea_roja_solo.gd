@@ -122,6 +122,31 @@ func test_solo_the_player_smells_it_once() -> void:
 	watch.last_line = ""
 	watch.step()
 	assert_eq(watch.last_line, "", "said once")
+	# palabra-de-balsero: the words speak of this cay, and the next reef has it too.
+	session.terrain = GridTerrain.new()
+	watch.step()
+	assert_string_contains(watch.last_line, "marea roja", "and once more on the next red reef")
+	watch.last_line = ""
+	MareaRoja.mark(session, _layout(DataEnums.ChainFamily.COAST))
+	session.terrain = GridTerrain.new()
+	watch.step()
+	assert_eq(watch.last_line, "", "never where the water is clean")
+
+
+# palabra-de-balsero: "ni pescao ni ostiones" left out two more that the tide poisons, and "hoy" was the whole stay.
+func test_the_smell_names_what_the_tide_poisons_and_no_day() -> void:
+	var lines: Array[PackedStringArray] = [HudText.load_default().lines[&"marea_roja_smell"]]
+	for state: DialogueStateData in (load("res://resources/dialogue/voz_propia.tres") as DialogueData).states:
+		if state.state == &"marea_roja_smell":
+			for line: DialogueLineData in state.lines:
+				lines.append(PackedStringArray([line.text_es, line.text_en]))
+	assert_eq(lines.size(), 3)
+	for line: PackedStringArray in lines:
+		for word: String in ["pescao", "ostiones", "cobo", "langosta"]:
+			assert_string_contains(line[0].to_lower(), word)
+		for word: String in ["fish", "oysters", "conch", "lobster"]:
+			assert_string_contains(line[1].to_lower(), word)
+		assert_false(line[0].to_lower().contains("hoy") or line[1].contains("today"), "it lasts the whole stay")
 
 
 # por-encima-de-lo-dicho: raw fish read "A veces veneno · A veces veneno", and cooked fish, safe on every

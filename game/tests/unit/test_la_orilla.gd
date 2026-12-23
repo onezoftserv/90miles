@@ -88,7 +88,16 @@ func test_solo_the_water_lines_are_said_once() -> void:
 	body.movement_state = MovementStep.Move.SWIM
 	voices.tick(0.1)
 	assert_eq(said.size(), 0, "nothing beside the land")
+	# sin-soga-pero-zarpa: nor beside shallows, where one can stand.
+	terrain.set_cell(body.cell() + Vector2i(2, 0), DataEnums.Terrain.SHALLOWS)
+	voices.tick(0.1)
+	assert_eq(said.size(), 0, "nor a stroke from where they can stand")
 	terrain.set_cell(body.cell() + Vector2i(2, 0), DataEnums.Terrain.DEEP)
+	# Nor on a crossing: there is no shore to stay close to.
+	body.left_island = true
+	voices.tick(0.1)
+	assert_eq(said.size(), 0, "nor on a crossing")
+	body.left_island = false
 	voices.tick(0.1)
 	assert_eq(said, [MeterVoices.SWIM_KEY] as Array[StringName], "the first swim")
 	for child: Node in body.get_children():

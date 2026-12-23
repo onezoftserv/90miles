@@ -42,6 +42,8 @@ const TILE: float = 16.0
 ## Tolerances for comparing two peers' views.
 const PLAYER_PX: float = 12.0
 const CREATURE_PX: float = 40.0
+## How far a client's clock of a patrol may have run on past the host's while the boat is held for the views.
+const PATROL_AHEAD_S: float = 1.0
 const METER_TOLERANCE: float = 3.0
 const PROGRESS_TOLERANCE: float = 0.03
 const QUIET_CROSSING_S: float = 20.0
@@ -570,6 +572,8 @@ func _snapshot() -> Dictionary:
 		}
 		if creature.data != null and creature.data.boss_kind == CreatureData.BossKind.CREATURE:
 			entry["health"] = creature.health_left
+		if creature.is_patrol() and creature.view().runs(creature):
+			entry["clock"] = creature.route_t
 		creatures[String(session.get_path_to(creature))] = entry
 	shot["creatures"] = creatures
 	var items: Dictionary = {}
@@ -717,6 +721,25 @@ func _hold_creatures(on: bool) -> void:
 	_held_creatures.clear()
 
 
+# A patrol on its loop is drawn from its clock, and between two of the host's words each client's runs on by
+# itself (PatrolView.step_client), while the boat held for the views stands on the host: a client that answers in
+# a long frame had a jet-ski 43 px ahead (2026-12-23). No difference, when it is where that boat will be within
+# PATROL_AHEAD_S. (Its clock may be the host's again already, and its place not yet.)
+func _only_ran_on(path: String, host: Dictionary, client: Dictionary) -> bool:
+	var boat := session.get_node_or_null(NodePath(path)) as Creature
+	if boat == null or not host.has("clock") or not client.has("clock") or not boat.is_patrol() or not boat.view().valid:
+		return false
+	if absf(float(client.clock) - float(host.clock)) > PATROL_AHEAD_S:
+		return false
+	var view: PatrolView = boat.view()
+	var lap_t: float = PatrolLoop.lap_time(float(host.clock), view.patrol.horizon_warning_s)
+	for step: int in 21:
+		var at: Vector2 = view.loop.pose_px(clampf(lap_t + PATROL_AHEAD_S * step / 20.0, 0.0, view.loop.lap_s))
+		if (boat.get_parent() as Node2D).to_global(at).distance_to(Vector2(client.x, client.y)) <= PLAYER_PX:
+			return true
+	return false
+
+
 ## Client: answers every snapshot request that names it and that it has not answered, at once.
 func _answer_snapshots() -> void:
 	if not _live():
@@ -778,7 +801,7 @@ func _diff(host: Dictionary, client: Dictionary) -> PackedStringArray:
 		if str(h.id) != str(c.id):
 			out.append("creature %s id host %s client %s" % [path, h.id, c.id])
 		var gap: float = Vector2(h.x, h.y).distance_to(Vector2(c.x, c.y))
-		if gap > CREATURE_PX:
+		if gap > CREATURE_PX and not _only_ran_on(path, h, c):
 			out.append("creature %s (%s) off by %.0f px" % [path, h.id, gap])
 		for exact: String in ["hits", "asleep", "tangled"]:
 			if str(h[exact]) != str(c[exact]):
