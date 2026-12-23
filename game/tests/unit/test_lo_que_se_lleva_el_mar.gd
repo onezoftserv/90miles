@@ -32,10 +32,11 @@ func _in_hand(body: PlayerBody, id: StringName, count: int = 1) -> int:
 func test_the_numbers_live_in_data() -> void:
 	assert_eq(tuning.float_s, 6.0, "about 6 s afloat")
 	assert_gt(tuning.astern_tiles * Crossing.TILE_PX, tuning.touch_tiles * Crossing.TILE_PX + Crossing.EDGE_GAP_PX, "a swimmer at the stern's edge must swim for it")
-	for pair: PackedStringArray in [tuning.dropped, tuning.sank]:
-		assert_eq(pair.size(), 2)
-		assert_lte(pair[0].length(), 38, "fits the crossing's 320 px line: " + pair[0])
-		assert_lte(pair[1].length(), 38, "fits the crossing's 320 px line: " + pair[1])
+	assert_eq(tuning.dropped.size(), 2)
+	for ways: PackedStringArray in [tuning.dropped, tuning.sank]:
+		assert_eq(ways.size() % 2, 0, "Spanish, then English")
+		for words: String in ways:
+			assert_lte(words.length(), 38, "fits the crossing's 320 px line: " + words)
 	var knife := GameState.content.get_entry(&"items", &"knife") as ItemData
 	assert_true(knife.kept_overboard, "the knife stays in the hand")
 	assert_false(CrossingOverboard.drops(knife))

@@ -40,6 +40,7 @@ hint_es = "Espántala antes de tumbar cocos, o lleva la comida en una jaba amarr
 hint_en = "Shoo it before you knock down coconuts, or carry food in a tied bundle."
 theft_tip_es = "Espántala primero, o lleva la comida en una jaba amarrá."
 theft_tip_en = "Shoo it first, or carry food in a tied bundle."
+theft_tip_more = PackedStringArray("Esa no pide permiso: espántala antes, o anda con la comida en una jaba amarrá.", "That one doesn't ask: shoo it first, or carry food in a tied bundle.", "Come mejor que tú. Espántala primero, o guarda la comida en una jaba amarrá.", "It eats better than you do. Shoo it first, or carry food in a tied bundle.", "Esa también 'tá en la lucha. Espántala primero, o lleva la comida en una jaba amarrá.", "That one's in la lucha too. Shoo it first, or carry food in a tied bundle.")
 category = 1
 sprite_frames = ExtResource("9_frames")
 health = 2

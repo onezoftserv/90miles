@@ -398,10 +398,34 @@ text_es = "El mar se levantó de mal humor y vienen nubes del norte. Mientras m�
 text_en = "The sea woke up in a bad mood and there are clouds from the north. The later we go, the worse the trip."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_norte_1_4"]
+script = ExtResource("3_dl")
+id = &"propia_norte_1_4"
+speaker_id = &"player"
+text_es = "El norte avisó que viene, y ese sí cumple. Mientras más espere, peor se pone el mar."
+text_en = "The norte says it's coming, and that one keeps its word. The longer I wait, the worse the sea gets."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_1_5"]
+script = ExtResource("3_dl")
+id = &"propia_norte_1_5"
+speaker_id = &"player"
+text_es = "Nubes del norte y el mar bailando. Ahora es un bolero; si espero, es un guaguancó."
+text_en = "Clouds from the north, and the sea's dancing. Right now it's a slow bolero; if I wait, it'll be a wild guaguancó."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_1_6"]
+script = ExtResource("3_dl")
+id = &"propia_norte_1_6"
+speaker_id = &"player"
+text_es = "Se 'tá armando un norte. Esto es la cola del pan: mientras más te demores, peor te toca."
+text_en = "There's a norte brewing. It's like the bread line: the later you go, the worse it gets."
+emotion = 5
+
 [sub_resource type="Resource" id="State_norte_1"]
 script = ExtResource("2_ds")
 state = &"norte_1"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_1_2"), SubResource("Line_propia_norte_1_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_1_2"), SubResource("Line_propia_norte_1_3"), SubResource("Line_propia_norte_1_4"), SubResource("Line_propia_norte_1_5"), SubResource("Line_propia_norte_1_6")])
 
 [sub_resource type="Resource" id="Line_propia_norte_2_2"]
 script = ExtResource("3_dl")
@@ -419,10 +443,34 @@ text_es = "Ni un rayito de sol. El destilador se declaró en huelga, y el mar vi
 text_en = "Not one ray of sun. The still's gone on strike, and the sea's coming on stronger."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_norte_2_4"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_4"
+speaker_id = &"player"
+text_es = "Hasta el sol se fue del país. Sin él no se saca agua, y el mar sigue creciendo."
+text_en = "Even the sun's left the country. Without it, no water from the still, and the sea keeps building."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_2_5"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_5"
+speaker_id = &"player"
+text_es = "Se acabó el sol, y nadie sabe cuándo entra más. El destilador no da ni una gota, y el mar crece."
+text_en = "We're out of sun, and nobody knows when more's coming in. The still won't give a drop, and the sea's building."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_2_6"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_6"
+speaker_id = &"player"
+text_es = "Tanto que me quejé del sol, y ahora hace falta: sin él no se saca agua. Y el mar, creciendo."
+text_en = "All that griping about the sun, and now I need it: without it, no water from the still. And the sea keeps building."
+emotion = 5
+
 [sub_resource type="Resource" id="State_norte_2"]
 script = ExtResource("2_ds")
 state = &"norte_2"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_2_2"), SubResource("Line_propia_norte_2_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_2_2"), SubResource("Line_propia_norte_2_3"), SubResource("Line_propia_norte_2_4"), SubResource("Line_propia_norte_2_5"), SubResource("Line_propia_norte_2_6")])
 
 [sub_resource type="Resource" id="Line_propia_norte_3_2"]
 script = ExtResource("3_dl")
@@ -440,10 +488,26 @@ text_es = "El norte se mudó pa'cá. Salir es un riesgo, pero él no se va a ir 
 text_en = "The norte's moved in. Going out's a risk, but it isn't going to leave first."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_norte_3_4"]
+script = ExtResource("3_dl")
+id = &"propia_norte_3_4"
+speaker_id = &"player"
+text_es = "El norte 'tá a to' volumen, como el vecino los domingos. Salir 'tá duro, y esperar no lo baja."
+text_en = "The norte's at full volume, like the neighbor on Sundays. Going out's rough, and waiting won't turn it down."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_3_5"]
+script = ExtResource("3_dl")
+id = &"propia_norte_3_5"
+speaker_id = &"player"
+text_es = "Este norte despeina hasta a los calvos. Salir es un peligro, y quedarse no lo calma."
+text_en = "This norte could mess up a bald man's hair. Going out's dangerous, and staying won't calm it down."
+emotion = 5
+
 [sub_resource type="Resource" id="State_norte_3"]
 script = ExtResource("2_ds")
 state = &"norte_3"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_3_2"), SubResource("Line_propia_norte_3_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_3_2"), SubResource("Line_propia_norte_3_3"), SubResource("Line_propia_norte_3_4"), SubResource("Line_propia_norte_3_5")])
 
 [sub_resource type="Resource" id="Line_propia_marea_1_2"]
 script = ExtResource("3_dl")
@@ -745,10 +809,34 @@ text_es = "¡Fotos no, gracias! ¡Pa'l piso, pa'l piso!"
 text_en = "No pictures, please! Get down, get down!"
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_rayo_4"]
+script = ExtResource("3_dl")
+id = &"propia_rayo_4"
+speaker_id = &"player"
+text_es = "¡Vino la luz, y de qué manera! ¡Pa'l piso!"
+text_en = "Power's back, and how! Get down!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_rayo_5"]
+script = ExtResource("3_dl")
+id = &"propia_rayo_5"
+speaker_id = &"player"
+text_es = "¡Oye, que yo no debo la corriente! ¡Pa'l piso!"
+text_en = "Hey, I'm all paid up on the electric bill! Get down!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_rayo_6"]
+script = ExtResource("3_dl")
+id = &"propia_rayo_6"
+speaker_id = &"player"
+text_es = "¡Changó, mi padre, apunta pa'l otro lao! ¡Pa'l piso!"
+text_en = "Changó, lord of thunder, aim the other way! Get down!"
+emotion = 5
+
 [sub_resource type="Resource" id="State_rayo"]
 script = ExtResource("2_ds")
 state = &"rayo"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_rayo_2"), SubResource("Line_propia_rayo_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_rayo_2"), SubResource("Line_propia_rayo_3"), SubResource("Line_propia_rayo_4"), SubResource("Line_propia_rayo_5"), SubResource("Line_propia_rayo_6")])
 
 [sub_resource type="Resource" id="Line_propia_ciclon_warned_2"]
 script = ExtResource("3_dl")
@@ -871,10 +959,34 @@ text_es = "Humo por allá: hay gente, y con fósforos. Esos tienen contactos."
 text_en = "Smoke over that way: people, and with matches. They must know somebody."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_propia_smoke_sign_4"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_4"
+speaker_id = &"player"
+text_es = "Humo por allá. O hay gente, o la isla empezó a fumar."
+text_en = "Smoke over that way. Either there's people, or the island took up smoking."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_smoke_sign_5"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_5"
+speaker_id = &"player"
+text_es = "Mira pa'llá: humo. Eso es gente. En mi cuadra, con ese humo, ya tenía al Comité en la puerta."
+text_en = "Look over there: smoke. That means people. Back home, the block committee would be at the door by now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_smoke_sign_6"]
+script = ExtResource("3_dl")
+id = &"propia_smoke_sign_6"
+speaker_id = &"player"
+text_es = "Por allá sale humo: hay gente. Ojalá sea café, y ojalá brinden."
+text_en = "Smoke over that way: there's people. Here's hoping it's coffee, and that they share."
+emotion = 5
+
 [sub_resource type="Resource" id="State_smoke_sign"]
 script = ExtResource("2_ds")
 state = &"smoke_sign"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_smoke_sign_2"), SubResource("Line_propia_smoke_sign_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_smoke_sign_2"), SubResource("Line_propia_smoke_sign_3"), SubResource("Line_propia_smoke_sign_4"), SubResource("Line_propia_smoke_sign_5"), SubResource("Line_propia_smoke_sign_6")])
 
 [sub_resource type="Resource" id="Line_propia_cangrejos_2"]
 script = ExtResource("3_dl")
@@ -1013,9 +1125,51 @@ script = ExtResource("2_ds")
 state = &"galleguito_dropping"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_galleguito_dropping_2"), SubResource("Line_propia_galleguito_dropping_3")])
 
+[sub_resource type="Resource" id="Line_propia_cave_shut_2"]
+script = ExtResource("3_dl")
+id = &"propia_cave_shut_2"
+speaker_id = &"player"
+text_es = "El fondo de la cueva 'tá ocupao: lo tiene el mar. Cuando baje la marea, vuelvo."
+text_en = "The back of the cave's occupied: the sea's got it. When the tide's low, I'll come back."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cave_shut_3"]
+script = ExtResource("3_dl")
+id = &"propia_cave_shut_3"
+speaker_id = &"player"
+text_es = "El fondo de la cueva es como el de la guagua: dicen que 'tá vacío, y 'tá lleno. De agua. Vuelvo con la marea baja."
+text_en = "The back of the cave's like a guagua's: they swear it's empty, and it's full. Of water. I'll be back at low tide."
+emotion = 5
+
+[sub_resource type="Resource" id="State_cave_shut"]
+script = ExtResource("2_ds")
+state = &"cave_shut"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cave_shut_2"), SubResource("Line_propia_cave_shut_3")])
+
+[sub_resource type="Resource" id="Line_propia_cave_open_2"]
+script = ExtResource("3_dl")
+id = &"propia_cave_open_2"
+speaker_id = &"player"
+text_es = "El mar salió un momento y dejó seco el fondo de la cueva. Hay una grieta en la piedra."
+text_en = "The sea stepped out for a minute and left the back of the cave dry. There's a crack in the rock."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_cave_open_3"]
+script = ExtResource("3_dl")
+id = &"propia_cave_open_3"
+speaker_id = &"player"
+text_es = "Marea baja: la cueva abrió al público. Allá en el fondo hay una grieta en la piedra."
+text_en = "Low tide: the cave's open to the public. There's a crack in the rock at the back."
+emotion = 5
+
+[sub_resource type="Resource" id="State_cave_open"]
+script = ExtResource("2_ds")
+state = &"cave_open"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cave_open_2"), SubResource("Line_propia_cave_open_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Lo que dice el jugador de otra manera"
 kind = 9
-states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping")])
+states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open")])
 id = &"voz_propia"

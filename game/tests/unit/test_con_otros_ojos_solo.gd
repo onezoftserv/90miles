@@ -47,22 +47,22 @@ func _end_run() -> void:
 
 func test_solo_each_run_says_it_another_way_until_all_were_said() -> void:
 	var said: Array[String] = []
-	for run: int in 4:
+	var ways: Array[String] = _ways_of(NORTE, NorteTuning.standard().line(1, "es"))
+	for run: int in ways.size() + 1:
 		shell = rig.shell()
 		assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 		assert_true(shell.session.multiplayer.get_peers().is_empty(), "no second peer")
 		said.append(_norte_line())
 		_end_run()
-	var ways: Array[String] = _ways_of(NORTE, NorteTuning.standard().line(1, "es"))
-	assert_eq(said.slice(0, 3), ways, "the first run as it always was, then the others")
-	assert_eq(said[3], ways[0], "all said: the one said longest ago")
+	assert_eq(said.slice(0, ways.size()), ways, "the first run as it always was, then the others")
+	assert_eq(said.back(), ways[0], "all said: the one said longest ago")
 
 
 func test_solo_twice_in_a_run_is_two_ways() -> void:
 	shell = rig.shell()
-	var said: Array[String] = [_norte_line(), _norte_line(), _norte_line(), _norte_line(), _norte_line()]
 	var ways: Array[String] = _ways_of(NORTE, NorteTuning.standard().line(1, "es"))
-	assert_eq(said, [ways[0], ways[1], ways[2], ways[0], ways[1]] as Array[String])
+	for time: int in ways.size() + 2:
+		assert_eq(_norte_line(), ways[time % ways.size()], "time %d" % (time + 1))
 
 
 func test_solo_reaching_the_same_kind_of_cay_on_the_next_run() -> void:

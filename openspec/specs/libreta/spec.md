@@ -7,7 +7,7 @@ TBD - created by archiving change la-travesia. Update Purpose after archive.
 ## Requirements
 
 ### Requirement: The promise
-When a run starts, each player SHALL see on their own HUD a cream paper card (the sign note's look and width; under the objective row at (200,44) ashore, in the sign note's place while that player rides a crossing) under the header "Día 1 · Milla 0" with that run's promise: three or four short handwritten sentences in the second person saying who the balsero left on the shore and what they promised, ending "Son noventa millas." The promise SHALL be picked from the `promise` pool of `game/resources/dialogue/libreta_lines.tres` as (run seed + the player's look slot) modulo the pool's size, so the same seed gives the same promise and the players of one co-op run each get a different one. The pool SHALL hold 8 promises. The card SHALL never pause, hold or block play: it leaves by itself after its reading time (1 s plus 1 s per 15 characters), an interact press dismisses it and still reaches the game, and it gives way when the player opens a sign note. The promise is not one of the libreta's island lines.
+When a run starts, each player SHALL see on their own HUD a cream paper card (the sign note's look and width; under the objective row at (200,44) ashore, in the sign note's place while that player rides a crossing) under the header "Día 1 · Milla 0" with that run's promise: three or four short handwritten sentences in the second person saying who the balsero left on the shore and what they promised, ending "Son noventa millas." The promise SHALL be picked from the `promise` pool of `game/resources/dialogue/libreta_lines.tres` as (run seed + the player's look slot) modulo the pool's size, so the same seed gives the same promise and the players of one co-op run each get a different one. The pool SHALL hold 16 promises, each with its answer for the landing. The card SHALL never pause, hold or block play: it leaves by itself after its reading time (1 s plus 1 s per 15 characters), an interact press dismisses it and still reaches the game, and it gives way when the player opens a sign note. The promise is not one of the libreta's island lines.
 
 #### Scenario: Solo run opens on the promise
 - GIVEN a 1-player offline run with run seed 3
@@ -25,7 +25,7 @@ When a run starts, each player SHALL see on their own HUD a cream paper card (th
 - THEN the four promises are different
 
 ### Requirement: A line per island
-Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL come from the island's own pool (`stop_<index>`, at least 4 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. A line of any pool (an island's, the shared one, the mourning, worn and night ones and the landing's) that this install's player read in an earlier finished run SHALL be passed over for the next in the pool, until all of them were read; then the one read longest ago is written. The profile keeps the ids read, bounded; the promise is not passed over. An island that already has its line SHALL write nothing more, so an island restarted after a capture, or reached again after being sent back, never writes twice. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
+Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL come from the island's own pool (`stop_<index>`, at least 8 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. A line of any pool (an island's, the shared one, the mourning, worn and night ones and the landing's) that this install's player read in an earlier finished run SHALL be passed over for the next in the pool, until all of them were read; then the one read longest ago is written. The profile keeps the ids read, bounded; the promise is not passed over. An island that already has its line SHALL write nothing more, so an island restarted after a capture, or reached again after being sent back, never writes twice. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
 
 #### Scenario: Solo arrival on the coast cay
 - GIVEN a 1-player offline run on the sandbar
@@ -38,9 +38,9 @@ Each time the party arrives on an island of index 2 or more, each living player'
 - THEN the libreta still holds exactly one line, the same one
 
 #### Scenario: Solo, four runs to island 2
-- GIVEN a 1-player profile and a pool of four lines for island 2
+- GIVEN a 1-player profile and a pool of eight lines for island 2
 - WHEN four runs in a row reach it and end
-- THEN each run's libreta holds another of the four, and the fifth run reads the first one's again
+- THEN each run's libreta holds another of the eight, and only the ninth run reads the first one's again
 
 ### Requirement: Lines that answer the run
 An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, fond and with a laugh in it, as at a Cuban wake, never at the death itself, never a name or a count); else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the stop's own line.
@@ -136,7 +136,7 @@ The libreta page SHALL list, after the notes, every creature kind this install h
 - **THEN** the album shows on the libreta page as above
 
 ### Requirement: Feats in the libreta
-When the party does a feat that has a line (a boss killed or driven off, a moray killed, a barracuda school broken), every peer SHALL write that line in its libreta once a run.
+When the party does a feat that has a line (a boss killed or driven off, a moray killed, a barracuda school broken), every peer SHALL write that line in its libreta once a run. A feat's line has several ways, and each peer writes the one its player has not read, in this run or an earlier one, the plain one first; when all were read, the one read longest ago. The way never changes what the feat counts for.
 
 #### Scenario: The tiger driven off
 - **WHEN** El Tigre is driven off for the first time in a run
@@ -149,6 +149,11 @@ When the party does a feat that has a line (a boss killed or driven off, a moray
 #### Scenario: Solo
 - **WHEN** one player offline drives the tiger off
 - **THEN** their libreta gets the line
+
+#### Scenario: Solo, the same feat in the next run
+- **GIVEN** a 1-player offline profile whose last run broke a barracuda school
+- **WHEN** the next run breaks one
+- **THEN** their libreta says it in other words
 
 ### Requirement: Album kills in co-op
 In a co-op run every peer's album SHALL keep the run's kills when the run ends, whoever struck the blow, as the host's does.

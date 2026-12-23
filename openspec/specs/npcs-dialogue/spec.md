@@ -197,7 +197,7 @@ A standing NPC's first quest SHALL be its one favour, kept in the libreta of eac
 - THEN the host took the client's wood and paid the client, both peers know the favour is done, the host's player hears `ramon_la_nasa_met_after` and keeps the wood
 
 ### Requirement: The NPC in the libreta
-When the panel of a player's first talk with a standing NPC closes, that player's libreta SHALL gain one extra line about the NPC, picked from the `met` pool of `game/resources/dialogue/<npc id>_libreta.tres` as (run seed + the player's look slot) modulo the pool's size, under the island's day and mile, shown on the libreta card and kept like an island's line. It SHALL be written once per NPC per run, never for a dead player, and it SHALL not count as the island's own line. Ramón's pool SHALL hold 3 lines, each within the libreta card's limits for an island's line in both languages. The line is local to the peer, as the libreta is.
+When the panel of a player's first talk with a standing NPC closes, that player's libreta SHALL gain one extra line about the NPC, picked from `game/resources/dialogue/<npc id>_libreta.tres`: from the `known` pool when this player met the NPC in an earlier finished run ("NPC memory"), else from the `met` pool. The line SHALL be the pool's at (run seed + the player's look slot) modulo its size, or the first after it that this player has not read, or, when all were read, the one read longest ago. It is written under the island's day and mile, shown on the libreta card and kept like an island's line. It SHALL be written once per NPC per run, never for a dead player, and it SHALL not count as the island's own line. Every NPC the libreta writes about SHALL have 3 `known` lines, each within the libreta card's limits for an island's line in both languages, which name nobody as a stranger and never say how an earlier run ended. The line is local to the peer, as the libreta is.
 
 #### Scenario: Solo, once
 - GIVEN a 1-player offline run with run seed 7 on island 3
@@ -213,6 +213,11 @@ When the panel of a player's first talk with a standing NPC closes, that player'
 - GIVEN a host and a client on island 3 (with 1 player there is one libreta)
 - WHEN only the client's player talks to Ramón
 - THEN the client's libreta has the line and the host's does not
+
+#### Scenario: Solo, somebody met in the run before
+- GIVEN a 1-player offline profile whose last run talked to Ramón and ended
+- WHEN the next run talks to him for the first time
+- THEN the libreta gains a line of his `known` pool, and the run after that another one
 
 ### Requirement: The companion state contract
 An NPC travelling with the party SHALL be a node in the group `party_companions`, inside the run's session, that answers `companion_state()` with a `CompanionState` or its dictionary form: `npc_id`, `health`, `max_health`, `thirst` (0 to 100), `hunger` (0 to 100; an answer without it reads full), `has_meters`, `alive`, `statuses` (the ids of its active `CompanionStatusData`) and `flask` (0 to 1, or none for a companion with no flask; an answer without it has none). The host owns these values and a client holds what it was sent. An answer of the wrong shape (no id, a wrong type, a number that is not finite) SHALL count as no companion; numbers out of range SHALL be clamped. A node outside the session SHALL NOT count for that session's HUD. The starting state of an NPC SHALL come from its companion block (health at its cap, hunger at its `start_hunger`, its initial statuses, a full flask if it has one), and an NPC without a companion block has none.
@@ -744,7 +749,7 @@ A companion SHALL take nothing and say a line when it is fed: at or over its blo
 - **THEN** it stays in the bag and the companion turns it down
 
 ### Requirement: A hungry companion says so
-At hunger at or under the badge tuning's `hunger_need_at` (30), a companion's need SHALL be food ("Tiene hambre"), and the host SHALL have it call out one of its `hungry` lines over its head, on every peer, once each time its hunger falls through that line; a talk while it is hungry plays its `hungry` lines. Each of the eight companions SHALL have its own `hungry` (2 lines), `fed` (2), `food_full` (1) and `food_refused` (1) lines in Spanish and English. Solo: the same.
+At hunger at or under the badge tuning's `hunger_need_at` (30), a companion's need SHALL be food ("Tiene hambre"), and the host SHALL have it call out one of its `hungry` lines over its head, on every peer, once each time its hunger falls through that line; a talk while it is hungry plays its `hungry` lines. Each of the ten companions SHALL have its own `hungry` (4 lines or more), `fed` (5), `food_full` (2) and `food_refused` (2) lines in Spanish and English, which take turns; a companion with a flask SHALL have 3 or more `flask_filled` lines and 2 or more `flask_empty`. A `fed` or `flask_filled` line SHALL NOT say that the belly or the flask is full, and each `food_refused` line SHALL let the player guess all three reasons: raw, spoiled or unknown. Solo: the same.
 
 #### Scenario: The call
 - **GIVEN** one offline player and Tomás at hunger 30.5
@@ -752,9 +757,14 @@ At hunger at or under the badge tuning's `hunger_need_at` (30), a companion's ne
 - **THEN** he calls out a hungry line over his head once, and his badge reads "Tiene hambre"
 
 #### Scenario: Every companion has its lines
-- **GIVEN** the eight companions' talk files
+- **GIVEN** the ten companions' talk files
 - **WHEN** their states are read
-- **THEN** each has hungry, fed, food_full and food_refused lines in both languages
+- **THEN** each has that many hungry, fed, food_full and food_refused lines in both languages
+
+#### Scenario: Four meals in a run
+- **GIVEN** one offline player who feeds Papo four times
+- **WHEN** he thanks them each time
+- **THEN** he says four different lines
 
 ### Requirement: Yunior hides on a cay
 Yunior (`resources/npcs/yunior.tres`, age 12) SHALL stand alone on the island of 2 to 5 that his own roll picks (chance 0.4), on a scrub or dune cell a player can walk to from the landing, at most once a run. His lines, rule, needs, fear and ending roles SHALL be data (`resources/npcs/yunior.tres`, `dialogue/yunior_*.tres`), and his NPC SHALL name *El Niño* as its arrival ending.
@@ -2339,7 +2349,7 @@ What the people of the cays, the companions, the libreta, the rites and the endi
 - **THEN** she says she has not seen her husband since and that he must be looking for parking, and nobody in the game says he drowned
 
 ### Requirement: Nobody starts over
-The profile SHALL keep the ids of the last 600 lines that people and companions said to its player in finished runs, each once, the last heard at the end. They SHALL reach the host with the player's keepsakes, bounded there and taken once a run, and each player SHALL be talked to by their own past. A state whose pick is `CYCLE` SHALL give a player first the lines they have not heard in the runs before, in file order, and then the ones heard longest ago; a player with nothing behind them hears the list in file order. Among the entries of one state that hold with the same priority and the same conditions, the one whose first line the player has not heard, or heard longest ago, SHALL play. Priority and conditions SHALL decide first: a line that answers this run is never held back because it was heard. It chooses words only. Solo: the same with exactly 1 player, offline.
+The profile SHALL keep the ids of the last 1000 lines that its player read in earlier runs, said to them by people and companions, by themselves or by a teammate, each once, the last read at the end. A run counts for this however it ended: finished, given up, left by a guest, or kept and then replaced by a new one. They SHALL reach the host with the player's keepsakes, bounded there and taken once a run, and each player SHALL be talked to by their own past. A state whose pick is `CYCLE` SHALL give a player first the lines they have not heard in the runs before, in file order, and then the ones heard longest ago; a player with nothing behind them hears the list in file order. Among the entries of one state that hold with the same priority and the same conditions, the one whose first line the player has not heard, or heard longest ago, SHALL play. Priority and conditions SHALL decide first: a line that answers this run is never held back because it was heard. It chooses words only. Solo: the same with exactly 1 player, offline.
 
 #### Scenario: Solo, the next run
 - **GIVEN** a 1-player offline profile whose last run heard Ramón's first two `chat` lines
@@ -2361,12 +2371,17 @@ The profile SHALL keep the ids of the last 600 lines that people and companions 
 - **WHEN** each chats with him
 - **THEN** the client hears the third line and the host the first
 
+#### Scenario: Solo, a run given up
+- **GIVEN** a 1-player offline profile whose player heard Ramón's first `chat` line and then gave the run up
+- **WHEN** the next run's player chats with him
+- **THEN** he says the second
+
 ### Requirement: Word gets round
 A person's `DialogueData` MAY hold a state `noticias`: lines whose `slot` names a topic and whose conditions say when it holds. The ten companions SHALL each have a line for a player who lies dead, a companion dead, a player who came back, a squall, fog, a heat wave, a raft broken in the crossing just ended, a companion left behind, a capture, the hurricane gone and the hurricane coming, the mangrove, the lighthouse key while its lamp is out, the rocky key, the shipwreck key and the last island; the people who stand on an island have a line for what they could know. The host SHALL keep the run flags `alguien_murio` (a player lies dead), `alguien_volvio` (one who died has come back), `murio_un_companero`, `se_quedo_un_companero` and `se_partio_la_balsa` (until the next landing).
 
 Each person SHALL tell each player a topic at most once a run, the first in file order that holds and was not told, and what was told SHALL come back with a saved run. In a talk it SHALL take the place of an unconditioned `chat` line, go before a price or warning of the person's own trade, or follow the greeting of somebody the person knows from another run. It SHALL never be put in a stranger's introduction, a favour's offer or thanks, or a `chat` line with conditions of its own.
 
-Ashore, the host SHALL let one companion at a time say its news over its head in a call window, the one who has spoken least this run first, to the players within 7 tiles, who have then been told: the first no sooner than 10 s after landing, then no sooner than 100 s apart, and no sooner than 60 s after a player or a companion is lost. A companion who is frightened, hiding, in the water or dead SHALL say nothing, and nobody SHALL speak up while the hurricane blows.
+Ashore, the host SHALL let one companion at a time say its news over its head in a call window, the one who has spoken least this run first, when a player it has that news for is within 7 tiles. Everybody on the island reads the window, so everybody on the island has then been told. A topic SHALL be called out by one companion only on each island: the others have theirs on the next island, or in a talk. The first comes no sooner than 10 s after landing, then no sooner than 100 s apart, and no sooner than 60 s after a player or a companion is lost: each loss counts, a second one or somebody who came back and died again like the first, and one on the crossing counts from the landing. A companion who is frightened, hiding, in the water or dead SHALL say nothing, and nobody SHALL speak up while the hurricane blows.
 
 No line SHALL say how anybody died or laugh at a death ("Reírse de to'"). It chooses words only: no meter, price, route or creature changes. Solo: the same with exactly 1 player, offline; the topics of a dead or returned player hold only in a party.
 
@@ -2394,3 +2409,165 @@ No line SHALL say how anybody died or laugh at a death ("Reírse de to'"). It ch
 - **GIVEN** two players with Papo along, one of whom has died on this island
 - **WHEN** a minute has gone by and the living player stands near Papo
 - **THEN** Papo says he kept the friend's drink for them, once
+
+#### Scenario: Solo, somebody drowned on the way
+- **GIVEN** a lone player who lands without one of their companions, whom the sea took, and with another who has news
+- **WHEN** ten seconds have gone by
+- **THEN** nobody has said a word; a minute after the landing the other speaks of who is missing, and no two companions joke on that island
+
+#### Scenario: Two players, one telling
+- **GIVEN** two players on the island, one beside Papo and one far off, while Papo has news of the coast guard
+- **WHEN** he says it over his head and then the second player walks up to him
+- **THEN** he does not say it again
+
+#### Scenario: Solo, one voice a thing
+- **GIVEN** a lone player with Papo and El Chino beside them, who has driven El Tigre off
+- **WHEN** Papo has said his line about it over his head
+- **THEN** El Chino does not call out his on this island; he says it when the player talks to him, or over his head on the next one
+
+### Requirement: The same favour in other words
+The favours of Ramón (the trap, also while the inspector watches, and the seat in his boat), the other rafters (the rope), the couple with the motor, Yamile (the tarp), the tourist (the coconut) and Caridad (the kerosene) SHALL each be asked in at least two ways: entries of the same state with the same priority, conditions and answers, of which a player hears the one they have not heard in an earlier run ("Nobody starts over"). Every way SHALL by itself say what is needed, how many, and what the player gets for it. It chooses words only: need, price and reward come from the favour's data. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, asked again in the next run
+- **GIVEN** a 1-player offline profile that heard Yamile ask for the tarp in its last run
+- **WHEN** the next run's player meets her
+- **THEN** she asks in other words, and still says that she needs a tarp and will show the way through the mangrove
+
+#### Scenario: Solo, the first time
+- **GIVEN** a lone player with no runs behind them
+- **WHEN** they hear any of these favours
+- **THEN** it is asked in the first way written in the file
+
+### Requirement: Two companions talk
+Every pair of companions SHALL have one exchange: a state `con_<other>` in the talk of one of the two, with a line of its own and the other's answer, in Spanish and English, each fitting a call window. Ashore, when no companion has news to tell ("Word gets round"), the host SHALL let two companions who stand within 8 tiles of each other, one of them within 7 tiles of a player who has not heard their exchange in an earlier run, have it: the opening line over the opener's head and, once it can be read (15 characters a second, at least 2.5 s), the answer over the other's. Among pairs who can, the companion who has spoken least this run opens. It shares the gap between two words of "Word gets round" (100 s).
+
+An exchange SHALL be told at most once a run, and what was told SHALL come back with a saved run. No exchange SHALL start while the hurricane blows, nor on an island where a player or a companion was lost, or was lost on the way to it, until the next landing; a companion who is frightened, hiding, in the water or gone SHALL neither open nor answer. The lines a player hears count as heard ("Nobody starts over"). It chooses words only: no meter, price, route or creature changes. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, two companions together
+- **GIVEN** a lone player ashore with Papo and El Chino beside them, no news to tell and no runs behind them
+- **WHEN** ten seconds go by
+- **THEN** El Chino asks Papo to fix his phone, over his own head, and a few seconds later Papo answers over his
+
+#### Scenario: Solo, once
+- **GIVEN** that exchange already told this run, or in an earlier run this player's profile still remembers
+- **WHEN** the same two stand together near the player
+- **THEN** they do not repeat it
+
+#### Scenario: News comes first
+- **GIVEN** a lone player with two companions just after a capture
+- **WHEN** ten seconds go by
+- **THEN** one of them speaks of the capture, and the exchange waits its turn
+
+#### Scenario: Not over a loss
+- **GIVEN** a party that has just lost a companion on this island
+- **WHEN** the two who are left stand together
+- **THEN** they have no exchange before the next island
+
+### Requirement: The common news in two ways
+In the state `noticias` ("Word gets round"), the topics that nearly every run has SHALL have at least two lines: for each of the ten companions the squall, the fog, the heat wave, the capture, the last island, the mangrove, the lighthouse key while its lamp is out, the rocky key and the shipwreck key; for everybody else, the ones among the squall, the fog, the heat wave and the capture that they speak of at all. The lines of one topic SHALL stand together in the file with conditions that hold at the same time, and the player SHALL hear the one they have not heard in an earlier run, or heard longest ago. A topic is still told once a run.
+
+On the shipwreck key's yacht graveyard (`yates`) the ten companions SHALL speak of the yachts, and the lines about the freighter SHALL NOT be said there; both are the topic `naufragio`. It chooses words only. Solo: the same with exactly 1 player, offline.
+
+The five traders SHALL each hold at least two lines for a gift, an offer worth too little, an offer they do not want and having nothing left, and at least three for a trade done, which take turns.
+
+#### Scenario: Solo, fog in two runs
+- **GIVEN** a 1-player offline profile that heard El Chino's line about the fog in its last run
+- **WHEN** fog comes down in the next run and he speaks of it
+- **THEN** he says his other line about the fog
+
+#### Scenario: Solo, among the yachts
+- **GIVEN** a lone player who has landed in the yacht graveyard with a companion
+- **WHEN** the companion speaks of the place
+- **THEN** it speaks of the yachts and never of a freighter
+
+#### Scenario: Solo, two poor offers
+- **GIVEN** one offline player who offers Fefa too little twice in a row
+- **WHEN** she answers
+- **THEN** each answer has other words, and both say that it is too little
+
+### Requirement: The companions talk at sea
+On a crossing with companions aboard an intact shared vessel, the host SHALL let one of them at a time say one line of the state `mar` of its talk, chosen by what the crossing is doing. Each line names its moment: `salida` (the first 14 s, from the third second), `tiburon`, `golpe` and `turbonada` (from 1.5 s to 12 s after a shark passed, after a rock or debris hit the vessel or a swell landed, and after a squall blew), `tierra` (the last fifth of the crossing) or `yuma` in its place on the final crossing, and `calma` (17 s with no line and no leak open, at most twice). What just happened goes first, then land, then setting off, then the calm. When a rider falls in while the vessel floats, one line of `borda` comes 1 s later, and when the vessel breaks one of `agua`; each comes at most once a crossing and waits for no quiet moment, and while the vessel stays broken nobody says anything else.
+
+Every companion SHALL have at least three lines for `salida` and `tierra`, four for `calma`, two for `tiburon`, `golpe`, `borda` and `agua`, and one for `turbonada` and `yuma`, in Spanish and English, each in at most 2 rows of a call window. There are at least 11 s between two lines, at most 5 lines in a crossing and at most 3 from the same companion, `borda` and `agua` aside; the one who has said least goes first. A line SHALL be said at most once a run, which a saved run keeps, and of the lines left the one the crossing's first rider has not heard in an earlier run, or heard longest ago, comes first.
+
+Nobody SHALL speak, `borda` and `agua` aside, while the crossing's HUD calls a danger or a cutter bears down, or while a rider is in the water. Nobody SHALL speak at all on a swimmers' or a board route, after a rider died on that crossing, or on the way out of an island where the party lost somebody. Only the riders of that crossing see a line, and it counts as heard for them ("Nobody starts over"). It chooses words only: no hazard, meter or route changes. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, setting off
+- **GIVEN** a lone player who sails the raft with Papo aboard
+- **WHEN** three seconds of a quiet crossing go by
+- **THEN** Papo says a line about setting off, in a window by him, and later one or two about the calm
+
+#### Scenario: Solo, a shark goes by
+- **GIVEN** a lone player at sea with Papo while the HUD calls a fin
+- **WHEN** the shark passes
+- **THEN** Papo says nothing until it has gone by, and then speaks of the shark
+
+#### Scenario: Solo, not the same words
+- **GIVEN** a lone player whose profile remembers one of Papo's lines about setting off
+- **WHEN** they set off with Papo in a new run
+- **THEN** he says another one, and none of his lines comes twice in that run
+
+#### Scenario: The raft breaks
+- **GIVEN** a lone player and a companion on a raft that breaks
+- **WHEN** a second goes by in the water
+- **THEN** the companion says one line about it, and then swims
+
+#### Scenario: Solo, overboard
+- **GIVEN** a lone player whom a swell throws off the raft, with Papo aboard
+- **WHEN** a second goes by
+- **THEN** Papo shouts at them once to climb back on, whatever else the crossing is calling
+
+#### Scenario: Two riders
+- **GIVEN** a host and a client who sail together with a companion, and a third player who stayed on the island
+- **WHEN** the companion speaks
+- **THEN** both riders read the same words by the companion, and the player on the island reads nothing
+
+### Requirement: What the party did
+In the state `noticias` ("Word gets round") each of the ten companions SHALL have a line for each of these, brought up by the run's flags once the party has done it: El Tigre driven off or killed; El Viejo driven off or killed; the guard's dinghy taken; the anchored patrol boat's stern robbed; a camp of other balseros robbed; the wedding on the beach stayed for; a favour done for somebody who is not a companion; the radio contest won; the American plane's drop; the bale taken aboard; the cooler adrift taken; the raft got out of the living room; the line at the well joined, cut or organized; a whole night of dominoes played; a fine from the inspector.
+
+Each line SHALL be true however the thing ended, SHALL not say that the speaker was there (they may have joined later), and SHALL follow the rules of the Cuban voice and of "Reírse de to'". What the bale holds is never named. Words only: no meter, price, route or creature changes. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, El Tigre
+- **GIVEN** a lone player with Papo beside them who has just driven El Tigre off
+- **WHEN** the companions next speak up
+- **THEN** Papo says over his head that the shark needs body work, once in the run
+
+#### Scenario: Solo, the wedding
+- **GIVEN** a lone player who stayed for the wedding, and El Chino, who joined on the next island
+- **WHEN** the player talks to him
+- **THEN** he says he is not in the pictures from that wedding, which is true
+
+#### Scenario: Two players, one deed
+- **GIVEN** a host and a client, and the client's player robbed the other balseros' camp
+- **WHEN** a companion speaks up near either of them
+- **THEN** both read the same line on their own screens
+
+### Requirement: A shout in other words
+Each thing the people ashore shout over their heads (the other balseros' camps, the smugglers, the fisheries inspector, the informer, the committee, the boatman) SHALL have at least two ways, and at least three when it can be heard in any run, each telling the player the same: who shouts, what they want, and what follows. Each peer SHALL show the way its own player has not read, in the file's order, and then the one read longest ago, as the profile keeps it; the host's message SHALL not say which. A shout in several lines SHALL go on in the way it started. A quarrel SHALL be one way of its own length, and once it is over the next one SHALL start. A shout called while a peer's player is away from the island shows no window there, and SHALL not count as read.
+
+A companion's call whose lines take turns SHALL pick its line by the same rule. With no profile the plain words come, in the file's order. Words only: when they shout, how often and what they do next do not change. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the camp on another run
+- **GIVEN** a lone player who read "¡Eh, familia! ¡Pa'cá, pa'cá!" on an earlier run
+- **WHEN** a camp of the other balseros sees them again
+- **THEN** it calls them over in other words
+
+#### Scenario: Solo, the informer's two warnings
+- **GIVEN** a lone player whose informer opened with the pencil he has sharpened
+- **WHEN** the second warning comes
+- **THEN** it is the one that belongs to it, and not the plain one
+
+#### Scenario: Solo, waiting beside the motor
+- **GIVEN** a lone player who stays beside the three with the washing-machine motor until they vote again
+- **WHEN** they go on arguing
+- **THEN** they quarrel about something else
+
+#### Scenario: Two players, one camp
+- **GIVEN** a host who has met the camp in three runs and a client in their first
+- **WHEN** the camp hails them
+- **THEN** each reads a way their own profile does not hold, and nothing about it is sent between them
+
+#### Scenario: Solo, launched before the last warning
+- **GIVEN** a lone player who puts to sea after the informer saw them, on their first run
+- **WHEN** he shouts his warnings at an empty beach
+- **THEN** the next run's informer still warns them in the plain words

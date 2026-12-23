@@ -1332,10 +1332,9 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var told: String = _text.line(&"stolen", locale) % [creature.get_display_name(locale), item.get_display_name(locale)]
-	var tip: String = creature.theft_tip_en if locale.begins_with("en") else creature.theft_tip_es
-	if not tip.is_empty() and not _thieves_told.has(thief):
+	if creature.theft_tip_ways() > 0 and not _thieves_told.has(thief):
 		_thieves_told[thief] = true
-		told += " " + tip
+		told += " " + creature.theft_tip(locale, session.way_of("robo_%s" % thief, creature.theft_tip_ways()))
 	notice.show_line(told, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
 

@@ -192,7 +192,7 @@ func rebind(old_peer: int, new_peer: int) -> void:
 func line_for(crossing: Crossing, peer: int, locale: String) -> String:
 	var now: float = crossing.elapsed_s
 	if sank_at.has(peer) and now >= sank_at[peer] and now < sank_at[peer] + tuning.line_s:
-		return CrossingText.pick(tuning.sank, locale)
+		return crossing.words.line(crossing.session(), "se_hundio", tuning.sank, locale)
 	if dropped_at.has(peer) and now >= dropped_at[peer] and now < dropped_at[peer] + tuning.line_s:
 		return CrossingText.pick(tuning.dropped, locale)
 	return ""

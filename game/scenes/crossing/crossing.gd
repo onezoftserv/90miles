@@ -691,9 +691,16 @@ func bow_spots() -> Array[Vector2]:
 	return spots
 
 
-## el-sargazo: what a mat holds, and what the riders say while one floats ahead.
+## el-sargazo: what a mat holds, and what the riders say while one floats ahead, in as many ways (LineWays:
+## pairs, flattened).
 const SARGASSUM_FISH: StringName = &"fish_raw"
-const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish."]
+const SARGASSUM_LINE: PackedStringArray = [
+	"Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum! If it grabs us we paddle twice as hard... but it hides fish.",
+	"Sargazo al frente: el potrero del mar. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum ahead: the sea's own cow pasture. If it grabs us it's double the paddling, but there's fish under it.",
+	"El mar no se ha peinao: sargazo. Si nos enreda se rema el doble, pero debajo hay pescao.", "The sea hasn't combed its hair: sargassum. If it tangles us it's double the paddling, but there's fish under it.",
+	"Sargazo: ahí 'tá la ensalada. Si nos agarra se rema el doble, pero debajo viene el pescao.", "Sargassum: there's the salad. If it grabs us it's double the paddling, but the fish is right underneath.",
+	"Sargazo, pegajoso como tía en cumpleaños. Si nos agarra se rema el doble, pero debajo hay pescao.", "Sargassum, clingy as a birthday aunt. If it grabs us it's double the paddling, but there's fish under it.",
+]
 
 
 ## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
@@ -784,7 +791,7 @@ func sargassum_line(locale: String) -> String:
 	for item: RefCounted in plan.events:
 		var beat := item as CrossingBeat
 		if beat.is_sargassum() and elapsed_s >= beat.time_s - tuning.hazard_lead_s - EPSILON_S and elapsed_s < beat.time_s + tuning.sargassum_hold_s - EPSILON_S:
-			return SARGASSUM_LINE[0] if locale.begins_with("es") else SARGASSUM_LINE[1]
+			return words.line(session(), "sargazo", SARGASSUM_LINE, locale)
 	return ""
 
 
