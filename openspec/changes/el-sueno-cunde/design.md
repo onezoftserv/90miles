@@ -32,7 +32,9 @@ As the earlier changes about rest recorded them; their sources were not read aga
 
 ## Measured
 
-_The run bot's table goes here._
+In a real window, alone: energy 21 to 100 while the clock raced; a small fire lit at 02:30 with energy 0, awake at dawn with 73 (this machine draws in software at 18 frames a second and reached about 15 times the pace, so the night took 19 s). With two windows, host and client: "1 de 2 durmiendo. Falta Balsero" at the ordinary pace, then both bars rise and both clocks race.
+
+The run bot, careful (`--policies=attentive --party=1 --sight=11`), seeds 1 to 40, on main 3d263735 and on this change before its review: 27 of 40 landed on both, seed by seed the same end; 38 runs are the same run, and the two that differ slept in the family's bed. It says that nothing else moved. It does not say how much easier a player who sleeps has it, because this bot goes through a whole run without lying down by a fire: for that there are only the numbers under "Risks".
 
 ## Risks
 

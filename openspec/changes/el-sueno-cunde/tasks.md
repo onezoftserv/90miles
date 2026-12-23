@@ -18,4 +18,4 @@
 
 - [x] 3.1 `test_el_sueno_cunde.gd` (1 player, offline), a client's bar in `test_rest_and_sleep_net.gd`, and the tests that held the old rule.
 - [x] 3.2 Played in real windows, alone and with two.
-- [ ] 3.3 The run bot before and after.
+- [x] 3.3 The run bot before and after.
