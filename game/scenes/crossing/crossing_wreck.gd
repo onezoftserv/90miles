@@ -3,8 +3,8 @@ extends Node2D
 ## la-balsa-se-mece (art-pass "A broken vessel goes down in stages"): a hull that this player sees break is not
 ## gone in a frame. The raft comes apart in two halves that go under from the break outward, a board snaps
 ## across, a boat or the car goes down by one end, La Vieja dives; water boils where they went. Of a raft its
-## planks, a tube and the sail's rag come up and are left behind; as long as the wreck can be floated again a few
-## of them stay, to say so. The crossing's rules have already sunk the deck: nobody can stand on any of this.
+## planks and the sail's rag come up and are left behind; as long as the wreck can be floated again two tubes and
+## a rag stay, to say so. The crossing's rules have already sunk the deck: nobody can stand on any of this.
 ## It reads each hull's integrity and draws. Whoever comes in after it broke sees only what still floats.
 ## `Wreck` in crossing.tscn, at the deck's z.
 
@@ -211,9 +211,10 @@ func _rise(crossing: Crossing, index: int) -> void:
 	queue_redraw()
 
 
-# The pieces that stay while the wreck can be floated again, up from `now_s` on.
+# The pieces that stay while the wreck can be floated again, up from `now_s` on. lo-que-no-responde: no wood among
+# them. Wood is what is asked for, and a swimmer who saw two planks beside them would press for those.
 func _leave_floats(center: Vector2, now_s: float) -> void:
-	for row: Array in [[TUBE, Vector2(-23.0, 5.0), 0.6], [LONG, Vector2(9.0, -4.0), 0.8], [LOG, Vector2(24.0, 7.0), 1.0]]:
+	for row: Array in [[TUBE, Vector2(-23.0, 5.0), 0.6], [RAG, Vector2(9.0, -4.0), 0.8], [TUBE, Vector2(24.0, 7.0), 1.0]]:
 		var piece := Piece.new()
 		piece.frame = row[0]
 		piece.at = center + Vector2(row[1])

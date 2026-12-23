@@ -43,6 +43,11 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var boss_swim_east: PackedStringArray
 @export var boss_adrift_west: PackedStringArray
 @export var boss_adrift_east: PackedStringArray
+## lo-que-no-responde: the same to a swimmer who bleeds or is spent, the one it does take.
+@export var fin_wants_west: PackedStringArray
+@export var fin_wants_east: PackedStringArray
+@export var boss_wants_west: PackedStringArray
+@export var boss_wants_east: PackedStringArray
 @export var leak: PackedStringArray
 ## a-flote: the line when a raft breaks and can float again (a %d for the wood it takes), and the
 ## line when it floats again.

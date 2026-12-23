@@ -5,11 +5,15 @@ On the last crossing, played by key and by controller with a raft that broke up,
 
 ## What Changes
 - The galleguito is offered only while it sits on somebody's head.
+- Where the raft sank, two tubes and a rag stay afloat instead of a tube, a plank and a log. The line asks for two pieces of wood, and two pieces of wood lay there that no key could take.
+- A swimmer who bleeds, or is spent, read "Si no sangras ni 'tás agotao, ni te mira" as the fin came to bite them. Now: "Huele sangre o cansancio: viene por ti."
 - The nest's prompt says "Sin fuerzas: come o descansa." to a player too tired to kick it.
 
 ## Capabilities
 ### Modified Capabilities
 - `creatures-ai`: when the galleguito and the crab nest answer a press.
+- `crossing`: what a fin's call says to who it comes for.
+- `art-pass`: what stays afloat of a broken raft.
 
 ## Impact
-`perch_ride.gd`, `nest.gd`, `creature_brain.gd`, `creature.gd`. Every peer reads it from what is synced already.
+`perch_ride.gd`, `nest.gd`, `creature_brain.gd`, `creature.gd`, `crossing_wreck.gd`, `crossing_calls.gd`, `crossing_text.gd` and `.tres`, `scripted_threats.gd`. Every peer reads it from what is synced already.
