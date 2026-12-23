@@ -9,11 +9,11 @@
 
 - **The cay's key is the one the profile counts by** (`LoVisto.key_of`, "isle_reef_traps.hoyo"), and it is also the name of the pool. A cay with no pool reads the stop's lines as before, so a new one breaks nothing.
 - **First time first.** A cay never written about goes before the worn raft and the night: those can be said on any trip. A dead teammate still goes before everything.
-- **Then what is left of the cay, then the stop's four, then the one read longest ago.** With exactly one player that gives at least six visits to a cay with no line twice.
+- **Then what is left of the cay, then the stop's eight, then the one read longest ago.** With exactly one player that gives at least ten visits to a cay with no line twice.
 - **By slot among the cay's lines**, so two players side by side write different ones.
 - **What the line may know**: only what is there on arriving. No line gives away what kills there.
 - **The page on the sandbar was sent back by the sea.** The next run reads this run's last line on the first island, where "este cayo" is another one. The frame says so ("que devolvió la mar") and the lines stay whole.
 - **The line is kept with the arrival.** A run left at night on a cay reached by day would write a night line on going back, so the file of the run takes the libreta again once the island has its line.
-- **The profile's memory of read lines (96) holds every line that takes turns (78)**; a test says so, for whoever adds more.
+- **The profile's memory of read lines (`Perfil.MAX_READ`) holds every line that takes turns**; a test says so, for whoever adds more.
 - **Fun**, with the system and daily life as the target: the bank that opens when it likes, the pothole that is not on my street, the coffee cut with peas.
 - **Solo**: every test has exactly one player offline; the libreta is each player's own in co-op.

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: A line per island
-Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL be about the cay itself, from its pool (`isle_<cay>`, or `isle_<cay>.<variant>`; at least 2 lines for every cay of island 2 or later), picked by the slot among the ones this player never read; with none left, or for a cay with no pool, it SHALL come from the stop's pool (`stop_<index>`, at least 4 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. A line of any pool (a cay's, a stop's, the shared one, the mourning, worn and night ones and the landing's) that this install's player read in an earlier finished run SHALL be passed over for the next in the pool, until all of them were read; then the one read longest ago is written. The profile keeps the ids read, bounded; the promise is not passed over. An island that already has its line SHALL write nothing more, so an island restarted after a capture, reached again after being sent back, or gone back to another day, never writes twice. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
+Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL be about the cay itself, from its pool (`isle_<cay>`, or `isle_<cay>.<variant>`; at least 2 lines for every cay of island 2 or later), picked by the slot among the ones this player never read; with none left, or for a cay with no pool, it SHALL come from the stop's pool (`stop_<index>`, at least 8 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. A line of any pool (a cay's, a stop's, the shared one, the mourning, worn and night ones and the landing's) that this install's player read in an earlier finished run SHALL be passed over for the next in the pool, until all of them were read; then the one read longest ago is written. The profile keeps the ids read, bounded; the promise is not passed over. An island that already has its line SHALL write nothing more, so an island restarted after a capture, reached again after being sent back, or gone back to another day, never writes twice. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
 
 #### Scenario: Solo arrival on the coast cay
 - GIVEN a 1-player offline run on the sandbar
@@ -14,14 +14,14 @@ Each time the party arrives on an island of index 2 or more, each living player'
 - THEN the libreta still holds exactly one line, the same one
 
 #### Scenario: Solo, four runs to island 2
-- GIVEN a 1-player profile that has read every line about the coast cay, and a pool of four lines for island 2
+- GIVEN a 1-player profile that has read every line about the coast cay, and a pool of eight lines for island 2
 - WHEN four runs in a row reach it by day with a sound raft and end
-- THEN each run's libreta holds another of the four
+- THEN each run's libreta holds another of the eight
 
 #### Scenario: Solo, one cay over several runs
-- GIVEN a 1-player profile, a cay with two lines of its own and a stop with four
-- WHEN six runs in a row reach it by day with a sound raft and end
-- THEN the first two libretas hold the cay's two lines, the next four the stop's, all different, and the seventh run reads the first one's again
+- GIVEN a 1-player profile, a cay with two lines of its own and a stop with eight
+- WHEN ten runs in a row reach it by day with a sound raft and end
+- THEN the first two libretas hold the cay's two lines, the next eight the stop's, all different, and the eleventh run reads the first one's again
 
 #### Scenario: Solo, gone back to at night
 - GIVEN a 1-player offline run that reached a cay by day, on lines read before, and was left for later there at night
@@ -29,7 +29,7 @@ Each time the party arrives on an island of index 2 or more, each living player'
 - THEN the libreta holds the line it had, on its day, and no night one
 
 ### Requirement: Lines that answer the run
-An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, fond and with a laugh in it, as at a Cuban wake, never at the death itself, never a name or a count); else, on a cay none of whose lines this player has read in this run or an earlier one, a line about that cay; else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the line of "A line per island". The `worn` and `night` pools SHALL hold at least 6 lines each.
+An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, fond and with a laugh in it, as at a Cuban wake, never at the death itself, never a name or a count); else, on a cay none of whose lines this player has read in this run or an earlier one, a line about that cay; else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the line of "A line per island". The `worn` and `night` pools SHALL hold at least 8 lines each.
 
 #### Scenario: Solo never mourns
 - GIVEN a 1-player offline run

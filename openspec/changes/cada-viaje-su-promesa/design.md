@@ -11,6 +11,6 @@
 - **Read means finished.** Only a run that ends counts its promise, like the rest of the libreta. A run abandoned or left for later opens on the same one again: that trip is still to be made.
 - **The answer goes by the promise's place in its list**, not by the seed, so the landing always answers the promise that was made.
 - **In co-op** each player's own profile decides, so two friends with different histories may once in a while leave the same person behind. Nobody sees another player's card, and to rule it out the promises read would have to travel.
-- **The profile already has the room** (`Perfil.MAX_READ`, 256); the test that counts the lines that take turns now counts these too.
-- **Fun**, with the trouble as the joke: the refrigerator that did not get cold and the buyer who does not know, the doctor's queue that hides you till Thursday, the dog and the neighbour who both turn their faces, the abuela who played your birthday on the bolita and wrote down her half.
+- **The profile already has the room** (`Perfil.MAX_READ`, 320); the test that counts the lines that take turns now counts these too.
+- **Fun**, with the trouble as the joke: the refrigerator that did not get cold and the buyer who does not know, the abuela who played your birthday on the bolita and wrote down her half.
 - **Solo**: every test has exactly one offline player.

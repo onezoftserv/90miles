@@ -5,7 +5,7 @@ Eight runs in a row on one profile (2026-12-22) ended on eight summaries whose l
 ## What Changes
 
 - Every cay a run can write about, each variant apart, has two or three lines of its own (35 in all). The first time this player reaches it, the libreta writes one of them, before the worn raft and the night; what is left to say of it comes on a later visit.
-- The worn raft and the night go from two lines to six each.
+- The worn raft and the night, two lines each when this was measured and five since `otra-vez-en-la-libreta`, go to eight.
 - The page the next run finds on the sandbar says the sea sent it back, because its line now speaks of another cay; and a run left for later keeps the line its island had.
 
 ## Impact

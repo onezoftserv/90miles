@@ -1,7 +1,7 @@
 ## 1. The promise
 
 - [x] 1.1 `Libreta.promise` passes over the ones read, `promise_kept` answers it, `LibretaKeeper.close_run` remembers it
-- [x] 1.2 Four promises and their answers, in Spanish and English
+- [x] 1.2 Two promises and their answers, after the sixteen of `otra-vez-en-la-libreta`, in Spanish and English
 
 ## 2. Checks
 

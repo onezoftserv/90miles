@@ -35,7 +35,7 @@ func _book(run_seed: int, read: PackedStringArray) -> Libreta:
 	return made
 
 
-func test_twelve_runs_open_on_twelve_promises() -> void:
+func test_no_promise_comes_back_before_all_were_told() -> void:
 	var read: PackedStringArray = []
 	for run: int in _lines.count(Libreta.PROMISE):
 		# The worst dice there are: the same seed every time.
@@ -47,13 +47,13 @@ func test_twelve_runs_open_on_twelve_promises() -> void:
 
 
 func test_the_landing_answers_the_promise_of_this_run() -> void:
-	for run_seed: int in 12:
+	for run_seed: int in _lines.count(Libreta.PROMISE):
 		var book := _book(run_seed, ["libreta_promise_%d" % (run_seed + 1)])
 		assert_eq(String(book.promise_kept().id), String(book.promise().id).replace("promise_", "promise_kept_"))
 
 
 func test_a_first_run_opens_on_the_seeds() -> void:
-	for run_seed: int in 12:
+	for run_seed: int in _lines.count(Libreta.PROMISE):
 		assert_eq(_book(run_seed, []).promise().id, _lines.line_for(Libreta.PROMISE, run_seed, 0).id)
 
 

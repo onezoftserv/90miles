@@ -61,7 +61,7 @@ func test_a_cay_met_before_leaves_room_for_the_raft_and_the_night() -> void:
 
 func test_a_cay_said_to_the_end_reads_the_stops_lines_and_then_starts_over() -> void:
 	var read: PackedStringArray = ["libreta_isle_reef_traps_1", "libreta_isle_reef_traps_2", "libreta_isle_reef_traps_3"]
-	for time: int in 4:
+	for time: int in _lines.count(&"stop_3"):
 		var id: String = _write(read, REEF)
 		assert_true(id.begins_with("libreta_stop_3_"), id)
 		assert_false(read.has(id), "%s was not read before" % id)
@@ -90,9 +90,9 @@ func test_every_cay_a_run_writes_about_has_two_lines() -> void:
 		assert_gte(_lines.count(StringName(sight.keys[0])), 2, sight.name)
 
 
-func test_the_raft_and_the_night_are_said_in_six_ways() -> void:
-	assert_gte(_lines.count(Libreta.WORN), 6)
-	assert_gte(_lines.count(Libreta.NIGHT), 6)
+func test_the_raft_and_the_night_are_said_in_eight_ways() -> void:
+	assert_gte(_lines.count(Libreta.WORN), 8)
+	assert_gte(_lines.count(Libreta.NIGHT), 8)
 
 
 func test_the_profile_remembers_every_line_that_takes_turns() -> void:
