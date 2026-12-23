@@ -18,7 +18,7 @@
     {"take": "ciclon", "at": 0.2, "s": 3.6, "clip": "ciclon", "zoom": 2, "center": [290, 150], "es": "Viene un ciclón. Lo sometimos a votación. Ganó que no venga.", "en": "There's a hurricane coming. We put it to a vote. It lost."},
     {"take": "aguanta", "at": 1.2, "s": 3.2, "hud": true, "game": 1.0, "clip": "ciclon"},
     {"take": "boda", "at": 1.0, "s": 2.4, "zoom": 2, "center": [345, 153], "es": "Hasta 4 jugadores.", "en": "Up to 4 players."},
-    {"take": "faro", "at": 1.0, "s": 3.2, "es": "O tú solo, sin nadie a quien echarle la culpa.", "en": "Or just you, with nobody to blame."},
+    {"take": "faro", "at": 1.0, "s": 3.2, "es": "O tú solo, sin nadie a quien echarle la culpa.", "en": "Or just you,\nwith nobody to blame."},
     {"take": "titulo", "at": 0.5, "s": 2.6, "clip": "balsa", "size": 32, "place": "middle", "es": "Tu vieja nunca se creyó lo de Varadero.", "en": "Your mom never bought the Varadero story."},
     {"take": "titulo", "at": 3.1, "s": 3.2, "size": 32, "place": "middle", "es": "1 a 4 jugadores. Windows. Paga lo que quieras.", "en": "1 to 4 players. Windows. Pay what you want."}
   ],
