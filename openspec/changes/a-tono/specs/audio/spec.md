@@ -36,7 +36,8 @@ The pick-up, `sea_open`, `sea_shut` and `night_near` SHALL be made of notes that
 - **THEN** `pickup` is heard at its own pitch, within a fifth of a semitone, and it is D and G
 
 ### Requirement: The losing tune comes first and then its theme
-- A summary that is to play `lost_tune`, over its scene or at the end of the telling, SHALL ask for its ending's theme when the tune's file is over, and not before. Every other summary SHALL ask for its theme as it comes up.
+- A summary that is to play `lost_tune`, over its scene or at the end of the telling, SHALL ask for its ending's theme when the tune's file is over, and not before. Every other summary SHALL ask for its theme as it comes up. With the effects' volume at nothing no summary SHALL play the tune or wait for it.
+- The tune at the end of the telling SHALL NOT begin while a score that nobody asks for any more is still heard on its way out (the title's music behind the window that told of a dropped line, the music of a run just left).
 - When a page or a window is opened over the summary before the tune has begun, the theme SHALL be asked for at that moment, and the tune SHALL NOT be heard any more.
 - A summary that has gone, before the tune or during it, SHALL ask for no theme.
 - Each peer has its own summary, and the same holds solo and offline.
@@ -51,6 +52,21 @@ The pick-up, `sea_open`, `sea_shut` and `night_near` SHALL be made of notes that
 - **WHEN** `lost_tune` falls over the scene at 2.4 s
 - **THEN** `ending_devuelto` is asked for when it is over
 
+#### Scenario: Solo, sent back once more
+- **GIVEN** the same player, who knows the scene, leaves it after half a second and opens a page a second later
+- **WHEN** the page opens
+- **THEN** `ending_devuelto` is asked for at that moment, and `lost_tune` is not heard
+
+#### Scenario: Solo, the effects turned off
+- **GIVEN** one offline player with the effects' volume at nothing and the music's up
+- **WHEN** their death ends the run and the summary comes up
+- **THEN** `ending_lost` is asked for at once, and `lost_tune` never
+
+#### Scenario: The line drops for a dead guest
+- **GIVEN** a guest whose player is dead, and the title's music behind the window that tells them that the line dropped
+- **WHEN** they go back and the summary of their run comes up
+- **THEN** what they won is heard at once, and `lost_tune` when the title's music is gone
+
 #### Scenario: Solo, out before it is over
 - **GIVEN** one offline player whose summary is playing `lost_tune`
 - **WHEN** they go back to the title
@@ -63,13 +79,53 @@ The pick-up, `sea_open`, `sea_shut` and `night_near` SHALL be made of notes that
 
 ## MODIFIED Requirements
 
+### Requirement: Playing a one-shot by id
+The audio service SHALL play a one-shot sound by its id at its bank level, with its pitch shifted at random within its spread and, for a tune written in C, by the key of the score heard most ("Short tunes are in the key of what plays"), and SHALL play repeated requests for one id inside its repeat interval once. An empty or unlisted id SHALL play nothing and SHALL NOT fail. The service SHALL report every sound it plays, so checks can read what was asked for without an audio device.
+
+#### Scenario: Solo pinch plays the hit
+- **GIVEN** a solo run, offline, with exactly 1 player at 100 health
+- **WHEN** a land crab pinches the player for 5
+- **THEN** `hurt_hit` is played once
+
+#### Scenario: Unknown ids are silent
+- **WHEN** something asks for the id `""` or `no_such_sound`
+- **THEN** nothing plays and nothing fails
+
+#### Scenario: A burst plays once
+- **GIVEN** `pickup` with a repeat interval of 0.08 s
+- **WHEN** it is asked for three times in the same frame
+- **THEN** it plays once
+
+### Requirement: A prize that completes something is the big one
+A prize of the summary that is the last of its kind (every cay, every way off, a landing with every oficio) SHALL be heard with `prize_big_id`, except a landing that this peer's player did not live to see, and except when another big one is still sounding or comes out in the same look ("Prizes are counted out loud"). Pressing an ending that nobody has read, or a cay or a way that nobody has seen, SHALL be heard as refused, but not where the press is how a row is read on a touch screen.
+
+#### Scenario: Solo, the last cay
+- **GIVEN** one offline player who has seen every cay but one
+- **WHEN** the summary of a run shows them the last
+- **THEN** `prize_big` is heard, and `prize` is not
+
+#### Scenario: Solo, the last cay and the last way off
+- **GIVEN** one offline player whose run showed them the last cay and the last way off
+- **WHEN** the two rows come out one after the other
+- **THEN** `prize_big` is heard with the first, and `prize` with the second
+
+#### Scenario: Solo, an ending nobody has read
+- **GIVEN** one player on the page of the endings
+- **WHEN** they press one they have not read
+- **THEN** `refuse` is heard, and `ui_press` is not
+
 ### Requirement: Loops end with the run
-Every loop of a run SHALL end when its run ends, however it ends: death, the run summary, abandoning the run, or the host being lost. From that moment nobody asks for it, it takes no turn and its level reads 0, and it SHALL go out over `run_out_s` and not be cut. A run that begins before that SHALL have loops of its own. When everything is stopped at once, what is on its way out SHALL stop too.
+Every loop of a run SHALL end when its run ends, however it ends: death, the run summary, abandoning the run, or the host being lost. From that moment nobody asks for it, it takes no turn and its level reads 0, and it SHALL go out and not be cut, over `run_out_s` or over its own fade when that is shorter. A run that begins before that SHALL have loops of its own. When everything is stopped at once, what is on its way out SHALL stop too.
 
 #### Scenario: Solo death silences the sea
 - **GIVEN** a solo run, offline, at night with the `sea` and `night` loops playing
 - **WHEN** the player dies and the run summary shows
 - **THEN** no loop of the run is asked for, and after a second and a half none is heard
+
+#### Scenario: Solo, the time of the last stand runs out
+- **GIVEN** one offline player on their last stand, with `last_stand` at full level
+- **WHEN** their time is up and the run ends with them
+- **THEN** `last_stand` is gone in 0.3 s, as it is when friends are alive, and the sea goes on going out under `died`
 
 ### Requirement: The shell's music outlives a run
 The title's loop SHALL play under every menu and be silent in a run and under the summary. The summary SHALL start its ending's theme, a lost run's after its falling tune ("The losing tune comes first and then its theme"). A run's end SHALL end the run's loops ("Loops end with the run") and keep the title's and the endings' loops.
@@ -104,8 +160,8 @@ The title's loop SHALL play under every menu and be silent in a run and under th
 ### Requirement: A run's end is told in order
 - What a run's summary has to say SHALL be heard one thing after another: the bells of the death that ended the run, the cheer of a record, each prize with its row, a higher level, and the tune of a lost run (`lost_tune`) last.
 - Nothing of it SHALL come out while the fade of the run's end, a scene, a page or a window is over the summary. After a death that ended the run the first of it SHALL come no sooner than `BELLS_S`, also with "Reducir destellos", which only makes the prizes come together. A run that ended with a landing, a stay or a dropped line SHALL NOT wait for bells.
-- The tune SHALL be heard once, `lost_after_s` after the last thing told, `lost_after_big_s` after a big prize, or as the bells end when there was nothing to tell. A run with a scene before its summary SHALL have it over the scene in its place. It SHALL NOT be heard for a run that landed or stayed, for one cut by a dropped line when the listener's own player was alive, nor once a page or a window has been opened over the summary before it began.
-- A press that brings out at once all that was still to come SHALL be heard as one strum ("Prizes are counted out loud"), and the level and the tune SHALL still wait for the bells and the cheer.
+- The tune SHALL be heard once, `lost_after_s` after the last thing told, `lost_after_big_s` after a big prize, or as the bells end when there was nothing to tell. A run with a scene before its summary SHALL have it over the scene in its place, `BELLS_S` after it began, and should the scene be over before the tune, what is still to be told SHALL wait for it. A scene that is left before the tune SHALL leave it for the end of the telling, which SHALL NOT begin before `BELLS_S` either. It SHALL NOT be heard for a run that landed or stayed, for one cut by a dropped line when the listener's own player was alive, nor once a page or a window has been opened over the summary before it began.
+- A press that brings out at once all that was still to come SHALL be heard as one strum ("Prizes are counted out loud"), and the level and the tune SHALL still wait for the bells and the cheer, and the level for a tune that fell over a scene.
 - Each peer SHALL hear the end of its own run, from its own summary. These sounds write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and are the same solo and offline.
 
 #### Scenario: Solo, two prizes and a level
@@ -117,6 +173,16 @@ The title's loop SHALL play under every menu and be silent in a run and under th
 - **GIVEN** one offline player whose death ends a run that won nothing
 - **WHEN** the summary comes up
 - **THEN** `lost_tune` answers the bells at 2.4 s, and nothing else is heard
+
+#### Scenario: Solo, a scene left at once
+- **GIVEN** one offline player who is sent back with two things won, and leaves the scene they know after half a second
+- **WHEN** the summary tells how it went
+- **THEN** `prize` is first heard at 2.4 s, and `lost_tune` once, after all of it
+
+#### Scenario: Solo, a scene over before its tune
+- **GIVEN** one offline player who is sent back with two things won, and is through the scene at 4 s
+- **WHEN** the summary comes up with `lost_tune` still sounding
+- **THEN** `prize` is not heard before the tune is over, unless they press to see it all
 
 #### Scenario: The host is gone
 - **GIVEN** a guest whose player is alive

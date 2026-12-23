@@ -1,8 +1,8 @@
 extends GutTest
-## a-tono (audio "Short tunes are in the key of what plays", "What is heard all over a run fits its music", "Prizes climb a
-## scale and are strummed together", "The losing tune first and then its theme", "A run's loops go out") with exactly 1
-## player at this machine, offline; then friends in one session with no network, each by the score they hear. Over a
-## network it is in test_a_tono_net.gd. Sound only.
+## a-tono (audio "Short tunes are in the key of what plays", "What is heard all over a run fits its music as it is", "Prizes
+## are counted out loud", "The losing tune comes first and then its theme", "A run's end is told in order", "Loops end with
+## the run") with exactly 1 player at this machine, offline, a guest's run cut short among theirs; then friends in one
+## session with no network, each by the score they hear. Over a network it is in test_a_tono_net.gd. Sound only.
 
 const MANAGER_SCRIPT: Script = preload("res://scripts/autoload/audio_manager.gd")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -61,6 +61,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	AudioBuses.set_share(AudioBuses.MUSIC, 1.0)
+	AudioBuses.set_share(AudioBuses.SFX, 1.0)
 	if AudioManager.loop_level_set.is_connected(_on_loop):
 		AudioManager.loop_level_set.disconnect(_on_loop)
 	if AudioManager.sfx_played.is_connected(_on_service):
@@ -341,9 +342,12 @@ func _landed(ending: int = DataEnums.Ending.SOLO) -> RunSummary:
 	return made
 
 
-# The summary of `made` as the shell brings it up, stepped by hand, and what the service is asked for.
-func _show(made: RunSummary) -> void:
+# The summary of `made` as the shell brings it up, stepped by hand, with Efectos at `effects` in Ajustes, and what the
+# service is asked for.
+func _show(made: RunSummary, effects: int = GameSettings.MAX_VOLUME) -> void:
 	_shell()
+	shell.settings.effects = effects
+	shell.apply_volume()
 	screen = shell._show(SUMMARY_SCENE, GameShell.Flow.SUMMARY) as SummaryScreen
 	for node: Node in [screen, screen.strip, shell.fade]:
 		node.set_process(false)
@@ -362,6 +366,7 @@ func _show(made: RunSummary) -> void:
 func _live(seconds: float) -> void:
 	for i: int in roundi(seconds / FRAME_S):
 		now_s += FRAME_S
+		AudioManager.step_loops(FRAME_S)
 		menus.step()
 		if is_instance_valid(screen):
 			screen._process(FRAME_S)
@@ -510,12 +515,17 @@ func test_solo_a_page_opened_over_the_tune_waits_for_it() -> void:
 	assert_almost_eq(float(themes[0][1]) - float(_times(&"lost_tune")[0][0]), bank.entry(&"lost_tune").stream.get_length(), NEAR_S)
 
 
-func test_solo_sent_back_the_theme_follows_the_scenes_tune() -> void:
-	var made := _lost()
+# A run whose player is sent back, which has a scene.
+func _sent_back(won: Array[bool] = [], level: bool = false) -> RunSummary:
+	var made := _lost(won, level)
 	made.entries[0]["dead"] = false
 	made.ending_id = DataEnums.Ending.DEVUELTO
 	made.ending_pages = [{"header": "", "text": "Devuelto"}] as Array[Dictionary]
-	_show(made)
+	return made
+
+
+func test_solo_sent_back_the_theme_follows_the_scenes_tune() -> void:
+	_show(_sent_back())
 	assert_not_null(screen.ending)
 	_live(14.0)
 	var fell: Array[Array] = _times(&"lost_tune")
@@ -523,6 +533,143 @@ func test_solo_sent_back_the_theme_follows_the_scenes_tune() -> void:
 	assert_eq(themes.size(), 1)
 	assert_eq(themes[0][0], &"ending_devuelto")
 	assert_almost_eq(float(themes[0][1]) - float(fell[0][0]), bank.entry(&"lost_tune").stream.get_length(), NEAR_S)
+
+
+## They know the scene and leave it before its tune: that closes the telling, as after any lost run.
+func test_solo_a_scene_left_early_leaves_its_tune_for_the_end() -> void:
+	_show(_sent_back([false, false] as Array[bool], true))
+	_live(0.6)
+	screen._on_ending_finished()
+	_live(20.0)
+	var order: Array[StringName] = []
+	for shot: Array in ear.shots:
+		order.append(shot[0])
+	assert_eq(order, [&"prize", &"prize", &"prize", &"lost_tune"] as Array[StringName], "two things, a level and then the tune, once")
+	assert_almost_eq(float(ear.shots[0][1]), SummaryScreen.BELLS_S, NEAR_S, "and none of it before its hour")
+	assert_eq(themes.size(), 1)
+	assert_eq(themes[0][0], &"ending_devuelto")
+	assert_almost_eq(float(themes[0][1]) - float(_times(&"lost_tune")[0][0]), bank.entry(&"lost_tune").stream.get_length(), NEAR_S)
+
+
+func test_solo_a_page_opened_after_a_scene_left_early_has_the_theme_at_once() -> void:
+	for window: String in ["recuerdos", "oficio", "pinta"]:
+		AudioManager.stop_loops()
+		_show(_sent_back())
+		screen.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
+		screen.settings = shell.settings
+		_live(0.6)
+		screen._on_ending_finished()
+		_live(1.0)
+		assert_eq(themes, [] as Array[Array])
+		screen.call("open_" + window)
+		assert_true(screen.recuerdos != null or screen.window != null, "%s is open before the tune" % window)
+		assert_eq(themes.size(), 1, window)
+		assert_eq(themes[0][0], &"ending_devuelto")
+		_live(12.0)
+		assert_eq(_times(&"lost_tune").size(), 0, "%s: no tune over the page" % window)
+		assert_eq(themes.size(), 1, window)
+		shell.free()
+
+
+## The scene is over and its tune is not: what was won waits for it, and so does a record's cheer. A press waits for nobody.
+func test_solo_what_was_won_waits_for_the_scenes_tune() -> void:
+	var long_s: float = bank.entry(&"lost_tune").stream.get_length()
+	for pressed: bool in [false, true]:
+		AudioManager.stop_loops()
+		var made := _sent_back([false, false] as Array[bool], true)
+		made.mile = 80
+		made.best_mile_before = 35
+		_show(made)
+		_live(4.0)
+		screen._on_ending_finished()
+		_live(1.0)
+		assert_eq(screen.prizes_shown(), 0, "nothing over the tune")
+		if pressed:
+			screen.show_all_prizes()
+			_live(1.0)
+			assert_eq(_times(&"prize").size(), 2, "but for whoever asks for it")
+		_live(20.0)
+		var over_s: float = float(_times(&"lost_tune")[0][0]) + long_s
+		assert_eq(_times(&"lost_tune").size(), 1)
+		assert_almost_eq(float(_times(&"morale_up")[0][0]), over_s, NEAR_S)
+		var heard: Array[Array] = _times(&"prize")
+		assert_eq(heard.size(), 3)
+		assert_gt(float(heard[2 if pressed else 0][0]), over_s, "the level at least")
+		assert_almost_eq(float(themes[0][1]), over_s, NEAR_S)
+		shell.free()
+
+
+## Efectos at nothing: nobody hears the tune, so nobody waits for it in silence.
+func test_solo_with_the_effects_at_nothing_the_theme_does_not_wait() -> void:
+	for each: Array in [[_lost([false] as Array[bool]), bank.lost_music], [_sent_back(), &"ending_devuelto"]]:
+		AudioManager.stop_loops()
+		_show(each[0], 0)
+		assert_eq(themes, [[each[1], 0.0]] as Array[Array], "%s" % each[1])
+		_live(14.0)
+		assert_eq(themes.size(), 1)
+		assert_eq(_times(&"lost_tune").size(), 0)
+		shell.free()
+	AudioManager.stop_loops()
+	_show(_lost(), 1)
+	assert_eq(themes, [] as Array[Array], "turned down is still heard")
+
+
+# The run of a guest who was dead and whose line dropped, or who left it so.
+func _cut_dead() -> RunSummary:
+	var made := _lost([false] as Array[bool])
+	made.cut = true
+	return made
+
+
+## The menus' music played behind the window that told of it: no band falls over another.
+func test_a_dead_guests_tune_waits_for_the_titles_music_to_go() -> void:
+	AudioManager.set_loop_level(bank.title_music, 1.0)
+	_settle(AudioManager)
+	_show(_cut_dead())
+	assert_eq(AudioManager.loop_level(bank.title_music), 1.0, "it only begins to go")
+	while _times(&"lost_tune").is_empty() and now_s < 10.0:
+		_live(FRAME_S)
+	assert_eq(_times(&"prize").size(), 1, "what was won waits for nothing")
+	assert_almost_eq(AudioManager.loop_level(bank.title_music), 0.0, 0.001, "the tune is alone")
+	assert_almost_eq(now_s, bank.entry(bank.title_music).fade_s, NEAR_S, "and no later than that")
+	_live(8.0)
+	assert_eq(themes.size(), 1)
+	assert_eq(themes[0][0], bank.lost_music)
+
+
+func test_the_tune_of_a_guest_who_leaves_dead_waits_for_the_runs_music_to_go() -> void:
+	AudioManager.set_loop_level(&"music_danger", 1.0)
+	AudioManager.set_loop_level(&"sea", 1.0)
+	_settle(AudioManager)
+	AudioManager.stop_run_loops()
+	assert_true(AudioManager.music_goes_out())
+	_show(_cut_dead())
+	# The loops that leave do so in the engine's own time, and none has passed.
+	_live(5.0)
+	assert_eq(_times(&"prize").size(), 1)
+	assert_eq(_times(&"lost_tune").size(), 0)
+	await wait_seconds(bank.run_out_s + 0.2)
+	assert_false(AudioManager.music_goes_out())
+	_live(0.1)
+	assert_eq(_times(&"lost_tune").size(), 1)
+
+
+func test_only_music_holds_the_tune_and_only_while_it_can_be_heard() -> void:
+	out = _service()
+	out.set_loop_level(&"music_danger", 1.0)
+	out.set_loop_level(&"sea", 1.0)
+	_settle(out)
+	assert_false(out.music_goes_out(), "it stays")
+	out.set_loop_level(&"music_danger", 0.0)
+	assert_true(out.music_goes_out())
+	AudioBuses.set_share(AudioBuses.MUSIC, 0.0)
+	assert_false(out.music_goes_out(), "the music is turned off")
+	AudioBuses.set_share(AudioBuses.MUSIC, 1.0)
+	_settle(out)
+	assert_false(out.music_goes_out(), "it is gone")
+	out.stop_run_loops()
+	assert_gt(out._leaving.size(), 0)
+	assert_false(out.music_goes_out(), "the sea is no band")
 
 
 func test_solo_what_has_no_falling_tune_has_its_theme_at_once() -> void:
@@ -552,19 +699,42 @@ func test_a_runs_loops_go_out_and_are_nobodys_at_once() -> void:
 	_settle(out)
 	var sea: AudioStreamPlayer = out._loops[&"sea"]
 	var full: float = sea.volume_linear
+	# The first step of a fade is as long as the frame it begins in, and this one was long.
+	await wait_process_frames(2)
+	var went_ms: int = Time.get_ticks_msec()
 	out.stop_run_loops()
 	assert_eq(out.loop_target(&"sea"), 0.0)
 	assert_false(out.loop_playing(&"sea"))
 	assert_true(out.loop_playing(&"ending_solo"), "the shell's music goes on")
 	assert_true(sea.playing, "the sea is still going out")
-	await wait_seconds(bank.run_out_s * 0.5)
-	assert_between(sea.volume_linear, full * 0.2, full * 0.8)
 	out.set_loop_level(&"sea", 1.0)
 	assert_ne(out._loops[&"sea"], sea, "a new run has a sea of its own")
-	await wait_seconds(bank.run_out_s * 0.5 + 0.3)
-	assert_false(is_instance_valid(sea), "and the old one is gone")
+	var went_s: float = 0.0
+	var frame_s: float = 0.0
+	var furthest_off: float = 0.0
+	while is_instance_valid(sea) and went_s < 10.0:
+		furthest_off = maxf(furthest_off, absf(sea.volume_linear / full - (1.0 - went_s / bank.run_out_s)) - frame_s / bank.run_out_s)
+		await get_tree().process_frame
+		frame_s = (Time.get_ticks_msec() - went_ms) / 1000.0 - went_s
+		went_s += frame_s
+	assert_lt(furthest_off, 0.1, "evenly")
+	assert_almost_eq(went_s, bank.run_out_s, 0.1 + frame_s, "and the old one is gone")
 	assert_true(out.loop_playing(&"sea"))
 	assert_eq(out._leaving.size(), 0)
+
+
+## A heart and a line that runs out are not a sea: they go as fast as they always do.
+func test_a_loop_that_is_quick_to_go_is_quick_here_too() -> void:
+	out = _service()
+	var quick: Array[StringName] = [&"last_stand", &"eye_fill", &"squeeze", &"line_run"]
+	for id: StringName in quick + ([&"sea"] as Array[StringName]):
+		out.set_loop_level(id, 1.0)
+	_settle(out)
+	await wait_process_frames(2)
+	out.stop_run_loops()
+	assert_eq(out._leaving.size(), 5)
+	await wait_until(func() -> bool: return out._leaving.size() < 5 and not out._leaving.values().has(&"last_stand"), 5.0)
+	assert_eq(out._leaving.values(), [&"sea"], "only the sea takes its time")
 
 
 func test_what_is_leaving_goes_at_once_with_everything_else() -> void:
@@ -595,7 +765,8 @@ func test_solo_in_a_real_run() -> void:
 	AudioManager.sfx_played.connect(_on_service)
 	shell.session.body(HOST).meters.dead = true
 	assert_not_null(shell.screen as SummaryScreen)
-	await wait_process_frames(3)
+	# One frame: it ends with the HUD gone, and the next is long, for it has had to build all this.
+	await get_tree().process_frame
 	assert_eq(AudioManager.loop_target(&"sea"), 0.0)
 	assert_gt(AudioManager._leaving.size(), 0, "the sea goes out behind the bells")
 	await wait_seconds(bank.run_out_s + 0.3)
@@ -607,3 +778,25 @@ func test_solo_in_a_real_run() -> void:
 	assert_eq(themes.size(), 1)
 	assert_eq(AudioManager.loop_target(bank.lost_music), 1.0)
 	assert_almost_eq((Time.get_ticks_msec() - fell_ms) / 1000.0, bank.entry(&"lost_tune").stream.get_length(), 0.5)
+
+
+## Nobody to help, and the time runs out: the heart stops with them, and does not beat on under the bells.
+func test_solo_the_heart_of_the_last_stand_stops_with_the_death() -> void:
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	await wait_seconds(ALARMS.settle_s + 1.0)
+	assert_eq(shell.session.peer_ids().size(), 1)
+	var meters: SurvivalMeters = shell.session.body(HOST).meters
+	meters.downed_time_left_s = 1.5
+	meters.last_stand = true
+	await wait_until(func() -> bool: return AudioManager.loop_level(&"last_stand") >= 1.0, 1.0, "at full level")
+	AudioManager.sfx_played.connect(_on_service)
+	await wait_until(func() -> bool: return AudioManager._leaving.size() > 0, 5.0, "their time is up")
+	assert_true(meters.dead)
+	assert_eq(_times(&"died").size(), 1)
+	assert_has(AudioManager._leaving.values(), &"last_stand")
+	assert_eq(AudioManager.loop_target(&"last_stand"), 0.0)
+	await wait_until(func() -> bool: return not AudioManager._leaving.values().has(&"last_stand"), 5.0, "`died` rings alone")
+	assert_has(AudioManager._leaving.values(), &"sea", "but for the sea, that goes out after it")

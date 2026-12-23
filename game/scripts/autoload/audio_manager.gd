@@ -47,8 +47,8 @@ var _last_take: Dictionary[StringName, int] = {}
 var _turn: int = 0
 ## la-musica-callada: each loop's stream as played, a copy with no resource path (see _loop_stream).
 var _loop_streams: Dictionary[StringName, AudioStream] = {}
-# a-tono: the loops of a run that ended, on their way out (stop_run_loops): nobody asks for them any more.
-var _leaving: Array[AudioStreamPlayer] = []
+# a-tono: the loops of a run that ended, on their way out (stop_run_loops), each with its id: nobody asks for them any more.
+var _leaving: Dictionary[AudioStreamPlayer, StringName] = {}
 # sin-esperar-la-orquesta: reads the bank's files behind the title; null once all are in.
 var _warmer: SoundWarmer = null
 
@@ -104,10 +104,9 @@ func key_step() -> int:
 	var step: int = 0
 	var loudest: float = bank.key_level if AudioBuses.share(AudioBuses.MUSIC) >= AudioBuses.SILENT else INF
 	for id: StringName in _loops:
-		var score: SoundData = bank.entry(id)
-		if score.bus == SoundData.Bus.MUSIC and _loop_level[id] >= loudest:
+		if _is_score(id) and _loop_level[id] >= loudest:
 			loudest = _loop_level[id]
-			step = score.key_step
+			step = bank.entry(id).key_step
 	return step
 
 
@@ -281,7 +280,7 @@ func _exit_tree() -> void:
 func stop_loops() -> void:
 	for id: StringName in _loops.keys():
 		_drop_loop(id)
-	for player: AudioStreamPlayer in _leaving.duplicate():
+	for player: AudioStreamPlayer in _leaving.keys():
 		_free_player(player)
 	_loop_target.clear()
 	_music_target.clear()
@@ -291,7 +290,8 @@ func stop_loops() -> void:
 
 ## la-musica: stops every loop but the shell's music (SoundBank.shell_music), which goes on under
 ## the summary as the run that ended takes its sounds with it. a-tono: they are nobody's at once, and go out over
-## SoundBank.run_out_s, for a sea that is cut off is heard more than one that dies away.
+## SoundBank.run_out_s, for a sea that is cut off is heard more than one that dies away; or over their own fade when
+## that is shorter, for a heart does not beat on after a death.
 func stop_run_loops() -> void:
 	var kept: Array[StringName] = bank.shell_music() if bank != null else []
 	for id: StringName in _loops.keys():
@@ -303,6 +303,21 @@ func stop_run_loops() -> void:
 	_music_target.clear()
 	_loop_pan.clear()
 	_turn = _highest_turn()
+
+
+## a-tono: whether a score that nobody asks for any more is still heard on its way out: the title's as a menu shuts, or that
+## of a run just left.
+func music_goes_out() -> bool:
+	if AudioBuses.share(AudioBuses.MUSIC) < AudioBuses.SILENT:
+		return false
+	for id: StringName in _loops:
+		if _is_score(id) and _loop_target.get(id, 0.0) <= 0.0 and _loop_level[id] >= AudioBuses.SILENT:
+			return true
+	return _leaving.values().any(_is_score)
+
+
+func _is_score(id: StringName) -> bool:
+	return bank.entry(id).bus == SoundData.Bus.MUSIC
 
 
 ## Sets the volume setting (0 to 1) on the Master bus; 0 mutes.
@@ -423,8 +438,8 @@ func _drop_loop(id: StringName) -> void:
 	_free_player(player)
 
 
-# The loop `id` goes out by itself: whoever asks for it from now on gets one of their own. One that was not heard has
-# nothing to fade.
+# The loop `id` goes out by itself, no slower than it would for whoever plays it: whoever asks for it from now on gets one
+# of their own. One that was not heard has nothing to fade.
 func _let_go(id: StringName) -> void:
 	var player: AudioStreamPlayer = _loops[id]
 	if _loop_level[id] < AudioBuses.SILENT or player.stream_paused:
@@ -432,10 +447,10 @@ func _let_go(id: StringName) -> void:
 		return
 	_loops.erase(id)
 	_loop_level.erase(id)
-	_leaving.append(player)
+	_leaving[player] = id
 	var fade: Tween = player.create_tween()
 	fade.set_ignore_time_scale(true)
-	fade.tween_property(player, ^"volume_linear", 0.0, bank.run_out_s)
+	fade.tween_property(player, ^"volume_linear", 0.0, minf(bank.run_out_s, bank.entry(id).fade_s))
 	fade.tween_callback(_free_player.bind(player))
 
 

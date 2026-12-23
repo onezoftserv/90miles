@@ -1,5 +1,5 @@
 extends GutTest
-## a-tono (audio "Short tunes are in the key of what plays", "The losing tune first and then its theme") with real shells
+## a-tono (audio "Short tunes are in the key of what plays", "The losing tune comes first and then its theme") with real shells
 ## for a host and a guest over ENet on localhost (ShellHarness), in the engine's own frames: the same news at each one is
 ## in the key of the score that one hears, and each summary's theme comes after its own tune. Sound only.
 
@@ -13,7 +13,7 @@ var papo: GameShell
 var services: Dictionary[GameShell, Node] = {}
 ## [shell, id, pitch] of each sound, in order.
 var heard: Array[Array] = []
-## [loop, seconds] of each theme asked of the game's own service.
+## [loop, seconds] of each theme asked of the game's own service, by whichever summary.
 var themes: Array[Array] = []
 
 
@@ -51,9 +51,11 @@ func _heard_by(shell: GameShell) -> GameShell:
 	return shell
 
 
+# The two summaries ask one service, which says nothing of a loop asked for again: forgotten here, the second is told too.
 func _on_loop(id: StringName, level: float) -> void:
 	if level > 0.0 and AudioManager.bank.shell_music().has(id):
 		themes.append([id, Time.get_ticks_msec() / 1000.0])
+		AudioManager._loop_target.erase(id)
 
 
 func _count(shell: GameShell, id: StringName) -> int:
@@ -94,13 +96,15 @@ func test_each_ones_theme_comes_after_their_own_tune() -> void:
 	assert_true(await shells.wait(func() -> bool: return _count(host, &"lost_tune") == 1 and _count(papo, &"lost_tune") == 1, 15.0))
 	assert_eq(themes, [] as Array[Array], "no theme under either")
 	var fell_s: float = Time.get_ticks_msec() / 1000.0
-	assert_true(await shells.wait(func() -> bool: return not themes.is_empty(), SYNC_S))
-	assert_eq(themes[0][0], AudioManager.bank.lost_music)
-	assert_gt(float(themes[0][1]) - fell_s, 4.0, "the tune is over")
+	assert_true(await shells.wait(func() -> bool: return themes.size() == 2, SYNC_S), "one for each")
+	for theme: Array in themes:
+		assert_eq(theme[0], AudioManager.bank.lost_music)
+		assert_gt(float(theme[1]) - fell_s, 4.0, "the tune is over")
 	await wait_seconds(1.0)
+	assert_eq(themes.size(), 2, "and no more")
 	for shell: GameShell in [host, papo] as Array[GameShell]:
 		assert_eq(_count(shell, &"lost_tune"), 1)
-		assert_false((shell.screen as SummaryScreen).falls())
+		assert_false((shell.screen as SummaryScreen)._theme_waits, "each has asked for its own")
 
 
 ## The guest who goes home while it falls has the title's music and no theme of a run behind it.

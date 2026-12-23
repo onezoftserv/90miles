@@ -231,6 +231,12 @@ class KeyTest(unittest.TestCase):
             self.assertTrue(low, sid)
             self.assertLessEqual(set(low), march & danger, sid)
 
+    def test_a_thing_taken_is_not_a_thing_used(self):
+        """The pick-up is D and G. The notes of `use_done`, G and C, would fit the two scores as well."""
+        taken = {n for n, _ in _held(self.sounds["pickup"])}
+        self.assertEqual(taken, {2, 7})
+        self.assertNotEqual(taken, {n for n, _ in _held(self.sounds["use_done"])})
+
 
 class LockTest(unittest.TestCase):
     @classmethod

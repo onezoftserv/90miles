@@ -10,11 +10,11 @@ The last screen of a run had three faults more. The prizes climbed by a share of
 - **Eighteen short tunes in C follow the music**: each score of the bank says how many semitones they move while it is heard, three at most. Horns, bells and alarms stay where they are.
 - **Prizes climb a real scale**, and the level is its next note.
 - **What comes out in one look is one strum**, a pluck for each and the big one last. It takes the place of the one pluck of `cada-cosa-a-su-hora`.
-- **The losing tune first, the theme after it.**
-- **The sea of a run that ended goes out** over a second and a half. It is no longer cut.
+- **The losing tune first, the theme after it.** The tune itself waits for a band that is still going out, and with the effects' volume at nothing nobody waits for it.
+- **The sea of a run that ended goes out** over a second and a half. It is no longer cut. What stops short by nature, as the heart of the last stand, still does.
 - No new sound: four recipes with other notes.
 
 ## Impact
 
-- Specs: `audio`.
+- Specs: `audio` and `core-services` (`sfx_placed` tells the pitch asked for, and not the key it was moved to).
 - Code: `AudioManager` (the key of a tune, and the loops that go out), `SoundData` and `SoundBank` (`in_c`, `key_step` and three numbers), `MenuSounds` and its tuning (the scale, the strum), `SummaryScreen` (when the theme comes). `tools/audio/music.py` works the key out of a score, and a test holds the bank to it. Nothing in the simulation changes, and nothing new is sent.

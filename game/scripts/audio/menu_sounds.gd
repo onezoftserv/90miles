@@ -493,7 +493,7 @@ func _step_summary() -> void:
 		if _summary.summary.experiencia_after > maxi(_summary.summary.experiencia_before, 0):
 			_play(tuning.level_id, tuning.prize_pitch(_rung))
 			_tune_s = maxf(_tune_s, now + tuning.lost_after_s)
-	elif now >= _tune_s:
+	elif now >= _tune_s and not _summary.holds_tune():
 		_tune_told = true
 		if _summary.falls():
 			_play(tuning.lost_id)

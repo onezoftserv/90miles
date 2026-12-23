@@ -92,7 +92,8 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 @export_range(0.0, 1.0) var turn_level: float = 0.1
 ## a-tono: the level (0 to 1) from which a score is heard well enough for a tune to be in its key (SoundData.key_step).
 @export_range(0.0, 1.0) var key_level: float = 0.3
-## a-tono: seconds over which a run's loops go out as it ends (AudioManager.stop_run_loops).
+## a-tono: seconds over which a run's loops go out as it ends (AudioManager.stop_run_loops), but for one whose own fade
+## is shorter.
 @export var run_out_s: float = 1.5
 
 @export_group("Ambience")
