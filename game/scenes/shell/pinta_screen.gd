@@ -47,8 +47,6 @@ var seat: int = 0
 @onready var preview_box: Control = %Preview
 
 var preview: AnimatedSprite2D = null
-# The hair each body had when the player last changed from it.
-var _hair_left: Dictionary[StringName, StringName] = {}
 
 
 func _ready() -> void:
@@ -102,22 +100,26 @@ func shown_pinta() -> String:
 
 ## Steps row `row` (`Row`) by `direction` and saves.
 func step(row: int, direction: int) -> void:
+	if settings == null:
+		return
 	var was: String = shown_pinta()
 	var now: String = Pinta.stepped(was, row, direction, Estrenos.offered(perfil))
 	match row:
 		Row.BODY:
-			_hair_left[Pinta.body_of(was)] = Pinta.hair_of(was)
+			settings.hair_left[Pinta.body_of(was)] = Pinta.hair_of(was)
 			var body: StringName = Pinta.body_of(now)
-			var hair: StringName = _hair_left.get(body, Pinta.hair_on(body, Pinta.body_of(was), Pinta.hair_of(was)))
+			var hair: StringName = settings.hair_left.get(body, Pinta.hair_on(body, Pinta.body_of(was), Pinta.hair_of(was)))
 			now = Pinta.make(body, Pinta.skin_of(now), hair)
 		Row.HAIR:
-			_hair_left.clear()
+			settings.hair_left.clear()
 	_keep(now)
 
 
 ## Back to the slot's own look.
 func use_slot_look() -> void:
-	_hair_left.clear()
+	if settings == null:
+		return
+	settings.hair_left.clear()
 	_keep("")
 
 
@@ -126,8 +128,6 @@ func close() -> void:
 
 
 func _keep(pinta: String) -> void:
-	if settings == null:
-		return
 	settings.pinta = Pinta.checked(pinta)
 	settings.save()
 	_show()

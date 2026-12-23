@@ -635,12 +635,19 @@ func _physics_process(delta: float) -> void:
 
 
 ## Host: what the raft beached on the next island has left: the sturdiest intact raft's integrity
-## less the lashing wear of the island left (30, plus 5 per ramp stage), never below 0. At 0 the raft
+## less the lashing wear of the island left (30, plus 5 per ramp stage, less with a companion who knows
+## rafts aboard), never below 0. At 0 the raft
 ## is lost and the next island's site is empty.
 func arrival_integrity() -> float:
 	var best := _beached_result()
 	var left: float = best.integrity if best != null else 0.0
-	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum, Experiencia.raft_wear_factor(Experiencia.run_level())) if left > 0.0 else 0.0
+	if left <= 0.0:
+		return 0.0
+	# vale-la-pena: a companion who knows rafts beaches it with less harm (Papo).
+	var riders: Array[int] = []
+	riders.assign(best.riders.keys())
+	var wear: float = Experiencia.raft_wear_factor(Experiencia.run_level()) * CompanionSkill.landing_wear(CompanionSkill.blocks_aboard(self, riders))
+	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum, wear)
 
 
 ## Host (los-restos, crossing "Salvage from a raft lost to the landing"): what the next island's site

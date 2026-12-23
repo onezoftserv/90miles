@@ -36,6 +36,9 @@ can_swim = false
 can_climb = false
 seats = 1
 allowed_vessels = Array[int]([0, 1, 5])
+brings = Array[StringName]([&"coco"])
+brings_count = 2
+brings_every_s = 300.0
 
 [sub_resource type="Resource" id="Role_baby"]
 script = ExtResource("5_role")

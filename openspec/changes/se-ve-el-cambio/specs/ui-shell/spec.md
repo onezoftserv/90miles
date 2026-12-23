@@ -5,7 +5,7 @@ Ajustes (on the title) and the lobby SHALL offer "Tu pinta", a window where a pl
 
 The figure SHALL be the player's own: in a lobby, their seat's look and colour, also when the seat changes while the window is open; elsewhere, the first seat's. It SHALL stay in its place through every change. A press of a key, a button or the mouse, and a push of a controller's stick however long, SHALL each be one change.
 
-A change of body SHALL bring the hair that body usually has in the four seats' looks, unless the player's hair is another one, which was picked and stays. Changing the body and changing it back SHALL end in the same look.
+A change of body SHALL bring the hair that body usually has in the four seats' looks, unless the player's hair is another one, which was picked and stays. Changing the body and changing it back SHALL end in the same look, also when the window is closed and opened again in between.
 
 #### Scenario: Picking a look for a solo run
 - **GIVEN** one offline player in the title's Ajustes
@@ -31,6 +31,11 @@ A change of body SHALL bring the hair that body usually has in the four seats' l
 - **GIVEN** a player who picked hairstyle 6
 - **WHEN** they change the body
 - **THEN** the hair stays
+
+#### Scenario: Solo, the window closed in between
+- **GIVEN** exactly one offline player, a man who picked hairstyle 7, a woman's usual one
+- **WHEN** they change the body, close the window, open it again and change the body back
+- **THEN** he has hairstyle 7
 
 #### Scenario: One push of the stick
 - **GIVEN** a controller, with the focus on the body's row

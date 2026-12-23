@@ -192,3 +192,19 @@ func test_a_novice_solo_explores_builds_a_raft_and_leaves_the_sandbar() -> void:
 	assert_gte(int(report["islands"]), 2, "it left the sandbar")
 	# Re-pinned 2026-12-10 (reef-shapes): the seed's reefs changed and this seed's novice now lands;
 	# how often a first run wins is measured by the table (run-bot design.md), not pinned here.
+
+
+## vale-la-pena: with Papo along from the start, the bot waters him out of its own bag as his badge asks, waits
+## for him at the raft and has him still beside it two crossings later.
+func test_it_looks_after_a_companion() -> void:
+	var host := Node.new()
+	add_child_autofree(host)
+	var bot := RunBot.new()
+	bot.companions = ["papo"] as PackedStringArray
+	bot.islands_limit = 2
+	var report: Dictionary = await bot.play(host, SEED, RunBot.Policy.ATTENTIVE)
+	assert_eq(report["cause"], "stopped", "it reached the third island")
+	var papo: Dictionary = (report["mates"] as Dictionary).get(&"papo", {})
+	assert_eq(papo.get("joined"), 1)
+	assert_eq(papo.get("end"), "along", "and Papo with it")
+	assert_gt(int(papo.get("drinks", 0)), 0, "watered on the way")
