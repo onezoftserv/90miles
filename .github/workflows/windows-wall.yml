@@ -39,7 +39,8 @@ jobs:
           file="Godot_v${GODOT_VERSION}-stable_win64.exe.zip"
           curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${file}"
           echo "${WINDOWS_SHA512}  godot.zip" | sha512sum -c -
-          unzip -q godot.zip -d godot
+          # This Windows has no unzip.
+          python -I -m zipfile -e godot.zip godot
 
       - name: Ask
         shell: bash
