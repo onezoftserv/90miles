@@ -59,5 +59,6 @@ give_up_rest_s = 2.0
 pack_call_tiles = 3.0
 pack_call_max = 1
 windup_s = 0.4
+bite_sound_id = &"rat_nip"
 hurt_sound_id = &"hutia_squeak"
 windup_sound_id = &"hutia_squeak"

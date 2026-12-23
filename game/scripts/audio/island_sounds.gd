@@ -13,6 +13,9 @@ extends Node
 ## offline.
 
 const TILE_PX: float = 16.0
+## Where the screen's own storm is found (StormOverlay), and how often it is looked for while one blows, in seconds.
+const ART_VIEW: StringName = &"art_view"
+const STORM_SCAN_S: float = 1.0
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -40,6 +43,8 @@ var _was_pending: StringName = &""
 var _was_weather: StringName = &""
 var _was_night: bool = false
 var _gust_in_s: float = -1.0
+var _since_gust_s: float = INF
+var _scan_in_s: float = 0.0
 # The places the lightning fell that have yet to be heard burning: x, y and the seconds left.
 var _scorches: Array[Vector3] = []
 var _lightning: LightningKeeper = null
@@ -124,16 +129,44 @@ func _step_storm(ashore: bool) -> void:
 	out.ask(tuning.storm_howl_id, level)
 
 
+# a-su-tiempo: a gust that is drawn crossing the screen (StormOverlay.gust_rose) is the one heard. The dice are for a
+# storm with none on the screen: one not drawn yet, or with the flashes turned down.
 func _step_gusts(delta: float) -> void:
+	_since_gust_s += delta
 	if not tuning.gust_weathers.has(weather_source.call()):
 		_gust_in_s = -1.0
+		_scan_in_s = 0.0
 		return
+	_scan_in_s -= delta
+	if _scan_in_s <= 0.0:
+		_scan_in_s = STORM_SCAN_S
+		_follow_storm()
 	if _gust_in_s < 0.0:
 		_gust_in_s = _dice.randf_range(0.0, tuning.gust_gap_s.x)
 	_gust_in_s -= delta
 	if _gust_in_s <= 0.0:
 		_gust_in_s = _dice.randf_range(tuning.gust_gap_s.x, tuning.gust_gap_s.y)
-		out.play(tuning.gust_id, _dice.randf_range(tuning.gust_db.x, tuning.gust_db.y), _dice.randf_range(-0.6, 0.6))
+		_blow()
+
+
+func _blow() -> void:
+	_since_gust_s = 0.0
+	out.play(tuning.gust_id, _dice.randf_range(tuning.gust_db.x, tuning.gust_db.y), _dice.randf_range(-0.6, 0.6))
+
+
+func _follow_storm() -> void:
+	for node: Node in get_tree().get_nodes_in_group(ART_VIEW) if is_inside_tree() else []:
+		var storm := node as StormOverlay
+		if storm != null and storm.multiplayer == multiplayer and not storm.gust_rose.is_connected(_on_gust_rose):
+			storm.gust_rose.connect(_on_gust_rose)
+
+
+# The sky runs faster while everybody rests, and its gusts with it: not one after another.
+func _on_gust_rose(_strength: float) -> void:
+	if not _bound or not is_instance_valid(session) or _since_gust_s < tuning.gust_drawn_s.x or not tuning.gust_weathers.has(weather_source.call()):
+		return
+	_gust_in_s = tuning.gust_drawn_s.y
+	_blow()
 
 
 func _is_night() -> bool:

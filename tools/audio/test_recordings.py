@@ -197,6 +197,17 @@ SPEC_IDS = {
     # 2026-12-23, change los-menus-contestan: what the menus and the papers never said: a note put down, the storyteller's card, a line written in the libreta, a run put away for later, nobody at the other end, the host's line that drops, and one small wave and four plucks to hear a volume by.
     "note_shut", "card_in", "pencil_line", "run_kept", "no_answer", "line_dropped", "sample_ambience",
     "sample_music",
+    # 2026-12-23, change a-su-tiempo: what the new animations show: a fist, a spear and a throw through the air; claws, jaws and a rat's teeth that shut; an animal that comes down, a bird that lands or dives, feet that brake, a crab that digs in; a float, a file and a mallet at the bench; a wreck that goes under and weed that lets go.
+    "swing_fist", "swing_thrust", "throw_out", "crab_pinch", "jaws_snap", "rat_nip", "body_fall",
+    "wings_down", "skid", "bird_splash", "float_plop", "float_dip", "bench_tap", "bench_rasp",
+    "wreck_under", "weed_off", "sand_dig",
+    # 2026-12-23, change al-lado: what happens to a friend beside you: a blow they take, getting up, a body dragged, a signal lost and found, what the dead point at, and your own tug at what grips you.
+    "mate_hurt", "get_up", "body_drag", "signal_gone", "signal_back", "anima_point", "anima_nudge",
+    "grip_tug",
+    # 2026-12-23, change lo-callado: what the place never said: the arrow post turned on its nail, a fly that comes to look at food gone off, a rack whose catch is dry, and the boatman's motor going away.
+    "arrow_turn", "fly_visit", "rack_ready", "motor_away",
+    # 2026-12-23, change recien-llegao: what the guard's comings and goings mean: nobody watches the sea, somebody does again, and a friend rowed away.
+    "sea_open", "sea_shut", "rowed_off",
 }
 
 

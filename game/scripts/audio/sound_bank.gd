@@ -34,6 +34,19 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 @export var patrol_alert_id: StringName = &"patrol_alert"
 @export var patrol_calm_id: StringName = &"patrol_calm"
 
+@export_group("Pick-up")
+## que-no-canse: things that come into the bag one after another climb a scale: a `pickup` within this many seconds
+## of the last is the next step of `pickup_steps`, and after a longer pause it starts from the bottom again.
+@export var pickup_run_s: float = 1.6
+## The steps, in semitones over the first one: five over the bottom, on the five notes of a pentatonic scale, so
+## no two of them ever clash. The last is where it stays.
+@export var pickup_steps: PackedFloat32Array = [0.0, 2.0, 4.0, 7.0, 9.0, 12.0]
+## Each step's level on top of the last one's, in dB: a higher blip cuts through more, so it is softer.
+@export var pickup_step_db: float = -1.0
+## How far a run may be tuned from the file's pitch, as a share of it, drawn once a run. The bank entry's own spread
+## is 0: with a new one for each blip the scale would be out of tune.
+@export_range(0.0, 0.5, 0.01) var pickup_spread: float = 0.04
+
 @export_group("Low thirst")
 ## thirst_low plays when thirst falls to this or less: the Sed bar's pulse step (MeterBar.CRITICAL_LOW).
 @export var thirst_low_at: float = 25.0
@@ -122,10 +135,28 @@ func ids() -> Array[StringName]:
 	return found
 
 
+## que-no-canse: the pitch and the level (dB) of the pick-up that has `before` others before it in its run.
+func pickup_pitch(before: int) -> float:
+	return pow(2.0, pickup_steps[_pickup_step(before)] / 12.0) if not pickup_steps.is_empty() else 1.0
+
+
+func pickup_db(before: int) -> float:
+	return pickup_step_db * _pickup_step(before)
+
+
+func _pickup_step(before: int) -> int:
+	return clampi(before, 0, maxi(pickup_steps.size() - 1, 0))
+
+
 ## What is wrong with the bank, each line naming the id: an empty or repeated id, no file, or a
 ## loop flag its file does not match.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
+	if pickup_steps.is_empty() or pickup_steps[0] != 0.0:
+		found.append("the pick-up's steps do not start at 0")
+	for i: int in range(1, pickup_steps.size()):
+		if pickup_steps[i] <= pickup_steps[i - 1]:
+			found.append("the pick-up's step %d is not over step %d" % [i, i - 1])
 	var seen: Dictionary[StringName, bool] = {}
 	for i: int in entries.size():
 		var sound: SoundData = entries[i]

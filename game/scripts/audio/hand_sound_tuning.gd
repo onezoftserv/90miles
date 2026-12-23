@@ -20,6 +20,9 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var fishing_prompts: Array[StringName] = []
 @export var landed_id: StringName = &"fish_landed"
 @export var nothing_id: StringName = &"empty_try"
+## a-su-tiempo: the float goes under at a nibble, and the line leaves the water (FishingLook).
+@export var dip_id: StringName = &"float_dip"
+@export var line_out_id: StringName = &"float_plop"
 ## A fish in the bag this soon after such a hold came from it.
 @export var landed_within_s: float = 1.5
 
@@ -30,12 +33,36 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var hand_over_id: StringName = &"hand_over"
 @export var no_room_id: StringName = &"bag_full"
 @export var hat_id: StringName = &"hat_off"
+## lo-callado: the prompts that put what is in the hand away for good or bad (a pit, an open bundle, the cooler): a
+## tool that goes there on its last use did not break.
+@export var stow_prompts: Array[StringName] = []
+## lo-callado: what does not fit in the bag lands at somebody's feet: the sound of a thing set down, this much softer.
+@export_range(-24.0, 0.0, 0.5) var fell_db: float = -3.0
+## lo-callado: the light in the hand runs dry, a lamp does where it was set down, and a thrown flare burns out.
+@export var light_out_id: StringName = &"stove_hiss"
+## The empty lamp may reach a guest this long after the lit one is gone from the ground.
+@export var lamp_gone_s: float = 0.5
 
 @export_group("The body")
-## Under the water and out of it again; and down to sleep.
+## Under the water and out of it again; down to sleep; and al-lado: up from it.
 @export var dive_id: StringName = &"dive_under"
 @export var surface_id: StringName = &"come_up"
 @export var lie_down_id: StringName = &"lie_down"
+@export var get_up_id: StringName = &"get_up"
+## They are heard this long after they stop resting: longer than the host's next state takes to a guest
+## (player.tscn, StateSync), for only that one says what woke them.
+@export var get_up_after_s: float = 0.15
+## Whoever a blow took no longer than this before they stopped resting makes no other sound getting up.
+@export var struck_within_s: float = 0.4
+## al-lado: a pull at a creature's grip. How often it is heard at most is the sound's own gap.
+@export var tug_id: StringName = &"grip_tug"
+## al-lado: a body dragged by the arms, every so many pixels (`drag_jump_px` holds for it too).
+@export var haul_id: StringName = &"body_drag"
+@export var haul_step_px: float = 18.0
+## lo-callado: asked to lie down, or to deal the dominoes, where or when nobody can; and the lines (RestKeeper.Note)
+## that say no. Every other line only tells how a rest ended.
+@export var no_rest_id: StringName = &"refuse"
+@export var no_rest_notes: Array[int] = []
 ## A teammate's, against this player's own.
 @export var mate_db: float = -4.0
 
@@ -96,4 +123,17 @@ func problems() -> PackedStringArray:
 			seen[id] = true
 	if done_within_s <= 0.0 or mate_done_within_s <= 0.0 or landed_within_s <= 0.0 or drag_step_px <= 0.0 or drag_jump_px <= drag_step_px or settle_s < 0.0:
 		found.append("its times and steps must be above 0, and a jump longer than a drag's step")
+	if struck_within_s < 0.0 or get_up_after_s < 0.0 or haul_step_px <= 0.0 or drag_jump_px <= haul_step_px:
+		found.append("getting up needs times not below 0, and a drag steps above 0 and shorter than a jump")
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for id: StringName in [get_up_id, tug_id, haul_id, landed_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
+	if light_out_id.is_empty() or no_rest_id.is_empty():
+		found.append("a light that dies and a rest refused need a sound")
+	if lamp_gone_s <= 0.0:
+		found.append("an empty lamp is given no time to come")
+	for note: int in no_rest_notes:
+		if not RestKeeper.NOTE_KEYS.has(note):
+			found.append("%d is no line of a rest" % note)
 	return found

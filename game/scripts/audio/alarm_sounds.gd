@@ -5,9 +5,13 @@ extends Node
 ## - Its own player going down, on their last stand (a loop), dead, up again; hungry, hurt, worn out, dizzy with the
 ##   sun, out of breath in the water; a wound that starts and one that is cured; robbed.
 ## - A teammate falling, wherever they are: that one is for running.
+## - al-lado: a friend's signal lost and found again, wherever they are, and for a guest the host's (never solo).
 ## - Night on its way, and what the guards kept.
 ## - What goes right: a skill, a recipe, a new animal, a way off, a page, a favour, a companion who joins (or is
-##   lost), a feat and a boss.
+##   lost), a feat and a boss; and, lo-callado, a plant the party can put a name to.
+## - lo-callado: food in its own player's bag that has turned: a fly comes to have a look.
+## - recien-llegao: the last seconds of a whole party on the ground, for each of them; and the record of a keepsake that
+##   this run has completed for its own player.
 ## Two warnings of the body never fall on each other: the worse one waits for no one and the other is said after.
 ## What was so when a run was joined or gone on with makes no sound. It writes nothing to the session, adds no synced
 ## property and draws no random number, so it never changes the simulation, and it is the same solo and offline.
@@ -30,6 +34,8 @@ var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager
 
 # By peer: how each player was last seen.
 var _standing := ChangeWatch.new()
+# By peer: whether their signal is gone (this peer's own row: the host's, as a guest).
+var _signal := ChangeWatch.new()
 var _body: PlayerBody = null
 var _practica: Practica = null
 var _oficio: Oficio = null
@@ -40,6 +46,10 @@ var _dizzy: bool = false
 var _winded: bool = false
 var _flags: int = 0
 var _was_dusk: bool = false
+# lo-callado: by item id, how many the own bag holds loose and how far the worst of them has turned (Spoilage.State),
+# as last seen; and the seconds until a fly may come again.
+var _food: Dictionary[StringName, Vector2i] = {}
+var _fly_s: float = 0.0
 # The warnings waiting their turn, and the seconds until the next may be said.
 var _waiting: Array[StringName] = []
 var _quiet_s: float = 0.0
@@ -48,12 +58,22 @@ var _companions: CompanionKeeper = null
 # Each companion's fate as last seen, by NPC id.
 var _fates: Dictionary[StringName, int] = {}
 var _album: AlbumKeeper = null
+var _plants: IdentifyKeeper = null
 var _card: LibretaCard = null
 # Seconds this has listened, when the last news was heard, and whether a page of the libreta waits its turn.
 var _now_s: float = 0.0
 var _news_s: float = -INF
 var _page_in: bool = false
 var _promise_s: float = -INF
+# recien-llegao: the keepsakes whose record this run had completed when last looked at, when they are looked at next, when
+# one was completed that is still to be told (INF for none), since when nothing keeps it waiting, and when a deed was last
+# celebrated by itself and somebody last died.
+var _records: Array[StringName] = []
+var _look_s: float = 0.0
+var _deed_s: float = INF
+var _clear_s: float = INF
+var _cheered_s: float = -INF
+var _mourned_s: float = -INF
 var _bound: bool = false
 
 
@@ -77,12 +97,14 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = AlarmSoundTuning.standard()
 	out.bind(run_session, peer_id)
 	_standing.settle_s = tuning.settle_s
+	_signal.settle_s = tuning.settle_s
 	_hunger = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_health = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_energy = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_was_dusk = phase_source.call() == DataEnums.DayPhase.DUSK
 	session.route_found.connect(_on_news.bind(tuning.way_id).unbind(1))
 	session.feat_heard.connect(_on_feat)
+	session.player_rebound.connect(_on_rebound)
 	if session.capture != null:
 		session.capture.confiscation_shown.connect(_on_confiscated)
 	_bound = true
@@ -96,8 +118,10 @@ func step(delta: float) -> void:
 	_now_s += delta
 	_follow_body()
 	_step_party()
+	_step_signals()
 	_step_meters()
 	_step_wounds()
+	_step_food(delta)
 	_step_dusk()
 	_step_keepers()
 	_step_companions()
@@ -105,6 +129,7 @@ func step(delta: float) -> void:
 	if _page_in and _now_s - _news_s > PAGE_AFTER_NEWS_S:
 		_on_news(tuning.page_id)
 	_page_in = false
+	_step_record()
 	_quiet_s = maxf(_quiet_s - delta, 0.0)
 	if _quiet_s <= 0.0 and not _waiting.is_empty():
 		_quiet_s = tuning.gap_s
@@ -131,6 +156,7 @@ func _follow_body() -> void:
 	_practica = null
 	_oficio = null
 	_waiting.clear()
+	_food.clear()
 	for cue: ThresholdCue in [_hunger, _health, _energy]:
 		cue.reset()
 	if not is_instance_valid(_body):
@@ -154,7 +180,7 @@ func _step_meters() -> void:
 		return
 	var meters: SurvivalMeters = _body.meters
 	var well: bool = not meters.dead and not meters.downed and not meters.last_stand
-	out.ask(tuning.last_stand_id, 1.0 if meters.last_stand and not meters.dead else 0.0)
+	out.ask(tuning.last_stand_id, _last_stand())
 	# Each value is read every frame, so one that fell while they were down is not told as they get up.
 	var hungry: bool = _hunger.observe(meters.hunger)
 	var hurt: bool = _health.observe(meters.health)
@@ -169,6 +195,20 @@ func _step_meters() -> void:
 	for pair: Array in [[hurt, tuning.health_id], [winded, tuning.winded_id], [dizzy, tuning.sunstroke_id], [hungry, tuning.hunger_id], [tired, tuning.tired_id]]:
 		if pair[0]:
 			_warn(pair[1])
+
+
+# How loud the seconds this player has left to save themselves are: alone, or recien-llegao on the ground with nobody
+# standing who could come (UsePlan.may_stand_self), where there are many of them. Nobody drinks at sea, in the
+# guard's hands or while the scene of a party that was caught plays.
+func _last_stand() -> float:
+	var meters: SurvivalMeters = _body.meters
+	if meters.dead or _body.captive or _body.taken:
+		return 0.0
+	if meters.last_stand:
+		return 1.0
+	if not meters.downed or session.off_island(local_peer) or not UsePlan.may_stand_self(_body, session):
+		return 0.0
+	return 1.0 if meters.downed_time_left_s <= tuning.last_stand_loud_s else tuning.last_stand_far
 
 
 func _step_wounds() -> void:
@@ -186,6 +226,41 @@ func _step_wounds() -> void:
 		if (was & (1 << status)) != 0 and (now & (1 << status)) == 0:
 			out.play(tuning.better_id)
 			return
+
+
+# lo-callado: what turns is told by kind and not by slot, because stacks move; and only while no more of it came in,
+# because old food picked up or handed over was old already. What is tied up in a bundle no fly can get at.
+func _step_food(delta: float) -> void:
+	_fly_s = maxf(_fly_s - delta, 0.0)
+	if not is_instance_valid(_body) or _body.inventory == null:
+		return
+	var bag: Inventory = _body.inventory
+	var now: Dictionary[StringName, Vector2i] = {}
+	for slot: InventorySlot in bag.slots:
+		if not slot.is_empty() and bag.spoils(slot.item_id):
+			var had: Vector2i = now.get(slot.item_id, Vector2i.ZERO)
+			now[slot.item_id] = Vector2i(had.x + slot.count, maxi(had.y, Spoilage.state(bag.item_for(slot.item_id), slot)))
+	var turned: int = Spoilage.State.FRESH
+	for id: StringName in now:
+		if _food.has(id) and now[id].y > _food[id].y and now[id].x <= _food[id].x:
+			turned = maxi(turned, now[id].y)
+	_food = now
+	if turned == Spoilage.State.FRESH or _fly_s > 0.0 or not _settled() or _somebody_lies():
+		return
+	_fly_s = tuning.turned_gap_s
+	out.play(tuning.turned_id, 0.0, 0.0, tuning.rotten_pitch if turned == Spoilage.State.PODRIDO else 1.0)
+
+
+# Whether anybody is down or, with `or_dead`, dead: no fly makes a joke of that.
+func _somebody_lies(or_dead: bool = true) -> bool:
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if not is_instance_valid(body):
+			continue
+		var meters: SurvivalMeters = body.meters
+		if or_dead if meters.dead else (meters.downed or meters.last_stand):
+			return true
+	return false
 
 
 # One warning at a time, each once.
@@ -240,6 +315,7 @@ func _tell_standing(peer: int, body: PlayerBody, now: int) -> void:
 			if change > 0:
 				out.play(tuning.self_down_id if own else tuning.mate_down_id, 0.0, side)
 		Standing.DEAD:
+			_mourned_s = _now_s
 			out.play(tuning.died_id, 0.0 if own else tuning.mate_db, side)
 		Standing.UP:
 			if not own or _now_s - _promise_s > PROMISE_S:
@@ -251,6 +327,28 @@ func _on_died(peer: int) -> void:
 	var body: PlayerBody = session.body(peer) if is_instance_valid(session) else null
 	if is_instance_valid(body):
 		_tell_standing(peer, body, Standing.DEAD)
+
+
+# A friend who says nothing and is then given up is one signal lost, and a kept place taken again is one signal back.
+# Whoever is taken out of the run while away makes no sound: nobody came back.
+func _step_signals() -> void:
+	var here: Array[int] = []
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if not is_instance_valid(body):
+			continue
+		here.append(peer)
+		var own: bool = peer == local_peer
+		var away: bool = body.net.waits_for_host() if own else session.is_dropped(peer) or session.is_silent(peer)
+		var change: float = _signal.observe(peer, 1.0 if away else 0.0, _now_s)
+		if change != 0.0:
+			out.play(tuning.signal_gone_id if change > 0.0 else tuning.signal_back_id, 0.0, 0.0 if own else out.bearing(body.global_position))
+	_signal.keep_only(here)
+
+
+# They come back under a new peer id, and are still the friend who was gone.
+func _on_rebound(old_peer: int, new_peer: int, _of: PlayerBody) -> void:
+	_signal.move(old_peer, new_peer)
 
 
 func _step_companions() -> void:
@@ -294,6 +392,11 @@ func _step_keepers() -> void:
 		_album = album
 		if album != null:
 			album.first_seen.connect(_on_news.bind(tuning.animal_id).unbind(2))
+	var plants: IdentifyKeeper = IdentifyKeeper.find(session)
+	if plants != _plants:
+		_plants = plants
+		if plants != null:
+			plants.identified.connect(_on_identified)
 	var libreta: LibretaKeeper = LibretaKeeper.of(session)
 	var card: LibretaCard = libreta.card if libreta != null and is_instance_valid(libreta.card) else null
 	if card != _card:
@@ -306,17 +409,53 @@ func _on_page(_header: String, _text: String) -> void:
 	_page_in = true
 
 
+# recien-llegao: the libreta says from now on that a keepsake is won ("Ya está"), and nothing else tells. It waits for the
+# deed's own sound, for whoever is on the ground and for the guards' scene, and then for the sound that ends those.
+# Nobody cheers over a death: a record that falls on one is left to the libreta.
+func _step_record() -> void:
+	if _now_s >= _look_s:
+		_look_s = _now_s + tuning.record_every_s
+		var keeper: RecuerdosKeeper = RecuerdosKeeper.of(session)
+		var now: Array[StringName] = keeper.completed() if keeper != null else ([] as Array[StringName])
+		if _settled() and now.any(func(id: StringName) -> bool: return not _records.has(id)):
+			_deed_s = _now_s
+			_clear_s = _now_s
+		_records = now
+	if _deed_s == INF:
+		return
+	if _cheered_s >= _deed_s - tuning.record_after_s or _mourned_s >= _deed_s - tuning.mourn_s:
+		_deed_s = INF
+	elif _somebody_lies(false) or _in_scene():
+		_clear_s = _now_s
+	elif _now_s - _clear_s >= tuning.record_after_s:
+		_deed_s = INF
+		out.play(tuning.record_id, tuning.record_db)
+
+
+# Whether the scene of a party that was caught plays.
+func _in_scene() -> bool:
+	var scene: CaptureScene = CaptureScene.of(session)
+	return scene != null and scene.playing
+
+
+# lo-callado: `said`: named just now, and not known from before (a profile's plants, what a joiner is told).
+func _on_identified(_item_id: StringName, said: bool) -> void:
+	if said:
+		_on_news(tuning.plant_id)
+
+
 func _on_favour(_npc_id: StringName, done: bool) -> void:
 	if done:
+		_cheered_s = _now_s
 		_on_news(tuning.favour_id)
 
 
 func _on_later_favour(_npc_id: StringName, _quest_id: StringName, done: bool) -> void:
-	if done:
-		_on_news(tuning.favour_id)
+	_on_favour(_npc_id, done)
 
 
 func _on_feat(key: StringName) -> void:
+	_cheered_s = _now_s
 	_on_news(tuning.boss_id if tuning.boss_feats.has(key) else tuning.feat_id)
 
 

@@ -3,7 +3,8 @@ extends Node2D
 ## anima (ui-shell "Ánima marks"): what the living see of a dead teammate's help, drawn in the
 ## world on every peer from the session's `anima_shown`: a faint pale ring where they point, a
 ## cold gust of pale streaks blowing from a threat across the spot they warn at (with a quiet
-## cue), and a small puff where a nudged item came to rest. Each fades in a couple of seconds. It
+## cue), and a small puff where a nudged item came to rest. al-lado: a point and a nudge have a soft
+## cue of their own, from where the mark is. Each fades in a couple of seconds. It
 ## also draws the local dead player's own cursor, which nobody else sees. It lives under the
 ## session, reads only what the host sent, and changes nothing. Drawing only.
 
@@ -23,6 +24,9 @@ var marks: Array[Dictionary] = []
 var cursor_at: Vector2 = Vector2.ZERO
 var cursor_shown: bool = false
 
+## Plays the two marks that have a place, around this peer's player.
+var out := CueOut.new()
+
 var _session: CoopSession = null
 
 
@@ -36,6 +40,7 @@ static func of(session: CoopSession) -> AnimaView:
 		view.name = NODE_NAME
 		view.z_index = Z
 		view._session = session
+		view.out.bind(session, session.multiplayer.get_unique_id())
 		session.add_child(view)
 		session.anima_shown.connect(view.show_mark)
 	return view
@@ -48,6 +53,11 @@ func show_mark(_peer_id: int, act: int, at: Vector2, to: Vector2) -> void:
 	marks.append({"act": act, "at": at, "to": to, "age_s": 0.0})
 	if act == Anima.Act.WARN:
 		PromiseMark.play_cue(tuning.gust_cue)
+	elif act == Anima.Act.POINT:
+		out.place(tuning.point_cue, _session.to_global(at))
+	elif act == Anima.Act.NUDGE:
+		# Where the thing came to rest, which is where the puff is drawn.
+		out.place(tuning.nudge_cue, _session.to_global(to))
 	queue_redraw()
 
 

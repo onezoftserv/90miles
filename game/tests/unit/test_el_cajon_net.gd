@@ -116,6 +116,9 @@ func test_a_client_stows_and_takes_through_the_host() -> void:
 	assert_true(await wait_until(func() -> bool: return _cocos_in(host) == 2, TIMEOUT_S), "the host's locker holds them")
 	assert_true(await wait_until(func() -> bool: return _cocos_in(client) == 2, TIMEOUT_S), "and the client's copy")
 	assert_eq(host.body(me).inventory.count_id(COCO), 0, "out of the client's player's inventory")
+	# 2026-12-23, change que-no-canse: a guest knows a row will give something before the host has answered, for its sound.
+	assert_true(_raft(client).locker.gives(client.body(me), 0), "it fits in the bag")
+	assert_false(_raft(client).locker.gives(client.body(me), 1), "an empty slot")
 	assert_true(hud.cajon_panel.choose(1), "the take is sent")
 	assert_true(await wait_until(func() -> bool: return host.body(me).inventory.count_id(COCO) == 2, TIMEOUT_S), "back on the client's player")
 	assert_true(await wait_until(func() -> bool: return _cocos_in(client) == 0, TIMEOUT_S), "and the locker is empty everywhere")

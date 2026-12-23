@@ -45,7 +45,7 @@ While a body works, what it works with SHALL be drawn in its hands, up before ea
 - **THEN** their hands work and hold nothing
 
 ### Requirement: What is made shows on the bench
-While a player crafts at a bench, every peer SHALL draw over the bench what is being made: its shape on a sheet, which fills with the thing's own picture from the bottom as the work goes, and the bench SHALL tick with chips and a wobble as other work does, with no sound yet: neither its own nor the work radio. When it is done the thing SHALL fly from there to the maker's hands, unless there was no room for it and it lies at their feet. Players at one bench SHALL each have their own sheet, side by side. A recipe a peer does not know SHALL show nothing. The craft itself, its time and its cost do not change. The same with exactly 1 player, offline.
+While a player crafts at a bench, every peer SHALL draw over the bench what is being made: its shape on a sheet, which fills with the thing's own picture from the bottom as the work goes, and the bench SHALL tick with chips and a wobble as other work does (how it is heard: `a-su-tiempo`). When it is done the thing SHALL fly from there to the maker's hands, unless there was no room for it and it lies at their feet. Players at one bench SHALL each have their own sheet, side by side. A recipe a peer does not know SHALL show nothing. The craft itself, its time and its cost do not change. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a snare
 - **GIVEN** a 1-player run, offline, with driftwood and a rope at a bench

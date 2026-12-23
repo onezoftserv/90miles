@@ -76,6 +76,9 @@ const ALERT_SHARE: float = 0.25
 var local_peer: int = 0
 var text: CrossingText = CrossingText.standard()
 
+## recien-llegao: the line on show, whole, or "" (SeaSigns, for whoever at sea says it).
+var shown_line: String = ""
+
 ## las-manos-libres: the job the row names to a viewer with nothing to do.
 var jobs: CrossingJobs = CrossingJobs.new()
 
@@ -607,6 +610,7 @@ func _refresh() -> void:
 	if not shown:
 		_line_panel.visible = false
 		_line.visible = false
+		shown_line = ""
 		return
 	var open: int = crossing.leaks.count_on(0) if not crossing.is_board_route() else crossing.leaks.count_on(_viewer())
 	if open > _known_leaks:
@@ -657,6 +661,7 @@ func _refresh() -> void:
 	Letra.dress(_line)
 	_line.text = "\n".join(rows)
 	_line_panel.visible = not said.is_empty()
+	shown_line = said
 	_line.visible = _line_panel.visible
 	_place_line()
 	_track.queue_redraw()
