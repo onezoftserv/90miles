@@ -54,6 +54,8 @@ One player opens "Host a game", copies the invitation and sends it. The rest pas
 
 In the same house, let the game through when Windows asks about the network. From different houses, the host opens "From another house", presses "Open to the internet" and then copies the invitation: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand, and if that house can't, let a friend host. And yes, we know: more paperwork.
 
+Let whoever has the best internet host: three friends need about 1 Mbit/s of upload. The rest can join on any home line or on phone data. It plays best up to about 150 ms of ping to the host, and up to 300 it's still playable.
+
 ## When something breaks
 
 Something will, like everything else in this life. Open "Settings", then "Report a problem", press "Copy" and paste it down here, with what you were doing. In it are the version, what computer you have, the island and what you had on you. Your name and address are not. The game sends nothing on its own: the only *chivato* (snitch) here is you.

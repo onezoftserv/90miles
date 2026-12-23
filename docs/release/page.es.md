@@ -52,6 +52,8 @@ Uno entra en «Hospedar partida», copia la invitación y la manda. Los demás l
 
 En la misma casa, dale permiso al juego cuando Windows pregunte por la red. Desde casas distintas, el que hospeda entra en «Desde otra casa», le da a «Abrir por internet» y después copia la invitación: el juego le pide al router que los deje entrar. Si el router no quiere, ahí mismo dice cómo hacerlo a mano, y si en esa casa no se puede, que hospede otro. Y sí, sabemos que es un trámite.
 
+Que hospede el que mejor internet tenga: pa' tres socios hace falta más o menos 1 Mbit/s de subida. Los demás se unen con cualquier internet de casa o con los datos del teléfono. Donde mejor va es hasta unos 150 ms de ping con el que hospeda, y hasta 300 se deja jugar.
+
 ## Si algo se rompe
 
 Se va a romper algo, como to' en esta vida. Entra en «Ajustes», «Contar un fallo», dale a «Copiar» y pégalo aquí abajo, con lo que estabas haciendo. Ahí va la versión, qué computadora tienes, la isla y lo que llevabas encima; tu nombre y tu dirección, no. El juego no manda na' por su cuenta: aquí el único chivato eres tú.
