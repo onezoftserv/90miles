@@ -23,7 +23,10 @@ func _by_every_item(thief: Creature, raider: bool) -> WorldItem:
 		var item := node as WorldItem
 		if item == null or item.count <= 0 or item.is_queued_for_deletion() or not rig.world.is_food(item.item_id):
 			continue
-		if raider and (rig.world.in_water(item.position) or rig.world.on_raft(item.position) or RaidLights.near(rig.world, item.position, 1.5 * TILE)):
+		# al-agua-no-se-meten: neither goes into the water for it.
+		if rig.world.in_water(item.position):
+			continue
+		if raider and (rig.world.on_raft(item.position) or RaidLights.near(rig.world, item.position, 1.5 * TILE)):
 			continue
 		var lit := false
 		for fire: Node2D in rig.world.lit_fires():
@@ -39,7 +42,7 @@ func test_crabs_and_raiders_choose_the_same_food() -> void:
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 11
 	var ids: Array[StringName] = [&"coco", &"driftwood", &"coco", SHINY_THING]
-	for i: int in 24:
+	for i: int in 48:
 		rig.pickup(ids[i % ids.size()], 1 + i % 2, Vector2i(dice.randi_range(0, 9), dice.randi_range(0, 29)))
 	rig.fire(Vector2i(4, 18))
 	var crab := rig.creature(&"land_crab", Vector2i(4, 14))

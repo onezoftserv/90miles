@@ -24,6 +24,7 @@ Drawn before anything is built, so that whoever builds a change of v2 decides no
 | `y-la-balsa-otra-vez` | [y-la-balsa-otra-vez.md](y-la-balsa-otra-vez.md), [the booby](boba.md) | `vara`, `carnada`, `rolos`, `rastro`, `boba`, `nido_boba`, `seagull_laugh`; one look |
 | `mas-letra-chiquita` | [mas-letra-chiquita.md](mas-letra-chiquita.md) | `rompientes` |
 | `un-pasito-al-fondo` | [un-pasito-al-fondo.md](un-pasito-al-fondo.md) | `bultos`, `bultos_flota`, `maletin`, `recado`, `raya`; four looks |
+| `los-logros` | [los-logros.md](los-logros.md) | `logros` |
 
 Each page has its boards, a table of cells (where in the sheet, what it stands on, frames, what goes over and under, whether it may be flipped), the rows that copy it into the game, what the code has to give, what is easy to undo by mistake, and what was decided. A sheet's PNG is in `sheets/`, a person's heads and clothes in `sheets/people/`, the `.tres` files in `data/`.
 

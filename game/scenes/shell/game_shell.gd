@@ -2055,7 +2055,9 @@ static func waiting_text(run_session: CoopSession) -> String:
 			names.append(shown)
 	if names.is_empty():
 		return ""
-	return Habla.t("En la orilla. Esperando a: %s") % ", ".join(names)
+	# con-la-patrulla-encima: whoever the cutter rammed reached no shore.
+	var held: bool = own.taken or own.captive
+	return Habla.t("Te tiene la patrulla. Esperando a: %s" if held else "En la orilla. Esperando a: %s") % ", ".join(names)
 
 
 func _make_wait_label() -> Label:

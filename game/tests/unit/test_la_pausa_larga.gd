@@ -193,6 +193,18 @@ func test_a_capture_goes_on() -> void:
 	assert_true(CaptureScene.of(_shell.session).playing)
 
 
+# con-la-patrulla-encima: rowed away, the player has left the island too, and it is the patrol that won't let go.
+func test_whoever_is_rowed_away_reads_about_the_patrol_and_not_about_the_sea() -> void:
+	_shell.start_solo()
+	await _to_island_two()
+	var body := _body()
+	CaptureRules.capture(body, body, (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol)
+	CaptureScene.of(_shell.session).on_rowed_out([body] as Array[PlayerBody], body.global_position)
+	assert_true(body.left_island or body.taken or body.captive)
+	assert_eq(_kept().why_not(), RunSaveKeeper.CAUGHT)
+	await wait_process_frames(4)
+
+
 func test_another_copy_of_the_game_has_the_run() -> void:
 	_shell.start_solo()
 	_kept().save()

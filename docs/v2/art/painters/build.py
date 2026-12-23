@@ -15,7 +15,7 @@ ROUNDS = (
     ("vecinos", "balsa", "felo", "amarillo", "lata", "caimos_golf", "caimos_marina", "caimos_ventanita",
      "caimos_perros", "luces", "vuelven", "pasajeros", "caimos_piscina", "caimos_cola", "caimos_pelicula",
      "caimos_quince", "luces_a", "luces_b", "rompientes"),
-    ("venta", "animales", "merengue", "pasito", "sitios_a"),
+    ("venta", "animales", "merengue", "pasito", "sitios_a", "logros"),
     ("todos",),
 )
 

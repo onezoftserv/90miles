@@ -28,7 +28,7 @@
 ## 5. Tests
 
 - [ ] 5.1 `test_la_clave.gd`: the list (256, the hash, 4 to 10 letters, `a-z`, no two one letter apart); a round trip over 5,000 numbers and the ends (1, 2^32 - 1); every row of the table in the spec; `El niño` typed with ñ, with n and with a loose accent; the message in both languages read back.
-- [ ] 5.2 `test_la_clave_solo.gd` (exactly 1 player, offline, through the shell): typed, pasted whole, with a slip, as a phrase; the oficio still chosen; the same islands as the run that gave the words; it does not count; "Otra vez" the same, "Jugar solo" another; copied from the menu and from the summary.
+- [ ] 5.2 `test_la_clave_solo.gd` (exactly 1 player, offline, through the shell): typed, pasted whole, with a slip, as a phrase; the oficio still chosen; the same islands as the run that gave the words; it does not count; "Otra vez" the same, "Jugar a solas" another; copied from the menu and from the summary.
 - [ ] 5.3 `test_la_clave_net.gd`: a host with two clients in the lobby puts a clave and takes it off; the clients read it; the three play the same islands; the client's button does not exist; seats and looks stay when a clave is put in and taken out after an "Otra vez" and when the join requests arrive in the other order; a party that has not played never reads «Otro viaje con el mismo grupo.»
 - [ ] 5.4 `test_el_mando_entero.gd` (the window with a gamepad alone), `test_menu_windows.gd` (its list), `test_run_menu.gd`, `test_run_summary.gd`, `test_summary_gate.gd`.
 - [ ] 5.5 Import, smoke and GUT pass.

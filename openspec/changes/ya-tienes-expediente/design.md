@@ -48,15 +48,18 @@ Tried in a copy of the game with the run bot, alone, run numbers 1 to 20, each a
 | --- | --- | --- | --- |
 | Careful, today | 16 of 20 | 2 | |
 | Careful, never hides | 15 of 20 | 7 | 2.7 |
-| Careful, leaves its work and hides each time | 9 of 20 | 9 | 1.2 |
+| Careful, leaves its work and hides each time, the drone's old circle of 18 s | 9 of 20 | 9 | 1.2 |
+| The same, a circle of 12 s | 12 of 20 | 8 | 1.3 |
 | Middling, today | 7 of 20 | 7 | |
 | Middling, never hides | 5 of 20 | 18 | 2.9 |
+| Middling, hides each time, 18 s | 5 of 20 | 10 | 1.2 |
+| The same, 12 s | 6 of 20 | 11 | 1.3 |
 
 And what the raft lost on a crossing: careful 19 with no cutter, 26 with one, 44 with two; middling 32, 64 and 43.
 
 Without the pushed piece, and with the sea cleared as today, all ten trips of ten landed: the cutter was a present. With it a photo is a price, and it is as high as it can go, for the middling bot lands five of twenty and is taken aboard nearly once a trip. That is what the 3 is for: whoever does not know it yet meets two cutters with nowhere to paddle. Whoever ties down in time loses one landing of twenty, so it goes on Saturdays.
 
-Hiding came out as the worse play, and that is the one thing here to look at again: 25 s each time under a tree, seven minutes more ashore a trip, five of eleven deaths by thirst. A person mends, eats or ties something meanwhile and the bot only waits, so part of it is the bot; the shorter circle is the other part, and it is not tried. The honest advice, and what the captions say by counting: let one go, and hide from the second. The first crossing took 1 careful player of 20 and 5 middling ones, some ten minutes each, which is why its opening line says what to do.
+Hiding came out as the worse play for a careful player, and that is the one thing here to look at again: with the old circle, 25 s each time under a tree, seven minutes more ashore a trip, five of eleven deaths by thirst. A person mends, eats or ties something meanwhile and the bot only waits, so part of it is the bot. The shorter circle is the other part: tried on the same twenty trips it gave back three landings of the six that hiding had cost, for the same photos. A middling player loses nothing by hiding, and is taken aboard about half as often. The honest advice, and what the captions say by counting: let one go, and hide from the second. The first crossing took 1 careful player of 20 and 5 middling ones, some ten minutes each, which is why its opening line says what to do.
 
 ## References
 
