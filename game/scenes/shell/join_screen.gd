@@ -72,6 +72,7 @@ func paste() -> void:
 	var read: Dictionary = NetPeers.read_address(copied)
 	if read["slip"] != NetPeers.Slip.NONE:
 		_show_status(NOTHING_TO_PASTE, true)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return
 	address_field.text = _held_address(copied)
 	_show_status("", false)
@@ -102,6 +103,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## and "Conectar" tries again.
 func show_failed(text: String = FAILED) -> void:
 	_show_status(text if not text.is_empty() else FAILED, true)
+	MenuSounds.say(MenuSoundTuning.Said.NO_ANSWER)
 	address_field.editable = true
 	connect_button.disabled = false
 	paste_button.disabled = false
@@ -126,6 +128,7 @@ func _try() -> void:
 	var parsed := parse_address(address_field.text)
 	if not String(parsed["error"]).is_empty():
 		_show_status(parsed["error"], true)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return
 	_show_status(CONNECTING, false)
 	# What is being tried stays readable, and "Volver" is the one thing left to press.

@@ -252,6 +252,7 @@ func _on_pressed(id: StringName) -> void:
 func pick(id: StringName) -> void:
 	if is_locked(id):
 		describe(id)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return
 	if not GameState.content.has_entry(CONTENT_TYPE, id):
 		return

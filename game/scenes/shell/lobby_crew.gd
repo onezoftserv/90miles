@@ -36,6 +36,11 @@ func show_crew(looks: Array[Array]) -> void:
 	queue_redraw()
 
 
+## Who stands at each seat, left to right: "look slot|pinta", empty where nobody does.
+func shown() -> PackedStringArray:
+	return _shown
+
+
 ## The figures aboard, left to right.
 func figures() -> Array[AnimatedSprite2D]:
 	var found: Array[AnimatedSprite2D] = []

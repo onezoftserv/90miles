@@ -5,6 +5,11 @@ extends Resource
 
 const STANDARD_PATH: String = "res://resources/menu_sounds.tres"
 
+## What a screen says that no button of its own does (MenuSounds.say): it can't be done, nobody answers the join,
+## the run is kept, the host's line drops, the host calls everybody to another trip, whoever was waited for has gone,
+## something asked for came true, a key is taken, and never mind.
+enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK }
+
 @export_group("Buttons")
 ## The highlight goes to another button; a button, a switch, a step of a slider; and back or cancel.
 @export var move_id: StringName = &"ui_move"
@@ -20,11 +25,22 @@ const STANDARD_PATH: String = "res://resources/menu_sounds.tres"
 ## The highlight only ticks this soon after a key, a stick or the mouse moved it (a screen that opens on its first
 ## button says nothing).
 @export var move_within_s: float = 0.12
+## And with a direction held, no more often than this.
+@export var move_gap_s: float = 0.08
 
 @export_group("Paper")
 @export var map_open_id: StringName = &"map_open"
 @export var map_close_id: StringName = &"map_close"
 @export var page_id: StringName = &"page_turn"
+## A sign or a note is put down; another line is written on the landing card.
+@export var note_shut_id: StringName = &"note_shut"
+@export var line_id: StringName = &"pencil_line"
+## The storyteller's card comes up on the HUD: heard `card_wait_s` after it, and only if nothing with a caption, nor
+## any of `card_spoken_for`, was heard since `card_news_s` before it.
+@export var card_id: StringName = &"card_in"
+@export var card_wait_s: float = 0.25
+@export var card_news_s: float = 0.4
+@export var card_spoken_for: Array[StringName] = []
 
 @export_group("Windows of the run")
 ## A window of choices opens on the HUD (a talk that asks, a trade, a lock).
@@ -35,6 +51,22 @@ const STANDARD_PATH: String = "res://resources/menu_sounds.tres"
 @export var seat_in_id: StringName = &"seat_in"
 @export var seat_out_id: StringName = &"seat_out"
 @export var begin_id: StringName = &"begin_trip"
+## A friend who changes their look says a syllable, this long after they settle on it.
+@export var look_after_s: float = 0.6
+
+@export_group("What the screens say")
+@export var refused_id: StringName = &"refuse"
+@export var no_answer_id: StringName = &"no_answer"
+@export var kept_id: StringName = &"run_kept"
+@export var dropped_id: StringName = &"line_dropped"
+@export var called_id: StringName = &"guamo"
+@export var done_id: StringName = &"keepsake_pick"
+## "Sonido": what each volume is heard by as it is turned, by GameSettings' names; one that is not here has the
+## button's own. The voices are the player's own instrument. In `only_waiting` the run's own is frozen with it, and
+## over the title there is no need.
+@export var samples: Dictionary[StringName, StringName] = {}
+@export var voices_part: StringName = &"voices"
+@export var only_waiting: Array[StringName] = []
 
 @export_group("The summary")
 ## Each thing won as the summary brings it out, each a little higher; and the big one, for an ending read for the
@@ -56,9 +88,31 @@ func sound_of(prize: RunPrize) -> StringName:
 	return prize_big_id if prize.kind == RunPrize.Kind.ENDING or prize.kind == RunPrize.Kind.OFICIO else prize_id
 
 
+## The sound of what a screen says.
+func said_id(what: Said) -> StringName:
+	match what:
+		Said.REFUSED:
+			return refused_id
+		Said.NO_ANSWER:
+			return no_answer_id
+		Said.KEPT:
+			return kept_id
+		Said.DROPPED:
+			return dropped_id
+		Said.CALLED:
+			return called_id
+		Said.LEFT:
+			return seat_out_id
+		Said.DONE:
+			return done_id
+		Said.TAKEN:
+			return toggle_id
+	return back_id
+
+
 ## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	if move_within_s <= 0.0 or level_after_s < 0.0 or prize_gap_s <= 0.0 or prize_step < 0.0:
+	if minf(minf(move_gap_s, card_wait_s), minf(card_news_s, look_after_s)) < 0.0 or move_within_s <= 0.0 or level_after_s < 0.0 or prize_gap_s <= 0.0 or prize_step < 0.0:
 		found.append("its times and steps must not be below 0")
 	return found

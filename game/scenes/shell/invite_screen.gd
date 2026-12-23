@@ -40,6 +40,8 @@ var port: int = NetPeers.DEFAULT_PORT
 var copy: Callable = DisplayServer.clipboard_set
 
 var _router: RouterPort = null
+# The router was asked and has not answered yet.
+var _asking: bool = false
 # The status line's look when it is not an error: paper's, or the run's.
 var _calm_style: StringName = &"PanelLabel"
 
@@ -94,6 +96,10 @@ func _on_router_pressed() -> void:
 func _show_router() -> void:
 	var now: RouterPort.State = _router.state
 	var open: bool = now == RouterPort.State.OPEN
+	# It answers seconds after the press, when nobody may be looking.
+	if _asking and now != RouterPort.State.ASKING and now != RouterPort.State.CLOSED:
+		MenuSounds.say(MenuSoundTuning.Said.DONE if open else MenuSoundTuning.Said.REFUSED)
+	_asking = now == RouterPort.State.ASKING
 	router_line.text = OPEN_BLIND if open and _router.address.is_empty() else ROUTER_LINES[now]
 	router_button.text = CLOSE_IT if open else OPEN_IT
 	router_button.disabled = now == RouterPort.State.ASKING
@@ -119,6 +125,7 @@ func give() -> bool:
 		wrong = INSIDE
 	if not wrong.is_empty():
 		_say(wrong, ERROR_STYLE)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return false
 	# A router may give the game another port on the outside; the one written wins.
 	var outside: int = port

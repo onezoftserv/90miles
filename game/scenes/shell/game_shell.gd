@@ -607,6 +607,7 @@ func _begin_party_run() -> void:
 			alive = alive or (peer_id != CoopSession.HOST_ID and not row["dead"])
 		if not alive:
 			(screen as LobbyScreen).show_line(LobbyScreen.NOBODY_ALIVE)
+			MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 			return
 	session.begin_run()
 
@@ -721,6 +722,7 @@ func _show_host_failure() -> void:
 		return
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
 	title.show_error(text if not text.is_empty() else Habla.t(HOST_FAILED) % port)
+	MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
 # Hosting failed after the request returned: back to the title, which says why.
@@ -798,6 +800,7 @@ func _on_host_lost() -> void:
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
+		MenuSounds.say(MenuSoundTuning.Said.LEFT)
 		_backdrop.visible = true
 		_end_run.call_deferred()
 		return
@@ -808,6 +811,8 @@ func _on_host_lost() -> void:
 	if hud != null and hud.pause_menu != null:
 		hud.pause_menu.resume()
 	flow = Flow.HOST_LOST
+	play_shell_music(flow)
+	MenuSounds.say(MenuSoundTuning.Said.KEPT if session != null and session.put_away else MenuSoundTuning.Said.DROPPED)
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
 	host_lost_screen.back_requested.connect(_leave_host_lost)
@@ -962,6 +967,7 @@ func _on_rematch_called() -> void:
 	if session == null or session.multiplayer.is_server():
 		return
 	_rematch_lobby = true
+	MenuSounds.say(MenuSoundTuning.Said.CALLED)
 	_on_joining()
 	show_lobby(false)
 
@@ -980,6 +986,7 @@ func _abandon() -> void:
 func _leave_for_later() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null and saving.leave():
+		MenuSounds.say(MenuSoundTuning.Said.KEPT)
 		if saving is PartySaveKeeper:
 			# The word that the run is kept gets there before the connection closes.
 			var until_s: float = clock.call() + PUT_AWAY_S
@@ -991,6 +998,7 @@ func _leave_for_later() -> void:
 			back_to_title()
 	elif hud != null:
 		hud.notice.show_line(RunSaveKeeper.REFUSED)
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
 ## Ends the run (if any), cancels a host or join under way, goes offline and shows the title.
