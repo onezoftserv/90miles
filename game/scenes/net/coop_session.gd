@@ -2517,14 +2517,6 @@ func show_call(speaker: Node2D, text: String) -> void:
 	call_shown.emit(speaker, text)
 
 
-## la-otra-salida: takes away what `speaker` is saying, and what waited to be said after it.
-func hush(speaker: Node2D) -> void:
-	var said := speaker.get_node_or_null(NodePath(BUBBLE_NAME))
-	if said != null:
-		speaker.remove_child(said)
-		said.queue_free()
-
-
 ## Puts `text` over `speaker` (replacing a bubble already there) and plays `voice` if given.
 func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_s: float = SpeechBubble.SHOW_S) -> SpeechBubble:
 	var old := speaker.get_node_or_null(NodePath(BUBBLE_NAME))

@@ -7,12 +7,14 @@ Every way off the islands was taken by hand, key by key. With the lighthouse kee
 - With no raft begun, a boat or an animal somebody has begun to free, feed or mend is the goal: "La lancha: 1/4 clavos", then "Lleva to' pa' la lancha".
 - With no raft built, one that is ready to leave is the goal: "Vete en la lancha". It waits for the hurricane and for the dark as the raft's does.
 - The arrow leads there instead of to the raft.
-- Setting off takes the island's hints and the player's bubble off the screen: "La flecha al lao de la balsa dice pa' dónde" and "Una cangrejera" were still up in the open sea.
-- A raft with a sail says at the launch whether there is a breeze for it.
+- Setting off takes the island's hints off the screen: "La flecha al lao de la balsa dice pa' dónde" was still up in the open sea.
+- A raft with a sail says at the launch whether there is a breeze to go faster with. It pulls without one.
+- With such a way ready by day under the patrol's eyes, a player can lie down and wait for the dark, as beside the raft, and nobody is told to sleep by a fire when they could leave.
 
 ## Capabilities
 ### Modified Capabilities
 - `ui-shell`: the goal row and its arrow follow another way off.
+- `survival-meters`: waiting for the dark with another way off ready.
 
 ## Impact
-`objective.gd`, `way_out.gd`, `run_hud.gd`, `interact_prompt.gd`, `route_words.gd`, `notice_pages.gd`, `coop_session.gd`, `crossing.gd`, `hud_text.gd`, `hud_text.tres`. Read from what every peer already has; nothing new is sent.
+`objective.gd`, `way_out.gd`, `run_hud.gd`, `interact_prompt.gd`, `route_words.gd`, `notice_pages.gd`, `rest_keeper.gd`, `hud_text.gd`, `hud_text.tres`. Read from what every peer already has; nothing new is sent.

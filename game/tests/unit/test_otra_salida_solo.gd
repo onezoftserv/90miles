@@ -89,6 +89,87 @@ func test_a_raft_already_begun_stays_the_goal_until_the_launch_floats() -> void:
 	assert_eq(_goal().step, S.WAY_LEAVE, "but a launch that floats beats half a raft")
 
 
+func test_the_first_stage_whole_in_the_bag_keeps_the_raft() -> void:
+	var body := _run([&"raft", &"wreck_repair"] as Array[StringName])
+	routes.share_care(&"wreck_repair", true, 0, false)
+	body.inventory.add(&"inner_tube", 1)
+	assert_eq(_goal().step, S.WAY_FIX, "one tube is no raft")
+	var site := session.get_node(Objective.RAFT_SITE_NAME) as BuildSite
+	var missing: Dictionary[StringName, int] = site.stage_missing_items()
+	for id: StringName in missing:
+		body.inventory.add(id, missing[id])
+	assert_eq(_goal().line, "Lleva to' pa' la balsa")
+
+
+func test_a_raft_too_worn_to_leave_does_not_hide_a_launch_that_floats() -> void:
+	_run([&"raft", &"wreck_repair"] as Array[StringName])
+	island.beach_raft(18.0)
+	routes.share_care(&"wreck_repair", true, 2, false)
+	assert_eq(_goal().step, S.MEND, "half mended, the raft comes first")
+	routes.share_care(&"wreck_repair", true, 7, false)
+	assert_eq(_goal().line, "Vete en la lancha")
+	(session.get_node(Objective.RAFT_NAME) as Raft).integrity = 80.0
+	assert_ne(_goal().step, S.WAY_LEAVE, "a raft that can leave is the goal")
+
+
+# `count` more friends on the island, as session.body(2) and on.
+func _friends(count: int) -> void:
+	for id: int in range(2, count + 2):
+		var mate := CoopSession.PLAYER_SCENE.instantiate() as PlayerBody
+		mate.name = str(id)
+		mate.climate = session.climate
+		mate.terrain = session.terrain
+		session.players.add_child(mate)
+		session._bodies[id] = mate
+		mate.player_input.enabled = false
+		mate.auto_advance = false
+		for slot: InventorySlot in mate.inventory.slots:
+			slot.clear()
+
+
+func test_a_friend_with_the_nails_is_the_one_told_to_bring_them() -> void:
+	_run([&"raft", &"wreck_repair"] as Array[StringName])
+	_friends(1)
+	routes.share_care(&"wreck_repair", true, 0, false)
+	session.body(2).inventory.add(&"nails", 4)
+	assert_eq(Objective.from(session, 2, island.layout, text, "es").line, "Lleva to' pa' la lancha")
+	assert_eq(_goal().line, text.objective_line(&"awaited_one", "es") % session.player_name(2))
+	assert_ne(_goal().cell, TerrainQuery.NO_CELL, "the arrow still leads to it")
+	_friends(2)
+	session.body(2).inventory.add(&"nails", 4)
+	assert_eq(_goal().line, "Otros traen lo que falta")
+
+
+func test_a_friend_on_the_ground_needs_a_seat_too() -> void:
+	_run([&"raft", &"wreck_repair", &"turtle"] as Array[StringName])
+	_friends(2)
+	routes.share_care(&"turtle", true, 0, false)
+	var site := session.get_node(Objective.RAFT_SITE_NAME) as BuildSite
+	session.body(3).left_island = true
+	assert_not_null(Objective.other_way(session, site), "she carries two")
+	session.body(3).left_island = false
+	var fallen := session.body(3)
+	fallen.meters.downed_time_left_s = 60.0
+	fallen.meters.downed = true
+	assert_null(Objective.other_way(session, site), "but not the three of them")
+	routes.share_care(&"wreck_repair", true, 7, false)
+	var steps: Array[int] = [_goal().step, Objective.from(session, 2, island.layout, text, "es").step]
+	assert_has(steps, S.RAISE, "one of them goes to help")
+	assert_has(steps, S.WAY_LEAVE, "the other reads that the launch is ready: %s" % [steps])
+	assert_eq(_goal("es", false).step, S.GATHER, "the libreta's raft line is not about the friend")
+
+
+func test_the_dark_can_be_waited_for_with_a_launch_that_floats() -> void:
+	_run([&"raft", &"wreck_repair"] as Array[StringName])
+	WeatherManager.sky.start_at(60.0)
+	assert_false(Objective.can_leave(session))
+	assert_eq(Objective.leave_point(session), Objective.launch_point(session))
+	routes.share_care(&"wreck_repair", true, 7, false)
+	assert_true(Objective.can_leave(session), "the night's tip is for whoever has nothing to leave on")
+	assert_eq(Objective.leave_point(session), (routes.sightings[&"wreck_repair"] as RouteSighting).global_position)
+	assert_eq(Objective.leaving_waits(session), _goal().step == S.WAIT_DARK, "the row and the rest read one rule")
+
+
 func test_a_carrier_somebody_wronged_is_no_goal() -> void:
 	_run([&"raft", &"turtle"] as Array[StringName])
 	routes.share_care(&"turtle", true, 0, false)
@@ -123,10 +204,6 @@ func test_what_was_said_of_the_island_stays_on_the_island() -> void:
 	assert_eq(notice.shown_text(), "", "and is gone with the island")
 	assert_eq(words.pages_left(), 0)
 
-	session.show_bubble(body, "Mira esa palma.")
-	session.hush(body)
-	assert_false(body.has_node(NodePath(CoopSession.BUBBLE_NAME)), "so is what they were saying")
-
 
 func test_the_raft_says_whether_there_is_a_breeze_for_its_sail() -> void:
 	_run([&"raft", &"tarp_sail"] as Array[StringName])
@@ -134,9 +211,9 @@ func test_the_raft_says_whether_there_is_a_breeze_for_its_sail() -> void:
 	var raft := session.get_node(Objective.RAFT_NAME) as Raft
 	assert_eq(InteractPrompt.sail_lines(raft, session, text, "es").size(), 0, "no sail, nothing to say")
 	raft.refit([&"raft_vela"] as Array[StringName])
-	assert_eq(InteractPrompt.sail_lines(raft, session, text, "es"), PackedStringArray(["Sin brisa, la vela no jala."]))
+	assert_eq(InteractPrompt.sail_lines(raft, session, text, "es"), PackedStringArray(["Con brisa llegas más rápido."]))
 	session.climate.weather_id = &"brisa"
-	assert_eq(InteractPrompt.sail_lines(raft, session, text, "es"), PackedStringArray(["Hay brisa: sales a vela."]))
+	assert_eq(InteractPrompt.sail_lines(raft, session, text, "es"), PackedStringArray(["Hay brisa: llegas más rápido."]))
 
 
 func test_every_way_that_wants_work_fits_the_row() -> void:

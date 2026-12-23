@@ -2,8 +2,8 @@
 
 ## Decisions
 - **What counts as chosen.** A carrier nobody has touched changes nothing: the raft is the way every island has, and the libreta already lists the others. The first job done on one (bailed out, cut loose, fed) says somebody chose it.
-- **A raft begun stays.** One thing laid on the raft site keeps the raft's goal until the other way is ready, so a teammate who bails out a boat does not take the goal from those who build. A way that is ready beats a raft that is not.
-- **Everybody fits, or it is no goal.** La Vieja carries two. With three pairs of hands ashore the raft stays the goal.
+- **A raft begun stays.** One thing laid on the raft site, or its first stage whole in the party's bags, keeps the raft's goal until the other way is ready. What is carried short of that does not count, so a teammate who bails out a boat does not take the goal from those who build. A way that is ready beats a raft that is not, one too worn to be let go included.
+- **Everybody fits, or it is no goal.** La Vieja carries two. With three alive ashore, one on the ground included, the raft stays the goal.
 - **Same words as the prompt.** The name in the row is the prompt's ("la lancha"), so the two are seen to be one thing.
 - **The libreta's raft line stays the raft's**: that page lists each way on a line of its own.
 

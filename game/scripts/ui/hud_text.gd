@@ -50,7 +50,7 @@ const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_to
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").
 const CLOCK_WORDS: Array[StringName] = [&"dawn", &"morning", &"midday", &"afternoon", &"dusk", &"night", &"day", &"hours", &"minutes"]
-## The objective row's lines (ui-shell "Objective row"), each at most 27 glyphs once filled: a count
+## The objective row's lines (ui-shell "Objective row"), each at most 216 px once filled: a count
 ## ("Arma la balsa: %d/%d %s": have, need, the item's short name), take it all to the raft, work it
 ## ("Dale a la balsa: %d%%"), wait for the dark, the default launch line and at sea.
 const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait", &"way_fix", &"way_back", &"way_leave", &"fallen_wait", &"fallen_drink", &"fallen_dry", &"fallen_sea", &"raise", &"raise_dry", &"awaited_one"]

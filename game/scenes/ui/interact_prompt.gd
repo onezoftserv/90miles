@@ -302,8 +302,8 @@ static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSessio
 	return route_launch_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, player, run_session, words, locale)
 
 
-## la-otra-salida (inventory-hud "The sail and the breeze"): with the sail fitted, on an island that has the
-## crossing under sail, whether the breeze to use it is blowing: a launch without it is by paddle.
+## la-otra-salida (ui-shell "The sail and the breeze"): with the sail fitted, on an island that has the crossing
+## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too.
 static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if raft == null or run_session == null or run_session.climate == null or not raft.fittings.has(SAIL_FITTING):
