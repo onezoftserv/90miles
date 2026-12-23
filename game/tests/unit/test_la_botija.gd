@@ -412,7 +412,9 @@ func test_the_cues_map_the_botijas_noise_to_its_note() -> void:
 	var tuning := CreatureSoundTuning.standard()
 	# Re-pinned 2026-12-22 (los-recuerdos-que-faltan): the casete's crackle and the thrown ball.
 	# Re-pinned 2026-12-22 (la-balsa-suena): the almendrón's engine.
-	assert_eq(tuning.noise_sound_ids, {&"almendron": &"almendron_start", BOTIJA: &"botija_note", &"casete_son": &"radio_sintonia", &"conch_horn": &"guamo", &"pelota_firmada": &"swing", &"pelota": &"swing"} as Dictionary[StringName, StringName])
+	# Re-pinned 2026-12-22 (las-manos-suenan): the maracas, and the living room's wall coming down.
+	# Re-pinned 2026-12-22 (la-guardia-y-los-bichos): the ones who watch, heard as they give a player away.
+	assert_eq(tuning.noise_sound_ids, {&"almendron": &"almendron_start", BOTIJA: &"botija_note", &"casete_son": &"radio_sintonia", &"chivato": &"informer_call", &"comite": &"informer_call", &"conch_horn": &"guamo", &"inspector": &"guard_whistle", &"maracas": &"maracas", &"pared": &"wall_fall", &"pelota_firmada": &"swing", &"pelota": &"swing"} as Dictionary[StringName, StringName])
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
 	assert_not_null(bank.entry(&"botija_note"), "the note is in the bank")
 
@@ -424,5 +426,5 @@ func test_the_host_hears_a_mapped_noise_and_nothing_for_another() -> void:
 	session.events.make_noise(Vector2(40.0, 8.0), 8.0, BOTIJA)
 	assert_eq(heard, [[Vector2(40.0, 8.0), BOTIJA]], "the botija's note, once, at its place")
 	session.events.make_noise(Vector2(40.0, 8.0), 15.0, &"guamo")
-	session.events.make_noise(Vector2(40.0, 8.0), 12.0, &"maracas")
+	session.events.make_noise(Vector2(40.0, 8.0), 12.0, &"fight")
 	assert_eq(heard.size(), 1, "a noise with no sound of its own is told to nobody")

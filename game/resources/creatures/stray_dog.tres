@@ -42,3 +42,8 @@ windup_s = 0.8
 drawn_shape = &"dog"
 spawn_rules = Array[ExtResource("2_rule")]([])
 voice_sound_id = &"dog_bark"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"WANDER>FOLLOW": &"dog_wag",
+&"HUNGRY>FOLLOW": &"dog_wag",
+&"LEAVE>FOLLOW": &"dog_wag"
+})

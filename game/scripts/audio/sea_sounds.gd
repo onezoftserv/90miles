@@ -25,9 +25,11 @@ var tuning: SeaSoundTuning = null
 ## Plays what this notices, around this peer's player.
 var out := CueOut.new()
 
-# The crossing last read (its instance id, 0 for none) and what it showed.
+# The crossing last read (its instance id, 0 for none) and what it showed, and the most its leaks can
+# have drained since its hull last changed.
 var _key: int = 0
 var _at_s: float = 0.0
+var _drained: float = 0.0
 var _value: float = 0.0
 var _broken: bool = false
 var _refloated: bool = false
@@ -90,6 +92,7 @@ func step(delta: float) -> void:
 func _seed(crossing: Crossing) -> void:
 	_key = crossing.get_instance_id()
 	_at_s = crossing.elapsed_s
+	_drained = 0.0
 	var vessel: VesselIntegrity = crossing.vessel_of(local_peer)
 	_value = vessel.value
 	_broken = vessel.broken
@@ -113,6 +116,11 @@ func _seed(crossing: Crossing) -> void:
 func _step_hull(crossing: Crossing) -> bool:
 	var vessel: VesselIntegrity = crossing.vessel_of(local_peer)
 	var was: float = _value
+	# A client's clock runs every frame and hears of its hull once a second.
+	_drained += crossing.tuning.leak_drain_per_s * _leaks.size() * maxf(crossing.elapsed_s - _at_s, 0.0)
+	var drained: float = _drained
+	if vessel.value != was:
+		_drained = 0.0
 	var broke: bool = vessel.broken and not _broken
 	var floats: bool = vessel.refloated and not _refloated
 	_value = vessel.value
@@ -128,14 +136,9 @@ func _step_hull(crossing: Crossing) -> bool:
 		return false
 	elif vessel.value > was + tuning.hit_over:
 		out.play(tuning.mend_id)
-	elif was - vessel.value - _drained(crossing) > tuning.hit_over:
+	elif was - vessel.value - drained > tuning.hit_over:
 		out.play(hit_sound(crossing))
 	return broke
-
-
-# The most the leaks open at the last look can have drained since.
-func _drained(crossing: Crossing) -> float:
-	return crossing.tuning.leak_drain_per_s * maxi(_leaks.size(), crossing.leaks.list.size()) * maxf(crossing.elapsed_s - _at_s, 0.0)
 
 
 ## What a hit on `crossing`'s vessel now sounds like: by the beat that struck it, then by what the vessel is.

@@ -37,6 +37,7 @@ island_finds = Dictionary[StringName, int]({
 vessel = 1
 vessel_integrity = 120
 vessel_kept_on_arrival = false
+tows_raft = true
 duration_s = Vector2(75, 90)
 shark_multiplier = 0.75
 squall_damage_multiplier = 0.75

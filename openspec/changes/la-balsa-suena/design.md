@@ -30,3 +30,8 @@ A lone rider hears all of it: their own strokes, leaks, falls and ropes. Teammat
 
 - **Nobody has listened yet.** Each sound was measured (its loudness over time, where its energy is, how far it is from every other sound of the game) and looked at as a spectrogram by two readers. The owner's demo page gets them.
 - **The motor is heard for a minute and a half.** `RouteData.ride_voice.level_db` lowers it in one place.
+
+## What the second reading changed (2026-12-22)
+
+- On a joiner's screen a raft with two open leaks was struck once a second: the hull arrives once a second and only the last frame's drain was allowed for. What the leaks owe is added up until the hull changes.
+- The windsurf board has no sticks of its own: a rock or a shark on it is heard and written as what it is.

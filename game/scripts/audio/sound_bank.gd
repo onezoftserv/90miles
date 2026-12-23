@@ -29,6 +29,10 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## el-megafono: how far to its side (0 centre to 1) the crossing cutter is heard: its motor while it
 ## is the louder source, its loudhailer and its siren.
 @export_range(0.0, 1.0) var cutter_pan: float = 0.6
+## la-guardia-y-los-bichos: a patrol boat on the island calling out: it has seen somebody (an alert), and any other
+## call (all clear, the hour, the launch reporting in).
+@export var patrol_alert_id: StringName = &"patrol_alert"
+@export var patrol_calm_id: StringName = &"patrol_calm"
 
 @export_group("Low thirst")
 ## thirst_low plays when thirst falls to this or less: the Sed bar's pulse step (MeterBar.CRITICAL_LOW).
@@ -91,14 +95,22 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## lo-que-trae-la-mar: the sea lapping at the planks on a crossing by night.
 @export var laps_night_level: float = 1.0
 
+# Where each id was found.
+var _places: Dictionary[StringName, int] = {}
+
 
 ## The entry for `id`, or null (an empty id included).
 func entry(id: StringName) -> SoundData:
 	if id == &"":
 		return null
-	for sound: SoundData in entries:
-		if sound != null and sound.id == id:
-			return sound
+	# Looked up many times a frame: the place found last is looked at first, and it still has to be the one.
+	var at: int = _places.get(id, -1)
+	if at >= 0 and at < entries.size() and entries[at] != null and entries[at].id == id:
+		return entries[at]
+	for index: int in entries.size():
+		if entries[index] != null and entries[index].id == id:
+			_places[id] = index
+			return entries[index]
 	return null
 
 

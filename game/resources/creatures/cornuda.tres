@@ -39,3 +39,4 @@ hurt_sound_id = &"hit_fish"
 state_sound_ids = Dictionary[StringName, StringName]({
 &"STRIKE": &"shark_lunge"
 })
+windup_sound_id = &"fin_rise"
