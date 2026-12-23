@@ -136,7 +136,7 @@ func test_the_solo_pause_shows_a_centred_window_with_its_tab() -> void:
 	await wait_process_frames(2)
 	var window := menu.get_node(^"%Window") as PanelContainer
 	var tab := menu.get_node(^"%Tab") as PanelContainer
-	assert_eq(window.theme_type_variation, &"HudPanel")
+	assert_eq(window.theme_type_variation, &"HudWindow")
 	assert_eq(tab.theme_type_variation, &"HudTab")
 	var view := Rect2(Vector2.ZERO, Vector2(640.0, 360.0))
 	var frame := (menu.get_node(^"%Frame") as Control).get_global_rect()

@@ -3,7 +3,7 @@ extends GutTest
 
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
 # Where tools/build/check_android.py taps to go on with a run (GO_ON).
-const CHECKS_GO_ON: Vector2 = Vector2(160.0, 156.0)
+const CHECKS_GO_ON: Vector2 = Vector2(160.0, 178.0)
 const WIDE_PHONE: Vector2 = Vector2(2400.0, 1080.0)
 
 var settings_path: String = UserTmp.path("test_con_los_dedos.cfg")
@@ -459,8 +459,9 @@ func test_a_finger_a_little_off_a_button_presses_it_and_one_far_off_does_not() -
 	var title := frame.shell.screen as TitleScreen
 	var names: Array = title.buttons().map(func(button: Button) -> String: return button.text)
 	var settings: Rect2 = title.buttons()[names.find("Ajustes")].get_global_rect()
-	var beside: Vector2 = Vector2(settings.end.x + PhoneFrame.TAP_REACH - 2.0, settings.get_center().y)
-	assert_eq(frame._aimed(Vector2(settings.end.x + PhoneFrame.TAP_REACH + 6.0, beside.y)).x, settings.end.x + PhoneFrame.TAP_REACH + 6.0)
+	# Off its left side: "Controles" stands at its right (a-la-entrada).
+	var beside: Vector2 = Vector2(settings.position.x - PhoneFrame.TAP_REACH + 2.0, settings.get_center().y)
+	assert_eq(frame._aimed(Vector2(settings.position.x - PhoneFrame.TAP_REACH - 6.0, beside.y)).x, settings.position.x - PhoneFrame.TAP_REACH - 6.0)
 	assert_true(settings.has_point(frame._aimed(beside)))
 	await _tap_at(frame, beside)
 	assert_eq(frame.shell.flow, GameShell.Flow.SETTINGS)

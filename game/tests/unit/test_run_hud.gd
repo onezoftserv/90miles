@@ -327,3 +327,30 @@ func test_the_weather_window_fits_its_band_and_clears_every_other_window() -> vo
 	assert_lt(rect.end.x, KIT_TEAMMATE_LEFT, "left of the kit's teammate column")
 	assert_false(rect.intersects(CROSSING_BAND), "above the crossing HUD's band")
 
+
+
+func test_that_a_friend_is_back_is_read_also_when_the_fork_is_told_on_top_of_it() -> void:
+	# el-que-vuelve and los-rumbos share the row: the landing's black may lift just before the fork's line is due.
+	var hud := _hud(_session([2]), false)
+	hud.set_process(false)
+	hud.notice.clear()
+	var back: String = HudText.load_default().line(&"returned_friend", "es") % "Papo"
+	hud._on_friends_back([2] as Array[int])
+	hud._say_returns(0.1)
+	assert_eq(hud.notice.shown_text(), back)
+	hud.notice.show_line("La mar se parte", 6.0, HudNotice.Priority.ALERT)
+	hud._say_returns(0.1)
+	assert_eq(hud.notice.shown_text(), back, "nobody had read it yet")
+	for i: int in 50:
+		hud._say_returns(0.1)
+	hud.notice.clear()
+	hud._say_returns(0.1)
+	assert_eq(hud.notice.shown_text(), "La mar se parte", "the fork after it")
+	hud.notice.show_line("Otra cosa", 6.0, HudNotice.Priority.ALERT)
+	hud._say_returns(0.1)
+	hud._say_returns(0.1)
+	hud.notice.clear()
+	hud._say_returns(0.1)
+	hud.notice.clear()
+	hud._say_returns(0.1)
+	assert_eq(hud.notice.shown_text(), "", "and each no more than twice")

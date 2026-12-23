@@ -52,8 +52,10 @@ func test_each_button_asks_the_shell_for_its_screen() -> void:
 
 func test_logo_flavour_and_version() -> void:
 	var title := _title()
-	assert_eq(title.logo.text, "90 Millas")
-	assert_eq(title.logo.theme_type_variation, &"TitleLabel")
+	# Re-pinned 2026-12-22 (a-la-entrada): the name is a picture, whole and at the screen's own pixels.
+	assert_eq(title.logo.texture.resource_path, "res://assets/art/ui/title_logo.png")
+	assert_eq(title.logo.size, title.logo.texture.get_size())
+	assert_almost_eq(title.logo.get_global_rect().get_center().x, 320.0, 1.0)
 	assert_eq(title.flavour.text, "De Cuba a la Florida: 90 millas de mar.")
 	assert_eq(title.version.text, "v%s" % ProjectSettings.get_setting("application/config/version", ""))
 	assert_false(String(ProjectSettings.get_setting("application/config/version", "")).is_empty())

@@ -1,6 +1,11 @@
 [gd_resource type="Resource" script_class="RouteData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
+
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"lancha_motor"
 
 [resource]
 script = ExtResource("1_route")
@@ -20,6 +25,8 @@ vessel_kept_on_arrival = false
 duration_s = Vector2(60, 75)
 shark_multiplier = 0.5
 squall_damage_multiplier = 0.5
+launch_sound_id = &"motor_catch"
+ride_voice = SubResource("Resource_voice")
 id = &"esperanza_nasas"
 name_es = "La Esperanza II"
 name_en = "La Esperanza II"

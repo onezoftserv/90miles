@@ -15,3 +15,5 @@ extends Resource
 @export var sight_line: PackedStringArray = PackedStringArray()
 @export var taken_line: PackedStringArray = PackedStringArray()
 @export var lost_line: PackedStringArray = PackedStringArray()
+## lo-que-trae-la-mar: heard in place of the encounter's own `sight_sound_id` (empty: the encounter's own).
+@export var sight_sound_id: StringName = &""

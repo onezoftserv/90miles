@@ -103,6 +103,7 @@ var _deck: WeakRef = null
 var _dive: WeakRef = null
 ## cada-cayo-suena: this peer's phase of the day; tests replace it.
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
+var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
 # Seconds until each speaking place is heard again (instance id of its PlaceVoice's owner -> seconds).
 var _gaps: Dictionary[int, float] = {}
 var _dice := RandomNumberGenerator.new()
@@ -156,7 +157,7 @@ func step(delta: float = 0.0) -> void:
 	_step_rites()
 	_step_smoke()
 	_step_tide()
-	_step_hums(delta)
+	_step_hums(EarClock.s(delta))
 	_step_gofast()
 	_step_line()
 	_watch_trade()
@@ -267,6 +268,7 @@ func _on_bolt(point: Vector2, _strike: int) -> void:
 	var lightning := _bolts.get_ref() as SeaLightning if _bolts != null else null
 	if lightning != null and not lightning.is_mast(point):
 		_place(tuning.bolt_splash_id, session.to_global(point), tuning.bolt_splash_db)
+		_place(tuning.bolt_hiss_id, session.to_global(point))
 
 
 # --- people ---------------------------------------------------------------------------------------
@@ -591,7 +593,10 @@ func _step_hums(delta: float) -> void:
 		var was: Variant = _generators.get(key)
 		_generators[key] = runs
 		if was != null and runs != bool(was):
-			_place(generator.data.cough_id, generator.global_position)
+			# la-candela-y-el-ciclon: it dies lower than it caught, and a lamp has a sound of its own for being lit.
+			_place(generator.data.cough_id, generator.global_position, 0.0, 1.0 if runs else tuning.cough_stop_pitch)
+			if runs:
+				_place(generator.data.started_id, generator.global_position)
 		var hum: StringName = generator.data.hum_id
 		if hum.is_empty():
 			continue
@@ -638,9 +643,10 @@ func _step_places(delta: float, from: Variant, loudest: Dictionary[StringName, V
 
 
 func _speak(key: int, voice: PlaceVoice, at: Vector2, delta: float, from: Variant, loudest: Dictionary[StringName, Vector2]) -> void:
+	var level_db: float = voice.level_db + (voice.calm_db if voice.calm_db < 0.0 and not _windy() else 0.0)
 	if _is_loop(voice.sound_id):
 		var heard: Variant = tuning.placement(at, from) if from != null else null
-		var level: float = db_to_linear(heard.x + voice.level_db) if heard != null else 0.0
+		var level: float = db_to_linear(heard.x + level_db) * voice.reach(at.distance_to(from) / CreatureSounds.TILE_PX) if heard != null else 0.0
 		if level > loudest.get(voice.sound_id, Vector2(-1.0, 0.0)).x:
 			loudest[voice.sound_id] = Vector2(level, heard.y if heard != null else 0.0)
 		return
@@ -650,14 +656,26 @@ func _speak(key: int, voice: PlaceVoice, at: Vector2, delta: float, from: Varian
 	_gaps[key] -= delta
 	if _gaps[key] <= 0.0:
 		_gaps[key] = _dice.randf_range(voice.gap_min_s, voice.gap_max_s)
-		_place(voice.sound_id, at, voice.level_db)
+		var reach: float = voice.reach(at.distance_to(from) / CreatureSounds.TILE_PX) if from != null else 0.0
+		if reach > 0.0:
+			_place(voice.sound_id, at, level_db + linear_to_db(reach))
+
+
+# la-candela-y-el-ciclon: whether a wind blows on the island now (a breeze, a squall, a hurricane).
+func _windy() -> bool:
+	var weather: StringName = weather_source.call()
+	return RunAmbience.is_squall(weather, _sounds()) or RunAmbience.is_breeze(weather, _sounds())
 
 
 func _is_loop(id: StringName) -> bool:
+	var entry: SoundData = _sounds().entry(id)
+	return entry != null and entry.loop
+
+
+func _sounds() -> SoundBank:
 	if _bank == null:
 		_bank = load(SoundBank.STANDARD_PATH) as SoundBank
-	var entry: SoundData = _bank.entry(id)
-	return entry != null and entry.loop
+	return _bank
 
 
 func _ask_hum(hum: StringName, level: float, side: float) -> void:

@@ -210,6 +210,8 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	var offer := trader.offers[offer_index]
 	if TradeRules.left(offer, sold_of(id, offer_index)) == 0:
 		return TradeRules.Answer.SOLD_OUT
+	if gives_nothing(offer, player):
+		return TradeRules.Answer.KNOWN
 	var units: int = TradeRules.units_for(price_of(id, offer_index), unit)
 	if not player.inventory.take_from_hand(ToolVerbs.held_slot(player), units):
 		return TradeRules.Answer.SHORT
@@ -228,6 +230,16 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	_sold[id] = sold
 	_tell(id)
 	return TradeRules.Answer.OK
+
+
+## Whether favour `offer` would give `player` nothing: all it does is teach or lend them what they
+## know for good. Nothing is taken for it, and their panel dims its row.
+static func gives_nothing(offer: TradeOfferData, player: PlayerBody) -> bool:
+	var oficio := Oficio.of(player) if player != null else null
+	if oficio == null or not offer.is_favour():
+		return false
+	return offer.effects.all(func(effect: EffectData) -> bool:
+		return effect.kind == EffectData.Kind.TEACH_RECIPE and effect.target == EffectData.Target.ACTOR and oficio.knows_for_good(effect.ref_id))
 
 
 # Host: every peer hears trader `id`'s state.
@@ -259,8 +271,9 @@ func _on_answer(id: StringName, code: int) -> void:
 	last_answer = code
 	answered.emit(id, code)
 	var talk := keeper.talk_of(id)
-	if talk == null or panel == null or not is_instance_valid(panel) or not TradeRules.ANSWER_STATES.has(code):
+	var state: StringName = TradeRules.KNOWN_STATE if code == TradeRules.Answer.KNOWN else TradeRules.ANSWER_STATES.get(code, &"")
+	if talk == null or panel == null or not is_instance_valid(panel) or state.is_empty():
 		return
-	var ids: Array[StringName] = talk.state_lines(TradeRules.ANSWER_STATES[code], 0)
+	var ids: Array[StringName] = talk.state_lines(state, 0)
 	if not ids.is_empty():
 		panel.show_answer(DeathLines.text(talk.line(ids[0]), CoopSession.locale_of(session())))

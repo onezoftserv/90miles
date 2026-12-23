@@ -145,7 +145,7 @@ def apply(mix, text, game=GAME):
             new_db = math.floor((ceiling - held_file_db) * 2.0) / 2.0
         if new_db == level:
             continue
-        pattern = re.compile(r'(id = &"' + re.escape(sid) + r'"\n(?:[^\[]*?\n)?volume_db = )(-?[0-9.]+)')
+        pattern = re.compile(r'(id = &"' + re.escape(sid) + r'"\n(?:(?!\[)[^\n]*\n)*?volume_db = )(-?[0-9.]+)')
         text, count = pattern.subn(lambda m: m.group(1) + f"{new_db:.1f}", text, count=1)
         if count != 1:
             raise ValueError(f"could not set {sid}'s volume_db")

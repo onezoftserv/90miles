@@ -42,6 +42,11 @@ var libreta: Libreta
 ## The card on the HUD, or null before `open` and after the HUD goes.
 var card: LibretaCard
 var _closed: bool = false
+# tu-parte-del-viaje: this peer plays on somebody else's run; the run has begun on this peer's screen; and what
+# it held of this player from before has gone back on.
+var _guest: bool = false
+var _begun: bool = false
+var _taken_up: bool = false
 # la-cruz: the sign whose note is open, so its visit is written once the note closes.
 var _reading: Node = null
 
@@ -68,6 +73,8 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 	LugaresKeeper.attach(keeper)
 	# los-recuerdos: the keepsakes this peer brings, and what it does toward new ones.
 	RecuerdosKeeper.attach(keeper)
+	# tu-parte-del-viaje: only a guest is told the state of the run. Last, so the island it names is loaded.
+	keeper.session.world_state_received.connect(keeper._on_world_state)
 	return keeper
 
 
@@ -88,6 +95,8 @@ static func close(of_session: CoopSession, summary: RunSummary) -> void:
 
 ## The run's HUD is up: the card goes on it and the promise shows (once this peer's player exists).
 func open(hud: Node) -> void:
+	_begun = true
+	_take_up()
 	card = CARD_SCENE.instantiate() as LibretaCard
 	hud.add_child(card)
 	# One paper note at a time: a sign note opened by the player takes the card's place.
@@ -161,6 +170,31 @@ func party_landed() -> bool:
 	return travel.get(LANDED_FLAG) == true or (libreta != null and libreta.landed())
 
 
+## tu-parte-del-viaje: a guest's part of the run goes in their profile, so it is theirs if they come back into
+## it: as each island is reached, and when they leave the run or lose it. Nothing for solo, the host, a lobby
+## or a run already closed.
+func put_aside() -> void:
+	if not _guest or not _taken_up or _closed or perfil == null:
+		return
+	perfil.guest_run = GuestBook.take(travel)
+	perfil.save()
+
+
+func _on_world_state(_state: Dictionary) -> void:
+	_guest = true
+	_take_up()
+
+
+# The guest is in the run and knows which it is: what they had of it before goes back on, once.
+func _take_up() -> void:
+	if not _guest or not _begun or _taken_up or travel.run_seed() == 0:
+		return
+	_taken_up = true
+	if perfil != null and GuestBook.fits(travel, perfil.guest_run):
+		GuestBook.put(travel, perfil.guest_run)
+		arrive()
+
+
 ## The run is over: `summary` gets the libreta (its lines so far; after a landing also the line on
 ## land and the promise's answer, and whether the ending card plays for this peer), and the run's
 ## last line goes to the profile for the next run's sandbar. A second call changes nothing.
@@ -169,6 +203,8 @@ func close_run(summary: RunSummary) -> void:
 		return
 	_closed = true
 	perfil.run_key = travel.run_seed()
+	if GuestBook.fits(travel, perfil.guest_run):
+		perfil.guest_run = {}
 	if card != null and is_instance_valid(card):
 		card.clear()
 	var locale: String = CoopSession.locale_of(session)
@@ -226,6 +262,7 @@ func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	_place_note()
 	arrive()
 	_follow_lookouts()
+	put_aside.call_deferred()
 
 
 ## la-ruta-marcada: the last stop the top of a lookout of `vantage` shows from island `index`: every

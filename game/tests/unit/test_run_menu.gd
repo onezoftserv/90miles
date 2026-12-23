@@ -144,7 +144,7 @@ func test_the_controles_card_in_a_solo_run_is_dark_with_no_quick_chat() -> void:
 	var card := menu.view as ControlsCard
 	assert_not_null(card)
 	var panel := card.get_node(^"%Panel") as PanelContainer
-	assert_eq(panel.theme_type_variation, &"HudPanel", "a dark window")
+	assert_eq(panel.theme_type_variation, &"HudWindow", "a dark window")
 	assert_true(VIEW.encloses(panel.get_global_rect()), "inside 640x360: %s" % panel.get_global_rect())
 	assert_eq(card.shown[&"interact"], PackedStringArray(["Interactuar", "E", "A"]))
 	assert_eq(card.shown[&"pause"], PackedStringArray(["Menú", "Esc", "Start"]))
@@ -161,7 +161,7 @@ func test_ajustes_in_a_run_is_dark_nameless_saves_and_esc_returns() -> void:
 	var screen := menu.view as SettingsScreen
 	assert_not_null(screen)
 	assert_false(screen.name_field.is_visible_in_tree(), "no name in a run")
-	assert_eq((screen.get_node(^"Panel") as PanelContainer).theme_type_variation, &"HudPanel")
+	assert_eq((screen.get_node(^"Panel") as PanelContainer).theme_type_variation, &"HudWindow")
 	assert_eq(_focused(), screen.fullscreen_box, "the first setting left has the focus")
 	screen.open_comfort()
 	assert_eq(screen.comfort_screen.reduce_flashes_box.theme_type_variation, &"HudCheckBox", "dark in a run")
@@ -192,7 +192,7 @@ func test_abandon_asks_with_cancelar_focused() -> void:
 	assert_eq(box.cancel_button.text, "Cancelar")
 	assert_eq(box.confirm_button.text, "Abandonar")
 	assert_eq(_focused(), box.cancel_button, "Cancelar focused")
-	assert_eq((box.get_node(^"%Panel") as PanelContainer).theme_type_variation, &"HudPanel", "dark in a run")
+	assert_eq((box.get_node(^"%Panel") as PanelContainer).theme_type_variation, &"HudWindow", "dark in a run")
 	# Scenario "Cancel keeps the run": Enter at once presses the focused Cancelar.
 	box.cancel_button.pressed.emit()
 	await wait_process_frames(1)
