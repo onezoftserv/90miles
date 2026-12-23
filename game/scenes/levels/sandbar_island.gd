@@ -81,6 +81,9 @@ var _laid: Array[int] = []
 var _palm_given: Array[int] = []
 var _food_laid: bool = false
 var _party_laid: int = 0
+## de-a-dos: this island may still deal who looks for what: not once somebody
+## stood on it (whoever comes later takes the next place).
+var _errands_open: bool = true
 var _party_clock: Timer = null
 var _first_laying: bool = true
 ## lo-que-iba-en-la-balsa, host: on a pick-up of what a smashed raft left, while nobody has had it.
@@ -715,6 +718,8 @@ func place_pickups(session: CoopSession) -> void:
 		# el-cayo-real: the secret's piece this island holds on a run that has one.
 		_lay_secret_piece(session)
 	_grow_party(session.island_difficulty().players)
+	# After this frame, when everybody who lands stands where they land.
+	_deal_errands.call_deferred()
 	# el-domino (island-generation "The dominoes night"): the box at camp when its set piece stands here,
 	# after every other pick-up, on its own dice; once a run (its flag), so a later call lays nothing.
 	DominoNight.lay_box(session, built, journey_index, Journey.is_last(journey_index), layout.off_graph)
@@ -815,6 +820,30 @@ static func party_coconuts(palm_coconuts: Array[int], scaling: DifficultyScaling
 	for i: int in palm_coconuts.size():
 		shared.append(wanted / palm_coconuts.size() + (1 if i < wanted % palm_coconuts.size() else 0))
 	return shared
+
+
+# Host, de-a-dos: once an island, who of the party takes which place at the raft, by what the
+# island laid near where they landed.
+func _deal_errands() -> void:
+	if not _errands_open or not is_instance_valid(_session) or not _session.is_inside_tree():
+		return
+	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
+	var party: Array[PlayerBody] = _builders()
+	if party.is_empty():
+		return
+	_errands_open = false
+	if site == null or site.built or party.size() < 2:
+		return
+	var starts: Dictionary[int, Vector2i] = {}
+	for player: PlayerBody in party:
+		starts[_session.peer_of(player)] = player.cell()
+	var things: Dictionary[StringName, Array] = {}
+	for item: WorldItem in laid_pickups():
+		if site.recipe.inputs.has(item.item_id):
+			var cells: Array = things.get_or_add(item.item_id, [])
+			for unit: int in item.count:
+				cells.append(CreatureNav.cell_of(item.position))
+	site.set_turns(ErrandDeal.deal(starts, things, site.recipe, built.terrain, built.size))
 
 
 # Host: lays what a party of `players` gets beyond what is already laid (everything, the first
@@ -921,6 +950,8 @@ func laid_pickups() -> Array[WorldItem]:
 func _on_party_check() -> void:
 	if is_instance_valid(_session) and _session.is_inside_tree() and _session.multiplayer.is_server():
 		_grow_party(_session.island_difficulty().players)
+		# The first island is laid while its party is still in the lobby.
+		_deal_errands()
 
 
 # Puts back every taken pick-up whose respawn is `trigger`. One still lying on its cell is never

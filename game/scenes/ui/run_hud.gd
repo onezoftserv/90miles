@@ -1084,7 +1084,7 @@ func refresh_objective(locale: String) -> void:
 	_guide_arrow(goal)
 	if paper_over_rows():
 		goal = Objective.Goal.new()
-	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
+	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE])
 
 
 # no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft.
@@ -1380,13 +1380,16 @@ func refresh_watching() -> void:
 	watching_panel.visible = target != null and not screen_shown
 	if target != null:
 		var locale: String = CoopSession.locale_of(session)
-		watching_label.text = _text.line(&"crab_near", locale) % session.player_name(session.peer_of(target)) if is_instance_valid(spectate.crab) else watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale)
+		watching_label.text = _text.line(&"crab_near", locale) % session.player_name(session.peer_of(target)) if is_instance_valid(spectate.crab) else watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale, spectate.has_choice())
 
 
 ## The spectator's line: "Mirando a: Papo  [A] [D] Cambiar", the keys for `input_device`, and
-## "(desconectado)" after a disconnected teammate's name.
-static func watching_text(text: HudText, watched_name: String, dropped: bool, input_device: InputLabels.Device, locale: String = Habla.locale) -> String:
+## "(desconectado)" after a disconnected teammate's name. de-a-dos: no keys without a `choice`: with one friend
+## alive there is nobody else to watch.
+static func watching_text(text: HudText, watched_name: String, dropped: bool, input_device: InputLabels.Device, locale: String = Habla.locale, choice: bool = true) -> String:
 	var who: String = text.line(&"watching_dropped" if dropped else &"watching", locale) % watched_name
+	if not choice:
+		return who
 	# The walk keys on a keyboard, the D-pad on a gamepad (the walk actions name the stick there).
 	var keyboard: bool = input_device == InputLabels.Device.KEYBOARD
 	var keys: String = text.line(&"watch_keys", locale) % [
