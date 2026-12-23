@@ -46,6 +46,7 @@ func after_each() -> void:
 	SetPieceSites.hold_off()
 	ChainVariants.unpin_all()
 	WeatherManager.sky.weather.rolls_enabled = true
+	WeatherManager.sky.set_norte(0)
 	WeatherManager.stop()
 	NetManager.leave()
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
@@ -241,3 +242,39 @@ func test_surfacing_beside_a_swimmer_brings_the_shout_and_the_boat() -> void:
 	assert_true(brain.alerting(), "and comes for them")
 	assert_true(brain.chased == body or brain.locked == body, "after the lone player")
 	assert_false(keeper.point.enabled, "nothing left to rob")
+
+
+# cada-cosa-con-su-tiempo: nobody lies on the prow to sunbathe in a fog.
+func test_in_a_fog_the_boat_goes_by_and_it_stops_for_the_lone_player_when_it_clears() -> void:
+	var landed: bool = await _on_the_coast_cay()
+	assert_true(landed, "the lone player lands on the coast cay")
+	if not landed:
+		return
+	body.global_position = _far_land_px(boat.global_position)
+	WeatherManager.sky.weather.start_weather(&"neblina")
+	assert_false(session.climate.direct_sun, "no sun gets through")
+	_anchor()
+	assert_false(keeper.was_anchored(), "the boat goes by")
+	assert_eq(keeper.said, [] as Array[StringName], "and nothing is said of the sun")
+	WeatherManager.sky.weather.start_weather(&"calm")
+	keeper.step(STEP_S)
+	assert_true(keeper.was_anchored(), "the sun is out: it stops")
+	assert_eq(keeper.said, [Chapuzon.ANCHOR_LINE] as Array[StringName])
+
+
+# cada-cosa-con-su-tiempo: nor under a norte that has closed the sky over, though the weather is calm.
+func test_under_a_nortes_grey_sky_the_boat_goes_by_too() -> void:
+	var landed: bool = await _on_the_coast_cay()
+	assert_true(landed, "the lone player lands on the coast cay")
+	if not landed:
+		return
+	body.global_position = _far_land_px(boat.global_position)
+	WeatherManager.sky.weather.start_weather(&"calm")
+	session.sky.set_norte(2)
+	assert_true(session.climate.direct_sun, "the weather alone says sun")
+	_anchor()
+	assert_false(keeper.was_anchored(), "the boat goes by")
+	assert_eq(keeper.said, [] as Array[StringName], "and nothing is said of the sun")
+	session.sky.set_norte(1)
+	keeper.step(STEP_S)
+	assert_true(keeper.was_anchored(), "a first wind closes no sky")

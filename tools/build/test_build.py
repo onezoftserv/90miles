@@ -2,11 +2,13 @@
 import contextlib
 import io
 import json
+import os
 import re
 import struct
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 import unittest.mock
 import zipfile
@@ -18,6 +20,7 @@ import bundle  # noqa: E402
 import check  # noqa: E402
 import check_android  # noqa: E402
 import log_pictures  # noqa: E402
+import opening  # noqa: E402
 import stranger  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,21 +63,29 @@ class Versions(unittest.TestCase):
         # A copy run from the source is told by its two numbers (NetVersion.same_version).
         self.assertRegex(build.base_version((ROOT / "game/project.godot").read_text(encoding="utf-8")), r"^\d+\.\d+$")
 
-    def test_a_commit_counts_the_same_anywhere_and_half_a_history_is_refused(self):
+    @contextlib.contextmanager
+    def repository(self, base: str):
+        """A repository whose main has three commits that say `base`: its folder, git in it, and a way to commit another number."""
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as held:
             root = Path(held) / "one"
-            root.mkdir()
+            (root / "game").mkdir(parents=True)
 
             def git(*args, cwd=root):
                 subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@example.com", "-c", "commit.gpgsign=false", *args],
                                cwd=cwd, check=True, capture_output=True)
 
-            git("init", "-b", "main")
-            (root / "game").mkdir()
-            for count in range(3):
-                (root / "game/project.godot").write_text(f'config/version="0.1"\n; {count}\n', encoding="utf-8")
+            def commit(number, note):
+                (root / "game/project.godot").write_text(f'config/version="{number}"\n; {note}\n', encoding="utf-8")
                 git("add", ".")
-                git("commit", "-m", str(count))
+                git("commit", "-m", note)
+
+            git("init", "-b", "main")
+            for count in range(3):
+                commit(base, str(count))
+            yield root, git, commit
+
+    def test_a_commit_counts_the_same_anywhere_and_half_a_history_is_refused(self):
+        with self.repository("0.1") as (root, git, _commit):
             self.assertEqual(build.commit_version("HEAD", root)[0], "0.1.3")
             self.assertEqual(build.commit_version("HEAD~1", root)[0], "0.1.2")
             git("switch", "-c", "other")
@@ -82,9 +93,44 @@ class Versions(unittest.TestCase):
             self.assertRegex(build.commit_version("HEAD", root)[0], r"^0\.1\.4-[0-9a-f]{7}$")
             # A phone with a copy of the branch takes the first copy of main that has it.
             self.assertEqual([build.android_code("main~1", root), build.android_code("main", root), build.android_code("other", root)], [2, 3, 3])
-            git("clone", "--depth=1", root.as_uri(), "two", cwd=Path(held))
+            git("clone", "--depth=1", root.as_uri(), "two", cwd=root.parent)
             with self.assertRaisesRegex(build.BuildError, "unshallow"):
-                build.commit_version("HEAD", Path(held) / "two")
+                build.commit_version("HEAD", root.parent / "two")
+
+    def test_a_fix_to_v1_has_a_number_of_its_own_and_no_tail(self):
+        # el-remiendo: v1 is mended on a branch that leaves from what players have, while main goes on.
+        with self.repository("1.0") as (root, git, commit):
+            git("branch", "v1")
+            self.assertEqual(build.commit_version("main", root)[0], "1.0.3")
+            commit("1.0", "main goes on and still says 1.0")
+            with self.assertRaisesRegex(build.BuildError, "config/version"):
+                build.commit_version("main", root)
+            git("switch", "v1")
+            commit("1.0", "the fix")
+            with self.assertRaisesRegex(build.BuildError, "config/version"):
+                build.commit_version("v1", root)
+            git("switch", "main")
+            commit("1.5", "main says what comes next")
+            self.assertEqual([build.commit_version(name, root)[0] for name in ("v1~1", "v1", "main")], ["1.0.3", "1.0.4", "1.5.5"])
+            # main's fourth commit, from before its number went up, says 1.0 too: 1.0.4 is the fix.
+            self.assertEqual(build.commit_version("1.0.4", root), build.commit_version("v1", root))
+
+    def test_a_version_leads_back_to_its_commit(self):
+        with self.repository("1.0") as (root, git, commit):
+            git("branch", "v1")
+            git("switch", "-c", "feature")
+            commit("1.0", "a branch that came in with a merge")
+            git("switch", "main")
+            commit("1.5", "next")
+            git("merge", "-s", "ours", "feature")
+            git("switch", "v1")
+            commit("1.0", "the fix")
+            for name in ("v1", "v1~1", "main", "main~1"):
+                version, made = build.commit_version(name, root)
+                self.assertEqual(build.commit_version(version, root), (version, made), name)
+            for unknown in ("1.0.5", "1.5.3", "1.0.4-1a2b3c4", "0.1.3"):
+                with self.assertRaises(build.BuildError):
+                    build.commit_version(unknown, root)
 
 
 class Zips(unittest.TestCase):
@@ -132,6 +178,14 @@ class Zips(unittest.TestCase):
         for name, text in texts.items():
             self.assertEqual(set(re.findall(r"\w+\.txt", text)) - set(texts), set(), name)
 
+    def test_the_credits_fit_in_notepad(self):
+        text = "90 MILLAS: CRÉDITOS / CREDITS\n\n" + "una palabra " * 20 + "\n\nDawnLike\n    Página / Page: https://example.org/" + "a" * 90 + "\n"
+        rows = build.folded(text).splitlines()
+        self.assertEqual(" ".join(rows).split(), text.split(), "no word is lost")
+        self.assertLessEqual(max(len(row) for row in rows if "https" not in row), build.GUIDE_COLUMNS)
+        self.assertEqual(rows[-1], text.splitlines()[-1], "an address stays whole")
+        self.assertEqual(build.folded(text).count("\n\n"), 2)
+
     def test_the_players_guide_names_what_the_menus_say(self):
         menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))
         spanish, english = (re.sub(r"\s+", " ", (ROOT / "docs/release" / source).read_text(encoding="utf-8")) for source in build.GUIDES.values())
@@ -140,13 +194,31 @@ class Zips(unittest.TestCase):
         for said, now in named:
             self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
         outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
-        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía",
-                                   "Permitir una aplicación a través del Firewall", "Cambiar la configuración"})
+        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía", "Zarpar",
+                                   "firewall", "Permitir una aplicación", "Cambiar la configuración"})
         self.assertTrue(any(text.startswith("Abierto.") for text in menus))
+        # palabra-de-balsero: what the raft's own prompt says, which is in the HUD's words and not in the menus'.
+        self.assertIn('&"launch": PackedStringArray("Zarpar", "Set off")', (ROOT / "game/resources/hud_text.tres").read_text(encoding="utf-8"))
+        self.assertIn('it says "Set off"', english)
+
+    def test_the_answers_name_what_the_menus_say(self):
+        menus = json.loads((ROOT / "tools/text/en_menus.json").read_text(encoding="utf-8"))
+        spanish, english = ((ROOT / "docs/release" / name).read_text(encoding="utf-8") for name in ("faq.es.md", "faq.en.md"))
+        said = set(re.findall("«([^»]+)»", spanish))
+        named = {text for text in said if text in menus}
+        # American English writes the comma inside the quotes.
+        quoted = set(re.findall(r'"([^"]+?)[,.]?"', english))
+        for text in named:
+            self.assertIn(menus[text], quoted, text)
+        # Windows', the browser's and GitHub's words, and the button whose name goes on with the language.
+        self.assertEqual(said - named, {"-windows.zip", "Extraer todo", "90 Millas.exe", "Source code", "protegió su PC", "Más información", "Ejecutar de todas formas",
+                                        "Conservar", "Mostrar más", "Conservar de todos modos", "Control inteligente de aplicaciones", "Permitir", "Issues", "Idioma: Español"})
+        for text in (spanish, english):
+            self.assertEqual(re.findall(r"^## (\d+)", text, re.M), [str(number) for number in range(1, 11)])
 
     def test_the_guide_tells_a_stranger_what_windows_may_do_and_how_to_remove_the_game(self):
         spanish, english = (ROOT / "tools/build/LEAME.txt").read_text(encoding="utf-8").split("\nENGLISH\n")
-        for text, words in ((spanish, ("Ejecutar de todas formas", "Smart App", "F11", "PARA QUITARLO")), (english, ("Run anyway", "Smart App Control", "F11", "To remove the game"))):
+        for text, words in ((spanish, ("Ejecutar de todas formas", "Smart App", "F11", "PARA QUITARLO")), (english, ("Run anyway", "Smart App Control", "F11", "TO REMOVE THE GAME"))):
             for word in (*words, "%APPDATA%\\Godot\\app_userdata\\90 Millas"):
                 self.assertIn(word, text)
 
@@ -159,6 +231,12 @@ class Zips(unittest.TestCase):
                  "  TCP    0.0.0.0:135  0.0.0.0:0  LISTENING  900\r\n  UDP    0.0.0.0:7777  *:*  4312\r\n")
         self.assertEqual(stranger.network(4312, ports), ["TCP 10.0.0.4:5000 to 140.82.112.3:443", "UDP 0.0.0.0:7777"])
         self.assertEqual(stranger.network(77, ports), [])
+
+    def test_the_rehearsal_knows_which_run_the_log_tells_of(self):
+        first = "[90] screen RUN\n[90] run: solo, seed 1500680607, island 1 sandbar_1, day 1 08:00\n"
+        self.assertEqual(stranger.trip_of(first + "[90] run: solo, seed -42, island 1 sandbar_1, day 1 08:00\n"), "-42")
+        self.assertEqual(stranger.trip_of(first), "1500680607")
+        self.assertEqual(stranger.trip_of("[90] screen TITLE, language es\n"), "")
 
     def test_every_font_that_ships_brings_its_licence(self):
         found = build.font_licences(ROOT / "game")
@@ -215,6 +293,9 @@ class Android(unittest.TestCase):
         asked = [line for line in self.presets.splitlines() if line.startswith("permissions/")]
         self.assertEqual(asked, ["permissions/internet=true", "permissions/vibrate=true"])
 
+    def test_a_new_phone_gets_the_players_files(self):
+        self.assertIn("user_data_backup/allow=true", self.presets)
+
     def test_only_the_copy_imports_a_phones_textures(self):
         project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
         self.assertNotIn("import_etc2_astc", project)
@@ -268,6 +349,23 @@ Input Reader State:
 """)
         self.assertEqual(check_android.key_devices(state), ["/dev/input/event1"])
 
+    def test_a_film_goes_through_a_log_too(self):
+        with tempfile.TemporaryDirectory() as held, unittest.mock.patch.dict(sys.modules, {"PIL": unittest.mock.MagicMock()}):
+            (Path(held) / "start.mp4").write_bytes(b"film" * 3000)
+            said = io.StringIO()
+            with contextlib.redirect_stdout(said):
+                log_pictures.write(Path(held))
+        self.assertEqual(log_pictures.pictures_in(said.getvalue()), {"start.mp4": b"film" * 3000})
+
+    def test_the_ground_beside_the_icon_is_read_from_the_phones_screen(self):
+        points = bytearray(bytes((8, 31, 61, 255)) * 40)
+        points[4 * 12:4 * 12 + 4] = bytes((239, 239, 244, 255))
+        self.assertEqual(check_android.ground_in(struct.pack("<IIII", 10, 4, 1, 1) + points), (239, 239, 244))
+        self.assertIsNone(check_android.ground_in(struct.pack("<III", 4, 10, 1) + points), "upright: the list of programs")
+        presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        ground = opening.colour_of(presets)
+        self.assertLess(max(ground >> 16 & 255, ground >> 8 & 255, ground & 255), check_android.LIGHTEST)
+
     def test_a_picture_goes_through_a_log_and_back(self):
         held = bytes(range(256)) * 40
         log = "\n".join(f"2026-12-22T19:04:02.02Z {line}" for line in log_pictures.lines_of("01_title.jpg", held))
@@ -295,6 +393,11 @@ Input Reader State:
         self.assertIn('print("PHONE SURFACE nothing drawn', surface)
         self.assertEqual(check_android.on_glass((0, 0), 2400, 1080), (240, 0))
         self.assertEqual(check_android.on_glass((640, 360), 2400, 1080), (2160, 1080))
+        # A screen between two whole sizes is filled, as PhoneFit does.
+        self.assertEqual(check_android.on_glass((0, 0), 2992, 1344), (301, 0))
+        self.assertEqual(check_android.on_glass((0, 0), 1366, 768), (43, 24))
+        fit = (ROOT / "game/scripts/phone/phone_fit.gd").read_text(encoding="utf-8")
+        self.assertIn(f"const WORTH_FILLING: float = {check_android.WORTH_FILLING}", fit)
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
 
     def test_the_check_waits_for_what_a_slow_phone_says_late(self):
@@ -326,6 +429,15 @@ Input Reader State:
         self.assertEqual(check_android.own_threads("denied"), ["denied"])
 
 
+    def test_the_measure_asks_the_check_only_for_what_it_has(self):
+        source = (ROOT / "tools/build/measure_android.py").read_text(encoding="utf-8")
+        phone = check_android.Phone()
+        for name in set(re.findall(r"\bphone\.(\w+)", source)) - {"phone"}:
+            self.assertTrue(hasattr(phone, name), f"check_android.Phone has no {name}")
+        for name in set(re.findall(r"\bcheck\.(\w+)", source)):
+            self.assertTrue(hasattr(check_android, name), f"check_android has no {name}")
+
+
 class Checks(unittest.TestCase):
     def test_errors_are_told_from_the_engines_noise(self):
         said = ("ERROR: Attempt to disconnect a nonexistent connection from 'A'. Signal: 'tree_exiting', callable: ''.\n"
@@ -336,9 +448,17 @@ class Checks(unittest.TestCase):
         last = check.goes_on("cut1", "BUILD kept seed=7 health=90.00\nBUILD kept seed=7 health=80.50\n", None)
         self.assertEqual(last, ("7", 80.5))
         self.assertEqual(check.goes_on("cut2", "BUILD on seed=7 health=80.40\n", last), ("7", 80.4))
-        for said in ("BUILD on seed=7 health=90.00\n", "BUILD on seed=8 health=80.00\n", "BUILD kept seed=7 health=80.00\n", ""):
+        self.assertEqual(check.goes_on("cut2", "BUILD on seed=7 health=80.52\n", last), ("7", 80.52))
+        for said in ("BUILD on seed=7 health=80.70\n", "BUILD on seed=8 health=80.00\n", "BUILD kept seed=7 health=80.00\n", ""):
             with self.assertRaises(check.CheckError):
                 check.goes_on("cut2", said, last)
+
+    def test_what_the_new_copy_reads_otherwise_is_named(self):
+        old = "BUILD profile runs 2\nBUILD profile counts 0d6f092e01f5\n"
+        self.assertEqual(check.lost(old, old + "BUILD profile hats 3\n"), [])
+        self.assertEqual(check.lost(old, "BUILD profile runs 0\nBUILD PASS fine\n"), ["counts", "runs"])
+        with self.assertRaises(check.CheckError):
+            check.lost("BUILD PASS fine\n", old)
 
     def test_the_tests_find_their_classes_by_path(self):
         with tempfile.TemporaryDirectory() as held:
@@ -424,11 +544,117 @@ class Bundle(unittest.TestCase):
             self.assertEqual(len(found), 1, found)
             self.assertIn(words, found[0])
 
+    def test_it_says_what_ground_it_opens_on(self):
+        def style(*entries: bytes) -> bytes:
+            held = b"".join(field(3, entry) for entry in entries)
+            for number in (2, 5, 2, 6, 3, 3, 2):
+                held = field(number, held)
+            return held
+        ground = field(3, field(3, "android:attr/windowSplashScreenBackground"))
+        other = field(3, field(3, "attr/postSplashScreenTheme")) + field(4, field(1, field(3, "style/GodotAppMainTheme")))
+        for item, words in ((field(7, field(9, 0xFF081F3D)), "#ff081f3d"), (field(7, field(10, 0x081F3D)), "#ff081f3d"), (field(1, field(3, "mipmap/icon")), "mipmap/icon")):
+            self.assertEqual(bundle.grounds(field(1, b"pool") + style(other, ground + field(4, item))), [words])
+        self.assertEqual(bundle.grounds(style(other)), [])
+
     def test_it_wants_the_permissions_the_game_asks(self):
         presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
         asked = {f"android.permission.{name.upper()}" for name in re.findall(r"^permissions/(\w+)=true$", presets, re.M)}
         self.assertEqual(asked, bundle.PERMISSIONS)
         self.assertEqual(build.package_of(presets), check_android.PACKAGE)
+
+
+def _pool(words: list[str], wide: bool) -> bytes:
+    """A pool of strings as Android's tools write it."""
+    offsets, text = [], b""
+    for word in words:
+        offsets.append(len(text))
+        text += struct.pack("<H", len(word)) + word.encode("utf-16-le") + b"\0\0" if wide else bytes((len(word), len(word))) + word.encode() + b"\0"
+    text += b"\0" * (-len(text) % 4)
+    start = 28 + 4 * len(words)
+    return struct.pack("<HHIIIIII", 1, 28, start + len(text), len(words), 0, 0 if wide else 0x100, start, 0) + struct.pack(f"<{len(words)}I", *offsets) + text
+
+
+def _type(number: int, entries: list[bytes], short: bool = False) -> bytes:
+    """One type of resource, with room for one entry more that is not there."""
+    offsets, held = [], b""
+    for entry in entries:
+        offsets.append(len(held))
+        held += entry
+    if short:
+        room = struct.pack(f"<{len(offsets) + 1}H", *(at // 4 for at in offsets), 0xFFFF)
+        room += b"\0" * (-len(room) % 4)
+    else:
+        room = struct.pack(f"<{len(offsets) + 1}I", *offsets, 0xFFFFFFFF)
+    start = 84 + len(room)
+    return struct.pack("<HHIBBHII", 0x201, 84, start + len(held), number, 2 if short else 0, 0, len(entries) + 1, start) + bytes(64) + room + held
+
+
+def _style(key: int, items: list[tuple[int, int, int]]) -> bytes:
+    return struct.pack("<HHIII", 16, 1, key, 0, len(items)) + b"".join(struct.pack("<IHBBI", name, 8, 0, kind, value) for name, kind, value in items)
+
+
+class Opening(unittest.TestCase):
+    """sin-un-salto: the ground a phone shows from the tap on the icon to the game's first picture."""
+    BLUE = 0xFF081F3D
+
+    def table(self, items: list[tuple[int, int, int]], wide: bool = False, short: bool = False) -> bytes:
+        types, keys = _pool(["attr", "style"], wide), _pool(["other", "windowSplashScreenBackground", "Start"], wide)
+        attr = b"".join(struct.pack("<HHIIII", 16, 1, key, 0, 0, 0)[:16] for key in (0, 1))
+        inside = types + keys + _type(1, [attr[:16], attr[16:]], short) + _type(2, [_style(2, items)], short)
+        package = struct.pack("<HHII", 0x200, 288, 288 + len(inside), 0x7F) + bytes(256) + struct.pack("<IIIII", 288, 2, 288 + len(types), 3, 0) + inside
+        words = _pool(["x"], wide)
+        return struct.pack("<HHII", 2, 12, 12 + len(words) + len(package), 1) + words + package
+
+    def test_the_presets_colour_is_the_ground(self):
+        self.assertEqual(opening.colour_of((ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")), self.BLUE)
+        with self.assertRaises(opening.OpeningError):
+            opening.colour_of("a=1")
+
+    def test_every_style_that_names_the_ground_gets_the_colour_and_nothing_else_moves(self):
+        names = [(0x01010058, 0x12, 0), (opening.OF_ANDROID, 1, 0x7F080001), (0x7F010001, 2, 0x01010031), (0x7F010000, 1, 0x7F080002)]
+        for wide in (False, True):
+            for short in (False, True):
+                table = self.table(names, wide, short)
+                made = opening.with_ground(table, self.BLUE)
+                self.assertEqual(len(made), len(table))
+                wanted = self.table([names[0], (opening.OF_ANDROID, 0x1C, self.BLUE), (0x7F010001, 0x1C, self.BLUE), names[3]], wide, short)
+                self.assertEqual(made, wanted)
+
+    def test_a_style_that_passes_on_the_librarys_own_is_left(self):
+        passes = (opening.OF_ANDROID, 2, 0x7F010001)
+        table = self.table([passes, (0x7F010001, 2, 0x01010031)])
+        self.assertEqual(opening.with_ground(table, self.BLUE), self.table([passes, (0x7F010001, 0x1C, self.BLUE)]))
+        for nothing in ([passes], [(0x01010058, 0x12, 0)]):
+            with self.assertRaises(opening.OpeningError):
+                opening.with_ground(self.table(nothing), self.BLUE)
+
+    def test_the_copy_of_the_template_differs_only_in_its_table(self):
+        with tempfile.TemporaryDirectory() as held:
+            folder = Path(held)
+            with zipfile.ZipFile(folder / "godot.apk", "w") as made:
+                made.writestr("classes.dex", b"dex" * 100, zipfile.ZIP_DEFLATED)
+                made.writestr(opening.TABLE, self.table([(opening.OF_ANDROID, 1, 0x7F080001)]))
+            mine = opening.template_with_ground(folder / "godot.apk", folder / "mine.apk", self.BLUE)
+            with zipfile.ZipFile(mine) as copy:
+                self.assertEqual(copy.namelist(), ["classes.dex", opening.TABLE])
+                self.assertEqual(copy.read("classes.dex"), b"dex" * 100)
+                self.assertEqual(copy.getinfo(opening.TABLE).compress_type, zipfile.ZIP_STORED, "Android reads it where it lies")
+                self.assertEqual(copy.read(opening.TABLE), self.table([(opening.OF_ANDROID, 0x1C, self.BLUE)]))
+            with self.assertRaises(opening.OpeningError):
+                opening.template_with_ground(folder / "none.apk", folder / "mine.apk", self.BLUE)
+
+    def test_the_templates_are_those_of_the_godot_that_builds(self):
+        with unittest.mock.patch.object(opening.sys, "platform", "linux"), unittest.mock.patch.dict(opening.os.environ, {"XDG_DATA_HOME": "/kept"}):
+            self.assertEqual(opening.templates("4.7.2.stable.official.ed1daf0bf\n"), Path("/kept/godot/export_templates/4.7.2.stable"))
+            self.assertEqual(opening.templates("4.8.rc1.official.0"), Path("/kept/godot/export_templates/4.8.rc1"))
+
+    def test_only_what_godot_makes_by_itself_needs_the_template(self):
+        presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        mine = build.android_presets(presets, "0.1.9", 9, "android", False, Path("/held/mine.apk")).split('name="Android"')
+        self.assertNotIn("/held/mine.apk", mine[0])
+        self.assertIn('\ncustom_template/debug="/held/mine.apk"\ncustom_template/release="/held/mine.apk"\n', mine[1])
+        # Gradle writes the preset's colour itself.
+        self.assertIn('\ncustom_template/release=""\n', build.android_presets(presets, "0.1.9", 9, "android-store", False).split('name="Android"')[1])
 
 
 class Workflow(unittest.TestCase):
@@ -452,6 +678,40 @@ class Workflow(unittest.TestCase):
         triggers = self.build[self.build.index("\non:"):self.build.index("\npermissions:")]
         self.assertEqual(re.findall(r"^  (\w+):", triggers, re.M), ["workflow_dispatch"])
         self.assertIn("permissions:\n  contents: read\n", self.build)
+
+    def test_a_fix_is_tried_against_every_copy_it_names(self):
+        # el-remiendo: what is written in the box reaches the programs as text, never as part of a command.
+        self.assertEqual(self.build.count("inputs.meets }}"), 1)
+        self.assertIn("MEETS: ${{ inputs.meets }}\n", self.build)
+        for said in ('older+=(--with "$zip")', '--window "${older[@]}"'):
+            self.assertIn(said, self.build)
+        self.assertEqual(self.build.count("build.outputs.older != '0'"), 2)
+
+    def box(self, said: str) -> tuple[int, list[str], str]:
+        """What the Build's own step asks of build.py with `said` in the box: (exit, each call, what it hands on)."""
+        step = self.build[self.build.index("      - name: Build\n"):]
+        script = textwrap.dedent(step[step.index("run: |\n") + 7:step.index("\n\n")])
+        with tempfile.TemporaryDirectory() as held:
+            folder = Path(held)
+            (folder / "build").mkdir()
+            (folder / "build/90-millas-1.0.9-windows.zip").touch()
+            stub = folder / "python3"
+            stub.write_text('#!/bin/bash\necho "${*:3}" >> calls\n')
+            stub.chmod(0o755)
+            env = {"PATH": f"{folder}:{os.environ['PATH']}", "MEETS": said, "GITHUB_OUTPUT": str(folder / "output")}
+            done = subprocess.run(["bash", "-c", script], cwd=folder, env=env, capture_output=True, check=False)
+            calls = folder / "calls"
+            return done.returncode, calls.read_text().splitlines() if calls.exists() else [], (folder / "output").read_text()
+
+    def test_what_is_in_the_box(self):
+        for empty in ("", " "):
+            self.assertEqual(self.box(empty), (0, ["--for windows --for linux"], "older=0\nzip=90-millas-1.0.9-windows.zip\n"))
+        code, calls, output = self.box("1.0.7  1.0.8 ")
+        self.assertEqual((code, output.splitlines()[0]), (0, "older=2"))
+        self.assertEqual(calls, ["--which 1.0.7", "--which 1.0.8", "--for windows --for linux --meets 1.0.7 --meets 1.0.8",
+                                 "--ref 1.0.7 --out build/older", "--ref 1.0.8 --out build/older"])
+        # The Windows machine stops at five hours.
+        self.assertEqual(self.box("1.0.1 1.0.2 1.0.3 1.0.4 1.0.5 1.0.6 1.0.7")[:2], (1, []))
 
     def test_actions_are_pinned_by_commit(self):
         for action in re.findall(r"uses: (\S+)", self.build + self.android + self.store):

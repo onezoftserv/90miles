@@ -45,7 +45,7 @@ func test_solo_it_is_called_twenty_seconds_ahead_with_its_side() -> void:
 	assert_not_null(crossing.waterspout_coming(), "called 20 s before")
 	var hud := crossing.get_node(^"Hud") as CrossingHud
 	assert_string_contains(hud.current_line("es"), "tromba por la derecha")
-	assert_string_contains(hud.current_line("en"), "Paddle left")
+	assert_string_contains(hud.current_line("en"), "Go to the left side and paddle")
 
 
 func test_solo_it_takes_sixty_where_it_meets_the_raft() -> void:

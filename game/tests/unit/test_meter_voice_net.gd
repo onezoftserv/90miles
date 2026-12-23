@@ -157,5 +157,5 @@ func test_the_hosts_turns_choose_the_line_on_both_screens() -> void:
 		if bubble == null:
 			continue
 		var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
-		assert_eq(bubble.text, lines.line_for(&"thirst_50", 2, session.body(papo_id).look_slot).text_es)
+		assert_eq(bubble.text, lines.line_for(&"thirst_50", 2, VoiceTurns.apart(session.body(papo_id).look_slot, lines.count(&"thirst_50"))).text_es)
 	assert_ne(host.body(papo_id).look_slot, host.body(CoopSession.HOST_ID).look_slot, "and two players do not start on the same one")

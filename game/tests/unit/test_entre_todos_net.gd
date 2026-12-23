@@ -54,11 +54,14 @@ func test_two_friends_do_not_fetch_the_same_tubes() -> void:
 	host.body(papo).inventory.add(&"rope", 2)
 	host.body(papo).inventory.add(&"driftwood", 6)
 	assert_eq(_goal(host, 1).step, Objective.Step.AWAITED, "Yuni has nothing to bring")
+	assert_eq(_goal(host, 1).line, "%s trae lo que falta" % host.player_name(papo), "and with one friend, the row says who does")
 	for locale: String in ["es", "en"]:
 		assert_lte(HudStyle.text_px(_goal(host, 1, locale).line), ROW_PX)
 	# Down, he brings nothing until somebody stands him up.
 	host.body(papo).meters.downed_time_left_s = 60.0
 	host.body(papo).meters.downed = true
+	assert_eq(_goal(host, 1).step, Objective.Step.RAISE, "first things first (de-a-dos)")
+	host.body(papo).captive = true
 	assert_eq(_goal(host, 1).line, "Arma la balsa: 0/2 cámaras")
 
 

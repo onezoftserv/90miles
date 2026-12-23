@@ -1,0 +1,3 @@
+- [x] 1.1 The marks at the view's edge keep clear of the calls on show.
+- [x] 1.2 A call keeps clear of every speech bubble, not only of the player's.
+- [x] 1.3 Test: 1 player offline, somebody who speaks and a call beside them; the arrow to the raft and a call at the edge.

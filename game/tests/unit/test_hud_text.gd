@@ -205,10 +205,13 @@ func test_the_watching_lines() -> void:
 		assert_has(HudText.LINES, key)
 	assert_eq(text.line(&"watching") % "Papo", "Mirando a: Papo")
 	assert_eq(text.line(&"watching", "en") % "Papo", "Watching: Papo")
-	assert_eq(text.line(&"watching_dropped") % "Papo", "Mirando a: Papo (desconectado)")
+	assert_eq(text.line(&"watching_dropped") % "Papo", "Mirando a: Papo (sin conexión)")
 	assert_eq(text.line(&"watching_dropped", "en") % "Papo", "Watching: Papo (disconnected)")
 	assert_eq(text.line(&"watch_keys") % ["A", "D"], "[A] [D] Cambiar")
 	assert_eq(text.line(&"watch_keys", "en") % ["A", "D"], "[A] [D] Switch")
+	var keyboard := InputLabels.Device.KEYBOARD
+	assert_string_ends_with(RunHud.watching_text(text, "Papo", false, keyboard, "es"), "Cambiar")
+	assert_eq(RunHud.watching_text(text, "Papo", false, keyboard, "es", false), "Mirando a: Papo", "de-a-dos: with nobody else to watch")
 
 
 # damage-feedback: the words of the floats, the effect line and the wasted-use refusals.

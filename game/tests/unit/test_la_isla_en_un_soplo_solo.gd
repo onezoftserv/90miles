@@ -121,6 +121,13 @@ func test_a_map_reads_the_same_glyph_by_glyph() -> void:
 				plain._read_cell(Vector2i(x, y), layout.rows[y][x], spawns)
 		assert_eq(built.terrain.cells, plain.terrain.cells, "%s: the ground" % id)
 		assert_eq(built.palms, plain.palms, "%s: the palms" % id)
+		# ultima-vuelta: but what the map puts in the raft's site, which is laid beside it.
+		var bed: Array[Vector2i] = RaftBed.under(built.terrain, built.raft_site)
+		assert_eq(built.pickups.size(), plain.pickups.size(), "%s: how much lies about" % id)
+		for i: int in mini(built.pickups.size(), plain.pickups.size()):
+			if bed.has(plain.pickups[i]["cell"]):
+				plain.pickups[i]["map_cell"] = plain.pickups[i]["cell"]
+				plain.pickups[i]["cell"] = built.pickups[i]["cell"]
 		assert_eq(built.pickups, plain.pickups, "%s: what lies about" % id)
 		assert_eq(built.creature_posts, plain.creature_posts, "%s: the animals" % id)
 		assert_eq(built.hut_cells, plain.hut_cells, "%s: the hut" % id)

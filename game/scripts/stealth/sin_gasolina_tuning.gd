@@ -51,13 +51,13 @@ func of_waiting(left_s: float, locale: String) -> String:
 
 ## What the others read when `named` is rowed away; `nth` picks the line, the same on every peer.
 func of_gone(nth: int, named: String, locale: String) -> String:
-	var line: String = _pick(gone_en if locale.begins_with("en") else gone_es, nth)
+	var line: String = _nth(gone_es, gone_en, nth, locale)
 	return line if line.is_empty() else line % named
 
 
 ## What they read once ashore; `nth` picks the line.
 func of_self(nth: int, locale: String) -> String:
-	return _pick(self_en if locale.begins_with("en") else self_es, nth)
+	return _nth(self_es, self_en, nth, locale)
 
 
 ## agua-con-azucar: what each player of a party sent back reads, before the line of the jabita.
@@ -72,13 +72,13 @@ func of_jabita(locale: String) -> String:
 
 ## What the others read of `named`; `nth` picks the line, the same on every peer.
 func of_them(nth: int, named: String, locale: String) -> String:
-	var line: String = _pick(others_en if locale.begins_with("en") else others_es, nth)
+	var line: String = _nth(others_es, others_en, nth, locale)
 	return line if line.is_empty() else line % named
 
 
-static func _pick(lines: PackedStringArray, nth: int) -> String:
-	return "" if lines.is_empty() else lines[posmod(nth, lines.size())]
+static func _nth(es: PackedStringArray, en: PackedStringArray, nth: int, locale: String) -> String:
+	return "" if es.is_empty() else Habla.of_lists(es, en, posmod(nth, es.size()), locale)
 
 
 static func _in_locale(pair: PackedStringArray, locale: String) -> String:
-	return "" if pair.size() < 2 else pair[1 if locale.begins_with("en") else 0]
+	return Habla.of_pair(pair, locale)

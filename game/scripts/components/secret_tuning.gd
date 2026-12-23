@@ -78,4 +78,4 @@ static func standard() -> SecretTuning:
 ## The hint phrase for `kind` in `locale` ("es" unless "en"), or the default phrase.
 func hint_for(kind: StringName, locale: String) -> String:
 	var hints: Dictionary[StringName, String] = spot_hints_en if locale == "en" else spot_hints_es
-	return hints.get(kind, hints.get(&"default", ""))
+	return Habla.said(hints.get(kind, hints.get(&"default", "")))

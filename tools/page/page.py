@@ -243,12 +243,12 @@ def peak_of(measured: str, film: str = "the film") -> float:
     return float(found[1])
 
 
-def on_screen(command: list[str]) -> list[str]:
+def on_screen(command: list[str], size: tuple[int, int] = (1280, 720)) -> list[str]:
     if sys.platform != "linux" or os.environ.get("DISPLAY"):
         return command
     if shutil.which("xvfb-run") is None:
         raise PageError("there is no screen, and no xvfb-run to stand in for one")
-    return ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", *command]
+    return ["xvfb-run", "-a", "-s", f"-screen 0 {size[0]}x{size[1]}x24", *command]
 
 
 class Page:

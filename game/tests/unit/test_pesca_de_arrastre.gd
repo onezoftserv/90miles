@@ -60,7 +60,7 @@ func test_the_numbers_and_words_live_in_data() -> void:
 	assert_gt(tuning.landed_count, 1, "a fish worth having")
 	assert_not_null(GameState.content.get_entry(&"items", tuning.landed_item))
 	assert_gte(tuning.blood_delay_s, CrossingTuning.standard().shark_lead_s, "the fin is always warned")
-	for pair: PackedStringArray in [tuning.bite, tuning.landed, tuning.snapped, tuning.got_away]:
+	for pair: PackedStringArray in [tuning.bite, tuning.landed, tuning.landed_over, tuning.snapped, tuning.got_away]:
 		assert_eq(pair.size(), 2)
 		assert_lte(pair[0].length(), 38, "fits the crossing's 320 px line: " + pair[0])
 		assert_lte(pair[1].length(), 38, "fits the crossing's 320 px line: " + pair[1])
@@ -125,6 +125,27 @@ func test_solo_reel_and_ease_lands_a_fish_worth_having() -> void:
 	assert_eq(crossing.troll.line_for(crossing, "es"), tuning.landed[0])
 
 
+## con-el-oido-puesto: "¡Pa' dentro!" said the contrary of what they saw float away.
+func test_solo_a_fish_that_does_not_fit_is_said_to_float_astern() -> void:
+	var crossing := _fishing()
+	var body := crossing.body_of(1)
+	_cast(crossing)
+	CrossingRig.run(crossing, 10.1 - crossing.elapsed_s)
+	CrossingRig.hold(crossing, body, 0.1)
+	var full: int = 0
+	while body.inventory.add(&"caldero", 1) == 1:
+		full += 1
+	assert_gt(full, 0)
+	_reel_and_ease(crossing)
+	assert_eq(crossing.troll.outcome, O.LANDED)
+	assert_eq(body.inventory.count_id(tuning.landed_item), 0)
+	assert_eq(crossing.overboard.adrift.size(), 1)
+	assert_eq(crossing.troll.line_for(crossing, "es"), tuning.landed_over[0])
+	assert_eq(crossing.troll.line_for(crossing, "en"), tuning.landed_over[1])
+	crossing.overboard.adrift.clear()
+	assert_eq(crossing.troll.line_for(crossing, "es"), tuning.landed[0], "fished out in time, it is aboard")
+
+
 func test_solo_reeling_through_its_runs_parts_the_line() -> void:
 	var crossing := _fishing()
 	var body := crossing.body_of(1)
@@ -138,6 +159,23 @@ func test_solo_reeling_through_its_runs_parts_the_line() -> void:
 	assert_eq(body.inventory.count_id(tuning.landed_item), 0)
 	assert_eq(body.inventory.slots[0].uses_left, uses - tuning.snap_wear)
 	assert_eq(crossing.troll.sharks_drawn, 0, "no fish, no blood")
+
+
+# sin-soga-pero-zarpa: "hold it" alone would part the line: with a fish on, the answer to a tap says when to ease.
+func test_solo_a_tap_with_a_fish_on_says_to_hold_and_when_to_ease() -> void:
+	var crossing := _fishing()
+	var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(crossing.session(), 1, true)
+	hud.prompt.set_physics_process(false)
+	hud.prompt.target = crossing.troll.point
+	hud._say_hold()
+	assert_eq(hud.notice.shown_text(), "Mantén [E] apretá.", "paying it out is a plain hold")
+	_cast(crossing)
+	CrossingRig.run(crossing, 12.0)
+	assert_eq(crossing.troll.state, S.BITE)
+	hud._say_hold()
+	assert_eq(hud.notice.shown_text(), "Mantén [E] y afloja cuando tire.")
 
 
 func test_solo_a_fish_nobody_reels_gets_away() -> void:

@@ -63,11 +63,9 @@ func found_ways() -> Array[DialogueLineData]:
 	return ways
 
 
-## The note inside the bottle for `seed_value`, in `locale`.
+## The note inside the bottle for `seed_value`, in `locale`, as it is written (the paper says it).
 func note(seed_value: int, locale: String) -> String:
 	if notes_es.is_empty():
 		return ""
 	var index: int = posmod(seed_value, notes_es.size())
-	if locale.begins_with("en") and index < notes_en.size() and not notes_en[index].is_empty():
-		return notes_en[index]
-	return notes_es[index]
+	return Habla.raw(notes_es[index], notes_en[index] if index < notes_en.size() else "", locale)

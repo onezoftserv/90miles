@@ -40,22 +40,27 @@ signal restart_requested
 ## la-balsa-con-nombre: the player changed on the Recuerdos page what their raft is called or what they fly on it.
 signal raft_changed
 
-const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
+const HOST_LEFT_NOTE: String = "Quien hospeda cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
-const CUT_NOTE: String = "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
+const CUT_NOTE: String = "Si fue tu línea, entra ya. Si se le cerró el juego a quien hospeda, entra cuando lo abra y sigues con lo tuyo."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+## irse-tambien-cuenta: the same for the last one alive, whose place is kept for as long as their body waits.
+const LEFT_LAST_NOTE: String = "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
 const CUT_HEADING: String = "Se cayó la conexión"
+## irse-tambien-cuenta: the headings of a run its player left on their feet, and of one given up.
+const LEFT_HEADING: String = "Hasta aquí por hoy"
+const GIVEN_UP_HEADING: String = "Aquí lo dejaste"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
-const WAITING_NOTE: String = "Esperando al anfitrión…"
+const WAITING_NOTE: String = "Esperando a quien hospeda…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
 ## the way there.
-const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo con calma."
+const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda."
 const BOAT_TEXT: String = "Al bote"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
 ## el-estrecho: the heading of a run that ended `devuelto`.
-const RETURNED_HEADING: String = "Devuelto"
+const RETURNED_HEADING: String = "{Devuelto|Devuelta}"
 ## los-que-se-quedan: the heading of a run whose party stayed with the family.
 const STAYED_HEADING: String = "Se quedaron"
 ## The heading of a win: this peer's player landed at the end of the journey.
@@ -81,7 +86,7 @@ const EXPERIENCIA_DOWN: String = "Ayuda del mar: %d (antes %d). Llegaste, y el m
 ## una-meta-a-tu-alcance: the same for a player who had died before the party landed.
 const EXPERIENCIA_DOWN_WITHOUT: String = "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
 ## una-meta-a-tu-alcance: a client's level is for the runs it hosts or plays alone.
-const EXPERIENCIA_GUEST: String = "Esa ayuda es pa' tus viajes: en bote ajeno vale la del dueño."
+const EXPERIENCIA_GUEST: String = "Esa ayuda es pa' tus viajes: en bote ajeno vale la de quien lo puso."
 const EXPERIENCIA_SAME: String = "Ayuda del mar: %d. %s"
 ## antes-de-zarpar: the oficio and the keepsakes the next run sets out with.
 const SETS_OUT_AS: String = "Sales de %s."
@@ -131,15 +136,19 @@ var summary: RunSummary
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
-# cada-cosa-a-su-hora: seconds that something else still has the ear: the bells, the cheer just heard, or the tune that fell
-# over a scene.
+# cada-cosa-a-su-hora: seconds that something else still has the ear: the bells, the cheer just heard, the button that
+# brought the list back, or the tune that fell over a scene.
 var _ear_taken_s: float = 0.0
-# Seconds until the falling tune of a lost run's scene, 0 with none to come.
+## A press brought the rest of what was won out at once.
+var hurried: bool = false
+# Seconds until the tune of the run's scene, 0 with none to come.
 var _scene_tune_in_s: float = 0.0
-# a-tono: the ending's theme waits for that tune, or for the one MenuSounds closes the telling with; and the seconds until
-# it is over, INF while it has not begun.
+# a-tono: the ending's theme waits for the falling tune of a lost run, over its scene or the one MenuSounds closes the
+# telling with; and the seconds until that is over, INF while it has not begun.
 var _theme_waits: bool = false
 var _theme_in_s: float = INF
+# a-tono: a press brought the rows out while the tune of their scene still sounds: seven seconds is long to wait for them.
+var _over_the_tune: bool = false
 ## lo-ganado: the profile the run was counted in, for the Recuerdos page; null hides the button.
 var perfil: Perfil = null:
 	set(value):
@@ -176,6 +185,7 @@ var _dark_left_s: float = 0.0
 # siempre-a-la-vista: the oficio and look windows have been opened from here, so their buttons tell nothing new.
 var _seen_oficio: bool = false
 var _seen_pinta: bool = false
+var _slot: int = 0
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = %Heading
@@ -253,10 +263,7 @@ func _process(delta: float) -> void:
 	if _scene_tune_in_s > 0.0:
 		_scene_tune_in_s -= EarClock.s(delta)
 		if _scene_tune_in_s <= 0.0:
-			AudioManager.play_sfx(LOST_TUNE)
-			tune_fell()
-			# Should the scene be over first, what was won waits for the tune.
-			_keep_quiet(_theme_in_s)
+			_play_scene_tune()
 	if _theme_waits:
 		_theme_in_s -= EarClock.s(delta)
 		if _theme_in_s <= 0.0:
@@ -302,14 +309,14 @@ func _on_restart() -> void:
 func open_recuerdos() -> void:
 	if not accepts_presses() or perfil == null or recuerdos != null or window != null:
 		return
-	panel.visible = false
+	_cover_list()
 	recuerdos = RECUERDOS_SCENE.instantiate() as RecuerdosScreen
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_close_recuerdos)
 	recuerdos.raft_changed.connect(raft_changed.emit)
 	recuerdos.pinta = _pinta
+	recuerdos.slot = _slot
 	recuerdos.show_profile(perfil)
-	_wait_no_more()
 
 
 func _close_recuerdos() -> void:
@@ -317,7 +324,7 @@ func _close_recuerdos() -> void:
 		return
 	recuerdos.queue_free()
 	recuerdos = null
-	panel.visible = true
+	_uncover_list()
 	if summary != null:
 		summary.count_points_left(perfil)
 	_retell_keepsakes()
@@ -354,15 +361,18 @@ func open_pinta() -> void:
 	_seen_pinta = true
 	var screen := (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	_open_window(screen)
+	# mijo-y-mija: the words go with the look at once; the ended run's own body is still the old one.
+	screen.changed.connect(func(pinta: String) -> void:
+		_pinta = pinta
+		Habla.woman = Pinta.is_woman(pinta, _slot))
 	screen.closed.connect(_close_window.bind(pinta_button))
 	screen.ask(settings)
 
 
 func _open_window(screen: Control) -> void:
 	window = screen
-	panel.visible = false
+	_cover_list()
 	add_child(screen)
-	_wait_no_more()
 
 
 func _close_window(focused: Button) -> void:
@@ -370,10 +380,24 @@ func _close_window(focused: Button) -> void:
 		return
 	window.queue_free()
 	window = null
-	panel.visible = true
+	_uncover_list()
 	_show_doors()
 	_refill_experiencia()
 	focused.grab_focus()
+
+
+# cada-cosa-a-su-hora: a page or a window comes over the list. What has a row there waits; the tune of a lost run does
+# not, for whoever opens a page has gone on, and it would answer the button that closes it.
+func _cover_list() -> void:
+	panel.visible = false
+	_wait_no_more()
+
+
+# The button that brings the list back is heard alone, and what was held back comes after it.
+func _uncover_list() -> void:
+	panel.visible = true
+	_ear_taken_s = maxf(_ear_taken_s, PRIZE_FIRST_S)
+	strip.ringing_s = maxf(strip.ringing_s, _ear_taken_s)
 
 
 # The buttons that open a page need what the page is about. siempre-a-la-vista: one with something new behind it
@@ -454,20 +478,26 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	# run's comes last of all (`falls`, MenuSounds), or over its scene when it has one, once the ram has died away.
 	# a-tono: with the effects' volume at nothing there is no falling tune, and nothing waits for one.
 	_scene_tune_in_s = 0.0
+	hurried = false
+	_over_the_tune = false
 	_theme_waits = _falls(shown) and _tune_length_s() > 0.0
 	_theme_in_s = INF
 	if shown.ending or shown.stayed:
-		AudioManager.play_sfx(&"landing_tune")
+		# A friend's death may have ended the same run: no feast over their bells.
+		_scene_tune_in_s = shown.bells_s
+		if shown.bells_s <= 0.0:
+			_play_scene_tune()
 	elif shown.plays_ending() and _theme_waits:
 		_scene_tune_in_s = BELLS_S
-	_ear_taken_s = BELLS_S if bells_ring(shown) else 0.0
+	_ear_taken_s = shown.bells_s
 	# la-musica: then the ending's theme, which fades in under a bright tune, or after a falling one (a-tono), and stays
 	# until a menu.
 	if not _theme_waits:
 		_start_theme()
 	_hold_buttons(true)
 	_pinta = String(shown.looks.get(local_peer, {}).get("pinta", ""))
-	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
+	_slot = int(shown.looks.get(local_peer, {}).get("slot", 0))
+	heading.text = Habla.t(LANDED_HEADING if shown.ending else heading_for(shown, local_peer))
 	strip.show_run(shown)
 	strip.ringing_s = _ear_taken_s
 	islands.text = Habla.t("Islas: %d") % shown.islands_reached
@@ -575,6 +605,8 @@ func step_prizes(delta: float) -> void:
 ## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again. cada-cosa-a-su-hora: the level
 ## and the tune still wait for the bells and the cheer. a-tono: MenuSounds strums what came out in one look.
 func show_all_prizes() -> void:
+	hurried = true
+	_over_the_tune = _theme_waits and _theme_in_s < INF
 	for row: PrizeRow in _prizes:
 		row.modulate.a = 1.0
 	_prizes_shown = _prizes.size()
@@ -597,11 +629,19 @@ func prizes_shown() -> int:
 	return _prizes_shown
 
 
-## cada-cosa-a-su-hora: whether nothing more of the run is to come out: it can be seen, the bells and the cheer are
-## over and every prize is on show.
+## cada-cosa-a-su-hora: whether something of the run may be heard now: it can be seen, and the bells and the cheer of a
+## record are over. a-tono: what a press brings out over the tune of its scene waits for neither.
+func can_tell() -> bool:
+	return _in_sight() and (_over_the_tune or _is_quiet())
+
+
+## cada-cosa-a-su-hora: whether nothing more of the run is to come out: every prize is on show too.
 func told() -> bool:
-	return _in_sight() and _ear_taken_s <= 0.0 and not strip.is_cheer_due() and _prizes_shown >= _prizes.size() \
-			and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes)
+	return _in_sight() and _is_quiet() and _prizes_shown >= _prizes.size() and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes)
+
+
+func _is_quiet() -> bool:
+	return _ear_taken_s <= 0.0 and not strip.is_cheer_due()
 
 
 ## cada-cosa-a-su-hora: whether the run on show is still to close on the falling tune (MenuSounds). a-tono: not once the
@@ -655,11 +695,14 @@ func _start_theme() -> void:
 		AudioManager.set_loop_level(AudioManager.bank.ending_theme(summary.ending_id), 1.0)
 
 
-## cada-cosa-a-su-hora: whether `shown` comes up while bells ring: the last death ended the run. A party that landed
-## or stayed lost whoever died long before, and so did a run cut short.
-static func bells_ring(shown: RunSummary) -> bool:
-	return not shown.cut and not shown.landed and not shown.stayed and not shown.plays_ending() \
-			and shown.entries.any(func(entry: Dictionary) -> bool: return entry.get("dead", false))
+func _play_scene_tune() -> void:
+	if summary.ending or summary.stayed:
+		AudioManager.play_sfx(&"landing_tune")
+		return
+	AudioManager.play_sfx(LOST_TUNE)
+	tune_fell()
+	# Should the scene be over first, what was won waits for the tune.
+	_keep_quiet(_theme_in_s)
 
 
 # Whether the list can be seen: no scene, page or window is over it, nor the fade of the run's end.
@@ -802,7 +845,7 @@ func sets_out_with() -> String:
 	if settings != null and GameState.content != null:
 		var oficio := GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
 		if oficio != null:
-			parts.append(Habla.t(SETS_OUT_AS) % Habla.field(oficio, "name"))
+			parts.append(Habla.t(SETS_OUT_AS) % Habla.field(oficio, "name", Pinta.is_woman(settings.pinta, _slot)))
 			if Recuerdos.is_untried_oficio(oficio.id, perfil):
 				parts.append(Habla.t(NEVER_LANDED))
 	if perfil != null:
@@ -928,9 +971,8 @@ func _on_ending_finished() -> void:
 	ending = null
 	panel.visible = true
 	shown_at_s = clock.call()
-	# a-tono: left before its tune: that closes the telling, as after any lost run, and none of it comes before its hour.
-	if _scene_tune_in_s > 0.0:
-		_keep_quiet(_scene_tune_in_s)
+	# cada-cosa-a-su-hora: a lost run's scene left before its tune has it at the end, as a run without one.
+	if falls():
 		_scene_tune_in_s = 0.0
 	_hold_buttons(true)
 	_first_button().grab_focus()
@@ -940,6 +982,11 @@ func _on_ending_finished() -> void:
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
 	if shown.cut and not _is_dead(shown, local_peer):
+		match shown.cut_by:
+			RunSummary.CutBy.LEAVING, RunSummary.CutBy.SAVED:
+				return LEFT_HEADING
+			RunSummary.CutBy.GIVING_UP:
+				return GIVEN_UP_HEADING
 		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:

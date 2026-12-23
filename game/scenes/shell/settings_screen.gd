@@ -15,6 +15,8 @@ signal language_changed
 ## "Volumen" or something in the "Sonido" window changed: the shell applies them at once (sound-pass
 ## "Volume level").
 signal volume_changed
+## mijo-y-mija: the player picked a look, already saved: a man's words or a woman's go with it.
+signal pinta_changed
 
 const SCALE_LABELS: Array[String] = ["Automática", "1×", "2×", "3×", "4×"]
 ## recetas-de-oficio: the row that opens the oficio window, with the background's Spanish name.
@@ -102,7 +104,7 @@ func _ready() -> void:
 ## Shows `source` and saves into it from now on.
 func bind(source: GameSettings) -> void:
 	settings = source
-	name_field.text = settings.player_name
+	_show_name()
 	name_field.caret_column = name_field.text.length()
 	_show_oficio()
 	fullscreen_box.set_pressed_no_signal(settings.fullscreen)
@@ -156,6 +158,7 @@ func open_pinta() -> void:
 	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	add_child(pinta_screen)
 	MenuLook.hold_behind(panel, true)
+	pinta_screen.changed.connect(func(_pinta: String) -> void: pinta_changed.emit())
 	pinta_screen.closed.connect(_on_pinta_closed)
 	pinta_screen.ask(settings)
 
@@ -165,6 +168,8 @@ func _on_pinta_closed() -> void:
 	if pinta_screen != null:
 		pinta_screen.queue_free()
 		pinta_screen = null
+	_show_name()
+	_show_oficio()
 	pinta_button.grab_focus()
 
 
@@ -200,8 +205,13 @@ func _back() -> void:
 
 func _on_name(text: String) -> void:
 	settings.player_name = text
-	name_field.text = settings.player_name
+	_show_name()
 	settings.save()
+
+
+func _show_name() -> void:
+	name_field.placeholder_text = GameSettings.called(GameSettings.DEFAULT_NAME)
+	name_field.text = GameSettings.called(settings.player_name)
 
 
 func _on_fullscreen(on: bool) -> void:

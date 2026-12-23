@@ -74,7 +74,7 @@ group = &"dune"
 [sub_resource type="Resource" id="Resource_sign_n"]
 script = ExtResource("4_sign")
 glyph = "n"
-text_es = "Pa'l que venga detrás: la Florida 'tá a noventa millas, pa'l norte. Arma una balsa con palos, cámaras y soga, y zarpa de noche o con la turbonada: de día la lancha te ve."
+text_es = "Pa' quien venga detrás: la Florida 'tá a noventa millas, pa'l norte. Arma una balsa con palos, cámaras y soga, y zarpa de noche o con la turbonada: de día la lancha te ve."
 text_en = "For whoever comes next: Florida's ninety miles north. Build a raft from wood, tubes and rope, and set off at night or in a squall: by day the patrol boat sees you."
 
 [sub_resource type="Resource" id="Resource_sign_m"]
@@ -96,8 +96,8 @@ script = ExtResource("10_route")
 route_id = &"fishing_boat"
 chance = 0.3
 starter_npc_id = &"ramon"
-hint_es = "Hay noches que Ramón pasa con su barco por el banco: temprano y de madrugada. Candela en la orilla."
-hint_en = "Some nights Ramón passes the sandbar in his boat: early and before dawn. A fire on the shore."
+hint_es = "Hay noches que Ramón pasa con su barco por el banco: temprano y de madrugada. Candela en la orilla. Al mediodía también pasa, pero sin un espejo ni te mira."
+hint_en = "Some nights Ramón passes the sandbar in his boat: early and before dawn. A fire on the shore. He passes at noon too, but without a mirror he won't even look."
 
 [resource]
 script = ExtResource("1_layout")

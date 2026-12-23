@@ -304,7 +304,7 @@ func _on_look_turned() -> void:
 func _on_volume(part: StringName) -> void:
 	if tuning.only_waiting.has(part) and not get_tree().paused:
 		return
-	var voice := HablaVoice.of_player(own_look.call()) if part == tuning.voices_part else HablaVoice.new(tuning.samples.get(part, &""))
+	var voice := HablaVoice.of_player(own_look.call(), Habla.woman) if part == tuning.voices_part else HablaVoice.new(tuning.samples.get(part, &""))
 	if not voice.id.is_empty():
 		_ask(voice.id, Weight.SAID, voice.pitch)
 
@@ -387,6 +387,8 @@ func _step_lobby() -> void:
 # Who comes and who goes. Whoever is listed and stands there has sat down; a friend whom the host's call brought may
 # still read how it went, and sits down when they come to stand there.
 func _step_seats(before: Dictionary[int, String]) -> void:
+	# Whoever goes home from their summary leaves no chair: nobody heard them sit down.
+	var left: bool = before.keys().any(func(peer: int) -> bool: return not _looks.has(peer) and not before[peer].is_empty() and not _listed_s.has(peer))
 	var sat: bool = false
 	for peer: int in _looks:
 		if _looks[peer].is_empty():
@@ -401,7 +403,7 @@ func _step_seats(before: Dictionary[int, String]) -> void:
 		elif float(clock.call()) - _listed_s[peer] >= tuning.seat_after_s:
 			_listed_s.erase(peer)
 			sat = true
-	if before.keys().any(func(peer: int) -> bool: return not _looks.has(peer)):
+	if left:
 		_play(tuning.seat_out_id)
 	elif sat:
 		_play(tuning.seat_in_id)
@@ -420,7 +422,8 @@ func _step_looks(before: Dictionary[int, String]) -> void:
 			_changed_s.erase(peer)
 		elif float(clock.call()) - _changed_s[peer] >= tuning.look_after_s:
 			_changed_s.erase(peer)
-			var voice := HablaVoice.of_player(int(_looks[peer].get_slice("|", 0)))
+			var slot := int(_looks[peer].get_slice("|", 0))
+			var voice := HablaVoice.of_player(slot, Pinta.is_woman(_looks[peer].get_slice("|", 1), slot))
 			_play(voice.id, voice.pitch)
 
 
@@ -469,14 +472,20 @@ func _step_summary() -> void:
 	if _tune_told or not is_instance_valid(_summary) or _summary.is_queued_for_deletion() or _summary.summary == null:
 		return
 	var won: Array[RunPrize] = _summary.summary.prizes
-	var before: int = _prizes_seen
+	var seen: int = _prizes_seen
 	while _prizes_seen < mini(_summary.prizes_shown(), won.size()):
 		_prizes.append(tuning.sound_of(won[_prizes_seen]))
 		_prizes_seen += 1
-	if _prizes_seen - before > 1:
+	if _prizes_seen - seen > 1:
 		_strum()
+	if _summary.hurried and _prizes_seen > seen:
+		# Nothing of the button that brought them (a phone's Back, which stays here).
+		_hushed = true
 	var now: float = clock.call()
-	if now - _prize_s < _prize_gap_s:
+	if _summary.strip.is_cheer_due():
+		# The cheer of a record is one of the things told.
+		_tune_s = now + tuning.lost_after_s
+	if now - _prize_s < _prize_gap_s or not _summary.can_tell():
 		return
 	if not _prizes.is_empty():
 		_prize_s = now

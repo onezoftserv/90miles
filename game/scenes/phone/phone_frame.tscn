@@ -12,6 +12,7 @@ script = ExtResource("1_frame")
 texture_filter = 1
 offset_right = 640.0
 offset_bottom = 360.0
+focus_mode = 0
 
 [node name="View" type="SubViewport" parent="Picture"]
 snap_2d_transforms_to_pixel = true

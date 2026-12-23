@@ -29,5 +29,6 @@ send_s = 0.2
 line_s = 3.0
 bite = PackedStringArray("¡Picó! ¡Al cordel, a popa!", "A bite! To the line at the stern!")
 landed = PackedStringArray("¡Pa' dentro! Sangra: ojo con la aleta.", "Aboard! It bleeds: watch for a fin.")
+landed_over = PackedStringArray("¡No cupo! Flota a popa y sangra.", "No room for it! It bleeds astern.")
 snapped = PackedStringArray("¡Se partió el nylon! Afloja si tira.", "The line parted! Ease up when it runs.")
 got_away = PackedStringArray("Se soltó. Ese no era pa' ti.", "It got off. Not yours, that one.")

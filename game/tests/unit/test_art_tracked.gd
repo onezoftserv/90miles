@@ -40,6 +40,8 @@ const OLD_RAIL: PackedStringArray = ["9badb7", "847e87"]
 const MUD: PackedStringArray = ["524b24", "8a6f30", "323c39", "37946e", "4b692f"]
 ## lo-que-se-prende D7: a thrown net is open cord; a line round every mesh would make a black sheet of it.
 const CORD: PackedStringArray = ["f6dcb4", "d9a066", "c08a5a", "663931", "8f563b", "9badb7", "696a6a"]
+## mijo-y-mija: the family's bed's blanket and net, drawn over the heads in it: a line would cross their faces.
+const COVER: PackedStringArray = ["8be8e0", "37946e", "62d5d8", "ffffff", "cbdbfc"]
 const LOOSE: Dictionary[String, Array] = {
 	"res://assets/art/creatures/jet_ski.png": [[31, 43, FOAM]],
 	"res://assets/art/creatures/patrol_boat.png": [[24, 34, RAIL], [58, 69, FOAM]],
@@ -56,6 +58,7 @@ const LOOSE: Dictionary[String, Array] = {
 	"res://assets/art/structures/muelle_pescadores.png": [[52, 53, FOAM]],
 	"res://assets/art/structures/muelle_pescadores_oeste.png": [[52, 53, FOAM]],
 	"res://assets/art/structures/net_over.png": [[0, 19, CORD]],
+	"res://assets/art/structures/cama_tapa.png": [[0, 39, COVER]],
 	"res://assets/art/structures/net_over_wide.png": [[0, 25, CORD]],
 }
 

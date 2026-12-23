@@ -41,7 +41,7 @@ func show_climate(climate: ClimateState, text: HudText, locale: String, phase_la
 	counts_to_dawn = DayStrip.counts_to_dawn(seconds)
 	mark.texture = sun_mark if counts_to_dawn else moon_mark
 	left_label.text = DayStrip.left_text(seconds, text, locale)
-	left_label.add_theme_color_override(&"font_color", HudStyle.ORANGE if DayStrip.is_warning(seconds) else HudStyle.CREAM)
+	HudStyle.paint(left_label, HudStyle.ORANGE if DayStrip.is_warning(seconds) else HudStyle.CREAM)
 	phase_label.text = RunHud.phase_name(climate, locale)
 
 
@@ -64,6 +64,6 @@ func announcing_day() -> bool:
 
 func _paint_day() -> void:
 	if announcing_day():
-		day_label.add_theme_color_override(&"font_color", HudStyle.SUN)
+		HudStyle.paint(day_label, HudStyle.SUN)
 	else:
-		day_label.remove_theme_color_override(&"font_color")
+		HudStyle.unpaint(day_label)

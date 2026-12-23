@@ -13,6 +13,8 @@ extends Node
 ##   row <n>                      the coast guard catches player n and rows them away at once
 ##   near <n> <creature> [px]    stands player n beside the first creature of that kind
 ##   who                          prints the island and what lives on it
+##   where                        prints where the players, the raft and what lives here are, and the players' meters
+##   things [id]                  prints where the pick-ups lie, or those of that id
 ##   bat <n>                      player n gets a stick five tiles from the host's player, who gets coconuts
 ##   live                         everybody is alive with full meters (ask both sides)
 ##   launch [route]               everybody leaves at once, on a raft or by that route of the island's
@@ -117,6 +119,19 @@ func _run(words: PackedStringArray) -> bool:
 					print("NEAR %s at %s" % [words[2], CreatureNav.cell_of(found.global_position)])
 					return true
 			return false
+		"where":
+			# where: the players, the raft and what lives here, by cell. It changes nothing.
+			for peer: int in session.peer_ids():
+				var one := session.body(peer)
+				print("WHERE %s at %s health %d thirst %d hunger %d energy %d down %s dead %s" % [session.player_name(peer), (one.global_position / 16.0).snappedf(0.1), one.meters.health, one.meters.thirst, one.meters.hunger, one.meters.energy, one.meters.downed, one.meters.dead])
+			for name: StringName in [&"RaftSite", &"Raft"]:
+				var lying := session.get_node_or_null(NodePath(name)) as Node2D
+				if lying != null:
+					print("WHERE %s at %s" % [name, (lying.global_position / 16.0).snappedf(0.1)])
+			for node: Node in session.entities.get_children():
+				if node is Creature:
+					print("WHERE %s at %s" % [(node as Creature).data.id, ((node as Creature).global_position / 16.0).snappedf(0.1)])
+			return true
 		"who":
 			var kinds: Dictionary[StringName, int] = {}
 			for node: Node in session.entities.get_children():
@@ -141,6 +156,22 @@ func _run(words: PackedStringArray) -> bool:
 			if route == null:
 				return false
 			routes._send_off(route, crew[0].global_position, crew)
+		"ashore":
+			# The crossing ends about a second from now.
+			var last := shell.crossings[0] as Crossing
+			last._fired_to_s = last.plan.length_s
+			last.elapsed_s = last.plan.length_s - 1.0
+			last.touch()
+		"fire":
+			session.spawn_structure(load("res://resources/recipes/small_fire.tres") as RecipeData, who.global_position + Vector2(24.0, 0.0))
+		"cost":
+			print("COST fps %.0f physics %.2f ms, steps a second %d, clock %.0f, now %d" % [Engine.get_frames_per_second(), Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, Engine.physics_ticks_per_second, WeatherManager.sky.clock.time_of_day_s, Time.get_ticks_msec()])
+		"press":
+			for down: bool in [true, false]:
+				var press := InputEventAction.new()
+				press.action = StringName(words[1])
+				press.pressed = down
+				Input.parse_input_event(press)
 		"sea":
 			var sailing := shell.crossings[0] as Crossing
 			var kept: Array[RefCounted] = []
@@ -167,6 +198,10 @@ func _run(words: PackedStringArray) -> bool:
 			WeatherManager.running = true
 		"warn":
 			WeatherManager.sky.weather.warn_weather(StringName(words[1]))
+		"soon":
+			# soon <s>: the warned weather comes in that many seconds from now.
+			WeatherManager.sky.weather.pending_in_s = words[1].to_float()
+			session.send_sky()
 		"weather":
 			WeatherManager.sky.weather.start_weather(StringName(words[1]))
 		"creatures":
@@ -193,6 +228,12 @@ func _run(words: PackedStringArray) -> bool:
 					who.global_position = (node as Node2D).global_position + Vector2(0.0, 16.0)
 					return true
 			return false
+		"things":
+			# things [id]: every thing on the ground, and its cell.
+			for node: Node in shell.find_children("*", "", true, false):
+				if node is WorldItem and (words.size() < 2 or String((node as WorldItem).item_id).contains(words[1])):
+					print("THING %s x%d at %s" % [(node as WorldItem).item_id, (node as WorldItem).count, Vector2i(((node as Node2D).position / 16.0).floor())])
+			return true
 		"tell":
 			if who == null:
 				return false

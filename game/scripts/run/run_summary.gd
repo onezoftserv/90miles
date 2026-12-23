@@ -11,6 +11,10 @@ extends RefCounted
 ## Living players come first in peer order, then the removed in removal order.
 ## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
+## aunque-se-caiga: why a run was counted before its end: the line to its host fell, this peer's player left it, the host
+## left it for later, or whoever it belonged to gave it up.
+enum CutBy { LINE, LEAVING, SAVED, GIVING_UP }
+
 ## The endings that are no landing and still play their scene on the card.
 const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
 ## con-los-brazos: the arrival lines of whoever swam in from what broke under them, whatever it was.
@@ -81,18 +85,24 @@ var points_raft_name: String = ""
 var points_short_of: int = 0
 ## el-premio-en-la-mano: some were spent on the Recuerdos page since the run ended.
 var points_spent: bool = false
+## cada-cosa-a-su-hora: seconds the bells of the last death still ring on this peer as its summary comes up (0: long
+## over, or nobody died).
+var bells_s: float = 0.0
 var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.
 var landed: bool = false
 ## los-que-se-quedan: the party chose to stay with the family on the storm key: no landing and no loss.
 var stayed: bool = false
-## aunque-se-caiga: the run may go on without this peer's player, who lost its host or left it dead: it is
-## counted as it stood, and nothing of it is an ending.
+## aunque-se-caiga: the run may go on without this peer's player, who lost its host or left it: it is counted as it
+## stood, and nothing of it is an ending. irse-tambien-cuenta: `cut_by` says why, and a run given up does not go on.
 var cut: bool = false
-## aunque-se-caiga: the islands of this run paid when it was counted so before, and the rest that count paid
+var cut_by: CutBy = CutBy.LINE
+## irse-tambien-cuenta: whoever left it was the last one playing, so there is no run without them.
+var last_one: bool = false
+## aunque-se-caiga: the points this run banked when it was counted so before, and the rest that count paid
 ## (Perfil.LOG_PAID); on a run cut short, once it is closed, what the two have paid.
-var islands_paid: int = 0
+var points_paid: int = 0
 var paid: Dictionary = {}
 ## la-misma-piedra: what this player's row says, on a run cut short: read once this summary shows.
 var unread_lines: PackedStringArray = []
@@ -157,17 +167,24 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	return made
 
 
-## aunque-se-caiga: the run is counted as it stands: whoever is alive is still in it.
-func cut_short() -> void:
+## aunque-se-caiga: the run is counted as it stands: whoever is alive is still in it. irse-tambien-cuenta: but for
+## player `own_peer`, who left it, and for everybody when it was given up.
+func cut_short(by: CutBy = CutBy.LINE, own_peer: int = 0) -> void:
 	cut = true
+	cut_by = by
 	for entry: Dictionary in entries:
 		if not entry["dead"]:
 			entry["cut"] = true
+			entry["left"] = by == CutBy.GIVING_UP or (by == CutBy.LEAVING and own_peer != 0 and entry["peer"] == own_peer)
 			# At sea when it was cut: the way off's line says they arrived.
 			entry["line"] = ""
 			entry["line_id"] = &""
 			entry.erase("route")
 			entry.erase("route_id")
+	# Whoever travels with them has not been lost.
+	for id: StringName in companion_fates:
+		if companion_fates[id] == EndingRoleData.NpcEndState.ANY:
+			companions_lost -= 1
 
 
 ## aunque-se-caiga: `unread` is this same run counted before as it stood, which nobody has read: what it won is
@@ -211,6 +228,21 @@ func ending_known() -> bool:
 	return not ending_name.is_empty() and not ending_new
 
 
+## mijo-y-mija: whether the player `peer_id` is a woman, by the look they had when the summary was made.
+func is_woman(peer_id: int) -> bool:
+	return looks.has(peer_id) and Pinta.is_woman(String(looks[peer_id].get("pinta", "")), int(looks[peer_id].get("slot", 0)))
+
+
+## mijo-y-mija: whether the ending is said to a woman: the only one who arrived when only one did, whoever
+## reads it; else whoever is reading.
+func told_to_a_woman() -> bool:
+	if ending_id == DataEnums.Ending.SOLO:
+		for entry: Dictionary in entries:
+			if not entry.get("dead", false):
+				return is_woman(entry.get("peer", 0))
+	return Habla.woman
+
+
 ## Whether an ending's scene plays for this peer: a landing it lived through, or one of the endings
 ## that are no landing and have a scene.
 func plays_ending() -> bool:
@@ -237,7 +269,7 @@ func _give_nicknames(session: CoopSession, run_seed: int) -> void:
 		counted.append(Fechorias.of(session.body(entry["peer"])).counts)
 	var given: Array[NombreteData] = Nombretes.standard().deal(counted, run_seed, _told)
 	for index: int in entries.size():
-		entries[index]["nickname"] = given[index].text(given[index].times_in(counted[index]), session.locale)
+		entries[index]["nickname"] = given[index].text(given[index].times_in(counted[index]), session.locale, is_woman(entries[index]["peer"]))
 		entries[index]["nickname_id"] = given[index].id
 
 
@@ -251,7 +283,7 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 	entries.append({
 		"name": player_name, "dead": true, "cause": cause,
 		"cause_label": DeathCause.label(cause, catalog),
-		"line": DeathLines.text(line, locale), "line_id": line.id if line != null else &"",
+		"line": DeathLines.text(line, locale, false, is_woman(peer_id)), "line_id": line.id if line != null else &"",
 		"peer": peer_id,
 		# que-no-te-pase: the summary says it once, however many died of it.
 		"tip": DeathLines.tip_for(cause, run_seed, catalog, locale),
@@ -325,7 +357,7 @@ func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_se
 			if not earlier["dead"] and (WRECKED if earlier.get("swam", false) else earlier.get("route_id", &"")) == pool:
 				nth += 1
 		var line := joke(arrival_lines.pool(pool), run_seed + nth)
-		entry["line"] = DeathLines.text(line, locale)
+		entry["line"] = DeathLines.text(line, locale, false, is_woman(peer_id))
 		entry["line_id"] = line.id if line != null else &""
 	entries.append(entry)
 

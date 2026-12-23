@@ -1,9 +1,9 @@
 extends GutTest
 ## con-el-oido-puesto (audio "A call waits for the picture", "A boss comes in once", "A weapon breaks on what it
-## struck", "A pencil is heard while an animal is studied", "What an animal is given is heard eaten, and a sleeper
-## snores", "The album waits for the remark") with exactly 1 player, offline, in a run started from the shell; and a
-## friend who swims, in one session with others and no network. Each thing once, nothing for what was so already, and
-## nothing changed by listening. The sea is in test_con_el_oido_puesto_mar_solo.gd. Sound only.
+## struck", "An animal studied, fed and asleep is heard", "The album waits for the remark") with exactly 1 player,
+## offline, in a run started from the shell; and "A friend who swims is heard", in one session with others and no
+## network. Each thing once, nothing for what was so already, and nothing changed by listening. The sea is in
+## test_con_el_oido_puesto_mar_solo.gd. Sound only.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -168,11 +168,30 @@ func test_every_sound_and_number_they_name_holds() -> void:
 			assert_true(Feeding.is_fed(data), "%s takes what it is heard to eat" % id)
 
 
-func test_whoever_can_be_put_to_sleep_with_a_bite_on_land_snores() -> void:
-	for id: StringName in [&"el_viejo", &"fisherman_dog"]:
-		assert_eq((GameState.content.get_entry(&"creatures", id) as CreatureData).asleep_sound_id, &"snore", String(id))
-	for id: StringName in [&"reef_shark", &"tiburon_toro"]:
-		assert_eq((GameState.content.get_entry(&"creatures", id) as CreatureData).asleep_sound_id, &"", "a fish does not: %s" % id)
+# Whether a bite puts `data`'s kind to sleep: its own counter says so, or its brain does after enough of them (El Viejo).
+func _sleeps_on_a_bite(data: CreatureData) -> bool:
+	var fed_to_sleep := func(counter: CreatureCounterData) -> bool: return counter.trigger == CreatureCounterData.Trigger.ITEM_FED and counter.response == CreatureCounterData.Response.SLEEP
+	return data.id == &"el_viejo" or data.counters.any(fed_to_sleep)
+
+
+func test_whoever_can_be_put_to_sleep_with_a_bite_snores_but_for_the_fish_and_the_nest() -> void:
+	var quiet: Array[StringName] = [&"crab_nest", &"reef_shark", &"tiburon_toro"]
+	var snorers: Array[StringName] = []
+	for id: StringName in GameState.content.list_ids(&"creatures"):
+		var data := GameState.content.get_entry(&"creatures", id) as CreatureData
+		if not _sleeps_on_a_bite(data) or quiet.has(id):
+			assert_eq(data.asleep_sound_id, &"", "%s does not" % id)
+			continue
+		assert_eq(data.asleep_sound_id, &"snore", String(id))
+		snorers.append(id)
+	assert_eq_deep(snorers, [&"el_viejo", &"fisherman_dog"] as Array[StringName])
+
+
+func test_whatever_eats_out_of_a_hand_is_heard_to_but_for_the_shark_and_the_dog_that_wags() -> void:
+	for id: StringName in GameState.content.list_ids(&"creatures"):
+		var data := GameState.content.get_entry(&"creatures", id) as CreatureData
+		if Feeding.is_fed(data):
+			assert_eq(data.fed_sound_id.is_empty(), id in [&"reef_shark", &"tiburon_toro", &"stray_dog"], String(id))
 
 
 # --- a call and the picture -----------------------------------------------------------------------
@@ -357,10 +376,11 @@ func test_solo_a_miss_breaks_nothing_and_a_tool_worn_out_at_work_breaks_at_once(
 func _look(seconds: float) -> Array[float]:
 	var notes := ApuntesKeeper.of(session)
 	var strokes: Array[float] = []
+	var before: int = ear.count(&"pencil_line")
 	for i: int in roundi(seconds / STEP_S):
 		notes.step(STEP_S)
 		alarms.step(STEP_S)
-		if ear.count(&"pencil_line") > strokes.size():
+		if ear.count(&"pencil_line") > before + strokes.size():
 			strokes.append((i + 1) * STEP_S)
 	return strokes
 
@@ -405,6 +425,65 @@ func test_solo_the_pencil_stops_with_the_watching_and_waits_for_the_hands() -> v
 	assert_eq(_look(2.0).size(), 1, "and it goes on")
 
 
+func test_solo_the_pencil_waits_for_the_work_of_a_bench_too() -> void:
+	await _start()
+	_creature(&"land_crab", 3.0)
+	var bench := Workbench.new()
+	session.add_child(bench)
+	bench.global_position = body.global_position + Vector2(8.0, 0.0)
+	body.inventory.add(&"dry_grass", 2)
+	assert_true(body.crafter.start(GameState.content.get_entry(&"recipes", &"rope_twist") as RecipeData, bench))
+	assert_false(body.intent != null and body.intent.interact_held, "a bench's work runs by itself")
+	assert_eq(_look(3.0).size(), 0, "they twist a rope")
+	assert_gt(ApuntesKeeper.of(session).apuntes.progress(&"land_crab"), 0.0, "and see the crab all the same")
+	body.crafter.cancel()
+	assert_eq(_look(2.0).size(), 1, "the rope is put away")
+	# A guest knows of its own craft by the host's row.
+	body.work_shown.take([BodyTask.BENCH, bench.global_position, 0.0, 20.0, "rope_twist"])
+	assert_eq(_look(3.0).size(), 0)
+
+
+func test_the_pencil_is_not_heard_from_whoever_sleeps() -> void:
+	await _start()
+	_creature(&"land_crab", 3.0)
+	for rest: int in [PlayerBody.REST_SLEEP, PlayerBody.REST_TABLE]:
+		body.rest_state = rest
+		assert_eq(_look(3.5).size(), 0, "resting: %d" % rest)
+	assert_gt(ApuntesKeeper.of(session).apuntes.progress(&"land_crab"), 0.0, "though the note goes on")
+	body.rest_state = 0
+	assert_eq(_look(ALARMS.note_after_s - 0.2).size(), 0, "they rub their eyes")
+	assert_eq(_look(0.4).size(), 1, "and write")
+
+
+func test_solo_a_kind_known_from_another_run_has_no_stroke_under_its_page() -> void:
+	await _start()
+	var notes := ApuntesKeeper.of(session)
+	notes.apuntes.known = PackedStringArray(["land_crab"])
+	var card: LibretaCard = LibretaKeeper.of(session).card
+	card.set_process(false)
+	card.clear()
+	_creature(&"land_crab", 3.0)
+	var takes_s: float = notes.apuntes.watch_s_for(&"land_crab")
+	var second_s: float = ALARMS.note_after_s + ALARMS.note_every_s
+	assert_between(takes_s - second_s, 0.0, ALARMS.note_end_s, "the second stroke would fall just before the page")
+	assert_eq(_look(takes_s - 0.1).size(), 1, "so there is only the first")
+	ear.shots.clear()
+	_look(3.0)
+	assert_true(notes.apuntes.has(&"land_crab"))
+	assert_eq(_heard(), [&"fresh_page"] as Array[StringName])
+
+
+func test_solo_the_hurricane_studied_from_shelter_is_heard_with_nothing_to_see() -> void:
+	await _start()
+	var storm := HurricaneKeeper.furnish(session, GameState.content.get_entry(&"chains", &"storm_family") as ChainData)
+	WeatherManager.sky.weather.start_weather(storm.weather.id)
+	assert_true(storm.is_blowing())
+	assert_eq(_look(3.0).size(), 0, "out in it nobody writes")
+	(session.terrain as GridTerrain).set_shaded(Rect2i(body.cell(), Vector2i.ONE))
+	assert_eq(_look(5.0).size(), 2, "under a roof they do")
+	assert_eq(ApuntesKeeper.of(session).watching.size(), 0, "with no body to draw the note over")
+
+
 func test_solo_with_nothing_to_study_there_is_no_pencil() -> void:
 	await _start()
 	assert_eq(_look(8.0).size(), 0)
@@ -413,9 +492,9 @@ func test_solo_with_nothing_to_study_there_is_no_pencil() -> void:
 
 # --- an animal fed --------------------------------------------------------------------------------
 
-# This player presses the button beside `creature`, as the game's own frame runs it.
-func _tap(creature: Creature) -> void:
-	_select(CRAB)
+# This player presses the button beside `creature`, with `food` in hand, as the game's own frame runs it.
+func _tap(creature: Creature, food: StringName = CRAB) -> void:
+	_select(food)
 	var at: Vector2 = creature.global_position - Vector2(TILE, 0.0)
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		(node as Interactable).enabled = node.get_parent() == creature and not creature.asleep
@@ -465,6 +544,47 @@ func test_solo_what_an_animal_will_not_have_is_not_heard_eaten() -> void:
 	_run(HANDS.fed_within_s + 0.2)
 	assert_eq(body.inventory.count_id(CRAB), 2, "he wants none")
 	assert_eq(_heard(), NONE)
+	_tap(croc)
+	body.inventory.remove_id(CRAB, 1)
+	_run(HANDS.fed_within_s + 0.2)
+	assert_eq(_heard(), NONE, "a crab set down at once is not in his belly")
+
+
+func test_solo_a_crab_nest_is_heard_to_take_its_bait() -> void:
+	await _start()
+	var nest := _creature(&"crab_nest", 1.0)
+	_hold(&"carnada_dormida", 1)
+	_tap(nest, &"carnada_dormida")
+	assert_true(nest.asleep)
+	assert_eq(ear.count(&"munch"), 1)
+	assert_almost_eq(float(ear.last(&"munch")[3]), nest.data.fed_pitch, 0.001, "many small mouths")
+	_run(BEASTS.asleep_every_s * 2.0)
+	assert_eq(ear.count(&"snore"), 0, "a hole does not snore")
+
+
+# `creature`'s state is `named`, as the host's word has it.
+func _state(creature: Creature, named: StringName) -> void:
+	creature.state_id = creature.brain.names().find(named)
+	_run(STEP_S)
+
+
+func test_solo_the_pack_is_heard_to_eat_what_it_took() -> void:
+	await _start()
+	var dog := _creature(&"perro_jibaro", 2.0)
+	for way: StringName in [&"DART", &"FETCH"]:
+		_state(dog, way)
+		_heard()
+		_state(dog, &"FEAST")
+		assert_eq(_heard(), [&"munch"] as Array[StringName], "out of a hand or off the ground: %s" % way)
+		_run(5.0)
+		assert_eq(_heard(), NONE, "once")
+	_state(dog, &"PROWL")
+	dog.world = CreatureWorld.new()
+	_hold(&"fish_raw", 1)
+	_tap(dog, &"fish_raw")
+	assert_eq(body.inventory.count_id(&"fish_raw"), 0)
+	assert_eq(dog.brain.names()[dog.state_id], &"FEAST")
+	assert_eq(ear.count(&"munch"), 1, "and what is handed to it is one bite")
 
 
 func test_solo_a_sleeper_met_asleep_waits_and_one_far_off_is_not_heard() -> void:
@@ -487,10 +607,13 @@ func test_solo_a_sleeper_met_asleep_waits_and_one_far_off_is_not_heard() -> void
 func test_solo_the_album_waits_for_the_remark() -> void:
 	await _start()
 	var album := AlbumKeeper.of(session)
-	album.first_seen.emit(&"land_crab", "¡Mira qué cangrejo!")
+	album.first_seen.emit(&"hutia", "¡Mira, una jutía!")
+	LibretaKeeper.of(session).card.page_shown.emit("", "")
 	_run(ALARMS.animal_after_s - 0.1)
-	assert_eq(_heard(), NONE, "the player is still talking")
-	album.first_seen.emit(&"hutia", "¡Y una jutía!")
+	assert_eq(_heard(), NONE, "the player is still talking, and the page of it says nothing")
+	album.first_seen.emit(&"serpiente", "¡Cuidado, un majá!")
+	_run(ALARMS.animal_after_s - 0.1)
+	assert_eq(_heard(), NONE, "nothing falls on the warning that cut in")
 	_run(0.2)
 	assert_eq(_heard(), [&"album_new"] as Array[StringName])
 	_run(3.0)
@@ -498,6 +621,42 @@ func test_solo_the_album_waits_for_the_remark() -> void:
 	album.first_seen.emit(&"iguana", "")
 	_run(STEP_S * 2.0)
 	assert_eq(_heard(), [&"album_new"] as Array[StringName], "nothing to wait for")
+	album.first_seen.emit(&"hutia", "¡Mira, una jutía!")
+	_run(0.5)
+	album.first_seen.emit(&"iguana", "")
+	_run(ALARMS.animal_after_s - 0.6)
+	assert_eq(_heard(), NONE, "one with nothing to say does not cut the wait short")
+	_run(0.2)
+	assert_eq(_heard(), [&"album_new"] as Array[StringName], "nor make it longer")
+
+
+## The same with the album itself, which lets one that can hurt cut in on a harmless one.
+func test_solo_the_chime_never_falls_on_a_warning() -> void:
+	await _start()
+	var album := AlbumKeeper.of(session)
+	AlbumRig.hush(album)
+	album.perfil.album_seen = PackedStringArray()
+	_run(3.0)
+	_heard()
+	var at: Array[float] = []
+	var chime_s: float = -1.0
+	_creature(&"hutia", 3.0)
+	album.first_seen.connect(func(_id: StringName, _line: String) -> void: at.append(0.0))
+	for i: int in roundi(6.0 / STEP_S):
+		if i == 40:
+			_creature(&"perro_jibaro", 2.0)
+		album.step(STEP_S)
+		alarms.step(STEP_S)
+		for k: int in at.size():
+			at[k] += STEP_S
+		if chime_s < 0.0 and ear.count(&"album_new") > 0:
+			chime_s = at[-1]
+	assert_eq(album.said.size(), 2, "%s" % [album.said])
+	assert_lt(at[0] - at[1], ALARMS.animal_after_s, "the second cut in before the album had its turn")
+	assert_almost_eq(chime_s, ALARMS.animal_after_s, 0.1, "after the last of the two")
+	assert_eq(ear.count(&"album_new"), 1)
+	# The remark that was cut goes with the frame.
+	await wait_process_frames(1)
 
 
 ## No remark is longer than what the album waits: the last of its notes has begun before.
@@ -505,7 +664,7 @@ func test_the_wait_is_as_long_as_the_longest_remark() -> void:
 	var longest_s: float = 0.0
 	for id: StringName in GameState.content.list_ids(&"creatures"):
 		var data := GameState.content.get_entry(&"creatures", id) as CreatureData
-		for line: String in [data.sight_line_es, data.sight_line_en]:
+		for line: String in [data.sight_line_es, data.sight_line_en, data.night_sight_line_es, data.night_sight_line_en]:
 			var said := Habladera.of(line, DataEnums.Emotion.NEUTRAL, HabladeraTuning.standard().call_notes)
 			if not said.syllables.is_empty():
 				longest_s = maxf(longest_s, (said.syllables[-1].at - said.syllables[0].at) / CaptureScene.REVEAL_CHARS_PER_S)
@@ -555,6 +714,54 @@ func _go(company: CompanySounds, who: PlayerBody, tiles: float) -> void:
 	for i: int in roundi(tiles * 10.0):
 		who.position.y += 0.1 * TILE
 		company.step(STEP_S)
+
+
+# How loud `id` was last heard, with its place in the bank.
+func _heard_db(id: StringName) -> float:
+	return float(ear.last(id)[1]) + (load(SoundBank.STANDARD_PATH) as SoundBank).entry(id).volume_db
+
+
+func test_a_friends_stroke_is_about_as_loud_as_their_step() -> void:
+	var level: Dictionary[MovementStep.Move, float] = {}
+	for move: MovementStep.Move in [MovementStep.Move.WALK, MovementStep.Move.SWIM]:
+		# The first of each: every other one is a little softer.
+		var company := _company([TITA])
+		var tita := session.body(TITA)
+		tita.position = body.position + Vector2(3.0 * TILE, 0.0)
+		tita.movement_state = move
+		company.step(STEP_S)
+		ear.shots.clear()
+		while ear.shots.is_empty():
+			_go(company, tita, 0.1)
+		var tiles: float = tita.position.distance_to(body.position) / TILE
+		level[move] = _heard_db(StringName(ear.shots[0][0])) - float(COMPANY.distance_db(tiles, COMPANY.friend_tiles))
+		if move == MovementStep.Move.SWIM:
+			assert_almost_eq(float(ear.last(&"swim_stroke")[1]), COMPANY.friend_db + COMPANY.swim_db + float(COMPANY.distance_db(tiles, COMPANY.friend_tiles)), 0.01)
+	assert_almost_eq(level[MovementStep.Move.SWIM], level[MovementStep.Move.WALK], 3.0)
+
+
+func test_a_friend_who_is_down_dead_or_away_does_not_swim() -> void:
+	var turns: Dictionary[String, Callable] = {
+		"down": func(who: PlayerBody) -> void: who.meters.downed = true,
+		"dead": func(who: PlayerBody) -> void: who.meters.dead = true,
+		"away": func(who: PlayerBody) -> void: who.left_island = true,
+		"captive": func(who: PlayerBody) -> void: who.captive = true,
+	}
+	for named: String in turns:
+		var company := _company([TITA])
+		var tita := session.body(TITA)
+		tita.position.x += 3.0 * TILE
+		tita.movement_state = MovementStep.Move.SWIM
+		company.step(STEP_S)
+		_go(company, tita, 2.0)
+		assert_gt(ear.count(&"swim_stroke"), 0, "they swim")
+		turns[named].call(tita)
+		company.step(STEP_S)
+		ear.shots.clear()
+		# The water moves them on, and the last thing they did in it was swim.
+		assert_eq(tita.movement_state, MovementStep.Move.SWIM)
+		_go(company, tita, 4.0)
+		assert_eq(ear.count(&"swim_stroke"), 0, named)
 
 
 func test_a_friend_who_swims_is_heard_stroke_by_stroke() -> void:

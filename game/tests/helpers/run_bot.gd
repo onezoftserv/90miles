@@ -368,6 +368,8 @@ var log_events: bool = false
 var trace: bool = false
 ## The language the run is played in, "es" or "en": its settings file says so, as a player's does.
 var language: String = "es"
+## mijo-y-mija: the look the player picked ("body_woman:1:hair_6"), in that file too; "" is the seat's own.
+var look: String = ""
 ## run-bot-movie: above 0, one engine frame is drawn (with the tree paused, like `_pump`) every this
 ## many game seconds, so Godot's movie writer records the run (tests/manual/run_bot_movie.tscn).
 ## 0 (the table's default) draws nothing between the bot's own pumps.
@@ -640,6 +642,7 @@ func _start() -> void:
 			config.set_value("player", "background", String(oficio))
 		config.set_value("display", "fullscreen", false)
 		config.set_value("text", "language", language)
+		config.set_value("player", "pinta", look)
 		config.save(_settings_path)
 		perfil = _meta_profile()
 		shell = SHELL_SCENE.instantiate() as GameShell
@@ -2142,7 +2145,8 @@ func _build(agent: Agent) -> bool:
 		if item != null:
 			_begin_pickup(agent, item)
 			return true
-	if carried_here or site.work_room() > ROOM_EPSILON:
+	# It lets go ROOM_EPSILON short of a stage's end: what is left then is still work, or the raft is never built.
+	if carried_here or site.work_room() > BuildSite.STAGE_EPSILON:
 		# Out of energy with work to do: a meal first (the island-pressure bot's rule), unless idle.
 		if policy != Policy.IDLE and body.meters.energy <= 0.5 and site.recipe.work_energy_per_s > 0.0 and _feed(agent, DataEnums.Meter.HUNGER):
 			return true

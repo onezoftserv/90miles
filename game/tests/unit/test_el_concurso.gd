@@ -197,7 +197,7 @@ func test_its_prompt_and_lines_in_both_languages() -> void:
 		assert_false(words.flag_line(FLAG, locale).is_empty(), "the flag's line (%s)" % locale)
 	assert_eq(words.prompt_verb(PROMPT, "es"), "Llamar")
 	assert_eq(words.prompt_label(PROMPT, "es"), "a la emisora (gastas el radio de mano)", "and its price")
-	assert_string_contains(words.line(ConcursoKeeper.ON_AIR_LINE, "es"), "primer balsero que llame", "the doc's prize")
+	assert_string_contains(words.line(ConcursoKeeper.ON_AIR_LINE, "es"), "primera balsa que llame", "the doc's prize")
 	assert_string_contains(words.flag_line(FLAG, "es"), "canal 68", "the boats on his channel")
 
 

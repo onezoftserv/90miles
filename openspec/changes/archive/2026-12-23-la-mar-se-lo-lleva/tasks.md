@@ -1,0 +1,4 @@
+- [x] 1.1 `WildlifeView`: the sea over an animal's spot is a threat to it.
+- [x] 1.2 `GrowthView._cover_low`: low pieces off the cells under water, and back.
+- [x] 1.3 `TrailKeeper.under_water` and `BuriedCache.covered`.
+- [x] 1.4 Test, 1 player offline: on a king-tide run nothing low, no animal, no track and no mound is drawn on the water, the track is not followed; at dusk all of it is back.

@@ -365,7 +365,7 @@ func test_a_target_out_of_reach_or_unusable_reads_not_now() -> void:
 	assert_eq(hud.strip.refusal_line(ItemUser.Reason.AT_SEA, 0, 0), "En plena travesía no se puede.")
 
 
-func test_a_failed_condition_that_is_no_tool_reads_not_now() -> void:
+func test_a_use_that_wants_something_else_names_it() -> void:
 	var session := _session()
 	var hud := _hud(session)
 	var me := session.body(1)
@@ -381,7 +381,7 @@ func test_a_failed_condition_that_is_no_tool_reads_not_now() -> void:
 	me.inventory.add(&"test_odd_cup", 1)
 	_f(true)
 	_hold(hud, 1.0)
-	assert_eq(hud.notice.shown_text(), "Ahora no se puede.")
+	assert_eq(hud.notice.shown_text(), "Te falta: lona.")
 	assert_eq(_sent(hud), 0)
 	assert_eq(me.inventory.count_id(&"test_odd_cup"), 1)
 

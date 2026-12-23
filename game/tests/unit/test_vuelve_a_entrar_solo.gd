@@ -38,7 +38,7 @@ func test_a_lost_client_is_one_press_from_their_run() -> void:
 	assert_true(_shell._backdrop.visible, "over the menus' sea, not a black screen")
 	assert_true(lost.return_button.is_visible_in_tree())
 	assert_eq(get_viewport().gui_get_focus_owner(), lost.return_button, "the way back has the focus")
-	assert_eq(lost.next_step.text, "Si la partida sigue abierta, tu cuerpo te espera 90 segundos. " + HostLostScreen.RUN_WAITS)
+	assert_eq(lost.next_step.text, "Si la partida sigue abierta, tu cuerpo te espera hasta 90 segundos. " + HostLostScreen.RUN_WAITS)
 	await wait_process_frames(2)
 	var window := (lost.get_node(^"%Window") as Control).get_global_rect()
 	for part: Control in [lost.next_step, lost.return_button, lost.back_button]:

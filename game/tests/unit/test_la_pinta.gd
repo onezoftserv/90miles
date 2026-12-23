@@ -69,7 +69,7 @@ func test_every_pinta_composes_with_no_missing_part() -> void:
 
 func test_words_read_in_the_players_language() -> void:
 	var pinta := "body_woman:1:hair_7"
-	assert_eq(Pinta.words(pinta), PackedStringArray(["Mujer", "Trigueño", "Peinado 8"]))
+	assert_eq(Pinta.words(pinta), PackedStringArray(["Mujer", "Trigueña", "Peinado 8"]))
 	assert_eq(Pinta.words("body_man:0:hair_2")[2], "Peinado 3")
 	Habla.set_locale("en")
 	assert_eq(Pinta.words(pinta), PackedStringArray(["Woman", "Olive", "Hairstyle 8"]))

@@ -53,6 +53,7 @@ func after_each() -> void:
 	AudioManager.stop_loops()
 	HurtCues.reduce_flashes = _flashes
 	TouchNames.on = false
+	ShortJourney.restore()
 	get_tree().paused = false
 	WeatherManager.stop()
 	NetManager.leave()
@@ -106,10 +107,11 @@ func _alive(peer: int = HOST) -> Dictionary:
 	return {"name": "Yuni", "dead": false, "cause": &"", "cause_label": "", "line": "", "line_id": &"", "peer": peer}
 
 
-# A run lost by a lone player's death, with `won` small prizes and a level gained or not.
+# A run lost by a lone player's death, whose bells ring now, with `won` small prizes and a level gained or not.
 func _lost(won: int = 0, level: bool = true) -> RunSummary:
 	var made := RunSummary.new()
 	made.entries = [_dead()] as Array[Dictionary]
+	made.bells_s = SummaryScreen.BELLS_S
 	for i: int in won:
 		made.prizes.append(RunPrize.keepsake(Recuerdos.data(KNIFE), false))
 	made.experiencia_before = 1
@@ -216,14 +218,43 @@ func test_solo_a_press_that_shows_it_all_is_one_strum() -> void:
 		shell.free()
 
 
-func test_solo_a_press_under_the_bells_brings_no_tune_over_them() -> void:
+## The rows come at the press, and what they say waits for the bells.
+func test_solo_a_press_under_the_bells_puts_nothing_over_them() -> void:
 	_show(_lost(3))
 	_live(1.2)
 	screen.show_all_prizes()
-	_live(10.0)
 	assert_eq(screen.prizes_shown(), 3)
+	_live(10.0)
 	# 2026-12-23, change a-tono: three plucks for the three, and no longer one.
-	_assert_told([[&"prize", 1.2], [&"prize", 1.2 + TUNING.strum_gap_s], [&"prize", 1.2 + 2.0 * TUNING.strum_gap_s], [&"prize", SummaryScreen.BELLS_S], [&"lost_tune", SummaryScreen.BELLS_S + TUNING.lost_after_s]])
+	var strum: float = TUNING.strum_gap_s
+	var last: float = SummaryScreen.BELLS_S + 2.0 * strum
+	var level: float = last + TUNING.level_after_s
+	_assert_told([[&"prize", SummaryScreen.BELLS_S], [&"prize", SummaryScreen.BELLS_S + strum], [&"prize", last], [&"prize", level], [&"lost_tune", level + TUNING.lost_after_s]])
+
+
+## con-los-dedos: a phone's back stays on the summary while there are prizes to come, and shows them: no sound of going.
+func test_solo_a_phones_back_that_shows_it_all_is_heard_once() -> void:
+	TouchNames.on = true
+	for at_s: float in [2.0, SummaryScreen.BELLS_S + 0.1]:
+		_show(_lost(4))
+		_live(at_s)
+		var heard: int = ear.shots.size()
+		ear.shots.clear()
+		screen.home_button.grab_focus()
+		var back := InputEventAction.new()
+		back.action = &"ui_cancel"
+		back.pressed = true
+		menus._input(back)
+		screen._unhandled_input(back)
+		assert_eq(screen.prizes_shown(), 4)
+		assert_eq(shell.flow, GameShell.Flow.SUMMARY, "it stays")
+		_live(10.0)
+		var left: Array[StringName] = []
+		left.resize(4 - heard + 1)
+		left.fill(&"prize")
+		left.append(&"lost_tune")
+		assert_eq(_ids(), left, "what was left in one strum, the level and the tune, from %.1f" % at_s)
+		shell.free()
 
 
 func test_solo_the_tune_waits_for_the_chord_of_a_big_prize() -> void:
@@ -236,27 +267,93 @@ func test_solo_the_tune_waits_for_the_chord_of_a_big_prize() -> void:
 	_assert_told([[&"prize_big", SummaryScreen.BELLS_S], [&"lost_tune", SummaryScreen.BELLS_S + TUNING.lost_after_big_s]])
 
 
-func test_a_page_over_the_summary_holds_the_rest_back() -> void:
-	_show(_lost(1))
+# A page or a window over the summary, by its button's name, and back from it.
+func _open(door: StringName) -> void:
 	screen.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
-	_live(1.0)
-	screen.open_recuerdos()
-	assert_not_null(screen.recuerdos)
+	screen.settings = shell.settings
+	match door:
+		&"Recuerdos":
+			screen.open_recuerdos()
+		&"Oficio":
+			screen.open_oficio()
+		&"Pinta":
+			screen.open_pinta()
+	assert_false(screen.panel.visible, "%s is over it" % door)
+	# What opens has its own sounds.
 	_said()
+
+
+func _shut(door: StringName) -> void:
+	if door == &"Recuerdos":
+		screen._close_recuerdos()
+	else:
+		screen._close_window(screen.restart_button)
+	assert_true(screen.panel.visible)
+	ear.shots.clear()
+
+
+func test_solo_a_page_over_the_summary_holds_the_rest_back() -> void:
+	_show(_lost(1))
+	_live(1.0)
+	_open(&"Recuerdos")
 	_live(5.0)
 	assert_eq(_ids(), NONE)
-	screen._close_recuerdos()
-	_said()
-	_live(6.0)
-	# 2026-12-23, change a-tono: the ending's theme starts with the page, and the tune is let go. Before, the theme played
-	# from the start and the tune fell over it as the page was closed.
-	assert_eq(_ids(), [&"prize", &"prize"] as Array[StringName], "they come out when they can be seen")
+	_shut(&"Recuerdos")
+	var back_s: float = now_s
+	_live(8.0)
+	# No tune: whoever opened a page has gone on, and it would answer "Volver".
+	var first: float = back_s + SummaryScreen.PRIZE_FIRST_S
+	_assert_told([[&"prize", first], [&"prize", first + TUNING.level_after_s]], "when they can be seen, and not with the button")
+
+
+## The rows are all out, and what is left is the level and the tune.
+func test_solo_a_page_opened_after_the_last_row_holds_the_level_back() -> void:
+	for door: StringName in [&"Recuerdos", &"Oficio", &"Pinta"] as Array[StringName]:
+		_show(_lost(1))
+		_live(SummaryScreen.BELLS_S + SummaryScreen.PRIZE_EVERY_S + 0.1)
+		assert_eq(_ids(), [&"prize"] as Array[StringName], "its row is out")
+		_open(door)
+		_live(5.0)
+		assert_eq(_ids(), NONE, "nothing over %s" % door)
+		_shut(door)
+		var back_s: float = now_s
+		_live(8.0)
+		_assert_told([[&"prize", back_s + SummaryScreen.PRIZE_FIRST_S]], "the level, and no tune after %s" % door)
+		shell.free()
+
+
+func test_solo_a_page_opened_before_the_tune_has_none() -> void:
+	_show(_lost(0, false))
+	_live(1.0)
+	_open(&"Recuerdos")
+	_live(5.0)
+	assert_eq(_ids(), NONE)
+	_shut(&"Recuerdos")
+	_live(8.0)
+	assert_eq(_ids(), NONE)
+
+
+func test_solo_with_less_flashing_a_page_holds_back_the_sounds_that_wait() -> void:
+	_show(_lost(3))
+	HurtCues.reduce_flashes = true
+	_live(SummaryScreen.BELLS_S + 0.1)
+	assert_eq(screen.prizes_shown(), 3, "every row at once")
+	assert_eq(_ids(), [&"prize"] as Array[StringName])
+	_open(&"Recuerdos")
+	_live(5.0)
+	assert_eq(_ids(), NONE, "the other two wait under the page")
+	_shut(&"Recuerdos")
+	var back_s: float = now_s
+	_live(8.0)
+	assert_almost_eq(float(ear.shots[0][1]), back_s + SummaryScreen.PRIZE_FIRST_S, NEAR_S)
+	assert_eq(_ids(), [&"prize", &"prize", &"prize"] as Array[StringName], "the two and the level")
 
 
 ## No bells: the guest who lost the host is alive, and their run may go on.
 func test_a_line_that_dropped_has_no_losing_tune_for_whoever_was_alive() -> void:
 	var made := _lost(1, false)
 	made.entries = [_alive(), _dead(5)] as Array[Dictionary]
+	made.bells_s = 0.0
 	made.cut = true
 	_show(made, false)
 	_live(10.0)
@@ -264,18 +361,32 @@ func test_a_line_that_dropped_has_no_losing_tune_for_whoever_was_alive() -> void
 	assert_eq(screen.heading.text, SummaryScreen.CUT_HEADING)
 
 
+## irse-tambien-cuenta: a run they gave up on their feet counts, and closes as they chose it.
+func test_solo_a_run_given_up_alive_has_no_losing_tune() -> void:
+	var made := _lost(1, false)
+	made.entries = [_alive()] as Array[Dictionary]
+	made.bells_s = 0.0
+	made.cut_short(RunSummary.CutBy.GIVING_UP, HOST)
+	_show(made, false)
+	_live(10.0)
+	_assert_told([[&"prize", SummaryScreen.PRIZE_FIRST_S]])
+	assert_eq(screen.heading.text, SummaryScreen.GIVEN_UP_HEADING)
+
+
 func test_a_line_that_dropped_after_their_own_death_has_it() -> void:
 	var made := _lost(1, false)
+	made.bells_s = 0.0
 	made.cut = true
 	_show(made, false)
 	_live(10.0)
 	_assert_told([[&"prize", SummaryScreen.PRIZE_FIRST_S], [&"lost_tune", SummaryScreen.PRIZE_FIRST_S + TUNING.lost_after_s]])
 
 
-## Their party landed: whoever had died on the way hears no bells now, and waits for the picture alone.
+## Their party landed later: whoever had died on the way hears no bells now, and waits for the picture alone.
 func test_whoever_died_before_the_landing_waits_for_the_picture_alone() -> void:
 	var made := _lost(1, false)
 	made.entries = [_dead(), _alive(5)] as Array[Dictionary]
+	made.bells_s = 0.0
 	made.landed = true
 	_show(made)
 	var clear_s: float = 0.0
@@ -286,6 +397,53 @@ func test_whoever_died_before_the_landing_waits_for_the_picture_alone() -> void:
 	_live(10.0)
 	var first: float = clear_s + SummaryScreen.PRIZE_FIRST_S
 	_assert_told([[&"prize", first], [&"lost_tune", first + TUNING.lost_after_s]])
+
+
+# A run of this machine's player and a friend, Papo, in one session.
+func _with_papo() -> void:
+	_shell()
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell.session._add_player(PAPO)
+	shell.session.roster[PAPO] = "Papo"
+
+
+## Papo waits on the far shore, and then the last one alive dies: the party landed, and the bells ring all the same.
+func test_a_friend_had_landed_and_the_last_death_still_has_its_bells() -> void:
+	ShortJourney.use()
+	_with_papo()
+	shell.travel.travel(Journey.island_id(Journey.island_count()))
+	await wait_process_frames(2)
+	IslandArrival.hold(shell.session.body(PAPO))
+	assert_eq(shell.flow, GameShell.Flow.RUN)
+	# The fades of the way there.
+	shell.fade.fade_in(0.0)
+	shell.session.body(HOST).meters.dead = true
+	screen = shell.screen as SummaryScreen
+	assert_not_null(screen)
+	assert_true(screen.summary.landed)
+	assert_null(screen.ending, "whoever died sees no landing")
+	for node: Node in [screen, screen.strip, shell.fade]:
+		node.set_process(false)
+	var died_s: float = now_s
+	ear.shots.clear()
+	_live(15.0)
+	assert_gt(float(ear.shots[0][1]) - died_s, SummaryScreen.BELLS_S - NEAR_S, "nothing over the bells")
+	assert_eq(_ids().back(), &"lost_tune")
+
+
+## A run that ends some time after its last death waits for what is left of the bells, and no more.
+func test_a_run_that_ends_after_the_death_waits_for_what_is_left_of_the_bells() -> void:
+	for later: float in [0.0, 1.0, 10.0] as Array[float]:
+		_with_papo()
+		shell.session.body(HOST).meters.dead = true
+		assert_eq(shell.flow, GameShell.Flow.RUN, "Papo is still in it")
+		now_s += later
+		# His line had fallen, and the host takes him out.
+		shell.session._remove_player(PAPO)
+		screen = shell.screen as SummaryScreen
+		assert_not_null(screen)
+		assert_almost_eq(screen.summary.bells_s, maxf(SummaryScreen.BELLS_S - later, 0.0), 0.001, "%.0f s later" % later)
+		shell.free()
 
 
 func test_four_players_all_dead_have_the_same_order() -> void:
@@ -300,6 +458,7 @@ func test_four_players_all_dead_have_the_same_order() -> void:
 func test_solo_sent_back_the_tune_falls_over_the_scene_and_not_again() -> void:
 	var made := _lost()
 	made.entries = [_alive()] as Array[Dictionary]
+	made.bells_s = 0.0
 	made.ending_id = DataEnums.Ending.DEVUELTO
 	made.ending_pages = [{"header": "", "text": "Devuelto"}] as Array[Dictionary]
 	_show(made)
@@ -312,8 +471,28 @@ func test_solo_sent_back_the_tune_falls_over_the_scene_and_not_again() -> void:
 	assert_eq(_ids(), [&"prize"] as Array[StringName], "the level, and no second tune")
 
 
+## Known already, so Esc leaves it: its tune does not fall over the prizes, and it is not lost.
+func test_solo_a_scene_left_before_its_tune_has_it_at_the_end() -> void:
+	var made := _lost(2)
+	made.entries = [_alive()] as Array[Dictionary]
+	made.bells_s = 0.0
+	made.ending_id = DataEnums.Ending.DEVUELTO
+	made.ending_name = "Devuelto"
+	made.ending_pages = [{"header": "", "text": "Devuelto"}] as Array[Dictionary]
+	_show(made)
+	_live(1.0)
+	screen.ending.advance(LibretaEnding.ACCEPT_DELAY_S)
+	screen.ending.leave()
+	assert_null(screen.ending, "left for the summary")
+	_live(8.0)
+	var second: float = 1.0 + SummaryScreen.PRIZE_FIRST_S + SummaryScreen.PRIZE_EVERY_S
+	var level: float = second + TUNING.level_after_s
+	_assert_told([[&"prize", 1.0 + SummaryScreen.PRIZE_FIRST_S], [&"prize", second], [&"prize", level], [&"lost_tune", level + TUNING.lost_after_s]])
+
+
 func test_solo_a_landing_keeps_its_tune_first() -> void:
 	var made := _lost(1, false)
+	made.bells_s = 0.0
 	made.entries = [_alive()] as Array[Dictionary]
 	made.landed = true
 	made.ending = true
@@ -325,6 +504,26 @@ func test_solo_a_landing_keeps_its_tune_first() -> void:
 	screen._on_ending_finished()
 	_live(8.0)
 	assert_eq(_ids(), [&"prize"] as Array[StringName], "and nothing falls after it")
+
+
+## They landed, and a friend's death on the other shore is what ended the run.
+func test_a_landing_waits_for_the_bells_of_a_friend() -> void:
+	for early: bool in [false, true]:
+		var made := _lost(0, false)
+		made.entries = [_alive(), _dead(5)] as Array[Dictionary]
+		made.landed = true
+		made.ending = true
+		made.ending_name = "Llegaste"
+		made.landing = [{"header": "", "text": "Llegué."}] as Array[Dictionary]
+		_show(made)
+		_live(1.0)
+		if early:
+			screen.ending.advance(LibretaEnding.ACCEPT_DELAY_S)
+			screen.ending.leave()
+			assert_eq(_said(), [&"note_shut"] as Array[StringName])
+		_live(7.0)
+		_assert_told([[&"landing_tune", SummaryScreen.BELLS_S]], "also for who leaves the card early: %s" % early)
+		shell.free()
 
 
 ## The whole of it in the engine's own frames: a lone player dies in a run started from the title.
@@ -371,6 +570,15 @@ func test_solo_a_record_is_cheered_after_the_bells_and_before_the_prizes() -> vo
 	_assert_told([[&"morale_up", SummaryScreen.BELLS_S], [&"prize", prize], [&"lost_tune", prize + TUNING.lost_after_s]])
 
 
+func test_solo_a_record_and_nothing_won() -> void:
+	var made := _lost(0, false)
+	made.mile = 28
+	made.best_mile_before = 20
+	_show(made)
+	_live(8.0)
+	_assert_told([[&"morale_up", SummaryScreen.BELLS_S], [&"lost_tune", SummaryScreen.BELLS_S + TUNING.lost_after_s]], "the cheer is told too")
+
+
 func test_solo_the_raft_gets_there_as_the_bells_end() -> void:
 	var made := _lost(0, false)
 	made.mile = 28
@@ -413,6 +621,7 @@ func test_solo_with_less_flashing_the_cheer_waits_too() -> void:
 ## tu-mejor-viaje: a landing sooner than any before it is cheered too, once, with its tune over.
 func test_solo_the_quickest_landing_is_cheered_once() -> void:
 	var made := _lost(1, false)
+	made.bells_s = 0.0
 	made.entries = [_alive()] as Array[Dictionary]
 	made.landed = true
 	made.ending = true
@@ -492,6 +701,22 @@ func test_a_friend_who_still_reads_sits_down_when_they_do() -> void:
 	assert_eq(_wait(3.0), NONE, "once, and not a word from him")
 	_list([YUNI])
 	assert_eq(_said(), [&"seat_out"] as Array[StringName])
+
+
+## Nobody saw them sit down, so nobody gets up: gone home from their summary, or their line fell as the call came.
+func test_a_friend_who_never_sat_down_leaves_no_chair() -> void:
+	_shell()
+	_lobby(true, true)
+	_list([YUNI])
+	_wait(1.0)
+	_list([YUNI, PAPO], [PAPO])
+	_wait(3.0)
+	_list([YUNI])
+	assert_eq(_wait(1.0), NONE, "he went home from what he was reading")
+	_list([YUNI, PAPO])
+	_wait(TUNING.seat_after_s - 0.2)
+	_list([YUNI])
+	assert_eq(_wait(1.0), NONE, "nor one who was hardly on the list")
 
 
 func test_a_friend_who_reads_nothing_sits_down_a_moment_after_the_call() -> void:
@@ -646,12 +871,12 @@ func test_solo_the_map_is_folded_once_whatever_folds_it() -> void:
 			if how == KEY_NONE:
 				(menu.view as MapPage).back_button.pressed.emit()
 			else:
-				var press := InputEventKey.new()
-				press.physical_keycode = how
-				press.keycode = how
-				press.pressed = true
-				Input.parse_input_event(press)
+				_key(how, true)
 			await wait_process_frames(5)
+			# Let go too: a key left down is still down for the scripts that run after this one.
+			if how != KEY_NONE:
+				_key(how, false)
+				await wait_process_frames(1)
 			assert_false(menu.visible)
 			assert_eq(_papers(), [&"map_close"] as Array[StringName], "%s" % OS.get_keycode_string(how))
 
@@ -668,6 +893,14 @@ func test_solo_a_run_that_ends_folds_no_map() -> void:
 	shell.session.body(HOST).meters.dead = true
 	await wait_process_frames(5)
 	assert_does_not_have(_papers(), &"map_close")
+
+
+func _key(key: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = down
+	Input.parse_input_event(event)
 
 
 # What the menus were heard to do since the last look.

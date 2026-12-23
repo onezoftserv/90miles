@@ -5,7 +5,7 @@ What `donde-caimos` and `tres-luces` leave ready (their specs; the reading of to
 - A place is a dialogue file, a picture file and its name in a list. The number deals three different ones; the host's own count says which of its two scenes is due; the flag `donde:<place>:<scene>` takes it to everybody.
 - Each has a hint and a short name for its light, and the longest three hints must fit two rows of 312 pixels.
 - "Finales" says in one line which places are known, over the last trips.
-- The golf course's lawn, the coffee window's sidewalk and shopfront, and the pictures' tint and rows can be used again. `boda_arco.png`, `boda_mesa.png`, `boda_radio.png`, `raft.png` and `silla.png` are the game's. The hotel's pool that exists (`piscina_frames.tres`) is green and broken, on purpose.
+- The golf course's lawn, the coffee window's sidewalk, and the pictures' tint and rows can be used again. `boda_arco.png`, `boda_mesa.png`, `boda_radio.png`, `raft.png` and `silla.png` are the game's. The hotel's pool that exists (`piscina_frames.tres`) is green and broken, on purpose.
 - The libreta reads back one of four lines on landing, and one of them says "No había" of the line it was looking for.
 
 ## Goals / Non-Goals
@@ -21,9 +21,10 @@ What `donde-caimos` and `tres-luces` leave ready (their specs; the reading of to
 - **D3. Nobody is laughed at for being wet.** The movie's people do not recognise the real thing in front of them, the hotel thinks it is a guest, the class thinks it is late, the family thinks it is somebody's cousin. In all four the mistake is the place's and it is a welcome: you are let in because nobody there can imagine where you come from.
 - **D4. Two of the hints are voices.** «¿El último?» and «¡Corten!» say in one word what a smell would need five for, and neither makes the row longer: in Spanish the longest three are still three of the first four. They are written, as all of them are: no sound is new.
 - **D5. Three of eight, all with the same chance.** With four, whoever steers for the light they do not know has them all by the fourth landing and whoever goes straight on by the seventh. With eight, by the tenth and the twentieth (middle of 20,000 pretend careers). So at run 20, some twelve landings in, a careful player who chooses has just seen the last one (84 of 100; the rest lack one) and has most of the second scenes to go, and whoever goes straight on still has one or two places. Leaving out the last one landed at was tried on paper and dropped: the number cannot know it (it is the same for everybody, `donde-caimos` D4), and with three lights there are always two others.
-- **D6. The names on "Finales" are the short ones.** Eight full names would be five rows. Even the short ones take three in Spanish and four in English, in the trips' own column. The list below shows that many fewer, and always the newest trip: whoever knows the eight has read the rest of that list many times.
+- **D6. The names on "Finales" are the short ones.** Eight full names would be five rows. Even the short ones take three in Spanish and four in English, in the trips' own column. The list below shows what still fits of its seven, and always the newest trip: whoever knows the eight has read the rest of that list many times.
 - **D7. One line of v1's libreta is rewritten.** "I looked for the line. There wasn't one" is read a page after standing in one. Hiding it for that place would be a rule for one line. Asking who was last is as good a joke and is true everywhere.
 - **D8. A raft in a picture that draws no vessels.** The movie's is a prop on the sand, new and lit, and the page before names it. The rule was there so that nobody sees whole a raft that came apart; this one never was anybody's. Nor do the words call it another one: whoever swam in has none.
+- **D9. How it looks is drawn already.** The four pictures, the two looks and the four groups of lights are in `docs/v2/art/`, at their real size, each with the rows that copy it in. The scale, the tint, where the caption starts and who gets a look are decided there for the eight places at once.
 
 ## References
 
@@ -37,4 +38,4 @@ What `donde-caimos` and `tres-luces` leave ready (their specs; the reading of to
 - **Too much text for a player who lands seldom.** A novice may never see these. They cost nobody anything, and that is why they are twelfth.
 - **The birthday and Felo's plaster cake** can meet in one run: the picture's cake is a real one, and no line of the place speaks of a cake. Felo's last page may, about his own, and both stay true.
 - **A class of retired ladies** could turn into laughing at them. They are the only ones in the eight places who are in better shape than whoever arrives, and the lines keep it so.
-- **Eight looks more.** They are data files over parts the game has (`outfit_vestido`, `outfit_bata`, `outfit_guayabera`, `outfit_novia` in pink). A picture draws all its hosts standing, so whoever swims, lies, sits or dances is painted in the place's own sheet, out of the same parts, and only the bathing cap is new.
+- **Two looks more.** A picture draws all its hosts standing, so only who stands has one: the man with the towels and the lady with the list. Everybody else is painted in the sheet of their place.

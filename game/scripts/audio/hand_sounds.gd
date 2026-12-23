@@ -451,7 +451,8 @@ func _crack() -> void:
 
 
 # con-el-oido-puesto: an animal eats what it was handed once that has left the bag, on the host at once and for a guest
-# when the host's word comes. One that would not have it (the old crocodile just driven off) says nothing.
+# when the host's word comes. One that would not have it (the old crocodile just driven off) says nothing, nor does it
+# when the player then does something else with the food: eats it, sets it down, gives it to a friend.
 func _step_fed() -> void:
 	if _handed == null:
 		return
@@ -460,6 +461,9 @@ func _step_fed() -> void:
 	elif _body.inventory.count_id(_handed.food_id) < _handed.food_count:
 		var data: CreatureData = _handed.eater.data
 		out.place(data.fed_sound_id, _handed.eater.global_position, 0.0, 0.0, data.fed_pitch)
+		_handed = null
+	elif local_peer == CoopSession.HOST_ID:
+		# Here the press has been answered by now: what leaves the bag later goes somewhere else.
 		_handed = null
 
 
@@ -503,6 +507,7 @@ func _on_fished(line_key: StringName) -> void:
 
 
 func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
+	_handed = null
 	if not is_instance_valid(_body) or slot < 0 or slot >= _slots.size():
 		return
 	# The host may have spent it already: what was in the slot is what was used.
@@ -517,6 +522,7 @@ func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
 
 func _on_set_down(_slot: int) -> void:
 	_left_hand_s = _now_s
+	_handed = null
 	# bota-algo: at sea it falls in the water, which SeaSigns plays for everybody.
 	if not strip.at_sea():
 		out.play(tuning.set_down_id)
@@ -531,6 +537,7 @@ func _on_fed_site(units: Dictionary[StringName, int]) -> void:
 
 func _on_give_sent(_slot: int, _target_peer: int) -> void:
 	_left_hand_s = _now_s
+	_handed = null
 
 
 # Every peer: one player handed something to another.

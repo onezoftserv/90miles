@@ -40,13 +40,13 @@ func test_each_player_picks_in_the_lobby_and_the_host_hands_the_kits() -> void:
 	if lobby == null:
 		return
 	assert_true(lobby.oficio_button.visible, "the client's lobby offers the oficio")
-	assert_eq(lobby.oficio_button.text, "Tu oficio: Pescador")
+	assert_eq(lobby.oficio_button.text, "Tu oficio: Pescadora", "in the words of the second seat's look, a woman (mijo-y-mija)")
 	lobby.oficio_button.pressed.emit()
 	assert_not_null(lobby.oficio_screen, "the oficio window opens over the lobby")
-	_button(lobby.oficio_screen, "Médico").pressed.emit()
+	_button(lobby.oficio_screen, "Médica").pressed.emit()
 	await wait_process_frames(2)
 	assert_null(lobby.oficio_screen)
-	assert_eq(lobby.oficio_button.text, "Tu oficio: Médico", "the row shows the pick")
+	assert_eq(lobby.oficio_button.text, "Tu oficio: Médica", "the row shows the pick")
 	assert_eq(papo.settings.background_id, &"medico", "kept in the install's settings")
 	assert_true(await shells.begin_run(), "both in the run")
 	host.island.with_creatures = false

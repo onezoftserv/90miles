@@ -23,8 +23,8 @@ hint_en = "The rowboat at the dock is missing both oars. Bail it and shape them 
 script = ExtResource("2_route")
 route_id = &"gulf_stream"
 weight = 1.5
-hint_es = "Desde el faro se ve la raya oscura de la corriente. La brújula y las cartas andan por el cayo; con un maestro o con mar en el cuerpo, la corriente te lleva rápido."
-hint_en = "From the lighthouse you can see the dark line of the current. The compass and the charts are somewhere on the cay; with a Maestro or sea time behind you, the current takes you fast."
+hint_es = "Desde el faro se ve la raya oscura de la corriente. La brújula y las cartas andan por el cayo; con {un maestro|una maestra} o con mar en el cuerpo, la corriente te lleva rápido."
+hint_en = "From the lighthouse you can see the dark line of the current. The compass and the charts are somewhere on the cay; with a {Maestro|Maestra} or sea time behind you, the current takes you fast."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")

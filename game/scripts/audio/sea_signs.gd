@@ -70,7 +70,7 @@ var _bottle: int = 0
 var _doused_s: float = -1.0
 var _eaten_s: float = -1.0
 var _dragged: bool = false
-# con-el-oido-puesto: whether Florida's lights were up.
+# con-el-oido-puesto: whether Florida's lights have been up on this crossing.
 var _shore_up: bool = false
 var _bound: bool = false
 
@@ -449,7 +449,8 @@ func _step_shore(crossing: Crossing, fresh: bool) -> void:
 	var up: bool = lights.true_shown(crossing)
 	if up and not _shore_up and not fresh:
 		out.play(tuning.shore_seen_id, tuning.shore_seen_db, _side_of_lane(crossing, 0.0))
-	_shore_up = up
+	# For good: the host's word can set a guest's clock back over that very moment.
+	_shore_up = _shore_up or up
 	if not up:
 		out.ask(tuning.shore_id, 0.0)
 		out.ask(tuning.false_shore_id, 0.0)

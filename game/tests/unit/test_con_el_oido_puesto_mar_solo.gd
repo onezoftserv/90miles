@@ -1,10 +1,11 @@
 extends GutTest
-## con-el-oido-puesto (audio "A vessel nearly gone is heard", "What has no room at sea is heard going in", "The lights of
-## Florida are heard from their side", "A cut line is heard as the row says it") with exactly 1 player, offline: the hull
+## con-el-oido-puesto (audio "A vessel nearly gone is heard", "What has no room at sea is heard falling in", "Florida is
+## seen, and each shore has its side", "One's own cut line is heard as its row says it") with exactly 1 player, offline: the hull
 ## heard once at its last and not when it breaks or floats again, a gift with no room falling in once, the lights seen once
 ## and each from its side as the raft is paddled over, and no signal of anybody's; then, in one session with no network, a
 ## friend's things and board, and a guest's own line. Sound only.
 
+const NOTICE_SCENE: PackedScene = preload("res://scenes/ui/hud_notice.tscn")
 const SEA: SeaSoundTuning = preload("res://resources/sea_sounds.tres")
 const ALARMS: AlarmSoundTuning = preload("res://resources/alarm_sounds.tres")
 const HOST: int = CoopSession.HOST_ID
@@ -166,6 +167,22 @@ func test_the_blow_that_breaks_her_says_it_all() -> void:
 	assert_eq(ear.count(SEA.weak_id), 0, "afloat again on her last planks is good news")
 
 
+## La Vieja does not come apart: she dives, and no rope pops nor plank cracks.
+func test_the_turtle_tires_like_any_and_goes_with_a_splash() -> void:
+	var crossing := _aboard(&"turtle", 1, 80.0)
+	assert_true(CrossingCalls.carrier_lives(crossing))
+	_ride(crossing, 1.0)
+	_to(crossing.integrity, 0.2)
+	_ride(crossing, 2.0)
+	assert_eq(ear.count(SEA.weak_id), 1)
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	assert_eq(bank.entry(SEA.weak_id).caption_es, "Casi no aguanta", "its words fit her too")
+	_to(crossing.integrity, 0.0)
+	_ride(crossing, 1.0)
+	assert_eq(ear.count(SEA.dive_id), 1)
+	assert_eq(ear.count(SEA.break_id), 0)
+
+
 func test_two_blows_in_a_row_are_not_told_after_the_wreck() -> void:
 	var crossing := _aboard()
 	_to(crossing.integrity, 0.5)
@@ -306,6 +323,19 @@ func test_the_lights_are_seen_once() -> void:
 	assert_gt(float(ear.levels[SEA.shore_id]), 0.0)
 
 
+func test_a_clock_set_back_does_not_bring_them_up_again() -> void:
+	var crossing := _last_crossing()
+	var from_s: float = crossing.fe.window(crossing).x
+	_ride(crossing, from_s + 0.5)
+	assert_eq(ear.count(SEA.shore_seen_id), 1)
+	# A guest's clock runs on by itself, and the host's word of a moment ago sets it right.
+	crossing.elapsed_s = from_s - 1.5
+	assert_false(crossing.fe.true_shown(crossing))
+	_ride(crossing, 4.0)
+	assert_true(crossing.fe.true_shown(crossing))
+	assert_eq(ear.count(SEA.shore_seen_id), 1, "they are seen once")
+
+
 func test_no_other_crossing_has_them() -> void:
 	var crossing := _aboard(&"raft", 1, 100.0, 40.0)
 	crossing.fe.set_final(false)
@@ -378,6 +408,28 @@ func test_a_line_cut_one_way_is_heard_with_its_row() -> void:
 	assert_eq(ear.count(ALARMS.signal_back_id), 0, "is it?")
 	_wait(4.0 * STEP_S)
 	assert_eq(ear.count(ALARMS.signal_back_id), 1, "it is")
+	assert_eq(ear.count(ALARMS.signal_gone_id), 1)
+
+
+func test_the_hosts_phone_is_heard_too_with_its_window_in_place_of_the_row() -> void:
+	var net: PlayerNet = _guest()
+	var row := NOTICE_SCENE.instantiate() as HudNotice
+	add_child_autofree(row)
+	row.set_process(false)
+	var watch := HostWatch.new()
+	add_child_autofree(watch)
+	watch.set_process(false)
+	watch.bind(alarms.session, MATE, row)
+	alarms.session.host_away = true
+	net.silent_s = PlayerNet.SILENCE_S
+	watch.step()
+	_wait(3.0)
+	assert_false(watch.waiting, "a window says it")
+	assert_eq(ear.count(ALARMS.signal_gone_id), 1)
+	alarms.session.host_away = false
+	net.silent_s = 0.0
+	_wait(2.0)
+	assert_eq(ear.count(ALARMS.signal_back_id), 1)
 	assert_eq(ear.count(ALARMS.signal_gone_id), 1)
 
 

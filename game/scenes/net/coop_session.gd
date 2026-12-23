@@ -322,6 +322,9 @@ var run_flags_sent: int = 0
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
 var carried_looks: Dictionary[int, int] = {}
+## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
+## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
+var looks_away: Dictionary[String, int] = {}
 ## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
 ## This peer's view only: never sent, never read by the simulation.
 var watched: PlayerBody = null
@@ -558,6 +561,8 @@ func _take_over(sender: int, player_name: String, outcome: IdentityRegistry.Outc
 # Host: the rest of a join request, once any takeover is done: the body back or a new player,
 # then the reply.
 func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Outcome) -> void:
+	if looks_away.has(player_id_of(sender)):
+		carried_looks[sender] = looks_away[player_id_of(sender)]
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	var came: bool = false
@@ -875,6 +880,15 @@ func _close_peer(peer_id: int) -> void:
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 
 
+## irse-tambien-cuenta, the host: hangs up on every client, before the session goes. Were it freed first, the players
+## would leave each client's screen with the line still up, and nobody could add up what the run was worth to them.
+func hang_up() -> void:
+	if multiplayer.get_peers().is_empty() or not multiplayer.is_server():
+		return
+	for peer_id: int in multiplayer.get_peers():
+		_close_peer(peer_id)
+
+
 @rpc("authority", "call_remote", "reliable")
 func update_roster(roster_data: Dictionary) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
@@ -904,7 +918,7 @@ static func default_name(current: Dictionary[int, String]) -> String:
 ## dos-tocayos: the name a player goes by aboard: `raw` cleaned, with the first number that makes it
 ## nobody else's when somebody aboard already has it, and a "Balsero N" when it is empty.
 static func free_name(raw: String, current: Dictionary[int, String]) -> String:
-	var asked := GameSettings.clean_name(raw, default_name(current))
+	var asked := GameSettings.called(GameSettings.clean_name(raw, default_name(current)), false)
 	var given := asked
 	var number: int = 2
 	while current.values().has(given):
@@ -994,6 +1008,11 @@ func is_dropped(peer_id: int) -> bool:
 		return _dropped.has(peer_id)
 	var player := body(peer_id)
 	return player != null and player.net.net_dropped
+
+
+## irse-tambien-cuenta: whether anybody but `peer_id`'s player is alive and playing: not a body whose player is gone.
+func others_play_on(peer_id: int) -> bool:
+	return peer_ids().any(func(id: int) -> bool: return id != peer_id and not body(id).meters.dead and not is_dropped(id))
 
 
 ## amigo-sin-senal: whether nothing has come from `peer_id`'s client for PlayerNet.SILENCE_S while the
@@ -1212,9 +1231,15 @@ func peer_of(player: PlayerBody) -> int:
 	return 0
 
 
-## The name `peer_id` plays under ("Balsero" until one is known).
+## mijo-y-mija: whether `peer_id`'s player is a woman; false for nobody.
+func is_woman(peer_id: int) -> bool:
+	var player := body(peer_id)
+	return player != null and player.is_woman()
+
+
+## The name `peer_id` plays under ("Balsero", or "Balsera", until one is known).
 func player_name(peer_id: int) -> String:
-	return roster.get(peer_id, GameSettings.DEFAULT_NAME)
+	return GameSettings.called(roster.get(peer_id, GameSettings.DEFAULT_NAME), is_woman(peer_id))
 
 
 ## Peer ids with a player in this session, sorted.
@@ -1306,7 +1331,7 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 		return
 	# el-recomendado: a background with a voice of its own says its own line for the slot.
 	var own_line: String = Oficio.quick_line(speaker, slot, locale)
-	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale), phrases.voice(slot))
+	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
 	quick_chat_shown.emit(peer_id, slot)
 
 
@@ -1768,7 +1793,7 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	var now: float = clock.call()
 	if now >= _toss_call_at.get(from_peer, -INF):
 		_toss_call_at[from_peer] = now + tuning.call_every_s
-		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self)))
+		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self), giver.is_woman()))
 	if caught:
 		_fly_to(StringName(item_id), giver.global_position + giver.drawn_off + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
@@ -1780,7 +1805,7 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 func _say_missed(to: PlayerBody, nth: int) -> void:
 	if is_instance_valid(to):
 		var tuning := TossTuning.standard()
-		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self)))
+		show_bubble(to, TossTuning.pick(tuning.missed_es, tuning.missed_en, nth, locale_of(self), to.is_woman()))
 
 
 ## suelta-algo: this peer's player sets down the stack in their own slot `slot`. The host checks and lays
@@ -1979,6 +2004,27 @@ func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 	if used and was_downed and not target.meters.downed and not target.meters.dead:
 		player.meters.add(DataEnums.Meter.MORALE, PartyTuning.standard().revive_morale)
 	return used
+
+
+## hasta-aqui: this peer's player, down with nobody to come and nothing to drink, asks to end the wait.
+func let_go() -> void:
+	request_let_go.rpc_id(HOST_ID)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_let_go() -> void:
+	if multiplayer.is_server():
+		let_go_for(_sender())
+
+
+## Host, hasta-aqui: `peer`'s seconds on the ground run out now, if nothing is left to wait for
+## (UsePlan.may_let_go); what a timer that ran out does follows. Returns whether they did.
+func let_go_for(peer: int) -> bool:
+	var player := _acting_body(peer, true)
+	if not UsePlan.may_let_go(player, self):
+		return false
+	player.meters.downed_time_left_s = 0.0
+	return true
 
 
 ## This peer's player asks to start the route `route_id`; the host decides and picks the riders.
@@ -2478,7 +2524,7 @@ static func checked_arrivals(arrivals: Dictionary) -> Variant:
 func called(stem: String, ways: PackedStringArray) -> String:
 	if ways.is_empty():
 		return ""
-	return ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())]
+	return Habla.said(ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())])
 
 
 ## atencion-atencion: which of `count` ways of the line remembered as `stem` this peer shows now: the first never
@@ -2495,10 +2541,16 @@ func show_call(speaker: Node2D, text: String) -> void:
 ## Puts `text` over `speaker` (replacing a bubble already there) and plays `voice` if given.
 func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_s: float = SpeechBubble.SHOW_S) -> SpeechBubble:
 	var old := speaker.get_node_or_null(NodePath(BUBBLE_NAME))
+	var bubble := SPEECH_BUBBLE_SCENE.instantiate() as SpeechBubble
 	if old != null:
+		var cut := old as SpeechBubble
+		if cut != null:
+			bubble.after = cut.after
+			# acaba-de-decirlo: what waited for its turn and was cut before it was understood is said after this.
+			if cut.in_turn and not cut.is_understood():
+				bubble.say_after(cut.text, cut.show_s, true, cut.up_s())
 		speaker.remove_child(old)
 		old.queue_free()
-	var bubble := SPEECH_BUBBLE_SCENE.instantiate() as SpeechBubble
 	bubble.name = BUBBLE_NAME
 	bubble.text = text
 	bubble.voice = voice
@@ -2507,6 +2559,40 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 	if voice == null:
 		bubble_shown.emit(speaker, text)
 	return bubble
+
+
+## acaba-de-decirlo: puts `text` over `speaker` once what they are saying has been read: at once when they say
+## nothing. For what can wait (the sky, the tide, smoke far off). A danger, an answer and a chat phrase go
+## through show_bubble, which waits for nobody; what one of those cuts short here is said after it.
+func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHOW_S) -> void:
+	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
+	if up != null and not up.is_queued_for_deletion() and not (up.is_read() and up.after.is_empty()):
+		up.say_after(text, show_s)
+		return
+	show_bubble(speaker, text, null, show_s).in_turn = true
+
+
+## acaba-de-decirlo: `speaker`'s bubble has been read: the next line that waits behind it, if they can speak.
+func say_next(speaker: Node2D) -> void:
+	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
+	if up == null or up.after.is_empty():
+		return
+	var next: SpeechBubble.Waiting = up.after.pop_front()
+	if speaker is PlayerBody and not ConditionCheck.can_speak(speaker as PlayerBody):
+		up.after.clear()
+		return
+	var bubble: SpeechBubble = show_bubble(speaker, next.text, null, next.show_s)
+	bubble.in_turn = true
+	bubble.seen_s = next.seen_s
+
+
+## acaba-de-decirlo: `speaker` is somewhere else now (taken to sea, set down on a beach): what they were saying
+## and what waited behind it was about where they were.
+static func fall_silent(speaker: Node2D) -> void:
+	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME))
+	if up != null:
+		speaker.remove_child(up)
+		up.queue_free()
 
 
 @rpc("authority", "call_remote", "reliable")

@@ -33,7 +33,9 @@ func test_the_words_are_short_enough_to_read_with_an_oar_in_hand() -> void:
 		for line: DialogueLineData in _lines(id):
 			for text: String in [line.text_es, line.text_en]:
 				assert_ne(text, "", String(line.id))
-				assert_lte(CallWindows.rows(text).size(), ROWS, "%s: %s" % [line.id, " / ".join(CallWindows.rows(text))])
+				for her: bool in [false, true]:
+					var rows := CallWindows.rows(Habla.said(text, her))
+					assert_lte(rows.size(), ROWS, "%s: %s" % [line.id, " / ".join(rows)])
 
 
 func test_the_window_goes_under_the_vessel_out_to_the_side_and_clear_of_the_prompt() -> void:

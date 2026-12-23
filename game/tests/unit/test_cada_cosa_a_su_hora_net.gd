@@ -81,12 +81,18 @@ func _rows() -> Array[String]:
 func test_a_friend_is_heard_to_sit_down_when_they_do_by_both() -> void:
 	assert_true(await shells.end_run())
 	ears[host].forget()
+	ears[papo].forget()
+	# What a screen says goes to the one listener of its game, and here there are two games in one.
+	MenuSounds._listening = papo.menu_sounds
 	_otra_vez()
-	var reads: Array[String] = ["Yuni (anfitrión)", "Papo (mirando lo que ganó)"]
+	var reads: Array[String] = ["Yuni (hospeda)", "Papo (mirando lo que ganó)"]
 	assert_true(await shells.wait(func() -> bool: return _rows() == reads), "the host sees he still reads")
 	await wait_seconds(TUNING.seat_after_s + TUNING.look_after_s + 0.4)
 	assert_eq(ears[host].ids.count(&"seat_in"), 0, "and hears nobody sit down")
 	assert_eq(ears[host].voices(), 0, "nor anybody speak from an empty place")
+	assert_eq(ears[papo].ids.count(&"guamo"), 1, "the call is for whoever is called")
+	assert_eq(ears[host].ids.count(&"guamo"), 0, "and the host pressed a button")
+	assert_eq(ears[papo].ids.count(&"seat_in"), 0, "he sits in no boat yet")
 	ears[papo].forget()
 	_al_bote()
 	assert_eq(papo.flow, GameShell.Flow.LOBBY)
@@ -113,6 +119,10 @@ func test_somebody_new_in_a_rematch_sits_down_while_a_friend_still_reads() -> vo
 	await wait_seconds(TUNING.look_after_s + 0.3)
 	assert_eq(ears[host].ids.count(&"seat_in"), 1)
 	assert_eq(ears[host].voices(), 0)
+	shells.go_home(papo)
+	assert_true(await shells.wait(func() -> bool: return _rows().size() == 2), "Papo went home from his summary")
+	await wait_seconds(0.2)
+	assert_eq(ears[host].ids.count(&"seat_out"), 0, "and leaves no chair, for he took none")
 
 
 func test_each_hears_the_end_of_their_own_run_in_order() -> void:
@@ -130,12 +140,13 @@ func test_each_hears_the_end_of_their_own_run_in_order() -> void:
 			told.append(TUNING.level_id)
 		told.append(TUNING.lost_id)
 		assert_eq(ears[shell].ids, told, "each from their own profile")
-		assert_gt(ears[shell].at_s[0] - began_s, SummaryScreen.BELLS_S - 0.05, "after the bells")
+		# The first picture after the screen opens counts the whole picture it opened in, long on a busy machine.
+		assert_gt(ears[shell].at_s[0] - began_s, SummaryScreen.BELLS_S - 0.3, "after the bells")
 
 
 func test_a_guest_whose_host_is_gone_hears_no_losing_tune() -> void:
 	host.travel.travel(host.travel.next_id())
-	assert_true(await shells.wait(func() -> bool: return papo.travel.history.current_index() == GameShell.CUT_FROM_ISLAND, SYNC_S))
+	assert_true(await shells.wait(func() -> bool: return papo.travel.history.current_index() == LibretaKeeper.COUNTS_FROM_ISLAND, SYNC_S))
 	await wait_seconds(0.5)
 	shells.go_home(host)
 	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))

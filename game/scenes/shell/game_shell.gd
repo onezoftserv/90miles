@@ -30,7 +30,7 @@ enum Flow {
 
 ## el-que-se-va-primero: said as an island begins, STOP_WAITS_S in, to whoever has played for STOP_AFTER_S.
 const STOP_HERE: String = "Buen momento pa' parar, si hace falta: hasta aquí ya está guardado."
-const STOP_HERE_GUEST: String = "Buen momento pa' parar, si hace falta: que guarde el anfitrión."
+const STOP_HERE_GUEST: String = "Buen momento pa' parar, si hace falta: que guarde quien hospeda."
 const STOP_AFTER_S: float = 25.0 * 60.0
 const STOP_WAITS_S: float = 8.0
 const STOP_SHOWS_S: float = 6.0
@@ -57,8 +57,8 @@ const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 ## seguir-juntos: how long a host who leaves a run for later stays, at most, to tell the others.
 const PUT_AWAY_S: float = 3.0
-## aunque-se-caiga: a run lost with the player alive counts from this island on.
-const CUT_FROM_ISLAND: int = 2
+## ultima-vuelta: how often the picture's fit to the window is looked at.
+const FIT_EVERY_S: float = 0.5
 
 ## Where the settings live; tests point it elsewhere.
 @export var settings_path: String = GameSettings.DEFAULT_PATH
@@ -75,6 +75,8 @@ var host_lost_screen: HostLostScreen
 ## me-estan-llamando: the window while the host's phone is away, or null.
 var away_screen: HostLostScreen = null
 var _focus_before: Variant = null
+# mirando-pa-otro-lado: another window has the player's eyes and keys.
+var _looks_away: bool = false
 ## The run's HUD, or null outside a run.
 var hud: RunHud
 
@@ -119,6 +121,8 @@ var pointer_hidden: bool:
 	get:
 		return pointer.out_of_sight
 var _run_started_s: float = 0.0
+# cada-cosa-a-su-hora: when somebody last died here, on `clock`: the bells ring from then on.
+var _died_at_s: float = -INF
 # la-pausa-larga: the kept run that is being gone on with, while its session is made.
 var _going_on: Dictionary = {}
 # aunque-se-vaya-la-luz: by file, when the kept run was last saved as this title first saw it, for the
@@ -127,11 +131,14 @@ var _seen_at: Dictionary[String, float] = {}
 # By file, the kept run (its last save) the player said may go for a new one.
 var _may_go: Dictionary[String, float] = {}
 var _next_look: SceneTreeTimer = null
-# aunque-se-caiga: what the run a guest lost was worth, counted and not shown yet, with their player's id and the
-# line for under it.
+# aunque-se-caiga, irse-tambien-cuenta: what a run left, lost or given up was worth, counted and not shown yet, with
+# the id of its player (_show_cut picks the line for under it).
 var _cut: RunSummary = null
 var _cut_peer: int = 0
-var _cut_note: String = ""
+# irse-tambien-cuenta: the profile it was counted in, until its summary is left; and whether it was a lone player's, who
+# can go again from there.
+var _cut_perfil: Perfil = null
+var _cut_alone: bool = false
 ## Client: the host said how long the run has lasted, so `_run_started_s` follows the host's.
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
@@ -176,14 +183,28 @@ func _init() -> void:
 # (another shell, a test) starts on a level it never chose.
 func _exit_tree() -> void:
 	IslandSource.give_up()
+	Habla.woman = false
 	GameState.experiencia_level = 0
 	InputLabels.forget()
+	_close_cut()
 
 
-# aunque-se-caiga: closing the window is leaving the run too.
+# aunque-se-caiga: closing the window is leaving the run too. The host's own is kept as it goes, like a lone player's,
+# unless its file is still another window's: nobody could go on with it.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and flow == Flow.RUN:
-		_leave_dead()
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_looks_away = true
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_looks_away = false
+	if what != NOTIFICATION_WM_CLOSE_REQUEST or not is_inside_tree() or flow != Flow.RUN or session == null:
+		return
+	var saving := RunSaveKeeper.of(session)
+	if not session.multiplayer.is_server():
+		_add_up_cut(RunSummary.CutBy.LEAVING)
+	elif saving != null and saving.waits():
+		_add_up_cut(RunSummary.CutBy.GIVING_UP)
+	# Once the run is kept, and before the game takes it apart.
+	session.hang_up.call_deferred()
 
 
 func _ready() -> void:
@@ -206,6 +227,7 @@ func _ready() -> void:
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
+	_look_at_the_fit()
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
 	menu_sounds.own_look = _own_look
@@ -221,6 +243,7 @@ func _ready() -> void:
 	apply_pixel_filter()
 	apply_comfort()
 	apply_speech()
+	apply_own_look()
 	apply_language()
 	apply_volume()
 	apply_keys()
@@ -304,6 +327,36 @@ func _title_bar_px() -> int:
 	return maxi(0, DisplayServer.window_get_position().y - DisplayServer.window_get_position_with_decorations().y)
 
 
+# ultima-vuelta: on a busy computer the last change of size as the whole screen opens can be lost between the
+# system and the engine (seen on Linux, one start in ten): the picture stayed as small as the window was a moment
+# before, with black all round it, until the player switched the window by hand.
+# Looked at in a pause too: the whole screen can be switched on from the pause menu.
+func _look_at_the_fit() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var look := Timer.new()
+	look.name = "FitLook"
+	look.process_mode = Node.PROCESS_MODE_ALWAYS
+	look.ignore_time_scale = true
+	look.wait_time = FIT_EVERY_S
+	look.autostart = true
+	look.timeout.connect(_fit_the_picture)
+	add_child(look)
+
+
+func _fit_the_picture() -> void:
+	if framed:
+		return
+	var real: Vector2i = DisplayServer.window_get_size()
+	var fitted: Vector2i = get_window().size
+	if DisplayFit.is_misfit(fitted, real):
+		RunTrail.say_refitted(fitted, real)
+		get_window().size = real
+		# The engine forgets the least size as it takes a new one (el-mando-entero, apply_display).
+		if not settings.fullscreen:
+			DisplayServer.window_set_min_size(DisplayFit.BASE_SIZE)
+
+
 # What of the settings sizes the window: fullscreen and the scale.
 func _display_wanted() -> Vector2i:
 	return Vector2i(int(settings.fullscreen), settings.ui_scale)
@@ -321,7 +374,8 @@ func apply_pixel_filter() -> void:
 
 func show_title() -> void:
 	var title := _show(TITLE_SCENE, Flow.TITLE) as TitleScreen
-	# oficio-cierto: "Jugar solo" asks the oficio first and keeps it in these settings.
+	apply_own_look()
+	# oficio-cierto: "Jugar a solas" asks the oficio first and keeps it in these settings.
 	title.settings = settings
 	title.solo_requested.connect(_load.bind(start_solo))
 	title.host_requested.connect(_load.bind(start_host))
@@ -498,6 +552,7 @@ func show_settings() -> void:
 	settings_screen.speech_changed.connect(apply_speech)
 	settings_screen.language_changed.connect(apply_language)
 	settings_screen.volume_changed.connect(apply_volume)
+	settings_screen.pinta_changed.connect(apply_own_look)
 
 
 ## art-pass "Credits screen": who made the art and fonts, offline; Volver and Esc go back to the
@@ -544,12 +599,26 @@ func apply_speech() -> void:
 	Habla.soft = settings.soft_speech
 
 
+## mijo-y-mija: whether this install's own player is a woman, which every text on this screen reads from Habla:
+## by their body once they have one, else by the look in the settings in the seat they are in (a seat of its own
+## look can be either).
+func apply_own_look() -> void:
+	var own: PlayerBody = session.body(multiplayer.get_unique_id()) if is_instance_valid(session) and session.is_inside_tree() else null
+	if own != null:
+		Habla.woman = own.is_woman()
+		return
+	var lobby := screen as LobbyScreen
+	Habla.woman = Pinta.is_woman(settings.pinta, lobby.own_slot() if lobby != null else 0)
+
+
 ## el-ingles "Idioma": the menus' translation, the data's language and the run's HUD (the session's
 ## locale, read by every keeper and panel through CoopSession.locale_of).
 func apply_language() -> void:
 	Habla.set_locale(settings.language)
 	if is_instance_valid(session):
 		session.locale = Habla.locale
+	if hud != null:
+		hud.say_again()
 
 
 ## las-teclas-tuyas: the player's own keys and buttons, in the input map; a run's strip names them at
@@ -637,12 +706,14 @@ func show_lobby(is_host: bool) -> void:
 	# al-bote: what they have won, to pick from before the run.
 	lobby.perfil_source = func() -> Perfil: return Perfil.load_from(Perfil.path_beside(settings_path))
 	lobby.pinta_changed.connect(func(_pinta: String) -> void:
+		apply_own_look()
 		if is_instance_valid(session):
 			session.change_pinta(_own_pinta()))
 	lobby.raft_changed.connect(_on_raft_changed)
 	lobby.follow_raft(session.run_record)
 	lobby.own_id = session.multiplayer.get_unique_id()
 	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
+	apply_own_look()
 	if not session.kept_run.is_empty():
 		_show_kept_run(lobby)
 	if is_host:
@@ -741,6 +812,8 @@ func _join(address: String, join_port: int) -> void:
 ## join screen, which opens if it is not showing.
 func _join_target(target: NetJoinTarget) -> void:
 	_going_on = {}
+	# irse-tambien-cuenta: the run they go into reads the profile from the disk.
+	_save_cut()
 	# The old run goes before the peer is swapped.
 	_end_run()
 	_joining = true
@@ -775,8 +848,14 @@ func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 	if not _going_on.is_empty():
 		session.kept_run = {"island": _going_on["island"], "day": int(_going_on["sky"]["day"]), "mine": true, "arrival": _going_on}
 		for id: String in _going_on["players"]:
+			# no-ha-pasado: a run kept by an older copy says nothing of looks: the order they come in deals them.
+			var look: int = _going_on["players"][id].get("look", -1)
 			if id != _going_on["host"]:
 				session.remember_player(id, _going_on["players"][id]["hash"])
+				if look >= 0:
+					session.looks_away[id] = look
+			elif look >= 0:
+				session.carried_looks = {CoopSession.HOST_ID: look}
 		session.before_the_rest = _go_on_together
 	session.local_name = settings.player_name
 	session.roster_updated.connect(_refresh_lobby)
@@ -860,9 +939,13 @@ func _on_join_failed() -> void:
 	if not screen is JoinScreen:
 		show_join()
 	var text: String = NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args)
-	# quien-toca: a door that opened before needs no firewall advice; its host has not opened it again.
+	# quien-toca: a door that opened before needs no firewall advice: the line dropped, or its host closed the game.
 	if NetManager.last_failure in JoinScreen.SILENCES and not asked.is_empty() and asked == _was_in:
-		text = JoinScreen.NOT_OPEN_YET
+		text = Habla.t(JoinScreen.NOT_OPEN_YET)
+		if NetManager.last_failure == NetFailure.Reason.NO_ANSWER_OUTSIDE:
+			text = "%s %s" % [text, Habla.t(JoinScreen.PORT_AGAIN)]
+		elif NetManager.last_failure == NetFailure.Reason.HOME_ADDRESS:
+			text = "%s %s" % [text, Habla.t(JoinScreen.SAME_NET)]
 	(screen as JoinScreen).show_failed(text if not text.is_empty() else JoinScreen.FAILED, NetManager.last_failure)
 
 
@@ -898,6 +981,7 @@ func _refresh_lobby() -> void:
 	var lobby := screen as LobbyScreen
 	if lobby != null and session != null:
 		lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
+		apply_own_look()
 		if not session.kept_run.is_empty():
 			_show_kept_run(lobby)
 
@@ -931,8 +1015,8 @@ func _on_host_lost() -> void:
 	# con-nombre-y-apellido: the menus' sea behind the window and not a black screen: the run is going.
 	_backdrop.visible = true
 	flow = Flow.HOST_LOST
-	if in_run and session != null and not session.put_away:
-		_add_up_cut(SummaryScreen.CUT_NOTE)
+	if in_run and session != null:
+		_add_up_cut(RunSummary.CutBy.SAVED if session.put_away else RunSummary.CutBy.LINE)
 	play_shell_music(flow)
 	MenuSounds.say(MenuSoundTuning.Said.KEPT if session != null and session.put_away else MenuSoundTuning.Said.DROPPED)
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
@@ -966,6 +1050,9 @@ func _return_to_run(target: NetJoinTarget) -> void:
 func join_again() -> bool:
 	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
 		return false
+	# irse-tambien-cuenta: nobody may be there to answer.
+	if flow == Flow.RUN and session != null:
+		_add_up_cut(RunSummary.CutBy.SAVED if session.put_away else RunSummary.CutBy.LINE)
 	_return_to_run(_request.target)
 	return true
 
@@ -988,7 +1075,7 @@ func _on_host_away() -> void:
 		hud.set_screen_shown(true)
 	away_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(away_screen)
-	away_screen.back_requested.connect(back_to_title)
+	away_screen.back_requested.connect(_abandon if flow == Flow.RUN else back_to_title)
 	away_screen.tell_away()
 
 
@@ -1023,6 +1110,23 @@ func start_solo() -> void:
 	_begin_solo({})
 	if saves_runs():
 		_keep_run(run_save())
+	_wait_for_eyes()
+
+
+# mirando-pa-otro-lado: a solo run that is there when the player has gone to another window waits on its menu, as
+# one they leave does (PauseMenu): it had no menu to stop it yet when they went.
+func _wait_for_eyes() -> void:
+	if not _looks_away or hud == null:
+		return
+	# sin-soga-pero-zarpa: nothing of this run has had a frame: the map has no island yet, and the clock, the miles and the light
+	# are those of a first dawn, also in one gone on with. They are brought up to it before it stops.
+	MapKeeper.of(session).step()
+	hud.clock.shown_day = 0
+	hud.journey_row.forget()
+	hud.refresh()
+	tint.snap()
+	tint.step(0.0)
+	hud.pause_menu.pause_alone()
 
 
 ## la-pausa-larga: goes on with the solo run kept beside the profile. False, with nothing changed, when
@@ -1036,6 +1140,7 @@ func go_on_solo() -> bool:
 	_begin_solo(run)
 	_run_started_s = clock.call() - float(run["played_s"])
 	RunSaveKeeper.attach(travel, save, _run_age, _furthest_mile).go_on(run)
+	_wait_for_eyes()
 	return true
 
 
@@ -1070,6 +1175,7 @@ func _begin_solo(going_on: Dictionary) -> void:
 
 ## "Otra vez": a clean solo run from the summary. The old run ends before the peer is swapped.
 func _restart_solo() -> void:
+	_close_cut()
 	_end_run()
 	start_solo()
 
@@ -1120,22 +1226,21 @@ func _to_the_boat() -> void:
 	show_lobby(false)
 
 
+# The run's player leaves it, or gives it up. The menu's word comes at the end of the frame, and the host may have gone
+# in it: then the window over the run has the way out.
 func _abandon() -> void:
+	if flow != Flow.RUN or session == null:
+		return
+	_add_up_cut(RunSummary.CutBy.GIVING_UP if session.multiplayer.is_server() else RunSummary.CutBy.LEAVING)
 	var saving := RunSaveKeeper.of(session)
-	if saving != null:
+	if saving != null and _cut != null:
+		saving.stop()
+	elif saving != null:
 		saving.over()
-	_leave_dead()
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.give_up()
 	back_to_title()
-
-
-# aunque-se-caiga: a guest who leaves dead has nothing left to do in the run, and it was their run too.
-func _leave_dead() -> void:
-	var recuerdos := RecuerdosKeeper.of(session)
-	if recuerdos != null and not session.multiplayer.is_server() and recuerdos.own_body() != null and recuerdos.own_body().meters.dead:
-		_add_up_cut(SummaryScreen.LEFT_NOTE)
 
 
 # la-pausa-larga: "Guardar y salir". A disk that refuses keeps the player in the run, told so.
@@ -1148,6 +1253,9 @@ func _leave_for_later() -> void:
 			var until_s: float = clock.call() + PUT_AWAY_S
 			while is_instance_valid(session) and session.waits_to_be_heard() and clock.call() < until_s:
 				await get_tree().process_frame
+			# irse-tambien-cuenta: given up or over while it waited: that screen stays.
+			if flow != Flow.RUN:
+				return
 			back_to_title()
 			(screen as TitleScreen).focus_button(&"Host")
 		else:
@@ -1160,6 +1268,8 @@ func _leave_for_later() -> void:
 ## Ends the run (if any), cancels a host or join under way, goes offline and shows the title; before it, once, the
 ## summary of a run a guest did not get back into (aunque-se-caiga).
 func back_to_title() -> void:
+	if _cut == null:
+		_close_cut()
 	_request = null
 	_joining = false
 	_rematch_lobby = false
@@ -1167,6 +1277,8 @@ func back_to_title() -> void:
 	_party_mile = 0
 	_party_landings = 0
 	_going_on = {}
+	if session != null:
+		session.hang_up()
 	_end_run()
 	NetManager.leave()
 	if _cut != null:
@@ -1487,13 +1599,14 @@ func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:
 
 
 func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
-	body.meters.died.connect(_check_run_over)
+	body.meters.died.connect(_on_player_died)
 	# la-experiencia: the run's easing on this player's meters (only the host's meters tick).
 	Experiencia.apply_to(body)
 	# The camera stays over the island, never past its edge.
 	IslandArrival.fit_camera(body, island.bounds)
 	# recetas-de-oficio: this peer's own player plays the background this install saved.
 	if _peer_id == multiplayer.get_unique_id():
+		apply_own_look()
 		_choose_oficio(body)
 		# los-recuerdos: this peer's player brings the keepsakes its profile chose.
 		var recuerdos := RecuerdosKeeper.of(session)
@@ -1501,9 +1614,21 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 			recuerdos.bring(body)
 
 
+func _on_player_died() -> void:
+	_died_at_s = clock.call()
+	_check_run_over()
+
+
+# cada-cosa-a-su-hora: seconds that the bells of the last death still ring. A run may end long after it, as a friend
+# lands, or as one whose line fell is taken out of it.
+func _bells_left_s() -> float:
+	return maxf(SummaryScreen.BELLS_S - (float(clock.call()) - _died_at_s), 0.0)
+
+
 # recetas-de-oficio: a rejoined player asks the host again, and hears what its body is and learned.
 func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void:
 	if new_peer == multiplayer.get_unique_id():
+		apply_own_look()
 		_choose_oficio(body)
 		# tu-parte-del-viaje: what they learned in it is still theirs at the end.
 		var recuerdos := RecuerdosKeeper.of(session)
@@ -1642,6 +1767,8 @@ func _check_run_over() -> void:
 		return
 	if travel.check() != IslandTravel.Outcome.OVER:
 		return
+	# Before the summary is made, which takes its time: the bells ring meanwhile.
+	var bells_s: float = _bells_left_s()
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	session.run_over = true
 	# aunque-se-vaya-la-luz: nor does the raft sail on behind the summary: whoever comes back to it reads this mile.
@@ -1649,6 +1776,7 @@ func _check_run_over() -> void:
 		if is_instance_valid(node):
 			node.set_physics_process(false)
 	var made: RunSummary = _collect()
+	made.bells_s = bells_s
 	if not solo and session.multiplayer.is_server():
 		_party_runs += 1
 		_party_mile = maxi(_party_mile, made.mile)
@@ -1709,54 +1837,85 @@ func _collect() -> RunSummary:
 	return made
 
 
-# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it dead). What it was
-# worth to them is counted now, while it stands; the run's end takes its place if they come back into it. The
-# summary shows on their way to the title. Nothing for a run hardly begun: the first island with the player alive.
-func _add_up_cut(why: String) -> void:
+# aunque-se-caiga: a guest's run may go on without them (its host was lost, or they leave it). What it was worth to
+# them is counted now, while it stands; the run's end takes its place if they come back into it. The summary shows on
+# their way to the title. irse-tambien-cuenta: a run given up counts the same, for good. Nothing for a run hardly
+# begun: the first island with the player alive.
+func _add_up_cut(by: RunSummary.CutBy) -> void:
 	if _cut != null:
 		return
 	var libreta := LibretaKeeper.of(session)
 	var recuerdos := RecuerdosKeeper.of(session)
 	var body: PlayerBody = recuerdos.own_body() if recuerdos != null else null
-	if libreta == null or body == null or (travel.islands_reached < CUT_FROM_ISLAND and not body.meters.dead):
+	if libreta == null or body == null or not libreta.counts_now():
 		return
 	# As it is, for the way back.
 	libreta.put_aside()
 	_cut = _collect()
-	_cut.cut_short()
-	_cut.guest = true
 	_cut_peer = session.peer_of(body)
-	_cut_note = why
+	_cut.cut_short(by, _cut_peer)
+	_cut.last_one = by == RunSummary.CutBy.LEAVING and not body.meters.dead and not session.others_play_on(_cut_peer)
+	# Only who hosts gives a run up, a lone player too. The connection may be gone, so it is not asked.
+	_cut.guest = by != RunSummary.CutBy.GIVING_UP
+	_cut_alone = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	libreta.close_run(_cut)
-	_cut.unsaved = libreta.perfil.unsaved
+	_cut_perfil = libreta.perfil
 
 
 # aunque-se-caiga: they are not going back, and the run is gone: what it was worth.
 func _show_cut() -> void:
 	var made: RunSummary = _cut
 	_cut = null
+	made.bells_s = _bells_left_s()
 	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
 	# There is no run behind this one.
 	_backdrop.visible = true
 	summary.clock = clock
-	summary.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
+	summary.perfil = _cut_perfil
 	# They may have been in a lobby since, and spent some there.
+	summary.perfil.refresh()
 	made.count_points_left(summary.perfil)
 	Recuerdos.turn_goal(summary.perfil)
 	made.closest = Recuerdos.closest_text(summary.perfil)
 	summary.perfil.keep_read(made.unread_lines)
 	summary.perfil.save()
-	summary.show_summary(made, "", _cut_peer)
-	summary.show_host_left(_cut_note)
+	made.unsaved = summary.perfil.unsaved
 	summary.home_requested.connect(back_to_title)
+	if made.cut_by != RunSummary.CutBy.GIVING_UP:
+		summary.show_summary(made, "", _cut_peer)
+		var leaving: String = SummaryScreen.LEFT_LAST_NOTE if made.last_one else SummaryScreen.LEFT_NOTE
+		summary.show_host_left(leaving if made.cut_by == RunSummary.CutBy.LEAVING else SummaryScreen.CUT_NOTE)
+		return
+	summary.show_summary(made, "Otra vez" if _cut_alone else "", _cut_peer)
+	if _cut_alone:
+		summary.settings = settings
+		summary.restart_requested.connect(_load.bind(_restart_solo))
 
 
 # aunque-se-caiga: a guest is in a run again. In the one they lost, its end tells what nobody has read yet.
 func _put_cut_by() -> void:
 	var libreta := LibretaKeeper.of(session)
-	if _cut != null and GuestBook.fits(travel, libreta.perfil.guest_run):
+	# irse-tambien-cuenta: a count the disk never took was not paid, and that end pays it all.
+	var counted: bool = _cut_perfil != null and not _cut_perfil.unsaved
+	if _cut != null and counted and GuestBook.fits(travel, libreta.perfil.guest_run):
 		libreta.unread = _cut
+	# Another run will not pay it.
+	if _cut_perfil != null and _cut_perfil.run_key != travel.run_seed():
+		_save_cut()
 	_cut = null
+	_cut_perfil = null
+
+
+# irse-tambien-cuenta: that summary is left. No run stands behind it to save its profile once more, on a disk that was
+# full and may have room by now. The run's file goes only once the profile has it (_kept_in).
+func _close_cut() -> void:
+	_save_cut()
+	_cut_perfil = null
+
+
+func _save_cut() -> void:
+	if _cut_perfil != null and _cut_perfil.unsaved:
+		_cut_perfil.save()
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was
@@ -1810,7 +1969,7 @@ static func waiting_text(run_session: CoopSession) -> String:
 		if not other.left_island and not other.meters.dead:
 			var shown: String = run_session.player_name(peer_id)
 			if run_session.is_dropped(peer_id):
-				shown += Habla.t(" (desconectado)")
+				shown += Habla.t(" ({desconectado|desconectada})", run_session.is_woman(peer_id))
 			names.append(shown)
 	if names.is_empty():
 		return ""

@@ -43,6 +43,8 @@ const SECONDS_PER_MINUTE: float = 60.0
 ## Pick-ups that count as a trap emptied when they are taken with a harvest hold (the lobster out
 ## of its trap).
 @export var trap_catches: Array[StringName] = []
+## los-nombretes: which of them came out of the water (the snare's hutía and crab did not).
+@export var water_catches: Array[StringName] = []
 ## Spanish then English: the skill's name in standard menu Spanish, and its short form on the run
 ## menu's row.
 @export var skill_names: Dictionary[DataEnums.Skill, PackedStringArray] = {}

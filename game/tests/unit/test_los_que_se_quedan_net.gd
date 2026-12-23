@@ -109,6 +109,8 @@ func test_it_takes_everyones_word_and_ends_on_both_peers() -> void:
 	assert_false(papos.usable_by(papo.session.body(peer)), "and is not asked again")
 	assert_eq(papos.line_for(peer, true, 1)[0], "Te sentaste. Por sentarse: 1. Si te alejas, no te quedas.")
 	assert_true(hosts.line_for(peer, true, 1)[0].begins_with("Papo "), "Yuni reads who")
+	assert_string_contains(hosts.line_for(peer, true, 1)[0], "na' más faltas tú", "and that it is up to Yuni")
+	assert_string_contains(hosts.line_for(peer, true, 2)[0], "se sienten to's", "with two left, up to all")
 	# He walks away: the word is taken back.
 	papo_body.global_position = hosts.global_position + Vector2((hosts.stay.within_tiles + 2.0) * IslandLayout.TILE, 0.0)
 	hosts.step()

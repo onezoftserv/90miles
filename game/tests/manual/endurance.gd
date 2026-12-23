@@ -105,6 +105,7 @@ func _leave(way: int, index: int) -> void:
 	await _wait(REST_FRAMES)
 	if shell.flow == GameShell.Flow.RUN:
 		shell.hud.pause_menu.abandon_confirmed.emit()
+		await _past_the_summary()
 	else:
 		_expect(shell.flow == GameShell.Flow.SUMMARY and shell.screen is SummaryScreen, "run %d ends on its summary (flow %d)" % [index, shell.flow])
 		if way == 0:
@@ -112,6 +113,13 @@ func _leave(way: int, index: int) -> void:
 		(shell.screen as SummaryScreen).home_requested.emit()
 	await _wait(REST_FRAMES)
 	_read_title("after %d" % (index + 1))
+
+
+# irse-tambien-cuenta: from the second island on, a run given up shows what it was worth on the way to the title.
+func _past_the_summary() -> void:
+	await _wait(REST_FRAMES)
+	if shell.flow == GameShell.Flow.SUMMARY:
+		(shell.screen as SummaryScreen).home_requested.emit()
 
 
 # A short run in real frames, from the title and back to it through the run menu.
@@ -140,6 +148,7 @@ func _live(index: int) -> void:
 		await _wait(30)
 		_expect(party > 1 or get_tree().paused, "live %d: the run menu pauses a solo run" % index)
 		menu.abandon_confirmed.emit()
+		await _past_the_summary()
 	else:
 		(shell.screen as SummaryScreen).home_requested.emit()
 	await _wait(REST_FRAMES)

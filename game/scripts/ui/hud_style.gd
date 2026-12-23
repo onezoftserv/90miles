@@ -18,7 +18,7 @@ const TRACK: Color = Color(0.24705882, 0.24705882, 0.45490196)
 const BAR: Color = Color(0.18823529, 0.37647059, 0.50980392)
 ## The dark outline under counts and marks, and the dark window's fill (#222034).
 const OUTLINE: Color = Color(0.13333333, 0.1254902, 0.20392157)
-## The alert red (#d95763): a critical meter, "Sangrando", "Caído", "Muerto", a lost slice. 4.15:1
+## The alert red (#d95763): a critical meter, "Sangrando", "Cayó", "Murió", a lost slice. 4.15:1
 ## on the dark window, so only for short alert words and pulsing values (ui-shell "Readable HUD and
 ## menu text").
 const ALERT: Color = Color(0.85098039, 0.34117647, 0.38823529)
@@ -49,6 +49,19 @@ const KEPT_STEP_PX: float = 4.0
 
 ## lo-justo: the widths `snug_px` has worked out, by text, width and size.
 static var _snug: Dictionary[Array, float] = {}
+
+
+## telefono-humilde: `label`'s words in `colour`. An override tells the label its theme changed, the same colour
+## again too, and it measures and draws its words anew: so only a colour it does not have yet.
+static func paint(label: Label, colour: Color) -> void:
+	if not label.has_theme_color_override(&"font_color") or label.get_theme_color(&"font_color") != colour:
+		label.add_theme_color_override(&"font_color", colour)
+
+
+## telefono-humilde: `label`'s words in the theme's own colour again.
+static func unpaint(label: Label) -> void:
+	if label.has_theme_color_override(&"font_color"):
+		label.remove_theme_color_override(&"font_color")
 
 
 ## letra-propia: how wide `line` is drawn, in the HUD's font unless told another.

@@ -106,6 +106,25 @@ class PhoneIcon(unittest.TestCase):
         clear = re.search(r"default_clear_color=(Color\(.*?\))", PROJECT.read_text(encoding="utf-8")).group(1)
         self.assertIn("screen/background_color=" + clear, text)
 
+    def test_the_stores_icon_is_the_games_with_its_corners_whole(self):
+        with tempfile.TemporaryDirectory() as held:
+            path = pathlib.Path(held) / "covers" / "play-icon.png"
+            self.assertEqual(phone_icon.main(["--store", str(path)]), 0)
+            self.assertEqual([found.name for found in path.parent.iterdir()], ["play-icon.png"])
+            self.assertLess(path.stat().st_size, 1_000_000)
+            icon = png.read_png(path)
+        self.assertEqual((icon.width, icon.height), (512, 512))
+        cut = 0
+        for y in range(phone_icon.SIDE):
+            for x in range(phone_icon.SIDE):
+                shown = icon.get(x * phone_icon.STORE_SCALE + 4, y * phone_icon.STORE_SCALE + 4)
+                self.assertEqual(shown[3], 255)
+                if self.icon.get(x, y)[3]:
+                    self.assertEqual(shown, self.icon.get(x, y), (x, y))
+                else:
+                    cut += 1
+        self.assertGreater(cut, 0, "the game's own icon has its corners cut")
+
     def test_an_icon_of_another_size_is_refused(self):
         with tempfile.TemporaryDirectory() as held:
             path = pathlib.Path(held) / "icon.png"

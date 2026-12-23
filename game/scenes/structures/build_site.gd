@@ -46,6 +46,9 @@ var structure_name: StringName = &""
 var party_scaled: bool = false
 ## The party the recipe is scaled for (1: the recipe as written).
 var party: int = 1
+## de-a-dos: the party's peer ids in the order of their places (ErrandDeal), dealt by the host as
+## they land and told to every client; whoever is not in it comes after. Empty until then, and alone.
+var turns: Array[int] = []
 var _base_recipe: RecipeData = null
 var _progress: float = 0.0
 ## el-polvo: this peer saw the build under way (some progress before it was built).
@@ -73,6 +76,16 @@ func _ready() -> void:
 	interactable.hold_time_s = 0.0
 	interactable.interacted.connect(_on_interacted)
 	ask_for_state()
+	var session := CoopSession.of(self)
+	if session != null:
+		session.player_rebound.connect(_on_player_rebound)
+
+
+# uno-pa-cada-uno: a friend who dropped comes back with a new peer id and takes their own place again.
+func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void:
+	var place: int = turns.find(old_peer)
+	if place >= 0:
+		turns[place] = new_peer
 
 
 ## The interact prompt names what is being built: the recipe.
@@ -190,19 +203,28 @@ func set_party(players: int) -> void:
 		_send_party.call_deferred()
 
 
+## Host: the places of the party that builds it, `order` being their peer ids; every client hears it.
+func set_turns(order: Array[int]) -> void:
+	if not party_scaled or built or not is_inside_tree() or not multiplayer.is_server():
+		return
+	turns = order.duplicate()
+	_send_party.call_deferred()
+
+
 func _send_party() -> void:
 	if built or not is_inside_tree() or not multiplayer.is_server():
 		return
 	if synced:
 		for peer: int in CoopSession.run_peers(self):
-			receive_party.rpc_id(peer, party)
+			receive_party.rpc_id(peer, party, PackedInt32Array(turns))
 	_push_state()
 
 
-## Clients: the host's party for this site. Anything not from the host is dropped.
+## Clients: the host's party for this site, and the order of its places. Anything not from the host is dropped.
 @rpc("authority", "call_remote", "reliable")
-func receive_party(players: int) -> void:
+func receive_party(players: int, order: PackedInt32Array) -> void:
 	if multiplayer.get_remote_sender_id() == 1 and party_scaled and not built:
+		turns.assign(order.slice(0, NetPeers.MAX_PLAYERS))
 		_apply_party(players)
 
 
@@ -336,6 +358,42 @@ func needs_strength(player: PlayerBody) -> bool:
 	return recipe != null and recipe.work_energy_per_s > 0.0 and player != null and player.meters.energy <= SurvivalMeters.EMPTY_EPSILON
 
 
+## la-que-falta: whether a press by `player` does nothing here: the site waits for things and they have none.
+func waits_for_more(player: PlayerBody) -> bool:
+	if built or recipe == null or player == null or work_room() > STAGE_EPSILON:
+		return false
+	for id: StringName in missing_items():
+		if player.inventory.count_id(id) > 0:
+			return false
+	for tag: int in missing_tags():
+		if player.inventory.count_tag(tag as DataEnums.ItemTag) > 0:
+			return false
+	return true
+
+
+## la-que-falta: what `player`'s press at `from` (global) goes to instead of `own`, this site's interactable: with
+## the site waiting for more, the nearest of `things` that is a find it lacks and fits their bag. Every peer
+## picks alike.
+func first_wanted(own: Interactable, things: Array[Interactable], from: Vector2, player: PlayerBody) -> Interactable:
+	if not waits_for_more(player):
+		return own
+	var wanted: Interactable = null
+	for thing: Interactable in things:
+		var find := thing.get_parent() as WorldItem
+		if find == null or not _lacks(find.item_id) or not BagRoom.row_key(thing, player).is_empty():
+			continue
+		if wanted == null or thing.spot_distance(from, player) < wanted.spot_distance(from, player):
+			wanted = thing
+	return wanted if wanted != null else own
+
+
+func _lacks(id: StringName) -> bool:
+	if missing_items().has(id):
+		return true
+	var item := GameState.content.get_entry(&"items", id) as ItemData
+	return item != null and missing_tags().keys().any(func(tag: int) -> bool: return item.tags.has(tag))
+
+
 ## sin-apretar: whether `by`'s held press still works here: a staged site with work left in the stage it is
 ## at, and strength to do it. The press itself puts in what the player carries, which a client hears
 ## `ANSWER_S` later at most.
@@ -445,7 +503,7 @@ func ask_for_state() -> void:
 func send_state_to(peer: int) -> void:
 	if synced and multiplayer.is_server():
 		if party_scaled and party > 1 and not built:
-			receive_party.rpc_id(peer, party)
+			receive_party.rpc_id(peer, party, PackedInt32Array(turns))
 		receive_state.rpc_id(peer, deposited, tags_deposited, _progress, built)
 
 

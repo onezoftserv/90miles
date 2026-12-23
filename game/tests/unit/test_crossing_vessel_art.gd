@@ -141,9 +141,9 @@ func test_each_board_shows_its_share_and_a_broken_one_is_gone() -> void:
 
 func test_freeing_the_boards_changes_nothing_the_crossing_does() -> void:
 	_start_solo()
-	var crossing := CrossingRig.make(self, &"test_board", 2, 0.0, 90.0, _beats([[1.0, ROCK], [2.0, SHARK]]))
+	var crossing := CrossingRig.make(self, &"test_board", 2, 0.0, 90.0, _beats([[1.0, ROCK], [7.0, SHARK]]))
 	_boards_of(crossing).free()
-	CrossingRig.run(crossing, 2.1)
+	CrossingRig.run(crossing, 7.1)
 	await wait_process_frames(2)
 	assert_eq(crossing.boards[1].value, 20.0)
 	assert_eq(crossing.boards[2].value, 40.0)

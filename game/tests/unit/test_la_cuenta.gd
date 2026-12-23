@@ -92,9 +92,9 @@ func test_a_dead_player_is_a_loss() -> void:
 		made.entries.append(_entry(player_name, true))
 	made.set_companions({PAPO: EndingRoleData.NpcEndState.ARRIVED} as Dictionary[StringName, int])
 	EndingScene.fill(made, false, GameState.content, "es")
-	assert_eq(made.ending_id, DataEnums.Ending.LOS_QUE_LLEGAMOS, "nobody says 'Ni uno' over three drowned")
+	assert_eq(made.ending_id, DataEnums.Ending.LOS_QUE_LLEGAMOS, "nobody says 'Ni a uno solo' over three drowned")
 	var texts := _texts(made.ending_pages)
-	assert_false(texts.has("Nadie se quedó atrás. Ni uno."))
+	assert_false(texts.has("No perdimos a nadie. Ni a uno solo."))
 	assert_true(texts.has("Sobra una silla. Nadie la quita, y el café de ese puesto se lo toman entre to's."), "their chair stays")
 
 

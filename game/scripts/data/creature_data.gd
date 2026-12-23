@@ -444,7 +444,7 @@ enum BossKind {
 ## state answers already (the stray dog).
 @export var fed_sound_id: StringName = &""
 @export_range(0.25, 2.0, 0.01) var fed_pitch: float = 1.0
-## con-el-oido-puesto: every so often while it sleeps (Creature.asleep), and how high. Empty for a fish.
+## con-el-oido-puesto: every so often while it sleeps (Creature.asleep), and how high. Empty for a fish and for a nest.
 @export var asleep_sound_id: StringName = &""
 @export_range(0.25, 2.0, 0.01) var asleep_pitch: float = 1.0
 ## la-habladera: the instrument a creature that calls out in words talks with (a soldier, a patrol boat), and how
@@ -473,8 +473,8 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 func theft_tip(locale: String, way: int = 0) -> String:
 	var at: int = posmod(way, theft_tip_ways()) if theft_tip_ways() > 0 else 0
 	if at == 0:
-		return theft_tip_en if locale.begins_with("en") else theft_tip_es
-	return theft_tip_more[(at - 1) * 2 + (1 if locale.begins_with("en") else 0)]
+		return Habla.both(theft_tip_es, theft_tip_en, locale)
+	return Habla.of_pair(theft_tip_more.slice((at - 1) * 2, at * 2), locale)
 
 
 ## How many ways the tip has; 0 with none.

@@ -113,7 +113,4 @@ func hint(level: int, locale: String = Habla.locale) -> String:
 func _pick(es: PackedStringArray, en: PackedStringArray, level: int, locale: String) -> String:
 	if level <= 0 or es.is_empty():
 		return ""
-	var at: int = mini(level, es.size()) - 1
-	if locale == "en" and at < en.size() and not en[at].is_empty():
-		return en[at]
-	return es[at]
+	return Habla.of_lists(es, en, mini(level, es.size()) - 1, locale)

@@ -125,10 +125,16 @@ var screen_shown: bool = false
 var input_open: Callable = func() -> bool: return true
 ## Whether the crafting list or a sign note holds the input; RunHud answers.
 var list_open: Callable = func() -> bool: return false
+## con-algo-en-la-mano: the island the goal row reads its goal with, so the raft's work says where she sails from
+## exactly while the row says to set off; RunHud answers.
+var layout: Callable = func() -> IslandLayoutData: return null
 ## Maps a point of the world's canvas (the world view's own pixels, camera applied) into the HUD.
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects the prompt keeps clear of; RunHud answers.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## ultima-vuelta: what a line said over somebody's head keeps clear of: those rects, and what is open over the
+## run (RunHud.words_avoid_rects). Without a HUD, the same rects.
+var words_avoid: Callable = func() -> Array[Rect2]: return avoid.call()
 ## con-ojos-frescos: the other signs of this HUD over the world (PartyMarks' plates), which a name under them gives
 ## way to, like to this prompt; RunHud sets it.
 var plates: Callable = func() -> Array[Rect2]: return []
@@ -385,6 +391,23 @@ static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, lo
 	if TigerHunt.rammer(run_session, raft.global_position) != null:
 		shown.append(words.line(&"tiger_near", locale))
 	return shown
+
+
+## con-algo-en-la-mano (inventory-hud "The raft's work says where she sails from"): the line the prompt of `raft`'s
+## work, or of a job laid there, adds while the goal on the island `island` is to set off and her launch waits for
+## nothing of `player`'s.
+## The launch answers only round her own cell, one end of a raft six tiles long, so the line says which way that is.
+static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, island: IslandLayoutData, words: HudText, locale: String) -> PackedStringArray:
+	if player == null or run_session == null or raft.launch_waits(player):
+		return PackedStringArray()
+	var goal := Objective.from(run_session, run_session.peer_of(player), island, words, locale)
+	if goal.step != Objective.Step.LAUNCH:
+		return PackedStringArray()
+	var way: Vector2i = CreatureNav.cell_of(raft.global_position) - CreatureNav.cell_of(player.global_position)
+	# Already there, with the button still down on a job begun a step back: it is the launch's once let go.
+	if way == Vector2i.ZERO:
+		return PackedStringArray()
+	return PackedStringArray([words.line(&"raft_board", locale) % words.line(VariantWatch.heading_key(way), locale)])
 
 
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
@@ -663,6 +686,8 @@ func tick(delta: float) -> void:
 		var laid := site as RaftJob
 		if laid != null and is_instance_valid(laid.raft) and laid.raft.wont_sail():
 			shown.append(CrossingText.pick(CrossingText.standard().raft_refused, _locale()))
+		elif laid != null and is_instance_valid(laid.raft):
+			shown.append_array(board_lines(laid.raft, body, session, layout.call(), text, _locale()))
 		shown.append_array(build_lines(site, body, text, _locale(), bar))
 		_bar_value = bar[0]
 	# dicho-a-tiempo: a palm that has given its last coconut says so before anybody climbs it.
@@ -681,6 +706,8 @@ func tick(delta: float) -> void:
 	elif raft != null and target == raft.work_point and raft.wont_sail():
 		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
+	elif raft != null and target == raft.work_point:
+		shown.append_array(board_lines(raft, body, session, layout.call(), text, _locale()))
 	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too;
 	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting
@@ -766,7 +793,7 @@ func _goes_on() -> bool:
 
 
 func _can_show() -> bool:
-	if not is_instance_valid(body) or body.left_island or body.downed or screen_shown:
+	if not is_instance_valid(body) or body.left_island or body.downed or body.captive or screen_shown:
 		return false
 	# la-ficha-en-alto: at the dominoes table any key gets the player up, so nothing else is offered on E.
 	if body.rest_state != 0:
@@ -835,12 +862,16 @@ func _passed_over() -> Interactable:
 	return InteractionPicker.passed_over(body.global_position, _nearby(), body, target) if body.aboard_of() != null else null
 
 
+# What is on and within reach.
 func _nearby() -> Array[Interactable]:
 	var nearby: Array[Interactable] = []
+	var at: Vector2 = body.global_position
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		var candidate := node as Interactable
+		if candidate == null or not candidate.enabled or not candidate.reaches(at, InteractionPicker.REACH_PX):
+			continue
 		# Tests run a host and clients in one tree: only this peer's own world counts.
-		if candidate != null and candidate.multiplayer == body.multiplayer:
+		if candidate.multiplayer == body.multiplayer:
 			nearby.append(candidate)
 	return nearby
 
@@ -851,10 +882,12 @@ func _pick_mute() -> Interactable:
 	var best_px: float = InteractionPicker.REACH_PX
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
 		var point := node as FoodPoint
-		if point == null or not point.enabled or point.multiplayer != body.multiplayer or point.usable_by(body):
+		if point == null or not point.enabled:
 			continue
 		var distance: float = point.distance_from(body.global_position)
-		if distance <= best_px and not waiting_lines(point, body, text, _locale()).is_empty():
+		if distance > best_px or point.multiplayer != body.multiplayer or point.usable_by(body):
+			continue
+		if not waiting_lines(point, body, text, _locale()).is_empty():
 			best = point
 			best_px = distance
 	return best
@@ -944,7 +977,7 @@ func _show(said: PackedStringArray) -> void:
 	if player != null:
 		rect = place(_over_player(player), box, 0.0, avoid.call())
 	else:
-		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas().origin) as Vector2).round()
+		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas() * target.to_local(target.spot_for(body.global_position))) as Vector2).round()
 		rect = place(anchor, box, -(WORK_DROP_PX + box.y) if _working else RISE_PX, avoid.call())
 		# letra-clara: a prompt never covers a player's drawn body (the local one's hands on the work,
 		# a rider on the raft it names). One that would goes over the head of the body it covers,

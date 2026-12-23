@@ -489,6 +489,8 @@ func _stand_piece(piece: SetPieceData, rng: RandomNumberGenerator, layout: Islan
 	# cada-cosa-a-mano: never on a heavy find or beside it (nobody could take hold of the engine under the
 	# altar): the nearest free cell that is not.
 	var finds: Array[Vector2i] = IslandLayout.with_round(HeavyLoads.laid_cells(_built, layout, index))
+	# la-flecha-aparte: nor on the arrow post.
+	finds.append(RumboKeeper.cell_near_site(_built))
 	if finds.has(cell):
 		var clear: Array[Vector2i] = free.filter(func(other: Vector2i) -> bool: return not finds.has(other))
 		clear.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - cell).length_squared() < (b - cell).length_squared())
@@ -530,7 +532,8 @@ func _pick_shore(rng: RandomNumberGenerator, layout: IslandLayoutData) -> Vector
 				break
 	if by_water.is_empty():
 		return NO_CELL
-	return by_water[rng.randi_range(0, by_water.size() - 1)]
+	# la-flecha-aparte: never where the arrow post stands, which nobody who carries a death could turn then.
+	return RumboKeeper.off_post(_built, by_water[rng.randi_range(0, by_water.size() - 1)], by_water)
 
 
 # The sand cells a place may stand on, in reading order: clear of everything that stands on the

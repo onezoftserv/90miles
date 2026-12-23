@@ -6,7 +6,7 @@ extends Control
 ## choice does.
 ## a-la-entrada: the ways to play stand in one column, a picture on each, the rest of the menu in two
 ## under them, and the panel stands beside the focused button.
-## oficio-cierto: "Jugar solo" asks the oficio first (Shattered Pixel Dungeon's hero select): the
+## oficio-cierto: "Jugar a solas" asks the oficio first (Shattered Pixel Dungeon's hero select): the
 ## oficio window opens over the menu with the saved one focused; a pick saves it and only then asks
 ## for the solo run (`solo_requested`); "Volver" or Esc leaves the menu as it was.
 
@@ -33,7 +33,7 @@ const HOST_DESCRIPTION: String = "Abre una partida para hasta 4 jugadores. Los d
 const DESCRIPTIONS: Array[String] = [
 	"Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla.",
 	HOST_DESCRIPTION,
-	"Entra a la partida de un amigo con su dirección IP.",
+	"Entra a una partida con su dirección IP.",
 	"Lo que te llevas de una travesía a otra: lo aprendido, los puntos y los recuerdos que escoges.",
 	"Tu nombre, la pantalla, la escala y el volumen.",
 	"Las teclas y los botones del mando para cada cosa.",
@@ -58,7 +58,7 @@ const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d
 ## el-que-se-va-primero: the run left halfway as somebody's guest is on that somebody's computer.
 const GUEST_WAITS: String = "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí."
 const GUEST_QUESTION: String = "¿Hospedar otro viaje?"
-const GUEST_LINE: String = "El que llevas con %s está guardado en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
+const GUEST_LINE: String = "Si %s guardó el que llevan juntos, está en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
 ## No kept run is in a new one's way.
 const NO_RUN: float = -1.0
 
@@ -90,7 +90,7 @@ signal guest_run_told
 var look_again: Callable = Callable()
 ## The first-launch name window while it is open (run-menu design D7), else null.
 var name_prompt: NamePrompt = null
-## oficio-cierto: the oficio window "Jugar solo" opened, while it is open; else null.
+## oficio-cierto: the oficio window "Jugar a solas" opened, while it is open; else null.
 var oficio_screen: OficioScreen = null
 ## oficio-cierto: the install's settings, where the oficio picked before a solo run is kept (the
 ## shell sets them). Without them the window marks the fresh install's background and keeps nothing.
@@ -141,7 +141,7 @@ func _ready() -> void:
 	_choices = buttons()
 	var menu := _choices
 	for i: int in menu.size():
-		# oficio-cierto: "Jugar solo" asks the oficio before it asks for the run.
+		# oficio-cierto: "Jugar a solas" asks the oficio before it asks for the run.
 		if i == 0:
 			menu[i].pressed.connect(ask_solo)
 		elif requests[i] == host_requested:
@@ -268,7 +268,7 @@ func _ask_guest() -> void:
 		_ask_new_run(true, host_requested.emit))
 
 
-## "Jugar solo": straight to the oficio, or the question first while a run is waiting.
+## "Jugar a solas": straight to the oficio, or the question first while a run is waiting.
 func ask_solo() -> void:
 	_let_go_at = NO_RUN
 	_ask_new_run(false, ask_oficio)
@@ -361,7 +361,7 @@ func show_error(text: String) -> void:
 
 
 ## Opens the first-launch name window over the menu: the buttons give up the focus until it
-## closes, then "Jugar solo" takes it.
+## closes, then "Jugar a solas" takes it.
 func ask_name(source: GameSettings) -> void:
 	if name_prompt != null:
 		return
@@ -384,7 +384,7 @@ func _on_name_given() -> void:
 
 
 ## oficio-cierto: opens the oficio window over the menu (the buttons give up the focus until it
-## closes); a pick asks for the solo run, a close without one gives "Jugar solo" the focus back.
+## closes); a pick asks for the solo run, a close without one gives "Jugar a solas" the focus back.
 func ask_oficio() -> void:
 	if oficio_screen != null or name_prompt != null:
 		return

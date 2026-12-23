@@ -1,0 +1,2 @@
+- [x] 1.1 The keys of the islands kept name the journey.
+- [x] 1.2 Test: 1 player offline, two journeys with one seed.

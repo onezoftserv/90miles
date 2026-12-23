@@ -38,7 +38,7 @@ func _shell() -> GameShell:
 func test_the_host_sees_the_roster_and_the_start_button() -> void:
 	var lobby := _lobby(true)
 	lobby.show_roster({5: "Papo", 1: "Yuni"} as Dictionary[int, String])
-	assert_eq(lobby.rows(), ["Yuni (anfitrión)", "Papo"] as Array[String], "the host first")
+	assert_eq(lobby.rows(), ["Yuni (hospeda)", "Papo"] as Array[String], "the host first")
 	assert_true(lobby.start_button.visible)
 	assert_string_contains(lobby.note.text, "la misma casa")
 	assert_false(lobby.waiting.visible)
@@ -48,7 +48,7 @@ func test_a_client_waits_for_the_host() -> void:
 	var lobby := _lobby(false)
 	assert_false(lobby.start_button.visible)
 	assert_true(lobby.waiting.visible)
-	assert_eq(lobby.waiting.text, "Esperando al anfitrión…")
+	assert_eq(lobby.waiting.text, "Esperando a quien hospeda…")
 
 
 func test_buttons_ask_the_shell() -> void:
@@ -73,7 +73,7 @@ func test_host_and_start() -> void:
 	(shell.screen as TitleScreen).host_requested.emit()
 	assert_eq(shell.flow, GameShell.Flow.LOBBY)
 	var lobby := shell.screen as LobbyScreen
-	assert_eq(lobby.rows(), ["Balsero (anfitrión)"] as Array[String])
+	assert_eq(lobby.rows(), ["Balsero (hospeda)"] as Array[String])
 	assert_true(NetManager.is_online(), "hosting")
 	assert_eq(shell.session.peer_ids().size(), 0, "nobody spawned yet")
 	lobby.start_button.pressed.emit()
@@ -146,11 +146,11 @@ func test_four_seats_under_a_count() -> void:
 	var lobby := _lobby(true)
 	lobby.show_roster({1: "Yuni"} as Dictionary[int, String])
 	assert_eq(lobby.heading.text, "A bordo (1/4)")
-	assert_eq(lobby.seats(), ["Yuni (anfitrión)", "Libre", "Libre", "Libre"] as Array[String])
-	assert_eq(lobby.rows(), ["Yuni (anfitrión)"] as Array[String], "rows() lists who is aboard")
+	assert_eq(lobby.seats(), ["Yuni (hospeda)", "Libre", "Libre", "Libre"] as Array[String])
+	assert_eq(lobby.rows(), ["Yuni (hospeda)"] as Array[String], "rows() lists who is aboard")
 	lobby.show_roster({1: "Yuni", 5: "Papo"} as Dictionary[int, String])
 	assert_eq(lobby.heading.text, "A bordo (2/4)")
-	assert_eq(lobby.seats(), ["Yuni (anfitrión)", "Papo", "Libre", "Libre"] as Array[String])
+	assert_eq(lobby.seats(), ["Yuni (hospeda)", "Papo", "Libre", "Libre"] as Array[String])
 
 
 func test_the_hosts_addresses_come_before_the_port_note() -> void:
@@ -183,7 +183,16 @@ func test_the_hosts_lobby_names_who_is_still_reading() -> void:
 	var lobby := _lobby(true)
 	lobby.show_roster({5: "Papo", 1: "Yuni", 7: "Dayana"} as Dictionary[int, String], 1, {} as Dictionary[int, Array], {5: true} as Dictionary[int, bool])
 	assert_eq(lobby.crew.figures().map(func(figure: AnimatedSprite2D) -> float: return figure.position.x), [LobbyCrew.feet_of(0).x, LobbyCrew.feet_of(2).x], "Papo's place on the raft waits for him")
-	assert_eq(lobby.rows(), ["Yuni (anfitrión)", "Papo (mirando lo que ganó)", "Dayana"] as Array[String])
+	assert_eq(lobby.rows(), ["Yuni (hospeda)", "Papo (mirando lo que ganó)", "Dayana"] as Array[String])
+	# ultima-vuelta: each name right under its figure, however many rows another one takes.
+	await wait_process_frames(2)
+	var tops: Dictionary[float, bool] = {}
+	var tallest: float = 0.0
+	for name_row: Control in lobby._rows.get_children():
+		tops[name_row.position.y] = true
+		tallest = maxf(tallest, name_row.size.y)
+	assert_gt(tallest, Letra.row_px(), "Papo's takes more than a row")
+	assert_eq(tops.size(), 1, "and they all start at the same height")
 
 
 # With exactly 1 player hosting; a solo run has no lobby and its summary has the same page.

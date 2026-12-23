@@ -1,0 +1,15 @@
+# The one gesture of the raft that was lent (y-la-balsa-otra-vez). Written like tools/art/gestures.txt; whoever builds
+# the scene pastes it at its end and runs tools/art/gestures.py. Where it goes: docs/v2/art/y-la-balsa-otra-vez.md.
+# Sitting at the edge with a rod in both hands, its eyes open and shut. The rod leaves the cell at its right edge, and
+# vara.png goes on from there.
+= vara side 1
+- from=6,1
+| 14,30 31,20 o
+| 14,29 31,19 O
+@ 12,24
+.#22#......
+.#212##XX#.
+..#21XXXY#.
+...#4YXY##.
+....####...
+- like=vara_side_0 from=6,1 eyes=shut

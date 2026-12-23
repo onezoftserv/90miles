@@ -9,7 +9,7 @@ extends SceneTree
 ##    state word, inside x 502 to 636.
 ## 2. The host sets Papo's health to 40; both sides see it (his bar on the host, his own Salud row on
 ##    the client, Salud first).
-## 3. The client leaves; the host's block for him reads "Desconectado" in grey.
+## 3. The client leaves; the host's block for him reads "Sin conexión" in grey.
 ## Each check prints "BLOCKS PASS|FAIL <mode>: <what> | <detail>", and a failed check makes the run
 ## quit non-zero. Compiled before the autoloads exist, so it names no project class.
 
@@ -123,11 +123,11 @@ func _host() -> void:
 	# 3. The client leaves.
 	var dropped := func() -> bool:
 		var block: Object = _block(hud, LONG_NAME)
-		return block != null and block.get("state") == "Desconectado"
+		return block != null and block.get("state") == "Sin conexión"
 	if await _wait_for("the client dropped", dropped, 60.0):
 		var word: Label = (_block(hud, LONG_NAME) as Object).get("state_label")
-		_check("Desconectado in grey", word.get_theme_color(&"font_color").is_equal_approx(DROPPED_COLOR))
-		_check("Desconectado inside the list", (hud.get("teammates_panel") as Control).get_global_rect().encloses(word.get_global_rect()))
+		_check("Sin conexión in grey", word.get_theme_color(&"font_color").is_equal_approx(DROPPED_COLOR))
+		_check("Sin conexión inside the list", (hud.get("teammates_panel") as Control).get_global_rect().encloses(word.get_global_rect()))
 		if not shot.is_empty() and DisplayServer.get_name() != "headless":
 			await _seconds(0.5)
 			_save_corner(shot.get_basename() + "_dropped.png")

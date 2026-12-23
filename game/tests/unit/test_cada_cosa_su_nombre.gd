@@ -103,7 +103,7 @@ func test_solo_points_that_name_no_raft_yet_are_saved_up_too() -> void:
 
 func test_solo_a_player_who_landed_is_not_told_the_sea_has_not_eased_yet() -> void:
 	assert_string_contains(RecuerdosScreen.easing_text(0), "El mar todavía no te afloja nada.")
-	assert_eq(RecuerdosScreen.easing_text(0, true), "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles. En la partida de otro cuenta la ayuda del anfitrión.")
+	assert_eq(RecuerdosScreen.easing_text(0, true), "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles. En partida ajena cuenta la ayuda de quien hospeda.")
 	var perfil := _veteran(0)
 	assert_false("todavía" in _page(perfil).level.text)
 

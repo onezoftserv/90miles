@@ -1,10 +1,18 @@
 # el-paquete: a copy of the game to hand to a friend. Started by hand (Actions > Build > Run workflow),
-# never by a pull request or a push. The zip stays 30 days with the run, under "Artifacts"; nothing is
+# never by a pull request or a push. The zip stays 90 days with the run, under "Artifacts"; nothing is
 # released. The work is in tools/build/, which does the same on any machine.
+#
+# el-remiendo: a fix to a copy players already have is made here too, on the branch v1, with the versions it
+# mends in the box: they are made again from their commits and the new copy is tried against each one.
 name: Build
 
 on:
   workflow_dispatch:
+    inputs:
+      meets:
+        description: "Only for a fix: the versions players already have, as the title shows them without the v, with a space between, 6 at most (1.0.1650 1.0.1652). For a first copy, leave it empty."
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -20,9 +28,10 @@ jobs:
   build:
     name: Make the Windows zip
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     outputs:
       zip: ${{ steps.build.outputs.zip }}
+      older: ${{ steps.build.outputs.older }}
     steps:
       # The whole history: the version counts its commits.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,10 +75,23 @@ jobs:
 
       - name: Build
         id: build
+        env:
+          MEETS: ${{ inputs.meets }}
         run: |
           set -euo pipefail
-          python3 -I tools/build/build.py --for windows --for linux
+          read -ra older <<< "$MEETS"
+          echo "older=${#older[@]}" >> "$GITHUB_OUTPUT"
+          if [ "${#older[@]}" -gt 6 ]; then
+            echo "The box takes 6 versions at most: each one is two whole runs, and the Windows machine stops at 5 hours." >&2
+            exit 1
+          fi
+          # A mistyped version is found here, before anything is built.
+          for version in "${older[@]}"; do python3 -I tools/build/build.py --which "$version"; done
+          named=()
+          for version in "${older[@]}"; do named+=(--meets "$version"); done
+          python3 -I tools/build/build.py --for windows --for linux "${named[@]}"
           echo "zip=$(basename build/*-windows.zip)" >> "$GITHUB_OUTPUT"
+          for version in "${older[@]}"; do python3 -I tools/build/build.py --ref "$version" --out build/older; done
 
       # The Linux copy holds the same game data and is not kept: it finds a broken export before a
       # Windows machine is asked for.
@@ -83,13 +105,25 @@ jobs:
           # The zip as it is, not a zip inside another.
           archive: false
           if-no-files-found: error
-          retention-days: 30
+          # As long as GitHub keeps one.
+          retention-days: 90
+
+      - name: Hand over the older copies
+        if: steps.build.outputs.older != '0'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: only-to-try-against
+          path: build/older/*-windows.zip
+          if-no-files-found: error
+          # As long as the logs, so that a job that failed can be run again.
+          retention-days: 7
 
   play:
     name: Play it on Windows
     needs: build
     runs-on: windows-2025
-    timeout-minutes: 45
+    # Each older copy adds two whole runs between two programs.
+    timeout-minutes: ${{ needs.build.outputs.older == '0' && 45 || 300 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -100,12 +134,23 @@ jobs:
           path: build
           skip-decompress: true
 
+      - name: Take the older copies
+        if: needs.build.outputs.older != '0'
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: only-to-try-against
+          path: build/older
+
       # No Godot is installed here: the program out of the zip runs alone.
       - name: Play the Windows copy
         env:
           ZIP: ${{ needs.build.outputs.zip }}
         shell: bash
-        run: python -I tools/build/check.py "build/$ZIP" --window
+        run: |
+          shopt -s nullglob
+          older=()
+          for zip in build/older/*.zip; do older+=(--with "$zip"); done
+          python -I tools/build/check.py "build/$ZIP" --window "${older[@]}"
 
       - name: Keep the logs and the picture
         if: always()
@@ -145,3 +190,26 @@ jobs:
           name: windows-stranger
           path: build/stranger
           retention-days: 7
+
+  # A cloud session cannot fetch an artifact: it reads the pictures here (tools/build/log_pictures.py).
+  # Whether the copy is good is what the two jobs above say; this only shows it.
+  pictures:
+    name: Show the pictures to a Claude
+    needs: [play, stranger]
+    if: ${{ always() && needs.stranger.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Take the pictures
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: windows-*
+          path: build/look
+
+      - name: Print them, small
+        run: |
+          pip install -q --require-hashes --only-binary :all: -r tools/build/pictures-requirements.txt
+          for folder in build/look/*/; do python3 tools/build/log_pictures.py write "$folder"; done

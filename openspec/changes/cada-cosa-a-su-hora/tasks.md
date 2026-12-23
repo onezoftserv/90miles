@@ -16,3 +16,12 @@
 - [x] 3.3 Older tests that pinned the fanfare for a level, the pencil and the seats, changed with a dated comment.
 - [x] 3.4 A test of `recien-llegao` that a slow machine could fail (a page's leaf hushed the press in the same frame) gives the leaf its own frame.
 - [x] 3.5 Import twice, the Python tool suites, the related GUT scripts, smoke.
+
+## 4. After two reviews
+
+- [x] 4.1 The bells are counted from the last death (`RunSummary.bells_s`), also when a friend had landed, and not waited for when they are over.
+- [x] 4.2 A page over the summary holds back every sound with a row, and drops the tune of a lost run; a scene left early has its tune last.
+- [x] 4.3 No chair for whoever never sat down, and the cheer of a record counts as a thing told.
+- [x] 4.4 The two requirements of `los-menus-contestan` that this change made false, changed here too.
+- [x] 4.5 A test for each, which fails without it.
+- [x] 4.6 A phone's back that brings the prizes out is heard as one prize and not as going back.

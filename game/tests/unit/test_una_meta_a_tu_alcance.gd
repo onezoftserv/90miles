@@ -147,5 +147,5 @@ func test_a_client_is_told_whose_level_the_run_plays() -> void:
 	var made := _moved(2, 3)
 	made.guest = true
 	var said: String = SummaryScreen.experiencia_text(made)
-	assert_string_contains(said, "en bote ajeno vale la del dueño")
+	assert_string_contains(said, "en bote ajeno vale la de quien lo puso")
 	assert_false("La próxima viene más suave" in said)

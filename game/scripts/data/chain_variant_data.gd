@@ -148,6 +148,4 @@ func flood_text(step: int, locale: String, hints: bool = false) -> String:
 
 ## The landing line in `locale` (the Spanish one where the English is empty), "" for none.
 func landing_line(locale: String) -> String:
-	if locale.begins_with("en") and not landing_line_en.is_empty():
-		return landing_line_en
-	return landing_line_es
+	return Habla.both(landing_line_es, landing_line_en, locale)

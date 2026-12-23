@@ -46,4 +46,4 @@ static func standard() -> FeTuning:
 
 
 func notice(locale: String = Habla.locale) -> String:
-	return notice_en if locale.begins_with("en") and not notice_en.is_empty() else notice_es
+	return Habla.both(notice_es, notice_en, locale)

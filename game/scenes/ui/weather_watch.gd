@@ -55,7 +55,7 @@ func step() -> void:
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and not line.is_empty():
 		var locale: String = CoopSession.locale_of(session)
-		_say(player, StringName("clima_%s_%s" % [weather.id, field]), line[1] if locale == "en" and line.size() > 1 else line[0])
+		_say(player, StringName("clima_%s_%s" % [weather.id, field]), Habla.of_pair(line, locale))
 
 
 ## What starting `weather` is worth saying here and now, Spanish then English (empty: nothing).
@@ -108,6 +108,6 @@ func _say(player: PlayerBody, key: StringName, line: String) -> void:
 		return
 	if ConditionCheck.can_speak(player):
 		last_line = OtrosOjos.say(session, key, line, CoopSession.locale_of(session))
-		session.show_bubble(player, last_line, null, LINE_S)
+		session.say_in_turn(player, last_line, LINE_S)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

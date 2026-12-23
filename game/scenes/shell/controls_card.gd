@@ -134,8 +134,8 @@ func refresh() -> void:
 		grid.remove_child(child)
 		child.queue_free()
 	shown.clear()
-	grid.columns = 2 if TouchNames.on else 3
-	if not TouchNames.on:
+	grid.columns = 2 if TouchNames.glass() else 3
+	if not TouchNames.glass():
 		_add_cells(["", KEYBOARD_HEADING, GAMEPAD_HEADING], HEADS)
 	var text := HudText.load_default()
 	for row: Dictionary in ROWS:
@@ -145,7 +145,7 @@ func refresh() -> void:
 		var label: String = Habla.t(row["label"]) + (Habla.t(GROUP_MARK) if group and not _in_run else "")
 		var keys: String = keyboard_text(row)
 		var pad: String = gamepad_text(row, text)
-		if TouchNames.on:
+		if TouchNames.glass():
 			# Only what the glass has a button for; the rest is a tap on the thing itself.
 			if TouchNames.has(pad):
 				shown[row["id"]] = PackedStringArray([label, pad])

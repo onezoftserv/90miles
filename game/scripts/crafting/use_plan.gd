@@ -101,10 +101,26 @@ static func may_stand_self(body: PlayerBody, session: CoopSession) -> bool:
 	return true
 
 
+## hasta-aqui: whether `body` is down with nothing left to wait for: nobody of `session` could come and none of
+## their own things would stand them up. They may end the wait (PlayerBody).
+static func may_let_go(body: PlayerBody, session: CoopSession) -> bool:
+	return body != null and body.meters.downed and not body.captive and may_stand_self(body, session) and cup_slot(body) < 0
+
+
 ## en-el-suelo: the first of `body`'s slots whose reviving use would go through on themself now, or -1.
 static func cup_slot(body: PlayerBody) -> int:
 	for slot: int in body.inventory.slots.size():
 		if stands_up(body, slot):
+			return slot
+	return -1
+
+
+## de-a-dos: the first of `body`'s slots that would stand `friend`, on the ground, up, or -1.
+static func friend_cup_slot(body: PlayerBody, friend: PlayerBody) -> int:
+	for slot: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, slot)
+		var use: int = first_reviving_use(item, true) if item != null else -1
+		if use >= 0 and ItemUser.check(body, slot, use, friend) == ItemUser.Reason.OK:
 			return slot
 	return -1
 

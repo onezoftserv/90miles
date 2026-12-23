@@ -139,6 +139,16 @@ enum DumpTrigger {
 ## its last already in (the car's fittings stay; it wants a fresh fuel jug), and one unit of each item
 ## that last step takes is laid on the island. Off on every route but the almendrón.
 @export var beached_on_arrival: bool = false
+## cada-tabla-su-aleta: what the libreta writes of a carrier that lies off the landing so; the chain's hint is of one
+## that was never put right. Empty: nothing.
+@export var beached_line_es: String = ""
+@export var beached_line_en: String = ""
+## And once whoever tended it has put in all it takes. Empty: the line above.
+@export var beached_ready_es: String = ""
+@export var beached_ready_en: String = ""
+## cada-tabla-su-aleta: the run flag the host sets when a crossing ends with this vessel at the bottom by the sea's own
+## doing, or it goes no further than the last island: nobody else sinks it later, and no island offers it again.
+@export var sunk_flag: StringName = &""
 ## a-remolque: a boat that brings the party's finished raft along in tow, tied astern: if it lands whole,
 ## the raft left standing on the island is beached on the next as one that crossed. Off on every route
 ## that has no boat to pull with (swimmers, a board, La Vieja) and on the raft itself.
@@ -336,3 +346,13 @@ func board_radius_for(backgrounds: Array[StringName]) -> int:
 	for background: StringName in backgrounds:
 		bonus = maxi(bonus, board_radius_bonus.get(background, 0))
 	return board_radius_tiles + bonus
+
+
+## cada-tabla-su-aleta: what the libreta writes in `locale` of this route's carrier afloat off the landing: that it
+## wants for nothing (`ready`), or what it takes; "" for a route that has no line.
+func beached_text(ready: bool, locale: String) -> String:
+	var en: bool = locale.begins_with("en")
+	var line: String = (beached_ready_en if en and not beached_ready_en.is_empty() else beached_ready_es) if ready else ""
+	if line.is_empty():
+		line = beached_line_en if en and not beached_line_en.is_empty() else beached_line_es
+	return line

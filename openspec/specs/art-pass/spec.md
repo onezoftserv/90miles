@@ -368,7 +368,7 @@ The player SHALL be drawn from layers on one frame grid, back to front: body (it
 - **THEN** slots 0 and 2 show the man's body and slots 1 and 3 the woman's, the four hairs differ, every peer draws a given slot with the same parts, and no look data beyond the slot is sent
 
 ### Requirement: Player look slots
-When a player body spawns, the host SHALL give it the lowest look slot (0–3) that no other body holds and send it with the spawn, so every peer and every late joiner draws the same slot; if all four are held (a dropped body still waiting out its 90 s), it takes the lowest slot a dropped body holds. A rejoiner who reclaims their body keeps its slot; a removed player's slot becomes free. A rematch keeps each player's slot ("Look slots in a rematch"). A solo player is slot 0. The slot changes only drawing.
+When a player body spawns, the host SHALL give it the lowest look slot (0–3) that no other body holds and send it with the spawn, so every peer and every late joiner draws the same slot; if all four are held (a dropped body still waiting out its 90 s), it takes the lowest slot a dropped body holds. A rejoiner who reclaims their body keeps its slot; a removed player's slot becomes free. A rematch keeps each player's slot ("Look slots in a rematch"), and whoever comes back to a run they were in has the slot they had while no other body holds it (coop-networking "Whoever comes back looks the same"). A solo player is slot 0. The slot changes only drawing.
 
 #### Scenario: Join, removal and a new joiner
 - **GIVEN** a host in slot 0 and two clients who joined in that order and got slots 1 and 2
@@ -547,12 +547,22 @@ The workbench, the fire, the rain catcher and the island signs SHALL each be dra
 - **THEN** it shows the flickering flame and then the embers
 
 ### Requirement: Raft site and raft
-The raft build site SHALL show its stage: a rope round four stakes while empty, the deposited materials once any are in (tubes, a drum, planks and a door), and a half-built frame from half its work; once built, the raft replaces it. The raft SHALL be one 96×64 sprite set, a home-made balsa of inner tubes, drums, planks and a door under two poles, used on the beach, a beached raft included, and as the crossing deck: whole above 66 integrity, worn from 66, breaking from 33; at 0 the deck is gone from the crossing at once and what is drawn is the raft going down ("A broken vessel goes down in stages"). On the beach, the site's frames and the raft are drawn shifted toward the land beside the site by an art-data offset, so the hull rests on the sand, and the half-built frame and the raft have a wide soft shadow under the hull while the marked site and its materials have none; the structure itself, its interaction and the crossing deck do not move. On a crossing the deck's picture rides the sea ("The vessel rides the sea"); the deck itself stays on its rect. With exactly 1 player the same stages show.
+The raft build site SHALL show its stage: until half its work, a rope round four stakes with the raft drawn in the sand inside it, a place for each thing it asks for (two tubes, six boards, three ropes), and in those places as many of each thing as have been put in, no more and no fewer (a party's raft asks for more: its first places hold two, one on top of the other, each filled before the next is begun, so an empty place always says that something is missing), wobbling with the work like the rest of the site; then a half-built frame; once built, the raft replaces it. The raft SHALL be one 96×64 sprite set, a home-made balsa of inner tubes, drums, planks and a door under two poles, used on the beach, a beached raft included, and as the crossing deck: whole above 66 integrity, worn from 66, breaking from 33; at 0 the deck is gone from the crossing at once and what is drawn is the raft going down ("A broken vessel goes down in stages"). On the beach, the site's frames and the raft are drawn shifted toward the land beside the site by an art-data offset, so the hull rests on the sand, and the half-built frame and the raft have a wide soft shadow under the hull while the marked site and its materials have none; the structure itself, its interaction and the crossing deck do not move. On a crossing the deck's picture rides the sea ("The vessel rides the sea"); the deck itself stays on its rect. With exactly 1 player the same stages show.
 
 #### Scenario: A solo build
 - **GIVEN** a solo player at the empty raft site
 - **WHEN** they deposit every material, work half the build and then finish it
 - **THEN** the site shows the outline, then the materials, then the half-built frame, and then the whole raft in its place
+
+#### Scenario: Solo, what is still missing
+- **GIVEN** exactly one player offline who has put one tube, four boards and one rope in the site
+- **WHEN** they come back to it
+- **THEN** they see one tube, four boards and one coil of rope in it, and the places of the other tube, two boards and two ropes scratched in the sand
+
+#### Scenario: Two players, six boards are not all
+- **GIVEN** a party of two, whose raft asks for eight boards and four ropes, with six boards, two tubes and three ropes in the site
+- **WHEN** either of them looks at it
+- **THEN** the places of two boards and one rope are still empty, and they fill with the last of each
 
 #### Scenario: Damage states
 - **GIVEN** a raft on the crossing at integrity 100
@@ -1116,7 +1126,7 @@ Every creature SHALL have a `Tell` look in `art_view` that draws, on every peer,
 
 ### Requirement: Ambient wildlife scatters before a threat
 Islands and crossings SHALL show ambient wildlife from `wildlife_tuning.tres`, drawing only: on an island each kind stands on free cells of its terrains (no pick-up, palm, spawn, bench, site, sign or decor cell; a set gap apart; clear of the landing spawn), on the same cells on every peer; on a crossing the flying kinds go along beside the vessel, each in its own way ("The gulls fly each their own way"). A kind is out only in its day phases. The wildlife SHALL never be a session entity, be synced, block a step, be interacted with or change any meter, inventory or creature.
-Each peer SHALL read the threats from the host-synced state: every creature whose data has `scare_radius_tiles`, a patrol boat's dinghy while its squad is out (the boat's radius), a crossing's warned shark fins that were not shooed (the reef shark's radius), a waterspout on the crossing's sea (4 tiles) and a squall's blow, which comes from windward and reaches every one. An animal inside a threat's radius SHALL wait its own short reaction time and then get away along the line from the threat through itself: a flyer lifts and fades, a burrower runs and digs in. It stays gone while a threat reaches its spot and returns after the kind's `return_s` of calm. A player coming close SHALL only make it sidestep, never scatter. One offline player sees the wildlife between them and a threat go off before the threat arrives.
+Each peer SHALL read the threats from the host-synced state: every creature whose data has `scare_radius_tiles`, a patrol boat's dinghy while its squad is out (the boat's radius), a crossing's warned shark fins that were not shooed (the reef shark's radius), a waterspout on the crossing's sea (4 tiles) and a squall's blow, which comes from windward and reaches every one. An animal inside a threat's radius SHALL wait its own short reaction time and then get away along the line from the threat through itself: a flyer lifts and fades, a burrower runs and digs in. It stays gone while a threat reaches its spot and returns after the kind's `return_s` of calm. The sea over an animal's spot on an island (the king tide, a storm's surge) SHALL be such a threat to that animal alone, on each peer by its own ground. A player coming close SHALL only make it sidestep, never scatter. One offline player sees the wildlife between them and a threat go off before the threat arrives.
 
 #### Scenario: Solo, the raid comes
 - **GIVEN** one offline player on an island with a small sand crab between them and a raid crab that marches at 3 tiles/s and scares 7 tiles
@@ -1142,6 +1152,11 @@ Each peer SHALL read the threats from the host-synced state: every creature whos
 - **GIVEN** one offline rider on a raft with its gulls, a waterspout coming down a lane beside them and a squall later
 - **WHEN** the spout comes within 4 tiles of a gull, and when the squall blows
 - **THEN** that gull goes off away from the spout and the others stay, and the blow sweeps all of them off to leeward
+
+#### Scenario: The sea comes over a gull's sand
+- **GIVEN** one offline player on the sandbar on a king-tide run, gulls and small crabs on the open sand
+- **WHEN** the king tide comes in
+- **THEN** within a few seconds none is seen on the water, and after dusk they come back to the dry sand
 
 ### Requirement: Meter idles
 A player drawn in the standing pose SHALL show their worst need on their body, picked on every peer from the meters it already has: Sed, Hambre, Energía and Ánimo under their lines and Calor over its share of the sunstroke level (all in `body_tell_tuning.tres`), the deepest past its line winning. Each need has its own marks over the figure (hand at the throat, hands on the belly, hands on the knees, a fanning hand, a sunk figure under a sagging line). A need on show holds for the tuning's time before another replaces it and goes at once when it is met. A body that moves, crouches, swims, is downed, on a last stand or dead shows none. It is drawing only: no meter, position or message changes. Solo, the one player's own body shows it the same way.
@@ -1931,7 +1946,7 @@ The patrol's logbook page SHALL have its own hand-drawn 16×16 icon in the maste
 - **THEN** the squad's beached dinghy is drawn on its landing cell and nothing is drawn at its carrier's cell
 
 ### Requirement: The dominoes' icon
-The dominoes SHALL have their own hand-drawn 16×16 icon in the master palette: a small open wooden box with two ivory tiles standing up in it, their pips dark and a grey line across each tile's middle, no lettering, no logo and no brand, with a silhouette no other item's icon shares. A seated player is marked on every peer by the rest's mark in the table's own text. Drawing them never changes the simulation. A solo player sees the same.
+The dominoes SHALL have their own hand-drawn 16×16 icon in the master palette: a small open wooden box with two ivory tiles standing in it, their pips dark and a grey line across each, no lettering, logo or brand, with a silhouette no other icon shares. Every peer draws one such tile, the four over the five and no letters, over each seated player's head, clear of the hair. Drawing them never changes the simulation. A solo player sees the same.
 
 #### Scenario: The box's icon
 - **GIVEN** the item icons
@@ -1941,7 +1956,7 @@ The dominoes SHALL have their own hand-drawn 16×16 icon in the master palette: 
 #### Scenario: Solo, the table's mark
 - **GIVEN** one offline player at the dominoes table with a companion
 - **WHEN** their body is drawn
-- **THEN** the mark over it reads the table's text, not the sleeper's
+- **THEN** a tile is over its head and no letters, and a sleeper's mark still reads "z z"
 
 ### Requirement: The grave's look
 A companion's open grave over a washed-up body SHALL draw the companion's own figure lying on its side, greyed, as a dead companion is drawn; over a body ashore the body itself is the figure. Once dug into, the open pit's look is drawn beside the body, fuller as the work grows. While the gulls have come, three gulls of the gull's flight frames circle over it. A closed grave SHALL draw the buried cache's mound under its cross. Drawing is client-side and never changes the simulation; no new art is added.
@@ -2031,7 +2046,7 @@ The inside of scrub, mangrove and hammock SHALL be drawn from a sheet of its own
 - **THEN** black water meets black water along the seam but for the bank's pixels
 
 ### Requirement: Trees and plants on the ground
-Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangroves on prop roots in the mangrove, almácigo and mahogany in the hammock, sea grape, guano palm, hibiscus and buttonwood in the scrub, boulders and tufts on the rock), placed by the layout's hash on the island as it was built. They are drawing only: they block nothing, hide nobody, give nothing and burn nothing. None SHALL stand on a cell the island was drawn with, and no piece higher than its cell SHALL stand where it would cover one, up to three rows behind it. The tide SHALL not move them; a trail cut through a cell SHALL clear it.
+Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangroves on prop roots in the mangrove, almácigo and mahogany in the hammock, sea grape, guano palm, hibiscus and buttonwood in the scrub, boulders and tufts on the rock), placed by the layout's hash on the island as it was built. They are drawing only: they block nothing, hide nobody, give nothing and burn nothing. None SHALL stand on a cell the island was drawn with, and no piece higher than its cell SHALL stand where it would cover one, up to three rows behind it. The tide SHALL not move them; a piece no higher than its cell, except in the mangrove, SHALL not be drawn while its cell is under water and SHALL be again once it is dry. A trail cut through a cell SHALL clear it.
 
 #### Scenario: The mangrove has mangroves
 - **GIVEN** the mangrove, the lighthouse key, the storm key and the reef built for one offline player
@@ -2047,6 +2062,11 @@ Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangrove
 - **GIVEN** a solo player who cuts a trail through a cell with a tree
 - **WHEN** the cell is cut
 - **THEN** that tree is gone and no other
+
+#### Scenario: Grass under the king tide
+- **GIVEN** one offline player on the sandbar on a king-tide run
+- **WHEN** the king tide comes in, and then dusk comes
+- **THEN** no low tuft is drawn on the water and the taller plants stand out of it, and at dusk every plant is where it was
 
 ### Requirement: Nobody is lost behind a tree
 A piece higher than its cell, a palm (its coconuts and nest with it) and a creature that is a tree SHALL be sorted by its foot with the players, and SHALL be drawn nearly clear in a circle around the feet of every player, creature, person, companion, loose item and structure that stands behind it, on this peer's own screen. The circle SHALL be cut on the pixel grid in the two hard steps of "What lies behind a big picture shows": what is left of the piece inside, and a closed edge of one pixel in the outline's tone. A gull drawn up in a palm SHALL open with that palm's crown, so it is never seen standing on air. A creature this peer is not shown SHALL open no circle, nor SHALL a gull up in its palm, whose position is the trunk's foot. A solo player always sees their own body.
@@ -2389,12 +2409,17 @@ While a player holds the hail of a route that asks for the mirror (the fishing b
 - **THEN** the client's screen shows the light over the host's player
 
 ### Requirement: A carrier keeps off the beach
-A route's carrier that swims, sails or floats (the fishing boat, the dolphins, the stranded launch, the skiff, the rowboat, the family's boat) SHALL be drawn out from the shore cell it is called from, by the shortest step up to its own reach that leaves what floats of it wholly on water, or the one that leaves least of it ashore when none does: a boat's hull round its water line, a swimmer's whole picture. A carrier that lies on the shore (a turtle being tended, the car on its drums) SHALL not move. The cell it is called from, and every rule read from it, SHALL stay the same. Drawing only.
+A route's carrier that swims, sails or floats (the fishing boat, the dolphins, the stranded launch, the skiff, the rowboat, the family's boat) SHALL be drawn out from the shore cell it is called from, by the shortest step up to its own reach that leaves what floats of it wholly on water, or the one that leaves least of it ashore when none does: a boat's hull round its water line, a swimmer's whole picture. The ground SHALL be read at its driest, with every cell the tide uncovers at times as sand, whatever the tide is when the carrier comes into view, so that it lies in the same place on every screen and is not left on the sand when the sea goes down. A carrier that lies on the shore (a turtle being tended, the car on its drums) SHALL not move. The cell it is called from, and every rule read from it, SHALL stay the same. Drawing only.
 
 #### Scenario: Solo, the boat off a straight beach
 - **GIVEN** one offline player on a beach whose last cell of water is where the fishing boat is called from
 - **WHEN** the boat shows
 - **THEN** all of its hull is drawn on the water, and it is called from the same place
+
+#### Scenario: Solo, the boat comes in over a king tide
+- **GIVEN** one offline player, the sea over the beach, and the fishing boat called at noon
+- **WHEN** the sea goes down
+- **THEN** all of the boat's hull is still on the water
 
 ### Requirement: Ground painted on the world
 A ground's tile SHALL say only where the ground is: its shape, its edge line and one flat key colour inside. What the ground is made of SHALL come from a 64×64 seamless fill of its own, laid from the island's origin by a shader that replaces the key colour and leaves every other colour alone, so a ground runs on from tile to tile and shows no grid. Every ground SHALL have two fills, the second shown in broad patches with ragged edges chosen by a smooth noise of the position. The bush drawn over a player who stands in it SHALL take the same leaves as the ground round it. The fills are painted by a tool from no outside pack. Every colour is on the master palette. Nothing of play reads it, and a solo player sees the same ground every build.
@@ -3722,3 +3747,54 @@ When a creature's windup comes to 1, every peer SHALL draw its strike at once, t
 - **GIVEN** one offline player and a raid crab whose windup ends
 - **WHEN** it strikes
 - **THEN** its claws come down on the frame of the harm
+
+### Requirement: A camp shows through what stands before it
+A tree or a tall picture SHALL open round each of a camp's mates as it does round any person, and round the camp's pile as round what lies in plain sight to be used. A pile with nothing left in it SHALL open nothing. It is drawing on this peer's own screen, the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a camp among the mangroves
+- **GIVEN** one offline player near other balseros whose mate and pile stand behind a mangrove
+- **WHEN** the island is drawn
+- **THEN** the crown is opened round the mate and round the pile, and round the pile no more once it is empty
+
+### Requirement: What was left inland, drawn
+Each thing left far inland SHALL be drawn as itself at its size beside a person, own work in the game's palette, with a red rag on a pole or masthead, and in four frames: untouched, and once each of its three things has been taken, the thing taken being the one missing. The raft that never left SHALL be the game's own raft, up on cement blocks with its sail furled, and in pieces on the sand once something is taken. The time capsule carries no real school's or movement's emblem. The drawing never changes the simulation.
+
+#### Scenario: A frame for each choice
+- **GIVEN** each of the three looks
+- **WHEN** it shows the untouched state and then each choice
+- **THEN** it draws four different frames
+
+### Requirement: Speech bubbles keep clear of what is open over the run
+While a window is open over the run on a peer's screen (the crafting list and its note, a trade, a set piece, the raft's locker, a sign's paper), a speech bubble SHALL keep clear of it on that screen by the same rule as of the HUD's windows. When the window closes, the bubble SHALL stand where it would without it. The rule holds for exactly 1 player, offline.
+
+#### Scenario: Solo line at the bench
+- **GIVEN** a 1-player run, offline, the crafting list open and a paper right over the player's head
+- **WHEN** they say a line of three rows
+- **THEN** the plate touches neither the list nor its note, and its tail is over the player
+- **AND** when the list closes the plate is centred on the player again
+
+#### Scenario: Nothing open
+- **GIVEN** a 1-player run with no window open
+- **WHEN** the player says a line
+- **THEN** it keeps clear of the HUD's windows alone, as before
+
+### Requirement: Nobody is lost behind the bench or a board
+The workbench and a plain board on the sand SHALL be drawn behind every person, creature and item that stands on their row or on the row behind it, so none of them is hidden, and in front of whoever is farther back. One with a palm or a standing piece of scenery on its row or the row behind SHALL keep its place, so it is not drawn under it. The rental shack goes back with its bench, a pixel farther, so whoever works there is drawn before both and the bench before the shack. Drawing only: nobody is stopped by either, before or after. The same with exactly 1 player, offline.
+
+#### Scenario: Solo behind the bench
+- **GIVEN** exactly one player offline on the sandbar
+- **WHEN** they stand on the row right behind the workbench
+- **THEN** they are drawn whole, in front of it
+
+#### Scenario: The rental shack's bench
+- **GIVEN** a bench on the rental shack's own ground, and exactly one player offline on the row behind it
+- **WHEN** the island is drawn
+- **THEN** the bench is drawn over the shack, and the player over both
+
+### Requirement: Animals at rest look to both sides
+An animal whose facing has no side yet SHALL look to the left or to the right by the tile it stands on, the same on every peer. Once it turns to a side it looks where it goes. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, rays in the channel
+- **GIVEN** exactly one player offline and several rays lying still, none of which has moved
+- **WHEN** they are drawn
+- **THEN** some look to the left and some to the right, and each keeps its side while it lies there

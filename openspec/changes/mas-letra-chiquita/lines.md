@@ -66,8 +66,8 @@ The breakers, and the rocks you hear before you see them (a danger's call, and a
 
 | When | Español | English |
 | --- | --- | --- |
-| the breakers on the right | ¡La rompiente! ¡Rema pa' la izquierda! | Breakers! Paddle left! |
-| the breakers on the left | ¡La rompiente! ¡Rema pa' la derecha! | Breakers! Paddle right! |
+| the breakers on the right | ¡La rompiente! ¡Vete pa' la izquierda y rema! | Breakers! Go to the left side and paddle! |
+| the breakers on the left | ¡La rompiente! ¡Vete pa' la derecha y rema! | Breakers! Go to the right side and paddle! |
 | a rock heard on the left | Suena a piedra, por la izquierda. | Sounds like a rock. On the left. |
 | a rock heard on the right | Suena a piedra, por la derecha. | Sounds like a rock. On the right. |
 | a rock heard ahead | Suena a piedra, por alante. Ve cogiendo pa' un lao. | Sounds like a rock, up ahead. Pick a side and paddle. |

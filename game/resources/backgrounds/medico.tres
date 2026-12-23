@@ -12,12 +12,12 @@ value = 0.75
 
 [resource]
 script = ExtResource("1_background")
-description_es = "Médica de familia en un consultorio sin guantes ni aspirinas. Cura con lo que haya y sabe cuándo alguien está asustao de verdad."
+description_es = "Atendía un consultorio de familia sin guantes ni aspirinas. Cura con lo que haya y sabe cuándo alguien está asustao de verdad."
 description_en = "A family doctor in a clinic with no gloves and no aspirin. Heals with whatever there is and knows when someone is truly scared."
 skill_summary_es = "Medicina: cura mejor, conoce las plantas y, con ánimo, convence una vez a los guardias"
 skill_summary_en = "Medicine: better healing, knows the plants; with good morale, wins the guards over once"
-dare_es = "El Médico todavía no ha visto la Yuma, y eso que con un coco y sal de charco te hace un suero."
-dare_en = "You've yet to see la Yuma as a Médico, who makes suero out of a coconut and rock-pool salt."
+dare_es = "{El Médico|La Médica} todavía no ha visto la Yuma, y eso que con un coco y sal de charco te hace un suero."
+dare_en = "You've yet to see la Yuma as a {Médico|Médica}, who makes suero out of a coconut and rock-pool salt."
 portrait = ExtResource("portrait")
 icon = ExtResource("icon")
 skills = Array[int]([3])
@@ -30,5 +30,5 @@ modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_mania")])
 mania_es = "Manos de consultorio: remienda más despacio."
 mania_en = "Clinic hands: slower at mending."
 id = &"medico"
-name_es = "Médico"
-name_en = "Médico (doctor)"
+name_es = "{Médico|Médica}"
+name_en = "{Médico|Médica} (doctor)"

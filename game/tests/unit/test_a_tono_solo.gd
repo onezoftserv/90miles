@@ -330,12 +330,15 @@ func _lost(won: Array[bool] = [], level: bool = false) -> RunSummary:
 		made.prizes.append(prize)
 	made.experiencia_before = 1
 	made.experiencia_after = 2 if level else 1
+	# The last death ended the run: the bells begin with the summary.
+	made.bells_s = SummaryScreen.BELLS_S
 	return made
 
 
 func _landed(ending: int = DataEnums.Ending.SOLO) -> RunSummary:
 	var made := _lost()
 	made.entries[0]["dead"] = false
+	made.bells_s = 0.0
 	made.landed = true
 	made.ending = true
 	made.ending_id = ending
@@ -408,11 +411,11 @@ func test_solo_six_at_once_are_one_strum_over_within_a_second() -> void:
 	_show(_lost([false, false, false, false, false, false] as Array[bool]))
 	_live(1.0)
 	screen.show_all_prizes()
-	var pressed_s: float = now_s
 	_live(10.0)
 	var heard: Array[Array] = _times(&"prize")
 	assert_eq(heard.size(), 6, "how many there were")
-	assert_lt(float(heard[-1][0]) - pressed_s, 1.0)
+	assert_almost_eq(float(heard[0][0]), SummaryScreen.BELLS_S, NEAR_S, "after the bells")
+	assert_lt(float(heard[-1][0]) - float(heard[0][0]), 1.0)
 	for i: int in range(1, 6):
 		assert_almost_eq(float(heard[i][0]) - float(heard[i - 1][0]), TUNING.strum_gap_s, NEAR_S)
 		assert_almost_eq(float(heard[i][1]), SCALE[i], 0.001)
@@ -519,6 +522,7 @@ func test_solo_a_page_opened_over_the_tune_waits_for_it() -> void:
 func _sent_back(won: Array[bool] = [], level: bool = false) -> RunSummary:
 	var made := _lost(won, level)
 	made.entries[0]["dead"] = false
+	made.bells_s = 0.0
 	made.ending_id = DataEnums.Ending.DEVUELTO
 	made.ending_pages = [{"header": "", "text": "Devuelto"}] as Array[Dictionary]
 	return made
@@ -545,7 +549,7 @@ func test_solo_a_scene_left_early_leaves_its_tune_for_the_end() -> void:
 	for shot: Array in ear.shots:
 		order.append(shot[0])
 	assert_eq(order, [&"prize", &"prize", &"prize", &"lost_tune"] as Array[StringName], "two things, a level and then the tune, once")
-	assert_almost_eq(float(ear.shots[0][1]), SummaryScreen.BELLS_S, NEAR_S, "and none of it before its hour")
+	assert_almost_eq(float(ear.shots[0][1]), 0.6 + SummaryScreen.PRIZE_FIRST_S, NEAR_S, "nobody died, so nothing is waited for")
 	assert_eq(themes.size(), 1)
 	assert_eq(themes[0][0], &"ending_devuelto")
 	assert_almost_eq(float(themes[0][1]) - float(_times(&"lost_tune")[0][0]), bank.entry(&"lost_tune").stream.get_length(), NEAR_S)
@@ -554,12 +558,12 @@ func test_solo_a_scene_left_early_leaves_its_tune_for_the_end() -> void:
 func test_solo_a_page_opened_after_a_scene_left_early_has_the_theme_at_once() -> void:
 	for window: String in ["recuerdos", "oficio", "pinta"]:
 		AudioManager.stop_loops()
-		_show(_sent_back())
+		_show(_sent_back([false, false] as Array[bool]))
 		screen.perfil = Perfil.load_from(Perfil.path_beside(settings_path))
 		screen.settings = shell.settings
 		_live(0.6)
 		screen._on_ending_finished()
-		_live(1.0)
+		_live(SummaryScreen.ACCEPT_DELAY_S + 0.05)
 		assert_eq(themes, [] as Array[Array])
 		screen.call("open_" + window)
 		assert_true(screen.recuerdos != null or screen.window != null, "%s is open before the tune" % window)
@@ -617,6 +621,7 @@ func test_solo_with_the_effects_at_nothing_the_theme_does_not_wait() -> void:
 # The run of a guest who was dead and whose line dropped, or who left it so.
 func _cut_dead() -> RunSummary:
 	var made := _lost([false] as Array[bool])
+	made.bells_s = 0.0
 	made.cut = true
 	return made
 

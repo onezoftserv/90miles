@@ -158,26 +158,33 @@ The title's loop SHALL play under every menu and be silent in a run and under th
 - **THEN** `prize` is heard three times and then `prize_big` once
 
 ### Requirement: A run's end is told in order
-- What a run's summary has to say SHALL be heard one thing after another: the bells of the death that ended the run, the cheer of a record, each prize with its row, a higher level, and the tune of a lost run (`lost_tune`) last.
-- Nothing of it SHALL come out while the fade of the run's end, a scene, a page or a window is over the summary. After a death that ended the run the first of it SHALL come no sooner than `BELLS_S`, also with "Reducir destellos", which only makes the prizes come together. A run that ended with a landing, a stay or a dropped line SHALL NOT wait for bells.
-- The tune SHALL be heard once, `lost_after_s` after the last thing told, `lost_after_big_s` after a big prize, or as the bells end when there was nothing to tell. A run with a scene before its summary SHALL have it over the scene in its place, `BELLS_S` after it began, and should the scene be over before the tune, what is still to be told SHALL wait for it. A scene that is left before the tune SHALL leave it for the end of the telling, which SHALL NOT begin before `BELLS_S` either. It SHALL NOT be heard for a run that landed or stayed, for one cut by a dropped line when the listener's own player was alive, nor once a page or a window has been opened over the summary before it began.
-- A press that brings out at once all that was still to come SHALL be heard as one strum ("Prizes are counted out loud"), and the level and the tune SHALL still wait for the bells and the cheer, and the level for a tune that fell over a scene.
+- What a run's summary has to say SHALL be heard one thing after another: the bells of the last death while they still ring, the cheer of a record, each prize with its row, a higher level, and the tune of a lost run (`lost_tune`) last.
+- Nothing of it SHALL come out while the fade of the run's end, a scene, a page or a window is over the summary, nor in the first half second after a page or a window is closed (`PRIZE_FIRST_S`), when its button is heard.
+- The first of it SHALL come no sooner than `BELLS_S` after the last death of the run, however the run ended, also with "Reducir destellos", which only makes the prizes come together. A run that ended longer after its last death SHALL NOT wait for bells. The tune of a landing or of a party that stayed SHALL wait for those bells too, and come at once when none ring.
+- The tune of a lost run SHALL be heard once, `lost_after_s` after the last thing told (the cheer is one of them), `lost_after_big_s` after a big prize, or as the bells end when there was nothing to tell. A run with a scene before its summary SHALL have it over the scene in its place, `BELLS_S` after it began, and should the scene be over before the tune is, what is still to be told SHALL wait for it. A scene that is left before the tune SHALL leave it for the end of the telling.
+- It SHALL NOT be heard by whoever lived to see a landing, by a party that stayed, by whoever was alive when a dropped line cut their run short or when they left it or gave it up, nor by whoever opened a page or a window over the summary before it came. A player who had died before their party landed SHALL hear it.
+- A press that brings out at once all that was still to come, a phone's back too, SHALL be heard as one strum ("Prizes are counted out loud") and nothing else. It, the level and the tune SHALL still wait for the bells and the cheer, and the level for a tune that fell over a scene.
 - Each peer SHALL hear the end of its own run, from its own summary. These sounds write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and are the same solo and offline.
 
 #### Scenario: Solo, two prizes and a level
 - **GIVEN** one offline player whose death ends a run that won two small prizes and a level
 - **WHEN** the summary comes up
-- **THEN** `died` rings alone, `prize` is first heard at 2.4 s and then with each row, once more and higher for the level, and then `lost_tune`, and nothing of it twice
+- **THEN** `died` rings alone, `prize` is first heard once the bells have ended (2.4 s) and the picture is clear, never sooner, and then with each row, once more and higher for the level, and then `lost_tune`, and nothing of it twice
 
 #### Scenario: Solo, nothing won
 - **GIVEN** one offline player whose death ends a run that won nothing
 - **WHEN** the summary comes up
-- **THEN** `lost_tune` answers the bells at 2.4 s, and nothing else is heard
+- **THEN** `lost_tune` is heard once the bells have ended (2.4 s) and the picture is clear, and nothing else is
+
+#### Scenario: A friend had landed
+- **GIVEN** two players on the last island of the journey, one of whom has crossed and waits on the far shore
+- **WHEN** the other dies, which ends the run
+- **THEN** whoever died hears nothing over the bells, and then what they won and `lost_tune`, and the one who landed hears `landing_tune` as the bells end
 
 #### Scenario: Solo, a scene left at once
 - **GIVEN** one offline player who is sent back with two things won, and leaves the scene they know after half a second
 - **WHEN** the summary tells how it went
-- **THEN** `prize` is first heard at 2.4 s, and `lost_tune` once, after all of it
+- **THEN** `prize` is first heard half a second later, and `lost_tune` once, after all of it
 
 #### Scenario: Solo, a scene over before its tune
 - **GIVEN** one offline player who is sent back with two things won, and is through the scene at 4 s
@@ -190,9 +197,14 @@ The title's loop SHALL play under every menu and be silent in a run and under th
 - **THEN** `lost_tune` is not heard
 
 #### Scenario: Solo, a page over the summary
-- **GIVEN** one offline player who opens a page over the summary before the prizes are out
-- **WHEN** they read it for a while and close it
-- **THEN** the ending's theme began with the page, the rest of the prizes are heard after they close it, and `lost_tune` is not
+- **GIVEN** one offline player who opens "Recuerdos", "Tu oficio" or "Tu pinta" over the summary before all of it is told
+- **WHEN** they stay there for a while and close it
+- **THEN** the ending's theme began with the page, nothing of the run is heard meanwhile, the prizes still to come and the level are heard from half a second after they close it, and `lost_tune` is not
+
+#### Scenario: Solo, a run given up
+- **GIVEN** one offline player on their feet who gives the run up from its menu, once it counts
+- **WHEN** its summary has told what it was worth
+- **THEN** `lost_tune` is not heard
 
 #### Scenario: Solo, a press for all of it
 - **GIVEN** one offline player whose lost run won four small prizes, one of them out

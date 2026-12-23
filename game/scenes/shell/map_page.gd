@@ -44,6 +44,11 @@ var tuning: MapTuning = MapTuning.standard()
 var keeper: MapKeeper = null
 var locale: String = Habla.locale
 var _signature: Array = []
+# What is known of the island as one picture, a pixel a cell, and the sides of its land that the sea touches:
+# made again only when the map knows more, so drawing it nearer or a player walking on it costs almost nothing.
+var _land: ImageTexture = null
+var _coast: Array[Dictionary] = []
+var _land_of: Array = []
 
 @onready var page: PanelContainer = %Page
 @onready var title_label: Label = %Title
@@ -155,27 +160,42 @@ func _draw_chart() -> void:
 
 
 func _draw_island() -> void:
-	var layout: IslandLayout = keeper.layout
 	var px: int = cell_px()
 	var origin: Vector2 = chart_origin(px)
-	for y: int in layout.size.y:
-		for x: int in layout.size.x:
-			var cell := Vector2i(x, y)
-			var known: MapKeeper.Known = keeper.known_at(cell)
-			var terrain: DataEnums.Terrain = layout.terrain.terrain_at(cell)
-			if known == MapKeeper.Known.UNSEEN or not tuning.terrain_inks.has(terrain):
-				continue
-			var box := Rect2(origin + Vector2(cell) * px, Vector2(px, px))
-			# The whole sea is there already when the charts drew it.
-			if known == MapKeeper.Known.SEEN or terrain != DataEnums.Terrain.DEEP:
-				_chart.draw_rect(box, _paper())
-				_chart.draw_rect(box, _ink(terrain, known))
-			if not WATERS.has(terrain) and px > 1:
-				_draw_coast(layout, cell, box, known)
+	_look_at_land()
+	_chart.draw_texture_rect(_land, Rect2(origin, Vector2(keeper.layout.size) * px), false)
+	if px > 1:
+		_draw_coast(origin, px)
 	for mark: Array in chart_marks(origin, px):
 		_chart.draw_texture(tuning.mark_art[mark[0]], (mark[1] as Rect2).position)
 	for mark: Array in party_marks():
 		_draw_mark(_chart, mark[0], Vector2(mark[1] as Vector2i))
+
+
+# Paints what is known again if the map knows more, or of another island, than when it was painted.
+func _look_at_land() -> void:
+	var of: Array = [keeper.layout, keeper.count_known(MapKeeper.Known.CHARTED), keeper.count_known(MapKeeper.Known.SEEN)]
+	if of == _land_of:
+		return
+	_land_of = of
+	_coast.clear()
+	var layout: IslandLayout = keeper.layout
+	var picture := Image.create_empty(layout.size.x, layout.size.y, false, Image.FORMAT_RGBA8)
+	for y: int in layout.size.y:
+		for x: int in layout.size.x:
+			var cell := Vector2i(x, y)
+			var known: MapKeeper.Known = keeper.known_at(cell)
+			if known == MapKeeper.Known.UNSEEN:
+				continue
+			var terrain: DataEnums.Terrain = layout.terrain.terrain_at(cell)
+			if not tuning.terrain_inks.has(terrain):
+				continue
+			# The whole sea is there already when the charts drew it.
+			if known == MapKeeper.Known.SEEN or terrain != DataEnums.Terrain.DEEP:
+				picture.set_pixelv(cell, _paper().blend(_ink(terrain, known)))
+			if not WATERS.has(terrain):
+				_find_coast(cell, known)
+	_land = ImageTexture.create_from_image(picture)
 
 
 # The ink of `terrain`, lighter where only the charts showed it.
@@ -190,19 +210,25 @@ func _paper() -> Color:
 	return HudStyle.CREAM
 
 
-# A line on each side of a land `cell` that a known water cell touches.
-func _draw_coast(layout: IslandLayout, cell: Vector2i, box: Rect2, known: MapKeeper.Known) -> void:
-	var ink := Color(INK, COAST_ALPHA * (tuning.charted_alpha if known == MapKeeper.Known.CHARTED else 1.0))
+# The sides of a land `cell` that a known water cell touches.
+func _find_coast(cell: Vector2i, known: MapKeeper.Known) -> void:
 	for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var next: Vector2i = cell + side
-		if keeper.known_at(next) == MapKeeper.Known.UNSEEN or not WATERS.has(layout.terrain.terrain_at(next)):
-			continue
+		if keeper.known_at(next) != MapKeeper.Known.UNSEEN and WATERS.has(keeper.layout.terrain.terrain_at(next)):
+			_coast.append({"cell": cell, "side": side, "known": known})
+
+
+# A line on each of them, inside the land.
+func _draw_coast(origin: Vector2, px: int) -> void:
+	for piece: Dictionary in _coast:
+		var side: Vector2i = piece["side"]
+		var box := Rect2(origin + Vector2(piece["cell"] as Vector2i) * px, Vector2(px, px))
 		var line := Rect2(box.position, Vector2(box.size.x, 1.0) if side.x == 0 else Vector2(1.0, box.size.y))
 		if side == Vector2i.DOWN:
 			line.position.y = box.end.y - 1.0
 		elif side == Vector2i.RIGHT:
 			line.position.x = box.end.x - 1.0
-		_chart.draw_rect(line, ink)
+		_chart.draw_rect(line, Color(INK, COAST_ALPHA * (tuning.charted_alpha if piece["known"] == MapKeeper.Known.CHARTED else 1.0)))
 
 
 ## The middles of the places `cells` make: cells within ONE_ROOF_CELLS of each other are one house, not one a cell.
