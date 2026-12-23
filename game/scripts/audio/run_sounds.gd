@@ -23,7 +23,7 @@ extends Node
 ## The first state seen of a bag, thirst or boat only seeds, so a joiner hears nothing old;
 ## on a client, whose body or boat may show a default for a moment before the host's state
 ## lands, everything new only seeds for CLIENT_SETTLE_S.
-## Freed with the HUD when the run ends, it stops every loop.
+## Freed with the HUD when the run ends, it lets the run's loops go out (AudioManager.stop_run_loops).
 
 const TILE_PX: float = 16.0
 ## Seconds a client lets a new body or boat settle before it trusts a change in it.

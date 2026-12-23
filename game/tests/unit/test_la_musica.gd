@@ -83,8 +83,13 @@ func test_the_summary_starts_its_endings_theme() -> void:
 	assert_eq(AudioManager.loop_target(&"ending_solo"), 1.0, "the lone landing's theme")
 
 
-func test_a_lost_runs_summary_plays_the_lost_theme() -> void:
+# 2026-12-23, change a-tono: the lost theme comes after the falling tune. Before, it was asked for with the summary, and two
+# bands played over each other for nearly seven seconds.
+func test_a_lost_runs_summary_plays_the_lost_theme_after_its_tune() -> void:
 	var screen := SUMMARY_SCENE.instantiate() as SummaryScreen
 	add_child_autofree(screen)
 	screen.show_summary(RunSummary.new())
+	assert_eq(AudioManager.loop_target(bank.lost_music), 0.0)
+	screen.tune_fell()
+	screen._process(bank.entry(SummaryScreen.LOST_TUNE).stream.get_length() + 0.1)
 	assert_eq(AudioManager.loop_target(bank.lost_music), 1.0)

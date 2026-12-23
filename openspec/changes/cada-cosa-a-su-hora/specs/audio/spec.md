@@ -12,12 +12,12 @@
 #### Scenario: Solo, two prizes and a level
 - **GIVEN** one offline player whose death ends a run that won two small prizes and a level
 - **WHEN** the summary comes up
-- **THEN** `died` rings alone, `prize` is first heard at 2.4 s and then with each row, once more and higher for the level, and then `lost_tune`, and nothing of it twice
+- **THEN** `died` rings alone, `prize` is first heard once the bells have ended (2.4 s) and the picture is clear, never sooner, and then with each row, once more and higher for the level, and then `lost_tune`, and nothing of it twice
 
 #### Scenario: Solo, nothing won
 - **GIVEN** one offline player whose death ends a run that won nothing
 - **WHEN** the summary comes up
-- **THEN** `lost_tune` answers the bells at 2.4 s, and nothing else is heard
+- **THEN** `lost_tune` is heard once the bells have ended (2.4 s) and the picture is clear, and nothing else is
 
 #### Scenario: A friend had landed
 - **GIVEN** two players on the last island of the journey, one of whom has crossed and waits on the far shore
@@ -55,7 +55,7 @@ The raft on the summary's strip SHALL set out once the picture is clear. While t
 #### Scenario: Solo, further than ever
 - **GIVEN** one offline player who dies further out than any run before
 - **WHEN** the summary comes up
-- **THEN** `morale_up` is heard at 2.4 s as the raft gets there, and the first `prize` at 3 s
+- **THEN** `morale_up` is heard as the raft gets there, no sooner than the bells end (2.4 s), and the first `prize` `AFTER_CHEER_S` after it
 
 ### Requirement: Whoever sits down in a rematch is heard then
 - When the host calls everybody to another trip, the host SHALL hear `seat_in` for a friend who still reads their summary as they come to stand in the lobby, and not as their name comes. For whoever reads nothing it SHALL be `seat_after_s` after their name came. Whoever goes from the lobby to read SHALL make no sound while their name is there. `seat_out` SHALL be heard only for whoever had sat down, and not for a friend who goes home from their summary.

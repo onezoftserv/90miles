@@ -47,6 +47,10 @@ var _last_take: Dictionary[StringName, int] = {}
 var _turn: int = 0
 ## la-musica-callada: each loop's stream as played, a copy with no resource path (see _loop_stream).
 var _loop_streams: Dictionary[StringName, AudioStream] = {}
+# a-tono: the loops of a run that ended, on their way out (stop_run_loops), each with its id: nobody asks for them any more.
+var _leaving: Dictionary[AudioStreamPlayer, StringName] = {}
+# a-tono: the voices whose one-shot is on its way out (let_go_sfx).
+var _hushing: Dictionary[AudioStreamPlayer, Tween] = {}
 # sin-esperar-la-orquesta: reads the bank's files behind the title; null once all are in.
 var _warmer: SoundWarmer = null
 
@@ -70,7 +74,8 @@ func _process(delta: float) -> void:
 ## bank does not list, or a loop's id, does nothing and warns once. Requests inside the id's repeat
 ## interval play once. `take` names one of the sound's takes (0 its own file), for a voice's syllable
 ## (Habladera); left out, it is any but the one just heard. `guard` counts the repeat interval under another
-## name (los-pasos-ajenos: a friend's step never takes the place of one's own).
+## name (los-pasos-ajenos: a friend's step never takes the place of one's own). a-tono: a tune written in C
+## (SoundData.in_c) is played in the key of the score that is heard (key_step).
 func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1, guard: StringName = &"") -> void:
 	if id == &"":
 		return
@@ -84,13 +89,47 @@ func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1, guard: Str
 		return
 	_last_played_s[key] = now
 	var voice: AudioStreamPlayer = _take_voice()
+	_hush(voice)
 	voice.stream = _next_take(sound) if take < 0 else _take_of(sound, take)
 	voice.bus = AudioBuses.name_of(sound.bus)
 	voice.volume_db = sound.volume_db + db_offset
 	voice.pitch_scale = 1.0 + _rng.randf_range(-sound.pitch_spread, sound.pitch_spread)
+	if sound.in_c:
+		voice.pitch_scale *= pow(2.0, key_step() / 12.0)
 	voice.play()
 	_last_voice = voice
 	sfx_played.emit(id)
+
+
+## a-tono: how many semitones the tunes written in C are moved now: the `key_step` of the score heard most, 0 with none
+## at SoundBank.key_level or more, or with the music's own volume at nothing.
+func key_step() -> int:
+	var step: int = 0
+	var loudest: float = bank.key_level if AudioBuses.share(AudioBuses.MUSIC) >= AudioBuses.SILENT else INF
+	for id: StringName in _loops:
+		if _is_score(id) and _loop_level[id] >= loudest:
+			loudest = _loop_level[id]
+			step = bank.entry(id).key_step
+	return step
+
+
+## a-tono: the one-shot `id` goes out over SoundBank.run_out_s wherever it is still heard: whoever leaves a screen takes
+## its tune along. A voice that something else takes meanwhile is that sound's.
+func let_go_sfx(id: StringName) -> void:
+	var sound: SoundData = bank.entry(id) if bank != null else null
+	if sound == null or sound.loop:
+		return
+	var takes: Array[AudioStream] = []
+	for number: int in sound.take_count() + 1:
+		takes.append(sound.take(number))
+	for voice: AudioStreamPlayer in _voices + _ui_voices:
+		if not voice.playing or _hushing.has(voice) or not takes.has(voice.stream):
+			continue
+		var fade: Tween = voice.create_tween()
+		fade.set_ignore_time_scale(true)
+		fade.tween_property(voice, ^"volume_linear", 0.0, bank.run_out_s)
+		fade.tween_callback(_hush.bind(voice))
+		_hushing[voice] = fade
 
 
 ## los-avisos: plays the one-shot `id` as play_sfx does (`pitch` times its pitch), on voices the solo pause does not
@@ -119,7 +158,7 @@ func _take_of(sound: SoundData, number: int) -> AudioStream:
 ## patrol-sounds: plays the one-shot `id` as play_sfx does, heard from one side (`pan`: -1 left, 0
 ## centre, 1 right) and at `pitch` times its own pitch (its bank spread still applies). A sound off
 ## centre plays on its bus's side bus, whose one panner is turned here, so two sounds of a bus placed at
-## once share the later side.
+## once share the later side. `sfx_placed` tells the pitch asked for, and not where a tune's key took it.
 func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0, take: int = -1, guard: StringName = &"") -> void:
 	var before: AudioStreamPlayer = _last_voice
 	_last_voice = null
@@ -259,10 +298,13 @@ func _exit_tree() -> void:
 		_warmer = null
 
 
-## Stops every loop at once, with no fade (a run ending).
+## Stops every loop at once, with no fade, and what is on its way out too (the game closing). A run that ends calls
+## stop_run_loops.
 func stop_loops() -> void:
 	for id: StringName in _loops.keys():
 		_drop_loop(id)
+	for player: AudioStreamPlayer in _leaving.keys():
+		_free_player(player)
 	_loop_target.clear()
 	_music_target.clear()
 	_loop_pan.clear()
@@ -270,18 +312,35 @@ func stop_loops() -> void:
 
 
 ## la-musica: stops every loop but the shell's music (SoundBank.shell_music), which goes on under
-## the summary as the run that ended takes its sounds with it.
+## the summary as the run that ended takes its sounds with it. a-tono: they are nobody's at once, and go out over
+## SoundBank.run_out_s, for a sea that is cut off is heard more than one that dies away; or over their own fade when
+## that is shorter, for a heart does not beat on after a death.
 func stop_run_loops() -> void:
 	var kept: Array[StringName] = bank.shell_music() if bank != null else []
 	for id: StringName in _loops.keys():
 		if not kept.has(id):
-			_drop_loop(id)
+			_let_go(id)
 	for id: StringName in _loop_target.keys():
 		if not kept.has(id):
 			_loop_target.erase(id)
 	_music_target.clear()
 	_loop_pan.clear()
 	_turn = _highest_turn()
+
+
+## a-tono: whether a score that nobody asks for any more is still heard on its way out: the title's as a menu shuts, or that
+## of a run just left.
+func music_goes_out() -> bool:
+	if AudioBuses.share(AudioBuses.MUSIC) < AudioBuses.SILENT:
+		return false
+	for id: StringName in _loops:
+		if _is_score(id) and _loop_target.get(id, 0.0) <= 0.0 and _loop_level[id] >= AudioBuses.SILENT:
+			return true
+	return _leaving.values().any(_is_score)
+
+
+func _is_score(id: StringName) -> bool:
+	return bank.entry(id).bus == SoundData.Bus.MUSIC
 
 
 ## Sets the volume setting (0 to 1) on the Master bus; 0 mutes.
@@ -397,11 +456,40 @@ func _loop_stream(id: StringName, stream: AudioStream) -> AudioStream:
 
 func _drop_loop(id: StringName) -> void:
 	var player: AudioStreamPlayer = _loops[id]
+	_loops.erase(id)
+	_loop_level.erase(id)
+	_free_player(player)
+
+
+# The loop `id` goes out by itself, no slower than it would for whoever plays it: whoever asks for it from now on gets one
+# of their own. One that was not heard has nothing to fade.
+func _let_go(id: StringName) -> void:
+	var player: AudioStreamPlayer = _loops[id]
+	if _loop_level[id] < AudioBuses.SILENT or player.stream_paused:
+		_drop_loop(id)
+		return
+	_loops.erase(id)
+	_loop_level.erase(id)
+	_leaving[player] = id
+	var fade: Tween = player.create_tween()
+	fade.set_ignore_time_scale(true)
+	fade.tween_property(player, ^"volume_linear", 0.0, minf(bank.run_out_s, bank.entry(id).fade_s))
+	fade.tween_callback(_free_player.bind(player))
+
+
+# The voice is free: whatever was going out on it is over.
+func _hush(voice: AudioStreamPlayer) -> void:
+	if _hushing.has(voice):
+		_hushing[voice].kill()
+		_hushing.erase(voice)
+		voice.stop()
+
+
+func _free_player(player: AudioStreamPlayer) -> void:
+	_leaving.erase(player)
 	player.stop()
 	remove_child(player)
 	player.free()
-	_loops.erase(id)
-	_loop_level.erase(id)
 
 
 func _warn_once(id: StringName, why: String) -> void:

@@ -36,6 +36,8 @@ third, `e` the root above, `R` and `F` the root and fifth of the chord that come
 root. `-` holds the note before, `.` is a rest. A capital drum stroke or a `'` never adds a line: loud and soft
 strokes are strokes of their own.
 
+A new piece that goes round also needs its `key_step` in the bank (key_step below; test_music.py names the number).
+
 Usage: python tools/audio/music.py [--only id,id | --all] [--out game/assets/audio] [--wav DIR] [--jobs N] [--check]
 """
 import argparse
@@ -406,6 +408,56 @@ def _swung(beat, swing):
     if swing and (abs(part - 0.25) < 0.02 or abs(part - 0.75) < 0.02):
         return beat + 0.25 * swing
     return beat
+
+
+# --- the key ----------------------------------------------------------------------------------------
+
+# How much a note belongs to a key, from its tonic up: the tonic's chord most, the rest of the scale less. A minor key
+# has both its sevenths.
+MAJOR = (2, 0, 1, 0, 2, 1, 0, 2, 0, 1, 0, 1)
+MINOR = (2, 0, 1, 2, 0, 1, 0, 2, 1, 0, 1, 1)
+# The furthest a tune is moved: more is another instrument.
+FURTHEST_STEP = 3
+
+
+def _alike(one, other):
+    """The correlation of two rows of twelve."""
+    a, b = sum(one) / 12.0, sum(other) / 12.0
+    spread = sum((x - a) ** 2 for x in one) * sum((y - b) ** 2 for y in other)
+    return sum((x - a) * (y - b) for x, y in zip(one, other)) / spread ** 0.5
+
+
+def key_of(weights):
+    """(tonic 0 to 11, minor or not) of the key that twelve weights, C first, are most like."""
+    return max((_alike(weights[tonic:] + weights[:tonic], scale), tonic, minor)
+               for tonic in range(12) for minor, scale in ((False, MAJOR), (True, MINOR)))[1:]
+
+
+def key_step(piece):
+    """a-tono: how many semitones a short tune written in C moves while `piece` is heard, to be in its key (the bank's
+    `key_step`). 0 when the piece's own scale has all of C major's notes but one, which is near enough, and when no one
+    answer holds for two thirds of its bars."""
+    meter = float(piece.get("meter", 4))
+    notes = [n for n in arrange(piece) if n[2] in PITCHED]
+    bars = {}  # step -> bars that ask for it
+    first = 0
+    for name in piece["form"]:
+        count = len(chord_bars(piece["sections"][name]["chords"]))
+        weights = [0.0] * 12
+        for beat, beats, _voice, pitch, *_ in notes:
+            if first * meter <= beat < (first + count) * meter:
+                weights[pitch % 12] += beats
+        first += count
+        if not any(weights):
+            continue  # drums alone
+        tonic, minor = key_of(weights)
+        major = (tonic + (3 if minor else 0)) % 12
+        sharps = (major * 7 + 5) % 12 - 5  # of its signature, flats below 0
+        up = (major + 5) % 12 - 5
+        step = 0 if abs(sharps) <= 1 or abs(up) > FURTHEST_STEP else up
+        bars[step] = bars.get(step, 0) + count
+    step = max(bars, key=lambda s: bars[s], default=0)
+    return step if bars and 3 * bars[step] >= 2 * sum(bars.values()) else 0
 
 
 def problems(piece):

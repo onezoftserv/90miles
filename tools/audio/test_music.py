@@ -6,6 +6,7 @@ Run: python -I -m unittest discover -s tools/audio -p "test_*.py"
 """
 import copy
 import json
+import math
 import pathlib
 import re
 import sys
@@ -145,6 +146,96 @@ class ScoreTest(unittest.TestCase):
             heard = {int(n[0] // meter) for n in music.arrange(piece)}
             if not piece.get("once"):
                 self.assertEqual(heard, set(range(bars)), pid)
+
+
+def _bank():
+    """{id: its lines as text} of the game's sound bank."""
+    text = (music.ROOT / "game" / "resources" / "sound_bank.tres").read_text(encoding="utf-8")
+    blocks = [dict(re.findall(r"^(\w+) = (.*)$", block, re.M)) for block in text.split("\n[sub_resource ")[1:]]
+    return {block["id"].strip('&"'): block for block in blocks if "id" in block}
+
+
+def _held(sound):
+    """(pitch class, weight) of each note of a recipe that stays where it is: no slide, no drum, no cricket."""
+    for part in sound["parts"]:
+        slides = abs(part.get("to", part.get("freq", 1.0)) / part.get("freq", 1.0) - 1.0) > 0.01
+        if part.get("wave", "square") in ("noise", "brown") or slides or "gate" in part:
+            continue
+        start = part.get("start", 0.0)
+        end = start + part.get("length", sound["length_s"] - start)
+        turns = [(start, part["freq"])] + [(start + at, freq) for at, freq in part.get("steps", [])] + [(end, 0.0)]
+        for (at, freq), (until, _) in zip(turns, turns[1:]):
+            yield round(69 + 12 * math.log2(freq / 440.0)) % 12, (until - at) * part.get("volume", 1.0)
+
+
+class KeyTest(unittest.TestCase):
+    """a-tono: a short tune written in C is moved into the key of the score it is heard over."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.pieces = {p["id"]: p for p in music.load_score()}
+        cls.bank = _bank()
+        sounds = json.loads((music.ROOT / "tools" / "audio" / "sounds.json").read_text(encoding="utf-8"))["sounds"]
+        cls.sounds = {s["id"]: s for s in sounds}
+
+    def test_the_key_of_known_notes(self):
+        for notes, key in (("C4 D4 E4 F4 G4 A4 B4 C4 E4 G4", (0, False)), ("A3 B3 C4 D4 E4 F4 G4 G#4 A4 C4 E4", (9, True)),
+                           ("D4 E4 F#4 G4 A4 B4 C#4 D4 F#4 A4", (2, False)), ("C4 D4 Eb4 F4 G4 Ab4 Bb4 C4 Eb4 G4", (0, True))):
+            weights = [0.0] * 12
+            for note in notes.split():
+                weights[music.midi(note) % 12] += 1.0
+            self.assertEqual(tuple(music.key_of(weights)), key, notes)
+
+    def test_a_piece_in_another_key_moves_the_tunes_there(self):
+        def of(*lines):
+            sections = {str(i): {"chords": "C | %", "lines": {"flute": line} if line else {}} for i, line in enumerate(lines)}
+            return music.key_step({"id": "x", "bpm": 100, "seed": 1, "band": {"flute": {}}, "form": list(sections), "sections": sections})
+        in_d = "D5q E5q F#5q G5q | A5q B5q C#6q D6q"
+        in_g = "G5q A5q B5q C6q | D6q E6q F#6q G6q"
+        in_c_minor = "C5q D5q Eb5q F5q | G5q Ab5q Bb5q C6q"
+        in_e = "E5q F#5q G#5q A5q | B5q C#6q D#6q E6q"
+        self.assertEqual(of(in_d), 2)
+        self.assertEqual(of(in_c_minor), 3, "to its major")
+        self.assertEqual(of(in_g), 0, "one note off C is near enough")
+        self.assertEqual(of(in_e), 0, "too far")
+        self.assertEqual(of(in_d, in_d, in_g), 2, "most of it")
+        self.assertEqual(of(in_d, in_g), 0, "no one answer")
+        self.assertEqual(of(in_d, ""), 2, "drums alone have no say")
+        self.assertEqual(of(""), 0)
+
+    def test_the_bank_has_the_key_of_every_score(self):
+        for pid, piece in self.pieces.items():
+            step = 0 if piece.get("once") else music.key_step(piece)
+            self.assertLessEqual(abs(step), music.FURTHEST_STEP)
+            self.assertEqual(int(self.bank[pid].get("key_step", 0)), step, f"{pid}: its key_step in sound_bank.tres should be {step}")
+        for sid, entry in self.bank.items():
+            if sid not in self.pieces:
+                self.assertNotIn("key_step", entry, f"{sid} is no score")
+
+    def test_what_is_said_to_be_in_c_is_in_c(self):
+        said = [sid for sid, entry in self.bank.items() if entry.get("in_c") == "true"]
+        self.assertGreaterEqual(len(said), 16)
+        for sid in said:
+            notes = list(_held(self.sounds[sid]))
+            inside = sum(w for note, w in notes if note in (0, 2, 4, 5, 7, 9, 11))
+            self.assertGreaterEqual(inside, 0.8 * sum(w for _, w in notes), sid)
+
+    def test_what_is_heard_all_over_a_run_fits_its_two_scores_as_it_is(self):
+        """The pick-up, the hour's bell and the sea's gate stay on their notes, so they are of the march's scale and of the
+        danger's."""
+        march = {5, 7, 9, 10, 0, 2, 4}
+        danger = {0, 2, 3, 5, 7, 8, 10}
+        for sid in ("pickup", "night_near", "sea_open", "sea_shut"):
+            self.assertNotIn("in_c", self.bank[sid], sid)
+            low = [n for n, _ in _held(self.sounds[sid])]
+            self.assertTrue(low, sid)
+            self.assertLessEqual(set(low), march & danger, sid)
+
+    def test_a_thing_taken_is_not_a_thing_used(self):
+        """The pick-up is D and G. The notes of `use_done`, G and C, would fit the two scores as well."""
+        taken = {n for n, _ in _held(self.sounds["pickup"])}
+        self.assertEqual(taken, {2, 7})
+        self.assertNotEqual(taken, {n for n, _ in _held(self.sounds["use_done"])})
 
 
 class LockTest(unittest.TestCase):

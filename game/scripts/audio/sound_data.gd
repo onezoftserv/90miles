@@ -51,6 +51,12 @@ const SYLLABLES: int = 5
 ## la-vitrola: whose turn it is when two scores are asked for at once: only the highest plays, and the others
 ## wait where they were (AudioManager). 0 takes no part: every sound that is not a run's music.
 @export_range(0, 9) var turn: int = 0
+## a-tono: a short tune written in C, played as many semitones off as the score under it asks for (its `key_step`),
+## so that it is in its key. False for what must always be the same note: a horn, a bell, an alarm.
+@export var in_c: bool = false
+## a-tono: a score: how far a tune in C is moved while this one is heard. Worked out of the score by music.key_step
+## (tools/audio), which a test holds to the bank.
+@export_range(-3, 3) var key_step: int = 0
 
 # What was read, by number: 0 is `file` and the rest `take_files`. A take that has not been asked for is missing.
 var _read: Dictionary[int, AudioStream] = {}
