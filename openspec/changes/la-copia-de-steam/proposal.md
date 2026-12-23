@@ -26,7 +26,7 @@ Three things are easy to get wrong here, and each would be found by a player and
 ### Modified Capabilities
 
 - `build-verification`: ADDED "The copy for Steam", "The add-on is pinned and never committed", "Nothing of a store in the other copies", "The Steam copy is played with no Steam", "Sending the copy to Steam". MODIFIED "A copy to hand to a friend" (a pull request that touches how the Steam copy is made builds one to try it, in a workflow of its own). "No platform SDK needed" and "What the copy says of itself" stay word for word.
-- `ui-shell`: ADDED "Another copy of the same version", "What the report says of itself".
+- `ui-shell`: ADDED "Another copy of the same version"; MODIFIED "Telling us of a fault" (what it says of itself).
 
 ## Impact
 
