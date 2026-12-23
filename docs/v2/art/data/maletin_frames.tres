@@ -1,0 +1,94 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/maletin.png" id="maletin"]
+
+[sub_resource type="AtlasTexture" id="closed_0"]
+atlas = ExtResource("maletin")
+region = Rect2(0, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jumps_0"]
+atlas = ExtResource("maletin")
+region = Rect2(24, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jumps_1"]
+atlas = ExtResource("maletin")
+region = Rect2(0, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jumps_2"]
+atlas = ExtResource("maletin")
+region = Rect2(24, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="jumps_3"]
+atlas = ExtResource("maletin")
+region = Rect2(0, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="feelers_0"]
+atlas = ExtResource("maletin")
+region = Rect2(48, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="lobster_0"]
+atlas = ExtResource("maletin")
+region = Rect2(72, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="lobster_1"]
+atlas = ExtResource("maletin")
+region = Rect2(96, 0, 24, 30)
+
+[sub_resource type="AtlasTexture" id="empty_0"]
+atlas = ExtResource("maletin")
+region = Rect2(120, 0, 24, 30)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("closed_0")
+}],
+"loop": false,
+"name": &"closed",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("jumps_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("jumps_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("jumps_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("jumps_3")
+}],
+"loop": false,
+"name": &"jumps",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("feelers_0")
+}],
+"loop": false,
+"name": &"feelers",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lobster_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("lobster_1")
+}],
+"loop": true,
+"name": &"lobster",
+"speed": 2.8571429
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("empty_0")
+}],
+"loop": false,
+"name": &"empty",
+"speed": 1.0
+}]

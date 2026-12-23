@@ -1,0 +1,16 @@
+; The neighbour's node, for game/scenes/crossing/crossing.tscn. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Script" path="res://scenes/crossing/crossing_vecino_look.gd" id="39_vecino"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/vecinos.png" id="40_vecinos"]
+
+; 2. After the last [node]:
+[node name="Vecino" type="Sprite2D" parent="." groups=["art_view"]]
+visible = false
+z_index = -29
+texture = ExtResource("40_vecinos")
+centered = false
+offset = Vector2(-32, -42)
+hframes = 2
+vframes = 10
+script = ExtResource("39_vecino")

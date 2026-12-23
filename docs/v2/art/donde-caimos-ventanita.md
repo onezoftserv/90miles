@@ -14,7 +14,7 @@ Painter: `python3 -I docs/v2/art/painters/caimos_ventanita.py` (with `caimos.py`
 
 ## The drawings
 
-One sheet, `sheets/landfall_ventanita.png` (320×244), which becomes `game/assets/art/endings/landfall_ventanita.png`. The data, `data/landfall_ventanita.tres`, goes beside it as it is. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
+One sheet, `sheets/landfall_ventanita.png` (320×244), which becomes `game/assets/art/endings/landfall_ventanita.png`. The data, `data/landfall_ventanita.tres`, goes beside it as it is, and names it. Its credit goes in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/endings/`: our own work but for the lady's head and the two who argue with the finger and with the open hands, painted over the game's `body_woman` and `body_man`, MetroCity (JIK-A-4, CC0). The one who laughs is all ours. So `art/endings/landfall_ventanita.png` also goes in the row "Player character parts" of `game/assets/CREDITS.md`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
 
 | What | Cell (x, y, w, h) | Stands on | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |
@@ -62,7 +62,9 @@ The loose colours are the edges with no dark line on purpose: the shopfront and 
 - **The lights keep clear of the lady's headscarf** (x 70 to 102). They are drawn over everything, people too, and a fifth bulb there burns on her forehead.
 - **The finger is the index, never the middle one.** It is the last one of the fist: one line with the fist's outer edge (cell columns 29 and 30, rows 6 to 10), the closed fingers and the thumb all on the side of his face. One px of fist beyond it and it is the rude gesture, on several pages and in front of everybody. It is two px wide and a tone darker than the sleeve; with one px, or in the sleeve's tone, it is lost at 2x.
 - **The one with a finger up has a moustache and no mouth**, and a gap between his brim and his hand. More than that does not fit in his face.
-- **What hair the laughing one has keeps to his skull**: a fringe of 4 px from the ear to the nape. If it stands out behind, it is a loudspeaker or a bun, and it is seen before the laugh.
+- **The lady's neckline is cut low**, two rows of skin under her eyes and her throat down to the third. With the white of her blouse right under them, eyes and blouse are one white shape.
+- **The laughing one laughs with his eye**, shut in an arch, and with a dark open mouth with two teeth in it, under a grey moustache.
+- **What hair he has keeps to his skull**: a fringe of 4 px from the ear to the nape. If it stands out behind, it is a loudspeaker or a bun, and it is seen before the laugh.
 - **The machine's gauge has one upright needle.** A slanted one between two dark sides is a letter N.
 - **The row step is (0, 16), not the endings' (9, 14).** With 5 and then 4 people, (9, 14) puts the second row almost exactly in front of the first and hides four faces.
 - **The puddle is small and the same for one and for nine.** The joke is that she knows by the puddle, never who is wet.

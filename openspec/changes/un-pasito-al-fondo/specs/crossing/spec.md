@@ -88,7 +88,7 @@ A rider aboard, not tied down, within 14 px of that one for half a second SHALL 
 ### Requirement: State property
 With the inspector aboard, every piece that a rider takes from the deck among those that float by ("Flotsam") SHALL be a ticket: he says so and counts it, and it costs nothing at sea. A swimmer's touch, a fish on a line, the bottle and its note, and a person or an animal that is helped are no ticket, and the bale is none either: he has not seen it. Nor is a piece taken while a danger is called (as the pig counts one): he was watching the danger, and says so the first time. When a piece that would have been a ticket has been within a press (24 px) of a rider aboard and not tied down, and has gone by with nobody taking it, he says so, twice on a crossing at most and not once somebody has looked. Of a person, an animal, another raft or the bottle that goes by he says nothing; the bale has a line of its own, taken or not.
 
-His briefcase SHALL be heard scratching now and then while nothing is called, and SHALL offer a point: to a rider aboard, not tied down, within 9 px of it, once on a crossing, while no danger is called. Holding interact there for 1.5 s looks inside: there is a live lobster in it. He tears up the tickets he has written and writes no more on that crossing, and the first piece taken after that has a line of its own. Its prompt is "Mirar en el maletín". Nothing in his talk, the row or the prompt SHALL say what looking brings, nor what a ticket costs. Looking hurts nobody, and the lobster stays where it is. Once a rider has died the point is closed. All the numbers are data. With exactly 1 player, offline, the same: what is left to float by, a coconut or a plank for the raft, is the price of what he pays.
+His briefcase SHALL be heard scratching now and then while nothing is called, and SHALL offer a point: to a rider aboard, not tied down, within 9 px of it and behind it (no nearer to the stern than its foot, or their own body hides what is in it), once on a crossing, while no danger is called. Holding interact there for 1.5 s looks inside: there is a live lobster in it. He tears up the tickets he has written and writes no more on that crossing, and the first piece taken after that has a line of its own. Its prompt is "Mirar en el maletín". Nothing in his talk, the row or the prompt SHALL say what looking brings, nor what a ticket costs. Looking hurts nobody, and the lobster stays where it is. Once a rider has died the point is closed. All the numbers are data. With exactly 1 player, offline, the same: what is left to float by, a coconut or a plank for the raft, is the price of what he pays.
 
 #### Scenario: Solo, let it float
 - **GIVEN** a 1-player raft crossing with him aboard and a coconut that passes within reach
@@ -99,6 +99,11 @@ His briefcase SHALL be heard scratching now and then while nothing is called, an
 - **GIVEN** the same crossing
 - **WHEN** the player takes the coconut
 - **THEN** they carry it, he says "Artículo uno: lo que flota tiene dueño. Firme aquí.", and no meter has moved
+
+#### Scenario: Solo, from in front of it
+- **GIVEN** the same crossing with nothing called, and the player in front of the briefcase, within 9 px of its point
+- **WHEN** they step past its foot, towards the bow
+- **THEN** no prompt named it before the step, and after it the prompt is "Mirar en el maletín"
 
 #### Scenario: Solo, the documents
 - **GIVEN** the same crossing with two tickets written and the player at the bow, beside the briefcase, with nothing called
@@ -128,7 +133,7 @@ His briefcase SHALL be heard scratching now and then while nothing is called, an
 ## MODIFIED Requirements
 
 ### Requirement: A passenger aboard
-The first crossing that leaves an island on a raft or a boat by the heading of the passenger who waits there ("Somebody wants a lift" of `journey`) and has a seat left for him after the players who go and their companions, with fewer than four companions aboard, SHALL carry him; one bound his way with no seat leaves him for the next. He takes the first of the companions' seats that is free, drawn where `docs/v2/art/hay-puesto.md` has it. The exes are one passenger with two seats: they ride when both are left, with fewer than three companions aboard, and take the first two that are free, she the first of them, which are always on opposite sides, drawn where `docs/v2/art/un-pasito-al-fondo.md` has them. The pig, or the courier's nine bundles in one stack, lies in the middle of the deck, out of reach from either paddle: drawn over the planks and under the riders, it stops nobody and is no obstacle, and with it aboard the riders start on both sides of it, each nearer to a paddle than to any other point. The inspector's briefcase stands at the bow. When a raft or a boat bound his way has no seat for him, its launch prompt SHALL name him among those who stay ("El novio se queda", "Los ex se quedan"), as it does a companion. No car, turtle, pod, board or swimmer carries him, and a crossing that leaves after the needle neither. A crossing with a passenger SHALL have no room for a neighbour ("Neighbours at sea").
+The first crossing that leaves an island on a raft or a boat by the heading of the passenger who waits there ("Somebody wants a lift" of `journey`) and has a seat left for him after the players who go and their companions, with fewer than four companions aboard, SHALL carry him; one bound his way with no seat leaves him for the next. He takes the first of the companions' seats that is free, drawn where `docs/v2/art/hay-puesto.md` has it. The exes are one passenger with two seats: they ride when both are left, with fewer than three companions aboard, and take the first two that are free, she the first of them, which are always on opposite sides, drawn where `docs/v2/art/un-pasito-al-fondo.md` has them. The pig, or the courier's nine bundles in one stack, lies in the middle of the deck, out of reach from either paddle: drawn over the planks and under the riders, it stops nobody and is no obstacle, and with it aboard the riders start on both sides of it, each nearer to a paddle than to any other point. The inspector's briefcase stands at the bow. The bundles and the briefcase cover the mark of the watch, so while either is aboard the row SHALL NOT name the bow to free hands ("Free hands are told a job"); the watch itself is as always. When a raft or a boat bound his way has no seat for him, its launch prompt SHALL name him among those who stay ("El novio se queda", "Los ex se quedan"), as it does a companion. No car, turtle, pod, board or swimmer carries him, and a crossing that leaves after the needle neither. A crossing with a passenger SHALL have no room for a neighbour ("Neighbours at sea").
 
 He SHALL be there from the opening of the crossing to its end, and nothing at sea may hurt him: he is no rider and no companion, weighs nothing, takes no thing and no tube, needs no lashing, is not swept off, bitten, robbed or drowned, and the cutter's light never finds the vessel because of him. If the vessel breaks he swims beside the riders, sits down again if it floats once more, and gets ashore as they do. What he brought goes out of sight with the deck, its point closed, and is in its place again if it floats once more: the stack straight, with the bundles it had, and the briefcase as it was. If the crossing ends in a capture he is taken too.
 
@@ -153,6 +158,11 @@ Of his words (`lines.md`), setting off, the calm (two at most) and land SHALL co
 - **GIVEN** a 1-player raft crossing with the groom aboard, whose raft breaks
 - **WHEN** the player reaches the shore swimming
 - **THEN** he swam beside them, said "¡Adiós al depósito del traje!" once, took no tube, and is on the beach
+
+#### Scenario: Solo, nobody is sent to a hidden mark
+- **GIVEN** a 1-player raft crossing with the courier aboard, and a player who has never stood watch
+- **WHEN** they stand on the deck with their hands free through the quiet seconds of the crossing, and then go to the bow and stay there for 2 s
+- **THEN** the row never named the bow, and they are the lookout all the same
 
 #### Scenario: Solo, one stranger and not two
 - **GIVEN** one offline player whose neighbour did not fit in the first crossing and is due on the one that leaves island 2

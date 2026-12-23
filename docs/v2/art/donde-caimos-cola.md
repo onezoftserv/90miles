@@ -14,7 +14,7 @@ Painter: `python3 -I docs/v2/art/painters/caimos_cola.py` (with `caimos.py`, whi
 
 ## The drawings
 
-One sheet, `sheets/landfall_cola.png` (320×140), which becomes `game/assets/art/endings/landfall_cola.png`. The data, `data/landfall_cola.tres`, goes beside it as it is. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
+One sheet, `sheets/landfall_cola.png` (320×140), which becomes `game/assets/art/endings/landfall_cola.png`. The data, `data/landfall_cola.tres`, goes beside it as it is, and names it. Its credit, as our own work, goes in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/endings/`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
 
 | What | Cell (x, y, w, h) | Stands on | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |
@@ -41,7 +41,7 @@ One sheet, `sheets/landfall_cola.png` (320×140), which becomes `game/assets/art
 
 **Who the three are:** each prop carries its `host`: `&"cola_gorro"`, `&"cola_manta"`, `&"cola_saco"` (the field `EndingPropData.host` of `donde-caimos` 4.1). They have no look files and the game gets no parts of them: nobody sits or lies in a look.
 
-**Her look** is `data/la_de_la_lista.tres`, for `game/scenes/npc/looks/`. Her parts are `hair_lista` (a bun with a pencil through it, and a sleep mask pushed up), `outfit_pijama` (dotted pink pyjamas and slippers) and `item_lista` (a clip whose paper reaches her ankles), in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the list of `game/tests/unit/test_look_parts.gd`. Her nearest neighbour is the marina's man with the clipboard, 243 px different in the closest of the three views (the rule asks 60).
+**Her look** is `data/la_de_la_lista.tres`, for `game/scenes/npc/looks/`. Her parts are `hair_lista` (a bun with a pencil through it, and a sleep mask pushed up), `outfit_pijama` (dotted pink pyjamas and slippers) and `item_lista` (a clip whose paper reaches her ankles), in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the [closed lists](README.md): `hair_lista`, `item_lista` (`COMPANION_PARTS`), `outfit_pijama` (`CLOTHES`), and all three in `SHIPPED`. In the `License.txt` there the head and the clip are our own work, and `outfit_pijama`, cut from the game's `outfit_uniform`, goes in MetroCity's block. Her nearest neighbour is the marina's man with the clipboard, 243 px different in the closest of the three views (the rule asks 60).
 
 **The row that copies the sheet**, for `tools/art/structure_sheets.json`, with the sheet as `tools/art/fixes/structures/estampa_landfall_cola.png`. Tried: it gives back the same bytes.
 
@@ -82,12 +82,12 @@ The loose colours are the edges with no dark line on purpose: the store runs out
 - **The wall is dark and its foot is pale stone.** The dark is what tells this place from the coffee window, which has the same street; the pale foot is behind the heads, so that dark hair is told from the wall.
 - **The light on the slabs is one tone, and cold.** The coffee window's is gold.
 - **They are having a good time.** Slippers on a mat, bulbs on the tent, the plant from the kitchen, coffee, a game half played. Nothing is dirty, torn or lost, or it is another picture and a sad one.
-- **The man in the bag is awake and smiles.** Moustache, red cheeks, eyes open: he is the one who says «Yo». The bag is quilted, blue, with its zip down the middle. In orange with those seams it is a croissant; with his eyes shut he is somebody else's bad news.
+- **The man in the bag is awake and smiles.** Moustache, eyes open, no red on his cheeks: he is the one who says «Yo». The bag is quilted, blue, with its zip down the middle. In orange with those seams it is a croissant; with his eyes shut he is somebody else's bad news.
 - **His telephone lies lit by his head, and it is the window's a size smaller**: as tall and narrow, with the same dark edge and the same turquoise screen with its pink corner. «Sirve. Pero es del año pasao». Slanted it is a bit of glass, and on its side a small picture.
 - **The list reaches her ankles**, and her mask is up on her forehead: she has slept here.
 - **The slippers are seen from above with their straps in a V.** Seen from the side, or closed, they are jars.
 - **She holds her tiles where he cannot see them and we can.** The one with a tile in the air thinks he is winning.
-- **Her blanket is purple with pink lines, and her chin is as light as her cheeks**, with white hair over the glasses, red lips and an earring. In red and white checks it is a headscarf, with a dark jaw she is a man with a beard, and with the hair all round her face it is the fur of a hood.
+- **Her blanket is purple with pink lines, and her chin is as light as her cheeks**, with white hair over the glasses, a small smile in a darker tone of her skin and an earring. No red lips. In red and white checks it is a headscarf, with a dark jaw she is a man with a beard, and with the hair all round her face it is the fur of a hood.
 - **The bulbs sit on the tent's own line.** On a cord of their own round it there are two dark rings.
 - **The orange tent has no bulbs.** Seven are counted from the sea.
 - **The two crates are sat on and there is no chair at all.**

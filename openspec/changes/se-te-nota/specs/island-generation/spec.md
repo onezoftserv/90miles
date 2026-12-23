@@ -15,7 +15,7 @@ Its buffet is under the ranchón, with the counter at (27,17) and a table at (25
 #### Scenario: The hotel loads
 - **GIVEN** the hotel's layout
 - **WHEN** the island is built
-- **THEN** no problem is reported and no walkable cell is out of reach of the landing; it has 5 palms with 10 coconuts, the pick-ups listed above, 7 signs, one drinking place at (23,15), the bench at (16,39), the raft's place at (19,45), and a roof on four bungalows
+- **THEN** no problem is reported and no walkable cell is out of reach of the landing; it has 5 palms with 10 coconuts, the pick-ups listed above, 7 signs, one drinking place at (23,15), the bench at (16,39), the raft's place at (19,45) with the raft on rows 45 to 47, the arrow post at (18,40), and a roof on four bungalows
 
 #### Scenario: Solo, a raft from nothing
 - **GIVEN** exactly one offline player who reached the hotel without a raft
@@ -40,4 +40,4 @@ Its buffet is under the ranchón, with the counter at (27,17) and a table at (25
 #### Scenario: Dressing keeps off the hotel
 - **GIVEN** the hotel dressed for run seeds 1 to 200
 - **WHEN** each is compared with the hotel as drawn
-- **THEN** every one has an island hash and three small places, no cell of the paved walk, a roof, a sign or a pick-up is another, and nothing was laid within 5 tiles of a roof, a sign or a pick-up
+- **THEN** every one has an island hash and three small places, no cell of the paved walk, a roof, a sign or a pick-up is another, and nothing was laid within 5 tiles of a roof, a sign, a pick-up or a place by name

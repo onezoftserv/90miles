@@ -1,6 +1,6 @@
 # The gestures of the other three passengers (un-pasito-al-fondo): how each one sits by the arrow, and the exes, who do
 # the same thing at the same time and in opposite directions. Written like tools/art/gestures.txt; whoever builds the
-# change pastes these eight at its end and runs tools/art/gestures.py. "legs=-32,..." takes the standing legs out of the
+# change pastes these nine at its end and runs tools/art/gestures.py. "legs=-32,..." takes the standing legs out of the
 # picture: whoever sits has the legs drawn with the arms.
 
 # El del paquete: cross-legged beside his stack (at his left, our right), one arm up to hold it; then he looks at it.
@@ -42,19 +42,26 @@
 .#YXX#XXYffXXYY#XY#.......
 ..################........
 
-# El del paquete once somebody is missing: his grin is painted on his head, and these shut his mouth over it. Seated as
-# in the game's sit_down, and on his feet.
+# El del paquete once somebody is missing: his smile is painted on his head, and these shut his mouth over it: seated
+# as in the game's sit_down, on his feet, and swimming as in its swim_down, at that one's pace.
 = callao down 1
 - from=6,0
-@ 13,23
-YYYYYY
+@ 15,23
+YY
 - from=6,0 eyes=shut
-@ 13,23
-YYYYYY
+@ 15,23
+YY
 = serio down 1
 -
-@ 13,17
-YYYYYY
+@ 15,17
+YY
+= mudo down 4
+- from=8,0
+@ 15,16
+YY
+- from=9,0
+@ 15,17
+YY
 
 # El de civil: seated, one arm round the briefcase beside him (at his left, our right); once every two seconds it jumps
 # under the arm, and he has seen nothing.
