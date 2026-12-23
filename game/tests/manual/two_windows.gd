@@ -17,7 +17,8 @@ extends Node
 ##   lay <n> <item>               one of it on the ground a step from player n
 ##   deed <n> <deed> <times>      counts one of Fechorias.Deed (its number) for player n
 ##   end                          every player dies at once
-##   clock <seconds>              calm weather, and the day's clock at that second
+##   clock <seconds>              calm weather, and the day's clock held at that second (ask both sides, or the
+##                                client's runs on between the host's words and its night comes and goes)
 ##   creatures                    frees every creature
 ##   island <id>                  takes the party there at once, as its next stop
 ## On either side:
