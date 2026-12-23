@@ -124,7 +124,7 @@ class ThePhonesPictures(unittest.TestCase):
             self.assertIn(f'"{shot.still.rsplit("_", 1)[0]}', TAKES, shot.name)
 
     def test_it_is_filmed_on_the_phones_glass_at_the_size_the_store_shows_large(self) -> None:
-        command = phone_shots.command_of("godot", "rayo", "en", Path("/tmp/x"))
+        command = phone_shots.command_of("godot", "mar", "en", Path("/tmp/x"))
         self.assertIn("--phone", command)
         self.assertIn("1920x1080", command)
         self.assertEqual(phone_shots.SCREEN[0] * 9, phone_shots.SCREEN[1] * 16)

@@ -37,13 +37,13 @@ class Shot:
 SHOTS: tuple[Shot, ...] = (
     Shot("01-almendron", "almendron", "almendron_10"),
     Shot("02-patrulla", "patrulla", "patrulla_03"),
-    Shot("03-rayo", "rayo", "rayo_2"),
+    Shot("03-rayo", "mar", "mar_rayo"),
     # Before anybody's words stand on the bride and the cake.
     Shot("04-boda", "boda", "boda_00"),
-    Shot("05-balsa", "balsa", "balsa_2"),
-    Shot("06-guardacostas", "guardacostas", "guardacostas_22"),
+    Shot("05-balsa", "balsa", "balsa_a_medias"),
+    Shot("06-guardacostas", "guardacostas", "guardacostas_08"),
     Shot("07-golpe-de-mar", "tromba", "tromba_04"),
-    Shot("08-fogata", "fogata", "fogata_06"),
+    Shot("08-pelota", "pelota", "pelota_bateada"),
 )
 
 
