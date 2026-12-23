@@ -129,6 +129,8 @@ var worn_watch: WornWatch
 var marea_watch: MareaWatch
 ## el-caloron: the weather's start line, once.
 var weather_watch: WeatherWatch
+## candela-lejos: the guard drawn by the players' own smoke or noise, on the notice row.
+var lure_watch: LureWatch
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -250,12 +252,13 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído", "Sin señal", "Descansa" or "" for a teammate, the first that applies.
+## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Sin señal", "Descansa" or "" for a
+## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
 	if dropped:
-		return "Desconectado"
+		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
 		return "Caído"
 	if silent:
@@ -279,6 +282,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var anima_keys := AnimaControl.new()
 		anima_keys.hud = self
 		add_child(anima_keys)
+		var hands := SuertesRow.new()
+		hands.hud = self
+		add_child(hands)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -416,6 +422,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	weather_watch = WeatherWatch.new()
 	add_child(weather_watch)
 	weather_watch.bind(session, local_peer_id, notice)
+	lure_watch = LureWatch.new()
+	add_child(lure_watch)
+	lure_watch.bind(session, local_peer_id, notice)
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -423,6 +432,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.raft_salvaged.connect(_on_raft_salvaged)
 	session.friends_back.connect(_on_friends_back)
 	Cangrejos.of(session).came.connect(_on_crab_came)
+	Llegadas.of(session).arrived.connect(_on_arrived)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -446,7 +456,8 @@ func _ready() -> void:
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
-	prompt.input_open = input_open
+	# a-quien-le-toca: while the key chooses a hand it is on nothing else.
+	prompt.input_open = func() -> bool: return input_open() and not strip.hands_taken
 	prompt.list_open = func() -> bool: return list_open
 	prompt.to_hud = world_to_hud
 	prompt.avoid = panel_rects
@@ -468,13 +479,14 @@ func _ready() -> void:
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
-	site_arrow.avoid = panel_rects
+	site_arrow.avoid = arrow_avoid_rects
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+	floats.avoid = panel_rects
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -594,6 +606,8 @@ func set_screen_shown(value: bool) -> void:
 		perch_watch.screen_shown = value
 	if weather_watch != null:
 		weather_watch.screen_shown = value
+	if lure_watch != null:
+		lure_watch.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:
@@ -694,6 +708,16 @@ func top_window_rects() -> Array[Rect2]:
 	for rect: Rect2 in panel_rects():
 		if rect.position.y < TOP_WINDOW_Y:
 			rects.append(rect)
+	return rects
+
+
+## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what the
+## player is saying, whose first row it was drawn over.
+func arrow_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	var bubble: Rect2 = local_bubble_rect()
+	if bubble.has_area():
+		rects.append(bubble)
 	return rects
 
 
@@ -902,10 +926,10 @@ func _refresh_deck_fall(locale: String) -> void:
 ## hidden while a sign note is open (or another paper card covers it, la-travesia) or a screen is
 ## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
-	var line: String = ""
+	var goal := Objective.Goal.new()
 	if not screen_shown and not paper_over_rows():
-		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
-	objective_row.show_line(line)
+		goal = Objective.from(session, local_peer, objective_layout(), _text, locale)
+	objective_row.show_line(goal.line, goal.step == Objective.Step.FALLEN)
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
@@ -1205,6 +1229,18 @@ func _on_crab_came(peer_id: int) -> void:
 		return
 	_crabs_said.append(peer_id)
 	_say_return(&"crab_came", session.player_name(peer_id))
+
+
+# el-polizon: somebody joined the run. They read where they are and what they bring; the others, who came.
+func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> void:
+	var words: LlegadasTuning = LlegadasTuning.standard()
+	var locale: String = CoopSession.locale_of(session)
+	if peer_id != local_peer:
+		_return_lines.append(words.of_them(how, nth, session.player_name(peer_id), locale))
+		return
+	_return_lines.append(words.of_self(how, locale))
+	if brought:
+		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
 
 
 func _say_return(key: StringName, named: String = "") -> void:

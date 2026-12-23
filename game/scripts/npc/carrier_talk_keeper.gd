@@ -56,7 +56,7 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	if route == null or player == null or npc_talk == null:
 		return {}
 	var key: int = player.get_instance_id()
-	var met_key: String = "%s|%d|%d" % [id, keeper.travel.history.current_index(), key]
+	var met_key: String = _met_key(id, key)
 	var first: bool = not _met.has(met_key)
 	var form: String = CHAT
 	if first:
@@ -69,6 +69,12 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		return {}
 	_met[met_key] = true
 	return {"lines": lines, "first": first, "paid": false}
+
+
+## trato-junto-al-bote, host: whether the player `key` (a body's instance id) has talked to skipper `id` by
+## his boat on this island. Whoever has may trade with him, though his own first talk is still to come.
+func met_by_boat(id: StringName, key: int) -> bool:
+	return keeper != null and _met.has(_met_key(id, key))
 
 
 ## The route whose carrier NPC `id` stands beside and carries on the island this peer is on, still
@@ -113,6 +119,10 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 		return
 	_gone[id] = keeper.travel.history.current_index()
 	sailed.rpc(String(id))
+
+
+func _met_key(id: StringName, key: int) -> String:
+	return "%s|%d|%d" % [id, keeper.travel.history.current_index(), key]
 
 
 # The routes of the island the session is on, or null.

@@ -22,7 +22,7 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 ## Light, line and colour
 
 - **Light from the top left.** The top and left faces are lit, the right and bottom are in shade, the shadow falls under the thing and a little to the right.
-- **A dark outline of one pixel.** Black round what acts or can be picked up (people, creatures, item icons). The palette's dark tones, #222034, #45283c or #323c39, round structures, plants and windows, so they stay a step behind. None on the ground, the water, foam, shadows or decals. Inside a drawing, separate parts with a darker tone of their own colour, not with black.
+- **A dark outline of one pixel.** Black round what acts or can be picked up (people, creatures, item icons). The palette's dark tones, #222034, #45283c or #323c39, round structures, plants and windows, so they stay a step behind. None on the ground, the water, foam, shadows or decals, nor on the open cord of a thrown net. Inside a drawing, separate parts with a darker tone of their own colour, not with black.
 - **Three or four tones a material**, stepping in hue as well as in light: shade leans to blue or purple, light leans to yellow. No soft gradients and no dithering.
 - **One master palette, at most 64 colours** (`game/assets/art/palette/`). A new colour has to earn its place and go in every theme it touches. It is full but for one slot.
 - **What a player must notice reads by lightness, not by hue**: 3:1 against the ground it stands on, by its outline or its body. Small effects that matter are at least 12 px across.
@@ -31,7 +31,7 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 ## The ground and the sea (la-isla-de-nuevo)
 
 - **Ground is painted on the world, not on the tile.** The tile sheets hold shapes; inside the shape is one flat key colour. `ground.gdshader` paints a 64×64 fill there, laid by the world's position, so a ground runs on from tile to tile with no grid. Each ground has two fills; broad soft patches take the second, so a beach is never one even tone.
-- **Edges belong to the shape.** The sand's wet lip, the dune's rim, the leaves of a hedge and the rock's lit lip are drawn in the tiles, by corner masks.
+- **Edges belong to the shape.** The sand's wet lip, the dune's rim, the leaves of a hedge and the rock's lit lip are drawn in the tiles, by corner masks. Where a ground is one tile wide it has no whole corner, so its tiles are thin pieces with an arm to each neighbour (el-hilo-de-arena): two tiles of one ground side by side always touch.
 - **The sea deepens in bands**: lagoon, shallows, drop, deep, and the mangrove's brackish water. Only the edge between the shallows and the drop means anything in play (it is where a swimmer starts to tire), and it is the strongest step. The other bands are looks.
 
 ## Making or changing a picture

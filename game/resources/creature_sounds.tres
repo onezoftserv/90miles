@@ -12,6 +12,9 @@ pan_max = 0.8
 default_hurt_id = &"hit_flesh"
 swing_id = &"swing"
 death_puff_id = &"creature_death"
+take_apart_id = &"take_apart"
+washed_off_id = &"washed_off"
+storm_ids = Array[StringName]([&"huracan"])
 death_match_px = 24.0
 death_match_s = 1.0
 build_done_id = &"build_done"
@@ -27,7 +30,12 @@ noise_sound_ids = Dictionary[StringName, StringName]({
 &"almendron": &"almendron_start",
 &"botija": &"botija_note",
 &"casete_son": &"radio_sintonia",
+&"chivato": &"informer_call",
+&"comite": &"informer_call",
 &"conch_horn": &"guamo",
+&"inspector": &"guard_whistle",
+&"maracas": &"maracas",
+&"pared": &"wall_fall",
 &"pelota": &"swing",
 &"pelota_firmada": &"swing"
 })

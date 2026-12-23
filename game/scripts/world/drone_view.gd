@@ -12,7 +12,7 @@ const NAME: StringName = &"DroneView"
 const BUZZ: StringName = &"drone_buzz"
 const TILE: float = 16.0
 ## The sprite sheet's frame (two frames side by side, the rotors turning).
-const FRAME := Vector2i(24, 16)
+const FRAME := Vector2i(32, 20)
 const FRAMES: int = 2
 const FRAME_S: float = 0.08
 ## Over everything on the island but the rain (RainOverlay is 10); the shadow under the bodies.
@@ -21,7 +21,7 @@ const SHADOW_Z: int = -1
 ## The sky layer of the light (the lightning's).
 const SKY_LAYER: int = 2
 ## Where the light sits on the body, from the point the body is drawn at (its bottom middle).
-const LIGHT_OFFSET := Vector2(0.0, -10.0)
+const LIGHT_OFFSET := Vector2(0.0, -14.0)
 const RED := Color(1.0, 0.2, 0.15, 1.0)
 const GREEN := Color(0.35, 1.0, 0.4, 1.0)
 ## Half the screen's width in pixels, for the buzz's side.
@@ -146,8 +146,8 @@ func _own_player_at() -> Vector2:
 	var session := CoopSession.of(keeper) if is_instance_valid(keeper) else null
 	if session == null or not session.is_inside_tree():
 		return Vector2.INF
-	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
-	return body.position if body != null else Vector2.INF
+	var ear: Variant = EarSpot.at(session, session.multiplayer.get_unique_id())
+	return session.to_local(ear as Vector2) if ear != null else Vector2.INF
 
 
 func _ask_buzz(level: float, side: float) -> void:

@@ -89,6 +89,9 @@ func _leave_one(group: bool) -> void:
 	else:
 		_kept = _shell.run_save().read()
 	_shell.free()
+	# Until the picture is over, a new node that gets the address of a freed one hears no key: Godot takes it for the
+	# one that left. The next shell's LoadWait would let the press through, now and then, on Windows.
+	await wait_process_frames(1)
 
 
 func _being_made() -> bool:

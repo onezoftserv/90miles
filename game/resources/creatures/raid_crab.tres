@@ -43,11 +43,17 @@ spawn_rules = Array[ExtResource("2_rule")]([])
 leash_tiles = 12.0
 give_up_s = 1.0
 give_up_rest_s = 6.0
-give_up_sound_id = &"compass_rattle"
-give_up_sound_db = -8.0
+give_up_sound_id = &"crab_quit"
+give_up_sound_db = -2.0
 pack_call_tiles = 4.0
 pack_call_max = 3
 windup_s = 0.6
 scare_radius_tiles = 7.0
 hurt_sound_id = &"hit_shell"
 windup_sound_id = &"crab_click"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"STEAL": &"crab_scurry"
+})
+state_loop_ids = Dictionary[StringName, StringName]({
+&"MARCH": &"crabs_march"
+})

@@ -268,6 +268,7 @@ func _joke(peer_id: int, crab: Crab) -> bool:
 		if now_s - _laughed_at_s.get(other, -INF) >= tuning.laugh_every_s:
 			_laughed_at_s[other] = now_s
 			body.meters.add(DataEnums.Meter.MORALE, tuning.laugh_animo)
+	Fechorias.tally(session.body(peer_id), Fechorias.Deed.JOKED)
 	show_joke.rpc(peer_id, randi() % tuning.jokes_es.size())
 	return true
 
@@ -313,6 +314,7 @@ func _draw_all(peers: PackedInt32Array, spots: PackedVector2Array, items: Packed
 			continue
 		if not looks.has(peer_id):
 			looks[peer_id] = CangrejoLook.make(tuning, session.player_name(peer_id), spots[nth])
+			looks[peer_id].look_slot = session.body(peer_id).look_slot
 			add_child(looks[peer_id])
 			PromiseMark.play_cue(tuning.come_cue)
 			came.emit(peer_id)

@@ -37,7 +37,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"
 ## a-bordo adds the launch prompt's warning of who stays ashore: one companion named, two, or a count.
 ## primera-vez adds the first runs' "how to play" page: its header and its line, which takes the
 ## bound keys for walking, running, crouching, interacting and using the held item.
-const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count"]
+const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").
@@ -45,7 +45,7 @@ const CLOCK_WORDS: Array[StringName] = [&"dawn", &"morning", &"midday", &"aftern
 ## The objective row's lines (ui-shell "Objective row"), each at most 27 glyphs once filled: a count
 ## ("Arma la balsa: %d/%d %s": have, need, the item's short name), take it all to the raft, work it
 ## ("Dale a la balsa: %d%%"), wait for the dark, the default launch line and at sea.
-const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait"]
+const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait", &"fallen_wait", &"fallen_drink", &"fallen_dry", &"fallen_sea"]
 
 ## Verb per ItemUseData.UseAction ("Beber").
 @export var use_verbs: Dictionary[ItemUseData.UseAction, PackedStringArray] = {}

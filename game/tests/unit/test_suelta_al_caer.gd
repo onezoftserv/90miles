@@ -63,6 +63,8 @@ func _raft_at_sea() -> Crossing:
 	var crossing := CrossingRig.launch_on(session, &"raft", [1] as Array[int], 100.0, 120.0)
 	body.inventory.add(LINE, 1)
 	crossing.troll.bites = []
+	# jalen-parejo: the ropes pulled, so nothing but the line and the paddles asks for the button.
+	crossing.ropes.pulled = PackedFloat32Array([1.0, 1.0, 1.0, 1.0])
 	return crossing
 
 

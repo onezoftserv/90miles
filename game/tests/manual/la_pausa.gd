@@ -41,6 +41,8 @@ func _main() -> void:
 		(func() -> void: _say("on")).call_deferred()
 	var report: Dictionary = await bot.play(self, _seed, RunBot.policy_of(_policy))
 	set_process(false)
+	# aunque-se-vaya-la-luz: the file of a run that ended goes as its summary is left.
+	shell._end_run()
 	var left: bool = not shell.run_save().read().is_empty()
 	print("PAUSA over cause=%s islands=%d left=%s" % [report["cause"], report["islands"], left])
 	shell.queue_free()

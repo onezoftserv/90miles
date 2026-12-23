@@ -12,6 +12,7 @@ const METERS: StringName = &"meters"
 const OFICIO: StringName = &"oficio"
 const PRACTICA: StringName = &"practica"
 const SABOR: StringName = &"sabor"
+const FECHORIAS: StringName = &"fechorias"
 const LIBRETA: StringName = &"libreta"
 const APUNTES: StringName = &"apuntes"
 const PLANTS: StringName = &"plants"
@@ -30,6 +31,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	OFICIO: [&"_learned", &"_lent"],
 	PRACTICA: [&"_xp", &"_own"],
 	SABOR: [&"value"],
+	FECHORIAS: [&"counts"],
 	LIBRETA: [&"slot", &"entries", &"read_before", &"landing", &"seen_to", &"_used", &"_mourned"],
 	APUNTES: [&"written", &"in_use", &"known", &"_watched_s"],
 	PLANTS: [&"known"],
@@ -77,6 +79,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	PRACTICA: [&"body", &"tuning", &"_tells_joiners"],
 	SABOR: [&"body", &"tuning", &"song_id", &"song_left_s", &"auto", &"_idle_s", &"_sent_value", &"_sent_song",
 		&"_since_sent_s", &"_bus"],
+	FECHORIAS: [&"body", &"_tells_joiners"],
 	LIBRETA: [&"lines", &"run_seed"],
 	APUNTES: [&"table", &"version"],
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
@@ -105,7 +108,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"FoundPages": [&"travel", &"session", &"table"],
 	&"Lectura": [&"travel", &"session", &"sign_note", &"sent_count", &"_queue", &"_paper"],
 	&"Botella": [&"travel", &"session", &"tuning", &"sign_note", &"sent_count", &"_marker", &"_paper"],
-	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen"],
+	&"Rumbos": [&"travel", &"session", &"_check_left_s", &"_choices_seen", &"_post_on", &"_post_cell"],
 	&"Libreta": [&"travel", &"session", &"lines", &"perfil", &"libreta", &"card", &"_closed", &"_reading",
 		&"_guest", &"_begun", &"_taken_up"],
 	&"Apuntes": [&"libreta_keeper", &"session", &"table", &"apuntes", &"watching", &"aware_marks", &"landing_marks"],
@@ -115,7 +118,7 @@ const LEFT: Dictionary[StringName, Array] = {
 }
 
 ## The parts that are one player's own; every other is the run's, or the host's own book.
-const OWN: Array[StringName] = [PLAYER, METERS, OFICIO, PRACTICA, SABOR]
+const OWN: Array[StringName] = [PLAYER, METERS, OFICIO, PRACTICA, SABOR, FECHORIAS]
 const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_heard", &"_asked", &"_told"]
 const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"gone"]
 const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s"]
@@ -228,6 +231,8 @@ static func part_of(travel: IslandTravel, part: StringName, of: PlayerBody = nul
 			return Practica.of(body)
 		SABOR:
 			return oficio.sabor if oficio != null else null
+		FECHORIAS:
+			return Fechorias.of(body)
 		LIBRETA:
 			return LibretaKeeper.of(travel.session).book()
 		APUNTES:

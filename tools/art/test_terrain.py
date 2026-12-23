@@ -413,6 +413,150 @@ class SlopeTests(unittest.TestCase):
         self.assertTrue(terrain.has_slopes(terrain.with_slopes(corner_sheet(), {}, "sand")))
 
 
+def edge_run(tile, side):
+    """Which pixels of the tile's edge on `side` (terrain.LINK_*) are drawn."""
+    at = {terrain.LINK_N: lambda n: (n, 0), terrain.LINK_E: lambda n: (15, n), terrain.LINK_S: lambda n: (n, 15), terrain.LINK_W: lambda n: (0, n)}[side]
+    return [bool(tile.alpha(*at(n))) for n in range(16)]
+
+
+class ThinTests(unittest.TestCase):
+    """el-hilo-de-arena: ground one cell wide is a strip, not a row of islets."""
+
+    def setUp(self):
+        self.made = png.read_png(terrain.DEFAULT_OUT / "terrain" / "sand.png")
+        self.sloped = self.made.crop(0, 0, 64, terrain.THIN_ROW * 16)
+
+    def with_piece(self, k, change):
+        """with_thins on the tracked sheet, its painted pieces changed by `change` at piece k."""
+        with tempfile.TemporaryDirectory() as folder:
+            pieces = png.read_png(terrain.DEFAULT_FIXES / "own_sand_thin.png")
+            change(pieces, k % 4 * 16, k // 4 * 16)
+            png.write_png(pathlib.Path(folder) / "thin.png", pieces)
+            return terrain.with_thins(self.sloped, "thin.png", folder)
+
+    def test_there_is_a_piece_for_each_way_a_cell_can_be_linked(self):
+        self.assertEqual(len(terrain.THINS), 31)
+        self.assertEqual(len(set(terrain.THINS)), 31)
+        self.assertEqual(terrain.THINS[:15], tuple((0, links) for links in range(1, 16)), "a cell with no corner, by its links")
+        for mask, links in terrain.THINS:
+            for side, corners in terrain.SIDE_CORNERS.items():
+                self.assertFalse(links & side and mask & corners, f"{mask}, {links}: a side with a corner has no arm")
+
+    def test_a_piece_is_its_tile_with_an_arm_to_each_linked_side(self):
+        self.assertTrue(terrain.has_thins(self.made))
+        cross = terrain.thin_tile(self.made, terrain.THINS.index((0, 15)))
+        runs = {side: edge_run(cross, side) for side in terrain.SIDE_CORNERS}
+        self.assertEqual((runs[terrain.LINK_N], runs[terrain.LINK_E]), (runs[terrain.LINK_S], runs[terrain.LINK_W]), "a strip goes on into the next cell")
+        self.assertGreaterEqual(min(sum(run) for run in runs.values()), 7, "and is about half a tile wide")
+        for k, (mask, links) in enumerate(terrain.THINS):
+            piece, tile = terrain.thin_tile(self.made, k), terrain.sheet_tile(self.made, mask)
+            for side in terrain.SIDE_CORNERS:
+                self.assertEqual(edge_run(piece, side), runs[side] if links & side else edge_run(tile, side), f"piece {k}, side {side}")
+
+    def test_the_painted_pieces_are_what_the_painter_makes(self):
+        shapes = png.read_png(terrain.DEFAULT_FIXES / "own_sand.png")
+        self.assertEqual(ground.sand_thins(shapes).pixels, png.read_png(terrain.DEFAULT_FIXES / "own_sand_thin.png").pixels)
+
+    def test_a_strip_has_no_collar_and_no_nick(self):
+        """Its two banks never swell or draw in at the same place, as the joints of a cane do, and no clear pixel
+        has land on three sides."""
+        for links, across in ((terrain.LINK_E | terrain.LINK_W, False), (terrain.LINK_N | terrain.LINK_S, True)):
+            tile = terrain.thin_tile(self.made, terrain.THINS.index((0, links)))
+            runs = [[n for n in range(16) if tile.alpha(*((n, along) if across else (along, n)))] for along in range(16)]
+            self.assertTrue(all(8 <= len(run) <= 10 for run in runs), f"links {links}: {[len(run) for run in runs]}")
+            for before, after in zip(runs, runs[1:] + runs[:1]):
+                self.assertFalse(before[0] != after[0] and before[-1] != after[-1], f"links {links}: both banks move at once")
+        for k in range(len(terrain.THINS)):
+            tile = terrain.thin_tile(self.made, k)
+            for y in range(1, 15):
+                for x in range(1, 15):
+                    if not tile.alpha(x, y):
+                        self.assertLess(sum(bool(tile.alpha(*p)) for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))), 3, f"piece {k}, a nick at ({x}, {y})")
+
+    def test_the_foam_leaves_a_strip_dry_down_its_middle(self):
+        foam = png.read_png(terrain.DEFAULT_OUT / "sea" / "foam.png")
+        for k, (_mask, links) in enumerate(terrain.THINS):
+            piece = terrain.thin_tile(self.made, k)
+            for frame in range(foam.width // 16):
+                wash = foam.crop(frame * 16, (16 + 8 + k) * 16, 16, 16)
+                for side in terrain.SIDE_CORNERS:
+                    if links & side:
+                        dry = sum(land and not wet for land, wet in zip(edge_run(piece, side), edge_run(wash, side)))
+                        self.assertGreaterEqual(dry, 4, f"piece {k}, side {side}, frame {frame}")
+
+    def test_a_painted_ground_ends_in_a_short_nose_on_dry_sand_and_a_deck_does_not(self):
+        recipe = terrain.load_recipe(terrain.DEFAULT_RECIPE)
+        rock, deck = (png.read_png(terrain.DEFAULT_OUT / "terrain" / f"{name}_thin.png") for name in ("rock", "steel_deck"))
+        tips = terrain.tip_tiles(recipe["plain"], self.made, terrain.DEFAULT_FIXES)
+        self.assertEqual([terrain.THINS[k] for k in tips], [(0, link) for link in terrain.SIDE_CORNERS])
+        for k, tip in tips.items():
+            end = set(drawn(terrain.thin_tile(self.made, k)))
+            self.assertEqual(set(drawn(rock.crop(k * 16, 15 * 16, 16, 16))), set(drawn(tip)), f"piece {k} on whole sand")
+            self.assertLess(len(drawn(tip)), len(end) / 2, "a point of the slab, not a peg")
+            self.assertEqual(set(drawn(rock.crop(k * 16, 0, 16, 16))), end, "at the sea it fills the sand's own round end")
+            self.assertEqual(set(drawn(deck.crop(k * 16, 15 * 16, 16, 16))), end, "a deck is sawn off")
+        self.assertEqual(ground.tips().pixels, png.read_png(terrain.DEFAULT_FIXES / "own_tips.png").pixels)
+        with tempfile.TemporaryDirectory() as folder:
+            for at, why in ((8, 15), "is off the end piece"), ((8, 0), "does not meet the next cell"):
+                sheet = ground.tips()  # its first tile leaves by the north
+                sheet.set(*at, (0, 0, 0, 0) if sheet.alpha(*at) else SAND + (255,))
+                png.write_png(pathlib.Path(folder) / "own_tips.png", sheet)
+                with self.assertRaisesRegex(terrain.TerrainError, why):
+                    terrain.tip_tiles(recipe["plain"], self.made, folder)
+
+    def test_a_side_of_rock_that_steps_in_by_a_pixel_has_no_face(self):
+        rock = png.read_png(terrain.DEFAULT_OUT / "terrain" / "rock_thin.png")
+        face = png.parse_colour("#222034")
+        for k in range(len(terrain.THINS)):
+            for s in range(16):
+                tile = rock.crop(k * 16, s * 16, 16, 16)
+                for (x, y), pixel in drawn(tile).items():
+                    if pixel[:3] == face and 0 < x < 15:
+                        near = [(x + dx, y + dy) for dx in (-1, 1) for dy in (-2, -1, 0, 1, 2) if 0 <= y + dy < 16]
+                        self.assertTrue(any(tile.alpha(*p) and tile.get(*p)[:3] == face for p in near), f"piece {k} on sand {s}: a lone speck at ({x}, {y})")
+
+    def test_a_piece_that_does_not_fit_its_place_is_refused(self):
+        clear = (0, 0, 0, 0)
+        with self.assertRaisesRegex(terrain.TerrainError, "leaves out"):
+            self.with_piece(0, lambda sheet, x, y: sheet.set(x + 8, y + 8, clear))
+        with self.assertRaisesRegex(terrain.TerrainError, "runs out on side"):
+            self.with_piece(0, lambda sheet, x, y: sheet.set(x + 8, y + 15, SAND + (255,)))  # piece 0 goes north
+        with self.assertRaisesRegex(terrain.TerrainError, "does not meet"):
+            self.with_piece(0, lambda sheet, x, y: sheet.set(x + 8, y, clear))
+        with self.assertRaisesRegex(terrain.TerrainError, "after the slopes"):
+            terrain.with_thins(corner_sheet(), "own_sand_thin.png", terrain.DEFAULT_FIXES)
+
+    def test_the_foam_has_a_row_for_each_piece_only_when_the_shape_has_them(self):
+        self.assertEqual(len(terrain.shore_tiles(self.sloped)), 16 + 8)
+        self.assertEqual(len(terrain.shore_tiles(self.made)), 16 + 8 + 31)
+        foam = png.read_png(terrain.DEFAULT_OUT / "sea" / "foam.png")
+        along = foam.crop(0, (16 + 8 + terrain.THINS.index((0, terrain.LINK_E | terrain.LINK_W))) * 16, 16, 16)
+        self.assertFalse(along.is_empty())
+        self.assertFalse(along.alpha(0, 8) or along.alpha(15, 8), "no foam across the way the strip goes on")
+
+    def test_a_plain_ground_has_a_sheet_of_them_cut_to_the_sand_under_it(self):
+        recipe = terrain.load_recipe(terrain.DEFAULT_RECIPE)
+        thin = [row["id"] for row in recipe["plain"]["rows"] if row.get("thin")]
+        self.assertEqual(thin, ["rock", "shingle", "cliff", "hammock", "mangrove", "steel_deck"])
+        for name in thin:
+            sheet = png.read_png(terrain.DEFAULT_OUT / "terrain" / f"{name}_thin.png")
+            self.assertEqual((sheet.width, sheet.height), (31 * 16, 16 * 16))
+            for k, (mask, _links) in enumerate(terrain.THINS):
+                for s in range(16):
+                    tile, sand = sheet.crop(k * 16, s * 16, 16, 16), terrain.thin_ground(self.made, k, s)
+                    self.assertEqual(sand is None, bool(mask & ~s))
+                    self.assertEqual(tile.is_empty(), sand is None, f"{name} piece {k} on sand {s}")
+                    if sand is not None:
+                        self.assertFalse(set(drawn(tile)) - set(drawn(sand)), f"{name} piece {k} hangs over the water on sand {s}")
+
+    def test_a_vein_of_rock_has_its_face_over_the_water_only(self):
+        rock = png.read_png(terrain.DEFAULT_OUT / "terrain" / "rock_thin.png")
+        k = terrain.THINS.index((0, terrain.LINK_E | terrain.LINK_W))
+        face = png.parse_colour("#222034")
+        self.assertIn(face, rock.crop(k * 16, 0, 16, 16).colours(), "the sea on both sides")
+        self.assertNotIn(face, rock.crop(k * 16, 15 * 16, 16, 16).colours(), "sand on both sides")
+
+
 def block(colour, x0, y0, width, height):
     """A blank tile with a block of one colour."""
     return filled(colour, rows=range(y0, y0 + height), columns=range(x0, x0 + width))
@@ -985,6 +1129,15 @@ class BuildTests(unittest.TestCase):
             self.build(recipe, out=self.root)
         self.assertEqual((self.fixes / "pool.png").read_bytes(), png.encode_png(filled(ROCK)), "the hand source is not replaced")
         self.assertFalse((self.root / "terrain").exists(), "nothing at all is written")
+
+    def test_naming_copies_writes_those_alone_and_reads_no_pack(self):
+        png.write_png(self.fixes / "pool.png", filled(ROCK))
+        nowhere = self.root / "no_packs"
+        made = terrain.copy_only(self.recipe(), ["terrain/pool.png"], nowhere, self.fixes, self.out, PALETTE, log=lambda *_: None)
+        self.assertEqual(list(made), ["terrain/pool.png"])
+        self.assertEqual([path.name for path in self.out.rglob("*.png")], ["pool.png"])
+        with self.assertRaisesRegex(terrain.TerrainError, "no copy named terrain/sand.png"):
+            terrain.copy_only(self.recipe(), ["terrain/sand.png"], nowhere, self.fixes, self.out, PALETTE, log=lambda *_: None)
 
     def run_main(self, recipe, palette=None, files=None):
         """terrain.main on the fixture with `recipe` written to a file: (exit code, what it printed on stderr)."""

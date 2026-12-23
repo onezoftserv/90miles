@@ -20,6 +20,17 @@ const PUT_AWAY_TITLE: String = "Viaje guardado"
 const PUT_AWAY: String = "El anfitrión guardó el viaje."
 const PUT_AWAY_NEXT: String = "Cuando lo abra otra vez, entra igual que hoy y sigues con lo tuyo."
 
+## me-estan-llamando: the host's phone stopped the game.
+const AWAY_TITLE: String = "Un momento"
+const AWAY: String = "El anfitrión está al teléfono."
+const AWAY_NEXT: String = "El viaje se para hasta que cuelgue. ¿Tú le colgarías a tu mamá?"
+const AWAY_LEAVE: String = "Salir"
+## The way out shows only when it takes this long: most looks at a phone are over before.
+const AWAY_LEAVE_S: float = 5.0
+
+# me-estan-llamando: this is a wait, and leaves only by its button.
+var _waits: bool = false
+
 @onready var title: Label = %Title
 @onready var message: Label = %Message
 @onready var next_step: Label = %Next
@@ -48,9 +59,35 @@ func tell_put_away() -> void:
 	next_step.text = PUT_AWAY_NEXT
 
 
+## me-estan-llamando: the run waits for the host's phone. Whatever was being pressed when it came does not leave
+## the run: the button shows later, and has no focus until it is looked for.
+func tell_away() -> void:
+	_waits = true
+	title.text = AWAY_TITLE
+	message.text = AWAY
+	next_step.text = AWAY_NEXT
+	back_button.text = AWAY_LEAVE
+	back_button.release_focus()
+	back_button.visible = false
+	get_tree().create_timer(AWAY_LEAVE_S).timeout.connect(back_button.show)
+
+
 ## Esc and the gamepad back button leave as "Volver" does.
 func _unhandled_input(event: InputEvent) -> void:
+	if _waits:
+		if back_button.visible and not back_button.has_focus() and _looks_for_it(event):
+			back_button.grab_focus()
+		if not event is InputEventMouse:
+			get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		back_requested.emit()
 		if is_inside_tree():
 			get_viewport().set_input_as_handled()
+
+
+static func _looks_for_it(event: InputEvent) -> bool:
+	for action: StringName in [&"ui_cancel", &"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next"]:
+		if event.is_action_pressed(action):
+			return true
+	return false

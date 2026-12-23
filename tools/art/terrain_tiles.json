@@ -1,25 +1,26 @@
 {
   "sources": {},
   "sets": [
-    {"id": "sand", "own": "own_sand.png", "slopes": {"lip": "#d9a066"}},
+    {"id": "sand", "own": "own_sand.png", "slopes": {"lip": "#d9a066"}, "thin": "own_sand_thin.png"},
     {"id": "dune", "own": "own_dune.png", "slopes": {"fringe": true}, "shore": {"shape": "sand", "inset": 2}},
     {"id": "brush", "own": "own_brush.png", "shore": {"shape": "sand", "own": "own_brush_shore.png"}}
   ],
   "plain": {
     "own": "own_plain.png",
+    "tips": "own_tips.png",
     "shape": "sand",
     "shore": {"inset": 0},
     "rows": [
-      {"id": "rock", "rim": "#323c39", "lip": "#cdc5b3", "face": ["#696a6a", "#222034"]},
-      {"id": "shingle", "rim": "#696a6a"},
-      {"id": "cliff", "rim": "#323c39"},
-      {"id": "hammock", "rim": "#323c39"},
+      {"id": "rock", "thin": true, "rim": "#323c39", "lip": "#cdc5b3", "face": ["#696a6a", "#222034"]},
+      {"id": "shingle", "thin": true, "rim": "#696a6a"},
+      {"id": "cliff", "thin": true, "rim": "#323c39"},
+      {"id": "hammock", "thin": true, "rim": "#323c39"},
       {"id": "casuarina", "rim": "#663931"},
       {"id": "reef_flat", "rim": "#696a6a"},
       {"id": "coral", "rim": "#8f563b"},
-      {"id": "mangrove", "rim": "#323c39"},
+      {"id": "mangrove", "thin": true, "rim": "#323c39"},
       {"id": "wreck_interior"},
-      {"id": "steel_deck"}
+      {"id": "steel_deck", "thin": true, "sawn": true}
     ]
   },
   "water": {
@@ -65,6 +66,9 @@
     {"from": "portal_tablas.png", "to": "decals/portal_tablas.png"},
     {"from": "portal_losas.png", "to": "decals/portal_losas.png"},
     {"from": "portal_cemento.png", "to": "decals/portal_cemento.png"},
+    {"from": "hueco.png", "to": "decals/hueco.png"},
+    {"from": "buried_cache.png", "to": "decals/buried_cache.png"},
+    {"from": "stake.png", "to": "decals/stake.png"},
     {"from": "trees.png", "to": "terrain/trees.png"},
     {"from": "shrubs.png", "to": "terrain/shrubs.png"},
     {"from": "low_plants.png", "to": "terrain/low_plants.png"},
@@ -76,6 +80,10 @@
     {"from": "farallon.png", "to": "terrain/farallon.png"},
     {"from": "chinas.png", "to": "terrain/chinas.png"},
     {"from": "tide_chamber.png", "to": "terrain/tide_chamber.png"},
-    {"from": "trocha.png", "to": "terrain/trocha.png"}
+    {"from": "trocha.png", "to": "terrain/trocha.png"},
+    {"from": "turtle_nest.png", "to": "terrain/turtle_nest.png"},
+    {"from": "pocetas.png", "to": "terrain/pocetas.png"},
+    {"from": "cantera.png", "to": "terrain/cantera.png"},
+    {"from": "piscina.png", "to": "terrain/piscina.png"}
   ]
 }

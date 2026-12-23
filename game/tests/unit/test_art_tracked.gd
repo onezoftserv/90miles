@@ -31,6 +31,33 @@ const REFERRER_SKIPPED: PackedStringArray = [
 ## Temporary exemptions from the palette and alpha rules. Task 5.7 deleted the Kenney placeholder,
 ## the last one; a file listed here must exist.
 const EXEMPT: PackedStringArray = []
+## barcos-de-verdad D13: what may touch the open without an outline, by sheet: the rows of its frame and the
+## colours there. Foam and mud are water and ground, which have none, and a steel rail one pixel thick has no
+## room for one on each side. tools/art/boats.py and the recipes ("loose") say the same.
+const FOAM: PackedStringArray = ["ffffff", "cbdbfc", "8fe0f0"]
+const RAIL: PackedStringArray = ["cbdbfc", "847e87"]
+const OLD_RAIL: PackedStringArray = ["9badb7", "847e87"]
+const MUD: PackedStringArray = ["524b24", "8a6f30", "323c39", "37946e", "4b692f"]
+## lo-que-se-prende D7: a thrown net is open cord; a line round every mesh would make a black sheet of it.
+const CORD: PackedStringArray = ["f6dcb4", "d9a066", "c08a5a", "663931", "8f563b", "9badb7", "696a6a"]
+const LOOSE: Dictionary[String, Array] = {
+	"res://assets/art/creatures/jet_ski.png": [[31, 43, FOAM]],
+	"res://assets/art/creatures/patrol_boat.png": [[24, 34, RAIL], [58, 69, FOAM]],
+	"res://assets/art/creatures/cutter.png": [[38, 49, RAIL], [74, 87, FOAM]],
+	"res://assets/art/creatures/cutter_us.png": [[38, 49, RAIL], [74, 87, FOAM]],
+	"res://assets/art/creatures/esquife.png": [[30, 32, FOAM]],
+	"res://assets/art/creatures/bote_familia.png": [[42, 44, FOAM]],
+	"res://assets/art/structures/lancha_turistica.png": [[65, 79, MUD]],
+	"res://assets/art/structures/lancha_de_pasaje.png": [[33, 46, OLD_RAIL], [66, 79, MUD]],
+	"res://assets/art/structures/muelle_faro.png": [[46, 47, FOAM]],
+	"res://assets/art/structures/muelle_faro_oeste.png": [[46, 47, FOAM]],
+	"res://assets/art/structures/muelle_faro_sur.png": [[45, 45, FOAM], [66, 67, FOAM]],
+	"res://assets/art/structures/muelle_faro_norte.png": [[19, 19, FOAM], [41, 41, FOAM]],
+	"res://assets/art/structures/muelle_pescadores.png": [[52, 53, FOAM]],
+	"res://assets/art/structures/muelle_pescadores_oeste.png": [[52, 53, FOAM]],
+	"res://assets/art/structures/net_over.png": [[0, 19, CORD]],
+	"res://assets/art/structures/net_over_wide.png": [[0, 25, CORD]],
+}
 
 
 func _tuning() -> ArtTuning:
@@ -81,6 +108,15 @@ func test_the_exemptions_name_existing_files_only() -> void:
 	assert_eq(EXEMPT.size(), 0, "no art file is exempt any more: a new exemption needs a design note")
 	for path: String in EXEMPT:
 		assert_true(FileAccess.file_exists(path), "%s is gone: drop it from EXEMPT" % path)
+
+
+func test_the_parts_with_no_outline_name_existing_sheets_that_need_it() -> void:
+	var colors: PackedColorArray = _tuning().outline_colors
+	for path: String in LOOSE:
+		var image: Image = ArtChecks.read_png(path)
+		assert_not_null(image, path)
+		if image != null:
+			assert_ne(ArtChecks.check_outline(path, image, ArtChecks.family_outline(path, colors), image.get_size()), PackedStringArray(), "%s has none any more: drop it from LOOSE" % path)
 
 
 func test_every_folder_holding_a_png_has_a_licence_with_a_source_per_block() -> void:
@@ -142,13 +178,13 @@ func test_every_actor_frame_cell_has_its_outline() -> void:
 				var region: Rect2i = Rect2i(atlas.region) if atlas != null else Rect2i(Vector2i.ZERO, frame.get_size())
 				covered[sheet_path] = true
 				var cell: Image = ArtChecks.read_png(sheet_path).get_region(region)
-				failures.append_array(ArtChecks.check_outline(label, cell, ArtChecks.family_outline(sheet_path, colors), region.size, ArtChecks.family_rule(sheet_path)))
+				failures.append_array(ArtChecks.check_outline(label, cell, ArtChecks.family_outline(sheet_path, colors), region.size, ArtChecks.family_rule(sheet_path), LOOSE.get(sheet_path, [])))
 	for path: String in _pngs():
 		if covered.has(path) or not _in_any(path, OUTLINE_DIRS):
 			continue
 		var image: Image = ArtChecks.read_png(path)
 		var cell_size: Vector2i = ITEM_CELL if path.begins_with(ITEMS_DIR) else image.get_size()
-		failures.append_array(ArtChecks.check_outline(path, image, ArtChecks.family_outline(path, colors), cell_size, ArtChecks.family_rule(path)))
+		failures.append_array(ArtChecks.check_outline(path, image, ArtChecks.family_outline(path, colors), cell_size, ArtChecks.family_rule(path), LOOSE.get(path, [])))
 	assert_eq(failures, PackedStringArray())
 
 

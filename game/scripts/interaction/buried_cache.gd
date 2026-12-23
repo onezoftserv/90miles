@@ -9,7 +9,7 @@ extends Interactable
 const KIND: StringName = &"buried_cache"
 const PROMPT_ID: StringName = &"dig_cache"
 ## art-objetos: its look, `buried` (turned sand, two crossed sticks) or `dug` (the open hole).
-const ART: SpriteFrames = preload("res://assets/art/structures/buried_cache_frames.tres")
+const ART: SpriteFrames = preload("res://assets/art/decals/buried_cache_frames.tres")
 const ART_FOOT_PX: float = 4.0
 
 ## Dug up, on this peer.

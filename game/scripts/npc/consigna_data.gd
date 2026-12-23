@@ -9,6 +9,8 @@ const SELF: Script = ConsignaData
 
 ## Unique in the table; keys the libreta's entry.
 @export var id: StringName = &""
+## Its wall (los-trastos-de-la-playa): a key of StructureArtData.sign_looks. Drawing only.
+@export var look: StringName = &"slogan"
 ## The slogan as painted, without quotes.
 @export var text_es: String = ""
 @export var text_en: String = ""

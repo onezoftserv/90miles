@@ -118,10 +118,11 @@ func has_note(key: StringName) -> bool:
 ## Writes `line` as an extra entry of island `index` on `day` (first-voices: someone met on the
 ## way) and returns it; the entry also carries `note` = `key`, and it is not the island's own line
 ## (`has_entry` does not count it). Once per `key` a run: a second call returns an empty Dictionary.
-func write_note(key: StringName, index: int, day: int, line: DialogueLineData) -> Dictionary:
+func write_note(key: StringName, index: int, day: int, line: DialogueLineData, sea_progress: float = -1.0) -> Dictionary:
 	if line == null or key.is_empty() or has_note(key):
 		return {}
-	var entry: Dictionary = _entry(index, day, Journey.mile_at(index), line)
+	var mile: int = Journey.mile_at(index) if sea_progress < 0.0 else Journey.mile_between(index, sea_progress)
+	var entry: Dictionary = _entry(index, day, mile, line)
 	entry["note"] = key
 	entries.append(entry)
 	return entry

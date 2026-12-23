@@ -20,6 +20,8 @@ extends Node2D
 
 ## A thing's foot is this far under the point it sorts by, as a figure's is.
 const FOOT_PX: float = 5.0
+## Loaded and not named: SeeThrough knows the players, whose scripts reach this one.
+const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 
 ## The figures standing, and what they brought.
 var figures: Array[BalseroMate] = []
@@ -49,6 +51,8 @@ func _ready() -> void:
 		prop.add_to_group(&"art_view")
 		add_child(prop)
 		props.append(prop)
+		# los-trastos-del-monte: an arch hides whoever walks behind it, and opens for them.
+		(load(SEE_THROUGH_PATH) as GDScript).call(&"over", prop)
 
 
 ## Every peer: the piece's state is `now` (empty while it is open).

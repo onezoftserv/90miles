@@ -73,7 +73,7 @@ const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.ts
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
-	Cangrejos.NODE_NAME,
+	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island
@@ -235,6 +235,16 @@ func crossing_ended(result: CrossingResult) -> void:
 		if rider != null:
 			IslandArrival.hold(rider)
 	_on_changed()
+
+
+## con-los-brazos: whether `peer_id` came out of the last crossing they rode, since this island loaded, with
+## nothing under them: the shared vessel broken, or their own board. Every peer holds the same results.
+func swam_in(peer_id: int) -> bool:
+	for index: int in range(_results.size() - 1, -1, -1):
+		var ride: Variant = _results[index].riders.get(peer_id)
+		if ride is Dictionary:
+			return _results[index].broken or (ride as Dictionary).get("board_broken", false) == true
+	return false
 
 
 ## What the party's state asks for now. On the host a TRAVEL answer also starts the travel (after
@@ -537,10 +547,35 @@ func travel(to_id: StringName) -> void:
 		if cells.has(peer_id):
 			arrival["cell"] = cells[peer_id]
 		arrivals[peer_id] = arrival
+	_tow_raft()
 	_salvage = salvage_kit()
 	# el-acta: a crossing's landing is a visit no capture began.
 	_close_acta()
 	session.travel_to.rpc(String(to_id), index, resolved.get("island_hash", ""), arrivals, arrival_integrity())
+
+
+# Host (a-remolque): a boat that tows (RouteData.tows_raft) came ashore whole and the party's finished raft
+# still stands on the island everyone has left: it came along astern. It lands as a raft that crossed
+# untouched: its integrity, less the landing's own wear, its fittings, its stove, its cajón's load and the
+# one heavy find beside it. Nothing when a raft that sailed beaches already.
+func _tow_raft() -> void:
+	var raft := RaftTow.raft_of(session)
+	if raft == null or _beached_result() != null or not _results.any(RaftTow.brings):
+		return
+	raft.call(&"end_job")
+	var towed := CrossingResult.new()
+	towed.route_id = RaftTow.RAFT_ROUTE
+	towed.integrity = raft.get(&"integrity")
+	towed.launched = towed.integrity
+	towed.maximum = raft.get(&"max_integrity")
+	towed.fittings.assign(raft.get(&"fittings"))
+	towed.stove = raft.call(&"stove_to_sea")
+	var heavy := HeavyLoads.of(session)
+	if heavy != null:
+		heavy.load_cargo(raft)
+	stow_cargo(towed.route_id, raft.call(&"unload_for_crossing"))
+	# First, so the last crossing that ended stays the last (`caught_on_final`).
+	_results.push_front(towed)
 
 
 ## Host (el-cajon): the stacks of the cajón of the raft that left by `route_id` are at sea with it.
@@ -995,7 +1030,7 @@ func _beach_carriers(fresh: SandbarIsland) -> void:
 			RouteFinds.lay_one(session, fresh.built, fresh.layout, fresh.journey_index, item_id, maxi(last.count, 1))
 
 
-# The sturdiest intact raft's result, or null.
+# The sturdiest intact raft's result that came ashore, or null.
 func _beached_result() -> CrossingResult:
 	var best: CrossingResult = null
 	for result: CrossingResult in _results:
@@ -1004,6 +1039,9 @@ func _beached_result() -> CrossingResult:
 			continue
 		# tarp-sail, gulf-stream: a raft carried past the island is lost to the current, never beached.
 		if CrossingDrift.result_overshot(result, route):
+			continue
+		# lo-pesao-no-estorba: the cutter keeps the raft it rams, sound or not, and all that rode on her.
+		if result.caught:
 			continue
 		if not result.broken and result.integrity > (best.integrity if best != null else 0.0):
 			best = result

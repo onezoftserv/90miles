@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CornerSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/corner_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+cup_id = &"cup_ready"
+trap_id = &"trap_full"
+box_id = &"box_lands"
+look_id = &"look_out"
+wear_id = &"wear_on"
+wear_off_db = -4.0
+wear_off_pitch = 0.82
+swim_id = &"swim_party"
+swim_gap_s = Vector2(5, 11)
+act_id = &"act_change"

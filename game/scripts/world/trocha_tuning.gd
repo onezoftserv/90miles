@@ -18,7 +18,8 @@ const PATH: String = "res://resources/trocha_tuning.tres"
 ## New cells a tool cuts for each use it loses.
 @export var cells_per_use: int = 10
 ## el-golpe-dibujado: the trail's picture, trodden mud with the cut stems along it: 16 columns by the
-## sides on which the trail goes on (TrochaKeeper.sides), 2 rows of the same shapes with other marks.
+## sides on which the trail goes on (TrochaKeeper.sides), 2 rows of the same shapes with other marks,
+## and in a third row the knot laid where four cut cells meet (TrochaKeeper.KNOT).
 @export var trail_art: Texture2D
 
 static var _standard: TrochaTuning = null

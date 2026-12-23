@@ -14,15 +14,17 @@ extends RefCounted
 const LAND_LAYERS: Array[StringName] = [TerrainArt.SAND, TerrainArt.DUNE, TerrainArt.PLAIN, TerrainArt.BRUSH]
 const SHORE: StringName = &"Shore"
 const DECALS: StringName = &"Decals"
-## decals/decal_tiles.tres: the tide pool, and the shade corner set whose row 4 starts with a palm's
-## foot shade (design.md K36, K39).
+## decals/decal_tiles.tres: the tide pool, and the shade corner set whose row 4 holds the foot shade of
+## a thing one tile wide and the crown shade, two tiles wide, of a palm or a tree (design.md K36, K39;
+## las-matas-de-verdad).
 const POOL_SOURCE: int = 0
 const SHADE_SOURCE: int = 1
 ## The pebble decals at the foot of a straight rock seam (art-terrain-polish D6), by the rock
 ## cell's own plain mask: the tile whose stones sit in the sand strip that seam leaves.
 const PEBBLE_SOURCE: int = 2
 const PEBBLE_SIDE: Dictionary[int, Vector2i] = {10: Vector2i(0, 0), 5: Vector2i(1, 0), 12: Vector2i(2, 0), 3: Vector2i(3, 0)}
-const PALM_SHADE: Vector2i = Vector2i(0, 4)
+const FOOT_SHADE: Vector2i = Vector2i(0, 4)
+const CROWN_SHADE: Vector2i = Vector2i(1, 4)
 ## Under a shelter (art-prop-polish D5) the shaded cells take the hut shade of decals/shade.png:
 ## one corner set per depth band from the hut's north edge, starting on this row, darkest under the
 ## roof and fading south; a deeper cell takes the last band.
@@ -41,6 +43,8 @@ var size: Vector2i = Vector2i.ZERO
 ## This paint's own copy of the ground, as drawn (la-piedra: the beach may be another terrain).
 var grid: GridTerrain = null
 var pools: Array[Vector2i] = []
+## The pools that lie by rock on the island as it was built (el-hilo-de-arena), whatever the tide covers later.
+var rock_pools: Array[Vector2i] = []
 var palms: Array[Vector2i] = []
 var spots: Array[Vector2i] = []
 ## Whether the shaded cells take the hut shade.
@@ -54,6 +58,8 @@ var tiles: Dictionary[StringName, Dictionary] = {}
 ## Layer name -> the cells whose tile is not the one `after` had there (all of them without one).
 var changed: Dictionary[StringName, Array] = {}
 var depth_bytes: PackedByteArray = PackedByteArray()
+## The shallows drawn as the brackish pond they ring (SeaMask.pond_cells).
+var pond_cells: Dictionary[Vector2i, bool] = {}
 ## The sea mask's RG bytes, two per cell (SeaMask.soft_channels).
 var sea_channels: PackedByteArray = PackedByteArray()
 ## How far each cell is from the land and into the deep, two bytes per cell (SeaMask.shore_channels).
@@ -92,6 +98,7 @@ static func of(ground: GridTerrain, layout: IslandLayoutData, built: IslandLayou
 	if built != null:
 		paint.size = built.size
 		paint.pools = built.tide_pools.duplicate()
+		paint.rock_pools = paint.pools.filter(by_rock.bind(built.terrain))
 		paint.palms = built.palms.duplicate()
 		paint.spots = [built.workbench]
 	else:
@@ -107,7 +114,7 @@ static func of(ground: GridTerrain, layout: IslandLayoutData, built: IslandLayou
 	elif built != null:
 		# IslandLayout.terrain is never written once built (the tide turns its own copy).
 		paint._root = built.terrain
-		paint._clearings = GrowthRule.clearings(built)
+		paint._clearings = GrowthRule.clearings(built, catalog)
 	return paint
 
 
@@ -238,6 +245,7 @@ func _take(before: TerrainPaint) -> void:
 	tiles = before.tiles
 	_still = before._still
 	depth_bytes = before.depth_bytes
+	pond_cells = before.pond_cells
 	sea_channels = before.sea_channels
 	shore_channels = before.shore_channels
 	phase_bytes = before.phase_bytes
@@ -315,8 +323,8 @@ func _work_shore(dirty: Dictionary[Vector2i, bool]) -> void:
 	phase_bytes = SeaMask.phase_bytes(art_key, size, grid, pools, shore)
 
 
-# Tide pools, then the shade of shaded cells as a corner set, then a foot shade under each palm,
-# the workbench and each tree whose cell holds no decal yet, then the pebbles. The raft and its site cast
+# Tide pools, then the shade of shaded cells as a corner set, then a crown shade under each palm,
+# a foot shade under the workbench and a crown shade under each tree whose cell holds no decal yet, then the pebbles. The raft and its site cast
 # their own WIDE drop shadow from their look (art-terrain-polish D3), so no decal lies under them.
 # Only the pebbles read the terrain, so only they follow a change.
 func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
@@ -333,7 +341,7 @@ func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
 				_clear(DECALS, cell)
 		return
 	for pool: Vector2i in pools:
-		_put(DECALS, pool, Vector3i(POOL_SOURCE, 0, 0))
+		_put(DECALS, pool, Vector3i(POOL_SOURCE, int(rock_pools.has(pool)), 0))
 	for cell: Vector2i in grid.shaded:
 		if not pools.has(cell):
 			if sheltered:
@@ -345,10 +353,11 @@ func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
 			_put(DECALS, cell, Vector3i(SHADE_SOURCE, mask % TerrainArt.COLUMNS, mask / TerrainArt.COLUMNS))
 	for foot: Vector2i in palms + spots:
 		if foot.x >= 0 and not into.has(foot):
-			_put(DECALS, foot, Vector3i(SHADE_SOURCE, PALM_SHADE.x, PALM_SHADE.y))
+			var shade: Vector2i = CROWN_SHADE if palms.has(foot) else FOOT_SHADE
+			_put(DECALS, foot, Vector3i(SHADE_SOURCE, shade.x, shade.y))
 	for foot: Vector2i in growth:
 		if growth[foot].z > 0 and not into.has(foot):
-			_put(DECALS, foot, Vector3i(SHADE_SOURCE, PALM_SHADE.x, PALM_SHADE.y))
+			_put(DECALS, foot, Vector3i(SHADE_SOURCE, CROWN_SHADE.x, CROWN_SHADE.y))
 	for cell: Vector2i in grid.cells:
 		var side: Vector2i = _pebble_side(cell, grid, pools)
 		if side.x >= 0 and has_pebbles(art_key, cell) and not into.has(cell):
@@ -356,13 +365,14 @@ func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
 
 
 func _work_sea(dirty: Dictionary[Vector2i, bool]) -> void:
-	if _after == null:
-		depth_bytes = SeaMask.depth_bytes(size, grid)
+	pond_cells = SeaMask.pond_cells(grid)
+	if _after == null or pond_cells != _after.pond_cells:
+		depth_bytes = SeaMask.depth_bytes(size, grid, pond_cells)
 	else:
 		depth_bytes = _after.depth_bytes.duplicate()
 		for cell: Vector2i in dirty:
 			if cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y:
-				depth_bytes[cell.y * size.x + cell.x] = SeaMask.step_at(cell, grid)
+				depth_bytes[cell.y * size.x + cell.x] = SeaMask.step_at(cell, grid, pond_cells)
 	var land: Array[Vector2i] = []
 	for cell: Vector2i in grid.cells:
 		if TerrainArt.depth_step(grid.cells[cell]) < 0:
@@ -375,19 +385,31 @@ func _work_sea(dirty: Dictionary[Vector2i, bool]) -> void:
 	sea_channels = SeaMask.soft_channels(depth_bytes, size, float(IslandLayout.TILE))
 
 
+## Whether a tide pool lies against rock: a ring of stones is its rim there, and a wet lip of sand on a beach.
+static func by_rock(pool: Vector2i, terrain: GridTerrain) -> bool:
+	for step: Vector2i in TerrainArt.LINK_SIDES.values():
+		if terrain.terrain_at(pool + step) == DataEnums.Terrain.ROCK:
+			return true
+	return false
+
+
 ## Whether a cell on a straight rock seam carries pebbles, by its hash.
 static func has_pebbles(key: StringName, cell: Vector2i) -> bool:
 	return (TerrainArt.cell_hash(key, cell) >> 3) & 1 == 0
 
 
 # The pebble tile for a rock cell on a straight inland seam (its sand whole, its own plain mask
-# one straight edge): the one that sits in the sand strip the seam leaves; (-1, -1) otherwise.
+# one straight edge): the one that sits in the sand strip the seam leaves; (-1, -1) otherwise, and
+# where a vein of the rock runs out across that strip (el-hilo-de-arena).
 static func _pebble_side(cell: Vector2i, terrain: GridTerrain, tide_pools: Array[Vector2i]) -> Vector2i:
 	if terrain.terrain_at(cell) != DataEnums.Terrain.ROCK:
 		return Vector2i(-1, -1)
 	if TerrainArt.corner_mask(TerrainArt.SAND, cell, terrain, tide_pools) != TerrainArt.FULL:
 		return Vector2i(-1, -1)
-	return PEBBLE_SIDE.get(TerrainArt.corner_mask(TerrainArt.PLAIN, cell, terrain, tide_pools), Vector2i(-1, -1))
+	var own: int = TerrainArt.corner_mask(TerrainArt.PLAIN, cell, terrain, tide_pools)
+	if TerrainArt.links(TerrainArt.PLAIN, cell, own, terrain, tide_pools) != 0:
+		return Vector2i(-1, -1)
+	return PEBBLE_SIDE.get(own, Vector2i(-1, -1))
 
 
 ## The hut-shade tile of the shaded cell `cell` under a shelter (art-prop-polish D5): the band of its

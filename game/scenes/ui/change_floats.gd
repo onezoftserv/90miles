@@ -20,11 +20,16 @@ const HOLD_SHARE: float = 0.6
 const TAG_NAME: StringName = &"NameTag"
 ## The HUD's width (ui-shell "HUD layout").
 const VIEW_WIDTH_PX: float = 640.0
+const VIEW_HEIGHT_PX: float = 360.0
+## cada-letrero-en-su-sitio: the space between the body's feet and the floats that rise under it.
+const UNDER_GAP_PX: float = 2.0
 
 ## The run's session (its players), or null.
 var session: CoopSession = null
 ## Maps a point of the world's canvas into the HUD (RunHud.world_to_hud).
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
+## cada-letrero-en-su-sitio: the HUD's windows, which a float is not drawn over (RunHud.panel_rects).
+var avoid: Callable = func() -> Array[Rect2]: return []
 ## Nothing shows while a screen is over the run.
 var screen_shown: bool = false:
 	set(value):
@@ -52,9 +57,11 @@ func _process(delta: float) -> void:
 func bind(run_session: CoopSession) -> void:
 	if is_instance_valid(session) and session.item_handed.is_connected(_on_item_handed):
 		session.item_handed.disconnect(_on_item_handed)
+		session.item_tossed.disconnect(_on_item_tossed)
 	session = run_session
 	if is_instance_valid(session):
 		session.item_handed.connect(_on_item_handed)
+		session.item_tossed.connect(_on_item_tossed)
 	for followed: _Followed in _bodies.values():
 		followed.free_floats()
 	_bodies.clear()
@@ -141,6 +148,13 @@ func _on_item_handed(from_peer: int, to_peer: int, item_id: StringName) -> void:
 	float_over(session.body(to_peer), _text.line(&"give_float", locale) % item_name, HudStyle.CREAM)
 
 
+# ahi-te-va: only whoever caught it reads "+1 <item>"; over the thrower stands what they call out.
+func _on_item_tossed(_from_peer: int, to_peer: int, item_id: StringName, caught: bool) -> void:
+	var item_name: String = PlantLooks.name_of(item_id, session, locale) if caught and is_instance_valid(session) else ""
+	if not item_name.is_empty():
+		float_over(session.body(to_peer), _text.line(&"give_float", locale) % item_name, HudStyle.CREAM)
+
+
 func _label(player: PlayerBody, text: String) -> Label:
 	var followed: _Followed = _bodies.get(player.get_instance_id()) if is_instance_valid(player) else null
 	if followed == null:
@@ -200,7 +214,7 @@ func _move(followed: _Followed, delta: float) -> void:
 	var canvas: Transform2D = followed.player.get_global_transform_with_canvas()
 	var anchor: Vector2 = to_hud.call(canvas.origin)
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
-	top.y = _over_words(followed, Vector2(anchor.x, roundf(top.y)))
+	top.y = _over_words(followed, Vector2(anchor.x, roundf(top.y)), roundf(anchor.y))
 	for item: _Float in followed.floats:
 		var t: float = clampf(item.age_s / _tuning.float_s, 0.0, 1.0)
 		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * rise_at(t))
@@ -220,15 +234,16 @@ static func left_of(center: float, width: float) -> float:
 
 
 # por-encima-de-lo-dicho: where the floats of `followed` start from: `foot` (HUD pixels), or over the
-# speech bubbles and the interact prompt that stand where the floats would be drawn. With no room for the
-# floats over the words they stay on the body, where they can still be read.
-func _over_words(followed: _Followed, foot: Vector2) -> float:
+# speech bubbles, the interact prompt and (cada-letrero-en-su-sitio) the HUD's windows that stand where the
+# floats would be drawn. With no room for the floats over the words they rise from under the body, to its
+# feet at `feet_y`; and with words there too they stay on the body.
+func _over_words(followed: _Followed, foot: Vector2, feet_y: float) -> float:
 	var wide: float = 0.0
 	var tall: float = 0.0
 	for item: _Float in followed.floats:
 		wide = maxf(wide, item.label.size.x)
 		tall = maxf(tall, HEAD_GAP_PX + item.lift_px + _tuning.float_rise_px + item.label.size.y)
-	var words: Array[Rect2] = _words()
+	var words: Array[Rect2] = written()
 	var y: float = foot.y
 	# Over one of them the next may be in the way.
 	for _pass: int in words.size():
@@ -238,11 +253,18 @@ func _over_words(followed: _Followed, foot: Vector2) -> float:
 			break
 		for plate: Rect2 in covered:
 			y = minf(y, floorf(plate.position.y))
-	return y if y >= tall else foot.y
+	if y >= tall:
+		return y
+	var under: float = feet_y + UNDER_GAP_PX + tall
+	var below := Rect2(left_of(foot.x, wide), under - tall, wide, tall)
+	if below.end.y <= VIEW_HEIGHT_PX and not words.any(func(plate: Rect2) -> bool: return plate.intersects(below)):
+		return under
+	return foot.y
 
 
-# What is written over the world now, in HUD pixels.
-func _words() -> Array[Rect2]:
+## What is written over the world now, in HUD pixels: every speech bubble, the interact prompt and the
+## HUD's windows the floats keep clear of. Whatever else is drawn over the world asks it too.
+func written() -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
 		var bubble := node as SpeechBubble
@@ -254,6 +276,7 @@ func _words() -> Array[Rect2]:
 		var prompt := node as InteractPrompt
 		if prompt != null and prompt.is_visible_in_tree():
 			found.append(prompt.prompt_rect())
+	found.append_array(avoid.call())
 	return found
 
 

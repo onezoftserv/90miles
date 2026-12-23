@@ -45,6 +45,14 @@ const STANDARD_PATH: String = "res://assets/art/terrain/terrain_art.tres"
 ## at column k % 4, row slope_row + k / 4. A layer with none keeps its square corners.
 @export var slope_layers: Array[StringName] = []
 @export var slope_row: int
+## el-hilo-de-arena: the layers whose sheets hold the thin pieces (TerrainArt.THIN_PIECES), and their first row:
+## piece k is at column k % 4, row thin_row + k / 4. A layer with none draws a strip one cell wide as islets.
+@export var thin_layers: Array[StringName] = []
+@export var thin_row: int
+## el-hilo-de-arena: the source with the thin pieces of each plain ground (DataEnums.Terrain): piece k at column
+## k, the corner mask of the sand under it as the row. A source for each, because Godot reads a source of many
+## tiles slowly; a ground with none draws a strip one cell wide as islets.
+@export var plain_thin_sources: Dictionary[int, int] = {}
 ## monte-adentro: how the inside of some grounds is drawn, one entry a ground at most; a ground with
 ## none keeps its layer's full tile.
 @export var inland: Array[InlandLook] = []

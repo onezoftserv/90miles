@@ -15,7 +15,8 @@ const MAX_CHARACTERS: int = 120
 ## los-remos: and the lighthouse keeper's rowboat (`bote_remos`). el-bote-amarrado: and the storm key
 ## family's boat (`bote_familia`).
 ## la-chalupa: and the guard's dinghy (`chalupa`).
-const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"tabla", &"almendron", &"esperanza_ii", &"esperanza_nasas", &"esquife", &"bote_remos", &"bote_familia", &"chalupa", &"other"]
+## con-los-brazos: and whoever swam in from what broke under them (`wrecked`, no route of its own).
+const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"tabla", &"almendron", &"esperanza_ii", &"esperanza_nasas", &"esquife", &"bote_remos", &"bote_familia", &"chalupa", &"wrecked", &"other"]
 const SWEARS: Array[String] = ["coño", "cojones", "carajo", "pinga", "mierda", "singao", "cabrón", "me cago"]
 
 var _lines: DeathLines
@@ -82,7 +83,7 @@ func test_every_route_has_its_own_lines() -> void:
 
 func test_every_state_but_other_is_a_route() -> void:
 	for state: StringName in STATES:
-		if state != &"other":
+		if state != &"other" and state != RunSummary.WRECKED:
 			assert_true(GameState.content.has_entry(&"routes", state), "%s is a route" % state)
 
 

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
 [ext_resource type="Script" path="res://scripts/data/generator_data.gd" id="3_generator"]
 [ext_resource type="Script" path="res://scripts/light/light_kind.gd" id="4_light"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_climb"]
 script = ExtResource("2_effect")
@@ -33,8 +34,14 @@ fuel_in_hand = true
 start_flag = &"faro_prendido"
 variant_id = &"apagado"
 exhaust = false
-lamp_offset = Vector2(0, -63)
+lamp_offset = Vector2(0, -143)
 started_id = &"great_lamp"
+
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"tower_moan"
+calm_db = -8.0
+hear_tiles = 14.0
 
 [resource]
 script = ExtResource("1_poi")
@@ -52,3 +59,4 @@ rows_behind = 4
 harvest_effects = Array[ExtResource("2_effect")]([SubResource("Resource_climb")])
 vantage = 2
 generator = SubResource("Resource_lamp")
+voice = SubResource("Resource_voice")

@@ -6,7 +6,7 @@ extends Node
 ## Master bus. It reports every sound it plays (sfx_played, loop_level_set), so checks read what was
 ## asked for without an audio device. It never reads or writes game state, and its random pitch has
 ## its own generator. Its players keep the default pausable mode, so the solo pause freezes the sea
-## with the world.
+## with the world; the menus' few voices (play_ui) go on.
 
 ## A one-shot was played.
 signal sfx_played(id: StringName)
@@ -27,6 +27,9 @@ var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var _rng := RandomNumberGenerator.new()
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
+# los-avisos: the menus' own voices, and whether the play under way is theirs.
+var _ui_voices: Array[AudioStreamPlayer] = []
+var _for_ui: bool = false
 var _last_voice: AudioStreamPlayer = null
 var _last_played_s: Dictionary[StringName, float] = {}
 var _warned: Array[StringName] = []
@@ -60,8 +63,9 @@ func _process(delta: float) -> void:
 ## Plays the one-shot `id` at its bank level plus `db_offset`. An empty id does nothing; an id the
 ## bank does not list, or a loop's id, does nothing and warns once. Requests inside the id's repeat
 ## interval play once. `take` names one of the sound's takes (0 its own file), for a voice's syllable
-## (Habladera); left out, it is any but the one just heard.
-func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1) -> void:
+## (Habladera); left out, it is any but the one just heard. `guard` counts the repeat interval under another
+## name (los-pasos-ajenos: a friend's step never takes the place of one's own).
+func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1, guard: StringName = &"") -> void:
 	if id == &"":
 		return
 	var sound: SoundData = bank.entry(id) if bank != null else null
@@ -69,9 +73,10 @@ func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1) -> void:
 		_warn_once(id, "is not a one-shot in the sound bank")
 		return
 	var now: float = clock.call()
-	if _last_played_s.has(id) and now - _last_played_s[id] < sound.min_interval_s:
+	var key: StringName = id if guard.is_empty() else guard
+	if _last_played_s.has(key) and now - _last_played_s[key] < sound.min_interval_s:
 		return
-	_last_played_s[id] = now
+	_last_played_s[key] = now
 	var voice: AudioStreamPlayer = _take_voice()
 	voice.stream = _next_take(sound) if take < 0 else _take_of(sound, take)
 	voice.bus = AudioBuses.name_of(sound.bus)
@@ -80,6 +85,14 @@ func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1) -> void:
 	voice.play()
 	_last_voice = voice
 	sfx_played.emit(id)
+
+
+## los-avisos: plays the one-shot `id` as play_sfx does (`pitch` times its pitch), on voices the solo pause does not
+## freeze: the menus are heard over a run that waits.
+func play_ui(id: StringName, pitch: float = 1.0) -> void:
+	_for_ui = true
+	play_sfx_at(id, 0.0, 0.0, pitch)
+	_for_ui = false
 
 
 # las-tomas: the file this play is: any of the sound's takes but the one just heard.
@@ -101,10 +114,10 @@ func _take_of(sound: SoundData, number: int) -> AudioStream:
 ## centre, 1 right) and at `pitch` times its own pitch (its bank spread still applies). A sound off
 ## centre plays on its bus's side bus, whose one panner is turned here, so two sounds of a bus placed at
 ## once share the later side.
-func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0, take: int = -1) -> void:
+func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0, take: int = -1, guard: StringName = &"") -> void:
 	var before: AudioStreamPlayer = _last_voice
 	_last_voice = null
-	play_sfx(id, db_offset, take)
+	play_sfx(id, db_offset, take, guard)
 	var voice: AudioStreamPlayer = _last_voice
 	if voice == null:
 		_last_voice = before
@@ -319,14 +332,42 @@ func warned_ids() -> Array[StringName]:
 # --- inside ----------------------------------------------------------------------------------------
 
 func _take_voice() -> AudioStreamPlayer:
+	if _for_ui:
+		return _take_ui_voice()
 	if _voices.size() < AudioBuses.VOICES:
 		var voice := AudioStreamPlayer.new()
 		voice.name = "Voice%d" % _voices.size()
 		add_child(voice)
 		_voices.append(voice)
 		return voice
+	# los-avisos: a voice that has finished, before one still being heard; then the one that began first.
+	for offset: int in _voices.size():
+		var index: int = (_next_voice + offset) % _voices.size()
+		if not _voices[index].playing:
+			_next_voice = (index + 1) % _voices.size()
+			return _voices[index]
 	var reused: AudioStreamPlayer = _voices[_next_voice]
-	_next_voice = (_next_voice + 1) % AudioBuses.VOICES
+	_next_voice = (_next_voice + 1) % _voices.size()
+	reused.stop()
+	return reused
+
+
+func _take_ui_voice() -> AudioStreamPlayer:
+	if _ui_voices.size() < AudioBuses.UI_VOICES:
+		var voice := AudioStreamPlayer.new()
+		voice.name = "UiVoice%d" % _ui_voices.size()
+		voice.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(voice)
+		_ui_voices.append(voice)
+		return voice
+	# One that has finished first, as the run's.
+	for voice: AudioStreamPlayer in _ui_voices:
+		if not voice.playing:
+			_ui_voices.erase(voice)
+			_ui_voices.append(voice)
+			return voice
+	var reused: AudioStreamPlayer = _ui_voices.pop_front()
+	_ui_voices.append(reused)
 	reused.stop()
 	return reused
 

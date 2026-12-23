@@ -47,3 +47,4 @@ windup_s = 3.0
 state_sound_ids = Dictionary[StringName, StringName]({
 &"DIVE": &"gull_squawk"
 })
+windup_sound_id = &"gulp_wings"

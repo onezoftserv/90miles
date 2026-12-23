@@ -10,8 +10,9 @@ extends Node
 const NAME: StringName = &"AvionetaView"
 const ENGINE: StringName = &"plane_engine"
 const TILE: float = 16.0
-const FRAME := Vector2i(64, 24)
+const FRAME := Vector2i(96, 64)
 const FRAMES: int = 2
+const SHADOW_HALF: Vector2 = Vector2(34.0, 6.0)
 const FRAME_S: float = 0.05
 ## Over everything on the island but the rain (RainOverlay is 10); the shadows under the bodies.
 const BODY_Z: int = 9
@@ -115,8 +116,8 @@ func _own_player_at() -> Vector2:
 	var session := CoopSession.of(keeper) if is_instance_valid(keeper) else null
 	if session == null or not session.is_inside_tree():
 		return Vector2.INF
-	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
-	return body.position if body != null else Vector2.INF
+	var ear: Variant = EarSpot.at(session, session.multiplayer.get_unique_id())
+	return session.to_local(ear as Vector2) if ear != null else Vector2.INF
 
 
 func _ask_engine(level: float, side: float) -> void:
@@ -136,7 +137,8 @@ func _draw_shadow() -> void:
 	if ground == Vector2.INF or tuning.shadow == null:
 		return
 	var size: Vector2 = tuning.shadow.get_size()
-	_shadow.draw_texture(tuning.shadow, (ground - size * 0.5).floor())
+	# barcos-de-verdad: as long as the plane that throws it; the box's is the drop shadow's own.
+	HullShadow.draw_on(_shadow, ground, SHADOW_HALF)
 	if box_height() >= 0.0:
 		_shadow.draw_texture_rect(tuning.shadow, Rect2((keeper.flight.point - size * 0.25).floor(), (size * 0.5).floor()), false)
 

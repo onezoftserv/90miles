@@ -104,6 +104,7 @@ var _dive: WeakRef = null
 ## cada-cayo-suena: this peer's phase of the day; tests replace it.
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
 var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
+var norte_source: Callable = func() -> int: return WeatherManager.sky.norte
 # Seconds until each speaking place is heard again (instance id of its PlaceVoice's owner -> seconds).
 var _gaps: Dictionary[int, float] = {}
 var _dice := RandomNumberGenerator.new()
@@ -191,16 +192,17 @@ func _step_swell() -> void:
 		_landed[index] = true
 		_play_side(tuning.swell_crash_id, _beat(crossing, index))
 		var swept: Array = crossing.swell.landed[index]
-		if swept.has(local_peer):
+		if swept.has(EarSpot.peer(session, local_peer)):
 			_play(tuning.swell_swept_id)
 
 
 ## The live crossing this peer's player rides, or null (on an island).
 func riding() -> Crossing:
+	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing
 		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() \
-				and crossing.peers().has(local_peer) and crossing.rider_state(local_peer) != Crossing.Rider.DEAD:
+				and crossing.peers().has(ear_peer) and crossing.rider_state(ear_peer) != Crossing.Rider.DEAD:
 			return crossing
 	return null
 
@@ -486,7 +488,7 @@ func _on_plate_gave(cell: Vector2i, peer: int) -> void:
 	if peer == 0:
 		return
 	_place(_deck.get_ref().tuning.break_sound, IslandLayout.cell_center(cell))
-	if peer == local_peer:
+	if peer == EarSpot.peer(session, local_peer):
 		_play(tuning.swell_swept_id)
 
 
@@ -557,7 +559,7 @@ static func tidal_cells(keeper: TideKeeper) -> Array[Vector2i]:
 
 
 func _in_chamber(keeper: TideKeeper) -> bool:
-	var body: PlayerBody = session.body(local_peer)
+	var body: PlayerBody = EarSpot.body(session, local_peer)
 	return is_instance_valid(body) and not body.meters.dead and keeper.chamber.has(body.cell())
 
 
@@ -661,10 +663,10 @@ func _speak(key: int, voice: PlaceVoice, at: Vector2, delta: float, from: Varian
 			_place(voice.sound_id, at, level_db + linear_to_db(reach))
 
 
-# la-candela-y-el-ciclon: whether a wind blows on the island now (a breeze, a squall, a hurricane).
+# la-candela-y-el-ciclon: whether a wind blows on the island now (a breeze, a squall, a hurricane, the norte).
 func _windy() -> bool:
 	var weather: StringName = weather_source.call()
-	return RunAmbience.is_squall(weather, _sounds()) or RunAmbience.is_breeze(weather, _sounds())
+	return int(norte_source.call()) > 0 or RunAmbience.is_squall(weather, _sounds()) or RunAmbience.is_breeze(weather, _sounds())
 
 
 func _is_loop(id: StringName) -> bool:
@@ -693,8 +695,7 @@ func _ask_hum(hum: StringName, level: float, side: float) -> void:
 
 ## Where this peer listens from: its player, else nowhere (null).
 func ear() -> Variant:
-	var body: PlayerBody = session.body(local_peer)
-	return body.global_position if is_instance_valid(body) else null
+	return EarSpot.at(session, local_peer)
 
 
 func _place(id: StringName, at: Vector2, db_offset: float = 0.0, pitch: float = 1.0, take: int = -1) -> void:
