@@ -239,11 +239,13 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		standing.append([] if tag == READING_TAG else look)
 		if peer_id != own_id:
 			_friends.append([called, look[0], look[1]])
-		elif look[0] != _own_slot or look[1] != _own_look:
+			continue
+		# Each time, also as it was: a look picked and given back forgets the host's (PintaScreen._keep), which may be the same.
+		if pinta_screen != null:
+			pinta_screen.sit(look[0], look[1])
+		if look[0] != _own_slot or look[1] != _own_look:
 			_own_slot = look[0]
 			_own_look = look[1]
-			if pinta_screen != null:
-				pinta_screen.sit(_own_slot, _own_look)
 			_refresh_oficio()
 	if pinta_screen != null:
 		pinta_screen.meet(_friends)

@@ -9,16 +9,16 @@ Four players, in four windows and in both languages, looked for each other for a
 - **The map had one dark pin for all of them.** With three friends on the island it did not say whose was which.
 - **The crew list was in another order on every screen,** so "the second one" was a different friend for each player.
 - **On the raft the four stood 8 px apart** and the two in front hid the one behind them.
-- **Names.** "jose" and "José" both went aboard as they were. "José Luis" and "José Ángel" were both "José" on their arrows, and Yuni, Yoel and Yanet were all "Y". A name copied with its accent in a separate piece drew an empty box. A player called "Salir" read "Leave" on an English screen.
+- **Names.** "jose" and "José" both went aboard as they were. "José Luis" and "José Ángel" were both "José" on their arrows, and Yuni, Yoel and Yanet were all "Y". A name copied with its accent in a separate piece drew an empty box. A player called "Salir" read "Exit" on an English screen.
 - **With a controller, Down from "Tu pinta" landed on "Cerrar partida",** one press away from sending everybody home.
 
 ## What Changes
-- Whoever picked no look never gets a friend's hair: the host deals their usual look with another one. A look somebody picked is never changed; "Tu pinta" shows the friends aboard and says whose hair one has.
+- Whoever picked no look is dealt no friend's hair: the host deals their usual look with another one. A look somebody picked is never changed; "Tu pinta" shows the friends aboard and says whose hair one has.
 - Each friend keeps their place, and with it their colour, for as long as the party lasts and the next time they play with the same host.
 - A friend who cannot be told by their clothes (in the water with another friend about, in the dark of an island, in the fog) has their name over their head, in their colour. So does a dead friend's crab.
 - The map marks each friend with the square of the crew list, and its legend says their names.
 - The crew list, the lobby's raft and the legend go by the same order on every screen. A small arrow says which figure in the lobby is one's own.
-- The party starts a crossing further apart, as far as a worn raft has boards.
+- The party starts a crossing further apart, as far as a worn raft has boards; whoever comes aboard at sea stands where there is most room, and the companions sit further out.
 - Two names that differ only in accents or capitals are told apart by a number. A name cut short never reads the same for two friends. Accents in separate pieces are put together. No name is translated.
 - In the lobby, Down goes to "Empezar viaje".
 

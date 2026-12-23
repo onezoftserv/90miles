@@ -9,5 +9,6 @@
 - [x] 7. One order for the crew list (`run_hud.gd`)
 - [x] 8. The party apart on the raft (`crossing.gd`)
 - [x] 9. Names: the same but for an accent, cut short, in pieces, a menu's word (`game_settings.gd`, `short_names.gd`, `teammate_pointers.gd`)
-- [x] 10. Tests, with exactly 1 player too (`test_cual_es_cual.gd`, `test_cual_es_cual_net.gd`, `test_cual_es_cual_solo.gd`)
+- [x] 10. Tests, with exactly 1 player too (`test_cual_es_cual.gd`, `test_cual_es_cual_net.gd`, `test_cual_es_cual_solo.gd`, `test_cual_es_cual_evenings_net.gd`)
 - [x] 11. The four windows again, by key and with a controller, into a second trip
+- [x] 12. What a second reader found: a friend who joins late or whose host closes the window is remembered, a kept trip knows the friends of other evenings and its host's own pick, names at sea, no two names alike in the legend, "Tu pinta" on a phone with friends, who comes aboard at sea and the companions' seats clear of a full row

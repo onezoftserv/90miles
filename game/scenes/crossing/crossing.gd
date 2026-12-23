@@ -489,8 +489,11 @@ func has_room() -> bool:
 func take_on(peer: int) -> void:
 	if finished or _peers.has(peer):
 		return
+	var spot: Vector2 = _clear_spot()
 	_peers.append(peer)
 	_enter_rider(peer, _peers.size() - 1)
+	if body_of(peer) != null and vessel_of(peer).has_integrity() and not is_board_route():
+		body_of(peer).global_position = spot
 	_dirty = true
 
 
@@ -1228,7 +1231,7 @@ func bring_aboard(peer: int) -> void:
 	var body := body_of(peer)
 	if body == null or rider_state(peer) != Rider.IN_WATER or not vessel_of(peer).intact():
 		return
-	body.global_position = _spot(_peers.find(peer))
+	body.global_position = _clear_spot() if _peers.size() > 1 and not is_board_route() else _spot(_peers.find(peer))
 	_set_state(peer, Rider.ABOARD)
 
 
@@ -2381,6 +2384,24 @@ func _deck_cells() -> Rect2i:
 
 func _deck_spot(index: int) -> Vector2:
 	return deck_center() + Vector2(_apart(index), 0.0)
+
+
+# cual-es-cual: the place of the riders' row that is furthest from everybody aboard now: where somebody who turns up at
+# sea, or climbs back, hides nobody. The rest are no longer where they began, nor as many.
+func _clear_spot() -> Vector2:
+	var best: float = 0.0
+	var room: float = -1.0
+	for x: int in range(-int(PARTY_ROW_PX / 2.0), int(PARTY_ROW_PX / 2.0) + 1):
+		var nearest: float = INF
+		for peer: int in _peers:
+			var body: PlayerBody = body_of(peer)
+			if body != null and rider_state(peer) in [Rider.ABOARD, Rider.TIED]:
+				nearest = minf(nearest, body.global_position.distance_to(deck_center() + Vector2(x, 0.0)))
+		# The nearest to the middle, of those as good.
+		if nearest > room + 0.01 or is_equal_approx(nearest, room) and absf(x) < absf(best):
+			best = x
+			room = nearest
+	return deck_center() + Vector2(best, 0.0)
 
 
 # How far from the middle rider slot `index` starts. cual-es-cual: a party in a row round the middle, or the two in

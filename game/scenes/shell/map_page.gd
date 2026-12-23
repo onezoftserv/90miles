@@ -26,6 +26,7 @@ const MATE: String = "mate_"
 const MATE_PX: int = 8
 ## The most glyphs of a friend's name in the legend; the widest has only its first letters where all do not fit.
 const MATE_GLYPHS: int = 8
+const MATE_GLYPHS_LEAST: int = 4
 const LEGEND_GAP_PX: float = 9.0
 const LEGEND_MARK_GAP_PX: float = 3.0
 const LEGEND_FONT_PX: int = 8
@@ -373,15 +374,16 @@ func legend_words() -> Dictionary[StringName, String]:
 	var said: Dictionary[StringName, String] = {}
 	for kind: StringName in legend():
 		said[kind] = word_of(kind)
-	var whole: Array[StringName] = mates()
-	var letters: PackedStringArray = ShortNames.letters_of(_mates_names())
-	var shorter: Dictionary[StringName, String] = {}
-	for i: int in whole.size():
-		shorter[whole[i]] = letters[i].left(MATE_GLYPHS)
-	while not whole.is_empty() and _legend_px(said) > _legend.size.x:
-		whole.sort_custom(func(a: StringName, b: StringName) -> bool: return _words_px(said[a]) < _words_px(said[b]))
-		var widest: StringName = whole.pop_back()
-		said[widest] = shorter[widest]
+	for glyphs: int in range(MATE_GLYPHS, MATE_GLYPHS_LEAST - 1, -1):
+		var whole: Array[StringName] = mates()
+		var marks: PackedStringArray = ShortNames.marks_of(_mates_names(), glyphs)
+		var shorter: Dictionary[StringName, String] = {}
+		for i: int in whole.size():
+			shorter[whole[i]] = marks[i]
+		while not whole.is_empty() and _legend_px(said) > _legend.size.x:
+			whole.sort_custom(func(a: StringName, b: StringName) -> bool: return _words_px(said[a]) < _words_px(said[b]))
+			var widest: StringName = whole.pop_back()
+			said[widest] = shorter[widest]
 	return said
 
 

@@ -29,6 +29,7 @@ const ROUTE_WORDS_Y: float = 1.0
 const DEADZONE: int = 8
 ## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
 const FIGURE_SCALE: float = 6.0
+const FIGURE_SCALE_BESIDE: float = 5.0
 ## What a finger presses or writes in, by the name of its class in the theme, a pale row among them.
 const PRESSED: Array[StringName] = [&"Button", RecuerdosScreen.LOCKED_LOOK, &"OptionButton", &"CheckBox", &"LineEdit"]
 ## The bar beside a list with more than it shows.
@@ -204,7 +205,10 @@ static func _oficio(screen: OficioScreen) -> void:
 
 static func _pinta(screen: PintaScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
-	screen.size_mirror(FIGURE_SCALE)
+	# cual-es-cual: the row of friends aboard takes some of the mirror's height.
+	var mirror := func() -> void: screen.size_mirror(FIGURE_SCALE_BESIDE if screen.friends_row.visible else FIGURE_SCALE)
+	screen.friends_row.visibility_changed.connect(mirror)
+	mirror.call()
 	# One press goes on to the next, as a click does; the arrows at the sides go both ways. They are
 	# buttons of their own here, so the row draws none.
 	for row: int in screen.rows().size():

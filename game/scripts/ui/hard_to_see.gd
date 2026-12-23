@@ -20,11 +20,13 @@ static func is_so(session: CoopSession, viewer: int, friend: PlayerBody) -> bool
 	return own != null and not own.meters.dead and FogOverlay.hides(WeatherManager.sky, own.global_position, friend.global_position)
 
 
-# How many others there are to take one for another.
+# How many others there are to take one for another: those on the same side of the water as the viewer, for whoever set
+# out on a crossing is away from the island (CoopSession.has_left) till its end.
 static func _friends(session: CoopSession, viewer: int) -> int:
 	var count: int = 0
 	for peer_id: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer_id)
-		if peer_id != viewer and body != null and not body.meters.dead and not session.has_left(peer_id):
+		if peer_id != viewer and body != null and not body.meters.dead and not body.left_island \
+				and session.has_left(peer_id) == session.has_left(viewer):
 			count += 1
 	return count

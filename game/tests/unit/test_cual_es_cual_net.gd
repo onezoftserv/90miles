@@ -1,5 +1,5 @@
 extends GutTest
-## cual-es-cual (coop-networking "Looks in the lobby", "A place aboard is kept", art-pass "Player look slots"), a host
+## cual-es-cual (coop-networking "Looks in the lobby", "Each friend keeps their place", art-pass "Player look slots"), a host
 ## and clients over ENet on localhost (NetHarness): a friend who leaves the lobby changes nobody else, comes back as
 ## who they were, tonight or another night, and the run spawns everybody as the lobby showed them.
 
@@ -89,7 +89,7 @@ func test_another_night_each_has_the_place_they_had() -> void:
 	var before: Dictionary[String, int] = {ids["Papo"].id: 2, ids["Dayana"].id: 1, ids["Tito"].id: 2}
 	net.add_host(func(session: CoopSession) -> void:
 		_as("Yuni").call(session)
-		session.looks_away.assign(before), true, true)
+		session.looks_before.assign(before), true, true)
 	await _join("Dayana")
 	await _join("Papo")
 	await _settled({"Yuni": 0, "Papo": 2, "Dayana": 1} as Dictionary[String, int], "whatever the order they come in")

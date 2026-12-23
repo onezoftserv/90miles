@@ -161,12 +161,13 @@ func _reached(landing: Dictionary) -> Dictionary:
 	}
 
 
-# What `body`'s player has now.
+# What `body`'s player has now. cual-es-cual: the look they picked and not the one the host dealt, which another
+# evening may deal another way.
 func _row(body: PlayerBody) -> Dictionary:
 	var id: String = _id(body)
 	return {
 		"name": travel.session.player_name(travel.session.peer_of(body)), "hash": travel.session.player_hash_of(id),
-		"key": PartySave.key_of(id), "pinta": body.pinta, "look": body.look_slot, "dead": body.meters.dead, "cause": body.meters.death_cause,
+		"key": PartySave.key_of(id), "pinta": travel.session.pinta_of(travel.session.peer_of(body)), "look": body.look_slot, "dead": body.meters.dead, "cause": body.meters.death_cause,
 		"captive": false, "state": RunSnapshot.take_own(travel, body), "bag": RunSnapshot.stacks_out(body.inventory.slots),
 	}
 

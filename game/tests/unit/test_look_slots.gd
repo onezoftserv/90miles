@@ -75,7 +75,7 @@ func test_a_solo_player_is_slot_0() -> void:
 	assert_same(_look_of(body).look_data, art.look_for_slot(0), "and draws slot 0's look")
 
 
-func test_joiners_take_the_lowest_free_slot_and_a_removed_one_frees_its_slot() -> void:
+func test_joiners_take_the_lowest_free_slot_and_a_removed_ones_waits_while_it_can() -> void:
 	var host := net.add_host(_island)
 	assert_eq(_slot(host, CoopSession.HOST_ID), 0, "the host is slot 0")
 	var first := await net.join(_island)
@@ -97,10 +97,17 @@ func test_joiners_take_the_lowest_free_slot_and_a_removed_one_frees_its_slot() -
 	if third == null:
 		return
 	var third_id: int = net.peer_id(third)
-	assert_eq(_slot(host, third_id), 1, "the third client gets the freed slot 1")
+	# cual-es-cual: the first one's waits for them while there is another.
+	assert_eq(_slot(host, third_id), 3, "the third client gets the last slot")
 	assert_eq(_slot(host, second_id), 2, "the second keeps slot 2")
+	var fourth := await net.join(_island)
+	assert_not_null(fourth)
+	if fourth == null:
+		return
+	var fourth_id: int = net.peer_id(fourth)
+	assert_eq(_slot(host, fourth_id), 1, "and a fourth the freed one")
 	assert_true(await net.settle())
-	assert_true(await wait_until(func() -> bool: return _slots_everywhere(third_id, 1) and _slots_everywhere(second_id, 2), TIMEOUT_S), "every peer draws the same slots")
+	assert_true(await wait_until(func() -> bool: return _slots_everywhere(third_id, 3) and _slots_everywhere(second_id, 2) and _slots_everywhere(fourth_id, 1), TIMEOUT_S), "every peer draws the same slots")
 
 
 func test_a_late_joiner_draws_every_body_in_the_hosts_slot() -> void:

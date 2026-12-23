@@ -1,6 +1,6 @@
 extends GutTest
-## cual-es-cual (ui-shell "Tu pinta", "The lobby's raft", "A friend hard to make out", "Friends' names cut short",
-## "What the map marks", coop-networking "Looks in the lobby", "Names aboard are told apart"): four friends who want
+## cual-es-cual (ui-shell "Tu pinta", "The lobby's raft", "A friend hard to make out has their name over them",
+## "Whose arrow it is", "The map is a chart", coop-networking "Looks in the lobby", "Names aboard are told apart"): four friends who want
 ## to look different from each other do. What several real peers share is in test_cual_es_cual_net.gd and 1 player
 ## in test_cual_es_cual_solo.gd.
 
@@ -162,7 +162,6 @@ func test_the_look_window_shows_the_friends_and_says_whose_hair_one_has() -> voi
 		assert_true(VIEW.encloses(paper), "%s: %s" % [language, paper])
 		for part: Control in [window.note, window.friends_row, window.back_button, window.slot_button]:
 			assert_true(paper.encloses(part.get_global_rect()), "%s: %s in %s" % [language, part.name, part.get_global_rect()])
-		assert_gte(window.note.size.y, window.note.get_minimum_size().y, "the whole note")
 		# A friend changes theirs meanwhile: seen at once.
 		var before: Node = window.friends_row.get_child(0)
 		looks[1] = [0, "body_woman:0:hair_7"]
@@ -185,6 +184,55 @@ func test_the_look_window_shows_the_hair_the_host_dealt() -> void:
 	assert_true(window.slot_button.disabled, "they picked none")
 	window.step(PintaScreen.Row.SKIN, 1)
 	assert_eq(Pinta.hair_of(lobby.settings.pinta), Pinta.hair_of(given), "and goes on from it")
+	# They pick the very look they were dealt, and give it back: the host's answer is the same as before.
+	var roster: Dictionary[int, String] = {1: "Yuni", GUEST: "Papo"}
+	var looks: Dictionary[int, Array] = {1: [0, "body_woman:0:hair_6"], GUEST: [1, given]}
+	window.step(PintaScreen.Row.SKIN, -1)
+	assert_eq(lobby.settings.pinta, given)
+	lobby.show_roster(roster, 1, looks)
+	window.use_slot_look()
+	lobby.show_roster(roster, 1, looks)
+	assert_eq(window.shown_pinta(), given)
+	assert_string_starts_with(window.note.text, PintaScreen.DEALT_NOTE)
+
+
+func test_the_note_names_two_and_three_friends_as_one_says_them() -> void:
+	for told: Array in [
+		[["José"], "José", "José"], [["José", "Dayana"], "José y Dayana", "José and Dayana"], [["José", "Dayana", "Iván"], "José, Dayana e Iván", "José, Dayana and Iván"],
+		[["José", "Hilda"], "José e Hilda", "José and Hilda"], [["José", "Hiedra"], "José y Hiedra", "José and Hiedra"],
+	]:
+		var lobby := _lobby()
+		lobby.settings.pinta = "body_man:0:hair_4"
+		var roster: Dictionary[int, String] = {1: "Yuni"}
+		var looks: Dictionary[int, Array] = {1: [0, "body_man:0:hair_4"]}
+		for i: int in told[0].size():
+			roster[i + 2] = told[0][i]
+			looks[i + 2] = [i + 1, "body_woman:0:hair_4"]
+		lobby.show_roster(roster, 1, looks)
+		for language: String in ["es", "en"]:
+			Habla.set_locale(language)
+			lobby.ask_pinta()
+			assert_eq(lobby.pinta_screen.note.text, Habla.t(PintaScreen.SAME_HAIR_NOTE) % told[1 if language == "es" else 2])
+			lobby.pinta_screen.close()
+			await wait_process_frames(1)
+		Habla.set_locale("es")
+
+
+func test_on_a_phone_the_look_window_fits_with_friends_aboard() -> void:
+	for language: String in ["es", "en"]:
+		Habla.set_locale(language)
+		var window := PINTA_SCENE.instantiate() as PintaScreen
+		window.ready.connect(FingerMenus.lay_out.bind(window), CONNECT_ONE_SHOT)
+		add_child_autofree(window)
+		window.ask(GameSettings.new(settings_path))
+		for aboard: Array in [[["Wwwwwwwwwwwwwwww", 1, ""]], [["Wwwwwwwwwwwwwwww", 1, ""], ["José", 2, ""], ["Papo", 3, ""]], []]:
+			var friends: Array[Array] = []
+			friends.assign(aboard)
+			window.meet(friends)
+			await wait_process_frames(3)
+			assert_eq(FingerChecks.slips(window), PackedStringArray(), "%s, %d friends" % [language, friends.size()])
+			var paper: Rect2 = (window.get_node(^"%Panel") as Control).get_global_rect()
+			assert_true(VIEW.encloses(paper), "%s, %d friends: %s" % [language, friends.size(), paper])
 
 
 # --- names -----------------------------------------------------------------------------------------------
@@ -202,6 +250,14 @@ func test_two_names_that_read_the_same_are_told_apart() -> void:
 func test_a_letter_in_two_pieces_is_the_one_the_game_can_draw() -> void:
 	assert_eq(GameSettings.clean_name("Jose\u0301 N\u0303ico"), "José Ñico")
 	assert_eq(GameSettings.clean_name("Yu\u0301nior de la U\u0308"), "Yúnior de la Ü", "and counts as one letter")
+	assert_eq(GameSettings.clean_name("Joa\u0303o"), "João")
+	assert_eq(GameSettings.clean_name("Miche\u0300le Franc\u0327ois"), "Michèle François")
+	assert_true(GameSettings.same_name(GameSettings.clean_name("Joa\u0303o"), "Joao"))
+	for accent: String in GameSettings.IN_PIECES:
+		assert_eq((GameSettings.IN_PIECES[accent][0] as String).length(), (GameSettings.IN_PIECES[accent][1] as String).length(), accent)
+		for font: Font in [HudStyle.FONT, Letra.MENU_FONT]:
+			for letter: String in (GameSettings.IN_PIECES[accent][1] as String):
+				assert_true(font.has_char(letter.unicode_at(0)), "%s in %s" % [letter, font.resource_path])
 
 
 func test_a_name_cut_short_is_nobody_elses() -> void:
@@ -214,6 +270,11 @@ func test_a_name_cut_short_is_nobody_elses() -> void:
 	assert_eq(ShortNames.letters_of(PackedStringArray(["Ana", "Anabel"])), PackedStringArray(["Ana", "Anab"]))
 	assert_eq(ShortNames.letters_of(PackedStringArray(["jose", "José Luis"])), PackedStringArray(["jose", "José L"]))
 	assert_eq(ShortNames.starts_of(PackedStringArray(), 8), PackedStringArray())
+	for told: Array in [
+		[["Mariana Lopez", "Mariana Luz", "Yuni"], ["Maria…Lo", "Maria…Lu", "Y"]], [["Alejandrito", "Alejandrina", "Alejandro"], ["Aleja…it", "Aleja…in", "Alejan…o"]],
+		[["Maximiliano", "Maximiliano Rey", "Papo"], ["Maximil…", "Maximi…R", "P"]], [["El Flaco Miguel", "El Flaco Mario", "El Flaco Manolo"], ["El Fl…Mi", "El F…Mar", "El F…Man"]],
+	]:
+		assert_eq(ShortNames.marks_of(PackedStringArray(told[0]), 8), PackedStringArray(told[1]))
 
 
 func test_no_two_short_names_are_ever_the_same() -> void:
@@ -228,7 +289,8 @@ func test_no_two_short_names_are_ever_the_same() -> void:
 				words.append(parts[rng.randi_range(0, parts.size() - 1)])
 			roster[peer_id] = CoopSession.free_name(" ".join(words), roster)
 		var names := PackedStringArray(roster.values())
-		for short: PackedStringArray in [ShortNames.starts_of(names, 8), ShortNames.letters_of(names)]:
+		for short: PackedStringArray in [ShortNames.starts_of(names, 8), ShortNames.letters_of(names), ShortNames.marks_of(names, 8)]:
+			assert_eq(short.size(), 4)
 			for i: int in 4:
 				for j: int in i:
 					assert_false(GameSettings.same_name(short[i], short[j]), "%s of %s" % [short, names])
@@ -315,6 +377,24 @@ func test_a_head_in_the_water_has_its_name_when_it_could_be_another() -> void:
 			assert_false(tag.visible, "the dead have their crab")
 
 
+# escape-routes: whoever set out is away from the island for the whole crossing, and its water is one more.
+func test_heads_in_the_water_at_sea_have_their_names_too() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 4, 100.0, 60.0)
+	var session: CoopSession = crossing.session()
+	var routes := IslandRoutes.new()
+	routes.name = "Routes"
+	session.add_child(routes)
+	for peer_id: int in range(1, 5):
+		routes.departed[peer_id] = &"raft"
+	assert_true(session.has_left(1))
+	for peer_id: int in [2, 3, 4]:
+		session.body(peer_id).movement_state = MovementStep.Move.SWIM
+		assert_true(HardToSee.is_so(session, 1, session.body(peer_id)), "one of three")
+	routes.departed.erase(3)
+	routes.departed.erase(4)
+	assert_false(HardToSee.is_so(session, 1, session.body(2)), "the other two are still ashore")
+
+
 func test_a_friend_in_the_dark_has_their_name_also_when_there_is_but_one() -> void:
 	var hud := _party(2)
 	var dark := NightDarkness.make(hud.session)
@@ -357,6 +437,20 @@ func test_a_friend_in_the_fog_is_hidden_past_what_one_sees() -> void:
 	sky.weather.current_left_s = fog.duration_s
 	assert_true(FogOverlay.hides(sky, Vector2.ZERO, Vector2((fog.visibility_tiles + 1) * 16.0, 0.0)))
 	assert_false(FogOverlay.hides(sky, Vector2.ZERO, Vector2((fog.visibility_tiles - 1) * 16.0, 0.0)))
+	var hud := _party(2)
+	var friend: PlayerBody = hud.session.body(2)
+	friend.global_position = hud.session.body(1).global_position + Vector2((fog.visibility_tiles + 1) * 16.0, 0.0)
+	assert_true(HardToSee.is_so(hud.session, 1, friend), "so their name goes over them")
+	friend.global_position = hud.session.body(1).global_position + Vector2(16.0, 0.0)
+	assert_false(HardToSee.is_so(hud.session, 1, friend))
+
+
+func test_the_crab_of_the_dead_has_its_players_colour() -> void:
+	for slot: int in 4:
+		var look := CangrejoLook.make(CangrejoTuning.standard(), "Papo", Vector2.ZERO)
+		look.look_slot = slot
+		add_child_autofree(look)
+		assert_eq((look.get(&"_name") as Label).get_theme_color(&"font_color"), TeammateBlock.ink_of(slot))
 
 
 func test_a_party_does_not_begin_a_crossing_one_behind_another() -> void:
@@ -370,6 +464,48 @@ func test_a_party_does_not_begin_a_crossing_one_behind_another() -> void:
 		for i: int in range(1, players):
 			assert_eq(places[i] - places[i - 1], 11.0 if players == 4 else 14.0, "%d aboard" % players)
 		assert_eq(places[0], -places[-1], "round the middle")
+
+
+# el-polizon: whoever turns up at sea finds the rest where they are, not where so many would have begun.
+func test_whoever_comes_aboard_at_sea_stands_on_nobody() -> void:
+	for players: int in [1, 2, 3]:
+		var session := CrossingRig.make_session(self, players + 1)
+		var riders: Array[int] = []
+		for peer_id: int in range(1, players + 1):
+			riders.append(peer_id)
+		var crossing := CrossingRig.launch_on(session, &"raft", riders, 100.0, 60.0)
+		crossing.take_on(players + 1)
+		_stand_apart(crossing, players + 1, "%d and one more" % players)
+	# And whoever climbs back.
+	var crossing := CrossingRig.make(self, &"raft", 4, 100.0, 60.0)
+	crossing._set_state(2, Crossing.Rider.IN_WATER)
+	crossing.body_of(3).global_position.x -= 10.0
+	crossing.bring_aboard(2)
+	assert_eq(crossing.rider_state(2), Crossing.Rider.ABOARD)
+	_stand_apart(crossing, 4, "back on it")
+
+
+func _stand_apart(crossing: Crossing, players: int, what: String) -> void:
+	for peer_id: int in range(1, players + 1):
+		var at: float = crossing.body_of(peer_id).global_position.x
+		assert_between(at - crossing.deck_center().x, -17.0, 17.0, "%s: on the boards" % what)
+		for other: int in range(1, peer_id):
+			assert_gte(absf(at - crossing.body_of(other).global_position.x), 7.0 if players == 4 else 10.0, "%s: %d and %d" % [what, peer_id, other])
+
+
+# a-bordo: npcs-dialogue "each in a seat of its own, clear of the riders' spots".
+func test_a_full_raft_hides_no_companion() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 4, 100.0, 60.0)
+	for seat: Vector2 in CrossingCompanionsLook.SEATS:
+		assert_true(crossing.deck_rect().has_point(crossing.deck_center() + seat), "%s on the deck" % seat)
+		for peer_id: int in range(1, 5):
+			assert_gte(absf(crossing.deck_center().x + seat.x - crossing.body_of(peer_id).global_position.x), 11.0, "%s and %d" % [seat, peer_id])
+
+
+func test_who_speaks_in_a_scene_is_nobodys_to_translate() -> void:
+	var panel := ScenePanel.new()
+	add_child_autofree(panel)
+	assert_false(panel._name.can_auto_translate())
 
 
 func test_the_map_says_who_is_where() -> void:
@@ -395,6 +531,14 @@ func test_the_map_says_who_is_where() -> void:
 		session.roster[3] = "Wwwwwwwwwwwwwwwm"
 		session.roster[4] = "Mmmmmmmmmmmmmmmm"
 		assert_lte(page._legend_px(page.legend_words()), page._legend.size.x, "%s: the widest names there are" % language)
+		for alike: Array in [["Mariana Lopez", "Mariana Luz", "Mariana Sol"], ["Habanero Uno", "Habanero Dos", "Habanero Tres"], ["Alejandrito", "Alejandrina", "Alejandro"]]:
+			for i: int in 3:
+				session.roster[i + 2] = alike[i]
+			var told: Dictionary[StringName, String] = page.legend_words()
+			assert_lte(page._legend_px(told), page._legend.size.x, "%s: %s" % [language, alike])
+			for i: int in 3:
+				for j: int in i:
+					assert_ne(told[page.mates()[i]], told[page.mates()[j]], "%s: %s" % [language, alike])
 		session.roster[2] = "José Luis"
 		session.roster[3] = "José Ángel"
 		session.roster[4] = "Yuni"

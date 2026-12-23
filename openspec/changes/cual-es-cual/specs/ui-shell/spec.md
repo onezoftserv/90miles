@@ -1,12 +1,17 @@
 ## ADDED Requirements
 
 ### Requirement: A friend hard to make out has their name over them
-A living teammate's name SHALL show over their head, with no health strip while their health is full, for as long as this player cannot tell them by their clothes: while they swim, float or dive and there are two or more living friends it could be; while the dark of an island's night, as this screen draws it, hides them; and while the fog hides them from this player. It SHALL go one second after they can be seen again, so that it does not blink at the edge of a light. By day and dry, inside a light, and aboard a raft at night, no name shows for this. Each peer decides it for its own screen; nothing is sent and the simulation never changes. A dead friend's crab has its player's name in the same colour. With exactly 1 player there is nobody to name.
+A living teammate's name SHALL show over their head, with no health strip while their health is full, for as long as this player cannot tell them by their clothes: while they swim, float or dive and there are two or more living friends it could be, all of them ashore as this player is or all of them on the crossing; while the dark of an island's night, as this screen draws it, hides them; and while the fog hides them from this player. It SHALL go one second after they can be seen again, so that it does not blink at the edge of a light. By day and dry, inside a light, and aboard a raft at night, no name shows for this. Each peer decides it for its own screen; nothing is sent and the simulation never changes. A dead friend's crab has its player's name in the same colour. With exactly 1 player there is nobody to name.
 
 #### Scenario: Three heads in the water
 - **GIVEN** four players on an island by day, three of them swimming
 - **WHEN** the fourth looks at them
 - **THEN** each of the three has their name over their head, in their own colour
+
+#### Scenario: Overboard
+- **GIVEN** four players on a crossing by day, three of them in the water
+- **WHEN** the fourth looks at them
+- **THEN** each of the three has their name over their head
 
 #### Scenario: The only friend there is
 - **GIVEN** two players on an island by day, one of them swimming
@@ -37,6 +42,14 @@ The crew list SHALL list the friends by the place each has in the party (their l
 - **THEN** it has no crew list
 
 ## MODIFIED Requirements
+
+### Requirement: The map page
+The run menu's "Mapa" SHALL open a paper page inside the 640×360 view with the island this peer's player stands on, north up: seen cells in full ink, cells only the charts showed lighter, nothing where the map knows nothing; the landmarks it knows; this player in red and the other living players on the island in the colour of their clothes ("The map is a chart"); a line with the island's name and how it was drawn, or "En el mar" at sea; a legend. Solo: one offline player sees the same page, the run frozen under it.
+
+#### Scenario: A solo player opens the map
+- **GIVEN** a solo run, offline, with exactly 1 player who has just landed on the reef
+- **WHEN** the player opens the run menu and picks "Mapa"
+- **THEN** a paper page shows the cells round the landing in ink and the rest blank, a red mark where the player stands, a line with the reef's name and "Lo que has visto", and the run stays frozen
 
 ### Requirement: Lobby
 The lobby SHALL show four seats, the host first and marked, then the others by their place in the party ("The lobby's raft"), with empty seats reading "Libre"; its heading counts who is aboard ("A bordo (2/4)"). Only the host can start ("Empezar viaje", or "Seguir el viaje" where the party goes on with a run it left), alone or with others; clients see that they wait for the host. The host's lobby shows its local addresses first, then how others join from the active backend ("Inviting from the lobby"). A lobby opened by "Otra vez" says which trip of the group is about to start ("What the group has behind it"), or "Otro viaje con el mismo grupo." in a game that has ended no run with it. Under the seats stand, in one row, "Tu oficio: <nombre>", "Tu pinta" and "Recuerdos", which opens this install's Recuerdos page over the lobby; what is chosen there counts for the run about to start. The place on the raft of a friend who is still on the summary of the run before stays empty until they come. A client's focus on arrival SHALL be on "Tu oficio", never on the button that leaves, and on the host's Down from any of the three SHALL go to "Empezar viaje", never to the button that closes the game. Solo never shows the lobby: a lone player has the same three on the run summary.
@@ -111,7 +124,7 @@ The lobby SHALL show a raft at sea with everybody aboard standing on it, the hos
 #### Scenario: A friend goes out and comes back
 - **GIVEN** a host and three friends in the lobby
 - **WHEN** the second leaves and joins again
-- **THEN** nobody else changes place or clothes meanwhile, and the second stands where they stood, in the same clothes
+- **THEN** nobody else changes clothes meanwhile, the rest stand in the same order, and the second is back where they stood, in the same clothes
 
 #### Scenario: Which one is me
 - **GIVEN** three friends aboard and exactly 1 player hosting another game alone
@@ -121,7 +134,7 @@ The lobby SHALL show a raft at sea with everybody aboard standing on it, the hos
 ### Requirement: Tu pinta
 Ajustes (on the title) and the lobby SHALL offer "Tu pinta", a window where a player picks their body (man or woman), skin (light, olive or dark) and hair (one of eight), sees their figure as it changes, and can go back to their seat's usual look. Each change SHALL be saved at once and kept across launches. A fresh install uses the seat's usual look. Inside a run the row is hidden. It works the same with exactly 1 player, offline.
 
-Over a lobby with friends aboard the window SHALL show each of them as they look now, over the same clothes they wear on the raft, beside their name. While the player's picked hair is a friend's too, its note SHALL say whose, and that in the water and at night the two look the same; the look is still the player's to keep. While the host has dealt them another hair (coop-networking "Nobody is dealt a friend's hair") the figure SHALL have it and the note SHALL say why. With nobody else aboard, or outside a lobby, there is no such row or note.
+Over a lobby with friends aboard the window SHALL show each of them as they look now, over the same clothes they wear on the raft, beside their name. While the player's picked hair is a friend's too, its note SHALL say whose, and that in the water and at night the two look the same; the look is still the player's to keep. While the host has dealt them another hair (coop-networking "Nobody is dealt a friend's hair") the figure SHALL have it and the note SHALL say why. On a phone the mirror is smaller while the row of friends shows, so the whole window stays in the picture. With nobody else aboard, or outside a lobby, there is no such row or note.
 
 The figure SHALL be the player's own: in a lobby, their seat's look and colour, also when the seat changes while the window is open; elsewhere, the first seat's. It SHALL stay in its place through every change. A press of a key, a button or the mouse, and a push of a controller's stick however long, SHALL each be one change.
 
