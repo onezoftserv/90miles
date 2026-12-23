@@ -408,23 +408,96 @@ def steps_in(shape):
     return {(x, y): min((math.hypot(cx - x, cy - y) for cx, cy in clear), default=99) for x, y in shape}
 
 
+def beach_tile(sheet, ox, oy, shape):
+    """The beach on a shape: the shore keeps its lip (the foam's tests read it), then a hand of damp sand."""
+    for (x, y), d in steps_in(shape).items():
+        dot(sheet, ox + x, oy + y, "t" if d < 1.5 else ("Z" if d < 4.3 + noise(x, y, 3) * 0.6 else "S"))
+
+
 def sand_sheet(shapes):
-    """The beach: the shore keeps its lip (the foam's tests read it), then a hand of damp sand."""
+    """The beach, one tile a corner mask, and its marks."""
     sheet = canvas(4 * T, 5 * T)
     for mask in range(16):
-        shape = shape_of(shapes, mask)
-        ox, oy = mask % 4 * T, mask // 4 * T
-        deep = steps_in(shape)
-        for x, y in shape:
-            d = deep[(x, y)]
-            key = "t" if d < 1.5 else ("Z" if d < 4.3 + noise(x, y, 3) * 0.6 else "S")
-            dot(sheet, ox + x, oy + y, key)
+        beach_tile(sheet, mask % 4 * T, mask // 4 * T, shape_of(shapes, mask))
     marks = ((), ((5, 9, ("tt..", "..tt")), (11, 4, ("W",))),
              ((4, 5, (".1.", "121", "ttt")), (11, 11, ("t",))), ((9, 6, ("Bt", ".B")), (3, 12, ("t", "t"))))
     for column, drawn in enumerate(marks):
         rect(sheet, column * T, 4 * T, T, T, "S")
         for x, y, rows in drawn:
             stamp(sheet, rows, column * T + x, 4 * T + y)
+    return sheet
+
+
+# el-hilo-de-arena: the two banks of a strip one cell wide, a pixel for each step along it. At the cell's ends they
+# lie on the line of the wide shores; between, each swells by a pixel, one early and one late: together they hold a
+# whole islet (a lone patch of mud or rock on the strip), and they never move at the same place, which read as the
+# joints of a bamboo cane.
+STRIP_DOWN = ((4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4), (11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11))
+STRIP_ALONG = ((4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4), (11, 11, 11, 11, 11, 11, 12, 12, 12, 12, 12, 12, 12, 12, 12, 11))
+
+
+# How far an arm widens where it leaves wider ground.
+FLARE = 3
+# A tip of a painted ground on the sand: its two edges, a pixel for each step from the side it leaves by. It is short
+# and draws in to a blunt nose, a little to one side; an end as long and wide as the strip read as a peg stuck in the
+# slab beside it, and a sharp one as a bone.
+TIP = ((4, 4, 4, 5, 5, 6), (11, 11, 11, 11, 10, 9))
+
+
+def thin_shape(shapes, mask, links):
+    """The tile of a corner mask with an arm to each linked side; an arm that leaves a corner of wider ground
+    starts at that ground's own shore, or the two would meet in a notch."""
+    down = {(x, y) for y in range(T) for x in range(STRIP_DOWN[0][y], STRIP_DOWN[1][y] + 1)}
+    along = {(x, y) for x in range(T) for y in range(STRIP_ALONG[0][x], STRIP_ALONG[1][x] + 1)}
+    half = T // 2
+    halves = {terrain.LINK_N: {p for p in down if p[1] < half}, terrain.LINK_S: {p for p in down if p[1] >= half},
+              terrain.LINK_W: {p for p in along if p[0] < half}, terrain.LINK_E: {p for p in along if p[0] >= half}}
+    across = {terrain.LINK_N: terrain.LINK_S, terrain.LINK_S: terrain.LINK_N, terrain.LINK_E: terrain.LINK_W, terrain.LINK_W: terrain.LINK_E}
+    parts = [shape_of(shapes, mask)]
+    for side in halves:
+        if not links & side:
+            continue
+        parts.append(halves[side])
+        if mask & terrain.SIDE_CORNERS[across[side]]:
+            parts.append({(x, y) for x, y in halves[across[side]] if 0 < x < T - 1 and 0 < y < T - 1})
+    return joined(parts, FLARE if mask else 1)
+
+
+def joined(parts, flare):
+    """The parts as one shape, the crook where two of them meet filled `flare` pixels deep and the nicks between
+    them filled. The outer ring stays as it is: the next cell meets it there."""
+    inner = [(x, y) for y in range(1, T - 1) for x in range(1, T - 1)]
+    shape, round_ones = set().union(*parts), set().union(*(crooks(part, inner) for part in parts))
+    for _ in range(flare):
+        shape |= crooks(shape, inner) - round_ones
+    while True:
+        nicks = {(x, y) for x, y in inner if (x, y) not in shape and sum(p in shape for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))) >= 3}
+        if not nicks:
+            return shape
+        shape |= nicks
+
+
+def crooks(shape, inner):
+    """The clear pixels in the corner of three drawn ones."""
+    return {(x, y) for x, y in inner if (x, y) not in shape
+            and any((x + dx, y) in shape and (x, y + dy) in shape and (x + dx, y + dy) in shape for dx in (-1, 1) for dy in (-1, 1))}
+
+
+def sand_thins(shapes):
+    """el-hilo-de-arena: the beach where it is one cell wide, a piece for each of terrain.THINS."""
+    sheet = canvas(4 * T, terrain.THIN_ROWS * T)
+    for k, (mask, links) in enumerate(terrain.THINS):
+        beach_tile(sheet, k % 4 * T, k // 4 * T, thin_shape(shapes, mask, links))
+    return sheet
+
+
+def tips():
+    """The tips of the painted grounds, a key-coloured tile for each single link in the order N, E, S, W."""
+    sheet = canvas(4 * T, T)
+    for along in range(len(TIP[0])):
+        for across in range(TIP[0][along], TIP[1][along] + 1):
+            for column, (x, y) in enumerate(((across, along), (T - 1 - along, across), (T - 1 - across, T - 1 - along), (along, T - 1 - across))):
+                dot(sheet, column * T + x, y, "S")
     return sheet
 
 
@@ -820,7 +893,7 @@ def pieces(shapes_from):
     sand = sand_sheet(sand_shapes)
     return {
         "fills.png": fills(), "fill_keys.png": fill_keys(),
-        "own_sand.png": sand, "own_dune.png": dune_sheet(dune_shapes), "own_brush.png": brush_sheet(),
+        "own_sand.png": sand, "own_sand_thin.png": sand_thins(sand_shapes), "own_tips.png": tips(), "own_dune.png": dune_sheet(dune_shapes), "own_brush.png": brush_sheet(),
         "own_brush_shore.png": shore_brush_sheet(sand), "own_plain.png": plain_sheet(),
         "thicket.png": glade_sheet(), "thicket_front.png": glade_sheet(True),
         "leaf_litter.png": two_grounds("b", "v", 4, litter_edge, 301),

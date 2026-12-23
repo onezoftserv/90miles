@@ -198,6 +198,7 @@ func test_the_end_leaves_nothing_and_solo_is_apart() -> void:
 	await _begin(["Papo"])
 	assert_true(host.run_save().read().is_empty(), "a solo run's file is another")
 	assert_true(await shells.end_run())
+	shells.go_home(host)
 	assert_true(host.group_save().read().is_empty())
 
 

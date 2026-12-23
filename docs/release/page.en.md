@@ -30,29 +30,30 @@ It's hard. You won't make it the first few times. What you learn stays in your *
 | | |
 | --- | --- |
 | Players | 1 to 4, each on their own PC |
-| A full trip | an hour to an hour and a half; you can stop halfway and go on later |
+| A full trip | an hour to an hour and a half if you reach land; the first ones end sooner. You can stop halfway and go on later |
 | Languages | Spanish (the original) and English |
 | Controls | keyboard and mouse, or a controller; everything can be remapped |
 | PC | 64-bit Windows 10 or 11, with OpenGL 3.3 |
+| Size | [so many] MB to download |
 | Installing | nothing to install: extract the folder and open "90 Millas.exe" |
 
 The game starts in Spanish. The first window has a "Language: English" button; later, the language is in "Ajustes".
 
-**The first time,** Windows may say "Windows protected your PC", because the program isn't signed. If you downloaded it from this page, choose "More info" and then "Run anyway".
+**The first time,** Windows may say "Windows protected your PC", because the program isn't signed. If you downloaded it from this page, choose "More info" and then "Run anyway". Some Windows 11 PCs have "Smart App Control" on, which blocks any program that isn't signed: on those it won't run.
 
 ## What it costs
 
-Whatever you want. We suggest $4.99. If you can't, or your bank won't let you, press "No thanks, just take me to the downloads" and you get the whole game, same as everyone. No forms to fill in. Each friend needs the game on their own PC, and they can take it for nothing too.
+Whatever you want. We suggest $4.99. If you can't, or your bank won't let you, press "No thanks, just take me to the downloads" and you get the whole game, same as everyone. No forms to fill in. Each friend needs the game on their own PC, and can download it for free too.
 
 ## Playing together
 
 One player opens "Host a game", copies the invitation and sends it. The rest paste it under "Join". Everyone needs the same version.
 
-In the same house, that's all. From different houses, the host has to open UDP port 7777 on their router, and some houses can't: then let a friend host. The game walks you through it. And yes, we know: more paperwork.
+In the same house, let the game through when Windows asks about the network. From different houses, the host opens "From another house", presses "Open to the internet" and then copies the invitation: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand, and if that house can't, let a friend host. And yes, we know: more paperwork.
 
 ## When something breaks
 
-Something will, like everything else in this life. Open "Settings", then "Report a problem", press "Copy" and paste it down here, with what you were doing. It carries the version, what computer you have, the island and what you had on you, never your name or your address. The game sends nothing on its own: the only *chivato* (snitch) here is you.
+Something will, like everything else in this life. Open "Settings", then "Report a problem", press "Copy" and paste it down here, with what you were doing. In it are the version, what computer you have, the island and what you had on you. Your name and address are not. The game sends nothing on its own: the only *chivato* (snitch) here is you.
 
 ## Before you hand it to a kid
 

@@ -91,7 +91,7 @@ func test_the_sheets_hold_16_masks_and_8_foam_frames() -> void:
 		return
 	assert_eq(sand.get_width(), SET_COLUMNS * TILE)
 	assert_gte(sand.get_height(), 4 * TILE, "four rows of masks, then the variants")
-	assert_eq(foam.get_size(), Vector2i(FOAM_FRAMES * TILE, (16 + 8) * TILE), "a column per frame, a row per mask, then one per slope piece (art-rampas)")
+	assert_eq(foam.get_size(), Vector2i(FOAM_FRAMES * TILE, (16 + 8 + TerrainArt.THIN_PIECES.size()) * TILE), "a column per frame, a row per mask, then one per slope piece (art-rampas) and one per thin piece (el-hilo-de-arena)")
 
 
 func test_in_every_frame_the_foam_is_one_band_on_the_sands_edge() -> void:

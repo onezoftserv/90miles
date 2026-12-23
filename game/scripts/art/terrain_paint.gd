@@ -43,6 +43,8 @@ var size: Vector2i = Vector2i.ZERO
 ## This paint's own copy of the ground, as drawn (la-piedra: the beach may be another terrain).
 var grid: GridTerrain = null
 var pools: Array[Vector2i] = []
+## The pools that lie by rock on the island as it was built (el-hilo-de-arena), whatever the tide covers later.
+var rock_pools: Array[Vector2i] = []
 var palms: Array[Vector2i] = []
 var spots: Array[Vector2i] = []
 ## Whether the shaded cells take the hut shade.
@@ -96,6 +98,7 @@ static func of(ground: GridTerrain, layout: IslandLayoutData, built: IslandLayou
 	if built != null:
 		paint.size = built.size
 		paint.pools = built.tide_pools.duplicate()
+		paint.rock_pools = paint.pools.filter(by_rock.bind(built.terrain))
 		paint.palms = built.palms.duplicate()
 		paint.spots = [built.workbench]
 	else:
@@ -338,7 +341,7 @@ func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
 				_clear(DECALS, cell)
 		return
 	for pool: Vector2i in pools:
-		_put(DECALS, pool, Vector3i(POOL_SOURCE, 0, 0))
+		_put(DECALS, pool, Vector3i(POOL_SOURCE, int(rock_pools.has(pool)), 0))
 	for cell: Vector2i in grid.shaded:
 		if not pools.has(cell):
 			if sheltered:
@@ -382,19 +385,31 @@ func _work_sea(dirty: Dictionary[Vector2i, bool]) -> void:
 	sea_channels = SeaMask.soft_channels(depth_bytes, size, float(IslandLayout.TILE))
 
 
+## Whether a tide pool lies against rock: a ring of stones is its rim there, and a wet lip of sand on a beach.
+static func by_rock(pool: Vector2i, terrain: GridTerrain) -> bool:
+	for step: Vector2i in TerrainArt.LINK_SIDES.values():
+		if terrain.terrain_at(pool + step) == DataEnums.Terrain.ROCK:
+			return true
+	return false
+
+
 ## Whether a cell on a straight rock seam carries pebbles, by its hash.
 static func has_pebbles(key: StringName, cell: Vector2i) -> bool:
 	return (TerrainArt.cell_hash(key, cell) >> 3) & 1 == 0
 
 
 # The pebble tile for a rock cell on a straight inland seam (its sand whole, its own plain mask
-# one straight edge): the one that sits in the sand strip the seam leaves; (-1, -1) otherwise.
+# one straight edge): the one that sits in the sand strip the seam leaves; (-1, -1) otherwise, and
+# where a vein of the rock runs out across that strip (el-hilo-de-arena).
 static func _pebble_side(cell: Vector2i, terrain: GridTerrain, tide_pools: Array[Vector2i]) -> Vector2i:
 	if terrain.terrain_at(cell) != DataEnums.Terrain.ROCK:
 		return Vector2i(-1, -1)
 	if TerrainArt.corner_mask(TerrainArt.SAND, cell, terrain, tide_pools) != TerrainArt.FULL:
 		return Vector2i(-1, -1)
-	return PEBBLE_SIDE.get(TerrainArt.corner_mask(TerrainArt.PLAIN, cell, terrain, tide_pools), Vector2i(-1, -1))
+	var own: int = TerrainArt.corner_mask(TerrainArt.PLAIN, cell, terrain, tide_pools)
+	if TerrainArt.links(TerrainArt.PLAIN, cell, own, terrain, tide_pools) != 0:
+		return Vector2i(-1, -1)
+	return PEBBLE_SIDE.get(own, Vector2i(-1, -1))
 
 
 ## The hut-shade tile of the shaded cell `cell` under a shelter (art-prop-polish D5): the band of its

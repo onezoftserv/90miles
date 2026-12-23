@@ -203,6 +203,16 @@ variant_weights = Dictionary[StringName, PackedInt32Array]({
 })
 slope_layers = Array[StringName]([&"Sand", &"Dune"])
 slope_row = 5
+thin_layers = Array[StringName]([&"Sand"])
+thin_row = 7
+plain_thin_sources = Dictionary[int, int]({
+6: 13,
+8: 14,
+13: 15,
+9: 16,
+5: 17,
+15: 18
+})
 depth_steps = Dictionary[int, int]({
 0: 0,
 1: 1,
