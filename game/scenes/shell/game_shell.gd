@@ -1044,10 +1044,14 @@ func _return_to_run(target: NetJoinTarget) -> void:
 
 
 ## me-estan-llamando: joins the friend's game this copy is in, or has just lost, once more. False, with nothing
-## changed, when it hosts, plays alone or is in none.
+## changed, when it hosts, plays alone or is in none, or when the host kept the run for another day.
 func join_again() -> bool:
 	if not flow in [Flow.LOBBY, Flow.RUN, Flow.HOST_LOST] or _request == null or _request.kind != NetRequest.Kind.JOIN:
 		return false
+	if host_lost_screen != null and host_lost_screen.put_away:
+		return false
+	# quien-toca: if nobody answers, it is not for a firewall: this very door opened before.
+	_was_in = _request.target.label
 	# irse-tambien-cuenta: nobody may be there to answer.
 	if flow == Flow.RUN and session != null:
 		_add_up_cut(RunSummary.CutBy.SAVED if session.put_away else RunSummary.CutBy.LINE)

@@ -30,6 +30,8 @@ const AWAY_LEAVE: String = "Salir"
 ## The way out shows only when it takes this long: most looks at a phone are over before.
 const AWAY_LEAVE_S: float = 5.0
 
+## seguir-juntos: the run is kept for another day, so there is no game to go back to now.
+var put_away: bool = false
 # me-estan-llamando: this is a wait, and leaves only by its button.
 var _waits: bool = false
 
@@ -57,6 +59,7 @@ func offer_return() -> void:
 
 ## seguir-juntos: nothing is lost: the run goes on when its host opens it again.
 func tell_put_away() -> void:
+	put_away = true
 	title.text = PUT_AWAY_TITLE
 	message.text = PUT_AWAY
 	next_step.text = PUT_AWAY_NEXT

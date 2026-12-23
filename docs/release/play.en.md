@@ -28,7 +28,7 @@ Nobody here laughs at the people who took to the sea. They do the laughing: at t
 What you're in for
 
 • More than a dozen ways off a cay. A raft. A '50s car that floats. A grateful sea turtle. The boat of a fisherman who doesn't know yet that he's taking you.
-• Six cays a trip, out of nine kinds. A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel. The first two are always the same; the middle ones change every time.
+• Six cays a trip, out of eighteen. A mangrove with a crocodile, a lighthouse, a freighter on the rocks, a half-built hotel. The first two are always the same; the middle ones change every time.
 • A sea with a temper. Lightning, waterspouts, rogue swells and sharks. On land, crabs that come at night, in line, like it's bread day.
 • People. Tomás, eighty years old and on his third try. A tourist still waiting for his towel. The president of the block committee, on a cay with three neighbors and a goat. The ending depends on who made it.
 • Dominoes. At night, by the fire. The crabs eat whatever you left uncovered.
@@ -43,17 +43,17 @@ Android 10, 3 GB of memory and a phone from 2021 or later that isn't one of the 
 
 Solo means solo
 
-One person can win it, offline, waiting for nobody. It's hard. You won't make it the first few times. What you learn stays in your libreta, and you take a little something into the next trip.
+One person can win it, offline, waiting for nobody. It's hard. You won't make it the first few times. What you learn isn't all lost, and you take a little something into the next trip.
 
 With friends
 
-One player hosts and sends the invitation by whatever app they like; the rest paste it under "Join". Phones and computers play together when everyone has the same version. On the same Wi-Fi, that's all. From different houses, the host opens "From another house," presses "Open to the internet" and copies the invitation: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand. On mobile data it almost never works: then let a friend host. And yes, we know: more paperwork.
+One player hosts and sends the invitation by any app; the rest paste it under "Join". Phones and computers play together when everyone has the same version. On the same Wi-Fi, that's all. From different houses, the host opens "From another house," presses "Open to the internet" and sends the invitation in that window, not the other one: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand. On mobile data it almost never works: then let a friend host. And yes, we know: more paperwork.
 
 The game starts in Spanish. The first window has a "Language: English" button; later, the language is in "Ajustes".
 
 Before you hand it to a kid
 
-There is swearing; Settings has a "No swearing" box. There is cartoon violence against animals, with the odd drop of blood; people who die at sea and on the cays (and sometimes get buried), without blood or detail; rum, beer, tobacco, a beach mushroom that makes you see things, smugglers, and a 12-year-old boy who may not make it. We suggest it for ages 16 and up.
+There is swearing; Settings has a "No swearing" box. There is cartoon violence against animals, with the odd drop of blood; people who die at sea and on the cays (and sometimes get buried), without blood or detail; rum, beer, tobacco, a beach mushroom that makes you see things, smugglers, and a pregnant woman and a 12-year-old boy who may not make it. We suggest it for ages 16 and up.
 
 Your data
 

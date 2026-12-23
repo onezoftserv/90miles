@@ -35,9 +35,10 @@ const LOCALES: PackedStringArray = ["es", "en"]
 
 # One table of menu words a language, looked up before the game's own.
 var _menus: Array[Translation] = []
-# The two files, held so that whoever loads them reads these lines, and what each said before.
+# The file, held so that whoever loads it reads these lines; the lines of NetManager's own copy of its table; and
+# what each said before.
 var _lines: Resource = null
-var _failures: Resource = null
+var _failures: Dictionary = {}
 var _lines_before: Dictionary = {}
 var _failures_before: Dictionary = {}
 
@@ -59,9 +60,9 @@ func speak() -> void:
 		for table: Translation in own:
 			TranslationServer.add_translation(table)
 	_lines = load(HudText.PATH)
-	_failures = load(NetBackendTable.PATH)
+	_failures = NetManager.table.failure_texts
 	in_fingers(true)
-	_failures_before = _swap(_failures.get(&"failure_texts"), FAILURES)
+	_failures_before = _swap(_failures, FAILURES)
 
 
 func forget() -> void:
@@ -71,9 +72,9 @@ func forget() -> void:
 		TranslationServer.remove_translation(words)
 	_menus.clear()
 	in_fingers(false)
-	_swap(_failures.get(&"failure_texts"), _failures_before)
+	_swap(_failures, _failures_before)
 	_lines = null
-	_failures = null
+	_failures = {}
 
 
 ## con-mando-y-teclas: with a gamepad or a keyboard in hand the lines of play name its buttons, as on a computer.

@@ -569,9 +569,13 @@ func _land(finger: int, at: Vector2) -> void:
 		# What it covered is not what this finger meant.
 		if not readout_numbers().has_point(at):
 			return
+	if _asleep():
+		if not controls.press_asleep(finger, fit.to_units(at)):
+			_keeper().ask_wake()
+		return
 	if finger != _showed_by and controls.press(finger, fit.to_units(at)):
 		return
-	if not _asleep() and not _list_open() and bag.press(finger, _on_picture(at)):
+	if not _list_open() and bag.press(finger, _on_picture(at)):
 		return
 	if _map() != null and _map().press(finger, _on_picture(at)):
 		return
@@ -584,7 +588,7 @@ func _land(finger: int, at: Vector2) -> void:
 		# Whoever tries it can choose with their own eyes.
 		pace.by_hand = PhonePace.EVEN if Engine.max_fps == PhonePace.FULL else PhonePace.FULL
 		return
-	if _close_list(_on_picture(at)) or _get_up():
+	if _close_list(_on_picture(at)):
 		return
 	if _panel_finger < 0 and panels.press(_hud(), _on_picture(at)):
 		_panel_finger = finger
@@ -603,15 +607,7 @@ func _land(finger: int, at: Vector2) -> void:
 		_pressed.notification(Control.NOTIFICATION_SCROLL_BEGIN)
 
 
-# en-la-mano: a tap anywhere gets a player who sleeps or sits up, as any key does; the island never hears the
-# pointer. It touches nothing else.
-func _get_up() -> bool:
-	if not _asleep():
-		return false
-	_keeper().ask_wake()
-	return true
-
-
+# en-la-mano: a tap anywhere gets a player who sleeps or sits up, as any key does.
 func _asleep() -> bool:
 	return controls.mode == TouchControls.Mode.PLAY and _keeper() != null and _keeper().local_state() != RestKeeper.State.AWAKE
 
@@ -713,9 +709,13 @@ func _close_list(at: Vector2) -> bool:
 
 
 ## Where a tap at `at` goes: there, or on the nearest button or text field within a finger's width that
-## nothing covers. On a button that cannot be pressed now it does nothing, as a click.
+## nothing covers. On a button that cannot be pressed now it does nothing, as a click. The cells of a volume take
+## the finger that is on them, whatever stands beside.
 func _aimed(at: Vector2) -> Vector2:
 	if _list_open():
+		return at
+	_point(at, false)
+	if view.gui_get_hovered_control() is LevelBar:
 		return at
 	var near: Array[Control] = _tappable().filter(func(control: Control) -> bool: return _off(control, at) < TAP_REACH)
 	near.sort_custom(func(a: Control, b: Control) -> bool: return _off(a, at) < _off(b, at))

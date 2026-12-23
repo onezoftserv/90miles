@@ -16,7 +16,7 @@
 
 **D4. It says why.** A row that nobody asked for needs a reason: "Teléfono callao", the first of them each time the phone falls silent in a run.
 
-**D5. Over the walking thumb.** On a phone with no bars the corner is under the stick, and with 14 slots the bag reaches it on any phone. Over the stick, at the same edge, nothing of the HUD stands: the meters are at the top, and the arrows to a site keep to the right of the stick. For the left hand it is the other side, for the same reason.
+**D5. Over the walking thumb.** On a phone with no bars the corner is under the stick, and with 14 slots the bag reaches it on any phone. In play nothing of the HUD stands over the stick, at the same edge: the meters are at the top, and the arrows to a site keep to the right of the stick. For the left hand it is the other side, for the same reason. The lists do open there, over the words, and the island goes on behind them; so while one is open the words go under it, at the left for both hands, as on a computer.
 
 ## Left out
 

@@ -440,6 +440,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"care_or": PackedStringArray(" o ", " or "),
 &"controls_header": PackedStringArray("Cómo se juega", "How to play"),
 &"controls_page": PackedStringArray("%s: caminar. [%s]: correr. [%s]: agacharte y esconderte. [%s]: recoger y abrir; sin soltarla, trabajar. [%s]: usar lo que tienes en la mano. [%s]: pegar. Nadar cansa.", "%s: walk. [%s]: run. [%s]: crouch and hide. [%s]: pick up and open; hold it to work. [%s]: use what you hold. [%s]: hit. Swimming tires you."),
+&"controls_page_touch": PackedStringArray("%s: caminar; fuera del aro, correr. [%s]: agacharte y esconderte. [%s]: recoger y abrir; sin soltarla, trabajar. [%s]: usar lo que tienes en la mano. [%s]: pegar. Nadar cansa.", "%s: walk; past the ring, run. [%s]: crouch and hide. [%s]: pick up and open; hold it to work. [%s]: use what you hold. [%s]: hit. Swimming tires you."),
 &"cajon_empty": PackedStringArray("(vacío)", "(empty)"),
 &"cajon_foot": PackedStringArray("[%s/%s] Mover  [%s] Escoger  [%s] Salir", "[%s/%s] Move  [%s] Choose  [%s] Leave"),
 &"cajon_put": PackedStringArray("Guardar: %s", "Stow: %s"),

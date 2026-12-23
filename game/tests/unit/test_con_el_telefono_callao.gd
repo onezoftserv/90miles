@@ -28,6 +28,8 @@ func after_each() -> void:
 	WrittenSounds.unasked = false
 	WrittenSounds.corner = WrittenSounds.CORNER
 	WrittenSounds.at_right = false
+	WrittenSounds.room_px = WrittenSounds.ROOM_PX
+	RecipeNote.right_px = RecipeNote.VIEW_WIDTH_PX - RecipeNote.EDGE_PX
 	Letra.size = Letra.Size.NORMAL
 	get_window().size = window_size
 	get_tree().paused = false
@@ -107,6 +109,19 @@ func test_the_box_shows_what_is_so_and_touching_it_decides() -> void:
 	assert_true(WrittenSounds.writes(), "ticked: whatever the volume")
 
 
+func test_the_box_follows_the_phones_own_keys_until_it_is_touched() -> void:
+	var frame := _frame()
+	await wait_process_frames(2)
+	var screen := SOUND.instantiate() as SoundScreen
+	add_child_autofree(screen)
+	screen.ask(frame.shell.settings)
+	for level: int in [5, 0]:
+		volume = level
+		await wait_seconds(PhoneQuiet.LOOK_S + 0.3)
+		assert_eq(screen.written_box.button_pressed, level == 0, "volume %d" % level)
+	assert_false(frame.shell.settings.written_chosen, "nobody has chosen")
+
+
 func test_why_is_said_once_for_each_silence_and_in_english_too() -> void:
 	Habla.set_locale("en")
 	var written := _written()
@@ -148,11 +163,13 @@ func _fits() -> Array[PhoneFit]:
 
 func test_what_is_written_is_clear_of_thumbs_and_bag_on_every_phone() -> void:
 	WrittenSounds.on = true
-	Letra.size = Letra.Size.LARGE
+	for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+		Letra.size = size
+		_on_every_phone()
+
+
+func _on_every_phone() -> void:
 	var written := _written()
-	# As wide as a row gets.
-	for word: String in ["Mosquitos cerca", "Chapoteo grande"]:
-		written.say(word, 60.0)
 	for fit: PhoneFit in _fits():
 		for left_handed: bool in [false, true]:
 			var controls := TouchControls.new()
@@ -163,13 +180,18 @@ func test_what_is_written_is_clear_of_thumbs_and_bag_on_every_phone() -> void:
 			for mode: TouchControls.Mode in [TouchControls.Mode.PLAY, TouchControls.Mode.WINDOW]:
 				controls.set_mode(mode)
 				controls.place_written(true)
+				# As wide as a row gets.
+				for word: String in ["Mosquitos cerca", "Chapoteo grande", "Motor de lancha"]:
+					written.say(word, 60.0, 0.0, word.begins_with("Motor"))
 				written.step(0.0)
+				assert_gte(written.texts().size(), 2)
+				assert_true(written.texts().has("Motor de lancha"), "a warning that goes on is not the one left out")
 				_is_clear(controls, Rect2(written.position, written.size), "%s, hole %s, left-handed %s, %s" % [fit.screen, fit.inset_left, left_handed, mode])
 
 
 func _is_clear(controls: TouchControls, here: Rect2, called: String) -> void:
 	assert_true(Rect2(Vector2.ZERO, PhoneFit.BASE).encloses(here), "%s: %s" % [called, here])
-	assert_eq(here.get_center().x > PhoneFit.BASE.x / 2.0, controls.left_handed, called)
+	assert_eq(here.get_center().x > PhoneFit.BASE.x / 2.0, controls.left_handed and controls.mode == TouchControls.Mode.PLAY, called)
 	assert_lte(here.end.y, TouchBag.TOP_PX, "%s: over the bag" % called)
 	var discs: Array[Rect2] = []
 	if controls.mode == TouchControls.Mode.PLAY:
@@ -177,6 +199,9 @@ func _is_clear(controls: TouchControls, here: Rect2, called: String) -> void:
 	for made: TouchButton in controls.buttons:
 		if made.shown:
 			discs.append(Rect2(made.center, Vector2.ZERO).grow(made.radius))
+	if controls.mode == TouchControls.Mode.WINDOW:
+		for window: Rect2 in [HudHoldPanel.tallest(), CraftList.window(), RecipeNote.rect_for(4, CraftList.window())]:
+			assert_false(window.intersects(here), "%s: the window %s over %s" % [called, window, here])
 	for disc: Rect2 in discs:
 		var on_picture := Rect2(controls.fit.to_picture(disc.position * controls.fit.scale), disc.size)
 		assert_false(on_picture.intersects(here), "%s: %s over %s" % [called, on_picture, here])

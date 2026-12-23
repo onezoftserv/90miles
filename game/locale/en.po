@@ -758,7 +758,7 @@ msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"
 
 msgid "Lo demás se toca ahí mismo: una casilla de la bolsa, la fila de una lista, el aviso sobre una cosa."
-msgstr "Everything else is tapped right there: a slot of your bag, a row of a list, the notice over a thing."
+msgstr "For anything else, tap it right where it is: a bag slot, a row in a list, the notice over a thing."
 
 msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
 msgstr "It's on your raft. Press again to take it off."
@@ -1127,7 +1127,7 @@ msgid "Señalar (un toque)"
 msgstr "Point (quick press)"
 
 msgid "Señalar; dejando el dedo, chat rápido"
-msgstr "Point; keeping your finger down, quick chat"
+msgstr "Tap to point; hold for quick chat"
 
 msgid "Si %s guardó el que llevan juntos, está en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
 msgstr "If %s saved the one you share, it's in their game: let them open it there, and press \"Join\" yourself. Here you start a new one."

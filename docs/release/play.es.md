@@ -28,7 +28,7 @@ Aquí nadie se ríe del que se tiró al mar. El que se ríe es él: de la cola, 
 Lo que te espera
 
 • Más de una docena de maneras de salir de un cayo. Una balsa. Un carro de los cincuenta que flota. Una caguama agradecida. El bote de un pescador que todavía no sabe que te va a llevar.
-• Seis cayos por viaje, de nueve clases. Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer. Los dos primeros son siempre los mismos; los del medio cambian cada vez.
+• Seis cayos por viaje, de los dieciocho que hay. Un manglar con cocodrilo, un faro, un carguero encallao, un hotel a medio hacer. Los dos primeros son siempre los mismos; los del medio cambian cada vez.
 • Un mar con carácter. Rayos, trombas, golpes de mar y tiburones. En tierra, cangrejos que vienen de noche, en cola, como pa'l pan.
 • Gente. Tomás, ochenta años y tercer intento. Un turista que sigue esperando la toalla. La presidenta del Comité de un cayo con tres vecinos y una chiva. El final depende de quién llegó.
 • Dominó. De noche, junto a la candela. Los cangrejos se comen lo que dejaste destapao.
@@ -43,15 +43,15 @@ Android 10, 3 GB de memoria y un teléfono del 2021 pa'cá que no sea de los má
 
 Solo es solo de verdad
 
-Se gana con una persona, sin internet y sin esperar por nadie. Es difícil. Las primeras veces no vas a llegar. Lo que aprendes se queda en la libreta, y algo te llevas al próximo viaje.
+Se gana con una persona, sin internet y sin esperar por nadie. Es difícil. Las primeras veces no vas a llegar. Lo que aprendes no se pierde del todo, y algo te llevas al próximo viaje.
 
 Con socios
 
-Uno hospeda y manda la invitación por donde quiera; los demás la pegan en «Unirse». Juegan juntos teléfonos y computadoras, si todos tienen la misma versión. En la misma Wi-Fi funciona y ya. Desde casas distintas, quien hospeda entra en «Desde otra casa», le da a «Abrir por internet» y copia la invitación: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano. Con datos móviles casi nunca se puede: entonces que hospede alguien más. Y sí, sabemos que es un trámite.
+Uno hospeda y manda la invitación por donde quiera; los demás la pegan en «Unirse». Juegan juntos teléfonos y computadoras, si todos tienen la misma versión. En la misma Wi-Fi funciona y ya. Desde casas distintas, quien hospeda entra en «Desde otra casa», le da a «Abrir por internet» y manda la invitación de esa misma ventana, no la otra: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano. Con datos móviles casi nunca se puede: entonces que hospede alguien más. Y sí, sabemos que es un trámite.
 
 Antes de que se lo pongas al niño
 
-Hay malas palabras; en Ajustes puedes marcar «Sin malas palabras». Hay violencia contra animales, como en los muñequitos pero con goticas de sangre; gente que muere en el mar y en los cayos (a veces con entierro), sin sangre ni detalles; ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas y un muchacho de 12 años que puede no llegar. Lo recomendamos de 16 años pa'rriba.
+Hay malas palabras; en Ajustes puedes marcar «Sin malas palabras». Hay violencia contra animales, como en los muñequitos pero con goticas de sangre; gente que muere en el mar y en los cayos (a veces con entierro), sin sangre ni detalles; ron, cerveza, tabaco, un hongo de la playa que da visiones, contrabandistas, y una embarazada y un muchacho de 12 años que pueden no llegar. Lo recomendamos de 16 años pa'rriba.
 
 Tus datos
 
