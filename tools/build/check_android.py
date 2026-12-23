@@ -29,9 +29,9 @@ PICTURE = (640, 360)
 # Points of the 640x360 picture: the title's first button, the same one while a run waits to be gone on
 # with, the name window's field and its button, an oficio.
 SOLO = (160, 178)
-GO_ON = (160, 156)
-HOST = (160, 200)
-SEND = (408, 154)
+GO_ON = (160, 178)
+HOST = (160, 226)
+SEND = (464, 192)
 NAME = (320, 170)
 NAME_DONE = (320, 209)
 OFICIO = (104, 47)

@@ -4,6 +4,8 @@ extends Control
 ## (art-balsa), a vertical menu (Shattered Pixel Dungeon's title), one panel that describes the
 ## focused option (DCSS's main menu) and the version. It only asks: the shell decides what each
 ## choice does.
+## a-la-entrada: the ways to play stand in one column, a picture on each, the rest of the menu in two
+## under them, and the panel stands beside the focused button.
 ## oficio-cierto: "Jugar solo" asks the oficio first (Shattered Pixel Dungeon's hero select): the
 ## oficio window opens over the menu with the saved one focused; a pick saves it and only then asks
 ## for the solo run (`solo_requested`); "Volver" or Esc leaves the menu as it was.
@@ -53,6 +55,9 @@ const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d
 ## contar-un-fallo: what the first title after a crash says, on the red band.
 const CRASHED: String = "La última vez el juego se cerró de golpe. Cuéntalo en Ajustes, «Contar un fallo»."
 
+## The most a row of the goal takes across the title.
+const GOAL_PX: float = 480.0
+
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
@@ -60,6 +65,8 @@ const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn
 ## on the swell, and they swap every RAFT_BOB_S.
 const RAFT_FRAME: Vector2 = Vector2(80.0, 44.0)
 const RAFT_BOB_S: float = 0.9
+## a-la-entrada: the hint never goes below this row, where the version stands.
+const HINT_BOTTOM: float = 344.0
 
 ## The first-launch name window while it is open (run-menu design D7), else null.
 var name_prompt: NamePrompt = null
@@ -72,18 +79,26 @@ var settings: GameSettings = null
 ## la-pausa-larga: "Seguir el viaje", above the rest; hidden with no run to go on with.
 @onready var go_on: Button = %GoOn
 @onready var sea: ColorRect = %Sea
-@onready var logo: Label = %Logo
+@onready var logo: TextureRect = %Logo
 @onready var flavour: Label = %Flavour
 @onready var goal: Label = %Goal
+@onready var goal_plate: PanelContainer = %GoalPlate
 @onready var description: Label = %Description
 @onready var version: Label = %Version
 ## A failure to host, on a red band under the description; hidden until show_error (design D6).
 @onready var status: Label = %Status
 @onready var _menu: VBoxContainer = %Menu
+## Ajustes, Controles, Créditos and Salir, two and two under the ways to play.
+@onready var _more: GridContainer = %More
+## The description and the red band, beside the focused button.
+@onready var hint: VBoxContainer = %Hint
 ## The raft silhouette on the sea, bobbing between its two frames.
 @onready var raft: TextureRect = %Raft
 
 var _bob_s: float = 0.0
+# a-la-entrada: the menu's buttons in DESCRIPTIONS' order, and the one the hint stands beside.
+var _choices: Array[Button] = []
+var _described: Button = null
 var _go_on_line: String = ""
 var _question: ConfirmBox = null
 # seguir-juntos: the party's run that waits, and what hosting asks about it; empty with none.
@@ -98,7 +113,8 @@ func _ready() -> void:
 	# Its own copy of the frame window, so the bob never edits the scene's shared texture.
 	raft.texture = raft.texture.duplicate()
 	var requests: Array[Signal] = [solo_requested, host_requested, join_requested, recuerdos_requested, settings_requested, controls_requested, credits_requested, quit_requested]
-	var menu := buttons()
+	_choices = buttons()
+	var menu := _choices
 	for i: int in menu.size():
 		# oficio-cierto: "Jugar solo" asks the oficio before it asks for the run.
 		if i == 0:
@@ -110,8 +126,10 @@ func _ready() -> void:
 		menu[i].focus_entered.connect(_describe.bind(i))
 		menu[i].mouse_entered.connect(menu[i].grab_focus)
 	go_on.pressed.connect(go_on_requested.emit)
-	go_on.focus_entered.connect(func() -> void: description.text = _go_on_line)
+	go_on.focus_entered.connect(func() -> void: _hint_beside(go_on, _go_on_line))
 	go_on.mouse_entered.connect(go_on.grab_focus)
+	hint.minimum_size_changed.connect(_place_hint)
+	_menu.sort_children.connect(_place_hint)
 	menu[0].grab_focus()
 	_describe(0)
 
@@ -119,7 +137,17 @@ func _ready() -> void:
 ## una-meta-a-tu-alcance: under the name of the game, what `perfil` is closest to: the same line the last
 ## run's summary ended on. Nothing before the first run.
 func show_goal(perfil: Perfil) -> void:
-	goal.text = Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else ""
+	say_goal(Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else "")
+
+
+## a-la-entrada: `words` on a dark plate with the objective's flag, as wide as they are and two rows at most, so
+## they are read over any part of the sky; no plate with nothing to say.
+func say_goal(words: String) -> void:
+	goal.text = words
+	# A Label counts the space after a row's last word too.
+	var space: float = HudStyle.text_px(" ") + 1.0
+	goal.custom_minimum_size.x = HudStyle.snug_px(words, GOAL_PX - space) + space
+	goal_plate.visible = not words.is_empty()
 
 
 ## la-pausa-larga: there is a run to go on with, on island `index` on day `day`. The focus goes to it
@@ -130,7 +158,6 @@ func offer_run(index: int, day: int) -> void:
 	_go_on_line = Habla.t(GO_ON_LINE) % [index, day]
 	var untouched: bool = buttons()[0].has_focus()
 	go_on.visible = true
-	_menu.offset_top -= go_on.custom_minimum_size.y + float(_menu.get_theme_constant(&"separation"))
 	if untouched:
 		go_on.grab_focus()
 
@@ -141,7 +168,7 @@ func offer_group_run(index: int, day: int, names: Array) -> void:
 	_group_waits = Habla.t(GROUP_WAITS) % [index, day]
 	var host := _menu.get_node(^"Host") as Button
 	if host.has_focus():
-		description.text = _group_waits
+		_hint_beside(host, _group_waits)
 
 
 ## "Hospedar partida": straight to the lobby, or first which run while the party's waits.
@@ -232,7 +259,7 @@ func raft_frame(index: int) -> void:
 ## The menu buttons that show, top to bottom.
 func buttons() -> Array[Button]:
 	var found: Array[Button] = []
-	for child: Node in _menu.get_children():
+	for child: Node in _menu.get_children() + _more.get_children():
 		var button := child as Button
 		if button != null and button.visible:
 			found.append(button)
@@ -299,11 +326,30 @@ func _on_oficio_closed() -> void:
 ## when a screen it opened closes. A window over the title (the first launch's name) keeps the focus.
 func focus_button(node_name: StringName) -> void:
 	var button := _menu.get_node_or_null(NodePath(String(node_name))) as Button
+	if button == null:
+		button = _more.get_node_or_null(NodePath(String(node_name))) as Button
 	if button != null and button.focus_mode != Control.FOCUS_NONE:
 		button.grab_focus()
 
 
 func _describe(index: int) -> void:
-	description.text = DESCRIPTIONS[index]
-	if DESCRIPTIONS[index] == HOST_DESCRIPTION and not _group_waits.is_empty():
-		description.text = _group_waits
+	var words: String = DESCRIPTIONS[index]
+	if words == HOST_DESCRIPTION and not _group_waits.is_empty():
+		words = _group_waits
+	_hint_beside(_choices[index], words)
+
+
+# a-la-entrada: the panel says `words` beside `button`.
+func _hint_beside(button: Button, words: String) -> void:
+	_described = button
+	description.text = words
+	_place_hint()
+
+
+# The hint's top is the button's, unless its words would run under the version.
+func _place_hint() -> void:
+	if _described == null:
+		return
+	var high: float = hint.get_combined_minimum_size().y
+	hint.size.y = high
+	hint.position.y = minf(_described.get_global_rect().position.y - get_global_rect().position.y, HINT_BOTTOM - high)

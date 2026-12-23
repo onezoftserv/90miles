@@ -12,9 +12,9 @@ const PHONE: Array[Dictionary] = [
 	{"name": "wlan0", "friendly": "wlan0", "addresses": ["fe80::1", "192.168.1.40"]},
 ]
 # Where tools/build/check_android.py taps (HOST and SEND) with the address an emulated phone has.
-const EMULATOR_ADDRESS: String = "10.0.2.16"
-const CHECKS_HOST: Vector2 = Vector2(160.0, 200.0)
-const CHECKS_SEND: Vector2 = Vector2(408.0, 154.0)
+const EMULATOR_ADDRESSES: Array[String] = ["10.0.2.15", "10.0.2.16"]
+const CHECKS_HOST: Vector2 = Vector2(160.0, 226.0)
+const CHECKS_SEND: Vector2 = Vector2(464.0, 192.0)
 
 var settings_path: String = UserTmp.path("test_hospeda_el_telefono.cfg")
 var window_size: Vector2i = Vector2i.ZERO
@@ -180,7 +180,9 @@ func test_the_check_on_an_emulated_phone_finds_its_buttons() -> void:
 	title.host_requested.emit()
 	await get_tree().process_frame
 	var lobby := frame.shell.screen as LobbyScreen
-	lobby.set_addresses(PackedStringArray([EMULATOR_ADDRESS]))
-	for i: int in 3:
-		await get_tree().process_frame
-	assert_true(lobby.copy_button.get_global_rect().has_point(CHECKS_SEND))
+	# CI's emulated phone is on two networks at once, and one is what is on most phones.
+	for count: int in [1, 2]:
+		lobby.set_addresses(EMULATOR_ADDRESSES.slice(0, count))
+		for i: int in 3:
+			await get_tree().process_frame
+		assert_true(lobby.copy_button.get_global_rect().has_point(CHECKS_SEND))
