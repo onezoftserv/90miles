@@ -173,6 +173,8 @@ func test_the_hosts_strike_is_marked_and_falls_on_the_clients_screen_at_the_same
 	assert_eq(papo_marks[0], host_marks[0], "at the same spot, the same strike")
 	assert_true(own.view.marks.has(strike), "and crackles there")
 	_storm(host, TELL_S)
+	# Read as it falls: while Papo's screen is waited for, Yuni already heals.
+	assert_almost_eq(yuni.meters.health, health - HARM, 0.01, "Yuni struck on the host")
 	assert_true(await shells.wait(func() -> bool: return papo_falls.size() == 1, SYNC_S), "the bolt falls on Papo's screen")
 	if papo_falls.is_empty():
 		return
@@ -189,7 +191,6 @@ func test_the_hosts_strike_is_marked_and_falls_on_the_clients_screen_at_the_same
 		assert_eq(own.view.scorches.spots[0]["strike"], keeper.view.scorches.spots[0]["strike"], "with the same look")
 	assert_eq(LightningView.bolt_seed(own.journey_index, strike), LightningView.bolt_seed(keeper.journey_index, strike), "the same jags on both screens")
 	assert_eq(own.strikes, keeper.strikes)
-	assert_almost_eq(yuni.meters.health, health - HARM, MEND, "Yuni struck on the host")
 	var shown := func() -> bool: return absf(papo.session.body(CoopSession.HOST_ID).meters.health - yuni.meters.health) < 0.5
 	assert_true(await shells.wait(shown, SYNC_S), "and Papo's screen shows Yuni's health")
 
