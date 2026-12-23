@@ -17,6 +17,8 @@ const STAYED_CAUSE: String = "se quedaron en el cayo"
 const CUT_CAUSE: String = "se cayó la conexión"
 ## irse-tambien-cuenta: and one the player left on their feet.
 const LEFT_CAUSE: String = "lo dejaste ahí"
+## And one the host keeps for another day.
+const SAVED_CAUSE: String = "quedó pa' otro día"
 
 var session: CoopSession = null
 var perfil: Perfil = null
@@ -298,7 +300,7 @@ func close_run(summary: RunSummary) -> void:
 	if cause.is_empty() and summary.stayed:
 		cause = STAYED_CAUSE
 	if cause.is_empty() and summary.cut:
-		cause = CUT_CAUSE if summary.cut_by == RunSummary.CutBy.LINE else LEFT_CAUSE
+		cause = {RunSummary.CutBy.LINE: CUT_CAUSE, RunSummary.CutBy.SAVED: SAVED_CAUSE}.get(summary.cut_by, LEFT_CAUSE)
 	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, details)
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached - summary.islands_paid)

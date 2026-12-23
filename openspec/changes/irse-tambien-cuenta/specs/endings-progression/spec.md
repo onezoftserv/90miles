@@ -1,11 +1,18 @@
 ## MODIFIED Requirements
 
 ### Requirement: A run that goes on without its player
-When a client loses the host in a run or leaves it ("Salir de la partida" or the window closed), or a host or a lone player gives it up ("Abandonar viaje"), and the party has reached the second island or that player is dead, what the run was worth to them SHALL be counted in their profile at once, as it stands: points, counts, carried skills, recipes, keepsakes, the album, the mile and the log, as at a run's end. It names no ending and moves no Experiencia level. On their way to the title the summary SHALL show it, with the points they have by then and no line about the way off. Whoever is alive reads "Sigue de viaje", but for the player who left and, in a run given up, everybody: "Dejó el viaje". For a player who was alive the heading and the log SHALL say why: "Se cayó la conexión" and "se cayó la conexión", or "Hasta aquí por hoy" for whoever left and "Aquí lo dejaste" for whoever gave it up, both "lo dejaste ahí" in the log.
+When a client loses the host in a run or leaves it ("Salir de la partida", "Salir" on the window of a host's call, the window closed, a way back into the run that nobody answers), when its host leaves the run for later, or when a host or a lone player gives it up ("Abandonar viaje"), and the party has reached the second island or that player is dead, what the run was worth to them SHALL be counted in their profile at once, as it stands: points, counts, carried skills, recipes, keepsakes, the album, the mile and the log, as at a run's end. It names no ending and moves no Experiencia level. On their way to the title the summary SHALL show it, with the points they have by then, no line about the way off, and no companion lost who was still travelling. Whoever is alive reads "Sigue de viaje", but for the player who left and, in a run given up, everybody: "Llegó hasta aquí". For a player who was alive the heading and the log SHALL say why:
+
+| | Heading | Log |
+| --- | --- | --- |
+| The line fell | "Se cayó la conexión" | "se cayó la conexión" |
+| They left | "Hasta aquí por hoy" | "lo dejaste ahí" |
+| The host left it for later | "Hasta aquí por hoy" | "quedó pa' otro día" |
+| They gave it up | "Aquí lo dejaste" | "lo dejaste ahí" |
 
 A run given up is over: no later run takes its count's place, whatever its seed. After any other of these, should the same player be in the same run (its seed) again when it closes, for good or cut short again, that count SHALL take the place of the first: one run in the log and in the number of runs, each island paid once, each count added once, each person met once, and the mile weighed against the runs before it. What was learned SHALL be carried once: in the body that was counted, the run's XP is weighed whole and what was paid is taken off; a new body (the first one's 90 s were over) sets out with what the first had learned, and what it learns is added. The same SHALL hold for a guest and a host that share one computer's profile. When the first count's summary was never shown, the later one SHALL tell its prizes, points and skills with its own.
 
-In another run they set out with what this one left them. A player who was alive on the first island has nothing to count and goes to the title. A run that its host or its lone player left for later, or closed the window on, is not one of these: it waits, and counts when it ends. The summary of a run a lone player gave up SHALL have "Otra vez", as after a death; a host's has only the way home. Nobody SHALL be paid twice for one of these, whoever leaves first.
+In another run they set out with what this one left them. A player who was alive on the first island has nothing to count and goes to the title. For the host and for a lone player, a run left for later or whose window was closed is not one of these: it waits for them, and counts when it ends; but one that has no file, because another window's run is in it, counts as given up when its window closes. A profile that could not be saved SHALL be saved once more when the summary is left. The summary of a run a lone player gave up SHALL have "Otra vez", as after a death; a host's has only the way home. Nobody SHALL be paid twice for one of these, whoever leaves first.
 
 #### Scenario: The host's game crashes
 - **GIVEN** a host and a guest on the second island, the guest with two raft crossings counted
@@ -52,6 +59,16 @@ In another run they set out with what this one left them. A player who was alive
 - **WHEN** the party reaches the third island and the run ends
 - **THEN** their profile has one run, the points of three islands and each XP weighed once
 
+#### Scenario: Left for another evening
+- **GIVEN** a host and a guest on the second island
+- **WHEN** the host picks "Guardar y salir", and another evening both go on with it and the run ends on the third
+- **THEN** the guest saw the summary the first evening with the points of two islands and the host did not, and in the end each profile has one run and the points of three
+
+#### Scenario: A call that takes too long
+- **GIVEN** a guest on the second island whose host's phone rang
+- **WHEN** they press "Salir" on that window
+- **THEN** the run counts and the summary shows, as when they leave from the menu
+
 #### Scenario: The host gives it up
 - **GIVEN** a host and a guest on the second island, the guest with the question of the run menu open
 - **WHEN** the host confirms "Abandonar"
@@ -67,7 +84,58 @@ In another run they set out with what this one left them. A player who was alive
 - **WHEN** they abandon the run
 - **THEN** the title shows and nothing is counted
 
+#### Scenario: Solo, no room on the disk
+- **GIVEN** exactly one player, offline, who gives up a run on the second island with the disk full, so the summary says that it could not be saved
+- **WHEN** they make room and leave the summary, home or with "Otra vez"
+- **THEN** the run is in the profile, once
+
 #### Scenario: Solo, left for later
 - **GIVEN** exactly one player, offline, on the second island
 - **WHEN** they pick "Guardar y salir", go on with the run and then give it up
 - **THEN** nothing is counted the first time, and one run the second
+
+### Requirement: Restart from the summary
+A 1-player run summary SHALL offer "Otra vez", which starts a fresh solo run at once (offline, with no title or lobby in between), beside "Volver al inicio". A co-op host's summary offers "Otra vez" too ("Rematch from a co-op summary"); a client's offers only "Volver al inicio", like the summary of a co-op host who gave the run up, since the party is gone, and a client's summary stays on screen when the host leaves.
+
+#### Scenario: The solo buttons
+- **GIVEN** a 1-player run that has ended
+- **WHEN** the summary shows
+- **THEN** "Otra vez" has the focus and "Volver al inicio" sits beside it
+
+#### Scenario: The host leaves after the run
+- **GIVEN** a client on its run summary
+- **WHEN** the host goes back to the title
+- **THEN** the client's summary stays, says the host closed the game, offers only "Volver al inicio", and that returns to the title
+
+### Requirement: Rematch from a co-op summary
+The summary of a co-op host whose run ended SHALL offer "Otra vez", with the focus, beside "Volver al inicio". It takes every player still connected to the lobby of a new run, with no one joining again (coop-networking "Rematch with the same party"). A client's summary shows the note "Esperando al anfitrión…" instead, with "Recuerdos" in focus. When the host picks "Otra vez", a client's summary SHALL stay up, with whatever it has open (the ending's scene, Recuerdos): the note turns to "Ya se está armando otro viaje. Mira lo tuyo con calma." ("Another run is getting ready. Take your time.") and "Al bote" ("To the boat") shows, in focus unless a page is open; it takes that player to the lobby they are already in. Until then the host's lobby SHALL read "(mirando lo que ganó)" ("(looking at what they won)") beside their name. If the host starts the run first, they go into it with everyone. What they choose or buy on that summary SHALL count for the new run. A host alone gets the same "Otra vez" and a lobby with only themselves; a solo run keeps its own "Otra vez" ("Restart from the summary").
+
+#### Scenario: The co-op buttons
+- **GIVEN** a host and a client whose run has ended
+- **WHEN** their summaries show
+- **THEN** the host's offers "Otra vez", with the focus, beside "Volver al inicio", and the client's offers "Recuerdos", with the focus, and "Volver al inicio", with the note "Esperando al anfitrión…"
+
+#### Scenario: A host alone again
+- **GIVEN** exactly 1 player hosting, with nobody joined, whose run has ended
+- **WHEN** they pick "Otra vez"
+- **THEN** the lobby shows with them alone and "Empezar viaje", on the port they already opened
+
+#### Scenario: A friend still reading
+- **GIVEN** a host and a client on their summaries, the client with its Recuerdos page open
+- **WHEN** the host picks "Otra vez"
+- **THEN** the client's page and summary stay, "Al bote" is on the summary, and the host's lobby lists them as "Papo (mirando lo que ganó)"; once they press it their lobby shows and the host's lists plain "Papo"
+
+#### Scenario: The host does not wait
+- **GIVEN** a client still on its summary after the host's "Otra vez"
+- **WHEN** the host picks "Empezar viaje"
+- **THEN** the client goes into the run with its HUD
+
+#### Scenario: Picked after the call
+- **GIVEN** a client still on its summary after the host's "Otra vez"
+- **WHEN** they choose a keepsake there, press "Al bote", and the run starts
+- **THEN** the keepsake is in their bag
+
+#### Scenario: The host closes that lobby
+- **GIVEN** a client still on its summary after the host's "Otra vez"
+- **WHEN** the host closes the lobby
+- **THEN** the summary stays with "El anfitrión cerró la partida." and no "Al bote"

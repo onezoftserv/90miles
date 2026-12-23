@@ -836,7 +836,7 @@ func _on_ending_finished() -> void:
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
 	if shown.cut and not _is_dead(shown, local_peer):
 		match shown.cut_by:
-			RunSummary.CutBy.LEAVING:
+			RunSummary.CutBy.LEAVING, RunSummary.CutBy.SAVED:
 				return LEFT_HEADING
 			RunSummary.CutBy.GIVING_UP:
 				return GIVEN_UP_HEADING

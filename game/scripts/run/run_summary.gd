@@ -11,9 +11,9 @@ extends RefCounted
 ## Living players come first in peer order, then the removed in removal order.
 ## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
-## aunque-se-caiga: why a run was counted before its end: the line to its host fell, this peer's player left it, or
-## whoever it belonged to gave it up.
-enum CutBy { LINE, LEAVING, GIVING_UP }
+## aunque-se-caiga: why a run was counted before its end: the line to its host fell, this peer's player left it, the host
+## left it for later, or whoever it belonged to gave it up.
+enum CutBy { LINE, LEAVING, SAVED, GIVING_UP }
 
 ## The endings that are no landing and still play their scene on the card.
 const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
@@ -176,6 +176,10 @@ func cut_short(by: CutBy = CutBy.LINE, own_peer: int = 0) -> void:
 			entry["line_id"] = &""
 			entry.erase("route")
 			entry.erase("route_id")
+	# Whoever travels with them has not been lost.
+	for id: StringName in companion_fates:
+		if companion_fates[id] == EndingRoleData.NpcEndState.ANY:
+			companions_lost -= 1
 
 
 ## aunque-se-caiga: `unread` is this same run counted before as it stood, which nobody has read: what it won is

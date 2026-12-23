@@ -186,7 +186,7 @@ A first set of 25. "v1" means the profile already keeps the fact, so whoever pla
 | Logro | For | From |
 | --- | --- | --- |
 | Llegué * | Landing | v1 |
-| Por algo se empieza * | Finishing the first run: dead, sent back or landed (one given up does not count) | v1 |
+| Por algo se empieza * | Finishing the first run: dead, sent back or landed (one given up counts too, from the second island on: the profile does not tell them apart) | v1 |
 | El mar me conoce | 25 runs | v1 |
 | Esto se me da | 10 landings | v1 |
 | Se ve la luz | Reaching the last bar | v1 |

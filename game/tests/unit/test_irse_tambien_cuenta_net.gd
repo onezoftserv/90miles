@@ -195,15 +195,78 @@ func test_a_host_who_gives_the_run_up_is_paid_and_nobody_twice() -> void:
 	assert_false(host.go_on_group(), "and nobody opens it again")
 
 
-# "Guardar y salir": the run waits, so nothing of it is counted, on either side.
-func test_a_run_the_host_leaves_for_later_waits_for_everybody() -> void:
+# "Guardar y salir": the host, who is in it whenever it goes on, waits for its end. A guest may miss that evening.
+func test_a_guest_of_a_run_left_for_later_goes_home_paid() -> void:
 	await _to_island(2)
 	host._leave_for_later()
 	assert_true(await shells.wait(func() -> bool: return host.flow == GameShell.Flow.TITLE, SYNC_S))
 	shells._close(shells.apis[0])
 	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S))
+	assert_eq(papo.host_lost_screen.message.text, HostLostScreen.PUT_AWAY)
+	papo._leave_host_lost()
+	var summary := papo.screen as SummaryScreen
+	assert_eq(summary.heading.text, SummaryScreen.LEFT_HEADING)
+	assert_eq(summary.note.text, SummaryScreen.CUT_NOTE)
+	assert_false(summary.summary.entries.any(func(entry: Dictionary) -> bool: return entry["left"]), "everybody is still on the way")
 	assert_eq(_perfil(host).runs, 0)
-	assert_eq(_perfil(papo).runs, 0)
+	assert_eq(_perfil(papo).runs, 1)
+	assert_eq(_perfil(papo).puntos, _per_island(2))
+	assert_eq(_perfil(papo).run_log[0]["end"], RecuerdosKeeper.SAVED_CAUSE)
+	# Another evening.
+	summary.home_requested.emit()
+	shells.go_on_group()
+	shells.rejoin(papo)
+	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.LOBBY and host.session.roster.has(shells.peer_id(papo)), SYNC_S))
+	assert_true(await shells.begin_run())
+	await wait_seconds(0.5)
+	await _to_island(3)
+	assert_true(await shells.end_run())
+	for shell: GameShell in [host, papo]:
+		assert_eq(_perfil(shell).runs, 1, "one run")
+		assert_eq(_perfil(shell).puntos, _per_island(3), "each island once")
+
+
+# The host took a call and it is long: "Salir" on that window is leaving like any other.
+func test_a_guest_who_does_not_wait_for_the_hosts_call_is_paid() -> void:
+	await _to_island(2)
+	papo.session.host_away = true
+	papo.session.host_away_changed.emit()
+	assert_not_null(papo.away_screen)
+	papo.away_screen.back_requested.emit()
+	shells._close(shells.apis[1])
+	assert_eq(papo.flow, GameShell.Flow.SUMMARY)
+	assert_null(papo.away_screen)
+	assert_eq((papo.screen as SummaryScreen).note.text, SummaryScreen.LEFT_NOTE)
+	assert_eq(_perfil(papo).runs, 1)
+	assert_eq(_perfil(papo).puntos, _per_island(2))
+
+
+# Papo's own phone rang for minutes and the host is not there any more when he hangs up.
+func test_a_guest_back_from_a_call_to_nobody_is_paid() -> void:
+	await _to_island(2)
+	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+	shells.apis[1].multiplayer_peer = NetPeers.create_client("127.0.0.1", 1)
+	assert_true(papo.join_again())
+	papo._on_join_failed()
+	(papo.screen as JoinScreen).back_requested.emit()
+	assert_eq(papo.flow, GameShell.Flow.SUMMARY)
+	assert_eq((papo.screen as SummaryScreen).note.text, SummaryScreen.CUT_NOTE)
+	assert_eq(_perfil(papo).runs, 1)
+	assert_eq(_perfil(papo).puntos, _per_island(2))
+
+
+# The host saved and went in the very frame he pressed "Salir": the window over the run has the way out.
+func test_leaving_a_run_whose_host_has_just_gone_counts_it_once() -> void:
+	await _to_island(2)
+	papo.session.put_away = true
+	papo._on_host_lost()
+	papo._abandon()
+	assert_eq(papo.flow, GameShell.Flow.HOST_LOST)
+	shells._close.call_deferred(shells.apis[1])
+	await wait_process_frames(2)
+	papo._leave_host_lost()
+	assert_eq(_perfil(papo).runs, 1)
+	assert_true(_perfil(papo).run_log[0].has(Perfil.LOG_CUT), "and it may go on")
 
 
 func test_on_the_first_island_there_is_nothing_to_count() -> void:

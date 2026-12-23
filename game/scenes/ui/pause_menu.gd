@@ -42,16 +42,16 @@ const ABANDON_ACTION: String = "Abandonar"
 const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.SOLO: "Este viaje se pierde.",
 	Role.HOST: "La partida se cierra para todos.",
-	Role.CLIENT: "Los demás siguen. Tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
+	Role.CLIENT: "Los demás siguen. Tu balsero espera 90 s; luego sus cosas quedan en el viaje hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
 }
 ## irse-tambien-cuenta: the same once the run is worth counting (LibretaKeeper.counts_now).
 const COUNTED_LINES: Dictionary[Role, String] = {
-	Role.SOLO: "El viaje se acaba aquí. Se te cuenta lo ganado.",
-	Role.HOST: "La partida se cierra para todos. Se te cuenta lo ganado.",
-	Role.CLIENT: "Se te cuenta lo ganado. Los demás siguen, y tu balsero te espera 90 s; después, lo tuyo queda con el viaje del anfitrión hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
+	Role.SOLO: "El viaje se acaba aquí. Te llevas lo que ganaste.",
+	Role.HOST: "La partida se cierra para todos. Te llevas lo que ganaste.",
+	Role.CLIENT: "Te llevas lo que ganaste. Los demás siguen. Tu balsero espera 90 s; luego sus cosas quedan en el viaje hasta que vuelvas. Si paran todos, que guarde el anfitrión.",
 }
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
-const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."
+const ABANDON_LINE_DEAD: String = "Sales de la partida y te llevas lo que ganaste hasta aquí."
 ## el-que-se-va-primero: a guest gives nothing up, they leave.
 const GO_QUESTION: String = "¿Salir de la partida?"
 const GO_ACTION: String = "Salir"

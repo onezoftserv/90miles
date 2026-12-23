@@ -28,6 +28,17 @@ func _perfil() -> Perfil:
 	return Perfil.load_from(Perfil.path_beside(rig.settings_path))
 
 
+# Nothing can be written to the profile, or it can again. The folder in the way has another in it, or the first save that
+# failed would take it away.
+func _fill_disk(full: bool) -> void:
+	var scratch: String = ProjectSettings.globalize_path(Perfil.path_beside(rig.settings_path) + SafeConfig.TMP)
+	if full:
+		assert_eq(DirAccess.make_dir_recursive_absolute(scratch.path_join("lleno")), OK)
+		return
+	assert_eq(DirAccess.remove_absolute(scratch.path_join("lleno")), OK)
+	assert_eq(DirAccess.remove_absolute(scratch), OK)
+
+
 func _to_the_second_island() -> void:
 	shell.travel.travel(shell.travel.next_id())
 	assert_eq(shell.travel.islands_reached, 2)
@@ -64,7 +75,8 @@ func test_solo_a_run_given_up_counts_what_it_was_worth() -> void:
 	assert_eq(kept.landings, 0)
 	assert_eq(kept.run_log[0]["end"], RecuerdosKeeper.LEFT_CAUSE)
 	assert_false(kept.run_log[0].has(Perfil.LOG_CUT), "it is over: nothing takes its place")
-	assert_false(shell.go_on_solo(), "and its file is gone")
+	assert_false(shell.go_on_solo(), "and nobody goes on with it")
+	assert_true(shell.run_save().read().is_empty(), "so its file is gone")
 
 
 func test_solo_the_summary_goes_again_or_home() -> void:
@@ -114,16 +126,69 @@ func test_solo_a_run_left_for_later_waits_and_then_counts_once() -> void:
 	assert_eq(_perfil().puntos, 2 * Puntos.tuning().points_per_island)
 
 
+# What the summary asks for is worth doing: they make room, and leaving it writes the run down.
+func test_solo_a_disk_with_room_again_gets_the_run_after_all() -> void:
+	for again: bool in [false, true]:
+		await _to_the_second_island()
+		_fill_disk(true)
+		await _give_up()
+		var summary := shell.screen as SummaryScreen
+		assert_true(summary.summary.unsaved)
+		assert_false(summary.summary.points_spent, "nobody spent anything")
+		assert_eq(summary.summary.points_banked, _perfil().puntos + 2 * Puntos.tuning().points_per_island)
+		_fill_disk(false)
+		(summary.restart_requested if again else summary.home_requested).emit()
+		await wait_process_frames(2)
+		assert_eq(_perfil().runs, 2 if again else 1)
+		assert_eq(_perfil().puntos, (4 if again else 2) * Puntos.tuning().points_per_island)
+		if not again:
+			assert_false((shell.screen as TitleScreen).go_on.visible)
+			shell.start_solo()
+			await wait_process_frames(2)
+
+
+func test_solo_a_full_disk_leaves_the_run_to_go_on_with() -> void:
+	await _to_the_second_island()
+	assert_true(RunSaveKeeper.of(shell.session).save())
+	_fill_disk(true)
+	await _give_up()
+	(shell.screen as SummaryScreen).home_requested.emit()
+	_fill_disk(false)
+	assert_eq(_perfil().runs, 0)
+	assert_true(shell.go_on_solo(), "it is not lost")
+	await wait_process_frames(4)
+
+
+# Another window has the file, so this run is written nowhere and nobody could go on with it.
+func test_solo_the_window_of_a_run_with_no_file_counts_it() -> void:
+	await _to_the_second_island()
+	var keeper := RunSaveKeeper.of(shell.session)
+	keeper.is_free = func() -> bool: return false
+	assert_true(keeper.waits())
+	shell.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	assert_eq(_perfil().runs, 1)
+	assert_eq(_perfil().puntos, 2 * Puntos.tuning().points_per_island)
+
+
+# Marisol goes on with the others, or was left on the beach by whoever gave up: neither is a death.
+func test_whoever_travels_with_them_was_not_lost() -> void:
+	var made := RunSummary.new()
+	made.set_companions({&"marisol": EndingRoleData.NpcEndState.ANY, &"papo": EndingRoleData.NpcEndState.DIED} as Dictionary[StringName, int])
+	assert_eq(made.companions_lost, 2, "a run that ended without landing")
+	made.cut_short(RunSummary.CutBy.LEAVING, 5)
+	assert_eq(made.companions_lost, 1)
+
+
 # Who a run cut short leaves on the way and who is out of it.
 func test_who_left_the_run_and_who_is_still_in_it() -> void:
-	for by: RunSummary.CutBy in [RunSummary.CutBy.LINE, RunSummary.CutBy.LEAVING, RunSummary.CutBy.GIVING_UP]:
+	for by: RunSummary.CutBy in RunSummary.CutBy.values():
 		var made := RunSummary.new()
 		var lines := DeathLines.from_catalog(GameState.content, DeathLines.SURVIVOR_ID)
 		made.add_survivor("Yuni", 1, &"", 0, lines, GameState.content)
 		made.add_survivor("Papo", 5, &"", 0, lines, GameState.content)
 		made.cut_short(by, 5)
 		assert_eq(made.entries[0]["left"], by == RunSummary.CutBy.GIVING_UP, "Yuni")
-		assert_eq(made.entries[1]["left"], by != RunSummary.CutBy.LINE, "Papo")
+		assert_eq(made.entries[1]["left"], by in [RunSummary.CutBy.LEAVING, RunSummary.CutBy.GIVING_UP], "Papo")
 
 
 # Each heading and line has its English, and the question fits its window in both.
