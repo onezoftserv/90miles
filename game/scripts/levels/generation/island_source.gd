@@ -271,15 +271,16 @@ static func give_up() -> void:
 
 
 # The cache key: the run, the chain (by instance, so a test's tampered copy is another island), the
-# index, its ramp stage (reef-growth) and the growth and shape tables in use (a test may swap them).
+# index, the journey (which stops may hold the chain says what shape and which parajes are left for this
+# one), its ramp stage (reef-growth) and the growth and shape tables in use (a test may swap them).
 static func _key(chain: ChainData, index: int, run_seed: int) -> String:
-	return "%d|%s|%d|%d|%d|%d|%d" % [run_seed, chain.id, index, chain.get_instance_id(), Journey.stage(index), IslandGrowth.data().get_instance_id() if IslandGrowth.data() != null else 0, IslandShapes.data().get_instance_id() if IslandShapes.data() != null else 0]
+	return "%d|%s|%d|%d|%d|%d|%d|%d" % [run_seed, chain.id, index, chain.get_instance_id(), Journey.data().get_instance_id(), Journey.stage(index), IslandGrowth.data().get_instance_id() if IslandGrowth.data() != null else 0, IslandShapes.data().get_instance_id() if IslandShapes.data() != null else 0]
 
 
 # los-parajes: the dressing key: the run, the layout (by instance, so a test's own copy is another
-# island), the index and the catalog (a test may lay other parajes).
+# island), the journey, the index and the catalog (a test may lay other parajes).
 static func _dress_key(layout: IslandLayoutData, index: int, run_seed: int, catalog: ContentCatalog) -> String:
-	return "parajes|%d|%s|%d|%d|%d" % [run_seed, layout.id, index, layout.get_instance_id(), catalog.get_instance_id() if catalog != null else 0]
+	return "parajes|%d|%s|%d|%d|%d|%d" % [run_seed, layout.id, index, layout.get_instance_id(), Journey.data().get_instance_id(), catalog.get_instance_id() if catalog != null else 0]
 
 
 static func _dress_on_thread(key: String, run_seed: int, index: int, layout: IslandLayoutData, own: ContentCatalog) -> void:

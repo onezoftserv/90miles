@@ -180,10 +180,7 @@ func may_come() -> bool:
 ## the hurricane) or blinds a lookout (fog) does not.
 func sees_through_the_sky() -> bool:
 	var sky: WorldSky = _session.sky if _session != null and _session.sky != null else WeatherManager.sky
-	if sky == null or sky.weather == null or sky.weather.current == null:
-		return true
-	var weather: WeatherData = sky.weather.current
-	return not weather.patrols_in_port and SightCone.sight_works(weather.disabled_senses)
+	return sky == null or sky.clear_from_above()
 
 
 ## The point on the ground under it now, or Vector2.INF when it is not flying.

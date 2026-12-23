@@ -48,6 +48,11 @@ var raised_px: float = 0.0:
 			raised_px = value
 			if panel != null and panel.visible:
 				_place()
+## a-oscuras-no-se-lee: whether this peer's screen is covered now (RunHud answers): the black of an arrival, a
+## sleeper's closed eyes. No line's time runs meanwhile, on show or waiting: nobody can read it.
+var covered: Callable = func() -> bool: return false
+## una-pagina-tras-otra: what takes several pages to say waits here for the row, whoever says it.
+var pages: NoticePages = null
 
 var _left_s: float = 0.0
 # letra-entera: the line on show as it was given (the label holds it broken into rows) and its rows.
@@ -78,6 +83,9 @@ func _ready() -> void:
 	# en-la-mala: the row ends a line before a writer reads it in the same frame, so a standing
 	# warning's writer sees the row free on the frame its line ends (RaidWarning).
 	process_priority = -10
+	pages = NoticePages.new()
+	pages.row = self
+	add_child(pages)
 	clear()
 
 
@@ -219,6 +227,8 @@ func _show_rest() -> void:
 
 
 func _process(delta: float) -> void:
+	if covered.call():
+		return
 	if not _waiting_text.is_empty():
 		_waited_s += delta
 		if _waited_s > WAIT_MAX_S:

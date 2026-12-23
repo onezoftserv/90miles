@@ -95,6 +95,6 @@ func _say(player: PlayerBody, line: String) -> void:
 	if screen_shown or line.is_empty():
 		return
 	if ConditionCheck.can_speak(player):
-		session.show_bubble(player, line, null, LINE_S)
+		session.say_in_turn(player, line, LINE_S)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

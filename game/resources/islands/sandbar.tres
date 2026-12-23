@@ -92,8 +92,8 @@ script = ExtResource("10_route")
 route_id = &"fishing_boat"
 chance = 0.3
 starter_npc_id = &"ramon"
-hint_es = "Hay noches que Ramón pasa con su barco por el banco: temprano y de madrugada. Candela en la orilla."
-hint_en = "Some nights Ramón passes the sandbar in his boat: early and before dawn. A fire on the shore."
+hint_es = "Hay noches que Ramón pasa con su barco por el banco: temprano y de madrugada. Candela en la orilla. Al mediodía también pasa, pero sin un espejo ni te mira."
+hint_en = "Some nights Ramón passes the sandbar in his boat: early and before dawn. A fire on the shore. He passes at noon too, but without a mirror he won't even look."
 
 [sub_resource type="Resource" id="Resource_gemelos"]
 script = ExtResource("11_variant")

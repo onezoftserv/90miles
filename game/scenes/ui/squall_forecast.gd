@@ -7,6 +7,8 @@ extends Node
 ## no squall falls, `hint()` gives the weather window its short line. It reads the sky this peer
 ## already holds and writes nothing to the run, so it is the same on the host, a client and a
 ## solo player, and never changes the simulation.
+## la-hija-del-diablo: once a run, when the squall's first drops fall on them with the noon sun still out,
+## the player says so: it rains, and the sun burns as before until the squall itself is here.
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -21,6 +23,7 @@ var last_line: String = ""
 
 var _was_forecast: bool = false
 var _said: int = 0
+var _said_sunshower: bool = false
 
 
 func _init() -> void:
@@ -57,6 +60,8 @@ func step() -> void:
 	if now and not _was_forecast:
 		_announce()
 	_was_forecast = now
+	if not _said_sunshower and not screen_shown and _in_a_sunshower():
+		_say_sunshower()
 
 
 ## Which line comes next: from the run seed, the day and this player, and never the one before.
@@ -97,9 +102,31 @@ func _announce() -> void:
 		last_line = tuning.line(index)
 		_said += 1
 		OtrosOjos.keep(session, _ids()[index])
-		session.show_bubble(player, tuning.line(index, locale), null, tuning.line_s)
+		session.say_in_turn(player, tuning.line(index, locale), tuning.line_s)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(locale), tuning.line_s, HudNotice.Priority.ALERT)
+
+
+# This peer's player stands at noon in the open, on land or on a deck, and the first drops are falling.
+func _in_a_sunshower() -> bool:
+	var sky: WorldSky = _sky()
+	if sky == null or not sky.climate.midday or not sky.climate.direct_sun or not StormRamp.first_drops(sky.weather):
+		return false
+	var player: PlayerBody = session.body(local_peer)
+	if player == null or player.terrain == null or not ConditionCheck.can_speak(player):
+		return false
+	return not player.terrain.is_shaded(player.cell()) and not TerrainQuery.is_water(player.terrain.terrain_at(player.cell()))
+
+
+func _say_sunshower() -> void:
+	_said_sunshower = true
+	var ids: Array[StringName] = []
+	for at: int in tuning.sunshower_es.size():
+		ids.append(StringName("propia_agua_con_sol_%d" % (at + 1)))
+	var index: int = OtrosOjos.next_of(session, ids, 0)
+	OtrosOjos.keep(session, ids[index])
+	last_line = tuning.sunshower(index)
+	session.say_in_turn(session.body(local_peer), tuning.sunshower(index, CoopSession.locale_of(session)), tuning.line_s)
 
 
 func _sky() -> WorldSky:

@@ -1,0 +1,2 @@
+- [x] 1.1 `SightingArt._ashore` counts what the tide dries as sand, whatever the tide is now.
+- [x] 1.2 Tests, 1 player offline: the fishing boat called with the sea over the beach lies afloat when it goes down; every carrier that keeps off stops at the same place at high tide and at low.
