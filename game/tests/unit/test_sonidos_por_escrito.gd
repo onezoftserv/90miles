@@ -39,6 +39,18 @@ const UNWRITTEN: Array[StringName] = [
 	# la-candela-y-el-ciclon: what answers the player's own hands, and what is only the island's air.
 	&"scorch", &"night_falls", &"casuarinas", &"cave_drip", &"fire_crackle", &"fire_catch", &"fire_feed",
 	&"fire_stamp", &"sizzle_on", &"pot_stir", &"pot_bubble", &"well_down", &"well_up",
+	# las-manos-suenan: what the player's own hands and body do, shown as they do it.
+	&"work_hammer", &"work_saw", &"machete_cut", &"water_pour", &"sea_scoop", &"drink_gulp", &"bandage",
+	&"care_done", &"dive_under", &"come_up", &"lie_down", &"net_cast", &"spear_jab", &"empty_try", &"caught_small",
+	&"net_over", &"chest_open", &"dial_tick", &"lock_wrong", &"put_down", &"hand_over", &"bag_full", &"heavy_lift",
+	&"heavy_drag", &"heavy_drop",
+	# los-avisos: menus, and what the screen says in words or numbers as it is heard.
+	&"ui_move", &"ui_slide", &"ui_toggle", &"ui_press", &"ui_back", &"map_open", &"map_close", &"choice_open",
+	&"begin_trip", &"seat_in", &"seat_out", &"ping_mark", &"way_found", &"take_away", &"self_down", &"last_stand",
+	&"fresh_page", &"skill_up", &"recipe_new", &"feat_done", &"boss_won", &"album_new", &"promise_made",
+	&"promise_kept", &"favour_done", &"party_join", &"party_gone", &"prize", &"prize_big",
+	# la-guardia-y-los-bichos: what the screen shows as it is heard.
+	&"eye_fill", &"crabs_march", &"colony", &"squeeze",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

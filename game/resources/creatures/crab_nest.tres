@@ -20,8 +20,8 @@ run_gain_s = 0.9
 noise_gain = 0.5
 calm_per_s = 0.12
 swarm_s = 12.0
-rustle_sound_id = &"compass_rattle"
-swarm_sound_id = &"compass_rattle"
+rustle_sound_id = &"nest_stir"
+swarm_sound_id = &"crab_scurry"
 swarm_creature_id = &"raid_crab"
 swarm_count = 2
 
