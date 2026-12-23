@@ -4,6 +4,8 @@ extends Vidriera
 ## on each side of the action: the cut says how many seconds of it are used.
 
 const K := CrossingBeat.Kind
+## Where the batter stands on the village's island: grass and sand ahead, and nothing to trip on.
+const PLATE: Vector2i = Vector2i(27, 20)
 
 
 ## One person rowing on the evening sea, until the first bolt of the squall takes the sail.
@@ -43,25 +45,12 @@ func _toma_rayo() -> void:
 	await _stills("tormenta", 12.0)
 
 
-## A fin on each side, and the one he turns to is driven off.
-func _toma_aleta() -> void:
-	await ashore(&"sandbar", 1, 130.0)
-	await at_sea(&"raft", [CrossingBeat.create(7.0, K.SHARK_PASS, 0, CrossingBeat.Side.EAST), CrossingBeat.create(8.4, K.SHARK_PASS, 0, CrossingBeat.Side.WEST)])
-	place(1, crossing.deck_center() + Vector2(26.0, 4.0))
-	while crossing.elapsed_s < 4.0:
-		await frames(1)
-	rolls()
-	await seconds(1.0)
-	holds(1)
-	await _stills("aleta", 6.0)
-
-
-## Four in a fifties car, out at sea.
+## Four in a fifties car, out at sea, and the only rock for miles.
 func _toma_almendron() -> void:
 	await ashore(&"sandbar", 1, 150.0, 4)
-	await at_sea(&"almendron", [CrossingBeat.create(9.0, K.ROCK, 6)])
+	await at_sea(&"almendron", [CrossingBeat.create(9.0, K.ROCK, 0)])
 	rolls()
-	await _stills("almendron", 8.0)
+	await _stills("almendron", 10.0)
 
 
 ## Two on a turtle's back.
@@ -118,10 +107,54 @@ func _toma_aguanta() -> void:
 	await _stills("aguanta", 5.0)
 
 
+## Baseball with a coconut while the raft waits for the night: one pitches, one bats and the other two run for it.
+func _toma_pelota() -> void:
+	await ashore(&"coast_cay", 2, 150.0, 4, [], &"caserio")
+	var plate: Vector2 = cell_px(PLATE)
+	tidy(plate + Vector2(5.0, 0.0) * TILE, 9.0)
+	place(1, plate)
+	place(2, plate + Vector2(4.0, 0.0) * TILE)
+	place(3, plate + Vector2(9.5, -3.0) * TILE)
+	place(4, plate + Vector2(10.0, 3.0) * TILE)
+	body(1).inventory.add(&"driftwood", 1)
+	for slot: int in body(1).inventory.slots.size():
+		if body(1).inventory.slots[slot].item_id == &"driftwood":
+			body(1).held_slot = slot
+	body(2).inventory.add(&"coco", 1)
+	await seconds(1.0)
+	var game := AlBate.of(session)
+	keeps("¡Esa llega a la Yuma primero que nosotros!", "That one gets to la Yuma before we do!")
+	# The lines go round: the pitch is the fourth and the hit the fifth, which is that one.
+	game.set(&"_said", 3)
+	rolls()
+	await seconds(0.3)
+	for slot: int in body(2).inventory.slots.size():
+		if body(2).inventory.slots[slot].item_id == &"coco":
+			game.pitch(2, slot, 1)
+			break
+	await seconds(0.4)
+	go(3, Vector2.LEFT)
+	await seconds(game.tuning.pitch_s - 0.4)
+	game.swing(1)
+	go(3, Vector2(-1.0, 0.9).normalized(), true)
+	go(4, Vector2(-1.0, -0.9).normalized(), true)
+	await seconds(0.4)
+	halt(3)
+	still("pelota_al_aire")
+	await seconds(0.3)
+	halt(4)
+	await seconds(3.0)
+
+
 ## The cutter's light on a raft with two people, and what its captain has to say.
 func _toma_guardacostas() -> void:
 	await ashore(&"sandbar", 1, 460.0, 2)
 	await at_sea(&"raft", [CrossingBeat.create(5.0, K.CUTTER, 0, CrossingBeat.Side.EAST)], [&"raft_vela"])
+	place(1, crossing.deck_center() + Vector2(-21.0, 3.0))
+	place(2, crossing.deck_center() + Vector2(21.0, 3.0))
+	await frames(2)
+	holds(1)
+	holds(2)
 	while crossing.elapsed_s < 4.0:
 		await frames(1)
 	rolls()
@@ -149,7 +182,8 @@ func _toma_cangrejos() -> void:
 
 ## The village's wedding.
 func _toma_boda() -> void:
-	await _village(330.0, 4, &"the_wedding", [Vector2(-34.0, 22.0), Vector2(-14.0, 28.0), Vector2(14.0, 28.0), Vector2(34.0, 22.0)])
+	await _village(330.0, 4, &"the_wedding", [Vector2(-58.0, 6.0), Vector2(-44.0, 12.0), Vector2(44.0, 12.0), Vector2(58.0, 6.0)])
+	tidy(_piece(&"the_wedding").global_position)
 	rolls()
 	await _stills("boda", 6.0)
 
@@ -158,6 +192,7 @@ func _toma_boda() -> void:
 func _toma_domino() -> void:
 	await ashore(&"coast_cay", 2, 446.0, 4)
 	var camp: Vector2 = ground_near(body(1).global_position + Vector2(0.0, -40.0))
+	tidy(camp)
 	fire_at(camp + Vector2(0.0, -16.0))
 	session.spawn_pickup(&"dominoes", 1, session.to_local(camp + Vector2(0.0, 8.0)))
 	for peer: int in [1, 2, 3, 4]:
@@ -233,8 +268,10 @@ func _toma_patrulla() -> void:
 	place(1, landing + inland * 4.5 * TILE)
 	await seconds(0.6)
 	rolls()
+	# Long enough for both to be read before he takes to his heels.
+	await seconds(0.8)
 	go(1, inland, true)
-	await _stills("patrulla", 6.0)
+	await _stills("patrulla", 5.0)
 
 
 ## The hurricane over the storm key.
@@ -274,6 +311,9 @@ func _toma_balsa() -> void:
 				site.work(0.01)
 			await frames(1)
 			if stage == 2 and part == 16:
+				if with_hud:
+					# The objective's own share of the work done is written now and then: let it catch up.
+					await seconds(0.5)
 				still("balsa_a_medias")
 		await seconds(0.25)
 	halt(1)

@@ -2,7 +2,7 @@
 
 **Subtítulo:** Roguelite de supervivencia para 1 a 4 balseros
 
-**Frase corta (para anuncios y mensajes; en la casilla de la tienda va la de [form.md](form.md)):** Son noventa millas en una balsa que armaste tú. Solo o con tres socios. ¿Qué puede salir mal?
+**Frase corta (para anuncios y mensajes; en la casilla de la tienda va la de [form.md](form.md)):** Son noventa millas en una balsa que armaste tú. Solo o con tres socios. Y tu vieja no sabe na'.
 
 ---
 

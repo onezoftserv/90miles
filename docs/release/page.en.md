@@ -2,11 +2,11 @@
 
 **Subtitle:** A survival roguelite for 1 to 4 rafters
 
-**Short line (for posts and messages; the store's box takes the one in [form.md](form.md)):** Ninety miles on a raft you built yourself. Alone, or with three friends. What could go wrong?
+**Short line (for posts and messages; the store's box takes the one in [form.md](form.md)):** Ninety miles on a raft you built yourself. Alone, or with three friends. And your mom has no idea.
 
 ---
 
-**You told your mom it was a job in Varadero.**
+**You told your mom it was a hotel job in Varadero.**
 
 It's ninety miles to Florida. You have two truck inner tubes, six pieces of driftwood, three ropes and a plan. It's a terrible plan.
 

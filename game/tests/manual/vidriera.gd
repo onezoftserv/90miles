@@ -97,6 +97,9 @@ func _process(_delta: float) -> void:
 			# A name on a layer of its own goes by itself.
 			for layer: Node in tag.find_children("*", "CanvasLayer", true, false):
 				(layer as CanvasLayer).visible = false
+		var rests := body(peer).get_node_or_null(NodePath(RestKeeper.MARK_NAME)) as CanvasItem
+		if rests != null:
+			rests.visible = false
 		var bubble := body(peer).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 		if bubble != null and not _said.has(bubble):
 			bubble.visible = false
@@ -206,7 +209,7 @@ func clear_papers() -> void:
 
 
 ## Without the HUD: for the shots that are only a picture. The game's own lines over the players' heads
-## go with it, and so do their names and the notes taken on an animal; only what `say` puts there stays.
+## go with it, and so do their names, the mark of who rests and the notes taken on an animal; only what `say` puts there stays.
 func bare(is_bare: bool = true) -> void:
 	_is_bare = is_bare
 	shell.hud.visible = not is_bare
@@ -234,6 +237,13 @@ func fire_at(at: Vector2) -> Fire:
 	session.add_child(fire)
 	fire.light()
 	return fire
+
+
+## Nothing lies loose within `reach` tiles of `at`: a log in the fire or a tin under the cake is luck, not a picture.
+func tidy(at: Vector2, reach: float = 6.0) -> void:
+	for node: Node in session.find_children("*", "WorldItem", true, false):
+		if (node as Node2D).global_position.distance_to(at) <= reach * TILE:
+			node.queue_free()
 
 
 ## A creature of `id` at `at`, as the raid's crabs come.
@@ -315,6 +325,15 @@ func calls_out(stem: String, ways: PackedStringArray, words: String) -> void:
 func expects(spanish: String, english: String) -> void:
 	if with_hud:
 		_awaited.append(english if language == "en" else spanish)
+
+
+## The bubble in which the game itself says these words stays in a picture without a HUD, and somebody has to say them.
+func keeps(spanish: String, english: String) -> void:
+	var words: String = english if language == "en" else spanish
+	_awaited.append(words)
+	session.bubble_shown.connect(func(speaker: Node2D, text: String) -> void:
+		if text == words:
+			_said.append(speaker.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble))
 
 
 func _read_the_screen() -> void:
