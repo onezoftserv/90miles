@@ -178,7 +178,9 @@ func _mode_now() -> Mode:
 	if not shell.hud.input_open():
 		return Mode.MENU
 	var player := body()
-	return Mode.WINDOW if shell.hud.list_open or (player != null and player.hud_holds_interact) else Mode.PLAY
+	# At rock, paper, scissors the hand is held too, and no window is open: its three keys are these buttons.
+	var held: bool = player != null and player.hud_holds_interact and not shell.hud.strip.hands_taken
+	return Mode.WINDOW if shell.hud.list_open or held else Mode.PLAY
 
 
 ## This phone's own player, or null outside a run.
@@ -238,6 +240,10 @@ func _sky_open() -> bool:
 func _read_use() -> void:
 	var player := body()
 	_by_id[&"crouch"].lit = player != null and player.player_input.keeps_crouch()
+	# a-quien-le-toca: at rock, paper, scissors these three are the hands.
+	var hands: bool = mode == Mode.PLAY and shell.hud.strip.hands_taken
+	for id: StringName in [&"hand", &"use", &"give"]:
+		_by_id[id].lit = hands
 	if mode != Mode.PLAY:
 		_by_id[&"hand"].useful = true
 		return
@@ -248,6 +254,8 @@ func _read_use() -> void:
 		carries = not player.inventory.slots[hud.strip.selected].is_empty()
 	for id: StringName in [&"use", &"give", &"card"]:
 		_by_id[id].useful = carries
+	# With an empty hand it dares whoever stands beside the player, or takes their dare.
+	_by_id[&"give"].useful = carries or (hud.strip.give_receiver() != null and not hud.strip.at_sea())
 
 
 # --- fingers ----------------------------------------------------------------------------------------

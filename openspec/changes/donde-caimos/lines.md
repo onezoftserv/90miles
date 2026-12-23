@@ -11,7 +11,7 @@ Its name, in the middle of a sentence: *el campo de golf* / *the golf course*.
 | what is behind the sand | Detrás de la arena, hierba cortá parejita hasta donde da la vista. Y ni una vaca. Qué desperdicio. | Behind the sand, grass cut perfectly even as far as the eye can see. And not one cow. What a waste. |
 | first scene, 1 | Un hombre llega en un carrito, sin apuro, y señala con la gorra: «Por ahí no, por favor, que ese es el green». | A man rolls up in a little cart, in no hurry, and points with his cap: "Not over there, please. That's the green." |
 | first scene, 2 | «¿Y lo demás de qué color es?» El del carrito mira pa' los laos. «Eso nunca me lo habían preguntado». | "And what color's the rest of it?" The man in the cart looks around. "Nobody's ever asked me that." |
-| second scene, 1 | De pronto se prenden solos los aspersores. Agua dulce, regá en el piso, y nadie sale corriendo con un cubo. | All of a sudden the sprinklers come on by themselves. Fresh water, all over the ground, and nobody comes running with a bucket. |
+| second scene, 1 | Los aspersores andan solos. Agua dulce, regá en el piso, y nadie sale corriendo con un cubo. | The sprinklers run all by themselves. Fresh water, all over the ground, and nobody comes running with a bucket. |
 | second scene, 2 | «¿Y a qué hora la quitan?» «¿Quitar qué?», dice el del carrito. Hay que sentarse un momento. | "And what time do they cut it off?" "Cut what off?" says the man in the cart. This calls for sitting down a minute. |
 
 ## 2. The marina
@@ -46,7 +46,7 @@ Its name, in the middle of a sentence: *el campo de golf* / *the golf course*.
 | --- | --- | --- |
 | what is behind the sand | Agua fría, sombra, toallas y musiquita suave. El cartel dice que to' eso es pa' los perros. | Cold water, shade, towels, and a little soft music. The sign says all of it is for the dogs. |
 | first scene, 1 | Una señora se agacha a preguntarle al suyo si 'tá cansado, si tiene sed, si se quiere sentar. | A lady bends down to ask hers if he's tired, if he's thirsty, if he'd like to sit down. |
-| first scene, 2 | «Yo sí», dice alguien atrás. Y salen agua con hielo, una silla y una toalla que dice CAMPEÓN. | "I would," says somebody behind her. And out come ice water, a chair, and a towel that says CHAMP. |
+| first scene, 2 | «Yo sí», dice alguien atrás. Y salen agua con hielo, unas galleticas y una toalla con un hueso bordao. | "I would," says somebody behind her. And out come ice water, some biscuits, and a towel with a bone stitched on it. |
 | second scene, 1 | Un perro salchicha escoge unos pies llenos de arena, se les acuesta arriba y se duerme. «¡Ay, qué pena!», dice la dueña. | A dachshund picks a pair of sandy feet, lies down on top of them, and falls asleep. "Oh, I'm so sorry!" says his owner. |
 | second scene, 2 | «Déjelo, señora. Al lao de los bichos que he conocido, este es un caballero». | "Leave him, ma'am. Next to the critters I've met, he's a gentleman." |
 

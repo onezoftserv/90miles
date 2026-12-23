@@ -104,14 +104,15 @@ func rebind(old_peer: int, new_peer: int) -> void:
 		state = new_peer
 
 
-## The line every rider reads now in `locale`, or "".
+## The line every rider reads now in `locale`, or "": of its ways, the one this peer's player has not read or
+## read longest ago (lo-que-trae-el-mar).
 func line_for(crossing: Crossing, locale: String) -> String:
 	var now: float = crossing.elapsed_s
 	var how := mood(crossing)
 	if since_s >= 0.0 and now >= since_s and now < since_s + tuning.line_s:
 		if state == LOST:
-			return CrossingText.pick(how.lost_line if how != null else tuning.lost_line, locale)
-		return CrossingText.pick(how.taken_line if how != null else tuning.taken_line, locale)
+			return _words(crossing, "lost", how.lost_line if how != null else tuning.lost_line, locale)
+		return _words(crossing, "taken", how.taken_line if how != null else tuning.taken_line, locale)
 	if state != 0 or tuning.sight_line.is_empty() or crossing.plan == null:
 		return ""
 	# la-balsa-de-al-lao: as it comes into sight.
@@ -121,8 +122,14 @@ func line_for(crossing: Crossing, locale: String) -> String:
 		return ""
 	var shows: float = crossing.plan.beat_at(at).time_s - crossing.tuning.hazard_lead_s
 	if now >= shows - Crossing.EPSILON_S and now < shows + tuning.line_s:
-		return CrossingText.pick(how.sight_line if how != null else tuning.sight_line, locale)
+		return _words(crossing, "sight", how.sight_line if how != null else tuning.sight_line, locale)
 	return ""
+
+
+# lo-que-trae-el-mar: the way of `pairs` this peer shows for `what`; a mood's lines are remembered apart.
+func _words(crossing: Crossing, what: String, pairs: PackedStringArray, locale: String) -> String:
+	var how := mood(crossing)
+	return crossing.words.line(crossing.session(), "%s_%s" % [tuning.piece_id if how == null else how.flag, what], pairs, locale)
 
 
 func _cheer_riders(crossing: Crossing, amount: float) -> void:

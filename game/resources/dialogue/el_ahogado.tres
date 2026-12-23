@@ -30,8 +30,34 @@ script = ExtResource("2_state")
 state = &"ending_searched"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ending_searched_1")])
 
+[sub_resource type="Resource" id="Line_ending_buried_1_b"]
+script = ExtResource("3_line")
+id = &"el_ahogado_ending_buried_1_b"
+speaker_id = &"el_ahogado"
+text_es = "El paquete llegó a las manos de Oda, en Hialeah. Ella le pasó la plancha a la carta, despacito. «Siempre llegaba arrugao», dijo, y apuntó dónde queda la cruz, pa' llevarle flores."
+text_en = "The packet reached Oda's hands, in Hialeah. She ironed the letter, taking her time. \"He always did turn up wrinkled,\" she said, and wrote down where the cross is, to take him flowers."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_buried_b"]
+script = ExtResource("2_state")
+state = &"ending_buried"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_buried_1_b")])
+
+[sub_resource type="Resource" id="Line_ending_searched_1_b"]
+script = ExtResource("3_line")
+id = &"el_ahogado_ending_searched_1_b"
+speaker_id = &"el_ahogado"
+text_es = "El paquete llegó a las manos de Oda, en Hialeah. Nadie le supo decir dónde quedó él. «Nunca aprendió a esperar», dijo, y tendió la cama que le había comprado, pa'l próximo impaciente."
+text_en = "The packet reached Oda's hands, in Hialeah. Nobody could tell her where he lay. \"He never learned to wait,\" she said, and made up the bed she'd bought him, for the next one who can't."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_searched_b"]
+script = ExtResource("2_state")
+state = &"ending_searched"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_searched_1_b")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_ahogado"
-states = Array[ExtResource("2_state")]([SubResource("State_ending_buried"), SubResource("State_ending_searched")])
+states = Array[ExtResource("2_state")]([SubResource("State_ending_buried"), SubResource("State_ending_searched"), SubResource("State_ending_buried_b"), SubResource("State_ending_searched_b")])
 id = &"el_ahogado"

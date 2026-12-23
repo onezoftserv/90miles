@@ -5,4 +5,8 @@
 - [x] 1.3 `page.py`: films, cuts, mixes, and refuses a wrong `cut.json`
 - [x] 1.4 Its tests in the pull request checks, with 1-player takes among those required
 - [x] 1.5 The page's text in Spanish and English, the places to release, and what is left before release
-- [ ] 1.6 The final pictures, when the art pass is in main
+- [x] 1.6 Three clips for the launch posts, out of the trailer's own shots, each ending on the title
+- [x] 1.7 itch.io's form, box by box (`docs/release/form.md`), with a banner made like the covers, and the shark on the covers back to a fin
+- [x] 1.8 One zip for the press, with what may be done with it and the credits
+- [x] 1.9 The store's cover and banner moving, and three moving pictures without words for the page's text
+- [ ] 1.10 The final pictures, when the art pass is in main

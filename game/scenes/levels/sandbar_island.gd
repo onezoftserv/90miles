@@ -405,6 +405,9 @@ func _place_water_and_signs() -> void:
 		marker.look = data.look
 		# el-fallo: a POI's sign knows its POI, whose read effects the host lands on its reader.
 		marker.poi_id = data.poi_id
+		var thing: Vector2i = DecorArtData.standard().words_on(built, built.signs[index])
+		if thing != DecorArtData.NOWHERE:
+			marker.write_on_thing(IslandLayout.cell_center(thing))
 		_session.add_child(marker)
 
 

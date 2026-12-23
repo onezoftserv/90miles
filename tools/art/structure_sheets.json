@@ -662,6 +662,34 @@
       ]
     },
     {
+      "out": "structures/sign_papel.png",
+      "frame": [
+        20,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_papel.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/sign_tabla.png",
+      "frame": [
+        30,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_tabla.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_pilote.png",
       "frame": [
         26,

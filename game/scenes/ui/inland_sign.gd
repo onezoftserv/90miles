@@ -77,7 +77,7 @@ func _remark() -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var way: StringName = VariantWatch.heading_key(at.cell - CreatureNav.cell_of(player.global_position))
-	_say_once(_text.line(LINE_KEY, locale).replace(VariantWatch.HEADING, _text.line(way, locale)), tuning.line_delay_s, tuning.line_s)
+	_say_once(LINE_KEY, _text.line(LINE_KEY, locale).replace(VariantWatch.HEADING, _text.line(way, locale)), tuning.line_delay_s, tuning.line_s)
 
 
 func _draw() -> void:

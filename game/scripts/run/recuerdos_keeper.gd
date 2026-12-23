@@ -35,6 +35,7 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	made.name = NODE_NAME
 	made.session = keeper.session
 	made.perfil = keeper.perfil
+	made.session.next_way = made.turn
 	keeper.travel.add_child(made)
 	keeper.travel.island_loaded.connect(made._on_island_loaded)
 	made._stand_on(keeper.travel.island)
@@ -42,8 +43,12 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	made.session.world_state_received.connect(func(_state: Dictionary) -> void: made._opening.clear())
 	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
 	if scene != null:
+		scene.heard_place = made.said_place
 		scene.scene_started.connect(made._on_capture_scene)
-		scene.line_changed.connect(func() -> void: made.met(scene.current_speaker_id))
+		scene.line_changed.connect(func() -> void:
+			made.met(scene.current_speaker_id)
+			# otra-planilla: the next run's scene starts with what this one did not say.
+			made.note_said([scene.current_line_id] as Array[StringName]))
 		# el-estrecho: returned on the final crossing is caught by the coast guard too (the Pluma).
 		scene.devuelto_reached.connect(made._on_capture_scene)
 	return made
@@ -126,11 +131,45 @@ func met(id: StringName) -> void:
 		count(Conocidos.COUNT_KEY % id)
 
 
-## nadie-empieza-de-cero: somebody said `lines` to this peer's player.
+## nadie-empieza-de-cero: somebody said `lines` to this peer's player (con-otros-ojos: or they said them
+## themselves). One said again is the last said.
 func note_said(lines: Array[StringName]) -> void:
 	for id: StringName in lines:
-		if not _heard.has(String(id)):
-			_heard.append(String(id))
+		_heard.erase(String(id))
+		_heard.append(String(id))
+
+
+## el-cuerpo-no-se-repite: the lines said to this peer's player, or by them, this run, the last at the end.
+func heard() -> PackedStringArray:
+	return _heard.duplicate()
+
+
+## el-cuerpo-no-se-repite: what was read in this run goes to the profile, for a run that will not be closed: one
+## given up, left for later, or that a guest leaves. It was read all the same. Does not save.
+func keep_words() -> void:
+	if not _closed and perfil != null:
+		perfil.keep_heard(_heard)
+
+
+## con-otros-ojos: how lately line `id` was said, this run's after every other run's: 0 for never.
+func said_place(id: StringName) -> int:
+	var at: int = _heard.find(String(id))
+	if at >= 0:
+		return YaDicho.MAX_LINES + at + 1
+	return perfil.heard_lines.find(String(id)) + 1 if perfil != null else 0
+
+
+## atencion-atencion: which of `count` ways of a line kept in a list (the coast guard's) this peer shows now:
+## one never shown, looking from `from` on, else the one shown longest ago. It counts as said. They are
+## remembered as `<stem>_<place>`, so new ways go at the end of their list.
+func turn(stem: String, count: int, from: int = 0) -> int:
+	var ids: Array[StringName] = []
+	for n: int in count:
+		ids.append(StringName("%s_%d" % [stem, n + 1]))
+	var at: int = OtrosOjos.next_of(session, ids, from)
+	if not ids.is_empty():
+		note_said([ids[at]])
+	return at
 
 
 ## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its

@@ -93,7 +93,7 @@ func _on_new_island() -> void:
 
 # "There's smoke over there", on the first islands of a run.
 func _remark() -> void:
-	if lines_said < tuning.lines_a_run and _say_once(_text.line(LINE_KEY, CoopSession.locale_of(session)), tuning.line_delay_s, tuning.line_s):
+	if lines_said < tuning.lines_a_run and _say_once(LINE_KEY, _text.line(LINE_KEY, CoopSession.locale_of(session)), tuning.line_delay_s, tuning.line_s):
 		lines_said += 1
 
 

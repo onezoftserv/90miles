@@ -4,10 +4,10 @@ Three pull requests (design D20): sections 1 to 6 with Felo, the deck and the th
 
 ## 1. The thing ashore
 
-- [ ] 1.1 Check that v1's fix is in: a find that rode with the raft is not laid on the raft's work point (`HeavyLoads._unload_cargo` against `Raft.work_offset()`), and a drum given back by an ended job neither. If it is not, do it here first, with a test that mends beside each of the three finds on 40 reefs.
+- [ ] 1.1 v1 already lays what rode off the raft's work point and berth, counts from any part of her and names what goes (`HeavyLoads.cargo_cells`, `cargo_for`; #578). Check that a drum given back by an ended job is off the work point too.
 - [ ] 1.2 `TarecoRow` extends `HeavyRow` (`scripts/interaction/tareco_row.gd`): names, sign, drawing, what the cutter makes of it, the squall's hit. Rows `taza`, `telon`, `busto` in `heavy_loads.tres` with weight 0. `HeavyLoad.create` and `display_name` ask the row first. 1,000 reefs roll what they rolled.
-- [ ] 1.3 `HeavyLoads.cargo_for(raft)`, pure: Felo's thing first, then the nearest, within 2 tiles of any part of the raft as it is drawn (`Raft.length_from`); used by `load_cargo` and by `InteractPrompt.raft_lines` ("A bordo va", "y sin soga", "Se queda en la playa").
-- [ ] 1.4 The marks (design D15): `tareco:atado` and `tareco:gastado` in `kept_flags` of `run_save_tuning.tres`, cleared by the host as Felo lays the thing and nowhere else; `tareco:<id>` set by the host as the crossing that lands the party ends with it ashore, before the result is sent. `CrossingResult.tareco`, written in `Crossing._finish`, in `to_dict`, optional in `from_dict`, and in `RunSnapshot.RESULT`.
+- [ ] 1.3 `HeavyLoads.cargo_for(raft)`: Felo's thing first, then the nearest as today. `InteractPrompt.raft_lines`: beside v1's "Va en la balsa", "y sin soga" and "Se queda en la playa".
+- [ ] 1.4 The marks (design D15): `tareco:atado` and `tareco:gastado` in `kept_flags` of `run_save_tuning.tres`, cleared by the host as Felo lays the thing and nowhere else; `tareco:<id>` set by the host as the crossing that lands the party ends with it ashore, before the result is sent. `CrossingResult.tareco`, written in `Crossing._finish` and, for a raft in tow whose find is Felo's thing, in `IslandTravel._tow_raft` (which then sets the same mark), in `to_dict`, optional in `from_dict`, and in `RunSnapshot.RESULT`.
 - [ ] 1.5 Import, smoke and GUT pass.
 
 ## 2. Felo

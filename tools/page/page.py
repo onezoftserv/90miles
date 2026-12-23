@@ -7,14 +7,19 @@ build/page/:
 
     trailer-es.mp4, trailer-en.mp4   the trailer, 1920x1080 at 60 frames a second, with the game's sound
     shots/es/*.png, shots/en/*.png   the screenshots, 1920x1080, each game pixel three wide
+    clips/balsa-es.mp4, ...          the pieces of the trailer that go with the short posts, title included
     covers/*.png                     the cover in the sizes the stores ask for
+    covers/itch-cover.gif            the same one moving, for itch.io, which plays it under the mouse
+    moving/*.gif                     short pieces without words, for the text of the page
+    90-millas-prensa.zip             all of it that a journalist would use, with PRENSA.txt
 
 What is shown, in which order and with which words is all in cut.json, beside this file: a shot's `at`
 and `s` are seconds of its take, `zoom` 2 shows the middle half of the view twice as large, `hud` keeps
-the game's own numbers on screen. Nothing is drawn by hand, so after the art changes the same command
-makes everything again.
+the game's own numbers on screen, and `clip` puts it in the clip of that name too. Nothing is drawn by
+hand, so after the art changes the same command makes everything again.
 
-    --only trailer|shots|covers      one of the three
+    --only trailer|shots|covers      one of the three (the clips and the moving pictures come with
+                                     the trailer), or press: the zip alone, of what is already there
     --languages es                   one language
     --keep                           use the takes already filmed (after a change of cut.json alone)
 
@@ -28,6 +33,7 @@ import re
 import shutil
 import subprocess
 import sys
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -39,6 +45,14 @@ FPS = 60
 VIEW = (640, 360)
 SCALE = 3
 LANGUAGES = ("es", "en")
+# The covers that say something outside a store: the rest are the same picture in other sizes.
+PRESS_ZIP = "90-millas-prensa.zip"
+PRESS_COVERS = ("steam-logo", "itch-cover", "trailer-card", "steam-hero")
+# A moving picture: the part of the view it shows, two pixels to each of the game's (itch.io's column of
+# text is 560 wide), one frame in four, and itch.io's limit.
+MOVING = (280, 158)
+MOVING_STEP = 4
+GIF_LIMIT = 3_000_000
 TAKE_LIMIT_S = 900
 LOUDNESS = -14.0
 MARK = re.compile(r"^VIDRIERA (\w+) ?(.*)$", re.M)
@@ -89,6 +103,7 @@ def takes_of(cut: dict, languages: list[str], what: set[str]) -> list[Take]:
     for language in languages:
         if "trailer" in what:
             wanted |= {Take(shot["take"], language, shot.get("hud", False)) for shot in cut["trailer"]}
+            wanted |= {Take(shot["take"], languages[0], False) for shot in cut["moving"]}
         if "shots" in what:
             wanted |= {Take(shot["take"], language, shot.get("hud", False)) for shot in cut["shots"]}
     return sorted(wanted)
@@ -110,10 +125,11 @@ def problems(cut: dict, takes_text: str) -> list[str]:
             found.append(f"{where}: zoom is 1 or 2, so every game pixel stays whole")
         if shot.get("size", 48) not in (32, 48):
             found.append(f"{where}: its letters are 32 or 48, the title font's sharp sizes")
-    for shot in cut["shots"]:
-        if shot["take"] not in known:
-            found.append(f"screenshot {shot['name']}: there is no take {shot['take']}")
-    for group in ("shots", "covers"):
+    if "clip" in cut["trailer"][-1]:
+        found.append("the trailer's last shot closes every clip, so it belongs to none")
+    for kind, group in (("screenshot", "shots"), ("moving picture", "moving")):
+        found += [f"{kind} {shot['name']}: there is no take {shot['take']}" for shot in cut[group] if shot["take"] not in known]
+    for group in ("shots", "covers", "moving"):
         names = [each["name"] for each in cut[group]]
         found += [f"{group}: two are called {name}" for name in sorted(set(names)) if names.count(name) > 1]
     if not (ROOT / "game" / cut["music"]).is_file():
@@ -121,10 +137,29 @@ def problems(cut: dict, takes_text: str) -> list[str]:
     return found
 
 
+def clips_of(cut: dict) -> dict[str, list[int]]:
+    """Each clip's shots, by their place in the trailer. The title closes them all: a clip travels without its page."""
+    found: dict[str, list[int]] = {}
+    for i, shot in enumerate(cut["trailer"]):
+        if "clip" in shot:
+            found.setdefault(shot["clip"], []).append(i)
+    return {name: shots + [len(cut["trailer"]) - 1] for name, shots in found.items()}
+
+
+def press_files(cut: dict) -> dict[str, str]:
+    """What the press gets: its place under build/page, by its place in the zip."""
+    files = {}
+    for language in LANGUAGES:
+        files[f"avances/trailer-{language}.mp4"] = f"trailer-{language}.mp4"
+        files |= {f"avances/{name}-{language}.mp4": f"clips/{name}-{language}.mp4" for name in clips_of(cut)}
+        files |= {f"fotos/{language}/{shot['name']}.png": f"shots/{language}/{shot['name']}.png" for shot in cut["shots"]}
+    return files | {f"portadas/{name}.png": f"covers/{name}.png" for name in PRESS_COVERS}
+
+
 def crop_of(shot: dict) -> tuple[int, int, int, int]:
     """The part of the 640x360 view a shot shows, as width, height, left, top."""
     zoom = shot.get("zoom", 1)
-    width, height = VIEW[0] // zoom, VIEW[1] // zoom
+    width, height = shot.get("window", (VIEW[0] // zoom, VIEW[1] // zoom))
     x, y = shot.get("center", (VIEW[0] // 2, VIEW[1] // 2))
     return width, height, min(max(x - width // 2, 0), VIEW[0] - width), min(max(y - height // 2, 0), VIEW[1] - height)
 
@@ -149,6 +184,14 @@ def shot_command(shot: dict, film: Film, folder: Path, caption: Path | None, out
     return command + ["-filter_complex", graph, "-map", "[v]", "-map", "[a]", "-frames:v", str(count), "-t", f"{count / FPS:.4f}",
                       "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", "-pix_fmt", "yuv420p", "-r", str(FPS),
                       "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out)]
+
+
+def gif_command(frames: Path, first: int, count: int, fps: float, step: int, picture: str, out: Path) -> list[str]:
+    """ffmpeg's command for a picture that moves and goes round: few colours, and no dots between them."""
+    graph = (f"[0:v]trim=end_frame={count},{picture}framestep={step},split[a][b];[a]palettegen=reserve_transparent=0[p];"
+             "[b][p]paletteuse=dither=none:diff_mode=rectangle")
+    return ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-start_number", str(first), "-i", str(frames),
+            "-filter_complex", graph, "-loop", "0", str(out)]
 
 
 def run(command: list[str], limit_s: float = 600) -> subprocess.CompletedProcess:
@@ -213,22 +256,54 @@ class Page:
         if "covers" in what:
             (self.out / "covers").mkdir(parents=True, exist_ok=True)
             covers = [{**cover, "file": str(self.out / "covers" / f"{cover['name']}.png")} for cover in cut["covers"]]
+            for cover in covers:
+                if "frames" in cover:
+                    folder = self.reel / "covers" / cover["name"]
+                    shutil.rmtree(folder, ignore_errors=True)
+                    folder.mkdir(parents=True)
+                    cover["frames_file"] = str(folder / "f%08d.png")
         if not words and not covers:
             return
         self.reel.mkdir(parents=True, exist_ok=True)
         papers = self.reel / "papers.json"
         papers.write_text(json.dumps({"captions": words, "covers": covers}), encoding="utf-8")
         done = run(on_screen([self.godot, "--path", str(ROOT / "game"), "--rendering-driver", "opengl3", "--audio-driver", "Dummy",
-                              "res://tests/manual/vidriera_papel.tscn", "--", f"--papers={papers}"]))
+                              "--fixed-fps", str(FPS), "res://tests/manual/vidriera_papel.tscn", "--", f"--papers={papers}"]))
         said = done.stdout + done.stderr
         wrong = ERROR_LINE.search(said) or re.search(r"^VIDRIERA (failed.*)$", said, re.M)
         if wrong or "VIDRIERA painted" not in said:
             raise PageError(f"captions and covers: {wrong.group(1) if wrong else 'nothing painted'}")
+        for cover in covers:
+            if "frames" in cover:
+                self.gif(gif_command(Path(cover["frames_file"]), 0, cover["frames"], cover["fps"], 1, "", Path(cover["file"]).with_suffix(".gif")))
+
+    def gif(self, command: list[str]) -> Path:
+        run(command)
+        made = Path(command[-1])
+        if made.stat().st_size > GIF_LIMIT:
+            raise PageError(f"{made.name} has {made.stat().st_size / 1e6:.1f} MB, and itch.io takes {GIF_LIMIT / 1e6:.0f}: make it shorter")
+        return made
+
+    def moving(self, cut: dict, language: str) -> list[Path]:
+        """The short pieces for the text of the page. They have no words, so one language makes them for both."""
+        (self.out / "moving").mkdir(exist_ok=True)
+        made = []
+        for shot in cut["moving"]:
+            take = Take(shot["take"], language, False)
+            film = self.films[take]
+            first, count = film.rolls + round(shot["at"] * FPS), round(shot["s"] * FPS)
+            if first + count > film.cuts:
+                raise PageError(f"{shot['name']}: asks for {shot['at'] + shot['s']:.1f} s and the take has {(film.cuts - film.rolls) / FPS:.1f}")
+            width, height, left, top = crop_of({"window": MOVING, **shot})
+            picture = f"crop={width}:{height}:{left}:{top},scale={width * 2}:{height * 2}:flags=neighbor,"
+            made.append(self.gif(gif_command(self.reel / take.folder / "f%08d.png", first, count, FPS, MOVING_STEP, picture, self.out / "moving" / f"{shot['name']}.gif")))
+        return made
 
     def caption(self, index: int, language: str) -> Path:
         return self.reel / "words" / f"{index:02d}-{language}.png"
 
-    def trailer(self, cut: dict, language: str) -> Path:
+    def trailer(self, cut: dict, language: str) -> list[Path]:
+        """The trailer, and the clips made of its shots."""
         parts = self.reel / f"parts-{language}"
         shutil.rmtree(parts, ignore_errors=True)
         parts.mkdir(parents=True)
@@ -239,10 +314,15 @@ class Page:
             commands.append(shot_command(shot, self.films[take], self.reel / take.folder, words, parts / f"{i:02d}.mkv"))
         with ThreadPoolExecutor(max(1, self.jobs // 2)) as pool:
             list(pool.map(run, commands))
-        listed = parts / "list.txt"
-        listed.write_text("".join(f"file '{i:02d}.mkv'\n" for i in range(len(commands))), encoding="utf-8")
-        length = sum(round(shot["s"] * FPS) for shot in cut["trailer"]) / FPS
-        out = self.out / f"trailer-{language}.mp4"
+        made = [self._joined(cut, parts, list(range(len(commands))), self.out / f"trailer-{language}.mp4")]
+        (self.out / "clips").mkdir(exist_ok=True)
+        return made + [self._joined(cut, parts, shots, self.out / "clips" / f"{name}-{language}.mp4") for name, shots in clips_of(cut).items()]
+
+    def _joined(self, cut: dict, parts: Path, shots: list[int], out: Path) -> Path:
+        """These shots one after another, with the music under them."""
+        listed = parts / f"{out.stem}.txt"
+        listed.write_text("".join(f"file '{i:02d}.mkv'\n" for i in shots), encoding="utf-8")
+        length = sum(round(cut["trailer"][i]["s"] * FPS) for i in shots) / FPS
         graph = (f"[0:v]fade=t=out:st={length - 0.8:.3f}:d=0.8[v];[1:a]aresample=48000,volume={cut['music_level']}[m];"
                  f"[0:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I={LOUDNESS}:TP=-2:LRA=11,aresample=48000,"
                  f"afade=t=out:st={length - 1.6:.3f}:d=1.6[a]")
@@ -268,17 +348,35 @@ class Page:
             large.save(made[-1], optimize=True)
         return made
 
+    def press(self, cut: dict) -> Path:
+        files = press_files(cut)
+        missing = [place for place in files.values() if not (self.out / place).is_file()]
+        if missing:
+            raise PageError(f"the press zip waits for {', '.join(missing)}")
+        credits = self.reel / "CREDITOS.txt"
+        self.reel.mkdir(parents=True, exist_ok=True)
+        run([self.godot, "--headless", "--path", str(ROOT / "game"), "-s", str(ROOT / "tools/build/credits_text.gd"), "--", str(credits)])
+        made = self.out / PRESS_ZIP
+        with zipfile.ZipFile(made, "w", zipfile.ZIP_STORED) as zipped:
+            for name, path in {"LEEME.txt": CUT.with_name("PRENSA.txt"), "CREDITOS.txt": credits}.items():
+                text = path.read_text(encoding="utf-8").replace("\r\n", "\n").replace("\n", "\r\n")
+                zipped.writestr(f"90 Millas prensa/{name}", text.encode("utf-8-sig"))
+            for name, place in files.items():
+                zipped.write(self.out / place, f"90 Millas prensa/{name}")
+        return made
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--out", type=Path, default=ROOT / "build/page")
-    parser.add_argument("--only", choices=("trailer", "shots", "covers"), action="append")
+    parser.add_argument("--only", choices=("trailer", "shots", "covers", "press"), action="append")
     parser.add_argument("--languages", nargs="+", choices=LANGUAGES, default=list(LANGUAGES))
     parser.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--keep", action="store_true")
     asked = parser.parse_args()
-    what = set(asked.only or ("trailer", "shots", "covers"))
+    # One language alone makes no zip: it carries both.
+    what = set(asked.only or ("trailer", "shots", "covers", *["press"] * (set(asked.languages) == set(LANGUAGES))))
     cut = json.loads(CUT.read_text(encoding="utf-8"))
     try:
         wrong = problems(cut, TAKES.read_text(encoding="utf-8"))
@@ -287,13 +385,20 @@ def main() -> int:
         page = Page(asked.godot, asked.out.resolve(), asked.jobs, asked.keep)
         page.paint(cut, asked.languages, what)
         page.film(takes_of(cut, asked.languages, what))
+        if "trailer" in what:
+            print("\n".join(f"  {made}" for made in page.moving(cut, asked.languages[0])), flush=True)
         for language in asked.languages:
             if "trailer" in what:
-                print(f"  {page.trailer(cut, language)}", flush=True)
+                print("\n".join(f"  {made}" for made in page.trailer(cut, language)), flush=True)
             if "shots" in what:
                 print(f"  {len(page.shots(cut, language))} screenshots in {page.out / 'shots' / language}", flush=True)
         if "covers" in what:
             print(f"  {len(cut['covers'])} covers in {page.out / 'covers'}", flush=True)
+        if "press" in what:
+            zipped = page.press(cut)
+            print(f"  {zipped} ({zipped.stat().st_size / 1e6:.0f} MB)", flush=True)
+        elif (page.out / PRESS_ZIP).is_file():
+            print(f"  {page.out / PRESS_ZIP} still has the ones from before: --only press makes it again", flush=True)
     except PageError as why:
         print(f"page: {why}", file=sys.stderr)
         return 1

@@ -99,9 +99,13 @@ func tick(delta: float) -> void:
 	if gone:
 		# A typed dictionary cannot erase a freed key: keep the living ones in a new one.
 		var kept: Dictionary[PlayerBody, MeterVoice] = {}
-		for player: Variant in _voices.keys():
-			if is_instance_valid(player):
-				kept[player as PlayerBody] = _voices[player]
+		var players: Array = _voices.keys()
+		var voices: Array[MeterVoice] = _voices.values()
+		for i: int in players.size():
+			if is_instance_valid(players[i]):
+				kept[players[i] as PlayerBody] = voices[i]
+			elif not _slot_taken(voices[i].slot):
+				VoiceTurns.forget(session.world_state, voices[i].slot, CONTENT_ID, GameState.content)
 		_voices = kept
 	for peer_id: int in session.peer_ids():
 		var player := session.body(peer_id)
@@ -111,6 +115,7 @@ func tick(delta: float) -> void:
 		if voice == null:
 			voice = MeterVoice.new(tuning)
 			_voices[player] = voice
+		voice.slot = player.look_slot
 		var meters: SurvivalMeters = player.meters
 		if meters.dead:
 			voice.reset()
@@ -132,14 +137,25 @@ func tick(delta: float) -> void:
 		var spoken: DeathLines = lines_of(player)
 		if spoken.count(key) == 0:
 			spoken = lines
-		var nth: int = voice.said_counts.get(key, 1) - 1
 		key = _where_key(spoken, key, peer_id, player)
-		var line := spoken.line_for(key, pick_seed(player), nth) if spoken.count(key) > 0 else null
+		if spoken.count(key) == 0:
+			continue
+		var turn: int = VoiceTurns.turn(session.world_state, player.look_slot, CONTENT_ID, dialogue_of(spoken, player), key, GameState.content)
+		var line := spoken.line_for(key, first_of(spoken, key, player), turn)
 		if line == null:
 			continue
 		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session)), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
 		line_spoken.emit(peer_id, key, line.id)
+		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.
+		OtrosOjos.keep(session, line.id)
+
+
+# Whether somebody in the run has look slot `slot`: a newcomer to a full party shares a dropped player's.
+func _slot_taken(slot: int) -> bool:
+	return session.peer_ids().any(func(peer_id: int) -> bool:
+		var player := session.body(peer_id)
+		return player != null and player.look_slot == slot)
 
 
 # `key`, or the set `spoken` has in its place for where the player is: in the water, or on an island with
@@ -329,10 +345,17 @@ func lines_of(player: PlayerBody) -> DeathLines:
 	return _own_lines[voice_id]
 
 
-## The seed `player`'s lines are picked from: the run's seed and the player's look slot, so every
-## peer picks the same variant and two players do not start on the same one.
-func pick_seed(player: PlayerBody) -> int:
-	return int(session.world_state.get("run_seed", 0)) + player.look_slot
+## The place in the set `key` of `spoken` where `player`'s turns begin: where the host's profile says the set
+## goes on (el-cuerpo-no-se-repite, VoiceTurns), or the run's seed in a run with no such word; and the
+## player's look slot on from there. So every peer picks the same line and two players do not start on the same one.
+func first_of(spoken: DeathLines, key: StringName, player: PlayerBody) -> int:
+	var start: int = VoiceTurns.start_of(session.world_state.get(VoiceTurns.STATE_KEY), CONTENT_ID, dialogue_of(spoken, player), key, GameState.content)
+	return (start if start >= 0 else int(session.world_state.get("run_seed", 0))) + player.look_slot
+
+
+## The dialogue `spoken`, one of `lines_of(player)`'s, was read from.
+func dialogue_of(spoken: DeathLines, player: PlayerBody) -> StringName:
+	return CONTENT_ID if spoken == lines else Oficio.voice_of(player)
 
 
 ## The MeterVoice that watches `player`, or null before its first frame.

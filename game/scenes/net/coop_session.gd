@@ -182,6 +182,11 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"run_seed": TYPE_INT,
 	# la-experiencia: the run's Experiencia level (the host's profile).
 	"experiencia": TYPE_INT,
+	# cada-llegada-su-cuento: the telling of each ending this run reads (the host's profile; Finales).
+	"tellings": TYPE_INT,
+	# el-cuerpo-no-se-repite: where each line set of the meter voices starts (the host's profile; VoiceTurns).
+	"voice_turns": TYPE_PACKED_BYTE_ARRAY,
+	"voice_counts": TYPE_PACKED_BYTE_ARRAY,
 	"islands": TYPE_INT,
 	# una-sola-cuenta: seconds the run has lasted, by the host.
 	RUN_AGE_KEY: TYPE_FLOAT,
@@ -255,6 +260,9 @@ var local_name: String = GameSettings.DEFAULT_NAME
 ## This install's player id and secret, sent with the join request (coop-reconnect); null joins
 ## without one, as a new player every time. Set by the shell from the settings.
 var local_identity: PlayerIdentity
+## atencion-atencion: picks a way for `way_of`; the run's memory sets it (RecuerdosKeeper.turn). The session and
+## the creatures cannot name that class themselves: its scripts load the island, which loads them.
+var next_way: Callable = Callable()
 ## la-pinta: the look this peer picked (Pinta, "" for the slot's own), sent with the join request
 ## and, in the lobby, whenever it changes. Set by the shell from the settings.
 var local_pinta: String = ""
@@ -2109,15 +2117,13 @@ func tell_feat(key: StringName) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func hear_feat(key: StringName) -> void:
-	var line: DialogueLineData = FeatLines.standard().line_for(key)
-	if line != null:
+	if FeatLines.standard().has_feat(key):
 		feat_heard.emit(key)
 	# By path, not by class: naming the libreta keeper's class here closes a preload cycle through
 	# the island scenes (build_site.tscn came back empty in some load orders).
 	var libreta: Node = get_node_or_null(LIBRETA_PATH)
-	if line == null or libreta == null:
-		return
-	libreta.call(&"note", StringName("feat_%s" % key), line)
+	if libreta != null and FeatLines.standard().has_feat(key):
+		libreta.call(&"feat", key)
 
 
 ## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
@@ -2312,6 +2318,21 @@ static func checked_arrivals(arrivals: Dictionary) -> Variant:
 	return clean
 
 
+## atencion-atencion: what the coast guard calls out to this peer's player: one of `ways` (the plain one first),
+## remembered as `stem`; "" with none. A player away from the island reads no call (CallWindows), so nothing
+## counts as said.
+func called(stem: String, ways: PackedStringArray) -> String:
+	if ways.is_empty():
+		return ""
+	return ways[0] if off_island(multiplayer.get_unique_id()) else ways[way_of(stem, ways.size())]
+
+
+## atencion-atencion: which of `count` ways of the line remembered as `stem` this peer shows now: the first never
+## read, else the one read longest ago; it counts as said. Without a memory, `from` (how many times it came up).
+func way_of(stem: String, count: int, from: int = 0) -> int:
+	return next_way.call(stem, count) if next_way.is_valid() and count > 0 else from
+
+
 ## art-guardacostas D6: shows a coast guard call of `text` over `speaker` in the HUD's call windows.
 func show_call(speaker: Node2D, text: String) -> void:
 	call_shown.emit(speaker, text)
@@ -2361,6 +2382,9 @@ func send_sky() -> void:
 	_resync_left_s = sky.tuning.resync_s
 	var state: Dictionary = sky.to_state()
 	_add_run_age(state)
+	# el-cuerpo-no-se-repite: a screen that missed a line, or said one more, counts with the host again.
+	if world_state.has(VoiceTurns.COUNTS_KEY):
+		state[VoiceTurns.COUNTS_KEY] = world_state[VoiceTurns.COUNTS_KEY]
 	receive_sky.rpc(state)
 
 
@@ -2370,6 +2394,8 @@ func receive_sky(state: Dictionary) -> void:
 		return
 	var clean: Dictionary = checked_world_state(state)
 	sky.apply_state(clean)
+	if clean.has(VoiceTurns.COUNTS_KEY):
+		world_state[VoiceTurns.COUNTS_KEY] = clean[VoiceTurns.COUNTS_KEY]
 	_tell_run_age(clean)
 
 
@@ -2423,6 +2449,10 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 				var most: int = MAX_HISTORY if key == "history" else MAX_ISLAND_INDEX
 				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
+			TYPE_PACKED_BYTE_ARRAY:
+				# el-cuerpo-no-se-repite: a byte a line set; any number is a place in it (DeathLines.line_for).
+				if value is PackedByteArray and (value as PackedByteArray).size() <= VoiceTurns.MAX_BYTES:
+					clean[key] = (value as PackedByteArray).duplicate()
 			TYPE_PACKED_INT32_ARRAY:
 				# seguir-la-aguja: island indexes, one per stop at most, each in the journey's range.
 				if value is PackedInt32Array and (value as PackedInt32Array).size() <= MAX_ISLAND_INDEX:

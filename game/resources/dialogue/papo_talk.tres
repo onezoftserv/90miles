@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="j_choice_data"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="j_effect_data"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="k_condition"]
+[ext_resource type="Script" path="res://scripts/data/data_part.gd" id="k_part"]
 
 [sub_resource type="Resource" id="Line_papo_greet_1"]
 script = ExtResource("3_line")
@@ -211,8 +212,8 @@ emotion = 2
 script = ExtResource("3_line")
 id = &"papo_ending_beach"
 speaker_id = &"narrator"
-text_es = "Papo se baja el último. Le da dos palmadas a la borda, como a su Chevy: «Cosa de na', mijo. Diez minutos y la dejo nueva»."
-text_en = "Papo climbs down last. He pats the gunwale twice, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
+text_es = "Papo se baja el último y le da dos palmadas a lo que nos trajo, como a su Chevy: «Cosa de na', mijo. Diez minutos y la dejo nueva»."
+text_en = "Papo climbs down last and gives whatever brought us two pats, like his old Chevy: \"Nothing to it, mijo. Ten minutes and she's good as new.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach"]
@@ -774,10 +775,335 @@ emotion = 5
 slot = &"naufragio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
 
+[sub_resource type="Resource" id="Cond_noticias_tigre_1"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"feat_drive_off_el_tigre"
+
+[sub_resource type="Resource" id="Cond_noticias_tigre_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"feat_kill_el_tigre"
+
+[sub_resource type="Resource" id="Cond_noticias_tigre"]
+script = ExtResource("k_condition")
+kind = 1
+children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_tigre_1"), SubResource("Cond_noticias_tigre_2")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_tigre"]
+script = ExtResource("3_line")
+id = &"papo_noticias_tigre"
+speaker_id = &"papo"
+text_es = "Le diste al Tigre por la mismísima parrilla, mijo. Eso va pa'l chapista."
+text_en = "You got El Tigre right in the grille, mijo. That's going to need body work."
+emotion = 1
+slot = &"tigre"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_tigre")])
+
+[sub_resource type="Resource" id="Cond_noticias_cocodrilo_1"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"feat_drive_off_el_viejo"
+
+[sub_resource type="Resource" id="Cond_noticias_cocodrilo_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"feat_kill_el_viejo"
+
+[sub_resource type="Resource" id="Cond_noticias_cocodrilo"]
+script = ExtResource("k_condition")
+kind = 1
+children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_cocodrilo_1"), SubResource("Cond_noticias_cocodrilo_2")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_cocodrilo"]
+script = ExtResource("3_line")
+id = &"papo_noticias_cocodrilo"
+speaker_id = &"papo"
+text_es = "Con el cocodrilo fue a golpes, mijo. Mi Chevy tampoco entendía de otra forma."
+text_en = "That crocodile only understood a good whack, mijo. My Chevy was the same way."
+emotion = 5
+slot = &"cocodrilo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_cocodrilo")])
+
+[sub_resource type="Resource" id="Cond_noticias_chalupa"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:patrol_dinghy:robada"
+
+[sub_resource type="Resource" id="Line_papo_noticias_chalupa"]
+script = ExtResource("3_line")
+id = &"papo_noticias_chalupa"
+speaker_id = &"papo"
+text_es = "Buena máquina la chalupa esa, mijo: cero gasolina y cero piezas rusas. Ellos no se la merecían."
+text_en = "Good machine, that dinghy, mijo: no gas, no Russian parts. They didn't deserve it."
+emotion = 1
+slot = &"chalupa"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_chalupa")])
+
+[sub_resource type="Resource" id="Cond_noticias_chapuzon"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:patrol_stops:robada"
+
+[sub_resource type="Resource" id="Line_papo_noticias_chapuzon"]
+script = ExtResource("3_line")
+id = &"papo_noticias_chapuzon"
+speaker_id = &"papo"
+text_es = "El que deja la guagua abierta y se va a bañar, mijo, que no llore después por el espejo."
+text_en = "If you leave the guagua open and go for a swim, mijo, don't come crying about the mirror."
+emotion = 5
+slot = &"chapuzon"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_chapuzon")])
+
+[sub_resource type="Resource" id="Cond_noticias_robo_1"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"balseros_robados"
+
+[sub_resource type="Resource" id="Cond_noticias_robo_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"otra_balsa_robada"
+
+[sub_resource type="Resource" id="Cond_noticias_robo"]
+script = ExtResource("k_condition")
+kind = 1
+children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_robo_1"), SubResource("Cond_noticias_robo_2")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_robo"]
+script = ExtResource("3_line")
+id = &"papo_noticias_robo"
+speaker_id = &"papo"
+text_es = "A un carro botao en la carretera no se le quitan piezas, mijo. Se le pregunta si las vende."
+text_en = "You don't strip a car that's broken down on the road, mijo. You ask if they'll sell."
+emotion = 2
+slot = &"robo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_robo")])
+
+[sub_resource type="Resource" id="Cond_noticias_boda_1"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:the_wedding:quedarse"
+
+[sub_resource type="Resource" id="Cond_noticias_boda_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:the_wedding:brindar"
+
+[sub_resource type="Resource" id="Cond_noticias_boda"]
+script = ExtResource("k_condition")
+kind = 1
+children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_boda_1"), SubResource("Cond_noticias_boda_2")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_boda"]
+script = ExtResource("3_line")
+id = &"papo_noticias_boda"
+speaker_id = &"papo"
+text_es = "Anillos de alambre, mijo. Duran más que los de oro, y si se parten, los arreglo yo."
+text_en = "Wire rings, mijo. They outlast the gold ones, and if they break, I can fix them."
+emotion = 1
+slot = &"boda"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_boda")])
+
+[sub_resource type="Resource" id="Cond_noticias_favor_1"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"yamile_la_lona_done"
+
+[sub_resource type="Resource" id="Cond_noticias_favor_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"turista_el_coco_done"
+
+[sub_resource type="Resource" id="Cond_noticias_favor_3"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"balseros_la_soga_done"
+
+[sub_resource type="Resource" id="Cond_noticias_favor_4"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"motor_de_la_discordia_done"
+
+[sub_resource type="Resource" id="Cond_noticias_favor_5"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"caridad_el_queroseno_done"
+
+[sub_resource type="Resource" id="Cond_noticias_favor_6"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"caridad_la_carta_done"
+
+[sub_resource type="Resource" id="Cond_noticias_favor"]
+script = ExtResource("k_condition")
+kind = 1
+children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_favor_1"), SubResource("Cond_noticias_favor_2"), SubResource("Cond_noticias_favor_3"), SubResource("Cond_noticias_favor_4"), SubResource("Cond_noticias_favor_5"), SubResource("Cond_noticias_favor_6")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_favor"]
+script = ExtResource("3_line")
+id = &"papo_noticias_favor"
+speaker_id = &"papo"
+text_es = "Hiciste un favor, mijo. Eso es como empujar un carro: hoy el de otro, mañana el tuyo."
+text_en = "You did a favor, mijo. It's like push-starting a car: somebody else's today, yours tomorrow."
+emotion = 7
+slot = &"favor"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_favor")])
+
+[sub_resource type="Resource" id="Cond_noticias_concurso"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:radio_contest:llamar"
+
+[sub_resource type="Resource" id="Line_papo_noticias_concurso"]
+script = ExtResource("3_line")
+id = &"papo_noticias_concurso"
+speaker_id = &"papo"
+text_es = "Llamaste a Miami con un alambre, mijo. ¡Con un alambre! Si yo lo vengo diciendo."
+text_en = "You called Miami with a wire, mijo. A wire! It's what I've been saying all along."
+emotion = 1
+slot = &"concurso"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_concurso")])
+
+[sub_resource type="Resource" id="Cond_noticias_avioneta"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"avioneta_aviso"
+
+[sub_resource type="Resource" id="Line_papo_noticias_avioneta"]
+script = ExtResource("3_line")
+id = &"papo_noticias_avioneta"
+speaker_id = &"papo"
+text_es = "La avioneta soltó la comida y ni paró, mijo. Así mismo soltaban las guaguas a la gente."
+text_en = "That plane dropped off the food and never even stopped, mijo. Our guaguas did that with the passengers."
+emotion = 5
+slot = &"avioneta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_avioneta")])
+
+[sub_resource type="Resource" id="Cond_noticias_fardo"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:the_bale:agarrado"
+
+[sub_resource type="Resource" id="Line_papo_noticias_fardo"]
+script = ExtResource("3_line")
+id = &"papo_noticias_fardo"
+speaker_id = &"papo"
+text_es = "Carga sin guía y sin nombre. En el paradero eso lo firmaba el que 'taba de vacaciones."
+text_en = "Cargo with no papers and no name on it. At the depot, whoever was on vacation signed for that."
+emotion = 5
+slot = &"fardo"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_fardo")])
+
+[sub_resource type="Resource" id="Cond_noticias_nevera"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:floating_cooler:agarrar"
+
+[sub_resource type="Resource" id="Line_papo_noticias_nevera"]
+script = ExtResource("3_line")
+id = &"papo_noticias_nevera"
+speaker_id = &"papo"
+text_es = "Una nevera que cierra bien y encima flota. La mía de La Habana no hacía ninguna de las dos."
+text_en = "A cooler that shuts tight and floats, too. My fridge in Havana never managed either one."
+emotion = 5
+slot = &"nevera"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_nevera")])
+
+[sub_resource type="Resource" id="Cond_noticias_sala_1"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:balsa_en_la_sala:desarmarla"
+
+[sub_resource type="Resource" id="Cond_noticias_sala_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:balsa_en_la_sala:tumbar_la_pared"
+
+[sub_resource type="Resource" id="Cond_noticias_sala_3"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:balsa_en_la_sala:por_la_ventana"
+
+[sub_resource type="Resource" id="Cond_noticias_sala"]
+script = ExtResource("k_condition")
+kind = 1
+children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_sala_1"), SubResource("Cond_noticias_sala_2"), SubResource("Cond_noticias_sala_3")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_sala"]
+script = ExtResource("3_line")
+id = &"papo_noticias_sala"
+speaker_id = &"papo"
+text_es = "Midieron la balsa, mijo, pero la puerta no. Así mismo se me quedó a mí un motor en la cocina."
+text_en = "They measured the raft, mijo, but not the door. That's how I ended up with an engine in my kitchen."
+emotion = 5
+slot = &"sala"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_sala")])
+
+[sub_resource type="Resource" id="Cond_noticias_cola_1"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:la_cola:pedir_el_ultimo"
+
+[sub_resource type="Resource" id="Cond_noticias_cola_2"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:la_cola:colarse"
+
+[sub_resource type="Resource" id="Cond_noticias_cola_3"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"set_piece:la_cola:organizarla"
+
+[sub_resource type="Resource" id="Cond_noticias_cola"]
+script = ExtResource("k_condition")
+kind = 1
+children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_cola_1"), SubResource("Cond_noticias_cola_2"), SubResource("Cond_noticias_cola_3")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_cola"]
+script = ExtResource("3_line")
+id = &"papo_noticias_cola"
+speaker_id = &"papo"
+text_es = "Tres cubanos hacen una cola, mijo. En el paradero había una sin saber de qué. Yo la hice dos veces."
+text_en = "Three Cubans make a line, mijo. We had one at the depot, nobody knew what for. I stood in it twice."
+emotion = 5
+slot = &"cola"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_cola")])
+
+[sub_resource type="Resource" id="Cond_noticias_domino"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"domino_hasta_que_amanezca"
+
+[sub_resource type="Resource" id="Line_papo_noticias_domino"]
+script = ExtResource("3_line")
+id = &"papo_noticias_domino"
+speaker_id = &"papo"
+text_es = "Del dominó se sale como de mi guagua, mijo: molío, contento y sin un peso."
+text_en = "You get out of dominoes the way you got off my guagua, mijo: beat up, happy and broke."
+emotion = 5
+slot = &"domino"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_domino")])
+
+[sub_resource type="Resource" id="Cond_noticias_multa"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"inspector_fined"
+
+[sub_resource type="Resource" id="Line_papo_noticias_multa"]
+script = ExtResource("3_line")
+id = &"papo_noticias_multa"
+speaker_id = &"papo"
+text_es = "¿Multa? A mí me pusieron una por correr mucho, mijo, y la guagua iba arriba de una grúa."
+text_en = "A fine? They gave me one for speeding, mijo, and the guagua was on a tow truck."
+emotion = 5
+slot = &"multa"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_multa")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_noticias_murio"), SubResource("Line_papo_noticias_companero_murio"), SubResource("Line_papo_noticias_volvio"), SubResource("Line_papo_noticias_turbonada"), SubResource("Line_papo_noticias_turbonada_b"), SubResource("Line_papo_noticias_neblina"), SubResource("Line_papo_noticias_neblina_b"), SubResource("Line_papo_noticias_caloron"), SubResource("Line_papo_noticias_caloron_b"), SubResource("Line_papo_noticias_rota"), SubResource("Line_papo_noticias_companero_quedo"), SubResource("Line_papo_noticias_acta"), SubResource("Line_papo_noticias_acta_b"), SubResource("Line_papo_noticias_ciclon"), SubResource("Line_papo_noticias_final"), SubResource("Line_papo_noticias_final_b"), SubResource("Line_papo_noticias_cielo"), SubResource("Line_papo_noticias_manglar"), SubResource("Line_papo_noticias_manglar_b"), SubResource("Line_papo_noticias_faro"), SubResource("Line_papo_noticias_faro_b"), SubResource("Line_papo_noticias_piedra"), SubResource("Line_papo_noticias_piedra_b"), SubResource("Line_papo_noticias_naufragio"), SubResource("Line_papo_noticias_naufragio_b"), SubResource("Line_papo_noticias_yates")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_noticias_murio"), SubResource("Line_papo_noticias_companero_murio"), SubResource("Line_papo_noticias_volvio"), SubResource("Line_papo_noticias_turbonada"), SubResource("Line_papo_noticias_turbonada_b"), SubResource("Line_papo_noticias_neblina"), SubResource("Line_papo_noticias_neblina_b"), SubResource("Line_papo_noticias_caloron"), SubResource("Line_papo_noticias_caloron_b"), SubResource("Line_papo_noticias_rota"), SubResource("Line_papo_noticias_companero_quedo"), SubResource("Line_papo_noticias_acta"), SubResource("Line_papo_noticias_acta_b"), SubResource("Line_papo_noticias_ciclon"), SubResource("Line_papo_noticias_tigre"), SubResource("Line_papo_noticias_cocodrilo"), SubResource("Line_papo_noticias_chalupa"), SubResource("Line_papo_noticias_chapuzon"), SubResource("Line_papo_noticias_robo"), SubResource("Line_papo_noticias_boda"), SubResource("Line_papo_noticias_favor"), SubResource("Line_papo_noticias_concurso"), SubResource("Line_papo_noticias_avioneta"), SubResource("Line_papo_noticias_fardo"), SubResource("Line_papo_noticias_nevera"), SubResource("Line_papo_noticias_sala"), SubResource("Line_papo_noticias_cola"), SubResource("Line_papo_noticias_domino"), SubResource("Line_papo_noticias_multa"), SubResource("Line_papo_noticias_final"), SubResource("Line_papo_noticias_final_b"), SubResource("Line_papo_noticias_cielo"), SubResource("Line_papo_noticias_manglar"), SubResource("Line_papo_noticias_manglar_b"), SubResource("Line_papo_noticias_faro"), SubResource("Line_papo_noticias_faro_b"), SubResource("Line_papo_noticias_piedra"), SubResource("Line_papo_noticias_piedra_b"), SubResource("Line_papo_noticias_naufragio"), SubResource("Line_papo_noticias_naufragio_b"), SubResource("Line_papo_noticias_yates")])
 
 [sub_resource type="Resource" id="Line_papo_fed_3"]
 script = ExtResource("3_line")
@@ -1170,8 +1496,70 @@ script = ExtResource("2_state")
 state = &"mar"
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_mar_salida_1"), SubResource("Line_papo_mar_salida_2"), SubResource("Line_papo_mar_salida_3"), SubResource("Line_papo_mar_calma_1"), SubResource("Line_papo_mar_calma_2"), SubResource("Line_papo_mar_calma_3"), SubResource("Line_papo_mar_calma_4"), SubResource("Line_papo_mar_tiburon_1"), SubResource("Line_papo_mar_tiburon_2"), SubResource("Line_papo_mar_golpe_1"), SubResource("Line_papo_mar_golpe_2"), SubResource("Line_papo_mar_turbonada_1"), SubResource("Line_papo_mar_tierra_1"), SubResource("Line_papo_mar_tierra_2"), SubResource("Line_papo_mar_tierra_3"), SubResource("Line_papo_mar_yuma_1"), SubResource("Line_papo_mar_borda_1"), SubResource("Line_papo_mar_borda_2"), SubResource("Line_papo_mar_agua_1"), SubResource("Line_papo_mar_agua_2")])
 
+[sub_resource type="Resource" id="Line_papo_ending_beach_b"]
+script = ExtResource("3_line")
+id = &"papo_ending_beach_b"
+speaker_id = &"narrator"
+text_es = "Papo pisa la arena, le pega la oreja y le busca el ruido. No le encuentra ninguno. «Esto lo armaron bien, mijo», dice. «Con diez minutos lo dejo perfecto»."
+text_en = "Papo steps onto the sand, puts his ear to it and listens for a rattle. He can't find one. \"They put this together right, mijo,\" he says. \"Give me ten minutes and I'll have it perfect.\""
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_beach_b"]
+script = ExtResource("2_state")
+state = &"ending_beach"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_beach_b")])
+
+[sub_resource type="Resource" id="Line_papo_ending_chair_b"]
+script = ExtResource("3_line")
+id = &"papo_ending_chair_b"
+speaker_id = &"narrator"
+text_es = "En la silla vacía, el pomo de metal de Papo. Antes de irse alguien lo llena hasta arriba. Ese pomo no se puede secar: era la única condición que puso."
+text_en = "On the empty chair, Papo's metal flask. Before they go, someone fills it to the top. That flask can't run dry: it was the one condition he set."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair_b"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_chair_b")])
+
+[sub_resource type="Resource" id="Line_ending_table_b"]
+script = ExtResource("3_line")
+id = &"papo_ending_table_b"
+speaker_id = &"narrator"
+text_es = "Papo le arregla a la familia el radio, la bisagra de la puerta y la pata de la mesa. La mesa sigue coja, pero ahora cojea pa'l lao bueno."
+text_en = "Papo fixes the family's radio, the door hinge and the table leg. The table still wobbles, but now it wobbles the right way."
+
+[sub_resource type="Resource" id="State_ending_table_b"]
+script = ExtResource("2_state")
+state = &"ending_table"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table_b")])
+
+[sub_resource type="Resource" id="Line_papo_ending_alone_b"]
+script = ExtResource("3_line")
+id = &"papo_ending_alone_b"
+speaker_id = &"narrator"
+text_es = "En el parqueo hay un Chevy viejo, brillando como nuevo. Le das la vuelta entera y le dices bajito lo que le hubiera dicho Papo: «Te falta calle, mijo»."
+text_en = "In the parking lot there's an old Chevy, shining like new. You walk all the way around it and tell it, quietly, what Papo would have said: \"You need to get out more, mijo.\""
+
+[sub_resource type="Resource" id="State_ending_alone_b"]
+script = ExtResource("2_state")
+state = &"ending_alone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_alone_b")])
+
+[sub_resource type="Resource" id="Line_papo_ending_deck_b"]
+script = ExtResource("3_line")
+id = &"papo_ending_deck_b"
+speaker_id = &"narrator"
+text_es = "Papo se brinda a arreglarle la grúa al guardacostas. «Diez minutos, mijo». A las dos horas la grúa funciona, y sobra una tuerca que nadie se atreve a mencionar."
+text_en = "Papo offers to fix the cutter's crane. \"Ten minutes, mijo.\" Two hours later the crane works, and there's a nut left over that nobody dares mention."
+
+[sub_resource type="Resource" id="State_ending_deck_b"]
+script = ExtResource("2_state")
+state = &"ending_deck"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_deck_b")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_join_again_b"), SubResource("State_mar")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_beach_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b")])
 id = &"papo_talk"

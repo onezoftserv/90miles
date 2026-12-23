@@ -58,6 +58,9 @@ const PUT_AWAY_S: float = 3.0
 @export var port: int = NetPeers.DEFAULT_PORT
 ## con-los-dedos: this shell is inside a phone's frame (PhoneFrame), which fits the picture to the glass.
 var framed: bool = false
+## un-momentico: every run asked for from the title, or again from the summary, is loaded behind `load_wait`'s line: a
+## phone takes seconds over it (PhoneWait).
+var covers_loads: bool = false
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
 ## me-estan-llamando: the window while the host's phone is away, or null.
@@ -255,8 +258,8 @@ func show_title() -> void:
 	var title := _show(TITLE_SCENE, Flow.TITLE) as TitleScreen
 	# oficio-cierto: "Jugar solo" asks the oficio first and keeps it in these settings.
 	title.settings = settings
-	title.solo_requested.connect(start_solo)
-	title.host_requested.connect(start_host)
+	title.solo_requested.connect(_load.bind(start_solo))
+	title.host_requested.connect(_load.bind(start_host))
 	title.join_requested.connect(show_join)
 	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
@@ -264,7 +267,7 @@ func show_title() -> void:
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
-	title.go_on_group_requested.connect(_on_go_on_group)
+	title.go_on_group_requested.connect(_load.bind(_on_go_on_group))
 	# una-meta-a-tu-alcance: the last run's closing line, for whoever comes back another day.
 	title.show_goal(Perfil.load_from(Perfil.path_beside(settings_path)))
 	title.run_let_go.connect(func(party: bool, at: float) -> void: _may_go[(group_save() if party else run_save()).path] = at)
@@ -282,6 +285,13 @@ func show_title() -> void:
 	# A join from outside the game kept during a lobby or a run (or one from the launch line)
 	# starts now. Deferred: the title may show inside a NetManager signal.
 	_take_outside_join.call_deferred()
+
+
+# un-momentico: loads a run, in this same call unless every load is covered.
+func _load(run: Callable) -> void:
+	if covers_loads:
+		await load_wait.cover(func() -> bool: return false)
+	run.call()
 
 
 func _offer_runs() -> void:
@@ -389,7 +399,7 @@ func _on_go_on() -> void:
 # en-un-dos-por-tres: waits, behind a line, for the islands that going on with `run` builds. Not at all when they are
 # made. False when another screen came meanwhile (a join from outside the game): nobody goes on then.
 func _islands_made(run: Dictionary) -> bool:
-	if not KeptIsland.make(run):
+	if not KeptIsland.make(run) and not covers_loads:
 		return true
 	var asked: int = screen.get_instance_id()
 	var still_here := func() -> bool: return is_instance_valid(screen) and screen.get_instance_id() == asked
@@ -960,6 +970,9 @@ func _abandon() -> void:
 	var saving := RunSaveKeeper.of(session)
 	if saving != null:
 		saving.over()
+	var libreta := LibretaKeeper.of(session)
+	if libreta != null:
+		libreta.give_up()
 	back_to_title()
 
 
@@ -1022,9 +1035,14 @@ func _build_run(as_client: bool = false) -> void:
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
-		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		var host_perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+		GameState.experiencia_level = host_perfil.experiencia_level
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
+		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
+		if _going_on.is_empty() and saves_runs():
+			_read_before(run_save() if solo else group_save(), host_perfil)
+		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
 		sea_mile = _going_on.get("mile", 0)
 		session.world_state[CoopSession.SEA_MILE_KEY] = sea_mile
@@ -1235,6 +1253,16 @@ func _on_world_state(state: Dictionary) -> void:
 		Experiencia.apply_to(session.body(peer_id))
 
 
+# el-cuerpo-no-se-repite: a new run takes the place of the one kept in `save`. What was read in that one is in the
+# profile since it was left (RunSaveKeeper.leave), unless it was cut short, by a crash or a power cut.
+func _read_before(save: RunSave, perfil: Perfil) -> void:
+	var kept: Dictionary = _kept_in(save)
+	var heard: PackedStringArray = kept.get("now", {}).get("heard", PackedStringArray())
+	if not heard.is_empty() and kept["open"]:
+		perfil.keep_heard(heard)
+		perfil.save()
+
+
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
@@ -1410,7 +1438,8 @@ func _check_run_over() -> void:
 	made.mile = _furthest_mile()
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
-	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
+	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0)
 	# lo-ganado: the ending read is kept, then the summary says what is closest now.
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
@@ -1448,7 +1477,7 @@ func _check_run_over() -> void:
 	if solo:
 		summary.settings = settings
 	summary.home_requested.connect(back_to_title)
-	summary.restart_requested.connect(_restart_solo if solo else _rematch)
+	summary.restart_requested.connect(_load.bind(_restart_solo) if solo else _rematch)
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was
@@ -1477,6 +1506,9 @@ func _process(_delta: float) -> void:
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()
+	# guardar-sin-tirones: read at leisure here, not all at once as the first run ends.
+	if flow != Flow.RUN:
+		Pinta.read_one()
 	if _wait_label != null and session != null:
 		var text: String = waiting_text(session)
 		_wait_label.text = text

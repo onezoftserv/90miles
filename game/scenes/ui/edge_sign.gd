@@ -76,14 +76,14 @@ func _on_new_island() -> void:
 	pass
 
 
-# This peer's own player says `line` for `show_s`, once an island and once it has stood `delay_s`, in a
+# This peer's own player says `line`, or another of their ways to say `key` (OtrosOjos), for `show_s`, once an island and once it has stood `delay_s`, in a
 # bubble only this peer sees; never over something they are saying. Returns whether they said it now.
-func _say_once(line: String, delay_s: float, show_s: float) -> bool:
+func _say_once(key: StringName, line: String, delay_s: float, show_s: float) -> bool:
 	if _said_here or _stood_s < delay_s:
 		return false
 	var player: PlayerBody = _player()
 	if player == null or not ConditionCheck.can_speak(player) or player.has_node(NodePath(CoopSession.BUBBLE_NAME)):
 		return false
 	_said_here = true
-	session.show_bubble(player, line, null, show_s)
+	session.show_bubble(player, OtrosOjos.say(session, key, line, CoopSession.locale_of(session)), null, show_s)
 	return true
