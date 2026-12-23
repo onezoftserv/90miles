@@ -22,14 +22,14 @@ static func tuning() -> PuntosTuning:
 	return _tuning
 
 
-## A run that reached `islands_reached` islands banks its points in `perfil` (not saved). Returns the
-## points it earned (what the bank had room for).
-static func earn(perfil: Perfil, islands_reached: int) -> int:
+## A run that reached `islands_reached` islands banks its points in `perfil` (not saved), but for the `paid` it
+## banked already (irse-tambien-cuenta). Returns the points it earned (what the bank had room for).
+static func earn(perfil: Perfil, islands_reached: int, paid: int = 0) -> int:
 	var t := tuning()
 	if perfil == null or t == null:
 		return 0
 	var room: int = maxi(t.max_banked - perfil.puntos, 0)
-	var earned: int = mini(maxi(islands_reached, 0) * t.points_per_island, room)
+	var earned: int = mini(maxi(maxi(islands_reached, 0) * t.points_per_island - paid, 0), room)
 	perfil.puntos += earned
 	return earned
 

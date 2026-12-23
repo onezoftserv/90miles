@@ -10,7 +10,7 @@ const ROCKS: StringName = &"rock_colony"
 const COAST: StringName = &"coast_cay"
 const SECRET: StringName = &"cayo_sin_norte"
 ## A page of the notice row: long enough for one, too short for two.
-const PAGE_STEP_S: float = RumboWords.PAGE_S + 0.1
+const PAGE_STEP_S: float = NoticePages.PAGE_S + 0.1
 ## The words that say what a way off is, wherever its name has them.
 const GIVEAWAYS: PackedStringArray = ["vieja", "familia", "family", "almendr", "esquife", "skiff", "tabla", "surfboard", "delfin", "dolphin", "lancha", "launch",
 	"chalupa", "remos", "rowboat", "esperanza", "vela", "golfo", "gulf", "prism", "binoc", "pesca"]
@@ -188,12 +188,23 @@ func _on_a_fork(keys: Array[String]) -> GameShell:
 func _pages_read(shell: GameShell) -> PackedStringArray:
 	var words: RumboWords = shell.hud.rumbo_words
 	var read := PackedStringArray()
+	# The landing's black is over: a line waits for the picture (a-oscuras-no-se-lee).
+	shell.hud.notice.covered = func() -> bool: return false
 	words.step(RumboWords.ARRIVAL_DELAY_S + 0.1)
 	read.append(shell.hud.notice.shown_text())
-	while words.pages_left() > 0:
-		words.step(PAGE_STEP_S)
+	while words.pages_left() > 0 and read.size() < 12:
+		_wait_on_row(shell, PAGE_STEP_S)
 		read.append(shell.hud.notice.shown_text())
 	return read
+
+
+# `seconds` of the notice row, in tenths as the frames give them: what is on show has its time, then the next page.
+func _wait_on_row(shell: GameShell, seconds: float) -> void:
+	var notice: HudNotice = shell.hud.notice
+	for _tenth: int in roundi(seconds * 10.0):
+		notice._process(0.1)
+		shell.hud.route_words.step()
+		notice.pages.step(0.1)
 
 
 func test_solo_the_fork_says_which_cay_has_another_face() -> void:
@@ -215,7 +226,7 @@ func test_solo_turning_the_arrow_says_it_again_for_that_cay() -> void:
 		assert_true(shell.hud.notice.shown_text().begins_with("Rumbo: "), shell.hud.notice.shown_text())
 		var left: int = words.pages_left()
 		assert_eq(left > 0, heading == FAITHFUL, "only the cay with something left: %s" % heading)
-		words.step(RumboWords.LINE_S + 0.1)
+		_wait_on_row(shell, RumboWords.LINE_S + 0.2)
 		if heading == FAITHFUL:
 			assert_string_contains(shell.hud.notice.shown_text(), "En el cayo del faro hay veces")
 
@@ -239,6 +250,6 @@ func test_solo_whoever_left_the_island_reads_no_more_of_its_fork() -> void:
 	assert_true(shell.travel.turn_heading(1))
 	assert_gt(words.pages_left(), 0, "a page is due after the turn")
 	(shell.session.get_node(^"Routes") as IslandRoutes)._depart(&"raft", [1] as Array[int])
-	words.step(RumboWords.LINE_S + 0.1)
+	_wait_on_row(shell, RumboWords.LINE_S + 0.2)
 	assert_eq(words.pages_left(), 0)
 	assert_false("hay veces" in shell.hud.notice.shown_text(), "at sea the heading can't change: %s" % shell.hud.notice.shown_text())

@@ -78,7 +78,7 @@ func _announce(now: int) -> void:
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):
 		last_line = OtrosOjos.say(session, StringName("norte_%d" % now), tuning.line(now, locale), locale)
-		session.show_bubble(player, last_line, null, tuning.line_s)
+		session.say_in_turn(player, last_line, tuning.line_s)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(now, locale), tuning.line_s)
 

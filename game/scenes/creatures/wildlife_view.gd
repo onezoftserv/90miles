@@ -7,7 +7,9 @@ extends Node2D
 ## against the threats this peer can see in the host-synced state: every creature whose data has a
 ## `scare_radius_tiles`, a patrol boat's dinghy while its squad is out, and a crossing's warned
 ## shark fins. An animal bolts when a threat comes within that radius of it, away from the threat,
-## so the animals between a threat and a player go off before the threat gets there. It reads the
+## so the animals between a threat and a player go off before the threat gets there. la-mar-se-lo-lleva:
+## the sea over an animal's own spot (the king tide, a storm's surge) is one more threat to it, and it
+## comes back once the spot has been dry for its while. It reads the
 ## session and writes nothing: no animal is on the simulation, blocks a step or is ever synced.
 ## Like DecorView it reads its parent and the session by their fields, never by their classes: the
 ## island and crossing scenes hold this script, so naming those classes here would load in a ring.
@@ -77,10 +79,21 @@ func step(delta: float) -> void:
 	var seen: PackedVector3Array = threats()
 	var players: PackedVector2Array = _players()
 	var phase: DataEnums.DayPhase = WeatherManager.phase()
-	for node: Node2D in critters:
-		var critter := node as WildlifeCritter
+	var ground := source.get(&"terrain") as TerrainQuery if built != null else null
+	for index: int in critters.size():
+		var critter := critters[index] as WildlifeCritter
 		var out: bool = critter.kind.phases.is_empty() or critter.kind.phases.has(phase)
+		if ground != null and TerrainQuery.is_water(ground.terrain_at(Vector2i((critter.home / TILE).floor()))):
+			critter.step(delta, seen + _sea_at(critter.home, index), players, out)
+			continue
 		critter.step(delta, seen, players, out)
+
+
+# la-mar-se-lo-lleva: the sea come up over the spot `home`, as a threat that reaches that spot alone, from one side
+# or the other so that not all of them go the same way.
+static func _sea_at(home: Vector2, index: int) -> PackedVector3Array:
+	var side: float = TILE if index % 2 == 0 else -TILE
+	return PackedVector3Array([Vector3(home.x + side, home.y + TILE / 2.0, 2.0 * TILE)])
 
 
 ## The threats this peer sees now, as (x, y, scare radius px) in this node's coordinates.

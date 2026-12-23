@@ -10,7 +10,8 @@ extends Node2D
 ## sees them coming), an ambush (crabs out of the sand, which go home after a while) or the island's
 ## buried cache. The host tells every client how far the trail has been followed; a joiner gets it
 ## once its island has loaded. At night the tracks do not show and cannot be followed; a squall
-## washes them away for good. Solo has no client, so nothing is sent.
+## washes them away for good. la-mar-se-lo-lleva: a mark the sea stands over (the king tide) does not show
+## and cannot be followed until it is dry again. Solo has no client, so nothing is sent.
 
 ## The trail was followed one step further, ended or was washed away, on this peer.
 signal trail_changed
@@ -152,12 +153,18 @@ func shown(phase: DataEnums.DayPhase) -> int:
 	return revealed
 
 
+## la-mar-se-lo-lleva: whether the sea stands over `cell` of the ground the session walks on now.
+func under_water(cell: Vector2i) -> bool:
+	return _session != null and is_instance_valid(_session) and _session.terrain != null \
+			and TerrainQuery.is_water(_session.terrain.terrain_at(cell))
+
+
 func _process(_delta: float) -> void:
 	if plan == null:
 		return
 	var count: int = shown(WeatherManager.phase())
 	for index: int in mark_nodes.size():
-		mark_nodes[index].visible = index < count
+		mark_nodes[index].visible = index < count and not under_water(plan.marks[index])
 
 
 func _physics_process(delta: float) -> void:
@@ -178,6 +185,9 @@ func step(delta: float, bodies: Array[PlayerBody], phase: DataEnums.DayPhase, we
 		_tell()
 		return
 	if finished or not tuning.phases.has(phase):
+		return
+	# Nobody reads a track through the water, and nothing waits at an end the sea covers.
+	if under_water(plan.marks[revealed - 1]) or (revealed >= plan.marks.size() - 1 and under_water(plan.end)):
 		return
 	var reach: float = tuning.reveal_tiles * CreatureNav.TILE
 	var newest: Vector2 = CreatureNav.center_of(plan.marks[revealed - 1])

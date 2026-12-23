@@ -34,8 +34,12 @@ func _ready() -> void:
 
 
 func _show(scene: String) -> void:
-	if get_tree().change_scene_to_file(scene) != OK:
-		_say(false, "%s opens" % scene)
+	var opened: bool = get_tree().change_scene_to_file(scene) == OK
+	await _seconds(0.5)
+	# A test that names something this copy does not have (one older than the test) opens and does nothing for ever.
+	var script: Script = get_tree().current_scene.get_script() if opened and get_tree().current_scene != null else null
+	if script == null or not script.can_instantiate():
+		_say(false, "%s opens and its script runs" % scene)
 		get_tree().quit(1)
 
 
@@ -44,6 +48,7 @@ func _play(what: String) -> void:
 	var shell := get_tree().current_scene as GameShell
 	_say(shell != null and shell.flow == GameShell.Flow.TITLE, "the title shows")
 	_say(not OS.has_feature("editor") and not ResourceLoader.exists("res://tests/smoke.gd"), "no test code in the program")
+	_tell_profile()
 	if shell != null and what == "first":
 		await _first(shell)
 	elif shell != null and what == "second":
@@ -54,6 +59,15 @@ func _play(what: String) -> void:
 		await _leave(shell)
 	print("BUILD done %s fails=%d" % [what, _fails])
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+# el-remiendo: what this copy reads in the profile it found, a line for each thing it keeps, so check.py can see
+# that a newer copy reads the same.
+func _tell_profile() -> void:
+	var profile := Perfil.load_from()
+	for field: StringName in Perfil.FIELDS:
+		var kept: String = var_to_str(profile.get(field))
+		print("BUILD profile %s %s" % [field, kept if kept.length() < 12 and not kept.contains(" ") else kept.sha256_text().left(12)])
 
 
 func _first(shell: GameShell) -> void:

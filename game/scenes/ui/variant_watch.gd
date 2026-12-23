@@ -98,7 +98,7 @@ func _announce(landed: IslandLayoutData) -> void:
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):
 		last_line = line
-		session.show_bubble(player, line, null, show_s(line))
+		session.say_in_turn(player, line, show_s(line))
 	elif is_instance_valid(notice):
 		last_line = line
 		notice.show_line(line, show_s(line))
