@@ -176,8 +176,10 @@ func on_rowed_out(captives: Array[PlayerBody], landing_px: Vector2) -> void:
 	if CaptureRules.taken_on_leaving(captives.size(), members) > 0:
 		for body: PlayerBody in captives:
 			if is_instance_valid(body) and body.captive:
+				var bag: Dictionary[StringName, int] = body.inventory.totals()
 				CaptureRules.take(_session, body, landing_px)
 				take_out_of_play.rpc(_session.peer_of(body))
+				_session.bag_taken.emit(_session.peer_of(body), bag)
 	_session.capture_state_changed.emit()
 	queue_check()
 

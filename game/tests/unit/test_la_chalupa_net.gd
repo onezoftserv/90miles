@@ -284,6 +284,7 @@ func test_both_read_where_it_lies_and_papo_steals_it() -> void:
 	assert_gt(host.session.body(CoopSession.HOST_ID).global_position.distance_to(hosts_carrier.global_position), 5.0 * TILE, "Yuni out of its reach")
 	var started: Array = []
 	_routes(host).route_started.connect(func(id: StringName, peers: Array[int]) -> void: started.append([id, peers]))
+	hosts_carrier.use(host.session.body(papo_peer))  # the first press only warns who stays (uno-se-apura)
 	hosts_carrier.use(host.session.body(papo_peer))
 	assert_eq(started.size(), 1, "the host starts it")
 	if started.size() != 1:
@@ -366,6 +367,7 @@ func test_a_soldier_by_it_takes_the_prompt_off_both_screens_and_the_host_refuses
 		papo.hud.prompt.tick(STEP_S)
 		return host.hud.prompt.target == hosts_carrier and papo.hud.prompt.target == papos_carrier
 	assert_true(await shells.wait(offered, SYNC_S), "both offer it")
+	assert_true(await shells.wait(func() -> bool: return offered.call() and papo.hud.prompt.lines().size() == 1, SYNC_S), "once Yuni stands beside it on Papo's screen too, nobody stays")
 	assert_eq(papo.hud.prompt.lines(), PackedStringArray(["[E] Robar la chalupa de la guardia"]), "on Papo's screen, with no warning that a boat sees the launch")
 	# A soldier walks back to 3 tiles of it.
 	var soldier: Creature = brain.soldiers[0]

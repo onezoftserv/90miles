@@ -31,4 +31,4 @@ func test_alone_the_sea_brings_nothing() -> void:
 	assert_eq(routes.force_out(), &"raft", "the raft leaves")
 	assert_eq(host.island.laid_pickups().size(), before, "nothing new lies on the sand")
 	for node: Node in get_tree().get_nodes_in_group(NoteLabel.GROUP):
-		assert_ne((node as NoteLabel).label.text, HudText.load_default().line(SandbarIsland.LEFT_BEHIND, "es"))
+		assert_ne((node as NoteLabel).label.text, HudText.load_default().line(SandbarIsland.LEFT_BEHIND, "es") % "Yuni")

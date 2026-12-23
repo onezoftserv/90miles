@@ -129,7 +129,7 @@ func test_solo_a_second_press_after_the_window_is_a_new_warning() -> void:
 	await _start(AFTERNOON_S)
 	var raft := _built_raft()
 	_launch(raft)
-	routes._process(IslandRoutes.SEEN_CONFIRM_S + 0.5)
+	routes._process(IslandRoutes.CONFIRM_S + 0.5)
 	_launch(raft)
 	assert_eq(seen, [], "long after the warning, a press warns again")
 	assert_eq(refused, [[&"raft", RouteRefusal.SEEN_DAY], [&"raft", RouteRefusal.SEEN_DAY]])

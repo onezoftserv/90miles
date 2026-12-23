@@ -478,6 +478,9 @@ msgstr "You can't stop on the open sea. On land you can."
 msgid "En este viaje te moriste: espera a que entre alguien vivo."
 msgstr "You died in this run: wait for somebody alive to join."
 
+msgid "En la luna"
+msgstr "Zoned out"
+
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
 

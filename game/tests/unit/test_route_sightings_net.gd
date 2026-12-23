@@ -77,6 +77,7 @@ func test_a_clients_request_follows_the_pod_and_a_tired_host_stays() -> void:
 	host.body(client_id).meters.energy = 100.0
 	host.body(1).meters.energy = 60.0
 	(host.get_node("Routes") as IslandRoutes).discover_check()
+	client.start_route(&"dolphins")  # the first press only warns who stays (uno-se-apura)
 	client.start_route(&"dolphins")
 	assert_true(await wait_until(func() -> bool: return started.size() == 1, TIMEOUT_S))
 	assert_eq(started[0][0], &"dolphins")
