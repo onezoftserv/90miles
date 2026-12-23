@@ -1,0 +1,53 @@
+## Context
+
+Read in the code on 2026-12-23. "Tried" is the throwaway trial kept in the project files (`steam-plan/two-doors-trial/`, a host with two ENet peers behind one, Godot 4.7.2) and a second look at it that day.
+
+- `NetManager` asks its one `NetBackend` to host or join and installs the peer it gets. `EnetBackend` holds the router (`RouterPort`), the calls of "Toc, toc" (`HostCalls`) and a weak reference to its server peer, which `host()` sets.
+- `NetHostInfo` is a port and a list. `LobbyScreen`, `PauseMenu.open()` and `PhoneFrame._watch_network()` ask `port > 0` for "can anybody be invited", and `InviteScreen.bind()` turns a port of 0 into 7777, which nobody would be listening on.
+- `GameShell._join()` and `_on_join_failed()` compare **labels** to know a host again. A failed invitation leaves the friend's name in the address field, where "Conectar" looks it up as a computer's.
+- Three places ask the party's peer for `ENetMultiplayerPeer`, and with any other they do nothing and say nothing: `AlBate.lag_s`, `LinePatience._stretch`, `NetPeers.send_now`.
+- Tried: 943 of 952 network tests pass with every host behind such a peer; the nine that fail only name ENet's. Shutting the last way dropped the whole party without a word to the host. A way that died left its people in the party for ever. A message costs 16.3 µs in place of 7.8, and an empty poll 3.0 in place of 0.4.
+
+## Goals / Non-Goals
+
+**Goals:** the plain copy and the phone play and read exactly as before; every rule here tested with a pretend platform; `por-steam` only has to write what is Steam's.
+
+**Non-Goals:** Steam or its names; an invitation in the middle of a run (`te-invitan-a-otra`); the list of friends; choosing by address who may come in.
+
+## Decisions
+
+- **D1. `PartyPeer`, one server peer over several.** `add_way(way, peer)`, `remove_way(way)`, `ways()`, `way_of(peer_id)` and the signal `way_lost(way)`. `_poll` does four things in this order: polls each way; takes its packets out into one queue, each with its sender, channel and mode; tells arrivals and departures from another queue, in the order they happened; and last says which ways died. So:
+  - A departure is never told inside another call. That is what crashed Godot's hello list in the trial with a peer that tells at once.
+  - An empty packet is dropped. Read in `scene_multiplayer.cpp`: it would end that frame's poll with an error.
+  - A packet is taken only if its sender came by that way. Whoever leaves or is hung up on takes their waiting packets with them, as ENet does.
+  - With one queue, a friend back out of the same port is still told as gone first and as arrived after, because `EnetBackend._on_friend_in` runs before.
+  - Each way's signals are bound to its **name**. Bound to the peer itself, as in the trial, a way taken out stayed in memory.
+- **D2. It stays connected with no way in**, until `close()`. A copy whose only way died still has a party, and can open another.
+- **D3. Two numbers a script cannot ask for.** `get_max_packet_size` is not open to scripts, so `_get_max_packet_size` answers the trial's constant (`1 << 24`): nothing in `SceneMultiplayer` reads it. `_is_server_relay_supported` answers false, since `NetManager._use()` keeps the relay off.
+- **D4. Only a copy with a platform hosts through it.** `EnetBackend` goes on handing out its own peer. The price is two paths, so the co-op suites of task 2.7 run both ways.
+- **D5. `PartyBackend` (new, extends `NetBackend`) holds what is not Steam's**: an `EnetBackend` (`enet`), the `PartyPeer` and the rows. What asks about an address goes to `enet` (`check_target`, `join`, `silence_reason`, `join_wait_s`, `launch_target`), and so do `poll`, `leave`, `quit`, `router_port`, `own_six` and `host_calls`, always. A platform fills in `own_way()`, `_start_own()`, `_open_own()`, `_close_own()`, `_join_own(request)`, `_own_lag_s(peer)`, `_stretch_own(on)`, `_flush_own()`. `por-steam`'s `SteamBackend` extends it. Its `enet.profile` is set in `NetBackendTable.create()`: with none, a join by address would never time out.
+- **D6. The address opens with the code that exists.** `open_way(&"address")` hands `enet.host()` a `NetRequest` of its own, for the port hosting was asked for, and keeps neither the request nor the peer. It works on a closed or a failed row and does nothing on the others. `close_way(&"address")` calls `enet.leave()` first (calls cleared, router closed, server forgotten) and takes the peer out after: the other way round, `HostCalls` would go on asking a shut socket four times a second.
+- **D7. Rows, and three questions.** `NetHostInfo` holds rows `{way, state, reason, reason_args, port, addresses}` and the signal `changed`. `port` and `addresses` stay as readings, and settings, of the address row, so `EnetBackend`, `FakeNetBackend` and `PhoneFrame` go on writing them as they do. `has_address()`: the address is open with a port. `has_choice()`: more than one row, which only a copy with a platform has. `can_invite()`: either of the two, so "Invitar" has something to open. `NetBackend.can_invite()` is another question: whether the platform can send an invitation this minute.
+- **D8. The lines are asked of the backend, not of the peer.** `lag_s(peer)`, `stretch_lines(on)` and `flush()`. `CoopSession.lines` is that backend; empty, it is `NetManager.backend`. `NetHarness` needs it: its sessions share one `NetManager` and each has its own connection. `ShellHarness` leaves it empty, and its peers do not go through `NetManager` either: there the three answer nothing, except on a host that has the option of task 4.6. Of its suites only `test_me_estan_llamando_net.gd` asks for one, with `say_away`, and nothing it checks needs a stretched line or a message sent at once (read).
+- **D9. The session remembers who came by which way.** `PartyPeer` forgets at the departure, and shutting a way asks about bodies that still wait. `CoopSession._answer_join()` asks `lines` for the way and notes it beside the roster; it goes when the player is removed. The names of the question can grow old while it stands, so they are asked again at "Cerrar".
+- **D10. The friend's limit.** `NetManager._open()` sets `auth_timeout`, which belongs to the one `SceneMultiplayer`: 0 for a join, 10 s for hosting, at each request. On meeting the host, `_on_peer_met` starts `_watch_left_s` again at `NetVersion.HELLO_TIMEOUT_S`. Tried: with Godot's own limit on, a host that answers and says nothing crashes the friend when the peer tells at once; at 0 it does not.
+  After the versions agree nothing counts today: `_on_connected_to_server` stops the watch, and a host that never asks nor lets in keeps the friend on "Conectando…". So `CoopSession._request_join()` starts 10 s, `receive_question` (from `la-firma`) starts them again as it sends its answer, and `receive_lobby` ends them. The question is answered once (`_at_the_door`), so a host that goes on asking gets no more time. They are counted in `_step_line`, in the player's own seconds, and not while `host_away`. At the end, `_give_host_up`, the way out that exists: `GameShell._on_host_lost` already says `JOIN_DROPPED` when it was joining, and opens the lost-host window or writes the summary's note after an "Otra vez".
+- **D11. A host is known by what identifies it.** `NetJoinTarget.host` is who hosts as the platform knows them ("" by address). `written` is the address of the invitation, which after "Toc, toc" may not be the one that answered. It has the form of `NetPeers.spoken_address` (no port when it is 7777), and is compared with the other's `spoken_address(address, port)`. `same_party(other)` compares hosts, or tokens when neither says its host, or any of the two addresses; an address and a platform's target are never the same party, and what is empty matches nothing: a "Toc, toc" not heard yet has no address.
+- **D12. New reasons, no second table.** `NO_ANSWER_INVITED` and `WAY_LOST`, after the last one in the enum: the numbers are the keys of `net_backends.tres` and of the phone's lines. `PartyBackend.silence_reason()` gives the first for a platform's target.
+- **D13. `ways` in the kept trip, beside `version`.** `RunSave._text()` asks `_beside()`, empty for the lone run; `PartySave` answers with the ways it was given. No new format: a file without it opens what hosting opens, and an older copy does not look at it. A way that failed is still remembered. Only one shut on purpose is not.
+- **D14. The page of the ways** is a window of its own (`WaysScreen`), over the lobby and as a view of the run menu, as `InviteScreen` is. `InviteScreen` does not change: it opens from there, only with the address open. The phone never has a platform, so `FingerMenus` need not know it.
+- **D15. The shipped sentences do not move.** `en.po` and `phone_words.gd` are keyed by the Spanish line: one letter changed loses its English and its phone version without a word. So a platform's own words go in its profile, as pairs.
+
+## References
+
+- **Shattered Pixel Dungeon, Brogue CE and DCSS** are played alone, or by one player on a server: none joins two transports, so there is nothing to borrow for the peer. From Brogue CE's `platform.h`, by way of `net-platform-seam`: whatever a platform does not have, it leaves empty and nobody breaks. The new questions of `NetBackend` follow it.
+- **Don't Starve Together** (`docs/REFERENCE_DST.md`, "Client-hosted and dedicated servers", "Server browser, visibility and passwords"; wiki "Dedicated Server", "Don't Starve Together"): who hosts plays, and a relay is one more way to the same game. Borrowed: one party behind whatever carries it, and friends first. Rejected: a public list, passwords, and trying one way after another in silence: here the host sees which are open.
+
+## Risks / Trade-offs
+
+- **Steam's peer has never been one of the ways.** Its order, empty packets and round trip are unknown. If it does not fit, `por-steam` lets the host pick one way at a time, and the rest of this change still serves.
+- **Two paths for hosting.** A fault of `PartyPeer` cannot reach the plain copy, and the plain copy's friends will not find it either. The doubled suites pay for that.
+- **A friend whose way was shut reads that the line was lost.** Their "Volver a entrar" tries the shut way. Telling them which is open needs a message, and the host knows who to tell.
+- **A frozen host reads as "no son la misma copia"**, as it does today by address. The friend cannot tell the two apart.
+- **A platform's way that died is not opened again from here.** The page has only the address's button; how Steam comes back is `por-steam`'s.
+- **Cost.** A thousand messages a second would take about 9 ms more of each second.
