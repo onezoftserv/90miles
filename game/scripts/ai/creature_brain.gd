@@ -39,6 +39,8 @@ var _path_index: int = 0
 var _path_goal: Vector2i = Vector2i(-1, -1)
 var _path_age_s: float = 0.0
 var _replan: bool = true
+# The last way it planned found none.
+var _no_way: bool = false
 
 
 ## The brain for `behavior`, or null when its script does not exist yet.
@@ -290,7 +292,7 @@ func follow_path(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, go
 	var goal_cell: Vector2i = CreatureNav.cell_of(goal)
 	var due: bool = path_computes == 0 or _path_age_s >= PATH_RECOMPUTE_S
 	if due and (goal_cell != _path_goal or _replan):
-		_compute(grid, CreatureNav.cell_of(creature.position), goal_cell)
+		_compute(creature, world, grid, CreatureNav.cell_of(creature.position), goal_cell)
 	if _path_index >= _path.size():
 		return
 	var waypoint: Vector2 = _path[_path_index]
@@ -303,11 +305,90 @@ func follow_path(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, go
 func forget_path() -> void:
 	_path = PackedVector2Array()
 	_path_index = 0
+	_no_way = false
 	_path_goal = Vector2i(-1, -1)
 	_replan = true
 
 
-func _compute(grid: AStarGrid2D, from: Vector2i, to: Vector2i) -> void:
+# rodear-la-balsa, la-balsa-es-refugio: the way round what this creature may not step on (`_guarded`). With no way
+# round it is the straight one, and the creature stops at the edge; `_no_way` says so.
+func _compute(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, from: Vector2i, to: Vector2i) -> void:
+	var shut: Array[Vector2i] = []
+	for cell: Vector2i in _guarded(creature, world, grid):
+		if cell != from and cell != to and not grid.is_point_solid(cell):
+			grid.set_point_solid(cell)
+			shut.append(cell)
+	_search(grid, from, to)
+	for cell: Vector2i in shut:
+		grid.set_point_solid(cell, false)
+	_no_way = _path.is_empty()
+	if _no_way and not shut.is_empty():
+		_search(grid, from, to)
+
+
+# The cells of `grid` this creature plans its way round, besides those closed on it. None by default.
+func _guarded(_creature: Creature, _world: CreatureWorld, _grid: AStarGrid2D) -> Array[Vector2i]:
+	return []
+
+
+# la-balsa-es-refugio: the cells of `grid` under every beached raft and those round her a step could cut across,
+# with the ring round the cell she sails from (`CreatureWorld.on_raft`).
+static func raft_cells(world: CreatureWorld, grid: AStarGrid2D) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for raft: Node2D in world.rafts():
+		add_round(found, grid, raft.global_position, world.threat.raft_safe_tiles)
+		# The cells beside her stay open: a way along them keeps half a tile off her.
+		var deck: Rect2 = world.deck_of(raft).grow(0.5 * CreatureNav.TILE - 1.0)
+		var first: Vector2i = CreatureNav.cell_of(deck.position)
+		var last: Vector2i = CreatureNav.cell_of(deck.end)
+		for y: int in range(first.y, last.y + 1):
+			for x: int in range(first.x, last.x + 1):
+				var cell := Vector2i(x, y)
+				if grid.is_in_boundsv(cell) and deck.has_point(CreatureNav.center_of(cell)):
+					found.append(cell)
+	return found
+
+
+# The cells of `grid` within `tiles` of `centre`, and half a tile more: a step from one cell to the next cuts the
+# corner.
+static func add_round(to: Array[Vector2i], grid: AStarGrid2D, centre: Vector2, tiles: float) -> void:
+	var reach: float = (tiles + 0.5) * CreatureNav.TILE
+	var middle: Vector2i = CreatureNav.cell_of(centre)
+	var span: int = ceili(tiles) + 1
+	for y: int in range(-span, span + 1):
+		for x: int in range(-span, span + 1):
+			var cell := middle + Vector2i(x, y)
+			if grid.is_in_boundsv(cell) and CreatureNav.center_of(cell).distance_to(centre) <= reach:
+				to.append(cell)
+
+
+# la-balsa-es-refugio: where one on a beached raft gets off her: the cell nearest to `here`, walked to along `grid`
+# and through no light it minds, that no raft lies over; NO_CELL with none within `reach` tiles.
+func _way_off(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, here: Vector2i, reach: int) -> Vector2i:
+	var seen: Dictionary[Vector2i, bool] = {here: true}
+	var queue: Array[Vector2i] = [here]
+	var head: int = 0
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
+		if not world.on_raft(CreatureNav.center_of(cell)):
+			return cell
+		for step: Vector2i in CreatureNav.STEPS_4:
+			var next: Vector2i = cell + step
+			if seen.has(next) or maxi(absi(next.x - here.x), absi(next.y - here.y)) > reach:
+				continue
+			seen[next] = true
+			if CreatureNav.is_open(grid, next) and not _lit_for(creature, world, CreatureNav.center_of(next)):
+				queue.append(next)
+	return TerrainQuery.NO_CELL
+
+
+# Whether a light it will not stand in reaches `position`. No light by default.
+func _lit_for(_creature: Creature, _world: CreatureWorld, _position: Vector2) -> bool:
+	return false
+
+
+func _search(grid: AStarGrid2D, from: Vector2i, to: Vector2i) -> void:
 	path_computes += 1
 	_path_age_s = 0.0
 	_path_goal = to
