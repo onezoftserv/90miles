@@ -9,6 +9,8 @@ extends Node
 ##   first one follows shortly.
 ## - Its turn (SoundData.turn) comes after every other music of the run but the work radio's, which plays in its
 ##   rests: it stops for them, and comes back a while after they have gone, never in the middle of a tune.
+## - que-la-musica-respire: on an island it does not begin a tune that the patrol's march is about to stop, and a tune
+##   that was stopped before anybody could hear it is still the next one.
 ## - A player who is dead or gone hears none.
 ## It reads state this peer already holds, writes nothing to the session, adds no synced property or RPC, and its
 ## dice are its own, so it never changes the simulation. Solo and offline it works the same.
@@ -26,6 +28,8 @@ var family_source: Callable = func() -> int: return -1
 ## This peer's sky, read each frame; tests replace them.
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
 var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
+## The patrol boats of the island (PatrolForecast).
+var boats_source: Callable = func() -> Array[Node]: return PatrolForecast.boats_of(session)
 
 ## The tune playing now, &"" while it rests.
 var tune: StringName = &""
@@ -39,6 +43,12 @@ var _pool: Array[StringName] = []
 var _family: int = -1
 var _last: StringName = &""
 var _fresh: bool = true
+# que-la-musica-respire: how long the tune playing is, and what `_last` and `_fresh` were before it.
+var _length_s: float = 0.0
+var _last_before: StringName = &""
+var _fresh_before: bool = true
+# And how near a patrol boat begins its march (DangerMusic).
+var _march_tiles: float = 0.0
 
 
 func _init() -> void:
@@ -60,6 +70,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	local_peer = peer_id
 	if tuning == null:
 		tuning = load(VitrolaTuning.STANDARD_PATH) as VitrolaTuning
+	_march_tiles = (load(DangerMusicTuning.STANDARD_PATH) as DangerMusicTuning).patrol_first_tiles()
 	_bound = true
 	step(0.0)
 
@@ -85,14 +96,16 @@ func step(delta: float) -> void:
 	if _pool.is_empty():
 		return
 	if _silenced():
+		_unhear()
 		_stop()
 		left_s = tuning.after_other_s
 		return
-	left_s -= delta
+	left_s = maxf(left_s - delta, 0.0)
 	if left_s > 0.0:
 		return
 	if tune.is_empty():
-		_play(next_tune())
+		if not _boat_due():
+			_play(next_tune())
 	else:
 		_stop()
 		left_s = _rest()
@@ -157,9 +170,12 @@ func _play(id: StringName) -> void:
 		left_s = _rest()
 		return
 	tune = id
+	_last_before = _last
+	_fresh_before = _fresh
 	_last = id
 	_fresh = false
-	left_s = sound.stream.get_length()
+	_length_s = sound.stream.get_length()
+	left_s = _length_s
 	_out().call(&"set_loop_level", id, 1.0)
 
 
@@ -170,6 +186,29 @@ func _stop() -> void:
 	if is_instance_valid(out):
 		out.call(&"set_loop_level", tune, 0.0)
 	tune = &""
+
+
+# que-la-musica-respire: whoever heard only the first bars of the tune has not had it yet.
+func _unhear() -> void:
+	if not tune.is_empty() and _length_s - left_s < tuning.heard_after_s:
+		_last = _last_before
+		_fresh = _fresh_before
+
+
+# que-la-musica-respire: whether a patrol boat's march is on its way: one comes over the horizon, or its lap brings it
+# within earshot, before a tune begun now would have been worth it. That a boat is here is no reason by itself: far off
+# it is not heard, and near by its march has the turn.
+func _boat_due() -> bool:
+	if place != Place.ISLAND and place != Place.ISLAND_NIGHT:
+		return false
+	# The boats keep the world's time, which runs faster over a party that sleeps.
+	var boats: Array[Node] = boats_source.call()
+	var due_s: float = PatrolForecast.next_horizon_s(boats)
+	if due_s >= 0.0 and due_s < EarClock.world_s(tuning.quiet_before_s):
+		return true
+	var ear: Variant = EarSpot.at(session, local_peer)
+	return ear != null and boats.any(func(boat: Node) -> bool:
+		return PatrolForecast.seconds_to_reach(boat, ear as Vector2, _march_tiles, EarClock.world_s(tuning.heard_after_s)) >= 0.0)
 
 
 # Whether another music has the turn now.

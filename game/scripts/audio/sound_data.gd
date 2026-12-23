@@ -22,7 +22,8 @@ const SYLLABLES: int = 5
 ## tools that set the levels read these names in the bank's text.
 @export_file_path("*.wav", "*.ogg") var file: String = ""
 ## las-tomas: other takes of the same sound, for a one-shot heard over and over (a step, a knock): each play is
-## one of them or `file`, never the one just heard. Empty for a sound that is a signal, which is always itself.
+## one of them or `file`, never the one just heard. Empty for a sound that is a signal, which is always itself;
+## que-la-musica-respire: but the guards' loudhailer talks, and does not say the same twice running.
 ## la-habladera: a `habla_*` voice's takes are its syllables e, i, o and u (`file` is its a), asked for by number.
 @export_file_path("*.wav", "*.ogg") var take_files: PackedStringArray = []
 @export var bus: Bus = Bus.SFX
@@ -57,6 +58,9 @@ const SYLLABLES: int = 5
 ## a-tono: a score: how far a tune in C is moved while this one is heard. Worked out of the score by music.key_step
 ## (tools/audio), which a test holds to the bank.
 @export_range(-3, 3) var key_step: int = 0
+## que-la-musica-respire: a loop that has faded out waits this many seconds where it was, and asked for again goes on
+## from there; 0 for one that starts from its first bar each time, as every loop whose length somebody counts must.
+@export var keeps_place_s: float = 0.0
 
 # What was read, by number: 0 is `file` and the rest `take_files`. A take that has not been asked for is missing.
 var _read: Dictionary[int, AudioStream] = {}

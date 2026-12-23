@@ -42,6 +42,15 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 ## Seconds of calm at least before a new danger may start.
 @export var min_calm_s: float = 3.0
 
+@export_group("A danger that is far")
+## que-la-musica-respire: a threat of the island's kind (`island_states`) farther than this from the viewer is far. After
+## `ease_after_s` with nothing nearer the danger stem goes down to `ease_level` of its level, over `ease_over_s`; the
+## first thing within reach brings it back at once.
+@export var ease_beyond_tiles: float = 15.0
+@export var ease_after_s: float = 75.0
+@export var ease_over_s: float = 10.0
+@export_range(0.0, 1.0, 0.01) var ease_level: float = 0.5
+
 @export_group("Patrol layer")
 ## A boat in sight within `patrol_near_tiles` of the viewer plays the layer in full; it falls to
 ## nothing at `patrol_far_tiles`.
@@ -58,6 +67,19 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 ## The layer's level is multiplied by this while the danger stem plays: 0 since la-banda, when both became
 ## whole pieces of music that cannot sound together.
 @export_range(0.0, 1.0, 0.01) var patrol_level_in_danger: float = 0.0
+## que-la-musica-respire: when the last boat is out of reach the layer stays at its lowest step if one will be heard
+## again within this many seconds.
+@export var patrol_hold_s: float = 12.0
+
+
+## que-la-musica-respire: the raw level from which the layer is heard, coming from nothing (DangerMusic.next_patrol_step).
+func patrol_first_level() -> float:
+	return (0.5 + patrol_step_slack) / float(maxi(patrol_steps, 1))
+
+
+## And how near a boat in sight has that level.
+func patrol_first_tiles() -> float:
+	return lerpf(patrol_far_tiles, patrol_near_tiles, patrol_first_level())
 
 
 ## The key a creature's state is listed under.
@@ -84,4 +106,10 @@ func problems() -> PackedStringArray:
 		found.append("patrol_far_tiles must be beyond patrol_near_tiles")
 	if patrol_steps < 1:
 		found.append("patrol_steps must be at least 1")
+	if patrol_hold_s < 0.0 or ease_after_s < 0.0 or ease_over_s <= 0.0:
+		found.append("patrol_hold_s, ease_after_s and ease_over_s must run forward")
+	if ease_beyond_tiles < disengage_tiles:
+		found.append("ease_beyond_tiles must be at least disengage_tiles")
+	if ease_level <= 0.0:
+		found.append("ease_level must be above 0: a danger is always heard")
 	return found

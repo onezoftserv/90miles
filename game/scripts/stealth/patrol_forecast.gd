@@ -12,11 +12,63 @@ extends RefCounted
 const NONE: float = -1.0
 ## The PatrolRoute states in which the boat is away (AWAY): any other is here now.
 const AWAY_STATE: int = 0
+## que-la-musica-respire: and those of its warning (HORIZON) and of its lap (LAP). In any other its clock stands.
+const HORIZON_STATE: int = 1
+const LAP_STATE: int = 2
+## Seconds between two looks along a lap (seconds_to_reach): a boat makes some three tiles a second.
+const LOOK_EVERY_S: float = 2.0
 
 
 ## Seconds until the boat `boat` (a Creature with a patrol) is next in sight: 0 while it is here,
 ## NONE for a node that is no patrol boat with a loop.
 static func seconds_to_pass(boat: Node) -> float:
+	var period: float = _round_s(boat)
+	if period <= 0.0:
+		return NONE
+	if int(boat.get(&"state_id")) != AWAY_STATE:
+		return 0.0
+	var patrol: PatrolData = (boat.get(&"data") as CreatureData).patrol
+	var clock: float = fposmod(float(boat.get(&"route_t")), period)
+	if PatrolLoop.phase_at(clock, period, patrol.horizon_warning_s, patrol.route_lap_s) != PatrolLoop.Phase.AWAY:
+		return 0.0
+	return period - clock
+
+
+## que-la-musica-respire: seconds until the boat `boat` next comes over the horizon: 0 during that warning, and
+## counted on while it is still on its lap. NONE for a node that is no patrol boat with a loop, and for one whose
+## clock stands: on an alert, in a chase, with its squad ashore or at anchor.
+static func seconds_to_horizon(boat: Node) -> float:
+	var period: float = _round_s(boat)
+	if period <= 0.0:
+		return NONE
+	match int(boat.get(&"state_id")):
+		HORIZON_STATE:
+			return 0.0
+		AWAY_STATE, LAP_STATE:
+			return period - fposmod(float(boat.get(&"route_t")), period)
+	return NONE
+
+
+## que-la-musica-respire: seconds until the lap of `boat` brings it within `reach_tiles` of `at_px`, looked for
+## `within_s` ahead on the loop every peer has of it: 0 for one that is there now, NONE for one that does not come so
+## near in that time or that is not on its lap.
+static func seconds_to_reach(boat: Node, at_px: Vector2, reach_tiles: float, within_s: float) -> float:
+	if _round_s(boat) <= 0.0 or int(boat.get(&"state_id")) != LAP_STATE:
+		return NONE
+	var loop := (boat.call(&"view") as Object).get(&"loop") as PatrolLoop
+	if loop == null or not loop.valid:
+		return NONE
+	var lap_t: float = PatrolLoop.lap_time(float(boat.get(&"route_t")), (boat.get(&"data") as CreatureData).patrol.horizon_warning_s)
+	var ahead_s: float = 0.0
+	while ahead_s <= minf(within_s, loop.lap_s - lap_t):
+		if loop.pose_px(lap_t + ahead_s).distance_to(at_px) <= reach_tiles * PatrolLoop.TILE:
+			return ahead_s
+		ahead_s += LOOK_EVERY_S
+	return NONE
+
+
+# How long a round of `boat` takes now, in seconds; NONE for a node that is no patrol boat with a loop.
+static func _round_s(boat: Node) -> float:
 	if not is_instance_valid(boat) or boat.is_queued_for_deletion():
 		return NONE
 	var data := boat.get(&"data") as CreatureData
@@ -28,22 +80,23 @@ static func seconds_to_pass(boat: Node) -> float:
 		return NONE
 	var patrol: PatrolData = data.patrol
 	var vigilance: int = int(boat.get(&"vigilance"))
-	var period: float = patrol.vigil_period_s(vigilance, PatrolLoop.period_s(patrol, PatrolLoop.experiencia_level()))
-	if period <= 0.0:
-		return NONE
-	if int(boat.get(&"state_id")) != AWAY_STATE:
-		return 0.0
-	var clock: float = fposmod(float(boat.get(&"route_t")), period)
-	if PatrolLoop.phase_at(clock, period, patrol.horizon_warning_s, patrol.route_lap_s) != PatrolLoop.Phase.AWAY:
-		return 0.0
-	return period - clock
+	return patrol.vigil_period_s(vigilance, PatrolLoop.period_s(patrol, PatrolLoop.experiencia_level()))
 
 
 ## The soonest pass of the boats among `nodes` (NONE when none patrols).
 static func next_pass_s(nodes: Array[Node]) -> float:
+	return _soonest(nodes, seconds_to_pass)
+
+
+## The first of `nodes` to come over the horizon, in seconds (NONE when none is on its way).
+static func next_horizon_s(nodes: Array[Node]) -> float:
+	return _soonest(nodes, seconds_to_horizon)
+
+
+static func _soonest(nodes: Array[Node], seconds_to: Callable) -> float:
 	var best: float = NONE
 	for node: Node in nodes:
-		var seconds: float = seconds_to_pass(node)
+		var seconds: float = seconds_to.call(node)
 		if seconds >= 0.0 and (best < 0.0 or seconds < best):
 			best = seconds
 	return best

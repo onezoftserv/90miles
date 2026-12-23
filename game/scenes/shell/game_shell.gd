@@ -1472,7 +1472,7 @@ func _enter_run() -> void:
 	# los-avisos: what goes wrong and what goes right with this peer's player and their party; freed with the HUD.
 	var alarm_sounds := AlarmSounds.new()
 	hud.add_child(alarm_sounds)
-	alarm_sounds.bind(session, session.multiplayer.get_unique_id())
+	alarm_sounds.bind(session, session.multiplayer.get_unique_id(), hud.journey_row)
 	# la-guardia-y-los-bichos: the hunt as this peer's player hears it; freed with the HUD.
 	var guard_sounds := GuardSounds.new()
 	hud.add_child(guard_sounds)

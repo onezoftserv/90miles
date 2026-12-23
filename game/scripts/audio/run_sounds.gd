@@ -12,7 +12,8 @@ extends Node
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
 ##   the loudest boat) and what the patrol's news is to the ear (GuardWord); the end of this player's
-##   crossing alive (arrival; tired and lower when the current carried them past, la-balsa-suena).
+##   crossing alive (arrival; tired and lower when the current carried them past, la-balsa-suena; none for the
+##   landing that ends the run, que-la-musica-respire).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
 ##   on the patrol_motor loop (the louder of it and the island's boats, heard from the cutter's side
@@ -384,6 +385,9 @@ func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 	if result.caught:
 		_out().play_sfx_at(&"ram_crunch", 0.0, _cutter_pan)
 		_out().play_sfx_at(&"loudhailer", 0.0, _cutter_pan)
+		return
+	# que-la-musica-respire: the landing that ends the run has a tune of its own (SummaryScreen), up already.
+	if session.run_over:
 		return
 	if CrossingDrift.result_overshot(result, route):
 		_out().play_sfx_at(&"arrival", OVERSHOT_DB, 0.0, OVERSHOT_PITCH)
