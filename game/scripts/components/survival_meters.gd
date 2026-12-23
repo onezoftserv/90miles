@@ -536,11 +536,6 @@ func breathing() -> bool:
 	return tuning.breather_delay_s > 0.0 and _still_s >= tuning.breather_delay_s and energy < minf(tuning.breather_energy_cap, energy_cap())
 
 
-## A full night in shelter.
-func sleep_night() -> void:
-	add(DataEnums.Meter.ENERGY, tuning.sleep_energy)
-
-
 ## Host, la-cama (survival-meters "A day in the family's bed"): a whole day slept in a bed restores
 ## everything on the body: health to its maximum; thirst, hunger and energy full; morale to its ceiling;
 ## heat 0, no sunstroke and no visions; dry; every status ended with its time and drain; every course

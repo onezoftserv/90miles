@@ -892,9 +892,10 @@ func _share_looks(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	_resync_sky(delta)
 	_share_looks(delta)
-	_step_line(delta)
+	_step_line(EarClock.s(delta))
 	for peer_id: int in _awaiting.keys():
-		var waiting: float = _awaiting[peer_id] - delta
+		# el-sueno-cunde: who is at the door waits in real seconds, however fast the sleepers' night runs.
+		var waiting: float = _awaiting[peer_id] - EarClock.s(delta)
 		if waiting > 0.0:
 			_awaiting[peer_id] = waiting
 		else:
@@ -1000,7 +1001,8 @@ func _give_host_up(line: MultiplayerPeer) -> void:
 
 # amigo-sin-senal. Host: counts every client's silence and writes it into their bodies' synced state.
 # Client: says it is here, whatever its player is doing (a downed or captive one sends no intents),
-# unless it waits for the host itself: then it is as good as gone to the others.
+# unless it waits for the host itself: then it is as good as gone to the others. `delta` is in real seconds:
+# el-sueno-cunde: a friend's line is no quieter because the sleepers' night runs fast.
 func _step_line(delta: float) -> void:
 	# A session whose connection has just closed has nobody to count nor to tell.
 	var line: MultiplayerPeer = multiplayer.multiplayer_peer

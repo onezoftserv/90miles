@@ -8,8 +8,9 @@ extends RefCounted
 const FILE_NAME: String = "viaje.cfg"
 const SECTION: String = "viaje"
 const FORMAT: int = 1
-## What is good to have much of: the least of the two is kept.
-const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"energy", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
+## What is good to have much of: the least of the two is kept. el-sueno-cunde: energy is not here, it is what
+## it was when the game closed: a night's sleep is paid in hours, thirst and hunger, and those stay spent.
+const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
 ## el-cuerpo-no-se-repite: the part of the state that holds the lines read (RecuerdosKeeper.NODE_NAME).
 const HEARD_PART: StringName = &"Recuerdos"
 const COMPANION_GOOD: Array[String] = ["health", "thirst", "hunger", "flask", "doses"]

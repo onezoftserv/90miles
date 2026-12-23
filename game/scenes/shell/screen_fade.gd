@@ -75,8 +75,10 @@ func _ready() -> void:
 	_draw_state()
 
 
+# el-sueno-cunde: in the player's own time: a party that sleeps runs the world many times faster, and the
+# eyes still take as long to close.
 func _process(delta: float) -> void:
-	advance(delta)
+	advance(EarClock.s(delta))
 
 
 func _input(event: InputEvent) -> void:
@@ -198,7 +200,7 @@ func ending_colour(landed: bool) -> Color:
 	return tuning.soft_landing_color if HurtCues.reduce_flashes else tuning.landing_color
 
 
-## Moves the fade on by `delta` seconds; `_process` calls it every frame, paused or not.
+## Moves the fade on by `delta` real seconds; `_process` calls it every frame, paused or not.
 func advance(delta: float) -> void:
 	if phase == Phase.IDLE:
 		return

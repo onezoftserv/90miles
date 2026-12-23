@@ -2,10 +2,10 @@ class_name RestOverlay
 extends CanvasLayer
 ## rest-and-sleep (ui-shell "Eyes closed"): what this peer reads while its own player rests, over
 ## the ScreenFade that closes their eyes (the same layer, later in the tree, so it is drawn above
-## the fade and under the run menu): what they are doing, how many of the party sleep, and how to
-## get up. With the eyes open it shows one short line for a moment (why they could not lie down,
-## what woke them) or the standing hint that a rest is possible here. Drawing only: the RestKeeper
-## tells it what to show and nothing reads it back.
+## the fade and under the run menu): what they are doing, how many of the party sleep, their energy
+## filling (el-sueno-cunde) and how to get up. With the eyes open it shows one short line for a moment
+## (why they could not lie down, what woke them) or the standing hint that a rest is possible here.
+## Drawing only: the RestKeeper tells it what to show and nothing reads it back.
 
 ## el-sueno-claro: one above ScreenFade's layer (8), so the lines are drawn over the closed eyes
 ## whatever the order of the two in the tree (two CanvasLayers on one layer stack by their index
@@ -31,6 +31,10 @@ const Z_RISE_S: float = 2.4
 const Z_FROM: Vector2 = Vector2(372.0, 148.0)
 const Z_RISE: Vector2 = Vector2(14.0, -40.0)
 const Z_COLOR: Color = Color(0.86, 0.92, 1.0)
+## el-sueno-cunde: the energy bar over closed eyes, the HUD's own (which the fade covers), between the
+## count and how to get up.
+const ENERGY_SCENE: PackedScene = preload("res://scenes/ui/energy_bar.tscn")
+const ENERGY_Y: float = 192.0
 
 ## el-sueno-claro: the session whose HUD the line steps under; found up the tree when not given (the
 ## keeper gives it when it moves this overlay beside the shell's fade, out of the session).
@@ -44,11 +48,12 @@ var _under_page: bool = false
 ## under them too.
 var _eyes_open: bool = false
 var _title: Label
-## el-sueno-claro: the hour while the eyes are closed (it runs six times faster while the party sleeps).
+## el-sueno-claro: the hour while the eyes are closed (it races while the whole party sleeps).
 var _clock: Label
 var _zs: Array[Label] = []
 var _z_s: float = 0.0
 var _count: Label
+var _energy: MeterBar
 var _wake: Label
 var _line: Label
 var _line_panel: PanelContainer
@@ -59,7 +64,11 @@ func _init() -> void:
 	_clock = _centred(Rect2(0.0, 128.0, VIEW.x, 14.0), DIM_COLOR)
 	_title = _centred(Rect2(0.0, 150.0, VIEW.x, 16.0), TEXT_COLOR)
 	_count = _centred(Rect2(0.0, 170.0, VIEW.x, 14.0), TEXT_COLOR)
-	_wake = _centred(Rect2(0.0, 196.0, VIEW.x, 14.0), DIM_COLOR)
+	_energy = ENERGY_SCENE.instantiate() as MeterBar
+	add_child(_energy)
+	_energy.size = _energy.get_combined_minimum_size()
+	_energy.position = Vector2(floorf((VIEW.x - _energy.size.x) * 0.5), ENERGY_Y)
+	_wake = _centred(Rect2(0.0, 212.0, VIEW.x, 14.0), DIM_COLOR)
 	_line_panel = PanelContainer.new()
 	_line_panel.theme_type_variation = &"HudPanelThin"
 	_line_panel.position = LINE_RECT.position
@@ -83,12 +92,12 @@ func _init() -> void:
 
 func _process(delta: float) -> void:
 	if _note_left_s > 0.0:
-		_note_left_s -= delta
+		_note_left_s -= EarClock.s(delta)
 		if _note_left_s <= 0.0:
 			_draw_line()
 	_place_line()
 	if _title.visible and not _eyes_open:
-		_z_s = fmod(_z_s + delta, Z_RISE_S)
+		_z_s = fmod(_z_s + EarClock.s(delta), Z_RISE_S)
 		_draw_zs()
 
 
@@ -152,12 +161,23 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 	_count.visible = not count.is_empty()
 	_wake.visible = true
 	_eyes_open = eyes_open
+	if eyes_open:
+		_energy.visible = false
 	_draw_zs()
 	_draw_line()
 
 
-## Eyes open: the lines, the hour and the "z" go.
+## el-sueno-cunde: with the eyes closed, the energy the player has now, `rising` while the rest still gives
+## more.
+func show_energy(energy: float, rising: bool) -> void:
+	_energy.visible = _title.visible and not _eyes_open
+	_energy.show_value(energy)
+	_energy.show_trend(MeterTrend.Mark.UP if rising else MeterTrend.Mark.NONE)
+
+
+## Eyes open: the lines, the hour, the energy and the "z" go.
 func show_awake() -> void:
+	_energy.visible = false
 	_clock.visible = false
 	_title.visible = false
 	_count.visible = false
@@ -205,6 +225,11 @@ func zs_shown() -> int:
 		if z.visible:
 			shown += 1
 	return shown
+
+
+## el-sueno-cunde: the energy on show while the eyes are closed, or -1.
+func energy_shown() -> float:
+	return _energy.bar.value if _energy.visible else -1.0
 
 
 func count_shown() -> String:

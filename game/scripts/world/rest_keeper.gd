@@ -12,8 +12,11 @@ extends Node
 ## `sleep_rate` times faster (one switch, `rate_sink`: the clock, the weather, the raid's countdown,
 ## the patrols, the fires and the meters all run on the same faster time, so nothing jumps and
 ## nothing is skipped). A raid's warning or a squad's landing wakes every sleeper; a hit, an empty
-## thirst, a dead fire or any press of their own wakes one. Dawn wakes them all, and whoever slept
-## long enough gets the full night's energy (`SurvivalMeters.sleep_night`).
+## thirst, a dead fire or any press of their own wakes one. Dawn wakes them all.
+##
+## el-sueno-cunde (survival-meters "Sleeping the night"): energy comes back every second of lying down
+## (`sleep_energy_per_s` asleep, `siesta_energy_per_s` in a siesta or waiting) and stays, however short the
+## rest was and whatever ended it; dawn pays nothing on top. The eyes-closed screen shows the bar filling.
 ##
 ## Each peer draws its own player's closed eyes with the ScreenFade and the RestOverlay, and a mark
 ## over every resting body. Drawing never changes what the host does.
@@ -30,16 +33,16 @@ extends Node
 ## count as asleep for the faster pace, but sleep none of the night: the host counts the seconds the table
 ## plays apart (`played_s`). Nobody leaves mid-game: whatever would wake one of them (their own press or
 ## move, a hit, an empty thirst, a threat) or no lit fire within reach ends the game for the whole table
-## at once (`break_table`), each told why. Dawn ends it too, before the sleepers are paid: a game of a
-## full night (`full_night_s`) is `full`, and nobody at the table gets the night's energy. Either way the
-## host emits `table_ended`; the keeper of the game pays for a full one. Their screen is not darkened.
+## at once (`break_table`), each told why. Dawn ends it too: a game of a full night (`full_night_s`) is
+## `full`. Either way the host emits `table_ended`; the keeper of the game pays for a full one. They are
+## awake: their screen is not darkened, the table gives no energy and the night runs at its `table_rate`.
 ##
 ## la-espera (survival-meters "Waiting for the dark"): a sixth state, WAIT. When the raft is built and a
 ## patrol boat would see it launch by day (Objective.raft_waits), a player in shade may lie down until
-## the dark. It gives nothing: it only counts as asleep for the faster pace, as the siesta does, so a
-## party with nothing left to do lets the day go by in seconds and pays the same thirst and hunger for
-## it. It ends at nightfall, or as soon as the launch may go (a squall, fog), and by whatever wakes a
-## sleeper; a thirst down to `wait_thirst_min` ends it too, before it hurts.
+## the dark. It counts as asleep for the faster pace, as the siesta does, so a party with nothing left to
+## do lets the day go by in seconds and pays the same thirst and hunger for it, and the body rests as in
+## a siesta (el-sueno-cunde). It ends at nightfall, or as soon as the launch may go (a squall, fog), and by
+## whatever wakes a sleeper; a thirst down to `wait_thirst_min` ends it too, before it hurts.
 ##
 ## aguantar-el-ciclon (survival-meters "Waiting out the hurricane"): the same state while the island's
 ## hurricane blows, on a cell that shelters from it (a roof, or a pit the sea has not reached): there is
@@ -49,7 +52,7 @@ extends Node
 ##
 ## el-sueno-que-paga (survival-meters "What a night's sleep pays is said"): each peer knows how much of the
 ## night its own player slept (the host says so when they lie down, get up or join; the clock adds the
-## rest), so the hint, the closed eyes and the waking lines say what dawn still asks (SleepLines). A
+## rest), for the line dawn says. The hint says what lying down here gives now (SleepLines). A
 ## player out in the dark with no bed is told once a night how the night goes by. A sleeper whose last
 ## fire burns low, with wood on them to feed it, is woken in time to.
 
@@ -159,7 +162,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_CLEAR: &"rest_woke_clear",
 	Note.WAIT_STORM: &"rest_wait_storm",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_short", &"rest_sleep_count", &"rest_sleep_done", &"rest_sleep_late", &"rest_night_tip", &"rest_hours_missing"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -188,8 +191,8 @@ var wait_source: Callable = Callable()
 ## la-cama: this peer: the time of day (seconds since dawn) its own player gets up from a bed, as the
 ## host last said; below 0, none.
 var bed_until_s: float = -1.0
-## Host: how fast the simulation runs now (1 or `sleep_rate`). The default sets the engine's time
-## scale, which every host timer, the clock and the physics steps follow.
+## Host: how fast the simulation runs now (1, `sleep_rate` or `table_rate`). The default sets the engine's
+## time scale, which every host timer, the clock and the physics steps follow, and the steps a second.
 var rate_sink: Callable = _set_engine_rate
 ## Host: the rate now.
 var rate: float = 1.0
@@ -371,11 +374,8 @@ func note_text(note: int) -> String:
 		Note.NO_FIRE:
 			return line % SleepLines.fire_inputs(_texts(), locale)
 		Note.WOKE_DAWN:
-			return line % [SleepLines.hours_slept(night_slept_s()), SleepLines.hours_needed(tuning)]
-		Note.WOKE_FIRE, Note.WOKE_LOW:
-			var missing: float = SleepLines.missing_s(night_slept_s(), tuning)
-			if missing > 0.0 and missing <= _night_left_s():
-				return "%s %s" % [line, _texts().line(&"rest_hours_missing", locale) % SleepLines.hours_missing(night_slept_s(), tuning)]
+			var hours: int = SleepLines.hours_slept(night_slept_s())
+			return line % hours if hours > 0 else _texts().line(&"rest_woke_blink", locale)
 	return line
 
 
@@ -388,11 +388,6 @@ func night_slept_s() -> float:
 	var body := _local_body()
 	var now_s: float = body.climate.time_of_day_s if body != null and body.climate != null else _told_at_s
 	return _told_slept_s + maxf(now_s - _told_at_s, 0.0)
-
-
-func _night_left_s() -> float:
-	var body := _local_body()
-	return SleepLines.night_left_s(body.climate.time_of_day_s) if body != null and body.climate != null else 0.0
 
 
 # lo-que-se-lee-entero: "not now" says when: before noon how long the siesta is off, after it how long
@@ -621,8 +616,8 @@ func under_threat() -> bool:
 	return _threat()
 
 
-## One host step: wakes whoever must wake, gives the siesta its energy and thirst, counts the
-## night's sleep, ends the night at dawn and sets how fast time runs.
+## One host step: wakes whoever must wake, gives those lying down their energy (the siesta takes its
+## thirst), counts the night's sleep, ends the night at dawn and sets how fast time runs.
 func step(delta: float) -> void:
 	var night: bool = _session.climate.phase == DataEnums.DayPhase.NIGHT
 	if night and not _night:
@@ -639,7 +634,14 @@ func step(delta: float) -> void:
 		for peer: int in _states.keys():
 			wake_for(peer, Note.WOKE_THREAT)
 	_share()
-	_set_rate(tuning.sleep_rate if _all_asleep() else 1.0)
+	_set_rate(_rate_now())
+
+
+# el-sueno-cunde: a table being played is watched, so its night keeps a pace the eye can follow.
+func _rate_now() -> float:
+	if not _all_asleep():
+		return 1.0
+	return tuning.sleep_rate if table_peers().is_empty() else tuning.table_rate
 
 
 ## Host: whether every living player on the island sleeps (a party of one: that one).
@@ -691,7 +693,7 @@ func _step_peer(peer: int, delta: float) -> void:
 		_heal(body, delta)
 		return
 	if _states[peer] == State.WAIT:
-		_step_wait(peer, body)
+		_step_wait(peer, body, delta)
 		return
 	if kind_for(body) != State.SLEEP:
 		# Dawn is `_dawn`'s to announce; this is a sleeper the clock left behind (a host sync).
@@ -706,6 +708,7 @@ func _step_peer(peer: int, delta: float) -> void:
 		return
 	_saw_low[peer] = low
 	_slept_s[peer] = _slept_s.get(peer, 0.0) + delta
+	body.meters.rest(delta, tuning.sleep_energy_per_s, 0.0)
 	_heal(body, delta)
 
 
@@ -720,10 +723,10 @@ func _storm_passes() -> void:
 	_blew = blows
 
 
-# la-espera: one host step of the wait: it gives nothing, and ends when the raft may go.
-# aguantar-el-ciclon: under the hurricane, when the shelter is gone (the sea in the pit); a night that
-# falls on a roof is slept.
-func _step_wait(peer: int, body: PlayerBody) -> void:
+# la-espera: one host step of the wait: it ends when the raft may go. aguantar-el-ciclon: under the
+# hurricane, when the shelter is gone (the sea in the pit); a night that falls on a roof is slept.
+# el-sueno-cunde: lying there rests the body as a siesta does, without its thirst.
+func _step_wait(peer: int, body: PlayerBody, delta: float) -> void:
 	if _blowing():
 		if not body.terrain.is_sheltered(body.cell()):
 			wake_for(peer, Note.WAIT_STORM)
@@ -732,6 +735,8 @@ func _step_wait(peer: int, body: PlayerBody) -> void:
 		elif kind_for(body) == State.SLEEP:
 			_states[peer] = State.SLEEP
 			_dirty = true
+		else:
+			body.meters.rest(delta, tuning.siesta_energy_per_s, 0.0)
 		return
 	if body.climate.phase == DataEnums.DayPhase.NIGHT:
 		wake_for(peer, Note.WOKE_NIGHT)
@@ -741,6 +746,8 @@ func _step_wait(peer: int, body: PlayerBody) -> void:
 		wake_for(peer, Note.THIRST)
 	elif not _raft_waits():
 		wake_for(peer, Note.WOKE_CLEAR)
+	else:
+		body.meters.rest(delta, tuning.siesta_energy_per_s, 0.0)
 
 
 # aguantar-el-ciclon: whether the island's hurricane is blowing now.
@@ -758,13 +765,14 @@ func _raft_waits() -> bool:
 
 
 # la-cama: one host step of a day in a bed: neither the hour, nor a fire, nor an empty meter gets them
-# up. A whole day slept (added up over the stay) restores everything, sets the bed's flag and gets
-# them up; the count starts again from 0.
+# up. el-sueno-cunde: energy comes back as in any sleep, so a while in it counts. A whole day slept (added
+# up over the stay) restores everything, sets the bed's flag and gets them up; the count starts again from 0.
 func _step_bed(peer: int, body: PlayerBody, delta: float) -> void:
 	var slept: float = _bed_s.get(peer, 0.0) + delta
 	var bed: BedData = _bed_of.get(peer, null)
 	if bed == null or slept < bed.day_s - SLEPT_EPSILON_S:
 		_bed_s[peer] = slept
+		body.meters.rest(delta, tuning.sleep_energy_per_s, 0.0)
 		return
 	_bed_s[peer] = 0.0
 	body.meters.restore_all()
@@ -802,28 +810,19 @@ func _heal(body: PlayerBody, delta: float) -> void:
 		body.meters.add(DataEnums.Meter.HEALTH, per_night / tuning.full_night_s * delta)
 
 
-# The night is over: whoever slept enough of it gets the full night's energy, and every sleeper
-# gets up.
+# The night is over: every sleeper gets up, told whether they slept it through. The energy came with each
+# second of sleep.
 func _dawn() -> void:
 	_end_table_at_dawn()
-	for peer: int in _slept_s.keys():
-		var body := _body(peer)
-		var rested: bool = body != null and not body.meters.dead and _slept_s[peer] >= tuning.full_night_s - SLEPT_EPSILON_S
-		if rested:
-			body.meters.sleep_night()
-		if _states.get(peer, State.AWAKE) == State.SLEEP:
-			wake_for(peer, Note.WOKE_RESTED if rested else Note.WOKE_DAWN)
-		elif rested:
-			_tell(peer, Note.WOKE_RESTED)
-	_slept_s.clear()
 	for peer: int in _states.keys():
 		if _states[peer] == State.SLEEP:
-			wake_for(peer, Note.WOKE_DAWN)
+			var through: bool = _slept_s.get(peer, 0.0) >= tuning.full_night_s - SLEPT_EPSILON_S
+			wake_for(peer, Note.WOKE_RESTED if through else Note.WOKE_DAWN)
+	_slept_s.clear()
 
 
-# el-domino: dawn ends the game at the table, before the sleepers are paid: it is full when everyone at
-# it played a full night of it. Nobody at the table gets the night's energy, even one who slept a full
-# night before sitting down. Each is told how it ended.
+# el-domino: dawn ends the game at the table: it is full when everyone at it played a full night of it.
+# Each is told how it ended.
 func _end_table_at_dawn() -> void:
 	var table: Array[int] = table_peers()
 	if table.is_empty():
@@ -834,7 +833,6 @@ func _end_table_at_dawn() -> void:
 			full = false
 	_breaking = true
 	for peer: int in table:
-		_slept_s.erase(peer)
 		_played_s.erase(peer)
 		wake_for(peer, Note.TABLE_PLAYED if full else Note.TABLE_SHORT)
 	_breaking = false
@@ -962,8 +960,13 @@ func _set_rate(next: float, tell_clients: bool = true) -> void:
 		_session.send_sky()
 
 
+# el-sueno-cunde: the engine's time scale makes each step of the world longer, not more of them, so a
+# faster world also takes more steps a second: none is ever longer than `longest_step_s` of its own time.
 static func _set_engine_rate(next: float) -> void:
+	var usual: int = ProjectSettings.get_setting("physics/common/physics_ticks_per_second", 60)
+	var longest_s: float = RestTuning.standard().longest_step_s
 	Engine.time_scale = next
+	Engine.physics_ticks_per_second = maxi(usual, ceili(next / longest_s)) if longest_s > 0.0 else usual
 
 
 # Host: every peer hears who rests, when it changed.
@@ -1152,6 +1155,7 @@ func _draw_local(delta: float) -> void:
 			else:
 				var title: StringName = &"rest_storm" if state == State.WAIT and _blowing() else TITLE_KEYS[state]
 				overlay.show_resting(_texts().line(title, locale), _sleep_count_text(state, locale), _texts().line(&"rest_get_up", locale), clock)
+			_draw_energy()
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:
 		_open_eyes()
@@ -1201,18 +1205,39 @@ func hint_text() -> String:
 		return ""
 	var locale: String = CoopSession.locale_of(_session)
 	var line: String = _texts().line(key, locale) % InputLabels.label_for(ACTION, _device, _texts(), locale)
-	if key == &"rest_hint_sleep":
-		line += SleepLines.offer(night_slept_s(), _night_left_s(), tuning, _texts(), locale)
-	return line
+	return line + SleepLines.offer(_gain_here(body), _texts(), locale)
 
 
-# el-sueno-que-paga: the party's count, and for a sleeper how much of the paid night is behind them.
+# el-sueno-cunde: the energy lying down here would still give this peer's player: what is missing, or
+# what the hours left of the night or the siesta have time for. The wait ends when nobody can say, so it
+# promises nothing.
+func _gain_here(body: PlayerBody) -> float:
+	var now_s: float = body.climate.time_of_day_s
+	match kind_for(body) if refusal_for(body) == Note.NONE else State.AWAKE:
+		State.SLEEP:
+			return SleepLines.gain(body.meters, SleepLines.night_left_s(now_s), tuning.sleep_energy_per_s)
+		State.SIESTA:
+			return SleepLines.gain(body.meters, tuning.siesta_end_s - now_s, tuning.siesta_energy_per_s)
+	return 0.0
+
+
+# el-sueno-cunde: the energy of this peer's own player, over their closed eyes.
+func _draw_energy() -> void:
+	var body := _local_body()
+	if body != null:
+		overlay.show_energy(body.meters.energy, body.meters.energy < body.meters.energy_cap())
+
+
+# te-esperan: the party's count, and once a sleeper's energy has nothing left to gain, that it has.
 func _sleep_count_text(state: State, locale: String) -> String:
 	var count: String = waiting_text()
-	if state != State.SLEEP:
+	var body := _local_body()
+	if body == null or (state != State.SLEEP and state != State.SIESTA):
 		return count
-	var slept: String = SleepLines.progress(night_slept_s(), _night_left_s(), tuning, _texts(), locale)
-	return slept if count.is_empty() else "%s. %s" % [count, slept]
+	var full: String = SleepLines.full(body.meters, _texts(), locale)
+	if full.is_empty():
+		return count
+	return full if count.is_empty() else "%s. %s" % [count, full]
 
 
 # el-sueno-que-paga: this peer's time awake this night with nowhere to sleep; a new night starts it, and
