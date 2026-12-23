@@ -25,7 +25,9 @@ const REACH: float = 12.0
 ## Any other lies this far behind the picture's foot, as the shader's BEHIND has it for who stands.
 const BESIDE: float = 8.0
 const BEHIND_PX: float = 7.0
-const NOTHING_UNDER: float = 0.0
+## en-la-misma-fila: a boat people walk under opens from a pixel before its foot: who stands on its very row, as
+## everybody does who came ashore there, is drawn under it as often as over it.
+const NOTHING_UNDER: float = -1.0
 ## los-trastos-del-monte: the hole round what lies on the ground is the find's own shape and this much more
 ## on every side, or a place with its finds about it would be all holes. A find's frame leaves a pixel
 ## round what it draws, so one is clear and the hole's edge is the next.
@@ -67,7 +69,7 @@ static func over_finds(sprite: Node2D) -> SeeThrough:
 	return _on(sprite, true) if tall >= LOW_PX and tall < TALL_PX else null
 
 
-## Has `sprite`, which already turns see-through, open for whoever is anywhere past its foot.
+## Has `sprite`, which already turns see-through, open for whoever is anywhere past its foot, or on its row.
 static func nothing_under(sprite: Node2D) -> void:
 	var through := sprite.get_node_or_null(NodePath(NODE)) as SeeThrough
 	if through != null:
@@ -144,6 +146,9 @@ func points_behind() -> PackedVector3Array:
 			break
 		if not is_instance_valid(thing) or lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
 			continue
+		# en-la-misma-fila: the smugglers beside the boat that is theirs.
+		if (thing as Node2D).is_ancestor_of(_sprite):
+			continue
 		var at: Vector2 = (thing as Node2D).global_position
 		if hides.has_point(at):
 			found.append(Vector3(at.x, at.y, GrowthView.THING_RADIUS))
@@ -167,7 +172,10 @@ func finds_behind() -> PackedVector4Array:
 		var at: Vector2 = (thing as Node2D).global_position
 		var aside: float = absf(at.x - _sprite.global_position.x)
 		var foot: float = _sprite.global_position.y + foot_px
-		if is_equal_approx(at.y, foot):
+		if behind_px < 0.0:
+			if not hides.has_point(at):
+				continue
+		elif is_equal_approx(at.y, foot):
 			if aside <= BESIDE or aside >= hides.size.x / 2.0 - REACH - BESIDE:
 				continue
 		elif not hides.has_point(at) or at.y + behind_px >= foot:
@@ -202,7 +210,7 @@ static func picture_of(thing: Node2D) -> Rect2:
 func _hides() -> Rect2:
 	var hides: Rect2 = rect_of(_sprite).grow(REACH)
 	hides.position += _sprite.global_position
-	hides.end.y = _sprite.global_position.y + foot_px
+	hides.end.y = _sprite.global_position.y + foot_px + maxf(-behind_px, 0.0)
 	return hides
 
 
