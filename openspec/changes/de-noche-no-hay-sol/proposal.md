@@ -9,7 +9,7 @@ The same whole run (2026-12-23, seed 5402, English, one player) read to its end:
 ## What Changes
 
 - When the norte's sky closes at night, the player speaks of stars and moon, and of tomorrow without a still. Three ways, as for every other piece of news.
-- The tips about the still and the rain catcher are said only on ground that takes one, and the still's not with a squall on its way. Until then they wait.
+- The tips about the still and the rain catcher are said only on ground that takes one, and the still's not with a squall, a hurricane or fog on its way. Until then they wait.
 - Whoever sees the pelican compares it with themselves.
 
 ## Capabilities

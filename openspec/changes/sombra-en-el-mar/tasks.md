@@ -1,3 +1,3 @@
 - [x] 1.1 `MeterVoices._where_key`: a heat line said on a crossing comes from its `_at_sea` set.
 - [x] 1.2 `meter_voices.tres`: twelve lines, Spanish and English, for Calor at half and at a quarter, a burn and sunstroke.
-- [x] 1.3 Tests, 1 player offline: at sea, ashore, what every line names, and that a coconut does cool.
+- [x] 1.3 Tests, 1 player offline: at sea, ashore, what every line names, that none asks for what is in the bag, and that a coconut is refused out there.

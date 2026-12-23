@@ -366,6 +366,14 @@ func _squall_warned() -> bool:
 	return sky.weather.pending.id == RAIN_WEATHER_ID
 
 
+# el-destilador-a-su-hora: whether weather that leaves a still with no sun is announced: a squall, the hurricane
+# (which also carries the still off, with its jug and its nailon) or a bank of fog.
+func _sunless_warned() -> bool:
+	var sky: WorldSky = WeatherManager.sky if WeatherManager != null else null
+	var pending: WeatherData = sky.weather.pending if sky != null and sky.weather != null else null
+	return pending != null and (pending.rain or not pending.direct_sun)
+
+
 # The island the run is on, as a key: every island loads a fresh terrain, so its instance id changes
 # with each landing (no class reference to IslandTravel here: it preloads the island scene, and the
 # island scene's HUD reaching back to it would load that scene empty).
@@ -382,12 +390,12 @@ func _said(peer_id: int, key: StringName, island: int) -> bool:
 
 
 # el-destilador-a-su-hora: whether a still set up here and now would drip: ashore and out of the water, by day,
-# with no rain, fog or grey sky, and none on its way, on ground that takes one (not the buoy's steel). Until then
-# the tip waits, and is said once it does (still thirsty, that is).
+# with no rain, fog or grey sky, and no squall, hurricane or fog on its way, on ground that takes one (not the
+# buoy's steel). Until then the tip waits, and is said once it does (still thirsty, that is).
 func _sun_for_a_still(peer_id: int, player: PlayerBody) -> bool:
 	if session.off_island(peer_id) or player.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT, MovementStep.Move.DIVE]:
 		return false
-	if _squall_warned() or not _ground_takes(player, STILL_RECIPE_ID):
+	if _sunless_warned() or not _ground_takes(player, STILL_RECIPE_ID):
 		return false
 	var level: int = session.sky.norte if session.sky != null else 0
 	return SolarStill.sun_out(session.climate, level, NorteTuning.standard())

@@ -15,7 +15,8 @@
 1. **Only the level that closes the sky** has night words. The first speaks of clouds and waves, the third of the wind; both are true at any hour.
 2. **The first night way stays with the numbers** (`norte_tuning.tres`), the other two in `voz_propia.tres`, as for all news.
 3. **The ground is asked under the player's feet**, not over the island: one lookup on the frames a tip would be said, and on the buoy no cell takes a still anyway. On the wet band of the shore the tip waits for a step inland.
-4. **A squall on its way holds the still's tip** as rain does: the sheet would get a minute of sun.
+4. **A squall, a hurricane or fog on its way holds the still's tip** as rain does: the sheet would get a minute of sun. The hurricane's warning is shorter than one cup takes, and the storm carries the still off with its jug and its nailon.
+5. **One rule for the tips**, the one there was (`Spoken water know-how`), with the ground and the announced weather in it, and not a second one beside it that says otherwise.
 
 ## Solo
 

@@ -2025,24 +2025,24 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_by_palm_no_shade_1"),
 script = ExtResource("3_dl")
 id = &"heat_50_at_sea_1"
 speaker_id = &"player"
-text_es = "Sol por arriba y sol por abajo, y ni un toldo. Un coco me salvaba."
-text_en = "Sun from above, sun from below, and no awning. A coconut would save me."
+text_es = "Sol por arriba y sol por abajo, y ni un toldo. ¡Que aparezca esa orilla!"
+text_en = "Sun from above, sun from below, and no awning. Where's that shore?"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_50_at_sea_2"]
 script = ExtResource("3_dl")
 id = &"heat_50_at_sea_2"
 speaker_id = &"player"
-text_es = "Tanta agua, y yo sudando. Un coco ahora, y en el otro cayo, un toldo."
-text_en = "All this water, and I'm the one sweating. A coconut now, and an awning at the next cay."
+text_es = "Tanta agua, y yo sudando. Sobra sol y falta tierra."
+text_en = "All this water, and I'm the one sweating. Too much sun, not enough land."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_50_at_sea_3"]
 script = ExtResource("3_dl")
 id = &"heat_50_at_sea_3"
 speaker_id = &"player"
-text_es = "Por aquí no da sombra ni la gaviota. Un coco, y pa' la próxima, un toldo."
-text_en = "Out here not even the gull gives shade. A coconut, and next time, an awning."
+text_es = "Por aquí no da sombra ni la gaviota. Pa' la próxima, un toldo."
+text_en = "Out here not even the gull gives shade. Next time, an awning."
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_50_at_sea"]
@@ -2055,24 +2055,24 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_50_at_sea_1"), SubRes
 script = ExtResource("3_dl")
 id = &"heat_25_at_sea_1"
 speaker_id = &"player"
-text_es = "Me va a dar una sirimba en altamar. ¡Un coco, ya!"
-text_en = "I'm about to faint on the high seas. A coconut, now!"
+text_es = "Me va a dar una sirimba en altamar. ¡Tierra, ya!"
+text_en = "I'm about to faint on the high seas. Land, now!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_25_at_sea_2"]
 script = ExtResource("3_dl")
 id = &"heat_25_at_sea_2"
 speaker_id = &"player"
-text_es = "La cabeza me echa humo, y nos van a ver de lejos. ¡Un coco, corriendo!"
-text_en = "My head's smoking, and they'll spot us for miles. A coconut, quick!"
+text_es = "La cabeza me echa humo, y eso se ve desde la costa. ¡Que llegue la tierra!"
+text_en = "My head's smoking, and you can see it from the coast. Bring on the land!"
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_25_at_sea_3"]
 script = ExtResource("3_dl")
 id = &"heat_25_at_sea_3"
 speaker_id = &"player"
-text_es = "Se me ablandó el seso, y aquí sin toldo. ¡Un coco, o tierra!"
-text_en = "My brain's going soft, and no awning. A coconut, or land!"
+text_es = "Se me ablandó el seso, y aquí sin toldo. ¡La orilla, por lo que más quieran!"
+text_en = "My brain's going soft, and no awning. The shore, for pity's sake!"
 emotion = 4
 
 [sub_resource type="Resource" id="State_heat_25_at_sea"]
@@ -2085,24 +2085,24 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_at_sea_1"), SubRes
 script = ExtResource("3_dl")
 id = &"burnt_at_sea_1"
 speaker_id = &"player"
-text_es = "Me quemé hasta la sombra, y era la única que había. Sábila, y hasta tierra."
-text_en = "I burned right through my shadow, and it was the only shade here. Aloe, and on to land."
+text_es = "Me quemé hasta la sombra, y era la única que había. ¡Tierra, por tu madre!"
+text_en = "I burned right through my shadow, and it was the only shade here. Land, please!"
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_at_sea_2"]
 script = ExtResource("3_dl")
 id = &"burnt_at_sea_2"
 speaker_id = &"player"
-text_es = "Me doré por los dos laos, como una tostada. Sábila, y hasta tierra."
-text_en = "Browned on both sides, like toast. Aloe, and on to land."
+text_es = "Me doré por los dos laos, como una tostada. Ya na' más falta llegar a tierra."
+text_en = "Browned on both sides, like toast. All that's missing is the land."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_at_sea_3"]
 script = ExtResource("3_dl")
 id = &"burnt_at_sea_3"
 speaker_id = &"player"
-text_es = "En el mar el sol pega dos veces: de arriba y de rebote. Sábila, si queda."
-text_en = "At sea the sun hits you twice: from above, and on the bounce. Aloe, if there's any left."
+text_es = "En el mar el sol pega dos veces: de arriba y de rebote. La sábila, en tierra."
+text_en = "At sea the sun hits you twice: from above, and on the bounce. The aloe has to wait for land."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt_at_sea"]
@@ -2115,24 +2115,24 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_at_sea_1"), SubResou
 script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_1"
 speaker_id = &"player"
-text_es = "Ya no sé cuál es el cielo y cuál es el mar. Un coco, con calma."
-text_en = "I can't tell the sky from the sea anymore. A coconut, nice and easy."
+text_es = "Ya no sé cuál es el cielo y cuál es el mar. Avísenme cuál es la tierra."
+text_en = "I can't tell the sky from the sea anymore. Somebody tell me which one's the land."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_sunstroke_at_sea_2"]
 script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_2"
 speaker_id = &"player"
-text_es = "Por allá viene mi abuela remando en un sillón. Un coco, antes que me monte."
-text_en = "Here comes my grandma, rowing a rocking chair. A coconut, before I climb aboard."
+text_es = "Por allá viene mi abuela remando en un sillón. Que me lleve hasta la orilla."
+text_en = "Here comes my grandma, rowing a rocking chair. She can take me to the shore."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_sunstroke_at_sea_3"]
 script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_3"
 speaker_id = &"player"
-text_es = "To' da vueltas menos el mar, que era el que debía. Un coco, buchito a buchito."
-text_en = "Everything's spinning except the sea, and that's its job. A coconut, in little sips."
+text_es = "To' da vueltas menos el mar, que era el que debía. Que venga la tierra, y quieta."
+text_en = "Everything's spinning except the sea, and that's its job. Send some land, and make it hold still."
 emotion = 6
 
 [sub_resource type="Resource" id="State_sunstroke_at_sea"]

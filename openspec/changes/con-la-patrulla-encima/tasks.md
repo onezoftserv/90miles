@@ -1,0 +1,2 @@
+- [x] 1.1 `RunSaveKeeper.why_not` and `PartySaveKeeper.why_not` ask for the patrol before the sea.
+- [x] 1.2 Test, 1 player offline: rowed away from the beach, the reason is the patrol's.

@@ -1,14 +1,15 @@
 extends GutTest
 ## sombra-en-el-mar with exactly 1 player, offline (ui-shell "Heat at sea"). At noon in the middle of a crossing the
 ## lone sailor said that a palm covers nothing and that they were off to the shade (run seed 5402): there is no roof
-## and no tree out there. At sea they name what there is: a coconut, aloe, the awning a raft can carry, land.
+## and no tree out there. At sea they name what there is: land ahead, and the awning a raft can carry. Nothing in
+## the bag can be used on a crossing, so they don't ask for it.
 
 const HEAT_SETS: Array[StringName] = [&"heat_50", &"heat_25", &"burnt", &"sunstroke"]
 ## What the lines of land send to, and nobody finds at sea.
-const NOT_AT_SEA_ES: Array[String] = ["techo", " a la sombra", "pa' la sombra", "al agua", "chapuzón", " mata"]
-const NOT_AT_SEA_EN: Array[String] = ["roof", "into the shade", "into the water", "a dip", "palm"]
-const REMEDIES_ES: Array[String] = ["coco", "sábila"]
-const REMEDIES_EN: Array[String] = ["coconut", "aloe"]
+const NOT_AT_SEA_ES: Array[String] = ["techo", " a la sombra", "pa' la sombra", "al agua", "chapuzón", " mata", "coco"]
+const NOT_AT_SEA_EN: Array[String] = ["roof", "into the shade", "into the water", "a dip", "palm", "coconut"]
+const REMEDIES_ES: Array[String] = ["tierra", "orilla", "toldo"]
+const REMEDIES_EN: Array[String] = ["land", "shore", "awning"]
 const LONGEST: int = 85
 
 var settings_path: String = UserTmp.path("test_sombra_en_el_mar_solo_settings.cfg")
@@ -103,7 +104,9 @@ func _check(text: String, remedies: Array[String], absent: Array[String]) -> voi
 		assert_false(low.contains(word), "%s: %s" % [word, text])
 
 
-func test_a_coconut_does_cool() -> void:
-	var coco := GameState.content.get_entry(&"items", &"coco") as ItemData
-	assert_true(coco.uses.any(func(use: ItemUseData) -> bool: return use.effects.any(func(effect: EffectData) -> bool:
-		return effect.meter == DataEnums.Meter.HEAT and effect.amount < 0.0)), "or the lines would lie")
+func test_solo_a_coconut_waits_for_land() -> void:
+	await _land()
+	reef.body.inventory.add(&"coco", 1)
+	var slot: int = reef.body.inventory.slots.find_custom(func(held: InventorySlot) -> bool: return held.item_id == &"coco")
+	assert_eq(UsePlan.actor_reason(reef.body, true, slot, 0), ItemUser.Reason.AT_SEA, "nothing is drunk on a crossing")
+	assert_eq(UsePlan.actor_reason(reef.body, false, slot, 0), ItemUser.Reason.OK, "ashore it is")

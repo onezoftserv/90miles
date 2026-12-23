@@ -120,8 +120,12 @@ func _told(voices: MeterVoices, key: StringName) -> bool:
 
 
 func _warn_squall() -> void:
+	_warn(&"squall")
+
+
+func _warn(id: StringName) -> void:
 	var weather: WeatherCycle = WeatherManager.sky.weather
-	weather.pending = GameState.content.get_entry(&"weather", &"squall") as WeatherData
+	weather.pending = GameState.content.get_entry(&"weather", id) as WeatherData
 	weather.pending_in_s = 90.0
 
 
@@ -140,6 +144,18 @@ func test_solo_no_still_with_a_squall_on_its_way() -> void:
 	var voices := _voices()
 	_warn_squall()
 	assert_false(_told(voices, MeterVoices.STILL_HINT_KEY), "it would get no sun")
+	WeatherManager.sky.weather.pending = null
+	assert_true(_told(voices, MeterVoices.STILL_HINT_KEY))
+
+
+func test_solo_no_still_with_a_hurricane_or_fog_on_its_way() -> void:
+	await _land()
+	var voices := _voices()
+	reef.body.inventory.add(KIT, 1)
+	for id: StringName in [&"huracan", &"neblina"]:
+		_warn(id)
+		assert_false(_told(voices, MeterVoices.STILL_HINT_KEY), "%s takes its sun" % id)
+		assert_false(said.has(MeterVoices.RAIN_HINT_KEY), "and nobody sets a catcher up for %s" % id)
 	WeatherManager.sky.weather.pending = null
 	assert_true(_told(voices, MeterVoices.STILL_HINT_KEY))
 

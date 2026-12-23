@@ -160,10 +160,11 @@ func _played_s() -> float:
 ## Why the player can't leave the run for later now; "" when they can.
 func why_not() -> String:
 	var body := _body()
-	if body.meters.at_sea_source.is_valid() and body.meters.at_sea_source.call() or body.left_island:
-		return AT_SEA
+	# Whoever is taken away has left the island too.
 	if _caught():
 		return CAUGHT
+	if body.meters.at_sea_source.is_valid() and body.meters.at_sea_source.call() or body.left_island:
+		return AT_SEA
 	return FALLEN if body.meters.last_stand or body.meters.downed else ""
 
 

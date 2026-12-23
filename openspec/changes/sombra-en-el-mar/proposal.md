@@ -4,7 +4,7 @@ A whole run read picture by picture (2026-12-23, seed 5402, English, one player)
 
 ## What Changes
 
-- The lines for Calor, a burn and sunstroke have a set of their own at sea. They name what there is: a coconut, aloe, land, and the awning the next raft can carry.
+- The lines for Calor, a burn and sunstroke have a set of their own at sea. They name what there is: land ahead, and the awning the next raft can carry. Nothing in the bag can be drunk or put on once the party has set off, so no line asks for a coconut or for aloe out there.
 
 ## Capabilities
 
