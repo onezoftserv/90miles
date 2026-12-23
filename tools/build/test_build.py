@@ -1,5 +1,8 @@
 """tools/build without Godot and without the network (el-paquete)."""
+import contextlib
+import io
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -10,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
+import bundle  # noqa: E402
 import check  # noqa: E402
 import check_android  # noqa: E402
 import log_pictures  # noqa: E402
@@ -18,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CI = ROOT / ".github/workflows/ci.yml"
 BUILD = ROOT / ".github/workflows/build.yml"
 ANDROID = ROOT / ".github/workflows/android.yml"
+STORE = ROOT / ".github/workflows/android-store.yml"
 
 
 class Versions(unittest.TestCase):
@@ -128,15 +133,27 @@ class Android(unittest.TestCase):
         self.presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
 
     def test_the_preset_takes_the_version_the_machine_and_the_trial(self):
-        done = build.android_presets(self.presets, "0.1.863-1a2b3c4", 860, "x86_64", True)
+        done = build.android_presets(self.presets, "0.1.863-1a2b3c4", 860, "android-emulator", True)
         before, mine = done.split('name="Android"')
         self.assertEqual(before, self.presets.split('name="Android"')[0], "the other presets are left alone")
         for line in ('version/code=860', 'version/name="0.1.863-1a2b3c4"', "architectures/x86_64=true", "architectures/arm64-v8a=false",
                      f'custom_features="{build.TRIAL_FEATURE}"'):
             self.assertIn(f"\n{line}\n", mine)
-        phone = build.android_presets(done, "0.1.863", 863, "arm64-v8a", False)
+        phone = build.android_presets(done, "0.1.863", 863, "android", False)
         self.assertIn("\narchitectures/arm64-v8a=true\n", phone)
         self.assertIn("\narchitectures/x86_64=false\n", phone)
+        self.assertIn("\ngradle_build/use_gradle_build=false\ngradle_build/export_format=0\n", phone)
+
+    def test_the_stores_copy_is_a_bundle_for_both_kinds_of_phone(self):
+        store = build.android_presets(self.presets, "0.1.863", 863, "android-store", False)
+        for line in ("gradle_build/use_gradle_build=true", "gradle_build/export_format=1", "architectures/arm64-v8a=true",
+                     "architectures/armeabi-v7a=true", "architectures/x86_64=false"):
+            self.assertIn(f"\n{line}\n", store)
+        self.assertEqual(build.export_mode("android-store", False), ["--install-android-build-template", "--export-release"])
+        self.assertEqual(build.android_name("0.1.9", "android-store", False, False), "90-millas-0.1.9-android-store.aab")
+        for kind in ("--trial", "--debug"):
+            with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                build.main(["--for", "android-store", kind])
 
     def test_the_game_reads_the_same_trial_mark(self):
         frame = (ROOT / "game/scenes/phone/phone_frame.gd").read_text(encoding="utf-8")
@@ -159,10 +176,10 @@ class Android(unittest.TestCase):
                 build.android_settings(Path(held))
 
     def test_only_a_copy_to_find_faults_is_a_debug_one(self):
-        self.assertEqual(build.export_mode("windows", True), "--export-release")
-        self.assertEqual(build.export_mode("android", False), "--export-release")
-        self.assertEqual(build.export_mode("android", True), "--export-debug")
-        self.assertEqual(build.export_mode("android-emulator", False), "--export-debug")
+        self.assertEqual(build.export_mode("windows", True), ["--export-release"])
+        self.assertEqual(build.export_mode("android", False), ["--export-release"])
+        self.assertEqual(build.export_mode("android", True), ["--export-debug"])
+        self.assertEqual(build.export_mode("android-emulator", False), ["--export-debug"])
 
     def test_a_copys_name_says_what_it_is_and_the_workflow_finds_its_own(self):
         self.assertEqual(build.android_name("0.1.9", "android", False, False), "90-millas-0.1.9-android.apk")
@@ -247,19 +264,97 @@ class Checks(unittest.TestCase):
                     self.assertNotIn("class_name", text)
 
 
+def field(number: int, value: "int | bytes | str") -> bytes:
+    """One field of a protobuf message."""
+    def varint(left: int) -> bytes:
+        out = bytearray()
+        while left > 127:
+            out.append(left & 127 | 128)
+            left >>= 7
+        return bytes([*out, left])
+    if isinstance(value, int):
+        return varint(number << 3) + varint(value)
+    value = value.encode() if isinstance(value, str) else value
+    return varint(number << 3 | 2) + varint(len(value)) + value
+
+
+def node(name: str, attributes: "dict[str, str | bool | int]", *children: bytes) -> bytes:
+    """An element as aapt2 writes it: words as they are, a number and a yes or no as what they mean."""
+    said = b""
+    for key, value in attributes.items():
+        meant = field(3, value) if isinstance(value, str) else field(6, field(7, field(8 if isinstance(value, bool) else 6, int(value))))
+        said += field(4, field(1, "http://schemas.android.com/apk/res/android") + field(2, key) + meant)
+    return field(1, field(3, name) + said + b"".join(field(5, child) for child in children))
+
+
+def library(page: int) -> bytes:
+    """An ELF of 64 bits with one part to load, laid out for pages of `page`."""
+    head = bytearray(64)
+    head[:5] = b"\x7fELF\x02"
+    struct.pack_into("<Q", head, 32, 64)
+    struct.pack_into("<HH", head, 54, 56, 1)
+    part = bytearray(56)
+    struct.pack_into("<I", part, 0, 1)
+    struct.pack_into("<Q", part, 48, page)
+    return bytes(head + part)
+
+
+class Bundle(unittest.TestCase):
+    """What build.py looks at before a bundle leaves (para-la-tienda)."""
+    WANTED = ("io.github.nadie", "0.1.863", 863, ("arm64-v8a", "armeabi-v7a"))
+
+    def faults(self, asks=("INTERNET", "VIBRATE"), page=bundle.PAGE, without="", debug=False, code=863, extra=None) -> list[str]:
+        permissions = [node("uses-permission", {"name": f"android.permission.{name}"}) for name in asks]
+        permissions.append(node("uses-permission", {"name": "io.github.nadie.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}))
+        entries = {
+            "BundleConfig.pb": b"", "base/dex/classes.dex": b"", "META-INF/UPLOAD.RSA": b"",
+            "base/manifest/AndroidManifest.xml": node("manifest", {"package": "io.github.nadie", "versionName": "0.1.863", "versionCode": code},
+                                                      *permissions, node("application", {"debuggable": debug})),
+            "base/lib/arm64-v8a/libgodot_android.so": library(page), "base/lib/armeabi-v7a/libgodot_android.so": b"",
+        } | (extra or {})
+        with tempfile.TemporaryDirectory() as held:
+            path = Path(held) / "a.aab"
+            with zipfile.ZipFile(path, "w") as made:
+                for name, data in entries.items():
+                    if name != without:
+                        made.writestr(name, data)
+            return bundle.faults(path, *self.WANTED)
+
+    def test_a_good_one_has_no_fault(self):
+        self.assertEqual(self.faults(), [])
+
+    def test_each_fault_is_named(self):
+        for wrong, words in (({"asks": ("INTERNET", "VIBRATE", "READ_PHONE_STATE")}, "READ_PHONE_STATE"), ({"asks": ("INTERNET",)}, "it asks for android.permission.INTERNET"),
+                             ({"page": 4096}, "pages of 16 KB"), ({"without": "base/lib/armeabi-v7a/libgodot_android.so"}, "no base/lib/armeabi-v7a"),
+                             ({"without": "META-INF/UPLOAD.RSA"}, "nobody signed it"), ({"debug": True}, "a debug copy"), ({"code": 1}, "versionCode is 1 and not 863"),
+                             ({"extra": {"base/lib/x86/libgodot_android.so": b""}}, "it is for arm64-v8a, armeabi-v7a, x86")):
+            found = self.faults(**wrong)
+            self.assertEqual(len(found), 1, found)
+            self.assertIn(words, found[0])
+
+    def test_it_wants_the_permissions_the_game_asks(self):
+        presets = (ROOT / "game/export_presets.cfg").read_text(encoding="utf-8")
+        asked = {f"android.permission.{name.upper()}" for name in re.findall(r"^permissions/(\w+)=true$", presets, re.M)}
+        self.assertEqual(asked, bundle.PERMISSIONS)
+        self.assertEqual(build.package_of(presets), check_android.PACKAGE)
+
+
 class Workflow(unittest.TestCase):
     def setUp(self):
         self.ci = CI.read_text(encoding="utf-8")
         self.build = BUILD.read_text(encoding="utf-8")
         self.android = ANDROID.read_text(encoding="utf-8")
+        self.store = STORE.read_text(encoding="utf-8")
 
     def test_the_build_uses_the_checks_own_godot(self):
         for name in ("GODOT_VERSION", "GODOT_SHA512"):
             line = re.compile(rf'^  {name}: ".+"$', re.M)
             self.assertEqual(line.search(self.build).group(0), line.search(self.ci).group(0))
             self.assertEqual(line.search(self.android).group(0), line.search(self.ci).group(0))
+            self.assertEqual(line.search(self.store).group(0), line.search(self.ci).group(0))
         line = re.compile(r'^  TEMPLATES_SHA512: ".+"$', re.M)
         self.assertEqual(line.search(self.android).group(0), line.search(self.build).group(0))
+        self.assertEqual(line.search(self.store).group(0), line.search(self.build).group(0))
 
     def test_it_runs_only_by_hand_and_writes_nothing_to_the_repository(self):
         triggers = self.build[self.build.index("\non:"):self.build.index("\npermissions:")]
@@ -267,8 +362,19 @@ class Workflow(unittest.TestCase):
         self.assertIn("permissions:\n  contents: read\n", self.build)
 
     def test_actions_are_pinned_by_commit(self):
-        for action in re.findall(r"uses: (\S+)", self.build + self.android):
+        for action in re.findall(r"uses: (\S+)", self.build + self.android + self.store):
             self.assertRegex(action, r"@[0-9a-f]{40}$")
+
+    def test_the_owners_key_is_only_for_a_copy_asked_by_hand(self):
+        asked = re.findall(r"^ +\w+: (\$\{\{.*secrets\..*)$", self.store, re.M)
+        self.assertEqual(len(asked), 3)
+        self.assertEqual(self.store.count("secrets."), 3)
+        for line in asked:
+            self.assertTrue(line.startswith("${{ github.event_name == 'workflow_dispatch' && secrets."), line)
+        self.assertNotIn("secrets.", self.android + self.build)
+        self.assertIn("permissions:\n  contents: read\n", self.store)
+        for path in re.findall(r'^      - "([^"]+)"$', self.store, re.M):
+            self.assertTrue((ROOT / path).is_file(), path)
 
     def test_the_phone_is_played_when_what_only_it_uses_changes(self):
         for path in re.findall(r'^      - "([^"]+)"$', self.android, re.M):
