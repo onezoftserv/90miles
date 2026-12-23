@@ -78,6 +78,9 @@ var written_sounds: bool = false
 var soft_speech: bool = false
 ## la-pinta "Tu pinta": the look this install's player picked (Pinta), "" for the slot's own.
 var pinta: String = ""
+## se-ve-el-cambio: the hair each body had when the player last changed from it in "Tu pinta". Not saved: it
+## lasts while the game is open, however often the window is.
+var hair_left: Dictionary[StringName, StringName] = {}
 ## el-ingles "Idioma": "es" or "en" (Habla.LOCALES); Spanish on a fresh install.
 var language: String = "es"
 ## recetas-de-oficio: the background this install's player plays (a BackgroundData id), picked on the
