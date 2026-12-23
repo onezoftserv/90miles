@@ -31,9 +31,13 @@ robbers = Dictionary[StringName, StringName]({
 &"seagull": &"gull_laugh"
 })
 night_near_id = &"night_near"
+turned_id = &"fly_visit"
+rotten_pitch = 0.78
+turned_gap_s = 60.0
 taken_away_id = &"take_away"
 skill_id = &"skill_up"
 recipe_id = &"recipe_new"
+plant_id = &"recipe_new"
 animal_id = &"album_new"
 way_id = &"way_found"
 page_id = &"fresh_page"

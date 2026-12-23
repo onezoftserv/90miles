@@ -44,11 +44,18 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 ## la-guardia-y-los-bichos: the thieves (creature ids) that have a sound of their own for it.
 @export var robbers: Dictionary[StringName, StringName] = {}
 @export var night_near_id: StringName = &"night_near"
+## lo-callado: food in this player's own bag has turned (Spoilage.State): pasado, and lower, a fatter fly, podrido.
+@export var turned_id: StringName = &"fly_visit"
+@export var rotten_pitch: float = 0.78
+## Seconds from one such visit to the next: a bag of fish turns all at once.
+@export var turned_gap_s: float = 60.0
 @export var taken_away_id: StringName = &"take_away"
 
 @export_group("What goes right")
 @export var skill_id: StringName = &"skill_up"
 @export var recipe_id: StringName = &"recipe_new"
+## lo-callado: the party knows what a plant is now: something learnt, like a recipe.
+@export var plant_id: StringName = &"recipe_new"
 @export var animal_id: StringName = &"album_new"
 @export var way_id: StringName = &"way_found"
 @export var page_id: StringName = &"fresh_page"
@@ -72,6 +79,10 @@ func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
 	if rearm_above <= low_at:
 		found.append("a warning must arm again above where it plays")
+	if turned_id.is_empty() or plant_id.is_empty():
+		found.append("food that turns and a plant that is named need a sound")
+	if rotten_pitch <= 0.0 or turned_gap_s < 0.0:
+		found.append("a fly's pitch must be above 0, and its gap not below")
 	if gap_s < 0.0 or settle_s < 0.0:
 		found.append("its times must not be below 0")
 	for key: StringName in boss_feats:

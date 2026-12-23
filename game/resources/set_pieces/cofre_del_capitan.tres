@@ -18,6 +18,7 @@ label_en = "The binoculars: to see the next cay"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_prismaticos")])
 outcome_es = "Los prismáticos. Las otras dos gavetas hicieron clac: el capitán no comparte ni muerto."
 outcome_en = "The binoculars. The other two drawers went clack: even dead, the captain doesn't share."
+outcome_sound_id = &"chest_open"
 
 [sub_resource type="Resource" id="Effect_atarraya"]
 script = ExtResource("3_effect")
@@ -32,6 +33,7 @@ label_en = "The cast net: fish in the shallows, crabs at night"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_atarraya")])
 outcome_es = "La atarraya, sin un hueco. Las otras dos gavetas hicieron clac, y ya no hay quien las abra."
 outcome_en = "The cast net, not a hole in it. The other two drawers went clack, and nobody opens them now."
+outcome_sound_id = &"chest_open"
 
 [sub_resource type="Resource" id="Effect_cargador"]
 script = ExtResource("3_effect")
@@ -46,6 +48,7 @@ label_en = "The solar charger: a bit of music every clear day"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_cargador")])
 outcome_es = "Un cargador solar en un barco de los sesenta: otro balsero lo guardó aquí, y tan bien guardao que se le olvidó dónde. Las otras gavetas hicieron clac."
 outcome_en = "A solar charger on a sixties ship: some other balsero put it away so well that they forgot where. The other drawers went clack."
+outcome_sound_id = &"chest_open"
 
 [resource]
 script = ExtResource("1_piece")

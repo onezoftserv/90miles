@@ -11,6 +11,8 @@ extends Node
 ## - al-lado: anybody getting up again, a body dragged over the ground, a fish that reaches a friend's hands, and this
 ##   peer's own player pulling at what grips them.
 ## - A thing handed over, a branch cut in the mangrove, a flare thrown, a net over an animal, and the dominoes lock.
+## - lo-callado: what did not fit in somebody's bag as it lands at their feet, a flare that burns out, this player's
+##   own light as it runs dry, and the no to a player who asks to lie down.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
 ## joins, or goes on with a run, learns how everybody is a moment after seeing them. It writes nothing to the session, adds no synced property or RPC and
 ## draws no random number, so it never changes the simulation, and it works the same solo and offline.
@@ -58,8 +60,15 @@ var _pressed: bool = false
 # Each heavy find's carriers and place, and how far it has been dragged since its last scrape.
 var _loads: Dictionary[int, Dictionary] = {}
 var _cuts: int = -1
-var _flares: Dictionary[int, bool] = {}
+# Where each flare burns, by its serial.
+var _flares: Dictionary[int, Vector2] = {}
 var _seen_flares: bool = false
+# lo-callado: what was laid on the ground since the last look, and what is falling: [the thing, held weakly, and the
+# peer at whose feet]. And when this player's own fish last flopped on the sand.
+var _laid: Array[WeakRef] = []
+var _falling: Array[Array] = []
+var _landed_s: float = -INF
+var _rest: RestKeeper = null
 var _tangled: Dictionary[int, bool] = {}
 var _dials: PackedInt32Array = PackedInt32Array()
 var _box_open: int = -1
@@ -94,6 +103,8 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		strip.toss_sent.connect(_on_give_sent)
 	session.item_handed.connect(_on_handed)
 	session.child_entered_tree.connect(_on_child)
+	session.island_travel_requested.connect(_on_travel)
+	session.pickups.child_entered_tree.connect(_on_laid)
 	_bound = true
 	step(0.0)
 
@@ -127,8 +138,10 @@ func step(delta: float) -> void:
 			if not here.has(peer):
 				marks.erase(peer)
 	_seen.keep_only(here.keys())
+	_follow_rest()
 	_step_bag()
 	_step_press()
+	_step_falls()
 	_step_loads()
 	_step_trail()
 	_step_flares()
@@ -316,6 +329,21 @@ func _has_fished(peer: int) -> bool:
 	return _now_s - float(_fished_s.get(peer, -INF)) <= tuning.landed_within_s
 
 
+func _follow_rest() -> void:
+	var rest := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	if rest != _rest:
+		_rest = rest
+		if rest != null:
+			rest.noted.connect(_on_rest_noted)
+
+
+# lo-callado: a line that says no is the answer to a press. The same line can also get a sleeper up (thirst), and
+# they are still lying down when they are told: that one is no refusal.
+func _on_rest_noted(note: int) -> void:
+	if tuning.no_rest_notes.has(note) and is_instance_valid(_body) and _body.rest_state == RestKeeper.State.AWAKE:
+		out.play(tuning.no_rest_id)
+
+
 # --- this player's bag ----------------------------------------------------------------------------
 
 func _follow_body() -> void:
@@ -338,6 +366,7 @@ func _step_bag() -> void:
 	var fish: int = bag.count_id(Spoilage.tuning().cast_item_id)
 	if _fish >= 0 and fish > _fish and _now_s - float(_fished_s.get(local_peer, -INF)) <= tuning.landed_within_s:
 		_fished_s.erase(local_peer)
+		_landed_s = _now_s
 		out.play(tuning.landed_id)
 	_fish = fish
 	if _may_leave_whole():
@@ -349,6 +378,9 @@ func _step_bag() -> void:
 		for i: int in now.size():
 			if _worn_out(bag, _slots[i], now):
 				out.play(tuning.broke_id)
+				break
+			if _burnt_out(bag, _slots[i], now):
+				out.play(tuning.light_out_id)
 				break
 	_slots = now
 
@@ -372,8 +404,23 @@ func _worn_out(bag: Inventory, was: Array, now: Array[Array]) -> bool:
 	return not now.has(was)
 
 
+# lo-callado: whether the light that was in a slot, on its last use, has burnt it. A lamp leaves an empty one behind:
+# one that went into something built, as the raft's own light, does not.
+func _burnt_out(bag: Inventory, was: Array, now: Array[Array]) -> bool:
+	if int(was[1]) != 1 or LightTuning.standard().kind_of(was[0]) == null or now.has(was):
+		return false
+	var empty: StringName = bag.item_for(was[0]).remainder_item_id
+	return empty.is_empty() or _slots_of(now, empty) > _slots_of(_slots, empty)
+
+
+static func _slots_of(seen: Array[Array], id: StringName) -> int:
+	return seen.filter(func(slot: Array) -> bool: return slot[0] == id).size()
+
+
 func _on_fished(line_key: StringName) -> void:
 	_fished_s.erase(local_peer)
+	if line_key == HandWork.NO_ROOM:
+		_landed_s = _now_s
 	out.play(tuning.landed_id if line_key == HandWork.NO_ROOM else tuning.nothing_id)
 
 
@@ -384,6 +431,9 @@ func _on_use_sent(slot: int, use_index: int, _target_peer: int) -> void:
 	var item: ItemData = _body.inventory.item_for(_slots[slot][0]) if not StringName(_slots[slot][0]).is_empty() else null
 	if item == null or use_index < 0 or use_index >= item.uses.size():
 		return
+	# All a light is used for is to be set down: it leaves the hand burning, once the use is over.
+	if LightTuning.standard().kind_of(item.id) != null:
+		_left_hand_s = _now_s + item.uses[use_index].time_s
 	out.play(tuning.use_ids.get(int(item.uses[use_index].action), &""))
 
 
@@ -415,8 +465,8 @@ func _step_press() -> void:
 		return
 	if not fresh or not is_instance_valid(prompt) or not is_instance_valid(prompt.target):
 		return
-	# What goes into the dug pit is in the pit.
-	if prompt.target.prompt_id_for(_body) == Hueco.PROMPT_PUT:
+	# What goes into the dug pit is in the pit, and so it is with an open bundle and the cooler.
+	if tuning.stow_prompts.has(prompt.target.prompt_id_for(_body)):
 		_left_hand_s = _now_s
 	var key: StringName = BagRoom.row_key(prompt.target, _body)
 	if not key.is_empty() and key != BagRoom.SIP_KEY:
@@ -476,14 +526,72 @@ func _step_flares() -> void:
 	if keeper == null:
 		_seen_flares = false
 		return
-	var burning: Dictionary[int, bool] = {}
+	var burning: Dictionary[int, Vector2] = {}
 	for mark: Array in keeper.flare_marks():
 		var serial: int = mark[0]
-		burning[serial] = true
+		burning[serial] = session.to_global(mark[1])
 		if _seen_flares and not _flares.has(serial):
-			out.place(tuning.flare_id, session.to_global(mark[1]))
+			out.place(tuning.flare_id, burning[serial])
+	if _seen_flares:
+		for serial: int in _flares:
+			if not burning.has(serial):
+				out.place(tuning.light_out_id, _flares[serial])
 	_flares = burning
 	_seen_flares = true
+
+
+# An island left behind takes its flares and all that was falling there in silence.
+func _on_travel(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: float, _index: int, _island_hash: String) -> void:
+	_seen_flares = false
+	_laid.clear()
+	_falling.clear()
+
+
+func _on_laid(node: Node) -> void:
+	if node is WorldItem:
+		_laid.append(weakref(node))
+
+
+# lo-callado: what is dropped for want of room (Inventory.overflowed, on the host) is laid at the player's own feet,
+# out of their own hands (PlayerBody): nothing else is. Several at once are one thump.
+func _step_falls() -> void:
+	for ref: WeakRef in _laid:
+		var item := ref.get_ref() as WorldItem
+		if item != null and _seen.settled(local_peer, _now_s) and _slipped(item):
+			_falling.append([ref, _whose_feet(item.global_position)])
+	_laid.clear()
+	var heard: bool = false
+	for i: int in range(_falling.size() - 1, -1, -1):
+		var item := (_falling[i][0] as WeakRef).get_ref() as WorldItem
+		if item != null and not item.is_queued_for_deletion() and item.fly_left_s > 0.0:
+			continue
+		var peer: int = _falling[i][1]
+		_falling.remove_at(i)
+		# Picked up before it was down; or this player's own fish, whose flop was heard as it came out.
+		if item == null or item.is_queued_for_deletion() or heard or (peer == local_peer and _is_fresh_fish(item)):
+			continue
+		heard = true
+		out.place(tuning.set_down_id, item.global_position, _of(peer) + tuning.fell_db)
+
+
+func _slipped(item: WorldItem) -> bool:
+	return item.fly_left_s > 0.0 and not item.set_down and not item.thrown and item.fly_from.is_equal_approx(item.position + PlayerBody.HANDS_PX)
+
+
+func _is_fresh_fish(item: WorldItem) -> bool:
+	return item.item_id == Spoilage.tuning().cast_item_id and _now_s - _landed_s <= tuning.landed_within_s
+
+
+# The peer whose player stands nearest `at`.
+func _whose_feet(at: Vector2) -> int:
+	var nearest: int = local_peer
+	var least: float = INF
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if is_instance_valid(body) and body.global_position.distance_to(at) < least:
+			least = body.global_position.distance_to(at)
+			nearest = peer
+	return nearest
 
 
 func _step_nets() -> void:

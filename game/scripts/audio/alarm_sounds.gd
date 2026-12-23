@@ -8,7 +8,8 @@ extends Node
 ## - al-lado: a friend's signal lost and found again, wherever they are, and for a guest the host's (never solo).
 ## - Night on its way, and what the guards kept.
 ## - What goes right: a skill, a recipe, a new animal, a way off, a page, a favour, a companion who joins (or is
-##   lost), a feat and a boss.
+##   lost), a feat and a boss; and, lo-callado, a plant the party can put a name to.
+## - lo-callado: food in its own player's bag that has turned: a fly comes to have a look.
 ## Two warnings of the body never fall on each other: the worse one waits for no one and the other is said after.
 ## What was so when a run was joined or gone on with makes no sound. It writes nothing to the session, adds no synced
 ## property and draws no random number, so it never changes the simulation, and it is the same solo and offline.
@@ -47,6 +48,10 @@ var _dizzy: bool = false
 var _winded: bool = false
 var _flags: int = 0
 var _was_dusk: bool = false
+# lo-callado: by item id, how many the own bag holds loose and how far the worst of them has turned (Spoilage.State),
+# as last seen; and the seconds until a fly may come again.
+var _food: Dictionary[StringName, Vector2i] = {}
+var _fly_s: float = 0.0
 # The warnings waiting their turn, and the seconds until the next may be said.
 var _waiting: Array[StringName] = []
 var _quiet_s: float = 0.0
@@ -55,6 +60,7 @@ var _companions: CompanionKeeper = null
 # Each companion's fate as last seen, by NPC id.
 var _fates: Dictionary[StringName, int] = {}
 var _album: AlbumKeeper = null
+var _plants: IdentifyKeeper = null
 var _card: LibretaCard = null
 # Seconds this has listened, when the last news was heard, and whether a page of the libreta waits its turn.
 var _now_s: float = 0.0
@@ -108,6 +114,7 @@ func step(delta: float) -> void:
 	_step_signals()
 	_step_meters()
 	_step_wounds()
+	_step_food(delta)
 	_step_dusk()
 	_step_keepers()
 	_step_companions()
@@ -141,6 +148,7 @@ func _follow_body() -> void:
 	_practica = null
 	_oficio = null
 	_waiting.clear()
+	_food.clear()
 	for cue: ThresholdCue in [_hunger, _health, _energy]:
 		cue.reset()
 	if not is_instance_valid(_body):
@@ -196,6 +204,38 @@ func _step_wounds() -> void:
 		if (was & (1 << status)) != 0 and (now & (1 << status)) == 0:
 			out.play(tuning.better_id)
 			return
+
+
+# lo-callado: what turns is told by kind and not by slot, because stacks move; and only while no more of it came in,
+# because old food picked up or handed over was old already. What is tied up in a bundle no fly can get at.
+func _step_food(delta: float) -> void:
+	_fly_s = maxf(_fly_s - delta, 0.0)
+	if not is_instance_valid(_body) or _body.inventory == null:
+		return
+	var bag: Inventory = _body.inventory
+	var now: Dictionary[StringName, Vector2i] = {}
+	for slot: InventorySlot in bag.slots:
+		if not slot.is_empty() and bag.spoils(slot.item_id):
+			var had: Vector2i = now.get(slot.item_id, Vector2i.ZERO)
+			now[slot.item_id] = Vector2i(had.x + slot.count, maxi(had.y, Spoilage.state(bag.item_for(slot.item_id), slot)))
+	var turned: int = Spoilage.State.FRESH
+	for id: StringName in now:
+		if _food.has(id) and now[id].y > _food[id].y and now[id].x <= _food[id].x:
+			turned = maxi(turned, now[id].y)
+	_food = now
+	if turned == Spoilage.State.FRESH or _fly_s > 0.0 or not _settled() or _somebody_lies():
+		return
+	_fly_s = tuning.turned_gap_s
+	out.play(tuning.turned_id, 0.0, 0.0, tuning.rotten_pitch if turned == Spoilage.State.PODRIDO else 1.0)
+
+
+# Whether anybody is down or dead: no fly makes a joke of that.
+func _somebody_lies() -> bool:
+	for peer: int in session.peer_ids():
+		var body: PlayerBody = session.body(peer)
+		if is_instance_valid(body) and (body.meters.dead or body.meters.downed or body.meters.last_stand):
+			return true
+	return false
 
 
 # One warning at a time, each once.
@@ -351,6 +391,11 @@ func _step_keepers() -> void:
 		_album = album
 		if album != null:
 			album.first_seen.connect(_on_news.bind(tuning.animal_id).unbind(2))
+	var plants: IdentifyKeeper = IdentifyKeeper.find(session)
+	if plants != _plants:
+		_plants = plants
+		if plants != null:
+			plants.identified.connect(_on_identified)
 	var libreta: LibretaKeeper = LibretaKeeper.of(session)
 	var card: LibretaCard = libreta.card if libreta != null and is_instance_valid(libreta.card) else null
 	if card != _card:
@@ -361,6 +406,12 @@ func _step_keepers() -> void:
 
 func _on_page(_header: String, _text: String) -> void:
 	_page_in = true
+
+
+# lo-callado: `said`: named just now, and not known from before (a profile's plants, what a joiner is told).
+func _on_identified(_item_id: StringName, said: bool) -> void:
+	if said:
+		_on_news(tuning.plant_id)
 
 
 func _on_favour(_npc_id: StringName, done: bool) -> void:

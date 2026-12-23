@@ -66,6 +66,8 @@ const UNWRITTEN: Array[StringName] = [
 	&"bench_rasp", &"sand_dig",
 	# al-lado: a friend's blow and a body dragged are on the screen, and getting up and a tug are one's own.
 	&"mate_hurt", &"get_up", &"body_drag", &"grip_tug",
+	# lo-callado: the turned heading and the boatman's going are already told in words on the notice row.
+	&"arrow_turn", &"motor_away",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

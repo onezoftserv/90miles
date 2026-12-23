@@ -4,7 +4,8 @@ extends Node
 ## peer already holds and asks AudioManager for the cues it implies. It writes nothing to the
 ## session, its bodies, creatures, crossings or the weather, adds no synced property or RPC, and its
 ## random thunder gaps come from its own generator, so sound never changes the simulation.
-## - Own events (this peer's player only): a bag that gains an item (pickup), thirst falling to the
+## - Own events (this peer's player only): a bag that gains an item (pickup; lo-callado: not the lamp left
+##   empty in the hand, which HandSounds tells), thirst falling to the
 ##   Sed bar's pulse step (thirst_low) and the broken compass's needle rattling (compass_rattle).
 ##   The hurt and use cues come from MetersHud, which follows the body the meters show.
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
@@ -60,6 +61,7 @@ var _bag := InventoryGain.new()
 # The bag gained something since the last step; and until when a gain is what a friend threw, which is heard when it
 # gets here (CompanySounds) and not as it leaves their hands.
 var _gained: bool = false
+var _spent: Dictionary[StringName, StringName] = {}
 var _thrown_until_s: float = -INF
 var _serials := ChangeWatch.new()
 # el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel.
@@ -173,8 +175,18 @@ func _on_bag_changed() -> void:
 	if _settling():
 		_bag.reset()
 		_bag.observe(InventoryGain.counts(_inventory))
-	elif _bag.observe(InventoryGain.counts(_inventory)):
+	elif _bag.observe(InventoryGain.counts(_inventory), _spent_lights()):
 		_gained = true
+
+
+# lo-callado: what each light leaves in the hand once it is dry -> that light.
+func _spent_lights() -> Dictionary[StringName, StringName]:
+	if _spent.is_empty():
+		for kind: LightKind in LightTuning.standard().kinds:
+			var item: ItemData = _inventory.item_for(kind.item_id) if kind != null else null
+			if item != null and not item.remainder_item_id.is_empty():
+				_spent[item.remainder_item_id] = kind.item_id
+	return _spent
 
 
 # A frame late, because on the host a throw is in the bag before anybody is told it was one.

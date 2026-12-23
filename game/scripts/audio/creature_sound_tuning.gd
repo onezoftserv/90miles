@@ -102,6 +102,13 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export_group("People")
 ## el-griterio: a boatman's motor fixed (BoatmanKeeper.fixed_of turning true): it catches.
 @export var motor_catch_id: StringName = &"motor_catch"
+## lo-callado: he leaves the island (BoatmanKeeper.left), from where he was last seen: on the motor somebody mended,
+## or rowing: so many pulls, a pull every so many seconds, each softer than the last by so many dB.
+@export var motor_away_id: StringName = &"motor_away"
+@export var row_away_id: StringName = &"oar_pull"
+@export var row_away_pulls: int = 4
+@export var row_away_every_s: float = 1.2
+@export_range(-24.0, 0.0, 0.5) var row_away_step_db: float = -3.5
 ## A rite held at a rite point (a flower cast or a cross planted).
 @export var rite_id: StringName = &"rite_bell"
 ## The midday smouldering scrub as it starts, and again, louder by `smoke_flare_db`, as it flares.

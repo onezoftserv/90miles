@@ -11,7 +11,8 @@ extends Node
 ## - la-habladera: whoever calls out over their head (CoopSession.call_shown: a person, a companion, a soldier,
 ##   the patrol boat) or in a bubble (CoopSession.bubble_shown: a player's own line, a quick call) is heard saying
 ##   the start of it and how it ends, on their own instrument (HablaVoice), from where they stand by then.
-## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true).
+## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true); lo-callado: and his going
+##   (BoatmanKeeper.left), on that motor or at the oars, from where he was last seen.
 ## - A rite held at a rite point (its flowers or its planted cross growing).
 ## - The midday smouldering scrub as it starts and as it flares (LightKeeper.smoke).
 ## - This peer's own trade: coins for a deal or a gift taken, the refusal for anything else
@@ -74,6 +75,14 @@ var _bolts: WeakRef = null
 var _talks: Array[Talk] = []
 # Each known boatman body (instance id -> his motor runs).
 var _motors: Dictionary[int, bool] = {}
+# lo-callado: the keeper whose boatmen are followed (held weakly), where each was last seen, by NPC id (his body is
+# gone before anybody hears that he is), and whoever rows away: from where, the pulls he has made and the seconds to
+# the next (below 0: nobody).
+var _boatmen: WeakRef = null
+var _moored: Dictionary[StringName, Vector2] = {}
+var _rowing_from: Vector2 = Vector2.ZERO
+var _pulls: int = 0
+var _pull_s: float = -1.0
 # Each known rite point (instance id -> [flowers, cross planted]).
 var _rites: Dictionary[int, Array] = {}
 # The smouldering patch last read (its instance id, 0 for none) and whether it had flared.
@@ -131,6 +140,7 @@ func _exit_tree() -> void:
 		trade.answered.disconnect(_on_answered)
 	_hear_deck(null)
 	_hear_dive(null)
+	_hear_boatmen(null)
 	_hear_bolts(null)
 
 
@@ -156,6 +166,7 @@ func step(delta: float = 0.0) -> void:
 	_step_sail(delta)
 	_step_talks(delta)
 	_step_motors()
+	_step_rowing(EarClock.s(delta))
 	_step_rites()
 	_step_smoke()
 	_step_tide()
@@ -326,6 +337,7 @@ func _step_talks(delta: float) -> void:
 func _step_motors() -> void:
 	var keeper := NpcKeeper.of(session)
 	var boatmen: BoatmanKeeper = keeper.boatmen if keeper != null else null
+	_hear_boatmen(boatmen)
 	var seen: Dictionary[int, bool] = {}
 	if boatmen != null:
 		for node: Node in session.get_children():
@@ -334,6 +346,7 @@ func _step_motors() -> void:
 				continue
 			var key: int = npc.get_instance_id()
 			seen[key] = true
+			_moored[npc.data.id] = npc.global_position
 			var fixed: bool = boatmen.fixed_of(npc.data.id)
 			var was: Variant = _motors.get(key)
 			_motors[key] = fixed
@@ -342,6 +355,42 @@ func _step_motors() -> void:
 	for key: int in _motors.keys():
 		if not seen.has(key):
 			_motors.erase(key)
+
+
+func _hear_boatmen(keeper: BoatmanKeeper) -> void:
+	var held := _boatmen.get_ref() as BoatmanKeeper if _boatmen != null else null
+	if keeper == held:
+		return
+	if held != null and held.left.is_connected(_on_boatman_left):
+		held.left.disconnect(_on_boatman_left)
+	_moored.clear()
+	_boatmen = weakref(keeper) if keeper != null else null
+	if keeper != null:
+		keeper.left.connect(_on_boatman_left)
+
+
+func _on_boatman_left(npc_id: StringName, fixed: bool) -> void:
+	if not _moored.has(npc_id):
+		return
+	var from: Vector2 = _moored[npc_id]
+	_moored.erase(npc_id)
+	if fixed:
+		_place(tuning.motor_away_id, from)
+		return
+	_rowing_from = from
+	_pulls = 0
+	_pull_s = 0.0
+
+
+func _step_rowing(delta: float) -> void:
+	if _pull_s < 0.0:
+		return
+	_pull_s -= delta
+	if _pull_s > 0.0:
+		return
+	_place(tuning.row_away_id, _rowing_from, tuning.row_away_step_db * _pulls)
+	_pulls += 1
+	_pull_s = tuning.row_away_every_s if _pulls < tuning.row_away_pulls else -1.0
 
 
 func _step_rites() -> void:

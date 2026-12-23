@@ -2,13 +2,21 @@ class_name CornerSounds
 extends Node
 ## los-rincones: one per peer, under the run's HUD beside CompanySounds. Each frame it reads the small things this
 ## peer already holds and plays what they do, from where they are:
-## - A cup more in a still or a rain catcher, a fish trap with its catch, the patrol plane's box as it lands.
+## - A cup more in a still or a rain catcher, a fish trap with its catch, the patrol plane's box as it lands; and,
+##   lo-callado, the catch dry on its rack, a sunken yacht opened, and what a set piece's place does as a choice is
+##   taken there (ChoiceData.outcome_sound_id).
 ## - Somebody at the top of a lookout; the patrol's crew while they swim, now and then.
 ## - This peer's own player putting on and taking off what they wear.
-## - The name of the next act, as the HUD shows it.
+## - The name of the next act, as the HUD shows it; and, lo-callado, the arrow post turned to another island, and
+##   the old raft taken apart for the new one once the party has landed.
 ## The first sight of anything makes no sound. Its dice (the pause between two splashes) are its own. It writes
 ## nothing to the session, adds no synced property and draws none of the game's random numbers, so it never changes
 ## the simulation, and it is the same solo and offline.
+
+## lo-callado: the session's island keeper. By name, as RumboWords has it: its script preloads the island's scene.
+const TRAVEL_NAME: StringName = &"Travel"
+## And the site of its raft (SandbarIsland.RAFT_SITE_NAME), for the same reason.
+const RAFT_SITE: NodePath = ^"RaftSite"
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -20,9 +28,10 @@ var out := CueOut.new()
 var miles: JourneyRow = null
 
 var _dice := RandomNumberGenerator.new()
-# By node: the cups it held, or whether the trap was full, as last seen.
+# By node: the cups it held, or whether the trap was full or the rack's catch dry, as last seen.
 var _cups: Dictionary[int, int] = {}
 var _full: Dictionary[int, bool] = {}
+var _dry: Dictionary[int, bool] = {}
 var _lookouts: Dictionary[int, bool] = {}
 # The plane's box in the air, and seconds to the next splash (below 0: nobody swims).
 var _box_falls: bool = false
@@ -32,6 +41,8 @@ var _worn: Dictionary[StringName, bool] = {}
 # Seconds this body has been followed.
 var _dressed_s: float = 0.0
 var _act_shown: bool = false
+# lo-callado: seconds until the old raft is heard coming apart (below 0: it is not).
+var _salvage_s: float = -1.0
 var _bound: bool = false
 
 
@@ -52,6 +63,10 @@ func bind(run_session: CoopSession, peer_id: int, hud_miles: JourneyRow = null) 
 	if tuning == null:
 		tuning = CornerSoundTuning.standard()
 	out.bind(run_session, peer_id)
+	session.raft_salvaged.connect(_on_raft_salvaged)
+	session.child_entered_tree.connect(_follow)
+	for node: Node in session.get_children():
+		_follow(node)
 	_bound = true
 	step(0.0)
 
@@ -66,6 +81,7 @@ func step(delta: float) -> void:
 	_step_swim(delta)
 	_step_worn(delta)
 	_step_act()
+	_step_salvage(delta)
 
 
 # --- what works by itself -------------------------------------------------------------------------
@@ -88,7 +104,13 @@ func _step_works() -> void:
 			if full and not _full.get(key, full):
 				out.place(tuning.trap_id, (node as Node2D).global_position)
 			_full[key] = full
-	for marks: Dictionary in [_cups, _full]:
+		elif node is Tendedero:
+			here[key] = true
+			var dry: bool = (node as Tendedero).dried
+			if dry and not _dry.get(key, dry):
+				out.place(tuning.rack_id, (node as Node2D).global_position)
+			_dry[key] = dry
+	for marks: Dictionary in [_cups, _full, _dry]:
 		for key: int in marks.keys():
 			if not here.has(key):
 				marks.erase(key)
@@ -100,6 +122,29 @@ func _step_box() -> void:
 	if _box_falls and not falls and keeper != null and keeper.flight != null:
 		out.place(tuning.box_id, session.to_global(keeper.flight.point))
 	_box_falls = falls
+
+
+# lo-callado: what stands in the session and tells every peer of a moment that nothing it holds would show later.
+func _follow(node: Node) -> void:
+	if node is SetPieceSite:
+		_listen(node, &"outcome_seen", _on_outcome.bind(node))
+	elif node is SunkenVaults:
+		_listen(node, &"vault_opened", _on_vault_opened.bind(node))
+	elif node.name == TRAVEL_NAME:
+		_listen(node, &"heading_changed", _on_heading_changed)
+
+
+func _listen(node: Node, signal_name: StringName, heard: Callable) -> void:
+	if node.has_signal(signal_name) and not node.is_connected(signal_name, heard):
+		node.connect(signal_name, heard)
+
+
+func _on_outcome(picked: ChoiceData, site: SetPieceSite) -> void:
+	out.place(picked.outcome_sound_id, site.global_position)
+
+
+func _on_vault_opened(poi_id: StringName, _left: int, vaults: SunkenVaults) -> void:
+	out.place(tuning.vault_id, vaults.to_global(vaults.spot(vaults.ids.find(poi_id))))
 
 
 # --- people ---------------------------------------------------------------------------------------
@@ -170,3 +215,36 @@ func _step_act() -> void:
 	elif not _act_shown and miles.is_visible_in_tree():
 		_act_shown = true
 		out.play(tuning.act_id)
+
+
+# A joiner told of the heading (turned by nobody) hears nothing: it was turned before they came.
+func _on_heading_changed(_index: int, _island_id: StringName, by_peer: int) -> void:
+	if by_peer == 0 or not is_instance_valid(session):
+		return
+	var post := session.get_node_or_null(NodePath(RumboPost.NODE_NAME)) as RumboPost
+	var ear: Variant = EarSpot.at(session, local_peer)
+	var heard: Variant = out.hearing.placement(post.global_position, ear as Vector2) if post != null and ear != null else null
+	if heard != null:
+		out.play(tuning.arrow_id, maxf((heard as Vector2).x, tuning.arrow_far_db), (heard as Vector2).y)
+	else:
+		out.play(tuning.arrow_id, tuning.arrow_far_db)
+
+
+# The island is still being laid, under the screen of the arrival.
+func _on_raft_salvaged() -> void:
+	_salvage_s = tuning.salvage_after_s
+
+
+func _step_salvage(delta: float) -> void:
+	if _salvage_s < 0.0:
+		return
+	var fade: ScreenFade = ScreenFade.over(self)
+	if fade != null and fade.is_busy():
+		return
+	_salvage_s -= delta
+	if _salvage_s > 0.0:
+		return
+	_salvage_s = -1.0
+	var site := session.get_node_or_null(RAFT_SITE) as Node2D
+	if site != null:
+		out.place(tuning.salvage_id, site.global_position)

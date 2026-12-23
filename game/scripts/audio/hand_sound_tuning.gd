@@ -33,6 +33,13 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var hand_over_id: StringName = &"hand_over"
 @export var no_room_id: StringName = &"bag_full"
 @export var hat_id: StringName = &"hat_off"
+## lo-callado: the prompts that put what is in the hand away for good or bad (a pit, an open bundle, the cooler): a
+## tool that goes there on its last use did not break.
+@export var stow_prompts: Array[StringName] = []
+## lo-callado: what does not fit in the bag lands at somebody's feet: the sound of a thing set down, this much softer.
+@export_range(-24.0, 0.0, 0.5) var fell_db: float = -3.0
+## lo-callado: the light in the hand runs dry, and a thrown flare burns out where it lies.
+@export var light_out_id: StringName = &"stove_hiss"
 
 @export_group("The body")
 ## Under the water and out of it again; down to sleep; and al-lado: up from it.
@@ -50,6 +57,10 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 ## al-lado: a body dragged by the arms, every so many pixels (`drag_jump_px` holds for it too).
 @export var haul_id: StringName = &"body_drag"
 @export var haul_step_px: float = 18.0
+## lo-callado: asked to lie down, or to deal the dominoes, where or when nobody can; and the lines (RestKeeper.Note)
+## that say no. Every other line only tells how a rest ended.
+@export var no_rest_id: StringName = &"refuse"
+@export var no_rest_notes: Array[int] = []
 ## A teammate's, against this player's own.
 @export var mate_db: float = -4.0
 
@@ -116,4 +127,9 @@ func problems() -> PackedStringArray:
 	for id: StringName in [get_up_id, tug_id, haul_id, landed_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
+	if light_out_id.is_empty() or no_rest_id.is_empty():
+		found.append("a light that dies and a rest refused need a sound")
+	for note: int in no_rest_notes:
+		if not RestKeeper.NOTE_KEYS.has(note):
+			found.append("%d is no line of a rest" % note)
 	return found

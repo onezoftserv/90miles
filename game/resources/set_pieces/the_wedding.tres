@@ -57,6 +57,7 @@ ready_es = "¡Empieza la boda en la playa! No los casan sin ti."
 ready_en = "The wedding on the beach is starting! They won't do it without you."
 outcome_es = "Se casaron con dos anillos de alambre. Hubo baile, hubo llanto y nadie pidió papeles."
 outcome_en = "They married with two wire rings. There was dancing, there was crying, and nobody asked for papers."
+outcome_sound_id = &"maracas"
 
 [sub_resource type="Resource" id="Choice_brindar"]
 script = ExtResource("2_choice")
@@ -69,6 +70,7 @@ refusal_es = "Hace falta una botella de ron. Y al que robó a los otros balseros
 refusal_en = "It takes a bottle of rum. And whoever robbed the other balseros isn't invited."
 outcome_es = "Apareció el ron y apareció la prisa. Se casaron ahí mismo, y el primer trago fue pa' los santos."
 outcome_en = "Out came the rum, and suddenly nobody could wait. They married right there, and the first sip went to the saints."
+outcome_sound_id = &"water_pour"
 
 [sub_resource type="Resource" id="Choice_felicitarlos"]
 script = ExtResource("2_choice")

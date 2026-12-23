@@ -28,6 +28,8 @@ extends Node2D
 
 ## Every peer: the piece closed by choice `choice_id`.
 signal closed(choice_id: StringName)
+## Every peer, lo-callado: `picked` was taken just now, not a joiner told of it nor a piece taken earlier in the run.
+signal outcome_seen(picked: ChoiceData)
 
 const NAME_FORMAT: String = "SetPiece_%s"
 const INTERACTABLE_NAME: StringName = &"Interactable"
@@ -370,6 +372,7 @@ func _apply_state(picked: ChoiceData, live: bool, reported: bool, vessel: int) -
 	if live:
 		var words: Array[String] = lines(picked, reported, vessel)
 		NoteLabel.show_in(CoopSession.of(self), words[0], words[1])
+		outcome_seen.emit(picked)
 
 
 ## The line every player reads for `picked` (Spanish, English): its outcome, then the vessel's and the

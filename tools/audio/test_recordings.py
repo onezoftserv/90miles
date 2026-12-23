@@ -204,6 +204,8 @@ SPEC_IDS = {
     # 2026-12-23, change al-lado: what happens to a friend beside you: a blow they take, getting up, a body dragged, a signal lost and found, what the dead point at, and your own tug at what grips you.
     "mate_hurt", "get_up", "body_drag", "signal_gone", "signal_back", "anima_point", "anima_nudge",
     "grip_tug",
+    # 2026-12-23, change lo-callado: what the place never said: the arrow post turned on its nail, a fly that comes to look at food gone off, a rack whose catch is dry, and the boatman's motor going away.
+    "arrow_turn", "fly_visit", "rack_ready", "motor_away",
 }
 
 
