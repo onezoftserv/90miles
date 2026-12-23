@@ -26,7 +26,7 @@ Once a swap has come out, the hand-written line is the swap's note instead, on e
 | When | Español | English |
 | --- | --- | --- |
 | looking at it | Cabe una sola cosa, chiquita. Ni agua, ni na' que se pudra, ni papeles, ni aparatos, ni recuerdos. | It holds one small thing. No water, nothing that rots, no papers, no gadgets, no keepsakes. |
-| a guest, at a closed one (the host's name) | Lo de ahí es de %s. | What's in there is %s's. |
+| a guest, at a closed one (the host's name) | Lo de ahí es de %s. | What's in there belongs to %s. |
 | the host, at what was left on this trip, once it stays | Eso es pa'l próximo viaje. Primero hay que terminar este. | That's for the next trip. You have to finish this one first. |
 | left | Guardao: %s. Pa'l próximo viaje, si los cangrejos quieren. | Put away: %s. For the next trip, crabs willing. |
 | to the host, when a guest leaves something (the guest's name, the thing) | %s te dejó esto en la lata: %s. | %s left this in the tin for you: %s. |

@@ -23,24 +23,24 @@ The things, for `%s`:
 | State | Español | English |
 | --- | --- | --- |
 | `refrigerador` 1 | Mecánico de refrigeradores hasta esta mañana. Este lo arreglé: ya no hace ruido. | Fridge repairman, up to this morning. I fixed this one: it doesn't make a sound anymore. |
-| `refrigerador` 2 | Es ruso. No enfría ni se rompe: en cuarenta años no ha hecho ninguna de las dos cosas. | It's Russian. It won't cool and it won't break. Forty years, and it's done neither. |
+| `refrigerador` 2 | Es ruso. En cuarenta años no se ha roto ni una vez. Ni ha enfriao tampoco. | It's Russian. In forty years it has never once broken down. Or cooled anything. |
 | `refrigerador` 3 | En una turbonada se llena de agua de tomar. Eso sí: en cada orilla, la balsa lo siente. | In a squall it fills up with water you can drink. But every landing is hard on the raft. |
-| `cake` 1 | Alquilaba el cake de las fotos hasta esta mañana. Tres pisos de yeso. | I rented out the cake for the photos, up to this morning. Three tiers of plaster. |
+| `cake` 1 | Alquilaba el cake de las fotos hasta esta mañana. Tres pisos de yeso. | Cake rentals, up to this morning. Strictly for photos: three tiers of plaster. |
 | `cake` 2 | Lo han picao en doscientas bodas. En dos se lo comieron, y dieron las gracias. | It's been cut at two hundred weddings. At two of them they ate it, and said thank you. |
-| `cake` 3 | Gaviota que lo ve, a ti ni te mira. Pero cada turbonada le tumba un piso. | Any gull that sees it never looks at you. But every squall knocks a tier off. |
+| `cake` 3 | Gaviota que lo ve, a ti ni te mira. Pero cada turbonada le tumba un piso. | A gull sees that cake and forgets you exist. But every squall knocks a tier off. |
 
 ## 3. Ashore and at sea
 
 | Where | Español | English |
 | --- | --- | --- |
-| notice, a gull bites the cake for the first time in the run | La gaviota probó el cake. Se fue a buscar al encargao. | The gull tried the cake. It's gone to find the manager. |
+| notice, a gull bites the cake for the first time in the run | La gaviota probó el cake y se fue. Lo encontró un poco seco. | The gull tried the cake and left. Found it a little dry. |
 | notice, the first landing of a run with the fridge aboard | El refrigerador cayó de pie. La balsa, no tanto: se aflojó más de la cuenta. | The fridge landed on its feet. The raft, not so much: its lashings took a beating. |
-| row, a squall hits with the fridge tied down | El refrigerador se llenó de lluvia. Nunca había tenío na' adentro. | The fridge filled up with rain. It never had anything in it before. |
+| row, a squall hits with the fridge tied down | El refrigerador se llenó de lluvia. Sigue sin enfriar, pero ya brinda. | The fridge filled up with rain. Still not cold, but it's serving drinks. |
 | row, a squall takes the first tier | Se le fue un piso al cake. Quedan dos, y sigue siendo una boda. | There goes a tier of the cake. Two left, and it's still a wedding. |
 | row, the second | Otro piso menos. Ya es el cake que toca por la libreta. | Another tier gone. Now it's the size you get on the ration book. |
 | row, the last | Eso ya no es un cake. Es una piedra con merengue. | That's no longer a cake. It's a rock with frosting. |
-| bubble over the rider it sits on, the galleguito spends its bite on the cake | ¡Muerde, muerde! ...Yeso. Míralo repensando su vida. | Go on, bite it! ...Plaster. Look at him rethinking his life. |
-| lost, `refrigerador` | Se fue el refrigerador. Donde va, por fin, hay frío. | There goes the fridge. Where it's going, it's finally cold. |
+| bubble over the rider it sits on, the galleguito spends its bite on the cake | ¡Muerde, muerde! ...Yeso. Eso te pasa por fresco. | Go on, bite it! ...Plaster. Serves you right, freeloader. |
+| lost, `refrigerador` | Se fue el refrigerador. Allá abajo sí va a enfriar. | There goes the fridge. It had to sink to get cold. |
 | lost, `cake` | Se fue el cake. Los peces no saben lo que les espera. | There goes the cake. The fish have no idea what's coming. |
 
 ## 4. The libreta
@@ -57,4 +57,4 @@ In the place of "it came along" for the fridge that a squall filled; the cake ha
 | --- | --- | --- | --- |
 | `refrigerador` | | Llegaste con un refrigerador ruso. Tu tía lo enchufó y se fue la luz en to' el barrio. Fue como 'tar en tu casa. | You landed with a Russian fridge. Your aunt plugged it in and the whole neighborhood lost power. It felt just like home. |
 | `cake` | it has a tier left | Llegaste con un cake de yeso. 'Tá en la vidriera de una dulcería, y ya hay tres quinceañeras apuntás. | You landed with a plaster cake. It's in a bakery window now, and three girls have booked it for their fifteenth birthdays. |
-| `cake` | it has none | Llegaste con lo que quedó de un cake. En una galería le pusieron «Sin título», y ya hay quien dice que lo entiende. | You landed with what was left of a cake. A gallery named it "Untitled", and somebody already claims to understand it. |
+| `cake` | it has none | Llegaste con lo que quedó de un cake. En una galería le pusieron «Sin título», y ya hay quien dice que lo entiende. | You landed with what was left of a cake. A gallery titled it "Untitled," and somebody already claims to understand it. |

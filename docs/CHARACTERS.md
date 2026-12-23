@@ -4,7 +4,7 @@ Every NPC in the game, with backstory, where they appear, what they want, what t
 
 Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targets the system and daily life; no invented quotes from real politicians.
 
-A joke has one owner (`leido-en-frio`, 2026-12-23): before writing one, search the game for it. Who keeps which is listed in that change's `design.md`.
+A joke has one owner (`leido-en-frio`, 2026-12-23): before writing one, search the game for it. Who keeps which is in `docs/JOKES.md`.
 
 ---
 

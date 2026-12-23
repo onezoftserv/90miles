@@ -212,7 +212,7 @@ You drag it to the raft, or two of you carry it. It takes the raft's one heavy p
 >
 > **Felo:** Barbero no 'tá en la lista de lo prohibío. El sillón sí, que lo pusieron a mano. / *Barber isn't on the list of what's forbidden. The chair is. Somebody wrote it in by hand.*
 >
-> **Felo:** ¿Que por qué no me voy yo? ¿Y quién atiende el negocio? / *Why don't I go myself? And who'd mind the shop?*
+> **Felo:** ¿Que por qué no me voy yo? ¿Y quién atiende el negocio? / *Why don't I go myself? Then who'd mind the store?*
 >
 > **Ramón:** ¡Mijo! Con eso tú te casas. Te doy soga, sal y la bendición. / *Mijo! With that you could get married. I'll give you rope, salt and my blessing.*
 >
@@ -280,7 +280,7 @@ He reads you the small print of each heading, and it is always true:
 >
 > **El acta, solo:** A favor, uno. En contra, el mismo, pero con disciplina. / *In favor, one. Against, the same one, but with discipline.*
 >
-> **El acta, al que perdió:** Perdió la votación. Queda autorizado a remar en desacuerdo. / *You lost the vote. You are authorized to paddle in disagreement.*
+> **El acta, al que perdió:** Perdió la votación. Queda autorizado a remar en desacuerdo. / *You lost the vote. You are authorized to paddle under protest.*
 
 **The passengers.** In each of his runs, somebody sits by the arrow of one or two of the three forks and is going one of the two ways. They ride one crossing, eat nothing, count for nothing at the end, and on the next beach they pay by how the trip went. This is what the idle hands were waiting for. Six of them:
 
@@ -358,7 +358,7 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 
 > **Narrador:** Tres luces, y no parpadean. Izquierda: mástiles sonando. Al frente: ladridos finos. Derecha: olor a café. / *Three lights, not flickering. Left: masts clinking. Ahead: fancy barking. Right: the smell of coffee.*
 >
-> **Narrador:** Se apagaron las otras dos. Eso ya lo hemos visto antes. / *The other two went out. We know a blackout when we see one.*
+> **Narrador:** Se apagaron las otras dos. Uno ya viene acostumbrao. / *The other two went out. We know a blackout when we see one.*
 >
 > **Narrador:** Detrás de la arena, hierba cortá parejita hasta donde da la vista. Y ni una vaca. Qué desperdicio. / *Behind the sand, grass cut perfectly even as far as the eye can see. And not one cow. What a waste.*
 >

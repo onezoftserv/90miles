@@ -9,7 +9,7 @@ This puts a paper on the arrow, and beside it a man who has read it. He is one o
 ## What Changes
 
 - **A small print on each heading**, at the forks of islands 2, 3 and 4, in one run of two: what that road costs and what it gives, dealt by the run's number, never two alike.
-- **Six prints:** by the drop-off (much shorter, two extra sharks), over the shoals (no sharks, long and weedy), with the cutter (swept clean), behind the cruise ship (more to pick up, more to dodge), with the other raft (company, if they'll have you), and nothing to report, which nobody believes.
+- **Six prints:** along the drop-off (much shorter, two extra sharks), over the shoals (no sharks, long and weedy), with the cutter (swept clean), behind the cruise ship (more to pick up, more to dodge), with the other raft (company, if they'll have you), and nothing to report, which nobody believes.
 - **It is told before it is paid:** on the notice row after landing, on the paper of the arrow, when the arrow turns, and by the man; and once more as the raft leaves. Whoever never reads it is never surprised by more than a crossing can always bring.
 - **El amarillo**, beside the arrow. He was there before you, and he hitched a ride. He knows by which road you came and has something to say about it.
 - **It holds for the raft and for every boat.** Whoever swims has no small print: "There's only prayer."

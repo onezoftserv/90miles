@@ -1,6 +1,6 @@
 extends GutTest
 ## un-momentico with exactly 1 player, offline: on a phone a line covers the picture while a run loads and no
-## finger does anything under it; a computer waits for nothing.
+## finger does anything under it; a shell that is not the running game waits for nothing (test_a_oscuras_se_carga).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
@@ -45,7 +45,7 @@ func _frame() -> PhoneFrame:
 	return frame
 
 
-func test_a_computer_waits_for_nothing() -> void:
+func test_a_shell_of_a_test_waits_for_nothing() -> void:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child_autofree(shell)
@@ -101,7 +101,7 @@ func test_alone_a_phone_turns_its_pages_too() -> void:
 	assert_true(fade.is_busy(), "leaving is a page too")
 
 
-# On a computer an island that is made already needs no line (test_en_un_dos_por_tres); here the rest still takes seconds.
+# With `covers_loads` off an island that is made already needs no line (test_en_un_dos_por_tres).
 func test_alone_the_run_that_was_left_goes_on_behind_one_line() -> void:
 	RunSave.enabled = true
 	var frame := _frame()

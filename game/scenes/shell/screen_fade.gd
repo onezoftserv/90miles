@@ -1,10 +1,10 @@
 class_name ScreenFade
 extends CanvasLayer
 ## travel-fade "Screen fade": this peer's fade over the whole picture, above the HUD and the
-## screens and under the pause menu. It is drawing only. The game under it never waits for it: the
-## island is already loaded, the crossing already runs and the summary is already up when the fade
-## starts, so the host's simulation and what peers send are the same with or without it, and each
-## peer fades on its own. It takes no input from the game either: a press that skips it still
+## screens and under the pause menu. It is drawing only. The game under it never waits more than a
+## second for it, so a stuck fade never holds a run: only the host's trip to the next island waits at
+## all, for the host's own dark (a-oscuras-se-carga, IslandTravel.is_dimming). The crossing already
+## runs and the summary is already up when the fade starts, and each peer fades on its own. It takes no input from the game either: a press that skips it still
 ## reaches whatever is under it.
 ##
 ## Two ways in:
@@ -75,6 +75,9 @@ var opening: bool = false
 var pressed_in_the_dark: bool = false
 # The still under the shade is of a screen this fade was still clearing: how covered that one already is.
 var _still_alpha: float = 0.0
+## a-oscuras-se-carga: whether what the cover hides is still to come (the next island, from the host). While it
+## says so a covered screen stays covered and no press clears it, up to the safety time. The shell sets it.
+var still_to_come: Callable = Callable()
 # Seconds into this phase, and how long it lasts.
 var _phase_s: float = 0.0
 var _length_s: float = 0.0
@@ -284,7 +287,7 @@ func line_shown() -> String:
 ## A press: a `cover` still covering or holding clears now, quickly. A fade a caller holds
 ## (`fade_out`) is not the player's to skip. Returns whether it skipped.
 func skip() -> bool:
-	if not _auto or not is_dark() or _busy_s < (tuning.still_s if phase == Phase.CLOSE else tuning.skip_after_s):
+	if not _auto or not is_dark() or _busy_s < (tuning.still_s if phase == Phase.CLOSE else tuning.skip_after_s) or _is_waiting():
 		return false
 	alpha = 1.0
 	_drop_frozen()
@@ -329,7 +332,7 @@ func advance(delta: float) -> void:
 			if _phase_s >= _length_s - EPSILON_S:
 				_reach_cover()
 		Phase.HOLD:
-			if _auto and _phase_s >= _length_s - EPSILON_S:
+			if _auto and _phase_s >= _length_s - EPSILON_S and not _is_waiting():
 				_enter(Phase.IN, _in_s)
 		Phase.IN:
 			alpha = _ramp(0.0)
@@ -337,6 +340,10 @@ func advance(delta: float) -> void:
 				_finish()
 				return
 	_draw_state()
+
+
+func _is_waiting() -> bool:
+	return still_to_come.is_valid() and still_to_come.call()
 
 
 func _ramp(to: float) -> float:
