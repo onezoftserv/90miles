@@ -21,7 +21,7 @@ Each lost run (every player dead, or returned) SHALL add one Experiencia level (
 #### Scenario: The page says what the level does
 - GIVEN a profile at Experiencia level 3
 - WHEN the Recuerdos page opens
-- THEN under "Ayuda del mar: 3 de 8." and its line it reads "Sed y hambre −9%, coco y madera +75% por isla", the patrol's 30 s and the downed 15 s, "La balsa pierde 15% menos con cada golpe y 30% menos al llegar.", and "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles.", and last "En la partida de otro cuenta la ayuda del anfitrión." (`cada-oficio-cumple`)
+- THEN under "Ayuda del mar: 3 de 8." and its line it reads "Sed y hambre −9%, coco y madera +75% por isla", the patrol's 30 s and the downed 15 s, "La balsa pierde 15% menos con cada golpe y 30% menos al llegar.", and "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles; si lo dejas a medias, igual.", and last "En partida ajena cuenta la ayuda de quien hospeda." (`cada-oficio-cumple`)
 
 #### Scenario: Solo, the raft at the top level
 - GIVEN exactly one player offline at Experiencia level 8 on a raft at 100

@@ -146,7 +146,7 @@ func test_one_player_reads_recuerdos_and_its_log_in_english() -> void:
 	add_child_autofree(page)
 	page.show_profile(_played())
 	assert_eq(_wrong_on(page), "", "no Spanish on Recuerdos")
-	assert_string_contains(page.level.text, "Lose and the help goes up one level")
+	assert_string_contains(page.level.text, "Lose: up one level.")
 	assert_string_contains(page.record.text, "What you learned: ")
 	assert_eq(page.log_label.text.split("\n")[0], "Logbook")
 	assert_eq(page.log_label.text.split("\n")[2], "4 · Made it in 2 days")

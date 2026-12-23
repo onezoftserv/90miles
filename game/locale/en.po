@@ -1192,14 +1192,11 @@ msgstr "If they opened it again, have them press \"Open to the internet\" again.
 msgid "Si la partida sigue abierta, tu cuerpo te espera hasta %d segundos."
 msgstr "If the game is still open, your body waits for you for up to %d seconds."
 
-msgid "Si lo dejas a medias, se queda igual."
-msgstr "Leave it halfway and it stays put."
-
 msgid "Si no entran con esa: %s"
 msgstr "If that one fails: %s"
 
-msgid "Si pierdes, la ayuda sube %s; si llegas, baja %s."
-msgstr "Lose and the help goes up %s; reach la Yuma and it goes down %s."
+msgid "Si pierdes, la ayuda sube %s; si llegas, baja %s; si lo dejas a medias, igual."
+msgstr "Lose: up %s. Reach la Yuma: down %s. Leave halfway: no change."
 
 msgid "Sigue el viaje: isla %d, día %d."
 msgstr "The run goes on: island %d, day %d."

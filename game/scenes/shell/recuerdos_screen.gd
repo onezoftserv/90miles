@@ -49,9 +49,8 @@ const EASING_SHORT: String = "La próxima viene más suave: sed y hambre −%d%%
 ## a-las-claras: the same when the level has not moved.
 const EASING_SAME: String = "La próxima viene igual de suave: sed y hambre −%d%%, %s por isla, golpes a la balsa −%d%%."
 const EASING_NONE: String = "El mar todavía no te afloja nada."
-const LEVEL_STEPS: String = "Si pierdes, la ayuda sube %s; si llegas, baja %s."
-## a-las-claras: a run given up or cut short is neither.
-const LEVEL_KEPT: String = "Si lo dejas a medias, se queda igual."
+## a-las-claras: and a run given up or cut short, which is neither. One more row and the page outgrows the screen's edges.
+const LEVEL_STEPS: String = "Si pierdes, la ayuda sube %s; si llegas, baja %s; si lo dejas a medias, igual."
 ## cada-oficio-cumple: a guest's own level eases nothing in somebody else's run.
 const LEVEL_OF_HOST: String = "En partida ajena cuenta la ayuda de quien hospeda."
 const ONE_LEVEL: String = "un nivel"
@@ -388,7 +387,7 @@ func show_side(to: PageSide) -> void:
 static func easing_text(level: int, landed: bool = false) -> String:
 	var tuning := Experiencia.tuning()
 	var at: int = Experiencia.clamp_level(level, tuning)
-	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)] + " " + Habla.t(LEVEL_KEPT) + " " + Habla.t(LEVEL_OF_HOST)
+	var steps: String = Habla.t(LEVEL_STEPS) % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)] + " " + Habla.t(LEVEL_OF_HOST)
 	if at <= 0:
 		return steps if landed else Habla.t(EASING_NONE) + " " + steps
 	return Habla.t(EASING_LINE) % [_eased_drains(at), _eased_items(at), roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning)),
