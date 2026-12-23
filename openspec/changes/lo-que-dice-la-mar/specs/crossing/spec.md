@@ -3,10 +3,10 @@
 ### Requirement: A call its reader can obey
 A call on the crossing HUD's line row, and what the cutter's pass says, SHALL ask only what its reader can do where they are and what helps them there. Where the reader is comes from the crossing itself, never from the route's name: on a shared deck, on a board of their own, in the water with their vessel still afloat, or in the water with nothing to climb on.
 - A squall's near call SHALL tell a loose rider to tie down only on a shared vessel whose route a squall throws riders from; on a board, which has no rope, it says that it will knock them off and to climb right back on; on a vessel no squall throws riders from, that nobody goes in; in the water, what it says today. One that asks nothing of its reader SHALL be said once, for the line's time.
-- The cutter's warning and its call SHALL name the rope only on a shared deck, where a rider tied down is not seen; on a board they say to paddle for the dark; in the water, to keep the head low, and once it has seen the vessel, to climb aboard and paddle for the dark. No line of either cutter SHALL tell anybody to get down on the deck, which hides nobody.
+- The cutter's warning and its call SHALL name the rope only on a shared deck, where a rider tied down is not seen; on a board they say to paddle for the dark; in the water, to keep the head low, and once it has seen the vessel, to climb aboard and paddle for the dark; a rider whose own board is gone is told that it saw the others. No line of either cutter SHALL tell anybody to get down on the deck, which hides nobody.
 - A fin, the boss's included, SHALL be called to a rider in the water without the order to shoo it: to climb aboard with a vessel beside them, and with none that it leaves alone who does not bleed and is not worn out.
 - A swell SHALL NOT be called to a rider in the water, whom it does not sweep.
-- A rider who goes in as their vessel breaks for good SHALL be told to swim, not to climb back up, with what they dropped if they dropped anything.
+- A rider who goes in as their vessel breaks for good SHALL be told to swim, not to climb back up, with what they dropped if they dropped anything. A living carrier (the turtle) dives, and is not said to break.
 Each peer reads its own row from what it already has; nothing more is sent. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo on a board under a squall
@@ -28,6 +28,16 @@ Each peer reads its own row from what it already has; nothing more is sent. With
 - **GIVEN** one offline player with empty hands aboard a raft with no tubes
 - **WHEN** a hit breaks it
 - **THEN** the row reads "¡Se partió! A nadar.", and with something in their hand it adds that it floats
+
+#### Scenario: Solo, the turtle dives under them
+- **GIVEN** one offline player with empty hands on La Vieja's back
+- **WHEN** a hit ends her strength
+- **THEN** the row reads "¡La Vieja se zambulló! A nadar.", and nothing says that she broke
+
+#### Scenario: Two boards, one gone
+- **GIVEN** two riders on a board each, one of whose boards has snapped
+- **WHEN** the cutter sees the other
+- **THEN** the one on a board is told to paddle for the dark, and the one in the water that it saw the others, with no order to paddle or climb
 
 #### Scenario: A deck and a swimmer read the same light
 - **GIVEN** two riders of one raft, one aboard and one in the water, as the cutter shows from the west
@@ -60,7 +70,7 @@ In a phase every light is lit in (the night), a raft fitted with the *Farol* SHA
 ## MODIFIED Requirements
 
 ### Requirement: The tow
-When a crossing starts and the run holds a boatman's tow flag, the host SHALL spend the flag and change that crossing's plan before any peer receives it: the plan's length loses the boatman file's `tow_cut` share from its start, every beat that fell in that stretch never comes, and every later beat comes that much sooner. A squall and its warning keep their own times, and a moved beat that would fall inside the squall's blow is dropped. The cut SHALL NOT leave the crossing shorter than the file's `tow_min_left_s` (20 s): a crossing too short for the whole share loses as much of it as leaves that floor. One already at the floor or under it keeps its length and instead loses its worst beat: the shark pass, else the first debris, else the first rock that is not the reef line. A moved beat that would come sooner than a danger's own lead (`hazard_lead_s`, 5 s) is dropped, so everything left is called whole; the reef line always stays, at its place before the end. Whoever sells a tow or a push SHALL sell one that shortens the crossing it is sold for. Without the flag the plan is unchanged. Clients never roll or change a plan. A lone player's crossing is towed by the same rule.
+When a crossing starts and the run holds a boatman's tow flag, the host SHALL spend the flag and change that crossing's plan before any peer receives it: the plan's length loses the boatman file's `tow_cut` share from its start, every beat that fell in that stretch never comes, and every later beat comes that much sooner. A squall and its warning keep their own times, and a moved beat that would fall inside the squall's blow is dropped. The cut SHALL NOT leave the crossing shorter than the file's `tow_min_left_s` (20 s): a crossing too short for the whole share loses as much of it as leaves that floor. One already at the floor or under it keeps its length and instead loses its worst beat: the shark pass, else the first debris, else the first rock that is not the reef line. A moved beat that would come sooner than a danger's own lead (`hazard_lead_s`, 5 s; a swell's own `lead_s`, 6 s) is dropped, so everything left is called whole; the reef line always stays, at its place before the end. Whoever sells a tow or a push SHALL sell one that shortens the crossing it is sold for. Without the flag the plan is unchanged. Clients never roll or change a plan. A lone player's crossing is towed by the same rule.
 
 #### Scenario: Solo is towed over the first stretch
 - **GIVEN** one offline player who fixed the motor, and a rolled plan 200 s long with beats at 40 s, 100 s and 160 s and no squall
@@ -95,7 +105,43 @@ When a crossing starts and the run holds a boatman's tow flag, the host SHALL sp
 #### Scenario: Every crossing the smugglers sell is shorter
 - **GIVEN** any route's crossing as the game rolls it from an island the smugglers, the bale's owners or Yoyo sell a tow on
 - **WHEN** it is towed
-- **THEN** it is shorter by the file's share, or is 20 s long, no beat comes in its first 5 s and the reef line still lies before its end
+- **THEN** it is shorter by the file's share, or is 20 s long, no beat comes in its first 5 s, no swell in its first 6 s, and the reef line still lies before its end
+
+### Requirement: The Strait
+The host SHALL build the final crossing's plan as the Strait: a last stretch put in before the reef line, which stays last; a squall when the sky brought none and its warning fits; at least two shark passes; and the cutter's last pass in the last stretch. The HUD SHALL open the final crossing with a line naming what comes. A squall the crossing rolled SHALL keep its own time and its warning's, wherever a tow or the motor left the reef line: the sky brings it, and the last stretch moves the reef line and not the sky. Every other crossing SHALL be left as rolled.
+
+#### Scenario: A lone balsero answers every beat
+- **GIVEN** one offline player on the final crossing's raft
+- **WHEN** they tie down for the squall and the cutter's sweep and shoo each fin
+- **THEN** the crossing ends with the raft whole, nobody caught, and the party lands
+
+#### Scenario: The Strait's plan
+- **GIVEN** a rolled final crossing of 120 s
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 150 s, holds a squall, two shark passes and the cutter's last pass, and its reef line comes last
+
+#### Scenario: Solo, towed into the Strait under a squall
+- **GIVEN** exactly one offline player on the final crossing with a squall rolled for 62 s, and a tow that cut the crossing to 48 s
+- **WHEN** the host builds the Strait
+- **THEN** the crossing lasts 78 s and the squall still comes at 62 s, 60 s after its warning, not at 92 s
+
+### Requirement: The cutter closes the coast
+The host SHALL add one cutter beat to the plan of a crossing that closes an act its tuning lists (the coast), in a window no other beat shares, clear of a squall's blow. When no window fits, no cutter SHALL come, and if a squall was the reason the riders SHALL be told the cutter stayed in port. A squall is the reason only on a crossing long enough for the cutter without it: where a tow or the motor left no room, no cutter comes and nothing is said.
+
+#### Scenario: The crossing out of the coast meets the cutter
+- **GIVEN** a party on the coast cay, the last island of act 1
+- **WHEN** it launches for the first reef
+- **THEN** the crossing's plan holds one cutter beat with no other beat in its window
+
+#### Scenario: Other crossings do not
+- **GIVEN** a party on the sandbar or on a reef inside act 2
+- **WHEN** it launches
+- **THEN** the plan holds no cutter beat
+
+#### Scenario: Solo, a tow too short for the cutter
+- **GIVEN** exactly one offline player on the coast cay whose crossing a tow cut to 32 s, with a squall rolled for 70 s
+- **WHEN** it launches
+- **THEN** no cutter comes, and no line says that one stayed in port
 
 ### Requirement: The outboard
 A raft fitting that sets `VESSEL_MOTOR_SHARE` (the *Fuera de borda*: 1 outboard and 2 rope, 20 s at the raft) SHALL push the raft over the first stretch of its crossing: when a crossing starts with it, the host cuts that crossing's plan by the fitting's share (0.35) by the rule of "The tow" (its stretch never comes, every later beat comes that much sooner, a squall keeps its time, and the cut leaves no less than the crossing tuning's `motor_min_left_s`, 20 s), before any peer receives it. Then the motor is spent: the fitting is not on the crossing's raft, its result or the next island's raft. A tow and a motor on the same crossing both cut it, the tow first. An outboard brought within reach of the raft's fitting job goes into it as a heavy find does (player-movement "Delivering a heavy find"). Clients never roll or change a plan. One offline player's crossing is pushed by the same rule.

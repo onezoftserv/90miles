@@ -21,7 +21,7 @@ What the game says of a way off an island (its hint, its description, the note o
 #### Scenario: Ramón aboard
 - **GIVEN** one offline player with Ramón along on the last island
 - **WHEN** he speaks of the crossing
-- **THEN** he says the current takes you from the side and to paddle hard against it, and does not offer to tell the way
+- **THEN** he says that the current takes you from the side and pulls less with you aboard, which is what the drift does; he neither orders a paddling that would change nothing nor offers to tell the way
 
 ## MODIFIED Requirements
 

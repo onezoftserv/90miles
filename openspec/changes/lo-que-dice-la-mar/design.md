@@ -4,7 +4,9 @@
 
 **D1. A tow cuts, always.** A floor of 60 s asks for a crossing of 150 s to lose 60 %, and none is longer than 120 s. The floor is 20 s, the time a crossing needs for its calm start, one beat and the reef line, and a share that would pass it takes what there is. Losing the worst beat stays only for a crossing with nothing left to cut. The test cuts what the game rolls (every route, every island each tow is sold on, 25 seeds), not a plan made for it: the old tests passed on a 200 s crossing that never comes.
 
-**D2. No beat before its warning.** A cut moves later beats toward the start. One that would come sooner than a danger's own lead (5 s) is dropped: a hit nobody could be told of is not a shorter crossing, it is a worse one. The reef line stays whatever the squall does, because the crossing's end is told by it.
+**D2. No beat before its warning.** A cut moves later beats toward the start. One that would come sooner than a danger's own lead (5 s; a swell's is 6) is dropped: a hit nobody could be told of is not a shorter crossing, it is a worse one. The reef line stays whatever the squall does, because the crossing's end is told by it.
+
+**D2b. The sky's time is nobody's to move.** The tow left a squall at its own second, but two passes after it did not know tows that reach this far. The Strait moved whatever came after the reef line 30 s on, and in a towed crossing that is the squall: warned for 70 s, it hit at 100. It now moves the reef line and leaves the squall. The cutter's pass blamed any squall in the plan when it found no window; after a tow the crossing is often too short for the cutter with or without one, and the squall lies after the land. It now blames it only where the window would have fit.
 
 **D3. One place chooses the words.** `CrossingCalls` reads where the reader is (deck, board, overboard, adrift) and whether the route's own data lets a squall throw riders in, and hands the row the pair of lines. No route is named. A new vessel gets the right words from its data. The numbers and the times of the calls do not change; who is told what does.
 
@@ -22,7 +24,7 @@
 
 **D10. The pot stays on the stove.** `el-cajon` (2026-12-12, its design's decision 1) made the second can part of the price ("a real choice"), but nothing told the player, the note said "el caldero cocina encima", and no requirement asks for two. The can they paid with is the pot. With a pot on it from the start, a cold stove has to be lit under it, so a stick in hand now lights and an empty hand takes the pot. If the price should stay two cans, it is one line in `raft.gd` and the note must say so.
 
-**D11. Text where text was wrong.** Loot, weather weights and what a companion does are somebody else's numbers. Hints name what the island is sure to lay, and what is likely as likely ("a lo mejor dos").
+**D11. Text where text was wrong.** Loot, weather weights and what a companion does are somebody else's numbers. Hints name what the island is sure to lay, and what is likely as likely ("a lo mejor dos"). Ramón says what `CrossingDrift` does: a rider aboard cuts the push to a quarter, and paddling against it changes nothing, so he does not order it.
 
 ## What changes for the balance
 

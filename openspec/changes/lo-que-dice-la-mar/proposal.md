@@ -12,8 +12,8 @@ A reading of every promise the game makes to a player against the code that shou
 
 ## What Changes
 
-- A tow or a push always takes its share of the crossing, down to a floor of 20 s, and leaves no beat a rider cannot be warned of.
-- A call asks only what its reader can do where they are: on a deck, on a board, in the water beside the vessel, in the water with none.
+- A tow or a push always takes its share of the crossing, down to a floor of 20 s, and leaves no beat a rider cannot be warned of. The last crossing's squall keeps the sky's time after one, and a crossing too short for the cutter blames no squall for it.
+- A call asks only what its reader can do where they are: on a deck, on a board, in the water beside the vessel, in the water with none. The turtle dives; she does not break.
 - The Gulf Stream counts what the riders aboard carry and know between them.
 - "Ahora es cuando" for the wind only where a way out needs it; the beam eases every current it is said on; five hints, two descriptions and one line of Ramón's say what is so.
 - What is given at sea and does not fit floats beside the deck, theirs to take back.
@@ -28,7 +28,7 @@ A reading of every promise the game makes to a player against the code that shou
 
 ### Modified Requirements
 
-- `crossing`: "The tow", "The outboard", "A danger's call comes first", "What lies on the course is called", "The lookout's earlier warnings", "Caridad's beam on the final crossing", "Golpe de mar", "What the sea takes", "The sargassum mat", "Stern line", "Encounters at sea".
+- `crossing`: "The tow", "The Strait", "The cutter closes the coast", "The outboard", "A danger's call comes first", "What lies on the course is called", "The lookout's earlier warnings", "Caridad's beam on the final crossing", "Golpe de mar", "What the sea takes", "The sargassum mat", "Stern line", "Encounters at sea".
 - `escape-routes`: "Ride the Gulf Stream", "The raft's variants", "El fogón de lata".
 - `weather-daynight`: "What the weather is good for".
 - `crafting-inventory`: "Light recipes and the raft's lamp", "A remainder with no room", "The pot".
