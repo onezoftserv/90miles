@@ -1246,6 +1246,9 @@ msgstr "Just one oficio left to take across."
 msgid "Te quedan %d oficios por pasar al otro lado."
 msgstr "%d oficios left to take across."
 
+msgid "Te tiene la patrulla. Esperando a: %s"
+msgstr "The patrol has you. Waiting for: %s"
+
 msgid "Teclado"
 msgstr "Keyboard"
 

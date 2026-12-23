@@ -414,6 +414,7 @@
 "No queda nadie más en pie. Tu cuerpo te espera 90 s; si no vuelves, el viaje se acaba.": "Nobody else is left standing. Your body waits 90 s; if you're not back, the run ends.",
 "No se pudo abrir el puerto %d.": "Could not open port %d.",
 "En la orilla. Esperando a: %s": "On the shore. Waiting for: %s",
+"Te tiene la patrulla. Esperando a: %s": "The patrol has you. Waiting for: %s",
 "%s: Murió (%s)": "%s: Died (%s)",
 "Pa' que no te pase otra vez: %s": "So it won't happen again: %s",
  "Pa' que no te pase a ti: %s": "So it won't happen to you: %s",

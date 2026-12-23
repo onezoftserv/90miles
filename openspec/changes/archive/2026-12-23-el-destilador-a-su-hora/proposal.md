@@ -5,7 +5,7 @@ Whoever is thirsty with a plastic sheet and a jug says how to make a still. In a
 ## What Changes
 
 - The still's tip waits until a still would drip: ashore, out of the water, by day, with no rain, fog or grey sky. If the player is still thirsty then, it is said then.
-- The rain catcher's tip is said ashore only.
+- The rain catcher's tip is said ashore and out of the water only.
 
 ## Capabilities
 
