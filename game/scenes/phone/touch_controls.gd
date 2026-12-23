@@ -431,12 +431,12 @@ func _read_use() -> void:
 	if mode != Mode.PLAY:
 		_by_id[&"hand"].useful = true
 		return
-	var hud: RunHud = shell.hud
 	var anima: AnimaControl = _anima()
 	if anima != null and anima.active():
 		for id: StringName in [&"hand", &"use", &"give"]:
 			_by_id[id].useful = true
 		return
+	var hud: RunHud = shell.hud
 	_by_id[&"hand"].useful = is_instance_valid(hud.prompt.target) or (hud.scene_panel != null and hud.scene_panel.visible)
 	var carries: bool = false
 	if player != null and hud.strip.selected < player.inventory.slots.size():
