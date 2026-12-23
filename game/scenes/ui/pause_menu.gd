@@ -163,7 +163,8 @@ func open() -> bool:
 	line.text = COOP_LINE
 	line.visible = not frozen
 	var info: NetHostInfo = NetManager.host_info()
-	leave_button.visible = RunSaveKeeper.of(session) != null
+	var keeper := RunSaveKeeper.of(session)
+	leave_button.visible = keeper != null and not keeper.waits()
 	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
 	# la-pantalla-responde: the menu comes up as the dark does; the focus is its own from the first frame.
@@ -186,6 +187,8 @@ func _show_practica() -> void:
 
 ## Closes the menu (and any view) and lets the run go on.
 func resume() -> bool:
+	# la-b-no-agacha: a gamepad's B is also crouch.
+	PlayerInput.take_new()
 	close_view()
 	if session != null and is_instance_valid(session):
 		session.set_paused(false)

@@ -22,11 +22,16 @@ const TAG_NAME: StringName = &"NameTag"
 const VIEW_WIDTH_PX: float = 640.0
 ## la-pantalla-responde: floats on show give way to a prompt or a bubble this fast.
 const GIVE_WAY_PX_PER_S: float = 240.0
+const VIEW_HEIGHT_PX: float = 360.0
+## cada-letrero-en-su-sitio: the space between the body's feet and the floats that rise under it.
+const UNDER_GAP_PX: float = 2.0
 
 ## The run's session (its players), or null.
 var session: CoopSession = null
 ## Maps a point of the world's canvas into the HUD (RunHud.world_to_hud).
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
+## cada-letrero-en-su-sitio: the HUD's windows, which a float is not drawn over (RunHud.panel_rects).
+var avoid: Callable = func() -> Array[Rect2]: return []
 ## Nothing shows while a screen is over the run.
 var screen_shown: bool = false:
 	set(value):
@@ -212,7 +217,7 @@ func _move(followed: _Followed, delta: float) -> void:
 	var anchor: Vector2 = to_hud.call(canvas.origin)
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
 	var foot := Vector2(anchor.x, roundf(top.y))
-	var clear_px: float = foot.y - _over_words(followed, foot)
+	var clear_px: float = foot.y - _over_words(followed, foot, roundf(anchor.y))
 	var alone: bool = followed.floats.size() == 1 and followed.floats[0].age_s <= delta
 	followed.clear_px = clear_px if alone else move_toward(followed.clear_px, clear_px, GIVE_WAY_PX_PER_S * delta)
 	top.y = foot.y - roundf(followed.clear_px)
@@ -235,15 +240,16 @@ static func left_of(center: float, width: float) -> float:
 
 
 # por-encima-de-lo-dicho: where the floats of `followed` start from: `foot` (HUD pixels), or over the
-# speech bubbles and the interact prompt that stand where the floats would be drawn. With no room for the
-# floats over the words they stay on the body, where they can still be read.
-func _over_words(followed: _Followed, foot: Vector2) -> float:
+# speech bubbles, the interact prompt and (cada-letrero-en-su-sitio) the HUD's windows that stand where the
+# floats would be drawn. With no room for the floats over the words they rise from under the body, to its
+# feet at `feet_y`; and with words there too they stay on the body.
+func _over_words(followed: _Followed, foot: Vector2, feet_y: float) -> float:
 	var wide: float = 0.0
 	var tall: float = 0.0
 	for item: _Float in followed.floats:
 		wide = maxf(wide, item.label.size.x)
 		tall = maxf(tall, HEAD_GAP_PX + item.lift_px + _tuning.float_rise_px + item.label.size.y)
-	var words: Array[Rect2] = _words()
+	var words: Array[Rect2] = written()
 	var y: float = foot.y
 	# Over one of them the next may be in the way.
 	for _pass: int in words.size():
@@ -253,11 +259,18 @@ func _over_words(followed: _Followed, foot: Vector2) -> float:
 			break
 		for plate: Rect2 in covered:
 			y = minf(y, floorf(plate.position.y))
-	return y if y >= tall else foot.y
+	if y >= tall:
+		return y
+	var under: float = feet_y + UNDER_GAP_PX + tall
+	var below := Rect2(left_of(foot.x, wide), under - tall, wide, tall)
+	if below.end.y <= VIEW_HEIGHT_PX and not words.any(func(plate: Rect2) -> bool: return plate.intersects(below)):
+		return under
+	return foot.y
 
 
-# What is written over the world now, in HUD pixels.
-func _words() -> Array[Rect2]:
+## What is written over the world now, in HUD pixels: every speech bubble, the interact prompt and the
+## HUD's windows the floats keep clear of. Whatever else is drawn over the world asks it too.
+func written() -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
 		var bubble := node as SpeechBubble
@@ -269,6 +282,7 @@ func _words() -> Array[Rect2]:
 		var prompt := node as InteractPrompt
 		if prompt != null and prompt.is_visible_in_tree():
 			found.append(prompt.prompt_rect())
+	found.append_array(avoid.call())
 	return found
 
 

@@ -76,6 +76,10 @@ var landing: Vector2i = Vector2i(-1, -1)
 var dinghy_t: float = 0.0
 var squad_serial: int = 0
 var squad_call: int = 0
+## Synced, patrol boats (candela-lejos): the cell of the players' own smoke or noise this boat's squad came
+## ashore for, while nobody has been spotted since; (-1, -1) otherwise. Written by PatrolRoute; LaunchSight
+## reads it on every peer.
+var called_to: Vector2i = Vector2i(-1, -1)
 ## Synced, patrol boats (la-chalupa): players stole this boat's dinghy this stay; no peer draws it, and the
 ## boat lands no squad again (PatrolRoute.lose_dinghy).
 var dinghy_stolen: bool = false
@@ -194,6 +198,8 @@ func attach_sync() -> void:
 		properties.append(".:vigilance")
 		# guardacostas-capture design.md §13: the squad's dinghy and its calls.
 		properties.append_array([".:squad_state", ".:landing", ".:dinghy_t", ".:squad_serial", ".:squad_call"])
+		# candela-lejos: what the squad came for, from which every peer knows where nobody watches.
+		properties.append(".:called_to")
 		# la-chalupa: a stolen dinghy is drawn on no peer.
 		properties.append(".:dinghy_stolen")
 	for property: String in properties:
@@ -467,7 +473,7 @@ func _die() -> void:
 				piece += 1
 		carried.clear()
 		# coop-full-run: a counted kill is counted by every client too (its album).
-		session.show_kill(global_position, data.id if world != null else &"", name)
+		session.show_kill(global_position, data.id if world != null else CoopSession.UNCOUNTED_KILL, name)
 		# la-hazana: a kill worth a libreta line (a boss, the first moray) is written by every peer.
 		session.tell_feat(StringName("kill_%s" % data.id))
 	if world != null:

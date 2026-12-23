@@ -21,12 +21,22 @@ var _goal_locale: String = ""
 var _moved: bool = false
 var _new: bool = false
 
+var _urgent: bool = false
+
 @onready var label: Label = $Row/Line
 
 
-## Shows `line`, or hides the row when it is empty.
-func show_line(line: String) -> void:
+## Shows `line`, or hides the row when it is empty. `urgent` (en-el-suelo) writes it in the sun yellow of
+## what is picked, for a player whose seconds are counted.
+func show_line(line: String, urgent: bool = false) -> void:
 	visible = not line.is_empty()
+	if urgent != _urgent:
+		_urgent = urgent
+		HudTint.rest(label)
+		if urgent:
+			label.add_theme_color_override(&"font_color", HudStyle.SUN)
+		else:
+			label.remove_theme_color_override(&"font_color")
 	_answer(line)
 	if line == label.text:
 		return

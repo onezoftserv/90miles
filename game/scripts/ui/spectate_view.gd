@@ -119,6 +119,7 @@ func update() -> void:
 		_watched = nearest(candidates, _view_at if _watching else own.global_position)
 	_watching = true
 	_view_at = _watched.global_position
+	session.watched = _watched
 	_show()
 
 
@@ -132,6 +133,7 @@ func cycle(direction: int) -> void:
 		return
 	_watched = next
 	_view_at = next.global_position
+	session.watched = next
 	_show()
 
 
@@ -162,6 +164,8 @@ func _stop() -> void:
 	_camera_on = null
 	_watched = null
 	_watching = false
+	if is_instance_valid(session):
+		session.watched = null
 	if was_watching and is_instance_valid(own):
 		own.refresh_local()
 		if own.camera.enabled and own.camera.is_inside_tree():

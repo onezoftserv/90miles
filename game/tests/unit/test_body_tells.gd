@@ -312,6 +312,28 @@ func test_a_downed_teammate_gets_the_cue_and_their_pointer_is_emphasised() -> vo
 	assert_false(hud.teammate_pointers.pointer_of(2).emphasised)
 
 
+# la-mano-al-que-cayo: the chevron over a fallen friend stood on what somebody was saying right there.
+func test_the_chevron_stands_over_what_is_being_said() -> void:
+	_start(2)
+	var other := session.body(2)
+	other.global_position = me.global_position + Vector2(8.0, 0.0)
+	_frames(0.1)
+	other.meters.downed_time_left_s = 60.0
+	other.meters.downed = true
+	_frames(FRAME)
+	var bare: Array[Vector2] = hud.body_tells.cue_points()
+	assert_eq(bare.size(), 1)
+	session.show_bubble(me, "Si no descansas no llegas, decía la vieja. Y hay que llegar.", null, 30.0)
+	await wait_process_frames(3)
+	var plates: Array[Rect2] = hud.floats.written()
+	assert_gt(plates.size(), 0, "something is written")
+	var tips: Array[Vector2] = hud.body_tells.cue_points()
+	assert_eq(tips.size(), 1)
+	assert_lt(tips[0].y, bare[0].y, "it moved up")
+	for plate: Rect2 in plates:
+		assert_false(plate.intersects(Rect2(tips[0] - Vector2(4.0, 9.0), Vector2(9.0, 10.0))), "clear of %s" % plate)
+
+
 func test_the_cue_runs_out() -> void:
 	_start(2)
 	var other := session.body(2)

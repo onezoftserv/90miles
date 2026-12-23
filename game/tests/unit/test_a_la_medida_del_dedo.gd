@@ -89,10 +89,11 @@ func test_on_a_computer_every_window_is_the_one_its_scene_draws() -> void:
 		assert_true(FingerMenus.knows(made), path)
 		var panel := made.get_node(^"Panel") as Control
 		var drawn: Array = [panel.offset_left, panel.offset_top, panel.offset_right, panel.offset_bottom]
+		var lists: int = made.find_children("*Scroll", "ScrollContainer").size()
 		add_child_autofree(made)
 		assert_null(made.theme, path)
 		assert_eq([panel.offset_left, panel.offset_top, panel.offset_right, panel.offset_bottom], drawn, path)
-		assert_eq(made.find_children("*Scroll", "ScrollContainer", true, false).size(), 0, path)
+		assert_eq(made.find_children("*Scroll", "ScrollContainer", true, false).size(), lists, path)
 
 
 func test_the_games_own_theme_does_not_change() -> void:
@@ -142,10 +143,12 @@ func test_the_name_the_oficios_and_the_questions_fit_a_finger() -> void:
 				title.oficio_screen.describe(id)
 				await _is_for_a_finger(title.oficio_screen, "%s, %s" % [id, language])
 			title.oficio_screen.close()
+			# Runs only made up: the title is not to look for them.
+			title.look_again = Callable()
 			title.offer_run(3, 12)
 			title.ask_solo()
 			await _is_for_a_finger(title._question, "the question, %s" % language)
-			title._on_answered(false)
+			title._close_question(&"Solo")
 			title.offer_group_run(4, 23, ["Yusimí", "Maikel", "Dayana"])
 			title.ask_host()
 			assert_true(title._question.other_button.visible)

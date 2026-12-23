@@ -12,7 +12,7 @@ extends CanvasLayer
 ## que-se-lea: what is said is heard, not seen: the dark leaves the plate of every speech bubble clear.
 
 const SHADER_PATH: String = "res://scripts/light/night_darkness.gdshader"
-const MAX_LIGHTS: int = 24
+const MAX_LIGHTS: int = 32
 ## SpeechBubble.GROUP, by name: this script is loaded before the bubbles' scene.
 const SAID_GROUP: StringName = &"speech_bubbles"
 const MAX_SAID: int = 8
@@ -21,6 +21,9 @@ const TILE: float = 16.0
 const LAYER: int = 1
 ## la-candela-viva: how far a flare in the air opens the night round it.
 const FLYING_PX: float = 22.0
+## la-noche-no-parpadea: after the camera, the bodies and what they say have moved in this frame, or a line's
+## first picture is dark and its plate is followed a step behind.
+const PRIORITY: int = 10
 
 var tuning: LightTuning = LightTuning.standard()
 var session: CoopSession = null
@@ -46,6 +49,7 @@ static func make(for_session: CoopSession) -> NightDarkness:
 func _init() -> void:
 	name = &"NightDarkness"
 	layer = LAYER
+	process_priority = PRIORITY
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rect.color = Color.WHITE
@@ -87,6 +91,9 @@ func _process(delta: float) -> void:
 	tails.resize(MAX_SAID)
 	_material.set_shader_parameter(&"said_count", said_count)
 	_material.set_shader_parameter(&"tails", tails)
+	var seen: PackedFloat32Array = said_seen()
+	seen.resize(MAX_SAID)
+	_material.set_shader_parameter(&"said_seen", seen)
 	_material.set_shader_parameter(&"said", plates)
 	_material.set_shader_parameter(&"view_size", get_viewport().get_visible_rect().size)
 
@@ -108,6 +115,16 @@ func said_tails() -> PackedVector3Array:
 	for bubble: CanvasItem in _said():
 		tails.append(bubble.call(&"tail_shape"))
 	return tails
+
+
+## la-noche-no-parpadea: how much of the dark each of those plates holds off, in the same order: all of it while
+## the line is there, and less as it fades, or every line ended in a window of daylight. It lets go faster
+## than the plate does, because the ground behind shows through it by then.
+func said_seen() -> PackedFloat32Array:
+	var seen := PackedFloat32Array()
+	for bubble: CanvasItem in _said():
+		seen.append(bubble.modulate.a * bubble.modulate.a)
+	return seen
 
 
 # The speech bubbles of this session on show, MAX_SAID at most.

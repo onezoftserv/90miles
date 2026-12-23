@@ -31,7 +31,7 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 ## The ground and the sea (la-isla-de-nuevo)
 
 - **Ground is painted on the world, not on the tile.** The tile sheets hold shapes; inside the shape is one flat key colour. `ground.gdshader` paints a 64×64 fill there, laid by the world's position, so a ground runs on from tile to tile with no grid. Each ground has two fills; broad soft patches take the second, so a beach is never one even tone.
-- **Edges belong to the shape.** The sand's wet lip, the dune's rim, the leaves of a hedge and the rock's lit lip are drawn in the tiles, by corner masks.
+- **Edges belong to the shape.** The sand's wet lip, the dune's rim, the leaves of a hedge and the rock's lit lip are drawn in the tiles, by corner masks. Where a ground is one tile wide it has no whole corner, so its tiles are thin pieces with an arm to each neighbour (el-hilo-de-arena): two tiles of one ground side by side always touch.
 - **The sea deepens in bands**: lagoon, shallows, drop, deep, and the mangrove's brackish water. Only the edge between the shallows and the drop means anything in play (it is where a swimmer starts to tire), and it is the strongest step. The other bands are looks.
 
 ## Making or changing a picture

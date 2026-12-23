@@ -261,6 +261,20 @@ axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 modulate_color = Color(1, 1, 1, 0.5)
 
+[sub_resource type="StyleBoxTexture" id="button_locked"]
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 5.0
+texture = ExtResource("k_button")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(1, 1, 1, 0.3)
+
 [sub_resource type="StyleBoxTexture" id="focus"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -292,9 +306,9 @@ axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
 [sub_resource type="StyleBoxTexture" id="scroll"]
-content_margin_left = 0.0
+content_margin_left = 3.0
 content_margin_top = 0.0
-content_margin_right = 0.0
+content_margin_right = 3.0
 content_margin_bottom = 0.0
 texture = ExtResource("k_scroll_track")
 texture_margin_left = 2.0
@@ -306,9 +320,9 @@ axis_stretch_vertical = 1
 
 [sub_resource type="StyleBoxTexture" id="grabber"]
 content_margin_left = 0.0
-content_margin_top = 0.0
+content_margin_top = 4.0
 content_margin_right = 0.0
-content_margin_bottom = 0.0
+content_margin_bottom = 4.0
 texture = ExtResource("k_scroll_grabber")
 texture_margin_left = 3.0
 texture_margin_top = 3.0
@@ -319,9 +333,9 @@ axis_stretch_vertical = 1
 
 [sub_resource type="StyleBoxTexture" id="grabber_lit"]
 content_margin_left = 0.0
-content_margin_top = 0.0
+content_margin_top = 4.0
 content_margin_right = 0.0
-content_margin_bottom = 0.0
+content_margin_bottom = 4.0
 texture = ExtResource("k_scroll_grabber")
 texture_margin_left = 3.0
 texture_margin_top = 3.0
@@ -536,6 +550,16 @@ LineEdit/fonts/font = ExtResource("2_small")
 LineEdit/styles/focus = SubResource("focus")
 LineEdit/styles/normal = SubResource("line_edit")
 LineEdit/styles/read_only = SubResource("line_edit")
+LockedButton/base_type = &"Button"
+LockedButton/colors/font_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
+LockedButton/colors/font_focus_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
+LockedButton/colors/font_hover_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
+LockedButton/colors/font_hover_pressed_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
+LockedButton/colors/font_pressed_color = Color(0.27058824, 0.15686275, 0.23529412, 1)
+LockedButton/styles/hover = SubResource("button_locked")
+LockedButton/styles/hover_pressed = SubResource("button_locked")
+LockedButton/styles/normal = SubResource("button_locked")
+LockedButton/styles/pressed = SubResource("button_locked")
 OptionButton/colors/font_color = Color(1, 0.92941176, 0.87058824, 1)
 OptionButton/colors/font_disabled_color = Color(0.60784314, 0.67843137, 0.71764706, 1)
 OptionButton/colors/font_focus_color = Color(0.98431373, 0.94901961, 0.21176471, 1)
@@ -582,6 +606,7 @@ PopupMenu/icons/radio_checked = ExtResource("k_radio_on")
 PopupMenu/icons/radio_unchecked = ExtResource("k_radio_off")
 PopupMenu/styles/hover = SubResource("popup_hover")
 PopupMenu/styles/panel = SubResource("popup")
+ScrollContainer/constants/scrollbar_h_separation = 3
 TitleLabel/base_type = &"Label"
 TitleLabel/font_sizes/font_size = 32
 TitleLabel/fonts/font = ExtResource("1_menu")

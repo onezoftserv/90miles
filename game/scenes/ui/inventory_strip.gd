@@ -115,6 +115,8 @@ var _use_press: PressLatch = PressLatch.new()
 var hands_taken: bool = false
 var _give_press: PressLatch = PressLatch.new()
 var _card_press: PressLatch = PressLatch.new()
+# en-el-suelo: whether the hand already went to the cup this time on the ground.
+var _reached_for_cup: bool = false
 # The use being held, with its slot and that slot's item when the hold began; null for none.
 var _use_plan: UsePlan = null
 var _use_slot: int = -1
@@ -353,6 +355,7 @@ func _process(delta: float) -> void:
 		_hide_card()
 		return
 	visible = true
+	_reach_for_cup()
 	_hold_selected()
 	_update_use(delta)
 	_update_give(delta)
@@ -360,6 +363,18 @@ func _process(delta: float) -> void:
 	# A downed teammate may have come into reach, which changes the use the line names.
 	_show_line()
 	_show_dimming(false)
+
+
+# en-el-suelo: on the ground with nobody to help, the hand goes once to the first cup that would stand
+# the player up, unless the one in hand does: the seconds left are few, and the use key is then the only
+# one to find. They may still pick another slot.
+func _reach_for_cup() -> void:
+	var alone: bool = UsePlan.may_stand_self(body, session) and not at_sea()
+	if alone and not _reached_for_cup and not UsePlan.stands_up(body, selected):
+		var cup: int = UsePlan.cup_slot(body)
+		if cup >= 0:
+			select(cup)
+	_reached_for_cup = alone
 
 
 # tool-verbs: the selected slot's item is the one in hand. The local body takes it at once (the
@@ -384,7 +399,7 @@ func accepts_use() -> bool:
 func use_reason(plan: UsePlan, slot: int) -> ItemUser.Reason:
 	if plan.reason != ItemUser.Reason.OK:
 		return plan.reason
-	var actor: ItemUser.Reason = UsePlan.actor_reason(body, at_sea(), slot, plan.use_index, plan.target)
+	var actor: ItemUser.Reason = UsePlan.actor_reason(body, at_sea(), slot, plan.use_index, plan.target, UsePlan.may_stand_self(body, session))
 	if actor != ItemUser.Reason.OK:
 		return actor
 	return ItemUser.check(body, slot, plan.use_index, plan.target)

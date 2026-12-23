@@ -267,9 +267,12 @@ static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, l
 
 ## la-cuenta: the vessel the party landed in: that of the route most survivors left by (the first of
 ## them on a tie, in entry order), or NO_VESSEL when none left by a route the catalog knows.
+## con-los-brazos: SWIMMERS when it broke at sea and more than half of those who left on it swam in: the
+## raft that went to pieces is on no beach, in the lines or in the picture.
 static func vessel_of(summary: RunSummary, catalog: ContentCatalog) -> int:
 	var counts: Dictionary[StringName, int] = {}
 	var order: Array[StringName] = []
+	var swam: Dictionary[StringName, int] = {}
 	for entry: Dictionary in summary.entries:
 		var route_id: StringName = entry.get("route_id", &"")
 		if entry.get("dead", false) or route_id.is_empty():
@@ -278,10 +281,13 @@ static func vessel_of(summary: RunSummary, catalog: ContentCatalog) -> int:
 			counts[route_id] = 0
 			order.append(route_id)
 		counts[route_id] += 1
+		swam[route_id] = swam.get(route_id, 0) + (1 if entry.get("swam", false) else 0)
 	var best: StringName = &""
 	for route_id: StringName in order:
 		if best.is_empty() or counts[route_id] > counts[best]:
 			best = route_id
+	if not best.is_empty() and swam[best] * 2 > counts[best]:
+		return DataEnums.Vessel.SWIMMERS
 	var route: RouteData = null
 	if catalog != null and not best.is_empty():
 		route = catalog.get_entry(&"routes", best) as RouteData
