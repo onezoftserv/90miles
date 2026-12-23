@@ -25,7 +25,7 @@ const WRECK_SUNK: StringName = &"sunk"
 const WRECK_BAILED: StringName = &"bailed"
 const WRECK_MENDED: StringName = &"mended"
 
-## Three dolphins arching in turn, 48x16, water line about row 11.
+## Three dolphins arching in turn, 64x28, water line on row 24.
 @export var dolphin_pod: SpriteFrames = null
 ## The fishing boat side-on, bow toward +x, 48x32, water line on row 26.
 @export var fishing_boat: SpriteFrames = null

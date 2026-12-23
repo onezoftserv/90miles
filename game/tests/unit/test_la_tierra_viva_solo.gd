@@ -122,6 +122,26 @@ func test_solo_two_gulls_left_alone_are_never_in_step_and_never_leave_their_spot
 	assert_eq(acts.size(), 4, "it stands, looks, pecks and walks")
 
 
+func test_solo_an_animal_with_somebody_at_its_spot_waits_aside_and_never_flickers() -> void:
+	for kind: WildlifeKind in WildlifeTuning.standard().kinds:
+		var one := WildlifeCritter.make(kind, Vector2(200.0, 100.0), 0.0)
+		add_child_autofree(one)
+		var by := PackedVector2Array([Vector2(206.0, 100.0)])
+		for step: int in 120:
+			one.step(1.0 / 60.0, PackedVector3Array(), by, true)
+		var turned: int = 0
+		var was: bool = one.sprite.flip_h
+		for step: int in 180:
+			one.step(1.0 / 60.0, PackedVector3Array(), by, true)
+			turned += 1 if one.sprite.flip_h != was else 0
+			was = one.sprite.flip_h
+		assert_lte(turned, 3, "%s: it looks about, no more" % kind.resource_path)
+		assert_gt(one.position.distance_to(one.home), 4.0, "it waits beside them")
+		for step: int in 120:
+			one.step(1.0 / 60.0, PackedVector3Array(), PackedVector2Array(), true)
+		assert_eq(one.position, one.home, "and goes back once they have gone")
+
+
 # --- the small life -------------------------------------------------------------------------------
 
 func test_solo_the_same_island_has_the_same_small_life_and_the_simulation_none_of_it() -> void:
@@ -171,6 +191,64 @@ func test_solo_each_small_thing_keeps_its_hours_and_hides_from_a_storm() -> void
 	assert_false(shoals.wanted(_seen(life)))
 	sky.weather.start_weather(&"calm")
 	sky.start_at(MORNING_S)
+
+
+func test_solo_butterflies_and_dragonflies_each_fade_with_their_own_hours() -> void:
+	await _furnish()
+	var life: SmallLife = _life()
+	var seen: LifeSeen = _seen(life)
+	var butterflies := life.get_node(^"Flutters") as Flutters
+	var dragonflies := life.get_node(^"Dragonflies") as Flutters
+	assert_true(dragonflies.dragon and not butterflies.dragon)
+	for part: Flutters in [butterflies, dragonflies]:
+		var hours: Array[DataEnums.DayPhase] = life.tuning.dragonfly_phases if part.dragon else life.tuning.butterfly_phases
+		for phase: int in DataEnums.DayPhase.values():
+			seen.phase = phase as DataEnums.DayPhase
+			assert_eq(part.wanted(seen), hours.has(seen.phase), "%s at %d" % [part.name, phase])
+	seen.phase = DataEnums.DayPhase.DUSK
+	butterflies.share = LifePart.SHARES
+	butterflies.tick(butterflies.share_s, seen)
+	assert_eq(butterflies.share, LifePart.SHARES - 1, "a step at a time, not all at once")
+
+
+func test_solo_a_flock_goes_on_until_it_is_out_of_the_picture() -> void:
+	await _furnish()
+	var life: SmallLife = _life()
+	var seen: LifeSeen = _seen(life)
+	seen.view = Rect2(0.0, 0.0, 640.0, 360.0)
+	var flock := life.get_node(^"PassingFlock") as PassingFlock
+	flock.share = LifePart.SHARES
+	flock.next_in_s = 0.0
+	flock.advance(0.1, seen)
+	assert_true(flock.passing)
+	# The player runs the way it flies, so the picture goes along with it.
+	for step: int in 200:
+		seen.view.position.x += flock.way.x * 60.0 * STEP_S
+		flock.advance(STEP_S, seen)
+		assert_true(flock.passing, "still over the picture")
+	for step: int in 200:
+		flock.advance(STEP_S, seen)
+	assert_false(flock.passing)
+	assert_false(seen.view.grow(PassingFlock.OUT_PX).has_point(flock.lead), "gone once it is out")
+
+
+func test_solo_nothing_of_the_island_follows_the_camera_out_to_sea_and_who_was_taken_is_not_there() -> void:
+	await _furnish()
+	var life: SmallLife = _life()
+	assert_true(life.visible)
+	var port: Viewport = life.get_viewport()
+	var was: Transform2D = port.canvas_transform
+	port.canvas_transform = Transform2D(0.0, Vector2(0.0, 4096.0))
+	life.step(0.1)
+	assert_false(life.visible, "no cloud and no bird of the island over the raft")
+	port.canvas_transform = was
+	life.step(0.1)
+	assert_true(life.visible)
+	assert_eq(life.seen.players.size(), 1)
+	session.body(CoopSession.HOST_ID).taken = true
+	life.step(0.1)
+	assert_eq(life.seen.players.size(), 0, "the squad has them: no fish starts at where they were")
+	session.body(CoopSession.HOST_ID).taken = false
 
 
 func test_solo_fish_scatter_from_a_wading_player_and_never_from_a_creature() -> void:
@@ -268,6 +346,64 @@ func test_solo_the_seas_edge_runs_over_the_sand_before_the_turn_and_the_ground_t
 	assert_true(TerrainQuery.is_water(island.terrain.terrain_at(band)), "it turns whole, when it did")
 	view.settle()
 	assert_eq(view.creep.way, TideCreep.Way.NONE, "and the sea is where the tiles say")
+
+
+func test_solo_whoever_lands_sees_the_tide_as_it_stands() -> void:
+	sky.start_at(150.0)
+	await _furnish()
+	session.climate.time_of_day_s = 150.0
+	var keeper := session.get_node(^"Tide") as TideKeeper
+	var view := island.get_node(^"Terrain") as TerrainView
+	keeper.step()
+	view.set_process(false)
+	view._process(STEP_S)
+	view.settle()
+	assert_true(keeper.low)
+	assert_eq(view.creep.way, TideCreep.Way.NONE, "the sea went out long before they came")
+
+
+func test_solo_the_king_tide_is_told_with_the_turn_it_comes_with() -> void:
+	await _furnish()
+	var keeper := session.get_node(^"Tide") as TideKeeper
+	keeper.set_physics_process(false)
+	assert_gt(keeper.flood.size(), 0, "the sandbar is the king tide's")
+	session.climate.time_of_day_s = keeper.viva.from_s - 3.0
+	keeper.step()
+	var plain: Array[Vector2i] = keeper.coming_flood(TideCreep.TURN_S)["cells"]
+	session.run_record.set_flag(MareaViva.FLAG)
+	keeper.step()
+	var coming: Dictionary = keeper.coming_flood(TideCreep.TURN_S)
+	var cells: Array[Vector2i] = coming["cells"]
+	assert_almost_eq(float(coming["in_s"]), 3.0, 0.01)
+	assert_gt(cells.size(), plain.size(), "all it takes, not the band alone")
+	assert_false(keeper._bare, "and no wet speck floats on what comes in")
+	session.climate.time_of_day_s = keeper.viva.from_s + 0.5
+	keeper.step()
+	assert_true(keeper.king)
+	for cell: Vector2i in cells:
+		assert_true(TerrainQuery.is_water(keeper.live.terrain_at(cell)))
+
+
+func test_solo_only_the_seas_own_doing_moves_its_edge() -> void:
+	var before := GridTerrain.new()
+	for x: int in 6:
+		before.set_cell(Vector2i(x, 0), DataEnums.Terrain.BEACH)
+	before.set_cell(Vector2i(0, 0), DataEnums.Terrain.ROTTEN_DECK)
+	before.set_cell(Vector2i(1, 0), DataEnums.Terrain.DEEP)
+	before.set_cell(Vector2i(2, 0), DataEnums.Terrain.SHALLOWS)
+	var after := GridTerrain.new()
+	after.cells = before.cells.duplicate()
+	after.set_cell(Vector2i(0, 0), DataEnums.Terrain.SHALLOWS)
+	after.set_cell(Vector2i(1, 0), DataEnums.Terrain.ROCK)
+	after.set_cell(Vector2i(2, 0), DataEnums.Terrain.BEACH)
+	after.set_cell(Vector2i(4, 0), DataEnums.Terrain.SHALLOWS)
+	var old := TerrainPaint.new()
+	old.grid = before
+	var new := TerrainPaint.new()
+	new.grid = after
+	new._reached(old)
+	assert_eq(new.sunk, [Vector2i(4, 0)] as Array[Vector2i], "a plate that gave way is no tide")
+	assert_eq(new.risen, [Vector2i(2, 0)] as Array[Vector2i], "nor is a chamber that falls dry")
 
 
 func _tide_at(keeper: TideKeeper, view: TerrainView, seconds: float) -> void:
@@ -397,6 +533,15 @@ func test_solo_the_pods_dolphins_come_up_one_after_another_and_leave_by_staying_
 	for step: int in 40:
 		pod.advance(0.05)
 	assert_true(pod.over())
+
+
+func test_solo_a_dolphin_of_the_pod_is_drawn_whole() -> void:
+	var sheet: SpriteFrames = SightingArt.standard().dolphin_pod
+	for pose: int in SightingPod.POSES:
+		var picture: Image = sheet.get_frame_texture(SightingArt.POD_SWIM, pose).get_image()
+		assert_eq(picture.get_height(), roundi(SightingPod.CELL.y), "the sheet's own height")
+		var one: Image = picture.get_region(Rect2i(Vector2i.ZERO, Vector2i(SightingPod.CELL)))
+		assert_gte(one.get_used_rect().size.x, 18, "pose %d is a body, not a scrap" % pose)
 
 
 func test_solo_a_coconut_leaves_its_crown_and_lands_where_its_shadow_is() -> void:

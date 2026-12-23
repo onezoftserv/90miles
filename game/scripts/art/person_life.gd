@@ -37,6 +37,8 @@ var loaded: bool = false
 var limps: bool = false
 ## In water over its head: it swims as it goes and treads water where it stops.
 var afloat: bool = false
+## In water it stands in: how many px lower than on dry ground it is drawn (WadeDepth). It wades on its feet.
+var sunk_px: int = 0
 ## The way it turns to while it stands, whoever is near (Vector2.ZERO: nowhere): a fire it fears at its back.
 var heed: Vector2 = Vector2.ZERO
 ## Whether it keeps facing that way while its feet move too (a dance, a step back).
@@ -273,9 +275,10 @@ func _bounce(delta: float, moving: bool) -> void:
 		bounce.kick(bounce.tuning.stop_kick)
 	_was_moving = moving
 	bounce.step(delta * _rate, not moving)
-	if afloat:
+	if afloat or sunk_px > 0:
+		# The water holds it: no spring, or the line it is cut at would go up and down with it.
 		scale = Vector2.ONE
-		rise = Vector2(0.0, PlayerPose.SWIM_DROP_PX)
+		rise = Vector2(0.0, PlayerPose.SWIM_DROP_PX if afloat else float(sunk_px))
 		return
 	scale = bounce.scale(FIGURE_PX)
 	# About the feet, which never leave the ground but in a hop.

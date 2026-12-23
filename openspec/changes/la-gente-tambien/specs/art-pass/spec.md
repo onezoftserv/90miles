@@ -22,7 +22,7 @@ While a person's talk window is open, or a line they call out shows over them, t
 - **THEN** its hands move while the line can be read, and then rest
 
 ### Requirement: Companions walk with their legs
-A companion on an island SHALL be drawn on every peer with the frames of the way it goes: walking, running with dust behind it when it hurries, swimming with its arms in deep water, cut at the water line, and treading water where it stops. One whose walk a status slows (a broken ankle) limps: it goes down a pixel at every other step until it is cured. At rest it breathes, looks at the player who moved or spoke near it, and otherwise at nothing for long. Its status overlays, its shadow and its marks go with the figure. The drawing SHALL never move the companion's body, and with the art stripped the companion works the same.
+A companion on an island SHALL be drawn on every peer with the frames of the way it goes: walking, running with dust behind it when it hurries, wading on its feet in the shallows as deep as a player beside it, swimming with its arms in deep water, cut at the water line, and treading water where it stops. One whose walk a status slows (a broken ankle) limps: it goes down a pixel at every other step until it is cured. At rest it breathes, looks at the player who moved or spoke near it, and otherwise at nothing for long. Its status overlays, its shadow and its marks go with the figure. The drawing SHALL never move the companion's body, and with the art stripped the companion works the same.
 
 #### Scenario: Solo, Papo comes after you
 - **GIVEN** one offline player with Papo in the party
@@ -72,7 +72,7 @@ When a companion throws its stone or its rope, every peer SHALL draw the arm goi
 - **THEN** a rope goes from her hands to the player, and the player's figure comes in along it to where the body already is
 
 ### Requirement: A companion's death is seen
-A companion that dies before a player's eyes SHALL fall over its feet toward the side it faced, as a player does, lie there, and turn grey half a second later. One first seen dead lies there from the start.
+A companion that dies before a player's eyes SHALL fall over its feet toward the side it faced, as a player does, lie there, and turn grey half a second later. One first seen dead lies there from the start, and one the water took was not on its feet: it does not stand up to fall.
 
 #### Scenario: Solo, he falls
 - **GIVEN** one offline player who sees a companion die
@@ -80,7 +80,7 @@ A companion that dies before a player's eyes SHALL fall over its feet toward the
 - **THEN** it turns to the ground over about a third of a second, on a lying shadow, and only then loses its colour
 
 ### Requirement: Companions aboard live
-A companion seated on a crossing's deck SHALL breathe, look out to sea now and then, turn to a swell that is coming, tremble in the last moments before it lands (not with "Reducir destellos"), slide 4 pixels along the planks when it lands and come back, stand and reach out to a rider in the water, and throw its arms up when the rider is back. When the deck breaks it SHALL swim from its seat to its place in the water. Every peer draws the same from the crossing's own clock and plan. A companion does no work aboard and is not drawn at any.
+A companion seated on a crossing's deck SHALL breathe, look out to sea now and then, turn to a swell that is coming, tremble in the last moments before it lands (not with "Reducir destellos"), slide 4 pixels along the planks when it lands and come back, stand and reach out to a rider in the water, and throw its arms up when the rider is back, and only then: nobody cheers one the sea kept. When the deck breaks it SHALL swim from its seat to its place in the water. Every peer draws the same from the crossing's own clock and plan. A companion does no work aboard and is not drawn at any.
 
 #### Scenario: Solo, a swell with Papo aboard
 - **GIVEN** one offline player on a raft with Papo
@@ -109,7 +109,7 @@ While a squad's dinghy is on its way, every peer SHALL draw the squad in it, a f
 - **THEN** three soldiers row it, then haul it up the beach, then walk away from its side, and at no moment is the boat empty or does a soldier appear from nowhere
 
 ### Requirement: Captives are led on their feet
-A captive who is not downed SHALL be drawn on every peer standing and walking with their hands before them, never as a body dragged on its back, with a rope from their hands to the soldier who leads them, and sitting in the squad's boat while they are held in it. The rope goes when they are freed.
+A captive who is not downed SHALL be drawn on every peer standing and walking with their hands before them, never as a body dragged on its back, with a rope from their hands to the soldier who leads them, and sitting in the squad's boat while they are held in it. The rope goes when they are freed or sit in the boat, and stays while a squad that leaves takes them there.
 
 #### Scenario: A solo player is caught
 - **GIVEN** one offline player in good health whom a soldier catches

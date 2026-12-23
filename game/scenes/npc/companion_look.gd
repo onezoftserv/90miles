@@ -3,7 +3,7 @@ extends Node
 ## la-gente-tambien (art-pass "Companions walk with their legs"): how a companion on an island is drawn, a
 ## child of its CompanionBody on every peer. It reads what the body already has (its place, its state) and
 ## writes only to the figure, its shadow and its marks, never to the body:
-## - its legs, its breath, its glances and its hands (PersonLife), swimming where a player swims;
+## - its legs, its breath, its glances and its hands (PersonLife), wading and swimming where a player does;
 ## - beside the others of the party, never on top of them (CompanionSpread);
 ## - what it needs and what it fears, on its body;
 ## - across the board from a player who deals the dominoes (DominoTable), and at a build its skill helps
@@ -36,7 +36,8 @@ var _help: HelpingHand = HelpingHand.new()
 var _needs: BodyTellTuning = BodyTellTuning.standard()
 var _tuning: PersonTuning = PersonTuning.standard()
 var _water: ShaderMaterial = null
-var _swims: bool = false
+## How deep in the water it is drawn now (px), 0 on dry ground.
+var _sunk: int = 0
 var _sits: bool = false
 var _fear_s: float = 0.0
 var _was_alive: bool = true
@@ -93,7 +94,9 @@ func step(delta: float) -> void:
 		apart = _spread.step(delta, _place_in_party(), drawn, _others(), _dry, work)
 	if _step_death(delta, off + apart):
 		return
-	life.afloat = GroundLook.is_water(_body, drawn)
+	var sink: int = GroundLook.sink_at(_body, drawn)
+	life.afloat = sink >= WaterPassage.SWIMS_FROM
+	life.sunk_px = 0 if life.afloat else sink
 	life.limps = _is_lame()
 	life.heed = _away_from_fire(drawn) if _body.afraid else Vector2.ZERO
 	_sit_at(table)
@@ -109,16 +112,16 @@ func step(delta: float) -> void:
 	var shift: Vector2 = off + apart + (table.lean_px(_body) if table != null and not life.facing.moving() else Vector2.ZERO)
 	life.draw_on(_body.sprite, shift + Vector2(_tremble(delta), 0.0))
 	StatusOverlays.turn(_body.sprite, life.fronts() and not life.facing.moving())
-	_wet(life.afloat)
+	_wet(sink)
 	var shadow := _body.get_node_or_null(SHADOW) as DropShadow
 	if shadow != null:
 		shadow.position = shift + PersonLife.SHADOW
-		shadow.visible = not life.afloat
-	_show_need(delta, shift)
+		shadow.visible = sink == 0
+	_show_need(delta, shift + Vector2(0.0, float(life.sunk_px)))
 	if run_dust != null and run_dust.is_inside_tree():
 		# A pixel behind the figure, so the body covers what its heels raise.
 		run_dust.position = shift + Vector2.UP
-		run_dust.step(delta, life.running(), PersonLife.way(life.facing.dir))
+		run_dust.step(delta, life.running() and sink == 0, PersonLife.way(life.facing.dir))
 
 
 # At a game of dominoes it takes the seat across from the player, facing the board.
@@ -233,16 +236,18 @@ func _show_need(delta: float, shift: Vector2) -> void:
 	need_mark.show_need(need, _head_y, life.facing.dir, delta)
 
 
-# Out of its depth: cut at the line a swimmer is cut at, with the ring round it.
-func _wet(on: bool) -> void:
-	if on == _swims:
+# In water `sink` px deep: cut where the water stands on it (at a swimmer's line once it swims), with the ring
+# round it.
+func _wet(sink: int) -> void:
+	if sink == _sunk:
 		return
-	_swims = on
-	if on and _water == null:
-		_water = ShaderMaterial.new()
-		_water.shader = WATER
-		_water.set_shader_parameter(&"water_line_y", BodyArt.standard().water_line_y())
-	_body.sprite.material = _water if on else null
+	_sunk = sink
+	if sink > 0:
+		if _water == null:
+			_water = ShaderMaterial.new()
+			_water.shader = WATER
+		_water.set_shader_parameter(&"water_line_y", BodyArt.standard().water_line_y() + PlayerPose.SWIM_DROP_PX - minf(float(sink), PlayerPose.SWIM_DROP_PX))
+	_body.sprite.material = _water if sink > 0 else null
 
 
 # --- its death -------------------------------------------------------------------------------------
@@ -255,9 +260,10 @@ func _step_death(delta: float, shift: Vector2) -> bool:
 		_fall_s = -1.0
 		return false
 	if _fall_s < 0.0:
-		_fall_s = 0.0 if _was_alive else INF
+		# One the sea took was not on its feet: it does not topple over on the water, it is just still.
+		_fall_s = INF if not _was_alive else (_needs.fall_s if _sunk > 0 else 0.0)
 		_was_alive = false
-		_wet(false)
+		_wet(0)
 		if need_mark != null:
 			need_mark.show_need(NeedTell.Need.NONE, 0.0, life.facing.dir, 0.0)
 	var before: float = _fall_s

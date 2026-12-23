@@ -45,15 +45,20 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 	var here: Vector2 = body.global_position
 	var gone: Vector2 = here - _last if _last != Vector2.INF else Vector2.ZERO
 	_last = here
-	var dragged: bool = look.pose == PlayerPose.Pose.DRAGGED and look.facing.moving()
+	var moves: bool = look.facing.moving()
 	if gone.length() > 0.01:
 		_way = gone.normalized()
 	var was: PlayerBody = puller
-	puller = _puller_of(body) if dragged else null
+	if look.pose != PlayerPose.Pose.DRAGGED or not is_instance_valid(puller):
+		puller = null
+	if look.pose == PlayerPose.Pose.DRAGGED and moves:
+		puller = _puller_of(body)
 	if puller != null:
 		var pullers_look := puller.get_node_or_null(^"Look") as PlayerLook
 		if pullers_look != null and pullers_look.acts.drag != null:
 			pullers_look.acts.drag._pulls_s = LET_GO_S
+	# Whoever pulls stands a moment: the rope and their hands stay on it, and nothing comes on.
+	if puller != null and moves:
 		_step_tug(delta, body)
 	else:
 		tug = Vector2.ZERO
@@ -62,7 +67,7 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 		trail = DragTrail.new()
 		add_child(trail)
 	if trail != null:
-		trail.step(delta, here + Vector2(0.0, PlayerLook.FEET_PX - 1.0), puller != null)
+		trail.step(delta, here + Vector2(0.0, PlayerLook.FEET_PX - 1.0), puller != null and moves)
 	if puller != null or was != null:
 		queue_redraw()
 
@@ -83,8 +88,11 @@ func _step_tug(delta: float, body: PlayerBody) -> void:
 			BeastFx.stamp(body, body.position - _way * 12.0 + Vector2(0.0, PlayerLook.FEET_PX), BeastFx.Kind.PUFF, PUFF_BEHIND_PX)
 
 
-# Who drags `body`: the host's own answer, else the nearest free player it is coming straight toward.
+# Who drags `body`: the host's own answer, else the nearest free player it is coming straight toward. A captive
+# who is down is a soldier's to drag (SquadLook), never a teammate's who happens to stand that way.
 func _puller_of(body: PlayerBody) -> PlayerBody:
+	if body.captive:
+		return null
 	var known := body.drag_handle.dragger as PlayerBody
 	if known != null and is_instance_valid(known):
 		return known

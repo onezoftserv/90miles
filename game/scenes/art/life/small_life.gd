@@ -47,10 +47,13 @@ func step(delta: float) -> void:
 	if _laid_for == null:
 		return
 	_look()
+	# The camera is out at sea on a crossing: nothing of the island goes along with it.
+	visible = seen.view.intersects(Rect2(Vector2.ZERO, Vector2(_laid_for.size) * LifeGround.TILE))
 	for part: LifePart in parts:
 		if fresh:
 			part.settle(seen)
-		part.tick(delta, seen)
+		if visible:
+			part.tick(delta, seen)
 
 
 # Lays the parts out once the island is another one and its ground has been painted.
@@ -88,6 +91,10 @@ func _look() -> void:
 func _places(group: StringName) -> PackedVector2Array:
 	var found := PackedVector2Array()
 	for node: Node in get_tree().get_nodes_in_group(group):
+		var player := node as PlayerBody
+		if player != null and (player.left_island or player.taken):
+			# Away with the squad or already at sea: their body only stays where it was.
+			continue
 		if node is Node2D:
 			found.append(to_local((node as Node2D).global_position))
 	return found

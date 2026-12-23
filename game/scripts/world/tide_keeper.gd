@@ -311,8 +311,9 @@ func step() -> void:
 			_surge_to(level)
 	if is_host():
 		_bind_nav()
-	# la-tierra-viva: the wet specks show once the water's edge has run off the band (TideCreep).
-	var bare: bool = low and fposmod(now - _low_at_s, DayClock.DAY_S) >= TideCreep.TURN_S
+	# la-tierra-viva: the wet specks show once the water's edge has run off the band (TideCreep), and as long
+	# as no water stands on it or comes over it.
+	var bare: bool = low and not king and surge_level <= 0 and next_turn_in_s() > TideCreep.TURN_S and fposmod(now - _low_at_s, DayClock.DAY_S) >= TideCreep.TURN_S
 	if bare != _bare:
 		_bare = bare
 		queue_redraw()
@@ -335,14 +336,15 @@ func next_turn_in_s() -> float:
 
 
 ## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it
-## comes within `within_s` seconds on this peer's clock: {cells, in_s}; empty otherwise. The hurricane's
-## surge and the king tide are not foreseen.
+## comes within `within_s` seconds on this peer's clock: {cells, in_s}; empty otherwise. The king tide
+## comes with the day's own turn, so its ground is told with it; the hurricane's surge is not foreseen.
 func coming_flood(within_s: float) -> Dictionary:
 	var found: Array[Vector2i] = []
 	if live == null or tuning == null:
 		return {}
-	var in_s: float = next_bar_step_in_s() if bar_floods else next_turn_in_s()
-	if in_s < 0.0 or in_s > within_s or (not bar_floods and not low):
+	var king_s: float = fposmod(viva.from_s - time_s(), DayClock.DAY_S) if not king and king_flag() else INF
+	var in_s: float = next_bar_step_in_s() if bar_floods else minf(next_turn_in_s() if low else INF, king_s)
+	if in_s < 0.0 or in_s > within_s:
 		return {}
 	if bar_floods:
 		var cut: int = ring_cut(bar_step + 1, bar_steps(), deepest_ring)
@@ -350,9 +352,14 @@ func coming_flood(within_s: float) -> Dictionary:
 			if rings[cell] <= cut and not bar_drowned.has(cell):
 				found.append(cell)
 	else:
-		for cells: Array[Vector2i] in [band, rim]:
+		var told: Dictionary[Vector2i, bool] = {}
+		var takes: Array[Array] = [band, rim]
+		if king_s <= in_s:
+			takes.append(flood)
+		for cells: Array in takes:
 			for cell: Vector2i in cells:
-				if not TerrainQuery.is_water(live.terrain_at(cell)):
+				if not told.has(cell) and not TerrainQuery.is_water(live.terrain_at(cell)):
+					told[cell] = true
 					found.append(cell)
 	return {"cells": found, "in_s": in_s} if not found.is_empty() else {}
 
@@ -578,6 +585,9 @@ func surge_level_now() -> int:
 func _surge_to(level: int) -> void:
 	var rose: bool = level > surge_level
 	surge_level = level
+	if level <= 0 and low:
+		# The band comes out now, whenever the tide went out.
+		_low_at_s = time_s()
 	var reached: Array[Vector2i] = []
 	var changed: Array[Vector2i] = []
 	for cell: Vector2i in rings:

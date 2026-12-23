@@ -32,6 +32,7 @@ var _moving_s: float = INF
 var _tug_s: float = 0.0
 var _clock_s: float = 0.0
 var _drop_s: float = INF
+var _drop_px: float = 0.0
 var _carrier: PlayerBody = null
 var _way: Vector2 = Vector2.ZERO
 
@@ -67,6 +68,8 @@ func step(delta: float) -> void:
 	var hands: int = _load.carriers.size()
 	if hands == 0 and _was > 0:
 		_drop_s = 0.0
+		# Two held it up; alone it was on the ground already, and only settles.
+		_drop_px = HeavyLoad.LIFT_PX if _was >= 2 else -LOW_PX
 	_drop_s += delta
 	var moving: bool = _moving_s < 0.15
 	if hands == 0 and _drop_s - delta >= DROP_S and not _needs_trail():
@@ -81,7 +84,7 @@ func step(delta: float) -> void:
 		if moving:
 			at += _tug(delta, gone)
 	elif _drop_s < DROP_S:
-		at.y -= HeavyLoad.LIFT_PX * (1.0 - _drop_s / DROP_S)
+		at.y -= _drop_px * (1.0 - _drop_s / DROP_S)
 	elif _drop_s - delta < DROP_S:
 		set_down.emit()
 		if GroundLook.is_dry(_load, here):

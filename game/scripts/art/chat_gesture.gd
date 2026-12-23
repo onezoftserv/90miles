@@ -33,7 +33,8 @@ var _no_s: float = 0.0
 
 ## Begins what phrase `id` does, on `look`.
 func begin(id: StringName, look: PlayerLook) -> void:
-	if not look.bounces():
+	# Crouched, whoever hides stays low: the phrase is all there is.
+	if not look.bounces() or look.pose == PlayerPose.Pose.CROUCH:
 		return
 	look.bounce.kick(VOICE_KICK)
 	match ACTS.get(id, Act.NONE):

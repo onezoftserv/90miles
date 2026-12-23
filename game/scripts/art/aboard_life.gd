@@ -40,7 +40,8 @@ var keeps_up: bool = false
 var _own: int = 0
 var _on_deck: bool = false
 var _sea_way: float = 1.0
-var _was_out: bool = false
+# Whoever it reached out to, till they are aboard again or gone (0: nobody).
+var _out_peer: int = 0
 var _was_up: bool = false
 var _welcome_s: float = 0.0
 
@@ -64,10 +65,11 @@ func step(delta: float, crossing: Crossing, index: int, spot: Vector2, on_deck: 
 		_swim(delta, crossing, index, spot)
 		return
 	var out: Vector2 = _rider_out(crossing, spot)
-	if out == NOWHERE:
-		if _was_out:
+	if out == NOWHERE and _out_peer != 0:
+		# Back on the planks; for one the sea kept nobody throws their arms up.
+		if crossing.rider_state(_out_peer) in [Crossing.Rider.ABOARD, Crossing.Rider.TIED]:
 			_welcome_s = WELCOME_S
-	_was_out = out != NOWHERE
+		_out_peer = 0
 	_welcome_s = maxf(_welcome_s - delta, 0.0)
 	var now: float = crossing.elapsed_s
 	var slid: Vector2 = Vector2.ZERO
@@ -151,6 +153,7 @@ func _rider_out(crossing: Crossing, spot: Vector2) -> Vector2:
 		var body := crossing.body_of(peer)
 		if body != null and (best == NOWHERE or body.global_position.distance_to(spot) < best.distance_to(spot)):
 			best = body.global_position
+			_out_peer = peer
 	return best
 
 

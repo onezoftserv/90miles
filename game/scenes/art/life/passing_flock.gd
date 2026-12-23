@@ -14,6 +14,8 @@ const FLAP_FPS: float = 7.0
 const SHADOW: Color = Color("#222034")
 const SHADOW_ALPHA: float = 0.25
 const OUT_PX: float = 24.0
+## How far behind the first the last bird and its shadow are, at most.
+const TAIL_PX: float = 90.0
 
 var birds: PackedVector2Array = PackedVector2Array()
 ## Where the first bird is, in the island's coordinates.
@@ -61,7 +63,8 @@ func advance(delta: float, seen: LifeSeen) -> bool:
 	lead += way * tuning.flock_px_s * delta
 	position = lead.round()
 	_shadows.position = Vector2(0.0, tuning.flock_height_px)
-	if _goes_s <= 0.0:
+	# Over once it is out of the picture, wherever the picture has gone meanwhile.
+	if _goes_s <= 0.0 and not seen.view.grow(OUT_PX + TAIL_PX).has_point(lead):
 		passing = false
 		next_in_s = _dice.randf_range(tuning.flock_every_s.x, tuning.flock_every_s.y)
 		_shadows.queue_redraw()
@@ -87,7 +90,7 @@ func _come(seen: LifeSeen) -> void:
 		var wing: float = arm if index % 3 != 1 else -arm
 		birds.append(Vector2(-side * rank * 12.0, wing * rank * 7.0) + Vector2(_dice.randf_range(-2.0, 2.0), _dice.randf_range(-2.0, 2.0)).round())
 		_offsets.append(_dice.randf())
-	_goes_s = (seen.view.size.x + 2.0 * OUT_PX + 90.0) / (tuning.flock_px_s * absf(way.x))
+	_goes_s = (seen.view.size.x + 2.0 * OUT_PX + TAIL_PX) / (tuning.flock_px_s * absf(way.x))
 	_clock_s = 0.0
 	passing = true
 	position = lead.round()

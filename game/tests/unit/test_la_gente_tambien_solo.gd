@@ -126,6 +126,63 @@ func test_solo_a_companion_dies_before_your_eyes() -> void:
 	assert_eq(papo.sprite.texture, NpcLookData.frames_of(PAPO).get_frame_texture(&"dead", 0), "and lies there")
 
 
+func test_solo_a_companion_wades_where_you_wade_and_swims_where_you_swim() -> void:
+	var shell := rig.shell()
+	var papo := await _with(shell, PAPO, Vector2(-30.0, 0.0))
+	if papo == null:
+		return
+	var session := shell.session
+	var ground := GridTerrain.new()
+	ground.default_terrain = DataEnums.Terrain.BEACH
+	for x: int in range(3, 12):
+		for y: int in 9:
+			ground.set_cell(Vector2i(x, y), DataEnums.Terrain.SHALLOWS if x < 8 else DataEnums.Terrain.DEEP)
+	session.terrain = ground
+	var last: int = 0
+	var waded: bool = false
+	for x: int in range(40, 160, 2):
+		var at := Vector2(x, 72.0)
+		papo.global_position = session.to_global(at)
+		papo.look.step(STEP_S)
+		var sink: int = WadeDepth.sink_at(ground, at, WaterTuning.standard())
+		var shown: float = papo.sprite.position.y
+		if sink == 0:
+			assert_null(papo.sprite.material, "dry at %d" % x)
+			continue
+		assert_gte(sink, last, "deeper all the way out")
+		last = sink
+		assert_not_null(papo.sprite.material, "cut where the water stands")
+		if sink < WaterTuning.SWIM_SINK - 1:
+			waded = true
+			assert_eq(papo.look.life.sunk_px, sink, "as deep as a player beside it")
+			assert_true(String(papo.look.life.animation).get_slice("_", 0) in ["idle", "walk", "run"], "on its feet: %s" % papo.look.life.animation)
+			assert_eq(shown, float(sink))
+	assert_true(waded, "it wades before it swims")
+	assert_true(papo.look.life.afloat, "and swims out there")
+	# The sea takes it: it does not stand up on the water to fall over.
+	watch_signals(papo.look)
+	papo.alive = false
+	for i: int in 60:
+		papo.look.step(STEP_S)
+		assert_eq(papo.sprite.rotation, 0.0)
+	assert_signal_not_emitted(papo.look, "fell_down")
+
+
+func test_solo_a_light_in_the_hand_goes_with_the_figure_drawn_aside() -> void:
+	var shell := rig.shell()
+	var body := shell.session.body(1)
+	var look := body.get_node(^"Look") as PlayerLook
+	body.set_physics_process(false)
+	look.set_process(false)
+	look.step(STEP_S)
+	look.acts.aside = Vector2(6.0, -3.0)
+	look.acts.place(look)
+	assert_eq(look.acts.off_px, Vector2(6.0, -3.0))
+	look.acts.aside = Vector2.ZERO
+	look.acts.place(look)
+	assert_eq(look.acts.off_px, Vector2.ZERO)
+
+
 func test_solo_papo_works_at_the_raft_beside_you() -> void:
 	var shell := rig.shell()
 	var papo := await _with(shell, PAPO, Vector2(-30.0, 0.0))

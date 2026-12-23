@@ -78,6 +78,7 @@ var _row: DrawnGlide = null
 var life: SoldierLife = null
 var run_dust: RunDust = null
 var rope_to: Vector2 = Vector2.INF
+var _leads: PlayerBody = null
 var _out: Vector2 = Vector2.ZERO
 var _rowed_in_s: float = INF
 var _on_sand: bool = false
@@ -143,6 +144,10 @@ func _draw_soldier(creature: Creature, delta: float) -> void:
 	position = (_walk.follow(creature.position, delta) if _walk != null else Vector2.ZERO) + _out.round()
 	if life != null:
 		var captive := CaptiveLook.led_by(creature, LEASH_TILES)
+		if captive == null and creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and _leads.movement_state == MovementStep.Move.DRAGGED:
+			# The squad leaves with the one it holds: the rope stays till they sit in the boat.
+			captive = _leads
+		_leads = captive
 		life.step(delta, creature, creature.global_position + position, captive.global_position - creature.global_position if captive != null else Vector2.ZERO)
 		facing = life.life.facing
 		pose = PlayerPose.Pose.STANDING if not facing.moving() else (PlayerPose.Pose.RUN if life.life.running() else PlayerPose.Pose.WALK)

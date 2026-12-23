@@ -21,6 +21,8 @@ const SEA_MARGIN_PX: float = 640.0
 ## due the old ground stays cut when none comes.
 const ASK_EVERY_S: float = 0.1
 const LOST_S: float = 1.0
+## An island come to less than this long ago stands as its clock says: a tide that turned before is drawn turned.
+const HERE_S: float = 1.0
 
 ## What is drawn now; its art key, size and masks are read through the fields below.
 var paint: TerrainPaint = null
@@ -61,6 +63,9 @@ var _task: int = -1
 var _held: TerrainPaint = null
 var _asked_s: float = 0.0
 var _due_s: float = 0.0
+# Seconds since this island's ground is drawn, and whether the change under way is drawn as it is at once.
+var _here_s: float = 0.0
+var _at_once: bool = false
 
 @onready var _sea: Polygon2D = $Sea
 ## Its material fills the ground's keys (ground.gdshader); Dune and Plain share it, and Brush has one that
@@ -82,6 +87,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_here_s += delta
 	_follow()
 	_creep_on(delta)
 
@@ -116,9 +122,15 @@ func _take_work() -> void:
 func _reveal() -> void:
 	var done: TerrainPaint = _held
 	_held = null
+	if done.sunk.is_empty() and done.risen.is_empty() and not _at_once:
+		# Not the sea's doing (a rotten plate that gave way): the edge under way goes on.
+		_show(done)
+		creep.forget(_shore, done.changed.get(&"Shore", []))
+		creep.forget(_brush, done.changed.get(&"Brush", []))
+		return
 	creep.finish()
 	_show(done)
-	if is_inside_tree():
+	if is_inside_tree() and not _at_once:
 		creep.begin(TideCreep.Way.UNCOVER, done.risen, done.grid, grid_size)
 
 
@@ -161,7 +173,7 @@ func _follow() -> void:
 	if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
 		_take_work()
 		# Foreseen, or nothing for the edge to run over: at once.
-		if creep.way == TideCreep.Way.COVER or _held.sunk.is_empty() or _held.sunk_deep:
+		if _at_once or creep.way == TideCreep.Way.COVER or _held.sunk.is_empty() or _held.sunk_deep:
 			_reveal()
 		else:
 			creep.begin(TideCreep.Way.COVER, _held.sunk, paint.grid, grid_size)
@@ -178,6 +190,9 @@ func _follow() -> void:
 
 func _build(source: Node, grid: GridTerrain) -> void:
 	var started: int = Time.get_ticks_usec()
+	if grid != _grid:
+		_here_s = 0.0
+	_at_once = _here_s < HERE_S
 	_grid = grid
 	_grid_cells = grid.cells.size()
 	_grid_revision = grid.revision

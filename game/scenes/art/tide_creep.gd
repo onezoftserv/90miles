@@ -117,6 +117,16 @@ func advance(delta: float) -> bool:
 	return false
 
 
+## `cells` of `layer` have been drawn anew while the edge runs: what was put by of them is old.
+func forget(layer: TileMapLayer, drawn: Array) -> void:
+	var index: int = _late.find(layer)
+	for cell: Vector2i in drawn:
+		if index >= 0 and index < _waiting.size():
+			_waiting[index].erase(cell)
+		if layer == _brush:
+			_bushes.erase(cell)
+
+
 ## Where the edge stands now, 0 to 1, for a turn the clock foresees.
 func set_level(to: float) -> void:
 	level = clampf(to, 0.0, 1.0)

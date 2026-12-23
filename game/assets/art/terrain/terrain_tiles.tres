@@ -78,6 +78,7 @@ texture = ExtResource("2_egkv3")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6ajxl"]
 texture = ExtResource("3_wlbx1")
+use_texture_padding = false
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0

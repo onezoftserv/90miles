@@ -30,6 +30,8 @@ var held_frame: int = 0
 var hands_full: bool = false
 ## How far the figure is drawn from its place (whole pixels), and how that ends.
 var aside: Vector2 = Vector2.ZERO
+## How far this frame's drawing was moved for it: what else is in its hands goes along (HeldLight).
+var off_px: Vector2 = Vector2.ZERO
 ## The dominoes' table it sits at, and how far it has come to its seat there.
 var table: DominoTable = null
 var _seat: Vector2 = Vector2.ZERO
@@ -78,11 +80,13 @@ func drawn_at(body: PlayerBody) -> Vector2:
 
 ## Puts the figure where it is drawn, after the look's own frame.
 func place(look: PlayerLook) -> void:
+	off_px = Vector2.ZERO
 	if aside == Vector2.ZERO:
 		look.shadow.position = PersonLife.SHADOW
 		return
 	# It is the rope that brings them in, whatever else moves the look off its body meanwhile.
 	var off: Vector2 = aside - (look.position.round() if _haul_age_s < _haul_s else Vector2.ZERO)
+	off_px = off
 	look.sprite.position += off
 	look.shadow.position = PersonLife.SHADOW + Vector2(off.x, 0.0 if captive.seated else off.y)
 

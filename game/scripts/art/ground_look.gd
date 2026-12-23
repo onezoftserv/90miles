@@ -16,6 +16,15 @@ static func is_water(node: Node, at: Vector2) -> bool:
 	return TerrainQuery.is_water(terrain_at(node, at))
 
 
+## How many px lower than on dry ground a body at `at` is drawn: 0 out of the water, WaterTuning.SWIM_SINK where it
+## swims; a player who wades beside it stands as deep.
+static func sink_at(node: Node, at: Vector2) -> int:
+	var session := CoopSession.of(node)
+	if session == null or session.terrain == null:
+		return 0
+	return WadeDepth.sink_at(session.terrain, session.to_local(at), WaterTuning.standard())
+
+
 ## Ground a body can stand on.
 static func is_dry(node: Node, at: Vector2) -> bool:
 	var ground: DataEnums.Terrain = terrain_at(node, at)

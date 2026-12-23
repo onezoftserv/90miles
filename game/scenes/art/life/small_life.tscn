@@ -25,6 +25,15 @@ script = ExtResource("3_flutters")
 z_index = -1
 z_as_relative = false
 
+[node name="Dragonflies" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("3_flutters")
+dragon = true
+
+[node name="Shadows" type="Node2D" parent="Dragonflies"]
+z_index = -1
+z_as_relative = false
+
 [node name="PassingFlock" type="Node2D" parent="."]
 z_index = 9
 script = ExtResource("4_flock")

@@ -253,6 +253,32 @@ func test_every_phrase_of_the_quick_chat_has_a_gesture() -> void:
 	NetManager.leave()
 
 
+func test_whoever_crouches_makes_no_gesture_with_a_phrase() -> void:
+	NetManager.start_solo()
+	var session := _session()
+	var look := session.body(1).get_node(^"Look") as PlayerLook
+	look.step(STEP_S)
+	look.pose = PlayerPose.Pose.CROUCH
+	var before: Vector2 = look.bounce.scale(28.0)
+	for id: StringName in ChatGesture.ACTS:
+		look.acts.chat.begin(id, look)
+		assert_eq(look.bounce.hop_px(), 0.0, "%s: no hop out of the brush" % id)
+		assert_eq(look.acts.chat.step(STEP_S), 0.0, "%s: no shake" % id)
+	assert_eq(look.bounce.scale(28.0), before)
+	NetManager.leave()
+
+
+func test_one_who_waits_hidden_turns_to_nobody() -> void:
+	var hides := (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate() as NpcBody
+	hides.setup(GameState.content.get_entry(&"npcs", &"el_chino") as NpcData, null)
+	add_child_autofree(hides)
+	hides.set_process(false)
+	_player(hides.global_position + Vector2(-20.0, 0.0))
+	for i: int in 120:
+		hides.step(STEP_S)
+	assert_eq(hides.life.animation, &"crouch_down", "he gives nobody away")
+
+
 # --- things that weigh -----------------------------------------------------------------------------
 
 func _session() -> CoopSession:
@@ -310,6 +336,109 @@ func test_a_find_is_hauled_alone_carried_by_two_and_drops() -> void:
 	assert_signal_emit_count(cask.look, "set_down", 1, "two who let go set it down too, and once")
 	assert_eq(cask.icon.position, HeavyLoad.ICON_OFFSET, "not a pixel over the sand")
 	NetManager.leave()
+
+
+func test_a_find_one_let_go_of_only_settles() -> void:
+	NetManager.start_solo()
+	var session := _session()
+	var drum := HeavyLoad.create(&"wreck_drum", Vector2(120.0, 120.0), null)
+	session.add_child(drum)
+	drum.look.set_process(false)
+	drum.carriers = [1] as Array[int]
+	drum.look.step(STEP_S)
+	var from: float = drum.icon.position.y
+	assert_gt(from, HeavyLoad.ICON_OFFSET.y, "hauled alone it is on the ground")
+	drum.carriers = [] as Array[int]
+	for i: int in 20:
+		drum.look.step(STEP_S)
+		assert_between(drum.icon.position.y, HeavyLoad.ICON_OFFSET.y, from, "it never jumps up out of a lone carrier's hands")
+	assert_eq(drum.icon.position, HeavyLoad.ICON_OFFSET)
+	NetManager.leave()
+
+
+func test_the_rope_stays_while_whoever_pulls_stands_and_is_never_a_captives() -> void:
+	NetManager.start_solo()
+	var session := _session()
+	session.call(&"_add_player", 2)
+	var hurt := session.body(1)
+	var mate := session.body(2)
+	_still(mate)
+	hurt.global_position = Vector2(100.0, 100.0)
+	mate.global_position = Vector2(112.0, 100.0)
+	var look := hurt.get_node(^"Look") as PlayerLook
+	hurt.downed = true
+	hurt.movement_state = MovementStep.Move.DRAGGED
+	hurt.drag_handle.dragger = mate
+	for i: int in 20:
+		hurt.global_position.x += 0.5
+		mate.global_position.x += 0.5
+		look.step(STEP_S)
+	assert_eq(look.pose, PlayerPose.Pose.DRAGGED)
+	assert_same(look.acts.drag.puller, mate)
+	for i: int in 40:
+		look.step(STEP_S)
+	assert_same(look.acts.drag.puller, mate, "they stand a moment, still holding on")
+	assert_eq(look.acts.drag.tug, Vector2.ZERO, "and nothing comes on")
+	# A captive who is down is the soldier's to drag, whoever stands that way.
+	hurt.drag_handle.dragger = null
+	hurt.captive = true
+	for i: int in 20:
+		hurt.global_position.x += 0.5
+		look.step(STEP_S)
+	assert_null(look.acts.drag.puller, "no teammate has that rope")
+	hurt.captive = false
+	hurt.movement_state = MovementStep.Move.WALK
+	look.step(STEP_S)
+	assert_null(look.acts.drag.puller, "let go")
+	NetManager.leave()
+
+
+func test_a_soldier_who_leaves_with_a_captive_keeps_the_rope() -> void:
+	NetManager.start_solo()
+	var session := _session()
+	var caught := session.body(1)
+	caught.global_position = Vector2(100.0, 100.0)
+	caught.captive = true
+	caught.movement_state = MovementStep.Move.DRAGGED
+	var soldiers: Array[Creature] = []
+	for i: int in 2:
+		var soldier := Creature.make(GameState.content.get_entry(&"creatures", &"shore_soldier") as CreatureData)
+		session.add_child(soldier)
+		soldier.set_physics_process(false)
+		soldier.position = Vector2(112.0, 100.0 + 8.0 * i)
+		soldiers.append(soldier)
+	var looks: Array[SquadLook] = []
+	for soldier: Creature in soldiers:
+		looks.append(soldier.get_node(^"SquadLook") as SquadLook)
+		looks[looks.size() - 1].set_process(false)
+	soldiers[0].state_id = SearchCapture.State.ESCORT
+	soldiers[1].state_id = SearchCapture.State.SEARCH
+	for look: SquadLook in looks:
+		look.step(STEP_S)
+	assert_ne(looks[0].rope_to, Vector2.INF)
+	# The squad calls it a day with the captive still on their feet.
+	for index: int in 2:
+		soldiers[index].state_id = SearchCapture.State.RETURN
+		looks[index].step(STEP_S)
+	assert_ne(looks[0].rope_to, Vector2.INF, "the one who led them still does")
+	assert_eq(looks[1].rope_to, Vector2.INF, "and nobody else")
+	caught.movement_state = MovementStep.Move.WALK
+	looks[0].step(STEP_S)
+	assert_eq(looks[0].rope_to, Vector2.INF, "in the boat, no rope")
+	NetManager.leave()
+
+
+func test_the_party_aboard_cheers_whoever_comes_back_and_nobody_the_sea_keeps() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 60.0)
+	var spot: Vector2 = crossing.deck_center()
+	for back: bool in [true, false]:
+		var mate := AboardLife.new(&"papo", _frames())
+		crossing._states[2] = Crossing.Rider.IN_WATER
+		mate.step(STEP_S, crossing, 0, spot, true)
+		assert_eq(mate.life.asked, BodyGesture.USE, "an arm out to them")
+		crossing._states[2] = Crossing.Rider.ABOARD if back else Crossing.Rider.DEAD
+		mate.step(STEP_S, crossing, 0, spot, true)
+		assert_eq(mate.life.asked, BodyGesture.CHEER if back else &"", "back: %s" % back)
 
 
 # --- the dominoes' table ---------------------------------------------------------------------------

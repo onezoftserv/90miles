@@ -203,7 +203,9 @@ func step(delta: float, threats: PackedVector3Array, players: PackedVector2Array
 			_sand_s = -1.0
 		queue_redraw()
 	var went: float = (position + beats.place).distance_to(was)
-	_strides += went / kind.stride_px if kind.stride_px > 0.0 else delta * WALK_FPS
+	# At a run no more pictures a second than any animal shows; at its own walk each step is a step.
+	var most: float = _tuning.max_step_fps * delta if state in [State.FLEE, State.LEAVE] else INF
+	_strides += minf(went / kind.stride_px, most) if kind.stride_px > 0.0 else delta * WALK_FPS
 	_pose()
 
 
@@ -252,8 +254,13 @@ func _idle(delta: float, threats: PackedVector3Array, players: PackedVector2Arra
 			_stepping = true
 		return
 	if position != home:
+		var back: Vector2 = position.move_toward(home, step_px)
+		for player: Vector2 in players:
+			if shy_px > 0.0 and player.distance_to(back) < shy_px:
+				# Somebody stands in its way home: it waits where it is.
+				return
 		_facing = home - position
-		position = position.move_toward(home, step_px)
+		position = back
 		_stepping = true
 		return
 	beats.step(delta, kind)
@@ -292,7 +299,8 @@ func _flee(delta: float) -> void:
 	if kind.escape == WildlifeKind.Escape.FLY:
 		position += flee_dir * step_px * (OUT_SPEED if t >= 1.0 else 1.0)
 		_lift = _sea_lift() + roundf(kind.flee_lift_px * (1.0 - (1.0 - t) * (1.0 - t)))
-		if t < 1.0 or (_in_picture() and _state_s < kind.flee_s + OUT_S):
+		# Neither the bird, high over its place, nor its shadow is seen to go.
+		if t < 1.0 or ((_in_picture() or _in_picture(sprite.position)) and _state_s < kind.flee_s + OUT_S):
 			return
 	else:
 		var dig_from: float = maxf(kind.flee_s - kind.burrow_s, 0.0)
@@ -361,8 +369,9 @@ func _enter(next: State) -> void:
 			_hours_s = 0.0
 
 
-func _in_picture() -> bool:
-	return is_inside_tree() and get_viewport_rect().grow(EDGE_PX).has_point(get_global_transform_with_canvas().origin)
+# Whether the point `at` from its place is in the picture, or nearly.
+func _in_picture(at: Vector2 = Vector2.ZERO) -> bool:
+	return is_inside_tree() and get_viewport_rect().grow(EDGE_PX).has_point(get_global_transform_with_canvas() * at)
 
 
 # How far off its spot the edge of the picture is, on the nearer side; zero when its spot is out of it.

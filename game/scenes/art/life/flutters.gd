@@ -1,7 +1,7 @@
 class_name Flutters
 extends LifePart
-## la-tierra-viva: the butterflies of an island's flowers and the dragonflies over its sweet water and its
-## pools. A butterfly sits on a flower with its wings shut, opens them once, and goes to another, up and
+## la-tierra-viva: the butterflies of an island's flowers, or (`dragon`) the dragonflies over its sweet water
+## and its pools: a node a kind, so each fades in and out with its own hours. A butterfly sits on a flower with its wings shut, opens them once, and goes to another, up and
 ## down in the air; one a player walks up to leaves early. A dragonfly hangs in the air and darts. Each
 ## keeps its shadow under it (the `Shadows` child, under whoever walks). Never the look of an item: a few
 ## pixels that do not stay where they are.
@@ -22,8 +22,11 @@ const HOP_TILES: float = 7.0
 const AIR_PACE: float = 24.0
 
 
+## Dragonflies, not butterflies.
+@export var dragon: bool = false
+
+
 class Flyer:
-	var dragon: bool = false
 	var row: int = 0
 	var home: Vector2 = Vector2.ZERO
 	var from: Vector2 = Vector2.ZERO
@@ -41,11 +44,10 @@ class Flyer:
 
 var flyers: Array[Flyer] = []
 
-var _perches: Dictionary[bool, PackedVector2Array] = {}
+var _perches: PackedVector2Array = PackedVector2Array()
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _shown: Array[Flyer] = []
 var _busy: bool = false
-var _hours: Dictionary[bool, bool] = {false: true, true: true}
 
 @onready var _shadows: Node2D = $Shadows
 
@@ -60,19 +62,12 @@ func lay(ground: LifeGround) -> void:
 	_perches.clear()
 	if ground == null:
 		return
-	_dice.seed = ground.key + 1
-	_lay_kind(ground, ground.flowers, false, 0xB7F1)
-	_lay_kind(ground, ground.pools, true, 0xD4A9)
-
-
-func _lay_kind(ground: LifeGround, cells: Array[Vector2i], dragon: bool, salt: int) -> void:
-	var perches := PackedVector2Array()
+	_dice.seed = ground.key + (3 if dragon else 1)
+	var cells: Array[Vector2i] = ground.pools if dragon else ground.flowers
 	for cell: Vector2i in cells:
-		perches.append(LifeGround.centre(cell))
-	_perches[dragon] = perches
-	for cell: Vector2i in ground.scatter(cells, tuning.flutter_block_tiles, tuning.flutter_share, salt):
+		_perches.append(LifeGround.centre(cell))
+	for cell: Vector2i in ground.scatter(cells, tuning.flutter_block_tiles, tuning.flutter_share, 0xD4A9 if dragon else 0xB7F1):
 		var flyer := Flyer.new()
-		flyer.dragon = dragon
 		flyer.row = posmod(TerrainArt.mix32(ground.key ^ (cell.x * 31 + cell.y)), 2)
 		flyer.home = LifeGround.centre(cell)
 		flyer.at = flyer.home
@@ -83,9 +78,7 @@ func _lay_kind(ground: LifeGround, cells: Array[Vector2i], dragon: bool, salt: i
 
 
 func wanted(seen: LifeSeen) -> bool:
-	_hours[false] = tuning.butterfly_phases.has(seen.phase)
-	_hours[true] = tuning.dragonfly_phases.has(seen.phase)
-	return not seen.rough and (_hours[false] or _hours[true])
+	return not seen.rough and (tuning.dragonfly_phases if dragon else tuning.butterfly_phases).has(seen.phase)
 
 
 func pace() -> float:
@@ -97,7 +90,7 @@ func advance(delta: float, seen: LifeSeen) -> bool:
 	_busy = false
 	var shown: Array[Flyer] = []
 	for flyer: Flyer in flyers:
-		if not seen.near_view(flyer.at) or not _hours[flyer.dragon]:
+		if not seen.near_view(flyer.at):
 			continue
 		shown.append(flyer)
 		changed = _step(flyer, delta, seen) or changed
@@ -129,7 +122,7 @@ func _travel(flyer: Flyer) -> void:
 	flyer.at = flyer.from.lerp(flyer.to, share_of)
 	# Up from the flower, along, and down on the next; a butterfly is never on a straight line.
 	var lift: float = minf(minf(share_of, 1.0 - share_of) * flyer.lasts_s * 3.0, 1.0)
-	if flyer.dragon:
+	if dragon:
 		flyer.height = HEIGHT_PX
 	else:
 		flyer.height = lerpf(PERCH_PX, HEIGHT_PX + 4.0 * sin(flyer.phase_s * 5.3), lift)
@@ -140,7 +133,7 @@ func _travel(flyer: Flyer) -> void:
 
 
 func _frame(flyer: Flyer) -> int:
-	if flyer.dragon:
+	if dragon:
 		return floori(flyer.phase_s * WING_FPS) % 2
 	if flyer.flying:
 		return floori(flyer.phase_s * WING_FPS) % 2
@@ -149,20 +142,19 @@ func _frame(flyer: Flyer) -> int:
 
 
 func _rest(flyer: Flyer) -> void:
-	var rest: Vector2 = tuning.dragonfly_rest_s if flyer.dragon else tuning.butterfly_rest_s
+	var rest: Vector2 = tuning.dragonfly_rest_s if dragon else tuning.butterfly_rest_s
 	flyer.flying = false
 	flyer.clock_s = 0.0
 	flyer.lasts_s = _dice.randf_range(rest.x, rest.y)
-	flyer.height = HEIGHT_PX if flyer.dragon else PERCH_PX
+	flyer.height = HEIGHT_PX if dragon else PERCH_PX
 
 
 # To another perch of its kind near its home; the farthest of a few from a scare.
 func _fly(flyer: Flyer, scare: Vector2) -> void:
-	var perches: PackedVector2Array = _perches[flyer.dragon]
 	var goal: Vector2 = flyer.home
 	var best: float = -1.0
 	for attempt: int in 10:
-		var at: Vector2 = perches[_dice.randi_range(0, perches.size() - 1)]
+		var at: Vector2 = _perches[_dice.randi_range(0, _perches.size() - 1)]
 		if at.distance_to(flyer.home) > HOP_TILES * LifeGround.TILE or at.distance_to(flyer.at) < 12.0:
 			continue
 		var far: float = at.distance_to(scare) if scare != Vector2.INF else _dice.randf()
@@ -177,8 +169,8 @@ func _fly(flyer: Flyer, scare: Vector2) -> void:
 	flyer.side = 1.0 if goal.x >= flyer.at.x else -1.0
 	flyer.flying = true
 	flyer.clock_s = 0.0
-	var pace_px: float = tuning.dragonfly_px_s if flyer.dragon else tuning.butterfly_px_s
-	flyer.lasts_s = maxf(flyer.from.distance_to(goal) / pace_px, 0.4 if flyer.dragon else 1.4)
+	var pace_px: float = tuning.dragonfly_px_s if dragon else tuning.butterfly_px_s
+	flyer.lasts_s = maxf(flyer.from.distance_to(goal) / pace_px, 0.4 if dragon else 1.4)
 
 
 static func _drawn(flyer: Flyer) -> Vector2:
@@ -188,16 +180,16 @@ static func _drawn(flyer: Flyer) -> Vector2:
 func _draw() -> void:
 	var tint := Color(1.0, 1.0, 1.0, faded(1.0))
 	for flyer: Flyer in _shown:
-		var size: Vector2 = Vector2(DRAGONFLY if flyer.dragon else BUTTERFLY)
-		var art: Texture2D = tuning.dragonfly_art if flyer.dragon else tuning.butterfly_art
+		var size: Vector2 = Vector2(DRAGONFLY if dragon else BUTTERFLY)
+		var art: Texture2D = tuning.dragonfly_art if dragon else tuning.butterfly_art
 		var spot := Rect2(_drawn(flyer) - (size / 2.0).floor(), size)
-		if flyer.dragon and flyer.side < 0.0:
+		if dragon and flyer.side < 0.0:
 			spot.size.x = -size.x
-		draw_texture_rect_region(art, spot, Rect2(Vector2(float(flyer.frame), 0.0 if flyer.dragon else float(flyer.row)) * size, size), tint)
+		draw_texture_rect_region(art, spot, Rect2(Vector2(float(flyer.frame), 0.0 if dragon else float(flyer.row)) * size, size), tint)
 
 
 func _draw_shadows() -> void:
 	var colour := Color(SHADOW, faded(SHADOW_ALPHA))
 	for flyer: Flyer in _shown:
 		if flyer.height > PERCH_PX:
-			_shadows.draw_rect(Rect2((flyer.at + Vector2(-1.0, 3.0)).round(), Vector2(4.0 if flyer.dragon else 3.0, 1.0)), colour)
+			_shadows.draw_rect(Rect2((flyer.at + Vector2(-1.0, 3.0)).round(), Vector2(4.0 if dragon else 3.0, 1.0)), colour)

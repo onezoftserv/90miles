@@ -115,3 +115,16 @@ func test_the_foam_source_has_no_texture_padding() -> void:
 		assert_not_null(source, "shore source %d" % id)
 		if source != null:
 			assert_false(source.use_texture_padding, "the shore shader steps whole tiles along source %d" % id)
+
+
+## la-tierra-viva: the brush shader knows a bush on its own by the sheet's width, which Godot's padded copy changes.
+func test_the_brush_source_has_no_texture_padding() -> void:
+	var tile_set: TileSet = _tile_set("res://assets/art/terrain/terrain_tiles.tres")
+	var found: bool = false
+	for index: int in tile_set.get_source_count():
+		var source := tile_set.get_source(tile_set.get_source_id(index)) as TileSetAtlasSource
+		if source != null and source.texture.resource_path.ends_with("/brush.png"):
+			found = true
+			assert_false(source.use_texture_padding)
+			assert_eq(source.texture.get_width(), 64, "LONE_SHEET_PX in brush.gdshader")
+	assert_true(found)

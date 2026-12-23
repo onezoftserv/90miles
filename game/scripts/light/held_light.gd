@@ -67,7 +67,7 @@ func step(delta: float) -> void:
 	_way = Facing.way_of(_look.facing_way())
 	visible = PlayerPose.shows_body(_look.pose) and not PlayerPose.lies(_look.pose) and _look.sprite.visible
 	show_behind_parent = _way == Vector2i.UP
-	position = hand()
+	position = hand() + _look.acts.off_px
 	var now: Array = [_way, blown(), flame_frame()]
 	if now != _shown:
 		_shown = now

@@ -230,11 +230,15 @@ func _reached(before: TerrainPaint) -> Dictionary[Vector2i, bool]:
 		var was: int = before.grid.cells.get(cell, -1)
 		if was != grid.cells[cell]:
 			_grow(cell, REACH, found)
+			if was >= 0 and TerrainQuery.under_deck(was):
+				# A plate that gave way is no tide.
+				continue
 			var wet: bool = TerrainQuery.is_water(grid.cells[cell])
 			if wet and was >= 0 and not TerrainQuery.is_water(was):
 				sunk.append(cell)
 				sunk_deep = sunk_deep or grid.cells[cell] == DataEnums.Terrain.DEEP
-			elif not wet and TerrainQuery.is_water(was):
+			elif not wet and TerrainQuery.is_water(was) and was != DataEnums.Terrain.DEEP:
+				# (The cave's chamber comes out of the deep on its own, with no sea beside it.)
 				risen.append(cell)
 	return found
 

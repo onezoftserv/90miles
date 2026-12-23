@@ -55,6 +55,7 @@ func _come_alive() -> void:
 	var look := NpcLookData.of(data.id)
 	if look != null and not look.waits_in.is_empty():
 		life.rest_in(look.waits_in)
+		life.notices = false
 	PersonVoice.hear_calls(self, life.speak)
 
 

@@ -3,23 +3,26 @@ extends Node2D
 ## la-tierra-viva: the dolphin pod of a sighting, one dolphin at a time (the child of its RouteSightingLook):
 ## each comes up nose first, shows its back and its tail going forward, and is under for a while, with the
 ## ring it leaves; then it comes up farther on, and the pod turns back under the water. The pictures are the
-## pod sheet's first dolphin, its three poses. The pod comes by coming up and leaves by staying under.
+## pod sheet's left dolphin, its first three poses. The pod comes by coming up and leaves by staying under.
 
 ## The poses in the order a dolphin shows them: the sheet's frame, and seconds.
 const POSES: Array[int] = [0, 1, 2]
 const POSE_S: Array[float] = [0.25, 0.35, 0.25]
 const UP_S: float = 0.85
 const CYCLE_S: float = 2.5
-const CELL: float = 16.0
+## The left dolphin of a frame, whole: the next column is the other one's.
+const CELL: Vector2 = Vector2(31.0, 28.0)
 ## How far one goes while it is up, and where its comings-up start on the way out and back, in its lane.
 const RUN_PX: float = 10.0
 const STARTS: Array[float] = [-12.0, -2.0, 12.0, 2.0]
 const WAYS: Array[float] = [1.0, 1.0, -1.0, -1.0]
-## Each dolphin: its lane from the pod's middle, and seconds after the first. None ever leaves the 48x16 px
-## the sheet's pod had, which lie wholly on water (SightingArt.shift_for).
+## Each dolphin: its lane from the pod's middle, and seconds after the first. None ever leaves the 64x28 px
+## the sheet's pod has, which lie wholly on water (SightingArt.shift_for).
 const LANES: Array[Vector2] = [Vector2(-4.0, 0.0), Vector2(0.0, -7.0), Vector2(4.0, -3.0)]
 const AFTER_S: Array[float] = [0.0, 0.85, 1.7]
 const RING: Vector2i = Vector2i(14, 5)
+## Where a ring opens from a dolphin's middle: on the sheet's water line, its row 24.
+const RING_AT: Vector2 = Vector2(-7.0, 8.0)
 const RING_S: float = 0.6
 const RINGS: int = 3
 ## In place already for whoever lands in the middle of its hour.
@@ -98,7 +101,7 @@ func _draw() -> void:
 		var at := Vector2(one.x, one.y)
 		if what >= 1 and what <= 3:
 			var texture: Texture2D = frames.get_frame_texture(SightingArt.POD_SWIM, POSES[what - 1])
-			draw_texture_rect_region(texture, Rect2(at - Vector2(CELL, CELL) / 2.0, Vector2(CELL * signf(one.z), CELL)), Rect2(0.0, 0.0, CELL, CELL))
+			draw_texture_rect_region(texture, Rect2(at - (CELL / 2.0).floor(), Vector2(CELL.x * signf(one.z), CELL.y)), Rect2(Vector2.ZERO, CELL))
 		elif what >= 4:
 			var ring_art: Texture2D = SmallLifeTuning.standard().ring_art
-			draw_texture_rect_region(ring_art, Rect2(at + Vector2(-7.0, 2.0), Vector2(RING)), Rect2(Vector2(float((what - 4) * RING.x), float(RING.y)), Vector2(RING)), Color(1.0, 1.0, 1.0, 0.75))
+			draw_texture_rect_region(ring_art, Rect2(at + RING_AT, Vector2(RING)), Rect2(Vector2(float((what - 4) * RING.x), float(RING.y)), Vector2(RING)), Color(1.0, 1.0, 1.0, 0.75))
