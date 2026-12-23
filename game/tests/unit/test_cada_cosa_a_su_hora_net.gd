@@ -85,7 +85,7 @@ func test_a_friend_is_heard_to_sit_down_when_they_do_by_both() -> void:
 	# What a screen says goes to the one listener of its game, and here there are two games in one.
 	MenuSounds._listening = papo.menu_sounds
 	_otra_vez()
-	var reads: Array[String] = ["Yuni (anfitrión)", "Papo (mirando lo que ganó)"]
+	var reads: Array[String] = ["Yuni (hospeda)", "Papo (mirando lo que ganó)"]
 	assert_true(await shells.wait(func() -> bool: return _rows() == reads), "the host sees he still reads")
 	await wait_seconds(TUNING.seat_after_s + TUNING.look_after_s + 0.4)
 	assert_eq(ears[host].ids.count(&"seat_in"), 0, "and hears nobody sit down")

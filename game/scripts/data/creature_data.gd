@@ -473,8 +473,8 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 func theft_tip(locale: String, way: int = 0) -> String:
 	var at: int = posmod(way, theft_tip_ways()) if theft_tip_ways() > 0 else 0
 	if at == 0:
-		return theft_tip_en if locale.begins_with("en") else theft_tip_es
-	return theft_tip_more[(at - 1) * 2 + (1 if locale.begins_with("en") else 0)]
+		return Habla.both(theft_tip_es, theft_tip_en, locale)
+	return Habla.of_pair(theft_tip_more.slice((at - 1) * 2, at * 2), locale)
 
 
 ## How many ways the tip has; 0 with none.

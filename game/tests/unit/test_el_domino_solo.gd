@@ -248,7 +248,7 @@ func test_solo_alone_by_the_fire_nobody_plays() -> void:
 	_deal(shell)
 	assert_eq(keeper.state_of(1), S.AWAKE, "on their feet")
 	assert_eq(keeper.last_note, N.TABLE_NOBODY)
-	assert_eq(keeper.overlay.line_shown(), "Pa' jugar dominó hace falta con quién. Solo no se juega.")
+	assert_eq(keeper.overlay.line_shown(), "Pa' jugar dominó hace falta con quién. A solas no se juega.")
 	assert_eq(shell.session.body(1).inventory.count_id(DOMINOES), 1, "the box stays in the bag")
 
 

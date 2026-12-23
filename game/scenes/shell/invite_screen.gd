@@ -13,9 +13,9 @@ const STEPS: String = "1. Abre la página de tu router en el navegador (suele se
 ## when it has no address of its own to show.
 const USUAL_ROUTER: String = "192.168.1.1"
 const THIS_COMPUTER: String = "esta computadora"
-const HELP: String = "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede un amigo: hay casas donde no se puede."
+const HELP: String = "Si Windows pregunta por la red, dale permiso al juego. ¿No entra nadie? Que hospede alguien más: hay casas donde no se puede."
 const ASKS: String = "Tu IP pública"
-const COPIED: String = "Copiada. Mándasela a tu amigo: la pega entera en «Unirse»."
+const COPIED: String = "Copiada. Mándasela a tu gente: se pega entera en «Unirse»."
 const BLANK: String = "Escribe tu IP pública, la que sale al buscar «cuál es mi IP»."
 const WRONG: String = "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 const INSIDE: String = "Esa dirección solo sirve dentro de tu casa. Busca «cuál es mi IP»."
@@ -29,7 +29,7 @@ const ROUTER_LINES: Dictionary[int, String] = {
 	RouterPort.State.OPEN: "Abierto. Copia la invitación y mándala. Se cierra cuando acabe la partida.",
 	RouterPort.State.NO_ROUTER: "El router no contesta: puede que tenga eso apagado (se llama UPnP). A mano:",
 	RouterPort.State.REFUSED: "El router dijo que no. A mano:",
-	RouterPort.State.SHARED: "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede un amigo.",
+	RouterPort.State.SHARED: "Tu compañía de internet comparte una misma dirección entre varias casas. Desde aquí no se puede: que hospede alguien más.",
 }
 const OPEN_BLIND: String = "Abierto, pero el router no dice tu IP pública. Busca en internet «cuál es mi IP» y escríbela aquí."
 const ERROR_STYLE: StringName = &"ErrorLabel"

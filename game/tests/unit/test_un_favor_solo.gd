@@ -89,6 +89,17 @@ func test_solo_the_second_plea_is_heard_and_turned_down() -> void:
 	assert_false(body.captive, "in play")
 
 
+# cada-tabla-su-aleta: the same with a car that the sea took behind them.
+func test_solo_the_second_plea_is_answered_after_the_sea_took_the_car() -> void:
+	await _let_go_once()
+	await _go_on()
+	shell.session.run_record.set_flag(&"almendron_a_bordo")
+	shell.session.run_record.set_flag(&"almendron_hundido")
+	await _capture()
+	assert_true(lines.has(&"captura_suelta_no_singular"))
+	assert_false(lines.has(&"captura_return_singular"), "one goodbye, not two")
+
+
 func test_solo_the_letter_speaks_once_the_favour_is_spent() -> void:
 	await _let_go_once()
 	await _go_on()

@@ -283,7 +283,7 @@ func test_a_disconnected_teammate_is_marked_on_the_line() -> void:
 	_kill(session, 1)
 	_past_the_hold(hud)
 	hud.refresh()
-	assert_eq(hud.watching_label.text, "Mirando a: Papo (desconectado)")
+	assert_eq(hud.watching_label.text, "Mirando a: Papo (sin conexión)")
 
 
 func test_the_keys_step_the_view() -> void:

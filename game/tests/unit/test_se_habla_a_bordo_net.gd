@@ -97,3 +97,23 @@ func test_nobody_ashore_hears_what_is_said_at_sea() -> void:
 	assert_true(await wait_until(func() -> bool: return not said[1].is_empty(), TIMEOUT_S), "the host, who rides with him, does")
 	await wait_seconds(0.3)
 	assert_eq(said[client_id], [])
+
+
+# mijo-y-mija: a shout to whoever fell in is in their form on every deck, not in the reader's.
+func test_a_shout_to_a_woman_in_the_water_is_hers_on_a_mans_screen() -> void:
+	var sea := await _sail(true)
+	if sea.is_empty():
+		return
+	var client_id: int = sea[1].multiplayer.get_unique_id()
+	var host: CoopSession = sea[0].session()
+	host.body(1).pinta = "body_man:0:hair_0"
+	host.body(client_id).pinta = "body_woman:0:hair_6"
+	assert_false(Habla.woman, "the reader is a man")
+	sea[0]._set_state(client_id, Crossing.Rider.IN_WATER)
+	NpcKeeper.of(host).sea_talk.call_at_sea.rpc(sea[0].serial, String(PAPO), "papo_mar_borda_2")
+	assert_true(await wait_until(func() -> bool: return said[1].has("¡Eso no es parada, mija! ¡Arriba!"), TIMEOUT_S), "the host reads: %s" % [said[1]])
+	host.body(client_id).pinta = "body_man:0:hair_0"
+	Habla.woman = true
+	NpcKeeper.of(host).sea_talk.call_at_sea.rpc(sea[0].serial, String(PAPO), "papo_mar_borda_2")
+	Habla.woman = false
+	assert_true(await wait_until(func() -> bool: return said[1].has("¡Eso no es parada, mijo! ¡Arriba!"), TIMEOUT_S), "and to a man on a woman's: %s" % [said[1]])

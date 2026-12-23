@@ -39,7 +39,7 @@ text = "Co-op de prueba"
 unique_name_in_owner = true
 layout_mode = 2
 text = "127.0.0.1"
-placeholder_text = "IP del anfitrión"
+placeholder_text = "IP de quien hospeda"
 
 [node name="Buttons" type="HBoxContainer" parent="UI/Panel/Rows"]
 layout_mode = 2
@@ -63,7 +63,7 @@ text = "Solo"
 unique_name_in_owner = true
 custom_minimum_size = Vector2(232, 0)
 layout_mode = 2
-text = "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
+text = "Por internet, quien hospeda abre el puerto UDP 7777 en su router."
 autowrap_mode = 2
 
 [node name="Status" type="Label" parent="UI/Panel/Rows"]

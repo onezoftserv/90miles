@@ -259,8 +259,8 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
 	assert_true(list.detail_dimmed(1), "no tinder")
 	assert_false(list.detail_dimmed(2), "the speed-up tool is never dimmed")
-	assert_false(list.row_dimmed(0), "a build-site row is never dimmed")
-	assert_false(list.row_dimmed(1))
+	assert_false(list.row_dimmed(0), "a build-site row with something for it in the bag is not dimmed")
+	assert_false(list.row_dimmed(1), "nor the catcher, with a stick for it")
 	assert_true(list.row_dimmed(2), "a refining recipe with no grass carried is dimmed")
 	_assert_inside("for the sandbar")
 
@@ -424,6 +424,7 @@ func test_arrows_the_d_pad_the_wheel_and_the_pointer_move_the_highlight() -> voi
 
 func test_e_chooses() -> void:
 	_run()
+	body.inventory.add(&"driftwood", 1)
 	_open()
 	_tap(KEY_E)
 	assert_signal_emitted_with_parameters(hud.craft_list, SENT, [&"fire", session.get_path_to(bench)])
@@ -433,6 +434,7 @@ func test_e_chooses() -> void:
 
 func test_a_on_a_gamepad_chooses() -> void:
 	_run()
+	body.inventory.add(&"driftwood", 1)
 	_open()
 	_tap(KEY_DOWN)
 	_tap_joy(JOY_BUTTON_A)
@@ -442,6 +444,7 @@ func test_a_on_a_gamepad_chooses() -> void:
 
 func test_a_click_chooses() -> void:
 	_run()
+	body.inventory.add(&"driftwood", 1)
 	_open()
 	_click(_row_center(1))
 	assert_signal_emitted_with_parameters(hud.craft_list, SENT, [&"rain_catcher", session.get_path_to(bench)])

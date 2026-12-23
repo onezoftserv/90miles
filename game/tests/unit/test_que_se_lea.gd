@@ -237,6 +237,34 @@ func test_solo_a_mark_farther_up_the_picture_does_not_take_the_line_from_its_spe
 	assert_eq(seen[2], seen[0])
 
 
+# dos-lineas: the prompt of a palm stood right over what a friend was saying, and the player's own line, lifted
+# clear of the friend's, ended under it.
+func test_solo_a_line_lifted_over_another_goes_on_over_a_prompt_there() -> void:
+	await wait_process_frames(2)
+	var body: PlayerBody = session.body(1)
+	var friend := Node2D.new()
+	session.add_child(friend)
+	var first: SpeechBubble = session.show_bubble(friend, LINE)
+	first.set_process(false)
+	var second: SpeechBubble = await _say_at(Vector2(320.0, 250.0))
+	friend.global_position = body.global_position + Vector2(66.0, -16.0)
+	hud.prompt.set_process(false)
+	hud.prompt.set_physics_process(false)
+	hud.prompt.visible = false
+	await wait_process_frames(2)
+	first.refresh()
+	second.refresh()
+	assert_lt(_drawn(second).end.y, _drawn(first).position.y, "lifted over the friend's line")
+	hud.prompt.size = Vector2(180.0, 14.0)
+	hud.prompt.position = Vector2(320.0, _drawn(first).position.y - 16.0)
+	hud.prompt.visible = true
+	second.refresh()
+	var row: Rect2 = hud.prompt.prompt_rect()
+	assert_false(_drawn(second).intersects(row), "%s is clear of the prompt %s" % [_drawn(second), row])
+	assert_false(_drawn(second).intersects(_drawn(first)), "and of the friend's line")
+	assert_gt(_drawn(second).end.y, row.position.y - 8.0, "right over it")
+
+
 func test_solo_with_no_room_on_either_side_the_newer_line_stays_over_the_older() -> void:
 	await wait_process_frames(2)
 	var card := Panel.new()

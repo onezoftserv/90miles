@@ -82,6 +82,9 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		EffectApplier.apply(_practised(effect, actor) if medicine else effect, actor, subject)
 	if action_revives(action) and was_down and not (subject.meters.downed or subject.meters.last_stand or subject.meters.dead):
 		Practica.award(actor, DataEnums.Skill.MEDICINE, PracticaTuning.REVIVE)
+		# los-nombretes: whoever drinks in their own last stand picked nobody up.
+		if subject != actor:
+			Fechorias.tally(actor, Fechorias.Deed.RAISED)
 	elif medicine:
 		Practica.award(actor, DataEnums.Skill.MEDICINE, PracticaTuning.HEAL)
 	if action.action == ItemUseData.UseAction.EAT:

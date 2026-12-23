@@ -301,6 +301,8 @@ func _lay_box() -> void:
 	dropped = true
 	if _session == null:
 		return
+	if _session.run_record != null and not tuning.box_flag.is_empty():
+		_session.run_record.set_flag(tuning.box_flag)
 	var what: Dictionary[StringName, int] = tuning.drops_for(_session.peer_ids().size())
 	var spots: Array[Vector2i] = box_cells(flight.point, what.size())
 	var index: int = 0

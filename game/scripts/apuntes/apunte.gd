@@ -43,8 +43,8 @@ enum Perk {
 
 
 func text_for(locale: String = Habla.locale) -> String:
-	return text_en if locale.begins_with("en") and not text_en.is_empty() else text_es
+	return Habla.both(text_es, text_en, locale)
 
 
 func perk_for(locale: String = Habla.locale) -> String:
-	return perk_en if locale.begins_with("en") and not perk_en.is_empty() else perk_es
+	return Habla.both(perk_es, perk_en, locale)

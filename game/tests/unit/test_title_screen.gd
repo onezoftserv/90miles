@@ -4,7 +4,7 @@ extends GutTest
 ## "Ajustes" and "Créditos" (design D6).
 
 const TITLE_SCENE: PackedScene = preload("res://scenes/shell/title_screen.tscn")
-const LABELS: Array[String] = ["Jugar solo", "Hospedar partida", "Unirse", "Recuerdos", "Ajustes", "Controles", "Créditos", "Salir"]
+const LABELS: Array[String] = ["Jugar a solas", "Hospedar partida", "Unirse", "Recuerdos", "Ajustes", "Controles", "Créditos", "Salir"]
 
 
 func _title() -> TitleScreen:
@@ -38,12 +38,12 @@ func test_focus_describes_the_option() -> void:
 func test_each_button_asks_the_shell_for_its_screen() -> void:
 	var title := _title()
 	watch_signals(title)
-	# Re-pinned 2026-12-12 (oficio-cierto): "Jugar solo" asks the oficio first (test_oficio_cierto_solo.gd).
+	# Re-pinned 2026-12-12 (oficio-cierto): "Jugar a solas" asks the oficio first (test_oficio_cierto_solo.gd).
 	var expected: Array[String] = ["", "host_requested", "join_requested", "recuerdos_requested", "settings_requested", "controls_requested", "credits_requested", "quit_requested"]
 	for i: int in expected.size():
 		title.buttons()[i].pressed.emit()
 		if i == 0:
-			assert_not_null(title.oficio_screen, "Jugar solo opens the oficio window")
+			assert_not_null(title.oficio_screen, "Jugar a solas opens the oficio window")
 			assert_signal_not_emitted(title, "solo_requested", "and asks for no run yet")
 			title.oficio_screen.close()
 			continue

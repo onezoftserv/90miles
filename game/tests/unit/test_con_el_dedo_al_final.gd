@@ -144,6 +144,25 @@ func test_a_guest_waits_with_the_whole_width() -> void:
 	assert_eq(FingerChecks.slips(screen), PackedStringArray())
 
 
+# al-bote: the host opened another run while a friend still reads.
+func test_a_friend_who_still_reads_has_the_way_to_the_boat_under_a_finger() -> void:
+	for language: String in ["es", "en"]:
+		var frame := _frame(PHONE_WITH_NO_BARS)
+		Habla.set_locale(language)
+		var screen := _ended(frame, FullSummary.make(true, 4))
+		screen.show_boat_ready()
+		await _frames(4)
+		assert_eq(FingerChecks.slips(screen), PackedStringArray(), language)
+		assert_eq(screen.restart_button.text, SummaryScreen.BOAT_TEXT)
+		assert_false(screen.note.get_global_rect().intersects(screen.scroll.get_global_rect()), language)
+		# Not with watch_signals: GUT may never end once it has watched two things that are gone.
+		var asked: Array[int] = [0]
+		screen.restart_requested.connect(func() -> void: asked[0] += 1)
+		await _tap_on(frame, screen.restart_button)
+		assert_eq(asked[0], 1, language)
+		frame.free()
+
+
 # From the middle of the list, 80 pixels up.
 func _drag(frame: PhoneFrame, screen: SummaryScreen) -> void:
 	var from: Vector2 = screen.scroll.get_global_rect().get_center()

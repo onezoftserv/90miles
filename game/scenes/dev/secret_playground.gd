@@ -189,7 +189,7 @@ func _make_panel() -> void:
 	rows.add_child(title)
 	_address = LineEdit.new()
 	_address.text = "127.0.0.1"
-	_address.placeholder_text = "IP del anfitrión"
+	_address.placeholder_text = "IP de quien hospeda"
 	rows.add_child(_address)
 	var buttons := HBoxContainer.new()
 	rows.add_child(buttons)

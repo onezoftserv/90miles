@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Abandoning a run
-"Abandonar viaje" SHALL ask "¿Abandonar el viaje?" with "Cancelar" focused beside "Abandonar", and a line for the player's role. Confirming ends this player's run with no summary. Solo returns to the title, offline. A host closes the game for everyone, and their clients show the host-lost screen. For a client the button reads "Salir de la partida", the question "¿Salir de la partida?" and the action "Salir", and the line says that the others play on, that the body waits 90 s, that what is theirs then stays with the host's run, and that the host is who saves when everybody stops. A client leaves as a disconnect does (coop-networking "Disconnect handling"). "Cancelar", Esc and the gamepad back button return to the menu.
+"Abandonar viaje" SHALL ask "¿Abandonar el viaje?" with "Cancelar" focused beside "Abandonar", and a line for the player's role. Confirming ends this player's run with no summary, except for a client whose own player is dead, who sees what the run was worth to them (endings-progression "A run that goes on without its player"), and the line says so. Solo returns to the title, offline. A host closes the game for everyone, and their clients show the host-lost screen. For a client the button reads "Salir de la partida", the question "¿Salir de la partida?" and the action "Salir", and the line says that the others play on, that the body waits up to 90 s, that what is theirs then stays with the host's run, and that the host is who saves when everybody stops. A client leaves as a disconnect does (coop-networking "Disconnect handling"). "Cancelar", Esc and the gamepad back button return to the menu.
 
 #### Scenario: Solo abandons
 - **GIVEN** a solo run, offline, with exactly 1 player
@@ -22,6 +22,11 @@
 - **GIVEN** a host with a client named Papo in a run
 - **WHEN** Papo picks "Salir de la partida" and confirms "Salir"
 - **THEN** Papo's game shows the title, and the host's HUD lists Papo as "Desconectado" while his player waits
+
+#### Scenario: A dead client abandons
+- **GIVEN** a client whose player is dead in a run that goes on
+- **WHEN** they pick "Salir de la partida" and "Salir"
+- **THEN** the confirm said that what they won so far counts, and the run summary shows with their end and "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 
 ## ADDED Requirements
 
@@ -44,4 +49,4 @@ The title of a player who left a run as a guest SHALL say beside "Unirse" who ho
 #### Scenario: The wrong one hosts
 - **GIVEN** one player whose last run was as Yuni's guest, on island 3
 - **WHEN** they pick "Hospedar partida"
-- **THEN** a window says that the run is on Yuni's computer, and "Viaje nuevo" opens a lobby and is not asked again
+- **THEN** a window says that the run they share, if Yuni saved it, is in Yuni's game, and "Viaje nuevo" opens a lobby and is not asked again

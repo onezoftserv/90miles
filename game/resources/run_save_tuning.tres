@@ -6,4 +6,4 @@
 script = ExtResource("1_tuning")
 every_s = 3.0
 silent_after_s = 9.0
-kept_flags = Array[StringName]([&"chivato_informed", &"comite_informed", &"inspector_called", &"inspector_fined", &"lancheros_robbed", &"balseros_robados", &"otra_balsa_robada", &"lancha_seis_aviso", &"ya_hay_acta", &"nos_cogieron", &"cazamos"])
+kept_flags = Array[StringName]([&"chivato_informed", &"comite_informed", &"inspector_called", &"inspector_fined", &"lancheros_robbed", &"balseros_robados", &"otra_balsa_robada", &"lancha_seis_aviso", &"ya_hay_acta", &"nos_cogieron", &"cazamos", &"almendron_hundido"])

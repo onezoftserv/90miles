@@ -31,10 +31,9 @@ static func standard() -> TossTuning:
 	return _standard
 
 
-## The line for the `nth` throw, in `locale`.
-static func pick(es: PackedStringArray, en: PackedStringArray, nth: int, locale: String) -> String:
-	var lines: PackedStringArray = en if locale.begins_with("en") else es
-	return "" if lines.is_empty() else lines[posmod(nth, lines.size())]
+## The line for the `nth` throw, in `locale`. `her`: the player who says it.
+static func pick(es: PackedStringArray, en: PackedStringArray, nth: int, locale: String, her: bool = Habla.woman) -> String:
+	return "" if es.is_empty() else Habla.of_lists(es, en, posmod(nth, es.size()), locale, her)
 
 
 func fly_s(distance_px: float) -> float:

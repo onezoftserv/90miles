@@ -15,6 +15,8 @@ var tuning: CrossingTuning = null
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
+	# The seas below roll from this sky: no weather of the script that ran before.
+	WeatherManager.sky.start_at(0.0)
 	tuning = CrossingTuning.standard()
 
 
@@ -96,6 +98,22 @@ func test_every_tow_really_shortens_every_crossing_it_is_sold_for() -> void:
 					if not fault.is_empty():
 						faults.append("%s: %s" % [row, fault])
 	assert_eq(whole.size(), 0, "crossings not cut to their share, or to the floor: %s" % [whole.slice(0, 5)])
+	assert_eq(faults.size(), 0, "cut crossings that break a rule of the sea: %s" % [faults.slice(0, 5)])
+
+
+## The same with a squall that was on its way when they left the shore, whenever it hits.
+func test_a_tow_keeps_the_rules_under_a_squall_brought_from_the_island() -> void:
+	var squall := GameState.content.get_entry(WorldSky.WEATHER_TYPE, &"squall") as WeatherData
+	var faults: Array[String] = []
+	for tow: Array in _tows():
+		for hit_s: int in range(0, 96, 2):
+			for seed_value: int in range(1, 9):
+				WeatherManager.sky.weather.pending = squall
+				WeatherManager.sky.weather.pending_in_s = float(hit_s)
+				var plan := CrossingRig.rolled(&"raft", tow[3], seed_value)
+				var fault: String = _fault(plan, _cut(plan, tow))
+				if not fault.is_empty():
+					faults.append("%s, a squall at %d s, seed %d: %s" % [tow[0], hit_s, seed_value, fault])
 	assert_eq(faults.size(), 0, "cut crossings that break a rule of the sea: %s" % [faults.slice(0, 5)])
 
 
@@ -383,7 +401,7 @@ func test_a_fin_is_called_to_a_swimmer_in_words_they_can_obey() -> void:
 			var body := swum.body_of(1)
 			body.meters.health = 100.0
 			body.meters.energy = 100.0
-			assert_eq((swum.get_node(^"Hud") as CrossingHud).danger_line("es"), text.fin_adrift_east[0], "%s" % id)
+			assert_eq((swum.get_node(^"Hud") as CrossingHud).danger_line("es"), Habla.said(text.fin_adrift_east[0]), "%s" % id)
 			if hurt:
 				body.meters.set_status(DataEnums.Status.BLEEDING, true)
 			var before: float = body.meters.health

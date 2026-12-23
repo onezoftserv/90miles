@@ -58,11 +58,10 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 
 # Whether `candidate` answers a press made at `origin` by `exclude_parent` at all.
 static func _answers(candidate: Interactable, origin: Vector2, exclude_parent: Node) -> bool:
-	if not candidate.enabled:
+	# telefono-humilde: the reach first, which most of an island is out of and costs least to ask.
+	if not candidate.enabled or not candidate.reaches(origin, REACH_PX):
 		return false
-	if exclude_parent != null and (candidate.get_parent() == exclude_parent or not candidate.usable_by(exclude_parent)):
-		return false
-	return candidate.distance_from(origin) <= REACH_PX
+	return exclude_parent == null or (candidate.get_parent() != exclude_parent and candidate.usable_by(exclude_parent))
 
 
 # con-quien-hablas: whether `thing` lets a person about as near go first: it is fixed, and no way off.

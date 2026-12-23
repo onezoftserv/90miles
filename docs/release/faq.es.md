@@ -19,10 +19,10 @@ Si lo que te sale es «Control inteligente de aplicaciones», ahí no hay botón
 Caben tres además de ti, cuatro en total. Cada uno en su computadora y con su copia. El juego cuesta lo que tú quieras, así que las de ellos pueden salir gratis.
 
 - **En la misma casa:** uno le da a «Hospedar partida» y a «Copiar invitación», y la manda. Los demás copian el mensaje entero, entran en «Unirse» y le dan a «Pegar» y a «Conectar».
-- **En casas distintas:** el que hospeda entra además en «Desde otra casa», le da a «Abrir por internet». Espera a que la ventana diga que está abierto, dale ahí mismo a «Copiar invitación» y manda esa, no la otra. Si el router no quiere, GUIA.txt dice cómo se hace a mano. Solo a tus socios, nunca en un comentario: lleva la dirección de internet de tu casa.
+- **En casas distintas:** quien hospeda entra además en «Desde otra casa», le da a «Abrir por internet». Espera a que la ventana diga que está abierto, dale ahí mismo a «Copiar invitación» y manda esa, no la otra. Si el router no quiere, GUIA.txt dice cómo se hace a mano. Solo a tus socios, nunca en un comentario: lleva la dirección de internet de tu casa.
 - **Todos con la misma versión.** El número está en la esquina de la primera pantalla. Si no coinciden, el juego dice quién está atrasado.
 
-¿No entra nadie? Mira la computadora del que hospeda, estén en la misma casa o no: cuando Windows pregunta por la red, la respuesta es «Permitir», y si ya le dijo «Cancelar», LEAME.txt, al lado del juego, explica cómo se arregla. Si no era eso, GUIA.txt, en la misma carpeta, trae la lista de sospechosos en orden. El primero es la dirección, que cambia sin avisar.
+¿No entra nadie? Mira la computadora de quien hospeda, estén en la misma casa o no: cuando Windows pregunta por la red, la respuesta es «Permitir», y si ya le dijo «Cancelar», LEAME.txt, al lado del juego, explica cómo se arregla. Si no era eso, GUIA.txt, en la misma carpeta, trae la lista de sospechosos en orden. El primero es la dirección, que cambia sin avisar.
 
 ## 4. No sé qué hacer. ¿Estoy trabao?
 
@@ -36,7 +36,7 @@ Enterito, desde la primera pantalla, hasta pa' escribir tu nombre. En la pantall
 
 ## 6. ¿Dónde se guarda? ¿Me lo puedo llevar pa' otra computadora?
 
-Se guarda solo. Pa' dejarlo hasta otro día, Esc y «Guardar y salir», en tierra. Mejor acabando de llegar, porque ese cayo lo empiezas de nuevo. Con socios, ese botón lo tiene solo el que hospeda, y guarda lo de todos.
+Se guarda solo. Pa' dejarlo hasta otro día, Esc y «Guardar y salir», en tierra. Mejor acabando de llegar, porque ese cayo lo empiezas de nuevo. Con socios, ese botón lo tiene solo quien hospeda, y guarda lo de todos.
 
 Todo vive en esta carpeta; pega la línea en la barra de direcciones del Explorador de archivos:
 

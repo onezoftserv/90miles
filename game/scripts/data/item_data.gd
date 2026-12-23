@@ -188,11 +188,8 @@ const TIP_UP_RIGHT: Vector2i = Vector2i(1, -1)
 ## The noun the HUD counts this item with in `locale`: the short name (English, else Spanish),
 ## else the item's name.
 func count_name(locale: String = Habla.locale) -> String:
-	if locale.begins_with("en") and not short_name_en.is_empty():
-		return short_name_en
-	if not short_name_es.is_empty():
-		return short_name_es
-	return get_display_name(locale)
+	var short: String = Habla.both(short_name_es, short_name_en, locale)
+	return short if not short.is_empty() else get_display_name(locale)
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

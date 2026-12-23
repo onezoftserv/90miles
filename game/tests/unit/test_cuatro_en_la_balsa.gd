@@ -34,7 +34,7 @@ func test_a_host_alone_stands_on_the_raft() -> void:
 	lobby.show_roster({1: "Yuni"} as Dictionary[int, String], 1, {1: [0, WOMAN]} as Dictionary[int, Array])
 	await wait_process_frames(2)
 	assert_eq(lobby.crew.figures().size(), 1)
-	assert_eq(lobby.seats(), ["Yuni (anfitrión)", "Libre", "Libre", "Libre"] as Array[String])
+	assert_eq(lobby.seats(), ["Yuni (hospeda)", "Libre", "Libre", "Libre"] as Array[String])
 	var look := Pinta.apply(BodyArt.standard().look_for_slot(0), WOMAN)
 	assert_eq(lobby.crew.figures()[0].sprite_frames, LookComposer.compose(look).frames, "in the look they picked")
 

@@ -3,7 +3,8 @@ extends RefCounted
 ## la-libreta-contesta: what the libreta answers a stuck player ashore, read from what this peer
 ## already has: what the raft still takes, counted over the whole build with what is laid down and
 ## what they carry (the objective row counts only the stage under way), and the hint of every other
-## way off this island that was found, which the notice row shows once and is gone. Reads only, the
+## way off this island that was found, which the notice row shows once and is gone, and the carrier that
+## brought the party, where it floats still (cada-tabla-su-aleta). Reads only, the
 ## same with exactly 1 player offline.
 
 const ROUTES_PATH: NodePath = ^"Routes"
@@ -20,6 +21,9 @@ static func lines(session: CoopSession, peer: int, layout: IslandLayoutData, tex
 	var routes := session.get_node_or_null(ROUTES_PATH) as IslandRoutes
 	if routes == null:
 		return shown
+	var beached: String = routes.beached_line(locale)
+	if not beached.is_empty():
+		shown.append(beached)
 	for id: StringName in routes.told:
 		# lo-que-ya-se-fue: the boat that left, or that the hurricane took, is struck off.
 		if routes.has_gone(id):

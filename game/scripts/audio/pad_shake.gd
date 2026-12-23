@@ -36,7 +36,7 @@ func _exit_tree() -> void:
 
 ## Shakes the gamepad in hand, its light motor `motors.x` and its heavy one `motors.y`, for `seconds`.
 static func shake(motors: Vector2, seconds: float) -> void:
-	if TouchNames.on:
+	if TouchNames.glass():
 		if on and seconds > 0.0:
 			PhoneShake.shake(motors, seconds)
 		return

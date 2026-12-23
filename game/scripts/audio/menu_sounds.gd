@@ -299,7 +299,7 @@ func _on_look_turned() -> void:
 func _on_volume(part: StringName) -> void:
 	if tuning.only_waiting.has(part) and not get_tree().paused:
 		return
-	var voice := HablaVoice.of_player(own_look.call()) if part == tuning.voices_part else HablaVoice.new(tuning.samples.get(part, &""))
+	var voice := HablaVoice.of_player(own_look.call(), Habla.woman) if part == tuning.voices_part else HablaVoice.new(tuning.samples.get(part, &""))
 	if not voice.id.is_empty():
 		_ask(voice.id, Weight.SAID, voice.pitch)
 
@@ -417,7 +417,8 @@ func _step_looks(before: Dictionary[int, String]) -> void:
 			_changed_s.erase(peer)
 		elif float(clock.call()) - _changed_s[peer] >= tuning.look_after_s:
 			_changed_s.erase(peer)
-			var voice := HablaVoice.of_player(int(_looks[peer].get_slice("|", 0)))
+			var slot := int(_looks[peer].get_slice("|", 0))
+			var voice := HablaVoice.of_player(slot, Pinta.is_woman(_looks[peer].get_slice("|", 1), slot))
 			_play(voice.id, voice.pitch)
 
 

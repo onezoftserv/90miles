@@ -228,6 +228,21 @@ func ending_known() -> bool:
 	return not ending_name.is_empty() and not ending_new
 
 
+## mijo-y-mija: whether the player `peer_id` is a woman, by the look they had when the summary was made.
+func is_woman(peer_id: int) -> bool:
+	return looks.has(peer_id) and Pinta.is_woman(String(looks[peer_id].get("pinta", "")), int(looks[peer_id].get("slot", 0)))
+
+
+## mijo-y-mija: whether the ending is said to a woman: the only one who arrived when only one did, whoever
+## reads it; else whoever is reading.
+func told_to_a_woman() -> bool:
+	if ending_id == DataEnums.Ending.SOLO:
+		for entry: Dictionary in entries:
+			if not entry.get("dead", false):
+				return is_woman(entry.get("peer", 0))
+	return Habla.woman
+
+
 ## Whether an ending's scene plays for this peer: a landing it lived through, or one of the endings
 ## that are no landing and have a scene.
 func plays_ending() -> bool:
@@ -254,7 +269,7 @@ func _give_nicknames(session: CoopSession, run_seed: int) -> void:
 		counted.append(Fechorias.of(session.body(entry["peer"])).counts)
 	var given: Array[NombreteData] = Nombretes.standard().deal(counted, run_seed, _told)
 	for index: int in entries.size():
-		entries[index]["nickname"] = given[index].text(given[index].times_in(counted[index]), session.locale)
+		entries[index]["nickname"] = given[index].text(given[index].times_in(counted[index]), session.locale, is_woman(entries[index]["peer"]))
 		entries[index]["nickname_id"] = given[index].id
 
 
@@ -268,7 +283,7 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 	entries.append({
 		"name": player_name, "dead": true, "cause": cause,
 		"cause_label": DeathCause.label(cause, catalog),
-		"line": DeathLines.text(line, locale), "line_id": line.id if line != null else &"",
+		"line": DeathLines.text(line, locale, false, is_woman(peer_id)), "line_id": line.id if line != null else &"",
 		"peer": peer_id,
 		# que-no-te-pase: the summary says it once, however many died of it.
 		"tip": DeathLines.tip_for(cause, run_seed, catalog, locale),
@@ -342,7 +357,7 @@ func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_se
 			if not earlier["dead"] and (WRECKED if earlier.get("swam", false) else earlier.get("route_id", &"")) == pool:
 				nth += 1
 		var line := joke(arrival_lines.pool(pool), run_seed + nth)
-		entry["line"] = DeathLines.text(line, locale)
+		entry["line"] = DeathLines.text(line, locale, false, is_woman(peer_id))
 		entry["line_id"] = line.id if line != null else &""
 	entries.append(entry)
 

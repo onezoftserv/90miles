@@ -9,8 +9,8 @@ sound_id = &"lancha_motor"
 
 [resource]
 script = ExtResource("1_route")
-description_es = "El bote de pesca de la familia, de tablas de naufragio y con un motorcito, fondeado frente a la casa. Antes del ciclón hay que amarrarlo bien, que el viejo solo no puede; si el ciclón lo coge suelto, se lo lleva. Si aguanta, el marido de Rosita te lleva hasta la última barra y vira pa' su cayo: la balsa se queda aquí."
-description_en = "The family's fishing boat, built of wreck planks with a little outboard, moored off the house. Before the hurricane it has to be tied down well, and the old man can't do it alone; if the hurricane catches it loose, it's gone. If it holds, Rosita's husband takes you as far as the last sandbar and heads back to his cay: the raft stays here."
+description_es = "El bote de pesca de la familia, de tablas de naufragio y con un motorcito, fondeado frente a la casa. Antes del ciclón hay que amarrarlo bien, que el viejo solo no puede; si el ciclón lo coge suelto, se lo lleva. Si aguanta, el marido de Rosita te lleva hasta la última barra, con tu balsa a remolque si no se queda nadie, y vira pa' su cayo."
+description_en = "The family's fishing boat, built of wreck planks with a little outboard, moored off the house. Before the hurricane it has to be tied down well, and the old man can't do it alone; if the hurricane catches it loose, it's gone. If it holds, Rosita's husband takes you as far as the last sandbar, with your raft in tow if nobody stays behind, and heads back to his cay."
 untried_hint_es = "Ahí vive gente, y viene un ciclón. Ayúdalos a amarrar lo que flota y después hablan."
 untried_hint_en = "People live there, and a hurricane's coming. Help them tie down what floats, then talk."
 capacity_mode = 0

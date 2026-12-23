@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_piece")
-description_es = "Una balsa desbaratá contra la arena: tablas, una cámara reventá y un chaleco vacío, todavía abrochao. Nadie alrededor. Quita hasta las ganas de hacer chistes, y eso que uno es cubano."
+description_es = "Una balsa desbaratá contra la arena: tablas, una cámara reventá y un chaleco vacío, todavía abrochao. Nadie alrededor. Quita hasta las ganas de hacer chistes, y eso que somos cubanos."
 description_en = "A raft broken up on the sand: planks, a burst inner tube and an empty life vest, still buckled. Nobody around. It even kills the urge to crack a joke, and for a Cuban that's saying something."
 min_island = 2
 chance = 0.5

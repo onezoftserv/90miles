@@ -127,7 +127,7 @@ func test_net_manager_reports_a_lost_host_and_goes_offline() -> void:
 func test_host_lost_screen_says_so_in_spanish() -> void:
 	var screen := HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child_autofree(screen)
-	assert_eq(screen.message.text, "Se perdió la conexión con el anfitrión.")
+	assert_eq(screen.message.text, "Se perdió la conexión con quien hospeda.")
 	assert_eq(screen.back_button.text, "Volver")
 
 

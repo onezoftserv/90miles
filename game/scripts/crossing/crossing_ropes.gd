@@ -94,6 +94,7 @@ func step(crossing: Crossing, delta: float) -> void:
 	grow(delta)
 	for peer: int in hands.keys():
 		if is_tight(hands[peer]):
+			Fechorias.tally(crossing.body_of(peer), Fechorias.Deed.ROPED)
 			let_go(crossing, peer)
 
 
@@ -130,10 +131,10 @@ func fall_slack() -> void:
 func line_for(crossing: Crossing, locale: String) -> String:
 	if held <= 0 or crossing.elapsed_s >= held_at_s + tuning.line_s or not crossing.integrity.intact():
 		return ""
-	var lines: PackedStringArray = tuning.held_en if locale.begins_with("en") else tuning.held_es
-	if lines.is_empty():
+	var ways: int = tuning.held_es.size()
+	if ways == 0:
 		return ""
-	return lines[posmod(crossing.words.chosen(crossing.session(), "sogas", lines.size(), held - 1), lines.size())]
+	return Habla.of_lists(tuning.held_es, tuning.held_en, posmod(crossing.words.chosen(crossing.session(), "sogas", ways, held - 1), ways), locale)
 
 
 ## The play state's "ropes": how tight each is, who pulls which, the hits held and when the last was.

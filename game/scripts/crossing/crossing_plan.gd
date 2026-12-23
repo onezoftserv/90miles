@@ -243,9 +243,10 @@ func _pace(route: RouteData, band: DataEnums.DistanceBand, rng: RandomNumberGene
 		for index: int in gaps:
 			var shift: float = 0.0 if index == 0 else rng.randf_range(-jitter, jitter)
 			times.append(first + index * step + shift)
-	# A squall that hits after the crossing has ended paces nothing.
+	# A squall that hits behind the reef line paces nothing: the reef's own rocks are the hazard before it, and one more
+	# came on top of them.
 	var hit: float = squall_hit_s()
-	if hit >= length_s:
+	if hit > reef_at:
 		hit = -1.0
 	var blow_end: float = hit + tuning.squall_blow_s if hit >= 0.0 else -1.0
 	var pre_squall: float = -1.0

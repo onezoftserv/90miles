@@ -30,7 +30,7 @@ const DEEDS: Dictionary[StringName, Fechorias.Deed] = {
 	PracticaTuning.CRAFT: Fechorias.Deed.BUILT, PracticaTuning.VESSEL_BUILT: Fechorias.Deed.BUILT, PracticaTuning.MEND: Fechorias.Deed.BUILT,
 	PracticaTuning.CAST_CATCH: Fechorias.Deed.FISHED, PracticaTuning.LINE_CATCH: Fechorias.Deed.FISHED,
 	PracticaTuning.NASA_CATCH: Fechorias.Deed.FISHED,
-	PracticaTuning.HEAL: Fechorias.Deed.HEALED, PracticaTuning.REVIVE: Fechorias.Deed.RAISED,
+	PracticaTuning.HEAL: Fechorias.Deed.HEALED,
 }
 
 var body: PlayerBody
