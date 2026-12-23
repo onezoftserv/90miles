@@ -112,7 +112,7 @@ var unread_lines: PackedStringArray = []
 ## This peer's libreta so far, one page per island reached: `header` ("Día 2 · Milla 20") and `text`.
 var libreta: Array[Dictionary] = []
 ## After a landing this peer lived through: the line written on land, then the promise's answer
-## (a page with an empty header). Empty otherwise.
+## (a page headed "Lo prometido", Libreta.KEPT_ES). Empty otherwise.
 var landing: Array[Dictionary] = []
 ## otra-vez-de-este-lado: what this peer writes on landing again, before the libreta is read back; empty on a
 ## first landing.

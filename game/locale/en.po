@@ -1223,10 +1223,10 @@ msgid "Suave"
 msgstr "Smooth"
 
 msgid "Te alcanza pa' ponerle a la balsa «%s» (%s), en Recuerdos."
-msgstr "That's enough to name your raft \"%s\" (%s), in Recuerdos."
+msgstr "That's enough to name your raft \"%s\" (%s) in Recuerdos."
 
 msgid "Te alcanza pa' ponerle a la balsa «%s», en Recuerdos."
-msgstr "That's enough to name your raft \"%s\", in Recuerdos."
+msgstr "That's enough to name your raft \"%s\" in Recuerdos."
 
 msgid "Te faltaron %d pa' tu marca."
 msgstr "%d short of your best."
@@ -1361,7 +1361,7 @@ msgid "Van %d de %d. Ya las gaviotas te preguntan el camino."
 msgstr "That's %d of %d. Now the gulls ask you for directions."
 
 msgid "Van %d de %d. Ya sabes más que el mapa de la escuela."
-msgstr "That's %d of %d. You're ahead of your old school map."
+msgstr "That's %d of %d. You know more than your old school map."
 
 msgid "Ve juntando: en Recuerdos lo más barato vale %d."
 msgstr "Save up: the cheapest thing in Recuerdos costs %d."
