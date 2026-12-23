@@ -442,9 +442,10 @@ func test_the_cross_is_planted_once_the_dark_has_shut() -> void:
 	assert_gt(CrossRise.AFTER_S, tuning.still_s + tuning.close_s + tuning.rest_s + tuning.shut_s)
 	rise.step(CrossRise.AFTER_S + 0.01)
 	assert_true(look.visible)
-	assert_lt(look.position.y, 0.0, "it comes from above")
+	assert_lt(look.position.y, rise.foot.y, "it comes from above")
 	rise.step(0.25)
-	assert_eq(look.position.y, 0.0, "into the sand")
+	assert_eq(look.position, rise.foot, "into the sand")
+	assert_eq((cross.position + rise.foot).round(), (shell.session.body(1).position + CrossRise.BEHIND).round(), "at their back and not through them")
 	rise.step(1.0)
 	assert_true(rise.is_queued_for_deletion())
 
