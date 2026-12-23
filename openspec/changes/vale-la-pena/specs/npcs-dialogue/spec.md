@@ -4,7 +4,7 @@
 Every companion SHALL give the party something a player can feel, held as data in its companion block, and the same with exactly one player:
 
 - **Papo** aboard SHALL plug the shared deck's oldest open leak 4 s after it opens, with nobody pressing (each later one 4 s after he is done with the last), and the landing's wear on the raft SHALL be ×0.6 (crossing "Lashing wear on arrival"). He still builds and mends twice as fast.
-- **Dayana** SHALL give 0.05 health a second to a living player who is up within her 6 tiles, and **Doctor Alfredo** 0.1; the best one near counts. A resting player gains the night's rest instead, never both. They still heal the night's rest.
+- **Dayana** SHALL give 0.1 health a second to a living player who is up within her 6 tiles, and **Doctor Alfredo** 0.2; the best one near counts, on top of what the player mends by themself and at no cost in food. A resting player gains the night's rest instead, never both. They still heal the night's rest.
 - **Ramón** SHALL bring a pescado salao, **Yusnavy** a coconut, **Marisol** two, and **Yunior** a driftwood, a rope, a rag or nails, in turns by the island's number ("What a companion brings").
 - **El Chino**'s patrols that take longer to spot a player, **Tania**'s forecast of the boat and her second found page, **Yusnavy**'s stones and rope, **Tomás**'s routes and **Alfredo**'s plants SHALL stay as they are.
 
@@ -19,9 +19,9 @@ Every companion SHALL give the party something a player can feel, held as data i
 - **THEN** it is still open
 
 #### Scenario: Solo, up beside the nurse
-- **GIVEN** one offline player at 50 health, up, a tile from Dayana
+- **GIVEN** one offline player at 50 health, up, hungry, a tile from Dayana
 - **WHEN** 20 s pass
-- **THEN** they are at 51, and twenty tiles from her they would still be at 50
+- **THEN** they have gained 2 from her, and twenty tiles from her they would have gained nothing from her
 
 ### Requirement: What a companion brings
 A companion whose block names things it brings SHALL, on the host, once on each island number of the run, toss one of them (as many as its block says, one unless it does) to the nearest living player standing on dry ground within 4 tiles, 45 s after it has stood there with its badge asking for nothing. The time SHALL not run while it asks for something (thirst, hunger, a dry flask, a cure, its health). Every peer SHALL see the thing fly from the companion to the player's feet, where it is a pick-up like any other. The run's claims SHALL remember it, so an island begun again or a run gone on with gives no second one. The thing SHALL be picked by the island's number, in the block's order. With exactly one player offline it works the same.

@@ -51,7 +51,7 @@ seats = 1
 modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_heal")])
 abilities = Array[int]([3])
 skill_range_tiles = 6.0
-tends_health_per_s = 0.1
+tends_health_per_s = 0.2
 
 [sub_resource type="Resource" id="Role_pier"]
 script = ExtResource("5_role")
