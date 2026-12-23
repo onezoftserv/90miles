@@ -281,12 +281,55 @@ func test_what_a_dead_player_reads_stands_in_a_window() -> void:
 	hud.body_tells.step(60.0)
 	hud.refresh_watching()
 	hud.strip.refresh()
-	assert_false(hud.notice.panel.is_visible_in_tree(), "their own rows are away, the notices' among them, so nothing lies on it")
+	keys._process(0.0)
+	hud.notice._process(0.2)
+	assert_false(hud.strip.is_visible_in_tree(), "their own bag is away")
+	assert_true(hud.notice.panel.is_visible_in_tree(), "what everybody is told, they are told too")
+	assert_eq(hud.notice.shown_text(), "Se acabó el agua.")
+	assert_eq(hud.notice.panel.get_rect().end.y, keys.panel.position.y - AnimaControl.NOTICE_GAP_PX, "over the window, not on it")
+	hud.set_screen_shown(true)
+	assert_false(hud.notice.is_visible_in_tree(), "but not over a page")
+	hud.set_screen_shown(false)
 	session.body(HOST).meters.dead = false
 	hud.spectate.update()
 	keys._process(0.0)
 	assert_false(keys.hint_shown())
 	assert_eq(hud.notice.top_y(), HudNotice.ROW_Y)
+
+
+# quien-mira-se-entera: what their last drink would have done is no news to a dead player.
+func test_a_dead_player_reads_no_line_about_their_own_bag() -> void:
+	_party([TITA])
+	var own: PlayerBody = session.body(HOST)
+	own.inventory.add(&"coco", 1)
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, false)
+	hud.refresh()
+	hud.strip.refresh()
+	assert_ne(hud.notice.rest_text(), "", "what the coconut in hand does")
+	own.meters._die(DeathCause.OTHER)
+	hud.body_tells.watch()
+	hud.body_tells.step(60.0)
+	hud.refresh_watching()
+	hud.strip._process(0.0)
+	assert_eq(hud.notice.rest_text(), "")
+	assert_true(hud.notice.visible)
+
+
+# Exactly 1 player, offline: the row goes with the bag, as it always did.
+func test_a_solo_player_who_left_the_island_reads_no_notice() -> void:
+	_party([])
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, true)
+	hud.refresh()
+	hud.notice.show_line("Se acabó el agua.", 5.0, HudNotice.Priority.ALERT)
+	hud.strip.refresh()
+	assert_true(hud.notice.panel.is_visible_in_tree())
+	session.body(HOST).left_island = true
+	hud.strip.refresh()
+	assert_false(hud.notice.panel.is_visible_in_tree())
 
 
 func test_a_solo_hud_has_no_anima_keys() -> void:

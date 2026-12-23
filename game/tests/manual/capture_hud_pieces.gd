@@ -402,7 +402,7 @@ func _smoke() -> void:
 	var person := (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate() as NpcBody
 	person.setup(GameState.content.get_entry(&"npcs", &"ramon") as NpcData, null)
 	_shell.session.add_child(person)
-	for side: Array in [["east", Vector2(1.0, 0.2)], ["west", Vector2(-1.0, 0.3)], ["south", Vector2(0.2, 1.0)]]:
+	for side: Array in [["east", Vector2(1.0, 0.2)], ["west", Vector2(-1.0, 0.3)], ["south", Vector2(0.2, 1.0)], ["north", Vector2(-0.1, -1.0)]]:
 		person.global_position = home + side[1] * 900.0
 		await _frames(20)
 		await _save("smoke_%s" % side[0])
@@ -598,6 +598,11 @@ func _watching() -> void:
 	await _frames(4)
 	_body.meters._die(DeathCause.OTHER)
 	await _frames(SETTLE_FRAMES * 4)
+	var hud := _shell.hud
+	hud.notice.show_line((load("res://resources/threat_tuning.tres") as ThreatTuning).warning_line(Habla.locale), 5.0, HudNotice.Priority.ALERT)
+	# The island's own welcome, on show first, gives way after its two seconds.
+	hud.notice.clear()
+	await _frames(12)
 	await _save("watching")
 
 

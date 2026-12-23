@@ -9,8 +9,9 @@ const SHADERS: Array[String] = [
 	"res://scenes/ui/animo_veil.gdshader", "res://scenes/ui/sunstroke_blur.gdshader", "res://scenes/ui/heat_haze.gdshader",
 	"res://scenes/ui/hurt_overlay.gdshader", "res://scenes/art/waterline.gdshader", "res://scenes/art/weather/fog.gdshader",
 	"res://scripts/light/night_darkness.gdshader", "res://scenes/art/see_through.gdshader", "res://scenes/art/vessel_hull.gdshader",
-	"res://scenes/art/boat_afloat.gdshader", "res://scenes/art/creature_cut.gdshader", "res://scenes/art/tide_creep.gdshader",
-	"res://scenes/art/wind/brush.gdshader",
+	"res://scenes/art/boat_afloat.gdshader", "res://scenes/npc/night_sky.gdshader", "res://scenes/ui/phantom.gdshader",
+	"res://scenes/art/creature_cut.gdshader", "res://scenes/art/tide_creep.gdshader", "res://scenes/art/wind/brush.gdshader",
+	"res://scenes/shell/screen_fade.gdshader",
 ]
 
 ## A copy made to be tried says how long each wait was.

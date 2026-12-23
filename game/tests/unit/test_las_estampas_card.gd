@@ -252,3 +252,47 @@ func _check_the_longest_caption() -> void:
 	assert_true(view.encloses(rect), "the caption %s is inside the screen %s" % [rect, view])
 	assert_lte(rect.end.y, view.end.y - 20.0, "clear of the hint line under it")
 	assert_gte(rect.position.y, view.size.y * 0.5, "and under the people, in the lower half")
+
+
+# renglones-parejos (solo: the scene of one survivor): each line of every scene keeps to the caption, and
+# its last row is never one word under a full one.
+func test_solo_the_scenes_lines_are_in_even_rows() -> void:
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = size
+		var card := _new_card()
+		var pages: Array[Dictionary] = [{"header": "", "text": "Solo."}]
+		for text: String in _every_scene_text():
+			# A slot's own line is empty: its companions' lines fill it.
+			if not text.is_empty():
+				pages.append({"header": "", "text": text})
+		card.play(pages, pages.size(), _drawn_for(DataEnums.Ending.SOLO))
+		await wait_process_frames(2)
+		var broken: int = 0
+		var longer: int = 0
+		for index: int in range(1, pages.size()):
+			_press(card)
+			var line := card._scene_lines.get_child(-1).get_child(-1) as Label
+			await wait_process_frames(1)
+			assert_lte(line.size.x, card.caption_text_px(), line.text)
+			# One that fits its last row to the pixel may take one more.
+			var more: int = line.get_line_count() - _rows_across(line, card.caption_text_px())
+			assert_lte(more, 1, line.text)
+			longer += more
+			if line.get_line_count() == 2:
+				broken += 1
+				var rows: PackedStringArray = Letra.balance(line.text, line.size.x)
+				assert_gt(Letra.width_px(rows[1]), Letra.width_px(rows[0]) * 0.5, "a last row as long as its first: %s" % [rows])
+		assert_gt(broken, 3, "some lines take two rows")
+		assert_lt(longer, pages.size() / 20, "hardly any takes more rows than before")
+	Letra.size = Letra.Size.NORMAL
+
+
+# How many rows `line` takes when it is as wide as the caption lets it be.
+func _rows_across(line: Label, width: float) -> int:
+	var wide := line.duplicate() as Label
+	wide.custom_minimum_size.x = width
+	wide.size = Vector2(width, 0.0)
+	add_child(wide)
+	var rows: int = wide.get_line_count()
+	wide.free()
+	return rows

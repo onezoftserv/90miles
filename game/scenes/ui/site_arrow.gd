@@ -122,21 +122,21 @@ func direction() -> Vector2i:
 	return DIRECTIONS[_octant] if _octant >= 0 else Vector2i.ZERO
 
 
-## The 9×9 rect, in whole pixels, centred where the line from CENTRE to `point` leaves FRAME.
-static func place(point: Vector2) -> Rect2:
+## The 9×9 rect, in whole pixels, centred where the line from CENTRE to `point` leaves `frame`.
+static func place(point: Vector2, frame: Rect2 = FRAME) -> Rect2:
 	var ray: Vector2 = point - CENTRE
 	var reach: float = INF
 	if ray.x > 0.0:
-		reach = minf(reach, (FRAME.end.x - CENTRE.x) / ray.x)
+		reach = minf(reach, (frame.end.x - CENTRE.x) / ray.x)
 	elif ray.x < 0.0:
-		reach = minf(reach, (FRAME.position.x - CENTRE.x) / ray.x)
+		reach = minf(reach, (frame.position.x - CENTRE.x) / ray.x)
 	if ray.y > 0.0:
-		reach = minf(reach, (FRAME.end.y - CENTRE.y) / ray.y)
+		reach = minf(reach, (frame.end.y - CENTRE.y) / ray.y)
 	elif ray.y < 0.0:
-		reach = minf(reach, (FRAME.position.y - CENTRE.y) / ray.y)
+		reach = minf(reach, (frame.position.y - CENTRE.y) / ray.y)
 	var exit: Vector2 = CENTRE + ray * (reach if is_finite(reach) else 0.0)
 	var half: Vector2 = ARROW_SIZE / 2.0
-	var centre: Vector2 = exit.clamp(FRAME.position + half, FRAME.end - half)
+	var centre: Vector2 = exit.clamp(frame.position + half, frame.end - half)
 	return Rect2((centre - half).floor(), ARROW_SIZE)
 
 

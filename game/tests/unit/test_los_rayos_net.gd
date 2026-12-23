@@ -21,6 +21,8 @@ const LEAD_S: float = 30.0
 const TELL_S: float = 1.5
 const GAP_MAX_S: float = 15.0
 const HARM: float = 20.0
+## A fed player mends a little while the two machines talk, more of it on a loaded one.
+const MEND: float = 0.2
 
 var shells: ShellHarness
 ## What each side heard: {point, strike}.
@@ -214,7 +216,7 @@ func test_the_clients_player_is_struck_on_the_host_and_he_alone_says_it() -> voi
 		return
 	assert_eq(host_marks[0]["point"], on_host.position, "at Papo, as the host has him")
 	_storm(host, TELL_S)
-	assert_almost_eq(on_host.meters.health, health - HARM, 0.01, "the host takes 20 from Papo")
+	assert_almost_eq(on_host.meters.health, health - HARM, MEND, "the host takes 20 from Papo")
 	assert_eq(on_host.meters._last_harm, DeathCause.LIGHTNING)
 	var own := papo.session.body(papo_peer)
 	assert_true(await shells.wait(func() -> bool: return absf(own.meters.health - on_host.meters.health) < 0.5, SYNC_S), "his screen shows it")
