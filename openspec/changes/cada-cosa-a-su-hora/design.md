@@ -33,6 +33,6 @@ One offline player hears all of the end of the run, and hears it most: every los
 
 ## Risks
 
-- **The telling is longer.** After a death the first prize comes at 2.4 s and no longer at 0.5 s, and after a record at 3 s, or later the further out the run got. The buttons work after 0.8 s, as before, so nobody has to wait for it.
+- **The telling is longer.** After a death the first prize comes at 2.4 s and no longer at about 1.5 s, and after a record at 3 s, or later the further out the run got. The buttons work after 0.8 s, as before, so nobody has to wait for it.
 - **A friend whose line takes more than half a second** there and back is heard to sit down on the host's screen while they still read, and once more when they come. It is a chair too many.
 - **A level after a big prize** is a soft pluck over the end of a chord, 0.7 s after it began, as the fanfare was before.

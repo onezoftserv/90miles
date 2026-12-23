@@ -114,12 +114,17 @@ When a kind of animal is seen for the first time and the player says something o
 - **THEN** neither `look_out` nor `florida_lejos` is heard from these lights
 
 ### Requirement: What has no room at sea is heard falling in
-When something that did not fit in a rider's bag goes over the side, `drop_plop` SHALL be heard once from that rider, `plop_after_s` later, a teammate's softer. Things that go over within `plop_after_s` of each other SHALL be one plop. What a rider held as they fell in, and what they threw over, SHALL still be one plop each. What floats already when a peer first sees the crossing SHALL NOT be heard.
+When something that did not fit in a rider's bag goes over the side, `drop_plop` SHALL be heard once from that rider, `plop_after_s` later, a teammate's softer. Things that go over within `plop_after_s` of each other SHALL be one plop. What a rider held as they fell in, and what they threw over, SHALL still be one plop each. What floats already when a peer first sees the crossing SHALL NOT be heard. While a fish just landed on the stern line floats astern for lack of room, its line SHALL say so (`landed_over`) and not that it is aboard.
 
 #### Scenario: Solo, a gift with a full bag
 - **GIVEN** one offline player on the raft with no room in their bag
 - **WHEN** they are given something
 - **THEN** `drop_plop` is heard once, a moment later
+
+#### Scenario: Solo, a fish with a full bag
+- **GIVEN** one offline rider with a full bag who lands a fish on the stern line
+- **WHEN** it goes over the side
+- **THEN** the crossing's line says that it did not fit and floats astern, until it is taken out of the sea
 
 #### Scenario: Two aboard
 - **GIVEN** a host and a guest on one raft
@@ -127,7 +132,7 @@ When something that did not fit in a rider's bag goes over the side, `drop_plop`
 - **THEN** both hear one `drop_plop`, the host a softer one
 
 ### Requirement: A vessel nearly gone is heard
-When what is left of the vessel this peer's player rides falls to `weak_share` of its whole, where its bar turns red, `hull_weary` SHALL be heard once, `weak_after_s` later, and again only after it was mended to more than `weak_rearm_share`. It SHALL NOT be heard for the blow that breaks the vessel, for one afloat again after a break, for one already so low when first seen, nor on a route with no hull. On a route with a board for each rider it SHALL be one's own board's.
+When what is left of the vessel this peer's player rides falls to `weak_share` of its whole, where its bar turns red, `hull_weary` SHALL be heard once, `weak_after_s` later, and again only after it was mended to more than `weak_rearm_share`. It SHALL NOT be heard for the blow that breaks the vessel, for one afloat again after a break, for one already so low when first seen, nor on a route with no hull. On a route with a board for each rider it SHALL be one's own board's. What carries the riders and is alive does not come apart: as it dives, `big_splash` SHALL be heard and `raft_break` SHALL NOT.
 
 #### Scenario: Solo, the last quarter
 - **GIVEN** one offline player on a raft at 40 % of its planks
@@ -138,6 +143,11 @@ When what is left of the vessel this peer's player rides falls to `weak_share` o
 - **GIVEN** one offline player on a raft at half of its planks
 - **WHEN** one blow breaks it
 - **THEN** `raft_break` is heard and `hull_weary` is not
+
+#### Scenario: Solo, on La Vieja
+- **GIVEN** one offline player on the turtle's back
+- **WHEN** blow after blow leaves her with nothing
+- **THEN** `hull_weary` is heard at her last quarter, and `big_splash` as she dives
 
 ### Requirement: One's own cut line is heard as its row says it
 A guest SHALL hear `signal_gone` once when their own line is cut, one way or both, as the row on the screen shows it, and while the host's phone is away, when a window says it in place of the row. They SHALL hear `signal_back` once when the line has been good for `signal_good_s`. A line that comes and goes faster than that SHALL be one loss.

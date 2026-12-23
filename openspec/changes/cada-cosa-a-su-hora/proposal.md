@@ -1,6 +1,6 @@
 ## Why
 
-Every lost run ends on the same screen, and that screen talked over itself. The first prizes were plucked while the picture was still black and the bells of the death still rang. The falling tune came down on top of them. A higher level had the big fanfare, and only a lost run ever raises a level, so the game cheered every one of them, sometimes in the first black frame. A record was cheered over those same bells.
+Every lost run ends on the same screen, and that screen talked over itself. The first prizes were plucked while the bells of the death still rang. The falling tune came down on top of them. A higher level had the big fanfare, and only a lost run ever raises a level, so the game cheered every one of them, sometimes in the first black frame. A record was cheered over those same bells.
 
 Other screens had smaller faults. When a host called everybody to another trip, the friends were heard to sit down at once, also those who were still reading how it went. As they really sat down, one heard a syllable of talk. A name for the raft that cannot be paid for clicked like a yes. A pencil was heard while nobody wrote. And the map was folded a moment after the button that folded it.
 

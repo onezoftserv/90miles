@@ -165,7 +165,7 @@ func _step_hull(crossing: Crossing) -> bool:
 	if not vessel.has_integrity():
 		return false
 	if broke:
-		out.play(tuning.break_id)
+		out.play(tuning.dive_id if CrossingCalls.carrier_lives(crossing) else tuning.break_id)
 	elif floats:
 		out.play(tuning.refloat_id)
 	elif vessel.broken:

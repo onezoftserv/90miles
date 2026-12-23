@@ -466,12 +466,16 @@ func _step_summary() -> void:
 	if _tune_told or not is_instance_valid(_summary) or _summary.is_queued_for_deletion() or _summary.summary == null:
 		return
 	var won: Array[RunPrize] = _summary.summary.prizes
+	var seen: int = _prizes_seen
 	while _prizes_seen < mini(_summary.prizes_shown(), won.size()):
 		_prizes.append(tuning.sound_of(won[_prizes_seen]))
 		_prizes_seen += 1
-	if _summary.hurried and _prizes.size() > 1:
-		# One press, one sound: the big one when there is one among them.
-		_prizes = [tuning.prize_big_id if _prizes.has(tuning.prize_big_id) else _prizes[0]]
+	if _summary.hurried and _prizes_seen > seen:
+		# One press, one sound: the big one when there is one among them, and nothing of the button that brought them
+		# (a phone's Back, which stays here).
+		_hushed = true
+		if _prizes.size() > 1:
+			_prizes = [tuning.prize_big_id if _prizes.has(tuning.prize_big_id) else _prizes[0]]
 	var now: float = clock.call()
 	if _summary.strip.is_cheer_due():
 		# The cheer of a record is one of the things told.

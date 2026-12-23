@@ -167,6 +167,22 @@ func test_the_blow_that_breaks_her_says_it_all() -> void:
 	assert_eq(ear.count(SEA.weak_id), 0, "afloat again on her last planks is good news")
 
 
+## La Vieja does not come apart: she dives, and no rope pops nor plank cracks.
+func test_the_turtle_tires_like_any_and_goes_with_a_splash() -> void:
+	var crossing := _aboard(&"turtle", 1, 80.0)
+	assert_true(CrossingCalls.carrier_lives(crossing))
+	_ride(crossing, 1.0)
+	_to(crossing.integrity, 0.2)
+	_ride(crossing, 2.0)
+	assert_eq(ear.count(SEA.weak_id), 1)
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	assert_eq(bank.entry(SEA.weak_id).caption_es, "Casi no aguanta", "its words fit her too")
+	_to(crossing.integrity, 0.0)
+	_ride(crossing, 1.0)
+	assert_eq(ear.count(SEA.dive_id), 1)
+	assert_eq(ear.count(SEA.break_id), 0)
+
+
 func test_two_blows_in_a_row_are_not_told_after_the_wreck() -> void:
 	var crossing := _aboard()
 	_to(crossing.integrity, 0.5)

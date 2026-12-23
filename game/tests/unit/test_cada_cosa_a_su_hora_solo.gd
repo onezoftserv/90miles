@@ -225,6 +225,26 @@ func test_solo_a_press_under_the_bells_puts_nothing_over_them() -> void:
 	_assert_told([[&"prize", SummaryScreen.BELLS_S], [&"prize", level], [&"lost_tune", level + TUNING.lost_after_s]])
 
 
+## con-los-dedos: a phone's back stays on the summary while there are prizes to come, and shows them: no sound of going.
+func test_solo_a_phones_back_that_shows_it_all_is_heard_once() -> void:
+	TouchNames.on = true
+	for at_s: float in [2.0, SummaryScreen.BELLS_S + 0.1]:
+		_show(_lost(4))
+		_live(at_s)
+		ear.shots.clear()
+		screen.home_button.grab_focus()
+		var back := InputEventAction.new()
+		back.action = &"ui_cancel"
+		back.pressed = true
+		menus._input(back)
+		screen._unhandled_input(back)
+		assert_eq(screen.prizes_shown(), 4)
+		assert_eq(shell.flow, GameShell.Flow.SUMMARY, "it stays")
+		_live(10.0)
+		assert_eq(_ids(), [&"prize", &"prize", &"lost_tune"] as Array[StringName], "what was left, the level and the tune, from %.1f" % at_s)
+		shell.free()
+
+
 func test_solo_the_tune_waits_for_the_chord_of_a_big_prize() -> void:
 	var made := _lost(0, false)
 	var big := RunPrize.keepsake(Recuerdos.data(KNIFE), false)
@@ -839,12 +859,12 @@ func test_solo_the_map_is_folded_once_whatever_folds_it() -> void:
 			if how == KEY_NONE:
 				(menu.view as MapPage).back_button.pressed.emit()
 			else:
-				var press := InputEventKey.new()
-				press.physical_keycode = how
-				press.keycode = how
-				press.pressed = true
-				Input.parse_input_event(press)
+				_key(how, true)
 			await wait_process_frames(5)
+			# Let go too: a key left down is still down for the scripts that run after this one.
+			if how != KEY_NONE:
+				_key(how, false)
+				await wait_process_frames(1)
 			assert_false(menu.visible)
 			assert_eq(_papers(), [&"map_close"] as Array[StringName], "%s" % OS.get_keycode_string(how))
 
@@ -861,6 +881,14 @@ func test_solo_a_run_that_ends_folds_no_map() -> void:
 	shell.session.body(HOST).meters.dead = true
 	await wait_process_frames(5)
 	assert_does_not_have(_papers(), &"map_close")
+
+
+func _key(key: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = down
+	Input.parse_input_event(event)
 
 
 # What the menus were heard to do since the last look.

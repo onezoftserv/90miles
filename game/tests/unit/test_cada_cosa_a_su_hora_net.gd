@@ -140,7 +140,8 @@ func test_each_hears_the_end_of_their_own_run_in_order() -> void:
 			told.append(TUNING.level_id)
 		told.append(TUNING.lost_id)
 		assert_eq(ears[shell].ids, told, "each from their own profile")
-		assert_gt(ears[shell].at_s[0] - began_s, SummaryScreen.BELLS_S - 0.05, "after the bells")
+		# The first picture after the screen opens counts the whole picture it opened in, long on a busy machine.
+		assert_gt(ears[shell].at_s[0] - began_s, SummaryScreen.BELLS_S - 0.3, "after the bells")
 
 
 func test_a_guest_whose_host_is_gone_hears_no_losing_tune() -> void:

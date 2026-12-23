@@ -8,7 +8,7 @@ The last sound changes put a sound on nearly everything that moves. Playing with
 - **A boss comes in once**, and again only after a minute away. Only the one that can be furious roars, once, as the blow that did it lands.
 - **A weapon breaks on what it struck**, not at the press.
 - **The lights of Florida are seen**, with a breath of wonder the moment they come up, and each shore is heard from its side: paddle after the false ones and the true ones move over to the other ear.
-- **What has no room falls in the sea with a plop**, so there is time to fish it out.
+- **What has no room falls in the sea with a plop**, so there is time to fish it out. A fish from the stern line that did not fit is no longer said to be aboard.
 - **A pencil** now and then while one stands still and studies an animal for the libreta. When it stops, so has the note.
 - **The old crocodile eats and snores.** So does the fisherman's dog. A crab nest is heard at its bait, and the jíbaro dogs at the meat they took.
 - **The raft is nearly gone**: at a quarter of its planks it groans, once. The one new sound.

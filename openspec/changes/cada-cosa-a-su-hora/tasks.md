@@ -24,3 +24,4 @@
 - [x] 4.3 No chair for whoever never sat down, and the cheer of a record counts as a thing told.
 - [x] 4.4 The two requirements of `los-menus-contestan` that this change made false, changed here too.
 - [x] 4.5 A test for each, which fails without it.
+- [x] 4.6 A phone's back that brings the prizes out is heard as one prize and not as going back.

@@ -16,3 +16,4 @@
 - [x] 3.1 `test_con_el_oido_puesto_solo.gd` and `test_con_el_oido_puesto_mar_solo.gd`: each with one offline player, once, from its place, and nothing changed by listening; friends in one session with no network.
 - [x] 3.2 `test_con_el_oido_puesto_net.gd`: a host and a guest over localhost, and who hears what.
 - [x] 3.3 A second reading: the pencil over a bench and under closed eyes, the album over a warning, a crab set down after a no, the lights seen twice, the pack at its meat, and the two older rules.
+- [x] 3.4 Words that fit every vessel for the last quarter, La Vieja's dive heard as a dive, and a line for the fish that did not fit.
