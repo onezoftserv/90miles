@@ -615,6 +615,7 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 		# lo-pesao: one heavy find beside the raft crosses with it (a drum its job gave back too).
 		var heavy := HeavyLoads.of(_session)
 		if heavy != null:
+			heavy.tell_aboard(raft as Raft)
 			heavy.load_cargo(raft as Raft)
 		# el-cajon: the locker's stacks cross with the raft (the island keeper holds them at sea).
 		# fogon-a-bordo: the stove and its pot cross too (IslandRoutes read them as the route started).

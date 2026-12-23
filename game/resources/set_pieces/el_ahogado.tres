@@ -76,6 +76,7 @@ ready_es = "Falta la última piedra del ahogado."
 ready_en = "The drowned man is one stone short."
 outcome_es = "Piedras, dos tablas en cruz y la gorra arriba. Nadie sabía rezar completo. Las cartas siguen viaje."
 outcome_en = "Stones, two planks for a cross and his cap on top. Nobody knew a whole prayer. The letters travel on."
+outcome_sound_id = &"rite_bell"
 
 [sub_resource type="Resource" id="Choice_registrar"]
 script = ExtResource("2_choice")

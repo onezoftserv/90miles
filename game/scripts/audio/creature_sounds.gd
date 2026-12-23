@@ -14,6 +14,10 @@ extends Node
 ## - A swing as every SwingArc appears, and a puff as every DeathPuff of an animal appears (los-rincones: a thing that came apart clatters, or goes
 ##   with the water in the hurricane); a creature that
 ##   vanished beside a puff is the one that died there and its death sound plays too.
+## - a-su-tiempo: what a swing does is heard when its stroke is seen to land (SwingArc.until_blow), and not on the tick
+##   the host counted it: the whoosh as the arm crosses, then the hurt and the death. And what an animal's drawing
+##   tells as it is drawn (CreatureLook, FallenLook): jaws that shut, wings that lift or land, a dive's splash, feet
+##   that brake, a body that comes down.
 ## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged.
 ## - A sighting's call as its carrier shows off the beach, and the turtle's care (the net cut, each
 ##   fish fed); a raft stove catching.
@@ -24,6 +28,7 @@ extends Node
 ## simulation, and it works the same solo and offline.
 
 const TILE_PX: float = 16.0
+const LOOK: NodePath = ^"Look"
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -34,8 +39,16 @@ var audio: Node = null
 ## Cues played, in order (tests and the capture read it): each the id.
 var played: Array[StringName] = []
 
+# A sound that waits for what is seen: which, where from, and the seconds left.
+class Due extends RefCounted:
+	var id: StringName = &""
+	var at: Vector2 = Vector2.ZERO
+	var left_s: float = 0.0
+
+
 var _bound: bool = false
 var _now_s: float = 0.0
+var _due: Array[Due] = []
 # Each known creature (instance id -> what was last read of it).
 var _creatures: Dictionary[int, Dictionary] = {}
 # Creatures that went with no puff yet, and puffs with no creature yet: {at, t, data}.
@@ -87,6 +100,7 @@ func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session) or tuning == null:
 		return
 	_now_s += delta
+	_step_due(delta)
 	_step_creatures()
 	_step_sightings()
 	_scan_in_s -= delta
@@ -129,16 +143,20 @@ func _step_creatures() -> void:
 			if heard != null and db_to_linear(heard.x) > held.get(loop_id, Vector2.ZERO).x:
 				held[loop_id] = Vector2(db_to_linear(heard.x), heard.y)
 		if was.is_empty():
+			_follow_look(creature)
 			continue
 		var data: CreatureData = creature.data
 		var at: Vector2 = creature.global_position
+		# What a hit did to it waits for the blow, its next state's sound too (a scorpion's click, a hutía's squeak).
+		var struck: bool = int(now["hits"]) > int(was["hits"])
+		var blow_s: float = SwingArc.until_blow(session, at) if struck else 0.0
 		if now["state"] != was["state"]:
 			var turn := StringName("%s>%s" % [was["state"], now["state"]])
-			_place(data.state_sound_ids.get(turn, data.state_sound_ids.get(now["state"], &"")), at)
+			_place_in(blow_s, data.state_sound_ids.get(turn, data.state_sound_ids.get(now["state"], &"")), at)
 		if now["windup"] and not was["windup"]:
 			_place(data.windup_sound_id, at)
-		if int(now["hits"]) > int(was["hits"]):
-			_place(data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
+		if struck:
+			_place_in(blow_s, data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
 		if int(now["voice"]) > int(was["voice"]):
 			_place(data.voice_sound_id, at)
 		if now["boss"] and not was["boss"]:
@@ -165,11 +183,44 @@ static func state_of(creature: Creature) -> StringName:
 	return names[shown] if shown >= 0 and shown < names.size() else &""
 
 
+# Listens to what the drawing of `creature` tells: this frame's bite, wings, splash or skid.
+func _follow_look(creature: Creature) -> void:
+	var look := creature.get_node_or_null(LOOK) as CreatureLook
+	if look == null or look.snapped.is_connected(_on_moved):
+		return
+	var said: Dictionary[Signal, StringName] = {
+		look.snapped: creature.data.bite_sound_id,
+		look.took_off: tuning.take_off_id,
+		look.landed: tuning.touch_down_id,
+		look.skidded: creature.data.skid_sound_id,
+	}
+	for told: Signal in said:
+		told.connect(_on_moved.bind(creature, said[told]))
+	look.splashed.connect(_on_dived.bind(creature))
+
+
+func _on_moved(creature: Creature, id: StringName) -> void:
+	if is_instance_valid(creature) and is_instance_valid(session) and not creature.is_queued_for_deletion():
+		_place(id, creature.global_position)
+
+
+# A dive ends in the water, or on the sand with no splash.
+func _on_dived(creature: Creature) -> void:
+	if is_instance_valid(creature) and BeastFx.over_water(creature):
+		_on_moved(creature, tuning.dive_splash_id)
+
+
+func _on_fell(fallen: FallenLook) -> void:
+	if fallen.death == CreatureArtEntry.Death.BIG or not is_instance_valid(session):
+		return
+	_place(tuning.fall_id if fallen.on_ground() else tuning.fall_in_water_id, fallen.global_position)
+
+
 func _on_vanished(at: Vector2, data: CreatureData) -> void:
 	for i: int in _puffs.size():
 		if _puffs[i]["at"].distance_to(at) <= tuning.death_match_px:
 			_puffs.remove_at(i)
-			_place(data.death_sound_id, at)
+			_place_in(SwingArc.until_blow(session, at), data.death_sound_id, at)
 			return
 	_vanished.append({"at": at, "t": _now_s, "data": data})
 
@@ -177,7 +228,9 @@ func _on_vanished(at: Vector2, data: CreatureData) -> void:
 func _on_node_added(node: Node) -> void:
 	if not is_instance_valid(session) or not session.is_ancestor_of(node):
 		return
-	if node is SwingArc or node is DeathPuff or node is BuildPuff:
+	if node is FallenLook:
+		(node as FallenLook).fell.connect(_on_fell.bind(node))
+	elif node is SwingArc or node is DeathPuff or node is BuildPuff:
 		# Its place is set just after it is added (DeathPuff) or follows its parent's. ruido-limpio:
 		# held weakly, since it can be freed before the deferred call, and a freed object cannot
 		# reach a typed argument.
@@ -190,7 +243,8 @@ func _on_drawn(held: WeakRef) -> void:
 		return
 	var at: Vector2 = (node as Node2D).global_position
 	if node is SwingArc:
-		_place(tuning.swing_id, at)
+		var arc := node as SwingArc
+		_place_in(arc.stroke_in_s() - tuning.swing_lead_s, tuning.swing_ids.get(int(arc.style), tuning.swing_id), at)
 		return
 	if node is BuildPuff:
 		_place(tuning.build_done_id, at)
@@ -199,12 +253,13 @@ func _on_drawn(held: WeakRef) -> void:
 		var weather: WeatherData = session.sky.weather.current if session.sky != null and session.sky.weather != null else null
 		_place(tuning.washed_off_id if weather != null and tuning.storm_ids.has(weather.id) else tuning.take_apart_id, at)
 		return
-	_place(tuning.death_puff_id, at)
+	var wait_s: float = SwingArc.until_blow(session, at)
+	_place_in(wait_s, tuning.death_puff_id, at)
 	for i: int in _vanished.size():
 		if _vanished[i]["at"].distance_to(at) <= tuning.death_match_px:
 			var data: CreatureData = _vanished[i]["data"]
 			_vanished.remove_at(i)
-			_place(data.death_sound_id, at)
+			_place_in(wait_s, data.death_sound_id, at)
 			return
 	_puffs.append({"at": at, "t": _now_s})
 
@@ -265,6 +320,26 @@ func _step_stoves() -> void:
 ## Where this peer listens from: its player, else nowhere (null).
 func ear() -> Variant:
 	return EarSpot.at(session, local_peer)
+
+
+# Plays `id` from `at` in `wait_s` seconds, or now.
+func _place_in(wait_s: float, id: StringName, at: Vector2) -> void:
+	if wait_s <= 0.0:
+		_place(id, at)
+		return
+	var due := Due.new()
+	due.id = id
+	due.at = at
+	due.left_s = wait_s
+	_due.append(due)
+
+
+func _step_due(delta: float) -> void:
+	for due: Due in _due.duplicate():
+		due.left_s -= delta
+		if due.left_s <= 0.0:
+			_due.erase(due)
+			_place(due.id, due.at)
 
 
 func _place(id: StringName, at: Vector2) -> void:

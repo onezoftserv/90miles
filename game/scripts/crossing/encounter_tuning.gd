@@ -35,6 +35,11 @@ extends Resource
 @export var sight_sound_id: StringName = &""
 @export var taken_sound_id: StringName = &""
 @export var lost_sound_id: StringName = &""
+## recien-llegao: what they talk with, and how high, where a line of theirs stands in quotes; empty: their `crew_npc`'s
+## own instrument, or none. The words start this long after the line is up, so that a hail is heard first.
+@export var talk_sound_id: StringName = &""
+@export var talk_pitch: float = 1.0
+@export var talk_after_s: float = 0.0
 
 @export_group("Another raft")
 ## la-balsa-de-al-lao: the line as it comes into sight (empty: none).

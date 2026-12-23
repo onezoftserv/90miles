@@ -36,6 +36,7 @@ label_en = "Take it apart: 3 tubes, 2 ropes and 2 driftwood"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_tubes"), SubResource("Effect_ropes"), SubResource("Effect_wood")])
 outcome_es = "Desarmá. Las cámaras salieron enteras; el piso, a pedazos."
 outcome_en = "Taken apart. The tubes came out whole; the deck, in pieces."
+outcome_sound_id = &"take_apart"
 
 [sub_resource type="Resource" id="Effect_wall_raft"]
 script = ExtResource("3_effect")

@@ -24,8 +24,8 @@ extends Node2D
 
 ## A tick of work landed at `at` (world pixels) in `material` (a WorkFxRow id).
 signal ticked(at: Vector2, material: StringName)
-## las-manos-en-la-obra: the same of a material with no sound yet (the bench): told apart, so nothing that
-## answers to heard work (the work radio) answers to it.
+## las-manos-en-la-obra: the same of a material with no sound: told apart, so nothing that answers to heard work
+## (the work radio) answers to it.
 signal ticked_silent(at: Vector2, material: StringName)
 
 const TILE_PX: float = 16.0

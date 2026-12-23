@@ -30,6 +30,12 @@ func settled(key: int, now_s: float) -> bool:
 	return _first_seen_s.has(key) and now_s - _first_seen_s[key] >= settle_s
 
 
+## al-lado: what is remembered of `old_key` is `new_key`'s from now on (a friend who comes back under a new peer id).
+func move(old_key: int, new_key: int) -> void:
+	PeerBook.move(_last, old_key, new_key)
+	PeerBook.move(_first_seen_s, old_key, new_key)
+
+
 ## Forgets every key not in `keys` (vessels and boats that are gone).
 func keep_only(keys: Array) -> void:
 	for key: int in _last.keys():

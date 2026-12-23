@@ -60,6 +60,8 @@ extends Node
 signal rest_changed
 ## Host: `peer`'s player woke, and why (a Note).
 signal woke(peer: int, why: int)
+## This peer, lo-callado: its player was just shown the line of `note` (a Note), the same one again too.
+signal noted(note: int)
 ## el-domino, host: the game at the table ended for `peers` (everyone who sat at it), already on their
 ## feet: `full` when dawn ended a game of at least a full night, false when it broke up or was short.
 signal table_ended(peers: Array[int], full: bool)
@@ -1159,6 +1161,7 @@ func show_note(note: int) -> void:
 	if overlay != null:
 		var line: String = note_text(note)
 		overlay.note(line, maxf(tuning.note_s, line.length() * tuning.note_glyph_s))
+	noted.emit(note)
 
 
 # The mark over a resting body, on every peer (el-domino: the table's own over a player at it).

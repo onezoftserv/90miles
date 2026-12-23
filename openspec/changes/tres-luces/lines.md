@@ -8,7 +8,7 @@ Spanish first. They are written on the crossing's row, over the sea, which takes
 | --- | --- | --- |
 | the coast comes up | Tres luces, y no parpadean. Izquierda: %s. Al frente: %s. Derecha: %s. | Three lights, not flickering. Left: %s. Ahead: %s. Right: %s. |
 | after it, to whoever can paddle | Rema pa' la que más te guste. Al frente también se llega. | Paddle for the one you like best. Straight ahead gets you there too. |
-| it is settled | Se apagaron las otras dos. Eso ya lo hemos visto antes. | The other two went out. We know a blackout when we see one. |
+| it is settled | Se apagaron las otras dos. Uno ya viene acostumbrao. | The other two went out. We know a blackout when we see one. |
 | a raft whose people chose first | Una sola luz: pa'llá fueron los tuyos. | Just one light: that's where your people went. |
 
 ## 2. What each light says

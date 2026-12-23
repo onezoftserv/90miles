@@ -32,7 +32,7 @@ disposition = 1
 visibility = 1
 retreat_time_s = 15.0
 contact_effects = Array[ExtResource("4_effect")]([SubResource("Resource_sting")])
-hurt_sound_id = &"crab_click"
+hurt_sound_id = &"hit_shell"
 state_sound_ids = Dictionary[StringName, StringName]({
 &"BRISTLE": &"crab_click"
 })

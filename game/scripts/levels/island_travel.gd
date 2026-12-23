@@ -81,6 +81,8 @@ const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island
 ## are all that keep waiting riders from landing, each one's time left is cut to at most this.
 const DROPPED_HOLD_S: float = 30.0
+## a-oscuras-se-carga: the longest the party waits for the host's screen to get dark.
+const DARK_MS: int = 1000
 
 ## The island the session is on (it sits beside the session, in the same parent).
 var island: SandbarIsland
@@ -117,6 +119,11 @@ var landed_results: Array[CrossingResult] = []
 # Peers a joiner or rejoined player is told are waiting; held as their bodies appear.
 var _waiting_peers: Array[int] = []
 var _travel_queued: bool = false
+## Host (a-oscuras-se-carga): whether this peer's screen is still getting dark, so that the island is built
+## where nobody sees the picture stand still. The shell sets it; unset, nothing waits.
+var is_dimming: Callable = Callable()
+# When the travel that waits for the dark was first due, or 0.
+var _due_ms: int = 0
 # The party was released from the last island by a capture, not by a crossing: that is no landing.
 var _off_chain: bool = false
 ## Tests only (island-generator "A mismatched client takes the host's island"): chain templates this
@@ -1177,8 +1184,29 @@ func _hold_waiting() -> void:
 # re-queuing itself within the same deferred flush, forever (dropped-teammate-state D5).
 func _travel_when_idle() -> void:
 	if is_inside_tree() and check() == Outcome.TRAVEL:
+		if _waits_for_the_dark():
+			get_tree().process_frame.connect(_travel_when_idle, CONNECT_ONE_SHOT)
+			return
 		travel(next_id())
+	_due_ms = 0
 	_travel_queued = false
+
+
+## Host (a-oscuras-se-carga): the party that has crossed and waits for the dark lands now: the game is closing, and
+## the crossing it finished counts. Nothing when no landing waits.
+func land_now() -> void:
+	if _due_ms > 0 and check() == Outcome.TRAVEL:
+		travel(next_id())
+	_due_ms = 0
+
+
+# a-oscuras-se-carga: never longer than DARK_MS, whatever becomes of the fade.
+func _waits_for_the_dark() -> bool:
+	if not is_dimming.is_valid():
+		return false
+	if _due_ms == 0:
+		_due_ms = Time.get_ticks_msec()
+	return Time.get_ticks_msec() - _due_ms < DARK_MS and is_dimming.call()
 
 
 # Every peer, from the host's travel_to: the old level goes, the next one is built and the players
