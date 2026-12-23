@@ -167,6 +167,12 @@ def with_phone_textures(project: str) -> str:
     return f"{project.rstrip()}\n\n[rendering]\n\n{line}\n"
 
 
+def without_editor_plugins(project: str) -> str:
+    """The test plugin asks GitHub for its newest version when an editor stays open, and Gradle keeps it open for
+    minutes: a refused answer is an error, and an error stops the build."""
+    return re.sub(r"^\[editor_plugins\]\n.*?(?=^\[|\Z)", "", project, flags=re.M | re.S)
+
+
 def android_settings(folder: Path) -> dict[str, str]:
     """An environment where the editor knows this machine's Android tools; its own settings are left alone."""
     missing = [name for name in ANDROID_NEEDS if not os.environ.get(name)]
@@ -274,7 +280,7 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         written = with_meets(with_version(project.read_text(encoding="utf-8"), version), meets)
         phones = [target for target in targets if target in ANDROID_MACHINES]
         env = android_settings(folder) if phones else None
-        project.write_text(with_phone_textures(written) if phones else written, encoding="utf-8", newline="\n")
+        project.write_text(without_editor_plugins(with_phone_textures(written)) if phones else written, encoding="utf-8", newline="\n")
         presets = game / "export_presets.cfg"
         presets.write_text(presets_with_version(presets.read_text(encoding="utf-8"), version), encoding="utf-8", newline="\n")
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.

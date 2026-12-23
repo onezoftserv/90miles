@@ -170,6 +170,14 @@ class Android(unittest.TestCase):
         self.assertEqual(build.with_phone_textures(project).count("import_etc2_astc=true"), 1)
         self.assertTrue(build.with_phone_textures("a=1\n").endswith("[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n"))
 
+    def test_the_test_plugin_stays_out_of_a_long_build(self):
+        project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
+        left = build.without_editor_plugins(project)
+        section = '[editor_plugins]\n\nenabled=PackedStringArray("res://addons/gut/plugin.cfg")\n\n'
+        self.assertIn(section, project)
+        self.assertEqual(left, project.replace(section, ""), "and nothing else goes")
+        self.assertEqual(build.without_editor_plugins("a=1\n\n[editor_plugins]\n\nenabled=1\n"), "a=1\n\n")
+
     def test_no_key_no_copy(self):
         with tempfile.TemporaryDirectory() as held, unittest.mock.patch.dict(build.os.environ, clear=True):
             with self.assertRaisesRegex(build.BuildError, "KEYSTORE_RELEASE_PATH"):
