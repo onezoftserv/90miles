@@ -100,6 +100,46 @@ func test_solo_a_gust_is_the_same_front_over_the_grass_as_over_the_palms() -> vo
 		assert_almost_eq(columns[index].x, PalmWind.blow(sky.weather, 64.0 + float(index) * LandWind.EVERY_PX, time_s, tuning), 0.0001)
 
 
+func test_solo_the_casuarinas_bend_with_the_trees_and_stand_still_in_dead_air() -> void:
+	var bent: Array[StringName] = []
+	for look: DecorLook in (load("res://assets/art/structures/decor_art.tres") as DecorArtData).looks:
+		if look.bends_px <= 0.0:
+			continue
+		bent.append(look.decor_id)
+		assert_true(look.upright and look.scene == null, "%s: a picture that stands by itself" % look.decor_id)
+		assert_lt(look.bends_px * WindBend.HARDEST * (1.0 + WindBend.SWINGS), 16.0, "%s: it stays inside the shader's room" % look.decor_id)
+		assert_lt(look.bends_apart.y, look.texture.get_size().x, "each tree of it is in it")
+	assert_true(bent.has(&"casuarinas"))
+	var trees := Sprite2D.new()
+	trees.texture = load("res://assets/art/structures/casuarinas.png") as Texture2D
+	var bend: WindBend = WindBend.on(trees, 4.0, Vector2(33.0, 63.0))
+	add_child_autofree(trees)
+	SeeThrough.over(trees)
+	assert_eq((trees.material as ShaderMaterial).shader, WindBend.SHADER, "one material that bends and opens")
+	bend.set_process(false)
+	sky.weather.start_weather(&"caloron")
+	_blown(bend, 200.0)
+	assert_eq(Vector2(bend.lean_px, bend.swing_px), Vector2.ZERO, "dead air")
+	sky.weather.start_weather(&"brisa")
+	sky.weather.current_left_s /= 2.0
+	_blown(bend, 230.0)
+	assert_gt(bend.lean_px, 0.5, "the trade wind leans it to the east")
+	assert_gt(bend.swing_px, 0.0, "and swings it")
+	sky.weather.start_weather(&"squall")
+	sky.weather.current_left_s /= 2.0
+	_blown(bend, 260.0)
+	assert_lt(bend.lean_px, -0.5, "a storm to the west")
+	HurtCues.reduce_flashes = true
+	_blown(bend, 261.0)
+	assert_lt(bend.lean_px, -0.5)
+	assert_eq(bend.swing_px, 0.0, "with reduced flashes it only leans")
+
+
+func _blown(bend: WindBend, at_s: float) -> void:
+	sky.clock.time_of_day_s = at_s
+	bend.step()
+
+
 # --- the shore's animals --------------------------------------------------------------------------
 
 func test_solo_two_gulls_left_alone_are_never_in_step_and_never_leave_their_spots() -> void:

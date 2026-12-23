@@ -205,6 +205,7 @@ decor_id = &"old_garden"
 upright = true
 texture = ExtResource("17_faro_garden")
 offset = Vector2(0, 8)
+bends_px = 2.4
 
 [sub_resource type="Resource" id="Resource_tour_boat"]
 script = ExtResource("2_look")
@@ -265,6 +266,8 @@ decor_id = &"casuarinas"
 upright = true
 texture = ExtResource("26_grove")
 offset = Vector2(0, 8)
+bends_px = 4.0
+bends_apart = Vector2(33, 63)
 
 [sub_resource type="Resource" id="Resource_wreck_field"]
 script = ExtResource("2_look")
@@ -398,6 +401,7 @@ decor_id = &"espantapajaros"
 upright = true
 texture = ExtResource("paraje_espantapajaros")
 offset = Vector2(0, 8)
+bends_px = 1.4
 carries_words = true
 
 [sub_resource type="Resource" id="Resource_ciclo_balsa"]

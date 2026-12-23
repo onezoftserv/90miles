@@ -34,6 +34,12 @@ static func breath(weather: WeatherCycle) -> float:
 	return weather.current.breath
 
 
+## The wind at one place, `x_px` (global), for a thing that stands by itself (a rag on a pole): the trade wind or
+## the storm with its gusts, and the puffs of a hot day. With `still` a storm's gusts are left out.
+static func at(weather: WeatherCycle, x_px: float, time_s: float, tuning: ArtTuning, still: bool = false) -> float:
+	return PalmWind.blow(weather, x_px, time_s, tuning, still) + breath(weather) * puff(time_s, x_px)
+
+
 ## The wind over each of the COLUMNS columns from `from_x` (global px) at `time_s`, as (how far it bends,
 ## in the trade wind's measure, east positive; how much of that is a puff or a gust, 0 to 1). `breathing`
 ## is the share of the puffs that shows (the driver eases it). With `still` a storm's gusts are left out.

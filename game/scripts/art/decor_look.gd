@@ -39,6 +39,11 @@ extends Resource
 ## la-tierra-viva: still water inside the picture, in its pixels, where the light slides now and then.
 @export var glints: PackedVector2Array = PackedVector2Array()
 
+## la-tierra-viva: how far the trade wind bends the top of an upright piece, in pixels (WindBend; 0: it is stiff), and
+## where the second and the third tree of a picture that holds several begin, in its pixels.
+@export var bends_px: float = 0.0
+@export var bends_apart: Vector2 = Vector2.ZERO
+
 
 ## Where the picture's top left corner is drawn for a piece on `cell`, in its island's pixels.
 func corner_on(cell: Vector2i) -> Vector2:

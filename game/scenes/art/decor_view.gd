@@ -121,6 +121,8 @@ func _upright(look: DecorLook, cell: Vector2i) -> Node2D:
 			still.call(&"stand_on", get_parent().get(&"layout"))
 		still.centered = false
 		still.offset = StructureArt.frame_offset(look.texture.get_size())
+		if look.bends_px > 0.0:
+			WindBend.on(still, look.bends_px, look.bends_apart)
 		node = still
 	node.name = "%s_%d_%d" % [look.decor_id, cell.x, cell.y]
 	node.position = IslandLayout.cell_center(cell)
