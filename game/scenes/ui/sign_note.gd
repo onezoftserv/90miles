@@ -16,6 +16,8 @@ extends Control
 signal opened
 signal closed
 
+## la-cara-del-jefe: every note, open or not, for what is drawn in its place (BossBar).
+const GROUP: StringName = &"sign_notes"
 const POSITION: Vector2 = Vector2(200.0, 22.0)
 const WIDTH: float = 240.0
 ## comodidad: the card with large text, between the meters and the teammate list.
@@ -71,6 +73,7 @@ static func wrap_count(line: String) -> int:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Runs while the solo pause freezes the run, so a held interact is let go of there too.
 	process_mode = Node.PROCESS_MODE_ALWAYS

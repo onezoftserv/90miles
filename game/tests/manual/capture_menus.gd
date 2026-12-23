@@ -6,12 +6,15 @@ extends Node
 ## (640x360) with its own settings file in user://; each shot is the whole 640x360 picture enlarged
 ## ×2 with nearest filtering. The machine's LAN addresses are replaced by an example so the
 ## pictures can be shared. Shots (names are stable across runs, so before/after pairs line up):
-##   menu_name_prompt (a first launch), menu_title, menu_settings, menu_controls, menu_credits,
+##   menu_name_prompt (a first launch), menu_title, menu_settings, menu_controls, menu_keys, menu_keys_waiting, menu_credits,
 ##   menu_join, menu_join_failed, menu_lobby_host, menu_pause_solo, menu_run_settings,
 ##   menu_run_controls, menu_run_abandon, menu_summary_death, menu_pause_coop (a host alone in a
 ##   run), menu_host_lost; menu-clarity adds menu_title_error, menu_lobby_rematch (a staged
 ##   two-player roster), menu_lobby_full (four, each in their own look), menu_lobby_confirm and menu_summary_arrival (a staged raft survivor).
 ## a-la-entrada adds menu_title_run (a run waits), menu_oficio, menu_comfort and menu_sound.
+## desde-que-abre adds boot_splash, only when --only names it: the title without its words and buttons, 640x360,
+## which is the picture the program opens on. After a change to the title's picture, run it with
+## --out=<game/assets/art/ui> and check the folder with tools/art/check.py.
 ## The solo run is started through the shell; its player is killed with a thirst hit by a hook. The
 ## host-lost screen is shown by calling the shell's handler, as a client's session would.
 
@@ -67,9 +70,15 @@ func _menus() -> void:
 		title.name_prompt.field.caret_column = 4
 		await _frames(4)
 		await _shot("menu_name_prompt")
+		var letters: PadKeyboard = PadKeyboard.open(title.name_prompt.field, PadKeyboard.Kind.NAME, Habla.t("¿Cómo te llamas?"))
+		await _frames(4)
+		await _shot("menu_letters_name")
+		letters.queue_free()
 		title.name_prompt.give()
 		await _frames(4)
 	await _shot("menu_title")
+	if only.has("boot_splash"):
+		await _splash(shell.screen as TitleScreen)
 	if _wanted("menu_title_error") and (shell.screen as TitleScreen).has_method("show_error"):
 		(shell.screen as TitleScreen).call("show_error", "No se pudo abrir el puerto 7777.")
 		await _frames(4)
@@ -81,14 +90,38 @@ func _menus() -> void:
 		await _frames(4)
 		await _shot("menu_title_run")
 	if _wanted("menu_oficio"):
+		# An install that landed as a Pescador, for the flags and the line that counts them.
+		var perfil := Perfil.load_from(Perfil.path_beside(shell.settings.path))
+		perfil.runs = 5
+		perfil.landings = 2
+		perfil.add_count(Perfil.LANDED_AS_COUNT % "pescador", 2)
+		perfil.save()
 		(shell.screen as TitleScreen).ask_oficio()
 		await _frames(6)
 		await _shot("menu_oficio")
+		# cada-oficio-su-lugar: every oficio by itself.
+		var oficios: OficioScreen = (shell.screen as TitleScreen).oficio_screen
+		for at: int in oficios.ids.size():
+			oficios.buttons()[at].grab_focus()
+			await _frames(4)
+			await _shot("menu_oficio_%s" % oficios.ids[at])
+		DirAccess.remove_absolute(Perfil.path_beside(shell.settings.path))
 		shell.show_title()
 		await _frames(4)
 	shell.show_settings()
 	await _frames(10)
 	await _shot("menu_settings")
+	if _wanted("menu_pinta") and shell.screen is SettingsScreen:
+		var picker_over := shell.screen as SettingsScreen
+		picker_over.open_pinta()
+		await _frames(6)
+		await _shot("menu_pinta")
+		picker_over.pinta_screen.step(2, 1)
+		await _frames(4)
+		await _shot("menu_pinta_own")
+		picker_over.pinta_screen.use_slot_look()
+		picker_over.pinta_screen.close()
+		await _frames(4)
 	var settings := shell.screen as SettingsScreen
 	if settings != null:
 		for window: String in ["comfort", "sound", "report"]:
@@ -101,6 +134,14 @@ func _menus() -> void:
 		shell.call("show_controls")
 		await _frames(10)
 		await _shot("menu_controls")
+		var card := shell.screen as ControlsCard
+		if card != null:
+			card.open_keys()
+			await _frames(6)
+			await _shot("menu_keys")
+			card.keys_screen.wait_for(&"move_down", true)
+			await _frames(4)
+			await _shot("menu_keys_waiting")
 	shell.show_credits()
 	await _frames(10)
 	await _shot("menu_credits")
@@ -111,6 +152,11 @@ func _menus() -> void:
 	await _shot("menu_join")
 	var join := shell.screen as JoinScreen
 	if join != null:
+		join.address_field.text = EXAMPLE_ADDRESS
+		var letters: PadKeyboard = PadKeyboard.open(join.address_field, PadKeyboard.Kind.ADDRESS, Habla.t("Unirse"))
+		await _frames(4)
+		await _shot("menu_letters_address")
+		letters.queue_free()
 		join.address_field.text = EXAMPLE_ADDRESS + ":7777"
 		join.show_failed()
 		await _frames(6)
@@ -188,7 +234,7 @@ func _run() -> void:
 	var body: PlayerBody = shell.session.body(multiplayer.get_unique_id())
 	body.meters.harm(1000.0, &"thirst")
 	deadline = Time.get_ticks_msec() + int(RUN_WAIT_S * 1000.0)
-	while shell.flow != GameShell.Flow.SUMMARY and Time.get_ticks_msec() < deadline:
+	while (shell.flow != GameShell.Flow.SUMMARY or shell.fade.is_busy()) and Time.get_ticks_msec() < deadline:
 		await _frames(1)
 	await _frames(10)
 	await _shot("menu_summary_death")
@@ -227,6 +273,20 @@ func _host_alone() -> void:
 	shell.call("_on_host_lost")
 	await _frames(10)
 	await _shot("menu_host_lost")
+
+
+func _splash(title: TitleScreen) -> void:
+	var words: Array[CanvasItem] = [title.flavour, title.hint, title.version, title.buttons()[0].get_parent() as CanvasItem]
+	for part: CanvasItem in words:
+		part.visible = false
+	title.raft_frame(0)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	image.convert(Image.FORMAT_RGB8)
+	image.save_png(out_dir.path_join("boot_splash.png"))
+	for part: CanvasItem in words:
+		part.visible = true
 
 
 func _wanted(file: String) -> bool:

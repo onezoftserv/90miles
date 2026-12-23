@@ -399,6 +399,9 @@ enum BossKind {
 ## lo-que-hace-el-jefe: what its bar says it is doing (Spanish, English), by its brain's state in lower
 ## case, then &"asleep", &"windup" (about to hit), &"enraged" (under half its health) and &"default" for any other moment.
 @export var bar_lines: Dictionary[StringName, PackedStringArray] = {}
+## la-cara-del-jefe: its face in the bar's window, three cells in a row (BossPlate.CELL, tools/art/bosses.py):
+## most of the time, about to hurt, out of the fight.
+@export var bar_face: Texture2D = null
 ## WEATHER proxies only: the WeatherData id that runs the fight (hurricane).
 @export var boss_weather_id: StringName = &""
 ## DialogueData id played at the encounter (beat_boss_<id>).

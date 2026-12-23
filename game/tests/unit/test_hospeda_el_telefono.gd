@@ -14,7 +14,7 @@ const PHONE: Array[Dictionary] = [
 # Where tools/build/check_android.py taps (HOST and SEND) with the address an emulated phone has.
 const EMULATOR_ADDRESSES: Array[String] = ["10.0.2.15", "10.0.2.16"]
 const CHECKS_HOST: Vector2 = Vector2(160.0, 226.0)
-const CHECKS_SEND: Vector2 = Vector2(464.0, 192.0)
+const CHECKS_SEND: Vector2 = Vector2(464.0, 184.0)
 
 var settings_path: String = UserTmp.path("test_hospeda_el_telefono.cfg")
 var window_size: Vector2i = Vector2i.ZERO

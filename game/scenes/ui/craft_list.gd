@@ -765,6 +765,8 @@ func _ready_label(label: Label) -> void:
 func _pool(labels: Array[Label], count: int, as_rows: bool) -> Array[Label]:
 	while labels.size() < count:
 		var label := Label.new()
+		# Before the label is in the tree: there, a new shape makes the engine look for what is under the mouse.
+		label.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if as_rows else Control.CURSOR_ARROW
 		_ready_label(label)
 		if as_rows:
 			label.mouse_filter = Control.MOUSE_FILTER_STOP

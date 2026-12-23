@@ -52,6 +52,8 @@ RAFT = (
 RAFT_KEYS = {"k": "#222034", "C": "#ffedde", "c": "#eec39a", "h": "#b57251", "r": "#ac3232", "b": "#639bff", "w": "#8f563b", "W": "#d9a066"}
 BAYER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
 CAP = 46.0
+# The largest hole between two dark edges that is filled.
+HOLE = 12
 
 # A letter: how much room it takes, and its parts. ("bar", x0, y0, x1, y1): a bar between two points.
 # ("round", cx, cy, rx, ry, from, to): an ellipse's line, from one angle to another (0 to 360 whole).
@@ -143,6 +145,33 @@ def grown(cells, by):
     return {(x + dx, y + dy) for x, y in cells for dx, dy in brush}
 
 
+def holes(cells):
+    """The parts of what is not in `cells` that they close off, each a set of pixels."""
+    left, right = min(x for x, _ in cells) - 1, max(x for x, _ in cells) + 1
+    top, low = min(y for _, y in cells) - 1, max(y for _, y in cells) + 1
+    rest = {(x, y) for x in range(left, right + 1) for y in range(top, low + 1)} - cells
+    found = []
+    while rest:
+        hole, edge = set(), [rest.pop()]
+        while edge:
+            x, y = edge.pop()
+            hole.add((x, y))
+            for step in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                if step in rest:
+                    rest.remove(step)
+                    edge.append(step)
+        if (left, top) not in hole:
+            found.append(hole)
+    return found
+
+
+def specks(edged, face):
+    """The small holes where two dark edges do not quite meet: the sky would show through them as specks of
+    light. The eye of a letter is not one, however small: the letter's own face closes it."""
+    eyes = set().union(*holes(face))
+    return set().union(*(hole for hole in holes(edged) if len(hole) <= HOLE and not hole & eyes))
+
+
 def fill_at(x, y):
     share = 1 - (BASE - y) / CAP
     for (one, top), (two, low) in zip(LIGHT, LIGHT[1:]):
@@ -167,7 +196,8 @@ def draw():
     for depth in range(4, 0, -1):
         for x, y in face:
             side[(x - depth // 2, y + depth)] = SIDE[0] if depth <= 2 else SIDE[1]
-    for x, y in grown(set(side) | face, 2) | grown(set(sea), 2) | grown(set(raft), 1):
+    edged = grown(set(side) | face, 2) | grown(set(sea), 2) | grown(set(raft), 1)
+    for x, y in edged | specks(edged, face):
         dot(x, y, INK)
     for (x, y), colour in raft.items():
         dot(x, y, colour)

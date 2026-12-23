@@ -354,6 +354,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(aparecidos, marks.get_index())
 	aparecidos.to_hud = world_to_hud
 	aparecidos.arrow_source = site_arrow
+	aparecidos.avoid = top_window_rects
 	aparecidos.screen_shown = screen_shown
 	aparecidos.bind(session, local_peer_id)
 	# island-threats: the night raid's warning on the notice row.
@@ -846,7 +847,7 @@ func refresh() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
 	# mareas (ui-shell "Tide mark"): the tide beside the clock, on an island.
-	TideMark.refresh_on(self, session, clock.get_parent() as Control)
+	TideMark.refresh_on(self, session, clock.get_parent() as Control, session.off_island(local_peer))
 	refresh_objective(locale)
 	refresh_journey(locale)
 	refresh_raft(locale)

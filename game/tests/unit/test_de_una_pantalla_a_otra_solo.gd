@@ -676,10 +676,43 @@ func test_the_caption_leaves_over_the_picture_as_the_card_slides_in() -> void:
 	assert_false(card.caption.visible, "the caption is gone at once")
 	var copy := card.get_child(card.get_child_count(true) - 1, true) as Control
 	assert_true(copy != null and copy.get_child(copy.get_child_count() - 1) is HudGhost, "its copy lies over the picture, or nobody sees it leave")
-	assert_gt(HudPop.offset_of(card.card).y, 0.0, "the card slides up into its place")
+	assert_gt(HudPop.offset_of(card._book).y, 0.0, "the card slides up into its place")
 	await wait_seconds(0.3)
-	assert_eq(HudPop.offset_of(card.card), Vector2.ZERO)
+	assert_eq(HudPop.offset_of(card._book), Vector2.ZERO)
 	assert_false(is_instance_valid(copy) and copy.is_inside_tree(), "and nothing is left behind")
+
+
+func test_the_libretas_days_come_in_one_by_one_and_a_full_leaf_turns() -> void:
+	var card := ENDING_SCENE.instantiate() as LibretaEnding
+	add_child_autofree(card)
+	card.set_process(false)
+	var pages: Array[Dictionary] = []
+	for day: int in 40:
+		pages.append({"header": "Día %d" % (day + 1), "text": "Otro día de sol y de remo, y la costa que no aparece."})
+	card.play(pages)
+	card.advance(LibretaEnding.ACCEPT_DELAY_S)
+	var was: Control = null
+	var turned: bool = false
+	for _page: int in 39:
+		was = card._left.get_child(0) as Control
+		card.skip()
+		if card._left.get_child(0) != was:
+			turned = true
+			break
+	assert_true(turned, "both leaves were full")
+	assert_eq(card._left.get_child_count(), 1, "the writing goes on at the top of a clean pair at once")
+	var fresh := card._left.get_child(0) as Control
+	assert_eq(HudPop.offset_of(fresh), Vector2(0.0, 4.0), "its line comes in as every other does")
+	var going: int = 0
+	for leaf: VBoxContainer in [card._left, card._right] as Array[VBoxContainer]:
+		for node: Node in leaf.get_parent().get_children(true):
+			going += int(String(node.name).begins_with(String(HudGhost.NODE_NAME)))
+	assert_eq(going, 2, "and what was written is seen to go")
+	await wait_seconds(0.3)
+	assert_eq(HudPop.offset_of(fresh), Vector2.ZERO)
+	for leaf: VBoxContainer in [card._left, card._right] as Array[VBoxContainer]:
+		for node: Node in leaf.get_parent().get_children(true):
+			assert_false(String(node.name).begins_with(String(HudGhost.NODE_NAME)), "nothing is left of it")
 
 
 # --- La captura (guardacostas-stealth "Capture staging") ---

@@ -3,7 +3,7 @@ extends GutTest
 ## patrol look, with exactly 1 player offline (the game shell on the real sandbar) and with a host plus a
 ## client over ENet on localhost (NetHarness).
 ## - The warning chip (art-guardacostas D8) shows on the HUD band for exactly the 20 s of HORIZON (a lit
-##   hull at night, a grey hull by day, 9×7), blinking at 2 Hz and at 4 Hz in the last 5 s from the synced
+##   hull at night, a grey hull by day, 17×10), blinking at 2 Hz and at 4 Hz in the last 5 s from the synced
 ##   clock, slid clear of the top windows, and goes when the lap starts.
 ## - The plated open eye (art-guardacostas D7) shows over a player whose shown spot fraction is above 0,
 ##   its bar half filled at 1 s, on both peers; the closed eye wins; it goes at 0.
@@ -132,7 +132,7 @@ func test_a_solo_player_sees_the_horizon_light_for_20_s_at_night_and_it_goes_whe
 	assert_eq(boat.state_name(), &"HORIZON")
 	assert_true(_band_has_a_mark(hud))
 	assert_false(hud.patrol_horizon.is_hull(0), "the lit hull at night")
-	assert_eq(hud.patrol_horizon.mark_rect(0).size, Vector2(9.0, 7.0), "a 9×7 chip")
+	assert_eq(hud.patrol_horizon.mark_rect(0).size, Vector2(17.0, 10.0), "a 17×10 boat")
 	assert_true(hud.patrol_horizon.is_lit(0), "its colours at the warning's start")
 	assert_eq(hud.patrol_horizon.chip_texture(0).resource_path, "res://assets/art/ui/boat_chip_night.png")
 	var ticks: int = _horizon_ticks(hud, 400)
@@ -144,13 +144,13 @@ func test_a_solo_player_sees_the_horizon_light_for_20_s_at_night_and_it_goes_whe
 	assert_false(_band_has_a_mark(hud))
 
 
-func test_by_day_the_chip_is_a_grey_9_by_7_hull_that_blinks_faster_in_the_last_5_s() -> void:
+func test_by_day_the_chip_is_a_grey_hull_that_blinks_faster_in_the_last_5_s() -> void:
 	await _start(DAY_S)
 	var hud: RunHud = shell.hud
 	assert_eq(WeatherManager.phase(), DataEnums.DayPhase.DAY)
 	assert_true(_band_has_a_mark(hud))
 	assert_true(hud.patrol_horizon.is_hull(0), "a hull by day")
-	assert_eq(hud.patrol_horizon.mark_rect(0).size, Vector2(9.0, 7.0))
+	assert_eq(hud.patrol_horizon.mark_rect(0).size, Vector2(17.0, 10.0))
 	assert_eq(hud.patrol_horizon.chip_texture(0).resource_path, "res://assets/art/ui/boat_chip_day.png")
 	# 2 Hz: 0.3 s of colours, 0.2 s of outline; the 0.1 s ticks read on, on, on, off, off.
 	var early: Array[bool] = []
@@ -187,24 +187,25 @@ func test_the_horizon_mark_is_placed_by_the_laps_start_bearing_and_clamped_to_th
 	assert_between(PatrolHorizon.bearing_x(Vector2(100.0, -100.0)), 479.9, 480.1, "north-east is three quarters across")
 	# art-guardacostas D8: slid along the band to the nearer side clear of a top window.
 	var phase := Rect2(260.0, 4.0, 120.0, 14.0)
-	assert_eq(PatrolHorizon.slide(316.0, [phase] as Array[Rect2]), 381.0, "the nearer side, right")
-	assert_eq(PatrolHorizon.slide(300.0, [phase] as Array[Rect2]), 250.0, "the nearer side, left")
+	assert_eq(PatrolHorizon.slide(316.0, [phase] as Array[Rect2]), 383.0, "the nearer side, right")
+	assert_eq(PatrolHorizon.slide(300.0, [phase] as Array[Rect2]), 240.0, "the nearer side, left")
 	assert_eq(PatrolHorizon.slide(500.0, [phase] as Array[Rect2]), 500.0, "clear already")
 	var meters := Rect2(4.0, 4.0, 130.0, 66.0)
-	assert_eq(PatrolHorizon.slide(0.0, [meters] as Array[Rect2]), 135.0, "off the band's edge: the far side")
+	assert_eq(PatrolHorizon.slide(0.0, [meters] as Array[Rect2]), 137.0, "off the band's edge: the far side")
 	await _start(NIGHT_S)
 	var hud: RunHud = shell.hud
 	assert_true(_band_has_a_mark(hud))
 	var rect: Rect2 = hud.patrol_horizon.mark_rect(0)
 	assert_gte(rect.position.x, 0.0)
 	assert_lte(rect.end.x, 640.0, "clamped to the band")
-	assert_eq(rect.position.y, 1.0, "the chip's top at y 1")
+	assert_eq(rect.position.y, 3.0, "the chip's top at y 3")
+	assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(hud.patrol_horizon.frame_rect(0)), "its window whole on the screen")
 	for window: Rect2 in hud.top_window_rects():
-		assert_false(rect.intersects(window), "clear of the top window %s" % window)
+		assert_false(hud.patrol_horizon.frame_rect(0).intersects(window), "clear of the top window %s" % window)
 	# The lap starts at the island's most easterly point: east of the player, so right of the middle.
 	var start: Vector2 = boat.view().start_px()
 	var gap: Vector2 = start - body.global_position
-	var left: float = clampf(roundf(PatrolHorizon.bearing_x(gap) - 4.5), 0.0, 631.0)
+	var left: float = clampf(roundf(PatrolHorizon.bearing_x(gap) - 8.5), 3.0, 620.0)
 	assert_eq(rect.position.x, PatrolHorizon.slide(left, hud.top_window_rects()), "by bearing, then slid")
 	assert_gt(gap.x, 0.0)
 	assert_gt(rect.position.x, 320.0)

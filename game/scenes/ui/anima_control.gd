@@ -7,6 +7,8 @@ extends Control
 ## watched teammate on a gamepad, kept within reach of that teammate. It also shows one hint line
 ## over the watching line, with each key dimmed by nothing: the host alone keeps the cooldowns, and
 ## an ask too soon is simply not answered. It sends asks and draws its own cursor; nothing else.
+## con-nombre-y-apellido: the hint and the line about coming back stand in a window as wide as they are, on
+## the watching panel's, with the keys as caps.
 
 const NODE_NAME: StringName = &"AnimaControl"
 const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
@@ -14,15 +16,16 @@ const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
 const CRAB_ACTION: StringName = &"attack"
 const CRAB_ASKS: Array[Cangrejos.Ask] = [Cangrejos.Ask.CARRY, Cangrejos.Ask.SNAP, Cangrejos.Ask.JOKE]
 const WALK_AGAIN_S: float = 0.1
-## The hint sits this far above the watching panel's top.
-const HINT_RISE_PX: float = 11.0
-const HINT_HEIGHT_PX: float = 10.0
+## The window's foot over the watching panel's top.
+const GAP_PX: float = 2.0
 
 var hud: RunHud = null
 var tuning: AnimaTuning = AnimaTuning.standard()
 ## The asks sent, newest last: [act, at] (tests read it).
 var asked: Array[Array] = []
 
+## The window with both lines.
+var panel: PanelContainer = PanelContainer.new()
 var _hint: Label = Label.new()
 # el-que-vuelve: whether the local player comes back at the next landing.
 var _returns: Label = Label.new()
@@ -38,15 +41,19 @@ func _init() -> void:
 func _ready() -> void:
 	_hint.name = &"Hint"
 	_returns.name = &"Returns"
-	for label: Label in [_hint, _returns]:
+	panel.name = &"Panel"
+	panel.theme_type_variation = &"HudPanelThin"
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.visible = false
+	add_child(panel)
+	var lines := VBoxContainer.new()
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lines.add_theme_constant_override(&"separation", 3)
+	panel.add_child(lines)
+	for label: Label in [_returns, _hint]:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_color_override(&"font_color", HudStyle.CREAM)
-		label.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
-		label.add_theme_constant_override(&"outline_size", 2)
-		label.visible = false
-		add_child(label)
+		lines.add_child(label)
 
 
 ## Whether the local player is an ánima now: dead, in co-op, and watching a living teammate.
@@ -124,7 +131,7 @@ func returns_text(text: HudText, locale: String) -> String:
 
 
 func hint_shown() -> bool:
-	return _hint.visible
+	return panel.visible
 
 
 func _process(delta: float) -> void:
@@ -135,22 +142,14 @@ func _process(delta: float) -> void:
 		view.cursor_shown = on and not as_crab()
 		if on:
 			view.cursor_at = spot(_wanted())
-	if _hint.visible != on:
-		_hint.visible = on
-		_returns.visible = on
+	panel.visible = on
 	if not on:
 		return
-	var panel: Control = hud.watching_panel
-	_hint.position = Vector2(panel.position.x, panel.position.y - HINT_RISE_PX)
-	_hint.size = Vector2(panel.size.x, HINT_HEIGHT_PX)
 	_hint.text = hint_text(hud.device, HudText.load_default(), CoopSession.locale_of(hud.session))
-	_returns.position = _hint.position - Vector2(0.0, HINT_RISE_PX)
-	_returns.size = _hint.size
 	_returns.text = returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
-	# Wider than the panel under them, they keep its middle.
-	for label: Label in [_hint, _returns]:
-		var over_px: float = maxf(label.get_minimum_size().x - panel.size.x, 0.0)
-		label.position.x -= roundf(over_px / 2.0)
+	var under: Control = hud.watching_panel
+	panel.size = panel.get_combined_minimum_size()
+	panel.position = Vector2(under.position.x + (under.size.x - panel.size.x) / 2.0, under.position.y - GAP_PX - panel.size.y).round()
 
 
 # de-cangrejo: the key, the walk (said again while it lasts) and whose view it is.

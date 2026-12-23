@@ -588,7 +588,7 @@ func test_the_storm_bar_shows_the_time_it_has_left() -> void:
 	bar.step()
 	assert_true(bar.shown, "the bar while it blows")
 	assert_almost_eq(bar.share, 0.75, 0.01, "a minute in: three quarters left")
-	assert_eq(bar.title, "EL CICLÓN")
+	assert_eq(bar.title, "El ciclón")
 	assert_eq(bar.line, "Sube el mar: lejos de la orilla", "the sea rising")
 	_turn(shell, 130.0)
 	bar.step()

@@ -2,7 +2,7 @@ extends GutTest
 ## las-estampas (endings-progression "The ending's picture", "The ending scene"): the landing card
 ## handed a picture shows it behind a clear shade and writes the scene's pages on a caption low in the
 ## middle, the title as its heading and the last two lines on show; the first page after the scene
-## hides the caption, brings the shade down over the picture and goes on the centred card; timings,
+## hides the caption, brings the shade down over the picture and goes on the libreta; timings,
 ## presses and `texts()` are those of a card with no picture; a picture with no scene is not drawn,
 ## and the picture goes with the card. The summary screen builds the picture of the run's ending from
 ## its own summary, for a landing and for Devuelto; the longest caption keeps to the lower half.
@@ -61,7 +61,7 @@ func test_the_scene_is_written_on_the_caption_over_the_picture() -> void:
 	assert_true(card.in_scene(), "the caption is up")
 	assert_true(card.picture_view.visible, "over the picture")
 	assert_eq(picture.get_parent(), card.picture_view.get_child(0), "drawn in the card's view")
-	assert_false(card.card.is_visible_in_tree(), "the centred card waits")
+	assert_false(card.card.is_visible_in_tree(), "the libreta waits")
 	assert_eq(card.shade.color.a, 0.0, "the shade is clear")
 	assert_eq(card.caption_texts(), ["s0 xxxxxxxxxx"] as Array[String], "the title is the caption's heading")
 	_press(card)
@@ -70,7 +70,7 @@ func test_the_scene_is_written_on_the_caption_over_the_picture() -> void:
 	_press(card)
 	assert_eq(card.caption_texts(), ["s0 xxxxxxxxxx", "s2 xxxxxxxxxx", "s3 xxxxxxxxxx"] as Array[String], "the last two lines on show")
 	assert_eq(card.texts().size(), 4, "every page written counts")
-	assert_true(card.card_texts().is_empty(), "nothing on the centred card yet")
+	assert_true(card.card_texts().is_empty(), "nothing on the libreta yet")
 
 
 func test_the_first_page_after_the_scene_closes_it_and_brings_the_shade_down() -> void:
@@ -80,7 +80,7 @@ func test_the_first_page_after_the_scene_closes_it_and_brings_the_shade_down() -
 	assert_true(card.in_scene())
 	_press(card)
 	assert_false(card.in_scene(), "the caption goes")
-	assert_true(card.card.is_visible_in_tree(), "the centred card comes")
+	assert_true(card.card.is_visible_in_tree(), "the libreta comes")
 	assert_eq(card.card_texts(), ["l0 xxxxxxxxxx"] as Array[String], "and goes on with the libreta")
 	assert_almost_eq(card.shade.color.a, 0.0, 0.01, "the shade starts clear")
 	card.advance(LibretaEnding.SHADE_S * 0.5)
@@ -225,6 +225,17 @@ func _every_scene_text() -> Array[String]:
 
 
 func test_the_longest_caption_keeps_to_the_lower_half() -> void:
+	await _check_the_longest_caption()
+
+
+# la-libreta-de-vuelta: with the large letters too.
+func test_the_longest_caption_in_large_keeps_to_the_lower_half() -> void:
+	Letra.size = Letra.Size.LARGE
+	await _check_the_longest_caption()
+	Letra.size = Letra.Size.NORMAL
+
+
+func _check_the_longest_caption() -> void:
 	var texts: Array[String] = _every_scene_text()
 	assert_gt(texts.size(), 20, "the scenes' lines were found")
 	var card := _new_card()

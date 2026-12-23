@@ -79,6 +79,8 @@ func test_solo_smoke_points_at_the_nearest_person_not_met() -> void:
 	assert_eq(smoke.unmet(), [near, far] as Array[NpcBody])
 	assert_almost_eq(smoke.smoke_rect().position.x, SiteArrow.FRAME.position.x, 1.0, "at the west edge")
 	assert_true(SiteArrow.FRAME.encloses(smoke.smoke_rect()))
+	assert_eq(smoke.direction(), Vector2i(-1, 0), "with an arrow that points there")
+	assert_true(smoke.smoke_rect().encloses(smoke.window_rect().grow(SmokeSigns.ARROW_OUT_PX)), "and room for it")
 	# In view but far: no smoke needed, and not met yet.
 	body.global_position = near.global_position + Vector2(15.0, 0.0) * TILE
 	smoke.tick(0.1)
@@ -171,3 +173,18 @@ func test_each_peer_has_its_own_smoke() -> void:
 	clients.tick(0.1)
 	assert_false(hosts.shown(), "the host met him")
 	assert_true(clients.shown(), "the client has not")
+
+
+## el-humo-se-ve: the loop is whole and turns, with 1 player, offline.
+func test_solo_the_smoke_is_a_loop_of_its_own_cells() -> void:
+	await _solo()
+	var tuning: SmokeSignTuning = smoke.tuning
+	assert_eq(float(tuning.sheet.get_height()), tuning.size_px.y)
+	assert_eq(fmod(float(tuning.sheet.get_width()), tuning.size_px.x), 0.0, "whole cells")
+	_person(session, &"ramon", HOME + Vector2(60.0, 0.0) * TILE)
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 24:
+		smoke.tick(tuning.cell_s * 0.5)
+		seen[smoke.cell()] = true
+	assert_eq(seen.size(), int(tuning.sheet.get_width() / tuning.size_px.x), "each of them shows")
+	assert_eq(smoke.window_rect().size, tuning.size_px + Vector2.ONE * 2.0 * SmokeSigns.PAD_PX, "drawn at its own size")

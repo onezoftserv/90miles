@@ -110,8 +110,10 @@ var trail: RunTrail
 ## de-una-pantalla-a-otra: a shell that is not the game itself (a test's, a bot's, a recording's) goes from
 ## screen to screen in one frame, so nothing it does or shows sits under a fade, unless it says so here.
 var with_pages: bool = false
-## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays.
-var pointer_hidden: bool = false
+## el-mando-a-la-mano: the mouse's pointer is out of sight, because a gamepad plays or the mouse rests.
+var pointer_hidden: bool:
+	get:
+		return pointer.out_of_sight
 var _run_started_s: float = 0.0
 # la-pausa-larga: the kept run that is being gone on with, while its session is made.
 var _going_on: Dictionary = {}
@@ -142,6 +144,8 @@ var _rematch_lobby: bool = false
 @onready var _world: Node2D = $WorldView/Viewport/World
 @onready var _screens: Control = $Screens/Root
 @onready var _backdrop: ColorRect = $Screens/Root/Backdrop
+## desde-que-abre: the mouse's pointer, drawn as the game is.
+@onready var pointer: GamePointer = $Pointer
 
 
 func _init() -> void:
@@ -155,7 +159,6 @@ func _exit_tree() -> void:
 	IslandSource.give_up()
 	GameState.experiencia_level = 0
 	InputLabels.forget()
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _ready() -> void:
@@ -197,10 +200,7 @@ func _ready() -> void:
 # goes while the gamepad plays and comes back as the mouse moves.
 func _input(event: InputEvent) -> void:
 	InputLabels.note(event)
-	pointer_hidden = InputLabels.current == InputLabels.Device.GAMEPAD and not event is InputEventMouse
-	var wanted: Input.MouseMode = Input.MOUSE_MODE_HIDDEN if pointer_hidden else Input.MOUSE_MODE_VISIBLE
-	if Input.mouse_mode != wanted:
-		Input.mouse_mode = wanted
+	pointer.heard(event)
 	# de-una-pantalla-a-otra: a press in the dark picks nothing on a menu nobody can see yet; the fade, which
 	# hears it first, took it as its skip. (In a run it goes on to the game; the summary holds its own
 	# buttons, and the host-lost screen stands over the fade, in plain sight.)
@@ -835,6 +835,8 @@ func _on_host_lost() -> void:
 	# An open run menu closes first, so it neither keeps the focus nor holds the input (design D8).
 	if hud != null and hud.pause_menu != null:
 		hud.pause_menu.resume()
+	# con-nombre-y-apellido: the menus' sea behind the window and not a black screen: the run is going.
+	_backdrop.visible = true
 	flow = Flow.HOST_LOST
 	host_lost_screen = HOST_LOST_SCENE.instantiate() as HostLostScreen
 	add_child(host_lost_screen)
@@ -1544,6 +1546,7 @@ func _on_libreta_line(entry: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
+	pointer.in_run = flow == Flow.RUN
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()

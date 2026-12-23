@@ -48,6 +48,15 @@ class Logo(unittest.TestCase):
             self.assertEqual(self.image.alpha(0, y), 0, y)
             self.assertEqual(self.image.alpha(w - 1, y), 0, y)
 
+    def test_no_sky_shows_between_the_letters_but_through_their_eyes(self):
+        dark = {(x, y) for y in range(self.image.height) for x in range(self.image.width) if self.image.alpha(x, y)}
+        small = [hole for hole in logo.holes(dark) if len(hole) <= logo.HOLE]
+        eyes = [hole for hole in logo.holes(logo.letters()) if len(hole) > logo.HOLE]
+        self.assertEqual(len(eyes), 3, "the 9, the 0 and the a")
+        self.assertEqual(len(small), 2, "the eyes of the 9 and the a")
+        for hole in small:
+            self.assertTrue(any(hole <= eye for eye in eyes), sorted(hole)[0])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,8 +1,9 @@
 class_name PintaScreen
 extends Control
 ## la-pinta "Tu pinta": a paper window where a player picks their look: body, skin and hair, each a
-## row that steps through its list on a press (or Enter, or right) and back on left, with the
-## figure drawn beside them as it walks. "La de siempre" goes back to the slot's own look. Every
+## row that steps through its list on a press (or Enter, or right) and back on left or on its left
+## arrow (StepRow), with the figure walking in the mirror beside them and turning round
+## (cada-oficio-su-lugar). "La de siempre" goes back to the slot's own look. Every
 ## change is saved at once (`changed`); Esc or "Volver" closes. It opens over Ajustes and over the
 ## lobby. pelos-ganados: the hair row goes on with the hairs and hats this install's profile has won;
 ## the ones left to win are never named. The clothing keeps the slot's colour in the run; the window shows the first slot's.
@@ -24,7 +25,11 @@ const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
 ## The preview's scale and the slot whose colour it wears (slot 0, ramp row 1).
 const PREVIEW_SCALE: float = 3.0
 const PREVIEW_SLOT_ROW: int = 1
-const PREVIEW_ANIMATION: StringName = &"walk_down"
+## cada-oficio-su-lugar: the ways the figure turns, and where its feet are on the mirror's picture
+## (MIRROR_FEET of tools/art/oficios.py), which is MIRROR_PX big and shown at the figure's own scale.
+const PREVIEW_WAYS: Array[Facing.Dir] = [Facing.Dir.DOWN, Facing.Dir.LEFT, Facing.Dir.UP, Facing.Dir.RIGHT]
+const MIRROR_FEET: Vector2 = Vector2(18.0, 35.0)
+const MIRROR_PX: Vector2 = Vector2(36.0, 40.0)
 
 var settings: GameSettings
 ## The install's profile, beside its settings: what it has won.
@@ -40,22 +45,33 @@ var perfil: Perfil = null
 
 var preview: AnimatedSprite2D = null
 
+# Which way the figure faces (an index of PREVIEW_WAYS).
+var _facing: int = 0
+
 
 func _ready() -> void:
 	(%Heading as Label).text = HEADING
 	slot_button.text = SLOT_TEXT
 	preview = AnimatedSprite2D.new()
 	preview.name = &"Figure"
-	preview.scale = Vector2(PREVIEW_SCALE, PREVIEW_SCALE)
+	preview.centered = false
+	preview.offset = PlayerPose.OFFSET
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	preview.material = _preview_material()
 	preview_box.add_child(preview)
+	size_mirror(PREVIEW_SCALE)
 	for row: int in 3:
-		var button: Button = rows()[row]
-		button.pressed.connect(step.bind(row, 1))
-		button.gui_input.connect(_on_row_input.bind(row))
+		(rows()[row] as StepRow).stepped.connect(func(direction: int) -> void: step(row, direction))
+	(%Turn as Timer).timeout.connect(turn)
 	slot_button.pressed.connect(use_slot_look)
 	back_button.pressed.connect(close)
+
+
+## Shows the mirror and the figure in it `times` as big as they are drawn, the figure on its floor.
+func size_mirror(times: float) -> void:
+	preview_box.custom_minimum_size = MIRROR_PX * times
+	preview.scale = Vector2(times, times)
+	preview.position = (MIRROR_FEET - Vector2(0.0, PlayerLook.FEET_PX)) * times
 
 
 ## The three row buttons: body, skin, hair.
@@ -81,6 +97,12 @@ func shown_pinta() -> String:
 ## Steps row `row` (0 body, 1 skin, 2 hair) by `direction` and saves.
 func step(row: int, direction: int) -> void:
 	_keep(Pinta.stepped(shown_pinta(), row, direction, Estrenos.offered(perfil)))
+
+
+## Turns the figure a quarter round.
+func turn() -> void:
+	_facing = (_facing + 1) % PREVIEW_WAYS.size()
+	_walk()
 
 
 ## Back to the slot's own look.
@@ -116,9 +138,15 @@ func _show() -> void:
 	var composed := LookComposer.compose(look)
 	if preview != null and composed != null and composed.frames != null:
 		preview.sprite_frames = composed.frames
-		if composed.frames.has_animation(PREVIEW_ANIMATION):
-			preview.play(PREVIEW_ANIMATION)
-		preview.position = preview_box.size * 0.5 + Vector2(0.0, 12.0 * PREVIEW_SCALE)
+		_walk()
+
+
+func _walk() -> void:
+	var way: Facing.Dir = PREVIEW_WAYS[_facing]
+	var walk: StringName = PlayerPose.animation(PlayerPose.Pose.WALK, way)
+	preview.flip_h = way == Facing.Dir.LEFT
+	if preview.sprite_frames != null and preview.sprite_frames.has_animation(walk):
+		preview.play(walk)
 
 
 # The player look's own shader, with the first slot's clothing colour.
@@ -132,15 +160,6 @@ func _preview_material() -> ShaderMaterial:
 		material.set_shader_parameter(&"water_line_on", false)
 	look.free()
 	return material
-
-
-func _on_row_input(event: InputEvent, row: int) -> void:
-	if event.is_action_pressed(&"ui_left"):
-		step(row, -1)
-		accept_event()
-	elif event.is_action_pressed(&"ui_right"):
-		step(row, 1)
-		accept_event()
 
 
 func _unhandled_input(event: InputEvent) -> void:

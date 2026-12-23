@@ -51,6 +51,8 @@ const PATH: String = "res://resources/hurricane_tuning.tres"
 @export var bar_rising_en: String
 @export var bar_falling_es: String
 @export var bar_falling_en: String
+## la-cara-del-jefe: the storm bar's picture, two cells in a row: the sea going down, and coming up.
+@export var bar_face: Texture2D = null
 
 ## lo-que-hace-el-jefe: the objective row asks for the raft's tie until this many seconds are left before
 ## the storm comes in, and for a roof from this many on.

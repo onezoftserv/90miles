@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="VitrinaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/vitrina_art.gd" id="1_art"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_cays.png" id="cays"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_ways.png" id="ways"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_endings.png" id="endings"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_boosts.png" id="boosts"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_recuerdos.png" id="keepsakes"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/journey_marks.png" id="marks"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_map.png" id="seen"]
+
+[sub_resource type="AtlasTexture" id="boost_aguante"]
+atlas = ExtResource("boosts")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="boost_cuero"]
+atlas = ExtResource("boosts")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="side_endings"]
+atlas = ExtResource("marks")
+region = Rect2(88, 0, 11, 11)
+
+[resource]
+script = ExtResource("1_art")
+cays = ExtResource("cays")
+ways = ExtResource("ways")
+endings = ExtResource("endings")
+cay_ids = Array[StringName]([&"sandbar", &"sandbar.gemelos", &"coast_cay", &"coast_cay.caserio", &"reef_traps", &"reef_traps.hoyo", &"mangrove_maze", &"mangrove_maze.rio", &"rock_colony", &"rock_colony.cantera", &"lighthouse_caridad", &"lighthouse_caridad.apagado", &"storm_family", &"storm_family.hotel", &"wreck_freighter", &"wreck_freighter.yates", &"final_sandbar", &"final_sandbar.boya"])
+way_ids = Array[StringName]([&"route_raft", &"route_binoculars_swim", &"route_fishing_boat", &"route_esperanza_ii", &"route_almendron", &"route_dolphins", &"route_turtle", &"route_tarp_sail", &"route_wreck_repair", &"route_gulf_stream", &"route_tabla", &"route_esquife", &"route_bote_remos", &"route_bote_familia", &"route_chalupa"])
+ending_ids = Array[StringName]([&"ending_todos", &"ending_los_que_llegamos", &"ending_solo", &"ending_devuelto", &"ending_el_nino", &"ending_se_quedaron"])
+boosts = Dictionary[StringName, Texture2D]({
+&"aguante": SubResource("boost_aguante"),
+&"cuero": SubResource("boost_cuero")
+})
+sides = Array[Texture2D]([ExtResource("keepsakes"), SubResource("side_endings"), ExtResource("seen")])

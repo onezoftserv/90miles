@@ -99,6 +99,7 @@ func refresh() -> void:
 		# tania: with nothing to ask, a companion who reads the patrol's log says when it comes round.
 		if kind == CompanionNeed.Kind.NONE and block != null and block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
 			line = forecast_line(locale)
+		row.figure = NpcBody.portrait_of(npc) if npc != null else null
 		row.show_state(state, shown_name, kind, line)
 	visible = not screen_shown and not states.is_empty()
 	_layout()

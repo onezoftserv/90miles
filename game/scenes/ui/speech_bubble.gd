@@ -21,6 +21,8 @@ const PLATE_PAD: Vector2 = Vector2(3.0, 2.0)
 const WRAP_PX: float = 160.0
 ## Room over the first row: a capital holds its accent inside its own row (letra-propia).
 const TOP_ROOM_PX: float = 1.0
+## lo-chiquito: room under the last row for the tails of its letters ("jaba"), clear of the plate's edge.
+const FOOT_PX: float = 1.0
 ## A line stays at least this long for each glyph, so a long one can be read.
 const READ_S_PER_GLYPH: float = 0.07
 const READ_BASE_S: float = 1.5
@@ -161,7 +163,7 @@ func pop_px() -> float:
 func _draw() -> void:
 	if label == null or label.text.is_empty():
 		return
-	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y)
+	var plate: Rect2 = _plate()
 	draw_set_transform(_behind.round())
 	# lo-justo: its corners cut by a pixel, as the HUD's own windows are.
 	var inner: Rect2 = plate.grow(-1.0)
@@ -193,14 +195,13 @@ func refresh() -> void:
 
 ## primera-vez: the plate (tail included) where it is drawn on screen.
 func screen_rect() -> Rect2:
-	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y + (TAIL_ROWS if _under else 0), PLATE_PAD.x, PLATE_PAD.y + (0 if _under else TAIL_ROWS))
+	var plate: Rect2 = _plate().grow_individual(0.0, TAIL_ROWS if _under else 0, 0.0, 0 if _under else TAIL_ROWS)
 	return get_global_transform_with_canvas() * plate
 
 
 ## por-encima-de-lo-dicho: the plate alone where it is drawn on screen, without its tail's rows.
 func plate_rect() -> Rect2:
-	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y)
-	return get_global_transform_with_canvas() * plate
+	return get_global_transform_with_canvas() * _plate()
 
 
 ## The tail on screen: its middle, where it leaves the plate, and how far it goes on (less than 0: up).
@@ -208,6 +209,11 @@ func tail_shape() -> Vector3:
 	var drawn: Rect2 = plate_rect()
 	var tail: Rect2 = get_global_transform_with_canvas() * Rect2(0.0, 0.0, 1.0, TAIL_ROWS)
 	return Vector3(tail.get_center().x, drawn.position.y if _under else drawn.end.y, -tail.size.y if _under else tail.size.y)
+
+
+# The plate round the words, without its tail, in the bubble's own pixels.
+func _plate() -> Rect2:
+	return Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y + FOOT_PX)
 
 
 # que-se-lea: near the map's edge the camera stops, the speaker walks on, and the plate went under the
@@ -328,7 +334,7 @@ func _place() -> void:
 		var prompt := node as InteractPrompt
 		if prompt != null and prompt.visible and (prompt.over_player() == player or _prompt_in_the_way(player, prompt, bottom)):
 			bottom = minf(bottom, _from_hud(player, prompt.to_hud, prompt.prompt_rect().position.y - STACK_GAP_PX - PLATE_PAD.y))
-	position = Vector2(0.0, bottom - TAIL_ROWS - (label.position.y + label.size.y) + pop_px())
+	position = Vector2(0.0, bottom - TAIL_ROWS - FOOT_PX - (label.position.y + label.size.y) + pop_px())
 
 
 # Whether `prompt`, shown over something else, lies where the bubble would be drawn with its bottom
@@ -337,7 +343,7 @@ func _prompt_in_the_way(player: PlayerBody, prompt: InteractPrompt, bottom: floa
 	var rect: Rect2 = prompt.prompt_rect()
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
 	var centre: Vector2 = prompt.to_hud.call(canvas * Vector2(0.0, bottom))
-	var mine := Rect2(centre.x - label.size.x / 2.0 - PLATE_PAD.x, centre.y - label.size.y - PLATE_PAD.y, label.size.x + PLATE_PAD.x * 2.0, label.size.y + PLATE_PAD.y * 2.0)
+	var mine := Rect2(centre.x - label.size.x / 2.0 - PLATE_PAD.x, centre.y - label.size.y - PLATE_PAD.y - FOOT_PX, label.size.x + PLATE_PAD.x * 2.0, label.size.y + PLATE_PAD.y * 2.0 + FOOT_PX)
 	return mine.intersects(rect)
 
 

@@ -9,8 +9,9 @@ extends Node2D
 ## its kind's entry is written in the libreta (and shown, as any line) and the note goes in use
 ## while there is room. el-ciclon: the hurricane, which has no body, is watched from shelter (a roof
 ## or a dry pit) while it blows. With exactly one player offline it is the same: it reads one player.
-## It also draws, in the world, on this screen only: the pencil line that fills over a creature
-## being watched, and the marks of the notes in use (Apunte.Perk).
+## It also draws, in the world, on this screen only: over a creature being watched, a scrap of the
+## libreta with the line a pencil is writing on it (lo-chiquito: a plain bar read as the creature's
+## health), and the marks of the notes in use (Apunte.Perk).
 ## Tests call `step` and read `watching`, `aware_marks` and `landing_marks`.
 
 ## A kind was written down (its libreta entry, or an empty Dictionary when the libreta wrote none).
@@ -18,7 +19,8 @@ signal noted(creature_id: StringName, entry: Dictionary)
 
 const NODE_NAME: StringName = &"Apuntes"
 const TILE_PX: float = 16.0
-const DRAW_Z: int = 50
+## Over the weather, under the names and the speech bubbles (20 and 21).
+const DRAW_Z: int = 19
 
 var libreta_keeper: LibretaKeeper = null
 var session: CoopSession = null
@@ -160,13 +162,26 @@ func _draw() -> void:
 		if not is_instance_valid(creature):
 			continue
 		var watched := creature as Creature
-		var at: Vector2 = to_local(watched.global_position) + CreatureLook.offset_of(watched).round() + Vector2(-table.bar_size.x / 2.0, -table.bar_lift_px)
-		draw_rect(Rect2(at - Vector2.ONE, table.bar_size + Vector2(2.0, 2.0)), table.bar_back)
-		draw_rect(Rect2(at, Vector2(table.bar_size.x * apuntes.progress(watched.data.id), table.bar_size.y)), table.bar_fill)
+		_draw_note(to_local(watched.global_position).round() + CreatureLook.offset_of(watched).round(), apuntes.progress(watched.data.id))
 	for spot: Vector2 in aware_marks:
 		_draw_mark(to_local(spot) + Vector2(0.0, -table.mark_lift_px))
 	for spot: Vector2 in landing_marks:
 		_draw_mark(to_local(spot))
+
+
+# The scrap over the feet at `feet`, its line written as far as `share` of it, and the pencil at its end.
+func _draw_note(feet: Vector2, share: float) -> void:
+	var corner: Vector2 = feet - Vector2(roundf(table.scrap.get_width() * 0.5), table.scrap_lift_px)
+	draw_texture(table.scrap, corner)
+	var written: int = written_px(share)
+	for i: int in written:
+		draw_rect(Rect2(corner + table.line_at + Vector2(i, table.line_hand[i % table.line_hand.size()]), Vector2.ONE), table.line_color)
+	draw_texture(table.pencil, corner + table.line_at + Vector2(written, 1.0 - table.pencil.get_height()))
+
+
+## How many pixels of the line are written at `share` of the watch.
+func written_px(share: float) -> int:
+	return clampi(roundi(float(table.line_px) * share), 0, table.line_px)
 
 
 # A small diamond with an outline: the pencil's mark.

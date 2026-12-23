@@ -6,9 +6,10 @@ extends CanvasLayer
 ## the short warning lines: the squall 30 s and 10 s before its hit, a fin as it shows, a leak as it
 ## opens. In the HUD window kit (hud-window-kit D14): the strip is a `HudPanel` window, the line a
 ## `HudPanelThin` 10 px row shown only while it says something, both in RunHud's outside-panel group
-## so the interact prompt keeps clear of them. The track is a bar box like the meters': a 1 px
-## outline round the deep-sea steps, the travelled part lighter, the vessel marker in the sun yellow;
-## the integrity reads cream, orange at half and alert red at a quarter, the meter labels' steps.
+## so the interact prompt keeps clear of them. lo-que-viene: the track is the crossing in small: the cay
+## left behind, the cay ahead (Florida, over the Strait) and what the party rides sailing the water between
+## them, the part gone by lighter; the integrity reads cream, orange at half and alert red at a quarter, the
+## meter labels' steps.
 ## la-travesia (ui-shell "Raft chip", "Journey row"): it joins RunHud's crossing HUD group, where the
 ## run HUD asks it for the viewer's crossing (`shown_to_viewer`), its progress and its vessel
 ## (`vessel_readout`). While a raft chip shows that vessel, the strip leaves its own integrity words
@@ -31,28 +32,41 @@ signal danger_told(line: String)
 const LAYER: int = 3
 ## Each window is an empty panel with its text laid over it on the same rect, as the kit's own thin
 ## rows are (hud_notice.tscn), so the panel keeps its size.
-const STRIP_RECT: Rect2 = Rect2(220.0, 68.0, 200.0, 12.0)
-const LINE_RECT: Rect2 = Rect2(160.0, 81.0, 320.0, 10.0)
+const STRIP_RECT: Rect2 = Rect2(220.0, 68.0, 200.0, 18.0)
+const LINE_RECT: Rect2 = Rect2(160.0, 87.0, 320.0, 10.0)
 ## letra-entera: a line wider than the row shows in up to this many rows, the row growing
 ## down one HudStyle.ROW_PX for each, broken at its spaces; nothing is cut from its ends.
 const LINE_ROWS: int = 2
 ## The integrity text's inset from the strip's left edge.
 const LABEL_INSET_PX: float = 4.0
-## The strip's track inside the panel starts after the integrity text and this gap,
-## and keeps at least TRACK_MIN_PX of length; it ends this far from the strip's right edge.
+## The strip's track inside the panel starts after the integrity text, this gap and the cay left behind, and
+## keeps at least TRACK_MIN_PX of length; the cay ahead has the last TRACK_END_PX of the strip.
 const TRACK_GAP_PX: float = 4.0
 const TRACK_MIN_PX: float = 40.0
-const TRACK_RIGHT_PX: float = 6.0
-const MARK_SIZE: Vector2 = Vector2(2.0, 6.0)
-## The bar box's track, 4 px tall inside its outline: the master palette's deep sea dark (still to
-## go) and deep sea light (gone by) (hud-window-kit D14).
+const TRACK_END_PX: float = 19.0
+## lo-que-viene: the strip is the crossing in small. MARKS is a row of cells of the theme: the cay left
+## behind, the cay ahead, Florida's coast (the Strait's far shore), then what the party rides, one for each
+## DataEnums.Vessel. Each stands SUNK_PX in the water.
+const MARKS: StringName = &"crossing_marks"
+const MARK_SIZE: Vector2 = Vector2(18.0, 12.0)
+const SUNK_PX: float = 2.0
+enum Mark { LEFT_BEHIND, AHEAD, COAST, RIDES }
+## The water, 4 px deep along the strip's foot: its top row, then the master palette's deep sea dark (still
+## to go) and deep sea light (gone by) (hud-window-kit D14), and the wake.
 const TRACK_HEIGHT_PX: float = 4.0
+const FOOT_PX: float = 2.0
 const TRACK_AHEAD: Color = Color("#2a5578")
 const TRACK_DONE: Color = Color("#3a6f92")
+const CREST_AHEAD: Color = Color("#3a6f92")
+const CREST_DONE: Color = Color("#45a9cf")
+const CREST_PX: int = 4
+const CREST_STEP_PX: int = 7
+const WAKE: Color = Color("#cbdbfc")
+const WAKE_PX: Array[int] = [1, 2, 4, 7]
 ## deriva-a-la-vista: the drift gauge, a bar box 2 px tall under the track's outline, and how much
 ## taller the strip is (and how much lower the line row) while it shows.
 const DRIFT_HEIGHT_PX: float = 2.0
-const DRIFT_GROW_PX: float = 4.0
+const DRIFT_GROW_PX: float = 6.0
 ## cada-letrero-en-su-sitio: the sea left between a note and the strip under it.
 const NOTE_GAP_PX: float = 1.0
 ## The integrity steps to orange at this share of the vessel's maximum and to alert red at the next.
@@ -617,9 +631,10 @@ func _refresh() -> void:
 	_lay_out()
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
-	_track_left_px = minf(LABEL_INSET_PX + HudStyle.text_px(_label.text) + TRACK_GAP_PX, STRIP_RECT.size.x - TRACK_RIGHT_PX - TRACK_MIN_PX)
+	var words_px: float = LABEL_INSET_PX + HudStyle.text_px(_label.text) + TRACK_GAP_PX
+	_track_left_px = minf(words_px + TRACK_END_PX - FOOT_PX, STRIP_RECT.size.x - TRACK_END_PX - TRACK_MIN_PX)
 	if covered:
-		_track_left_px = TRACK_RIGHT_PX
+		_track_left_px = TRACK_END_PX
 	_label.size.x = _track_left_px - LABEL_INSET_PX
 	_label.add_theme_color_override(&"font_color", integrity_color())
 	# letra-entera: a long line shows whole, in two rows.
@@ -705,34 +720,70 @@ func _place_line() -> void:
 	_label.size.y = STRIP_RECT.size.y
 
 
-## The bar box's track rect inside the strip, in the strip's own coordinates (outline outside it).
+## The water between the two shores, inside the strip, in the strip's own coordinates.
 func track_rect() -> Rect2:
-	var top: float = roundf((STRIP_RECT.size.y - TRACK_HEIGHT_PX) * 0.5)
-	return Rect2(_track_left_px, top, STRIP_RECT.size.x - TRACK_RIGHT_PX - _track_left_px, TRACK_HEIGHT_PX)
+	var top: float = STRIP_RECT.size.y - FOOT_PX - TRACK_HEIGHT_PX
+	return Rect2(_track_left_px, top, STRIP_RECT.size.x - TRACK_END_PX - _track_left_px, TRACK_HEIGHT_PX)
 
 
-## deriva-a-la-vista: the drift gauge's rect, under the track, their outlines touching.
+## deriva-a-la-vista: the drift gauge's rect, under the water.
 func drift_rect() -> Rect2:
 	var track := track_rect()
 	return Rect2(track.position.x, track.end.y + 2.0, track.size.x, DRIFT_HEIGHT_PX)
 
 
+## lo-que-viene: the cell the viewer is drawn with: their vessel's, or a swimmer's with none left under them. The
+## dolphins carry whoever swims, so they have no wood to lose.
+func ride_cell() -> int:
+	var crossing := get_parent() as Crossing
+	var vessel: DataEnums.Vessel = DataEnums.Vessel.SWIMMERS
+	if crossing != null and crossing.route != null and (crossing.route.riders_swim or crossing.vessel_of(_viewer()).intact()):
+		vessel = crossing.route.vessel
+	return Mark.RIDES + int(vessel)
+
+
+## The far shore's cell: a cay, or Florida's coast over the Strait.
+func shore_cell() -> int:
+	var crossing := get_parent() as Crossing
+	return Mark.COAST if crossing != null and crossing.in_strait else Mark.AHEAD
+
+
+## Where the vessel's picture stands on the strip, its middle at the share of the way gone.
+func ride_rect() -> Rect2:
+	var track := track_rect()
+	var middle: float = track.position.x + roundf(track.size.x * progress())
+	return Rect2(Vector2(roundf(middle - MARK_SIZE.x * 0.5), track.position.y + SUNK_PX - MARK_SIZE.y), MARK_SIZE)
+
+
 func _draw_track() -> void:
 	var track := track_rect()
-	_track.draw_rect(track.grow(1.0), HudStyle.OUTLINE)
-	_track.draw_rect(track, TRACK_AHEAD)
-	var done_px: float = roundf(track.size.x * progress())
-	_track.draw_rect(Rect2(track.position, Vector2(done_px, track.size.y)), TRACK_DONE)
-	var mark_x: float = clampf(track.position.x + done_px - MARK_SIZE.x * 0.5, track.position.x, track.end.x - MARK_SIZE.x)
-	var mark := Rect2(Vector2(roundf(mark_x), track.get_center().y - MARK_SIZE.y * 0.5), MARK_SIZE)
-	_track.draw_rect(mark.grow(1.0), HudStyle.OUTLINE)
-	_track.draw_rect(mark, HudStyle.SUN)
+	var foot: float = track.position.y + SUNK_PX - MARK_SIZE.y
+	var shores: Vector2 = Vector2(track.position.x - TRACK_END_PX + FOOT_PX, track.end.x + TRACK_END_PX - FOOT_PX)
+	_draw_mark(Mark.LEFT_BEHIND, Vector2(shores.x, foot))
+	_draw_mark(shore_cell(), Vector2(shores.y - MARK_SIZE.x, foot))
+	var ride: Rect2 = ride_rect()
+	_draw_mark(ride_cell(), ride.position)
+	# The water over their feet: lighter where they have been.
+	var here: float = ride.get_center().x
+	_track.draw_rect(Rect2(shores.x, track.position.y, shores.y - shores.x, track.size.y), TRACK_AHEAD)
+	_track.draw_rect(Rect2(shores.x, track.position.y, here - shores.x, track.size.y), TRACK_DONE)
+	for x: int in range(int(shores.x), int(shores.y) - CREST_PX, CREST_STEP_PX):
+		_track.draw_rect(Rect2(x, track.position.y, CREST_PX, 1.0), CREST_DONE if x < here else CREST_AHEAD)
+	for back: int in WAKE_PX:
+		var x: float = ride.position.x + 2.0 - back
+		if x >= track.position.x and progress() < 1.0:
+			_track.draw_rect(Rect2(x, track.position.y, 1.0, 1.0), WAKE)
 	if not shows_drift():
 		return
 	var gauge := drift_rect()
 	_track.draw_rect(gauge.grow(1.0), HudStyle.OUTLINE)
 	_track.draw_rect(gauge, TRACK_AHEAD)
 	_track.draw_rect(Rect2(gauge.position, Vector2(roundf(gauge.size.x * drift_share()), gauge.size.y)), drift_color())
+
+
+func _draw_mark(cell: int, at: Vector2) -> void:
+	var sheet: Texture2D = _track.get_theme_icon(MARKS, PatrolHorizon.ICON_TYPE)
+	_track.draw_texture_rect_region(sheet, Rect2(at, MARK_SIZE), Rect2(Vector2(MARK_SIZE.x * cell, 0.0), MARK_SIZE))
 
 
 func _viewer() -> int:

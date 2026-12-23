@@ -16,11 +16,15 @@ extends Control
 ## lookout's top showed this player, kept in the libreta), the islands the stop offers, one a line by
 ## their short names; the island stood on and the next stop's heading in ink, the rest faded. The
 ## path and the heading come from the island keeper, read by name.
+## las-paginas: the page is a school notebook sewn with wire. What there is to do, the notes and the album
+## stand under underlined headings, the days under theirs; the route runs from Cuba to land over a sea that
+## darkens with each act, an island a stop, with the party's raft where the party is; and while more of the
+## writing lies below, a line at its foot says so. With large text the writing is large; it scrolls anyway.
 
 signal back_requested
 
 const TEXT_VARIATION: StringName = &"HudNoteText"
-const HEADER_ALPHA: float = LibretaEnding.HEADER_ALPHA
+const HEAD_VARIATION: StringName = &"HudNoteHead"
 ## The session's island keeper and its libreta keeper, by name (IslandTravel's and LibretaKeeper's
 ## scripts are not named here: the run HUD loads this page, and they load the island's scenes).
 const KEEPER_PATH: NodePath = ^"Travel/Libreta"
@@ -49,17 +53,29 @@ const SCROLL_DOWN: StringName = &"ui_down"
 const TRACK_X: float = 104.0
 const TRACK_PAD_PX: float = 8.0
 const TRACK_TOP_PAD_PX: float = 16.0
-const PIP_SIZE: Vector2 = Vector2(5.0, 5.0)
-const PARTY_SIZE: Vector2 = Vector2(7.0, 7.0)
-const SEA_MARK_SIZE: Vector2 = Vector2(9.0, 3.0)
-const LAND_SIZE: Vector2 = Vector2(11.0, 4.0)
+## The way ahead: dots this long and this far apart.
+const DASH: Vector2 = Vector2(2.0, 4.0)
+## The two shores' left edge, and how far each stands from its mark.
+const SHORE_X: float = 12.0
+const SHORE_PX: float = 4.0
+## An act's sea: this much more of its colour than the act before.
+const SEA: Color = Color(0.17647059, 0.57647059, 0.74117647)
+const SEA_ALPHA: float = 0.12
 const LABEL_X: float = 114.0
 const ACT_RIGHT_X: float = 96.0
 const LINE_HEIGHT: float = 10.0
-## Ink on paper: the note text's dark, and the alert red for the party.
+## Ink on paper: the note text's dark, and a red that reads on the route's sea for the party.
 const INK: Color = HudStyle.OUTLINE
-const PARTY: Color = HudStyle.ALERT
+const PARTY: Color = Color(0.6745098, 0.19607843, 0.19607843)
+## The room between a section's heading and the line under it.
+const RULE_ROOM_PX: float = 3.0
 const AHEAD_ALPHA: float = 0.55
+
+## The route's pictures: a stop, the party's raft, and the two shores.
+@export var isle: Texture2D
+@export var raft: Texture2D
+@export var cuba: Texture2D
+@export var land: Texture2D
 
 var session: CoopSession = null
 ## The run HUD (asked by name for `journey_index` and `journey_progress`), or null.
@@ -123,12 +139,15 @@ var _fork_stops: PackedInt32Array = []
 @onready var back_button: Button = %Back
 @onready var _lines: VBoxContainer = %Lines
 @onready var _track: Control = %Track
+@onready var more: Label = %More
 
 
 func _ready() -> void:
 	back_button.pressed.connect(back_requested.emit)
 	_track.draw.connect(_draw_track)
 	_track.resized.connect(_place_labels)
+	scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _show_more())
+	_lines.resized.connect(_show_more)
 	back_button.grab_focus()
 	follow()
 
@@ -205,6 +224,7 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	heading = next_heading
 	title_label.text = text.line(&"libreta_title", locale)
 	route_title.text = text.line(&"libreta_route", locale)
+	more.text = text.line(&"libreta_more", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
 	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
 	if pages != _pages or way_out != _written_ways or asked != _written_asked or goals != _written_goals or [make_here, make_bench] != _written_make or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
@@ -401,8 +421,7 @@ func mile_y(miles: float) -> float:
 
 ## The party's mark on the track, in the track's own pixels.
 func party_rect() -> Rect2:
-	var extent: Vector2 = SEA_MARK_SIZE if at_sea() else PARTY_SIZE
-	return _centred(mile_y(float(mile())), extent)
+	return _centred(mile_y(float(mile())), raft.get_size())
 
 
 func page_rect() -> Rect2:
@@ -455,10 +474,8 @@ func _write_pages() -> void:
 	for entry: Dictionary in _pages:
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		box.add_theme_constant_override(&"separation", 0)
-		var head := _label(entry["header"], true)
-		head.modulate.a = HEADER_ALPHA
-		box.add_child(head)
+		box.add_theme_constant_override(&"separation", 2)
+		box.add_child(_head(entry["header"]))
 		box.add_child(_label(entry["text"], true))
 		_lines.add_child(box)
 	_write_apuntes()
@@ -472,9 +489,7 @@ func _write_section(title: StringName, lines: PackedStringArray) -> void:
 	var block := VBoxContainer.new()
 	block.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	block.add_theme_constant_override(&"separation", 2)
-	var head := _label(text.line(title, locale), true)
-	head.modulate.a = HEADER_ALPHA
-	block.add_child(head)
+	block.add_child(_head(text.line(title, locale), true))
 	for line: String in lines:
 		block.add_child(_label(line, true))
 	_lines.add_child(block)
@@ -505,9 +520,7 @@ func _write_album() -> void:
 		if row["seen"]:
 			seen += 1
 	album_heading = text.line(&"album_title", locale) % [seen, rows.size()]
-	var head := _label(album_heading, true)
-	head.modulate.a = HEADER_ALPHA
-	_lines.add_child(head)
+	_lines.add_child(_head(album_heading, true))
 	for row: Dictionary in rows:
 		if not row["seen"]:
 			continue
@@ -534,24 +547,18 @@ func _write_apuntes() -> void:
 	back_button.focus_neighbor_right = NodePath()
 	if apuntes == null or apuntes.written.is_empty():
 		return
-	var head := _label(text.line(&"apuntes_title", locale) % [apuntes.in_use.size(), apuntes.table.max_in_use], true)
-	head.modulate.a = HEADER_ALPHA
-	_lines.add_child(head)
+	_lines.add_child(_head(text.line(&"apuntes_title", locale) % [apuntes.in_use.size(), apuntes.table.max_in_use], true))
 	for row: Dictionary in apuntes.listing(locale):
 		var perk: String = row["perk"] if not (row["perk"] as String).is_empty() else text.line(&"apunte_no_perk", locale)
 		var shown: String = APUNTE_WITH_PERK % [row["name"], perk]
 		var button := Button.new()
-		button.theme_type_variation = &"FlatButton"
-		button.flat = true
+		button.theme_type_variation = &"NoteButton"
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.add_theme_color_override(&"font_color", INK)
-		button.add_theme_color_override(&"font_hover_color", PARTY)
-		button.add_theme_color_override(&"font_focus_color", PARTY)
-		# The heading's own font and size: the page's lookup by name gave the buttons' letters, twice as big.
-		button.add_theme_font_override(&"font", head.get_theme_font(&"font"))
-		button.add_theme_font_size_override(&"font_size", head.get_theme_font_size(&"font_size"))
+		if Letra.is_large():
+			button.add_theme_font_override(&"font", Letra.font())
+			button.add_theme_font_size_override(&"font_size", Letra.font_px())
 		button.text = (APUNTE_IN_USE if row["in_use"] else APUNTE_KEPT) % shown
 		button.set_meta(&"apunte", row["id"])
 		button.pressed.connect(toggle_apunte.bind(row["id"]))
@@ -567,6 +574,32 @@ func _write_apuntes() -> void:
 	back_button.focus_neighbor_right = back_button.get_path_to(_apunte_buttons[0])
 
 
+## Whether more of the writing lies below what shows. The row the cue takes counts as shown, so the cue is
+## never there for its own sake (CreditsScreen).
+func more_below() -> bool:
+	var view: float = scroll.size.y
+	if more.visible:
+		view += more.size.y + float((more.get_parent() as Control).get_theme_constant(&"separation"))
+	return float(scroll.scroll_vertical) + view < _lines.size.y - 1.0
+
+
+func _show_more() -> void:
+	more.visible = more_below()
+
+
+# A heading: a day's, or (`ruled`) a section's, underlined across the page.
+func _head(shown: String, ruled: bool = false) -> Label:
+	var head := _label(shown, true)
+	head.theme_type_variation = HEAD_VARIATION
+	if ruled:
+		var room := StyleBoxEmpty.new()
+		room.content_margin_bottom = RULE_ROOM_PX
+		head.add_theme_stylebox_override(&"normal", room)
+		head.draw.connect(func() -> void:
+			head.draw_rect(Rect2(0.0, head.size.y - 1.0, head.size.x, 1.0), Color(head.get_theme_color(&"font_color"), 0.5)))
+	return head
+
+
 func _label(shown: String, wrapped: bool = false) -> Label:
 	var label := Label.new()
 	label.theme_type_variation = TEXT_VARIATION
@@ -574,6 +607,7 @@ func _label(shown: String, wrapped: bool = false) -> Label:
 	if wrapped:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		Letra.dress(label)
 	label.text = shown
 	return label
 
@@ -597,10 +631,10 @@ func _build_labels() -> void:
 		label.modulate.a = AHEAD_ALPHA if ahead else 1.0
 		_track.add_child(label)
 		_stop_labels.append(label)
-	var land := _label("%s · %s" % [text.line(&"route_mile", locale) % Journey.total_miles(), text.line(&"route_land", locale)])
-	land.modulate.a = AHEAD_ALPHA
-	_track.add_child(land)
-	_stop_labels.append(land)
+	var ashore := _label("%s · %s" % [text.line(&"route_mile", locale) % Journey.total_miles(), text.line(&"route_land", locale)])
+	ashore.modulate.a = AHEAD_ALPHA
+	_track.add_child(ashore)
+	_stop_labels.append(ashore)
 	var english: bool = locale.begins_with("en")
 	for act: int in Journey.data().act_starts.size():
 		var label := _label(Journey.act_name(act, english))
@@ -655,34 +689,28 @@ func _draw_track() -> void:
 	var bottom: float = mile_y(0.0)
 	var top: float = mile_y(float(Journey.total_miles()))
 	var here: float = mile_y(float(mile()))
-	# The way ahead thin, the way sailed thick.
-	_track.draw_rect(Rect2(TRACK_X, top, 1.0, bottom - top), Color(INK, AHEAD_ALPHA))
-	_track.draw_rect(Rect2(TRACK_X - 1.0, here, 3.0, bottom - here), INK)
-	# Each act's stretch: a bracket left of the track.
+	# Each act's sea, a little deeper than the one before, from shore to shore.
 	for act: int in _act_labels.size():
 		var span: Vector2 = _act_span(act)
-		var tone := Color(INK, 1.0 if act <= Journey.act(index) else AHEAD_ALPHA)
-		_track.draw_rect(Rect2(ACT_RIGHT_X + 2.0, span.y + 3.0, 1.0, span.x - span.y - 5.0), tone)
-		_track.draw_rect(Rect2(ACT_RIGHT_X + 2.0, span.y + 3.0, 3.0, 1.0), tone)
-		_track.draw_rect(Rect2(ACT_RIGHT_X + 2.0, span.x - 3.0, 3.0, 1.0), tone)
-	# Land: a green mound over the last mile.
-	_track.draw_rect(_centred(top, LAND_SIZE).grow(1.0), INK)
-	_track.draw_rect(_centred(top, LAND_SIZE), HudStyle.GREEN)
-	var paper: Color = page.get_theme_stylebox(&"panel").get(&"bg_color") if page.get_theme_stylebox(&"panel") is StyleBoxFlat else HudStyle.CREAM
+		var low: float = _track.size.y if act == 0 else span.x
+		var high: float = 0.0 if act == _act_labels.size() - 1 else span.y
+		_track.draw_rect(Rect2(0.0, high, _track.size.x, low - high), Color(SEA, SEA_ALPHA * float(act + 1)))
+		if act > 0:
+			for x: int in range(0, int(_track.size.x), 6):
+				_track.draw_rect(Rect2(float(x), low, 3.0, 1.0), Color(INK, 0.3))
+	_track.draw_texture(cuba, Vector2(SHORE_X, bottom - SHORE_PX))
+	_track.draw_texture(land, Vector2(SHORE_X, top + SHORE_PX - float(land.get_height())))
+	# The way ahead in dots, the way sailed in ink.
+	var y: float = here
+	while y > top:
+		_track.draw_rect(Rect2(TRACK_X, maxf(y - DASH.x, top), 1.0, DASH.x), Color(INK, AHEAD_ALPHA))
+		y -= DASH.y
+	_track.draw_rect(Rect2(TRACK_X, here, 1.0, bottom - here), INK)
 	for mark: Dictionary in stop_marks():
-		var y: float = mark["y"]
-		match mark["state"]:
-			JourneyRow.Stop.REACHED:
-				_track.draw_rect(_centred(y, PIP_SIZE), INK)
-			JourneyRow.Stop.CURRENT:
-				_track.draw_rect(_centred(y, PARTY_SIZE).grow(1.0), INK)
-				_track.draw_rect(_centred(y, PARTY_SIZE), PARTY)
-			JourneyRow.Stop.AHEAD:
-				_track.draw_rect(_centred(y, PIP_SIZE), INK)
-				_track.draw_rect(_centred(y, PIP_SIZE).grow(-1.0), paper)
-	if at_sea():
-		_track.draw_rect(party_rect().grow(1.0), INK)
-		_track.draw_rect(party_rect(), PARTY)
+		if mark["state"] != JourneyRow.Stop.CURRENT or at_sea():
+			var tone := Color(1.0, 1.0, 1.0, AHEAD_ALPHA if mark["state"] == JourneyRow.Stop.AHEAD else 1.0)
+			_track.draw_texture(isle, _centred(mark["y"], isle.get_size()).position, tone)
+	_track.draw_texture(raft, party_rect().position)
 
 
 func _centred(y: float, extent: Vector2) -> Rect2:

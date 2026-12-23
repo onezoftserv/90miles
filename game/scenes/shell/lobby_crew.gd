@@ -58,17 +58,28 @@ func _draw() -> void:
 
 
 func _figure(seat: int, slot: int, pinta: String) -> AnimatedSprite2D:
-	var figure := AnimatedSprite2D.new()
+	var figure: AnimatedSprite2D = figure_of(slot, pinta)
 	figure.name = "Seat%d" % (seat + 1)
-	figure.centered = false
 	figure.offset = PlayerPose.OFFSET
 	figure.position = feet_of(seat) - Vector2(0.0, PlayerLook.FEET_PX)
-	figure.sprite_frames = LookComposer.compose(Pinta.apply(BodyArt.standard().look_for_slot(slot), pinta)).frames
-	figure.material = clothes_of(slot)
-	figure.play(ANIMATION)
 	# Nobody breathes in step with the next one.
 	figure.set_frame_and_progress(seat % maxi(figure.sprite_frames.get_frame_count(ANIMATION), 1), 0.25 * seat)
 	return figure
+
+
+## The player of look slot `slot` in `pinta`, facing the camera and breathing, drawn from its top left.
+static func figure_of(slot: int, pinta: String) -> AnimatedSprite2D:
+	var figure := AnimatedSprite2D.new()
+	figure.centered = false
+	figure.sprite_frames = figure_frames(slot, pinta)
+	figure.material = clothes_of(slot)
+	figure.play(ANIMATION)
+	return figure
+
+
+## The frames of look slot `slot` in `pinta` (composed once and kept).
+static func figure_frames(slot: int, pinta: String) -> SpriteFrames:
+	return LookComposer.compose(Pinta.apply(BodyArt.standard().look_for_slot(slot), pinta)).frames
 
 
 ## The player look's own shader with the clothes of look slot `slot`, dry.

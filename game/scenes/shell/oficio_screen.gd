@@ -7,6 +7,9 @@ extends Control
 ## closes keeping the one it had. The list is read from game/resources/backgrounds/, the recipes'
 ## `backgrounds` and the backgrounds' `starting_items`, so a new background, recipe or kit shows
 ## with no script change. The choice is sent to the host when the next run starts.
+## cada-oficio-su-lugar: each one stands in the list with a tool of its trade, and its words beside the
+## place it comes from, with the player's own figure in it; what it carries and what only it makes show as
+## their pictures too. The window keeps the height of its longest oficio, so it never jumps.
 ## oficio-cierto: it opens over Ajustes, over the title before a solo run ("Jugar solo" asks it
 ## first, with START_HEADING) and over the lobby.
 
@@ -38,8 +41,14 @@ const LOCKED_LINE: String = "Cerrado. Se abre cuando una travesía tuya llegue a
 const LANDED_ONCE: String = "Con este oficio ya llegaste una vez."
 const LANDED_TIMES: String = "Con este oficio ya llegaste %d veces."
 const NEVER_LANDED: String = "Este todavía no ha visto la Yuma."
+## antes-de-zarpar: the flag's node on a button of the list, and its distance from the button's end.
+const LANDED_FLAG: StringName = &"Landed"
+const FLAG_GAP: int = 6
 const CONTENT_TYPE: StringName = &"backgrounds"
 const RECIPES: StringName = &"recipes"
+## cada-oficio-su-lugar: the window's width and the gap between the list and the words (the scene's own).
+const PANEL_WIDTH: float = 480.0
+const LIST_GAP: float = 10.0
 
 var settings: GameSettings
 ## The background ids on show, top to bottom.
@@ -51,13 +60,8 @@ var heading_text: String = HEADING
 ## antes-de-zarpar: the oficio the window opens on, when it is not the saved one (one just won). Set
 ## before `ask`.
 var open_on: StringName = &""
-## antes-de-zarpar: the landings made with the focused oficio.
-var landings: Label = Label.new()
-
 # On a phone, the oficio on show, which the next tap on it picks.
 var _touched: StringName = &""
-
-static var _flag: Texture2D = null
 
 @onready var heading: Label = %Heading
 @onready var description: Label = %Description
@@ -65,8 +69,13 @@ static var _flag: Texture2D = null
 @onready var knows: Label = %Knows
 @onready var kit: Label = %Kit
 @onready var mania: Label = %Mania
+## antes-de-zarpar: the landings made with the focused oficio.
+@onready var landings: Label = %Landings
 @onready var back_button: Button = %Back
+@onready var place: OficioScene = %Place
 @onready var _list: VBoxContainer = %List
+@onready var _kit_items: HBoxContainer = %KitItems
+@onready var _knows_items: HBoxContainer = %KnowsItems
 
 
 ## The background files' ids, sorted by Spanish name; those a landed run opens go last.
@@ -127,11 +136,6 @@ func _ready() -> void:
 	heading.text = heading_text
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(close)
-	landings.name = "Landings"
-	landings.theme_type_variation = &"PanelLabel"
-	landings.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	landings.add_theme_color_override(&"font_color", HudStyle.TRACK)
-	mania.add_sibling(landings)
 
 
 ## Shows the backgrounds, the one `source` keeps marked and focused.
@@ -154,19 +158,20 @@ func ask(source: GameSettings) -> void:
 		if is_locked(id):
 			button.text = Habla.t(LOCKED_MARK) % Habla.field(data, "name")
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.icon = data.icon
 		button.pressed.connect(_on_pressed.bind(id))
 		button.focus_entered.connect(describe.bind(id))
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
 		if has_landed(id):
-			button.icon = landed_flag()
-			button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			button.add_child(_landed_flag())
 		if id == open_on or (focused == null and id == saved):
 			focused = button
 	if focused == null and _list.get_child_count() > 0:
 		focused = _list.get_child(0) as Button
 	if focused != null:
 		focused.grab_focus()
+		_keep_height()
 		describe(ids[focused.get_index()])
 	else:
 		back_button.grab_focus()
@@ -203,37 +208,131 @@ func landings_line(id: StringName) -> String:
 	return Habla.t(LANDED_ONCE) if times == 1 else Habla.t(LANDED_TIMES) % times
 
 
-## antes-de-zarpar: the little red flag beside an oficio that has landed, the same one that stands at the
-## best run on the summary's strip.
-static func landed_flag() -> Texture2D:
-	if _flag == null:
-		var image := Image.create_empty(7, 7, false, Image.FORMAT_RGBA8)
-		image.fill_rect(Rect2i(0, 0, 1, 7), HudStyle.CREAM)
-		image.fill_rect(Rect2i(1, 0, 6, 2), HudStyle.ALERT)
-		image.fill_rect(Rect2i(1, 2, 4, 2), HudStyle.ALERT)
-		_flag = ImageTexture.create_from_image(image)
-	return _flag
+# antes-de-zarpar: the little flag at the right end of an oficio that has landed; its tool stands at the left.
+func _landed_flag() -> TextureRect:
+	var flag := TextureRect.new()
+	flag.name = LANDED_FLAG
+	flag.texture = (%LandingsRow/Mark as TextureRect).texture
+	flag.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	flag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flag.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_MINSIZE, FLAG_GAP)
+	return flag
 
 
-## Shows what `id` is: its story, its skill, what only it makes and its manía.
+## Shows what `id` is: where it comes from and its story, its skill, what only it makes, what it
+## carries and its manía. A closed one shows its place in the dark and how it opens.
 func describe(id: StringName) -> void:
 	var data := GameState.content.get_entry(CONTENT_TYPE, id) as BackgroundData
 	if data == null:
 		return
+	var shut: bool = is_locked(id)
+	place.show_place(data.portrait, settings.pinta if settings != null else "", shut)
+	var lines: Dictionary[Label, String] = lines_of(id)
+	for label: Label in lines:
+		label.text = lines[label]
+	for row: Control in [%StoryRule, %SkillRow, %KnowsRow, %KitRow]:
+		row.visible = not shut
+	(%ManiaRow as Control).visible = not mania.text.is_empty()
+	(%LandingsRow as Control).visible = not landings.text.is_empty()
+	_show_items(_kit_items, kit_pictures(GameState.content, id))
+	_show_items(_knows_items, knows_pictures(GameState.content, id))
+
+
+## cada-oficio-su-lugar: what each label says of `id`.
+func lines_of(id: StringName) -> Dictionary[Label, String]:
+	var data := GameState.content.get_entry(CONTENT_TYPE, id) as BackgroundData
 	if is_locked(id):
-		description.text = LOCKED_LINE
-		skill.text = ""
-		knows.text = ""
-		kit.text = ""
-		mania.text = ""
-		landings.text = ""
+		return {description: LOCKED_LINE, skill: "", knows: "", kit: "", mania: "", landings: ""}
+	return {
+		description: Habla.field(data, "description"),
+		skill: Habla.field(data, "skill_summary"),
+		knows: knows_line(GameState.content, id),
+		kit: kit_line(GameState.content, id),
+		mania: Habla.t(MANIA) % Habla.field(data, "mania") if not Habla.field(data, "mania").is_empty() else "",
+		landings: landings_line(id),
+	}
+
+
+## cada-oficio-su-lugar: the pictures of what `background_id` starts the run with, in the data's order.
+static func kit_pictures(catalog: ContentCatalog, background_id: StringName) -> Array[Texture2D]:
+	var found: Array[Texture2D] = []
+	var data := catalog.get_entry(CONTENT_TYPE, background_id) as BackgroundData if catalog != null else null
+	if data != null:
+		for id: StringName in data.starting_items:
+			if data.starting_items[id] > 0:
+				found.append(HudText.item_picture(id))
+	return found.filter(func(picture: Texture2D) -> bool: return picture != null)
+
+
+## cada-oficio-su-lugar: the pictures of what only `background_id` knows how to make.
+static func knows_pictures(catalog: ContentCatalog, background_id: StringName) -> Array[Texture2D]:
+	var found: Array[Texture2D] = []
+	for recipe: RecipeData in recipes_of(catalog, background_id):
+		found.append(CraftList.picture_of(recipe))
+	return found.filter(func(picture: Texture2D) -> bool: return picture != null)
+
+
+func _show_items(box: HBoxContainer, pictures: Array[Texture2D]) -> void:
+	for child: Node in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+	for picture: Texture2D in pictures:
+		var item := TextureRect.new()
+		item.texture = picture
+		item.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		box.add_child(item)
+	box.visible = not pictures.is_empty()
+
+
+# cada-oficio-su-lugar: gives the words the room of the longest oficio, so going down the list never
+# moves the window. On a phone the window is as big as the picture and the words scroll (FingerMenus).
+func _keep_height() -> void:
+	if TouchNames.on:
 		return
-	description.text = Habla.field(data, "description")
-	skill.text = Habla.field(data, "skill_summary")
-	knows.text = knows_line(GameState.content, id)
-	kit.text = kit_line(GameState.content, id)
-	mania.text = Habla.t(MANIA) % Habla.field(data, "mania") if not Habla.field(data, "mania").is_empty() else ""
-	landings.text = landings_line(id)
+	var about: VBoxContainer = %About
+	var room: float = PANEL_WIDTH - _panel_padding() - _list.get_combined_minimum_size().x - LIST_GAP
+	about.custom_minimum_size = Vector2(room, 0.0)
+	var tallest: float = 0.0
+	for id: StringName in ids:
+		describe(id)
+		tallest = maxf(tallest, _height_in(room))
+	about.custom_minimum_size.y = tallest
+
+
+func _panel_padding() -> float:
+	return (%Panel as PanelContainer).get_theme_stylebox(&"panel").get_minimum_size().x
+
+
+# How tall what `describe` just wrote is in `room` pixels of width, before any layout has run.
+func _height_in(room: float) -> float:
+	var about: VBoxContainer = %About
+	var tall: float = 0.0
+	var parts: int = 0
+	for part: Control in about.get_children():
+		if not part.visible:
+			continue
+		parts += 1
+		if not part is HBoxContainer:
+			tall += part.get_combined_minimum_size().y
+			continue
+		var words: Label = null
+		var taken: float = 0.0
+		var row_tall: float = 0.0
+		for child: Control in part.get_children():
+			if not child.visible:
+				continue
+			if child is Label:
+				words = child as Label
+				continue
+			taken += child.get_combined_minimum_size().x + part.get_theme_constant(&"separation")
+			row_tall = maxf(row_tall, child.get_combined_minimum_size().y)
+		if words != null:
+			var font: Font = words.get_theme_font(&"font")
+			var px: int = words.get_theme_font_size(&"font_size")
+			var rows: int = HudStyle.wrap(words.text, room - taken, font, px).size()
+			row_tall = maxf(row_tall, rows * font.get_height(px) + (rows - 1) * words.get_theme_constant(&"line_spacing"))
+		tall += row_tall
+	return tall + maxi(parts - 1, 0) * about.get_theme_constant(&"separation")
 
 
 # con-los-dedos: a mouse reads an oficio by passing over it and a finger only by pressing it, so on a

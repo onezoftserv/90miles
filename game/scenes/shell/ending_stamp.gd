@@ -18,6 +18,8 @@ var shown_id: StringName = &""
 var _frames: Dictionary[StringName, SubViewportContainer] = {}
 
 @onready var blank: ColorRect = %Blank
+## la-vitrina: the corners that hold the picture on the page.
+@onready var mount: PhotoMount = %Mount
 @onready var _question: Label = %Question
 @onready var _pictures: Control = %Pictures
 
@@ -30,6 +32,7 @@ func _ready() -> void:
 func show_ending(id: StringName, read: bool) -> void:
 	shown_id = id if read and _build(id) else &""
 	blank.visible = shown_id.is_empty()
+	mount.empty = shown_id.is_empty()
 	for built: StringName in _frames:
 		_frames[built].visible = built == shown_id
 

@@ -35,6 +35,7 @@ func test_a_lost_client_is_one_press_from_their_run() -> void:
 	_shell._request = NetRequest.new(NetRequest.Kind.JOIN, 0, target)
 	_shell._on_host_lost()
 	var lost: HostLostScreen = _shell.host_lost_screen
+	assert_true(_shell._backdrop.visible, "over the menus' sea, not a black screen")
 	assert_true(lost.return_button.is_visible_in_tree())
 	assert_eq(get_viewport().gui_get_focus_owner(), lost.return_button, "the way back has the focus")
 	assert_eq(lost.next_step.text, "Si la partida sigue abierta, tu cuerpo te espera 90 segundos.")

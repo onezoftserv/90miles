@@ -18,7 +18,7 @@ const MIN_BLOW: float = 0.004
 var _trail: LossTrail = LossTrail.new()
 var _on: bool = false
 var _drawn: bool = false
-var _age_s: float = 0.0
+var _age_s: float = INF
 var _left_s: float = 0.0
 var _share: float = 0.0
 var _line: String = ""
@@ -58,6 +58,11 @@ func step(delta: float, on: bool, share: float, line: String) -> bool:
 	return true
 
 
+## Whether what is drawn is still on its way somewhere.
+func is_moving() -> bool:
+	return not _on or not words() or _trail.is_running() or line_rise() > 0.0
+
+
 ## The alpha it is drawn at.
 func alpha() -> float:
 	if _on or _left_s > LEAVE_S:
@@ -67,6 +72,8 @@ func alpha() -> float:
 
 ## `whole` as far as it has grown from its middle, in whole pixels.
 func grown(whole: Rect2) -> Rect2:
+	if words():
+		return whole
 	var step_now: int = mini(floori(_age_s / GROW_S * float(GROW_STEPS) + 0.01) + 1, GROW_STEPS)
 	var half: float = roundf(whole.size.x * 0.5 * float(step_now) / float(GROW_STEPS))
 	return Rect2(whole.get_center().x - half, whole.position.y, half * 2.0, whole.size.y)

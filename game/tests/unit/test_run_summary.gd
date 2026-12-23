@@ -161,7 +161,7 @@ func test_a_survivor_row() -> void:
 func test_every_row_has_a_hidden_tip_slot() -> void:
 	var screen := _screen_with([_entry("Balsero", true), _entry("Papo", false)] as Array[Dictionary])
 	for index: int in 2:
-		var tip := screen.row(index).get_node("Tip") as Label
+		var tip := screen.row(index).get_node("Words/Tip") as Label
 		assert_not_null(tip, "row %d has a Tip" % index)
 		assert_false(tip.visible)
 		assert_eq(tip.text, "")

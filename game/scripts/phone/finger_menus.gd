@@ -8,16 +8,18 @@ extends RefCounted
 ## A finger's row, in the picture's pixels: 6 mm on a 6.5 inch phone, 7 with the gap to the next.
 const TALL: float = 32.0
 const GAP: int = 4
+## The list of "Lo visto", as wide as its longest heading with its cells.
+const SEEN_LIST_PX: float = 270.0
 ## The least width of a button that stands alone at a window's foot.
 const FOOT_WIDTH: float = 128.0
 ## A window that needs the room takes all of the picture but this.
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 ## A finger moves this much before it scrolls: a tap is never still.
 const DEADZONE: int = 8
-## The person in "Tu pinta", in whole pixels of their drawing.
+## The mirror of "Tu pinta" and the person in it, in whole pixels of their drawing.
 const FIGURE_SCALE: float = 6.0
-## What a finger presses or writes in, by the name of its class in the theme.
-const PRESSED: Array[StringName] = [&"Button", &"OptionButton", &"CheckBox", &"LineEdit"]
+## What a finger presses or writes in, by the name of its class in the theme, a pale row among them.
+const PRESSED: Array[StringName] = [&"Button", &"LockedButton", &"OptionButton", &"CheckBox", &"LineEdit"]
 ## The bar beside a list with more than it shows.
 const BAR_WIDTH: float = 6.0
 ## The pictures of a box to tick or of a list that opens grow with the letters.
@@ -120,21 +122,17 @@ static func _oficio(screen: OficioScreen) -> void:
 	var list := screen.get_node(^"%List") as Control
 	list.custom_minimum_size.x = 184.0
 	scrolled(list)
-	scrolled(screen.description.get_parent() as Control)
+	scrolled(screen.get_node(^"%About") as Control)
 	_foot(screen.back_button)
 
 
 static func _pinta(screen: PintaScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
-	screen.preview_box.custom_minimum_size.x = 180.0
-	screen.preview_box.size_flags_vertical = Control.SIZE_FILL
-	screen.preview.scale = Vector2(FIGURE_SCALE, FIGURE_SCALE)
-	# The box is as tall as the window only once it is laid out: the figure stands in its middle then.
-	var stand: Callable = func() -> void: screen.preview.position = screen.preview_box.size * 0.5
-	screen.preview_box.resized.connect(stand)
-	screen.changed.connect(stand.unbind(1))
-	# One press goes on to the next, as a click does; the arrows at the sides go both ways.
+	screen.size_mirror(FIGURE_SCALE)
+	# One press goes on to the next, as a click does; the arrows at the sides go both ways. They are
+	# buttons of their own here, so the row draws none.
 	for row: int in screen.rows().size():
+		(screen.rows()[row] as StepRow).arrow = null
 		_with_arrows(screen.rows()[row], screen.step.bind(row, -1), screen.step.bind(row, 1))
 	_foot(screen.back_button)
 
@@ -158,7 +156,14 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.get_parent().add_child(left)
 	for part: StringName in [&"%List", &"%Boosts", &"%EndingsSide"]:
 		_move(screen.get_node(NodePath(part)) as Control, left)
-	about.get_parent().move_child(scrolled(left), 0)
+	var pressed := scrolled(left)
+	about.get_parent().move_child(pressed, 0)
+	# "Lo visto" has its own list, and needs the room.
+	screen.seen_page.visibility_changed.connect(func() -> void: pressed.visible = not screen.seen_page.visible)
+	# The longest words about a cay, in large letters under its postcard.
+	screen.seen_page.scroll.custom_minimum_size.x = SEEN_LIST_PX
+	(screen.seen_page.picture.get_parent() as BoxContainer).add_theme_constant_override(&"separation", GAP - 1)
+	screen.seen_page.about.add_theme_constant_override(&"line_spacing", screen.seen_page.about.get_theme_constant(&"line_spacing") - 1)
 	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
 	left.custom_minimum_size.x = 264.0
 	# The button that gives a point back is a "-" and no wider.
@@ -171,6 +176,8 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.add_child(more)
 	for label: Label in [screen.level, screen.record, screen.log_label]:
 		_move(label, more)
+	# It scrolls there, so it tells every run it has.
+	screen.log_rows = 0
 	var box := scrolled(more)
 	# The endings' side has a picture there instead.
 	screen.level.visibility_changed.connect(func() -> void:
@@ -179,6 +186,7 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	# The picture keeps the size it was drawn for.
 	screen.stamp.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_foot(screen.turn_button)
+	_foot(screen.seen_button)
 	_foot(screen.back_button)
 
 

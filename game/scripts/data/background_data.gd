@@ -14,8 +14,11 @@ extends ContentData
 ## English skill line, e.g. 'Fishing: faster catches, reads the tide'.
 @export var skill_summary_en: String = ""
 
-## Character-select portrait (asset).
+## The place it comes from (cada-oficio-su-lugar): the 112x64 picture beside its words, painted by
+## tools/art/oficios.py, where the player's own figure stands. Without one the window shows no picture.
 @export var portrait: Texture2D = null
+## Its 16x16 icon in the list and on the buttons that name it: a tool of the trade.
+@export var icon: Texture2D = null
 ## 32×32 frames if the look differs from the default (asset).
 @export var sprite_frames: SpriteFrames = null
 

@@ -935,7 +935,9 @@ func _draw() -> void:
 func _over_player(player: PlayerBody) -> Vector2:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
 	var origin: Vector2 = (to_hud.call(canvas.origin) as Vector2).round()
-	var label_top: Vector2 = to_hud.call(canvas * Vector2(0.0, NameTag.label_top_over(player)))
+	var tag := player.get_node_or_null(^"NameTag") as NameTag
+	var raised: float = tag.raised_px() if tag != null and tag.visible else 0.0
+	var label_top: Vector2 = to_hud.call(canvas * Vector2(0.0, NameTag.label_top_over(player) - raised))
 	var bottom: float = roundf(label_top.y) - PLAYER_GAP_PX
 	if is_instance_valid(marks) and marks.has_marker(player):
 		bottom = minf(bottom, marks.marker_rect(player).position.y - PLAYER_GAP_PX)

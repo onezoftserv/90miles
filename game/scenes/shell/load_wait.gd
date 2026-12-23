@@ -2,6 +2,8 @@ class_name LoadWait
 extends CanvasLayer
 ## en-un-dos-por-tres: a line over the picture while something is made that a run cannot start without. The game goes
 ## on drawing under it, and nothing pressed meanwhile does anything.
+## con-nombre-y-apellido: the voyage's raft rides over the line, a pixel up and down as the dots come and go, with
+## its own bit of sea.
 
 ## Spanish, English. One a wait, in turn.
 const LINES: Array[Array] = [
@@ -17,12 +19,45 @@ const DOT_S: float = 0.35
 const CLEAR_S: float = 0.3
 ## Pictures drawn before anything else, so that the line is on the screen, and after it, before it goes.
 const PICTURES: int = 2
+const RAFT: Texture2D = preload("res://assets/art/ui/journey_raft.png")
+const RAFT_SCALE: float = 2.0
+## Where the raft's keel stands: this far over the middle of the screen.
+const SEA_PX: float = 22.0
 
 var _up: bool = false
 var _turn: int = 0
 var _dots_s: float = 0.0
 var _shade := ColorRect.new()
 var _line := Label.new()
+var _raft := WaitRaft.new()
+
+
+## The raft on its bit of sea.
+class WaitRaft:
+	extends Control
+	## The sea by row, the nearest the keel first.
+	const SEA: Array[Color] = [Color(0.37254903, 0.8039216, 0.89411765), HudStyle.BAR, HudStyle.TRACK]
+	## The sea's strokes: where each starts from the raft's middle, its row and how long it is.
+	const STROKES: Array[Vector3] = [Vector3(-40.0, 0.0, 16.0), Vector3(18.0, 0.0, 22.0), Vector3(-26.0, 1.0, 20.0), Vector3(6.0, 1.0, 12.0), Vector3(-10.0, 2.0, 14.0)]
+	const ROW_PX: float = 4.0
+	const STEP_PX: float = 2.0
+	## The dots' beat.
+	var beat: int = 0:
+		set(value):
+			if beat != value:
+				beat = value
+				queue_redraw()
+
+	func _draw() -> void:
+		var keel: Vector2 = Vector2((size.x / 2.0), size.y / 2.0 - SEA_PX).round()
+		var raft: Vector2 = RAFT.get_size() * RAFT_SCALE
+		var bob: float = RAFT_SCALE if beat % 2 == 1 else 0.0
+		draw_texture_rect(RAFT, Rect2(keel - Vector2(raft.x / 2.0, raft.y - bob), raft), false)
+		for stroke: Vector3 in STROKES:
+			var row: int = int(stroke.y)
+			var from: float = stroke.x + (STEP_PX * RAFT_SCALE if (beat + row) % 2 == 1 else 0.0)
+			draw_rect(Rect2(keel + Vector2(from, row * ROW_PX + RAFT_SCALE), Vector2(stroke.z, RAFT_SCALE)), SEA[row])
+
 
 
 func _init() -> void:
@@ -43,12 +78,17 @@ func _init() -> void:
 	_line.add_theme_font_size_override(&"font_size", Letra.LARGE_FONT_PX)
 	_line.add_theme_color_override(&"font_color", HudStyle.CREAM)
 	_shade.add_child(_line)
+	_raft.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_raft.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raft.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_shade.add_child(_raft)
 	_turn = randi() % LINES.size()
 
 
 func _process(delta: float) -> void:
 	if visible:
 		_dots_s += delta
+		_raft.beat = int(_dots_s / DOT_S)
 		_line.visible_characters = _line.text.length() - DOTS.length() + 1 + int(_dots_s / DOT_S) % DOTS.length()
 
 

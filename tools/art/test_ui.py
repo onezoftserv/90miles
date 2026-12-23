@@ -16,7 +16,7 @@ T = (0, 0, 0, 0)
 # The pictures of the menus' buttons (openspec change a-la-entrada).
 MENU_PICTURES = (
     "menu_go", "menu_solo", "menu_host", "menu_join", "menu_recuerdos", "menu_settings", "menu_controls",
-    "menu_credits", "menu_quit", "menu_resume", "menu_libreta", "menu_map", "menu_leave", "menu_abandon",
+    "menu_credits", "menu_quit", "menu_resume", "menu_libreta", "menu_map", "menu_leave", "menu_abandon", "menu_pinta",
 )
 
 
@@ -44,7 +44,7 @@ class RealKit(UiBase):
 
     def test_sizes(self):
         sizes = {
-            "window_dark": (10, 10), "window_thin": (6, 6), "tab_dark": (10, 10), "window_paper": (10, 10),
+            "window_dark": (10, 10), "window_warned": (10, 10), "window_thin": (6, 6), "tab_dark": (10, 10), "window_paper": (10, 10),
             "panel_paper": (10, 10), "slot_well": (8, 8), "slot_selected": (8, 8),
             "slot_empty": (8, 8), "slot_selected_empty": (8, 8), "button": (10, 10),
             "button_hover": (10, 10), "button_pressed": (10, 10), "focus_ring": (6, 6), "line_edit": (8, 8),
@@ -57,10 +57,12 @@ class RealKit(UiBase):
             "arrow_straight": (9, 9), "arrow_diagonal": (9, 9),
             "ramp_health": (1, 5), "ramp_thirst": (1, 5), "ramp_hunger": (1, 5), "ramp_heat": (1, 5),
             "ramp_energy": (1, 5), "ramp_morale": (1, 5), "digits_3x5": (60, 14),
-            "eye_open_plate": (11, 7), "boat_chip_day": (9, 7), "boat_chip_night": (9, 7),
+            "eye_open_plate": (11, 7),
             "window_alert": (10, 10),
             **{name: (11, 11) for name in MENU_PICTURES},
-            "boat_chip_outline": (9, 7), "title_raft": (352, 108), "app_icon": (64, 64),
+            "title_raft": (352, 108), "app_icon": (64, 64),
+            "key_cap": (9, 12), "key_cap_hover": (9, 12), "key_cap_waiting": (9, 12),
+            "note_scrap": (20, 9), "note_pencil": (8, 8),
         }
         self.assertEqual(set(sizes), set(self.images))
         for name, size in sizes.items():
@@ -68,7 +70,7 @@ class RealKit(UiBase):
 
     def test_outer_corners_transparent(self):
         for name, image in self.images.items():
-            if name in ("arrow_down", "digits_3x5", "goal_mark") + MENU_PICTURES or name.startswith("ramp_"):
+            if name in ("arrow_down", "digits_3x5", "goal_mark", "note_pencil") + MENU_PICTURES or name.startswith("ramp_"):
                 continue
             w, h = image.width, image.height
             corners = [(0, 0), (w - 1, 0)] + ([] if name == "tab_dark" else [(0, h - 1), (w - 1, h - 1)])
@@ -110,6 +112,7 @@ class RealKit(UiBase):
 
     def test_windows(self):
         self.check_window("window_dark", "#222034", "#d9a066", "#8f563b", "#222034")
+        self.check_window("window_warned", "#222034", "#d95763", "#ac3232", "#222034")
         self.check_window("window_paper", "#222034", "#ffffff", "#e4b488", "#ffedde")
         self.check_window("panel_paper", "#663931", "#f6dcb4", "#c08a5a", "#eec39a")
         self.check_window("window_alert", "#222034", "#d95763", "#663931", "#ac3232")
@@ -119,7 +122,7 @@ class RealKit(UiBase):
         self.check_window("button_hover", "#222034", "#cbdbfc", "#3f3f74", "#306082")
         self.check_window("button_pressed", "#222034", "#3f3f74", "#639bff", "#3f3f74")
         self.check_window("line_edit", "#222034", "#c08a5a", "#ffedde", "#ffedde")
-        self.check_window("scroll_track", "#222034", "#3f3f74", "#3f3f74", "#3f3f74")
+        self.check_window("scroll_track", "#45283c", "#663931", "#663931", "#663931")
         self.check_window("scroll_grabber", "#222034", "#eec39a", "#8f563b", "#d9a066")
 
     def test_the_menus_pictures_are_outlined_and_told_apart(self):
@@ -248,26 +251,6 @@ class RealKit(UiBase):
         self.assertEqual(eye.get(1, 1), dark, "the plate outside the almond")
         colours = {eye.get(x, y) for x in range(11) for y in range(7)}
         self.assertEqual(colours, {T, dark, cream})
-
-    def test_boat_chips(self):
-        """art-guardacostas D8: a black-outlined hull, grey with a white cabin by day, lit at night."""
-        day, night, outline = (self.images[n] for n in ("boat_chip_day", "boat_chip_night", "boat_chip_outline"))
-        black = rgba("#000000")
-        for y in range(7):
-            for x in range(9):
-                drawn = outline.get(x, y)
-                self.assertIn(drawn, (T, black), (x, y))
-                if drawn == black:
-                    self.assertEqual(day.get(x, y), black, ("day outline", x, y))
-                    self.assertEqual(night.get(x, y), black, ("night outline", x, y))
-        self.assertEqual(day.get(4, 4), rgba("#9badb7"), "a grey hull by day")
-        self.assertEqual(day.get(4, 1), rgba("#ffffff"), "a white cabin")
-        self.assertEqual(night.get(4, 4), rgba("#3f3f74"), "a dark hull at night")
-        self.assertEqual(night.get(4, 1), rgba("#fbf236"), "a lit lamp")
-        self.assertEqual(outline.get(4, 4), T, "the outline chip is hollow")
-        for image in (day, night, outline):
-            for x, y in ((0, 0), (8, 0), (0, 6), (8, 6)):
-                self.assertEqual(image.get(x, y), T)
 
 
 class Kinds(UiBase):

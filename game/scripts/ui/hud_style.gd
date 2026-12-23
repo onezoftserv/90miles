@@ -35,6 +35,7 @@ const GREEN: Color = Color(0.41568627, 0.74509804, 0.18823529)
 ## as each needs, so a line is measured in pixels, never counted in letters.
 const FONT: Font = preload("res://assets/fonts/NoventaChica.ttf")
 const FONT_PX: int = 8
+const DOT: String = "·"
 ## letra-entera: the height of one row of the HUD's font in a thin window (two rows show in 20).
 const ROW_PX: float = 10.0
 const ELLIPSIS: String = "…"
@@ -143,12 +144,15 @@ const NEVER_FIRST: String = ".,;:!?)]"
 
 
 ## The words of `text`, a bracketed key's name whole and (cada-letrero-en-su-sitio) as a Label breaks them:
-## counted as breaking where it never does, "me! ...Well" left a last row of one short word.
+## counted as breaking where it never does, "me! ...Well" left a last row of one short word. lo-chiquito: a short
+## aside ("(+6 útil)") is whole too, and the dot between two things stays with the first, so no row starts with it.
 static func words_of(text: String) -> PackedStringArray:
 	var words := PackedStringArray()
 	for word: String in text.split(" ", false):
 		var last: int = words.size() - 1
 		if last >= 0 and ((words[last].rfind("[") > words[last].rfind("]") and text.find("]") >= 0) or NEVER_FIRST.contains(word[0])):
+			words[last] += " " + word
+		elif last >= 0 and (word == DOT or (words[last].begins_with("(") and not words[last].contains(" ") and not words[last].contains(")") and word.contains(")"))):
 			words[last] += " " + word
 		else:
 			words.append(word)

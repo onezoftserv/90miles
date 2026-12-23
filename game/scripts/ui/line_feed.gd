@@ -44,11 +44,15 @@ func write() -> void:
 	var lines: Array[Control] = _written()
 	if lines.is_empty():
 		return
-	var fresh: Control = lines.back()
+	come_in(lines.back())
+	_frame = Engine.get_process_frames()
+
+
+## How a line that is new comes in, wherever it is written: from 4 px under its place, faint for two steps.
+static func come_in(fresh: Control) -> void:
 	HudPop.play(fresh, HudPop.SLIDE, Vector2.DOWN)
 	for label: Node in fresh.get_children():
 		HudShade.dim(label as CanvasItem)
-	_frame = Engine.get_process_frames()
 
 
 func _settle() -> void:

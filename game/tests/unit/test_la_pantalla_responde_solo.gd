@@ -530,22 +530,22 @@ func test_solo_a_bosss_bar_arrives_takes_a_blow_and_shakes_in_rage() -> void:
 	bar._process(FRAME_S)
 	var whole := Rect2(230.0, 94.0, 180.0, 6.0)
 	assert_signal_emit_count(bar, "arrived", 1)
-	var first: Rect2 = bar._cue.grown(whole)
+	var first: Rect2 = bar.plate.cue.grown(whole)
 	assert_lt(first.size.x, whole.size.x, "it grows")
 	assert_eq(first.get_center().x, whole.get_center().x, "from its middle")
-	assert_false(bar._cue.words())
+	assert_false(bar.plate.cue.words())
 	bar._process(BigBarCue.GROW_S)
-	assert_eq(bar._cue.grown(whole), whole)
-	assert_true(bar._cue.words())
+	assert_eq(bar.plate.cue.grown(whole), whole)
+	assert_true(bar.plate.cue.words())
 	tiger.health_left = tiger.data.health * 0.75
 	bar._process(FRAME_S)
 	assert_almost_eq(bar.share, 0.75, 0.01, "the true share at once")
-	assert_almost_eq(bar._cue._trail.top(bar.share), 1.0, 0.01, "and what the blow took")
+	assert_almost_eq(bar.plate.cue._trail.top(bar.share), 1.0, 0.01, "and what the blow took")
 	assert_signal_not_emitted(bar, "raged")
 	tiger.health_left = tiger.data.health * 0.1
 	bar._process(FRAME_S)
 	assert_signal_emit_count(bar, "raged", 1)
-	assert_eq(absf(_offset(bar._panel).x), 1.0)
+	assert_eq(absf(_offset(bar.plate).x), 1.0)
 	bar._process(FRAME_S)
 	assert_signal_emit_count(bar, "raged", 1)
 	var near: Vector2 = tiger.global_position
@@ -553,7 +553,7 @@ func test_solo_a_bosss_bar_arrives_takes_a_blow_and_shakes_in_rage() -> void:
 		tiger.global_position = spot
 		bar._process(FRAME_S)
 	assert_signal_emit_count(bar, "arrived", 1, "a bar that had not gone yet does not come up again")
-	assert_eq(bar._cue.alpha(), 1.0)
+	assert_eq(bar.plate.cue.alpha(), 1.0)
 
 
 func test_solo_a_slain_bosss_bar_says_goodbye_and_leaves_nothing() -> void:
@@ -567,6 +567,8 @@ func test_solo_a_slain_bosss_bar_says_goodbye_and_leaves_nothing() -> void:
 	var last := _last_bar()
 	assert_not_null(last, "its bar outlives it")
 	assert_eq(last.share, 0.0)
+	assert_eq(last.plate.cell(), BossPlate.Mood.OUT, "its eyes shut")
+	assert_eq(last.plate.line, "", "and nothing more to say")
 	assert_eq(session.entities.get_child_count(), others - 1, "and is no creature of the island")
 	await wait_seconds(1.2)
 	assert_null(_last_bar(), "gone")

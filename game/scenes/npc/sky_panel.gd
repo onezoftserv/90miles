@@ -13,12 +13,13 @@ extends HudHoldPanel
 signal pointed(star_id: StringName)
 
 ## The window: centred, above the strip.
-const WINDOW: Rect2 = Rect2(150.0, 22.0, 340.0, 248.0)
+const WINDOW_AT: Vector2 = Vector2(150.0, 22.0)
+const WINDOW_WIDTH: float = 340.0
 ## The sky's top-left corner inside the window.
 const SKY_AT: Vector2 = Vector2(4.0, 4.0)
 ## The rows under the sky: who asks, the hint, the keys.
 const ROWS: int = 3
-const ROW_GAP_PX: float = 2.0
+const ROW_GAP_PX: float = 3.0
 ## The panel's own left and right (the arrow keys), and the gamepad's pad left and right.
 const LEFT_ACTIONS: Array[StringName] = [&"list_left", &"slot_prev"]
 const RIGHT_ACTIONS: Array[StringName] = [&"list_right", &"slot_next"]
@@ -39,25 +40,30 @@ var tuning: LeccionTuning = LeccionTuning.standard()
 func _init() -> void:
 	super()
 	name = "SkyPanel"
-	view.position = WINDOW.position + SKY_AT
+	view.position = WINDOW_AT + SKY_AT
 	view.size = tuning.sky_size
 	add_child(view)
 
 
-# Its rows fit under the sky and keep their size.
+# The rows stand under the sky, in the size the words are read at.
 func _lay_out() -> void:
-	_panel.position = WINDOW.position
-	_panel.size = WINDOW.size
-	var rows_top: float = WINDOW.position.y + SKY_AT.y + tuning.sky_size.y + ROW_GAP_PX
+	var rect: Rect2 = panel_rect()
+	_panel.position = rect.position
+	_panel.size = rect.size
+	var line_px: float = Letra.list_row_px()
+	var rows_top: float = rect.position.y + SKY_AT.y + tuning.sky_size.y + ROW_GAP_PX
 	for index: int in _rows.size():
 		var row: Label = _rows[index]
 		row.visible = index < ROWS
-		row.position = Vector2(WINDOW.position.x + PADDING.x, rows_top + LINE_HEIGHT * index)
-		row.size = Vector2(WINDOW.size.x - 2.0 * PADDING.x, LINE_HEIGHT)
+		Letra.dress(row, true)
+		row.position = Vector2(rect.position.x + PADDING.x, rows_top + line_px * index)
+		row.size = Vector2(rect.size.x - 2.0 * PADDING.x, line_px)
 
 
+## lo-chiquito: as tall as the sky and its rows.
 func panel_rect() -> Rect2:
-	return WINDOW
+	var rows_px: float = Letra.list_row_px() * ROWS + Letra.tail_px()
+	return Rect2(WINDOW_AT, Vector2(WINDOW_WIDTH, SKY_AT.y + tuning.sky_size.y + ROW_GAP_PX + rows_px + PADDING.y))
 
 
 ## Opens the panel on `of_sky` at `at_turn` for `of_mode`, at `at` (her body, or the player's own for
@@ -142,6 +148,8 @@ func _refresh() -> void:
 	else:
 		_set_row(0, text.line(&"sky_head_teacher", locale) % teacher_name)
 		_set_row(1, text.line(&"sky_hint_guided" if mode == LeccionTuning.SkyMode.GUIDED else &"sky_hint_teacher", locale), true)
+	# The hint is there to be read; only quieter than who asks.
+	_rows[1].modulate = FOOT
 	_set_row(2, text.line(&"sky_foot", locale) % [_arrows(), _key(INTERACT_ACTION), _close_key()])
 
 

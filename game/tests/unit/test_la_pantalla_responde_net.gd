@@ -46,11 +46,11 @@ func test_a_client_sees_the_blow_and_the_last_of_a_bosss_bar() -> void:
 	assert_true(await wait_until(func() -> bool: return client.entities.get_child_count() == 1, TIMEOUT_S))
 	var theirs := client.entities.get_child(0) as Creature
 	var bar := theirs.get_node(NodePath(BossBar.NODE_NAME)) as BossBar
-	assert_true(await wait_until(func() -> bool: return bar.shown and bar._cue.words(), TIMEOUT_S), "a player is near it")
+	assert_true(await wait_until(func() -> bool: return bar.shown and bar.plate.cue.words(), TIMEOUT_S), "a player is near it")
 	watch_signals(bar)
 	tiger.health_left = data.health * 0.2
 	assert_true(await wait_until(func() -> bool: return bar.share < 0.25, TIMEOUT_S), "the host's blow")
-	assert_true(bar._cue._trail.is_running(), "its lost part shows")
+	assert_true(bar.plate.cue._trail.is_running(), "its lost part shows")
 	assert_signal_emit_count(bar, "raged", 1)
 	tiger.queue_free()
 	assert_true(await wait_until(func() -> bool: return _last_bar(client) != null, TIMEOUT_S), "the client's bar has its last moment too")
