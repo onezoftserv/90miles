@@ -55,6 +55,8 @@ const POT_ID: StringName = &"caldero"
 const CATCHER_KIT_ID: StringName = &"rain_catcher_kit"
 
 var session: CoopSession = null
+## The player of this screen: their own body never waits for a friend to finish (de-uno-en-uno).
+var local_peer: int = CoopSession.HOST_ID
 var tuning: MeterVoiceTuning = load(TUNING_PATH) as MeterVoiceTuning
 ## The line sets by key (DeathLines keeps any dialogue's states by key and picks by seed and count).
 var lines: DeathLines = null
@@ -107,7 +109,7 @@ func tick(delta: float) -> void:
 			elif not _slot_taken(voices[i].slot):
 				VoiceTurns.forget(session.world_state, voices[i].slot, CONTENT_ID, GameState.content)
 		_voices = kept
-	for peer_id: int in session.peer_ids():
+	for peer_id: int in _in_turn():
 		var player := session.body(peer_id)
 		if player == null or player.meters == null:
 			continue
@@ -371,8 +373,31 @@ static func wrap_bubble(bubble: SpeechBubble, width: float) -> void:
 	bubble.fit(width)
 
 
-# Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, or held.
+# de-uno-en-uno: this screen's own player first, then the others in their order.
+func _in_turn() -> Array[int]:
+	var peers: Array[int] = []
+	peers.assign(session.peer_ids())
+	if peers.has(local_peer):
+		peers.erase(local_peer)
+		peers.push_front(local_peer)
+	return peers
+
+
+# de-uno-en-uno (ui-shell "Friends complain one at a time"): whether somebody beside `player` is speaking.
+# This screen's own player waits for nobody.
+func _waits_a_turn(player: PlayerBody) -> bool:
+	if player == session.body(local_peer):
+		return false
+	var reach_px: float = tuning.turn_tiles * PlayerBody.TILE_SIZE
+	return session.peer_ids().any(func(peer_id: int) -> bool:
+		var friend := session.body(peer_id)
+		return friend != null and friend != player and friend.has_node(NodePath(CoopSession.BUBBLE_NAME)) \
+			and friend.is_visible_in_tree() and friend.global_position.distance_to(player.global_position) <= reach_px)
+
+
+# Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, beside a friend who
+# is speaking, or held.
 func _quiet(player: PlayerBody) -> bool:
 	var meters: SurvivalMeters = player.meters
 	return held or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
-		or player.has_node(NodePath(CoopSession.BUBBLE_NAME))
+		or player.has_node(NodePath(CoopSession.BUBBLE_NAME)) or _waits_a_turn(player)

@@ -326,6 +326,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	meter_voices = MeterVoices.new()
 	meter_voices.name = &"MeterVoices"
 	add_child(meter_voices)
+	meter_voices.local_peer = local_peer_id
 	meter_voices.bind(session)
 	written_sounds = WrittenSounds.new()
 	add_child(written_sounds)
