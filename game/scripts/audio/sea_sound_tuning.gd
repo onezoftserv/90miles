@@ -90,6 +90,9 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var wreck_under_id: StringName = &"wreck_under"
 ## Whoever comes by and is not met is heard going, this much softer.
 @export var away_db: float = -6.0
+## recien-llegao: whoever speaks out there talks with their instrument, this much under a person ashore: at sea the
+## calls come first.
+@export var voice_db: float = -2.0
 
 @export_group("The stern line")
 ## The line goes out, a fish runs with it (a loop), and it creaks as it loads: from this tension, every

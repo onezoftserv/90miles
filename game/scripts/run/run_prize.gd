@@ -47,6 +47,8 @@ var use: String = ""
 var icon: Texture2D = null
 ## cada-oficio-cumple: of a landing this peer's player did not live to see.
 var without: bool = false
+## recien-llegao: it is the last of its kind: every cay, every way off, a landing with every oficio.
+var completes: bool = false
 
 
 ## "Recuerdo nuevo: Nudo del pescador."
@@ -80,6 +82,7 @@ static func landed_as(data: BackgroundData, left: int, died: bool = false) -> Ru
 	var words: String = Habla.t(LANDED_LEFT) % left if left > 1 else Habla.t(LANDED_LEFT_ONE if left == 1 else LANDED_LEFT_NONE)
 	var made := _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
 	made.without = died
+	made.completes = left <= 0
 	return made
 
 
@@ -133,7 +136,9 @@ static func _first_times(of_kind: Kind, id_made: StringName, sights_new: Array[S
 		names.append(LoVisto.mid_sentence(sight.name))
 	if names.is_empty():
 		return null
-	return _make(of_kind, id_made, ", ".join(names), Habla.t(all) if of.x >= of.y else Habla.t(kept) % [of.x, of.y], null)
+	var made := _make(of_kind, id_made, ", ".join(names), Habla.t(all) if of.x >= of.y else Habla.t(kept) % [of.x, of.y], null)
+	made.completes = of.x >= of.y
+	return made
 
 
 ## The people `ids` met for the first time, in one prize; null for none.

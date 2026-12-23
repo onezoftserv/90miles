@@ -9,6 +9,7 @@ extends Node
 ##   lands; the hand game's dare, count, hands and end; and somebody new, hidden aboard or at the door.
 ## - What befalls a friend beside them (al-lado): a blow they take, and what they eat, drink or put on a wound. What
 ##   MetersHud tells, of this peer's own player or of the friend a dead one watches, is left to it.
+## - recien-llegao: what a dead friend's crab carried, as it puts it down beside the living.
 ## Its dice (the pause between two snores) are its own. It writes nothing to the session, adds no synced property and
 ## draws none of the game's random numbers, so it never changes the simulation, and it is the same solo and offline.
 
@@ -35,6 +36,14 @@ class Later:
 	var id: StringName = &""
 	var peer: int = 0
 	var db: float = 0.0
+	var left_s: float = 0.0
+
+
+## recien-llegao: what a crab no longer carries, and how long it may take to be seen on the ground beside it.
+class Laid:
+	extends RefCounted
+	var item_id: StringName = &""
+	var at: Vector2 = Vector2.ZERO
 	var left_s: float = 0.0
 
 
@@ -103,6 +112,9 @@ var _friends: Dictionary[int, Friend] = {}
 var _here := ChangeWatch.new()
 var _meals := MealWatch.new()
 var _own_blow_s: float = -INF
+# recien-llegao: what each crab carries, by its player's peer, and what was just put down.
+var _loads: Dictionary[int, StringName] = {}
+var _laid: Array[Laid] = []
 var _now_s: float = 0.0
 var _bound: bool = false
 
@@ -158,6 +170,7 @@ func step(delta: float) -> void:
 		_friends.clear()
 		return
 	_step_walkers(own)
+	_step_crabs(delta)
 	_step_sleepers(own, delta)
 	_step_friends(own, delta)
 
@@ -261,6 +274,38 @@ func _walk(walker: Walker, ear: Vector2) -> void:
 	if lost != null:
 		var side: float = tuning.side(walker.at.x - ear.x, TILE_PX)
 		out.play(walker.id, walker.db + float(lost) + (ground.other_foot_db if other else 0.0), side, ground.other_foot_pitch if other else 1.0, CueOut.others(walker.id))
+
+
+# recien-llegao: a crab that carries nothing any more has put it down, once it is seen lying there: the host says the two
+# by different ways, and what it carried to another island is nowhere.
+func _step_crabs(delta: float) -> void:
+	var crabs: Cangrejos = _crabs()
+	var now: Dictionary[int, StringName] = {}
+	if crabs != null:
+		for peer: int in crabs.looks:
+			now[peer] = crabs.looks[peer].item_id
+			if now[peer].is_empty() and not _loads.get(peer, &"").is_empty():
+				var laid := Laid.new()
+				laid.item_id = _loads[peer]
+				laid.at = crabs.looks[peer].target
+				laid.left_s = tuning.laid_within_s
+				_laid.append(laid)
+	_loads = now
+	for laid: Laid in _laid.duplicate():
+		var item: WorldItem = _lying(laid)
+		laid.left_s -= delta
+		if item != null:
+			out.place(tuning.laid_id, item.global_position, tuning.laid_db)
+		if item != null or laid.left_s <= 0.0:
+			_laid.erase(laid)
+
+
+func _lying(laid: Laid) -> WorldItem:
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and item.item_id == laid.item_id and not item.is_queued_for_deletion() and item.position.distance_to(laid.at) <= tuning.laid_tiles * TILE_PX:
+			return item
+	return null
 
 
 # --- sleep ----------------------------------------------------------------------------------------

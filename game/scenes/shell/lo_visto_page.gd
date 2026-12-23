@@ -58,6 +58,8 @@ func _add_group(heading: String, group: Array[Sight]) -> void:
 		button.text = _row_text(sight)
 		button.theme_type_variation = &"" if LoVisto.seen(sight, _perfil) else RecuerdosScreen.LOCKED_LOOK
 		button.focus_entered.connect(describe.bind(sight))
+		if not LoVisto.seen(sight, _perfil):
+			button.pressed.connect(RecuerdosScreen.refuse)
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
 

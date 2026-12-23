@@ -6,6 +6,9 @@ extends Node
 ## that instead. It reads synced state and writes nothing to the run. Someone else's signal fire has lines
 ## of its own (Humareda) and is left to them.
 
+## recien-llegao, sound only (GuardWord): the line `key` is shown.
+signal told(key: StringName)
+
 const LINE_S: float = 6.0
 const SMOKE_LINE: StringName = &"humareda_busy"
 const NOISE_LINE: StringName = &"lure_noise"
@@ -81,3 +84,4 @@ func _say(key: StringName) -> void:
 		return
 	said.append(key)
 	notice.show_line(words.line(key, CoopSession.locale_of(session)), LINE_S, HudNotice.Priority.ALERT)
+	told.emit(key)

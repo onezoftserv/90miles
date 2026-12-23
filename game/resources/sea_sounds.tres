@@ -51,6 +51,7 @@ current_id = &"current_pull"
 mat_gone_id = &"weed_off"
 wreck_under_id = &"wreck_under"
 away_db = -6.0
+voice_db = -2.0
 line_throw_id = &"line_throw"
 line_run_id = &"line_run"
 line_creak_id = &"line_creak"

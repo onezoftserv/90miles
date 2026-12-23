@@ -116,6 +116,8 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-23, change lo-callado: re-pinned on purpose, the bank gains what the place never said: the arrow
 	# post turned on its nail, a fly that comes to look at food gone off, a rack whose catch is dry, and the
 	# boatman's motor going away.
+	# 2026-12-23, change recien-llegao: re-pinned on purpose, the bank gains what the guard's comings and
+	# goings mean: nobody watches the sea, somebody does again, and a friend rowed away.
 	"act_change", "album_new", "all_better", "almendron_motor", "almendron_start", "anima_gust", "anima_nudge",
 	"anima_point", "arrival", "arrow_turn", "back_up", "bag_full", "balsa_saluda", "bandage", "bees", "begin_trip",
 	"belly_turn", "bench_rasp", "bench_tap", "big_splash", "bird_chirp", "bird_splash", "birds_day", "bleed_start",
@@ -153,20 +155,21 @@ const SPEC_IDS: PackedStringArray = [
 	"radio_novela", "radio_pelota", "radio_sintonia", "raft_break", "raft_hit", "raft_refloat", "raid_near",
 	"raid_over", "rain", "ram_crunch", "ranas", "rat_nip", "recipe_new", "reef_crackle", "refuse", "remora_suck",
 	"rite_bell", "river_run", "roast_ready", "robbed", "rocking_chair", "rompe_cerca", "rompiente", "rooster",
-	"rope_haul", "rope_slack", "rope_tie", "rope_tight", "ropes_held", "run_kept", "sail_cloth", "sail_rip",
-	"sample_ambience", "sample_music", "sand_dig", "sargassum_grab", "scorch", "sea", "sea_day", "sea_laps",
-	"sea_night", "sea_scoop", "sea_storm", "seat_in", "seat_out", "self_down", "shark_lunge", "shark_off",
-	"signal_back", "signal_gone", "silbido", "sink_glug", "sizzle_on", "skid", "skill_up", "smoke_crackle",
-	"snake_hiss", "snore", "song_bolero", "song_guaguanco", "song_son", "spear_jab", "squeeze", "step_brush",
-	"step_mud", "step_rock", "step_steel", "step_wet", "step_wood", "stove_hiss", "stowaway", "sun_dizzy", "surf",
-	"swell_call", "swell_crash", "swim_party", "swim_stroke", "swing", "swing_fist", "swing_thrust", "take_apart",
-	"take_away", "thirst_low", "throw_out", "thunder", "tide_ebb", "tide_flood", "tide_surge", "tired_low",
-	"tool_break", "toss_caught", "toss_missed", "tow_creak", "tower_moan", "trade_done", "trap_full", "tromba",
-	"tun_tun", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef",
-	"tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "turtle_sigh", "ui_back",
-	"ui_move", "ui_press", "ui_slide", "ui_tick", "ui_toggle", "use_done", "wall_fall", "washed_off", "water_pour",
-	"way_found", "wear_on", "weed_off", "well_down", "well_up", "whale_blow", "wind", "wings_down", "wings_up",
-	"work_hammer", "work_leaf", "work_rag", "work_sand", "work_saw", "work_wood", "wreck_under",
+	"rope_haul", "rope_slack", "rope_tie", "rope_tight", "ropes_held", "rowed_off", "run_kept", "sail_cloth",
+	"sail_rip", "sample_ambience", "sample_music", "sand_dig", "sargassum_grab", "scorch", "sea", "sea_day",
+	"sea_laps", "sea_night", "sea_open", "sea_scoop", "sea_shut", "sea_storm", "seat_in", "seat_out", "self_down",
+	"shark_lunge", "shark_off", "signal_back", "signal_gone", "silbido", "sink_glug", "sizzle_on", "skid",
+	"skill_up", "smoke_crackle", "snake_hiss", "snore", "song_bolero", "song_guaguanco", "song_son", "spear_jab",
+	"squeeze", "step_brush", "step_mud", "step_rock", "step_steel", "step_wet", "step_wood", "stove_hiss",
+	"stowaway", "sun_dizzy", "surf", "swell_call", "swell_crash", "swim_party", "swim_stroke", "swing",
+	"swing_fist", "swing_thrust", "take_apart", "take_away", "thirst_low", "throw_out", "thunder", "tide_ebb",
+	"tide_flood", "tide_surge", "tired_low", "tool_break", "toss_caught", "toss_missed", "tow_creak", "tower_moan",
+	"trade_done", "trap_full", "tromba", "tun_tun", "tune_coast_cay", "tune_final", "tune_lighthouse",
+	"tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm",
+	"tune_sucu", "tune_wreck", "turtle_sigh", "ui_back", "ui_move", "ui_press", "ui_slide", "ui_tick", "ui_toggle",
+	"use_done", "wall_fall", "washed_off", "water_pour", "way_found", "wear_on", "weed_off", "well_down", "well_up",
+	"whale_blow", "wind", "wings_down", "wings_up", "work_hammer", "work_leaf", "work_rag", "work_sand", "work_saw",
+	"work_wood", "wreck_under",
 ]
 const LOOP_IDS: PackedStringArray = ["almendron_motor", "bees", "birds_day", "casuarinas", "cave_drip", "colony", "crabs_march", "cyclone_howl", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo", "ending_todos", "eye_fill", "fiesta", "fire_crackle", "florida_lejos", "generator_hum", "gringo_motor", "hull_groan", "jetski_motor", "laguna", "lancha_motor", "last_stand", "leak_run", "line_run", "manglar", "monte", "murmullo", "music_boss", "music_danger", "music_night", "music_night_criolla", "music_patrol", "music_title", "neon_buzz", "night", "no_north", "patrol_motor", "pesquero_motor", "plane_engine", "radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "rain", "ranas", "reef_crackle", "river_run", "rompe_cerca", "rompiente", "sea", "sea_day", "sea_laps", "sea_night", "sea_storm", "song_bolero", "song_guaguanco", "song_son", "squeeze", "surf", "tower_moan", "tromba", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.

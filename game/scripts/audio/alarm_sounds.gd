@@ -10,6 +10,8 @@ extends Node
 ## - What goes right: a skill, a recipe, a new animal, a way off, a page, a favour, a companion who joins (or is
 ##   lost), a feat and a boss; and, lo-callado, a plant the party can put a name to.
 ## - lo-callado: food in its own player's bag that has turned: a fly comes to have a look.
+## - recien-llegao: the last seconds of a whole party on the ground, for each of them; and the record of a keepsake that
+##   this run has completed for its own player.
 ## Two warnings of the body never fall on each other: the worse one waits for no one and the other is said after.
 ## What was so when a run was joined or gone on with makes no sound. It writes nothing to the session, adds no synced
 ## property and draws no random number, so it never changes the simulation, and it is the same solo and offline.
@@ -67,6 +69,12 @@ var _now_s: float = 0.0
 var _news_s: float = -INF
 var _page_in: bool = false
 var _promise_s: float = -INF
+# recien-llegao: the keepsakes whose record this run had completed when last looked at, when they are looked at next, when
+# one was completed that is still to be told (INF for none), and when a deed was last celebrated by itself.
+var _records: Array[StringName] = []
+var _look_s: float = 0.0
+var _record_s: float = INF
+var _cheered_s: float = -INF
 var _bound: bool = false
 
 
@@ -122,6 +130,7 @@ func step(delta: float) -> void:
 	if _page_in and _now_s - _news_s > PAGE_AFTER_NEWS_S:
 		_on_news(tuning.page_id)
 	_page_in = false
+	_step_record()
 	_quiet_s = maxf(_quiet_s - delta, 0.0)
 	if _quiet_s <= 0.0 and not _waiting.is_empty():
 		_quiet_s = tuning.gap_s
@@ -172,7 +181,7 @@ func _step_meters() -> void:
 		return
 	var meters: SurvivalMeters = _body.meters
 	var well: bool = not meters.dead and not meters.downed and not meters.last_stand
-	out.ask(tuning.last_stand_id, 1.0 if meters.last_stand and not meters.dead else 0.0)
+	out.ask(tuning.last_stand_id, _last_stand())
 	# Each value is read every frame, so one that fell while they were down is not told as they get up.
 	var hungry: bool = _hunger.observe(meters.hunger)
 	var hurt: bool = _health.observe(meters.health)
@@ -187,6 +196,20 @@ func _step_meters() -> void:
 	for pair: Array in [[hurt, tuning.health_id], [winded, tuning.winded_id], [dizzy, tuning.sunstroke_id], [hungry, tuning.hunger_id], [tired, tuning.tired_id]]:
 		if pair[0]:
 			_warn(pair[1])
+
+
+# How loud the seconds this player has left to save themselves are: alone, or recien-llegao on the ground with nobody
+# standing who could come (UsePlan.may_stand_self), where there are many of them. Nobody drinks at sea, in the
+# guard's hands or while the scene of a party that was caught plays.
+func _last_stand() -> float:
+	var meters: SurvivalMeters = _body.meters
+	if meters.dead or _body.captive or _body.taken:
+		return 0.0
+	if meters.last_stand:
+		return 1.0
+	if not meters.downed or session.off_island(local_peer) or not UsePlan.may_stand_self(_body, session):
+		return 0.0
+	return 1.0 if meters.downed_time_left_s <= tuning.last_stand_loud_s else tuning.last_stand_far
 
 
 func _step_wounds() -> void:
@@ -229,11 +252,14 @@ func _step_food(delta: float) -> void:
 	out.play(tuning.turned_id, 0.0, 0.0, tuning.rotten_pitch if turned == Spoilage.State.PODRIDO else 1.0)
 
 
-# Whether anybody is down or dead: no fly makes a joke of that.
-func _somebody_lies() -> bool:
+# Whether anybody is down or, with `or_dead`, dead: no fly makes a joke of that.
+func _somebody_lies(or_dead: bool = true) -> bool:
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
-		if is_instance_valid(body) and (body.meters.dead or body.meters.downed or body.meters.last_stand):
+		if not is_instance_valid(body):
+			continue
+		var meters: SurvivalMeters = body.meters
+		if or_dead if meters.dead else (meters.downed or meters.last_stand):
 			return true
 	return false
 
@@ -408,6 +434,31 @@ func _on_page(_header: String, _text: String) -> void:
 	_page_in = true
 
 
+# recien-llegao: the libreta says from now on that a keepsake is won ("Ya está"), and nothing else tells. It waits for the
+# deed's own sound, for whoever is on the ground and for the guards' scene.
+func _step_record() -> void:
+	if _now_s >= _look_s:
+		_look_s = _now_s + tuning.record_every_s
+		var keeper: RecuerdosKeeper = RecuerdosKeeper.of(session)
+		var now: Array[StringName] = keeper.completed() if keeper != null else ([] as Array[StringName])
+		if _settled() and now.any(func(id: StringName) -> bool: return not _records.has(id)):
+			_record_s = _now_s
+		_records = now
+	if _now_s - _record_s < tuning.record_after_s or _record_s == INF:
+		return
+	if _cheered_s >= _record_s - tuning.record_after_s:
+		_record_s = INF
+	elif not _somebody_lies(false) and not _in_scene():
+		_record_s = INF
+		out.play(tuning.record_id, tuning.record_db)
+
+
+# Whether the scene of a party that was caught plays.
+func _in_scene() -> bool:
+	var scene: CaptureScene = CaptureScene.of(session)
+	return scene != null and scene.playing
+
+
 # lo-callado: `said`: named just now, and not known from before (a profile's plants, what a joiner is told).
 func _on_identified(_item_id: StringName, said: bool) -> void:
 	if said:
@@ -416,15 +467,16 @@ func _on_identified(_item_id: StringName, said: bool) -> void:
 
 func _on_favour(_npc_id: StringName, done: bool) -> void:
 	if done:
+		_cheered_s = _now_s
 		_on_news(tuning.favour_id)
 
 
 func _on_later_favour(_npc_id: StringName, _quest_id: StringName, done: bool) -> void:
-	if done:
-		_on_news(tuning.favour_id)
+	_on_favour(_npc_id, done)
 
 
 func _on_feat(key: StringName) -> void:
+	_cheered_s = _now_s
 	_on_news(tuning.boss_id if tuning.boss_feats.has(key) else tuning.feat_id)
 
 

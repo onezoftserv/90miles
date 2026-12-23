@@ -7,6 +7,8 @@ extends Node
 ## - A fin coming up, the tiger's own sting, the lunge, and the tail of one that was shooed.
 ## - The lookout's whistle when they call something early; a mat of sargassum taking hold.
 ## - Who and what comes by (EncounterTuning "Sounds"): another raft, a castaway, a turtle, dolphins.
+## - recien-llegao: what they say: a line of the crossing's strip in quotes is somebody's own words, and is talked on
+##   their instrument as people ashore talk (Habladera), once. The rest of the strip is the riders' own remark.
 ## - The stern line thrown, running and creaking as it loads, and a fish that got away.
 ## - What somebody held falling in, and sinking for good; a bottle uncorked; the stove put out, and a plate eaten.
 ## - The current taking the vessel east past the line's warning.
@@ -14,6 +16,21 @@ extends Node
 ## The first sight of a crossing only seeds. It writes nothing to the session, adds no synced property or RPC and
 ## never draws from the simulation's dice, so it never changes the simulation, and it works the same solo and
 ## offline.
+
+## The crossing's own HUD, by its name there.
+const HUD: NodePath = ^"Hud"
+## What opens and shuts somebody's own words, in Spanish and in English.
+const QUOTES: PackedStringArray = ["«»", "\"\""]
+
+
+## recien-llegao: somebody out there talking: on what, the tune, how far they are in it (characters; under 0 their hail
+## is still heard), and where they are: an encounter, or null for the fisherman.
+class Talk:
+	var voice: HablaVoice
+	var line: Habladera
+	var chars: float = 0.0
+	var who: CrossingEncounter = null
+
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -32,6 +49,10 @@ var _early: Dictionary[int, bool] = {}
 var _mats: Dictionary[int, bool] = {}
 var _met: Dictionary[StringName, int] = {}
 var _seen: Dictionary[StringName, bool] = {}
+# recien-llegao: the strip's line as last read, the ones already said on this crossing, and who is talking.
+var _strip: String = ""
+var _said: Dictionary[String, bool] = {}
+var _talk: Talk = null
 # The stern line: its state, when its last fight ended, and how far along it is to its next creak (0 to 1).
 var _line: int = 0
 var _line_end_s: float = -1.0
@@ -77,6 +98,7 @@ func step(delta: float) -> void:
 	var crossing: Crossing = Crossing.ridden_by(session, _ear_peer())
 	if crossing == null or crossing.plan == null or crossing.rider_state(_ear_peer()) == Crossing.Rider.DEAD:
 		_key = 0
+		_talk = null
 		out.hush()
 		return
 	var fresh: bool = crossing.get_instance_id() != _key
@@ -89,6 +111,7 @@ func step(delta: float) -> void:
 	_step_watch(crossing, fresh)
 	_step_mats(crossing, fresh)
 	_step_met(crossing, fresh)
+	_step_talk(crossing, delta, fresh)
 	_step_line(crossing, delta, fresh)
 	_step_overboard(crossing, delta, fresh)
 	_step_deck(crossing, fresh)
@@ -100,6 +123,9 @@ func _forget() -> void:
 		marks.clear()
 	_met.clear()
 	_seen.clear()
+	_strip = ""
+	_said.clear()
+	_talk = null
 	_dropped.clear()
 	_sank.clear()
 	_plops.clear()
@@ -225,6 +251,94 @@ func _beat_of(crossing: Crossing, encounter: CrossingEncounter) -> CrossingBeat:
 	var piece: int = encounter.piece(crossing.tuning)
 	var at: int = crossing.plan.find_piece(piece) if piece >= 0 else -1
 	return crossing.plan.beat_at(at) if at >= 0 else null
+
+
+# recien-llegao: whoever's words come up on the strip says them, and is quiet as soon as another line has it: a danger
+# that is called, or the cutter's loudhailer.
+func _step_talk(crossing: Crossing, delta: float, fresh: bool) -> void:
+	var hud := crossing.get_node_or_null(HUD) as CrossingHud
+	var strip: String = hud.shown_line if hud != null else ""
+	if strip != _strip:
+		_strip = strip
+		_talk = null
+		if fresh:
+			_said[strip] = true
+		elif not _said.has(strip):
+			_talk = _talk_of(crossing, strip)
+	if _talk == null:
+		return
+	if hud.cutter_bears_down():
+		_talk = null
+		return
+	var note: Habladera.Syllable = _talk.line.due(_talk.chars)
+	_talk.chars += delta * CaptureScene.REVEAL_CHARS_PER_S
+	if note == null:
+		return
+	_said[strip] = true
+	var beat: CrossingBeat = _beat_of(crossing, _talk.who) if _talk.who != null else null
+	var pitch: float = _talk.voice.pitch * note.pitch
+	if beat != null:
+		out.place(_talk.voice.id, crossing.beat_center(beat), tuning.voice_db + note.volume_db, 0.0, pitch, &"", note.vowel)
+	else:
+		out.play(_talk.voice.id, tuning.voice_db + note.volume_db, _fisherman_side(crossing) if _talk.who == null else 0.0, pitch, &"", note.vowel)
+	if _talk.line.is_over():
+		_talk = null
+
+
+# Whoever says the strip's line `strip`, ready to start; null when it is nobody's own words.
+func _talk_of(crossing: Crossing, strip: String) -> Talk:
+	var words: String = own_words(strip)
+	if words.is_empty():
+		return null
+	var talk := Talk.new()
+	talk.line = Habladera.of(words, DataEnums.Emotion.NEUTRAL, HabladeraTuning.standard().call_notes)
+	if talk.line.syllables.is_empty():
+		return null
+	var after_s: float = 0.0
+	if _fisherman_speaks(crossing):
+		var strait := EstrechoTuning.standard()
+		talk.voice = HablaVoice.new(strait.fisherman_talk_sound_id, strait.fisherman_talk_pitch)
+	else:
+		for encounter: CrossingEncounter in crossing.encounters:
+			if encounter.line_for(crossing, session.locale) == strip:
+				talk.who = encounter
+				talk.voice = voice_of(encounter.tuning)
+				after_s = encounter.tuning.talk_after_s
+				break
+	if talk.voice == null or not talk.voice.talks():
+		return null
+	talk.chars = talk.line.syllables[0].at - after_s * CaptureScene.REVEAL_CHARS_PER_S
+	return talk
+
+
+## The words of `line` that somebody says: what stands between its first quote and its last, or "" with none.
+static func own_words(line: String) -> String:
+	for pair: String in QUOTES:
+		var from: int = line.find(pair[0])
+		var to: int = line.rfind(pair[1])
+		if from >= 0 and to > from:
+			return line.substr(from + 1, to - from - 1).replace(pair[0], "").replace(pair[1], "")
+	return ""
+
+
+## The instrument of whoever `encounter` is: its own, or its crew's.
+static func voice_of(encounter: EncounterTuning) -> HablaVoice:
+	if not encounter.talk_sound_id.is_empty():
+		return HablaVoice.new(encounter.talk_sound_id, encounter.talk_pitch)
+	if encounter.crew_npc.is_empty() or not GameState.content.has_entry(&"npcs", encounter.crew_npc):
+		return HablaVoice.new()
+	return HablaVoice.of_npc(GameState.content.get_entry(&"npcs", encounter.crew_npc) as NpcData)
+
+
+# el-canal-68: whether the Miami fisherman has the strip now.
+func _fisherman_speaks(crossing: Crossing) -> bool:
+	var beat: CrossingBeat = EstrechoPass.fisherman_of(crossing.plan) if crossing.in_strait else null
+	var since_s: float = crossing.elapsed_s - beat.time_s if beat != null else -1.0
+	return since_s >= 0.0 and since_s < EstrechoTuning.standard().fisherman_line_s
+
+
+func _fisherman_side(crossing: Crossing) -> float:
+	return FishermanTow.motor_pan(crossing, load(SoundBank.STANDARD_PATH) as SoundBank)
 
 
 # --- the stern line -------------------------------------------------------------------------------

@@ -32,22 +32,26 @@ func is_loop(id: StringName) -> bool:
 	return entry != null and entry.loop
 
 
-## `guard`: what its repeat interval is counted under, its own id left out (AudioManager.play_sfx).
-func play(id: StringName, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0, guard: StringName = &"") -> void:
+## `guard`: what its repeat interval is counted under, its own id left out (AudioManager.play_sfx). `take`: which of
+## its takes, for an instrument that says a vowel; -1 for any.
+func play(id: StringName, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0, guard: StringName = &"", take: int = -1) -> void:
 	if id.is_empty():
 		return
 	played.append(id)
-	if guard.is_empty():
-		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch)
+	if not guard.is_empty():
+		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch, take, guard)
+	elif take >= 0:
+		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch, take)
 	else:
-		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch, -1, guard)
+		_out().play_sfx_at(id, db_offset, clampf(side, -1.0, 1.0), pitch)
 
 
-## Plays `id` from `at`, unless that is out of hearing; `side` leans it further to one side; `guard` as in `play`.
-func place(id: StringName, at: Vector2, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0, guard: StringName = &"") -> void:
+## Plays `id` from `at`, unless that is out of hearing; `side` leans it further to one side; `guard` and `take` as in
+## `play`.
+func place(id: StringName, at: Vector2, db_offset: float = 0.0, side: float = 0.0, pitch: float = 1.0, guard: StringName = &"", take: int = -1) -> void:
 	var heard: Variant = _heard(at)
 	if heard != null:
-		play(id, (heard as Vector2).x + db_offset, (heard as Vector2).y + side, pitch, guard)
+		play(id, (heard as Vector2).x + db_offset, (heard as Vector2).y + side, pitch, guard, take)
 
 
 ## The guard for `id` when somebody else makes it: it never takes the place of the listener's own.

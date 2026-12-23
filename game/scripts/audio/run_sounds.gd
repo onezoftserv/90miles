@@ -10,7 +10,7 @@ extends Node
 ##   The hurt and use cues come from MetersHud, which follows the body the meters show.
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
-##   the loudest boat) and a loudhailer line on each new alert serial; the end of this player's
+##   the loudest boat) and what the patrol's news is to the ear (GuardWord); the end of this player's
 ##   crossing alive (arrival; tired and lower when the current carried them past, la-balsa-suena).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
@@ -55,6 +55,9 @@ var pending_source: Callable = func() -> StringName:
 	return pending.id if pending != null else &""
 ## la-candela-y-el-ciclon: how far the norte has built on this island (WorldSky.norte).
 var norte_source: Callable = func() -> int: return WeatherManager.sky.norte
+
+## recien-llegao: what the patrol's news is to the ear; the shell hands it the lines of LureWatch.
+var guard := GuardWord.new()
 
 var _rng := RandomNumberGenerator.new()
 var _thirst: ThresholdCue = null
@@ -121,6 +124,9 @@ func bind(run_session: CoopSession, peer_id: int, needle: CompassNeedle = null) 
 	_serials.settle_s = settle_s
 	_hails.settle_s = settle_s
 	_spots.settle_s = settle_s
+	guard.bank = bank
+	guard.settle_s = settle_s
+	guard.bind(session, local_peer, _now_s)
 	_rng.randomize()
 	if needle != null and not needle.rattled.is_connected(_on_rattled):
 		needle.rattled.connect(_on_rattled)
@@ -277,6 +283,18 @@ func _step_thunder(delta: float) -> void:
 	_was_squall = squall
 
 
+# recien-llegao: the lines of somebody else's signal fire, whose keeper comes and goes with each island.
+func _hear_humareda() -> void:
+	var fire := Humareda.of(session)
+	if fire != null and not fire.told.is_connected(guard.told):
+		fire.told.connect(guard.told)
+
+
+func _say(id: StringName) -> void:
+	if not id.is_empty():
+		_out().play_sfx(id)
+
+
 func _step_patrol() -> void:
 	var ear: Variant = EarSpot.at(session, local_peer)
 	var eye: Vector2 = ear as Vector2 if ear != null else Vector2.ZERO
@@ -287,15 +305,19 @@ func _step_patrol() -> void:
 	for id: StringName in _motor_loops:
 		others[id] = 0.0
 	var seen: Array[int] = []
+	var boats: Array[Creature] = []
+	_hear_humareda()
+	guard.look(_now_s)
 	for node: Node in session.entities.get_children():
 		var boat := node as Creature
 		if boat == null or boat.is_queued_for_deletion() or not boat.is_patrol():
 			continue
 		var key: int = boat.get_instance_id()
 		seen.append(key)
+		boats.append(boat)
 		if _serials.observe(key, float(boat.alert_serial), _now_s) > 0.0:
 			# la-guardia-y-los-bichos: what it calls out about is told by ear too: it has seen somebody, or it has not.
-			_out().play_sfx(bank.patrol_alert_id if PatrolRoute.is_alert_state(boat.state_id) else bank.patrol_calm_id)
+			_say(guard.of_call(boat))
 		var warning_s: float = boat.data.patrol.horizon_warning_s
 		var distance_tiles: float = boat.global_position.distance_to(eye) / TILE_PX
 		var level: float = PatrolSwell.level(boat.state_id, boat.route_t, warning_s, distance_tiles, bank)
@@ -305,6 +327,7 @@ func _step_patrol() -> void:
 		else:
 			others[motor] = maxf(others.get(motor, 0.0), level)
 	_serials.keep_only(seen)
+	_say(guard.due(boats))
 	# el-megafono: the cutter of the crossing this player rides runs its own motor, the patrol's own on the
 	# Cuban one and another on the American (lo-que-trae-la-mar), and is heard from its side.
 	var ride: Crossing = riding()

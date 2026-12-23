@@ -247,8 +247,17 @@ func _list_endings() -> void:
 		button.text = Finales.title(id) if read else UNREAD_NAME
 		button.theme_type_variation = &"" if read else LOCKED_LOOK
 		button.focus_entered.connect(describe_ending.bind(id))
+		if not read:
+			button.pressed.connect(refuse)
 		button.mouse_entered.connect(button.grab_focus)
 		_endings.add_child(button)
+
+
+## recien-llegao: an ending nobody has read, or a cay nobody has seen, is pressed: nothing opens, and no click may say
+## it did. On a phone a tap is how its row is read.
+static func refuse() -> void:
+	if not TouchNames.on:
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 
 
 ## lo-ganado: the ending buttons, top to bottom (one per id in `ending_ids`).

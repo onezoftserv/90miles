@@ -33,6 +33,7 @@ line_s = 3.5
 sight_sound_id = &"balsa_saluda"
 taken_sound_id = &"balsa_saluda"
 lost_sound_id = &"oar_pull"
+talk_after_s = 1.4
 piece_name = PackedStringArray("los otros balseros", "the other balseros")
 taken_line = PackedStringArray("«¡Suerte, familia! ¡El último que apague la luz!»", "\"Good luck, family! Last one out, turn off the light!\"", "«¡Nos vemos en la Florida! ¡El que llegue primero, que cuele!»", "\"See you in Florida! Whoever gets there first makes the coffee!\"", "«¡Dale, que 'tá ahí mismo!» Llevan cuatro días diciendo eso.", "\"Keep going, it's right there!\" They've been saying that for four days.")
 lost_line = PackedStringArray("La otra balsa se va alejando. Nadie alzó la mano.", "The other raft drifts off. Nobody raised a hand.", "Pasó la otra balsa y nadie dijo ni ji. Qué educación la de este barco.", "The other raft went by and nobody said a word. Such fine manners on this ship.", "La otra balsa siguió sin que nadie saludara. Cada loco con su remo.", "The other raft went on and nobody waved. To each his own paddle.")

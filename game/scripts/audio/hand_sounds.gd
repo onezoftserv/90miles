@@ -13,6 +13,7 @@ extends Node
 ## - A thing handed over, a branch cut in the mangrove, a flare thrown, a net over an animal, and the dominoes lock.
 ## - lo-callado: what did not fit in somebody's bag as it lands at their feet, a flare that burns out, a lamp that runs
 ##   dry on the ground or in this player's own hand, and the no to a player who asks to lie down.
+## - recien-llegao: the heavy find beside a raft that sails, lifted aboard (HeavyLoads.went_aboard).
 ## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
 ## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
@@ -522,6 +523,8 @@ func _offer_now() -> Offer:
 
 func _step_loads() -> void:
 	var keeper: HeavyLoads = HeavyLoads.of(session)
+	if keeper != null and not keeper.went_aboard.is_connected(_on_aboard):
+		keeper.went_aboard.connect(_on_aboard)
 	var seen: Dictionary[int, bool] = {}
 	for find: HeavyLoad in keeper.loads if keeper != null else []:
 		if not is_instance_valid(find):
@@ -546,6 +549,13 @@ func _step_loads() -> void:
 		was["held"] = held
 		was["at"] = at
 	_prune(_loads, seen)
+
+
+# recien-llegao: a heavy find beside a raft that sails is lifted aboard. One still in somebody's hands is put down
+# there instead, which is heard as it is.
+func _on_aboard(find: HeavyLoad) -> void:
+	if find.carriers.is_empty():
+		out.place(tuning.lift_id, find.global_position)
 
 
 # --- around ---------------------------------------------------------------------------------------

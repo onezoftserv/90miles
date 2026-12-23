@@ -57,6 +57,12 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 @export var stowaway_id: StringName = &"stowaway"
 @export var newcomer_id: StringName = &"tun_tun"
 
+## recien-llegao: what a dead friend's crab carried and puts down: seen lying no farther off than this, and no later.
+@export var laid_id: StringName = &"put_down"
+@export_range(-24.0, 0.0) var laid_db: float = -3.0
+@export var laid_tiles: float = 2.0
+@export var laid_within_s: float = 0.5
+
 @export_group("A friend beside you")
 ## A blow a friend takes: the same margin as this player's own (HurtCues), and a sound that is not theirs. About 6 dB
 ## under one's own; a big one (HurtCueTuning.big_hit) is louder and lower.
@@ -105,6 +111,8 @@ func problems() -> PackedStringArray:
 		found.append("the pause between snores must be above 0 and rise")
 	if missed_after_s < 0.0:
 		found.append("nothing lands before it is thrown")
+	if laid_id.is_empty() or laid_tiles <= 0.0 or laid_within_s <= 0.0:
+		found.append("what a crab puts down needs a sound, a reach and a time")
 	if one_blow_s < 0.0 or blow_wait_s < 0.0 or meal_within_s <= 0.0 or settle_s < 0.0 or hurt_big_pitch <= 0.0:
 		found.append("a friend's blow and meal need times and a pitch above 0")
 	var hands: HandSoundTuning = HandSoundTuning.standard()

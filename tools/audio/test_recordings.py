@@ -206,6 +206,8 @@ SPEC_IDS = {
     "grip_tug",
     # 2026-12-23, change lo-callado: what the place never said: the arrow post turned on its nail, a fly that comes to look at food gone off, a rack whose catch is dry, and the boatman's motor going away.
     "arrow_turn", "fly_visit", "rack_ready", "motor_away",
+    # 2026-12-23, change recien-llegao: what the guard's comings and goings mean: nobody watches the sea, somebody does again, and a friend rowed away.
+    "sea_open", "sea_shut", "rowed_off",
 }
 
 

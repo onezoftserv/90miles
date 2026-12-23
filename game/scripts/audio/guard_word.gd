@@ -1,0 +1,182 @@
+class_name GuardWord
+extends RefCounted
+## recien-llegao: what the patrol's news is to the ear, one word for one moment. RunSounds hands it each call of a boat
+## (a new alert serial) and the lines this peer's player reads about who watches the sea (LureWatch, Humareda), and
+## plays what it answers:
+## - Somebody was seen: the alarm. Nobody was found, the hour, a launch reporting in: the all-clear.
+## - The squad went ashore after something else and nobody watches the sea: the sea opens, a breath after the alarm that
+##   brought them. When it ends the sea shuts, and that is heard in place of the all-clear that falls on it.
+## - The boat goes on its way with a friend aboard: they are rowed off, in place of the all-clear, once for each.
+## While the scene of a party that was caught plays, the boat's going says nothing. It reads what this peer already
+## holds and writes nothing.
+
+var tuning: GuardSoundTuning = null
+var bank: SoundBank = null
+## Whoever is aboard in the first seconds was taken before this peer came, and is no news.
+var settle_s: float = 0.0
+
+var _session: CoopSession = null
+var _peer: int = 0
+var _now_s: float = 0.0
+var _since_s: float = 0.0
+# The sea was heard to open, or is about to be; and the boat that was drawn away, once it was seen.
+var _open: bool = false
+var _open_at_s: float = INF
+var _drawn: bool = false
+var _boat: Creature = null
+# When the sea is to be heard shut; when that or a friend rowed off, an all-clear and an alarm were last heard.
+var _shut_at_s: float = INF
+var _said_s: float = -INF
+var _calm_s: float = -INF
+var _alert_s: float = -INF
+# By boat (instance id): its squad as last seen. The boat's call comes as the squad is back, not before.
+var _squads: Dictionary[int, int] = {}
+# By peer: the boat that hauled them out of the water, for as long as they are not free.
+var _hauled: Dictionary[int, int] = {}
+# The friends aboard who were told of, or whom no boat of this island took.
+var _told: Array[int] = []
+
+
+func bind(run_session: CoopSession, peer_id: int, now_s: float = 0.0) -> void:
+	_session = run_session
+	_peer = peer_id
+	_now_s = now_s
+	_since_s = now_s
+	if tuning == null:
+		tuning = GuardSoundTuning.standard()
+
+
+## A line about the guard is shown to this peer's player.
+func told(key: StringName) -> void:
+	if tuning.open_lines.has(key):
+		_forget_the_sea()
+		_open_at_s = _now_s + tuning.sea_after_s
+	elif key == tuning.shut_line or key == tuning.spotted_line:
+		_shut(key == tuning.spotted_line)
+
+
+## One frame, before the boats are read: whether the guard that was drawn away still is.
+func look(now_s: float) -> void:
+	_now_s = now_s
+	if not _open and _open_at_s == INF:
+		return
+	# The launch went, or this player is not there to care.
+	if _session.off_island(_peer):
+		_forget_the_sea()
+		return
+	var now: Creature = LaunchSight.lured_boat(_session)
+	if now != null:
+		_drawn = true
+		_boat = now
+	elif _drawn and is_instance_valid(_boat) and not _boat.is_queued_for_deletion():
+		_shut(_boat.squad_state != PatrolRoute.Squad.NONE)
+	elif _drawn:
+		_forget_the_sea()
+
+
+## What `boat`'s new call is heard as, empty for nothing.
+func of_call(boat: Creature) -> StringName:
+	if PatrolRoute.is_alert_state(boat.state_id):
+		_alert_s = _now_s
+		_shut_at_s = INF
+		return bank.patrol_alert_id
+	if _in_scene():
+		return &""
+	var gone: bool = false
+	for peer: int in _aboard(boat):
+		if not _told.has(peer):
+			_told.append(peer)
+			gone = true
+	if gone:
+		_forget_the_sea()
+		_said_s = _now_s
+		return tuning.rowed_off_id
+	if _shut_at_s < INF or _now_s - _said_s < tuning.one_moment_s:
+		return &""
+	_calm_s = _now_s
+	return bank.patrol_calm_id
+
+
+## After the boats were read: what is due now, empty for nothing.
+func due(boats: Array[Creature]) -> StringName:
+	_remember(boats)
+	if _in_scene():
+		_forget_the_sea()
+	if _now_s >= _shut_at_s:
+		_shut_at_s = INF
+		_said_s = _now_s
+		return tuning.sea_shut_id
+	if _now_s >= _open_at_s:
+		_open_at_s = INF
+		_open = true
+		return tuning.sea_open_id
+	return &""
+
+
+# The sea is watched again. `spotted`: because somebody was seen, whose alarm or shout comes first.
+func _shut(spotted: bool) -> void:
+	# Over before it was heard to open: then the boat's own call says it all.
+	var unheard: bool = _open_at_s < INF
+	if _shut_at_s < INF:
+		return
+	_forget_the_sea()
+	if unheard or _now_s - maxf(_said_s, _calm_s) < tuning.one_moment_s:
+		return
+	if not spotted:
+		_shut_at_s = _now_s
+	elif _now_s - _alert_s >= tuning.one_moment_s:
+		_shut_at_s = _now_s + tuning.sea_after_s
+
+
+func _forget_the_sea() -> void:
+	_open = false
+	_open_at_s = INF
+	_shut_at_s = INF
+	_drawn = false
+	_boat = null
+
+
+# The whole party was caught, and the scene of it plays.
+func _in_scene() -> bool:
+	var scene := CaptureScene.of(_session)
+	return scene != null and scene.playing
+
+
+# The players `boat` goes off with: rowed out to it by its squad, or hauled out of the water by it.
+func _aboard(boat: Creature) -> Array[int]:
+	var found: Array[int] = []
+	var key: int = boat.get_instance_id()
+	var rowed: bool = _squads.get(key, PatrolRoute.Squad.NONE) != PatrolRoute.Squad.NONE
+	for peer: int in _session.peer_ids():
+		var body: PlayerBody = _session.body(peer)
+		if is_instance_valid(body) and (_hauled.get(peer, 0) == key or body.taken and rowed):
+			found.append(peer)
+	return found
+
+
+# Whoever is free again can be taken again; and whoever the cutter took at sea (no squad is out, and no boat here
+# hauled them) is not this boat's news.
+func _remember(boats: Array[Creature]) -> void:
+	_squads.clear()
+	var out: bool = false
+	for boat: Creature in boats:
+		_squads[boat.get_instance_id()] = boat.squad_state
+		out = out or boat.squad_state != PatrolRoute.Squad.NONE
+	for peer: int in _session.peer_ids():
+		var body: PlayerBody = _session.body(peer)
+		if not is_instance_valid(body) or not (body.captive or body.taken):
+			_told.erase(peer)
+			_hauled.erase(peer)
+			continue
+		if body.captive_aboard and not _hauled.has(peer) and not boats.is_empty():
+			_hauled[peer] = _nearest(boats, body.global_position).get_instance_id()
+		if not _told.has(peer) and (_now_s - _since_s < settle_s or body.taken and not out and not _hauled.has(peer)):
+			_told.append(peer)
+
+
+static func _nearest(boats: Array[Creature], at: Vector2) -> Creature:
+	var best: Creature = boats[0]
+	for boat: Creature in boats:
+		if boat.global_position.distance_squared_to(at) < best.global_position.distance_squared_to(at):
+			best = boat
+	return best
