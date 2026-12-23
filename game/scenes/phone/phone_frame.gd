@@ -45,6 +45,8 @@ var wait: PhoneWait = PhoneWait.new()
 var surface: PhoneSurface = PhoneSurface.new()
 ## el-borde-es-tuyo: whose the screen's edges are.
 var edges: PhoneEdges = PhoneEdges.new()
+## que-duerma-la-pantalla: when the phone may put its screen out.
+var nap: PhoneNap = PhoneNap.new()
 ## a-su-paso: how many pictures a second it is asked for. Its screen may offer 120: the game moves at 60.
 var pace: PhonePace = PhonePace.new()
 ## con-mando-y-teclas: the finger that only brought the buttons back, or -1.
@@ -256,6 +258,7 @@ func _keep_pace() -> void:
 func _process(delta: float) -> void:
 	_keep_pace()
 	edges.keep(fit, TouchNames.glass() and is_played())
+	nap.pass_time(delta, controls.mode == TouchControls.Mode.PLAY or NetManager.is_online())
 	if shell.settings.left_handed != controls.left_handed:
 		_lay_out()
 	if _speed != null:
@@ -360,6 +363,7 @@ func _notification(what: int) -> void:
 		# The one that comes even when nothing is drawn: RESUMED waits for a picture.
 		NOTIFICATION_APPLICATION_FOCUS_IN:
 			surface.came_back()
+			nap.touched()
 		NOTIFICATION_APPLICATION_RESUMED:
 			if is_node_ready():
 				call.come_back(shell)
@@ -416,6 +420,7 @@ func _input(event: InputEvent) -> void:
 
 # con-mando-y-teclas: whether the player plays on the glass or with something in their hands.
 func _watch_hands(event: InputEvent) -> void:
+	nap.touched()
 	var touch := event as InputEventScreenTouch
 	if touch != null and touch.pressed and TouchNames.away:
 		put_glass(true)
