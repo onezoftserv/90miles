@@ -333,3 +333,22 @@ func test_solo_what_happens_at_sea_is_written_under_the_miles_sailed() -> void:
 	assert_eq(entry["mile"], Journey.mile_between(2, 0.5))
 	assert_gt(int(entry["mile"]), Journey.mile_at(2))
 	assert_true(Libreta.header(entry).ends_with("Milla %d" % Journey.mile_between(2, 0.5)), "the same mile as the HUD")
+
+
+# On the twin bars a scene's own sign came first in the map, so the last run's note was laid by it or nowhere.
+func test_solo_the_note_is_by_the_hut_on_dressed_twin_bars_too() -> void:
+	ChainVariants.pin(&"sandbar", &"gemelos")
+	for run_seed: int in [961, 964, 971]:
+		var shell := _shell(run_seed)
+		var built: IslandLayout = shell.island.built
+		assert_gt(built.signs.size(), 2, "run %d: dressed" % run_seed)
+		var note := LibretaKeeper.of(shell.session).left_note()
+		assert_not_null(note, "run %d: the note is there" % run_seed)
+		if note == null:
+			continue
+		var cell: Vector2i = CreatureNav.cell_of(note.position)
+		var hut: Array = built.signs.filter(func(entry: Dictionary) -> bool: return (entry["sign"] as IslandSignData).text_es.begins_with("Pa'l que venga detrás"))
+		assert_eq(cell - (hut[0]["cell"] as Vector2i), LibretaKeeper.NOTE_OFFSET, "two cells east of the hut's own")
+		assert_true(built.reachable_from(built.solo_spawn).has(cell))
+		shell.back_to_title()
+	ChainVariants.pin(&"sandbar", &"")
