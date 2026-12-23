@@ -149,6 +149,9 @@ var _bow_s: Dictionary[int, float] = {}
 ## Host: the peers that have this crossing, so the only ones sent its messages (crossing-late-join).
 var _recipients: Array[int] = []
 var _peers: Array[int] = []
+# del-agua-a-la-balsa: every crossing that hangs from a session now, oldest first. Many looks ask each frame which
+# one a player rides (`ridden_by`), and a session has a hundred children to go through.
+static var _placed: Array[Crossing] = []
 ## el-salvavidas, the riders clinging to a broken raft's inner tubes (every peer since
 ## el-que-se-agarra: the play state carries them, for the look).
 var _clinging: Dictionary[int, bool] = {}
@@ -284,14 +287,20 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 	return crossing
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PARENTED:
+		_placed.append(self)
+	elif what == NOTIFICATION_UNPARENTED:
+		_placed.erase(self)
+
+
 ## mar-de-luna: the crossing under way in `session` that `peer` rides (not ended, with a plan), or
 ## null. Every peer can ask: a client's crossing has its plan from the host.
 static func ridden_by(session: Node, peer: int) -> Crossing:
 	if session == null or peer == 0:
 		return null
-	for child: Node in session.get_children():
-		var crossing := child as Crossing
-		if crossing != null and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion() and crossing.peers().has(peer):
+	for crossing: Crossing in _placed:
+		if crossing.get_parent() == session and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion() and crossing.peers().has(peer):
 			return crossing
 	return null
 
@@ -299,9 +308,8 @@ static func ridden_by(session: Node, peer: int) -> Crossing:
 ## Host: the crossings under way in `session` (not ended, with a plan), oldest first.
 static func under_way(session: CoopSession) -> Array[Crossing]:
 	var list: Array[Crossing] = []
-	for child: Node in session.get_children():
-		var crossing := child as Crossing
-		if crossing != null and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion():
+	for crossing: Crossing in _placed:
+		if crossing.get_parent() == session and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion():
 			list.append(crossing)
 	return list
 

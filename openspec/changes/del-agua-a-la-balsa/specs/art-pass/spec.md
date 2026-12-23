@@ -206,3 +206,16 @@ An animal whose frames are 24 px wide or more SHALL turn and not flip: to face t
 - **GIVEN** an animal whose frames have a `turn` animation
 - **WHEN** it turns
 - **THEN** that picture is shown, with no script edited
+
+### Requirement: What stands off the screen is drawn less often
+On each peer, a structure (a palm, a fire, a rain catcher, a raft and its site) on the screen or within 96 px of it SHALL have its look worked out every frame. One farther away SHALL have it worked out at least every 0.15 s, and its first frame SHALL be drawn wherever it is. A tall picture that turns see-through round whoever is behind it SHALL look for them only while some of it is on the screen, and SHALL be open in the frame it comes onto it. The same with one offline player and with four.
+
+#### Scenario: Four players at sea
+- **GIVEN** four players on a raft half way across, and the island they left out of the picture
+- **WHEN** a frame is drawn
+- **THEN** its huts look for nobody behind them, and its palms and fires wait their turn
+
+#### Scenario: Solo, back to the hut
+- **GIVEN** one offline player who comes back to a hut with a crab behind it
+- **WHEN** the hut comes onto the screen
+- **THEN** it is open round the crab in that frame

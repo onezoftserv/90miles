@@ -14,3 +14,4 @@
 - [x] 12. A second reading of all of it (23 faults: the climb's edge, the head anchor beside a hull, a dive on the way down, a killed shark, the board that is struck, a prey that changes, two swimmers), each with a test in `test_del_agua_segunda_mirada_solo.gd`
 - [x] 13. Watched in the running game: fall, climb, wreck, wading, diving, a pass at a hull, at a swimmer and at a board, the tiger's pass, a shark sent off, the four hunters
 - [x] 14. The raft's ropes (`jalen-parejo`) ride with the planks, straighten as they are pulled, and are pulled by hand; three tests in `test_del_agua_segunda_mirada_solo.gd`
+- [x] 15. What it costs: `Crossing.ridden_by` keeps a list, and the structures and tall pictures of the island left behind rest off the screen; measured with `perf_probe.tscn`, old and new in turns

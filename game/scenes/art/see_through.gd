@@ -110,8 +110,12 @@ func _wear() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not _sprite.is_visible_in_tree():
-		return
+	if _sprite.is_visible_in_tree() and is_on_screen():
+		step()
+
+
+## Opens the picture round whoever and whatever is behind it now.
+func step() -> void:
 	var points: PackedVector3Array = points_behind()
 	var finds: PackedVector4Array = finds_behind()
 	if points.is_empty() and finds.is_empty() and _clear:
@@ -127,6 +131,12 @@ func _process(_delta: float) -> void:
 	look.set_shader_parameter(&"foot", _sprite.global_position.y + foot_px + BEHIND_PX - behind_px)
 	look.set_shader_parameter(&"seen", points)
 	look.set_shader_parameter(&"finds", finds)
+
+
+## del-agua-a-la-balsa: whether any of the picture is on this peer's screen. One that is not has nobody to open
+## for: every tall thing of the island left behind looked at everybody on it all through a crossing.
+func is_on_screen() -> bool:
+	return (_sprite.get_global_transform_with_canvas() * rect_of(_sprite)).intersects(_sprite.get_viewport_rect())
 
 
 ## Who stands behind the picture now, each (x, y, radius) in the world with y at the feet.
