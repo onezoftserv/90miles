@@ -485,6 +485,56 @@ func test_solo_whoever_leaves_first_starts_no_theme() -> void:
 		shell.free()
 
 
+## The voice of the real service that sounds `id`, or null.
+func _voice_of(service: Node, id: StringName) -> AudioStreamPlayer:
+	for voice: AudioStreamPlayer in service._voices + service._ui_voices:
+		if voice.playing and voice.stream == bank.entry(id).stream:
+			return voice
+	return null
+
+
+## "Otra vez" or "Volver al inicio" while the tune falls: what comes next has a music of its own.
+func test_solo_whoever_leaves_takes_the_tune_along() -> void:
+	for id: StringName in [&"lost_tune", &"landing_tune"]:
+		var left := SUMMARY_SCENE.instantiate() as SummaryScreen
+		add_child(left)
+		AudioManager.reset_guard()
+		AudioManager.play_ui(id)
+		var voice: AudioStreamPlayer = _voice_of(AudioManager, id)
+		assert_not_null(voice, String(id))
+		var full: float = voice.volume_linear
+		await wait_process_frames(2)
+		var left_ms: int = Time.get_ticks_msec()
+		left.free()
+		assert_true(voice.playing, "%s is not cut" % id)
+		await wait_until(func() -> bool: return not voice.playing, 5.0)
+		assert_between((Time.get_ticks_msec() - left_ms) / 1000.0, bank.run_out_s - 0.2, bank.run_out_s + 1.0, "%s goes out" % id)
+		assert_lt(voice.volume_linear, full * 0.2)
+		assert_eq(AudioManager._hushing.size(), 0)
+
+
+func test_a_voice_taken_by_another_sound_is_not_hushed() -> void:
+	out = _service()
+	out.play_ui(&"lost_tune")
+	var voice: AudioStreamPlayer = _voice_of(out, &"lost_tune")
+	out.play_sfx(&"lost_tune")
+	out.let_go_sfx(&"lost_tune")
+	out.let_go_sfx(&"lost_tune")
+	assert_eq(out._hushing.size(), 1, "the repeat guard let one play, and it goes out once")
+	# The menus have six voices: one of the next six takes this one.
+	for taken: int in AudioBuses.UI_VOICES:
+		out.reset_guard()
+		out.play_ui(&"prize")
+	assert_eq(out._hushing.size(), 0)
+	assert_true(voice.playing)
+	assert_almost_eq(voice.volume_db, bank.entry(&"prize").volume_db, 0.01, "as loud as it should be")
+	await wait_seconds(0.2)
+	assert_almost_eq(voice.volume_db, bank.entry(&"prize").volume_db, 0.01)
+	out.let_go_sfx(&"sea")
+	out.let_go_sfx(&"no_such_sound")
+	assert_eq(out._hushing.size(), 0)
+
+
 func test_solo_a_page_or_a_window_opened_before_the_tune_has_the_theme_at_once() -> void:
 	for window: String in ["recuerdos", "oficio", "pinta"]:
 		AudioManager.stop_loops()

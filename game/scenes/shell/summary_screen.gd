@@ -78,6 +78,7 @@ const BELLS_S: float = 2.4
 const AFTER_CHEER_S: float = 0.6
 ## el-ambiente: the tune a lost run falls with.
 const LOST_TUNE: StringName = &"lost_tune"
+const LANDING_TUNE: StringName = &"landing_tune"
 ## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
@@ -292,6 +293,12 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	if not waits and event.is_pressed() and not event.is_echo():
 		show_all_prizes()
+
+
+# a-tono: whoever leaves takes the run's tune along: what comes next has music of its own.
+func _exit_tree() -> void:
+	AudioManager.let_go_sfx(LOST_TUNE)
+	AudioManager.let_go_sfx(LANDING_TUNE)
 
 
 func _on_home() -> void:
@@ -697,7 +704,7 @@ func _start_theme() -> void:
 
 func _play_scene_tune() -> void:
 	if summary.ending or summary.stayed:
-		AudioManager.play_sfx(&"landing_tune")
+		AudioManager.play_sfx(LANDING_TUNE)
 		return
 	AudioManager.play_sfx(LOST_TUNE)
 	tune_fell()

@@ -49,6 +49,8 @@ var _turn: int = 0
 var _loop_streams: Dictionary[StringName, AudioStream] = {}
 # a-tono: the loops of a run that ended, on their way out (stop_run_loops), each with its id: nobody asks for them any more.
 var _leaving: Dictionary[AudioStreamPlayer, StringName] = {}
+# a-tono: the voices whose one-shot is on its way out (let_go_sfx).
+var _hushing: Dictionary[AudioStreamPlayer, Tween] = {}
 # sin-esperar-la-orquesta: reads the bank's files behind the title; null once all are in.
 var _warmer: SoundWarmer = null
 
@@ -87,6 +89,7 @@ func play_sfx(id: StringName, db_offset: float = 0.0, take: int = -1, guard: Str
 		return
 	_last_played_s[key] = now
 	var voice: AudioStreamPlayer = _take_voice()
+	_hush(voice)
 	voice.stream = _next_take(sound) if take < 0 else _take_of(sound, take)
 	voice.bus = AudioBuses.name_of(sound.bus)
 	voice.volume_db = sound.volume_db + db_offset
@@ -108,6 +111,25 @@ func key_step() -> int:
 			loudest = _loop_level[id]
 			step = bank.entry(id).key_step
 	return step
+
+
+## a-tono: the one-shot `id` goes out over SoundBank.run_out_s wherever it is still heard: whoever leaves a screen takes
+## its tune along. A voice that something else takes meanwhile is that sound's.
+func let_go_sfx(id: StringName) -> void:
+	var sound: SoundData = bank.entry(id) if bank != null else null
+	if sound == null or sound.loop:
+		return
+	var takes: Array[AudioStream] = []
+	for number: int in sound.take_count() + 1:
+		takes.append(sound.take(number))
+	for voice: AudioStreamPlayer in _voices + _ui_voices:
+		if not voice.playing or _hushing.has(voice) or not takes.has(voice.stream):
+			continue
+		var fade: Tween = voice.create_tween()
+		fade.set_ignore_time_scale(true)
+		fade.tween_property(voice, ^"volume_linear", 0.0, bank.run_out_s)
+		fade.tween_callback(_hush.bind(voice))
+		_hushing[voice] = fade
 
 
 ## los-avisos: plays the one-shot `id` as play_sfx does (`pitch` times its pitch), on voices the solo pause does not
@@ -276,7 +298,8 @@ func _exit_tree() -> void:
 		_warmer = null
 
 
-## Stops every loop at once, with no fade (a run ending).
+## Stops every loop at once, with no fade, and what is on its way out too (the game closing). A run that ends calls
+## stop_run_loops.
 func stop_loops() -> void:
 	for id: StringName in _loops.keys():
 		_drop_loop(id)
@@ -452,6 +475,14 @@ func _let_go(id: StringName) -> void:
 	fade.set_ignore_time_scale(true)
 	fade.tween_property(player, ^"volume_linear", 0.0, minf(bank.run_out_s, bank.entry(id).fade_s))
 	fade.tween_callback(_free_player.bind(player))
+
+
+# The voice is free: whatever was going out on it is over.
+func _hush(voice: AudioStreamPlayer) -> void:
+	if _hushing.has(voice):
+		_hushing[voice].kill()
+		_hushing.erase(voice)
+		voice.stop()
 
 
 func _free_player(player: AudioStreamPlayer) -> void:

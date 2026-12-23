@@ -1430,7 +1430,7 @@ func _enter_run() -> void:
 	menu.language_changed.connect(apply_language)
 	menu.keys_changed.connect(apply_keys)
 	menu.volume_changed.connect(apply_volume)
-	# sound-pass: this peer's cues; freed with the HUD, which stops every loop when the run ends.
+	# sound-pass: this peer's cues; freed with the HUD, which lets the run's loops go out when the run ends.
 	var sounds := RunSounds.new()
 	hud.add_child(sounds)
 	sounds.bind(session, session.multiplayer.get_unique_id(), hud.needle)
