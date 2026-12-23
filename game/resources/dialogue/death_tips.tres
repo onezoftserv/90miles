@@ -269,8 +269,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_iguana_1")])
 script = ExtResource("3_dl")
 id = &"tip_aguaviva_1"
 speaker_id = &"narrator"
-text_es = "Mira el agua antes de meterte en la orilla. Con un palo o la lanza la apartas; con la mano, te pica."
-text_en = "Look before you step into the shallows. A stick or the spear pushes it away; a bare hand gets stung."
+text_es = "Mira el agua antes de meterte en la orilla. Con el cuchillo o la lanza la quitas del medio; con la mano limpia, te pica."
+text_en = "Look before you step into the shallows. The knife or the spear clears it away; a bare hand gets stung."
 
 [sub_resource type="Resource" id="State_aguaviva"]
 script = ExtResource("2_ds")

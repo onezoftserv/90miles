@@ -82,7 +82,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | --- | --- | --- |
 | Tourist boat wreck | Tarp ×2, life vests ×2, a cooler (sealed storage), rum | Yamilé, Suset and El turista are here (`la-gente-del-cayo`), not at the river mouth |
 | The repairable boat | A fishing skiff on its side in a channel; needs nails ×6, resin ×2, oars or fuel | Guarded by the old crocodile's nest |
-| Mangrove oysters | Food, 10 per cluster, no cooking needed | Cuts hands (bleeding) without gloves/cloth |
+| Mangrove oysters | Food, 10 per cluster, no cooking needed | Cuts hands (bleeding) without gloves on |
 | Hardwood hammock | Mast-quality wood ×2, dry grass | Only dry campsite; mosquitoes at dusk |
 | Crab mounds | Land crabs by the hundred at night | Food farm if you have fire |
 | El Chino's hideout | El Chino, hiding from a patrol | 60% |

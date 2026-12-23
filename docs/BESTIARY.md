@@ -57,9 +57,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Lore.** The blue balloon that every Cuban kid has been warned about. It is not a jellyfish; it is a colony. That does not help when it stings.
 
-**Behavior.** `drift → rest` (built in `la-aguaviva`, 2026-12-11). Drifts slowly through the reef shallows (0.35 tiles/s), wandering, turning back off the shore, never more than 6 tiles from where it spawned. A player in the water who touches it: 8 damage and **Picao** (stung) for 30 s, thirst ×1.5. Then it rests 6 s with its threads drawn in. Struck, it is pushed away; struck bare-handed, it stings the striker. 2 health. The trade wind carries it to the lee, and the falling tide leaves it on the sand, where it still stings a bare foot (`el-agua-mala-en-la-orilla`, 2026-12-22; tire sandals step on it). No paralysis: alone in the water there would be no answer to it.
+**Behavior.** `drift → rest` (built in `la-aguaviva`, 2026-12-11). Drifts slowly through the reef shallows (0.35 tiles/s), wandering, turning back off the shore, never more than 6 tiles from where it spawned. A player in the water who touches it: 8 damage and **Picao** (stung) for 30 s, thirst ×1.5. Then it rests 6 s with its threads drawn in. 2 health: one blow kills it, and a bare hand (a stick counts as one) is stung for it. The trade wind carries it to the lee, and the falling tide leaves it on the sand, where it still stings a bare foot (`el-agua-mala-en-la-orilla`, 2026-12-22; tire sandals step on it). No paralysis: alone in the water there would be no answer to it.
 
-**Counters.** Look before stepping in shallows (a blue float with a pink crest). Push it away or pop it with a stick or spear; never with your hand. Aloe takes the sting away (`aloe.tres`).
+**Counters.** Look before stepping in shallows (a blue float with a pink crest). Pop it with a knife or a spear; never with your hand, and a stick of driftwood is no better (`lo-armado-cumple`). Aloe takes the sting away (`aloe.tres`).
 
 **Reference.** Floor traps in SPD and Brogue; here they drift.
 
@@ -101,9 +101,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Lore.** The beaches crawl at night. In Cuba the blue crabs cross the roads in March and the cars crush thousands; here they get even.
 
-**Behavior.** Spawn at night on any beach, 4–8. Fast, 6 health (la-pelea: a fist takes two hits, a knife one; it drops one raw crab), 5 damage pinch (bleeding 10%), at most 3 pinches a crab a night (`tuning-pass-1`: then it runs off and leaves players alone, so a beach's six crabs cannot kill a healthy player who stands still), and never a player the patrol's squad holds. Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light. They never climb a ship's plates (`cada-cual-en-su-cubierta`, 2026-12-22: `shunned_terrain`): the freighter's galley no longer draws a whole shore's crabs into her one way out, and a player aboard has only her rats to mind.
+**Behavior.** Spawn at night on any beach, 4–8. Fast, 6 health (la-pelea: a fist takes two hits, a knife one; it drops one raw crab), 5 damage pinch (bleeding 10%), at most 3 pinches a crab a night (`tuning-pass-1`: then it runs off and leaves players alone, so a beach's six crabs cannot kill a healthy player who stands still), and never a player the patrol's squad holds. Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light, and from a chismosa's, a torch's or a flare's (`lo-armado-cumple`). They never climb a ship's plates (`cada-cual-en-su-cubierta`, 2026-12-22: `shunned_terrain`): the freighter's galley no longer draws a whole shore's crabs into her one way out, and a player aboard has only her rats to mind.
 
-**Counters.** Seal caches (jug with lid, buried). Keep a fire. Hunt them: they are food (cook them, raw crab is 30% poison).
+**Counters.** Seal caches (a tied bundle, a cooler, buried). Keep a fire or a lamp lit. Hunt them: they are food (cook them, raw crab is 30% poison).
 
 **Reference.** SPD sewer crabs; the theft is from Brogue monkeys.
 
@@ -329,7 +329,7 @@ The `ambient` machine is shared with the sperm whale and the pelican. A forecast
 | --- | --- | --- | --- |
 | **Waterspout** (*tromba*) | Mid crossings, squalls | A moving column; raft −60 if touched; 20 s warning | Steer perpendicular |
 | **Red tide** (*marea roja*) | Reef, 1 in 5 runs | Fish and oysters are 60% poison for two days; the water smells | Eat coconuts, crabs, eggs; wait (built: `la-marea-roja`, every reef of the run, cooked fish too) |
-| **King tide** (*marea viva*) | Sandbar, full moon | The whole cay floods for a half day; stashes wash away | Hang everything in the palms; climb |
+| **King tide** (*marea viva*) | Sandbar, full moon | The whole cay floods for a half day; stashes wash away | Hang everything in the palms, or tie it in a bundle, which floats; climb |
 | **Heat dome** (*el calorón*) | Any, far chains | Three days of scorching calm; thirst ×2.5 | Still + rain catcher; dig a shade pit |
 | **Sargassum raft** (*sargazo*) | Crossings | A floating mat; slows the raft to half; hides remoras and a small fish bounty | Pole through; fish it |
 | **Lightning** (*rayos*) | Squalls | Strikes the tallest point (mast, palm, you) | Lower the mast; stay low (built: `los-rayos`, 2026-12-14, on the storm key only: from 30 s before its hurricane until it passes, and in its squalls, a strike every 9–15 s is marked on the ground 1.5 s ahead at a player out in the storm, or at the casuarinas within 3 tiles of them; 20 health to whoever stands within a tile; crouched, diving, under a roof or in a pit, nothing. At sea since `el-rayo-en-el-palo`, 2026-12-22: in a crossing's squall a bolt burns a sail left set and takes 20 health at the mast; with the sail down they fall in the water) |

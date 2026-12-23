@@ -13,8 +13,8 @@ spends_use = false
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_gloves")
-description_es = "Guantes cosidos de un trapo viejo. Pa' coger ostiones y revisar trampas sin dejar la sangre."
-description_en = "Gloves sewn from an old rag. For picking oysters and checking traps without leaving your blood behind."
+description_es = "Guantes cosidos de un trapo viejo. Pa' arrancar ostiones y coger guao sin pagarlo con el pellejo; puestos, no en la jaba."
+description_en = "Gloves sewn from an old rag. For pulling oysters and picking guao without paying for it in skin; on your hands, not in the bag."
 category = 5
 tags = Array[int]([5])
 weight = 0.2

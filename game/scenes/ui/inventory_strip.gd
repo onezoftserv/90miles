@@ -77,6 +77,9 @@ const REFUSAL_KEYS: Dictionary[ItemUser.Reason, StringName] = {
 	ItemUser.Reason.NO_USE: &"no_use",
 	ItemUser.Reason.DOWN: &"down",
 	ItemUser.Reason.AT_SEA: &"at_sea",
+	ItemUser.Reason.FLARE_LOST: &"flare_lost",
+	ItemUser.Reason.FLARES_ENOUGH: &"flares_enough",
+	ItemUser.Reason.LIGHT_WATER: &"light_water",
 }
 const NOT_NOW_KEY: StringName = &"not_now"
 const CONDITION_KEY: StringName = &"condition"
@@ -1026,9 +1029,16 @@ func cures_now(index: int) -> bool:
 
 
 # What the refusal check reads besides the inventory: being at sea, being down, the meters (whole
-# points: a use is wasted only within a point of full) and the statuses.
+# points: a use is wasted only within a point of full), the statuses and (lo-armado-cumple), for a flare or
+# a lamp in the bag, whether its light would go anywhere from where the player stands and faces.
 func _dimming_inputs() -> Array:
 	var inputs: Array = [at_sea(), body.downed, body.meters.status_flags]
+	for index: int in body.inventory.slots.size():
+		var item: ItemData = ItemUser.item_at(body, index)
+		if item == null:
+			continue
+		for use: ItemUseData in item.uses:
+			inputs.append(ItemUser.light_reason(use, body))
 	for meter: DataEnums.Meter in [DataEnums.Meter.THIRST, DataEnums.Meter.HUNGER, DataEnums.Meter.HEAT, DataEnums.Meter.ENERGY, DataEnums.Meter.MORALE, DataEnums.Meter.HEALTH]:
 		inputs.append(roundi(body.meters.value(meter)))
 	return inputs
