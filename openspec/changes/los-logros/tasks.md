@@ -18,7 +18,7 @@
 
 - [ ] 3.1 `LogrosPage` after `LoVistoPage`; `PageSide.LOGROS`; the fifth button and its picture; the focus; the note at the foot in its three ways; "Letra grande".
 - [ ] 3.2 The phone: `FingerMenus._recuerdos` hides the left column on this side too, and the page's buttons are 96 px at least.
-- [ ] 3.3 The sheet, by the rows of `docs/v2/art/los-logros.md`: copied to `assets/art/ui/logros.png` as it is, its line in the `License.txt` of the folder.
+- [ ] 3.3 The two sheets (design D16), by the rows of `docs/v2/art/los-logros.md`: copied to `assets/art/ui/` as they are, their line in the `License.txt` of the folder.
 - [ ] 3.4 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list.
 - [ ] 3.5 Import, smoke and GUT pass.
 

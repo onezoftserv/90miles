@@ -29,16 +29,16 @@ A copy of the game made for a store with achievements SHALL give that store each
 - **THEN** each copy gives its own player's logros to its own account
 
 ### Requirement: Another account of the store
-The profile SHALL remember, as a short sum that says no name, the accounts whose logros these are. The first account that comes SHALL be remembered without asking. When another one is ready at the title, and no other question stands there, the game SHALL ask once, with the focus on the second answer:
+The profile SHALL remember, as a short sum that says no name, the accounts whose logros these are. The first account that comes SHALL be remembered without asking. When another one is ready at the title, and no other question stands there, the game SHALL ask once, with "Cancelar" and two answers, the focus on the second:
 
 | | Español | English |
 | --- | --- | --- |
-| Title | Otra cuenta de Steam | Another Steam account |
-| Question | En esta computadora ya hay recuerdos de otra cuenta de Steam. ¿Son tuyos también? | This computer already has another Steam account's keepsakes. Are they yours too? |
+| Question | ¿Son tuyos también? | Are they yours too? |
+| Under it | En esta computadora ya hay recuerdos de otra cuenta de Steam. | This computer already has keepsakes from another Steam account. |
 | First answer | Son míos | They're mine |
 | Second answer | No son míos | Not mine |
 
-"Son míos" SHALL give that account everything won, then and later. "No son míos" SHALL give it only what is won while that account is the one in. Going back without an answer SHALL ask again at the next start. The question SHALL never show during a run, in a lobby or on a first launch. The profile itself does not change with the answer. The same with exactly 1 player.
+"Son míos" SHALL give that account everything won, then and later. "No son míos" SHALL give it only what is won while that account is the one in. "Cancelar" and Esc SHALL ask again at the next start. The question SHALL never show during a run, in a lobby or on a first launch. The profile itself does not change with the answer. The same with exactly 1 player.
 
 #### Scenario: Solo, a brother
 - **GIVEN** a computer whose profile has eleven logros of one account, and a brother who signs in to Steam with his own
