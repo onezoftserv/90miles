@@ -198,6 +198,8 @@ func _notification(what: int) -> void:
 		_add_up_cut(RunSummary.CutBy.LEAVING)
 	elif saving != null and saving.waits():
 		_add_up_cut(RunSummary.CutBy.GIVING_UP)
+	# Once the run is kept, and before the game takes it apart.
+	session.hang_up.call_deferred()
 
 
 func _ready() -> void:
@@ -755,6 +757,8 @@ func _join(address: String, join_port: int) -> void:
 ## join screen, which opens if it is not showing.
 func _join_target(target: NetJoinTarget) -> void:
 	_going_on = {}
+	# irse-tambien-cuenta: the run they go into reads the profile from the disk.
+	_save_cut()
 	# The old run goes before the peer is swapped.
 	_end_run()
 	_joining = true
@@ -1178,6 +1182,9 @@ func _leave_for_later() -> void:
 			var until_s: float = clock.call() + PUT_AWAY_S
 			while is_instance_valid(session) and session.waits_to_be_heard() and clock.call() < until_s:
 				await get_tree().process_frame
+			# irse-tambien-cuenta: given up or over while it waited: that screen stays.
+			if flow != Flow.RUN:
+				return
 			back_to_title()
 			(screen as TitleScreen).focus_button(&"Host")
 		else:
@@ -1199,6 +1206,8 @@ func back_to_title() -> void:
 	_party_mile = 0
 	_party_landings = 0
 	_going_on = {}
+	if session != null:
+		session.hang_up()
 	_end_run()
 	NetManager.leave()
 	if _cut != null:
@@ -1757,6 +1766,7 @@ func _add_up_cut(by: RunSummary.CutBy) -> void:
 	_cut = _collect()
 	_cut_peer = session.peer_of(body)
 	_cut.cut_short(by, _cut_peer)
+	_cut.last_one = by == RunSummary.CutBy.LEAVING and not body.meters.dead and not session.others_play_on(_cut_peer)
 	# Only who hosts gives a run up, a lone player too. The connection may be gone, so it is not asked.
 	_cut.guest = by != RunSummary.CutBy.GIVING_UP
 	_cut_alone = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
@@ -1784,7 +1794,8 @@ func _show_cut() -> void:
 	summary.home_requested.connect(back_to_title)
 	if made.cut_by != RunSummary.CutBy.GIVING_UP:
 		summary.show_summary(made, "", _cut_peer)
-		summary.show_host_left(SummaryScreen.LEFT_NOTE if made.cut_by == RunSummary.CutBy.LEAVING else SummaryScreen.CUT_NOTE)
+		var leaving: String = SummaryScreen.LEFT_LAST_NOTE if made.last_one else SummaryScreen.LEFT_NOTE
+		summary.show_host_left(leaving if made.cut_by == RunSummary.CutBy.LEAVING else SummaryScreen.CUT_NOTE)
 		return
 	summary.show_summary(made, "Otra vez" if _cut_alone else "", _cut_peer)
 	if _cut_alone:
@@ -1795,8 +1806,13 @@ func _show_cut() -> void:
 # aunque-se-caiga: a guest is in a run again. In the one they lost, its end tells what nobody has read yet.
 func _put_cut_by() -> void:
 	var libreta := LibretaKeeper.of(session)
-	if _cut != null and GuestBook.fits(travel, libreta.perfil.guest_run):
+	# irse-tambien-cuenta: a count the disk never took was not paid, and that end pays it all.
+	var counted: bool = _cut_perfil != null and not _cut_perfil.unsaved
+	if _cut != null and counted and GuestBook.fits(travel, libreta.perfil.guest_run):
 		libreta.unread = _cut
+	# Another run will not pay it.
+	if _cut_perfil != null and _cut_perfil.run_key != travel.run_seed():
+		_save_cut()
 	_cut = null
 	_cut_perfil = null
 
@@ -1804,9 +1820,13 @@ func _put_cut_by() -> void:
 # irse-tambien-cuenta: that summary is left. No run stands behind it to save its profile once more, on a disk that was
 # full and may have room by now. The run's file goes only once the profile has it (_kept_in).
 func _close_cut() -> void:
+	_save_cut()
+	_cut_perfil = null
+
+
+func _save_cut() -> void:
 	if _cut_perfil != null and _cut_perfil.unsaved:
 		_cut_perfil.save()
-	_cut_perfil = null
 
 
 # hasta-donde-llegaste: how far from Cuba this run got: its last island or, further out, the sea it was

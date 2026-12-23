@@ -197,13 +197,16 @@ func test_the_question_fits_in_both_languages() -> void:
 	var menu: PauseMenu = shell.hud.pause_menu
 	for locale: String in ["es", "en"]:
 		Habla.set_locale(locale)
-		for role: PauseMenu.Role in PauseMenu.COUNTED_LINES:
+		var lines: Array[String] = [Habla.t(PauseMenu.COUNTED_LINES[PauseMenu.Role.SOLO]), Habla.t(PauseMenu.COUNTED_LINES[PauseMenu.Role.HOST])]
+		for guests: String in [PauseMenu.ABANDON_LINES[PauseMenu.Role.CLIENT], PauseMenu.ABANDON_LINE_HELD, PauseMenu.ABANDON_LINE_LAST, PauseMenu.ABANDON_LINE_END]:
+			lines.append("%s %s" % [Habla.t(PauseMenu.TAKE_LINE), Habla.t(guests)])
+		for line: String in lines:
 			menu.open()
 			menu.ask_abandon()
 			var box := menu.view as ConfirmBox
-			box.line.text = Habla.t(PauseMenu.COUNTED_LINES[role])
+			box.line.text = line
 			await wait_process_frames(2)
 			var panel := box.get_node(^"%Panel") as Control
-			assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(panel.get_global_rect()), "%s %d: %s" % [locale, role, panel.get_global_rect()])
+			assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(panel.get_global_rect()), "%s: %s: %s" % [locale, line, panel.get_global_rect()])
 			menu.resume()
 	Habla.set_locale("es")

@@ -778,6 +778,9 @@ msgstr "What you've seen"
 msgid "Los demás siguen. Tu balsero espera 90 s; luego sus cosas quedan en el viaje hasta que vuelvas. Si paran todos, que guarde el anfitrión."
 msgstr "The others play on. Your balsero waits 90 s; then their things stay with the run until you're back. If you all stop, let the host save."
 
+msgid "Los demás siguen. Tu balsero espera 90 s; si vuelves después, es sin tus cosas."
+msgstr "The others play on. Your balsero waits 90 s; come back after that and it's without your things."
+
 msgid "Los demás vuelven al inicio."
 msgstr "The others go back to the title."
 
@@ -837,6 +840,12 @@ msgstr "None"
 
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
 msgstr "No address has been copied. Copy the invitation the host sent you."
+
+msgid "No queda nadie más en pie. Si te vas ahora, el viaje se acaba."
+msgstr "Nobody else is left standing. If you go now, the run ends."
+
+msgid "No queda nadie más en pie. Tu balsero espera 90 s; si no vuelves, el viaje se acaba."
+msgstr "Nobody else is left standing. Your balsero waits 90 s; if you're not back, the run ends."
 
 msgid "No se pudo abrir el puerto %d."
 msgstr "Could not open port %d."
@@ -1147,6 +1156,9 @@ msgstr "No swearing"
 msgid "Sin señal"
 msgstr "No signal"
 
+msgid "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
+msgstr "Without you there's nobody left standing. If you change your mind, hurry."
+
 msgid "Solo"
 msgstr "Solo"
 
@@ -1165,8 +1177,8 @@ msgstr "%d short of your best."
 msgid "Te faltó una pa' tu marca."
 msgstr "One short of your best."
 
-msgid "Te llevas lo que ganaste. Los demás siguen. Tu balsero espera 90 s; luego sus cosas quedan en el viaje hasta que vuelvas. Si paran todos, que guarde el anfitrión."
-msgstr "You keep what you won. The others play on. Your balsero waits 90 s; then their things stay with the run until you're back. If you all stop, let the host save."
+msgid "Te llevas lo que ganaste."
+msgstr "You keep what you won."
 
 msgid "Te queda un solo oficio por pasar al otro lado."
 msgstr "Just one oficio left to take across."

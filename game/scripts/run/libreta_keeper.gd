@@ -307,8 +307,9 @@ func close_run(summary: RunSummary) -> void:
 	perfil.run_key = travel.run_seed()
 	# aunque-se-caiga: a run counted as it stood and closed again now is one run.
 	var counted: Dictionary = perfil.recount_cut_run()
-	summary.islands_paid = counted.get("islands", 0)
 	summary.paid = counted.get(Perfil.LOG_PAID, {})
+	# An entry written before the points were: all its islands.
+	summary.points_paid = summary.paid.get(Perfil.PAID_POINTS, counted.get("islands", 0) * Puntos.tuning().points_per_island)
 	if not summary.cut and GuestBook.fits(travel, perfil.guest_run):
 		perfil.guest_run = {}
 	if card != null and is_instance_valid(card):

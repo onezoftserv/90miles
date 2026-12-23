@@ -40,6 +40,8 @@ const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
 const CUT_NOTE: String = "Si el anfitrión abre el viaje otra vez, entra y sigues por donde ibas."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+## irse-tambien-cuenta: the same for the last one alive, whose place is kept for as long as their body waits.
+const LEFT_LAST_NOTE: String = "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
 const CUT_HEADING: String = "Se cayó la conexión"
 ## irse-tambien-cuenta: the headings of a run its player left on their feet, and of one given up.
 const LEFT_HEADING: String = "Hasta aquí por hoy"

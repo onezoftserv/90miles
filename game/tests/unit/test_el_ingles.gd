@@ -67,7 +67,8 @@ func _script_texts() -> PackedStringArray:
 		JourneyStrip.LANDED_WITH_PEOPLE, JourneyStrip.LANDED_SHORTEST, JourneyStrip.LANDED_LONGER, LobbyScreen.PARTY_LANDED_TIMES,
 		RunPrize.LANDED_AS, RunPrize.LANDED_AS_WITHOUT, RunPrize.LANDED_LEFT, RunPrize.LANDED_LEFT_ONE, RunPrize.LANDED_LEFT_NONE,
 		SummaryScreen.CUT_NOTE, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS,
-		SummaryScreen.LEFT_HEADING, SummaryScreen.GIVEN_UP_HEADING, RecuerdosKeeper.LEFT_CAUSE, RecuerdosKeeper.SAVED_CAUSE, PauseMenu.ABANDON_LINE_DEAD, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
+		SummaryScreen.LEFT_HEADING, SummaryScreen.GIVEN_UP_HEADING, RecuerdosKeeper.LEFT_CAUSE, RecuerdosKeeper.SAVED_CAUSE, PauseMenu.ABANDON_LINE_DEAD, PauseMenu.ABANDON_LINE_HELD, PauseMenu.ABANDON_LINE_LAST, PauseMenu.ABANDON_LINE_END,
+		PauseMenu.TAKE_LINE, SummaryScreen.LEFT_LAST_NOTE, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.NEVER_LANDED, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")

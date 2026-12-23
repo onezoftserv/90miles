@@ -5,7 +5,8 @@ Since `aunque-se-caiga`, a guest whose line drops on the second island or later 
 - **A guest who picks "Salir de la partida" alive**, or closes the window, goes to the title with no summary and nothing in the profile. If the friends finish without them (since `el-que-se-va-primero` that is a normal evening), the run they played for an hour never happened. Pulling the cable paid better than saying goodbye.
 - **A guest whose host picks "Guardar y salir"** is paid only if they are there the evening that run ends. If the friends finish it without them, or never open it again, nothing.
 - **A guest who presses "Salir" while the host is on the phone**, or whose own call lasted longer than the host's game, gets nothing.
-- **A host who abandons** gets nothing either, while every guest left behind is paid.
+- **A host who abandons** gets nothing either.
+- **A guest whose host leaves on purpose** gets nothing in the real game, though `aunque-se-caiga` promised it: the host's game took the players away before it hung up. Only a crash paid.
 - **A lone player who gives up** on the fifth island is told "Este viaje se pierde" and it is true: no points, no skills, nobody they met. Dying on purpose paid better than leaving.
 
 ## What Changes
@@ -22,4 +23,4 @@ Since `aunque-se-caiga`, a guest whose line drops on the second island or later 
 ## Impact
 
 - Specs: `endings-progression` ("A run that goes on without its player", and "Otra vez" on a host's summary), `ui-shell` ("Abandoning a run"), `core-services` and `coop-networking` (when a run's file goes); one scenario each in `libreta` and `ui-shell` that took a run given up for one that never counts.
-- Code: `game_shell.gd`, `run_summary.gd`, `summary_screen.gd`, `summary_row.gd`, `recuerdos_keeper.gd`, `libreta_keeper.gd`, `run_save_keeper.gd`, `pause_menu.gd`. Nothing new is sent between computers, and nothing in the simulation changes.
+- Code: `game_shell.gd`, `run_summary.gd`, `summary_screen.gd`, `summary_row.gd`, `recuerdos_keeper.gd`, `libreta_keeper.gd`, `run_save_keeper.gd`, `perfil.gd`, `perfil_merge.gd`, `puntos.gd`, `pause_menu.gd`. Nothing new is sent between computers, and nothing in the simulation changes.

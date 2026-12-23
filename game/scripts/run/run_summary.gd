@@ -95,9 +95,11 @@ var stayed: bool = false
 ## stood, and nothing of it is an ending. irse-tambien-cuenta: `cut_by` says why, and a run given up does not go on.
 var cut: bool = false
 var cut_by: CutBy = CutBy.LINE
-## aunque-se-caiga: the islands of this run paid when it was counted so before, and the rest that count paid
+## irse-tambien-cuenta: whoever left it was the last one playing, so there is no run without them.
+var last_one: bool = false
+## aunque-se-caiga: the points this run banked when it was counted so before, and the rest that count paid
 ## (Perfil.LOG_PAID); on a run cut short, once it is closed, what the two have paid.
-var islands_paid: int = 0
+var points_paid: int = 0
 var paid: Dictionary = {}
 ## la-misma-piedra: what this player's row says, on a run cut short: read once this summary shows.
 var unread_lines: PackedStringArray = []

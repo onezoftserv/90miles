@@ -70,6 +70,11 @@ func _learn(most: int) -> void:
 	assert_true(await shells.wait(func() -> bool: return _xp() == most, SYNC_S), "he learns to build")
 
 
+# What the question says to a guest who has something to take.
+func _taking(line: String) -> String:
+	return "%s %s" % [PauseMenu.TAKE_LINE, line]
+
+
 # Papo picks "Salir de la partida" and "Salir": what the question said. His connection closes with it, as
 # NetManager.leave() does in the game.
 func _papo_leaves() -> String:
@@ -102,7 +107,7 @@ func _papo_comes_back() -> void:
 
 func test_a_guest_who_leaves_on_their_feet_sees_what_they_won() -> void:
 	await _to_island(2)
-	assert_eq(await _papo_leaves(), PauseMenu.COUNTED_LINES[PauseMenu.Role.CLIENT])
+	assert_eq(await _papo_leaves(), _taking(PauseMenu.ABANDON_LINES[PauseMenu.Role.CLIENT]))
 	assert_eq(papo.flow, GameShell.Flow.SUMMARY)
 	var summary := papo.screen as SummaryScreen
 	assert_eq(summary.heading.text, SummaryScreen.LEFT_HEADING)
@@ -154,7 +159,8 @@ func test_a_captive_who_leaves_comes_back_as_somebody_new() -> void:
 	await _to_island(2)
 	await _learn(40)
 	_his().set_captive(true)
-	await _papo_leaves()
+	assert_true(await shells.wait(func() -> bool: return papo.session.body(shells.peer_id(papo)).captive, SYNC_S))
+	assert_eq(await _papo_leaves(), _taking(PauseMenu.ABANDON_LINE_HELD))
 	var carried: int = _perfil(papo).carried_xp.get(int(S.BUILDING), 0)
 	await _his_time_is_up()
 	await _papo_comes_back()
@@ -164,6 +170,56 @@ func test_a_captive_who_leaves_comes_back_as_somebody_new() -> void:
 	assert_eq(_perfil(papo).runs, 1)
 	assert_eq(_perfil(papo).puntos, _per_island(2))
 	assert_eq(_perfil(papo).carried_xp.get(int(S.BUILDING), 0), carried + int(20 * Experiencia.tuning().carry_share_loss))
+
+
+# Yuni is dead and Papo is all that is left of the run.
+func test_the_last_one_alive_is_told_that_the_run_ends_without_them() -> void:
+	await _to_island(2)
+	host.session.body(1).meters.dead = true
+	assert_true(await shells.wait(func() -> bool: return papo.session.body(1).meters.dead, SYNC_S))
+	assert_eq(await _papo_leaves(), _taking(PauseMenu.ABANDON_LINE_LAST))
+	assert_eq((papo.screen as SummaryScreen).note.text, SummaryScreen.LEFT_LAST_NOTE)
+	await _his_time_is_up()
+	assert_true(await shells.wait(func() -> bool: return host.flow == GameShell.Flow.SUMMARY, SYNC_S), "and so it does")
+
+
+# The same when the friend who is not dead has gone home too, and when he is down himself.
+func test_an_empty_body_is_nobody_to_go_on_without_them() -> void:
+	var yeny: GameShell = shells.add_client("Yeny")
+	assert_true(await shells.wait(func() -> bool: return yeny.flow == GameShell.Flow.RUN and host.session.body(shells.peer_id(yeny)) != null, SYNC_S), "Yeny is in")
+	await _to_island(2)
+	host.session.body(1).meters.dead = true
+	var hers: int = shells.peer_id(yeny)
+	var his: int = shells.peer_id(papo)
+	assert_true(await shells.wait(func() -> bool: return papo.session.body(1).meters.dead, SYNC_S))
+	assert_true(papo.session.others_play_on(his), "Yeny is still playing")
+	shells.go_home(yeny)
+	assert_true(await shells.wait(func() -> bool: return papo.session.is_dropped(hers), SYNC_S), "she says goodnight")
+	assert_false(papo.session.others_play_on(his))
+	_his().meters.downed_time_left_s = 60.0
+	_his().meters.last_stand = true
+	assert_true(await shells.wait(func() -> bool: return papo.session.body(his).meters.last_stand, SYNC_S))
+	assert_eq(await _papo_leaves(), _taking(PauseMenu.ABANDON_LINE_END))
+	assert_eq((papo.screen as SummaryScreen).note.text, SummaryScreen.LEFT_LAST_NOTE)
+
+
+# The host's own way home, as the game does it: the run comes apart some frames before the socket closes.
+func test_a_host_who_goes_home_leaves_nobody_unpaid() -> void:
+	await _to_island(2)
+	host.back_to_title()
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S), "Papo sees the host go")
+	assert_eq(_perfil(papo).runs, 1)
+	assert_eq(_perfil(papo).puntos, _per_island(2))
+
+
+func test_a_host_who_closes_the_window_leaves_nobody_unpaid() -> void:
+	await _to_island(2)
+	host.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	await wait_process_frames(1)
+	host._end_run()
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S), "Papo sees the host go")
+	assert_eq(_perfil(papo).runs, 1)
+	assert_eq(_perfil(papo).puntos, _per_island(2))
 
 
 # While Papo is reading the question, Yuni closes the game for everybody.
@@ -224,6 +280,91 @@ func test_a_guest_of_a_run_left_for_later_goes_home_paid() -> void:
 	for shell: GameShell in [host, papo]:
 		assert_eq(_perfil(shell).runs, 1, "one run")
 		assert_eq(_perfil(shell).puntos, _per_island(3), "each island once")
+
+
+# The bank had room for one of the two islands; the other is still owed when they have spent it all.
+func test_what_a_full_bank_had_no_room_for_is_paid_at_the_end() -> void:
+	await _to_island(2)
+	var bank: Perfil = LibretaKeeper.of(papo.session).perfil
+	bank.puntos = Puntos.tuning().max_banked - 1
+	bank.save()
+	await _papo_leaves()
+	assert_eq((papo.screen as SummaryScreen).summary.points_earned, 1)
+	var spent := _perfil(papo)
+	assert_eq(spent.puntos, Puntos.tuning().max_banked)
+	spent.puntos = 0
+	spent.save()
+	await _his_time_is_up()
+	await _papo_comes_back()
+	await _to_island(3)
+	assert_true(await shells.end_run())
+	assert_eq(_perfil(papo).puntos, _per_island(3) - 1)
+
+
+# The word that the run is kept is still on its way when Yuni gives it up after all.
+func test_giving_up_a_run_while_it_is_put_away_shows_its_summary() -> void:
+	await _to_island(2)
+	host._leave_for_later()
+	assert_eq(host.flow, GameShell.Flow.RUN, "waiting to be heard")
+	host._abandon()
+	shells._close(shells.apis[0])
+	assert_eq(host.flow, GameShell.Flow.SUMMARY)
+	await wait_process_frames(4)
+	assert_eq(host.flow, GameShell.Flow.SUMMARY, "and it stays")
+	assert_eq(_perfil(host).runs, 1)
+
+
+# Nothing can be written to Papo's profile, or it can again (the folder in the way has another in it, or the first
+# save that failed would take it away).
+func _fill_his_disk(full: bool) -> void:
+	var scratch: String = ProjectSettings.globalize_path(Perfil.path_beside(papo.settings_path) + SafeConfig.TMP)
+	if full:
+		assert_eq(DirAccess.make_dir_recursive_absolute(scratch.path_join("lleno")), OK)
+		return
+	assert_eq(DirAccess.remove_absolute(scratch.path_join("lleno")), OK)
+	assert_eq(DirAccess.remove_absolute(scratch), OK)
+
+
+# The host's game falls with Papo's disk full: what he won is written nowhere.
+func _lose_the_host_with_a_full_disk() -> void:
+	LibretaKeeper.of(papo.session).put_aside()
+	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
+	_fill_his_disk(true)
+	shells.go_home(host)
+	assert_true(await shells.wait(func() -> bool: return papo.host_lost_screen != null, SYNC_S), "Papo sees the host go")
+	await wait_physics_frames(2)
+	assert_eq(_perfil(papo).runs, 0)
+
+
+# "Volver a entrar": NetManager would open a new connection; the branch's own is opened by hand.
+func _papo_goes_back_in() -> void:
+	shells.apis[1].multiplayer_peer = NetPeers.create_client("127.0.0.1", 1)
+	papo.host_lost_screen.return_requested.emit()
+
+
+func test_he_made_room_before_going_back_in() -> void:
+	await _to_island(2)
+	await _lose_the_host_with_a_full_disk()
+	_fill_his_disk(false)
+	_papo_goes_back_in()
+	assert_eq(_perfil(papo).runs, 1, "the run he goes into reads it from the disk")
+	assert_eq(_perfil(papo).puntos, _per_island(2))
+
+
+func test_a_count_that_was_never_written_is_not_told_as_paid() -> void:
+	await _to_island(2)
+	await _lose_the_host_with_a_full_disk()
+	_papo_goes_back_in()
+	_fill_his_disk(false)
+	shells.go_on_group()
+	shells.rejoin(papo)
+	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.LOBBY and host.session.roster.has(shells.peer_id(papo)), SYNC_S))
+	assert_true(await shells.begin_run())
+	await wait_seconds(0.5)
+	assert_true(await shells.end_run())
+	assert_eq(_perfil(papo).runs, 1)
+	assert_eq(_perfil(papo).puntos, _per_island(2))
+	assert_eq((papo.screen as SummaryScreen).summary.points_earned, _per_island(2), "told as they were banked")
 
 
 # The host took a call and it is long: "Salir" on that window is leaving like any other.

@@ -289,6 +289,10 @@ func close_run(summary: RunSummary) -> void:
 		perfil.keep_plants(plants_known.known_list())
 	var plants: RunPrize = RunPrize.plants(perfil.plants.slice(plants_before))
 	var recipes: RunPrize = RunPrize.recipes(perfil.taught_recipes.slice(recipes_before))
+	# los-puntos: the islands reached bank their points.
+	summary.points_earned = Puntos.earn(perfil, summary.islands_reached, summary.points_paid)
+	if summary.cut:
+		summary.paid[Perfil.PAID_POINTS] = summary.points_paid + summary.points_earned
 	# la-bitacora: the run goes in the log, with what ended this peer's player.
 	var cause: String = ""
 	var details: Dictionary = log_details(summary)
@@ -302,8 +306,6 @@ func close_run(summary: RunSummary) -> void:
 	if cause.is_empty() and summary.cut:
 		cause = {RunSummary.CutBy.LINE: CUT_CAUSE, RunSummary.CutBy.SAVED: SAVED_CAUSE}.get(summary.cut_by, LEFT_CAUSE)
 	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, details)
-	# los-puntos: the islands reached bank their points.
-	summary.points_earned = Puntos.earn(perfil, summary.islands_reached - summary.islands_paid)
 	summary.count_points(perfil)
 	perfil.save()
 	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).

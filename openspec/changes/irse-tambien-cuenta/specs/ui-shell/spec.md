@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Abandoning a run
-"Abandonar viaje" SHALL ask "¿Abandonar el viaje?" with "Cancelar" focused beside "Abandonar", and a line for the player's role. Confirming ends this player's run. From the second island on, or with their own player dead, they SHALL see what it was worth to them before the title (endings-progression "A run that goes on without its player"), and the line SHALL say that it counts; before that a lone player is told that the run is lost, and it goes to the title with no summary. Solo ends offline. A host closes the game for everyone, and their clients show the host-lost screen. For a client the button reads "Salir de la partida", the question "¿Salir de la partida?" and the action "Salir", and the line says that the others play on, that the body waits 90 s, that the balsero's things then stay with the run, and that the host is who saves when everybody stops. A client leaves as a disconnect does (coop-networking "Disconnect handling"). "Cancelar", Esc and the gamepad back button return to the menu.
+"Abandonar viaje" SHALL ask "¿Abandonar el viaje?" with "Cancelar" focused beside "Abandonar", and a line for the player's role. Confirming ends this player's run. From the second island on, or with their own player dead, they SHALL see what it was worth to them before the title (endings-progression "A run that goes on without its player"), and the line SHALL say that it counts; before that a lone player is told that the run is lost, and it goes to the title with no summary. Solo ends offline. A host closes the game for everyone, and their clients show the host-lost screen. For a client the button reads "Salir de la partida", the question "¿Salir de la partida?" and the action "Salir", and the line says that the others play on, that the body waits 90 s, that the balsero's things then stay with the run, and that the host is who saves when everybody stops; one who is caught or down, whose things do not wait, SHALL read that coming back later is without them, and the last one playing (whoever else is not dead has gone and only their body waits) that the run ends if they do not come back, or that it ends at once if they are down. A client leaves as a disconnect does (coop-networking "Disconnect handling"). "Cancelar", Esc and the gamepad back button return to the menu.
 
 #### Scenario: Solo abandons
 - **GIVEN** a solo run, offline, with exactly 1 player, on its first island
@@ -32,6 +32,16 @@
 - **GIVEN** that client on the second island
 - **WHEN** Papo picks "Salir de la partida"
 - **THEN** the line says that he takes what he won, that his body waits 90 s and that its things then stay with the run, and "Salir" shows the summary with "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
+
+#### Scenario: A caught client abandons
+- **GIVEN** that client on the second island, in the guard's hands
+- **WHEN** Papo picks "Salir de la partida"
+- **THEN** the line reads "Te llevas lo que ganaste. Los demás siguen. Tu balsero espera 90 s; si vuelves después, es sin tus cosas."
+
+#### Scenario: The last one alive abandons
+- **GIVEN** a host who is dead and Papo, a client, alive on the second island
+- **WHEN** Papo picks "Salir de la partida" and "Salir"
+- **THEN** the line said "Te llevas lo que ganaste. No queda nadie más en pie. Tu balsero espera 90 s; si no vuelves, el viaje se acaba.", and his summary says "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
 
 #### Scenario: A dead client abandons
 - **GIVEN** a client whose player is dead in a run that goes on

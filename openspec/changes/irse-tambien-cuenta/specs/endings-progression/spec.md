@@ -10,14 +10,19 @@ When a client loses the host in a run or leaves it ("Salir de la partida", "Sali
 | The host left it for later | "Hasta aquí por hoy" | "quedó pa' otro día" |
 | They gave it up | "Aquí lo dejaste" | "lo dejaste ahí" |
 
-A run given up is over: no later run takes its count's place, whatever its seed. After any other of these, should the same player be in the same run (its seed) again when it closes, for good or cut short again, that count SHALL take the place of the first: one run in the log and in the number of runs, each island paid once, each count added once, each person met once, and the mile weighed against the runs before it. What was learned SHALL be carried once: in the body that was counted, the run's XP is weighed whole and what was paid is taken off; a new body (the first one's 90 s were over) sets out with what the first had learned, and what it learns is added. The same SHALL hold for a guest and a host that share one computer's profile. When the first count's summary was never shown, the later one SHALL tell its prizes, points and skills with its own.
+A run given up is over: no later run takes its count's place, whatever its seed. After any other of these, should the same player be in the same run (its seed) again when it closes, for good or cut short again, that count SHALL take the place of the first: one run in the log and in the number of runs, each island paid once (the points a full bank had no room for are not paid, so they are still owed), each count added once, each person met once, and the mile weighed against the runs before it. What was learned SHALL be carried once: in the body that was counted, the run's XP is weighed whole and what was paid is taken off; a new body (the first one's 90 s were over) sets out with what the first had learned, and what it learns is added. The same SHALL hold for a guest and a host that share one computer's profile, where a run the host gave up SHALL stay over whatever the guest's window counts of it after. When the first count's summary was never shown, the later one SHALL tell its prizes, points and skills with its own.
 
-In another run they set out with what this one left them. A player who was alive on the first island has nothing to count and goes to the title. For the host and for a lone player, a run left for later or whose window was closed is not one of these: it waits for them, and counts when it ends; but one that has no file, because another window's run is in it, counts as given up when its window closes. A profile that could not be saved SHALL be saved once more when the summary is left. The summary of a run a lone player gave up SHALL have "Otra vez", as after a death; a host's has only the way home. Nobody SHALL be paid twice for one of these, whoever leaves first.
+In another run they set out with what this one left them. A player who was alive on the first island has nothing to count and goes to the title. For the host and for a lone player, a run left for later or whose window was closed is not one of these: it waits for them, and counts when it ends; but one that has no file, because another window's run is in it, counts as given up when its window closes. A profile that could not be saved SHALL be saved once more when the summary is left and before its player goes into a run again; a count the disk never took was not paid, and that run's end pays and tells all of it. A guest SHALL be paid however the host goes: a crash, a lost line, "Abandonar viaje", "Guardar y salir" or a closed window. Giving a run up while the word that it is kept is still on its way SHALL show its summary like any other. The summary of a run a lone player gave up SHALL have "Otra vez", as after a death; a host's has only the way home. Nobody SHALL be paid twice for one of these, whoever leaves first.
 
 #### Scenario: The host's game crashes
 - **GIVEN** a host and a guest on the second island, the guest with two raft crossings counted
 - **WHEN** the host's game is gone
 - **THEN** the guest's profile has one more run, the points of two islands and the two crossings, and "Volver" shows the summary
+
+#### Scenario: The host goes home
+- **GIVEN** the same two on the second island
+- **WHEN** the host gives the run up, or closes the window
+- **THEN** the guest's profile has the run and the points of two islands, as if the host's game had crashed
 
 #### Scenario: The run goes on another day
 - **GIVEN** that guest, and a host who opens the run again
@@ -53,6 +58,16 @@ In another run they set out with what this one left them. A player who was alive
 - **GIVEN** a guest alive on the second island with 40 XP of Construcción
 - **WHEN** they pick "Salir de la partida" and "Salir"
 - **THEN** the summary reads "Hasta aquí por hoy", their profile has the run, the points of two islands and half of the 40, and the others play on
+
+#### Scenario: A full bank between two evenings
+- **GIVEN** a guest with room for one more point who leaves on the second island and spends all they have before coming back
+- **WHEN** the party reaches the third island and the run ends
+- **THEN** the run has paid three islands' points in all, the one it paid first among them
+
+#### Scenario: Two windows on one computer
+- **GIVEN** a host and a guest on the second island in two windows that share one profile
+- **WHEN** the host gives the run up and then the guest's window counts what it lost
+- **THEN** the log has that run once, "lo dejaste ahí", its islands are paid once, and no title offers to go on with it
 
 #### Scenario: Leaving twice and staying to the end
 - **GIVEN** that guest, who comes back, leaves again, and comes back once more
