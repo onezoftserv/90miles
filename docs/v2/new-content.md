@@ -19,7 +19,7 @@ Drawn before the changes were written: the raft stays on the beach, and nothing 
 | 6 | **Lo guardao** | between runs | You leave one thing in a tin for whoever comes next, which is you | One thing at a time, if you want | 1,500 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 6,000, in 3 parts |
 
-The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 33,750 lines in 27 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
+The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 15 pieces, about 36,700 lines in 32 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
 
 Words used below: a **run** is a whole trip, landed or not. A **seed** is the number a run's islands are dealt from. A **card** is one of the several ways the same thing can come out. The **host** is the player whose game the others joined; alone, it is you. The **last bar** is the sixth and last island, before the last crossing. The **bot** is a program that plays the game by itself; "careful" and "novice" are two ways it plays. **Lines** are lines added, tests and documents included, compared with pull requests already merged.
 
@@ -262,12 +262,11 @@ He reads you the small print of each heading, and it is always true:
 | Detrás del crucero | Twice the flotsam | Twice the rubbish |
 | Con la otra balsa | Company | They will need something |
 | Sin novedad | Nothing | Nothing. Nobody has ever believed it |
-| *Second part:* Con la neblina | Nobody sees you | You see nobody either: rocks are called late |
-| Con la corriente | Fast | It carries you off line |
-| Con turbonada | Every bottle full | The squall |
-| De noche na' más | A quiet sea | You wait for dark |
-| Isla con soga y sin agua | Rope to spare ahead | No water ahead |
-| Isla con visita | The patrol's dinghy is on the beach | So is the patrol |
+| *Second part:* Con neblina | A calm sea, and no cutter finds you | You see nothing either: rocks show up late |
+| Con corriente de lao | A quarter less sea | It pushes you to one side all the way |
+| Con turbonada | Water to take along | The squall |
+| Y de día pasa la avioneta | The plane that drops water and food on whoever it sees | The American cutter, after it |
+| Y viene visita | The patrol's dinghy, on its own on the shore | The patrol |
 
 **A price is always something that crossing would not have had.** The cutter comes off island 2 whichever way you go, and nearly everybody leaves it at night, so those two are never dealt there: «La lancha va incluida.» / *"The cutter's included."* The prices are for the raft and for the boats that carry everybody. Leave swimming or on a board and he crosses the line out in front of you. If the needle is one of the roads he has nothing on it: «Esa ruta no figura en mi listado.» / *"That route does not appear on my list."*
 
@@ -327,7 +326,16 @@ He reads you the small print of each heading, and it is always true:
 - The groom counts as one more at the paddle. Alone you steer like two, and with friends faster than any party can.
 - They pay for how it went, and water is what a good trip pays, because water is what ends runs. When somebody was lost on the way he lays what he owes, says that he knows who is missing, and laughs at nobody but himself.
 
-**Size.** Four parts. The man and the first six prices: about 3,000 lines in two pull requests, the prices (1,800) and then the man (1,200). The vote: about 1,200. Together more than twice what this plan first said: one small print has to be read in four places and be true in every sea (the forks themselves were #225, 1,403). The first three passengers: about 3,000, in two pull requests, everybody and then the pig; the nearest is Papo with the companions' system (#179, 2,340). The other three passengers and the other six prices, each of which touches another system: about 1,700. **Reuses** the arrow post (`RumboKeeper`, `RumboPost`), the numbers a way off already multiplies (`RouteData`), the Gulf tow that changes a crossing's plan once at the start (`lanchero_tow.gd`), companions' seats, the Ruta 90 bus stop. **New:** the price as a row of data, votes on the host (there are none in the game), a rider for one crossing, and the small jobs at sea. The journey's written rule, that anybody turns the arrow and the last turn stands, gives way to the vote where he is, and stays as it is where he is not.
+`mas-letra-chiquita` has five more headings, eleven in all.
+
+- Two of the six planned are out. *Only by night* cost nothing to whoever leaves at night anyway, and five minutes of thirst to everybody else. *An island with rope and no water* meant making another island, and the thirsty would have paid for it. The plane came in their place: the game already had it, on one stay in five.
+- The last two talk about the island and not about the way there, so they hold however you get there, swimming too. The paper promises what comes and never that you will be quick enough.
+- The current was the one that took measuring. The Stream's own push is nothing up to 2 tiles a second and loses the raft at 3, so the price is not the push: it is the side where the waves are breaking. You paddle a little all the time, or you cross over first and have your hands free for a while.
+- The fog closes to five tiles, and to four with friends, because more hands dodge better. But each rock is heard before it is seen, and from which side.
+- Rain at sea fills no bottle in today's game, so the squall got a rule of its own: whoever is aboard when it blows over has three cups to take along.
+- Leaving island 2 the paper only gains the current. The fog there would hide the crossing from the cutter that is included.
+
+**Size.** Four parts. The man and the first six prices: about 3,000 lines in two pull requests, the prices (1,800) and then the man (1,200). The vote: about 1,200. Together more than twice what this plan first said: one small print has to be read in four places and be true in every sea (the forks themselves were #225, 1,403). The first three passengers: about 3,000, in two pull requests, everybody and then the pig; the nearest is Papo with the companions' system (#179, 2,340). Five more prices, each of which touches another system: about 2,750, in four pull requests. The other three passengers: about 1,900. **Reuses** the arrow post (`RumboKeeper`, `RumboPost`), the numbers a way off already multiplies (`RouteData`), the Gulf tow that changes a crossing's plan once at the start (`lanchero_tow.gd`), companions' seats, the Ruta 90 bus stop. **New:** the price as a row of data, votes on the host (there are none in the game), a rider for one crossing, and the small jobs at sea. The journey's written rule, that anybody turns the arrow and the last turn stands, gives way to the vote where he is, and stays as it is where he is not.
 
 **Where it can go wrong.** If one price is always the best there is no choice; that is measured with the bot. A price is never a trap: the day one lies, nobody reads them again. The lighthouse already shows what lies ahead, and the two must agree. The pig is never eaten and never hurt.
 
@@ -461,8 +469,9 @@ Here hiding works backwards. Walk upright and slowly, with a towel on your shoul
 | 11 | The first three passengers (`hay-puesto`, in 2 pull requests) | 3,000 |
 | 12 | Four more places to land (`otros-cuatro-sitios`) | 1,250 |
 | 13 | The other three raft cards (`y-la-balsa-otra-vez`, in 3 pull requests) | 3,400 |
-| 14 | The other three passengers and six prices | 1,700 |
-| | **33,750 lines: the base and the six, whole** | |
+| 14 | Five more headings (`mas-letra-chiquita`, in 4 pull requests) | 2,750 |
+| 15 | The other three passengers | 1,900 |
+| | **36,700 lines: the base and the six, whole** | |
 | After | Todo incluido: the place, the staff, passing for a guest (3 pull requests) | 6,000 |
 
 The seventh piece has to know which runs bring things from home, and that is the daily's third change (`que-viaje-es`). So the daily's first three go in before it: three small pull requests, about 2,000 lines, that no player notices. They are counted with the daily and not here.
@@ -542,7 +551,7 @@ One thing, and it is on its way (`desde-el-cayo`, #541). The written rule says s
 
 Three, each with what happens if nobody answers.
 
-1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pieces in 27 pull requests, about 33,750 lines.* It may go out any time after the seventh piece, at 19,200 and the 2,000 of the daily's first three.
+1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 15 pieces in 32 pull requests, about 36,700 lines.* It may go out any time after the seventh piece, at 19,200 and the 2,000 of the daily's first three.
 2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 6,000 more lines.
 3. **Loading the dice.** The base makes an ordinary run avoid what you have just seen. *Yes.* Without it the rest still works, and repeats more.
 
