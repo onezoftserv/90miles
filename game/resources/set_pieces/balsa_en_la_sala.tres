@@ -96,11 +96,11 @@ radius_tiles = 5.0
 [sub_resource type="Resource" id="Choice_ventana"]
 script = ExtResource("2_choice")
 id = &"por_la_ventana"
-label_es = "Por la ventana, de canto: entre dos o un mecánico"
+label_es = "Por la ventana, de canto: entre dos o {un mecánico|una mecánica}"
 label_en = "Out the window on edge: two of you or a mechanic"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_window_raft"), SubResource("Effect_window_morale")])
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_hands")])
-refusal_es = "Uno solo no la vira de canto: hace falta otra mano cerca, o un mecánico."
+refusal_es = "Sin ayuda no se vira de canto: hace falta otra mano cerca, o {un mecánico|una mecánica}."
 refusal_en = "You can't turn it on edge alone: it takes another pair of hands close by, or a mechanic."
 outcome_es = "De canto, despacito, por la ventana... ¡y salió! Ni un rasguño, ni un ruido."
 outcome_en = "On its edge, slowly, out the window... and it's out! Not a scratch, not a sound."

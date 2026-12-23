@@ -10,22 +10,22 @@ signal connect_requested(address: String, port: int)
 signal back_requested
 
 const CONNECTING: String = "Conectando…"
-const ASKS: String = "IP del anfitrión"
+const ASKS: String = "IP de quien hospeda"
 const FAILED: String = "No se pudo conectar."
 ## quien-toca: nobody answers where this copy was playing until the host left.
-const NOT_OPEN_YET: String = "El anfitrión no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
+const NOT_OPEN_YET: String = "Quien hospeda no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
 ## palabra-de-balsero: the port on the router closes with the game, so one opened again asks for the button again.
 const PORT_AGAIN: String = "Si la abrió de nuevo, que le dé otra vez a «Abrir por internet»."
 ## palabra-de-balsero: an address of a house this copy is not in now, as when it hopped to the phone's data.
-const SAME_NET: String = "Antes mira tu red: tiene que ser la misma que la del anfitrión."
+const SAME_NET: String = "Antes mira tu red: tiene que ser la misma que la de quien hospeda."
 ## The failures that only mean that nobody answered.
 const SILENCES: Array[NetFailure.Reason] = [NetFailure.Reason.UNREACHABLE, NetFailure.Reason.TIMED_OUT,
 		NetFailure.Reason.HOME_ADDRESS, NetFailure.Reason.NO_ANSWER_OUTSIDE]
 ## la-invitacion: "Pegar" with no address in what was copied.
-const NOTHING_TO_PASTE: String = "No hay ninguna dirección copiada. Copia la invitación que te mandó el anfitrión."
+const NOTHING_TO_PASTE: String = "No hay ninguna dirección copiada. Copia la invitación que te mandaron."
 ## What to fix in a typed address, by NetPeers.Slip.
 const SLIPS: Dictionary[int, String] = {
-	NetPeers.Slip.BLANK: "Pega la invitación o escribe la IP del anfitrión.",
+	NetPeers.Slip.BLANK: "Pega la invitación o escribe la IP de quien hospeda.",
 	NetPeers.Slip.PORT: "El puerto debe ser un número del 1 al 65535.",
 	NetPeers.Slip.ADDRESS: "Esa dirección no está bien escrita. Una IP son cuatro números con puntos, como 192.168.1.20.",
 }

@@ -696,7 +696,7 @@ ref_id = &"alguien_murio"
 script = ExtResource("3_line")
 id = &"yunior_noticias_murio"
 speaker_id = &"yunior"
-text_es = "Yo no sé qué se dice, asere. Toma una uva caleta. Bueno, dos: la otra es por el que falta."
+text_es = "Yo no sé qué se dice, asere. Toma una uva caleta. Bueno, dos: la otra es por quien falta."
 text_en = "I don't know what you're supposed to say. Have a sea grape. Well, two: one's for whoever's missing."
 emotion = 7
 slot = &"murio"
@@ -1225,7 +1225,7 @@ children = Array[ExtResource("k_part")]([SubResource("Cond_noticias_favor_1"), S
 script = ExtResource("3_line")
 id = &"yunior_noticias_favor"
 speaker_id = &"yunior"
-text_es = "Hiciste un favor: un punto. Con tres puntos te dejo ser capitán. Los cuento yo."
+text_es = "Hiciste un favor: un punto. Con tres puntos te dejo ser {capitán|capitana}. Los cuento yo."
 text_en = "You did a favor: one point. At three points I'll let you be captain. I keep the score."
 emotion = 1
 slot = &"favor"
@@ -1548,8 +1548,8 @@ text_en = "Papo, will you teach me to drive?"
 script = ExtResource("3_line")
 id = &"yunior_con_papo_2"
 speaker_id = &"papo"
-text_es = "Primero te enseño a empujar, mijo, que es lo que más se usa."
-text_en = "First I'll teach you to push, mijo. You'll use that more."
+text_es = "Primero te enseño a empujar, {mijo|mijo}, que es lo que más se usa."
+text_en = "First I'll teach you to push, {mijo|mijo}. You'll use that more."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_papo"]
@@ -1568,8 +1568,8 @@ text_en = "Chino, but are you really Chinese?"
 script = ExtResource("3_line")
 id = &"yunior_con_el_chino_2"
 speaker_id = &"el_chino"
-text_es = "Soy del Barrio Chino, socio. Mi tía es de La Víbora, y no muerde."
-text_en = "I'm from Chinatown, socio. My aunt's from a barrio called the Viper, and she doesn't bite."
+text_es = "Soy del Barrio Chino, {socio|socio}. Mi tía es de La Víbora, y no muerde."
+text_en = "I'm from Chinatown, {socio|socio}. My aunt's from a barrio called the Viper, and she doesn't bite."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_el_chino"]
@@ -1588,8 +1588,8 @@ text_en = "Doctor, does the pizza over there come with real cheese?"
 script = ExtResource("3_line")
 id = &"yunior_con_alfredo_2"
 speaker_id = &"alfredo"
-text_es = "Too much cheese, mijo. Al tercer día 'tás pidiendo arroz con frijoles, I promise."
-text_en = "Too much cheese, mijo. By day three you're begging for rice and beans, I promise."
+text_es = "Too much cheese, {mijo|mijo}. Al tercer día 'tás pidiendo arroz con frijoles, I promise."
+text_en = "Too much cheese, {mijo|mijo}. By day three you're begging for rice and beans, I promise."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_alfredo"]
@@ -1668,8 +1668,8 @@ text_en = "Yusnavy, which do you like better, soccer or baseball?"
 script = ExtResource("3_line")
 id = &"yunior_con_yusnavy_2"
 speaker_id = &"yusnavy"
-text_es = "Voy a hacer como que no oí eso, compadre, porque te aprecio."
-text_en = "I'm going to act like I didn't hear that, compadre, because I like you."
+text_es = "Voy a hacer como que no oí eso, {compadre|compadre}, porque te aprecio."
+text_en = "I'm going to act like I didn't hear that, {compadre|compadre}, because I like you."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_yusnavy"]
@@ -1688,8 +1688,8 @@ text_en = "Ramón, can you swim?"
 script = ExtResource("3_line")
 id = &"yunior_con_ramon_2"
 speaker_id = &"ramon"
-text_es = "Nado, mijo, pero lo mío es no caerme. Cuarenta años, y el mar sigue esperando."
-text_en = "I can, mijo, but my trick is not falling in. Forty years, and the sea's still waiting."
+text_es = "Nado, {mijo|mijo}, pero lo mío es no caerme. Cuarenta años, y el mar sigue esperando."
+text_en = "I can, {mijo|mijo}, but my trick is not falling in. Forty years, and the sea's still waiting."
 emotion = 5
 
 [sub_resource type="Resource" id="State_con_ramon"]

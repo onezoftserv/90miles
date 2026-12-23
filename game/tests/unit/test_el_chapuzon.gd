@@ -185,7 +185,7 @@ func test_its_words() -> void:
 		assert_false(words.line(key, "es").strip_edges().is_empty(), "%s in Spanish" % key)
 		assert_false(words.line(key, "en").strip_edges().is_empty(), "%s in English" % key)
 	var shout: String = words.line(&"chapuzon_seen", "es")
-	assert_eq(shout, "¡Capitán, hay un individuo en el agua!", "a soldier's formal shout")
+	assert_eq(shout, "¡Capitán, hay un elemento en el agua!", "a soldier's formal shout")
 	for contraction: String in CONTRACTIONS:
 		assert_false(shout.contains(contraction), "no contraction in a soldier's mouth")
 	var taken: String = words.line(&"chapuzon_taken", "es").to_lower()

@@ -27,7 +27,7 @@ func _ready() -> void:
 	question.text = QUESTION
 	done_button.text = DONE_TEXT
 	field.max_length = GameSettings.MAX_NAME_LENGTH
-	field.placeholder_text = GameSettings.DEFAULT_NAME
+	field.placeholder_text = GameSettings.called(GameSettings.DEFAULT_NAME)
 	field.text_submitted.connect(func(_text: String) -> void: give())
 	done_button.pressed.connect(give)
 	language_button.pressed.connect(switch_language)

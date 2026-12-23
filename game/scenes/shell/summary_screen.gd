@@ -36,22 +36,22 @@ signal restart_requested
 ## la-balsa-con-nombre: the player changed on the Recuerdos page what their raft is called or what they fly on it.
 signal raft_changed
 
-const HOST_LEFT_NOTE: String = "El anfitrión cerró la partida."
+const HOST_LEFT_NOTE: String = "Quien hospeda cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
-const CUT_NOTE: String = "Si fue tu línea, entra ya. Si se le cerró el juego al anfitrión, entra cuando lo abra y sigues con lo tuyo."
+const CUT_NOTE: String = "Si fue tu línea, entra ya. Si se le cerró el juego a quien hospeda, entra cuando lo abra y sigues con lo tuyo."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 const CUT_HEADING: String = "Se cayó la conexión"
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
-const WAITING_NOTE: String = "Esperando al anfitrión…"
+const WAITING_NOTE: String = "Esperando a quien hospeda…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
 ## the way there.
-const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga el anfitrión."
+const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda."
 const BOAT_TEXT: String = "Al bote"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
 ## el-estrecho: the heading of a run that ended `devuelto`.
-const RETURNED_HEADING: String = "Devuelto"
+const RETURNED_HEADING: String = "{Devuelto|Devuelta}"
 ## los-que-se-quedan: the heading of a run whose party stayed with the family.
 const STAYED_HEADING: String = "Se quedaron"
 ## The heading of a win: this peer's player landed at the end of the journey.
@@ -72,7 +72,7 @@ const EXPERIENCIA_DOWN: String = "Ayuda del mar: %d (antes %d). Llegaste, y el m
 ## una-meta-a-tu-alcance: the same for a player who had died before the party landed.
 const EXPERIENCIA_DOWN_WITHOUT: String = "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
 ## una-meta-a-tu-alcance: a client's level is for the runs it hosts or plays alone.
-const EXPERIENCIA_GUEST: String = "Esa ayuda es pa' tus viajes: en bote ajeno vale la del dueño."
+const EXPERIENCIA_GUEST: String = "Esa ayuda es pa' tus viajes: en bote ajeno vale la de quien lo puso."
 const EXPERIENCIA_SAME: String = "Ayuda del mar: %d. %s"
 ## antes-de-zarpar: the oficio and the keepsakes the next run sets out with.
 const SETS_OUT_AS: String = "Sales de %s."
@@ -162,6 +162,7 @@ var _dark_left_s: float = 0.0
 # siempre-a-la-vista: the oficio and look windows have been opened from here, so their buttons tell nothing new.
 var _seen_oficio: bool = false
 var _seen_pinta: bool = false
+var _slot: int = 0
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = %Heading
@@ -290,6 +291,7 @@ func open_recuerdos() -> void:
 	recuerdos.back_requested.connect(_close_recuerdos)
 	recuerdos.raft_changed.connect(raft_changed.emit)
 	recuerdos.pinta = _pinta
+	recuerdos.slot = _slot
 	recuerdos.show_profile(perfil)
 
 
@@ -335,6 +337,10 @@ func open_pinta() -> void:
 	_seen_pinta = true
 	var screen := (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
 	_open_window(screen)
+	# mijo-y-mija: the words go with the look at once; the ended run's own body is still the old one.
+	screen.changed.connect(func(pinta: String) -> void:
+		_pinta = pinta
+		Habla.woman = Pinta.is_woman(pinta, _slot))
 	screen.closed.connect(_close_window.bind(pinta_button))
 	screen.ask(settings)
 
@@ -441,7 +447,8 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	_hold_buttons(true)
 	_died = _is_dead(shown, local_peer)
 	_pinta = String(shown.looks.get(local_peer, {}).get("pinta", ""))
-	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
+	_slot = int(shown.looks.get(local_peer, {}).get("slot", 0))
+	heading.text = Habla.t(LANDED_HEADING if shown.ending else heading_for(shown, local_peer))
 	strip.show_run(shown)
 	islands.text = Habla.t("Islas: %d") % shown.islands_reached
 	days.text = Habla.t("Días: %d") % shown.days
@@ -698,7 +705,7 @@ func sets_out_with() -> String:
 	if settings != null and GameState.content != null:
 		var oficio := GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
 		if oficio != null:
-			parts.append(Habla.t(SETS_OUT_AS) % Habla.field(oficio, "name"))
+			parts.append(Habla.t(SETS_OUT_AS) % Habla.field(oficio, "name", Pinta.is_woman(settings.pinta, _slot)))
 			if Recuerdos.is_untried_oficio(oficio.id, perfil):
 				parts.append(Habla.t(NEVER_LANDED))
 	if perfil != null:

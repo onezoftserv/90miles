@@ -36,8 +36,8 @@ text_en = "Your abuelo ran out of blood pressure pills, and the pharmacy's had n
 script = ExtResource("3_dl")
 id = &"libreta_promise_5"
 speaker_id = &"player"
-text_es = "Tu mujer te aguantó la linterna mientras amarrabas la balsa. No lloró: te corrigió dos nudos y te dijo: «Cuando llegues, me sacas». Son noventa millas."
-text_en = "Your wife held the flashlight while you lashed the raft. She didn't cry: she corrected two of your knots and said: \"When you get there, you get me out.\" It's ninety miles."
+text_es = "Tu media naranja te aguantó la linterna mientras amarrabas la balsa. No lloró: te corrigió dos nudos y te dijo: «Cuando llegues, me sacas». Son noventa millas."
+text_en = "Your better half held the flashlight while you lashed the raft. No crying: just two of your knots corrected, and \"When you get there, you get me out.\" It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_6"]
 script = ExtResource("3_dl")
@@ -168,8 +168,8 @@ text_en = "First thing, a pharmacy. They say the pills here just sit on the shel
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_5"
 speaker_id = &"player"
-text_es = "La parte del agua ya 'tá hecha. Ahora toca la otra mitad: sacarla a ella."
-text_en = "The water part is done. Now for the other half: getting her out."
+text_es = "La parte del agua ya 'tá hecha. Ahora toca la otra mitad: la media naranja."
+text_en = "The water part is done. Now for the other half: the better one."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_6"]
 script = ExtResource("3_dl")
@@ -300,8 +300,8 @@ text_en = "Your abuelo's pills turned up some other way. Not the fan: that one's
 script = ExtResource("3_dl")
 id = &"libreta_promise_owed_5"
 speaker_id = &"player"
-text_es = "Tu mujer practica los nudos en la tendedera. Dice que la próxima balsa la amarra ella."
-text_en = "Your wife is practicing her knots on the clothesline. She says she's lashing the next raft herself."
+text_es = "Tu media naranja practica los nudos en la tendedera. La próxima balsa, dice, no la amarras tú."
+text_en = "Your better half is practicing knots on the clothesline. You've been told you're not lashing the next raft."
 
 [sub_resource type="Resource" id="Line_libreta_promise_owed_6"]
 script = ExtResource("3_dl")
@@ -563,7 +563,7 @@ text_en = "Everything I own hurts, plus two or three things I think are borrowed
 script = ExtResource("3_dl")
 id = &"libreta_stop_4_6"
 speaker_id = &"player"
-text_es = "Soñé que iba en guagua pa' mi casa. Desperté y el chofer era yo."
+text_es = "Soñé que iba en guagua pa' mi casa. Desperté y al timón iba yo."
 text_en = "I dreamed I was on the guagua home. I woke up, and the driver was me."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_7"]
@@ -1466,7 +1466,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_landed_often_1"), 
 script = ExtResource("3_dl")
 id = &"libreta_left_note_1"
 speaker_id = &"player"
-text_es = "Una hoja de libreta que devolvió la mar, pa'l que venga detrás:
+text_es = "Una hoja de libreta que devolvió la mar, pa' quien venga detrás:
 «%s»"
 text_en = "A notebook page the sea sent back, for whoever comes next:
 \"%s\""

@@ -15,12 +15,12 @@ extends Resource
 @export var why_en: String = ""
 
 
-func text(times: int, locale: String) -> String:
-	var english: bool = locale.begins_with("en")
-	var why: String = why_en if english else why_es
+## The nickname and its reason in `locale`, for a player who is a woman (`her`) or a man.
+func text(times: int, locale: String, her: bool = Habla.woman) -> String:
+	var why: String = Habla.both(why_es, why_en, locale, her)
 	if times == 1:
 		why = why.replace("%d veces", "una vez").replace("%d times", "once")
-	return "%s: %s" % [name_en if english else name_es, why % times if why.contains("%d") else why]
+	return "%s: %s" % [Habla.both(name_es, name_en, locale, her), why % times if why.contains("%d") else why]
 
 
 ## How many of its deed `counts` holds (one count per Fechorias.Deed).

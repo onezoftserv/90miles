@@ -822,7 +822,6 @@ func album_listing(locale: String = Habla.locale, catalog: ContentCatalog = null
 	var source: ContentCatalog = catalog if catalog != null else GameState.content
 	if source == null:
 		return rows
-	var english: bool = locale.begins_with("en")
 	for id: StringName in source.list_ids(&"creatures"):
 		var data := source.get_entry(&"creatures", id) as CreatureData
 		if data == null or data.sight_line_es.is_empty():
@@ -831,7 +830,7 @@ func album_listing(locale: String = Habla.locale, catalog: ContentCatalog = null
 		var shown: String = ""
 		var line: String = ""
 		if seen:
-			shown = data.name_en if english and not data.name_en.is_empty() else data.name_es
-			line = data.sight_line_en if english and not data.sight_line_en.is_empty() else data.sight_line_es
+			shown = data.get_display_name(locale)
+			line = Habla.both(data.sight_line_es, data.sight_line_en, locale)
 		rows.append({"id": id, "seen": seen, "killed": album_killed.has(String(id)), "name": shown, "line": line})
 	return rows

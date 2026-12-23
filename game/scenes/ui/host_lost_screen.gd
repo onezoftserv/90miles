@@ -12,19 +12,19 @@ signal back_requested
 signal return_requested
 
 ## What the player can do next (run-menu design D8).
-const NEXT_STEP: String = "Vuelve al inicio para unirte otra vez o jugar solo."
+const NEXT_STEP: String = "Vuelve al inicio para unirte otra vez o jugar a solas."
 const NEXT_STEP_IN_RUN: String = "Si la partida sigue abierta, tu cuerpo te espera hasta %d segundos."
 ## aunque-se-caiga: the host's game keeps the run as it goes, so one that crashed can be opened again.
-const RUN_WAITS: String = "Y si al anfitrión se le cerró el juego, puede abrir el viaje otra vez con lo tuyo dentro. Si lo abandonó, se acabó."
+const RUN_WAITS: String = "Y si a quien hospeda se le cerró el juego, puede abrir el viaje otra vez con lo tuyo dentro. Si lo abandonó, se acabó."
 
 ## seguir-juntos: the host left the run for later.
 const PUT_AWAY_TITLE: String = "Viaje guardado"
-const PUT_AWAY: String = "El anfitrión guardó el viaje."
+const PUT_AWAY: String = "Quien hospeda guardó el viaje."
 const PUT_AWAY_NEXT: String = "Cuando lo abra otra vez, entra igual que hoy y sigues con lo tuyo."
 
 ## me-estan-llamando: the host's phone stopped the game.
 const AWAY_TITLE: String = "Un momento"
-const AWAY: String = "El anfitrión está al teléfono."
+const AWAY: String = "Quien hospeda está al teléfono."
 const AWAY_NEXT: String = "El viaje se para hasta que cuelgue. ¿Tú le colgarías a tu mamá?"
 const AWAY_LEAVE: String = "Salir"
 ## The way out shows only when it takes this long: most looks at a phone are over before.

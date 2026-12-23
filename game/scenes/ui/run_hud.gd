@@ -268,15 +268,15 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado" ("Al teléfono" when their phone said so), "Caído", "Preso", "Sin señal", "Descansa" or "" for a
+## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
-		return "Muerto"
+		return "Murió"
 	if dropped:
 		return TeammateBlock.AWAY_WORD if player.net != null and player.net.net_away else TeammateBlock.DROPPED_WORD
 	if player.downed:
-		return "Caído"
+		return "Cayó"
 	if player.taken or player.captive:
 		return TeammateBlock.TAKEN_WORD
 	if silent:
@@ -1009,8 +1009,10 @@ func refresh() -> void:
 	for i: int in others.size():
 		var player := session.body(others[i])
 		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
-		if state == TeammateBlock.TAKEN_WORD and gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
-			state = "%s %d s" % [Habla.t(TeammateBlock.TAKEN_WORD), ceili(gasoline.left_s(player))]
+		if state == TeammateBlock.TAKEN_WORD:
+			state = Habla.t(state, player.is_woman())
+			if gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
+				state = "%s %d s" % [state, ceili(gasoline.left_s(player))]
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
@@ -1317,7 +1319,7 @@ static func weather_name(weather_id: StringName, locale: String) -> String:
 	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
 	if weather == null or weather.is_clear:
 		return ""
-	return weather.name_en if locale == "en" else weather.name_es
+	return Habla.both(weather.name_es, weather.name_en, locale)
 
 
 ## el-alisio: the name of weather `weather_id` in `locale` when it is clear and sails work in it (the
@@ -1326,10 +1328,10 @@ static func wind_name(weather_id: StringName, locale: String) -> String:
 	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
 	if weather == null or not weather.is_clear or not weather.sails_work:
 		return ""
-	return weather.name_en if locale == "en" else weather.name_es
+	return Habla.both(weather.name_es, weather.name_en, locale)
 
 
-## The teammate rows, top to bottom ("Papo 0 Caído"): each block's name, health and state word.
+## The teammate rows, top to bottom ("Papo 0 Cayó"): each block's name, health and state word.
 func teammate_rows() -> Array[String]:
 	var texts: Array[String] = []
 	for child: Node in _teammates.get_children():

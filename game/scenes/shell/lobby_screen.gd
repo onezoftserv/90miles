@@ -16,7 +16,7 @@ extends Control
 signal start_requested
 signal back_requested
 
-const HOST_TAG: String = " (anfitrión)"
+const HOST_TAG: String = " (hospeda)"
 ## The host's lobby while the backend opens the session (show_opening()).
 const OPENING: String = "Abriendo la partida…"
 const SEATS: int = 4
@@ -55,7 +55,7 @@ const COPY_TEXT: String = "Copiar invitación"
 const COPIED_TEXT: String = "Copiada"
 const MAX_OTHER_ADDRESSES: int = 2
 ## quien-toca: who knocked and could not come in, for the host (show_turned_away()).
-const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. El del número más bajo tiene que bajar el juego nuevo."
+const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
 const KNOCK_BUILD: String = "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
 const KNOCK_FULL: String = "%s quiso entrar, pero ya son cuatro."
 ## quien-toca: under the address once the host has been alone for ALONE_S: where the permission is that
@@ -212,6 +212,11 @@ func _window_open() -> bool:
 	return oficio_screen != null or pinta_screen != null or invite_screen != null or recuerdos != null
 
 
+## mijo-y-mija: this player's own seat, as far as the roster has said.
+func own_slot() -> int:
+	return _own_slot
+
+
 ## Four seats: the host first, then the others in join order, then "Libre"; the heading counts
 ## who is aboard. While the session opens there are no seats. `looks` is each peer's [look slot, pinta]
 ## (CoopSession.looks_aboard); a peer without one stands in the look of their seat. al-bote: the peers in `reading`
@@ -231,13 +236,14 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 			order.append(peer_id)
 	for peer_id: int in order:
 		var tag: String = HOST_TAG if peer_id == host_id else READING_TAG if reading.has(peer_id) else ""
-		_add_row(roster[peer_id] + (Habla.t(tag) if not tag.is_empty() else ""))
 		var look: Array = looks.get(peer_id, [standing.size(), ""])
+		_add_row(GameSettings.called(roster[peer_id], Pinta.is_woman(look[1], look[0])) + (Habla.t(tag) if not tag.is_empty() else ""))
 		standing.append([] if tag == READING_TAG else look)
 		if peer_id == own_id and look[0] != _own_slot:
 			_own_slot = look[0]
 			if pinta_screen != null:
 				pinta_screen.sit(_own_slot)
+			_refresh_oficio()
 	_seated = order
 	_aboard = _rows.get_child_count()
 	if _aboard != before:
@@ -441,6 +447,7 @@ func _on_pinta_closed() -> void:
 	if pinta_screen != null:
 		pinta_screen.queue_free()
 		pinta_screen = null
+	_refresh_oficio()
 	if pinta_button.visible:
 		pinta_button.grab_focus()
 
@@ -453,7 +460,7 @@ func ask_oficio() -> void:
 	add_child(oficio_screen)
 	MenuLook.hold_behind(panel, true)
 	oficio_screen.closed.connect(_on_oficio_closed)
-	oficio_screen.ask(settings)
+	oficio_screen.ask(settings, _own_slot)
 
 
 func _on_oficio_closed() -> void:
@@ -476,6 +483,7 @@ func ask_recuerdos() -> void:
 	recuerdos.back_requested.connect(_on_recuerdos_closed)
 	recuerdos.raft_changed.connect(raft_changed.emit)
 	recuerdos.pinta = settings.pinta if settings != null else ""
+	recuerdos.slot = _own_slot
 	recuerdos.show_profile(perfil_source.call())
 
 
@@ -496,7 +504,7 @@ func _refresh_oficio() -> void:
 		data = GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
 	# cada-oficio-su-lugar: with the tool of the trade beside its name.
 	oficio_button.icon = data.icon if data != null else null
-	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name") if data != null else String(GameSettings.DEFAULT_BACKGROUND))
+	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name", Pinta.is_woman(settings.pinta, _own_slot)) if data != null else String(GameSettings.DEFAULT_BACKGROUND))
 	oficio_button.visible = settings != null and not _opening
 	pinta_button.visible = oficio_button.visible
 	_yours_rule.visible = oficio_button.visible

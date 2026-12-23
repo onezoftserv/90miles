@@ -506,7 +506,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_greet_otra_vez_b_1
 script = ExtResource("3_line")
 id = &"tomas_greet_otra_vez_c_1"
 speaker_id = &"tomas"
-text_es = "En el ochenta el mar se quedó con un zapato mío y no lo ha devuelto. A ti, en cambio, te trajo entero."
+text_es = "En el ochenta el mar se quedó con un zapato mío y no lo ha devuelto. A ti, en cambio, te trajo {entero|entera}."
 text_en = "In eighty the sea kept one of my shoes and never gave it back. You, on the other hand, it brought in one piece."
 emotion = 5
 

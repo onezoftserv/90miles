@@ -236,7 +236,7 @@ func test_her_lesson_lines_are_in_her_talk_and_the_players_speak_cuban() -> void
 				assert_eq(line.speaker_id, CARIDAD, "%s is hers" % line_id)
 	assert_eq(tuning.lines_for(&"ask").size(), 2, "her first ask tells how in two lines")
 	assert_eq(tuning.lines_for(&"again").size(), 1, "a later ask is one")
-	assert_true(talk.line(&"caridad_leccion_wrong_bright").text_es.contains("¡Mira que tú eres bruto!"))
+	assert_true(talk.line(&"caridad_leccion_wrong_bright").text_es.contains("¡Mira que tú eres {bruto|bruta}!"))
 	var digits := RegEx.create_from_string("[0-9]")
 	for moment: StringName in [&"found_1", &"found_2", &"found_3", &"found_known", &"wrong", &"wait", &"cloudy"]:
 		for locale: String in ["es", "en"]:

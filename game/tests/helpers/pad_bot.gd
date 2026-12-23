@@ -206,7 +206,7 @@ func _start() -> void:
 	_enter_island()
 
 
-# The first launch: a name by the letters, the comfort options in their window, then "Jugar solo" and a
+# The first launch: a name by the letters, the comfort options in their window, then "Jugar a solas" and a
 # background.
 func _first_launch() -> void:
 	var title := shell.screen as TitleScreen
@@ -236,7 +236,7 @@ func _first_launch() -> void:
 		await _frames(10)
 		_said("B: %s, focus on %s" % [shell.screen, _text_of(_focused())])
 	_said("back at the title: %s, focus on %s" % [shell.screen, _text_of(_focused())])
-	await _press_text("Jugar solo")
+	await _press_text("Jugar a solas")
 	_said("a background to pick: focus on %s" % _text_of(_focused()))
 	await _tap(JOY_BUTTON_A)
 	await _frames(30)

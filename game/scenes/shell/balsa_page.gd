@@ -18,7 +18,7 @@ const COST_SHORT_ONE: String = "Cuesta %d puntos. Te falta uno."
 const COST_CLOSED: String = "Cuesta %d puntos."
 const ON: String = "Lo lleva tu balsa. Otra vez y se lo quitas."
 const OWNED: String = "Es tuyo. Dale y va en tu balsa."
-const NOTE: String = "Un nombre y una cosa en el palo: no ayudan, dan gusto. En la partida de otro, el nombre lo pone el anfitrión."
+const NOTE: String = "Un nombre y una cosa en el palo: no ayudan, dan gusto. En partida ajena, el nombre lo pone quien hospeda."
 const NOTE_CLOSED: String = "Primero lo que ayuda: cuando compres todas las ventajas, los puntos son para la balsa."
 const NOTE_ALL: String = "Ya es la balsa mejor puesta del Estrecho."
 ## On a phone the first tap reads a row and the second buys it: what is bought is not given back.

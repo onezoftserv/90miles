@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_recipe")
 description_es = "Dos cámaras de bicicleta china, metías una dentro de la otra y forrás con un trapo: una cámara gorda que aguanta a un cristiano. En el Período Especial esto era ingeniería."
-description_en = "Two Chinese-bicycle tubes, one stuffed inside the other and wrapped in a rag: one fat tube that holds up a grown man. In the Special Period this was engineering."
+description_en = "Two Chinese-bicycle tubes, one stuffed inside the other and wrapped in a rag: one fat tube that holds up a whole person. In the Special Period this was engineering."
 inputs = Dictionary[StringName, int]({
 &"camara_bici": 2,
 &"cloth": 1

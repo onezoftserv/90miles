@@ -326,7 +326,7 @@ func test_a_whole_day_restores_them_sets_the_flag_and_gets_them_up() -> void:
 	assert_eq(keeper.state_of(1), S.AWAKE, "up after a whole day")
 	assert_eq(woke, [N.WOKE_BED as int] as Array[int])
 	assert_eq(keeper.last_note, N.WOKE_BED)
-	assert_eq(keeper.note_text(N.WOKE_BED), "Dormiste un día entero en la cama de la familia. Te levantas nuevecito.")
+	assert_eq(keeper.note_text(N.WOKE_BED), "Dormiste un día entero en la cama de la familia. Te levantas de paquete.")
 	assert_almost_eq(meters.health, meters.health_max, 0.0001)
 	assert_almost_eq(meters.thirst, SurvivalMeters.MAX_VALUE, 0.0001)
 	assert_almost_eq(meters.hunger, SurvivalMeters.MAX_VALUE, 0.0001)

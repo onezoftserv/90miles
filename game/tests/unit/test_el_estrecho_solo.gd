@@ -155,7 +155,7 @@ func test_solo_standing_in_the_last_beam_is_returned() -> void:
 		assert_eq(summary.ending.texts()[0], "Devuelto.")
 		summary.ending.set_process(false)
 		summary.ending.advance(600.0)
-	assert_eq(summary.heading.text, SummaryScreen.RETURNED_HEADING)
+	assert_eq(summary.heading.text, Habla.t(SummaryScreen.RETURNED_HEADING))
 	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
 	assert_gte(perfil.count_of(Perfil.CAPTURED_COUNT), 1, "caught by the coast guard: toward the Pluma")
 	assert_eq(perfil.landings, 0)

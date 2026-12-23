@@ -149,7 +149,7 @@ func test_hosting_alone_on_a_slower_backend() -> void:
 	assert_true(await wait_until(func() -> bool: return shell.session != null, 2.0), "hosting became ready")
 	assert_eq(shell.flow, GameShell.Flow.LOBBY)
 	var lobby := shell.screen as LobbyScreen
-	assert_eq(lobby.rows(), ["Balsero (anfitrión)"] as Array[String], "the host alone")
+	assert_eq(lobby.rows(), ["Balsero (hospeda)"] as Array[String], "the host alone")
 	assert_true(lobby.start_button.visible)
 	assert_false(lobby.waiting.visible)
 	assert_not_null(NetManager.host_info())
@@ -234,7 +234,7 @@ func test_pressing_host_twice_asks_once() -> void:
 	assert_eq((shell.screen as LobbyScreen).waiting.text, LobbyScreen.OPENING)
 	assert_true(await wait_until(func() -> bool: return shell.session != null, 2.0), "hosting became ready")
 	assert_eq(fake.calls.count("host"), 1)
-	assert_eq((shell.screen as LobbyScreen).rows(), ["Balsero (anfitrión)"] as Array[String])
+	assert_eq((shell.screen as LobbyScreen).rows(), ["Balsero (hospeda)"] as Array[String])
 	shell.back_to_title()
 
 
@@ -266,7 +266,7 @@ func test_the_lobby_names_the_port_opened() -> void:
 		assert_eq(lobby.note.text, ENET_NOTE)
 		var listed := LobbyScreen.ADDRESS_TEXT % NetPeers.spoken_address(info.addresses[0], port) if not info.addresses.is_empty() else LobbyScreen.NO_NETWORK
 		assert_eq(lobby.addresses.text, listed, "the addresses come from the backend")
-	assert_eq(lobby.rows(), ["Balsero (anfitrión)"] as Array[String])
+	assert_eq(lobby.rows(), ["Balsero (hospeda)"] as Array[String])
 	shell.back_to_title()
 
 
@@ -355,7 +355,7 @@ func test_a_failed_outside_join_says_why() -> void:
 	assert_true(await wait_until(func() -> bool: return NetManager.last_failure == NetFailure.Reason.FULL, 2.0), "taken on the title, then refused")
 	assert_eq(shell.flow, GameShell.Flow.JOIN)
 	var join := shell.screen as JoinScreen
-	assert_eq(join.status.text, "La partida está llena: ya van cuatro. Cuando uno se baje, prueba otra vez.")
+	assert_eq(join.status.text, "La partida está llena: ya van cuatro. Cuando alguien se baje, prueba otra vez.")
 	assert_true(join.address_field.editable, "the player can try again")
 	assert_false(join.connect_button.disabled)
 	assert_null(shell.session)

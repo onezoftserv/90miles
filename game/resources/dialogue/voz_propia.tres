@@ -605,7 +605,7 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_marea_boya_2_3"
 speaker_id = &"player"
-text_es = "Al lao del mástil todavía 'tá seco. Hay sitio pa' uno, y flaco."
+text_es = "Al lao del mástil todavía 'tá seco. Hay sitio pa' {uno, y flaco|una, y flaca}."
 text_en = "It's still dry by the mast. There's room for one, and a skinny one."
 emotion = 5
 

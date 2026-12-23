@@ -42,13 +42,13 @@ const ABANDON_ACTION: String = "Abandonar"
 const ABANDON_LINES: Dictionary[Role, String] = {
 	Role.SOLO: "Este viaje se pierde.",
 	Role.HOST: "La partida se cierra y el viaje se pierde para todos, también lo de quien ya se fue.",
-	Role.CLIENT: "Los demás siguen. Tu balsero te espera hasta 90 s; después, lo tuyo queda con el viaje del anfitrión mientras dure. Si paran todos, que guarde el anfitrión.",
+	Role.CLIENT: "Los demás siguen. Tu cuerpo te espera hasta 90 s; después, lo tuyo queda con el viaje de quien hospeda mientras dure. Si paran todos, que guarde quien hospeda.",
 }
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
 const ABANDON_LINE_DEAD: String = "Sales de la partida y se te cuenta lo ganado hasta aquí."
 ## palabra-de-balsero: a guest on the ground or with the guard, whose part does not stay (PartySaveKeeper); and
 ## what the host reads as well while the run can be left for later.
-const ABANDON_LINE_TROUBLE: String = "Los demás siguen. Tu balsero te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, lo tuyo se pierde."
+const ABANDON_LINE_TROUBLE: String = "Los demás siguen. Tu cuerpo te espera hasta 90 s. Si para entonces sigue en el suelo o con la guardia, lo tuyo se pierde."
 const SAVE_INSTEAD: String = "Para seguirlo otro día: «Guardar y salir»."
 ## el-que-se-va-primero: a guest gives nothing up, they leave.
 const GO_QUESTION: String = "¿Salir de la partida?"

@@ -73,6 +73,4 @@ static func standard() -> LightningTuning:
 
 ## The line in `locale` (English for an "en" locale that has it, else Spanish).
 func near_line(locale: String) -> String:
-	if locale.begins_with("en") and not near_line_en.is_empty():
-		return near_line_en
-	return near_line_es
+	return Habla.both(near_line_es, near_line_en, locale)

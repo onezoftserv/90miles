@@ -19,7 +19,7 @@ deed = 1
 least = 2
 name_es = "Puntería Fina"
 name_en = "Sharpshooter"
-why_es = "le dio %d veces en la cabeza a un amigo. Sin querer, dice."
+why_es = "le dio %d veces en la cabeza a su gente. Sin querer, dice."
 why_en = "hit a friend on the head %d times. By accident, they say."
 
 [sub_resource type="Resource" id="nombrete_02"]
@@ -169,7 +169,7 @@ deed = 16
 least = 3
 name_es = "Cuarto Bate"
 name_en = "Cleanup Hitter"
-why_es = "metió %d batazos. Lo firmaron por dos cocos y un pan."
+why_es = "metió %d batazos. Firmó por dos cocos y un pan."
 why_en = "got %d hits. Signed for two coconuts and a bread roll."
 
 [sub_resource type="Resource" id="nombrete_16"]

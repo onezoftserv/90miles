@@ -104,7 +104,7 @@ text_en = "Set off with two loose pieces of driftwood in your bag, not tied up i
 script = ExtResource("3_dl")
 id = &"tip_drowning_4"
 speaker_id = &"narrator"
-text_es = "Cuando griten la turbonada, amárrate: al que 'tá suelto lo tira pa'l agua."
+text_es = "Cuando griten la turbonada, amárrate, o acabas nadando."
 text_en = "When the squall is called, tie yourself down: it throws whoever is loose into the water."
 
 [sub_resource type="Resource" id="Line_tip_drowning_5"]

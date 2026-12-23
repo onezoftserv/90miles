@@ -7,11 +7,11 @@
 [resource]
 script = ExtResource("1_background")
 description_es = "Pescaba de noche frente a Cojímar, arriba de una cámara de tractor. Conoce el agua como su casa, y la tierra le queda grande."
-description_en = "Fished at night off Cojímar, sitting on a tractor inner tube. Knows the water like his own house; dry land is more than he can handle."
+description_en = "Fished at night off Cojímar, sitting on a tractor inner tube. Knows the water like home; dry land is another matter."
 skill_summary_es = "Pesca: pesca más rápido y le va mejor con la nasa"
 skill_summary_en = "Fishing: faster catches, better luck at the trap"
-dare_es = "El Pescador todavía no ha visto la Yuma, y eso que sabe salar la pesca: comida que no pide candela."
-dare_en = "You've yet to see la Yuma as a Pescador, who can salt a catch: food that asks for no fire."
+dare_es = "{El Pescador|La Pescadora} todavía no ha visto la Yuma, y eso que sabe salar la pesca: comida que no pide candela."
+dare_en = "You've yet to see la Yuma as a {Pescador|Pescadora}, who can salt a catch: food that asks for no fire."
 portrait = ExtResource("portrait")
 icon = ExtResource("icon")
 skills = Array[int]([1])
@@ -19,11 +19,11 @@ starting_items = Dictionary[StringName, int]({
 &"fishing_line": 1
 })
 mania_es = "En tierra se desespera: lejos del agua se le va el ánimo."
-mania_en = "Gets restless ashore: away from the water his spirits drain."
+mania_en = "Restless ashore: far from the water, spirits drain."
 meter_drain_per_min = Dictionary[int, float]({
 5: 0.5
 })
 drain_away_from_water_tiles = 3
 id = &"pescador"
-name_es = "Pescador"
-name_en = "Pescador (fisherman)"
+name_es = "{Pescador|Pescadora}"
+name_en = "{Pescador|Pescadora} (fisher)"

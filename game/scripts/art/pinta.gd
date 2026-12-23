@@ -22,7 +22,7 @@ const CLOTHES: Dictionary[StringName, StringName] = {&"body_man": &"outfit_tee_s
 ## takes its place on the other body.
 const USUAL_HAIRS: Dictionary[StringName, Array] = {&"body_man": [&"hair_0", &"hair_3"], &"body_woman": [&"hair_6", &"hair_2"]}
 ## Rows of palette/skin_ramps.png: claro, trigueño, moreno.
-const SKIN_NAMES: PackedStringArray = ["Claro", "Trigueño", "Moreno"]
+const SKIN_NAMES: PackedStringArray = ["Clara", "Trigueña", "Morena"]
 ## The hairs a player may pick: the pack's eight, numbered in the picker. The companions' heads and
 ## the olive cap (worn by Yusnavy and Tomás, and read as a soldier's colour) stay theirs.
 const HAIRS: Array[StringName] = [&"hair_0", &"hair_1", &"hair_2", &"hair_3", &"hair_4", &"hair_5", &"hair_6", &"hair_7"]
@@ -122,6 +122,12 @@ static func _parts(raw: String) -> PackedStringArray:
 
 static func body_of(pinta: String) -> StringName:
 	return StringName(pinta.get_slice(SEPARATOR, 0)) if not look_of(pinta).is_empty() else &""
+
+
+## mijo-y-mija: whether `pinta` in look slot `slot` is a woman's; an empty one is the slot's own look.
+static func is_woman(pinta: String, slot: int = 0) -> bool:
+	var body: StringName = body_of(pinta)
+	return (body if not body.is_empty() else BodyArt.standard().look_for_slot(clampi(slot, 0, 3)).body_id) == BODIES[1]
 
 
 static func skin_of(pinta: String) -> int:

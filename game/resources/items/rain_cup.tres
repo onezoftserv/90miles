@@ -39,7 +39,7 @@ effects = Array[ExtResource("1_fh4b1")]([SubResource("Resource_nctcf"), SubResou
 [resource]
 script = ExtResource("3_uf41l")
 sprite = ExtResource("icon_rain_cup")
-description_es = "Agua dulce de la lluvia. Levanta a un compañero caído."
+description_es = "Agua dulce de la lluvia. Levanta a quien 'tá en el suelo."
 description_en = "Fresh rainwater. Gets a downed teammate back up."
 category = 0
 tags = Array[int]([1])

@@ -89,7 +89,7 @@ func choose(index: int) -> bool:
 static func label_of(choice: ChoiceData, locale: String) -> String:
 	if choice == null:
 		return ""
-	return choice.label_en if locale.begins_with("en") and not choice.label_en.is_empty() else choice.label_es
+	return Habla.both(choice.label_es, choice.label_en, locale)
 
 
 func choice_at(row: int) -> int:

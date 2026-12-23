@@ -3,8 +3,8 @@ extends VBoxContainer
 ## One teammate in the HUD's top-right list (ui-shell "HUD layout", "Teammate state word";
 ## hud-window-kit design D7, owner answer B1; el-tablero): a 104x20 block of two 10 px lines. The first
 ## line is a 6x6 chip in the teammate's clothing base colour and the teammate's name, whole (16 letters
-## fit); the second a 34x6 health bar on the Salud ramp and the state word ("Caído" and "Muerto" in the alert
-## red, "Desconectado" and "Sin señal" in grey). Brogue's sidebar gives every ally the player's health row and a state
+## fit); the second a 34x6 health bar on the Salud ramp and the state word ("Cayó" and "Murió" in the alert
+## red, "Sin conexión" and "Sin señal" in grey). Brogue's sidebar gives every ally the player's health row and a state
 ## line (`printMonsterInfo`); SPD's `HealthBar.level` rounds a sliver of health up to a whole pixel.
 ## la-travesia (ui-shell "Teammates show thirst"): the bar cell stacks two bars, health over a
 ## thinner thirst bar on the Sed ramp (34x6 over 34x4, sharing a 1 px line), from the thirst every
@@ -14,9 +14,9 @@ extends VBoxContainer
 ## The clothing ramps: row 0 the key ramp, row n + 1 look slot n; column 1 the base shade.
 const PLAYER_RAMPS: Texture2D = preload("res://assets/art/palette/player_ramps.png")
 const BASE_SHADE: int = 1
-## "Desconectado" in the kit's grey (#9badb7, 6.84:1 on the dark window).
+## "Sin conexión" in the kit's grey (#9badb7, 6.84:1 on the dark window).
 const DROPPED_COLOR: Color = Color(0.60784314, 0.67843137, 0.71764706)
-const DROPPED_WORD: String = "Desconectado"
+const DROPPED_WORD: String = "Sin conexión"
 ## me-estan-llamando: a teammate whose phone took them out of the game, in the same grey.
 const AWAY_WORD: String = "Al teléfono"
 ## amigo-sin-senal: a teammate whose client has gone quiet, in the same grey.
@@ -25,7 +25,7 @@ const SILENT_WORD: String = "Sin señal"
 const RESTING_WORD: String = "Descansa"
 ## donde-se-metio: the coast guard has them, or rowed them away; in the alert red, with the seconds until they
 ## are set ashore again when that is known ("Preso 54 s").
-const TAKEN_WORD: String = "Preso"
+const TAKEN_WORD: String = "{Preso|Presa}"
 
 static var _ramps: Image = null
 

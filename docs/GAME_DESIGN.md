@@ -94,7 +94,7 @@ What that means for one player starting full at dawn: thirst lasts 1.15 days (鈮
 - **The raft-site arrow** points at the raft site from the edge of the view while it is off screen.
 - **The hut note** on the sandbar, a sign left by an earlier balsero, says where Florida is, what the raft takes, and to set off at night or in a squall.
 - **The raft chip** (`la-travesia`) sits under the meters whenever the party has a raft, ashore and at sea: "Balsa 70/120", a pip per fitting (clavaz贸n, defensas, toldo) and a thin bar; cream, orange under 50 (the launch warns) and red under 30 (the launch is refused). At sea the crossing's strip leaves the integrity to it and shows only the leg's track.
-- **Teammates** sit top right, one block each: the name, a chip in their clothing colour, a small health bar over a thinner thirst bar (`la-travesia`) and their state ("Ca铆do", "Muerto", "Desconectado").
+- **Teammates** sit top right, one block each: the name, a chip in their clothing colour, a small health bar over a thinner thirst bar (`la-travesia`) and their state ("Cay贸", "Muri贸", "Sin conexi贸n").
 - **The strip** keeps its slots. Small digits give a stack's count or a tool's uses (orange on the last use), the number key shows only on the selected slot, a slot whose use would be refused now is dimmed, and the mouse gets a tooltip with the item and its verb. When something would not fit, the thing's own prompt says so before the press ("No te cabe: suelta algo.", "Pesa mucho: suelta algo."), and clean water from a well, a catcher or a still is drunk on the spot (`no-te-cabe`, 2026-12-22).
 
 ## 5. Weather and time
@@ -246,7 +246,7 @@ The human threat on the first two or three islands, fading as you head north. Pa
 
 ### Backgrounds
 
-Each player picks a background at the start (`oficio-cierto`, 2026-12-12: "Jugar solo" asks it before the run, and each player picks it in the lobby); it sets a small kit, a skill that grows with use, one recipe only it knows and one mild man铆a. The oficio window shows all four, and each line says only what the game does.
+Each player picks a background at the start (`oficio-cierto`, 2026-12-12: "Jugar a solas" asks it before the run, and each player picks it in the lobby); it sets a small kit, a skill that grows with use, one recipe only it knows and one mild man铆a. The oficio window shows all four, and each line says only what the game does.
 
 | Background | Starts with | Skill |
 | --- | --- | --- |

@@ -166,7 +166,7 @@ func step(delta: float) -> void:
 	if _wait_s > 0.0:
 		return
 	var line: DialogueLineData = _lines[0]
-	var text: String = line.text_in(CoopSession.locale_of(session()))
+	var text: String = line.text_in(CoopSession.locale_of(session()), false, reader.is_woman())
 	var by_player: bool = line.speaker_id == PLAYER_SPEAKER
 	if by_player:
 		# Another line over the reader (a meter's, the tide's) has its time first.

@@ -39,7 +39,7 @@ func test_a_solo_run_in_english_and_back_to_spanish_from_the_run_menu() -> void:
 	var title := shell.screen as TitleScreen
 	var solo_button: Button = null
 	for button: Button in title.buttons():
-		if button.text == "Jugar solo":
+		if button.text == "Jugar a solas":
 			solo_button = button
 	assert_not_null(solo_button)
 	assert_eq(solo_button.atr(solo_button.text), "Play solo", "the title draws in English")
