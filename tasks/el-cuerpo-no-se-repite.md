@@ -1,2 +1,0 @@
-## 7. Milestone E
-- [x] `el-cuerpo-no-se-repite`: what a body says of the sun, thirst, tiredness and its wounds goes on where the last run left it (2026-12-23). It was picked by the run's seed, so a third of these lines had also been read in the run before, and a second burn in one run was said in the very same words. The host's profile now says where each set starts, for every screen; 67 more lines; a run left for later or given up was read all the same, and a friend who joins late reads the same words.

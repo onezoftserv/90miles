@@ -61,6 +61,7 @@ min_distance_tiles = 10
 anchor_terrain = Array[int]([7])
 anchor_min_water_tiles = 5
 shade_tiles = 1
+inside = Array[Rect2i]([Rect2i(-2, -4, 5, 3), Rect2i(-1, -5, 4, 1)])
 stands = true
 rows_behind = 3
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cups"), SubResource("Resource_cocos")])

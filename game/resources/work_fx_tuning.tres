@@ -72,6 +72,8 @@ script = ExtResource("2_row")
 id = &"bench"
 prompt_ids = Array[StringName]([&"bench_craft"])
 colours = PackedColorArray(0.560784, 0.337255, 0.231373, 1, 0.85098, 0.627451, 0.4, 1, 0.4, 0.223529, 0.192157, 1)
+sound_id = &"bench_tap"
+phrase = Array[StringName]([&"bench_tap", &"bench_tap", &"bench_rasp", &"bench_rasp", &"bench_tap", &"bench_tap", &"bench_tap", &"bench_rasp"])
 
 [resource]
 script = ExtResource("1_tuning")

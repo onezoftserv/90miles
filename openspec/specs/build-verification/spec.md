@@ -36,7 +36,7 @@ Unit tests SHALL run headless from the command line and exit non-zero when any t
 - **THEN** it exits with a non-zero code and names the failing test
 
 ### Requirement: Continuous integration gate
-Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails. A pull request whose every changed file is a document (under `docs/`, `openspec/` or `tasks/`, or a Markdown file at the top of the repository) SHALL run the import, the smoke run and the tool tests and MAY skip the unit tests and the co-op full run; a pull request that changes any other file, and every push to `main`, SHALL skip nothing.
+Every push to `main` and every pull request SHALL run the import, the smoke run and the unit tests on Linux, and the check SHALL fail if any of them fails. A pull request whose every changed file is a document (under `docs/`, `openspec/` or `tasks/`, or a Markdown file at the top of the repository) SHALL run the import, the smoke run and the tool tests and MAY skip the unit tests and the co-op full run; a pull request that changes any other file, and every push to `main`, SHALL skip nothing. No job SHALL wait for another job to end, so that a run joins the queue for runners once.
 
 #### Scenario: Passing change
 - **WHEN** a pull request whose smoke run and tests pass is opened
@@ -48,7 +48,7 @@ Every push to `main` and every pull request SHALL run the import, the smoke run 
 
 #### Scenario: Documents only
 - **WHEN** a pull request changes only `TASKS.md` and files under `openspec/`
-- **THEN** the import, the smoke run and the tool tests run, the unit tests and the co-op run are skipped, and the CI check reports the result of what ran
+- **THEN** the import, the smoke run and the tool tests run, the jobs of the unit tests and the co-op run end without running them, and the CI check reports the result of what ran
 
 #### Scenario: One script among the documents
 - **WHEN** a pull request changes ten files under `docs/` and one script under `game/`, or moves a script from `game/` to `docs/`
@@ -57,6 +57,10 @@ Every push to `main` and every pull request SHALL run the import, the smoke run 
 #### Scenario: Nobody could tell what changed
 - **WHEN** the list of changed files cannot be read
 - **THEN** the unit tests run, or the CI check reports failure
+
+#### Scenario: A full queue
+- **WHEN** a pull request is pushed while every runner is busy
+- **THEN** all of its jobs are waiting from that moment, and each shows on the pull request
 
 ### Requirement: Pinned engine version
 The project SHALL declare the engine version it targets, and CI SHALL run that exact engine release.
@@ -285,3 +289,123 @@ The project SHALL have a check, run by hand, that plays a whole run with exactly
 - **GIVEN** an install with no settings
 - **WHEN** the check is played
 - **THEN** it writes a name, turns the options on, crosses the islands and comes back to the title, and its report lists what got in the way
+
+### Requirement: A copy for an Android phone
+The build tool SHALL make an Android program from a commit, with the same version as the Windows copy of that commit, a code that grows with each commit of main and is never higher in a copy made off main, and a signature made with a key given from outside. No key SHALL be in the repository. A copy made to be tried SHALL say on screen how fast it goes and the last error, if there was one.
+
+#### Scenario: No key
+- **WHEN** the copy is asked for and no key is given
+- **THEN** it is refused and says what is missing
+
+#### Scenario: From a branch to main
+- **GIVEN** a phone with a copy made from a branch, whose commits reach main as one
+- **WHEN** the next copy of main is opened on it
+- **THEN** the phone takes it over the old one and the run is still there
+
+### Requirement: The Android program is played
+A pull request that touches what only a phone uses SHALL have the program built, installed on an emulated phone and played by fingers: the title, a name written with the phone's keyboard, a run, the back gesture, leaving the app and returning, and going on with the run after the phone ended it. A name not written, a stick that walks nobody, a run that is lost, and any script or engine error SHALL fail it. Other pull requests SHALL NOT wait for it.
+
+#### Scenario: Another kind of change
+- **WHEN** a pull request changes an island
+- **THEN** no Android program is built
+
+### Requirement: What the copy says of itself
+The zip SHALL hold, beside the program, LEAME.txt (how to play) and LICENCIA.txt (what a player may do with the copy), and a LICENCIAS folder with the credits as a text in both languages, written from the data the credits screen shows, each font's licence and the engine's. It SHALL hold no working note of the repository.
+
+#### Scenario: What the folder holds
+- **WHEN** the zip is opened
+- **THEN** beside the program there are LEAME.txt and LICENCIA.txt, and in LICENCIAS the credits, one file for each font and Godot's
+
+#### Scenario: A licence and its address
+- **WHEN** the credits text is read
+- **THEN** each entry has its author, its licence with its address, its page and whether 90 Millas changed it
+
+### Requirement: What a failed run leaves behind
+The exported game SHALL write to its log, line by line and at once, the version, the language and the computer as it opens; each screen, island and crossing; how the run stands once a minute; and a last line as it closes. An error of the engine SHALL name the line of ours that caused it. The log SHALL hold no name and no address that the game wrote.
+
+#### Scenario: Killed in the middle of a run
+- **GIVEN** the program out of the zip, in a solo run
+- **WHEN** it is killed
+- **THEN** its log ends with a line that names the run's seed and its island, and the next launch's report holds it
+
+#### Scenario: The copy says how to tell
+- **WHEN** LEAME.txt is read
+- **THEN** it names "Contar un fallo" and, for a game that does not open, the folder of the log
+
+### Requirement: Hosting is played on the emulated phone
+The check that plays the Android program SHALL also host a game there. A lobby that does not open, a phone that does not say its networks, an invitation that opens no menu for sending, and a lobby that is not there after it SHALL fail it.
+
+#### Scenario: The menu for sending does not open
+- **WHEN** the check presses "Mandar invitación" and the window on top is still the game
+- **THEN** the check fails and says so
+
+### Requirement: A release is opened as a stranger would
+The Build workflow SHALL open the Windows zip on a clean Windows machine with Explorer, the keyboard and the mouse alone: marked as downloaded, extracted into a folder whose name has a space and accents, opened for the first time on each usual size of screen, played alone, hosted from, opened again the day after, and thrown away. It SHALL keep a picture of each step to be looked at by a person, and SHALL fail when a step that can be measured goes wrong.
+
+#### Scenario: A person alone
+- **GIVEN** the zip and exactly 1 player, with no other computer
+- **WHEN** they choose English, write a name with an accent, start a run and close it with the X
+- **THEN** the name and the language are kept, the game opened no connection and no port, and the next launch offers to go on
+
+#### Scenario: Thrown away
+- **WHEN** the game is closed and its folder deleted
+- **THEN** nothing holds the folder, and what stays is only the game's folder of saves, which LEAME.txt names
+
+#### Scenario: A menu that changed
+- **GIVEN** a pull request that adds a button to the title or the lobby
+- **WHEN** its tests run
+- **THEN** they press the rehearsal's own keys in the game with 1 player and fail if those lead somewhere else, so the rehearsal is not found broken on the day of a release
+
+#### Scenario: The copy says what Windows may do
+- **WHEN** LEAME.txt is read
+- **THEN** it names the warning and the buttons to press, Smart App Control, F11, and how to remove the game
+
+### Requirement: The copy for Google Play
+`tools/build/build.py --for android-store` SHALL write one signed App Bundle of the last commit, with the version and code an APK of that commit has, for phones of 64 and of 32 bits. It SHALL refuse a bundle that lacks a library, does not fit memory pages of 16 KB, asks for a permission that the export settings do not, is a debug copy or is signed by nobody. The owner's key SHALL be read only by a run started by hand, and no key SHALL be in the repository.
+
+#### Scenario: A pull request changes the export settings
+- **WHEN** the workflow makes the bundle with a key thrown away afterwards
+- **THEN** the bundle passes the same reading as one for the store, and the owner's key was not read
+
+#### Scenario: A library brings a permission
+- **GIVEN** a library whose manifest asks to read the phone's state
+- **WHEN** the bundle is made
+- **THEN** the build stops and names that permission
+
+### Requirement: A copy for old phones
+`tools/build/build.py --for android-32` SHALL write the APK for a phone whose Android is of 32 bits, with the same package, version and key as the one of 64 bits, so that the two are one game to a player.
+
+#### Scenario: A cheap phone
+- **GIVEN** exactly 1 player with a phone that refuses the copy of 64 bits
+- **WHEN** they install the one of 32 bits
+- **THEN** it is the same version, and plays alone with no network
+
+### Requirement: The player's guide travels with the copy
+The zip SHALL carry the player's guide in Spanish (`GUIA.txt`) and in English (`GUIDE.txt`), as plain text made from `docs/release/guide.es.md` and `guide.en.md` when the copy is built. Both SHALL say the same things in the same order, tell no surprise of the run, and quote the menus with the words each language shows. One player offline SHALL find what they need without reading the part about friends.
+
+#### Scenario: The zip opens on a computer with only Notepad
+- **WHEN** a copy is built and its zip is opened
+- **THEN** `GUIA.txt` and `GUIDE.txt` lie beside `LEAME.txt`, with Windows line ends, no Markdown marks and no line over 92 letters
+
+#### Scenario: A button is renamed
+- **WHEN** a menu's text that the guide quotes changes in either language
+- **THEN** the build tools' tests fail and name the words that no menu says any more
+
+### Requirement: Only a green pull request is called ready
+The check a developer runs just before merging a pull request SHALL read the pull request's own checks and SHALL call it ready only when every job of the CI workflow is there and has passed, the unit tests and the co-op run really ran in theirs, and no other check of it has failed or is still running. A pull request of documents alone needs the job that runs for every change, and none of its other checks failed or running.
+
+#### Scenario: Every job green
+- **WHEN** the check is run on a pull request that works with main and whose jobs have all passed
+- **THEN** it says that the pull request can be merged now
+
+#### Scenario: One job missing
+- **WHEN** one of the unit test jobs was cancelled, failed, is still waiting or never started
+- **THEN** the check names it, does not call the pull request ready and ends with a failure
+
+#### Scenario: Green, and nothing ran
+- **WHEN** a pull request changes code and the newest unit test jobs of its commit are green because that run saw documents alone (it was run against the branch below it)
+- **THEN** the check says that they are green without running their tests, does not call the pull request ready and ends with a failure
+
+#### Scenario: GitHub does not answer
+- **WHEN** the pull request's checks cannot be read
+- **THEN** the check says so and ends with a failure

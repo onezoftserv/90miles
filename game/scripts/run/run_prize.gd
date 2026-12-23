@@ -20,14 +20,22 @@ const PLANTS_KEPT: String = "La próxima vez no hay quien te haga el cuento."
 const RECIPE: String = "Aprendiste a hacer: %s."
 const RECIPE_KEPT: String = "Eso no se olvida ni con ron."
 const SIGHTS: String = "Primera vez en: %s."
+## lo-que-te-falta: the count's own words change by thirds of the way, so the same line is not read run after run.
 const SIGHTS_KEPT: String = "Van %d de %d. Y todavía queda mar por ver."
+const SIGHTS_MANY: String = "Van %d de %d. Ya sabes más que el mapa de la escuela."
+const SIGHTS_MOST: String = "Van %d de %d. Los que faltan se 'tán escondiendo de ti."
 const SIGHTS_ALL: String = "Ya no te queda cayo por pisar."
 ## lo-visto: the first time off a cay some other way than the raft.
 const WAYS: String = "Otra manera de salir: %s."
 const WAYS_KEPT: String = "Van %d de %d. La balsa 'tá celosa."
+const WAYS_MANY: String = "Van %d de %d. La balsa ya ni pregunta a qué hora llegas."
+const WAYS_MOST: String = "Van %d de %d. La balsa ya 'tá saliendo con otra gente."
 const WAYS_ALL: String = "Ya saliste de to' las maneras. Na' más te falta la visa."
 const PEOPLE: String = "Gente nueva: %s."
-const PEOPLE_KEPT: String = "Se van a acordar de ti, pa' bien o pa' mal."
+const PEOPLE_KEPT: String = "Llevas %d de %d. Se van a acordar de ti, pa' bien o pa' mal."
+const PEOPLE_MANY: String = "Llevas %d de %d. Ya hay quien pregunta por ti en los cayos."
+const PEOPLE_MOST: String = "Llevas %d de %d. Conoces a más gente que el cartero."
+const PEOPLE_ALL: String = "Ya conoces a to' el mundo. Ahora te toca colar el café."
 ## antes-de-zarpar: the first landing with an oficio.
 const LANDED_AS: String = "Primera llegada de %s."
 ## cada-oficio-cumple: the same for a player who had died before the party landed.
@@ -49,6 +57,8 @@ var icon: Texture2D = null
 var first_sight: Sight = null
 ## cada-oficio-cumple: of a landing this peer's player did not live to see.
 var without: bool = false
+## recien-llegao: it is the last of its kind: every cay, every way off, everybody met, a landing with every oficio.
+var completes: bool = false
 
 
 ## "Recuerdo nuevo: Nudo del pescador."
@@ -82,6 +92,8 @@ static func landed_as(data: BackgroundData, left: int, died: bool = false) -> Ru
 	var words: String = Habla.t(LANDED_LEFT) % left if left > 1 else Habla.t(LANDED_LEFT_ONE if left == 1 else LANDED_LEFT_NONE)
 	var made := _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
 	made.without = died
+	# Nobody cheers over a death: the last of its kind is a small prize for whoever did not live to see it.
+	made.completes = left <= 0 and not died
 	return made
 
 
@@ -121,33 +133,48 @@ static func recipes(ids: PackedStringArray) -> RunPrize:
 ## The cays `seen_now` for the first time, in one prize, with how many there are `of` all (LoVisto.count, this
 ## run's counted); null for none.
 static func sights(seen_now: Array[Sight], of: Vector2i) -> RunPrize:
-	return _first_times(Kind.SIGHTS, &"sights", seen_now, of, SIGHTS_KEPT, SIGHTS_ALL)
+	return _first_times(Kind.SIGHTS, &"sights", seen_now, of, [SIGHTS_KEPT, SIGHTS_MANY, SIGHTS_MOST, SIGHTS_ALL])
 
 
 ## lo-visto: the ways off used for the first time, the same.
 static func ways(used_now: Array[Sight], of: Vector2i) -> RunPrize:
-	return _first_times(Kind.WAYS, &"ways", used_now, of, WAYS_KEPT, WAYS_ALL)
+	return _first_times(Kind.WAYS, &"ways", used_now, of, [WAYS_KEPT, WAYS_MANY, WAYS_MOST, WAYS_ALL])
 
 
-static func _first_times(of_kind: Kind, id_made: StringName, sights_new: Array[Sight], of: Vector2i, kept: String, all: String) -> RunPrize:
+## lo-que-te-falta: `of.x` of `of.y` in the words that go with it: `lines` holds the one of each third of the way,
+## with both numbers, and last the one for all of them, with none.
+static func how_many(of: Vector2i, lines: Array[String]) -> String:
+	if of.x >= of.y:
+		return Habla.t(lines[-1])
+	@warning_ignore("integer_division")
+	return Habla.t(lines[of.x * (lines.size() - 1) / of.y]) % [of.x, of.y]
+
+
+static func _first_times(of_kind: Kind, id_made: StringName, sights_new: Array[Sight], of: Vector2i, lines: Array[String]) -> RunPrize:
 	var names := PackedStringArray()
 	for sight: Sight in sights_new:
 		names.append(LoVisto.mid_sentence(sight.name))
 	if names.is_empty():
 		return null
-	var made := _make(of_kind, id_made, ", ".join(names), Habla.t(all) if of.x >= of.y else Habla.t(kept) % [of.x, of.y], null)
+	var made := _make(of_kind, id_made, ", ".join(names), how_many(of, lines), null)
+	made.completes = of.x >= of.y
 	made.first_sight = sights_new[0]
 	return made
 
 
-## The people `ids` met for the first time, in one prize; null for none.
-static func people(ids: Array[StringName]) -> RunPrize:
+## The people `ids` met for the first time, in one prize, with how many there are `of` all (LoVisto.people, this run's
+## counted); null for none.
+static func people(ids: Array[StringName], of: Vector2i) -> RunPrize:
 	var names := PackedStringArray()
 	for npc: StringName in ids:
 		var data := GameState.content.get_entry(&"npcs", npc) as NpcData
 		if data != null:
 			names.append(Habla.field(data, "name"))
-	return _make(Kind.PEOPLE, &"people", ", ".join(names), Habla.t(PEOPLE_KEPT), null) if not names.is_empty() else null
+	if names.is_empty():
+		return null
+	var made := _make(Kind.PEOPLE, &"people", ", ".join(names), how_many(of, [PEOPLE_KEPT, PEOPLE_MANY, PEOPLE_MOST, PEOPLE_ALL]), null)
+	made.completes = of.x >= of.y
+	return made
 
 
 static func _items(of_kind: Kind, ids: PackedStringArray, kept: String) -> RunPrize:

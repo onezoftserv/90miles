@@ -294,8 +294,8 @@ func test_what_is_made_fills_on_the_bench_and_flies_to_the_hands() -> void:
 	assert_true(me.crafter.start(recipe, bench))
 	var takes_s: float = me.crafter.bench_time_s()
 	var ticked: Array[StringName] = []
-	fx.ticked_silent.connect(func(_at: Vector2, material: StringName) -> void: ticked.append(material))
-	fx.ticked.connect(func(_at: Vector2, _material: StringName) -> void: fail_test("the work radio is not told of it"))
+	# a-su-tiempo: it is heard now, so the work radio is told of it as of any other work.
+	fx.ticked.connect(func(_at: Vector2, material: StringName) -> void: ticked.append(material))
 	var rows: Array[int] = []
 	for i: int in 4:
 		for beat: int in roundi(takes_s * 0.2 / WORK_STEP_S):

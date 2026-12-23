@@ -597,6 +597,9 @@ static func _check_set_pieces(catalog: ContentCatalog, where: String, data: Cont
 				errors.append("%s: choice %s has no words (label_es)" % [where, choice.id])
 			if not choice.needs.is_empty() and choice.refusal_es.strip_edges().is_empty():
 				errors.append("%s: choice %s has needs but no refusal (refusal_es)" % [where, choice.id])
+			# lo-callado: what its place is heard making as it is taken.
+			if not choice.outcome_sound_id.is_empty() and not _sound_in_bank(choice.outcome_sound_id):
+				errors.append("%s: choice %s's sound %s is not in the sound bank" % [where, choice.id, choice.outcome_sound_id])
 			for effect: EffectData in choice.effects:
 				if effect != null and effect.kind == EffectData.Kind.LAY_VESSEL:
 					errors.append_array(_check_lay_vessel(catalog, "%s: choice %s" % [where, choice.id], effect))

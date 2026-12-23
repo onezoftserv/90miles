@@ -105,21 +105,19 @@ func test_a_stop_is_a_far_shape_until_the_raft_gets_there() -> void:
 func test_each_line_about_the_next_run_has_its_mark() -> void:
 	var made := _run(20)
 	made.unsaved = true
-	made.ending_name = "Solo"
-	made.endings_seen = 1
-	made.endings_total = 6
 	made.points_earned = 2
 	made.points_banked = 4
 	made.carried = "Pesca 1"
-	made.closest = "Pa' la próxima: algo."
 	var marks: Array[StringName] = []
 	for line: String in SummaryScreen.won_lines(made):
 		marks.append(SummaryScreen.mark_of(line, made))
-	assert_eq(marks, [&"unsaved", &"ending", &"points", &"learned", &"sea", &"next"] as Array[StringName])
+	assert_eq(marks, [&"unsaved", &"points", &"learned", &"sea"] as Array[StringName])
 	for full: bool in [true, false]:
 		made.points_full = full
 		made.points_spent = not full
-		assert_eq(SummaryScreen.mark_of(SummaryScreen.won_lines(made)[2], made), &"points")
+		assert_eq(SummaryScreen.mark_of(SummaryScreen.won_lines(made)[1], made), &"points")
+	made.points_open_raft = true
+	assert_eq(SummaryScreen.mark_of(SummaryScreen.won_lines(made)[1], made), &"points", "what they buy for the raft too")
 	var screen := _screen(made)
 	assert_eq(screen.experiencia_lines(), SummaryScreen.won_lines(made), "every line is said, in order")
 

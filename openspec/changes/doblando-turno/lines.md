@@ -13,10 +13,10 @@ Over the head, once each, as every line of one's own (`voz_propia.tres`), but fo
 | When | Español | English |
 | --- | --- | --- |
 | First cap put on | Una gorra, y ya trabajo aquí. Nunca me habían dado un puesto tan rápido. | A cap, and now I work here. I've never been hired this fast. |
-| First errand | Llevo un minuto en el puesto y ya me hacen falta vacaciones. | One minute on the job and I already need a vacation. |
-| First tip | Una propina. Que no se entere mi médico, que cuelga la bata y viene. | A tip. Don't tell my doctor, or he'll hang up his white coat and come. |
+| First errand | Llevo un minuto con la gorra y ya hago más falta aquí que en mi casa. | One minute in this cap and they already need me more than they do at home. |
+| First tip | Una propina. Que no se entere mi médico, que cuelga la bata y viene. | A tip. If my doctor finds out, he'll hang up the white coat and take my job. |
 | The picture is taken | Tiré la foto y me bañé. Eso también es trabajo. | I took the picture and went for a swim. That counts as work. |
-| The coffee is spilled | Se me botó el café. Esto sí es una tragedia nacional. | I spilled the coffee. Now that's a national tragedy. |
+| The coffee is spilled | Se me botó el café. Si se enteran en el barrio, me tengo que mudar. | I spilled the coffee. If they hear about this back home, I'll have to move. |
 | The boats are counted * | Seis. La siete no pedalea: esa es de otra empresa. | Six. Number seven has no pedals. Must be the competition's. |
 | Asked where they are visiting from * | De cerquita. El español lo practico en casa. | From nearby. I practice my Spanish at home. |
 | Landing on the storm key's resort with the cap on | Con esta gorra, el personal soy yo. Y aquí tampoco pagan. | In this cap, I'm the whole staff. And they don't pay here either. |
@@ -29,11 +29,11 @@ Over the head, once each, as every line of one's own (`voz_propia.tres`), but fo
 | hello by day | The same, by day | ¡Buenas! ¿Doblando turno? Yo llevo doblao desde el ochenta y nueve. | Hey there! Pulling a double? I've been on a double since eighty-nine. |
 | crouch | They crouch in the open | ¿Se te perdió algo? Si es el sueldo, yo también lo 'toy buscando. | Lost something? If it's your paycheck, I'm looking for mine too. |
 | errand | By day: an errand of a guest's whose time is up | Te 'tán llamando hace rato. Aquí el huésped siempre tiene razón, y sed. | They've been calling you for a while. The guest is always right, and thirsty. |
-| errand, his own | By night: an errand of his whose time is up | Yo te lo pedí bajito, pero te lo pedí. La rodilla me lo recuerda. | I asked you quietly, but I did ask. My knee keeps reminding me. |
-| again | The same player within a minute | ¿Tú otra vez? Con lo que nos pagan, una vez al día basta. | You again? On what they pay us, once a day is plenty. |
+| errand, his own | By night: an errand of his whose time is up | Por lo que te pedí yo no te apuro. La que pregunta es la rodilla. | About that favor: I'm not rushing you. It's my knee that's asking. |
+| again | The same player within a minute | ¿Tú otra vez? Regaños doy uno por turno, y ya tú cogiste el tuyo. | You again? I only give out one scolding a shift, and you've had yours. |
 | third | A third time over an errand, within a minute of the second: he walks you out at once. A third crouch gets `again` and its 3 s | Tres veces ya es horario extra. Dale, que te acompaño a la parada. | Three times is overtime. Come on, I'll walk you to the stop. |
-| truth | A press on him while he is asking | Se agradece la franqueza. Dale, y por el camino me cuentas. | I appreciate the honesty. Come on, you can tell me on the way. |
-| right | It no longer shows | Así mismo. Dale. | That's the way. Carry on. |
+| truth | A press on him while he is asking | ¿Que no trabajas aquí? ¡Con lo bien que ibas! Dale, y por el camino me cuentas. | You don't work here? And you were doing so well! Come on, tell me on the way. |
+| right | It no longer shows | Así mismo. Dale. | There you go. Back to it. |
 | game | To a guest (usted) who left the pool game halfway | ¿Se nos va? Si todavía no han dicho quién perdió. | Leaving us? They haven't even said who lost. |
 | goodbye | At the stop, to a cap | Hasta mañana, o cuando llegue mañana. | See you tomorrow. Or whenever tomorrow gets here. |
 | conga | He sets off with the conga behind him, once a night | Yo no bailo. Yo voy delante. | I'm not dancing. I just happen to be in front. |
@@ -50,10 +50,10 @@ What he asks for by night, and what he says when it is done. A story an errand, 
 | --- | --- | --- |
 | the tap | ¿Me cierras la pila de atrás? Gotea, y yo la oigo en la rodilla. | Would you turn off the tap out back? It drips, and I hear it in my knee. |
 | the light | ¿Me apagas la luz del bufé? Los mosquitos se creen que abrimos. | Would you turn off the buffet light? The mosquitoes think we're open. |
-| the towel | ¿Me tiendes una toalla? Con el rocío, las pobres amanecen pidiendo toalla. | Hang up a towel for me? With this dew, the poor things wake up needing one. |
+| the towel | ¿Me tiendes una toalla? Con el rocío, las pobres amanecen pidiendo toalla. | Hang up a towel for me? With this dew, the poor things wake up needing a towel. |
 | time's up | ¿Y lo que te pedí? Si se te olvidó, dímelo, que a mí también. | What about that thing I asked for? If you forgot, say so. So did I. |
 | thanks 1 | Gracias. Yo cuidé un almacén vacío once años. Nunca faltó na'. | Thanks. I guarded an empty warehouse eleven years. Nothing ever went missing. |
-| thanks 2 | Gracias. Yo conté veintiséis palmas. Las que se fueron, ni un coco mandan. | Thanks. I counted twenty-six palms. The ones that left never send a coconut. |
+| thanks 2 | Gracias. Yo conté veintiséis palmas. Las que se fueron, ni un coco mandan. | Thanks. I counted twenty-six palms. Not one that left ever sent a coconut home. |
 | thanks 3 | Gracias. Una vez se me perdió un huésped. Tres días. 'Taba en una cola. | Thanks. I lost a guest once, for three days. He was standing in line. |
 | no more stories | Gracias. Cuentos no me quedan. Mañana seguro me pasa otro. | Thanks. I'm out of stories. Something's bound to happen to me tomorrow. |
 
@@ -69,10 +69,10 @@ Coffee.
 
 | | When | Español | English |
 | --- | --- | --- | --- |
-| crouch | Crouching in his sight | ¡Oye, arriba! Que en cuclillas no pagan. De pie tampoco, pero se ve mejor. | Hey, up! Nobody gets paid to crouch. Or to stand, but it looks better. |
+| crouch | Crouching in his sight | ¡Oye, arriba! Así de bajito na' más anda el cangrejo, y no es de plantilla. | Hey, up! Only the crabs get that low around here, and they're not on staff. |
 | errand | An errand whose time is up | ¡Te 'tán llamando! Yo salvo gente, pero de eso no te salvo. | They're calling you! I save people, but I can't save you from that. |
-| again | The same player within a minute | ¿Tú otra vez? Le voy a gastar el pito a la empresa. | You again? I'm going to wear out the company whistle. |
-| right | It no longer shows | Eso es. Dale, sigue. | That's it. Carry on. |
+| again | The same player within a minute | ¿De nuevo? De tanto pitar me falta el aire, y el que salva aquí soy yo. | Again? I'm out of breath from this whistle, and I'm the one doing the rescuing. |
+| right | It no longer shows | Eso es. Dale, sigue. | That's it. Keep it moving. |
 | game | To a guest (usted) who left the pool game halfway | ¿Y el juego? Vuelva, vuelva, que sin usted no hay a quién aplaudir. | What about the game? Go on back. Without you, there's nobody to clap for. |
 
 When the seconds are up he calls Evelio with the words of part 2.
@@ -81,13 +81,13 @@ When the seconds are up he calls Evelio with the words of part 2.
 
 | | When | Español | English |
 | --- | --- | --- | --- |
-| ice | From the pool | ¡Oye, gorra! Un vaso de hielo, por favor. Y si hay, con algo. | Hey, Staff! A glass of ice, please. With something in it, if there's something. |
+| ice | From the pool | ¡Oye, gorra! Un vaso de hielo, por favor. Y si hay, con algo. | Hey, Staff! A glass of ice, please. With something in it, if you have anything. |
 | ice, in time | It has not melted | ¡Hielo de verdad! Le voy a mandar una foto a mi mamá. | Real ice! I'm sending my mom a picture. |
 | ice, late | It has | Esto es agua. Pero fue hielo: se le respeta la trayectoria. | This is water. But it was ice once. You have to respect the résumé. |
 | towel | From the pool | ¡Oye, gorra! ¿Me traes una toalla? La mía está guardando una silla. | Hey, Staff! Could you bring me a towel? Mine's busy saving a chair. |
 | towel, done | | Gracias. Con dos ya puedo guardar dos sillas. | Thanks. With two, I can save two chairs. |
 | time's up | Nobody came | ¿Y lo mío? ¡Que yo me voy el domingo! | Did you forget me? I fly home on Sunday! |
-| no more tips | Once the four tips of the stay are gone | Gracias. Propina no me queda, pero sales en la encuesta. | Thanks. I'm out of tips, but you'll be in the survey. |
+| no more tips | Once the four tips of the stay are gone | Gracias. Propina no me queda, pero sales en la encuesta. | Thanks. I'm out of tips, but I'll mention you in the survey. |
 
 Doreen, who wants a picture. She speaks as in part 2.
 
@@ -115,19 +115,19 @@ To a cap he never says `hook again` nor `signed`, which are usted: he says `hook
 
 | | When | Español | English |
 | --- | --- | --- | --- |
-| plate | A press when there is neither ice nor coffee to give them | El personal come en la cocina, mi vida. Y en la cocina na' más hay personal. | Staff eats in the kitchen, sweetheart. And all there is in the kitchen is staff. |
-| ice | She fills the glass | Corre, mi vida: aquí es hielo, a mitad de camino es agua y allá es un cuento. | Run, sweetheart: here it's ice, halfway it's water, and out there it's a story. |
+| plate | A press when there is neither ice nor coffee to give them | El personal come en el comedor obrero, mi vida. Y allí na' más hay obreros. | Staff eats in the staff cafeteria, sweetheart. And all it's got is staff. |
+| ice | She fills the glass | Corre, mi vida: aquí es hielo, a mitad de camino es agua y allá es un cuento. | Run, sweetheart: here it's ice, halfway it's water, and out there it's a rumor. |
 | coffee | A press with no errand, once a stay | Un buchito pa' Evelio, que no duerme. Sin correr, que se bota y no hay otro. | A sip for Evelio, who never sleeps. No running: spill it and there's no more. |
 
 ## 7. Zenaida
 
 | | When | Español | English |
 | --- | --- | --- | --- |
-| caps | First talk, once a run, right after the wristband or the word that there are none left, at any hour | En el lobby cuelgan las gorras. Con gorra nadie te mira: na' más te piden cosas. | The caps hang in the lobby. In a cap nobody looks at you. They just want things. |
+| caps | First talk, once a run, right after the wristband or the word that there are none left, at any hour | En el lobby cuelgan las gorras. Con gorra nadie te mira: na' más te piden cosas. | There are caps in the lobby. Put one on and nobody looks at you. They just want things. |
 | cap on | First talk with a cap on | Te queda bien. Ojo, que a mí me la dieron por un verano, y mira. | It suits you. Watch out, though: mine was only for the summer, and look at me. |
 | coffee | By day, a cap on, and the cup still at the counter | Migdalia tiene café guardao. A Evelio le hace más falta que la linterna. | Migdalia's got some coffee put away. Evelio needs it more than he needs his lantern. |
-| show, magician | From nine to midnight at a hotel with the magician; `show` is the next one | Hoy toca mago. Si pide a alguien, sube: Evelio no mira a la gente, mira el truco. | It's magician night. If he wants somebody, go up: Evelio only watches for the trick. |
-| show, conga | The same, with the conga, in place of `show` | Hoy hay conga. A las diez y a las once baja a los botes: métete, que ahí nadie mira. | Conga tonight. At ten and at eleven it goes down to the boats. Get in it: nobody looks. |
+| show, magician | From nine to midnight at a hotel with the magician; `show` is the next one | Hoy toca mago. Si pide a alguien, sube: Evelio no mira a la gente, mira el truco. | It's magician night. If he wants a volunteer, go up: Evelio only watches the trick. |
+| show, conga | The same, with the conga, in place of `show` | Hoy hay conga. A las diez y a las once baja a los botes: métete, que ahí nadie mira. | Conga tonight. At ten and eleven it goes down to the boats. Join in: nobody looks twice. |
 
 In her first talk by night the word about the caps takes the place of the one about the buffet (`se-te-nota`, section 5), which waits for the next talk.
 
@@ -145,7 +145,7 @@ Through a megaphone, aloud.
 | down | A call | ¡Abajo! | Crouch! |
 | out | They miss a call | ¡Fuera! ¡Un aplauso! Aquí con el intento ya se cumple. | You're out! Big hand, everybody! Around here, a good try meets the quota. |
 | won | The first of a stay | ¡Ganaste! Y la sorpresa es... ¡que apareció ron! | You win! And the surprise is... we actually found some rum! |
-| won, again | From the second on | ¡Ganaste! Ron no queda. Queda el orgullo, que ese no da resaca. | You win! The rum's gone. You get the pride, and pride has no hangover. |
+| won, again | From the second on | ¡Ganaste! Ron no queda. Queda el orgullo, que ese no da resaca. | You win! The rum's gone. You get pride, and pride won't give you a hangover. |
 | nobody | It is over and nobody has won, or nobody stayed for the first call | Ganó la piscina. Lleva invicta desde que la llenaron. | The pool wins. It's been undefeated since they filled it. |
 | leaving | They go farther than 9 tiles before the end | ¡Se nos va una estrella! ¡Que alguien la aguante! | We're losing a star! Somebody grab that star! |
 
@@ -156,7 +156,7 @@ The trio keeps the words of part 1, and has these besides.
 | When | Español | English |
 | --- | --- | --- |
 | Somebody plays the maracas by the stage | ¡Mira quién trajo maracas! ¡Ahora sí somos un trío de cuatro! | Look who brought maracas! Now we're a real trio of four! |
-| Somebody blows the conch horn there | ¡Eso no es un instrumento! ¡Pero suena! ¡Ya somos un trío de cuatro! | That's no instrument! But it makes a noise! Now we're a trio of four! |
+| Somebody blows the conch horn there | ¡Eso no es un instrumento! ¡Pero suena! ¡Y entra a tiempo, no como otros! | That's no instrument! But it makes a noise! And it's on time, unlike some! |
 | The maracas, and it is the Músico | ¡Esas maracas yo las conozco! ¡Nos debes un refresco! | I'd know those maracas anywhere! You owe us a soda! |
 
 The Great Pepín, magician, who speaks in the singer's place: one line as the show starts, the two between at a quarter past ten and at a quarter past eleven, clear of the three times he asks, and the last at midnight. The first of them after somebody has gone up is "after that".
@@ -166,8 +166,8 @@ The Great Pepín, magician, who speaks in the singer's place: one line as the sh
 | start | ¡Damas y caballeros! Nada por aquí. Y por allá, menos todavía. | Ladies and gentlemen! Nothing up this sleeve. And even less up the other. |
 | between | Esta capa era un mantel del bufé. Ya dos mesas me han pedido arroz. | This cape used to be a buffet tablecloth. Two tables have asked me for rice. |
 | between | El conejo no vino. Mandó a decir que él desaparece por su cuenta. | The rabbit's not here. He sent word: he does his own disappearing. |
-| he asks | ¿Alguien quiere desaparecer? ¡Sin empujar, que mañana hay otra función! | Who here wants to disappear? No pushing! There's another show tomorrow! |
-| nobody goes up | ¿Nadie? Pues desaparezco yo. Un ratico, que tengo que recoger. | Nobody? Then I'll disappear. Just for a bit: I've got to clean up after. |
+| he asks | ¿Alguien quiere desaparecer? ¡Suba, que es sin entrevista en la embajada! | Who here wants to disappear? Come on up! No visa interview required! |
+| nobody goes up | ¿Nadie? Pues desaparezco yo. Un ratico, que tengo que recoger. | Nobody? Then I'll disappear. Not for long: I'm also the one who cleans up. |
 | somebody does, once their picture is back | ¡Y ahora, que aparezca! ¡Que aparezca! Bueno. ¡Un aplauso! | And now, reappear! I said reappear! Well. Give it up, everybody! |
 | after that | Desaparecer me sale siempre. La vuelta es la que no he ensayao. | The disappearing always works. It's the coming back I haven't rehearsed. |
 | end | ¡Buenas noches! Mi ayudante ya llamó: 'tá bien, y la capa no la devuelve. | Good night! My assistant finally called: doing fine, and keeping the cape. |
@@ -183,7 +183,7 @@ The conga: the singer, on the move; the three between in this order, every 25 s:
 | | Español | English |
 | --- | --- | --- |
 | start | ¡Buenas noches, Veintiséis Palmas! ¡Hoy la música sale a caminar! | Good evening, Veintiséis Palmas! Tonight the music's going for a walk! |
-| between | ¡Quien no baile, que alumbre! ¡Y quien no alumbre, que empuje! | Can't dance? Hold the light! Can't hold the light? Push! |
+| between | ¡El que no baile, que alumbre! ¡Y el que no alumbre, que empuje! | Can't dance? Hold the light! Can't hold the light? Push! |
 | between | ¡Dale, Evelio, que detrás vamos to's! | Keep going, Evelio, we're all behind you! |
 | between | ¡Cuidao con el escalón! ¿Qué escalón? ¡Ese! | Watch the step! What step? That one! |
 | end | ¡Hasta mañana! Las chancletas perdidas, en recepción. | See you tomorrow! Lost flip-flops are at the front desk. |
@@ -221,14 +221,14 @@ The conga: the singer, on the move; the three between in this order, every 25 s:
 | When | Español | English |
 | --- | --- | --- |
 | The first cap ever | Con gorra corres y cargas lo que sea, a cualquier hora. No te agaches ni dejes a nadie esperando: se te nota. | In a cap you can run and carry anything, at any hour. Crouch, or keep somebody waiting, and you stand out. |
-| The first pool game ever | Haz lo que ella diga hasta la próxima orden. Irse a la mitad se nota; si fallas una, ya te puedes ir. | Do what she says until the next call. Leaving halfway stands out. Miss a call and you're free to go. |
+| The first pool game ever | Haz lo que ella diga hasta la próxima orden. Irse a la mitad se nota; si fallas una, ya te puedes ir. | Do what she says until the next call. Leave halfway and you stand out. Miss a call and you're free to go. |
 
 ## 12. Things
 
 | | Español | English |
 | --- | --- | --- |
 | `gorra_del_hotel` | Gorra del hotel | Hotel cap |
-| its card | Dice PERSONAL, y es de quien se la ponga. Con ella corres y cargas, y nadie se vira a mirar. Del sol tapa un poco. | It says STAFF, which means whoever's wearing it. You can run and carry in it, and no head turns. It keeps some of the sun off. |
+| its card | Dice PERSONAL, y es de quien se la ponga. Con ella corres y cargas, y nadie se vira a mirar. Del sol tapa un poco. | It says STAFF, which means whoever's wearing it. Run in it, haul anything: nobody turns to look. It keeps some of the sun off. |
 
 ## 13. The libreta
 

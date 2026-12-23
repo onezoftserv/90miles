@@ -173,6 +173,31 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
+[node name="GoalPlate" type="PanelContainer" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"HudPanelThin"
+
+[node name="Row" type="HBoxContainer" parent="Panel/Box/GoalPlate"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Flag" type="TextureRect" parent="Panel/Box/GoalPlate/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+stretch_mode = 2
+
+[node name="Goal" type="Label" parent="Panel/Box/GoalPlate/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+
 [node name="Buttons" type="HBoxContainer" parent="Panel/Box"]
 layout_mode = 2
 alignment = 1

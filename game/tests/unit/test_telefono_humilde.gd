@@ -259,7 +259,13 @@ func test_nothing_that_waits_for_a_button_is_looked_at_in_turns() -> void:
 # --- what a press reaches --------------------------------------------------------------------------------
 
 func test_only_what_may_be_near_is_asked_how_long_it_is() -> void:
-	assert_gte(Interactable.LONGEST_PX, Raft.FAR_END_PX, "the longest thing there is")
+	# The longest thing there is: a raft, worked from any side of its cell and lying to any side of it.
+	for way: int in [-1, 0, 1]:
+		for rows: int in RaftBed.DROP_ROWS + 1:
+			for lies: Vector2i in RaftBed.cells(Vector2i.ZERO, way, rows):
+				for side: Vector2i in Raft.SIDES:
+					var far := Vector2((lies - side).abs()) * IslandLayout.TILE + Vector2.ONE * IslandLayout.TILE / 2.0
+					assert_lte(far.length(), Interactable.LONGEST_PX, "%s from %s" % [lies, side])
 	var thing := Interactable.new()
 	add_child_autofree(thing)
 	for far: float in [0.0, 23.9, 24.1, 80.0, 400.0]:

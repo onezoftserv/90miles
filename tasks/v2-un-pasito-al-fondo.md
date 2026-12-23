@@ -1,2 +1,0 @@
-## v2 (after 1.5
-- [x] The OpenSpec change for El amarillo's other three passengers, written and not built (2026-12-23): `un-pasito-al-fondo` (a man with a week of television in a stack that leans when you paddle too far to one side, two exes who do not speak and send each other word through you, and an inspector on his day off who tickets whatever you fish out; two of the six in most of the man's runs), with every line in both languages

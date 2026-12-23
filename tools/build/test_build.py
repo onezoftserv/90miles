@@ -89,6 +89,12 @@ class Versions(unittest.TestCase):
 
 
 class Zips(unittest.TestCase):
+    def test_a_refused_version_lookup_is_no_error_of_ours(self):
+        lookup = "ERROR: [GUT] Could not get version info, response code:  403 (API rate limit exceeded.)"
+        self.assertIsNone(build.ERROR_LINE.search(f"imported\n{lookup}\ndone"))
+        for ours in ("ERROR: cannot read it", "SCRIPT ERROR: Parse Error", "ERROR: [GUT] Invalid version data"):
+            self.assertIsNotNone(build.ERROR_LINE.search(f"{lookup}\n{ours}"), ours)
+
     def test_one_folder_with_the_program_the_guide_and_the_licences(self):
         with tempfile.TemporaryDirectory() as held:
             folder = Path(held)
@@ -135,7 +141,8 @@ class Zips(unittest.TestCase):
         for said, now in named:
             self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
         outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
-        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía"})
+        self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía",
+                                   "Permitir una aplicación a través del Firewall", "Cambiar la configuración"})
         self.assertTrue(any(text.startswith("Abierto.") for text in menus))
 
     def test_the_guide_tells_a_stranger_what_windows_may_do_and_how_to_remove_the_game(self):

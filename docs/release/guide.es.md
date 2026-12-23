@@ -40,25 +40,26 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 **Si no entra nadie**, mira en este orden:
 
 1. Que las direcciones sean las de hoy, porque cambian: la de tu casa (la ventana guarda la última que escribiste) y la de tu computadora en la regla del router.
-2. Que el Windows del que hospeda, y su antivirus, dejen pasar al juego.
-3. Que el que hospeda no tenga encendida una VPN, como la del trabajo.
-4. Que el que está en la casa del que hospeda use la primera invitación, la de «Hospedar partida», y no la de «Desde otra casa».
-5. Que no haya dos routers, el de la compañía y otro tuyo. Conéctate al de la compañía y hospeda de nuevo, aunque el juego dijera que no se puede.
-6. Que hospede otro. Hay compañías que ponen a varias casas detrás de una misma dirección, y desde ahí se entra pero no se hospeda. No es culpa tuya ni del juego: es un edificio de una sola puerta y sin timbre.
+2. Que tengan todos la misma versión: el número sale en la esquina de la primera pantalla. Si uno toca con otra, el que hospeda lo lee en la suya. Y son cuatro como mucho.
+3. Que el Windows del que hospeda, y su antivirus, dejen pasar al juego. Windows lo pregunta una sola vez. Si le dijiste «Cancelar», busca en él «Permitir una aplicación a través del Firewall», dale a «Cambiar la configuración» y marca 90 Millas.
+4. Que el que hospeda no tenga encendida una VPN, como la del trabajo.
+5. Que el que está en la casa del que hospeda use la primera invitación, la de «Hospedar partida», y no la de «Desde otra casa».
+6. Que no haya dos routers, el de la compañía y otro tuyo. Conéctate al de la compañía y hospeda de nuevo, aunque el juego dijera que no se puede.
+7. Que hospede otro. Hay compañías que ponen a varias casas detrás de una misma dirección, y desde ahí se entra pero no se hospeda. No es culpa tuya ni del juego: es un edificio de una sola puerta y sin timbre.
 
 **Ya jugando.**
 
 - La balsa se lleva a los que estén al lado cuando uno zarpa. El que ande lejos se queda, y tiene que buscar en qué irse.
 - El que cae al suelo se levanta si alguien le da agua con la F, antes de 90 segundos. Si juegas solo, tómatela tú, y rápido. Un coco sirve, pero solo con cuchillo.
 - Se puede entrar a mitad de viaje: el que hospeda abre el menú con Esc y le da a «Invitar». El que está en su misma casa entra con la primera invitación: guárdenla.
-- Si a uno se le cae la línea, su balsero lo espera 90 segundos: que le dé a «Volver a entrar». Si se le cae al que hospeda, salen los demás y la partida sigue: o entran antes de esos 90 segundos, o que él guarde y salga. Que hospede el de la mejor conexión.
+- Si a uno se le cae la línea, su balsero lo espera 90 segundos: que le dé a «Volver a entrar». Pasado eso, lo suyo queda con el viaje, si estaba de pie y libre: que entre cuando pueda. Si se le cae al que hospeda, salen los demás y la partida sigue: o entran antes de esos 90 segundos, o que él guarde y salga. Que hospede el de la mejor conexión.
 
 ## Lo que se guarda
 
 - **El viaje se guarda solo.** Para dejarlo hasta otro día: Esc y «Guardar y salir», siempre en tierra. En grupo ese botón lo tiene solo el que hospeda, y guarda lo de todos.
 - **Al volver, ese cayo empieza de nuevo:** sales en la orilla, y lo que hiciste o recogiste allí no cuenta. Lo que perdiste no vuelve. Por eso lo mejor es dejarlo acabando de llegar.
-- **Se guardan dos viajes, el tuyo y el del grupo,** y no se mezclan. El tuyo sigue con «Seguir el viaje», en la primera pantalla. El del grupo, en la computadora del que hospedó: «Hospedar partida», «Seguir», y una invitación nueva. Cada uno recupera lo suyo al entrar.
-- **De un viaje a otro te quedan** la experiencia, los recuerdos que hayas abierto, las recetas que aprendiste y los animales que ya viste. Antes de empezar otro, pasa por «Recuerdos», en la primera pantalla: ahí se gastan los puntos y se escogen hasta dos recuerdos pa'l viaje.
+- **Se guardan dos viajes, el tuyo y el del grupo,** y no se mezclan. El tuyo sigue con «Seguir el viaje», en la primera pantalla. El del grupo, en la computadora del que hospedó: «Hospedar partida», «Seguir», y una invitación nueva. Cada uno recupera lo suyo al entrar, también el que se fue antes que los demás.
+- **De un viaje a otro te quedan** lo aprendido, los puntos, los recuerdos que hayas abierto, las recetas que aprendiste y los animales que ya viste. Antes de empezar otro, pasa por «Recuerdos», en la primera pantalla: ahí se gastan los puntos y se escogen hasta dos recuerdos pa'l viaje.
 
 ## Ajustes que ayudan
 

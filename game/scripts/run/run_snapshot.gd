@@ -68,7 +68,7 @@ const KEPT: Dictionary[StringName, Array] = {
 ## what is kept another way (`_talks_out`, `_members_out`), and seconds counted from the launch of the game.
 const LEFT: Dictionary[StringName, Array] = {
 	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results",
-		&"_waiting_peers", &"_travel_queued", &"_off_chain", &"chain_overrides", &"_asked", &"_pending", &"_received", &"_cargo",
+		&"_waiting_peers", &"_travel_queued", &"is_dimming", &"_due_ms", &"_off_chain", &"chain_overrides", &"_asked", &"_pending", &"_received", &"_cargo",
 		&"_salvage", &"brought_pickups", &"_capture_landing", &"_heading_locked",
 		&"_locked_detour"],
 	RECORD: [],
@@ -85,8 +85,8 @@ const LEFT: Dictionary[StringName, Array] = {
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
 	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
-		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"sea_talk", &"_cells", &"_talking_to",
-		&"_errand_text"],
+		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"sea_talk", &"_cells", &"_drawn", &"_pages",
+		&"_talking_to", &"_errand_text"],
 	&"Npcs/Chivato": [&"watches"],
 	&"Npcs/Lanchero": [&"jobs", &"last_notice", &"_hud"],
 	&"Npcs/Trade": [&"panel", &"last_answer", &"_asked_at", &"_now_s"],

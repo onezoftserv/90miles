@@ -64,8 +64,9 @@ func _tap_on(frame: PhoneFrame, button: Button) -> void:
 		await _frames(1)
 
 
-# A lone player's summary, past the moment in which it takes no press.
-func _ended(frame: PhoneFrame, shown: RunSummary) -> SummaryScreen:
+# A lone player's summary, past the moment in which it takes no press. siempre-a-la-vista: with every prize out, or
+# with them still `coming`.
+func _ended(frame: PhoneFrame, shown: RunSummary, coming: bool = false) -> SummaryScreen:
 	var screen := SUMMARY_SCENE.instantiate() as SummaryScreen
 	var now: Array[float] = [0.0]
 	screen.clock = func() -> float: return now[0]
@@ -74,6 +75,9 @@ func _ended(frame: PhoneFrame, shown: RunSummary) -> SummaryScreen:
 	screen.settings = frame.shell.settings
 	screen.show_summary(shown, "Otra vez")
 	now[0] = SummaryScreen.ACCEPT_DELAY_S + 0.1
+	if not coming:
+		screen.show_all_prizes()
+		now[0] += SummaryScreen.ACCEPT_DELAY_S + 0.1
 	return screen
 
 
@@ -90,6 +94,9 @@ func test_the_fullest_summary_fits_a_finger() -> void:
 				assert_eq(FingerChecks.slips(screen), PackedStringArray(), "%d players, %s" % [players, language])
 				var list: Rect2 = screen.scroll.get_global_rect()
 				assert_gt(list.size.y, 178.0, "the list has the room there is")
+				var goal: Rect2 = screen.goal_plate.get_global_rect()
+				assert_true(screen.goal_plate.is_visible_in_tree() and PICTURE.encloses(goal), "what to win next, too")
+				assert_false(goal.intersects(list) or goal.intersects(screen.restart_button.get_global_rect()))
 				for button: Button in [screen.restart_button, screen.home_button, screen.recuerdos_button, screen.oficio_button, screen.pinta_button]:
 					assert_true(PICTURE.encloses(button.get_global_rect()), "%s is in sight without scrolling" % button.name)
 					assert_false(list.intersects(button.get_global_rect()))
@@ -99,6 +106,27 @@ func test_the_fullest_summary_fits_a_finger() -> void:
 				assert_almost_eq(last.get_global_rect().end.y, list.end.y, 4.0, "and it goes to the end")
 				screen.free()
 			frame.free()
+
+
+# siempre-a-la-vista: whatever the goal, it is whole at the foot, and the list keeps most of its room.
+func test_the_longest_goals_fit_the_foot() -> void:
+	var frame := _frame()
+	for language: String in ["es", "en"]:
+		Habla.set_locale(language)
+		var goals: Array[String] = []
+		for id: StringName in Finales.ids():
+			goals.append(Habla.t(Recuerdos.UNREAD_ENDING) % Finales.hint(id))
+		for keepsake: KeepsakeData in Recuerdos.all():
+			goals.append(Habla.t(Recuerdos.CLOSEST) % [Habla.field(keepsake, "name"), Recuerdos.hint_text(keepsake, null)])
+		var screen := _ended(frame, FullSummary.make(true, 1))
+		for words: String in goals:
+			screen._show_goal(words)
+			await _frames(2)
+			assert_lte(screen.goal.get_line_count(), 3, words)
+			assert_true(PICTURE.encloses(screen.goal_plate.get_global_rect()), words)
+			assert_true(PICTURE.encloses(screen.home_button.get_global_rect()), words)
+			assert_gt(screen.scroll.size.y, 160.0, words)
+		screen.free()
 
 
 # A guest has no doors to open: the list has that room, and only the way home is under it.
@@ -135,12 +163,8 @@ func test_a_friend_who_still_reads_has_the_way_to_the_boat_under_a_finger() -> v
 		frame.free()
 
 
-func test_a_finger_drags_the_list_and_taps_the_doors() -> void:
-	var frame := _frame()
-	var screen := _ended(frame, FullSummary.make(true, 1))
-	watch_signals(screen)
-	await _frames(4)
-	assert_eq(screen.scroll.scroll_deadzone, FingerMenus.DEADZONE)
+# From the middle of the list, 80 pixels up.
+func _drag(frame: PhoneFrame, screen: SummaryScreen) -> void:
 	var from: Vector2 = screen.scroll.get_global_rect().get_center()
 	_touch(frame, from, true)
 	for step: int in 10:
@@ -150,6 +174,29 @@ func test_a_finger_drags_the_list_and_taps_the_doors() -> void:
 		await _frames(1)
 	_touch(frame, from - Vector2(0.0, 80.0), false)
 	await _frames(2)
+
+
+# siempre-a-la-vista: a finger on the list moves it with prizes still to come, and brings them all out.
+func test_a_finger_drags_the_list_while_the_prizes_come() -> void:
+	var frame := _frame()
+	var screen := _ended(frame, FullSummary.make(true, 1), true)
+	watch_signals(screen)
+	await _frames(4)
+	assert_lt(screen.prizes_shown(), screen._prizes.size())
+	await _drag(frame, screen)
+	assert_gt(screen.scroll.scroll_vertical, 60)
+	assert_eq(screen.prizes_shown(), screen._prizes.size())
+	await _tap_on(frame, screen.restart_button)
+	assert_signal_not_emitted(screen, "restart_requested", "and the buttons wait again")
+
+
+func test_a_finger_drags_the_list_and_taps_the_doors() -> void:
+	var frame := _frame()
+	var screen := _ended(frame, FullSummary.make(true, 1))
+	watch_signals(screen)
+	await _frames(4)
+	assert_eq(screen.scroll.scroll_deadzone, FingerMenus.DEADZONE)
+	await _drag(frame, screen)
 	assert_gt(screen.scroll.scroll_vertical, 60)
 	await _tap_on(frame, screen.oficio_button)
 	assert_true(screen.window is OficioScreen)

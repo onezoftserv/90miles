@@ -56,6 +56,9 @@ static func _table(now: Dictionary, was: Dictionary, there: Dictionary, same_run
 		if now.get(key, 0) == was.get(key, 0):
 			continue
 		var value: int = _count(now.get(key, 0), was.get(key, 0), there.get(key, 0), same_run)
+		# algo-que-querer: the number of the run that met somebody first is no amount.
+		if str(key).begins_with(Recuerdos.MET_IN.trim_suffix("%s")):
+			value = maxi(there.get(key, 0), now.get(key, 0))
 		if value > 0:
 			there[key] = value
 		else:

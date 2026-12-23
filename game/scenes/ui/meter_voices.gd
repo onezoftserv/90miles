@@ -48,6 +48,10 @@ const HEALTH_KEYS: String = "health_"
 const NO_SHADE_SUFFIX: String = "_no_shade"
 ## a-nado: the same for a line set said by a player who is in the water.
 const IN_WATER_SUFFIX: String = "_in_water"
+## bajo-techo (ui-shell "A palm is no roof"): the set said once a run in place of a heat step's by a player who
+## stands by a palm, waiting for a shade it does not give.
+const PALM_KEY: StringName = &"heat_by_palm"
+const HEAT_KEYS: String = "heat_"
 const RAIN_WEATHER_ID: StringName = &"squall"
 const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
@@ -55,6 +59,8 @@ const POT_ID: StringName = &"caldero"
 const CATCHER_KIT_ID: StringName = &"rain_catcher_kit"
 
 var session: CoopSession = null
+## The player of this screen: their own body never waits for a friend to finish (de-uno-en-uno).
+var local_peer: int = CoopSession.HOST_ID
 var tuning: MeterVoiceTuning = load(TUNING_PATH) as MeterVoiceTuning
 ## The line sets by key (DeathLines keeps any dialogue's states by key and picks by seed and count).
 var lines: DeathLines = null
@@ -76,6 +82,8 @@ var _own_lines: Dictionary[StringName, DeathLines] = {}
 # in the warning now falling due.
 var _hints_said: Dictionary[String, bool] = {}
 var _rain_said: Dictionary[int, bool] = {}
+# bajo-techo: who has said PALM_KEY this run.
+var _palm_said: Dictionary[int, bool] = {}
 
 
 func bind(run_session: CoopSession) -> void:
@@ -107,7 +115,7 @@ func tick(delta: float) -> void:
 			elif not _slot_taken(voices[i].slot):
 				VoiceTurns.forget(session.world_state, voices[i].slot, CONTENT_ID, GameState.content)
 		_voices = kept
-	for peer_id: int in session.peer_ids():
+	for peer_id: int in _in_turn():
 		var player := session.body(peer_id)
 		if player == null or player.meters == null:
 			continue
@@ -158,16 +166,34 @@ func _slot_taken(slot: int) -> bool:
 		return player != null and player.look_slot == slot)
 
 
-# `key`, or the set `spoken` has in its place for where the player is: in the water, or on an island with
-# no shade (never at sea, where the water is no place to cool).
+# `key`, or the set `spoken` has in its place for where the player is: in the water, by a palm, or on an
+# island with no shade (never at sea, where the water is no place to cool).
 func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
 	var wet := StringName(key + IN_WATER_SUFFIX)
 	if spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM:
 		return wet
+	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
+		_palm_said[peer_id] = true
+		key = PALM_KEY
 	var bare := StringName(key + NO_SHADE_SUFFIX)
 	if spoken.count(bare) > 0 and session.terrain != null and not session.off_island(peer_id) and not session.terrain.has_shade():
 		return bare
 	return key
+
+
+# bajo-techo: whether `player` stands on the island's sand within the tuning's tiles of a palm, under no roof.
+func _by_palm(peer_id: int, player: PlayerBody) -> bool:
+	if not is_inside_tree() or session.terrain == null or session.off_island(peer_id):
+		return false
+	var cell: Vector2i = player.cell()
+	if session.terrain.is_shaded(cell) or TerrainQuery.is_water(session.terrain.terrain_at(cell)):
+		return false
+	var reach_px: float = tuning.palm_tiles * PlayerBody.TILE_SIZE
+	for node: Node in get_tree().get_nodes_in_group(Palm.GROUP):
+		var palm := node as Node2D
+		if palm != null and palm.global_position.distance_to(player.global_position) <= reach_px:
+			return true
+	return false
 
 
 ## la-orilla (first-time player review, 2026-12-12): the water's two lines, each due once: SWIM_KEY
@@ -371,8 +397,31 @@ static func wrap_bubble(bubble: SpeechBubble, width: float) -> void:
 	bubble.fit(width)
 
 
-# Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, or held.
+# de-uno-en-uno: this screen's own player first, then the others in their order.
+func _in_turn() -> Array[int]:
+	var peers: Array[int] = []
+	peers.assign(session.peer_ids())
+	if peers.has(local_peer):
+		peers.erase(local_peer)
+		peers.push_front(local_peer)
+	return peers
+
+
+# de-uno-en-uno (ui-shell "Friends complain one at a time"): whether somebody beside `player` is speaking.
+# This screen's own player waits for nobody.
+func _waits_a_turn(player: PlayerBody) -> bool:
+	if player == session.body(local_peer):
+		return false
+	var reach_px: float = tuning.turn_tiles * PlayerBody.TILE_SIZE
+	return session.peer_ids().any(func(peer_id: int) -> bool:
+		var friend := session.body(peer_id)
+		return friend != null and friend != player and friend.has_node(NodePath(CoopSession.BUBBLE_NAME)) \
+			and friend.is_visible_in_tree() and friend.global_position.distance_to(player.global_position) <= reach_px)
+
+
+# Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, beside a friend who
+# is speaking, or held.
 func _quiet(player: PlayerBody) -> bool:
 	var meters: SurvivalMeters = player.meters
 	return held or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
-		or player.has_node(NodePath(CoopSession.BUBBLE_NAME))
+		or player.has_node(NodePath(CoopSession.BUBBLE_NAME)) or _waits_a_turn(player)

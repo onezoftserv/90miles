@@ -34,7 +34,7 @@ const DESCRIPTIONS: Array[String] = [
 	"Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla.",
 	HOST_DESCRIPTION,
 	"Entra a la partida de un amigo con su dirección IP.",
-	"Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje.",
+	"Lo que te llevas de una travesía a otra: lo aprendido, los puntos y los recuerdos que escoges.",
 	"Tu nombre, la pantalla, la escala y el volumen.",
 	"Las teclas y los botones del mando para cada cosa.",
 	"Quién hizo el arte y las fuentes del juego, y con qué licencias.",
@@ -55,6 +55,10 @@ const GROUP_LINE_ALONE: String = "Isla %d, día %d."
 const GROUP_ACTION: String = "Seguir"
 const GROUP_NEW: String = "Viaje nuevo"
 const GROUP_WAITS: String = "El viaje del grupo está guardado: isla %d, día %d. Aquí lo sigues."
+## el-que-se-va-primero: the run left halfway as somebody's guest is on that somebody's computer.
+const GUEST_WAITS: String = "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí."
+const GUEST_QUESTION: String = "¿Hospedar otro viaje?"
+const GUEST_LINE: String = "El que llevas con %s está guardado en su juego: que lo abra allá, y tú dale a «Unirse». Aquí empiezas uno nuevo."
 ## No kept run is in a new one's way.
 const NO_RUN: float = -1.0
 
@@ -78,6 +82,9 @@ const HINT_BOTTOM: float = 344.0
 ## the one offered, or one that may be another window's or the one this game has just crashed out of.
 var solo_at: float = NO_RUN
 var group_at: float = NO_RUN
+## el-que-se-va-primero: the player was told whose computer has their run, and wants to host another.
+signal guest_run_told
+
 ## Looks at the kept runs again (the shell sets it): another window may have left one, or taken it, since the
 ## title came up.
 var look_again: Callable = Callable()
@@ -117,6 +124,9 @@ var _question: ConfirmBox = null
 # seguir-juntos: the party's run that waits, and what hosting asks about it; empty with none.
 var _group_line: String = ""
 var _group_waits: String = ""
+# el-que-se-va-primero: what "Unirse" says of the run left as a guest, and whether hosting still has to ask.
+var _guest_waits: String = ""
+var _guest_line: String = ""
 # oficio-cierto: the open oficio window had a pick, so its closing asks for the solo run.
 var _oficio_picked: bool = false
 # aunque-se-vaya-la-luz: the kept run (its last save) the player has said may go.
@@ -217,12 +227,25 @@ func _say_group_waits(text: String) -> void:
 		_hint_beside(host, _group_waits if not _group_waits.is_empty() else HOST_DESCRIPTION)
 
 
+## el-que-se-va-primero: a run left halfway as the guest of `host_name`, on island `index`. `ask`: hosting says so
+## once before it begins another.
+func tell_guest_run(host_name: String, index: int, ask: bool) -> void:
+	_guest_waits = Habla.t(GUEST_WAITS) % [host_name, index]
+	_guest_line = Habla.t(GUEST_LINE) % host_name if ask else ""
+	var join := _menu.get_node(^"Join") as Button
+	if join.has_focus():
+		_hint_beside(join, _guest_waits)
+
+
 ## "Hospedar partida": straight to the lobby, or first which run while the party's waits.
 func ask_host() -> void:
 	_let_go_at = NO_RUN
 	_look_again()
 	if _group_line.is_empty():
-		_ask_new_run(true, host_requested.emit)
+		if _guest_line.is_empty() or group_at != NO_RUN:
+			_ask_new_run(true, host_requested.emit)
+		elif not _is_covered():
+			_ask_guest()
 		return
 	if _is_covered():
 		return
@@ -234,6 +257,15 @@ func ask_host() -> void:
 	_question.confirmed.connect(func() -> void:
 		_close_question(&"Host")
 		go_on_group_requested.emit())
+
+
+func _ask_guest() -> void:
+	_open_question(&"Host").ask(GUEST_QUESTION, _guest_line, GROUP_NEW, true)
+	_question.confirmed.connect(func() -> void:
+		_close_question(&"Host")
+		_guest_line = ""
+		guest_run_told.emit()
+		_ask_new_run(true, host_requested.emit))
 
 
 ## "Jugar solo": straight to the oficio, or the question first while a run is waiting.
@@ -405,6 +437,8 @@ func _describe(index: int) -> void:
 	var words: String = DESCRIPTIONS[index]
 	if words == HOST_DESCRIPTION and not _group_waits.is_empty():
 		words = _group_waits
+	elif _choices[index].name == &"Join" and not _guest_waits.is_empty():
+		words = _guest_waits
 	_hint_beside(_choices[index], words)
 
 

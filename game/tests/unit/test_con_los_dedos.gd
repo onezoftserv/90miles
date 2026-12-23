@@ -741,6 +741,25 @@ func test_an_oficio_that_is_closed_does_not_ask_for_another_tap() -> void:
 	assert_eq(oficio.heading.text, oficio.heading_text)
 
 
+# algo-que-querer: the summary opens it on another oficio than the saved one, and that is the one already read.
+func test_an_oficio_the_window_opens_on_takes_one_tap() -> void:
+	TouchNames.on = true
+	var oficio := (load("res://scenes/shell/oficio_screen.tscn") as PackedScene).instantiate() as OficioScreen
+	add_child_autofree(oficio)
+	var kept := GameSettings.new(settings_path)
+	var other: StringName = &"mecanico"
+	assert_ne(kept.background_id, other)
+	oficio.open_on = other
+	watch_signals(oficio)
+	oficio.ask(kept)
+	oficio._on_pressed(kept.background_id)
+	assert_signal_not_emitted(oficio, "picked", "the saved one is only read")
+	assert_eq(oficio.heading.text, Habla.t(OficioScreen.AGAIN_HEADING))
+	oficio.ask(kept)
+	oficio._on_pressed(other)
+	assert_signal_emitted_with_parameters(oficio, "picked", [other])
+
+
 func test_ajustes_and_controles_leave_out_what_a_phone_has_not() -> void:
 	TouchNames.on = true
 	var screen := (load("res://scenes/shell/settings_screen.tscn") as PackedScene).instantiate() as SettingsScreen

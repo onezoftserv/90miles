@@ -114,6 +114,19 @@ func own_body() -> PlayerBody:
 
 ## la-medalla-avisa: what this peer's player can win in this run, for their libreta page (which asks by name).
 func goal_lines() -> PackedStringArray:
+	return Recuerdos.goal_lines(perfil, _so_far())
+
+
+## recien-llegao: the closed keepsakes whose record this run has completed, for their sound (AlarmSounds).
+func completed() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for keepsake: KeepsakeData in Recuerdos.completed(perfil, _so_far()):
+		ids.append(keepsake.id)
+	return ids
+
+
+# What this run has counted so far, as `Recuerdos.progress` reads it.
+func _so_far() -> Dictionary:
 	var now: Dictionary = {}
 	now.merge(run_counts)
 	if is_instance_valid(session):
@@ -124,7 +137,7 @@ func goal_lines() -> PackedStringArray:
 				now[String(Recuerdos.unlock_flag(keepsake.id))] = 1
 	if is_instance_valid(_body) and not _body.background_id.is_empty():
 		now[Recuerdos.OFICIO_NOW] = String(_body.background_id)
-	return Recuerdos.goal_lines(perfil, now)
+	return now
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -237,10 +250,16 @@ func close_run(summary: RunSummary) -> void:
 	for key: String in LifetimeCounts.of_run(summary, session.peer_of(own_body()), session.run_record.kills, GameState.content):
 		count(key)
 	_count_landing(summary)
+	# tu-mejor-viaje: what this landing is measured against, before it is written down.
+	summary.best_trip_before_s = perfil.best_trip_s()
+	summary.first_with_people = summary.companions_saved > 0 and summary.best_trip_before_s > 0 and not perfil.has_landed_with_people()
 	# el-premio-en-la-mano: the cays, ways off and people this profile had never met, before they are counted.
 	var isles_new: Array[Sight] = _new_sights(LoVisto.isles()) if perfil.runs > 1 else ([] as Array[Sight])
 	var ways_new: Array[Sight] = _new_sights(LoVisto.ways())
-	var people: RunPrize = RunPrize.people(_new_people())
+	var met_now: Array[StringName] = _new_people()
+	# algo-que-querer: and the run it was, since whoever was just met comes first for a while.
+	for id: StringName in met_now:
+		perfil.counts[Recuerdos.MET_IN % id] = perfil.runs
 	# antes-de-zarpar: the first landing with this oficio, right after the ending.
 	var landed_as: RunPrize = _first_landing_as(summary)
 	if landed_as != null:
@@ -281,10 +300,7 @@ func close_run(summary: RunSummary) -> void:
 	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause, details)
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached - summary.islands_paid)
-	summary.points_banked = perfil.puntos
-	summary.points_full = perfil.puntos >= Puntos.tuning().max_banked
-	summary.points_useful = Puntos.anything_left(perfil)
-	summary.points_open_raft = RaftShop.can_start(perfil)
+	summary.count_points(perfil)
 	perfil.save()
 	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).
 	var opened: Array[StringName] = Recuerdos.open_from_flags(perfil, summary.flags)
@@ -302,6 +318,7 @@ func close_run(summary: RunSummary) -> void:
 		summary.prizes.append(RunPrize.look(part))
 	var ways: RunPrize = RunPrize.ways(ways_new, LoVisto.count(LoVisto.ways(), perfil))
 	var sights: RunPrize = RunPrize.sights(isles_new, LoVisto.count(LoVisto.isles(), perfil))
+	var people: RunPrize = RunPrize.people(met_now, LoVisto.count(LoVisto.people(perfil), perfil))
 	for learned: RunPrize in [plants, recipes, ways, sights, people]:
 		if learned != null:
 			summary.prizes.append(learned)
@@ -338,6 +355,12 @@ func _new_sights(all: Array[Sight]) -> Array[Sight]:
 		return not sight.known_from_start and not LoVisto.seen(sight, perfil) and Array(sight.keys).any(func(key: String) -> bool: return run_counts.has(key)))
 
 
+## lo-que-te-falta: which of the cays `offered` this player has stood on and still not seen every face of.
+func with_other_faces(offered: Array[StringName]) -> Array[StringName]:
+	var isles: Array[Sight] = LoVisto.isles()
+	return offered.filter(func(id: StringName) -> bool: return LoVisto.has_other_face(id, perfil, isles, run_counts))
+
+
 # The people this run met who had never met this player.
 func _new_people() -> Array[StringName]:
 	var found: Array[StringName] = []
@@ -354,7 +377,7 @@ func log_details(summary: RunSummary) -> Dictionary:
 		"version": NetVersion.version(),
 		"party": summary.entries.size(),
 		"level": GameState.experiencia_level,
-		"seconds": roundi(summary.length_s),
+		"seconds": floori(summary.length_s),
 		"mile": summary.mile,
 	}
 	if _body != null and is_instance_valid(_body):

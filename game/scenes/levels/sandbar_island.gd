@@ -249,11 +249,12 @@ func furnish(session: CoopSession) -> void:
 	_place_palm_sync()
 	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
 	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)
-	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof.
+	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof, and
+	# bajo-techo: so is the ground where a building's picture shows them inside it.
 	var rest := RestKeeper.new()
 	rest.name = RestKeeper.NODE_NAME
 	session.add_child(rest)
-	rest.setup(session, built.hut_cells)
+	rest.setup(session, built.hut_cells + built.terrain.indoors.keys())
 	_place_chest()
 	# tool-verbs (island-generation "Buried caches"): rolled after the island is built, by their keeper.
 	BuriedCaches.furnish(session, built, layout, journey_index)
@@ -599,6 +600,7 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 		# lo-pesao: one heavy find beside the raft crosses with it (a drum its job gave back too).
 		var heavy := HeavyLoads.of(_session)
 		if heavy != null:
+			heavy.tell_aboard(raft as Raft)
 			heavy.load_cargo(raft as Raft)
 		# el-cajon: the locker's stacks cross with the raft (the island keeper holds them at sea).
 		# fogon-a-bordo: the stove and its pot cross too (IslandRoutes read them as the route started).

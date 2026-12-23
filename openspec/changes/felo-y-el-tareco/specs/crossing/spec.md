@@ -49,7 +49,7 @@ Tying it down SHALL take 1.5 s of a rider's hold (data) and one rope, which goes
 #### Scenario: Solo, the raft first
 - **GIVEN** the same rider
 - **WHEN** they hold on at the lashings instead
-- **THEN** the raft is at 100, the chair is gone, and the row says "Se fue el sillón. Cerrado por inventario."
+- **THEN** the raft is at 100, the chair is gone, and the row says "Se fue el sillón. Pa'l lavado de cabeza."
 
 #### Scenario: Two pairs of hands
 - **GIVEN** two riders and the bike loose

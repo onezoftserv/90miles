@@ -109,15 +109,15 @@ func test_a_clients_objective_follows_the_hosts_deposits() -> void:
 	var client: CoopSession = pair[1]
 	var client_hud := _hud(client)
 	await wait_process_frames(2)
-	# primera-hora: the row asks for what the stage being built still lacks; the tubes come first.
-	assert_eq(client_hud.objective_row.label.text, "Arma la balsa: 0/2 cámaras", "an empty site, nothing carried")
+	# cada-cual-lo-suyo: the tubes, which come first, are the host's errand; the second player looks for rope.
+	assert_eq(client_hud.objective_row.label.text, "Arma la balsa: 0/3 sogas", "an empty site, nothing carried")
 	var builder := host.body(CoopSession.HOST_ID)
-	builder.inventory.add(&"inner_tube", 2)
+	builder.inventory.add(&"rope", 1)
 	(host.get_node(^"RaftSite") as BuildSite).deposit(builder)
 	var site := client.get_node(^"RaftSite") as BuildSite
-	assert_true(await wait_until(func() -> bool: return site.deposited.get(&"inner_tube", 0) == 2, TIMEOUT_S), "the deposit reached the client")
+	assert_true(await wait_until(func() -> bool: return site.deposited.get(&"rope", 0) == 1, TIMEOUT_S), "the deposit reached the client")
 	await wait_process_frames(2)
-	assert_eq(client_hud.objective_row.label.text, "Arma la balsa: 0/1 sogas", "the client's row follows the host's site")
+	assert_eq(client_hud.objective_row.label.text, "Arma la balsa: 1/3 sogas", "the client's row follows the host's site")
 
 
 func test_a_clients_sangrando_bar_follows_the_hosts_time() -> void:

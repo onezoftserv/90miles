@@ -13,7 +13,8 @@ const UNSEEN_NAME: String = "¿?"
 const UNSEEN_AT: String = "¿? · milla %d"
 ## Rows that fit under the first heading.
 const ROWS_ON_SHOW: int = 10
-const NOTE: String = "Los que faltan dicen por dónde quedan."
+## lo-que-te-falta: the three totals, in view wherever the list is.
+const NOTE: String = "Cayos: %d de %d · Maneras de salir, más abajo: %d de %d · Gente conocida: %d de %d"
 const NOTE_ALL: String = "Ya lo viste todo. Ahora te toca contarlo."
 
 ## What the rows show, top to bottom, cays first.
@@ -66,6 +67,8 @@ func _add_group(heading: String, group: Array[Sight]) -> void:
 		button.text = _row_text(sight)
 		button.theme_type_variation = &"" if LoVisto.seen(sight, _perfil) else RecuerdosScreen.LOCKED_LOOK
 		button.focus_entered.connect(describe.bind(sight))
+		if not LoVisto.seen(sight, _perfil):
+			button.pressed.connect(RecuerdosScreen.refuse)
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
 		MenuLook.follow_ring(scroll, button)
@@ -123,10 +126,12 @@ func _bring_into_view(row: Button) -> void:
 		MenuLook.show_ring(scroll, row)
 
 
-## The line under the page.
+## The line under the page, in the player's language.
 func note() -> String:
-	for group: Array[Sight] in [_isles, _ways] as Array[Array]:
-		var so_far: Vector2i = LoVisto.count(group, _perfil)
-		if so_far.x < so_far.y:
-			return NOTE
-	return NOTE_ALL
+	var so_far: Array[int] = []
+	var missing: bool = false
+	for group: Array[Sight] in [_isles, _ways, LoVisto.people(_perfil)] as Array[Array]:
+		var share: Vector2i = LoVisto.count(group, _perfil)
+		so_far.append_array([share.x, share.y])
+		missing = missing or share.x < share.y
+	return Habla.t(NOTE) % so_far if missing else Habla.t(NOTE_ALL)

@@ -44,6 +44,7 @@ leash_tiles = 9.0
 drawn_shape = &"hutia"
 interact_tool_kind = &"catch"
 hurt_sound_id = &"hutia_squeak"
+skid_sound_id = &"skid"
 state_sound_ids = Dictionary[StringName, StringName]({
 &"FLEE": &"hutia_squeak"
 })

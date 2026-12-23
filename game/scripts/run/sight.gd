@@ -12,9 +12,11 @@ var stops: PackedInt32Array = PackedInt32Array()
 var isle: StringName = &""
 var variant: StringName = &""
 var family: int = -1
-## A way off: the cays that offer it, in the journey's order, and its own words for a player who has not
-## used it ("" for the ones made from the cays).
+## A way off: the cays that offer it, in the journey's order, and what to look for there, in its own words, for a
+## player who has not used it.
 var from: Array[Sight] = []
+## algo-que-querer: those of them where it stands in every run.
+var always_from: Array[Sight] = []
 var hint: String = ""
 
 

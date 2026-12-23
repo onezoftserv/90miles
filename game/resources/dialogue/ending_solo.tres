@@ -223,8 +223,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_count")])
 script = ExtResource("3_dl")
 id = &"ending_solo_hint"
 speaker_id = &"narrator"
-text_es = "Llega sin nadie más."
-text_en = "Land with nobody else."
+text_es = "Llega por tu cuenta: ni socios ni gente de los cayos, sin nadie que te discuta el rumbo."
+text_en = "Land on your own: no friends, nobody from the cays, and no one to argue with about the way."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")

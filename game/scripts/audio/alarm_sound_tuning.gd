@@ -12,10 +12,16 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 @export var mate_down_id: StringName = &"mate_down"
 @export var died_id: StringName = &"died"
 @export var up_id: StringName = &"back_up"
-## The seconds a lone player has left to save themselves: a loop.
+## The seconds a player with nobody to help them has left to save themselves: a loop. recien-llegao: with the whole
+## party on the ground there are many of them, so it is `last_stand_far` as loud until the last `last_stand_loud_s`.
 @export var last_stand_id: StringName = &"last_stand"
+@export_range(0.0, 1.0) var last_stand_far: float = 0.4
+@export var last_stand_loud_s: float = 15.0
 ## A teammate's, against this player's own.
 @export var mate_db: float = -3.0
+## al-lado: a friend's signal is lost, silent first or gone at once, and is back; for a guest, the host's too.
+@export var signal_gone_id: StringName = &"signal_gone"
+@export var signal_back_id: StringName = &"signal_back"
 
 @export_group("The meters")
 ## Falling to `low_at` plays it once, and it can play again once the meter has been over `rearm_above`.
@@ -41,11 +47,18 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 ## la-guardia-y-los-bichos: the thieves (creature ids) that have a sound of their own for it.
 @export var robbers: Dictionary[StringName, StringName] = {}
 @export var night_near_id: StringName = &"night_near"
+## lo-callado: food in this player's own bag has turned (Spoilage.State): pasado, and lower, a fatter fly, podrido.
+@export var turned_id: StringName = &"fly_visit"
+@export var rotten_pitch: float = 0.78
+## Seconds from one such visit to the next: a bag of fish turns all at once.
+@export var turned_gap_s: float = 60.0
 @export var taken_away_id: StringName = &"take_away"
 
 @export_group("What goes right")
 @export var skill_id: StringName = &"skill_up"
 @export var recipe_id: StringName = &"recipe_new"
+## lo-callado: the party knows what a plant is now: something learnt, like a recipe.
+@export var plant_id: StringName = &"recipe_new"
 @export var animal_id: StringName = &"album_new"
 @export var way_id: StringName = &"way_found"
 @export var page_id: StringName = &"fresh_page"
@@ -56,6 +69,14 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 ## The feats that are a boss beaten, and what those sound like.
 @export var boss_feats: Array[StringName] = []
 @export var boss_id: StringName = &"boss_won"
+## recien-llegao: the run has done all that a closed keepsake asks for: soft, `record_after_s` after the deed or after what
+## kept it waiting, whose own sounds go first; nothing when a feat, a boss or a favour was celebrated for it, nor from
+## `mourn_s` after a death on. Looked for every `record_every_s`.
+@export var record_id: StringName = &"feat_done"
+@export_range(-24.0, 0.0, 0.5) var record_db: float = -5.0
+@export var record_after_s: float = 2.0
+@export var record_every_s: float = 0.5
+@export var mourn_s: float = 10.0
 ## Seconds of a run before news counts as news: a run gone on with, or joined, tells what it already had.
 @export var settle_s: float = 2.0
 
@@ -69,9 +90,23 @@ func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
 	if rearm_above <= low_at:
 		found.append("a warning must arm again above where it plays")
+	if turned_id.is_empty() or plant_id.is_empty():
+		found.append("food that turns and a plant that is named need a sound")
+	if rotten_pitch <= 0.0 or turned_gap_s < 0.0:
+		found.append("a fly's pitch must be above 0, and its gap not below")
+	if last_stand_far <= 0.0 or last_stand_loud_s <= 0.0:
+		found.append("the seconds of a whole party on the ground must be heard, and louder at the end")
+	if record_id.is_empty() or record_after_s <= record_every_s or record_every_s <= 0.0:
+		found.append("a keepsake's record needs a sound, looked for sooner than it is told")
+	if mourn_s < 0.0:
+		found.append("nobody cheers just after a death")
 	if gap_s < 0.0 or settle_s < 0.0:
 		found.append("its times must not be below 0")
 	for key: StringName in boss_feats:
 		if not FeatLines.standard().has_feat(key):
 			found.append("%s is no feat" % key)
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	for id: StringName in [signal_gone_id, signal_back_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
 	return found

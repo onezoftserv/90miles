@@ -79,8 +79,13 @@ static func left_text(seconds: float, text: HudText, locale: String) -> String:
 ## lo-que-se-lee-entero: `left` seconds of the clock in the same words ("en 2h", "en 40m").
 static func span_text(left: float, text: HudText, locale: String) -> String:
 	if left >= DayClock.HOUR_S:
-		return text.clock_word(&"hours", locale) % ceili(left / DayClock.HOUR_S - 0.000001)
+		return text.clock_word(&"hours", locale) % hours_left(left)
 	return text.clock_word(&"minutes", locale) % ceili(left * 60.0 / DayClock.HOUR_S - 0.000001)
+
+
+## con-quien-hablas: `left` seconds of the clock in its hours, rounded up, as every row of the HUD counts them.
+static func hours_left(left: float) -> int:
+	return ceili(left / DayClock.HOUR_S - 0.000001)
 
 
 ## The phase word's key at `seconds` since dawn: dawn, morning (08-10), midday (10-16), afternoon

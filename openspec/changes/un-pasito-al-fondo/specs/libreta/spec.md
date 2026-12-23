@@ -21,4 +21,4 @@ On landing from a crossing that carried a passenger, the libreta of each living 
 #### Scenario: Solo, neither of us saw a thing
 - **GIVEN** one offline player who took two pieces with the inspector aboard and then looked in the briefcase
 - **WHEN** they land
-- **THEN** the libreta has "Le miré el maletín a un inspector. Desde entonces los dos vemos muy mal de lejos."
+- **THEN** the libreta has "Le miré el maletín a un inspector. Desde entonces los dos padecemos de la vista."

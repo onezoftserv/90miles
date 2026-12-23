@@ -191,7 +191,7 @@ func test_the_recuerdos_page_says_what_the_level_eases_and_how_it_moves() -> voi
 	assert_string_contains(at_3, "30 s más")
 	assert_string_contains(at_3, "aguantas 15 s más")
 	assert_string_contains(at_3, "pierde 15% menos con cada golpe y 30% menos al llegar")
-	assert_string_contains(at_3, "Perder sube un nivel; llegar baja dos niveles.")
+	assert_string_contains(at_3, "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles.")
 	var at_8: String = RecuerdosScreen.easing_text(8)
 	assert_string_contains(at_8, "Sed y hambre −22%")
 	assert_string_contains(at_8, "coco y madera +200% por isla")
@@ -200,13 +200,13 @@ func test_the_recuerdos_page_says_what_the_level_eases_and_how_it_moves() -> voi
 	assert_string_contains(at_8, "pierde 40% menos con cada golpe y 80% menos al llegar")
 	var at_0: String = RecuerdosScreen.easing_text(0)
 	assert_false(at_0.contains("%"), "level 0 eases nothing")
-	assert_string_contains(at_0, "Perder sube un nivel; llegar baja dos niveles.")
+	assert_string_contains(at_0, "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles.")
 	var perfil := Perfil.load_from(perfil_path)
 	perfil.experiencia_level = 3
 	var page := PAGE_SCENE.instantiate() as RecuerdosScreen
 	add_child_autofree(page)
 	page.show_profile(perfil)
-	assert_string_contains(page.level.text, "Experiencia 3 de 8")
+	assert_string_contains(page.level.text, "Ayuda del mar: 3 de 8")
 	assert_string_contains(page.level.text, at_3, "under the level and its line")
 
 
@@ -305,7 +305,7 @@ func test_solo_a_lost_run_raises_the_level_and_the_summary_says_so() -> void:
 	assert_eq(read.experiencia_level, 3)
 	assert_eq(read.runs, 1)
 	assert_eq(read.best_island, 3)
-	assert_string_contains(SummaryScreen.experiencia_text(summary), "Nivel 3 (era 2)")
+	assert_string_contains(SummaryScreen.experiencia_text(summary), "Ayuda del mar: 3 (antes 2)")
 	shell.back_to_title()
 	assert_eq(GameState.experiencia_level, 0, "no level outside a run")
 

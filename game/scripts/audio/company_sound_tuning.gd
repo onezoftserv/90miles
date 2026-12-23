@@ -1,8 +1,8 @@
 class_name CompanySoundTuning
 extends Resource
-## los-pasos-ajenos, entre-socios: the ids and numbers of everybody else's steps, of whoever sleeps and of what
-## friends do together (CompanySounds), saved as res://resources/company_sounds.tres. Sound only: the simulation
-## never reads it.
+## los-pasos-ajenos, entre-socios, al-lado: the ids and numbers of everybody else's steps, of whoever sleeps, of what
+## friends do together and of what befalls the one beside you (CompanySounds), saved as
+## res://resources/company_sounds.tres. Sound only: the simulation never reads it.
 
 const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 
@@ -43,7 +43,7 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 @export_range(-24.0, 0.0) var others_db: float = -6.0
 ## Something thrown to a friend: the throw, the catch when it has flown there, and the bonk on whoever was busy, as
 ## long after as what fell is drawn in the air (WorldItem.FLY_S).
-@export var throw_id: StringName = &"swing"
+@export var throw_id: StringName = &"throw_out"
 @export var caught_id: StringName = &"toss_caught"
 @export var missed_id: StringName = &"toss_missed"
 @export var missed_after_s: float = 0.35
@@ -56,6 +56,32 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 ## Somebody who joins a run already going: hidden aboard all along, or at the door.
 @export var stowaway_id: StringName = &"stowaway"
 @export var newcomer_id: StringName = &"tun_tun"
+
+## recien-llegao: what a dead friend's crab carried and puts down: seen lying no farther off than this, and no later.
+@export var laid_id: StringName = &"put_down"
+@export_range(-24.0, 0.0) var laid_db: float = -3.0
+@export var laid_tiles: float = 2.0
+@export var laid_within_s: float = 0.5
+
+@export_group("A friend beside you")
+## A blow a friend takes: the same margin as this player's own (HurtCues), and a sound that is not theirs. About 6 dB
+## under one's own; a big one (HurtCueTuning.big_hit) is louder and lower.
+@export var hurt_id: StringName = &"mate_hurt"
+@export_range(-24.0, 12.0) var hurt_db: float = -2.0
+@export_range(-24.0, 12.0) var hurt_big_db: float = 1.0
+@export var hurt_big_pitch: float = 0.84
+## A blow that takes the listener too, this close in seconds, is heard once: as their own.
+@export var one_blow_s: float = 0.15
+## A friend's is told this long after it is read, a little longer than two players' states can come to a guest apart
+## (player.tscn, StateSync), for the listener's own may be the later of the two.
+@export var blow_wait_s: float = 0.07
+## The uses (ItemUseData.UseAction) that are a meal, a drink or a cure: heard as HandSoundTuning.use_ids has them.
+@export var meal_actions: Array[int] = [0, 1, 2, 21]
+## A friend who is better at once, and a thing gone from a bag, are one meal when no further apart than this, in
+## seconds: the two may come over the network one after the other.
+@export var meal_within_s: float = 0.3
+## Seconds after a player is first seen before what befalls them is news.
+@export var settle_s: float = 2.0
 
 
 static func standard() -> CompanySoundTuning:
@@ -85,4 +111,15 @@ func problems() -> PackedStringArray:
 		found.append("the pause between snores must be above 0 and rise")
 	if missed_after_s < 0.0:
 		found.append("nothing lands before it is thrown")
+	if laid_id.is_empty() or laid_tiles <= 0.0 or laid_within_s <= 0.0:
+		found.append("what a crab puts down needs a sound, a reach and a time")
+	if one_blow_s < 0.0 or blow_wait_s < 0.0 or meal_within_s <= 0.0 or settle_s < 0.0 or hurt_big_pitch <= 0.0:
+		found.append("a friend's blow and meal need times and a pitch above 0")
+	var hands: HandSoundTuning = HandSoundTuning.standard()
+	for action: int in meal_actions:
+		if not hands.use_ids.has(action):
+			found.append("the use %d has no sound among the hands'" % action)
+	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
+	if bank.entry(hurt_id) == null:
+		found.append("%s is not in the sound bank" % hurt_id)
 	return found

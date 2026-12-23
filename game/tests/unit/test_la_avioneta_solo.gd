@@ -237,3 +237,8 @@ func test_the_reported_raft_meets_the_american_cutter_and_its_capture_lands_them
 	assert_true(await wait_until(func() -> bool: return shell.travel.history.current_index() == 1, LAND_S), "back on the island before")
 	assert_true(shell.session.run_record.has_flag(&"captura_previa"))
 	assert_eq(capture._scene_id, CaptureScene.DEFAULT_SCENE_ID, "the next capture is Rodríguez's again")
+	# lo-prometido-es-deuda: the libreta says who it was.
+	var keeper := LibretaKeeper.of(shell.session)
+	var pages: Array = keeper.book().entries.filter(func(entry: Dictionary) -> bool: return entry.get("note", &"") == &"captured_1")
+	assert_eq(pages.size(), 1)
+	assert_true(String(pages[0]["id"]).begins_with("libreta_captured_us_"), "the Americans, and not the guard: %s" % pages[0]["id"])

@@ -119,7 +119,7 @@ func test_the_page_shows_the_level_the_record_and_chooses() -> void:
 	var page := PAGE_SCENE.instantiate() as RecuerdosScreen
 	add_child_autofree(page)
 	page.show_profile(perfil)
-	assert_string_contains(page.level.text, "Experiencia 2 de 8")
+	assert_string_contains(page.level.text, "Ayuda del mar: 2 de 8")
 	assert_string_contains(page.record.text, "Travesías: 3")
 	assert_eq(page.buttons().size(), 9)
 	var at: int = page.ids.find(&"foto_familia")

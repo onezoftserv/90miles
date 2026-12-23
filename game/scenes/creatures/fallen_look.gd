@@ -126,7 +126,7 @@ func step(delta: float) -> void:
 		lying = true
 		fell.emit()
 		_turn()
-		if death == CreatureArtEntry.Death.FALL or (_dry and death != CreatureArtEntry.Death.BIG):
+		if on_ground():
 			BeastFx.stamp(self, position + Vector2(0.0, _line_y), BeastFx.Kind.PUFF, _line_y + 1.0)
 		elif death != CreatureArtEntry.Death.BIG:
 			BeastFx.stamp(self, position + Vector2(0.0, _line_y), BeastFx.Kind.SPLASH if death == CreatureArtEntry.Death.SINK else BeastFx.Kind.RING)
@@ -143,6 +143,12 @@ func step(delta: float) -> void:
 		elif lying and death == CreatureArtEntry.Death.FLOAT and not _dry:
 			up = roundf(0.5 + 0.5 * sin((age_s - fall_s) * TAU / BOB_S)) - 1.0
 	_draw_at(up)
+
+
+## Whether it comes down on dry ground, in dust: what lives in the water too, once it is ashore (a boa in the scrub,
+## a stranded jellyfish). A sound asks the same.
+func on_ground() -> bool:
+	return death == CreatureArtEntry.Death.FALL or (_dry and death != CreatureArtEntry.Death.BIG)
 
 
 ## Seconds from the blow until nothing of it is left.

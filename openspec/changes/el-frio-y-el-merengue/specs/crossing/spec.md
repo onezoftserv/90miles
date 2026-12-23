@@ -6,7 +6,7 @@ In the moment a squall hits a raft that has the Russian fridge aboard and tied d
 #### Scenario: Solo, a squall with a fridge
 - **GIVEN** one offline rider tied down, the fridge tied down, and an empty bag
 - **WHEN** a squall hits
-- **THEN** they have 2 rain cups, the raft took the squall's hit as always, and the row says "El refrigerador se llenó de lluvia. Nunca había tenío na' adentro."
+- **THEN** they have 2 rain cups, the raft took the squall's hit as always, and the row says "El refrigerador se llenó de lluvia. Sigue sin enfriar, pero ya brinda."
 
 #### Scenario: Solo, a full bag
 - **GIVEN** the same rider with no room in the bag and 60 of thirst
@@ -26,7 +26,7 @@ In the moment a squall hits a raft that has the Russian fridge aboard and tied d
 #### Scenario: Solo, loose
 - **GIVEN** one offline rider and the fridge with no rope on it
 - **WHEN** a squall hits
-- **THEN** the row says "Se fue el refrigerador. Donde va, por fin, hay frío.", and there are no cups
+- **THEN** the row says "Se fue el refrigerador. Allá abajo sí va a enfriar.", and there are no cups
 
 ### Requirement: What a fridge does to a landing
 A raft that comes ashore with the Russian fridge aboard SHALL lose 10 more of integrity (data) to the landing than it would without it ("Lashing wear on arrival", "Lashings that hold"), whatever the players' Experiencia. That ten SHALL never take a raft from 30 or more to under 30, the least a launch asks, and SHALL take nothing from one that lands under 30 anyway. The first such landing of a run SHALL be told to every player who rode, as a page of its own on the notice row, before the fork's line where there is a fork ahead. A raft that comes in tow pays nothing for it and nothing is said: nobody rode it. A run put down on that island keeps the raft as it landed. A fridge that lies on the beach, is sold or was lost at sea costs nothing. With exactly 1 player, offline, the same.

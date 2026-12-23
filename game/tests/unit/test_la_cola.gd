@@ -116,7 +116,8 @@ func test_solo_asking_who_is_last_waits_on_the_clock_and_pays_at_the_well() -> v
 	assert_true(site.is_open(), "the queue still stands")
 	assert_eq(site.waiting_id, &"pedir_el_ultimo")
 	assert_almost_eq(site.wait_left_s(), 150.0, 0.5)
-	assert_string_contains(site.prompt_target(body, "es"), "te toca en 150 s")
+	# con-quien-hablas: in the hours of the clock beside it, no longer in seconds.
+	assert_string_contains(site.prompt_target(body, "es"), "la cola del pozo (faltan 5 h)")
 	assert_eq(site.shown_choices(body).size(), 2, "they may still lose their patience")
 	assert_eq(_cups(), 0)
 	# Off about their own business when their turn comes: it is kept.
@@ -125,7 +126,7 @@ func test_solo_asking_who_is_last_waits_on_the_clock_and_pays_at_the_well() -> v
 	assert_true(site.is_open())
 	_elapse(2.0)
 	assert_true(site.is_open(), "nobody there to take it")
-	assert_string_contains(site.prompt_target(body, "es"), "¡te toca!")
+	assert_string_contains(site.prompt_target(body, "es"), "(¡ya es hora!)")
 	body.global_position = site.global_position + Vector2(-TILE, 0.0)
 	site.step()
 	assert_eq(site.choice_id, &"pedir_el_ultimo")

@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `el-hilo-de-arena` (2026-12-23): ground one tile wide is drawn as a strip and not as a row of round islets: the last bar as the tide comes in, the veins of rock on most reef islands, the blue hole's rim, the mangrove's mud. A cell that its corners leave cut from its neighbour takes one of 31 thin pieces, with its foam. Tide pools against rock have a rim of stones. Drawing only. `test_el_hilo_de_arena.gd` (1 player, offline)

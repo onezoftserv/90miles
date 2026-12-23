@@ -14,6 +14,15 @@ const CONTENT_ID: StringName = &"libreta_lines"
 const PROMISE: StringName = &"promise"
 ## The line that answers a promise on landing: the same position as the promise in its pool.
 const PROMISE_KEPT: StringName = &"promise_kept"
+## lo-prometido-es-deuda: what the shore says of the promise of a run its player did not come out of, by the same
+## position, and how that page is headed.
+const PROMISE_OWED: StringName = &"promise_owed"
+const OWED_ES: String = "Pendiente"
+const OWED_EN: String = "Still owed"
+## lo-prometido-es-deuda: a line for each time the guard caught the party.
+const CAPTURED: StringName = &"captured"
+## The same when it was the Americans, off the last islands.
+const CAPTURED_US: StringName = &"captured_us"
 const LANDING: StringName = &"landing"
 ## otra-vez-de-este-lado: what a player writes who has landed before: a line for each time from the second on,
 ## in order, then the others in turn.
@@ -102,6 +111,14 @@ func promise_entry() -> Dictionary:
 ## The line that answers this run's promise once on land.
 func promise_kept() -> DialogueLineData:
 	return lines.line_for(PROMISE_KEPT, lines.pool(PROMISE).find(promise()), 0)
+
+
+## lo-prometido-es-deuda: this run's promise as it was left, a page to read first ({header, text}); empty with no line.
+func promise_owed(locale: String = Habla.locale) -> Dictionary:
+	var line := lines.line_for(PROMISE_OWED, lines.pool(PROMISE).find(promise()), 0)
+	if line == null:
+		return {}
+	return {"header": OWED_EN if locale.begins_with("en") else OWED_ES, "text": DeathLines.text(line, locale)}
 
 
 ## Whether island `index` already has its line.

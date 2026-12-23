@@ -125,6 +125,10 @@ func test_a_fitted_raft_lists_its_fittings_on_a_line_of_their_own() -> void:
 	raft.fittings = [&"raft_clavazon", &"raft_toldo"] as Array[StringName]
 	_open_list()
 	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 90/120", "Clavazón · Toldo"]), "the list's head too")
+	# primero-el-remiendo: a row is also dimmed while its materials are not all carried, as at the bench.
+	assert_true(hud.craft_list.row_dimmed(_row("Defensas")), "nothing carried for the defensas")
+	body.inventory.add(&"inner_tube", 1)
+	body.inventory.add(&"rope", 1)
 	_assert_the_four_rows("the rows below both head lines")
 	assert_true(hud.craft_list.row_dimmed(_row("Clavazón")), "the clavazón it has is dimmed")
 	assert_false(hud.craft_list.row_dimmed(_row("Defensas")), "the defensas it lacks are not")
@@ -146,8 +150,11 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 	_open_list()
 	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 48/100"]))
 	_assert_the_four_rows("the mend and the fittings")
-	for row: int in hud.craft_list.row_texts().size():
-		assert_false(hud.craft_list.row_dimmed(row), "row %d is open to a worn, bare raft" % row)
+	# Re-pinned 2026-12-22 (primero-el-remiendo): the rows are lit by what is carried, as at the bench.
+	for row: String in ["Remiendo", "Clavazón"]:
+		assert_false(hud.craft_list.row_dimmed(_row(row)), "%s: all carried" % row)
+	for row: String in ["Defensas", "Toldo"]:
+		assert_true(hud.craft_list.row_dimmed(_row(row)), "%s: not carried" % row)
 	# Re-pinned 2026-12-22 (primero-remienda): on a worn raft the list opens on the mend.
 	assert_eq(hud.craft_list.highlighted, _row("Remiendo"), "the mend highlighted first")
 	hud.craft_list.highlight(_row("Clavazón"))
@@ -160,6 +167,9 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 
 func test_a_whole_raft_refuses_a_mend() -> void:
 	raft.integrity = 100.0
+	body.inventory.add(&"nails", 4)
+	body.inventory.add(&"driftwood", 1)
+	body.inventory.add(&"rope", 1)
 	_open_list()
 	assert_ne(hud.craft_list.highlighted, _row("Remiendo"), "with nothing to mend, by name again")
 	assert_true(hud.craft_list.row_dimmed(_row("Remiendo")), "dimmed")
@@ -194,9 +204,10 @@ func test_solo_mend_missing_its_rope() -> void:
 	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Trabajar en Remiendo", "Falta: Soga x1"]))
 
 
+# Re-pinned 2026-12-23 (primero-el-remiendo): away from the raft as she is drawn, not from the work point alone.
 func test_walking_away_closes_the_rafts_list() -> void:
 	_open_list()
-	body.global_position = raft.work_point.global_position + Vector2(0.0, 3.0 * IslandLayout.TILE)
+	body.global_position = raft.work_point.global_position + Vector2(0.0, 5.0 * IslandLayout.TILE)
 	_frame()
 	assert_false(hud.craft_list.is_open())
 
