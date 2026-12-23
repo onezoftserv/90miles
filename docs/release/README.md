@@ -78,12 +78,13 @@ In the repository:
 - [ ] The final trailer, screenshots and cover, once the art and music of the last pass are in main
 - [ ] The size of the download written in both pages, in place of the [brackets]. GitHub's address is already there and leads to the zip once the release is published; the draft's own address opens for nobody else
 - [x] Counted from the first copy that goes out, because it cannot be mended afterwards: what v2's achievements will ask for (change `lo-vivido-cuenta`)
+- [ ] The computer both pages ask for, measured once more when the last drawings are in. Today's numbers come from one laptop (Intel Core i7-13700H, built-in graphics), held to two slow cores: 49 frames a second alone on the last reef at night, 28 when it hosts four, up to 850 MB of memory. The years, the processor, the 4 and the 8 GB are worked out from that, and OpenGL 3.3 is what the engine asks for
 - [ ] The version: `config/version` in `game/project.godot` goes from 0.1 to 1.0 on the build that goes out
 
 By a person:
 
 - [ ] The one sitting in [PLAYTEST.md](../PLAYTEST.md), with a friend in another house
-- [ ] The zip opened on a real Windows computer that never saw the game. The rehearsal above does it on a machine with no loudspeakers and no graphics card: what is left for a person is the sound, how smooth it runs, and the warning of a browser's own download
+- [ ] The zip opened on a real Windows computer that never saw the game. The rehearsal above does it on a machine with no loudspeakers and no graphics card: what is left for a person is the sound, how smooth it runs, and the warning of a browser's own download. The best one for this is an old laptop, of about 2015 with two cores and 4 GB: none has run the game, and the page says so. If it runs well there, take that line out of both pages; if not, raise what they ask for
 - [ ] A YouTube account, and both final trailers uploaded there as Unlisted: itch.io takes the film's address, not the file, and a film there cannot be swapped for a newer one
 - [ ] The itch.io account, and the name that goes on the page as its maker
 - [ ] Being paid there, in January: the steps of "The money" above

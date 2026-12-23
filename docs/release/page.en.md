@@ -33,12 +33,15 @@ It's hard. You won't make it the first few times. What you learn isn't lost, and
 | A full run | an hour to an hour and a half if you reach land; the first ones end sooner. You can stop and go on another day, but you start that cay over |
 | Languages | Spanish (the original) and English |
 | Controls | keyboard and mouse, or a controller; most of it can be remapped |
-| PC | 64-bit Windows 10 or 11; no separate graphics card needed |
+| PC | 64-bit Windows 10 or 11, a 2-core processor from about 2015 or later (Intel Core i5 6th gen or similar), 4 GB of memory, and whatever graphics it came with, as long as they do OpenGL 3.3 |
+| Runs better on | 4 cores from about 2020 or later and 8 GB of memory. No separate graphics card needed |
 | Size | [so many] MB to download |
 | Installing | nothing to install: extract the folder and open "90 Millas.exe" |
 | Guide | GUIDE.txt, in the zip: how a run goes, the first cay without spoiling its surprises, and what to do when nobody can get in |
 
 The game starts in Spanish. The first window has a "Language: English" button; later, the language is in "Ajustes".
+
+We worked the PC numbers out; we haven't opened the game on a really old one yet. If yours is older than that, try it, since it can be free, and tell us how it went.
 
 **The first time,** Windows may say "Windows protected your PC", because the program isn't signed. If you downloaded it from this page, choose "More info" and then "Run anyway". Some Windows 11 PCs have "Smart App Control" on, which blocks any program that isn't signed: on those it won't run.
 
@@ -54,7 +57,7 @@ One player opens "Host a game", copies the invitation and sends it. The rest pas
 
 In the same house, let the game through when Windows asks about the network. From different houses, the host opens "From another house", presses "Open to the internet" and then copies the invitation: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand, and if that house can't, let a friend host. And yes, we know: more paperwork.
 
-Let whoever has the best internet host: three friends need about 1 Mbit/s of upload. The rest can join on any home line or on phone data. It plays best up to about 150 ms of ping to the host, and up to 300 it's still playable.
+Let whoever has the fastest PC host: it does most of the work. For three friends, their internet needs about 1 Mbit/s of upload. The rest can join on any home line or on phone data. It plays best up to about 150 ms of ping to the host, and up to 300 it's still playable.
 
 ## When something breaks
 
