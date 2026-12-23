@@ -574,6 +574,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"raft_does_stove": PackedStringArray("Se cocina en el mar", "Cooks at sea"),
 &"raft_does_tie": PackedStringArray("El ciclón no se la lleva", "The hurricane can't take it"),
 &"raft_job_lost": PackedStringArray("El arreglo a medias se pierde.", "The half-done work is lost."),
+&"raft_takes": PackedStringArray("Va en la balsa: %s.", "Goes on the raft: %s."),
 &"raft_work_done": PackedStringArray("Listo: %s", "Done: %s"),
 &"raft_fitting_sep": PackedStringArray(" · ", " · "),
 &"raft_fitting_more": PackedStringArray("+%d", "+%d"),

@@ -998,7 +998,7 @@ func _beach_carriers(fresh: SandbarIsland) -> void:
 			RouteFinds.lay_one(session, fresh.built, fresh.layout, fresh.journey_index, item_id, maxi(last.count, 1))
 
 
-# The sturdiest intact raft's result, or null.
+# The sturdiest intact raft's result that came ashore, or null.
 func _beached_result() -> CrossingResult:
 	var best: CrossingResult = null
 	for result: CrossingResult in _results:
@@ -1007,6 +1007,9 @@ func _beached_result() -> CrossingResult:
 			continue
 		# tarp-sail, gulf-stream: a raft carried past the island is lost to the current, never beached.
 		if CrossingDrift.result_overshot(result, route):
+			continue
+		# lo-pesao-no-estorba: the cutter keeps the raft it rams, sound or not, and all that rode on her.
+		if result.caught:
 			continue
 		if not result.broken and result.integrity > (best.integrity if best != null else 0.0):
 			best = result
